@@ -1,0 +1,69 @@
+# SAF-HAZ calculations
+
+`safety_calcs.py` (Python 3 stdlib) is the single source for every number in `../design.md`.
+Rerun it after any input changes and paste the output below. Inputs and their sources are in the
+script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name the check that settles them.
+
+| # | Calc | Requirement | Result |
+|---|---|---|---|
+| 1 | Solvent inventory incl. waste | SAF-HAZ-R05 | 950 ml ≤ 1000 ml, PASS (50 ml margin) |
+| 2 | Secondary containment per stream | SYS-017, SAF-HAZ-R08 | ≥ 4928 ml in total, 5 compartments |
+| 3 | Spill vapour dilution (EPA pool-evaporation model) | SAF-HAZ-R09 | acetone 6.2 % LEL (18.6 % at 3× evaporation), PASS |
+| 4 | Heater cutoff vs auto-ignition | SAF-HAZ-R10 | CTS-HOT PASS; CUR-HOT FAIL at 220 °C, PASS at the proposed 215 °C |
+| 5 | Stop response-time budget | SYS-016, SAF-HAZ-R07 | 96 ms allocated ≤ 100 ms (4 ms margin; measured at M3) |
+| 6 | Metal mass to waste | SAF-HAZ-R02 waste SOP | ≤ 30 mg Au, ≤ 0.6 mg Cr per wafer |
+
+## Limits of the models
+* Calc 3 uses perfect mixing of the vapour into the extraction flow. Near the pool the concentration is
+  above LEL whatever the flow is, which is why R05 bans ignition sources in the wet zone. The 3× row
+  covers a warmer room (acetone vapour pressure is 270 mmHg at 30 °C vs 180 mmHg at 20 °C per
+  [CAMEO](https://cameochemicals.noaa.gov/chemical/8), ratio 1.5) plus local air speed above 0.4 m/s.
+* Calc 5 is an allocation, not a measurement. Component times come from the parts ELC-PWR and
+  FRM-ENC choose; IT-01…IT-03 in `../interlocks.md` measure the real chain.
+
+## Output (2026-12-13)
+```
+## 1. Solvent inventory (SAF-HAZ-R05, limit 1000 ml incl. waste)
+  acetone supply bottle (strip)                   250 ml
+  IPA supply bottle (rinse)                       250 ml
+  EBR solvent, coat station (ASSUMED acetone)      50 ml
+  waste: solvent                                  400 ml
+  TOTAL acetone/IPA/EBR incl. waste: 950 ml -> PASS (margin 50 ml)
+  solvent use per wafer (ASSUMED): 27 ml -> waste bottle full after 14 wafers; acetone supply lasts 16 wafers (SYS-012 needs 10)
+
+## 2. Secondary containment (SYS-017 >= 110 % of all liquid; R08 one compartment per stream)
+  compartment iodide   : liquid   750 ml -> needs >=   826 ml
+  compartment oxidiser : liquid   750 ml -> needs >=   826 ml
+  compartment solvent  : liquid   950 ml -> needs >=  1045 ml
+  compartment aqueous  : liquid  2000 ml -> needs >=  2200 ml
+  compartment resist   : liquid    30 ml -> needs >=    33 ml
+  TOTAL liquid 4480 ml -> containment >= 4928 ml
+  if all trays share the WET footprint 330 x 300 mm (0.099 m2): min wall height 49.8 mm (before compartment walls)
+
+## 3. Solvent vapour dilution (SAF-HAZ-R09, <= 25 % LEL in the exhaust)
+  acetone x1 evap: 0.126 g/s -> 0.156 % vol =   6.2 % LEL -> PASS
+  acetone x3 evap: 0.377 g/s -> 0.466 % vol =  18.6 % LEL -> PASS
+  acetone 250 ml bottle (198 g) evaporates in ~26 min at x1
+  IPA     x1 evap: 0.024 g/s -> 0.028 % vol =   1.4 % LEL -> PASS
+  IPA     x3 evap: 0.071 g/s -> 0.085 % vol =   4.2 % LEL -> PASS
+  IPA     250 ml bottle (198 g) evaporates in ~140 min at x1
+  extraction FAILED: 250 ml acetone -> 82 L vapour; mixed into the whole cell (935 L) = 8.7 % vol vs LEL 2.5 % -> flammable; mitigation is SF-05/SF-06 (heaters off, alarm) + no ignition sources in WET zone (R05), not dilution
+  normal process: 5 ml acetone puddle evaporated in 60 s = 0.066 g/s -> 3.3 % LEL
+
+## 4. Heater cutoff vs auto-ignition (SAF-HAZ-R10, margin >= 100 C)
+  CTS-HOT: cutoff 180 C, lowest AIT 315 C (PGMEA in S1813) -> margin 135 C -> PASS
+  CUR-HOT: cutoff 220 C, lowest AIT 315 C (PGMEA in S1813) -> margin 95 C -> FAIL
+  CUR-HOT with PROPOSED cutoff 215 C -> margin 100 C -> PASS
+  acetone AIT 465 C, IPA AIT 399 C (CAMEO)
+
+## 5. Stop response-time budget (SYS-016 / ELC-PWR-R04 <= 100 ms)
+    30 ms  coded door switch OSSD off (allocation; vendor datasheet to confirm, UNVERIFIED)
+    50 ms  safety relay release (allocation; Pilz PZE X4 class lists 30 ms typ / 50 ms max, model TBD by ELC-PWR)
+     1 ms  motor driver enable -> outputs off (FW-MOT-R05 <= 1 ms)
+    15 ms  DC rail contactor / SSR drop-out (allocation, UNVERIFIED)
+  TOTAL 96 ms -> PASS (margin 4 ms); measured at M3/M5 by IT-01..IT-03
+
+## 6. Metal dissolved into waste per wafer (worst case: full 100 mm wafer etched)
+  area 78.5 cm2 -> Au 30.3 mg into iodide waste, Cr 0.56 mg into Cr-etch waste
+  per 10-run campaign: Au <= 303 mg, Cr <= 5.6 mg
+```

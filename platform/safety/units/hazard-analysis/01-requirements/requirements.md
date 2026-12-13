@@ -12,7 +12,7 @@ S01 (2026-12-13); each one tightens or makes a plan.md target testable, none wea
 | SAF-HAZ-R03 | Interlock verification | test matrix covering every interlock, run at M3 and M5 | T |
 | SAF-HAZ-R04 | Compliance path | written plan for selling: research-use kit, UL/CE considerations (machinery, low-voltage, EMC), labelling; decision recorded as ADR | A |
 | SAF-HAZ-R05 | Solvent safety | acetone/IPA quantities ≤ 1 L in cell; no ignition sources in the wet sub-enclosure (heaters outside it) | I |
-| SAF-HAZ-R06 | Risk method | FMEA per IEC 60812 with S/O/D 1–10; "high" = S ≥ 9, or S ≥ 7 with RPN ≥ 100; every high row has a design (not PPE/procedure-only) mitigation and a post-mitigation rating below "high" | A |
+| SAF-HAZ-R06 | Risk method | FMEA per IEC 60812 with S/O/D 1–10; "high" = RPN ≥ 100, or S ≥ 9 with O ≥ 3 (severity is not reduced by mitigation); every high row has a design (not PPE/procedure-only) mitigation and a post-mitigation rating below "high" | A |
 | SAF-HAZ-R07 | Safety-function specification | every interlock is listed as a safety function with trigger, sensor, logic, action, response time and a required performance level (PLr) per ISO 13849-1; response-time budget ≤ 100 ms for SYS-016 functions | A |
 | SAF-HAZ-R08 | Chemical segregation | oxidiser/acid stream (ceric ammonium nitrate + nitric acid) never shares a bottle, drain path or containment compartment with the solvent stream; iodide stream separate from both | I |
 | SAF-HAZ-R09 | Solvent vapour | with extraction running, the modelled worst single-bottle solvent spill keeps the exhaust concentration ≤ 25 % of the lower explosive limit (LEL) | A |
