@@ -1,0 +1,38 @@
+part_id,name,qty,fab_route,material,size_x_mm,size_y_mm,size_z_mm,supplier,part_number,unit_cost_usd,lead_time_days,notes
+FST-BAS-P,"Base frame, MVP (plate + 3 motor-cap pedestals)",1,print-ad5m,PETG,140,140,60,owner AD5M,cad/FST-BAS_base-frame.step,,1,"MVP build. 0.4 mm nozzle, 0.2 mm layers, 6 walls, 40 % gyroid; holes printed 0.2 mm undersize and reamed (DR-07). Size = CAD bbox."
+FST-BAS-M,"Base frame, v1.0",1,mill-carvera,6061-T6,140,140,60,owner Carvera Air,cad/FST-BAS_base-frame.step,,3,"v1.0 build. Inclined cap faces need a printed 35.26 deg fixture per pedestal (3 setups) or 3D finishing with a 1/8 in ball end; bottom face is the datum. Stock 150 x 150 x 65 (two-piece weld-free alternative: 3 bolted pedestals). Fits 300 x 200 x 130."
+FST-EEA-P,"End-effector adapter (corner socket), MVP",1,print-ad5m,PETG,40,40,19,owner AD5M,cad/FST-EEA_ee-adapter.step,,1,"Print socket up (apex down), supports in the socket; 6 x M3 clearance to the EE, 3 x M3 heat-set inserts for FST-TOP."
+FST-EEA-M,"End-effector adapter, v1.0",1,mill-carvera,6061-T6,40,40,19,owner Carvera Air,cad/FST-EEA_ee-adapter.step,,2,"v1.0 build. Socket faces 3D-finished with 1/8 in ball end; 3 x M3 tapped."
+FST-TOP,"Top plate with 3-ball chuck seat + magnet pocket",1,mill-carvera,6061-T6,60,60,8,owner Carvera Air,cad/FST-TOP_top-plate.step,,1,"Both builds (ball press fit needs metal). Top face is the seat datum: fly-cut flat. Ball holes 5.98 mm reamed (press fit for 6.000 mm balls). Stock 65 x 65 x 10."
+FST-SPA,"Vacuum spiral anchor post",1,print-ad5m,PETG,10,10,127,owner AD5M,cad/FST-SPA_spiral-anchor.step,,1,"Not in the metrology loop: print in both builds. M4 to the base plate."
+FST-SPC,"Vacuum spiral tube clip (rim of FST-TOP)",1,print-ad5m,TPU,12,8,6,owner AD5M,,,1,"Snap clip for the 4 mm tube; geometry to be drawn in 04-build (trivial)."
+UP-BB-P,"Upstream BaseBlock, MVP",1,print-ad5m,PETG,34.5,34.5,34.5,owner AD5M,upstream construction/v4_3dprinting_stl/machine/BaseBlock.stl,,1,"R07. 100 % infill (in loop)."
+UP-EE-P,"Upstream EndEffector, MVP",1,print-ad5m,PETG,29,29,29,owner AD5M,upstream construction/v4_3dprinting_stl/machine/EndEffector.stl,,1,R07.
+UP-MH-P,"Upstream MotorHorn, MVP",3,print-ad5m,PETG,48.5,44.8,20,owner AD5M,upstream construction/v4_3dprinting_stl/machine/MotorHorn.stl,,1,"R07. 0.4 mm nozzle; may need post-processing (upstream bom.md)."
+UP-MM-P,"Upstream MotorMount, MVP",3,print-ad5m,PETG,61.5,75.5,7,owner AD5M,upstream construction/v4_3dprinting_stl/machine/MotorMount.stl,,1,"R07. Size = STL bounding box."
+UP-RBC,"Upstream RubberBandCollet",12,print-ad5m,PETG,4,3,6,owner AD5M,upstream construction/v4_3dprinting_stl/machine/RubberBandCollet.stl,,1,"0.4 mm nozzle, 0.1 mm layers (upstream bom.md). Not in the stiffness path: printed in both builds."
+UP-TOOLS,"Upstream rod sharpener + rod length setting press jigs",1,print-ad5m,PETG,80,80,40,owner AD5M,upstream construction/v4_3dprinting_stl/tools/,,1,"Build tooling, 7 STL files; largest bbox estimated, check on slicing."
+UP-BB-M,"BaseBlock, v1.0 milled",1,mill-carvera,6061-T6,34.5,34.5,34.5,owner Carvera Air,upstream construction/micro_manipulator/BaseBlock.FCStd,,2,"R08. Upstream states parts are designed for 3-axis milling; 3 setups with dowel re-registration (DR-08). STEP export from FreeCAD 1.2 in 04-build."
+UP-EE-M,"EndEffector, v1.0 milled",1,mill-carvera,6061-T6,29,29,29,owner Carvera Air,upstream construction/micro_manipulator/EndEffector.FCStd,,2,R08 (in loop -> metal).
+UP-MH-M,"MotorHorn (rotor arm), v1.0 milled",3,mill-carvera,6061-T6,48.5,44.8,20,owner Carvera Air,upstream construction/micro_manipulator/MotorHorn.FCStd,,2,"R08. Magnet arc pockets Ø3 at 3 mm pitch on R30."
+UP-MM-M,"MotorMount, v1.0 milled",3,mill-carvera,6061-T6,61.5,75.5,7,owner Carvera Air,upstream construction/micro_manipulator/MotorMount.FCStd,,2,"R08. Size = STL bounding box; confirm against FCStd."
+PCB-BJP,"Ball joint plate PCB",6,jlcpcb,FR4,,,,JLCPCB,upstream construction/v4_PCB_zip/balljoint_plate_pcb_jlcpcb.zip,,10,"Upstream qty 6. JLCPCB minimum order 5 -> order 10."
+PCB-ENC,"Encoder board PCB",1,jlcpcb,FR4,,,,JLCPCB,upstream construction/v4_PCB_zip/EncoderBoard.zip,,10,Order with PCB-BJP (min 5).
+PCB-BAD,"Ball alignment disc PCB (rod length press tool)",1,jlcpcb,FR4,,,,JLCPCB,upstream construction/v4_PCB_zip/ball_alignment_disc_pcb.zip,,10,Tooling.
+C-MOT,"NEMA17 stepper, 1.8 deg, body 34 mm",3,cots,steel/Al,42.3,42.3,34,AliExpress (upstream bom.md link),17HS3401-class,,14,"Upstream: body <= 38 mm; 34 mm chosen for R11 mass (0.23 kg each, UNVERIFIED). hw_config.h: 50 pole pairs. Record phase resistance on receipt (calcs F uses 2.8 ohm, UNVERIFIED). Rear-cap through-bolt layout must match FST-BAS (UNVERIFIED)."
+C-ENC,"MT6835 magnetic encoder module",3,cots,PCB,,,,AliExpress (upstream bom.md link),MT6835,,14,"Long-lead MT6835 x 8 in master BOM covers these (plan.md 9)."
+C-BALL1,"Steel ball Ø1 mm G10",12,cots,52100,1,1,1,AliExpress (upstream bom.md link),,,14,Ball joints.
+C-PU,"PU stretch cord Ø1 mm",1,cots,PU,1000,1,1,AliExpress (upstream bom.md link),Stretch Magic,,14,1 m; preload bands. Preload per joint to be measured (calcs E: 1 N assumed).
+C-MAG3,"N52 magnet Ø3 x 5 mm",70,cots,NdFeB N52,3,3,5,buyneomagnets.com (upstream bom.md link),,,7,Encoder magnet arcs.
+C-ROD,"Brass rod Ø2 mm",1,cots,brass C260,1000,2,2,AliExpress (upstream bom.md link),,,14,1 m; 6 linkage rods 72.5 mm ball-centre length.
+C-DWL2,"Dowel pin M2 x 8",9,cots,steel,2,2,8,AliExpress (upstream bom.md link),,,14,
+C-SCR,"Screw kit (upstream): SHCS M2x8 x9, set M3x6 x3, FHCS M3x6 x3, M3x10 x9, M3x20 x12",1,cots,A2 stainless,,,,local / McMaster,,,7,DR-09.
+C-CRB,"Crimp beads",12,cots,brass,,,,AliExpress,,,14,Band ends.
+C-BALL6,"Ball Ø6 mm 52100 G10 (chuck seat pins)",4,cots,52100,6,6,6,McMaster / Misumi,,,7,"3 + 1 spare. Pressed into FST-TOP."
+C-MAG10,"N52 magnet Ø10 x 3 mm (seat preload)",2,cots,NdFeB N52,10,10,3,K&J / supermagnete,,,7,1 + 1 spare; pull at 0.5 mm gap to be measured (calcs J: 4 N assumed).
+C-INS,"Heat-set insert M3 (MVP)",10,cots,brass,,,,McMaster / Ruthex,,,7,FST-EEA (3) + spares.
+C-SCR2,"MCore screws: M3x12 SHCS x6 (EEA), M3x10 x3 (TOP), M4x16 SHCS x3 (base), long M3 motor bolts x12",1,cots,A2 stainless / 12.9,,,,McMaster,,,7,"Motor bolt length = stock bolt + 6 mm pad (measure stock bolt on receipt)."
+C-DWL4,"Dowel pin Ø4 x 12 h6",2,cots,hardened steel,4,4,12,McMaster / Misumi,,,7,Base frame to coarse-XY adapter.
+C-TUBE,"PU tube 4 / 2.5 mm, vacuum rated",1,cots,PU,500,4,4,SMC / AliExpress,TU0425-class,,7,0.5 m; spiral R09.
+C-PI4,"Push-in bulkhead 4 mm",1,cots,brass/PBT,,,,SMC / AliExpress,,,7,Fixed end at FST-SPA (ICD-07).
+C-BRG,"Hybrid ceramic (Si3N4) bearings, motor size",6,cots,Si3N4 / steel,,,,TBD,"625 or 605 (measure motor)",,21,"v1.0 only, R08. Bearing size UNVERIFIED until the motors are received; re-bearing procedure in 04-build."
