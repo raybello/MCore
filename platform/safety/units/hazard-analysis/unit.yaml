@@ -3,7 +3,7 @@ name: Hazard analysis, SOPs, compliance
 plane: MCORE-60
 kind: doc
 gate: M5
-stage: design
+stage: review
 owner: agent:claude-saf-haz
 depends_on:
 - FRM-ENC
