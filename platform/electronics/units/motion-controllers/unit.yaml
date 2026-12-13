@@ -3,7 +3,18 @@ name: Motion controller boards
 plane: MCORE-49
 kind: electronics
 gate: M1
-stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+stage: design
+owner: agent:claude-elc-mcb
+depends_on:
+- ELC-PWR
+- FW-MOT
+- PRS-FST
+- PRS-CXY
+- PRS-T4N
+- PRS-T1S
+- PRS-DCK
+- ARM-ATC
+fab_routes:
+- jlcpcb
+- cots
+- print-ad5m
