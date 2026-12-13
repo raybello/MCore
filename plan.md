@@ -48,6 +48,7 @@ v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (sec
 | 25 | The ≈ 394 mm bridge columns are made by JLCPCB CNC or SendCutSend, whichever quotes cheaper (not the Carvera) | 5.1 note, PRS-MFR-R03, ICD-08 8.8, 13 R10 | owner decision 22 |
 | 26 | PRS-MFR mass limit 25 → 30 kg | PRS-MFR-R07, ICD-08 8.8 | owner decision 23; D7 (≈ 26.7 kg with the taller columns) |
 | 27 | Owner action track: everything only the owner can do goes in the Plane module `★ OWNER · My next actions` as `[YOU]` items labelled `owner-action`; agents block their unit and reference it | 12.3a, 12.5, AGENTS.md 5 | owner request 2026-12-13 |
+| 28 | Wafers 40 → **20 in two batches of 10**: batch 1 bare Si (bought, scribe-tool trials only), batch 2 with 0.5–1 µm oxide + Cr/Au (RFQs for 10); about 27 more coated wafers bought around M3–M4 once yield is known; section 9 consumables ≈ 9 700 → ≈ 5 400 | 9, 14 #24 (supersedes #8) | owner decision 24; PGM-BOM (MCORE-62) `00-program/bom/calcs/wafer_batches.py` W1–W4 |
 
 ---
 
@@ -814,20 +815,30 @@ Folder `platform/safety/`. Plane epic MCORE-13.
 | Frame + enclosure | extrusion, deck plates, polycarbonate panels, doors, safety switches, HEPA FFU, feet | 900 – 1 600 |
 | Electronics | PSUs, safety relay, e-stop, 4 PCB designs × 2 builds, PC, USB hubs, cabling | 1 000 – 1 800 |
 | Utilities | vacuum pump, compressor/regulator, fittings, tubing | 300 – 600 |
-| Consumables (MVP program) | 40 × Cr/Au on SiO₂/Si wafers (program needs 37, calc D10), resist, etchants, solvents, H20E epoxy, diamond styli, probe needles, parts | ≈ 9 700 (40 wafers at a $212.50 allowance; replace with the RFQ quotes) |
-| **Total, one cell + program consumables** | | **≈ 19 650 – 23 150** (calc D11) |
+| Consumables (MVP program) | 20 wafers in two batches of 10 (batch 1 bare Si for scribe trials, $460; batch 2 Cr/Au on SiO₂/Si, $3 760 allowance), resist, etchants, solvents, H20E epoxy, diamond styli, probe needles, parts | ≈ 5 400 (wafers ≈ 4 220 + ≈ 1 200 other; calc W3; replace with the RFQ quotes). Excludes the later purchase of about 27 coated wafers (W4) |
+| **Total, one cell + program consumables** | | **≈ 15 350 – 18 850** (calc D11 cell range + W3) |
 
 SYS-022 target ≤ $12 000 per cell excluding labour and program consumables. The projection is
 $9 963 – $12 963 (PR #2 `cost-rollup.md`), so the target is at risk and the $9 000 stretch is not
 reachable with the current optics and stages (PGM-RSK to record this in an ADR). PGM-BOM tracks it weekly.
 The M6 beta is kit-level: no beta cells are budgeted (owner decision 7).
 
-**Wafers:** RFQs go to two routes (a full-stack supplier, and oxide wafers plus a separate Cr/Au
-deposition service); the owner chooses on the quotes (owner decision 2026-12-13).
+**Wafers (owner decision 24, 2026-12-13; supersedes the 40-wafer order of decision 8):** 20 wafers now, in two
+batches of 10. Calcs: `00-program/bom/calcs/wafer_batches.py` (W1–W4).
+* **Batch 1 (LL-08a), bought by the owner:** 10 × 4-inch prime, N-type (phosphorus), <100>, single-side polished,
+  low-resistivity Si (Amazon.ca, stonylab, about $46 each, $460). **Bare: no oxide, no metal.** Used only for
+  scribe-tool trials (PRS-T1S force, tip wear, line width); no electrical test on them.
+* **Batch 2 (LL-08b, ORD-007):** 10 wafers sent out for Cr 10 nm / Au 200 nm. They need **0.5–1 µm thermal oxide
+  first**: low-resistivity Si under the traces would short them (SYS-009 isolation). RFQs go to two routes (a
+  full-stack supplier, RFQ-01; oxidised wafers or an oxidation service, RFQ-02a, plus a separate Cr/Au deposition
+  service, RFQ-02b); the owner chooses on the quotes (decision 17). Allowance $376 per wafer (W2).
+* **Later purchase:** calc C13 (risk R20) needs about 37 coated wafers for the program. Batch 2 covers the 10
+  needed up to M2; about 27 more (W4) are bought around M3–M4 once TV-0 yield is known. With a 35-day lead
+  they must be ordered by 2027-02-15 to arrive for TV-1 bring-up in S08 (risk R20).
 
 **Long-lead orders at M0 (week 2):** reBot B601-DM (Seeed US warehouse), 2 × 50 mm ballscrew 0601 stages
 rated ≥ 4.9 kg (+ 2 spare; PBC, owner to confirm by call), 10× objective + tube lens + camera, 12 × 12 × 2 in
-granite plate, 40 Cr/Au/SiO₂/Si wafers, MT6835 × 8, 2 × v4 motion controller boards (JLCPCB PCB + partial
+granite plate, 10 Cr/Au/SiO₂/Si wafers (batch 2; batch 1 bare wafers already bought), MT6835 × 8, 2 × v4 motion controller boards (JLCPCB PCB + partial
 PCBA) + 5 encoder splitter PCBs, 50 mm / 0.1 mm stage micrometer, diamond styli, H20E epoxy, chemicals
 (with SDS). Extrusion and deck plates are ordered after FRM-BAS freezes the cut list and DXF (S06).
 
@@ -1024,7 +1035,7 @@ R11–R32 are in `00-program/risks.md` (PR #1); the two above are the ones that 
 | 5 | Carvera Air work envelope: 300 × 200 × 130 mm | **Confirmed 2026-12-13** |
 | 6 | **Open source** (ADR-0007): hardware CERN-OHL-W-2.0, firmware/software MIT (matches the upstream MicroManipulatorStepper licence), docs CC BY 4.0 | **Decided 2026-12-13** (licence split is the default; owner may change) |
 | 7 | M6 beta is **kit-level**: beta sites buy or build their own parts (no budgeted beta cells) | **Decided 2026-12-13** |
-| 8 | Wafer order raised from 25 to **40** (program needs ~37, see PR #1) | **Decided 2026-12-13** |
+| 8 | Wafer order raised from 25 to **40** (program needs ~37, see PR #1) | **Superseded 2026-12-13** by #24 |
 | 9 | Fine-stage chuck seat sits ≈ 220 mm (ICD-08: 227 mm) above the granite: **raise the bridge** to fit the stack (PRS-MFR-R03, ICD-08) | **Decided 2026-12-13** |
 | 10 | Tool dock and arm tool changer use a **12-pin** connector, plus a separate **20-pin** probe-card connector at the dock (PRS-DCK-R04, ARM-ATC-R03, PRS-T2P-R04, ICD-02, ICD-04) | **Decided 2026-12-13** |
 | 11 | Cell power limit **1.5 kW** (was 1.2 kW) (SYS-018, ELC-PWR) | **Decided 2026-12-13** |
@@ -1038,9 +1049,9 @@ R11–R32 are in `00-program/risks.md` (PR #1); the two above are the ones that 
 | 19 | Granite: custom **12 × 12 × 2 in** plate (PRS-MFR-R01) | **Decided 2026-12-13** |
 | 20 | Stage micrometer: 50 mm with **0.1 mm** divisions, ≤ ±1 µm certificate | **Decided 2026-12-13** |
 | 21 | Coarse stages must be **ballscrew 0601, 1 mm lead, rated ≥ 4.9 kg** (PRS-CXY); owner confirms with PBC by phone before ORD-002 | **Decided 2026-12-13** (order pending the call) |
-
 | 22 | Raised PRS bridge columns (≈ 394 mm) made by **JLCPCB CNC or SendCutSend, whichever quotes cheaper**, not split on the Carvera (PRS-MFR-R03, section 5.1) | **Decided 2026-12-13** |
 | 23 | PRS-MFR mass limit raised from 25 kg to **30 kg** (PRS-MFR-R07) | **Decided 2026-12-13** |
+| 24 | Wafers **40 → 20, two batches of 10** (supersedes #8). Batch 1: 10 bare 4-inch prime N-type <100> SSP low-resistivity Si (bought, Amazon.ca, about $46 each), scribe-tool trials only. Batch 2: 10 wafers with 0.5–1 µm thermal oxide, then Cr 10 nm / Au 200 nm (RFQ-01, RFQ-02a/02b at qty 10). More wafers (about 27, calc W4) bought around M3–M4 once yield is known (section 9, R20) | **Decided 2026-12-13** |
 
 Decisions 11–13 and 23 relax targets; PGM-RSK (MCORE-63) records each in an ADR.
 

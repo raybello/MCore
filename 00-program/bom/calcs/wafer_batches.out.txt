@@ -1,0 +1,26 @@
+
+## W1 Batch 1: bare Si, scribe-tool trials only (owner purchase, Amazon.ca, stonylab listing)
+  batch 1 qty                                                             10 wafers   4 in prime, N-type (phosphorus), <100>, SSP, low resistivity; no oxide, no metal
+  batch 1 cost                                                        459.90 USD*     *recorded at face value; if CAD the USD figure is lower
+
+## W2 Batch 2: 10 wafers, >= 0.5-1 um thermal oxide then Cr 10 nm / Au 200 nm (allowance, A5 basis)
+  oxidised wafers: lots of 25                                       1 x 1800 USD      = 1800; 15 oxidised wafers left uncoated
+  Cr/Au deposition: lots of 9                                        2 x 980 USD      = 1960
+  batch 2 allowance                                                  3760.00 USD      = 376.00 per wafer (ALLOWANCE, UNVERIFIED)
+  batch 2 at 9 wafers (one deposition lot)                           2780.00 USD      saves 980 vs 10 wafers
+  isolation check: low-resistivity Si without oxide                    short          traces over bare low-rho Si fail SYS-009 isolation -> oxide is required
+
+## W3 Wafer spend now vs the 40-wafer plan
+  40 coated wafers at 212.50 (A5, superseded)                        8500.00 USD
+  batch 1 + batch 2                                                  4219.90 USD      change -4280.10
+  program consumables (wafers + 1200 other, plan 9)                    ~5420 USD      was ~9700
+
+## W4 Coated-wafer need (C13) and the later purchase
+  C13 program need (coated wafers)                                        37 wafers   batch 1 bare wafers are extra: scribe trials, not in C13
+  C13 need up to and including M2                                         10 wafers   batch 2 = 10: covers M2, no spare
+  later purchase (C13 need - batch 2)                                     27 wafers   M4-M6; buy once TV-0 yield is known
+  later purchase if beta sites supply their own wafers                    23 wafers   kit-level beta, owner decision 7
+  later purchase at the 40-qty A5 rate (212.50), not budgeted        5737.50 USD      reference only; small lots cost more (W2)
+  lead time (master-bom.csv, UNVERIFIED)                                  35 days
+  order by, to have wafers at S08 start (2027-03-22)              2027-02-15
+  arrival if ordered the day after M2 (2027-02-22)                2027-03-29
