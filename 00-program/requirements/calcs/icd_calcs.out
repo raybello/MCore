@@ -1,0 +1,76 @@
+
+## C1  ICD-01 deck grid (FRM-BAS-R01/R02, plan.md 3.1)
+grid columns (x = 12.5 ... 987.5)                                    40        
+grid rows (y = 12.5 ... 837.5)                                       34        
+total grid holes                                                   1360        
+edge distance to plate split at x = 500                            12.5 mm     hole at 487.5 / 512.5
+M6 thread engagement in 6.35 mm plate / d                          1.06 x d    aluminium guidance 1.5-2 d -> captive nut / insert preferred
+deck plate mass (6061, 2 plates)                                   14.6 kg     
+Ø8 H7/g6 locating fit, max clearance                                 29 um     ISO 286-2 table values
+Ø8 H7/g6 locating fit, min clearance                                  5 um     
+
+## C2  ICD-02 ball-on-two-pins vee (PRS-DCK-R01)
+pin centre spacing                                                7.071 mm     
+gap between pins                                                  3.071 mm     
+ball centre height above pin-centre plane                         3.536 mm     
+ball circle Ø (proposed)                                           40.0 mm     
+ball-to-ball chord on Ø40 circle                                  34.64 mm     
+
+## C3  ICD-02 preload budget (PRS-DCK-R03: >= 3 x (weight + max process force), release <= 25 N)
+tool weight at 250 g                                               2.45 N      
+air separating force, 4 bar on Ø3 effective seal                   2.83 N      
+  same with Ø4 effective seal (for comparison)                     5.03 N      
+required preload, scribe (overload stop 300 mN, PRS-T1S-R08)         8.26 N      
+required preload, probe (16 needles x 0.10 N ASSUME)              12.16 N      
+required preload, dispense (air 4 bar on seal)                    15.84 N      
+required preload, nozzle (1.0 N place PRS-T4N-R03 + blow-off on seal)        18.84 N      
+worst-case required preload                                       18.84 N      
+proposed magnet preload at seated gap                          20 +/- 2 N      
+release force = preload_max + weight                              24.45 N      <= 25 N OK
+
+## C4  ICD-02/04 resistor tool ID (10 k pull-up to 3.3 V, ADC on ID pin)
+tool 1 scribe R = 1000.0 ohm                                        0.3 V      
+tool 2 probe R = 2200.0 ohm                                       0.595 V      step 0.295 V
+tool 3 dispense R = 4700.0 ohm                                    1.055 V      step 0.460 V
+tool 4 nozzle R = 10000.0 ohm                                      1.65 V      step 0.595 V
+tool 5 wafer fork R = 22000.0 ohm                                 2.269 V      step 0.619 V
+tool 6 spare R = 47000.0 ohm                                      2.721 V      step 0.452 V
+tool none (open) R = open ohm                                       3.3 V      step 0.579 V
+tool 1 min with 1 % parts                                         0.295 V      
+
+## C5  ICD-03 wafer / paddle geometry (SYS-002, DR-04, ARM-WEE-R01/R02)
+primary flat distance from centre                                 47.29 mm     
+edge-exclusion annulus                                        47.0-50.0 mm r   
+wafer mass (Ø100, 525 um, Si 2.33 g/cm3)                           9.61 g      ARM-INT-R03 uses 100 g: very conservative
+radial clearance seat edge -> tine inner edge                       3.0 mm     >= DR-03 capture 1.5 mm
+wafer overhang beyond tine inner edge                               7.0 mm     
+tine pad centre (x, y)                                      ±45.5, 16.8 mm     r = 48.5 inside exclusion
+root pad centre (x, y)                                         0, -48.5 mm     
+pad-triangle centroid y (wafer CG at 0)                           -4.97 mm     CG inside triangle -> stable
+cassette slot free height (pitch - wafer)                          4.23 mm     
+free height left around 3 mm paddle (total)                        1.23 mm     tight -> see ICD-03 open issue
+
+## C6  ICD-05 pad array and probe touchdown budget (SYS-008, PRS-T2P)
+array outline X (8 pads)                                           2250 um     
+array outline Y (2 rows)                                            450 um     
+allowance for scrub + margin per side                              50.0 um     scrub length TBD-PRS-T2P
+FOV width (PRS-OPT-R02) vs array X                                  850 um     array > FOV -> local fiducials needed
+
+## C7  ICD-07 utilities
+vacuum supply -70 kPa(g) absolute                                  31.3 kPa a  
+margin to chuck hold-down 60 kPa (PRS-CHK-R04)                       10 kPa    
+duct velocity, 120 m3/h in Ø100                                    4.24 m/s    
+max wet access opening at 0.4 m/s face velocity                  0.0833 m2     
+FFU supply at 0.1 m/s over 300 x 300 mm                            32.4 m3/h   
+FFU supply at 0.3 m/s over 300 x 300 mm                            97.2 m3/h   
+FFU supply deficit vs extraction at 0.3 m/s                        22.8 m3/h   cell goes negative -> conflict with FRM-ENC-R03
+FFU velocity needed to supply 120 m3/h alone                       0.37 m/s    
+max dispense pressure from 4.0 bar supply (0.5 bar headroom ASSUME)          3.5 bar    PRS-T3D-R01 asks 0-4 bar
+preliminary solenoid valve count                                     19        ELC-IOB-R04 provides 16
+preliminary pressure/vacuum sensor count                              9        ELC-IOB-R04 provides 6
+
+## C8  SYS-018 power budget (ELC-PWR-R02)
+sum of rail nameplate outputs                                      1230 W      SYS-018 <= 1200 W peak
+AC input if all rails at nameplate, eta 0.90                       1367 W      
+heater demand CTS-HOT 250 + CUR-HOT 250                             500 W      > 480 W heater rail if simultaneous
+AC budget for rails at 1200 W, eta 0.90                            1080 W DC   

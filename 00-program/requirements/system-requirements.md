@@ -1,7 +1,95 @@
 # System requirements (baseline)
 
-Status: **DRAFT** — to be baselined by PGM-REQ (MCORE-61) at gate M0.
+| | |
+|---|---|
+| Unit | PGM-REQ · [MCORE-61](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/) |
+| Status | **BASELINE CANDIDATE**, owner signs at gate M0 (2026-12-27) |
+| Source | plan.md section 4 (SYS-001 … SYS-023), v1.0-draft 2026-12-13, copied verbatim |
+| Allocation source | unit `01-requirements/requirements.md` files (seeded from plan.md sections 6–7) and ICD-01…07 |
+| Calculations | `00-program/requirements/calcs/icd_calcs.py` → `icd_calcs.out` (cited as C1…C8) |
 
-Source: plan.md section 4 (SYS-001 … SYS-023). On baselining, copy the table here, add a
-`Parent / allocated to` column naming the unit requirement(s) that satisfy each SYS requirement, and
-from then on change requirements only here (with an ADR), then reflect the change in plan.md.
+**Change control.** After M0 a SYS requirement changes only here, with an ADR in `00-program/decisions/`,
+and the change is then mirrored into plan.md section 4. IDs are never renumbered.
+
+**Allocation status legend.**
+**Covered** = the listed unit requirements, met together, satisfy the SYS requirement.
+**Partial** = something is allocated but a named piece is missing or inconsistent.
+**Gap** = nothing allocated; owner decision needed.
+Gaps are numbered G-nn and summarised at the end with a recommended fix.
+
+Verification: **T** test, **A** analysis, **I** inspection, **D** demonstration. "3σ" = over ≥ 30 samples.
+
+## 1. Requirements and allocation
+
+| ID | Requirement | Target (MVP) | Stretch | Ver. | Allocated to | Status |
+|---|---|---|---|---|---|---|
+| SYS-001 | Footprint of complete cell incl. enclosure | ≤ 850 × 1000 mm; height ≤ 1100 mm above bench | — | I | FRM-BAS-R01, FRM-ENC-R01, ICD-01 | Partial (G-01) |
+| SYS-002 | Wafer format | 100 mm Si, 500–550 µm, SEMI flat | 6-inch via swap kit (v2) | I | PRS-CHK-R01, R03, R06; ARM-WEE-R01, R02; WIO-CAS-R01; WIO-PAL-R01…R03; CTS-SPN-R02; CTS-HOT-R01; WET-BNC-R03; CUR-HOT-R01; ICD-03 | Covered |
+| SYS-003 | Patterning field / placement field | 50 × 50 mm / 28 × 50 mm, centred | full wafer (v1.1) | T | PRS-CXY-R01, R10; PRS-FST-R01; PRS-T4N-R06; SW-CAM-R01; ICD-02 §2.6 | Partial (G-02) |
+| SYS-004 | Minimum trace / gap, guaranteed (yield ≥ 95 % of structures) | 20 / 20 µm | 10 / 10 µm | T | PRS-T1S-R05, R06; PRC-RCP-R01…R04; CTS-SPN-R05; WET-BNC-R05; PRS-OPT-R03; SW-VIS-R05; SW-CAM-R01; PRC-TVY-R01 | Covered |
+| SYS-005 | Scribed gap width control | ±2 µm (3σ) about nominal | ±1 µm | T | PRS-T1S-R02, R06, R07; PRS-FST-R05; FW-MOT-R04; PRC-RCP-R02, R03; SW-VIS-R05 | Partial (G-03) |
+| SYS-006 | Layer-to-step registration (pattern → dispense/place/probe) | ≤ ±5 µm (3σ) | ±2 µm | T | SW-VIS-R01, R03; PRS-OPT-R06, R07; PRS-DCK-R02; PRS-FST-R03; PRS-CXY-R04, R05; PRS-CHK-R04; PRS-MFR-R06; PRS-T4N-R06; PRS-T3D-R03; ELC-MCB-R03, R05; FW-MOT-R02, R03 | Partial (G-04) |
+| SYS-007 | Placement accuracy, X/Y and θ | ±15 µm, ±0.5° (3σ) | ±8 µm, ±0.2° | T | FDR-UPC-R03; PRS-T4N-R02, R03, R06; SW-VIS-R06; PRS-CXY-R05; PRS-DCK-R02; FDR-TRY-R01, R02; FDR-TAP-R02 | Partial (G-05) |
+| SYS-008 | Probe contact on 150 × 150 µm DFT pads | 100 % first-touch contact over 100 touchdowns | 80 µm pads | T | PRS-T2P-R01…R03, R05; PRS-FST-R01; SW-VIS-R03; SW-CAM-R01; ICD-05 | Covered (budget C6) |
+| SYS-009 | Electrical test capability | 0.1 Ω–1 GΩ, ±1 %; ±10 V, 1 nA–100 mA | — | T | ELC-TMB-R01…R04; PRS-T2P-R04; ICD-02 §2.4 | Partial (G-06, G-07) |
+| SYS-010 | End-to-end cycle time for TV-1 | ≤ 8 h unattended | ≤ 4 h | D | SW-ORC-R02…R04; ARM-INT-R03; PRS-CXY-R06; WIO-PAL-R04; CTS-HOT-R04; CUR-HOT-R02, R04 | Partial (G-08) |
+| SYS-011 | Unattended operation | load cassette → unload + report with zero touches | — | D | SW-ORC-R01…R04; ARM-INT-R04, R07; ARM-ATC-R04; ARM-RCK-R01, R02; WIO-CAS-R03; FDR-TAP-R03; PRS-T3D-R04; WET-EXH-R04; SW-UI-R02 | Covered |
+| SYS-012 | Reliability | 10 consecutive TV-1 runs, ≥ 80 % net yield each, no aborts | 20 runs | D | PRC-TVY-R02, R04; PRC-RCP-R06; SW-ORC-R04; ARM-ATC-R06; PRS-DCK-R04; PRS-T1S-R07; PRS-T2P-R06 | Covered |
+| SYS-013 | Thermal stability in precision zone | ≤ ±0.5 °C over 1 h; drift ≤ 1 µm / 10 min after 60 min warm-up | ±0.2 °C | T | FRM-ENC-R04; PRS-MFR-R06; PRS-FST-R06; CTS-HOT-R05; DR-06 | Gap (G-09) |
+| SYS-014 | Vibration, tip-to-wafer, arm parked, FFU on | ≤ 0.1 µm RMS (camera-measured, 30 fps, 60 s) | 0.05 µm | T | PRS-MFR-R02, R04; ARM-INT-R01, R06; PRS-FST-R05; PRS-OPT-R07 | Partial (G-10) |
+| SYS-015 | Cleanliness at precision and coat zones | ISO 14644 class 7 at rest (≤ 352 000 particles ≥ 0.5 µm / m³) | class 6 | T | FRM-ENC-R03; ARM-WEE-R04 | Partial (G-11) |
+| SYS-016 | Safety | door interlocks stop motion and heaters < 100 ms; e-stop Cat 0 on motor power; chemistry only with extraction confirmed | — | T | ELC-PWR-R03…R05; FRM-ENC-R02; ARM-INT-R05; ELC-MCB-R04; FW-MOT-R05; FW-IO-R04; ELC-IOB-R02; CTS-HOT-R03; CUR-HOT-R01; WET-BNC-R07; WET-EXH-R02; SAF-HAZ-R01, R03 | Covered |
+| SYS-017 | Chemical containment | secondary containment ≥ 110 % of total liquid stored in the cell | — | I | WET-EXH-R03, R04; SAF-HAZ-R05; FRM-BAS-R05 | Covered |
+| SYS-018 | Power | single 100–240 VAC inlet, ≤ 1.2 kW peak | — | T | ELC-PWR-R01, R02 | Partial (G-12) |
+| SYS-019 | Data | every run logs recipe version, all set-points, metrology images, probe results, to SQLite + PNG | — | I | SW-ORC-R05; SW-VIS-R05; SW-UI-R02; PRC-TVY-R04; ICD-06 | Covered |
+| SYS-020 | Fabrication route | every made part manufacturable on AD5M, Carvera Air, SendCutSend or JLCPCB (section 5) | — | I | every hardware unit's `02-design/bom.csv`, enforced by `tools/gate_check.py` rule 4 against `00-program/fab-routes.yaml` | Covered |
+| SYS-021 | Modularity | each station mounts on the deck grid with ≤ 4 bolts, 1 power/data connector, 1 utility block; replaceable in ≤ 30 min | — | D | PRS-MFR-R07; ICD-01; ICD-07 | Gap (G-13) |
+| SYS-022 | MVP bill of materials cost (one cell, excl. labour) | ≤ $12 000 | ≤ $9 000 | A | PGM-BOM (`00-program/bom/master-bom.csv`) | Partial (G-14) |
+| SYS-023 | Noise | ≤ 60 dBA at 1 m during processing | — | T | — | Gap (G-15) |
+
+## 2. Gaps and inconsistencies
+
+Each gap names the owner unit that would carry the fix. These are proposals: changing another unit's
+requirements goes through that unit's owner (AGENTS.md §3), and weakening any requirement needs an ADR.
+
+| Gap | SYS | Finding | Evidence | Recommended fix (owner unit) |
+|---|---|---|---|---|
+| G-01 | 001 | FRM-BAS-R01 fixes the frame at 850 × 1000 mm, and the deck alone is already 1000 × 850 (ICD-01). Nothing limits what sticks out past the frame: panel thickness, door hinges and handles, e-stop, IEC inlet, exhaust duct spigot. | plan.md 7.1, ICD-01 §1.1 | Add FRM-ENC-R07: "no protrusion beyond the 850 × 1000 mm outline except the exhaust duct, which is excluded and declared" (FRM-ENC). |
+| G-02 | 003 | The 22 mm nozzle offset that sets the 28 × 50 mm placement field appears only in the narrative text of plan.md 6.1, not in an ID'd requirement. | plan.md 6.1 "Tool geometry" | Add PRS-T4N-R07: "nozzle axis 22.0 ± 0.5 mm from the optical axis" (PRS-T4N). ICD-02 §2.6 already carries this value. |
+| G-03 | 005 | No error budget shows how ±2 µm (3σ) gap control is met. PRS-T1S-R07 allows a 20 % width growth with tip wear, which is 1.6 µm on an 8 µm line and uses up most of the ±2 µm band. | PRS-T1S-R06, R07 | Gap-width error budget calc in PRC-RCP 02-design (force ripple, tip wear, resist thickness ±3 %, etch undercut ≤ 1 µm). Consider tip-swap trigger at 10 % growth. |
+| G-04 | 006 | No registration error budget. Coarse stage repeatability alone (≤ 5 µm, PRS-CXY-R04) equals the full ±5 µm, so the requirement relies on vision closing the loop on wafer fiducials (SW-VIS-R03 ≤ 1 µm) after every coarse move. No unit states that rule. | PRS-CXY-R04, SW-VIS-R03 | Add SW-ORC/SW-VIS requirement: "every registration-critical step re-acquires a local fiducial after the last coarse move"; registration budget calc (SW-VIS). |
+| G-05 | 007 | The placement chain (up-camera ±3 µm, θ ±0.05°, nozzle offset ≤ 2 µm, stage ≤ 3 µm) has no allocation for part shift during placement release and epoxy cure. | FDR-UPC-R03, PRS-T4N-R06, PRC-RCP-R05 | Add PRC-RCP-R07: "part shift from place to post-cure ≤ 5 µm (3σ) on 0402 and SOIC-8" (PRC-RCP). |
+| G-06 | 009 | SYS-009 asks for ±1 % up to 1 GΩ. ELC-TMB-R02 states ±1 % only to 10 MΩ ("isolation to 1 GΩ"). ELC-TMB-R03 allows ≤ 1 nA relay leakage. At 10 V, 1 GΩ draws only 10 nA, so 1 nA leakage is a 10 % error. The 1 nA end of SYS-009 is below that same leakage. | ELC-TMB-R02, R03 | Either (a) change SYS-009 to "0.1 Ω–10 MΩ ±1 %; > 10 MΩ to 1 GΩ as pass/fail isolation" via ADR (recommended), or (b) tighten ELC-TMB-R03 to ≤ 10 pA with guarded switching (much harder). |
+| G-07 | 009 | 16 probe needles plus 2 guards cannot pass through the 8-pin dock connector (PRS-DCK-R04). PRS-T2P-R04 routes the needles "to the dock connector". | PRS-DCK-R04, PRS-T2P-R04 | ICD-02 §2.4 proposes a separate 20-position probe connector on the dock. Owner decision Q-02. |
+| G-08 | 010 | No per-step cycle-time budget exists, so the 8 h target cannot be checked until M4. | — | Cycle-time budget table in SW-ORC 02-design, checked in simulation (SW-ORC-R07). |
+| G-09 | 013 | Only monitoring is allocated (FRM-ENC-R04). No unit controls or isolates the precision zone from the two hotplates (≤ 250 W each), the PSUs or the PC. PRS-FST-R06 assumes "enclosure stable". | FRM-ENC-R04, CTS-HOT-R03 | Add FRM-ENC-R08: thermal partition between the PRS zone and the CTS/CUR hotplates, with a heat-load analysis (FRM-ENC). |
+| G-10 | 014 | FFU fan vibration and vacuum pump/compressor vibration are not allocated. Only the arm (ARM-INT-R01) and the feet (PRS-MFR-R02) are. | FRM-ENC-R03, FRM-BAS-R05 | Add FRM-ENC/FRM-BAS requirement: FFU and pumps on isolation mounts; vibration at the granite ≤ TBD µm/s (FRM). |
+| G-11 | 015 | FRM-ENC-R03 specifies airflow only. No unit verifies the ISO class 7 particle count, and the FFU cannot hold positive pressure against the wet extraction (see G-16). | FRM-ENC-R03, C7 | Add FRM-ENC particle-count test (ISO 14644-1 sampling at PRS and CTS) to the verification plan (FRM-ENC). |
+| G-12 | 018 | The rail nameplates sum to 1230 W DC, which is about 1367 W AC at 90 % efficiency, against ≤ 1.2 kW peak. The two hotplates (2 × 250 W) exceed the 480 W heater rail if they run at the same time. | ELC-PWR-R02, CTS-HOT-R03, CUR-HOT-R01, C8 | Add an ELC-PWR/SW-ORC power-management requirement: heater PWM interleave and no simultaneous heat-up of CTS and CUR. Size the rails to the measured peak (ELC-PWR). |
+| G-13 | 021 | Only PRS-MFR-R07 carries a deck-interface requirement. No other station unit requires ≤ 4 bolts, 1 connector, 1 utility block and ≤ 30 min swap. | plan.md 6.x | ICD-01 §1.4 and ICD-07 §7.3 now define the interface. Add one "complies with ICD-01 and ICD-07" requirement to every station unit (all station units). |
+| G-14 | 022 | The plan.md section 9 estimate (8 000–14 900 USD) straddles the $12 000 target. Section 9 also defines the target as "excluding consumables", while SYS-022 says "excl. labour". | plan.md §9 | Owner to fix the definition: recommended "one cell, excluding labour and program consumables". PGM-BOM tracks it weekly. |
+| G-15 | 023 | No unit carries the noise requirement. The likely sources are the vacuum pump, compressor, FFU and extraction fan. | — | Add a noise allocation to FRM-BAS (pump/compressor enclosure) and FRM-ENC (FFU), with a sound-level test at M3. |
+| G-16 | 015, 016 | Air balance: the wet extraction pulls ≥ 120 m³/h, but the FFU supplies 32–97 m³/h (0.1–0.3 m/s over 300 × 300 mm). The cell cannot then stay +2–5 Pa above the room (FRM-ENC-R03). | WET-EXH-R02, FRM-ENC-R03, C7 | Recommended: the wet sub-enclosure draws its make-up air from the room through its own grille on the wet side panel, not from the cell (ICD-07 §7.4). Alternative: an FFU ≥ 0.37 m/s or a larger FFU. Owner decision Q-05. |
+| G-17 | 016 | Preliminary counts give 19 solenoid valves and 9 pressure/vacuum sensors, against 16 valve outputs and 6 sensor inputs on ELC-IOB-R04. | ICD-07 §7.5, C7 | ELC-IOB: 24 valve outputs and 12 analog inputs, or an expansion board on the I²C/SPI header (ELC-IOB-R06). |
+
+## 3. Requirements traceability summary
+
+* 23 SYS requirements: 9 Covered, 11 Partial, 3 Gap (SYS-013, SYS-021, SYS-023).
+* Every one of the 39 staged units in `00-program/units.yaml` appears in at least one allocation.
+* Each gap above is either closed by an owner decision at M0 or carried as a Plane Intake item against its owner unit.
+
+## 4. Owner decisions requested at M0
+
+| Q | Question | Options | Recommendation |
+|---|---|---|---|
+| Q-01 | Dock and tool-changer connector size. The nozzle needs ≥ 11 contacts (ICD-02 §2.4, ICD-04 §4.4). | (a) 12-pin on both, change PRS-DCK-R04 / ARM-ATC-R03 by ADR; (b) keep 8 pins, local MCU in the nozzle | (a) |
+| Q-02 | How the 16 probe needles reach the TMB (G-07) | (a) separate 20-pin probe connector on the dock; (b) cable on the probe tool plugged by hand | (a) |
+| Q-03 | SYS-009 range above 10 MΩ (G-06) | (a) ±1 % to 10 MΩ, pass/fail isolation to 1 GΩ (ADR); (b) keep ±1 % to 1 GΩ and require ≤ 10 pA leakage | (a) |
+| Q-04 | Air supply pressure (ICD-07 §7.1) | (a) 5.0 bar(g) supply; (b) 4.0 bar and cap dispense at 3.5 bar | (a) |
+| Q-05 | Wet make-up air path (G-16, ICD-07 §7.4) | (a) room air via its own wet-side grille; (b) larger FFU ≥ 0.37 m/s | (a) |
+| Q-06 | SYS-022 cost definition (G-14) | (a) excl. labour and program consumables; (b) excl. labour only | (a) |
+
+## Change log
+| Date | Change | By |
+|---|---|---|
+| 2026-12-13 | Baseline candidate: SYS table copied from plan.md §4; allocation column, status and gap list G-01…G-17 added | agent:claude-pgm-req (MCORE-61) |
