@@ -1,0 +1,110 @@
+
+## C1 Arm vs micron work (ADR-0001)
+  joint angle error giving 1 um at 600 mm                            0.34 arcsec   
+  thermal growth of 600 mm aluminium link per K                      13.9 um/K     
+  arm repeatability (plan 1.2 / 6.2) vs need                    ±200 / ±1 um       ratio 200x
+
+## C2 Placement field geometry (ADR-0002, ADR-0011)
+  patterning field along nozzle-offset axis                     [-25, 25] mm       
+  reachable under nozzle along offset axis                       [-3, 47] mm       
+  placement field = intersection                                  28 x 50 mm       centre at +11 mm from wafer centre
+  TV-1 sites (20 mm + 5 mm street) in placement field               1 x 2 sites    
+  TV-0 coupons (20 mm + 5 mm street) in 50 x 50 field               2 x 2 sites    
+  field corner radius vs chuck seat radius (PRS-CHK-R01 Ø80)    35.4 / 40 mm       corners supported
+
+## C3 Arm work radius to station points (risk R29)
+  WIO centre (165, 75)                                                453 mm       OK
+  WIO front-left corner (0, 0)                                        625 mm       OUTSIDE 480 mm
+  RCK centre (125, 225)                                               396 mm       OK
+  CUR centre (125, 425)                                               356 mm       OK
+  WET centre (165, 700)                                               435 mm       OK
+  WET far corner (0, 850)                                             658 mm       OUTSIDE 480 mm
+  CTS centre (475, 750)                                               350 mm       OK
+  PRS centre (810, 575)                                               374 mm       OK
+  PRS far corner (1000, 850)                                          688 mm       OUTSIDE 480 mm
+  FDR centre (810, 150)                                               414 mm       OK
+
+## C4 Microscope resolution vs PRS-OPT-R03 (Proposed plan change P4)
+  Rayleigh limit 0.61 λ/NA                                           1.29 um       
+  incoherent cut-off period λ/(2NA)                                  1.05 um       
+  coherent (σ→0) cut-off period λ/NA                                 2.11 um       
+  camera Nyquist period 2 px                                         0.69 um       
+  USAF G8E3                                                     323 lp/mm          period 3.10 um, line 1.55 um
+  USAF G8E6                                                     456 lp/mm          period 2.19 um, line 1.10 um
+  USAF G9E4                                                     724 lp/mm          period 1.38 um, line 0.69 um
+  FOV (2448 x 2048 px Sony IMX264 class)                      0.84 x 0.71 mm       
+
+## C5 Scribe mechanics (ADR-0008, risk R2/R17)
+  tip R=2 um: line width at resist bottom                             3.7 um       
+  tip R=2 um: force to clear resist (H·A_front)                       1.7 mN       ±10 % = ±0.17 mN
+  tip R=5 um: line width at resist bottom                             6.7 um       
+  tip R=5 um: force to clear resist (H·A_front)                       5.3 mN       ±10 % = ±0.53 mN
+  PRS-T1S-R01 force resolution                                        0.5 mN       > ±10 % band at low set-points
+  flexure deflection for 0.1 mN at 50 / 200 N/m                 2.0 / 0.5 um       
+  flexure deflection at 300 mN stop, 50 N/m                           6.0 mm       
+  passes for 20 um gap with 3 um line, 30 % overlap                    10          
+  passes for 20 um gap with 8 um line, 30 % overlap                     4          
+  TV-1 scribe: 4 passes at 1 mm/s                                   2.4 m          40 min; wafers per 50 m tip: 21
+  TV-1 scribe: 4 passes at 5 mm/s                                   2.4 m          8 min; wafers per 50 m tip: 21
+  TV-1 scribe: 10 passes at 1 mm/s                                  6.0 m          100 min; wafers per 50 m tip: 8
+  TV-1 scribe: 10 passes at 5 mm/s                                  6.0 m          20 min; wafers per 50 m tip: 8
+
+## C6 Thin-film resistance (ADR-0010, risk R5)
+  Au sheet resistance (ρ=2.4e-08)                                   0.120 Ω/sq     
+  Au sheet resistance (ρ=3.0e-08)                                   0.150 Ω/sq     
+  trace 20 um x 20 mm                                               150.0 Ω        1000 squares
+  trace 200 um x 20 mm                                               15.0 Ω        100 squares
+  trace 500 um x 20 mm                                                6.0 Ω        40 squares
+  TV-1 supply+return drop, 200 um x 20 mm each, 20 mA              600 mV          12.0 % of 5 V (SW-CAM-R03 limit 5 %)
+
+## C7 Isolation measurement vs relay leakage (risk R18)
+  current at 1 GΩ, 10 V                                                10 nA       
+  error from 1 nA leakage                                              10 %        SYS-009 asks ±1 %
+  leakage allowed for ±1 % at 1 GΩ                                    100 pA       
+
+## C8 Electrical power budget vs SYS-018 1.2 kW (risk R15)
+  sum of DC rail capacities                                          1230 W        
+  AC input if all rails at rating (η=0.90)                           1367 W        before any AC loads
+  CTS-HOT + CUR-HOT heater rating vs heater rail                500 / 480 W        over rail if both full on
+  assumed AC loads outside DC rails                                   600 W        UNVERIFIED (PGM-BOM to quote)
+  plausible simultaneous peak (DC/η + AC)                            1456 W        vs 1200 W
+
+## C9 Air balance: FFU supply vs wet extraction (risk R14)
+  FFU supply at 0.1 m/s                                                32 m³/h     
+  FFU supply at 0.3 m/s                                                97 m³/h     
+  wet extraction (minimum)                                            120 m³/h     > FFU max → cell runs negative vs room
+  max wet access opening at 0.4 m/s with 120 m³/h                   0.083 m²       = 289 mm square
+
+## C10 Acetone vapour in the wet sub-enclosure (risk R13)
+  vapour from one 5 ml acetone puddle (25 °C)                        1.65 L        
+  mean conc. in 330x300x400 mm closed zone                            4.2 % v/v    LEL 2.5 % → ABOVE
+  mean conc. in 330x300x600 mm closed zone                            2.8 % v/v    LEL 2.5 % → ABOVE
+  dilution with 120 m³/h if evaporated over 60 s                     0.08 % v/v    well below LEL while extraction runs
+
+## C11 Hotplate heat-up (cross-check CTS-HOT-R04)
+  25 → 115 °C at 250 W, no losses                                     3.9 min      ≤ 8 min OK
+  25 → 150 °C at 250 W, no losses                                     5.4 min      ≤ 8 min OK
+
+## C12 Cell air temperature rise from internal heat (risk R16)
+  100 W into 97 m³/h of air                                           3.1 K rise   
+  100 W into 120 m³/h of air                                          2.5 K rise   
+  300 W into 97 m³/h of air                                           9.2 K rise   
+  300 W into 120 m³/h of air                                          7.5 K rise   
+
+## C13 Wafer budget for the program (risk R20)
+  CTS spin curve + bake (re-coatable)                                   2 wafers   
+  M2 scribe/etch DOE on TV-0 (4 coupons/wafer)                          8 wafers   
+  M4 TV-1 bring-up                                                      5 wafers   
+  M5 10 consecutive TV-1 + 3 aborted                                   13 wafers   
+  M5 TV-2                                                               2 wafers   
+  M6 beta acceptance 2 cells x 2                                        4 wafers   
+  launch demo / video / samples                                         3 wafers   
+  total need vs plan 9 (25 wafers)                                37 / 25 wafers   shortfall 12
+
+## C14 Owner workload (risk R24)
+  human design reviews over program                                    39          1.5 per week average; most fall in S02-S06
+  reviews per week if concentrated in S02-S06 (10 weeks)              3.1 per week ASSUMPTION 80 % of units reviewed by M3
+
+## C15 Wafer mass (cross-check ARM-INT-R03 '100 g wafer')
+  4-inch Si wafer, 525 um                                             9.6 g        
+  chuck (PRS-CHK-R02) + wafer vs PRS-FST-R04 150 g              100 / 150 g        
