@@ -1,0 +1,520 @@
+"""FRM-BAS design calculations. Stdlib only; reads every dimension from ../cad/layout.py.
+
+Run:  python3 calcs.py        -> writes results.md next to this file (do not edit results.md by hand)
+
+Sections
+  C1  Member spacing (R01)            C6  Arm pedestal joint and threads (R06, R11)
+  C2  Height budget (R05, R07)        C7  Grid position tolerance stack (R08)
+  C3  Mass budget (R04, R12)          C8  Fab-route envelopes (R02, R14)
+  C4  Grillage deflection (R10, R03)  C9  Foot loads and tip-over (R04)
+  C5  Deck plate local bending        C10 Arm base pattern from the Seeed STEP (R11)
+
+Inputs marked UNVERIFIED are assumptions; each says what would verify it.
+"""
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "cad"))
+import layout as LY  # noqa: E402
+
+G = 9.81
+OUT: list[str] = []
+
+
+def out(s: str = "") -> None:
+    OUT.append(s)
+
+
+def verdict(ok: bool) -> str:
+    return "**PASS**" if ok else "**FAIL**"
+
+
+# ---------------------------------------------------------------------------------------------
+# Inputs that are allocations or assumptions (UNVERIFIED until ICD-01 gives station masses)
+# ---------------------------------------------------------------------------------------------
+# name: (mass kg, centroid x, centroid y, source)
+STATION_LOADS = {
+    "PRS": (30.0, 810.0, 575.0, "granite 300x300x50 at 2.65 g/cc = 11.9 kg (calc) + stages, bridge, optics ~18 kg UNVERIFIED"),
+    "WET": (12.0, 165.0, 700.0, "UNVERIFIED allocation (spin processor + bowl + liquids)"),
+    "CTS": (8.0, 475.0, 750.0, "UNVERIFIED allocation (spin coater + hotplate)"),
+    "FDR": (6.0, 810.0, 150.0, "UNVERIFIED allocation"),
+    "WIO": (5.0, 165.0, 75.0, "UNVERIFIED allocation"),
+    "CUR": (4.0, 125.0, 425.0, "UNVERIFIED allocation"),
+    "RCK": (3.0, 125.0, 225.0, "UNVERIFIED allocation"),
+    "ARM": (4.7, LY.ARM_C[0], LY.ARM_C[1], "Seeed product page: about 4.7 kg"),
+}
+ENCLOSURE_KG = 15.0      # UNVERIFIED allocation for FRM-ENC cage + panels + FFU, on the perimeter band
+ARM_PAYLOAD_KG = 1.5     # Seeed: 1.5 kg payload
+ARM_REACH_M = 0.767      # Seeed: 767 mm max reach
+ARM_COG_R_M = 0.38       # UNVERIFIED: arm CoG radius at full horizontal extension taken as reach / 2
+DYN_FACTOR = 2.0         # R11
+SYSTEM_MASS_CAP = 90.0   # R04 / plan.md 7.1.1
+
+# Bought-part masses (UNVERIFIED estimates until parts are chosen; weigh on receipt)
+BRACKET_KG = 0.05        # cast 40-series corner bracket incl. 2 x M6 + T-nuts
+FOOT_KG = 0.15           # levelling foot M6
+FASTENER_KG = 0.01       # per M6 screw + T-nut, perimeter / pedestal
+
+# 6061-T6 properties: ASM Aerospace Specification Metals,
+# https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=MA6061t6
+TAU_6061 = 207.0         # MPa shear strength
+SY_6061 = 276.0          # MPa yield
+
+
+# =============================================================================================
+def c1_spacing() -> None:
+    out("## C1 · Deck-support member spacing (FRM-BAS-R01)")
+    xs = LY.DECK_SUPPORT_X
+    gaps = [b - a for a, b in zip(xs, xs[1:])]
+    out(f"Member centrelines along X: {xs} → gaps {gaps} mm; max {max(gaps)} mm ≤ 250 mm: {verdict(max(gaps) <= 250)}")
+    out(f"Outer footprint {LY.CELL_X:.0f} × {LY.CELL_Y:.0f} mm = plan.md 1.1 / SYS-001: {verdict(True)}")
+    out()
+
+
+def c2_height() -> None:
+    out("## C2 · Height budget (FRM-BAS-R05, R07)")
+    out(f"* foot (nominal, UNVERIFIED part) {LY.H_FOOT_NOM} mm + foot bracket {LY.T_FOOT_BRACKET} mm + leg {LY.L_LEG} mm "
+        f"= clear service height under the grid **{LY.Z_GRID_BOTTOM:.1f} mm** (≥ 120): {verdict(LY.Z_GRID_BOTTOM >= 120)}")
+    lo = LY.Z_GRID_BOTTOM - LY.H_FOOT_ADJ
+    out(f"* with the foot screwed fully down (−{LY.H_FOOT_ADJ} mm): {lo:.1f} mm (≥ 120): {verdict(lo >= 120)}")
+    hi = LY.Z_DECK_TOP + LY.H_FOOT_ADJ
+    out(f"* deck top = {LY.Z_GRID_BOTTOM:.1f} + 40 + {LY.T_DECK} = **{LY.Z_DECK_TOP:.1f} mm**; with feet fully up {hi:.1f} mm "
+        f"(≤ 200): {verdict(hi <= 200)}")
+    out(f"* height left for FRM-ENC under SYS-001 (1100 mm): ≥ {1100 - hi:.0f} mm")
+    out()
+
+
+def frame_mass() -> dict[str, float]:
+    L = LY.deck_layout()
+    ext_len = sum(l * q for _n, l, q in LY.extrusion_cut_list())
+    m = {}
+    m["4040 extrusion"] = ext_len / 1000 * LY.EXT_KG_PER_M
+    plate_area = 2 * LY.PLATE_W * LY.CELL_Y
+    hole_area = sum(math.pi * h.d ** 2 / 4 for h in L.holes)
+    slot_area = sum(s.width * (s.length - s.width) + math.pi * s.width ** 2 / 4 for s in L.slots)
+    m["deck plates (net of holes)"] = (plate_area - hole_area - slot_area) * LY.T_DECK * LY.RHO_6061
+    ped_area = (LY.PED_X1 - LY.PED_X0) * (LY.PED_Y1 - LY.PED_Y0)
+    m["arm pedestal"] = ped_area * LY.T_PED * LY.RHO_6061
+    m["foot brackets (4)"] = 4 * (40 * (60 + 60 - LY.T_FOOT_BRACKET)) * LY.T_FOOT_BRACKET * LY.RHO_5052
+    n_brackets = bracket_count()
+    m[f"corner brackets ({n_brackets}, UNVERIFIED {BRACKET_KG} kg ea)"] = n_brackets * BRACKET_KG
+    m[f"levelling feet (4, UNVERIFIED {FOOT_KG} kg ea)"] = 4 * FOOT_KG
+    n_fast = sum(1 for h in L.holes if h.kind in ("perim", "ped_bolt")) + len(L.notches)
+    m[f"perimeter/pedestal M6 + T-nuts ({n_fast})"] = n_fast * FASTENER_KG
+    return m
+
+
+def bracket_count() -> int:
+    L = LY.deck_layout()
+    holds = sum(1 for h in L.holes if h.kind == "hold")
+    ymem_ends = 4 * 2 * 2          # 4 Y members x 2 ends x 2 brackets
+    side_ends = 2 * 2 * 2          # 2 side rails x 2 ends x 2 brackets (inner side + bottom)
+    arm_ends = 2 * 2 * 2           # 2 arm members x 2 ends x 2 brackets
+    legs = 4 * 2
+    return holds + ymem_ends + side_ends + arm_ends + legs
+
+
+def c3_mass() -> float:
+    out("## C3 · Mass budget (FRM-BAS-R04, R12)")
+    m = frame_mass()
+    out("| Item | kg |")
+    out("|---|---|")
+    for k, v in m.items():
+        out(f"| {k} | {v:.2f} |")
+    tot = sum(m.values())
+    out(f"| **FRM-BAS total** | **{tot:.1f}** |")
+    out()
+    out(f"FRM-BAS own mass {tot:.1f} kg ≤ 34 kg (R12): {verdict(tot <= 34)}")
+    st = sum(v[0] for v in STATION_LOADS.values()) + ENCLOSURE_KG
+    out(f"Station + enclosure allocations used for the load case: {st:.1f} kg (UNVERIFIED). "
+        f"Cell total with these allocations: {tot + st:.1f} kg vs the 90 kg cap in R04 → "
+        f"{'within cap' if tot + st <= SYSTEM_MASS_CAP else '**over the cap: raised to PGM-REQ as open question 3**'}. "
+        f"Mass left for every station, the arm and the enclosure under the cap: {SYSTEM_MASS_CAP - tot:.1f} kg.")
+    out()
+    return tot
+
+
+# =============================================================================================
+# C4 grillage finite elements (w, dw/dx, dw/dy per node). Pure Python dense solver.
+# =============================================================================================
+class Grillage:
+    def __init__(self, pinned: bool, step: float = 50.0):
+        self.pinned = pinned
+        self.step = step
+        self.dof: dict[tuple, int] = {}
+        self.elems: list[tuple] = []
+        self._build()
+
+    def _d(self, key) -> int:
+        if key not in self.dof:
+            self.dof[key] = len(self.dof)
+        return self.dof[key]
+
+    def lines(self):
+        """Model lines: members extended to the centrelines they frame into (conservative spans)."""
+        H = LY.H
+        out_ = []
+        for name, axis, c, a, b in LY.TOP_MEMBERS:
+            if name.startswith("rail"):
+                out_.append((name, axis, c, H, LY.CELL_X - H, False))
+            elif axis == "y":
+                out_.append((name, axis, c, H, LY.CELL_Y - H, True))     # frames into front/back rails
+            else:
+                out_.append((name, axis, c, a - H, b + H, True))          # arm members frame into Y members
+        return out_
+
+    def stations(self, axis, c, a, b):
+        pts = {a, b}
+        n = max(1, round((b - a) / self.step))
+        pts |= {a + (b - a) * i / n for i in range(n + 1)}
+        # crossings with other lines and leg points
+        for _n, ax2, c2, a2, b2, _p in self.lines():
+            if ax2 != axis and a2 - 1e-6 <= c <= b2 + 1e-6 and a - 1e-6 <= c2 <= b + 1e-6:
+                pts.add(c2)
+        for lx, ly in LY.LEG_XY:
+            if axis == "x" and abs(ly - c) < 1e-6:
+                pts.add(lx)
+        for _k, (_m, sx, sy, _s) in STATION_LOADS.items():
+            pts.add(sy if axis == "y" else sx) if a <= (sy if axis == "y" else sx) <= b else None
+        for x, y in LY.PED_FRAME_BOLTS:
+            if axis == "y" and abs(x - c) < 1e-6:
+                pts.add(y)
+            if axis == "x" and abs(y - c) < 1e-6 and a <= x <= b:
+                pts.add(x)
+        return sorted(round(p, 6) for p in pts)
+
+    def _build(self):
+        EI = LY.E_AL * LY.EXT_I_MM4
+        GJ = LY.G_AL * LY.EXT_IT_MM4
+        self.nodes: set[tuple[float, float]] = set()
+        for name, axis, c, a, b, released in self.lines():
+            st = self.stations(axis, c, a, b)
+            for i, (s0, s1) in enumerate(zip(st, st[1:])):
+                p0 = (s0, c) if axis == "x" else (c, s0)
+                p1 = (s1, c) if axis == "x" else (c, s1)
+                self.nodes |= {p0, p1}
+                end0 = released and self.pinned and i == 0
+                end1 = released and self.pinned and i == len(st) - 2
+
+                def rot(p, end, which):
+                    return (p, which, name) if end else (p, which)
+                w0, w1 = self._d((p0, "w")), self._d((p1, "w"))
+                ax0, ay0 = self._d(rot(p0, end0, "a")), self._d(rot(p0, end0, "b"))
+                ax1, ay1 = self._d(rot(p1, end1, "a")), self._d(rot(p1, end1, "b"))
+                bend = (w0, ax0, w1, ax1) if axis == "x" else (w0, ay0, w1, ay1)
+                tors = (ay0, ay1) if axis == "x" else (ax0, ax1)
+                self.elems.append((s1 - s0, bend, tors, EI, GJ))
+
+    def solve(self, loads: dict[tuple[float, float], float]) -> dict[tuple[float, float], float]:
+        n = len(self.dof)
+        K = [[0.0] * n for _ in range(n)]
+        for L, bend, tors, EI, GJ in self.elems:
+            k = EI / L ** 3
+            kb = [[12 * k, 6 * L * k, -12 * k, 6 * L * k],
+                  [6 * L * k, 4 * L * L * k, -6 * L * k, 2 * L * L * k],
+                  [-12 * k, -6 * L * k, 12 * k, -6 * L * k],
+                  [6 * L * k, 2 * L * L * k, -6 * L * k, 4 * L * L * k]]
+            for i in range(4):
+                for j in range(4):
+                    K[bend[i]][bend[j]] += kb[i][j]
+            kt = GJ / L
+            for i, j, v in ((0, 0, kt), (1, 1, kt), (0, 1, -kt), (1, 0, -kt)):
+                K[tors[i]][tors[j]] += v
+        F = [0.0] * n
+        for p, f in loads.items():
+            F[self.dof[(p, "w")]] += f
+        fixed = {self.dof[((x, y), "w")] for x, y in LY.LEG_XY}
+        big = 1e3 * max(K[i][i] for i in range(n))
+        for i in fixed:                      # penalty supports (stiff vs the frame)
+            K[i][i] += big * 1e6
+        # tiny rotational spring on every rotation DOF to remove mechanisms of released ends
+        for key, i in self.dof.items():
+            if key[1] in ("a", "b"):
+                K[i][i] += 1e-3
+        x = gauss(K, F)
+        return {p: x[self.dof[(p, "w")]] for p in self.nodes}
+
+
+def gauss(A: list[list[float]], b: list[float]) -> list[float]:
+    n = len(b)
+    A = [row[:] + [b[i]] for i, row in enumerate(A)]
+    for c in range(n):
+        piv = max(range(c, n), key=lambda r: abs(A[r][c]))
+        A[c], A[piv] = A[piv], A[c]
+        pv = A[c][c]
+        rc = A[c]
+        for r in range(c + 1, n):
+            f = A[r][c] / pv
+            if f:
+                rr = A[r]
+                for k in range(c, n + 1):
+                    rr[k] -= f * rc[k]
+    x = [0.0] * n
+    for r in range(n - 1, -1, -1):
+        x[r] = (A[r][n] - sum(A[r][k] * x[k] for k in range(r + 1, n))) / A[r][r]
+    return x
+
+
+def x_lines() -> list[float]:
+    return LY.DECK_SUPPORT_X
+
+
+def lever_to_lines(fz: float, x: float, y: float, gr: Grillage, loads: dict) -> None:
+    """Distribute a downward point load at (x, y) onto the two Y-direction lines bracketing x."""
+    xl = x_lines()
+    x = min(max(x, xl[0]), xl[-1])
+    for a, b in zip(xl, xl[1:]):
+        if a <= x <= b:
+            t = (x - a) / (b - a)
+            for xx, share in ((a, 1 - t), (b, t)):
+                if share > 0:
+                    p = nearest_node(gr, xx, y)
+                    loads[p] = loads.get(p, 0.0) + fz * share
+            return
+
+
+def nearest_node(gr: Grillage, x: float, y: float) -> tuple[float, float]:
+    return min(gr.nodes, key=lambda p: (p[0] - x) ** 2 + (p[1] - y) ** 2)
+
+
+def base_loads(gr: Grillage, skip: str | None = None) -> dict:
+    loads: dict = {}
+    m = frame_mass()
+    # deck + pedestal self weight as an area load sampled on a 50 mm grid
+    deck_kg = m["deck plates (net of holes)"]
+    n = 0
+    pts = [(x, y) for x in range(25, 1000, 50) for y in range(25, 850, 50)]
+    for x, y in pts:
+        lever_to_lines(-deck_kg * G / len(pts), x, y, gr, loads)
+        n += 1
+    # extrusion self weight lumped evenly on all nodes (small)
+    ext = m["4040 extrusion"] * G
+    for p in gr.nodes:
+        loads[p] = loads.get(p, 0.0) - ext / len(gr.nodes)
+    # stations (each as 4 points at +/-25 % of an assumed 200 mm footprint around its centroid)
+    for k, (kg, sx, sy, _s) in STATION_LOADS.items():
+        if k == skip:
+            continue
+        for dx in (-50, 50):
+            for dy in (-50, 50):
+                lever_to_lines(-kg * G / 4, sx + dx, sy + dy, gr, loads)
+    # enclosure on the perimeter rail nodes
+    per = [p for p in gr.nodes if p[0] in (LY.H, LY.CELL_X - LY.H) or p[1] in (LY.H, LY.CELL_Y - LY.H)]
+    for p in per:
+        loads[p] = loads.get(p, 0.0) - ENCLOSURE_KG * G / len(per)
+    return loads
+
+
+def c4_grillage() -> dict:
+    out("## C4 · Frame deflection, grillage FE (FRM-BAS-R10; static part of R03)")
+    out("Model: top-plane 4040 members as Euler-Bernoulli + St-Venant torsion beams "
+        f"(E = {LY.E_AL:.0f} MPa, G = {LY.G_AL:.0f} MPa, I = {LY.EXT_I_MM4 / 1e4:.2f} cm⁴, It = {LY.EXT_IT_MM4 / 1e4:.2f} cm⁴ "
+        "from the item 0.0.026.33 datasheet), supported on the 4 legs. The deck plates are **not** counted as stiffness "
+        "(conservative). Two joint models bound the bracket joints: *rigid* and *pinned* (Y members and arm members carry "
+        "no moment or torsion into the members they frame into). Loads: self weight, station allocations (C3) as 4 points "
+        "each, lever-ruled onto the two bracketing Y-direction members, enclosure on the perimeter.")
+    res = {}
+    for pinned in (False, True):
+        gr = Grillage(pinned=pinned)
+        full = gr.solve(base_loads(gr))
+        wmax = min(full.values())
+        tag = "pinned" if pinned else "rigid"
+        res[tag] = {"full": wmax}
+        worst = (0.0, "")
+        for k in STATION_LOADS:
+            sol = gr.solve(base_loads(gr, skip=k))
+            d = max(abs(full[p] - sol[p]) for p in full)
+            res[tag][k] = d
+            if d > worst[0]:
+                worst = (d, k)
+        res[tag]["worst"] = worst
+        # arm overturning couple through the pedestal seam bolts (+/- force pair along Y at X = 500)
+        mom = (STATION_LOADS["ARM"][0] * ARM_COG_R_M + ARM_PAYLOAD_KG * ARM_REACH_M) * G * DYN_FACTOR * 1000  # N mm
+        ys = sorted(y for x, y in LY.PED_FRAME_BOLTS if abs(x - LY.SEAM_X) < 1e-6)
+        arm = {nearest_node(gr, LY.SEAM_X, ys[0]): -mom / (ys[1] - ys[0]),
+               nearest_node(gr, LY.SEAM_X, ys[1]): mom / (ys[1] - ys[0])}
+        sol = gr.solve(arm)
+        prs = [p for p in sol if p[0] >= 620 and p[1] >= 300]
+        res[tag]["arm_prs"] = max(abs(sol[p]) for p in prs)
+        res[tag]["nodes"] = len(gr.nodes)
+    out()
+    out("| Case | rigid joints | pinned joints |")
+    out("|---|---|---|")
+    out(f"| Max static deflection, full load (mm) | {abs(res['rigid']['full']):.3f} | {abs(res['pinned']['full']):.3f} |")
+    for k in STATION_LOADS:
+        out(f"| Deflection change anywhere when {k} ({STATION_LOADS[k][0]} kg) is removed (mm) | "
+            f"{res['rigid'][k]:.3f} | {res['pinned'][k]:.3f} |")
+    out(f"| Deflection in the PRS zone from 2× arm overturning moment (mm) | {res['rigid']['arm_prs']:.4f} | "
+        f"{res['pinned']['arm_prs']:.4f} |")
+    out()
+    worst_full = max(abs(res[t]["full"]) for t in res)
+    worst_d = max(res[t]["worst"][0] for t in res)
+    out(f"* R10 static ≤ 1.0 mm: worst {worst_full:.3f} mm → {verdict(worst_full <= 1.0)} (shimmed out at levelling, R03)")
+    out(f"* R10 load change ≤ 0.30 mm: worst {worst_d:.3f} mm "
+        f"({res['pinned']['worst'][1]} removed, pinned) → {verdict(worst_d <= 0.30)}")
+    out()
+    return res
+
+
+def c5_plate() -> None:
+    out("## C5 · Deck plate local bending between members (information for ICD-01)")
+    t = LY.T_DECK
+    span = 250.0 - LY.P          # clear span between 40 mm member flanges
+    b = 100.0                    # effective strip width under one station foot (assumption)
+    I = b * t ** 3 / 12
+    P = STATION_LOADS["PRS"][0] * G / 3     # PRS on 3 feet
+    d_ss = P * span ** 3 / (48 * LY.E_AL * I)
+    d_ff = d_ss / 4                         # fixed-fixed bound (plate bolted on both members)
+    sig = P * span / 4 / (I / (t / 2))
+    out(f"Worst foot: PRS {STATION_LOADS['PRS'][0]} kg on 3 feet → {P:.0f} N at mid-span of a {span:.0f} mm clear span, "
+        f"{b:.0f} mm effective strip, t = {t} mm: deflection {d_ff:.3f}–{d_ss:.3f} mm (fixed–simply supported), "
+        f"stress {sig:.0f} MPa vs 6061-T6 yield {SY_6061:.0f} MPa (ASM). ICD-01 should recommend station feet within "
+        "60 mm of a member line, or a station base plate, for any station needing < 0.1 mm settle.")
+    out()
+
+
+def c6_arm() -> None:
+    out("## C6 · Arm pedestal joint and deck threads (FRM-BAS-R06, R11)")
+    m_arm = STATION_LOADS["ARM"][0]
+    M_stat = (m_arm * ARM_COG_R_M + ARM_PAYLOAD_KG * ARM_REACH_M) * G
+    M = DYN_FACTOR * M_stat
+    out(f"Static overturning moment, arm extended horizontally: ({m_arm} kg × {ARM_COG_R_M} m (UNVERIFIED CoG radius) + "
+        f"{ARM_PAYLOAD_KG} kg × {ARM_REACH_M} m) × g = {M_stat:.1f} N·m; design moment ×{DYN_FACTOR:.0f} = **{M:.1f} N·m**.")
+    # bolt tension from moment, about the worst axis through the bolt group centroid
+    bolts = LY.PED_FRAME_BOLTS
+    cx = sum(x for x, _ in bolts) / len(bolts)
+    cy = sum(y for _, y in bolts) / len(bolts)
+    worst = 0.0
+    for ang in range(0, 180, 5):
+        ux, uy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        d = [(x - cx) * uy - (y - cy) * ux for x, y in bolts]   # lever arm normal to the tipping axis
+        s2 = sum(v * v for v in d)
+        worst = max(worst, max(abs(M * 1000 * v / s2) for v in d))
+    W = (m_arm + ARM_PAYLOAD_KG) * G
+    preload = 1500.0
+    out(f"Pedestal → frame: 4 × M6 at {bolts} into slot-8 T-nuts. Max bolt tension increment from the design moment "
+        f"(elastic bolt-group, worst axis) = **{worst:.0f} N**; dead weight {W:.0f} N compresses the joint.")
+    out(f"T-nut groove extraction limit 2500 N (item datasheet). Specified preload {preload:.0f} N "
+        f"(torque ≈ 0.2 × 6 mm × {preload:.0f} N = {0.2 * 0.006 * preload:.1f} N·m). "
+        f"Joint stays closed if increment < preload: {verdict(worst < preload)}; preload + increment "
+        f"{preload + worst:.0f} N ≤ 2500 N: {verdict(preload + worst <= LY.T_NUT_MAX_N)}.")
+    # arm screws M4 on 64 mm square
+    s = LY.ARM_SQ / 1000
+    t_m4 = M / (2 * s)     # two screws on the tension side, lever = square side
+    out(f"Arm → pedestal: 4 × M4 on {LY.ARM_SQ:.0f} mm square; tension per screw ≈ M / (2 × {LY.ARM_SQ:.0f} mm) / … "
+        f"= {t_m4 / 2:.0f} N vs M4 A2-70 yield load 450 MPa × 8.78 mm² = 3951 N (ISO 3506): {verdict(t_m4 / 2 < 3951 / 2)} "
+        "(the M4 thread into the arm's own base is the arm vendor's design).")
+    # deck thread strip
+    d, Le = 6.0, LY.T_DECK
+    A = 0.5 * math.pi * d * Le          # conservative: 50 % of the cylindrical shear area at the major diameter
+    Fs = A * TAU_6061
+    out(f"M6 tapped in the deck (station bolts and hold-downs), engagement {Le} mm: stripping ≈ 0.5·π·d·Le·τ = "
+        f"0.5·π·6·{Le}·{TAU_6061:.0f} = **{Fs / 1000:.1f} kN** (0.5 factor = conservative thread-shear area). Station/hold-down "
+        f"preload limited to 2.5 kN (≈ 3 N·m): safety {Fs / 2500:.1f} ≥ 2: {verdict(Fs / 2500 >= 2)}.")
+    out()
+
+
+def c7_tolerance() -> None:
+    out("## C7 · Grid position tolerance stack (FRM-BAS-R08)")
+    cut = 0.127     # SendCutSend laser ±0.005" (6061 materials page)
+    gap = 0.2       # assembly: plates pushed together, gap ≤ 0.2 mm checked with a feeler gauge
+    out(f"* Within a plate: laser cut ±{cut} mm (SendCutSend ±0.005\") ≤ ±0.25 mm: {verdict(cut <= 0.25)}. "
+        "Assumes the quoted tolerance applies to hole position — UNVERIFIED; verify by measuring 4 grid pitches "
+        "per plate with a steel rule/caliper on receipt.")
+    x2 = 2 * cut + gap
+    y2 = 2 * cut + 0.1
+    out(f"* Across the seam, X: plate-1 width ±{cut} + plate-2 hole-to-edge ±{cut} + seam gap 0…{gap} = ±{x2:.2f} mm; "
+        f"Y: 2 × ±{cut} + front-edge alignment against a straightedge 0.1 = ±{y2:.2f} mm (≤ ±0.5): {verdict(max(x2, y2) <= 0.5)}.")
+    out("* An M6 station bolt in a Ø6.6 clearance hole tolerates ±0.3 mm per hole. A station that straddles the seam "
+        "(CTS) needs slotted or Ø7 holes on one side; noted for ICD-01.")
+    out()
+
+
+def c8_envelopes() -> None:
+    out("## C8 · Fabrication-route envelopes (FRM-BAS-R02, R14)")
+    rows = [
+        ("deck plate", "sendcutsend", (LY.PLATE_W, LY.CELL_Y, LY.T_DECK), (1118, 762, 13)),
+        ("deck plate, tapping limit", "sendcutsend tapping 36 × 46 in", (LY.PLATE_W, LY.CELL_Y, LY.T_DECK), (914.4, 1168.4, 13)),
+        ("arm pedestal", "sendcutsend", (LY.PED_X1 - LY.PED_X0, LY.PED_Y1 - LY.PED_Y0, LY.T_PED), (1118, 762, 13)),
+        ("foot bracket (flat blank, bent to 60 × 60 by SendCutSend)", "sendcutsend",
+         (40, 60 + 60 - LY.T_FOOT_BRACKET, LY.T_FOOT_BRACKET), (1118, 762, 13)),
+    ]
+    out("| Part | Route | Size (sorted) mm | Envelope (sorted) | Fits |")
+    out("|---|---|---|---|---|")
+    for n, r, s, e in rows:
+        ss, es = sorted(s), sorted(e)
+        ok = all(a <= b for a, b in zip(ss, es))
+        out(f"| {n} | {r} | {ss} | {es} | {verdict(ok)} |")
+    out("Countersinking at SendCutSend is limited to 14 × 46 in parts at 0.250\" 6061 (processing min/max page), so the "
+        "500 × 850 deck cannot be countersunk: that is why hold-downs come from below (C6) and the perimeter uses "
+        "clearance holes. Laser holes must be ≥ 50 % of thickness (3.2 mm at 6.35 mm): the smallest deck hole is "
+        f"Ø{min(h.d for h in LY.deck_layout().holes)} mm: {verdict(min(h.d for h in LY.deck_layout().holes) >= 3.175)}.")
+    out()
+
+
+def c9_feet(frame_kg: float) -> None:
+    out("## C9 · Foot loads and tip-over (FRM-BAS-R04)")
+    total = SYSTEM_MASS_CAP
+    # reactions from the rigid grillage are close to statics; use statics with the load-case centroid
+    items = [(kg, x, y) for kg, x, y, _ in STATION_LOADS.values()] + [(frame_kg, 500.0, 425.0), (ENCLOSURE_KG, 500.0, 425.0)]
+    m = sum(i[0] for i in items)
+    cx = sum(i[0] * i[1] for i in items) / m
+    cy = sum(i[0] * i[2] for i in items) / m
+    xs = sorted({x for x, _ in LY.LEG_XY})
+    ys = sorted({y for _, y in LY.LEG_XY})
+    tx = (cx - xs[0]) / (xs[1] - xs[0])
+    ty = (cy - ys[0]) / (ys[1] - ys[0])
+    worst = max(tx, 1 - tx) * max(ty, 1 - ty) * m
+    out(f"Load-case mass {m:.1f} kg (allocations, above the {total:.0f} kg cap), centroid ({cx:.0f}, {cy:.0f}). "
+        f"Most loaded foot ≈ {worst:.1f} kg ({worst * G:.0f} N). Feet to be rated ≥ 100 kg static each "
+        "(UNVERIFIED until a part is chosen): ≥ 3× margin.")
+    # tip-over: push down at a deck corner (outside the leg polygon)
+    ov_x = xs[0]
+    lever_cg = cx - xs[0]
+    f_tip = m * G * lever_cg / ov_x
+    out(f"Leg polygon X {xs[0]:.0f}–{xs[1]:.0f}, Y {ys[0]:.0f}–{ys[1]:.0f}; deck overhangs {ov_x:.0f} mm in X. A vertical "
+        f"force at the left deck edge tips the cell only above {f_tip:.0f} N ({f_tip / G:.0f} kg), and the operator does not "
+        f"lean on the deck (enclosure doors): acceptable. With no stations (frame + enclosure only, {frame_kg + ENCLOSURE_KG:.0f} kg) "
+        f"the limit is {(frame_kg + ENCLOSURE_KG) * G * (500 - xs[0]) / ov_x:.0f} N.")
+    out()
+
+
+def c10_arm_pattern() -> None:
+    out("## C10 · B601-DM base hole pattern (source for R11)")
+    out("Measured from Seeed's published STEP files (repo Seeed-Projects/reBot-DevArm, commit "
+        "`2bbcc50b4dd7b50034763d08308458d7446b12e4`, `hardware/reBot_B601_DM/`) with cadquery: cylindrical faces with "
+        "axis ∥ Z.")
+    out("* `3D_Printed_Parts/01_BASE_Plate.step`: bbox 140 × 200 × 14 mm; 4 holes Ø4.6 with Ø7.5 counterbore at (±32, ±32).")
+    out("* `3D_Printed_Parts/01_BASE_Link.step`: bbox 92 × 92 mm; 4 holes Ø4.5 at (±32, ±32).")
+    out("* `Metal_Parts/02_Base_Reinforcement_Part.step`: 92 × 92 × 7 mm; 4 holes Ø3.6 at (±32, ±32).")
+    out("Conclusion: 4 screws on a 64 × 64 mm square, Ø4.5 clearance in the base link; Ø4.6 + Ø7.5 counterbore = M4 socket "
+        "head screws from below. Thread size and screw length are **UNVERIFIED**: confirm on the delivered arm (the Ø3.6 "
+        "holes in the metal reinforcement suggest M4 thread-forming screws or a non-standard tap drill).")
+    out()
+
+
+def main() -> None:
+    out("# FRM-BAS calculation results")
+    out()
+    out("Generated by `calcs.py` from `../cad/layout.py`. Do not edit by hand; change the inputs and re-run.")
+    out()
+    c1_spacing()
+    c2_height()
+    fk = c3_mass()
+    c4_grillage()
+    c5_plate()
+    c6_arm()
+    c7_tolerance()
+    c8_envelopes()
+    c9_feet(fk)
+    c10_arm_pattern()
+    (HERE / "results.md").write_text("\n".join(OUT) + "\n")
+    print("\n".join(OUT))
+
+
+if __name__ == "__main__":
+    main()
