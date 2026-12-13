@@ -20,8 +20,8 @@ R01–R08 are the plan.md targets, unchanged. R09–R15 are added; they derive f
 | PRS-OPT-R09 | Camera interface (ICD-06) | USB3 Vision / GenICam camera with a Linux SDK usable from Python 3.12; Mono8 and Mono12; ROI; exposure settable 0.1–100 ms; hardware trigger input; one USB3 port of the cell PC | I |
 | PRS-OPT-R10 | Spectrum (DR-11) | illumination emits < 1 % of its optical power below 500 nm | A, T |
 | PRS-OPT-R11 | Bridge interface | the unit mounts to the bridge front face with 4 × M6 and 2 × Ø4 dowels on one milled back plate; re-mount repeat ≤ 50 µm (coarse; the camera calibration absorbs the rest) | I |
-| PRS-OPT-R12 | Mass on the bridge | total ≤ 1.0 kg (input to PRS-MFR-R04 stiffness analysis) | I |
-| PRS-OPT-R13 | Heat in the precision zone | ≤ 2.0 W dissipated by the unit; LED driven continuously (no on/off cycling) to keep the thermal state constant (SYS-013) | A |
+| PRS-OPT-R12 | Mass on the bridge | total ≤ 1.5 kg incl. back plate (input to PRS-MFR-R04 stiffness/modal analysis) — rev. B | I |
+| PRS-OPT-R13 | Heat in the precision zone | ≤ 2.0 W dissipated in the optics body and illuminator (camera heat reported separately to SYS-013); LED driven continuously (no on/off cycling) to keep the thermal state constant (SYS-013) | A |
 | PRS-OPT-R14 | Optical-axis squareness | optical axis perpendicular to the stage XY plane within ≤ 2 mrad (focus change across the FOV ≤ 2.2 µm, < ½ depth of field) | T |
 | PRS-OPT-R15 | Tool keep-out (ICD-02) | below 83 mm above the focal plane the unit occupies only the objective barrel (Ø ≤ 34 mm, coaxial); the 22 mm nozzle offset and the side-entry in-view tools are not obstructed | I |
 
@@ -30,7 +30,7 @@ Notes on the plan.md targets (kept, with interpretation recorded):
   456.1 lp/mm = 2.19 µm period (1.10 µm lines), while a 1.4 µm period is G9E4 (724 lp/mm). This unit
   verifies **both**: G8E6 must be resolved with ≥ 30 % contrast, and G9E4 (1.38 µm period) must be
   resolved (≥ 10 % contrast). The second needs the illumination to fill ≥ 80 % of the objective pupil
-  (calc `02-design/calcs/optics.md` §2). Raised as open question Q1.
+  (calc `02-design/calcs/optics_results.md` §2, §6). Raised as open question Q1.
 * **R02** — "≥ 30 fps" is met at full frame; a faster sensor is preferred for tracking/vibration
   measurement (SYS-014 asks for 30 fps, 60 s).
 
@@ -38,7 +38,7 @@ Notes on the plan.md targets (kept, with interpretation recorded):
 
 | Interface | Counterpart | Reference | What this unit needs / provides |
 |---|---|---|---|
-| Optics body ↔ bridge front face | PRS-MFR | intra-station; proposed new ICD-08 "PRS bridge ↔ microscope/dock" (see Q4) | 4 × M6 tapped + 2 × Ø4 H7 dowel holes in a flat face ≥ 70 × 60 mm; optical axis 37 mm in front of that face |
+| Optics body ↔ bridge front face | PRS-MFR | intra-station; proposed new ICD-08 "PRS bridge ↔ microscope/dock" (see Q4) | 4 × M6 tapped (50 × 80 mm pattern) + 2 × Ø4 H7 dowel holes in a flat face ≥ 90 × 120 mm; optical axis 40 mm in front of that face (design value) |
 | Tool envelope and working point | PRS-DCK, PRS-T1S…T4N | ICD-02 | objective barrel Ø ≤ 34 mm below 83 mm; in-view tools' working point within 0.3 mm of the optical axis; nozzle at 22 mm |
 | Camera configuration | SW-VIS, SW-ORC | ICD-06 "camera configuration" | camera model, pixel format, ROI, exposure, trigger, serial number → calibration file |
 | LED current | ELC-IOB (or local driver) | ICD-06 (JSON-lines `set` for LED current) | 24 V in (DR-10), constant current 0–1.0 A, analog (not PWM) set-point |
@@ -66,3 +66,10 @@ Notes on the plan.md targets (kept, with interpretation recorded):
 | Q3 | Height of the wafer surface above the granite (sum of PRS-CXY + PRS-FST + PRS-CHK stack) is not yet designed | stack expressed relative to the focal plane; bridge face position given as a formula | Plane intake to be filed (PRS-MFR / PRS-CXY) |
 | Q4 | No ICD covers bridge ↔ microscope/dock; add ICD-08 under PGM-REQ? | interface recorded in this table and in `02-design/design.md` | proposed in PR "Proposed plan.md changes" |
 | Q5 | Pixel-scale calibration to 0.05 % needs a reference grid with ≤ 0.2 µm cumulative pitch error over 1 mm; source not yet identified | specify the grid in design; UNVERIFIED until a certificate is found | open, tracked in design UNVERIFIED list |
+
+## Change log
+
+| Rev | Date | Change | Why |
+|---|---|---|---|
+| A | 2026-12-13 | R09–R15 added; interfaces, dependencies, open questions | 01-requirements gate |
+| B | 2026-12-13 | R12 1.0 → 1.5 kg; R13 scoped to body + illuminator; axis offset 37 → 40 mm | 02-design mass budget (`02-design/calcs/mass_heat.md`) gives 1.25 kg with a metal-only upper train (needed by calcs §5 tilt sensitivity). R12/R13 are unit-derived, not plan.md targets; no plan.md target changed. Owner to confirm at design review. |
