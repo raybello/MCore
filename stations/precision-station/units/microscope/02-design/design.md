@@ -179,6 +179,91 @@ calibration grid (`bom.csv`).
 2. Weigh objective, camera, LED assembly; update `calcs/mass_heat.md`.
 3. Confirm SM1A9/SM1A10 thread direction against the camera's internal C-mount before ordering.
 
+## Inspection objective adapter (owner request, MCORE-79)
+
+Addendum, 2026-12-13. A printed adapter lets the owner's Nikon 20x objective sit in the OPT-BODY seat in place of the
+Mitutoyo 10x, swapped by hand for **manual inspection only**. It changes no requirement and no existing design
+number. The 10x stays the objective for every R01–R15 function: tracking, calibration and autofocus. Numbers come from
+`calcs/nikon_adapter_results.md` (`calcs/nikon_adapter_calcs.py`) and `cad/nikon_adapter_report.md`
+(`cad/nikon_adapter.py`). All dimensions are in `cad/nikon_adapter_params.py`.
+
+**Assumed objective (owner to confirm).** The barrel reads only "Plan Apo 20x" and "0.75". Designed for the
+**Nikon CFI Plan Apo λ 20x/0.75**, CFI60 series: M25 × 0.75 thread, 60 mm parfocal, WD ≈ 1.0 mm, infinity-corrected for a
+200 mm tube lens ([FSU primer](https://micro.magnet.fsu.edu/primer/anatomy/nikoninfinity.html),
+[Nikon CFI60 glossary](https://www.microscope.healthcare.nikon.com/resources/glossary/cfi60-objective)). Caveats:
+1. If the barrel shows **"160"** (for example 160/0.17), it is a finite-conjugate objective. It will not image
+   correctly with the 200 mm infinity tube lens, and this adapter does not help.
+2. The CFI Plan Apo λ 20x/0.75 is corrected for a **0.17 mm cover glass**. At NA 0.75 on a bare wafer, the primary
+   spherical aberration is about 4.3 waves (Strehl ≈ 0.02, calcs §4), so expect a soft, haloed image. It is fine for
+   inspection (defects, scribe lines, probe marks) and not for metrology. Laying a #1.5 coverslip on the area restores
+   the correction. An EPI (∞/0) 20x would be the right objective if sharper images are ever needed.
+3. If the thread measures ≈ 25.9 mm (M26) or ≈ 20.3 mm (RMS), or the objective thread is longer than 6 mm, change
+   `NIK_THREAD_*` in the params file and regenerate.
+
+**Interface.** The adapter copies the Mitutoyo interface that OPT-BODY was designed for: a Ø33.90 barrel (Ø34.02 bore,
+0.12 mm closed by the split clamp), 12 mm long, clamped at z 83–95; a shoulder at z = 95 on the body step (the axial
+datum); and a male M26 × 0.706 stub, 5 mm long, in the Ø28 clearance bore. OPT-BODY holds the objective by the clamp,
+not by the thread, so the M26 stub carries no load there. It is modelled as a real thread so the adapter also fits a
+threaded M26 seat (the receiving-inspection fallback). The Nikon screws into a female M25 × 0.75 thread, 6 mm long,
+with a relief groove, so its shoulder seats on the adapter's bottom face.
+
+**Length (parfocal, calcs §1).** The Mitutoyo shoulder is at 95 mm and the Nikon parfocal distance is 60 mm, so the
+Nikon shoulder sits at z = 60. Seat face to adapter shoulder is **35.0 mm**, and the total length with the stub is
+**40.0 mm** (22 g). The female thread lies inside that length, so thread engagement costs nothing and full parfocality
+is practical. The focus offset against the 10x is within ±0.80 mm worst case (±0.53 mm RSS), from parfocal spread
+between CFI models, printed length and the seat. The PRS-FST fine Z (≥ 6 mm, R05) absorbs it, and the coarse rail is
+not touched. If the objective turns out not to be a 60 mm CFI60, the coarse rail (±15 mm about nominal) covers
+Δ = 60 − parfocal.
+
+**Optics with the Nikon (calcs §2–3).** M = 20.0, 0.1725 µm/px (uncalibrated), FOV 0.42 × 0.35 mm, DOF 1.3 µm. The rear
+aperture is 2·f·NA = 15.0 mm. The adapter clear aperture is **Ø20.5** (rib inner diameter, ≥ 20 mm) and the stub bore
+is Ø22, so the adapter does not vignette. The existing OPT-BSI Ø18 bore and EBS1 plate clip about 1 % of the light at
+the extreme sensor corners and nothing at the field centre. The illuminated field (Ø0.50 mm) is slightly smaller than
+the FOV diagonal (0.55 mm), so the corners are a little darker. Exposure is ≈ 0.56× the 10x setting.
+
+**Stray light.** The bore between the threads is a sawtooth of ribs: a 45° cone stepping in from Ø23 to Ø20.5, then a
+flat step, at 2.5 mm pitch (11 ribs). The ribs need no supports in the print orientation. In matte black filament they
+stop grazing reflections off the bore wall.
+
+**Printing (owner, Flashforge Adventurer 5M, route print-ad5m, 33.9 × 33.9 × 40 mm).**
+
+| Setting | Value | Why |
+|---|---|---|
+| Nozzle | 0.25 mm (fallback 0.4 mm with 0.10 mm layers, then expect fit C or T) | 0.7 mm pitch, H1 = 0.38–0.41 mm: a 0.25 mm line resolves the flanks |
+| Layer height | 0.08 mm | 9.4 layers per M25 pitch, 8.8 per M26 pitch (calcs §5) |
+| Material | matte black PLA (alternative: matte black PETG) | crisper fine threads and less room-temperature creep under the clamp than PETG; matte black for stray light; ≤ 50 °C service is fine at the microscope |
+| Orientation | Nikon seat face (Ø33.9 annulus) on the bed, stub up | thread axes vertical (true round threads); the flattest face becomes the focus datum |
+| Supports / brim | none / none | every internal overhang is a 45° cone; thread flanks are 0.4 mm deep; the 0.5 mm foot chamfer and 0.6 mm thread lead-in absorb elephant's foot |
+| Walls / infill | 6 walls, 100 % infill (small part) | solid thread roots and clamp section |
+| Speed / cooling | outer wall ≤ 30 mm/s, fan 100 % (PLA) | clean flanks |
+| Slicer | Orca-Flashforge, elephant-foot compensation 0.1 mm, no XY hole compensation | the fit variants already carry the thread clearances |
+
+Order: **coupon first.** `cad/opt_nikon_thread_coupon.stl` holds three 11 mm rings (≈ 8 g, about 20 min). Fit A is
+tight, B is the default and C is loose, marked by 1, 2 and 3 notches on the OD. Each fit shifts the whole thread profile
+radially by c = 0.10, 0.15 or 0.20 mm, which gives a flank gap of c/2 and 75, 63 or 51 % engagement. Screw the
+objective into each ring by hand. Pick the tightest ring that runs in fully without force and seats flat on the ring
+face, then print `cad/opt_nikon_adapter_<A|B|C>.stl`. The coupon's M26 stub can be tested only against a female M26
+part, and it is not load-bearing in OPT-BODY.
+
+**Fallback if the printed threads fail.** Print `cad/opt_nikon_adapter_T.stl`, which has a plain Ø24.25 bore (the tap
+drill), and chase it by hand with an M25 × 0.75 tap: [Burkitools M25 × 0.75 HSS tap](https://www.burkitools.com/product/m25x0-75-straight-flute-tap-right-hand/)
+≈ $30.49 or [Thorlabs TAPM25075](https://www.thorlabs.com/thorproduct.cfm?partnumber=TAPM25075) $171.96. A matching die
+exists ([Burkitools M25 × 0.75 die](https://www.burkitools.com/product/m25-x-0-75-round-thread-die-right-hand/) ≈ $22.79)
+but is not needed. No M26 × 0.706 (36 TPI) die was found from a regular supplier. The male stub is not needed in
+OPT-BODY, so if it prints badly, file it down to a plain Ø25.8 spigot. Prices are from search results on 2026-12-13 and
+are UNVERIFIED. Nothing is ordered; buy the tap only if fits A–C all fail.
+
+**Usage.** This is manual inspection only. The Nikon front is about **1 mm** above the wafer (R08 and R15 do not apply
+in this mode), so the wafer fork, every tool and the nozzle must be docked and clear before the swap. Loosen the lower
+M4 pinch screw, support and remove the 10x, then insert the adapter with the Nikon screwed in until the shoulder
+touches the step. Snug the pinch screw lightly (printed part), refocus with fine Z and set the exposure to about 0.56×.
+Swap back before any automated run or calibration, and recheck the R06 calibration if the 10x seat was disturbed.
+
+**Design-rule note (owner to accept at review).** DR-07 asks for threads in printed parts to use heat-set inserts. No
+insert exists for M25 × 0.75 or M26 × 0.706 optical threads, so the adapter uses printed threads, with the T variant
+(undersize bore chased by a tap, the DR-07 "printed undersize and finished" approach) as the fallback. DR-01 does not
+apply because the adapter is never in the metrology loop: tracking and calibration use the 10x only.
+
 ## Risks and open questions
 
 | # | Risk / question | Mitigation / default |
@@ -202,3 +287,4 @@ calibration grid (`bom.csv`).
 * Diffuser transmission 0.3, edge contrast 0.6 → photon budget measured in 05 (exposure at 0.30 A).
 * Calibration grid supplier and certificate (Q5).
 * Newport MLWD-10X price.
+* Nikon 20x model (assumed CFI Plan Apo λ 20x/0.75: M25 × 0.75, parfocal 60, WD 1.0, ∞/0.17), thread length ≤ 6 mm, exit-pupil depth 10 mm, mass → owner reads the full barrel engraving and measures the thread OD/length before printing (Inspection objective adapter section).
