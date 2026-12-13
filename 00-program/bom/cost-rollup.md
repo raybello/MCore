@@ -7,8 +7,8 @@
 | Inputs | `master-bom.csv`; allowances in `calcs/allowances.md`; the tables below are the output of `python3 00-program/bom/calcs/rollup.py` |
 | Targets | SYS-022: one cell excl. labour and consumables ≤ $12,000 (stretch ≤ $9,000). plan.md section 9: $8,000–$14,900 incl. program consumables. |
 
-> **Read this first.** Of the $16,679 priced so far, only $3,035 comes from supplier pages read on
-> 2026-12-13 (`PAGE`). $3,316 comes from search listings whose pages could not be opened (`LISTING`), and
+> **Read this first.** Of the $16,503 priced so far, only $3,035 comes from supplier pages read on
+> 2026-12-13 (`PAGE`). $3,140 comes from search listings whose pages could not be opened (`LISTING`), and
 > $10,328 comes from allowances (`ALLOWANCE`). Five lines have no price yet (`TBD`). Treat every figure
 > as UNVERIFIED until the matching `orders/ORD-*.md` has a written quote. Prices exclude tax, shipping,
 > duties and hazmat fees.
@@ -17,10 +17,10 @@
 
 | Measure | Value | Against |
 |---|---|---|
-| Priced long-lead total (quantities as ordered, incl. 2 spare stages and 40 wafers) | **$16,679** + 5 unpriced lines | — |
-| Projected one-cell BOM, SYS-022 basis | **$9,963 – $12,963** | target $12,000: **at risk** (the upper bound exceeds it by $963); stretch $9,000: **not reachable** with current choices |
+| Priced long-lead total (quantities as ordered, incl. 2 spare stages and 40 wafers) | **$16,503** + 5 unpriced lines | — |
+| Projected one-cell BOM, SYS-022 basis | **$9,787 – $12,787** | target $12,000: **at risk** (the upper bound exceeds it by $787); stretch $9,000: **not reachable** with current choices |
 | Projected program consumables | **≈ $9,674** | section 9 $1,200–$2,500: **over by $7,200–$8,500**, almost all wafers |
-| Projected total incl. consumables | **$19,637 – $22,637** | section 9 $8,000–$14,900: **over** |
+| Projected total incl. consumables | **$19,461 – $22,461** | section 9 $8,000–$14,900: **over** |
 
 Section 9 assumed that 25 coated wafers, chemicals, epoxy and styli would cost $1,200–$2,500 together. The owner
 raised the wafer order to **40** on 2026-12-13 (PGM-RSK found about 37 needed). The wafer allowance alone is **$8,500** (40 × $212.50, calcs A5). This is the largest gap and needs owner question
@@ -34,7 +34,7 @@ Q1 answered before any wafer order.
 | LL-02 | 50 mm stage, ballscrew 0601 1 mm lead + NEMA 11, rated ≥ 4.9 kg | 4 | 350.41 | 1,401.64 | LISTING | ORD-002 |
 | LL-03 | Mitutoyo M Plan Apo 10x NA 0.28 WD 34 mm M26 | 1 | 1,177.00 | 1,177.00 | PAGE | ORD-003 |
 | LL-04 | 200 mm infinity tube lens | 1 | 450.00 | 450.00 | ALLOWANCE | ORD-004 |
-| LL-05 | USB3 global-shutter mono camera IMX264 5 MP 3.45 µm | 1 | 845.00 | 845.00 | LISTING | ORD-005 |
+| LL-05 | USB3 global-shutter mono camera IMX250 5 MP 3.45 µm (Basler a2A2448-75umBAS, owner 2026-12-13) | 1 | 669.00 | 669.00 | LISTING | ORD-005 |
 | LL-06 | Coaxial in-line illuminator + 590 nm LED + CC driver | 1 | 700.00 | 700.00 | ALLOWANCE | ORD-004 |
 | LL-07 | Granite surface plate 12x12x2 in grade A black | 1 | 400.00 | 400.00 | ALLOWANCE | ORD-006 |
 | LL-08 | 4-inch Si + 1 µm SiO₂ + 10 nm Cr + 200 nm Au | 40 | 212.50 | 8,500.00 | ALLOWANCE | ORD-007 |
@@ -51,7 +51,7 @@ Q1 answered before any wafer order.
 | LL-19 | IPA 99.9 % 4 L (new) | 1 | 252.30 | 252.30 | LISTING | ORD-014 |
 | LL-20 | Acetone ACS 4 L (new) | 1 | TBD | TBD | TBD | ORD-014 |
 
-By basis: PAGE $3,035.27 · LISTING $3,316.14 · ALLOWANCE $10,328.00.
+By basis: PAGE $3,035.27 · LISTING $3,140.14 · ALLOWANCE $10,328.00.
 
 **Added rows LL-15 … LL-20.** plan.md section 9 lists "extrusion + deck plates" and "chemicals (with SDS)"
 as M0 long-lead orders, but the v0 CSV had no rows for the deck plates or for any chemical. The resist,
@@ -67,7 +67,7 @@ already exceeds it. The arm line is a single priced item, so it uses its own pri
 | Category | Sec. 9 low | Sec. 9 high | Priced LL in category | Projected low | Projected high |
 |---|---|---|---|---|---|
 | Arm | 1,500 | 2,500 | 1,753.99 | 1,753.99 | 1,753.99 |
-| Precision station | 1,600 | 3,200 | 4,508.82 | 4,508.82 | 4,508.82 |
+| Precision station | 1,600 | 3,200 | 4,332.82 | 4,332.82 | 4,332.82 |
 | Fine stage | 250 | 400 | 0.00 (PCBs TBD) | 250.00 | 400.00 |
 | Coat + wet + cure | 900 | 1,600 | 0.00 | 900.00 | 1,600.00 |
 | Feeders + up-camera | 350 | 700 | 0.00 | 350.00 | 700.00 |
@@ -84,7 +84,7 @@ feet) are not in that figure yet. Its projected cost is therefore a floor.
 
 | Lever | Saving vs current pick | Cost / risk | Owner of the decision |
 |---|---|---|---|
-| Camera: Vision Datum Mars5000S-68UM-Lite ($470 listing) instead of The Imaging Source DMK 37BUX264 ($845) | −$375 | listing page now returns HTTP 410; Linux SDK support unknown | PRS-OPT |
+| Camera: Vision Datum Mars5000S-68UM-Lite ($470 listing) instead of the Basler a2A2448-75umBAS ($669) | −$199 | listing page now returns HTTP 410; Linux SDK support unknown | PRS-OPT |
 | Illuminator: DIY Thorlabs path held to the $700 cap instead of InfiniTube (~$1,284) | already assumed | design effort in PRS-OPT | PRS-OPT |
 | Stages: VXB T0601-50 ($129.99) instead of PBC BE111S ($350.41) | −$441 per cell | **rejected**: 3 kg rating and a T6×1 lead screw. PRS-CXY (PR #8) finds a Y moving load of up to about 2.4 kg, so the 50 % rule needs a ballscrew stage rated ≥ 4.9 kg | PRS-CXY |
 | Granite: HHIP 12 × 18 × 3 Grade A ($137.99 listing) | −$262 | **fails PRS-MFR-R01 size and R07 mass** (28.7 kg, calcs A4) | PRS-MFR (ADR) |
