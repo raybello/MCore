@@ -1,0 +1,9 @@
+id: FRM-ENC
+name: Enclosure, doors, interlocks, fan filter
+plane: MCORE-47
+kind: hardware
+gate: M3
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

@@ -1,0 +1,9 @@
+id: ARM-INT
+name: reBot B601-DM integration
+plane: MCORE-32
+kind: hardware
+gate: M3
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

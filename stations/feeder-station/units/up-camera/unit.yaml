@@ -1,0 +1,9 @@
+id: FDR-UPC
+name: Up-looking camera
+plane: MCORE-45
+kind: hardware
+gate: M4
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

@@ -1,0 +1,9 @@
+id: ARM-WEE
+name: Wafer end effector (fork paddle)
+plane: MCORE-34
+kind: hardware
+gate: M3
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

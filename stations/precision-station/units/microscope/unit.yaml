@@ -1,0 +1,9 @@
+id: PRS-OPT
+name: Microscope, camera and illumination
+plane: MCORE-26
+kind: hardware
+gate: M1
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

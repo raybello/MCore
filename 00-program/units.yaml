@@ -1,0 +1,75 @@
+# Unit registry: the single mapping of unit ID <-> Plane item <-> repo folder.
+# tools/scaffold.py creates folders from this file; tools/gate_check.py validates against it.
+# kind: hardware | electronics | code | process | doc  (affects which stage templates are used)
+# kind "program" units live in 00-program/ or gtm/ and have no stage folders.
+plane_project: MCORE
+plane_url: https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/
+
+units:
+  # ---------------- Precision station (epic MCORE-1) ----------------
+  - {id: PRS-MFR, plane: MCORE-22, kind: hardware,    gate: M1, path: stations/precision-station/units/metrology-frame,     name: "Metrology frame: granite base + bridge"}
+  - {id: PRS-CXY, plane: MCORE-23, kind: hardware,    gate: M1, path: stations/precision-station/units/coarse-xy-stage,     name: "Coarse XY stage (2x 50 mm ballscrew + linear magnet encoders)"}
+  - {id: PRS-FST, plane: MCORE-24, kind: hardware,    gate: M1, path: stations/precision-station/units/fine-stage,          name: "Fine stage (Open Micro-Manipulator v4, upgraded)"}
+  - {id: PRS-CHK, plane: MCORE-25, kind: hardware,    gate: M1, path: stations/precision-station/units/vacuum-chuck,        name: "4-inch vacuum chuck + wafer nest"}
+  - {id: PRS-OPT, plane: MCORE-26, kind: hardware,    gate: M1, path: stations/precision-station/units/microscope,          name: "Microscope, camera and illumination"}
+  - {id: PRS-DCK, plane: MCORE-27, kind: hardware,    gate: M2, path: stations/precision-station/units/tool-dock,           name: "Kinematic tool dock"}
+  - {id: PRS-T1S, plane: MCORE-28, kind: hardware,    gate: M2, path: stations/precision-station/units/tool-scribe,         name: "Scribe tool (force-controlled diamond tip)"}
+  - {id: PRS-T2P, plane: MCORE-29, kind: hardware,    gate: M4, path: stations/precision-station/units/tool-probe,          name: "Probe tool (16-needle probe card)"}
+  - {id: PRS-T3D, plane: MCORE-30, kind: hardware,    gate: M4, path: stations/precision-station/units/tool-dispense,       name: "Dispense tool (time-pressure, conductive epoxy)"}
+  - {id: PRS-T4N, plane: MCORE-31, kind: hardware,    gate: M4, path: stations/precision-station/units/tool-nozzle,         name: "Placement nozzle tool (vacuum + theta)"}
+  # ---------------- Arm station (MCORE-2) ----------------
+  - {id: ARM-INT, plane: MCORE-32, kind: hardware,    gate: M3, path: stations/arm-station/units/arm-integration,           name: "reBot B601-DM integration"}
+  - {id: ARM-ATC, plane: MCORE-33, kind: hardware,    gate: M3, path: stations/arm-station/units/tool-changer,              name: "Automatic tool changer"}
+  - {id: ARM-WEE, plane: MCORE-34, kind: hardware,    gate: M3, path: stations/arm-station/units/wafer-end-effector,        name: "Wafer end effector (fork paddle)"}
+  - {id: ARM-RCK, plane: MCORE-35, kind: hardware,    gate: M3, path: stations/arm-station/units/tool-rack,                 name: "Tool rack"}
+  # ---------------- Wafer I/O (MCORE-3) ----------------
+  - {id: WIO-CAS, plane: MCORE-36, kind: hardware,    gate: M3, path: stations/wafer-io-station/units/cassette-load-port,   name: "Wafer cassette load port"}
+  - {id: WIO-PAL, plane: MCORE-37, kind: hardware,    gate: M3, path: stations/wafer-io-station/units/prealigner,           name: "Wafer prealigner"}
+  # ---------------- Coat (MCORE-4) ----------------
+  - {id: CTS-SPN, plane: MCORE-38, kind: hardware,    gate: M2, path: stations/coat-station/units/spin-coater,              name: "Spin coater"}
+  - {id: CTS-HOT, plane: MCORE-39, kind: hardware,    gate: M2, path: stations/coat-station/units/bake-hotplate,            name: "Soft-bake hotplate"}
+  # ---------------- Wet (MCORE-5) ----------------
+  - {id: WET-BNC, plane: MCORE-40, kind: hardware,    gate: M3, path: stations/wet-station/units/wet-bench,                 name: "Spin-etch processor"}
+  - {id: WET-EXH, plane: MCORE-41, kind: hardware,    gate: M2, path: stations/wet-station/units/extraction-containment,    name: "Extraction and containment"}
+  # ---------------- Cure (MCORE-6) ----------------
+  - {id: CUR-HOT, plane: MCORE-42, kind: hardware,    gate: M4, path: stations/cure-station/units/cure-hotplate,            name: "Cure hotplate"}
+  # ---------------- Feeder (MCORE-7) ----------------
+  - {id: FDR-TAP, plane: MCORE-43, kind: hardware,    gate: M4, path: stations/feeder-station/units/tape-feeders,           name: "Tape feeders"}
+  - {id: FDR-TRY, plane: MCORE-44, kind: hardware,    gate: M4, path: stations/feeder-station/units/die-tray-holder,        name: "Die / waffle tray holder"}
+  - {id: FDR-UPC, plane: MCORE-45, kind: hardware,    gate: M4, path: stations/feeder-station/units/up-camera,              name: "Up-looking camera"}
+  # ---------------- Frame & enclosure (MCORE-8) ----------------
+  - {id: FRM-BAS, plane: MCORE-46, kind: hardware,    gate: M3, path: platform/frame-enclosure/units/base-frame,            name: "Base and frame"}
+  - {id: FRM-ENC, plane: MCORE-47, kind: hardware,    gate: M3, path: platform/frame-enclosure/units/enclosure,             name: "Enclosure, doors, interlocks, fan filter"}
+  # ---------------- Electronics (MCORE-9) ----------------
+  - {id: ELC-PWR, plane: MCORE-48, kind: electronics, gate: M3, path: platform/electronics/units/power-safety,               name: "Power and safety chain"}
+  - {id: ELC-MCB, plane: MCORE-49, kind: electronics, gate: M1, path: platform/electronics/units/motion-controllers,         name: "Motion controller boards"}
+  - {id: ELC-IOB, plane: MCORE-50, kind: electronics, gate: M3, path: platform/electronics/units/station-io-board,           name: "Station I/O board"}
+  - {id: ELC-TMB, plane: MCORE-51, kind: electronics, gate: M4, path: platform/electronics/units/test-measurement-board,     name: "Test and measurement board"}
+  # ---------------- Firmware (MCORE-10) ----------------
+  - {id: FW-MOT,  plane: MCORE-52, kind: code,        gate: M1, path: platform/firmware/units/motion-firmware,              name: "Motion firmware"}
+  - {id: FW-IO,   plane: MCORE-53, kind: code,        gate: M3, path: platform/firmware/units/io-firmware,                  name: "Station I/O firmware"}
+  # ---------------- Software (MCORE-11) ----------------
+  - {id: SW-ORC,  plane: MCORE-54, kind: code,        gate: M4, path: platform/software/units/orchestrator,                 name: "Cell orchestrator"}
+  - {id: SW-VIS,  plane: MCORE-55, kind: code,        gate: M1, path: platform/software/units/vision,                       name: "Vision and metrology"}
+  - {id: SW-CAM,  plane: MCORE-56, kind: code,        gate: M2, path: platform/software/units/cam,                          name: "Design-to-toolpath"}
+  - {id: SW-UI,   plane: MCORE-57, kind: code,        gate: M5, path: platform/software/units/operator-ui,                  name: "Operator UI"}
+  # ---------------- Process (MCORE-12) ----------------
+  - {id: PRC-RCP, plane: MCORE-58, kind: process,     gate: M4, path: platform/process/units/recipes,                       name: "Process recipes"}
+  - {id: PRC-TVY, plane: MCORE-59, kind: process,     gate: M5, path: platform/process/units/test-vehicles,                 name: "Test vehicles and yield"}
+  # ---------------- Safety (MCORE-13) ----------------
+  - {id: SAF-HAZ, plane: MCORE-60, kind: doc,         gate: M5, path: platform/safety/units/hazard-analysis,                name: "Hazard analysis, SOPs, compliance"}
+  # ---------------- Program & GTM (MCORE-14) — no stage folders ----------------
+  - {id: PGM-REQ, plane: MCORE-61, kind: program,     gate: M0, path: 00-program/requirements,                              name: "System requirements and ICDs"}
+  - {id: PGM-BOM, plane: MCORE-62, kind: program,     gate: M5, path: 00-program/bom,                                       name: "Master BOM, cost, procurement"}
+  - {id: PGM-RSK, plane: MCORE-63, kind: program,     gate: M6, path: 00-program/decisions,                                 name: "Risks and decisions"}
+  - {id: GTM-DOC, plane: MCORE-64, kind: program,     gate: M6, path: gtm/docs,                                             name: "Manuals"}
+  - {id: GTM-BIZ, plane: MCORE-65, kind: program,     gate: M6, path: gtm/launch,                                           name: "Pricing, beta, launch"}
+
+gates:
+  M0: {plane: MCORE-15, date: 2026-12-27}
+  M1: {plane: MCORE-16, date: 2027-01-24}
+  M2: {plane: MCORE-17, date: 2027-02-21}
+  M3: {plane: MCORE-18, date: 2027-03-21}
+  M4: {plane: MCORE-19, date: 2027-04-18}
+  M5: {plane: MCORE-20, date: 2027-05-16}
+  M6: {plane: MCORE-21, date: 2027-06-13}

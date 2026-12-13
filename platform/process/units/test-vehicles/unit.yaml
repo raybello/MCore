@@ -1,0 +1,9 @@
+id: PRC-TVY
+name: Test vehicles and yield
+plane: MCORE-59
+kind: process
+gate: M5
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

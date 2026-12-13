@@ -1,0 +1,9 @@
+id: SW-VIS
+name: Vision and metrology
+plane: MCORE-55
+kind: code
+gate: M1
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

@@ -1,0 +1,25 @@
+name: gate-check
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements.txt
+      - name: Unit lifecycle gates
+        run: python3 tools/gate_check.py
+      - name: Plane reference in PR title and branch
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          echo "$TITLE" | grep -Eq '^\[MCORE-[0-9]+\] ' || { echo "PR title must start with [MCORE-<n>] "; exit 1; }
+          echo "$BRANCH" | grep -Eq '^MCORE-[0-9]+-' || { echo "Branch must start with MCORE-<n>-"; exit 1; }

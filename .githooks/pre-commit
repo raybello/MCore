@@ -1,0 +1,15 @@
+#!/bin/sh
+# MCore lifecycle enforcement. Enable with: git config core.hooksPath .githooks
+ROOT="$(git rev-parse --show-toplevel)"
+PY=""
+for cand in "$MCORE_PYTHON" python3 python3.13 python3.12 python /opt/homebrew/opt/python@3.13/bin/python3.13 /usr/bin/python3; do
+  [ -n "$cand" ] && command -v "$cand" >/dev/null 2>&1 && "$cand" -c 'import yaml' 2>/dev/null && { PY="$cand"; break; }
+done
+if [ -z "$PY" ]; then
+  echo "pre-commit: no Python with PyYAML found; run: pip install -r tools/requirements.txt (or set MCORE_PYTHON)" >&2
+  exit 1
+fi
+"$PY" "$ROOT/tools/gate_check.py" || {
+  echo "pre-commit: gate_check failed — see plan.md 12.2 / AGENTS.md" >&2
+  exit 1
+}

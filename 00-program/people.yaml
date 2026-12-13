@@ -1,0 +1,11 @@
+# Who may pass human-only gates (03-review, 06-release, 00-program/gates/*).
+# gate_check.py rejects approved_by values not listed under humans.
+humans:
+  - id: raybello
+    name: Ray Bello
+    github: raybello
+    roles: [owner, reviewer, purchaser, builder]
+agents:
+  # Agents identify themselves in GATE.md as "agent:<name>" (e.g. agent:claude-prs-fst).
+  # They may pass agent-allowed gates only (see plan.md 12.2).
+  prefix: "agent:"

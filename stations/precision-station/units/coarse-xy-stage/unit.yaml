@@ -1,0 +1,9 @@
+id: PRS-CXY
+name: Coarse XY stage (2x 50 mm ballscrew + linear magnet encoders)
+plane: MCORE-23
+kind: hardware
+gate: M1
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

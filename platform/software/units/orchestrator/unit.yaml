@@ -1,0 +1,9 @@
+id: SW-ORC
+name: Cell orchestrator
+plane: MCORE-54
+kind: code
+gate: M4
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

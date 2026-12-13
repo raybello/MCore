@@ -1,0 +1,9 @@
+id: FW-IO
+name: Station I/O firmware
+plane: MCORE-53
+kind: code
+gate: M3
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

@@ -1,0 +1,9 @@
+id: PRC-RCP
+name: Process recipes
+plane: MCORE-58
+kind: process
+gate: M4
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

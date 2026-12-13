@@ -1,0 +1,9 @@
+id: ELC-MCB
+name: Motion controller boards
+plane: MCORE-49
+kind: electronics
+gate: M1
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

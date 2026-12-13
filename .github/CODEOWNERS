@@ -1,0 +1,8 @@
+# The owner must review anything that changes scope, passes a human gate or spends money.
+/plan.md                         @raybello
+/00-program/                     @raybello
+/.github/                        @raybello
+/tools/                          @raybello
+**/03-review/GATE.md             @raybello
+**/06-release/                   @raybello
+**/04-build/orders/              @raybello

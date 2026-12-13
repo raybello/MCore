@@ -1,0 +1,9 @@
+id: PRS-DCK
+name: Kinematic tool dock
+plane: MCORE-27
+kind: hardware
+gate: M2
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

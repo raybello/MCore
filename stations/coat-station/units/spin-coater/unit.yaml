@@ -1,0 +1,9 @@
+id: CTS-SPN
+name: Spin coater
+plane: MCORE-38
+kind: hardware
+gate: M2
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

@@ -1,0 +1,9 @@
+id: PRS-T2P
+name: Probe tool (16-needle probe card)
+plane: MCORE-29
+kind: hardware
+gate: M4
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

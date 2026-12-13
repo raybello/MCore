@@ -1,0 +1,9 @@
+id: PRS-FST
+name: Fine stage (Open Micro-Manipulator v4, upgraded)
+plane: MCORE-24
+kind: hardware
+gate: M1
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

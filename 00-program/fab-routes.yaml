@@ -1,0 +1,28 @@
+# Legal fabrication routes (plan.md section 5). gate_check.py validates every bom.csv row against this.
+# envelope_mm: [x, y, z] maximum part size; null = no envelope check.
+routes:
+  print-ad5m:
+    machine: Flashforge Adventurer 5M
+    envelope_mm: [220, 220, 220]
+    materials: [PLA, PETG, TPU, PLA-CF, PETG-CF, ASA, ABS]   # ASA/ABS only with enclosure kit
+    notes: "No metrology-loop parts (except MVP fine stage), no wetted parts, PETG <= 60 C service."
+  mill-carvera:
+    machine: Makera Carvera Air
+    envelope_mm: [300, 200, 130]   # verify against the owner's machine (plan.md section 14)
+    materials: [6061, 7075, brass, POM, HDPE, PEEK, PP, acrylic]
+    notes: "1/8 in shank tools, internal radius >= 0.8 mm, dowel re-registration for 2-sided parts."
+  sendcutsend:
+    machine: SendCutSend (laser / waterjet / bending)
+    envelope_mm: [1118, 762, 13]   # 44 x 30 in sheet; thickness max varies by material, verify per order
+    materials: [5052, 6061, 304SS, 316SS, mild-steel, polycarbonate, acrylic, HDPE]
+    notes: "Sheet parts, panels, brackets, trays. Not for flexure blades or precision datum faces."
+  jlcpcb:
+    machine: JLCPCB (PCB, PCBA, CNC, MJF, SLA)
+    envelope_mm: null
+    materials: [FR4, aluminium, nylon-PA12, resin, 6061]
+    notes: "All PCBs; complex 3D parts that fit no other route."
+  cots:
+    machine: bought
+    envelope_mm: null
+    materials: [any]
+    notes: "Record supplier, part number, price, lead time."

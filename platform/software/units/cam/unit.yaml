@@ -1,0 +1,9 @@
+id: SW-CAM
+name: Design-to-toolpath
+plane: MCORE-56
+kind: code
+gate: M2
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

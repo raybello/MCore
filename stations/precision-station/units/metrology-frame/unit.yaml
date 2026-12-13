@@ -1,0 +1,9 @@
+id: PRS-MFR
+name: 'Metrology frame: granite base + bridge'
+plane: MCORE-22
+kind: hardware
+gate: M1
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

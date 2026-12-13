@@ -1,0 +1,9 @@
+id: FDR-TRY
+name: Die / waffle tray holder
+plane: MCORE-44
+kind: hardware
+gate: M4
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

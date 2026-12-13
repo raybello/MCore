@@ -1,0 +1,9 @@
+id: FRM-BAS
+name: Base and frame
+plane: MCORE-46
+kind: hardware
+gate: M3
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

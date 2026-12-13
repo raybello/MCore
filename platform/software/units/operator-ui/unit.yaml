@@ -1,0 +1,9 @@
+id: SW-UI
+name: Operator UI
+plane: MCORE-57
+kind: code
+gate: M5
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

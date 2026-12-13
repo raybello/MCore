@@ -1,0 +1,9 @@
+id: WET-EXH
+name: Extraction and containment
+plane: MCORE-41
+kind: hardware
+gate: M2
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

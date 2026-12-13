@@ -1,0 +1,9 @@
+id: PRS-T4N
+name: Placement nozzle tool (vacuum + theta)
+plane: MCORE-31
+kind: hardware
+gate: M4
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

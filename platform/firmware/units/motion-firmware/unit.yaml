@@ -1,0 +1,9 @@
+id: FW-MOT
+name: Motion firmware
+plane: MCORE-52
+kind: code
+gate: M1
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

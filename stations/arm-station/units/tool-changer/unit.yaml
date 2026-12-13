@@ -1,0 +1,9 @@
+id: ARM-ATC
+name: Automatic tool changer
+plane: MCORE-33
+kind: hardware
+gate: M3
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

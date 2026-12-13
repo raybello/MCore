@@ -1,0 +1,942 @@
+# MCore — Desktop Thin-Film Circuit Cell: Master Plan
+
+| | |
+|---|---|
+| Document | `plan.md` (single source of truth for scope, requirements, schedule and workflow) |
+| Version | 1.0-draft, 2026-12-13 |
+| Owner | Ray Bello (human approver for every gate) |
+| Tracking | Plane project **MCORE** — https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/ |
+| Repository | https://github.com/raybello/MCore |
+| Go-to-market date | **2027-06-13** (gate M6), 26 weeks from 2026-12-14 |
+
+> **How to read this:** sections 1–5 define what we are building and the rules every part obeys.
+> Sections 6–7 specify every station and platform unit; each unit's requirement table sits between
+> `<!-- unit:ID -->` markers and is copied into that unit's `01-requirements/requirements.md` by
+> `tools/scaffold.py`. Sections 10–12 define the schedule, deliverables and the agent workflow.
+> Requirement IDs are stable; never renumber, only add or mark `DELETED`.
+
+---
+
+## 1. Product definition
+
+### 1.1 What MCore is
+A desktop, enclosed cell (850 × 1000 mm footprint) that turns a **4-inch oxidised silicon wafer with a
+thin metal film** into a **working, tested electrical circuit** without a cleanroom:
+
+1. **Pattern** — a force-controlled diamond tip scribes trace outlines through a resist layer
+   (isolation routing) at 10–20 µm feature size.
+2. **Etch & strip** — single-wafer spin processing removes the exposed metal and the resist.
+3. **Assemble** — conductive epoxy is dispensed and packaged parts / chip-scale packages are placed
+   with ±15 µm accuracy, then cured.
+4. **Validate** — a probe card contacts a design-for-test pad array and a source-measure board runs
+   continuity, isolation, parametric and functional tests, producing a report.
+
+A reBot B601-DM arm in the middle of the bench moves wafers and tools between stations. All
+micron-scale work happens in the **precision station**, where the tool stays still and the wafer moves
+under it on a coarse XY stage plus the Open Micro-Manipulator fine stage, watched by a microscope.
+
+### 1.2 Architecture principle (macro / micro)
+| Layer | Hardware | Job | Precision |
+|---|---|---|---|
+| Macro | reBot B601-DM arm | Wafer transfer, tool changes, part pick | ±0.2 mm (absorbed by lead-ins and kinematic docks) |
+| Coarse | 2 × 50 mm ballscrew stages + linear magnet encoders | Bring the field under the tool | ≤ 5 µm repeatable |
+| Fine | Open Micro-Manipulator (parallel kinematic, 30 kHz closed loop) | Final positioning, Z focus, tool force | 50 nm resolution, ≤ 0.5 µm repeatable with vision |
+| Metrology | 10× long working distance microscope, sub-pixel tracking | Position reference = the wafer's own fiducials | ≤ 0.1 µm noise |
+
+The arm is never asked to be precise. Precision comes from short metrology loops on granite, kinematic
+couplings (≤ 1 µm repeat) and vision referenced to the workpiece.
+
+### 1.3 MVP scope (v1.0, ships at M6)
+* 4-inch (100 mm) wafers, 500–550 µm thick, SEMI primary flat, 0.5–1 µm thermal SiO₂, 10 nm Cr + 200 nm Au film (bought pre-coated).
+* **Patterning field: central 50 × 50 mm**; **placement field: 28 × 50 mm** (nozzle offset, see 6.1.10). A v1.1 swap to 100 mm stages gives the full wafer (designed-in, section 6.1.2).
+* Single metal layer, min trace / gap **20 / 20 µm guaranteed, 10 / 10 µm demonstrated**.
+* Attach: silver epoxy (EPO-TEK H20E class) only. **No solder on thin Au** (Au leaches into Sn alloys within seconds and the joint de-wets from Cr). Solder needs a plated Ni/Au pad stack: roadmap v1.2.
+* Parts: 0402 and larger passives, SOT-23, SOIC-8, 0603 LEDs, WLCSP ≥ 0.4 mm pitch face-down on epoxy.
+* Test: 16-pin probe card on a standard DFT pad array; 2-wire and 4-wire R, isolation at 10 V, diode/LED forward voltage, powered functional test.
+
+### 1.4 Non-goals (explicitly out of scope for v1.0)
+Transistor fabrication, doping, oxidation or metal deposition in the cell; multi-layer metal; wire
+bonding; photolithography/UV exposure; solder reflow on thin film; wafers other than 4-inch.
+
+### 1.5 Roadmap after v1.0 (design for, do not build)
+v1.1 100 mm stroke stages (full-wafer field) · v1.2 Ni/Au electroplating station (thick traces, solderable pads) · v1.3 second metal layer (polyimide + via scribing + sputter service) · v1.4 wire-bond tool head · v2 6-inch chuck and stage set.
+
+---
+
+## 2. Program overview
+
+* **Duration:** 26 weeks, 13 two-week sprints (Plane cycles S01–S13), 2026-12-14 → 2027-06-13.
+* **Gates:** M0 … M6 (section 10). A gate passes only when every exit criterion has evidence in the repo and the owner signs `00-program/gates/Mx.md`.
+* **Workforce:** a swarm of AI agents does requirements, design, CAD, code, analysis, documentation and order drafting; a human (owner) approves design reviews, spends money, operates the printer/mill, assembles and measures. Section 12 defines the rules that make this safe.
+* **Tracking:** every deliverable is a Plane work item; every unit is one repo folder and one Plane item whose state equals its lifecycle stage.
+
+---
+
+## 3. System architecture
+
+### 3.1 Bench layout (top view, origin front-left, X → right, Y → back, mm)
+
+```
+Y=850 ┌──────────────────────────┬──────────────────┬────────────────────────────┐
+      │ WET  spin-etch processor │ CTS  spin coater │                            │
+      │  x 0–330, y 550–850      │  + bake hotplate │  PRS  PRECISION STATION    │
+      │  (own extraction, -ΔP)   │  x 330–620       │  x 620–1000, y 300–850     │
+      │                          │  y 650–850       │  granite 300×300 + bridge  │
+Y=550 ├────────────┬─────────────┴──────────────────┤  coarse XY + fine stage    │
+      │ CUR cure   │                                │  microscope + tool dock    │
+      │ hotplate   │          ( ARM )               │                            │
+      │ x 0–250    │     reBot B601-DM base         │                            │
+Y=300 ├────────────┤     centre (480, 400)          ├────────────────────────────┤
+      │ RCK tool   │     work radius ≤ 480 mm       │ FDR  feeders + die trays   │
+      │ rack       │                                │      + up-camera           │
+Y=150 ├────────────┴──────┐                         │  x 620–1000, y 0–300       │
+      │ WIO cassette +    │                         │                            │
+      │ prealigner (front)│                         │                            │
+Y=0   └───────────────────┴─────────────────────────┴────────────────────────────┘
+       X=0                                                                 X=1000
+       Front doors (operator loads cassette, feeders, chemicals at the front / wet side panel)
+```
+All station footprints bolt to the deck on the **M6 / 25 mm grid** (ICD-01). Under the deck: power,
+controllers, vacuum pump, compressor/air regulator, waste bottles (in the wet-side containment), PC.
+
+### 3.2 Process flow (one wafer)
+`WIO load → prealign → PRS fiducial scan (bare) → CTS coat + bake → PRS scribe → WET Au/Cr etch, rinse, strip, spin-dry → PRS inspect + line-width metrology → PRS dispense epoxy → (per part: arm picks with nozzle tool from FDR → up-camera → dock in PRS → place) → CUR cure → PRS probe card test → WIO unload + report`
+
+### 3.3 Control architecture
+```
+             Cell PC (N100-class mini PC, Ubuntu 24.04, Python 3.12)
+   ┌─────────────── orchestrator (SW-ORC) ── REST/WebSocket ── operator UI (SW-UI)
+   │       │             │              │              │             │
+ USB-CDC  USB-CDC      USB-CDC        USB-CAN        USB3 ×3       USB-CDC
+ G-code   G-code       JSON-lines     reBot SDK      cameras       JSON-lines
+   │       │             │              │         (microscope,       │
+ MCB-A   MCB-B         IOB            arm         up-cam,         TMB (SMU +
+ fine    X, Y, θ       heaters, spin,              spare)          relay matrix)
+ stage   (nozzle/      valves, vacuum,
+ (3 ax)  probe θ)      feeders RS-485, doors, FFU, extraction
+                 ▲ all motor/heater power gated by the hardware safety chain (ELC-PWR) ▲
+```
+
+---
+
+## 4. System requirements
+
+Verification: **T** test, **A** analysis, **I** inspection, **D** demonstration. "3σ" = over ≥ 30 samples.
+
+| ID | Requirement | Target (MVP) | Stretch | Ver. |
+|---|---|---|---|---|
+| SYS-001 | Footprint of complete cell incl. enclosure | ≤ 850 × 1000 mm; height ≤ 1100 mm above bench | — | I |
+| SYS-002 | Wafer format | 100 mm Si, 500–550 µm, SEMI flat | 6-inch via swap kit (v2) | I |
+| SYS-003 | Patterning field / placement field | 50 × 50 mm / 28 × 50 mm, centred | full wafer (v1.1) | T |
+| SYS-004 | Minimum trace / gap, guaranteed (yield ≥ 95 % of structures) | 20 / 20 µm | 10 / 10 µm | T |
+| SYS-005 | Scribed gap width control | ±2 µm (3σ) about nominal | ±1 µm | T |
+| SYS-006 | Layer-to-step registration (pattern → dispense/place/probe) | ≤ ±5 µm (3σ) | ±2 µm | T |
+| SYS-007 | Placement accuracy, X/Y and θ | ±15 µm, ±0.5° (3σ) | ±8 µm, ±0.2° | T |
+| SYS-008 | Probe contact on 150 × 150 µm DFT pads | 100 % first-touch contact over 100 touchdowns | 80 µm pads | T |
+| SYS-009 | Electrical test capability | 0.1 Ω–1 GΩ, ±1 %; ±10 V, 1 nA–100 mA | — | T |
+| SYS-010 | End-to-end cycle time for TV-1 | ≤ 8 h unattended | ≤ 4 h | D |
+| SYS-011 | Unattended operation | load cassette → unload + report with zero touches | — | D |
+| SYS-012 | Reliability | 10 consecutive TV-1 runs, ≥ 80 % net yield each, no aborts | 20 runs | D |
+| SYS-013 | Thermal stability in precision zone | ≤ ±0.5 °C over 1 h; drift ≤ 1 µm / 10 min after 60 min warm-up | ±0.2 °C | T |
+| SYS-014 | Vibration, tip-to-wafer, arm parked, FFU on | ≤ 0.1 µm RMS (camera-measured, 30 fps, 60 s) | 0.05 µm | T |
+| SYS-015 | Cleanliness at precision and coat zones | ISO 14644 class 7 at rest (≤ 352 000 particles ≥ 0.5 µm / m³) | class 6 | T |
+| SYS-016 | Safety | door interlocks stop motion and heaters < 100 ms; e-stop Cat 0 on motor power; chemistry only with extraction confirmed | — | T |
+| SYS-017 | Chemical containment | secondary containment ≥ 110 % of total liquid stored in the cell | — | I |
+| SYS-018 | Power | single 100–240 VAC inlet, ≤ 1.2 kW peak | — | T |
+| SYS-019 | Data | every run logs recipe version, all set-points, metrology images, probe results, to SQLite + PNG | — | I |
+| SYS-020 | Fabrication route | every made part manufacturable on AD5M, Carvera Air, SendCutSend or JLCPCB (section 5) | — | I |
+| SYS-021 | Modularity | each station mounts on the deck grid with ≤ 4 bolts, 1 power/data connector, 1 utility block; replaceable in ≤ 30 min | — | D |
+| SYS-022 | MVP bill of materials cost (one cell, excl. labour) | ≤ $12 000 | ≤ $9 000 | A |
+| SYS-023 | Noise | ≤ 60 dBA at 1 m during processing | — | T |
+
+---
+
+## 5. Fabrication routes and design rules (binding on every unit)
+
+### 5.1 Allowed routes
+| Route | Label | Envelope / limits | Use for | Do **not** use for |
+|---|---|---|---|---|
+| **Adventurer 5M** FDM | `fab:print-ad5m` | 220 × 220 × 220 mm; nozzle ≤ 280 °C; bed ~110 °C; PLA, PETG, TPU (ASA/ABS only with an enclosure); 0.25/0.4/0.6/0.8 mm nozzles | housings, brackets, feeders, cable management, cassette nests, jigs, fine stage MVP parts | anything in the metrology loop except the fine stage MVP; anything touching chemicals; anything > 60 °C (PETG) / 50 °C (PLA) |
+| **Carvera Air** 3-axis mill | `fab:mill-carvera` | 300 × 200 × 130 mm work area (verify against your unit; some listings give 360 × 240 × 140), 200 W spindle, ≤ 13 000 rpm, 1/8" shank tools, runout < 0.01 mm | 6061/7075 precision parts: bridge, dock, chuck, flexure clamps, hotplates, paddle; HDPE/POM/PEEK chemical parts | parts larger than the envelope; deep pockets > 4× tool diameter; parts needing ±0.005 mm |
+| **SendCutSend** | `fab:sendcutsend` | sheet parts; max ~1118 × 762 mm (44 × 30 in, verify per material); aluminium 5052/6061, stainless, steel, polycarbonate, acrylic; bending, tapping, countersink, anodise | deck plates, enclosure panels, sheet brackets, containment trays, guards | flexure blades (use COTS shim), precision datum faces (finish-mill instead) |
+| **JLCPCB** | `fab:jlcpcb` | PCB/PCBA; also CNC metal, MJF nylon, SLA resin | all PCBs, probe card, complex 3D parts that fit no other route | — |
+| **COTS** | `fab:cots` | — | arm, stages, granite, optics, cameras, bearings, balls, pins, magnets, PSU, extrusion, pumps, valves, chemicals | — |
+
+**Cost rule:** pick the cheapest route that meets the requirement; record the route, quoted price and lead
+time in the unit's `02-design/bom.csv`. When a part could be printed or milled, print it unless it is in
+the metrology loop, hot, or wetted.
+
+### 5.2 Design rules
+* **DR-01 Metrology loop:** tool tip → dock → bridge → granite → stages → chuck → wafer. Only metal, granite or ceramic, except the MVP fine stage. Keep it short and thermally symmetric.
+* **DR-02 Kinematic interfaces:** every repeated interface (tool ↔ dock, tool ↔ rack, tool ↔ arm, cassette ↔ nest, station ↔ deck) is exactly constrained (3-ball/3-vee or 3-2-1 pin) with preload; no over-constraint.
+* **DR-03 Arm capture:** every arm hand-off has passive lead-ins with capture range ≥ ±1.5 mm and ±2°.
+* **DR-04 Wafer hand-off:** every wafer seat is ≤ 80 mm diameter so the fork end-effector (inner span 86 mm) can place and pick without lift pins (ICD-03).
+* **DR-05 Chemicals:** wetted parts in PP, PVDF, PTFE, PEEK, HDPE or 316 SS only. No PLA/PETG/aluminium wetted.
+* **DR-06 Heat:** printed parts ≥ 30 mm from any surface above 60 °C or on PEEK/ceramic standoffs.
+* **DR-07 Printed precision:** printed holes printed 0.2 mm undersize and reamed; threads via heat-set inserts; mark datum faces.
+* **DR-08 Milled parts:** design for 1/8" and 1/16" tools; internal radius ≥ 0.8 mm; two-sided parts need dowel-pin re-registration features.
+* **DR-09 Fasteners:** metric only, M2–M6, A2 stainless or 12.9 black; no adhesives in serviceable joints.
+* **DR-10 Electrical:** 24 V max on anything outside the power enclosure; all heaters have an independent hardware over-temperature cutoff.
+* **DR-11 Light:** no light below 500 nm inside the cell during resist steps (amber LEDs only).
+* **DR-12 Cables:** every moving cable in a drag chain or service loop rated ≥ 1 M cycles; arm cables clipped to the arm.
+
+---
+
+## 6. Stations
+
+### 6.1 Precision station (PRS) — the main station
+Folder `stations/precision-station/`. Footprint x 620–1000, y 300–850. Plane epic MCORE-1.
+
+**Stack (bottom → top):** sorbothane feet → granite plate 300 × 300 × 50 → Y stage → X stage → adapter
+plate (milled) → fine stage → vacuum chuck → wafer. **Above:** bridge (milled 6061) carrying the
+microscope (coarse manual focus rail), the kinematic tool dock and the amber coaxial illuminator.
+
+**Tool geometry (critical):**
+* *In-view tools* (scribe, probe card, dispense): body enters from the side below the objective; the last ≥ 5 mm of the stylus/needle/needle-tip is vertical and the working point lies within **0.3 mm of the optical axis** at the focal plane, so the process is watched live.
+* *Offset tool* (nozzle): vertical, axis **22 mm** from the optical axis (objective radius + clearance). The stage moves features by the calibrated offset; hence the 28 × 50 mm placement field.
+* After every docking, the orchestrator measures the tool working point in the camera (or, for the nozzle, by a test touch on a sacrificial target) to ≤ 1 µm.
+
+<!-- unit:PRS-MFR -->
+#### 6.1.1 PRS-MFR · Metrology frame (granite base + bridge) — MCORE-22
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRS-MFR-R01 | Granite surface plate | 300 × 300 × 50 mm, grade A (flatness ≤ 2.5 µm), black granite | I |
+| PRS-MFR-R02 | Isolation | 4 sorbothane (or equivalent) feet, natural frequency 8–15 Hz with full load | T |
+| PRS-MFR-R03 | Bridge | milled 6061 uprights + beam (each fits 300 × 200 × 130 Carvera envelope), clear span ≥ 160 mm, clear height adjustable 90–140 mm above granite | I |
+| PRS-MFR-R04 | Bridge stiffness | ≤ 0.2 µm deflection at the tool tip for 0.5 N vertical tip load (FEA + test) | A, T |
+| PRS-MFR-R05 | Attachment | bridge to granite via M6 inserts epoxied in diamond-drilled holes + 2 dowels; repeatable re-mount ≤ 10 µm | T |
+| PRS-MFR-R06 | Thermal | loop symmetric about the optical axis; computed tip-to-wafer drift ≤ 1 µm / °C laterally | A |
+| PRS-MFR-R07 | Deck interface | 3-point kinematic mount on the deck (ICD-01), total mass ≤ 25 kg | I |
+| PRS-MFR-R08 | Modularity | stage adapter pattern accepts both 50 mm and 100 mm stroke stages of the same family (v1.1) without re-machining the granite | I |
+<!-- /unit:PRS-MFR -->
+
+<!-- unit:PRS-CXY -->
+#### 6.1.2 PRS-CXY · Coarse XY stage — MCORE-23
+Two **50 mm linear stage actuators** (square linear slide rail + ballscrew, NEMA 11 / 28 mm stepper),
+stacked at 90°. Each axis gets a **linear magnet-array encoder**: a strip of Ø3 × 5 mm N52 magnets with
+alternating polarity at 3 mm pitch (period 6 mm) read tangentially by an MT6835 — the same
+magnetic-gearing principle as the fine stage, laid flat. ~100 000 usable counts per period → ~60 nm
+resolution; calibrated against a 50 mm glass stage micrometer.
+
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRS-CXY-R01 | Travel | ≥ 50 mm each axis (+ 3 mm over-travel to hard stops) | T |
+| PRS-CXY-R02 | On receipt: verify screw lead, backlash, straightness | record lead (expected 1–4 mm), straightness ≤ 10 µm / 50 mm, pitch/yaw ≤ 50 µrad | T |
+| PRS-CXY-R03 | Load | moving load (X stage + fine stage + chuck) ≤ 50 % of rated stage load; ≤ 2.0 kg | A |
+| PRS-CXY-R04 | Closed-loop repeatability (bidirectional) | ≤ 5 µm (3σ) over 100 moves anywhere in travel | T |
+| PRS-CXY-R05 | Accuracy after encoder calibration | ≤ ±3 µm over 50 mm | T |
+| PRS-CXY-R06 | Speed / settle | 10 mm/s moves; settle to ±2 µm in ≤ 300 ms | T |
+| PRS-CXY-R07 | Encoder strip | milled 6061 holder, magnets bonded with polarity jig; sensor gap set by shim, 1.0 ± 0.1 mm (tune) | I |
+| PRS-CXY-R08 | Homing | index by hard stop + encoder; home repeatability ≤ 2 µm | T |
+| PRS-CXY-R09 | Cable | sensor and motor cables in a drag chain; no cable force on the fine stage | I |
+| PRS-CXY-R10 | Upgrade path | 100 mm stroke stages of the same family fit the same adapter pattern (v1.1) | I |
+<!-- /unit:PRS-CXY -->
+
+<!-- unit:PRS-FST -->
+#### 6.1.3 PRS-FST · Fine stage (Open Micro-Manipulator v4, upgraded) — MCORE-24
+Source: `/Users/raybello/Github/MicroManipulatorStepper` (v4 hardware, RP2350 controller, MT6835 arc
+magnet encoders, TB6612 drivers, ball-joint delta kinematics). It carries the chuck, inverted relative to
+the microscope demo in the video (the sample on the end effector moving under a fixed objective).
+
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRS-FST-R01 | Workspace | ≥ ±3 mm X/Y, ≥ 6 mm Z (verify in v4 CAD; Z covers focus + tool touchdown + 3 mm retract) | T |
+| PRS-FST-R02 | Resolution | 50 nm steps resolved by sub-pixel tracking | T |
+| PRS-FST-R03 | Repeatability (bidirectional, camera-closed) | ≤ 0.5 µm (3σ); open-loop ≤ 2 µm | T |
+| PRS-FST-R04 | Payload | chuck + wafer + vacuum fitting ≤ 150 g; position error under payload ≤ 0.2 µm vs. unloaded after calibration | T |
+| PRS-FST-R05 | Stiffness under tool load | lateral deflection ≤ 0.2 µm and vertical ≤ 0.5 µm at 100 mN tip load | T |
+| PRS-FST-R06 | Thermal | after 60 min warm-up, drift ≤ 1 µm / 10 min (with enclosure stable) | T |
+| PRS-FST-R07 | MVP build | v4 parts printed in PETG (not PLA), v4 ball joints and polyurethane preload bands | I |
+| PRS-FST-R08 | v1.0 build | base and rotor arms milled 6061 on Carvera; ceramic (Si₃N₄) motor bearings; printed parts only where not in loop | I |
+| PRS-FST-R09 | Vacuum | chuck vacuum line routed through a low-stiffness spiral (≤ 0.05 N/mm) | T |
+| PRS-FST-R10 | Interface | top plate with 3-pin kinematic seat for the chuck; bottom plate bolts to the coarse XY adapter | I |
+<!-- /unit:PRS-FST -->
+
+<!-- unit:PRS-CHK -->
+#### 6.1.4 PRS-CHK · Vacuum chuck and wafer nest — MCORE-25
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRS-CHK-R01 | Seat | Ø 80 mm vacuum seat (DR-04), concentric grooves, flatness ≤ 5 µm, lapped | T |
+| PRS-CHK-R02 | Mass | ≤ 90 g including fitting (pocketed 6061) | I |
+| PRS-CHK-R03 | Locating | wafer edge and flat located by 3 retractable PEEK pins or a flat-finder fence; placement capture ±1.5 mm | T |
+| PRS-CHK-R04 | Hold-down | ≥ 60 kPa vacuum; vacuum-present sensor; wafer does not slip under 200 mN lateral tool load | T |
+| PRS-CHK-R05 | Fiducials | 2 reference fiducials engraved/scribed on the chuck rim for stage-to-camera calibration | I |
+| PRS-CHK-R06 | Swap | 3-pin kinematic seat on the fine stage; re-seat repeat ≤ 5 µm; 6-inch chuck variant possible (v2) | T |
+<!-- /unit:PRS-CHK -->
+
+<!-- unit:PRS-OPT -->
+#### 6.1.5 PRS-OPT · Microscope, camera and illumination — MCORE-26
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRS-OPT-R01 | Objective | infinity-corrected Plan Apo 10×, NA ≥ 0.28, WD ≥ 33 mm (Mitutoyo-compatible M26 thread) | I |
+| PRS-OPT-R02 | Tube lens / camera | 200 mm tube lens; global-shutter USB3 mono camera, ≥ 5 MP, 3.45 µm pixels (→ 0.345 µm/px, FOV ≈ 0.85 × 0.7 mm), ≥ 30 fps | I |
+| PRS-OPT-R03 | Resolution | resolves 1.4 µm line pairs (USAF 1951 group 8 element 6 class) | T |
+| PRS-OPT-R04 | Illumination | coaxial in-line illuminator, 590 nm amber LED, constant-current, PWM-free (DR-11) | I |
+| PRS-OPT-R05 | Focus | manual coarse rail ≥ 25 mm on the bridge + fine Z autofocus via fine stage; autofocus repeat ≤ 1 µm | T |
+| PRS-OPT-R06 | Calibration | pixel scale and camera-to-stage rotation calibrated to ≤ 0.05 % and ≤ 0.05 mrad | T |
+| PRS-OPT-R07 | Tracking noise | static fiducial position noise ≤ 20 nm RMS (sub-pixel) | T |
+| PRS-OPT-R08 | Clearance | objective front ≥ 25 mm above wafer leaves room for tool bodies and the arm paddle (2 mm + wafer + 5 mm) | I |
+<!-- /unit:PRS-OPT -->
+
+<!-- unit:PRS-DCK -->
+#### 6.1.6 PRS-DCK · Kinematic tool dock — MCORE-27
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRS-DCK-R01 | Coupling | Maxwell 3-vee: 6 hardened Ø4 mm dowel pins pressed in milled 6061 (vees at 120°), mating Ø6 mm Si₃N₄ or 52100 balls on each tool | I |
+| PRS-DCK-R02 | Repeatability | tool working point re-seats within ≤ 1 µm (3σ) over 100 swaps (camera-measured) | T |
+| PRS-DCK-R03 | Preload | N52 magnets ≥ 3 × (tool weight + max process force); release force ≤ 25 N for the arm | T |
+| PRS-DCK-R04 | Electrical | 8-pin spring-pin connector (≥ 100 k cycles) carrying tool power and signals, mates after kinematic seating (float) | T |
+| PRS-DCK-R05 | Presence | Hall sensor detects seated vs. not seated; mis-seat > 50 µm detected | T |
+| PRS-DCK-R06 | Capture | lead-in cone gives ±1.5 mm, ±2° capture for the arm (DR-03) | T |
+| PRS-DCK-R07 | Standard | one dock geometry for all 4 tools (ICD-02); tools ≤ 250 g | I |
+<!-- /unit:PRS-DCK -->
+
+<!-- unit:PRS-T1S -->
+#### 6.1.7 PRS-T1S · Scribe tool — MCORE-28
+Diamond conical stylus (90°, tip radius 2–5 µm) on a parallel-blade flexure. Deflection is read by a
+3D Hall sensor (TMAG5273 class) facing a magnet on the moving block → force = k·δ. The fine stage Z
+closes the force loop (firmware FW-MOT). The tool only needs to cut **resist** (1.2–1.5 µm S1813-class)
+cleanly down to the metal; the etch does the rest.
+
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRS-T1S-R01 | Force range / resolution | 1–100 mN / ≤ 0.5 mN | T |
+| PRS-T1S-R02 | Force regulation while scribing at 0.5–5 mm/s | ±10 % of set-point | T |
+| PRS-T1S-R03 | Flexure | stiffness 50–200 N/m vertical; lateral stiffness ≥ 50 × vertical; blades COTS 0.1 mm 301 SS shim clamped in milled blocks | A, T |
+| PRS-T1S-R04 | Geometry | last 5 mm of stylus vertical; tip within 0.3 mm of optical axis; body clear of the objective | I |
+| PRS-T1S-R05 | Line quality | resist fully cleared to metal over 100 % of a 1 m test path; edge roughness ≤ 1 µm RMS | T |
+| PRS-T1S-R06 | Line width | 3–8 µm at nominal force (characterised vs. force in PRC-RCP) | T |
+| PRS-T1S-R07 | Tip life | ≥ 50 m of scribing before width grows > 20 %; tip swap ≤ 5 min with re-calibration | T |
+| PRS-T1S-R08 | Overload | mechanical stop protects the tip at 300 mN | T |
+| PRS-T1S-R09 | Mass | ≤ 120 g | I |
+<!-- /unit:PRS-T1S -->
+
+<!-- unit:PRS-T2P -->
+#### 6.1.8 PRS-T2P · Probe tool (probe card) — MCORE-29
+Because the tool is fixed and the wafer moves, independent "flying" probes are not possible. Every
+design therefore routes its nets to a **standard DFT pad array** (ICD-05: 2 × 8 pads, 300 µm pitch,
+150 × 150 µm), and the probe tool carries a matching **16-needle cantilever probe card** (JLCPCB PCB,
+tungsten needles Ø 0.25 mm tapered to ≤ 10 µm tip). A single extra roaming needle is optional (v1.1).
+
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRS-T2P-R01 | Needles | 16 needles, 2 × 8 at 300 µm pitch, tip radius ≤ 10 µm | I |
+| PRS-T2P-R02 | Planarity / alignment | all tips within ±10 µm Z and ±10 µm XY of nominal | T |
+| PRS-T2P-R03 | Contact | 50 µm over-travel gives < 1 Ω contact on Au over 100 touchdowns, 100 % first-touch | T |
+| PRS-T2P-R04 | Wiring | 16 lines to the dock connector + via TMB relay matrix; guard on 2 lines for > 1 GΩ tests | T |
+| PRS-T2P-R05 | Visibility | needle tips within the microscope FOV edge for alignment (card at 10–15° tilt) | I |
+| PRS-T2P-R06 | Wear | ≥ 5 000 touchdowns before re-tipping | T |
+<!-- /unit:PRS-T2P -->
+
+<!-- unit:PRS-T3D -->
+#### 6.1.9 PRS-T3D · Dispense tool — MCORE-30
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRS-T3D-R01 | Method | time-pressure dispensing, 3 cc syringe, 30–34 G blunt needle, 0–4 bar regulated, suck-back vacuum | I |
+| PRS-T3D-R02 | Dot size | Ø 100–300 µm silver-epoxy dots; volume CV ≤ 10 % | T |
+| PRS-T3D-R03 | Position | dot centre within ±10 µm of target (needle in view) | T |
+| PRS-T3D-R04 | Pot life handling | syringe swap ≤ 3 min; purge-to-waste station on the tool rack | D |
+| PRS-T3D-R05 | Utilities | air and vacuum via the dock utility port (2 push-in ports) | I |
+<!-- /unit:PRS-T3D -->
+
+<!-- unit:PRS-T4N -->
+#### 6.1.10 PRS-T4N · Placement nozzle tool — MCORE-31
+The arm picks with this tool (via the tool changer), shows the part to the up-camera, then sets the whole
+tool into the PRS dock and releases it. The stage brings the pad site under the nozzle (22 mm offset)
+and the fine stage lifts the wafer into the part.
+
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRS-T4N-R01 | Nozzle | Juki-compatible nozzles (503/504/505 class) on a hollow-shaft NEMA 8 stepper; MT6835 on the shaft | I |
+| PRS-T4N-R02 | θ | ±180°, resolution ≤ 0.01°, accuracy ±0.05° | T |
+| PRS-T4N-R03 | Compliance / sense | 3–5 mm Z spring compliance with Hall-sensed contact; placement force 0.1–1.0 N | T |
+| PRS-T4N-R04 | Vacuum | vacuum and blow-off via utility port; vacuum sensor confirms pick and release within 50 ms | T |
+| PRS-T4N-R05 | Interfaces | both the arm tool-changer plate (ICD-04) and the PRS dock balls (ICD-02) on one body; ≤ 250 g | I |
+| PRS-T4N-R06 | Offset calibration | nozzle axis to optical axis measured to ≤ 2 µm after each docking (test touch on target) | T |
+<!-- /unit:PRS-T4N -->
+
+### 6.2 Arm station (ARM)
+Folder `stations/arm-station/`. Plane epic MCORE-2. reBot **B601-DM** (6 DOF + gripper, 1.5 kg payload,
+767 mm reach, ±0.2 mm repeatability, 24 V, Python SDK / ROS 2). Chosen over the B601-RS because it runs
+on the cell's 24 V bus and its repeatability is enough with DR-03 lead-ins.
+
+<!-- unit:ARM-INT -->
+#### 6.2.1 ARM-INT · Arm integration — MCORE-32
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| ARM-INT-R01 | Mount | milled riser at (480, 400) on the deck grid; base stiffness so arm motion causes ≤ 0.05 µm RMS at the PRS (verify) | T |
+| ARM-INT-R02 | Workspace limits | joint and Cartesian soft limits keep every link ≥ 30 mm inside the enclosure walls and ≥ 20 mm above station tops except at taught approach corridors | T |
+| ARM-INT-R03 | Speeds | ≤ 250 mm/s in free space, ≤ 20 mm/s in approach corridors; acceleration limits set so a 100 g wafer never slips on the paddle | T |
+| ARM-INT-R04 | Poses | every station has a taught approach, hand-off and retreat pose, stored in `config/poses.yaml`, re-teachable in ≤ 10 min | D |
+| ARM-INT-R05 | Collision | current-based collision detection stops the arm in ≤ 50 ms; arm power is in the safety chain | T |
+| ARM-INT-R06 | Precision interlock | arm parked and torque-held (or brakes) during PRS fine operations | T |
+| ARM-INT-R07 | Driver | Python driver exposing move_to_pose, pick/place primitives, state, faults for SW-ORC | T |
+| ARM-INT-R08 | Payload | heaviest tool + changer ≤ 0.6 kg (40 % of rated) | A |
+<!-- /unit:ARM-INT -->
+
+<!-- unit:ARM-ATC -->
+#### 6.2.2 ARM-ATC · Automatic tool changer — MCORE-33
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| ARM-ATC-R01 | Coupling | 3 locating pins + bayonet latch driven by a small servo; holds 0.6 kg at 2 g with safety factor 3 | T |
+| ARM-ATC-R02 | Repeatability | tool-to-flange ≤ 0.05 mm | T |
+| ARM-ATC-R03 | Pass-through | 8 spring pins (theta motor, vacuum sensor, ID) + 2 pneumatic ports (vacuum, air) | T |
+| ARM-ATC-R04 | Tool ID | 1-wire EEPROM or resistor ID in each tool plate | T |
+| ARM-ATC-R05 | Fail-safe | latch holds the tool on loss of power | T |
+| ARM-ATC-R06 | Cycle life | ≥ 20 000 couple/decouple cycles | A |
+<!-- /unit:ARM-ATC -->
+
+<!-- unit:ARM-WEE -->
+#### 6.2.3 ARM-WEE · Wafer end effector — MCORE-34
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| ARM-WEE-R01 | Form | fork paddle, milled from 4 mm 6061 (Carvera), ≤ 3 mm thick at the tines, inner span 86 mm (DR-04) | I |
+| ARM-WEE-R02 | Contact | 3 PEEK vacuum pads within the 3 mm edge exclusion; no other contact | I |
+| ARM-WEE-R03 | Retention | vacuum ≥ 50 kPa; holds wafer at 1 g lateral with factor 3; vacuum loss detected ≤ 50 ms | T |
+| ARM-WEE-R04 | Cleanliness | no particles added > 10 per wafer ≥ 1 µm (inspection under microscope) | T |
+| ARM-WEE-R05 | Flatness | tine sag ≤ 0.3 mm loaded | T |
+<!-- /unit:ARM-WEE -->
+
+<!-- unit:ARM-RCK -->
+#### 6.2.4 ARM-RCK · Tool rack — MCORE-35
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| ARM-RCK-R01 | Slots | 6 slots: scribe, probe, dispense, nozzle, wafer fork, spare; each a kinematic cradle with presence sensor | T |
+| ARM-RCK-R02 | Extras | dispense purge cup, nozzle cleaning brush, scribe tip inspection target | D |
+| ARM-RCK-R03 | Build | SendCutSend base + printed cradles with steel vee inserts | I |
+<!-- /unit:ARM-RCK -->
+
+### 6.3 Wafer I/O station (WIO)
+Folder `stations/wafer-io-station/`. Plane epic MCORE-3.
+
+<!-- unit:WIO-CAS -->
+#### 6.3.1 WIO-CAS · Cassette load port — MCORE-36
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| WIO-CAS-R01 | Cassette | standard 4-inch PP cassette, 25 slots (use 5 in MVP), horizontal wafers | I |
+| WIO-CAS-R02 | Nest | printed kinematic nest (3-2-1), cassette seated detection | T |
+| WIO-CAS-R03 | Mapping | slot mapping by reflective sensor swept by the arm; detects empty, present, cross-slotted | T |
+| WIO-CAS-R04 | Access | loaded through the front door without reaching past the arm envelope | I |
+<!-- /unit:WIO-CAS -->
+
+<!-- unit:WIO-PAL -->
+#### 6.3.2 WIO-PAL · Prealigner — MCORE-37
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| WIO-PAL-R01 | Spindle | Ø 60 mm vacuum chuck on NEMA 17 + MT6835 | I |
+| WIO-PAL-R02 | Edge sensing | linear CCD (TSL1401 class) or through-beam sensor reads the edge over 360° | T |
+| WIO-PAL-R03 | Output | centre offset ±0.1 mm, flat angle ±0.2°; wafer rotated flat-to-reference before pick | T |
+| WIO-PAL-R04 | Cycle time | ≤ 20 s | T |
+<!-- /unit:WIO-PAL -->
+
+### 6.4 Coat station (CTS)
+Folder `stations/coat-station/`. Plane epic MCORE-4.
+
+<!-- unit:CTS-SPN -->
+#### 6.4.1 CTS-SPN · Spin coater — MCORE-38
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| CTS-SPN-R01 | Speed | 300–6000 rpm, ±1 % regulation, ramps to 3000 rpm/s, programmable multi-step | T |
+| CTS-SPN-R02 | Chuck | Ø 60 mm vacuum chuck (DR-04), runout ≤ 0.05 mm, vacuum interlock (no spin without vacuum) | T |
+| CTS-SPN-R03 | Bowl | PP bowl with drain and exhaust port; lid interlocked; no splash outside bowl | T |
+| CTS-SPN-R04 | Dispense | resist by pneumatic syringe valve onto wafer centre, 1–3 ml ±5 %; EBR solvent nozzle at edge | T |
+| CTS-SPN-R05 | Uniformity | S1813-class film 1.3 µm ±3 % across Ø 70 mm | T |
+| CTS-SPN-R06 | Motor | sensored BLDC + ESC with tach feedback to IOB | I |
+<!-- /unit:CTS-SPN -->
+
+<!-- unit:CTS-HOT -->
+#### 6.4.2 CTS-HOT · Soft-bake hotplate — MCORE-39
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| CTS-HOT-R01 | Plate | milled 6061, 150 × 150 × 12 mm, 3 proximity pins (0.1 mm gap) inside Ø 80 mm (DR-04) | I |
+| CTS-HOT-R02 | Range / stability | ambient + 10 → 150 °C; ±0.5 °C stability; ±1 °C uniformity across Ø 100 mm | T |
+| CTS-HOT-R03 | Heaters | 2 × 24 V cartridge heaters (≤ 250 W total), PT100 feedback, independent 180 °C thermal cutoff | T |
+| CTS-HOT-R04 | Heat-up | 25 → 115 °C ≤ 8 min | T |
+| CTS-HOT-R05 | Insulation | printed housing ≤ 50 °C outer surface (DR-06) | T |
+<!-- /unit:CTS-HOT -->
+
+### 6.5 Wet station (WET) — single-wafer spin processor
+Folder `stations/wet-station/`. Plane epic MCORE-5. **Design decision (ADR-0003):** instead of dipping
+tanks the wet steps are done as **puddle + spray on a spinning wafer** (industry single-wafer
+processing). It needs millilitres of chemistry per wafer, keeps the arm out of liquids and reuses the
+spin coater design in chemical-resistant materials.
+
+<!-- unit:WET-BNC -->
+#### 6.5.1 WET-BNC · Spin-etch processor — MCORE-40
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| WET-BNC-R01 | Chemistries | Au etch (KI/I₂, e.g. Transene TFA), Cr etch (ceric ammonium nitrate), resist strip (acetone then IPA), DI water | I |
+| WET-BNC-R02 | Delivery | 4 dispense lines from sealed bottles via chemical-resistant solenoid valves + pressure-pot (N₂/air ≤ 0.5 bar); puddle volume 3–5 ml ±10 % | T |
+| WET-BNC-R03 | Spin | 0–3000 rpm, PP/PTFE chuck Ø 60 mm, PVDF/PP bowl; drain diverter routes each chemistry to its waste bottle | T |
+| WET-BNC-R04 | Rinse / dry | DI spray rinse to ≥ 1 MΩ·cm effluent (conductivity cell in drain), N₂/air knife spin-dry | T |
+| WET-BNC-R05 | Etch control | etch-end detected by camera reflectance (Au → Cr colour change) or timed ±5 % | T |
+| WET-BNC-R06 | Materials | all wetted parts per DR-05 | I |
+| WET-BNC-R07 | Interlocks | no dispense unless lid closed, extraction OK, leak sensor dry, waste bottle not full | T |
+<!-- /unit:WET-BNC -->
+
+<!-- unit:WET-EXH -->
+#### 6.5.2 WET-EXH · Extraction and containment — MCORE-41
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| WET-EXH-R01 | Sub-enclosure | wet zone enclosed, kept ≥ 5 Pa below the cell; face velocity ≥ 0.4 m/s at the access opening | T |
+| WET-EXH-R02 | Extraction | inline fan ≥ 120 m³/h, Ø 100 mm duct to outdoors; airflow switch in the safety logic | T |
+| WET-EXH-R03 | Containment | PP or welded-PP tray ≥ 110 % of all liquid stored in the cell; 2 leak sensors | I, T |
+| WET-EXH-R04 | Waste | segregated waste bottles (iodide etch, Cr etch, solvent), level sensing, labelled per SDS | I |
+<!-- /unit:WET-EXH -->
+
+### 6.6 Cure station (CUR)
+Folder `stations/cure-station/`. Plane epic MCORE-6.
+
+<!-- unit:CUR-HOT -->
+#### 6.6.1 CUR-HOT · Cure hotplate — MCORE-42
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| CUR-HOT-R01 | Design | second instance of CTS-HOT, rated to 200 °C, 220 °C cutoff | I |
+| CUR-HOT-R02 | Profiles | ramp/soak/cool profiles, ±2 °C tracking; default H20E cure 150 °C / 10 min | T |
+| CUR-HOT-R03 | Atmosphere | lidded, optional N₂ purge port | I |
+| CUR-HOT-R04 | Cool-down | ≤ 60 °C before arm pick (fan-assisted) in ≤ 10 min | T |
+<!-- /unit:CUR-HOT -->
+
+### 6.7 Feeder station (FDR)
+Folder `stations/feeder-station/`. Plane epic MCORE-7.
+
+<!-- unit:FDR-TAP -->
+#### 6.7.1 FDR-TAP · Tape feeders — MCORE-43
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| FDR-TAP-R01 | Lanes | 4 × 8 mm + 2 × 12 mm (SOIC-8) motorised feeders on a common printed rail | I |
+| FDR-TAP-R02 | Indexing | pocket position repeat ±0.1 mm; cover-tape peel; optical sprocket sense | T |
+| FDR-TAP-R03 | Bus | RS-485 multi-drop to IOB; feeder ID and part count | T |
+| FDR-TAP-R04 | Build | printed body + N20 gear motor + small PCB (JLCPCB) | I |
+<!-- /unit:FDR-TAP -->
+
+<!-- unit:FDR-TRY -->
+#### 6.7.2 FDR-TRY · Die / waffle tray holder — MCORE-44
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| FDR-TRY-R01 | Holds | 2 × 2-inch waffle packs + 1 Gel-Pak, located ±0.1 mm | I |
+| FDR-TRY-R02 | Fiducials | 2 fiducials for up-camera/arm registration | I |
+<!-- /unit:FDR-TRY -->
+
+<!-- unit:FDR-UPC -->
+#### 6.7.3 FDR-UPC · Up-looking camera — MCORE-45
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| FDR-UPC-R01 | Imaging | global-shutter mono ≥ 1.6 MP, ≤ 5 µm/px object side, FOV ≥ 5 × 4 mm, telecentric or fixed-focus lens | I |
+| FDR-UPC-R02 | Light | ring + side light, amber/red | I |
+| FDR-UPC-R03 | Measurement | part pose relative to nozzle axis ±3 µm, ±0.05° (3σ) | T |
+| FDR-UPC-R04 | Cleanliness | cover glass, replaceable | I |
+<!-- /unit:FDR-UPC -->
+
+---
+
+## 7. Platform
+
+### 7.1 Frame and enclosure (FRM)
+Folder `platform/frame-enclosure/`. Plane epic MCORE-8.
+
+<!-- unit:FRM-BAS -->
+#### 7.1.1 FRM-BAS · Base and frame — MCORE-46
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| FRM-BAS-R01 | Footprint | 850 × 1000 mm outer, 4040 extrusion perimeter + cross members every ≤ 250 mm | I |
+| FRM-BAS-R02 | Deck | 2 × 6.35 mm 6061 plates 500 × 850 mm (SendCutSend; within sheet limits), M6 tapped (or clearance + captive nut) on a 25 mm grid, datum corner | I |
+| FRM-BAS-R03 | Flatness | deck flat to ≤ 0.3 mm after levelling (shims) | T |
+| FRM-BAS-R04 | Feet | 4 levelling feet with rubber pads; total cell mass ≤ 90 kg | I |
+| FRM-BAS-R05 | Under-deck | 120 mm service space: DIN rail, PC, pump, compressor, PSUs, waste bottles in containment | I |
+| FRM-BAS-R06 | Arm pedestal | tied into the extrusion frame directly below the arm | I |
+<!-- /unit:FRM-BAS -->
+
+<!-- unit:FRM-ENC -->
+#### 7.1.2 FRM-ENC · Enclosure, doors, interlocks, fan filter — MCORE-47
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| FRM-ENC-R01 | Envelope | 2020/4040 cage to ≤ 1100 mm above bench, 4–6 mm polycarbonate panels (SendCutSend), amber-tinted film on viewing areas (DR-11) | I |
+| FRM-ENC-R02 | Doors | 2 front doors + 1 wet-side chemical access door, coded non-contact safety switches (PL d class) | T |
+| FRM-ENC-R03 | Air | top HEPA H13 fan filter unit (~300 × 300 mm), 0.1–0.3 m/s downflow, +2–5 Pa vs room | T |
+| FRM-ENC-R04 | Environment | 3 temperature + 1 humidity sensors logged; alarm if precision zone > ±0.5 °C | T |
+| FRM-ENC-R05 | Light | amber LED strip lighting, dimmable | I |
+| FRM-ENC-R06 | Service | every station reachable with doors open; panels removable without tools in ≤ 2 min | D |
+<!-- /unit:FRM-ENC -->
+
+### 7.2 Electronics (ELC)
+Folder `platform/electronics/`. Plane epic MCORE-9. All PCBs in KiCad 9, fabricated and assembled by
+JLCPCB (basic/extended parts preferred), each with a bring-up test plan.
+
+<!-- unit:ELC-PWR -->
+#### 7.2.1 ELC-PWR · Power and safety chain — MCORE-48
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| ELC-PWR-R01 | Inlet | IEC C14 inlet, fused, switched, EMI filter, PE bonded to frame and deck | I, T |
+| ELC-PWR-R02 | Rails | 24 V / 600 W (motion, arm), 24 V / 480 W (heaters), 12 V / 100 W (fans, valves), 5 V / 50 W (logic) | T |
+| ELC-PWR-R03 | Safety relay | dual-channel safety relay: e-stop (front) + door switches + extraction OK (for wet) → removes motor and heater power (STO-like), manual reset | T |
+| ELC-PWR-R04 | Response | power removed ≤ 100 ms after door open or e-stop | T |
+| ELC-PWR-R05 | Status | safety state readable by IOB and orchestrator | T |
+<!-- /unit:ELC-PWR -->
+
+<!-- unit:ELC-MCB -->
+#### 7.2.2 ELC-MCB · Motion controller boards — MCORE-49
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| ELC-MCB-R01 | Baseline | MicroManipulatorStepper v4 PCB (Pico 2/RP2350, 3 × TB6612, 3 × MT6835 on shared SPI) — order 2 now (M0) | I |
+| ELC-MCB-R02 | Board A | fine stage, unchanged electrically | T |
+| ELC-MCB-R03 | Board B | coarse X, coarse Y (NEMA 11, ≤ 0.6 A) and θ (NEMA 8) with 3 MT6835 linear/rotary encoders | T |
+| ELC-MCB-R04 | Rev B (v1.0) | 24 V input + local buck, enable input from the safety chain, fault output, isolated USB, I²C header for the scribe Hall sensor | T |
+| ELC-MCB-R05 | PWM jitter | output timing jitter ≤ 10 ns (keep TB6612; never DRV8833-class charge-pump drivers) | T |
+<!-- /unit:ELC-MCB -->
+
+<!-- unit:ELC-IOB -->
+#### 7.2.3 ELC-IOB · Station I/O board — MCORE-50
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| ELC-IOB-R01 | MCU | RP2350 (shared toolchain with motion firmware) | I |
+| ELC-IOB-R02 | Heaters | 3 channels: SSR/MOSFET drive, PT100 via MAX31865, independent comparator over-temp cutoff per channel | T |
+| ELC-IOB-R03 | Spin | 2 ESC PWM outputs + tach inputs (coater, spin-etch) | T |
+| ELC-IOB-R04 | Pneumatics | 16 × 24 V valve outputs (low-side, flyback), 6 pressure/vacuum sensor inputs | T |
+| ELC-IOB-R05 | Inputs | doors, leak, level, airflow, tool presence (16 × 24 V isolated digital) | T |
+| ELC-IOB-R06 | Bus | RS-485 to feeders, I²C/SPI expansion, USB-CDC to PC | T |
+<!-- /unit:ELC-IOB -->
+
+<!-- unit:ELC-TMB -->
+#### 7.2.4 ELC-TMB · Test and measurement board — MCORE-51
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| ELC-TMB-R01 | Source-measure | 1 SMU channel, ±10 V, current ranges 1 µA / 100 µA / 10 mA / 100 mA, compliance limit | T |
+| ELC-TMB-R02 | Measurement | 24-bit ADC (AD7124/ADS1262 class), 4-wire R 0.1 Ω–10 MΩ ±1 %, isolation to 1 GΩ at 10 V | T |
+| ELC-TMB-R03 | Switching | 16 × 4 reed-relay matrix (force/sense hi/lo to any probe needle), leakage ≤ 1 nA | T |
+| ELC-TMB-R04 | Self-test | on-board reference resistors for daily verification | T |
+<!-- /unit:ELC-TMB -->
+
+### 7.3 Firmware (FW)
+Folder `platform/firmware/`. Plane epic MCORE-10.
+
+<!-- unit:FW-MOT -->
+#### 7.3.1 FW-MOT · Motion firmware — MCORE-52
+Fork `MicroManipulatorStepper/firmware/MotionControllerRP` into `platform/firmware/units/motion-firmware/04-build/src`
+(keep upstream history as a git subtree or vendored copy with its LICENSE).
+
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| FW-MOT-R01 | Compatibility | board A runs upstream behaviour (delta kinematics, 30 kHz servo on core 1, G-code) | T |
+| FW-MOT-R02 | Cartesian model | new `kinematic_model_cartesian` for X, Y (linear, mm) and θ (deg) on board B | T |
+| FW-MOT-R03 | Linear encoders | calibration routine and lookup table for the linear magnet arrays vs. glass scale input | T |
+| FW-MOT-R04 | Force loop | M-code to enable Z force control from the scribe Hall sensor (≥ 2 kHz loop), set-point and limits | T |
+| FW-MOT-R05 | Safety | enable input disables output stages ≤ 1 ms; fault reported on USB | T |
+| FW-MOT-R06 | Telemetry | position, following error and force streamed at ≥ 200 Hz | T |
+| FW-MOT-R07 | CI | builds in GitHub Actions (PlatformIO) on every PR | T |
+<!-- /unit:FW-MOT -->
+
+<!-- unit:FW-IO -->
+#### 7.3.2 FW-IO · Station I/O firmware — MCORE-53
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| FW-IO-R01 | Protocol | JSON-lines over USB-CDC: get/set/run/stream/fault, schema in ICD-06 | T |
+| FW-IO-R02 | Heaters | PID with auto-tune, profile runner, software limit below the hardware cutoff | T |
+| FW-IO-R03 | Spin | closed-loop rpm with ramp tables; refuses to spin without vacuum | T |
+| FW-IO-R04 | Watchdog | heater and valve outputs off if host silent > 2 s | T |
+| FW-IO-R05 | Feeders | RS-485 master, advance/peel/status | T |
+<!-- /unit:FW-IO -->
+
+### 7.4 Software (SW)
+Folder `platform/software/`. Plane epic MCORE-11. Python 3.12, `uv`, `pytest`, `ruff`; FastAPI;
+OpenCV; SQLite. Each device has a simulator so software agents can work without hardware.
+
+<!-- unit:SW-ORC -->
+#### 7.4.1 SW-ORC · Orchestrator — MCORE-54
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| SW-ORC-R01 | Drivers | async drivers + simulators for MCB-A, MCB-B, IOB, TMB, arm, cameras | T |
+| SW-ORC-R02 | Recipes | versioned YAML recipes (step, station, parameters, preconditions, postconditions) | T |
+| SW-ORC-R03 | State | wafer/tool/station state machine; refuses any step whose interlocks are not satisfied | T |
+| SW-ORC-R04 | Recovery | pause/resume, abort to safe state, resume a run from the last completed step | T |
+| SW-ORC-R05 | Logging | SYS-019 complete run record | T |
+| SW-ORC-R06 | API | REST + WebSocket used by SW-UI and scripts | T |
+| SW-ORC-R07 | Tests | ≥ 80 % line coverage, full TV-1 run in simulation in CI | T |
+<!-- /unit:SW-ORC -->
+
+<!-- unit:SW-VIS -->
+#### 7.4.2 SW-VIS · Vision and metrology — MCORE-55
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| SW-VIS-R01 | Calibration | pixel scale, camera-stage rotation, tool working-point offsets, up-camera to arm/nozzle | T |
+| SW-VIS-R02 | Tracking | sub-pixel fiducial location ≤ 20 nm noise on static target | T |
+| SW-VIS-R03 | Registration | wafer fiducials found and transformed (x, y, θ, scale) to ≤ 1 µm | T |
+| SW-VIS-R04 | Autofocus | Z sweep + sharpness metric, ≤ 1 µm repeat, ≤ 5 s | T |
+| SW-VIS-R05 | Metrology | line width, gap, overlay vernier readout; defect detection on scribed lines | T |
+| SW-VIS-R06 | Part pose | up-camera body/pad detection for 0402, SOT-23, SOIC-8, WLCSP | T |
+<!-- /unit:SW-VIS -->
+
+<!-- unit:SW-CAM -->
+#### 7.4.3 SW-CAM · Design-to-toolpath — MCORE-56
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| SW-CAM-R01 | Design kit | KiCad template: 4-inch wafer outline, 50 × 50 field, fiducials, DFT pad array footprint (ICD-05), thin-film DRC (min 20/20 µm, power ≥ 200 µm, edge keep-out) | T |
+| SW-CAM-R02 | Scribe paths | Gerber/DXF copper → isolation outlines (offset polygons), path ordering, lead-in/out, force/speed per path | T |
+| SW-CAM-R03 | Resistance check | computes trace resistance from sheet resistance; warns if a net drops > 5 % of supply | T |
+| SW-CAM-R04 | Other jobs | dispense dots from paste layer, placement list from position file, probe test list from netlist + DFT map | T |
+| SW-CAM-R05 | Preview | job preview image overlaid on the wafer map | D |
+<!-- /unit:SW-CAM -->
+
+<!-- unit:SW-UI -->
+#### 7.4.4 SW-UI · Operator UI — MCORE-57
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| SW-UI-R01 | Views | live cameras, job queue, run progress, station status, alarms, manual jog with limits | D |
+| SW-UI-R02 | Reports | per-run report (images, metrology, probe results, yield) exportable as PDF/HTML | D |
+| SW-UI-R03 | Access | runs on the cell PC, LAN access with login | T |
+<!-- /unit:SW-UI -->
+
+### 7.5 Process (PRC)
+Folder `platform/process/`. Plane epic MCORE-12.
+
+<!-- unit:PRC-RCP -->
+#### 7.5.1 PRC-RCP · Process recipes — MCORE-58
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRC-RCP-R01 | Coat | spin curve (thickness vs rpm) for the chosen resist; bake time/temp | T |
+| PRC-RCP-R02 | Scribe | line width vs force and speed; chosen window gives SYS-004/005 | T |
+| PRC-RCP-R03 | Etch | Au and Cr etch rate and over-etch; undercut ≤ 1 µm | T |
+| PRC-RCP-R04 | Strip/clean | residue-free strip verified at 50× | T |
+| PRC-RCP-R05 | Dispense/cure | dot size vs time/pressure; cured joint resistance ≤ 0.1 Ω (0402) and shear ≥ 5 N | T |
+| PRC-RCP-R06 | Freeze | each recipe versioned, with DOE data and SPC limits, signed by the owner | I |
+<!-- /unit:PRC-RCP -->
+
+<!-- unit:PRC-TVY -->
+#### 7.5.2 PRC-TVY · Test vehicles and yield — MCORE-59
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| PRC-TVY-R01 | TV-0 | process coupon: combs and serpentines at 40/30/20/15/10 µm, line-width ladder, overlay verniers, Kelvin structures | I |
+| PRC-TVY-R02 | TV-1 | functional: 555-class LED blinker on 20/20 µm wiring, 0402 R/C, SOIC-8, 0603 LED, DFT pad array; fits 20 × 20 mm | D |
+| PRC-TVY-R03 | TV-2 | 10/10 µm fan-out to a 0.4 mm pitch WLCSP placed face-down on epoxy | D |
+| PRC-TVY-R04 | Yield | automatic yield report per run and trend chart over runs | T |
+<!-- /unit:PRC-TVY -->
+
+### 7.6 Safety and compliance (SAF)
+Folder `platform/safety/`. Plane epic MCORE-13.
+
+<!-- unit:SAF-HAZ -->
+#### 7.6.1 SAF-HAZ · Hazard analysis, SOPs and compliance path — MCORE-60
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| SAF-HAZ-R01 | Hazard analysis | FMEA covering motion, pinch, heat, chemicals (iodide etch, ceric ammonium nitrate, acetone, IPA), electrical, fire; every high risk mitigated by design | A |
+| SAF-HAZ-R02 | SDS & SOPs | SDS library; SOPs for chemical loading, waste, spill, first aid; PPE list | I |
+| SAF-HAZ-R03 | Interlock verification | test matrix covering every interlock, run at M3 and M5 | T |
+| SAF-HAZ-R04 | Compliance path | written plan for selling: research-use kit, UL/CE considerations (machinery, low-voltage, EMC), labelling; decision recorded as ADR | A |
+| SAF-HAZ-R05 | Solvent safety | acetone/IPA quantities ≤ 1 L in cell; no ignition sources in the wet sub-enclosure (heaters outside it) | I |
+<!-- /unit:SAF-HAZ -->
+
+### 7.7 Program units (no stage folders, tracked in `00-program/` and `gtm/`)
+| Unit | Plane | Deliverable |
+|---|---|---|
+| PGM-REQ | MCORE-61 | `00-program/requirements/system-requirements.md` (section 4 baselined), ICD-01…06 |
+| PGM-BOM | MCORE-62 | `00-program/bom/master-bom.csv`, long-lead list, cost roll-up, order log |
+| PGM-RSK | MCORE-63 | `00-program/risks.md`, ADRs |
+| GTM-DOC | MCORE-64 | `gtm/docs/` manuals |
+| GTM-BIZ | MCORE-65 | `gtm/` pricing, beta, launch |
+
+---
+
+## 8. Interfaces (ICDs, owned by PGM-REQ, in `00-program/interfaces/`)
+| ICD | Interface | Key content |
+|---|---|---|
+| ICD-01 | Station ↔ deck | M6 / 25 mm grid, datum corner, station footprints and keep-outs, 3-point kinematic station feet, max mass per station |
+| ICD-02 | Tool ↔ PRS dock / rack | 3-ball geometry, ball circle Ø, preload, 8-pin connector pin-out, 2 utility ports, tool envelope, working-point definition |
+| ICD-03 | Wafer hand-off | fork paddle 86 mm inner span, seats ≤ Ø 80 mm, approach heights, edge exclusion 3 mm |
+| ICD-04 | Arm flange ↔ tool changer ↔ tools | pin pattern, latch, 8 spring pins, 2 air ports, tool ID |
+| ICD-05 | Design-for-test pad array | 2 × 8 pads, 300 µm pitch, 150 × 150 µm, orientation mark, fiducial positions on the wafer |
+| ICD-06 | Device protocols | G-code/M-code set for MCB-A/B, JSON-lines schema for IOB/TMB, camera config, orchestrator REST API |
+| ICD-07 | Utilities | vacuum (−70 kPa), air (4 bar), N₂ (optional), exhaust; quick-connect types per station |
+
+---
+
+## 9. Bill of materials and budget (estimate, replace with quotes in PGM-BOM)
+| Area | Major items | Estimate (USD) |
+|---|---|---|
+| Arm | reBot B601-DM full kit + power | 1 500 – 2 500 (quote) |
+| Precision station | granite plate, 2 × 50 mm stages, objective, tube lens, camera, illuminator, magnets, MT6835 × 6, stock, balls/pins, stage micrometer | 1 600 – 3 200 |
+| Fine stage | v4 BOM (ball joints, bearings, magnets, motors, PCB) | 250 – 400 |
+| Coat + wet + cure | 2 BLDC + ESC, bowls, valves (chem-resistant), bottles, pressure pot, heaters, PT100s, inline fan, duct, trays | 900 – 1 600 |
+| Feeders + up-camera | feeders × 6, camera + lens, ring light | 350 – 700 |
+| Frame + enclosure | extrusion, deck plates, polycarbonate panels, doors, safety switches, HEPA FFU, feet | 900 – 1 600 |
+| Electronics | PSUs, safety relay, e-stop, 4 PCB designs × 2 builds, PC, USB hubs, cabling | 1 000 – 1 800 |
+| Utilities | vacuum pump, compressor/regulator, fittings, tubing | 300 – 600 |
+| Consumables (MVP program) | 25 × Cr/Au on SiO₂/Si wafers, resist, etchants, solvents, H20E epoxy, diamond styli, probe needles, parts | 1 200 – 2 500 |
+| **Total, one cell + program consumables** | | **≈ 8 000 – 14 900** |
+SYS-022 target ≤ $12 000 per production cell excluding consumables; PGM-BOM tracks this weekly.
+
+**Long-lead orders at M0 (week 2):** reBot B601-DM, 2 × 50 mm stages (+ 2 spare), 10× objective + tube
+lens + camera, granite plate, Cr/Au/SiO₂/Si wafers, MT6835 × 8, 2 × fine-stage PCBs (JLCPCB), diamond
+styli, H20E epoxy, chemicals (with SDS), extrusion + deck plates.
+
+---
+
+## 10. Timeline, milestones and deliverables
+
+### 10.1 Sprint calendar (Plane cycles)
+| Sprint | Dates | Focus | Ends at gate |
+|---|---|---|---|
+| S01 | 12-14 → 12-27 | Baseline, ICDs, long-lead orders, repo + CI | **M0** |
+| S02 | 12-28 → 01-10 | Fine stage build, frame/metrology design, firmware fork, vision core | |
+| S03 | 01-11 → 01-24 | Precision station alpha assembly + calibration | **M1** |
+| S04 | 01-25 → 02-07 | Dock, scribe tool, coat/wet by hand, CAM v0 | |
+| S05 | 02-08 → 02-21 | First scribed + etched coupon (TV-0) | **M2** |
+| S06 | 02-22 → 03-07 | Frame + enclosure + power, arm bring-up, remaining tools | |
+| S07 | 03-08 → 03-21 | Cell integration, arm serves every station | **M3** |
+| S08 | 03-22 → 04-04 | Dispense, place, probe, cure | |
+| S09 | 04-05 → 04-18 | End-to-end TV-1 unattended | **M4** |
+| S10 | 04-19 → 05-02 | Yield, repeatability, UI, docs start | |
+| S11 | 05-03 → 05-16 | Reliability runs, safety sign-off, design freeze | **M5** |
+| S12 | 05-17 → 05-30 | Beta units from release bundle, manuals | |
+| S13 | 05-31 → 06-13 | Launch | **M6** |
+
+### 10.2 Gates (exit criteria are binding; evidence links go in `00-program/gates/Mx.md`)
+**M0 — Baseline (2026-12-27) · MCORE-15**
+Deliverables: plan.md v1.0 signed; system-requirements.md; ICD-01…07 drafts; ADR-0001…0006; master BOM v0 with long-lead list; risk register; repo + gate CI green; all units scaffolded at stage `requirements`; long-lead orders placed (human).
+
+**M1 — Precision station alpha (2027-01-24) · MCORE-16**
+Deliverables: PRS-MFR, PRS-CXY, PRS-FST, PRS-CHK, PRS-OPT at ≥ verification; ELC-MCB boards A+B running; FW-MOT Cartesian + linear encoder; SW-VIS calibration + tracking. Evidence: 50 nm step plot, repeatability histograms (fine ≤ 0.5 µm, coarse ≤ 5 µm), USAF image, 60 min drift log.
+
+**M2 — First coupon (2027-02-21) · MCORE-17**
+Deliverables: PRS-DCK, PRS-T1S released; CTS-SPN, CTS-HOT, WET-EXH usable; WET-BNC manual mode; SW-CAM v0; TV-0 run. Evidence: dock repeatability data, force-control trace, TV-0 microscope images, comb isolation and serpentine continuity at 20/20 µm.
+
+**M3 — Cell integrated (2027-03-21) · MCORE-18**
+Deliverables: FRM-BAS, FRM-ENC, ELC-PWR, ELC-IOB, FW-IO released; ARM-INT, ARM-ATC, ARM-WEE, ARM-RCK, WIO-CAS, WIO-PAL released; WET-BNC automated; SW-ORC runs transfer recipes. Evidence: 20 transfer cycles log, 50 tool swaps log, interlock test matrix pass.
+
+**M4 — End-to-end v0 (2027-04-18) · MCORE-19**
+Deliverables: PRS-T2P, PRS-T3D, PRS-T4N, CUR-HOT, FDR-TAP/TRY/UPC, ELC-TMB released; PRC-RCP v1; TV-1 built unattended. Evidence: run record, placement error plot, probe report, cycle time.
+
+**M5 — Freeze (2027-05-16) · MCORE-20**
+Deliverables: all units Released; 10 consecutive TV-1 runs at ≥ 80 % net yield; TV-2 demonstrated; SAF-HAZ closed; BOM cost vs SYS-022; tag `v1.0-rc1`.
+
+**M6 — Go-to-market (2027-06-13) · MCORE-21**
+Deliverables: tag `v1.0` + release bundle; 2 beta cells built from the bundle by non-designers and passing M4 acceptance; manuals; pricing, website, demo video, orders open.
+
+### 10.3 Critical path
+Long-lead parts → PRS-OPT + PRS-FST + PRS-CXY → SW-VIS calibration → PRS-DCK → PRS-T1S → PRC-RCP (scribe/etch window) → ARM-INT + SW-ORC → TV-1 unattended (M4) → reliability (M5). Arm delivery and the scribe process window are the two biggest schedule risks; both are started in S01/S02.
+
+---
+
+## 11. Go-to-market
+* **Offer (hypotheses to validate by S06 with ≥ 10 customer interviews):**
+  1. *MCore Precision Station* kit — the micron stage + microscope + tools, standalone (largest market: labs already doing manual probing, alignment, scribing).
+  2. *MCore Cell* — complete enclosed cell, assembled and tested.
+  3. *Process kits* — pre-coated wafers, resist, etchants, epoxy, styli, probe cards (recurring revenue).
+* **Customers:** university microsystems/physics labs, hardware start-ups prototyping sensors and chiplet-style modules, MEMS/microfluidics groups, advanced makers.
+* **Pricing rule:** price ≥ 2.5 × BOM for assembled, ≥ 1.8 × for kits; validate against interview data. Recorded in `gtm/pricing.md` as an ADR.
+* **Launch assets:** website, 3-minute demo video (wafer in → working blinker out), datasheet, sample run reports, open documentation strategy decision (ADR).
+* **Beta:** 2 units in S12 to friendly labs; their build time and issues feed v1.0 docs.
+
+---
+
+## 12. Workflow: how a swarm of agents builds this (enforced by repository structure)
+
+### 12.1 Repository layout
+```
+MCore/
+├── plan.md                    ← this document
+├── AGENTS.md / CLAUDE.md      ← rules every agent reads first
+├── 00-program/                ← requirements, ICDs, ADRs, BOM, risks, gates, units.yaml, people.yaml, fab-routes.yaml
+├── stations/
+│   ├── precision-station/units/{metrology-frame,coarse-xy-stage,fine-stage,vacuum-chuck,microscope,tool-dock,tool-scribe,tool-probe,tool-dispense,tool-nozzle}
+│   ├── arm-station/units/{arm-integration,tool-changer,wafer-end-effector,tool-rack}
+│   ├── wafer-io-station/units/{cassette-load-port,prealigner}
+│   ├── coat-station/units/{spin-coater,bake-hotplate}
+│   ├── wet-station/units/{wet-bench,extraction-containment}
+│   ├── cure-station/units/{cure-hotplate}
+│   └── feeder-station/units/{tape-feeders,die-tray-holder,up-camera}
+├── platform/
+│   ├── frame-enclosure/units/{base-frame,enclosure}
+│   ├── electronics/units/{power-safety,motion-controllers,station-io-board,test-measurement-board}
+│   ├── firmware/units/{motion-firmware,io-firmware}
+│   ├── software/units/{orchestrator,vision,cam,operator-ui}
+│   ├── process/units/{recipes,test-vehicles}
+│   └── safety/units/{hazard-analysis}
+├── gtm/                       ← docs, pricing, launch
+├── templates/unit/            ← what scaffold.py copies
+└── tools/                     ← scaffold.py, gate_check.py, unit.py
+```
+
+### 12.2 Unit lifecycle (one folder per unit, one Plane item per unit)
+```
+<unit>/
+├── unit.yaml              id, name, plane (MCORE-n), stage, owner, gate, fab routes, depends_on
+├── README.md
+├── 01-requirements/       requirements.md (copied from plan.md), GATE.md
+├── 02-design/             design.md, cad/, calcs/, bom.csv, GATE.md
+├── 03-review/             review.md, GATE.md   ← human approval required
+├── 04-build/              build-plan.md, print/, mill/, sendcutsend/, jlcpcb/, cots/, src/, orders/, build-log.md, GATE.md
+├── 05-verification/       test-plan.md, results/, GATE.md
+└── 06-release/            RELEASED.md
+```
+| Stage (`unit.yaml`) | Plane state | Gate to leave the stage | Who may pass it |
+|---|---|---|---|
+| requirements | Requirements | every requirement has ID, target, verification method; dependencies listed | agent |
+| design | Design | design.md answers every requirement; CAD/schematic/code skeleton committed; bom.csv valid, every row has a legal fab route and fits that route's envelope | agent |
+| review | Design Review | review.md lists findings and their resolution | **human only** (`approved_by` ∈ `00-program/people.yaml` humans) |
+| build | Build | build-log.md complete; orders placed (human); parts made; code compiles | agent (human for physical work) |
+| verification | Verification | test-plan.md covers **every** requirement ID; results for each, pass/fail; failures have an issue | agent drafts, human confirms physical measurements |
+| released | Released | RELEASED.md with version, git tag, and pointer to the release bundle | owner |
+
+`tools/gate_check.py` (pre-commit hook + GitHub Action) fails the build if:
+1. a unit has content in a stage folder beyond its current stage;
+2. any earlier stage's `GATE.md` is not `status: passed` with `approved_by`, `date` and `evidence`;
+3. the review gate was approved by anyone not listed as a human;
+4. `bom.csv` uses a fab route not in `00-program/fab-routes.yaml`, or a part exceeds that route's envelope;
+5. verification does not trace every requirement ID;
+6. `unit.yaml` is missing its Plane ID or has an unknown stage;
+7. a PR title or branch lacks a `[MCORE-n]` reference (CI only).
+
+### 12.3 Plane conventions
+* **Modules** = stations/platform areas (14). **Epics** = `[EPIC]` parent items, one per module. **Units** = child items labelled `type:unit`; their **state is the unit stage**. **Gates** = `[GATE] Mx` items labelled `type:gate`, due on the gate date. **Tasks** = children of a unit, labelled `type:task`, sized to ≤ 1 day of agent work.
+* **Cycles** S01–S13 hold the items planned for that sprint; at sprint end unfinished items are transferred to the next cycle.
+* **Labels:** `disc:*` discipline, `fab:*` route, `agent:ready` (claimable), `agent:needs-human` (purchase, sign-off, physical work, measurement), `critical-path`.
+* **Intake:** anything an agent discovers that is not its task (bug, risk, idea) goes to Plane Intake, not into its PR.
+* **Suggested saved views (create in the UI):** *Agent-ready* `label = agent:ready AND stateGroup IN openStates() AND hasNoAssignee()`; *Needs human* `label = agent:needs-human AND stateGroup IN openStates()`; *Critical path* `label = critical-path AND stateGroup IN openStates()`; *This sprint* `cycle IN activeCycle()`; *Overdue* `isOverdue()`.
+
+### 12.4 GitHub ↔ Plane linking
+* Branch: `MCORE-<n>-<slug>` (e.g. `MCORE-24-fine-stage-design`).
+* Commits: subject starts with `[MCORE-<n>]`.
+* PR title: `[MCORE-<n>] <unit> · <stage>: <summary>`; body links the Plane item URL. Plane's GitHub integration links PRs, branches and issues to the item from the `[MCORE-n]` reference.
+* One PR per unit per stage transition (plus small fix PRs). The PR that passes a gate also updates `unit.yaml` stage and the agent moves the Plane item to the next state.
+* `CODEOWNERS` makes the owner a required reviewer on every `03-review/GATE.md`, `06-release/`, `00-program/gates/` and `plan.md`.
+
+### 12.5 Agent operating rules (summary; full text in `AGENTS.md`)
+1. Claim an `agent:ready` item: assign yourself, move it to its stage state, comment the branch name.
+2. Work only inside that unit's folder (plus `00-program/` for ICD changes via a separate PR).
+3. Never place orders, spend money, approve a review gate or mark released.
+4. Every claim in a design gets a number and a source or a calculation in `02-design/calcs/`.
+5. Leave a Plane comment at least daily while working: what changed, what is next, blockers.
+6. When blocked on a human, set the item to Blocked, add `agent:needs-human`, and state the exact question.
+
+---
+
+## 13. Top risks (full register in `00-program/risks.md`)
+| # | Risk | L | I | Mitigation |
+|---|---|---|---|---|
+| R1 | reBot arm lead time or SDK gaps delay M3 | M | H | order at M0; simulator-first driver; fallback: manual hand-off fixtures keep M1/M2 independent |
+| R2 | Scribe process window not reaching 20/20 µm yield | M | H | start DOE in S04 on TV-0; alternatives: harder resist, sharper tip, direct metal scribing of thin Au |
+| R3 | Printed MVP fine stage drifts with temperature | H | M | PETG + enclosure + warm-up; milled version in S06–S10 |
+| R4 | Cheap 50 mm stages have poor straightness/backlash | M | M | closed loop on linear encoders; vision correction; spare stages |
+| R5 | Thin-film trace resistance too high for power nets | M | M | 200 nm Au, ≥ 200 µm power traces, CAM resistance check; plating in v1.2 |
+| R6 | Chemical safety / compliance blocks sale | M | H | spin processing (ml volumes), extraction interlock, SAF-HAZ early; sell as research-use kit |
+| R7 | Placement field limited by nozzle offset | H | L | TV designs within 20 × 20 mm; v1.1 100 mm stages |
+| R8 | Six months is aggressive for a 45-unit system | H | H | strict gates; precision station first (sellable on its own); cut WIO prealigner/feeders to manual if behind at M3 |
+| R9 | Agent output quality (wrong numbers, unverified claims) | M | H | gate checks, human design review, calcs required, measured verification |
+| R10 | Carvera envelope smaller than a needed part | L | M | split parts with dowel registration; JLCPCB CNC fallback |
+
+---
+
+## 14. Decisions needed from the owner now
+1. Confirm reBot **B601-DM** (24 V) vs B601-RS (48 V, ±0.1 mm).
+2. Confirm wafer film stack: Cr 10 nm / **Au 200 nm** on 1 µm thermal oxide (vs Al, which is cheaper but cannot take epoxy as reliably and etches differently).
+3. Confirm resist: S1813-class positive resist used purely as a scribe mask.
+4. Approve the long-lead order list and budget range in section 9.
+5. Confirm exact Carvera Air work envelope of your machine.
+6. Open hardware vs closed product (affects licence, docs and GTM).
+
+---
+
+## Appendix A — Plane map
+Project MCORE, id `0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c`.
+Epics MCORE-1 … 14 · Gates MCORE-15 (M0) … 21 (M6) · Units MCORE-22 … 60 · Program units MCORE-61 … 65.
+The authoritative unit ↔ Plane ↔ folder mapping is `00-program/units.yaml`.

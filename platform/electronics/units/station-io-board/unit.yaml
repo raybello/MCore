@@ -1,0 +1,9 @@
+id: ELC-IOB
+name: Station I/O board
+plane: MCORE-50
+kind: electronics
+gate: M3
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

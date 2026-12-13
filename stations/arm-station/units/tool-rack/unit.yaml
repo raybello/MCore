@@ -1,0 +1,9 @@
+id: ARM-RCK
+name: Tool rack
+plane: MCORE-35
+kind: hardware
+gate: M3
+stage: requirements
+owner: null
+depends_on: []
+fab_routes: []

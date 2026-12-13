@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.pio/
+.DS_Store
+*.FCBak
+*.kicad_prl
+*-backups/
+fp-info-cache
