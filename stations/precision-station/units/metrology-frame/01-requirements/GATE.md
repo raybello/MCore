@@ -1,12 +1,19 @@
 ---
 gate: 01-requirements
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: agent:claude-prs-mfr
+date: 2026-12-13
+evidence:
+  - stations/precision-station/units/metrology-frame/01-requirements/requirements.md
+  - "Plane Intake MCORE-66, MCORE-67, MCORE-68 (open questions Q1-Q4)"
 ---
 # Gate 01-requirements · PRS-MFR
 
 Exit criteria: see plan.md section 12.2 and this folder's README.md.
-Passing this gate: fill the front matter, open a PR titled `[MCORE-22] PRS-MFR · requirements: gate`, then run
-`python3 tools/unit.py advance PRS-MFR` in the same PR so `unit.yaml` moves to the next stage.
+
+| Criterion | Evidence |
+|---|---|
+| Every requirement has ID, target, verification method | requirements.md table R01–R12 (R01–R08 = plan.md targets unchanged; R09–R12 derived, with parents) |
+| Dependencies listed | requirements.md § Dependencies |
+| Interfaces reference an ICD | requirements.md § Interfaces (ICD-01, ICD-02, ICD-07; ICD-08 proposed via MCORE-66) |
+| Open questions resolved or raised as Plane intake | Q1 → MCORE-66, Q2/Q3 → MCORE-67, Q4 → MCORE-68 |
