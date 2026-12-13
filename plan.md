@@ -935,6 +935,8 @@ MCore/
 | 4 | Long-lead order list and budget range in section 9 | **Approved 2026-12-13** (each order still placed by the owner) |
 | 5 | Carvera Air work envelope: 300 × 200 × 130 mm | **Confirmed 2026-12-13** |
 | 6 | **Open source** (ADR-0007): hardware CERN-OHL-W-2.0, firmware/software MIT (matches the upstream MicroManipulatorStepper licence), docs CC BY 4.0 | **Decided 2026-12-13** (licence split is the default; owner may change) |
+| 7 | M6 beta is **kit-level**: beta sites buy or build their own parts (no budgeted beta cells) | **Decided 2026-12-13** |
+| 8 | Wafer order raised from 25 to **40** (program needs ~37, see PR #1) | **Decided 2026-12-13** |
 
 ---
 
