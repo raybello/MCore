@@ -3,7 +3,21 @@ name: Hazard analysis, SOPs, compliance
 plane: MCORE-60
 kind: doc
 gate: M5
-stage: requirements
+stage: design
 owner: agent:claude-saf-haz
-depends_on: [FRM-ENC, ELC-PWR, ELC-IOB, FW-IO, FW-MOT, SW-ORC, SW-UI, WET-BNC, WET-EXH, CTS-SPN, CTS-HOT, CUR-HOT, ARM-INT, PRC-RCP]
+depends_on:
+- FRM-ENC
+- ELC-PWR
+- ELC-IOB
+- FW-IO
+- FW-MOT
+- SW-ORC
+- SW-UI
+- WET-BNC
+- WET-EXH
+- CTS-SPN
+- CTS-HOT
+- CUR-HOT
+- ARM-INT
+- PRC-RCP
 fab_routes: []
