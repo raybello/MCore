@@ -926,13 +926,15 @@ MCore/
 
 ---
 
-## 14. Decisions needed from the owner now
-1. Confirm reBot **B601-DM** (24 V) vs B601-RS (48 V, ±0.1 mm).
-2. Confirm wafer film stack: Cr 10 nm / **Au 200 nm** on 1 µm thermal oxide (vs Al, which is cheaper but cannot take epoxy as reliably and etches differently).
-3. Confirm resist: S1813-class positive resist used purely as a scribe mask.
-4. Approve the long-lead order list and budget range in section 9.
-5. Confirm exact Carvera Air work envelope of your machine.
-6. Open hardware vs closed product (affects licence, docs and GTM).
+## 14. Owner decisions
+| # | Decision | Status |
+|---|---|---|
+| 1 | Arm: reBot **B601-DM** (24 V) | **Decided 2026-12-13** |
+| 2 | Wafer film stack: Cr 10 nm / **Au 200 nm** on 1 µm thermal oxide | **Decided 2026-12-13** |
+| 3 | Resist: S1813-class positive resist used purely as a scribe mask | Default; change via ADR if PRC-RCP finds better |
+| 4 | Long-lead order list and budget range in section 9 | **Approved 2026-12-13** (each order still placed by the owner) |
+| 5 | Exact Carvera Air work envelope of the owner's machine | **Open** — `fab-routes.yaml` uses 300 × 200 × 130 mm until confirmed |
+| 6 | **Open source** (ADR-0007): hardware CERN-OHL-W-2.0, firmware/software MIT (matches the upstream MicroManipulatorStepper licence), docs CC BY 4.0 | **Decided 2026-12-13** (licence split is the default; owner may change) |
 
 ---
 

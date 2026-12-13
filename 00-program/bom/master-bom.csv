@@ -1,15 +1,15 @@
 unit,part_id,name,qty,fab_route,supplier,part_number,unit_cost_usd,lead_time_days,status,notes
-ARM-INT,LL-01,reBot Arm B601-DM full kit + power adapter,1,cots,Seeed Studio,,TBD,,quote,long-lead; confirm DM vs RS (plan.md 14)
-PRS-CXY,LL-02,50 mm linear stage actuator (square rail + ballscrew + NEMA 11),4,cots,,,TBD,,quote,2 + 2 spare; record screw lead on receipt
-PRS-OPT,LL-03,Plan Apo 10x objective NA>=0.28 WD>=33 mm (M26),1,cots,,,TBD,,quote,
-PRS-OPT,LL-04,200 mm tube lens,1,cots,,,TBD,,quote,
-PRS-OPT,LL-05,USB3 global-shutter mono camera >=5 MP 3.45 um,1,cots,,,TBD,,quote,
-PRS-OPT,LL-06,Coaxial in-line illuminator + 590 nm LED,1,cots,,,TBD,,quote,
-PRS-MFR,LL-07,Granite surface plate 300x300x50 grade A,1,cots,,,TBD,,quote,
-PRC-RCP,LL-08,4-inch Si wafer 1 um thermal SiO2 + 10 nm Cr + 200 nm Au,25,cots,,,TBD,,quote,confirm stack (plan.md 14)
-PRS-CXY,LL-09,MT6835 magnetic encoder module,8,cots,,,TBD,,quote,
-ELC-MCB,LL-10,MicroManipulatorStepper v4 PCB (fab + assembly),2,jlcpcb,JLCPCB,,TBD,,quote,from construction/v4_PCB_zip
-PRS-T1S,LL-11,Diamond conical stylus 90 deg 2-5 um tip,3,cots,,,TBD,,quote,
-PRS-T3D,LL-12,Silver epoxy (EPO-TEK H20E class),1,cots,,,TBD,,quote,with SDS
-PRS-CXY,LL-13,Glass stage micrometer 50 mm / 10 um,1,cots,,,TBD,,quote,encoder calibration
-FRM-BAS,LL-14,4040/2020 extrusion + brackets (frame + enclosure),1,cots,,,TBD,,quote,
+ARM-INT,LL-01,reBot Arm B601-DM full kit + power adapter,1,cots,Seeed Studio,,TBD,,approved,long-lead; B601-DM decided 2026-12-13
+PRS-CXY,LL-02,50 mm linear stage actuator (square rail + ballscrew + NEMA 11),4,cots,,,TBD,,approved,2 + 2 spare; record screw lead on receipt
+PRS-OPT,LL-03,Plan Apo 10x objective NA>=0.28 WD>=33 mm (M26),1,cots,,,TBD,,approved,
+PRS-OPT,LL-04,200 mm tube lens,1,cots,,,TBD,,approved,
+PRS-OPT,LL-05,USB3 global-shutter mono camera >=5 MP 3.45 um,1,cots,,,TBD,,approved,
+PRS-OPT,LL-06,Coaxial in-line illuminator + 590 nm LED,1,cots,,,TBD,,approved,
+PRS-MFR,LL-07,Granite surface plate 300x300x50 grade A,1,cots,,,TBD,,approved,
+PRC-RCP,LL-08,4-inch Si wafer 1 um thermal SiO2 + 10 nm Cr + 200 nm Au,25,cots,,,TBD,,approved,Cr 10 nm / Au 200 nm decided 2026-12-13
+PRS-CXY,LL-09,MT6835 magnetic encoder module,8,cots,,,TBD,,approved,
+ELC-MCB,LL-10,MicroManipulatorStepper v4 PCB (fab + assembly),2,jlcpcb,JLCPCB,,TBD,,approved,from construction/v4_PCB_zip
+PRS-T1S,LL-11,Diamond conical stylus 90 deg 2-5 um tip,3,cots,,,TBD,,approved,
+PRS-T3D,LL-12,Silver epoxy (EPO-TEK H20E class),1,cots,,,TBD,,approved,with SDS
+PRS-CXY,LL-13,Glass stage micrometer 50 mm / 10 um,1,cots,,,TBD,,approved,encoder calibration
+FRM-BAS,LL-14,4040/2020 extrusion + brackets (frame + enclosure),1,cots,,,TBD,,approved,
