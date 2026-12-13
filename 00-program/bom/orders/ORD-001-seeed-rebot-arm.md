@@ -1,0 +1,46 @@
+---
+order_id: ORD-001
+status: draft
+supplier: Seeed Studio
+supplier_url: "https://www.seeedstudio.com/reBot-Arm-B601-DM-Assembled-Kit-with-Power-Supply-Bundle.html"
+items: [LL-01]
+est_subtotal_usd: 1658.00
+need_by: 2027-02-08
+place_by: 2026-12-20
+prepared_by: agent:claude-pgm-bom
+prepared: 2026-12-13
+approved_by:
+placed_by:
+placed_date:
+po_or_order_no:
+---
+
+# ORD-001 · Seeed Studio · DRAFT
+
+Plane: [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/). Status stays **draft** until the owner approves and places the order (AGENTS.md section 4). Agents do not order.
+
+## Lines
+
+| BOM | Description | Part no. | Qty | Unit $ | Ext $ | Price basis |
+|---|---|---|---|---|---|---|
+| LL-01 | reBot Arm B601-DM Assembled Bundle (arm 100065783 + Power Adapter Kit 100029903) | E26062405 | 1 | 1,658.00 | 1,658.00 | PAGE |
+| optional | G-clamp for bench testing (not in bundle; page says one is required) | 100014192 | 1 | 14.70 | 14.70 | PAGE |
+
+Estimated subtotal: **$1,658.00**, excluding tax, shipping and duties. The price-basis codes are defined in `../calcs/allowances.md`; anything other than PAGE is UNVERIFIED.
+
+Need by **2027-02-08**; place by **2026-12-20** to make that date with the estimated lead time in `../master-bom.csv`.
+
+## Before placing (owner)
+
+- [ ] Choose the warehouse (Q2): the Seeed page lists the arm at $1,599 (China/Germany warehouse) or $1,694.99 (US warehouse). US warehouse avoids import handling.
+- [ ] Confirm what the $59 Power Adapter Kit contains. The assembled-bundle page lists a 24 V 15 A adapter; the arm spec says DC 24 V 10 A.
+- [ ] Ask for a ship date in writing (none on the page).
+- [ ] Alternative if Seeed cannot ship by 2027-01-25: Robotics Center $2,464.00 + $158.48 US shipping estimate, ships in 4–6 weeks, power supply sold separately (https://www.roboticscenter.ai/ar/store/product/seeed-studio-rebot-arm-b601-dm).
+- [ ] Ship-to address and payment entered by the owner (not recorded in the repo).
+- [ ] After placing: set `status: placed`, fill `placed_by`, `placed_date`, `po_or_order_no`, and update `unit_cost_usd`, `lead_time_days` and `status` in `../master-bom.csv`.
+
+## On receipt
+
+- [ ] Inventory against the packing list (gripper, DAMIAO USB-CAN board, XT30 power separation board, hex keys, USB cable).
+- [ ] Photograph the labels and serials into stations/arm-station/units/arm-integration/04-build/ when ARM-INT reaches build.
+- [ ] Set `status: received` here and in `../master-bom.csv`.

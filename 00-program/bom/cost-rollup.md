@@ -1,0 +1,111 @@
+# Cost roll-up · master BOM v0 (long-lead list)
+
+| | |
+|---|---|
+| Unit | PGM-BOM · [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/) |
+| Version | v0, 2026-12-13, prepared by agent:claude-pgm-bom |
+| Inputs | `master-bom.csv`; allowances in `calcs/allowances.md`; the tables below are the output of `python3 00-program/bom/calcs/rollup.py` |
+| Targets | SYS-022: one cell excl. labour and consumables ≤ $12,000 (stretch ≤ $9,000). plan.md section 9: $8,000–$14,900 incl. program consumables. |
+
+> **Read this first.** Of the $16,583 priced so far, only $2,939 comes from supplier pages read on
+> 2026-12-13 (`PAGE`). $3,316 comes from search listings whose pages could not be opened (`LISTING`), and
+> $10,328 comes from allowances (`ALLOWANCE`). Five lines have no price yet (`TBD`). Treat every figure
+> as UNVERIFIED until the matching `orders/ORD-*.md` has a written quote. Prices exclude tax, shipping,
+> duties and hazmat fees.
+
+## 1. Headline
+
+| Measure | Value | Against |
+|---|---|---|
+| Priced long-lead total (quantities as ordered, incl. 2 spare stages and 40 wafers) | **$16,583** + 5 unpriced lines | — |
+| Projected one-cell BOM, SYS-022 basis | **$9,867 – $12,867** | target $12,000: **at risk** (the upper bound exceeds it by $867); stretch $9,000: **not reachable** with current choices |
+| Projected program consumables | **≈ $9,674** | section 9 $1,200–$2,500: **over by $7,200–$8,500**, almost all wafers |
+| Projected total incl. consumables | **$19,541 – $22,541** | section 9 $8,000–$14,900: **over** |
+
+Section 9 assumed that 25 coated wafers, chemicals, epoxy and styli would cost $1,200–$2,500 together. The owner
+raised the wafer order to **40** on 2026-12-13 (PGM-RSK found about 37 needed). The wafer allowance alone is **$8,500** (40 × $212.50, calcs A5). This is the largest gap and needs owner question
+Q1 answered before any wafer order.
+
+## 2. Long-lead purchase list (ordered quantities)
+
+| Part | Name | Qty | Unit $ | Ext $ | Basis | Order |
+|---|---|---|---|---|---|---|
+| LL-01 | reBot Arm B601-DM assembled kit with gripper + power adapter kit | 1 | 1,658.00 | 1,658.00 | PAGE | ORD-001 |
+| LL-02 | 50 mm linear stage actuator (ballscrew 6x1 + NEMA 11) | 4 | 350.41 | 1,401.64 | LISTING | ORD-002 |
+| LL-03 | Mitutoyo M Plan Apo 10x NA 0.28 WD 34 mm M26 | 1 | 1,177.00 | 1,177.00 | PAGE | ORD-003 |
+| LL-04 | 200 mm infinity tube lens | 1 | 450.00 | 450.00 | ALLOWANCE | ORD-004 |
+| LL-05 | USB3 global-shutter mono camera IMX264 5 MP 3.45 µm | 1 | 845.00 | 845.00 | LISTING | ORD-005 |
+| LL-06 | Coaxial in-line illuminator + 590 nm LED + CC driver | 1 | 700.00 | 700.00 | ALLOWANCE | ORD-004 |
+| LL-07 | Granite surface plate 12x12x2 in grade A black | 1 | 400.00 | 400.00 | ALLOWANCE | ORD-006 |
+| LL-08 | 4-inch Si + 1 µm SiO₂ + 10 nm Cr + 200 nm Au | 40 | 212.50 | 8,500.00 | ALLOWANCE | ORD-007 |
+| LL-09 | MT6835 encoder module with magnet | 8 | 21.00 | 168.00 | ALLOWANCE | ORD-008 |
+| LL-10 | MicroManipulatorStepper v4 PCB set | 2 | TBD | TBD | TBD | ORD-009 |
+| LL-11 | Diamond cone point 90° (scribe stylus) | 3 | 137.38 | 412.14 | LISTING | ORD-010 |
+| LL-12 | EPO-TEK H20E 1 oz kit | 1 | 104.28 | 104.28 | PAGE | ORD-011 |
+| LL-13 | Glass stage micrometer 50 mm | 1 | 110.00 | 110.00 | ALLOWANCE | ORD-012 |
+| LL-14 | Extrusion 4040 + 2020 + brackets | 1 | TBD | TBD | TBD | ORD-013 |
+| LL-15 | Deck plate 6061 6.35 mm 500 × 850 (new) | 2 | TBD | TBD | TBD | after FRM-BAS DXF |
+| LL-16 | S1813 photoresist 1 qt (new) | 1 | TBD | TBD | TBD | ORD-014 |
+| LL-17 | Transene gold etchant TFA 1 qt (new) | 1 | 265.06 | 265.06 | LISTING | ORD-015 |
+| LL-18 | Chromium etchant 500 ml, Sigma 651826 (new) | 1 | 140.00 | 140.00 | LISTING | ORD-016 |
+| LL-19 | IPA 99.9 % 4 L (new) | 1 | 252.30 | 252.30 | LISTING | ORD-014 |
+| LL-20 | Acetone ACS 4 L (new) | 1 | TBD | TBD | TBD | ORD-014 |
+
+By basis: PAGE $2,939.28 · LISTING $3,316.14 · ALLOWANCE $10,328.00.
+
+**Added rows LL-15 … LL-20.** plan.md section 9 lists "extrusion + deck plates" and "chemicals (with SDS)"
+as M0 long-lead orders, but the v0 CSV had no rows for the deck plates or for any chemical. The resist,
+Au etch, Cr etch and strip solvents come from WET-BNC-R01 and plan.md 14 #3.
+
+## 3. Comparison with plan.md section 9 categories
+
+The per-cell quantities are: 2 of the 4 stages (2 are program spares) and 6 of the 8 MT6835 modules
+(assumption: 3 fine stage + 2 coarse XY + 1 nozzle θ; 2 spares). Consumables are counted in full and kept
+out of SYS-022. Only one cell is budgeted: the M6 beta is kit-level (beta sites buy or build their own parts; owner, 2026-12-13), so no beta cells are in this roll-up. "Projected" is the section 9 range, raised to the priced long-lead sum wherever that sum
+already exceeds it. The arm line is a single priced item, so it uses its own price.
+
+| Category | Sec. 9 low | Sec. 9 high | Priced LL in category | Projected low | Projected high |
+|---|---|---|---|---|---|
+| Arm | 1,500 | 2,500 | 1,658.00 | 1,658.00 | 1,658.00 |
+| Precision station | 1,600 | 3,200 | 4,508.82 | 4,508.82 | 4,508.82 |
+| Fine stage | 250 | 400 | 0.00 (PCBs TBD) | 250.00 | 400.00 |
+| Coat + wet + cure | 900 | 1,600 | 0.00 | 900.00 | 1,600.00 |
+| Feeders + up-camera | 350 | 700 | 0.00 | 350.00 | 700.00 |
+| Frame + enclosure | 900 | 1,600 | 0.00 (LL-14/15 TBD) | 900.00 | 1,600.00 |
+| Electronics | 1,000 | 1,800 | 0.00 | 1,000.00 | 1,800.00 |
+| Utilities | 300 | 600 | 0.00 | 300.00 | 600.00 |
+| Consumables (MVP program) | 1,200 | 2,500 | 9,673.78 | 9,673.78 | 9,673.78 |
+
+**The precision station is the overrun.** Its long-lead items alone ($4,509) exceed the section 9
+high estimate ($3,200) by $1,309, and the station's other parts (N52 magnets, 6061 stock, balls/pins, sorbothane
+feet) are not in that figure yet. Its projected cost is therefore a floor.
+
+## 4. Levers to stay under SYS-022 ($12,000) and toward the $9,000 stretch
+
+| Lever | Saving vs current pick | Cost / risk | Owner of the decision |
+|---|---|---|---|
+| Camera: Vision Datum Mars5000S-68UM-Lite ($470 listing) instead of The Imaging Source DMK 37BUX264 ($845) | −$375 | listing page now returns HTTP 410; Linux SDK support unknown | PRS-OPT |
+| Illuminator: DIY Thorlabs path held to the $700 cap instead of InfiniTube (~$1,284) | already assumed | design effort in PRS-OPT | PRS-OPT |
+| Stages: VXB T0601-50 ($129.99) instead of PBC BE111S ($350.41) | −$441 per cell | **fails PRS-CXY-R03**: 3 kg rated load vs ≤ 2.0 kg moving load at ≤ 50 % rating needs ≥ 4 kg; also a lead screw, not a ballscrew. Not recommended | PRS-CXY (ADR) |
+| Granite: HHIP 12 × 18 × 3 Grade A ($137.99 listing) | −$262 | **fails PRS-MFR-R01 size and R07 mass** (28.7 kg, calcs A4) | PRS-MFR (ADR) |
+| Objective: second-hand Mitutoyo 10x | about −$300 to −$500 (UNVERIFIED, no listing checked) | condition and coating risk | owner |
+| Arm from the Seeed US warehouse ($1,694.99 + adapter) | +$96 | avoids import handling (duty treatment UNVERIFIED) | owner (Q2) |
+
+Even with every lever that keeps all requirements met, the floor stays near $9,500. **The $9,000 stretch
+is not credible for v1.0.** The PR proposes a plan.md note (see the PR description).
+
+## 5. Schedule check (need-by dates in `master-bom.csv`)
+
+| Need | Date | Driver | Long-lead items | Risk |
+|---|---|---|---|---|
+| S02 build start | 2027-01-04 | M1 precision alpha (2027-01-24) | LL-02, 03, 04, 05, 07, 09, 10 | **LL-02 PBC "lead time currently extended"** (listing); with a 42-day estimate, ordering on 2026-12-16 lands about 2027-01-27, after M1. Order on day 1 and confirm the date; VXB is a fit-check fallback only |
+| S02 optics | 2027-01-11 | PRS-OPT | LL-06, LL-13 | low; domestic stock |
+| TV-0 coupon | 2027-02-01 | M2 (2027-02-21) | LL-08, 11, 16–20 | **LL-08 custom wafers about 35 days** from PO; the RFQ must go out in S01 |
+| Arm bring-up | 2027-02-08 | S06 | LL-01 | Seeed ship date not stated |
+| Frame build | 2027-02-15 | S06 | LL-14, LL-15 | needs the FRM-BAS cut list and DXF first |
+| Dispense | 2027-03-08 | S08 | LL-12 | Silmid states 40 business days: order by **2027-01-08** at the latest |
+
+## 6. What changes these numbers next
+1. Written quotes for every `ALLOWANCE` and `LISTING` line, recorded in the order files, then re-run `calcs/rollup.py`.
+2. Unit `02-design/bom.csv` files as units reach design. They roll into `master-bom.csv` and replace the section 9 ranges category by category.
+3. Weekly re-run of this roll-up (plan.md section 9: "PGM-BOM tracks this weekly").
