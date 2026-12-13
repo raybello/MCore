@@ -29,8 +29,13 @@ The repository structure **is** the workflow; `tools/gate_check.py` enforces it 
 
 **You may never:** pass `03-review` or `06-release` gates, sign `00-program/gates/Mx.md`, place or approve an order (`orders/*.md` status stays `draft`), spend money, merge to `main` without the owner's approval, weaken a requirement without an ADR, or delete another unit's work.
 
-## 5. When blocked
-Set the Plane item to **Blocked**, add `agent:needs-human`, and comment one precise question with the options and your recommendation. Physical work (printing, milling, assembly, measurement) is always `agent:needs-human`: prepare the files, the build plan and the exact procedure so the human can execute in one pass.
+## 5. When blocked on the owner — use the owner action track
+Anything only the owner can do (order, spend money, send a quote request, call a supplier, print/mill/assemble/measure, sign a review or gate, accept an ADR, approve a go-ahead) goes on the **owner action track**, never only in a comment. Full rules: plan.md section 12.3a. In short:
+1. List the Plane module `★ OWNER · My next actions` (id `f183fed4-1898-46c0-842a-a6ec2556a4f6`); if an open item already covers the action, comment on it instead of creating another.
+2. Otherwise create a work item titled `[YOU] <verb> <object>`, label `owner-action` (id `953cae9b-f19c-4668-a871-6a643edef8be`), assignee Ray (`2941e479-6ca5-4e7c-8f11-8a6af8c2d34a`), state Ready, a due date, no parent, added to that module. Description: what to do, exact repo paths or links, the choice to make with your recommendation, and "Done when: …".
+3. Set your own unit item to **Blocked**, add `agent:needs-human`, and comment `Waiting on owner: MCORE-<n>`.
+
+Prepare everything so the owner can act in one pass: for physical work, the files, build plan and exact procedure; for orders, a complete draft in `04-build/orders/` or `00-program/bom/orders/` with status `draft`.
 
 ## 6. Report
 Comment on the Plane item at least once per working session: what changed (with commit/PR links), what is next, blockers. At sprint end, unfinished items move to the next cycle.

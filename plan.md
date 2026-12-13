@@ -47,6 +47,7 @@ v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (sec
 | 24 | Section 14 records every owner decision with its date | 14 | owner |
 | 25 | The ≈ 394 mm bridge columns are made by JLCPCB CNC or SendCutSend, whichever quotes cheaper (not the Carvera) | 5.1 note, PRS-MFR-R03, ICD-08 8.8, 13 R10 | owner decision 22 |
 | 26 | PRS-MFR mass limit 25 → 30 kg | PRS-MFR-R07, ICD-08 8.8 | owner decision 23; D7 (≈ 26.7 kg with the taller columns) |
+| 27 | Owner action track: everything only the owner can do goes in the Plane module `★ OWNER · My next actions` as `[YOU]` items labelled `owner-action`; agents block their unit and reference it | 12.3a, 12.5, AGENTS.md 5 | owner request 2026-12-13 |
 
 ---
 
@@ -959,6 +960,23 @@ MCore/
 * **Intake:** anything an agent discovers that is not its task (bug, risk, idea) goes to Plane Intake, not into its PR.
 * **Suggested saved views (create in the UI):** *Agent-ready* `label = agent:ready AND stateGroup IN openStates() AND hasNoAssignee()`; *Needs human* `label = agent:needs-human AND stateGroup IN openStates()`; *Critical path* `label = critical-path AND stateGroup IN openStates()`; *This sprint* `cycle IN activeCycle()`; *Overdue* `isOverdue()`.
 
+### 12.3a Owner action track (things only the owner can do)
+Everything the owner must do personally lives in **one separate track** so it never mixes with agent work: the Plane module **`★ OWNER · My next actions`** (id `f183fed4-1898-46c0-842a-a6ec2556a4f6`). It holds only: placing orders and spending money, sending quote requests, supplier calls, physical work (printing, milling, assembly, measurement), signing `03-review` / `06-release` gates and `00-program/gates/Mx.md`, accepting ADRs, and go-aheads for sprints.
+
+**When an agent needs the owner, it must:**
+1. Create a new work item (do not reuse its unit item) with:
+   * **Title:** `[YOU] <verb> <object>` — one action, imperative, e.g. `[YOU] Order granite plate 12x12x2 in (McMaster)`, `[YOU] Design review: fine stage (MCORE-24)`.
+   * **Label:** `owner-action` (id `953cae9b-f19c-4668-a871-6a643edef8be`); add `critical-path` if a gate depends on it.
+   * **Assignee:** Ray (member id `2941e479-6ca5-4e7c-8f11-8a6af8c2d34a`). **State:** Ready. **Priority** and **due date:** the latest date that keeps the schedule.
+   * **Module:** add it to `★ OWNER · My next actions`. No parent; it is not part of any epic.
+   * **Description:** what to do, the exact repo file(s) or link (order draft, design folder, RFQ text), any choice to make with the agent's recommendation, and **"Done when: …"**.
+2. On its own unit item: set state **Blocked**, add `agent:needs-human`, and comment `Waiting on owner: MCORE-<n>` with the new item's ID.
+3. Not duplicate: before creating, list the OWNER module and update an existing open item instead if it already covers the action.
+
+**When the owner is done:** the owner comments the result (quote, answer, approval) on the `[YOU]` item and moves it to **Released** (or Cancelled). The agent (or the Project Manager bot) then reads the comment, applies it to the unit, and moves the unit item out of Blocked.
+
+The owner works from that module alone; suggested saved view in the UI: *My actions* `label = owner-action AND stateGroup IN openStates()` sorted by due date.
+
 ### 12.4 GitHub ↔ Plane linking
 * Branch: `MCORE-<n>-<slug>` (e.g. `MCORE-24-fine-stage-design`).
 * Commits: subject starts with `[MCORE-<n>]`.
@@ -972,7 +990,7 @@ MCore/
 3. Never place orders, spend money, approve a review gate or mark released.
 4. Every claim in a design gets a number and a source or a calculation in `02-design/calcs/`.
 5. Leave a Plane comment at least daily while working: what changed, what is next, blockers.
-6. When blocked on a human, set the item to Blocked, add `agent:needs-human`, and state the exact question.
+6. When blocked on a human, create a `[YOU]` item in the owner action track (12.3a), then set your item to Blocked, add `agent:needs-human`, and comment the `[YOU]` item's ID.
 
 ---
 
