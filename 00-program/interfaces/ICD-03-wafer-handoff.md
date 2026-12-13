@@ -1,13 +1,146 @@
 # ICD-03 · Wafer hand-off
 
-Status: **DRAFT** (PGM-REQ, MCORE-61; due M0).
+| | |
+|---|---|
+| Status | **DRAFT for M0** (PGM-REQ, MCORE-61). Owner signs at M0. |
+| Sides | Paddle: ARM-WEE (MCORE-34), motion: ARM-INT (MCORE-32). Seats: PRS-CHK, WIO-CAS, WIO-PAL, CTS-SPN, CTS-HOT, WET-BNC, CUR-HOT |
+| Satisfies | SYS-002, DR-03, DR-04; ARM-WEE-R01…R05; ARM-INT-R03, R04; PRS-CHK-R01, R03; WIO-CAS-R01, R03; WIO-PAL-R01, R03; CTS-SPN-R02; CTS-HOT-R01; WET-BNC-R03; CUR-HOT-R01, R04 |
+| Calcs | `00-program/requirements/calcs/icd_calcs.py` section C5 |
 
-## Content to define
-* Fork paddle inner span 86 mm, tine thickness ≤ 3 mm
-* Every wafer seat ≤ Ø80 mm
-* Edge exclusion 3 mm; contact pads only there
-* Approach heights and speeds per station
+## 3. Definition
 
-## Definition
+### 3.1 Wafer
+| Item | Value | Source |
+|---|---|---|
+| Diameter | 100 mm | SYS-002 |
+| Thickness | 500–550 µm | SYS-002 |
+| Primary flat | SEMI, length 32.5 mm, so the flat lies 47.29 mm from the centre | C5. The flat length is UNVERIFIED (SEMI M1 is paywalled); confirm on the wafer supplier's spec sheet |
+| Mass | 9.6 g | C5. ARM-INT-R03 sizes accelerations for 100 g, about 10× margin |
+| Edge exclusion | 3 mm. Contact is allowed only for r ≥ 47 mm (or within 3 mm of the flat) | ARM-WEE-R02 |
+| Wafer frame Fw | origin = wafer centre, top surface; **−Y toward the primary flat**; +Z up | this ICD; also used by ICD-05 |
+
+### 3.2 Fork paddle (ARM-WEE)
+Paddle frame Fp: origin under the wafer centre, in the plane of the paddle top. +Y points from the
+paddle root toward the tine tips (the insertion direction). +Z is up.
+
+```
+  Top view, paddle frame Fp (wafer drawn dashed, Ø100; seat drawn dotted, Ø80)
+
+              tine tips (+Y)
+         ┌──┐               ┌──┐
+         │  │  ─ ─ ─ ─ ─    │  │
+         │ ◉│ ─         ─  │◉ │   ◉ PEEK vacuum pad on each tine: (±45.5, +16.8)
+         │  │/   . . .   \ │  │
+         │  │   .     .    │  │
+        ─│─ ┼ ─ . ─ ╋ ─ . ─ ┼ ─│─ ─ x     inner span 86 mm (tine inner edges at x = ±43)
+         │  │   .     .    │  │
+         │  │\   . . .   / │  │       seat Ø80 (r ≤ 40) → 3 mm radial clearance to tines
+         │  │  ─       ─   │  │
+         │  └──── ─ ◉ ─ ───┘  │   ◉ root pad: (0, −48.5)
+         └────────┬┬─────────-┘
+                  ││  paddle neck → ICD-04 tool plate
+  Pads at r = 48.5 mm (inside the 47–50 mm exclusion band). Pad-triangle centroid at y = −5.0 mm.
+  The wafer CG (0, 0) lies inside the triangle, so the wafer is stable on the pads (C5).
+  Wafer flat orientation on the paddle: flat toward +Y (tip end). The flat chord (|x| ≤ 16.25)
+  then never sits over a pad.
+```
+
+| Item | Value | Source |
+|---|---|---|
+| Inner span between tines | **86.0 mm** (+0.2 / −0 mm) | DR-04, ARM-WEE-R01; tolerance is a proposal |
+| Tine thickness | ≤ 3.0 mm including the pads, 4 mm 6061 milled down | ARM-WEE-R01 |
+| Tine width | 10 mm (x 43–53), proposal | TBD-ARM-WEE |
+| Pads | 3 × PEEK vacuum pads at (±45.5, 16.8) and (0, −48.5) in Fp, pad top 0.5 mm above the paddle top | C5. The pad height is a proposal, TBD-ARM-WEE |
+| Vacuum | ≥ 50 kPa below ambient at the pads; loss detected ≤ 50 ms | ARM-WEE-R03 |
+| Tine sag loaded | ≤ 0.3 mm | ARM-WEE-R05 |
+| Reference point for poses | the TCP of the wafer fork tool = Fp origin, lying in the pad-top plane | ARM-INT-R04 |
+
+### 3.3 Wafer seats (DR-04)
+Every seat that receives a wafer from the paddle is **≤ Ø80 mm**. It stands **≥ 8 mm** proud of any
+station structure within the paddle swept area (r 40–56 mm and the root corridor). The figure is the sum of
+the release depth (pad top 3 mm below the seat top, §3.4), the 3 mm tine thickness including pads, and 2 mm
+margin under the tine.
+
+| Seat | Unit | Size | Type | Location by | Flat orientation at hand-off |
+|---|---|---|---|---|---|
+| Cassette slot | WIO-CAS | 4-inch PP cassette, 25 slots | slot (the paddle enters the slot) | cassette walls | as loaded (random) |
+| Prealigner chuck | WIO-PAL | Ø60 vacuum | spindle | edge sensor; rotates the flat to the reference | output: flat toward +Y in Fp at pick |
+| Spin coater chuck | CTS-SPN | Ø60 vacuum | spindle | paddle place accuracy | any (rotational) |
+| Bake hotplate | CTS-HOT | 3 proximity pins (0.1 mm gap) inside Ø80 | pins | 3 outer guide pins outside Ø100, TBD-CTS-HOT | keep the prealigned orientation |
+| Spin-etch chuck | WET-BNC | Ø60 PP/PTFE vacuum | spindle | paddle place accuracy | any |
+| Cure hotplate | CUR-HOT | as CTS-HOT | pins | as CTS-HOT | keep the prealigned orientation |
+| PRS chuck | PRS-CHK | Ø80 vacuum | kinematic chuck on the fine stage | 3 retractable PEEK pins or flat-finder fence, capture ±1.5 mm | flat to PRS −Y (in the deck frame), TBD-PRS-CHK |
+
+The **orientation chain** runs as follows. The prealigner sets the flat angle to ±0.2° (WIO-PAL-R03). From
+there, only seats that preserve orientation (pins, PRS chuck) may be used before PRS. Spin chucks may rotate
+the wafer, so PRS re-registers on wafer fiducials (SW-VIS-R03) after every return to the chuck.
+
+### 3.4 Hand-off motion (all seats)
+Heights are measured from the seat top surface (the wafer underside at rest), Z_s.
+
+```
+ Place sequence (side view)                       Z above seat top
+    ──►─────────── free-space move ≤ 250 mm/s ─── Z_s + A  (approach, A per station)
+              │ corridor descent ≤ 20 mm/s
+              ▼
+    ════wafer════  paddle pad top at Z_s + 2.0  (hover, check vacuum, check seat clear)
+              │ ≤ 5 mm/s
+              ▼
+    ════wafer════  pad top at Z_s     → vacuum OFF on paddle, seat vacuum ON (if any)
+              │ ≤ 5 mm/s
+              ▼
+    paddle      pad top at Z_s − 3.0   (wafer resting on seat, tines 3 mm below the wafer underside)
+    ◄── retract along −Y in Fp at ≤ 20 mm/s, then rise to Z_s + A
+ Pick = the reverse sequence: vacuum on the paddle is confirmed before the seat vacuum is released.
+```
+
+| Item | Value | Source |
+|---|---|---|
+| Free-space speed | ≤ 250 mm/s | ARM-INT-R03 |
+| Corridor speed | ≤ 20 mm/s | ARM-INT-R03 |
+| Final approach / release speed | ≤ 5 mm/s (proposal) | TBD-ARM-INT |
+| Hover height | Z_s + 2.0 mm | proposal |
+| Release depth | pad top at Z_s − 3.0 mm before retract; tine bottom then at Z_s − 6.0 mm | ≥ 2 mm above station structure because the seat is ≥ 8 mm proud (§3.3) |
+| XY place accuracy | ±0.2 mm arm repeatability (plan.md 1.2); seats need ±1.5 mm capture (DR-03) | plan.md 1.2, DR-03 |
+| Paddle tilt at release | ≤ 1° to the seat plane (proposal) | TBD-ARM-WEE |
+
+**Per-station approach heights A and insertion axes:**
+
+| Station | A (mm above Z_s) | Insertion direction (deck frame) | Notes |
+|---|---|---|---|
+| WIO cassette | slot pitch-limited, see §3.5 | +Y from the front (y = 0 side) or −X, TBD-WIO-CAS | the paddle enters between wafers |
+| WIO prealigner | 30 | TBD-WIO-PAL | |
+| CTS coater | 40 | TBD-CTS-SPN | over the bowl rim; lid open (CTS-SPN-R03) |
+| CTS hotplate | 30 | TBD-CTS-HOT | DR-06: the paddle dwells ≤ 10 s above 115 °C |
+| WET spin-etch | 40 | through the sub-enclosure opening (ICD-07 §7.4) | lid open, extraction confirmed |
+| CUR hotplate | 30 | TBD-CUR-HOT | pick only at ≤ 60 °C (CUR-HOT-R04) |
+| PRS chuck | 15 | TBD-PRS-CHK (stage at load position) | under the objective: the wafer plane must be ≥ 2 + 0.55 + 5 mm below the objective front (PRS-OPT-R08). The load position of the coarse stage is TBD-PRS-CXY |
+
+All A values are proposals, set by the clearance of each station's tallest part. Final values come from
+each unit's design and are stored in `config/poses.yaml` (ARM-INT-R04).
+
+### 3.5 Cassette (open issue)
+A common 100 mm cassette pitch is 4.76 mm (3/16 in). This is **UNVERIFIED**: measure the cassette actually
+bought. That pitch leaves 4.23 mm between wafers, and only 1.23 mm in total around a 3.0 mm paddle (C5).
+Recommendations: (a) load the MVP 5 wafers in **every other slot** (WIO-CAS-R01 already uses 5 of 25), which
+gives ≥ 6 mm of free height; and (b) thin the tine to ≤ 2.0 mm in the slot-entry zone, TBD-ARM-WEE.
+
+## 4. Verification
+| Item | Method |
+|---|---|
+| Inner span, tine thickness, pad positions | I: calipers / height gauge on the paddle |
+| Seat Ø ≤ 80, ≥ 8 mm proud | I: every seat unit |
+| Hand-off | T: 20 transfer cycles per station, no wafer slip > 0.5 mm (camera), no particles > 10 per wafer ≥ 1 µm (ARM-WEE-R04); this is M3 evidence |
+| Orientation chain | T: prealign → hotplate → PRS; flat angle at PRS within ±0.5° before vision registration |
+
+## 5. Open items
+| # | Item | Owner |
+|---|---|---|
+| 03-1 | Cassette pitch and slot use (§3.5) | WIO-CAS, ARM-WEE |
+| 03-2 | PRS load position and approach height | PRS-CXY, PRS-CHK, ARM-INT |
+| 03-3 | Flat-length confirmation from the wafer supplier | PGM-BOM (order spec) |
 
 ## Change log
+| Date | Change | By |
+|---|---|---|
+| 2026-12-13 | First full draft: wafer frame, paddle geometry, seat table, hand-off sequence | agent:claude-pgm-req (MCORE-61) |
