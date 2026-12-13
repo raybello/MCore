@@ -1,0 +1,26 @@
+# Architecture decision records
+
+Owner: PGM-RSK (MCORE-63). Template: `ADR-template.md`. Supporting numbers: `calcs/`.
+An ADR is changed only by a superseding ADR once accepted. Gate M0 requires ADR-0001…0006 accepted
+(plan 10.2); this review proposes that M0 also covers 0007…0015 (Proposed plan change P1).
+
+| ADR | Title | Status |
+|---|---|---|
+| 0001 | Macro/micro architecture | proposed |
+| 0002 | MVP field limited to 50 × 50 mm | proposed |
+| 0003 | Single-wafer spin processing instead of dip tanks | proposed |
+| 0004 | Reuse the Open Micro-Manipulator controller for the coarse stage | proposed |
+| 0005 | Probe card on a standard DFT pad array | proposed |
+| 0006 | Silver epoxy only for MVP attach | proposed |
+| 0007 | MCore is open source | accepted (owner) |
+| 0008 | Pattern by scribing a resist mask (isolation routing), then wet etch | proposed |
+| 0009 | S1813-class positive resist as scribe mask | proposed |
+| 0010 | Buy wafers pre-coated; no deposition in the cell | proposed |
+| 0011 | Offset nozzle tool docked in the precision station | proposed |
+| 0012 | Printed PETG fine stage for MVP, milled for v1.0 | proposed |
+| 0013 | Linear magnet-array encoders on the coarse stage | proposed |
+| 0014 | One cell PC with USB controllers; safety in hardware | proposed |
+| 0015 | reBot B601-DM as the cell arm | accepted (owner) |
+
+Decisions deliberately **not** recorded here because another unit owns them: compliance path and
+selling model (SAF-HAZ-R04 → SAF-HAZ ADR), pricing (plan 11 → GTM-BIZ ADR).
