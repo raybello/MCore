@@ -1,0 +1,21 @@
+part_id,name,qty,fab_route,material,size_x_mm,size_y_mm,size_z_mm,supplier,part_number,unit_cost_usd,lead_time_days,notes
+FRM-BAS-P01,Deck plate 1 (X 0-500; datum corner),1,sendcutsend,6061,500,850,6.35,SendCutSend,cad/deck_plate_1.dxf,,6,"0.250in 6061-T6; tap all 5.16 mm holes M6x1.0 (493); 4.0/6.6/9.0 holes and 6 slots cut only; price = owner instant quote (UNVERIFIED); lead = 2-4 d production + 1-2 d tapping per sendcutsend.com"
+FRM-BAS-P02,Deck plate 2 (X 500-1000),1,sendcutsend,6061,500,850,6.35,SendCutSend,cad/deck_plate_2.dxf,,6,"as P01; tap all 5.16 mm holes M6x1.0 (550); 2 slots"
+FRM-BAS-P03,Arm pedestal (B601-DM base to frame),1,sendcutsend,6061,170,150,6.35,SendCutSend,cad/arm_pedestal.dxf,,6,"0.250in 6061-T6; 4x 4.5 (arm M4) + 4x 6.6 (frame M6); order with P01/P02"
+FRM-BAS-P04,Leg foot bracket (bent 90 deg),4,sendcutsend,5052,40,115.17,4.83,SendCutSend,cad/step/foot_bracket.step,,7,"flat blank size; formed 40 x 60 x 60; tap the 5.16 hole M6 before bending; 0.190in 5052-H32 availability UNVERIFIED (fallback 0.250in 5052)"
+FRM-BAS-P05,WET pass-through cover plate,1,sendcutsend,HDPE,100,60,3.18,SendCutSend,,,6,"DR-05 wetted-safe; tube holes to be added by WET-EXH; 2x M6 clearance to deck"
+FRM-BAS-P06,Pass-through grommet (dry zones),7,print-ad5m,TPU,96,56,10,owner AD5M,,,1,"flange 96x56x2 + spigot 79x39x8 with a cross slit membrane; seals deck for FFU over-pressure (FRM-ENC-R03)"
+FRM-BAS-C01,4040 slot-8 extrusion 1000 mm (front/back rails),2,cots,6063,1000,40,40,item / Misumi / RS (choose on price),item 0.0.026.33 or equivalent,,,"cut to length +/-0.2 mm, square ends; I = 9.0 cm4, 1.74-1.85 kg/m (datasheets in calcs)"
+FRM-BAS-C02,4040 slot-8 extrusion 770 mm (side rails + Y members at 250/500/750/865),6,cots,6063,770,40,40,item / Misumi / RS,item 0.0.026.33 or equivalent,,,cut to length +/-0.2 mm
+FRM-BAS-C03,4040 slot-8 extrusion 210 mm (arm cross members),2,cots,6063,210,40,40,item / Misumi / RS,item 0.0.026.33 or equivalent,,,cut to length +/-0.2 mm
+FRM-BAS-C04,4040 slot-8 extrusion 110 mm (legs),4,cots,6063,110,40,40,item / Misumi / RS,item 0.0.026.33 or equivalent,,,"cut to length +/-0.1 mm, all 4 legs from one bar in one setup (equal length)"
+FRM-BAS-C05,40-series slot-8 cast corner bracket,76,cots,zinc/aluminium,40,40,40,item / Misumi / generic,,,,"40 structural (2 per joint) + 36 deck hold-downs; hold-down hole must sit 40 mm from member centreline (UNVERIFIED per bracket: check before ordering)"
+FRM-BAS-C06,M6 slot-8 T-nut (drop-in or hammer),166,cots,steel zinc,12,16,6,generic,,,,80 structural + 36 hold-down + 38 perimeter + 4 pedestal + 8 foot bracket
+FRM-BAS-C07,M6x12 socket head cap screw A2-70 ISO 4762,124,cots,A2,6,6,22,generic,,,,brackets and foot brackets
+FRM-BAS-C08,M6x10 socket head cap screw A2-70 ISO 4762,36,cots,A2,6,6,20,generic,,,,"hold-down screw from below into deck taps; length <= bracket leg + 6.35 so it never protrudes above the deck"
+FRM-BAS-C09,M6x12 button head screw A2-70 ISO 7380,38,cots,A2,6,6,15,generic,,,,perimeter band hold-down until FRM-ENC cage replaces them
+FRM-BAS-C10,M6x20 socket head cap screw A2-70 ISO 4762,4,cots,A2,6,6,30,generic,,,,pedestal through deck into T-nuts; torque 1.8 N m (calcs C6)
+FRM-BAS-C11,M6 washer A2 ISO 7089,42,cots,A2,12,12,1.6,generic,,,,perimeter + pedestal
+FRM-BAS-C12,M4 socket head cap screw A2-70 (arm base to pedestal),4,cots,A2,4,4,16,generic,,,,"thread and length UNVERIFIED: confirm against the delivered B601-DM (Seeed STEP shows Ø4.5 clearance + Ø7.5 counterbore)"
+FRM-BAS-C13,Levelling foot M6 stud rubber pad >= 100 kg static,4,cots,steel/NBR,40,40,25,generic,,,,"pad dia 40-50, nominal height 25 +/-10 adjustable (UNVERIFIED until a part is picked); M6 complies with DR-09"
+FRM-BAS-C14,Stainless shim stock kit 0.05/0.1/0.25 mm,1,cots,304SS,150,300,0.25,generic,,,,cut 20 x 40 shims under the deck at hold-down points to reach R03

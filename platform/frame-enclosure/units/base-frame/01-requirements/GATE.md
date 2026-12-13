@@ -1,9 +1,11 @@
 ---
 gate: 01-requirements
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: agent:claude-frm-bas  # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
+date: 2026-12-13      # YYYY-MM-DD
+evidence:             # repo paths or URLs proving each exit criterion
+  - platform/frame-enclosure/units/base-frame/01-requirements/requirements.md   # R01-R14: ID, target, method; interfaces -> ICD-01/07, deps
+  - https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/   # intake MCORE-74, MCORE-75, MCORE-76 (open questions)
 ---
 # Gate 01-requirements · FRM-BAS
 
