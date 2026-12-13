@@ -4,7 +4,8 @@ status: draft
 supplier: Fisher Scientific (+ Genesee Scientific for IPA)
 supplier_url: "https://www.fishersci.com/shop/products/s1813-positive-photoresist-1qt-1/NC1165634"
 items: [LL-16, LL-19, LL-20]
-est_subtotal_usd: 252.30 (+ TBD lines: LL-16, LL-20)
+est_subtotal_usd: 252.30
+tbd_lines: [LL-16, LL-20]
 need_by: 2027-02-01
 place_by: 2027-01-08
 prepared_by: agent:claude-pgm-bom

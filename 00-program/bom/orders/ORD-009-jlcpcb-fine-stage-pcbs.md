@@ -4,7 +4,8 @@ status: draft
 supplier: JLCPCB
 supplier_url: "https://jlcpcb.com/quote"
 items: [LL-10]
-est_subtotal_usd: 0.00 (+ TBD lines: LL-10a, LL-10b, LL-10c)
+est_subtotal_usd: 0.00
+tbd_lines: [LL-10a, LL-10b, LL-10c]
 need_by: 2027-01-04
 place_by: 2026-12-16
 prepared_by: agent:claude-pgm-bom

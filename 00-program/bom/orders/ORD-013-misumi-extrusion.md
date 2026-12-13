@@ -4,7 +4,8 @@ status: draft
 supplier: Misumi USA
 supplier_url: "https://us.misumi-ec.com/"
 items: [LL-14]
-est_subtotal_usd: 0.00 (+ TBD lines: LL-14)
+est_subtotal_usd: 0.00
+tbd_lines: [LL-14]
 need_by: 2027-02-15
 place_by: 2027-01-25
 prepared_by: agent:claude-pgm-bom
