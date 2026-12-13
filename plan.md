@@ -45,6 +45,8 @@ v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (sec
 | 22 | Editorial: ADR-0001…0015 at M0; ICD-01…08; ARM-INT-R03 wafer mass; 3.3 θ is nozzle only; ADR-0007 in 11; upstream repo URL; WIO X range and deck seam in 3.1 | 3.1, 3.3, 6.1.3, 7.7, 10.2, 11, ARM-INT-R03 | PR #1 (P1, P2, P10–P12); PR #3; PR #9 |
 | 23 | Proposed ICDs for power/safety signals and frame ↔ enclosure numbered ICD-09 and ICD-10 (ICD-08 is the PRS stack) | 8 | PR #6, PR #9 |
 | 24 | Section 14 records every owner decision with its date | 14 | owner |
+| 25 | The ≈ 394 mm bridge columns are made by JLCPCB CNC or SendCutSend, whichever quotes cheaper (not the Carvera) | 5.1 note, PRS-MFR-R03, ICD-08 8.8, 13 R10 | owner decision 22 |
+| 26 | PRS-MFR mass limit 25 → 30 kg | PRS-MFR-R07, ICD-08 8.8 | owner decision 23; D7 (≈ 26.7 kg with the taller columns) |
 
 ---
 
@@ -196,6 +198,10 @@ Verification: **T** test, **A** analysis, **I** inspection, **D** demonstration.
 | **JLCPCB** | `fab:jlcpcb` | PCB/PCBA; also CNC metal, MJF nylon, SLA resin | all PCBs, probe card, complex 3D parts that fit no other route | — |
 | **COTS** | `fab:cots` | — | arm, stages, granite, optics, cameras, bearings, balls, pins, magnets, PSU, extrusion, pumps, valves, chemicals | — |
 
+**Exception (owner decision 22):** the raised PRS bridge columns (≈ 394 mm, longer than the Carvera's 300 mm axis)
+are made by JLCPCB CNC or SendCutSend, whichever quotes cheaper; the part must still fit the chosen route's envelope in
+`00-program/fab-routes.yaml`.
+
 **Cost rule:** pick the cheapest route that meets the requirement; record the route, quoted price and lead
 time in the unit's `02-design/bom.csv`. When a part could be printed or milled, print it unless it is in
 the metrology loop, hot, or wetted.
@@ -239,11 +245,11 @@ kinematic tool dock and the amber coaxial illuminator.
 |---|---|---|---|
 | PRS-MFR-R01 | Granite surface plate | 12 × 12 × 2 in (304.8 × 304.8 × 50.8 mm), grade A (flatness ≤ 2.5 µm), black granite | I |
 | PRS-MFR-R02 | Isolation | 4 sorbothane (or equivalent) feet, natural frequency 8–15 Hz with full load | T |
-| PRS-MFR-R03 | Bridge | milled 6061 uprights + beam (each part fits the 300 × 200 × 130 Carvera envelope; split tall parts with dowel re-registration, DR-08), clear span ≥ 160 mm, clear height under the beam adjustable 260–310 mm above granite (≥ wafer surface + 30 mm, ICD-08); microscope face and dock face per ICD-08 | I |
+| PRS-MFR-R03 | Bridge | 6061 uprights + beam; beam and other bridge parts milled on the Carvera (each fits 300 × 200 × 130); the ≈ 394 mm columns made by JLCPCB CNC or SendCutSend, whichever quotes cheaper (owner decision 22), clear span ≥ 160 mm, clear height under the beam adjustable 260–310 mm above granite (≥ wafer surface + 30 mm, ICD-08); microscope face and dock face per ICD-08 | I |
 | PRS-MFR-R04 | Bridge stiffness | ≤ 0.2 µm deflection at the tool tip for 0.5 N vertical tip load (FEA + test) | A, T |
 | PRS-MFR-R05 | Attachment | bridge to granite via M6 inserts epoxied in diamond-drilled holes + 2 dowels; repeatable re-mount ≤ 10 µm | T |
 | PRS-MFR-R06 | Thermal | loop symmetric about the optical axis; computed tip-to-wafer drift ≤ 1 µm / °C laterally | A |
-| PRS-MFR-R07 | Deck interface | 3-point kinematic mount on the deck (ICD-01), total mass ≤ 25 kg | I |
+| PRS-MFR-R07 | Deck interface | 3-point kinematic mount on the deck (ICD-01), total mass ≤ 30 kg (owner decision 23; ≈ 26.7 kg estimated with the raised bridge, calc D7) | I |
 | PRS-MFR-R08 | Modularity | stage adapter pattern accepts both 50 mm and 100 mm stroke stages of the same family (v1.1) without re-machining the granite | I |
 <!-- /unit:PRS-MFR -->
 
@@ -982,7 +988,7 @@ MCore/
 | R7 | Placement field limited by nozzle offset | H | L | TV designs within 20 × 20 mm; v1.1 100 mm stages |
 | R8 | Six months is aggressive for a 45-unit system | H | H | strict gates; precision station first (sellable on its own); cut WIO prealigner/feeders to manual if behind at M3 |
 | R9 | Agent output quality (wrong numbers, unverified claims) | M | H | gate checks, human design review, calcs required, measured verification |
-| R10 | Carvera envelope smaller than a needed part | M | M | split parts with dowel registration; JLCPCB CNC fallback; the raised bridge columns (≈ 394 mm) already need it (ICD-08) |
+| R10 | Carvera envelope smaller than a needed part | M | M | split parts with dowel registration; JLCPCB CNC fallback; the raised bridge columns (≈ 394 mm) go to JLCPCB CNC or SendCutSend, whichever is cheaper (decision 22) |
 | R11 | Chinese New Year (2027-02-06) stops China-sourced parts for M2/M3 | H | M | place every China-sourced M2/M3 order by 2027-01-15, JLCPCB by 01-20; stock spares (10.2 M2) |
 | R13 | Acetone vapour above the LEL in the wet sub-enclosure | M | H | solvent only with airflow proven in the hardware WET PERMIT chain, no ignition source in the vapour space, 30 s purge (WET-BNC-R07/R08, WET-EXH-R06) |
 
@@ -1015,7 +1021,10 @@ R11–R32 are in `00-program/risks.md` (PR #1); the two above are the ones that 
 | 20 | Stage micrometer: 50 mm with **0.1 mm** divisions, ≤ ±1 µm certificate | **Decided 2026-12-13** |
 | 21 | Coarse stages must be **ballscrew 0601, 1 mm lead, rated ≥ 4.9 kg** (PRS-CXY); owner confirms with PBC by phone before ORD-002 | **Decided 2026-12-13** (order pending the call) |
 
-Decisions 11–13 relax system targets; PGM-RSK (MCORE-63) records each in an ADR.
+| 22 | Raised PRS bridge columns (≈ 394 mm) made by **JLCPCB CNC or SendCutSend, whichever quotes cheaper**, not split on the Carvera (PRS-MFR-R03, section 5.1) | **Decided 2026-12-13** |
+| 23 | PRS-MFR mass limit raised from 25 kg to **30 kg** (PRS-MFR-R07) | **Decided 2026-12-13** |
+
+Decisions 11–13 and 23 relax targets; PGM-RSK (MCORE-63) records each in an ADR.
 
 ---
 

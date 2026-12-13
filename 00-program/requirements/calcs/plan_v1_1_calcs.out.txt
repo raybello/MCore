@@ -53,9 +53,9 @@
   v1.0 clear height 90–140 mm: shortfall at H_w                     130 mm     bridge raised by 170 mm (both ends of the range)
 
 ## D7 Consequences of the taller bridge
-  added mass, 2 columns x 170 mm of 1x4 in 6061                    2.37 kg     PRS-MFR 24.30 + this vs R07 25 kg
-  PRS-MFR mass with taller columns                                26.67 kg     exceeds R07 by 1.67 kg → PRS-MFR to lighten or raise by ADR
-  column length with 260–310 mm clear height                        394 mm     > 300 mm Carvera X → split column (DR-08) or JLCPCB CNC
+  added mass, 2 columns x 170 mm of 1x4 in 6061                    2.37 kg     PRS-MFR 24.30 kg (PR #7) + this
+  PRS-MFR mass with taller columns                                26.67 kg     vs R07 30 kg (owner decision 23): margin 3.33 kg
+  column length with 260–310 mm clear height                        394 mm     > 300 mm Carvera X → JLCPCB CNC or SendCutSend (decision 22)
   granite top above bench (assumption)                              291 mm     
   camera top + cable above bench                                    907 mm     SYS-001 ≤ 1100 incl. FFU (FRM-ENC to check)
 

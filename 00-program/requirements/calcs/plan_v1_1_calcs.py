@@ -116,9 +116,9 @@ row("v1.0 clear height 90–140 mm: shortfall at H_w", f"{H_w + 30 - 140:.0f}", 
 h("D7 Consequences of the taller bridge")
 col_extra = 170.0            # mm added per column (90–140 → 260–310)
 m_col = 25.4 * 101.6 * col_extra * 2.70e-3 / 1000   # kg, 1 x 4 in 6061 bar (PR #7 MFR-101)
-row("added mass, 2 columns x 170 mm of 1x4 in 6061", f"{2 * m_col:.2f}", "kg", "PRS-MFR 24.30 + this vs R07 25 kg")
-row("PRS-MFR mass with taller columns", f"{24.30 + 2 * m_col:.2f}", "kg", "exceeds R07 by %.2f kg → PRS-MFR to lighten or raise by ADR" % (24.30 + 2 * m_col - 25))
-row("column length with 260–310 mm clear height", f"{310 + 1 + 82.5:.0f}", "mm", "> 300 mm Carvera X → split column (DR-08) or JLCPCB CNC")
+row("added mass, 2 columns x 170 mm of 1x4 in 6061", f"{2 * m_col:.2f}", "kg", "PRS-MFR 24.30 kg (PR #7) + this")
+row("PRS-MFR mass with taller columns", f"{24.30 + 2 * m_col:.2f}", "kg", "vs R07 30 kg (owner decision 23): margin %.2f kg" % (30 - 24.30 - 2 * m_col))
+row("column length with 260–310 mm clear height", f"{310 + 1 + 82.5:.0f}", "mm", "> 300 mm Carvera X → JLCPCB CNC or SendCutSend (decision 22)")
 deck_top = 196.0             # PR #9: deck top 186–196 mm above bench
 granite_top = deck_top + 95  # ASSUMPTION: seats + balls + tray + 25 mm isolators + 50.8 mm granite (PR #7 2.4)
 row("granite top above bench (assumption)", f"{granite_top:.0f}", "mm")

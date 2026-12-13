@@ -103,8 +103,8 @@ face on a bracket, and the R06 calc includes the face offset.
 |---|---|---|
 | Clear span between columns | ≥ 160 mm (PR #7 design: 210 mm) | PRS-MFR-R03 |
 | Clear height under the beam | adjustable 260–310 mm above the granite | D6, owner decision |
-| Column length | ≈ 394 mm > 300 mm Carvera axis: split columns with dowel re-registration (DR-08) or JLCPCB CNC | D7 |
-| Mass | taller columns add ≈ 2.4 kg → PRS-MFR ≈ 26.7 kg vs R07 25 kg: PRS-MFR to lighten or request an ADR | D7 |
+| Column length | ≈ 394 mm > 300 mm Carvera axis: made by JLCPCB CNC or SendCutSend, whichever quotes cheaper | D7; owner decision 22 (2026-12-13) |
+| Mass | taller columns add ≈ 2.4 kg → PRS-MFR ≈ 26.7 kg, within PRS-MFR-R07 ≤ 30 kg | D7; owner decision 23 (2026-12-13) |
 | Stiffness / f1 | PRS-MFR-R04 and the unit's f1 ≥ 200 Hz must be re-run at the new height | PR #7 R04, R09 |
 
 ## 8.9 Open items
@@ -119,4 +119,5 @@ face on a bracket, and the R06 calc includes the face offset.
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-13 | Columns by JLCPCB CNC or SendCutSend (decision 22); PRS-MFR mass limit 30 kg (decision 23) | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-13 | First draft from PRs #5, #7, #8, #10 and the owner's raise-the-bridge decision (plan.md v1.1) | agent:claude-pgm-req (MCORE-61) |
