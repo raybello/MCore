@@ -157,7 +157,7 @@ Verification: **T** test, **A** analysis, **I** inspection, **D** demonstration.
 | Route | Label | Envelope / limits | Use for | Do **not** use for |
 |---|---|---|---|---|
 | **Adventurer 5M** FDM | `fab:print-ad5m` | 220 × 220 × 220 mm; nozzle ≤ 280 °C; bed ~110 °C; PLA, PETG, TPU (ASA/ABS only with an enclosure); 0.25/0.4/0.6/0.8 mm nozzles | housings, brackets, feeders, cable management, cassette nests, jigs, fine stage MVP parts | anything in the metrology loop except the fine stage MVP; anything touching chemicals; anything > 60 °C (PETG) / 50 °C (PLA) |
-| **Carvera Air** 3-axis mill | `fab:mill-carvera` | 300 × 200 × 130 mm work area (verify against your unit; some listings give 360 × 240 × 140), 200 W spindle, ≤ 13 000 rpm, 1/8" shank tools, runout < 0.01 mm | 6061/7075 precision parts: bridge, dock, chuck, flexure clamps, hotplates, paddle; HDPE/POM/PEEK chemical parts | parts larger than the envelope; deep pockets > 4× tool diameter; parts needing ±0.005 mm |
+| **Carvera Air** 3-axis mill | `fab:mill-carvera` | 300 × 200 × 130 mm work area (confirmed on the owner's machine), 200 W spindle, ≤ 13 000 rpm, 1/8" shank tools, runout < 0.01 mm | 6061/7075 precision parts: bridge, dock, chuck, flexure clamps, hotplates, paddle; HDPE/POM/PEEK chemical parts | parts larger than the envelope; deep pockets > 4× tool diameter; parts needing ±0.005 mm |
 | **SendCutSend** | `fab:sendcutsend` | sheet parts; max ~1118 × 762 mm (44 × 30 in, verify per material); aluminium 5052/6061, stainless, steel, polycarbonate, acrylic; bending, tapping, countersink, anodise | deck plates, enclosure panels, sheet brackets, containment trays, guards | flexure blades (use COTS shim), precision datum faces (finish-mill instead) |
 | **JLCPCB** | `fab:jlcpcb` | PCB/PCBA; also CNC metal, MJF nylon, SLA resin | all PCBs, probe card, complex 3D parts that fit no other route | — |
 | **COTS** | `fab:cots` | — | arm, stages, granite, optics, cameras, bearings, balls, pins, magnets, PSU, extrusion, pumps, valves, chemicals | — |
@@ -933,7 +933,7 @@ MCore/
 | 2 | Wafer film stack: Cr 10 nm / **Au 200 nm** on 1 µm thermal oxide | **Decided 2026-12-13** |
 | 3 | Resist: S1813-class positive resist used purely as a scribe mask | Default; change via ADR if PRC-RCP finds better |
 | 4 | Long-lead order list and budget range in section 9 | **Approved 2026-12-13** (each order still placed by the owner) |
-| 5 | Exact Carvera Air work envelope of the owner's machine | **Open** — `fab-routes.yaml` uses 300 × 200 × 130 mm until confirmed |
+| 5 | Carvera Air work envelope: 300 × 200 × 130 mm | **Confirmed 2026-12-13** |
 | 6 | **Open source** (ADR-0007): hardware CERN-OHL-W-2.0, firmware/software MIT (matches the upstream MicroManipulatorStepper licence), docs CC BY 4.0 | **Decided 2026-12-13** (licence split is the default; owner may change) |
 
 ---

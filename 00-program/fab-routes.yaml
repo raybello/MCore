@@ -8,7 +8,7 @@ routes:
     notes: "No metrology-loop parts (except MVP fine stage), no wetted parts, PETG <= 60 C service."
   mill-carvera:
     machine: Makera Carvera Air
-    envelope_mm: [300, 200, 130]   # verify against the owner's machine (plan.md section 14)
+    envelope_mm: [300, 200, 130]   # confirmed by owner 2026-12-13
     materials: [6061, 7075, brass, POM, HDPE, PEEK, PP, acrylic]
     notes: "1/8 in shank tools, internal radius >= 0.8 mm, dowel re-registration for 2-sided parts."
   sendcutsend:
