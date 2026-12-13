@@ -3,7 +3,7 @@ name: Fine stage (Open Micro-Manipulator v4, upgraded)
 plane: MCORE-24
 kind: hardware
 gate: M1
-stage: design
+stage: review
 owner: agent:claude-prs-fst
 depends_on:
 - PRS-CXY
