@@ -1,9 +1,14 @@
 ---
 gate: 01-requirements
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed
+approved_by: agent:claude-sw-vis
+date: 2026-12-13
+evidence:
+  - platform/software/units/vision/01-requirements/requirements.md  # R01-R14 each with ID, target, method
+  - platform/software/units/vision/01-requirements/requirements.md#interfaces  # ICD-02/03/05/06 references
+  - platform/software/units/vision/01-requirements/requirements.md#dependencies
+  - platform/software/units/vision/01-requirements/requirements.md#open-questions-each-has-a-default-so-design-can-proceed  # Q1-Q6, intake/owner routing
+  - platform/software/units/vision/unit.yaml  # depends_on
 ---
 # Gate 01-requirements · SW-VIS
 
