@@ -1,0 +1,77 @@
+
+## D1 Placement field position (SYS-003, plan 1.3; same as PR #1 C2)
+  patterning field along the offset axis                      [-25, 25] mm     
+  wafer points the nozzle can reach along the offset axis      [-3, 47] mm     
+  placement field = intersection                                28 x 50 mm     centre +11 mm from wafer centre, toward the nozzle
+
+## D2 Power-trace width rule (SW-CAM-R01/R03; PR #1 C6)
+  Au sheet resistance (ρ = 3.0e-8 Ω·m, 200 nm)                    0.150 Ω/sq   
+  supply + return, 200 µm x 20 mm each, 20 mA                      12.0 %      of 5 V; SW-CAM-R03 limit 5 %
+  supply + return, 300 µm x 20 mm each, 20 mA                       8.0 %      of 5 V; SW-CAM-R03 limit 5 %
+  supply + return, 500 µm x 20 mm each, 20 mA                       4.8 %      of 5 V; SW-CAM-R03 limit 5 %
+  minimum width for ≤ 5 % drop over 2 x 20 mm at 20 mA              480 µm     → rule: power ≥ 500 µm and R03 check
+
+## D3 Power budget vs SYS-018 1.5 kW (owner decision 2026-12-13; PR #1 C8)
+  v1.0 rail sum (heater rail 480 W)                                1230 W      1230/0.9 = 1367 W AC > 1.2 kW (PR #1 C8)
+  v1.1 rail sum (heater rail 500 W = 2 x 250 W hotplates)          1250 W      
+  AC input if every rail at nameplate                              1389 W      ≤ 1500 W
+  plausible simultaneous peak (PR #1 C8 load set)                  1456 W      margin 44 W to 1.5 kW
+  all rails at nameplate + all AC loads                            1989 W      > 1.5 kW: needs ELC-PWR-R06 load management
+  line current at 1.5 kW, 100 VAC, PF 0.95                         15.8 A      
+  line current at 1.5 kW, 120 VAC, PF 0.95                         13.2 A      
+  line current at 1.5 kW, 230 VAC, PF 0.95                          6.9 A      
+  IEC C14 inlet rating (IEC 60320)                                   10 A      too small at 100-120 VAC → C20 (16 A)
+  US 15 A branch, 80 % continuous (NEC 210.19)                     1440 W      continuous mean must stay below this
+
+## D4 Isolation accuracy 10 % at 1 GΩ (SYS-009, owner decision; PR #1 C7, PR #3 G-06)
+  current through 1 GΩ at 10 V                                       10 nA     
+  error from 1.0 nA switch leakage                                   10 %      
+  error from 0.5 nA switch leakage                                    5 %      
+  allocation: leakage ≤ 0.5 nA (5 %) + ADC/range/ref ≤ 5 %           10 %      → ELC-TMB-R03 ≤ 0.5 nA
+
+## D5 Acetone vapour and interlocked extraction (PR #1 C10 vs PR #4 §3)
+  5 ml puddle in a CLOSED zone 330x300x400 mm                       4.2 % v/v  = 167 % LEL
+  5 ml puddle in a CLOSED zone 330x300x600 mm                       2.8 % v/v  = 111 % LEL
+  5 ml in 60 s into 120 m³/h (PR #1 C10: 0.08 % v/v)                3.3 % LEL  PR #4: 3.3 % LEL (same case)
+  worst evaporation, 3x pool rate (PR #4 §3)                       18.6 % LEL  ≤ 25 % LEL → WET-EXH-R06
+  250 ml acetone spilled, extraction failed, whole cell (PR #4 §3)        8.7 % v/v  flammable → interlock, not dilution
+  purge time for 5 zone volumes at 120 m³/h (0.6 m zone)              9 s      → purge ≥ 30 s before motor/heater re-enable
+  Settled: PR #1 and PR #4 agree within 0.1 % LEL for the normal case; PR #1 shows a closed zone exceeds
+  LEL from one puddle, PR #4 shows the spill case.  Rule: solvent only with airflow proven in the
+  hardware WET PERMIT chain, no ignition source in the vapour space, purge before re-enable.
+
+## D6 PRS stack heights above the granite top (ICD-08)
+  CXY base plate top                                               10.0 mm     PR #8
+  fine-stage interface plane                                       70.0 mm     PR #8 (placeholder stage height)
+  chuck seat plane (fine stage neutral)                           227.4 mm     PR #8 + PR #10 157.4; owner: 'about 220 mm'
+  wafer surface H_w (chuck allocation 12.6 mm)                    240.0 mm     fine-stage Z work zone ±6 mm
+  objective front (WD 34.0)                                       274.0 mm     PR #5
+  microscope mount face, bottom / top                         295 / 415 mm     PR #5: H_w+55 … H_w+175
+  camera top (+30 mm cable bend)                              586 (+30) mm     PR #5
+  bridge underside ≥ H_w + 30 (paddle passes below H_w + 25, PR #5)        270 mm     
+  same, over H_w ± 6 mm                                         264–276 mm     → PRS-MFR-R03 adjustable 260–310 mm (50 mm span as in v1.0)
+  v1.0 clear height 90–140 mm: shortfall at H_w                     130 mm     bridge raised by 170 mm (both ends of the range)
+
+## D7 Consequences of the taller bridge
+  added mass, 2 columns x 170 mm of 1x4 in 6061                    2.37 kg     PRS-MFR 24.30 + this vs R07 25 kg
+  PRS-MFR mass with taller columns                                26.67 kg     exceeds R07 by 1.67 kg → PRS-MFR to lighten or raise by ADR
+  column length with 260–310 mm clear height                        394 mm     > 300 mm Carvera X → split column (DR-08) or JLCPCB CNC
+  granite top above bench (assumption)                              291 mm     
+  camera top + cable above bench                                    907 mm     SYS-001 ≤ 1100 incl. FFU (FRM-ENC to check)
+
+## D8 Coarse stage rating (owner: ballscrew 0601, 1 mm lead, rated ≥ 4.9 kg)
+  Y carriage load 1.9 kg (PR #8)                                     39 %      of 4.9 kg; PRS-CXY-R03 ≤ 50 %
+  Y carriage load 2.4 kg (PR #8)                                     49 %      of 4.9 kg; PRS-CXY-R03 ≤ 50 %
+  max moving load at 50 % of 4.9 kg                                2.45 kg     → PRS-CXY-R03 ≤ 2.45 kg
+
+## D9 Air supply 5 bar (ICD-07, owner decision; PR #3 Q-04)
+  dispense regulator max (PRS-T3D-R01)                              4.0 bar(g) 
+  headroom above regulator setting                                  1.0 bar    precision regulators need ≥ ~0.5-1 bar drop
+
+## D10 Wafer budget (PR #1 C13, owner decision 8)
+  program need                                                       37 wafers ordered 40 → 3 spare
+
+## D11 Section 9 roll-up (PR #2 cost-rollup.md; USD)
+  one cell excl. labour and program consumables              9954–13454 USD    PR #2 projection 9 963–12 963
+  program consumables (40 wafers at $212.50 allowance)           ≈ 9700 USD    PR #2; replace with RFQ quotes
+  total, one cell + program consumables                      19654–23154 USD    
