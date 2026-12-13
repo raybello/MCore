@@ -3,7 +3,17 @@ name: Coarse XY stage (2x 50 mm ballscrew + linear magnet encoders)
 plane: MCORE-23
 kind: hardware
 gate: M1
-stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+stage: review
+owner: agent:claude-prs-cxy
+depends_on:
+- PRS-MFR
+- PRS-FST
+- PRS-CHK
+- PRS-OPT
+- ELC-MCB
+- FW-MOT
+- SW-VIS
+fab_routes:
+- mill-carvera
+- print-ad5m
+- cots
