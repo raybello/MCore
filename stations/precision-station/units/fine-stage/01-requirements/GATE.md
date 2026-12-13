@@ -1,9 +1,9 @@
 ---
 gate: 01-requirements
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: agent:claude-prs-fst  # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
+date: 2026-12-13      # YYYY-MM-DD
+evidence: [stations/precision-station/units/fine-stage/01-requirements/requirements.md]  # repo paths or URLs proving each exit criterion
 ---
 # Gate 01-requirements · PRS-FST
 
