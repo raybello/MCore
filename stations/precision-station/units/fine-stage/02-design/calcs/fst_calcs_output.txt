@@ -1,0 +1,124 @@
+
+==============================================================================
+A. Kinematic model check
+==============================================================================
+neutral joint angles [deg]: [42.153 42.153 42.153]  (upstream rotor_angle_offset 42 deg)
+arm pair 0: direction (user) [0.707 0.408 0.577], angle to vertical 54.74 deg
+arm pair 1: direction (user) [-0.707  0.408  0.577], angle to vertical 54.74 deg
+arm pair 2: direction (user) [ 0.    -0.816  0.577], angle to vertical 54.74 deg
+
+==============================================================================
+B. Workspace (R01) with joint-range guard (R13)
+==============================================================================
+-- full calibrated range 0..83 deg
+   cylinder r =  4.24 mm: Z -11.75 ..  10.05 mm  -> Z band 21.80 mm
+   cylinder r =  5.00 mm: Z -10.55 ..   9.15 mm  -> Z band 19.70 mm
+   cylinder r =  8.00 mm: Z  -6.25 ..   5.50 mm  -> Z band 11.75 mm
+-- R13 guarded range 5..78 deg
+   cylinder r =  4.24 mm: Z  -9.90 ..   8.60 mm  -> Z band 18.50 mm
+   cylinder r =  5.00 mm: Z  -8.70 ..   7.70 mm  -> Z band 16.40 mm
+   cylinder r =  8.00 mm: Z  -4.55 ..   3.80 mm  -> Z band  8.35 mm
+R01 check (square +-3 mm = cylinder r 4.24 mm, guarded range): Z band 18.50 mm >= 6 mm -> PASS
+Recommended MCore work zone: r <= 4.25 mm, Z -6.0 .. +6.0 mm about neutral (12 mm), inside -9.90..8.60
+
+==============================================================================
+C. Resolution (R02)
+==============================================================================
+d(p)/d(theta) singular values at neutral [mm/rad]: [15. 15. 15.] (isotropic)
+max |dp/dtheta| over the work zone [mm/rad]: 15.94
+magnetic gearing factor = 31.4 (upstream README: 'factor of 30')
+encoder LSB -> rotor 95.4 nrad -> EE 1.52 nm
+50 nm EE step = 3.14 urad rotor = 0.0056 deg electrical = 33 encoder LSB  (needs encoder noise < this; UNVERIFIED noise, upstream demonstrates 50 nm)
+motor electrical angle per 50 nm step: 0.00898 deg
+
+==============================================================================
+D. Loads: arm-pair forces and motor torques
+==============================================================================
+moving mass: EE 12.7 g + top 110 g + payload 150 g = 273 g
+gravity, moving mass                                 pair forces [N] [-1.544 -1.544 -1.544]  motor torque [mN*m] [-23.167 -23.167 -23.167]
+tool 100 mN lateral (X)                              pair forces [N] [ 0.071 -0.071  0.   ]  motor torque [mN*m] [ 1.061 -1.061  0.   ]
+tool 100 mN vertical (+Z, tip pushes wafer down = -Z) pair forces [N] [-0.058 -0.058 -0.058]  motor torque [mN*m] [-0.866 -0.866 -0.866]
+gravity puts each arm pair in 1.544 N compression (0.772 N per rod): ball joints are pushed into their seats; a 100 mN tool load changes this by <= 0.08 N, so joints never unload.
+rod Euler buckling (pinned, d=2 mm, L=72.5 mm): 147 N  vs  0.77 N -> margin 191x
+static motor torque under payload 23.2 mN*m = 8.3 % of a 0.28 N*m holding torque (at the 0.4 current factor of section F: ~ 21 %)
+
+==============================================================================
+E. Stiffness chain (R05)
+==============================================================================
+ball load 1.77 N (band 1.0 N + payload share): contact k steel/FR4 1234, steel/brass 3128 N/mm
+rod axial 4333 N/mm; rod incl. 2 balls 401 N/mm; pair (2 rods) 803 N/mm
+MVP PETG horn   : horn   1236 N/mm, shaft  5454 N/mm -> pair   447 N/mm; EE lateral   447 N/mm, vertical   447 N/mm  -> 100 mN: lateral 0.224 um (R05 <= 0.2), vertical 0.224 um (R05 <= 0.5)
+v1.0 6061 horn  : horn  42623 N/mm, shaft  5454 N/mm -> pair   689 N/mm; EE lateral   689 N/mm, vertical   689 N/mm  -> 100 mN: lateral 0.145 um (R05 <= 0.2), vertical 0.145 um (R05 <= 0.5)
+Not included (series, so real deflection is larger): servo stiffness (static = integrator, infinite at DC), motor bearing play, base frame, top adapter. These are verified by test (R05).
+   sensitivity: band preload 1.0 N -> MVP lateral 100 mN deflection 0.224 um
+   sensitivity: band preload 2.0 N -> MVP lateral 100 mN deflection 0.208 um
+   sensitivity: band preload 4.0 N -> MVP lateral 100 mN deflection 0.192 um
+payload sag (moving mass, MVP) 5.99 um vertical, constant -> calibrated out; wafer on/off (10 g) changes Z by 0.211 um and XY by 0 (3-fold symmetry)
+
+==============================================================================
+F. Thermal sensitivity (R06)
+==============================================================================
+uniform +1 K, rods (brass)        : dXY  0.000 um, dZ +2.386 um
+uniform +1 K, horn radius (PETG)  : dXY  0.000 um, dZ +0.005 um
+uniform +1 K, motor body          : dXY  0.000 um, dZ +0.545 um
+uniform +1 K, EE (PETG)           : dXY  0.000 um, dZ +1.666 um
+uniform +1 K, top plate (6061)    : dXY  0.000 um, dZ +0.283 um
+uniform +1 K total MVP: dXY 0.000 um (symmetry), dZ +4.88 um
+gradient: one arm pair +1 K vs others: dXY 1.125 um; one PETG horn +1 K: dXY 0.002 um
+R06 budget 1 um / 10 min: Z needs |dT/dt| <= 0.20 K/10 min if Z is not closed by autofocus/force loop; XY needs side-to-side temperature difference change <= 0.89 K / 10 min
+current factor 0.6: phase current amplitude 1.07 A, dissipation 3.21 W per motor, 9.6 W stage
+current factor 0.4: phase current amplitude 0.71 A, dissipation 1.43 W per motor, 4.3 W stage
+
+==============================================================================
+G. Envelope and height (R12) from upstream assembly placements
+==============================================================================
+MotorMount   Z   -78.62 ..  -13.33 mm   max radius  83.09 mm
+MotorHorn    Z   -88.98 ..  -44.57 mm   max radius  61.72 mm
+Motor body   Z  -108.83 ..  -37.24 mm   max radius  66.86 mm
+BaseBlock    Z   -81.12 ..  -36.39 mm   max radius  27.77 mm
+EndEffector  Z    -6.59 ..   24.54 mm   max radius  23.37 mm
+bare v4 stage at neutral: Z -108.83 .. 24.54 -> height 133.4 mm, radius 83.1 mm
+motor 0 rear face centre (user) [-30.05   2.65 -84.58], outward normal [ 0.     0.816 -0.577]
+motor 1 rear face centre (user) [ 12.73 -27.35 -84.58], outward normal [-0.707 -0.408 -0.577]
+motor 2 rear face centre (user) [ 17.32  24.7  -84.58], outward normal [ 0.707 -0.408 -0.577]
+free space directly below the base-block corner (radius free of motor bodies):
+   Z -85:   1.1 mm
+   Z -90:   4.6 mm
+   Z -95:  10.7 mm
+   Z -100:  18.7 mm
+   Z -105:  25.2 mm
+MCore stack at neutral: bottom interface Z -121.0, top plate (seat plane) Z 38.5 -> bottom interface to seat plane 159.5 mm; at Z +6 mm work-zone top: 165.5 mm
+
+==============================================================================
+H. Mass budget (R11)
+==============================================================================
+NEMA17 34 mm body (upstream: <= 38 mm)          3 x  230.00 g =   690.0 g   (17HS3401-class listings 0.23 kg; UNVERIFIED for motor bought)
+BaseBlock PETG                                  1 x   39.23 g =    39.2 g   (BaseBlock.stl 30.89 cm3 x 1.27 g/cm3 (100 % infill bound))
+MotorMount PETG                                 3 x   19.42 g =    58.3 g   (MotorMount.stl 15.29 cm3)
+MotorHorn PETG                                  3 x    8.03 g =    24.1 g   (MotorHorn.stl 6.32 cm3)
+EndEffector PETG                                1 x   12.69 g =    12.7 g   (EndEffector.stl 9.99 cm3)
+N52 3x5 magnets                                70 x    0.27 g =    18.6 g   (Ø3x5 mm, 7.5 g/cm3)
+brass rods                                      6 x    1.94 g =    11.6 g   (Ø2 x 72.5 mm, 8.5 g/cm3)
+ball-joint PCBs + balls + bands                 1 x   15.00 g =    15.0 g   (estimate)
+MT6835 modules + encoder board                  1 x   15.00 g =    15.0 g   (estimate)
+FST-BAS base frame (6061, v1.0 worst case)      1 x  382.80 g =   382.8 g   (cad/fst_cad_output.txt 141.78 cm3 x 2.70 g/cm3)
+FST-EEA + FST-TOP (6061) + balls + magnet       1 x  110.00 g =   110.0 g   (cad/fst_cad_output.txt 52.3 + 53.5 g + 4 g)
+FST-SPA (PETG)                                  1 x   15.80 g =    15.8 g   (cad/fst_cad_output.txt)
+fasteners, cables to first clamp, spiral        1 x   40.00 g =    40.0 g   (estimate)
+total 1433 g  (R11 <= 1500 g -> PASS); with 150 g payload 1583 g vs PRS-CXY-R03 2000 g incl. adapter
+
+==============================================================================
+I. Vacuum spiral (R09)
+==============================================================================
+PU tube 4/2.5 mm (E ~ 30 MPa, Shore 95A)   coil D 30 mm, 3 turns: axial 0.0035 N/mm, lateral <= 0.0069 N/mm -> R09 <= 0.05 N/mm PASS; force at 6 mm stroke 41.6 mN
+PU tube, stiff bound E 100 MPa             coil D 30 mm, 3 turns: axial 0.0115 N/mm, lateral <= 0.0231 N/mm -> R09 <= 0.05 N/mm PASS; force at 6 mm stroke 138.5 mN
+silicone 4/2 mm (E ~ 3 MPa)                coil D 30 mm, 3 turns: axial 0.0004 N/mm, lateral <= 0.0008 N/mm -> R09 <= 0.05 N/mm PASS; force at 6 mm stroke 4.6 mN
+collapse check: PU 4/2.5 is rated for vacuum service (SMC TU0425 catalogue: vacuum to -100 kPa); min bend radius 10 mm (SMC TU0425) < coil radius 15 mm. UNVERIFIED against the exact tube bought.
+
+==============================================================================
+J. Kinematic chuck seat (R10 / PRS-CHK-R06)
+==============================================================================
+preload 5.08 N, contact normal force 1.197 N, Req 1.73 mm, contact radius 23.8 um, peak pressure 1009 MPa (hardened 52100 / pin steel allow ~ 2500 MPa static) -> OK, approach 0.327 um
+rejected option, ball on 6061 vee: peak pressure 442 MPa vs 6061-T6 yield 276 MPa
+lateral force to start the chuck sliding up a vee (mu 0.15) ~ 3.75 N  vs  200 mN tool load (PRS-CHK-R04) -> margin 19x
+re-seat repeatability: three-groove couplings repeat to well under 1 um when clean and preloaded (Slocum, 'Design of three-groove kinematic couplings', Precision Engineering 14(2), 1992); PRS-CHK-R06 target 5 um.

@@ -1,0 +1,8 @@
+stack: base bottom Z -118.83, base top -112.83, EEA top 30.54, seat plane (top plate) 38.54, ball tops 42.04; interface-to-seat 157.37 mm
+FST-BAS_base-frame       valid=True bbox  140.0 x  140.0 x   53.6 mm  volume  141.78 cm3  mass 6061  382.8 g / PETG  180.1 g
+FST-EEA_ee-adapter       valid=True bbox   40.0 x   40.0 x   19.0 mm  volume   19.37 cm3  mass 6061   52.3 g / PETG   24.6 g
+FST-TOP_top-plate        valid=True bbox   59.9 x   60.0 x    8.0 mm  volume   19.83 cm3  mass 6061   53.5 g / PETG   25.2 g
+FST-SPA_spiral-anchor    valid=True bbox   10.0 x   10.0 x  126.8 mm  volume   12.47 cm3  mass 6061   33.7 g / PETG   15.8 g
+collision check (upstream vertices strictly inside MCore parts; 0 = clear):
+   FST-EEA x EndEffector (neutral, rigidly attached): 0 points inside
+collision points total: 0
