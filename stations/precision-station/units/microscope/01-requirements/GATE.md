@@ -1,9 +1,13 @@
 ---
 gate: 01-requirements
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed
+approved_by: agent:claude-prs-opt
+date: 2026-12-13
+evidence:
+  - stations/precision-station/units/microscope/01-requirements/requirements.md  # R01-R15 each with ID, target, method
+  - stations/precision-station/units/microscope/01-requirements/requirements.md#interfaces  # ICD-02/03/06/07 references
+  - stations/precision-station/units/microscope/01-requirements/requirements.md#dependencies
+  - stations/precision-station/units/microscope/unit.yaml  # depends_on
 ---
 # Gate 01-requirements · PRS-OPT
 

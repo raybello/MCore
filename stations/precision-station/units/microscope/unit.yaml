@@ -4,6 +4,6 @@ plane: MCORE-26
 kind: hardware
 gate: M1
 stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+owner: agent:claude-prs-opt
+depends_on: [PRS-MFR, PRS-FST, PRS-CXY, PRS-CHK, SW-VIS, ELC-IOB, ELC-PWR]
+fab_routes: [cots, mill-carvera, print-ad5m]
