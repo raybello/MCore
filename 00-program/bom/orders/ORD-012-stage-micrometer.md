@@ -23,7 +23,7 @@ Plane: [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f
 
 | BOM | Description | Part no. | Qty | Unit $ | Ext $ | Price basis |
 |---|---|---|---|---|---|---|
-| LL-13 | Stage micrometer 50 mm, 500 divisions (0.1 mm) | Euromex AE.1112 | 1 | 110.00 | 110.00 | ALLOWANCE |
+| LL-13 | Stage micrometer 50 mm, 500 divisions (0.1 mm), chrome on glass, calibration certificate ≤ ±1 µm | Euromex AE.1112 | 1 | 110.00 | 110.00 | ALLOWANCE |
 
 Estimated subtotal: **$110.00**, excluding tax, shipping and duties. The price-basis codes are defined in `../calcs/allowances.md`; anything other than PAGE is UNVERIFIED.
 
@@ -31,8 +31,9 @@ Need by **2027-01-11**; place by **2026-12-20** to make that date with the estim
 
 ## Before placing (owner)
 
-- [ ] **Hold until owner question Q4 is answered:** the CSV asked for 50 mm with 10 µm divisions, but no such stock part was found. A 0.1 mm pitch scale with sub-pixel line centroiding calibrates the encoder over 50 mm; the line-position accuracy class matters more than the division count.
-- [ ] Confirm the EU shop ships to the US, and ask for the line-position accuracy (certificate if available).
+- [x] 50 mm / 0.1 mm divisions accepted (owner decision 2026-12-13, Q4). The calibration consequence for PRS-CXY is in `../README.md`.
+- [ ] Required: a calibration certificate stating line-position accuracy ≤ ±1 µm (PRS-CXY CXY-C04). If Euromex AE.1112 has no such certificate, pick a certified 50 mm / 0.1 mm scale and update the price.
+- [ ] Confirm the EU shop ships to the US.
 - [ ] Ship-to address and payment entered by the owner (not recorded in the repo).
 - [ ] After placing: set `status: placed`, fill `placed_by`, `placed_date`, `po_or_order_no`, and update `unit_cost_usd`, `lead_time_days` and `status` in `../master-bom.csv`.
 

@@ -1,10 +1,10 @@
 ---
 order_id: ORD-001
 status: draft
-supplier: Seeed Studio
-supplier_url: "https://www.seeedstudio.com/reBot-Arm-B601-DM-Assembled-Kit-with-Power-Supply-Bundle.html"
+supplier: Seeed Studio (US warehouse)
+supplier_url: "https://www.seeedstudio.com/reBot-Arm-B601-DM-p-6740.html"
 items: [LL-01]
-est_subtotal_usd: 1658.00
+est_subtotal_usd: 1753.99
 need_by: 2027-02-08
 place_by: 2026-12-20
 prepared_by: agent:claude-pgm-bom
@@ -23,16 +23,18 @@ Plane: [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f
 
 | BOM | Description | Part no. | Qty | Unit $ | Ext $ | Price basis |
 |---|---|---|---|---|---|---|
-| LL-01 | reBot Arm B601-DM Assembled Bundle (arm 100065783 + Power Adapter Kit 100029903) | E26062405 | 1 | 1,658.00 | 1,658.00 | PAGE |
+| LL-01 | reBot Arm B601-DM Assembled Kit with Gripper, shipped from the **Seeed US warehouse** | 100065783 | 1 | 1,694.99 | 1,694.99 | PAGE |
+| LL-01 | reBot Power Adapter Kit (24 V) | 100029903 | 1 | 59.00 | 59.00 | PAGE |
 | optional | G-clamp for bench testing (not in bundle; page says one is required) | 100014192 | 1 | 14.70 | 14.70 | PAGE |
 
-Estimated subtotal: **$1,658.00**, excluding tax, shipping and duties. The price-basis codes are defined in `../calcs/allowances.md`; anything other than PAGE is UNVERIFIED.
+Estimated subtotal: **$1,753.99**, excluding tax, shipping and duties. The price-basis codes are defined in `../calcs/allowances.md`; anything other than PAGE is UNVERIFIED.
 
 Need by **2027-02-08**; place by **2026-12-20** to make that date with the estimated lead time in `../master-bom.csv`.
 
 ## Before placing (owner)
 
-- [ ] Choose the warehouse (Q2): the Seeed page lists the arm at $1,599 (China/Germany warehouse) or $1,694.99 (US warehouse). US warehouse avoids import handling.
+- [x] Warehouse: **US warehouse at $1,694.99**, an owner decision on 2026-12-13 (Q2). Select the US warehouse at checkout; the product page lists China/Germany at $1,599 and US at $1,694.99.
+- [ ] Confirm the Power Adapter Kit (100029903) can be added to a US-warehouse order. If it cannot, buy an equivalent 24 V supply rated at least 10 A (arm spec: DC 24 V 10 A) and update this file.
 - [ ] Confirm what the $59 Power Adapter Kit contains. The assembled-bundle page lists a 24 V 15 A adapter; the arm spec says DC 24 V 10 A.
 - [ ] Ask for a ship date in writing (none on the page).
 - [ ] Alternative if Seeed cannot ship by 2027-01-25: Robotics Center $2,464.00 + $158.48 US shipping estimate, ships in 4–6 weeks, power supply sold separately (https://www.roboticscenter.ai/ar/store/product/seeed-studio-rebot-arm-b601-dm).

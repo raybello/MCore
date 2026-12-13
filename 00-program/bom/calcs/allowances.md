@@ -12,6 +12,7 @@ UNVERIFIED until a written quote replaces it, and the "To verify" line says what
 | `LISTING` | Seen in a dated web-search listing on 2026-12-13. The page itself was blocked (HTTP 403/429/404) or not fetched. **UNVERIFIED**: open the link and confirm before ordering. |
 | `ALLOWANCE` | A calculation below. **UNVERIFIED.** |
 | `TBD` | No price source found. The roll-up treats it as unpriced. |
+| `QUOTE` | A written supplier quote, saved or linked in the matching `orders/` file. Replaces any of the codes above. |
 
 Prices exclude sales tax, shipping, duties and hazmat fees unless a row's notes say otherwise.
 

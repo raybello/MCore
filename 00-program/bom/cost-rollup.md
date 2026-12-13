@@ -7,7 +7,7 @@
 | Inputs | `master-bom.csv`; allowances in `calcs/allowances.md`; the tables below are the output of `python3 00-program/bom/calcs/rollup.py` |
 | Targets | SYS-022: one cell excl. labour and consumables ≤ $12,000 (stretch ≤ $9,000). plan.md section 9: $8,000–$14,900 incl. program consumables. |
 
-> **Read this first.** Of the $16,583 priced so far, only $2,939 comes from supplier pages read on
+> **Read this first.** Of the $16,679 priced so far, only $3,035 comes from supplier pages read on
 > 2026-12-13 (`PAGE`). $3,316 comes from search listings whose pages could not be opened (`LISTING`), and
 > $10,328 comes from allowances (`ALLOWANCE`). Five lines have no price yet (`TBD`). Treat every figure
 > as UNVERIFIED until the matching `orders/ORD-*.md` has a written quote. Prices exclude tax, shipping,
@@ -17,10 +17,10 @@
 
 | Measure | Value | Against |
 |---|---|---|
-| Priced long-lead total (quantities as ordered, incl. 2 spare stages and 40 wafers) | **$16,583** + 5 unpriced lines | — |
-| Projected one-cell BOM, SYS-022 basis | **$9,867 – $12,867** | target $12,000: **at risk** (the upper bound exceeds it by $867); stretch $9,000: **not reachable** with current choices |
+| Priced long-lead total (quantities as ordered, incl. 2 spare stages and 40 wafers) | **$16,679** + 5 unpriced lines | — |
+| Projected one-cell BOM, SYS-022 basis | **$9,963 – $12,963** | target $12,000: **at risk** (the upper bound exceeds it by $963); stretch $9,000: **not reachable** with current choices |
 | Projected program consumables | **≈ $9,674** | section 9 $1,200–$2,500: **over by $7,200–$8,500**, almost all wafers |
-| Projected total incl. consumables | **$19,541 – $22,541** | section 9 $8,000–$14,900: **over** |
+| Projected total incl. consumables | **$19,637 – $22,637** | section 9 $8,000–$14,900: **over** |
 
 Section 9 assumed that 25 coated wafers, chemicals, epoxy and styli would cost $1,200–$2,500 together. The owner
 raised the wafer order to **40** on 2026-12-13 (PGM-RSK found about 37 needed). The wafer allowance alone is **$8,500** (40 × $212.50, calcs A5). This is the largest gap and needs owner question
@@ -30,8 +30,8 @@ Q1 answered before any wafer order.
 
 | Part | Name | Qty | Unit $ | Ext $ | Basis | Order |
 |---|---|---|---|---|---|---|
-| LL-01 | reBot Arm B601-DM assembled kit with gripper + power adapter kit | 1 | 1,658.00 | 1,658.00 | PAGE | ORD-001 |
-| LL-02 | 50 mm linear stage actuator (ballscrew 6x1 + NEMA 11) | 4 | 350.41 | 1,401.64 | LISTING | ORD-002 |
+| LL-01 | reBot Arm B601-DM assembled kit with gripper (Seeed US warehouse) + power adapter kit | 1 | 1,753.99 | 1,753.99 | PAGE | ORD-001 |
+| LL-02 | 50 mm stage, ballscrew 0601 1 mm lead + NEMA 11, rated ≥ 4.9 kg | 4 | 350.41 | 1,401.64 | LISTING | ORD-002 |
 | LL-03 | Mitutoyo M Plan Apo 10x NA 0.28 WD 34 mm M26 | 1 | 1,177.00 | 1,177.00 | PAGE | ORD-003 |
 | LL-04 | 200 mm infinity tube lens | 1 | 450.00 | 450.00 | ALLOWANCE | ORD-004 |
 | LL-05 | USB3 global-shutter mono camera IMX264 5 MP 3.45 µm | 1 | 845.00 | 845.00 | LISTING | ORD-005 |
@@ -51,7 +51,7 @@ Q1 answered before any wafer order.
 | LL-19 | IPA 99.9 % 4 L (new) | 1 | 252.30 | 252.30 | LISTING | ORD-014 |
 | LL-20 | Acetone ACS 4 L (new) | 1 | TBD | TBD | TBD | ORD-014 |
 
-By basis: PAGE $2,939.28 · LISTING $3,316.14 · ALLOWANCE $10,328.00.
+By basis: PAGE $3,035.27 · LISTING $3,316.14 · ALLOWANCE $10,328.00.
 
 **Added rows LL-15 … LL-20.** plan.md section 9 lists "extrusion + deck plates" and "chemicals (with SDS)"
 as M0 long-lead orders, but the v0 CSV had no rows for the deck plates or for any chemical. The resist,
@@ -66,7 +66,7 @@ already exceeds it. The arm line is a single priced item, so it uses its own pri
 
 | Category | Sec. 9 low | Sec. 9 high | Priced LL in category | Projected low | Projected high |
 |---|---|---|---|---|---|
-| Arm | 1,500 | 2,500 | 1,658.00 | 1,658.00 | 1,658.00 |
+| Arm | 1,500 | 2,500 | 1,753.99 | 1,753.99 | 1,753.99 |
 | Precision station | 1,600 | 3,200 | 4,508.82 | 4,508.82 | 4,508.82 |
 | Fine stage | 250 | 400 | 0.00 (PCBs TBD) | 250.00 | 400.00 |
 | Coat + wet + cure | 900 | 1,600 | 0.00 | 900.00 | 1,600.00 |
@@ -86,19 +86,19 @@ feet) are not in that figure yet. Its projected cost is therefore a floor.
 |---|---|---|---|
 | Camera: Vision Datum Mars5000S-68UM-Lite ($470 listing) instead of The Imaging Source DMK 37BUX264 ($845) | −$375 | listing page now returns HTTP 410; Linux SDK support unknown | PRS-OPT |
 | Illuminator: DIY Thorlabs path held to the $700 cap instead of InfiniTube (~$1,284) | already assumed | design effort in PRS-OPT | PRS-OPT |
-| Stages: VXB T0601-50 ($129.99) instead of PBC BE111S ($350.41) | −$441 per cell | **fails PRS-CXY-R03**: 3 kg rated load vs ≤ 2.0 kg moving load at ≤ 50 % rating needs ≥ 4 kg; also a lead screw, not a ballscrew. Not recommended | PRS-CXY (ADR) |
+| Stages: VXB T0601-50 ($129.99) instead of PBC BE111S ($350.41) | −$441 per cell | **rejected**: 3 kg rating and a T6×1 lead screw. PRS-CXY (PR #8) finds a Y moving load of up to about 2.4 kg, so the 50 % rule needs a ballscrew stage rated ≥ 4.9 kg | PRS-CXY |
 | Granite: HHIP 12 × 18 × 3 Grade A ($137.99 listing) | −$262 | **fails PRS-MFR-R01 size and R07 mass** (28.7 kg, calcs A4) | PRS-MFR (ADR) |
 | Objective: second-hand Mitutoyo 10x | about −$300 to −$500 (UNVERIFIED, no listing checked) | condition and coating risk | owner |
-| Arm from the Seeed US warehouse ($1,694.99 + adapter) | +$96 | avoids import handling (duty treatment UNVERIFIED) | owner (Q2) |
+| Arm from the Seeed US warehouse ($1,694.99 + adapter) | +$96, **decided** (owner, 2026-12-13) | avoids import handling | owner (Q2) |
 
-Even with every lever that keeps all requirements met, the floor stays near $9,500. **The $9,000 stretch
+Even with every lever that keeps all requirements met, the floor stays near $9,600. **The $9,000 stretch
 is not credible for v1.0.** The PR proposes a plan.md note (see the PR description).
 
 ## 5. Schedule check (need-by dates in `master-bom.csv`)
 
 | Need | Date | Driver | Long-lead items | Risk |
 |---|---|---|---|---|
-| S02 build start | 2027-01-04 | M1 precision alpha (2027-01-24) | LL-02, 03, 04, 05, 07, 09, 10 | **LL-02 PBC "lead time currently extended"** (listing); with a 42-day estimate, ordering on 2026-12-16 lands about 2027-01-27, after M1. Order on day 1 and confirm the date; VXB is a fit-check fallback only |
+| S02 build start | 2027-01-04 | M1 precision alpha (2027-01-24) | LL-02, 03, 04, 05, 07, 09, 10 | **LL-02 PBC "lead time currently extended"** (listing); with a 42-day estimate, ordering on 2026-12-16 lands about 2027-01-27, after M1. Blocked on the owner's call to PBC (Q5); no compliant fallback has been found yet |
 | S02 optics | 2027-01-11 | PRS-OPT | LL-06, LL-13 | low; domestic stock |
 | TV-0 coupon | 2027-02-01 | M2 (2027-02-21) | LL-08, 11, 16–20 | **LL-08 custom wafers about 35 days** from PO; the RFQ must go out in S01 |
 | Arm bring-up | 2027-02-08 | S06 | LL-01 | Seeed ship date not stated |

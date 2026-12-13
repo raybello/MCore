@@ -31,6 +31,7 @@ Need by **2027-02-01**; place by **2026-12-18** to make that date with the estim
 
 ## Before placing (owner)
 
+- [x] Owner decision 2026-12-13 (Q1): send **both** RFQs and choose a route once the quotes are in. Draft emails: `rfq-01-university-wafer-full-stack.md`, `rfq-02a-oxide-wafers.md`, `rfq-02b-cr-au-deposition.md`.
 - [ ] **This is a request for quote, not an order.** Send this specification to University Wafer (quote form on the page) and to Rogue Valley Microdevices (sales@roguevalleymicro.com, for the oxide plus a metallisation partner):
   Spec: 40 pcs (owner decision 2026-12-13), 100 mm, P-type <100>, 500–550 µm, SSP prime or test grade, SEMI primary flat; 1.0 µm ± 5 % thermal oxide (wet OK); Cr 10 nm adhesion + Au 200 nm, same pump-down; film thickness report; individually packed in wafer carriers.
 - [ ] Ask for: price per wafer, lot charges, lead time, and whether 'test grade' lowers the price (the film quality matters, not the Si grade).

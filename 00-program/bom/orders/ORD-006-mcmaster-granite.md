@@ -31,6 +31,7 @@ Need by **2027-01-04**; place by **2026-12-16** to make that date with the estim
 
 ## Before placing (owner)
 
+- [x] Size kept at 12 × 12 × 2 in (owner decision 2026-12-13, Q3).
 - [ ] The order line is 2245A999 with this note: 'Grade A, black granite, 12 in × 12 in × 2 in, no ledges, with NIST-traceable accuracy certificate'.
 - [ ] Ask for the price and ship date; the allowance (calcs A3) is $400.
 - [ ] Do not substitute 12 × 12 × 4 in (25.5 kg) or 12 × 18 × 3 in (28.7 kg): both break PRS-MFR-R07 (calcs A4).
