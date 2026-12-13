@@ -3,7 +3,17 @@ name: 'Metrology frame: granite base + bridge'
 plane: MCORE-22
 kind: hardware
 gate: M1
-stage: requirements
+stage: design
 owner: agent:claude-prs-mfr
-depends_on: [PRS-CXY, PRS-FST, PRS-CHK, PRS-OPT, PRS-DCK, FRM-BAS, PGM-REQ]
-fab_routes: [mill-carvera, sendcutsend, cots]
+depends_on:
+- PRS-CXY
+- PRS-FST
+- PRS-CHK
+- PRS-OPT
+- PRS-DCK
+- FRM-BAS
+- PGM-REQ
+fab_routes:
+- mill-carvera
+- sendcutsend
+- cots
