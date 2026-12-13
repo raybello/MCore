@@ -1,6 +1,6 @@
 # ADR-0011 · Place parts with an offset nozzle tool docked in the precision station
 
-* Status: proposed (accept at M0) — records plan 6.1 (tool geometry) and 6.1.10
+* Status: accepted (owner, 2026-12-13, MCORE-92) — records plan 6.1 (tool geometry) and 6.1.10
 * Date: 2026-12-13
 * Plane: MCORE-63
 * Related: SYS-003, SYS-007, PRS-T4N-R01…R06, FDR-UPC-R03, ICD-02, ICD-04; ADR-0001, ADR-0002

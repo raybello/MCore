@@ -1,6 +1,6 @@
 # ADR-0012 · Printed PETG fine stage for MVP, milled for v1.0 (DR-01 exception)
 
-* Status: proposed (accept at M0) — records the exception in DR-01 and PRS-FST-R07/R08
+* Status: accepted (owner, 2026-12-13, MCORE-92) — records the exception in DR-01 and PRS-FST-R07/R08
 * Date: 2026-12-13
 * Plane: MCORE-63
 * Related: PRS-FST-R01…R10, DR-01, SYS-013; risks R3, R30

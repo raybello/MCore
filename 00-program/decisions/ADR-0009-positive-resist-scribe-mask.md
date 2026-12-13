@@ -1,6 +1,6 @@
 # ADR-0009 · S1813-class positive resist as scribe mask
 
-* Status: proposed (accept at M0) — formalises owner decision 3 (plan 14: "default; change via ADR")
+* Status: accepted (owner, 2026-12-13, MCORE-92) — formalises owner decision 3 (plan 14: "default; change via ADR")
 * Date: 2026-12-13
 * Plane: MCORE-63
 * Related: CTS-SPN-R05, CTS-HOT, DR-11, PRC-RCP-R01/R04; ADR-0008

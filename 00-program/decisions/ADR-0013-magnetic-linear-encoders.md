@@ -1,6 +1,6 @@
 # ADR-0013 · Linear magnet-array encoders on the coarse stage
 
-* Status: proposed (accept at M0) — records plan 6.1.2
+* Status: accepted (owner, 2026-12-13, MCORE-92) — records plan 6.1.2
 * Date: 2026-12-13
 * Plane: MCORE-63
 * Related: PRS-CXY-R04…R08, FW-MOT-R03, ELC-MCB-R03; ADR-0004; risk R4

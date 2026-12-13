@@ -1,6 +1,6 @@
 # ADR-0010 · Buy wafers pre-coated (Cr 10 nm / Au 200 nm on thermal oxide); no deposition in the cell
 
-* Status: proposed (accept at M0) — records plan 1.3, 1.4 and owner decision 2 (plan 14)
+* Status: accepted (owner, 2026-12-13, MCORE-92) — records plan 1.3, 1.4 and owner decision 2 (plan 14)
 * Date: 2026-12-13
 * Plane: MCORE-63
 * Related: SYS-002, SW-CAM-R03; risks R5, R20, R22

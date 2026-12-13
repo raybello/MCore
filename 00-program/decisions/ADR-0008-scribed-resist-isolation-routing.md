@@ -1,6 +1,6 @@
 # ADR-0008 · Pattern by scribing a resist mask (isolation routing), then wet etch
 
-* Status: proposed (accept at M0) — records a decision plan.md makes implicitly (1.1, 1.4, 6.1.7)
+* Status: accepted (owner, 2026-12-13, MCORE-92) — records a decision plan.md makes implicitly (1.1, 1.4, 6.1.7)
 * Date: 2026-12-13
 * Plane: MCORE-63
 * Related: SYS-004, SYS-005, PRS-T1S-R01…R09, CTS-SPN, WET-BNC, PRC-RCP-R02/R03; ADR-0009; risks R2, R17

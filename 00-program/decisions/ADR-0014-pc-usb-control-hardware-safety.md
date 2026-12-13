@@ -1,6 +1,6 @@
 # ADR-0014 · One cell PC with USB device controllers; safety in hardware, not software
 
-* Status: proposed (accept at M0) — records plan 3.3, ELC-PWR-R03/R04, FW-IO-R04, FW-MOT-R05
+* Status: accepted (owner, 2026-12-13, MCORE-92) — records plan 3.3, ELC-PWR-R03/R04, FW-IO-R04, FW-MOT-R05
 * Date: 2026-12-13
 * Plane: MCORE-63
 * Related: SYS-016, SW-ORC, ICD-06; risk R13
