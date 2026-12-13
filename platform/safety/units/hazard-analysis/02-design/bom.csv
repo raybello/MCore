@@ -1,0 +1,16 @@
+part_id,name,qty,fab_route,material,size_x_mm,size_y_mm,size_z_mm,supplier,part_number,unit_cost_usd,lead_time_days,notes
+SAF-01,Indirect-vent chemical splash goggles ANSI Z87.1 D3,2,cots,polycarbonate,160,70,60,lab supplier (Grainger/McMaster/Fisher),TBD,15,5,ppe.md; price UNVERIFIED estimate - quote in PGM-BOM
+SAF-02,Face shield with headgear,1,cots,polycarbonate,230,200,120,lab supplier,TBD,20,5,etchant loading and waste; price UNVERIFIED estimate
+SAF-03,Butyl rubber gloves (pair),2,cots,butyl,300,120,20,glove maker per chemical-resistance chart,TBD,25,5,acetone and S1813 handling; check breakthrough time for the model; price UNVERIFIED estimate
+SAF-04,Nitrile gloves >=0.2 mm (box of 50),1,cots,nitrile,250,130,90,lab supplier,TBD,30,5,etchants (splash) IPA epoxy; price UNVERIFIED estimate
+SAF-05,Chemical-resistant apron,1,cots,PVC or neoprene,900,700,5,lab supplier,TBD,25,5,waste transfer; price UNVERIFIED estimate
+SAF-06,Cut-resistant gloves ANSI/ISEA 105 A2+ (pair),1,cots,HPPE,280,120,20,lab supplier,TBD,15,5,wafer shards; price UNVERIFIED estimate
+SAF-07,Heat-resistant gloves (pair),1,cots,aramid,300,130,30,lab supplier,TBD,20,5,hotplate service; price UNVERIFIED estimate
+SAF-08,Spill kit: solvent pads + inert absorbent for oxidisers/acids,1,cots,mixed,400,300,250,lab safety supplier,TBD,80,7,sops.md S3; no cellulose absorbent for the oxidiser stream; price UNVERIFIED estimate
+SAF-09,Squeeze-bottle eyewash 500 ml (supplementary only),1,cots,PE + saline,200,80,80,lab supplier,TBD,20,5,does not replace the site plumbed eyewash (OSHA 1910.151(c)); price UNVERIFIED estimate
+SAF-10,CO2 fire extinguisher 2 kg / 5 lb,1,cots,steel,450,180,130,fire safety supplier,TBD,90,7,electrical + solvent fires; not for oxidiser fires; price UNVERIFIED estimate
+SAF-11,GHS label set for supply and waste bottles,1,cots,vinyl,210,297,1,label supplier,TBD,25,5,sds-library.md streams; price UNVERIFIED estimate
+SAF-12,ISO 7010 warning sign set (W017 W021 W023 W024 W012 M004 M009),1,cots,vinyl,210,297,1,sign supplier,TBD,30,5,compliance-path.md labelling; codes UNVERIFIED vs current edition; price UNVERIFIED estimate
+SAF-13,Sharps container 1 L,1,cots,PP,150,110,180,lab supplier,TBD,10,5,wafer shards and needles; price UNVERIFIED estimate
+SAF-14,Secondary carrier tote for waste bottles,1,cots,PP,350,250,150,lab supplier,TBD,15,5,sops.md S2; price UNVERIFIED estimate
+SAF-15,Heat/smoke detector with relay output 24 V (proposed SF-13),1,cots,mixed,110,110,50,fire/alarm supplier,TBD,40,7,only if ELC-PWR adopts SF-13 - then moves to the ELC-PWR BOM; price UNVERIFIED estimate
