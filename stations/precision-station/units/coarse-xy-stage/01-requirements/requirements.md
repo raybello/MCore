@@ -70,8 +70,9 @@ resolution; calibrated against a 50 mm glass stage micrometer.
 
 ## Open questions (owner) — raised on Plane MCORE-23 and in the PR
 * **Q1 (R01)** Over-travel = 3 mm total (1.5 mm per end) or 3 mm per end? Recommendation: total.
-* **Q2 (R03)** Generic stages are rated 2.5–3 kg; estimated Y moving load ≈ 1.6–1.9 kg = 55–75 % of rating.
-  Options: (a) buy a variant rated ≥ 4 kg; (b) ADR accepting ≤ 65 % (rating is a life figure, positioning is
+* **Q2 (R03)** Generic stages are rated 2.5–3 kg; estimated Y moving load ≈ 1.9–2.4 kg = 64–97 % of rating
+  (02-design/calcs/cxy_budgets_results.md section 1).
+  Options: (a) buy a variant rated ≥ 4 kg; (b) ADR accepting the higher ratio (rating is a life figure, positioning is
   closed-loop); (c) lighten the fine stage (milled v1.0, PRS-FST-R08). Recommendation: (a) if a listing exists,
   else (b) for MVP plus (c) at v1.0.
 * **Q3 (R02/R06)** Many "square linear rail" 50 mm stages ship with a **T6 × 1 trapezoidal lead screw**, not a
