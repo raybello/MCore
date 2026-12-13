@@ -1,13 +1,134 @@
 # ICD-01 · Station ↔ deck
 
-Status: **DRAFT** (PGM-REQ, MCORE-61; due M0).
+| | |
+|---|---|
+| Status | **DRAFT for M0** (PGM-REQ, MCORE-61). Owner signs at M0. |
+| Sides | Deck: FRM-BAS (MCORE-46). Stations: every station unit (PRS, ARM, WIO, CTS, WET, CUR, FDR, RCK) |
+| Satisfies | SYS-001, SYS-021, DR-02, DR-03, DR-09; PRS-MFR-R07; FRM-BAS-R01…R03, R05, R06; ARM-INT-R01 |
+| Calcs | `00-program/requirements/calcs/icd_calcs.py` section C1 |
 
-## Content to define
-* M6 tapped grid at 25 mm pitch, datum = front-left corner of deck plate 1
-* Station zones and keep-outs (plan.md 3.1)
-* Station feet: 3-point kinematic (1 cone, 1 vee, 1 flat) or 3 × M6 with 2 dowels
-* Max mass per station; cable/utility entry point per station
+"TBD-XXX" means the value depends on that unit's design. That unit fills it in, in a PR against PGM-REQ.
+"UNVERIFIED" means the value is not yet backed by a source or a measurement. The line says what would verify it.
 
-## Definition
+## 1. Definition
+
+### 1.1 Deck coordinate system and datum
+* Origin **D0** = the front-left top corner of deck plate 1. **+X** runs right, **+Y** runs to the back, **+Z** is up, normal to the deck top surface (plan.md 3.1).
+* The deck is 2 plates of 6.35 mm 6061, each 500 × 850 mm (FRM-BAS-R02). Plate 1 covers x 0–500 and plate 2 covers x 500–1000. The total is 1000 × 850 mm.
+* Datum features on plate 1: **A** = deck top surface; **B** = front edge (y = 0); **C** = left edge (x = 0). Plate 2 is registered to plate 1 by 2 × Ø6 dowels across the joint. Their position is TBD-FRM-BAS.
+* Deck flatness after levelling: ≤ 0.3 mm over the full deck (FRM-BAS-R03).
+
+### 1.2 Mounting grid
+| Item | Value | Source |
+|---|---|---|
+| Thread | M6 × 1.0 | FRM-BAS-R02, DR-09 |
+| Pitch | 25.0 mm in X and Y | FRM-BAS-R02 |
+| First hole | (12.5, 12.5) mm from D0 | this ICD. Gives 12.5 mm edge distance on every plate edge, including the plate joint at x = 500 (C1) |
+| Grid extent | x = 12.5 … 987.5 (40 columns), y = 12.5 … 837.5 (34 rows), 1360 positions | C1 |
+| Positional tolerance | ±0.2 mm to D0 (SendCutSend laser/waterjet; UNVERIFIED: confirm the quoted tolerance on the order) | TBD-FRM-BAS |
+| Thread form | Tapped M6 in 6.35 mm 6061 gives only 1.06 × d engagement (C1). **Recommended:** M6 clearance Ø6.6 + captive/press nut underneath, or steel thread inserts at the station positions actually used. FRM-BAS-R02 already allows captive nuts. | TBD-FRM-BAS |
+| Hole positions over frame members | Grid positions that fall on a 4040 cross member are blind or omitted. The list is TBD-FRM-BAS. | TBD-FRM-BAS |
+
+Grid index notation: **G(i, j)** is the hole at x = 12.5 + 25·i, y = 12.5 + 25·j (i = 0…39, j = 0…33).
+
+### 1.3 Station zones (top view, from plan.md 3.1)
+
+```
+ y=850 ┌──────────────────────────┬──────────────────┬────────────────────────────┐
+       │ WET   x 0–330, y 550–850 │ CTS  x 330–620   │ PRS  x 620–1000            │
+       │ (sub-enclosure, -ΔP)     │      y 650–850   │      y 300–850             │
+ y=650 │                          ├──────────────────┤                            │
+ y=550 ├────────────┬─────────────┘  (open: arm     │                            │
+       │ CUR        │                   corridor)    │                            │
+       │ x 0–250    │        ARM base (480, 400)     │                            │
+       │ y 300–550  │        keep-out Ø 200 (§1.5)   │                            │
+ y=300 ├────────────┤                                ├────────────────────────────┤
+       │ RCK x 0–250│                                │ FDR  x 620–1000, y 0–300   │
+ y=150 ├────────────┴──────┐                         │                            │
+       │ WIO x 0–300       │                         │                            │
+       │     y 0–150       │                         │                            │
+ y=0   └───────────────────┴─────────────────────────┴────────────────────────────┘
+      x=0                                                                   x=1000
+```
+
+| Zone | x (mm) | y (mm) | Feet type (§1.4) | Mass budget (kg) | Height above deck (mm) |
+|---|---|---|---|---|---|
+| PRS | 620–1000 | 300–850 | K (kinematic, PRS-MFR-R07) | ≤ 25 (PRS-MFR-R07) | ≤ 450, TBD-PRS-MFR (bridge + microscope + rail) |
+| ARM riser | centre (480, 400) | | R (rigid, ARM-INT-R01) | arm + riser TBD-ARM-INT (arm mass UNVERIFIED: B601-DM datasheet) | riser TBD-ARM-INT |
+| WET | 0–330 | 550–850 | P | ≤ 12, TBD-WET-BNC | ≤ 400 inside the sub-enclosure |
+| CTS | 330–620 | 650–850 | P | ≤ 8, TBD-CTS-SPN | ≤ 200 |
+| CUR | 0–250 | 300–550 | P | ≤ 5, TBD-CUR-HOT | ≤ 150 |
+| RCK | 0–250 | 150–300 | P | ≤ 4, TBD-ARM-RCK | ≤ 200 |
+| WIO | 0–300 | 0–150 | P | ≤ 5, TBD-WIO-CAS | ≤ 200 |
+| FDR | 620–1000 | 0–300 | P | ≤ 6, TBD-FDR-TAP | ≤ 150 |
+| Cell total | | | | ≤ 90 (FRM-BAS-R04). Deck plates alone are 14.6 kg (C1) | ≤ 1100 above bench (SYS-001) |
+
+The mass budgets for WET, CTS, CUR, RCK, WIO and FDR are **allocations proposed here**, not derived. Each
+owner confirms or changes its value in 02-design. The sum must stay inside FRM-BAS-R04 together with
+the frame, enclosure, arm and under-deck equipment. The heights are also proposals; they keep station tops
+under the arm's free-space level. The heights depend on ARM-INT-R02 (≥ 20 mm link clearance) and on the
+taught corridors, TBD-ARM-INT.
+
+### 1.4 Station feet and fixing
+DR-02 requires an exactly constrained station ↔ deck interface. SYS-021 allows ≤ 4 bolts.
+
+**Type P — pin-and-slot (all stations except PRS and the arm):**
+```
+   station base plate (underside view)            section A-A
+   ┌──────────────────────────────┐
+   │ ◎ L1 (Ø8 H7 hole)    ○ B    │             base plate
+   │                              │          ─────┬───────────┬─────
+   │   ▢ pad    ▢ pad    ▢ pad   │               │ Ø8 H7     │   ← 3 contact pads,
+   │                              │               │           │     1.0 mm proud, define Z
+   │ ○ B                ⊂⊃ L2    │          ═════╪═══════════╪═════ deck
+   │                (Ø8 H7 slot, │               ▼ locating pin (M6 thread, Ø8 g6 head)
+   └──────── long axis → L1) ────┘
+   L1/L2 on two grid holes; B = up to 4 x M6 clamp bolts on grid holes
+```
+* **Z:** 3 contact pads, ≥ Ø12 mm, 1.0 mm proud of the base plate, finish-milled coplanar within 0.05 mm.
+* **X/Y:** locating pin **L1** in an Ø8 H7 hole, and locating pin **L2** in an Ø8 H7 slot whose long axis points at L1. L1 and L2 are on grid holes at least 150 mm apart. Locating pins are COTS M6-threaded pins with an Ø8 g6 head (part number TBD-FRM-BAS; UNVERIFIED: catalogue tolerance).
+* **Location repeatability:** H7/g6 at Ø8 leaves 5–29 µm diametral clearance (C1, ISO 286-2). This is far inside the ±1.5 mm arm capture of DR-03. Taught arm poses therefore survive a station swap (ARM-INT-R04).
+* **Clamp:** ≤ 4 × M6 SHCS, A2 or 12.9 (DR-09), into grid holes. Torque TBD-FRM-BAS (depends on the thread form in §1.2).
+* **Swap time:** unplug 1 power/data connector and 1 utility block (ICD-07), remove ≤ 4 bolts, lift. Target ≤ 30 min including re-verification of the hand-off pose (SYS-021).
+
+**Type K — kinematic (PRS, PRS-MFR-R07):** 3 balls under the granite carrier on a cone, a vee and a flat.
+The three deck pucks are each fixed by one M6 into the grid, and gravity preloads the 25 kg station.
+Ball size and puck positions are TBD-PRS-MFR. The positions must be symmetric about the optical axis
+(PRS-MFR-R06). Lateral retention against a bump is 3 × M6 hold-down bolts through oversized holes with
+spring washers. They must not over-constrain the coupling. The spring rate is TBD-PRS-MFR.
+
+**Type R — rigid (ARM riser, ARM-INT-R01, FRM-BAS-R06):** the riser bolts through the deck into the
+pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited to 4 bolts (the arm is not swappable).
+
+### 1.5 Keep-outs
+* **Arm base:** no station hardware within a 100 mm radius of (480, 400). The volume above every station hand-off point down to its approach height (ICD-03 §3.4) stays clear for the arm.
+* **Arm corridor:** the open region x 250–620, y 0–650 (outside the arm base keep-out) holds nothing taller than 50 mm above the deck except the riser. The figure of 50 mm is a proposal, TBD-ARM-INT.
+* **Wet sub-enclosure wall:** WET zone boundary. Only the access opening on the arm side (ICD-07 §7.4) passes through it.
+* **Enclosure walls:** stations stay ≥ 30 mm inside the enclosure inner faces (matches ARM-INT-R02 link clearance).
+* **Heat:** no printed part within 30 mm of a > 60 °C surface (DR-06). CTS and CUR hotplate faces are ≥ 30 mm from any neighbouring printed station part.
+
+### 1.6 Services entry per station
+* Each station gets **one** pass-through slot in the deck for its power/data harness and its utility tubing, 60 × 25 mm with a grommet. The default position is the station's rear-left corner. Exact positions are TBD-FRM-BAS and must avoid grid holes in use.
+* Connector type and pin-out of the station power/data connector: ICD-07 §7.3.
+
+## 2. Verification
+| Item | Method |
+|---|---|
+| Grid position and pitch | I: measure 10 holes on each plate against D0 (calipers/height gauge), ±0.2 mm |
+| Deck flatness ≤ 0.3 mm | T: straightedge + feeler or dial on the gantry, FRM-BAS verification |
+| Station re-seat (type P) | T: remove/replace each station 5×; the arm hand-off pose error is measured with the paddle camera or a dial ≤ 0.1 mm |
+| PRS re-seat (type K) | T: PRS-MFR verification |
+| Swap ≤ 30 min | D: timed swap of CTS at M3 |
+
+## 3. Open items
+| # | Item | Owner |
+|---|---|---|
+| 01-1 | Thread form: tapped vs captive nut vs inserts | FRM-BAS |
+| 01-2 | Arm mass and riser bolt pattern | ARM-INT |
+| 01-3 | Confirm the per-station mass and height allocations in §1.3 | each station unit |
+| 01-4 | Locating-pin COTS part number and catalogue tolerance | FRM-BAS |
 
 ## Change log
+| Date | Change | By |
+|---|---|---|
+| 2026-12-13 | First full draft from plan.md 3.1, 5.2, 6.1.1, 7.1.1 | agent:claude-pgm-req (MCORE-61) |

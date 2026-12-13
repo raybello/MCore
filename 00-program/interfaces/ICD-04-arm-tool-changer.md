@@ -1,13 +1,94 @@
 # ICD-04 · Arm flange ↔ tool changer ↔ tools
 
-Status: **DRAFT** (PGM-REQ, MCORE-61; due M0).
+| | |
+|---|---|
+| Status | **DRAFT for M0** (PGM-REQ, MCORE-61). Owner signs at M0. |
+| Sides | Arm flange: ARM-INT (MCORE-32, reBot B601-DM). Changer master and tool plate: ARM-ATC (MCORE-33). Tools: ARM-WEE, PRS-T1S, PRS-T2P, PRS-T3D, PRS-T4N |
+| Satisfies | DR-02, DR-03, DR-09, DR-12; ARM-ATC-R01…R06; ARM-INT-R08; PRS-T4N-R05 |
+| Calcs | `00-program/requirements/calcs/icd_calcs.py` sections C3, C4 |
 
-## Content to define
-* reBot flange bolt pattern (from reBot-DevArm CAD)
-* 3 locating pins + bayonet latch
-* 8 spring pins and 2 air ports
-* Tool ID scheme
+## 4. Definition
 
-## Definition
+### 4.1 Stack
+```
+   reBot B601-DM wrist flange      (interface F, owned by the arm vendor)
+        │  adapter plate (milled 6061), ARM-ATC
+   ┌────┴──────────────┐
+   │  MASTER (arm side) │  servo bayonet ring, 3 locating pins, 12 (or 8) spring pins, 2 air ports
+   └────┬──────────────┘
+        │  interface T (this ICD, identical on every tool)
+   ┌────┴──────────────┐
+   │  TOOL PLATE        │  3 radial slots, bayonet lugs, contact pads, 2 port bosses, ID resistor
+   └────┬──────────────┘
+        tool body (fork paddle / scribe / probe / dispense / nozzle)
+```
+Every tool that the arm carries, the rack holds or the dock receives carries the same tool plate (ICD-02 §2.3 mass ≤ 250 g includes it).
+
+### 4.2 Interface F: arm flange
+| Item | Value | Status |
+|---|---|---|
+| Flange bolt pattern, pilot, thread | **TBD-ARM-INT. UNVERIFIED.** No public drawing was found in the Seeed wiki or datasheet search on 2026-12-13. Verify from the reBot-DevArm CAD (open source) or by measuring the delivered arm. | open |
+| Gripper | The stock B601-DM gripper is removed, or the adapter clamps to its mount. Decision TBD-ARM-INT once the flange is known. | open |
+| Cable routing | changer cable clipped to the arm, service loop ≥ 1 M cycles (DR-12) | binding |
+
+### 4.3 Interface T: master ↔ tool plate
+| Item | Value | Source |
+|---|---|---|
+| Plate | Ø60 mm, 6061, 4 mm thick (proposal) | TBD-ARM-ATC |
+| Location | 3 × Ø4 h6 hardened pins on the master at 120° on an Ø40 mm circle, with 1.5 mm × 30° conical lead-in tips. The tool plate has 3 **radial** slots 4 H7 wide. Each slot constrains only the tangential direction, so the in-plane location is exactly constrained (DR-02). | ARM-ATC-R01; proposal |
+| Z / tilt | 3 lapped contact pads (Ø6 mm) on the tool plate, between the slots | proposal |
+| Repeatability | tool-to-flange ≤ 0.05 mm. The slot fit is H7/h6, which gives ≤ 20 µm tangential clearance per pin at Ø4 (ISO 286-2: H7 0/+12, h6 0/−8). | ARM-ATC-R02 |
+| Capture | ±1.5 mm, ±2° from the pin lead-ins plus a chamfered plate rim | DR-03 |
+| Latch | bayonet ring on the master driven by a small servo, 3 lugs, rotation ≤ 60° (proposal). Clamp force ≥ 3 × 0.6 kg × 2 g × 9.81 = **35 N**. | ARM-ATC-R01 (0.6 kg at 2 g, SF 3) |
+| Fail-safe | self-locking: the ring cannot back-drive, through a worm or an over-centre detent, so it holds the tool with servo power off | ARM-ATC-R05 |
+| Cycle life | ≥ 20 000 couple/decouple cycles | ARM-ATC-R06 |
+| Mass | master + adapter ≤ 350 g, so that the heaviest tool (250 g) + changer ≤ 0.6 kg | ARM-INT-R08 |
+
+```
+ Tool plate, view from the master side (Ø60)
+                 slot 1 (90°)
+                   ║
+             ○ pad   ○ pad
+        ⟋                     ⟍
+   slot 2 ═══     ⊙ ports      ═══ slot 3     slots radial, 4 H7 wide, on Ø40 circle
+   (210°)      U1 ● ● U2          (330°)
+             ▪▪▪▪▪▪▪▪▪▪▪▪  contact pads 1–12 (pitch 2.54, proposal)
+             ○ pad
+        bayonet lugs ×3 on the rim (between slots)
+```
+
+### 4.4 Electrical pass-through
+* **Baseline (ARM-ATC-R03):** 8 spring pins carrying the theta motor, the vacuum sensor and the ID. 8 pins cannot carry a stepper (4 wires) + MT6835 (≥ 4 wires) + power + ID. This is the same conflict as ICD-02 §2.4.
+* **Recommended:** a **12-position** pass-through using the same pin-out as the proposed 12-pin dock connector (ICD-02 §2.4). A tool's signals then appear on the same pin numbers whether it is on the arm or in the dock. Owner decision Q-01.
+* The spring pins are on the master; flat gold pads are on the tool plate. The pins make contact after the locating pins engage.
+* The ID pin and the resistor table are as in ICD-02 §2.7. The reader on the arm side is board B or the IOB analog input, TBD-ARM-ATC.
+
+### 4.5 Pneumatic pass-through
+* 2 ports: **U1 vacuum** (−70 kPa(g)), **U2 air** (≤ 4 bar(g)). Face seals as in ICD-02 §2.5, effective seal diameter ≤ Ø3 mm.
+* The wafer fork uses U1 (paddle vacuum, ARM-WEE-R03). The nozzle uses U1 (pick) and U2 (blow-off) while on the arm, before it is docked.
+* Arm-side supply tubing: 4 mm OD PU, clipped along the arm, to the ARM utility block (ICD-07).
+
+### 4.6 Rack interface
+Each tool plate also carries the ICD-02 ball set (docking tools) or simple vee pads (wafer fork). This
+lets it sit in its ARM-RCK cradle (ICD-02 §2.8) with the master able to couple from above. Pick-from-rack
+sequence: master approaches along −Z with pins aligned, couples, latches, the vacuum and ID checks pass, then it lifts.
+
+## 5. Verification
+| Item | Method |
+|---|---|
+| Repeatability ≤ 0.05 mm | T: 50 couple/decouple cycles, dial indicator or camera on a tool feature |
+| Clamp 35 N, fail-safe | T: pull test with the servo unpowered |
+| Life ≥ 20 k | A: servo and pin datasheets; T: 2 000-cycle sample |
+| Pass-through | T: continuity and ID read for each of the 6 tool codes |
+
+## 6. Open items
+| # | Item | Owner |
+|---|---|---|
+| 04-1 | reBot B601-DM flange drawing (UNVERIFIED) | ARM-INT |
+| 04-2 | 8 → 12 pins | owner decision Q-01; ARM-ATC |
+| 04-3 | Bayonet servo choice and self-locking mechanism | ARM-ATC |
 
 ## Change log
+| Date | Change | By |
+|---|---|---|
+| 2026-12-13 | First full draft: stack, interface T geometry, latch, pass-through | agent:claude-pgm-req (MCORE-61) |
