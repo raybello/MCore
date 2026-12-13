@@ -1,0 +1,12 @@
+axis                       bd    VM     R I_rat I_full  A_max I_pk@A  P_Cu  P_in
+fine stage NEMA 17 (x3)    A    5.5   2.0  1.50   1.83  0.655   1.20  2.88  4.32
+coarse X NEMA 11           B   12.0   5.6  0.60   1.82  0.467   0.85  4.03  4.75
+coarse Y NEMA 11           B   12.0   5.6  0.60   1.82  0.467   0.85  4.03  4.75
+theta NEMA 8               B   12.0   6.0  0.50   1.71  0.412   0.71  3.00  3.50
+
+Board A: worst-case standstill VM power 13.0 W (all axes holding at the amplitude cap)
+Board B: worst-case standstill VM power 13.0 W (all axes holding at the amplitude cap)
+Rev B VM buck: 13.0 W at 12 V = 1.08 A -> specify >= 2.2 A continuous (2x margin)
+Rev B VM buck on board A (6 V setting): 13.0 W = 2.16 A -> specify >= 3.0 A (capped by 3 A buck)
+Board A: 24 V input 15.8 W = 0.66 A
+Board B: 24 V input 15.8 W = 0.66 A

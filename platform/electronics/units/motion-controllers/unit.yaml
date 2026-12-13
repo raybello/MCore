@@ -3,7 +3,7 @@ name: Motion controller boards
 plane: MCORE-49
 kind: electronics
 gate: M1
-stage: design
+stage: review
 owner: agent:claude-elc-mcb
 depends_on:
 - ELC-PWR
