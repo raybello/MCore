@@ -3,7 +3,18 @@ name: Fine stage (Open Micro-Manipulator v4, upgraded)
 plane: MCORE-24
 kind: hardware
 gate: M1
-stage: requirements
+stage: design
 owner: agent:claude-prs-fst
-depends_on: [PRS-CXY, PRS-CHK, PRS-MFR, PRS-OPT, ELC-MCB, FW-MOT, SW-VIS]
-fab_routes: [print-ad5m, mill-carvera, jlcpcb, cots]
+depends_on:
+- PRS-CXY
+- PRS-CHK
+- PRS-MFR
+- PRS-OPT
+- ELC-MCB
+- FW-MOT
+- SW-VIS
+fab_routes:
+- print-ad5m
+- mill-carvera
+- jlcpcb
+- cots
