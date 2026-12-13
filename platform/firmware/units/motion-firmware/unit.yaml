@@ -3,7 +3,14 @@ name: Motion firmware
 plane: MCORE-52
 kind: code
 gate: M1
-stage: requirements
-owner: null
-depends_on: []
+stage: design
+owner: agent:claude-fw-mot
+depends_on:
+- ELC-MCB
+- PRS-FST
+- PRS-CXY
+- PRS-T1S
+- PRS-T4N
+- ELC-PWR
+- PGM-REQ
 fab_routes: []
