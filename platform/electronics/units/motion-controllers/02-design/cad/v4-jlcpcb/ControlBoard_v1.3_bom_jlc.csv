@@ -1,0 +1,7 @@
+Comment,Designator,Footprint,LCSC Part #,Note
+"PMEG4010CEH,115 40V 1A Schottky SOD-123F",D2,D_SOD-123F,C193342,SMT top; replaces THT D1 (D1 = DNP)
+JST B8B-PH-K-S(LF)(SN) 8p 2.0mm,J4,JST_PH_B8B-PH-K_1x08_P2.00mm_Vertical,C157974,THT; encoder bus
+JST B4B-PH-K-S(LF)(SN) 4p 2.0mm,J5,JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical,,THT; I2C/tool header - pick LCSC part in JLC BOM tool
+Amass XT60-M male PCB,J7,AMASS_XT60-M_1x02_P7.20mm_Vertical,C98733,THT; power in - confirm vertical PCB variant fits AMASS_XT60-M footprint
+470uF 16V radial 8mm P3.5mm,"C1,C2,C3",CP_Radial_D8.0mm_P3.50mm,,"THT; >=16 V, D8 mm - pick in JLC BOM tool"
+Pin header 1x4 2.54mm vertical,"J1,J2,J3",PinHeader_1x04_P2.54mm_Vertical,,THT; motor connector (mates JST-XH 2.54 housing per upstream BOM)

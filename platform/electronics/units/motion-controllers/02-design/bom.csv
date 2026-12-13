@@ -1,0 +1,30 @@
+part_id,name,qty,fab_route,material,size_x_mm,size_y_mm,size_z_mm,supplier,part_number,unit_cost_usd,lead_time_days,notes
+A-PCB,v4 control board PCB v1.3 (PrecisionStepperController3X) 2-layer 1.6 mm HASL,5,jlcpcb,FR4,64,85,1.6,JLCPCB,cad/v4-jlcpcb/PrecisionStepperController3X_v1.3.zip,0.40,7,"JLC min qty 5; $2/5 pcs <=100x100 2-layer (jlcpcb.com help 'PCB fabrication services and production time'); 2 assembled (MCB-A, MCB-B) + 3 bare spares; lead = 1-2 d build + ~5 d shipping UNVERIFIED"
+A-PCBA,JLC Standard PCBA of A-PCB top side (D2 SMT + THT J1-J5/J7/C1-C3),2,jlcpcb,FR4,64,85,1.6,JLCPCB,cad/v4-jlcpcb/ControlBoard_v1.3_bom_jlc.csv + _cpl_jlc.csv,30.00,10,"ESTIMATE UNVERIFIED: setup $25.56/side + stencil $7.86 (jlcpcb.com/help/article/pcb-assembly-price) + THT/manual joints + parts, split over 2 boards; replace with live quote"
+A-D2,PMEG4010CEH Schottky 40 V 1 A SOD-123F,2,jlcpcb,-,3.8,1.8,1.1,LCSC,C193342,0.09,0,LCSC listing price ~ $0.0886; placed by JLC
+A-J4,JST B8B-PH-K-S 8p 2.0 mm header (encoder bus),2,jlcpcb,-,19.9,4.8,6,LCSC,C157974,0.10,0,placed by JLC; LCSC listing
+A-J5,JST B4B-PH-K-S 4p 2.0 mm header (I2C),2,jlcpcb,-,11.9,4.8,6,LCSC,TBD-in-JLC-BOM-tool,0.06,0,placed by JLC; pick LCSC part at order (UNVERIFIED part no.)
+A-J7,Amass XT60-M male PCB power connector,2,jlcpcb,-,15.5,8.2,16,LCSC,C98733,0.31,0,"LCSC listing from $0.3047; confirm footprint fit (AMASS_XT60-M vertical) in JLC DFM preview"
+A-C1,470 uF 16 V radial D8 mm P3.5 mm electrolytic,6,jlcpcb,-,8,8,12,LCSC,TBD-in-JLC-BOM-tool,0.10,0,3 per board; >=16 V (VM <= 12 V); UNVERIFIED price
+A-J1,Pin header 1x4 2.54 mm vertical (motor),6,jlcpcb,-,10.2,2.5,11,LCSC,TBD-in-JLC-BOM-tool,0.03,0,3 per board; mates JST-XH 4p housing (upstream BOM)
+A-MCU,Raspberry Pi Pico 2 (RP2350),2,cots,-,21,51,3.9,Raspberry Pi approved reseller,SC1631,5.00,7,"$5 list price (raspberrypi.com/products/raspberry-pi-pico-2); owner solders to A1"
+A-DRV,TB6612FNG breakout (SparkFun ROB-14450 pin-out),7,cots,-,20.3,20.3,3,SparkFun / AliExpress (upstream BOM link),ROB-14450,2.00,14,"6 + 1 spare; AliExpress clone ~ $1-2 UNVERIFIED, SparkFun ~ $10 UNVERIFIED; owner solders U1-U3"
+A-BUCK5,5 V fixed step-down module 17 x 12 mm,3,cots,-,17,12,4,AliExpress (upstream BOM link),upstream documentation/bom/bom.md,1.00,14,2 + 1 spare; UNVERIFIED price; owner solders U4
+A-C4,10 uF 0603 X5R 25 V VM decoupling (optional C4-C6),6,cots,-,1.6,0.8,0.8,LCSC,C19702-class (25 V rating to be checked),0.02,7,owner hand-solders bottom side; recommended
+A-R1,2.2 kOhm 0603 I2C pull-up (R1/R2 positions),4,cots,-,1.6,0.8,0.5,LCSC,0603WAF2201T5E class,0.01,7,"2.2 k not 4.7 k for 1.5 m dock run, calcs/i2c_hall_timing.md"
+A-MATE,Mating housings + crimps: XH 4p x3 / PH 8p / PH 4p / XT60 female per board,2,cots,-,50,30,10,AliExpress / LCSC,upstream bom.md links,3.00,14,kit per board; UNVERIFIED price
+ENC-PCB,v4 encoder splitter board (8p in -> 3 x 6p) 36 x 36 mm,5,jlcpcb,FR4,36,36,1.6,JLCPCB,cad/v4-jlcpcb/EncoderBoard.zip,0.40,7,"bare, owner fits 4 JST-PH headers; 1 for MCB-A (fine stage), 1 for MCB-B, 3 spare; ships in same JLC order"
+A-PSU12,24 V -> 12 V DC-DC DIN-rail 2.5 A (Board B VM interim Rev A),1,cots,-,18,93.5,56,Mean Well,DDR-30G-12,25.00,7,"input 9-36 V; fed from ELC-PWR safety-gated 24 V motion rail (R10); UNVERIFIED price; coordinate with ELC-PWR"
+A-PSU5,24 V -> 5 V DC-DC DIN-rail 3 A (Board A VM 5 V interim Rev A),1,cots,-,18,93.5,56,Mean Well,DDR-15G-5,20.00,7,"upstream: power at 5-6 V; UNVERIFIED price; coordinate with ELC-PWR"
+TRAY,MCB board tray (2 boards) PETG,1,print-ad5m,PETG,156,141,11,owner AD5M,cad/mcb_tray.step,1.50,1,"~80 cm3 solid volume, <= 100 g PETG at ~ $15/kg"
+INS-M25,M2.5 x 4 heat-set insert brass,12,cots,brass,3.5,3.5,4,AliExpress / McMaster,M2.5 short insert,0.05,14,DR-07; pilot 3.6 mm UNVERIFIED vs chosen insert
+SCR-M25,M2.5 x 6 socket head screw A2,12,cots,A2,4.5,4.5,6,any,ISO 4762 M2.5x6 A2,0.05,7,DR-09
+SCR-M6,M6 x 12 socket head screw 12.9 black + washer,4,cots,12.9,10,10,12,any,ISO 4762 M6x12,0.15,7,tray to deck grid (ICD-01)
+B-PCB,Rev B board PCB 64 x 85 mm 4-layer (chip-down RP2350A),5,jlcpcb,FR4,64,85,1.6,JLCPCB,cad/revb (schematic after review),2.00,7,"after 03-review; 4-layer for USB/ground; UNVERIFIED price"
+B-PCBA,Rev B full SMT assembly (economic if all basic/ext parts allow),2,jlcpcb,FR4,64,85,1.6,JLCPCB,-,40.00,12,ESTIMATE UNVERIFIED; replace with quote at 04-build
+B-MCU,RP2350A QFN-60 + 4 MB QSPI flash + 12 MHz crystal,2,jlcpcb,-,7,7,0.9,LCSC,RP2350A (LCSC no. UNVERIFIED),1.10,0,per Raspberry Pi 'Hardware design with RP2350'; price UNVERIFIED
+B-DRV,TB6612FNG SSOP-24,6,jlcpcb,-,7.8,8.2,1.6,LCSC,C88224,1.50,0,JLC extended part (jlcpcb.com/partdetail/C88224); price UNVERIFIED
+B-ISO,ADuM3160BRWZ USB isolator 12 Mbps SOIC-16W,2,jlcpcb,-,10.3,10.3,2.65,LCSC,C108501,5.00,0,ADI datasheet; price UNVERIFIED
+B-BUCK,4.5-36 V 3 A sync buck (LMR51430 class) for VM and 5 V,4,jlcpcb,-,3,3,1.1,LCSC,LMR51430 (LCSC no. UNVERIFIED),0.80,0,2 per board; calcs/revb_power_io.md
+B-OPTO,PC817/EL357 class optocoupler (enable in / fault out),4,jlcpcb,-,4.6,4,3.5,LCSC,EL357N class (UNVERIFIED),0.05,0,2 per board
+B-AND,74LVC1G08 single AND gate SOT-23-5,2,jlcpcb,-,3,3,1.1,LCSC,74LVC1G08 (UNVERIFIED no.),0.05,0,STBY = MotorEN AND safety-OK
