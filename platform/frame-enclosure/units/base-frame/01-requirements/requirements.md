@@ -1,17 +1,65 @@
 # FRM-BAS · Base and frame — Requirements
 
-Seeded from plan.md on scaffold. This file is now the controlled copy for this unit.
+Seeded from plan.md 7.1.1 on scaffold; this file is now the controlled copy for this unit.
+Coordinates follow plan.md 3.1: origin = front-left corner of the deck top surface, X → right (0–1000),
+Y → back (0–850), Z ↑ from the bench top. All dimensions mm.
 
-#### 7.1.1 FRM-BAS · Base and frame — MCORE-46
+## Requirements
+
+R01–R06 are the plan.md targets, unchanged in substance; the "Clarification" column records how this
+unit interprets them (no target is weakened). R07–R14 are derived requirements, each traced to its parent.
+
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
-| FRM-BAS-R01 | Footprint | 850 × 1000 mm outer, 4040 extrusion perimeter + cross members every ≤ 250 mm | I |
-| FRM-BAS-R02 | Deck | 2 × 6.35 mm 6061 plates 500 × 850 mm (SendCutSend; within sheet limits), M6 tapped (or clearance + captive nut) on a 25 mm grid, datum corner | I |
-| FRM-BAS-R03 | Flatness | deck flat to ≤ 0.3 mm after levelling (shims) | T |
-| FRM-BAS-R04 | Feet | 4 levelling feet with rubber pads; total cell mass ≤ 90 kg | I |
-| FRM-BAS-R05 | Under-deck | 120 mm service space: DIN rail, PC, pump, compressor, PSUs, waste bottles in containment | I |
-| FRM-BAS-R06 | Arm pedestal | tied into the extrusion frame directly below the arm | I |
+| FRM-BAS-R01 | Footprint | 850 × 1000 mm outer (Y × X), 4040 extrusion perimeter + cross members every ≤ 250 mm (centre-to-centre of deck-supporting members, measured along X) | I |
+| FRM-BAS-R02 | Deck | 2 × 6.35 mm 6061 plates 500 × 850 mm (SendCutSend; within sheet limits), M6 tapped (or clearance + captive nut) on a 25 mm grid, datum corner at (0, 0) = front-left of plate 1 | I |
+| FRM-BAS-R03 | Flatness | deck top flat to ≤ 0.3 mm (peak-to-valley over the whole 1000 × 850 deck) after levelling (feet + shims) | T |
+| FRM-BAS-R04 | Feet | 4 levelling feet with rubber pads; total cell mass ≤ 90 kg (frame rated for 90 kg; FRM-BAS own mass allocation ≤ 34 kg, see R12) | I |
+| FRM-BAS-R05 | Under-deck | ≥ 120 mm clear service height between bench top and the underside of the deck-support grid, for DIN rail, PC, pump, compressor, PSUs, waste bottles in containment | I |
+| FRM-BAS-R06 | Arm pedestal | arm base pedestal tied into the extrusion frame directly below the arm (bolted through the deck into frame members, no load path through deck bending alone) | I |
+| FRM-BAS-R07 | Deck height (parent SYS-001) | deck top ≤ 200 mm above bench, so that ≥ 900 mm of the 1100 mm height budget remains for FRM-ENC | I |
+| FRM-BAS-R08 | Grid accuracy (parent SYS-021, ICD-01) | grid hole true position within ±0.25 mm of nominal relative to the datum within one plate; grid offset across the plate seam ≤ ±0.5 mm | I |
+| FRM-BAS-R09 | Station zones and pass-throughs (parent SYS-021, ICD-01, ICD-07) | deck laid out with the station zones of plan.md 3.1; ≥ 1 cable/utility pass-through (≥ 80 × 40 mm) per station zone, clear of under-deck members | I |
+| FRM-BAS-R10 | Stiffness (parent SYS-021, DR-03) | adding or removing any one station changes deck height at any point of the support grid by ≤ 0.30 mm (≤ 20 % of the ±1.5 mm DR-03 arm capture range), so a station swap needs no re-levelling; static deflection of the support grid under the full load case ≤ 1.0 mm (removed by shimming under R03) | A |
+| FRM-BAS-R11 | Arm mount (parent R06, ARM-INT) | pedestal accepts the reBot B601-DM base (4 × M4 on a 64 × 64 mm square); pedestal-to-frame joint carries ≥ 2 × the worst-case static overturning moment of arm + 1.5 kg payload at full reach without joint separation | A |
+| FRM-BAS-R12 | Own mass (parent R04) | FRM-BAS assembly (frame, deck, pedestal, feet, fasteners) ≤ 34 kg | A |
+| FRM-BAS-R13 | Enclosure interface (parent FRM-ENC-R01) | 40 mm perimeter band of the deck reserved for the FRM-ENC cage, with M6 attachment points into the perimeter members at ≤ 200 mm pitch | I |
+| FRM-BAS-R14 | Rules (parent SYS-020, DR-09) | every made part on a legal route in `00-program/fab-routes.yaml`; metric fasteners M2–M6 only; no adhesives in serviceable joints | I |
+
+## Interfaces
+
+| Interface | ICD / owner | What FRM-BAS provides | What FRM-BAS needs |
+|---|---|---|---|
+| Station ↔ deck | ICD-01 (PGM-REQ, MCORE-61) | M6 grid at 25 mm pitch from datum (0, 0), zone layout, pass-through per zone, max deck load per zone (R10 load case) | per-station mass and foot positions (ICD-01 "max mass per station") |
+| Utilities under deck | ICD-07 (PGM-REQ) | pass-throughs, ≥ 120 mm service height, members with open T-slots for DIN rail / manifold mounting | exhaust duct route (Ø100 mm) — through deck or through enclosure panel |
+| Arm base ↔ pedestal | ICD-01 (arm is a station) / ARM-INT (MCORE-32) | pedestal at arm centre (480, 400), 4 × M4 on 64 × 64 mm | confirmation of thread size and screw length from the delivered arm |
+| Frame ↔ enclosure | **no ICD exists** (FRM-ENC, MCORE-47) | 40 mm perimeter band, M6 clearance holes into perimeter T-slots | enclosure cage mass and attachment pitch; proposed new ICD-08 (see open questions) |
+| Under-deck equipment | ELC-PWR (MCORE-48), WET-EXH (MCORE-41) | mounting slots on all members, floor area per zone | equipment heights (must fit R05) |
 
 ## Dependencies
 
+| Unit / item | Why |
+|---|---|
+| PGM-REQ (MCORE-61) | ICD-01 and ICD-07 definitions; zone layout of plan.md 3.1; mass allocation per station |
+| ARM-INT (MCORE-32) | arm base mounting pattern and position (480, 400); pedestal height for reach |
+| FRM-ENC (MCORE-47) | enclosure cage sits on the 40 mm perimeter band |
+| PRS-MFR (MCORE-22) | heaviest station (granite 300 × 300 × 50 + bridge): load case for R10 |
+| WET-EXH (MCORE-41) | containment and waste bottles under the WET zone; exhaust route |
+| ELC-PWR (MCORE-48) | under-deck DIN rail, PSUs, PC placement |
+
+## Sources
+
+* reBot B601-DM mass ≈ 4.7 kg, payload 1.5 kg, reach 767 mm, G-clamp mounting: https://www.seeedstudio.com/reBot-Arm-B601-DM-Bundle.html
+* B601-DM base hole pattern (4 holes on ±32 mm square, Ø4.5–4.6 clearance, Ø7.5 counterbore from below): extracted from `hardware/reBot_B601_DM/3D_Printed_Parts/01_BASE_Plate.step` and `01_BASE_Link.step` in https://github.com/Seeed-Projects/reBot-DevArm at commit `2bbcc50b4dd7b50034763d08308458d7446b12e4` (method: `02-design/calcs/`, arm pedestal section).
+* SendCutSend 6061-T6 0.250": laser cut ±0.005"; tapping offered M3–M10 at .250", M6 × 1.0 hole Ø5.16 mm; tapping part size 1 × 1.5" to 36 × 46"; countersinking only up to 14 × 46": https://sendcutsend.com/materials/6061-aluminum/ , https://sendcutsend.com/services/tapping/ , https://sendcutsend.com/materials/processing-min-max/ (read 2026-12-13).
+
 ## Open questions
+
+Questions 1–5 are raised as Plane Intake items: MCORE-74 (Q1, Q2), MCORE-75 (Q3, Q4), MCORE-76 (Q5). Q6 is a cost decision for the owner, asked in the PR. The design (02-design) proceeds on the stated assumptions; each is a single parameter in `02-design/cad/layout.py`.
+
+1. **Plate seam vs. layout (PGM-REQ / ICD-01).** The 500 + 500 mm split puts the seam at X = 500, 20 mm from the arm centre (480, 400), and through the CTS zone (X 330–620). Design handles it: the seam sits on a 4040 member and the pedestal bridges it. Should ICD-01 move the arm to X = 500? Recommendation: keep it at 480 and accept the seam.
+2. **WIO zone extent (ICD-01).** plan.md 3.1 does not give the WIO X range. This unit assumes X 0–330, Y 0–150.
+3. **Mass budget (R04).** FRM-BAS alone is ≈ 33 kg (6.35 mm deck = 14 kg of it), so ≈ 57 kg remains for all stations, the arm and the enclosure. PGM-REQ needs a per-station mass allocation.
+4. **Service height (R05).** 120 mm may be too low for a vacuum pump, compressor or 1 L waste bottles (typical heights not yet known: UNVERIFIED). Owners of ELC-PWR, WET-EXH and utilities should confirm their heights; leg length is a single parameter in the CAD.
+5. **Frame ↔ enclosure ICD.** No ICD covers it; propose ICD-08 (perimeter band, M6 pitch, sealing of the deck for FFU over-pressure).
+6. **Full-grid tapping cost (owner).** About 1 040 M6 taps. If SendCutSend's quote is too high, the fallback is to laser-cut Ø5.0 tap-drill holes and tap only the holes each station uses (allowed by R02: "or clearance + captive nut").
