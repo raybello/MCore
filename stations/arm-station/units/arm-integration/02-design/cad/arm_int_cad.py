@@ -142,3 +142,52 @@ asm.export(str(OUT / "ARM-INT_riser-assembly.step"))
 print(f"\nArm base plane: deck + {PEDESTAL_TOP + RISER_H:.2f} mm (calcs A5).")
 print("STEP files written:", ", ".join(sorted(p.name for p in OUT.glob("*.step"))))
 (HERE / "cad_report.json").write_text(json.dumps(report, indent=1))
+
+# ---------------------------------------------------------------- ADR-0018 export (local frame)
+# Local frame: origin on the arm axis at the FRM-BAS pedestal top (bench z = 192.53), X/Y parallel to the deck.
+# Contents: the riser parts, the park rest, and the B601-DM drawn as one oriented box per link (bounding box of the
+# vendor collision mesh in each link frame) at the park pose of calcs F2, with the ARM-ATC master and the fork
+# envelope on the flange. The arm boxes are a visual stand-in, not the vendor CAD.
+import sys  # noqa: E402
+
+import numpy as np  # noqa: E402
+from OCP.gp import gp_Trsf  # noqa: E402
+
+sys.path.insert(0, str(HERE.parent / "calcs"))
+import arm_model as AM  # noqa: E402
+
+EXPORT = OUT / "export"
+EXPORT.mkdir(exist_ok=True)
+
+
+def located(shape, T):
+    """Apply a 4x4 transform (metres -> mm) to a CadQuery shape."""
+    tr = gp_Trsf()
+    R = T[:3, :3]
+    p = T[:3, 3] * 1000
+    tr.SetValues(R[0, 0], R[0, 1], R[0, 2], p[0], R[1, 0], R[1, 1], R[1, 2], p[1], R[2, 0], R[2, 1], R[2, 2], p[2])
+    return shape.val().moved(cq.Location(tr))
+
+
+ex = cq.Assembly(name="ARM-INT")
+ex.add(parts["ARM-INT-P02_riser-bottom-plate"][0], name="ARM-INT-P02 riser bottom plate", loc=cq.Location((0, 0, 0)))
+ex.add(parts["ARM-INT-C01_riser-tube"][0], name="ARM-INT-C01 riser tube", loc=cq.Location((0, 0, LOC_T)))
+ex.add(parts["ARM-INT-P01_riser-top-plate"][0], name="ARM-INT-P01 riser top plate",
+       loc=cq.Location((0, 0, RISER_H - LOC_T)))
+az = math.radians(PARK["contact_az_deg"])
+ex.add(parts["ARM-INT-P04_park-rest"][0], name="ARM-INT-P04 park rest",
+       loc=cq.Location((TUBE / 2 * math.cos(az), TUBE / 2 * math.sin(az), 0), (0, 0, 1), PARK["contact_az_deg"]))
+mount = AM.Mount(x=0.0, y=0.0, z=0.0, riser=RISER_H / 1000)
+q = np.array(PARK["q_deg"]) * AM.D2R
+frames = AM.fk_frames(q, mount)
+for i, name in enumerate(AM.LINK_NAMES):
+    P = AM.LINK_PTS[name][:, :3] * 1000
+    lo, hi = P.min(0), P.max(0)
+    box = cq.Workplane("XY").box(*(hi - lo)).translate(tuple((lo + hi) / 2))
+    ex.add(cq.Workplane().add(located(box, frames[i])), name=f"B601-DM {name} (simplified)")
+fl = AM.flange(q, mount)
+master = cq.Workplane("XY").circle(30).extrude(AM.ATC * 1000)
+ex.add(cq.Workplane().add(located(master, fl)), name="ARM-ATC master (ref envelope)")
+ex.export(str(EXPORT / "ARM-INT.step"))
+print(f"\nADR-0018 export: export/ARM-INT.step (local frame: arm axis at the pedestal top; arm in the park pose "
+      f"{PARK['q_deg']} deg, links as boxes)")

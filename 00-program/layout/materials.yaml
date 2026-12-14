@@ -84,6 +84,11 @@ parts:
   "PRS-T1S/T1S-CAP*": petg-black
   "PRS-T1S/ICD-04*": al-black
   "PRS-T1S/*": al-clear
+  # ARM-INT
+  "ARM-INT/ARM-INT-P04*": petg-black
+  "ARM-INT/B601-DM*": {material: "reBot B601-DM (aluminium + printed covers)", colour: "#E6E8EB", finish: "painted / printed", roughness: 0.6}
+  "ARM-INT/ARM-ATC*": al-black
+  "ARM-INT/*": al-mill
   # FRM-BAS
   "FRM-BAS/foot_bracket*": galvanised
   "FRM-BAS/foot_stem*": steel

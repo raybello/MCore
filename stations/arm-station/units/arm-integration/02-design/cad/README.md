@@ -23,3 +23,10 @@ cap and the clamping-rod length.
 
 The B601-DM itself is not modelled here. Its geometry comes from Seeed's published files (URDF and collision meshes;
 see `../calcs/README.md`) and is drawn by `../img/render.py`.
+
+## ADR-0018 export
+`export/ARM-INT.step` (+ `export/ARM-INT.glb` from `python3 tools/render.py glb ... --unit ARM-INT`) is written by
+the same script. Local frame: origin on the arm axis at the FRM-BAS pedestal top (bench z 192.53, placement in
+`00-program/layout/placements.yaml`). It holds the riser parts, the park rest, the B601-DM as one oriented box per
+link (bounding box of each vendor collision mesh) in the park pose of calcs F2, and the ARM-ATC master envelope.
+The boxes are a visual stand-in for the cell render, not the vendor CAD. Views: `../img/arm-int_export_views.png`.

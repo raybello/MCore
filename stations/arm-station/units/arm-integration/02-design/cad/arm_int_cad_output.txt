@@ -13,3 +13,5 @@ Rod length: deck 6.35 + pedestal 6.35 + bottom plate 3.175 + tube 193.65 + top p
 
 Arm base plane: deck + 206.35 mm (calcs A5).
 STEP files written: ARM-INT-C01_riser-tube.step, ARM-INT-P01_riser-top-plate.step, ARM-INT-P02_riser-bottom-plate.step, ARM-INT-P03_cable-clip.step, ARM-INT-P04_park-rest.step, ARM-INT-P05_teach-pin-tool.step, ARM-INT-P06_din-carrier.step, ARM-INT_riser-assembly.step
+
+ADR-0018 export: export/ARM-INT.step (local frame: arm axis at the pedestal top; arm in the park pose [0.0, -75.0, -10.0, 70.0, 0.0, 0.0] deg, links as boxes)

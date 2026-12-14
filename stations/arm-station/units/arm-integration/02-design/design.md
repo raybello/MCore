@@ -7,8 +7,8 @@
 | Inputs | `01-requirements/requirements.md` (R01–R16); plan.md v1.2 3.1, 5.2, 6.2; ADR-0014, ADR-0015, ADR-0017; ORD-001; ICD-01, 02, 03, 04, 06, 07, 08; FRM-BAS design (pedestal, C6, C10); PRS-MFR rev. B (PR #30); PRS-DCK (PR #28); SAF-HAZ interlocks and FMEA; owner decision 2026-12-14 (Cat 1 stop, maintenance mode) |
 | Arm model | Seeed-Projects/reBot-DevArm @ `99255f66f2667e8dd6cf914a09253947290d26e3`, `Rebot_Arm_description/DM/urdf/ReBot_Arm_DM.urdf` (joints, limits, masses) and `DM/meshes/collision/*.STL` (link shapes, downsampled into `calcs/data/b601dm_collision_points.csv`); CERN-OHL-W-2.0 |
 | Calcs | `calcs/arm_calcs.py` → `calcs/arm_calcs_output.txt` (sections A–K, quoted as §A … §K); model `calcs/arm_model.py`, scene `calcs/scene.py`, solver `calcs/study.py`, `calcs/reach.py`; draft poses `calcs/poses_draft.yaml` |
-| CAD | `cad/arm_int_cad.py` (CadQuery) → STEP files and `cad/arm_int_cad_output.txt` |
-| Visuals | `img/render.py` → `img/bench_top.png`, `img/bench_iso.png`, `img/arm_paths.gif`, `img/dock_offset.png`, `img/riser_and_parts.png` |
+| CAD | `cad/arm_int_cad.py` (CadQuery) → STEP files, `cad/arm_int_cad_output.txt`, ADR-0018 export `cad/export/ARM-INT.step` / `.glb` (placement updated in `00-program/layout/placements.yaml`) |
+| Visuals | `img/render.py` → `img/bench_top.png`, `img/bench_iso.png`, `img/arm_paths.gif`, `img/dock_offset.png`, `img/riser_and_parts.png`, `img/arm-int_export_views.png` (shared renderer) |
 | BOM | `bom.csv` |
 
 ## 1. What this unit is
