@@ -36,32 +36,50 @@ Grid index notation: **G(i, j)** is the hole at x = 12.5 + 25·i, y = 12.5 + 25�
 ```
  y=850 ┌──────────────────────────┬──────────────────┬────────────────────────────┐
        │ WET   x 0–330, y 550–850 │ CTS  x 330–620   │ PRS  x 620–1000            │
-       │ (sub-enclosure, -ΔP)     │      y 650–850   │      y 300–850             │
- y=650 │                          ├──────────────────┤                            │
- y=550 ├────────────┬─────────────┘  (open: arm     │                            │
-       │ CUR        │                   corridor)    │                            │
-       │ x 0–250    │        ARM base (480, 400)     │                            │
-       │ y 300–550  │        keep-out Ø 200 (§1.5)   │                            │
- y=300 ├────────────┤                                ├────────────────────────────┤
-       │ RCK x 0–250│                                │ FDR  x 620–1000, y 0–300   │
- y=150 ├────────────┴──────┐                         │                            │
+       │ (sub-enclosure, -ΔP;     │      y 650–850   │      y 300–850             │
+ y=650 │  arm-side wall x ≤ 300,  ├──────────────────┤   optical axis (790, 640)  │
+ y=550 ├──≤ 400 high)┬────────────┘  (open: arm     │   ⊕                        │
+       │ CUR         │                  corridor)    │                            │
+       │ x 0–250     │                               │                            │
+ y=435 │ y 300–550   ├───────────────┐ ARM base      │                            │
+       │ (x 0–155    │ RCK           │ (480, 400)    │                            │
+ y=300 ├─ below 435)─┤ x 155–395     │ keep-out      ├────────────────────────────┤
+       │             │ y 185–435     │ r 100 (§1.5)  │ FDR  x 620–1000, y 0–300   │
+ y=185 │             └───────────────┘               │                            │
+ y=150 ├───────────────────┐                         │                            │
        │ WIO x 0–330       │                         │                            │
        │     y 0–150       │                         │                            │
  y=0   └───────────────────┴─────────────────────────┴────────────────────────────┘
       x=0                                                                   x=1000
 ```
+Layout image (bench frame, before/after the v1.2 rows 17–19 change): `00-program/requirements/img/cell_layout_arm_decisions_diff.png`.
 
 | Zone | x (mm) | y (mm) | Feet type (§1.4) | Mass budget (kg) | Height above deck (mm) |
 |---|---|---|---|---|---|
-| PRS | 620–1000 | 300–850 | K (kinematic, PRS-MFR-R07) | PRS-MFR unit ≤ 30 (PRS-MFR-R07, owner decision 23); **loaded station ≤ 35** (PRS-MFR + CXY + FST + CHK + OPT + DCK + docked tool; under the FRM-BAS C4b limit of 35.1; PRS-MFR design rev. B: 34.74) | ≤ 720 (PRS-OPT camera top + cable bend, 719 in PRS-MFR rev. B; bridge plate top ≤ 563) |
+| PRS (optical axis at deck **(790, 640)**, §1.4) | 620–1000 | 300–850 | K (kinematic, PRS-MFR-R07) | PRS-MFR unit ≤ 30 (PRS-MFR-R07, owner decision 23); **loaded station ≤ 35** (PRS-MFR + CXY + FST + CHK + OPT + DCK + docked tool; under the FRM-BAS C4b limit of 35.1; PRS-MFR design rev. B: 34.74) | ≤ 720 (PRS-OPT camera top + cable bend, 719 in PRS-MFR rev. B; bridge plate top ≤ 563) |
 | ARM riser | centre (480, 400) | | R (rigid, ARM-INT-R01) | arm ≈ 4.7 (UNVERIFIED: B601-DM product page) + riser ≤ 0.8 (ADR-0017 cap), TBD-ARM-INT | riser TBD-ARM-INT |
-| WET | 0–330 | 550–850 | P | ≤ 12, TBD-WET-BNC | ≤ 400 inside the sub-enclosure |
+| WET | 0–330 (arm-side wall at x ≤ 300) | 550–850 | P | ≤ 12, TBD-WET-BNC | ≤ 400 inside the sub-enclosure; the sub-enclosure's **arm-side wall ≤ 400** above the deck (WET-EXH-R07) |
 | CTS | 330–620 | 650–850 | P | ≤ 8, TBD-CTS-SPN | ≤ 200 |
-| CUR | 0–250 | 300–550 | P | ≤ 5, TBD-CUR-HOT | ≤ 150 |
-| RCK | 0–250 | 150–300 | P | ≤ 4, TBD-ARM-RCK | ≤ 200 |
+| CUR | 0–250, y 300–550, less the RCK zone (x 0–155 for y < 435) | 300–550 | P | ≤ 5, TBD-CUR-HOT | ≤ 150 |
+| RCK | **155–395** | **185–435** | P | ≤ 4, TBD-ARM-RCK | cradles **≤ 120**; ICD-04 plate tops of the parked tools at z 200 |
 | WIO | 0–330 | 0–150 | P | ≤ 5, TBD-WIO-CAS | ≤ 200 |
 | FDR | 620–1000 | 0–300 | P | ≤ 6, TBD-FDR-TAP | ≤ 150 |
 | Cell total | | | | ≤ 170 (SYS-024, owner decision 34, ADR-0017; was 130; FRM-BAS-R04 feet rated for it). Deck plates alone are 13.8 kg (FRM-BAS C3) | ≤ 1100 above bench (SYS-001) |
+
+**Arm integration decisions (Project Manager under owner delegation on the ARM-INT design questions, PR #34,
+[MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) (ARM-INT), design.md 3 and 10):**
+* **PRS optical axis at deck (790, 640)** (Q2). It is the lowest-J5 position that keeps the ICD-03 +Y paddle entry
+  within the B601-DM wrist range while the PRS-MFR tray and seats stay in the PRS zone. With the type K puck
+  positions of §1.4 the pucks sit at deck (660, 520) cone, (920, 520) vee and (790, 780) flat. The ICD-08 station
+  frame origin is this point on the granite top (bench z 289.18, `00-program/layout/placements.yaml` frame `PRS`).
+* **RCK zone x 155–395, y 185–435** (Q3), replacing x 0–250, y 150–300, where the arm could not serve 6 cradles (wall,
+  cassette and the J1 front gap). 6 cradles at ≥ 80 mm pitch, ≤ 120 mm high, ICD-04 plate tops at z 200 above the
+  deck; slot plate centres from the ARM-INT pose study: (195, 305), (275, 305), (355, 305), (325, 225), (245, 385),
+  (325, 395). The zone takes part of the arm corridor (§1.5) and stays outside the r 100 arm-base keep-out. Its
+  corner x 155–250, y 300–435 overlaps the old CUR zone; see open item 01-6.
+* **WET arm-side wall at x ≤ 300 and ≤ 400 mm** above the deck for y 550–850 (Q4), so the elbow clears it when the arm
+  serves CTS and WET. Allocation to WET-EXH (WET-EXH-R07). The paddle opening (ICD-07 §7.4) is in that wall.
+* Not decided here: the CTS hotplate position (ARM-INT Q5, owner decision pending). The CTS row stays as it was.
 
 The mass budgets for WET, CTS, CUR, RCK, WIO and FDR are **allocations proposed here**, not derived. Each
 owner confirms or changes its value in 02-design. The sum must stay inside SYS-024 together with
@@ -105,7 +123,7 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 
 ### 1.5 Keep-outs
 * **Arm base:** no station hardware within a 100 mm radius of (480, 400). The volume above every station hand-off point down to its approach height (ICD-03 §3.4) stays clear for the arm.
-* **Arm corridor:** the open region x 250–620, y 0–650 (outside the arm base keep-out) holds nothing taller than 50 mm above the deck except the riser. The figure of 50 mm is a proposal, TBD-ARM-INT.
+* **Arm corridor:** the open region x 250–620, y 0–650 (outside the arm base keep-out) holds nothing taller than 50 mm above the deck except the riser and the **ARM-RCK cradles in the RCK zone (≤ 120 mm, §1.3)**. The figure of 50 mm is a proposal, TBD-ARM-INT.
 * **Wet sub-enclosure wall:** WET zone boundary. Only the access opening on the arm side (ICD-07 §7.4) passes through it.
 * **Enclosure walls:** stations stay ≥ 30 mm inside the enclosure inner faces (matches ARM-INT-R02 link clearance).
 * **Heat:** no printed part within 30 mm of a > 60 °C surface (DR-06). CTS and CUR hotplate faces are ≥ 30 mm from any neighbouring printed station part.
@@ -130,10 +148,13 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 | 01-2 | Arm mass and riser bolt pattern | ARM-INT |
 | 01-3 | Confirm the per-station mass and height allocations in §1.3 | each station unit |
 | 01-4 | Locating-pin COTS part number and catalogue tolerance | FRM-BAS |
+| 01-5 | CTS hotplate position: no spot in the CTS zone works for the arm once the coater sits at x ≥ 510 (ARM-INT Q5). Owner decision pending; the CTS row is unchanged until then | owner; ARM-INT, CTS-HOT |
+| 01-6 | CUR / RCK corner: a 150 × 150 mm CUR-HOT plate (CTS-HOT-R01 twin) centred on the ARM-INT hand-off (110, 470) reaches x 185, y 395, i.e. 30 × 40 mm into the RCK zone corner where no cradle sits. DR-06 (30 mm from a > 60 °C surface to printed parts) is met at slot (245, 385) by exactly 30 mm. CUR-HOT and ARM-RCK confirm plate size and cradle positions in 02-design | CUR-HOT, ARM-RCK |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §1.3: PRS optical axis at deck (790, 640); RCK zone x 155–395, y 185–435, cradles ≤ 120 mm; WET arm-side wall x ≤ 300, ≤ 400 mm (Project Manager decisions on ARM-INT Q2–Q4, PR #34); CUR zone less the RCK corner; §1.5 corridor exception for the rack; open items 01-5, 01-6 | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §1.3 WIO x 0–300 → **0–330** (plan.md 3.1, FRM-BAS layout); 01-1 closed (hand-tapped Ø5.0 grid) | agent:claude-frm-bas ([MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)) |
 | 2026-12-14 | §1.3 PRS row: loaded station ≤ 35 kg (under FRM-BAS C4b 35.1), height ≤ 720 mm for the raised bridge; roll-up figures; type K preload and puck positions (PRS-MFR design rev. B) | agent:claude-prs-mfr ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) |
 | 2026-12-14 | §1.3 cell total 130 → 170 kg (SYS-024, owner decision 34, ADR-0017); arm riser cap 0.8 kg | agent:claude-pgm-req (MCORE-61) |

@@ -55,6 +55,7 @@ paddle root toward the tine tips (the insertion direction). +Z is up.
 | Tine sag loaded | ≤ 0.3 mm | ARM-WEE-R05 |
 | Reference point for poses | the TCP of the wafer fork tool = Fp origin, lying in the pad-top plane | ARM-INT-R04 |
 | Root bar | every part of the paddle root (bar, root pad, neck) lies at **y ≤ −44 mm** in Fp, within \|x\| ≤ 53 mm. Binding on ARM-WEE | owner decision 2026-12-13 (PR #15, PRS-CHK Q2); PRS-CHK locators sit at y ≥ −41.25 |
+| Neck under the PRS dock | at the PRS hand-off the paddle and its neck stay **≤ H_w + 20.7 mm** (2 mm under the dock bar underside at H_w + 22.7) wherever they pass under the dock, i.e. ICD-08 station y −100…−25 within \|x\| ≤ 60. Binding on ARM-WEE | PRS-DCK design R09 (PR #28); [MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/) |
 
 ### 3.3 Wafer seats (DR-04)
 Every seat that receives a wafer from the paddle is **≤ Ø80 mm**. It stands **≥ 8 mm** proud of any
@@ -146,5 +147,6 @@ gives ≥ 6 mm of free height; and (b) thin the tine to ≤ 2.0 mm in the slot-e
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §3.2 paddle neck ≤ H_w + 20.7 under the PRS dock bar (PRS-DCK, PR #28; [MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-13 | §3.2 root bar y ≤ −44 mm; §3.3 "≥ 8 mm proud" applies inside the paddle footprint; PRS row: edge locators, flat to deck +Y, insertion +Y, dock empty during hand-off; 03-2 closed (owner decisions on PR #15, Q1, Q2, Q5) | agent:claude-prs-chk (MCORE-25) |
 | 2026-12-13 | First full draft: wafer frame, paddle geometry, seat table, hand-off sequence | agent:claude-pgm-req (MCORE-61) |

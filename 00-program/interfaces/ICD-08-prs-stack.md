@@ -15,13 +15,15 @@
 * The optical axis is the XY datum for every unit in the stack. Every thermal fixed point (round dowel)
   sits on the optical axis or on the X = 0 plane so expansion is symmetric about the axis (PRS-MFR-R06;
   PR #7 thermal calc: frame share 0.010 µm/°C with the dowel on the axis).
+* On the deck the optical axis is at **(790, 640)** (ICD-01 §1.3; Project Manager decision on ARM-INT Q2, PR #34),
+  station axes parallel to the deck axes.
 
 ## 8.2 Stack heights (z above the granite top, nominal)
 | z [mm] | Level | Owner | Source |
 |---|---|---|---|
 | 0 | granite top (12 × 12 × 2 in, 304.8 × 304.8 × 50.8 mm, grade A) | PRS-MFR | owner decision 2026-12-13, PRS-MFR-R01 |
 | 10.0 | PRS-CXY base plate top | PRS-CXY | PR #8 |
-| 70.0 | fine-stage interface plane (top of the CXY top-plate riser pads) | PRS-CXY | PR #8; stage height 22 mm is UNVERIFIED until receipt inspection |
+| 70.0 | fine-stage interface plane (top of the CXY top-plate riser pads) | PRS-CXY | PR #8; stage height 22 mm is UNVERIFIED until receipt inspection. **Conditional:** if the BE111S has no guide and the MGN9 rail add-on is fitted ([MCORE-83](https://plane.raybello.com/voltpak/browse/MCORE-83/) PBC call), each coarse stage grows 22 → 30 mm, this plane moves to **86.0** and H_w to **256**; the bridge clear-height range 260–310 absorbs it (PRS-CXY design 3.1, [MCORE-118](https://plane.raybello.com/voltpak/browse/MCORE-118/)) |
 | 227.4 | chuck seat plane (FST-TOP top face), fine stage neutral | PRS-FST | 70.0 + 157.4 (PR #10) |
 | 240 ± 6 | **wafer surface H_w** | PRS-CHK | 12.6 ± 0.1 mm from seat plane to wafer top for a 525 µm wafer (PRS-CHK-R07, PR #15); H_w = 240.0 |
 | H_w ± 6 | fine-stage Z work zone | PRS-FST | PR #10 (R01 work zone Z −6 … +6 mm) |
@@ -56,7 +58,8 @@ granite order (ORD-006) if the vendor installs the inserts.
 | Interface plane | FST-BAS underside on the CXY top-plate riser pads, z = 70.0, pads coplanar ≤ 20 µm | PR #8 (R13), PR #10 (R10) |
 | Screws | 3 × M4 on R 60 mm at 0°, 120°, 240° (angles from +X, counter-clockwise), tapped in the CXY top plate | PR #10 |
 | Dowels | 2 × Ø4 H7 on R 60 mm at 60° and 300° (one round, one diamond in FST-BAS) | PR #10 |
-| Cable hole | Ø16 mm on the axis, through the top plate, to the drag chain | PR #10 (R14) |
+| Cable passage | **Ø16 cable hole in FST-BAS** on the axis. On the CXY top plate: a **Ø16 × 3 mm recess on the axis plus a 12 × 3 mm radial channel in its top face to −Y**; with the 4 mm riser-pad gap this gives a **≥ 7 mm passage height under FST-BAS**, and the cables leave sideways (−Y). A hole through the top plate is not possible: the X carriage sits directly under the axis | PR #10 (R14); PRS-CXY design C4, 3.1 (review D8, [MCORE-118](https://plane.raybello.com/voltpak/browse/MCORE-118/)) |
+| CXY top plate outline | **≥ Ø140 mm**, a flat allowed where it clears the X motor (PRS-CXY: flat at x = −35, clear of the motor at the −X hard stop); all 5 pattern points stay on coplanar riser pads | PRS-CXY design C4 ([MCORE-118](https://plane.raybello.com/voltpak/browse/MCORE-118/)) |
 | Envelope | fine stage within Ø170 mm, nothing above the seat plane | PR #10 (R12) |
 | X half-width | **≤ 78 mm** over the work zone (105 column inner face − 25 X travel − 2 clearance). PRS-FST CAD: **77.43 mm** (+X, motor mount; −X 75.0, spiral anchor) → met, 2.57 mm to the column at X ±25, 1.07 mm at the ±26.5 hard stops. Cables and the vacuum spiral are not in the CAD and leave on ±Y, never along ±X | `00-program/requirements/calcs/icd08_fst_xwidth.py` from PRS-FST `fst_cad.py` (PR #29); [MCORE-121](https://plane.raybello.com/voltpak/browse/MCORE-121/) |
 
@@ -92,12 +95,22 @@ the plane Y = 0 through the optical axis, for example by centring the beam or it
 face on a bracket, and the R06 calc includes the face offset.
 
 ## 8.7 Bridge ↔ dock (PRS-DCK)
+The dock is a milled 6061 bar (DCK-BAR) bolted across the **front faces of the two bridge columns**, below the
+ball plane. It replaces the earlier downward face with 4 × M6 at (±25, −25 / −45): that face would sit over the docked
+tool, in the path of the arm tool changer (PRS-DCK review P1/Q1, PR #28,
+[MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/)).
+
 | Item | Value | Source |
 |---|---|---|
-| Face | horizontal, facing down, on the bridge (or a bracket on it), in front of the axis (−Y); z = `TBD-PRS-DCK` so the docked in-view tools put their working point within 0.3 mm of the axis at H_w | PR #7, plan 6.1 |
-| Pattern | 4 × M6 at (±25, −25) and (±25, −45) + 2 × Ø4 H7 dowels at (±45, −45) | PR #7 (2.2) |
-| Dock datum | the optical axis; nozzle axis 22.0 ± 0.5 mm from it (PRS-T4N-R07) | plan 6.1, ICD-02 |
-| Connectors | 12-pin tool connector + separate 20-pin probe connector (ICD-02) | owner decision 2026-12-13 |
+| Face | column front faces (y = −50.8, vertical, facing −Y) | PRS-DCK design 2; PRS-MFR rev. B columns |
+| Pattern | per column **2 × M6 at x = ±117.7, z = H_w + 18 and H_w + 30**, tapped in the column; the bar's end blocks have Ø8 clearance holes (±1 mm adjustment) | PRS-DCK design 2 |
+| Location | 1 × Ø4 dowel per end block, match-reamed through the block into the column at commissioning (after adjustment) | PRS-DCK design 2 (C-DWL4) |
+| Dock datum | ball-circle centre **C = (0, −60, H_w + 40)**; ball plane at **H_w + 40.000**; Fd rotated 180° from the station axes (ICD-02 §2) | PRS-DCK design 2 |
+| Nozzle | axis at (0, −22): 22.0 ± 0.5 mm from the optical axis toward −Y (PRS-T4N-R07, ICD-02 §2.6) | PRS-DCK Q8 |
+| Free corridors | **Ø64 mm above C up to H_w + 250** free of bridge parts (changer and tool body); the changer itself comes down over the ICD-04 plate at **(0, −120)**, in front of the columns (ICD-02 §2.10), with a Ø64 column up to H_w + 250 also kept free | PRS-DCK Q1 (PRS-MFR keeps it); ARM-INT Q1 |
+| Under the bar | bar underside at H_w + 22.7; the wafer paddle passes under it at ≤ H_w + 20.7 (ICD-03 §3.2) | PRS-DCK design R09 |
+| Connectors | 12-pin tool connector + separate 20-pin probe connector (ICD-02 §2.4) | owner decision 10 |
+| Mass | dock ≤ 500 g (bar 374 g in CAD) | PRS-DCK-R14 |
 
 ## 8.8 Bridge envelope
 | Item | Value | Source |
@@ -115,12 +128,14 @@ face on a bracket, and the R06 calc includes the face offset.
 | 1 | Measure the bought stage height (22 mm placeholder) and update z = 70.0 | PRS-CXY |
 | 2 | Chuck stack height: **closed**, 12.6 mm (PR #15) | PRS-CHK |
 | 3 | Bridge feet insert pattern on the granite, Y-symmetric thermal datum, riser for the 120 mm face: **closed** by PRS-MFR design rev. B (8 inserts at (±127.225 ± 10, ±82.55), pins on Y = 0; face = bridge-plate pad) | PRS-MFR |
-| 4 | Dock face height and tool lengths | PRS-DCK |
+| 4 | Dock face height and tool lengths: **closed** by PRS-DCK design (PR #28): bar on the column front faces, ball plane H_w + 40 (8.7) | PRS-DCK |
+| 6 | Coarse-stage guide: if the MGN9 add-on is needed, the interface plane moves 70.0 → 86.0 and H_w 240 → 256 (8.2) | PRS-CXY ([MCORE-83](https://plane.raybello.com/voltpak/browse/MCORE-83/)) |
 | 5 | Cell height check: camera top ≈ 907 mm above the bench (D7) vs SYS-001 1100 mm with the FFU | FRM-ENC |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | 8.1 optical axis on the deck at (790, 640) (ICD-01, ARM-INT Q2, PR #34); 8.2 conditional MGN9 heights; 8.4 cable recess + radial channel instead of the through-hole, plate ≥ Ø140 with a motor flat ([MCORE-118](https://plane.raybello.com/voltpak/browse/MCORE-118/)); 8.7 dock bar on the column front faces, Ø64 corridors, ball plane H_w + 40; open item 4 closed, 6 added ([MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | 8.4 fine-stage X half-width **77.43 ≤ 78 mm** recorded from the PRS-FST CAD (`00-program/requirements/calcs/icd08_fst_xwidth.py`), PRS-MFR 04-build entry condition 1 | agent:claude-prs-opt for PGM-REQ ([MCORE-121](https://plane.raybello.com/voltpak/browse/MCORE-121/)), PM under owner delegation |
 | 2026-12-14 | 8.6 PRS-OPT hole positions (centre H_w + 120, dowels on x = 0) sent to PRS-MFR; mass 1.5 kg and camera heat accepted | agent:claude-prs-opt ([MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/)), PM under owner delegation |
 | 2026-12-14 | 8.8 bridge envelope filled from PRS-MFR design rev. B; open item 3 closed | agent:claude-prs-mfr ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) |
