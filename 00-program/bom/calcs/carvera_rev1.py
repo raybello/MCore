@@ -73,6 +73,7 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "FST-BAS-M": 4, "FST-EEA-M": 2, "FST-TOP": 2, "UP-BB-M": 3, "UP-EE-M": 3, "UP-MH-M": 2, "UP-MM-M": 2,
     "MFR-102": 2, "MFR-108": 2, "MFR-202": 1, "MFR-203": 2, "MFR-204": 2, "MFR-205": 2,
     "OPT-BODY": 3, "OPT-BP": 2, "DCK-BAR": 3, "DCK-CUP": 2, "T1S-BPL": 2, "T1S-FRM": 2, "T1S-MOV": 2,
+    "ATC-M01": 2, "ATC-M02": 2, "ATC-M03": 2, "ATC-M04": 1, "ATC-M05": 1, "ATC-M06": 1, "ATC-TP": 1,
     "T1S-CRT": 2, "CHK-BOD": 2, "CHK-LOC": 2, "ARM-INT-P05": 2, "RIG-COL": 2, "RIG-BAS": 1, "EXH-BLK": 2,
     "FRM-BAS-P05": 1,
 }
@@ -83,7 +84,8 @@ TESTS = {
     2: "P2 Coarse XY: FW-MOT homing, hard stops, encoder read-out on the bench (stages LL-02 gate this)",
     3: "P3 Hotplate: heater PID, independent over-temperature cutoff (DR-10), cooling jets, lid (CUR-HOT)",
     4: "P4 Spin coater: BLDC speed loop + tach, chuck vacuum, lid interlock (CTS-SPN; shaft CTS-J01 from JLCPCB gates it)",
-    5: "P5 Arm hand-offs: teach pin (ARM-INT R04), station kinematic deck seats (PRS-MFR ICD-01)",
+    5: "P5 Arm hand-offs: tool changer + 6 tool plates (ARM-ATC), teach pin (ARM-INT R04), station kinematic deck "
+       "seats (PRS-MFR ICD-01)",
     6: "P6 Fine stage v1.0 metal parts (after the printed MVP works, PRS-FST-R08)",
     7: "P7 No control-system dependency (containment, covers)",
 }
@@ -94,6 +96,7 @@ PRIO = {
     **{f"CXY-M0{i}": 2 for i in range(1, 9)}, "CXY-M09": 2, "CXY-M10": 2,
     **{f"CUR-M0{i}": 3 for i in range(1, 8)},
     **{f"CTS-M{i:02d}": 4 for i in range(1, 12)},
+    **{k: 5 for k in ("ATC-M01", "ATC-M02", "ATC-M03", "ATC-M04", "ATC-M05", "ATC-M06", "ATC-TP")},
     "ARM-INT-P05": 5, "MFR-202": 5, "MFR-203": 5, "MFR-204": 5, "MFR-205": 5,
     "FST-BAS-M": 6, "FST-EEA-M": 6, "UP-BB-M": 6, "UP-EE-M": 6, "UP-MH-M": 6, "UP-MM-M": 6,
     "EXH-BLK": 7, "FRM-BAS-P05": 7,
@@ -307,6 +310,113 @@ def main() -> None:
     for k, (n, sv) in sorted(agg.items()):
         rho = dens.get(k, dens["al"])
         print(f"| {k} | {n} | {sv:.0f} | {sv * rho / 1000:.2f} |")
+    print()
+    capacity_section(out)
+
+# ---------------------------------------------------------------- C capacity against the gates
+# ASSUMPTIONS (owner availability, task brief 2026-12-14): the owner runs the Carvera about 6 h a day, 5 days a week;
+# machining starts 2026-12-22 (P1 stock ordered 2026-12-15, 7 d domestic lower bound, allowances.md); no machining on
+# 2026-12-24/25/31 and 2027-01-01 (ASSUMPTION: holiday days off).
+import datetime as _dt
+H_PER_DAY, START = 6.0, _dt.date(2026, 12, 22)
+HOLIDAYS = {_dt.date(2026, 12, 24), _dt.date(2026, 12, 25), _dt.date(2026, 12, 31), _dt.date(2027, 1, 1)}
+GATES = {"M1": _dt.date(2027, 1, 24), "M2": _dt.date(2027, 2, 21), "MV": _dt.date(2027, 3, 7),
+         "M3": _dt.date(2027, 3, 21)}
+GATE_OF_PRIO = {1: "M1", 2: "M1", 6: "M1", 3: "M2", 4: "M2", 5: "M3"}
+GATE_OF_PART = {"EXH-BLK": "M2", "FRM-BAS-P05": "M3"}   # P7: the owning unit's gate (units.yaml: WET-EXH M2, FRM-BAS M3)
+# JLCPCB CNC (route jlcpcb, fab-routes.yaml materials: 6061, aluminium, nylon-PA12, resin; no PP/PEEK/HDPE):
+JLC_ORDER = _dt.date(2026, 12, 18)    # ASSUMPTION: STEP + drawing per part sent within 3 working days
+JLC_LEAD = 15                         # days door to door: repo basis MFR-101 15 d, CTS-J01 12 d (bom.csv, UNVERIFIED)
+CNY_ORDER_BY = _dt.date(2027, 1, 15)  # plan.md 10.2 / R11: China orders for M2/M3 placed by 2027-01-15
+# Price ESTIMATE per piece (no JLCPCB listing read; JLCPCB says prices come from an upload quote with manual review,
+# https://jlccnc.com/help/article/cnc-machining-ordering-guidelines): $45 for stock < 200 cm3 (CTS-J01 basis $45),
+# $120 above (MFR-101 basis $120 each); both UNVERIFIED repo estimates.
+JLC_SMALL, JLC_LARGE, JLC_SPLIT_CM3 = 45.0, 120.0, 200.0
+NO_JLC = {"RIG-BAS", "RIG-COL"}        # rig parts: bought near-net, 2.6 h, no reason to send out
+
+
+def workdays_to_date(hours: float) -> _dt.date:
+    d, left = START, hours
+    while True:
+        if d.weekday() < 5 and d not in HOLIDAYS:
+            left -= H_PER_DAY
+            if left <= 1e-9:
+                return d
+        d += _dt.timedelta(days=1)
+
+
+def capacity(gate: _dt.date) -> float:
+    d, n = START, 0
+    while d <= gate:
+        n += d.weekday() < 5 and d not in HOLIDAYS
+        d += _dt.timedelta(days=1)
+    return n * H_PER_DAY
+
+
+def schedule(parts, moved):
+    """Carvera runs the batches in gate order (inside a batch: priority, then queue order). Returns per-gate rows."""
+    rows, cum = [], 0.0
+    for g in sorted(GATES, key=GATES.get):
+        hrs = sum(d["tq"] for d in parts if d["gate"] == g and d["pid"] not in moved) / 60.0
+        cum += hrs
+        fin = workdays_to_date(cum) if cum > 0 else START
+        rows.append((g, GATES[g], hrs, cum, capacity(GATES[g]), fin))
+    return rows
+
+
+def jlc_price(d):
+    sv = d["stock"][0] * d["stock"][1] * d["stock"][2] / 1000.0
+    return (JLC_SMALL if sv < JLC_SPLIT_CM3 else JLC_LARGE) * d["q"]
+
+
+def capacity_section(out):
+    parts = [d for d in out if d["pid"] not in OPTIONAL]
+    for d in parts:
+        d["gate"] = GATE_OF_PART.get(d["pid"]) or GATE_OF_PRIO[d["p"]]
+    print("## C · Capacity against the gates\n")
+    print(f"Assumptions: owner runs the Carvera **{H_PER_DAY:.0f} h/day, 5 days/week**; start {START} (P1 stock "
+          "ordered 2026-12-15, 7 d); no machining on 2026-12-24/25/31 and 2027-01-01. Batches in gate order. MV (2027-03-07) is the visual "
+          "mock-up freeze: no unit is released by it and no part is due at it (units.yaml), so it only marks time.\n")
+
+    def table(rows, title):
+        print(f"**{title}**\n")
+        print("| Gate | Date | Batch hours | Cumulative | Carvera capacity to the gate | Carvera finishes | Result |")
+        print("|---|---|---|---|---|---|---|")
+        for g, gd, hrs, cum, capa, fin in rows:
+            ok = "on time" if fin <= gd else f"**late {(fin - gd).days} d** (short {cum - capa:.0f} h)"
+            print(f"| {g} | {gd} | {hrs:.1f} | {cum:.1f} | {capa:.0f} | {fin} | {ok} |")
+        print()
+
+    base = schedule(parts, set())
+    table(base, "A. Everything on the Carvera")
+    # Split: for each late gate, move the biggest eligible aluminium parts of that batch to JLCPCB until it fits.
+    moved = set()
+    for g in sorted(GATES, key=GATES.get):
+        while True:
+            row = next(r for r in schedule(parts, moved) if r[0] == g)
+            if row[5] <= row[1]:
+                break
+            cand = [d for d in parts if d["gate"] == g and d["pid"] not in moved and d["pid"] not in NO_JLC
+                    and "6061" in d["mat"]]
+            if not cand:
+                break
+            moved.add(max(cand, key=lambda d: d["tq"])["pid"])
+    split = schedule(parts, moved)
+    table(split, "B. Recommended split: the parts below go to JLCPCB CNC")
+    arrive = JLC_ORDER + _dt.timedelta(days=JLC_LEAD)
+    print("| Part | Unit | Qty | Gate | Carvera hours saved | JLCPCB price ESTIMATE | Order by | Arrives (15 d) | CNY rule (order by 2027-01-15) |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    tot_h = tot_c = 0.0
+    for d in sorted((d for d in parts if d["pid"] in moved), key=lambda d: -d["tq"]):
+        c = jlc_price(d)
+        tot_h += d["tq"] / 60.0
+        tot_c += c
+        print(f"| {d['pid']} | {d['uid']} | {d['q']} | {d['gate']} | {d['tq'] / 60:.1f} | ${c:,.0f} | {JLC_ORDER} | "
+              f"{arrive} ({'before' if arrive <= GATES[d['gate']] else 'AFTER'} {d['gate']}) | "
+              f"{'met' if JLC_ORDER <= CNY_ORDER_BY else 'MISSED'} |")
+    print(f"| **Total** | | | | **{tot_h:.1f}** | **${tot_c:,.0f}** | | | |\n")
+    print(f"Carvera hours left: {sum(d['tq'] for d in parts if d['pid'] not in moved) / 60:.1f} of "
+          f"{sum(d['tq'] for d in parts) / 60:.1f}.\n")
 
 
 if __name__ == "__main__":
