@@ -1,9 +1,9 @@
 ---
 gate: 01-requirements
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: agent:claude-elc-pwr  # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
+date: 2026-12-14      # YYYY-MM-DD
+evidence: [platform/electronics/units/power-safety/01-requirements/requirements.md, 00-program/interfaces/ICD-09-power-safety-signals.md, platform/safety/units/hazard-analysis/02-design/interlocks.md, https://plane.raybello.com/voltpak/browse/MCORE-48/]  # repo paths or URLs proving each exit criterion
 ---
 # Gate 01-requirements · ELC-PWR
 
