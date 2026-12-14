@@ -10,6 +10,13 @@ dowel re-registration for two-sided parts).
 GFRP, so no PCB milling). Applied in `fab-routes.yaml` (7075 kept: aluminium alloys in general are allowed; nothing
 dropped) and in the survey below.
 
+> **Update 2026-12-14 (owner decision, Q4 accepted):** FST-BAS-M, DCK-BAR and MFR-108 go to **JLCPCB CNC**, order
+> by 2026-12-18 ([ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md)). The route change is in each unit's
+> build-stage `04-build/bom-changes.csv` (PRS-FST, PRS-DCK, PRS-MFR are at build), which `carvera_rev1.py` and
+> `allocations.py` read. The Carvera queue drops from **379.8 h to 242.2 h** and meets M1 (18 h slack), M2 and M3.
+> Cell cost +$278 (`cost-allocations.md`). JLC packages (STEP, drawing PDF, renders) are in each unit's
+> `04-build/jlcpcb/`.
+
 Calc: `calcs/carvera_rev1.py` → `calcs/carvera_rev1_results.md` (every row, every number). Rig CAD:
 `test-rig/cad/rig.py` → `test-rig/cad/step/` (STEP + `rig_report.md`). Rig BOM: `test-rig/bom.csv`.
 
@@ -28,13 +35,15 @@ Calc: `calcs/carvera_rev1.py` → `calcs/carvera_rev1_results.md` (every row, ev
   and scribe tool at their ICD-08 positions relative to the wafer, with the coarse stage left out (everything 70 mm
   lower). It takes the granite (LL-07) and the quote-blocked columns (LL-21) off the bring-up path for the fine stage,
   vision, dock and scribe force loop. Rig-only parts: **2.6 machine hours, $156** (program equipment).
-* **Queue:** 380 machine + setup hours for every Carvera part of one cell plus the rig at the assumed cutting rate
-  (± 50 %, calibrate on the first parts). P1 (rig + the station parts it carries) is **116 h**; P2 coarse XY 24 h;
-  P3 hotplate 23 h; P4 spin coater 77 h; P5 arm hand-off parts 34 h (incl. the ARM-ATC changer and 6 tool plates,
-  all Carvera 6061 since PR #58); P6 fine-stage v1.0 metal 99 h; P7 6.7 h.
+* **Queue (after the JLCPCB route change):** 242 machine + setup hours for every Carvera part of one cell plus the
+  rig at the assumed cutting rate (± 50 %, calibrate on the first parts). P1 (rig + the station parts it carries) is
+  **57 h**; P2 coarse XY 24 h; P3 hotplate 23 h; P4 spin coater 77 h; P5 arm hand-off parts 34 h (incl. the ARM-ATC
+  changer and 6 tool plates, all Carvera 6061 since PR #58); P6 fine-stage v1.0 metal 21 h; P7 6.7 h. Before the
+  change it was 380 h (P1 116 h, P6 99 h).
 * **One Carvera cannot keep up** (section 6a): at 6 h/day, 5 days/week the M1 batch alone needs 240 h against 120 h
-  of machine time before 2027-01-24. **Recommended split:** send FST-BAS-M, DCK-BAR and MFR-108 (138 h) to JLCPCB CNC
-  (≈ $360 ESTIMATE, order by 2026-12-18, arrive ≈ 2027-01-02); the Carvera keeps 242 h and meets M1, M2 and M3.
+  of machine time before 2027-01-24. **Split (owner-accepted 2026-12-14):** FST-BAS-M, DCK-BAR and MFR-108 (138 h) go
+  to JLCPCB CNC (≈ $360 ESTIMATE, order by 2026-12-18, arrive ≈ 2027-01-02, ORD-018); the Carvera keeps 242 h and
+  meets M1, M2 and M3.
 * **Honest limits** (section 5): H7 bores and the dock's 4.00 −0.01 grooves need a reamer or a test coupon; flatness
   ≤ 0.02 mm needs a tram check or lapping; CUR-M05 (123 mm posts) cannot be end-tapped inside 130 mm of Z.
 
@@ -141,18 +150,18 @@ Full per-part table: `calcs/carvera_rev1_results.md` section Q. Hours = machine 
 
 | # | Priority / unblocks | Parts (in order) | Hours |
 |---|---|---|---|
-| 1 | **P1 PRS bench rig**: fine-stage loop under the microscope, vision, chuck, dock, scribe force loop | RIG-BAS, RIG-COL × 2, MFR-102 × 4, MFR-108, FST-TOP, CHK-BOD, CHK-LOC × 6, OPT-BP, OPT-BODY, DCK-CUP, DCK-BAR, T1S-BPL, T1S-FRM, T1S-MOV, T1S-CLF/CLM × 2 each, T1S-CRT × 5, T1S-SBK | 116.4 |
+| 1 | **P1 PRS bench rig**: fine-stage loop under the microscope, vision, chuck, dock, scribe force loop | RIG-BAS, RIG-COL × 2, MFR-102 × 4, FST-TOP, CHK-BOD, CHK-LOC × 6, OPT-BP, OPT-BODY, DCK-CUP, T1S-BPL, T1S-FRM, T1S-MOV, T1S-CLF/CLM × 2 each, T1S-CRT × 5, T1S-SBK (MFR-108 and DCK-BAR from JLCPCB, ORD-018) | 57.2 |
 | 2 | **P2 coarse XY** firmware bring-up (gated by LL-02 / the PBC call; CXY-M01 not before stage receipt inspection, bom note) | CXY-M01 … M08 (M09/M10 only with the MGN add-on, +3.4 h) | 24.0 |
 | 3 | **P3 hotplate**: heater PID, independent over-temperature cutoff (DR-10), cooling jets, lid | CUR-M01 … M07 (M05 per section 5) | 22.5 |
 | 4 | **P4 spin coater**: BLDC speed loop + tach, chuck vacuum, lid interlock (CTS-J01 shaft from JLCPCB gates it) | CTS-M01 … M11 (bowl M06 26 h and lid M07 17 h dominate) | 77.1 |
 | 5 | **P5 arm hand-offs**: tool changer (ARM-ATC, PR #58), teach pin (ARM-INT R04), station kinematic deck seats | ATC-M01/M02/M03/M06, ATC-M04 × 3, ATC-M05, ATC-TP × 6, ARM-INT-P05, MFR-202 × 3, MFR-203/204/205 | 34.0 |
-| 6 | **P6 fine stage v1.0** metal (after the printed MVP works, PRS-FST-R08) | FST-BAS-M, FST-EEA-M, UP-BB/EE/MH/MM-M | 99.2 |
+| 6 | **P6 fine stage v1.0** metal (after the printed MVP works, PRS-FST-R08) | FST-EEA-M, UP-BB/EE/MH/MM-M (FST-BAS-M from JLCPCB, ORD-018) | 20.8 |
 | 7 | **P7** no control dependency | FRM-BAS-P05 (A), EXH-BLK × 16 | 6.7 |
-| | **Total** (options excluded) | | **379.8** |
+| | **Total** (options excluded) | | **242.2** (379.8 before the route change) |
 
-Inside P1, mill the cheap rig parts first (2.6 h) so the bridge plate and dock can be fitted as soon as they are cut;
-DCK-BAR (38 h from the 38.1 × 76.2 bar) and MFR-108 (21 h) are the long jobs, so start one of them on day 1 and run the
-small parts between. The safety interlocks (ELC-PWR, FRM-ENC) need no Carvera part: their boxes are printed and their
+Inside P1, mill the cheap rig parts first (2.6 h); the bridge plate (MFR-108) and the dock bar (DCK-BAR) arrive from
+JLCPCB about 2027-01-02 and are fitted to the rig then. The longest P1 jobs left on the Carvera are OPT-BODY (18 h)
+and OPT-BP (12 h). The safety interlocks (ELC-PWR, FRM-ENC) need no Carvera part: their boxes are printed and their
 switches are COTS.
 
 ## 6a. Capacity: one Carvera against the gates
@@ -193,7 +202,7 @@ UNVERIFIED. The units already carry stock for these parts (MFR-108 $45, DCK-BAR 
 FST-BAS-M in the $60 PRS-FST allocation), so the extra spend is roughly **$360 − $100 ≈ $260**, prototype only, not
 yet in `cost-allocations.md` (the unit BOMs are at build; it goes in with the route change once quoted).
 
-**Recommended split:**
+**Recommended split (owner-accepted 2026-12-14; order draft [ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md)):**
 1. **JLCPCB:** FST-BAS-M, DCK-BAR, MFR-108. Upload the STEP files with drawings by 2026-12-18. On DCK-BAR, call out
    the 4.00 −0.01 groove width; JLCPCB confirms it in manual review, which also removes the Carvera's weakest
    tolerance (section 5). MFR-108 arrives in time for the rig.
@@ -208,13 +217,13 @@ yet in `cost-allocations.md` (the unit BOMs are at build; it goes in with the ro
 
 | Material | Pieces | Stock volume | Mass | Cost basis (existing lines, no new prices) |
 |---|---|---|---|---|
-| 6061 aluminium plate/bar/round | 85 | 11 579 cm³ | 31.3 kg | per-part stock in PRS-CXY ($68), PRS-MFR (MFR-102/108/202–205, $91), PRS-OPT ($25) bom.csv; allocations for PRS-FST ($60 incl. small parts), PRS-CHK ($32), PRS-DCK ($28), PRS-T1S ($30), ARM-INT-P05 ($5); ARM-ATC ATC-STK ($30: Ø63.5 round + 6.35 plate); CTS-STK $120 and CUR-STK $70 (mixed); rig $136 |
+| 6061 aluminium plate/bar/round | 82 | 8 209 cm³ | 22.2 kg | per-part stock in PRS-CXY ($68), PRS-MFR (MFR-102/108/202–205, $91), PRS-OPT ($25) bom.csv; allocations for PRS-FST ($60 incl. small parts), PRS-CHK ($32), PRS-DCK ($28), PRS-T1S ($30), ARM-INT-P05 ($5); ARM-ATC ATC-STK ($30: Ø63.5 round + 6.35 plate); CTS-STK $120 and CUR-STK $70 (mixed); rig $136 |
 | PP block | 3 | 2 647 cm³ | 2.4 kg | in CTS-STK (160 × 160 × 60 + 160 × 160 × 45) |
 | HDPE | 18 | 685 cm³ | 0.65 kg | CTS-STK (tray), WET-EXH EXH-BLK allocation $10, FRM-BAS-P05 offcut |
 | PEEK rod/plate | 13 | 121 cm³ | 0.16 kg | CTS-STK (Ø65 rod), CUR-STK (Ø12.7 rod), PRS-CHK allocation |
 
 Buy for P1 first: 6061 plate 11.75 × 7.75 × 0.5 in (RIG-BAS), 1.75 × 4 in 6061 bar 2 × 285 mm (RIG-COL), 3 × 2 × 1/2 in
-angle 4 × 44.45 mm (MFR-102), 1 in plate 293 × 153 (MFR-108), 1.5 × 3 in bar 265 mm (DCK-BAR), 1/2 in plate 100 × 100
+angle 4 × 44.45 mm (MFR-102), 1/2 in plate 100 × 100
 (CHK-BOD) and 65 × 65 (FST-TOP), 6 mm PEEK offcut (CHK-LOC), small 6061 blocks for OPT-BODY (95 × 60 × 75),
 OPT-BP (95 × 25 × 125) and the T1S parts.
 
@@ -229,6 +238,7 @@ the current stage folder). Changes go to each unit as Plane intakes:
 | CUR-HOT ([MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/)) | CUR-M05: end facing/tapping does not fit 130 mm Z; rod cut + hand tap; CUR-M01/M02 reamer and tram | [MCORE-177](https://plane.raybello.com/voltpak/browse/MCORE-177/) |
 | CTS-SPN ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) | CTS-M03 bores and CTS-M01 L1/L2: reamer finish (section 5) | [MCORE-178](https://plane.raybello.com/voltpak/browse/MCORE-178/) |
 | PRS-MFR ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) and PRS siblings | mill MFR-102/108 first and use them on the bench rig; DCK-BAR groove coupon; CXY-M03 tram check | [MCORE-179](https://plane.raybello.com/voltpak/browse/MCORE-179/) |
+| PRS-FST, PRS-DCK, PRS-MFR ([MCORE-24](https://plane.raybello.com/voltpak/browse/MCORE-24/), [MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/), [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) | **Done (2026-12-14, owner decision):** FST-BAS-M, DCK-BAR, MFR-108 mill-carvera → jlcpcb in each unit's `04-build/bom-changes.csv` and build plan; JLC packages in `04-build/jlcpcb/`; order [ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md) | noted on [MCORE-179](https://plane.raybello.com/voltpak/browse/MCORE-179/) |
 
 Done in this PR: `fab-routes.yaml` materials (owner rule), AGENTS.md 3b (Carvera-first rule for rev-1 designs, every
 design lists its Carvera parts), the unit design template, the rig (CAD, BOM, renders), the cost model
@@ -241,4 +251,4 @@ design lists its Carvera parts), the unit design template, the rig (CAD, BOM, re
 | Q1 | Build the PRS bench rig (2.6 h, $156) and run P1 first? | **Recommended by the Project Manager (2026-12-14).** The $156 purchase is the owner's: a `[YOU]` owner-action item is raised when the build starts. |
 | Q2 | Time the first parts (RIG-BAS, MFR-102) to calibrate the cutting rate | **Accepted (2026-12-14).** The queue and section 6a are re-run with the measured rate. |
 | Q3 | Keep MFR-101 on JLCPCB/SendCutSend (decision 22)? | **Accepted (2026-12-14).** |
-| Q4 | Send FST-BAS-M, DCK-BAR and MFR-108 to JLCPCB CNC (≈ $360 ESTIMATE, order by 2026-12-18)? | Open, owner (spend). Recommendation: yes. Without it, one Carvera misses M1 by about 26 days (section 6a). |
+| Q4 | Send FST-BAS-M, DCK-BAR and MFR-108 to JLCPCB CNC (≈ $360 ESTIMATE, order by 2026-12-18)? | **Accepted by the owner (2026-12-14).** Order draft [ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md); the owner places it. Cell cost +$278. |
