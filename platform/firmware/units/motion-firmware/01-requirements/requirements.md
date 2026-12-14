@@ -64,10 +64,10 @@ Raised in the PR and on Plane (MCORE-52); the ones that touch another unit go to
 
 | # | Question | Options | Recommendation | Blocks |
 |---|---|---|---|---|
-| Q1 | Rev A (v4) has no enable input; GPIO26 is free on the Pico header but not routed. R05 on Rev A needs a wire from the safety chain. | (a) small opto adapter from the 24 V safety-OK to Pico GPIO26, firmware forces STBY low; (b) accept that on Rev A only the VM cut by the safety relay (ELC-MCB-R10) protects, and test R05 on Rev B only | (a) for M1–M3 benches, (b) is the fallback | R05 test on Rev A |
-| Q2 | Coarse-axis control: the ballscrew sits between the motor and the linear encoder, so upstream single-loop commutation from the carriage encoder breaks if backlash > 5 µm (90° electrical) | (a) dual loop: open-loop field + linear-encoder outer loop; (b) upstream single loop (needs a preloaded nut, < 5 µm backlash) | (a), design §3.2 | R02, R11 |
-| Q3 | ICD-06 proposed M100/M101/M110/M111/M120/M121; this design also needs M122–M126 | accept the table in design §4.4 into ICD-06 (PGM-REQ PR) | accept | R16 |
-| Q4 | Fork method | (a) vendored copy of `firmware/MotionControllerRP` at `552f773` + `UPSTREAM.md` + scripted re-sync; (b) `git subtree` of the whole upstream repo (71 MB incl. CAD) | (a) | build stage |
+| Q1 | Rev A (v4) has no enable input; GPIO26 is free on the Pico header but not routed. R05 on Rev A needs a wire from the safety chain. | (a) small opto adapter from the 24 V safety-OK to Pico GPIO26, firmware forces STBY low; (b) accept that on Rev A only the VM cut by the safety relay (ELC-MCB-R10) protects, and test R05 on Rev B only | **Owner 2026-12-13: (a) adapter** | R05 test on Rev A |
+| Q2 | Coarse-axis control: the ballscrew sits between the motor and the linear encoder, so upstream single-loop commutation from the carriage encoder breaks if backlash > 5 µm (90° electrical) | (a) dual loop: open-loop field + linear-encoder outer loop; (b) upstream single loop (needs a preloaded nut, < 5 µm backlash) | **Owner 2026-12-13: (a) dual loop** | R02, R11 |
+| Q3 | ICD-06 proposed M100/M101/M110/M111/M120/M121; this design also needs M122–M126 | accept the table in design §4.4 into ICD-06 (PGM-REQ PR) | **Owner 2026-12-13: accepted into ICD-06** | R16 |
+| Q4 | Fork method | (a) vendored copy of `firmware/MotionControllerRP` at `552f773` + `UPSTREAM.md` + scripted re-sync; (b) `git subtree` of the whole upstream repo (71 MB incl. CAD) | **Owner 2026-12-13: (a) vendored copy** | build stage |
 
 Resolved in this stage: ICD-06 open item 06-1 (feed units) — upstream feed `F` is **mm/s** and `R` rad/s
 (motion profile time base in seconds, `path_segment.cpp`; default 10 mm/s, robot.cpp:54); board B defines
