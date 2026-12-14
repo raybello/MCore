@@ -1,0 +1,27 @@
+PRS-CHK CAD (chuck frame: origin on axis in the fine-stage seat plane, z = 227.4 mm above granite)
+pin centre spacing 6.364 mm, pin centre z 3.682, chuck underside z 2.182, seat top Z_s 12.075, top-plate ceiling 9.075, wafer top 12.600 -> H_w = 240.0 mm above granite
+locator arm top 10.575, locator land top 12.675, locator top 15.675 (3.075 above the wafer top)
+disc bottom z 0.682 -> gap to the flush magnet 0.682 mm (shim to 0.5)
+wafer flat at y = 47.29 mm (+Y)
+CHK-BOD body       valid=True bbox   81.0 x   87.9 x  9.89 mm  volume  28.36 cm3 x1  mass  76.6 g (6061)
+CHK-LOC locator    valid=True bbox    7.5 x    7.1 x  5.10 mm  volume   0.09 cm3 x4  mass   0.5 g (PEEK)
+vee pins x6 4.0 g, preload disc 1.8 g (steel); barb, screws: see calcs (datasheet/estimate)
+modelled mass (body + locators + pins + disc) 82.8 g
+assembly bbox x -40.48..40.48, y -41.25..46.61, z 2.182..15.675
+body centre of mass (-0.21, 0.10, 8.35) mm
+interference checks (mm3, 0 = clear):
+   body x FST-TOP                                       0.0000
+   body x balls                                         0.0000
+   pins x FST-TOP                                       0.0000
+   disc x FST-TOP                                       0.0000
+   barb x FST-TOP                                       0.0000
+   body x pins (pressed, expect 0)                      0.0000
+   wafer x locators                                     0.0000
+   wafer x body                                         0.0000
+   all chuck parts x paddle footprint (±1.5 mm)         0.0000
+ball-to-pin axis distance error 0.000 um (0 = tangent at 45°)
+   locator az  55.0: max |x| 33.89 (tine edge 43 - 1.5 = 41.5), min y  39.48 (root -44 + 1.5 = -42.5)
+   locator az 125.0: max |x| 33.89 (tine edge 43 - 1.5 = 41.5), min y  39.48 (root -44 + 1.5 = -42.5)
+   locator az 225.6: max |x| 40.48 (tine edge 43 - 1.5 = 41.5), min y -41.25 (root -44 + 1.5 = -42.5)
+   locator az 314.4: max |x| 40.48 (tine edge 43 - 1.5 = 41.5), min y -41.25 (root -44 + 1.5 = -42.5)
+wrote CHK-BOD_chuck-body.step, CHK-LOC_locator.step (at azimuth 0), PRS-CHK_assembly.step

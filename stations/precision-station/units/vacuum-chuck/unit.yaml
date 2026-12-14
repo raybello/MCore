@@ -3,7 +3,17 @@ name: 4-inch vacuum chuck + wafer nest
 plane: MCORE-25
 kind: hardware
 gate: M1
-stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+stage: build
+owner: agent:claude-prs-chk
+depends_on:
+- PRS-FST
+- PRS-CXY
+- PRS-MFR
+- PRS-OPT
+- ARM-WEE
+- ARM-INT
+- ELC-IOB
+- SW-VIS
+fab_routes:
+- mill-carvera
+- cots

@@ -1,0 +1,107 @@
+
+=== A. Stack heights and vee geometry (R06, R07) ===
+  pin centre spacing for 45° contact                                      6.364 mm     2 (Rb + Rp) sin 45°
+  pin centre height above the seat plane                                  3.682 mm     
+  chuck underside (= pin bottoms, pins flush)                             2.182 mm     gap to FST-TOP top face
+  ball top / slot ceiling (pin top)                               3.500 / 5.182 mm     clearance 1.68 mm
+  ball-pin contact height                                                 2.621 mm     
+  seat top Z_s (wafer underside)                                         12.075 mm     12.6 - 0.525
+  chuck thickness underside -> seat top                                   9.893 mm     
+  H_w above the granite                                                   240.0 mm     ICD-08 8.2 = 240 ± 6
+  H_w change over wafer thickness 500-550 µm                             ±0.025 mm     fine-stage Z absorbs (R07 note)
+  preload disc bottom (Ø12 x 2 in a 0.5 mm counterbore)                   0.682 mm     set to 0.5 with 0.1/0.2 mm shims
+
+=== B. Mass budget (R02 ≤ 90 g) and fine-stage payload (PRS-FST-R04 ≤ 150 g) ===
+  CHK-BOD 6061 body (CAD 28.36 cm3)                                        76.6 g      chk_cad_output.txt
+  CHK-LOC PEEK locators x4 (CAD)                                            0.5 g      chk_cad_output.txt
+  vee pins Ø3x12 x6 (CAD)                                                   4.0 g      chk_cad_output.txt
+  preload disc Ø12x2 steel (CAD)                                            1.8 g      chk_cad_output.txt
+  M3x5 FHCS for the disc, A2                                                0.4 g      estimate (M3x5 FHCS ≈ 0.35 g)
+  M3x6 SHCS x4 for the locators, A2                                         2.4 g      estimate (M3x6 SHCS ≈ 0.55 g)
+  M5 barb for 4/2.5 tube incl. seal, brass                                  3.0 g      estimate; UNVERIFIED until the part is chosen (≈ 2-3 g typical)
+  chuck total (R02)                                                        88.7 g      ≤ 90 g: PASS, margin 1.3 g
+  wafer (Ø100 x 0.525 Si)                                                   9.6 g      ICD-03 9.6 g
+  payload on the fine stage (chuck + wafer + tube end)                    101.3 g      ≤ 150 g (PRS-FST-R04): PASS
+
+=== C. Vacuum hold-down, slip, wafer deflection, field support (R01, R04, R11) ===
+  groove area (4 rings + 1 radial, 1.6 wide)                                998 mm2    
+  clamp force, grooves only (lower bound)                                  59.9 N      at 60 kPa
+  clamp force, area inside the outer groove (upper bound)                 269.3 N      
+  slip force (µ 0.15, grooves only)                                         9.0 N      vs 200 mN tool load: margin 45x
+  wafer sag into a 1.6 mm groove at 60 kPa                                 0.60 nm     negligible vs 5 µm flatness
+  wafer overhang (10 mm) sag under gravity                                0.009 µm     outside the fields
+  patterning field corner radius                                          35.36 mm     SYS-003
+  placement field corner radius                                           35.36 mm     SYS-003, D1
+  outer groove inner edge / sealed radius / seat radius          36.2 / 37.8 / 40.0 mm     R11 PASS: both fields inside the outer groove (sealed, supported)
+  outer seal land width                                                     2.2 mm     r 37.8 -> 40
+  tool point load 100 mN over a 1.6 mm groove (if ever on one)              3.4 nm     simply supported strip, upper bound
+
+=== D. Vacuum timing, wafer-present sensing, release (R04, R10) ===
+  wafer absent: sensor reading, restrictor Ø0.3                            -0.3 kPa(g) wafer present: -70 kPa(g) -> discrimination 70 kPa (R10 ≥ 30)
+  wafer absent: sensor reading, restrictor Ø0.5                            -1.3 kPa(g) wafer present: -70 kPa(g) -> discrimination 69 kPa (R10 ≥ 30)
+  no restrictor: sensor reads the header, so discrimination                 ≈ 0 kPa    pump holds the header -> restrictor needed
+  open-chuck leak flow (Ø0.3 restrictor)                                   0.50 l/min  air at 20 °C; load on the shared pump
+  line volume (tube + grooves + port)                                      5.61 cm3    
+  time to 60 kPa hold-down after V1 opens                                  0.61 s      R10 ≤ 2 s: PASS
+  release: line from -70 to -0.1 kPa(g) via the valve exhaust             0.087 s      R10 ≤ 0.5 s: PASS (tube drop ignored: see next row)
+  tube pressure drop at the peak vent flow                                  1.1 kPa    small vs 70 kPa -> exhaust orifice dominates
+  same if venting went back through the Ø0.3 restrictor                    0.62 s      -> restrictor on the pump side of V1, not between V1 and the chuck
+  residual 0.1 kPa x groove area vs wafer weight                       100 / 94 mN     release threshold used above
+
+=== E. Kinematic seat: preload, contact stress, slip, lift-off (R06) ===
+  preload: magnet + chuck + wafer weight                                   8.96 N      weight 0.96 N
+  normal force per contact (6 contacts at 45°)                            2.113 N      
+  Hertz peak pressure, 52100 ball on hardened pin                          1220 MPa    allow ~2500 MPa static (hardened steel)
+  Hertz approach per contact                                              0.478 µm     
+  lateral force to start sliding up a vee (µ 0.15)                         6.63 N      vs 0.2 N tool load: margin 33x
+  vacuum spiral force at 6 mm stroke (PRS-FST R09)                        0.042 N      vs lift-off 8.96 N
+  re-seat repeatability                                                     ≪ 1 µm     three-groove coupling, Slocum, Prec. Eng. 14(2) 1992; R06 asks ≤ 5 µm (test)
+
+=== F. Stiffness at the field (R09 ≤ 0.125 µm vertical, ≤ 0.05 µm lateral per 100 mN) ===
+  contact normal stiffness k_n                                             6637 N/mm   
+  seat: worst vertical at field corner r 35.4, 100 mN down               0.0365 µm     
+  seat: worst lateral at the wafer top, 100 mN in-plane                  0.0273 µm     includes tilt about the contact plane
+  body: top-plate strip cantilever r 20 -> 35.4 (lower-bound stiffness)         0.0393 µm     
+  total vertical (seat + body)                                            0.076 µm     R09 ≤ 0.125: PASS
+  total lateral                                                          0.0273 µm     R09 ≤ 0.05: PASS
+  lateral with magnet preload 4 N (k_n ∝ F^1/3)                          0.0333 µm     8 N = baseline (owner decision); 4 N = PRS-FST's original figure
+  lateral with magnet preload 8 N (k_n ∝ F^1/3)                          0.0273 µm     8 N = baseline (owner decision); 4 N = PRS-FST's original figure
+  at 1.0 N placement force (PRS-T4N-R03), vertical                         0.76 µm     absorbed by the 3-5 mm nozzle compliance
+
+=== G. Thermal (R12) ===
+  fixed point                                                              axis        intersection of the 3 radial vee axes (Maxwell coupling)
+  radial growth at the field corner r 35.4 per K                           0.84 µm/K   symmetric about the axis; Si 2.6e-6 -> wafer slips or follows, SW-VIS re-registers
+  lateral motion at the field centre per K                                    0 µm/K   by symmetry
+  vertical growth, contact plane -> wafer top per K                        0.24 µm/K   autofocus (PRS-OPT-R05)
+  SYS-013 band ±0.5 °C -> field corner                                    ±0.42 µm     within SYS-006 ±5 µm only with fiducial re-registration
+
+=== H. Edge cage: location band and capture (R03, R08) ===
+  angular gaps between locators                                  70.0, 100.6, 88.8, 100.6 deg    all < 180° -> the wafer is caged
+  location band, wafer Ø100.0 (nominal)                                    0.47 mm     radial clearance 0.30 mm
+  location band, wafer Ø99.5 (min (SEMI M1 100 ± 0.5, UNVERIFIED))           0.86 mm     radial clearance 0.55 mm
+  location band, wafer Ø100.5 (max)                                        0.08 mm     radial clearance 0.05 mm
+  capture: wafer edge may land up to r (chamfer top edge)                  53.3 mm     
+  capture range for the largest wafer (Ø100.5)                             3.05 mm     R03 ±1.5: PASS
+  chamfer slope 45°: slides if µ < tan 45° = 1                   PEEK/Si µ ≈ 0.3        PEEK on steel/Si 0.2-0.4 (Victrex data), ASSUMED
+  locator top above the wafer top (R13 ≤ 3.5)                             3.075 mm     
+  paddle footprint clearance (CAD)                                0 mm3 overlap        chk_cad_output.txt, ±1.5 mm paddle error included
+
+=== I. Fiducial reach and rotation resolution (R05) ===
+  chuck point reachable by the camera, coarse only (diagonal)              35.4 mm     radius on the diagonal
+  same with full fine-stage deflection                                     39.6 mm     the Ø80 rim (r 37-40) is reachable only here, on the diagonals
+  along X or Y (coarse / coarse+fine)                                   25 / 28 mm     
+  fiducials at (±23.3, ±23.3), r                                          32.95 mm     inside ±25 with 1.7 mm margin, on the r 28.8-35.2 land
+  fiducial separation                                                      65.9 mm     
+  rotation noise from 20 nm tracking (PRS-OPT-R07)                         0.43 µrad   vs 50 µrad (PRS-OPT-R06)
+
+=== J. Flat position vs flat length (R03, Q3) ===
+  flat length 30.0 mm -> flat to centre                                   47.70 mm     SEMI M1 range 30-35 UNVERIFIED (paywalled)
+  flat length 32.5 mm -> flat to centre                                   47.29 mm     SEMI M1 range 30-35 UNVERIFIED (paywalled)
+  flat length 35.0 mm -> flat to centre                                   46.84 mm     SEMI M1 range 30-35 UNVERIFIED (paywalled)
+  fixed flat fence: wafer centre uncertainty from the flat alone           0.86 mm     and no force pushes the flat onto a fence
+  flat half-angle (32.5 / 35 mm)                                    19.0 / 20.5 deg    nearest +Y locator at 35° from +Y minus half-width 3.4° -> 31.6°: flat never meets a locator
+
+=== K. Lapping and engraving (R01, R05) ===
+  lapping stock removal planned                                            ≤ 10 µm     9 µm then 3 µm film on float glass, ASSUMED process (04-build)
+  engraving depth / line width (30° V-bit, 0.1 mm tip)               50 / 0.127 µm / mm survives the lap; ≈ 370 px wide at 0.345 µm/px
+  cross arms ±1 mm vs FOV 0.85 x 0.7 mm                          centre in view        both arms cross the frame; edges give sub-pixel lines
