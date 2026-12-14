@@ -22,7 +22,7 @@ from the operator), Z up. H_w = 240.0 mm (wafer surface, ICD-08 8.2).
 | ICD-08 8.6 rule: Y fixed point and thermal centre in Y = 0 | dowels in the front foot angles (y = −82.55) | columns centred on Y = 0, pins under the column ends on Y = 0 |
 | ADR-0017 MFR-1, ICD-08 8.3 | stage base plate MFR-107 | **deleted**; PRS-CXY base plate sits on the granite |
 | R01 12 × 12 × 2 in | 300 × 300 × 50 | 304.8 × 304.8 × 50.8 |
-| R07 ≤ 30 kg unit alone (decision 23) | 24.30 kg of 25 | 28.83 kg of 30; loaded station 34.73 kg ≤ 35 (ICD-01) |
+| R07 ≤ 30 kg unit alone (decision 23) | 24.30 kg of 25 | 28.83 kg of 30; loaded station 34.74 kg ≤ 35 (ICD-01) |
 | R09 at the new height | f1 223–299 Hz | 1 × 4 in columns give ~100 Hz → 1.75 × 4 in columns, 3-row plate joint: f1 196–210 Hz (section 3, R09) |
 | R02 isolators for the new load | part number open | Sorbothane 0510120-70-10 from the vendor load table |
 
@@ -132,7 +132,7 @@ placement tolerance. Frame share **0.040 µm/°C**; listed loop terms **0.70 µm
 ### PRS-MFR-R07 — Deck interface, mass ≤ 30 kg
 3-point kinematic mount (cone/vee/flat) on the ICD-01 grid. Unit **28.83 kg** (margin 1.17): granite 14.58,
 columns 9.11, plate 2.14, angles 0.70, tray 1.52, rest 0.79 (CAD masses agree within 0.06 kg, parts_report.md).
-**Loaded station 34.73 kg ≤ 35 (ICD-01 §1.3)** and ≤ 35.1 (FRM-BAS C4b): margin 0.27 kg, with the PRS-CXY stages at
+**Loaded station 34.74 kg ≤ 35 (ICD-01 §1.3)** and ≤ 35.1 (FRM-BAS C4b): margin 0.26 kg, with the PRS-CXY stages at
 the high end of their estimate because the PBC mass is unpublished (flagged). Calc: `calcs/budgets_results.md`.
 
 ### PRS-MFR-R08 — Modularity, 50 and 100 mm stages
@@ -175,7 +175,7 @@ centre in Y = 0 (pins and columns, section 2.2). All referenced to the optical a
 ## 4. Interfaces (ICD references)
 | ICD | Content from this unit |
 |---|---|
-| ICD-01 station ↔ deck | 3 seats at local (−130, −120) cone, (130, −120) vee, (0, 140) flat; unit 28.83 kg, loaded station 34.73 kg ≤ 35 (§1.3 row updated in this PR); PRS height above the deck 719 mm (camera top). |
+| ICD-01 station ↔ deck | 3 seats at local (−130, −120) cone, (130, −120) vee, (0, 140) flat; unit 28.83 kg, loaded station 34.74 kg ≤ 35 (§1.3 row updated in this PR); PRS height above the deck 719 mm (camera top). |
 | ICD-02 / ICD-08 8.7 dock | column front faces per PR #28; ICD-08 8.7 text update is [MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/) (PGM-REQ). |
 | ICD-07 utilities | none; passive unit. Cables and vacuum pass between the columns. |
 | ICD-08 | 8.3 granite ↔ CXY (adopted), 8.6 face (adopted), 8.8 envelope and 8.9-3 (updated in this PR). |
@@ -215,7 +215,7 @@ the M1 60-min drift log; R01/R03/R07/R08/R10/R11/R12 inspection against CAD and 
 | 2 | f1 196 Hz at the 310 mm setting (model) | R09 | only needed beyond the ICD-08 stack tolerance; review Q1 |
 | 3 | PRS-FST envelope Ø170 swept ±25 mm in X reaches |x| = 108.1 > 105 (column inner faces), z 70–227 | collision | review Q4: PRS-FST keeps its widest parts off ±X; span stays 210 |
 | 4 | Outer foot inserts 15.2 mm from the granite edge; vendor installation unknown | R05 | review Q6 (McMaster question, owner action track) |
-| 5 | Loaded station margin 0.27 kg to 35 kg; PBC stage mass unpublished | ICD-01, C4b | weigh the stages on receipt; review Q7 |
+| 5 | Loaded station margin 0.26 kg to 35 kg; PBC stage mass unpublished | ICD-01, C4b | weigh the stages on receipt; review Q7 |
 | 6 | Isolator f_n near the 8 Hz lower bound | R02 | vendor calculator (review Q3); tap test; 0510130-70-10 is the softer/taller alternative, a stiffer one is a 1.00 in hemisphere at 70 duro if the load drops |
 | 7 | Column quotes, JLCPCB vs SendCutSend | cost | owner action track |
 | 8 | PRS height 719 mm above the deck: 185 mm left under SYS-001 for the roof and FFU | SYS-001 | FRM-ENC check (ICD-08 8.9-5) |

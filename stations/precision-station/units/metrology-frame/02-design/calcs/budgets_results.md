@@ -27,17 +27,17 @@ The stage base plate MFR-107 of v1.0 is deleted (ADR-0017 MFR-1, ICD-08 8.3): th
 | PRS-FST fine stage (fst_calcs H) | 1.43 |
 | PRS-CHK chuck (R02 budget) | 0.09 |
 | wafer | 0.01 |
-| PRS-CXY made parts (parts.json) | 1.23 |
+| PRS-CXY made parts (parts.json) | 1.24 |
 | PRS-CXY 2 stages + cables + fasteners (high end, PBC mass not published: ASSUMPTION) | 1.22 |
 | PRS-DCK dock (PR #28 CAD) | 0.42 |
 | heaviest tool in the dock (ICD-02 2.3) | 0.25 |
-| **Loaded PRS station** | **34.73** (≤ 35 → PASS, margin 0.27; FRM-BAS C4b 35.1 → PASS) |
+| **Loaded PRS station** | **34.74** (≤ 35 → PASS, margin 0.26; FRM-BAS C4b 35.1 → PASS) |
 
-Without a tool in the dock: 34.48 kg. The PRS-CXY stage line is the high end of the PRS-CXY estimate because the PBC stage mass is not published (ORD-002 waits on the owner's call): weigh on receipt.
+Without a tool in the dock: 34.49 kg. The PRS-CXY stage line is the high end of the PRS-CXY estimate because the PBC stage mass is not published (ORD-002 waits on the owner's call): weigh on receipt.
 
 ## R02 isolator selection
 
-Sprung mass (everything above the isolators, tool docked) = 32.82 kg → 8.20 kg = **18.1 lb per isolator** (4 at (±110, ±110); the sprung CG is within a few mm of the granite centre, so the corners share the load within the ±15 % accuracy of the vendor data).
+Sprung mass (everything above the isolators, tool docked) = 32.83 kg → 8.21 kg = **18.1 lb per isolator** (4 at (±110, ±110); the sprung CG is within a few mm of the granite centre, so the corners share the load within the ±15 % accuracy of the vendor data).
 
 Vendor rule (Sorbothane Standard Products Guide rev. 06/2025, https://www.sorbothane.com/wp-content/uploads/Sorbothane-SPG.pdf, p. 4 and p. 8): load per isolator = system weight / number of isolators, matched to the part's rated load; hemispheres deflect 20–30 % statically at rated load; do not oversize (an oversized isolator raises f_n).
 

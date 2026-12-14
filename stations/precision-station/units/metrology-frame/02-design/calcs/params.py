@@ -112,7 +112,7 @@ MICRO_CG = (0.0, -5.0, H_W + 160.0)
 M_FST = 1.43           # fine-stage/02-design/calcs/fst_calcs_output.txt H (R11)
 M_CHK = 0.09           # PRS-CHK-R02 <= 90 g
 M_WAFER = 0.01
-M_CXY_MADE = 1.23      # coarse-xy-stage/02-design/cad/parts.json via mass_rollup.md
+M_CXY_MADE = 1.24      # coarse-xy-stage/02-design/cad/parts.json via mass_rollup.md
 # PBC Linear BE111S stage mass: not published (ORD-002, cxy_budgets_results.md 0.35-0.50 kg each, UNVERIFIED).
 # ASSUMPTION (flagged, PBC geometry pending the owner call): high end 0.50 kg each + cables 0.12 + fasteners 0.10.
 M_CXY_STAGES = 2 * 0.50 + 0.12 + 0.10

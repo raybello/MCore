@@ -105,7 +105,7 @@ face on a bracket, and the R06 calc includes the face offset.
 | Clear height under the beam | adjustable 260–310 mm above the granite | D6, owner decision |
 | Columns | 44.45 (X) × 101.6 (Y) × 440 mm 6061, centred on Y = 0 at x = ±127.225, standing on the granite; pins on Y = 0 under the column ends (round left, diamond right). > 300 mm Carvera axis: made by JLCPCB CNC or SendCutSend, whichever quotes cheaper | D7; owner decision 22 (2026-12-13); PRS-MFR design rev. B |
 | Beam | one 6061 bridge plate on the column back faces; its front pad is the 8.6 face (y = +40.0); clear height (plate underside) 260–310 in 12.5 mm steps, nominal 272.5 | PRS-MFR design rev. B |
-| Mass | PRS-MFR unit 28.83 kg ≤ 30 (PRS-MFR-R07); loaded station 34.73 kg ≤ 35 (ICD-01 §1.3) | owner decision 23; PRS-MFR `02-design/calcs/budgets_results.md` |
+| Mass | PRS-MFR unit 28.83 kg ≤ 30 (PRS-MFR-R07); loaded station 34.74 kg ≤ 35 (ICD-01 §1.3) | owner decision 23; PRS-MFR `02-design/calcs/budgets_results.md` |
 | Stiffness / f1 | bridge tip δ ≤ 0.005 µm for 0.5 N; f1 196–210 Hz (≥ 200 at 260–297.5 mm, 196 at 310) | PRS-MFR `02-design/calcs/bridge_fea_results.md` |
 
 ## 8.9 Open items

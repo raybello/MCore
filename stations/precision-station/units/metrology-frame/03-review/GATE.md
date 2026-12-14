@@ -1,12 +1,15 @@
 ---
 gate: 03-review
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: raybello
+date: 2026-12-14
+evidence:
+  - https://github.com/raybello/MCore/pull/30
+  - stations/precision-station/units/metrology-frame/03-review/review.md
 ---
 # Gate 03-review · PRS-MFR
 
 Exit criteria: see plan.md section 12.2 and this folder's README.md.
-Passing this gate: fill the front matter, open a PR titled `[MCORE-22] PRS-MFR · review: gate`, then run
-`python3 tools/unit.py advance PRS-MFR` in the same PR so `unit.yaml` moves to the next stage.
+
+Approved on 2026-12-14 by the Project Manager under the owner's delegation (design rev. B, plan v1.2, PR #30).
+All recommendations Q1–Q10 accepted; decisions and 04-build entry conditions in `review.md`.

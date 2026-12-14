@@ -3,7 +3,7 @@ name: 'Metrology frame: granite base + bridge'
 plane: MCORE-22
 kind: hardware
 gate: M1
-stage: review
+stage: build
 owner: agent:claude-prs-mfr
 depends_on:
 - PRS-CXY

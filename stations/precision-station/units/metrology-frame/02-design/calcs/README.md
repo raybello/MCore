@@ -7,7 +7,7 @@ Each script regenerates its `*_results.md`; do not edit the results by hand.
 |---|---|---|---|
 | `bridge_fea.py` | R04 stiffness, R09 frequency | `bridge_fea_results.md` | bridge tip δ ≤ 0.0050 µm for 0.5 N (×40 margin); f1 196–210 Hz nominal joints (≥ 200 at 260–297.5, 196 at 310) |
 | `thermal_drift.py` | R06 thermal | `thermal_drift_results.md` | frame 0.040 µm/°C incl. the 40 mm face offset; listed loop terms 0.70 µm/°C |
-| `budgets.py` | R07 mass, loaded station, R02 isolators, R11, R05, SYS-001 height | `budgets_results.md` | unit 28.83 kg (≤ 30); loaded 34.73 kg (≤ 35); 18.1 lb/isolator → 0510120-70-10; PRS 719 mm above the deck |
+| `budgets.py` | R07 mass, loaded station, R02 isolators, R11, R05, SYS-001 height | `budgets_results.md` | unit 28.83 kg (≤ 30); loaded 34.74 kg (≤ 35); 18.1 lb/isolator → 0510120-70-10; PRS 719 mm above the deck |
 | `../cad/frame.py` | R03, R08, R10, R12 geometry, clearances | `../cad/step/parts_report.md` | every made part inside its route envelope; dock corridor, OPT body, barrel, dock end blocks, wafer zone clear; PRS-FST Ø170 sweep flagged |
 
 Run (Python 3.12+, numpy; CAD needs cadquery 2.8):

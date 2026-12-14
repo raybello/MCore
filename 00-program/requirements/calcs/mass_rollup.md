@@ -10,7 +10,7 @@ v1.1 baseline before ADR-0017: 160.6–199.8 kg (`mass_reduction_study.md`).
 
 | Check | Low (kg) | High (kg) | Limit (kg) | Verdict |
 |---|---|---|---|---|
-| **Cell total vs SYS-024** | **148.7** | **163.9** | 170 | **PASS** (low within; margin +21.3 / +6.1) |
+| **Cell total vs SYS-024** | **148.8** | **163.9** | 170 | **PASS** (low within; margin +21.2 / +6.1) |
 | PRS-MFR vs PRS-MFR-R07 | 28.83 | 28.83 | 30 | **PASS** |
 | FRM-BAS vs FRM-BAS-R12 | 33.1 | 33.1 | 34 | **PASS** |
 | Loaded PRS station on the deck (PRS-MFR + CXY + FST + CHK + OPT + DCK) vs ICD-01 §1.3 | 34.15 | 34.56 | 35 | **PASS** |
@@ -25,7 +25,7 @@ PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loade
 |---|---|---|---|---|---|
 | FRM-BAS | frame, deck plates, arm pedestal, feet, brackets, fasteners | 33.10 | 33.10 | DESIGN | `platform/frame-enclosure/units/base-frame/02-design/calcs/results.md` C3 (CAD-derived) |
 | PRS-MFR | granite, raised bridge (columns, bridge plate, foot angles), isolation tray, kinematic seats | 28.83 | 28.83 | DESIGN | `stations/precision-station/units/metrology-frame/02-design/calcs/budgets_results.md` R07, design rev. B (stage base plate MFR-107 deleted, ADR-0017 MFR-1) |
-| PRS-CXY | made parts (base, cross, top plates, holders, brackets, stops, chain brackets) | 1.23 | 1.23 | DESIGN | `stations/precision-station/units/coarse-xy-stage/02-design/cad/parts.json` (CadQuery volume × density; magnet jig excluded, assembly tool) |
+| PRS-CXY | made parts (base, cross, top plates, holders, brackets, stops, chain brackets) | 1.24 | 1.24 | DESIGN | `stations/precision-station/units/coarse-xy-stage/02-design/cad/parts.json` (CadQuery volume × density; magnet jig excluded, assembly tool) |
 | PRS-FST | fine stage (3 × NEMA 17, base frame, arms, PCBs) | 1.43 | 1.43 | DESIGN | `stations/precision-station/units/fine-stage/02-design/calcs/fst_calcs_output.txt` H (R11) |
 | PRS-OPT | microscope body, objective, tube lens, camera, illuminator | 1.25 | 1.25 | DESIGN | `stations/precision-station/units/microscope/02-design/calcs/mass_heat.md` (made parts from CAD, COTS UNVERIFIED) |
 | PRS-CXY | 2 × 50 mm ballscrew stages (rated ≥ 4.9 kg) + cables, drag chains, encoder boards, fasteners | 0.81 | 1.22 | ESTIMATE | PRS-CXY `02-design/calcs/cxy_budgets_results.md` §1: stage 0.35–0.50 kg each (UNVERIFIED), cables 0.06–0.12; allowance A-1 for fasteners, dowels, magnets 0.05–0.10 |
@@ -55,7 +55,7 @@ PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loade
 | Utilities (ICD-07, under deck) | vacuum pump, inlet shut-off, 5 µm filter, 1 L buffer, manifolds, valves (compressor off the cell) | 3.00 | 6.00 | ESTIMATE | allowance A-8 less the 3–7 kg compressor (ADR-0017, study UTL-1); ICD-07 §7.5 v1.2 |
 | Cell wiring | cables, tubing, fittings, cable ducts across the cell | 2.00 | 5.00 | ESTIMATE | allowance A-9 |
 | FW-*, SW-*, PRC-*, SAF-HAZ, PGM-* | no hardware | 0.00 | 0.00 | DESIGN | units without physical parts |
-| **Total** | | **148.7** | **163.9** | | |
+| **Total** | | **148.8** | **163.9** | | |
 
 ## Largest contributors (high)
 
