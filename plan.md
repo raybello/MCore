@@ -20,7 +20,8 @@
 v1.2 (2026-12-14, PGM-REQ MCORE-61). Owner answers to the PRS-CHK design review (PR #15, Q1–Q8), section 14
 decisions 27–33. Calcs: `stations/precision-station/units/vacuum-chuck/02-design/calcs/chk_calcs.py`. Row 7 (decision
 34, after the v1.1 signature): cell mass cap, ADR-0017; calcs `00-program/requirements/calcs/mass_reduction_study.py`,
-`mass_rollup.py` and FRM-BAS `02-design/calcs/calcs.py` (C4b, C9).
+`mass_rollup.py` and FRM-BAS `02-design/calcs/calcs.py` (C4b, C9). Row 8 applies decision 34 to the power budget and the BOM; calcs
+`00-program/requirements/calcs/plan_v1_1_calcs.py` D3, D11 and `00-program/bom/calcs/rollup.py` (allowance A11).
 
 | # | Change | Where | Source |
 |---|---|---|---|
@@ -31,6 +32,7 @@ decisions 27–33. Calcs: `stations/precision-station/units/vacuum-chuck/02-desi
 | 5 | ICD-08: chuck magnet preload ≈ 4 → 8 N; H_w = 240.0 confirmed | ICD-08 8.2, 8.5 | owner decision 32 (PR #15 Q6) |
 | 6 | PRS-CHK-R01 flatness verified by the microscope autofocus map; no optical flat | 14 | owner decision 33 (PR #15 Q7) |
 | 7 | Cell mass cap SYS-024 130 → **170 kg** (scenario (c) of the G-19 mass-reduction study: roll-up 144.9–161.7 kg); enclosure panels 4 mm solid PC on the doors and wet-door window, 6 mm two-wall PC elsewhere; compressor off the cell, 5 bar(g) air supplied at the cell inlet; FRM-BAS feet ≥ 150 kg each; design-to-mass caps for FFU, arm riser, WET-EXH, PSUs, PC | SYS-024, FRM-BAS-R04, R05, FRM-ENC-R01, 3.1, ICD-01 §1.3, ICD-07, ADR-0017 | owner decision 34 (supersedes 12) |
+| 8 | Compressor removed from the power budget and the BOM (decision 34 applied): plausible peak AC 1456 → **1156 W**, margin 44 → **344 W** to 1.5 kW (D3); utilities line re-priced without the compressor, **$300–600 → $363–891** (the on-board lockout valve, 5 µm filter, S2 and precision regulator outweigh the compressor saving; A11) | ELC-PWR-R06, section 9, SYS-018 | owner decision 34; D3, D11; PGM-BOM A11 |
 
 v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (section 14). Calcs:
 `00-program/requirements/calcs/plan_v1_1_calcs.py` (D1–D11).
@@ -642,7 +644,7 @@ JLCPCB (basic/extended parts preferred), each with a bring-up test plan.
 | ELC-PWR-R03 | Safety relay | dual-channel safety relay: e-stop (front) + door switches → removes motor and heater power (STO-like), manual reset; second WET PERMIT output: extraction airflow proven + e-stop/doors OK → enables the wet valve rail and closes the pressure-pot vent (normally-open vent) | T |
 | ELC-PWR-R04 | Response | power removed ≤ 100 ms after door open or e-stop | T |
 | ELC-PWR-R05 | Status | safety state readable by IOB and orchestrator | T |
-| ELC-PWR-R06 | Power budget | documented peak AC input ≤ 1.5 kW (SYS-018) including AC loads (pumps, compressor, FFU, fan, PC); CTS-HOT and CUR-HOT never heat up at full power together (≤ 500 W combined); mean draw ≤ 1.44 kW (80 % of a 15 A / 120 V branch) | A, T |
+| ELC-PWR-R06 | Power budget | documented peak AC input ≤ 1.5 kW (SYS-018) including AC loads (vacuum pump, FFU, fan, PC; no compressor on the cell, ADR-0017; calc D3: plausible peak 1156 W, margin 344 W); CTS-HOT and CUR-HOT never heat up at full power together (≤ 500 W combined); mean draw ≤ 1.44 kW (80 % of a 15 A / 120 V branch) | A, T |
 <!-- /unit:ELC-PWR -->
 
 <!-- unit:ELC-MCB -->
@@ -833,12 +835,12 @@ Folder `platform/safety/`. Plane epic MCORE-13.
 | Feeders + up-camera | feeders × 6, camera + lens, ring light | 350 – 700 |
 | Frame + enclosure | extrusion, deck plates, polycarbonate panels, doors, safety switches, HEPA FFU, feet | 900 – 1 600 |
 | Electronics | PSUs, safety relay, e-stop, 4 PCB designs × 2 builds, PC, USB hubs, cabling | 1 000 – 1 800 |
-| Utilities | vacuum pump, compressor/regulator, fittings, tubing | 300 – 600 |
+| Utilities | vacuum pump, inlet lockout shut-off, 5 µm filter, supply sensor S2, PRS dispense precision regulator, fittings, tubing (compressor off the cell, ADR-0017: site supplies 5 bar(g) air) | 363 – 891 (PGM-BOM `calcs/allowances.md` A11; was 300 – 600 with the compressor) |
 | Consumables (MVP program) | 10 bare Si wafers (CAD 459.90 = USD 320; 9 become batch 2, 1 kept bare for scribe trials) + batch 2 oxidation and Cr/Au services on 9 of them ($2 780 allowance), resist, etchants, solvents, H20E epoxy, diamond styli, probe needles, parts | ≈ 4 300 (wafers ≈ 3 100 + ≈ 1 200 other; calc W3; replace with the RFQ quotes). Excludes the later purchases of about 28 coated wafers (W4) and of more bare wafers for scribe trials (W5) |
-| **Total, one cell + program consumables** | | **≈ 14 250 – 17 750** (calc D11 cell range + W3) |
+| **Total, one cell + program consumables** | | **≈ 14 300 – 18 050** (calc D11 cell range + W3) |
 
 SYS-022 target ≤ $12 000 per cell excluding labour and program consumables. The projection is
-$9 963 – $12 963 (PR #2 `cost-rollup.md`), so the target is at risk and the $9 000 stretch is not
+$9 850 – $13 078 (`00-program/bom/cost-rollup.md` v0.3, utilities re-priced without the compressor), so the target is at risk and the $9 000 stretch is not
 reachable with the current optics and stages (PGM-RSK to record this in an ADR). PGM-BOM tracks it weekly.
 The M6 beta is kit-level: no beta cells are budgeted (owner decision 7).
 

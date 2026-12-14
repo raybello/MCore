@@ -20,10 +20,35 @@ SEC9 = {
     "Feeders + up-camera": (350, 700),
     "Frame + enclosure": (900, 1600),
     "Electronics": (1000, 1800),
-    "Utilities": (300, 600),
+    "Utilities": None,  # set from UTILITIES below (allowances.md A11); was (300, 600) with the compressor
     "Consumables (MVP program)": (1200, 2500),
 }
 CONSUMABLES = "Consumables (MVP program)"
+
+# Utilities allowance A11 (calcs/allowances.md): on-board items only, compressor off the cell (ADR-0017, ICD-07 7.5).
+# FX assumptions (UNVERIFIED, same practice as A1): USD per GBP, EUR, AUD.
+GBP, EUR, AUD = 1.27, 1.05, 0.65
+# item -> (low USD, high USD, basis)
+UTILITIES = {
+    "Vacuum pump, oil-free diaphragm, >= -70 kPa (ICD-07 7.1)": (
+        89.0, 347.94, "low: eBay 20-23 L/min oilless diaphragm listings $89-94 (vacuum and voltage not stated); "
+                      "high: Thomas 007BDC19/24, -780 mbar, 24 V DC, smcpneumatics.com $347.94"),
+    "Inlet lockout shut-off valve, SMC VHS20 G1/4": (
+        29.21 * EUR, 70.40 * AUD, "RS Ireland VHS20-F02A EUR 29.21; RS Australia VHS20-F02B-S AUD 70.40"),
+    "5 um point-of-use filter, SMC AF20": (
+        28.19, 53.20, "Zoro AF20-N01-Z-D $28.19; Motion AF20-02C-2-A-X2141 $53.20"),
+    "Air supply sensor S2, 0-10 bar": (
+        20.0, 136.72, "low: generic 0.5-4.5 V transducer, ASSUMPTION (no listing read); high: Omega PX119-150GI $136.72"),
+    "PRS dispense precision regulator, SMC IR1000": (
+        71.06 * GBP, 164.88, "RS UK IR1000 GBP 71.06; Motion IR1000-01BED-A $164.88"),
+    "PU tube 6 mm OD x 20 m, 2 spools (air black, vacuum blue; ICD-07 7.2)": (
+        2 * 18.78 * GBP, 2 * 18.78 * GBP, "RS UK SMC TU0604 GBP 18.78 per 20 m spool"),
+    "Push-in fittings, 6-10 packs of 5 (30-50 fittings)": (
+        6 * 9.49, 10 * 9.49, "US listing $9.49 per 5-pack of 6 mm push-to-connect fittings"),
+}
+UTIL_LO = sum(v[0] for v in UTILITIES.values())
+UTIL_HI = sum(v[1] for v in UTILITIES.values())
+SEC9["Utilities"] = (round(UTIL_LO), round(UTIL_HI))
 # Categories whose whole content is one priced long-lead line: projected = that price (no sec. 9 range).
 FULLY_COVERED = {"Arm"}
 
@@ -81,6 +106,13 @@ def main() -> None:
               f"{f'{ext:,.2f}' if ext is not None else 'TBD'} | {r['price_basis']} | {r['order_id']} |")
     print(f"\nPriced long-lead total (ordered qty): **${order_total:,.2f}**; unpriced: {', '.join(unpriced)}")
     print("By basis: " + ", ".join(f"{k} ${v:,.2f}" for k, v in sorted(by_basis.items())))
+
+    print("\n## Utilities allowance A11 (compressor off the cell, ADR-0017)\n")
+    print("| Item | Low $ | High $ | Basis |")
+    print("|---|---|---|---|")
+    for k, (lo, hi, basis) in UTILITIES.items():
+        print(f"| {k} | {lo:,.2f} | {hi:,.2f} | {basis} |")
+    print(f"| **Total** | **{UTIL_LO:,.2f}** | **{UTIL_HI:,.2f}** | was $300 - $600 incl. the compressor (plan.md sec. 9 v1.2) |")
 
     cell: dict[str, float] = {c: 0.0 for c in SEC9}
     for r in rows:

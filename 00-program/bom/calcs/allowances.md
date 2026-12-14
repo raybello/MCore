@@ -91,6 +91,40 @@ Euromex AE.1112 (50 mm, 500 divisions = 0.1 mm) at about $101 (search listing, E
 ## A10 · LL-15 deck plate mass
 500 × 850 × 6.35 mm 6061 at 2,700 kg/m³ is 0.5 × 0.85 × 0.00635 × 2700 = **7.3 kg** each. Size check: the 500 × 850 mm plate fits SendCutSend's 30 × 44 in (762 × 1118 mm) instant-quote sheet, and 6.35 mm (0.250 in) is a stocked 6061 thickness ([sendcutsend.com](https://sendcutsend.com/materials/6061-aluminum)).
 
+## A11 · Utilities (plan.md section 9 line), re-priced without the compressor, $363 – $891
+Added 2026-12-14 by agent:claude-pgm-req for PGM-BOM, Plane: [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/) (PGM-BOM),
+in the PGM-REQ change Plane: [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/) (PGM-REQ).
+ADR-0017 (owner decision 34) moves the compressor off the cell. The cell receives 5.0 bar(g) clean, dry, oil-free air
+at its inlet (ICD-07 §7.1). On board stay, per ICD-07 §7.5: the inlet shut-off, the 5 µm point-of-use filter, the
+supply sensor S2, the headers, and the PRS dispense precision regulator; the vacuum pump also stays under the deck.
+The compressor, the main regulator and the dryer are on the site side and are not in the cell BOM.
+
+The section 9 line was $300–600 for "vacuum pump, compressor/regulator, fittings, tubing", a planning estimate with
+no item list (the mass study, C-6, took the compressor as half of it). The new allowance lists every on-board item.
+The table is printed by `rollup.py` from its `UTILITIES` dict, which is the controlled copy:
+
+| Item | Low $ | High $ | Basis (all `LISTING` or assumption, UNVERIFIED) |
+|---|---|---|---|
+| Vacuum pump, oil-free diaphragm, ≥ −70 kPa (ICD-07 §7.1) | 89.00 | 347.94 | low: eBay listings of 20–23 L/min oil-less diaphragm pumps at $89–94, vacuum level and voltage **not stated** (must be checked against −70 kPa); high: Thomas 007BDC19/24, −780 mbar, 24 V DC, [smcpneumatics.com](https://www.smcpneumatics.com/007bdc1924.html) $347.94 |
+| Inlet lockout shut-off valve, SMC VHS20, G 1/4 | 30.67 | 45.76 | RS Ireland VHS20-F02A €29.21 ([890-3275](https://ie.rs-online.com/web/p/pneumatic-manual-control-valves/8903275)); RS Australia VHS20-F02B-S AUD 70.40 ([233-7361](https://au.rs-online.com/web/p/pneumatic-manual-control-valves/2337361)) |
+| 5 µm point-of-use filter, SMC AF20 | 28.19 | 53.20 | Zoro AF20-N01-Z-D $28.19 ([zoro.com](https://www.zoro.com/smc-air-filter-af20-n01-z-d/i/G109986820/)); Motion AF20-02C-2-A-X2141 $53.20 ([motion.com](https://www.motion.com/products/sku/06129782)) |
+| Air supply sensor S2, 0–10 bar | 20.00 | 136.72 | low: generic 0.5–4.5 V transducer, **assumption** (no listing read); high: Omega PX119-150GI $136.72 (4–20 mA; search listing). S2's interface is ELC-IOB's choice (ICD-07 §7.5) |
+| PRS dispense precision regulator, SMC IR1000 | 90.25 | 164.88 | RS UK IR1000 £71.06 ([rs-online](https://uk.rs-online.com/web/p/pneumatic-regulators/0398337)); Motion IR1000-01BED-A list $164.88 ([motion.com](https://www.motion.com/products/sku/10096451)) |
+| PU tube 6 mm OD × 20 m, 2 spools (air black, vacuum blue; ICD-07 §7.2) | 47.70 | 47.70 | RS UK SMC TU0604 £18.78 per 20 m spool ([7214007](https://uk.rs-online.com/web/p/air-hoses/7214007)) |
+| Push-in fittings, 6–10 packs of 5 (30–50 fittings) | 56.94 | 94.90 | US listing at $9.49 per 5-pack of 6 mm push-to-connect fittings; the count is an assumption until FRM-BAS routes the headers (ICD-07 07-4) |
+| **Total** | **362.75** | **891.10** | was $300–600 including the compressor |
+
+* Exchange rates (assumptions, UNVERIFIED, same practice as A1): 1.27 USD/GBP, 1.05 USD/EUR, 0.65 USD/AUD.
+* Not in the line (owned elsewhere): the 19 solenoid valves and sensors S1, S3–S9 (ELC-IOB, stations; ICD-07 §7.5),
+  the 1 L vacuum buffer (an ICD-07 proposal, unpriced until FRM-BAS adopts it), the station utility blocks
+  (each station), the site compressor (the customer's, stated in the kit documentation).
+* Removing the compressor does **not** lower the line: the old $300–600 had no item list, and the on-board parts the
+  ADR keeps (lockout valve, 5 µm filter, S2, IR1000 precision regulator) together cost $169–401 on their own.
+* A 24 V DC pump (high case) moves the pump from the AC side to a DC rail in the ELC-PWR budget
+  (`00-program/requirements/calcs/plan_v1_1_calcs.py` D3 books it as a 150 W AC load).
+* To verify: written quotes for the pump (vacuum ≥ −70 kPa, flow per ICD-07 C7) and the SMC parts from one US
+  distributor (Motion or SMC USA), which removes the exchange-rate assumptions.
+
 ## Lead-time estimates (`lead_basis = UNVERIFIED`)
 The supplier pages fetched on 2026-12-13 did not state lead times, except where `lead_basis = PAGE`. The estimates below are planning assumptions, to be replaced by the order confirmation:
 * Domestic US stock items (Microscope World, Thorlabs, McMaster, Genesee, Fisher): 7–21 days.

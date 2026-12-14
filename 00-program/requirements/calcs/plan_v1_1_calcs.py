@@ -49,18 +49,27 @@ w_min = 2 * rs * L * I / (0.05 * V) * 1e6
 row("minimum width for ≤ 5 % drop over 2 x 20 mm at 20 mA", f"{w_min:.0f}", "µm", "→ rule: power ≥ 500 µm and R03 check")
 
 # ------------------------------------------------------------------------------------------
-h("D3 Power budget vs SYS-018 1.5 kW (owner decision 2026-12-13; PR #1 C8)")
+h("D3 Power budget vs SYS-018 1.5 kW (owner decision 2026-12-13; PR #1 C8; compressor off the cell, ADR-0017)")
 rails = {"24 V motion + arm": 600, "24 V heaters": 500, "12 V fans/valves": 100, "5 V logic": 50}
 dc = sum(rails.values())
 eff = 0.90                   # ASSUMPTION, DIN-rail PSU at full load (PR #1 C8)
 row("v1.0 rail sum (heater rail 480 W)", "1230", "W", "1230/0.9 = 1367 W AC > 1.2 kW (PR #1 C8)")
 row("v1.1 rail sum (heater rail 500 W = 2 x 250 W hotplates)", f"{dc}", "W")
 row("AC input if every rail at nameplate", f"{dc / eff:.0f}", "W", "≤ 1500 W")
-ac = {"PC": 30, "vacuum pump": 150, "compressor": 300, "extraction fan": 60, "FFU": 60}  # PR #1 C8 ASSUMPTION
+ac_v11 = {"PC": 30, "vacuum pump": 150, "compressor": 300, "extraction fan": 60, "FFU": 60}  # PR #1 C8 ASSUMPTION
+# v1.2: compressor off the cell (owner decision 34, ADR-0017, ICD-07 7.1): site air at 5.0 bar(g); no compressor load.
+ac = {k: v for k, v in ac_v11.items() if k != "compressor"}
 peak_dc = 500 + 150 + 60 + 40 + 20  # heaters, arm moving, stages, fans/valves, logic (PR #1 C8)
+peak_v11 = peak_dc / eff + sum(ac_v11.values())
 peak = peak_dc / eff + sum(ac.values())
-row("plausible simultaneous peak (PR #1 C8 load set)", f"{peak:.0f}", "W", f"margin {1500 - peak:.0f} W to 1.5 kW")
-row("all rails at nameplate + all AC loads", f"{dc / eff + sum(ac.values()):.0f}", "W", "> 1.5 kW: needs ELC-PWR-R06 load management")
+row("v1.1 plausible peak, compressor 300 W on the cell", f"{peak_v11:.0f}", "W", f"margin {1500 - peak_v11:.0f} W (v1.1 record)")
+row("  of which DC loads / 0.9", f"{peak_dc / eff:.0f}", "W", f"{peak_dc} W DC: heaters 500, arm 150, stages 60, fans/valves 40, logic 20")
+row("  of which AC loads without the compressor", f"{sum(ac.values())}", "W", " + ".join(f"{k} {v}" for k, v in ac.items()))
+row("plausible simultaneous peak, compressor off (ADR-0017)", f"{peak:.0f}", "W",
+    f"margin {1500 - peak:.0f} W ({(1500 - peak) / 1500 * 100:.0f} %) to 1.5 kW")
+row("  same peak vs the 1.44 kW mean-draw limit (R06)", f"{peak:.0f}", "W", f"{1440 - peak:.0f} W below even as a mean")
+row("all rails at nameplate + all AC loads (no compressor)", f"{dc / eff + sum(ac.values()):.0f}", "W",
+    f"> 1.5 kW by {dc / eff + sum(ac.values()) - 1500:.0f} W: ELC-PWR-R06 load management still needed")
 pf = 0.95                    # ASSUMPTION, active-PFC PSUs
 for v in (100, 120, 230):
     row(f"line current at 1.5 kW, {v} VAC, PF {pf}", f"{1500 / v / pf:.1f}", "A")
@@ -150,10 +159,10 @@ rows = {
     "Feeders + up-camera": (350, 700),
     "Frame + enclosure": (900, 1600),
     "Electronics": (1000, 1800),
-    "Utilities": (300, 600),
+    "Utilities (no compressor, ADR-0017; PGM-BOM allowances.md A11)": (363, 891),
 }
 lo = sum(a for a, _ in rows.values()); hi = sum(b for _, b in rows.values())
-row("one cell excl. labour and program consumables", f"{lo}–{hi}", "USD", "PR #2 projection 9 963–12 963")
+row("one cell excl. labour and program consumables", f"{lo}–{hi}", "USD", "cost-rollup.md v0.3 projection 9 850–13 078 (different category basis)")
 cons = 9700
 row("program consumables (40 wafers at $212.50 allowance)", f"≈ {cons}", "USD", "PR #2; replace with RFQ quotes")
 row("total, one cell + program consumables", f"{lo + cons}–{hi + cons}", "USD")
