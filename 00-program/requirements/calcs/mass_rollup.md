@@ -10,21 +10,22 @@ v1.1 baseline before ADR-0017: 160.6–199.8 kg (`mass_reduction_study.md`).
 
 | Check | Low (kg) | High (kg) | Limit (kg) | Verdict |
 |---|---|---|---|---|
-| **Cell total vs SYS-024** | **144.9** | **161.7** | 170 | **PASS** (low within; margin +25.1 / +8.3) |
-| PRS-MFR vs PRS-MFR-R07 | 24.97 | 26.67 | 30 | **PASS** |
+| **Cell total vs SYS-024** | **148.8** | **163.9** | 170 | **PASS** (low within; margin +21.2 / +6.1) |
+| PRS-MFR vs PRS-MFR-R07 | 28.83 | 28.83 | 30 | **PASS** |
 | FRM-BAS vs FRM-BAS-R12 | 33.1 | 33.1 | 34 | **PASS** |
-| Loaded PRS station on the deck (PRS-MFR + CXY + FST + CHK + OPT + DCK) vs FRM-BAS R10 limit (C4b) | 30.29 | 32.40 | 35.1 | **PASS** |
-| of which DESIGN lines | 62.0 | 63.7 | | 39 % of the high total |
+| Loaded PRS station on the deck (PRS-MFR + CXY + FST + CHK + OPT + DCK) vs ICD-01 §1.3 | 34.15 | 34.56 | 35 | **PASS** |
+| Loaded PRS station on the deck vs FRM-BAS R10 limit (C4b) | 34.15 | 34.56 | 35.1 | **PASS** |
+| of which DESIGN lines | 65.8 | 65.8 | | 40 % of the high total |
 
-PRS-MFR-R07 (≤ 30 kg) is read here as the PRS-MFR unit alone; the loaded station is checked against the FRM-BAS deck limit instead (meaning of R07 is open in MCORE-67).
+PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loaded station is checked against ICD-01 §1.3 (≤ 35 kg) and the FRM-BAS C4b deck limit (35.1 kg).
 
 ## Lines
 
 | Unit | Item | Low (kg) | High (kg) | Class | Source |
 |---|---|---|---|---|---|
 | FRM-BAS | frame, deck plates, arm pedestal, feet, brackets, fasteners | 33.10 | 33.10 | DESIGN | `platform/frame-enclosure/units/base-frame/02-design/calcs/results.md` C3 (CAD-derived) |
-| PRS-MFR | granite, bridge (taller columns), isolation tray, kinematic seats | 24.97 | 26.67 | DESIGN | `stations/precision-station/units/metrology-frame/02-design/calcs/budgets_results.md` R07 (24.30) + `00-program/requirements/calcs/plan_v1_1_calcs.out.txt` D7 (+2.37); low drops the 1.70 kg stage base plate that ICD-08 replaced by the CXY base plate |
-| PRS-CXY | made parts (base, cross, top plates, holders, brackets, stops, chain brackets) | 1.23 | 1.23 | DESIGN | `stations/precision-station/units/coarse-xy-stage/02-design/cad/parts.json` (CadQuery volume × density; magnet jig excluded, assembly tool) |
+| PRS-MFR | granite, raised bridge (columns, bridge plate, foot angles), isolation tray, kinematic seats | 28.83 | 28.83 | DESIGN | `stations/precision-station/units/metrology-frame/02-design/calcs/budgets_results.md` R07, design rev. B (stage base plate MFR-107 deleted, ADR-0017 MFR-1) |
+| PRS-CXY | made parts (base, cross, top plates, holders, brackets, stops, chain brackets) | 1.24 | 1.24 | DESIGN | `stations/precision-station/units/coarse-xy-stage/02-design/cad/parts.json` (CadQuery volume × density; magnet jig excluded, assembly tool) |
 | PRS-FST | fine stage (3 × NEMA 17, base frame, arms, PCBs) | 1.43 | 1.43 | DESIGN | `stations/precision-station/units/fine-stage/02-design/calcs/fst_calcs_output.txt` H (R11) |
 | PRS-OPT | microscope body, objective, tube lens, camera, illuminator | 1.25 | 1.25 | DESIGN | `stations/precision-station/units/microscope/02-design/calcs/mass_heat.md` (made parts from CAD, COTS UNVERIFIED) |
 | PRS-CXY | 2 × 50 mm ballscrew stages (rated ≥ 4.9 kg) + cables, drag chains, encoder boards, fasteners | 0.81 | 1.22 | ESTIMATE | PRS-CXY `02-design/calcs/cxy_budgets_results.md` §1: stage 0.35–0.50 kg each (UNVERIFIED), cables 0.06–0.12; allowance A-1 for fasteners, dowels, magnets 0.05–0.10 |
@@ -54,12 +55,12 @@ PRS-MFR-R07 (≤ 30 kg) is read here as the PRS-MFR unit alone; the loaded stati
 | Utilities (ICD-07, under deck) | vacuum pump, inlet shut-off, 5 µm filter, 1 L buffer, manifolds, valves (compressor off the cell) | 3.00 | 6.00 | ESTIMATE | allowance A-8 less the 3–7 kg compressor (ADR-0017, study UTL-1); ICD-07 §7.5 v1.2 |
 | Cell wiring | cables, tubing, fittings, cable ducts across the cell | 2.00 | 5.00 | ESTIMATE | allowance A-9 |
 | FW-*, SW-*, PRC-*, SAF-HAZ, PGM-* | no hardware | 0.00 | 0.00 | DESIGN | units without physical parts |
-| **Total** | | **144.9** | **161.7** | | |
+| **Total** | | **148.8** | **163.9** | | |
 
 ## Largest contributors (high)
 
+* PRS station (loaded): 34.6 kg (21 %)
 * FRM-BAS: 33.1 kg (20 %)
-* PRS station (loaded): 32.4 kg (20 %)
 * FRM-ENC: 23.8 kg (15 %)
 * WET-BNC: 12.0 kg (7 %)
 * CTS-SPN: 8.0 kg (5 %)
@@ -79,9 +80,9 @@ PRS-MFR-R07 (≤ 30 kg) is read here as the PRS-MFR unit alone; the loaded stati
 
 ## Notes
 
-* PRS-MFR: D7 gives 26.67 kg = the PR #7 design (24.30) + taller columns. ICD-08 removed the 1.70 kg stage base plate (its job is done by the PRS-CXY base plate, counted under PRS-CXY), so 24.97 kg is the likely value; the high value keeps D7.
-* ADR-0017 (scenario (c)) is applied except two options on DESIGN lines that wait for the owning unit's design files: MFR-1 (PRS-MFR books the ICD-08 stack without the stage base plate, −1.7 kg high) and BAS-2 (FRM-BAS selects ≤ 25 g corner brackets, −1.9 kg high). Each shows up here once the unit's 02-design files change. Neither is bookkeeping, so neither is carried here (checked 2026-12-14): MFR-1 removes part MFR-107 from the PRS-MFR bom.csv, CAD, fastener kit, locating pins and the R07/R08 text, and BAS-2 needs a bracket part chosen and weighed (the 50 g figure is itself UNVERIFIED); both units are at 03-review, so the change belongs to their review. Open items: Plane: [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/) (PRS-MFR) and Plane: [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) (FRM-BAS).
+* PRS-MFR: design rev. B gives 28.83 kg (v1.1 baseline 24.97–26.67 kg). ADR-0017 item MFR-1 (stage base plate removed) is in that figure; the rest of the change is the 12 × 12 × 2 in granite, the raised bridge and the 1.75 × 4 in columns the f1 requirement needs (PRS-MFR design.md 0).
+* ADR-0017 (scenario (c)) is applied except BAS-2 (FRM-BAS selects ≤ 25 g corner brackets, −1.9 kg high), which waits for the FRM-BAS design files (the 50 g figure is itself UNVERIFIED). Open item: Plane: [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) (FRM-BAS). MFR-1 is applied by PRS-MFR design rev. B (Plane: [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)).
 * Zone budgets (WIO, CTS, WET, CUR, RCK, FDR) are the ICD-01 §1.3 proposals, used as the mass each station may reach. Reduction options and scenarios: `mass_reduction_study.md` (gap G-19).
-* The six station-zone lines are ICD-01 budgets (the most each station may weigh), not designs; they total 40 kg, so 25 % of the high total rests on stations that have no design yet; the 8.3 kg margin equals 21 % of their budgets.
+* The six station-zone lines are ICD-01 budgets (the most each station may weigh), not designs; they total 40 kg, so 24 % of the high total rests on stations that have no design yet; the 6.1 kg margin equals 15 % of their budgets.
 * Liquids are excluded (SYS-024: empty bottles). Tools are counted once, wherever they are stored.
 * Sources (external): Misumi HFS5-2020 0.50 kg/m, https://uk.misumi-ec.com/vona2/detail/110302683920 ; reBot B601-DM ≈ 4.7 kg, https://www.seeedstudio.com/reBot-Arm-B601-DM-Bundle.html .

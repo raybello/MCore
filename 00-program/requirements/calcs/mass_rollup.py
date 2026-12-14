@@ -14,7 +14,7 @@ decision of 2026-12-14 (ADR-0017: scenario (c), hybrid enclosure panels, compres
 caps) is applied to give LINES, which this roll-up reports.
 
 Checks: cell total vs SYS-024 (≤ 170 kg, plan.md v1.2 section 4, ADR-0017; was 130 kg); PRS-MFR vs PRS-MFR-R07 (≤ 30 kg);
-FRM-BAS vs FRM-BAS-R12 (≤ 34 kg); loaded PRS station vs the 35.1 kg FRM-BAS R10 limit (FRM-BAS C4b).
+FRM-BAS vs FRM-BAS-R12 (≤ 34 kg); loaded PRS station vs ICD-01 §1.3 (≤ 35 kg) and the 35.1 kg FRM-BAS R10 limit (C4b).
 
 Run:  python3 00-program/requirements/calcs/mass_rollup.py   -> writes mass_rollup.md next to this file
 Stdlib only. Do not edit mass_rollup.md by hand.
@@ -33,6 +33,7 @@ SYS_024_KG = 170.0     # SYS-024, plan.md v1.2 section 4 (owner decision 34, 202
 PRS_MFR_R07_KG = 30.0  # PRS-MFR-R07, plan.md 6.1 (owner decision 23)
 FRM_BAS_R12_KG = 34.0  # FRM-BAS-R12, FRM-BAS 01-requirements
 FRM_BAS_PRS_LIMIT_KG = 35.1  # FRM-BAS 02-design/calcs/results.md C4b: PRS mass at the R10 0.30 mm limit
+ICD01_PRS_KG = 35.0          # ICD-01 §1.3 loaded PRS station (PRS-MFR design rev. B, under C4b)
 
 MFR = ROOT / "stations/precision-station/units/metrology-frame/02-design/calcs/budgets_results.md"
 D7 = HERE / "plan_v1_1_calcs.out.txt"
@@ -69,16 +70,13 @@ bas = grab(BAS, r"\*\*FRM-BAS total\*\* \| \*\*([\d.]+)\*\*")
 line("FRM-BAS", "frame, deck plates, arm pedestal, feet, brackets, fasteners", bas, bas, "DESIGN",
      f"`{rel(BAS)}` C3 (CAD-derived)")
 
-mfr_unit = grab(MFR, r"PRS-MFR unit total\*\* \| \*\*([\d.]+)\*\*")
-mfr_stage_plate = grab(MFR, r"Stage base plate [^|]*\| ([\d.]+) \|")
-d7_add = grab(D7, r"added mass, 2 columns[^\n]*?([\d.]+) kg")
-d7_total = grab(D7, r"PRS-MFR mass with taller columns\s+([\d.]+) kg")
-line("PRS-MFR", "granite, bridge (taller columns), isolation tray, kinematic seats", mfr_unit - mfr_stage_plate + d7_add,
-     d7_total, "DESIGN", f"`{rel(MFR)}` R07 ({mfr_unit:.2f}) + `{rel(D7)}` D7 (+{d7_add:.2f}); low drops the "
-     f"{mfr_stage_plate:.2f} kg stage base plate that ICD-08 replaced by the CXY base plate", "PRS")
-NOTES.append(f"PRS-MFR: D7 gives {d7_total:.2f} kg = the PR #7 design ({mfr_unit:.2f}) + taller columns. ICD-08 removed "
-             f"the {mfr_stage_plate:.2f} kg stage base plate (its job is done by the PRS-CXY base plate, counted under "
-             f"PRS-CXY), so {mfr_unit - mfr_stage_plate + d7_add:.2f} kg is the likely value; the high value keeps D7.")
+# PRS-MFR, v1.1 baseline as recorded by the study (PR #7 design 24.30 kg + D7 taller columns 2.37 kg; low drops the
+# 1.70 kg stage base plate). Frozen here so the study stays as made; the rev. B design value replaces it below
+# (after BASELINE_V11), read from the unit's budgets_results.md.
+MFR_V11_LOW, MFR_V11_HIGH = 24.97, 26.67
+line("PRS-MFR", "granite, bridge (taller columns), isolation tray, kinematic seats", MFR_V11_LOW, MFR_V11_HIGH, "DESIGN",
+     f"PR #7 R07 (24.30) + `{rel(D7)}` D7 (+2.37); low drops the 1.70 kg stage base plate that ICD-08 replaced by the "
+     "CXY base plate (v1.1 baseline)", "PRS")
 
 cxy = json.loads(CXY.read_text())["parts"]
 cxy_made = sum(p["mass_g"] * p["qty"] for n, p in cxy.items() if n != "cxy_magnet_jig") / 1000
@@ -190,15 +188,19 @@ for (u, pre), (item, lo_, hi_, kind_, src) in DECISION.items():
     if len(hit) != 1:
         sys.exit(f"mass_rollup: decision line {u!r} / {pre!r} matched {len(hit)} lines; update the key")
     hit[0].update(low=lo_, high=hi_, kind=kind_, source=src, **({"item": item} if item else {}))
-NOTES.append("ADR-0017 (scenario (c)) is applied except two options on DESIGN lines that wait for the owning unit's "
-             "design files: MFR-1 (PRS-MFR books the ICD-08 stack without the stage base plate, −1.7 kg high) and "
-             "BAS-2 (FRM-BAS selects ≤ 25 g corner brackets, −1.9 kg high). Each shows up here once the unit's "
-             "02-design files change. Neither is bookkeeping, so neither is carried here (checked 2026-12-14): MFR-1 "
-             "removes part MFR-107 from the PRS-MFR bom.csv, CAD, fastener kit, locating pins and the R07/R08 text, "
-             "and BAS-2 needs a bracket part chosen and weighed (the 50 g figure is itself UNVERIFIED); both units "
-             "are at 03-review, so the change belongs to their review. Open items: "
-             "Plane: [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/) (PRS-MFR) and "
-             "Plane: [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) (FRM-BAS).")
+# PRS-MFR design rev. B (plan v1.2; MFR-1 applied: MFR-107 deleted, raised bridge, 12 x 12 x 2 in granite).
+mfr_unit = grab(MFR, r"PRS-MFR unit total\*\* \| \*\*([\d.]+)\*\*")
+mfr_line = next(l for l in LINES if l["unit"] == "PRS-MFR")
+mfr_line.update(low=mfr_unit, high=mfr_unit, kind="DESIGN",
+                item="granite, raised bridge (columns, bridge plate, foot angles), isolation tray, kinematic seats",
+                source=f"`{rel(MFR)}` R07, design rev. B (stage base plate MFR-107 deleted, ADR-0017 MFR-1)")
+NOTES.append(f"PRS-MFR: design rev. B gives {mfr_unit:.2f} kg (v1.1 baseline {MFR_V11_LOW}–{MFR_V11_HIGH} kg). "
+             "ADR-0017 item MFR-1 (stage base plate removed) is in that figure; the rest of the change is the 12 × 12 × 2 in "
+             "granite, the raised bridge and the 1.75 × 4 in columns the f1 requirement needs (PRS-MFR design.md 0).")
+NOTES.append("ADR-0017 (scenario (c)) is applied except BAS-2 (FRM-BAS selects ≤ 25 g corner brackets, −1.9 kg high), "
+             "which waits for the FRM-BAS design files (the 50 g figure is itself UNVERIFIED). Open item: "
+             "Plane: [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) (FRM-BAS). MFR-1 is applied by "
+             "PRS-MFR design rev. B (Plane: [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)).")
 
 ALLOWANCES = [
     ("A-1", "PRS-CXY fasteners, dowels, magnets: 40 M3 + 4 M6 screws, 4 dowels, 52 Ø3 × 5 magnets (CXY bom.csv) "
@@ -267,12 +269,14 @@ def main() -> None:
     bas_l = next(l for l in LINES if l["unit"] == "FRM-BAS")
     w(f"| FRM-BAS vs FRM-BAS-R12 | {bas_l['low']:.1f} | {bas_l['high']:.1f} | {FRM_BAS_R12_KG:.0f} | "
       f"{verdict(bas_l['high'], FRM_BAS_R12_KG)} |")
-    w(f"| Loaded PRS station on the deck (PRS-MFR + CXY + FST + CHK + OPT + DCK) vs FRM-BAS R10 limit (C4b) | "
+    w(f"| Loaded PRS station on the deck (PRS-MFR + CXY + FST + CHK + OPT + DCK) vs ICD-01 §1.3 | "
+      f"{prs_lo:.2f} | {prs_hi:.2f} | {ICD01_PRS_KG:.0f} | {verdict(prs_hi, ICD01_PRS_KG)} |")
+    w(f"| Loaded PRS station on the deck vs FRM-BAS R10 limit (C4b) | "
       f"{prs_lo:.2f} | {prs_hi:.2f} | {FRM_BAS_PRS_LIMIT_KG} | {verdict(prs_hi, FRM_BAS_PRS_LIMIT_KG)} |")
     w(f"| of which DESIGN lines | {d_lo:.1f} | {d_hi:.1f} | | {100 * d_hi / hi:.0f} % of the high total |")
     w("")
-    w("PRS-MFR-R07 (≤ 30 kg) is read here as the PRS-MFR unit alone; the loaded station is checked against the "
-      "FRM-BAS deck limit instead (meaning of R07 is open in MCORE-67).")
+    w("PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loaded station is checked against "
+      "ICD-01 §1.3 (≤ 35 kg) and the FRM-BAS C4b deck limit (35.1 kg).")
     w("")
     w("## Lines")
     w("")

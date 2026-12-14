@@ -62,6 +62,7 @@ MAP = {
     "LL-05": ("Precision station", 1),
     "LL-06": ("Precision station", 1),
     "LL-07": ("Precision station", 1),
+    "LL-21": ("Precision station", 2),  # PRS-MFR bridge columns, TBD price (quotes pending)
     "LL-09": ("Precision station", 6),      # assumption: 3 fine stage + 2 coarse XY + 1 nozzle theta; 2 spares
     "LL-13": ("Precision station", 1),
     "LL-10": ("Fine stage", 1),
