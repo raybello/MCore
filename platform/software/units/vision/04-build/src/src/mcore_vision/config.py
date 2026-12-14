@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 
 ROLES = ("cam-scope", "cam-up", "cam-spare")
+SDKS = ("pylon", "sim")  # sim = camera.SimCamera (CI and the other software units, SW-VIS-R07)
 REQUIRED = ("serial", "sdk", "pixel_size_um", "magnification", "bit_depth", "fps", "exposure_us", "gain_db",
             "roi", "trigger", "calibration")
 
@@ -39,6 +40,8 @@ def parse(doc: dict) -> dict[str, CameraConfig]:
         missing = [k for k in REQUIRED if k not in d]
         if missing:
             raise ValueError(f"{role}: missing {missing}")
+        if d["sdk"] not in SDKS:
+            raise ValueError(f"{role}: sdk must be one of {SDKS}")
         if d["trigger"] not in ("free-run", "hardware"):
             raise ValueError(f"{role}: trigger must be free-run or hardware")
         if int(d["bit_depth"]) not in (8, 10, 12):

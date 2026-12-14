@@ -1,14 +1,15 @@
 [project]
 name = "mcore-vision"
-version = "0.0.1"
-description = "MCore SW-VIS vision and metrology: design-stage skeleton (moves to 04-build/src after the review gate)"
+version = "0.1.0"
+description = "MCore SW-VIS vision and metrology: build stage (04-build/src)"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 dependencies = ["numpy>=1.26", "PyYAML>=6.0"]
 
 [project.optional-dependencies]
 camera = ["pypylon>=4.0"]
-dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+dev = ["pytest>=8", "pytest-cov>=6.1", "ruff>=0.6"]
+plots = ["matplotlib>=3.8"]
 
 [build-system]
 requires = ["hatchling"]
@@ -24,7 +25,6 @@ addopts = "-q"
 
 [tool.coverage.run]
 source = ["mcore_vision"]
-omit = ["*/pylon.py"]
 
 [tool.ruff]
 line-length = 120

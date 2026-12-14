@@ -1,0 +1,18 @@
+# config/cameras.yaml template for the cell PC (ICD-06 section 6.4, SW-VIS-R07).
+# Values: SW-VIS design.md "Interfaces" (proposed ICD-06 6.4 values, Q6) and PRS-OPT calcs.
+#   pixel_size_um 3.45 / magnification 10: Basler a2A2448-75umBAS (IMX250) behind the 10x / f_TL 200 mm optics
+#   exposure_us 210: 70 % full well on Au (PRS-OPT calcs section 6)
+#   roi full frame; tracking sets a 512 x 512 ROI at run time (Mono12p full frame at 75 fps exceeds USB3)
+# serial: replace with the serial number on the ORD-005 camera at receipt (build-plan B4).
+cam-scope:
+  serial: "TBD-ORD-005"
+  sdk: pylon
+  pixel_size_um: 3.45
+  magnification: 10.0
+  bit_depth: 12
+  fps: 75
+  exposure_us: 210
+  gain_db: 0
+  roi: [0, 0, 2448, 2048]
+  trigger: free-run
+  calibration: calib/cam-scope.yaml

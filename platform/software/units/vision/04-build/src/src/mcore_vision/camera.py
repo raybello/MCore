@@ -1,23 +1,27 @@
-"""Camera protocol and simulator (SW-VIS-R07).
+"""Camera protocol, simulator and factory (SW-VIS-R07).
 
-The real camera driver (`pylon.py`, Basler a2A2448-75umBAS via pypylon) implements the same protocol; it is not
-exercised by the tests because no hardware exists yet (04-build).
+The real camera driver (`pylon.py`, Basler a2A2448-75umBAS via pypylon) implements the same protocol. Every
+procedure takes a `Camera`, so it runs unchanged on `SimCamera` (tests, other software units) and on the Basler.
+`open_camera` picks the implementation from the `sdk:` field of config/cameras.yaml (ICD-06 section 6.4).
 """
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Any, Protocol
 
 import numpy as np
 
 from . import synth
+from .config import CameraConfig
 from .stage import SimStage
 from .types import Frame
 
 
 class Camera(Protocol):
     serial: str
+    roi: tuple[int, int, int, int]  # offset_x, offset_y, width, height actually set on the sensor
 
     def set_exposure(self, us: float) -> None: ...
 
@@ -75,3 +79,20 @@ class SimCamera:
 
     def close(self) -> None:
         pass
+
+
+def open_camera(cfg: CameraConfig, sim: Callable[[CameraConfig], Camera] | None = None, pylon: Any = None,
+                ) -> Camera:
+    """Open the camera of one config/cameras.yaml role. sdk 'pylon' opens the Basler by serial and applies the
+    pixel format, exposure, ROI, frame rate and trigger; sdk 'sim' calls `sim(cfg)` (the caller supplies the
+    scene and the simulated stage)."""
+    if cfg.sdk == "pylon":
+        from .pylon import PylonCamera
+
+        return PylonCamera.from_config(cfg, pylon=pylon)
+    if sim is None:
+        raise ValueError(f"{cfg.role}: sdk 'sim' needs a simulator factory")
+    cam = sim(cfg)
+    cam.set_exposure(cfg.exposure_us)
+    cam.set_roi(cfg.roi)
+    return cam
