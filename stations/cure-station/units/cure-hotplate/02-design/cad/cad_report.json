@@ -1,0 +1,491 @@
+{
+ "parts": {
+  "M01 base plate": {
+   "material": "6061",
+   "bbox": [
+    180.0,
+    180.0,
+    7.0
+   ],
+   "zmin": 0.0,
+   "zmax": 7.0,
+   "volume_mm3": 155370.4,
+   "mass_g": 419.5
+  },
+  "S01 outer wall": {
+   "material": "5052",
+   "bbox": [
+    180.0,
+    180.0,
+    141.0
+   ],
+   "zmin": 7.0,
+   "zmax": 148.0,
+   "volume_mm3": 137571.0,
+   "mass_g": 368.7
+  },
+  "S02 inner shield": {
+   "material": "5052",
+   "bbox": [
+    161.0,
+    161.0,
+    121.0
+   ],
+   "zmin": 27.0,
+   "zmax": 148.0,
+   "volume_mm3": 115797.0,
+   "mass_g": 310.3
+  },
+  "S03 jet plate": {
+   "material": "304",
+   "bbox": [
+    158.0,
+    158.0,
+    1.0
+   ],
+   "zmin": 126.9,
+   "zmax": 127.9,
+   "volume_mm3": 23924.1,
+   "mass_g": 191.4
+  },
+  "S04 plenum floor": {
+   "material": "5052",
+   "bbox": [
+    158.0,
+    158.0,
+    1.5
+   ],
+   "zmin": 110.4,
+   "zmax": 111.9,
+   "volume_mm3": 34953.3,
+   "mass_g": 93.7
+  },
+  "S04b plenum skirt": {
+   "material": "5052",
+   "bbox": [
+    158.0,
+    158.0,
+    15.0
+   ],
+   "zmin": 111.9,
+   "zmax": 126.9,
+   "volume_mm3": 14085.0,
+   "mass_g": 37.7
+  },
+  "M05 support post 1": {
+   "material": "6061",
+   "bbox": [
+    12.0,
+    12.0,
+    122.9
+   ],
+   "zmin": 7.0,
+   "zmax": 129.9,
+   "volume_mm3": 13899.7,
+   "mass_g": 37.5
+  },
+  "M04 PEEK standoff 1": {
+   "material": "PEEK",
+   "bbox": [
+    12.0,
+    12.0,
+    21.0
+   ],
+   "zmin": 129.9,
+   "zmax": 150.9,
+   "volume_mm3": 2073.5,
+   "mass_g": 2.7
+  },
+  "M05 support post 2": {
+   "material": "6061",
+   "bbox": [
+    12.0,
+    12.0,
+    122.9
+   ],
+   "zmin": 7.0,
+   "zmax": 129.9,
+   "volume_mm3": 13899.7,
+   "mass_g": 37.5
+  },
+  "M04 PEEK standoff 2": {
+   "material": "PEEK",
+   "bbox": [
+    12.0,
+    12.0,
+    21.0
+   ],
+   "zmin": 129.9,
+   "zmax": 150.9,
+   "volume_mm3": 2073.5,
+   "mass_g": 2.7
+  },
+  "M05 support post 3": {
+   "material": "6061",
+   "bbox": [
+    12.0,
+    12.0,
+    122.9
+   ],
+   "zmin": 7.0,
+   "zmax": 129.9,
+   "volume_mm3": 13899.7,
+   "mass_g": 37.5
+  },
+  "M04 PEEK standoff 3": {
+   "material": "PEEK",
+   "bbox": [
+    12.0,
+    12.0,
+    21.0
+   ],
+   "zmin": 129.9,
+   "zmax": 150.9,
+   "volume_mm3": 2073.5,
+   "mass_g": 2.7
+  },
+  "M02 hotplate": {
+   "material": "6061",
+   "bbox": [
+    150.0,
+    150.0,
+    12.0
+   ],
+   "zmin": 147.9,
+   "zmax": 159.9,
+   "volume_mm3": 208543.6,
+   "mass_g": 563.1
+  },
+  "M03 heater clamp strip 1": {
+   "material": "6061",
+   "bbox": [
+    85.28,
+    85.28,
+    3.0
+   ],
+   "zmin": 144.9,
+   "zmax": 147.9,
+   "volume_mm3": 4477.2,
+   "mass_g": 12.1
+  },
+  "C01 cartridge heater 24 V 125 W 1 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    81.99,
+    81.99,
+    6.35
+   ],
+   "zmin": 147.97,
+   "zmax": 154.33,
+   "volume_mm3": 3470.9,
+   "mass_g": null
+  },
+  "M03 heater clamp strip 2": {
+   "material": "6061",
+   "bbox": [
+    85.28,
+    85.28,
+    3.0
+   ],
+   "zmin": 144.9,
+   "zmax": 147.9,
+   "volume_mm3": 4477.2,
+   "mass_g": 12.1
+  },
+  "C01 cartridge heater 24 V 125 W 2 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    81.99,
+    81.99,
+    6.35
+   ],
+   "zmin": 147.97,
+   "zmax": 154.33,
+   "volume_mm3": 3470.9,
+   "mass_g": null
+  },
+  "C07 ZrO2 proximity pin 1 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    3.0,
+    3.0,
+    6.0
+   ],
+   "zmin": 154.0,
+   "zmax": 160.0,
+   "volume_mm3": 42.4,
+   "mass_g": null
+  },
+  "C07 ZrO2 proximity pin 2 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    3.0,
+    3.0,
+    6.0
+   ],
+   "zmin": 154.0,
+   "zmax": 160.0,
+   "volume_mm3": 42.4,
+   "mass_g": null
+  },
+  "C07 ZrO2 proximity pin 3 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    3.0,
+    3.0,
+    6.0
+   ],
+   "zmin": 154.0,
+   "zmax": 160.0,
+   "volume_mm3": 42.4,
+   "mass_g": null
+  },
+  "M06 PEEK edge guide 1": {
+   "material": "PEEK",
+   "bbox": [
+    5.0,
+    5.0,
+    7.5
+   ],
+   "zmin": 154.9,
+   "zmax": 162.4,
+   "volume_mm3": 70.3,
+   "mass_g": 0.1
+  },
+  "M06 PEEK edge guide 2": {
+   "material": "PEEK",
+   "bbox": [
+    5.0,
+    5.0,
+    7.5
+   ],
+   "zmin": 154.9,
+   "zmax": 162.4,
+   "volume_mm3": 70.3,
+   "mass_g": 0.1
+  },
+  "M06 PEEK edge guide 3": {
+   "material": "PEEK",
+   "bbox": [
+    5.0,
+    5.0,
+    7.5
+   ],
+   "zmin": 154.9,
+   "zmax": 162.4,
+   "volume_mm3": 70.3,
+   "mass_g": 0.1
+  },
+  "C02 PT100 probe \u00d84 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    3.8,
+    3.8,
+    34.0
+   ],
+   "zmin": 122.9,
+   "zmax": 156.9,
+   "volume_mm3": 385.6,
+   "mass_g": null
+  },
+  "C03 bimetal cutoff 210 C manual reset (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    16.0,
+    16.0,
+    12.0
+   ],
+   "zmin": 135.9,
+   "zmax": 147.9,
+   "volume_mm3": 2412.7,
+   "mass_g": null
+  },
+  "C04 radial blower 75 x 30 24 V 1 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    75.0,
+    75.0,
+    30.0
+   ],
+   "zmin": 15.0,
+   "zmax": 45.0,
+   "volume_mm3": 168750.0,
+   "mass_g": null
+  },
+  "P01 blower duct 1": {
+   "material": "PETG",
+   "bbox": [
+    30.0,
+    20.0,
+    65.4
+   ],
+   "zmin": 45.0,
+   "zmax": 110.4,
+   "volume_mm3": 12033.6,
+   "mass_g": 15.3
+  },
+  "C04 radial blower 75 x 30 24 V 2 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    75.0,
+    75.0,
+    30.0
+   ],
+   "zmin": 15.0,
+   "zmax": 45.0,
+   "volume_mm3": 168750.0,
+   "mass_g": null
+  },
+  "P01 blower duct 2": {
+   "material": "PETG",
+   "bbox": [
+    30.0,
+    20.0,
+    65.4
+   ],
+   "zmin": 45.0,
+   "zmax": 110.4,
+   "volume_mm3": 12033.6,
+   "mass_g": 15.3
+  },
+  "C06 DC SSR 60 V 25 A on heat sink (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    50.0,
+    45.0,
+    30.0
+   ],
+   "zmin": 7.0,
+   "zmax": 37.0,
+   "volume_mm3": 67500.0,
+   "mass_g": null
+  },
+  "C08 station connector + terminal block (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    60.0,
+    25.0,
+    22.0
+   ],
+   "zmin": 7.0,
+   "zmax": 29.0,
+   "volume_mm3": 33000.0,
+   "mass_g": null
+  },
+  "S05 lid pan": {
+   "material": "5052",
+   "bbox": [
+    160.0,
+    160.0,
+    10.0
+   ],
+   "zmin": 156.9,
+   "zmax": 166.9,
+   "volume_mm3": 61312.0,
+   "mass_g": 164.3
+  },
+  "C09 purge diffuser + fitting (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    65.05,
+    65.05,
+    6.0
+   ],
+   "zmin": 166.9,
+   "zmax": 172.9,
+   "volume_mm3": 5760.0,
+   "mass_g": null
+  },
+  "M07 hinge bracket 1": {
+   "material": "6061",
+   "bbox": [
+    8.5,
+    10.0,
+    32.9
+   ],
+   "zmin": 128.0,
+   "zmax": 160.9,
+   "volume_mm3": 2796.5,
+   "mass_g": 7.6
+  },
+  "M07 hinge bracket 2": {
+   "material": "6061",
+   "bbox": [
+    8.5,
+    10.0,
+    32.9
+   ],
+   "zmin": 128.0,
+   "zmax": 160.9,
+   "volume_mm3": 2796.5,
+   "mass_g": 7.6
+  },
+  "C10 hinge pin \u00d84 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    4.0,
+    180.0,
+    4.0
+   ],
+   "zmin": 154.9,
+   "zmax": 158.9,
+   "volume_mm3": 2261.9,
+   "mass_g": null
+  },
+  "C05 rotary actuator 90 deg, size 15 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    50.0,
+    30.0,
+    45.0
+   ],
+   "zmin": 128.0,
+   "zmax": 173.0,
+   "volume_mm3": 67500.0,
+   "mass_g": null
+  }
+ },
+ "assembly": {
+  "bbox_min": [
+   -95.0,
+   -120.0,
+   0.0
+  ],
+  "bbox_max": [
+   90.0,
+   90.0,
+   173.0
+  ],
+  "lid_open_bbox_max": [
+   90.0,
+   90.0,
+   321.1
+  ],
+  "lid_open_bbox_min": [
+   -95.5,
+   -120.0,
+   0.0
+  ],
+  "bench_min": [
+   45.0,
+   338.0
+  ],
+  "bench_max": [
+   230.0,
+   548.0
+  ],
+  "z_levels": {
+   "base_top": 7.0,
+   "plenum_floor": 111.9,
+   "jet_plate_top": 127.9,
+   "plate_bottom": 147.9,
+   "plate_top": 159.9,
+   "seat": 160.0,
+   "rim": 148.0,
+   "lid_top": 166.9
+  },
+  "jets": 49,
+  "jet_pitch_mm": 20.47
+ },
+ "made_parts_mass_g": 2339.6
+}

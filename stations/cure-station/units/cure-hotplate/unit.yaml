@@ -1,9 +1,25 @@
 id: CUR-HOT
-name: Cure hotplate
+name: Hotplate (soft bake + cure)
 plane: MCORE-42
 kind: hardware
-gate: M4
-stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+gate: M2
+stage: review
+owner: agent:claude-cur-hot
+depends_on:
+- ARM-INT
+- ARM-RCK
+- ARM-WEE
+- ELC-IOB
+- ELC-PWR
+- FW-IO
+- FRM-BAS
+- FRM-ENC
+- SAF-HAZ
+- PRC-RCP
+- SW-ORC
+- PGM-REQ
+fab_routes:
+- mill-carvera
+- sendcutsend
+- print-ad5m
+- cots

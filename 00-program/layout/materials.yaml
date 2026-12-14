@@ -102,6 +102,27 @@ parts:
   "FRM-ENC/*door*": pc-clear
   # ELC
   "ELC-MCB/*": petg-black
+  # CUR-HOT (hotplate, MCORE-42): 6061 plate bead blasted, 5052 sheet housing and lid, 304 jet plate, PEEK standoffs
+  "CUR-HOT/M02*": al-mill
+  "CUR-HOT/M04*": peek
+  "CUR-HOT/M06*": peek
+  "CUR-HOT/S03*": {material: "304 stainless steel", colour: "#B8BCC2", finish: "laser cut", metallic: 1.0, roughness: 0.35}
+  "CUR-HOT/S05*": {material: "5052-H32 aluminium", colour: "#B03A2E", finish: "bent, hot-surface red marking", metallic: 0.5, roughness: 0.45}
+  "CUR-HOT/S0*": galvanised
+  "CUR-HOT/P01*": petg-black
+  "CUR-HOT/C01*": steel
+  "CUR-HOT/C02*": steel
+  "CUR-HOT/C03*": steel
+  "CUR-HOT/C07*": {material: "ZrO2 ceramic pin (COTS)", colour: "#F3F1EA", finish: polished, roughness: 0.2}
+  "CUR-HOT/C04*": {material: "radial blower (COTS)", colour: "#2B2D31", finish: matte, metallic: 0.2, roughness: 0.6}
+  "CUR-HOT/C05*": {material: "pneumatic rotary actuator (COTS)", colour: "#C9CDD2", finish: "clear anodised", metallic: 0.7, roughness: 0.35}
+  "CUR-HOT/C06*": connector
+  "CUR-HOT/C08*": connector
+  "CUR-HOT/C09*": steel
+  "CUR-HOT/C10*": steel
+  "CUR-HOT/wafer*": wafer-au
+  "CUR-HOT/M07*": al-black
+  "CUR-HOT/*": al-clear
   # CTS-SPN (spin coater, MCORE-38): wetted parts PP / PEEK / HDPE / PFA (DR-05), drive in 6061 and 5052
   "CTS-SPN/M05*": peek
   "CTS-SPN/M06*": {material: "polypropylene (PP-H)", colour: "#E9E6DC", finish: machined, roughness: 0.6}
