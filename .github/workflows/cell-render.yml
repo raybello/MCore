@@ -1,0 +1,61 @@
+# Full-cell assembly and render (ADR-0018, plan.md 10.2 gate MV).
+# PRs: build build/cell.step, build/cell.glb and the PNG, upload them as the artifact "mcore-cell".
+# Push to main: same, then commit docs/img/mcore-cell.png + the README caption only when the PNG changed.
+name: cell-render
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cell-render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - name: System libraries for OpenCascade
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libglu1-mesa > /dev/null
+      - run: pip install -r tools/requirements.txt
+      - name: Assemble and render the cell
+        run: python3 tools/assemble_cell.py
+      - name: Report
+        if: always()
+        run: test -f build/cell_report.md && cat build/cell_report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcore-cell
+          path: |
+            build/cell.step
+            build/cell.glb
+            build/cell_report.md
+            docs/img/mcore-cell.png
+          retention-days: 90
+      - name: Commit the render to main when it changed
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if git diff --quiet -- docs/img/mcore-cell.png; then
+            echo "render unchanged; nothing to commit"
+            exit 0
+          fi
+          python3 tools/assemble_cell.py --update-readme "$GITHUB_SHA" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/img/mcore-cell.png README.md
+          git commit -m "[MCORE-61] Update cell render [skip ci]"
+          git pull --rebase -q origin main
+          git push origin HEAD:main

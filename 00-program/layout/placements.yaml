@@ -1,0 +1,204 @@
+# MCore cell layout: where every hardware unit sits in the bench frame (ADR-0018, plan.md 3.1).
+# Read by tools/assemble_cell.py. Owner: PGM-REQ (MCORE-61). A unit agent changes only its own entry, in its own PR.
+#
+# Bench frame: origin at the front-left corner of the deck datum on the bench top (FRM-BAS layout.py),
+# X right, Y back, Z up from the bench top, millimetres. Rotations: degrees about the fixed X, then Y, then Z
+# axes, applied before the translation.
+#
+# Per unit:
+#   frame:      optional named frame from `frames:` (the unit's position/rotation are then given in that frame)
+#   position:   [x, y, z] of the unit's local origin; rotation: [rx, ry, rz]
+#   step:       optional explicit STEP path. Default: <unit path>/02-design/cad/export/<UNIT>.step (ADR-0018).
+#               Units whose design gate passed before ADR-0018 keep their files where they are; `step:` maps the
+#               existing assembly STEP until the unit's next design change writes the export (no migration needed).
+#   exclude:    part-name patterns in that STEP that are reference copies of another unit's parts (not drawn twice)
+#   envelope:   {min: [x,y,z], max: [x,y,z]} in BENCH coordinates: drawn as a labelled translucent box when no
+#               STEP exists. Footprints come from plan.md 3.1; heights are placeholders until the unit's CAD exists.
+#   group:      units in one group may nest (a stack, a sub-enclosure); bounding-box overlap is checked only
+#               between different groups. `group: container` disables the check (frame, enclosure).
+#   status:     note on where the placement comes from.
+
+bench:
+  size: [1000, 850, 1100]          # SYS-001: 1000 x 850 footprint, <= 1100 mm above the bench
+  deck_top_z: 186.18               # FRM-BAS layout.py: foot 25 + bracket 4.83 + leg 110 + 4040 profile 40 + deck 6.35
+  band: 40                         # FRM-BAS-R13 perimeter band reserved for the FRM-ENC cage
+
+frames:
+  # PRS station frame = ICD-08 8.1: origin on the optical axis at the granite top, X right, Y back, Z up.
+  # XY: centre of the PRS zone of plan.md 3.1 (x 620-1000, y 300-850) -> (810, 575). PROVISIONAL until FRM-BAS / ICD-01
+  #     fix the PRS seat positions on the deck grid.
+  # Z:  deck top 186.18 + 103.0 (PRS-MFR assembly: deck-seat underside at z = -103.0 below the granite top,
+  #     PRS-MFR 02-design/cad/step/PRS-MFR_assembly_h272p5.step bounding box) = 289.18.
+  PRS: {position: [810, 575, 289.18], rotation: [0, 0, 0]}
+  # Focal plane of the PRS: H_w = 240.0 above the granite top (ICD-08 8.2).
+  PRS-HW: {frame: PRS, position: [0, 0, 240.0], rotation: [0, 0, 0]}
+
+units:
+  # ---------------- Precision station ----------------
+  PRS-MFR:
+    frame: PRS
+    position: [0, 0, 0]
+    step: stations/precision-station/units/metrology-frame/02-design/cad/step/PRS-MFR_assembly_h272p5.step
+    group: PRS
+    status: "CAD (PRS-MFR design, PR #30); STEP frame = ICD-08 station frame"
+    envelope: {min: [640, 400, 186.18], max: [980, 750, 740]}
+  PRS-CXY:
+    frame: PRS
+    position: [0, 0, 0]
+    step: stations/precision-station/units/coarse-xy-stage/02-design/cad/step/cxy_assembly.step
+    group: PRS
+    status: "CAD; README frame: optical axis at the granite top, both axes at mid-travel"
+    envelope: {min: [715, 455, 289.18], max: [905, 685, 359.18]}
+  PRS-FST:
+    frame: PRS
+    position: [0, 0, 188.86]          # seat plane 227.4 (ICD-08 8.2) - seat plane 38.54 in the stage frame (fst_cad_output.txt)
+    step: stations/precision-station/units/fine-stage/02-design/cad/PRS-FST_mcore-parts_assembly.step
+    group: PRS
+    status: "CAD (MCore parts only; upstream v4 parts not in the STEP); frame = EE centre at neutral"
+    envelope: {min: [725, 490, 359.18], max: [895, 660, 516.58]}
+  PRS-CHK:
+    frame: PRS
+    position: [0, 0, 227.4]           # chuck frame origin = seat plane (CAD README, ICD-08 8.2)
+    step: stations/precision-station/units/vacuum-chuck/02-design/cad/PRS-CHK_assembly.step
+    exclude: ["FST-*"]                # FST-TOP and its balls are PRS-FST reference copies
+    group: PRS
+    status: "CAD; wafer drawn on the chuck"
+    envelope: {min: [760, 525, 507.78], max: [860, 625, 532.18]}
+  PRS-OPT:
+    frame: PRS-HW
+    position: [0, 0, 0]               # OPT frame origin = focal plane on the optical axis (CAD README)
+    step: stations/precision-station/units/microscope/02-design/cad/prs_opt_assembly.step
+    exclude: ["wafer*"]               # reference wafer; PRS-CHK draws the real one
+    group: PRS
+    status: "CAD; focal plane at H_w"
+    envelope: {min: [760, 525, 529.18], max: [910, 625, 875.38]}
+  PRS-DCK:
+    frame: PRS-HW
+    position: [0, 0, 0]               # dock frame: station X/Y, z above the focal plane (CAD README)
+    step: stations/precision-station/units/tool-dock/02-design/cad/PRS-DCK_assembly.step
+    exclude: ["ref_*"]                # reference balls and tool ball plate (drawn by the docked tool)
+    group: PRS
+    status: "CAD"
+    envelope: {min: [680, 475, 541.18], max: [940, 550, 575.18]}
+  PRS-T1S:
+    frame: PRS-HW
+    position: [0, 0, 0]               # docked: tool frame Tt = dock frame (balls coincide, t1s_cad_output.txt)
+    step: stations/precision-station/units/tool-scribe/02-design/cad/PRS-T1S_assembly.step
+    group: PRS
+    status: "CAD; shown docked in PRS-DCK"
+    envelope: {min: [780, 485, 529.18], max: [840, 577, 579.18]}
+  # Tools parked in the ARM-RCK rack (ARM-RCK-R01 slots: scribe, probe, dispense, nozzle, wafer fork, spare).
+  # Envelope = ICD-04 tool plate 60 x 60 (t1s_cad_output.txt) x 70 tall (PRS-T1S height 49.5 + margin), on the rack.
+  PRS-T2P:
+    group: RCK
+    status: "no CAD; parked in rack slot 2"
+    envelope: {min: [110, 200, 246.18], max: [170, 260, 316.18]}
+  PRS-T3D:
+    group: RCK
+    status: "no CAD; parked in rack slot 3"
+    envelope: {min: [175, 200, 246.18], max: [235, 260, 316.18]}
+  PRS-T4N:
+    group: RCK
+    status: "no CAD; parked in rack slot 4"
+    envelope: {min: [45, 200, 246.18], max: [105, 260, 316.18]}
+
+  # ---------------- Arm station ----------------
+  ARM-INT:
+    group: ARM
+    status: "no CAD here (Seeed B601-DM STEP used by FRM-BAS calcs); base at (480, 400) on the pedestal (plan 3.1, FRM-BAS)"
+    envelope: {min: [410, 330, 192.53], max: [550, 470, 742.53]}
+  ARM-ATC:
+    group: ARM
+    status: "no CAD; on the arm flange, arm parked upright"
+    envelope: {min: [450, 370, 742.53], max: [510, 430, 782.53]}
+  ARM-WEE:
+    group: RCK
+    status: "no CAD; wafer fork parked in rack slot 5"
+    envelope: {min: [45, 265, 246.18], max: [240, 295, 266.18]}
+  ARM-RCK:
+    group: RCK
+    status: "no CAD; RCK zone x 0-250, y 150-300 (plan 3.1) inside the 40 mm band"
+    envelope: {min: [40, 155, 186.18], max: [245, 298, 246.18]}
+
+  # ---------------- Wafer I/O ----------------
+  WIO-CAS:
+    group: WIO
+    status: "no CAD; WIO zone x 0-330, y 0-150 (plan 3.1, FRM-BAS PR #9) inside the band"
+    envelope: {min: [45, 42, 186.18], max: [175, 148, 346.18]}
+  WIO-PAL:
+    group: WIO
+    status: "no CAD"
+    envelope: {min: [190, 42, 186.18], max: [325, 148, 306.18]}
+
+  # ---------------- Coat ----------------
+  CTS-SPN:
+    group: CTS
+    status: "no CAD; CTS zone x 330-620, y 650-850 (plan 3.1)"
+    envelope: {min: [335, 655, 186.18], max: [475, 808, 386.18]}
+  CTS-HOT:
+    group: CTS
+    status: "no CAD"
+    envelope: {min: [480, 655, 186.18], max: [615, 808, 296.18]}
+
+  # ---------------- Wet ----------------
+  WET-EXH:
+    group: WET
+    status: "no CAD; wet sub-enclosure over the WET zone x 0-330, y 550-850 (plan 3.1)"
+    envelope: {min: [42, 552, 186.18], max: [328, 808, 736.18]}
+  WET-BNC:
+    group: WET
+    status: "no CAD; inside the WET-EXH sub-enclosure"
+    envelope: {min: [80, 600, 186.18], max: [290, 780, 436.18]}
+
+  # ---------------- Cure ----------------
+  CUR-HOT:
+    group: CUR
+    status: "no CAD; CUR zone x 0-250, y 300-550 (plan 3.1)"
+    envelope: {min: [55, 340, 186.18], max: [215, 510, 306.18]}
+
+  # ---------------- Feeder ----------------
+  FDR-TAP:
+    group: FDR
+    status: "no CAD; FDR zone x 620-1000, y 0-300 (plan 3.1)"
+    envelope: {min: [640, 42, 186.18], max: [958, 150, 306.18]}
+  FDR-TRY:
+    group: FDR
+    status: "no CAD"
+    envelope: {min: [640, 165, 186.18], max: [800, 295, 226.18]}
+  FDR-UPC:
+    group: FDR
+    status: "no CAD"
+    envelope: {min: [830, 180, 186.18], max: [930, 280, 286.18]}
+
+  # ---------------- Frame and enclosure ----------------
+  FRM-BAS:
+    position: [0, 0, 0]               # STEP is already in the bench frame (layout.py)
+    step: platform/frame-enclosure/units/base-frame/02-design/cad/step/frm_bas_assembly.step
+    group: container
+    status: "CAD (FRM-BAS design, PR #9)"
+    envelope: {min: [0, 0, 0], max: [1000, 850, 192.53]}
+  FRM-ENC:
+    group: container
+    status: "no CAD; SYS-001 envelope above the deck"
+    envelope: {min: [0, 0, 186.18], max: [1000, 850, 1100]}
+
+  # ---------------- Electronics (on the bench under the deck grid, below z 139.8 = FRM-BAS grid underside) ----------------
+  ELC-PWR:
+    group: ELC
+    status: "no CAD; placeholder under the deck, front-left"
+    envelope: {min: [60, 60, 0], max: [230, 260, 120]}
+  ELC-MCB:
+    position: [850, 150, 0]
+    rotation: [0, 0, 0]
+    step: platform/electronics/units/motion-controllers/02-design/cad/mcb_tray.step
+    group: ELC
+    status: "CAD (tray only); placeholder position under the PRS/FDR side"
+    envelope: {min: [772, 79.5, 0], max: [928, 220.5, 40]}
+  ELC-IOB:
+    group: ELC
+    status: "no CAD; placeholder"
+    envelope: {min: [300, 60, 0], max: [460, 200, 40]}
+  ELC-TMB:
+    group: ELC
+    status: "no CAD; placeholder"
+    envelope: {min: [540, 60, 0], max: [700, 200, 40]}

@@ -25,6 +25,14 @@ The repository structure **is** the workflow; `tools/gate_check.py` enforces it 
 * Cross-unit changes (ICDs in `00-program/interfaces/`, requirements of another unit) go in a separate PR against `PGM-REQ` (MCORE-61) and need the owner's review.
 * Anything you notice outside your task → a Plane **Intake** item, not a drive-by change.
 
+## 3a. CAD conventions (ADR-0018; gate MV)
+* Millimetres, Z up. Global frame = **bench frame** (plan.md 3.1): origin front-left of the deck datum on the bench top, X right, Y back, Z up (deck top Z = 186.2).
+* Every hardware/electronics unit exports its assembly **in its own local frame** to `<unit>/02-design/cad/export/<UNIT>.step` (part instances named, colours optional) and `<UNIT>.glb` (`python3 tools/render.py glb <UNIT>.step --unit <UNIT>`).
+* Its position/rotation in the bench frame is one entry in `00-program/layout/placements.yaml` (edit only your own unit's entry; shared frames such as `PRS` change through PGM-REQ). Keep its `envelope:` (true outer size) and `status:` (source of the numbers) current.
+* Material, colour and finish per part: `00-program/layout/materials.yaml` (patterns on `<UNIT>/<part name>`).
+* CAD made before ADR-0018 stays where it is; `step:` in the placement maps it until the unit writes its export.
+* Check your unit in the cell: `python3 tools/assemble_cell.py` → `build/cell_report.md` (warnings for overlaps, out-of-envelope parts, parts without materials), `build/cell.step`, `build/cell.glb`, `docs/img/mcore-cell.png`. CI (`cell-render`) does the same on every PR and refreshes the README image on `main`.
+
 ## 4. Pass a gate
 1. Meet the stage's exit criteria (stage `README.md`, plan.md 12.2).
 2. Fill `GATE.md` front matter: `status: passed`, `approved_by: agent:<your-name>`, `date`, `evidence` (paths).
@@ -56,8 +64,19 @@ shows it, so the owner sees what is going on without opening CAD:
   and embed them in the PR body with
   `![caption](https://raw.githubusercontent.com/raybello/MCore/<commit-sha>/<path>)`. Attach or embed the same images in
   the Plane item comment.
-* Generate them from the CAD (CadQuery/OCP export plus the shared renderer in `tools/` once it exists), never by hand,
-  so they stay in sync with the design.
+* Generate them from the CAD with the shared renderer `tools/render.py` (headless, no GPU, deterministic), never by hand,
+  so they stay in sync with the design (`pip install -r tools/requirements.txt`):
+  ```
+  python3 tools/render.py part <part.step> --views iso,front,top -o 02-design/img/<part>.png      # part views + bbox/volume
+  python3 tools/render.py assembly <assembly.step> -o 02-design/img/assembly.png                    # iso, front, right, top
+  python3 tools/render.py diff <repo/path.step> --before origin/main -o 02-design/img/<x>_diff.png  # before/after, same camera
+  python3 tools/render.py gif <assembly.step> --move "x_stage*" --axis x --range -25 25 --collide --pingpong -o 02-design/img/x_travel.gif
+  python3 tools/render.py gif --script cad/params_model.py:build --param travel --range 0 50 -o 02-design/img/sweep.gif
+  python3 tools/assemble_cell.py --png 02-design/img/cell_context.png                               # the unit in the whole cell
+  ```
+  `--unit <UNIT>` picks colours from `00-program/layout/materials.yaml`; `--collide` turns moving parts red in frames
+  where they interfere (OpenCascade boolean) and prints the count; `--view` / `--views` take iso, iso-left, iso-back,
+  front, back, left, right, top, bottom.
 * Work with no physical form (software, firmware, docs, process text, plan edits) needs no visuals; charts stay optional.
 
 ## 7. Tooling

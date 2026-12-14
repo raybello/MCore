@@ -71,6 +71,7 @@ gates:
   M0: {plane: MCORE-15, date: 2026-12-27}
   M1: {plane: MCORE-16, date: 2027-01-24}
   M2: {plane: MCORE-17, date: 2027-02-21}
+  MV: {plane: MCORE-122, date: 2027-03-07, kind: design}   # visual mock-up freeze (plan 10.2, ADR-0018); no unit is released by it
   M3: {plane: MCORE-18, date: 2027-03-21}
   M4: {plane: MCORE-19, date: 2027-04-18}
   M5: {plane: MCORE-20, date: 2027-05-16}
