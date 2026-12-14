@@ -3,7 +3,7 @@ FRM-ENC CAD: 75 parts; bounding box x 0.5-996.0, y 0.5-846.0, z 3.0-1082.0 (benc
   top 1082.0; with the feet fully up 1092.0 <= 1100 (margin 8.0 mm)
   height stack: deck 186.18 | bottom rail 189.18-209.18 | top rail 960-980 | roof panel 980-986 | filter 960-1029 | plenum to 1079 | guard to 1082
   inner faces x 30 / 970, y 30 / 820; roof inner 980 (793.8 above the deck)
-  mass from the part table: 25.89 kg (calcs M)
+  mass from the part table: 25.84 kg (calcs M)
   cage_bot_front                   x    10.0-  990.0 y    10.0-   30.0 z   189.2-  209.2  0.490 kg
   cage_bot_back                    x    10.0-  990.0 y   820.0-  840.0 z   189.2-  209.2  0.490 kg
   cage_bot_left                    x    10.0-   30.0 y    30.0-  820.0 z   189.2-  209.2  0.395 kg
@@ -59,7 +59,7 @@ FRM-ENC CAD: 75 parts; bounding box x 0.5-996.0, y 0.5-846.0, z 3.0-1082.0 (benc
   guard_lock_R_PSENmlock           x   515.5-  635.0 y    30.0-   50.0 z   920.0-  960.0  0.350 kg
   wet_door_hinge_1                 x     0.5-    4.0 y   818.0-  838.0 z   366.2-  406.2  0.030 kg
   wet_door_hinge_2                 x     0.5-    4.0 y   818.0-  838.0 z   536.2-  576.2  0.030 kg
-  wet_door_switch_PSENcode         x     0.5-    4.0 y   515.0-  545.0 z   446.2-  516.2  0.100 kg
+  wet_door_switch_PSENmag          x     0.5-    4.0 y   515.0-  545.0 z   446.2-  516.2  0.050 kg
   wet_door_handle                  x     0.5-    4.0 y   560.0-  575.0 z   426.2-  526.2  0.030 kg
   ffu_filter_H13                   x   637.5-  942.5 y   422.5-  727.5 z   960.0- 1029.0  1.200 kg
   ffu_plenum_5052                  x   627.5-  952.5 y   412.5-  737.5 z  1029.0- 1079.0  0.397 kg

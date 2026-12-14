@@ -265,8 +265,9 @@ row("F1", "front doors (PSENmlock mini, guard locking): opening is possible only
     "'arm power off' AND (rule adopted here, Q2) MAIN motion/heater rails off; the switch risk time (UNVERIFIED; AZM40 "
     "alternative 200 ms) then guards no running "
     "hazard. In development mode the arm stays powered at <= 250 mm/s under hold-to-run (ADR-0019)", True)
-row("F2", "wet-side door (coded sensor, no lock): SF-03 budget 30 ms switch + 50 relay + 1 + 15 = 96 ms <= 100 ms "
-    "needs the sensor risk time <= 30 ms (UNVERIFIED for PSENcode; Q4 recommends a guard lock if not met)", None)
+row("F2", "wet-side door (Pilz PSEN ma1.4p-59 reed switch, PM Q4): SF-03 budget 30 ms switch + 50 relay + 1 + 15 = 96 ms "
+    "<= 100 ms; passive reed contacts on the PNOZmulti inputs release in well under 1 ms (stated value to confirm from "
+    "the Pilz manual; IT-03 measures the chain)", True)
 row("F3", "guard-lock release: the lock variant is chosen so that a power cut leaves a locked door locked (spring lock, "
     "power to unlock, or bistable); auxiliary release with a tool on the switch (variant to confirm at order)")
 
@@ -302,9 +303,9 @@ for k, v in groups.items():
     row("M1", f"{k:44s} {v:6.2f} kg (roll-up {ALLOC_M[k]:.2f})")
 mt = sum(groups.values())
 row("M2", f"FFU {groups['FFU']:.2f} kg <= 3.5 (ADR-0017 cap)", groups["FFU"] <= 3.5)
-row("M3", f"enclosure total {mt:.2f} kg vs R11 23.8 kg: over by {mt - E.MASS_CAP:.2f} kg -> the cell roll-up high "
-    f"164.5 -> {164.5 + mt - E.MASS_CAP:.1f} kg (mass_rollup.md on main after ELC-PWR, PR #54), still <= SYS-024 "
-    f"170 kg, margin {170 - 164.5 - mt + E.MASS_CAP:.1f} kg (finding P1, Q1)", mt <= E.MASS_CAP)
+row("M3", f"enclosure total {mt:.2f} kg vs R11 {E.MASS_CAP} kg (PM Q1; was 23.8, +{mt - 23.8:.2f} kg): the cell roll-up high "
+    f"164.5 -> {164.5 + mt - 23.8:.1f} kg (mass_rollup.md on main after ELC-PWR, PR #54), still <= SYS-024 "
+    f"170 kg, margin {170 - 164.5 - mt + 23.8:.1f} kg; into the MV study", mt <= E.MASS_CAP)
 
 # =====================================================================================================================
 print("\n## K. Cost (R19)")
@@ -321,7 +322,7 @@ BAS = 1563.0        # FRM-BAS as priced by PR #55: 4040 7.48 m x $58.74 + decks 
 lo = tot_c + BAS
 row("K3", f"frame + enclosure {lo:,.0f} USD (FRM-BAS {BAS:,.0f} as priced in PR #55) vs plan.md 9 allocation "
     f"{E.COST_ALLOC[0]:.0f}-{E.COST_ALLOC[1]:.0f}: overrun {lo - E.COST_ALLOC[1]:,.0f}-{lo - E.COST_ALLOC[0]:,.0f} USD -> "
-    "OVERRUN of the plan line flagged to the owner (Q3; R19 asks to state and flag, which this does); FRM-BAS is "
+    "plan line exceeded; covered by the owner cost decision of 2026-12-14 (per-unit allocations, PR #55; PM Q3); FRM-BAS is "
     f"{BAS / lo * 100:.0f} % of it")
 alt = tot_c - 2 * 340.0 + 2 * 768.0
 row("K4", f"with Schmersal AZM40 (PL e, $768) instead of PSENmlock mini: FRM-ENC {alt:,.0f} USD "

@@ -158,7 +158,7 @@ for s, (xa, xb) in {"L": (C1, E.DOOR_SPLIT_X - 10.0), "R": (E.DOOR_SPLIT_X + 10.
 # wet door hinges/switch (outside, on the left wall)
 for k, zc in enumerate((Z0 + 200, Z0 + 370)):
     add(f"wet_door_hinge_{k + 1}", box(0.5, po, 818.0, 838.0, zc - 20, zc + 20), "zinc hinge", 0.03)
-add("wet_door_switch_PSENcode", box(0.5, po, 515.0, 545.0, Z0 + 260, Z0 + 330), "Pilz PSENcode class (UNVERIFIED)", 0.10)
+add("wet_door_switch_PSENmag", box(0.5, po, 515.0, 545.0, Z0 + 260, Z0 + 330), "Pilz PSEN ma1.4p-59 + actuator (~0.05 kg, UNVERIFIED)", 0.05)
 add("wet_door_handle", box(0.5, po, 560.0, 575.0, Z0 + 240, Z0 + 340), "printed PETG handle", 0.03)
 
 # ---------------------------------------------------------------- FFU (filter in the roof opening, plenum + fans above)

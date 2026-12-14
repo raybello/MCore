@@ -219,9 +219,9 @@
   "basis": "zinc hinge",
   "kg": 0.03
  },
- "wet_door_switch_PSENcode": {
-  "basis": "Pilz PSENcode class (UNVERIFIED)",
-  "kg": 0.1
+ "wet_door_switch_PSENmag": {
+  "basis": "Pilz PSEN ma1.4p-59 + actuator (~0.05 kg, UNVERIFIED)",
+  "kg": 0.05
  },
  "wet_door_handle": {
   "basis": "printed PETG handle",

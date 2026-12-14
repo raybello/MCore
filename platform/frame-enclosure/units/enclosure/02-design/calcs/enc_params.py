@@ -126,5 +126,5 @@ PSU_VENT = dict(x0=70.0, x1=230.0, z0=20.0, z1=60.0)    # front skirt intake lou
 RHO, CP = 1.20, 1005.0     # air at 20 C
 CD = 0.61                  # sharp-edged opening (Idelchik), as WET-EXH
 P_SET = 3.5                # Pa, cell set point (middle of R03 +2...5)
-MASS_CAP = 23.8            # kg, R11
+MASS_CAP = 26.0            # kg, R11 as changed by the PM decision Q1 (2026-12-14); was the 23.8 kg roll-up value
 COST_ALLOC = (900.0, 1600.0)   # plan.md section 9 "Frame + enclosure" (shared with FRM-BAS)

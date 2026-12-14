@@ -97,7 +97,7 @@ The SW side: ELC-IOB runs the PI loop on the SDP810 (ICD-06 I²C), sets the fan 
   power to unlock, or bistable), with the tool-operated auxiliary release on the switch for rescue and service
   (variant and release to confirm at order, P11). No whole-body access exists, so no inside
   escape release is needed (R15).
-* **Wet-side door:** coded non-contact switch (Pilz PSENcode PSEN cs2.1p, about $173), no lock (plan R02). Its risk time must be ≤ 30 ms to keep
+* **Wet-side door:** coded magnetic safety switch Pilz PSEN ma1.4p-59 / PSEN ma1.4-10 ($98.30), no lock (plan R02; PM decision Q4). Its passive reed contacts go straight to the PNOZmulti 2 inputs, so the switch adds well under 1 ms. The stated value is to be confirmed from the Pilz manual at order and measured in IT-03. The switch and actuator are mounted concealed in the jamb slot (low coding level, ISO 14119). Its risk time must be ≤ 30 ms to keep
   the SF-03 budget of 96 ms (SAF-HAZ calc 5); not stated in the data I have, so **UNVERIFIED** (Q4).
 * **Holding force:** 1950 N (an older Pilz leaflet says 1500 N) vs EN ISO 14119's 1000 N for a hinged guard and vs ≈ 70 N arm push: factors 1.95 (1.5) and 28.
 * Door motion: 0 interference frames over 0–105° (`render.py gif --collide`), wet door 0–100° also 0.
@@ -159,13 +159,13 @@ filters them). That makes a site requirement (room ≤ ±0.5 °C/h during fine o
 | Cage 2020 (16.4 m) + door tubes (4.65 m) | 9.59 kg | 8.40 |
 | FFU | 2.37 kg | 3.50 (cap: **met**) |
 | Hardware, guard locks, lights, sensors, canopy, vent | 4.09 kg | 2.00 |
-| **Total** | **25.89 kg** | **23.8 — over by 2.09 kg** |
+| **Total** | **25.84 kg** | **23.8 — over by 2.04 kg** |
 
 The roll-up's open questions are answered: two-wall at 1.3 kg/m² (Makrolon multi UV 2/6-6) holds; the "wet-door
 window" is 0.07 m² (door) + 0.04 m² (lower panel), not 0.3 m², but the R12 back-lower panel (0.20 m² of solid) and the
 skirt (0.59 kg) were not in the roll-up. The cell high estimate on main (164.5 kg since ELC-PWR, PR #54) moves to
-**166.6 kg ≤ 170 (SYS-024 met, 3.4 kg margin)**. R11 is **not met** as written: Q1 asks the Project Manager to raise the allocation to 26 kg or to pick
-cuts (4 mm solid PC bought cut to size instead of SendCutSend 4.5 mm −0.6 kg; drop the back-lower solid panel −0.7 kg
+**166.5 kg ≤ 170 (SYS-024 met, 3.5 kg margin)**. R11 was not met against 23.8 kg; the Project Manager raised the allocation to **26.0 kg** (Q1, 2026-12-14). The cuts considered were
+(4 mm solid PC bought cut to size instead of SendCutSend 4.5 mm −0.6 kg; drop the back-lower solid panel −0.7 kg
 and accept the M-06 residual behind the spinners; skirt only around the pump −0.4 kg).
 
 ## 10. Strength, fragments, fire (R12, R13, R14) — calcs D, E
@@ -246,7 +246,7 @@ body: top rails, FFU cross rails and filter, CUR canopy, guard locks, LED strips
 | FRM-ENC-R08 thermal partition | canopy + vent over the CUR, sealed deck + vented skirt, FFU over the PRS; 0.78 K ≤ 0.89 K worst (§6, calc B) | met by analysis, margin 1.14 THIN (Q8); T at M3 |
 | FRM-ENC-R09 noise, skirt decision | allocation 58.7 dBA ≤ 60; skirt chosen; pump ≤ 59 dBA at source (§11, calc C) | met by analysis, margin 1.3 dB THIN (Q8); T at M3 |
 | FRM-ENC-R10 arm clearance | 23 paths, 0 failures, min 49.0 / 48.4 mm; roof 86 mm (§12, calc R) | met by analysis |
-| FRM-ENC-R11 mass ≤ 23.8 kg | 25.89 kg; FFU 2.37 ≤ 3.5 (§9, calc M) | **not met (+2.09 kg)**: Q1 |
+| FRM-ENC-R11 mass ≤ 26.0 kg (PM Q1; was 23.8) | 25.84 kg; FFU 2.37 ≤ 3.5 (§9, calc M) | met (allocation raised by the PM, Q1) |
 | FRM-ENC-R12 fragment barrier | 4.5 mm PC on every operator-side line of sight; factor 3.2 (§10, calc D) | met by analysis; T (impact) in 05 |
 | FRM-ENC-R13 flammability | non-combustible canopy; UL 94 rated PC required at order; two-wall rating open (§10) | open: Q7 |
 | FRM-ENC-R14 strength | 30 N: factor 13.7; 5 J < 7.7 J; FFU sag 0.29 mm; F_Zh 1950 N (calc E) | met by analysis (walls: P3); T in 05 |
@@ -254,12 +254,16 @@ body: top rails, FFU cross rails and filter, CUR canopy, guard locks, LED strips
 | FRM-ENC-R16 wet interfaces | all built in (§3.3) | met; I |
 | FRM-ENC-R17 electrical | all 24 V; bonding straps; IOB I/O (§14, §15) | met by design; T (ET-01) |
 | FRM-ENC-R18 air robustness | loop absorbs × 4.55 leakage; shutter open +0.50 Pa at FFU high (calc A7, A8) | met by analysis; T at M3 |
-| FRM-ENC-R19 cost stated and flagged | FRM-ENC $2,033 vs its $2,066 allocation (PR #55); frame + enclosure $3,596 vs the plan §9 line $0.9–1.6k: overrun flagged (calc K, Q3) | met (overrun flagged to the owner) |
+| FRM-ENC-R19 cost stated and flagged | FRM-ENC $1,958 vs its $2,066 allocation (PR #55); frame + enclosure $3,521 vs the plan §9 line $0.9–1.6k, covered by the owner's per-unit allocation decision (calc K, Q3) | met |
 
 ## 13. Open questions (each with a recommendation)
+
+**Decided 2026-12-14 by the Project Manager under owner delegation (`03-review/review.md`):** Q1, Q2, Q5–Q11 accepted as
+recommended; Q3 is covered by the owner's cost decision (per-unit allocations, PR #55), FRM-ENC within its allocation;
+Q4: Pilz PSEN ma1.4p-59 reed switch on the wet door.
 | # | Question | Recommendation | To |
 |---|---|---|---|
-| Q1 | Mass 25.9 kg vs the 23.8 kg roll-up allocation (R11) | **Raise the FRM-ENC allocation to 26.0 kg** in the roll-up (cell high 166.6 kg ≤ 170, margin 3.4 kg); keep the 4.5 mm solid panels for M-06 | PM (PGM-REQ roll-up) |
+| Q1 | Mass 25.9 kg vs the 23.8 kg roll-up allocation (R11) | **Raise the FRM-ENC allocation to 26.0 kg** in the roll-up (cell high 166.5 kg ≤ 170, margin 3.5 kg); keep the 4.5 mm solid panels for M-06 | PM (PGM-REQ roll-up) |
 | Q2 | Guard-lock release condition | **Unlock only when K5 (arm) is off AND the MAIN motion and heater rails are off** (not K5 alone), so the guard-lock risk time never guards a running hazard; add to SF-11 and ICD-09 | PM (SAF-HAZ, ELC-PWR) |
 | Q3 | Cost: FRM-ENC $2,033 is within its $2,066 unit allocation (PGM-BOM PR #55, open), but frame + enclosure is $3,596 (FRM-BAS $1,563 as priced in PR #55) against the plan §9 line of $900–1,600: an overrun of $2.0–2.7k | **Owner decision**: accept the plan-line overrun and use the PR #55 per-unit allocations (recommended), or ask for cuts (FRM-BAS brackets and quotes, PR #55 candidates). Upgrading the locks to AZM40 (PL e) would add $856 | owner ([YOU] item) |
 | Q4 | Wet-door sensor risk time ≤ 30 ms unverified | **Pick the sensor on a stated risk time ≤ 30 ms**; if none at the price, guard-lock the wet door too (unlock on WET PERMIT off + pot vented, SF-03/SF-12) | PM (SAF-HAZ) |

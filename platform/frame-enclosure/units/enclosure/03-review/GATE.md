@@ -1,12 +1,12 @@
 ---
 gate: 03-review
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: raybello  # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
+date: 2026-12-14      # YYYY-MM-DD
+evidence: [https://github.com/raybello/MCore/pull/56, platform/frame-enclosure/units/enclosure/03-review/review.md]  # Project Manager approval under owner delegation, 2026-12-14 (Q1-Q11)
 ---
 # Gate 03-review · FRM-ENC
 
-Exit criteria: see plan.md section 12.2 and this folder's README.md.
-Passing this gate: fill the front matter, open a PR titled `[MCORE-47] FRM-ENC · review: gate`, then run
-`python3 tools/unit.py advance FRM-ENC` in the same PR so `unit.yaml` moves to the next stage.
+Design review by the Project Manager under owner delegation, 2026-12-14: decisions Q1–Q11 in `review.md`. Q3 (cost) is
+covered by the owner's cost decision of 2026-12-14 (per-unit allocations, PGM-BOM PR #55); FRM-ENC is within its
+$2,066 allocation.
