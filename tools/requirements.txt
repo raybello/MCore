@@ -1,1 +1,8 @@
-PyYAML>=6.0
+# Lifecycle tools (gate_check, unit, scaffold)
+PyYAML==6.0.4
+# CAD assembly and rendering (tools/render.py, tools/assemble_cell.py; ADR-0018). Pinned for reproducible renders.
+cadquery==2.8.0
+cadquery-ocp==7.9.3.1.1
+numpy==2.5.5
+trimesh==5.2.5
+pillow==13.0.0

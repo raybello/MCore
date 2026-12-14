@@ -1,0 +1,98 @@
+# MCore part appearance: part name -> material, colour, finish (ADR-0018). Read by tools/render.py and
+# tools/assemble_cell.py for renders, cell.glb (glTF PBR materials) and cell.step (part colours).
+#
+# `parts:` keys are fnmatch patterns on "<UNIT>/<part name>"; the part name is the STEP instance name (what
+# `python3 tools/render.py part <file>` lists). First match wins, so put specific patterns before broad ones.
+# A value is the name of a `library:` entry or an inline {material, colour, finish, opacity, metallic, roughness}.
+# A part no pattern matches keeps its STEP colour (if any) with `default:`; assemble_cell.py lists those parts
+# in build/cell_report.md (gate MV: every visible part has an entry).
+# Material names follow the unit BOMs (bom.csv `material`); colours are render colours, not paint specs.
+
+default: {material: unspecified, colour: "#9EA3A8", finish: matte, opacity: 1.0, metallic: 0.0, roughness: 0.6}
+envelope: {material: "envelope (no CAD yet)", colour: "#4C8BF5", finish: translucent, opacity: 0.20}
+
+library:
+  al-clear:     {material: "6061-T6 aluminium", colour: "#C7CBD1", finish: "clear anodised", metallic: 0.7, roughness: 0.35}
+  al-black:     {material: "6061-T6 aluminium", colour: "#2E3136", finish: "black anodised", metallic: 0.5, roughness: 0.45}
+  al-mill:      {material: "6061-T6 aluminium", colour: "#B9BDC2", finish: "mill / bead blast", metallic: 0.8, roughness: 0.5}
+  extrusion:    {material: "6063-T5 aluminium 4040 extrusion", colour: "#D2D5D9", finish: "clear anodised", metallic: 0.7, roughness: 0.4}
+  granite:      {material: "black granite, grade A", colour: "#232427", finish: lapped, metallic: 0.0, roughness: 0.25}
+  steel:        {material: "chrome steel", colour: "#A9ADB3", finish: polished, metallic: 1.0, roughness: 0.15}
+  steel-black:  {material: "alloy steel", colour: "#3A3C40", finish: "black oxide", metallic: 0.6, roughness: 0.5}
+  magnet:       {material: "NdFeB, Ni plated", colour: "#B5B8BC", finish: "nickel plated", metallic: 0.9, roughness: 0.3}
+  petg-black:   {material: PETG, colour: "#1F2023", finish: "printed, matte", roughness: 0.8}
+  petg-grey:    {material: PETG, colour: "#6B7077", finish: "printed, matte", roughness: 0.8}
+  peek:         {material: PEEK, colour: "#C9B48A", finish: machined, roughness: 0.55}
+  rubber:       {material: "elastomer (sorbothane / NBR)", colour: "#1A1A1A", finish: matte, roughness: 0.9}
+  pcb:          {material: "FR-4 PCB", colour: "#1E5B3A", finish: "solder mask", roughness: 0.5}
+  connector:    {material: "PBT / brass", colour: "#25272B", finish: matte, roughness: 0.7}
+  wafer-au:     {material: "Si wafer, Cr/Au film", colour: "#D4AF37", finish: mirror, metallic: 1.0, roughness: 0.12}
+  diamond:      {material: "diamond stylus", colour: "#E8F1F7", finish: polished, metallic: 0.2, roughness: 0.1}
+  optic:        {material: "optics (COTS)", colour: "#1B1C1F", finish: "black anodised", metallic: 0.4, roughness: 0.4}
+  camera:       {material: "camera body (COTS)", colour: "#3B3F46", finish: matte, metallic: 0.3, roughness: 0.6}
+  led:          {material: "LED + collector (COTS)", colour: "#F1F2F4", finish: satin, roughness: 0.4}
+  stage-cots:   {material: "ballscrew stage (COTS)", colour: "#3C4048", finish: "black anodised", metallic: 0.4, roughness: 0.5}
+  pc-clear:     {material: polycarbonate, colour: "#D8E6F0", finish: clear, opacity: 0.18, roughness: 0.05}
+  galvanised:   {material: "5052-H32 aluminium", colour: "#BFC3C8", finish: "bent, deburred", metallic: 0.7, roughness: 0.45}
+
+parts:
+  # PRS-MFR
+  "PRS-MFR/granite*": granite
+  "PRS-MFR/column*": al-clear
+  "PRS-MFR/angle*": al-clear
+  "PRS-MFR/bridge_plate*": al-clear
+  "PRS-MFR/tray*": al-black
+  "PRS-MFR/iso_*": rubber
+  "PRS-MFR/cup_*": al-mill
+  "PRS-MFR/seat_*": al-mill
+  # PRS-CXY
+  "PRS-CXY/?_stage*": stage-cots
+  "PRS-CXY/*sensor_bracket*": al-black
+  "PRS-CXY/*stop*": steel-black
+  "PRS-CXY/*": al-clear
+  # PRS-FST (MCore parts; v4 printed PETG for the MVP, ADR-0012)
+  "PRS-FST/ball*": steel
+  "PRS-FST/FST-SPA*": petg-grey
+  "PRS-FST/*": petg-black
+  # PRS-CHK
+  "PRS-CHK/WAFER*": wafer-au
+  "PRS-CHK/CHK-LOC*": peek
+  "PRS-CHK/PIN-*": steel
+  "PRS-CHK/BARB*": steel
+  "PRS-CHK/*": al-clear
+  # PRS-OPT
+  "PRS-OPT/OPT-BSI*": petg-black
+  "PRS-OPT/COTS objective*": optic
+  "PRS-OPT/COTS tube*": optic
+  "PRS-OPT/COTS camera*": camera
+  "PRS-OPT/COTS LED*": led
+  "PRS-OPT/*": al-black
+  # PRS-DCK
+  "PRS-DCK/magnet*": magnet
+  "PRS-DCK/pins*": steel
+  "PRS-DCK/conn*": connector
+  "PRS-DCK/hall*": pcb
+  "PRS-DCK/*": al-clear
+  # PRS-T1S
+  "PRS-T1S/ball*": steel
+  "PRS-T1S/stylus*": diamond
+  "PRS-T1S/18*": diamond
+  "PRS-T1S/blades*": steel
+  "PRS-T1S/magnet*": magnet
+  "PRS-T1S/*PCB*": pcb
+  "PRS-T1S/steel_target*": steel
+  "PRS-T1S/T1S-CAP*": petg-black
+  "PRS-T1S/ICD-04*": al-black
+  "PRS-T1S/*": al-clear
+  # FRM-BAS
+  "FRM-BAS/foot_bracket*": galvanised
+  "FRM-BAS/foot_*": rubber
+  "FRM-BAS/deck_plate*": al-mill
+  "FRM-BAS/arm_pedestal*": al-black
+  "FRM-BAS/*": extrusion
+  "FRM-ENC/envelope": {material: "enclosure envelope (no CAD yet)", colour: "#A9BCCF", finish: translucent, opacity: 0.05}
+  # FRM-ENC (when its CAD exists): panels clear polycarbonate (FRM-ENC-R01)
+  "FRM-ENC/*panel*": pc-clear
+  "FRM-ENC/*door*": pc-clear
+  # ELC
+  "ELC-MCB/*": petg-black

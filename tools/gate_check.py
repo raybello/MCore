@@ -179,6 +179,33 @@ def check_unit(unit: dict, rep: Report, people: set[str]) -> None:
         }[stage]()
 
 
+def check_gates(rep: Report) -> None:
+    """Every gate in units.yaml has 00-program/gates/<gate>.md with matching front matter; units cite known gates.
+
+    Release gates are M0…M6; MV (visual mock-up freeze, plan 10.2) is a design gate that no unit is released by.
+    """
+    gates = registry().get("gates") or {}
+    for gid, g in gates.items():
+        path = ROOT / "00-program" / "gates" / f"{gid}.md"
+        if not path.exists():
+            rep.err(f"gate {gid}", f"00-program/gates/{gid}.md missing")
+            continue
+        fm = read_gate(path)
+        for key in ("plane", "date"):
+            if str(fm.get(key)) != str(g.get(key)):
+                rep.err(f"gate {gid}", f"{gid}.md {key}={fm.get(key)!r} does not match units.yaml {g.get(key)!r}")
+        if fm.get("status") not in ("open", "passed"):
+            rep.err(f"gate {gid}", f"{gid}.md status must be open or passed, not {fm.get('status')!r}")
+        if fm.get("status") == "passed" and str(fm.get("approved_by") or "") not in humans():
+            rep.err(f"gate {gid}", "passed program gate must be approved_by a human in 00-program/people.yaml")
+    for unit in registry()["units"]:
+        g = unit.get("gate")
+        if g not in gates:
+            rep.err(unit["id"], f"gate {g!r} not in 00-program/units.yaml gates")
+        elif gates[g].get("kind") == "design":
+            rep.err(unit["id"], f"gate {g} is a design gate; a unit's release gate must be one of M0…M6")
+
+
 def main(argv: list[str]) -> int:
     rep = Report()
     people = humans()
@@ -190,6 +217,8 @@ def main(argv: list[str]) -> int:
     seen_paths = {u["path"] for u in registry()["units"]}
     for unit in units:
         check_unit(unit, rep, people)
+    if not wanted:
+        check_gates(rep)
     # Orphan unit folders (a unit.yaml not in the registry).
     for meta in ROOT.glob("*/**/units/*/unit.yaml"):
         rel = str(meta.parent.relative_to(ROOT))

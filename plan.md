@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Document | `plan.md` (single source of truth for scope, requirements, schedule and workflow) |
-| Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; cell mass cap 170 kg, ADR-0017; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
+| Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; cell mass cap 170 kg, ADR-0017; visual mock-up gate MV and CAD conventions, ADR-0018; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
 | Owner | Ray Bello (human approver for every gate) |
-| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–34 (2026-12-13/14), confirmed by the owner's merge of the v1.2 PR |
+| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–35 (2026-12-13/14), confirmed by the owner's merge of the v1.2 PR |
 | Tracking | Plane project **MCORE** — https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/ |
 | Repository | https://github.com/raybello/MCore |
 | Go-to-market date | **2027-06-13** (gate M6), 26 weeks from 2026-12-14 |
@@ -21,7 +21,9 @@ v1.2 (2026-12-14, PGM-REQ MCORE-61). Owner answers to the PRS-CHK design review 
 decisions 27–33. Calcs: `stations/precision-station/units/vacuum-chuck/02-design/calcs/chk_calcs.py`. Row 7 (decision
 34, after the v1.1 signature): cell mass cap, ADR-0017; calcs `00-program/requirements/calcs/mass_reduction_study.py`,
 `mass_rollup.py` and FRM-BAS `02-design/calcs/calcs.py` (C4b, C9). Row 8 applies decision 34 to the power budget and the BOM; calcs
-`00-program/requirements/calcs/plan_v1_1_calcs.py` D3, D11 and `00-program/bom/calcs/rollup.py` (allowance A11).
+`00-program/requirements/calcs/plan_v1_1_calcs.py` D3, D11 and `00-program/bom/calcs/rollup.py` (allowance A11). Rows 9–11
+(decision 35, owner request 2026-12-14, [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)): visual mock-up gate MV ([MCORE-122](https://plane.raybello.com/voltpak/browse/MCORE-122/)), CAD conventions ADR-0018, cell assembly
+`tools/assemble_cell.py`, shared renderer `tools/render.py`, layout `00-program/layout/`.
 
 | # | Change | Where | Source |
 |---|---|---|---|
@@ -33,6 +35,9 @@ decisions 27–33. Calcs: `stations/precision-station/units/vacuum-chuck/02-desi
 | 6 | PRS-CHK-R01 flatness verified by the microscope autofocus map; no optical flat | 14 | owner decision 33 (PR #15 Q7) |
 | 7 | Cell mass cap SYS-024 130 → **170 kg** (scenario (c) of the G-19 mass-reduction study: roll-up 144.9–161.7 kg); enclosure panels 4 mm solid PC on the doors and wet-door window, 6 mm two-wall PC elsewhere; compressor off the cell, 5 bar(g) air supplied at the cell inlet; FRM-BAS feet ≥ 150 kg each; design-to-mass caps for FFU, arm riser, WET-EXH, PSUs, PC | SYS-024, FRM-BAS-R04, R05, FRM-ENC-R01, 3.1, ICD-01 §1.3, ICD-07, ADR-0017 | owner decision 34 (supersedes 12) |
 | 8 | Compressor removed from the power budget and the BOM (decision 34 applied): plausible peak AC 1456 → **1156 W**, margin 44 → **344 W** to 1.5 kW (D3); utilities line re-priced without the compressor, **$300–600 → $363–891** (the on-board lockout valve, 5 µm filter, S2 and precision regulator outweigh the compressor saving; A11) | ELC-PWR-R06, section 9, SYS-018 | owner decision 34; D3, D11; PGM-BOM A11 |
+| 9 | New design gate **MV — Visual mock-up freeze** at the end of S06 (**2027-03-07**): every hardware/electronics unit has approved requirements and committed CAD, exterior-visible parts accurate in shape and position, M4-unit internals may be envelope-accurate, the full cell assembles automatically into STEP + GLB with per-part materials; owner signs `00-program/gates/MV.md`. MV releases no unit (release gates stay M0…M6) | 10.1, 10.2, `00-program/units.yaml`, `00-program/gates/MV.md` | owner decision 35 |
+| 10 | Design (not build) of the M4 units (PRS-T2P, PRS-T3D, PRS-T4N, CUR-HOT, FDR-TAP, FDR-TRY, FDR-UPC, ELC-TMB) pulled forward to S04–S06 so their CAD exists by MV; their build stays in S08; new risk R33 | 10.1, 10.3, 13, `00-program/risks.md` | owner decision 35 |
+| 11 | CAD conventions: mm, Z up, bench frame of 3.1 (origin front-left on the bench top, X right, Y back); each unit exports `02-design/cad/export/<UNIT>.step` + `.glb` in its own frame; placement in `00-program/layout/placements.yaml`, materials in `00-program/layout/materials.yaml`; existing CAD mapped, not moved | 3.1, 12.2, ADR-0018, AGENTS.md | owner decision 35 |
 
 v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (section 14). Calcs:
 `00-program/requirements/calcs/plan_v1_1_calcs.py` (D1–D11).
@@ -130,6 +135,10 @@ v1.1 100 mm stroke stages (full-wafer field) · v1.2 Ni/Au electroplating statio
 ## 3. System architecture
 
 ### 3.1 Bench layout (top view, origin front-left, X → right, Y → back, mm)
+Bench frame for all CAD (ADR-0018): this origin on the bench top (Z = 0, Z up; deck top Z = 186.2, FRM-BAS-R07).
+Every unit's placement in this frame is in `00-program/layout/placements.yaml`; `tools/assemble_cell.py` builds the
+whole cell from it (`docs/img/mcore-cell.png`).
+
 
 ```
 Y=850 ┌──────────────────────────┬──────────────────┬────────────────────────────┐
@@ -879,9 +888,9 @@ PCBA) + 5 encoder splitter PCBs, 50 mm / 0.1 mm stage micrometer, diamond styli,
 | S01 | 12-14 → 12-27 | Baseline, ICDs, long-lead orders, repo + CI | **M0** |
 | S02 | 12-28 → 01-10 | Fine stage build, frame/metrology design, firmware fork, vision core | |
 | S03 | 01-11 → 01-24 | Precision station alpha assembly + calibration | **M1** |
-| S04 | 01-25 → 02-07 | Dock, scribe tool, coat/wet by hand, CAM v0 | |
-| S05 | 02-08 → 02-21 | First scribed + etched coupon (TV-0) | **M2** |
-| S06 | 02-22 → 03-07 | Frame + enclosure + power, arm bring-up, remaining tools | |
+| S04 | 01-25 → 02-07 | Dock, scribe tool, coat/wet by hand, CAM v0; design of the M4 units starts (MV) | |
+| S05 | 02-08 → 02-21 | First scribed + etched coupon (TV-0); M4-unit designs (MV) | **M2** |
+| S06 | 02-22 → 03-07 | Frame + enclosure + power, arm bring-up, remaining tools; every hardware unit's CAD exported, full cell model | **MV** |
 | S07 | 03-08 → 03-21 | Cell integration, arm serves every station | **M3** |
 | S08 | 03-22 → 04-04 | Dispense, place, probe, cure | |
 | S09 | 04-05 → 04-18 | End-to-end TV-1 unattended | **M4** |
@@ -903,6 +912,10 @@ Schedule constraint: Chinese New Year is 2027-02-06 and Chinese suppliers and JL
 (S04–S05). Every China-sourced order needed for M2/M3 is placed by **2027-01-15** (JLCPCB dock, scribe
 and IOB boards by 2027-01-20); trigger: any such order not shipped by 2027-01-25 (risk R11).
 
+**MV — Visual mock-up freeze (2027-03-07) · [MCORE-122](https://plane.raybello.com/voltpak/browse/MCORE-122/)** (design gate, owner decision 35; releases no unit)
+Purpose: the whole cell exists as an accurate 3D model so marketing renders (Blender, SolidCraft) can be made while development continues.
+Exit criteria: every hardware unit (`kind` hardware or electronics in `00-program/units.yaml`) has approved requirements (01-requirements gate passed) and committed CAD exported per ADR-0018; exterior-visible parts (frame, enclosure, arm, stations, tools) accurate in shape and position; internals of M4-gate units may be envelope-accurate (true outer size and mounting interfaces); the full cell assembles automatically into STEP + GLB (`tools/assemble_cell.py`, CI workflow `cell-render`) with 0 placement warnings; per-part material/colour data present (`00-program/layout/materials.yaml`); owner signs `00-program/gates/MV.md`.
+
 **M3 — Cell integrated (2027-03-21) · MCORE-18**
 Deliverables: FRM-BAS, FRM-ENC, ELC-PWR, ELC-IOB, FW-IO released; ARM-INT, ARM-ATC, ARM-WEE, ARM-RCK, WIO-CAS, WIO-PAL released; WET-BNC automated; SW-ORC runs transfer recipes. Evidence: 20 transfer cycles log, 50 tool swaps log, interlock test matrix pass.
 
@@ -917,6 +930,7 @@ Deliverables: tag `v1.0` + release bundle; kit-level beta: ≥ 2 beta sites buil
 
 ### 10.3 Critical path
 Long-lead parts → PRS-OPT + PRS-FST + PRS-CXY → SW-VIS calibration → PRS-DCK → PRS-T1S → PRC-RCP (scribe/etch window) → ARM-INT + SW-ORC → TV-1 unattended (M4) → reliability (M5). Arm delivery and the scribe process window are the two biggest schedule risks; both are started in S01/S02.
+Off the critical path but dated: gate MV (2027-03-07) needs the design (02-design gate, CAD export) of every hardware unit, so the M4 units' designs (PRS-T2P, PRS-T3D, PRS-T4N, CUR-HOT, FDR-TAP/TRY/UPC, ELC-TMB) run in S04–S06 instead of S08; only their build stays in S08. Design work never takes priority over M2 inputs (risk R33).
 
 ---
 
@@ -940,7 +954,7 @@ Long-lead parts → PRS-OPT + PRS-FST + PRS-CXY → SW-VIS calibration → PRS-D
 MCore/
 ├── plan.md                    ← this document
 ├── AGENTS.md / CLAUDE.md      ← rules every agent reads first
-├── 00-program/                ← requirements, ICDs, ADRs, BOM, risks, gates, units.yaml, people.yaml, fab-routes.yaml
+├── 00-program/                ← requirements, ICDs, ADRs, BOM, risks, gates, layout/ (cell placements, materials), units.yaml, people.yaml, fab-routes.yaml
 ├── stations/
 │   ├── precision-station/units/{metrology-frame,coarse-xy-stage,fine-stage,vacuum-chuck,microscope,tool-dock,tool-scribe,tool-probe,tool-dispense,tool-nozzle}
 │   ├── arm-station/units/{arm-integration,tool-changer,wafer-end-effector,tool-rack}
@@ -958,7 +972,8 @@ MCore/
 │   └── safety/units/{hazard-analysis}
 ├── gtm/                       ← docs, pricing, launch
 ├── templates/unit/            ← what scaffold.py copies
-└── tools/                     ← scaffold.py, gate_check.py, unit.py
+├── docs/img/                  ← mcore-cell.png, the CI-rendered cell (README image)
+└── tools/                     ← scaffold.py, gate_check.py, unit.py, render.py, assemble_cell.py
 ```
 
 ### 12.2 Unit lifecycle (one folder per unit, one Plane item per unit)
@@ -967,7 +982,7 @@ MCore/
 ├── unit.yaml              id, name, plane (MCORE-n), stage, owner, gate, fab routes, depends_on
 ├── README.md
 ├── 01-requirements/       requirements.md (copied from plan.md), GATE.md
-├── 02-design/             design.md, cad/, calcs/, bom.csv, GATE.md
+├── 02-design/             design.md, cad/ (hardware: cad/export/<UNIT>.step + .glb, ADR-0018), calcs/, bom.csv, img/, GATE.md
 ├── 03-review/             review.md, GATE.md   ← human approval required
 ├── 04-build/              build-plan.md, print/, mill/, sendcutsend/, jlcpcb/, cots/, src/, orders/, build-log.md, GATE.md
 ├── 05-verification/       test-plan.md, results/, GATE.md
@@ -1048,7 +1063,9 @@ The owner works from that module alone; suggested saved view in the UI: *My acti
 | R11 | Chinese New Year (2027-02-06) stops China-sourced parts for M2/M3 | H | M | place every China-sourced M2/M3 order by 2027-01-15, JLCPCB by 01-20; stock spares (10.2 M2) |
 | R13 | Acetone vapour above the LEL in the wet sub-enclosure | M | H | solvent only with airflow proven in the hardware WET PERMIT chain, no ignition source in the vapour space, 30 s purge (WET-BNC-R07/R08, WET-EXH-R06) |
 
-R11–R32 are in `00-program/risks.md` (PR #1); the two above are the ones that change this plan.
+| R33 | Pulling the M4 units' design into S04–S06 (gate MV) takes agent and owner review time from M2/M3 | M | M | M2/M3 work first; M4 designs may be envelope-accurate inside; MV slips before M2/M3 do |
+
+R11–R33 are in `00-program/risks.md` (PR #1); the three above are the ones that change this plan.
 
 ---
 
@@ -1089,8 +1106,9 @@ R11–R32 are in `00-program/risks.md` (PR #1); the two above are the ones that 
 | 32 | ICD-08: chuck magnet preload raised from ≈ 4 N to **8 N** (stiffness) | **Decided 2026-12-13** (PR #15 Q6) |
 | 33 | PRS-CHK-R01 flatness verified by the microscope autofocus map; no optical flat bought | **Decided 2026-12-13** (PR #15 Q7) |
 | 34 | Cell mass: adopt **scenario (c)** of `00-program/requirements/calcs/mass_reduction_study.md` (supersedes #12). SYS-024 raised **130 → 170 kg**; enclosure panels **4 mm solid PC** on the doors and wet-door window, **6 mm two-wall PC** elsewhere (FRM-ENC-R01); **compressor off the cell**, 5 bar(g) air supplied at the cell inlet (ICD-07); FRM-BAS feet ≥ 150 kg each (R04); design-to-mass caps FFU 3.5, arm riser 0.8, WET-EXH 7, PSUs 5, PC 1 kg. Alternatives (a) meet 130 kg (137.0 kg high, still over) and (b) keep every requirement (175.0 kg, 185 kg cap) rejected (ADR-0017) | **Decided 2026-12-14** |
+| 35 | **Visual mock-up phase:** new design gate **MV** at the end of S06 (2027-03-07, [MCORE-122](https://plane.raybello.com/voltpak/browse/MCORE-122/)): all hardware requirements and 3D models confirmed so the full cell can be built in Blender or SolidCraft for marketing renders while development continues; the M4 units' design (not build) moves to S04–S06; CAD conventions ADR-0018 (mm, Z up, bench frame, per-unit STEP + GLB exports, `00-program/layout/placements.yaml` and `materials.yaml`); the assembled model, auto-rendered by CI, is the project image at the top of `README.md` | **Decided 2026-12-14** (owner request) |
 
-Decisions 11–13, 23, 27 and 34 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016; 34: ADR-0017).
+Decisions 11–13, 23, 27 and 34 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016; 34: ADR-0017). Decision 35 (CAD conventions, cell assembly) is recorded in ADR-0018.
 
 ---
 
