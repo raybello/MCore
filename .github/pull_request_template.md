@@ -7,6 +7,11 @@ Plane: [MCORE-n](https://plane.raybello.com/voltpak/browse/MCORE-n/) (UNIT) -->
 
 ## What changed
 
+## Visuals
+<!-- Required for anything physical (AGENTS.md 6a): renders of new/changed parts and assemblies (before/after when a
+design changes), GIF/MP4 for anything that moves. Embed from raw.githubusercontent.com at the commit sha.
+Software/docs-only PRs: write "n/a (no physical change)". -->
+
 ## Gate
 - [ ] `python3 tools/gate_check.py` passes
 - [ ] If a gate was passed: `GATE.md` filled and `tools/unit.py advance` run in this PR

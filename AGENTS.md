@@ -44,6 +44,22 @@ Prepare everything so the owner can act in one pass: for physical work, the file
 ## 6. Report
 Comment on the Plane item at least once per working session: what changed (with commit/PR links), what is next, blockers. At sprint end, unfinished items move to the next cycle.
 
+### 6a. Visuals are mandatory for anything physical (owner standard, 2026-12-14)
+Every PR and every Plane item update about a physical thing (part, assembly, mechanism, PCB, fixture, layout, enclosure)
+shows it, so the owner sees what is going on without opening CAD:
+* **Renders** of each new or changed part and its assembly in context: at least one isometric view, plus the views that
+  show what changed (before/after side by side when a design changes). PCBs: 3D board render and the layout.
+* **Motion** for anything that moves (stages, flexures, arm poses and paths, dock/tool changes, doors, valves): an
+  animated GIF or short MP4 of the movement through its range, with clearances or collisions highlighted.
+* **Key numbers on the image or in its caption** (dimension, travel, clearance, mass) when they are the point.
+* Store images in the unit's current stage folder under `img/` (e.g. `02-design/img/`, `04-build/img/`), commit them,
+  and embed them in the PR body with
+  `![caption](https://raw.githubusercontent.com/raybello/MCore/<commit-sha>/<path>)`. Attach or embed the same images in
+  the Plane item comment.
+* Generate them from the CAD (CadQuery/OCP export plus the shared renderer in `tools/` once it exists), never by hand,
+  so they stay in sync with the design.
+* Work with no physical form (software, firmware, docs, process text, plan edits) needs no visuals; charts stay optional.
+
 ## 7. Tooling
 * Python 3.12+, `pip install -r tools/requirements.txt`.
 * Enable hooks once per clone: `git config core.hooksPath .githooks`.
