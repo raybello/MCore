@@ -1,0 +1,41 @@
+(version 2)
+
+(rule "JLC_min_track"
+	(constraint track_width (min 0.15mm))
+)
+
+(rule "JLC_min_clearance"
+	(constraint clearance (min 0.15mm))
+)
+
+(rule "JLC_min_hole"
+	(constraint hole_size (min 0.3mm))
+)
+
+(rule "JLC_annular"
+	(constraint annular_width (min 0.13mm))
+)
+
+(rule "JLC_edge"
+	(constraint edge_clearance (min 0.3mm))
+)
+
+(rule "JLC_hole_to_hole"
+	(constraint hole_to_hole (min 0.5mm))
+)
+
+(rule "EA_R19_iso24_to_logic"
+	(condition "A.NetClass == 'ISO_24V' && B.NetClass != 'ISO_24V' && B.NetClass != 'ISO_FAULT'")
+	(constraint clearance (min 1mm))
+)
+
+(rule "EA_R19_isofault_to_logic"
+	(condition "A.NetClass == 'ISO_FAULT' && B.NetClass != 'ISO_FAULT' && B.NetClass != 'ISO_24V'")
+	(constraint clearance (min 1mm))
+)
+
+(rule "EA_stacked_parts_courtyard"
+	(condition "A.Reference == 'A1' || A.Reference == 'J2' || A.Reference == 'J3'")
+	(constraint courtyard_clearance)
+	(severity ignore)
+)

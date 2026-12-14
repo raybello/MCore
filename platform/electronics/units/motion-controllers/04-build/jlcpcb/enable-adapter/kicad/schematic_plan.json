@@ -1,0 +1,1180 @@
+{
+ "paper": "A3",
+ "title": "MCore EA rev A - Rev A safety enable adapter",
+ "rev": "A",
+ "company": "MCore - MCORE-101 (ELC-MCB)",
+ "comments": [
+  "Pico 2 interposer: STBY = GPIO18 AND SAFETY-OK (24 V, opto-isolated)",
+  "Fault out: opto open collector, closed = healthy (ICD-09 9.4)"
+ ],
+ "blocks": [
+  {
+   "title": "J1 safety loom (JST XH, 24 V SELV)",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "J1",
+     "lib": "ea:Conn_01x04",
+     "value": "B4B-XH-A",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+     "mpn": "B4B-XH-A(LF)(SN)",
+     "fields": {
+      "LCSC": "C144395",
+      "Manufacturer": "JST"
+     }
+    }
+   ],
+   "wires": [],
+   "power": [],
+   "labels": [
+    {
+     "pin": "J1.1",
+     "net": "SOK_IN"
+    },
+    {
+     "pin": "J1.2",
+     "net": "SOK_RTN"
+    },
+    {
+     "pin": "J1.3",
+     "net": "FAULT_C"
+    },
+    {
+     "pin": "J1.4",
+     "net": "FAULT_E"
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "SAFETY-OK input (24 V side, isolated by U2)",
+   "color": "orange",
+   "parts": [
+    {
+     "ref": "D1",
+     "lib": "ea:D_TVS_Small",
+     "value": "SMF28CA",
+     "at": [
+      4,
+      6
+     ],
+     "rot": 270,
+     "fp": "Diode_SMD:D_SOD-123F",
+     "mpn": "SMF28CA",
+     "fields": {
+      "LCSC": "C19077517",
+      "Manufacturer": "hongjiacheng"
+     },
+     "text": "left"
+    },
+    {
+     "ref": "D2",
+     "lib": "ea:D_Small",
+     "value": "1N4148WS",
+     "at": [
+      10,
+      0
+     ],
+     "rot": 180,
+     "fp": "Diode_SMD:D_SOD-323",
+     "mpn": "1N4148WS",
+     "fields": {
+      "LCSC": "C2128",
+      "Manufacturer": "Jiangsu Changjing"
+     }
+    },
+    {
+     "ref": "TP1",
+     "lib": "ea:TestPoint",
+     "value": "24V_IN",
+     "at": [
+      6,
+      0
+     ],
+     "rot": 0,
+     "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+     "mpn": "none (copper pad)",
+     "fields": {
+      "LCSC": ""
+     }
+    },
+    {
+     "ref": "R1",
+     "lib": "ea:R_Small_US",
+     "value": "1.5k",
+     "at": [
+      20,
+      0
+     ],
+     "rot": 90,
+     "fp": "Resistor_SMD:R_0805_2012Metric",
+     "mpn": "0805W8F1501T5E",
+     "fields": {
+      "LCSC": "C4310",
+      "Manufacturer": "UNI-ROYAL"
+     }
+    },
+    {
+     "ref": "R2",
+     "lib": "ea:R_Small_US",
+     "value": "1.5k",
+     "at": [
+      26,
+      0
+     ],
+     "rot": 90,
+     "fp": "Resistor_SMD:R_0805_2012Metric",
+     "mpn": "0805W8F1501T5E",
+     "fields": {
+      "LCSC": "C4310",
+      "Manufacturer": "UNI-ROYAL"
+     }
+    },
+    {
+     "ref": "R3",
+     "lib": "ea:R_Small_US",
+     "value": "1.5k",
+     "at": [
+      32,
+      0
+     ],
+     "rot": 90,
+     "fp": "Resistor_SMD:R_0805_2012Metric",
+     "mpn": "0805W8F1501T5E",
+     "fields": {
+      "LCSC": "C4310",
+      "Manufacturer": "UNI-ROYAL"
+     }
+    },
+    {
+     "ref": "R4",
+     "lib": "ea:R_Small_US",
+     "value": "15k",
+     "at": [
+      14,
+      4
+     ],
+     "rot": 0,
+     "fp": "Resistor_SMD:R_0805_2012Metric",
+     "mpn": "0805W8F1502T5E",
+     "fields": {
+      "LCSC": "C17475",
+      "Manufacturer": "UNI-ROYAL"
+     }
+    },
+    {
+     "ref": "D3",
+     "lib": "ea:LED_Small",
+     "value": "GREEN",
+     "at": [
+      14,
+      10
+     ],
+     "rot": 90,
+     "fp": "LED_SMD:LED_0805_2012Metric",
+     "mpn": "KT-0805G",
+     "fields": {
+      "LCSC": "C2297",
+      "Manufacturer": "Hubei KENTO"
+     }
+    },
+    {
+     "ref": "TP6",
+     "lib": "ea:TestPoint",
+     "value": "0V_24",
+     "at": [
+      24,
+      12
+     ],
+     "rot": 0,
+     "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+     "mpn": "none (copper pad)",
+     "fields": {
+      "LCSC": ""
+     }
+    },
+    {
+     "ref": "U2",
+     "lib": "ea:LTV-356T",
+     "value": "LTV-217-B-G",
+     "at": [
+      42,
+      2
+     ],
+     "fp": "Package_SO:SOP-4_4.4x2.6mm_P1.27mm",
+     "mpn": "LTV-217-B-G",
+     "fields": {
+      "LCSC": "C115450",
+      "Manufacturer": "Lite-On"
+     },
+     "text": "below"
+    },
+    {
+     "ref": "R5",
+     "lib": "ea:R_Small_US",
+     "value": "10k",
+     "at": [
+      54,
+      8
+     ],
+     "rot": 0,
+     "fp": "Resistor_SMD:R_0805_2012Metric",
+     "mpn": "0805W8F1002T5E",
+     "fields": {
+      "LCSC": "C17414",
+      "Manufacturer": "UNI-ROYAL"
+     }
+    },
+    {
+     "ref": "R8",
+     "lib": "ea:R_Small_US",
+     "value": "DNP",
+     "at": [
+      60,
+      8
+     ],
+     "fp": "Resistor_SMD:R_0805_2012Metric",
+     "mpn": "DNP (4.7k 0805W8F4701T5E C17673 if bench t_off > 100 us)",
+     "fields": {
+      "LCSC": ""
+     },
+     "dnp": true
+    }
+   ],
+   "wires": [
+    [
+     [
+      0,
+      0
+     ],
+     "TP1.1"
+    ],
+    [
+     "TP1.1",
+     "D2.2"
+    ],
+    [
+     [
+      4,
+      0
+     ],
+     "D1.1"
+    ],
+    [
+     "D1.2",
+     [
+      4,
+      12
+     ]
+    ],
+    [
+     "D2.1",
+     "R1.1"
+    ],
+    [
+     [
+      14,
+      0
+     ],
+     "R4.1"
+    ],
+    [
+     "R1.2",
+     "R2.1"
+    ],
+    [
+     "R2.2",
+     "R3.1"
+    ],
+    [
+     "R3.2",
+     "U2.1"
+    ],
+    [
+     "R4.2",
+     "D3.2"
+    ],
+    [
+     "U2.2",
+     [
+      34,
+      4
+     ],
+     [
+      34,
+      12
+     ]
+    ],
+    [
+     [
+      0,
+      12
+     ],
+     "D3.1"
+    ],
+    [
+     "D3.1",
+     "TP6.1"
+    ],
+    [
+     "TP6.1",
+     [
+      34,
+      12
+     ]
+    ],
+    [
+     "U2.3",
+     [
+      54,
+      4
+     ],
+     [
+      60,
+      4
+     ],
+     [
+      66,
+      4
+     ]
+    ],
+    [
+     [
+      54,
+      4
+     ],
+     "R5.1"
+    ],
+    [
+     [
+      60,
+      4
+     ],
+     "R8.1"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "U2.4",
+     "net": "+3V3",
+     "stub": 4
+    },
+    {
+     "pin": "R5.2",
+     "net": "GND"
+    },
+    {
+     "pin": "R8.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      0,
+      0
+     ],
+     "net": "SOK_IN",
+     "dir": "left"
+    },
+    {
+     "at": [
+      0,
+      12
+     ],
+     "net": "SOK_RTN",
+     "dir": "left"
+    },
+    {
+     "at": [
+      66,
+      4
+     ],
+     "net": "SAFETY_OK_LOGIC",
+     "dir": "right"
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "STBY gate: STBY = GPIO18 AND SAFETY_OK (3V3 side)",
+   "color": "red",
+   "parts": [
+    {
+     "ref": "U1",
+     "lib": "ea:74LVC1G08",
+     "value": "SN74LVC1G08DBVR",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_TO_SOT_SMD:SOT-23-5",
+     "mpn": "SN74LVC1G08DBVR",
+     "fields": {
+      "LCSC": "C7666",
+      "Manufacturer": "Texas Instruments"
+     }
+    },
+    {
+     "ref": "C1",
+     "lib": "ea:C_Small",
+     "value": "100nF",
+     "at": [
+      12,
+      -10
+     ],
+     "fp": "Capacitor_SMD:C_0805_2012Metric",
+     "mpn": "CC0805KRX7R9BB104",
+     "fields": {
+      "LCSC": "C49678",
+      "Manufacturer": "YAGEO"
+     }
+    },
+    {
+     "ref": "R6",
+     "lib": "ea:R_Small_US",
+     "value": "100k",
+     "at": [
+      -24,
+      6
+     ],
+     "rot": 0,
+     "fp": "Resistor_SMD:R_0805_2012Metric",
+     "mpn": "0805W8F1003T5E",
+     "fields": {
+      "LCSC": "C149504",
+      "Manufacturer": "UNI-ROYAL"
+     }
+    },
+    {
+     "ref": "R7",
+     "lib": "ea:R_Small_US",
+     "value": "1k",
+     "at": [
+      -28,
+      -8
+     ],
+     "rot": 270,
+     "fp": "Resistor_SMD:R_0805_2012Metric",
+     "mpn": "0805W8F1001T5E",
+     "fields": {
+      "LCSC": "C17513",
+      "Manufacturer": "UNI-ROYAL"
+     }
+    },
+    {
+     "ref": "TP2",
+     "lib": "ea:TestPoint",
+     "value": "SOK_LOGIC",
+     "at": [
+      -16,
+      -2
+     ],
+     "rot": 0,
+     "fp": "TestPoint:TestPoint_Pad_D1.5mm",
+     "mpn": "none (copper pad)",
+     "fields": {
+      "LCSC": ""
+     }
+    },
+    {
+     "ref": "TP4",
+     "lib": "ea:TestPoint",
+     "value": "GPIO18",
+     "at": [
+      -18,
+      2
+     ],
+     "rot": 180,
+     "fp": "TestPoint:TestPoint_Pad_D1.5mm",
+     "mpn": "none (copper pad)",
+     "fields": {
+      "LCSC": ""
+     },
+     "text": "right"
+    },
+    {
+     "ref": "TP3",
+     "lib": "ea:TestPoint",
+     "value": "STBY",
+     "at": [
+      18,
+      0
+     ],
+     "rot": 0,
+     "fp": "TestPoint:TestPoint_Pad_D1.5mm",
+     "mpn": "none (copper pad)",
+     "fields": {
+      "LCSC": ""
+     }
+    },
+    {
+     "ref": "TP5",
+     "lib": "ea:TestPoint",
+     "value": "GND",
+     "at": [
+      16,
+      8
+     ],
+     "rot": 0,
+     "fp": "TestPoint:TestPoint_Pad_D1.5mm",
+     "mpn": "none (copper pad)",
+     "fields": {
+      "LCSC": ""
+     }
+    }
+   ],
+   "wires": [
+    [
+     [
+      -32,
+      -2
+     ],
+     "TP2.1"
+    ],
+    [
+     "TP2.1",
+     "U1.1"
+    ],
+    [
+     [
+      -24,
+      -2
+     ],
+     [
+      -24,
+      -8
+     ],
+     "R7.1"
+    ],
+    [
+     [
+      -32,
+      2
+     ],
+     "TP4.1"
+    ],
+    [
+     "TP4.1",
+     "U1.2"
+    ],
+    [
+     [
+      -24,
+      2
+     ],
+     "R6.1"
+    ],
+    [
+     "U1.4",
+     "TP3.1"
+    ],
+    [
+     "U1.5",
+     [
+      0,
+      -12
+     ],
+     "C1.1"
+    ],
+    [
+     "TP3.1",
+     [
+      24,
+      0
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "at": [
+      4,
+      -12
+     ],
+     "net": "+3V3"
+    },
+    {
+     "pin": "C1.2",
+     "net": "GND"
+    },
+    {
+     "pin": "U1.3",
+     "net": "GND"
+    },
+    {
+     "pin": "R6.2",
+     "net": "GND"
+    },
+    {
+     "pin": "TP5.1",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "at": [
+      -32,
+      -2
+     ],
+     "net": "SAFETY_OK_LOGIC",
+     "dir": "left"
+    },
+    {
+     "at": [
+      -32,
+      2
+     ],
+     "net": "GPIO18_PRE",
+     "dir": "left"
+    },
+    {
+     "pin": "R7.2",
+     "net": "GPIO26_SOK_RB"
+    },
+    {
+     "at": [
+      24,
+      0
+     ],
+     "net": "STBY",
+     "dir": "right"
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "FAULT output (isolated open collector, closed = healthy)",
+   "color": "purple",
+   "parts": [
+    {
+     "ref": "U3",
+     "lib": "ea:LTV-356T",
+     "value": "LTV-217-B-G",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Package_SO:SOP-4_4.4x2.6mm_P1.27mm",
+     "mpn": "LTV-217-B-G",
+     "fields": {
+      "LCSC": "C115450",
+      "Manufacturer": "Lite-On"
+     }
+    },
+    {
+     "ref": "R9",
+     "lib": "ea:R_Small_US",
+     "value": "1k",
+     "at": [
+      -12,
+      -2
+     ],
+     "rot": 90,
+     "fp": "Resistor_SMD:R_0805_2012Metric",
+     "mpn": "0805W8F1001T5E",
+     "fields": {
+      "LCSC": "C17513",
+      "Manufacturer": "UNI-ROYAL"
+     }
+    },
+    {
+     "ref": "D4",
+     "lib": "ea:D_Small",
+     "value": "1N4148WS",
+     "at": [
+      16,
+      -2
+     ],
+     "fp": "Diode_SMD:D_SOD-323",
+     "mpn": "1N4148WS",
+     "fields": {
+      "LCSC": "C2128",
+      "Manufacturer": "Jiangsu Changjing"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "R9.2",
+     "U3.1"
+    ],
+    [
+     "U3.4",
+     "D4.1"
+    ]
+   ],
+   "power": [
+    {
+     "pin": "U3.2",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "R9.1",
+     "net": "GPIO27_FAULT"
+    },
+    {
+     "pin": "D4.2",
+     "net": "FAULT_C"
+    },
+    {
+     "pin": "U3.3",
+     "net": "FAULT_E",
+     "stub": 6
+    }
+   ],
+   "nc": [],
+   "flags": []
+  },
+  {
+   "title": "Raspberry Pi Pico 2 (top side, on its own pin rows)",
+   "color": "blue",
+   "parts": [
+    {
+     "ref": "A1",
+     "lib": "ea_local:RaspberryPi_Pico",
+     "value": "Raspberry Pi Pico 2",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "MCore_EA:RaspberryPi_Pico2_THT_Headers",
+     "mpn": "SC1631 (Raspberry Pi Pico 2)",
+     "fields": {
+      "LCSC": "",
+      "Manufacturer": "Raspberry Pi"
+     }
+    }
+   ],
+   "wires": [
+    [
+     "A1.39",
+     [
+      -4,
+      -34
+     ],
+     [
+      -14,
+      -34
+     ]
+    ]
+   ],
+   "power": [
+    {
+     "pin": "A1.36",
+     "net": "+3V3"
+    },
+    {
+     "pin": "A1.3",
+     "net": "GND"
+    },
+    {
+     "pin": "A1.33",
+     "net": "GND"
+    }
+   ],
+   "labels": [
+    {
+     "pin": "A1.30",
+     "net": "RUN"
+    },
+    {
+     "pin": "A1.37",
+     "net": "3V3_EN"
+    },
+    {
+     "pin": "A1.1",
+     "net": "ENC_MISO"
+    },
+    {
+     "pin": "A1.2",
+     "net": "GPIO1"
+    },
+    {
+     "pin": "A1.4",
+     "net": "ENC_SCK"
+    },
+    {
+     "pin": "A1.5",
+     "net": "ENC_MOSI"
+    },
+    {
+     "pin": "A1.6",
+     "net": "M3_A2"
+    },
+    {
+     "pin": "A1.7",
+     "net": "M3_A1"
+    },
+    {
+     "pin": "A1.9",
+     "net": "M3_B1"
+    },
+    {
+     "pin": "A1.10",
+     "net": "M3_B2"
+    },
+    {
+     "pin": "A1.11",
+     "net": "M2_A2"
+    },
+    {
+     "pin": "A1.12",
+     "net": "M2_A1"
+    },
+    {
+     "pin": "A1.14",
+     "net": "M2_B1"
+    },
+    {
+     "pin": "A1.15",
+     "net": "M2_B2"
+    },
+    {
+     "pin": "A1.16",
+     "net": "M1_A2"
+    },
+    {
+     "pin": "A1.17",
+     "net": "M1_A1"
+    },
+    {
+     "pin": "A1.19",
+     "net": "M1_B1"
+    },
+    {
+     "pin": "A1.20",
+     "net": "M1_B2"
+    },
+    {
+     "pin": "A1.21",
+     "net": "I2C_SCL"
+    },
+    {
+     "pin": "A1.22",
+     "net": "I2C_SDA"
+    },
+    {
+     "pin": "A1.24",
+     "net": "GPIO18_PRE"
+    },
+    {
+     "pin": "A1.25",
+     "net": "MOTOR_PWM"
+    },
+    {
+     "pin": "A1.26",
+     "net": "ENC1_CS"
+    },
+    {
+     "pin": "A1.27",
+     "net": "ENC2_CS"
+    },
+    {
+     "pin": "A1.29",
+     "net": "ENC3_CS"
+    },
+    {
+     "pin": "A1.35",
+     "net": "ADC_VREF"
+    },
+    {
+     "pin": "A1.31",
+     "net": "GPIO26_SOK_RB"
+    },
+    {
+     "pin": "A1.32",
+     "net": "GPIO27_FAULT"
+    },
+    {
+     "pin": "A1.34",
+     "net": "GPIO28"
+    },
+    {
+     "pin": "A1.40",
+     "net": "VBUS"
+    },
+    {
+     "at": [
+      -14,
+      -34
+     ],
+     "net": "+5V",
+     "dir": "left"
+    }
+   ],
+   "nc": [],
+   "flags": [
+    [
+     -10,
+     -34
+    ]
+   ]
+  },
+  {
+   "title": "v4 A1 footprint: bottom pin rows J2 (pins 1-20), J3 (pins 21-40)",
+   "color": "teal",
+   "parts": [
+    {
+     "ref": "J2",
+     "lib": "ea:Conn_01x20",
+     "value": "v4 A1 pins 1-20",
+     "at": [
+      0,
+      0
+     ],
+     "fp": "Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical",
+     "mpn": "PH2.54-01-20PZD",
+     "fields": {
+      "LCSC": "C7501591",
+      "Manufacturer": "XUNPU"
+     }
+    },
+    {
+     "ref": "J3",
+     "lib": "ea:Conn_01x20",
+     "value": "v4 A1 pins 21-40",
+     "at": [
+      44,
+      0
+     ],
+     "fp": "Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical",
+     "mpn": "PH2.54-01-20PZD",
+     "fields": {
+      "LCSC": "C7501591",
+      "Manufacturer": "XUNPU"
+     }
+    }
+   ],
+   "wires": [],
+   "power": [
+    {
+     "pin": "J2.3",
+     "net": "GND",
+     "stub": 18
+    },
+    {
+     "pin": "J2.8",
+     "net": "GND",
+     "stub": 18
+    },
+    {
+     "pin": "J2.13",
+     "net": "GND",
+     "stub": 18
+    },
+    {
+     "pin": "J2.18",
+     "net": "GND",
+     "stub": 18
+    },
+    {
+     "pin": "J3.3",
+     "net": "GND",
+     "stub": 18
+    },
+    {
+     "pin": "J3.8",
+     "net": "GND",
+     "stub": 18
+    },
+    {
+     "pin": "J3.13",
+     "net": "GND",
+     "stub": 22
+    },
+    {
+     "pin": "J3.18",
+     "net": "GND",
+     "stub": 18
+    },
+    {
+     "pin": "J3.16",
+     "net": "+3V3",
+     "stub": 18
+    }
+   ],
+   "labels": [
+    {
+     "pin": "J2.1",
+     "net": "ENC_MISO"
+    },
+    {
+     "pin": "J2.2",
+     "net": "GPIO1"
+    },
+    {
+     "pin": "J2.4",
+     "net": "ENC_SCK"
+    },
+    {
+     "pin": "J2.5",
+     "net": "ENC_MOSI"
+    },
+    {
+     "pin": "J2.6",
+     "net": "M3_A2"
+    },
+    {
+     "pin": "J2.7",
+     "net": "M3_A1"
+    },
+    {
+     "pin": "J2.9",
+     "net": "M3_B1"
+    },
+    {
+     "pin": "J2.10",
+     "net": "M3_B2"
+    },
+    {
+     "pin": "J2.11",
+     "net": "M2_A2"
+    },
+    {
+     "pin": "J2.12",
+     "net": "M2_A1"
+    },
+    {
+     "pin": "J2.14",
+     "net": "M2_B1"
+    },
+    {
+     "pin": "J2.15",
+     "net": "M2_B2"
+    },
+    {
+     "pin": "J2.16",
+     "net": "M1_A2"
+    },
+    {
+     "pin": "J2.17",
+     "net": "M1_A1"
+    },
+    {
+     "pin": "J2.19",
+     "net": "M1_B1"
+    },
+    {
+     "pin": "J2.20",
+     "net": "M1_B2"
+    },
+    {
+     "pin": "J3.1",
+     "net": "I2C_SCL"
+    },
+    {
+     "pin": "J3.2",
+     "net": "I2C_SDA"
+    },
+    {
+     "pin": "J3.4",
+     "net": "STBY"
+    },
+    {
+     "pin": "J3.5",
+     "net": "MOTOR_PWM"
+    },
+    {
+     "pin": "J3.6",
+     "net": "ENC1_CS"
+    },
+    {
+     "pin": "J3.7",
+     "net": "ENC2_CS"
+    },
+    {
+     "pin": "J3.9",
+     "net": "ENC3_CS"
+    },
+    {
+     "pin": "J3.10",
+     "net": "RUN"
+    },
+    {
+     "pin": "J3.14",
+     "net": "GPIO28"
+    },
+    {
+     "pin": "J3.15",
+     "net": "ADC_VREF"
+    },
+    {
+     "pin": "J3.17",
+     "net": "3V3_EN"
+    },
+    {
+     "pin": "J3.20",
+     "net": "VBUS"
+    },
+    {
+     "pin": "J3.19",
+     "net": "+5V"
+    }
+   ],
+   "nc": [
+    "J3.11",
+    "J3.12"
+   ],
+   "flags": []
+  }
+ ],
+ "netclasses": [
+  {
+   "name": "24V_SELV",
+   "color": "orange",
+   "nets": [
+    "SOK_*"
+   ]
+  },
+  {
+   "name": "FAULT_ISO",
+   "color": "purple",
+   "nets": [
+    "FAULT_*"
+   ]
+  },
+  {
+   "name": "Safety logic",
+   "color": "magenta",
+   "nets": [
+    "SAFETY_OK_LOGIC",
+    "STBY",
+    "GPIO18_PRE"
+   ]
+  },
+  {
+   "name": "Power 3V3",
+   "color": "red",
+   "nets": [
+    "+3V3"
+   ]
+  },
+  {
+   "name": "Power 5V",
+   "color": "brown",
+   "nets": [
+    "+5V",
+    "VBUS"
+   ]
+  }
+ ],
+ "notes": [
+  "1. Pico 2 pins pass 1:1 to the v4 A1 footprint except pin 24 (GPIO18, gated), 31 (GPIO26) and 32 (GPIO27), which stay on the adapter.",
+  "2. STBY (v4 pin 24, all TB6612 STBY) = GPIO18 AND SAFETY_OK_LOGIC. R6 and R5 hold both gate inputs low when the Pico or the 24 V is absent.",
+  "3. J1.1/J1.2 (24 V SELV) are isolated from Pico GND by U2; FAULT_C/FAULT_E are isolated by U3.",
+  "4. D2 blocks reverse polarity, D1 SMF28CA clamps surges, R1-R3 set the opto LED current to 3.9-6.0 mA over 20-28 V.",
+  "5. D3 status LED has its own branch from the 24 V side: a shorted D3 cannot keep U2 on.",
+  "6. FAULT output closed = healthy (GPIO27 high). D4 blocks a reversed loom.",
+  "7. R8 is not fitted: 4.7k speed-up pull-down only if the bench t_off exceeds 100 us.",
+  "8. TP1-TP6 sit on the exposed end of the adapter, probe-able with the board installed."
+ ]
+}
