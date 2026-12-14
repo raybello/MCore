@@ -3,7 +3,7 @@ gate: 03-review
 status: passed        # open | passed
 approved_by: raybello  # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
 date: 2026-12-14      # YYYY-MM-DD
-evidence: [https://github.com/raybello/MCore/pull/32, platform/electronics/units/motion-controllers/03-review/review.md]  # repo paths or URLs proving each exit criterion
+evidence: [https://github.com/raybello/MCore/pull/33, platform/electronics/units/motion-controllers/03-review/review.md]  # repo paths or URLs proving each exit criterion
 ---
 # Gate 03-review · ELC-MCB
 
