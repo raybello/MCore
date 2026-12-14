@@ -7,7 +7,7 @@ Member centrelines along X: [20.0, 250.0, 500.0, 750.0, 865.0, 980.0] → gaps [
 Outer footprint 1000 × 850 mm = plan.md 1.1 / SYS-001: **PASS**
 
 ## C2 · Height budget (FRM-BAS-R05, R07)
-* foot (nominal, UNVERIFIED part) 25.0 mm + foot bracket 4.83 mm + leg 110.0 mm = clear service height under the grid **139.8 mm** (≥ 120): **PASS**
+* foot (Elesa LS.A-40-8.5-AS base h3 20 mm + 5 mm exposed M6 stem) 25.0 mm + foot bracket 4.83 mm + leg 110.0 mm = clear service height under the grid **139.8 mm** (≥ 120): **PASS**
 * with the foot screwed fully down (−10.0 mm): 129.8 mm (≥ 120): **PASS**
 * deck top = 139.8 + 40 + 6.35 = **186.2 mm**; with feet fully up 196.2 mm (≤ 200): **PASS**
 * height left for FRM-ENC under SYS-001 (1100 mm): ≥ 904 mm
@@ -16,16 +16,17 @@ Outer footprint 1000 × 850 mm = plan.md 1.1 / SYS-001: **PASS**
 | Item | kg |
 |---|---|
 | 4040 extrusion | 13.84 |
-| deck plates (net of holes) | 13.78 |
+| deck plates (net of holes) | 13.80 |
 | arm pedestal | 0.44 |
 | foot brackets (4) | 0.24 |
-| corner brackets (76, UNVERIFIED 0.05 kg ea) | 3.80 |
-| levelling feet (4, UNVERIFIED 0.15 kg ea) | 0.60 |
+| corner brackets P07 (76 × 23.0 g, bent 5052 0.125") | 1.74 |
+| bracket fasteners (76 × 2 × M6 + T-nut, UNVERIFIED 0.01 kg ea) | 1.52 |
+| levelling feet (4 × 43 g: Elesa base 23 g + stem, nut UNVERIFIED) | 0.17 |
 | perimeter/pedestal M6 + T-nuts (42) | 0.42 |
-| **FRM-BAS total** | **33.1** |
+| **FRM-BAS total** | **32.2** |
 
-FRM-BAS own mass 33.1 kg ≤ 34 kg (R12): **PASS**
-Station + enclosure allocations used for the load case: 87.7 kg (UNVERIFIED). Cell total with these allocations: 120.8 kg vs the SYS-024 cap of 170 kg (R04) → within the cap (margin 49.2 kg). Mass left for every station, the arm, the enclosure and under-deck equipment under the cap: 136.9 kg. The cell roll-up against SYS-024 is kept by PGM-REQ (`00-program/requirements/calcs/mass_rollup.py`); this unit only checks that the frame carries the cap (C4, C9).
+FRM-BAS own mass 32.2 kg ≤ 34 kg (R12): **PASS**
+Station + enclosure allocations used for the load case: 87.7 kg (UNVERIFIED). Cell total with these allocations: 119.9 kg vs the SYS-024 cap of 170 kg (R04) → within the cap (margin 50.1 kg). Mass left for every station, the arm, the enclosure and under-deck equipment under the cap: 137.8 kg. The cell roll-up against SYS-024 is kept by PGM-REQ (`00-program/requirements/calcs/mass_rollup.py`); this unit only checks that the frame carries the cap (C4, C9).
 
 ## C4 · Frame deflection, grillage FE (FRM-BAS-R10; static part of R03)
 Model: top-plane 4040 members as Euler-Bernoulli + St-Venant torsion beams (E = 69000 MPa, G = 26000 MPa, I = 9.00 cm⁴, It = 1.36 cm⁴ from the item 0.0.026.33 datasheet), supported on the 4 legs. The deck plates are **not** counted as stiffness (conservative). Two joint models bound the bracket joints: *rigid* and *pinned* (Y members and arm members carry no moment or torsion into the members they frame into). Loads: self weight, station allocations (C3) as 4 points each, lever-ruled onto the two bracketing Y-direction members, enclosure on the perimeter.
@@ -50,17 +51,21 @@ Model: top-plane 4040 members as Euler-Bernoulli + St-Venant torsion beams (E = 
 * The change is linear in the removed station's own mass (linear model), so PRS may weigh up to **35.1 kg** before R10's 0.30 mm is reached (pinned joints).
 
 ### C4b · SYS-024 cap load case: cell = 170 kg (R04, R10)
-Stations and the arm stay at their C3 allocations (72.7 kg): each is capped by ICD-01 §1.3 or PRS-MFR-R07, so growth of the cell to the cap is not station mass. The rest of the cap, 170 − 33.1 (frame) − 72.7 − 15 (enclosure allocation) = **49.2 kg**, is enclosure growth, under-deck equipment, electronics and wiring (PGM-REQ roll-up). It is placed two ways to bound it: on the perimeter rail nodes (enclosure) and spread over the deck area (under-deck equipment hung from the members). A third, bounding case scales every allocation by 1.561 so the cell is 170 kg (the v1.1 method); it puts 46.8 kg on the PRS, which PRS-MFR-R07 (≤ 30 kg) does not allow, so it is used for static deflection only.
+Stations and the arm stay at their C3 allocations (72.7 kg): each is capped by ICD-01 §1.3 or PRS-MFR-R07, so growth of the cell to the cap is not station mass. The rest of the cap, 170 − 32.2 (frame) − 72.7 − 15 (enclosure allocation) = **50.1 kg**, is enclosure growth, under-deck equipment, electronics and wiring (PGM-REQ roll-up). It is placed two ways to bound it: on the perimeter rail nodes (enclosure) and spread over the deck area (under-deck equipment hung from the members). A third, bounding case scales every allocation by 1.572 so the cell is 170 kg (the v1.1 method); it puts 47.1 kg on the PRS, which PRS-MFR-R07 (≤ 30 kg) does not allow, so it is used for static deflection only.
 
 | Case | rigid joints | pinned joints |
 |---|---|---|
-| Max static deflection, rest of the cap on the perimeter (mm) | 0.611 | 0.645 |
-| Max static deflection, rest of the cap over the deck area (mm) | 0.477 | 0.489 |
-| Max static deflection, every allocation × 1.561 (bounding) (mm) | 0.503 | 0.541 |
+| Max static deflection, rest of the cap on the perimeter (mm) | 0.616 | 0.650 |
+| Max static deflection, rest of the cap over the deck area (mm) | 0.479 | 0.491 |
+| Max static deflection, every allocation × 1.572 (bounding) (mm) | 0.506 | 0.544 |
 | Worst deflection change when one station is removed, rest over the deck area (mm) | 0.223 (PRS) | 0.256 (PRS) |
 
-* R10 static ≤ 1.0 mm: worst 0.645 mm → **PASS** (shimmed out at levelling, R03)
+* R10 static ≤ 1.0 mm: worst 0.650 mm → **PASS** (shimmed out at levelling, R03)
 * R10 load change ≤ 0.30 mm: worst 0.256 mm (PRS removed, pinned) → **PASS**. The model is linear, so a removal change depends only on the removed station's own mass: it is the C4a value whatever the rest of the cap weighs, and the PRS limit stays the C4a figure. Raising SYS-024 therefore does not touch R10's load-change margin; the PRS mass does (roll-up: loaded station vs that limit).
+
+### C4c · Loaded PRS station as designed, and the bracket joints (R10, BAS-2)
+* Loaded PRS station read from `stations/precision-station/units/metrology-frame/02-design/calcs/budgets_results.md` (PRS-MFR rev. B: PRS-MFR + CXY + FST + CHK + OPT + DCK + docked tool; ICD-01 §1.3 ≤ 35 kg): **34.74 kg**. Removal change (linear in the station mass): rigid 0.258 mm, pinned **0.297 mm** ≤ 0.30 mm: **PASS** (margin 0.003 mm; the 35.1 kg C4a limit leaves 0.36 kg for PRS growth).
+* Bracket joints (FRM-BAS-P07, 23.0 g ≤ 25 g, BAS-2): the grillage already brackets joint stiffness between rigid and pinned, and every R10 verdict uses the worse (pinned) model, so a lighter, more flexible bracket cannot make R10 worse than reported **as long as the joint carries its shear without slipping** (slip would add an un-modelled settlement). Largest shear through a released member end, pinned joints, every allocation × 1.572 (the 170 kg bounding case): **189 N** (ymem_865). Slip resistance of a joint = 2 brackets × μ 0.2 × preload 1500 N = 600 N (μ 0.2 is a conservative dry aluminium/steel value, UNVERIFIED; preload as C6): **PASS** (factor 3.2). If it did slip, bearing of the M6 on the 3.175 mm legs carries 2 × t·d·1.5·σy = 11.0 kN (**PASS**), and the hold-down brackets add deck-to-member friction that is not counted.
 
 ## C5 · Deck plate local bending between members (information for ICD-01)
 Worst foot: PRS 30.0 kg on 3 feet → 98 N at mid-span of a 210 mm clear span, 100 mm effective strip, t = 6.35 mm: deflection 0.032–0.129 mm (fixed–simply supported), stress 8 MPa vs 6061-T6 yield 276 MPa (ASM). ICD-01 should recommend station feet within 60 mm of a member line, or a station base plate, for any station needing < 0.1 mm settle.
@@ -71,6 +76,7 @@ Pedestal → frame: 4 × M6 at [(425.0, 400.0), (550.0, 400.0), (500.0, 350.0), 
 T-nut groove extraction limit 2500 N (item datasheet). Specified preload 1500 N (torque ≈ 0.2 × 6 mm × 1500 N = 1.8 N·m). Joint stays closed if increment < preload: **PASS**; preload + increment 2078 N ≤ 2500 N: **PASS**.
 Arm → pedestal: 4 × M4 on 64 mm square; tension per screw ≈ M / (2 × 64 mm) / … = 225 N vs M4 A2-70 yield load 450 MPa × 8.78 mm² = 3951 N (ISO 3506): **PASS** (the M4 thread into the arm's own base is the arm vendor's design).
 M6 tapped in the deck (station bolts and hold-downs), engagement 6.35 mm: stripping ≈ 0.5·π·d·Le·τ = 0.5·π·6·6.35·207 = **12.4 kN** (0.5 factor = conservative thread-shear area). Station/hold-down preload limited to 2.5 kN (≈ 3 N·m): safety 5.0 ≥ 2: **PASS**.
+Hold-down: M6 × 8 from below through the 3.175 mm bracket leg (P07) leaves 4.83 mm engagement (< 6.35 mm deck, so the screw never shows above the deck): stripping ≈ 9.4 kN vs the 2.5 kN preload limit: safety 3.8 ≥ 2: **PASS**. Deck holes are cut at Ø5.0 mm (M6 tap drill) and tapped by hand (03-review decision), so the thread is a standard 6H tap thread.
 
 ## C7 · Grid position tolerance stack (FRM-BAS-R08)
 * Within a plate: laser cut ±0.127 mm (SendCutSend ±0.005") ≤ ±0.25 mm: **PASS**. Assumes the quoted tolerance applies to hole position — UNVERIFIED; verify by measuring 4 grid pitches per plate with a steel rule/caliper on receipt.
@@ -84,14 +90,15 @@ M6 tapped in the deck (station bolts and hold-downs), engagement 6.35 mm: stripp
 | deck plate, tapping limit | sendcutsend tapping 36 × 46 in | [6.35, 500.0, 850.0] | [13, 914.4, 1168.4] | **PASS** |
 | arm pedestal | sendcutsend | [6.35, 150.0, 170.0] | [13, 762, 1118] | **PASS** |
 | foot bracket (flat blank, bent to 60 × 60 by SendCutSend) | sendcutsend | [4.83, 40, 115.17] | [13, 762, 1118] | **PASS** |
+| corner bracket P07 (flat blank, bent 40 × 40 by SendCutSend) | sendcutsend | [3.175, 36.0, 76.825] | [13, 762, 1118] | **PASS** |
 Countersinking at SendCutSend is limited to 14 × 46 in parts at 0.250" 6061 (processing min/max page), so the 500 × 850 deck cannot be countersunk: that is why hold-downs come from below (C6) and the perimeter uses clearance holes. Laser holes must be ≥ 50 % of thickness (3.2 mm at 6.35 mm): the smallest deck hole is Ø4.0 mm: **PASS**.
 
 ## C9 · Foot loads and tip-over (FRM-BAS-R04)
-* Allocation load case: 120.8 kg (within the 170 kg SYS-024 cap), centroid (521, 477); most loaded foot ≈ 37.0 kg (363 N).
-* SYS-024 cap, rest of the cap (49.2 kg) at the deck centre as in C4b: centroid (515, 462); most loaded foot ≈ 49.2 kg.
-* SYS-024 cap load case (station and enclosure allocations × 1.561 so the cell is 170 kg; governs, the centroid stays off-centre): centroid (523, 483); most loaded foot ≈ **53.1 kg** (521 N).
-* R04 (rated for the SYS-024 cell mass with factor ≥ 2): each foot rated ≥ 2 × 53.1 = **106.2 kg** static. Specified (bom.csv FRM-BAS-C13): ≥ 150 kg static each (UNVERIFIED until a part is chosen) → factor 2.83: **PASS**; margin 1.41 on the R04 need, and the feet would still give factor 2 up to a cell of 240 kg.
-Leg polygon X 250–750, Y 20–830; deck overhangs 250 mm in X. A vertical force at the left deck edge tips the cell (allocation case, the lighter and so the governing one) only above 1285 N (131 kg), and the operator does not lean on the deck (enclosure doors): acceptable. With no stations (frame + enclosure only, 48 kg) the limit is 472 N.
+* Allocation load case: 119.9 kg (within the 170 kg SYS-024 cap), centroid (521, 477); most loaded foot ≈ 36.7 kg (360 N).
+* SYS-024 cap, rest of the cap (50.1 kg) at the deck centre as in C4b: centroid (515, 462); most loaded foot ≈ 49.2 kg.
+* SYS-024 cap load case (station and enclosure allocations × 1.572 so the cell is 170 kg; governs, the centroid stays off-centre): centroid (524, 483); most loaded foot ≈ **53.2 kg** (522 N).
+* R04 (rated for the SYS-024 cell mass with factor ≥ 2): each foot rated ≥ 2 × 53.2 = **106.3 kg** static. Specified (bom.csv FRM-BAS-C13): ≥ 150 kg static each (R04 v1.2). Chosen: Elesa LS.A-40-8.5-AS base, max limit static load 7000 N = **714 kg** (Elesa's breakage limit) ≥ 150: **PASS**; factor 13.4 on the worst foot load. The M6 stem in compression: 522 N / 20.1 mm² = 26 MPa (A2-70 yield 450 MPa): **PASS**.
+Leg polygon X 250–750, Y 20–830; deck overhangs 250 mm in X. A vertical force at the left deck edge tips the cell (allocation case, the lighter and so the governing one) only above 1276 N (130 kg), and the operator does not lean on the deck (enclosure doors): acceptable. With no stations (frame + enclosure only, 47 kg) the limit is 463 N.
 
 ## C10 · B601-DM base hole pattern (source for R11)
 Measured from Seeed's published STEP files (repo Seeed-Projects/reBot-DevArm, commit `2bbcc50b4dd7b50034763d08308458d7446b12e4`, `hardware/reBot_B601_DM/`) with cadquery: cylindrical faces with axis ∥ Z.

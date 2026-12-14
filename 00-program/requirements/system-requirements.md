@@ -9,7 +9,8 @@
 | Calculations | `00-program/requirements/calcs/icd_calcs.py` → `icd_calcs.out` (cited as C1…C8); `00-program/requirements/calcs/plan_v1_1_calcs.py` → `plan_v1_1_calcs.out.txt` (cited as D1…D11); `00-program/requirements/calcs/mass_rollup.py` → `mass_rollup.md` (cell mass roll-up, SYS-024) |
 
 **Change control.** After M0 a SYS requirement changes only here, with an ADR in `00-program/decisions/`,
-and the change is then mirrored into plan.md section 4. IDs are never renumbered.
+and the change is then mirrored into plan.md section 4. IDs are never renumbered. SYS-016 changed by owner decision 36
+(ADR-0019, plan.md v1.2 change log row 12, 2026-12-14).
 
 **Allocation status legend.**
 **Covered** = the listed unit requirements, met together, satisfy the SYS requirement.
@@ -38,7 +39,7 @@ Verification: **T** test, **A** analysis, **I** inspection, **D** demonstration.
 | SYS-013 | Thermal stability in precision zone | ≤ ±0.5 °C over 1 h; drift ≤ 1 µm / 10 min after 60 min warm-up | ±0.2 °C | T | FRM-ENC-R04; PRS-MFR-R06; PRS-FST-R06; CTS-HOT-R05; DR-06 | Gap (G-09) |
 | SYS-014 | Vibration, tip-to-wafer, arm parked, FFU on | ≤ 0.1 µm RMS (camera-measured, 30 fps, 60 s) | 0.05 µm | T | PRS-MFR-R02, R04; ARM-INT-R01, R06; PRS-FST-R05; PRS-OPT-R07; ICD-08 | Partial (G-10) |
 | SYS-015 | Cleanliness at precision and coat zones | ISO 14644 class 7 at rest (≤ 352 000 particles ≥ 0.5 µm / m³) | class 6 | T | FRM-ENC-R03; WET-EXH-R01, R05; ARM-WEE-R04; ICD-07 §7.4 | Partial (G-11; G-16 closed) |
-| SYS-016 | Safety | door interlocks stop motion and heaters < 100 ms; e-stop Cat 0 on motor power; chemistry only with extraction confirmed | — | T | ELC-PWR-R03…R05; FRM-ENC-R02; ARM-INT-R05; ELC-MCB-R04; FW-MOT-R05; FW-IO-R04; ELC-IOB-R02; CTS-HOT-R03; CUR-HOT-R01; WET-BNC-R07, R08; WET-EXH-R02, R06; SAF-HAZ-R01, R03 | Covered (D5) |
+| SYS-016 | Safety | door interlocks stop motion and heaters < 100 ms; e-stop Cat 0 on motor power, except the arm: Cat 1 (controlled stop, then power off), front doors locked until the arm is parked; development mode (software-selected, hardware key switch, arm ≤ 250 mm/s, hold-to-run, logged, no WET PERMIT) lets the arm run with a front door open; chemistry only with extraction confirmed (owner decision 36, ADR-0019) | — | T | ELC-PWR-R03…R05 (R03: SF-13 heat/smoke input, Cat 1 arm output, guard-lock release, key-switch WET PERMIT inhibit); FRM-ENC-R02 (front-door guard locking); ARM-INT-R05; ELC-MCB-R04; FW-MOT-R05; FW-IO-R04; ELC-IOB-R02; CTS-HOT-R03; CUR-HOT-R01; WET-BNC-R07, R08; WET-EXH-R02, R06; SAF-HAZ-R01, R03 | Covered (D5) |
 | SYS-017 | Chemical containment | secondary containment ≥ 110 % of total liquid stored in the cell | — | I | WET-EXH-R03, R04; SAF-HAZ-R05; FRM-BAS-R05 | Covered |
 | SYS-018 | Power | single 100–240 VAC inlet, ≤ 1.5 kW peak (owner 2026-12-13; budget in ELC-PWR-R06, calc D3) | — | T | ELC-PWR-R01 (IEC C20 16 A inlet), R02 (heater rail 500 W, rail sum 1250 W DC), R06 (power budget ≤ 1.5 kW, no simultaneous full-power heat-up of CTS-HOT and CUR-HOT; no compressor on the cell, ADR-0017) | Covered (D3: plausible peak 1156 W, margin 344 W; G-12 closed) |
 | SYS-019 | Data | every run logs recipe version, all set-points, metrology images, probe results, to SQLite + PNG | — | I | SW-ORC-R05; SW-VIS-R05; SW-UI-R02; PRC-TVY-R04; ICD-06 | Covered |
@@ -104,4 +105,5 @@ All six were decided by the owner on 2026-12-13 (plan.md section 14).
 | 2026-12-14 | G-18 closed: cell mass roll-up added (`calcs/mass_rollup.py`, `mass_rollup.md`); FRM-BAS-R04 traced to SYS-024 = 130 kg; G-19 opened (roll-up 160.6–199.8 kg vs 130 kg); SYS-024 status updated | agent:claude-frm-bas (MCORE-46) |
 | 2026-12-14 | G-19: mass-reduction study added (`calcs/mass_reduction_study.py`, `.md`); ICD-01 §1.3 cell and PRS figures updated to v1.1 (130 kg, 30 kg); SYS-024 unchanged (owner decision pending) | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-14 | SYS-024 raised 130 → 170 kg (owner decision 34, ADR-0017: scenario (c) of the mass-reduction study); allocation and status updated; G-19 closed (roll-up 144.9–161.7 kg); mirrored into plan.md v1.2 section 4 (change log row 7) | agent:claude-pgm-req (MCORE-61) |
+| 2026-12-14 | SYS-016: arm Cat 1 stop, front-door guard locking until the arm is parked, key-switched development mode without WET PERMIT (owner decision 36, ADR-0019); allocation adds ELC-PWR-R03 (SF-13, Cat 1 output, guard lock, key switch) and FRM-ENC-R02 (guard locking); mirrored into plan.md v1.2 section 4 (change log row 12) | agent:claude-saf-haz ([MCORE-60](https://plane.raybello.com/voltpak/browse/MCORE-60/)) |
 | 2026-12-14 | Decision 34 applied to power and cost: compressor removed from ELC-PWR-R06 and calc D3 (peak 1156 W, margin 344 W to SYS-018 1.5 kW); SYS-018 row updated; utilities BOM line re-priced (PGM-BOM A11, $363–891); G-19 open items MFR-1 and BAS-2 assigned to PRS-MFR and FRM-BAS | agent:claude-pgm-req (MCORE-61) |

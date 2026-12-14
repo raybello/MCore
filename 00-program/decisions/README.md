@@ -24,6 +24,8 @@ An ADR is changed only by a superseding ADR once accepted. Gate M0 requires ADR-
 | 0016 | PRS chuck locates the wafer edge only; flat angle from the prealigner | accepted (owner decision 2026-12-13, PR #15) |
 | 0017 | Cell mass cap 170 kg with hybrid enclosure panels and the compressor off the cell | accepted (owner decision 34, 2026-12-14) |
 | 0018 | CAD conventions (mm, Z up, bench frame, per-unit STEP + GLB exports, placements and materials files) and the automatic cell assembly | accepted (owner decision 35, 2026-12-14) |
+| 0019 | Arm Cat 1 stop, front-door guard locking, key-switched development mode (SYS-016) | accepted (owner decision 36, 2026-12-14, SAF-HAZ review) |
+| 0020 | Compliance path for v1.0 sales (US R&D kit to IEC/UL 61010, no chemicals shipped) | proposed (SAF-HAZ review 2026-12-14; owner to accept, [MCORE-133](https://plane.raybello.com/voltpak/browse/MCORE-133/)) |
 
-Decisions deliberately **not** recorded here because another unit owns them: compliance path and
-selling model (SAF-HAZ-R04 → SAF-HAZ ADR), pricing (plan 11 → GTM-BIZ ADR).
+Decisions deliberately **not** recorded here because another unit owns them: pricing (plan 11 → GTM-BIZ ADR). The
+compliance path (SAF-HAZ-R04) is ADR-0020, filed from the SAF-HAZ analysis.

@@ -5,7 +5,7 @@
 | Document | `plan.md` (single source of truth for scope, requirements, schedule and workflow) |
 | Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; cell mass cap 170 kg, ADR-0017; visual mock-up gate MV and CAD conventions, ADR-0018; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
 | Owner | Ray Bello (human approver for every gate) |
-| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–35 (2026-12-13/14), confirmed by the owner's merge of the v1.2 PR |
+| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–37 (2026-12-13/14), confirmed by the owner's merge of each v1.2 PR (36–37: SAF-HAZ design review, not yet signed) |
 | Tracking | Plane project **MCORE** — https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/ |
 | Repository | https://github.com/raybello/MCore |
 | Go-to-market date | **2027-06-13** (gate M6), 26 weeks from 2026-12-14 |
@@ -23,7 +23,11 @@ decisions 27–33. Calcs: `stations/precision-station/units/vacuum-chuck/02-desi
 `mass_rollup.py` and FRM-BAS `02-design/calcs/calcs.py` (C4b, C9). Row 8 applies decision 34 to the power budget and the BOM; calcs
 `00-program/requirements/calcs/plan_v1_1_calcs.py` D3, D11 and `00-program/bom/calcs/rollup.py` (allowance A11). Rows 9–11
 (decision 35, owner request 2026-12-14, [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)): visual mock-up gate MV ([MCORE-122](https://plane.raybello.com/voltpak/browse/MCORE-122/)), CAD conventions ADR-0018, cell assembly
-`tools/assemble_cell.py`, shared renderer `tools/render.py`, layout `00-program/layout/`.
+`tools/assemble_cell.py`, shared renderer `tools/render.py`, layout `00-program/layout/`. Rows 12–16 (decisions 36–37 and
+Project Manager decisions under owner delegation at the SAF-HAZ and FRM-BAS design reviews, 2026-12-14,
+[MCORE-60](https://plane.raybello.com/voltpak/browse/MCORE-60/), [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)):
+arm stop category and development mode (ADR-0019), M4 wording, safety allocations; calcs
+`platform/safety/units/hazard-analysis/02-design/calcs/safety_calcs.py`. These rows are part of the current unsigned v1.2.
 
 | # | Change | Where | Source |
 |---|---|---|---|
@@ -38,6 +42,11 @@ decisions 27–33. Calcs: `stations/precision-station/units/vacuum-chuck/02-desi
 | 9 | New design gate **MV — Visual mock-up freeze** at the end of S06 (**2027-03-07**): every hardware/electronics unit has approved requirements and committed CAD, exterior-visible parts accurate in shape and position, M4-unit internals may be envelope-accurate, the full cell assembles automatically into STEP + GLB with per-part materials; owner signs `00-program/gates/MV.md`. MV releases no unit (release gates stay M0…M6) | 10.1, 10.2, `00-program/units.yaml`, `00-program/gates/MV.md` | owner decision 35 |
 | 10 | Design (not build) of the M4 units (PRS-T2P, PRS-T3D, PRS-T4N, CUR-HOT, FDR-TAP, FDR-TRY, FDR-UPC, ELC-TMB) pulled forward to S04–S06 so their CAD exists by MV; their build stays in S08; new risk R33 | 10.1, 10.3, 13, `00-program/risks.md` | owner decision 35 |
 | 11 | CAD conventions: mm, Z up, bench frame of 3.1 (origin front-left on the bench top, X right, Y back); each unit exports `02-design/cad/export/<UNIT>.step` + `.glb` in its own frame; placement in `00-program/layout/placements.yaml`, materials in `00-program/layout/materials.yaml`; existing CAD mapped, not moved | 3.1, 12.2, ADR-0018, AGENTS.md | owner decision 35 |
+| 12 | **SYS-016 arm stop and development mode:** the arm alone gets a **Cat 1** stop (controlled stop, then power off); every other motor stays Cat 0. The front doors are **locked until the arm is parked** (guard locking). A **development mode** lets the arm run with a front door open: selected in the desktop software but enabled only by a **hardware key switch**, arm speed **≤ 250 mm/s**, **hold-to-run** enabling button, every use logged, and the **WET PERMIT is never available** in that mode (safety stays in hardware, ADR-0014) | SYS-016, ELC-PWR-R03, FRM-ENC-R02, ADR-0019 | owner decision 36 |
+| 13 | M4 "TV-1 built unattended" means **zero touches from cassette load to report with an operator present**; no unattended chemistry before the M5 safety sign-off | 10.2 M4 | owner decision 37 |
+| 14 | Heat/smoke detector **SF-13** is a safety input of the ELC-PWR MAIN relay (all rails off) | ELC-PWR-R03 | Project Manager (owner delegation), SAF-HAZ review |
+| 15 | CUR-HOT hardware cutoff **220 → 215 °C** (≥ 100 °C below the 315 °C auto-ignition of PGMEA, SAF-HAZ-R10, calc 4) | CUR-HOT-R01 | Project Manager (owner delegation), SAF-HAZ review |
+| 16 | EBR solvent is **PGMEA-based** (counts toward the 1 L solvent limit); wet pressure pot relief valve **≤ 0.7 bar(g)** with a normally-open vent | CTS-SPN-R04, ICD-07 §7.5 | Project Manager (owner delegation), SAF-HAZ review |
 
 v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (section 14). Calcs:
 `00-program/requirements/calcs/plan_v1_1_calcs.py` (D1–D11).
@@ -207,7 +216,7 @@ Verification: **T** test, **A** analysis, **I** inspection, **D** demonstration.
 | SYS-013 | Thermal stability in precision zone | ≤ ±0.5 °C over 1 h; drift ≤ 1 µm / 10 min after 60 min warm-up | ±0.2 °C | T |
 | SYS-014 | Vibration, tip-to-wafer, arm parked, FFU on | ≤ 0.1 µm RMS (camera-measured, 30 fps, 60 s) | 0.05 µm | T |
 | SYS-015 | Cleanliness at precision and coat zones | ISO 14644 class 7 at rest (≤ 352 000 particles ≥ 0.5 µm / m³) | class 6 | T |
-| SYS-016 | Safety | door interlocks stop motion and heaters < 100 ms; e-stop Cat 0 on motor power; chemistry only with extraction confirmed | — | T |
+| SYS-016 | Safety | door interlocks stop motion and heaters < 100 ms; e-stop Cat 0 on motor power, except the arm: Cat 1 (controlled stop, then power off), front doors locked until the arm is parked; development mode (software-selected, hardware key switch, arm ≤ 250 mm/s, hold-to-run, logged, no WET PERMIT) lets the arm run with a front door open; chemistry only with extraction confirmed (owner decision 36, ADR-0019) | — | T |
 | SYS-017 | Chemical containment | secondary containment ≥ 110 % of total liquid stored in the cell | — | I |
 | SYS-018 | Power | single 100–240 VAC inlet, ≤ 1.5 kW peak (owner 2026-12-13; budget in ELC-PWR-R06, calc D3) | — | T |
 | SYS-019 | Data | every run logs recipe version, all set-points, metrology images, probe results, to SQLite + PNG | — | I |
@@ -517,7 +526,7 @@ Folder `stations/coat-station/`. Plane epic MCORE-4.
 | CTS-SPN-R01 | Speed | 300–6000 rpm, ±1 % regulation, ramps to 3000 rpm/s, programmable multi-step | T |
 | CTS-SPN-R02 | Chuck | Ø 60 mm vacuum chuck (DR-04), runout ≤ 0.05 mm, vacuum interlock (no spin without vacuum) | T |
 | CTS-SPN-R03 | Bowl | PP bowl with drain and exhaust port; lid interlocked; no splash outside bowl | T |
-| CTS-SPN-R04 | Dispense | resist by pneumatic syringe valve onto wafer centre, 1–3 ml ±5 %; EBR solvent nozzle at edge | T |
+| CTS-SPN-R04 | Dispense | resist by pneumatic syringe valve onto wafer centre, 1–3 ml ±5 %; EBR solvent (PGMEA-based edge-bead remover, ICD-07 V10; counts toward the SAF-HAZ-R05 1 L solvent limit) nozzle at edge | T |
 | CTS-SPN-R05 | Uniformity | S1813-class film 1.3 µm ±3 % across Ø 70 mm | T |
 | CTS-SPN-R06 | Motor | sensored BLDC + ESC with tach feedback to IOB | I |
 <!-- /unit:CTS-SPN -->
@@ -572,7 +581,7 @@ Folder `stations/cure-station/`. Plane epic MCORE-6.
 #### 6.6.1 CUR-HOT · Cure hotplate — MCORE-42
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
-| CUR-HOT-R01 | Design | second instance of CTS-HOT, rated to 200 °C, 220 °C cutoff | I |
+| CUR-HOT-R01 | Design | second instance of CTS-HOT, rated to 200 °C, 215 °C hardware cutoff (≥ 100 °C below the lowest auto-ignition temperature in the cell, SAF-HAZ-R10) | I |
 | CUR-HOT-R02 | Profiles | ramp/soak/cool profiles, ±2 °C tracking; default H20E cure 150 °C / 10 min | T |
 | CUR-HOT-R03 | Atmosphere | lidded, optional N₂ purge port | I |
 | CUR-HOT-R04 | Cool-down | ≤ 60 °C before arm pick (fan-assisted) in ≤ 10 min | T |
@@ -633,7 +642,7 @@ Folder `platform/frame-enclosure/`. Plane epic MCORE-8.
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
 | FRM-ENC-R01 | Envelope | 2020/4040 cage to ≤ 1100 mm above bench; panels: 4 mm solid polycarbonate on the 2 front doors and the wet-side door window (SendCutSend), 6 mm two-wall polycarbonate on the other walls and the top, bought cut to size, flutes sealed (ADR-0017); amber-tinted film on viewing areas and on every panel that passes room light (DR-11) | I |
-| FRM-ENC-R02 | Doors | 2 front doors + 1 wet-side chemical access door, coded non-contact safety switches (PL d class) | T |
+| FRM-ENC-R02 | Doors | 2 front doors + 1 wet-side chemical access door, coded non-contact safety switches (PL d class); front doors with guard locking (locked until the arm is parked, ADR-0019) | T |
 | FRM-ENC-R03 | Air | top HEPA H13 fan filter unit (~300 × 300 mm), 0.1–0.3 m/s downflow, +2–5 Pa vs room; the wet sub-enclosure takes its make-up air from the room (WET-EXH-R05) and is excluded from the FFU balance | T |
 | FRM-ENC-R04 | Environment | 3 temperature + 1 humidity sensors logged; alarm if precision zone > ±0.5 °C | T |
 | FRM-ENC-R05 | Light | amber LED strip lighting, dimmable | I |
@@ -650,7 +659,7 @@ JLCPCB (basic/extended parts preferred), each with a bring-up test plan.
 |---|---|---|---|
 | ELC-PWR-R01 | Inlet | IEC C20 (16 A) inlet, fused, switched, EMI filter, PE bonded to frame and deck (1.5 kW at 100 VAC ≈ 15.8 A > C14's 10 A, calc D3) | I, T |
 | ELC-PWR-R02 | Rails | 24 V / 600 W (motion, arm), 24 V / 500 W (heaters: CTS-HOT + CUR-HOT, 2 × 250 W), 12 V / 100 W (fans, valves), 5 V / 50 W (logic); sum 1250 W DC | T |
-| ELC-PWR-R03 | Safety relay | dual-channel safety relay: e-stop (front) + door switches → removes motor and heater power (STO-like), manual reset; second WET PERMIT output: extraction airflow proven + e-stop/doors OK → enables the wet valve rail and closes the pressure-pot vent (normally-open vent) | T |
+| ELC-PWR-R03 | Safety relay | dual-channel safety relay: e-stop (front) + door switches + heat/smoke detector (SAF-HAZ SF-13) → removes motor and heater power (STO-like), manual reset; arm power on a delayed (Cat 1) output after a controlled stop; front-door guard locking released only with the arm parked and its power off; development-mode key switch (ADR-0019) inhibits WET PERMIT; second WET PERMIT output: extraction airflow proven + e-stop/doors OK → enables the wet valve rail and closes the pressure-pot vent (normally-open vent) | T |
 | ELC-PWR-R04 | Response | power removed ≤ 100 ms after door open or e-stop | T |
 | ELC-PWR-R05 | Status | safety state readable by IOB and orchestrator | T |
 | ELC-PWR-R06 | Power budget | documented peak AC input ≤ 1.5 kW (SYS-018) including AC loads (vacuum pump, FFU, fan, PC; no compressor on the cell, ADR-0017; calc D3: plausible peak 1156 W, margin 344 W); CTS-HOT and CUR-HOT never heat up at full power together (≤ 500 W combined); mean draw ≤ 1.44 kW (80 % of a 15 A / 120 V branch) | A, T |
@@ -920,7 +929,7 @@ Exit criteria: every hardware unit (`kind` hardware or electronics in `00-progra
 Deliverables: FRM-BAS, FRM-ENC, ELC-PWR, ELC-IOB, FW-IO released; ARM-INT, ARM-ATC, ARM-WEE, ARM-RCK, WIO-CAS, WIO-PAL released; WET-BNC automated; SW-ORC runs transfer recipes. Evidence: 20 transfer cycles log, 50 tool swaps log, interlock test matrix pass.
 
 **M4 — End-to-end v0 (2027-04-18) · MCORE-19**
-Deliverables: PRS-T2P, PRS-T3D, PRS-T4N, CUR-HOT, FDR-TAP/TRY/UPC, ELC-TMB released; PRC-RCP v1; TV-1 built unattended. Evidence: run record, placement error plot, probe report, cycle time.
+Deliverables: PRS-T2P, PRS-T3D, PRS-T4N, CUR-HOT, FDR-TAP/TRY/UPC, ELC-TMB released; PRC-RCP v1; TV-1 built unattended, meaning zero touches from cassette load to report **with an operator present** (owner decision 37); no unattended chemistry before the M5 safety sign-off (SAF-HAZ). Evidence: run record, placement error plot, probe report, cycle time.
 
 **M5 — Freeze (2027-05-16) · MCORE-20**
 Deliverables: all units Released; 10 consecutive TV-1 runs at ≥ 80 % net yield; TV-2 demonstrated; SAF-HAZ closed; BOM cost vs SYS-022; tag `v1.0-rc1`.
@@ -1108,7 +1117,10 @@ R11–R33 are in `00-program/risks.md` (PR #1); the three above are the ones tha
 | 34 | Cell mass: adopt **scenario (c)** of `00-program/requirements/calcs/mass_reduction_study.md` (supersedes #12). SYS-024 raised **130 → 170 kg**; enclosure panels **4 mm solid PC** on the doors and wet-door window, **6 mm two-wall PC** elsewhere (FRM-ENC-R01); **compressor off the cell**, 5 bar(g) air supplied at the cell inlet (ICD-07); FRM-BAS feet ≥ 150 kg each (R04); design-to-mass caps FFU 3.5, arm riser 0.8, WET-EXH 7, PSUs 5, PC 1 kg. Alternatives (a) meet 130 kg (137.0 kg high, still over) and (b) keep every requirement (175.0 kg, 185 kg cap) rejected (ADR-0017) | **Decided 2026-12-14** |
 | 35 | **Visual mock-up phase:** new design gate **MV** at the end of S06 (2027-03-07, [MCORE-122](https://plane.raybello.com/voltpak/browse/MCORE-122/)): all hardware requirements and 3D models confirmed so the full cell can be built in Blender or SolidCraft for marketing renders while development continues; the M4 units' design (not build) moves to S04–S06; CAD conventions ADR-0018 (mm, Z up, bench frame, per-unit STEP + GLB exports, `00-program/layout/placements.yaml` and `materials.yaml`); the assembled model, auto-rendered by CI, is the project image at the top of `README.md` | **Decided 2026-12-14** (owner request) |
 
-Decisions 11–13, 23, 27 and 34 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016; 34: ADR-0017). Decision 35 (CAD conventions, cell assembly) is recorded in ADR-0018.
+| 36 | **Arm stop and development mode (SYS-016):** the arm alone gets a **Cat 1** stop; the front doors stay **locked until the arm is parked**; a **development mode**, selected in the desktop software but enabled only by a **hardware key switch**, lets the arm run with a door open at **≤ 250 mm/s** with a **hold-to-run** enabling button, every use **logged**, and the **wet/chemistry permit never available** in that mode (safety in hardware, ADR-0014). Recorded in ADR-0019 | **Decided 2026-12-14** (owner, SAF-HAZ design review) |
+| 37 | M4 "TV-1 built unattended" = **zero touches with an operator present**; **no unattended chemistry before the M5 safety sign-off** (10.2) | **Decided 2026-12-14** (owner, SAF-HAZ design review) |
+
+Decisions 11–13, 23, 27 and 34 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016; 34: ADR-0017). Decision 35 (CAD conventions, cell assembly) is recorded in ADR-0018. Decision 36 is recorded in ADR-0019 (it relaxes SYS-016's Cat 0 for the arm only).
 
 ---
 

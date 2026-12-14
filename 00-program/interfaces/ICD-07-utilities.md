@@ -68,7 +68,13 @@ Station valves sit on the **under-deck manifold** (§7.5), so the block carries 
   hold-down reaches −60 kPa in 0.61 s, release takes 0.09 s, and an open chuck draws 0.50 l/min from the header
   (PRS-CHK `02-design/calcs/chk_calcs.py` §D). Without the restrictor the pump holds the line and S3 cannot tell
   wafer from no wafer.
-* **Air** (ADR-0017): site supply → cell inlet push-in fitting → inlet shut-off valve → 5 µm point-of-use filter → supply sensor S2 → header → per-consumer valve. These stay on board; the compressor, the main regulator and the dryer are on the supply side, outside the cell. The dispense precision regulator sits at the PRS block.
+* **Air** (ADR-0017): site supply → cell inlet push-in fitting → inlet shut-off valve (lockable, exhausting downstream when closed: the energy-isolation point for lockout/tagout, SAF-HAZ SOP S6) → 5 µm point-of-use filter → supply sensor S2 → header → per-consumer valve. These stay on board; the compressor, the main regulator and the dryer are on the supply side, outside the cell. The dispense precision regulator sits at the PRS block.
+* **Wet pressure pot (S9)** (SAF-HAZ 03-review, 2026-12-14): air (or N₂) header → regulator set ≤ 0.5 bar(g)
+  (WET-BNC-R02) → pot supply valve on the WET valve rail → pot. The pot carries a **mechanical relief valve set
+  ≤ 0.7 bar(g)** that discharges into the wet bowl/exhaust, and a **normally-open vent valve** that vents the pot
+  whenever the WET PERMIT rail is off (SAF-HAZ SF-12, ELC-PWR-R03). Relief and vent are tested at M3 and M5 (SAF-HAZ IT-12).
+* Under-deck space for the air inlet group (inlet fitting, shut-off valve, filter, S2, regulator) is reserved by
+  FRM-BAS-R16 (bench x 800–975, y 620–820, ≤ 125 mm high).
 * **Routing:** headers run along the frame cross members under the deck; tubing and harnesses are separated from heater power; the WET zone's drains and waste bottles sit in the containment tray (WET-EXH-R03) and nothing else is routed through the tray.
 
 **Preliminary valve and sensor map** (C7). The final map is owned by ELC-IOB with each station.
@@ -83,7 +89,7 @@ Station valves sit on the **under-deck manifold** (§7.5), so the block carries 
 | V7 | prealigner vacuum | WIO | | **sensors** | |
 | V8 | coater chuck vacuum | CTS | S1–S2 | vacuum supply, air supply | under deck |
 | V9 | resist dispense | CTS | S3–S8 | PRS chuck, nozzle, paddle, prealigner, coater, wet chuck vacuum | stations |
-| V10 | EBR solvent | CTS | S9 | wet pressure pot | WET |
+| V10 | EBR solvent: PGMEA-based edge-bead remover (CTS-SPN-R04; SAF-HAZ 03-review) | CTS | S9 | wet pressure pot | WET |
 
 **Conflict:** 19 valves and 9 sensors against **16** valve outputs and **6** sensor inputs on ELC-IOB-R04
 (system-requirements G-17). Recommended: ELC-IOB rev with 24 valve outputs and 12 analog inputs, or an
@@ -119,6 +125,7 @@ The rule is enforced by SW-ORC and checked by an ELC-PWR measurement at M3. Calc
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §7.5 wet pressure pot: regulator ≤ 0.5 bar(g), relief valve ≤ 0.7 bar(g), normally-open vent on WET PERMIT (SF-12); lockable inlet shut-off as the air isolation point; V10 EBR solvent PGMEA-based; FRM-BAS under-deck air zone (SAF-HAZ and FRM-BAS 03-review, Project Manager decisions) | agent:claude-saf-haz ([MCORE-60](https://plane.raybello.com/voltpak/browse/MCORE-60/)) |
 | 2026-12-14 | §7.6 power budget at 1.5 kW without the compressor (D3: peak 1156 W, margin 344 W); §8 peak AC limit 1.2 → 1.5 kW (SYS-018 v1.1) | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-14 | §7.1 compressed air 5.0 bar(g) at the cell inlet (decision 15 applied), compressor off the cell, site supply; §7.5 air path, on-board inlet shut-off, 5 µm filter and S2; §8 verification; 07-1 closed (owner decision 34, ADR-0017) | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-13 | §7.5 PRS chuck line: Ø 0.3 mm restrictor on the pump side of V1, V1 3/2 exhausting, S3 between V1 and the chuck (owner decision on PR #15, PRS-CHK Q8) | agent:claude-prs-chk (MCORE-25) |

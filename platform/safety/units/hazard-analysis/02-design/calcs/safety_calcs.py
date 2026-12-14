@@ -32,9 +32,19 @@ CELL_MM = (1000, 850, 1100)          # plan.md SYS-001 footprint 850 x 1000, hei
 WET_ZONE_MM = (330, 300)             # plan.md 3.1 WET x 0-330, y 550-850
 EXTRACT_M3H = 120.0                  # plan.md WET-EXH-R02 >= 120 m3/h
 FACE_VEL_MS = 0.4                    # plan.md WET-EXH-R01 >= 0.4 m/s, used as air speed over a spill pool
-HEATER_CUTOFFS_C = {"CTS-HOT": 180.0, "CUR-HOT": 220.0}   # plan.md CTS-HOT-R03, CUR-HOT-R01
-# SAF-HAZ proposal to CUR-HOT (via PGM-REQ): cutoff 215 C, still 15 C above the 200 C rating (CUR-HOT-R01).
-CUR_HOT_PROPOSED_CUTOFF_C = 215.0
+HEATER_CUTOFFS_C = {"CTS-HOT": 180.0, "CUR-HOT": 215.0}   # plan.md CTS-HOT-R03; CUR-HOT-R01 v1.2 row 15 (was 220 C)
+CUR_HOT_OLD_CUTOFF_C = 220.0         # plan.md v1.1 CUR-HOT-R01, changed at the SAF-HAZ review (2026-12-14)
+
+# ---------------------------------------------------------------- pressure and handling inputs (SAF-HAZ review)
+AIR_SUPPLY_BAR_G = 5.0               # ICD-07 §7.1: 5.0 bar(g) customer supply at the cell inlet (ADR-0017)
+POT_SET_BAR_G = 0.5                  # WET-BNC-R02 pressure pot <= 0.5 bar
+POT_RELIEF_BAR_G = 0.7               # ICD-07 §7.5 relief valve <= 0.7 bar(g) (Project Manager decision 2026-12-14)
+CELL_MASS_KG = 170.0                 # SYS-024 (ADR-0017)
+PRS_STATION_KG = 30.0                # PRS-MFR-R07 unit (granite + bridge); loaded station 34.74 kg (ICD-01)
+FRAME_ENC_KG = 32.2 + 23.8           # FRM-BAS C3 (03-review) + FRM-ENC high line of the PGM-REQ mass roll-up
+# NIOSH lifting equation load constant 23 kg (51 lb): the recommended weight limit under ideal conditions
+# (Applications Manual for the Revised NIOSH Lifting Equation, DHHS (NIOSH) 94-110, https://www.cdc.gov/niosh/docs/94-110/)
+NIOSH_LC_KG = 23.0
 
 # ---------------------------------------------------------------- inventory (ASSUMED; owners WET-BNC/WET-EXH/CTS-SPN/PRC-RCP)
 # stream: oxidiser (CAN + HNO3), iodide (KI/I2), solvent (acetone, IPA, EBR), aqueous (DI + rinse), resist
@@ -44,7 +54,7 @@ INVENTORY_ML = [
     ("Cr etch CAN/HNO3 supply bottle", "oxidiser", 250, False),
     ("acetone supply bottle (strip)", "solvent", 250, True),
     ("IPA supply bottle (rinse)", "solvent", 250, True),
-    ("EBR solvent, coat station (ASSUMED acetone)", "solvent", 50, True),
+    ("EBR solvent, coat station (PGMEA-based, CTS-SPN-R04 v1.2)", "solvent", 50, True),
     ("DI water supply", "aqueous", 1000, False),
     ("S1813 resist syringe", "resist", 30, False),
     ("waste: iodide", "iodide", 500, False),
@@ -143,8 +153,9 @@ def main() -> None:
         m = lowest - c
         p(f"  {h}: cutoff {c:.0f} C, lowest AIT {lowest:.0f} C (PGMEA in S1813) -> margin {m:.0f} C "
           f"-> {'PASS' if m >= 100 else 'FAIL'}")
-    m = lowest - CUR_HOT_PROPOSED_CUTOFF_C
-    p(f"  CUR-HOT with PROPOSED cutoff {CUR_HOT_PROPOSED_CUTOFF_C:.0f} C -> margin {m:.0f} C -> {'PASS' if m >= 100 else 'FAIL'}")
+    m = lowest - CUR_HOT_OLD_CUTOFF_C
+    p(f"  (CUR-HOT at the v1.1 cutoff {CUR_HOT_OLD_CUTOFF_C:.0f} C would give {m:.0f} C -> FAIL; changed to 215 C)")
+    p("  EBR solvent is PGMEA-based (CTS-SPN-R04): its AIT is the 315 C already used as the lowest value")
     p(f"  acetone AIT {ACETONE['ait_c']:.0f} C, IPA AIT {IPA['ait_c']:.0f} C (CAMEO)")
 
     # 5. Interlock response budget (R07, SYS-016)
@@ -162,6 +173,24 @@ def main() -> None:
     cr_mg = a_cm2 * CR_NM * 1e-7 * RHO_CR * 1000
     p(f"  area {a_cm2:.1f} cm2 -> Au {au_mg:.1f} mg into iodide waste, Cr {cr_mg:.2f} mg into Cr-etch waste")
     p(f"  per 10-run campaign: Au <= {au_mg * 10:.0f} mg, Cr <= {cr_mg * 10:.1f} mg")
+
+    # 7. Stored pressure (P-01, P-03; SOP S6)
+    p("\n## 7. Stored pressure: customer air and the wet pressure pot")
+    p(f"  air supply {AIR_SUPPLY_BAR_G} bar(g) from the customer (ICD-07); the lockable inlet shut-off isolates and vents "
+      "the cell side (lockout/tagout point, SOP S6)")
+    p(f"  pressure pot set {POT_SET_BAR_G} bar(g), relief <= {POT_RELIEF_BAR_G} bar(g): relief / set = "
+      f"{POT_RELIEF_BAR_G / POT_SET_BAR_G:.2f} (opens only on regulator failure); "
+      f"the 5 bar header can reach the pot only through the regulator -> relief must pass the regulator's full flow "
+      "(WET-BNC to size, UNVERIFIED)")
+
+    # 8. Moving and lifting (S-03, S-04; SOP S7)
+    p("\n## 8. Moving and lifting (NIOSH load constant 23 kg per person, ideal conditions)")
+    for name, kg in (("complete cell (SYS-024 cap)", CELL_MASS_KG), ("frame + enclosure, stations removed", FRAME_ENC_KG),
+                     ("PRS station (PRS-MFR unit)", PRS_STATION_KG)):
+        n = math.ceil(kg / NIOSH_LC_KG)
+        p(f"  {name}: {kg:.1f} kg -> >= {n} people at <= {NIOSH_LC_KG:.0f} kg each")
+    p("  -> the complete cell is never lifted by hand: stations out first, then a 3-person frame lift, or a "
+      "lift table / pallet jack (SOP S7)")
 
     print("\n".join(out))
 

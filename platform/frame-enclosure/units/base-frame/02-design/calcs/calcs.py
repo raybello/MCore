@@ -55,12 +55,17 @@ ARM_COG_R_M = 0.38       # UNVERIFIED: arm CoG radius at full horizontal extensi
 DYN_FACTOR = 2.0         # R11
 SYSTEM_MASS_CAP = 170.0  # SYS-024 (plan.md v1.2 section 4, owner decision 34, ADR-0017; was 130 kg) via R04
 FOOT_FACTOR = 2.0        # R04: feet rated for the SYS-024 cell mass with factor >= 2 (plan.md 7.1.1 v1.1)
-FOOT_RATED_KG = 150.0    # bom.csv FRM-BAS-C13: levelling foot >= 150 kg static (UNVERIFIED until a part is picked)
+FOOT_REQ_KG = 150.0      # plan.md v1.2 FRM-BAS-R04 / bom.csv FRM-BAS-C13: each foot rated >= 150 kg static (ADR-0017)
+FOOT_BASE_STATIC_N = 7000.0  # Elesa LS.A-40-8.5-AS "max limit static load" (BASE LS.A - LV.A - LV.F - LV.FO, 4/2026)
+FOOT_RATED_KG = FOOT_BASE_STATIC_N / 9.81   # 713.6 kg; Elesa: a breakage limit, apply a factor for the application
 
-# Bought-part masses (UNVERIFIED estimates until parts are chosen; weigh on receipt)
-BRACKET_KG = 0.05        # cast 40-series corner bracket incl. 2 x M6 + T-nuts
-FOOT_KG = 0.15           # levelling foot M6
-FASTENER_KG = 0.01       # per M6 screw + T-nut, perimeter / pedestal
+# Part masses. Corner bracket = FRM-BAS-P07 (bent 5052 0.125", layout.CB_*), mass from its geometry (CadQuery volume of
+# cad/step/corner_bracket.step agrees: 22.95 g). Fasteners and the foot stem are UNVERIFIED estimates (weigh on receipt).
+CB_HOLE_A = math.pi * LY.D_CLR_M6 ** 2 / 4
+BRACKET_KG = (LY.CB_W * (2 * LY.CB_LEG - LY.CB_T) - 2 * CB_HOLE_A) * LY.CB_T * LY.RHO_5052   # 0.023 kg <= 0.025 (BAS-2)
+BRACKET_LIMIT_KG = 0.025  # ADR-0017 study BAS-2: <= 25 g per corner bracket
+FASTENER_KG = 0.01       # per M6 screw + T-nut (UNVERIFIED estimate), perimeter / pedestal / bracket legs
+FOOT_KG = 0.023 + 0.020  # Elesa LS.A-40-8.5-AS base 23 g (datasheet) + M6 stem and jam nut ~20 g (UNVERIFIED)
 
 # 6061-T6 properties: ASM Aerospace Specification Metals,
 # https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=MA6061t6
@@ -80,7 +85,7 @@ def c1_spacing() -> None:
 
 def c2_height() -> None:
     out("## C2 · Height budget (FRM-BAS-R05, R07)")
-    out(f"* foot (nominal, UNVERIFIED part) {LY.H_FOOT_NOM} mm + foot bracket {LY.T_FOOT_BRACKET} mm + leg {LY.L_LEG} mm "
+    out(f"* foot (Elesa LS.A-40-8.5-AS base h3 {LY.FOOT_BASE_H:.0f} mm + {LY.FOOT_STEM_NOM:.0f} mm exposed M6 stem) {LY.H_FOOT_NOM} mm + foot bracket {LY.T_FOOT_BRACKET} mm + leg {LY.L_LEG} mm "
         f"= clear service height under the grid **{LY.Z_GRID_BOTTOM:.1f} mm** (≥ 120): {verdict(LY.Z_GRID_BOTTOM >= 120)}")
     lo = LY.Z_GRID_BOTTOM - LY.H_FOOT_ADJ
     out(f"* with the foot screwed fully down (−{LY.H_FOOT_ADJ} mm): {lo:.1f} mm (≥ 120): {verdict(lo >= 120)}")
@@ -104,8 +109,9 @@ def frame_mass() -> dict[str, float]:
     m["arm pedestal"] = ped_area * LY.T_PED * LY.RHO_6061
     m["foot brackets (4)"] = 4 * (40 * (60 + 60 - LY.T_FOOT_BRACKET)) * LY.T_FOOT_BRACKET * LY.RHO_5052
     n_brackets = bracket_count()
-    m[f"corner brackets ({n_brackets}, UNVERIFIED {BRACKET_KG} kg ea)"] = n_brackets * BRACKET_KG
-    m[f"levelling feet (4, UNVERIFIED {FOOT_KG} kg ea)"] = 4 * FOOT_KG
+    m[f"corner brackets P07 ({n_brackets} × {BRACKET_KG * 1000:.1f} g, bent 5052 0.125\")"] = n_brackets * BRACKET_KG
+    m[f"bracket fasteners ({n_brackets} × 2 × M6 + T-nut, UNVERIFIED {FASTENER_KG} kg ea)"] = n_brackets * 2 * FASTENER_KG
+    m[f"levelling feet (4 × {FOOT_KG * 1000:.0f} g: Elesa base 23 g + stem, nut UNVERIFIED)"] = 4 * FOOT_KG
     n_fast = sum(1 for h in L.holes if h.kind in ("perim", "ped_bolt")) + len(L.notches)
     m[f"perimeter/pedestal M6 + T-nuts ({n_fast})"] = n_fast * FASTENER_KG
     return m
@@ -213,12 +219,29 @@ class Grillage:
                 ax1, ay1 = self._d(rot(p1, end1, "a")), self._d(rot(p1, end1, "b"))
                 bend = (w0, ax0, w1, ax1) if axis == "x" else (w0, ay0, w1, ay1)
                 tors = (ay0, ay1) if axis == "x" else (ax0, ax1)
-                self.elems.append((s1 - s0, bend, tors, EI, GJ))
+                self.elems.append((s1 - s0, bend, tors, EI, GJ, name, end0, end1))
 
     def solve(self, loads: dict[tuple[float, float], float]) -> dict[tuple[float, float], float]:
+        x = self.solve_full(loads)
+        return {p: x[self.dof[(p, "w")]] for p in self.nodes}
+
+    def joint_shears(self, loads: dict) -> list[tuple[str, float]]:
+        """Shear (N) carried through each released member end (= the bracket joint) under `loads`."""
+        x = self.solve_full(loads)
+        res = []
+        for L, bend, _tors, EI, _GJ, name, end0, end1 in self.elems:
+            if not (end0 or end1):
+                continue
+            k = EI / L ** 3
+            w0, t0, w1, t1 = (x[i] for i in bend)
+            v = k * (12 * w0 + 6 * L * t0 - 12 * w1 + 6 * L * t1)   # end shear of the beam element
+            res.append((name, abs(v)))
+        return res
+
+    def solve_full(self, loads: dict[tuple[float, float], float]) -> list[float]:
         n = len(self.dof)
         K = [[0.0] * n for _ in range(n)]
-        for L, bend, tors, EI, GJ in self.elems:
+        for L, bend, tors, EI, GJ, *_rest in self.elems:
             k = EI / L ** 3
             kb = [[12 * k, 6 * L * k, -12 * k, 6 * L * k],
                   [6 * L * k, 4 * L * L * k, -6 * L * k, 2 * L * L * k],
@@ -241,8 +264,7 @@ class Grillage:
         for key, i in self.dof.items():
             if key[1] in ("a", "b"):
                 K[i][i] += 1e-3
-        x = gauss(K, F)
-        return {p: x[self.dof[(p, "w")]] for p in self.nodes}
+        return gauss(K, F)
 
 
 def gauss(A: list[list[float]], b: list[float]) -> list[float]:
@@ -505,6 +527,12 @@ def c6_arm() -> None:
     out(f"M6 tapped in the deck (station bolts and hold-downs), engagement {Le} mm: stripping ≈ 0.5·π·d·Le·τ = "
         f"0.5·π·6·{Le}·{TAU_6061:.0f} = **{Fs / 1000:.1f} kN** (0.5 factor = conservative thread-shear area). Station/hold-down "
         f"preload limited to 2.5 kN (≈ 3 N·m): safety {Fs / 2500:.1f} ≥ 2: {verdict(Fs / 2500 >= 2)}.")
+    le_h = 8.0 - LY.CB_T
+    fs_h = 0.5 * math.pi * d * le_h * TAU_6061
+    out(f"Hold-down: M6 × 8 from below through the {LY.CB_T} mm bracket leg (P07) leaves {le_h:.2f} mm engagement "
+        f"(< {LY.T_DECK} mm deck, so the screw never shows above the deck): stripping ≈ {fs_h / 1000:.1f} kN vs the 2.5 kN "
+        f"preload limit: safety {fs_h / 2500:.1f} ≥ 2: {verdict(fs_h / 2500 >= 2)}. Deck holes are cut at Ø{LY.D_GRID} mm "
+        "(M6 tap drill) and tapped by hand (03-review decision), so the thread is a standard 6H tap thread.")
     out()
 
 
@@ -532,6 +560,8 @@ def c8_envelopes() -> None:
         ("arm pedestal", "sendcutsend", (LY.PED_X1 - LY.PED_X0, LY.PED_Y1 - LY.PED_Y0, LY.T_PED), (1118, 762, 13)),
         ("foot bracket (flat blank, bent to 60 × 60 by SendCutSend)", "sendcutsend",
          (40, 60 + 60 - LY.T_FOOT_BRACKET, LY.T_FOOT_BRACKET), (1118, 762, 13)),
+        ("corner bracket P07 (flat blank, bent 40 × 40 by SendCutSend)", "sendcutsend",
+         (LY.CB_W, 2 * LY.CB_LEG - LY.CB_T, LY.CB_T), (1118, 762, 13)),
     ]
     out("| Part | Route | Size (sorted) mm | Envelope (sorted) | Fits |")
     out("|---|---|---|---|---|")
@@ -543,6 +573,58 @@ def c8_envelopes() -> None:
         "500 × 850 deck cannot be countersunk: that is why hold-downs come from below (C6) and the perimeter uses "
         "clearance holes. Laser holes must be ≥ 50 % of thickness (3.2 mm at 6.35 mm): the smallest deck hole is "
         f"Ø{min(h.d for h in LY.deck_layout().holes)} mm: {verdict(min(h.d for h in LY.deck_layout().holes) >= 3.175)}.")
+    out()
+
+
+PRS_BUDGET = HERE.parents[5] / "stations/precision-station/units/metrology-frame/02-design/calcs/budgets_results.md"
+ROLLUP = HERE.parents[5] / "00-program/requirements/calcs/mass_rollup.md"
+
+
+def loaded_prs_kg() -> tuple[float, str]:
+    """Loaded PRS station mass from the PRS-MFR budget (the figure ICD-01 §1.3 and the PGM-REQ roll-up cite)."""
+    import re
+    m = re.search(r"\*\*Loaded PRS station\*\* \| \*\*([\d.]+)\*\*", PRS_BUDGET.read_text())
+    if not m:
+        sys.exit("calcs: loaded PRS station not found in PRS-MFR budgets_results.md; update the parser")
+    return float(m.group(1)), str(PRS_BUDGET.relative_to(HERE.parents[5]))
+
+
+def c4c_prs_and_joints(frame_kg: float) -> None:
+    """R10 with the loaded PRS station as designed, and the bracket joints (P07) under the cap load case."""
+    kg, src = loaded_prs_kg()
+    st = sum(v[0] for v in STATION_LOADS.values())
+    rest = SYSTEM_MASS_CAP - frame_kg - st - ENCLOSURE_KG
+    out("### C4c · Loaded PRS station as designed, and the bracket joints (R10, BAS-2)")
+    res = {}
+    for pinned in (False, True):
+        gr = Grillage(pinned=pinned)
+        full = gr.solve(base_loads(gr, extra_kg=rest))
+        sol = gr.solve(base_loads(gr, skip="PRS", extra_kg=rest))
+        d30 = max(abs(full[q] - sol[q]) for q in full)
+        res["pinned" if pinned else "rigid"] = d30 * kg / STATION_LOADS["PRS"][0]
+        if pinned:
+            shears = gr.joint_shears(base_loads(gr, scale=cap_scale(frame_kg)))
+    worst = max(res.values())
+    out(f"* Loaded PRS station read from `{src}` (PRS-MFR rev. B: PRS-MFR + CXY + FST + CHK + OPT + DCK + docked tool; "
+        f"ICD-01 §1.3 ≤ 35 kg): **{kg:.2f} kg**. Removal change (linear in the station mass): rigid "
+        f"{res['rigid']:.3f} mm, pinned **{res['pinned']:.3f} mm** ≤ 0.30 mm: {verdict(worst <= 0.30)} "
+        f"(margin {0.30 - worst:.3f} mm; the 35.1 kg C4a limit leaves {35.1 - kg:.2f} kg for PRS growth).")
+    name, v = max(shears, key=lambda t: t[1])
+    preload, mu = 1500.0, 0.2
+    slip = 2 * mu * preload                      # 2 brackets per joint, one M6 per leg, friction in series per bracket
+    t, d = LY.CB_T, 6.0
+    sy_5052 = 193.0                              # MPa, 5052-H32 yield (ASM MA5052H32)
+    bearing = 2 * t * d * 1.5 * sy_5052          # 2 brackets, bearing on the M6 in the 3.175 mm leg
+    out(f"* Bracket joints (FRM-BAS-P07, {BRACKET_KG * 1000:.1f} g ≤ {BRACKET_LIMIT_KG * 1000:.0f} g, BAS-2): the grillage "
+        "already brackets joint stiffness between rigid and pinned, and every R10 verdict uses the worse (pinned) model, "
+        "so a lighter, more flexible bracket cannot make R10 worse than reported **as long as the joint carries its "
+        "shear without slipping** (slip would add an un-modelled settlement). Largest shear through a released member "
+        f"end, pinned joints, every allocation × {cap_scale(frame_kg):.3f} (the 170 kg bounding case): **{v:.0f} N** "
+        f"({name}). Slip resistance of a joint = 2 brackets × μ {mu} × preload {preload:.0f} N = {slip:.0f} N "
+        f"(μ 0.2 is a conservative dry aluminium/steel value, UNVERIFIED; preload as C6): {verdict(v <= slip)} "
+        f"(factor {slip / v:.1f}). If it did slip, bearing of the M6 on the 3.175 mm legs carries "
+        f"2 × t·d·1.5·σy = {bearing / 1000:.1f} kN ({verdict(bearing >= 2 * v)}), and the hold-down brackets add "
+        "deck-to-member friction that is not counted.")
     out()
 
 
@@ -580,9 +662,11 @@ def c9_feet(frame_kg: float) -> None:
         f"**{worst_c:.1f} kg** ({worst_c * G:.0f} N).")
     out(f"* R04 (rated for the SYS-024 cell mass with factor ≥ {FOOT_FACTOR:.0f}): each foot rated ≥ "
         f"{FOOT_FACTOR:.0f} × {worst_c:.1f} = **{need:.1f} kg** static. Specified (bom.csv FRM-BAS-C13): ≥ "
-        f"{FOOT_RATED_KG:.0f} kg static each (UNVERIFIED until a part is chosen) → factor {FOOT_RATED_KG / worst_c:.2f}: "
-        f"{verdict(FOOT_RATED_KG >= need)}; margin {FOOT_RATED_KG / need:.2f} on the R04 need, and the feet would "
-        f"still give factor 2 up to a cell of {SYSTEM_MASS_CAP * FOOT_RATED_KG / need:.0f} kg.")
+        f"{FOOT_REQ_KG:.0f} kg static each (R04 v1.2). Chosen: Elesa LS.A-40-8.5-AS base, max limit static load "
+        f"{FOOT_BASE_STATIC_N:.0f} N = **{FOOT_RATED_KG:.0f} kg** (Elesa's breakage limit) ≥ {FOOT_REQ_KG:.0f}: "
+        f"{verdict(FOOT_RATED_KG >= FOOT_REQ_KG and FOOT_RATED_KG >= need)}; factor {FOOT_RATED_KG / worst_c:.1f} on the "
+        f"worst foot load. The M6 stem in compression: {worst_c * G:.0f} N / 20.1 mm² = "
+        f"{worst_c * G / 20.1:.0f} MPa (A2-70 yield 450 MPa): {verdict(worst_c * G / 20.1 * 2 <= 450)}.")
     xs = sorted({x for x, _ in LY.LEG_XY})
     ys = sorted({y for _, y in LY.LEG_XY})
     # tip-over: push down at a deck corner (outside the leg polygon)
@@ -621,6 +705,7 @@ def main() -> None:
     fk = c3_mass()
     c4_grillage()
     c4b_cap(fk)
+    c4c_prs_and_joints(fk)
     c5_plate()
     c6_arm()
     c7_tolerance()

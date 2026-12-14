@@ -172,10 +172,9 @@ units:
 
   # ---------------- Frame and enclosure ----------------
   FRM-BAS:
-    position: [0, 0, 0]               # STEP is already in the bench frame (layout.py)
-    step: platform/frame-enclosure/units/base-frame/02-design/cad/step/frm_bas_assembly.step
+    position: [0, 0, 0]               # export is in the bench frame (layout.py); default path cad/export/FRM-BAS.step
     group: container
-    status: "CAD (FRM-BAS design, PR #9)"
+    status: "CAD export (FRM-BAS 03-review: foot brackets inside the footprint, MCORE-127; Elesa feet)"
     envelope: {min: [0, 0, 0], max: [1000, 850, 192.53]}
   FRM-ENC:
     group: container
