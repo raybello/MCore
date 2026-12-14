@@ -67,7 +67,7 @@ Seven of the nine units are past their design gate, so their `02-design/` folder
 * The PRS station position on the deck (810, 575) is provisional (zone centre of plan 3.1) until FRM-BAS / ICD-01
   fix the PRS seats on the grid; one number in `frames: PRS` moves all seven PRS units.
 * The first run (2026-12-14) found one real problem: FRM-BAS foot brackets reach y −4.8 … 854.8, 4.8 mm outside the
-  850 mm SYS-001 footprint (Plane Intake).
+  850 mm SYS-001 footprint (Intake [MCORE-127](https://plane.raybello.com/voltpak/browse/MCORE-127/)). The shared renderer's interference check also found PRS-T1S overlapping PRS-DCK parts at the docked pose (Intake [MCORE-128](https://plane.raybello.com/voltpak/browse/MCORE-128/)).
 * Envelope heights for units without CAD are placeholders; they are replaced by the unit's export, not edited by hand
   for looks.
 * Alternatives considered: pyrender with OSMesa/EGL (needs system GL libraries and a PyOpenGL pin that conflicts with
