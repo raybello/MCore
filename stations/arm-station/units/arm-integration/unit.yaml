@@ -3,7 +3,7 @@ name: reBot B601-DM integration
 plane: MCORE-32
 kind: hardware
 gate: M3
-stage: design
+stage: review
 owner: agent:claude-arm-int
 depends_on:
 - PGM-REQ
