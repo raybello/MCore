@@ -246,7 +246,7 @@ body: top rails, FFU cross rails and filter, CUR canopy, guard locks, LED strips
 | FRM-ENC-R08 thermal partition | canopy + vent over the CUR, sealed deck + vented skirt, FFU over the PRS; 0.78 K ≤ 0.89 K worst (§6, calc B) | met by analysis, margin 1.14 THIN (Q8); T at M3 |
 | FRM-ENC-R09 noise, skirt decision | allocation 58.7 dBA ≤ 60; skirt chosen; pump ≤ 59 dBA at source (§11, calc C) | met by analysis, margin 1.3 dB THIN (Q8); T at M3 |
 | FRM-ENC-R10 arm clearance | 23 paths, 0 failures, min 49.0 / 48.4 mm; roof 86 mm (§12, calc R) | met by analysis |
-| FRM-ENC-R11 mass ≤ 23.8 kg | 25.89 kg; FFU 2.37 ≤ 3.5 (§9, calc M) | **not met (+2.10 kg)**: Q1 |
+| FRM-ENC-R11 mass ≤ 23.8 kg | 25.89 kg; FFU 2.37 ≤ 3.5 (§9, calc M) | **not met (+2.09 kg)**: Q1 |
 | FRM-ENC-R12 fragment barrier | 4.5 mm PC on every operator-side line of sight; factor 3.2 (§10, calc D) | met by analysis; T (impact) in 05 |
 | FRM-ENC-R13 flammability | non-combustible canopy; UL 94 rated PC required at order; two-wall rating open (§10) | open: Q7 |
 | FRM-ENC-R14 strength | 30 N: factor 13.7; 5 J < 7.7 J; FFU sag 0.29 mm; F_Zh 1950 N (calc E) | met by analysis (walls: P3); T in 05 |
