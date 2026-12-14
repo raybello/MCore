@@ -135,8 +135,8 @@ with every site in the 50 × 50 mm field predicted to < 1 µm. **Registration bu
 * **Line width and gap:** edges from the gradient centroid on every row, so the result does not depend on the
   blur width. Synthetic 20 µm gap: bias 0.018 µm, repeat 0.003 µm (1σ), so the gauge share is 0.4 % against 25 %.
   The 10, 20 and 50 µm cases are in `test_gap_width_R05`.
-* **Bias on real lines:** set by the edge profile. It is cross-checked with the 20× inspection objective, and
-  against a certified line-width standard only if one is bought (Q7).
+* **Bias on real lines:** set by the edge profile. It is cross-checked with the 20× inspection objective; no
+  certified line-width standard is bought (Q7, closed at review 2026-12-14).
 * **Vernier (ICD-05 §5.5):** bar centres with `edges_rows`; the coincidence index comes from a parabola through
   |main − vernier| residuals. Implemented in 04-build when SW-CAM fixes the vernier geometry (TBD-SW-CAM).
 * **Defects:** along a scribed line, width per row against nominal; runs ≥ 2 µm off nominal are flagged as width
@@ -243,19 +243,19 @@ micrometer (LL-13, ORD-012) to PRS-CXY. Software dependencies are open source: N
 ## Risks and open questions
 | # | Risk / question | Mitigation / default |
 |---|---|---|
-| Q1 | Is the R02 20 nm single-frame or averaged, and is M1 at 20 nm or 0.1 µm? | 20 nm on ≤ 25-frame means. The algorithm floor is 1.3 nm, so vibration decides |
+| Q1 | Is the R02 20 nm single-frame or averaged, and is M1 at 20 nm or 0.1 µm? | **Closed 2026-12-14:** 20 nm on ≤ 25-frame means; 0.1 µm is the SYS-014 vibration limit. plan.md 1.2 wording fix via PGM-REQ |
 | Q2 | Who enforces fiducial re-acquire (G-04)? | SW-ORC, in recipes (intake) |
-| Q3 | Micrometer certificate: per-line values or cumulative? | Assume ±1 µm per line (k = 2); 25 sections give 2.5× margin |
+| Q3 | Micrometer certificate: per-line values or cumulative? | **Closed 2026-12-14:** keep ±1 µm per line (k = 2), 25 sections (2.5× margin); check the certificate at ORD-012 receipt (04-build) |
 | Q4 | CI has no pytest/ruff job for code units | Intake to PGM-REQ |
-| Q5 | "4 indexed chuck positions" in the Plane item | Register on the 4 ICD-05 global fiducials |
+| Q5 | Registration fiducials | **Closed 2026-12-14:** the 4 ICD-05 global fiducials; no indexed chuck positions |
 | Q6 | ICD-06 §6.4 values | Proposed above; separate PGM-REQ PR |
-| Q7 | Certified line-width standard for R05 bias? | Not bought; 10× vs 20× cross-check |
+| Q7 | Certified line-width standard for R05 bias? | **Closed 2026-12-14:** not bought; 10× vs 20× cross-check |
 | R-a | Real fiducial contrast below the 60 % assumed (rough scribe edges, resist residue) | The floor scales as 1/contrast: at 15 % contrast the single frame is about 5 nm, still within budget. Edge roughness averages over 200 rows |
 | R-b | Low-frequency vibration (< 3 Hz) does not average in 25 frames | R09 measures the spectrum at M1; longer averaging, or a reference fiducial on the chuck for differential tracking |
 | R-c | Stage yaw between grid locations biases the rotation fit | 25 locations spread over the travel; residual reported; if yaw > 0.05 mrad, calibrate per field zone |
 | R-d | Defocus differs across the field (PRS-OPT-R14 ≤ 2 mrad tilt → 2.2 µm) | The gradient-centroid edge does not depend on blur width, so defocus does not bias the position |
 | R-e | N100 compute slower than estimated | ROI tracking; the coarse FFT only on loss of lock; NumPy FFT with threads |
-| R-f | The 1.5× model factor in calcs §3 is not explained | Applied conservatively. Root cause to be found in 04-build; the plan already has 25 locations |
+| R-f | The 1.5× model factor in calcs §3 is not explained | Applied conservatively (25 locations). **Carried to 04-build as an open item** (review 2026-12-14): find the root cause before the M1 rotation calibration |
 
 ### UNVERIFIED values and what closes them
 * IMX250 full well 10 ke⁻, read noise 2.5 e⁻, QE → Basler EMVA 1288 report (ORD-005 receipt).

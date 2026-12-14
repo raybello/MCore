@@ -1,9 +1,11 @@
 ---
 gate: 03-review
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed
+approved_by: raybello
+date: 2026-12-14
+evidence:
+  - https://github.com/raybello/MCore/pull/22  # design PR; owner approval 2026-12-14
+  - platform/software/units/vision/03-review/review.md  # findings F1-F6 and their resolution
 ---
 # Gate 03-review · SW-VIS
 

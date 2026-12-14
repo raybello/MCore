@@ -2,12 +2,19 @@
 
 | Field | Value |
 |---|---|
-| Design commit | |
-| Reviewers | |
-| Date | |
+| Design commit | 25ceed2 (PR #22, branch MCORE-55-vision-design, rebased on main 3af551d) |
+| Reviewers | raybello (owner); answers to the open questions delegated by the owner to the Project Manager |
+| Date | 2026-12-14 |
+| Outcome | **Approved** (owner, 2026-12-14: "they all look good") |
 
 | # | Finding | Severity (H/M/L) | Resolution | Commit |
 |---|---|---|---|---|
+| F1 (Q1, P1) | Tracking target: 20 nm vs the 0.1 µm in plan.md 1.2 | M | Confirmed: 20 nm RMS on means of ≤ 25 frames (R02); 0.1 µm is the SYS-014 vibration limit. Notes made consistent in requirements.md; the plan.md 1.2 wording fix follows in a PGM-REQ (MCORE-61) PR | this PR |
+| F2 (Q3, P3) | Stage-micrometer certificate format | L | Keep the ±1 µm (k = 2) per-line assumption; check the certificate at ORD-012 receipt (04-build open item) | this PR |
+| F3 (Q5) | "4 indexed chuck positions" in the Plane item | L | Confirmed: registration on the 4 ICD-05 §5.5 global fiducials; the indexed-chuck wording is dropped (requirements.md, Plane MCORE-55 description) | this PR |
+| F4 (Q7, P7) | Certified line-width standard for R05 bias | L | Not bought; bias cross-checked by measuring the same line with the 10× and the 20× objective | this PR |
+| F5 (R-f, P5) | The 1.5× Monte Carlo factor in calcs §3 is unexplained | L | Carried to 04-build as an open item: find the root cause before the M1 rotation calibration; the 25-location plan stays | this PR |
+| F6 (P2, P4, P6) | Cross-unit items: SW-ORC re-acquire rule (G-04), CI pytest/ruff job, ICD-06 §6.4 values | L | Accepted as filed Plane intake items; not part of this unit | — |
 
 ## Agent pre-review (agent:claude-sw-vis, 2026-12-13): items for the owner to decide at review
 
