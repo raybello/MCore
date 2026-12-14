@@ -3,7 +3,7 @@ name: Base and frame
 plane: MCORE-46
 kind: hardware
 gate: M3
-stage: review
+stage: build
 owner: agent:claude-frm-bas
 depends_on:
 - PGM-REQ
