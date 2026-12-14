@@ -305,10 +305,29 @@ for name, plr, chain, use in funcs:
     ok = "abcde".index(pl) >= "abcde".index(plr)
     print(f"  {name:44s} PFHd {pfh:.2e} -> PL {pl} (PLr {plr})  [{'; '.join(parts)}; logic {P.PFHD_PNOZ:.1e}]")
     check(f"I {name} reaches PLr {plr}", ok, f"PL {pl}, Cat 3")
-row("SF-13 heat/smoke: one detector relay contact (single channel, Cat 1 device)", "", "",
-    "the chain after the contact is Cat 3, the detector limits SF-13 to PL c; SAF-HAZ PLr d -> open question Q3")
-FLAGS.append("I SF-13: a single detector contact limits the function to PL c against PLr d (SAF-HAZ SF-13 noted the "
-             "detector as the weak link); recommendation Q3")
+# SF-13, PM decision Q3: two DIVERSE detectors (B13 photoelectric smoke, B18 fixed 57 °C + rate-of-rise heat), one per
+# channel of a 2-channel safety input (I6 / I20 on the EF 8DI expansion) with discrepancy monitoring; either channel
+# opening trips MAIN (1oo2). IEC 62061 subsystem D with two different channel rates:
+#   PFH = (1-b)^2 * l1*l2 * [ (DC1+DC2)/2 * T2 + (2-DC1-DC2)/2 * T1 ] + b * (l1 + l2) / 2
+# T2 = diagnostic interval (discrepancy check: the next trip of either channel, bounded by the monthly test), T1 = the
+# monthly proof test (test button on each detector, both channels seen open by the controller, logged).
+l1 = 1 / (P.MTTFD_SMOKE_Y * 8760)
+l2 = 1 / (P.MTTFD_HEAT_Y * 8760)
+b = P.BETA_SF13
+pfh_in = (1 - b) ** 2 * l1 * l2 * (P.DC_SF13 * P.T_PROOF_H + (1 - P.DC_SF13) * P.T_PROOF_H) + b * (l1 + l2) / 2
+pfh_out = pfh_cat3(mttfd_years(P.B10D["contactor (nominal load)"], P.CYCLES_DAY["contactor"]), 0.99)
+pfh_sf13 = pfh_in + P.PFHD_PNOZ + pfh_out
+mttfd_ch = 1 / (l1 + 0) / 8760
+pl13 = pl_from(pfh_sf13)
+pl13 = "d" if pl13 == "e" else pl13       # Cat 3, DCavg low (60 %) -> PL d at most (ISO 13849-1 Fig. 5)
+print(f"  {'SF-13 heat/smoke, 2 diverse detectors (1oo2)':44s} PFHd {pfh_sf13:.2e} -> PL {pl13} (PLr d)  [detectors "
+      f"smoke MTTFd {P.MTTFD_SMOKE_Y:.0f} y, heat {P.MTTFD_HEAT_Y:.0f} y, DC {P.DC_SF13 * 100:.0f} %, beta "
+      f"{b * 100:.0f} %, proof test {P.T_PROOF_H:.0f} h -> {pfh_in:.1e}; logic {P.PFHD_PNOZ:.1e}; K1/K2 {pfh_out:.1e}]")
+check("I SF-13 heat/smoke (2 diverse detectors, Cat 3) reaches PLr d", "abcde".index(pl13) >= 3,
+      f"PL {pl13}; Cat 3 needs MTTFd >= 30 y per channel (smoke {P.MTTFD_SMOKE_Y:.0f} y ASSUMPTION) and DCavg >= 60 % "
+      f"(discrepancy + monthly test); CCF beta {b * 100:.0f} % (diverse principles)", thin=True)
+row("  without the monthly test (T1 = 20 y lifetime)", f"{(1 - b) ** 2 * l1 * l2 * 175200 + b * (l1 + l2) / 2 + P.PFHD_PNOZ + pfh_out:.1e}", "1/h",
+    "still < 1e-6 (PL d band); the test is what justifies DC 60 % and Cat 3")
 row("SF-05/06 airflow + leaks (single-channel, daily fan-off proof test = Cat 2)", "", "", "PL c = PLr c")
 row("SF-08 heater: IOB comparator (ch 1) + bimetal cutoff opening K6/K7 (ch 2, diverse)", "", "", "Cat 3-like, PL c >= PLr c")
 row("SF-11 guard locking: lock monitoring in the coded locking switch OSSD + K5 NC in the lock supply", "", "",
@@ -353,10 +372,8 @@ m["enclosure 1.0 mm Al 5052 + lid + barrier"] = encl
 for k, v in m.items():
     row(k, f"{v:.2f}", "kg")
 mt = sum(m.values())
-check("L1 R20 unit mass <= 5 kg (ADR-0017 ELC-1)", mt <= 5, f"{mt:.2f} kg: the PSUs alone are {m['PSUs']:.1f} kg; the ELC-1 "
-      f"cap (PSUs, inlet, relay, e-stop, DIN, terminals) did not count the mains enclosure, the 6 contactors and the "
-      f"operator devices: owner decision Q1 (ADR-0017 cap change)")
-row("cell roll-up effect: +{:.1f} kg over the 5 kg cap (ADR-0017 margin at the roll-up high end 161.7 -> 170 kg)".format(mt - 5), "", "")
+check("L1 R20 unit mass <= 10 kg (ADR-0017 ELC-1 cap, amended by owner decision Q1, 2026-12-14; was 5 kg)", mt <= 10,
+      f"{mt:.2f} kg, margin {10 - mt:.2f} kg (PSUs alone {m['PSUs']:.1f} kg)", thin=(10 - mt) < 0.5)
 
 # ============================================================================================= M
 h("M  Cost (R20, plan.md 9)")
@@ -365,7 +382,10 @@ for k, (u, q, s) in P.COST.items():
     tot += u * q
     row(f"{k} x {q}", f"{u * q:.0f}", "USD", s)
 row("ELC-PWR total (ESTIMATE)", f"{tot:.0f}", "USD")
-check("M1 R20 ELC-PWR <= $800", tot <= 800, f"${tot:.0f}: the safety logic alone is ~$760 at list; owner decision Q1")
+row("owner-accepted prototype cost (Q1, 2026-12-14)", "2705", "USD", "design at PR #54 first review")
+check("M1 R20 ELC-PWR within the owner-accepted cost (Q1) + PM Q3 additions", tot <= 2705 + 330 + 1,
+      f"${tot:.0f} = $2,705 accepted + ${tot - 2705:.0f} for the second SF-13 detector and the EF 8DI input expansion "
+      f"(PM decision Q3); first item of the MV cost-down study", thin=True)
 row("plan.md 9 'Electronics' line (also PCBs, PC, hubs)", f"{P.PLAN_ELECTRONICS[0]:.0f}-{P.PLAN_ELECTRONICS[1]:.0f}", "USD")
 
 h("Flags (thin margins and failures)")

@@ -47,7 +47,7 @@ LOADS_HEATER = {
     "reserve": (0.0, 250.0, "ELC-PWR-R02 250 W reserve (no load assigned)"),
 }
 LOADS_CTRL24 = {   # unswitched control 24 V (PS3)
-    "safety controller PNOZ m B0": (5.0, 5.0, "DS UNVERIFIED (~3-5 W)"),
+    "safety controller PNOZ m B0 + EF 8DI expansion": (6.5, 6.5, "DS UNVERIFIED (~3-5 W + ~1.5 W)"),
     "contactor coils K1 K2 K5A K5B K6 K7": (6 * 4.0, 6 * 4.0, "3RT2016 S00 DC coil ~4 W each, DS UNVERIFIED"),
     "force-guided relays K3 K4": (2 * 0.7, 2 * 0.7, "DS UNVERIFIED"),
     "guard-lock solenoids (during unlock)": (2 * 4.0, 2 * 4.0, "FRM-ENC part, ALLOCATION 4 W each"),
@@ -56,7 +56,7 @@ LOADS_CTRL24 = {   # unswitched control 24 V (PS3)
     "24 V valves (IOB-R04, 16 outputs)": (15.0, 24.0, "ALLOCATION 1.5 W/valve, 10 on (plausible) / 16 on"),
     "PRS-OPT LED driver": (12.0, 12.0, "PRS-OPT: 24 V <= 0.5 A"),
     "sensors, leak, level, airflow": (5.0, 5.0, "WET-EXH K2 < 4 W + others, ALLOCATION"),
-    "SF-13 detector": (2.0, 2.0, "4-wire detector, ALLOCATION"),
+    "SF-13 detectors (smoke 4-wire + heat, mechanical)": (2.0, 2.0, "4-wire smoke detector, ALLOCATION; heat detector passive"),
     "enclosure fans 2 x 60 mm": (3.0, 3.0, "DS UNVERIFIED (~1.5 W each)"),
     "SAFETY-OK bus": (0.8, 0.8, "4 x 8 mA x 24 V (ICD-09 9.3)"),
 }
@@ -173,6 +173,14 @@ CYCLES_DAY = {"e-stop": 1, "door": 20, "contactor": 25, "enabling device": 50, "
               "bimetal thermostat": 0.01, "airflow switch": 4, "force-guided relay": 10}
 BETA_CCF = 0.02             # CCF score >= 65 (separation, diversity of K-pairs from one batch: no; overvoltage, temp) -> 2 %
 
+# SF-13 dual channel (PM decision Q3): detector failure rates. Fire detectors carry no ISO 13849 B10d/MTTFd; values
+# below are ASSUMPTIONS (conservative) until the manufacturers' MTBF data are read.
+MTTFD_SMOKE_Y = 50.0         # electronic photoelectric detector, ASSUMPTION
+MTTFD_HEAT_Y = 100.0         # mechanical bimetal heat detector, operated ~12 times a year (monthly test): B10d-based cap
+T_PROOF_H = 730.0            # monthly test-button check of both detectors (SOP), proof-test interval
+DC_SF13 = 0.60               # discrepancy monitoring + monthly test of each channel separately -> DC low (60 %)
+BETA_SF13 = 0.02             # diverse principles (optical smoke vs thermal), separate cables; CCF score >= 65
+
 # --------------------------------------------------------------------------------------------- heater cutoff (R15)
 CUTOFF_NOM, CUTOFF_TOL = 210.0, 5.0       # this design: 210 ± 5 °C so the upper bound is the 215 °C requirement
 T_PLATE_MAX = 200.0                       # CUR-HOT-R01 rated
@@ -188,7 +196,11 @@ ES2 = dict(x0=0.0, x1=40.0, y0=490.0, y1=550.0, z0=DECK_TOP + 300.0, z1=DECK_TOP
 # (ARM-INT scene.WALLS). ALLOCATION to FRM-ENC for the mounting; position chosen over the CUR hotplate/WIO side,
 # off the PRS and the FFU centre.
 CEIL_ABOVE_DECK = 1100.0 - 186.2 - 120.0
-DET = dict(cx=150.0, cy=330.0, d=110.0, h=55.0)
+DET = dict(cx=150.0, cy=330.0, d=110.0, h=55.0)          # B13: photoelectric smoke detector, 4-wire 24 V, Form C relay
+# B18 (PM decision on Q3, 2026-12-14: SF-13 must reach PLr d): a second, DIVERSE detector, fixed 57 °C + rate-of-rise
+# heat detector with a mechanical NC contact, over the CUR hotplate (the cell's largest heat source), under the roof.
+DET2 = dict(cx=125.0, cy=465.0, d=85.0, h=45.0)
+DETS = {"B13 smoke": DET, "B18 heat": DET2}
 RESERVED = {   # FRM-BAS-R16 (layout.py UNDER_DECK) + legs (layout.py LEG_XY, 40 x 40, bracket toward x = 500)
     "WASTE": (25.0, 560.0, 325.0, 805.0), "VAC PUMP": (345.0, 600.0, 485.0, 800.0), "AIR": (800.0, 620.0, 975.0, 820.0),
     "leg FL": (230.0, 0.0, 310.0, 40.0), "leg FR": (730.0, 0.0, 810.0, 40.0),
@@ -197,10 +209,10 @@ RESERVED = {   # FRM-BAS-R16 (layout.py UNDER_DECK) + legs (layout.py LEG_XY, 40
 }
 
 # --------------------------------------------------------------------------------------------- masses (R20), kg
-MASS = {"PSUs": sum(v[6] for v in PSU.values()), "PNOZ m B0": 0.25, "contactors 6 x 3RT2016": 6 * 0.24,
+MASS = {"PSUs": sum(v[6] for v in PSU.values()), "PNOZ m B0 + EF 8DI": 0.37, "contactors 6 x 3RT2016": 6 * 0.24,
         "relays K3 K4": 0.2, "SSR + heatsink": 0.35, "inlet module EF12": 0.25, "fuse holders, blocks, terminals": 0.6,
         "enclosure 1.0 mm Al 5052 + lid + barrier": None, "operator panel box (printed PETG, SELV only) + devices": 0.55,
-        "wet-side e-stop box (printed) + device": 0.15, "wiring and glands": 0.8, "fans": 0.1, "bulk capacitor": 0.1}
+        "wet-side e-stop box (printed) + device": 0.15, "SF-13 detectors (2)": 0.25, "wiring and glands": 0.8, "fans": 0.1, "bulk capacitor": 0.1}
 RHO_AL = 2.68e-6
 
 # --------------------------------------------------------------------------------------------- cost (R20), USD
@@ -225,7 +237,9 @@ COST = {
     "fans 60 mm 24 V + guards/filters": (15.0, 2, "ESTIMATE"),
     "4700 uF bulk cap, 10 Ω 25 W bleeder, PTCs": (25.0, 1, "ESTIMATE"),
     "manual-reset 210 °C bimetal cutoff": (20.0, 1, "ESTIMATE"),
-    "SF-13 heat/smoke detector (4-wire, relay)": (60.0, 1, "ESTIMATE"),
+    "SF-13 B13 photoelectric smoke detector (4-wire, Form C relay)": (60.0, 1, "ESTIMATE"),
+    "SF-13 B18 heat detector 57 °C fixed + rate-of-rise, NC contact": (30.0, 1, "ESTIMATE"),
+    "Pilz PNOZmulti 2 input expansion PNOZ m EF 8DI (8 inputs)": (300.0, 1, "ESTIMATE, UNVERIFIED (PM Q3: second SF-13 channel)"),
     "wire, ferrules, connectors": (80.0, 1, "ESTIMATE"),
 }
 PLAN_ELECTRONICS = (1000.0, 1800.0)       # plan.md 9 "Electronics" line (PSUs, safety relay, e-stop, 4 PCBs x 2, PC, hubs, cabling)

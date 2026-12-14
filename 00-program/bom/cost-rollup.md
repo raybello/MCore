@@ -53,6 +53,17 @@ By basis: ALLOWANCE $3,890.17, LISTING $3,579.68, PAGE $3,095.17
 | WET-BNC (not designed; 1/4 of sec. 9 840-1470, ASSUMPTION) | allowance | 210.00 – 367.50 |
 | **Total** | | **2,434.69 – 2,592.19** |
 
+## Electronics (ELC-PWR design + allowance; owner decision Q1, MCORE-48)
+
+| Item | Low $ | High $ | Basis |
+|---|---|---|---|
+| ELC-PWR power and safety chain (design estimate) | 3,035.00 | 3,035.00 | ELC-PWR 02-design calcs M (bom.csv); first item of the MV cost-down study |
+| Cell PC, N100-class mini PC (12 V input) | 150.00 | 250.00 | ALLOWANCE, UNVERIFIED |
+| ELC-IOB + ELC-TMB PCBs x 2 builds (JLCPCB PCBA) | 200.00 | 500.00 | ALLOWANCE, UNVERIFIED |
+| Powered USB3 hubs | 40.00 | 80.00 | ALLOWANCE, UNVERIFIED |
+| Cell cabling, connectors, ducts outside the power enclosure | 100.00 | 200.00 | ALLOWANCE, UNVERIFIED |
+| **Total** | **3,525.00** | **4,065.00** | was $1,000 - $1,800 (plan.md sec. 9 v1.2) |
+
 ## Per-category comparison with plan.md section 9
 
 | Category | Sec. 9 low | Sec. 9 high | Priced LL in category | Projected low | Projected high |
@@ -63,10 +74,10 @@ By basis: ALLOWANCE $3,890.17, LISTING $3,579.68, PAGE $3,095.17
 | Coat + wet + cure | 840 | 1,470 | 0.00 | 2,434.69 | 2,592.19 |
 | Feeders + up-camera | 350 | 700 | 0.00 | 350.00 | 700.00 |
 | Frame + enclosure | 900 | 1,600 | 0.00 | 900.00 | 1,600.00 |
-| Electronics | 1,000 | 1,800 | 8.00 | 1,000.00 | 1,800.00 |
+| Electronics | 3,525 | 4,065 | 8.00 | 3,525.00 | 4,065.00 |
 | Utilities | 363 | 891 | 0.00 | 363.00 | 891.00 |
 | Consumables (MVP program) | 1,200 | 2,500 | 4,273.81 | 4,273.81 | 4,273.81 |
 
-Projected one-cell BOM excl. consumables (SYS-022 basis): **$10,826 – $13,512** vs target $12,000 / stretch $9,000
+Projected one-cell BOM excl. consumables (SYS-022 basis): **$13,351 – $15,777** vs target $12,000 / stretch $9,000
 Projected program consumables: **$4,274 – $4,274** vs sec. 9 $1,200 – $2,500
-Projected total incl. consumables: **$15,100 – $17,785** vs sec. 9 $8,000 – $14,900
+Projected total incl. consumables: **$17,625 – $20,050** vs sec. 9 $8,000 – $14,900

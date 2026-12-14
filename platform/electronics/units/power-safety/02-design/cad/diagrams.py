@@ -84,7 +84,7 @@ blk(ax, 21.9, 10.6, 5.6, 1.6, "SSR1 DC 40 A (IOB PWM) → F30 15 A\n→ CUR-HOT 
 arrow(ax, 20.8, 11.4, 21.9, 11.4)
 blk(ax, 13.0, 6.6, 3.0, 2.4, "PS3 control 24 V\n(unswitched)\nsafety controller,\ncoils, sensors", C_DC)
 arrow(ax, 12.1, 8.55, 13.0, 7.8)
-blk(ax, 17.0, 7.9, 3.8, 1.3, "A1 PNOZmulti 2 m B0\n20 in / 4 safety out", C_SAF, bold=True)
+blk(ax, 17.0, 7.9, 3.8, 1.3, "A1 PNOZmulti 2 m B0 + A2 EF 8DI\n28 in / 4 safety out", C_SAF, bold=True)
 blk(ax, 17.0, 6.2, 3.8, 1.3, "K3 + K4 force-guided\n(WET PERMIT, SO3)", C_SAF, bold=True)
 arrow(ax, 16.0, 8.4, 17.0, 8.5)
 arrow(ax, 16.0, 7.0, 17.0, 6.85)
@@ -102,7 +102,7 @@ arrow(ax, 12.1, 7.7, 13.0, 2.3)
 blk(ax, 28.4, 15.8, 5.8, 2.4, "Operator panel (SELV)\nS1 e-stop · S3 reset MAIN ·\nS4 reset WET · S10 key DEV/AUTO ·\n"
     "H1 SAFETY OK · S5 door request ·\nX10 M12 → S11 enabling device", C_EXT)
 blk(ax, 28.4, 12.6, 5.8, 2.6, "Field safety inputs\nS2 wet-side e-stop · B10/B11 front door\n(coded, guard lock) · B12 wet door ·"
-    "\nB13 SF-13 detector · B14 airflow\n(WET-EXH) · B15/B16 leaks · B17 WET lid", C_EXT)
+    "\nB13 smoke + B18 heat (SF-13) · B14 airflow\n(WET-EXH) · B15/B16 leaks · B17 WET lid", C_EXT)
 blk(ax, 28.4, 9.4, 5.8, 2.6, "To ELC-IOB (≤ 10 mA each)\nmain_ok, wet_permit, arm_power,\nheat_ok, ARM STOP (SO1 tap),\n"
     "device aux contacts (ICD-09 9.6),\nFAULT MCB-A/B, arm", C_SIG)
 blk(ax, 28.4, 6.2, 5.8, 2.6, "To ELC-MCB A/B\n24 V motion rail (20-28 V)\nSAFETY-OK 24 V = run (8 mA each)\nFAULT ← open collector", C_SIG)
@@ -126,7 +126,7 @@ inputs = [
     ("I0/I1", "S1 front e-stop + S2 wet e-stop, 2 × NC in series per channel, test pulses T0/T1", "2"),
     ("I2/I3", "B10 + B11 front doors L, R: coded guard-locking switches, OSSD pair (door closed AND locked), chained", "2"),
     ("I4/I5", "B12 wet-side door: coded switch OSSD pair", "2"),
-    ("I6", "B13 SF-13 heat/smoke detector relay NC (closed = no alarm)", "1"),
+    ("I6/I20", "SF-13 2 channels, diverse: B13 photoelectric smoke (relay NC) + B18 57 °C/ROR heat (NC), discrepancy", "2"),
     ("I7/I8", "S10 key switch, 2 × NO (DEV)", "2"),
     ("I9/I10", "S11 enabling device, 2 channels (position 2 = closed)", "2"),
     ("I11", "B14 airflow switch NO (closes on flow, Dwyer 1910) in series with S10 NC (AUTO)", "1"),
@@ -138,10 +138,11 @@ inputs = [
     ("I17", "EDM K3/K4 force-guided NC in series", "1"),
     ("I18", "EDM K6/K7 mirror NC in series", "1"),
     ("I19", "ARM OFF request from the IOB (24 V = keep on; low opens SO2 for a door request, safe direction)", "1"),
+    ("I21-I27", "spare (A2 PNOZ m EF 8DI expansion, 8 inputs)", "7"),
 ]
-ax.text(0.3, 19.4, "Safety controller A1 Pilz PNOZmulti 2 m B0: inputs (20 of 20 terminals used, no spare: finding P6)", fontsize=9, weight="bold")
+ax.text(0.3, 19.4, "Safety controller A1 Pilz PNOZmulti 2 m B0: + A2 EF 8DI: inputs (21 of 28 used, 7 spare)", fontsize=9, weight="bold")
 for i, (t, txt, n) in enumerate(inputs):
-    y = 18.6 - i * 0.62
+    y = 18.6 - i * 0.6
     ax.add_patch(plt.Rectangle((0.3, y - 0.25), 1.4, 0.5, fc=C_SAF, ec="#333", lw=0.6))
     ax.text(1.0, y, t, ha="center", va="center", fontsize=7)
     ax.text(1.9, y, txt, va="center", fontsize=7)
@@ -163,7 +164,7 @@ for i, (o, f, a) in enumerate(logic):
     ax.text(20.3, y - 0.4, "→ " + a, fontsize=7, va="center", color="#1f4e8c", wrap=True)
 ax.text(16.6, 9.0, "Behaviour", fontsize=9, weight="bold")
 beh = [
-    "E-stop / SF-13 / wet door: SO1, SO3, SO4 off ≤ 20 ms (motion rail < 2.4 V at 79 ms, heater off at 44 ms); SO2 off "
+    "E-stop / SF-13 (either detector, 1oo2) / wet door: SO1, SO3, SO4 off ≤ 20 ms (motion rail < 2.4 V at 79 ms, heater off at 44 ms); SO2 off "
     "after 400 ms (K5 open 403-448 ms) while the arm parks on ARM STOP (≤ 300 ms).",
     "Front door: locked while K5 is closed. Door request (S5 → IOB → SW-ORC) parks the arm, then drops I19 (ARM OFF "
     "request) so SO2 opens; with K5 open the IOB energises the lock solenoids; the door opens; SO1 stays off until closed + reset.",
@@ -174,6 +175,9 @@ beh = [
     "Mains dropout: all outputs off; on return nothing restarts until RESET MAIN (R22).",
     "Heater over-temperature: IOB comparator disables SSR1 (ch 1); bimetal B2 opens K6/K7 coils (ch 2), manual reset "
     "at the bimetal.",
+    "SF-13: B13 (smoke) and B18 (heat) on one 2-channel input with discrepancy monitoring; either opening trips SO1-SO4 "
+    "and the arm Cat 1; a discrepancy (one channel open alone > 5 s after the other is back) latches a fault. Monthly "
+    "test-button check of each detector separately, logged (SAF-HAZ SOP) = proof test.",
 ]
 for i, b in enumerate(beh):
     ax.text(16.6, 8.3 - i * 1.25, textwrap.fill("• " + b, 118), fontsize=7, va="top")
@@ -188,8 +192,8 @@ rules = ["Dual-channel inputs on separate cables or with test-pulse cross-fault 
          "Ferrules on all stranded ends; AWG per calc B; SELV cables exit via M20 glands on the back wall."]
 for i, r in enumerate(rules):
     ax.text(0.3, 7.9 - i * 1.15, textwrap.fill("• " + r, 100), fontsize=7, va="top")
-ax.set_title("ELC-PWR safety logic and wiring (schematic level). PL: SF-01/02/03 reach PL d or better (calc I); SF-13 limited by one "
-             "detector contact (Q3)", fontsize=10, loc="left")
+ax.set_title("ELC-PWR safety logic and wiring (schematic level). PL: SF-01/02/03/13/14 reach PL d (calc I); SF-13 "
+             "with 2 diverse detectors (PM decision Q3)", fontsize=10, loc="left")
 fig.savefig(IMG / "safety_wiring.png")
 plt.close(fig)
 

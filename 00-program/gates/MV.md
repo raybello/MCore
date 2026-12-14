@@ -51,7 +51,15 @@ between the row and OK.
 | FDR-UPC | [MCORE-45](https://plane.raybello.com/voltpak/browse/MCORE-45/) | M4 | requirements | **open** | **missing** (envelope) | envelope-accurate internals allowed | |
 | FRM-BAS | [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) | M3 | review | passed | mapped: `platform/frame-enclosure/units/base-frame/02-design/cad/step/frm_bas_assembly.step` | exterior accurate | |
 | FRM-ENC | [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/) | M3 | requirements | **open** | **missing** (envelope) | exterior accurate | |
-| ELC-PWR | [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/) | M3 | requirements | **open** | **missing** (envelope) | exterior accurate | |
+| ELC-PWR | [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/) | M3 | build (PR #54) | passed | export: `platform/electronics/units/power-safety/02-design/cad/export/ELC-PWR.step` | exterior accurate (internals envelope-accurate) | |
 | ELC-MCB | [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/) | M1 | review | passed | mapped: `platform/electronics/units/motion-controllers/02-design/cad/mcb_tray.step` | exterior accurate | |
 | ELC-IOB | [MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/) | M3 | requirements | **open** | **missing** (envelope) | exterior accurate | |
 | ELC-TMB | [MCORE-51](https://plane.raybello.com/voltpak/browse/MCORE-51/) | M4 | requirements | **open** | **missing** (envelope) | envelope-accurate internals allowed | |
+
+## Cost-down study (owner decision 39, 2026-12-14)
+Before MV is signed, the units whose design cost was accepted above their allocation get a cost-down study; ELC-PWR is
+first.
+
+| # | Unit | Accepted design cost | Study scope | Owner |
+|---|---|---|---|---|
+| 1 | ELC-PWR ([MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)) | ≈ $3 035 (≈ $2 705 at review + $330 for the second SF-13 detector and the input expansion), 9.85 kg (cap 10 kg) | safety logic (PNOZmulti base + expansion ≈ $1 060) vs a smaller configurable controller or relay modules; contactor count (6 × ≈ $75) and DC-rated relay alternatives; PSU consolidation; enclosure mass (cap margin only 0.15 kg); `platform/electronics/units/power-safety/02-design/calcs/pwr_calcs_output.txt` M | ELC-PWR agent, PGM-BOM |

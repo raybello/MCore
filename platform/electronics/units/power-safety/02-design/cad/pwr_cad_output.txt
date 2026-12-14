@@ -24,13 +24,14 @@ pwr_XS2_outlet_C13             ac        95.0-  125.0   514.0-  544.0    40.0-  
 pwr_PE_stud                    pe        50.0-   62.0   230.0-  242.0     4.0-   30.0      3.7
 pwr_rail_front                 pe       140.0-  494.0   216.0-  223.5    50.0-   85.0     92.9
 pwr_A1_PNOZ_m_B0               selv     140.0-  185.0   223.5-  343.5    15.0-  116.0    545.4
-pwr_K1_contactor               selv     185.5-  229.5   223.5-  336.5    39.0-   96.5    285.9
-pwr_K2_contactor               selv     230.5-  274.5   223.5-  336.5    39.0-   96.5    285.9
-pwr_K5A_contactor              selv     275.5-  319.5   223.5-  336.5    39.0-   96.5    285.9
-pwr_K5B_contactor              selv     320.5-  364.5   223.5-  336.5    39.0-   96.5    285.9
-pwr_K6_contactor               selv     365.5-  409.5   223.5-  336.5    39.0-   96.5    285.9
-pwr_K7_contactor               selv     410.5-  454.5   223.5-  336.5    39.0-   96.5    285.9
-pwr_X3_terminals               selv     457.0-  493.0   223.5-  268.5    40.0-   95.0     89.1
+pwr_A2_PNOZ_m_EF_8DI           selv     185.0-  207.5   223.5-  343.5    15.0-  116.0    272.7
+pwr_K1_contactor               selv     208.0-  252.0   223.5-  336.5    39.0-   96.5    285.9
+pwr_K2_contactor               selv     253.0-  297.0   223.5-  336.5    39.0-   96.5    285.9
+pwr_K5A_contactor              selv     298.0-  342.0   223.5-  336.5    39.0-   96.5    285.9
+pwr_K5B_contactor              selv     343.0-  387.0   223.5-  336.5    39.0-   96.5    285.9
+pwr_K6_contactor               selv     388.0-  432.0   223.5-  336.5    39.0-   96.5    285.9
+pwr_K7_contactor               selv     433.0-  477.0   223.5-  336.5    39.0-   96.5    285.9
+pwr_X3_terminals               selv     478.0-  493.0   223.5-  268.5    40.0-   95.0     37.1
 pwr_PS1_HRP600_motion          selv     145.0-  363.0   346.0-  409.5     4.0-  109.0   1453.5
 pwr_PS2_HRP600_heater          selv     145.0-  363.0   412.0-  475.5     4.0-  109.0   1453.5
 pwr_rail_back                  pe       140.0-  494.0   536.5-  544.0    40.0-   75.0     92.9
@@ -44,7 +45,7 @@ pwr_FB1_ATO_block              selv     370.0-  490.0   338.0-  383.0     4.0-  
 pwr_FB2_ATO_block              selv     370.0-  490.0   386.0-  431.0     4.0-   44.0    216.0
 pwr_C1_bulk_4700uF             selv     426.0-  454.0   432.0-  460.0     4.0-   64.0     36.9
 pwr_R1_bleeder_10R             selv     479.0-  494.0   280.0-  330.0    50.0-   78.0     21.0
-pwr_M1_fan_60                  selv     469.0-  494.0   335.0-  395.0    50.0-  110.0     90.0
+pwr_M1_fan_60                  selv     469.0-  494.0   338.0-  398.0    50.0-  110.0     90.0
 pwr_M2_fan_60                  selv     469.0-  494.0   400.0-  460.0    50.0-  110.0     90.0
 pwr_B1_thermostat_55C          selv     300.0-  320.0   338.5-  343.5   100.0-  112.0      1.2
 pwr_gland_M20_0                other    148.0-  172.0   545.0-  560.0    88.0-  112.0      6.8
@@ -67,7 +68,8 @@ op_cradle_enable               other     22.0-   58.0    50.0-  210.0    35.0-  
 op_S11_enabling_device         other     24.0-   56.0    60.0-  200.0    45.0-   88.0    192.6
 es2_box                        other      2.0-   40.0   490.0-  550.0   486.2-  556.2    159.6
 es2_S2_estop_head              other      2.0-   40.0   456.0-  490.0   502.2-  540.2     38.6
-det_SF13_heat_smoke            other     95.0-  205.0   275.0-  385.0   925.0-  980.0    522.7
+det_SF13_B13_smoke             other     95.0-  205.0   275.0-  385.0   925.0-  980.0    522.7
+det_SF13_B18_heat              other     82.5-  167.5   422.5-  507.5   935.0-  980.0    255.4
 
 Interference check (mm³ > 1 between distinct parts; rails and the parts on them, the tray and parts in its
 walls, and the panel box and its devices are mounted contacts, not interference):

@@ -65,7 +65,7 @@ tray = (cq.Workplane("XY").box(X1 - X0, Y1 - Y0, ZI1 - Z0, centered=False).trans
              .translate((XI0, YI0, ZI0))))
 # inlet cut-out in the left wall, fan holes in the right wall, outlet cut-outs in the back wall
 tray = tray.cut(cq.Workplane("XY").box(T * 3, 70, 40, centered=False).translate((X0 - T, 400, 40)))
-for yc in (365.0, 430.0):
+for yc in (368.0, 430.0):
     tray = tray.cut(cq.Workplane("YZ").circle(28).extrude(T * 3).translate((X1 - 2 * T, yc, 80)))
 for xc in (70.0, 110.0):
     tray = tray.cut(cq.Workplane("XZ").rect(24, 28).extrude(-T * 3).translate((xc, Y1 - 2 * T, 56)))
@@ -92,10 +92,11 @@ box("pwr_PE_stud", 50.0, 62.0, 230.0, 242.0, ZI0, 30.0, "pe")
 yf = YI0 + RAIL                  # front-wall rail face
 box("pwr_rail_front", 140.0, XI1, YI0, yf, 50.0, 85.0, "pe")
 box("pwr_A1_PNOZ_m_B0", 140.0, 185.0, yf, yf + 120.0, 15.0, 116.0)
+box("pwr_A2_PNOZ_m_EF_8DI", 185.0, 207.5, yf, yf + 120.0, 15.0, 116.0)     # input expansion (PM Q3: SF-13 2nd channel)
 for i, nm in enumerate(("K1", "K2", "K5A", "K5B", "K6", "K7")):
-    x = 185.0 + 45.0 * i
+    x = 207.5 + 45.0 * i
     box(f"pwr_{nm}_contactor", x + 0.5, x + 44.5, yf, yf + 113.0, 39.0, 96.5)
-box("pwr_X3_terminals", 457.0, 493.0, yf, yf + 45.0, 40.0, 95.0)
+box("pwr_X3_terminals", 478.0, 493.0, yf, yf + 45.0, 40.0, 95.0)
 yp1 = 346.0
 box("pwr_PS1_HRP600_motion", 145.0, 363.0, yp1, yp1 + 63.5, ZI0, ZI0 + 105.0)
 box("pwr_PS2_HRP600_heater", 145.0, 363.0, yp1 + 66.0, yp1 + 129.5, ZI0, ZI0 + 105.0)
@@ -111,7 +112,7 @@ box("pwr_FB1_ATO_block", 370.0, 490.0, 338.0, 383.0, ZI0, 44.0)
 box("pwr_FB2_ATO_block", 370.0, 490.0, 386.0, 431.0, ZI0, 44.0)
 cyl("pwr_C1_bulk_4700uF", 440.0, 446.0, ZI0, 28.0, 60.0)
 box("pwr_R1_bleeder_10R", 479.0, XI1, 280.0, 330.0, 50.0, 78.0)
-for i, yc in enumerate((365.0, 430.0)):
+for i, yc in enumerate((368.0, 430.0)):
     box(f"pwr_M{i + 1}_fan_60", XI1 - 25.0, XI1, yc - 30.0, yc + 30.0, 50.0, 110.0)
 box("pwr_B1_thermostat_55C", 300.0, 320.0, yf + 115.0, yf + 120.0, 100.0, 112.0)
 # cable glands M20 on the back wall outer face (field cables to the deck pass-throughs)
@@ -147,7 +148,8 @@ cyl("es2_S2_estop_head", (e2["x0"] + e2["x1"]) / 2 + 1.0, (e2["z0"] + e2["z1"]) 
 
 # ------------------------------------------------------------------ SF-13 detector under the roof
 zc = P.DECK_TOP + P.CEIL_ABOVE_DECK
-cyl("det_SF13_heat_smoke", P.DET["cx"], P.DET["cy"], zc - P.DET["h"], P.DET["d"], P.DET["h"], "other")
+cyl("det_SF13_B13_smoke", P.DET["cx"], P.DET["cy"], zc - P.DET["h"], P.DET["d"], P.DET["h"], "other")
+cyl("det_SF13_B18_heat", P.DET2["cx"], P.DET2["cy"], zc - P.DET2["h"], P.DET2["d"], P.DET2["h"], "other")
 
 # ------------------------------------------------------------------ export
 out = HERE / "export"

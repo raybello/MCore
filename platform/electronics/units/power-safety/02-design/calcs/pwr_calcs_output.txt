@@ -14,8 +14,8 @@ A  Power budget (R02, R06, SYS-018)
   -> A1 PS1 motion+arm worst case within rating: PASS (446 <= 648 W)
   PS2 heater (Mean Well HRP-600-24, 648 W)                            250/500 W      load 39 % / 77 % of rating; AC in 284/556 W
   -> A1 PS2 heater worst case within rating: PASS (500 <= 648 W)
-  PS3 control 24 (Mean Well HDR-150-24, 150 W)                          84/93 W      load 56 % / 62 % of rating; AC in 96/106 W
-  -> A1 PS3 control 24 worst case within rating: PASS (93 <= 150 W)
+  PS3 control 24 (Mean Well HDR-150-24, 150 W)                          86/95 W      load 57 % / 63 % of rating; AC in 97/108 W
+  -> A1 PS3 control 24 worst case within rating: PASS (95 <= 150 W)
   PS4 12 V (Mean Well HDR-150-12, 150 W)                                56/56 W      load 37 % / 37 % of rating; AC in 64/64 W
   -> A1 PS4 12 V worst case within rating: PASS (56 <= 150 W)
   PS5 5 V (Mean Well MDR-60-5, 50 W)                                    30/40 W      load 60 % / 80 % of rating; AC in 36/48 W
@@ -24,14 +24,14 @@ A  Power budget (R02, R06, SYS-018)
   AC appliance: vacuum pump                                               150 W      D3 ASSUMPTION
   AC appliance: FFU                                                        60 W      D3 ASSUMPTION
   AC appliance: extraction fan                                              0 W      ADR-0022: site supplied, not on the cell inlet
-  plausible peak AC input (bottom-up)                                    1026 W      plan D3/ADR-0021 H6 top-down: 878 W
-  -> A3 R06 plausible peak <= 1500 W: PASS (1026 W, margin 474 W)
-  worst simultaneous, CUR-HOT only (no heater reserve)                   1201 W      
-  -> A4 worst simultaneous load, heater reserve unused: PASS (1201 W, margin 299 W)
-  -> A5 worst simultaneous load incl. the 250 W heater reserve: PASS (thin) (1478 W, margin 22 W: if the reserve is ever assigned, SW-ORC must not run it with both spins and an arm peak (load management))
+  plausible peak AC input (bottom-up)                                    1027 W      plan D3/ADR-0021 H6 top-down: 878 W
+  -> A3 R06 plausible peak <= 1500 W: PASS (1027 W, margin 473 W)
+  worst simultaneous, CUR-HOT only (no heater reserve)                   1202 W      
+  -> A4 worst simultaneous load, heater reserve unused: PASS (1202 W, margin 298 W)
+  -> A5 worst simultaneous load incl. the 250 W heater reserve: PASS (thin) (1480 W, margin 20 W: if the reserve is ever assigned, SW-ORC must not run it with both spins and an arm peak (load management))
   all PSUs at nameplate + AC appliances (not a real load case)           2050 W      > 1.5 kW: the PSU ratings are not the budget, the loads are
-  mean draw estimate (duty: arm 30 %, spins 20 %, heater 50 %, pump 50 %)          566 W      ASSUMPTION duties
-  -> A6 R06 mean draw <= 1440 W: PASS (566 W)
+  mean draw estimate (duty: arm 30 %, spins 20 %, heater 50 %, pump 50 %)          567 W      ASSUMPTION duties
+  -> A6 R06 mean draw <= 1440 W: PASS (567 W)
   line current at 100 VAC (PF 0.98 with PFC PSUs)                   10.5/15.1 A      plausible / worst
   line current at 120 VAC (PF 0.98 with PFC PSUs)                    8.7/12.6 A      plausible / worst
   -> A7 line current at 100 VAC worst case <= 16 A inlet: PASS (15.1 A)
@@ -112,7 +112,7 @@ F  Thermal inside the power enclosure (R19)
 -------------------------------------------
   loss: PS1 motion+arm                                                   40.4 W      
   loss: PS2 heater                                                       34.1 W      
-  loss: PS3 control 24                                                   11.5 W      
+  loss: PS3 control 24                                                   11.7 W      
   loss: PS4 12 V                                                          7.6 W      
   loss: PS5 5 V                                                           5.7 W      
   loss: contactor coils (6 x 4 W)                                        24.0 W      
@@ -123,7 +123,7 @@ F  Thermal inside the power enclosure (R19)
   natural convection only (sides + lid, base on the bench)                 76 K      A = 0.331 m²: too hot
   forced: 2 x 60 mm fans, 25 m³/h free air x 0.5 each                    16.5 K      air rise; inside 46.5 °C at 30 °C room
   -> F1 R19 inside <= 50 °C: PASS (thin) (46.5 °C, margin 3.5 K)
-  one fan failed                                                         62.9 °C     enclosure thermostat 55 °C NC -> IOB alarm, SW-ORC stops new steps; PSUs keep their own OTP
+  one fan failed                                                         63.0 °C     enclosure thermostat 55 °C NC -> IOB alarm, SW-ORC stops new steps; PSUs keep their own OTP
   HRP-600 at 40-46 % load at <= 50 °C ambient                                        inside the full-load region of the derating curve (100 % to 50 °C typical, UNVERIFIED)
   lid/skin temperature ~ inside air - 2 K (1.5 mm Al)                      44 °C     
   -> F2 R19 touchable skin <= 45 °C: PASS (44 °C)
@@ -160,7 +160,9 @@ I  Performance level, ISO 13849-1 (R08)
   -> I SF-14 hold-to-run (enabling device -> K5) reaches PLr c: PASS (PL d, Cat 3)
   SF-14 key DEV -> WET PERMIT off (K3/K4)      PFHd 8.15e-08 -> PL d (PLr d)  [key switch MTTFd 100 y DC 90 % -> 4.9e-08; force-guided relay (small load) MTTFd 100 y DC 99 % -> 3.0e-08; logic 2.3e-09]
   -> I SF-14 key DEV -> WET PERMIT off (K3/K4) reaches PLr d: PASS (PL d, Cat 3)
-  SF-13 heat/smoke: one detector relay contact (single channel, Cat 1 device)                     the chain after the contact is Cat 3, the detector limits SF-13 to PL c; SAF-HAZ PLr d -> open question Q3
+  SF-13 heat/smoke, 2 diverse detectors (1oo2) PFHd 6.84e-08 -> PL d (PLr d)  [detectors smoke MTTFd 50 y, heat 100 y, DC 60 %, beta 2 %, proof test 730 h -> 3.6e-08; logic 2.3e-09; K1/K2 3.0e-08]
+  -> I SF-13 heat/smoke (2 diverse detectors, Cat 3) reaches PLr d: PASS (thin) (PL d; Cat 3 needs MTTFd >= 30 y per channel (smoke 50 y ASSUMPTION) and DCavg >= 60 % (discrepancy + monthly test); CCF beta 2 % (diverse principles))
+    without the monthly test (T1 = 20 y lifetime)                     5.1e-07 1/h    still < 1e-6 (PL d band); the test is what justifies DC 60 % and Cat 3
   SF-05/06 airflow + leaks (single-channel, daily fan-off proof test = Cat 2)                     PL c = PLr c
   SF-08 heater: IOB comparator (ch 1) + bimetal cutoff opening K6/K7 (ch 2, diverse)                     Cat 3-like, PL c >= PLr c
   SF-11 guard locking: lock monitoring in the coded locking switch OSSD + K5 NC in the lock supply                     PL d >= PLr c
@@ -199,7 +201,7 @@ K  Space under the deck (R20, FRM-BAS-R05/R16)
 L  Mass (R20)
 -------------
   PSUs                                                                   3.30 kg     
-  PNOZ m B0                                                              0.25 kg     
+  PNOZ m B0 + EF 8DI                                                     0.37 kg     
   contactors 6 x 3RT2016                                                 1.44 kg     
   relays K3 K4                                                           0.20 kg     
   SSR + heatsink                                                         0.35 kg     
@@ -208,11 +210,11 @@ L  Mass (R20)
   enclosure 1.0 mm Al 5052 + lid + barrier                               1.39 kg     
   operator panel box (printed PETG, SELV only) + devices                 0.55 kg     
   wet-side e-stop box (printed) + device                                 0.15 kg     
+  SF-13 detectors (2)                                                    0.25 kg     
   wiring and glands                                                      0.80 kg     
   fans                                                                   0.10 kg     
   bulk capacitor                                                         0.10 kg     
-  -> L1 R20 unit mass <= 5 kg (ADR-0017 ELC-1): FAIL (9.48 kg: the PSUs alone are 3.3 kg; the ELC-1 cap (PSUs, inlet, relay, e-stop, DIN, terminals) did not count the mains enclosure, the 6 contactors and the operator devices: owner decision Q1 (ADR-0017 cap change))
-  cell roll-up effect: +4.5 kg over the 5 kg cap (ADR-0017 margin at the roll-up high end 161.7 -> 170 kg)                     
+  -> L1 R20 unit mass <= 10 kg (ADR-0017 ELC-1 cap, amended by owner decision Q1, 2026-12-14; was 5 kg): PASS (thin) (9.85 kg, margin 0.15 kg (PSUs alone 3.3 kg))
 
 M  Cost (R20, plan.md 9)
 ------------------------
@@ -235,22 +237,25 @@ M  Cost (R20, plan.md 9)
   fans 60 mm 24 V + guards/filters x 2                                     30 USD    ESTIMATE
   4700 uF bulk cap, 10 Ω 25 W bleeder, PTCs x 1                            25 USD    ESTIMATE
   manual-reset 210 °C bimetal cutoff x 1                                   20 USD    ESTIMATE
-  SF-13 heat/smoke detector (4-wire, relay) x 1                            60 USD    ESTIMATE
+  SF-13 B13 photoelectric smoke detector (4-wire, Form C relay) x 1           60 USD    ESTIMATE
+  SF-13 B18 heat detector 57 °C fixed + rate-of-rise, NC contact x 1           30 USD    ESTIMATE
+  Pilz PNOZmulti 2 input expansion PNOZ m EF 8DI (8 inputs) x 1           300 USD    ESTIMATE, UNVERIFIED (PM Q3: second SF-13 channel)
   wire, ferrules, connectors x 1                                           80 USD    ESTIMATE
-  ELC-PWR total (ESTIMATE)                                               2705 USD    
-  -> M1 R20 ELC-PWR <= $800: FAIL ($2705: the safety logic alone is ~$760 at list; owner decision Q1)
+  ELC-PWR total (ESTIMATE)                                               3035 USD    
+  owner-accepted prototype cost (Q1, 2026-12-14)                         2705 USD    design at PR #54 first review
+  -> M1 R20 ELC-PWR within the owner-accepted cost (Q1) + PM Q3 additions: PASS (thin) ($3035 = $2,705 accepted + $330 for the second SF-13 detector and the EF 8DI input expansion (PM decision Q3); first item of the MV cost-down study)
   plan.md 9 'Electronics' line (also PCBs, PC, hubs)                1000-1800 USD    
 
 Flags (thin margins and failures)
 ---------------------------------
-  * A5 worst simultaneous load incl. the 250 W heater reserve: 1478 W, margin 22 W: if the reserve is ever assigned, SW-ORC must not run it with both spins and an arm peak (load management)
+  * A5 worst simultaneous load incl. the 250 W heater reserve: 1480 W, margin 20 W: if the reserve is ever assigned, SW-ORC must not run it with both spins and an arm peak (load management)
   * B1 F20 arm fuse clears inside PS1's constant-current window: 1.89-2.43 x rated: ATO clears in 0.15-5 s at 200 %; PS1 holds constant current before its shutdown (time UNVERIFIED): if PS1 shuts down first the motion rail browns out, never the control PSU, so the safety chain stays up; IT test in 05 with a 0.1 Ω short
   * C1 R04 motion rail removed <= 100 ms: 79 ms, margin 21 ms; the 1500 uF load capacitance is an ASSUMPTION, IT-01 measures it
   * C3 R11 ARM STOP <= 20 ms: 20 ms (= the controller response, UNVERIFIED)
   * D2 K5 <= 500 ms (ADR-0019): 448 ms, margin 52 ms
   * F1 R19 inside <= 50 °C: 46.5 °C, margin 3.5 K
   * H1 R17 PE current <= 3.5 mA at 240 V: FAIL 4.25 mA
-  * I SF-13: a single detector contact limits the function to PL c against PLr d (SAF-HAZ SF-13 noted the detector as the weak link); recommendation Q3
+  * I SF-13 heat/smoke (2 diverse detectors, Cat 3) reaches PLr d: PL d; Cat 3 needs MTTFd >= 30 y per channel (smoke 50 y ASSUMPTION) and DCavg >= 60 % (discrepancy + monthly test); CCF beta 2 % (diverse principles)
   * J3 lowest opening above the 200 °C rated plate: 205 °C, 5 K above: a 200 °C bake may nuisance-trip if the sensor pocket runs hotter than the PT100 (CUR-HOT to place it next to the PT100)
-  * L1 R20 unit mass <= 5 kg (ADR-0017 ELC-1): FAIL 9.48 kg: the PSUs alone are 3.3 kg; the ELC-1 cap (PSUs, inlet, relay, e-stop, DIN, terminals) did not count the mains enclosure, the 6 contactors and the operator devices: owner decision Q1 (ADR-0017 cap change)
-  * M1 R20 ELC-PWR <= $800: FAIL $2705: the safety logic alone is ~$760 at list; owner decision Q1
+  * L1 R20 unit mass <= 10 kg (ADR-0017 ELC-1 cap, amended by owner decision Q1, 2026-12-14; was 5 kg): 9.85 kg, margin 0.15 kg (PSUs alone 3.3 kg)
+  * M1 R20 ELC-PWR within the owner-accepted cost (Q1) + PM Q3 additions: $3035 = $2,705 accepted + $330 for the second SF-13 detector and the EF 8DI input expansion (PM decision Q3); first item of the MV cost-down study

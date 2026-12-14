@@ -21,7 +21,7 @@ resets, the development-mode key and the enabling-device socket.
 | Option for the safety logic | For | Against | Result |
 |---|---|---|---|
 | A. Discrete safety relays (PNOZ s4 ×2 MAIN/WET, s5 delayed for the arm, an enabling-device relay, timer for the 30 s purge) | each block is simple; no software | 4–5 relays at ~$300–450 each (Pilz e-shop/RS, search 2026-12-14); development-mode bypass and guard-lock logic need extra relays and cross-wiring; no diagnostics | rejected: same or higher cost, more wiring, harder to verify |
-| **B. Configurable safety controller, Pilz PNOZmulti 2 m B0** (20 inputs, 4 safety semiconductor outputs, PL e) driving contactor pairs with feedback | every function (MAIN, delayed ARM, WET PERMIT with 30 s on-delay, HEAT, key bypass, hold-to-run) is configuration; fewest relays; certified logic PFHd ~2.3e-9 (UNVERIFIED) | ~$760 (bundle EUR 712.19, Pilz e-shop); configurator file is a design artefact to keep under version control | **chosen** |
+| **B. Configurable safety controller, Pilz PNOZmulti 2 m B0** (20 inputs + an 8-input expansion since PM Q3, 4 safety semiconductor outputs, PL e) driving contactor pairs with feedback | every function (MAIN, delayed ARM, WET PERMIT with 30 s on-delay, HEAT, key bypass, hold-to-run) is configuration; fewest relays; certified logic PFHd ~2.3e-9 (UNVERIFIED) | ~$760 (bundle EUR 712.19, Pilz e-shop); configurator file is a design artefact to keep under version control | **chosen** |
 | C. Banner XS26-2E + XS2so + XS8si (Ethernet status) | Modbus status to the PC would cut IOB inputs | ~$2 000 at DigiKey (XS26-2E $1 256–1 307, each module $350–364, search 2026-12-14) | rejected: cost |
 
 Contactors, not safety relays, switch the rails, because the loads are 8.6–10.4 A DC (calc A, B). Each safety output
@@ -61,11 +61,11 @@ Controller outputs (PNOZmulti configuration, kept under version control in 04-bu
   continuous airflow first, and is latched by RESET WET. Drives K3 and K4.
 * **SO4 HEAT.** SO1 ∧ SO3 ∧ EDM4. Drives K6 and K7. The 210 °C bimetal is in their coil line.
 
-Inputs (20 of 20 used; finding P6). The full list is in `img/safety_wiring.png`:
+Inputs: 21 of 28 used. The 20-input base unit A1 has the 8-input expansion A2 (PNOZ m EF 8DI class), added for the second SF-13 channel (PM decision Q3); 7 inputs are spare. The full list is in `img/safety_wiring.png`:
 * e-stops S1 + S2 chained;
 * front doors B10 + B11 chained: coded guard-locking switches, OSSD = closed and locked;
 * wet door B12;
-* SF-13 B13;
+* SF-13 on two channels, I6 + I20: B13 photoelectric smoke + B18 heat (57 °C fixed + rate-of-rise), with discrepancy monitoring (PM decision Q3);
 * key S10 (2 ch);
 * enabling device S11 (2 ch);
 * airflow B14 in series with the key NC;
@@ -83,7 +83,7 @@ Inputs (20 of 20 used; finding P6). The full list is in `img/safety_wiring.png`:
 | SF-05/06 airflow, leaks | single contacts → SO3/SO4; daily fan-off proof test (WET-EXH) | 2 | – | c / c |
 | SF-08 heater over-temperature | IOB comparator → SSR (ch 1) + bimetal B2 → K6/K7 coils (ch 2, diverse) | 3-like | – | c / c |
 | SF-11 guard locking | lock monitoring in the switch OSSD; lock power only through K5A NC + K5B NC + IOB request | 3 | – | d / c |
-| SF-13 heat/smoke | one detector relay contact → A1 → all outputs | 1 at the detector | – | **c** / d → **Q3** |
+| SF-13 heat/smoke | B13 smoke (relay NC, I6) + B18 heat (mechanical NC, I20): two diverse detectors, 1oo2 with discrepancy monitoring, monthly test-button proof test → A1 → all outputs | 3 | 6.8e-8 | **d** / d (thin: smoke-detector MTTFd 50 y is an ASSUMPTION) |
 | SF-14 hold-to-run | S11 2 ch (B10d 100 000) → SO2 → K5A/K5B | 3 | 1.0e-7 | d / c |
 | SF-14 key → no WET PERMIT | S10 2 NO + NC in the airflow line → SO3 → K3/K4 | 3 | 8.2e-8 | d / d |
 
@@ -182,8 +182,13 @@ S10 key switch and S11 enabling device are in this BOM (C13, C14). They are wire
 on SO2 (≤ 0.5 s) and its own fuse F20. **Met; I, T (IT-14).**
 
 ### ELC-PWR-R08 · Performance level
-§3 table. Every function reaches its PLr except SF-13: one detector contact limits it to PL c against PLr d (**Q3**).
-**Met except SF-13 (open).**
+§3 table. Every function reaches its PLr.
+* SF-13 has two diverse detectors (PM decision Q3, 2026-12-14): B13 photoelectric smoke and B18 fixed 57 °C + rate-of-rise heat. They sit on one 2-channel input (I6/I20) with discrepancy monitoring, and either one trips.
+* The monthly test-button check of each detector is the proof test (SAF-HAZ SOP, logged).
+* PFHd 6.8e-8, Cat 3, PL d (calc I). Basis: smoke-detector MTTFd 50 y (ASSUMPTION), heat detector 100 y, DC 60 %, β 2 %.
+* Without the monthly test the PFHd is 5.1e-7, still in the PL d band, but the Cat 3 claim rests on the test.
+
+**Met; A, T (IT-13 extended to each detector separately).**
 
 ### ELC-PWR-R09 · SAFETY-OK source ≥ 32 mA
 * Path: PS3 → F41 0.5 A → K1 aux NO → K2 aux NO → 4 branches. Each branch has a 50 mA-hold PTC.
@@ -255,11 +260,16 @@ Calc E1–E4. **Met; T.**
 * CAD spacing check: 0 violations, minimum 7.0 mm to earthed metal (≥ 6) and 11.0 mm to SELV (≥ 10), against
   61010-1 basic 1.5/3.2 mm and reinforced 3.0/6.4 mm (clearance/creepage);
 * PE 28 mΩ;
-* PE current 2.6 mA at 120 V. At 240 V it is **4.3 mA > 3.5 mA** once the pump and FFU are on the outlets (calc H):
-  **Q4**;
+* PE current 2.6 mA at 120 V, against the 3.5 mA limit of IEC 61010-1:2010+A1:2016 clause 6.3 (limit values for accessible current; the value used in calc H).
+  * At 240 V it is **4.3 mA > 3.5 mA** once the pump and FFU are on the outlets (calc H).
+  * PM decision Q4: accepted for the v1.0 US kit. The CE file gets an action item ([MCORE-169](https://plane.raybello.com/voltpak/browse/MCORE-169/), SAF-HAZ): measure it at 240 V, then mitigate in this order:
+    1. feed the appliances from their own cords;
+    2. a lower-leakage filter;
+    3. if it stays > 3.5 mA, a protective-conductor-current warning marking (61010-1 5.2) and a reinforced or duplicate PE.
+  * The clause numbers for step 3 are to be confirmed against the purchased standard text; the repo has no copy;
 * only ≤ 24 V leaves the enclosure, except the two listed appliance cords (**Q5**).
 
-**Met at 120 V (v1.0 US kit); open at 240 V.**
+**Met at 120 V (v1.0 US kit, PM decision Q4); 240 V tracked in the CE file action.**
 
 ### ELC-PWR-R18 · Overcurrent protection
 25 fuses (calc B). Every fuse is ≤ its conductor's ampacity, and every load is ≤ 80 % of its fuse. AC branches are
@@ -279,15 +289,18 @@ Calc F. **Met by analysis, thin; T at M3.**
 * **Space: met.** The enclosure is 118 mm tall, 11.8 mm under the grid with the feet down. It is clear of WASTE (15),
   VAC (55), the legs and the IOB placeholder (15). It slides out to the left for service with 0 collisions against
   FRM-BAS (`img/service_slide.gif`).
-* **Mass: 9.48 kg vs the ADR-0017 5 kg cap, not met.** The PSUs alone are 3.3 kg; the ELC-1 cap did not count a mains
-  enclosure, 6 contactors or the operator devices.
-* **Cost: ≈ $2 705 vs this unit's $800 allocation, not met.** Safety logic ~$760, contactors ~$450.
+* **Mass: 9.85 kg ≤ 10 kg.** The owner raised the cap from 5 to 10 kg (decision Q1, 2026-12-14; ADR-0017 amendment
+  note 1). It was 9.48 kg at review; the second SF-13 detector and the input expansion add 0.37 kg. The margin is
+  **0.15 kg, thin**.
+* **Cost: ≈ $3 035.** The owner accepted ≈ $2 705 for the prototype (Q1). The PM Q3 fix adds $330: the expansion
+  ≈ $300 and the heat detector ≈ $30. ELC-PWR is first in the gate MV cost-down study (`00-program/gates/MV.md`).
+  * Effect on the cell: plan.md 9 Electronics 3 525 – 4 065; one-cell projection $13 351 – $15 777 (with the CUR-HOT design BOMs of PR #53) against SYS-022
+    $12 000 (`00-program/bom/cost-rollup.md`).
 
-Both go to the owner: **Q1**. **Not met; owner decision.**
+**Met under owner decision Q1.**
 
 ### ELC-PWR-R21 · Arm interface clearance
-§7: detector ≥ 127.6 mm, wet-side e-stop ≥ 92.3 mm on every path; park 253/397 mm. The detector is reachable in free
-jog, so it needs a keep-out box (intake to ARM-INT). **Met; A.**
+§7: on every path the smoke detector is ≥ 127.6 mm, the heat detector ≥ 165.7 mm and the wet-side e-stop ≥ 92.3 mm. Park 253/291/397 mm. Both detectors are reachable in free jog, so they need keep-out boxes (intake [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/) to ARM-INT). **Met; A.**
 
 ### ELC-PWR-R22 · Restart and reset
 §3: monitored manual resets and no restart after a mains return. **Met by design; T.**
@@ -296,7 +309,7 @@ jog, so it needs a keep-out box (intake to ARM-INT). **Met; A.**
 
 ![cell](img/cell_context.png)
 *ELC-PWR in the assembled cell (`tools/assemble_cell.py`): enclosure and operator panel under the front-left deck,
-wet-side e-stop on the left cage band, SF-13 detector under the roof. It adds no cell-report warning.*
+wet-side e-stop on the left cage band, the two SF-13 detectors under the roof. It adds no cell-report warning.*
 
 | Zone (bench x × y) | Contents |
 |---|---|
@@ -328,15 +341,16 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 
 | Body | Minimum over all paths | Where | Rule |
 |---|---|---|---|
-| SF-13 detector (Ø110 × 55, under the roof at (150, 330), z 739–794 above the deck) | **127.6 mm** | RCK slot 1 approach | ≥ 20 mm: pass |
+| SF-13 B13 smoke detector (Ø110 × 55, under the roof at (150, 330), z 739–794 above the deck) | **127.6 mm** | RCK slot 1 approach | ≥ 20 mm: pass |
+| SF-13 B18 heat detector (Ø85 × 45, under the roof at (125, 465), z 749–794) | **165.7 mm** | WIO prealigner retreat | ≥ 20 mm: pass |
 | Wet-side e-stop box + head (x 0–40, y 456–550, z 300–370) | **92.3 mm** | WIO prealigner retreat | ≥ 20 mm: pass |
 | Park pose [0, −75, −10, 70, 0, 0] | 253 / 397 mm | – | ≥ 79 mm: pass |
 
-* Highest arm point on any taught path: 685 mm above the deck, 54 mm below the detector.
+* Highest arm point on any taught path: 685 mm above the deck, 54 mm below the lower detector.
 * Every minimum is larger than the 43.8 mm Cat 1 stop distance with a wafer, so an e-stop anywhere on a taught path
   stops before an ELC-PWR body.
-* In free jog (development mode) the flange can reach the detector height at its radius. The enclosure-wall keep-out
-  does not cover the detector, because it hangs 55 mm below the ceiling plane. **ARM-INT adds the detector box + 30 mm
+* In free jog (development mode) the flange can reach both detectors' height at their radii. The enclosure-wall keep-out
+  does not cover them, because they hang 45–55 mm below the ceiling plane. **ARM-INT adds both detector boxes + 30 mm
   as a keep-out in `safety.py`** (intake). The e-stop is outside the wall plane and is already covered.
 
 ![arm clearance](img/arm_clearance.png)
@@ -354,7 +368,7 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 | §9.5 ARM STOP | SO1 output tapped through a diode and 2.2 kΩ to an IOB isolated input (24 V = run, ≤ 10 mA) |
 | §9.5 / R12 guard-lock supply | PS3 → F43 2 A → K5A NC → K5B NC → IOB unlock relay → lock coils (power-to-unlock) |
 | §9.6 status | 4 contactor aux contacts + device aux contacts (§5 R05); IOB connector Phoenix MC 1.5/10-ST-3.81 × 2 |
-| §9.7 / 09-4 SF-13 detector | 4-wire 24 V photoelectric + heat detector with Form C (System Sensor 4WTA-B class, UNVERIFIED): NC side to I6, NO side to the IOB |
+| §9.7 / 09-4 SF-13 detectors (PM decision Q3) | B13: 4-wire 24 V photoelectric smoke detector with Form C (System Sensor 4WT-B class): NC to I6. B18: 57 °C + rate-of-rise heat detector, NC (to I20 on the EF 8DI). Each status also goes IOB |
 | §9.8 key / enabling | S10 2 NO to I7/I8, NC in series with B14 on I11, 4th NO to the IOB; S11 2 ch to I9/I10, monitor to the IOB; M12 8-pin X10: 1-2 ch A, 3-4 ch B, 5-6 monitor, 7 24 V, 8 shield |
 | §9.9 | 30 s on-delay in SO3; heater rail through SO4 = SO1 ∧ SO3 |
 | 09-5 safety relay | Pilz PNOZmulti 2 m B0 (772100), PL e; PL d per function (calc I) |
@@ -366,7 +380,7 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 | Clause (61010-1:2010+A1) | How it is met | Evidence |
 |---|---|---|
 | 6.5.2 protective bonding | PE star, 28 mΩ ≤ 0.1 Ω; bond straps on the lid and barrier | calc G1; ET-01 |
-| 6.3 / 6.5 protective conductor current | 2.6 mA at 120 V ≤ 3.5; 4.3 mA at 240 V with the outlets loaded | calc H; Q4 |
+| 6.3 protective conductor / accessible current (3.5 mA limit used) | 2.6 mA at 120 V ≤ 3.5 (v1.0 US kit, PM Q4); 4.3 mA at 240 V with the outlets loaded → CE-file action [MCORE-169](https://plane.raybello.com/voltpak/browse/MCORE-169/): measure, mitigate, else 5.2 warning marking + reinforced/duplicate PE | calc H |
 | 6.7 clearance and creepage (Annex K, OVC II, PD 2) | ≥ 6 mm to earth and ≥ 10 mm + earthed barrier to SELV against 1.5/3.2 and 3.0/6.4 mm | CAD spacing table; calc G (table values UNVERIFIED until the standard is read) |
 | 6.11 disconnecting device | C20 appliance coupler + 2-pole switch on the inlet | R01 |
 | 9 fire enclosure | all mains parts in a 1.0 mm aluminium enclosure; SELV circuits fused ≤ 7.5 A outside it | bom.csv P01–P03 |
@@ -387,10 +401,11 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 | B1 arm fuse vs PS1 limit | 1.89 × at the low limit | short-circuit test in 05 |
 | R19 inside temperature | 3.5 K | fan flow UNVERIFIED; measure at M3 |
 | J3 bimetal vs 200 °C plate | 5 K | CUR-HOT places the pocket next to the PT100; nuisance-trip test |
-| H1 PE current at 240 V | **fail** 4.3 mA | Q4 |
-| R08 SF-13 | **PL c vs PLr d** | Q3 |
-| R20 mass / cost | **fail** 9.48 kg / $2 705 | Q1 (owner) |
-| A1 inputs | 20 of 20 used | an 8-input expansion module (PNOZ m EF 8DI class) if a function is added |
+| H1 PE current at 240 V | **fail** 4.3 mA | accepted for the US kit (PM Q4); CE-file action MCORE-169 |
+| R08 SF-13 PL d | depends on the smoke-detector MTTFd 50 y ASSUMPTION and the monthly test | read the MTBF; IT-13 per detector |
+| R20 mass | 0.15 kg under the 10 kg cap | MV cost-down study also covers mass |
+| R20 cost | $3 035 = accepted $2 705 + $330 (Q3) | owner informed; MV cost-down study item 1 |
+| A1 + A2 inputs | 21 of 28 used, 7 spare | – |
 
 ## 11. Changes requested from other units (separate PRs / intakes; owners review)
 
@@ -398,24 +413,24 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 |---|---|
 | PGM-REQ: ICD-09 | §8 table: connectors, SAFETY-OK source, K5 timing, ARM STOP tap, WET valve rail 24 V, ARM OFF request, enabling release Cat 1, SF-13 detector type, guard-lock supply |
 | PGM-REQ: ICD-07 / DR-10 | vacuum pump and FFU on fused C13 outlets with their listed cords (Q5); PC on the 12 V rail (Q8) |
-| ARM-INT | detector keep-out box in `safety.py`; §6.3 enabling release → Cat 1 (Q2); ARM OFF request sequencing for SF-11 |
-| FRM-ENC | SF-13 detector mounting under the roof at (150, 330); wet-side e-stop box in the left cage band (x 0–40, y 456–550, deck + 300…370); front doors: coded guard-locking switches, power-to-unlock, OSSD = closed AND locked, chainable |
+| ARM-INT | keep-out boxes for both SF-13 detectors in `safety.py` (MCORE-168); §6.3 enabling release → Cat 1 (Q2); ARM OFF request sequencing for SF-11 |
+| FRM-ENC | SF-13 detector mounting under the roof: B13 at (150, 330), B18 at (125, 465); wet-side e-stop box in the left cage band (x 0–40, y 456–550, deck + 300…370); front doors: coded guard-locking switches, power-to-unlock, OSSD = closed AND locked, chainable |
 | CUR-HOT | pocket for the B2 bimetal next to the PT100; a cutoff of 210 ± 5 °C satisfies "215 °C" (Q9) |
 | ELC-IOB | inputs ARM STOP, `main_ok`, `wet_permit`, `arm_power`, `heat_ok`, enclosure thermostat; outputs ARM OFF request (I19), guard unlock relay, SSR1 PWM (24 V, ≤ 20 mA) |
 
-## 12. Open questions (the Project Manager answers design questions; Q1 is the owner's)
+## 12. Open questions and decisions (2026-12-14: owner Q1; Project Manager Q2–Q9 under owner delegation)
 
-| # | Question | Recommendation |
-|---|---|---|
-| Q1 (owner: cost, ADR) | ELC-PWR is ≈ $2 705 and 9.48 kg, against a $800 allocation and the ADR-0017 5 kg cap. Safety logic ~$760; the contactors, a mains enclosure and the operator devices were never in the 5 kg line. | Accept, with an ADR-0017 amendment (ELC-PWR cap 10 kg; +4.5 kg on the roll-up, high end 161.7 → 166.2 kg ≤ 170) and plan.md 9 "Electronics" +$1 500. The cheaper option (discrete relays) costs the same and does less (§1). |
-| Q2 | Enabling-device release in development mode: Cat 0 (ARM-INT §6.3) or Cat 1? | **Cat 1** (ARM STOP now, power off ≤ 0.5 s): the brakeless arm must not fall next to a hand (ADR-0019, M-03). |
-| Q3 | SF-13 has PLr d, but one detector relay contact gives PL c. | Accept **PL c** for SF-13: fire detectors are not ISO 13849 devices, and the ignition sources already have SF-08 (PL c) and the 215 °C cutoff. Add a monthly test-button check (SAF-HAZ SOP). Alternative: a second fixed-temperature detector, which needs an input expansion. |
-| Q4 | PE current 4.3 mA at 240 V with the pump and FFU on the outlets (2.6 mA at 120 V). | Accept for v1.0 (US kit at 120 V). For the CE file, measure (ET) and either feed the appliances from their own cords or label for permanent PE. |
-| Q5 | DR-10 says 24 V max outside the power enclosure; the vacuum pump and FFU are mains appliances. | DR-10 covers made parts and station wiring; listed appliances with listed cords on fused outlets are allowed. FRM-ENC may pick a 24 V EC FFU to remove one cord. |
-| Q6 | The heater rail drops with WET PERMIT (ICD-09 §9.9), so a soft bake needs the extraction running and there is no heat in development mode. | Keep: the PGMEA soft bake needs extraction anyway (SAF-HAZ-R05). |
-| Q7 | WET valve rail at 24 V instead of ICD-09's 12 V. | Yes (all valves are 24 V); ICD-09 fix in the intake. |
-| Q8 | Cell PC on the 12 V rail instead of its own mains brick. | Yes: one mains cord fewer, 36 W on PS4. |
-| Q9 | CUR-HOT-R01 says "215 °C hardware cutoff"; the design sets 210 ± 5 °C so the tolerance never passes 215. | Yes; CUR-HOT confirms its bake profile stays ≤ 200 °C at the pocket. |
+| # | Question | Recommendation | Decision |
+|---|---|---|---|
+| Q1 (owner: cost, ADR) | ELC-PWR is ≈ $2 705 and 9.48 kg, against a $800 allocation and the ADR-0017 5 kg cap. Safety logic ~$760; the contactors, a mains enclosure and the operator devices were never in the 5 kg line. | Accept, with an ADR-0017 amendment (ELC-PWR cap 10 kg; +4.5 kg on the roll-up, high end 161.7 → 166.2 kg ≤ 170) and plan.md 9 "Electronics" +$1 500. The cheaper option (discrete relays) costs the same and does less (§1). | **Owner: accepted** for the prototype; ELC-PWR cap 10 kg (ADR-0017 amendment note 1); plan.md 9 and the roll-ups updated; ELC-PWR first in the MV cost-down study |
+| Q2 | Enabling-device release in development mode: Cat 0 (ARM-INT §6.3) or Cat 1? | **Cat 1** (ARM STOP now, power off ≤ 0.5 s): the brakeless arm must not fall next to a hand (ADR-0019, M-03). | **PM: accepted** (no brakes) |
+| Q3 | SF-13 has PLr d, but one detector relay contact gives PL c. | Accept **PL c** for SF-13: fire detectors are not ISO 13849 devices, and the ignition sources already have SF-08 (PL c) and the 215 °C cutoff. Add a monthly test-button check (SAF-HAZ SOP). Alternative: a second fixed-temperature detector, which needs an input expansion. | **PM: not accepted.** SF-13 must reach PLr d: second, diverse detector (B18 heat) on a 2-channel input with discrepancy monitoring + monthly test; done, PL d (calc I) |
+| Q4 | PE current 4.3 mA at 240 V with the pump and FFU on the outlets (2.6 mA at 120 V). | Accept for v1.0 (US kit at 120 V). For the CE file, measure (ET) and either feed the appliances from their own cords or label for permanent PE. | **PM: accepted** for the v1.0 US kit; CE-file action MCORE-169 (61010-1 6.3 limit, 5.2 marking) |
+| Q5 | DR-10 says 24 V max outside the power enclosure; the vacuum pump and FFU are mains appliances. | DR-10 covers made parts and station wiring; listed appliances with listed cords on fused outlets are allowed. FRM-ENC may pick a 24 V EC FFU to remove one cord. | **PM: accepted** |
+| Q6 | The heater rail drops with WET PERMIT (ICD-09 §9.9), so a soft bake needs the extraction running and there is no heat in development mode. | Keep: the PGMEA soft bake needs extraction anyway (SAF-HAZ-R05). | **PM: accepted** |
+| Q7 | WET valve rail at 24 V instead of ICD-09's 12 V. | Yes (all valves are 24 V); ICD-09 fix in the intake. | **PM: accepted** |
+| Q8 | Cell PC on the 12 V rail instead of its own mains brick. | Yes: one mains cord fewer, 36 W on PS4. | **PM: accepted** |
+| Q9 | CUR-HOT-R01 says "215 °C hardware cutoff"; the design sets 210 ± 5 °C so the tolerance never passes 215. | Yes; CUR-HOT confirms its bake profile stays ≤ 200 °C at the pocket. | **PM: accepted** |
 
 ## 13. UNVERIFIED (each closes with a datasheet or a measurement)
 * PSU sizes, efficiencies, leakage and current-limit behaviour (Mean Well HRP-600/HDR/MDR sheets not read in this

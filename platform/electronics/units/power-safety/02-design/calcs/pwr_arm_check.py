@@ -2,7 +2,8 @@
 """ELC-PWR arm clearance check (calc N, R21): the ARM-INT pose study (model on main) walked along every hand-off,
 approach, release and retreat path in 2 mm steps, with ELC-PWR's bodies inside the cell added to the scene:
 
-  * SF-13 heat/smoke detector under the cell roof (pwr_params.DET; mounting allocated to FRM-ENC)
+  * SF-13 detectors under the cell roof: B13 smoke (pwr_params.DET) and B18 heat (DET2, PM decision Q3);
+    mounting allocated to FRM-ENC
   * wet-side e-stop box in the left cage band (pwr_params.ES2; mounting allocated to FRM-ENC)
 
 Everything else of ELC-PWR is under the deck (power enclosure, operator panel) or outside the cell; the arm cannot
@@ -42,12 +43,16 @@ def say(s=""):
 
 MM = 1e-3
 deck = P.DECK_TOP
-DET_BOX = Box("ELC-PWR SF-13 detector",
-              ((P.DET["cx"] - P.DET["d"] / 2) * MM, (P.DET["cy"] - P.DET["d"] / 2) * MM, (P.CEIL_ABOVE_DECK - P.DET["h"]) * MM),
-              ((P.DET["cx"] + P.DET["d"] / 2) * MM, (P.DET["cy"] + P.DET["d"] / 2) * MM, P.CEIL_ABOVE_DECK * MM), "ELC")
+def det_box(name, d):
+    return Box(name, ((d["cx"] - d["d"] / 2) * MM, (d["cy"] - d["d"] / 2) * MM, (P.CEIL_ABOVE_DECK - d["h"]) * MM),
+               ((d["cx"] + d["d"] / 2) * MM, (d["cy"] + d["d"] / 2) * MM, P.CEIL_ABOVE_DECK * MM), "ELC")
+
+
+DET_BOX = det_box("ELC-PWR SF-13 B13 smoke", P.DET)
+DET2_BOX = det_box("ELC-PWR SF-13 B18 heat", P.DET2)
 ES2_BOX = Box("ELC-PWR wet-side e-stop", (P.ES2["x0"] * MM, (P.ES2["y0"] - 34.0) * MM, (P.ES2["z0"] - deck) * MM),
               (P.ES2["x1"] * MM, P.ES2["y1"] * MM, (P.ES2["z1"] - deck) * MM), "ELC")
-ELC = [DET_BOX, ES2_BOX]
+ELC = [DET_BOX, DET2_BOX, ES2_BOX]
 
 study.MAP = study.sample_map()
 MOUNT = Mount(riser=S.RISER)
@@ -93,7 +98,7 @@ for b in ELC:
         f"z {b.lo[2] / MM:6.1f}-{b.hi[2] / MM:6.1f} above the deck")
 say(f"  rule: >= {study.CLR_OTHER * 1e3:.0f} mm on every path (ARM-INT-R02 study rule), park >= 79 mm (ARM-INT-R06)")
 say("")
-say(f"  {'target':26s} {'heading':>7s}  {'detector':>9s}  {'e-stop':>9s}  worst point")
+say(f"  {'target':26s} {'heading':>7s}  {'smoke':>9s}  {'heat':>9s}  {'e-stop':>9s}  worst point")
 allpts = []
 glob = {b.name: (9.0, "") for b in ELC}
 zmax = 0.0
@@ -118,7 +123,8 @@ for t in S.TARGETS:
             glob[k] = (v[0], f"{t['name']} {v[1]}")
     if pts:
         zmax = max(zmax, max(float(np.max(p[:, 2])) for p in pts))
-    say(f"  {t['name']:26s} {d:7.1f}  {best[DET_BOX.name][0] * 1e3:7.1f} mm  {best[ES2_BOX.name][0] * 1e3:7.1f} mm  "
+    say(f"  {t['name']:26s} {d:7.1f}  {best[DET_BOX.name][0] * 1e3:7.1f} mm  {best[DET2_BOX.name][0] * 1e3:7.1f} mm  "
+        f"{best[ES2_BOX.name][0] * 1e3:7.1f} mm  "
         f"{min(best.values())[1]}")
 
 say("")
@@ -129,7 +135,8 @@ say(f"  highest arm/tool point on any taught path: {zmax * 1e3:.0f} mm above the
 
 qp = np.array(json.loads((ARM / "data/park.json").read_text())["q_deg"]) * D2R
 dp = elc_dist(qp, TOOLS["fork"])
-say(f"  park pose {np.round(qp / D2R).astype(int).tolist()}: detector {dp[DET_BOX.name] * 1e3:.0f} mm, e-stop "
+say(f"  park pose {np.round(qp / D2R).astype(int).tolist()}: smoke {dp[DET_BOX.name] * 1e3:.0f} mm, heat "
+    f"{dp[DET2_BOX.name] * 1e3:.0f} mm, e-stop "
     f"{dp[ES2_BOX.name] * 1e3:.0f} mm -> {'PASS' if min(dp.values()) >= 0.079 else 'FAIL'} (>= 79 mm)")
 
 # ---------------------------------------------------------------- free jog (development mode)
@@ -155,7 +162,7 @@ for b in ELC:
                if behind_wall else "REACHABLE in free jog -> needs a driver keep-out box" if reachable else "not reachable")
     say(f"  {b.name:28s} radius {rc * 1e3:5.0f} mm from the base axis; flange z range at that radius up to "
         f"{zr * 1e3:5.0f} mm (max anywhere {zr_all * 1e3:.0f}); body z {b.lo[2] / MM:.0f}-{b.hi[2] / MM:.0f}: {verdict}")
-say("  -> recommendation: ARM-INT adds the detector box + 30 mm as a keep-out box in safety.py (same mechanism as the "
+say("  -> recommendation: ARM-INT adds both detector boxes + 30 mm as keep-out boxes in safety.py (same mechanism as the "
     "enclosure walls), so a jog in development mode refuses the move (ARM_E05) before contact (intake to ARM-INT)")
 
 # ---------------------------------------------------------------- Cat 1 stop distances along the paths
@@ -176,7 +183,7 @@ try:
     fig, ax = plt.subplots(1, 2, figsize=(13, 5.6), dpi=130)
     for a, (i, j, lab) in zip(ax, ((0, 1, "top view (deck frame)"), (0, 2, "front view (X-Z, deck frame)"))):
         a.scatter(pts[:, i] * 1e3, pts[:, j] * 1e3, s=0.2, c="#7a8aa6", alpha=0.25, label="arm + tool points, all taught paths")
-        for b, c in ((DET_BOX, "#d62728"), (ES2_BOX, "#ff7f0e")):
+        for b, c in ((DET_BOX, "#d62728"), (DET2_BOX, "#9467bd"), (ES2_BOX, "#ff7f0e")):
             a.add_patch(Rectangle((b.lo[i] / MM, b.lo[j] / MM), (b.hi[i] - b.lo[i]) / MM, (b.hi[j] - b.lo[j]) / MM,
                                   fc=c, ec="k", alpha=0.8, label=b.name))
         for b in S.boxes():
@@ -189,8 +196,8 @@ try:
         a.set_xlabel("x [mm]")
         a.set_ylabel(("y" if j == 1 else "z above deck") + " [mm]")
     ax[0].legend(loc="upper right", fontsize=7, markerscale=20)
-    fig.suptitle(f"ELC-PWR calc N: arm on every ARM-INT path vs ELC-PWR bodies. Min: detector "
-                 f"{glob[DET_BOX.name][0] * 1e3:.0f} mm, wet-side e-stop {glob[ES2_BOX.name][0] * 1e3:.0f} mm (rule 20 mm)",
+    fig.suptitle(f"ELC-PWR calc N: arm on every ARM-INT path vs ELC-PWR bodies. Min: smoke "
+                 f"{glob[DET_BOX.name][0] * 1e3:.0f} mm, heat {glob[DET2_BOX.name][0] * 1e3:.0f} mm, wet-side e-stop {glob[ES2_BOX.name][0] * 1e3:.0f} mm (rule 20 mm)",
                  fontsize=10)
     fig.tight_layout()
     fig.savefig(HERE.parent / "img" / "arm_clearance.png")

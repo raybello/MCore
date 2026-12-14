@@ -55,3 +55,14 @@ Alternatives rejected: (a) and (b) above; keeping 130 kg with no change (a stand
 * Cost: the study estimates −$60 to −$190 for the panels and −$150 to −$300 for the compressor (planning
   assumptions, UNVERIFIED). plan.md section 9 keeps its utilities line at $300–600 until PGM-BOM re-prices it.
 * The study is kept unchanged as the record of this decision (130 kg cap, v1.1 baseline, ≥ 100 kg feet of the time).
+
+## Amendment note 1 · ELC-PWR cap 5 → 10 kg (owner decision, 2026-12-14)
+* Plane: [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/) (ELC-PWR), design review PR #54, question Q1; owner action [MCORE-167](https://plane.raybello.com/voltpak/browse/MCORE-167/).
+* The study ELC-1 cap (5 kg) covered PSUs, inlet/filter, the safety relay, the e-stop, DIN rail and terminals. It did
+  not count a mains enclosure, the six safety contactors or the operator devices. The ELC-PWR design comes to 9.48 kg
+  at review, and 9.85 kg after the Project Manager's Q3 decision (second SF-13 detector + input expansion); the PSUs
+  alone are 3.3 kg.
+* **Decision (owner):** accept the ELC-PWR design for the prototype. The ELC-PWR design-to-mass cap becomes **10 kg**.
+  ELC-PWR is the first item of the gate MV cost-down study (00-program/gates/MV.md).
+* Effect on SYS-024: the cell roll-up (`00-program/requirements/calcs/mass_rollup.py`) now reads the ELC-PWR design
+  mass; see `mass_rollup.md` for the new total against 170 kg. SYS-024 itself is unchanged.
