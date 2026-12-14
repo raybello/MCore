@@ -1,6 +1,6 @@
 # ADR-0006 · Silver epoxy only for MVP attach
 
-* Status: proposed (accept at M0)
+* Status: accepted (owner, 2026-12-14)
 * Date: 2026-12-13 (revised 2026-12-13, MCORE-63 review)
 * Plane: MCORE-63
 * Related: plan 1.3, PRS-T3D, CUR-HOT-R02, PRC-RCP-R05; risk R26

@@ -1,6 +1,6 @@
 # ADR-0005 · Probe card on a standard DFT pad array
 
-* Status: proposed (accept at M0)
+* Status: accepted (owner, 2026-12-14)
 * Date: 2026-12-13 (revised 2026-12-13, MCORE-63 review)
 * Plane: MCORE-63
 * Related: PRS-T2P-R01…R06, ICD-05, ELC-TMB-R01…R04, SYS-008, SYS-009; risks R18, R19

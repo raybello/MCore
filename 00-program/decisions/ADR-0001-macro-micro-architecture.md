@@ -1,6 +1,6 @@
 # ADR-0001 · Macro/micro architecture
 
-* Status: proposed (accept at M0)
+* Status: accepted (owner, 2026-12-14)
 * Date: 2026-12-13 (revised 2026-12-13, MCORE-63 review)
 * Plane: MCORE-63
 * Related: plan.md 1.2, DR-01, DR-02, DR-03; ADR-0011, ADR-0015

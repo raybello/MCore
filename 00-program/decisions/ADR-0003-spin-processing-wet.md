@@ -1,6 +1,6 @@
 # ADR-0003 · Single-wafer spin processing instead of dip tanks
 
-* Status: proposed (accept at M0)
+* Status: accepted (owner, 2026-12-14)
 * Date: 2026-12-13 (revised 2026-12-13, MCORE-63 review)
 * Plane: MCORE-63
 * Related: WET-BNC-R01…R07, WET-EXH-R01…R04, SAF-HAZ-R05, DR-05; risks R13, R14, R25

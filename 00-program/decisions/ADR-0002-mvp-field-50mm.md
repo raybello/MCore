@@ -1,6 +1,6 @@
 # ADR-0002 · MVP field limited to 50 × 50 mm
 
-* Status: proposed (accept at M0)
+* Status: accepted (owner, 2026-12-14)
 * Date: 2026-12-13 (revised 2026-12-13, MCORE-63 review)
 * Plane: MCORE-63
 * Related: SYS-003, PRS-CXY-R01/R10, PRS-MFR-R08, PRS-CHK-R01; ADR-0011

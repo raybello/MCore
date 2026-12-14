@@ -6,12 +6,12 @@ An ADR is changed only by a superseding ADR once accepted. Gate M0 requires ADR-
 
 | ADR | Title | Status |
 |---|---|---|
-| 0001 | Macro/micro architecture | proposed |
-| 0002 | MVP field limited to 50 × 50 mm | proposed |
-| 0003 | Single-wafer spin processing instead of dip tanks | proposed |
-| 0004 | Reuse the Open Micro-Manipulator controller for the coarse stage | proposed |
-| 0005 | Probe card on a standard DFT pad array | proposed |
-| 0006 | Silver epoxy only for MVP attach | proposed |
+| 0001 | Macro/micro architecture | accepted 2026-12-14 |
+| 0002 | MVP field limited to 50 × 50 mm | accepted 2026-12-14 |
+| 0003 | Single-wafer spin processing instead of dip tanks | accepted 2026-12-14 |
+| 0004 | Reuse the Open Micro-Manipulator controller for the coarse stage | accepted 2026-12-14 |
+| 0005 | Probe card on a standard DFT pad array | accepted 2026-12-14 |
+| 0006 | Silver epoxy only for MVP attach | accepted 2026-12-14 |
 | 0007 | MCore is open source | accepted (owner) |
 | 0008 | Pattern by scribing a resist mask (isolation routing), then wet etch | accepted 2026-12-13 |
 | 0009 | S1813-class positive resist as scribe mask | accepted 2026-12-13 |
