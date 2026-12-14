@@ -1,0 +1,48 @@
+# FW-MOT design draft (FW-MOT-R07, R19). Installed as .github/workflows/firmware-ci.yml in the
+# build-stage PR (owner approval of that repo-level path is open question Q6 in design.md).
+name: firmware-ci
+on:
+  pull_request:
+    paths:
+      - "platform/firmware/units/motion-firmware/04-build/src/**"
+      - ".github/workflows/firmware-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "platform/firmware/units/motion-firmware/04-build/src/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: platform/firmware/units/motion-firmware/04-build/src/MotionControllerRP
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platform/firmware/units/motion-firmware/04-build/src/MotionControllerRP/platformio.ini') }}
+      - run: pip install platformio==6.2.0
+      - name: Host unit tests (R19)
+        run: pio test -e native
+      - name: Build upstream reference + both boards (R01, R07, R08)
+        env:
+          FW_MOT_VERSION: ${{ github.sha }}
+        run: pio run -e pico -e mcb_a -e mcb_b
+      - name: Size report
+        run: |
+          for e in pico mcb_a mcb_b; do
+            echo "## $e" >> "$GITHUB_STEP_SUMMARY"
+            ls -l .pio/build/$e/firmware.uf2 >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-mot-${{ github.sha }}
+          path: |
+            platform/firmware/units/motion-firmware/04-build/src/MotionControllerRP/.pio/build/mcb_a/firmware.uf2
+            platform/firmware/units/motion-firmware/04-build/src/MotionControllerRP/.pio/build/mcb_b/firmware.uf2
+          retention-days: 30
