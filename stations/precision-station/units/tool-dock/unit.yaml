@@ -3,7 +3,7 @@ name: Kinematic tool dock
 plane: MCORE-27
 kind: hardware
 gate: M2
-stage: design
+stage: review
 owner: agent:claude-prs-dck
 depends_on:
 - PRS-MFR
