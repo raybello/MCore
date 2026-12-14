@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Document | `plan.md` (single source of truth for scope, requirements, schedule and workflow) |
-| Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; cell mass cap 170 kg, ADR-0017; visual mock-up gate MV and CAD conventions, ADR-0018; arm integration layout and intake fold-ins; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
+| Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; cell mass cap 170 kg, ADR-0017; visual mock-up gate MV and CAD conventions, ADR-0018; arm integration layout and intake fold-ins; one hotplate, ADR-0021; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
 | Owner | Ray Bello (human approver for every gate) |
-| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–37 (2026-12-13/14), confirmed by the owner's merge of each v1.2 PR (36–37: SAF-HAZ design review, not yet signed). Rows 17–30 are Project Manager decisions under owner delegation and PGM-REQ fold-ins of intake items, not yet signed |
+| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–38 (2026-12-13/14), confirmed by the owner's merge of each v1.2 PR (36–37: SAF-HAZ design review; 38: ARM-INT design review, ADR-0021; not yet signed). Rows 17–30 are Project Manager decisions under owner delegation and PGM-REQ fold-ins of intake items, not yet signed |
 | Tracking | Plane project **MCORE** — https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/ |
 | Repository | https://github.com/raybello/MCore |
 | Go-to-market date | **2027-06-13** (gate M6), 26 weeks from 2026-12-14 |
@@ -30,7 +30,9 @@ arm stop category and development mode (ADR-0019), M4 wording, safety allocation
 `platform/safety/units/hazard-analysis/02-design/calcs/safety_calcs.py`. Rows 17–21: Project Manager decisions under owner
 delegation on the ARM-INT design questions (PR #34, [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) (ARM-INT), design.md §3, §4.4, §6.3, §10; calcs
 `stations/arm-station/units/arm-integration/02-design/calcs/arm_calcs.py`); the CTS hotplate question (ARM-INT Q5) is
-the owner's and is **not** decided here. Rows 22–30: PGM-REQ catch-up of the open intake items (PGM-REQ [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)).
+the owner's and is **not** decided there; the owner decided it in row 31. Rows 22–30: PGM-REQ catch-up of the open intake items (PGM-REQ [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)).
+Row 31 (owner decision 38, ARM-INT design review Q5, 2026-12-14): one hotplate, ADR-0021; calcs
+`00-program/decisions/calcs/adr0021_one_hotplate.py` (H1–H7).
 These rows are part of the current unsigned v1.2.
 
 | # | Change | Where | Source |
@@ -101,6 +103,7 @@ v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (sec
 | 28 | Wafers 40 → **19 in two batches**: batch 1 = 10 bare Si (bought, scribe-tool trials only), batch 2 = 9 with 0.5–1 µm oxide + Cr/Au (one deposition lot; RFQs for 9); about 28 more coated wafers bought around M3–M4 once yield is known; section 9 consumables ≈ 9 700 → ≈ 4 450 | 9, 14 #24 (supersedes #8) | owner decision 24; PGM-BOM (MCORE-62) `00-program/bom/calcs/wafer_batches.py` W1–W4 |
 | 29 | Batch 2 from our own wafers: thermal-oxidation service on 9 of the 10 bare stonylab wafers bought (not bought oxidised wafers), then Cr/Au; 1 wafer stays bare for scribe trials; later bare-wafer purchase for PRS-T1S (need-by 2027-01-25); stonylab price is CAD 45.99 (USD 32.00 at 1.4371, 2026-12-11); section 9 consumables ≈ 4 450 → ≈ 4 300, total ≈ 14 250 – 17 750 | 9, 14 #25 (amends #24) | owner decision 25 (2026-12-14); PGM-BOM (MCORE-62) `00-program/bom/calcs/wafer_batches.py` W0–W5 |
 | 30 | Editorial: metrology row tracking target is 20 nm RMS on means of ≤ 25 frames (as SW-VIS-R02, PRS-OPT-R07); 0.1 µm is the SYS-014 vibration limit, not a tracking target | 1.2 | SW-VIS design review 2026-12-14 (Q1, F1); PGM-REQ (MCORE-61) |
+| 31 | **One hotplate (ADR-0021):** CUR-HOT (rated 200 °C) does the resist soft bake and the epoxy cure; **CTS-HOT dropped** (no arm-reachable spot in the CTS zone, ARM-INT P2). CTS-HOT-R01…R05 DELETED and carried into CUR-HOT-R01, R05–R08; new CUR-HOT-R09 clean step between epoxy and resist; cure → soft-bake changeover ≈ 6.6 min, no added time in a single-wafer flow (H3–H5); CUR-HOT gate M4 → M2 (TV-0 soft bake); CTS zone ≤ 8 → 5 kg; plausible peak AC 1156 → 878 W; ≈ $60–130 saved | 3.1, 3.2, 6.4.2, 6.6.1, ELC-PWR-R02, R06, 9, 10.2, 10.3, 12.1, 14, ICD-01/03/06/07/09, SYS-002/010/013/018, `00-program/units.yaml`, placements | owner decision 38 (ARM-INT Q5, PR #34, [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)) |
 
 ---
 
@@ -170,13 +173,13 @@ whole cell from it (`docs/img/mcore-cell.png`).
 ```
 Y=850 ┌──────────────────────────┬──────────────────┬────────────────────────────┐
       │ WET  spin-etch processor │ CTS  spin coater │                            │
-      │  x 0–330, y 550–850      │  + bake hotplate │  PRS  PRECISION STATION    │
+      │  x 0–330, y 550–850      │                  │  PRS  PRECISION STATION    │
       │  (own extraction, -ΔP;   │  x 330–620       │  x 620–1000, y 300–850     │
       │  arm-side wall x ≤ 300,  │  y 650–850       │  optical axis (790, 640)   │
 Y=550 ├──≤ 400 high)┬────────────┴──────────────────┤  granite 300×300 + bridge  │
-      │ CUR cure    │                               │  coarse XY + fine stage    │
-      │ hotplate    │          ( ARM )              │  microscope + tool dock    │
-Y=435 │ x 0–250     ├──────────────┐ base (480, 400)│                            │
+      │ CUR hotplate│                               │  coarse XY + fine stage    │
+      │ soft bake + │          ( ARM )              │  microscope + tool dock    │
+Y=435 │ cure x 0–250├──────────────┐ base (480, 400)│                            │
       │ (x 0–155    │ RCK tool rack│ work radius    │                            │
 Y=300 ├ below 435)  │ x 155–395    │ ≤ 480 mm       ├────────────────────────────┤
       │             │ y 185–435    │                │ FDR  feeders + die trays   │
@@ -189,7 +192,7 @@ Y=0   └───────────────────┴───�
        Front doors (operator loads cassette, feeders, chemicals at the front / wet side panel)
 ```
 PRS optical axis, RCK zone and WET arm-side wall: v1.2 change log rows 17–19 (ICD-01 §1.3; before/after image
-`00-program/requirements/img/cell_layout_arm_decisions_diff.png`). The CTS hotplate position is open (owner, ARM-INT Q5).
+`00-program/requirements/img/cell_layout_arm_decisions_diff.png`). There is one hotplate, CUR-HOT, for soft bake and cure (row 31, ADR-0021); the CTS zone holds the spin coater only.
 WIO spans x 0–330 (assumed by FRM-BAS, PR #9). The two deck plates meet at a seam at **x = 500**
 (FRM-BAS-R02); stations that straddle it bolt to both plates.
 All station footprints bolt to the deck on the **M6 / 25 mm grid** (ICD-01). Under the deck: power,
@@ -197,7 +200,9 @@ controllers, vacuum pump, compressed-air inlet and filter (the compressor is off
 (in the wet-side containment), PC.
 
 ### 3.2 Process flow (one wafer)
-`WIO load → prealign → PRS fiducial scan (bare) → CTS coat + bake → PRS scribe → WET Au/Cr etch, rinse, strip, spin-dry → PRS inspect + line-width metrology → PRS dispense epoxy → (per part: arm picks with nozzle tool from FDR → up-camera → dock in PRS → place) → CUR cure → PRS probe card test → WIO unload + report`
+`WIO load → prealign → PRS fiducial scan (bare) → CTS coat → CUR soft bake → PRS scribe → WET Au/Cr etch, rinse, strip, spin-dry → PRS inspect + line-width metrology → PRS dispense epoxy → (per part: arm picks with nozzle tool from FDR → up-camera → dock in PRS → place) → CUR cure → PRS probe card test → WIO unload + report`
+One hotplate (CUR-HOT, ADR-0021) does the soft bake and the cure; after each cure it purges (clean step) and cools to
+the soft-bake setpoint before the next soft bake (CUR-HOT-R04, R09).
 
 ### 3.3 Control architecture
 ```
@@ -554,16 +559,15 @@ Folder `stations/coat-station/`. Plane epic MCORE-4.
 | CTS-SPN-R06 | Motor | sensored BLDC + ESC with tach feedback to IOB | I |
 <!-- /unit:CTS-SPN -->
 
-<!-- unit:CTS-HOT -->
-#### 6.4.2 CTS-HOT · Soft-bake hotplate — MCORE-39
-| ID | Requirement | Target | Ver. |
-|---|---|---|---|
-| CTS-HOT-R01 | Plate | milled 6061, 150 × 150 × 12 mm, 3 proximity pins (0.1 mm gap) inside Ø 80 mm (DR-04) | I |
-| CTS-HOT-R02 | Range / stability | ambient + 10 → 150 °C; ±0.5 °C stability; ±1 °C uniformity across Ø 100 mm | T |
-| CTS-HOT-R03 | Heaters | 2 × 24 V cartridge heaters (≤ 250 W total), PT100 feedback, independent 180 °C thermal cutoff | T |
-| CTS-HOT-R04 | Heat-up | 25 → 115 °C ≤ 8 min | T |
-| CTS-HOT-R05 | Insulation | printed housing ≤ 50 °C outer surface (DR-06) | T |
-<!-- /unit:CTS-HOT -->
+#### 6.4.2 CTS-HOT · Soft-bake hotplate — MCORE-39 · **DELETED** (owner decision 38, ADR-0021)
+The soft bake runs on CUR-HOT (6.6.1); there is no CTS hotplate unit. The IDs stay reserved and are not reused.
+| ID | Requirement | Now |
+|---|---|---|
+| CTS-HOT-R01 | DELETED (plate 150 × 150 × 12, 3 proximity pins) | CUR-HOT-R01 |
+| CTS-HOT-R02 | DELETED (range, ±0.5 °C stability, ±1 °C uniformity) | CUR-HOT-R05 |
+| CTS-HOT-R03 | DELETED (2 × 24 V cartridge heaters ≤ 250 W, PT100, independent cutoff) | CUR-HOT-R06 (cutoff 215 °C, CUR-HOT-R01) |
+| CTS-HOT-R04 | DELETED (25 → 115 °C ≤ 8 min) | CUR-HOT-R07 |
+| CTS-HOT-R05 | DELETED (printed housing ≤ 50 °C outer surface) | CUR-HOT-R08 |
 
 ### 6.5 Wet station (WET) — single-wafer spin processor
 Folder `stations/wet-station/`. Plane epic MCORE-5. **Design decision (ADR-0003):** instead of dipping
@@ -599,16 +603,22 @@ spin coater design in chemical-resistant materials.
 <!-- /unit:WET-EXH -->
 
 ### 6.6 Cure station (CUR)
-Folder `stations/cure-station/`. Plane epic MCORE-6.
+Folder `stations/cure-station/`. Plane epic MCORE-6. The cell's only hotplate: resist soft bake and epoxy cure
+(owner decision 38, ADR-0021).
 
 <!-- unit:CUR-HOT -->
-#### 6.6.1 CUR-HOT · Cure hotplate — MCORE-42
+#### 6.6.1 CUR-HOT · Hotplate (soft bake + cure) — MCORE-42
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
-| CUR-HOT-R01 | Design | second instance of CTS-HOT, rated to 200 °C, 215 °C hardware cutoff (≥ 100 °C below the lowest auto-ignition temperature in the cell, SAF-HAZ-R10) | I |
-| CUR-HOT-R02 | Profiles | ramp/soak/cool profiles, ±2 °C tracking; default H20E cure 150 °C / 10 min | T |
-| CUR-HOT-R03 | Atmosphere | lidded, optional N₂ purge port | I |
-| CUR-HOT-R04 | Cool-down | ≤ 60 °C before arm pick (fan-assisted) in ≤ 10 min | T |
+| CUR-HOT-R01 | Design | the cell's one hotplate for resist soft bake and epoxy cure (ADR-0021): milled 6061, 150 × 150 × 12 mm, 3 proximity pins (0.1 mm gap) inside Ø 80 mm (DR-04; was CTS-HOT-R01); rated to 200 °C, 215 °C hardware cutoff (≥ 100 °C below the lowest auto-ignition temperature in the cell, SAF-HAZ-R10) | I |
+| CUR-HOT-R02 | Profiles | ramp/soak/cool profiles, ±2 °C tracking; default H20E cure 150 °C / 10 min; default S1813 soft bake 115 °C / 60 s (ADR-0009) | T |
+| CUR-HOT-R03 | Atmosphere | lidded, optional N₂ purge port; lid raised or purge on during a soft bake (ADR-0021 H7) | I |
+| CUR-HOT-R04 | Cool-down | ≤ 60 °C before arm pick (fan-assisted) in ≤ 10 min; cure (150 °C) → soft-bake setpoint (115 °C, settled ±0.5 °C) in ≤ 5 min (ADR-0021 H3) | T |
+| CUR-HOT-R05 | Range / stability | ambient + 10 → 200 °C; ±0.5 °C stability; ±1 °C uniformity across Ø 100 mm at 115 °C (was CTS-HOT-R02) | T |
+| CUR-HOT-R06 | Heaters | 2 × 24 V cartridge heaters (≤ 250 W total), PT100 feedback, independent hardware cutoff per R01 (was CTS-HOT-R03) | T |
+| CUR-HOT-R07 | Heat-up | 25 → 115 °C ≤ 8 min (was CTS-HOT-R04; ADR-0021 H4: 4.7 min without losses) | T |
+| CUR-HOT-R08 | Insulation | printed housing ≤ 50 °C outer surface with the plate at 200 °C (DR-06; was CTS-HOT-R05) | T |
+| CUR-HOT-R09 | Clean step | resist and epoxy share the plate: after every cure, ≥ 2 min at ≥ 150 °C with the lid raised and purge on before cooling for a soft bake; pins and lid underside wiped with IPA at every cassette change (SOP); no wafer contact except the 3 pins (ADR-0021) | I, D |
 <!-- /unit:CUR-HOT -->
 
 ### 6.7 Feeder station (FDR)
@@ -671,7 +681,7 @@ Folder `platform/frame-enclosure/`. Plane epic MCORE-8.
 | FRM-ENC-R04 | Environment | 3 temperature + 1 humidity sensors logged; alarm if precision zone > ±0.5 °C | T |
 | FRM-ENC-R05 | Light | amber LED strip lighting, dimmable | I |
 | FRM-ENC-R06 | Service | every station reachable with doors open; panels removable without tools in ≤ 2 min | D |
-| FRM-ENC-R08 | Thermal partition | partition between the PRS zone and the CTS/CUR hotplates, the PSUs and the PC, sized by a heat-load analysis so the precision zone meets SYS-013 (side-to-side change at the fine stage ≤ 0.89 K / 10 min, PRS-FST calcs §F; ICD-10 §10.7) | A, T |
+| FRM-ENC-R08 | Thermal partition | partition between the PRS zone and the CUR hotplate, the PSUs and the PC, sized by a heat-load analysis so the precision zone meets SYS-013 (side-to-side change at the fine stage ≤ 0.89 K / 10 min, PRS-FST calcs §F; ICD-10 §10.7) | A, T |
 | FRM-ENC-R09 | Noise | SYS-023 ≤ 60 dBA at 1 m during processing: dBA allocated to the FFU, the extraction fan and the vacuum pump (under-deck zone x 345–485, y 600–800, FRM-BAS-R15/R16); under-deck skirt or lining if needed (ICD-10 §10.6); sound-level test at M3 | A, T |
 <!-- /unit:FRM-ENC -->
 
@@ -684,11 +694,11 @@ JLCPCB (basic/extended parts preferred), each with a bring-up test plan.
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
 | ELC-PWR-R01 | Inlet | IEC C20 (16 A) inlet, fused, switched, EMI filter, PE bonded to frame and deck (1.5 kW at 100 VAC ≈ 15.8 A > C14's 10 A, calc D3) | I, T |
-| ELC-PWR-R02 | Rails | 24 V / 600 W (motion, arm), 24 V / 500 W (heaters: CTS-HOT + CUR-HOT, 2 × 250 W), 12 V / 100 W (fans, valves), 5 V / 50 W (logic); sum 1250 W DC | T |
+| ELC-PWR-R02 | Rails | 24 V / 600 W (motion, arm), 24 V / 500 W (heaters: CUR-HOT 250 W + 250 W reserve; one hotplate since ADR-0021), 12 V / 100 W (fans, valves), 5 V / 50 W (logic); sum 1250 W DC | T |
 | ELC-PWR-R03 | Safety relay | dual-channel safety relay: e-stop (front) + door switches + heat/smoke detector (SAF-HAZ SF-13) → removes motor and heater power (STO-like), manual reset; arm power on a delayed (Cat 1) output after a controlled stop; front-door guard locking released only with the arm parked and its power off; development-mode key switch (ADR-0019) inhibits WET PERMIT; second WET PERMIT output: extraction airflow proven + e-stop/doors OK → enables the wet valve rail and closes the pressure-pot vent (normally-open vent) | T |
 | ELC-PWR-R04 | Response | power removed ≤ 100 ms after door open or e-stop | T |
 | ELC-PWR-R05 | Status | safety state readable by IOB and orchestrator | T |
-| ELC-PWR-R06 | Power budget | documented peak AC input ≤ 1.5 kW (SYS-018) including AC loads (vacuum pump, FFU, fan, PC; no compressor on the cell, ADR-0017; calc D3: plausible peak 1156 W, margin 344 W); CTS-HOT and CUR-HOT never heat up at full power together (≤ 500 W combined); mean draw ≤ 1.44 kW (80 % of a 15 A / 120 V branch) | A, T |
+| ELC-PWR-R06 | Power budget | documented peak AC input ≤ 1.5 kW (SYS-018) including AC loads (vacuum pump, FFU, fan, PC; no compressor on the cell, ADR-0017; calc D3: plausible peak 1156 W, margin 344 W); one hotplate since ADR-0021 (CUR-HOT ≤ 250 W; plausible peak 878 W, ADR-0021 H6); mean draw ≤ 1.44 kW (80 % of a 15 A / 120 V branch) | A, T |
 | ELC-PWR-R07 | Development-mode hardware | key switch (2-channel, key removable only in AUTO) and 3-position 2-channel enabling device are ELC-PWR hardware and in its BOM, wired per ICD-09 §9.8 (ARM-INT keeps the specification); arm branch on a delayed (≤ 0.5 s) output with its own fuse (ICD-09 §9.5) | I, T |
 <!-- /unit:ELC-PWR -->
 
@@ -878,7 +888,7 @@ Folder `platform/safety/`. Plane epic MCORE-13.
 | Arm | reBot B601-DM full kit + power adapter kit, Seeed US warehouse (ORD-001) | 1 754 |
 | Precision station | granite plate, 2 × 50 mm stages, objective, tube lens, camera, illuminator, magnets, MT6835 × 6, stock, balls/pins, stage micrometer | 4 500 – 5 000 (long-lead items alone $4 509, PR #2) |
 | Fine stage | v4 BOM (ball joints, bearings, magnets, motors, PCB) | 250 – 400 |
-| Coat + wet + cure | 2 BLDC + ESC, bowls, valves (chem-resistant), bottles, pressure pot, heaters, PT100s, inline fan, duct, trays | 900 – 1 600 |
+| Coat + wet + cure | 2 BLDC + ESC, bowls, valves (chem-resistant), bottles, pressure pot, one hotplate (heaters, PT100, ADR-0021), inline fan, duct, trays | 840 – 1 470 (was 900 – 1 600 with two hotplates; ADR-0021 H6) |
 | Feeders + up-camera | feeders × 6, camera + lens, ring light | 350 – 700 |
 | Frame + enclosure | extrusion, deck plates, polycarbonate panels, doors, safety switches, HEPA FFU, feet | 900 – 1 600 |
 | Electronics | PSUs, safety relay, e-stop, 4 PCB designs × 2 builds, PC, USB hubs, cabling | 1 000 – 1 800 |
@@ -945,7 +955,7 @@ Deliverables: plan.md v1.1 signed; system-requirements.md; ICD-01…08 drafts; A
 Deliverables: PRS-MFR, PRS-CXY, PRS-FST, PRS-CHK, PRS-OPT at ≥ verification; ELC-MCB boards A+B running; FW-MOT Cartesian + linear encoder; SW-VIS calibration + tracking. Evidence: 50 nm step plot, repeatability histograms (fine ≤ 0.5 µm, coarse ≤ 5 µm), USAF image, 60 min drift log.
 
 **M2 — First coupon (2027-02-21) · MCORE-17**
-Deliverables: PRS-DCK, PRS-T1S released; CTS-SPN, CTS-HOT, WET-EXH usable; WET-BNC manual mode; SW-CAM v0; TV-0 run. Evidence: dock repeatability data, force-control trace, TV-0 microscope images, comb isolation and serpentine continuity at 20/20 µm.
+Deliverables: PRS-DCK, PRS-T1S released; CTS-SPN, CUR-HOT (soft bake; ADR-0021), WET-EXH usable; WET-BNC manual mode; SW-CAM v0; TV-0 run. Evidence: dock repeatability data, force-control trace, TV-0 microscope images, comb isolation and serpentine continuity at 20/20 µm.
 Schedule constraint: Chinese New Year is 2027-02-06 and Chinese suppliers and JLCPCB pause for about 1–2 weeks
 (S04–S05). Every China-sourced order needed for M2/M3 is placed by **2027-01-15** (JLCPCB dock, scribe
 and IOB boards by 2027-01-20); trigger: any such order not shipped by 2027-01-25 (risk R11).
@@ -958,7 +968,7 @@ Exit criteria: every hardware unit (`kind` hardware or electronics in `00-progra
 Deliverables: FRM-BAS, FRM-ENC, ELC-PWR, ELC-IOB, FW-IO released; ARM-INT, ARM-ATC, ARM-WEE, ARM-RCK, WIO-CAS, WIO-PAL released; WET-BNC automated; SW-ORC runs transfer recipes. Evidence: 20 transfer cycles log, 50 tool swaps log, interlock test matrix pass.
 
 **M4 — End-to-end v0 (2027-04-18) · MCORE-19**
-Deliverables: PRS-T2P, PRS-T3D, PRS-T4N, CUR-HOT, FDR-TAP/TRY/UPC, ELC-TMB released; PRC-RCP v1; TV-1 built unattended, meaning zero touches from cassette load to report **with an operator present** (owner decision 37); no unattended chemistry before the M5 safety sign-off (SAF-HAZ). Evidence: run record, placement error plot, probe report, cycle time.
+Deliverables: PRS-T2P, PRS-T3D, PRS-T4N, CUR-HOT (cure profile verified), FDR-TAP/TRY/UPC, ELC-TMB released; PRC-RCP v1; TV-1 built unattended, meaning zero touches from cassette load to report **with an operator present** (owner decision 37); no unattended chemistry before the M5 safety sign-off (SAF-HAZ). Evidence: run record, placement error plot, probe report, cycle time.
 
 **M5 — Freeze (2027-05-16) · MCORE-20**
 Deliverables: all units Released; 10 consecutive TV-1 runs at ≥ 80 % net yield; TV-2 demonstrated; SAF-HAZ closed; BOM cost vs SYS-022; tag `v1.0-rc1`.
@@ -968,7 +978,7 @@ Deliverables: tag `v1.0` + release bundle; kit-level beta: ≥ 2 beta sites buil
 
 ### 10.3 Critical path
 Long-lead parts → PRS-OPT + PRS-FST + PRS-CXY → SW-VIS calibration → PRS-DCK → PRS-T1S → PRC-RCP (scribe/etch window) → ARM-INT + SW-ORC → TV-1 unattended (M4) → reliability (M5). Arm delivery and the scribe process window are the two biggest schedule risks; both are started in S01/S02.
-Off the critical path but dated: gate MV (2027-03-07) needs the design (02-design gate, CAD export) of every hardware unit, so the M4 units' designs (PRS-T2P, PRS-T3D, PRS-T4N, CUR-HOT, FDR-TAP/TRY/UPC, ELC-TMB) run in S04–S06 instead of S08; only their build stays in S08. Design work never takes priority over M2 inputs (risk R33).
+Off the critical path but dated: gate MV (2027-03-07) needs the design (02-design gate, CAD export) of every hardware unit, so the M4 units' designs (PRS-T2P, PRS-T3D, PRS-T4N, FDR-TAP/TRY/UPC, ELC-TMB) run in S04–S06 instead of S08; only their build stays in S08. Design work never takes priority over M2 inputs (risk R33).
 
 ---
 
@@ -997,7 +1007,7 @@ MCore/
 │   ├── precision-station/units/{metrology-frame,coarse-xy-stage,fine-stage,vacuum-chuck,microscope,tool-dock,tool-scribe,tool-probe,tool-dispense,tool-nozzle}
 │   ├── arm-station/units/{arm-integration,tool-changer,wafer-end-effector,tool-rack}
 │   ├── wafer-io-station/units/{cassette-load-port,prealigner}
-│   ├── coat-station/units/{spin-coater,bake-hotplate}
+│   ├── coat-station/units/{spin-coater}
 │   ├── wet-station/units/{wet-bench,extraction-containment}
 │   ├── cure-station/units/{cure-hotplate}
 │   └── feeder-station/units/{tape-feeders,die-tray-holder,up-camera}
@@ -1148,8 +1158,9 @@ R11–R33 are in `00-program/risks.md` (PR #1); the three above are the ones tha
 
 | 36 | **Arm stop and development mode (SYS-016):** the arm alone gets a **Cat 1** stop; the front doors stay **locked until the arm is parked**; a **development mode**, selected in the desktop software but enabled only by a **hardware key switch**, lets the arm run with a door open at **≤ 250 mm/s** with a **hold-to-run** enabling button, every use **logged**, and the **wet/chemistry permit never available** in that mode (safety in hardware, ADR-0014). Recorded in ADR-0019 | **Decided 2026-12-14** (owner, SAF-HAZ design review) |
 | 37 | M4 "TV-1 built unattended" = **zero touches with an operator present**; **no unattended chemistry before the M5 safety sign-off** (10.2) | **Decided 2026-12-14** (owner, SAF-HAZ design review) |
+| 38 | **One hotplate:** CUR-HOT (rated 200 °C) does the resist soft bake and the epoxy cure; **CTS-HOT is dropped** (one station less, ≈ 3 kg and $60–130 saved; cure → soft-bake cool-down in the cycle; clean step between epoxy and resist). ADR-0021 | **Decided 2026-12-14** (owner, ARM-INT design review Q5, PR #34) |
 
-Decisions 11–13, 23, 27 and 34 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016; 34: ADR-0017). Decision 35 (CAD conventions, cell assembly) is recorded in ADR-0018. Decision 36 is recorded in ADR-0019 (it relaxes SYS-016's Cat 0 for the arm only).
+Decisions 11–13, 23, 27 and 34 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016; 34: ADR-0017). Decision 35 (CAD conventions, cell assembly) is recorded in ADR-0018. Decision 36 is recorded in ADR-0019 (it relaxes SYS-016's Cat 0 for the arm only). Decision 38 is recorded in ADR-0021.
 
 ---
 

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | **DRAFT** (PGM-REQ, [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)), first draft 2026-12-14. Owner signs with the ELC-PWR 03-review. Needed before the ELC-MCB Rev B schematic (v1.0 task, before M3). |
-| Sides | Source: ELC-PWR ([MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)). Consumers: ELC-MCB ([MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/)), ELC-IOB ([MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/)), ARM-INT ([MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)), FRM-ENC ([MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/)) door switches and guard locks, CTS-HOT / CUR-HOT heater rail, WET valve rail. Firmware: FW-MOT, FW-IO. Software: SW-ORC, SW-UI |
+| Sides | Source: ELC-PWR ([MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)). Consumers: ELC-MCB ([MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/)), ELC-IOB ([MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/)), ARM-INT ([MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)), FRM-ENC ([MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/)) door switches and guard locks, CUR-HOT heater rail (one hotplate, ADR-0021), WET valve rail. Firmware: FW-MOT, FW-IO. Software: SW-ORC, SW-UI |
 | Satisfies | SYS-016, SYS-018; DR-10; ELC-PWR-R02…R05; ELC-MCB-R04; ELC-IOB-R05; FRM-ENC-R02; ARM-INT-R05; SAF-HAZ SF-01…SF-14 |
 | Sources | ELC-MCB `02-design/calcs/revb_power_io.md` §1–3 (PR #33, intake [MCORE-124](https://plane.raybello.com/voltpak/browse/MCORE-124/)); SAF-HAZ `02-design/interlocks.md` §1–2 (PR #37); ADR-0019 (owner decision 36); ARM-INT `02-design/design.md` §6 (PR #34, not merged; Project Manager decision Q6) |
 
@@ -15,7 +15,7 @@ unit's design and comes back here in a PGM-REQ PR.
  AC inlet ─ ELC-PWR ────────────────────────────────────────────────────────────────────────────────
              PSU 24 V/600 W ── K1/K2 (MAIN, Cat 0) ─────── MOTION rail ──► MCB-A, MCB-B (§9.2), spin ESCs
                            └── K5 (MAIN, delayed ≤ 0.5 s, Cat 1) ── ARM rail ──► B601-DM (§9.5)
-             PSU 24 V/500 W ── MAIN ───────────────────── HEATER rail ──► CTS-HOT, CUR-HOT SSRs (also off on WET PERMIT loss)
+             PSU 24 V/500 W ── MAIN ───────────────────── HEATER rail ──► CUR-HOT SSR (one hotplate, ADR-0021; also off on WET PERMIT loss)
              PSU 12 V/100 W ── K3/K4 (WET PERMIT) ──────── WET valve rail ──► wet valves, pot vent (normally open)
              PSU 5 V / 12 V unswitched ──────────────────── logic, fans, IOB, sensors
              SAFETY-OK (§9.3) ──► MCB-A, MCB-B enable inputs        relay status contacts (§9.6) ──► IOB inputs
@@ -119,5 +119,6 @@ enables the WET valve rail and closes the normally-open pressure-pot vent; its l
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | One hotplate (owner decision 38, ADR-0021): §9.1 heater rail feeds the one CUR-HOT SSR | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §9.2 Rev A row → EA rev A adapter; §9.3 load ≤ 8 mA per consumer, source ≥ 32 mA, STBY effect Rev A ≤ 100 µs / Rev B ≈ 20 µs; §9.4 consumer "on" current ≤ 2 mA (ELC-IOB-R05); open item 09-6. Rev A STBY time updated for R8 fitted (EA PRD D6). From the EA rev A design review (PR #43, [MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)) | agent:claude-elc-mcb ([MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)) |
 | 2026-12-14 | First draft from ELC-MCB revb_power_io (PR #33, [MCORE-124](https://plane.raybello.com/voltpak/browse/MCORE-124/)), SAF-HAZ interlocks (PR #37), ADR-0019 and ARM-INT design §6 (PR #34, PM decision Q6) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

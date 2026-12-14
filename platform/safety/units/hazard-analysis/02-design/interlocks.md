@@ -11,7 +11,7 @@ layers prevent nuisance trips and give the operator messages, and never stand in
                             │   │                      │   K5 (delayed) ── arm supply: Cat 1, off after park (ADR-0019)
  Guard locks, front doors (SF-11): released only when K5 is off (arm parked, unpowered)
  Development-mode key switch (SF-14) ──► opens the WET PERMIT chain; arm limited to 250 mm/s + hold-to-run enabling button
- Door L, Door R (coded, PL d)┼──►│ safety relay #1      ├──────────── heater rail 24 V/480 W  (CTS-HOT, CUR-HOT)
+ Door L, Door R (coded, PL d)┼──►│ safety relay #1      ├──────────── heater rail 24 V/500 W  (CUR-HOT, ADR-0021)
  Wet-side door (coded, PL d) ┤   │ "MAIN" (SF-01..03)   │
  Heat/smoke detector (SF-13) ┘   └──────────────────────┘
                                           │ AND
@@ -49,7 +49,7 @@ S1F1P1 = a, S1F1P2 / S1F2P1 = b, S1F2P2 / S2F1P1 = c, S2F1P2 / S2F2P1 = d, S2F2P
 | SF-05 | extraction airflow lost | airflow / differential-pressure switch in the duct | WET PERMIT | wet valves off, pot vented, heaters off, alarm | ≤ 1 s (switch time constant, UNVERIFIED) | S2 F1 P1 → **c** | WET-EXH, ELC-PWR | SYS-016, WET-EXH-R02, WET-BNC-R07 |
 | SF-06 | liquid in containment | 2 leak sensors (solvent and oxidiser compartments at least) | WET PERMIT | as SF-05 | ≤ 1 s | S2 F1 P1 → **c** | WET-EXH, ELC-IOB | WET-EXH-R03, WET-BNC-R07 |
 | SF-07 | waste bottle full | level sensor per bottle | IOB + SW-ORC | dispense on that stream inhibited; alarm | next step | S1 F1 P1 → **a** | WET-EXH, SW-ORC | WET-EXH-R04, WET-BNC-R07 |
-| SF-08 | heater over-temperature | independent sensor + comparator, plus thermal cutoff device | hardware, per channel | that heater's SSR enable off, latched | ≤ 1 s | S2 F1 P1 → **c** | ELC-IOB, CTS-HOT, CUR-HOT | DR-10, ELC-IOB-R02, CTS-HOT-R03, CUR-HOT-R01 |
+| SF-08 | heater over-temperature | independent sensor + comparator, plus thermal cutoff device | hardware, per channel | that heater's SSR enable off, latched | ≤ 1 s | S2 F1 P1 → **c** | ELC-IOB, CUR-HOT | DR-10, ELC-IOB-R02, CUR-HOT-R01, R06 |
 | SF-09 | chuck vacuum lost / absent | vacuum switch | hardware in ESC enable + FW-IO-R03 | no spin start; spinning → ESC disabled | ≤ 100 ms | S1 F2 P1 → **b** | CTS-SPN, WET-BNC, ELC-IOB | CTS-SPN-R02, FW-IO-R03 |
 | SF-10 | host silent > 2 s | FW-IO watchdog | firmware | heater + valve outputs off | ≤ 2.1 s | S1 F1 P1 → **a** | FW-IO | FW-IO-R04 |
 | SF-11 | open request on a front door while the arm is powered | guard-locking door switch + request button | IOB + SW-ORC + MAIN (lock released by K5 off) | arm parks (Cat 1), arm power off, then door unlocks | park ≤ 5 s (UNVERIFIED) | S1 F2 P2 → **c** | FRM-ENC, ARM-INT, ELC-PWR | SYS-016 v1.2, FRM-ENC-R02, ADR-0019; FMEA M-01, M-03 |

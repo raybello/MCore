@@ -100,8 +100,9 @@ SYS-018 is ≤ 1.5 kW peak AC (owner decision 11). The ELC-PWR-R02 rails sum to 
 90 % efficiency. With the compressor off the cell (ADR-0017), the AC loads are the PC 30 W, the vacuum pump 150 W,
 the extraction fan 60 W and the FFU 60 W (300 W; PR #1 C8 assumptions). The plausible simultaneous peak is
 **1156 W, margin 344 W** to 1.5 kW (was 1456 W, margin 44 W, with a 300 W compressor); all rails at nameplate plus
-all AC loads would be 1689 W, so load management stays: no simultaneous full-power heat-up of CTS-HOT and CUR-HOT
-(≤ 500 W combined), interleaved heater PWM, and arm/motion peaks not coincident with heater ramps (ELC-PWR-R06).
+all AC loads would be 1689 W, so load management stays: interleaved heater PWM and arm/motion peaks not coincident
+with heater ramps (ELC-PWR-R06). With one hotplate (ADR-0021: CUR-HOT ≤ 250 W) the plausible peak is **878 W**
+(margin 622 W; ADR-0021 H6) and the two-hotplate rule falls away; the 500 W heater rail keeps 250 W reserve.
 The rule is enforced by SW-ORC and checked by an ELC-PWR measurement at M3. Calc:
 `00-program/requirements/calcs/plan_v1_1_calcs.py` D3.
 
@@ -125,6 +126,7 @@ The rule is enforced by SW-ORC and checked by an ELC-PWR measurement at M3. Calc
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | One hotplate (owner decision 38, ADR-0021): §7.6 one 250 W hotplate: plausible peak 1156 → 878 W, the two-hotplate heat-up rule removed | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §7.5 wet pressure pot: regulator ≤ 0.5 bar(g), relief valve ≤ 0.7 bar(g), normally-open vent on WET PERMIT (SF-12); lockable inlet shut-off as the air isolation point; V10 EBR solvent PGMEA-based; FRM-BAS under-deck air zone (SAF-HAZ and FRM-BAS 03-review, Project Manager decisions) | agent:claude-saf-haz ([MCORE-60](https://plane.raybello.com/voltpak/browse/MCORE-60/)) |
 | 2026-12-14 | §7.6 power budget at 1.5 kW without the compressor (D3: peak 1156 W, margin 344 W); §8 peak AC limit 1.2 → 1.5 kW (SYS-018 v1.1) | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-14 | §7.1 compressed air 5.0 bar(g) at the cell inlet (decision 15 applied), compressor off the cell, site supply; §7.5 air path, on-board inlet shut-off, 5 µm filter and S2; §8 verification; 07-1 closed (owner decision 34, ADR-0017) | agent:claude-pgm-req (MCORE-61) |

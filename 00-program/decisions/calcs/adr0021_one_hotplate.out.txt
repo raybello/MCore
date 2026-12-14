@@ -1,0 +1,42 @@
+
+## H1 Plate thermal mass (CUR-HOT-R01, was CTS-HOT-R01)
+  plate mass                                                          0.729 kg     
+  plate heat capacity                                                   653 J/K    
+  effective heat capacity (x1.2, ASSUMPTION)                            784 J/K    
+
+## H2 Cooling time constant set by CUR-HOT-R04 (fan-assisted)
+  tau that just meets R04 (150 -> 60 °C in 10 min)                      471 s      lumped, exponential; the fan must give tau <= this
+  tau fan off (h = 10 W/m2K on top + edges, ASSUMPTION)                2639 s      for comparison: fan is required
+
+## H3 Cure -> soft-bake changeover (one plate)
+  cool 150 -> 115 °C with the fan at the R04 tau                        155 s      = 2.6 min
+  same with the fan off                                                 867 s      = 14.4 min
+  settle to ±0.5 °C (ASSUMPTION)                                        120 s      
+  clean step: lid-open purge after the cure (R09)                       120 s      
+  cure end -> plate ready for soft bake                                 395 s      = 6.6 min
+
+## H4 Soft-bake -> cure changeover
+  heat 115 -> 150 °C at 250 W, no losses                                110 s      = 1.8 min
+  cold start 25 -> 115 °C at 250 W, no losses (R07 <= 8 min)            282 s      = 4.7 min, PASS
+
+## H5 Effect on SYS-010 (TV-1 cycle <= 8 h)
+  worst case per wafer, plate on the critical path                      8.4 min    = 1.8 % of 8 h (only when wafer N+1 waits for the plate)
+  single-wafer flow (cool-down runs during unload/load/prealign/coat)          0 min    no added time
+
+## H6 Power, mass and cost saved
+  plausible peak AC, two hotplates (D3)                                1156 W      
+  plausible peak AC, one hotplate                                       878 W      margin 622 W to 1.5 kW
+  CTS zone budget, coater + hotplate (ICD-01)                           8.0 kg     
+  CTS zone budget, coater only                                          5.0 kg     mass saved 3.0 kg (ASSUMPTION)
+  6061 plate stock 150x150x12                                         15-30 USD    ALLOWANCE
+  2 x 24 V cartridge heaters                                          15-30 USD    ALLOWANCE
+  PT100 + thermal cutoff                                              12-25 USD    ALLOWANCE
+  SSR + wiring                                                        10-25 USD    ALLOWANCE
+  printed housing, PEEK standoffs, insulation                          8-20 USD    ALLOWANCE
+  cost saved (one hotplate fewer)                                    60-130 USD    ALLOWANCE, UNVERIFIED
+  plan.md 9 'Coat + wet + cure' 900-1600 becomes                   840-1470 USD    
+
+## H7 Solvent from a soft bake on the lidded plate (CUR-HOT-R03)
+  PGMEA left in an as-spun 1.3 µm film (ASSUMPTION 20 %)               2.25 mg     
+  mean concentration if all of it stays under a closed lid            0.048 % v/v  = 3.2 % of LEL; still: lid raised or purge on for soft bake (R03)
+  heater cutoff 215 °C vs PGMEA AIT 315 °C (SAF-HAZ calc 4)             100 K      PASS (>= 100 K)

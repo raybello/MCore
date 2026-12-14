@@ -10,12 +10,12 @@ v1.1 baseline before ADR-0017: 159.7–198.9 kg (`mass_reduction_study.md`).
 
 | Check | Low (kg) | High (kg) | Limit (kg) | Verdict |
 |---|---|---|---|---|
-| **Cell total vs SYS-024** | **147.9** | **163.0** | 170 | **PASS** (low within; margin +22.1 / +7.0) |
+| **Cell total vs SYS-024** | **144.9** | **160.0** | 170 | **PASS** (low within; margin +25.1 / +10.0) |
 | PRS-MFR vs PRS-MFR-R07 | 28.83 | 28.83 | 30 | **PASS** |
 | FRM-BAS vs FRM-BAS-R12 | 32.2 | 32.2 | 34 | **PASS** |
 | Loaded PRS station on the deck (PRS-MFR + CXY + FST + CHK + OPT + DCK) vs ICD-01 §1.3 | 34.15 | 34.56 | 35 | **PASS** |
 | Loaded PRS station on the deck vs FRM-BAS R10 limit (C4b) | 34.15 | 34.56 | 35.1 | **PASS** |
-| of which DESIGN lines | 64.9 | 64.9 | | 40 % of the high total |
+| of which DESIGN lines | 64.9 | 64.9 | | 41 % of the high total |
 
 PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loaded station is checked against ICD-01 §1.3 (≤ 35 kg) and the FRM-BAS C4b deck limit (35.1 kg).
 
@@ -38,9 +38,9 @@ PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loade
 | ARM-WEE | wafer end effector (a tool) | 0.25 | 0.25 | ESTIMATE | ≤ 250 g incl. tool plate (ICD-02 §2.3, ICD-04) |
 | ARM-RCK | tool rack | 4.00 | 4.00 | ESTIMATE | ICD-01 §1.3 RCK zone ≤ 4 kg (proposed allocation) |
 | WIO-CAS/WIO-PAL | cassette load port + prealigner | 5.00 | 5.00 | ESTIMATE | ICD-01 §1.3 WIO zone ≤ 5 kg |
-| CTS-SPN/CTS-HOT | spin coater + bake hotplate | 8.00 | 8.00 | ESTIMATE | ICD-01 §1.3 CTS zone ≤ 8 kg |
+| CTS-SPN | spin coater (no hotplate since ADR-0021) | 5.00 | 5.00 | ESTIMATE | ICD-01 §1.3 CTS zone ≤ 5 kg (was 8 kg with the bake hotplate; ADR-0021 H6) |
 | WET-BNC | wet bench: spin processor, bowl, valves, pressure pot, empty bottles | 12.00 | 12.00 | ESTIMATE | ICD-01 §1.3 WET zone ≤ 12 kg |
-| CUR-HOT | cure hotplate | 5.00 | 5.00 | ESTIMATE | ICD-01 §1.3 CUR zone ≤ 5 kg |
+| CUR-HOT | hotplate, soft bake + cure (ADR-0021) | 5.00 | 5.00 | ESTIMATE | ICD-01 §1.3 CUR zone ≤ 5 kg |
 | FDR-TAP/TRY/UPC | 6 feeders, tray holder, up-camera | 6.00 | 6.00 | ESTIMATE | ICD-01 §1.3 FDR zone ≤ 6 kg |
 | FRM-ENC | panels and doors: 4 mm solid PC on the doors and wet-door window (1.21 m²), 6 mm two-wall PC elsewhere (2.93 m²), flutes sealed | 9.93 | 9.93 | ESTIMATE | FRM-ENC-R01 v1.2 (ADR-0017, study ENC-2): 4 mm × 1200 kg/m³, two-wall 1.3 kg/m² (M-1), window 0.3 m² (M-3), sealing 0.3 kg (M-4); UNVERIFIED |
 | FRM-ENC | 2020 cage, 14 m | 7.00 | 8.40 | ESTIMATE | PGM-BOM allowances.md A9 length × 0.50 kg/m (Misumi HFS5-2020); high +20 % for brackets and fasteners |
@@ -55,16 +55,16 @@ PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loade
 | Utilities (ICD-07, under deck) | vacuum pump, inlet shut-off, 5 µm filter, 1 L buffer, manifolds, valves (compressor off the cell) | 3.00 | 6.00 | ESTIMATE | allowance A-8 less the 3–7 kg compressor (ADR-0017, study UTL-1); ICD-07 §7.5 v1.2 |
 | Cell wiring | cables, tubing, fittings, cable ducts across the cell | 2.00 | 5.00 | ESTIMATE | allowance A-9 |
 | FW-*, SW-*, PRC-*, SAF-HAZ, PGM-* | no hardware | 0.00 | 0.00 | DESIGN | units without physical parts |
-| **Total** | | **147.9** | **163.0** | | |
+| **Total** | | **144.9** | **160.0** | | |
 
 ## Largest contributors (high)
 
-* PRS station (loaded): 34.6 kg (21 %)
+* PRS station (loaded): 34.6 kg (22 %)
 * FRM-BAS: 32.2 kg (20 %)
 * FRM-ENC: 23.8 kg (15 %)
-* WET-BNC: 12.0 kg (7 %)
-* CTS-SPN: 8.0 kg (5 %)
+* WET-BNC: 12.0 kg (8 %)
 * WET-EXH: 7.0 kg (4 %)
+* FDR-TAP: 6.0 kg (4 %)
 
 ## Allowances (UNVERIFIED; each is replaced when the owning unit passes 02-design)
 
@@ -83,6 +83,6 @@ PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loade
 * PRS-MFR: design rev. B gives 28.83 kg (v1.1 baseline 24.97–26.67 kg). ADR-0017 item MFR-1 (stage base plate removed) is in that figure; the rest of the change is the 12 × 12 × 2 in granite, the raised bridge and the 1.75 × 4 in columns the f1 requirement needs (PRS-MFR design.md 0).
 * ADR-0017 (scenario (c)) is applied in full. BAS-2 is applied by the FRM-BAS 03-review: corner brackets are the bent 5052 part FRM-BAS-P07 at 23.0 g (≤ 25 g), with their M6 fasteners now booked as a separate line; the FRM-BAS line above reads the result (C3), with the Elesa feet replacing the 0.15 kg foot estimate. Plane: [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) (FRM-BAS). MFR-1 is applied by PRS-MFR design rev. B (Plane: [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)).
 * Zone budgets (WIO, CTS, WET, CUR, RCK, FDR) are the ICD-01 §1.3 proposals, used as the mass each station may reach. Reduction options and scenarios: `mass_reduction_study.md` (gap G-19).
-* The six station-zone lines are ICD-01 budgets (the most each station may weigh), not designs; they total 40 kg, so 25 % of the high total rests on stations that have no design yet; the 7.0 kg margin equals 18 % of their budgets.
+* The six station-zone lines are ICD-01 budgets (the most each station may weigh), not designs; they total 37 kg, so 23 % of the high total rests on stations that have no design yet; the 10.0 kg margin equals 27 % of their budgets.
 * Liquids are excluded (SYS-024: empty bottles). Tools are counted once, wherever they are stored.
 * Sources (external): Misumi HFS5-2020 0.50 kg/m, https://uk.misumi-ec.com/vona2/detail/110302683920 ; reBot B601-DM ≈ 4.7 kg, https://www.seeedstudio.com/reBot-Arm-B601-DM-Bundle.html .

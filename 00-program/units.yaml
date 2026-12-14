@@ -29,12 +29,12 @@ units:
   - {id: WIO-PAL, plane: MCORE-37, kind: hardware,    gate: M3, path: stations/wafer-io-station/units/prealigner,           name: "Wafer prealigner"}
   # ---------------- Coat (MCORE-4) ----------------
   - {id: CTS-SPN, plane: MCORE-38, kind: hardware,    gate: M2, path: stations/coat-station/units/spin-coater,              name: "Spin coater"}
-  - {id: CTS-HOT, plane: MCORE-39, kind: hardware,    gate: M2, path: stations/coat-station/units/bake-hotplate,            name: "Soft-bake hotplate"}
+  # CTS-HOT (MCORE-39) dropped 2026-12-14: one hotplate, CUR-HOT does soft bake and cure (ADR-0021)
   # ---------------- Wet (MCORE-5) ----------------
   - {id: WET-BNC, plane: MCORE-40, kind: hardware,    gate: M3, path: stations/wet-station/units/wet-bench,                 name: "Spin-etch processor"}
   - {id: WET-EXH, plane: MCORE-41, kind: hardware,    gate: M2, path: stations/wet-station/units/extraction-containment,    name: "Extraction and containment"}
   # ---------------- Cure (MCORE-6) ----------------
-  - {id: CUR-HOT, plane: MCORE-42, kind: hardware,    gate: M4, path: stations/cure-station/units/cure-hotplate,            name: "Cure hotplate"}
+  - {id: CUR-HOT, plane: MCORE-42, kind: hardware,    gate: M2, path: stations/cure-station/units/cure-hotplate,            name: "Hotplate (soft bake + cure)"}
   # ---------------- Feeder (MCORE-7) ----------------
   - {id: FDR-TAP, plane: MCORE-43, kind: hardware,    gate: M4, path: stations/feeder-station/units/tape-feeders,           name: "Tape feeders"}
   - {id: FDR-TRY, plane: MCORE-44, kind: hardware,    gate: M4, path: stations/feeder-station/units/die-tray-holder,        name: "Die / waffle tray holder"}

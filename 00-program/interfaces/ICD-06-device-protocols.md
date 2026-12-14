@@ -85,9 +85,9 @@ carry an integer `id`. The device answers each `id` exactly once.
 
 ```jsonc
 // request
-{"id": 42, "op": "get",    "path": "heater/0/temp_c"}
-{"id": 43, "op": "set",    "path": "heater/0/setpoint_c", "value": 115.0}
-{"id": 44, "op": "run",    "path": "heater/0/profile", "args": {"steps": [[115, 60, 90]]}}   // [°C, s ramp, s soak]
+{"id": 42, "op": "get",    "path": "heater/1/temp_c"}
+{"id": 43, "op": "set",    "path": "heater/1/setpoint_c", "value": 115.0}
+{"id": 44, "op": "run",    "path": "heater/1/profile", "args": {"steps": [[115, 60, 90]]}}   // [°C, s ramp, s soak]
 {"id": 45, "op": "stream", "path": "spin/0/rpm", "rate_hz": 10}
 {"id": 46, "op": "stop",   "path": "spin/0/rpm"}
 {"id": 47, "op": "ping"}                                    // heartbeat
@@ -109,7 +109,7 @@ carry an integer `id`. The device answers each `id` exactly once.
 **IOB resource tree (ELC-IOB-R02…R06; counts per ELC-IOB, see ICD-07 for the count conflict):**
 | Path | Ops | Notes |
 |---|---|---|
-| `heater/{0..2}/setpoint_c, temp_c, state, profile, autotune` | get/set/run/stream | 0 = CTS-HOT, 1 = CUR-HOT, 2 = spare; software limit below the HW cutoff (FW-IO-R02) |
+| `heater/{0..2}/setpoint_c, temp_c, state, profile, autotune` | get/set/run/stream | 0 = spare (was CTS-HOT, dropped by ADR-0021; index kept so firmware paths do not move), 1 = CUR-HOT (soft bake and cure), 2 = spare; software limit below the HW cutoff (FW-IO-R02) |
 | `spin/{0..1}/rpm_set, rpm, ramp_rpm_s, state` | get/set/run/stream | 0 = CTS-SPN, 1 = WET-BNC; refuses with `E_NOVAC` (FW-IO-R03) |
 | `valve/{0..N}/on, pulse_ms` | get/set/run | the valve map is maintained in ICD-07 §7.5 |
 | `ain/{0..M}/kpa` | get/stream | pressure/vacuum sensors |
@@ -197,6 +197,7 @@ Run record (SYS-019): SQLite `runs.db` (run, step, setpoint, measurement, image 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | One hotplate (owner decision 38, ADR-0021): §6.3 heater/0 spare (was CTS-HOT), heater/1 = CUR-HOT for soft bake and cure; examples use heater/1 | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §6.3 `led/scope/current_a` (PRS-OPT LED on an LDD-1000HS, analog DIM from IOB); §6.2 fault 50 VM sensing on ELC-MCB Rev B | agent:claude-prs-opt / agent:claude-elc-mcb ([MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/), [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/)), PM under owner delegation |
 | 2026-12-13 | First full draft: links, upstream G-code set, additions, JSON-lines schema, REST API | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-13 | §6.2 MCore additions fixed as M100–M128 (FW-MOT design, owner decision Q3); feed units; `!F` timing "queued ≤ 1 ms, at host ≤ 2 ms"; fault codes; Rev A enable adapter; 06-1 closed | agent:claude-fw-mot (MCORE-52) |

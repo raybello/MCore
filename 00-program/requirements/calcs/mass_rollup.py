@@ -188,6 +188,18 @@ for (u, pre), (item, lo_, hi_, kind_, src) in DECISION.items():
     if len(hit) != 1:
         sys.exit(f"mass_rollup: decision line {u!r} / {pre!r} matched {len(hit)} lines; update the key")
     hit[0].update(low=lo_, high=hi_, kind=kind_, source=src, **({"item": item} if item else {}))
+# Owner decision 38 (2026-12-14), ADR-0021: one hotplate. CUR-HOT does soft bake and cure; CTS-HOT dropped, so the
+# CTS zone holds the spin coater only (ICD-01 §1.3: 8 -> 5 kg; ADR-0021 H6, hotplate share 3 kg ASSUMPTION).
+for (u, pre), (unit_, item, lo_, hi_, src) in {
+    ("CTS-SPN/CTS-HOT", "spin coater"): ("CTS-SPN", "spin coater (no hotplate since ADR-0021)", 5.0, 5.0,
+                                         "ICD-01 §1.3 CTS zone ≤ 5 kg (was 8 kg with the bake hotplate; ADR-0021 H6)"),
+    ("CUR-HOT", "cure hotplate"): ("CUR-HOT", "hotplate, soft bake + cure (ADR-0021)", 5.0, 5.0,
+                                   "ICD-01 §1.3 CUR zone ≤ 5 kg"),
+}.items():
+    hit = [l for l in LINES if l["unit"] == u and l["item"].startswith(pre)]
+    if len(hit) != 1:
+        sys.exit(f"mass_rollup: ADR-0021 line {u!r} / {pre!r} matched {len(hit)} lines; update the key")
+    hit[0].update(unit=unit_, item=item, low=lo_, high=hi_, source=src)
 # PRS-MFR design rev. B (plan v1.2; MFR-1 applied: MFR-107 deleted, raised bridge, 12 x 12 x 2 in granite).
 mfr_unit = grab(MFR, r"PRS-MFR unit total\*\* \| \*\*([\d.]+)\*\*")
 mfr_line = next(l for l in LINES if l["unit"] == "PRS-MFR")

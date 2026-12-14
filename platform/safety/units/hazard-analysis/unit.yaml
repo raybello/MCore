@@ -16,7 +16,6 @@ depends_on:
 - WET-BNC
 - WET-EXH
 - CTS-SPN
-- CTS-HOT
 - CUR-HOT
 - ARM-INT
 - PRC-RCP

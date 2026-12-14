@@ -32,7 +32,7 @@ CELL_MM = (1000, 850, 1100)          # plan.md SYS-001 footprint 850 x 1000, hei
 WET_ZONE_MM = (330, 300)             # plan.md 3.1 WET x 0-330, y 550-850
 EXTRACT_M3H = 120.0                  # plan.md WET-EXH-R02 >= 120 m3/h
 FACE_VEL_MS = 0.4                    # plan.md WET-EXH-R01 >= 0.4 m/s, used as air speed over a spill pool
-HEATER_CUTOFFS_C = {"CTS-HOT": 180.0, "CUR-HOT": 215.0}   # plan.md CTS-HOT-R03; CUR-HOT-R01 v1.2 row 15 (was 220 C)
+HEATER_CUTOFFS_C = {"CUR-HOT": 215.0}   # CUR-HOT-R01 v1.2 row 15 (was 220 C); one hotplate since ADR-0021 (CTS-HOT 180 C dropped)
 CUR_HOT_OLD_CUTOFF_C = 220.0         # plan.md v1.1 CUR-HOT-R01, changed at the SAF-HAZ review (2026-12-14)
 
 # ---------------------------------------------------------------- pressure and handling inputs (SAF-HAZ review)
