@@ -1,9 +1,15 @@
 ---
 gate: 02-design
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed
+approved_by: agent:claude-sw-vis
+date: 2026-12-13
+evidence:
+  - platform/software/units/vision/02-design/design.md  # every R01-R14 addressed, architecture, interfaces, test strategy, M1 evidence plan
+  - platform/software/units/vision/02-design/calcs/vis_calcs.py
+  - platform/software/units/vision/02-design/calcs/vis_calcs_results.md  # tracking, calibration, registration (G-04), autofocus, metrology budgets
+  - platform/software/units/vision/02-design/skeleton/src/mcore_vision/  # code skeleton
+  - platform/software/units/vision/02-design/skeleton/tests/  # 45 tests on synthetic images, 99 % coverage
+  - platform/software/units/vision/02-design/bom.csv  # no parts (software unit; camera and micrometer belong to PRS-OPT / PRS-CXY)
 ---
 # Gate 02-design · SW-VIS
 

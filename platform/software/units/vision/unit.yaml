@@ -3,7 +3,14 @@ name: Vision and metrology
 plane: MCORE-55
 kind: code
 gate: M1
-stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+stage: build
+owner: agent:claude-sw-vis
+depends_on:
+- PRS-OPT
+- PRS-FST
+- PRS-CXY
+- PRS-CHK
+- FW-MOT
+- SW-ORC
+fab_routes:
+- cots
