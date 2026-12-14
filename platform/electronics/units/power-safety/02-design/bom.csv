@@ -1,0 +1,33 @@
+part_id,name,qty,fab_route,material,size_x_mm,size_y_mm,size_z_mm,supplier,part_number,unit_cost_usd,lead_time_days,notes
+ELC-PWR-P01,"Power enclosure tray: floor + 4 walls bent from one blank, 1.0 mm, inlet/fan/outlet/gland cut-outs, louvres left wall, PE stud hole",1,sendcutsend,5052,685,560,1.0,SendCutSend,cad/export/ELC-PWR.step:pwr_enc_tray,55.00,7,"Flat blank 455+2x115 by 330+2x115 (folded box 455 x 330 x 114). ESTIMATE price. DXF from the STEP in 04-build"
+ELC-PWR-P02,"Power enclosure lid, 1.0 mm, 4 x M4 captive studs to the tray flanges",1,sendcutsend,5052,455,330,1.0,SendCutSend,pwr_enc_lid,20.00,7,"ESTIMATE"
+ELC-PWR-P03,"Earthed barrier AC | SELV, 1.0 mm, 3 grommet holes for PSU AC leads, perforated top band for airflow",1,sendcutsend,5052,328,113,1.0,SendCutSend,pwr_enc_barrier,10.00,7,"bent 10 mm foot flange; ESTIMATE"
+ELC-PWR-P04,"Operator panel box (SELV only): face with 1 x 22.5 mm + 5 x 22.5 mm holes for the e-stop and the 22 mm devices, side M12 socket, rear cable gland",1,print-ad5m,PETG,165,70,100,owner,op_box,4.00,1,"SELV only (24 V), so a printed box is allowed (61010-1 needs no fire enclosure for SELV limited-energy circuits: UNVERIFIED, F44 1 A limits the energy)"
+ELC-PWR-P05,"Enabling-device cradle on the operator panel",1,print-ad5m,PETG,160,36,53,owner,op_cradle_enable,1.00,1,
+ELC-PWR-P06,"Wet-side e-stop box, 40 deep, yellow",1,print-ad5m,PETG,38,60,70,owner,es2_box,1.00,1,"mounted by FRM-ENC in the left cage band x 0-40 (allocation)"
+ELC-PWR-C01,"C20 inlet with line filter, 2-pole switch and 16 A thermal circuit breaker",1,cots,any,64,80,60,Schurter / Digi-Key,EF12.2078.2110.01 (or EF12 C20 variant in stock),60.00,14,"16 A C20, filter, switch, breaker per Digi-Key listing; breaker rating, leakage and outline UNVERIFIED (R01)"
+ELC-PWR-C02,"PSU 24 V 27 A 648 W, active PFC (motion + arm rail PS1)",1,cots,any,218,105,63.5,Mean Well,HRP-600-24,130.00,14,"85-264 VAC, PF > 0.99 at 115 V; size and price UNVERIFIED (R02)"
+ELC-PWR-C03,"PSU 24 V 27 A 648 W, active PFC (heater rail PS2)",1,cots,any,218,105,63.5,Mean Well,HRP-600-24,130.00,14,"same part as C02 (one spare type)"
+ELC-PWR-C04,"DIN PSU 24 V 6.25 A 150 W (control rail PS3, unswitched)",1,cots,any,105,90,54.5,Mean Well,HDR-150-24,35.00,14,"UNVERIFIED size; feeds the safety controller, coils, SAFETY-OK, sensors, 24 V valves"
+ELC-PWR-C05,"DIN PSU 12 V 12.5 A 150 W (PS4: PC, fans)",1,cots,any,105,90,54.5,Mean Well,HDR-150-12,35.00,14,"R02 12 V >= 100 W"
+ELC-PWR-C06,"DIN PSU 5 V 10 A 50 W (PS5: logic)",1,cots,any,40,90,100,Mean Well,MDR-60-5,25.00,14,"R02 5 V 50 W"
+ELC-PWR-C07,"Configurable safety controller (A1), 20 inputs, 4 safety semiconductor outputs, PL e, with configurator licence",1,cots,any,45,101,120,Pilz,PNOZ m B0 772100 (bundle 772714),760.00,21,"Pilz e-shop bundle EUR 712.19 (search 2026-12-14); response time, output current and PFHd UNVERIFIED; owner decision Q1 (cost)"
+ELC-PWR-C08,"Contactor 3-pole 24 V DC coil with integrated NC mirror contact, + varistor + front aux 2NO+2NC (K1 K2 K5A K5B K6 K7)",6,cots,any,45,113,57.5,Siemens,3RT2016-1BB42 + 3RT2916-1BD00 + 3RH2911-1HA22,75.00,14,"Main poles in series for DC-1 at 24 V; opening 7-13 ms at DC (Siemens DE data sheet via search); DC-1 rating UNVERIFIED"
+ELC-PWR-C09,"Force-guided relay 24 V DC, 2NO+2NC, DIN (K3 K4 WET PERMIT valve rail)",2,cots,any,22.5,80,75,Finder,7S.24.9.024.5220 class,40.00,14,"UNVERIFIED pn"
+ELC-PWR-C12,"E-stop 40 mm red mushroom, yellow collar, 2 NC positive opening + 1 NO aux (S1 front, S2 wet side)",2,cots,any,40,40,70,IDEC / Schneider,XA1E or XB5AS8445 class,45.00,7,"ISO 13850; UNVERIFIED pn"
+ELC-PWR-C13,"Key selector 2 positions AUTO/DEV, key removable in AUTO only, 2 NO + 1 NC + 1 NO (S10)",1,cots,any,30,30,60,IDEC / Schneider,HW1K / XB5AG class,70.00,7,"R07; UNVERIFIED pn"
+ELC-PWR-C14,"3-position enabling device, 2 enable channels + 1 monitor, 3 m cable with M12 8-pin plug (S11)",1,cots,any,160,36,45,IDEC,HE2B-M2 class,150.00,14,"R07, ISO 10218-1 enabling device; UNVERIFIED pn"
+ELC-PWR-C15,"Panel M12 8-pin socket for S11 (X10)",1,cots,any,18,18,30,Phoenix Contact,SACC-DSI-M12FS-8CON class,15.00,7,
+ELC-PWR-C16,"22 mm pushbuttons and lamps: RESET MAIN, RESET WET (blue illuminated), DOOR REQUEST, SAFETY OK lamp (green)",4,cots,any,30,30,50,IDEC / Schneider,XB5 class,18.00,7,
+ELC-PWR-C17,"5 x 20 mm DIN fuse holders 250 V + time-lag fuses 10/10/6.3/4/2 A (F1-F5)",5,cots,any,17.5,34,60,Littelfuse / Bussmann,215-series fuses + DIN holder,8.00,7,"IEC 60127-2/5"
+ELC-PWR-C18,"ATO fuse block 12-way with ground bus + ATO fuses per calc B (F11-F60)",2,cots,any,120,45,40,Blue Sea / Bussmann,5026 class,35.00,7,
+ELC-PWR-C19,"IEC C13 panel outlet, snap-in (XS1 vacuum pump, XS2 FFU)",2,cots,any,30,30,30,Schurter,4710 class,6.00,7,
+ELC-PWR-C20,"DIN terminal blocks, PE terminals, end clamps, TS35 rails, ducts, M20 glands x 7, labels",1,cots,any,300,100,50,Phoenix Contact / any,UT 2.5 class,80.00,7,
+ELC-PWR-C21,"Fan 60 x 60 x 25, 24 V, with guard and filter (M1, M2)",2,cots,any,60,60,25,Sunon / Delta,60 mm 24 V class,15.00,7,"25 m³/h free air UNVERIFIED"
+ELC-PWR-C22,"Bulk capacitor 4700 µF 35 V (C1), 10 Ω 25 W Al-housed bleeder (R1), 4 x 50 mA PTC (SAFETY-OK branches)",1,cots,any,30,30,60,any,MF-R005 PTC class,25.00,7,
+ELC-PWR-C23,"Enclosure thermostat NC 55 °C to the IOB (B1)",1,cots,any,20,12,5,any,KSD class,5.00,7,
+ELC-PWR-C24,"SF-13 B13 photoelectric smoke detector, 4-wire 24 V, Form C alarm relay (channel 1 of SF-13)",1,cots,any,110,110,55,System Sensor,4WT-B class (photoelectric only),60.00,14,"mounting by FRM-ENC under the roof at (150, 330); NC side to I6, NO side to the IOB; rating and MTBF UNVERIFIED (MTTFd 50 y ASSUMPTION, calc I)"
+ELC-PWR-C27,"SF-13 B18 heat detector, fixed 57 °C + rate-of-rise, mechanical NC contact (channel 2 of SF-13, diverse principle; PM decision Q3)",1,cots,any,85,85,45,System Sensor / Kidde,5600-series class (NC variant),30.00,14,"mounting by FRM-ENC under the roof at (125, 465), over the CUR hotplate; contact to I20 (EF 8DI); pn UNVERIFIED"
+ELC-PWR-C28,"Safety controller input expansion, 8 safety inputs (SF-13 channel 2 + 7 spare), side bus to A1",1,cots,any,22.5,101,120,Pilz,PNOZ m EF 8DI class,300.00,21,"price ESTIMATE, UNVERIFIED; PM decision Q3"
+ELC-PWR-C25,"Wire (AWG 18-10 per calc B, 2.5 mm² PE, 4 mm² bond straps), ferrules, Phoenix MSTB/MC pluggable connectors per design.md §8",1,cots,any,0,0,0,any,-,80.00,7,
+ELC-PWR-C26,"Rubber feet 20 x 3 mm",4,cots,any,20,20,3,any,-,0.50,7,

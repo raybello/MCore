@@ -7,6 +7,7 @@ Category ranges are plan.md section 9 (estimate). SYS-022 = one cell, excl. labo
 from __future__ import annotations
 
 import csv
+import re
 from pathlib import Path
 
 BOM = Path(__file__).resolve().parent.parent / "master-bom.csv"
@@ -21,7 +22,7 @@ SEC9 = {
     # wet extraction fan is site-supplied (ADR-0022): not in the product cell; the $89.99 prototype fan is a program cost.
     "Feeders + up-camera": (350, 700),
     "Frame + enclosure": (900, 1600),
-    "Electronics": (1000, 1800),
+    "Electronics": None,  # set below: ELC-PWR design + the rest (was (1000, 1800); owner decision Q1, MCORE-48)
     "Utilities": None,  # set from UTILITIES below (allowances.md A11); was (300, 600) with the compressor
     "Consumables (MVP program)": (1200, 2500),
 }
@@ -51,6 +52,23 @@ UTILITIES = {
 UTIL_LO = sum(v[0] for v in UTILITIES.values())
 UTIL_HI = sum(v[1] for v in UTILITIES.values())
 SEC9["Utilities"] = (round(UTIL_LO), round(UTIL_HI))
+# Electronics (owner decision Q1 on the ELC-PWR design review, PR #54, MCORE-48, 2026-12-14): the ELC-PWR design
+# estimate replaces its share of the old $1,000-1,800 range. ELC-PWR is read from its calc M; the rest of the line is an
+# allowance (ALLOWANCE, UNVERIFIED: no listings read for these rows here).
+PWR_OUT = BOM.parents[2] / "platform/electronics/units/power-safety/02-design/calcs/pwr_calcs_output.txt"
+_m = re.search(r"ELC-PWR total \(ESTIMATE\)\s+([\d.]+) USD", PWR_OUT.read_text())
+if not _m:
+    raise SystemExit(f"rollup: ELC-PWR total not found in {PWR_OUT}; update the parser")
+ELC_PWR_USD = float(_m.group(1))
+ELECTRONICS_REST = {
+    "Cell PC, N100-class mini PC (12 V input)": (150.0, 250.0),
+    "ELC-IOB + ELC-TMB PCBs x 2 builds (JLCPCB PCBA)": (200.0, 500.0),
+    "Powered USB3 hubs": (40.0, 80.0),
+    "Cell cabling, connectors, ducts outside the power enclosure": (100.0, 200.0),
+}
+EL_LO = ELC_PWR_USD + sum(v[0] for v in ELECTRONICS_REST.values())
+EL_HI = ELC_PWR_USD + sum(v[1] for v in ELECTRONICS_REST.values())
+SEC9["Electronics"] = (round(EL_LO), round(EL_HI))
 # Categories whose whole content is one priced long-lead line: projected = that price (no sec. 9 range).
 FULLY_COVERED = {"Arm"}
 
@@ -167,6 +185,14 @@ def main() -> None:
         print(f"| {name} | allowance | {alo:,.2f} – {ahi:,.2f} |")
         print(f"| **Total** | | **{tot + alo:,.2f} – {tot + ahi:,.2f}** |")
         designed_proj[c] = (tot + alo, tot + ahi)
+    print("\n## Electronics (ELC-PWR design + allowance; owner decision Q1, MCORE-48)\n")
+    print("| Item | Low $ | High $ | Basis |")
+    print("|---|---|---|---|")
+    print(f"| ELC-PWR power and safety chain (design estimate) | {ELC_PWR_USD:,.2f} | {ELC_PWR_USD:,.2f} | "
+          f"ELC-PWR 02-design calcs M (bom.csv); first item of the MV cost-down study |")
+    for k, (lo, hi) in ELECTRONICS_REST.items():
+        print(f"| {k} | {lo:,.2f} | {hi:,.2f} | ALLOWANCE, UNVERIFIED |")
+    print(f"| **Total** | **{EL_LO:,.2f}** | **{EL_HI:,.2f}** | was $1,000 - $1,800 (plan.md sec. 9 v1.2) |")
 
     print("\n## Per-category comparison with plan.md section 9\n")
     print("| Category | Sec. 9 low | Sec. 9 high | Priced LL in category | Projected low | Projected high |")

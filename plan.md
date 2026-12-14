@@ -5,7 +5,7 @@
 | Document | `plan.md` (single source of truth for scope, requirements, schedule and workflow) |
 | Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; cell mass cap 170 kg, ADR-0017; visual mock-up gate MV and CAD conventions, ADR-0018; arm integration layout and intake fold-ins; one hotplate, ADR-0021; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
 | Owner | Ray Bello (human approver for every gate) |
-| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–38 (2026-12-13/14), confirmed by the owner's merge of each v1.2 PR (36–37: SAF-HAZ design review; 38: ARM-INT design review, ADR-0021; not yet signed). Rows 17–30 are Project Manager decisions under owner delegation and PGM-REQ fold-ins of intake items, not yet signed |
+| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–39 (2026-12-13/14), confirmed by the owner's merge of each v1.2 PR (36–37: SAF-HAZ design review; 38: ARM-INT design review, ADR-0021; not yet signed). Rows 17–30 are Project Manager decisions under owner delegation and PGM-REQ fold-ins of intake items, not yet signed |
 | Tracking | Plane project **MCORE** — https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/ |
 | Repository | https://github.com/raybello/MCore |
 | Go-to-market date | **2027-06-13** (gate M6), 26 weeks from 2026-12-14 |
@@ -104,6 +104,7 @@ v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (sec
 | 29 | Batch 2 from our own wafers: thermal-oxidation service on 9 of the 10 bare stonylab wafers bought (not bought oxidised wafers), then Cr/Au; 1 wafer stays bare for scribe trials; later bare-wafer purchase for PRS-T1S (need-by 2027-01-25); stonylab price is CAD 45.99 (USD 32.00 at 1.4371, 2026-12-11); section 9 consumables ≈ 4 450 → ≈ 4 300, total ≈ 14 250 – 17 750 | 9, 14 #25 (amends #24) | owner decision 25 (2026-12-14); PGM-BOM (MCORE-62) `00-program/bom/calcs/wafer_batches.py` W0–W5 |
 | 30 | Editorial: metrology row tracking target is 20 nm RMS on means of ≤ 25 frames (as SW-VIS-R02, PRS-OPT-R07); 0.1 µm is the SYS-014 vibration limit, not a tracking target | 1.2 | SW-VIS design review 2026-12-14 (Q1, F1); PGM-REQ (MCORE-61) |
 | 31 | **One hotplate (ADR-0021):** CUR-HOT (rated 200 °C) does the resist soft bake and the epoxy cure; **CTS-HOT dropped** (no arm-reachable spot in the CTS zone, ARM-INT P2). CTS-HOT-R01…R05 DELETED and carried into CUR-HOT-R01, R05–R08; new CUR-HOT-R09 clean step between epoxy and resist; cure → soft-bake changeover ≈ 6.6 min, no added time in a single-wafer flow (H3–H5); CUR-HOT gate M4 → M2 (TV-0 soft bake); CTS zone ≤ 8 → 5 kg; plausible peak AC 1156 → 878 W; ≈ $60–130 saved | 3.1, 3.2, 6.4.2, 6.6.1, ELC-PWR-R02, R06, 9, 10.2, 10.3, 12.1, 14, ICD-01/03/06/07/09, SYS-002/010/013/018, `00-program/units.yaml`, placements | owner decision 38 (ARM-INT Q5, PR #34, [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)) |
+| 32 | **ELC-PWR design accepted for the prototype:** ≈ $2 955 (≈ $2 705 at review + $330 for the second SF-13 detector and the safety-controller input expansion, Project Manager Q3, − $80 for the heater SSR and bimetal that the CUR-HOT design carries) and 9.50 kg; ELC-PWR design-to-mass cap **5 → 10 kg** (ADR-0017 amendment note 1); section 9 "Electronics" **1 000 – 1 800 → 3 445 – 3 985**; projected one cell $13 271 – $15 697 against SYS-022 $12 000 (with the CUR-HOT design-BOM update of PR #53); ELC-PWR first in the gate MV cost-down study | 9, ADR-0017, `00-program/bom/calcs/rollup.py`, `00-program/requirements/calcs/mass_rollup.py`, `00-program/gates/MV.md` | owner decision 39 (ELC-PWR design review Q1, PR #54, [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)) |
 
 ---
 
@@ -891,15 +892,16 @@ Folder `platform/safety/`. Plane epic MCORE-13.
 | Coat + wet + cure | 2 BLDC + ESC, bowls, valves (chem-resistant), bottles, pressure pot, one hotplate (heaters, PT100, ADR-0021), inline fan, duct, trays | 840 – 1 470 (was 900 – 1 600 with two hotplates; ADR-0021 H6). Design BOMs 2026-12-14: CTS-SPN $885 + WET-EXH $844 + CUR-HOT $496 + WET-BNC allowance $210 – 368 = **$2 435 – 2 592** (`cost-rollup.md`) |
 | Feeders + up-camera | feeders × 6, camera + lens, ring light | 350 – 700 |
 | Frame + enclosure | extrusion, deck plates, polycarbonate panels, doors, safety switches, HEPA FFU, feet | 900 – 1 600 |
-| Electronics | PSUs, safety relay, e-stop, 4 PCB designs × 2 builds, PC, USB hubs, cabling | 1 000 – 1 800 |
+| Electronics | ELC-PWR power and safety chain as designed (enclosure, 5 PSUs, safety controller + expansion, 6 contactors, operator panel, 2 SF-13 detectors: $2 955, ELC-PWR calcs M) + PC, ELC-IOB/TMB PCBs × 2 builds, USB hubs, cabling (allowance $490 – 1 030) | 3 445 – 3 985 (owner decision 39; was 1 000 – 1 800) |
 | Utilities | vacuum pump, inlet lockout shut-off, 5 µm filter, supply sensor S2, PRS dispense precision regulator, fittings, tubing (compressor off the cell, ADR-0017: site supplies 5 bar(g) air) | 363 – 891 (PGM-BOM `calcs/allowances.md` A11; was 300 – 600 with the compressor) |
 | Consumables (MVP program) | 10 bare Si wafers (CAD 459.90 = USD 320; 9 become batch 2, 1 kept bare for scribe trials) + batch 2 oxidation and Cr/Au services on 9 of them ($2 780 allowance), resist, etchants, solvents, H20E epoxy, diamond styli, probe needles, parts | ≈ 4 300 (wafers ≈ 3 100 + ≈ 1 200 other; calc W3; replace with the RFQ quotes). Excludes the later purchases of about 28 coated wafers (W4) and of more bare wafers for scribe trials (W5) |
-| **Total, one cell + program consumables** | | **≈ 14 300 – 18 050** (calc D11 cell range + W3) |
+| **Total, one cell + program consumables** | | **≈ 17 545 – 19 970** (`00-program/bom/cost-rollup.md`: design BOMs for coat/wet/cure and ELC-PWR, owner decision 39; was ≈ 14 300 – 18 050 from calc D11 + W3) |
 
 SYS-022 target ≤ $12 000 per cell excluding labour and program consumables. The projection is
-$10 826 – $13 512 (`00-program/bom/cost-rollup.md`, 2026-12-14: "Coat + wet + cure" now from the CTS-SPN, WET-EXH and
-CUR-HOT design BOMs, $2 435 – $2 592 incl. a WET-BNC allowance, instead of the $840 – $1 470 estimate; CUR-HOT design review
-Q8), so the target is at risk and the $9 000 stretch is not
+$13 271 – $15 697 (`00-program/bom/cost-rollup.md`, 2026-12-14: "Coat + wet + cure" now from the CTS-SPN, WET-EXH and
+CUR-HOT design BOMs, $2 435 – $2 592 incl. a WET-BNC allowance, instead of the $840 – $1 470 estimate, CUR-HOT design review
+Q8; "Electronics" $3 445 – $3 985 with ELC-PWR as designed, owner decision 39), so the target is missed even at the low end
+(the ELC-PWR cost-down at gate MV is the first lever) and the $9 000 stretch is not
 reachable with the current optics and stages (PGM-RSK to record this in an ADR). PGM-BOM tracks it weekly.
 The M6 beta is kit-level: no beta cells are budgeted (owner decision 7).
 
@@ -1161,6 +1163,7 @@ R11–R33 are in `00-program/risks.md` (PR #1); the three above are the ones tha
 | 36 | **Arm stop and development mode (SYS-016):** the arm alone gets a **Cat 1** stop; the front doors stay **locked until the arm is parked**; a **development mode**, selected in the desktop software but enabled only by a **hardware key switch**, lets the arm run with a door open at **≤ 250 mm/s** with a **hold-to-run** enabling button, every use **logged**, and the **wet/chemistry permit never available** in that mode (safety in hardware, ADR-0014). Recorded in ADR-0019 | **Decided 2026-12-14** (owner, SAF-HAZ design review) |
 | 37 | M4 "TV-1 built unattended" = **zero touches with an operator present**; **no unattended chemistry before the M5 safety sign-off** (10.2) | **Decided 2026-12-14** (owner, SAF-HAZ design review) |
 | 38 | **One hotplate:** CUR-HOT (rated 200 °C) does the resist soft bake and the epoxy cure; **CTS-HOT is dropped** (one station less, ≈ 3 kg and $60–130 saved; cure → soft-bake cool-down in the cycle; clean step between epoxy and resist). ADR-0021 | **Decided 2026-12-14** (owner, ARM-INT design review Q5, PR #34) |
+| 39 | **ELC-PWR design accepted for the prototype** (≈ $2 705 and 9.48 kg at review; $2 955 and 9.50 kg after the Project Manager's Q3 second SF-13 detector and the CUR-HOT-owned SSR/bimetal): ELC-PWR mass cap 5 → 10 kg (ADR-0017 amendment note 1); section 9 Electronics updated; ELC-PWR listed first for the gate MV cost-down study | **Decided 2026-12-14** (owner, ELC-PWR design review Q1, PR #54, [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)) |
 
 Decisions 11–13, 23, 27 and 34 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016; 34: ADR-0017). Decision 35 (CAD conventions, cell assembly) is recorded in ADR-0018. Decision 36 is recorded in ADR-0019 (it relaxes SYS-016's Cat 0 for the arm only). Decision 38 is recorded in ADR-0021.
 

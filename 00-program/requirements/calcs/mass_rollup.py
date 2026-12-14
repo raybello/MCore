@@ -200,6 +200,20 @@ for (u, pre), (unit_, item, lo_, hi_, src) in {
     if len(hit) != 1:
         sys.exit(f"mass_rollup: ADR-0021 line {u!r} / {pre!r} matched {len(hit)} lines; update the key")
     hit[0].update(unit=unit_, item=item, low=lo_, high=hi_, source=src)
+# ELC-PWR design (MCORE-48, PR #54): read from its calc L. Owner decision Q1 (2026-12-14): ADR-0017 amendment note 1,
+# ELC-PWR cap 5 -> 10 kg (the ELC-1 cap left out the mains enclosure, contactors and operator devices).
+PWR = ROOT / "platform/electronics/units/power-safety/02-design/calcs/pwr_calcs_output.txt"
+pwr_kg = grab(PWR, r"L1 R20 unit mass <= 10 kg[^\n]*?\(([\d.]+) kg")
+pwr_line = [l for l in LINES if l["unit"] == "ELC-PWR" and l["item"].startswith("PSUs")]
+if len(pwr_line) != 1:
+    sys.exit("mass_rollup: ELC-PWR line not found; update the key")
+pwr_line[0].update(low=pwr_kg, high=pwr_kg, kind="DESIGN",
+                   item="power enclosure, 5 PSUs, inlet, safety controller + expansion, 6 contactors, operator panel, "
+                        "wet-side e-stop, 2 SF-13 detectors",
+                   source=f"`{rel(PWR)}` calc L; cap 10 kg (ADR-0017 amendment note 1, owner decision Q1 2026-12-14)")
+NOTES.append(f"ELC-PWR: design {pwr_kg:.2f} kg against the amended 10 kg cap (ADR-0017 amendment note 1, owner "
+             "decision Q1 on the ELC-PWR design review, [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)); "
+             "was a 3.5–5.0 kg CAP line.")
 # PRS-MFR design rev. B (plan v1.2; MFR-1 applied: MFR-107 deleted, raised bridge, 12 x 12 x 2 in granite).
 mfr_unit = grab(MFR, r"PRS-MFR unit total\*\* \| \*\*([\d.]+)\*\*")
 mfr_line = next(l for l in LINES if l["unit"] == "PRS-MFR")

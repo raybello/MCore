@@ -1,0 +1,257 @@
+ELC-PWR calcs (pwr_params.py). UNVERIFIED inputs are marked there; each closes with a datasheet or a test.
+
+A  Power budget (R02, R06, SYS-018)
+-----------------------------------
+  motion rail: arm (B601-DM)                                          150/240 W      ARM-INT design R13: 150 W moving, 240 W peak (vendor 24 V / 10 A)
+  motion rail: MCB-B                                                    16/16 W      ICD-09 9.2
+  motion rail: MCB-A                                                      6/6 W      ICD-09 9.2
+  motion rail: CTS spin driver                                          60/60 W      CTS-SPN-R15 peak <= 60 W (merged)
+  motion rail: WET spin driver                                        100/100 W      ALLOCATION (WET-BNC at requirements): BLDC class as CTS, 100 W
+  motion rail: tool port                                                24/24 W      ICD-02 2.4: <= 1.0 A at 24 V
+  motion rail plausible peak (one spin at a time, arm moving)             296 W      
+  motion rail worst case (both spins, arm peak)                           446 W      
+  PS1 motion+arm (Mean Well HRP-600-24, 648 W)                        296/446 W      load 46 % / 69 % of rating; AC in 337/496 W
+  -> A1 PS1 motion+arm worst case within rating: PASS (446 <= 648 W)
+  PS2 heater (Mean Well HRP-600-24, 648 W)                            250/500 W      load 39 % / 77 % of rating; AC in 284/556 W
+  -> A1 PS2 heater worst case within rating: PASS (500 <= 648 W)
+  PS3 control 24 (Mean Well HDR-150-24, 150 W)                          86/95 W      load 57 % / 63 % of rating; AC in 97/108 W
+  -> A1 PS3 control 24 worst case within rating: PASS (95 <= 150 W)
+  PS4 12 V (Mean Well HDR-150-12, 150 W)                                56/56 W      load 37 % / 37 % of rating; AC in 64/64 W
+  -> A1 PS4 12 V worst case within rating: PASS (56 <= 150 W)
+  PS5 5 V (Mean Well MDR-60-5, 50 W)                                    30/40 W      load 60 % / 80 % of rating; AC in 36/48 W
+  -> A1 PS5 5 V worst case within rating: PASS (40 <= 50 W)
+  -> A2 R02 rail ratings (600/500/100/50 W): PASS (PS1 648 >= 600, PS2 648 >= 500, PS4 150 >= 100, PS5 50 >= 50)
+  AC appliance: vacuum pump                                               150 W      D3 ASSUMPTION
+  AC appliance: FFU                                                        60 W      D3 ASSUMPTION
+  AC appliance: extraction fan                                              0 W      ADR-0022: site supplied, not on the cell inlet
+  plausible peak AC input (bottom-up)                                    1027 W      plan D3/ADR-0021 H6 top-down: 878 W
+  -> A3 R06 plausible peak <= 1500 W: PASS (1027 W, margin 473 W)
+  worst simultaneous, CUR-HOT only (no heater reserve)                   1202 W      
+  -> A4 worst simultaneous load, heater reserve unused: PASS (1202 W, margin 298 W)
+  -> A5 worst simultaneous load incl. the 250 W heater reserve: PASS (thin) (1480 W, margin 20 W: if the reserve is ever assigned, SW-ORC must not run it with both spins and an arm peak (load management))
+  all PSUs at nameplate + AC appliances (not a real load case)           2050 W      > 1.5 kW: the PSU ratings are not the budget, the loads are
+  mean draw estimate (duty: arm 30 %, spins 20 %, heater 50 %, pump 50 %)          567 W      ASSUMPTION duties
+  -> A6 R06 mean draw <= 1440 W: PASS (567 W)
+  line current at 100 VAC (PF 0.98 with PFC PSUs)                   10.5/15.1 A      plausible / worst
+  line current at 120 VAC (PF 0.98 with PFC PSUs)                    8.7/12.6 A      plausible / worst
+  -> A7 line current at 100 VAC worst case <= 16 A inlet: PASS (15.1 A)
+  same two 600 W PSUs without PFC (PF 0.6) at 100 V, at rating           24.0 A      why PS1/PS2 must have active PFC (HRP series), not LRS/SE class
+
+B  Fusing, conductors and coordination (R18, R11)
+-------------------------------------------------
+  F1 PS1 input                      10.0 A T 5x20   AWG 16 (10.0 A)  load  7.20 A ( 72 % of fuse)  ok
+  F2 PS2 input                      10.0 A T 5x20   AWG 16 (10.0 A)  load  7.20 A ( 72 % of fuse)  ok
+  F3 PS3+PS4+PS5 input               6.3 A T 5x20   AWG 18 ( 7.0 A)  load  4.00 A ( 64 % of fuse)  ok
+  F4 outlet vacuum pump              4.0 A T 5x20   AWG 18 ( 7.0 A)  load  1.88 A ( 47 % of fuse)  ok
+  F5 outlet FFU                      2.0 A T 5x20   AWG 18 ( 7.0 A)  load  0.75 A ( 37 % of fuse)  ok
+  F11 MCB-A                          2.0 A ATO      AWG 18 ( 7.0 A)  load  0.27 A ( 13 % of fuse)  ok
+  F12 MCB-B                          2.0 A ATO      AWG 18 ( 7.0 A)  load  0.66 A ( 33 % of fuse)  ok
+  F13 CTS spin                       7.5 A ATO      AWG 16 (10.0 A)  load  2.50 A ( 33 % of fuse)  ok
+  F14 WET spin                       7.5 A ATO      AWG 16 (10.0 A)  load  4.17 A ( 56 % of fuse)  ok
+  F15 tool port                      2.0 A ATO      AWG 18 ( 7.0 A)  load  1.00 A ( 50 % of fuse)  ok
+  F20 arm                           15.0 A ATO      AWG 14 (15.0 A)  load 10.00 A ( 67 % of fuse)  ok
+  F30 CUR-HOT                       15.0 A ATO      AWG 14 (15.0 A)  load 10.42 A ( 69 % of fuse)  ok
+  F31 heater reserve                15.0 A ATO      AWG 14 (15.0 A)  load 10.42 A ( 69 % of fuse)  ok
+  F40 safety controller              2.0 A ATO      AWG 18 ( 7.0 A)  load  0.20 A ( 10 % of fuse)  ok
+  F41 SAFETY-OK bus                  0.5 A ATO      AWG 18 ( 7.0 A)  load  0.03 A (  6 % of fuse)  ok
+  F42 IOB + valves                   5.0 A ATO      AWG 16 (10.0 A)  load  1.20 A ( 24 % of fuse)  ok
+  F43 guard locks                    2.0 A ATO      AWG 18 ( 7.0 A)  load  0.33 A ( 16 % of fuse)  ok
+  F44 field safety sensors           1.0 A ATO      AWG 18 ( 7.0 A)  load  0.30 A ( 30 % of fuse)  ok
+  F45 PRS-OPT LED                    1.0 A ATO      AWG 18 ( 7.0 A)  load  0.50 A ( 50 % of fuse)  ok
+  F46 enclosure fans                 1.0 A ATO      AWG 18 ( 7.0 A)  load  0.13 A ( 13 % of fuse)  ok
+  F47 WET valve rail (K3/K4)         2.0 A ATO      AWG 18 ( 7.0 A)  load  0.40 A ( 20 % of fuse)  ok
+  F48 contactor coils                3.0 A ATO      AWG 18 ( 7.0 A)  load  1.00 A ( 33 % of fuse)  ok
+  F50 PC 12 V                        5.0 A ATO      AWG 16 (10.0 A)  load  3.00 A ( 60 % of fuse)  ok
+  F51 fans 12 V                      3.0 A ATO      AWG 18 ( 7.0 A)  load  1.70 A ( 57 % of fuse)  ok
+  F60 logic 5 V                      7.5 A ATO      AWG 16 (10.0 A)  load  6.00 A ( 80 % of fuse)  ok
+  AC: inlet breaker 16 A thermal; branch fuses 10/10/6.3/4/2 A T                     all below 16 A; selective for overloads by rating ratio >= 1.6 (IEC 60269 time-lag vs thermal CB)
+  PS1 current limit (105-135 % of 27 A)                             28.4-36.5 A      
+  arm fuse F20 15 A: multiple of rating the PSU can force                1.89 x      ATO at 200 %: 0.15-5 s (SAE J1284 class, UNVERIFIED)
+  -> B1 F20 arm fuse clears inside PS1's constant-current window: PASS (thin) (1.89-2.43 x rated: ATO clears in 0.15-5 s at 200 %; PS1 holds constant current before its shutdown (time UNVERIFIED): if PS1 shuts down first the motion rail browns out, never the control PSU, so the safety chain stays up; IT test in 05 with a 0.1 Ω short)
+  -> B2 arm fuse >= arm peak: PASS (15 A vs 10 A peak (ARM-INT R13))
+  -> B3 safety controller on its own PSU and fuse (R18): PASS (PS3/F40: a motion or heater short cannot drop it)
+
+C  Response time door/e-stop -> power removed (R04, SYS-016, IT-01)
+-------------------------------------------------------------------
+  safety controller input -> output off (max)                              20 ms     PNOZ m B0, UNVERIFIED
+  contactor opening (13 ms x varistor factor 1.5) + arc                  24.5 ms     
+  rail decay 24 -> 2.4 V, 1500 uF on 10 Ω bleeder                        34.5 ms     tau 15 ms (bleeder via K1 aux NC; 24²/10 = 58 W only for ~45 ms, 0.43 J)
+  motion rail < 2.4 V after the trigger                                    79 ms     
+  -> C1 R04 motion rail removed <= 100 ms: PASS (thin) (79 ms, margin 21 ms; the 1500 uF load capacitance is an ASSUMPTION, IT-01 measures it)
+  SAFETY-OK low at the MCB (aux NO opens with K1/K2) + opto 20 us         39.5 ms     stages/spin output stages off here, before the rail decays (ICD-09 9.3)
+  heater rail off (resistive load, no decay)                               44 ms     
+  -> C2 R04 heater power removed <= 100 ms: PASS (44 ms)
+  ARM STOP (MAIN output tapped through a diode to the IOB input)           20 ms     PNOZ output test pulses < 1 ms are below the IOB 1 ms input filter
+  -> C3 R11 ARM STOP <= 20 ms: PASS (thin) (20 ms (= the controller response, UNVERIFIED))
+
+D  Arm Cat 1 stop and K5 delay (R11, ADR-0019, ICD-09 9.5)
+----------------------------------------------------------
+  controlled stop from 250 mm/s, no wafer, 2 m/s²                         175 ms     28.1 mm travel incl. detection
+  controlled stop from 250 mm/s, wafer on the paddle, 1 m/s²              300 ms     43.8 mm travel incl. detection
+  K5 open after the trigger: min (timer -1 %, fastest contactor)          403 ms     
+  K5 open after the trigger: max (timer +1 %, controller, contactor, arc)          448 ms     
+  -> D1 K5 >= worst controlled stop + 100 ms: PASS (403 >= 300 + 100 ms)
+  -> D2 K5 <= 500 ms (ADR-0019): PASS (thin) (448 ms, margin 52 ms)
+  rail rise from 0.54 J returned into PS1 out + 4700 uF bulk             3.36 V      dV = E / (C V)
+  -> D3 ARM-INT R13 rail stays <= 28 V during a stop: PASS (27.36 V)
+  development mode: enabling device released / panic                                 same SO2 off-delay (Cat 1 + ARM STOP): the arm has no brakes, a Cat 0 drop near a hand is the worse hazard (ADR-0019 M-03); stop command <= 20 ms, power off <= 0.5 s (R13; open question Q2)
+
+E  SAFETY-OK source, status and FAULT signals (R09, R10, ICD-09 9.3-9.6)
+------------------------------------------------------------------------
+  SAFETY-OK load, 4 consumers x 8 mA                                       32 mA     
+  source: PS3 -> F41 0.5 A -> K1 aux NO -> K2 aux NO -> 4 PTC branches          500 mA     fuse; each branch 50 mA hold
+  -> E1 R09 source >= 32 mA: PASS (fuse 500 mA, branch hold 50 mA >= 8 mA)
+  branch drop at 8 mA through a 14 Ω PTC                                  112 mV     
+  -> E2 consumer sees >= 20 V at a 20.4 V PS3 low limit: PASS (20.29 V)
+  -> E3 a shorted branch trips its PTC (>= 100 mA) and leaves 3 consumers up: PASS (100 + 24 mA < F41 500 mA)
+  -> E4 aux contacts above their minimum load: PASS (32 mA >= 1 mA, 24 V >= 17 V (contact reliability))
+  FAULT returns MCB-A, MCB-B, arm driver: terminal X5 -> IOB, pull-up on the IOB        <= 10 mA     ICD-09 9.4
+  status to IOB: main_ok (K1 aux), wet_permit (K3 aux), arm_power (K5A aux), heat_ok (K6 aux)            4 inputs 
+
+F  Thermal inside the power enclosure (R19)
+-------------------------------------------
+  loss: PS1 motion+arm                                                   40.4 W      
+  loss: PS2 heater                                                       34.1 W      
+  loss: PS3 control 24                                                   11.7 W      
+  loss: PS4 12 V                                                          7.6 W      
+  loss: PS5 5 V                                                           5.7 W      
+  loss: contactor coils (6 x 4 W)                                        24.0 W      
+  loss: safety controller + relays                                        6.4 W      
+  loss: fuses, contacts, wiring (ASSUMPTION)                              6.0 W      
+  total heat in the enclosure at plausible peak                           136 W      
+  natural convection only (sides + lid, base on the bench)                 75 K      A = 0.331 m²: too hot
+  forced: 2 x 60 mm fans, 25 m³/h free air x 0.5 each                    16.2 K      air rise; inside 46.2 °C at 30 °C room
+  -> F1 R19 inside <= 50 °C: PASS (thin) (46.2 °C, margin 3.8 K)
+  one fan failed                                                         62.5 °C     enclosure thermostat 55 °C NC -> IOB alarm, SW-ORC stops new steps; PSUs keep their own OTP
+  HRP-600 at 40-46 % load at <= 50 °C ambient                                        inside the full-load region of the derating curve (100 % to 50 °C typical, UNVERIFIED)
+  lid/skin temperature ~ inside air - 2 K (1.5 mm Al)                      44 °C     
+  -> F2 R19 touchable skin <= 45 °C: PASS (44 °C)
+
+G  Clearance and creepage, IEC/UL 61010-1 (R17)
+-----------------------------------------------
+  mains circuits: OVC II, PD 2, group IIIb, <= 300 V working, <= 2000 m                     61010-1 Annex K
+  clearance basic / reinforced (Table K.2, UNVERIFIED reading)        1.5/3.0 mm     
+  creepage basic / reinforced (Table K.4 / IEC 60664-1 F.4, 320 V)      3.2/6.4 mm     
+  design rule: bare mains part to earthed metal                           6.0 mm     1.9 x creepage basic
+  design rule: bare mains part to SELV, plus earthed barrier             10.0 mm     1.6 x creepage reinforced
+  CAD check of the layout: see ../cad/pwr_cad_output.txt (spacing table)                     
+  components: inlet, fuse holders, terminal blocks, PSUs, contactor main poles                     certified to IEC 60320 / 60127 / 60947 / 62368-1: their internal spacings are their approval; the design controls the spacing between parts and to the enclosure
+  PE: 2.5 mm² green/yellow from the inlet PE to a PE stud on the enclosure, star to frame, deck plate 1, deck plate 2, each PSU, barrier, lid (4 mm² bond strap)                     
+  PE path inlet -> farthest deck point (1 m 2.5 mm² + 1.5 m 4 mm² + 3 joints)           28 mΩ     
+  -> G1 R17 PE impedance <= 0.1 Ω: PASS (28 mΩ)
+
+H  Protective conductor (leakage) current (R17)
+-----------------------------------------------
+  240 V 50 Hz: PSUs + filter / + pump and FFU on the outlets        2.75/4.25 mA     
+  -> H1 R17 PE current <= 3.5 mA at 240 V: FAIL (4.25 mA)
+  120 V 60 Hz: PSUs + filter / + pump and FFU on the outlets        1.65/2.55 mA     
+  -> H2 R17 PE current <= 3.5 mA at 120 V: PASS (2.55 mA)
+
+I  Performance level, ISO 13849-1 (R08)
+---------------------------------------
+  SF-01 e-stop -> motion/heater Cat 0          PFHd 8.15e-08 -> PL d (PLr d)  [e-stop MTTFd 100 y DC 90 % -> 4.9e-08; contactor (nominal load) MTTFd 100 y DC 99 % -> 3.0e-08; logic 2.3e-09]
+  -> I SF-01 e-stop -> motion/heater Cat 0 reaches PLr d: PASS (PL d, Cat 3)
+  SF-02 front door -> motion/heater            PFHd 3.38e-08 -> PL e (PLr d)  [coded switch PFHd 1.5e-9; contactor (nominal load) MTTFd 100 y DC 99 % -> 3.0e-08; logic 2.3e-09]
+  -> I SF-02 front door -> motion/heater reaches PLr d: PASS (PL e, Cat 3)
+  SF-01/02 arm Cat 1 via K5A/K5B               PFHd 8.15e-08 -> PL d (PLr d)  [e-stop MTTFd 100 y DC 90 % -> 4.9e-08; contactor (nominal load) MTTFd 100 y DC 99 % -> 3.0e-08; logic 2.3e-09]
+  -> I SF-01/02 arm Cat 1 via K5A/K5B reaches PLr d: PASS (PL d, Cat 3)
+  SF-14 hold-to-run (enabling device -> K5)    PFHd 1.02e-07 -> PL d (PLr c)  [enabling device MTTFd 80 y DC 90 % -> 7.0e-08; contactor (nominal load) MTTFd 100 y DC 99 % -> 3.0e-08; logic 2.3e-09]
+  -> I SF-14 hold-to-run (enabling device -> K5) reaches PLr c: PASS (PL d, Cat 3)
+  SF-14 key DEV -> WET PERMIT off (K3/K4)      PFHd 8.15e-08 -> PL d (PLr d)  [key switch MTTFd 100 y DC 90 % -> 4.9e-08; force-guided relay (small load) MTTFd 100 y DC 99 % -> 3.0e-08; logic 2.3e-09]
+  -> I SF-14 key DEV -> WET PERMIT off (K3/K4) reaches PLr d: PASS (PL d, Cat 3)
+  SF-13 heat/smoke, 2 diverse detectors (1oo2) PFHd 6.84e-08 -> PL d (PLr d)  [detectors smoke MTTFd 50 y, heat 100 y, DC 60 %, beta 2 %, proof test 730 h -> 3.6e-08; logic 2.3e-09; K1/K2 3.0e-08]
+  -> I SF-13 heat/smoke (2 diverse detectors, Cat 3) reaches PLr d: PASS (thin) (PL d; Cat 3 needs MTTFd >= 30 y per channel (smoke 50 y ASSUMPTION) and DCavg >= 60 % (discrepancy + monthly test); CCF beta 2 % (diverse principles))
+    without the monthly test (T1 = 20 y lifetime)                     5.1e-07 1/h    still < 1e-6 (PL d band); the test is what justifies DC 60 % and Cat 3
+  SF-05/06 airflow + leaks (single-channel, daily fan-off proof test = Cat 2)                     PL c = PLr c
+  SF-08 heater: IOB comparator (ch 1) + bimetal cutoff opening K6/K7 (ch 2, diverse)                     Cat 3-like, PL c >= PLr c
+  SF-11 guard locking: lock monitoring in the coded locking switch OSSD + K5 NC in the lock supply                     PL d >= PLr c
+
+J  Heater hardware over-temperature cutoff (R15, CUR-HOT-R01, SAF-HAZ-R10): CUR-HOT bimetals (merged CUR-HOT design, PR #53)
+----------------------------------------------------------------------------------------------------------------------------
+  cutoff nominal ± tolerance                                          210 ± 5 °C     2 manual-reset bimetals on CUR-HOT, in series with each heater
+  -> J1 highest opening <= 215 °C (R15, CUR-HOT-R01): PASS (215 °C)
+  -> J2 highest opening >= 100 K below the 315 °C AIT: PASS (100 K)
+  -> J3 lowest opening above the 200 °C rated plate: PASS (thin) (205 °C, 5 K above: a 200 °C bake may nuisance-trip; CUR-HOT owns the placement (its design T8))
+  bimetal contact load: one 125 W heater at 24 V                         5.21 A      CUR-HOT part rating (CUR-HOT bom)
+
+K  Space under the deck (R20, FRM-BAS-R05/R16)
+----------------------------------------------
+  power enclosure bench footprint                                   455 x 330 mm     x 40-495, y 215-545
+  -> K1 height <= 120 mm (129.8 clear, feet down): PASS (top at 118 mm, 11.8 mm to the grid)
+  enclosure       vs WASTE               : clear by 15 mm
+  operator panel  vs WASTE               : clear by 445 mm
+  enclosure       vs VAC PUMP            : clear by 55 mm
+  operator panel  vs VAC PUMP            : clear by 485 mm
+  enclosure       vs AIR                 : clear by 305 mm
+  operator panel  vs AIR                 : clear by 575 mm
+  enclosure       vs leg FL              : clear by 175 mm
+  operator panel  vs leg FL              : clear by 5 mm
+  enclosure       vs leg FR              : clear by 235 mm
+  operator panel  vs leg FR              : clear by 505 mm
+  enclosure       vs leg BL              : clear by 265 mm
+  operator panel  vs leg BL              : clear by 695 mm
+  enclosure       vs leg BR              : clear by 265 mm
+  operator panel  vs leg BR              : clear by 695 mm
+  enclosure       vs ELC-IOB placeholder : clear by 15 mm
+  operator panel  vs ELC-IOB placeholder : clear by 75 mm
+  -> K2 x <= 500 (away from the PRS zone x >= 620, FRM-ENC-R08): PASS (x1 = 495)
+  operator panel front face at y 45: e-stop head (~40 mm) reaches y ~5, inside the 850 x 1000 footprint                     R16
+
+L  Mass (R20)
+-------------
+  PSUs                                                                   3.30 kg     
+  PNOZ m B0 + EF 8DI                                                     0.37 kg     
+  contactors 6 x 3RT2016                                                 1.44 kg     
+  relays K3 K4                                                           0.20 kg     
+  inlet module EF12                                                      0.25 kg     
+  fuse holders, blocks, terminals                                        0.60 kg     
+  enclosure 1.0 mm Al 5052 + lid + barrier                               1.39 kg     
+  operator panel box (printed PETG, SELV only) + devices                 0.55 kg     
+  wet-side e-stop box (printed) + device                                 0.15 kg     
+  SF-13 detectors (2)                                                    0.25 kg     
+  wiring and glands                                                      0.80 kg     
+  fans                                                                   0.10 kg     
+  bulk capacitor                                                         0.10 kg     
+  -> L1 R20 unit mass <= 10 kg (ADR-0017 ELC-1 cap, amended by owner decision Q1, 2026-12-14; was 5 kg): PASS (thin) (9.50 kg, margin 0.50 kg (PSUs alone 3.3 kg))
+
+M  Cost (R20, plan.md 9)
+------------------------
+  Mean Well HRP-600-24 x 2                                                260 USD    ESTIMATE
+  Mean Well HDR-150-24 x 1                                                 35 USD    ESTIMATE
+  Mean Well HDR-150-12 x 1                                                 35 USD    ESTIMATE
+  Mean Well MDR-60-5 x 1                                                   25 USD    ESTIMATE
+  Pilz PNOZmulti 2 m B0 (772100) incl. configurator x 1                   760 USD    Pilz e-shop bundle 772714 EUR 712.19 (search)
+  Siemens 3RT2016-1BB42 + varistor + 3RH2911 aux x 6                      450 USD    ESTIMATE
+  Finder 7S force-guided relay 24 V DC x 2                                 80 USD    ESTIMATE
+  Schurter EF12 C20 inlet/filter/switch/breaker x 1                        60 USD    ESTIMATE
+  e-stop 2-ch + enclosure x 2                                             120 USD    ESTIMATE
+  key selector 2NO+1NC+1NO, key out in AUTO x 1                            70 USD    ESTIMATE
+  3-position enabling device, 2 ch + monitor, 3 m cable, M12 x 1          150 USD    ESTIMATE (IDEC HE2B class)
+  pushbuttons/lamps (2 reset, 2 lamps, door request) x 5                   90 USD    ESTIMATE
+  fuse holders, ATO blocks, fuses x 1                                     120 USD    ESTIMATE
+  terminals, DIN rail, ducts, glands, labels x 1                           80 USD    ESTIMATE
+  enclosure sheet parts (SendCutSend, 3 parts) + printed panel boxes x 1           95 USD    ESTIMATE
+  fans 60 mm 24 V + guards/filters x 2                                     30 USD    ESTIMATE
+  4700 uF bulk cap, 10 Ω 25 W bleeder, PTCs x 1                            25 USD    ESTIMATE
+  SF-13 B13 photoelectric smoke detector (4-wire, Form C relay) x 1           60 USD    ESTIMATE
+  SF-13 B18 heat detector 57 °C fixed + rate-of-rise, NC contact x 1           30 USD    ESTIMATE
+  Pilz PNOZmulti 2 input expansion PNOZ m EF 8DI (8 inputs) x 1           300 USD    ESTIMATE, UNVERIFIED (PM Q3: second SF-13 channel)
+  wire, ferrules, connectors x 1                                           80 USD    ESTIMATE
+  ELC-PWR total (ESTIMATE)                                               2955 USD    
+  owner-accepted prototype cost (Q1, 2026-12-14)                         2705 USD    design at PR #54 first review
+  -> M1 R20 ELC-PWR within the owner-accepted cost (Q1) + PM Q3 additions: PASS (thin) ($2955 = $2,705 accepted + $330 for the second SF-13 detector and the EF 8DI input expansion (PM decision Q3) - $80 for the heater SSR and bimetal, which are CUR-HOT's (merged CUR-HOT design, PR #53); first item of the MV cost-down study)
+  plan.md 9 'Electronics' line (also PCBs, PC, hubs)                1000-1800 USD    
+
+Flags (thin margins and failures)
+---------------------------------
+  * A5 worst simultaneous load incl. the 250 W heater reserve: 1480 W, margin 20 W: if the reserve is ever assigned, SW-ORC must not run it with both spins and an arm peak (load management)
+  * B1 F20 arm fuse clears inside PS1's constant-current window: 1.89-2.43 x rated: ATO clears in 0.15-5 s at 200 %; PS1 holds constant current before its shutdown (time UNVERIFIED): if PS1 shuts down first the motion rail browns out, never the control PSU, so the safety chain stays up; IT test in 05 with a 0.1 Ω short
+  * C1 R04 motion rail removed <= 100 ms: 79 ms, margin 21 ms; the 1500 uF load capacitance is an ASSUMPTION, IT-01 measures it
+  * C3 R11 ARM STOP <= 20 ms: 20 ms (= the controller response, UNVERIFIED)
+  * D2 K5 <= 500 ms (ADR-0019): 448 ms, margin 52 ms
+  * F1 R19 inside <= 50 °C: 46.2 °C, margin 3.8 K
+  * H1 R17 PE current <= 3.5 mA at 240 V: FAIL 4.25 mA
+  * I SF-13 heat/smoke (2 diverse detectors, Cat 3) reaches PLr d: PL d; Cat 3 needs MTTFd >= 30 y per channel (smoke 50 y ASSUMPTION) and DCavg >= 60 % (discrepancy + monthly test); CCF beta 2 % (diverse principles)
+  * J3 lowest opening above the 200 °C rated plate: 205 °C, 5 K above: a 200 °C bake may nuisance-trip; CUR-HOT owns the placement (its design T8)
+  * L1 R20 unit mass <= 10 kg (ADR-0017 ELC-1 cap, amended by owner decision Q1, 2026-12-14; was 5 kg): 9.50 kg, margin 0.50 kg (PSUs alone 3.3 kg)
+  * M1 R20 ELC-PWR within the owner-accepted cost (Q1) + PM Q3 additions: $2955 = $2,705 accepted + $330 for the second SF-13 detector and the EF 8DI input expansion (PM decision Q3) - $80 for the heater SSR and bimetal, which are CUR-HOT's (merged CUR-HOT design, PR #53); first item of the MV cost-down study
