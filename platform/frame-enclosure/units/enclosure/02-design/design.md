@@ -152,6 +152,13 @@ filters them). That makes a site requirement (room ≤ ±0.5 °C/h during fine o
 | FFU plenum, CUR canopy, grille holder | SendCutSend 5052, bent | non-combustible over the hotplate (R13) |
 | Handles, clips | AD5M PETG | dry, ambient (DR-06 met: canopy is 5052) |
 
+## 8a. Cost against allocation (AGENTS.md 4a) — calc K
+**BOM $1,958 vs allocation $2,066 (`00-program/bom/cost-allocations.md`)**, $108 under. Big lines and their basis:
+2 × Pilz PSENmlock mini $680 (pilz.com listing), H13 filter $60 + 2 fans $140 + plenum $30 + Δp sensor $35 (own-build
+FFU, estimates and DigiKey listing), two-wall PC $155 (eplastics listing), 4.5 mm PC panels $142 (SendCutSend
+estimate), 2020 cut list $82 (estimate), amber film $120 (estimate), wet-door PSEN ma1.4p-59 $98 (pilz.com).
+`calcs/allocations.py` re-run in this PR: one cell $19,137 (was $19,244).
+
 ## 9. Mass (R11) — calc M
 | Group | Design | Roll-up |
 |---|---|---|
@@ -265,7 +272,7 @@ Q4: Pilz PSEN ma1.4p-59 reed switch on the wet door.
 |---|---|---|---|
 | Q1 | Mass 25.9 kg vs the 23.8 kg roll-up allocation (R11) | **Raise the FRM-ENC allocation to 26.0 kg** in the roll-up (cell high 166.5 kg ≤ 170, margin 3.5 kg); keep the 4.5 mm solid panels for M-06 | PM (PGM-REQ roll-up) |
 | Q2 | Guard-lock release condition | **Unlock only when K5 (arm) is off AND the MAIN motion and heater rails are off** (not K5 alone), so the guard-lock risk time never guards a running hazard; add to SF-11 and ICD-09 | PM (SAF-HAZ, ELC-PWR) |
-| Q3 | Cost: FRM-ENC $2,033 is within its $2,066 unit allocation (PGM-BOM PR #55, open), but frame + enclosure is $3,596 (FRM-BAS $1,563 as priced in PR #55) against the plan §9 line of $900–1,600: an overrun of $2.0–2.7k | **Owner decision**: accept the plan-line overrun and use the PR #55 per-unit allocations (recommended), or ask for cuts (FRM-BAS brackets and quotes, PR #55 candidates). Upgrading the locks to AZM40 (PL e) would add $856 | owner ([YOU] item) |
+| Q3 | Cost: FRM-ENC $2,033 is within its $2,066 unit allocation (PGM-BOM PR #55, merged), but frame + enclosure is $3,596 (FRM-BAS $1,563 as priced in PR #55) against the plan §9 line of $900–1,600: an overrun of $2.0–2.7k | **Owner decision**: accept the plan-line overrun and use the PR #55 per-unit allocations (recommended), or ask for cuts (FRM-BAS brackets and quotes, PR #55 candidates). Upgrading the locks to AZM40 (PL e) would add $856 | owner ([YOU] item) |
 | Q4 | Wet-door sensor risk time ≤ 30 ms unverified | **Pick the sensor on a stated risk time ≤ 30 ms**; if none at the price, guard-lock the wet door too (unlock on WET PERMIT off + pot vented, SF-03/SF-12) | PM (SAF-HAZ) |
 | Q5 | T1/T2 sensors on the PRS-MFR tray edges | **Accept** as an allocation to PRS-MFR: two clip points at (628 / 952, 640, deck + 110) | PM (PRS-MFR) |
 | Q6 | SYS-013 depends on the room: the FFU passes room temperature changes to the PRS | **Add a site requirement** to the install guide: room ≤ ±0.5 °C/h and no direct HVAC jet on the cell; PGM-REQ adds it to SYS-013's note | PM (PGM-REQ, GTM-DOC) |

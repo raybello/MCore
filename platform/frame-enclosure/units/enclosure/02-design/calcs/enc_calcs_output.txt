@@ -84,7 +84,7 @@
 
 ## K. Cost (R19)
   K1     FRM-ENC BOM 1,958 USD (30 lines; safety switches 778 = 40 %)
-  K2     vs the FRM-ENC unit allocation 2,066 USD (PR #55, open): -108 USD  PASS
+  K2     vs the FRM-ENC unit allocation 2,066 USD (PR #55, merged): -108 USD  PASS
   K3     frame + enclosure 3,521 USD (FRM-BAS 1,563 as priced in PR #55) vs plan.md 9 allocation 900-1600: overrun 1,921-2,621 USD -> plan line exceeded; covered by the owner cost decision of 2026-12-14 (per-unit allocations, PR #55; PM Q3); FRM-BAS is 44 % of it
   K4     with Schmersal AZM40 (PL e, $768) instead of PSENmlock mini: FRM-ENC 2,814 USD (+748 vs the allocation)
   K5     the PR #55 allocation assumed a bought 2x2 ft FFU ($630); the own-build 305 x 305 FFU (C10, C11, P07, C15, C20) is $280 and 2.4 kg (ADR-0017 cap 3.5)

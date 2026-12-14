@@ -315,7 +315,7 @@ tot_c = sum(float(r["qty"]) * float(r["unit_cost_usd"] or 0) for r in rows_)
 locks = sum(float(r["qty"]) * float(r["unit_cost_usd"]) for r in rows_ if r["part_id"] in ("FRM-ENC-C07", "FRM-ENC-C08"))
 row("K1", f"FRM-ENC BOM {tot_c:,.0f} USD ({len(rows_)} lines; safety switches {locks:,.0f} = {locks / tot_c * 100:.0f} %)")
 ALLOC_55 = 2066.0   # PGM-BOM per-unit allocation for FRM-ENC (PR #55, MCORE-62, open; 00-program/bom/calcs/allocations.py)
-row("K2", f"vs the FRM-ENC unit allocation {ALLOC_55:,.0f} USD (PR #55, open): {tot_c - ALLOC_55:+,.0f} USD",
+row("K2", f"vs the FRM-ENC unit allocation {ALLOC_55:,.0f} USD (PR #55, merged): {tot_c - ALLOC_55:+,.0f} USD",
     tot_c <= ALLOC_55)
 BAS = 1563.0        # FRM-BAS as priced by PR #55: 4040 7.48 m x $58.74 + decks 2 x $300 + 76 brackets x $4 + sheet $50 +
 #                     hardware $90 + feet/shims/mounts $80 (listing prices and assumptions; no FRM-BAS quote yet)

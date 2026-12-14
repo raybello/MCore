@@ -216,9 +216,10 @@ CANDIDATES = [
     ("ELC-PWR", 1000.0,
      "owner decision 39, first item: safety logic (PNOZmulti base + expansion ~$1,060) vs a smaller controller or "
      "relay modules; 6 contactors x $75; PSU consolidation (MV.md study scope). Estimate: one third of $2,927"),
-    ("FRM-ENC", 600.0,
-     "allocation $2,066: a 300 x 300 mm H13 filter + EC fan instead of a 2x2 ft FFU unit ($630); guard-locking "
-     "switches from a lower-cost range (2 x ~$340 now); estimate $600"),
+    ("FRM-ENC", 150.0,
+     "design $1,958 already has the own-build 305 x 305 H13 FFU ($280 vs $630) and 2 x PSENmlock mini ($340); "
+     "left: quotes for the 2020 cut list, two-wall PC and amber film instead of listing estimates; estimate $150 "
+     "(FRM-ENC design.md calc K, MCORE-47)"),
     ("FRM-BAS", 400.0,
      "76 bent brackets ($304 ASSUMPTION) -> standard 4040 corner brackets or printed; extrusion and deck plates on "
      "real quotes (ORD-013, ORD-017) instead of the single-piece DigiKey and retail-plate prices used here"),
