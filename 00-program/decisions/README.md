@@ -22,6 +22,7 @@ An ADR is changed only by a superseding ADR once accepted. Gate M0 requires ADR-
 | 0014 | One cell PC with USB controllers; safety in hardware | accepted 2026-12-13 |
 | 0015 | reBot B601-DM as the cell arm | accepted (owner) |
 | 0016 | PRS chuck locates the wafer edge only; flat angle from the prealigner | accepted (owner decision 2026-12-13, PR #15) |
+| 0017 | Cell mass cap 170 kg with hybrid enclosure panels and the compressor off the cell | accepted (owner decision 34, 2026-12-14) |
 
 Decisions deliberately **not** recorded here because another unit owns them: compliance path and
 selling model (SAF-HAZ-R04 → SAF-HAZ ADR), pricing (plan 11 → GTM-BIZ ADR).

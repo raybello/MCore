@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Document | `plan.md` (single source of truth for scope, requirements, schedule and workflow) |
-| Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
+| Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; cell mass cap 170 kg, ADR-0017; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
 | Owner | Ray Bello (human approver for every gate) |
-| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–33 (2026-12-13/14), confirmed by the owner's merge of the v1.2 PR |
+| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–34 (2026-12-13/14), confirmed by the owner's merge of the v1.2 PR |
 | Tracking | Plane project **MCORE** — https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/ |
 | Repository | https://github.com/raybello/MCore |
 | Go-to-market date | **2027-06-13** (gate M6), 26 weeks from 2026-12-14 |
@@ -18,7 +18,9 @@
 
 ### Change log
 v1.2 (2026-12-14, PGM-REQ MCORE-61). Owner answers to the PRS-CHK design review (PR #15, Q1–Q8), section 14
-decisions 27–33. Calcs: `stations/precision-station/units/vacuum-chuck/02-design/calcs/chk_calcs.py`.
+decisions 27–33. Calcs: `stations/precision-station/units/vacuum-chuck/02-design/calcs/chk_calcs.py`. Row 7 (decision
+34, after the v1.1 signature): cell mass cap, ADR-0017; calcs `00-program/requirements/calcs/mass_reduction_study.py`,
+`mass_rollup.py` and FRM-BAS `02-design/calcs/calcs.py` (C4b, C9).
 
 | # | Change | Where | Source |
 |---|---|---|---|
@@ -28,6 +30,7 @@ decisions 27–33. Calcs: `stations/precision-station/units/vacuum-chuck/02-desi
 | 4 | ICD-07: Ø 0.3 mm restrictor on the pump side of V1; V1 a 3/2 exhausting valve | ICD-07 §7.5 | owner decision 31 (PR #15 Q8) |
 | 5 | ICD-08: chuck magnet preload ≈ 4 → 8 N; H_w = 240.0 confirmed | ICD-08 8.2, 8.5 | owner decision 32 (PR #15 Q6) |
 | 6 | PRS-CHK-R01 flatness verified by the microscope autofocus map; no optical flat | 14 | owner decision 33 (PR #15 Q7) |
+| 7 | Cell mass cap SYS-024 130 → **170 kg** (scenario (c) of the G-19 mass-reduction study: roll-up 144.9–161.7 kg); enclosure panels 4 mm solid PC on the doors and wet-door window, 6 mm two-wall PC elsewhere; compressor off the cell, 5 bar(g) air supplied at the cell inlet; FRM-BAS feet ≥ 150 kg each; design-to-mass caps for FFU, arm riser, WET-EXH, PSUs, PC | SYS-024, FRM-BAS-R04, R05, FRM-ENC-R01, 3.1, ICD-01 §1.3, ICD-07, ADR-0017 | owner decision 34 (supersedes 12) |
 
 v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (section 14). Calcs:
 `00-program/requirements/calcs/plan_v1_1_calcs.py` (D1–D11).
@@ -149,7 +152,8 @@ Y=0   └───────────────────┴───�
 WIO spans x 0–330 (assumed by FRM-BAS, PR #9). The two deck plates meet at a seam at **x = 500**
 (FRM-BAS-R02); stations that straddle it bolt to both plates.
 All station footprints bolt to the deck on the **M6 / 25 mm grid** (ICD-01). Under the deck: power,
-controllers, vacuum pump, compressor/air regulator, waste bottles (in the wet-side containment), PC.
+controllers, vacuum pump, compressed-air inlet and filter (the compressor is off the cell, ADR-0017), waste bottles
+(in the wet-side containment), PC.
 
 ### 3.2 Process flow (one wafer)
 `WIO load → prealign → PRS fiducial scan (bare) → CTS coat + bake → PRS scribe → WET Au/Cr etch, rinse, strip, spin-dry → PRS inspect + line-width metrology → PRS dispense epoxy → (per part: arm picks with nozzle tool from FDR → up-camera → dock in PRS → place) → CUR cure → PRS probe card test → WIO unload + report`
@@ -200,7 +204,7 @@ Verification: **T** test, **A** analysis, **I** inspection, **D** demonstration.
 | SYS-021 | Modularity | each station mounts on the deck grid with ≤ 4 bolts, 1 power/data connector, 1 utility block; replaceable in ≤ 30 min | — | D |
 | SYS-022 | MVP bill of materials cost (one cell, excl. labour and program consumables) | ≤ $12 000 | ≤ $9 000 | A |
 | SYS-023 | Noise | ≤ 60 dBA at 1 m during processing | — | T |
-| SYS-024 | Mass | complete cell incl. enclosure, empty bottles, ≤ 130 kg (owner 2026-12-13) | — | I |
+| SYS-024 | Mass | complete cell incl. enclosure, empty bottles, ≤ 170 kg (owner decision 34, 2026-12-14, ADR-0017; was 130 kg); compressed air is supplied from outside the cell | — | I |
 
 ---
 
@@ -608,8 +612,8 @@ Folder `platform/frame-enclosure/`. Plane epic MCORE-8.
 | FRM-BAS-R01 | Footprint | 850 × 1000 mm outer, 4040 extrusion perimeter + cross members every ≤ 250 mm | I |
 | FRM-BAS-R02 | Deck | 2 × 6.35 mm 6061 plates 500 × 850 mm (SendCutSend; within sheet limits), M6 tapped (or clearance + captive nut) on a 25 mm grid, datum corner | I |
 | FRM-BAS-R03 | Flatness | deck flat to ≤ 0.3 mm after levelling (shims) | T |
-| FRM-BAS-R04 | Feet | 4 levelling feet with rubber pads, rated for the SYS-024 cell mass (≤ 130 kg) with factor ≥ 2 | I |
-| FRM-BAS-R05 | Under-deck | 120 mm service space: DIN rail, PC, pump, compressor, PSUs, waste bottles in containment | I |
+| FRM-BAS-R04 | Feet | 4 levelling feet with rubber pads, rated for the SYS-024 cell mass (≤ 170 kg) with factor ≥ 2 | I |
+| FRM-BAS-R05 | Under-deck | 120 mm service space: DIN rail, PC, vacuum pump, air inlet and filter (compressor off the cell, ADR-0017), PSUs, waste bottles in containment | I |
 | FRM-BAS-R06 | Arm pedestal | tied into the extrusion frame directly below the arm | I |
 <!-- /unit:FRM-BAS -->
 
@@ -617,7 +621,7 @@ Folder `platform/frame-enclosure/`. Plane epic MCORE-8.
 #### 7.1.2 FRM-ENC · Enclosure, doors, interlocks, fan filter — MCORE-47
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
-| FRM-ENC-R01 | Envelope | 2020/4040 cage to ≤ 1100 mm above bench, 4–6 mm polycarbonate panels (SendCutSend), amber-tinted film on viewing areas (DR-11) | I |
+| FRM-ENC-R01 | Envelope | 2020/4040 cage to ≤ 1100 mm above bench; panels: 4 mm solid polycarbonate on the 2 front doors and the wet-side door window (SendCutSend), 6 mm two-wall polycarbonate on the other walls and the top, bought cut to size, flutes sealed (ADR-0017); amber-tinted film on viewing areas and on every panel that passes room light (DR-11) | I |
 | FRM-ENC-R02 | Doors | 2 front doors + 1 wet-side chemical access door, coded non-contact safety switches (PL d class) | T |
 | FRM-ENC-R03 | Air | top HEPA H13 fan filter unit (~300 × 300 mm), 0.1–0.3 m/s downflow, +2–5 Pa vs room; the wet sub-enclosure takes its make-up air from the room (WET-EXH-R05) and is excluded from the FFU balance | T |
 | FRM-ENC-R04 | Environment | 3 temperature + 1 humidity sensors logged; alarm if precision zone > ±0.5 °C | T |
@@ -1060,7 +1064,7 @@ R11–R32 are in `00-program/risks.md` (PR #1); the two above are the ones that 
 | 9 | Fine-stage chuck seat sits ≈ 220 mm (ICD-08: 227 mm) above the granite: **raise the bridge** to fit the stack (PRS-MFR-R03, ICD-08) | **Decided 2026-12-13** |
 | 10 | Tool dock and arm tool changer use a **12-pin** connector, plus a separate **20-pin** probe-card connector at the dock (PRS-DCK-R04, ARM-ATC-R03, PRS-T2P-R04, ICD-02, ICD-04) | **Decided 2026-12-13** |
 | 11 | Cell power limit **1.5 kW** (was 1.2 kW) (SYS-018, ELC-PWR) | **Decided 2026-12-13** |
-| 12 | Cell mass cap **130 kg** (was 90 kg) (SYS-024, FRM-BAS-R04) | **Decided 2026-12-13** |
+| 12 | Cell mass cap **130 kg** (was 90 kg) (SYS-024, FRM-BAS-R04) | **Decided 2026-12-13**; superseded 2026-12-14 by #34 |
 | 13 | Isolation test accuracy relaxed to **±10 % at 1 GΩ** (SYS-009, ELC-TMB) | **Decided 2026-12-13** (default accepted) |
 | 14 | First sale as a **US R&D kit to IEC/UL 61010-1**; **no chemicals shipped** (section 11, SAF-HAZ-R04) | **Decided 2026-12-13** (default accepted) |
 | 15 | Compressed air supply **5 bar** (ICD-07) | **Decided 2026-12-13** (default accepted) |
@@ -1082,8 +1086,9 @@ R11–R32 are in `00-program/risks.md` (PR #1); the two above are the ones that 
 | 31 | ICD-07: Ø 0.3 mm restrictor on the pump side of V1, V1 a 3/2 exhausting valve (wafer-present sensing and release) | **Decided 2026-12-13** (PR #15 Q8) |
 | 32 | ICD-08: chuck magnet preload raised from ≈ 4 N to **8 N** (stiffness) | **Decided 2026-12-13** (PR #15 Q6) |
 | 33 | PRS-CHK-R01 flatness verified by the microscope autofocus map; no optical flat bought | **Decided 2026-12-13** (PR #15 Q7) |
+| 34 | Cell mass: adopt **scenario (c)** of `00-program/requirements/calcs/mass_reduction_study.md` (supersedes #12). SYS-024 raised **130 → 170 kg**; enclosure panels **4 mm solid PC** on the doors and wet-door window, **6 mm two-wall PC** elsewhere (FRM-ENC-R01); **compressor off the cell**, 5 bar(g) air supplied at the cell inlet (ICD-07); FRM-BAS feet ≥ 150 kg each (R04); design-to-mass caps FFU 3.5, arm riser 0.8, WET-EXH 7, PSUs 5, PC 1 kg. Alternatives (a) meet 130 kg (137.0 kg high, still over) and (b) keep every requirement (175.0 kg, 185 kg cap) rejected (ADR-0017) | **Decided 2026-12-14** |
 
-Decisions 11–13, 23 and 27 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016).
+Decisions 11–13, 23, 27 and 34 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016; 34: ADR-0017).
 
 ---
 

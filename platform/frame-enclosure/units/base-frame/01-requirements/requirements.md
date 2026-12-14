@@ -7,7 +7,8 @@ Y → back (0–850), Z ↑ from the bench top. All dimensions mm.
 ## Requirements
 
 R01–R06 are the plan.md targets (R04 as revised in plan.md v1.1, 2026-12-14: the 90 kg cell cap moved to system
-level as SYS-024 = 130 kg, plan.md change log row 3), unchanged in substance; the "Clarification" column records how this
+level as SYS-024 = 130 kg, plan.md change log row 3; raised to 170 kg by plan.md v1.2 change log row 7, owner decision
+34, ADR-0017; R05 lists no compressor since ADR-0017), unchanged in substance; the "Clarification" column records how this
 unit interprets them (no target is weakened). R07–R14 are derived requirements, each traced to its parent.
 
 | ID | Requirement | Target | Ver. |
@@ -15,8 +16,8 @@ unit interprets them (no target is weakened). R07–R14 are derived requirements
 | FRM-BAS-R01 | Footprint | 850 × 1000 mm outer (Y × X), 4040 extrusion perimeter + cross members every ≤ 250 mm (centre-to-centre of deck-supporting members, measured along X) | I |
 | FRM-BAS-R02 | Deck | 2 × 6.35 mm 6061 plates 500 × 850 mm (SendCutSend; within sheet limits), M6 tapped (or clearance + captive nut) on a 25 mm grid, datum corner at (0, 0) = front-left of plate 1 | I |
 | FRM-BAS-R03 | Flatness | deck top flat to ≤ 0.3 mm (peak-to-valley over the whole 1000 × 850 deck) after levelling (feet + shims) | T |
-| FRM-BAS-R04 | Feet (parent SYS-024) | 4 levelling feet with rubber pads, rated for the SYS-024 cell mass (complete cell incl. enclosure and empty bottles ≤ 130 kg) with factor ≥ 2; the frame carries that 130 kg load case within R10. FRM-BAS own mass allocation ≤ 34 kg, see R12 | I |
-| FRM-BAS-R05 | Under-deck | ≥ 120 mm clear service height between bench top and the underside of the deck-support grid, for DIN rail, PC, pump, compressor, PSUs, waste bottles in containment | I |
+| FRM-BAS-R04 | Feet (parent SYS-024) | 4 levelling feet with rubber pads, rated for the SYS-024 cell mass (complete cell incl. enclosure and empty bottles ≤ 170 kg, ADR-0017) with factor ≥ 2; the frame carries that 170 kg load case within R10. FRM-BAS own mass allocation ≤ 34 kg, see R12 | I |
+| FRM-BAS-R05 | Under-deck | ≥ 120 mm clear service height between bench top and the underside of the deck-support grid, for DIN rail, PC, vacuum pump, air inlet and filter (compressor off the cell, ADR-0017), PSUs, waste bottles in containment | I |
 | FRM-BAS-R06 | Arm pedestal | arm base pedestal tied into the extrusion frame directly below the arm (bolted through the deck into frame members, no load path through deck bending alone) | I |
 | FRM-BAS-R07 | Deck height (parent SYS-001) | deck top ≤ 200 mm above bench, so that ≥ 900 mm of the 1100 mm height budget remains for FRM-ENC | I |
 | FRM-BAS-R08 | Grid accuracy (parent SYS-021, ICD-01) | grid hole true position within ±0.25 mm of nominal relative to the datum within one plate; grid offset across the plate seam ≤ ±0.5 mm | I |
@@ -60,7 +61,7 @@ Questions 1–5 are raised as Plane Intake items: MCORE-74 (Q1, Q2), MCORE-75 (Q
 
 1. **Plate seam vs. layout (PGM-REQ / ICD-01).** The 500 + 500 mm split puts the seam at X = 500, 20 mm from the arm centre (480, 400), and through the CTS zone (X 330–620). Design handles it: the seam sits on a 4040 member and the pedestal bridges it. Should ICD-01 move the arm to X = 500? Recommendation: keep it at 480 and accept the seam.
 2. **WIO zone extent (ICD-01).** plan.md 3.1 does not give the WIO X range. This unit assumes X 0–330, Y 0–150.
-3. **Mass budget (R04).** FRM-BAS alone is ≈ 33 kg (6.35 mm deck = 14 kg of it). **Resolved by plan.md v1.1:** the cap is now SYS-024 = 130 kg at system level, so ≈ 97 kg remains for all stations, the arm, the enclosure and under-deck equipment. The cell roll-up is kept by PGM-REQ in `00-program/requirements/calcs/mass_rollup.py` (gap G-18); the per-station allocation in ICD-01 is still PGM-REQ's.
-4. **Service height (R05).** 120 mm may be too low for a vacuum pump, compressor or 1 L waste bottles (typical heights not yet known: UNVERIFIED). Owners of ELC-PWR, WET-EXH and utilities should confirm their heights; leg length is a single parameter in the CAD.
+3. **Mass budget (R04).** FRM-BAS alone is ≈ 33 kg (6.35 mm deck = 14 kg of it). **Resolved by plan.md v1.1:** the cap is now SYS-024 = 130 kg at system level, so ≈ 97 kg remains for all stations, the arm, the enclosure and under-deck equipment. **Raised to 170 kg by owner decision 34 (ADR-0017, 2026-12-14)**: ≈ 137 kg remains. The cell roll-up is kept by PGM-REQ in `00-program/requirements/calcs/mass_rollup.py` (gap G-18); the per-station allocation in ICD-01 is still PGM-REQ's.
+4. **Service height (R05).** 120 mm may be too low for a vacuum pump or 1 L waste bottles (the compressor left the cell, ADR-0017) (typical heights not yet known: UNVERIFIED). Owners of ELC-PWR, WET-EXH and utilities should confirm their heights; leg length is a single parameter in the CAD.
 5. **Frame ↔ enclosure ICD.** No ICD covers it; propose ICD-08 (perimeter band, M6 pitch, sealing of the deck for FFU over-pressure).
 6. **Full-grid tapping cost (owner).** About 1 040 M6 taps. If SendCutSend's quote is too high, the fallback is to laser-cut Ø5.0 tap-drill holes and tap only the holes each station uses (allowed by R02: "or clearance + captive nut").
