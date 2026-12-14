@@ -8,6 +8,8 @@
 | `cost-rollup.md` | Roll-up against SYS-022 and plan.md section 9, levers, schedule check |
 | `calcs/allowances.md` | Every allowance, estimate and lead-time assumption, with its basis; price-basis codes |
 | `calcs/wafer_batches.py` | Wafer batches (10 bare bought: 9 → batch 2, 1 bare), CAD → USD, batch 2 service allowance, later purchases (coated and bare) with order dates; output in `wafer_batches.out.txt` |
+| `cost-allocations.md` | Per-unit cost allocations against SYS-022 ($12,000, owner decision 2026-12-14): status, current cost or allocation, MV recovery share, top 5 cost-down candidates |
+| `calcs/allocations.py` | Produces the tables in `cost-allocations.md` from `units.yaml`, the unit `02-design/bom.csv` files and `master-bom.csv`; stops if an unpriced line has no allocation |
 | `calcs/rollup.py` | Produces the tables in `cost-rollup.md` from the CSV: `python3 00-program/bom/calcs/rollup.py` |
 | `orders/ORD-*.md` | One **draft** order per supplier. Only the owner changes `status` to approved / placed / received |
 | `orders/rfq-*.md` | **Draft** request-for-quote emails (wafers). The owner sends them and records the replies |
