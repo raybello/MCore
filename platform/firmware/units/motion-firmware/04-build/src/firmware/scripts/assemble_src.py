@@ -65,6 +65,18 @@ else:
     env.Replace(PROJECT_SRC_DIR=GEN_SRC)  # noqa: F821
 
     def _strict_mcore(env, node):  # noqa: ANN001
-        return env.Object(node, CCFLAGS=env["CCFLAGS"] + ["-Wall", "-Wextra", "-Werror"])
+        # upstream headers included by MCore code keep their own warnings (-Wreorder in frequency_counter.h,
+        # -Wvolatile in ringbuffer.h) as warnings; everything else in mcore/ must be warning-free
+        strict = ["-Wall", "-Wextra", "-Werror", "-Wno-error=reorder"]
+        if env["PIOENV"] != "native":  # host clang has no -Wvolatile
+            strict.append("-Wno-error=volatile")
+        return env.Object(node, CCFLAGS=env["CCFLAGS"] + strict)
 
     env.AddBuildMiddleware(_strict_mcore, "*/mcore/*")  # noqa: F821
+
+    # build id shown by M58: CI passes the commit SHA in FW_MOT_BUILD, local builds use `git describe`
+    build_id = os.environ.get("FW_MOT_BUILD", "")[:12]
+    if not build_id:
+        res = subprocess.run(["git", "describe", "--always", "--dirty"], cwd=PROJECT, capture_output=True, text=True)
+        build_id = res.stdout.strip() or "local"
+    env.Append(CPPDEFINES=[("MCORE_BUILD_ID", env.StringifyMacro(build_id))])  # noqa: F821

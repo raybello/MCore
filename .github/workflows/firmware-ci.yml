@@ -41,21 +41,20 @@ jobs:
         run: python3 ../upstream_manifest.py --check
       - name: Host unit tests (R19)
         run: pio test -e native
-      - name: Build upstream reference + both boards (R01, R07)
+      - name: Build upstream reference + both boards, Rev A and Rev B (R01, R07)
         env:
           FW_MOT_BUILD: ${{ github.sha }}
-        run: pio run -e pico -e mcb_a -e mcb_b
+        run: pio run -e pico -e mcb_a -e mcb_b -e mcb_a_revb -e mcb_b_revb
       - name: Size report
         run: |
           {
             echo "| env | firmware.uf2 bytes |"
             echo "|---|---|"
-            for e in pico mcb_a mcb_b; do echo "| $e | $(stat -c %s .pio/build/$e/firmware.uf2) |"; done
+            for e in pico mcb_a mcb_b mcb_a_revb mcb_b_revb; do echo "| $e | $(stat -c %s .pio/build/$e/firmware.uf2) |"; done
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: fw-mot-${{ github.sha }}
           path: |
-            platform/firmware/units/motion-firmware/04-build/src/firmware/.pio/build/mcb_a/firmware.uf2
-            platform/firmware/units/motion-firmware/04-build/src/firmware/.pio/build/mcb_b/firmware.uf2
+            platform/firmware/units/motion-firmware/04-build/src/firmware/.pio/build/mcb_*/firmware.uf2
           retention-days: 30
