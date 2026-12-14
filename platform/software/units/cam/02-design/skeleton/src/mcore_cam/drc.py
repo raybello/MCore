@@ -3,6 +3,7 @@ in Fw (um) so the preview can mark it.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from shapely.geometry import Point, box
@@ -116,6 +117,25 @@ def check_keepouts_and_field(board: Board, cfg: CamConfig) -> list[Finding]:
         c = channel.difference(fld).representative_point()
         out.append(Finding("F-FIELD", "error", (c.x, c.y), "copper or channel outside the 50 x 50 mm field"))
     return out
+
+
+def place_field_from_geometry(nozzle_bench_mm=(0.0, -22.0), flat_dir_bench=(0.0, 1.0), coarse_half_mm=25.0,
+                              field_mm=50.0) -> tuple[tuple[float, float], tuple[float, float]]:
+    """Placement field in Fw from the machine geometry (Q4, design 3.1). The wafer moves, the nozzle is fixed.
+    A wafer point P (Fw) sits at bench position c + R P, where c is the wafer centre relative to the optical axis
+    (|c_x|, |c_y| <= coarse_half: the coarse travel centred on the axis, ICD-08 8.1, PRS-CXY-R01) and R turns Fw
+    into the bench frame (Fw -Y points at the flat, ICD-03 3.1; the flat points along flat_dir_bench, decision 30).
+    P is under the nozzle n when c = n - R P, so the reachable P form R^T (n - square); intersect with the field.
+    Returns ((centre_x, centre_y), (size_x, size_y)) in um."""
+    fx, fy = flat_dir_bench
+    a = math.atan2(fy, fx) - math.atan2(-1.0, 0.0)          # rotation Fw -> bench
+    ca, sa = round(math.cos(a), 12), round(math.sin(a), 12)
+    nx, ny = nozzle_bench_mm
+    rtn = (ca * nx + sa * ny, -sa * nx + ca * ny)  # R^T n; R^T(n - sq) = R^T n - sq (sq symmetric)
+    h, f = coarse_half_mm, field_mm / 2
+    reach = box(rtn[0] - h, rtn[1] - h, rtn[0] + h, rtn[1] + h)
+    x0, y0, x1, y1 = reach.intersection(box(-f, -f, f, f)).bounds
+    return (((x0 + x1) / 2 * 1000, (y0 + y1) / 2 * 1000), ((x1 - x0) * 1000, (y1 - y0) * 1000))
 
 
 def place_field(cfg: CamConfig) -> BaseGeometry:

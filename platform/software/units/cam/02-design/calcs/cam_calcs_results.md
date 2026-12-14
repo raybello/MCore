@@ -116,3 +116,13 @@ The x3 factor for the Intel N100 against the development machine is the SW-VIS a
 
 TV-0 coupon (synthetic, 5 sizes): 1786 paths, 3.58 m, est. 36 min, tip use 7.2 %.
 
+
+## I Placement-field centre in Fw (Q4; plan.md 1.3, calc D1, ICD-08 8.1/8.9, ICD-03 3.1, decision 30)
+
+| case | centre in Fw (mm) | size X x Y (mm) |
+|---|---|---|
+| flat toward bench +Y (decision 30): Fw = bench turned 180 deg | (+0.0, +11.0) | 50 x 28 |
+| sign check only: flat toward bench -Y (Fw = bench) | (+0.0, -11.0) | 50 x 28 |
+
+Nozzle n = (0, -22) mm in the station frame; wafer centre c within +-25 mm of the optical axis (coarse travel centred); P under the nozzle when c + R P = n with R = -I, so P = c - n: P_y in [-3, 47] mm, intersected with the 50 x 50 mm field: Y [-3, 25], centre +11 mm. Matches CamConfig.place_field_centre_um.
+

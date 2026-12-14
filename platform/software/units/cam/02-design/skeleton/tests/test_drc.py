@@ -1,3 +1,5 @@
+import pytest
+
 from mcore_cam import synth
 from mcore_cam.board import build_board
 from mcore_cam.config import CamConfig
@@ -60,3 +62,15 @@ def test_tv0_needs_its_coupon_rules():
     assert "G-MIN" in rules(strict)            # 10 and 15 um gaps break SYS-004 on purpose
     cfg = CamConfig.from_dict(sb.extra["cam"])
     assert rules(build_board(sb.name, sb.copper, cfg=cfg), cfg) == set()
+
+
+def test_placement_field_derived_from_geometry_q4():
+    from mcore_cam.drc import place_field_from_geometry
+    cfg = CamConfig()
+    centre, size = place_field_from_geometry()   # nozzle (0,-22) bench, flat toward bench +Y, +-25 mm coarse
+    assert centre[0] == pytest.approx(0.0, abs=1e-6) and centre[1] == pytest.approx(11_000.0)
+    assert size == pytest.approx((50_000.0, 28_000.0))
+    assert centre == pytest.approx(cfg.place_field_centre_um) and size == pytest.approx(cfg.place_field_um)
+    # sign check: with the flat toward bench -Y (Fw = bench frame) the field would sit at (0, -11) mm
+    c2, s2 = place_field_from_geometry(flat_dir_bench=(0.0, -1.0))
+    assert c2[1] == pytest.approx(-11_000.0) and s2 == pytest.approx((50_000.0, 28_000.0))

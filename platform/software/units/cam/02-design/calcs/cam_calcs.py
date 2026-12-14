@@ -261,6 +261,21 @@ note(f"TV-0 coupon (synthetic, 5 sizes): {s0['paths']} paths, {s0['scribe_length
      f"est. {s0['time_s']['total'] / 60:.0f} min, tip use {100 * s0['tip_use_fraction']:.1f} %.")
 
 # ------------------------------------------------------------------------------------------------------------------
+h("I Placement-field centre in Fw (Q4; plan.md 1.3, calc D1, ICD-08 8.1/8.9, ICD-03 3.1, decision 30)")
+from mcore_cam.drc import place_field_from_geometry  # noqa: E402
+
+rows = []
+for label, flat in (("flat toward bench +Y (decision 30): Fw = bench turned 180 deg", (0.0, 1.0)),
+                    ("sign check only: flat toward bench -Y (Fw = bench)", (0.0, -1.0))):
+    (cx, cy), (sx, sy) = place_field_from_geometry(nozzle_bench_mm=(0.0, -22.0), flat_dir_bench=flat,
+                                                   coarse_half_mm=25.0, field_mm=50.0)
+    rows.append((label, f"({cx / 1000:+.1f}, {cy / 1000:+.1f})", f"{sx / 1000:.0f} x {sy / 1000:.0f}"))
+table(["case", "centre in Fw (mm)", "size X x Y (mm)"], rows)
+note("Nozzle n = (0, -22) mm in the station frame; wafer centre c within +-25 mm of the optical axis (coarse travel "
+     "centred); P under the nozzle when c + R P = n with R = -I, so P = c - n: P_y in [-3, 47] mm, "
+     "intersected with the 50 x 50 mm field: Y [-3, 25], centre +11 mm. Matches CamConfig.place_field_centre_um.")
+
+# ------------------------------------------------------------------------------------------------------------------
 # plots of the jobs
 plot(res1, str(IMG / "tv1_wafer.png"), title="TV-1 site 1 on the wafer map (R05 preview)")
 fa = res1.record["dft_map"]["arrays"]["DFT1"]["fa_um"]
