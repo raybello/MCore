@@ -1,0 +1,16 @@
+--- a/main.cpp
++++ b/main.cpp
+@@ -23,11 +23,12 @@
+ #include "LittleFS.h"
+ 
+ #include "demo_gcode_generator.h"
++#include "mcore/mcore_robot.h"  // MCore patch 0004
+  
+ //*** GLOBALS ***************************************************************************
+ 
+ // NeoPixelConnect strip(PIN_BUILTIN_LED, 1);
+-Robot robot(0.01f);
++mcore::McoreRobot robot(0.01f);  // MCore patch 0004: board A/B robot on the upstream Robot
+ 
+ /*
+ MT6835Encoder encoder1(spi0, PIN_ENCODER1_CS);
