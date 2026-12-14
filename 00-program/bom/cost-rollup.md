@@ -3,13 +3,13 @@
 | | |
 |---|---|
 | Unit | PGM-BOM · [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/) |
-| Version | v0.2, 2026-12-14, prepared by agent:claude-pgm-bom (v0.1: wafers 40 → two batches, owner 2026-12-13; v0.2: batch 2 oxide from an oxidation service on 9 of the 10 bare wafers bought, 1 kept bare, stonylab price in CAD, owner 2026-12-14; `calcs/wafer_batches.py`) |
+| Version | v0.2, 2026-12-14, prepared by agent:claude-pgm-bom (v0.1: wafers 40 → two batches, owner 2026-12-13; v0.2: batch 2 oxide from an oxidation service on 9 of the 10 bare wafers bought, 1 kept bare, stonylab price in CAD, owner 2026-12-14; `calcs/wafer_batches.py`; LL-11 Gesswein CP2 cancelled, replacement styli by RFQ at the same $412 placeholder, owner 2026-12-14 via the PRS-T1S design review, PR #21) |
 | Inputs | `master-bom.csv`; allowances in `calcs/allowances.md`; the tables below are the output of `python3 00-program/bom/calcs/rollup.py` |
 | Targets | SYS-022: one cell excl. labour and consumables ≤ $12,000 (stretch ≤ $9,000). plan.md section 9: $8,000–$14,900 incl. program consumables. |
 
 > **Read this first.** Of the $11,103 priced so far, only $3,035 comes from supplier pages read on
-> 2026-12-13 (`PAGE`). $3,460 comes from search listings whose pages could not be opened, or an owner-reported
-> purchase price (`LISTING`), and $4,608 comes from allowances (`ALLOWANCE`). Five lines have no price yet (`TBD`). Treat every figure
+> 2026-12-13 (`PAGE`). $3,048 comes from search listings whose pages could not be opened, or an owner-reported
+> purchase price (`LISTING`), and $5,020 comes from allowances (`ALLOWANCE`). Five lines have no price yet (`TBD`). Treat every figure
 > as UNVERIFIED until the matching `orders/ORD-*.md` has a written quote. Prices exclude tax, shipping,
 > duties and hazmat fees.
 
@@ -60,7 +60,7 @@ coated wafers); much of the difference from $8,500 is deferred, not saved.
 | LL-08b | Batch 2 services on 9 LL-08a wafers: 0.5–1 µm thermal SiO₂ (oxidation service) + 10 nm Cr + 200 nm Au | 9 | 308.89 | 2,780.01 | ALLOWANCE | ORD-007 |
 | LL-09 | MT6835 encoder module with magnet | 8 | 21.00 | 168.00 | ALLOWANCE | ORD-008 |
 | LL-10 | MicroManipulatorStepper v4 PCB set | 2 | TBD | TBD | TBD | ORD-009 |
-| LL-11 | Diamond cone point 90° (scribe stylus) | 3 | 137.38 | 412.14 | LISTING | ORD-010 |
+| LL-11 | Diamond stylus 90° cone, R 2 µm ×2 + R 5 µm ×2 (RFQ; replaces the cancelled Gesswein CP2, owner 2026-12-14) | 4 | 103.04 | 412.16 | ALLOWANCE | RFQ (PRS-T1S stylus-spec.md); ORD-010 cancelled |
 | LL-12 | EPO-TEK H20E 1 oz kit | 1 | 104.28 | 104.28 | PAGE | ORD-011 |
 | LL-13 | Glass stage micrometer 50 mm | 1 | 110.00 | 110.00 | ALLOWANCE | ORD-012 |
 | LL-14 | Extrusion 4040 + 2020 + brackets | 1 | TBD | TBD | TBD | ORD-013 |
@@ -71,7 +71,7 @@ coated wafers); much of the difference from $8,500 is deferred, not saved.
 | LL-19 | IPA 99.9 % 4 L (new) | 1 | 252.30 | 252.30 | LISTING | ORD-014 |
 | LL-20 | Acetone ACS 4 L (new) | 1 | TBD | TBD | TBD | ORD-014 |
 
-By basis: PAGE $3,035.27 · LISTING $3,460.14 · ALLOWANCE $4,608.01.
+By basis: PAGE $3,035.27 · LISTING $3,048.00 · ALLOWANCE $5,020.17.
 
 **Added rows LL-15 … LL-20.** plan.md section 9 lists "extrusion + deck plates" and "chemicals (with SDS)"
 as M0 long-lead orders, but the v0 CSV had no rows for the deck plates or for any chemical. The resist,
@@ -94,7 +94,7 @@ already exceeds it. The arm line is a single priced item, so it uses its own pri
 | Frame + enclosure | 900 | 1,600 | 0.00 (LL-14/15 TBD) | 900.00 | 1,600.00 |
 | Electronics | 1,000 | 1,800 | 0.00 | 1,000.00 | 1,800.00 |
 | Utilities | 300 | 600 | 0.00 | 300.00 | 600.00 |
-| Consumables (MVP program) | 1,200 | 2,500 | 4,273.79 | 4,273.79 | 4,273.79 |
+| Consumables (MVP program) | 1,200 | 2,500 | 4,273.81 | 4,273.81 | 4,273.81 |
 
 **The precision station is the overrun.** Its long-lead items alone ($4,509) exceed the section 9
 high estimate ($3,200) by $1,309, and the station's other parts (N52 magnets, 6061 stock, balls/pins, sorbothane

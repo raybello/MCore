@@ -1,9 +1,9 @@
 ---
 gate: 03-review
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: raybello  # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
+date: 2026-12-14      # YYYY-MM-DD
+evidence: [https://github.com/raybello/MCore/pull/21, stations/precision-station/units/tool-scribe/03-review/review.md]  # repo paths or URLs proving each exit criterion
 ---
 # Gate 03-review · PRS-T1S
 
