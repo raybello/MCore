@@ -50,17 +50,17 @@ Manager's.
 ## Decisions (Project Manager under owner delegation, 2026-12-14)
 | Q | Decision | Applied |
 |---|---|---|
-| Q1 mass | **Accepted:** the FRM-ENC allocation becomes **26.0 kg** (design 25.84 kg); cell high 164.5 → 166.5 kg ≤ 170. The mass goes into the gate MV study. P1 closed | roll-up update via PGM-REQ intake |
-| Q2 unlock | **Accepted:** the front doors unlock only with K5 (arm power) off **and** the MAIN motion and heater rails off | design.md §5; ELC-PWR / SAF-HAZ SF-11 via the [MCORE-48] PR and intake |
+| Q1 mass | **Accepted:** the FRM-ENC allocation becomes **26.0 kg** (design 25.84 kg); cell high 164.5 → 166.5 kg ≤ 170. The mass goes into the gate MV study. P1 closed | roll-up update via PGM-REQ intake [MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/) |
+| Q2 unlock | **Accepted:** the front doors unlock only with K5 (arm power) off **and** the MAIN motion and heater rails off | design.md §5; SF-11 / ICD-09 via intake [MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/) |
 | Q3 cost | **Not an owner question.** The owner decided on 2026-12-14 to keep SYS-022 at $12,000 and to manage cost by the per-unit allocations of PGM-BOM PR #55; FRM-ENC ($2,033, $1,958 with the Q4 switch) is within its $2,066 allocation. [MCORE-170](https://plane.raybello.com/voltpak/browse/MCORE-170/) cancelled ("covered by the owner cost decision on per-unit allocations; FRM-ENC within allocation"). P2 closed | Plane |
 | Q4 wet door sensor | **A door sensor with a stated risk time ≤ 30 ms, cheaper than a guard lock:** Pilz **PSEN ma1.4p-59 / PSEN ma1.4-10** coded magnetic safety switch (2 NO reed contacts + 1 aux, M8, $98.30 per pilz.com US eshop) wired directly to the PNOZmulti 2 inputs. Passive reed contacts have no electronics or filter time, so the switch adds well under 1 ms to the SF-03 chain. The datasheet value must be confirmed from the Pilz operating manual at order, and IT-03 measures it. Low coding level (ISO 14119): the switch and actuator are mounted concealed in the jamb slot with one-way screws. P6 closed | bom.csv C08, design.md §5 |
-| Q5 T1/T2 clips | **Accepted** as a PRS-MFR allocation (two clip points on the tray edges at (628 / 952, 640, deck + 110)); intake to PRS-MFR | Plane intake |
-| Q6 room temperature | **Accepted** as a site requirement for buyers: room ≤ ±0.5 °C/h during fine operations and no HVAC jet on the cell; intake to PGM-REQ (SYS-013 note) and the install guide (GTM-DOC) | Plane intake |
+| Q5 T1/T2 clips | **Accepted** as a PRS-MFR allocation (two clip points on the tray edges at (628 / 952, 640, deck + 110)); intake to PRS-MFR | intake [MCORE-171](https://plane.raybello.com/voltpak/browse/MCORE-171/) |
+| Q6 room temperature | **Accepted** as a site requirement for buyers: room ≤ ±0.5 °C/h during fine operations and no HVAC jet on the cell; intake to PGM-REQ (SYS-013 note) and the install guide (GTM-DOC) | intake [MCORE-172](https://plane.raybello.com/voltpak/browse/MCORE-172/) |
 | Q7 UL 94 | **Accepted:** buy only a two-wall PC grade with a UL 94 file at 6 mm; fallback a solid PC roof or FR-core ACM | bom.csv C05 note, design.md §10 |
 | Q8 thin margins | **Accepted** (thermal 1.14, noise 1.3 dB); both measured at M3. Fallbacks: a 100 mm PC downstand around the FFU opening (lower recirculation) and a slower 140 mm FFU fan | design.md §6, §11 |
-| Q9 e-stop box | **Accepted:** ELC-PWR moves S2's box to y 470–530 | separate PR [MCORE-48] against main |
-| Q10 B18 | **Accepted:** ELC-PWR moves B18 to (275, 485) | separate PR [MCORE-48] |
-| Q11 FFU supply | **Accepted:** the FFU runs on 24 V DC; XS2 stays as a spare outlet; ELC-PWR re-runs its power budget and arm check | separate PR [MCORE-48] |
+| Q9 e-stop box | **Accepted:** ELC-PWR moves S2's box to y 470–530 | separate PR [#57](https://github.com/raybello/MCore/pull/57) ([MCORE-48]) against main |
+| Q10 B18 | **Accepted:** ELC-PWR moves B18 to (275, 485) | PR [#57](https://github.com/raybello/MCore/pull/57) |
+| Q11 FFU supply | **Accepted:** the FFU runs on 24 V DC; XS2 stays as a spare outlet; ELC-PWR re-runs its power budget and arm check | PR [#57](https://github.com/raybello/MCore/pull/57) |
 
 Findings P1, P2, P6 closed by these decisions; P3 (walls as no guard), P4 (partition form), P7 (UL 94) and P9 accepted
 as above; P5 (HDPE seal frame 10 mm from the CUR housing), P8 (band-bolt head fit), P10 (ICD-10 as-designed values),
