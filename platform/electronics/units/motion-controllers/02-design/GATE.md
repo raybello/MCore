@@ -29,3 +29,11 @@ Scope note (agent): Rev A (v4, R01-R03) is fully defined and orderable. Rev B (R
 level with part choices and calcs; schematic capture and layout are follow-on design work after the owner's
 review decides Q1/Q4/Q5. The reviewer may send the unit back to design if a captured Rev B schematic is
 required before review.
+
+## Revision after the gate
+* 2026-12-14 (design review, [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/)): design.md "Changes since the 02-design gate" M1–M11; `calcs/motor_current.py`
+  re-run (fine-stage factor 0.4, D3 check); `calcs/revb_power_io.md` §6 VM sensing and §7 tool-port buffer;
+  `calcs/v4_extract.py` fills the 3 missing LCSC numbers (BOM CSV regenerated); `long-lead-order-draft.md` retired in
+  favour of `00-program/bom/orders/ORD-009`. No KiCad, gerber or tray geometry changed. The gate stays passed;
+  decisions in `03-review/review.md`.
+
