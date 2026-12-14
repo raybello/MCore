@@ -90,8 +90,10 @@ units:
     envelope: {min: [760, 550, 529.18], max: [820, 642, 579.18]}
   # Tools parked in the ARM-RCK rack (ARM-RCK-R01 slots: scribe, probe, dispense, nozzle, wafer fork, spare).
   # Rack zone x 155-395, y 185-435, 6 cradles at >= 80 mm pitch, <= 120 mm high, ICD-04 plate tops at deck z 200
-  # (ICD-01 1.3; Project Manager decision on ARM-INT Q3, PR #34, MCORE-32). Slot plate centres (ARM-INT design 3):
-  # 1 (195, 305) scribe, 2 (275, 305) probe, 3 (355, 305) dispense, 4 (325, 225) nozzle, 5 (245, 385) fork,
+  # (ICD-01 1.3; Project Manager decision on ARM-INT Q3, PR #34, MCORE-32). Slot plate centres (ARM-INT design 3,
+  # amended by the CUR-HOT design review Q1, PR #53, MCORE-159: the corner x < 260, y > 338 goes to CUR, slot 4
+  # (325, 225) -> (355, 225), slot 5 (245, 385) -> (275, 225)):
+  # 1 (195, 305) scribe, 2 (275, 305) probe, 3 (355, 305) dispense, 4 (355, 225) nozzle, 5 (275, 225) fork,
   # 6 (325, 395) spare; which tool takes which slot is ARM-RCK's to confirm.
   # Envelope = ICD-04 tool plate 60 x 60 (t1s_cad_output.txt) x 70 below the plate top (PRS-T1S height 49.5 + margin);
   # the tool body that hangs 60 mm toward +Y of a docking tool's plate (ICD-04 4.7) is not drawn.
@@ -105,8 +107,8 @@ units:
     envelope: {min: [325, 275, 316.18], max: [385, 335, 386.18]}
   PRS-T4N:
     group: RCK
-    status: "no CAD; parked in rack slot 4"
-    envelope: {min: [295, 195, 316.18], max: [355, 255, 386.18]}
+    status: "no CAD; parked in rack slot 4 (355, 225) (ICD-01 1.3, CUR-HOT Q1)"
+    envelope: {min: [325, 195, 316.18], max: [385, 255, 386.18]}
 
   # ---------------- Arm station ----------------
   ARM-INT:
@@ -120,12 +122,12 @@ units:
     envelope: {min: [450, 370, 742.53], max: [510, 430, 782.53]}
   ARM-WEE:
     group: RCK
-    status: "no CAD; wafer fork parked in rack slot 5 (tool plate only; paddle not drawn)"
-    envelope: {min: [215, 355, 316.18], max: [275, 415, 386.18]}
+    status: "no CAD; wafer fork parked in rack slot 5 (275, 225) (tool plate only; paddle not drawn; ICD-01 1.3, CUR-HOT Q1)"
+    envelope: {min: [245, 195, 316.18], max: [305, 255, 386.18]}
   ARM-RCK:
     group: RCK
-    status: "no CAD; RCK zone x 155-395, y 185-435, cradles <= 120 mm high (ICD-01 1.3, plan 3.1, v1.2 row 18)"
-    envelope: {min: [155, 185, 186.18], max: [395, 435, 306.18]}
+    status: "no CAD; RCK zone x 155-395, y 185-435 less the corner x < 260, y > 338 (to CUR), cradles <= 120 mm high (ICD-01 1.3, plan 3.1, v1.2 rows 18, 34). The L-shaped zone cannot be one box: the envelope is the part y 185-338 (slots 1-5); slot 6 (325, 395) is not drawn"
+    envelope: {min: [155, 185, 186.18], max: [395, 338, 306.18]}
 
   # ---------------- Wafer I/O ----------------
   WIO-CAS:
@@ -153,14 +155,14 @@ units:
     envelope: {min: [2, 552, 0], max: [325, 808, 586.18]}
   WET-BNC:
     group: WET
-    status: "no CAD; inside the WET-EXH sub-enclosure"
-    envelope: {min: [80, 600, 186.18], max: [290, 780, 436.18]}
+    status: "no CAD; inside the WET-EXH sub-enclosure; envelope = the WET-EXH bowl allocation, outer dia <= 157 centred on the hand-off (195, 690) (WET-EXH design 13, PM option (a), MCORE-146/156)"
+    envelope: {min: [116.5, 611.5, 186.18], max: [273.5, 768.5, 436.18]}
 
   # ---------------- Cure ----------------
   CUR-HOT:
     position: [140, 458, 186.18]       # local origin = wafer centre at the deck top (CUR-HOT design 3, MCORE-42); paddle heading 135 deg
     group: CUR
-    status: "CAD (CUR-HOT design, MCORE-42): one hotplate, soft bake + cure (ADR-0021), lid closed; lid opens 85 deg about its -X edge to z 328 above the deck. Needs the RCK corner x < 260, y > 338 and rack slots 4/5 moved (CUR-HOT design Q1)"
+    status: "CAD (CUR-HOT design, MCORE-42): one hotplate, soft bake + cure (ADR-0021), lid closed; lid opens 85 deg about its -X edge to z 328 above the deck. RCK corner x < 260, y > 338 and rack slots 4/5 moved (CUR-HOT design Q1, ICD-01 1.3, v1.2 row 34)"
     envelope: {min: [45, 338, 186.18], max: [230, 548, 359.18]}
 
   # ---------------- Feeder ----------------
@@ -212,3 +214,15 @@ units:
     group: ELC
     status: "no CAD; placeholder"
     envelope: {min: [540, 60, 0], max: [700, 200, 40]}
+
+# Wafer hand-off seat poses (ICD-03 3.4), bench frame: [x, y] on the deck and Z_s above the deck top (mm), paddle
+# insertion heading (deg, deck frame), approach height A (mm above Z_s), retreat after release. Not drawn by
+# assemble_cell.py; the reference list for ARM-INT config/poses.yaml (ARM-INT-R04) and for the unit placements above.
+# Source per row in `source`. Rows marked TBD come from the unit's design.
+handoffs:
+  WIO-CAS:  {xy: TBD, z_s: TBD, heading: TBD, A: TBD, retreat: "110 mm (seat-sized; CUR-HOT calc W, MCORE-160)", source: "ICD-03 3.4"}
+  WIO-PAL:  {xy: TBD, z_s: TBD, heading: TBD, A: 30, retreat: "90 mm (seat-sized; CUR-HOT calc W, MCORE-160)", source: "ICD-03 3.4"}
+  CTS-SPN:  {xy: [535, 728], z_s: 125, heading: 68, A: 20, retreat: "60 mm turned 4 deg toward +X, then lift", source: "CTS-SPN design 3, review Q1/Q7 (PR #51, MCORE-151)"}
+  WET-BNC:  {xy: [195, 690], z_s: 150, heading: TBD, A: 40, retreat: "re-taught by ARM-INT (MCORE-150); through the WET-EXH shutter opening", source: "WET-EXH option (a) (PR #50, MCORE-156); was (210, 690)"}
+  CUR-HOT:  {xy: [140, 458], z_s: 160, heading: 135, A: 30, retreat: "straight 90 mm, then lift", source: "CUR-HOT design 3 (PR #53, MCORE-159)"}
+  PRS-CHK:  {xy: [790, 640], z_s: TBD, heading: 90, A: 15, retreat: "-Y between the bridge columns", source: "ICD-03 3.4, ICD-01 1.3 (paddle enters along deck +Y)"}

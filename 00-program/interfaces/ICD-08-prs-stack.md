@@ -122,6 +122,19 @@ tool, in the path of the arm tool changer (PRS-DCK review P1/Q1, PR #28,
 | Mass | PRS-MFR unit 28.83 kg ≤ 30 (PRS-MFR-R07); loaded station 34.74 kg ≤ 35 (ICD-01 §1.3) | owner decision 23; PRS-MFR `02-design/calcs/budgets_results.md` |
 | Stiffness / f1 | bridge tip δ ≤ 0.005 µm for 0.5 N; f1 196–210 Hz (≥ 200 at 260–297.5 mm, 196 at 310) | PRS-MFR `02-design/calcs/bridge_fea_results.md` |
 
+## 8.8a Temperature-sensor clip points (FRM-ENC-R04, R08)
+FRM-ENC measures the side-to-side temperature change at fine-stage level with two TMP117 sensors, one on each side of
+the PRS (FRM-ENC design §7, `platform/frame-enclosure/units/enclosure/02-design/calcs/enc_params.py` `SENSORS`).
+Allocation to PRS-MFR (Project Manager decision Q5 on the FRM-ENC design, PR #56,
+[MCORE-171](https://plane.raybello.com/voltpak/browse/MCORE-171/)):
+
+| Item | Value |
+|---|---|
+| Positions | two clip points on the isolation-tray edges at bench **(628, 640, deck + 110)** (T1, −X side) and **(952, 640, deck + 110)** (T2, +X side) |
+| Clip pad | 16 × 24 × 8 mm each: two M3 holes or a flat adhesive pad on the tray edge |
+| Supplied by | FRM-ENC (printed clips, sensors, cable); PRS-MFR provides only the pad or holes, in its 04-build |
+| Keep-outs | the clips stay outside the arm paths and the coarse-stage travel (FRM-ENC calc R) |
+
 ## 8.9 Open items
 | # | Item | Owner |
 |---|---|---|
@@ -130,11 +143,13 @@ tool, in the path of the arm tool changer (PRS-DCK review P1/Q1, PR #28,
 | 3 | Bridge feet insert pattern on the granite, Y-symmetric thermal datum, riser for the 120 mm face: **closed** by PRS-MFR design rev. B (8 inserts at (±127.225 ± 10, ±82.55), pins on Y = 0; face = bridge-plate pad) | PRS-MFR |
 | 4 | Dock face height and tool lengths: **closed** by PRS-DCK design (PR #28): bar on the column front faces, ball plane H_w + 40 (8.7) | PRS-DCK |
 | 6 | Coarse-stage guide: if the MGN9 add-on is needed, the interface plane moves 70.0 → 86.0 and H_w 240 → 256 (8.2) | PRS-CXY ([MCORE-83](https://plane.raybello.com/voltpak/browse/MCORE-83/)) |
-| 5 | Cell height check: camera top ≈ 907 mm above the bench (D7) vs SYS-001 1100 mm with the FFU | FRM-ENC |
+| 5 | Cell height check: **closed** (FRM-ENC design: camera top ≈ 907 mm under the FFU; enclosure top 1082 mm ≤ 1100) | FRM-ENC |
+| 7 | T1/T2 clip points on the tray edges (8.8a) | PRS-MFR ([MCORE-171](https://plane.raybello.com/voltpak/browse/MCORE-171/)) |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | 8.8a FRM-ENC T1/T2 sensor clip points on the PRS-MFR tray edges ([MCORE-171](https://plane.raybello.com/voltpak/browse/MCORE-171/)); open item 5 closed (FRM-ENC top 1082 mm), item 7 added | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | 8.1 optical axis on the deck at (790, 640) (ICD-01, ARM-INT Q2, PR #34); 8.2 conditional MGN9 heights; 8.4 cable recess + radial channel instead of the through-hole, plate ≥ Ø140 with a motor flat ([MCORE-118](https://plane.raybello.com/voltpak/browse/MCORE-118/)); 8.7 dock bar on the column front faces, Ø64 corridors, ball plane H_w + 40; open item 4 closed, 6 added ([MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | 8.4 fine-stage X half-width **77.43 ≤ 78 mm** recorded from the PRS-FST CAD (`00-program/requirements/calcs/icd08_fst_xwidth.py`), PRS-MFR 04-build entry condition 1 | agent:claude-prs-opt for PGM-REQ ([MCORE-121](https://plane.raybello.com/voltpak/browse/MCORE-121/)), PM under owner delegation |
 | 2026-12-14 | 8.6 PRS-OPT hole positions (centre H_w + 120, dowels on x = 0) sent to PRS-MFR; mass 1.5 kg and camera heat accepted | agent:claude-prs-opt ([MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/)), PM under owner delegation |
