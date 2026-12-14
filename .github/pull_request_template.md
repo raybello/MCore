@@ -1,5 +1,6 @@
 ## Plane item
-<!-- [MCORE-n] and its URL; the title must also start with [MCORE-n] -->
+<!-- Link the work item itself, not the project issue list. Title must also start with [MCORE-n].
+Plane: [MCORE-n](https://plane.raybello.com/voltpak/browse/MCORE-n/) (UNIT) -->
 
 ## Unit and stage
 <!-- e.g. PRS-FST · design -->

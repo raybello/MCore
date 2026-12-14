@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Unit | PGM-REQ · [MCORE-61](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/) |
+| Unit | PGM-REQ · [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/) |
 | Status | **BASELINE CANDIDATE**, owner signs at gate M0 (2026-12-27) |
 | Source | plan.md section 4 (SYS-001 … SYS-024), **v1.1** 2026-12-13 (signed by the owner 2026-12-14), copied verbatim; v1.1 changes: plan.md change log rows 1–4, 7, 16, 21 and section 14 decisions 10–13, 16 |
 | Allocation source | plan.md v1.1 sections 6–7 unit requirements (seeded into each unit's `01-requirements/requirements.md`) and ICD-01…08 |

@@ -17,7 +17,7 @@ po_or_order_no:
 
 # ORD-005 · Machine Vision Store (Basler) · DRAFT
 
-Plane: [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/), owner action [MCORE-79](https://plane.raybello.com/voltpak/browse/MCORE-79/). Status stays **draft** until the owner approves and places the order (AGENTS.md section 4). Agents do not order.
+Plane: [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/), owner action [MCORE-79](https://plane.raybello.com/voltpak/browse/MCORE-79/). Status stays **draft** until the owner approves and places the order (AGENTS.md section 4). Agents do not order.
 
 Owner decision 2026-12-13 (MCORE-79): order the Basler camera chosen in the PRS-OPT design (PR #5), not the DMK 37BUX264 ($845) drafted earlier. The owner's KP-2307V HDMI camera is kept for bench bring-up only; it fails PRS-OPT-R02 (colour, rolling shutter, compressed stream).
 
