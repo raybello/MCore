@@ -3,7 +3,7 @@ name: Enclosure, doors, interlocks, fan filter
 plane: MCORE-47
 kind: hardware
 gate: M3
-stage: requirements
+stage: build
 owner: null
 depends_on: []
 fab_routes: []

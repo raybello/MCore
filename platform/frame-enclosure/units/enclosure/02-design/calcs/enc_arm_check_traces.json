@@ -1,0 +1,140 @@
+{
+ "CUR hotplate (design path)": {
+  "enc_min": 122.4,
+  "body": "ENC CUR hood",
+  "wall": 80.9,
+  "score": 0.45
+ },
+ "CTS coater (design path)": {
+  "enc_min": 88.5,
+  "body": "ENC CUR hood",
+  "wall": 124.8,
+  "score": 0.035
+ },
+ "WET spin-etch (195, 690)": {
+  "enc_min": 130.7,
+  "body": "ENC sensor T1_PRS_left",
+  "wall": 122.4,
+  "score": -0.245
+ },
+ "WIO cassette slot 1 (retreat 110)": {
+  "enc_min": 55.9,
+  "body": "ENC CUR hood",
+  "wall": 78.9,
+  "score": 0.153
+ },
+ "WIO cassette slot 9 (retreat 110)": {
+  "enc_min": 63.1,
+  "body": "ENC CUR hood",
+  "wall": 78.8,
+  "score": 0.64
+ },
+ "WIO prealigner (retreat 90)": {
+  "enc_min": 49.0,
+  "body": "ENC CUR hood",
+  "wall": 85.6,
+  "score": 0.398
+ },
+ "PRS chuck": {
+  "enc_min": 102.2,
+  "body": "ENC FFU cross rail L",
+  "wall": 106.5,
+  "score": 0.656
+ },
+ "PRS dock": {
+  "enc_min": 99.3,
+  "body": "ENC FFU cross rail L",
+  "wall": 82.4,
+  "score": 0.141
+ },
+ "RCK slot 1": {
+  "enc_min": 74.3,
+  "body": "ENC CUR hood",
+  "wall": 67.2,
+  "score": 1.026
+ },
+ "RCK slot 2": {
+  "enc_min": 109.4,
+  "body": "ENC CUR hood",
+  "wall": 115.2,
+  "score": 0.569
+ },
+ "RCK slot 3": {
+  "enc_min": 132.5,
+  "body": "ENC (ELC-PWR) SF-13 B18 heat",
+  "wall": 120.3,
+  "score": 0.06
+ },
+ "RCK slot 4": {
+  "enc_min": 141.2,
+  "body": "ENC (ELC-PWR) SF-13 B18 heat",
+  "wall": 101.0,
+  "score": 0.492
+ },
+ "RCK slot 5": {
+  "enc_min": 128.9,
+  "body": "ENC (ELC-PWR) SF-13 B18 heat",
+  "wall": 110.0,
+  "score": 0.514
+ },
+ "RCK slot 6": {
+  "enc_min": 111.6,
+  "body": "ENC (ELC-PWR) SF-13 B18 heat",
+  "wall": 120.7,
+  "score": 0.046
+ },
+ "FDR feeder lane 1": {
+  "enc_min": 109.9,
+  "body": "ENC FFU cross rail L",
+  "wall": 116.2,
+  "score": 0.529
+ },
+ "FDR feeder lane 2": {
+  "enc_min": 105.0,
+  "body": "ENC FFU cross rail L",
+  "wall": 118.0,
+  "score": 0.708
+ },
+ "FDR feeder lane 3": {
+  "enc_min": 103.1,
+  "body": "ENC FFU cross rail L",
+  "wall": 121.4,
+  "score": 0.892
+ },
+ "FDR feeder lane 4": {
+  "enc_min": 106.9,
+  "body": "ENC FFU cross rail L",
+  "wall": 126.7,
+  "score": 1.075
+ },
+ "FDR feeder lane 5": {
+  "enc_min": 114.0,
+  "body": "ENC FFU cross rail L",
+  "wall": 94.7,
+  "score": 1.25
+ },
+ "FDR feeder lane 6": {
+  "enc_min": 123.1,
+  "body": "ENC FFU cross rail L",
+  "wall": 62.3,
+  "score": 1.078
+ },
+ "FDR up-camera": {
+  "enc_min": 123.2,
+  "body": "ENC FFU cross rail L",
+  "wall": 56.0,
+  "score": 0.868
+ },
+ "FDR tray A": {
+  "enc_min": 163.4,
+  "body": "ENC FFU cross rail L",
+  "wall": 48.4,
+  "score": 0.614
+ },
+ "FDR tray B": {
+  "enc_min": 151.4,
+  "body": "ENC FFU cross rail L",
+  "wall": 83.9,
+  "score": 1.319
+ }
+}

@@ -184,9 +184,10 @@ units:
     status: "CAD export (FRM-BAS 03-review: foot brackets inside the footprint, MCORE-127; Elesa feet)"
     envelope: {min: [0, 0, 0], max: [1000, 850, 192.53]}
   FRM-ENC:
+    position: [0, 0, 0]               # unit frame = bench frame (enc_cad.py); default path cad/export/FRM-ENC.step
     group: container
-    status: "no CAD; SYS-001 envelope above the deck"
-    envelope: {min: [0, 0, 186.18], max: [1000, 850, 1100]}
+    status: "CAD (FRM-ENC design, MCORE-47): 2020 cage on the 40 mm band, PC panels (4.5 mm solid doors/wet side/back-lower, 6 mm two-wall elsewhere), H13 FFU over the PRS (top 1082), CUR plume canopy + roof relief vent, under-deck skirt; inner faces x 30/970, y 30/820, roof 980"
+    envelope: {min: [0.5, 0.5, 3.0], max: [996, 846, 1082]}
 
   # ---------------- Electronics (on the bench under the deck grid, below z 139.8 = FRM-BAS grid underside) ----------------
   ELC-PWR:
