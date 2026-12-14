@@ -1,0 +1,306 @@
+{
+ "cage_bot_front": {
+  "basis": "2020 980 mm x 0.5 kg/m",
+  "kg": 0.49
+ },
+ "cage_bot_back": {
+  "basis": "2020 980 mm x 0.5 kg/m",
+  "kg": 0.49
+ },
+ "cage_bot_left": {
+  "basis": "2020 790 mm x 0.5 kg/m",
+  "kg": 0.395
+ },
+ "cage_bot_right": {
+  "basis": "2020 790 mm x 0.5 kg/m",
+  "kg": 0.395
+ },
+ "cage_top_front": {
+  "basis": "2020 980 mm x 0.5 kg/m",
+  "kg": 0.49
+ },
+ "cage_top_back": {
+  "basis": "2020 980 mm x 0.5 kg/m",
+  "kg": 0.49
+ },
+ "cage_top_left": {
+  "basis": "2020 790 mm x 0.5 kg/m",
+  "kg": 0.395
+ },
+ "cage_top_right": {
+  "basis": "2020 790 mm x 0.5 kg/m",
+  "kg": 0.395
+ },
+ "cage_post_FL": {
+  "basis": "2020 751 mm x 0.5 kg/m",
+  "kg": 0.3754
+ },
+ "cage_post_FR": {
+  "basis": "2020 751 mm x 0.5 kg/m",
+  "kg": 0.3754
+ },
+ "cage_post_BL": {
+  "basis": "2020 751 mm x 0.5 kg/m",
+  "kg": 0.3754
+ },
+ "cage_post_BR": {
+  "basis": "2020 751 mm x 0.5 kg/m",
+  "kg": 0.3754
+ },
+ "cage_post_F_mid": {
+  "basis": "2020 751 mm x 0.5 kg/m",
+  "kg": 0.3754
+ },
+ "cage_post_B_mid": {
+  "basis": "2020 751 mm x 0.5 kg/m",
+  "kg": 0.3754
+ },
+ "cage_post_L_wet_f": {
+  "basis": "2020 751 mm x 0.5 kg/m",
+  "kg": 0.3754
+ },
+ "cage_post_L_wet_b": {
+  "basis": "2020 751 mm x 0.5 kg/m",
+  "kg": 0.3754
+ },
+ "cage_ffu_rail_L": {
+  "basis": "2020 790 mm x 0.5 kg/m",
+  "kg": 0.395
+ },
+ "cage_ffu_rail_R": {
+  "basis": "2020 790 mm x 0.5 kg/m",
+  "kg": 0.395
+ },
+ "cage_ffu_rail_F": {
+  "basis": "2020 305 mm x 0.5 kg/m",
+  "kg": 0.1525
+ },
+ "cage_ffu_rail_B": {
+  "basis": "2020 305 mm x 0.5 kg/m",
+  "kg": 0.1525
+ },
+ "cage_wet_rail_low": {
+  "basis": "2020 256 mm x 0.5 kg/m",
+  "kg": 0.128
+ },
+ "cage_wet_rail_top": {
+  "basis": "2020 256 mm x 0.5 kg/m",
+  "kg": 0.128
+ },
+ "cage_back_rail_mid": {
+  "basis": "2020 600 mm x 0.5 kg/m",
+  "kg": 0.3
+ },
+ "panel_left_front_twin": {
+  "basis": "two-wall PC 6 mm 0.427 m2 x 1.3 kg/m2",
+  "kg": 0.5552
+ },
+ "panel_wet_lower_solid": {
+  "basis": "solid PC 4.5 mm, CAD volume x 1200 kg/m3",
+  "kg": 0.1737
+ },
+ "wet_door_pc": {
+  "basis": "solid PC 4.5 mm, CAD volume x 1200 kg/m3",
+  "kg": 0.1857
+ },
+ "wet_door_grille_pad_holder": {
+  "basis": "perforated 5052 0.8 mm + ISO coarse pad (allowance)",
+  "kg": 0.2
+ },
+ "panel_left_wet_upper_twin": {
+  "basis": "two-wall PC 6 mm 0.117 m2 x 1.3 kg/m2",
+  "kg": 0.1517
+ },
+ "panel_left_back_strip_twin": {
+  "basis": "two-wall PC 6 mm 0.011 m2 x 1.3 kg/m2",
+  "kg": 0.0149
+ },
+ "seal_frame_wet_hdpe": {
+  "basis": "HDPE 9.53 mm, CAD volume x 950",
+  "kg": 0.4215
+ },
+ "panel_right_twin": {
+  "basis": "two-wall PC 6 mm 0.668 m2 x 1.3 kg/m2",
+  "kg": 0.8689
+ },
+ "panel_back_lower_solid": {
+  "basis": "solid PC 4.5 mm, CAD volume x 1200 kg/m3",
+  "kg": 1.0647
+ },
+ "panel_back_upper_left_twin": {
+  "basis": "two-wall PC 6 mm 0.308 m2 x 1.3 kg/m2",
+  "kg": 0.4
+ },
+ "panel_back_right_twin": {
+  "basis": "two-wall PC 6 mm 0.283 m2 x 1.3 kg/m2",
+  "kg": 0.3674
+ },
+ "panel_roof_twin": {
+  "basis": "two-wall PC 6 mm 0.734 m2 x 1.3 kg/m2",
+  "kg": 0.9547
+ },
+ "door_L_frame_bottom": {
+  "basis": "square tube 20x20x1.5 456 mm x 0.3 kg/m",
+  "kg": 0.1368
+ },
+ "door_L_frame_top": {
+  "basis": "square tube 20x20x1.5 456 mm x 0.3 kg/m",
+  "kg": 0.1368
+ },
+ "door_L_frame_hinge": {
+  "basis": "square tube 20x20x1.5 707 mm x 0.3 kg/m",
+  "kg": 0.212
+ },
+ "door_L_frame_free": {
+  "basis": "square tube 20x20x1.5 707 mm x 0.3 kg/m",
+  "kg": 0.212
+ },
+ "door_L_pc": {
+  "basis": "solid PC 4.5 mm, CAD volume x 1200 kg/m3",
+  "kg": 1.9545
+ },
+ "door_L_hinge_1": {
+  "basis": "zinc profile hinge (catalogue ~0.05 kg)",
+  "kg": 0.05
+ },
+ "door_L_hinge_2": {
+  "basis": "zinc profile hinge (catalogue ~0.05 kg)",
+  "kg": 0.05
+ },
+ "door_L_handle": {
+  "basis": "printed PETG handle",
+  "kg": 0.04
+ },
+ "guard_lock_L_AZM40": {
+  "basis": "Schmersal AZM40 (catalogue ~0.35 kg incl. actuator, UNVERIFIED)",
+  "kg": 0.35
+ },
+ "door_R_frame_bottom": {
+  "basis": "square tube 20x20x1.5 456 mm x 0.3 kg/m",
+  "kg": 0.1368
+ },
+ "door_R_frame_top": {
+  "basis": "square tube 20x20x1.5 456 mm x 0.3 kg/m",
+  "kg": 0.1368
+ },
+ "door_R_frame_hinge": {
+  "basis": "square tube 20x20x1.5 707 mm x 0.3 kg/m",
+  "kg": 0.212
+ },
+ "door_R_frame_free": {
+  "basis": "square tube 20x20x1.5 707 mm x 0.3 kg/m",
+  "kg": 0.212
+ },
+ "door_R_pc": {
+  "basis": "solid PC 4.5 mm, CAD volume x 1200 kg/m3",
+  "kg": 1.9545
+ },
+ "door_R_hinge_1": {
+  "basis": "zinc profile hinge (catalogue ~0.05 kg)",
+  "kg": 0.05
+ },
+ "door_R_hinge_2": {
+  "basis": "zinc profile hinge (catalogue ~0.05 kg)",
+  "kg": 0.05
+ },
+ "door_R_handle": {
+  "basis": "printed PETG handle",
+  "kg": 0.04
+ },
+ "guard_lock_R_AZM40": {
+  "basis": "Schmersal AZM40 (catalogue ~0.35 kg incl. actuator, UNVERIFIED)",
+  "kg": 0.35
+ },
+ "wet_door_hinge_1": {
+  "basis": "zinc hinge",
+  "kg": 0.03
+ },
+ "wet_door_hinge_2": {
+  "basis": "zinc hinge",
+  "kg": 0.03
+ },
+ "wet_door_switch_RSS16": {
+  "basis": "Schmersal RSS16 class (UNVERIFIED)",
+  "kg": 0.1
+ },
+ "wet_door_handle": {
+  "basis": "printed PETG handle",
+  "kg": 0.03
+ },
+ "ffu_filter_H13": {
+  "basis": "H13 305x305x69 alu frame (ASSUMPTION)",
+  "kg": 1.2
+ },
+ "ffu_plenum_5052": {
+  "basis": "5052, CAD volume x 2680 kg/m3",
+  "kg": 0.3966
+ },
+ "ffu_fan_1": {
+  "basis": "120x38 axial, 0.30 kg (ASSUMPTION)",
+  "kg": 0.3
+ },
+ "ffu_fan_2": {
+  "basis": "120x38 axial, 0.30 kg (ASSUMPTION)",
+  "kg": 0.3
+ },
+ "ffu_guard_prefilter": {
+  "basis": "wire guard + G4 pad",
+  "kg": 0.15
+ },
+ "ffu_dp_sensor_SDP810": {
+  "basis": "Sensirion SDP810 on a carrier (~0.01 kg) + tube",
+  "kg": 0.02
+ },
+ "hood_canopy_5052": {
+  "basis": "5052, CAD volume x 2680 kg/m3",
+  "kg": 0.2374
+ },
+ "vent_flap_housing": {
+  "basis": "\u00d8100 backdraft damper, PP (catalogue ~0.10 kg, ALLOWANCE)",
+  "kg": 0.1
+ },
+ "sensor_T1_PRS_left": {
+  "basis": "TMP117/SHT45 board in a printed clip",
+  "kg": 0.01
+ },
+ "sensor_T2_PRS_right": {
+  "basis": "TMP117/SHT45 board in a printed clip",
+  "kg": 0.01
+ },
+ "sensor_T3_room_ref": {
+  "basis": "TMP117/SHT45 board in a printed clip",
+  "kg": 0.01
+ },
+ "sensor_RH_T_cell": {
+  "basis": "TMP117/SHT45 board in a printed clip",
+  "kg": 0.01
+ },
+ "led_front": {
+  "basis": "amber LED strip + alu channel 0.94 m x 0.10 kg/m (ASSUMPTION)",
+  "kg": 0.094
+ },
+ "led_back": {
+  "basis": "amber LED strip + alu channel 0.94 m x 0.10 kg/m (ASSUMPTION)",
+  "kg": 0.094
+ },
+ "skirt_front_twin": {
+  "basis": "two-wall PC 6 mm 0.129 m2 x 1.3 kg/m2",
+  "kg": 0.1681
+ },
+ "skirt_back_twin": {
+  "basis": "two-wall PC 6 mm 0.128 m2 x 1.3 kg/m2",
+  "kg": 0.166
+ },
+ "skirt_left_twin": {
+  "basis": "two-wall PC 6 mm 0.086 m2 x 1.3 kg/m2",
+  "kg": 0.1113
+ },
+ "skirt_right_twin": {
+  "basis": "two-wall PC 6 mm 0.109 m2 x 1.3 kg/m2",
+  "kg": 0.1414
+ },
+ "hardware_not_drawn": {
+  "basis": "38 M6 band bolts + T-nuts (0.01 kg each), 60 cast 2020 corner brackets (0.012 kg), panel clips (40 x 0.005), EPDM/foam gaskets 25 m x 0.02 kg/m, amber film 5 m2 x 0.10 kg/m2, PE straps (ASSUMPTIONS)",
+  "kg": 2.3499999999999996
+ }
+}

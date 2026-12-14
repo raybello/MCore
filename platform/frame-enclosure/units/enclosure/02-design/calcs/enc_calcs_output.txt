@@ -1,0 +1,96 @@
+## A. Air: FFU, leakage, relief vent, closed loop (R03, R18)
+  A1     FFU at 0.1 m/s:  33.5 m3/h; H13 dp clean  33.3 Pa, end of life  66.7 Pa (+ pre-filter 10, cell 3.5 Pa)
+  A1     FFU at 0.2 m/s:  67.0 m3/h; H13 dp clean  66.7 Pa, end of life 133.3 Pa (+ pre-filter 10, cell 3.5 Pa)
+  A1     FFU at 0.3 m/s: 100.5 m3/h; H13 dp clean 100.0 Pa, end of life 200.0 Pa (+ pre-filter 10, cell 3.5 Pa)
+  A2     fans at nominal, clean: 67 m3/h against 85 Pa -> speed 57 % of max, electrical 14.1 W (24 V, DR-10)  PASS
+  A2     fans at high, end-of-life filter: 100 m3/h against 218 Pa -> speed 90 % of max, electrical 56.0 W (24 V, DR-10)  PASS
+  A3     leak 3 door seals, EPDM, 6.4 m perimeter x 1.0 cm2/m: 6.4 cm2 (ASSUMPTION: compressed bulb seal)
+  A3     leak panel joints on gasketed cage faces, 16 m x 0.5 cm2/m: 8.0 cm2 (ASSUMPTION)
+  A3     leak bottom band gasket, 3.6 m x 0.3 cm2/m: 1.1 cm2 (ICD-10 §10.2 foam <= 3 mm)
+  A3     leak 8 deck pass-through grommets x 0.5 cm2: 4.0 cm2 (FRM-BAS P06 split membrane, ASSUMPTION)
+  A3     leak deck grid holes taped underneath: 1360 x Ø5 x 5 % residual: 13.4 cm2 (ICD-10 §10.3)
+  A3     leak roof penetrations (sensor tube, cables): 1.0 cm2 (ASSUMPTION)
+  A3     total gap leakage area 33.8 cm2 -> 17.9 m3/h at +3.5 Pa
+  A4     deck grid holes UNTAPED: 267 cm2 open -> 142 m3/h at +3.5 Pa (> FFU max 100): the holes must be closed; aluminium tape on the deck underside (bom C17)  PASS
+  A5     relief vent sized so the nominal 0.2 m/s gives +3.5 Pa: vent flow 40.1 m3/h, effective area 75.7 cm2 (sharp Ø98); Ø100 damper (open area 79 cm2) trimmed by a slide plate at commissioning  PASS
+  A6     open loop, shutter closed, FFU 0.1 m/s: cell +0.66 Pa
+  A6     open loop, shutter closed, FFU 0.2 m/s: cell +3.47 Pa
+  A6     open loop, shutter closed, FFU 0.3 m/s: cell +8.40 Pa
+  A7     closed loop holds +3.5 Pa with leakage x0.5: FFU  58.3 m3/h = 0.17 m/s (range 0.1-0.3)  PASS
+  A7     closed loop holds +3.5 Pa with leakage x1.0: FFU  67.2 m3/h = 0.20 m/s (range 0.1-0.3)  PASS
+  A7     closed loop holds +3.5 Pa with leakage x2.0: FFU  85.2 m3/h = 0.25 m/s (range 0.1-0.3)  PASS
+  A7     closed loop holds +3.5 Pa with leakage x3.0: FFU 103.1 m3/h = 0.31 m/s (range 0.1-0.3)  PASS
+  A7     largest leakage the loop absorbs and still holds +2 Pa at 0.3 m/s: x4.55 of the estimate (R18 needs x2)  PASS
+  A8     WET shutter open (<= 20 s), FFU 0.2 m/s, relief flap shut below 0.5 Pa: cell -0.43 Pa (R18 >= -1 Pa)  PASS
+  A8     WET shutter open (<= 20 s), FFU 0.3 m/s, relief flap shut below 0.5 Pa: cell +0.50 Pa (R18 >= -1 Pa)  PASS
+  A9     R03 wet make-up air: from the room through the wet-door grille (WET-EXH-R05); the cell supplies only 8.9 m3/h of leakage to it with the shutter closed (excluded from the FFU balance)
+
+## B. Heat load at the PRS (R08, SYS-013)
+  B1     supply air capacity at 0.2 m/s: 22.4 W/K (1 W raises the mixed cell air 0.045 K)
+  B2     CUR plume at the canopy mouth (640 above the deck): 36.4 m3/h for 40 W; relief vent flow 40.1 m3/h = 110 % of it -> capture assumed 80 %
+  B3     CUR setpoint 115 -> 200 C (hold 23 -> 53 W): dH   6.0 W -> mixed cell 0.27 K -> PRS side-to-side <= 0.07 K (cur_thermal_output T2/T3b)  PASS
+  B3     CUR lid opened (23 -> 42 W): dH   3.7 W -> mixed cell 0.17 K -> PRS side-to-side <= 0.04 K (cur_thermal_output T2 reference case)  PASS
+  B3     arm moving <-> parked (holding 60 W, moving up to 100 W): dH  40.0 W -> mixed cell 1.78 K -> PRS side-to-side <= 0.45 K (ARM-INT arm_calcs (60 W estimate); ASSUMPTION +40)  PASS
+  B3     CTS-SPN spin (motor + ESC losses): dH  30.0 W -> mixed cell 1.34 K -> PRS side-to-side <= 0.33 K (ASSUMPTION; CTS-SPN design BLDC)  PASS
+  B3     amber LEDs dimmed 100 -> 0 %: dH   9.0 W -> mixed cell 0.40 K -> PRS side-to-side <= 0.10 K (C13: 1.88 m x 4.8 W/m)  PASS
+  B4     arm + CTS spin together (worst plausible 10 min): 0.78 K <= 0.89 K/10 min (PRS-FST §F) -> margin 1.14 (THIN: verified at M3 with T1/T2, R04)  PASS
+  B5     without the canopy the CUR 115 -> 200 C step alone gives 0.33 K, with it 0.07 K
+  B6     FFU fan heat warms the supply 0.67 K (uniform over the PRS: no side-to-side term)
+  B7     under-deck electronics 60 W vent to the room through the skirt louvres (~30 m3/h natural draft): under-deck air +6.0 K; through deck plate 1 (x 0-500, not under the PRS) into the cell 6.3 W (steady; the deck is the PSU/PC partition)
+  B8     full-height wall at the PRS zone edge x = 620: not possible, the arm crosses that plane at z 223-674 above the deck over y 197-498 for PRS and FDR hand-offs (scratch sweep, design §6); a portal that size (0.17 m2) leaves 0.11 m/s outflow at 0.2 m/s and gains little over the open downflow
+
+## C. Noise (R09, SYS-023 <= 60 dBA at 1 m)
+  C1     allocation FFU (2 fans at duty, through filter): <= 53 dBA at 1 m
+  C1     allocation extraction (site fan off the cell; WET-EXH allocation): <= 45 dBA at 1 m
+  C1     allocation vacuum pump (behind the skirt): <= 54 dBA at 1 m
+  C1     allocation process: arm, spin motors, stages, valves: <= 54 dBA at 1 m
+  C1     sum of allocations 58.7 dBA <= 60 (margin 1.3 dB)  PASS
+  C2     FFU estimate at 0.2 m/s: speed 58 % -> 52.2 dBA (allocation 53; UNVERIFIED fan noise, measured at M3; a larger, slower fan is the fallback)  PASS
+  C3     vacuum pump at the source must be <= 59 dBA at 1 m (skirt credit 5 dB): requirement passed to the pump selection (utilities, ICD-07; intake MCORE-132)
+
+## D. Fragment barrier (R12, M-06)
+  D1     CTS-SPN 6000 rpm: rim 31.4 m/s, half-wafer fragment 2.37 J; 4.5 mm PC plug energy 7.7 J -> factor 3.2 (>= 2)  PASS
+  D1     WET-BNC 3000 rpm: rim 15.7 m/s, half-wafer fragment 0.59 J; 4.5 mm PC plug energy 7.7 J -> factor 12.9 (>= 2)  PASS
+  D2     line of sight: the CTS (535, 728) and WET (195, 690) chucks see the front doors (4.5 mm PC), the wet door and lower wet panel (4.5 mm PC) and the back wall: its lower part x 4-640 up to deck + 310 is 4.5 mm PC (R12); the right wall is shielded by the PRS station and is two-wall (no operator side)
+  D3     IEC 61010-1 8.2.2 impact 5 J on the 4.5 mm doors: below the 7.7 J plug estimate; PC does not shatter (to verify by the 05 impact test)  PASS
+
+## E. Strength (R14)
+  E1     door PC 767 x 472 x 4.5 at +5 Pa: deflection 0.01 mm (Roark 1a, alpha 0.0101) - negligible  PASS
+  E2     8.2.1 static 30 N at the door centre: 4.0 mm deflection, local stress 4.5 MPa vs PC yield 62 MPa (factor 13.7); the door frame keeps the gap closed  PASS
+  E3     two-wall side panel, 30 N push mid-span (790 mm): ~17 mm local (skins only, ASSUMPTION) -> the 8.2.1 test passes only as 'no hazard exposed': walls are not guards against the arm (the arm stays >= 30 mm inside, calc R); finding P3
+  E4     FFU 2.80 kg on two 2020 cross rails spanning 790 mm: sag 0.29 mm (<= 1)  PASS
+  E5     guard-lock holding AZM40 F_Zh 2000 N vs EN ISO 14119 hinged guard 1000 N (factor 2.0) and vs arm push 70 N (factor 29)  PASS
+  E6     door mass 3.15 kg on 2 hinges 507 mm apart, 236 mm CoG offset: hinge pull-out 14 N per hinge (M5 in a rivnut: >= 1 kN)
+  E7     band bolts: enclosure 25.9 kg on 38 M6 (FRM-BAS C4b books it on the perimeter); tip-over of the cage on a 100 N push at the top is resisted by the panels as shear walls and the 38 bolts (each M6 A2 preload ~5 kN)
+
+## F. Safety-function timing (R15)
+  F1     front doors (AZM40, guard locking): opening is possible only after SF-11 unlocks, which needs K5 'arm power off' AND (rule adopted here, Q2) MAIN motion/heater rails off; the 200 ms AZM40 risk time then guards no running hazard. In development mode the arm stays powered at <= 250 mm/s under hold-to-run (ADR-0019)  PASS
+  F2     wet-side door (coded sensor, no lock): SF-03 budget 30 ms switch + 50 relay + 1 + 15 = 96 ms <= 100 ms needs the sensor risk time <= 30 ms (UNVERIFIED for RSS16 class; Q4 recommends a guard lock if not met)
+  F3     guard-lock release: power-to-unlock (bistable AZM40 keeps its state on power loss: the door stays locked after a power cut; auxiliary release with a tool on the switch)
+
+## G. Height and footprint (R07, SYS-001)
+  G1     FFU top 1082 mm; feet fully up +10 -> 1092 <= 1100 (margin 8 mm)  PASS
+  G2     roof inner face 793.8 mm above the deck (ICD-10 >= 686; ARM-INT allocation 794 - 0.2 mm, covered by the 86 mm measured clearance, calc R)  PASS
+  G3     PRS camera top 719 above the deck = bench 905; FFU filter underside 960: 55 mm clear (ICD-08 8.9-5)  PASS
+  G4     footprint: every part inside x 0.5-996, y 0.5-846 (enc_cad_output.txt); door swing 105 deg sweeps y -476...0 in front of the cell (declared for the install guide, R07)
+
+## M. Mass (R11)
+  M1     panels + doors PC + skirt + seal               9.85 kg (roll-up 9.93)
+  M1     cage 2020 + door tubes                         9.59 kg (roll-up 8.40)
+  M1     FFU                                            2.37 kg (roll-up 3.50)
+  M1     hardware, switches, lights, sensors, canopy    4.09 kg (roll-up 2.00)
+  M2     FFU 2.37 kg <= 3.5 (ADR-0017 cap)  PASS
+  M3     enclosure total 25.90 kg vs R11 23.8 kg: over by 2.10 kg -> the cell roll-up high 160.0 -> 162.1 kg, still <= SYS-024 170 kg (finding P1, Q1)  FAIL
+
+## K. Cost (R19)
+  K1     FRM-ENC BOM 2,856 USD (30 lines; safety switches 1,676 = 59 %)
+  K2     FRM-BAS estimate 650-1000 USD (no quotes yet; ESTIMATE in this file)
+  K3     frame + enclosure 3,506-3,856 USD vs plan.md 9 allocation 900-1600: overrun 1,906-2,956 USD -> OVERRUN flagged to the owner (Q3; R19 asks to state and flag, which this does)
+  K4     with Omron D4NL power-to-unlock locks + coded sensors on the front doors instead of AZM40: FRM-ENC 2,142 USD; frame + enclosure 2,792-3,142
+
+## L. Light (R01 DR-11, R05)
+  L1     amber film on every panel that passes room light: 3.54 m2 (bom C12: 5 m2 incl. 20 % waste)  PASS
+  L2     amber LEDs 2 x 0.94 m x 4.8 W/m = 9.0 W at 24 V, PWM-dimmed by ELC-IOB
+
+## Summary
+  checks: 32 pass, 1 fail (M3)

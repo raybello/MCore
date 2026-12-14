@@ -115,6 +115,28 @@ parts:
   "ELC-PWR/op_S11*": {material: "enabling device (COTS)", colour: "#E8C21A", finish: moulded, roughness: 0.5}
   "ELC-PWR/op_*": connector
   "ELC-PWR/det_*": {material: "detector (COTS)", colour: "#F1F2F4", finish: moulded, roughness: 0.5}
+  # FRM-ENC
+  "FRM-ENC/cage_*": extrusion
+  "FRM-ENC/door_*_frame_*": extrusion
+  "FRM-ENC/*_twin": {material: "polycarbonate two-wall 6 mm + amber film", colour: "#E8D9B0", finish: "translucent, fluted", opacity: 0.22, roughness: 0.4}
+  "FRM-ENC/*_solid": {material: "polycarbonate 4.5 mm + amber film", colour: "#F2C46B", finish: clear, opacity: 0.16, roughness: 0.05}
+  "FRM-ENC/door_*_pc": {material: "polycarbonate 4.5 mm + amber film", colour: "#F2C46B", finish: clear, opacity: 0.16, roughness: 0.05}
+  "FRM-ENC/wet_door_pc": {material: "polycarbonate 4.5 mm + amber film", colour: "#F2C46B", finish: clear, opacity: 0.16, roughness: 0.05}
+  "FRM-ENC/seal_frame*": hdpe-white
+  "FRM-ENC/ffu_filter*": {material: "H13 mini-pleat filter, aluminium frame", colour: "#F4F4EF", finish: "pleated media", roughness: 0.8}
+  "FRM-ENC/ffu_plenum*": galvanised
+  "FRM-ENC/ffu_fan*": steel-black
+  "FRM-ENC/ffu_guard*": steel-black
+  "FRM-ENC/ffu_dp*": pcb
+  "FRM-ENC/hood_*": galvanised
+  "FRM-ENC/wet_door_grille*": galvanised
+  "FRM-ENC/vent_*": pp-natural
+  "FRM-ENC/guard_lock_*": {material: "safety switch, die-cast (COTS)", colour: "#F2C200", finish: "powder coat", metallic: 0.2, roughness: 0.5}
+  "FRM-ENC/wet_door_switch*": {material: "safety sensor, PBT (COTS)", colour: "#F2C200", finish: moulded, roughness: 0.5}
+  "FRM-ENC/*hinge*": steel
+  "FRM-ENC/*handle*": petg-black
+  "FRM-ENC/sensor_*": pcb
+  "FRM-ENC/led_*": {material: "amber LED strip in an aluminium channel", colour: "#FFB020", finish: "diffuser", roughness: 0.3}
   # WET-EXH
   "WET-EXH/cap_OX*": {material: "PP cap, oxidiser stream", colour: "#E8772E", finish: moulded, roughness: 0.5}
   "WET-EXH/cap_IOD*": {material: "PP cap, iodide stream", colour: "#7A4A2A", finish: moulded, roughness: 0.5}
