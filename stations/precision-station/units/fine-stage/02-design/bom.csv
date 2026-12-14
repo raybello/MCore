@@ -19,7 +19,7 @@ UP-MM-M,"MotorMount, v1.0 milled",3,mill-carvera,6061-T6,61.5,75.5,7,owner Carve
 PCB-BJP,"Ball joint plate PCB",6,jlcpcb,FR4,,,,JLCPCB,upstream construction/v4_PCB_zip/balljoint_plate_pcb_jlcpcb.zip,,10,"Upstream qty 6. JLCPCB minimum order 5 -> order 10."
 PCB-ENC,"Encoder board PCB",1,jlcpcb,FR4,,,,JLCPCB,upstream construction/v4_PCB_zip/EncoderBoard.zip,,10,Order with PCB-BJP (min 5).
 PCB-BAD,"Ball alignment disc PCB (rod length press tool)",1,jlcpcb,FR4,,,,JLCPCB,upstream construction/v4_PCB_zip/ball_alignment_disc_pcb.zip,,10,Tooling.
-C-MOT,"NEMA17 stepper, 1.8 deg, body 34 mm",3,cots,steel/Al,42.3,42.3,34,AliExpress (upstream bom.md link),17HS3401-class,,14,"Upstream: body <= 38 mm; 34 mm chosen for R11 mass (0.23 kg each, UNVERIFIED). hw_config.h: 50 pole pairs. Record phase resistance on receipt (calcs F uses 2.8 ohm, UNVERIFIED). Rear-cap through-bolt layout must match FST-BAS (UNVERIFIED)."
+C-MOT,"NEMA17 stepper, 1.8 deg, body <= 34 mm (17HS3401 class)",3,cots,steel/Al,42.3,42.3,34,AliExpress (upstream bom.md link),17HS3401-class,,14,"Fixed in the design review 2026-12-14 (upstream allows <= 38 mm; <= 34 mm for R11 mass, 0.23 kg each, UNVERIFIED). hw_config.h: 50 pole pairs. Record phase resistance on receipt (calcs F uses 2.8 ohm, UNVERIFIED). Rear-cap through-bolt layout must match FST-BAS (UNVERIFIED); fallback: printed collar clamp around the motor body on the same pedestal."
 C-ENC,"MT6835 magnetic encoder module",3,cots,PCB,,,,AliExpress (upstream bom.md link),MT6835,,14,"Long-lead MT6835 x 8 in master BOM covers these (plan.md 9)."
 C-BALL1,"Steel ball Ø1 mm G10",12,cots,52100,1,1,1,AliExpress (upstream bom.md link),,,14,Ball joints.
 C-PU,"PU stretch cord Ø1 mm",1,cots,PU,1000,1,1,AliExpress (upstream bom.md link),Stretch Magic,,14,1 m; preload bands. Preload per joint to be measured (calcs E: 1 N assumed).
@@ -29,7 +29,7 @@ C-DWL2,"Dowel pin M2 x 8",9,cots,steel,2,2,8,AliExpress (upstream bom.md link),,
 C-SCR,"Screw kit (upstream): SHCS M2x8 x9, set M3x6 x3, FHCS M3x6 x3, M3x10 x9, M3x20 x12",1,cots,A2 stainless,,,,local / McMaster,,,7,DR-09.
 C-CRB,"Crimp beads",12,cots,brass,,,,AliExpress,,,14,Band ends.
 C-BALL6,"Ball Ø6 mm 52100 G10 (chuck seat pins)",4,cots,52100,6,6,6,McMaster / Misumi,,,7,"3 + 1 spare. Pressed into FST-TOP."
-C-MAG10,"N52 magnet Ø10 x 3 mm (seat preload)",2,cots,NdFeB N52,10,10,3,K&J / supermagnete,,,7,1 + 1 spare; pull at 0.5 mm gap to be measured (calcs J: 4 N assumed).
+C-MAG10,"N52 magnet Ø10 x 3 mm (seat preload)",2,cots,NdFeB N52,10,10,3,K&J / supermagnete,,,7,"1 + 1 spare; ICD-08 8.5 preload 8 N: calcs K gives 8 N at a 0.45 mm gap (0.5 knock-down), 12.1 N at 0.1 mm; measured by the PRS-CHK shim-and-pull step. Fallback Ø12 x 3 N52 if 8 N needs a gap < 0.1 mm."
 C-INS,"Heat-set insert M3 (MVP)",10,cots,brass,,,,McMaster / Ruthex,,,7,FST-EEA (3) + spares.
 C-SCR2,"MCore screws: M3x12 SHCS x6 (EEA), M3x10 x3 (TOP), M4x16 SHCS x3 (base), long M3 motor bolts x12",1,cots,A2 stainless / 12.9,,,,McMaster,,,7,"Motor bolt length = stock bolt + 6 mm pad (measure stock bolt on receipt)."
 C-DWL4,"Dowel pin Ø4 x 12 h6",2,cots,hardened steel,4,4,12,McMaster / Misumi,,,7,Base frame to coarse-XY adapter.

@@ -2,39 +2,58 @@
 
 ## 1. Moving load (PRS-CXY-R03)
 
+R03 (plan.md v1.2): moving load on each carriage ≤ 50 % of the rated stage load; stages rated ≥ 4.9 kg (PBC BE111S-B0601-50, owner decision 21, rating to be confirmed on the PBC call), so **≤ 2.45 kg** (calc D8).
+
+### 1.1 Integral guide (what ORD-002 assumes)
+
 | item | kg (low) | kg (high) | carried by | source |
 |---|---|---|---|---|
-| fine stage PRS-FST (3 x NEMA 17 <= 38 mm + PETG parts + PCB) | 0.950 | 1.250 | X carriage | UNVERIFIED estimate: 3 x 0.22-0.28 kg NEMA17 (34-40 mm body, upstream BOM 'body <= 38 mm') + ~0.3 kg parts; PRS-FST to weigh |
-| vacuum chuck PRS-CHK | 0.090 | 0.090 | X carriage | PRS-CHK-R02 (<= 90 g) |
+| fine stage PRS-FST (incl. FST-BAS / FST-TOP) | 1.230 | 1.433 | X carriage | PRS-FST design R11 / calcs §H: MVP 1.23 kg, v1.0 1.433 kg (task payload 1.43 kg) |
+| vacuum chuck PRS-CHK | 0.090 | 0.090 | X carriage | PRS-CHK-R02 (<= 90 g; CAD 88.7 g) |
 | wafer Ø100 x 0.525 mm Si | 0.010 | 0.010 | X carriage | calc: pi*50^2*0.525 mm3 * 2.329 g/cm3 |
-| top plate (CAD) | 0.138 | 0.138 | X carriage | cad/parts.json |
-| X encoder holder + 26 magnets | 0.022 | 0.022 | X carriage | cad/parts.json; magnet pi*1.5^2*5 mm3 * 7.5 g/cm3 = 0.27 g |
+| top plate Ø140, ICD-08 8.4 (CAD) | 0.144 | 0.144 | X carriage | cad/parts.json |
+| X stop dog (CAD) | 0.003 | 0.003 | X carriage | cad/parts.json |
+| X encoder holder + 26 magnets | 0.022 | 0.022 | X carriage | cad/parts.json + magnets |
 | cables + drag-chain share on X carriage | 0.030 | 0.060 | X carriage | UNVERIFIED estimate; weigh at build |
-| X stage (body + rail + screw + NEMA 11) | 0.350 | 0.500 | Y carriage | UNVERIFIED: no listing gives mass; weigh on receipt (R02) |
+| X stage PBC BE111S-B0601-50 (screw + nut + NEMA 11 [+ carriage]) | 0.350 | 0.500 | Y carriage | UNVERIFIED: PBC publishes no mass we could read; weigh on receipt (R02) |
 | cross plate (CAD) | 0.234 | 0.234 | Y carriage | cad/parts.json |
 | Y encoder holder + magnets | 0.022 | 0.022 | Y carriage | cad/parts.json |
-| X sensor bracket + board, 2 X stop blocks | 0.044 | 0.044 | Y carriage | cad/parts.json; board 5 g UNVERIFIED |
+| X sensor bracket + board, 2 X stop blocks | 0.037 | 0.037 | Y carriage | cad/parts.json; board 5 g UNVERIFIED |
 | cables + drag-chain share on Y carriage | 0.030 | 0.060 | Y carriage | UNVERIFIED estimate |
 
-* **X stage moving load: 1.24–1.57 kg** → 41–63 % of a 2.5–3 kg rating.
-* **Y stage moving load: 1.92–2.43 kg** → 64–97 % of a 2.5–3 kg rating.
-* R03 as worded (X stage + fine stage + chuck): about 1.49–1.94 kg → meets ≤ 2.0 kg.
-* **R03 50 % rule: NOT met with a 2.5–3 kg stage** (Y axis 64–97 %). Meeting it needs a stage rated ≥ 4.9 kg. Raised as Q2 (requirements.md); not waived here.
-* Moment on the Y carriage: X stage centre of mass sits on the carriage centre, the payload moves ±26.5 mm → M ≤ 0.41 N·m (pitch/roll). No moment rating is published for the generic carriage (UNVERIFIED); MGN9H, the closest catalogue block, is rated in the N·m range (HIWIN MG catalogue) — check on receipt with the R02 pitch/yaw measurement under load.
+* **X carriage: 1.53–1.76 kg** → 31–36 % of 4.9 kg → PASS at the high end.
+* **Y carriage: 2.20–2.62 kg** → 45–53 % of 4.9 kg → low end PASS, high end FAIL (limit 2.45 kg, over by 165 g).
+* The new Ø140 top plate weighs 144 g (PR #8 84 × 100 plate: 138 g): the flat on −X and the 3 mm underside lightening ring keep it level with the old plate, so the top plate is not what decides R03.
+* The Y high end is set by the PRS-FST v1.0 worst case (1.433 kg) and the unweighed PBC stage (0.5 kg). With the MVP fine stage (1.23 kg) and the low stage mass the Y carriage is 2.20 kg.
+* **Verdict.** M1 build (MVP fine stage 1.23 kg) with the stage at its 0.5 kg high estimate: Y = 2.41 kg → PASS. v1.0 metal fine stage (1.433 kg): R03 is met only if the PBC stage weighs ≤ 0.335 kg (weighed on receipt, R02); otherwise the v1.0 options are the MGN add-on (1.2, rule met on the rail rating) or {(yh - lim)*1000:.0f} g off the v1.0 FST-BAS (PRS-FST). Not waived.
+* Earlier wording of R03 (X stage + fine stage + chuck ≤ 2.0 kg): 1.67–2.02 kg.
+* Moment on the Y carriage: payload moves ±26.5 mm → M ≤ 0.46 N·m (pitch/roll); PBC moment rating to be asked on the call (MCORE-83).
+
+### 1.2 MGN rail add-on option (if the BE111S has no guide)
+
+| item | kg (low) | kg (high) | carried by | source |
+|---|---|---|---|---|
+| top plate Ø140, ICD-08 8.4 (CAD) | 0.144 | 0.144 | X carriage | cad/parts.json |
+| cross plate (CAD) | 0.313 | 0.313 | Y carriage | cad/parts.json |
+| MGN: X blocks (2 x MGN9H) + X nut bracket | 0.057 | 0.057 | X carriage | HIWIN MG catalogue 26 g/block; cad/parts_mgn.json |
+| MGN: X rails (2 x MGN9 100 mm) + 2 riser bars | 0.203 | 0.203 | Y carriage | HIWIN MG catalogue 0.38 kg/m; cad/parts_mgn.json |
+| MGN: Y blocks (2 x MGN9H) + Y nut bracket | 0.057 | 0.057 | Y carriage | HIWIN MG catalogue; cad/parts_mgn.json |
+
+* X carriage 1.59–1.82 kg, **Y carriage 2.62–3.03 kg** (all other lines as in 1.1, cad/parts_mgn.json).
+* The guide is then 2 × MGN9H per axis: static rating 2 × 4.02 kN = 820 kg-force (HIWIN MG catalogue, UNVERIFIED for the rail bought) → load ratio 0.4 %: the 50 % rule is met by a wide margin; the actuator then only pushes (thrust, section 2) and carries no weight.
 
 ## 2. Speed, thrust and settle (PRS-CXY-R06)
 
 * 10 mm/s with a 1 mm lead = 10 rev/s = 600 rpm; motor electrical frequency 500 Hz (50 pole pairs, hw_config.h upstream) — far below the 30 kHz servo rate.
-* ballscrew (η = 0.9): available thrust ≈ 198 N vs. required 6.2 N (2.43 kg × 0.5 m/s² + 5 N friction) → margin ×32.
-* T6 lead screw (η = 0.35): available thrust ≈ 77 N vs. required 6.2 N (2.43 kg × 0.5 m/s² + 5 N friction) → margin ×12.
-* Axial stiffness: screw E·A/L = 60 N/µm in series with nut + bearing 4–12 N/µm (UNVERIFIED) → first axial mode 198–323 Hz with 2.43 kg.
-* Position-loop bandwidth ≤ 1/5 of that mode: 40 Hz → τ = 4.0 ms. Settle to ±2 µm ≈ 5τ + 4 mode periods = **40 ms** vs. 300 ms required (margin ×7).
-* Lead screw (if the T6 variant is delivered, Q3): stick-slip and 20–50 µm backlash (UNVERIFIED) make the last micrometres limit-cycle; mitigation = always finish moves in the same direction (+X/+Y approach), which FW-MOT implements as a 50 µm overshoot-and-return.
+* ballscrew 0601 (η = 0.9), motor at 0.6 A of its 1.0 A rating (ELC-MCB-R03): available thrust ≈ 119 N vs. required 6.3 N (2.62 kg × 0.5 m/s² + 5 N friction) → margin ×19.
+* Axial stiffness: screw E·A/L = 60 N/µm in series with nut + bearing 4–12 N/µm (UNVERIFIED) → first axial mode 191–311 Hz with 2.62 kg.
+* Position-loop bandwidth ≤ 1/5 of that mode: 38 Hz → τ = 4.2 ms. Settle to ±2 µm ≈ 5τ + 4 mode periods = **42 ms** vs. 300 ms required (margin ×7).
+* T6 lead-screw stages are excluded (owner decision 21); the ballscrew 0601 has no stick-slip of a sliding nut. Closed loop on the linear encoder removes the nut backlash from the position.
 * Deceleration load on the fine stage: 0.25 kg × 0.5 m/s² = 0.125 N → ≤ 0.25 µm deflection at PRS-FST-R05 stiffness (0.2 µm per 100 mN); FST sway does not limit settle.
 
 ## 3. Error budgets
 
-Abbe offsets: wafer plane ≈ 180 mm above the granite (FST height UNVERIFIED), Y strip at 22 mm, X strip at 50 mm → vertical offsets 158 / 130 mm. The **repeatable** part of pitch/yaw (up to 50 µrad × 158 mm = 7.9 µm) is removed because the glass-scale calibration is done at the wafer plane through the microscope; only the non-repeatable part enters below.
+Abbe offsets: wafer plane H_w = 240 mm above the granite (ICD-08 8.2), Y strip at 22 mm, X strip at 50 mm → vertical offsets 218 / 190 mm. The **repeatable** part of pitch/yaw (up to 50 µrad × 218 mm = 10.9 µm) is removed because the glass-scale calibration is done at the wafer plane through the microscope; only the non-repeatable part enters below.
 
 ### 3.1 Bidirectional repeatability (PRS-CXY-R04, ≤ 5 µm 3σ)
 
@@ -44,11 +63,11 @@ Abbe offsets: wafer plane ≈ 180 mm above the granite (FST height UNVERIFIED), 
 | encoder hysteresis (bidirectional) | 0.18 | MT6835 Hyst 0.011° typ |
 | servo in-position window | 0.50 | FW-MOT setting (UNVERIFIED achievable; measured in R04 test) |
 | gap change from non-repeatable runout | 0.29 | 0.29 µm/µm × 1.0 µm |
-| lateral change from non-repeatable runout | 0.17 | 0.17 µm/µm × 1.0 µm |
-| Abbe, vertical (worst axis Y) | 0.79 | 5 µrad × 158 mm |
+| lateral change from non-repeatable runout | 0.16 | 0.16 µm/µm × 1.0 µm |
+| Abbe, vertical (worst axis Y) | 1.09 | 5 µrad × 218 mm |
 | Abbe, lateral | 0.14 | 5 µrad × 29 mm strip offset |
 | thermal drift during the 100-move test (~10 min) | 0.50 | SYS-013 ≤ 1 µm / 10 min, half allotted |
-| **RSS** | **1.14** | margin ×4.4 to 5 µm |
+| **RSS** | **1.36** | margin ×3.7 to 5 µm |
 
 Backlash does not appear: the loop is closed on the linear encoder, not on the motor.
 
@@ -58,12 +77,12 @@ Backlash does not appear: the loop is closed on the linear encoder, not on the m
 |---|---|---|
 | glass stage micrometer uncertainty | 1.00 | purchase spec ≤ ±1 µm with certificate (Q5) — UNVERIFIED until bought |
 | graduation-line finding (3σ) | 0.06 | PRS-OPT-R07 ≤ 20 nm rms |
-| LUT interpolation, 0.1 mm step | 0.12 | encoder_field_results.md section 5 (0.24 µm p-p) |
+| LUT interpolation, 0.1 mm step | 0.08 | encoder_field_results.md section 5 (0.168 µm p-p at the 0.95 mm gap) |
 | scale alignment (cosine, ≤ 0.5 mrad after vision alignment) | 0.01 | 50 mm × θ²/2 |
 | thermal, 6061 strip vs. calibration temperature, ±0.5 °C | 0.59 | CTE 23.6 µm/m/°C (ASM 6061-T6) × 50 mm × 0.5 °C (SYS-013) |
 | cross-axis coupling (Y error vs. X position, roll/yaw under moving load) | 1.00 | UNVERIFIED; checked by the 2D grid test, then 2D LUT if needed |
-| repeatability (R04 budget above) | 1.14 | RSS of section 3.1 |
-| **RSS** | **1.91** | margin 1.09 µm to ±3 µm |
+| repeatability (R04 budget above) | 1.36 | RSS of section 3.1 |
+| **RSS** | **2.05** | margin 0.95 µm to ±3 µm |
 
 ### 3.3 Home repeatability (PRS-CXY-R08, ≤ 2 µm)
 

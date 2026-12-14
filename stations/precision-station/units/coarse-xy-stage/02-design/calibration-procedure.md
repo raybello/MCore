@@ -19,12 +19,12 @@ interpolation residual (EF §5) and matches the 0.1 mm graduations of the glass 
 | Microscope + camera | PRS-OPT, calibrated pixel scale and rotation (PRS-OPT-R06) | PRS-OPT |
 | Line finder | SW-VIS: sub-pixel centre of the graduation line nearest the image centre (≤ 20 nm rms, PRS-OPT-R07) | SW-VIS |
 | Thermometer | 0.1 °C resolution at the granite, logged | ELC-IOB / any logger |
-| Feeler gauges | 0.90 / 1.00 / 1.10 mm | COTS |
+| Feeler gauges | 0.85 / 0.90 / 0.95 / 1.00 / 1.05 mm | COTS |
 
 ## Step 0 — preconditions (every time)
 1. Cell closed, FFU on, ≥ 60 min warm-up (SYS-013); granite temperature logged; record T₀.
-2. Sensor gap checked with feeler gauges: 1.00 mm slides with light drag, 1.10 mm does not enter
-   (R07 1.0 ± 0.1 mm). **Any sensor or strip re-mount invalidates the LUT** (0.1 mm gap change shifts the
+2. Sensor gap checked with feeler gauges: 0.95 mm slides with light drag, 1.00 mm does not enter
+   (R07 tuned nominal 0.95 mm, owner decision 2026-12-13; band 0.85–1.05 mm). **Any sensor or strip re-mount invalidates the LUT** (0.1 mm gap change shifts the
    error curve by 29 µm p-p, EF §2) → full recalibration.
 3. Read the MT6835 status register at both travel ends and mid-travel: WEAKFIELD bit must be 0 (R11).
 4. Set MT6835 HYST to its minimum and BW to the value used in service (datasheet §§ HYST, BW registers).
@@ -32,7 +32,7 @@ interpolation residual (EF §5) and matches the 0.1 mm graduations of the glass 
 
 ## Step 1 — static noise check (R11, R04 input)
 Hold position, servo on, read 1 000 encoder samples at 1 kHz at 3 positions. Pass: rms ≤ 50 nm
-(datasheet-based expectation 25 nm, EF §6; the factor 2 covers the weaker 40 mT field). Store the result.
+(datasheet-based expectation 25 nm, EF §6; the factor 2 covers the weaker 41 mT field). Store the result.
 
 ## Step 2 — place and align the scale (per axis)
 1. Lay the glass scale on the chuck (vacuum off; hold with two dots of removable wax or the chuck vacuum if

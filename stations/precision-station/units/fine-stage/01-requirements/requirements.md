@@ -1,9 +1,9 @@
 # PRS-FST · Fine stage (Open Micro-Manipulator v4, upgraded) — Requirements
 
 Seeded from plan.md 6.1.3 on scaffold. This file is now the controlled copy for this unit.
-Refined 2026-12-13 by agent:claude-prs-fst (MCORE-24). No plan.md target is weakened; R01–R10 keep
-their plan.md targets word for word, with clarifications in the notes below the table. R11–R15 are
-added (IDs are never renumbered).
+Refined 2026-12-13 by agent:claude-prs-fst (MCORE-24). **Version v1.2 (2026-12-14)**: R01–R10 match plan.md v1.2
+section 6.1.3 word for word, with clarifications in the notes below the table. R11–R15 are added (IDs are never
+renumbered). No target is weakened; the change log is at the end.
 
 ## Source design
 
@@ -38,8 +38,8 @@ moves under the fixed objective and fixed tools. This is the upright version of 
 | PRS-FST-R07 | MVP build | v4 parts printed in PETG (not PLA), v4 ball joints and polyurethane preload bands | I |
 | PRS-FST-R08 | v1.0 build | base and rotor arms milled 6061 on Carvera; ceramic (Si₃N₄) motor bearings; printed parts only where not in loop | I |
 | PRS-FST-R09 | Vacuum | chuck vacuum line routed through a low-stiffness spiral (≤ 0.05 N/mm) | T |
-| PRS-FST-R10 | Interface | top plate with 3-pin kinematic seat for the chuck; bottom plate bolts to the coarse XY adapter | I |
-| PRS-FST-R11 | Mass on the coarse stage | fine stage incl. its base and top plate, excl. chuck payload, ≤ 1.5 kg (allocation: 1.5 kg + 0.15 kg payload leaves 0.35 kg of the PRS-CXY-R03 2.0 kg moving-load limit for the adapter plate) | A, I |
+| PRS-FST-R10 | Interface | top plate with a 3-ball kinematic seat for the chuck; bottom plate bolts and dowels to the coarse XY top plate; both per ICD-08 | I |
+| PRS-FST-R11 | Mass on the coarse stage | fine stage incl. its base and top plate, excl. chuck payload, ≤ 1.5 kg (allocation inside the PRS-CXY-R03 moving-load limit, ≤ 2.45 kg per carriage in plan.md v1.2) | A, I |
 | PRS-FST-R12 | Envelope | height from the bottom interface plane to the chuck seat plane stated in design and agreed with PRS-MFR / PRS-OPT; footprint inside Ø 180 mm; no part of the stage above the chuck seat plane over the full workspace | A, I |
 | PRS-FST-R13 | Joint range guard | commanded joint angles stay inside the calibrated range (upstream `CALIBRATION_RANGE` = 83° from home) with ≥ 5° margin at both ends over the whole R01 workspace; firmware rejects targets outside | A, T |
 | PRS-FST-R14 | Cable forces | motor and encoder cables leave from the fixed side of the stage only (nothing on the moving end effector except the vacuum spiral of R09); cables follow DR-12 | I |
@@ -50,31 +50,36 @@ moves under the fixed objective and fixed tools. This is the upright version of 
 * **R01** — Workspace is the cylinder around the neutral pose. The v4 geometry (kinematic constants from upstream
   `kinematic_model_delta3d.cpp`) is checked in `02-design/calcs/`. "±3 mm X/Y" is read as the 3 mm half-width square,
   i.e. a cylinder of radius ≥ 4.25 mm, inside which the Z band must be ≥ 6 mm.
-* **R02** — 50 nm is the commanded step that SW-VIS must resolve as a distinct position (step response
-  distinguishable from the static noise floor, PRS-OPT-R07 ≤ 20 nm RMS). Resolution is not accuracy (upstream README).
+* **R02** — 50 nm is the commanded step that SW-VIS must resolve as a distinct position: the step is measured as
+  the difference of position means over ≤ 25 frames each, whose noise is ≤ 20 nm RMS (SW-VIS-R02, PRS-OPT-R07,
+  plan.md v1.2 change 30). Resolution is not accuracy (upstream README).
 * **R03** — "Camera-closed" = SW-VIS fiducial tracking closes the outer loop on the wafer position; "open-loop" = the
   stage's own encoder loop only, no camera correction. 3σ over ≥ 30 samples (plan.md section 4).
 * **R04** — 150 g is the chuck-side budget (PRS-CHK-R02 ≤ 90 g chuck + 100 mm wafer + fitting). The
   stage's own top plate and adapter are not part of the 150 g; they are inside R11.
 * **R05** — Tip load is applied at the wafer surface on the optical axis, lateral = in the XY plane, vertical = along Z.
   Measured with the scribe tool (PRS-T1S) or a calibrated load, deflection read by the camera (lateral) and by
-  focus / the scribe tool flexure (vertical).
+  focus / the scribe tool flexure (vertical). The MVP estimate (0.224 µm lateral) is over the target; the owner
+  accepted this as a risk for M1 (design review 2026-12-14): tested at build, an ADR only if the test fails.
 * **R06** — "Enclosure stable" = SYS-013 conditions (precision zone within ±0.5 °C over 1 h). Drift is measured
-  tip-to-wafer in X, Y and Z.
+  tip-to-wafer in X, Y and Z. SYS-013 has allocation gap G-09 (no thermal partition from the hotplates); flagged to
+  PGM-REQ as intake item [MCORE-117](https://plane.raybello.com/voltpak/browse/MCORE-117/).
 * **R07** — MVP = the build for M1. PETG is mandatory for printed parts in the stage (PLA is excluded by plan.md 5.1).
 * **R08** — v1.0 = the build for M5 freeze. "Rotor arms" = upstream MotorHorn; "base" = upstream BaseBlock plus the
   MCore base frame. "In loop" = in the metrology loop of DR-01.
 * **R09** — Stiffness is the force per mm of stage travel that the vacuum line puts on the end effector, in any
   direction, over the R01 workspace, with the line under vacuum (−70 kPa, ICD-07).
-* **R10** — The chuck interface is an internal PRS interface between PRS-FST and PRS-CHK; it is defined in
-  `02-design/design.md` and must match PRS-CHK-R06 (re-seat repeat ≤ 5 µm).
+* **R10** — Both interfaces are in ICD-08: bottom 8.4 (3 × M4 + 2 × Ø4 on R 60, interface plane z 70.0, a placeholder
+  until the PBC stage is measured), top 8.5 (3 balls Ø6 on Ø40, preload **8 N**, owner decision 32). The seat must
+  match PRS-CHK-R06 (re-seat repeat ≤ 5 µm).
+* **R11** — Motor fixed: NEMA 17, body ≤ 34 mm, 17HS3401 class (owner decision, design review 2026-12-14).
 
 ## Dependencies
 
 | Unit / item | What PRS-FST needs from it | What it needs from PRS-FST |
 |---|---|---|
-| PRS-CXY (MCORE-23) | adapter plate pattern on the X carriage; moving-load budget (PRS-CXY-R03) | bottom bolt pattern, mass (R11) |
-| PRS-CHK (MCORE-25) | chuck mass ≤ 90 g, vee-groove/ball pattern matching the seat, vacuum port location | seat geometry and preload (R10), payload limit (R04) |
+| PRS-CXY (MCORE-23) | top plate per ICD-08 8.4; moving-load budget (PRS-CXY-R03 ≤ 2.45 kg) | bottom bolt pattern (ICD-08 8.4), mass (R11) |
+| PRS-CHK (MCORE-25) | chuck mass ≤ 90 g, vee pattern matching the seat, steel disc + shims, vacuum port location (ICD-08 8.5) | seat geometry and 8 N preload (R10), payload limit (R04) |
 | PRS-MFR (MCORE-22) | bridge clear height must clear the fine stage stack | stage height (R12), thermal symmetry |
 | PRS-OPT (MCORE-26) | focal plane height above granite; autofocus via fine Z (PRS-OPT-R05) | Z travel and resolution (R01, R02) |
 | PRS-T1S (MCORE-28) | force signal for the Z force loop | Z stiffness and resolution (R02, R05) |
@@ -90,8 +95,9 @@ moves under the fixed objective and fixed tools. This is the upright version of 
 | Device protocol | ICD-06 | G-code/M-code set of MCB-A (upstream set: G0/G1, G4, G24, G28, M3, M17, M18, M50–M58, M204) plus MCore additions (soft limits, force loop, telemetry) |
 | Vacuum utility | ICD-07 | −70 kPa supply to the chuck through the R09 spiral; 4 mm OD push-in at the stage base |
 | Wafer hand-off | ICD-03 | indirect: chuck seat ≤ Ø 80 mm is PRS-CHK's; PRS-FST keeps the space around the seat free for the fork (nothing above the seat plane, R12) |
-| FST ↔ CXY adapter | not yet an ICD (internal PRS) | defined in design.md; proposed to PGM-REQ as an ICD-01 annex or new ICD (open question Q3) |
-| FST ↔ CHK seat | not yet an ICD (internal PRS) | defined in design.md (open question Q3) |
+| FST ↔ CXY top plate | ICD-08 8.4 | 3 × M4 + 2 × Ø4 on R 60, Ø16 cable hole, interface plane z 70.0 |
+| FST ↔ CHK seat | ICD-08 8.5 | 3 × Ø6 balls on Ø40, Ø10 × 3 N52 magnet, preload 8 N |
+| Stack heights | ICD-08 8.2 | seat plane 227.4, H_w 240.0 |
 
 ## Open questions
 
@@ -99,9 +105,12 @@ moves under the fixed objective and fixed tools. This is the upright version of 
 |---|---|---|
 | Q1 | Does the v4 workspace meet R01 when used body-diagonal-vertical? | **Resolved**: computed from the upstream kinematic constants (calc in 02-design). |
 | Q2 | Where does the stage mount? The three motors sit against the three back faces of the base block, so there is no free base face. | **Resolved in design** (base frame on the motor rear caps); owner to confirm at design review. |
-| Q3 | FST↔CXY and FST↔CHK interfaces have no ICD. | Raise to PGM-REQ (MCORE-61) via Plane Intake: add them as ICD annexes. Defined in design.md meanwhile. |
-| Q4 | Stage height (≈ 134 mm body diagonal) versus PRS-MFR-R03 bridge clear height 90–140 mm above granite. | Raise to PGM-REQ / PRS-MFR via Plane Intake; numbers in the 02-design height calc. |
+| Q3 | FST↔CXY and FST↔CHK interfaces have no ICD. | **Closed**: ICD-08 8.4 and 8.5. |
+| Q4 | Stage height (≈ 134 mm body diagonal) versus PRS-MFR-R03 bridge clear height 90–140 mm above granite. | **Closed**: bridge raised to 260–310 mm (owner decision 2026-12-13, ICD-08 8.2/8.8). |
 | Q5 | Upstream joint end-stop: homing hits a mechanical pin at angle 0; is there a stop at the other end? | Firmware soft limit (R13) covers it; verify on the built stage (05-verification). |
 
-Intake status: Q3 and Q4 could not be filed by the agent (Plane MCP authentication failed in this session); they are
-listed in the PR description for the owner/coordinator to file.
+## Change log
+| Version | Date | Change | By |
+|---|---|---|---|
+| v1.0 | 2026-12-13 | R01–R10 from plan.md v1.0, R11–R15 added, Q1–Q5 (PR #10) | agent:claude-prs-fst |
+| v1.2 | 2026-12-14 | R10 brought to plan.md v1.2 6.1.3 (3-ball seat, bolts and dowels, per ICD-08); R11 allocation points to PRS-CXY-R03 ≤ 2.45 kg; notes R02 (20 nm RMS on means of ≤ 25 frames), R05 (M1 risk accepted), R06 (G-09), R10 (ICD-08, 8 N), R11 (motor fixed); interfaces to ICD-08; Q3/Q4 closed. No target weakened | agent:claude-prs-fst ([MCORE-24](https://plane.raybello.com/voltpak/browse/MCORE-24/)) |

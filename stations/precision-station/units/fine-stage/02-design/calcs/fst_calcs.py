@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PRS-FST design calculations (numpy only).
+"""PRS-FST design calculations (numpy; section K also uses magpylib).
 
 Run:  python3 fst_calcs.py [UPSTREAM_DIR] > fst_calcs_output.txt
 UPSTREAM_DIR defaults to /Users/raybello/Github/MicroManipulatorStepper (upstream commit 552f773).
@@ -15,7 +15,8 @@ Sections
   G  envelope / height (R12) from the upstream assembly placements and STL meshes
   H  mass budget R11
   I  vacuum spiral stiffness R09
-  J  kinematic chuck seat R10
+  J  kinematic chuck seat R10 (preload 8 N, ICD-08 8.5)
+  K  preload magnet pull vs gap (ICD-08 8.5: 8 N at a gap >= 0.1 mm); needs magpylib (pip install magpylib), else skipped
 Every input constant carries its source in the comment next to it. "UNVERIFIED" marks an assumption
 that a measurement in 05-verification (or a datasheet once the part is bought) must confirm.
 """
@@ -377,16 +378,20 @@ else:
     print(f"upstream STL folder not found at {stl_dir}; section skipped")
 
 # stack height with the MCore parts (numbers from cad/fst_cad.py parameters)
-Z_MOTOR_LOW = -109.0          # lowest motor corner, above
-GAP_BASE = 4.0                # clearance motor corner -> base plate top
-T_BASE = 8.0                  # base plate thickness
+Z_MOTOR_LOW = -108.83         # lowest motor corner, above (same value as cad/fst_cad.py motor_low_z)
+GAP_BASE = 4.0                # clearance motor corner -> base plate top (cad/fst_cad.py base_gap)
+T_BASE = 6.0                  # base plate thickness (cad/fst_cad.py base_t; the 02-design calc used 8.0, CAD 6.0)
 Z_EE_APEX = 24.54             # EndEffector.stl apex (corner is truncated slightly)
 T_TOP_ABOVE_APEX = 6.0        # adapter wall above the EE apex
 T_PLATE = 8.0                 # top plate
 z_bottom = Z_MOTOR_LOW - GAP_BASE - T_BASE
 z_seat = Z_EE_APEX + T_TOP_ABOVE_APEX + T_PLATE
-print(f"MCore stack at neutral: bottom interface Z {z_bottom:.1f}, top plate (seat plane) Z {z_seat:.1f} "
-      f"-> bottom interface to seat plane {z_seat - z_bottom:.1f} mm; at Z +6 mm work-zone top: {z_seat - z_bottom + 6:.1f} mm")
+print(f"MCore stack at neutral: bottom interface Z {z_bottom:.2f}, top plate (seat plane) Z {z_seat:.2f} "
+      f"-> bottom interface to seat plane {z_seat - z_bottom:.2f} mm; at Z +6 mm work-zone top: {z_seat - z_bottom + 6:.2f} mm")
+Z_IF = 70.0       # ICD-08 8.2/8.4: interface plane above the granite (PRS-CXY top-plate pads); placeholder until the PBC stage is measured
+H_CHK = 12.6      # ICD-08 8.2: seat plane -> wafer top (PRS-CHK-R07)
+print(f"station frame (ICD-08 8.2): interface z {Z_IF:.1f} -> seat plane z {Z_IF + z_seat - z_bottom:.2f} (ICD 227.4) "
+      f"-> wafer surface H_w {Z_IF + z_seat - z_bottom + H_CHK:.2f} (ICD 240.0); every mm the CXY stack changes moves both by 1 mm")
 
 # ---------------------------------------------------------------- H. mass R11
 hdr("H. Mass budget (R11)")
@@ -410,7 +415,7 @@ for n, q, m, s in items:
     tot_m += q * m
     print(f"{n:45s} {q:3d} x {m:7.2f} g = {q * m:7.1f} g   ({s})")
 print(f"total {tot_m:.0f} g  (R11 <= 1500 g -> {'PASS' if tot_m <= 1500 else 'FAIL'}); with 150 g payload {tot_m + 150:.0f} g "
-      f"vs PRS-CXY-R03 2000 g incl. adapter")
+      f"on the X carriage; PRS-CXY-R03 (plan.md v1.2) limits each carriage to 2.45 kg, checked in PRS-CXY calcs/cxy_budgets_results.md")
 
 # ---------------------------------------------------------------- I. vacuum spiral R09
 hdr("I. Vacuum spiral (R09)")
@@ -433,7 +438,7 @@ hdr("J. Kinematic chuck seat (R10 / PRS-CHK-R06)")
 # A ball directly on a 6061 vee was rejected: at the same preload the 6061 contact reaches ~580 MPa > 276 MPa yield.
 R_BALL, R_PIN = 3.0, 1.5
 W_chuck = 0.110 * g       # 90 g chuck + 10 g wafer + 10 g fitting (PRS-CHK-R02)
-P_mag = 4.0               # N, central N52 Ø10x3 magnet to a steel disc in the chuck at ~0.5 mm gap; UNVERIFIED, set by shim, measure
+P_mag = 8.0               # N, ICD-08 8.5 (owner decision 32): Ø10x3 N52 magnet in FST-TOP pulling the chuck's steel disc, set by shims; §K
 F_tot = W_chuck + P_mag
 Fn = F_tot / (3 * 2 * np.cos(45 * D2R))     # 2 contacts per ball at 45 deg
 Rx = 1 / (1 / R_BALL + 1 / R_PIN)            # ball x pin, crossed: radii in the two principal planes
@@ -443,7 +448,7 @@ Es = 1 / (2 * (1 - 0.3 ** 2) / 210e3)        # hardened steel on hardened steel
 a = (3 * Fn * Req / (4 * Es)) ** (1 / 3)
 p0 = 3 * Fn / (2 * np.pi * a ** 2)
 delta = a ** 2 / Req
-print(f"preload {F_tot:.2f} N, contact normal force {Fn:.3f} N, Req {Req:.2f} mm, contact radius {a * 1e3:.1f} um, "
+print(f"preload {F_tot:.2f} N (magnet {P_mag:.1f} N + chuck/wafer/fitting weight {W_chuck:.2f} N), contact normal force {Fn:.3f} N, Req {Req:.2f} mm, contact radius {a * 1e3:.1f} um, "
       f"peak pressure {p0:.0f} MPa (hardened 52100 / pin steel allow ~ 2500 MPa static) -> OK, approach {delta * 1e3:.3f} um")
 Es_al = 1 / ((1 - 0.3 ** 2) / 210e3 + (1 - 0.33 ** 2) / 68.9e3)
 a_al = (3 * Fn * R_BALL / (4 * Es_al)) ** (1 / 3)
@@ -451,5 +456,71 @@ print(f"rejected option, ball on 6061 vee: peak pressure {3 * Fn / (2 * np.pi * 
 mu = 0.15
 F_lat_slip = F_tot * (np.tan(45 * D2R) - mu) / (1 + mu * np.tan(45 * D2R))
 print(f"lateral force to start the chuck sliding up a vee (mu {mu}) ~ {F_lat_slip:.2f} N  vs  200 mN tool load (PRS-CHK-R04) -> margin {F_lat_slip / 0.2:.0f}x")
+print(f"preload is internal to the seat (magnet in FST-TOP, disc in the chuck): the moving mass, arm forces and payload sag of §D/§E "
+      f"do not change; with the Ø10 x 3 magnet kept (§K) the R04 moving mass stays {m_moving * 1e3:.0f} g and the sag "
+      f"{m_moving * g / results['MVP PETG horn'][1] * 1e3:.2f} um. Lift-off force for a chuck swap {F_tot:.1f} N (by hand).")
 print("re-seat repeatability: three-groove couplings repeat to well under 1 um when clean and preloaded (Slocum, 'Design of "
       "three-groove kinematic couplings', Precision Engineering 14(2), 1992); PRS-CHK-R06 target 5 um.")
+
+# ---------------------------------------------------------------- K. preload magnet pull (ICD-08 8.5)
+hdr("K. Preload magnet pull vs gap (ICD-08 8.5: 8 N at a gap >= 0.1 mm)")
+# Magnet: Ø10 x 3 mm N52, axially magnetised, top face flush with the seat plane (cad/fst_cad.py). Counterpart: the chuck's
+# steel countersunk disc Ø12 x 2 (PRS-CHK design: gap 0.682 mm with no shim, shims under the disc close it).
+# Method: image method -- a magnet facing an infinitely permeable, infinitely thick steel plate at gap g is pulled like
+# by its mirror image at distance 2g. The force on the image is the surface integral of (magnetic charge x field of the
+# real magnet) over the image's two poles (magpylib field, exact for a uniformly magnetised cylinder). This is the upper
+# bound; a 2 mm Ø12 disc is finite, so a knock-down KD is applied (UNVERIFIED, closed by the shim-and-pull measurement in
+# PRS-CHK 04-build step 3). Br 1.45 T: N52 grade minimum 1.42-1.48 T (MMPA 0100-00 / supplier N52 tables).
+BR, KD = 1.45, 0.5
+try:
+    import magpylib as magpy
+except ImportError:
+    magpy = None
+    print("magpylib not installed: section skipped (pip install magpylib)")
+
+
+def pull_image(D, H, gap, nr=60, nt=72):
+    mag = magpy.magnet.Cylinder(polarization=(0, 0, BR), dimension=(D, H), position=(0, 0, -H / 2))
+    R = D / 2
+    r = (np.arange(nr) + 0.5) / nr * R
+    t = np.arange(nt) / nt * 2 * np.pi
+    rr, tt = np.meshgrid(r, t)
+    dA = (R / nr) * rr * (2 * np.pi / nt) * 1e-6          # m^2
+    F = 0.0
+    for z, sgn in ((2 * gap, -1), (2 * gap + H, 1)):     # image poles: bottom (towards the magnet) and top
+        P = np.c_[(rr * np.cos(tt)).ravel(), (rr * np.sin(tt)).ravel(), np.full(rr.size, z)]
+        F += sgn * BR / (4e-7 * np.pi) * np.sum(mag.getB(P)[:, 2] * dA.ravel())
+    return -F                                              # attractive force, N
+
+
+if magpy is not None:
+    gaps = [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.682, 0.8, 1.0]
+    print("gap mm | Ø10x3 ideal N | Ø10x3 x KD N | Ø12x3 ideal N | Ø12x3 x KD N")
+    for gp in gaps:
+        a, b = pull_image(10, 3, gp), pull_image(12, 3, gp)
+        print(f"{gp:6.3f} | {a:13.1f} | {a * KD:12.1f} | {b:13.1f} | {b * KD:12.1f}")
+    # gap at which 8 N is reached (bisection on the knocked-down curve and on the ideal curve)
+    def gap_for(F, k):
+        lo, hi = 0.01, 3.0
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            if pull_image(10, 3, mid) * k > F:
+                lo = mid
+            else:
+                hi = mid
+        return lo
+    g_kd, g_id = gap_for(8.0, KD), gap_for(8.0, 1.0)
+    print(f"Ø10x3 reaches 8 N at gap {g_kd:.2f} mm with KD {KD} (ideal plate: {g_id:.2f} mm) -> >= 0.1 mm: "
+          f"{'PASS' if g_kd >= 0.1 else 'FAIL'}; pull at 0.1 mm with KD = {pull_image(10, 3, 0.1) * KD:.1f} N "
+          f"(margin x{pull_image(10, 3, 0.1) * KD / 8:.2f} on 8 N)")
+    print(f"KD that would still give 8 N at 0.1 mm: {8 / pull_image(10, 3, 0.1):.2f} (the disc may lose up to "
+          f"{(1 - 8 / pull_image(10, 3, 0.1)) * 100:.0f} % of the ideal pull before a larger magnet is needed)")
+    # disc saturation check: flux the magnet drives into the disc face vs what the 2 mm disc can carry radially
+    mag = magpy.magnet.Cylinder(polarization=(0, 0, BR), dimension=(10, 3), position=(0, 0, -1.5))
+    for gp in (0.1, g_kd):
+        r = (np.arange(60) + 0.5) / 60 * 6.0
+        Bz = mag.getB(np.c_[r, np.zeros_like(r), np.full_like(r, gp)])[:, 2]
+        phi = np.sum(Bz * 2 * np.pi * r * (6.0 / 60)) * 1e-6
+        cap = 2 * np.pi * 5.0 * 2.0 * 1e-6 * 1.5          # disc ring at r 5 mm, 2 mm thick, Bsat 1.5 T (low-carbon steel 1.5-2.1 T)
+        print(f"gap {gp:.2f} mm: open-circuit flux into the Ø12 disc face {phi * 1e6:.1f} uWb vs radial capacity of the 2 mm disc at "
+              f"r 5 mm {cap * 1e6:.1f} uWb -> {'not saturated' if phi < cap else 'SATURATES'} (the image method holds to first order)")
