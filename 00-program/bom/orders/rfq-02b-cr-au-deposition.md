@@ -4,7 +4,7 @@ status: draft
 route: "B, step 2 (Cr/Au deposition on customer-supplied oxidised wafers)"
 to: "TBD by owner. Candidates: University Wafer (its page quotes metallisation lot charges, customer example #256983), or a shared university cleanroom with e-beam or sputter service"
 items: [LL-08b]
-qty: 10
+qty: 9
 related_order: ORD-007
 prepared_by: agent:claude-pgm-bom
 prepared: 2026-12-13
@@ -12,13 +12,13 @@ sent_by:
 sent_date:
 quote_ref:
 ---
-# RFQ-02b · Cr/Au deposition service · 10 wafers · DRAFT
+# RFQ-02b · Cr/Au deposition service · 9 wafers · DRAFT
 
 Route B, step 2. The **owner chooses the recipient and sends this email**. No deposition vendor's price was verified in this session. The allowance basis (University Wafer example: a lot charge of 980 per 9 wafers, 5 nm Cr / 500 nm Au) is in `../calcs/allowances.md` A5.
 
-**Owner decision 2026-12-13:** quantity **10** (batch 2 of two batches of 10; batch 1 is 10 bare wafers the owner
-already bought for scribe trials). The 0.5–1 µm thermal oxide under the metal is **required**: low-resistivity Si
-would short the traces (SYS-009 isolation). About 27 more wafers follow around M3–M4 once yield is known, so the
+**Owner decisions 2026-12-13:** quantity **9** (batch 2, one Cr/Au deposition lot; first set at 10; batch 1 is
+10 bare wafers the owner already bought for scribe trials). The 0.5–1 µm thermal oxide under the metal is **required**: low-resistivity Si
+would short the traces (SYS-009 isolation). About 28 more wafers follow around M3–M4 once yield is known, so the
 email asks for a repeat price.
 
 The wafers sent to this vendor must already carry the oxide (RFQ-02a, or an oxidation service; open owner choice).
@@ -26,7 +26,7 @@ Bare wafers from batch 1 must **not** be sent for metallisation without oxide.
 
 ---
 
-**Subject:** RFQ: Cr 10 nm / Au 200 nm deposition on 10 customer-supplied 100 mm wafers
+**Subject:** RFQ: Cr 10 nm / Au 200 nm deposition on 9 customer-supplied 100 mm wafers
 
 Hello,
 
@@ -34,14 +34,14 @@ We would like a quote for metallisation of wafers that we supply:
 
 | Item | Specification |
 |---|---|
-| Wafers | 10 × 100 mm Si with 0.5–1 µm thermal SiO₂ (we supply them, in cassettes); a repeat of about 25–30 in 2–3 months |
+| Wafers | 9 × 100 mm Si with 0.5–1 µm thermal SiO₂ (we supply them, in cassettes); a repeat of about 25–30 in 2–3 months |
 | Pre-clean | Your standard pre-deposition clean (e.g. in-situ sputter etch or O₂ plasma); please state it |
 | Films | Cr 10 nm adhesion + Au 200 nm, same pump-down, polished side only |
 | Uniformity | Please state the expected thickness uniformity over 100 mm |
 | Data | Thickness measurement per run |
 | Return | Ship back to the USA in the original cassettes |
 
-Please include price per run and per wafer, wafers per run (we can send 9 if a run holds 9), lead time after the wafers arrive, and the shipping address for our wafers.
+Please include price per run and per wafer, wafers per run (we send 9, sized to one run of 9; please say if your run holds a different number), lead time after the wafers arrive, and the shipping address for our wafers.
 
 Thank you,
 <name>

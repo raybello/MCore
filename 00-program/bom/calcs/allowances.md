@@ -46,10 +46,10 @@ Granite density is taken as 2,700 kg/m³ (typical black granite 2,600–3,000; a
 The cheap 12 × 18 × 3 in plate breaks PRS-MFR-R01 (size) and R07 (mass). Using it would need an ADR from PRS-MFR. See question Q3.
 
 ## A5 · LL-08 wafers: lot prices (the 40-wafer total below is superseded)
-**Update 2026-12-13 (owner decision):** 20 wafers in two batches of 10. LL-08a, batch 1: bare wafers bought by
-the owner at $45.99 each, for scribe trials only. LL-08b, batch 2: 0.5–1 µm oxide plus Cr/Au, allowance **$376 per
-wafer** ($3,760 for 10). That allowance uses the lot prices below: ⌈10/25⌉ = 1 oxide lot ($1,800) plus
-⌈10/9⌉ = 2 deposition lots ($1,960). Calculation: `wafer_batches.py` W2. The 40-wafer build-up is kept as the
+**Update 2026-12-13 (owner decisions):** 19 wafers in two batches: 10 bare, 9 coated. LL-08a, batch 1: bare wafers bought by
+the owner at $45.99 each, for scribe trials only. LL-08b, batch 2: 0.5–1 µm oxide plus Cr/Au, 9 wafers (one deposition lot), allowance **$308.89 per
+wafer** ($2,780 for 9). That allowance uses the lot prices below: ⌈9/25⌉ = 1 oxide lot ($1,800) plus
+⌈9/9⌉ = 1 deposition lot ($980). Calculation: `wafer_batches.py` W2. The 40-wafer build-up is kept as the
 record of the earlier plan.
 
 Original quantity: 40, an owner decision on 2026-12-13 (the PGM-RSK analysis found the program needs about 37). No supplier lists 4-inch Si + 1 µm thermal SiO₂ + 10 nm Cr + 200 nm Au as a catalogue part. Built-up estimate:
@@ -58,7 +58,7 @@ Original quantity: 40, an owner decision on 2026-12-13 (the PGM-RSK analysis fou
 * Total: 3,600 + 4,900 = $8,500, or $8,500 / 40 = **$212.50 per wafer**.
 * For comparison, SPI 4176GSW-AB (100 nm Au on 10 nm Ti, bare Si, no thermal oxide; wrong stack) costs $374.47 per wafer at 30+ pieces (fetched page).
 * Volume should cut the per-lot charges (larger deposition batches); only a written quote will show by how much.
-* To verify: written quotes for 10 pcs (RFQ-01, RFQ-02a, RFQ-02b): University Wafer (full stack), Rogue Valley (oxide) or an oxidation service, plus a deposition service.
+* To verify: written quotes for 9 pcs (RFQ-01, RFQ-02a, RFQ-02b): University Wafer (full stack), Rogue Valley (oxide) or an oxidation service, plus a deposition service.
 
 ## A6 · LL-09 MT6835 module, $21
 Fruugo marketplace listing: $14.95 + $5.99 shipping = **$20.94** (search listing). The AliExpress link in the upstream fine-stage BOM could not be fetched. To verify: the AliExpress cart price shipped to the US.

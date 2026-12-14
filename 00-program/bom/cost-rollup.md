@@ -3,13 +3,13 @@
 | | |
 |---|---|
 | Unit | PGM-BOM · [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/) |
-| Version | v0.1, 2026-12-13, prepared by agent:claude-pgm-bom (v0.1: wafers 40 → 20 in two batches of 10, owner decision 2026-12-13; `calcs/wafer_batches.py`) |
+| Version | v0.1, 2026-12-13, prepared by agent:claude-pgm-bom (v0.1: wafers 40 → 19, batch 1 = 10 bare + batch 2 = 9 coated, owner decisions 2026-12-13; `calcs/wafer_batches.py`) |
 | Inputs | `master-bom.csv`; allowances in `calcs/allowances.md`; the tables below are the output of `python3 00-program/bom/calcs/rollup.py` |
 | Targets | SYS-022: one cell excl. labour and consumables ≤ $12,000 (stretch ≤ $9,000). plan.md section 9: $8,000–$14,900 incl. program consumables. |
 
-> **Read this first.** Of the $12,223 priced so far, only $3,035 comes from supplier pages read on
+> **Read this first.** Of the $11,243 priced so far, only $3,035 comes from supplier pages read on
 > 2026-12-13 (`PAGE`). $3,600 comes from search listings whose pages could not be opened, or an owner-reported
-> purchase price (`LISTING`), and $5,588 comes from allowances (`ALLOWANCE`). Five lines have no price yet (`TBD`). Treat every figure
+> purchase price (`LISTING`), and $4,608 comes from allowances (`ALLOWANCE`). Five lines have no price yet (`TBD`). Treat every figure
 > as UNVERIFIED until the matching `orders/ORD-*.md` has a written quote. Prices exclude tax, shipping,
 > duties and hazmat fees.
 
@@ -17,26 +17,28 @@
 
 | Measure | Value | Against |
 |---|---|---|
-| Priced long-lead total (quantities as ordered, incl. 2 spare stages and 20 wafers in two batches) | **$12,223** + 5 unpriced lines | — |
+| Priced long-lead total (quantities as ordered, incl. 2 spare stages and 19 wafers in two batches) | **$11,243** + 5 unpriced lines | — |
 | Projected one-cell BOM, SYS-022 basis | **$9,787 – $12,787** | target $12,000: **at risk** (the upper bound exceeds it by $787); stretch $9,000: **not reachable** with current choices |
-| Projected program consumables | **≈ $5,394** | section 9 $1,200–$2,500: **over by $2,900–$4,200**, mostly batch 2 wafers; excludes the later wafer purchase (about 27 coated wafers, below) |
-| Projected total incl. consumables | **$15,180 – $18,180** | section 9 $8,000–$14,900: **over** |
+| Projected program consumables | **≈ $4,414** | section 9 $1,200–$2,500: **over by $1,900–$3,200**, mostly batch 2 wafers; excludes the later wafer purchase (about 28 coated wafers, below) |
+| Projected total incl. consumables | **$14,200 – $17,200** | section 9 $8,000–$14,900: low end inside, high end **over** by $2,300 |
 
 Section 9 assumed that 25 coated wafers, chemicals, epoxy and styli would cost $1,200–$2,500 together. The owner
-first raised the wafer order to 40 (PGM-RSK found about 37 needed), then on 2026-12-13 cut it to **20 in two
-batches of 10** (`calcs/wafer_batches.py` W1–W4):
+first raised the wafer order to 40 (PGM-RSK found about 37 needed), then on 2026-12-13 cut it to **19 in two
+batches**: 10 bare + 9 coated (`calcs/wafer_batches.py` W1–W4):
 
 * **Batch 1 (LL-08a), bought by the owner:** 10 bare 4-inch prime N-type <100> SSP low-resistivity wafers,
   $45.99 each, **$459.90** (Amazon.ca; the currency may be CAD, recorded at face value until the owner
   confirms). No oxide, no metal: scribe-tool trials only (PRS-T1S force, tip wear, line width), no electrical test.
-* **Batch 2 (LL-08b), ORD-007:** 10 wafers with 0.5–1 µm thermal oxide, then Cr 10 nm / Au 200 nm. Allowance
-  **$3,760** ($376 per wafer: one oxidised lot of 25 at $1,800 plus two 9-wafer deposition lots at $980, A5 lot
-  prices). Small lots cost more per wafer than the old $212.50.
-* **Later purchase, not in this roll-up:** C13 needs 37 coated wafers; batch 2 covers the 10 needed up to M2,
-  so about **27** more (23 if beta sites supply their own) are bought around M3–M4 once TV-0 yield is known.
-  At the old 40-quantity rate that is about $5,738 (reference only; risk R20).
+* **Batch 2 (LL-08b), ORD-007:** **9** wafers (one deposition lot; owner, 2026-12-13, was 10) with 0.5–1 µm
+  thermal oxide, then Cr 10 nm / Au 200 nm. Allowance **$2,780** ($308.89 per wafer: one oxidised lot of 25 at
+  $1,800 plus one 9-wafer deposition lot at $980, A5 lot prices; the CSV line shows $2,780.01 from rounding).
+  Small lots cost more per wafer than the old $212.50.
+* **Later purchase, not in this roll-up:** C13 needs 37 coated wafers, 10 of them up to M2. Batch 2's 9 leave
+  M2 one short, closed by running the CTS spin curve on one re-coated wafer instead of two. About **28** more
+  (24 if beta sites supply their own) are bought around M3–M4 once TV-0 yield is known. At the old 40-quantity
+  rate that is about $5,950 (reference only; risk R20).
 
-The wafer spend in this roll-up drops by $4,280 (from $8,500 to $4,220), but part of it is deferred, not saved.
+The wafer spend in this roll-up drops by $5,260 (from $8,500 to $3,240), but part of it is deferred, not saved.
 
 ## 2. Long-lead purchase list (ordered quantities)
 
@@ -50,7 +52,7 @@ The wafer spend in this roll-up drops by $4,280 (from $8,500 to $4,220), but par
 | LL-06 | Coaxial in-line illuminator + 590 nm LED + CC driver | 1 | 700.00 | 700.00 | ALLOWANCE | ORD-004 |
 | LL-07 | Granite surface plate 12x12x2 in grade A black | 1 | 400.00 | 400.00 | ALLOWANCE | ORD-006 |
 | LL-08a | 4-inch Si, batch 1 bare (N-type <100> SSP, no oxide, no metal), scribe trials only | 10 | 45.99 | 459.90 | LISTING | owner purchase 2026-12-13 |
-| LL-08b | 4-inch Si, batch 2: 0.5–1 µm SiO₂ + 10 nm Cr + 200 nm Au | 10 | 376.00 | 3,760.00 | ALLOWANCE | ORD-007 |
+| LL-08b | 4-inch Si, batch 2 (one deposition lot): 0.5–1 µm SiO₂ + 10 nm Cr + 200 nm Au | 9 | 308.89 | 2,780.01 | ALLOWANCE | ORD-007 |
 | LL-09 | MT6835 encoder module with magnet | 8 | 21.00 | 168.00 | ALLOWANCE | ORD-008 |
 | LL-10 | MicroManipulatorStepper v4 PCB set | 2 | TBD | TBD | TBD | ORD-009 |
 | LL-11 | Diamond cone point 90° (scribe stylus) | 3 | 137.38 | 412.14 | LISTING | ORD-010 |
@@ -64,7 +66,7 @@ The wafer spend in this roll-up drops by $4,280 (from $8,500 to $4,220), but par
 | LL-19 | IPA 99.9 % 4 L (new) | 1 | 252.30 | 252.30 | LISTING | ORD-014 |
 | LL-20 | Acetone ACS 4 L (new) | 1 | TBD | TBD | TBD | ORD-014 |
 
-By basis: PAGE $3,035.27 · LISTING $3,600.04 · ALLOWANCE $5,588.00.
+By basis: PAGE $3,035.27 · LISTING $3,600.04 · ALLOWANCE $4,608.01.
 
 **Added rows LL-15 … LL-20.** plan.md section 9 lists "extrusion + deck plates" and "chemicals (with SDS)"
 as M0 long-lead orders, but the v0 CSV had no rows for the deck plates or for any chemical. The resist,
@@ -87,7 +89,7 @@ already exceeds it. The arm line is a single priced item, so it uses its own pri
 | Frame + enclosure | 900 | 1,600 | 0.00 (LL-14/15 TBD) | 900.00 | 1,600.00 |
 | Electronics | 1,000 | 1,800 | 0.00 | 1,000.00 | 1,800.00 |
 | Utilities | 300 | 600 | 0.00 | 300.00 | 600.00 |
-| Consumables (MVP program) | 1,200 | 2,500 | 5,393.68 | 5,393.68 | 5,393.68 |
+| Consumables (MVP program) | 1,200 | 2,500 | 4,413.69 | 4,413.69 | 4,413.69 |
 
 **The precision station is the overrun.** Its long-lead items alone ($4,509) exceed the section 9
 high estimate ($3,200) by $1,309, and the station's other parts (N52 magnets, 6061 stock, balls/pins, sorbothane
@@ -115,7 +117,7 @@ is not credible for v1.0.** The PR proposes a plan.md note (see the PR descripti
 | S02 optics | 2027-01-11 | PRS-OPT | LL-06, LL-13 | low; domestic stock |
 | Scribe trials | 2027-01-25 | S04 PRS-T1S | LL-08a | bought by the owner 2026-12-13 |
 | TV-0 coupon | 2027-02-01 | M2 (2027-02-21) | LL-08b, 11, 16–20 | **LL-08b custom wafers about 35 days** from PO (two vendors on route B: oxide, then deposition); the RFQs must go out in S01 |
-| TV-1 bring-up | 2027-03-22 | S08 (M4) | later wafer purchase (about 27) | order by **2027-02-15** for a 35-day lead; ordering right after M2 (02-22) lands about 03-29 (W4) |
+| TV-1 bring-up | 2027-03-22 | S08 (M4) | later wafer purchase (about 28) | order by **2027-02-15** for a 35-day lead; ordering right after M2 (02-22) lands about 03-29 (W4) |
 | Arm bring-up | 2027-02-08 | S06 | LL-01 | Seeed ship date not stated |
 | Frame build | 2027-02-15 | S06 | LL-14, LL-15 | needs the FRM-BAS cut list and DXF first |
 | Dispense | 2027-03-08 | S08 | LL-12 | Silmid states 40 business days: order by **2027-01-08** at the latest |
