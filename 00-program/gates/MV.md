@@ -20,6 +20,7 @@ between the row and OK.
 | Internals of M4-gate units may be envelope-accurate (true outer size and mounting interfaces) | PRS-T2P, PRS-T3D, PRS-T4N, FDR-TAP, FDR-TRY, FDR-UPC, ELC-TMB: their 02-design gate (design pulled forward to S04–S06, plan 10.1/10.3) with outer size and mounting interface in the export | |
 | The full cell assembles automatically into STEP + GLB | `.github/workflows/cell-render.yml` run on `main` (artifacts `cell.step`, `cell.glb`, `mcore-cell.png`); `python3 tools/assemble_cell.py` 0 placement warnings | |
 | Per-part material/colour data present | `00-program/layout/materials.yaml`; `build/cell_report.md` "Materials" column all `0 default` | |
+| **Cost-down study done:** projected one cell ≤ $12 000 (SYS-022) by `00-program/bom/calcs/allocations.py`, **or** an owner-approved deviation (ADR) for the remainder | `00-program/bom/cost-allocations.md` regenerated at MV; study results per unit in the table below; ADR if a deviation. **Missing:** 2026-12-14 projection ≈ $19 244 per shipped cell (program equipment $2 334 counted separately), gap ≈ $7 244; top-5 design levers ≈ $2 550 (owner decision 2026-12-14, [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/)) | |
 | Owner signs this file | `status: passed`, `approved_by: raybello`, date | |
 
 ## Unit status (2026-12-14, `main` + this PR)
@@ -58,8 +59,17 @@ between the row and OK.
 
 ## Cost-down study (owner decision 39, 2026-12-14)
 Before MV is signed, the units whose design cost was accepted above their allocation get a cost-down study; ELC-PWR is
-first.
+first. Exit target (owner decision 2026-12-14, [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/)): projected
+one cell **≤ $12 000** (SYS-022) in `00-program/bom/cost-allocations.md`, or an owner-approved deviation for what is left.
+Baseline 2026-12-14: ≈ $19 244 per shipped cell unit by unit (designed units ≈ $13 875 alone), gap ≈ $7 244; program
+equipment (calibration references, test equipment, tools, PPE, prototype boards, spares, ≈ $2 334) is outside the
+per-cell number. Each unit's pro-rata recovery share is in that file. Candidates 2–5 below are design savings
+estimated by PGM-BOM for the study to confirm; reclassification does not count as a saving.
 
 | # | Unit | Accepted design cost | Study scope | Owner |
 |---|---|---|---|---|
-| 1 | ELC-PWR ([MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)) | ≈ $2 955 (≈ $2 705 at review + $330 for the second SF-13 detector and the input expansion − $80 SSR/bimetal now on CUR-HOT), 9.50 kg (cap 10 kg) | safety logic (PNOZmulti base + expansion ≈ $1 060) vs a smaller configurable controller or relay modules; contactor count (6 × ≈ $75) and DC-rated relay alternatives; PSU consolidation; enclosure mass (cap margin only 0.50 kg); `platform/electronics/units/power-safety/02-design/calcs/pwr_calcs_output.txt` M | ELC-PWR agent, PGM-BOM |
+| 1 | ELC-PWR ([MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)) | ≈ $2 955 (≈ $2 705 at review + $330 for the second SF-13 detector and the input expansion − $80 SSR/bimetal now on CUR-HOT), 9.50 kg (cap 10 kg) | safety logic (PNOZmulti base + expansion ≈ $1 060) vs a smaller configurable controller or relay modules; contactor count (6 × ≈ $75) and DC-rated relay alternatives; PSU consolidation; enclosure mass (cap margin only 0.50 kg); `platform/electronics/units/power-safety/02-design/calcs/pwr_calcs_output.txt` M; estimated saving ≈ $1 000 (PGM-BOM) | ELC-PWR agent, PGM-BOM |
+| 2 | FRM-ENC ([MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/)) | not designed; allocation ≈ $2 066 | FFU (≈ $630 for a 2 × 2 ft unit) vs a 300 × 300 mm H13 filter + EC fan; guard-locking switches (2 × ≈ $340); estimated saving ≈ $600 | FRM-ENC agent, PGM-BOM |
+| 3 | FRM-BAS ([MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)) | ≈ $1 563 (all lines allocated, no quotes) | 76 bent brackets vs standard corner brackets; extrusion and deck plates on quotes (ORD-013, ORD-017); estimated saving ≈ $400 | FRM-BAS agent, PGM-BOM |
+| 4 | WET-BNC ([MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/)) | not designed; allocation ≈ $900 | design to ≈ $600 by reusing the CTS-SPN drive, spindle, lid and lock unchanged (only bowl, chuck and wetted parts in DR-05 materials) and one valve manifold; estimated saving ≈ $300 | WET-BNC agent |
+| 5 | PRS-OPT ([MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/)) | ≈ $2 322 per cell | illumination: Thorlabs mounted LED ($254) + SM1 tubes ($110) vs a 590 nm LED board and bores in the milled body, keeping R04/R13; estimated saving ≈ $250 | PRS-OPT agent |

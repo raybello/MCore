@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""PGM-BOM cost roll-up. Reads ../master-bom.csv and prints the tables used in ../cost-rollup.md.
+"""PGM-BOM cost roll-up. Prints ../cost-rollup.md.
 
-Run: python3 00-program/bom/calcs/rollup.py
-Category ranges are plan.md section 9 (estimate). SYS-022 = one cell, excl. labour and consumables (plan.md 4, 9).
+Run: python3 00-program/bom/calcs/rollup.py > 00-program/bom/cost-rollup.md
+One source of truth (MCORE-62, 2026-12-14): the per-cell number and the category table come from the bottom-up
+model in allocations.py (unit BOMs + allocations). The category view is a derived summary; plan.md section 9
+ranges are shown only for comparison. This file adds the long-lead purchase list, the utilities allowance A11,
+program equipment and program consumables (master-bom.csv). SYS-022 = one cell, excl. labour and consumables.
 """
 from __future__ import annotations
 
@@ -10,23 +13,25 @@ import csv
 import re
 from pathlib import Path
 
+import importlib.util
+
+_spec = importlib.util.spec_from_file_location("allocations", Path(__file__).resolve().parent / "allocations.py")
+allocations = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(allocations)
+
 BOM = Path(__file__).resolve().parent.parent / "master-bom.csv"
 REPO = Path(__file__).resolve().parents[3]
 
-# plan.md section 9 categories: (low, high) USD
-SEC9 = {
-    "Arm": (1500, 2500),
-    "Precision station": (1600, 3200),
-    "Fine stage": (250, 400),
-    "Coat + wet + cure": (840, 1470),       # one hotplate since ADR-0021 (H6: $60-130 less; was 900-1600). The
-    # wet extraction fan is site-supplied (ADR-0022): not in the product cell; the $89.99 prototype fan is a program cost.
-    "Feeders + up-camera": (350, 700),
-    "Frame + enclosure": (900, 1600),
-    "Electronics": None,  # set below: ELC-PWR design + the rest (was (1000, 1800); owner decision Q1, MCORE-48)
-    "Utilities": None,  # set from UTILITIES below (allowances.md A11); was (300, 600) with the compressor
-    "Consumables (MVP program)": (1200, 2500),
-}
 CONSUMABLES = "Consumables (MVP program)"
+# plan.md sec. 9 top-down estimate per category, for comparison only (v1.2 values before the design BOMs replaced
+# them: coat+wet+cure ADR-0021, electronics plan v1.1 1,000-1,800, utilities A11). Wafer I/O and safety labels had none.
+SEC9_ORIG = {
+    "Arm": (1754, 1754), "Precision station": (1600, 3200), "Fine stage": (250, 400),
+    "Coat + wet + cure": (840, 1470), "Feeders + up-camera": (350, 700), "Frame + enclosure": (900, 1600),
+    "Electronics": (1000, 1800), "Utilities": (363, 891),
+}
+SEC9_LO = sum(a for a, _ in SEC9_ORIG.values())
+SEC9_HI = sum(b for _, b in SEC9_ORIG.values())
 
 # Utilities allowance A11 (calcs/allowances.md): on-board items only, compressor off the cell (ADR-0017, ICD-07 7.5).
 # FX assumptions (UNVERIFIED, same practice as A1): USD per GBP, EUR, AUD.
@@ -51,53 +56,6 @@ UTILITIES = {
 }
 UTIL_LO = sum(v[0] for v in UTILITIES.values())
 UTIL_HI = sum(v[1] for v in UTILITIES.values())
-SEC9["Utilities"] = (round(UTIL_LO), round(UTIL_HI))
-# Electronics (owner decision Q1 on the ELC-PWR design review, PR #54, MCORE-48, 2026-12-14): the ELC-PWR design
-# estimate replaces its share of the old $1,000-1,800 range. ELC-PWR is read from its calc M; the rest of the line is an
-# allowance (ALLOWANCE, UNVERIFIED: no listings read for these rows here).
-PWR_OUT = BOM.parents[2] / "platform/electronics/units/power-safety/02-design/calcs/pwr_calcs_output.txt"
-_m = re.search(r"ELC-PWR total \(ESTIMATE\)\s+([\d.]+) USD", PWR_OUT.read_text())
-if not _m:
-    raise SystemExit(f"rollup: ELC-PWR total not found in {PWR_OUT}; update the parser")
-ELC_PWR_USD = float(_m.group(1))
-ELECTRONICS_REST = {
-    "Cell PC, N100-class mini PC (12 V input)": (150.0, 250.0),
-    "ELC-IOB + ELC-TMB PCBs x 2 builds (JLCPCB PCBA)": (200.0, 500.0),
-    "Powered USB3 hubs": (40.0, 80.0),
-    "Cell cabling, connectors, ducts outside the power enclosure": (100.0, 200.0),
-}
-EL_LO = ELC_PWR_USD + sum(v[0] for v in ELECTRONICS_REST.values())
-EL_HI = ELC_PWR_USD + sum(v[1] for v in ELECTRONICS_REST.values())
-SEC9["Electronics"] = (round(EL_LO), round(EL_HI))
-# Categories whose whole content is one priced long-lead line: projected = that price (no sec. 9 range).
-FULLY_COVERED = {"Arm"}
-
-# Categories whose units have passed their design gate: projected = the priced lines of the units' 02-design/bom.csv
-# (qty x unit_cost_usd, ALLOWANCE/ESTIMATE/LISTING as stated per line; lines named "PROTOTYPE ONLY" are program
-# costs, not cell costs) + an allowance for the units not designed yet. Milled/printed parts are owner shop time
-# (no unit cost in the unit BOMs); their stock is a priced line where the unit lists one.
-DESIGNED = {
-    "Coat + wet + cure": {
-        "units": {"CTS-SPN": "stations/coat-station/units/spin-coater/02-design/bom.csv",
-                  "WET-EXH": "stations/wet-station/units/extraction-containment/02-design/bom.csv",
-                  "CUR-HOT": "stations/cure-station/units/cure-hotplate/02-design/bom.csv"},
-        # WET-BNC (spin-etch processor) has no design yet: ASSUMPTION one quarter of the sec. 9 range (4 units)
-        "allowance": ("WET-BNC (not designed; 1/4 of sec. 9 840-1470, ASSUMPTION)", 210.0, 367.5),
-    },
-}
-
-
-def unit_bom_total(path: str) -> float:
-    total = 0.0
-    for r in csv.DictReader((REPO / path).open()):
-        if r["name"].strip().upper().startswith("PROTOTYPE ONLY"):
-            continue
-        try:
-            total += float(r["unit_cost_usd"]) * float(r["qty"])
-        except ValueError:
-            pass
-    return total
-
 # part_id -> (category, qty counted per production cell). Spares and program consumables are excluded
 # from the per-cell number. Assumptions are stated in cost-rollup.md.
 MAP = {
@@ -137,10 +95,49 @@ def price(row: dict) -> float | None:
 
 def main() -> None:
     rows = list(csv.DictReader(BOM.open()))
+    m = allocations.model()
+    cell_total, prog_total = m["total"], m["prog_total"]
+    cons = sum(price(r) * int(r["qty"]) for r in rows
+               if MAP[r["part_id"]][0] == CONSUMABLES and price(r) is not None)
+    gap = cell_total - allocations.TARGET
+    print("# Cost roll-up (generated by `calcs/rollup.py`; do not edit by hand)\n")
+    print(f"**Projected one shipped cell (SYS-022 basis): ${cell_total:,.0f}** vs target $12,000 "
+          f"(gap ${gap:,.0f}, {gap / allocations.TARGET:.0%} over) / stretch $9,000. Bottom-up: unit design BOMs + "
+          "allocations, per unit in `cost-allocations.md` (`calcs/allocations.py`).\n")
+    print(f"Program equipment (not per cell): **${prog_total:,.0f}** · program consumables (master BOM, ordered "
+          f"qty): **${cons:,.0f}** · **program total ${cell_total + prog_total + cons:,.0f}**\n")
+
+    print("## Per-category view (derived from the bottom-up model)\n")
+    print("| Category | Units | plan.md sec. 9 estimate | Bottom-up one cell | Difference |")
+    print("|---|---|---|---|---|")
+    for c, keys in allocations.CATEGORY.items():
+        lo_hi = SEC9_ORIG.get(c)
+        est = f"{lo_hi[0]:,} – {lo_hi[1]:,}" if lo_hi else "none"
+        diff = m["categories"][c] - (lo_hi[1] if lo_hi else 0)
+        print(f"| {c} | {', '.join(k for k in keys)} | {est} | {m['categories'][c]:,.0f} | "
+              f"{diff:+,.0f} vs high end |")
+    print(f"| **One cell** | | **{SEC9_LO:,} – {SEC9_HI:,}** | **{cell_total:,.0f}** | "
+          f"{cell_total - SEC9_HI:+,.0f} |")
+    c = m["categories"]
+    print("\n**What the old category estimate missed** (it gave $13,271 – $15,697 on 2026-12-14: plan sec. 9 ranges "
+          "for every category except coat + wet + cure and ELC-PWR, which already came from design BOMs). "
+          f"(1) Frame + enclosure was $900 – 1,600 for both units; FRM-BAS alone is ${m['byid']['FRM-BAS']['total']:,.0f} "
+          "(deck plates, 7.5 m of 4040, 76 bent brackets) and FRM-ENC needs guard-locking door switches and a "
+          f"H13 fan filter unit (allocation ${m['byid']['FRM-ENC']['total']:,.0f}). "
+          f"(2) Precision station was its priced long-lead items ($3,715, above the $1,600 – 3,200 range); the nine units come to ${c['Precision station']:,.0f}, "
+          "with the microscope's illumination and optics hardware, the dock, the scribe tool and the probe, dispense and "
+          "nozzle tools that the range never listed. "
+          f"(3) Coat + wet + cure carried WET-BNC at $210 – 368; its reference design (CTS-SPN) is $885. "
+          f"(4) The arm line was the kit only; the riser, changer, end effector and rack add ${c['Arm'] - 1754:,.0f}. "
+          f"(5) Wafer I/O had no line at all (${c['Wafer I/O']:,.0f}). "
+          "(6) Electronics was ELC-PWR plus an allowance; ELC-MCB, ELC-IOB and ELC-TMB are now their own lines. "
+          "Program equipment (calibration references, test equipment, tools, PPE, prototype boards, spares) is now "
+          "outside the per-cell number; the old roll-up counted the stage micrometer per cell.")
+
     by_basis: dict[str, float] = {}
     order_total = 0.0
     unpriced = []
-    print("## Long-lead purchase list (as ordered quantities)\n")
+    print("\n## Long-lead purchase list (as ordered quantities)\n")
     print("| Part | Name | Qty | Unit $ | Ext $ | Basis | Order |")
     print("|---|---|---|---|---|---|---|")
     for r in rows:
@@ -153,7 +150,8 @@ def main() -> None:
             by_basis[r["price_basis"]] = by_basis.get(r["price_basis"], 0) + ext
         print(f"| {r['part_id']} | {r['name']} | {q} | {p if p is not None else 'TBD'} | "
               f"{f'{ext:,.2f}' if ext is not None else 'TBD'} | {r['price_basis']} | {r['order_id']} |")
-    print(f"\nPriced long-lead total (ordered qty): **${order_total:,.2f}**; unpriced: {', '.join(unpriced)}")
+    print(f"\nPriced long-lead total (ordered qty): **${order_total:,.2f}**; unpriced: {', '.join(unpriced)} "
+          "(each has an allocation in `cost-allocations.md`)")
     print("By basis: " + ", ".join(f"{k} ${v:,.2f}" for k, v in sorted(by_basis.items())))
 
     print("\n## Utilities allowance A11 (compressor off the cell, ADR-0017)\n")
@@ -161,59 +159,16 @@ def main() -> None:
     print("|---|---|---|---|")
     for k, (lo, hi, basis) in UTILITIES.items():
         print(f"| {k} | {lo:,.2f} | {hi:,.2f} | {basis} |")
-    print(f"| **Total** | **{UTIL_LO:,.2f}** | **{UTIL_HI:,.2f}** | was $300 - $600 incl. the compressor (plan.md sec. 9 v1.2) |")
+    print(f"| **Total** | **{UTIL_LO:,.2f}** | **{UTIL_HI:,.2f}** | the cell model uses the low end |")
 
-    cell: dict[str, float] = {c: 0.0 for c in SEC9}
-    for r in rows:
-        cat, per_cell = MAP[r["part_id"]]
-        p = price(r)
-        if p is None:
-            continue
-        cell[cat] += p * (per_cell if per_cell is not None else int(r["qty"]))
-
-    designed_proj: dict[str, tuple[float, float]] = {}
-    for c, d in DESIGNED.items():
-        print(f"\n## {c}: unit design BOMs (priced lines)\n")
-        print("| Unit | BOM | Priced total $ |")
-        print("|---|---|---|")
-        tot = 0.0
-        for u, path in d["units"].items():
-            t = unit_bom_total(path)
-            tot += t
-            print(f"| {u} | `{path}` | {t:,.2f} |")
-        name, alo, ahi = d["allowance"]
-        print(f"| {name} | allowance | {alo:,.2f} – {ahi:,.2f} |")
-        print(f"| **Total** | | **{tot + alo:,.2f} – {tot + ahi:,.2f}** |")
-        designed_proj[c] = (tot + alo, tot + ahi)
-    print("\n## Electronics (ELC-PWR design + allowance; owner decision Q1, MCORE-48)\n")
-    print("| Item | Low $ | High $ | Basis |")
-    print("|---|---|---|---|")
-    print(f"| ELC-PWR power and safety chain (design estimate) | {ELC_PWR_USD:,.2f} | {ELC_PWR_USD:,.2f} | "
-          f"ELC-PWR 02-design calcs M (bom.csv); first item of the MV cost-down study |")
-    for k, (lo, hi) in ELECTRONICS_REST.items():
-        print(f"| {k} | {lo:,.2f} | {hi:,.2f} | ALLOWANCE, UNVERIFIED |")
-    print(f"| **Total** | **{EL_LO:,.2f}** | **{EL_HI:,.2f}** | was $1,000 - $1,800 (plan.md sec. 9 v1.2) |")
-
-    print("\n## Per-category comparison with plan.md section 9\n")
-    print("| Category | Sec. 9 low | Sec. 9 high | Priced LL in category | Projected low | Projected high |")
-    print("|---|---|---|---|---|---|")
-    plo = phi = 0.0
-    clo = chi = 0.0
-    for c, (lo, hi) in SEC9.items():
-        s = cell[c]
-        a, b = (s, s) if c in FULLY_COVERED else (max(lo, s), max(hi, s))
-        if c in designed_proj:
-            a, b = designed_proj[c]
-        print(f"| {c} | {lo:,} | {hi:,} | {s:,.2f} | {a:,.2f} | {b:,.2f} |")
-        if c == CONSUMABLES:
-            clo, chi = a, b
-        else:
-            plo += a
-            phi += b
-    print(f"\nProjected one-cell BOM excl. consumables (SYS-022 basis): **${plo:,.0f} – ${phi:,.0f}** "
-          f"vs target $12,000 / stretch $9,000")
-    print(f"Projected program consumables: **${clo:,.0f} – ${chi:,.0f}** vs sec. 9 $1,200 – $2,500")
-    print(f"Projected total incl. consumables: **${plo + clo:,.0f} – ${phi + chi:,.0f}** vs sec. 9 $8,000 – $14,900")
+    print("\n## Program totals\n")
+    print("| Block | USD | Source |")
+    print("|---|---|---|")
+    print(f"| One shipped cell (SYS-022) | {cell_total:,.0f} | `cost-allocations.md` |")
+    print(f"| Program equipment (calibration references, test equipment, tools, PPE, prototype boards, spares) | "
+          f"{prog_total:,.0f} | `cost-allocations.md` program-equipment table |")
+    print(f"| Program consumables (wafers + services, styli, epoxy, chemicals) | {cons:,.0f} | master BOM, ordered qty |")
+    print(f"| **Program total** | **{cell_total + prog_total + cons:,.0f}** | |")
 
 
 if __name__ == "__main__":
