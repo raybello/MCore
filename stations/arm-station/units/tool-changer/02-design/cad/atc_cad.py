@@ -54,23 +54,45 @@ def rot(wp, deg):
 
 
 # ---------------------------------------------------------------- made parts
-def housing():
-    z0, z1 = P.HOUS_Z
-    h = cyl(P.R_MAX, z0, z1)
-    h = h.cut(cyl(P.R_MAX - P.HOUS_WALL, z0 + P.HOUS_BOT_T, z1 - P.HOUS_TOP_T))
-    h = h.union(cyl(P.FLANGE_SPIGOT_D / 2 - 0.01, z1, z1 + P.SPIGOT_H))                 # Ø14 g6 spigot
-    for i in range(P.FLANGE_BOLT_N):                                                     # 6 x M3 to the flange
-        x, y = polar(P.FLANGE_BOLT_PCD / 2, 30 + 60 * i)
-        h = h.cut(cyl(1.7, z1 - P.HOUS_TOP_T - 1, z1 + 1, x, y))
+def _wedge_rot(wp):
+    """Rotate a shape built about the z axis at z = L_ATC so its axis follows the wedge-face normal."""
+    return wp.rotate((0, 0, P.L_ATC), (0, 1, P.L_ATC), P.WEDGE_DEG)
+
+
+def housing_lower():
+    """M06: lower cup z 11..22, bottom wall (ring up-stop, crank window, base screws), 9 mm pocket from the top."""
+    z0, z1 = P.HOUS_Z[0], P.HOUS_SPLIT
+    h = cyl(P.R_MAX, z0, z1).cut(cyl(P.R_MAX - P.HOUS_WALL, z0 + P.HOUS_BOT_T, z1 + 1))
+    for a in P.JOINT_ANG:
+        x, y = polar(P.JOINT_R, a)
+        h = h.union(cyl(3.0, z0 + P.HOUS_BOT_T, z1, x, y)).cut(cyl(1.05, z0 + P.HOUS_BOT_T, z1 + 1, x, y))
     h = h.cut(cyl(P.CRANK_WIN_R, z0 - 1, z0 + P.HOUS_BOT_T + 1, P.MOTOR_AXIS_R, 0))      # crank window
     for a in P.POST_ANG:                                                                 # base screws M3
         x, y = polar(P.POST_R, a)
         h = h.cut(cyl(1.25, z0 - 1, z0 + P.HOUS_BOT_T + 1, x, y))
+    return h
+
+
+def housing():
+    """M01: upper cup z 22..33.3 (9 mm pocket from below) + 5 deg wedge boss with the flange face, Ø14 spigot and
+    6 x M3 normal to the face; fittings, gland and joint screws on the flat top."""
+    z0, zt = P.HOUS_SPLIT, P.HOUS_TOP_Z
+    h = cyl(P.R_MAX, z0, zt).cut(cyl(P.R_MAX - P.HOUS_WALL, z0 - 1, zt - P.HOUS_TOP_T))
+    for a in P.JOINT_ANG:
+        x, y = polar(P.JOINT_R, a)
+        h = h.union(cyl(3.0, z0, zt, x, y)).cut(cyl(1.4, z0 - 1, zt + 1, x, y))
+    boss = cyl(P.WEDGE_BOSS_R, zt - 0.5, P.L_ATC + 5)
+    cutter = _wedge_rot(cq.Workplane("XY").box(200, 200, 100).translate((0, 0, P.L_ATC + 50)))
+    h = h.union(boss.cut(cutter))
+    h = h.union(_wedge_rot(cyl(P.FLANGE_SPIGOT_D / 2 - 0.01, P.L_ATC - 0.5, P.L_ATC + P.SPIGOT_H)))
+    for i in range(P.FLANGE_BOLT_N):                                                     # 6 x M3 to the flange
+        x, y = polar(P.FLANGE_BOLT_PCD / 2, 30 + 60 * i)
+        h = h.cut(_wedge_rot(cyl(1.7, P.L_ATC - 8, P.L_ATC + 1, x, y)))
     for a in (135.0, 165.0):                                                             # M5 push-in fittings U1/U2
         x, y = polar(24.5, a)
-        h = h.cut(cyl(2.1, z1 - P.HOUS_TOP_T - 1, z1 + 1, x, y))
+        h = h.cut(cyl(2.1, zt - P.HOUS_TOP_T - 1, zt + 1, x, y))
     x, y = polar(24.0, 215.0)                                                            # cable gland M8
-    h = h.cut(cyl(3.5, z1 - P.HOUS_TOP_T - 1, z1 + 1, x, y))
+    h = h.cut(cyl(3.5, zt - P.HOUS_TOP_T - 1, zt + 1, x, y))
     return h
 
 
@@ -180,21 +202,23 @@ def cots(phi, ring_dz=0.0):
     c["ATC-J01 master PCB (simplified)"] = (pcb, "FR4")
     for k, a in enumerate((135.0, 165.0)):
         x, y = polar(24.5, a)
-        c[f"ATC-C06 push-in fitting U{k + 1} (COTS, simplified)"] = (cyl(3.6, P.L_ATC, P.L_ATC + 10.0, x, y), "COTS")
+        c[f"ATC-C06 push-in fitting U{k + 1} (COTS, simplified)"] = (cyl(3.6, P.HOUS_TOP_Z, P.HOUS_TOP_Z + 10.0, x, y),
+                                                                     "COTS")
     x, y = polar(24.0, 215.0)
-    c["ATC-C07 cable gland M8 (COTS, simplified)"] = (cyl(5.0, P.L_ATC, P.L_ATC + 8.0, x, y), "COTS")
+    c["ATC-C07 cable gland M8 (COTS, simplified)"] = (cyl(5.0, P.HOUS_TOP_Z, P.HOUS_TOP_Z + 8.0, x, y), "COTS")
     return c
 
 
 def build(phi=P.PHI_LOCK, plate=True, plate_dz=0.0):
     """List of (name, Workplane, material) at ring angle phi. The ring hangs DELTA lower when a plate is locked."""
     ring_dz = -P.DELTA if (plate and phi >= 1.0 and plate_dz == 0.0) else 0.0
-    parts = [("ATC-M01 housing", housing(), "6061"), ("ATC-M02 base", base(), "6061"),
+    parts = [("ATC-M01 housing top (wedge)", housing(), "6061"), ("ATC-M06 housing lower cup", housing_lower(), "6061"),
+             ("ATC-M02 base", base(), "6061"),
              ("ATC-M03 latch ring", latch_ring(phi).translate((0, 0, ring_dz)), "6061")]
     for k, ins in enumerate(inserts(phi)):
-        parts.append((f"ATC-M04 lug insert {k + 1}", ins.translate((0, 0, ring_dz)), "7075"))
+        parts.append((f"ATC-M04 lug insert {k + 1}", ins.translate((0, 0, ring_dz)), "6061"))
     cr, _ = crank(phi)
-    parts.append(("ATC-M05 crank", cr, "7075"))
+    parts.append(("ATC-M05 crank", cr, "6061"))
     for n, (s, m) in cots(phi, ring_dz).items():
         parts.append((n, s, m))
     if plate:

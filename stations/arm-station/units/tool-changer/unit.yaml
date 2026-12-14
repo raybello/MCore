@@ -3,7 +3,7 @@ name: Automatic tool changer
 plane: MCORE-33
 kind: hardware
 gate: M3
-stage: review
+stage: build
 owner: null
 depends_on:
 - ARM-INT

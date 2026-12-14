@@ -15,15 +15,25 @@
 ## 1. What it is
 
 The changer is a master on the B601-DM flange plus one standard tool plate on every tool (scribe, probe, dispense,
-nozzle, wafer fork, spare). The master is **Ø60 × 35 mm** from the flange face to interface T. That is the ARM-INT
-allocation, and the PRS dock reach makes it a ceiling (calcs L). The master weighs about **170 g**.
+nozzle, wafer fork, spare). The master is **Ø60 × 35 mm** from the flange-face centre to interface T (the ARM-INT
+allocation). It weighs about **165 g**.
+
+**Changes from the design review (PM, 2026-12-14; `../03-review/review.md`):**
+
+* **5° wedge.** The flange-mating face of the housing is tilted 5° from the master axis. The tool plate stays level
+  while the flange sits 5° off vertical, which moves J4 away from its limit at the PRS dock. The J4 margin is
+  **14.5° along the whole dock path** (was 9.1°; Q7, §5).
+* **Carvera split.** The housing is now two cups, M01 (top, with the wedge) and M06 (lower), so no pocket is deeper
+  than 4 × 1/8 in. The inserts and the crank are 6061, so every made part is Carvera 6061 for rev 1 (§13).
+* **Rock mandatory.** The 3° rock is the only dock release; a straight lift is not permitted (Q6).
 
 ![Assembly](img/atc_assembly.png)
 
 ```
  section (Fm: z up toward the flange; interface T at z = 0)
- z 38 ┤      ┌─Ø14 spigot─┐                         flange face z 35: 6 x M3 on Ø27 (ARM-INT 4.2)
- z 35 ┤ ═fittings═╪═════╪══ M01 housing (6061, black) ══════════
+ z 38 ┤      ┌─Ø14 spigot─┐  (normal to the 5° face)  flange face centre z 35: 6 x M3 on Ø27 (ARM-INT 4.2)
+ z 33 ┤ ═fittings═╪═wedge boss Ø36═╪══ M01 housing top (6061, black), 9 mm pocket from below ══
+ z 22 ┤ ─────────── joint, 3 x M2.5 ─────────── M06 lower cup (6061, black), 9 mm pocket from above
       │  │ worm gearmotor (self-locking), output shaft down at r 20 │
  z 13 ┤  │      crank e 5.2 ─┐  window                             │
  z 11 ┤ ─┴───── M03 latch ring top (up-stop) ──┬─ tab + radial slot ┤
@@ -31,7 +41,7 @@ allocation, and the PRS dock reach makes it a ceiling (calcs L). The master weig
  z  4 ┤        spring-seat flange ───┴─ wave spring 105 N ───────────┤ ring wall Ø60/Ø56.8
  z  0 ┤══ lapped pad face, 3 pins Ø4 on Ø40, 2x6 spring pins, U1/U2 ══╡  ← interface T
       │   ATC-TP tool plate (Ø50 + 3 lugs to Ø56, 4 mm)  ← lug underside z -2.8
- z -6 ┤                 M04 inserts (7075) under the lugs, 2 mm capture chamfer
+ z -6 ┤                 M04 inserts (6061) under the lugs, 2 mm capture chamfer
 ```
 
 **How it couples.** The ring starts OPEN at −15°. The arm brings the master down over the plate:
@@ -65,25 +75,27 @@ Two Halls sense LOCKED and OPEN on the ring tab magnet, independently of the dri
 | ARM-ATC-R05 fail-safe | flat dwell + dead-centre crank + self-locking worm | 0 N·m back-drive; slipping the ring needs 16 000 rad/s², vs ~2 000 for J6 (calcs E) | meets (A); T: pull test unpowered |
 | ARM-ATC-R06 cycle life | spring pins 100 k; motor 15.6 h of 300 h; 2.4 MPa sliding pressure | × 5 on the pins, × 19 on the motor (calcs H) | meets (A); 2 000-cycle T in 05 |
 | ARM-ATC-R07 envelope | everything below the flange face inside Ø60.0 (CAD check); fittings and gland above the flange face at r ≤ 28.5 | Ø60.00 over the bottom 40 mm (`atc_cad_output.txt`) | meets (I) |
-| ARM-ATC-R08 dock release | lever analysis at interface T (calcs A, B) | rocked × 6.1; straight lift **× 1.02 (THIN)**; it is the fallback only (Q6) | meets, thin |
-| ARM-ATC-R09 mass | CAD + COTS estimates | master **170 g** (cap 350); with a 250 g tool **0.42 kg** (cap 0.6, 28 % of the arm rating) (calcs I) | meets |
-| ARM-ATC-R10 stack | 35.0 mm | dock end-point score 0.14 at 35, 0.07 at 38, −0.02 at 42 mm (arm check L) | meets, at the ceiling |
-| ARM-ATC-R11 arm reach | ARM-INT model, 2 mm steps, the whole path with the tool | 6 rack cradles pass (≥ 30.3 mm to other stations); dock passes every clearance rule, but the J4 margin is **9.1°** at the top of the 30 mm vertical (rule 10°, Q7) (§5) | rack meets; dock: Q7 |
+| ARM-ATC-R08 dock release | lever analysis at interface T (calcs A, B) | rocked × 6.1; the rock is mandatory, straight lift not permitted (Q6) | meets |
+| ARM-ATC-R09 mass | CAD + COTS estimates | master **165 g** (cap 350); with a 250 g tool **0.42 kg** (cap 0.6, 28 % of the arm rating) (calcs I) | meets |
+| ARM-ATC-R10 stack | 35.0 mm at the flange-face centre, along the master axis | dock end-point score 0.68 at 35 mm with the wedge (arm check L) | meets |
+| ARM-ATC-R11 arm reach | ARM-INT model, 2 mm steps, the whole path with the tool, 5° wedge | 6 rack cradles pass (≥ 34.3 mm to other stations); the PRS dock passes every rule, with J4 margin **14.5°** on the whole path (§5) | meets |
 | ARM-ATC-R12 latch state/time | 2 Halls; stroke 1.40 s at 5 V | ≤ 2 s (calcs D) | meets (A); T in 05 |
 | ARM-ATC-R13 capture | 2 mm × 45° insert chamfer, 1.5 mm pin cones, 4° lug gap | radial 2.5 mm, angular 3.9° and 4° vs ±1.5 mm / ±2° (calcs G) | meets (A) |
 | ARM-ATC-R14 plate standard | ATC-TP, 20.3 g (CAD), 4 × M3 on a 30 mm square | keep-out Ø49 to z −7.0 under T (Q5) | design |
 | ARM-ATC-R15 electrical safety | 24 V max; rails on the arm only when LOCKED and the ID is valid; 0.75 A fuse on 5 V | §8 | design |
 | ARM-ATC-R16 unlatch interlock | OPEN only at a taught hand-off pose with SEATED / PRESENT | SW-ORC + IOB rule (Q4) | design |
+| ARM-ATC-R17 fabrication | every made part on the Carvera Air in 6061: M01/M06 split for ≤ 9 mm pockets, inserts and crank 6061 (§13) | 7 made part numbers, largest Ø60 × 16.6 mm in a 300 × 200 × 130 envelope | meets (I) |
 
 ## 3. Parts
 
 | Part | What | Route | Why this route |
 |---|---|---|---|
-| M01 housing | flange adapter and body in one part: Ø60 × 24 cup, Ø14 spigot, 6 × M3, crank window, fitting and gland ports | Carvera 6061 | two setups on the spigot; fits Ø63.5 bar |
+| M01 housing top | flange adapter: Ø60 × 11.3 cup (9 mm pocket) + Ø36 boss with the 5° wedge face, Ø14 spigot and 6 × M3 normal to the face, fitting and gland ports, 3 joint bosses | Carvera 6061 | two setups; the wedge face is cut with the part on a 5° fixture plate |
+| M06 housing lower cup | Ø60 × 11, bottom wall (ring up-stop, crank window, base screws), 9 mm pocket, 3 tapped joint bosses | Carvera 6061 | split from M01 so no pocket exceeds 4 × 1/8 in |
 | M02 base | lapped pad face, pin holes (reamed 3.98 for the m6 press fit), spring-pin window, port glands, spring-seat flange, 3 posts | Carvera 6061 | precision face, lapped after anodising |
 | M03 latch ring | Ø60/Ø56.8 wall, spring shoulder, crank tab with a 3.2 radial slot | Carvera 6061, hard anodised | |
-| M04 lug inserts × 3 | 28° sectors with a 12° ramp (0.5 mm) and a 2 mm capture chamfer, 2 × M2 each | Carvera 7075, hard anodised + PTFE | wear part, replaceable without re-machining the ring |
-| M05 crank | e = 5.2 mm, Ø3 pin | Carvera 7075 | |
+| M04 lug inserts × 3 | 28° sectors with a 12° ramp (0.5 mm) and a 2 mm capture chamfer, 2 × M2 each | Carvera 6061, hard anodised + PTFE | wear part, replaceable without re-machining the ring; bending × 31.8 in 6061 |
+| M05 crank | e = 5.2 mm, Ø3 pin | Carvera 6061 | |
 | TP tool plate × 6 | Ø50 + 3 lugs to Ø56, 4 mm, 3 radial slots 4 H7, 3 pads Ø6 × 0.3, pad-PCB pocket, seal flats | Carvera 6061, blue anodised | slots milled to 3.95, then finished to a Ø4.000 go / Ø4.012 no-go gauge pin (Carvera H7 is marginal) |
 | J01 master PCB | spring-pin footprint, DRV8837 H-bridge, 2 omnipolar Halls, cable connector | JLCPCB | |
 | J02 pad PCB × 6 | 12 flush gold pads, ID resistor | JLCPCB | same panel as J01 |
@@ -91,8 +103,8 @@ Two Halls sense LOCKED and OPEN on the ring tab magnet, independently of the dri
 
 Assembly order:
 
-1. Bolt the housing to the flange.
-2. Fit the motor and crank.
+1. Bolt the housing top M01 to the flange (6 × M3 through the wedge boss).
+2. Fit the motor and crank, then screw the lower cup M06 to M01 (3 × M2.5 from the top).
 3. Put the spring on the base and drop the ring onto it from above. The ring's lower bore (Ø56.8) clears the Ø56 base
    flange; its shoulder rests on the spring.
 4. Screw the base to the housing (3 × M3 from below).
@@ -150,30 +162,51 @@ fork.
 
 | Path (2 mm steps) | Yaw | Min to other stations (≥ 20) | Min to own (≥ 10) | Joint margin (≥ 10°) | Result |
 |---|---|---|---|---|---|
-| Slot 1 scribe: approach 60, couple, lift 60 | −150 | 45 mm | 108.5 | 48.3° | pass (score 0.91) |
-| Slot 2 probe | −120 | 60 mm | 108.5 | 36.6° | pass (0.57) |
-| Slot 3 dispense | −60 | 113 mm | 108.5 | 20.7° | pass (0.06, σmin 0.106) |
-| Slot 4 nozzle | −120 | 74 mm | 108.5 | 16.0° | pass (0.49) |
-| Slot 5 fork | −150 | **30.3 mm** (WIO cassette) | 108.5 | 30.0° | pass (0.51) |
-| Slot 6 spare | −150 | 65 mm | 108.5 | 20.3° | pass (0.05, σmin 0.105) |
-| PRS dock: approach 20, couple, 3° rock, lift 5 tilted, level, lift to 30 | −120 | 175 mm | **24.7 mm** (PRS) | **9.1°** (J4) at lift 18 mm after the rock | **clearances pass; J4 margin 0.9° short (Q7)** |
+| Slot 1 scribe: approach 60, couple, lift 60 | 150 | 42.6 mm | 106.6 | 43.9° | pass (score 0.72) |
+| Slot 2 probe | −150 | 60.2 mm | 106.6 | 39.9° | pass (0.65) |
+| Slot 3 dispense | −150 | 99.5 mm | 106.6 | 23.7° | pass (0.15, σmin 0.115) |
+| Slot 4 nozzle | −120 | 74.1 mm | 106.6 | 15.8° | pass (0.57) |
+| Slot 5 fork | 60 | **34.3 mm** (WIO cassette) | 106.5 | 19.9° | pass (0.71) |
+| Slot 6 spare | −180 | 49.0 mm | 106.6 | 23.3° | pass (0.13, σmin 0.113) |
+| PRS dock: approach 20, couple, 3° rock, lift 5 tilted, level, lift to 30 | −180 | 175 mm | **26.3 mm** (PRS) | **14.5°** (J4) at lift 18 mm after the rock | **pass (0.45)** |
 
-**At the dock.**
+**At the dock (PM review Q7: J4 ≥ 10° along the whole path, no waiver; arm check W).**
 
-* With the flange pointing down, J4 runs toward its +90° limit as the master rises: margin 16.0° at the plate,
-  11.4° at +20 mm, 9.1° at +30 mm, 6.7° at +40 mm.
-* The highest lift with ≥ 10° margin is **26 mm**; with ≥ 8°, 34 mm; with ≥ 5° (the soft limit), 46 mm.
-* ICD-02 §2.3 checks the docking descent as vertical over its last 30 mm, so the dock segment needs J4 margin ≥ 9° there.
-* This is a limit of the arm pose at the dock (ARM-INT §B3, J4 margin 11.4° at its 20 mm approach). The changer did
-  not cause it: L = 35 mm is ARM-INT's allocation, and moving the plate ±20 mm in Y does not help (22–26 mm).
-* Q7 asks the PM to accept ≥ 8° for this one slow (≤ 2 mm/s) segment.
+The submitted design had a problem with the flange pointing straight down: J4 ran to its +90° limit as the master
+rose, with 9.1° margin at +30 mm. The highest lift with ≥ 10° margin was 26 mm. Moving the plate ±20 mm in Y did not
+help, and every yaw and IK branch gives the same J4: J6 absorbs the yaw, and only one elbow/wrist branch reaches the
+plate.
+
+Two options keep J4 ≥ 10° on the full path (couple, 3° rock, lift to 30 mm):
+
+| Option | Min J4 margin on the full dock path | Cost / impact |
+|---|---|---|
+| Submitted: no wedge, plate Fz (0, −120) | 9.1° (fails) | — |
+| B: plate Fz (0, −140), 5 mm lower | 10.6° | ICD-02 §2.10 change for every docking tool (bracket 80 mm long, plate below the ball plate) |
+| B: plate Fz (0, −140), 10 mm lower | 11.8° | as above |
+| **C: 5° wedge in ATC-M01 (adopted)** | **14.5°** | inside this unit; no ICD-02 change; +0 mm stack at the face centre |
+| C: 7.5° / 10° wedge | 17.3° / 20.0° | the face edge rises ±2.3 / ±3.1 mm; more fork-allocation change for ARM-WEE |
+
+![Dock J4 options](img/dock_j4_options.png)
+
+**What the 5° wedge does, and what it costs.**
+
+* **At the dock.** The tool plate stays level and the flange sits 5° off vertical, so the wrist reaches the plate in
+  a configuration further from the J4 limit. J4 margin with height: 21.4° at the plate, 16.8° at +20 mm, 14.5° at
+  +30 mm. It stays ≥ 10° up to +48 mm.
+* **Everywhere else (arm check R, E).** All six rack paths and every nozzle / tray / up-camera target hold or improve:
+  rack scores 0.13–0.72, feeders 0.62–1.34. The fork targets keep ARM-INT's flange-relative paddle allocation.
+* **What ARM-WEE must do.** Build the fork body to the 5° plate, so that the paddle pose relative to the flange is
+  unchanged. This is in the PGM-REQ / ARM-WEE intake.
+* **Why 5° and not more.** It already clears the rule by 4.5°. A larger wedge raises the boss edge and shifts the fork
+  and teach-pin allocations further for no benefit.
 
 **The Ø64 corridor (ICD-02 §2.10).**
 
 * During the descent the master is coaxial with the corridor, with 2 mm clearance radially.
 * During the 3° rock it sweeps to r 32.4, i.e. 0.4 mm outside the reservation.
 * No PRS body is near it: the closest arm or master point to any PRS body is 24.7 mm along the whole path.
-* Q6 asks PGM-REQ to state the rock sweep in ICD-02 §2.10.
+* PGM-REQ notes the rock sweep in ICD-02 §2.10 (Q6 intake).
 
 **Every other hand-off with the designed master (arm check E).** All 16 targets were re-run, with the ARM-INT
 allocation and the designed master on the same paths.
@@ -183,7 +216,7 @@ allocation and the designed master on the same paths.
   The worst point is the CTS lid at 14.7 mm with the designed master, against 20.2 mm with the allocation.
 * That retreat is already an ARM-INT build item: re-teach the straight 130 mm retreat (WET-EXH calc M, intake).
 * The designed master makes it 5.5 mm worse. The likely cause is the fittings and gland above the flange face,
-  which the fork model inflates by r 8 mm. It is recorded in Q7's intake for the re-teach.
+  which the fork model inflates by r 8 mm. It is recorded in the ARM-INT intake for the re-teach.
 
 **Enclosure and roof bodies (FRM-ENC, merged after this check was written).** FRM-ENC's own run of the same model
 (`platform/frame-enclosure/units/enclosure/02-design/calcs/enc_arm_check_output.txt`, PR #56) puts the CUR canopy,
@@ -191,7 +224,8 @@ the FFU rails and the ELC-PWR detectors ≥ 74 mm from the rack paths and ≥ 99
 the same 60 mm / 20 mm vertical heights as the couple/lift paths here, so the changer paths keep the same margin.
 
 **Free-space transfers and the park pose.** The master stays inside ARM-INT's Ø60 × 35 allocation everywhere below
-the flange face, so ARM-INT §F2 (park ≥ 79 mm) is unchanged.
+the flange face. With the wedge it is tilted 5° to the flange, which moves its far edge by ≤ 3 mm. ARM-INT §F2 (park
+≥ 79 mm) keeps a large margin. The placement entry uses the tilted pose.
 
 ## 6. Requirement by requirement
 
@@ -206,7 +240,7 @@ the flange face, so ARM-INT §F2 (park ≥ 79 mm) is unchanged.
 
 **Strength.** Every part has ≥ × 33 on yield at the 136 N design load (calcs C):
 
-* lug bending: 7.3 MPa (6061 plate lug), 8.7 MPa (7075 insert);
+* lug bending: 7.3 MPa (6061 plate lug), 8.7 MPa (6061 insert, × 31.8);
 * lug bearing: 2.4 MPa;
 * insert screws M2: 45 N each;
 * flange bolts: 68 N in the worst bolt under 2.05 N·m;
@@ -276,27 +310,25 @@ The CAD check: the master's bounding half-width below z = 40 is 30.00 mm. The ri
 
 **Required clamp (no gap at the pads):**
 
-* the **3° rock** (the default release, ICD-02 §2.9 rule 6) puts 0.17 N·m and ~2.4 N on interface T: **18.2 N**,
-  × 6.1;
-* a **straight lift** of 24.4 N, kept only as a fallback: **107.7 N** against the 110 N minimum, **× 1.02 (thin)**.
-
-If the clamp ran at its minimum and the straight lift were used, the plate would open by microns on the spring (tilt
-stiffness 21 N·m/rad) and re-seat on the pads once the tool is free. The pins stay engaged by 4 mm. Q6 recommends
-making the rock mandatory.
+* the **3° rock** puts 0.17 N·m and ~2.4 N on interface T and needs **18.2 N**, × 6.1 on the 110 N minimum clamp.
+  The rock is **mandatory for every dock release** (PM review Q6). If the rock faults, SW-ORC stops the release with
+  the tool still latched and seated, and raises an alarm. There is no straight-lift fallback.
+* a straight lift (24.4 N at C) would need 107.7 N (× 1.02). It is **not permitted** and is kept in calcs B as
+  information only.
 
 ![Dock release](img/dock_release.png)
 ![Clamp cases](img/clamp_cases.png)
 
 ### ARM-ATC-R09 Mass (calcs I)
 
-* Made parts, pins, spring and PCB: 131.8 g (CAD).
+* Made parts, pins, spring and PCB: 126.6 g (CAD).
 * COTS estimates: 38 g.
-* **Master: 170 g** (cap 350).
+* **Master: 165 g** (cap 350).
 * Tool plate: 20.3 g. The PRS-T1S design carried 30.5 g for it.
 
 ### ARM-ATC-R10 Stack (arm check L)
 
-35 mm is the most that keeps the dock end point inside the rules (score 0.14). At 42 mm the dock fails.
+35 mm at the flange-face centre is the ARM-INT allocation. With the 5° wedge the dock end point scores 0.68 at 35 mm and 0.52 at 42 mm. The wedge removes the dock as the limit on the stack; the master still keeps 35 mm.
 
 ### ARM-ATC-R12 Latch state and time (calcs D)
 
@@ -363,9 +395,10 @@ release_tool():   latched descent to the cradle / dock -> PRESENT / SEATED (else
 
 **Thin margins:**
 
-* straight-lift dock release × 1.02 (R08, Q6);
-* dock J4 margin 9.1° against the 10° rule (R11, Q7);
-* rotation repeatability × 1.2 against my own 0.6 mrad target (R02).
+* rotation repeatability × 1.2 against the 0.6 mrad target (R02, measured in 05).
+
+The straight-lift dock release (× 1.02) is no longer a thin margin because it is not permitted (Q6). The dock J4
+margin is 14.5° with the wedge (Q7).
 
 ## 9. Cost (AGENTS.md 4a)
 
@@ -391,23 +424,26 @@ Re-run on main after FRM-ENC (PR #56): projected cell $19,137 → **$19,100**. T
 | File | What | Command |
 |---|---|---|
 | `img/atc_assembly.png` | iso, iso-left, front, bottom (LOCKED with plate) | `python3 tools/render.py assembly …/cad/export/ARM-ATC.step --unit ARM-ATC --views iso,iso-left,front,bottom` |
-| `img/part_M01_housing.png`, `part_M02_base.png`, `part_M03_ring.png`, `part_TP_tool_plate.png` | made parts | `tools/render.py part …` |
+| `img/part_M01_housing.png`, `part_M06_lower_cup.png`, `part_M02_base.png`, `part_M03_ring.png`, `part_TP_tool_plate.png` | made parts | `tools/render.py part …` |
+| `img/atc_diff_review.png` | before / after the design review (wedge, housing split) | `tools/render.py diff …/cad/export/ARM-ATC.step --before d469863` |
+| `img/dock_j4_options.png` | dock J4 margin vs lift and the options tried (arm check W) | `python3 img/render_atc.py` |
 | `img/latch_travel.gif` | ring OPEN ↔ LOCKED with the crank, view from below | `tools/render.py gif --script …/cad/atc_cad.py:sweep --param phi --range -15 15 --pingpong --view bottom` |
 | `img/couple_descent.gif` | master down 12 mm onto a plate, 0 collision frames | `tools/render.py gif …/cad/ARM-ATC_open_approach.step --move "ATC-M*,ATC-C*,ATC-J*" --axis z --range 0 -12 --collide` |
 | `img/arm_path_clearance.png`, `clamp_cases.png`, `latch_torque.png`, `dock_release.png` | calcs plots | `python3 img/render_atc.py` |
 | `img/cell_context.png` | the master on the parked arm in the cell | `python3 tools/assemble_cell.py --png …` |
 
-## 11. Open questions (the Project Manager answers design questions; none needs the owner)
+## 11. Design review decisions (Project Manager under owner delegation, 2026-12-14)
 
-| # | Question | Recommendation | Who |
+| # | Question | Decision | Follow-up |
 |---|---|---|---|
-| Q1 | R01 says "driven by a small servo". A hobby RC servo does not fit inside Ø60 × 35 and is not self-locking. | **Accept a worm gearmotor with two Hall end sensors and a dead-centre crank** as the "servo". The plan target is unchanged; PGM-REQ adds "(worm gearmotor with position sensing)" to R01. | PM, PGM-REQ |
-| Q2 | R02 names no reference point. Rotation dominates at a distance (111 µm at the fork wafer centre in the worst case). | **R02 at the tool-plate centre (≤ 0.05 mm) plus ≤ 0.6 mrad about the axis.** The lever effect goes into ARM-INT's capture budget (0.84 ≤ 1.5 mm). If the 05 test shows more, go to H6 slots and h5 pins. | PM |
-| Q3 | 12 tool + 6 changer = 18 conductors; ARM-INT C05 is a 12-core cable. | **ARM-INT C05 becomes a 20-core torsion-rated cable** (2 spare), about +$15 on ARM-INT. | PM, ARM-INT |
-| Q4 | IOB resources and new rules: 1 AI (ID), 2 DI (LOCKED/OPEN), 2 DO (IN1/IN2), 5 V 0.75 A branch, the R16 unlatch interlock, `ARM_E11`. | **Accept;** PGM-REQ adds them to ICD-04 §4.4, ICD-06 §6.5 and the ELC-IOB I/O list (with the CUR-HOT G-17 additions). | PM, PGM-REQ, ELC-IOB |
-| Q5 | ICD-04 §4.3 tool plate: fix it as ATC-TP (Ø50 + lugs to Ø56, 4 mm, 4 × M3 on a 30 mm square, keep-out Ø49 × 7 mm, slot 1 toward C). ARM-ATC makes all six plates. | **Yes.** PGM-REQ updates ICD-04; PRS-T1S takes the plate in build; ARM-WEE, PRS-T2P/T3D/T4N design to it. | PM, PGM-REQ, tool units |
-| Q6 | The straight-lift dock release gives × 1.02 on the no-gap clamp. The rock sweeps the master to r 32.4 (Ø64 corridor). | **Make the 3° rock mandatory** (ICD-02 §2.9 rule 6: "straight lift only after a rock fault, at ≤ 2 mm/s"); ICD-02 §2.10 notes the r 32.4 sweep (no PRS part nearer than 24.7 mm). Raising F0 is the alternative: +10 N clamp → +0.01 N·m motor demand. | PM, PGM-REQ |
-| Q7 | At the PRS dock the J4 margin falls below 10° after 26 mm of vertical travel (9.1° at 30 mm). This is the arm pose, not the changer. | **Accept ≥ 8° J4 margin (soft limit 5° unchanged) for the ≤ 2 mm/s dock segment only;** ARM-INT re-checks when it teaches the pose. Alternatives: PRS-DCK / tools keep the vertical descent ≤ 25 mm, or ARM-INT raises the riser 10 mm (all poses re-run). An intake goes to ARM-INT with the WET retreat note (§5). | PM, ARM-INT |
+| Q1 | R01 says "small servo"; a hobby servo does not fit Ø60 × 35 and is not self-locking | **Accepted:** the worm gearmotor with Hall end sensing and the dead-centre crank is the servo | R01 wording in `requirements.md`; PGM-REQ copies it to plan.md 6.2.2 (intake) |
+| Q2 | R02 reference point | **Accepted:** R02 at the tool-plate centre (≤ 0.05 mm) plus ≤ 0.6 mrad about the axis; the lever effect goes into the ARM-INT capture budget | R02 in `requirements.md` |
+| Q3 | 18 conductors on a 12-core cable | **Accepted:** ARM-INT C05 becomes a 20-core torsion-rated cable | ARM-INT intake |
+| Q4 | IOB I/O: 1 AI, 2 DI, 2 DO, 5 V 0.75 A; the R16 unlatch interlock; `ARM_E11` | **Accepted** | ELC-IOB expansion-board intake |
+| Q5 | ATC-TP as the ICD-04 tool plate; ARM-ATC makes all 6 | **Accepted** | PGM-REQ intake (ICD-04 §4.3, and the 5° wedge note for ARM-WEE) |
+| Q6 | Straight dock lift × 1.02 | **The 3° rock is mandatory for every dock release; a straight lift is not acceptable** | ARM-INT / SW-ORC sequence intake; ICD-02 §2.9 rule 6 and the §2.10 sweep note |
+| Q7 | Dock J4 margin 9.1° | **Not accepted as a waiver:** find a dock approach with J4 ≥ 10° along the whole path | Done: 5° wedge in M01, J4 ≥ 14.5° (§5, arm check W) |
+| Owner rule | Which parts can be milled on the Carvera Air for rev 1 | Switch every part the tolerances allow | §13: all 7 made part numbers are Carvera 6061 |
 
 **Open build items:**
 
@@ -430,3 +466,24 @@ Re-run on main after FRM-ENC (PR #56): projected cell $19,137 → **$19,100**. T
 | ARM-ATC-R13 | offsets ±1.5 mm and ±2° on a jig |
 | R03/R04 | continuity, and ID for all 6 codes plus open |
 | U1 seal | −70 kPa, decay ≤ 2 kPa / 10 s |
+
+## 13. Carvera Air for rev 1 (owner rule, PM review 2026-12-14)
+
+Rules: route `mill-carvera`, envelope 300 × 200 × 130 mm, 6061 / POM / PEEK, 1/8 in shank tools, internal radius
+≥ 0.8 mm, pockets ≤ 4 × tool diameter (12.7 mm with 1/8 in), two-sided parts re-registered on dowels (plan 5.1, DR-08).
+
+| Part | Size (mm) | Carvera? | What makes it fit | Tolerance check |
+|---|---|---|---|---|
+| M01 housing top (wedge) | Ø60 × 16.6 | yes | pocket 9 mm; wedge face cut on a 5° fixture plate, spigot and bolt holes normal to it | spigot Ø14 g6 (−6/−17 µm): finish pass + gauge, OK |
+| M06 housing lower cup | Ø60 × 11 | yes (**new**, split from M01: the one-piece housing was a closed cavity) | pocket 9 mm | none tight |
+| M02 base | Ø56 × 11 | yes | pin holes helical-milled 3.9, reamed 3.98; AS568-001 glands with a 1/32 in cutter on a 1/8 in shank | pad face lapped ≤ 5 µm after anodising (by hand on a plate) |
+| M03 latch ring | Ø60 × 13.5 | yes | 3.2 crank slot with a 1/8 in endmill in finishing passes; pockets 7 mm | none tight |
+| M04 lug inserts × 3 | 11 × 14 × 3.3 | yes, **6061 (was 7075)** | ramp as a 3-axis 3D finishing pass with a 1/8 in ball endmill | dwell height ±0.02 (calcs B): achievable with a finishing pass; measured with a height gauge |
+| M05 crank | 10 × 8 × 3.4 | yes, **6061 (was 7075)** | D-bore to the motor shaft | none tight |
+| ATC-TP tool plate × 6 | Ø56 × 4.3 | yes | slots milled 3.95 | 4 H7 (+12 µm) is marginal: finished to a Ø4.000 go / Ø4.012 no-go gauge pin; the 05 repeatability test is the check. Fallback: JLCPCB CNC for the plates only |
+| J01, J02 PCBs | — | no | JLCPCB (route jlcpcb) | — |
+| C01–C09 | — | no | hardened dowels, springs, bearing, gearmotor, spring pins, fittings: COTS | — |
+
+POM or PEEK were not chosen for any part. The ring, inserts and plate carry the 110–136 N clamp in sliding contact
+with hard-anodised 6061 on hard-anodised 6061 (μ 0.10 with PTFE film, calcs D). PEEK on aluminium runs dry at about
+μ 0.25–0.35, which would double the drive torque to about 0.3 N·m (× 2 to the stall spec).

@@ -19,16 +19,16 @@ B  Clamp force from the wave spring (ring pushed down DELTA by the lug inserts w
 
   R01 hold (clamp min vs 35.3 N + internal)                          110/40.5 N      factor 2.72 OK 
   rocked dock release, no gap (default)                              110/18.2 N      factor 6.06 OK 
-  straight dock lift, no gap (fallback only)                          110/108 N      factor 1.02 THIN 
+  straight dock lift, no gap: NOT PERMITTED (PM review Q6, 3 deg rock mandatory)      110/108 N      factor 1.02; information only
   2 g lateral, no gap                                                110/26.2 N      factor 4.20 OK 
   ring tilt stiffness on the spring (k r^2 / 2)                          21.1 N m/rad 
   straight lift with the minimum clamp: gap at the C-side pads            0.0 um     transient during the <= 1 s lift; pins stay engaged 4 mm
 
-C  Strength (6061-T6 Sy 276 MPa, 7075-T6 Sy 503 MPa: ASM / MatWeb; steel dowel ISO 8734 hardened)
--------------------------------------------------------------------------------------------------
+C  Strength (6061-T6 Sy 276 MPa: ASM / MatWeb; steel dowel ISO 8734 hardened)
+-----------------------------------------------------------------------------
   design load on the bayonet (max clamp, or min clamp + crash)            136 N      shared by 3 lugs
   tool-plate lug (6061) root bending, F/3 at overlap/2               276/7.34 MPa    factor 37.60 OK 
-  lug insert (7075) root bending, F/3 at overlap/2                   503/8.67 MPa    factor 58.00 OK 
+  lug insert (6061, Carvera rev 1) root bending, F/3 at overlap/2     276/8.67 MPa    factor 31.82 OK 
   lug bearing pressure (6061 hard-anodised)                          138/2.45 MPa    factor 56.40 OK 0.5 Sy limit
   insert screws 2 x M2 A2-70 in tension (F/3)                    1.86e+03/45.3 N      factor 41.16 OK 
   ring wall axial tension (6061, 1.6 mm wall)                       276/0.463 MPa    factor 596.61 OK 
@@ -116,16 +116,16 @@ H  Cycle life (R06: >= 20 000 couple/decouple cycles)
 
 I  Mass (ICD-04 4.3: master + adapter <= 350 g; ARM-INT-R08: tool + changer <= 0.6 kg)
 --------------------------------------------------------------------------------------
-  made parts + pins + spring + PCB (CAD)                                131.8 g      
+  made parts + pins + spring + PCB (CAD)                                126.6 g      
     + worm gearmotor (N20-class, UNVERIFIED)                               12 g      estimate
     + spring-pin strip 2 x 6                                                3 g      estimate
     + 2 push-in fittings M5                                                 6 g      estimate
     + cable gland + 0.3 m of cable/tubes carried by the master             12 g      estimate
     + screws (6 M3, 3 M3, 6 M2)                                             4 g      estimate
     + O-rings, magnets, washer                                              1 g      estimate
-  master (ICD-04 4.3 cap 350 g)                                       350/170 g      factor 2.06 OK 
+  master (ICD-04 4.3 cap 350 g)                                       350/165 g      factor 2.13 OK 
   tool plate ATC-TP (CAD), inside each tool's 250 g                      20.3 g      PRS-T1S design carried a 30.5 g estimate
-  payload on the flange: master + heaviest tool (ARM-INT-R08 0.6 kg)     0.6/0.42 kg     factor 1.43 OK 
+  payload on the flange: master + heaviest tool (ARM-INT-R08 0.6 kg)    0.6/0.415 kg     factor 1.45 OK 
   share of the 1.5 kg B601-DM rating                                       28 %      
 
 J  Electrical pass-through and tool ID (R03, R04; ICD-02 2.4, 2.7)
@@ -157,4 +157,4 @@ L  IEC/UL 61010-1 (ADR-0020) and safety margins
 
 Summary of thin margins (factor < the target in each row)
 ---------------------------------------------------------
-  - straight dock lift, no gap (fallback only): 110 vs 108 N (x1.02, THIN)
+  none

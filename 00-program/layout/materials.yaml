@@ -224,11 +224,12 @@ parts:
   "CTS-SPN/M02*": al-black
   "CTS-SPN/M08*": al-black
   "CTS-SPN/*": al-clear
-  # ARM-ATC (tool changer, MCORE-33): housing black anodised, ring and plate hard-anodised 6061, 7075 inserts
+  # ARM-ATC (tool changer, MCORE-33): housing (M01 + M06) black anodised, ring, inserts and plate hard-anodised 6061
   "ARM-ATC/ATC-M01*": al-black
   "ARM-ATC/ATC-M03*": {material: "6061-T6 aluminium", colour: "#5A5F66", finish: "hard anodised + PTFE film", metallic: 0.4, roughness: 0.4}
-  "ARM-ATC/ATC-M04*": {material: "7075-T6 aluminium", colour: "#8C6D3F", finish: "hard anodised + PTFE film", metallic: 0.5, roughness: 0.35}
-  "ARM-ATC/ATC-M05*": {material: "7075-T6 aluminium", colour: "#8C6D3F", finish: "hard anodised", metallic: 0.5, roughness: 0.35}
+  "ARM-ATC/ATC-M06*": al-black
+  "ARM-ATC/ATC-M04*": {material: "6061-T6 aluminium", colour: "#8C6D3F", finish: "hard anodised + PTFE film", metallic: 0.5, roughness: 0.35}
+  "ARM-ATC/ATC-M05*": {material: "6061-T6 aluminium", colour: "#8C6D3F", finish: "hard anodised", metallic: 0.5, roughness: 0.35}
   "ARM-ATC/ATC-TP*": {material: "6061-T6 aluminium", colour: "#4F7FB0", finish: "blue anodised, lapped pads", metallic: 0.5, roughness: 0.35}
   "ARM-ATC/ATC-C01*": steel
   "ARM-ATC/ATC-C02*": steel

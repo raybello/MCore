@@ -57,11 +57,11 @@ rock = 0.17e3 / -yp + 0.17 / 0.070 + P.M_TOOL_MAX * P.G + F_int
 lat = (P.M_TOOL_MAX * P.ACC_R01_G * P.G * 0.06 + P.M_TOOL_MAX * P.G * 0.06) * 1e3 / -yp + F_int
 fmin = P.SPRING_F0 - P.SPRING_F0_TOL + P.SPRING_K * (P.DELTA - P.DELTA_TOL)
 fmax = P.SPRING_F0 + P.SPRING_F0_TOL + P.SPRING_K * (P.DELTA + P.DELTA_TOL)
-cases = [("R01: 0.6 kg x 2 g x SF 3\n+ spring pins + seals", r01), ("dock release, 3 deg rock\n(default)", rock),
-         ("2 g lateral, tool CoG\n60 mm off", lat), ("dock straight lift 24.4 N\nat C, 60 mm off (fallback)", straight)]
+cases = [("R01: 0.6 kg x 2 g x SF 3\n+ spring pins + seals", r01), ("dock release, 3 deg rock\n(mandatory, PM Q6)", rock),
+         ("2 g lateral, tool CoG\n60 mm off", lat), ("dock straight lift 24.4 N\n(NOT PERMITTED, PM Q6)", straight)]
 fig, ax = plt.subplots(figsize=(8.5, 4.2))
 y = np.arange(len(cases))
-ax.barh(y, [c[1] for c in cases], color=[GREEN, GREEN, GREEN, ORANGE])
+ax.barh(y, [c[1] for c in cases], color=[GREEN, GREEN, GREEN, GREY])
 ax.axvspan(fmin, fmax, color=BLUE, alpha=0.15, label=f"clamp locked {fmin:.0f}-{fmax:.0f} N (wave spring)")
 ax.axvline(fmin, color=BLUE, lw=1.5)
 for i, (n, v) in enumerate(cases):
@@ -70,7 +70,7 @@ ax.set_yticks(y, [c[0] for c in cases])
 ax.set_xlabel("clamp needed for no gap at the pads [N]")
 ax.set_xlim(0, 160)
 ax.legend(loc="lower right", fontsize=8)
-ax.set_title("ARM-ATC clamp vs load cases at interface T (calcs A, B): straight dock lift is the thin one")
+ax.set_title("ARM-ATC clamp vs load cases at interface T (calcs A, B); the straight lift is not used (PM Q6)")
 fig.tight_layout()
 fig.savefig(HERE / "clamp_cases.png", dpi=130)
 plt.close(fig)
@@ -155,4 +155,31 @@ b.legend(fontsize=7, loc="lower right")
 fig.tight_layout()
 fig.savefig(HERE / "dock_release.png", dpi=130)
 plt.close(fig)
-print("wrote arm_path_clearance.png, clamp_cases.png, latch_torque.png, dock_release.png")
+# ---------------------------------------------------------------- dock J4 margin (PM review Q7), from the arm check
+import re  # noqa: E402
+out = (HERE.parent / "calcs" / "atc_arm_check_output.txt").read_text()
+lifts = [(float(a), float(b)) for a, b in re.findall(r"lift\s+(\d+) mm: joint margin\s+([\d.]+) deg", out)]
+opts = re.findall(r"^  ((?:no wedge|B:|C:)[^\n]*?)\s+score\s+(-?[\d.]+) \((?:pass|FAIL)\), min joint margin\s+([\d.]+)", out, re.M)
+fig, ax = plt.subplots(1, 2, figsize=(13, 4.4))
+ax[0].plot([l[0] for l in lifts], [l[1] for l in lifts], "o-", color=BLUE, label="5 deg wedge (design)")
+ax[0].plot([0, 10, 20, 30, 40], [16.0, 13.7, 11.4, 9.1, 6.7], "s--", color=GREY, label="no wedge (submitted, arm check before Q7)")
+ax[0].axhline(10, color=RED, lw=1.5, label="rule >= 10 deg")
+ax[0].axvspan(0, 30, color=GREEN, alpha=0.08, label="vertical segment (ICD-02 2.3)")
+ax[0].set(xlabel="vertical lift above the docked plate [mm]", ylabel="J4 margin to the URDF limit [deg]",
+          title="PRS dock: J4 margin along the vertical lift (flange to the tool plate level)")
+ax[0].legend(fontsize=8)
+names = [o[0].replace("  <- design", "").strip() for o in opts]
+vals = [float(o[2]) for o in opts]
+cols = [GREEN if "<-" in o[0] else (RED if v < 10 else GREY) for o, v in zip(opts, vals)]
+ax[1].barh(range(len(vals)), vals, color=cols)
+ax[1].axvline(10, color=RED, lw=1.5)
+for i, v in enumerate(vals):
+    ax[1].text(v + 0.2, i, f"{v:.1f} deg", va="center", fontsize=8)
+ax[1].set_yticks(range(len(vals)), names, fontsize=8)
+ax[1].invert_yaxis()
+ax[1].set(xlabel="min J4 margin on the full dock path (couple, 3 deg rock, lift 30) [deg]",
+          title="options tried (calcs/atc_arm_check.py W); green = adopted")
+fig.tight_layout()
+fig.savefig(HERE / "dock_j4_options.png", dpi=130)
+plt.close(fig)
+print("wrote arm_path_clearance.png, clamp_cases.png, latch_torque.png, dock_release.png, dock_j4_options.png")

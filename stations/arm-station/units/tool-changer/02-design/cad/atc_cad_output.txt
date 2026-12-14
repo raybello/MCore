@@ -1,10 +1,11 @@
-ATC-M01 housing                                                6061   vol   22957.0 mm3  mass    62.0 g  x  -30.0..  30.0  y  -30.0..  30.0  z   11.0..  38.0
+ATC-M01 housing top (wedge)                                    6061   vol   12125.5 mm3  mass    32.7 g  x  -30.0..  30.0  y  -30.0..  30.0  z   22.0..  38.6
+ATC-M06 housing lower cup                                      6061   vol    9027.6 mm3  mass    24.4 g  x  -30.0..  30.0  y  -30.0..  30.0  z   11.0..  22.0
 ATC-M02 base                                                   6061   vol   13149.9 mm3  mass    35.5 g  x  -28.0..  28.0  y  -28.0..  28.0  z    0.0..  11.0
 ATC-M03 latch ring                                             6061   vol    7960.4 mm3  mass    21.5 g  x  -30.0..  30.0  y  -30.0..  30.0  z   -2.8..  10.7
-ATC-M04 lug insert 1                                           7075   vol     162.6 mm3  mass     0.5 g  x   18.3..  28.8  y    7.0..  20.8  z   -6.1..  -2.8
-ATC-M04 lug insert 2                                           7075   vol     162.6 mm3  mass     0.5 g  x  -28.8.. -18.3  y    7.0..  20.8  z   -6.1..  -2.8
-ATC-M04 lug insert 3                                           7075   vol     162.6 mm3  mass     0.5 g  x   -7.3..   7.3  y  -30.0.. -24.7  z   -6.1..  -2.8
-ATC-M05 crank                                                  7075   vol      75.9 mm3  mass     0.2 g  x   16.9..  22.5  y   -2.5..   7.3  z    9.4..  12.8
+ATC-M04 lug insert 1                                           6061   vol     162.6 mm3  mass     0.4 g  x   18.3..  28.8  y    7.0..  20.8  z   -6.1..  -2.8
+ATC-M04 lug insert 2                                           6061   vol     162.6 mm3  mass     0.4 g  x  -28.8.. -18.3  y    7.0..  20.8  z   -6.1..  -2.8
+ATC-M04 lug insert 3                                           6061   vol     162.6 mm3  mass     0.4 g  x   -7.3..   7.3  y  -30.0.. -24.7  z   -6.1..  -2.8
+ATC-M05 crank                                                  6061   vol      75.9 mm3  mass     0.2 g  x   16.9..  22.5  y   -2.5..   7.3  z    9.4..  12.8
 ATC-C01 locating pin 1 (COTS, simplified)                      steel  vol     118.7 mm3  mass     0.9 g  x   -2.0..   2.0  y   18.0..  22.0  z   -5.5..   4.5
 ATC-C01 locating pin 2 (COTS, simplified)                      steel  vol     118.7 mm3  mass     0.9 g  x  -19.3.. -15.3  y  -12.0..  -8.0  z   -5.5..   4.5
 ATC-C01 locating pin 3 (COTS, simplified)                      steel  vol     118.7 mm3  mass     0.9 g  x   15.3..  19.3  y  -12.0..  -8.0  z   -5.5..   4.5
@@ -12,13 +13,13 @@ ATC-C02 wave spring + ATC-C03 thrust bearing (COTS, simplified) steel  vol     7
 ATC-C04 worm gearmotor (COTS, simplified)                      COTS   vol    2757.5 mm3  mass         -  x    1.0..  26.0  y   -6.0..   6.0  z   12.8..  26.0
 ATC-C05 spring-pin strip 2x6 (COTS, simplified)                COTS   vol     580.5 mm3  mass         -  x   -8.0..   8.0  y  -12.0..  -6.0  z   -1.0..   6.4
 ATC-J01 master PCB (simplified)                                FR4    vol    1414.4 mm3  mass     2.6 g  x  -17.0..  17.0  y  -14.0..  12.0  z    6.4..   8.0
-ATC-C06 push-in fitting U1 (COTS, simplified)                  COTS   vol     407.2 mm3  mass         -  x  -20.9.. -13.7  y   13.7..  20.9  z   35.0..  45.0
-ATC-C06 push-in fitting U2 (COTS, simplified)                  COTS   vol     407.2 mm3  mass         -  x  -27.3.. -20.1  y    2.7..   9.9  z   35.0..  45.0
-ATC-C07 cable gland M8 (COTS, simplified)                      COTS   vol     628.3 mm3  mass         -  x  -24.7.. -14.7  y  -18.8..  -8.8  z   35.0..  43.0
+ATC-C06 push-in fitting U1 (COTS, simplified)                  COTS   vol     407.2 mm3  mass         -  x  -20.9.. -13.7  y   13.7..  20.9  z   33.3..  43.3
+ATC-C06 push-in fitting U2 (COTS, simplified)                  COTS   vol     407.2 mm3  mass         -  x  -27.3.. -20.1  y    2.7..   9.9  z   33.3..  43.3
+ATC-C07 cable gland M8 (COTS, simplified)                      COTS   vol     628.3 mm3  mass         -  x  -24.7.. -14.7  y  -18.8..  -8.8  z   33.3..  41.3
 ATC-TP tool plate                                              6061   vol    7508.9 mm3  mass    20.3 g  x  -26.6..  26.6  y  -28.0..  24.9  z   -4.3..   0.0
 
-master made parts + pins + spring + PCB: 131.8 g (COTS motor, strip, fittings, gland: see calcs I)
+master made parts + pins + spring + PCB: 126.6 g (COTS motor, strip, fittings, gland: see calcs I)
 tool plate ATC-TP: 20.3 g
 master below z = 40 mm (bottom 40 mm above interface T): bounding half-width 30.00 mm (R07 <= 30)
-master z range -6.1 .. 45.0 (flange face at 35.0)
+master z range -6.1 .. 43.3 (flange face at 35.0)
 wrote export/ARM-ATC.step (LOCKED, plate coupled), ARM-ATC_open_no-plate.step, ARM-ATC_open_approach.step, part STEPs, cad_report.json

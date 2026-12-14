@@ -24,10 +24,21 @@ FLANGE_SPIGOT_D = 14.0  # Ø14 through bore of the flange: the master's Ø14 g6 
 SPIGOT_H = 3.0
 
 # ---------------------------------------------------------------- housing M01 (adapter + body in one part)
-HOUS_Z = (11.0, L_ATC)      # z range in Fm
-HOUS_TOP_T = 4.0            # top wall (bolts to the flange)
+HOUS_Z = (11.0, L_ATC)      # z range in Fm (flange-face centre at L_ATC)
+HOUS_SPLIT = 22.0           # Carvera rule (PM review 2026-12-14): the housing is two cups, M06 lower z 11..22 and M01
+                            # upper z 22..33.3 + wedge boss, each pocket 9 mm deep <= 4 x 1/8 in (12.7 mm, plan 5.1)
+HOUS_TOP_Z = 33.3           # flat top of M01 around the wedge boss (fittings, gland, joint screws sit here)
+HOUS_TOP_T = 2.3            # top wall z 31..33.3 under the boss
 HOUS_BOT_T = 2.0            # bottom wall (ring up-stop, base screws)
 HOUS_WALL = 2.0
+JOINT_ANG = (90.0, 250.0, 330.0)   # 3 x M2.5 from the top, M01 bosses into tapped M06 bosses at r 25.5
+JOINT_R = 25.5
+# Wedge (PM review Q7, 2026-12-14): the flange-mating face of M01 is tilted WEDGE_DEG from the master axis, so the
+# master axis is vertical while the flange is tilted 5 deg. At the PRS dock this moves J4 off its limit: joint margin
+# 14.5 deg on the whole couple / rock / 30 mm lift path (was 9.1 deg), atc_arm_check.py W. Boss Ø36, face centre at
+# z = L_ATC, so the face runs z 33.5..36.5 across the Ø34.8 flange.
+WEDGE_DEG = 5.0
+WEDGE_BOSS_R = 18.0
 CRANK_WIN_R = 9.0           # window around the crank in the bottom wall
 
 # ---------------------------------------------------------------- base M02 (pins, pad face, ports, spring pins)
@@ -72,7 +83,7 @@ RING_R_IN_LOW = 28.4        # inner radius around the plate lugs and the spring
 RING_R_SHOULDER = 25.0      # inner shoulder, the spring bears on its underside at z = SPRING_Z[1]
 RING_Z = (-2.5, 11.0)       # ring body; up-stop on the housing bottom face (PTFE washer 0.25)
 SPRING_Z = (2.0, 4.0)       # wave spring working height 2.0 between the base flange and the ring shoulder
-INS_R = (25.5, 30.0)        # lug insert, 7075-T6 hard-anodised, 2 x M2 into the ring bottom face
+INS_R = (25.5, 30.0)        # lug insert, 6061-T6 hard-anodised (Carvera rev 1; was 7075), 2 x M2 into the ring bottom face
 INS_W = 28.0                # deg
 INS_Z = (-5.8, -2.5)        # insert dwell top at z = -2.5 with the ring at its up-stop
 RAMP_W = 12.0               # deg: leading 12 deg of each insert is the entry ramp
@@ -97,7 +108,7 @@ MOTOR_RPM = 30.0            # no-load output speed at 6 V (spec; UNVERIFIED)
 MOTOR_I_STALL = 0.5         # A (spec; UNVERIFIED)
 
 # ---------------------------------------------------------------- friction (UNVERIFIED, coupon test in 05)
-MU_RAMP = 0.10              # hard-anodised 7075 insert on hard-anodised 6061 lug with PTFE dry film
+MU_RAMP = 0.10              # hard-anodised 6061 insert on hard-anodised 6061 lug with PTFE dry film
 MU_SPRING_END = 0.005       # needle thrust bearing (AXK 5070 class) between the spring and the ring shoulder
 MU_PADS = 0.15              # dry 6061 hard-anodised pads on the master face (lateral load path)
 

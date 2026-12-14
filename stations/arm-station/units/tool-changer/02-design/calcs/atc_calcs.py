@@ -87,7 +87,8 @@ row("clamp locked: min / nominal / max", f"{F_lock_min:.0f}/{F_lock_nom:.0f}/{F_
 print()
 margin("R01 hold (clamp min vs 35.3 N + internal)", F_lock_min, F_req_R01, thin=1.5)
 margin("rocked dock release, no gap (default)", F_lock_min, L_rock, thin=1.5)
-margin("straight dock lift, no gap (fallback only)", F_lock_min, L_straight, thin=1.5)
+row("straight dock lift, no gap: NOT PERMITTED (PM review Q6, 3 deg rock mandatory)", f"{F_lock_min:.0f}/{L_straight:.0f}", "N",
+    f"factor {F_lock_min / L_straight:.2f}; information only")
 margin("2 g lateral, no gap", F_lock_min, L_lat, thin=1.5)
 # beyond the no-gap load the ring tilts against the spring: opening at the C-side pads
 k_tilt = P.SPRING_K * (P.RING_R_SHOULDER + 1.5) ** 2 / 2          # N mm / rad, spring around a ring of radius ~26.5
@@ -98,8 +99,8 @@ row("straight lift with the minimum clamp: gap at the C-side pads", f"{gap * 1e3
     "transient during the <= 1 s lift; pins stay engaged 4 mm")
 
 # ================================================================= C
-h("C  Strength (6061-T6 Sy 276 MPa, 7075-T6 Sy 503 MPa: ASM / MatWeb; steel dowel ISO 8734 hardened)")
-SY = {"6061": 276.0, "7075": 503.0, "A2-70 M2": 450.0, "A2-70 M3": 450.0}
+h("C  Strength (6061-T6 Sy 276 MPa: ASM / MatWeb; steel dowel ISO 8734 hardened)")
+SY = {"6061": 276.0, "A2-70 M2": 450.0, "A2-70 M3": 450.0}
 F_design = max(F_lock_max, F_lock_min + F_crash) * 1.0
 row("design load on the bayonet (max clamp, or min clamp + crash)", f"{F_design:.0f}", "N", "shared by 3 lugs")
 w_ins = math.radians(P.INS_W - P.RAMP_W) * 0.5 * (P.LUG_R[0] + P.LUG_R[1])      # dwell arc length at mid radius
@@ -107,7 +108,7 @@ overl = P.LUG_R[1] - P.INS_R[0]
 t_lug = P.LUG_T
 t_ins = P.INS_Z[1] - P.INS_Z[0] - P.CHAMFER_IN * 0.5
 F1 = F_design / 3
-for nm, t, sy in (("tool-plate lug (6061)", t_lug, SY["6061"]), ("lug insert (7075)", t_ins, SY["7075"])):
+for nm, t, sy in (("tool-plate lug (6061)", t_lug, SY["6061"]), ("lug insert (6061, Carvera rev 1)", t_ins, SY["6061"])):
     sig = 6 * F1 * (overl / 2) / (w_ins * t ** 2)
     margin(f"{nm} root bending, F/3 at overlap/2", sy, sig, thin=3.0, unit="MPa")
 p_brg = F1 / (w_ins * overl)

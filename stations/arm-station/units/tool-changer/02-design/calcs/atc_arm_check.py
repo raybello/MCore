@@ -86,17 +86,55 @@ def carried_tool_pts(L, kind):
     return np.array(pts)
 
 
-def make_tools(L):
+def wedge_frame(deg):
+    """Master axis a (flange frame) tilted deg from the flange normal (wedge in ATC-M01, atc_params.WEDGE_DEG) and the
+    tool frame Rft (columns = tool x, y, z in flange coordinates; tool z = a points from the flange to the tool)."""
+    t = math.radians(deg)
+    a = np.array([math.sin(t), 0.0, math.cos(t)])
+    x0 = np.cross([0, 1.0, 0], a)
+    x0 /= np.linalg.norm(x0)
+    return a, np.column_stack([x0, np.cross(a, x0), a])
+
+
+def make_tools(L, wedge=A.WEDGE_DEG):
+    """Tools in the flange frame. The master, the nozzle and a carried docking tool follow the wedge-tilted master
+    axis; the fork keeps ARM-INT's flange-relative paddle allocation (ARM-WEE builds its body to the 5 deg plate)."""
     m = master_pts(L)
     fork = AM.make_fork()
+    a, Rft = wedge_frame(wedge)
+
+    def tilt(pts, tcp_len):
+        return (Rft @ (pts - np.array([0, 0, L * MM])).T).T + (L * MM) * a, tcp_len * MM * a
+    mt, t0 = tilt(m, L)
+    noz, tn = tilt(np.vstack([m, AM._cyl_pts(0.02, L * MM, (L + 90) * MM)]), L + 100)
+    tt, _ = tilt(np.vstack([m, carried_tool_pts(L, "dock")]), L)
     return {
-        "T": AM.Tool("T", np.array([0, 0, L * MM]), m, 0.004),
-        "nozzle": AM.Tool("nozzle", np.array([0, 0, (L + 100) * MM]),
-                          np.vstack([m, AM._cyl_pts(0.02, L * MM, (L + 90) * MM)]), 0.004),
+        "T": AM.Tool("T", t0, mt, 0.004),
+        "nozzle": AM.Tool("nozzle", tn, noz, 0.004),
         "fork": AM.Tool("fork", fork.t_tcp, np.vstack([m, fork.pts]), 0.008),
-        "T+tool": AM.Tool("T+tool", np.array([0, 0, L * MM]), np.vstack([m, carried_tool_pts(L, "dock")]), 0.006),
+        "T+tool": AM.Tool("T+tool", t0, tt, 0.006),
         "T+fork": AM.Tool("T+fork", np.array([0, 0, L * MM]), np.vstack([m, fork.pts]), 0.008),
     }
+
+
+RFT = wedge_frame(A.WEDGE_DEG)[1]
+
+
+def R_T(yaw, rft=None):
+    """Flange orientation that puts the master axis vertical (tool plate level) at tool yaw `yaw`."""
+    return AM.R_down(yaw) @ (RFT if rft is None else rft).T
+
+
+ORIENT_ALLOC = study.orientations
+
+
+def orient_design(t):
+    if t["kind"] == "fork":
+        return ORIENT_ALLOC(t)
+    return [(y, R_T(y)) for y in range(-180, 180, 30)]
+
+
+study.orientations = orient_design
 
 
 def fmt(e):
@@ -205,7 +243,7 @@ for nm, (xy, tool) in SLOTS.items():
     t = dict(name=nm, station="RCK", kind="T", p=tuple(p), A=.060, dir=0, slot=False)
     best = None
     for yaw in range(-180, 180, 30):
-        R = AM.R_down(yaw)
+        R = R_T(yaw)
         w = tool_change_path(p, R, 60.0, TOOLS, "T+fork" if tool == "fork" else "T+tool", "RCK")
         if w is not None and (best is None or w[0] > best[0][0]):
             best = (w, yaw)
@@ -214,7 +252,7 @@ for nm, (xy, tool) in SLOTS.items():
         summary[nm] = None
         continue
     (sc, e, where), yaw = best
-    tool_change_path(p, AM.R_down(yaw), 60.0, TOOLS, "T+fork" if tool == "fork" else "T+tool", "RCK", tag=nm)
+    tool_change_path(p, R_T(yaw), 60.0, TOOLS, "T+fork" if tool == "fork" else "T+tool", "RCK", tag=nm)
     summary[nm] = (sc, e["oth"] * 1e3, e["jm"] / AM.D2R)
     print(f"  {nm:11s} {str(xy):12s} {tool:9s} {yaw:5d} {sc:6.2f} {'pass' if sc >= 0 else 'FAIL':5s} {where}: {fmt(e)}")
 
@@ -228,7 +266,7 @@ piv = np.array((ax, ay - .060 + .010, S.Z_GRANITE + S.H_W + .040))     # ball 2-
 axis = np.array((1.0, 0, 0))
 best = None
 for yaw in range(-180, 180, 30):
-    R = AM.R_down(yaw)
+    R = R_T(yaw)
     for sgn in (1, -1):
         w = tool_change_path(pD, R, 20.0, TOOLS, "T+tool", "PRS", rock=(piv, sgn * axis), lift_mm=LIFT_DOCK)
         if w is not None:
@@ -241,7 +279,7 @@ if best is None:
     print("  no continuous path -> FAIL")
 else:
     (sc, e, where), yaw, sgn, dz = best
-    tool_change_path(pD, AM.R_down(yaw), 20.0, TOOLS, "T+tool", "PRS", rock=(piv, sgn * axis), tag="PRS dock",
+    tool_change_path(pD, R_T(yaw), 20.0, TOOLS, "T+tool", "PRS", rock=(piv, sgn * axis), tag="PRS dock",
                      lift_mm=LIFT_DOCK)
     summary["PRS dock"] = (sc, e["oth"] * 1e3, e["jm"] / AM.D2R)
     print(f"  yaw {yaw}, rock lifts the plate {dz * 1e3:.1f} mm: min score {sc:5.2f} ({'pass' if sc >= 0 else 'FAIL'}) "
@@ -266,7 +304,7 @@ else:
 print("  vertical travel at the dock with the flange pointing down (no rock), best yaw: J4 margin to its URDF limit vs height")
 best_tr = None
 for yaw in range(-180, 180, 30):
-    R = AM.R_down(yaw)
+    R = R_T(yaw)
     for q0 in study.solve_pose(pD, R, MOUNT, TOOLS["T+tool"], study.MAP, k=8)[:4]:
         q, tr = q0, []
         for z in np.arange(0, 0.0601, 0.002):
@@ -282,6 +320,42 @@ for z, jm, j in best_tr[::5]:
 for thr in (10.0, 8.0, 5.0):
     hmax = max([z for z, jm, j in best_tr if jm >= thr] + [0])
     print(f"    highest lift with joint margin >= {thr:4.1f} deg: {hmax:4.0f} mm")
+
+# ================================================================= W
+print("\nW  PRS dock J4 margin (PM review Q7: J4 >= 10 deg along the whole path, no waiver): options on the full dock path "
+      "(approach 20, couple, 3 deg rock, lift 5 tilted, level, lift to 30)")
+
+
+def dock_option(wedge, yplate, dz):
+    tl = make_tools(A.L_ATC, wedge)
+    rft = wedge_frame(wedge)[1]
+    p = np.array((ax, ay + yplate, zT + dz))
+    best = None
+    for yaw in range(-180, 180, 30):
+        for sgn in (1, -1):
+            Rr = rot_about(piv, sgn * axis, 3 * AM.D2R)
+            if (piv + Rr @ (p - piv))[2] - p[2] <= 0:
+                continue
+            w = tool_change_path(p, R_T(yaw, rft), 20.0, tl, "T+tool", "PRS", rock=(piv, sgn * axis), lift_mm=LIFT_DOCK)
+            if w is not None and (best is None or w[0] > best[0][0]):
+                best = (w, yaw)
+    return best
+
+
+for nm, wd, yp, dz in (("no wedge, plate Fz (0, -120) (submitted design)", 0.0, -.120, 0.0),
+                       ("B: no wedge, plate Fz (0, -140), 10 mm lower", 0.0, -.140, -.010),
+                       ("B: no wedge, plate Fz (0, -140), 5 mm lower", 0.0, -.140, -.005),
+                       ("C: wedge 5 deg, plate Fz (0, -120)  <- design", 5.0, -.120, 0.0),
+                       ("C: wedge 7.5 deg, plate Fz (0, -120)", 7.5, -.120, 0.0),
+                       ("C: wedge 10 deg, plate Fz (0, -120)", 10.0, -.120, 0.0)):
+    b = dock_option(wd, yp, dz)
+    if b is None:
+        print(f"  {nm:48s} no continuous path")
+        continue
+    (sc, e, where), yaw = b
+    print(f"  {nm:48s} score {sc:5.2f} ({'pass' if sc >= 0 else 'FAIL'}), min joint margin {e['jm'] / AM.D2R:4.1f} deg at "
+          f"{where}; own {e['own'] * 1e3:5.1f} mm, other {e['oth'] * 1e3:5.1f} mm")
+study.TL.update({"T": TOOLS["T"], "nozzle": TOOLS["nozzle"], "fork": TOOLS["fork"]})
 
 # ================================================================= E
 print("\nE  every fork / nozzle hand-off with the designed master vs ARM-INT's changer allocation (Ø60 x 35 cylinder), "
@@ -305,6 +379,7 @@ def wio_segs(t, d, L):
 
 def run_with(tools, t):
     study.TL.update(tools)
+    study.orientations = orient_design if tools is DESIGN else ORIENT_ALLOC
     nm = t["name"]
     if nm == "CUR hotplate":
         r = g["cur_path"](np.array((CP.STATION_XY[0] * MM, CP.STATION_XY[1] * MM, CP.Z_S * MM)), CP.A_APPROACH * MM,
@@ -349,6 +424,7 @@ for t in S.TARGETS:
     if rd is not None:
         summary[t["name"]] = (rd[0], rd[1]["oth"] * 1e3, rd[1]["jm"] / AM.D2R)
     print(f"  {t['name']:22s} {d:6.1f} {sa:>6s} {sd:>7s}  {'' if rd is None else rd[2] + ': ' + fmt(rd[1])}")
+study.orientations = orient_design
 print(f"  failures with the designed master: {', '.join(fails) or 'none'}")
 print(f"  failures caused by the changer design (alloc passes, design fails): {', '.join(caused) or 'none'}")
 study.TL.update(DESIGN)

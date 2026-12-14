@@ -10,7 +10,7 @@ masses, envelope check used by `../calcs/atc_calcs.py` I).
 | `export/ARM-ATC.step`, `export/ARM-ATC.glb` | ADR-0018 export: master LOCKED with one tool plate coupled; parts named `ATC-M..`, `ATC-C..`, `ATC-J..`, `ATC-TP` |
 | `ARM-ATC_open_no-plate.step` | ring OPEN, no plate |
 | `ARM-ATC_open_approach.step` | ring OPEN, plate 12 mm below (couple GIF) |
-| `ARM-ATC-<part>.step` | each made part (M01 housing, M02 base, M03 ring, M04 insert, M05 crank, TP tool plate), as in `../bom.csv` |
+| `ARM-ATC-<part>.step` | each made part (M01 housing top with the 5° wedge face, M06 housing lower cup, M02 base, M03 ring, M04 insert, M05 crank, TP tool plate), as in `../bom.csv`; all Carvera 6061 (design.md §13) |
 
 Placement: `00-program/layout/placements.yaml` → `ARM-ATC` on the flange of the parked arm (ARM-INT park pose).
 Regenerate: `python3 atc_cad.py > atc_cad_output.txt`, then

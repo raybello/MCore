@@ -1,16 +1,29 @@
 {
  "parts": {
-  "ATC-M01 housing": {
+  "ATC-M01 housing top (wedge)": {
    "material": "6061",
-   "volume_mm3": 22957.0,
-   "mass_g": 62.0,
+   "volume_mm3": 12125.5,
+   "mass_g": 32.7,
+   "bbox": [
+    -30.0,
+    30.0,
+    -30.0,
+    30.0,
+    22.0,
+    38.6
+   ]
+  },
+  "ATC-M06 housing lower cup": {
+   "material": "6061",
+   "volume_mm3": 9027.6,
+   "mass_g": 24.4,
    "bbox": [
     -30.0,
     30.0,
     -30.0,
     30.0,
     11.0,
-    38.0
+    22.0
    ]
   },
   "ATC-M02 base": {
@@ -40,9 +53,9 @@
    ]
   },
   "ATC-M04 lug insert 1": {
-   "material": "7075",
+   "material": "6061",
    "volume_mm3": 162.6,
-   "mass_g": 0.5,
+   "mass_g": 0.4,
    "bbox": [
     18.34,
     28.84,
@@ -53,9 +66,9 @@
    ]
   },
   "ATC-M04 lug insert 2": {
-   "material": "7075",
+   "material": "6061",
    "volume_mm3": 162.6,
-   "mass_g": 0.5,
+   "mass_g": 0.4,
    "bbox": [
     -28.84,
     -18.34,
@@ -66,9 +79,9 @@
    ]
   },
   "ATC-M04 lug insert 3": {
-   "material": "7075",
+   "material": "6061",
    "volume_mm3": 162.6,
-   "mass_g": 0.5,
+   "mass_g": 0.4,
    "bbox": [
     -7.26,
     7.26,
@@ -79,7 +92,7 @@
    ]
   },
   "ATC-M05 crank": {
-   "material": "7075",
+   "material": "6061",
    "volume_mm3": 75.9,
    "mass_g": 0.2,
    "bbox": [
@@ -191,8 +204,8 @@
     -13.72,
     13.72,
     20.92,
-    35.0,
-    45.0
+    33.3,
+    43.3
    ]
   },
   "ATC-C06 push-in fitting U2 (COTS, simplified)": {
@@ -204,8 +217,8 @@
     -20.07,
     2.74,
     9.94,
-    35.0,
-    45.0
+    33.3,
+    43.3
    ]
   },
   "ATC-C07 cable gland M8 (COTS, simplified)": {
@@ -217,8 +230,8 @@
     -14.66,
     -18.77,
     -8.77,
-    35.0,
-    43.0
+    33.3,
+    41.3
    ]
   },
   "ATC-TP tool plate": {
@@ -238,8 +251,8 @@
  "envelope": {
   "bottom40_bbox_half": 30.0,
   "zmin": -6.1,
-  "zmax": 45.0
+  "zmax": 43.3
  },
- "mass_made_master_g": 131.8,
+ "mass_made_master_g": 126.6,
  "mass_tool_plate_g": 20.3
 }
