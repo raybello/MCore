@@ -149,9 +149,11 @@ def loss_down(q: float, gate_k: float = P.K["blast_gate_open"]) -> float:
     return orifice_perm(q) + pipe_loss(q, P.DUCT_ID, P.DUCT_EXT_LEN_M, k)
 
 
-def fan_p(q: float, derate: float = 1.0) -> float:
-    pmax = P.FAN["p_max_inwg"] * 249.089 * derate
-    qmax = m3s(P.FAN["q_max_cfm"] * 1.69901)
+def fan_p(q: float, derate: float = 1.0, speed: float | None = None) -> float:
+    """parabolic curve through the catalogue end points, scaled by the fan laws (P ~ s^2, Q ~ s)."""
+    s = P.FAN.get("speed", 1.0) if speed is None else speed
+    pmax = P.FAN["p_max_inwg"] * 249.089 * derate * s * s
+    qmax = m3s(P.FAN["q_max_cfm"] * 1.69901) * s
     return max(pmax * (1 - (q / qmax) ** 2), -1e3)
 
 
@@ -211,7 +213,8 @@ p(f"B2.0 model: FFU fixed flow into the cell; cell leak to room Q = C sqrt(Pc), 
   f"m3/h <-> +{P.P_CELL_NOM} Pa (FRM-ENC-R03 mid); sub leak area {A_leak_eff*1e4:.0f} cm2 eff (shutter closed); opening "
   f"{A_open*1e4:.0f} cm2 x Cd {P.CD_SHARP}; grille {A_grille:.3f} m2 gross, {P.GRILLE_FREE:.0%} free, coarse filter "
   f"{P.FILTER_DP_PER_MS} Pa per m/s (x{P.FILTER_DIRTY:.0f} dirty); fan curve parabola through "
-  f"{P.FAN['q_max_cfm']:.0f} cfm / {P.FAN['p_max_inwg']} inwg (UNVERIFIED shape)")
+  f"{P.FAN['q_max_cfm']:.0f} cfm / {P.FAN['p_max_inwg'] * 249.089:.0f} Pa (UNVERIFIED shape) at speed {P.FAN['speed']:.2f} "
+  f"({P.FAN['name']})")
 p("")
 p("  state                              Q_tot  Q_sub  Q_cab  Q_grille Q_open  v_open   P_cell  P_sub  cell-sub   P_J")
 p("                                     m3/h   m3/h   m3/h   m3/h     m3/h    m/s      Pa      Pa     Pa         Pa")
@@ -272,8 +275,9 @@ for n, dp in items:
     p(f"   {n:58s} {dp:6.1f} Pa")
 p(f"   {'total (fan static rise)':58s} {tot:6.1f} Pa; fan curve at {m3h(q):.0f} m3/h: {fan_p(q):.1f} Pa")
 p(f"C3 cabinet branch DN50 at {m3h(r['q_cab']):.1f} m3/h: {r['q_cab']/A_br:.2f} m/s")
-p(f"C4 fan: {P.FAN['name']}; {P.FAN['hp']} hp induction (brushless: no commutator), motor on the outside of the PP "
-  f"scroll, at the discharge end off the cell -> the whole duct inside the building runs below room pressure")
+p(f"C4 prototype fan: {P.FAN['name']}, {P.FAN['watts']:.0f} W EC motor, set to speed {P.FAN['speed']:.2f}; full speed at "
+  f"{m3h(q):.0f} m3/h gives {fan_p(q, speed=1.0):.0f} Pa (reserve {fan_p(q, speed=1.0) - tot:.0f} Pa over the "
+  f"{tot:.0f} Pa system); at the discharge end off the cell -> the whole duct inside the building runs below room pressure")
 
 # ------------------------------------------------------------------ D. airflow switch
 h("D. Airflow proving: orifice plate + differential pressure switch (WET PERMIT input, SAF-HAZ SF-05)")
@@ -504,11 +508,11 @@ for k, m_ in mass.items():
     tot_m += m_
     p(f"   {k:48s} {m_:6.2f} kg")
 p(f"J1 total in the cell {tot_m:.2f} kg vs cap 7.0 kg -> {'MET' if tot_m <= 7.0 else 'FAIL'} (margin {7.0 - tot_m:.2f} kg); "
-  f"the orifice/switch assembly and fan sit outside the cell ({P.FAN['mass_lb']*0.4536:.1f} kg fan, site-supported)")
+  f"the orifice/switch assembly and the fan sit outside the cell (prototype fan {P.FAN['mass_lb']*0.4536:.1f} kg, site-supported)")
 
 # ------------------------------------------------------------------ K. power, noise
 h("K. Power and noise")
-p(f"K1 fan {P.FAN['hp']} hp ({P.FAN['hp']*745.7:.0f} W shaft) on its own room outlet, switched by a 24 V-triggered UL-listed "
+p(f"K1 extraction fan (site-supplied; prototype {P.FAN['watts']:.0f} W) on its own room outlet, switched by a 24 V-triggered UL-listed "
   "outlet relay from an IOB output -> removes the 60 W extraction fan from the cell AC budget (ICD-07 7.6: peak 1156 -> "
   "1096 W, margin 344 -> 404 W)")
 p("K2 in-cell load: shutter valve 1 W, sensors 4 x <= 0.6 W + 3 x 0.05 W, dp transmitter 0.01 W: < 4 W on the 24 V/12 V logic")
@@ -529,6 +533,32 @@ p("L2 each sensor branch: 24 V, <= 25 mA, <= 0.6 W -> limited-energy circuit (IE
   "below the clause 9.4 limits for a 24 V circuit; edition 3.1 table to be cited in the CE/UL file), no hot surface (< 40 C); housings IP67/IP68 sealed, PP/PVDF/PTFE wetted")
 p("L3 nothing else electrical inside the sub-enclosure or cabinet: fan, dp switch, dp transmitter, shutter valve and "
   "cylinder are outside the vapour spaces; WET-BNC spin motor/ESC per WET-BNC-R08 (sealed or outside)")
+
+h("N. Site extraction interface (ADR-0022, ICD-07): what a buyer's fan or house system must provide")
+r_d = solve(False, q_ffu_nom, P.FILTER_DIRTY)
+q_iface = m3s(148.0)
+def cell_side(q, dirty):
+    # suction needed at the interface (downstream flange of the orifice holder) for total flow q: sub-enclosure path
+    # (grille + slot + spigot + wye) and the orifice; the cabinet branch is in parallel and shares the same junction
+    return grille_dp(q * r_cl["q_main"] / r_cl["q_tot"], dirty) + loss_up(q * r_cl["q_main"] / r_cl["q_tot"]) + orifice_perm(q)
+for dirty, lab in ((1.0, "clean filter"), (P.FILTER_DIRTY, "filter at end of life")):
+    p(f"N1 at 148 m3/h, {lab}: suction needed at the interface {cell_side(q_iface, dirty):5.1f} Pa")
+req = math.ceil(cell_side(q_iface, P.FILTER_DIRTY) / 5) * 5
+p(f"N2 INTERFACE SPEC: >= 148 m3/h with >= {req:.0f} Pa suction at the cell outlet flange (Ø110 PP-HT, downstream of the "
+  f"airflow-switch orifice), plus the site's own duct losses (reference install: 4 m DN100, 3 elbows, terminal: "
+  f"{loss_down(q_iface) - orifice_perm(q_iface):.0f} Pa -> total {cell_side(q_iface, 1.0) + loss_down(q_iface) - orifice_perm(q_iface):.0f} Pa, the 146 Pa operating point)")
+p("N3 the site fan must be brushless or induction (no brushes/commutator), motor sealed (IP54 or better for the product; "
+  "prototype IP44 accepted by the owner), wetted parts resistant to acetone, IPA, PGMEA and iodine/NOx traces, located at "
+  "the discharge end or with the duct downstream of it sealed, duct metal parts bonded to protective earth; the airflow "
+  "switch, the 30 s purge and WET PERMIT stay in the cell (calc D, F) and trip at 100 m3/h whatever fan is used")
+p(f"N4 vapour at the fan: <= {pct_lel(P.ACETONE, g_saf, m3s(q_trip)):.1f} % LEL worst case (SAF-HAZ basis at the trip flow, calc E)")
+q_plastec = None
+for qq in range(60, 400):
+    if (P.PLASTEC_REF["p_max_inwg"] * 249.089 * (1 - (qq / (P.PLASTEC_REF["q_max_cfm"] * 1.69901)) ** 2)) < \
+            cell_side(m3s(qq), 1.0) + loss_down(m3s(qq)) - orifice_perm(m3s(qq)):
+        q_plastec = qq
+        break
+p(f"N5 reference: the earlier Plastec P15SS4P033 would run at ~{q_plastec} m3/h on the same system (ADR-0022: replaced, cost)")
 
 h("M. Arm clearance to the arm-side bodies (wet_arm_check.py -> wet_arm_check_output.txt)")
 _m = Path(__file__).resolve().parent / "wet_arm_check_output.txt"

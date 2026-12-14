@@ -17,7 +17,7 @@ hand-off, the deck section, the left panel and the site duct with the airflow sw
 | Decision | Chosen | Rejected and why |
 |---|---|---|
 | Fan position | **Off the cell, at the discharge end** of the site duct (wall or window terminal) | In the cell: a fan in the cell pushes the duct downstream of it above room pressure, so a duct leak inside the building would push vapour out; it also costs 1.5–2.5 kg of the 7 kg cap and its noise sits at 1 m from the cell (FRM-ENC-R09). At the discharge end the whole duct is under suction |
-| Fan type (R02) | **PP forward-curved blower, induction motor on the outside of the scroll**: Plastec 15 P15SS4P033 (310 cfm, 0.63 in wg, 0.33 hp, 115/230 V) | EC inline fans (AC Infinity class, ~$130): motor in the air stream, fails R02. Plastec Storm 10 (77 cfm max, 0.6 in wg): cannot give 120 m³/h at 150 Pa. Steel shaded-pole blowers: motor outside, but the scroll corrodes in iodine/NOx traces. **Cost: see Q3** |
+| Fan type (R02, ADR-0022) | **Site-supplied** to the interface spec of §15 (calc N); **prototype: AC Infinity Cloudline PRO S4** (EC in the air stream, IP44, $89.99), owner-accepted risk | Plastec P15SS4P033 PP blower ($1,499, meets the old R02 as written): rejected on cost by the owner; Fantech Rn2EC ($346): polycarbonate housing; EC fans with the motor in the stream are allowed only under the ADR-0022 conditions |
 | Containment of the arm opening (R01) | **Pneumatic shutter** in the arm-side wall, open only for a hand-off | No shutter: a 150 × 100 mm opening into a sub-enclosure 5 Pa below the cell carries ≥ 60 m³/h out of the cell at all times; the FFU (32–97 m³/h) cannot hold the cell positive and R01's 5 Pa is not reachable (calc B2) |
 | Bottles | **Under-deck chemical cabinet** (FRM-BAS-R16 WASTE zone), 3 segregated drawers, extracted by its own branch | In the sub-enclosure: the floor (245 × 243 mm) is taken by the bowl (calc A4); bottles there would leave no room for segregated containment |
 | Vapour pickup | **Low slot** (z 62–87 above the deck) along a plenum on the left wall, plus a Ø50 port for the WET-BNC bowl exhaust | High pickup: acetone vapour is 2.0× heavier than air (MW 58 vs 29), it collects at the floor |
@@ -163,8 +163,7 @@ Allowable 6 MPa = 25 % of the 23 MPa HDPE yield, with the 800 MPa long-term cree
 | 16 / 17 risk assessment | rows in `fmea.md` merged into SAF-HAZ `fmea.md` | `fmea.md` |
 | 5 marking | GHS labels per bottle, ISO 7010 W021 (flammable) and W016 (toxic) on the wet door | SAF-HAZ-R11 |
 
-The fan is a separately listed site item (Plastec UL/CSA listing UNVERIFIED); the installation guide (GTM-DOC) states the
-duct, outlet and fan location requirements.
+The fan is a site item (ADR-0022), listed by its own maker (the prototype Cloudline is ETL/UL listed per the maker, UNVERIFIED); the installation guide (GTM-DOC) carries the §15 interface spec.
 
 ## 10. Operation (sequence, interface to SW-ORC and FW-IO)
 1. Cell on → IOB switches the fan relay on → `airflow` closes → 30 s → WET PERMIT may close (with lid, leaks, key).
@@ -181,7 +180,7 @@ duct, outlet and fan location requirements.
 | Req | How met | Status |
 |---|---|---|
 | WET-EXH-R01 | sub-enclosure + shutter; 12.7 Pa min closed, 1.37 m/s min open (calc B2) | met by analysis; T at M3 |
-| WET-EXH-R02 | Plastec PP blower, induction motor outside the scroll, at the discharge end; 145 m³/h min; DN100 PP-HT; orifice + 1910-00 switch in WET PERMIT | met by analysis; **fan cost Q3** |
+| WET-EXH-R02 | site interface ≥ 148 m³/h at ≥ 95 Pa at the outlet flange (calc N); prototype Cloudline PRO S4 at speed 0.91 → 145–151 m³/h (calc B2); orifice + 1910-00 switch in WET PERMIT | met by analysis (ADR-0022); T at M3 |
 | WET-EXH-R03 | 3 drawers + floor tray, 3677 ml for 2480 ml in the cell (148 %); 2 leak channels | met; I, T |
 | WET-EXH-R04 | 3 hazardous waste bottles in segregated drawers, float level switches, GHS labels, coloured keyed caps | met |
 | WET-EXH-R05 | grille 200 × 180 in the wet-side panel, carries 92 % of the sub flow; full flow at 31 Pa dirty | met by analysis (grille is FRM-ENC's part) |
@@ -202,13 +201,13 @@ duct, outlet and fan location requirements.
 Decisions 2026-12-14 (Project Manager under owner delegation; `03-review/review.md`): **Q2 aqueous stream outside the
 cell (R17), Q4 accepted, Q6 accepted (ELC-IOB expansion board).** **Q1 corrected and Q5 changed** by the PM's option (a)
 after the merged CTS-SPN path study: wall x ≤ 285, mechanism x 285–304, hand-off (195, 690), bowl Ø ≤ 157 (§14). Q3 is
-with the owner.
+decided by the owner (ADR-0022, §15).
 
 | # | Question | Recommendation | To |
 |---|---|---|---|
 | Q1 | The shutter and its cylinder sit on the cell side of the arm-side wall at x 300–319 (inside the WET zone, ≤ 312 mm above the deck). R07 limits the **wall**; is the mechanism allowed there? It takes 19 mm of the 155 mm ARM-INT wall clearance | **Yes**: the arm keeps ≥ 136 mm (ARM-INT-R02 needs ≥ 20); ARM-INT re-runs its pose check with the shutter box at its next CAD update | PM |
 | Q2 | The aqueous stream (DI supply 1 L, rinse waste 1 L) does not fit in segregated containment in the WET zone. Where does it go? | **Outside the cell**: two 2 L PP bottles in a PP tray on the bench next to the wet side, connected through a bulkhead in the wet-side panel; in-cell liquid drops 4480 → 2480 ml. Alternative: halve both to 500 ml (5 wafers between empties) | PM (WET-BNC, SAF-HAZ inventory) |
-| Q3 | The only fan found that meets R02 as written (PP, induction motor outside the scroll, ≥ 120 m³/h at ~150 Pa) is the Plastec P15SS4P033 at **$1,499** (hvacdirect listing). Plan section 9 books the inline fan inside $840–1,470 for coat + wet + cure (ADR-0021) | **Owner decision.** Recommended: buy the Plastec (meets R02, corrosion-proof). Cheaper: a steel shaded-pole blower with an outside motor (~$150–250, UNVERIFIED) with a shorter life in iodine/NOx traces; or make the fan a site-supplied item specified in the install guide (kit cost drops, the prototype still needs one). An EC inline fan (~$130) needs an ADR that weakens R02 and is not recommended | **owner** ([YOU] item) |
+| Q3 | Fan cost ($1,499 Plastec) | **Owner decision 2026-12-14 (ADR-0022):** buyers supply their extraction to an MCore spec (§15); the prototype uses an AC Infinity Cloudline PRO S4 (~$90) with owner-accepted risk | owner (decided) |
 | Q4 | ICD-10 §10.5 makes the cell panels the sub-enclosure's outer left and back walls. This design adds its own back wall and seals a collar to the left panel. FRM-ENC must give a flat sealing face at x = 40 around y 552–808, z deck–deck + 400 (the cage rail is not flat there) | **Accept**: own back wall (+0.3 kg) keeps acetone vapour off the 6 mm two-wall PC; FRM-ENC adds an HDPE sealing frame on the cage | PM (FRM-ENC, PGM-REQ ICD-10 change) |
 | Q5 | The bowl outer diameter is limited to 157 mm by the arm-side wall at x ≤ 300 around the ARM-INT hand-off (210, 690) | **Accept** for WET-BNC (Ø100 wafer + 28 mm splash gap per side); if WET-BNC needs more, move the hand-off to x ≤ 195 (ARM-INT re-check) rather than the wall | PM (WET-BNC, ARM-INT) |
 | Q6 | The extraction adds one valve output (shutter V20) and 5 inputs (2 shutter, 3 level) to ELC-IOB, already short (ICD-07 G-17, ICD-09 09-3) | **Take them on the ELC-IOB expansion board** recommended in ICD-07 §7.5 | PM (ELC-IOB) |
@@ -247,3 +246,30 @@ The earlier Q1 answer ("≥ 136 mm") was measured only on the WET hand-off, not 
 * Mass 6.13 kg (calc J).
 
 ![before/after, top](img/wall285_diff_top.png)
+
+## 15. Site-supplied extraction (ADR-0022, owner decision 2026-12-14) — calc N
+**For the user documentation (install guide, GTM-DOC) and ICD-07.** Interface point: the downstream flange of the
+cell's orifice holder, on the outside of the wet-side panel (Ø110 PP-HT socket). MCore supplies everything upstream:
+sub-enclosure, plenum, spigot, cabinet branch and wye, orifice and airflow switch. The buyer supplies everything
+downstream: duct, fan or house exhaust, and outlet.
+
+| Item | Requirement |
+|---|---|
+| Flow and suction | ≥ **148 m³/h** with ≥ **95 Pa** suction at the interface (91 Pa needed with an end-of-life filter, calc N1), plus the site duct losses; the reference install (4 m DN100, 3 elbows, terminal with backdraft damper) needs 147 Pa in total at 148 m³/h |
+| Adjustment | speed control or a blast gate so the commissioning flow can be set to 145–151 m³/h (WET PERMIT trips below 100 m³/h) |
+| Motor | brushless (EC) or induction, **no brushes or commutator**; sealed ≥ IP54 (the prototype's IP44 is an owner-accepted exception) |
+| Location | at the discharge end, so the duct inside the building is under suction; any positive-pressure duct after the fan is sealed and runs outdoors; outlet away from air intakes |
+| Materials | wetted parts resistant to acetone, IPA, PGMEA, iodine and NOx traces: PP, PE, PVDF, PTFE, stainless or epoxy-coated steel; not ABS, PC or PVC housings (chemical-resistance chart: Cole-Parmer chemical compatibility database) |
+| Static | metal duct and housings bonded to protective earth; no ungrounded conductive parts in the air stream |
+| Vapour at the fan | ≤ 22.4 % LEL worst case (calc E/N4); normal process 2.7 % LEL |
+| Power | the fan runs from its own room outlet, switched by the cell's 24 V outlet relay (or always on); no AC through the cell |
+| Unchanged in the cell | airflow switch (orifice + 1910-00, trip 100 m³/h), WET PERMIT, 30 s purge, daily proof test, LEL limits |
+
+**Prototype fan (owner-accepted risk):** AC Infinity Cloudline PRO S4 ($89.99): EC motor, IP44, 205 cfm free air,
+223 Pa max, 28 dBA. At speed 0.91 it gives 145–151 m³/h on this system; at full speed it has 183 Pa at 148 m³/h, a
+37 Pa reserve (calc C4). Its housing and impeller plastic is not published. Mitigations, also in the build plan and the
+SAF-HAZ follow-up items:
+* Identify the plastic on receipt and record it.
+* Run an acetone coupon test on a housing sample, or inspect after the first 50 solvent cycles.
+* Inspect quarterly for crazing or softening, and replace on any sign.
+* The 22.4 % LEL worst case and the hardware WET PERMIT are unchanged.

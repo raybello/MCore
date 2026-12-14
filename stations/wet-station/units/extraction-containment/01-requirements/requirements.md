@@ -21,7 +21,7 @@ extracted containment under the deck.
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
 | WET-EXH-R01 | Sub-enclosure | wet zone enclosed, kept ≥ 5 Pa below the cell; face velocity ≥ 0.4 m/s at the access opening | T |
-| WET-EXH-R02 | Extraction | inline fan ≥ 120 m³/h, brushless with the motor outside the vapour stream, Ø 100 mm duct to outdoors; airflow switch in the hardware safety chain (WET PERMIT) | T |
+| WET-EXH-R02 | Extraction (site interface, ADR-0022) | the buyer's extraction fan or house exhaust delivers ≥ 148 m³/h with ≥ 95 Pa suction at the cell outlet flange (Ø110, downstream of the airflow-switch orifice) plus its own duct losses; motor brushless or induction (no brushes), sealed ≥ IP54 (prototype: IP44 accepted by the owner), at the discharge end; wetted parts resistant to acetone, IPA, PGMEA and iodine/NOx traces; metal duct parts bonded to PE; Ø 100 mm duct to outdoors. The airflow switch in the hardware safety chain (WET PERMIT), the 30 s purge and the LEL limits stay in the cell (R06, R08, R09). Was (plan.md): "inline fan ≥ 120 m³/h, brushless with the motor outside the vapour stream" | T, A |
 | WET-EXH-R03 | Containment | PP or welded-PP tray ≥ 110 % of all liquid stored in the cell; 2 leak sensors | I, T |
 | WET-EXH-R04 | Waste | segregated waste bottles (iodide etch, Cr etch, solvent), level sensing, labelled per SDS | I |
 | WET-EXH-R05 | Make-up air | the wet sub-enclosure draws its make-up air from the room through its own filtered grille on the wet side panel, not from the HEPA FFU (owner decision 2026-12-13); grille sized for ≥ the extraction flow | T |
@@ -44,10 +44,12 @@ extracted containment under the deck.
   (hand-off state) as the mean of a 3 × 3 anemometer traverse over the opening. With a 150 × 100 mm opening, no
   shutter and a +2–5 Pa cell, the opening would carry 60–90 m³/h from the cell all the time, more than the FFU can
   supply at its low setting (design calc B2); that is why R16 exists.
-* **R02** — "Brushless" includes an induction motor (no commutator). "Motor outside the vapour stream" means the
-  motor sits outside the fan scroll, so only the impeller and housing see exhaust air. ≥ 120 m³/h is the total flow at
-  the cell spigot (sub-enclosure plus cabinet branch), measured with a hot-wire anemometer traverse in the duct at the
-  M3 commissioning, filter clean and filter at end of life.
+* **R02** — Changed by ADR-0022 (owner decision 2026-12-14): extraction is site-supplied to the interface of calc N.
+  Brushed (commutator) motors are forbidden. ≥ 148 m³/h is the total flow (sub-enclosure plus cabinet branch), measured
+  at the M3 commissioning with a hot-wire traverse; it gives 145–151 m³/h over the 12 states of calc B2, ≥ 120 m³/h
+  always. The worst-case vapour at the fan is ≤ 22.4 % LEL (calc E/N4). Prototype: AC Infinity Cloudline PRO S4 (EC,
+  IP44) with the owner-accepted mitigations of ADR-0022 (material identification, acetone coupon or 50-cycle inspection,
+  quarterly inspection).
 * **R03** — "All liquid stored in the cell" is the SAF-HAZ inventory (calc 1–2) less the aqueous stream, which R17 keeps outside the cell (PM decision Q2): 2480 ml including the CTS resist and EBR. The CTS resist syringe and EBR
   (80 ml) are held by CTS-SPN at the coat station; WET-EXH counts them in the total. "PP tray": the trays are one-piece
   moulded PP (no seams); the sub-enclosure and cabinet are HDPE (same DR-05 class). The two leak sensors are two
@@ -81,4 +83,4 @@ extracted containment under the deck.
 
 ## Open questions
 Recorded in `02-design/design.md` section 12 and in the PR (Q1–Q6). Q1, Q2, Q4, Q5, Q6 decided by the Project Manager
-on 2026-12-14 (`03-review/review.md`); Q3 (fan cost) is with the owner.
+on 2026-12-14 (`03-review/review.md`); Q3 decided by the owner on 2026-12-14 (ADR-0022).

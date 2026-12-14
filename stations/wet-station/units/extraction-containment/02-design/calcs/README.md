@@ -15,12 +15,15 @@
 | G | containment per compartment | R03, R11 | 846 / 846 / 1010 ml ≥ 110 %; aqueous stream: Q2 |
 | I | strength (Roark 11.4, HDPE creep modulus), shutter force | R16, 61010-1 cl. 7 | ≥ 12× on stress; 16 N |
 | J | mass in the cell | R15 | 6.13 kg ≤ 7 kg |
+| N | site extraction interface (ADR-0022) | R02 | ≥ 148 m³/h at ≥ 95 Pa at the outlet flange; prototype Cloudline PRO S4 at 0.91 speed |
 | M | arm clearance along the CTS-SPN hand-off path (`wet_arm_check.py` → `wet_arm_check_output.txt`) | R07 | wall 24.9 mm, mechanism 21.3 mm (≥ 20); before 7.5 mm |
 | K | power, noise | R15 | no AC on the cell; ≤ 45 dBA allocation |
 | L | ignition energy in the vapour spaces | R10 | 0.09 µJ vs 1.15 mJ MIE |
 
 ## Sources
-* Fan: Plastec 15 spec sheet https://cdn.shopify.com/s/files/1/0312/1912/2316/files/PLASTEC15-new-spec.pdf (P15SS4P033:
+* Prototype fan (ADR-0022): AC Infinity Cloudline PRO S4, 205 cfm, 223 Pa max static, IP44, EC, $89.99
+  (https://acinfinity.com/hydroponics-growers/cloudline-pro-s4-quiet-inline-duct-fan-system-with-speed-controller-4-inch/);
+  curve shape ASSUMED parabolic, fan laws for the speed setting. Reference (rejected on cost): Plastec 15 spec sheet https://cdn.shopify.com/s/files/1/0312/1912/2316/files/PLASTEC15-new-spec.pdf (P15SS4P033:
   310 cfm max, 0.63 in wg max, 1720 rpm, 17.69 lb); listing $1,499.00 at
   https://hvacdirect.com/plastec-15-series-forward-curve-blower-capacitor-run-5-9-333-hp-250-cfm-pla15ss4p.html (2026-12-14).
   The curve between the end points is ASSUMED parabolic (UNVERIFIED); sensitivity in B2.7.

@@ -76,9 +76,14 @@ CD_SHARP = 0.61                    # discharge coefficient, sharp-edged opening 
 FFU_M3H = {"low 0.1 m/s": 32.4, "nom 0.2 m/s": 64.8, "high 0.3 m/s": 97.2}   # ICD-07 7.4 (300 x 300 filter)
 P_CELL_NOM = 3.5                   # Pa: middle of FRM-ENC-R03 +2...5 Pa at the nominal FFU setting (model anchor)
 
-# ------------------------------------------------------------------ fan (WET-EXH-R02), off the cell at the discharge end
-FAN = dict(name="Plastec 15 single-phase P15SS4P033 (PP, direct drive, motor outside the air stream)",
-           q_max_cfm=310.0, p_max_inwg=0.63, hp=0.33, rpm=1720, mass_lb=17.7)   # spec sheet, see calcs README (UNVERIFIED)
+# ------------------------------------------------------------------ extraction (WET-EXH-R02 as changed by ADR-0022)
+# Product: SITE-SUPPLIED extraction to the interface spec of calc N. Prototype fan (owner decision 2026-12-14, ADR-0022):
+# AC Infinity Cloudline PRO S4, EC motor (PWM, 10 speeds), IP44, 205 cfm free air, 223 Pa max static, 28 dBA, $89.99
+# (acinfinity.com product page 2026-12-14). Curve between the end points ASSUMED parabolic (UNVERIFIED); SPEED is the
+# fan-law speed fraction set at commissioning so the operating point is ~148 m3/h (P ~ s^2, Q ~ s).
+FAN = dict(name="AC Infinity Cloudline PRO S4 (prototype only; EC motor in the air stream, IP44, ADR-0022)",
+           q_max_cfm=205.0, p_max_inwg=223.0 / 249.089, speed=0.91, watts=21.0, mass_lb=4.0, price=89.99)
+PLASTEC_REF = dict(name="Plastec P15SS4P033 (reference, ADR-0022 rejected on cost)", q_max_cfm=310.0, p_max_inwg=0.63)
 DUCT_EXT_LEN_M = 4.0               # site duct, cell panel -> outlet terminal (ASSUMED, site-specific; install guide limit)
 N_ELBOWS = 3                       # ASSUMED site run
 K = dict(elbow=0.30, wye_branch=0.8, wye_run=0.2, exit=1.0, terminal_damper=1.5, entry_slot=1.5,

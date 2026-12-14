@@ -15,44 +15,44 @@ B1.4 vertical band needed: 135 (paddle underside - 15) to 235 (approach + crank 
 B1.5 opening area 0.0150 m2
 
 ## B2. Air network: fan, duct, grille, opening, cell (FFU) -- solved for every state
-B2.0 model: FFU fixed flow into the cell; cell leak to room Q = C sqrt(Pc), C anchored at 64.8 m3/h <-> +3.5 Pa (FRM-ENC-R03 mid); sub leak area 5 cm2 eff (shutter closed); opening 150 cm2 x Cd 0.61; grille 0.036 m2 gross, 50% free, coarse filter 10.0 Pa per m/s (x2 dirty); fan curve parabola through 310 cfm / 0.63 inwg (UNVERIFIED shape)
+B2.0 model: FFU fixed flow into the cell; cell leak to room Q = C sqrt(Pc), C anchored at 64.8 m3/h <-> +3.5 Pa (FRM-ENC-R03 mid); sub leak area 5 cm2 eff (shutter closed); opening 150 cm2 x Cd 0.61; grille 0.036 m2 gross, 50% free, coarse filter 10.0 Pa per m/s (x2 dirty); fan curve parabola through 205 cfm / 223 Pa (UNVERIFIED shape) at speed 0.91 (AC Infinity Cloudline PRO S4 (prototype only; EC motor in the air stream, IP44, ADR-0022))
 
   state                              Q_tot  Q_sub  Q_cab  Q_grille Q_open  v_open   P_cell  P_sub  cell-sub   P_J
                                      m3/h   m3/h   m3/h   m3/h     m3/h    m/s      Pa      Pa     Pa         Pa
   closed FFU low 0.1 m/s  filt clean  147.6  112.8   34.8   104.5     0.0   0.00    0.48  -12.26   12.75    -54.0
-  closed FFU low 0.1 m/s  filt dirty  144.9  108.8   36.0    98.6     0.0   0.00    0.41  -18.95   19.36    -57.8
-  closed FFU nom 0.2 m/s  filt clean  147.7  112.9   34.8   104.0     0.0   0.00    2.60  -12.17   14.77    -54.0
-  closed FFU nom 0.2 m/s  filt dirty  144.9  108.9   36.0    98.2     0.0   0.00    2.44  -18.85   21.29    -57.7
+  closed FFU low 0.1 m/s  filt dirty  145.3  109.2   36.1    98.9     0.0   0.00    0.41  -19.02   19.43    -58.1
+  closed FFU nom 0.2 m/s  filt clean  147.7  112.9   34.8   103.9     0.0   0.00    2.60  -12.17   14.77    -54.0
+  closed FFU nom 0.2 m/s  filt dirty  145.3  109.2   36.1    98.5     0.0   0.00    2.44  -18.92   21.36    -58.0
   closed FFU high 0.3 m/s filt clean  147.7  113.0   34.8   103.0     0.0   0.00    6.34  -12.02   18.37    -53.9
-  closed FFU high 0.3 m/s filt dirty  145.0  109.0   36.0    97.4     0.0   0.00    6.11  -18.68   24.79    -57.6
-  OPEN   FFU low 0.1 m/s  filt clean  150.9  117.6   33.3    43.9    73.7   1.37   -1.42   -4.13    2.70    -49.5
-  OPEN   FFU low 0.1 m/s  filt dirty  150.3  116.8   33.6    33.5    83.2   1.54   -2.16   -5.60    3.45    -50.3
-  OPEN   FFU nom 0.2 m/s  filt clean  151.2  118.0   33.2    37.5    80.5   1.49   -0.21   -3.43    3.22    -49.1
-  OPEN   FFU nom 0.2 m/s  filt dirty  150.7  117.4   33.4    27.5    89.9   1.66   -0.52   -4.54    4.01    -49.7
-  OPEN   FFU high 0.3 m/s filt clean  151.3  118.1   33.1    35.5    82.7   1.53    0.18   -3.22    3.40    -49.0
-  OPEN   FFU high 0.3 m/s filt dirty  150.9  117.6   33.3    25.5    92.0   1.70    0.02   -4.19    4.21    -49.5
+  closed FFU high 0.3 m/s filt dirty  145.4  109.3   36.1    97.7     0.0   0.00    6.11  -18.75   24.86    -57.9
+  OPEN   FFU low 0.1 m/s  filt clean  150.4  117.2   33.2    43.7    73.6   1.36   -1.41   -4.10    2.69    -49.2
+  OPEN   FFU low 0.1 m/s  filt dirty  149.9  116.4   33.5    33.3    83.1   1.54   -2.14   -5.57    3.43    -50.0
+  OPEN   FFU nom 0.2 m/s  filt clean  150.6  117.6   33.0    37.3    80.3   1.49   -0.20   -3.41    3.21    -48.8
+  OPEN   FFU nom 0.2 m/s  filt dirty  150.3  117.0   33.3    27.4    89.6   1.66   -0.51   -4.51    3.99    -49.4
+  OPEN   FFU high 0.3 m/s filt clean  150.7  117.7   33.0    35.3    82.4   1.53    0.18   -3.20    3.38    -48.6
+  OPEN   FFU high 0.3 m/s filt dirty  150.4  117.2   33.2    25.4    91.8   1.70    0.02   -4.16    4.19    -49.2
 
 B2.1 R01 shutter closed: cell - sub >= 12.7 Pa in every state (>= 5 Pa) -> MET
-B2.2 R01 shutter open: face velocity >= 1.37 m/s into the sub-enclosure (>= 0.4) -> MET
+B2.2 R01 shutter open: face velocity >= 1.36 m/s into the sub-enclosure (>= 0.4) -> MET
 B2.3 R02 total extraction >= 145 m3/h in every state (>= 120) -> MET
-B2.4 cell pressure while the shutter is open: -2.16 Pa worst (FFU low); with FFU high +0.18 Pa -> SW-ORC sets the FFU to high for each WET hand-off (<= 20 s, ALLOCATION to FRM-ENC/SW-ORC)
+B2.4 cell pressure while the shutter is open: -2.14 Pa worst (FFU low); with FFU high +0.18 Pa -> SW-ORC sets the FFU to high for each WET hand-off (<= 20 s, ALLOCATION to FRM-ENC/SW-ORC)
 B2.5 R05: with the shutter closed the grille carries 104 of the 113 m3/h leaving the sub-enclosure (92 %); the cell contributes only leakage (8.9 m3/h)
 B2.6 R05 'grille sized for >= the extraction flow': the whole extraction 148 m3/h passes the grille at 31.2 Pa with a dirty filter (fan reserve at that flow: 54 Pa) -> MET
-B2.7 sensitivity: fan pressure x0.75 (curve UNVERIFIED) -> Q_tot 126 m3/h, cell-sub 18.2 Pa (still >= 120)
-B2.7 sensitivity: fan pressure x0.5 (curve UNVERIFIED) -> Q_tot 103 m3/h, cell-sub 14.7 Pa (below 120: trip by the airflow switch, see D)
-B2.8 blast gate trimmed to K = 5: Q_tot 123 m3/h (commissioning trim range)
-B2.8 blast gate trimmed to K = 20: Q_tot 88 m3/h (commissioning trim range)
+B2.7 sensitivity: fan pressure x0.75 (curve UNVERIFIED) -> Q_tot 129 m3/h, cell-sub 18.7 Pa (still >= 120)
+B2.7 sensitivity: fan pressure x0.5 (curve UNVERIFIED) -> Q_tot 107 m3/h, cell-sub 15.4 Pa (below 120: trip by the airflow switch, see D)
+B2.8 blast gate trimmed to K = 5: Q_tot 126 m3/h (commissioning trim range)
+B2.8 blast gate trimmed to K = 20: Q_tot 92 m3/h (commissioning trim range)
 
 ## C. Duct, fan operating point and loss budget (shutter closed, FFU nominal, clean filter)
 C1 DN100 PP-HT pipe ID 103.6 mm: velocity 4.87 m/s at 148 m3/h (ICD-07 basis 4.2 m/s at 120; <= 10 m/s keeps duct noise low, ASHRAE)
-C2 Reynolds 33612, Darcy f 0.0230
+C2 Reynolds 33610, Darcy f 0.0230
    grille + coarse filter                                       13.6 Pa
    plenum slot + spigot + wye run                               41.8 Pa
    orifice plate (permanent)                                    26.9 Pa
    site duct 4 m + 3 elbows + gate + terminal damper + exit     63.8 Pa
    total (fan static rise)                                     146.0 Pa; fan curve at 148 m3/h: 144.6 Pa
 C3 cabinet branch DN50 at 34.8 m3/h: 4.92 m/s
-C4 fan: Plastec 15 single-phase P15SS4P033 (PP, direct drive, motor outside the air stream); 0.33 hp induction (brushless: no commutator), motor on the outside of the PP scroll, at the discharge end off the cell -> the whole duct inside the building runs below room pressure
+C4 prototype fan: AC Infinity Cloudline PRO S4 (prototype only; EC motor in the air stream, IP44, ADR-0022), 21 W EC motor, set to speed 0.91; full speed at 148 m3/h gives 183 Pa (reserve 37 Pa over the 146 Pa system); at the discharge end off the cell -> the whole duct inside the building runs below room pressure
 
 ## D. Airflow proving: orifice plate + differential pressure switch (WET PERMIT input, SAF-HAZ SF-05)
 D1 orifice d 80 mm in the 103.6 mm duct, beta 0.772
@@ -114,16 +114,16 @@ G4 total WET-EXH capacity 3677 ml vs 110 % of all liquid in the cell:
 G5 an AQ drawer (DI 1 L + rinse waste 1 L) would need 48.7k mm2 = 174 mm of cabinet width more; the cabinet is full (229/239 mm) and the sub-enclosure floor holds the bowl -> PM decision Q2 / R17: DI supply and rinse waste outside the cell in a bench-side PP tray >= 2200 ml (110 % of 2000 ml; 2 x 2 L bottles -> >= 4400 ml)
 
 ## I. Strength and stiffness (HDPE creep modulus, Roark table 11.4 case 1a, simply supported, nu 0.3)
-I1 arm-side wall  t 6.35 256 x 400,   23.9 Pa (operating max              ): deflection  0.04 mm, stress 0.020 MPa (allow 6.0 MPa)
-I1 arm-side wall  t 6.35 256 x 400,  156.9 Pa (inlet blocked, fan shut-off): deflection  0.29 mm, stress 0.129 MPa (allow 6.0 MPa)
-I1 front wall     t 6.35 230 x 400,   23.9 Pa (operating max              ): deflection  0.03 mm, stress 0.017 MPa (allow 6.0 MPa)
-I1 front wall     t 6.35 230 x 400,  156.9 Pa (inlet blocked, fan shut-off): deflection  0.21 mm, stress 0.114 MPa (allow 6.0 MPa)
-I1 back wall      t 3.18 230 x 400,   23.9 Pa (operating max              ): deflection  0.26 mm, stress 0.069 MPa (allow 6.0 MPa)
-I1 back wall      t 3.18 230 x 400,  156.9 Pa (inlet blocked, fan shut-off): deflection  1.68 mm, stress 0.455 MPa (allow 6.0 MPa)
-I1 roof           t 3.18 230 x 243,   23.9 Pa (operating max              ): deflection  0.13 mm, stress 0.039 MPa (allow 6.0 MPa)
-I1 roof           t 3.18 230 x 243,  156.9 Pa (inlet blocked, fan shut-off): deflection  0.85 mm, stress 0.257 MPa (allow 6.0 MPa)
-I1 cabinet top    t 3.18 300 x 245,   23.9 Pa (operating max              ): deflection  0.21 mm, stress 0.055 MPa (allow 6.0 MPa)
-I1 cabinet top    t 3.18 300 x 245,  156.9 Pa (inlet blocked, fan shut-off): deflection  1.40 mm, stress 0.359 MPa (allow 6.0 MPa)
+I1 arm-side wall  t 6.35 256 x 400,   24.0 Pa (operating max              ): deflection  0.04 mm, stress 0.020 MPa (allow 6.0 MPa)
+I1 arm-side wall  t 6.35 256 x 400,  184.7 Pa (inlet blocked, fan shut-off): deflection  0.34 mm, stress 0.152 MPa (allow 6.0 MPa)
+I1 front wall     t 6.35 230 x 400,   24.0 Pa (operating max              ): deflection  0.03 mm, stress 0.017 MPa (allow 6.0 MPa)
+I1 front wall     t 6.35 230 x 400,  184.7 Pa (inlet blocked, fan shut-off): deflection  0.25 mm, stress 0.134 MPa (allow 6.0 MPa)
+I1 back wall      t 3.18 230 x 400,   24.0 Pa (operating max              ): deflection  0.26 mm, stress 0.070 MPa (allow 6.0 MPa)
+I1 back wall      t 3.18 230 x 400,  184.7 Pa (inlet blocked, fan shut-off): deflection  1.98 mm, stress 0.535 MPa (allow 6.0 MPa)
+I1 roof           t 3.18 230 x 243,   24.0 Pa (operating max              ): deflection  0.13 mm, stress 0.039 MPa (allow 6.0 MPa)
+I1 roof           t 3.18 230 x 243,  184.7 Pa (inlet blocked, fan shut-off): deflection  0.99 mm, stress 0.303 MPa (allow 6.0 MPa)
+I1 cabinet top    t 3.18 300 x 245,   24.0 Pa (operating max              ): deflection  0.21 mm, stress 0.055 MPa (allow 6.0 MPa)
+I1 cabinet top    t 3.18 300 x 245,  184.7 Pa (inlet blocked, fan shut-off): deflection  1.64 mm, stress 0.423 MPa (allow 6.0 MPa)
 I2 roof self weight + 1 kg placed on it: q 205 Pa -> sag 1.10 mm (creep modulus, 3.18 mm); stress 0.335 MPa
 I3 shutter: HDPE 190 x 130 x 6.35 = 149 g (1.46 N); cylinder Ø10 at 2.0 bar: open stroke 15.7 N, close stroke 13.2 N (rod Ø4) vs ISO/TS 15066 Annex A hand/finger quasi-static limit 140 N -> 9x margin; the edge is inside the interlocked cell
 I4 shutter vs suction: 24 Pa x opening 150 cm2 = 0.36 N pulls it onto its guides (friction <= 0.3 x that = 0.11 N) << 13 N
@@ -147,10 +147,10 @@ I6 duct: the site duct is hung from the building; the cell spigot carries <= 20 
    shutter cylinder + valve + fittings                0.20 kg
    4 leak sensors + 3 level switches + cables         0.35 kg
    cabinet branch DN50 stub + gaskets                 0.20 kg
-J1 total in the cell 6.13 kg vs cap 7.0 kg -> MET (margin 0.87 kg); the orifice/switch assembly and fan sit outside the cell (8.0 kg fan, site-supported)
+J1 total in the cell 6.13 kg vs cap 7.0 kg -> MET (margin 0.87 kg); the orifice/switch assembly and the fan sit outside the cell (prototype fan 1.8 kg, site-supported)
 
 ## K. Power and noise
-K1 fan 0.33 hp (246 W shaft) on its own room outlet, switched by a 24 V-triggered UL-listed outlet relay from an IOB output -> removes the 60 W extraction fan from the cell AC budget (ICD-07 7.6: peak 1156 -> 1096 W, margin 344 -> 404 W)
+K1 extraction fan (site-supplied; prototype 21 W) on its own room outlet, switched by a 24 V-triggered UL-listed outlet relay from an IOB output -> removes the 60 W extraction fan from the cell AC budget (ICD-07 7.6: peak 1156 -> 1096 W, margin 344 -> 404 W)
 K2 in-cell load: shutter valve 1 W, sensors 4 x <= 0.6 W + 3 x 0.05 W, dp transmitter 0.01 W: < 4 W on the 24 V/12 V logic
 K3 noise: fan at the discharge end >= 3 m of duct away (install guide); at the cell only grille and duct air noise: duct velocity 4.9 m/s, grille face 0.80 m/s (< 2 m/s -> no audible regenerated noise, ASHRAE design guidance); allocation <= 45 dBA at 1 m to FRM-ENC-R09 (UNVERIFIED until the M3 sound test)
 
@@ -158,6 +158,14 @@ K3 noise: fan at the discharge end >= 3 m of duct away (install guide); at the c
 L1 sensor circuits 24 V, current-limited <= 25 mA (PTC/resistor in the IOB input): stored energy capacitive 0.086 uJ + inductive 0.0007 uJ << acetone MIE 1.15 mJ (1e+04x)
 L2 each sensor branch: 24 V, <= 25 mA, <= 0.6 W -> limited-energy circuit (IEC 61010-1 9.4: <= 30 V, current and power far below the clause 9.4 limits for a 24 V circuit; edition 3.1 table to be cited in the CE/UL file), no hot surface (< 40 C); housings IP67/IP68 sealed, PP/PVDF/PTFE wetted
 L3 nothing else electrical inside the sub-enclosure or cabinet: fan, dp switch, dp transmitter, shutter valve and cylinder are outside the vapour spaces; WET-BNC spin motor/ESC per WET-BNC-R08 (sealed or outside)
+
+## N. Site extraction interface (ADR-0022, ICD-07): what a buyer's fan or house system must provide
+N1 at 148 m3/h, clean filter: suction needed at the interface  82.6 Pa
+N1 at 148 m3/h, filter at end of life: suction needed at the interface  91.3 Pa
+N2 INTERFACE SPEC: >= 148 m3/h with >= 95 Pa suction at the cell outlet flange (Ø110 PP-HT, downstream of the airflow-switch orifice), plus the site's own duct losses (reference install: 4 m DN100, 3 elbows, terminal: 64 Pa -> total 147 Pa, the 146 Pa operating point)
+N3 the site fan must be brushless or induction (no brushes/commutator), motor sealed (IP54 or better for the product; prototype IP44 accepted by the owner), wetted parts resistant to acetone, IPA, PGMEA and iodine/NOx traces, located at the discharge end or with the duct downstream of it sealed, duct metal parts bonded to protective earth; the airflow switch, the 30 s purge and WET PERMIT stay in the cell (calc D, F) and trip at 100 m3/h whatever fan is used
+N4 vapour at the fan: <= 22.4 % LEL worst case (SAF-HAZ basis at the trip flow, calc E)
+N5 reference: the earlier Plastec P15SS4P033 would run at ~147 m3/h on the same system (ADR-0022: replaced, cost)
 
 ## M. Arm clearance to the arm-side bodies (wet_arm_check.py -> wet_arm_check_output.txt)
 M before: wall 300 + mechanism 300-319 (PR #50 first version): min 7.5 mm -> FAIL (rule 20 mm) | WET sub-enclosure 20.5 mm at retreat 54 mm; WET shutter mechanism 7.5 mm at retreat 30 mm | path score -0.62
