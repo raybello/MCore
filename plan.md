@@ -51,6 +51,7 @@ v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (sec
 | 27 | Owner action track: everything only the owner can do goes in the Plane module `★ OWNER · My next actions` as `[YOU]` items labelled `owner-action`; agents block their unit and reference it | 12.3a, 12.5, AGENTS.md 5 | owner request 2026-12-13 |
 | 28 | Wafers 40 → **19 in two batches**: batch 1 = 10 bare Si (bought, scribe-tool trials only), batch 2 = 9 with 0.5–1 µm oxide + Cr/Au (one deposition lot; RFQs for 9); about 28 more coated wafers bought around M3–M4 once yield is known; section 9 consumables ≈ 9 700 → ≈ 4 450 | 9, 14 #24 (supersedes #8) | owner decision 24; PGM-BOM (MCORE-62) `00-program/bom/calcs/wafer_batches.py` W1–W4 |
 | 29 | Batch 2 from our own wafers: thermal-oxidation service on 9 of the 10 bare stonylab wafers bought (not bought oxidised wafers), then Cr/Au; 1 wafer stays bare for scribe trials; later bare-wafer purchase for PRS-T1S (need-by 2027-01-25); stonylab price is CAD 45.99 (USD 32.00 at 1.4371, 2026-12-11); section 9 consumables ≈ 4 450 → ≈ 4 300, total ≈ 14 250 – 17 750 | 9, 14 #25 (amends #24) | owner decision 25 (2026-12-14); PGM-BOM (MCORE-62) `00-program/bom/calcs/wafer_batches.py` W0–W5 |
+| 30 | Editorial: metrology row tracking target is 20 nm RMS on means of ≤ 25 frames (as SW-VIS-R02, PRS-OPT-R07); 0.1 µm is the SYS-014 vibration limit, not a tracking target | 1.2 | SW-VIS design review 2026-12-14 (Q1, F1); PGM-REQ (MCORE-61) |
 
 ---
 
@@ -78,7 +79,7 @@ under it on a coarse XY stage plus the Open Micro-Manipulator fine stage, watche
 | Macro | reBot B601-DM arm | Wafer transfer, tool changes, part pick | ±0.2 mm (absorbed by lead-ins and kinematic docks) |
 | Coarse | 2 × 50 mm ballscrew stages + linear magnet encoders | Bring the field under the tool | ≤ 5 µm repeatable |
 | Fine | Open Micro-Manipulator (parallel kinematic, 30 kHz closed loop) | Final positioning, Z focus, tool force | 50 nm resolution, ≤ 0.5 µm repeatable with vision |
-| Metrology | 10× long working distance microscope, sub-pixel tracking | Position reference = the wafer's own fiducials | ≤ 0.1 µm noise |
+| Metrology | 10× long working distance microscope, sub-pixel tracking | Position reference = the wafer's own fiducials | ≤ 20 nm RMS tracking noise on means of ≤ 25 frames (SW-VIS-R02, PRS-OPT-R07); ≤ 0.1 µm RMS is the SYS-014 vibration limit |
 
 The arm is never asked to be precise. Precision comes from short metrology loops on granite, kinematic
 couplings (≤ 1 µm repeat) and vision referenced to the workpiece.
