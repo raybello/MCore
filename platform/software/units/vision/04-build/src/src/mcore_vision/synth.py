@@ -122,6 +122,8 @@ class Scene:
     bars: list[Bar] = field(default_factory=list)
     texture_amp: float = 0.0  # optional low-amplitude random texture (for phase-correlation tests)
     texture_seed: int = 0
+    period_um: float | None = None  # repeat the bars on a square lattice (a pattern over the whole chuck, e.g.
+    # for the flatness map); bars must lie within +-period/2 of the origin
 
 
 def render(scene: Scene, stage_xy_um: tuple[float, float], optics: Optics, roi: tuple[int, int, int, int],
@@ -141,8 +143,17 @@ def render(scene: Scene, stage_xy_um: tuple[float, float], optics: Optics, roi: 
     px = a[0, 0] * uu + a[0, 1] * vv - stage_xy_um[0]  # wafer (chuck) coordinates of each pixel, um
     py = a[1, 0] * uu + a[1, 1] * vv - stage_xy_um[1]
     sig = optics.sigma_um(defocus_um)
+    if scene.period_um:
+        h = scene.period_um / 2.0
+        px = np.mod(px + h, scene.period_um) - h
+        py = np.mod(py + h, scene.period_um) - h
     rel = np.ones_like(px)
+    xlo, xhi, ylo, yhi = px.min(), px.max(), py.min(), py.max()
     for b in scene.bars:
+        # skip bars that cannot reach the ROI (exact to the erf tail at 8 sigma, < 1e-15 of the contrast)
+        reach = 0.5 * np.hypot(b.length, b.width) + 8.0 * sig
+        if b.cx + reach < xlo or b.cx - reach > xhi or b.cy + reach < ylo or b.cy - reach > yhi:
+            continue
         c, s = np.cos(b.angle_rad), np.sin(b.angle_rad)
         dx, dy = px - b.cx, py - b.cy
         along = c * dx + s * dy

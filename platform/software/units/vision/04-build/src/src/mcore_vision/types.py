@@ -44,3 +44,24 @@ class Measurement:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def save_png16(path, data: np.ndarray) -> None:
+    """Write a 16-bit greyscale PNG with the standard library only (SW-VIS-R12 source images). Mono12 values are
+    stored as they are (0..4095); the PNG sBIT chunk records 12 significant bits."""
+    import struct
+    import zlib
+    from pathlib import Path
+
+    a = np.asarray(data)
+    if a.ndim != 2:
+        raise ValueError("2-D image expected")
+    h, w = a.shape
+    raw = b"".join(b"\x00" + row.astype(">u2").tobytes() for row in a)
+
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF)
+
+    png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 16, 0, 0, 0, 0))
+           + chunk(b"sBIT", bytes([12])) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+    Path(path).write_bytes(png)
