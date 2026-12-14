@@ -28,3 +28,8 @@ upstream diff), stricter: `upstream_manifest.py --check` in CI proves the vendor
 Gate 04-build (agent): code compiles for `mcb_a` and `mcb_b`, host unit tests pass in CI (README of this stage).
 Hardware-in-the-loop checks belong to 05-verification and are listed (not run) in `build-log.md` until the unit
 reaches that stage.
+
+## Status (2026-12-14)
+Steps 1–2: PR 1 (#36), CI green. Steps 3–12: PR 2, code done and host-tested (`build-log.md` results). Step 13
+(θ): attach/detach done; θ homing and calibration wait for PRS-T4N data (build-log O1). Step 14: no hardware yet;
+checks H1–H14 are listed in `build-log.md`.

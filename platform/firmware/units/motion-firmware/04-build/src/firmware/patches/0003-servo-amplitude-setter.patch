@@ -1,0 +1,11 @@
+--- a/servo_control/servo_controller.h
++++ b/servo_control/servo_controller.h
+@@ -77,6 +77,8 @@
+ 
+     // enable or disable motor 
+     void set_motor_enabled(bool enable, bool synchronize_field_angle);
++    // MCore patch 0003: per-axis amplitude cap (FW-MOT-R18), applied at the next set_motor_enabled(true)
++    void set_motor_current_amplitude(float a) { motor_current_amplitude = a; }
+ 
+     // enable or disable motor updates
+     void set_motor_update_enabled(bool enable);
