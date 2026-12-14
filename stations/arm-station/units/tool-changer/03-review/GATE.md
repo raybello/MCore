@@ -1,9 +1,9 @@
 ---
 gate: 03-review
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: raybello  # Project Manager approval under owner delegation; agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
+date: 2026-12-14      # YYYY-MM-DD
+evidence: [stations/arm-station/units/tool-changer/03-review/review.md, stations/arm-station/units/tool-changer/02-design/design.md, stations/arm-station/units/tool-changer/02-design/calcs/atc_arm_check_output.txt, https://plane.raybello.com/voltpak/browse/MCORE-174/, https://github.com/raybello/MCore/pull/58]  # repo paths or URLs proving each exit criterion
 ---
 # Gate 03-review · ARM-ATC
 
