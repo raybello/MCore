@@ -27,6 +27,7 @@ An ADR is changed only by a superseding ADR once accepted. Gate M0 requires ADR-
 | 0019 | Arm Cat 1 stop, front-door guard locking, key-switched development mode (SYS-016) | accepted (owner decision 36, 2026-12-14, SAF-HAZ review) |
 | 0020 | Compliance path for v1.0 sales (US R&D kit to IEC/UL 61010, no chemicals shipped) | proposed (SAF-HAZ review 2026-12-14; owner to accept, [MCORE-133](https://plane.raybello.com/voltpak/browse/MCORE-133/)) |
 | 0021 | One hotplate: CUR-HOT does soft bake and cure; CTS-HOT dropped | accepted (owner decision 38, 2026-12-14, ARM-INT design review Q5) |
+| 0022 | Wet extraction is site-supplied to an MCore interface spec (WET-EXH-R02 relaxed); low-cost prototype fan with owner-accepted risk | accepted (owner decision 2026-12-14, WET-EXH review Q3, PR #50) |
 
 Decisions deliberately **not** recorded here because another unit owns them: pricing (plan 11 → GTM-BIZ ADR). The
 compliance path (SAF-HAZ-R04) is ADR-0020, filed from the SAF-HAZ analysis.

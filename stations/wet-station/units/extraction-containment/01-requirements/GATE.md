@@ -1,9 +1,9 @@
 ---
 gate: 01-requirements
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: agent:claude-wet-exh  # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
+date: 2026-12-14      # YYYY-MM-DD
+evidence: [stations/wet-station/units/extraction-containment/01-requirements/requirements.md, https://plane.raybello.com/voltpak/browse/MCORE-41/]  # repo paths or URLs proving each exit criterion
 ---
 # Gate 01-requirements · WET-EXH
 
