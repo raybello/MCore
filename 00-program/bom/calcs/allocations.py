@@ -6,10 +6,14 @@ Reads 00-program/units.yaml, every unit's 02-design/bom.csv and 00-program/bom/m
 Prints the tables used in ../cost-allocations.md (owner decision 2026-12-14, Plane MCORE-62).
 
 Rules (stated again in cost-allocations.md):
-* A unit with a 02-design/bom.csv is "designed". Its current cost = sum of qty x unit_cost_usd over its priced lines,
-  minus the lines in EXCLUDE (prototype-only, program tooling/test equipment, consumables, options, lines that
-  another unit carries). Every unpriced line that is not excluded must be covered by an ALLOC entry, or the script
-  stops. Printed parts (print-ad5m) count $0 (filament < $2 a part: PRS-OPT OPT-BSI $0.50, ELC-PWR-P05 $1).
+* SYS-022 counts one shipped cell, excl. labour and program consumables. Each unit BOM line is classified:
+  - cell: part of a shipped cell (default);
+  - PROGRAM_EQUIP: program or lab equipment that does not ship with a cell (calibration references, test
+    standards, PPE, test/bench fixtures, tools, prototype-only boards and parts). Still costed, in the program total,
+    with a note whether a buyer needs it;
+  - PER_CELL_QTY: a priced line bought with spares; qty above one cell goes to program equipment as spares;
+  - EXCLUDE: not costed here (options not bought, consumables counted in master-bom, lines another unit carries).
+  Every unpriced cell line must be covered by an ALLOC entry, or the script stops. Printed parts (print-ad5m) count $0 (filament < $2 a part: PRS-OPT OPT-BSI $0.50, ELC-PWR-P05 $1).
   Milled parts count through a stock line (the unit's own, or an ALLOC entry).
 * A unit without a BOM gets a NOT_DESIGNED allocation, each with its basis.
 * Cell-level items that belong to no unit (CELL) come from rollup.py / allowances.md A11, low ends.
@@ -36,25 +40,50 @@ EXCLUDE = {
         "CXY-M09": "OPTION mgn_addon (only if the PBC stage has no guide; +$134 risk, MCORE-83)",
         "CXY-M10": "OPTION mgn_addon",
         "CXY-C14": "OPTION mgn_addon",
-        "CXY-P01": "assembly jig (program tooling)",
-        "CXY-C12": "feeler gauge set (program test equipment)",
     },
     "PRS-FST": {
-        "FST-BAS-P": "MVP printed build; v1.0 milled part is the cell part",
-        "FST-EEA-P": "MVP printed build",
-        "UP-BB-P": "MVP printed build", "UP-EE-P": "MVP printed build",
+        "FST-BAS-P": "MVP printed build, replaced by the v1.0 milled part (printed, ~$0)",
+        "FST-EEA-P": "MVP printed build", "UP-BB-P": "MVP printed build", "UP-EE-P": "MVP printed build",
         "UP-MH-P": "MVP printed build", "UP-MM-P": "MVP printed build",
-        "UP-TOOLS": "build tooling", "PCB-BAD": "build tooling (rod length press)",
     },
-    "PRS-CHK": {"C-LAP": "lapping film + float glass (build tooling)"},
-    "PRS-DCK": {"C-REAM4": "hand reamer (tool)", "C-FGAUGE": "force gauge (test equipment)"},
-    "PRS-T1S": {"C-BAL": "0.001 g balance (test equipment)",
-                "C-STYLUS": "diamond styli = LL-11, program consumable (SYS-022 excludes consumables)"},
-    "ARM-INT": {"ARM-INT-A02": "power adapter kit: bench bring-up only, the cell arm runs from ELC-PWR (BOM note)",
-                "ARM-INT-C09": "key selector: ELC-PWR hardware per ELC-PWR-R07 (ELC-PWR-C13)",
+    "PRS-T1S": {"C-STYLUS": "diamond styli = LL-11, program consumable (SYS-022 excludes consumables)"},
+    "ARM-INT": {"ARM-INT-C09": "key selector: ELC-PWR hardware per ELC-PWR-R07 (ELC-PWR-C13)",
                 "ARM-INT-C10": "enabling switch: ELC-PWR hardware per ELC-PWR-R07 (ELC-PWR-C14)"},
     "SAF-HAZ": {"SAF-15": "SF-13 detector carried by ELC-PWR (ELC-PWR-C24)"},
 }
+
+# Program / lab equipment: unit -> {part_id: (what, buyer note, USD if the line is unpriced)}
+BUYER_SITE = "buyer supplies (site equipment)"
+BUYER_CAL = "needed to commission and re-calibrate a cell: buyer buys it or MCore brings a shared one"
+NOT_BUYER = "MCore program only"
+PROGRAM_EQUIP = {
+    "PRS-OPT": {"OPT-GRID": ("calibration reference (10 um grid with certificate)", BUYER_CAL, None),
+                "OPT-NKA": ("inspection-objective adapter (owner request MCORE-79)", NOT_BUYER, None)},
+    "PRS-CXY": {"CXY-C04": ("calibration reference (stage micrometer with certificate, LL-13)", BUYER_CAL, None),
+                "CXY-P01": ("magnet insertion jig (assembly tool)", NOT_BUYER, None),
+                "CXY-C12": ("feeler gauge set (test equipment)", BUYER_CAL, None)},
+    "PRS-FST": {"UP-TOOLS": ("rod sharpener + length press jigs (printed tooling)", NOT_BUYER, 0.0),
+                "PCB-BAD": ("ball alignment disc PCB (tooling)", NOT_BUYER, 2.0)},
+    "PRS-CHK": {"C-LAP": ("lapping film + float glass (build tooling), ASSUMPTION", NOT_BUYER, 30.0)},
+    "PRS-DCK": {"C-REAM4": ("hand reamer Ø4 H7, ASSUMPTION", NOT_BUYER, 15.0),
+                "C-FGAUGE": ("50 N digital force gauge (test equipment), ASSUMPTION", BUYER_CAL, 40.0)},
+    "PRS-T1S": {"C-BAL": ("0.001 g balance (force calibration, test equipment), ASSUMPTION", BUYER_CAL, 150.0)},
+    "ARM-INT": {"ARM-INT-A02": ("24 V power adapter kit, bench bring-up before ELC-PWR (BOM note)", NOT_BUYER, None),
+                "ARM-INT-P05": ("teach pin tool (re-teaching tool), stock ASSUMPTION", BUYER_CAL, 5.0)},
+    "WET-EXH": {"EXH-FAN": ("PROTOTYPE ONLY extraction fan (ADR-0022: the site supplies extraction)", BUYER_SITE,
+                            None)},
+    "ELC-MCB": {pid: ("Rev A (v4) board set for M1; the shipped cell uses Rev B", NOT_BUYER, None) for pid in
+                ("A-PCB", "A-PCBA", "A-D2", "A-J4", "A-J5", "A-J7", "A-C1", "A-J1", "A-MCU", "A-DRV", "A-BUCK5",
+                 "A-C4", "A-R1", "A-MATE", "A-PSU12", "A-PSU5")},
+    "SAF-HAZ": {pid: ("PPE / spill / first-aid / fire equipment (SAF-HAZ ppe.md, sops.md)", BUYER_SITE, None)
+                for pid in ("SAF-01", "SAF-02", "SAF-03", "SAF-04", "SAF-05", "SAF-06", "SAF-07", "SAF-08",
+                            "SAF-09", "SAF-10", "SAF-13", "SAF-14")},
+}
+# Priced lines bought with spares: per-cell qty (the rest = program spares). Source: the line's own note.
+PER_CELL_QTY = {"ENC-PCB": 2, "B-PCB": 2, "CXY-C02": 52, "CTS-C06": 1, "CTS-C09": 1, "CTS-C16": 1, "MFR-303": 2}
+# Master-BOM lines for program equipment that no unit BOM lists (ordered qty)
+PROGRAM_LL = [("LL-22", 5, "EA rev A enable adapter for the Rev A boards (M1 prototype)", NOT_BUYER),
+              ("LL-02", 2, "2 spare PBC stages beyond one cell", NOT_BUYER)]
 PROTOTYPE_ONLY = "PROTOTYPE ONLY"  # rollup.py rule: program cost, not cell cost (WET-EXH fan, ADR-0022)
 
 # --------------------------------------------------------------------------- designed units: unpriced lines
@@ -80,7 +109,7 @@ ALLOC = {
         (["DCK-BAR", "DCK-CUP"], 28.0, "38 x 76 x 265 bar ~ CXY-M01 stock $25 + cup offcut $3"),
         (["DCK-PCB-12", "DCK-PCB-20", "DCK-PCB-HAL", "C-TMAG2"], 20.0,
          "3 small JLC boards (A-PCB $2 per 5) + share of PCBA, TMAG5273 x2, ESTIMATE"),
-        (["C-SPR12", "C-SPR20"], 40.0, "4 spring-pin strips, ASSUMPTION $10 each (part not chosen)"),
+        (["C-SPR12", "C-SPR20"], 20.0, "2 spring-pin strips per cell (BOM qty 1 + 1 spare each), ASSUMPTION $10 each"),
         (["C-PIN4", "C-MAG13", "C-ORING", "C-PUSH", "C-SCR", "C-SHIM", "C-DWL4"], 25.0,
          "pins at CXY-C09 $0.40, magnets, O-rings, push-ins, screws, shim (ESTIMATE)"),
         (["C-CABLE"], 35.0, "fixed harness, as CTS-H01 $35"),
@@ -96,8 +125,7 @@ ALLOC = {
         (["ARM-INT-C04"], 59.90, "LL-23 Seeed discharge module, PAGE $59.90"),
         (["ARM-INT-C01", "ARM-INT-C02", "ARM-INT-C03", "ARM-INT-C08"], 50.0,
          "90 x 90 x 3 tube cut to length + M4 rod, nuts, rivet nuts, ASSUMPTION"),
-        (["ARM-INT-P01", "ARM-INT-P02", "ARM-INT-P05"], 25.0,
-         "2 SendCutSend 3.175 plates at ELC-PWR-P03 $10 + teach-pin blank stock $5"),
+        (["ARM-INT-P01", "ARM-INT-P02"], 20.0, "2 SendCutSend 3.175 plates at ELC-PWR-P03 $10"),
         (["ARM-INT-C05", "ARM-INT-C06", "ARM-INT-C07"], 45.0,
          "2 m torsion-rated 12-core robot cable ASSUMPTION $30, PU tube 4 m, straps"),
     ],
@@ -181,7 +209,7 @@ COMMITTED_LL = {
     "MFR-101": "LL-21", "CXY-C03": "LL-09", "CXY-C04": "LL-13",
 }
 # Master-BOM lines that belong to a unit but are missing from its bom.csv (per-cell qty)
-EXTRA_LL = {"ELC-MCB": [("LL-22", 2, "EA rev A enable adapter, MCB-A + MCB-B (rollup.py MAP)")]}
+EXTRA_LL: dict = {}
 
 # Top cost-down candidates (MV study). Savings are estimates for the study to confirm, not decisions.
 CANDIDATES = [
@@ -189,17 +217,17 @@ CANDIDATES = [
      "owner decision 39, first item: safety logic (PNOZmulti base + expansion ~$1,060) vs a smaller controller or "
      "relay modules; 6 contactors x $75; PSU consolidation (MV.md study scope). Estimate: one third of $2,927"),
     ("FRM-ENC", 600.0,
-     "allocation $2,066: a 300 x 300 mm H13 filter + EC fan instead of a 2x2 ft FFU unit ($630), one guard-locking "
-     "switch type for both doors from a lower-cost range; estimate $600"),
-    ("PRS-OPT", 630.0,
-     "OPT-GRID $480 and CXY-C04 $150 calibration references become factory tooling shared by all cells, not per-cell "
-     "parts (needs a calibration-procedure change in PRS-OPT/PRS-CXY)"),
-    ("SAF-HAZ", 460.0,
-     "PPE, spill kit, eyewash, extinguisher and signs become site-supplied to a spec, as the extraction fan "
-     "(ADR-0022); needs an owner ADR"),
+     "allocation $2,066: a 300 x 300 mm H13 filter + EC fan instead of a 2x2 ft FFU unit ($630); guard-locking "
+     "switches from a lower-cost range (2 x ~$340 now); estimate $600"),
     ("FRM-BAS", 400.0,
      "76 bent brackets ($304 ASSUMPTION) -> standard 4040 corner brackets or printed; extrusion and deck plates on "
      "real quotes (ORD-013, ORD-017) instead of the single-piece DigiKey and retail-plate prices used here"),
+    ("WET-BNC", 300.0,
+     "design to $600 instead of the $900 allocation by reusing the CTS-SPN drive, spindle, lid and lock parts "
+     "unchanged (only the bowl, chuck and wetted parts in DR-05 materials) and one valve manifold"),
+    ("PRS-OPT", 250.0,
+     "illumination: OPT-LED Thorlabs M590L4 ($254) + SM1 tubes ($110) -> a 590 nm LED on a heat-sink board and bores "
+     "in the milled body; estimate $250 (ASSUMPTION, must keep PRS-OPT-R04/R13)"),
 ]
 
 
@@ -235,76 +263,106 @@ def money(x: float) -> str:
     return f"{x:,.0f}"
 
 
-def main() -> None:
+# plan.md section 9 categories (the old top-down estimate) and the units in each
+CATEGORY = {
+    "Arm": ["ARM-INT", "ARM-ATC", "ARM-WEE", "ARM-RCK"],
+    "Precision station": ["PRS-MFR", "PRS-CXY", "PRS-CHK", "PRS-OPT", "PRS-DCK", "PRS-T1S", "PRS-T2P", "PRS-T3D",
+                          "PRS-T4N"],
+    "Fine stage": ["PRS-FST"],
+    "Wafer I/O": ["WIO-CAS", "WIO-PAL"],
+    "Coat + wet + cure": ["CTS-SPN", "WET-BNC", "WET-EXH", "CUR-HOT"],
+    "Feeders + up-camera": ["FDR-TAP", "FDR-TRY", "FDR-UPC"],
+    "Frame + enclosure": ["FRM-BAS", "FRM-ENC"],
+    "Electronics": ["ELC-PWR", "ELC-MCB", "ELC-IOB", "ELC-TMB", "cell:PC", "cell:hubs", "cell:cabling"],
+    "Utilities": ["cell:utilities"],
+    "Safety labels": ["SAF-HAZ"],
+}
+CELL_KEYS = ["cell:utilities", "cell:PC", "cell:hubs", "cell:cabling"]
+
+
+def model() -> dict:
+    """Bottom-up one-cell model. Returns rows per unit, program equipment, cell items and totals."""
     master = {r["part_id"]: r for r in csv.DictReader(MASTER.open())}
     units = load_units()
-    rows = []
-    issues = []
+    rows, prog, issues = [], [], []
     for u in units:
         if u["kind"] == "program":
             continue
         bom = REPO / u["path"] / "02-design/bom.csv"
         r = dict(id=u["id"], plane=u["plane"], kind=u["kind"], stage=stage(u["path"]), priced=0.0, alloc=0.0,
-                 committed=0.0, n_unpriced=0, excluded=0.0, status="", basis="")
+                 committed=0.0, status="", basis="")
         lines = list(csv.DictReader(bom.open())) if bom.exists() else []
         if lines:
-            excl = EXCLUDE.get(u["id"], {})
-            covered = {}
-            for ids, usd, basis in ALLOC.get(u["id"], []):
-                for i in ids:
-                    covered[i] = basis
+            excl, peq = EXCLUDE.get(u["id"], {}), PROGRAM_EQUIP.get(u["id"], {})
+            covered = {i for ids, _, _ in ALLOC.get(u["id"], []) for i in ids}
             unpriced = []
             for ln in lines:
                 pid, q, p = ln["part_id"], fnum(ln["qty"]) or 0.0, fnum(ln["unit_cost_usd"])
-                if pid in excl or ln["name"].strip().upper().startswith(PROTOTYPE_ONLY):
-                    r["excluded"] += (p or 0.0) * q
+                if pid in excl:
+                    continue
+                if pid in peq:
+                    what, buyer, usd = peq[pid]
+                    cost = p * q if p is not None else usd
+                    if cost is None:
+                        issues.append(f"{u['id']} {pid}: program equipment without a price")
+                        continue
+                    prog.append((u["id"], pid, what, cost, buyer))
                     continue
                 if p is None:
-                    if ln["fab_route"] == "print-ad5m" or pid in covered:
+                    if ln["fab_route"] == "print-ad5m" or pid in covered or (
+                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT")):
                         unpriced.append(pid)
-                        continue
-                    if ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT"):
-                        unpriced.append(pid)  # stock is the unit's own priced line (CTS-STK / CUR-STK)
                         continue
                     issues.append(f"{u['id']} {pid}: unpriced and no allocation")
                     continue
-                r["priced"] += p * q
+                qc = PER_CELL_QTY.get(pid, q)
+                if qc < q:
+                    prog.append((u["id"], pid, f"spares beyond one cell: {q - qc:g} x {ln['name'][:50]}",
+                                 p * (q - qc), NOT_BUYER))
+                r["priced"] += p * qc
                 ll = COMMITTED_LL.get(pid)
                 if ll and master[ll]["status"].split()[0] in ("approved", "ordered"):
-                    r["committed"] += p * q
+                    r["committed"] += p * qc
             for ids, usd, basis in ALLOC.get(u["id"], []):
                 r["alloc"] += usd
                 if "ARM-INT-C04" in ids and master["LL-23"]["status"].startswith("approved"):
                     r["committed"] += usd
-            for ll, q, why in EXTRA_LL.get(u["id"], []):
-                p = fnum(master[ll]["unit_cost_usd"])
-                if p is not None:
-                    r["priced"] += p * q
-            r["n_unpriced"] = len(unpriced)
             r["status"] = "designed, BOM priced" if not unpriced else f"designed, {len(unpriced)} unpriced lines"
             r["basis"] = f"`{bom.relative_to(REPO)}`"
         elif u["id"] in NOT_DESIGNED:
             r["alloc"], r["basis"] = NOT_DESIGNED[u["id"]]
             r["status"] = "not designed"
         else:
-            r["status"] = "no hardware" if u["kind"] in ("code", "process", "doc") else "designed, empty BOM"
-            if bom.exists():
-                r["status"] = "designed, no hardware (empty BOM)"
+            r["status"] = "designed, no hardware (empty BOM)" if bom.exists() else "no hardware"
         r["total"] = r["priced"] + r["alloc"]
         rows.append(r)
+    for ll, q, what, buyer in PROGRAM_LL:
+        p = fnum(master[ll]["unit_cost_usd"])
+        prog.append(("master BOM", ll, what, (p or 0.0) * q, buyer))
     if issues:
-        raise SystemExit("allocations: unpriced lines without an allocation:\n  " + "\n  ".join(issues))
-
+        raise SystemExit("allocations: lines without a price or allocation:\n  " + "\n  ".join(issues))
+    cell = dict(zip(CELL_KEYS, CELL))
     cell_total = sum(c[1] for c in CELL)
     total = sum(r["total"] for r in rows) + cell_total
     committed = sum(r["committed"] for r in rows)
+    byid = {r["id"]: r for r in rows}
+    cats = {}
+    for c, keys in CATEGORY.items():
+        cats[c] = sum(cell[k][1] if k in cell else byid[k]["total"] for k in keys)
+    return dict(rows=rows, prog=prog, cell=CELL, cell_total=cell_total, total=total, committed=committed,
+                prog_total=sum(x[3] for x in prog), categories=cats, byid=byid, units=units, master=master)
+
+
+def main() -> None:
+    m = model()
+    rows, total, committed = m["rows"], m["total"], m["committed"]
     gap = total - TARGET
     reducible = total - committed
     share = gap / reducible if reducible > 0 else 0.0
     designed = [r for r in rows if r["status"].startswith("designed") and r["total"] > 0]
     notdes = [r for r in rows if r["status"] == "not designed"]
 
-    print("## Per-unit table (one cell, USD)\n")
+    print("## Per-unit table (one shipped cell, USD)\n")
     print("| Unit | Plane | Stage | Status | Priced lines | Allocation (unpriced lines or not designed) | "
           "Unit total | Committed | MV recovery share | Basis |")
     print("|---|---|---|---|---|---|---|---|---|---|")
@@ -313,9 +371,16 @@ def main() -> None:
         url = f"[{r['plane']}](https://plane.raybello.com/voltpak/browse/{r['plane']}/)"
         print(f"| {r['id']} | {url} | {r['stage']} | {r['status']} | {money(r['priced'])} | {money(r['alloc'])} | "
               f"**{money(r['total'])}** | {money(r['committed'])} | {money(rec)} | {r['basis']} |")
-    for name, usd, basis in CELL:
+    for name, usd, basis in m["cell"]:
         print(f"| cell-level | | | allowance | 0 | {money(usd)} | **{money(usd)}** | 0 | {money(usd * share)} | "
               f"{name}: {basis} |")
+
+    print("\n## Program equipment (costed, in the program total, not in the per-cell number)\n")
+    print("| Unit | Line | What | USD | Buyer |")
+    print("|---|---|---|---|---|")
+    for uid, pid, what, usd, buyer in m["prog"]:
+        print(f"| {uid} | {pid} | {what} | {usd:,.2f} | {buyer} |")
+    print(f"| | | **Total program equipment** | **{m['prog_total']:,.2f}** | |")
 
     print("\n## Allocations for unpriced lines of designed units\n")
     print("| Unit | Lines | Allocation $ | Basis |")
@@ -324,20 +389,20 @@ def main() -> None:
         for ids, usd, basis in items:
             print(f"| {uid} | {', '.join(ids)} | {usd:,.2f} | {basis} |")
     print("\nPrinted parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled parts are covered by "
-          "their own stock lines (CTS-STK, CUR-STK).")
+          "their own stock lines (CTS-STK, CUR-STK). Spares inside unpriced lines are inside the allocations (small).")
 
-    print("\n## Lines excluded from the per-cell cost\n")
+    print("\n## Lines not costed here\n")
     print("| Unit | Line | Reason |")
     print("|---|---|---|")
     for uid, d in EXCLUDE.items():
         for pid, why in d.items():
             print(f"| {uid} | {pid} | {why} |")
-    print("| WET-EXH | EXH-FAN | PROTOTYPE ONLY (ADR-0022), program cost |")
 
     print("\n## Master BOM vs unit BOM price differences\n")
     print("| Unit line | LL | Unit BOM $ | Master BOM $ | LL status |")
     print("|---|---|---|---|---|")
-    for u in units:
+    master = m["master"]
+    for u in m["units"]:
         bom = REPO / u["path"] / "02-design/bom.csv"
         if not bom.exists():
             continue
@@ -357,19 +422,20 @@ def main() -> None:
     print("|---|---|")
     print(f"| Designed units ({len(designed)}): priced lines + allocations for their unpriced lines | {money(sd)} |")
     print(f"| Not-designed units ({len(notdes)}): allocations | {money(sn)} |")
-    print(f"| Cell-level allowances | {money(cell_total)} |")
-    print(f"| **Projected one cell (SYS-022 basis)** | **{money(total)}** |")
+    print(f"| Cell-level allowances | {money(m['cell_total'])} |")
+    print(f"| **Projected one shipped cell (SYS-022 basis)** | **{money(total)}** |")
     print(f"| Target SYS-022 | {money(TARGET)} |")
     print(f"| **Gap to recover** | **{money(gap)}** ({gap / TARGET:.0%} over) |")
     print(f"| Committed (approved/ordered long-lead lines in unit BOMs) | {money(committed)} |")
     print(f"| Not committed | {money(reducible)} |")
     print(f"| Pro-rata cut needed on the uncommitted cost | {share:.0%} |")
+    print(f"| Program equipment (not per cell) | {money(m['prog_total'])} |")
     print(f"\nDesigned units alone: ${money(sd)} = ${money(sd - TARGET)} over the target before any not-designed unit.")
 
-    print("\n## Top 5 cost-down candidates for the MV study\n")
+    print("\n## Top 5 cost-down candidates for the MV study (design savings, not reclassification)\n")
     print("| # | Unit | Current or allocation $ | Estimated saving $ | Lever |")
     print("|---|---|---|---|---|")
-    byid = {r["id"]: r for r in rows}
+    byid = m["byid"]
     tot_sav = 0.0
     for i, (uid, sav, lever) in enumerate(CANDIDATES, 1):
         tot_sav += sav
