@@ -61,13 +61,20 @@ Station valves sit on the **under-deck manifold** (§7.5), so the block carries 
 
 ### 7.5 Under-deck distribution and valve map
 * **Vacuum:** pump → 1 L buffer reservoir (proposal) → vacuum sensor → header → per-consumer solenoid valve on the IOB → station block.
+* **PRS chuck line (V1, S3)** (owner decision 2026-12-13, PR #15 PRS-CHK Q8): header → **Ø 0.3 mm restrictor orifice** →
+  V1 → S3 → chuck. V1 is a **3/2 valve that exhausts to air** when off (effective exhaust Ø ≥ 0.8 mm), so the chuck
+  line vents for release. The restrictor sits on the pump side of V1, never between V1 and the chuck. With this
+  arrangement S3 reads −70 kPa(g) with a wafer and about −0.3 kPa(g) with the chuck open (70 kPa discrimination),
+  hold-down reaches −60 kPa in 0.61 s, release takes 0.09 s, and an open chuck draws 0.50 l/min from the header
+  (PRS-CHK `02-design/calcs/chk_calcs.py` §D). Without the restrictor the pump holds the line and S3 cannot tell
+  wafer from no wafer.
 * **Air:** compressor → regulator/filter/dryer → sensor → header → per-consumer valve. The dispense precision regulator sits at the PRS block.
 * **Routing:** headers run along the frame cross members under the deck; tubing and harnesses are separated from heater power; the WET zone's drains and waste bottles sit in the containment tray (WET-EXH-R03) and nothing else is routed through the tray.
 
 **Preliminary valve and sensor map** (C7). The final map is owned by ELC-IOB with each station.
 | # | Valve (consumer) | Station | # | Valve | Station |
 |---|---|---|---|---|---|
-| V1 | chuck vacuum | PRS | V11 | chuck vacuum | WET |
+| V1 | chuck vacuum, 3/2 exhausting, Ø 0.3 restrictor upstream | PRS | V11 | chuck vacuum | WET |
 | V2 | dispense pressure pulse | PRS | V12–V15 | chemistry lines ×4 | WET |
 | V3 | dispense suck-back | PRS | V16 | N₂/air knife | WET |
 | V4 | nozzle vacuum | PRS/ARM | V17–V18 | drain diverter (3 waste) | WET |
@@ -109,4 +116,5 @@ at M3 (system-requirements G-12).
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-13 | §7.5 PRS chuck line: Ø 0.3 mm restrictor on the pump side of V1, V1 3/2 exhausting, S3 between V1 and the chuck (owner decision on PR #15, PRS-CHK Q8) | agent:claude-prs-chk (MCORE-25) |
 | 2026-12-13 | First full draft: utility spec, connections, station block, air balance, valve map, power | agent:claude-pgm-req (MCORE-61) |

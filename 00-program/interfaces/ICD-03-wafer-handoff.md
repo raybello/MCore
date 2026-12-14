@@ -54,10 +54,13 @@ paddle root toward the tine tips (the insertion direction). +Z is up.
 | Vacuum | ≥ 50 kPa below ambient at the pads; loss detected ≤ 50 ms | ARM-WEE-R03 |
 | Tine sag loaded | ≤ 0.3 mm | ARM-WEE-R05 |
 | Reference point for poses | the TCP of the wafer fork tool = Fp origin, lying in the pad-top plane | ARM-INT-R04 |
+| Root bar | every part of the paddle root (bar, root pad, neck) lies at **y ≤ −44 mm** in Fp, within \|x\| ≤ 53 mm. Binding on ARM-WEE | owner decision 2026-12-13 (PR #15, PRS-CHK Q2); PRS-CHK locators sit at y ≥ −41.25 |
 
 ### 3.3 Wafer seats (DR-04)
 Every seat that receives a wafer from the paddle is **≤ Ø80 mm**. It stands **≥ 8 mm** proud of any
-station structure within the paddle swept area (r 40–56 mm and the root corridor). The figure is the sum of
+station structure **inside the paddle footprint**: the tines (|x| 43–53 mm in Fp) and the root (y ≤ −44 mm in Fp,
+§3.2), each grown by the DR-03 ±1.5 mm paddle error, over the descent from Z_s + A to Z_s − 6 mm. Structures in the
+r 40–56 mm annulus but outside the footprint, such as edge locators, are allowed (owner decision 2026-12-13 (PR #15, PRS-CHK Q1)). The figure is the sum of
 the release depth (pad top 3 mm below the seat top, §3.4), the 3 mm tine thickness including pads, and 2 mm
 margin under the tine.
 
@@ -69,7 +72,7 @@ margin under the tine.
 | Bake hotplate | CTS-HOT | 3 proximity pins (0.1 mm gap) inside Ø80 | pins | 3 outer guide pins outside Ø100, TBD-CTS-HOT | keep the prealigned orientation |
 | Spin-etch chuck | WET-BNC | Ø60 PP/PTFE vacuum | spindle | paddle place accuracy | any |
 | Cure hotplate | CUR-HOT | as CTS-HOT | pins | as CTS-HOT | keep the prealigned orientation |
-| PRS chuck | PRS-CHK | Ø80 vacuum | kinematic chuck on the fine stage | 3 retractable PEEK pins or flat-finder fence, capture ±1.5 mm | flat to PRS −Y (in the deck frame), TBD-PRS-CHK |
+| PRS chuck | PRS-CHK | Ø80 vacuum | kinematic chuck on the fine stage | 4 fixed PEEK edge locators outside the paddle footprint (contact r 50.3, 45° lead-in), capture ±1.5 mm; the flat is not located | flat to deck **+Y** (paddle enters along deck +Y from the front, Fp = deck frame); owner decision 2026-12-13 (PR #15, PRS-CHK Q5) |
 
 The **orientation chain** runs as follows. The prealigner sets the flat angle to ±0.2° (WIO-PAL-R03). From
 there, only seats that preserve orientation (pins, PRS chuck) may be used before PRS. Spin chucks may rotate
@@ -114,7 +117,7 @@ Heights are measured from the seat top surface (the wafer underside at rest), Z_
 | CTS hotplate | 30 | TBD-CTS-HOT | DR-06: the paddle dwells ≤ 10 s above 115 °C |
 | WET spin-etch | 40 | through the sub-enclosure opening (ICD-07 §7.4) | lid open, extraction confirmed |
 | CUR hotplate | 30 | TBD-CUR-HOT | pick only at ≤ 60 °C (CUR-HOT-R04) |
-| PRS chuck | 15 | TBD-PRS-CHK (stage at load position) | under the objective: the wafer plane must be ≥ 2 + 0.55 + 5 mm below the objective front (PRS-OPT-R08). The load position of the coarse stage is TBD-PRS-CXY |
+| PRS chuck | 15 | deck +Y, from the front between the bridge columns; coarse stage at mid-travel; **tool dock empty** during the hand-off (owner decision 2026-12-13 (PR #15, PRS-CHK Q5)) | under the objective: the wafer plane must be ≥ 2 + 0.55 + 5 mm below the objective front (PRS-OPT-R08). The load position of the coarse stage is TBD-PRS-CXY |
 
 All A values are proposals, set by the clearance of each station's tallest part. Final values come from
 each unit's design and are stored in `config/poses.yaml` (ARM-INT-R04).
@@ -137,10 +140,11 @@ gives ≥ 6 mm of free height; and (b) thin the tine to ≤ 2.0 mm in the slot-e
 | # | Item | Owner |
 |---|---|---|
 | 03-1 | Cassette pitch and slot use (§3.5) | WIO-CAS, ARM-WEE |
-| 03-2 | PRS load position and approach height | PRS-CXY, PRS-CHK, ARM-INT |
+| 03-2 | PRS load position and approach height: **closed** (mid-travel, A = 15, insertion +Y, PR #15) | PRS-CXY, PRS-CHK, ARM-INT |
 | 03-3 | Flat-length confirmation from the wafer supplier | PGM-BOM (order spec) |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-13 | §3.2 root bar y ≤ −44 mm; §3.3 "≥ 8 mm proud" applies inside the paddle footprint; PRS row: edge locators, flat to deck +Y, insertion +Y, dock empty during hand-off; 03-2 closed (owner decisions on PR #15, Q1, Q2, Q5) | agent:claude-prs-chk (MCORE-25) |
 | 2026-12-13 | First full draft: wafer frame, paddle geometry, seat table, hand-off sequence | agent:claude-pgm-req (MCORE-61) |

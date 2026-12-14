@@ -48,6 +48,7 @@ v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (sec
 | 24 | Section 14 records every owner decision with its date | 14 | owner |
 | 25 | The ≈ 394 mm bridge columns are made by JLCPCB CNC or SendCutSend, whichever quotes cheaper (not the Carvera) | 5.1 note, PRS-MFR-R03, ICD-08 8.8, 13 R10 | owner decision 22 |
 | 26 | PRS-MFR mass limit 25 → 30 kg | PRS-MFR-R07, ICD-08 8.8 | owner decision 23; D7 (≈ 26.7 kg with the taller columns) |
+| 28 | PRS-CHK design review answers: R03 edge-only location, flat from the prealigner chain; R05 fiducials on the seat face; ICD-03 "≥ 8 mm proud" inside the paddle footprint only, root bar y ≤ −44 mm, flat to deck +Y at PRS, dock empty during hand-off; ICD-07 restrictor + 3/2 V1 for the chuck line; ICD-08 chuck preload 8 N; chuck flatness by autofocus map | 6.1.4, ICD-03, ICD-07, ICD-08, 14 | owner decisions 24–30 (PR #15); ADR-0016 |
 | 27 | Owner action track: everything only the owner can do goes in the Plane module `★ OWNER · My next actions` as `[YOU]` items labelled `owner-action`; agents block their unit and reference it | 12.3a, 12.5, AGENTS.md 5 | owner request 2026-12-13 |
 | 28 | Wafers 40 → **19 in two batches**: batch 1 = 10 bare Si (bought, scribe-tool trials only), batch 2 = 9 with 0.5–1 µm oxide + Cr/Au (one deposition lot; RFQs for 9); about 28 more coated wafers bought around M3–M4 once yield is known; section 9 consumables ≈ 9 700 → ≈ 4 450 | 9, 14 #24 (supersedes #8) | owner decision 24; PGM-BOM (MCORE-62) `00-program/bom/calcs/wafer_batches.py` W1–W4 |
 | 29 | Batch 2 from our own wafers: thermal-oxidation service on 9 of the 10 bare stonylab wafers bought (not bought oxidised wafers), then Cr/Au; 1 wafer stays bare for scribe trials; later bare-wafer purchase for PRS-T1S (need-by 2027-01-25); stonylab price is CAD 45.99 (USD 32.00 at 1.4371, 2026-12-11); section 9 consumables ≈ 4 450 → ≈ 4 300, total ≈ 14 250 – 17 750 | 9, 14 #25 (amends #24) | owner decision 25 (2026-12-14); PGM-BOM (MCORE-62) `00-program/bom/calcs/wafer_batches.py` W0–W5 |
@@ -307,9 +308,9 @@ the microscope demo in the video (the sample on the end effector moving under a 
 |---|---|---|---|
 | PRS-CHK-R01 | Seat | Ø 80 mm vacuum seat (DR-04), concentric grooves, flatness ≤ 5 µm, lapped | T |
 | PRS-CHK-R02 | Mass | ≤ 90 g including fitting (pocketed 6061) | I |
-| PRS-CHK-R03 | Locating | wafer edge and flat located by 3 retractable PEEK pins or a flat-finder fence; placement capture ±1.5 mm | T |
+| PRS-CHK-R03 | Locating | wafer edge located by fixed PEEK locators outside the paddle footprint (ICD-03); placement capture ±1.5 mm; flat orientation from the prealigner chain (ICD-03, ±0.5° at PRS) (owner decision 24, ADR-0016) | T |
 | PRS-CHK-R04 | Hold-down | ≥ 60 kPa vacuum; vacuum-present sensor; wafer does not slip under 200 mN lateral tool load | T |
-| PRS-CHK-R05 | Fiducials | 2 reference fiducials engraved/scribed on the chuck rim for stage-to-camera calibration | I |
+| PRS-CHK-R05 | Fiducials | 2 reference fiducials engraved/scribed on the chuck seat face within the coarse-stage reach, for stage-to-camera calibration (owner decision 25) | I |
 | PRS-CHK-R06 | Swap | kinematic seat per ICD-08: 3 balls on the fine stage, 3 dowel-pin-pair vees + magnetic preload on the chuck; re-seat repeat ≤ 5 µm; 6-inch chuck variant possible (v2) | T |
 <!-- /unit:PRS-CHK -->
 
@@ -1059,11 +1060,18 @@ R11–R32 are in `00-program/risks.md` (PR #1); the two above are the ones that 
 | 21 | Coarse stages must be **ballscrew 0601, 1 mm lead, rated ≥ 4.9 kg** (PRS-CXY); owner confirms with PBC by phone before ORD-002 | **Decided 2026-12-13** (order pending the call) |
 | 22 | Raised PRS bridge columns (≈ 394 mm) made by **JLCPCB CNC or SendCutSend, whichever quotes cheaper**, not split on the Carvera (PRS-MFR-R03, section 5.1) | **Decided 2026-12-13** |
 | 23 | PRS-MFR mass limit raised from 25 kg to **30 kg** (PRS-MFR-R07) | **Decided 2026-12-13** |
+| 24 | PRS-CHK-R03: wafer **edge** located by fixed PEEK locators; the flat is not located mechanically, its angle comes from the prealigner chain (ADR-0016) | **Decided 2026-12-13** (PR #15 Q3) |
+| 25 | PRS-CHK-R05: chuck fiducials on the **seat face** within the coarse-stage reach, not on the rim | **Decided 2026-12-13** (PR #15 Q4) |
+| 26 | ICD-03: "≥ 8 mm proud" applies inside the paddle footprint only; paddle root bar at **y ≤ −44 mm** in Fp (binding on ARM-WEE) | **Decided 2026-12-13** (PR #15 Q1, Q2) |
+| 27 | PRS hand-off: paddle enters along deck +Y from the front, **flat faces deck +Y**; tool dock empty during a wafer hand-off | **Decided 2026-12-13** (PR #15 Q5) |
+| 28 | ICD-07: Ø 0.3 mm restrictor on the pump side of V1, V1 a 3/2 exhausting valve (wafer-present sensing and release) | **Decided 2026-12-13** (PR #15 Q8) |
+| 29 | ICD-08: chuck magnet preload raised from ≈ 4 N to **8 N** (stiffness) | **Decided 2026-12-13** (PR #15 Q6) |
+| 30 | PRS-CHK-R01 flatness verified by the microscope autofocus map; no optical flat bought | **Decided 2026-12-13** (PR #15 Q7) |
 | 24 | Wafers **40 → 19, two batches** (supersedes #8; batch make-up changed by #25). Batch 1: 10 bare 4-inch prime N-type <100> SSP low-resistivity Si (bought, Amazon.ca, about $46 each), scribe-tool trials only. Batch 2: **9** wafers, one Cr/Au deposition lot (first set at 10), with 0.5–1 µm thermal oxide, then Cr 10 nm / Au 200 nm (RFQ-01, RFQ-02a/02b at qty 9). More wafers (about 28, calc W4) bought around M3–M4 once yield is known (section 9, R20) | **Decided 2026-12-13**; amended by #25 |
 | 25 | Batch 2 is made from our own wafers (amends #24): its 0.5–1 µm oxide comes from a **thermal-oxidation service** on bare wafers, not bought oxidised wafers (RFQ-02a is an oxidation-service RFQ; RFQ-01, RFQ-02b, ORD-007 adjusted). **9 of the 10** stonylab wafers bought become batch 2; **1 stays bare** for scribe trials; more bare wafers are bought later for PRS-T1S (need-by 2027-01-25, W5). The $45.99 price is **CAD**: CAD 459.90 = USD 320.00 at 1.4371 CAD per USD (Bank of Canada, 2026-12-11; W0) | **Decided 2026-12-14** |
 | 26 | **plan.md v1.1 signed** by the owner (Ray Bello): it is the baseline for gate M0; later changes go through a new plan version with a change-log row; SYS changes follow the change control in `00-program/requirements/system-requirements.md` | **Signed 2026-12-14** |
 
-Decisions 11–13 and 23 relax targets; PGM-RSK (MCORE-63) records each in an ADR.
+Decisions 11–13, 23 and 24 relax targets; PGM-RSK (MCORE-63) records each in an ADR (24: ADR-0016).
 
 ---
 

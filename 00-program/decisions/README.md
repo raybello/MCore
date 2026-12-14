@@ -21,6 +21,7 @@ An ADR is changed only by a superseding ADR once accepted. Gate M0 requires ADR-
 | 0013 | Linear magnet-array encoders on the coarse stage | accepted 2026-12-13 |
 | 0014 | One cell PC with USB controllers; safety in hardware | accepted 2026-12-13 |
 | 0015 | reBot B601-DM as the cell arm | accepted (owner) |
+| 0016 | PRS chuck locates the wafer edge only; flat angle from the prealigner | accepted (owner decision 2026-12-13, PR #15) |
 
 Decisions deliberately **not** recorded here because another unit owns them: compliance path and
 selling model (SAF-HAZ-R04 → SAF-HAZ ADR), pricing (plan 11 → GTM-BIZ ADR).
