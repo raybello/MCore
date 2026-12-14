@@ -90,11 +90,14 @@ Station valves sit on the **under-deck manifold** (§7.5), so the block carries 
 expansion board on the I²C/SPI header (ELC-IOB-R06).
 
 ### 7.6 Power budget (SYS-018)
-The ELC-PWR-R02 rail nameplates sum to **1230 W DC** (about 1367 W AC at 90 % efficiency) against ≤ 1.2 kW
-peak AC. The two hotplates together (500 W) exceed the 480 W heater rail (C8). Peak demand must therefore
-be managed: no simultaneous heat-up of CTS-HOT and CUR-HOT, interleaved heater PWM, and arm/motion peaks
-not coincident with heater ramps. The rule is enforced by SW-ORC and checked by an ELC-PWR measurement
-at M3 (system-requirements G-12).
+SYS-018 is ≤ 1.5 kW peak AC (owner decision 11). The ELC-PWR-R02 rails sum to **1250 W DC**, about 1389 W AC at
+90 % efficiency. With the compressor off the cell (ADR-0017), the AC loads are the PC 30 W, the vacuum pump 150 W,
+the extraction fan 60 W and the FFU 60 W (300 W; PR #1 C8 assumptions). The plausible simultaneous peak is
+**1156 W, margin 344 W** to 1.5 kW (was 1456 W, margin 44 W, with a 300 W compressor); all rails at nameplate plus
+all AC loads would be 1689 W, so load management stays: no simultaneous full-power heat-up of CTS-HOT and CUR-HOT
+(≤ 500 W combined), interleaved heater PWM, and arm/motion peaks not coincident with heater ramps (ELC-PWR-R06).
+The rule is enforced by SW-ORC and checked by an ELC-PWR measurement at M3. Calc:
+`00-program/requirements/calcs/plan_v1_1_calcs.py` D3.
 
 ## 8. Verification
 | Item | Method |
@@ -103,7 +106,7 @@ at M3 (system-requirements G-12).
 | Air 5.0 ± 0.2 bar(g) at the cell inlet; header pressure at the PRS block ≥ 4.5 bar(g) under a dispense pulse (0.5 bar regulator headroom, C7) | T: gauges at the inlet and the PRS block |
 | Extraction ≥ 120 m³/h, face velocity ≥ 0.4 m/s | T: anemometer at the duct and the access opening (WET-EXH) |
 | Cell +2–5 Pa with extraction on | T: differential manometer (FRM-ENC) |
-| Peak AC ≤ 1.2 kW | T: power meter on the inlet during a TV-1 run |
+| Peak AC ≤ 1.5 kW (SYS-018), mean ≤ 1.44 kW (ELC-PWR-R06) | T: power meter on the inlet during a TV-1 run |
 
 ## 9. Open items
 | # | Item | Owner |
@@ -116,6 +119,7 @@ at M3 (system-requirements G-12).
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §7.6 power budget at 1.5 kW without the compressor (D3: peak 1156 W, margin 344 W); §8 peak AC limit 1.2 → 1.5 kW (SYS-018 v1.1) | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-14 | §7.1 compressed air 5.0 bar(g) at the cell inlet (decision 15 applied), compressor off the cell, site supply; §7.5 air path, on-board inlet shut-off, 5 µm filter and S2; §8 verification; 07-1 closed (owner decision 34, ADR-0017) | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-13 | §7.5 PRS chuck line: Ø 0.3 mm restrictor on the pump side of V1, V1 3/2 exhausting, S3 between V1 and the chuck (owner decision on PR #15, PRS-CHK Q8) | agent:claude-prs-chk (MCORE-25) |
 | 2026-12-13 | First full draft: utility spec, connections, station block, air balance, valve map, power | agent:claude-pgm-req (MCORE-61) |

@@ -193,7 +193,12 @@ for (u, pre), (item, lo_, hi_, kind_, src) in DECISION.items():
 NOTES.append("ADR-0017 (scenario (c)) is applied except two options on DESIGN lines that wait for the owning unit's "
              "design files: MFR-1 (PRS-MFR books the ICD-08 stack without the stage base plate, −1.7 kg high) and "
              "BAS-2 (FRM-BAS selects ≤ 25 g corner brackets, −1.9 kg high). Each shows up here once the unit's "
-             "02-design files change.")
+             "02-design files change. Neither is bookkeeping, so neither is carried here (checked 2026-12-14): MFR-1 "
+             "removes part MFR-107 from the PRS-MFR bom.csv, CAD, fastener kit, locating pins and the R07/R08 text, "
+             "and BAS-2 needs a bracket part chosen and weighed (the 50 g figure is itself UNVERIFIED); both units "
+             "are at 03-review, so the change belongs to their review. Open items: "
+             "Plane: [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/) (PRS-MFR) and "
+             "Plane: [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) (FRM-BAS).")
 
 ALLOWANCES = [
     ("A-1", "PRS-CXY fasteners, dowels, magnets: 40 M3 + 4 M6 screws, 4 dowels, 52 Ø3 × 5 magnets (CXY bom.csv) "

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Unit | PGM-BOM · [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/) |
-| Version | v0.2, 2026-12-14, prepared by agent:claude-pgm-bom (v0.1: wafers 40 → two batches, owner 2026-12-13; v0.2: batch 2 oxide from an oxidation service on 9 of the 10 bare wafers bought, 1 kept bare, stonylab price in CAD, owner 2026-12-14; `calcs/wafer_batches.py`; LL-11 Gesswein CP2 cancelled, replacement styli by RFQ at the same $412 placeholder, owner 2026-12-14 via the PRS-T1S design review, PR #21) |
+| Version | v0.3, 2026-12-14 (v0.3: utilities line re-priced without the compressor, ADR-0017, `calcs/allowances.md` A11, agent:claude-pgm-req in Plane: [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/) (PGM-REQ)); v0.2 prepared by agent:claude-pgm-bom (v0.1: wafers 40 → two batches, owner 2026-12-13; v0.2: batch 2 oxide from an oxidation service on 9 of the 10 bare wafers bought, 1 kept bare, stonylab price in CAD, owner 2026-12-14; `calcs/wafer_batches.py`; LL-11 Gesswein CP2 cancelled, replacement styli by RFQ at the same $412 placeholder, owner 2026-12-14 via the PRS-T1S design review, PR #21) |
 | Inputs | `master-bom.csv`; allowances in `calcs/allowances.md`; the tables below are the output of `python3 00-program/bom/calcs/rollup.py` |
 | Targets | SYS-022: one cell excl. labour and consumables ≤ $12,000 (stretch ≤ $9,000). plan.md section 9: $8,000–$14,900 incl. program consumables. |
 
@@ -18,9 +18,10 @@
 | Measure | Value | Against |
 |---|---|---|
 | Priced long-lead total (quantities as ordered, incl. 2 spare stages, 10 bare wafers and the batch 2 oxide + Cr/Au services on 9 of them) | **$11,103** + 5 unpriced lines | — |
-| Projected one-cell BOM, SYS-022 basis | **$9,787 – $12,787** | target $12,000: **at risk** (the upper bound exceeds it by $787); stretch $9,000: **not reachable** with current choices |
+| Projected one-cell BOM, SYS-022 basis | **$9,850 – $13,078** (v0.2: $9,787 – $12,787) | target $12,000: **at risk** (the upper bound exceeds it by $1,078); stretch $9,000: **not reachable** with current choices |
+| Utilities line (compressor off the cell, ADR-0017) | **$363 – $891** (was $300 – $600 with the compressor) | itemised in section 3a; +$63 low, +$291 high |
 | Projected program consumables | **≈ $4,274** | section 9 $1,200–$2,500: **over by $1,800–$3,100**, mostly the batch 2 services; excludes the later wafer purchases (about 28 coated wafers, and more bare wafers for scribe trials, below) |
-| Projected total incl. consumables | **$14,061 – $17,061** | section 9 $8,000–$14,900: low end inside, high end **over** by $2,200 |
+| Projected total incl. consumables | **$14,124 – $17,352** | section 9 $8,000–$14,900: low end inside, high end **over** by $2,452 |
 
 Section 9 assumed that 25 coated wafers, chemicals, epoxy and styli would cost $1,200–$2,500 together. The owner
 first raised the wafer order to 40 (PGM-RSK found about 37 needed), then on 2026-12-13 cut it to two batches, and
@@ -93,12 +94,36 @@ already exceeds it. The arm line is a single priced item, so it uses its own pri
 | Feeders + up-camera | 350 | 700 | 0.00 | 350.00 | 700.00 |
 | Frame + enclosure | 900 | 1,600 | 0.00 (LL-14/15 TBD) | 900.00 | 1,600.00 |
 | Electronics | 1,000 | 1,800 | 0.00 | 1,000.00 | 1,800.00 |
-| Utilities | 300 | 600 | 0.00 | 300.00 | 600.00 |
+| Utilities | 363 | 891 | 0.00 (allowance A11) | 363.00 | 891.00 |
 | Consumables (MVP program) | 1,200 | 2,500 | 4,273.81 | 4,273.81 | 4,273.81 |
 
 **The precision station is the overrun.** Its long-lead items alone ($4,509) exceed the section 9
 high estimate ($3,200) by $1,309, and the station's other parts (N52 magnets, 6061 stock, balls/pins, sorbothane
 feet) are not in that figure yet. Its projected cost is therefore a floor.
+
+## 3a. Utilities without the compressor (ADR-0017, allowance A11)
+
+Owner decision 34 moved the compressor off the cell: the site supplies 5.0 bar(g) clean, dry, oil-free air at the
+cell inlet (ICD-07 §7.1). On board stay the inlet lockout shut-off, the 5 µm filter, the supply sensor S2, the
+headers and the PRS dispense precision regulator (ICD-07 §7.5), plus the vacuum pump. Output of `calcs/rollup.py`:
+
+| Item | Low $ | High $ | Basis |
+|---|---|---|---|
+| Vacuum pump, oil-free diaphragm, ≥ −70 kPa | 89.00 | 347.94 | eBay listings $89–94 (vacuum not stated); Thomas 007BDC19/24 $347.94 |
+| Inlet lockout shut-off valve, SMC VHS20 G 1/4 | 30.67 | 45.76 | RS Ireland €29.21; RS Australia AUD 70.40 |
+| 5 µm point-of-use filter, SMC AF20 | 28.19 | 53.20 | Zoro $28.19; Motion $53.20 |
+| Air supply sensor S2, 0–10 bar | 20.00 | 136.72 | assumption; Omega PX119-150GI $136.72 |
+| PRS dispense precision regulator, SMC IR1000 | 90.25 | 164.88 | RS UK £71.06; Motion $164.88 |
+| PU tube 6 mm × 20 m, 2 spools | 47.70 | 47.70 | RS UK SMC TU0604 £18.78 each |
+| Push-in fittings, 30–50 | 56.94 | 94.90 | $9.49 per 5-pack |
+| **Total** | **362.75** | **891.10** | was $300–600 including the compressor |
+
+The compressor leaves the BOM, but the line goes **up**, not down. The section 9 figure had no item list; the
+mass study (C-6) assumed the compressor was half of it, which left $150–300 for everything else. The parts the ADR
+keeps on board (lockout valve, filter, S2, precision regulator) alone are $169–401, and the pump spread
+($89–348) is the largest uncertainty. The planning saving in ADR-0017 (−$150 to −$300 for the compressor) is
+therefore not realised against the old line. Every price is a listing or an assumption (UNVERIFIED); exchange rates
+are assumptions (A11). The kit's customers without house air buy their own compressor; it is not in SYS-022.
 
 ## 4. Levers to stay under SYS-022 ($12,000) and toward the $9,000 stretch
 

@@ -11,12 +11,16 @@
   supply + return, 500 µm x 20 mm each, 20 mA                       4.8 %      of 5 V; SW-CAM-R03 limit 5 %
   minimum width for ≤ 5 % drop over 2 x 20 mm at 20 mA              480 µm     → rule: power ≥ 500 µm and R03 check
 
-## D3 Power budget vs SYS-018 1.5 kW (owner decision 2026-12-13; PR #1 C8)
+## D3 Power budget vs SYS-018 1.5 kW (owner decision 2026-12-13; PR #1 C8; compressor off the cell, ADR-0017)
   v1.0 rail sum (heater rail 480 W)                                1230 W      1230/0.9 = 1367 W AC > 1.2 kW (PR #1 C8)
   v1.1 rail sum (heater rail 500 W = 2 x 250 W hotplates)          1250 W      
   AC input if every rail at nameplate                              1389 W      ≤ 1500 W
-  plausible simultaneous peak (PR #1 C8 load set)                  1456 W      margin 44 W to 1.5 kW
-  all rails at nameplate + all AC loads                            1989 W      > 1.5 kW: needs ELC-PWR-R06 load management
+  v1.1 plausible peak, compressor 300 W on the cell                1456 W      margin 44 W (v1.1 record)
+    of which DC loads / 0.9                                         856 W      770 W DC: heaters 500, arm 150, stages 60, fans/valves 40, logic 20
+    of which AC loads without the compressor                        300 W      PC 30 + vacuum pump 150 + extraction fan 60 + FFU 60
+  plausible simultaneous peak, compressor off (ADR-0017)           1156 W      margin 344 W (23 %) to 1.5 kW
+    same peak vs the 1.44 kW mean-draw limit (R06)                 1156 W      284 W below even as a mean
+  all rails at nameplate + all AC loads (no compressor)            1689 W      > 1.5 kW by 189 W: ELC-PWR-R06 load management still needed
   line current at 1.5 kW, 100 VAC, PF 0.95                         15.8 A      
   line current at 1.5 kW, 120 VAC, PF 0.95                         13.2 A      
   line current at 1.5 kW, 230 VAC, PF 0.95                          6.9 A      
@@ -72,6 +76,6 @@
   program need                                                       37 wafers ordered 40 → 3 spare
 
 ## D11 Section 9 roll-up (PR #2 cost-rollup.md; USD)
-  one cell excl. labour and program consumables              9954–13454 USD    PR #2 projection 9 963–12 963
+  one cell excl. labour and program consumables              10017–13745 USD    cost-rollup.md v0.3 projection 9 850–13 078 (different category basis)
   program consumables (40 wafers at $212.50 allowance)           ≈ 9700 USD    PR #2; replace with RFQ quotes
-  total, one cell + program consumables                      19654–23154 USD    
+  total, one cell + program consumables                      19717–23445 USD    
