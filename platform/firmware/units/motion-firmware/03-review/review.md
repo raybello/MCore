@@ -3,8 +3,8 @@
 | Field | Value |
 |---|---|
 | Design commit | 22e67f7 (branch MCORE-52-motion-firmware-design) |
-| Reviewers | |
-| Date | |
+| Reviewers | raybello (owner); answers to Q1–Q6 given by the Project Manager on the owner's delegation |
+| Date | 2026-12-14 (approval; answers first given 2026-12-13) |
 
 What to review: `02-design/design.md` (decisions D1–D7, §4.1 M-code table, §5 per-requirement compliance),
 `02-design/fork-plan.md`, `02-design/calcs/fw_mot_calcs.out.md`, `02-design/calcs/upstream_build_check.md`,
@@ -24,5 +24,19 @@ What to review: `02-design/design.md` (decisions D1–D7, §4.1 M-code table, §
 
 Fork method (Q4): **owner 2026-12-13: vendored copy per fork-plan.md.**
 
-Agent pre-review by agent:claude-fw-mot on 2026-12-13; owner answers to Q1–Q6 recorded the same day. The owner fills reviewers and resolutions and passes
+Agent pre-review by agent:claude-fw-mot on 2026-12-13; owner answers to Q1–Q6 recorded the same day.
+
+## Review outcome (2026-12-14)
+The owner approved the design ("they all look good") and delegated the open questions to the Project Manager, who
+confirmed the answers below. No finding remains open; A4 and A8 need no decision (A8 is closed by measurements in
+build tasks T3/T6/T10/T12).
+
+| Q | Answer | Applied in |
+|---|---|---|
+| Q1 | Meet R05 on Rev A with the small opto adapter on Pico GPIO26 | requirements.md Q1; ELC-MCB adapter request (Intake MCORE-101); ICD-06 §6.2 (PR #17) |
+| Q2 | Dual loop accepted | design.md D3, §3.2 |
+| Q3 | M100–M128 table and the `!F` wording ("queued ≤ 1 ms, at host ≤ 2 ms") accepted | ICD-06 §6.2 (PR #17) |
+| Q4 | Vendored copy | fork-plan.md §2 |
+| Q5 | Board A motion-controller ISR 2 → 4 kHz accepted | design.md §3.4, fork-plan.md §3 |
+| Q6 | Add `.github/workflows/firmware-ci.yml` in the build PR | fork-plan.md §3 step 2; `02-design/ci/firmware-ci.yml` | The owner fills reviewers and resolutions and passes
 03-review/GATE.md (human-only gate).
