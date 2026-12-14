@@ -50,21 +50,34 @@ planner queue is full: retry. The host must not send the next command before the
 | `M59 J` | print the encoder LUT |
 | `M204 L A` | linear / angular acceleration |
 
-**MCore additions (proposed numbers; FW-MOT confirms and must avoid upstream collisions):**
+**MCore additions (owner decision 2026-12-13, FW-MOT design §4.1, PR #14).** Units: upstream feed `F` is **mm/s**
+and `R` rad/s (motion-profile time base in seconds, `path_segment.cpp`; default F 10, robot.cpp:54). Board B takes
+`A` in degrees and `R` in deg/s. Words in brackets are optional. None of these codes collides with the upstream set
+(M3, M17, M18, M50–M59, M204).
 | Command | Board | Meaning | Req |
 |---|---|---|---|
-| `G0/G1 X Y A F R` | B | Cartesian model: X, Y in mm; A = θ in degrees | FW-MOT-R02 |
-| `M100 S<mN> L<mN> K<N/m>` | A | enable Z force control from the scribe Hall sensor: set-point S, limit L, flexure stiffness K; ≥ 2 kHz loop | FW-MOT-R04 |
+| `G0/G1 X<mm> Y<mm> A<deg> F<mm/s> R<deg/s>` | B | Cartesian model; `A` alone = θ (board A keeps the upstream `A B C` rotation vector) | FW-MOT-R02 |
+| `G28 [A] [B] [C]` | B | home X / Y / θ (upstream letters = joint index); X, Y by hard stop + encoder phase | FW-MOT-R10 |
+| `M100 S<mN> L<mN> K<N/m>` | A | enable Z force control from the scribe Hall sensor: set-point S, limit L, flexure stiffness K; 4 kHz loop (≥ 2 kHz); switches J5 from PWM tool output to I²C | FW-MOT-R04 |
 | `M101` | A | disable force control; hold the current Z | FW-MOT-R04 |
-| `M110 R<Hz> [P F E]` | A, B | start the telemetry stream at R Hz (≥ 200), fields P = position, F = force, E = following error | FW-MOT-R06 |
+| `M110 R<Hz> [P] [F] [E]` | A, B | start the telemetry stream at R Hz (1–1000, ≥ 200 required), fields P = position, F = force, E = following error | FW-MOT-R06 |
 | `M111` | A, B | stop telemetry | FW-MOT-R06 |
-| `M120 J<axis> [S]` | B | linear-encoder calibration against glass-scale input; S = save LUT | FW-MOT-R03 |
-| `M121` | A, B | report safety-enable input and fault state | FW-MOT-R05 |
+| `M120 J<0\|1> B` · `M120 J P<raw mm> Q<true mm>` · `M120 J C [S] [N<scale serial>] [T<°C>] [D<unix s>]` · `M120 J` | B | linear-encoder calibration: begin, add a glass-scale point, commit to the 0.1 mm LUT (S = save with metadata), report | FW-MOT-R03, R14 |
+| `M121` | A, B | report `enable=<0\|1> fault=<code> crc=<x,y,θ>` | FW-MOT-R05, R09 |
+| `M122 J<0\|1> [N<samples>]` | B | raw unwrapped linear-encoder position in mm (mean of N) | FW-MOT-R03 |
+| `M123 J<0\|1> [S]` | B | commission (S) or report the homing phase | FW-MOT-R10 |
+| `M124 S<0\|1>` | B | detach / attach the θ axis (nozzle tool docked); θ must be homed after attach | FW-MOT-R17 |
+| `M125 [Q<yaw deg>] [S]` | A | set (and save) the workspace yaw after the fixed (1,1,1)/√3 rotation; report | FW-MOT-R13 |
+| `M126 …` [S] | A, B | soft limits: B `X<min> U<max> Y<min> V<max>`, A joint guard `L<deg> H<deg>`; report | FW-MOT-R12 |
+| `M127 J<n> A<0..1> [S]` | A, B | per-axis motor amplitude cap; report | FW-MOT-R18 |
+| `M128 [K<rad/(µm·s)>] [W<µm>] [D<0\|1>] [S]` | B | coarse outer-loop gain, in-position window, same-direction final approach | FW-MOT-R11 |
 
-**Asynchronous lines** (new; they must never be confused with replies):
-* Telemetry: `#T t=<µs> x=<mm> y=<mm> z=<mm> a=<deg> f=<mN> ex=<µm> ey=<µm> ez=<µm>`. Only the selected fields are sent.
-* Fault: `!F code=<int> msg=<text>`. Sent ≤ 1 ms after the safety-enable input drops (FW-MOT-R05). After a fault, every motion command returns `error: fault <code>` until `M17`.
+**Asynchronous lines** (they must never be confused with replies):
+* Telemetry: `#T t=<µs> x=<mm> y=<mm> z=<mm>|a=<deg> f=<mN> ex=<µm> ey=<µm> ez=<µm>|ea=<deg>`. Only the selected fields are sent.
+* Fault: `!F code=<int> msg=<text>`. **Queued ≤ 1 ms** after the safety-enable input drops and delivered to the host ≤ 2 ms (one USB full-speed frame); output stages are off ≤ 1 ms (FW-MOT-R05). After a fault, every motion command returns `error: fault <code>` until `M17`.
+* Fault codes: 1 enable lost, 10 encoder CRC, 11 encoder weak field, 12 following error, 20 force limit, 30 soft limit, 40 calibration missing, 50 VM undervoltage (Rev B).
 * The host parser treats lines starting with `#` or `!` as out-of-band and everything else as the reply to the pending command.
+* Rev A boards get the safety-enable input through an opto adapter on Pico GPIO26 (owner decision 2026-12-13); Rev B has it on board (ELC-MCB-R04).
 
 ### 6.3 IOB and TMB (JSON-lines)
 One JSON object per line, UTF-8, `\n`-terminated, ≤ 1024 bytes per line (proposal). Host → device requests
@@ -176,7 +189,7 @@ Run record (SYS-019): SQLite `runs.db` (run, step, setpoint, measurement, image 
 ## 8. Open items
 | # | Item | Owner |
 |---|---|---|
-| 06-1 | Confirm the feed-rate units and the M-code numbers vs upstream | FW-MOT |
+| 06-1 | ~~Confirm the feed-rate units and the M-code numbers vs upstream~~ **Closed 2026-12-13:** F in mm/s; M100–M128 fixed (§6.2) | FW-MOT |
 | 06-2 | Camera vendors and SDKs | PRS-OPT, FDR-UPC, SW-VIS |
 | 06-3 | Feeder register map | FDR-TAP |
 
@@ -184,3 +197,4 @@ Run record (SYS-019): SQLite `runs.db` (run, step, setpoint, measurement, image 
 | Date | Change | By |
 |---|---|---|
 | 2026-12-13 | First full draft: links, upstream G-code set, additions, JSON-lines schema, REST API | agent:claude-pgm-req (MCORE-61) |
+| 2026-12-13 | §6.2 MCore additions fixed as M100–M128 (FW-MOT design, owner decision Q3); feed units; `!F` timing "queued ≤ 1 ms, at host ≤ 2 ms"; fault codes; Rev A enable adapter; 06-1 closed | agent:claude-fw-mot (MCORE-52) |
