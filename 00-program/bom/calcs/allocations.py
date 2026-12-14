@@ -84,6 +84,9 @@ PER_CELL_QTY = {"ENC-PCB": 2, "B-PCB": 2, "CXY-C02": 52, "CTS-C06": 1, "CTS-C09"
 # Master-BOM lines for program equipment that no unit BOM lists (ordered qty)
 PROGRAM_LL = [("LL-22", 5, "EA rev A enable adapter for the Rev A boards (M1 prototype)", NOT_BUYER),
               ("LL-02", 2, "2 spare PBC stages beyond one cell", NOT_BUYER)]
+# PRS bench test rig (carvera-rev1.md, MCORE-62): program test fixture, not in a cell. Only its own parts are
+# costed here; the station parts it carries (bridge plate, dock, microscope, fine stage, chuck, tool) are in their units.
+RIG_BOM = REPO / "00-program/bom/test-rig/bom.csv"
 PROTOTYPE_ONLY = "PROTOTYPE ONLY"  # rollup.py rule: program cost, not cell cost (WET-EXH fan, ADR-0022)
 
 # --------------------------------------------------------------------------- designed units: unpriced lines
@@ -337,6 +340,12 @@ def model() -> dict:
             r["status"] = "designed, no hardware (empty BOM)" if bom.exists() else "no hardware"
         r["total"] = r["priced"] + r["alloc"]
         rows.append(r)
+    for ln in csv.DictReader(RIG_BOM.open()) if RIG_BOM.exists() else []:
+        p, q = fnum(ln["unit_cost_usd"]), fnum(ln["qty"]) or 0.0
+        if p is None:
+            issues.append(f"rig {ln['part_id']}: program equipment without a price")
+            continue
+        prog.append(("PGM-BOM", ln["part_id"], f"PRS bench test rig: {ln['name'].split(':')[0][:60]}", p * q, NOT_BUYER))
     for ll, q, what, buyer in PROGRAM_LL:
         p = fnum(master[ll]["unit_cost_usd"])
         prog.append(("master BOM", ll, what, (p or 0.0) * q, buyer))

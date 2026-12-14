@@ -11,6 +11,9 @@
 | `cost-allocations.md` | Per-unit cost allocations against SYS-022 ($12,000, owner decision 2026-12-14): one shipped cell per unit, program equipment (not per cell, with what a buyer supplies), MV recovery share, top 5 design cost-down candidates |
 | `calcs/allocations.py` | Produces the tables in `cost-allocations.md` from `units.yaml`, the unit `02-design/bom.csv` files and `master-bom.csv`; stops if an unpriced line has no allocation |
 | `calcs/rollup.py` | `python3 00-program/bom/calcs/rollup.py > 00-program/bom/cost-rollup.md` (imports `allocations.py`) |
+| `carvera-rev1.md` | Carvera Air rev-1 survey (owner material rule 2026-12-14), A/B/C classes, tolerances vs the machine, prioritized milling queue with machine hours and stock, PRS bench test rig ([MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/)) |
+| `calcs/carvera_rev1.py` | Survey + queue calc (`carvera_rev1_results.md`): reads every unit bom.csv and STEP; machine-time model M1–M6 |
+| `test-rig/` | PRS bench test rig: `cad/rig.py` (CadQuery) → `cad/step/` STEP + `rig_report.md`; `bom.csv` (program equipment, read by `allocations.py`); renders in `img/` |
 | `orders/ORD-*.md` | One **draft** order per supplier. Only the owner changes `status` to approved / placed / received |
 | `orders/rfq-*.md` | **Draft** request-for-quote emails (wafers). The owner sends them and records the replies |
 

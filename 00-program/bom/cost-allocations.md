@@ -16,10 +16,10 @@ at gate MV (2027-03-07, `00-program/gates/MV.md`) recovers the overrun or brings
 * **Projected one shipped cell: $19,100**, 59 % over $12,000 (gap **$7,100**). The 17 designed units alone come to
   $15,947, $3,947 over the target before any of the 13 remaining units is counted; those get lean allocations
   (≈ $2,500 together). (Re-run 2026-12-14 for the FRM-ENC design, [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/): $1,958 vs its $2,066 allocation; and for the ARM-ATC design, [MCORE-33](https://plane.raybello.com/voltpak/browse/MCORE-33/): $114 vs its $150 allocation.)
-* **Program equipment: $2,334**, costed but not per cell (SYS-022 counts one shipped cell): calibration references,
+* **Program equipment: $2,490**, costed but not per cell (SYS-022 counts one shipped cell): calibration references,
   test equipment, tools, PPE, the Rev A prototype boards, the prototype extraction fan and spares beyond one cell.
-  Table below, with a note on what a buyer must supply. **Program total = $19,100 cell + $2,334 equipment + $4,274
-  consumables = $25,708.**
+  Table below, with a note on what a buyer must supply. **Program total = $19,100 cell + $2,490 equipment + $4,274
+  consumables = $25,864.** (Re-run 2026-12-14 for the Carvera rev-1 survey, [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/): +$156 for the PRS bench test rig's own parts, `carvera-rev1.md`.)
 * **Committed** (approved long-lead lines in one cell: arm, 2 PBC stages, granite, objective, tube lens, camera,
   discharge module, CXY encoders) ≈ $4,663. Spread pro rata over the ≈ $14,437 that is not committed, the gap needs a
   **49 % cut**; the "MV recovery share" column shows each unit's part.
@@ -172,9 +172,12 @@ An overrun is an open question for the owner in the design review, never silentl
 | SAF-HAZ | SAF-10 | PPE / spill / first-aid / fire equipment (SAF-HAZ ppe.md, sops.md) | 90.00 | buyer supplies (site equipment) |
 | SAF-HAZ | SAF-13 | PPE / spill / first-aid / fire equipment (SAF-HAZ ppe.md, sops.md) | 10.00 | buyer supplies (site equipment) |
 | SAF-HAZ | SAF-14 | PPE / spill / first-aid / fire equipment (SAF-HAZ ppe.md, sops.md) | 15.00 | buyer supplies (site equipment) |
+| PGM-BOM | RIG-BAS | PRS bench test rig: Rig base plate (granite stand-in) | 50.00 | MCore program only |
+| PGM-BOM | RIG-COL | PRS bench test rig: Rig column 44.45 x 101.6 x 285 (MFR-101 cross-section, short | 86.00 | MCore program only |
+| PGM-BOM | RIG-C01 | PRS bench test rig: Rubber levelling feet M6 stud (4) for the rig base | 20.00 | MCore program only |
 | master BOM | LL-22 | EA rev A enable adapter for the Rev A boards (M1 prototype) | 20.00 | MCore program only |
 | master BOM | LL-02 | 2 spare PBC stages beyond one cell | 700.82 | MCore program only |
-| | | **Total program equipment** | **2,334.37** | |
+| | | **Total program equipment** | **2,490.37** | |
 
 ## Allocations for unpriced lines of designed units
 
@@ -251,7 +254,7 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 | Committed (approved/ordered long-lead lines in unit BOMs) | 4,663 |
 | Not committed | 14,437 |
 | Pro-rata cut needed on the uncommitted cost | 49% |
-| Program equipment (not per cell) | 2,334 |
+| Program equipment (not per cell) | 2,490 |
 
 Designed units alone: $15,947 = $3,947 over the target before any not-designed unit.
 
