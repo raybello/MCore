@@ -3,7 +3,7 @@ name: Scribe tool (force-controlled diamond tip)
 plane: MCORE-28
 kind: hardware
 gate: M2
-stage: review
+stage: build
 owner: agent:claude-prs-t1s
 depends_on:
 - PRS-DCK
