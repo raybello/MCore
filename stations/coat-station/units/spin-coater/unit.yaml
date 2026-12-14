@@ -3,7 +3,7 @@ name: Spin coater
 plane: MCORE-38
 kind: hardware
 gate: M2
-stage: design
+stage: review
 owner: agent:claude-cts-spn
 depends_on:
 - ARM-INT
