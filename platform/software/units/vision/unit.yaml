@@ -3,7 +3,7 @@ name: Vision and metrology
 plane: MCORE-55
 kind: code
 gate: M1
-stage: design
+stage: review
 owner: agent:claude-sw-vis
 depends_on:
 - PRS-OPT
