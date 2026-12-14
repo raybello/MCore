@@ -214,6 +214,43 @@ pwr_line[0].update(low=pwr_kg, high=pwr_kg, kind="DESIGN",
 NOTES.append(f"ELC-PWR: design {pwr_kg:.2f} kg against the amended 10 kg cap (ADR-0017 amendment note 1, owner "
              "decision Q1 on the ELC-PWR design review, [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)); "
              "was a 3.5–5.0 kg CAP line.")
+# FRM-ENC design (MCORE-47, PR #56): Project Manager decision Q1 (2026-12-14): allocation 23.8 -> 26.0 kg (FRM-ENC-R11),
+# design 25.84 kg (enc_calcs M3). The four FRM-ENC allowance/CAP lines become one line: low = design, high = allocation.
+ENC = ROOT / "platform/frame-enclosure/units/enclosure/02-design/calcs/enc_calcs_output.txt"
+enc_kg = grab(ENC, r"M3\s+enclosure total ([\d.]+) kg")
+enc_lines = [l for l in LINES if l["unit"] == "FRM-ENC"]
+if len(enc_lines) != 4:
+    sys.exit(f"mass_rollup: expected 4 FRM-ENC lines, found {len(enc_lines)}; update the key")
+enc_prev = sum(l["high"] for l in enc_lines)
+enc_lines[0].update(low=enc_kg, high=26.0, kind="DESIGN",
+                    item="cage, panels and doors, H13 FFU, guard locks, CUR canopy, skirt, sensors, lights, film",
+                    source=f"`{rel(ENC)}` M3 (design {enc_kg:.2f} kg); high = FRM-ENC-R11 allocation 26.0 kg (Project "
+                           "Manager decision Q1, 2026-12-14)")
+for l in enc_lines[1:]:
+    LINES.remove(l)
+NOTES.append(f"FRM-ENC: design {enc_kg:.2f} kg; allocation {enc_prev:.1f} -> 26.0 kg (FRM-ENC-R11, Project Manager decision "
+             "Q1 on the FRM-ENC design review, [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/); folded by "
+             "[MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/)). The high column books the allocation.")
+# Station designs that passed their design review (2026-12-14): CTS-SPN (PR #51), CUR-HOT (PR #53), WET-EXH (PR #50).
+# Each replaces its zone allocation in both columns (as ELC-PWR and PRS-MFR above); the zone caps stay in ICD-01 §1.3.
+STN = {
+    "CTS-SPN": (ROOT / "stations/coat-station/units/spin-coater/02-design/calcs/cts_calcs_output.txt",
+                r"I3 station mass \(dry\)\s+([\d.]+) kg", "spin coater (design, dry; bought parts ASSUMPTION)", "spin coater"),
+    "CUR-HOT": (ROOT / "stations/cure-station/units/cure-hotplate/02-design/calcs/cur_calcs_output.txt",
+                r"CHECK I3 ICD-01: PASS\s+unit mass ([\d.]+) kg", "hotplate, soft bake + cure (design, ADR-0021)", "hotplate"),
+    "WET-EXH": (ROOT / "stations/wet-station/units/extraction-containment/02-design/calcs/exh_calcs_output.txt",
+                r"J1 total in the cell ([\d.]+) kg", "sub-enclosure, plenum, shutter, in-cell duct, cabinet, containment, "
+                "empty waste bottles (design; the extraction fan is site-supplied, ADR-0022)", "wet sub-enclosure"),
+}
+for u, (path, pat, item, pre) in STN.items():
+    kg = grab(path, pat)
+    hit = [l for l in LINES if l["unit"] == u and l["item"].startswith(pre)]
+    if len(hit) != 1:
+        sys.exit(f"mass_rollup: {u} line not found; update the key")
+    hit[0].update(low=kg, high=kg, kind="DESIGN", item=item, source=f"`{rel(path)}` (design review passed 2026-12-14)")
+NOTES.append("CTS-SPN, CUR-HOT and WET-EXH: design masses replace their ICD-01 §1.3 zone allocations (design reviews "
+             "passed 2026-12-14, PRs #51, #53, #50; PGM-REQ catch-up [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)). "
+             "The zone caps (CTS ≤ 5, CUR ≤ 5, WET-EXH ≤ 7 kg) stay the budget each unit must keep.")
 # PRS-MFR design rev. B (plan v1.2; MFR-1 applied: MFR-107 deleted, raised bridge, 12 x 12 x 2 in granite).
 mfr_unit = grab(MFR, r"PRS-MFR unit total\*\* \| \*\*([\d.]+)\*\*")
 mfr_line = next(l for l in LINES if l["unit"] == "PRS-MFR")

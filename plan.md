@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Document | `plan.md` (single source of truth for scope, requirements, schedule and workflow) |
-| Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; cell mass cap 170 kg, ADR-0017; visual mock-up gate MV and CAD conventions, ADR-0018; arm integration layout and intake fold-ins; one hotplate, ADR-0021; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
+| Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; cell mass cap 170 kg, ADR-0017; visual mock-up gate MV and CAD conventions, ADR-0018; arm integration layout and intake fold-ins; one hotplate, ADR-0021; PGM-REQ catch-up #2 of the M2/early-M3 designs, rows 33–47; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
 | Owner | Ray Bello (human approver for every gate) |
-| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–39 (2026-12-13/14), confirmed by the owner's merge of each v1.2 PR (36–37: SAF-HAZ design review; 38: ARM-INT design review, ADR-0021; not yet signed). Rows 17–30 are Project Manager decisions under owner delegation and PGM-REQ fold-ins of intake items, not yet signed |
+| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–40 (2026-12-13/14), confirmed by the owner's merge of each v1.2 PR (36–37: SAF-HAZ design review; 38: ARM-INT design review, ADR-0021; not yet signed). Rows 17–30 and 34–47 are Project Manager decisions under owner delegation and PGM-REQ fold-ins of intake items (row 33 is owner decision 40, ADR-0022), not yet signed |
 | Tracking | Plane project **MCORE** — https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/ |
 | Repository | https://github.com/raybello/MCore |
 | Go-to-market date | **2027-06-13** (gate M6), 26 weeks from 2026-12-14 |
@@ -33,6 +33,10 @@ delegation on the ARM-INT design questions (PR #34, [MCORE-32](https://plane.ray
 the owner's and is **not** decided there; the owner decided it in row 31. Rows 22–30: PGM-REQ catch-up of the open intake items (PGM-REQ [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)).
 Row 31 (owner decision 38, ARM-INT design review Q5, 2026-12-14): one hotplate, ADR-0021; calcs
 `00-program/decisions/calcs/adr0021_one_hotplate.py` (H1–H7).
+Rows 33–47 (PGM-REQ catch-up #2, [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/), 2026-12-14): fold-in of the open intake items from the M2 and early-M3
+design reviews (WET-EXH PR #50, CTS-SPN PR #51, SW-CAM PR #52, CUR-HOT PR #53, ELC-PWR PR #54/#57, FRM-ENC PR #56); the
+decisions are the Project Manager's under owner delegation, recorded in each unit's `03-review/review.md`, except row 33
+(owner decision 40, ADR-0022). Before/after layout: `00-program/requirements/img/cell_catchup2_plan_diff.png`.
 These rows are part of the current unsigned v1.2.
 
 | # | Change | Where | Source |
@@ -67,6 +71,21 @@ These rows are part of the current unsigned v1.2.
 | 28 | ELC-IOB gets 1 DC analog output for the PRS-OPT LED driver DIM input | ELC-IOB-R07 (new) | [MCORE-123](https://plane.raybello.com/voltpak/browse/MCORE-123/) (PRS-OPT review) |
 | 29 | **ICD-09** power and safety signals drafted (24 V motion rail 20–28 V, MCB-B ≤ 0.66 A, MCB-A ≤ 0.27 A; safety-OK 24 V high ≥ 5 mA; fault open collector closed = healthy ≤ 30 V / 10 mA; arm Cat 1 and K5 ≤ 0.5 s; SF-13; key switch + enabling device) | 8, ICD-09 | [MCORE-124](https://plane.raybello.com/voltpak/browse/MCORE-124/) (ELC-MCB review), ADR-0019 |
 | 30 | **ICD-10** frame ↔ enclosure drafted (band and M6 cage bolts, sealing for +2–5 Pa, exhaust through the wet-side panel proposed, under-deck noise and skirt, thermal partition) | 8, ICD-10 | [MCORE-76](https://plane.raybello.com/voltpak/browse/MCORE-76/) (FRM-BAS) |
+| 33 | **Wet extraction is site-supplied** (ADR-0022): WET-EXH-R02 becomes a site interface: the buyer's fan or house exhaust delivers ≥ 148 m³/h with ≥ 95 Pa suction at the cell outlet flange; brushless or induction motor, ≥ IP54, at the discharge end, chemically resistant, bonded to PE. Airflow switch, WET PERMIT, 30 s purge and LEL limits stay in the cell. Prototype fan AC Infinity Cloudline PRO S4 (IP44, owner-accepted risk; SAF-HAZ follow-up [MCORE-157](https://plane.raybello.com/voltpak/browse/MCORE-157/)). Extraction fan off the cell power budget (−60 W) | WET-EXH-R02, ICD-07 §7.1/7.2/7.6, ICD-10 §10.4, 14 #40, `gtm/docs/site-requirements.md` | owner decision 40 (WET-EXH Q3, PR #50) |
+| 34 | **Rack corner to CUR:** the RCK corner x < 260, y > 338 goes to CUR-HOT (one hotplate at (140, 458)); rack slot 4 (325, 225) → **(355, 225)**, slot 5 (245, 385) → **(275, 225)**; CUR height cap 150 → **180 mm**; CUR housing ≥ 4 mm from the left enclosure face (housing ≤ 50 °C); CUR seat (140, 458, 160), heading 135°, A 30, 90 mm retreat | 3.1, ARM-RCK-R04, ICD-01 §1.3/1.5, ICD-03 §3.3/3.4, placements | Project Manager, CUR-HOT Q1, Q2 (PR #53), [MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/) |
+| 35 | **WET arm-side wall x ≤ 300 → 285** (tightened; ≤ 400 mm high), shutter mechanism x 285–304, ≤ 312 mm; WET hand-off (210, 690) → **(195, 690)**; bowl Ø ≤ 157 at the hand-off; CTS-SPN retreat 24.9 / 21.3 mm from wall / mechanism | 3.1, WET-EXH-R07, ICD-01 §1.3, ICD-03 §3.4, ICD-10 §10.5, placements | Project Manager option (a), WET-EXH (PR #50), [MCORE-156](https://plane.raybello.com/voltpak/browse/MCORE-156/) |
+| 36 | **Coater interfaces:** CTS bowl 5 mm from the back inner face (ICD-01 1.5 deviation); second deck pass-through Ø40 at (515, 778); 15 m³/h coater solvent exhaust branch into WET-EXH, in the FFU balance (15–47 % of the supply); V8 holds on de-energise; V9/V10 on the WET valve rail; new V20 lid valve; lid lock with hardware zero-speed AND; CTS approach A = 20, heading 68°, 60 mm retreat turned 4° | ICD-01 §1.5/1.6, ICD-03 §3.4, ICD-06 §6.3, ICD-07 §7.1/7.4/7.5 | Project Manager, CTS-SPN Q3, Q4, Q6, Q7 (PR #51), [MCORE-151](https://plane.raybello.com/voltpak/browse/MCORE-151/) |
+| 37 | **Hand-off paths checked along the whole path**, not only end points (≥ 20 mm, continuous IK ≤ 4 mm steps); retreats sized to the seat: WIO cassette 110 mm, prealigner 90 mm (the generic 130 mm passes 10.5 / 7.4 mm from the CUR lid) | ICD-03 §3.4, WIO-CAS-R05, WIO-PAL-R05 (new) | CTS-SPN P1 and CUR-HOT Q3 (PR #51, #53), [MCORE-150](https://plane.raybello.com/voltpak/browse/MCORE-150/), [MCORE-160](https://plane.raybello.com/voltpak/browse/MCORE-160/) |
+| 38 | ICD-05: fiducial keep-outs **"feature-free"** (scribed crosses in unbroken metal, ADR-0008) instead of "metal-free"; R6 power trace 200 → **500 µm** (as SW-CAM-R01), ≤ 1 mm necks into DFT pads when the R03 drop check passes | ICD-05 §5.2, §5.3, §5.5 | Project Manager, SW-CAM Q2, Q3 (PR #52), [MCORE-154](https://plane.raybello.com/voltpak/browse/MCORE-154/) |
+| 39 | `M101` folds the force-loop Δz into the commanded pose (FW-MOT confirms); **SW-ORC reads back the coarse encoder after each scribe-tile move** and offsets the tile's fine moves (seam 0.82 vs 1.02 µm 3σ, SW-CAM-R07) | ICD-06 §6.2, SW-ORC-R09 (new) | Project Manager, SW-CAM Q5, Q7 (PR #52), [MCORE-155](https://plane.raybello.com/voltpak/browse/MCORE-155/), [MCORE-153](https://plane.raybello.com/voltpak/browse/MCORE-153/) |
+| 40 | **SW-ORC sequencing:** soft-bake wafer N+1 before curing wafer N (cure → soft bake 11.4 min, soft bake → cure 2.9 min); arm out of CUR while the air supply is low; WET hand-off sequence (FFU high, shutter, ≤ 20 s), daily fan-off proof test, no dispense with the shutter open; re-prealign after the bake; no PRS fine step with the coater above 1000 rpm. **PRC-RCP:** hotplate setpoint offsets (wafer 2.1 / 2.6 K below the plate) calibrated with a thermocouple wafer | SW-ORC-R10, R11, R12 (new), PRC-RCP-R07 (new) | Project Manager, CUR-HOT Q4, Q5, WET-EXH §10, CTS-SPN Q2, Q5, [MCORE-161](https://plane.raybello.com/voltpak/browse/MCORE-161/), [MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/) |
+| 41 | **ELC-IOB expansion board** for the I/O the designs added (G-17): CTS lid/lock/levels, CUR lid valve V21, 2 blowers, 2 reeds, WET shutter valve V22 (WET-EXH's "V20"), shutter and level inputs, fan relay, 2 × SDP810, FFU speed; safety-chain I/O (ARM STOP in, 5 status inputs, enclosure thermostat, ARM OFF request out, guard-unlock relay, heater SSR drive) | ELC-IOB-R08, R09 (new), ICD-06 §6.3, ICD-07 §7.5, ICD-09 §9.6 | WET-EXH Q6, CTS-SPN Q6, CUR-HOT Q6, ELC-PWR §11; [MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/), [MCORE-166](https://plane.raybello.com/voltpak/browse/MCORE-166/) |
+| 42 | **ICD-09 as designed (ELC-PWR):** WET valve rail **24 V** (was 12 V), connectors, SAFETY-OK from K1 + K2 aux (4 × 50 mA PTC), K5A/K5B 403–448 ms, new **ARM OFF request**, **Cat 1 on enabling-device release** (no brakes), two diverse SF-13 detectors (PL d), WET PERMIT 30 s hardware on-delay; **guard-lock unlock only with K5 off and the MAIN motion and heater rails off** (SF-11) | ELC-PWR-R02, R03, ICD-09, ICD-07 §7.6 | Project Manager, ELC-PWR Q2, Q3, Q7 (PR #54), FRM-ENC Q2 (PR #56); [MCORE-162](https://plane.raybello.com/voltpak/browse/MCORE-162/), [MCORE-163](https://plane.raybello.com/voltpak/browse/MCORE-163/), [MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/) |
+| 43 | **FRM-ENC design folded in:** R07 (protrusions, gap G-01 closed) and R10–R19 copied into 7.1.2 (R11 mass **26.0 kg**, PM Q1); ICD-10 as-designed values (inner faces 30 / 970 / 30 / 820, roof 793.8 above the deck, sealing face x = 40, deck-underside tape, skirt, CUR canopy keep-out x 60–220, y 420–550 above deck + 640) | 7.1.2, ICD-10, system-requirements G-01 | Project Manager, FRM-ENC Q1, Q2 (PR #56); [MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/), [MCORE-147](https://plane.raybello.com/voltpak/browse/MCORE-147/) |
+| 44 | **Mass roll-up:** FRM-ENC 23.8 → 26.0 kg; CTS-SPN 2.97, CUR-HOT 3.27, WET-EXH 6.13 kg (designs) replace their zone allocations: cell **154.1–162.0 kg** vs SYS-024 170 kg (margin 8.0 kg). `mass_reduction_study.py` runs again (bracket input frozen at the study value) | `00-program/requirements/calcs/mass_rollup.md`, ICD-01 §1.3 | [MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/), [MCORE-144](https://plane.raybello.com/voltpak/browse/MCORE-144/) |
+| 45 | **Site requirements for buyers:** room temperature change ≤ ±0.5 °C/h during fine operations and no HVAC jet on the cell (the FFU passes room air to the PRS); extraction (row 33); compressed air 5.0 bar(g) clean, dry, oil-free (ADR-0017); mains; PPE and safety kit | SYS-013 note, `gtm/docs/site-requirements.md` | Project Manager, FRM-ENC Q6 (PR #56), [MCORE-172](https://plane.raybello.com/voltpak/browse/MCORE-172/) |
+| 46 | FRM-ENC T1/T2 temperature-sensor clip points on the PRS-MFR tray edges at (628 / 952, 640, deck + 110) | ICD-08 §8.8a | Project Manager, FRM-ENC Q5 (PR #56), [MCORE-171](https://plane.raybello.com/voltpak/browse/MCORE-171/) |
+| 47 | **WET-BNC allocations** from WET-EXH: bowl Ø ≤ 157 at (195, 690), bowl exhaust Ø50 to the plenum ≤ 30 m³/h, supply bottles ≤ 95 mm tall in the cabinet drawers, one drain per stream, nothing powered in the sub-enclosure except sealed ≤ 24 V sensors; aqueous stream (DI, rinse waste) outside the cell | WET-BNC-R09 (new), WET-EXH-R17 | WET-EXH Q2, Q5 (PR #50), [MCORE-146](https://plane.raybello.com/voltpak/browse/MCORE-146/) |
 
 v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (section 14). Calcs:
 `00-program/requirements/calcs/plan_v1_1_calcs.py` (D1–D11).
@@ -176,13 +195,13 @@ Y=850 ┌───────────────────────�
       │ WET  spin-etch processor │ CTS  spin coater │                            │
       │  x 0–330, y 550–850      │                  │  PRS  PRECISION STATION    │
       │  (own extraction, -ΔP;   │  x 330–620       │  x 620–1000, y 300–850     │
-      │  arm-side wall x ≤ 300,  │  y 650–850       │  optical axis (790, 640)   │
+      │  arm-side wall x ≤ 285,  │  y 650–850       │  optical axis (790, 640)   │
 Y=550 ├──≤ 400 high)┬────────────┴──────────────────┤  granite 300×300 + bridge  │
       │ CUR hotplate│                               │  coarse XY + fine stage    │
       │ soft bake + │          ( ARM )              │  microscope + tool dock    │
-Y=435 │ cure x 0–250├──────────────┐ base (480, 400)│                            │
-      │ (x 0–155    │ RCK tool rack│ work radius    │                            │
-Y=300 ├ below 435)  │ x 155–395    │ ≤ 480 mm       ├────────────────────────────┤
+Y=435 │ cure x 0–260├──┐           ┐ base (480, 400)│                            │
+Y=338 │ y 338–550   │  └RCK tool rack work radius    │                            │
+Y=300 ├ (x 0–155)   │ x 155–395    │ ≤ 480 mm       ├────────────────────────────┤
       │             │ y 185–435    │                │ FDR  feeders + die trays   │
 Y=185 │             └──────────────┘                │      + up-camera           │
 Y=150 ├───────────────────┐                         │  x 620–1000, y 0–300       │
@@ -194,6 +213,8 @@ Y=0   └───────────────────┴───�
 ```
 PRS optical axis, RCK zone and WET arm-side wall: v1.2 change log rows 17–19 (ICD-01 §1.3; before/after image
 `00-program/requirements/img/cell_layout_arm_decisions_diff.png`). There is one hotplate, CUR-HOT, for soft bake and cure (row 31, ADR-0021); the CTS zone holds the spin coater only.
+Rows 34–35: the RCK corner x < 260, y > 338 belongs to CUR (rack slots 4/5 moved) and the WET arm-side wall is at
+x ≤ 285 with the hand-off at (195, 690) (`00-program/requirements/img/cell_catchup2_plan_diff.png`).
 WIO spans x 0–330 (assumed by FRM-BAS, PR #9). The two deck plates meet at a seam at **x = 500**
 (FRM-BAS-R02); stations that straddle it bolt to both plates.
 All station footprints bolt to the deck on the **M6 / 25 mm grid** (ICD-01). Under the deck: power,
@@ -240,7 +261,7 @@ Verification: **T** test, **A** analysis, **I** inspection, **D** demonstration.
 | SYS-010 | End-to-end cycle time for TV-1 | ≤ 8 h unattended | ≤ 4 h | D |
 | SYS-011 | Unattended operation | load cassette → unload + report with zero touches | — | D |
 | SYS-012 | Reliability | 10 consecutive TV-1 runs, ≥ 80 % net yield each, no aborts | 20 runs | D |
-| SYS-013 | Thermal stability in precision zone | ≤ ±0.5 °C over 1 h; drift ≤ 1 µm / 10 min after 60 min warm-up | ±0.2 °C | T |
+| SYS-013 | Thermal stability in precision zone | ≤ ±0.5 °C over 1 h; drift ≤ 1 µm / 10 min after 60 min warm-up. **Site condition** (the FFU supplies room air to the PRS): room temperature change ≤ ±0.5 °C/h during fine operations and no direct HVAC jet on the cell (`gtm/docs/site-requirements.md`; FRM-ENC Q6) | ±0.2 °C | T |
 | SYS-014 | Vibration, tip-to-wafer, arm parked, FFU on | ≤ 0.1 µm RMS (camera-measured, 30 fps, 60 s) | 0.05 µm | T |
 | SYS-015 | Cleanliness at precision and coat zones | ISO 14644 class 7 at rest (≤ 352 000 particles ≥ 0.5 µm / m³) | class 6 | T |
 | SYS-016 | Safety | door interlocks stop motion and heaters < 100 ms; e-stop Cat 0 on motor power, except the arm: Cat 1 (controlled stop, then power off), front doors locked until the arm is parked; development mode (software-selected, hardware key switch, arm ≤ 250 mm/s, hold-to-run, logged, no WET PERMIT) lets the arm run with a front door open; chemistry only with extraction confirmed (owner decision 36, ADR-0019) | — | T |
@@ -519,7 +540,7 @@ on the cell's 24 V bus and its repeatability is enough with DR-03 lead-ins.
 | ARM-RCK-R01 | Slots | 6 slots: scribe, probe, dispense, nozzle, wafer fork, spare; each a kinematic cradle with presence sensor | T |
 | ARM-RCK-R02 | Extras | dispense purge cup, nozzle cleaning brush, scribe tip inspection target | D |
 | ARM-RCK-R03 | Build | SendCutSend base + printed cradles with steel vee inserts | I |
-| ARM-RCK-R04 | Position | in the RCK zone x 155–395, y 185–435 (ICD-01 §1.3): 6 cradles at ≥ 80 mm pitch, ≤ 120 mm high, tool-plate tops at deck z 200 | I |
+| ARM-RCK-R04 | Position | in the RCK zone x 155–395, y 185–435 **less the corner x < 260, y > 338** (CUR-HOT) (ICD-01 §1.3): 6 cradles at ≥ 80 mm pitch, ≤ 120 mm high, tool-plate tops at deck z 200; slot plate centres (195, 305), (275, 305), (355, 305), (355, 225), (275, 225), (325, 395) (v1.2 row 34) | I |
 <!-- /unit:ARM-RCK -->
 
 ### 6.3 Wafer I/O station (WIO)
@@ -533,6 +554,7 @@ Folder `stations/wafer-io-station/`. Plane epic MCORE-3.
 | WIO-CAS-R02 | Nest | printed kinematic nest (3-2-1), cassette seated detection | T |
 | WIO-CAS-R03 | Mapping | slot mapping by reflective sensor swept by the arm; detects empty, present, cross-slotted | T |
 | WIO-CAS-R04 | Access | loaded through the front door without reaching past the arm envelope | I |
+| WIO-CAS-R05 | Arm clearance | the arm's pick/place path at the cassette, including a **110 mm** seat-sized retreat (or the seats raised by 20 mm), keeps ≥ 20 mm from every other station (the CUR-HOT lid: 23.1 mm), checked along the whole path (ICD-03 §3.4; v1.2 row 37) | A |
 <!-- /unit:WIO-CAS -->
 
 <!-- unit:WIO-PAL -->
@@ -543,6 +565,7 @@ Folder `stations/wafer-io-station/`. Plane epic MCORE-3.
 | WIO-PAL-R02 | Edge sensing | linear CCD (TSL1401 class) or through-beam sensor reads the edge over 360° | T |
 | WIO-PAL-R03 | Output | centre offset ±0.1 mm, flat angle ±0.2°; wafer rotated flat-to-reference before pick | T |
 | WIO-PAL-R04 | Cycle time | ≤ 20 s | T |
+| WIO-PAL-R05 | Arm clearance | the arm's pick/place path at the prealigner, including a **90 mm** seat-sized retreat, keeps ≥ 20 mm from every other station (the CUR-HOT lid: 28.0 mm), checked along the whole path (ICD-03 §3.4; v1.2 row 37) | A |
 <!-- /unit:WIO-PAL -->
 
 ### 6.4 Coat station (CTS)
@@ -588,6 +611,7 @@ spin coater design in chemical-resistant materials.
 | WET-BNC-R06 | Materials | all wetted parts per DR-05 | I |
 | WET-BNC-R07 | Interlocks | no dispense unless lid closed, extraction airflow proven (hardware WET PERMIT, ELC-PWR-R03), leak sensor dry, waste bottle not full; after airflow loss, ≥ 30 s purge before spin motor or dispense re-enable (calc D5) | T |
 | WET-BNC-R08 | Ignition sources | spin motor and ESC outside the bowl/exhaust vapour space or in a sealed housing; no heater in the wet sub-enclosure (a closed 5 ml acetone puddle exceeds the LEL, PR #1 C10) | I |
+| WET-BNC-R09 | WET-EXH interfaces | bowl outer Ø ≤ 157 mm centred on the arm hand-off **(195, 690)**; bowl exhaust Ø50 hose to the WET-EXH plenum port at (118, 690, deck + 120), ≤ 30 m³/h (plenum suction ≈ 20–50 Pa); supply bottles (oxidiser, iodide, acetone, IPA, 250 ml each) in the under-deck cabinet drawers with their waste bottles, low-form ≤ 95 mm tall, keyed and colour-coded caps, one drain line per stream through the pass-through (150, 575); nothing powered inside the sub-enclosure except sealed ≤ 24 V sensors (WET-EXH-R10); DI supply and rinse waste outside the cell (WET-EXH-R17) (v1.2 row 47) | I |
 <!-- /unit:WET-BNC -->
 
 <!-- unit:WET-EXH -->
@@ -595,12 +619,12 @@ spin coater design in chemical-resistant materials.
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
 | WET-EXH-R01 | Sub-enclosure | wet zone enclosed, kept ≥ 5 Pa below the cell; face velocity ≥ 0.4 m/s at the access opening | T |
-| WET-EXH-R02 | Extraction | inline fan ≥ 120 m³/h, brushless with the motor outside the vapour stream, Ø 100 mm duct to outdoors; airflow switch in the hardware safety chain (WET PERMIT) | T |
+| WET-EXH-R02 | Extraction (site interface, ADR-0022) | the buyer's extraction fan or house exhaust delivers ≥ 148 m³/h with ≥ 95 Pa suction at the cell outlet flange (Ø110, downstream of the airflow-switch orifice) plus its own duct losses; motor brushless or induction (no brushes), sealed ≥ IP54 (prototype IP44 accepted by the owner), at the discharge end; wetted parts resistant to acetone, IPA, PGMEA and iodine/NOx traces; metal duct parts bonded to PE; Ø 100 mm duct to outdoors. Airflow switch in the hardware safety chain (WET PERMIT), 30 s purge and LEL limits stay in the cell (ICD-07 §7.1). Was: "inline fan ≥ 120 m³/h, brushless with the motor outside the vapour stream" (owner decision 40) | T, A |
 | WET-EXH-R03 | Containment | PP or welded-PP tray ≥ 110 % of all liquid stored in the cell; 2 leak sensors | I, T |
 | WET-EXH-R04 | Waste | segregated waste bottles (iodide etch, Cr etch, solvent), level sensing, labelled per SDS | I |
 | WET-EXH-R05 | Make-up air | the wet sub-enclosure draws its make-up air from the room through its own filtered grille on the wet side panel, not from the HEPA FFU (owner decision 2026-12-13); grille sized for ≥ the extraction flow | T |
 | WET-EXH-R06 | Vapour | with extraction running, solvent vapour in the exhaust ≤ 25 % LEL at the worst-case evaporation rate (acetone 18.6 % LEL, PR #4 calc §3) | A, T |
-| WET-EXH-R07 | Arm-side wall | the sub-enclosure wall facing the arm at x ≤ 300 and ≤ 400 mm above the deck for y 550–850, with the arm access opening in it (ICD-01 §1.3, ICD-10 §10.5) | I |
+| WET-EXH-R07 | Arm-side wall | the sub-enclosure wall facing the arm at **x ≤ 285** (was x ≤ 300, tightened, v1.2 row 35) and ≤ 400 mm above the deck for y 550–850, with the arm access opening in it; the shutter mechanism within x 285–304, ≤ 312 mm above the deck; arm ≥ 20 mm from both along the CTS-SPN hand-off path (ICD-01 §1.3, ICD-10 §10.5) | I, A |
 <!-- /unit:WET-EXH -->
 
 ### 6.6 Cure station (CUR)
@@ -682,8 +706,19 @@ Folder `platform/frame-enclosure/`. Plane epic MCORE-8.
 | FRM-ENC-R04 | Environment | 3 temperature + 1 humidity sensors logged; alarm if precision zone > ±0.5 °C | T |
 | FRM-ENC-R05 | Light | amber LED strip lighting, dimmable | I |
 | FRM-ENC-R06 | Service | every station reachable with doors open; panels removable without tools in ≤ 2 min | D |
+| FRM-ENC-R07 | Protrusions (gap G-01) | nothing of the cell (enclosure, skirt, handles, hinges, switches, FFU) beyond the 1000 × 850 mm footprint or above 1100 mm, with the deck at its nominal height **and** with the feet fully up (+10 mm, FRM-BAS C2), except the declared items: the WET-EXH Ø110 exhaust spigot and duct and its Ø50 cabinet branch (ICD-10 §10.4), the WET-EXH-R17 aqueous lines, and the mains/air/data entries at the right side panel (ICD-07). Door swing is not a protrusion, but its swept area is declared for the install guide | I |
 | FRM-ENC-R08 | Thermal partition | partition between the PRS zone and the CUR hotplate, the PSUs and the PC, sized by a heat-load analysis so the precision zone meets SYS-013 (side-to-side change at the fine stage ≤ 0.89 K / 10 min, PRS-FST calcs §F; ICD-10 §10.7) | A, T |
 | FRM-ENC-R09 | Noise | SYS-023 ≤ 60 dBA at 1 m during processing: dBA allocated to the FFU, the extraction fan and the vacuum pump (under-deck zone x 345–485, y 600–800, FRM-BAS-R15/R16); under-deck skirt or lining if needed (ICD-10 §10.6); sound-level test at M3 | A, T |
+| FRM-ENC-R10 | Arm clearance | with the real enclosure parts (cage, panels, roof, FFU, hood, door hardware, sensors, lights) in the ARM-INT pose study: arm links and tool ≥ 30 mm from the enclosure inner faces and roof and ≥ 20 mm from every other enclosure part, along every hand-off path (approach, hand-off, release, retreat; 2–4 mm steps, continuous IK), for every target in ARM-INT `scene.py` with the station designs on main. Roof inner face ≥ 686 mm above the deck over the arm working volume (ICD-10 §10.1) and ≥ the ARM-INT allocation of 794 mm wherever the arm reaches (ARM-INT-R02 note) | A |
+| FRM-ENC-R11 | Mass | enclosure (cage, panels, doors, FFU, hardware, sensors, lights, skirt, film) ≤ **26.0 kg** (Project Manager decision Q1, 2026-12-14, cell 166.5 ≤ 170 kg; was 23.8 kg, the high value of the cell mass roll-up (`00-program/requirements/calcs/mass_rollup.md`, SYS-024 = 170 kg, ADR-0017); FFU ≤ 3.5 kg (ADR-0017 design-to-mass cap) | A, I |
+| FRM-ENC-R12 | Fragment barrier (SAF-HAZ M-06) | every panel in a direct line from a spinning chuck (CTS-SPN, WET-BNC) to the operator side (front, wet side) is ≥ 4 mm solid polycarbonate and stops a wafer fragment thrown at the maximum spin speed with a factor ≥ 2 on energy (second barrier behind the bowl and locked lid, SF-04) | A |
+| FRM-ENC-R13 | Flammability (SAF-HAZ F-03) | panels and partition parts have a UL 94 rating at their actual wall thickness (two-wall included) of HB or better; no heater surface within 30 mm of a panel (DR-06); metal (non-combustible) parts over the hotplate; IEC/UL 61010-1 clause 9 mapping in design.md | I, A |
+| FRM-ENC-R14 | Strength (IEC/UL 61010-1 cl. 8) | panels, doors and their fixings withstand the clause 8.2.1 static test (30 N, Ø12 mm rod) and the clause 8.2.2 impact (5 J) without opening a gap ≥ the test finger or losing guard function; guard-locking holding force ≥ 1000 N (EN ISO 14119 hinged guard) and ≥ 2 × the arm's push force; roof members carry the FFU with ≤ 1 mm sag | A, T |
+| FRM-ENC-R15 | Safety-function timing | door opening is detected and signalled to the ELC-PWR MAIN relay within the SAF-HAZ allocation (switch ≤ 30 ms of the 100 ms SF-02/SF-03 budget), **or** the door stays locked until every hazard it guards is already off (the allocation then does not apply to that door); guard-lock release only on the hardware "arm power off" state **and** with the MAIN motion and heater rails off (SF-11, ADR-0019; Project Manager decision Q2 on the FRM-ENC design, v1.2 row 42); manual emergency release from inside is not needed (no whole-body access) but an auxiliary release with a tool exists on every locked door | T, A |
+| FRM-ENC-R16 | Wet interfaces (WET-EXH allocations, ICD-10 §10.4/10.5) | a flat sealing face at **x = 40** around y 552–808, z deck…deck + 400 for the WET-EXH collar gasket; the 200 × 180 mm make-up grille (y 580–780, z 200–380 above the deck, 50 % free, ISO coarse pad holder) on the wet side; Ø112 hole at (y 730, bench z 271) for the Ø110 spigot; 2 × Ø22 bulkhead holes at (y 600 / 630, deck + 40) (WET-EXH-R17); skirt opening for the chemical cabinet door x = 25, y 564–801, bench z 2–121 and a Ø52 hole at (y 780, bench z 100); the FFU can be commanded to high during a WET hand-off (≤ 20 s) | I |
+| FRM-ENC-R17 | Electrical | everything on the enclosure is ≤ 24 V DC (DR-10): FFU fans, lights, sensors, door switches; every conductive cage part and every door bonded to PE with ≤ 0.1 Ω (IEC 61010-1 6.5.2; SAF-HAZ E-02, ET-01); FFU speed, lights and sensors on ELC-IOB (ICD-06, ICD-09) | T, I |
+| FRM-ENC-R18 | Air-balance robustness | the FFU closed loop holds +2–5 Pa at the set point with the cell leakage up to 2 × the design estimate and the WET shutter closed; with the shutter open (WET hand-off) the cell does not fall below −1 Pa for more than the hand-off time (R03; risk R14) | A, T |
+| FRM-ENC-R19 | Cost | the enclosure BOM is stated against the plan.md section 9 "Frame + enclosure" allocation ($900–1600, shared with FRM-BAS) and any overrun is flagged to the owner before ordering | A |
 <!-- /unit:FRM-ENC -->
 
 ### 7.2 Electronics (ELC)
@@ -695,8 +730,8 @@ JLCPCB (basic/extended parts preferred), each with a bring-up test plan.
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
 | ELC-PWR-R01 | Inlet | IEC C20 (16 A) inlet, fused, switched, EMI filter, PE bonded to frame and deck (1.5 kW at 100 VAC ≈ 15.8 A > C14's 10 A, calc D3) | I, T |
-| ELC-PWR-R02 | Rails | 24 V / 600 W (motion, arm), 24 V / 500 W (heaters: CUR-HOT 250 W + 250 W reserve; one hotplate since ADR-0021), 12 V / 100 W (fans, valves), 5 V / 50 W (logic); sum 1250 W DC | T |
-| ELC-PWR-R03 | Safety relay | dual-channel safety relay: e-stop (front) + door switches + heat/smoke detector (SAF-HAZ SF-13) → removes motor and heater power (STO-like), manual reset; arm power on a delayed (Cat 1) output after a controlled stop; front-door guard locking released only with the arm parked and its power off; development-mode key switch (ADR-0019) inhibits WET PERMIT; second WET PERMIT output: extraction airflow proven + e-stop/doors OK → enables the wet valve rail and closes the pressure-pot vent (normally-open vent) | T |
+| ELC-PWR-R02 | Rails | 24 V / 600 W (motion, arm), 24 V / 500 W (heaters: CUR-HOT 250 W + 250 W reserve; one hotplate since ADR-0021), 12 V / 100 W (fans, cell PC), 5 V / 50 W (logic); sum 1250 W DC; the valves and the WET valve rail are **24 V** from the control PSU (ICD-09 §9.1, v1.2 row 42) | T |
+| ELC-PWR-R03 | Safety relay | dual-channel safety relay: e-stop (front) + door switches + heat/smoke detector (SAF-HAZ SF-13) → removes motor and heater power (STO-like), manual reset; arm power on a delayed (Cat 1) output after a controlled stop; front-door guard locking released only with the arm parked and its power off and the MAIN motion and heater rails off (SF-11, v1.2 row 42); enabling-device release runs a Cat 1 arm stop (no brakes); development-mode key switch (ADR-0019) inhibits WET PERMIT; second WET PERMIT output: extraction airflow proven + e-stop/doors OK → enables the wet valve rail and closes the pressure-pot vent (normally-open vent) | T |
 | ELC-PWR-R04 | Response | power removed ≤ 100 ms after door open or e-stop | T |
 | ELC-PWR-R05 | Status | safety state readable by IOB and orchestrator | T |
 | ELC-PWR-R06 | Power budget | documented peak AC input ≤ 1.5 kW (SYS-018) including AC loads (vacuum pump, FFU, fan, PC; no compressor on the cell, ADR-0017; calc D3: plausible peak 1156 W, margin 344 W); one hotplate since ADR-0021 (CUR-HOT ≤ 250 W; plausible peak 878 W, ADR-0021 H6); mean draw ≤ 1.44 kW (80 % of a 15 A / 120 V branch) | A, T |
@@ -725,6 +760,8 @@ JLCPCB (basic/extended parts preferred), each with a bring-up test plan.
 | ELC-IOB-R05 | Inputs | doors, leak, level, airflow, tool presence (16 × 24 V isolated digital) | T |
 | ELC-IOB-R06 | Bus | RS-485 to feeders, I²C/SPI expansion, USB-CDC to PC | T |
 | ELC-IOB-R07 | Analog output | 1 DC analog output (no PWM, DR-11) for the PRS-OPT microscope LED driver DIM input (Mean Well LDD-1000HS on 24 V), referenced to the LDD −Vin, range per the LDD-H datasheet (≈ 0–6 V, UNVERIFIED); LED current 0–1.0 A, operating point 0.30 A held constant (PRS-OPT-R13); ICD-06 §6.3 `led/scope/current_a`; 24 V ≤ 0.5 A for the LDD from the station I/O side | T |
+| ELC-IOB-R08 | Safety-chain I/O | 24 V isolated inputs (≤ 10 mA): ARM STOP (24 V = run, 1 ms filter, ≤ 20 ms to the arm driver), `main_ok`, `wet_permit`, `arm_power`, `heat_ok`, enclosure thermostat 55 °C, on top of the ICD-09 §9.6 contacts and the 3 FAULT returns (≥ 25 isolated inputs in total, ICD-09 09-3); outputs: ARM OFF request (24 V = keep the arm on, to safety-controller input I19), guard-unlock relay contact (lock supply passes K5A/K5B NC first), CUR-HOT heater SSR drive (24 V, ≤ 20 mA PWM); mating connectors to ELC-PWR Phoenix MC 1.5/10-ST-3.81 × 2 (v1.2 row 41) | T |
+| ELC-IOB-R09 | Station I/O expansion | an expansion board on the I²C/SPI header (R06) carries what the M2/M3 designs added beyond R04/R05 (G-17): valve outputs V20 (CTS lid), V21 (CUR lid), V22 (WET shutter, unswitched 24 V); CTS lid-lock output with a **hardware zero-speed AND** (tach zero and ESC disabled), CTS lid/level/bolt inputs; CUR 2 × 24 V blower outputs (≈ 6 W each) and 2 lid reed inputs; WET `shutter_open`, `shutter_closed`, levels OX/IOD/SOL/AQ, `fan_run` relay output; 2 × SDP810 Δp on I²C (WET-EXH, FRM-ENC FFU loop) and the FFU fan PWM; final map in ICD-07 §7.5 and ICD-06 §6.3 (v1.2 row 41) | T |
 <!-- /unit:ELC-IOB -->
 
 <!-- unit:ELC-TMB -->
@@ -783,6 +820,10 @@ OpenCV; SQLite. Each device has a simulator so software agents can work without 
 | SW-ORC-R06 | API | REST + WebSocket used by SW-UI and scripts | T |
 | SW-ORC-R07 | Tests | ≥ 80 % line coverage, full TV-1 run in simulation in CI | T |
 | SW-ORC-R08 | Docking | ICD-02 §2.9 rules at the PRS dock: latched descent ≤ 2 mm/s over the last 2 mm, unlatch only on SEATED, abort on NOT SEATED after 1 s, tool rails on only on SEATED, WP check after every docking, PRS wafer hand-off only on EMPTY with no tool ID | T |
+| SW-ORC-R09 | Scribe tiles | after each coarse-stage tile move (`B G1 …` / `B M53`) read back the coarse encoder and add (target − actual) to every board-A XY of that tile, so the seam offset meets SW-CAM-R07 (≤ 1.0 µm 3σ: 0.82 µm with it, 1.02 µm without; SW-CAM calcs C) | T |
+| SW-ORC-R10 | One hotplate | sequence the one CUR-HOT plate so that the soft bake of wafer N+1 runs before the cure of wafer N (cure → soft bake 11.4 min, soft bake → cure 2.9 min, CUR-HOT calcs T6); keep the arm out of the CUR zone while the air supply S2 is low (the open lid can fall closed); hotplate setpoints = recipe temperature + the PRC-RCP-R07 offset | T |
+| SW-ORC-R11 | WET hand-off | FFU to high → open the WET shutter → wait for `shutter_open` → hand-off → shutter closed → FFU back, all ≤ 20 s; no dispense with the shutter open; daily fan-off proof test (10 s) of the airflow switch at start-up (WET-EXH design §10) | T |
+| SW-ORC-R12 | Coat flow | re-prealign the wafer at WIO-PAL after the CUR-HOT soft bake (spin chucks return it within ±15° only); no PRS fine step while the coater spins above 1000 rpm (CTS-SPN review Q2, Q5) | T |
 <!-- /unit:SW-ORC -->
 
 <!-- unit:SW-VIS -->
@@ -830,6 +871,7 @@ Folder `platform/process/`. Plane epic MCORE-12.
 | PRC-RCP-R04 | Strip/clean | residue-free strip verified at 50× | T |
 | PRC-RCP-R05 | Dispense/cure | dot size vs time/pressure; cured joint resistance ≤ 0.1 Ω (0402) and shear ≥ 5 N | T |
 | PRC-RCP-R06 | Freeze | each recipe versioned, with DOE data and SPC limits, signed by the owner | I |
+| PRC-RCP-R07 | Hotplate offsets | bake and cure recipes set the CUR-HOT plate setpoint + an offset for the wafer on 0.1 mm proximity pins (model: wafer 2.1 K below the plate at the soft bake, 2.6 K at the cure, 1.3 K spread over Ø100; CUR-HOT calcs), calibrated in 05 with a thermocouple bonded to a scrap wafer (CUR-HOT review Q5) | T |
 <!-- /unit:PRC-RCP -->
 
 <!-- unit:PRC-TVY -->
@@ -1164,8 +1206,9 @@ R11–R33 are in `00-program/risks.md` (PR #1); the three above are the ones tha
 | 37 | M4 "TV-1 built unattended" = **zero touches with an operator present**; **no unattended chemistry before the M5 safety sign-off** (10.2) | **Decided 2026-12-14** (owner, SAF-HAZ design review) |
 | 38 | **One hotplate:** CUR-HOT (rated 200 °C) does the resist soft bake and the epoxy cure; **CTS-HOT is dropped** (one station less, ≈ 3 kg and $60–130 saved; cure → soft-bake cool-down in the cycle; clean step between epoxy and resist). ADR-0021 | **Decided 2026-12-14** (owner, ARM-INT design review Q5, PR #34) |
 | 39 | **ELC-PWR design accepted for the prototype** (≈ $2 705 and 9.48 kg at review; $2 955 and 9.50 kg after the Project Manager's Q3 second SF-13 detector and the CUR-HOT-owned SSR/bimetal): ELC-PWR mass cap 5 → 10 kg (ADR-0017 amendment note 1); section 9 Electronics updated; ELC-PWR listed first for the gate MV cost-down study | **Decided 2026-12-14** (owner, ELC-PWR design review Q1, PR #54, [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)) |
+| 40 | **Wet extraction is site-supplied to an MCore spec** (WET-EXH-R02 becomes a site interface: ≥ 148 m³/h at ≥ 95 Pa at the cell outlet flange, no brushes, ≥ IP54, at the discharge end, chemically resistant, bonded); the airflow switch, WET PERMIT, purge and LEL limits stay in the cell. Prototype fan AC Infinity Cloudline PRO S4 (IP44, plastic not published) accepted as a prototype risk with mitigations (identify the plastic, acetone coupon or 50-cycle inspection, quarterly inspection). ADR-0022 | **Decided 2026-12-14** (owner, WET-EXH design review Q3, PR #50) |
 
-Decisions 11–13, 23, 27 and 34 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016; 34: ADR-0017). Decision 35 (CAD conventions, cell assembly) is recorded in ADR-0018. Decision 36 is recorded in ADR-0019 (it relaxes SYS-016's Cat 0 for the arm only). Decision 38 is recorded in ADR-0021.
+Decisions 11–13, 23, 27 and 34 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016; 34: ADR-0017). Decision 35 (CAD conventions, cell assembly) is recorded in ADR-0018. Decision 40 relaxes WET-EXH-R02 and is recorded in ADR-0022. Decision 36 is recorded in ADR-0019 (it relaxes SYS-016's Cat 0 for the arm only). Decision 38 is recorded in ADR-0021.
 
 ---
 

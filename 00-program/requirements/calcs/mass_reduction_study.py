@@ -73,8 +73,11 @@ DH = 150.0                                      # mm, enclosure-height cut studi
 
 BAS_RES = MR.BAS.read_text()
 DECK_KG = float(re.search(r"\| deck plates \(net of holes\) \| ([\d.]+) \|", BAS_RES).group(1))
-BRK_N, BRK_KG = (lambda m: (int(m.group(1)), float(m.group(2))))(
-    re.search(r"corner brackets \((\d+), UNVERIFIED ([\d.]+) kg ea\)", BAS_RES))
+# Corner brackets: frozen at the study's input (FRM-BAS results.md before its 03-review: "corner brackets (76,
+# UNVERIFIED 0.05 kg ea)"). The 03-review chose FRM-BAS-P07 at 23.0 g ("corner brackets P07 (76 × 23.0 g, ...)"),
+# which is option BAS-2 below done; this study is a closed record (ADR-0017), so its input stays frozen
+# (MCORE-144, https://plane.raybello.com/voltpak/browse/MCORE-144/).
+BRK_N, BRK_KG = 76, 0.05
 FOOT_KG_AT_CAP = float(re.search(r"most loaded foot ≈ \*\*([\d.]+) kg\*\*", BAS_RES).group(1))
 FOOT_SPEC_KG = 100.0                            # FRM-BAS bom FRM-BAS-C13 when the study was made (now ≥ 150 kg)
 FOOT_SHARE = FOOT_KG_AT_CAP / MR.SYS_024_KG     # worst foot / cell mass, FRM-BAS C9 at the current SYS-024 cap
@@ -263,6 +266,11 @@ def main() -> None:
       f"{MR.SYS_024_KG:.0f} kg; FRM-BAS feet uprated to ≥ 150 kg. This study is kept as the record of that decision: it "
       f"is computed against the v1.1 baseline, the {SYS_024_KG:.0f} kg cap and the ≥ {FOOT_SPEC_KG:.0f} kg feet of the "
       "time. The decided roll-up is `mass_rollup.md`.")
+    w("")
+    w("Re-run 2026-12-14 (MCORE-144): the corner-bracket input is frozen at the study's value (76 × 0.05 kg); the other "
+      "inputs are read from the current FRM-BAS results and roll-up, so the figures below differ from the decision-time "
+      "print (baseline 160.6–199.8 kg, scenario (c) 143.0–158.1 kg) by < 1 kg. Every verdict and the decision are "
+      "unchanged.")
     w("")
     w(f"Baseline (mass_rollup.py BASELINE_V11, before ADR-0017): **{b_lo:.1f}–{b_hi:.1f} kg** vs SYS-024 {SYS_024_KG:.0f} kg. Verdicts use the "
       "high column, as in the roll-up.")

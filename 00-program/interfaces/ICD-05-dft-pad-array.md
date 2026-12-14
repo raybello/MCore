@@ -38,7 +38,7 @@
 | Pin-1 mark | an L-shaped metal mark, 100 µm legs, 20 µm wide, 75 µm outside pad 1's outer corner (−X, −Y) |
 | Local fiducials F1, F2 | crosses 100 µm arm length, 20 µm line, centred at Fa + (+1500, −400) µm and Fa + (−1500, +400) µm. They are diagonally opposite so that rotation is measurable. Each lies within one FOV (0.85 × 0.7 mm, PRS-OPT-R02) of the nearest array end. |
 | Why local fiducials | the array (2.25 mm) is wider than the FOV (0.85 mm) (C6). SW-VIS locates F1 and F2 to ≤ 1 µm (SW-VIS-R03) and computes the array pose before touchdown. |
-| Keep-out | 200 µm metal-free square around each fiducial centre |
+| Keep-out | 200 µm **feature-free** square around each fiducial centre: no other copper feature and no other scribing in it. Under isolation routing (ADR-0008) a fiducial is a scribed cross in unbroken metal, so the square is metal with only the cross scribed in it, not metal-free. SW-CAM generates the crosses from these positions (SW-CAM design review Q2, [MCORE-154](https://plane.raybello.com/voltpak/browse/MCORE-154/)) |
 
 ### 5.3 Net-to-pad assignment rules (SW-CAM DRC enforces these)
 | Rule | Assignment |
@@ -48,7 +48,7 @@
 | R3 Kelvin pairs | column n is a force/sense pair: pad n (row A) = force, pad n+8 (row B) = sense. Use it for 4-wire R (ELC-TMB-R02). |
 | R4 Signals | columns 3–7: signals or Kelvin pairs. Single-ended signals use row A first. |
 | R5 Guard | column 8 (pads 8 and 16) are the guard-capable needles (PRS-T2P-R04: guard on 2 lines). For > 10 MΩ isolation tests, the net under test goes on 7 or 15 and the guard on 8/16. |
-| R6 Power trace | every pad carrying supply current connects through a trace ≥ 200 µm wide (SW-CAM-R01 power rule) |
+| R6 Power trace | every pad carrying supply current connects through a trace **≥ 500 µm** wide (plan.md SW-CAM-R01, calc D2: 200 µm gives a 12 % drop at TV-1 current). A neck ≤ 1 mm long, narrower than 500 µm, into a 150 µm DFT pad is allowed when the SW-CAM-R03 drop check passes on that net (SW-CAM `P-NECK` warning; below the R03 limit `P-MIN` error). Was ≥ 200 µm (SW-CAM design review Q3, [MCORE-154](https://plane.raybello.com/voltpak/browse/MCORE-154/)) |
 | R7 Pad map file | SW-CAM exports `dft_map.yaml`: pad → net, role (force/sense/guard), expected test (continuity, isolation, R, Vf, functional) for SW-ORC/ELC-TMB (SW-CAM-R04) |
 
 ### 5.4 Placement on the wafer
@@ -63,7 +63,7 @@
 |---|---|
 | Number / position | 4 crosses at (±24.0, ±24.0) mm in Fw (ICD-03 §3.1), i.e. inside the field corners. Reachable with the 50 mm coarse stroke plus ±3 mm fine stroke. |
 | Shape | cross 200 µm arm length, 20 µm line, plus a vernier pair for overlay readout (SW-VIS-R05, PRC-TVY-R01) |
-| Keep-out | 1.0 × 1.0 mm metal-free square around each, excluded from the usable field |
+| Keep-out | 1.0 × 1.0 mm **feature-free** square around each (no other copper feature or scribing; the cross is scribed in unbroken metal, ADR-0008), excluded from the usable field |
 | Process | scribed in the first pattern step (bare-wafer scan uses the chuck fiducials PRS-CHK-R05 + wafer edge) |
 
 ### 5.6 Touchdown budget (SYS-008)
@@ -88,4 +88,5 @@ therefore be ≤ 40 µm (10 µm margin, proposal). Scrub length is **UNVERIFIED*
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §5.2, §5.5 fiducial keep-outs "metal-free" → "feature-free" (scribed crosses in unbroken metal, ADR-0008); §5.3 R6 power trace 200 → **500 µm** (plan.md SW-CAM-R01), ≤ 1 mm necks into DFT pads when the R03 drop check passes. SW-CAM design review Q2, Q3 (PR #52), [MCORE-154](https://plane.raybello.com/voltpak/browse/MCORE-154/) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-13 | First full draft: geometry, numbering, fiducials, net rules, budget | agent:claude-pgm-req (MCORE-61) |

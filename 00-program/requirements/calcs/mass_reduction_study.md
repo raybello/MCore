@@ -5,18 +5,20 @@ Masses are computed from the stated areas and densities (M-n) or are design-to-m
 
 **Decided 2026-12-14 (owner decision 34, ADR-0017):** scenario (c) adopted and SYS-024 raised to 170 kg; FRM-BAS feet uprated to ≥ 150 kg. This study is kept as the record of that decision: it is computed against the v1.1 baseline, the 130 kg cap and the ≥ 100 kg feet of the time. The decided roll-up is `mass_rollup.md`.
 
-Baseline (mass_rollup.py BASELINE_V11, before ADR-0017): **160.6–199.8 kg** vs SYS-024 130 kg. Verdicts use the high column, as in the roll-up.
+Re-run 2026-12-14 (MCORE-144): the corner-bracket input is frozen at the study's value (76 × 0.05 kg); the other inputs are read from the current FRM-BAS results and roll-up, so the figures below differ from the decision-time print (baseline 160.6–199.8 kg, scenario (c) 143.0–158.1 kg) by < 1 kg. Every verdict and the decision are unchanged.
+
+Baseline (mass_rollup.py BASELINE_V11, before ADR-0017): **159.7–198.9 kg** vs SYS-024 130 kg. Verdicts use the high column, as in the roll-up.
 
 ## Scenarios
 
 | Scenario | Options | Low (kg) | High (kg) | vs 130 kg (high) | Cap if raised (kg) | Foot rating needed, cap/4 × 2 (kg) | Foot rating needed, R04 worst foot × 2 (kg) | Foot spec at the study (kg) |
 |---|---|---|---|---|---|---|---|---|
-| (a) Meet 130 kg | MFR-1, ENC-2, ENC-5, ENC-6, BAS-1, BAS-2, ARM-1, STN-1, WEX-1, ELC-1, ELC-2, UTL-2 | 124.5 | 137.0 | **FAIL** (-7.0) | 145 | 72 | 91 | ≥ 100 → PASS |
-| (b) Keep every requirement | MFR-1, ENC-1, ENC-5, BAS-2, ARM-1, WEX-1, ELC-1, ELC-2 | 155.9 | 175.0 | **FAIL** (-45.0) | 185 | 92 | 116 | ≥ 100 → **FAIL** |
-| (c) Recommended: (b) + panels + compressor off cell | MFR-1, ENC-2, ENC-5, BAS-2, ARM-1, WEX-1, ELC-1, ELC-2, UTL-1 | 143.0 | 158.1 | **FAIL** (-28.1) | 170 | 85 | 106 | ≥ 100 → **FAIL** |
+| (a) Meet 130 kg | MFR-1, ENC-2, ENC-5, ENC-6, BAS-1, BAS-2, ARM-1, STN-1, WEX-1, ELC-1, ELC-2, UTL-2 | 123.6 | 136.1 | **FAIL** (-6.1) | 145 | 72 | 91 | ≥ 100 → PASS |
+| (b) Keep every requirement | MFR-1, ENC-1, ENC-5, BAS-2, ARM-1, WEX-1, ELC-1, ELC-2 | 155.0 | 174.1 | **FAIL** (-44.1) | 185 | 92 | 116 | ≥ 100 → **FAIL** |
+| (c) Recommended: (b) + panels + compressor off cell | MFR-1, ENC-2, ENC-5, BAS-2, ARM-1, WEX-1, ELC-1, ELC-2, UTL-1 | 142.1 | 157.2 | **FAIL** (-27.2) | 170 | 85 | 106 | ≥ 100 → **FAIL** |
 
-* Cap if raised = high total + 5 % growth margin, rounded up to 5 kg. Foot rating: FRM-BAS-R04 asks for factor ≥ 2 on the cell mass. FRM-BAS C9 finds the worst foot carries 53.1 kg at 170 kg (31.2 % of the cell), more than the uniform 25 %; the column 'R04 worst foot × 2' uses that share. The spec when the study was made was ≥ 100 kg static per foot (FRM-BAS bom FRM-BAS-C13, UNVERIFIED part), enough for a cap up to 160 kg.
-* (a) reaches 124.5–137.0 kg: even with every option, including tighter allocations for six stations that have no design and the utility pack moved off the cell, the high column is 7.0 kg over; it meets 130 kg only on the low column. It changes FRM-ENC-R01, FRM-BAS-R02 (a passed design), ICD-01 §1.3, ICD-07 and the SYS-024 cell boundary, and ENC-6 depends on an arm envelope nobody has sized.
+* Cap if raised = high total + 5 % growth margin, rounded up to 5 kg. Foot rating: FRM-BAS-R04 asks for factor ≥ 2 on the cell mass. FRM-BAS C9 finds the worst foot carries 53.2 kg at 170 kg (31.3 % of the cell), more than the uniform 25 %; the column 'R04 worst foot × 2' uses that share. The spec when the study was made was ≥ 100 kg static per foot (FRM-BAS bom FRM-BAS-C13, UNVERIFIED part), enough for a cap up to 160 kg.
+* (a) reaches 123.6–136.1 kg: even with every option, including tighter allocations for six stations that have no design and the utility pack moved off the cell, the high column is 6.1 kg over; it meets 130 kg only on the low column. It changes FRM-ENC-R01, FRM-BAS-R02 (a passed design), ICD-01 §1.3, ICD-07 and the SYS-024 cell boundary, and ENC-6 depends on an arm envelope nobody has sized.
 
 ## Options
 
@@ -45,9 +47,9 @@ Saved = roll-up baseline minus the baseline with this option alone (ENC-6: on to
 
 | Unit | Item | Baseline | (a) | (b) | (c) |
 |---|---|---|---|---|---|
-| FRM-BAS | frame, deck plates, arm pedestal, feet, brackets, fasteners | 33.10 | **27.89** | **31.20** | **31.20** |
+| FRM-BAS | frame, deck plates, arm pedestal, feet, brackets, fasteners | 32.20 | **26.99** | **30.30** | **30.30** |
 | PRS-MFR | granite, bridge (taller columns), isolation tray, kinematic seats | 26.67 | **24.97** | **24.97** | **24.97** |
-| PRS-CXY | made parts (base, cross, top plates, holders, brackets, stops, chain brackets) | 1.23 | 1.23 | 1.23 | 1.23 |
+| PRS-CXY | made parts (base, cross, top plates, holders, brackets, stops, chain brackets) | 1.24 | 1.24 | 1.24 | 1.24 |
 | PRS-FST | fine stage (3 × NEMA 17, base frame, arms, PCBs) | 1.43 | 1.43 | 1.43 | 1.43 |
 | PRS-OPT | microscope body, objective, tube lens, camera, illuminator | 1.25 | 1.25 | 1.25 | 1.25 |
 | PRS-CXY | 2 × 50 mm ballscrew stages (rated ≥ 4.9 kg) + cables, drag chains, encoder boards, fasteners | 1.22 | 1.22 | 1.22 | 1.22 |
@@ -76,7 +78,7 @@ Saved = roll-up baseline minus the baseline with this option alone (ENC-6: on to
 | ELC-TMB | test and measurement board + relay matrix | 0.40 | 0.40 | 0.40 | 0.40 |
 | Utilities (ICD-07, under deck) | vacuum pump, compressor, regulator/filter/dryer, 1 L buffer, manifolds, valves | 13.00 | **1.00** | 13.00 | **6.00** |
 | Cell wiring | cables, tubing, fittings, cable ducts across the cell | 5.00 | 5.00 | 5.00 | 5.00 |
-| **Total** | | **199.8** | **137.0** | **175.0** | **158.1** |
+| **Total** | | **198.9** | **136.1** | **174.1** | **157.2** |
 
 Bold = changed by the scenario.
 
@@ -89,7 +91,7 @@ Bold = changed by the scenario.
 
 ## Recommendation
 
-Scenario **(c)**: 143.0–158.1 kg. It keeps every station allocation and passed design, changes only FRM-ENC-R01 (panel construction) and the compressor location (ICD-07, ADR), and both of those also help elsewhere (cheaper panels; no compressor vibration under the granite for SYS-014). (a) does not reach 130 kg on the high column even when it cuts allocations for unbuilt stations and moves utilities off the bench, so holding 130 kg would turn into a standing failure, not a design target.
+Scenario **(c)**: 142.1–157.2 kg. It keeps every station allocation and passed design, changes only FRM-ENC-R01 (panel construction) and the compressor location (ICD-07, ADR), and both of those also help elsewhere (cheaper panels; no compressor vibration under the granite for SYS-014). (a) does not reach 130 kg on the high column even when it cuts allocations for unbuilt stations and moves utilities off the bench, so holding 130 kg would turn into a standing failure, not a design target.
 
 Owner decision (decided 2026-12-14, ADR-0017: scenario (c), 170 kg, feet ≥ 150 kg): raise SYS-024 to **170 kg** (high + 5 %), or to 185 kg if the compressor stays on the cell (b). With 170 kg the feet need ≥ 106 kg static each under R04 (worst foot × 2); the ≥ 100 kg feet specified by FRM-BAS must be uprated. FRM-BAS C4b/C9 were re-run at the new cap (FRM-BAS 02-design/calcs/results.md).
 
