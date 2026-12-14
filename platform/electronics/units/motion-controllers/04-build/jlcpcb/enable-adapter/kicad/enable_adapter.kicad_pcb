@@ -4824,7 +4824,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "330"
 			(at -134.945 -32.245 0)
 			(layer "F.Fab")
 			(uuid "b5b82a36-d204-4dbb-b8fb-c99b03e94a77")
@@ -4869,7 +4869,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17513"
+		(property "LCSC" "C17630"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -4882,7 +4882,7 @@
 				)
 			)
 		)
-		(property "MPN" "0805W8F1001T5E"
+		(property "MPN" "0805W8F3300T5E"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -6541,7 +6541,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "4.7k"
 			(at 135.655 2.415 180)
 			(layer "F.Fab")
 			(uuid "841e041c-5a36-45a4-8845-6e6526b9f33b")
@@ -6586,7 +6586,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C149504"
+		(property "LCSC" "C17673"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -6599,7 +6599,7 @@
 				)
 			)
 		)
-		(property "MPN" "0805W8F1003T5E"
+		(property "MPN" "0805W8F4701T5E"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")

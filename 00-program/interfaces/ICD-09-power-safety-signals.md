@@ -32,7 +32,7 @@ All signals outside the power enclosure are ≤ 24 V DC (DR-10). Rail sizes: ELC
 | Board input protection | 2 A PTC, TVS (SMBJ28A class), reverse-polarity FET on each board | ELC-MCB revb_power_io §1 |
 | Switching | removed by MAIN (K1/K2) ≤ 100 ms after e-stop, door open, SF-13 (SYS-016, ELC-PWR-R04); Cat 0 | ELC-PWR-R03, R04 |
 | Tool port | +24 V on ICD-02 §2.4 pin 1 is taken from this rail, ≤ 1.0 A, fused on the source board; switched on only on SEATED | ICD-02 §2.4, §2.9 |
-| Rev A | Rev A boards take 12 V / 6 V from a 24 V → 12 V and 24 V → 6 V conversion behind the safety relay, and the enable adapter of [MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/) | ELC-MCB requirements (dependencies) |
+| Rev A | Rev A boards take 12 V / 6 V from a 24 V → 12 V and 24 V → 6 V conversion behind the safety relay. SAFETY-OK (§9.3) and FAULT (§9.4) reach a Rev A board through the **EA rev A safety enable adapter** ([MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)), a Pico 2 interposer: `platform/electronics/units/motion-controllers/04-build/jlcpcb/enable-adapter/` (README, design-notes) | ELC-MCB requirements (dependencies); EA design-notes §1 |
 | Connector | 2-pin power on the MCB tray; part TBD-ELC-PWR | TBD-ELC-PWR |
 
 ## 9.3 SAFETY-OK signal (ELC-PWR → MCB-A, MCB-B; second, faster channel)
@@ -40,8 +40,8 @@ All signals outside the power enclosure are ≤ 24 V DC (DR-10). Rail sizes: ELC
 |---|---|---|
 | Meaning | **24 V high = motion allowed**; 0 V or open = stop | ELC-MCB revb_power_io §2 |
 | Source | a safety-relay output contact of MAIN, switched with K1/K2, fed from the unswitched 24 V | TBD-ELC-PWR |
-| Load | **≥ 5 mA sink capability per board** (opto I_F = (24 − 1.2) V / 4.7 kΩ = 4.9 mA); source sized for ≥ 4 consumers (MCB-A, MCB-B, spare × 2) | ELC-MCB revb_power_io §2 |
-| Effect on the board | opto output AND firmware MotorEN → TB6612 STBY; removing 24 V forces STBY low in hardware within **≈ 20 µs** (PC817 t_off ≈ 18 µs typ, UNVERIFIED) | ELC-MCB revb_power_io §2; FW-MOT-R05 |
+| Load | **≤ 8 mA per consumer** over 20–28 V (Rev B opto I_F = (24 − 1.2) V / 4.7 kΩ = 4.9 mA nominal; Rev A adapter 5.0–7.6 mA incl. its status LED); source sized for **≥ 32 mA** = 4 consumers × 8 mA (MCB-A, MCB-B, spare × 2) | ELC-MCB revb_power_io §2; EA design-notes §3.1 |
+| Effect on the board | opto output AND firmware MotorEN → TB6612 STBY; removing 24 V forces STBY low in hardware within **Rev A adapter ≤ 100 µs** (≈ 92 µs calc at 70 °C, bench test T-EA-03) and **Rev B ≈ 20 µs** (PC817 t_off ≈ 18 µs typ, UNVERIFIED) | ELC-MCB revb_power_io §2; EA design-notes §3.3; FW-MOT-R05 |
 | Readback | opto output also to a GPIO; firmware reports "safety stop" over ICD-06 | ELC-MCB revb_power_io §2 |
 | Connector | 2-pin on the MCB safety I/O connector, reverse-polarity protected | ELC-MCB revb_power_io §2 |
 
@@ -50,7 +50,7 @@ All signals outside the power enclosure are ≤ 24 V DC (DR-10). Rail sizes: ELC
 |---|---|---|
 | Form | opto-isolated **open collector**, **closed = healthy** (unpowered or hung board reads as fault) | ELC-MCB revb_power_io §3 |
 | Rating | ≤ **30 V**, ≤ **10 mA** sink | ELC-MCB revb_power_io §3 |
-| Consumer | one ELC-IOB 24 V isolated digital input per board (ELC-IOB-R05), with the IOB's pull-up to 24 V | ELC-IOB-R05 |
+| Consumer | one ELC-IOB 24 V isolated digital input per board (ELC-IOB-R05), with the IOB's pull-up to 24 V; **input "on" current ≤ 2 mA** (the Rev A adapter sinks ≥ 2.57 mA at end of life with 330 Ω and GPIO27 at 12 mA drive) | ELC-IOB-R05; EA design-notes §3.5 |
 | Asserted on | encoder loss/CRC, following error, over-temperature, VM undervoltage (ICD-06 fault 50), watchdog reset, PGOOD low | ELC-MCB revb_power_io §3, §6 |
 | Action | IOB reports it to SW-ORC (ICD-06 safety-state message); not a safety function by itself (the hardware chain acts on its own inputs) | SAF-HAZ interlocks §1 |
 
@@ -114,8 +114,10 @@ enables the WET valve rail and closes the normally-open pressure-pot vent; its l
 | 09-3 | ELC-IOB isolated input count: 16 (R05) vs ≥ 19 needed by §9.4 + §9.6 | ELC-IOB |
 | 09-4 | Heat/smoke detector part and rating | FRM-ENC, ELC-PWR |
 | 09-5 | Safety-relay part (dual channel, delayed output for K5, manual reset) and PL d evidence | ELC-PWR, SAF-HAZ |
+| 09-6 | SAFETY-OK source ≥ 32 mA (§9.3) and FAULT input "on" current ≤ 2 mA (§9.4) to be confirmed by the ELC-PWR and ELC-IOB designs; the ≤ 2 mA is allocated to ELC-IOB-R05 | ELC-PWR, ELC-IOB |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §9.2 Rev A row → EA rev A adapter; §9.3 load ≤ 8 mA per consumer, source ≥ 32 mA, STBY effect Rev A ≤ 100 µs / Rev B ≈ 20 µs; §9.4 consumer "on" current ≤ 2 mA (ELC-IOB-R05); open item 09-6. From the EA rev A design review (PR #43, [MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)) | agent:claude-elc-mcb ([MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)) |
 | 2026-12-14 | First draft from ELC-MCB revb_power_io (PR #33, [MCORE-124](https://plane.raybello.com/voltpak/browse/MCORE-124/)), SAF-HAZ interlocks (PR #37), ADR-0019 and ARM-INT design §6 (PR #34, PM decision Q6) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

@@ -6,9 +6,9 @@ Plane: [MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/) (ELC-MC
 
 | J1 pin | Signal | From / to | Level (ICD-09) | Wire | Colour (IEC 60204-1 §13.2.4) |
 |---|---|---|---|---|---|
-| 1 | SAFETY_OK+ | ELC-PWR safety-relay output contact (MAIN), SAFETY-OK feed | 24 V nominal, 20–28 V; 5.0–7.6 mA per board (design-notes Q3) | AWG 24, UL1007 stranded, 300 V | orange (interlock circuit fed from another unit) |
+| 1 | SAFETY_OK+ | ELC-PWR safety-relay output contact (MAIN), SAFETY-OK feed | 24 V nominal, 20–28 V; 5.0–7.6 mA per board (≤ 8 mA per consumer, ICD-09 §9.3) | AWG 24, UL1007 stranded, 300 V | orange (interlock circuit fed from another unit) |
 | 2 | SAFETY_OK− | ELC-PWR 24 V return (0 V) | 0 V | AWG 24 | orange/white |
-| 3 | FAULT_C | ELC-IOB isolated input, high side (IOB pull-up to 24 V) | ≤ 30 V, ≤ 10 mA, closed = healthy (§9.4) | AWG 24 | violet |
+| 3 | FAULT_C | ELC-IOB isolated input, high side (IOB pull-up to 24 V) | ≤ 30 V, ≤ 10 mA, closed = healthy; adapter sinks ≥ 2.5 mA at end of life, IOB input "on" ≤ 2 mA (§9.4) | AWG 24 | violet |
 | 4 | FAULT_E | ELC-IOB isolated input, return | — | AWG 24 | violet/white |
 
 Run pins 1+2 as one twisted pair and pins 3+4 as another (one 4-core cable or 2 twisted pairs). Both pairs end in the

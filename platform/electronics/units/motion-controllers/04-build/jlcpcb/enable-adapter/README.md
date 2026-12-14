@@ -3,9 +3,8 @@
 Plane: [MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/) (ELC-MCB) · unit [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/) (ELC-MCB, build)
 Route: JLCPCB 2-layer + economic SMT assembly (PRD D2) · Quantity 5 (PRD D3)
 
-**Status: design complete, in review.** ERC 0 errors / 0 warnings, DRC 0 errors (JLC rules), netlist and schematic
-parity clean, 0 mm³ interference on the v4 board. Not ordered: the owner places the order after the Project Manager's
-review. Bench tests T-EA-01…07 follow delivery.
+**Status: reviewed, decisions applied, ready to order.** ERC 0 errors / 0 warnings, DRC 0 errors (JLC rules), netlist and schematic
+parity clean, 0 mm³ interference on the v4 board. Not ordered: the owner places the order (JLC files in `fab/`). Bench tests T-EA-01…07 follow delivery.
 
 ## Summary
 A small interposer between the Raspberry Pi Pico 2 and the v4 control board's Pico footprint (A1).
@@ -44,7 +43,7 @@ STBY pin (design-notes §1).
 | Reports | [reports/erc.rpt](reports/erc.rpt), [reports/drc.rpt](reports/drc.rpt) |
 | JLC files | [fab/enable_adapter_gerbers.zip](fab/enable_adapter_gerbers.zip), [fab/enable_adapter_bom_jlc.csv](fab/enable_adapter_bom_jlc.csv), [fab/enable_adapter_cpl_jlc.csv](fab/enable_adapter_cpl_jlc.csv) |
 | Full BOM incl. hand-soldered parts | [fab/enable_adapter_bom_full.csv](fab/enable_adapter_bom_full.csv) |
-| 3D | [cad/enable_adapter.step](cad/enable_adapter.step), [cad/ea_on_v4.step](cad/ea_on_v4.step) |
+| 3D | [cad/enable_adapter.step](cad/enable_adapter.step). `cad/ea_on_v4.step` (adapter + Pico 2 on the v4 board, 28 MB) is not in git (`.gitignore`): `python3 cad/build_ea_on_v4.py` regenerates it and re-runs the fit check |
 | Images | [img/schematic.pdf](img/schematic.pdf), [img/schematic.png](img/schematic.png), [img/pcb_top.png](img/pcb_top.png), [img/pcb_bottom.png](img/pcb_bottom.png), [img/render_top.png](img/render_top.png), [img/render_bottom.png](img/render_bottom.png), [img/ea_on_v4.png](img/ea_on_v4.png) |
 | Regenerate | `python3 kicad/export_fab.py` (reports, fab, 2D images; kicad-cli 10 + pdftoppm + Pillow); `python3 cad/build_ea_on_v4.py` (STEPs + fit check; CadQuery per `tools/requirements.txt`); renders: `python3 tools/render.py part|assembly <step> --unit EA` |
 
@@ -54,7 +53,7 @@ STBY pin (design-notes §1).
 | PCB, 5 pcs, 2-layer, 30.5 × 58.9 mm | 2–4 | JLC standard price for ≤ 100 × 100 mm |
 | Assembly setup + stencil | 9.50 | economic PCBA $8 setup + $1.50 stencil |
 | Extended-part fee | 3.00 | 1 extended part (U1 SN74LVC1G08DBVR) |
-| SMD parts incl. JLC minimum quantities | 2–3 | `fab/enable_adapter_bom_full.csv` (1-pc tier prices 2026-12-13): $1.53 for 5 sets |
+| SMD parts incl. JLC minimum quantities | 2–3 | `fab/enable_adapter_bom_full.csv` (1-pc tier prices 2026-12-13): $1.52 for 5 sets |
 | Solder joints (39 × 5) | 0.35 | $0.0017 / joint |
 | **JLC subtotal** | **≈ 17–20** | shipping shared with the motion-board order |
 | Owner parts: Pico 2 × 2 needed now (× 5 for all), 4 × 1×20 headers + J1 per board, XH housings/crimps | 12 now (≈ 31 for 5) | Pico 2 $5 list; headers $0.15; B4B-XH-A $0.05; wiring.md |
@@ -62,21 +61,23 @@ STBY pin (design-notes §1).
 Order before 2027-01-15 with the motion-board order (PRD §8). In the JLC CPL preview, check the polarised parts
 U1, U2, U3, D1–D4 (design-notes §6).
 
-## Open questions (details in design-notes §9)
-1. **Q1** RP2350 erratum E9 vs the 100 kΩ GPIO18 pull-down: recommend 4.7 kΩ (one BOM line), or confirm A4 silicon.
-2. **Q2** FAULT output sink current vs the ELC-IOB input type: R9 1 kΩ gives ≥ 0.56 mA at end of life; 330 Ω if the
-   IOB input needs more.
-3. **Q3** SAFETY-OK source must supply ≤ 8 mA per board (ICD-09 §9.3 says 4.9 mA nominal), cross-unit with ELC-PWR.
-4. **Q4** R8 DNP fallback (4.7 kΩ) if bench t_off > 100 µs; changes the EA-R03 pull-down value.
-5. **Q5** Pico shifted 2.54 mm from the v4 A1 position (by design); confirm the USB cable route in the tray.
-6. **Q6** U4 (5 V buck) height not modelled upstream; fit checked with a 4 mm envelope.
-7. **Q7** Firmware variant (GPIO27 healthy, GPIO26 readback, plausibility checks): Project Manager follow-up (PRD §9).
+## Review decisions (Project Manager, 2026-12-14; details in design-notes §9, PRD D5)
+| Q | Decision |
+|---|---|
+| Q1 | R6 (GPIO18 pull-down) 100 kΩ → **4.7 kΩ** (C17673, basic): RP2350 erratum E9, Raspberry Pi guidance ≤ 8.2 kΩ; GPIO18 high load 0.70 mA |
+| Q2 | R9 (fault opto LED) 1 kΩ → **330 Ω** (C17630, basic), GPIO27 at 12 mA drive: I_F 4.62–7.04 mA, end-of-life sink ≥ 2.57 mA |
+| Q3 | ICD-09 §9.3: load per consumer ≤ 8 mA, source sized ≥ 32 mA for 4 consumers |
+| Q4 | R8 stays DNP; fit 4.7 kΩ only if bench test T-EA-03 fails |
+| Q5 | Pico shift accepted |
+| Q6 | U4 4 mm envelope accepted; check at first assembly |
+| Q7 | Firmware variant `MCORE_REVA_EA` in FW-MOT ([MCORE-52](https://plane.raybello.com/voltpak/browse/MCORE-52/)) |
 
 ## Deviations from the PRD wording (all inside its limits)
 * Pico on header rows offset by 2.54 mm instead of directly over the v4 pins (safety reason, design-notes §1).
 * TVS SMF28CA (SOD-123FL, 200 W, bidirectional) instead of SMA SMAJ28A: it fits the wing and survives reverse polarity.
 * Opto series resistor split into 3 × 1.5 kΩ 0805 (basic parts, 50 % power derating, tolerates one short).
 * Added D4 (1N4148WS) in the FAULT collector against a reversed loom.
+* R6 4.7 kΩ and R9 330 Ω instead of the PRD's first 100 kΩ / 1 kΩ (review decision, PRD D5).
 * Full title, date and J1 pinout on the bottom silkscreen; the top carries "EA rev A" and the pin-1 marks.
 * Extra files in `kicad/` (plan, expected netlist, export script, DRC rules) and `cad/build_ea_on_v4.py` are the sources
   of the generated outputs.

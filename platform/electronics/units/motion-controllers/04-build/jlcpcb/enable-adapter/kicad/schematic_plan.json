@@ -439,16 +439,16 @@
     {
      "ref": "R6",
      "lib": "ea:R_Small_US",
-     "value": "100k",
+     "value": "4.7k",
      "at": [
       -24,
       6
      ],
      "rot": 0,
      "fp": "Resistor_SMD:R_0805_2012Metric",
-     "mpn": "0805W8F1003T5E",
+     "mpn": "0805W8F4701T5E",
      "fields": {
-      "LCSC": "C149504",
+      "LCSC": "C17673",
       "Manufacturer": "UNI-ROYAL"
      }
     },
@@ -671,16 +671,16 @@
     {
      "ref": "R9",
      "lib": "ea:R_Small_US",
-     "value": "1k",
+     "value": "330",
      "at": [
       -12,
       -2
      ],
      "rot": 90,
      "fp": "Resistor_SMD:R_0805_2012Metric",
-     "mpn": "0805W8F1001T5E",
+     "mpn": "0805W8F3300T5E",
      "fields": {
-      "LCSC": "C17513",
+      "LCSC": "C17630",
       "Manufacturer": "UNI-ROYAL"
      }
     },

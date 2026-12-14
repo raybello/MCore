@@ -17,10 +17,10 @@ same frame, so every adapter pad sits exactly on the v4 point it is quoted at.
  Pico 3V3 ─ U2 transistor ─ SAFETY_OK_LOGIC ─┬─ R5 10 k ─ GND   (R8 DNP footprint in parallel)
                                              ├─ R7 1 k ─ Pico GPIO26 (pin 31, readback)
                                              └─ U1 74LVC1G08 input A
- Pico GPIO18 (pin 24) ─ GPIO18_PRE ─┬─ R6 100 k ─ GND
+ Pico GPIO18 (pin 24) ─ GPIO18_PRE ─┬─ R6 4.7 k ─ GND
                                     └─ U1 input B
  U1 output ─ STBY ─ v4 A1 pin 24 (/MotorEN → STBY of all three TB6612)
- Pico GPIO27 (pin 32) ─ R9 1 k ─ U3 LED ─ GND;  U3 transistor: J1.3 FAULT_C ─ D4 ─ C … E ─ J1.4 FAULT_E (isolated)
+ Pico GPIO27 (pin 32) ─ R9 330 ─ U3 LED ─ GND;  U3 transistor: J1.3 FAULT_C ─ D4 ─ C … E ─ J1.4 FAULT_E (isolated)
  All other Pico pins 1–40 ─ 1:1 ─ v4 A1 pins (GPIO26/GPIO27 do not reach the v4 board)
 ```
 
@@ -46,11 +46,11 @@ carries the gate, the pull-downs and test points TP2–TP5.
 |---|---|---|---|
 | EA-R01 | Pins 1–40 pass 1:1 except pin 24; 8 GND pins tied and stitched | Netlist check against `kicad/expected.net` (`NETLIST MATCHES: 46 nets, 129 pins`); DRC schematic parity 0. Each pass-through pin is a 2.54 mm hop (Pico row ↔ v4 row) on B.Cu. All 8 GND pairs are tied by direct tracks and to GND pours on both layers (solid pad connection). Pins 31/32 stay on the adapter (EA-R06/R07); J3.11/J3.12 are no-connect. | PASS |
 | EA-R02 | STBY = AND(GPIO18, SAFETY_OK_LOGIC), 74LVC1G08 from Pico 3V3, 100 nF at the gate | Schematic: U1 SN74LVC1G08DBVR (SOT-23-5), VCC = Pico pin 36 +3V3, C1 100 nF 0805 next to the VCC pin (1.8 mm, direct track); U1.4 → v4 A1 pin 24 only | PASS |
-| EA-R03 | 100 k pull-down on GPIO18, 10 k on SAFETY_OK_LOGIC, no single fault enables the motors | R6 100 k, R5 10 k. Single-fault table, §4. **See open question Q1** (RP2350 erratum E9 against the 100 k value). | PASS (Q1) |
+| EA-R03 | Pull-down on GPIO18 (4.7 k after review, PRD D5), 10 k on SAFETY_OK_LOGIC, no single fault enables the motors | R6 **4.7 k** (review decision Q1): RP2350 erratum **E9** (A2 stepping, Bank-0 pad with input enabled can latch near 2.2 V against a weak pull-down) and the Raspberry Pi guidance of an external pull-down **≤ 8.2 kΩ** ([RP2350 datasheet, errata RP2350-E9](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)). GPIO18 high load 3.3 V / 4.7 kΩ = **0.70 mA**. R5 10 k. Single-fault table, §4. | PASS |
 | EA-R04 | 20–28 V input, ≥3.5 mA @20 V, ≤8 mA @28 V, R ≤50 % power, CTR end-of-life ≥0.8×3V3 | Calc §3.1: 3.90–5.95 mA; 43 % R power; ≥2.8 V logic high at EOL CTR with 5.9× drive margin | PASS |
 | EA-R05 | Reverse polarity + TVS; −28 V / +30 V continuous | D2 1N4148WS (V_R 100 V) blocks reverse; D1 SMF28CA bidirectional (V_RWM 28 V, V_BR ≥31.1 V) does not conduct at ±30 V. Calc §3.2. | PASS (analysis) |
 | EA-R06 | SAFETY_OK_LOGIC → GPIO26 via 1 k; GPIO26 not passed to v4 | R7 1 k to Pico pin 31; J3.11 (v4 pin 31) unconnected; v4 facts: GPIO26 "not connected" | PASS |
-| EA-R07 | GPIO27 → 1 k → second opto; isolated OC, closed = healthy, ≤30 V ≤10 mA | R9 1 k → U3 LTV-217 (BV_CEO 80 V, I_C max 50 mA) → J1.3/J1.4. Added D4 (reverse-loom protection, §5). **Open question Q2** on IOB input current. | PASS (Q2) |
+| EA-R07 | GPIO27 → 330 Ω (PRD D5) → second opto; isolated OC, closed = healthy, ≤30 V ≤10 mA | R9 **330 Ω** (review decision Q2) → U3 LTV-217 (BV_CEO 80 V, I_C max 50 mA) → J1.3/J1.4. Calc §3.5: GPIO27 at 12 mA drive, I_F 4.62–7.04 mA, end-of-life sink **≥ 2.57 mA ≥ 2.5 mA**, covering the ICD-09 §9.4 consumer "on" current ≤ 2 mA. Added D4 (reverse-loom protection, §5). | PASS |
 | EA-R08 | SAFETY-OK fall → STBY low ≤100 µs worst case | Calc §3.3: ≈ 92 µs at 70 °C from datasheet typical curves (thin margin). Bench test T-EA-03; R8 DNP footprint (4.7 k) gives ≈ 40 µs if needed. | PASS (analysis, bench test pending) |
 | EA-R09 | Optional green status LED on 24 V side, must not keep the opto on | **Fitted.** D3 + R4 15 k in their own branch after D2, in parallel with the opto LED string. A shorted D3 only raises the branch current to ≤1.8 mA and cannot supply U2 when 24 V is absent; it adds no part to the safety path. | PASS |
 | EA-R10 | Test points: 24 V in, SAFETY_OK_LOGIC, STBY, GPIO18 pre-gate, GND | TP1 24V_IN, TP6 0V_24 (24 V return), TP2 SOK_LOGIC, TP3 STBY, TP4 GPIO18, TP5 GND. All on exposed copper (wing and top strip), not under the Pico. | PASS |
@@ -111,8 +111,8 @@ Margin is thin and rests on typical curves (Lite-On gives no maximum t_off at 10
 * **T-EA-03 (bench, before M1 use):** step SAFETY-OK 24 → 0 V with a relay; scope TP1 and TP3; pass if ≤ 100 µs at
   room temperature and ≤ 70 µs (×1.45 headroom for 70 °C).
 * **Fallback in the layout:** R8 (DNP 0805 in parallel with R5). With 4.7 kΩ fitted (R_L = 3.2 kΩ): t_off ≈ 35–40 µs
-  (Fig. 15), and the needed I_C of 1.03 mA stays under the 1.94 mA end-of-life minimum. Fitting R8 changes the EA-R03
-  "10 kΩ" value, so it needs the reviewer's OK (Q4).
+  (Fig. 15), and the needed I_C of 1.03 mA stays under the 1.94 mA end-of-life minimum. Review decision Q4: R8 stays DNP and is
+  fitted only if T-EA-03 fails; the EA-R03 "10 kΩ" then becomes 3.2 kΩ effective, accepted with that decision.
 * The safety relays also remove the 24 V motor supply within 100 ms (ELC-PWR, ICD-09 §9.2). This channel is the
   second, faster one.
 
@@ -125,6 +125,24 @@ Margin is thin and rests on typical curves (Lite-On gives no maximum t_off at 10
   to pin 3 is 0.8 mm (connector pitch). Neither domain is referenced to the Pico.
 * SELV ≤ 30 V DC (DR-10): IEC 62368-1 basic insulation for ≤ 30 V needs well under 1 mm, so 1.0 mm is a conservative
   layout margin.
+
+### 3.5 EA-R07: fault output with R9 = 330 Ω (review decision Q2)
+Values: GPIO27 at **12 mA drive strength** (firmware sets `PADS_BANK0` DRIVE = 12 mA, FW-MOT variant `MCORE_REVA_EA`).
+RP2350 datasheet GPIO DC characteristics: V_OH ≥ IOVDD − 0.68 V (2.62 V at 3.3 V) at the programmed drive current, so the
+pad's output resistance is at most 0.68 V / 12 mA = 56.7 Ω. Pico 3V3 3.2–3.3 V (as §3.1). U3 LTV-217 LED V_F 1.0–1.4 V
+(as §3.1). R9 330 Ω ±1 % = 326.7–333.3 Ω.
+
+| Case | Formula | Result | Limit |
+|---|---|---|---|
+| I_F min | (3.2 − 1.4) / (333.3 + 56.7) | **4.62 mA** | |
+| I_F max | (3.3 − 1.0) / 326.7 (no pad drop) | **7.04 mA** | ≤ 12 mA drive ✓, LED abs. max 50 mA ✓ |
+| R9 power | 7.04² × 0.333 k | 16.5 mW = 13 % of 125 mW | ≤ 50 % ✓ |
+| End-of-life sink | CTR 130 % (rank B min) × 0.95 (Fig. 12, 4.6 mA vs 5 mA) × 0.9 (70 °C, Fig. 14) × 0.5 (EOL) = 55.6 % → 0.556 × 4.62 mA | **≥ 2.57 mA** | ≥ 2.5 mA ✓ |
+| Consumer "on" current | ICD-09 §9.4 (after this review): ≤ 2 mA | 2.57 / 2 = 1.29× margin | ✓ |
+
+With 1 kΩ (first layout) the same chain gave ≥ 0.56 mA, too little for a 24 V PLC-style input; that was Q2. Healthy
+state: GPIO27 high → U3 on → J1.3–J1.4 closed, V ≈ V_CE(sat) + V_F(D4) ≈ 1.1 V. GPIO27 low, Pico in reset or unpowered → U3
+off → open = fault (fail-safe).
 
 ## 4. Single-fault analysis (STBY must not go high unless GPIO18 is high **and** 24 V SAFETY-OK is present)
 
@@ -139,8 +157,8 @@ Margin is thin and rests on typical curves (Lite-On gives no maximum t_off at 10
 | U2 transistor shorted C–E | SAFETY_OK_LOGIC stuck high: the hardware channel is lost and STBY follows GPIO18 only. **Detected** by firmware: GPIO26 reads high while the SAFETY-OK state (from IOB / ICD-06) is "stop" → firmware drops GPIO18 and reports a fault. The upstream channel (ELC-PWR removes motor power) still stops the motion. A single fault does not enable motion on its own; it removes one of two channels (category-style redundancy). |
 | R5 open | SAFETY_OK_LOGIC floats when U2 is off; the 74LVC input leakage keeps it near its last state. **Detected** at power-up self-test (GPIO26 must read low with 24 V off). R8 footprint can carry a second pull-down if wanted. |
 | Pico unpowered | U1 has no supply → output low; the TB6612 STBY input (internal pull-down) holds the driver in standby ✓ |
-| Pico in reset / unflashed | GPIO18 input with R6 100 k pull-down → STBY low ✓ (see Q1, erratum E9) |
-| R6 open | GPIO18 floats only while the Pico is not driving it (reset/boot); the RP2350 pad default pull-down holds it low (see Q1) |
+| Pico in reset / unflashed | GPIO18 input with R6 4.7 k pull-down → STBY low ✓. 4.7 kΩ meets the Raspberry Pi ≤ 8.2 kΩ guidance for RP2350 erratum E9, so a pad latched near 2.2 V cannot hold GPIO18_PRE above the 74LVC1G08 V_IH (2.0 V). |
+| R6 open | GPIO18 floats only while the Pico is not driving it (reset/boot); the RP2350 pad default pull-down holds it low, but on A2 silicon E9 can latch the pad near 2.2 V: a single fault that lets STBY follow SAFETY-OK alone during reset. Motion still needs firmware, and the SAFETY-OK stop still works. Detected by T-EA-02 (Pico held in reset, SAFETY-OK on → TP3 must be low). |
 | U1 output stuck high (gate failure) | Motors enabled by firmware alone. Detected only by a bench/maintenance test (T-EA-02: drop SAFETY-OK with GPIO18 high, check TP3 low). Upstream motor power removal remains. |
 | Solder bridge GPIO18 ↔ STBY | Prevented by design: separate hole sets (§1), ≥ 0.84 mm copper gap, solder mask. |
 
@@ -156,9 +174,10 @@ Margin is thin and rests on typical curves (Lite-On gives no maximum t_off at 10
 | R1–R3 | 1.5 kΩ 1 % 0805 | C4310 | basic | Three in series meets the 50 % power derating with basic 0805 parts (no basic 1206/2010 of the right value) and tolerates one short |
 | R4 | 15 kΩ 1 % 0805 | C17475 | basic | Status LED ≈ 1–1.7 mA |
 | R5 | 10 kΩ 1 % 0805 | C17414 | basic | EA-R03 |
-| R6 | 100 kΩ 1 % 0805 | C149504 | basic | EA-R03 (Q1) |
-| R7, R9 | 1 kΩ 1 % 0805 | C17513 | basic | EA-R06/R07 |
-| R8 | DNP (4.7 kΩ C17673 basic if fitted) | — | — | t_off fallback, §3.3 |
+| R6 | 4.7 kΩ 1 % 0805 (0805W8F4701T5E) | C17673 | basic | EA-R03, RP2350-E9 ≤ 8.2 kΩ (Q1) |
+| R7 | 1 kΩ 1 % 0805 | C17513 | basic | EA-R06 |
+| R9 | 330 Ω 1 % 0805 (0805W8F3300T5E) | C17630 | basic | EA-R07, §3.5 (Q2) |
+| R8 | DNP (4.7 kΩ C17673 basic if fitted) | — | — | t_off fallback, §3.3; fit only if T-EA-03 fails (Q4) |
 | C1 | 100 nF 50 V X7R 0805 | C49678 | basic | EA-R02 |
 | J1 | JST B4B-XH-A | C144395 | owner (THT) | EA-R11 default |
 | J2, J3 (+2 for the Pico) | 1×20 2.54 mm male, 2.5 mm plastic, 3/6 mm pins (XUNPU PH2.54-01-20PZD) | C7501591 | owner | standard Pico pitch |
@@ -192,33 +211,22 @@ is V_CE(sat) + V_F ≈ 0.4 + 0.7 = 1.1 V, still a clear "closed" for a 24 V inpu
 | ID | Test | Pass |
 |---|---|---|
 | T-EA-01 | Continuity: each Pico pin ↔ v4 A1 pin (1–40) except 24/31/32; 24 isolated from STBY | as netlist |
-| T-EA-02 | Truth table at TP2/TP4 → TP3 (4 states, 20 V and 28 V) | STBY high only for (1,1) |
+| T-EA-02 | Truth table at TP2/TP4 → TP3 (4 states, 20 V and 28 V); plus Pico held in reset (RUN low) with SAFETY-OK on | STBY high only for (1,1); TP3 low in reset |
 | T-EA-03 | SAFETY-OK fall → TP3 low time (§3.3) | ≤ 100 µs (≤ 70 µs at 25 °C) |
 | T-EA-04 | Input current at 20/24/28 V; reverse 28 V for 1 min | 3.5–8 mA; no damage |
 | T-EA-05 | 20 N pull on the J1 loom, 10 cycles | no joint damage |
-| T-EA-06 | FAULT: GPIO27 high → J1.3–J1.4 closed into the real IOB input | IOB reads "healthy" (Q2) |
+| T-EA-06 | FAULT: GPIO27 high (12 mA drive) → J1.3–J1.4 closed into the real IOB input; sink current at a 2 mA load | IOB reads "healthy"; V_J1.3–J1.4 ≤ 1.5 V |
 | T-EA-07 | Isolation: J1.1/J1.2 to GND, J1.3/J1.4 to GND, 500 V DC megger | > 100 MΩ |
 
-## 9. Open questions (need a reviewer decision; none block the order of 5 boards)
-* **Q1. RP2350 erratum E9 vs the 100 kΩ GPIO18 pull-down (EA-R03).** On RP2350 A2 silicon (Pico 2), a Bank-0 pad with
-  its input buffer enabled can latch near 2.2 V when pulled low only by a weak external pull-down. The Raspberry Pi
-  guidance is ≤ 8.2 kΩ. 2.2 V is above the 74LVC1G08 V_IH (2.0 V). So with SAFETY-OK present and the Pico in a state
-  where GPIO18 is an input, STBY could go high. This concerns the "Pico in reset/unflashed" default only; the
-  SAFETY-OK hardware stop is unaffected. **Recommendation:** fit R6 = 4.7 kΩ (basic C17673; GPIO18 then sources
-  0.7 mA when high), or confirm the Pico 2 lots are A4 stepping, where E9 is fixed. Kept at 100 kΩ per the PRD until
-  decided. One BOM line changes.
-* **Q2. FAULT output current vs the IOB input (EA-R07, ICD-09 §9.4).** With R9 = 1 kΩ (I_F ≈ 1.4–1.9 mA), U3 sinks
-  ≥ 0.56 mA at end of life (≈ 3.7 mA typical). IEC 61131-2 type 1/3 24 V inputs need 2–15 mA "on". If the ELC-IOB input
-  draws more than ~0.5 mA, R9 should drop to 330 Ω (I_F ≈ 5.5 mA, GPIO27 at 8 mA drive), which raises the EOL sink
-  to ≥ 2.5 mA. Needs the ELC-IOB input spec (ELC-IOB-R05).
-* **Q3. SAFETY-OK source loading (ICD-09 §9.3).** Each adapter draws 5.0–7.6 mA over 20–28 V (opto string plus status
-  LED), against the ICD's nominal 4.9 mA. ELC-PWR should size the SAFETY-OK contact for ≥ 8 mA per consumer
-  (≥ 32 mA for 4 consumers). Cross-unit item: Plane intake for PGM-REQ / ELC-PWR.
-* **Q4. R8 fallback** (§3.3) if T-EA-03 fails. Fitting R8 changes the EA-R03 pull-down value from 10 kΩ to 3.2 kΩ
-  effective; needs the reviewer's OK.
-* **Q5. Pico shift.** The Pico sits 2.54 mm off the v4 A1 position (§1). Confirm the USB cable route in the tray: the
-  plug stays at the v4 edge, 2.2 mm from the TB6612 breakout.
-* **Q6. U4 height.** The 5 V buck module (U4) has no 3D model upstream. Fit was checked with a 4.0 mm envelope; the
-  adapter strip is 0.7 mm from its courtyard in plan, so only a module wider than its footprint could touch.
-* **Q7. Firmware (PRD §9, not done here):** a Rev A + adapter variant must drive GPIO27 high when healthy, read GPIO26,
-  and run the R5/U2 plausibility checks of §4.
+## 9. Review questions and decisions (Project Manager review, 2026-12-14)
+All seven are closed. Decisions are applied in this revision (PRD D5).
+
+| Q | Question | Decision | Applied in |
+|---|---|---|---|
+| Q1 | RP2350 erratum E9 vs the 100 kΩ GPIO18 pull-down (EA-R03) | **R6 = 4.7 kΩ** 0805, JLC basic C17673. Raspberry Pi guidance ≤ 8.2 kΩ; GPIO18 sources 0.70 mA when high. Independent of the Pico 2 stepping (no A4 lot check needed). | schematic, PCB value, both BOMs, EA-R03, §4 |
+| Q2 | FAULT output sink current vs the IOB input (EA-R07) | **R9 = 330 Ω** 0805, JLC basic C17630; GPIO27 at 12 mA drive strength. End-of-life sink ≥ 2.57 mA (§3.5). Consumer "on" current ≤ 2 mA goes into ICD-09 §9.4. | schematic, PCB value, both BOMs, EA-R07, §3.5, ICD-09 §9.4 |
+| Q3 | SAFETY-OK source loading | **ICD-09 §9.3:** load per consumer ≤ 8 mA; the ELC-PWR source is sized for ≥ 32 mA (4 consumers). | ICD-09 §9.3 (PGM-REQ change in the same PR, owner review) |
+| Q4 | R8 fallback if T-EA-03 fails | **R8 stays DNP.** Fit 4.7 kΩ (C17673) only if bench test T-EA-03 fails (> 100 µs, or > 70 µs at 25 °C); the EA-R03 10 kΩ value then becomes 3.2 kΩ effective, already accepted by this decision. | BOM (DNP line), §3.3, §5 |
+| Q5 | Pico shifted 2.54 mm from the v4 A1 position | **Accepted** as designed (§1); the USB plug stays at the v4 edge, 2.2 mm from the TB6612 breakout. | none |
+| Q6 | U4 height not modelled upstream | **Accepted** with the 4.0 mm envelope; checked again at first assembly (owner, visual). | none |
+| Q7 | Firmware variant for Rev A + adapter | **FW-MOT** build variant `MCORE_REVA_EA`: GPIO27 = fault out (12 mA drive, high = healthy), GPIO26 readback, plausibility checks of §4. Separate PR under [MCORE-52](https://plane.raybello.com/voltpak/browse/MCORE-52/) (FW-MOT). | firmware PR |
