@@ -95,6 +95,7 @@ UNVERIFIED, to be checked on the selected part's datasheet.
 **Conflicts found (owner decision Q-01 and Q-02):**
 * **Nozzle tool (PRS-T4N-R01):** a hollow-shaft NEMA 8 stepper (4 wires) plus an MT6835 on SPI (4 wires) plus power and ID needs at least 11 contacts. The 8-pin baseline cannot carry it. The same limit applies to ARM-ATC-R03 (ICD-04).
   **Recommendation:** go to a **12-position** connector on both the dock and the changer (change PRS-DCK-R04 and ARM-ATC-R03 by ADR). Proposed 12-pin assignment: 1 +24V, 2 GND, 3 +5V, 4 GND, 5 ID, 6 SIG1, 7 SIG2, 8 SIG3, 9 MOT_A+, 10 MOT_A−, 11 MOT_B+, 12 MOT_B−. The MT6835 then needs SPI on SIG1–SIG3 plus a chip select. Pin 4 could carry CS if 5 V/GND are shared; that is TBD-PRS-T4N.
+  **Board routing (FW-MOT design §4.2, 2026-12-13):** the dock harness splits: θ motor + MT6835 lines go to MCB-B (coarse board), the scribe Hall I²C (SIG1/SIG2) goes to MCB-A (fine board, which closes the Z force loop). On v4 boards the J5 header nets are labelled opposite to the RP2350 I²C0 function (GPIO16 = SDA), so the sensor SDA goes to the J5 pin labelled SCL (MCORE-97).
   Alternative: keep 8 pins and put a small MCU and driver in the nozzle tool on RS-485. This adds mass against the 250 g limit and moves θ off board B (ELC-MCB-R03).
 * **Probe tool (PRS-T2P-R04):** 16 needles + 2 guards cannot pass through any of the above.
   **Recommendation:** a second, **probe-only 20-position connector** on the dock (16 needles + 2 guard + 2 GND/shield), with low-leakage insulation. It is used by the probe tool only. Leakage ≤ 10 pA at 10 V is required if SYS-009 keeps 1 GΩ at ±1 % (see system-requirements G-06). Part TBD-PRS-DCK / PRS-T2P.
@@ -162,3 +163,4 @@ TBD-ARM-RCK.
 | Date | Change | By |
 |---|---|---|
 | 2026-12-13 | First full draft: geometry, preload budget, pin-out, ports, WP, tool ID | agent:claude-pgm-req (MCORE-61) |
+| 2026-12-13 | Board routing note: θ lines → MCB-B, Hall I²C → MCB-A; v4 J5 I²C label swap (FW-MOT, MCORE-52 / MCORE-99) | agent:claude-fw-mot (MCORE-52) |
