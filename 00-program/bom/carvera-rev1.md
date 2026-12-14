@@ -172,10 +172,10 @@ the current stage folder). Changes go to each unit as Plane intakes:
 
 | Unit | Change | Intake |
 |---|---|---|
-| FRM-BAS ([MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)) | FRM-BAS-P05 sendcutsend → mill-carvera (HDPE offcut, cut after WET-EXH sets the holes); drop it from ORD-017 | filed (see the Plane comment on MCORE-62) |
-| CUR-HOT ([MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/)) | CUR-M05: end facing/tapping does not fit 130 mm Z; rod cut + hand tap | filed |
-| CTS-SPN ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) | CTS-M03 bores and CTS-M01 L1/L2: reamer finish (section 5) | filed |
-| PRS-MFR ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) and PRS siblings | mill MFR-102/108 first and use them on the bench rig; DCK-BAR groove coupon; CXY-M03 tram check | filed |
+| FRM-BAS ([MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)) | FRM-BAS-P05 sendcutsend → mill-carvera (HDPE offcut, cut after WET-EXH sets the holes); drop it from ORD-017 | [MCORE-176](https://plane.raybello.com/voltpak/browse/MCORE-176/) |
+| CUR-HOT ([MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/)) | CUR-M05: end facing/tapping does not fit 130 mm Z; rod cut + hand tap; CUR-M01/M02 reamer and tram | [MCORE-177](https://plane.raybello.com/voltpak/browse/MCORE-177/) |
+| CTS-SPN ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) | CTS-M03 bores and CTS-M01 L1/L2: reamer finish (section 5) | [MCORE-178](https://plane.raybello.com/voltpak/browse/MCORE-178/) |
+| PRS-MFR ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) and PRS siblings | mill MFR-102/108 first and use them on the bench rig; DCK-BAR groove coupon; CXY-M03 tram check | [MCORE-179](https://plane.raybello.com/voltpak/browse/MCORE-179/) |
 
 Done in this PR: `fab-routes.yaml` materials (owner rule), AGENTS.md 3b (Carvera-first rule for rev-1 designs, every
 design lists its Carvera parts), the unit design template, the rig (CAD, BOM, renders), the cost model
