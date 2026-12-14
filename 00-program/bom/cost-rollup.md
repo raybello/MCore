@@ -43,6 +43,16 @@ By basis: ALLOWANCE $3,890.17, LISTING $3,579.68, PAGE $3,095.17
 | Push-in fittings, 6-10 packs of 5 (30-50 fittings) | 56.94 | 94.90 | US listing $9.49 per 5-pack of 6 mm push-to-connect fittings |
 | **Total** | **362.75** | **891.10** | was $300 - $600 incl. the compressor (plan.md sec. 9 v1.2) |
 
+## Coat + wet + cure: unit design BOMs (priced lines)
+
+| Unit | BOM | Priced total $ |
+|---|---|---|
+| CTS-SPN | `stations/coat-station/units/spin-coater/02-design/bom.csv` | 884.69 |
+| WET-EXH | `stations/wet-station/units/extraction-containment/02-design/bom.csv` | 844.00 |
+| CUR-HOT | `stations/cure-station/units/cure-hotplate/02-design/bom.csv` | 496.00 |
+| WET-BNC (not designed; 1/4 of sec. 9 840-1470, ASSUMPTION) | allowance | 210.00 – 367.50 |
+| **Total** | | **2,434.69 – 2,592.19** |
+
 ## Per-category comparison with plan.md section 9
 
 | Category | Sec. 9 low | Sec. 9 high | Priced LL in category | Projected low | Projected high |
@@ -50,13 +60,13 @@ By basis: ALLOWANCE $3,890.17, LISTING $3,579.68, PAGE $3,095.17
 | Arm | 1,500 | 2,500 | 1,813.89 | 1,813.89 | 1,813.89 |
 | Precision station | 1,600 | 3,200 | 3,714.50 | 3,714.50 | 3,714.50 |
 | Fine stage | 250 | 400 | 0.00 | 250.00 | 400.00 |
-| Coat + wet + cure | 840 | 1,470 | 0.00 | 840.00 | 1,470.00 |
+| Coat + wet + cure | 840 | 1,470 | 0.00 | 2,434.69 | 2,592.19 |
 | Feeders + up-camera | 350 | 700 | 0.00 | 350.00 | 700.00 |
 | Frame + enclosure | 900 | 1,600 | 0.00 | 900.00 | 1,600.00 |
 | Electronics | 1,000 | 1,800 | 8.00 | 1,000.00 | 1,800.00 |
 | Utilities | 363 | 891 | 0.00 | 363.00 | 891.00 |
 | Consumables (MVP program) | 1,200 | 2,500 | 4,273.81 | 4,273.81 | 4,273.81 |
 
-Projected one-cell BOM excl. consumables (SYS-022 basis): **$9,231 – $12,389** vs target $12,000 / stretch $9,000
+Projected one-cell BOM excl. consumables (SYS-022 basis): **$10,826 – $13,512** vs target $12,000 / stretch $9,000
 Projected program consumables: **$4,274 – $4,274** vs sec. 9 $1,200 – $2,500
-Projected total incl. consumables: **$13,505 – $16,663** vs sec. 9 $8,000 – $14,900
+Projected total incl. consumables: **$15,100 – $17,785** vs sec. 9 $8,000 – $14,900

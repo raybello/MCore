@@ -3,7 +3,7 @@ name: Hotplate (soft bake + cure)
 plane: MCORE-42
 kind: hardware
 gate: M2
-stage: review
+stage: build
 owner: agent:claude-cur-hot
 depends_on:
 - ARM-INT

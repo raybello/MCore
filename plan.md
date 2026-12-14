@@ -617,7 +617,7 @@ Folder `stations/cure-station/`. Plane epic MCORE-6. The cell's only hotplate: r
 | CUR-HOT-R05 | Range / stability | ambient + 10 → 200 °C; ±0.5 °C stability; ±1 °C uniformity across Ø 100 mm at 115 °C (was CTS-HOT-R02) | T |
 | CUR-HOT-R06 | Heaters | 2 × 24 V cartridge heaters (≤ 250 W total), PT100 feedback, independent hardware cutoff per R01 (was CTS-HOT-R03) | T |
 | CUR-HOT-R07 | Heat-up | 25 → 115 °C ≤ 8 min (was CTS-HOT-R04; ADR-0021 H4: 4.7 min without losses) | T |
-| CUR-HOT-R08 | Insulation | printed housing ≤ 50 °C outer surface with the plate at 200 °C (DR-06; was CTS-HOT-R05) | T |
+| CUR-HOT-R08 | Insulation | housing outer surface ≤ 50 °C with the plate at 200 °C (DR-06; was CTS-HOT-R05; "printed" dropped 2026-12-14, CUR-HOT design review Q7, target unchanged) | T |
 | CUR-HOT-R09 | Clean step | resist and epoxy share the plate: after every cure, ≥ 2 min at ≥ 150 °C with the lid raised and purge on before cooling for a soft bake; pins and lid underside wiped with IPA at every cassette change (SOP); no wafer contact except the 3 pins (ADR-0021) | I, D |
 <!-- /unit:CUR-HOT -->
 
@@ -888,7 +888,7 @@ Folder `platform/safety/`. Plane epic MCORE-13.
 | Arm | reBot B601-DM full kit + power adapter kit, Seeed US warehouse (ORD-001) | 1 754 |
 | Precision station | granite plate, 2 × 50 mm stages, objective, tube lens, camera, illuminator, magnets, MT6835 × 6, stock, balls/pins, stage micrometer | 4 500 – 5 000 (long-lead items alone $4 509, PR #2) |
 | Fine stage | v4 BOM (ball joints, bearings, magnets, motors, PCB) | 250 – 400 |
-| Coat + wet + cure | 2 BLDC + ESC, bowls, valves (chem-resistant), bottles, pressure pot, one hotplate (heaters, PT100, ADR-0021), inline fan, duct, trays | 840 – 1 470 (was 900 – 1 600 with two hotplates; ADR-0021 H6) |
+| Coat + wet + cure | 2 BLDC + ESC, bowls, valves (chem-resistant), bottles, pressure pot, one hotplate (heaters, PT100, ADR-0021), inline fan, duct, trays | 840 – 1 470 (was 900 – 1 600 with two hotplates; ADR-0021 H6). Design BOMs 2026-12-14: CTS-SPN $885 + WET-EXH $844 + CUR-HOT $496 + WET-BNC allowance $210 – 368 = **$2 435 – 2 592** (`cost-rollup.md`) |
 | Feeders + up-camera | feeders × 6, camera + lens, ring light | 350 – 700 |
 | Frame + enclosure | extrusion, deck plates, polycarbonate panels, doors, safety switches, HEPA FFU, feet | 900 – 1 600 |
 | Electronics | PSUs, safety relay, e-stop, 4 PCB designs × 2 builds, PC, USB hubs, cabling | 1 000 – 1 800 |
@@ -897,7 +897,9 @@ Folder `platform/safety/`. Plane epic MCORE-13.
 | **Total, one cell + program consumables** | | **≈ 14 300 – 18 050** (calc D11 cell range + W3) |
 
 SYS-022 target ≤ $12 000 per cell excluding labour and program consumables. The projection is
-$9 850 – $13 078 (`00-program/bom/cost-rollup.md` v0.3, utilities re-priced without the compressor), so the target is at risk and the $9 000 stretch is not
+$10 826 – $13 512 (`00-program/bom/cost-rollup.md`, 2026-12-14: "Coat + wet + cure" now from the CTS-SPN, WET-EXH and
+CUR-HOT design BOMs, $2 435 – $2 592 incl. a WET-BNC allowance, instead of the $840 – $1 470 estimate; CUR-HOT design review
+Q8), so the target is at risk and the $9 000 stretch is not
 reachable with the current optics and stages (PGM-RSK to record this in an ADR). PGM-BOM tracks it weekly.
 The M6 beta is kit-level: no beta cells are budgeted (owner decision 7).
 

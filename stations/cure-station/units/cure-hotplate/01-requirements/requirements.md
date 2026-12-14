@@ -16,7 +16,7 @@ Calcs: `00-program/decisions/calcs/adr0021_one_hotplate.py` (H1–H7).
 | CUR-HOT-R05 | Range / stability | ambient + 10 → 200 °C; ±0.5 °C stability; ±1 °C uniformity across Ø 100 mm at 115 °C (was CTS-HOT-R02) | T |
 | CUR-HOT-R06 | Heaters | 2 × 24 V cartridge heaters (≤ 250 W total), PT100 feedback, independent hardware cutoff per R01 (was CTS-HOT-R03) | T |
 | CUR-HOT-R07 | Heat-up | 25 → 115 °C ≤ 8 min (was CTS-HOT-R04; ADR-0021 H4: 4.7 min without losses) | T |
-| CUR-HOT-R08 | Insulation | printed housing ≤ 50 °C outer surface with the plate at 200 °C (DR-06; was CTS-HOT-R05) | T |
+| CUR-HOT-R08 | Insulation | housing outer surface ≤ 50 °C with the plate at 200 °C (DR-06; was CTS-HOT-R05; "printed" dropped 2026-12-14, CUR-HOT design review Q7, target unchanged) | T |
 | CUR-HOT-R09 | Clean step | resist and epoxy share the plate: after every cure, ≥ 2 min at ≥ 150 °C with the lid raised and purge on before cooling for a soft bake; pins and lid underside wiped with IPA at every cassette change (SOP); no wafer contact except the 3 pins (ADR-0021) | I, D |
 
 ## Interfaces (each one references its ICD)

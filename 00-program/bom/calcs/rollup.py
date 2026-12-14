@@ -10,6 +10,7 @@ import csv
 from pathlib import Path
 
 BOM = Path(__file__).resolve().parent.parent / "master-bom.csv"
+REPO = Path(__file__).resolve().parents[3]
 
 # plan.md section 9 categories: (low, high) USD
 SEC9 = {
@@ -52,6 +53,32 @@ UTIL_HI = sum(v[1] for v in UTILITIES.values())
 SEC9["Utilities"] = (round(UTIL_LO), round(UTIL_HI))
 # Categories whose whole content is one priced long-lead line: projected = that price (no sec. 9 range).
 FULLY_COVERED = {"Arm"}
+
+# Categories whose units have passed their design gate: projected = the priced lines of the units' 02-design/bom.csv
+# (qty x unit_cost_usd, ALLOWANCE/ESTIMATE/LISTING as stated per line; lines named "PROTOTYPE ONLY" are program
+# costs, not cell costs) + an allowance for the units not designed yet. Milled/printed parts are owner shop time
+# (no unit cost in the unit BOMs); their stock is a priced line where the unit lists one.
+DESIGNED = {
+    "Coat + wet + cure": {
+        "units": {"CTS-SPN": "stations/coat-station/units/spin-coater/02-design/bom.csv",
+                  "WET-EXH": "stations/wet-station/units/extraction-containment/02-design/bom.csv",
+                  "CUR-HOT": "stations/cure-station/units/cure-hotplate/02-design/bom.csv"},
+        # WET-BNC (spin-etch processor) has no design yet: ASSUMPTION one quarter of the sec. 9 range (4 units)
+        "allowance": ("WET-BNC (not designed; 1/4 of sec. 9 840-1470, ASSUMPTION)", 210.0, 367.5),
+    },
+}
+
+
+def unit_bom_total(path: str) -> float:
+    total = 0.0
+    for r in csv.DictReader((REPO / path).open()):
+        if r["name"].strip().upper().startswith("PROTOTYPE ONLY"):
+            continue
+        try:
+            total += float(r["unit_cost_usd"]) * float(r["qty"])
+        except ValueError:
+            pass
+    return total
 
 # part_id -> (category, qty counted per production cell). Spares and program consumables are excluded
 # from the per-cell number. Assumptions are stated in cost-rollup.md.
@@ -126,6 +153,21 @@ def main() -> None:
             continue
         cell[cat] += p * (per_cell if per_cell is not None else int(r["qty"]))
 
+    designed_proj: dict[str, tuple[float, float]] = {}
+    for c, d in DESIGNED.items():
+        print(f"\n## {c}: unit design BOMs (priced lines)\n")
+        print("| Unit | BOM | Priced total $ |")
+        print("|---|---|---|")
+        tot = 0.0
+        for u, path in d["units"].items():
+            t = unit_bom_total(path)
+            tot += t
+            print(f"| {u} | `{path}` | {t:,.2f} |")
+        name, alo, ahi = d["allowance"]
+        print(f"| {name} | allowance | {alo:,.2f} – {ahi:,.2f} |")
+        print(f"| **Total** | | **{tot + alo:,.2f} – {tot + ahi:,.2f}** |")
+        designed_proj[c] = (tot + alo, tot + ahi)
+
     print("\n## Per-category comparison with plan.md section 9\n")
     print("| Category | Sec. 9 low | Sec. 9 high | Priced LL in category | Projected low | Projected high |")
     print("|---|---|---|---|---|---|")
@@ -134,6 +176,8 @@ def main() -> None:
     for c, (lo, hi) in SEC9.items():
         s = cell[c]
         a, b = (s, s) if c in FULLY_COVERED else (max(lo, s), max(hi, s))
+        if c in designed_proj:
+            a, b = designed_proj[c]
         print(f"| {c} | {lo:,} | {hi:,} | {s:,.2f} | {a:,.2f} | {b:,.2f} |")
         if c == CONSUMABLES:
             clo, chi = a, b

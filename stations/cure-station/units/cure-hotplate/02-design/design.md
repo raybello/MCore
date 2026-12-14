@@ -235,3 +235,19 @@ surfaces [A3].
 | Q6 | Interface additions: ICD-06 lid/fans/purge resources, ICD-07 new lid valve V21 + 2 fan outputs + 2 reed inputs (adds to the IOB count, G-17) | **Accept; PGM-REQ folds them into ICD-06/07 with ELC-IOB** | PM (PGM-REQ) |
 | Q7 | R08 says "printed housing"; the design uses a 5052 sheet housing (30 °C at 200 °C) because a printed housing must be ≥ 30 mm from the plate (DR-06) and does not fit | **Reword R08 to "housing outer surface ≤ 50 °C"** (target unchanged) | PM (PGM-REQ) |
 | Q8 | Cost: ≈ $496 bought/sheet parts (ALLOWANCE) vs ADR-0021 H6's $60–130 for a hotplate; the jet cooling, double-wall housing and lid actuator were not in H6 | **PGM-BOM rolls it into "coat + wet + cure" after quotes;** owner decision only if the roll-up breaks SYS-022 | PM (PGM-BOM) |
+
+### Decisions (Project Manager under owner delegation, 2026-12-14)
+
+Design review **approved** (PR #53; owner item [MCORE-158](https://plane.raybello.com/voltpak/browse/MCORE-158/)
+approved by the Project Manager and released). Every question answered as recommended:
+
+| # | Decision | Follow-up |
+|---|---|---|
+| Q1 | **Accepted:** RCK corner x < 260, y > 338 released to CUR; rack slot 5 → (275, 225), slot 4 → (355, 225) | PGM-REQ intake [MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/): ICD-01 1.3, ARM-RCK and ARM-WEE placements |
+| Q2 | **Accepted:** CUR height cap 180 mm; ≥ 4 mm to the left enclosure wall, valid because the housing outer surface stays ≤ 50 °C (30 °C at a 200 °C plate) | [MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/) (ICD-01 1.3, 1.5) |
+| Q3 | **Accepted:** seat-sized retreats: WIO cassette 110 mm, prealigner 90 mm | ARM-INT / WIO intake [MCORE-160](https://plane.raybello.com/voltpak/browse/MCORE-160/) |
+| Q4 | **Accepted:** SW-ORC soft-bakes wafer N+1 before it cures wafer N. ADR-0021 H3/H5 corrected to 11.4 min by an amendment note (not a new decision) | [MCORE-161](https://plane.raybello.com/voltpak/browse/MCORE-161/); `00-program/decisions/ADR-0021-…md` amendment note |
+| Q5 | **Accepted:** setpoint offsets calibrated in 05 with a thermocouple bonded to a scrap wafer | 05 test plan; [MCORE-161](https://plane.raybello.com/voltpak/browse/MCORE-161/) |
+| Q6 | **Accepted:** PGM-REQ folds the lid/fans/purge resources, V21, fan outputs and reed inputs into ICD-06/07 with ELC-IOB | [MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/) |
+| Q7 | **Accepted:** R08 reads "housing outer surface ≤ 50 °C with the plate at 200 °C" (target unchanged) | plan.md 6.6.1 and `01-requirements/requirements.md` updated in this PR |
+| Q8 | **Accepted:** PGM-BOM roll-up updated now: "Coat + wet + cure" from the CTS-SPN, WET-EXH and CUR-HOT design BOMs ($2 435 – $2 592 incl. a WET-BNC allowance); **one cell $10 826 – $13 512** vs SYS-022 $12 000 | `00-program/bom/calcs/rollup.py`, `cost-rollup.md`, plan.md 9 updated in this PR |
