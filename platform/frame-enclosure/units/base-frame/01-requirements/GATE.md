@@ -5,7 +5,9 @@ approved_by: agent:claude-frm-bas  # agent:<name> for agent gates; a human id fr
 date: 2026-12-13      # YYYY-MM-DD
 evidence:             # repo paths or URLs proving each exit criterion
   - platform/frame-enclosure/units/base-frame/01-requirements/requirements.md   # R01-R14: ID, target, method; interfaces -> ICD-01/07, deps
-  - https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/   # intake MCORE-74, MCORE-75, MCORE-76 (open questions)
+  - https://plane.raybello.com/voltpak/browse/MCORE-74/  # intake, open questions
+  - https://plane.raybello.com/voltpak/browse/MCORE-75/
+  - https://plane.raybello.com/voltpak/browse/MCORE-76/
 ---
 # Gate 01-requirements · FRM-BAS
 

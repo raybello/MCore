@@ -4,6 +4,8 @@
 # kind "program" units live in 00-program/ or gtm/ and have no stage folders.
 plane_project: MCORE
 plane_url: https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/
+# Link one work item as plane_item_url with {id} = MCORE-<n>; never cite plane_url for an item.
+plane_item_url: https://plane.raybello.com/voltpak/browse/{id}/
 
 units:
   # ---------------- Precision station (epic MCORE-1) ----------------

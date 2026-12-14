@@ -17,7 +17,7 @@ po_or_order_no:
 
 # ORD-007 · Batch 2 services (oxidation + Cr/Au on 9 of our wafers) · University Wafer (RFQ-01); alternative RFQ-02a + RFQ-02b · DRAFT
 
-Plane: [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/). Status stays **draft** until the owner approves and places the order (AGENTS.md section 4). Agents do not order.
+Plane: [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/). Status stays **draft** until the owner approves and places the order (AGENTS.md section 4). Agents do not order.
 
 **Owner decisions 2026-12-13 / 2026-12-14.** The owner bought 10 bare 4-inch prime N-type <100> SSP
 low-resistivity Si wafers on 2026-12-13 (LL-08a; Amazon.ca, stonylab, **CAD 45.99** each = USD 32.00 at the Bank

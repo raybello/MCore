@@ -7,7 +7,7 @@ evidence:              # repo paths or URLs proving each exit criterion
   - stations/precision-station/units/coarse-xy-stage/01-requirements/requirements.md  # R01-R13: ID, target, method
   - stations/precision-station/units/coarse-xy-stage/01-requirements/requirements.md#dependencies
   - stations/precision-station/units/coarse-xy-stage/01-requirements/requirements.md#interfaces  # ICD-01, ICD-06, proposed ICD-08
-  - https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/  # MCORE-23, open questions Q1-Q5
+  - https://plane.raybello.com/voltpak/browse/MCORE-23/  # open questions Q1-Q5
 ---
 # Gate 01-requirements · PRS-CXY
 

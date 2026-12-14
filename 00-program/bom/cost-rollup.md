@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Unit | PGM-BOM · [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/) |
+| Unit | PGM-BOM · [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/) |
 | Version | v0.2, 2026-12-14, prepared by agent:claude-pgm-bom (v0.1: wafers 40 → two batches, owner 2026-12-13; v0.2: batch 2 oxide from an oxidation service on 9 of the 10 bare wafers bought, 1 kept bare, stonylab price in CAD, owner 2026-12-14; `calcs/wafer_batches.py`; LL-11 Gesswein CP2 cancelled, replacement styli by RFQ at the same $412 placeholder, owner 2026-12-14 via the PRS-T1S design review, PR #21) |
 | Inputs | `master-bom.csv`; allowances in `calcs/allowances.md`; the tables below are the output of `python3 00-program/bom/calcs/rollup.py` |
 | Targets | SYS-022: one cell excl. labour and consumables ≤ $12,000 (stretch ≤ $9,000). plan.md section 9: $8,000–$14,900 incl. program consumables. |

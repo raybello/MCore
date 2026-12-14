@@ -11,6 +11,10 @@ The repository structure **is** the workflow; `tools/gate_check.py` enforces it 
 ## 2. Claim it
 1. Assign yourself; move the item to the state matching `unit.yaml` `stage`; comment: `Claimed by <agent>. Branch MCORE-<n>-<slug>.`
 2. Branch `MCORE-<n>-<slug>`; every commit subject starts with `[MCORE-<n>]`; PR title `[MCORE-<n>] <UNIT> · <stage>: <summary>` and the PR body links the Plane item. This is how Plane's GitHub integration links your work.
+   **Plane links always go to the work item itself, never to the project's issue list:** write
+   `Plane: [MCORE-<n>](https://plane.raybello.com/voltpak/browse/MCORE-<n>/) (<UNIT>)`, e.g.
+   `Plane: [MCORE-55](https://plane.raybello.com/voltpak/browse/MCORE-55/) (SW-VIS)`. Same rule in commits,
+   GATE.md evidence, docs and Plane comments: every MCORE id you cite gets its own browse URL.
 3. Large stage work → create child items under the unit (label `type:task`, same cycle), each ≤ 1 day.
 
 ## 3. Do the work — only in the current stage folder

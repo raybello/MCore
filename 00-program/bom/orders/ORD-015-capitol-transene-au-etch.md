@@ -17,7 +17,7 @@ po_or_order_no:
 
 # ORD-015 · Capitol Scientific · DRAFT
 
-Plane: [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/). Status stays **draft** until the owner approves and places the order (AGENTS.md section 4). Agents do not order.
+Plane: [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/). Status stays **draft** until the owner approves and places the order (AGENTS.md section 4). Agents do not order.
 
 ## Lines
 

@@ -23,7 +23,7 @@ po_or_order_no:
 > sourced by the RFQ in `stations/precision-station/units/tool-scribe/02-design/stylus-spec.md` (owner sends it);
 > master BOM line LL-11 now carries that RFQ. The text below is kept for the record.
 
-Plane: [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/). Status stays **draft** until the owner approves and places the order (AGENTS.md section 4). Agents do not order.
+Plane: [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/). Status stays **draft** until the owner approves and places the order (AGENTS.md section 4). Agents do not order.
 
 ## Lines
 
