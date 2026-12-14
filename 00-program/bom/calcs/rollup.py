@@ -42,8 +42,8 @@ MAP = {
     "LL-10": ("Fine stage", 1),
     "LL-14": ("Frame + enclosure", 1),
     "LL-15": ("Frame + enclosure", 2),
-    "LL-08a": (CONSUMABLES, None),     # batch 1 bare wafers (scribe trials)
-    "LL-08b": (CONSUMABLES, None),     # batch 2 oxide + Cr/Au wafers
+    "LL-08a": (CONSUMABLES, None),     # 10 bare wafers bought: 9 -> batch 2 substrates, 1 bare for scribe trials (CAD price in USD)
+    "LL-08b": (CONSUMABLES, None),     # batch 2 services: oxidation + Cr/Au on 9 of the LL-08a wafers
     "LL-11": (CONSUMABLES, None),
     "LL-12": (CONSUMABLES, None),
     "LL-16": (CONSUMABLES, None),

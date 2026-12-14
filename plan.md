@@ -49,6 +49,7 @@ v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (sec
 | 26 | PRS-MFR mass limit 25 → 30 kg | PRS-MFR-R07, ICD-08 8.8 | owner decision 23; D7 (≈ 26.7 kg with the taller columns) |
 | 27 | Owner action track: everything only the owner can do goes in the Plane module `★ OWNER · My next actions` as `[YOU]` items labelled `owner-action`; agents block their unit and reference it | 12.3a, 12.5, AGENTS.md 5 | owner request 2026-12-13 |
 | 28 | Wafers 40 → **19 in two batches**: batch 1 = 10 bare Si (bought, scribe-tool trials only), batch 2 = 9 with 0.5–1 µm oxide + Cr/Au (one deposition lot; RFQs for 9); about 28 more coated wafers bought around M3–M4 once yield is known; section 9 consumables ≈ 9 700 → ≈ 4 450 | 9, 14 #24 (supersedes #8) | owner decision 24; PGM-BOM (MCORE-62) `00-program/bom/calcs/wafer_batches.py` W1–W4 |
+| 29 | Batch 2 from our own wafers: thermal-oxidation service on 9 of the 10 bare stonylab wafers bought (not bought oxidised wafers), then Cr/Au; 1 wafer stays bare for scribe trials; later bare-wafer purchase for PRS-T1S (need-by 2027-01-25); stonylab price is CAD 45.99 (USD 32.00 at 1.4371, 2026-12-11); section 9 consumables ≈ 4 450 → ≈ 4 300, total ≈ 14 250 – 17 750 | 9, 14 #25 (amends #24) | owner decision 25 (2026-12-14); PGM-BOM (MCORE-62) `00-program/bom/calcs/wafer_batches.py` W0–W5 |
 
 ---
 
@@ -815,30 +816,36 @@ Folder `platform/safety/`. Plane epic MCORE-13.
 | Frame + enclosure | extrusion, deck plates, polycarbonate panels, doors, safety switches, HEPA FFU, feet | 900 – 1 600 |
 | Electronics | PSUs, safety relay, e-stop, 4 PCB designs × 2 builds, PC, USB hubs, cabling | 1 000 – 1 800 |
 | Utilities | vacuum pump, compressor/regulator, fittings, tubing | 300 – 600 |
-| Consumables (MVP program) | 19 wafers in two batches (batch 1: 10 bare Si for scribe trials, $460; batch 2: 9 Cr/Au on SiO₂/Si, $2 780 allowance), resist, etchants, solvents, H20E epoxy, diamond styli, probe needles, parts | ≈ 4 450 (wafers ≈ 3 240 + ≈ 1 200 other; calc W3; replace with the RFQ quotes). Excludes the later purchase of about 28 coated wafers (W4) |
-| **Total, one cell + program consumables** | | **≈ 14 400 – 17 900** (calc D11 cell range + W3) |
+| Consumables (MVP program) | 10 bare Si wafers (CAD 459.90 = USD 320; 9 become batch 2, 1 kept bare for scribe trials) + batch 2 oxidation and Cr/Au services on 9 of them ($2 780 allowance), resist, etchants, solvents, H20E epoxy, diamond styli, probe needles, parts | ≈ 4 300 (wafers ≈ 3 100 + ≈ 1 200 other; calc W3; replace with the RFQ quotes). Excludes the later purchases of about 28 coated wafers (W4) and of more bare wafers for scribe trials (W5) |
+| **Total, one cell + program consumables** | | **≈ 14 250 – 17 750** (calc D11 cell range + W3) |
 
 SYS-022 target ≤ $12 000 per cell excluding labour and program consumables. The projection is
 $9 963 – $12 963 (PR #2 `cost-rollup.md`), so the target is at risk and the $9 000 stretch is not
 reachable with the current optics and stages (PGM-RSK to record this in an ADR). PGM-BOM tracks it weekly.
 The M6 beta is kit-level: no beta cells are budgeted (owner decision 7).
 
-**Wafers (owner decision 24, 2026-12-13; supersedes the 40-wafer order of decision 8):** 19 wafers now, in two
-batches: 10 bare and 9 coated. Calcs: `00-program/bom/calcs/wafer_batches.py` (W1–W4).
-* **Batch 1 (LL-08a), bought by the owner:** 10 × 4-inch prime, N-type (phosphorus), <100>, single-side polished,
-  low-resistivity Si (Amazon.ca, stonylab, about $46 each, $460). **Bare: no oxide, no metal.** Used only for
-  scribe-tool trials (PRS-T1S force, tip wear, line width); no electrical test on them.
-* **Batch 2 (LL-08b, ORD-007):** 9 wafers (one deposition lot) sent out for Cr 10 nm / Au 200 nm. They need **0.5–1 µm thermal oxide
-  first**: low-resistivity Si under the traces would short them (SYS-009 isolation). RFQs go to two routes (a
-  full-stack supplier, RFQ-01; oxidised wafers or an oxidation service, RFQ-02a, plus a separate Cr/Au deposition
-  service, RFQ-02b); the owner chooses on the quotes (decision 17). Allowance $2 780, $308.89 per wafer (W2).
-* **Later purchase:** calc C13 (risk R20) needs about 37 coated wafers for the program. Batch 2's 9 cover the 10
-  needed up to M2 less one (the CTS spin curve runs on one re-coated wafer); about 28 more (W4) are bought around M3–M4 once TV-0 yield is known. With a 35-day lead
-  they must be ordered by 2027-02-15 to arrive for TV-1 bring-up in S08 (risk R20).
+**Wafers (owner decisions 24, 2026-12-13, and 25, 2026-12-14; supersede the 40-wafer order of decision 8):**
+10 bare wafers bought now; 9 of them are oxidised and coated as batch 2, 1 stays bare.
+Calcs: `00-program/bom/calcs/wafer_batches.py` (W0–W5).
+* **Bare wafers (LL-08a), bought by the owner 2026-12-13:** 10 × 4-inch prime, N-type (phosphorus), <100>,
+  single-side polished, low-resistivity Si (Amazon.ca, stonylab, **CAD 45.99** each, CAD 459.90 = USD 320.00 at
+  the Bank of Canada rate of 1.4371 CAD per USD of 2026-12-11; W0). **9 go to batch 2; 1 stays bare** (batch 1,
+  no oxide, no metal) for scribe-tool trials only (PRS-T1S force, tip wear, line width); no electrical test on it.
+* **Batch 2 (LL-08b, ORD-007):** those 9 wafers get **0.5–1 µm thermal oxide from an oxidation service** (not
+  bought oxidised wafers), then Cr 10 nm / Au 200 nm. The oxide is required: low-resistivity Si under the traces
+  would short them (SYS-009 isolation). RFQs go to two routes (one vendor for oxidation + Cr/Au, RFQ-01; or an
+  oxidation service, RFQ-02a, plus a separate Cr/Au deposition service, RFQ-02b); the owner chooses on the quotes
+  (decision 17). Service allowance $2 780, $308.89 per wafer (W2).
+* **Later purchases:** calc C13 (risk R20) needs about 37 coated wafers for the program. Batch 2's 9 cover the 10
+  needed up to M2 less one (the CTS spin curve runs on one re-coated wafer); about 28 more (W4) are bought around
+  M3–M4 once TV-0 yield is known. With a 35-day lead they must be ordered by 2027-02-15 to arrive for TV-1
+  bring-up in S08 (risk R20). **More bare wafers** for the PRS-T1S scribe trials are bought too: quantity set by
+  the PRS-T1S test plan, needed by **2027-01-25** (S04, scribe tool), order by 2027-01-11 on an assumed 14-day
+  lead (W5).
 
 **Long-lead orders at M0 (week 2):** reBot B601-DM (Seeed US warehouse), 2 × 50 mm ballscrew 0601 stages
 rated ≥ 4.9 kg (+ 2 spare; PBC, owner to confirm by call), 10× objective + tube lens + camera, 12 × 12 × 2 in
-granite plate, 9 Cr/Au/SiO₂/Si wafers (batch 2; batch 1 bare wafers already bought), MT6835 × 8, 2 × v4 motion controller boards (JLCPCB PCB + partial
+granite plate, oxidation + Cr/Au services on 9 of the bare wafers already bought (batch 2), MT6835 × 8, 2 × v4 motion controller boards (JLCPCB PCB + partial
 PCBA) + 5 encoder splitter PCBs, 50 mm / 0.1 mm stage micrometer, diamond styli, H20E epoxy, chemicals
 (with SDS). Extrusion and deck plates are ordered after FRM-BAS freezes the cut list and DXF (S06).
 
@@ -1051,7 +1058,8 @@ R11–R32 are in `00-program/risks.md` (PR #1); the two above are the ones that 
 | 21 | Coarse stages must be **ballscrew 0601, 1 mm lead, rated ≥ 4.9 kg** (PRS-CXY); owner confirms with PBC by phone before ORD-002 | **Decided 2026-12-13** (order pending the call) |
 | 22 | Raised PRS bridge columns (≈ 394 mm) made by **JLCPCB CNC or SendCutSend, whichever quotes cheaper**, not split on the Carvera (PRS-MFR-R03, section 5.1) | **Decided 2026-12-13** |
 | 23 | PRS-MFR mass limit raised from 25 kg to **30 kg** (PRS-MFR-R07) | **Decided 2026-12-13** |
-| 24 | Wafers **40 → 19, two batches** (supersedes #8). Batch 1: 10 bare 4-inch prime N-type <100> SSP low-resistivity Si (bought, Amazon.ca, about $46 each), scribe-tool trials only. Batch 2: **9** wafers, one Cr/Au deposition lot (first set at 10), with 0.5–1 µm thermal oxide, then Cr 10 nm / Au 200 nm (RFQ-01, RFQ-02a/02b at qty 9). More wafers (about 28, calc W4) bought around M3–M4 once yield is known (section 9, R20) | **Decided 2026-12-13** |
+| 24 | Wafers **40 → 19, two batches** (supersedes #8; batch make-up changed by #25). Batch 1: 10 bare 4-inch prime N-type <100> SSP low-resistivity Si (bought, Amazon.ca, about $46 each), scribe-tool trials only. Batch 2: **9** wafers, one Cr/Au deposition lot (first set at 10), with 0.5–1 µm thermal oxide, then Cr 10 nm / Au 200 nm (RFQ-01, RFQ-02a/02b at qty 9). More wafers (about 28, calc W4) bought around M3–M4 once yield is known (section 9, R20) | **Decided 2026-12-13**; amended by #25 |
+| 25 | Batch 2 is made from our own wafers (amends #24): its 0.5–1 µm oxide comes from a **thermal-oxidation service** on bare wafers, not bought oxidised wafers (RFQ-02a is an oxidation-service RFQ; RFQ-01, RFQ-02b, ORD-007 adjusted). **9 of the 10** stonylab wafers bought become batch 2; **1 stays bare** for scribe trials; more bare wafers are bought later for PRS-T1S (need-by 2027-01-25, W5). The $45.99 price is **CAD**: CAD 459.90 = USD 320.00 at 1.4371 CAD per USD (Bank of Canada, 2026-12-11; W0) | **Decided 2026-12-14** |
 
 Decisions 11–13 and 23 relax targets; PGM-RSK (MCORE-63) records each in an ADR.
 
