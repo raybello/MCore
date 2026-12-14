@@ -139,9 +139,10 @@ units:
 
   # ---------------- Coat ----------------
   CTS-SPN:
+    position: [535, 728, 186.18]       # local origin = spindle axis at the deck top (CTS-SPN design 3; PM review Q1: >= 20 mm arm path)
     group: CTS
-    status: "no CAD; CTS zone x 330-620, y 650-850 (plan 3.1)"
-    envelope: {min: [335, 655, 186.18], max: [475, 808, 386.18]}
+    status: "CAD (CTS-SPN design, MCORE-38): spin coater, lid closed; lid raises 55 mm to z 200 above the deck"
+    envelope: {min: [357, 651, 186.18], max: [617, 805, 386.18]}
   # CTS-HOT dropped 2026-12-14 (owner decision 38, ADR-0021): CUR-HOT does the soft bake and the cure.
 
   # ---------------- Wet ----------------

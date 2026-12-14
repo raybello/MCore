@@ -3,7 +3,23 @@ name: Spin coater
 plane: MCORE-38
 kind: hardware
 gate: M2
-stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+stage: build
+owner: agent:claude-cts-spn
+depends_on:
+- ARM-INT
+- ARM-WEE
+- ELC-IOB
+- ELC-PWR
+- FW-IO
+- WET-EXH
+- FRM-BAS
+- FRM-ENC
+- SAF-HAZ
+- CUR-HOT
+- PRC-RCP
+- PGM-REQ
+fab_routes:
+- mill-carvera
+- jlcpcb
+- sendcutsend
+- cots
