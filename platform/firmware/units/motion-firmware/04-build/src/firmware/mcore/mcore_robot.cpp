@@ -247,7 +247,8 @@ void McoreRobot::service_telemetry() {
 //--- commands -----------------------------------------------------------------------------------------------------
 
 bool McoreRobot::fault_gate(std::string& reply) {
-  if (safety().outputs_allowed()) return true;
+  safety().poll_core1();  // enable input already low but the edge not latched yet: latch fault 1 now
+  if (safety().motion_permitted()) return true;
   reply = fmt("error: fault %u\n", static_cast<unsigned>(safety().active()));
   return false;
 }
@@ -422,6 +423,7 @@ void McoreRobot::set_pose_command(const GCodeCommand& cmd, std::string& reply) {
 }
 
 void McoreRobot::enable_motors(std::string& reply) {
+  safety().poll_core1();
   if (!safety().outputs_allowed()) {
     // the queue drains while faulted (outputs off); resume only from a quiet planner so the pose re-read holds
     if (!path_planner.all_finished()) {
@@ -429,7 +431,10 @@ void McoreRobot::enable_motors(std::string& reply) {
       return;
     }
     if (!safety().try_clear()) {
-      reply = fmt("error: fault %u, enable input low\n", static_cast<unsigned>(safety().active()));
+      reply = safety().probe_ok()
+                  ? fmt("error: fault %u, enable input low\n", static_cast<unsigned>(safety().active()))
+                  : fmt("error: fault %u, safety input self-test failed, power cycle\n",
+                        static_cast<unsigned>(safety().active()));
       return;
     }
   }

@@ -5,6 +5,8 @@
 
 #include "hardware/gpio.h"
 #include "mcore/board_config.h"
+#include "mcore/math/ea_checks.h"
+#include "utilities/logging.h"
 
 namespace mcore {
 
@@ -19,19 +21,48 @@ void SafetyMonitor::drop_fault_out() {
   if (cfg::kPinFaultOut >= 0) gpio_put(cfg::kPinFaultOut, 0);
 }
 
+// EA rev A boot probe (ea_checks.h): before the IRQ is attached and with STBY low. Only meaningful while the opto is
+// off; with SAFETY-OK present both reads are high and the probe passes.
+void SafetyMonitor::boot_probe() {
+  const bool high_pd = gpio_get(cfg::kPinEnableIn);
+  gpio_pull_up(cfg::kPinEnableIn);
+  busy_wait_us_32(200);  // pad ≈ 50 kΩ into ≤ 10 pF + gate input: τ < 1 µs
+  const bool high_pu = gpio_get(cfg::kPinEnableIn);
+  gpio_pull_down(cfg::kPinEnableIn);
+  busy_wait_us_32(200);
+  const SokProbe p = classify_sok_probe(high_pd, high_pu);
+  if (probe_blocks_motion(p)) {
+    probe_ok_ = false;
+    trip(Fault::EnableLost);
+    LOG_ERROR("mcore: EA self-test failed (%s): SAFETY_OK_LOGIC %s; fault 1 until power cycle",
+              p == SokProbe::NodeFloating ? "R5 open" : "implausible",
+              p == SokProbe::NodeFloating ? "floats" : "reads high with pull-down, low with pull-up");
+  }
+}
+
 void SafetyMonitor::init() {
   gpio_init(cfg::kPinEnableIn);
   gpio_set_dir(cfg::kPinEnableIn, GPIO_IN);
   if (cfg::kEnableActiveHigh) gpio_pull_down(cfg::kPinEnableIn);
   else gpio_pull_up(cfg::kPinEnableIn);
+  busy_wait_us_32(200);
+  if (cfg::kEaBootProbe) boot_probe();
   attachInterrupt(digitalPinToInterrupt(cfg::kPinEnableIn), on_enable_edge, cfg::kEnableActiveHigh ? FALLING : RISING);
   if (cfg::kPinFaultOut >= 0) {
     gpio_init(cfg::kPinFaultOut);
+    gpio_put(cfg::kPinFaultOut, 0);  // open (= fault) until the checks below pass
     gpio_set_dir(cfg::kPinFaultOut, GPIO_OUT);
+    gpio_set_drive_strength(cfg::kPinFaultOut, cfg::kFaultOutDriveMa >= 12  ? GPIO_DRIVE_STRENGTH_12MA
+                                               : cfg::kFaultOutDriveMa >= 8 ? GPIO_DRIVE_STRENGTH_8MA
+                                                                            : GPIO_DRIVE_STRENGTH_4MA);
   }
   if (cfg::kPinVmSense >= 0) analogReadResolution(12);
   if (!enable_input_high()) trip(Fault::EnableLost);  // no safety-OK at boot: stay off until M17
-  else if (cfg::kPinFaultOut >= 0) gpio_put(cfg::kPinFaultOut, 1);
+  else if (cfg::kPinFaultOut >= 0) gpio_put(cfg::kPinFaultOut, fault_out_level(latch_.ok(), probe_ok_));
+}
+
+bool SafetyMonitor::motion_permitted() const {
+  return mcore::motion_permitted(latch_.ok(), probe_ok_, enable_input_high());
 }
 
 bool SafetyMonitor::enable_input_high() const {
@@ -63,12 +94,13 @@ Fault SafetyMonitor::service_core0() {
 }
 
 bool SafetyMonitor::try_clear() {
+  if (!probe_ok_) return false;  // EA self-test failure holds until power cycle
   const uint32_t t0 = millis();
   while (millis() - t0 < cfg::kEnableStableMs) {
     if (!enable_input_high()) return false;
   }
   if (!latch_.clear(true)) return false;
-  if (cfg::kPinFaultOut >= 0) gpio_put(cfg::kPinFaultOut, 1);
+  if (cfg::kPinFaultOut >= 0) gpio_put(cfg::kPinFaultOut, fault_out_level(latch_.ok(), probe_ok_));
   return true;
 }
 

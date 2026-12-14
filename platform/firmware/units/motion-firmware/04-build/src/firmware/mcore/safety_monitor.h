@@ -3,6 +3,8 @@
 // * Every core-1 servo pass also polls the pin (backup path ≤ one pass) and skips all motor updates while a fault
 //   is latched, so nothing re-drives the outputs.
 // * Rev B: GPIO27 "firmware healthy" drops on any latched fault; GPIO28 VM sense trips code 50 below 80 % for 1 ms.
+// * Rev A + EA adapter (MCORE_REVA_EA): GPIO27 "firmware healthy" at 12 mA drive, and a boot probe of the adapter's
+//   SAFETY_OK_LOGIC node (R5 open → fault 1 until power cycle). Checks: mcore/math/ea_checks.h.
 // * Recovery only through M17 with the input high and stable for 10 ms (`try_clear`).
 #pragma once
 #include <cstdint>
@@ -22,8 +24,11 @@ class SafetyMonitor {
   // limit of the force offset): latched and reported, motion commands refused, STBY untouched.
   void latch_only(Fault f) {
     latch_.latch(f);
-    if (kFaultOutPin >= 0) drop_fault_out();
+    drop_fault_out();
   }
+  // Motion commands and M17 (ea_checks.h motion_permitted): no fault, boot probe passed, enable input high now.
+  bool motion_permitted() const;
+  bool probe_ok() const { return probe_ok_; }
   // Core 1, every servo pass (poll backup of the IRQ).
   void poll_core1() {
     if (latch_.ok() && !enable_input_high()) trip(Fault::EnableLost);
@@ -38,13 +43,9 @@ class SafetyMonitor {
  private:
   static void on_enable_edge();
   static void drop_fault_out();
-  static constexpr int kFaultOutPin =
-#if defined(MCORE_REV_B)
-      27;
-#else
-      -1;
-#endif
+  void boot_probe();  // MCORE_REVA_EA only
   FaultLatch latch_;
+  bool probe_ok_ = true;
   uint32_t vm_low_since_us_ = 0;
   bool vm_low_ = false;
 };

@@ -6,6 +6,9 @@
 #if defined(MCORE_BOARD_A) == defined(MCORE_BOARD_B)
 #error "build exactly one of MCORE_BOARD_A (env mcb_a) or MCORE_BOARD_B (env mcb_b)"
 #endif
+#if defined(MCORE_REV_B) && defined(MCORE_REVA_EA)
+#error "MCORE_REVA_EA (Rev A + EA rev A adapter) and MCORE_REV_B are exclusive"
+#endif
 
 namespace mcore::cfg {
 
@@ -36,9 +39,23 @@ constexpr float kVmNominal = 6.0f;
 constexpr float kVmNominal = 12.0f;
 #endif
 constexpr float kVmTripFraction = 0.80f;   // trip below 80 % for ≥ 1 ms, clear at 85 %
-#else
-constexpr int kPinFaultOut = -1;           // Rev A (v4 PCB): no fault output, no VM sense, never code 50
+#elif defined(MCORE_REVA_EA)
+// Rev A (v4 PCB) + EA rev A safety enable adapter (MCORE-101, ELC-MCB 04-build/jlcpcb/enable-adapter): envs
+// mcb_a_reva_ea, mcb_b_reva_ea. GPIO27 drives the adapter's fault opto LED through R9 330 Ω; at 12 mA drive strength
+// I_F = 4.62–7.04 mA and the isolated contact sinks ≥ 2.57 mA at end of life (design-notes §3.5). GPIO26 readback as
+// above (the adapter's SAFETY_OK_LOGIC through R7 1 kΩ). GPIO18 reaches STBY only through the adapter's AND gate;
+// STBY itself has no readback on Rev A (mcore/math/ea_checks.h). No VM sense, never code 50.
+constexpr int kPinFaultOut = 27;           // high = firmware healthy (contact closed); low on any latched fault
+constexpr int kFaultOutDriveMa = 12;
+constexpr bool kEaBootProbe = true;        // R5-open probe of the SAFETY_OK_LOGIC node at boot (design-notes §4)
 constexpr int kPinVmSense = -1;
+#else
+constexpr int kPinFaultOut = -1;           // Rev A (v4 PCB) without the adapter: no fault output, no VM sense
+constexpr int kPinVmSense = -1;
+#endif
+#if !defined(MCORE_REVA_EA)
+constexpr int kFaultOutDriveMa = 4;        // RP2350 pad default
+constexpr bool kEaBootProbe = false;
 #endif
 
 // ---- Per-axis amplitude caps (FW-MOT-R18) — `M127` overrides and stores them --------------------------------------
