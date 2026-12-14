@@ -1,0 +1,61 @@
+# FW-MOT motion firmware CI (FW-MOT-R07, R08, R19; owner decision Q6, 03-review). Plane: MCORE-52.
+# On every PR that touches the firmware: vendored upstream unmodified, host unit tests, build of the upstream
+# reference (pico) and both MCore boards (mcb_a, mcb_b), .uf2 artefacts.
+name: firmware-ci
+on:
+  pull_request:
+    paths:
+      - "platform/firmware/units/motion-firmware/04-build/src/**"
+      - ".github/workflows/firmware-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "platform/firmware/units/motion-firmware/04-build/src/**"
+      - ".github/workflows/firmware-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: platform/firmware/units/motion-firmware/04-build/src/firmware
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platform/firmware/units/motion-firmware/04-build/src/firmware/platformio.ini') }}
+      - run: pip install platformio==6.2.0
+      - name: Vendored upstream unmodified (R08)
+        run: python3 ../upstream_manifest.py --check
+      - name: Host unit tests (R19)
+        run: pio test -e native
+      - name: Build upstream reference + both boards (R01, R07)
+        env:
+          FW_MOT_BUILD: ${{ github.sha }}
+        run: pio run -e pico -e mcb_a -e mcb_b
+      - name: Size report
+        run: |
+          {
+            echo "| env | firmware.uf2 bytes |"
+            echo "|---|---|"
+            for e in pico mcb_a mcb_b; do echo "| $e | $(stat -c %s .pio/build/$e/firmware.uf2) |"; done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-mot-${{ github.sha }}
+          path: |
+            platform/firmware/units/motion-firmware/04-build/src/firmware/.pio/build/mcb_a/firmware.uf2
+            platform/firmware/units/motion-firmware/04-build/src/firmware/.pio/build/mcb_b/firmware.uf2
+          retention-days: 30
