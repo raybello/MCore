@@ -1,9 +1,9 @@
 ---
 gate: 01-requirements
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed
+approved_by: agent:claude-arm-int
+date: 2026-12-14
+evidence: [stations/arm-station/units/arm-integration/01-requirements/requirements.md]
 ---
 # Gate 01-requirements · ARM-INT
 
