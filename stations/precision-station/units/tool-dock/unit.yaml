@@ -3,7 +3,20 @@ name: Kinematic tool dock
 plane: MCORE-27
 kind: hardware
 gate: M2
-stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+stage: build
+owner: agent:claude-prs-dck
+depends_on:
+- PRS-MFR
+- PRS-T1S
+- PRS-T2P
+- PRS-T3D
+- PRS-T4N
+- PRS-OPT
+- ARM-ATC
+- ARM-INT
+- ELC-IOB
+- PGM-REQ
+fab_routes:
+- mill-carvera
+- jlcpcb
+- cots

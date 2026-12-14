@@ -1,0 +1,145 @@
+
+## A Coupling and station geometry (Fz: station X, Y; z above the focal plane)
+  vee pin centre spacing (Ø6 ball, Ø4 pins, 45°)                           7.071 mm      ICD-02 C2: 7.07
+  gap between pins                                                         3.071 mm      
+  pin centre plane z                                                      36.464 mm      ball centre - 3.536
+  pin top z                                                               38.464 mm      tool plate underside 39.464 (T1S)
+  dock top surface z (between pins, under the balls)                      36.700 mm      seated ball bottom 37.000: 0.3 mm clear
+  groove depth below the dock top (pin seats on the floor)                 2.236 mm      > pin radius 2.0: groove walls pass the pin equator
+  ball 1 centre in Fz                                              (-0.00, -80.00, 40.0) mm      r to OA 80.0
+  ball 2 centre in Fz                                              (17.32, -50.00, 40.0) mm      r to OA 52.9
+  ball 3 centre in Fz                                              (-17.32, -50.00, 40.0) mm      r to OA 52.9
+  optical axis OA relative to C (Fz axes)                          (-0.0, 60.0, -40.0) mm      in Fd (axes rotated 180°): (0, -60, -40)
+  nozzle axis (22 mm from OA toward -Y, proposal)                   (0.0, -22.0) mm Fz   relative to C: (0.0, 38.0)
+  Clearance from each vee pin (surface, Ø4) to the dock features (relative to C):
+    12-pin connector housing (-26.0, -10.0, -6.0, -0.0)                     2.97 mm      OK
+    20-pin probe connector housing (9.0, 15.0, -25.1, 1.1)                  1.86 mm      OK
+    port U1 gland Ø5 (18.5, 23.5, -5.5, -0.5)                               4.15 mm      OK
+    port U2 gland Ø5 (18.5, 23.5, -13.5, -8.5)                             11.74 mm      OK
+    magnet cup Ø16 (-8.0, 8.0, -8.0, 8.0)                                   3.11 mm      OK
+    Hall sensor PCB 6 x 4 (-3.0, 3.0, -11.5, -7.5)                          2.53 mm      OK
+    tool lower-body opening (-9.0, 9.0, 5.0, 40.0)                          1.09 mm      OK
+  objective barrel (r 17) to the dock bar back edge at the opening corner           9.6 mm      bar top z 36.7 > objective front 34.0
+  changer corridor above C: Ø64 (Ø60 master + 2 mm capture) to PRS-OPT envelope (y = -23)           5.0 mm      clearance; ARM-ATC master Ø ≤ 60 ASSUMED (ICD-04 tool plate Ø60)
+  tool plate (ICD-04 Ø60, z ≥ 45.46) to lead-in post tops                   0.96 mm      
+  paddle corridor under the bar (z max)                                     20.7 mm      wafer on the paddle at A = 15 (ICD-03) → neck ≤ 20.7 under the bar
+  per-ball 45° cone: capture at its top (must be ≥ 2.2)                     0.82 mm      only the ball cap below the plate is reachable → plate-edge lead-in posts used instead (I)
+
+## B Hertz contact, Ø6 ball on Ø4 pin (crossed cylinders → ellipse; equivalent-radius approximation, Johnson 1985)
+  Rx, Ry, equivalent Re                                            1.20, 3.00, 1.90 mm      
+
+## C Magnetic preload: N52 tool disc Ø12 x 2 over N52 dock disc Ø12.7 x 6.35 (surface-charge model)
+  model check at 60 mm centre distance: charge model / dipole      0.0105 / 0.0109 N       agree → model OK
+  pull at magnet face gap 0.3 mm (Br 1.43 / 1.48 T)                  28.9 / 30.9 N       
+  pull at magnet face gap 0.5 mm (Br 1.43 / 1.48 T)                  26.2 / 28.1 N       
+  pull at magnet face gap 0.7 mm (Br 1.43 / 1.48 T)                  23.9 / 25.6 N       
+  pull at magnet face gap 0.9 mm (Br 1.43 / 1.48 T)                  21.9 / 23.5 N       
+  pull at magnet face gap 1.0 mm (Br 1.43 / 1.48 T)                  21.0 / 22.5 N       
+  pull at magnet face gap 1.1 mm (Br 1.43 / 1.48 T)                  20.2 / 21.6 N       
+  pull at magnet face gap 1.2 mm (Br 1.43 / 1.48 T)                  19.4 / 20.8 N       
+  pull at magnet face gap 1.3 mm (Br 1.43 / 1.48 T)                  18.7 / 20.0 N       
+  pull at magnet face gap 1.5 mm (Br 1.43 / 1.48 T)                  17.3 / 18.6 N       
+  pull at magnet face gap 2.0 mm (Br 1.43 / 1.48 T)                  14.5 / 15.6 N       
+  pull at magnet face gap 3.0 mm (Br 1.43 / 1.48 T)                  10.6 / 11.3 N       
+
+## D Preload budget per tool (R03: magnet pull net of constant spring forces ≥ 3 × (weight + max process force))
+  12-pin connector force (12 × 0.30 N spec max)                             3.60 N       
+  20-pin probe connector force (20 × 0.30 N, probe tool only)               6.00 N       
+  face-seal compression, 2 ports (every tool has bosses)                    1.60 N       J
+  scribe T1S: W 0.98 + process 0.30 + air 0.00; springs 5.20                9.05 N       required magnet pull
+  probe T2P: W 2.45 + process 1.60 + air 0.00; springs 11.20               23.36 N       required magnet pull
+  dispense T3D: W 2.45 + process 0.10 + air 2.43; springs 5.20             20.14 N       required magnet pull
+  nozzle T4N: W 2.45 + process 1.00 + air 2.43; springs 5.20               22.84 N       required magnet pull
+  required pull, worst tool (minimum)                                      23.36 N       
+  pull allowed by the 25 N release limit (maximum)                         27.75 N       
+  SET POINT: magnet pull at the seated gap                            25.6 ± 1.5 N       set by shims under the magnet cup, measured
+  magnet face gap for the set point (Br 1.43 T)                             0.55 mm      air gap = 0.25 + 0.30 lip
+  dF/dg at the set point                                                   -11.9 N/mm    ± 1.5 N ↔ ± 126 µm of gap
+  Br 1.42 … 1.48 T at that gap                                       25.2 … 27.4 N       batch spread → shim at assembly (C-SHIM 0.05 mm)
+  pull change for 1 °C (N52 Br −0.12 %/°C → force −0.24 %/°C)             -0.061 N/°C    negligible
+  Ball reactions at the set point (vertical, N) with the max process force at the working point,
+  and the factor on that process force at which the first ball unloads (tipping margin):
+  scribe T1S: no process / with process                            [6.1 8.6 6.8] / [6.6 8.2 6.4] N       tipping factor 16.9
+  probe T2P: no process / with process                             [1.7 6.4 8.8] / [4.3 4.3 6.6] N       tipping factor 3.0
+  dispense T3D: no process / with process                          [6.1 9.3 7.5] / [4.5 7.3 8.5] N       tipping factor 4.0
+  nozzle T4N: no process / with process                            [6.1 9.3 7.5] / [5.3 6.5 7.6] N       tipping factor 3.3
+
+## B (cont.) Contact stress and stiffness at the set point
+  52100 ball on hardened pin: contact force (max ball, P + tol + 250 g)          7.25 N       
+  52100 ball on hardened pin: peak pressure p0                              1676 MPa     design ≤ 2800 (ISO 76 4200 × 2/3)
+  52100 ball on hardened pin: normal approach / contact stiffness  1.09 µm / 9991 N/mm    
+  Si3N4 ball on hardened pin: contact force (max ball, P + tol + 250 g)          7.25 N       
+  Si3N4 ball on hardened pin: peak pressure p0                              1900 MPa     design ≤ 2800 (ISO 76 4200 × 2/3)
+  Si3N4 ball on hardened pin: normal approach / contact stiffness  0.96 µm / 11325 N/mm    
+
+## E Release by the arm (R03 ≤ 25 N): straight pull vs rocking about the ball 2-3 line
+  straight lift, worst (max pull, 250 g, 12-pin + seals pushing)            24.4 N       ≤ 25 N
+  wrist moment to start rocking (lift ball 1, pivot on balls 2-3)          0.203 N·m     ARM-INT: tiny vs joint torque
+  after 2° rock: centre gap +0.35 mm → lift force                           24.4 N       100 % of straight
+  after 3° rock: centre gap +0.52 mm → lift force                           22.9 N       94 % of straight
+  after 5° rock: centre gap +0.87 mm → lift force                           20.3 N       83 % of straight
+
+## F Seating impact (pins and balls must not brinell; R02)
+  tool released 0.3 mm above the seat (magnet snap): energy 7.2 N·mm → peak contact force           255 N       p0 5494 MPa vs design 2800
+  released 0.1 mm above: energy 2.5 N·mm → peak contact force                136 N       p0 4450 MPa vs design 2800
+  controlled descent at 2 mm/s, latched (2 kg effective): energy 0.0040 N·mm           2.9 N       p0 1228 MPa: OK
+  → rule: the changer unlatches only after the Hall reads SEATED (G); descent ≤ 2 mm/s over the last 2 mm                       
+
+## G Presence sensing: TMAG5273A2 (±133/266 mT) on the dock beside the magnet cup (R05)
+  sensor position rel. C (element z)                               (0, -9.5, 36.00) mm      dock magnet top face z 38.92
+  dock magnet alone (no tool): Bx, By, Bz                          [  -0.   -12.  -136.5] mT      
+  seated tool: Bx, By, Bz (total)                                  [  -0.    22.6 -140.2] mT      within ±266 mT (A2, RANGE 1)
+  seated − empty (tool signature), |ΔB|                                     34.8 mT      → SEATED / EMPTY / not seated
+  one ball lifted 50 µm (centre +16.7 µm): ΔBy, ΔBz                     -71, 116 µT      
+  tool 1.0 mm high (ball on a pin top): ΔBy, ΔBz                       -4.6, 5.5 mT      
+  Bz noise (ASSUMED) / temperature drift of the seated Bz            0.10 / 0.17 mT, mT/°C 
+  50 µm mis-seat at the Hall / (6σ noise + 2 °C drift)               0.12 / 0.94 mT      Hall alone: NO
+  1.0 mm mis-seat (ball on a pin top) at the Hall / threshold         5.5 / 0.94 mT      Hall: yes
+  50 µm one-ball mis-seat: tool tilt                                        1.67 mrad    
+    → WP lateral shift (40 mm below the ball plane)                           67 µm      vs 10 µm WP-check threshold
+    → WP vertical shift (60 mm from C; touchdown Z)                          117 µm      
+  smallest one-ball lift caught by a 10 µm WP threshold                      7.5 µm      R05 met by Hall + WP check
+
+## H Repeatability budget at the working point (R02 ≤ 1 µm, 3σ)
+  contact micro-slip, lateral (μ·approach/k_t ratio)                       0.132 µm      
+  tilt from one ball's micro-slip × WP lever (72 mm)                       0.318 µm      
+  thermal over a swap: 0.1 °C dock-tool difference (K)                     0.142 µm      
+  connector/seal force variation ±20 % → tilt (L stiffness)                0.038 µm      
+  RSS (each term taken as a 3σ bound)                                       0.37 µm      ≤ 1 µm: margin 2.7×
+  NOT in the budget: a 0.5 µm particle on one contact → WP error             1.2 µm      cleanliness + WP check after every docking (plan 6.1)
+
+## I Lead-in capture (R06: ±1.5 mm, ±2°)
+  worst plate-edge offset at a post (1.5 mm + 2° yaw at 8 mm from the face centre)          1.78 mm      
+  post chamfer width (45°) + seated clearance                               3.50 mm      ≥ need: OK
+  2° tilt: low plate edge below the mean                                    1.95 mm      
+  ball bottom when the plate first meets a chamfer (tilted, worst)         41.06 mm      pin tops 38.46: posts engage first
+
+## J Face seal (ICD-02 2.5: ≤ Ø3 effective, ≤ 2 N total compression)
+  AS568-001 (0.74 × 1.02), 50 Shore A: E (Gent)                             2.46 MPa     
+  compression force at 15 % squeeze (E·ε·width·circumference)               0.83 N       budget uses 0.8 N/port
+  pressure force at 4 bar on the OD (Ø2.78)                                 2.43 N       ICD-02 C3 used 2.83 N (Ø3)
+  vacuum −70 kPa on the OD: extra pull-down (helps)                         0.42 N       
+
+## K Thermal drift of the working point, uniform ΔT (R10 ≤ 0.2 µm/°C lateral from the dock)
+  Y: column, Y = 0 dowel line → front face (-50.8 mm)                     -1.199 µm/°C   
+  Y: dock bar, column face → C (-9.2 mm)                                  -0.217 µm/°C   
+  Y: tool, C → WP (6061 frame and arm) (+60.0 mm)                         +1.416 µm/°C   
+  Y: net WP drift (same material out and back)                            +0.000 µm/°C   OK
+  X: dock symmetric about X = 0                                            0.000 µm/°C   
+  Y, 0.5 °C dock-to-tool gradient (SYS-013 band)                            0.71 µm      corrected by the WP check
+  Z: bar bolt line (z ≈ 20) → ball plane, then tool down 40 mm             -0.47 µm/°C   Z set by touchdown / force loop
+
+## L Stiffness at the working point: 0.5 N vertical WP load (PRS-MFR-R04 load case), R11
+  coupling tilt stiffness Σ k_z y²                                     5.995e+06 N·mm/rad 
+  coupling: WP vertical / lateral                                  0.300 / 0.200 µm      
+  coupling: vertical translation                                           0.017 µm      
+  arms 34 × 14 mm, span 235 (fixed ends): bending at C                     0.063 µm      
+  arm torsion (66 mm each), lever 68.0 mm: WP vertical / lateral   0.127 / 0.056 µm      
+  TOTAL dock at the WP: vertical / lateral                           0.51 / 0.26 µm      R11: ≤ 0.6 vertical, ≤ 0.3 lateral
+  scribe at 20 mN (T1S-R13 limit), lateral                                 0.010 µm      
+
+## Summary for design.md
+  magnet pull set point                                               25.6 ± 1.5 N       
+  magnet face gap / air gap above the cup lip                        0.55 / 0.25 mm      
+  dock magnet top face z                                                   38.92 mm      
+  max straight release force                                                24.4 N       
