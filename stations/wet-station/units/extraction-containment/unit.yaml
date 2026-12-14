@@ -3,7 +3,7 @@ name: Extraction and containment
 plane: MCORE-41
 kind: hardware
 gate: M2
-stage: design
+stage: review
 owner: null
 depends_on: []
 fab_routes: []

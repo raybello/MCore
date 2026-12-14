@@ -75,7 +75,7 @@ shape is UNVERIFIED (parabola through the catalogue end points); the M3 commissi
   current (silver contacts; gold-contact variant preferred, UNVERIFIED availability).
 * **Purge (R09):** WET PERMIT returns only after `airflow` has been closed continuously for **30 s** (on-delay timer in
   the WET PERMIT input, ELC-PWR allocation). At the trip flow the sub-enclosure gets 30 volume changes and the cabinet
-  64 in 30 s (calc F); R09 asks ≥ 5.
+  58 in 30 s (calc F); R09 asks ≥ 5.
 * **Proof test:** SW-ORC switches the fan off for 10 s at every start-up and expects `airflow` and `wet_permit` to drop
   (FMEA F-EXH-08). It detects a stuck switch, the one latent failure. IT-05 (SAF-HAZ) repeats it with a blocked duct at
   M3 and M5.
@@ -106,10 +106,10 @@ The one combination outside the 25 % line is the SAF-HAZ 0.099 m² pool **inside
 
 ## 6. Containment, segregation and waste (R03, R04, R11, R13) — calc G
 * **Cabinet drawers:** three one-piece moulded PP trays, inner 280 × 66 / 66 / 79 × 92 mm, side by side in the cabinet
-  (229 of 232 mm). Each holds the stream's supply and waste bottles: oxidiser (250 + 500 ml), iodide (250 + 500 ml),
+  (229 of 239 mm). Each holds the stream's supply and waste bottles: oxidiser (250 + 500 ml), iodide (250 + 500 ml),
   solvent (2 × 250 + 400 ml). Free volume 846 / 846 / 1010 ml vs ≥ 825 / 825 / 990 ml → **≥ 110 % per compartment**. The
   drawers slide out through the cabinet door; bottles are never lifted over a tray wall inside the cabinet.
-* **Bottles:** low-form HDPE, ≤ 95 mm tall (bottle + 20 mm cap fitting fits the 112 mm inner height), rectangular so
+* **Bottles:** low-form HDPE, ≤ 95 mm tall (bottle + 20 mm cap fitting plus the 2.5 mm drawer floor fits the 118.6 mm inner height), rectangular so
   they fit the drawer width (500 ml: 62 × 100 mm), caps colour-coded per stream (orange, brown, blue) with **keyed
   fittings** per stream, GHS labels per SDS (SAF-HAZ-R11). Waste caps carry the drain inlet, a vent to the cabinet
   (extracted) and the level float.

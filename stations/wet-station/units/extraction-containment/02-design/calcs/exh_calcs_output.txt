@@ -3,7 +3,7 @@
 ## A. Geometry (bench frame, mm)
 A1 sub-enclosure inner x 48.35-293.65, y 558.35-801.65, z 0-393.65 (deck-relative)
 A2 inner volume 23.5 L, minus plenum 2.5 L -> swept volume 21.0 L
-A3 under-deck cabinet 300 x 245 x 125 outer, inner 287.3 x 232.3 x 112.3 = 7.5 L
+A3 under-deck cabinet 300 x 245 x 125 outer, inner 293.6 x 238.6 x 118.6 = 8.3 L
 A4 bowl outer diameter allowed by the arm-side wall around the hand-off (210, 690): <= 167 mm (ALLOCATION to WET-BNC; 5 mm gap to the wall inner face -> 157 mm)
 A5 arm-side wall: outer face x 300 <= 300 and roof 400 <= 400 mm above the deck -> WET-EXH-R07 MET
 
@@ -98,7 +98,7 @@ E5 extraction failed: no dilution model applies (SAF-HAZ calc 3: 8.7 % v/v in th
 
 ## F. Purge before re-enable (WET-BNC-R07 >= 30 s, plan.md D5)
 F1 sub-enclosure                 21.0 L at 112.9 m3/h: tau  0.67 s; 100 -> 25 % LEL in   0.9 s; 30 s =  44.7 volume changes
-F1 cabinet                        4.5 L at  34.8 m3/h: tau  0.47 s; 100 -> 25 % LEL in   0.6 s; 30 s =  64.5 volume changes
+F1 cabinet                        5.0 L at  34.8 m3/h: tau  0.52 s; 100 -> 25 % LEL in   0.7 s; 30 s =  58.1 volume changes
 F1 sub-enclosure at trip flow    21.0 L at  76.4 m3/h: tau  0.99 s; 100 -> 25 % LEL in   1.4 s; 30 s =  30.3 volume changes
 F2 30 s on-delay after airflow is proven again (hardware timer in the WET PERMIT input, ALLOCATION to ELC-PWR) gives >= 30 volume changes in the worst space (R09 needs >= 5) -> MET with margin
 
@@ -106,12 +106,12 @@ F2 30 s on-delay after airflow is proven again (hardware timer in the WET PERMIT
 G1 drawer OX  :   750 ml in 2 bottles (56 x 56, 62 x 100 mm, 95 high, length used 171 of 280); tray 280 x 66 x 92: free   846 ml vs >=   825 -> MET
 G1 drawer IOD :   750 ml in 2 bottles (56 x 56, 62 x 100 mm, 95 high, length used 171 of 280); tray 280 x 66 x 92: free   846 ml vs >=   825 -> MET
 G1 drawer SOL :   900 ml in 3 bottles (56 x 56, 56 x 56, 70 x 70 mm, 95 high, length used 202 of 280); tray 280 x 79 x 92: free  1010 ml vs >=   990 -> MET
-G2 drawers side by side: 229 mm incl. 2.5 mm tray walls and 3 mm clearance vs cabinet inner 232.3 -> FITS; inner height 112.3 >= bottle 95 + cap fitting 20 = 115
+G2 drawers side by side: 229 mm incl. 2.5 mm tray walls and 3 mm clearance vs cabinet inner 238.6 -> FITS; inner height 118.6 vs bottle 95 + drawer floor 2.5 + cap fitting 20 = 117.5 -> FITS
 G3 floor tray (sub-enclosure) 172 x 240 x 60, minus a 160 mm bowl stand: 1066 ml >= 1.1 x 250 ml (one supply bottle pumped into the sub-enclosure by a burst line before WET PERMIT vents the pot) = 275 ml -> MET
 G4 total WET-EXH capacity 3767 ml vs 110 % of all liquid in the cell:
     with the aqueous stream inside the cell (4480 ml incl. CTS 80): >= 4928 ml -> FAIL, but no segregated AQ compartment fits (G5)
     with the aqueous stream outside the cell (Q2): 2480 ml -> >= 2728 ml -> MET (152 %)
-G5 an AQ drawer (DI 1 L + rinse waste 1 L) would need 48.7k mm2 = 174 mm of cabinet width more; the cabinet is full (229/232 mm) and the sub-enclosure floor holds the bowl -> recommendation Q2: DI supply and rinse waste outside the cell in a bench-side PP tray
+G5 an AQ drawer (DI 1 L + rinse waste 1 L) would need 48.7k mm2 = 174 mm of cabinet width more; the cabinet is full (229/239 mm) and the sub-enclosure floor holds the bowl -> recommendation Q2: DI supply and rinse waste outside the cell in a bench-side PP tray
 
 ## I. Strength and stiffness (HDPE creep modulus, Roark table 11.4 case 1a, simply supported, nu 0.3)
 I1 arm-side wall  t 6.35 256 x 400,   23.9 Pa (operating max              ): deflection  0.04 mm, stress 0.020 MPa (allow 6.0 MPa)

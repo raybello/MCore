@@ -63,7 +63,7 @@ v_sub_net_l = v_sub_l - v_plenum_l
 p(f"A1 sub-enclosure inner x {x_in0:.2f}-{x_in1:.2f}, y {y_in0:.2f}-{y_in1:.2f}, z 0-{z_in1:.2f} (deck-relative)")
 p(f"A2 inner volume {v_sub_l:.1f} L, minus plenum {v_plenum_l:.1f} L -> swept volume {v_sub_net_l:.1f} L")
 c = P.CAB
-cab_in = (c["x1"] - c["x0"] - 2 * P.T_WALL, c["y1"] - c["y0"] - 2 * P.T_WALL, c["z1"] - c["z0"] - 2 * P.T_WALL)
+cab_in = (c["x1"] - c["x0"] - 2 * P.T_THIN, c["y1"] - c["y0"] - 2 * P.T_THIN, c["z1"] - c["z0"] - 2 * P.T_THIN)
 v_cab_l = cab_in[0] * cab_in[1] * cab_in[2] / 1e6
 p(f"A3 under-deck cabinet {c['x1']-c['x0']:.0f} x {c['y1']-c['y0']:.0f} x {c['z1']-c['z0']:.0f} outer, inner "
   f"{cab_in[0]:.1f} x {cab_in[1]:.1f} x {cab_in[2]:.1f} = {v_cab_l:.1f} L")
@@ -398,8 +398,9 @@ for s in ("OX", "IOD", "SOL"):
       f"{'MET' if cap >= need else 'FAIL'}")
 widths = sum(P.DRAWER_W.values()) + 6 * P.DRAWER_T + 3.0
 p(f"G2 drawers side by side: {widths:.0f} mm incl. 2.5 mm tray walls and 3 mm clearance vs cabinet inner {cab_in[1]:.1f} -> "
-  f"{'FITS' if widths <= cab_in[1] else 'DOES NOT FIT'}; inner height {cab_in[2]:.1f} >= bottle {P.BOTTLE_H_MAX:.0f} + cap "
-  f"fitting 20 = {P.BOTTLE_H_MAX + 20:.0f}")
+  f"{'FITS' if widths <= cab_in[1] else 'DOES NOT FIT'}; inner height {cab_in[2]:.1f} vs bottle {P.BOTTLE_H_MAX:.0f} + "
+  f"drawer floor {P.DRAWER_T} + cap fitting 20 = {P.BOTTLE_H_MAX + P.DRAWER_T + 20:.1f} -> "
+  f"{'FITS' if cab_in[2] >= P.BOTTLE_H_MAX + P.DRAWER_T + 20 else 'DOES NOT FIT'}")
 bowl_area = math.pi * (min(P.BOWL_D_MAX - 10, 160) / 2) ** 2
 up_cap = (up_area_design * 1e6 - 6 * (P.UP_TRAY['x1'] - P.UP_TRAY['x0'] + P.UP_TRAY['y1'] - P.UP_TRAY['y0']) - bowl_area) \
     * (P.UP_TRAY["h"] - 5) / 1000
