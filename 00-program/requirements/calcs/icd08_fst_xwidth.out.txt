@@ -1,0 +1,17 @@
+frame check: FST-BAS bolts at [0.0, 120.0, 240.0] deg, dowels at [60.0, 300.0] deg = ICD-08 8.4 -> stage X = station X
+
+part                      x min    x max
+MotorMount               -64.99    77.43
+MotorHorn(swept)         -52.42    64.78
+Motor body               -59.75    55.86
+BaseBlock                -24.40    24.40
+EndEffector(swept)       -24.34    24.76
+FST-BAS                  -70.00    70.00
+FST-EEA                  -20.00    20.00
+FST-TOP                  -29.95    30.00
+FST-SPA                  -75.00   -65.00
+
+X half-width: -x 75.00, +x 77.43 -> 77.43 mm (limit 78.0)
+clearance to the column at X travel +-25.0: 2.57 mm; at the hard stop +-26.5: 1.07 mm
+RESULT: MET (77.43 <= 78.0)
+Not in the CAD: motor cables and connectors, the vacuum spiral; route them on -Y/+Y, not along +-X.

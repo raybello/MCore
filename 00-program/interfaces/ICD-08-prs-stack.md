@@ -58,6 +58,7 @@ granite order (ORD-006) if the vendor installs the inserts.
 | Dowels | 2 × Ø4 H7 on R 60 mm at 60° and 300° (one round, one diamond in FST-BAS) | PR #10 |
 | Cable hole | Ø16 mm on the axis, through the top plate, to the drag chain | PR #10 (R14) |
 | Envelope | fine stage within Ø170 mm, nothing above the seat plane | PR #10 (R12) |
+| X half-width | **≤ 78 mm** over the work zone (105 column inner face − 25 X travel − 2 clearance). PRS-FST CAD: **77.43 mm** (+X, motor mount; −X 75.0, spiral anchor) → met, 2.57 mm to the column at X ±25, 1.07 mm at the ±26.5 hard stops. Cables and the vacuum spiral are not in the CAD and leave on ±Y, never along ±X | `00-program/requirements/calcs/icd08_fst_xwidth.py` from PRS-FST `fst_cad.py` (PR #29); [MCORE-121](https://plane.raybello.com/voltpak/browse/MCORE-121/) |
 
 This replaces PR #8's placeholder (4 × M4 on 56 × 56), which PR #8 marked "until PRS-FST-R10 is defined".
 The CXY top plate grows from 84 × 100 mm to at least Ø140 mm to carry the R 60 pattern: PRS-CXY to re-run
@@ -120,6 +121,7 @@ face on a bracket, and the R06 calc includes the face offset.
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | 8.4 fine-stage X half-width **77.43 ≤ 78 mm** recorded from the PRS-FST CAD (`00-program/requirements/calcs/icd08_fst_xwidth.py`), PRS-MFR 04-build entry condition 1 | agent:claude-prs-opt for PGM-REQ ([MCORE-121](https://plane.raybello.com/voltpak/browse/MCORE-121/)), PM under owner delegation |
 | 2026-12-14 | 8.6 PRS-OPT hole positions (centre H_w + 120, dowels on x = 0) sent to PRS-MFR; mass 1.5 kg and camera heat accepted | agent:claude-prs-opt ([MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/)), PM under owner delegation |
 | 2026-12-14 | 8.8 bridge envelope filled from PRS-MFR design rev. B; open item 3 closed | agent:claude-prs-mfr ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) |
 | 2026-12-13 | 8.2 H_w = 240.0 confirmed; 8.5 preload 8 N (owner decision on PR #15, PRS-CHK Q6), chuck geometry; open item 2 closed | agent:claude-prs-chk (MCORE-25) |
