@@ -1,0 +1,170 @@
+ARM-WEE wafer fork: design calculations (wee_params.py, cad/cad_report.json)
+
+A  Geometry against ICD-03 3.2 / 3.3 (CAD checks, wee_cad.py)
+-------------------------------------------------------------
+  inner span between the tines                                                 86 mm       ICD-03 86.0 +0.2/-0
+  tine thickness incl. pads (pad top - paddle bottom)                           3 mm       R01 <= 3.0
+  paddle metal thickness (4 mm stock faced both sides)                        2.5 mm       
+  pad top above the paddle top                                                0.5 mm       ICD-03 proposal 0.5
+  tine tip y in Fp                                                             28 mm       <= 30 assumed by CTS-SPN / CUR-HOT
+  fork volume between the tines at y > -44 (root line)                          0 mm3      ICD-03: 0
+  highest fork point over the PRS dock footprint (Fp z)                        -0 mm       <= 6.22 at approach A 15 (H_w + 20.7)
+  margin under the dock pad at approach (A = 15)                            6.225 mm       
+  neck material outside Ø49 between the plate and z -7.0 (ARM-ATC keep-out)          0 mm3      0
+  lowest fork point (Fp z): tine bottom at release = Z_s - 3 - 3               -3 mm       ICD-03 3.4: Z_s - 6
+
+B  Wafer on the pads
+--------------------
+  pad centre radius                                                          48.5 mm       ICD-03 48.5
+  contact band (land) inner radius                                           47.4 mm       edge exclusion r >= 47
+  contact band outer radius                                                  49.6 mm       wafer edge 50 (bevel ~0.3)
+  vacuum slot outer edge radius (incl. its rounded ends)                    48.97 mm       must stay under the flat backside, r <= 49.7
+  allowed wafer centre offset on the paddle (contact r >= 47, slot sealed)     0.4025 mm       placed wafers: arm +-0.2 + prealigner +-0.1 = 0.3 -> OK; cassette pick: WIO-CAS to centre <= 0.4 (Q6)
+  land outside the wafer edge (r > 49.7) when the wafer is off by 0.4      0.3025 mm       no contact there; the slot stays sealed
+  pad-triangle centroid y                                                  -4.967 mm       
+  stability margin: wafer CG (0,0) to the tine-pad line y = 16.8             16.8 mm       CG inside the triangle
+  pad reaction, root pad (wafer weight only)                                24.23 mN       
+  pad reaction, each tine pad                                               34.97 mN       
+  flat chord |x| (flat toward +Y, 47.29 from the centre)                    16.25 mm       pads at |x| 45.5 or x 0, y -48.5: none under the flat
+
+C  Retention (ARM-WEE-R03): vacuum >= 50 kPa, 1 g lateral with factor 3
+-----------------------------------------------------------------------
+  vacuum slot area per pad (6 x 0.8 stadium)                                4.663 mm2      
+  land area per pad (8 x 2.2 stadium)                                       16.56 mm2      
+  effective vacuum area per pad (slot + half the land)                      10.61 mm2      linear pressure drop across the land
+  required lateral hold: 3 x 1 g x 9.6 g                                   0.2825 N        R03
+    50 kPa, effective, mu 0.20: clamp 1.59 N -> lateral hold               0.3372 N        factor 3.6 on 1 g (meets 3)
+    50 kPa, effective, mu 0.25: clamp 1.59 N -> lateral hold               0.4215 N        factor 4.5 on 1 g (meets 3)
+    50 kPa, slot only (lower bound), mu 0.20: clamp 0.70 N -> lateral hold     0.1587 N        factor 1.7 on 1 g (BELOW 3)
+    50 kPa, slot only (lower bound), mu 0.25: clamp 0.70 N -> lateral hold     0.1984 N        factor 2.1 on 1 g (BELOW 3)
+    65 kPa, effective, mu 0.20: clamp 2.07 N -> lateral hold               0.4327 N        factor 4.6 on 1 g (meets 3)
+    65 kPa, effective, mu 0.25: clamp 2.07 N -> lateral hold               0.5409 N        factor 5.7 on 1 g (meets 3)
+    65 kPa, slot only (lower bound), mu 0.20: clamp 0.91 N -> lateral hold     0.2007 N        factor 2.1 on 1 g (BELOW 3)
+    65 kPa, slot only (lower bound), mu 0.25: clamp 0.91 N -> lateral hold     0.2508 N        factor 2.7 on 1 g (BELOW 3)
+  design case: 50 kPa, effective area, mu 0.20 -> factor on 1 g              3.58          R03 >= 3
+  transfer acceleration with a wafer (ARM-INT-R03)                              1 m/s2     
+    factor at 1.0 m/s2, 50 kPa, effective, mu 0.20                          35.12          
+  vacuum lost: friction alone holds up to (mu 0.20 x g)                     1.962 m/s2     ARM-INT limit 1.0 -> factor 1.96
+
+D  Vacuum circuit (ICD-07 V6 / S5): discrimination, loss detection <= 50 ms, release
+------------------------------------------------------------------------------------
+  fork channel length (underside groove)                                    297.1 mm       
+  fork internal volume (groove + 60 mm Ø2 tube + drillings)                 505.9 mm3      
+  pad / S5 pressure, wafer seated (restrictor Ø0.3 at the S5 tee)          -69.05 kPa(g)   R03 >= 50 below ambient
+  pad / S5 pressure, no wafer (3 pad holes open)                         -0.05163 kPa(g)   
+  discrimination wafer / no wafer                                              69 kPa      threshold -50 kPa(g)
+  air drawn with the paddle open                                           0.5071 l/min    header load
+  loss detection, one pad open, S5 on the forearm 0.35 m from U1             7.96 ms       R03 <= 50
+  loss detection, one pad open, S5 under the deck 2.0 m away                36.28 ms       R03 <= 50
+  loss detection, wafer gone (3 pads open), S5 at 0.35 m                     2.66 ms       
+  release: pads above -5 kPa(g) after V6 vents, S5/V6 tee at 0.35 m         29.74 ms       hand-off waits 300 ms
+  release with the tee under the deck (2.0 m)                               130.8 ms       
+
+E  Strength (6061-T6 yield 276 MPa, fatigue 96 MPa at 5e8, ASM)
+---------------------------------------------------------------
+  tine: bending moment at the root, wafer + own weight, 1 g                 3.843 N mm     
+  tine: stress at 3 g (vertical shock of a stop)                            1.107 MPa      factor 249 on yield
+  tine: tip load that yields the tine (snag, out of plane)                  39.93 N        
+  tine: tip load that yields the tine (in plane)                            159.7 N        
+  paddle tail section at the base-pad front edge (34 x 2.5)                 35.42 mm3      
+  tail: bending moment, wafer + paddle, 1 g                                 34.71 N mm     
+  tail: stress at 3 g                                                        2.94 MPa      factor 94 on yield; 89 on fatigue at 1.1 g
+  neck strut: moment at the collar, wafer + paddle, 1 g (lever to the wafer)       77.1 N mm     
+  neck strut: stress at 3 g                                                0.3295 MPa      factor 838
+  moment on the tool-plate joint, fork + wafer, 1 g                         50.96 N mm     
+  worst screw tension at 3 g (3 x M3, lever ~ the 42 mm diagonal)           4.931 N        
+  M3 A2-70 preload at 60 % of proof 450 MPa (As 5.03 mm2)                    1358 N        factor 275 on joint opening
+  thread strip, M3 in the tapped 6061 plate, 3.5 mm engaged (~0.5 x pi x d x L x 0.6 x Su)       3068 N        vs the screw preload: torque M3 to 0.8 N m
+  base-pad screws: 3 x M3 flat head, tension from the tail moment at 3 g      5.206 N        vs > 1000 N each
+
+F  Stiffness: tine / paddle sag (ARM-WEE-R05 <= 0.3 mm loaded)
+--------------------------------------------------------------
+  paddle sag at the tine pads (clamped at the base pad, 1 g)              0.02716 mm       R05 <= 0.3
+  paddle sag at the tine tips                                             0.03089 mm       
+    of which the tines alone (cantilever from the root bar)              0.002921 mm       
+  neck strut: deflection + rotation x lever at the wafer centre            0.0012 mm       
+  total sag at the tine pads, 1 g + 1.0 m/s2 vertical                     0.03125 mm       R05 <= 0.3: factor 10
+  first bending mode (Rayleigh estimate, sqrt(g / tip sag))                 88.05 Hz       >> 1/0.1 s ramp rate (ARM-INT-R03)
+
+G  Wafer sag, bow, tine gap; contact (R04 particles, scratches)
+---------------------------------------------------------------
+  wafer centre sag, edge simply supported (Timoshenko)                   0.002842 mm       
+  wafer sag on 3 pads (x 4, conservative for point supports)              0.01137 mm       
+  tine top to wafer underside, worst (bow 40 um, sag, 0.05 pad height tolerance)     0.3986 mm       nothing but the pads touches
+  land contact pressure at 65 kPa (clamp / land area outside the slot)    0.06061 MPa      << PEEK 100 MPa; polished face never touched
+  backside sliding at the pads while a 115 C wafer cools to 25 C (alpha Si 2.6e-6)      11.35 um       vacuum off within 0.3 s of the placement
+
+H  Cassette slot (ICD-03 3.5, pitch 4.76 UNVERIFIED)
+----------------------------------------------------
+  every slot: free height between wafers                                     4.21 mm       
+  every slot: clearance around the 3.0 mm paddle, each side                 0.605 mm       arm +-0.2 + sag + bow: need >= 1.0
+  alternate slots (WIO-CAS-R01): free height between wafers                  8.97 mm       
+  alternate slots (WIO-CAS-R01): clearance around the 3.0 mm paddle, each side      2.985 mm       arm +-0.2 + sag + bow: need >= 1.0
+
+I  Hot wafers (ICD-03 3.4: soft bake place/pick at 115 C, cure pick <= 60 C; DR-06)
+-----------------------------------------------------------------------------------
+  conductance wafer -> paddle through 3 PEEK pads                           13.55 mW/K     
+  heat from a 115 C wafer into the paddle                                    1.22 W        
+  heat from the 115 C plate into the tines / root (2 mm air + radiation e 0.1)      5.683 W        3868 mm2
+  paddle temperature rise per hot hand-off (<= 10 s dwell + 30 s with the wafer)      2.357 K        paddle stays < 40 C
+  pad contact temperature (= wafer)                                           115 C        ESD PEEK service 200 C (UNVERIFIED per grade), Tg 143 C
+  polyimide channel film rating                                               260 C        silicone adhesive
+  cure pick (wafer <= 60 C)                                                    60 C        no constraint
+
+J  ESD / static
+---------------
+  wafer-to-paddle capacitance (Ø100 over 0.5 mm, upper bound)               139.1 pF       
+  charge decay time constant through the pads, R = 1e+05 ohm              0.01391 ms       
+  charge decay time constant through the pads, R = 1e+09 ohm                139.1 ms       
+  pad material: static-dissipative PEEK (surface 1e6-1e9 ohm/sq, Semitron ESd 480 class)          -          UNVERIFIED grade
+  ground path: pads -> bare 6061 paddle/neck -> ground lead to ATC-TP pad-PCB GND (pin 2)          -          intake to ARM-ATC
+
+K  Mass and payload
+-------------------
+  made parts (neck, paddle, 3 pads) from the CAD                            125.8 g        
+  COTS: 2 fittings, tube, 6 screws, 2 dowels, O-rings, film, ground lead      13.28 g        
+  ATC-TP tool plate (ARM-ATC)                                                20.3 g        
+  fork total incl. its tool plate                                           159.4 g        ARM-INT allocation <= 180; ICD-02 <= 250
+  fork + wafer + ARM-ATC master (165 g)                                       334 g        ARM-INT-R08 <= 600; B601-DM 1500
+  share of the B601-DM 1.5 kg rating                                        22.27 %        
+
+L  Retreat lengths (tines leave the wafer before the lift)
+----------------------------------------------------------
+  tine tips clear the wafer edge after (tip + chord at x 43 + DR-03 1.5)      55.01 mm       
+    CTS-SPN (60, turned 4 deg): margin                                      4.985 mm       
+    CUR-HOT (90): margin                                                    34.99 mm       
+    WIO prealigner (ICD-03 90): margin                                      34.99 mm       
+    WIO prealigner proposed (arm check V, 70): margin                       14.99 mm       
+    WIO cassette proposed (arm check V, 90): margin                         34.99 mm       
+    WIO cassette (ICD-03 110): margin                                       54.99 mm       
+    PRS (130 along -Y): margin                                              74.99 mm       
+    WET proposed (arm check W, 60): margin                                  4.985 mm       
+
+N  Rack: hanging fork
+---------------------
+  fork CG in Fm (x, y) with the tool plate (wee_cad.py masses)         -10.1,10.5 mm       
+  smallest distance CG -> edge of the vee triangle (positive = inside)      15.21 mm       stable on 3 vees, gravity only
+  rack vee load, heaviest of the 3 (fork 155 g)                            0.9381 N        
+  lowest point of the hanging fork below the plate (Fm z)                  -169.4 mm       plate top at deck z 200
+
+O  IEC/UL 61010-1 (ADR-0020) and safety margins
+-----------------------------------------------
+  electrical parts on the fork                                               none          only a ground lead; S5 sensor on the arm side at 5 V (ICD-09)
+  sharp edges: tine tips full R5, edges broken 0.3 x 45 deg                     -          61010-1 8.2.1 (no sharp edges)
+  hot surfaces: paddle < 40 C (I); wafer 115 C held only inside the closed cell          -          61010-1 10.1
+  moving-part hazard: the arm's (ARM-INT / SAF-HAZ); fork mass 0.16 kg          -          61010-1 7.3
+  falling wafer on vacuum loss: friction holds at the 1.0 m/s2 limit (C); ARM_E06 stops the arm          -          
+  thin margins: retention on the slot-only bound (C), bridge plate 4 mm at A 15 (arm check P)          -          flagged
+
+P  Cost against the allocation (AGENTS.md 4a; bom.csv)
+------------------------------------------------------
+    WEE-STK  Stock: 6061-T6 plate 4 mm (5/32 in) 150 x 200 (paddle) +          28 USD      OnlineMetals / McMaster
+    WEE-PK   Stock: static-dissipative PEEK sheet 1.5-2 mm, 50 x 50 (          25 USD      McMaster / Professional Plasti
+    WEE-C01  Push-in fitting M5 male x Ø3 tube, straight, nickel-plat           8 USD      SMC / Festo / AliExpress
+    WEE-C02  PU tube Ø3 x 2, 1 m (60 mm used, rest spare)                       3 USD      SMC / AliExpress
+    WEE-C03  Screws and pins: 3 x M3 x 10 ISO 4762 A2 (plate), 3 x M3           4 USD      McMaster / Accu
+    WEE-C04  Polyimide film tape 1 mil, silicone adhesive, 1/2 in x 3           8 USD      3M / Kapton
+    WEE-C05  O-ring AS568-001 silicone 50A (U1 face seal and base/pad           2 USD      McMaster
+    WEE-C06  ESD ground lead: 26 AWG silicone wire 150 mm + 2 ring te           1 USD      any
+  BOM total                                                                    79 USD      allocation $45 (cost-allocations.md)
+  over the allocation                                                          34 USD      open question Q8 with the levers

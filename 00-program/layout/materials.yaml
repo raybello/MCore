@@ -239,3 +239,13 @@ parts:
   "ARM-ATC/ATC-C06*": connector
   "ARM-ATC/ATC-C07*": connector
   "ARM-ATC/*": al-clear
+  # ARM-WEE (wafer fork, MCORE-34): bare machined 6061 (ESD ground path), static-dissipative PEEK pads (black)
+  "ARM-WEE/WEE-M0*": al-mill
+  "ARM-WEE/WEE-P0*": {material: "static-dissipative PEEK (Semitron ESd 480 class)", colour: "#2B2B2B", finish: "machined, lapped top", roughness: 0.5}
+  "ARM-WEE/WEE-C04*": {material: "polyimide film, silicone adhesive", colour: "#C77A1E", finish: "film", opacity: 0.8, roughness: 0.4}
+  "ARM-WEE/WEE-C01*": {material: "nickel-plated brass push-in fitting", colour: "#B8B9B5", finish: "nickel", metallic: 0.8, roughness: 0.3}
+  "ARM-WEE/WEE-C02*": {material: "PU tube", colour: "#2F6FB5", finish: matte, roughness: 0.6}
+  "ARM-WEE/WEE-C03*": steel
+  "ARM-WEE/ref ATC-TP*": {material: "6061-T6 aluminium", colour: "#4F7FB0", finish: "blue anodised, lapped pads", metallic: 0.5, roughness: 0.35}
+  "ARM-WEE/ref wafer*": wafer-au
+  "ARM-WEE/*": al-mill

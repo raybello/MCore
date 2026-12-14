@@ -1,0 +1,150 @@
+ARM-WEE hand-off check: designed fork + wafer on the ARM-INT model, FRM-ENC scene (PRs #50-#58 on main)
+  fork model: 1877 points with the wafer, 1350 without (grid 4 mm, r 4 mm); ARM-INT/ARM-ATC fork model: 117 points (neck line only)
+
+H  every wafer hand-off, designed path (descent with the wafer, release, retreat and lift empty), 3 mm steps
+  path                                        alloc  design  worst point (designed fork)
+  CUR hotplate (design path, lid open)         0.45    0.56  retreat 3 mm: jm  34.7, own   67.5, other   31.2 (RCK rack (behind CUR)), wall   53.6, smin 0.179
+  CTS coater (design path)                     0.04    0.04  approach (wafer) 20 mm: jm  10.4, own   80.0, other   41.9 (walls), wall   38.0, smin 0.175
+  WET spin-etch, ARM-INT 130 mm retreat       -0.24   -1.19  retreat 130 mm: jm   9.2, own  152.6, other   -3.8 (CTS lid closed), wall  107.5, smin 0.151
+  WIO cassette slot 1 (retreat 110)            0.14   -1.13  entry (wafer) 0 mm: jm  35.0, own   64.4, other   35.7 (walls), wall   -3.9, smin 0.197
+  WIO cassette slot 9 (retreat 110)            0.64   -1.13  entry (wafer) 0 mm: jm  33.9, own   64.4, other   75.7 (walls), wall   -3.9, smin 0.193
+  WIO prealigner (retreat 90)                  0.40   -1.08  approach (wafer) 30 mm: jm  27.3, own   88.6, other   64.2 (walls), wall   -2.4, smin 0.187
+  WIO cassette slot 1, seat y 100 (retreat 110)  -0.51   -0.76  retreat 110 mm: jm  22.1, own  190.7, other    4.8 (CUR lid closed), wall   51.1, smin 0.190
+  WIO prealigner, seat y 100 (retreat 90)     -0.17   -0.41  approach (wafer) 30 mm: jm  26.5, own  107.3, other   64.2 (walls), wall   17.6, smin 0.183
+  WIO prealigner, seat y 100 (retreat 70)      0.39   -0.41  approach (wafer) 30 mm: jm  26.5, own  107.3, other   64.2 (walls), wall   17.6, smin 0.183
+  PRS chuck (A 15, retreat 130 along -Y)       0.66    0.66  retreat 103 mm: jm  31.8, own  154.9, other  108.3 (walls), wall  106.8, smin 0.166
+
+W  WET spin-etch (195, 690, z 150): retreat sized to this paddle (tines leave the wafer after 55.0 mm, wee_calcs L) and heading scan
+  retreat    60 mm, heading 157.0: no continuous IK path
+  retreat    60 mm, heading 160.0: no continuous IK path
+  retreat    60 mm, heading 163.0:  -0.24 FAIL  lift 40 mm: jm   7.6, own   85.7, other   58.5 (CTS motor), wall   87.0, smin 0.171; opening margin   6.2 mm
+  retreat    60 mm, heading 166.0:   0.11 pass  lift 40 mm: jm  11.1, own   89.4, other   58.5 (CTS motor), wall   84.3, smin 0.169; opening margin   6.2 mm
+  retreat    70 mm, heading 157.0: no continuous IK path
+  retreat    70 mm, heading 160.0: no continuous IK path
+  retreat    70 mm, heading 163.0:  -0.30 FAIL  lift 40 mm: jm   7.0, own   95.2, other   56.1 (CTS motor), wall   89.9, smin 0.167; opening margin   6.2 mm
+  retreat    70 mm, heading 166.0:  -0.11 FAIL  retreat 70 mm: jm  13.1, own   99.1, other   17.8 (CTS motor), wall   86.7, smin 0.182; opening margin   6.2 mm
+  retreat    80 mm, heading 157.0: no continuous IK path
+  retreat    80 mm, heading 160.0: no continuous IK path
+  retreat    80 mm, heading 163.0:  -0.35 FAIL  lift 40 mm: jm   6.5, own  104.8, other   55.3 (CTS motor), wall   92.9, smin 0.162; opening margin   6.2 mm
+  retreat    80 mm, heading 166.0:  -0.24 FAIL  retreat 80 mm: jm  12.7, own  108.8, other   15.3 (CTS motor), wall   89.1, smin 0.178; opening margin   6.2 mm
+  retreat   100 mm, heading 157.0: no continuous IK path
+  retreat   100 mm, heading 160.0: no continuous IK path
+  retreat   100 mm, heading 163.0:  -0.38 FAIL  lift 40 mm: jm   6.2, own  123.9, other   44.3 (CTS lid closed), wall   98.7, smin 0.151; opening margin   6.2 mm
+  retreat   100 mm, heading 166.0:  -0.31 FAIL  retreat 100 mm: jm  12.6, own  128.2, other   13.7 (CTS lid closed), wall   93.9, smin 0.169; opening margin   6.2 mm
+  retreat   130 mm, heading 157.0: no continuous IK path
+  retreat   130 mm, heading 160.0: no continuous IK path
+  retreat   130 mm, heading 163.0:  -1.19 FAIL  retreat 130 mm: jm   9.2, own  152.6, other   -3.8 (CTS lid closed), wall  107.5, smin 0.151; opening margin   6.2 mm
+  retreat   130 mm, heading 166.0:  -1.19 FAIL  retreat 130 mm: jm  13.9, own  157.3, other   -3.8 (CTS lid closed), wall  101.2, smin 0.153; opening margin   6.2 mm
+  -> proposed WET path: heading 166 deg, retreat 60 mm at Z_s - 3, lift 40: score 0.11, other 58.5 mm, joint margin 11.1 deg, opening margin 6.2 mm
+
+V  WIO seats (WIO-CAS / WIO-PAL not designed; ARM-INT allocation y 80 puts the wafer edge on the front wall at y 30): seat position, heading and retreat scan with the designed fork and the wafer
+  WIO prealigner       (240, 110) hd  -90.0 retreat   70:  -0.01 FAIL  approach (wafer) 27 mm: jm  17.5, own  127.5, other   61.5 (walls), wall   29.8, smin 0.176
+  WIO prealigner       (240, 110) hd  -90.0 retreat   90:  -0.37 FAIL  retreat 90 mm: jm  21.1, own  211.1, other   12.5 (CUR lid closed), wall  138.0, smin 0.158
+  WIO prealigner       (240, 110) hd  -82.0 retreat   70:  -0.08 FAIL  approach (wafer) 30 mm: jm  26.1, own  117.0, other   64.2 (walls), wall   27.6, smin 0.181
+  WIO prealigner       (240, 110) hd  -82.0 retreat   90:  -0.19 FAIL  retreat 90 mm: jm  33.0, own  200.9, other   16.3 (CUR lid closed), wall   99.7, smin 0.173
+  WIO prealigner       (240, 110) hd  -75.0 retreat   70:  -0.12 FAIL  approach (wafer) 22 mm: jm  34.5, own  108.1, other   56.1 (walls), wall   26.4, smin 0.191
+  WIO prealigner       (240, 110) hd  -75.0 retreat   90:  -0.12 FAIL  approach (wafer) 22 mm: jm  34.5, own  108.1, other   56.1 (walls), wall   26.4, smin 0.191
+  WIO prealigner       (240, 120) hd  -90.0 retreat   70:   0.03 pass  retreat 70 mm: jm  20.0, own  201.8, other   20.6 (CUR lid closed), wall  128.0, smin 0.162
+  WIO prealigner       (240, 120) hd  -90.0 retreat   90:  -0.80 FAIL  retreat 90 mm: jm  22.3, own  220.5, other    4.0 (CUR lid closed), wall  145.9, smin 0.154
+  WIO prealigner       (240, 120) hd  -82.0 retreat   70:   0.02 pass  retreat 70 mm: jm  32.3, own  191.9, other   20.5 (CUR lid closed), wall  102.3, smin 0.174
+  WIO prealigner       (240, 120) hd  -82.0 retreat   90:  -0.45 FAIL  retreat 90 mm: jm  32.2, own  210.7, other   11.1 (CUR lid closed), wall  100.0, smin 0.170
+  WIO prealigner       (240, 120) hd  -75.0 retreat   70:   0.14 pass  retreat 70 mm: jm  31.7, own  183.5, other   22.8 (CUR lid closed), wall   65.2, smin 0.186
+  WIO prealigner       (240, 120) hd  -75.0 retreat   90:  -0.28 FAIL  retreat 90 mm: jm  30.8, own  202.3, other   14.3 (CUR lid closed), wall   61.8, smin 0.185
+  WIO cassette slot 1  (105, 110) hd -110.0 retreat   90:  -0.52 FAIL  release 3 mm: jm  32.4, own   93.8, other   31.3 (walls), wall   14.4, smin 0.198
+  WIO cassette slot 1  (105, 110) hd -110.0 retreat  110:  -0.91 FAIL  retreat 110 mm: jm  21.7, own  200.0, other    1.8 (CUR lid closed), wall   52.0, smin 0.189
+  WIO cassette slot 1  (105, 110) hd -100.0 retreat   90:  -1.19 FAIL  lift 3 mm: jm  36.5, own  191.8, other   -3.8 (CUR actuator), wall   31.0, smin 0.203
+  WIO cassette slot 1  (105, 110) hd -100.0 retreat  110:  -1.35 FAIL  lift 15 mm: jm  36.5, own  211.5, other   -6.9 (CUR actuator), wall   34.4, smin 0.200
+  WIO cassette slot 1  (105, 110) hd  -90.0 retreat   90:  -1.29 FAIL  retreat 90 mm: jm  38.1, own  197.4, other   -5.8 (CUR actuator), wall   11.9, smin 0.221
+  WIO cassette slot 1  (105, 110) hd  -90.0 retreat  110:  -1.80 FAIL  lift 3 mm: jm  36.3, own  217.4, other  -16.0 (CUR actuator), wall   11.4, smin 0.221
+  WIO cassette slot 1  (105, 120) hd -110.0 retreat   90:  -0.79 FAIL  retreat 90 mm: jm  23.0, own  190.4, other    4.3 (CUR lid closed), wall   45.1, smin 0.192
+  WIO cassette slot 1  (105, 120) hd -110.0 retreat  110:  -0.91 FAIL  retreat 110 mm: jm  22.1, own  209.9, other    1.8 (CUR lid closed), wall   52.0, smin 0.188
+  WIO cassette slot 1  (105, 120) hd -100.0 retreat   90:  -1.42 FAIL  lift 12 mm: jm  36.8, own  201.8, other   -8.3 (CUR actuator), wall   31.0, smin 0.202
+  WIO cassette slot 1  (105, 120) hd -100.0 retreat  110:  -1.43 FAIL  entry (wafer) 104 mm: jm  37.3, own  215.6, other   -8.5 (CUR actuator), wall   33.4, smin 0.202
+  WIO cassette slot 1  (105, 120) hd  -90.0 retreat   90:  -1.48 FAIL  retreat 90 mm: jm  37.2, own  207.4, other   -9.6 (CUR actuator), wall   11.8, smin 0.221
+  WIO cassette slot 1  (105, 120) hd  -90.0 retreat  110:  -1.95 FAIL  retreat 107 mm: jm  35.7, own  224.4, other  -19.0 (CUR actuator), wall   11.1, smin 0.221
+  WIO cassette slot 1  (130, 110) hd -110.0 retreat   90:  -0.35 FAIL  retreat 90 mm: jm  17.2, own  185.2, other   12.9 (CUR lid closed), wall   70.1, smin 0.188
+  WIO cassette slot 1  (130, 110) hd -110.0 retreat  110:  -0.91 FAIL  retreat 110 mm: jm  16.1, own  205.1, other    1.8 (CUR lid closed), wall   77.0, smin 0.183
+  WIO cassette slot 1  (130, 110) hd -100.0 retreat   90:  -0.54 FAIL  retreat 90 mm: jm  30.7, own  192.0, other    9.1 (CUR lid closed), wall   56.0, smin 0.196
+  WIO cassette slot 1  (130, 110) hd -100.0 retreat  110:  -0.91 FAIL  retreat 110 mm: jm  31.1, own  211.8, other    1.8 (CUR lid closed), wall   59.4, smin 0.193
+  WIO cassette slot 1  (130, 110) hd  -90.0 retreat   90:  -1.23 FAIL  retreat 90 mm: jm  37.9, own  197.4, other   -4.6 (CUR actuator), wall   36.9, smin 0.212
+  WIO cassette slot 1  (130, 110) hd  -90.0 retreat  110:  -1.90 FAIL  lift 3 mm: jm  35.9, own  217.4, other  -18.0 (CUR actuator), wall   36.2, smin 0.212
+  WIO cassette slot 1  (130, 120) hd -110.0 retreat   90:  -0.79 FAIL  retreat 90 mm: jm  17.4, own  194.9, other    4.3 (CUR lid closed), wall   70.1, smin 0.186
+  WIO cassette slot 1  (130, 120) hd -110.0 retreat  110:  -0.91 FAIL  retreat 110 mm: jm  16.6, own  214.8, other    1.8 (CUR lid closed), wall   77.0, smin 0.181
+  WIO cassette slot 1  (130, 120) hd -100.0 retreat   90:  -0.90 FAIL  retreat 90 mm: jm  31.2, own  201.9, other    2.1 (CUR lid closed), wall   56.0, smin 0.195
+  WIO cassette slot 1  (130, 120) hd -100.0 retreat  110:  -0.92 FAIL  retreat 110 mm: jm  31.9, own  221.8, other    1.7 (CUR lid closed), wall   59.4, smin 0.193
+  WIO cassette slot 1  (130, 120) hd  -90.0 retreat   90:  -1.40 FAIL  lift 6 mm: jm  36.9, own  207.4, other   -8.0 (CUR actuator), wall   36.7, smin 0.211
+  WIO cassette slot 1  (130, 120) hd  -90.0 retreat  110:  -1.95 FAIL  retreat 104 mm: jm  35.5, own  221.4, other  -18.9 (CUR actuator), wall   36.1, smin 0.212
+  WIO cassette slot 1, seats raised (105, 110) hd -120.0 retreat   90:  -0.50 FAIL  release 3 mm: jm  25.8, own   82.7, other   51.3 (walls), wall   15.1, smin 0.194
+  WIO cassette slot 1, seats raised (105, 110) hd -120.0 retreat  110:  -0.50 FAIL  release 3 mm: jm  25.8, own   82.7, other   51.3 (walls), wall   15.1, smin 0.194
+  WIO cassette slot 1, seats raised (105, 110) hd -110.0 retreat   90:  -0.52 FAIL  release 0 mm: jm  31.5, own   93.8, other   54.3 (walls), wall   14.4, smin 0.195
+  WIO cassette slot 1, seats raised (105, 110) hd -110.0 retreat  110:  -0.52 FAIL  release 0 mm: jm  31.5, own   93.8, other   54.3 (walls), wall   14.4, smin 0.195
+  WIO cassette slot 1, seats raised (105, 120) hd -120.0 retreat   90:  -0.50 FAIL  release 3 mm: jm  24.8, own   92.4, other   51.3 (walls), wall   15.1, smin 0.194
+  WIO cassette slot 1, seats raised (105, 120) hd -120.0 retreat  110:  -0.50 FAIL  release 3 mm: jm  24.8, own   92.4, other   51.3 (walls), wall   15.1, smin 0.194
+  WIO cassette slot 1, seats raised (105, 120) hd -110.0 retreat   90:  -0.52 FAIL  release 0 mm: jm  30.8, own  103.8, other   54.3 (walls), wall   14.4, smin 0.195
+  WIO cassette slot 1, seats raised (105, 120) hd -110.0 retreat  110:  -0.52 FAIL  release 0 mm: jm  30.8, own  103.8, other   54.3 (walls), wall   14.4, smin 0.195
+  WIO cassette slot 1, seats raised (130, 110) hd -120.0 retreat   90: no continuous IK path
+  WIO cassette slot 1, seats raised (130, 110) hd -120.0 retreat  110: no continuous IK path
+  WIO cassette slot 1, seats raised (130, 110) hd -110.0 retreat   90:  -0.13 FAIL  entry (wafer) 0 mm: jm  25.7, own   96.0, other   55.7 (walls), wall   26.0, smin 0.193
+  WIO cassette slot 1, seats raised (130, 110) hd -110.0 retreat  110:  -0.13 FAIL  entry (wafer) 0 mm: jm  25.7, own   96.0, other   55.7 (walls), wall   26.0, smin 0.193
+  WIO cassette slot 1, seats raised (130, 120) hd -120.0 retreat   90: no continuous IK path
+  WIO cassette slot 1, seats raised (130, 120) hd -120.0 retreat  110: no continuous IK path
+  WIO cassette slot 1, seats raised (130, 120) hd -110.0 retreat   90:   0.12 pass  retreat 90 mm: jm  16.4, own  194.9, other   22.5 (CUR lid closed), wall   70.1, smin 0.179
+  WIO cassette slot 1, seats raised (130, 120) hd -110.0 retreat  110:  -0.45 FAIL  retreat 110 mm: jm  15.7, own  214.8, other   11.0 (CUR lid closed), wall   77.0, smin 0.173
+  WIO cassette slot 1, seats raised (150, 110) hd -120.0 retreat   90: no continuous IK path
+  WIO cassette slot 1, seats raised (150, 110) hd -120.0 retreat  110: no continuous IK path
+  WIO cassette slot 1, seats raised (150, 110) hd -110.0 retreat   90:  -0.13 FAIL  entry (wafer) 0 mm: jm  21.3, own  101.2, other   55.7 (walls), wall   26.0, smin 0.192
+  WIO cassette slot 1, seats raised (150, 110) hd -110.0 retreat  110:  -0.13 FAIL  entry (wafer) 0 mm: jm  21.3, own  101.2, other   55.7 (walls), wall   26.0, smin 0.192
+  WIO cassette slot 1, seats raised (150, 120) hd -120.0 retreat   90: no continuous IK path
+  WIO cassette slot 1, seats raised (150, 120) hd -120.0 retreat  110: no continuous IK path
+  WIO cassette slot 1, seats raised (150, 120) hd -110.0 retreat   90:   0.12 pass  retreat 90 mm: jm  11.8, own  200.6, other   22.5 (CUR lid closed), wall   90.1, smin 0.174
+  WIO cassette slot 1, seats raised (150, 120) hd -110.0 retreat  110:  -0.45 FAIL  retreat 110 mm: jm  11.2, own  220.6, other   11.0 (CUR lid closed), wall   97.0, smin 0.166
+  WIO cassette slot 9, seats raised (130, 110) hd -120.0 retreat   90: no continuous IK path
+  WIO cassette slot 9, seats raised (130, 110) hd -120.0 retreat  110: no continuous IK path
+  WIO cassette slot 9, seats raised (130, 110) hd -110.0 retreat   90:  -0.13 FAIL  entry (wafer) 0 mm: jm  25.7, own   96.6, other   95.1 (walls), wall   26.0, smin 0.184
+  WIO cassette slot 9, seats raised (130, 110) hd -110.0 retreat  110:  -0.13 FAIL  entry (wafer) 0 mm: jm  25.7, own   96.6, other   95.1 (walls), wall   26.0, smin 0.184
+  WIO cassette slot 9, seats raised (130, 120) hd -120.0 retreat   90: no continuous IK path
+  WIO cassette slot 9, seats raised (130, 120) hd -120.0 retreat  110: no continuous IK path
+  WIO cassette slot 9, seats raised (130, 120) hd -110.0 retreat   90:   0.20 pass  entry (wafer) 0 mm: jm  25.0, own  106.4, other   90.1 (walls), wall   36.0, smin 0.183
+  WIO cassette slot 9, seats raised (130, 120) hd -110.0 retreat  110:   0.20 pass  entry (wafer) 0 mm: jm  25.0, own  106.4, other   90.1 (walls), wall   36.0, smin 0.183
+  WIO cassette slot 9, seats raised (150, 110) hd -120.0 retreat   90: no continuous IK path
+  WIO cassette slot 9, seats raised (150, 110) hd -120.0 retreat  110: no continuous IK path
+  WIO cassette slot 9, seats raised (150, 110) hd -110.0 retreat   90:  -0.13 FAIL  entry (wafer) 0 mm: jm  21.2, own  101.8, other   95.7 (walls), wall   26.0, smin 0.180
+  WIO cassette slot 9, seats raised (150, 110) hd -110.0 retreat  110:  -0.13 FAIL  entry (wafer) 0 mm: jm  21.2, own  101.8, other   95.7 (walls), wall   26.0, smin 0.180
+  WIO cassette slot 9, seats raised (150, 120) hd -120.0 retreat   90: no continuous IK path
+  WIO cassette slot 9, seats raised (150, 120) hd -120.0 retreat  110: no continuous IK path
+  WIO cassette slot 9, seats raised (150, 120) hd -110.0 retreat   90:   0.19 pass  retreat 90 mm: jm  11.9, own  200.8, other   53.6 (CUR lid closed), wall   90.1, smin 0.152
+  WIO cassette slot 9, seats raised (150, 120) hd -110.0 retreat  110:   0.16 pass  retreat 110 mm: jm  11.6, own  220.7, other   45.9 (CUR lid closed), wall   97.0, smin 0.144
+  -> best WIO prealigner: (240, 120), heading -75, retreat 70:   0.14 pass  retreat 70 mm: jm  31.7, own  183.5, other   22.8 (CUR lid closed), wall   65.2, smin 0.186
+  -> best WIO cassette slot 1: (130, 110), heading -110, retreat 90:  -0.35 FAIL  retreat 90 mm: jm  17.2, own  185.2, other   12.9 (CUR lid closed), wall   70.1, smin 0.188
+  -> best WIO cassette slot 1, seats raised: (130, 120), heading -110, retreat 90:   0.12 pass  retreat 90 mm: jm  16.4, own  194.9, other   22.5 (CUR lid closed), wall   70.1, smin 0.179
+  -> best WIO cassette slot 9, seats raised: (130, 120), heading -110, retreat 90:   0.20 pass  entry (wafer) 0 mm: jm  25.0, own  106.4, other   90.1 (walls), wall   36.0, smin 0.183
+
+P  PRS chuck: fork + wafer to the PRS bodies along the PRS path (tool-to-own-station; ICD-03 3.2 / PRS-DCK R09: >= 2 mm under the dock bar)
+  path score 0.66; nearest PRS body to the fork / wafer surfaces: 4.0 mm at approach (wafer) 15 mm (PRS bridge plate)
+  (point-to-box distance minus the half-thickness of the paddle; the r 4 mm point margin is not used here)
+
+K  rack slot 5 (275, 225), tool plate at deck z 200: approach 60 mm (empty master) -> couple -> lift 60 mm with the hanging fork; yaw = master yaw about the vertical
+    yaw   path       to nbr tools to stations lowest z in RCK zone  hanging xy extent
+   -180  -2.27 FAIL          -0.9       -25.4     27.7       False  x 241..328, y 83..259
+   -150   0.26 pass         -10.6        27.2     27.7       False  x 251..354, y 99..268
+   -120   0.23 pass         -32.3        44.2     27.7       False  x 251..396, y 149..266
+    -90   0.31 pass         -24.6        68.2     27.7       False  x 241..417, y 191..278
+    -60   0.49 pass         -37.7        74.8     27.7       False  x 232..401, y 201..304
+    -30   0.63 pass         -32.3        73.4     27.7        True  x 234..351, y 201..346
+      0   0.70 pass         -24.6        35.5     27.7       False  x 222..309, y 191..367
+     30  -0.33 FAIL         -37.7        13.4     27.7       False  x 196..299, y 182..351
+     60   0.71 pass         -11.6        50.8     27.7       False  x 154..299, y 184..301
+     90   0.68 pass           2.3        34.3     27.7       False  x 133..309, y 172..259
+    120  -0.99 FAIL          -7.3         0.2     27.7       False  x 149..318, y 146..249
+    150  -2.28 FAIL          -5.3       -25.6     27.7       False  x 199..316, y 104..249
+  -> yaw 90: path 0.68 (jm  31.1, own  106.6, other   33.5 (WIO cassette), wall  117.9, smin 0.180); hanging fork 2.3 mm from the neighbour tool envelopes, 34.3 mm from other stations, lowest point z 27.7 above the deck
+
+K2 hanging fork in each rack slot (static, cradled): best yaw by the smaller of (to the other 5 tool envelopes, to other stations); the fork is not an 80 x 80 tool below its plate
+  slot 1 (195, 305)  best yaw    75:   10.8 mm to the other tools,   14.3 mm to other stations, in RCK zone False, hanging xy x 59..220, y 268..348
+  slot 2 (275, 305)  best yaw     0:   -0.9 mm to the other tools,   11.9 mm to other stations, in RCK zone False, hanging xy x 222..309, y 271..447
+  slot 3 (355, 305)  best yaw   -90:    2.3 mm to the other tools,   99.5 mm to other stations, in RCK zone False, hanging xy x 321..497, y 271..358
+  slot 4 (355, 225)  best yaw  -180:    2.3 mm to the other tools,   49.6 mm to other stations, in RCK zone False, hanging xy x 321..408, y 83..259
+  slot 5 (275, 225)  best yaw    90:    2.3 mm to the other tools,   34.3 mm to other stations, in RCK zone False, hanging xy x 133..309, y 172..259
+  slot 6 (325, 395)  best yaw   -45:   22.0 mm to the other tools,   50.6 mm to other stations, in RCK zone False, hanging xy x 281..429, y 371..493
+
+Reading: score >= 0 meets every ARM-INT rule ('other' = arm links + master + fork (+ wafer) to the nearest other station / enclosure body, rule >= 20 mm; 'own' = arm links to the station served, rule >= 10 mm). 'alloc' = the same path with ARM-INT's neck-only fork model. Traces for img/render_wee.py in wee_arm_check_traces.json.
