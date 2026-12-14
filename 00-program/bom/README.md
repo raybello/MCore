@@ -4,7 +4,7 @@
 
 | File | What it is |
 |---|---|
-| `master-bom.csv` | Master BOM v0: long-lead items LL-01…LL-20 (LL-08 split into LL-08a / LL-08b, the two wafer batches) with supplier, part number, unit cost, lead time, source link, price/lead basis, alternative supplier, need-by date and draft order ID |
+| `master-bom.csv` | Master BOM v0: long-lead items LL-01…LL-22 (LL-08 split into LL-08a / LL-08b, the two wafer batches; LL-22 the EA rev A enable adapter) with supplier, part number, unit cost, lead time, source link, price/lead basis, alternative supplier, need-by date and draft order ID |
 | `cost-rollup.md` | Roll-up against SYS-022 and plan.md section 9, levers, schedule check |
 | `calcs/allowances.md` | Every allowance, estimate and lead-time assumption, with its basis; price-basis codes |
 | `calcs/wafer_batches.py` | Wafer batches (10 bare bought: 9 → batch 2, 1 bare), CAD → USD, batch 2 service allowance, later purchases (coated and bare) with order dates; output in `wafer_batches.out.txt` |

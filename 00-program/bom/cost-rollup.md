@@ -18,15 +18,16 @@
 | LL-12 | EPO-TEK H20E silver epoxy 1 oz kit | 1 | 104.28 | 104.28 | PAGE | ORD-011 |
 | LL-13 | Glass stage micrometer 50 mm / 0.1 mm divisions, chrome on glass, calibration certificate <= +/-1 um | 1 | 110.0 | 110.00 | ALLOWANCE | ORD-012 |
 | LL-14 | 40x40 + 20x20 metric extrusion + brackets (frame + enclosure) | 1 | TBD | TBD | TBD | ORD-013 |
-| LL-15 | Deck plate 6061 6.35 mm 500x850 M6 grid (SendCutSend) | 2 | TBD | TBD | TBD |  |
+| LL-15 | Deck plate 6061 6.35 mm 500x850 M6 grid (SendCutSend) | 2 | TBD | TBD | TBD | ORD-017 |
 | LL-16 | Positive photoresist S1813 (Kayaku Microposit) 1 qt | 1 | TBD | TBD | TBD | ORD-014 |
 | LL-17 | Gold etchant Transene TFA (KI/I2) 1 qt | 1 | 265.06 | 265.06 | LISTING | ORD-015 |
 | LL-18 | Chromium etchant (ceric ammonium nitrate) 500 ml | 1 | 140.0 | 140.00 | LISTING | ORD-016 |
 | LL-19 | Isopropyl alcohol 99.9% HPLC/ACS 4 L | 1 | 252.3 | 252.30 | LISTING | ORD-014 |
 | LL-20 | Acetone ACS 4 L | 1 | TBD | TBD | TBD | ORD-014 |
+| LL-22 | EA rev A safety enable adapter PCB (Pico 2 interposer for the Rev A v4 boards) with JLC economic SMT assembly on all 5 | 5 | 4.0 | 20.00 | ALLOWANCE | ORD-009 |
 
-Priced long-lead total (ordered qty): **$10,485.12**; unpriced: LL-21, LL-10, LL-14, LL-15, LL-16, LL-20
-By basis: ALLOWANCE $3,870.17, LISTING $3,579.68, PAGE $3,035.27
+Priced long-lead total (ordered qty): **$10,505.12**; unpriced: LL-21, LL-10, LL-14, LL-15, LL-16, LL-20
+By basis: ALLOWANCE $3,890.17, LISTING $3,579.68, PAGE $3,035.27
 
 ## Utilities allowance A11 (compressor off the cell, ADR-0017)
 
@@ -51,7 +52,7 @@ By basis: ALLOWANCE $3,870.17, LISTING $3,579.68, PAGE $3,035.27
 | Coat + wet + cure | 900 | 1,600 | 0.00 | 900.00 | 1,600.00 |
 | Feeders + up-camera | 350 | 700 | 0.00 | 350.00 | 700.00 |
 | Frame + enclosure | 900 | 1,600 | 0.00 | 900.00 | 1,600.00 |
-| Electronics | 1,000 | 1,800 | 0.00 | 1,000.00 | 1,800.00 |
+| Electronics | 1,000 | 1,800 | 8.00 | 1,000.00 | 1,800.00 |
 | Utilities | 363 | 891 | 0.00 | 363.00 | 891.00 |
 | Consumables (MVP program) | 1,200 | 2,500 | 4,273.81 | 4,273.81 | 4,273.81 |
 

@@ -4,7 +4,7 @@
 //   is latched, so nothing re-drives the outputs.
 // * Rev B: GPIO27 "firmware healthy" drops on any latched fault; GPIO28 VM sense trips code 50 below 80 % for 1 ms.
 // * Rev A + EA adapter (MCORE_REVA_EA): GPIO27 "firmware healthy" at 12 mA drive, and a boot probe of the adapter's
-//   SAFETY_OK_LOGIC node (R5 open → fault 1 until power cycle). Checks: mcore/math/ea_checks.h.
+//   SAFETY_OK_LOGIC node (R5 and R8 both open → fault 1 until power cycle). Checks: mcore/math/ea_checks.h.
 // * Recovery only through M17 with the input high and stable for 10 ms (`try_clear`).
 #pragma once
 #include <cstdint>
