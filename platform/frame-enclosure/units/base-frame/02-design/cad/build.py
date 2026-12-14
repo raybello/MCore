@@ -1,12 +1,16 @@
 """Build FRM-BAS fabrication drafts from layout.py.
 
 Outputs (in this folder):
-  deck_plate_1.dxf, deck_plate_2.dxf   SendCutSend cut files, plate-local coords (0,0 = plate front-left), mm
+  deck_plate_1.dxf, deck_plate_2.dxf   SendCutSend cut files, plate-local coords (0,0 = plate front-left), mm;
+                                        grid + hold-down holes at layout.D_GRID (5.0 mm tap drill, tapped by hand)
+  deck_plate_*_tapped.dxf               same with 5.16 mm holes for SendCutSend M6 tapping (quote variant)
+  corner_bracket_flat.dxf               FRM-BAS-P07 bent 5052 angle (structural + hold-down)
   arm_pedestal.dxf                      SendCutSend cut file
   foot_bracket_flat.dxf                 flat pattern sketch (bend line on layer BEND; SendCutSend bends from the STEP)
   deck_layout.dxf                       review drawing: both plates, zones, members, legs (not for cutting)
   deck_layout.png                       preview of deck_layout
-  step/*.step                           3D: deck plates, pedestal, foot bracket, frame assembly
+  step/*.step                           3D: deck plates, pedestal, foot bracket, corner bracket, frame assembly
+  export/FRM-BAS.step                   ADR-0018 export (bench frame = this unit's frame); GLB via tools/render.py
   feature_report.md                     feature counts and min web check
 
 Requires: ezdxf, cadquery, matplotlib  (pip install ezdxf cadquery matplotlib)
@@ -53,8 +57,8 @@ def obround(cx, cy, length, width):
     return [(cx - hl, cy - r, 0), (cx + hl, cy - r, 1.0), (cx + hl, cy + r, 0), (cx - hl, cy + r, 1.0)]
 
 
-def plate_features(plate: int):
-    L = LY.deck_layout()
+def plate_features(plate: int, d_grid: float | None = None):
+    L = LY.deck_layout(d_grid)
     x0 = 0.0 if plate == 1 else LY.SEAM_X
     holes = [h for h in L.holes if LY.plate_of(h.x) == plate]
     slots = [s for s in L.slots if LY.plate_of(s.cx) == plate]
@@ -71,16 +75,16 @@ def new_doc():
     return doc
 
 
-def write_plate_dxf(plate: int) -> Counter:
+def write_plate_dxf(plate: int, d_grid: float | None = None, suffix: str = "") -> Counter:
     doc = new_doc()
     msp = doc.modelspace()
     msp.add_lwpolyline(plate_outline(plate), format="xyb", close=True)
-    x0, holes, slots = plate_features(plate)
+    x0, holes, slots = plate_features(plate, d_grid)
     for h in holes:
         msp.add_circle((h.x - x0, h.y), h.d / 2)
     for s in slots:
         msp.add_lwpolyline(obround(s.cx - x0, s.cy, s.length, s.width), format="xyb", close=True)
-    doc.saveas(HERE / f"deck_plate_{plate}.dxf")
+    doc.saveas(HERE / f"deck_plate_{plate}{suffix}.dxf")
     c = Counter(f"{h.kind} d{h.d}" for h in holes)
     c["pass-through slot"] = len(slots)
     return c
@@ -121,6 +125,21 @@ def write_foot_bracket_dxf() -> None:
     doc.saveas(HERE / "foot_bracket_flat.dxf")
 
 
+def write_corner_bracket_dxf() -> None:
+    """FRM-BAS-P07 flat blank: two 40 mm legs, width 36, one 6.6 hole per leg 20 mm from the other leg's outer face."""
+    doc = new_doc()
+    doc.layers.add("BEND", color=1)
+    msp = doc.modelspace()
+    t, w = LY.CB_T, LY.CB_W
+    total = 2 * LY.CB_LEG - t          # approximate flat length; SendCutSend applies its own bend deduction
+    msp.add_lwpolyline([(0, 0), (w, 0), (w, total), (0, total)], close=True)
+    bend_y = LY.CB_LEG - t / 2
+    msp.add_line((0, bend_y), (w, bend_y), dxfattribs={"layer": "BEND"})
+    for yy in (LY.CB_LEG - LY.CB_HOLE_FROM_BEND, total - (LY.CB_LEG - LY.CB_HOLE_FROM_BEND)):
+        msp.add_circle((w / 2, yy), LY.D_CLR_M6 / 2)
+    doc.saveas(HERE / "corner_bracket_flat.dxf")
+
+
 def write_layout_dxf() -> None:
     doc = new_doc()
     for name, col in (("PLATES", 7), ("HOLES", 3), ("SLOTS", 5), ("ZONES", 2), ("MEMBERS", 8),
@@ -153,6 +172,10 @@ def write_layout_dxf() -> None:
                            close=True, dxfattribs={"layer": "LEGS"})
     msp.add_lwpolyline([(LY.PED_X0, LY.PED_Y0), (LY.PED_X1, LY.PED_Y0), (LY.PED_X1, LY.PED_Y1), (LY.PED_X0, LY.PED_Y1)],
                        close=True, dxfattribs={"layer": "PEDESTAL"})
+    doc.layers.add("UNDERDECK", color=1)
+    for name, a, b, c, d, z, _u in LY.UNDER_DECK:
+        msp.add_lwpolyline([(a, b), (c, b), (c, d), (a, d)], close=True, dxfattribs={"layer": "UNDERDECK"})
+        msp.add_text(f"{name} z<={z:.0f}", height=8, dxfattribs={"layer": "UNDERDECK"}).set_placement((a + 4, b + 4))
     msp.add_text("DATUM (0,0)", height=10, dxfattribs={"layer": "TEXT"}).set_placement((15, -20))
     doc.saveas(HERE / "deck_layout.dxf")
 
@@ -179,6 +202,9 @@ def write_png() -> None:
             ax.add_patch(Rectangle((xa, ya - LY.H), xb - xa, LY.P, fc="none", ec="#7f2704", ls="--", lw=1, zorder=2))
     for x, y in LY.LEG_XY:
         ax.add_patch(Rectangle((x - LY.H, y - LY.H), LY.P, LY.P, fc="#7f2704", alpha=0.35, zorder=2))
+    for name, a, b, c, d, _z, _u in LY.UNDER_DECK:
+        ax.add_patch(Rectangle((a, b), c - a, d - b, fc="none", ec="#d62728", ls=":", lw=1.6, zorder=3))
+        ax.text(a + 4, b + 6, f"under deck: {name}", fontsize=8, color="#d62728", zorder=6)
     ax.add_patch(Rectangle((LY.PED_X0, LY.PED_Y0), LY.PED_X1 - LY.PED_X0, LY.PED_Y1 - LY.PED_Y0,
                            fc="#bcbddc", ec="#54278f", lw=1.5, alpha=0.6, zorder=3))
     ax.text(LY.PED_X0 + 4, LY.PED_Y0 + 4, "arm pedestal", fontsize=8, zorder=6)
@@ -204,8 +230,9 @@ def write_png() -> None:
     ax.set_xticks(range(0, 1001, 100))
     ax.set_yticks(range(0, 851, 50))
     ax.grid(alpha=0.25)
-    ax.set_title("FRM-BAS deck layout (top view, datum front-left). Blue o = M6 tapped grid 25 mm; orange = M6 hold-down taps;\n"
-                 "green = M6 clearance (perimeter / FRM-ENC band); navy = pass-throughs; dashed = 4040 members; brown = legs",
+    ax.set_title("FRM-BAS deck layout (top view, datum front-left). Blue o = M6 grid 25 mm (Ø5.0 tap drill, tapped per station); orange = M6 hold-downs;\n"
+                 "green = M6 clearance (perimeter / FRM-ENC band); navy = pass-throughs; dashed = 4040 members; brown = legs; "
+                 "red dotted = under-deck reservations",
                  fontsize=10)
     ax.text(0, -45, "FRONT (doors)", fontsize=11)
     fig.tight_layout()
@@ -257,6 +284,19 @@ def build_step() -> None:
             s = s.cut(cq.Workplane("XZ").center(0, z).circle(LY.D_CLR_M6 / 2).extrude(-FB_T))
         return s
 
+    def corner_bracket_solid():
+        # local: bend outer corner at the origin; leg A in the XY plane along +Y, leg B in the XZ plane along +Z
+        t, w, leg = LY.CB_T, LY.CB_W, LY.CB_LEG
+        a = cq.Workplane("XY").box(w, leg, t, centered=(True, False, False))
+        b = cq.Workplane("XY").box(w, t, leg, centered=(True, False, False))
+        s_ = a.union(b)
+        s_ = s_.cut(cq.Workplane("XY").center(0, LY.CB_HOLE_FROM_BEND).circle(LY.D_CLR_M6 / 2).extrude(t))
+        s_ = s_.cut(cq.Workplane("XZ").center(0, LY.CB_HOLE_FROM_BEND).circle(LY.D_CLR_M6 / 2).extrude(-t))
+        return s_
+
+    cb = corner_bracket_solid()
+    cq.exporters.export(cb, str(out / "corner_bracket.step"))
+
     d1, d2 = deck_solid(1), deck_solid(2)
     ped = pedestal_solid()
     fb = foot_bracket_solid()
@@ -278,18 +318,26 @@ def build_step() -> None:
     for i, (x, y) in enumerate(LY.LEG_XY):
         leg = cq.Workplane("XY").box(LY.P, LY.P, LY.L_LEG, centered=False).translate((x - LY.H, y - LY.H, zl))
         asm.add(leg, name=f"leg_{i}", color=cq.Color(0.75, 0.75, 0.78))
-        foot = cq.Workplane("XY").circle(20).extrude(LY.H_FOOT_NOM).translate((x, y, 0))
-        asm.add(foot, name=f"foot_{i}", color=cq.Color(0.1, 0.1, 0.1))
-        front = y < LY.CELL_Y / 2
-        # up-flange on the outer face of the leg (front legs: face Y = 0 side; back legs: face Y = 850 side)
-        loc = cq.Location(cq.Vector(x, y - LY.H - FB_T if front else y + LY.H + FB_T, LY.H_FOOT_NOM),
-                          cq.Vector(0, 0, 1), 0 if front else 180)
+        # levelling foot: Elesa LS.A-40-8.5-AS base (D 40, h3 20 incl. NBR disk) + exposed M6 stem
+        base = cq.Workplane("XY").circle(LY.FOOT_D / 2).extrude(LY.FOOT_BASE_H).translate((x, y, 0))
+        stem = cq.Workplane("XY").circle(3.0).extrude(LY.FOOT_STEM_NOM).translate((x, y, LY.FOOT_BASE_H))
+        asm.add(base, name=f"foot_{i}", color=cq.Color(0.1, 0.1, 0.1))
+        asm.add(stem, name=f"foot_stem_{i}", color=cq.Color(0.55, 0.55, 0.58))
+        # up-flange on the leg face towards X = 500 (MCORE-127: never on the outer Y face, which passed the
+        # 850 mm footprint by FB_T); base flange runs under the leg end away from that face
+        inner_pos = x < LY.CELL_X / 2       # leg at X = 250: flange on its +X face, base towards -X
+        xf = x + LY.H + FB_T if inner_pos else x - LY.H - FB_T
+        loc = cq.Location(cq.Vector(xf, y, LY.H_FOOT_NOM), cq.Vector(0, 0, 1), 90 if inner_pos else -90)
         asm.add(fb, name=f"foot_bracket_{i}", loc=loc, color=cq.Color(0.6, 0.6, 0.65))
     asm.add(d1, name="deck_plate_1", loc=cq.Location(cq.Vector(0, 0, LY.Z_GRID_TOP)), color=cq.Color(0.85, 0.85, 0.9))
     asm.add(d2, name="deck_plate_2", loc=cq.Location(cq.Vector(LY.SEAM_X, 0, LY.Z_GRID_TOP)), color=cq.Color(0.85, 0.85, 0.9))
     asm.add(ped, name="arm_pedestal", loc=cq.Location(cq.Vector(LY.PED_X0, LY.PED_Y0, LY.Z_DECK_TOP)),
             color=cq.Color(0.5, 0.4, 0.7))
     asm.save(str(out / "frm_bas_assembly.step"))
+    exp = HERE / "export"
+    exp.mkdir(exist_ok=True)
+    asm.save(str(exp / "FRM-BAS.step"))      # ADR-0018 export; this unit's frame is the bench frame
+    return cb
 
 
 # ------------------------------------------------------------------------------------------
@@ -313,17 +361,22 @@ def min_web_report() -> list[str]:
 
 def main() -> None:
     lines = ["# FRM-BAS deck feature report (generated by cad/build.py; do not edit)", ""]
+    lines.append(f"Grid and hold-down holes: Ø{LY.D_GRID} mm ({'SendCutSend-tapped M6' if LY.TAP_AT_SENDCUTSEND else 'M6 tap drill, cut only; tapped by hand per station'}); "
+                 f"`deck_plate_N_tapped.dxf` is the Ø{LY.D_TAP_M6} SendCutSend-tapping variant for the quote.")
+    lines.append("")
     for p in (1, 2):
         c = write_plate_dxf(p)
+        write_plate_dxf(p, LY.D_TAP_M6, "_tapped")
         lines.append(f"## deck_plate_{p}.dxf")
         lines += [f"* {k}: {v}" for k, v in sorted(c.items())]
         lines.append("")
     write_pedestal_dxf()
     write_foot_bracket_dxf()
+    write_corner_bracket_dxf()
     write_layout_dxf()
     write_png()
-    taps = sum(1 for h in LY.deck_layout().holes if h.d == LY.D_TAP_M6)
-    lines += ["## Checks", f"* Total M6 tapped holes (both plates): {taps}"] + min_web_report()
+    taps = sum(1 for h in LY.deck_layout().holes if h.kind in ("grid", "hold"))
+    lines += ["## Checks", f"* Total M6 holes, grid + hold-down (both plates): {taps}"] + min_web_report()
     (HERE / "feature_report.md").write_text("\n".join(lines) + "\n")
     if "--no-step" not in sys.argv:
         build_step()

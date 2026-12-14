@@ -197,9 +197,10 @@ mfr_line.update(low=mfr_unit, high=mfr_unit, kind="DESIGN",
 NOTES.append(f"PRS-MFR: design rev. B gives {mfr_unit:.2f} kg (v1.1 baseline {MFR_V11_LOW}–{MFR_V11_HIGH} kg). "
              "ADR-0017 item MFR-1 (stage base plate removed) is in that figure; the rest of the change is the 12 × 12 × 2 in "
              "granite, the raised bridge and the 1.75 × 4 in columns the f1 requirement needs (PRS-MFR design.md 0).")
-NOTES.append("ADR-0017 (scenario (c)) is applied except BAS-2 (FRM-BAS selects ≤ 25 g corner brackets, −1.9 kg high), "
-             "which waits for the FRM-BAS design files (the 50 g figure is itself UNVERIFIED). Open item: "
-             "Plane: [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) (FRM-BAS). MFR-1 is applied by "
+NOTES.append("ADR-0017 (scenario (c)) is applied in full. BAS-2 is applied by the FRM-BAS 03-review: corner brackets "
+             "are the bent 5052 part FRM-BAS-P07 at 23.0 g (≤ 25 g), with their M6 fasteners now booked as a separate "
+             "line; the FRM-BAS line above reads the result (C3), with the Elesa feet replacing the 0.15 kg foot "
+             "estimate. Plane: [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) (FRM-BAS). MFR-1 is applied by "
              "PRS-MFR design rev. B (Plane: [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)).")
 
 ALLOWANCES = [

@@ -45,7 +45,7 @@ Grid index notation: **G(i, j)** is the hole at x = 12.5 + 25·i, y = 12.5 + 25�
  y=300 ├────────────┤                                ├────────────────────────────┤
        │ RCK x 0–250│                                │ FDR  x 620–1000, y 0–300   │
  y=150 ├────────────┴──────┐                         │                            │
-       │ WIO x 0–300       │                         │                            │
+       │ WIO x 0–330       │                         │                            │
        │     y 0–150       │                         │                            │
  y=0   └───────────────────┴─────────────────────────┴────────────────────────────┘
       x=0                                                                   x=1000
@@ -59,7 +59,7 @@ Grid index notation: **G(i, j)** is the hole at x = 12.5 + 25·i, y = 12.5 + 25�
 | CTS | 330–620 | 650–850 | P | ≤ 8, TBD-CTS-SPN | ≤ 200 |
 | CUR | 0–250 | 300–550 | P | ≤ 5, TBD-CUR-HOT | ≤ 150 |
 | RCK | 0–250 | 150–300 | P | ≤ 4, TBD-ARM-RCK | ≤ 200 |
-| WIO | 0–300 | 0–150 | P | ≤ 5, TBD-WIO-CAS | ≤ 200 |
+| WIO | 0–330 | 0–150 | P | ≤ 5, TBD-WIO-CAS | ≤ 200 |
 | FDR | 620–1000 | 0–300 | P | ≤ 6, TBD-FDR-TAP | ≤ 150 |
 | Cell total | | | | ≤ 170 (SYS-024, owner decision 34, ADR-0017; was 130; FRM-BAS-R04 feet rated for it). Deck plates alone are 13.8 kg (FRM-BAS C3) | ≤ 1100 above bench (SYS-001) |
 
@@ -126,7 +126,7 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 ## 3. Open items
 | # | Item | Owner |
 |---|---|---|
-| 01-1 | Thread form: tapped vs captive nut vs inserts | FRM-BAS |
+| 01-1 | Thread form: **closed** (FRM-BAS 03-review, 2026-12-14): grid holes cut Ø5.0 (M6 tap drill) and tapped M6 by hand where a station bolts, unless the SendCutSend quote shows full tapping adds < ≈ $250 | FRM-BAS |
 | 01-2 | Arm mass and riser bolt pattern | ARM-INT |
 | 01-3 | Confirm the per-station mass and height allocations in §1.3 | each station unit |
 | 01-4 | Locating-pin COTS part number and catalogue tolerance | FRM-BAS |
@@ -134,6 +134,7 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §1.3 WIO x 0–300 → **0–330** (plan.md 3.1, FRM-BAS layout); 01-1 closed (hand-tapped Ø5.0 grid) | agent:claude-frm-bas ([MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)) |
 | 2026-12-14 | §1.3 PRS row: loaded station ≤ 35 kg (under FRM-BAS C4b 35.1), height ≤ 720 mm for the raised bridge; roll-up figures; type K preload and puck positions (PRS-MFR design rev. B) | agent:claude-prs-mfr ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) |
 | 2026-12-14 | §1.3 cell total 130 → 170 kg (SYS-024, owner decision 34, ADR-0017); arm riser cap 0.8 kg | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-13 | First full draft from plan.md 3.1, 5.2, 6.1.1, 7.1.1 | agent:claude-pgm-req (MCORE-61) |

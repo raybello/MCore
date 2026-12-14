@@ -86,6 +86,7 @@ parts:
   "PRS-T1S/*": al-clear
   # FRM-BAS
   "FRM-BAS/foot_bracket*": galvanised
+  "FRM-BAS/foot_stem*": steel
   "FRM-BAS/foot_*": rubber
   "FRM-BAS/deck_plate*": al-mill
   "FRM-BAS/arm_pedestal*": al-black

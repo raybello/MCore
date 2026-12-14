@@ -24,6 +24,14 @@ BAND = 40.0                # R13: perimeter band reserved for the FRM-ENC cage (
 
 # SendCutSend hole sizes (https://sendcutsend.com/services/tapping/ : M6x1.0 hole 0.203" / 5.16 mm)
 D_TAP_M6 = 5.16            # tapped M6 (SendCutSend taps holes of exactly this size)
+D_DRILL_M6 = 5.0           # ISO M6x1 tap drill: grid and hold-down holes cut at this size and tapped by hand (03-review)
+# Deck tapping (03-review decision, 2026-12-14): cut the grid and hold-down holes at the M6 tap-drill size and tap only
+# the holes each station uses (R02 allows it), unless the SendCutSend quote shows that tapping all ~1 040 holes adds
+# less than about $250; then set this True (holes become 5.16 mm, the size SendCutSend taps) and rebuild.
+# build.py writes both variants (deck_plate_N.dxf = this setting, deck_plate_N_tapped.dxf = SendCutSend-tapped)
+# so the owner can quote both in one pass.
+TAP_AT_SENDCUTSEND = False
+D_GRID = D_TAP_M6 if TAP_AT_SENDCUTSEND else D_DRILL_M6
 D_CLR_M6 = 6.6             # ISO 273 medium clearance for M6
 D_CLR_M4 = 4.5             # matches the B601-DM base link clearance hole (STEP: r = 2.25)
 D_HEAD_M4 = 9.0            # relief for an M4 socket head (ISO 4762 head dia 7.0) sitting in the deck
@@ -67,15 +75,34 @@ DECK_SUPPORT_X = [H, 250.0, 500.0, 750.0, 865.0, CELL_X - H]  # R01: spacing che
 LEG_XY = [(250.0, H), (750.0, H), (250.0, CELL_Y - H), (750.0, CELL_Y - H)]
 L_LEG = 110.0
 T_FOOT_BRACKET = 4.83      # 5052-H32 0.190" (SendCutSend stock) — UNVERIFIED thickness availability
-H_FOOT_NOM = 25.0          # levelling foot, M6 stud, nominal pad-to-bracket height — UNVERIFIED (part TBD)
-H_FOOT_ADJ = 10.0          # +/- adjustment used for levelling — UNVERIFIED
+# Foot bracket orientation (03-review, MCORE-127): the up-flange bears on the leg's inner X face (towards X = 500),
+# never on the outer Y face, so nothing passes the 850 mm footprint (it stuck out 4.83 mm at Y = 0 and Y = 850).
+# Levelling foot (03-review, BOM FRM-BAS-C13): Elesa base LS.A-40-8.5-AS (code 340229): D 40, NBR 70 Sh A no-slip
+# disk, height with disk h3 = 20 mm, max limit static load 7000 N (713 kg), 23 g (Elesa-Ganter "BASE LS.A - LV.A -
+# LV.F - LV.FO", 4/2026, https://www.elesa-ganter.com/siteassets/PDF/EN/BASE%20LS.A%20-%20LV.A%20-%20LV.F%20-%20LV.FO.pdf)
+# + Elesa M6 threaded stem with an 8.5 mm ball (stem code per Elesa's base/stem combination table, UNVERIFIED) + an
+# M6 ISO 4035 jam nut under the bracket. Nominal pad-to-bracket height = h3 20 + 5 mm exposed stem incl. the jam nut.
+FOOT_BASE_H = 20.0         # Elesa LS.A-40-8.5-AS h3 (base incl. no-slip disk)
+FOOT_STEM_NOM = 5.0        # exposed M6 stem between base top and bracket underside, nominal (incl. jam nut 3.2 mm)
+H_FOOT_NOM = FOOT_BASE_H + FOOT_STEM_NOM   # = 25.0, unchanged: keeps the 139.8 mm under-deck height (03-review)
+H_FOOT_ADJ = 10.0          # +/- adjustment used for levelling (stem length >= 5 + 10 + bracket + 10 engagement)
+FOOT_D = 40.0              # Elesa LS.A-40 base diameter
+
+# Corner / hold-down brackets (03-review, ADR-0017 BAS-2 <= 25 g): one bent 5052-H32 0.125" angle from SendCutSend
+# (FRM-BAS-P07) for both the 40 structural brackets and the 36 deck hold-downs. Outer legs 40 x 40, width 36, one
+# 6.6 mm hole per leg 20 mm from the outer face of the other leg (= a slot-8 groove centre on a 40 profile; for a
+# hold-down the deck hole lands 20 mm off the member face = HOLD_OFFSET 40 mm from the member centreline).
+CB_T = 3.175               # 0.125" 5052-H32 (SendCutSend bending stock)
+CB_W = 36.0
+CB_LEG = 40.0
+CB_HOLE_FROM_BEND = 20.0
 
 Z_GRID_BOTTOM = H_FOOT_NOM + T_FOOT_BRACKET + L_LEG
 Z_GRID_TOP = Z_GRID_BOTTOM + P
 Z_DECK_TOP = Z_GRID_TOP + T_DECK
 
 # --------------------------------------------------------------------------------------------
-# Station zones (plan.md 3.1).  WIO X extent is not given in plan.md: assumed 0..330 (open question 2).
+# Station zones (plan.md 3.1). WIO X 0-330 is in plan.md 3.1 since v1.1 (change log row 22; ICD-01 aligned 03-review).
 # --------------------------------------------------------------------------------------------
 # Each zone is a list of rectangles (x0, y0, x1, y1); zones do not overlap.
 ZONES = {
@@ -89,6 +116,17 @@ ZONES = {
     "ARM": [(330, 0, 620, 150), (250, 150, 620, 550), (330, 550, 620, 650)],  # remainder around the arm
 }
 ARM_C = (480.0, 400.0)         # plan.md 3.1
+
+# Under-deck reservations on the bench (R05, R15, R16; 03-review 2026-12-14). (name, x0, y0, x1, y1, z_max, use).
+# z_max <= 125 keeps 4.8 mm under the grid with the feet screwed fully down (129.8, C2). Clear of the 4 legs, the
+# ELC placeholders in 00-program/layout/placements.yaml and of each other; the wet zone footprint stays free of
+# electronics (SAF-HAZ FMEA E-04).
+UNDER_DECK = [
+    ("WASTE", 25.0, 560.0, 325.0, 805.0, 125.0, "waste bottles in segregated containment (WET-EXH); no electronics"),
+    ("VAC PUMP", 345.0, 600.0, 485.0, 800.0, 125.0, "vacuum pump on isolation mounts, standing on the bench (R15)"),
+    ("AIR", 800.0, 620.0, 975.0, 820.0, 125.0,
+     "air inlet push-in fitting, lockout (shut-off) valve, 5 um filter, S2 sensor, precision regulator (ICD-07 7.5)"),
+]
 
 # Pass-throughs: obround slots, (zone, cx, cy, length X, width Y). R09: >= 80 x 40, clear of members.
 PT_L, PT_W = 80.0, 40.0
@@ -117,7 +155,7 @@ ARM_SCREWS = [(ARM_C[0] + sx * ARM_SQ / 2, ARM_C[1] + sy * ARM_SQ / 2) for sx in
 # a tapped deck hole at HOLD_OFFSET from the member centreline. Perimeter: M6 clearance holes in the
 # band straight into the perimeter rail T-slots (shared with the FRM-ENC cage, R13).
 # --------------------------------------------------------------------------------------------
-HOLD_OFFSET = 40.0         # 40-series cast bracket: hole ~20 mm from the inner face — UNVERIFIED per bracket
+HOLD_OFFSET = P / 2 + CB_HOLE_FROM_BEND   # 40 mm: set by the P07 bent bracket (hole 20 mm off the member face)
 HOLD_Y = [112.5, 312.5, 537.5, 762.5]
 PERIM_PITCH_X = [100, 200, 300, 400, 470, 530, 600, 700, 800, 900]
 PERIM_PITCH_Y = [100, 200, 300, 400, 500, 600, 700]
@@ -182,7 +220,19 @@ def _in_pedestal(x: float, y: float, margin: float = 0.0) -> bool:
     return PED_X0 - margin <= x <= PED_X1 + margin and PED_Y0 - margin <= y <= PED_Y1 + margin
 
 
-def deck_layout() -> DeckLayout:
+def deck_layout(d_grid: float | None = None) -> DeckLayout:
+    """d_grid: size of the grid and hold-down holes (default D_GRID; D_TAP_M6 gives the SendCutSend-tapped variant)."""
+    global D_GRID
+    saved = D_GRID
+    if d_grid is not None:
+        D_GRID = d_grid
+    try:
+        return _deck_layout()
+    finally:
+        D_GRID = saved
+
+
+def _deck_layout() -> DeckLayout:
     L = DeckLayout()
     L.slots = [Slot(cx, cy, PT_L, PT_W, z) for z, cx, cy in PASS_THROUGHS]
     L.notches = [Notch(x, y, D_CLR_M6) for x, y in PED_FRAME_BOLTS if abs(x - SEAM_X) < 1e-6]
@@ -205,10 +255,10 @@ def deck_layout() -> DeckLayout:
     for xm in (250.0, 500.0, 750.0, 865.0):
         for y in HOLD_Y:
             for s in (-1, 1):
-                cand.append(Hole(xm + s * HOLD_OFFSET, y, D_TAP_M6, "hold"))
+                cand.append(Hole(xm + s * HOLD_OFFSET, y, D_GRID, "hold"))
     for x in (337.5, 637.5):
         for s in (-1, 1):
-            cand.append(Hole(x, 400.0 + s * HOLD_OFFSET, D_TAP_M6, "hold"))
+            cand.append(Hole(x, 400.0 + s * HOLD_OFFSET, D_GRID, "hold"))
     holds = [h for h in cand if not _in_pedestal(h.x, h.y, 5.0) and _clear(h, fixed, L.slots, L.notches)]
     fixed += holds
 
@@ -225,7 +275,7 @@ def deck_layout() -> DeckLayout:
             y = j * GRID
             if y < BAND + 5 or y > CELL_Y - BAND - 5:
                 continue
-            h = Hole(x, y, D_TAP_M6, "grid")
+            h = Hole(x, y, D_GRID, "grid")
             if _in_pedestal(x, y, 3.0) or not _clear(h, fixed, L.slots, L.notches):
                 removed += 1
                 continue
