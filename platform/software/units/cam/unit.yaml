@@ -3,7 +3,12 @@ name: Design-to-toolpath
 plane: MCORE-56
 kind: code
 gate: M2
-stage: requirements
+stage: build
 owner: null
-depends_on: []
+depends_on:
+- SW-VIS
+- FW-MOT
+- PRS-T1S
+- PRC-TVY
+- SW-ORC
 fab_routes: []

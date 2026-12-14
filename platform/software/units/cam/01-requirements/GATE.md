@@ -1,9 +1,13 @@
 ---
 gate: 01-requirements
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed
+approved_by: agent:claude-sw-cam
+date: 2026-12-14
+evidence:
+  - platform/software/units/cam/01-requirements/requirements.md  # R01-R14 each with ID, target, method; R01-R05 word for word from plan.md 7.4.3
+  - platform/software/units/cam/01-requirements/requirements.md#dependencies  # ICD-03/05/06/08, SW-VIS, SW-ORC, FW-MOT, PRS-T1S, PRC-RCP, PRC-TVY
+  - platform/software/units/cam/01-requirements/requirements.md#open-questions-each-with-the-recommended-answer-full-list-in-the-pr-and-designmd  # Q1-Q4 with defaults; ICD changes go to PGM-REQ
+  - platform/software/units/cam/unit.yaml  # depends_on
 ---
 # Gate 01-requirements · SW-CAM
 

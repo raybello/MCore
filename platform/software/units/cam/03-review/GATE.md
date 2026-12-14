@@ -1,9 +1,12 @@
 ---
 gate: 03-review
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed
+approved_by: raybello  # Project Manager approval under owner delegation (MCORE-152), 2026-12-14
+date: 2026-12-14
+evidence:
+  - https://github.com/raybello/MCore/pull/52  # design PR; Project Manager review under owner delegation, Q1-Q8 decided
+  - platform/software/units/cam/03-review/review.md  # findings F1-F8 and their resolution
+  - platform/software/units/cam/02-design/design.md#3-frames-and-conventions  # Q4 placement-field centre derived: (0, +11) mm
 ---
 # Gate 03-review · SW-CAM
 
