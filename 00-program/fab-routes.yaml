@@ -9,8 +9,10 @@ routes:
   mill-carvera:
     machine: Makera Carvera Air
     envelope_mm: [300, 200, 130]   # confirmed by owner 2026-12-13
-    materials: [6061, 7075, brass, POM, HDPE, PEEK, PP, acrylic]
-    notes: "1/8 in shank tools, internal radius >= 0.8 mm, dowel re-registration for 2-sided parts."
+    # Owner material rule 2026-12-14 (PGM-BOM, MCORE-62): aluminium and other soft metals (brass, copper), HDPE,
+    # epoxy (tooling board / cast epoxy) and hard plastics. NO fiberglass: no FR4/G10/GFRP, so no PCB milling.
+    materials: [6061, 7075, aluminium, brass, copper, HDPE, epoxy-tooling-board, cast-epoxy, POM, PEEK, PP, acrylic, polycarbonate, nylon]
+    notes: "1/8 in shank tools, internal radius >= 0.8 mm, dowel re-registration for 2-sided parts. No fiberglass (FR4/G10/GFRP): PCBs stay on jlcpcb. Rev-1 survey and milling queue: 00-program/bom/carvera-rev1.md."
   sendcutsend:
     machine: SendCutSend (laser / waterjet / bending)
     envelope_mm: [1118, 762, 13]   # 44 x 30 in sheet; thickness max varies by material, verify per order

@@ -2,7 +2,7 @@
 
 **Projected one shipped cell (SYS-022 basis): $19,100** vs target $12,000 (gap $7,100, 59% over) / stretch $9,000. Bottom-up: unit design BOMs + allocations, per unit in `cost-allocations.md` (`calcs/allocations.py`).
 
-Program equipment (not per cell): **$2,334** · program consumables (master BOM, ordered qty): **$4,274** · **program total $25,708**
+Program equipment (not per cell): **$2,490** · program consumables (master BOM, ordered qty): **$4,274** · **program total $25,864**
 
 ## Per-category view (derived from the bottom-up model)
 
@@ -72,6 +72,6 @@ By basis: ALLOWANCE $3,890.17, LISTING $3,579.68, PAGE $3,095.17
 | Block | USD | Source |
 |---|---|---|
 | One shipped cell (SYS-022) | 19,100 | `cost-allocations.md` |
-| Program equipment (calibration references, test equipment, tools, PPE, prototype boards, spares) | 2,334 | `cost-allocations.md` program-equipment table |
+| Program equipment (calibration references, test equipment, tools, PPE, prototype boards, spares) | 2,490 | `cost-allocations.md` program-equipment table |
 | Program consumables (wafers + services, styli, epoxy, chemicals) | 4,274 | master BOM, ordered qty |
-| **Program total** | **25,708** | |
+| **Program total** | **25,864** | |

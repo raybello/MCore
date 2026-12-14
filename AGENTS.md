@@ -33,6 +33,24 @@ The repository structure **is** the workflow; `tools/gate_check.py` enforces it 
 * CAD made before ADR-0018 stays where it is; `step:` in the placement maps it until the unit writes its export.
 * Check your unit in the cell: `python3 tools/assemble_cell.py` → `build/cell_report.md` (warnings for overlaps, out-of-envelope parts, parts without materials), `build/cell.step`, `build/cell.glb`, `docs/img/mcore-cell.png`. CI (`cell-render`) does the same on every PR and refreshes the README image on `main`.
 
+## 3b. Carvera-first for rev 1 (owner goal 2026-12-14, PGM-BOM [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/))
+* **Rev-1 designs prefer Carvera-millable parts where that speeds the build** (route `mill-carvera` in
+  `00-program/fab-routes.yaml`: 300 × 200 × 130 mm, 1/8 in shank tools, internal radius ≥ 0.8 mm, ≤ 4 × tool
+  diameter per setup, dowel or stock-face re-registration for 2-sided parts). Prefer it over an outside order when the
+  outside order is long-lead, quote-blocked or would hold up a control-system test; printing still wins where the
+  plan.md 5.1 cost rule allows it (not metrology loop, hot or wetted), and big or bent sheet parts stay on SendCutSend.
+* **Carvera materials (owner rule 2026-12-14):** aluminium (6061, 7075, other alloys), brass, copper, HDPE, epoxy
+  tooling board / cast epoxy, POM, PEEK, PP, acrylic, polycarbonate, nylon. **No fiberglass** (FR4, G10, GFRP): no
+  PCB milling, PCBs stay on `jlcpcb`.
+* **Every design states which parts are Carvera-milled:** `design.md` has a "Carvera-milled parts" list (part, stock,
+  setups, critical tolerance vs what the Carvera holds, estimated machine time) and says why any part that fits the
+  envelope and material list goes elsewhere. Tolerances tighter than the machine holds (±0.005 mm, plan.md 5.1; H7
+  bores by helical interpolation, flatness < 0.02 mm over 100 mm, features taller than 130 mm minus the tool) are
+  flagged with the fallback (hand reamer, lapping, re-route).
+* Machine time and the queue order come from `00-program/bom/calcs/carvera_rev1.py`; add the unit's new Carvera parts
+  there (priority = the control-system test the part unblocks) and re-run it with the BOM. Survey and queue:
+  `00-program/bom/carvera-rev1.md`.
+
 ## 4. Pass a gate
 1. Meet the stage's exit criteria (stage `README.md`, plan.md 12.2).
 2. Fill `GATE.md` front matter: `status: passed`, `approved_by: agent:<your-name>`, `date`, `evidence` (paths).
