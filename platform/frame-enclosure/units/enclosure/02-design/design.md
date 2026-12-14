@@ -18,7 +18,7 @@ skirt. Context envelopes (not FRM-ENC parts): deck, WET-EXH sub-enclosure, CUR-H
 |---|---|---|
 | Cage | **2020 B-type slot 6** on the 40 mm band, rails centred on the band-hole line (x/y 10–30 from each edge), panels **outside** the cage | 4040 cage: +8 kg (1.74 vs 0.50 kg/m), not needed for 5 Pa and a 2.8 kg FFU (calc E4). Panels inside the cage: the inner faces would move 6 mm inward and the panels would need clips on the arm side |
 | Doors | 2 front doors split at x 500, **20 × 20 × 1.5 square-tube frames** + 4.5 mm PC outside, hinged on the post outer edges, opening outward to 105° | 2020 door frames: +0.93 kg (calc M). Frameless 4.5 mm doors: too floppy at 767 × 472 (ADR-0017 ENC-4) |
-| Guard locking (R02, ADR-0019) | **Schmersal AZM40** RFID-coded, bistable, power-to-unlock, F_Zh 2000 N, one per front door on the header | Separate lock + coded sensor (Omron D4NL + RSS16 class): $822 less for the pair but a tongue lock is low-coded (ISO 14119 type 2) and doubles the wiring: cost alternative in Q3 |
+| Guard locking (R02, ADR-0019) | **Pilz PSENmlock mini**: RFID-coded safety locking device, guard locking up to PL d Cat 3, F_Zh 1950 N, one per front door on the header, $340 (same part PGM-BOM priced in PR #55) | Schmersal AZM40 (PL e, F_Zh 2000 N): $768 each, $856 more for the pair, which puts FRM-ENC over its $2,066 allocation; R02 asks for PL d. Omron D4NL tongue lock + separate coded sensor: low coding level (ISO 14119 type 2), more wiring |
 | FFU (R03) | **Own build to the ADR-0017 cap**: H13 mini-pleat 305 × 305 × 69 in the roof opening, 5052 plenum, 2 × 120 × 38 mm 24 V PWM fans, **closed loop on a Sensirion SDP810 cell Δp** | Bought 300 × 300 FFU: 230 V, 6–8 kg, over the 3.5 kg cap and DR-10 (mass study ENC-5). Open-loop speed: the cell pressure then depends on the unknown leakage (calc A6: 0.7–8.4 Pa over 0.1–0.3 m/s) |
 | FFU position | over the **PRS** (centre (790, 575)): supply air reaches the precision zone first, hotplate downstream (risk R16 mitigation) | over the arm: the PRS then breathes air that has passed the arm and the hotplate |
 | Cell relief (R03, R18) | a **designed Ø100 relief vent with a gravity backdraft flap in the roof over the CUR hotplate**, inside a ceiling canopy | relying on gap leakage only: the pressure would depend on build quality; with the flap the cell cannot back-flow unfiltered air through the vent when the WET shutter opens |
@@ -34,7 +34,7 @@ skirt. Context envelopes (not FRM-ENC parts): deck, WET-EXH sub-enclosure, CUR-H
 | Panel outer faces | sides/back/roof x 4, x 996, y 846; doors y 5.5; hinge knuckles y ≥ 0 | R07 |
 | Posts | 4 corners, front centre x 490–510, back x 630–650, wet-door jambs y 532–552 and 808–828 | `enc_params.POSTS` |
 | Front doors | L x 32–488, R x 512–968 (frames), PC 767 × 472 × 4.5; z 211–958; hinge axes (10, 4) and (990, 4) | §5 |
-| Guard locks | AZM40 on the header inner face, x 365–484.5 (L) and 515.5–635 (R), y 30–50, z 920–960 | §5 |
+| Guard locks | PSENmlock mini on the header inner face (envelope 119.5 × 40 × 20, UNVERIFIED), x 365–484.5 (L) and 515.5–635 (R), y 30–50, z 920–960 | §5 |
 | Wet side (x = 0) | lower fixed 4.5 mm PC y 542–818, deck…deck + 155 with Ø112 at (y 730, deck + 85) and 2 × Ø22 at (y 600 / 630, deck + 40); **wet door** 4.5 mm PC y 542–818, deck + 155…410 with the 200 × 180 grille (y 580–780, deck + 200…380), hinged at y 820, RSS16-class coded switch on the front jamb | WET-EXH design §2, §13; R16 |
 | Wet sealing frame | HDPE 9.53 mm, x 30.5–**40.0**, y 532–828, deck…deck + 420, aperture = collar aperture y 572–788, deck + 20…380 | WET-EXH Q4; R16 |
 | Back lower panel | 4.5 mm solid PC x 4–640, deck…deck + 310 (behind WET and CTS) | R12 |
@@ -86,19 +86,20 @@ The SW side: ELC-IOB runs the PI loop on the SDP810 (ICD-06 I²C), sets the fan 
 ![Air balance](img/air_balance.png)
 
 ## 5. Doors and interlocks (R02, R15) — calcs E5, F
-* **Front doors: guard locking.** Each door has an AZM40Z-ST-1P2P (RFID coded, PL e, F_Zh 2000 N, bistable,
-  power-to-unlock) on the header; its actuator is on the door frame. The **unlock** output is driven only through the
+* **Front doors: guard locking.** Each door has a Pilz PSENmlock mini (RFID-coded safety locking device, guard
+  locking up to PL d Cat 3, F_Zh 1950 N; pilz.com) on the header; its actuator is on the door frame. The **unlock** output is driven only through the
   ELC-PWR hardware path when K5 (arm power) is off (SF-11, ADR-0019) **and** the MAIN motion and heater rails are off
-  (rule proposed here, Q2). The AZM40's 100 ms reaction / 200 ms risk time then never guards a running hazard, so the
+  (rule proposed here, Q2). The switch's risk time (not stated in the data found; the AZM40's is 200 ms) then never guards a running hazard, so the
   30 ms SF-02 switch allocation does not apply to the locked doors (R15 second branch). In development mode (key
   switch, ADR-0019) the doors unlock with the arm powered at ≤ 250 mm/s under hold-to-run; SF-02 still drops the
   other rails on opening.
-* **Power loss:** bistable lock keeps its state, so a door locked before a power cut stays locked; each AZM40 has the
-  auxiliary release (tool-operated, on the switch) for rescue and service. No whole-body access exists, so no inside
+* **Power loss:** the lock variant is ordered so that a power cut leaves a locked door locked (spring lock with
+  power to unlock, or bistable), with the tool-operated auxiliary release on the switch for rescue and service
+  (variant and release to confirm at order, P11). No whole-body access exists, so no inside
   escape release is needed (R15).
-* **Wet-side door:** coded non-contact sensor (RSS16 class), no lock (plan R02). Its risk time must be ≤ 30 ms to keep
+* **Wet-side door:** coded non-contact switch (Pilz PSENcode PSEN cs2.1p, about $173), no lock (plan R02). Its risk time must be ≤ 30 ms to keep
   the SF-03 budget of 96 ms (SAF-HAZ calc 5); not stated in the data I have, so **UNVERIFIED** (Q4).
-* **Holding force:** 2000 N vs EN ISO 14119's 1000 N for a hinged guard and vs ≈ 70 N arm push: factors 2.0 and 29.
+* **Holding force:** 1950 N (an older Pilz leaflet says 1500 N) vs EN ISO 14119's 1000 N for a hinged guard and vs ≈ 70 N arm push: factors 1.95 (1.5) and 28.
 * Door motion: 0 interference frames over 0–105° (`render.py gif --collide`), wet door 0–100° also 0.
 
 ![Front door swing](img/door_swing.gif) ![Wet door swing](img/wet_door_swing.gif)
@@ -158,12 +159,12 @@ filters them). That makes a site requirement (room ≤ ±0.5 °C/h during fine o
 | Cage 2020 (16.4 m) + door tubes (4.65 m) | 9.59 kg | 8.40 |
 | FFU | 2.37 kg | 3.50 (cap: **met**) |
 | Hardware, guard locks, lights, sensors, canopy, vent | 4.09 kg | 2.00 |
-| **Total** | **25.90 kg** | **23.8 — over by 2.10 kg** |
+| **Total** | **25.89 kg** | **23.8 — over by 2.09 kg** |
 
 The roll-up's open questions are answered: two-wall at 1.3 kg/m² (Makrolon multi UV 2/6-6) holds; the "wet-door
 window" is 0.07 m² (door) + 0.04 m² (lower panel), not 0.3 m², but the R12 back-lower panel (0.20 m² of solid) and the
-skirt (0.59 kg) were not in the roll-up. The cell high estimate moves 160.0 → **162.1 kg ≤ 170 (SYS-024 met, 7.9 kg
-margin)**. R11 is **not met** as written: Q1 asks the Project Manager to raise the allocation to 26 kg or to pick
+skirt (0.59 kg) were not in the roll-up. The cell high estimate on main (164.5 kg since ELC-PWR, PR #54) moves to
+**166.6 kg ≤ 170 (SYS-024 met, 3.4 kg margin)**. R11 is **not met** as written: Q1 asks the Project Manager to raise the allocation to 26 kg or to pick
 cuts (4 mm solid PC bought cut to size instead of SendCutSend 4.5 mm −0.6 kg; drop the back-lower solid panel −0.7 kg
 and accept the M-06 residual behind the spinners; skirt only around the pump −0.4 kg).
 
@@ -200,7 +201,8 @@ from a different fan's rating; the fallback is one larger, slower fan (e.g. 140 
 M3 (R09).
 
 ## 12. Arm clearance (R10) — calc R
-Every hand-off path of `scene.py` (23 paths) was walked with continuous IK in the scene of the merged station designs
+The two SF-13 detectors and the S2 e-stop box (ELC-PWR parts on FRM-ENC mounts, at the Q9/Q10 positions) are in the
+scene as enclosure bodies. Every hand-off path of `scene.py` (23 paths) was walked with continuous IK in the scene of the merged station designs
 (CUR-HOT PR #53, CTS-SPN PR #51, WET-EXH PR #50), with the **real** inner faces and roof and every enclosure part as a
 body: top rails, FFU cross rails and filter, CUR canopy, guard locks, LED strips, PRS tray sensors, wet sealing frame.
 
@@ -235,7 +237,7 @@ body: top rails, FFU cross rails and filter, CUR canopy, guard locks, LED strips
 | Requirement | Design answer | Status / verification |
 |---|---|---|
 | FRM-ENC-R01 envelope, panels, film | 2020 cage; 4.5 mm solid PC (SendCutSend) on doors and wet side; 6 mm two-wall elsewhere, flutes sealed; FFU top 1082 (+10 feet = 1092 ≤ 1100); amber film 3.54 m² (§2, §7, calc G1, L1) | met by design; I |
-| FRM-ENC-R02 doors, coded switches, guard locking | 2 front doors with AZM40 RFID guard locks (PL e), wet door with a coded sensor (§5) | met by design; T (IT-01…03, IT-11) |
+| FRM-ENC-R02 doors, coded switches, guard locking | 2 front doors with PSENmlock mini RFID guard locks (PL d Cat 3), wet door with a PSENcode coded switch (§5) | met by design; T (IT-01…03, IT-11) |
 | FRM-ENC-R03 FFU, downflow, +2–5 Pa, wet excluded | H13 305 × 305 FFU, 0.17–0.31 m/s on a Δp loop holding +3.5 Pa; wet make-up from the room (§4, calc A) | met by analysis; T at M3 |
 | FRM-ENC-R04 3 T + 1 RH, alarm | T1/T2/T3 TMP117 + SHT45, logged, ±0.5 °C alarm (§7) | met by design; T |
 | FRM-ENC-R05 amber dimmable light | 2 × 0.94 m 590 nm strips, PWM (§7, calc L2) | met; I |
@@ -244,34 +246,37 @@ body: top rails, FFU cross rails and filter, CUR canopy, guard locks, LED strips
 | FRM-ENC-R08 thermal partition | canopy + vent over the CUR, sealed deck + vented skirt, FFU over the PRS; 0.78 K ≤ 0.89 K worst (§6, calc B) | met by analysis, margin 1.14 THIN (Q8); T at M3 |
 | FRM-ENC-R09 noise, skirt decision | allocation 58.7 dBA ≤ 60; skirt chosen; pump ≤ 59 dBA at source (§11, calc C) | met by analysis, margin 1.3 dB THIN (Q8); T at M3 |
 | FRM-ENC-R10 arm clearance | 23 paths, 0 failures, min 49.0 / 48.4 mm; roof 86 mm (§12, calc R) | met by analysis |
-| FRM-ENC-R11 mass ≤ 23.8 kg | 25.90 kg; FFU 2.37 ≤ 3.5 (§9, calc M) | **not met (+2.10 kg)**: Q1 |
+| FRM-ENC-R11 mass ≤ 23.8 kg | 25.89 kg; FFU 2.37 ≤ 3.5 (§9, calc M) | **not met (+2.10 kg)**: Q1 |
 | FRM-ENC-R12 fragment barrier | 4.5 mm PC on every operator-side line of sight; factor 3.2 (§10, calc D) | met by analysis; T (impact) in 05 |
 | FRM-ENC-R13 flammability | non-combustible canopy; UL 94 rated PC required at order; two-wall rating open (§10) | open: Q7 |
-| FRM-ENC-R14 strength | 30 N: factor 13.7; 5 J < 7.7 J; FFU sag 0.29 mm; F_Zh 2000 N (calc E) | met by analysis (walls: P3); T in 05 |
+| FRM-ENC-R14 strength | 30 N: factor 13.7; 5 J < 7.7 J; FFU sag 0.29 mm; F_Zh 1950 N (calc E) | met by analysis (walls: P3); T in 05 |
 | FRM-ENC-R15 timing | locked doors open only with hazards off (Q2); wet sensor ≤ 30 ms to confirm (§5, calc F) | met for the front doors; wet door open (Q4) |
 | FRM-ENC-R16 wet interfaces | all built in (§3.3) | met; I |
 | FRM-ENC-R17 electrical | all 24 V; bonding straps; IOB I/O (§14, §15) | met by design; T (ET-01) |
 | FRM-ENC-R18 air robustness | loop absorbs × 4.55 leakage; shutter open +0.50 Pa at FFU high (calc A7, A8) | met by analysis; T at M3 |
-| FRM-ENC-R19 cost stated and flagged | FRM-ENC $2,856; with FRM-BAS $3.5–3.9k vs $0.9–1.6k: overrun flagged (calc K, Q3) | met (overrun flagged to the owner) |
+| FRM-ENC-R19 cost stated and flagged | FRM-ENC $2,033 vs its $2,066 allocation (PR #55); frame + enclosure $3,596 vs the plan §9 line $0.9–1.6k: overrun flagged (calc K, Q3) | met (overrun flagged to the owner) |
 
 ## 13. Open questions (each with a recommendation)
 | # | Question | Recommendation | To |
 |---|---|---|---|
-| Q1 | Mass 25.9 kg vs the 23.8 kg roll-up allocation (R11) | **Raise the FRM-ENC allocation to 26.0 kg** in the roll-up (cell high 162.1 kg ≤ 170); keep the 4.5 mm solid panels for M-06 | PM (PGM-REQ roll-up) |
-| Q2 | Guard-lock release condition | **Unlock only when K5 (arm) is off AND the MAIN motion and heater rails are off** (not K5 alone), so the AZM40's 200 ms risk time never guards a running hazard; add to SF-11 and ICD-09 | PM (SAF-HAZ, ELC-PWR) |
-| Q3 | Cost: FRM-ENC $2,856; with FRM-BAS ≈ $650–1,000 the line is $3.5–3.9k vs the $900–1,600 plan allocation (overrun $1.9–3.0k); the two AZM40 are $1,536 of it | **Owner decision** (cost change): accept the overrun with AZM40 (recommended: PL e, coded, one device per door), or the D4NL + coded-sensor alternative (−$714, FRM-ENC $2,142) | owner ([YOU] item) |
+| Q1 | Mass 25.9 kg vs the 23.8 kg roll-up allocation (R11) | **Raise the FRM-ENC allocation to 26.0 kg** in the roll-up (cell high 166.6 kg ≤ 170, margin 3.4 kg); keep the 4.5 mm solid panels for M-06 | PM (PGM-REQ roll-up) |
+| Q2 | Guard-lock release condition | **Unlock only when K5 (arm) is off AND the MAIN motion and heater rails are off** (not K5 alone), so the guard-lock risk time never guards a running hazard; add to SF-11 and ICD-09 | PM (SAF-HAZ, ELC-PWR) |
+| Q3 | Cost: FRM-ENC $2,033 is within its $2,066 unit allocation (PGM-BOM PR #55, open), but frame + enclosure is $3,596 (FRM-BAS $1,563 as priced in PR #55) against the plan §9 line of $900–1,600: an overrun of $2.0–2.7k | **Owner decision**: accept the plan-line overrun and use the PR #55 per-unit allocations (recommended), or ask for cuts (FRM-BAS brackets and quotes, PR #55 candidates). Upgrading the locks to AZM40 (PL e) would add $856 | owner ([YOU] item) |
 | Q4 | Wet-door sensor risk time ≤ 30 ms unverified | **Pick the sensor on a stated risk time ≤ 30 ms**; if none at the price, guard-lock the wet door too (unlock on WET PERMIT off + pot vented, SF-03/SF-12) | PM (SAF-HAZ) |
 | Q5 | T1/T2 sensors on the PRS-MFR tray edges | **Accept** as an allocation to PRS-MFR: two clip points at (628 / 952, 640, deck + 110) | PM (PRS-MFR) |
 | Q6 | SYS-013 depends on the room: the FFU passes room temperature changes to the PRS | **Add a site requirement** to the install guide: room ≤ ±0.5 °C/h and no direct HVAC jet on the cell; PGM-REQ adds it to SYS-013's note | PM (PGM-REQ, GTM-DOC) |
 | Q7 | UL 94 rating of the two-wall sheet unknown (F-03) | **Buy only a two-wall grade with a UL 94 file at 6 mm** (HB minimum, per R13); if none, use 4 mm solid PC on the top (+2.6 kg) or 3 mm ACM (FR core) | PM (SAF-HAZ) |
 | Q8 | Thermal margin 1.14 (arm + CTS) and noise margin 1.3 dB are thin | **Accept for design review**; both are measured at M3 (R08, R09). Fallbacks: a 100 mm PC downstand around the FFU opening (arm keeps ≥ 86 mm to the roof) to lower F_REC; a slower 140 mm fan | PM |
+| Q9 | The ELC-PWR wet-side e-stop box (pwr_params.ES2: x 0–40, y 490–550, deck + 300…370; merged PR #54) overlaps the wet-door jamb post (y 532–552) | **Move the box to y 470–530** (same size, head to −Y); FRM-ENC notches the left panel there and the box screws to the jamb post's front face | PM (ELC-PWR) |
+| Q10 | The ELC-PWR B18 heat detector (Ø85 at (125, 465)) sits inside the CUR canopy on top of its relief vent; the two do not fit together in the canopy (158 × 128 mm inside) | **Move B18 to (275, 485)**, 12.5 mm right of the canopy, still over the hotplate/rack area; arm clearance re-run in calc R | PM (ELC-PWR) |
+| Q11 | ELC-PWR feeds the FFU from a C13 mains outlet (XS2, 60 W) | **The FFU is 24 V DC** (DR-10, ADR-0017 ENC-5): 14 W nominal, 56 W peak on the control 24 V or a fused branch of PS1; XS2 becomes a spare or is dropped | PM (ELC-PWR) |
 
 ## 14. Allocations to other units
 | To | Allocation |
 |---|---|
 | FRM-BAS | band bolts replaced by the cage bolts (38 × M6 × 30); seam taped on top (10-2 (a)); deck-underside hole tape at assembly; skirt clips in the bottom slot of the perimeter rails |
 | WET-EXH | as built: sealing face x = 40, grille, Ø112, 2 × Ø22, cabinet opening, Ø52; FFU high during each WET hand-off |
-| ELC-PWR | AZM40 lock control and safety outputs into MAIN; unlock gated by K5 off and MAIN rails off (Q2); PE bonding point for the cage; 24 V for FFU (≤ 56 W peak), LEDs 9 W, sensors (power budget: FFU 60 W AC entry → 14–56 W DC) |
+| ELC-PWR | mounts for its parts: SF-13 B13 at (150, 330) and B18 at (275, 485) (Q10) on the roof underside; S2 e-stop box at x 0–40, y 470–530 (Q9) with the left-panel notch; FFU on 24 V, not the XS2 C13 outlet (Q11); PSENmlock mini lock control and safety outputs into MAIN; unlock gated by K5 off and MAIN rails off (Q2); PE bonding point for the cage; 24 V for FFU (≤ 56 W peak), LEDs 9 W, sensors (power budget: FFU 60 W AC entry → 14–56 W DC) |
 | ELC-IOB | FFU PWM ×2 + tacho ×2, LED PWM, I²C: SDP810, 3 × TMP117, SHT45; door state inputs (diagnostic) |
 | SW-ORC / SW-UI | Δp loop set point 3.5 Pa, FFU high during WET hand-offs, alarms (loop saturated, fan stop, T1/T2 ±0.5 °C), door unlock request |
 | PRS-MFR | T1/T2 clip points on the tray (Q5) |
@@ -292,8 +297,12 @@ body: top rails, FFU cross rails and filter, CUR canopy, guard locks, LED strips
 | 13.2 | released gases | wet zone extracted (WET-EXH); cell overpressure keeps the vent outward |
 
 ## 16. Sources
-* Schmersal AZM40: products.schmersal.com (AZM40Z-ST-1P2P: F_Zh 2000 N, Fmax 2600 N, reaction ≤ 100 ms, risk
-  time ≤ 200 ms, bistable); price $768.00, https://www.advantageelectricsupply.com/part/schmersal/azm40z-st-1p2p/2059901 (read 2026-12-14).
+* Pilz PSENmlock mini: https://www.pilz.com/en-INT/products/sensor-technology/safety-switches-with-guard-locking/psenmlock-mini-safety-locking-devices
+  (F_Zh 1950 N, F1max 3900 N, guard locking up to PL d Cat 3; an older leaflet gives 1500 N); price GBP 267.89 =
+  $340 and PSENcode about EUR 165 = $173 (pilz.com eshop listings, as in PGM-BOM PR #55, read 2026-12-14).
+* Schmersal AZM40 (alternative): products.schmersal.com (AZM40Z-ST-1P2P: F_Zh 2000 N, reaction ≤ 100 ms, risk
+  time ≤ 200 ms, bistable); $768.00, https://www.advantageelectricsupply.com/part/schmersal/azm40z-st-1p2p/2059901 (read 2026-12-14).
+* PGM-BOM per-unit cost allocations: PR #55 (`00-program/bom/calcs/allocations.py`, FRM-ENC $2,066, FRM-BAS lines).
 * Omron D4NL-2EFA-B power-to-unlock £197.30 (RS UK), D4NL2DFAB $270.60 (Master Electronics) (read 2026-12-14).
 * Sanyo Denki 9LG1224P1G001: 6.92 m³/min, 368.7 Pa (DigiKey); 9SG 120 × 38 24 V 64 dB (RS); 38.4 W (RS 9LG listing).
 * H13 305 × 305 × 69 mini-pleat: Interfilter and Ulpatek catalogues (size exists; Δp column UNVERIFIED).

@@ -248,8 +248,10 @@ sag = P_ffu * L_r ** 3 / (48 * E_AL * I2020)
 row("E4", f"FFU {sum(E.FFU_KG.values()):.2f} kg on two 2020 cross rails spanning {L_r:.0f} mm: sag {sag:.2f} mm (<= 1)",
     sag <= 1.0)
 F_arm = 70.0                          # N: arm push estimate (J2 effort 27 N m at ~0.4 m; ARM-INT 25 N pull without a lever)
-row("E5", f"guard-lock holding AZM40 F_Zh 2000 N vs EN ISO 14119 hinged guard 1000 N (factor 2.0) and vs arm push "
-    f"{F_arm:.0f} N (factor {2000 / F_arm:.0f})", 2000 >= 1000 and 2000 >= 2 * F_arm)
+F_ZH = 1950.0                         # N, Pilz PSENmlock mini holding force (pilz.com product page; an older leaflet: 1500)
+row("E5", f"guard-lock holding PSENmlock mini F_Zh {F_ZH:.0f} N vs EN ISO 14119 hinged guard 1000 N (factor "
+    f"{F_ZH / 1000:.2f}; {1500 / 1000:.1f} on the older 1500 N figure) and vs arm push {F_arm:.0f} N (factor "
+    f"{F_ZH / F_arm:.0f})", min(F_ZH, 1500.0) >= 1000 and F_ZH >= 2 * F_arm)
 m_door = 1.95 + 4.65 / 2 * E.TUBE_KG_M + 0.35 + 0.15
 row("E6", f"door mass {m_door:.2f} kg on 2 hinges 507 mm apart, 236 mm CoG offset: hinge pull-out "
     f"{m_door * 9.81 * 0.236 / 0.507:.0f} N per hinge (M5 in a rivnut: >= 1 kN)")
@@ -259,13 +261,14 @@ row("E7", f"band bolts: enclosure {sum(json.loads((HERE.parent / 'cad/enc_parts.
 
 # =====================================================================================================================
 print("\n## F. Safety-function timing (R15)")
-row("F1", "front doors (AZM40, guard locking): opening is possible only after SF-11 unlocks, which needs K5 'arm power "
-    "off' AND (rule adopted here, Q2) MAIN motion/heater rails off; the 200 ms AZM40 risk time then guards no running "
+row("F1", "front doors (PSENmlock mini, guard locking): opening is possible only after SF-11 unlocks, which needs K5 "
+    "'arm power off' AND (rule adopted here, Q2) MAIN motion/heater rails off; the switch risk time (UNVERIFIED; AZM40 "
+    "alternative 200 ms) then guards no running "
     "hazard. In development mode the arm stays powered at <= 250 mm/s under hold-to-run (ADR-0019)", True)
 row("F2", "wet-side door (coded sensor, no lock): SF-03 budget 30 ms switch + 50 relay + 1 + 15 = 96 ms <= 100 ms "
-    "needs the sensor risk time <= 30 ms (UNVERIFIED for RSS16 class; Q4 recommends a guard lock if not met)", None)
-row("F3", "guard-lock release: power-to-unlock (bistable AZM40 keeps its state on power loss: the door stays locked "
-    "after a power cut; auxiliary release with a tool on the switch)")
+    "needs the sensor risk time <= 30 ms (UNVERIFIED for PSENcode; Q4 recommends a guard lock if not met)", None)
+row("F3", "guard-lock release: the lock variant is chosen so that a power cut leaves a locked door locked (spring lock, "
+    "power to unlock, or bistable); auxiliary release with a tool on the switch (variant to confirm at order)")
 
 # =====================================================================================================================
 print("\n## G. Height and footprint (R07, SYS-001)")
@@ -300,7 +303,8 @@ for k, v in groups.items():
 mt = sum(groups.values())
 row("M2", f"FFU {groups['FFU']:.2f} kg <= 3.5 (ADR-0017 cap)", groups["FFU"] <= 3.5)
 row("M3", f"enclosure total {mt:.2f} kg vs R11 23.8 kg: over by {mt - E.MASS_CAP:.2f} kg -> the cell roll-up high "
-    f"160.0 -> {160.0 + mt - E.MASS_CAP:.1f} kg, still <= SYS-024 170 kg (finding P1, Q1)", mt <= E.MASS_CAP)
+    f"164.5 -> {164.5 + mt - E.MASS_CAP:.1f} kg (mass_rollup.md on main after ELC-PWR, PR #54), still <= SYS-024 "
+    f"170 kg, margin {170 - 164.5 - mt + E.MASS_CAP:.1f} kg (finding P1, Q1)", mt <= E.MASS_CAP)
 
 # =====================================================================================================================
 print("\n## K. Cost (R19)")
@@ -309,16 +313,21 @@ with open(HERE.parent / "bom.csv") as fh:
 tot_c = sum(float(r["qty"]) * float(r["unit_cost_usd"] or 0) for r in rows_)
 locks = sum(float(r["qty"]) * float(r["unit_cost_usd"]) for r in rows_ if r["part_id"] in ("FRM-ENC-C07", "FRM-ENC-C08"))
 row("K1", f"FRM-ENC BOM {tot_c:,.0f} USD ({len(rows_)} lines; safety switches {locks:,.0f} = {locks / tot_c * 100:.0f} %)")
-BAS = (650.0, 1000.0)   # ESTIMATE: FRM-BAS has no prices (bom.csv empty): 2 deck plates 2 x $180-260, 4040 9.4 m x
-#                         $10-14, 76 P07 brackets x $2-3, feet 4 x $15, hardware $60-90, grommets, cover
-row("K2", f"FRM-BAS estimate {BAS[0]:.0f}-{BAS[1]:.0f} USD (no quotes yet; ESTIMATE in this file)")
-lo, hi = tot_c + BAS[0], tot_c + BAS[1]
-row("K3", f"frame + enclosure {lo:,.0f}-{hi:,.0f} USD vs plan.md 9 allocation {E.COST_ALLOC[0]:.0f}-{E.COST_ALLOC[1]:.0f}: "
-    f"overrun {lo - E.COST_ALLOC[1]:,.0f}-{hi - E.COST_ALLOC[0]:,.0f} USD -> OVERRUN flagged to the owner (Q3; R19 asks to "
-    "state and flag, which this does)")
-alt = tot_c - 2 * 768.0 + 2 * (271.0 + 140.0)
-row("K4", f"with Omron D4NL power-to-unlock locks + coded sensors on the front doors instead of AZM40: FRM-ENC "
-    f"{alt:,.0f} USD; frame + enclosure {alt + BAS[0]:,.0f}-{alt + BAS[1]:,.0f}")
+ALLOC_55 = 2066.0   # PGM-BOM per-unit allocation for FRM-ENC (PR #55, MCORE-62, open; 00-program/bom/calcs/allocations.py)
+row("K2", f"vs the FRM-ENC unit allocation {ALLOC_55:,.0f} USD (PR #55, open): {tot_c - ALLOC_55:+,.0f} USD",
+    tot_c <= ALLOC_55)
+BAS = 1563.0        # FRM-BAS as priced by PR #55: 4040 7.48 m x $58.74 + decks 2 x $300 + 76 brackets x $4 + sheet $50 +
+#                     hardware $90 + feet/shims/mounts $80 (listing prices and assumptions; no FRM-BAS quote yet)
+lo = tot_c + BAS
+row("K3", f"frame + enclosure {lo:,.0f} USD (FRM-BAS {BAS:,.0f} as priced in PR #55) vs plan.md 9 allocation "
+    f"{E.COST_ALLOC[0]:.0f}-{E.COST_ALLOC[1]:.0f}: overrun {lo - E.COST_ALLOC[1]:,.0f}-{lo - E.COST_ALLOC[0]:,.0f} USD -> "
+    "OVERRUN of the plan line flagged to the owner (Q3; R19 asks to state and flag, which this does); FRM-BAS is "
+    f"{BAS / lo * 100:.0f} % of it")
+alt = tot_c - 2 * 340.0 + 2 * 768.0
+row("K4", f"with Schmersal AZM40 (PL e, $768) instead of PSENmlock mini: FRM-ENC {alt:,.0f} USD "
+    f"({alt - ALLOC_55:+,.0f} vs the allocation)")
+row("K5", "the PR #55 allocation assumed a bought 2x2 ft FFU ($630); the own-build 305 x 305 FFU (C10, C11, P07, C15, "
+    "C20) is $280 and 2.4 kg (ADR-0017 cap 3.5)")
 
 # =====================================================================================================================
 print("\n## L. Light (R01 DR-11, R05)")

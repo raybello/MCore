@@ -98,7 +98,9 @@ rail("cage_back_rail_mid", C1, 630.0, YB0, YB1, E.BACK_RAIL_Z, E.BACK_RAIL_Z + 2
 po = E.PANEL_OUT
 zp0, zp1 = Z0, zt1                         # side/back panels from the deck top to the roof-rail top
 # left wall: front part (y 4-542) twin-wall full height; wet column: lower solid, door, upper twin above the collar
-twin("panel_left_front_twin", box(po, po + 6, po, 542.0, zp0, zp1), (542 - po) * (zp1 - zp0) / 1e6)
+es = E.ES2
+lf = box(po, po + 6, po, 542.0, zp0, zp1).cut(box(0, 20, es["y0"] - 2, es["y1"] + 2, Z0 + es["z0"] - 2, Z0 + es["z1"] + 2))
+twin("panel_left_front_twin", lf, ((542 - po) * (zp1 - zp0) - (es["y1"] - es["y0"] + 4) * (es["z1"] - es["z0"] + 4)) / 1e6)
 lower = box(po, po + E.T_SOLID, 542.0, 818.0, Z0, Z0 + 155.0)
 lower = lower.cut(cyl("x", (E.SPIGOT["y"], Z0 + E.SPIGOT["z"]), 0, 20, E.SPIGOT["d"]))
 for b in E.BULKHEADS:
@@ -151,12 +153,12 @@ for s, (xa, xb) in {"L": (C1, E.DOOR_SPLIT_X - 10.0), "R": (E.DOOR_SPLIT_X + 10.
     hxh = x1 - 40 if s == "L" else x0 + 20
     add(f"door_{s}_handle", box(hxh, hxh + 20, 0.5, fo, Z0 + 380, Z0 + 500), "printed PETG handle", 0.04)
     sx0, sx1 = E.SW_X[s]
-    add(f"guard_lock_{s}_AZM40", box(sx0, sx1, E.Y_IN0, E.Y_IN0 + E.AZM40["d"], *E.SW_Z),
-        "Schmersal AZM40 (catalogue ~0.35 kg incl. actuator, UNVERIFIED)", 0.35)
+    add(f"guard_lock_{s}_PSENmlock", box(sx0, sx1, E.Y_IN0, E.Y_IN0 + E.GUARD_LOCK["d"], *E.SW_Z),
+        "Pilz PSENmlock mini + actuator (~0.35 kg, UNVERIFIED)", 0.35)
 # wet door hinges/switch (outside, on the left wall)
 for k, zc in enumerate((Z0 + 200, Z0 + 370)):
     add(f"wet_door_hinge_{k + 1}", box(0.5, po, 818.0, 838.0, zc - 20, zc + 20), "zinc hinge", 0.03)
-add("wet_door_switch_RSS16", box(0.5, po, 515.0, 545.0, Z0 + 260, Z0 + 330), "Schmersal RSS16 class (UNVERIFIED)", 0.10)
+add("wet_door_switch_PSENcode", box(0.5, po, 515.0, 545.0, Z0 + 260, Z0 + 330), "Pilz PSENcode class (UNVERIFIED)", 0.10)
 add("wet_door_handle", box(0.5, po, 560.0, 575.0, Z0 + 240, Z0 + 340), "printed PETG handle", 0.03)
 
 # ---------------------------------------------------------------- FFU (filter in the roof opening, plenum + fans above)

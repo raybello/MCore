@@ -3,7 +3,7 @@ FRM-ENC CAD: 75 parts; bounding box x 0.5-996.0, y 0.5-846.0, z 3.0-1082.0 (benc
   top 1082.0; with the feet fully up 1092.0 <= 1100 (margin 8.0 mm)
   height stack: deck 186.18 | bottom rail 189.18-209.18 | top rail 960-980 | roof panel 980-986 | filter 960-1029 | plenum to 1079 | guard to 1082
   inner faces x 30 / 970, y 30 / 820; roof inner 980 (793.8 above the deck)
-  mass from the part table: 25.90 kg (calcs M)
+  mass from the part table: 25.89 kg (calcs M)
   cage_bot_front                   x    10.0-  990.0 y    10.0-   30.0 z   189.2-  209.2  0.490 kg
   cage_bot_back                    x    10.0-  990.0 y   820.0-  840.0 z   189.2-  209.2  0.490 kg
   cage_bot_left                    x    10.0-   30.0 y    30.0-  820.0 z   189.2-  209.2  0.395 kg
@@ -27,7 +27,7 @@ FRM-ENC CAD: 75 parts; bounding box x 0.5-996.0, y 0.5-846.0, z 3.0-1082.0 (benc
   cage_wet_rail_low                x    10.0-   30.0 y   552.0-  808.0 z   331.2-  351.2  0.128 kg
   cage_wet_rail_top                x    10.0-   30.0 y   552.0-  808.0 z   586.2-  606.2  0.128 kg
   cage_back_rail_mid               x    30.0-  630.0 y   820.0-  840.0 z   486.2-  506.2  0.300 kg
-  panel_left_front_twin            x     4.0-   10.0 y     4.0-  542.0 z   186.2-  980.0  0.555 kg
+  panel_left_front_twin            x     4.0-   10.0 y     4.0-  542.0 z   186.2-  980.0  0.549 kg
   panel_wet_lower_solid            x     4.0-    8.5 y   542.0-  818.0 z   186.2-  341.2  0.174 kg
   wet_door_pc                      x     4.0-    8.5 y   542.0-  818.0 z   341.2-  596.2  0.186 kg
   wet_door_grille_pad_holder       x     8.5-   16.5 y   572.0-  788.0 z   378.2-  574.2  0.200 kg
@@ -47,7 +47,7 @@ FRM-ENC CAD: 75 parts; bounding box x 0.5-996.0, y 0.5-846.0, z 3.0-1082.0 (benc
   door_L_hinge_1                   x    12.0-   32.0 y     0.5-    5.5 z   301.2-  361.2  0.050 kg
   door_L_hinge_2                   x    12.0-   32.0 y     0.5-    5.5 z   808.0-  868.0  0.050 kg
   door_L_handle                    x   448.0-  468.0 y     0.5-    5.5 z   566.2-  686.2  0.040 kg
-  guard_lock_L_AZM40               x   365.0-  484.5 y    30.0-   50.0 z   920.0-  960.0  0.350 kg
+  guard_lock_L_PSENmlock           x   365.0-  484.5 y    30.0-   50.0 z   920.0-  960.0  0.350 kg
   door_R_frame_bottom              x   512.0-  968.0 y    10.0-   30.0 z   211.2-  231.2  0.137 kg
   door_R_frame_top                 x   512.0-  968.0 y    10.0-   30.0 z   938.0-  958.0  0.137 kg
   door_R_frame_hinge               x   512.0-  532.0 y    10.0-   30.0 z   231.2-  938.0  0.212 kg
@@ -56,10 +56,10 @@ FRM-ENC CAD: 75 parts; bounding box x 0.5-996.0, y 0.5-846.0, z 3.0-1082.0 (benc
   door_R_hinge_1                   x   968.0-  988.0 y     0.5-    5.5 z   301.2-  361.2  0.050 kg
   door_R_hinge_2                   x   968.0-  988.0 y     0.5-    5.5 z   808.0-  868.0  0.050 kg
   door_R_handle                    x   532.0-  552.0 y     0.5-    5.5 z   566.2-  686.2  0.040 kg
-  guard_lock_R_AZM40               x   515.5-  635.0 y    30.0-   50.0 z   920.0-  960.0  0.350 kg
+  guard_lock_R_PSENmlock           x   515.5-  635.0 y    30.0-   50.0 z   920.0-  960.0  0.350 kg
   wet_door_hinge_1                 x     0.5-    4.0 y   818.0-  838.0 z   366.2-  406.2  0.030 kg
   wet_door_hinge_2                 x     0.5-    4.0 y   818.0-  838.0 z   536.2-  576.2  0.030 kg
-  wet_door_switch_RSS16            x     0.5-    4.0 y   515.0-  545.0 z   446.2-  516.2  0.100 kg
+  wet_door_switch_PSENcode         x     0.5-    4.0 y   515.0-  545.0 z   446.2-  516.2  0.100 kg
   wet_door_handle                  x     0.5-    4.0 y   560.0-  575.0 z   426.2-  526.2  0.030 kg
   ffu_filter_H13                   x   637.5-  942.5 y   422.5-  727.5 z   960.0- 1029.0  1.200 kg
   ffu_plenum_5052                  x   627.5-  952.5 y   412.5-  737.5 z  1029.0- 1079.0  0.397 kg

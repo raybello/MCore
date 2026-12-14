@@ -59,14 +59,14 @@
   E2     8.2.1 static 30 N at the door centre: 4.0 mm deflection, local stress 4.5 MPa vs PC yield 62 MPa (factor 13.7); the door frame keeps the gap closed  PASS
   E3     two-wall side panel, 30 N push mid-span (790 mm): ~17 mm local (skins only, ASSUMPTION) -> the 8.2.1 test passes only as 'no hazard exposed': walls are not guards against the arm (the arm stays >= 30 mm inside, calc R); finding P3
   E4     FFU 2.80 kg on two 2020 cross rails spanning 790 mm: sag 0.29 mm (<= 1)  PASS
-  E5     guard-lock holding AZM40 F_Zh 2000 N vs EN ISO 14119 hinged guard 1000 N (factor 2.0) and vs arm push 70 N (factor 29)  PASS
+  E5     guard-lock holding PSENmlock mini F_Zh 1950 N vs EN ISO 14119 hinged guard 1000 N (factor 1.95; 1.5 on the older 1500 N figure) and vs arm push 70 N (factor 28)  PASS
   E6     door mass 3.15 kg on 2 hinges 507 mm apart, 236 mm CoG offset: hinge pull-out 14 N per hinge (M5 in a rivnut: >= 1 kN)
   E7     band bolts: enclosure 25.9 kg on 38 M6 (FRM-BAS C4b books it on the perimeter); tip-over of the cage on a 100 N push at the top is resisted by the panels as shear walls and the 38 bolts (each M6 A2 preload ~5 kN)
 
 ## F. Safety-function timing (R15)
-  F1     front doors (AZM40, guard locking): opening is possible only after SF-11 unlocks, which needs K5 'arm power off' AND (rule adopted here, Q2) MAIN motion/heater rails off; the 200 ms AZM40 risk time then guards no running hazard. In development mode the arm stays powered at <= 250 mm/s under hold-to-run (ADR-0019)  PASS
-  F2     wet-side door (coded sensor, no lock): SF-03 budget 30 ms switch + 50 relay + 1 + 15 = 96 ms <= 100 ms needs the sensor risk time <= 30 ms (UNVERIFIED for RSS16 class; Q4 recommends a guard lock if not met)
-  F3     guard-lock release: power-to-unlock (bistable AZM40 keeps its state on power loss: the door stays locked after a power cut; auxiliary release with a tool on the switch)
+  F1     front doors (PSENmlock mini, guard locking): opening is possible only after SF-11 unlocks, which needs K5 'arm power off' AND (rule adopted here, Q2) MAIN motion/heater rails off; the switch risk time (UNVERIFIED; AZM40 alternative 200 ms) then guards no running hazard. In development mode the arm stays powered at <= 250 mm/s under hold-to-run (ADR-0019)  PASS
+  F2     wet-side door (coded sensor, no lock): SF-03 budget 30 ms switch + 50 relay + 1 + 15 = 96 ms <= 100 ms needs the sensor risk time <= 30 ms (UNVERIFIED for PSENcode; Q4 recommends a guard lock if not met)
+  F3     guard-lock release: the lock variant is chosen so that a power cut leaves a locked door locked (spring lock, power to unlock, or bistable); auxiliary release with a tool on the switch (variant to confirm at order)
 
 ## G. Height and footprint (R07, SYS-001)
   G1     FFU top 1082 mm; feet fully up +10 -> 1092 <= 1100 (margin 8 mm)  PASS
@@ -80,17 +80,18 @@
   M1     FFU                                            2.37 kg (roll-up 3.50)
   M1     hardware, switches, lights, sensors, canopy    4.09 kg (roll-up 2.00)
   M2     FFU 2.37 kg <= 3.5 (ADR-0017 cap)  PASS
-  M3     enclosure total 25.90 kg vs R11 23.8 kg: over by 2.10 kg -> the cell roll-up high 160.0 -> 162.1 kg, still <= SYS-024 170 kg (finding P1, Q1)  FAIL
+  M3     enclosure total 25.89 kg vs R11 23.8 kg: over by 2.09 kg -> the cell roll-up high 164.5 -> 166.6 kg (mass_rollup.md on main after ELC-PWR, PR #54), still <= SYS-024 170 kg, margin 3.4 kg (finding P1, Q1)  FAIL
 
 ## K. Cost (R19)
-  K1     FRM-ENC BOM 2,856 USD (30 lines; safety switches 1,676 = 59 %)
-  K2     FRM-BAS estimate 650-1000 USD (no quotes yet; ESTIMATE in this file)
-  K3     frame + enclosure 3,506-3,856 USD vs plan.md 9 allocation 900-1600: overrun 1,906-2,956 USD -> OVERRUN flagged to the owner (Q3; R19 asks to state and flag, which this does)
-  K4     with Omron D4NL power-to-unlock locks + coded sensors on the front doors instead of AZM40: FRM-ENC 2,142 USD; frame + enclosure 2,792-3,142
+  K1     FRM-ENC BOM 2,033 USD (30 lines; safety switches 853 = 42 %)
+  K2     vs the FRM-ENC unit allocation 2,066 USD (PR #55, open): -33 USD  PASS
+  K3     frame + enclosure 3,596 USD (FRM-BAS 1,563 as priced in PR #55) vs plan.md 9 allocation 900-1600: overrun 1,996-2,696 USD -> OVERRUN of the plan line flagged to the owner (Q3; R19 asks to state and flag, which this does); FRM-BAS is 43 % of it
+  K4     with Schmersal AZM40 (PL e, $768) instead of PSENmlock mini: FRM-ENC 2,889 USD (+823 vs the allocation)
+  K5     the PR #55 allocation assumed a bought 2x2 ft FFU ($630); the own-build 305 x 305 FFU (C10, C11, P07, C15, C20) is $280 and 2.4 kg (ADR-0017 cap 3.5)
 
 ## L. Light (R01 DR-11, R05)
-  L1     amber film on every panel that passes room light: 3.54 m2 (bom C12: 5 m2 incl. 20 % waste)  PASS
+  L1     amber film on every panel that passes room light: 3.53 m2 (bom C12: 5 m2 incl. 20 % waste)  PASS
   L2     amber LEDs 2 x 0.94 m x 4.8 W/m = 9.0 W at 24 V, PWM-dimmed by ELC-IOB
 
 ## Summary
-  checks: 32 pass, 1 fail (M3)
+  checks: 33 pass, 1 fail (M3)

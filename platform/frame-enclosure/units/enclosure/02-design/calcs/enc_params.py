@@ -89,9 +89,19 @@ VENT_D = 100.0             # roof relief vent Ø100 with a gravity backdraft fla
 VENT_FLAP_OPEN_PA = 0.5    # ASSUMPTION: light PP flap starts to open at ~0.5 Pa (to verify in 05)
 
 # ------------------------------------------------------------------ door switches (R02, R15)
-AZM40 = dict(l=119.5, w=40.0, d=20.0)   # Schmersal AZM40 body (catalogue), mounted on the header inner face
+GUARD_LOCK = dict(l=119.5, w=40.0, d=20.0)   # envelope for the Pilz PSENmlock mini body on the header inner face
+#   (ALLOCATION; PSENmlock mini dimensions UNVERIFIED, the AZM40 alternative is 119.5 x 40 x 20)
+AZM40 = GUARD_LOCK
 SW_X = {"L": (365.0, 365.0 + 119.5), "R": (FOOT_X - 365.0 - 119.5, FOOT_X - 365.0)}
 SW_Z = (Z_TOP0 - 40.0, Z_TOP0)
+
+# ------------------------------------------------------------------ ELC-PWR parts mounted by FRM-ENC (ELC-PWR design, PR #54)
+# wet-side e-stop box S2: ELC-PWR pwr_params.ES2 x 0-40, y 490-550, deck + 300...370; proposed here y 470-530 so it
+# clears the wet-door jamb post (y 532-552) (question Q9); the left panel gets a notch for it
+ES2 = dict(x0=0.0, x1=40.0, y0=470.0, y1=530.0, z0=300.0, z1=370.0)    # deck-relative z
+# SF-13 detectors under the roof (ELC-PWR pwr_params.DET / DET2): B13 smoke Ø110 x 55 at (150, 330); B18 heat Ø85 x 45
+# at (125, 465) sits inside the CUR canopy over the relief vent -> proposed (275, 485), 12.5 mm right of the canopy (Q10)
+DETS = {"B13 smoke": dict(cx=150.0, cy=330.0, d=110.0, h=55.0), "B18 heat": dict(cx=275.0, cy=485.0, d=85.0, h=45.0)}
 
 # ------------------------------------------------------------------ sensors and lights (R04, R05)
 SENSORS = {   # name: (x, y, z bench, size) small boxes; TMP117 / SHT45 boards in printed clips

@@ -80,6 +80,11 @@ def enc_boxes(hood_bottom_deck=E.HOOD_Z_BOTTOM_DECK, fp=None):
     for n in ("T1_PRS_left", "T2_PRS_right"):
         x, y, z = E.SENSORS[n]
         b.append(B(f"ENC sensor {n}", x - 8, x + 8, y - 12, y + 12, z - 4, z + 4))
+    for n, d in E.DETS.items():
+        b.append(B(f"ENC (ELC-PWR) SF-13 {n}", d["cx"] - d["d"] / 2, d["cx"] + d["d"] / 2, d["cy"] - d["d"] / 2,
+                   d["cy"] + d["d"] / 2, zt1 - d["h"], zt1))
+    es = E.ES2
+    b.append(B("ENC (ELC-PWR) S2 e-stop box", es["x0"], es["x1"], es["y0"], es["y1"], Z0 + es["z0"], Z0 + es["z1"]))
     b.append(B("ENC wet sealing frame", E.SEAL_FACE_X - E.SEAL_T, E.SEAL_FACE_X, E.WET_Y0 - 20, E.WET_Y1 + 20,
                Z0, Z0 + 420))
     return b

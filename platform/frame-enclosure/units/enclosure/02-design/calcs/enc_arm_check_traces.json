@@ -60,26 +60,26 @@
   "score": 0.569
  },
  "RCK slot 3": {
-  "enc_min": 152.7,
-  "body": "ENC FFU cross rail L",
+  "enc_min": 132.5,
+  "body": "ENC (ELC-PWR) SF-13 B18 heat",
   "wall": 120.3,
   "score": 0.06
  },
  "RCK slot 4": {
-  "enc_min": 174.0,
-  "body": "ENC FFU cross rail L",
+  "enc_min": 141.2,
+  "body": "ENC (ELC-PWR) SF-13 B18 heat",
   "wall": 101.0,
   "score": 0.492
  },
  "RCK slot 5": {
-  "enc_min": 141.5,
-  "body": "ENC CUR hood",
+  "enc_min": 128.9,
+  "body": "ENC (ELC-PWR) SF-13 B18 heat",
   "wall": 110.0,
   "score": 0.514
  },
  "RCK slot 6": {
-  "enc_min": 144.6,
-  "body": "ENC CUR hood",
+  "enc_min": 111.6,
+  "body": "ENC (ELC-PWR) SF-13 B18 heat",
   "wall": 120.7,
   "score": 0.046
  },

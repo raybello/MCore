@@ -24,14 +24,14 @@ the owner with this review.
 | Thermal (R08) | worst side-to-side 0.78 K / 10 min ≤ 0.89 (margin 1.14) |
 | Noise (R09) | 58.7 dBA allocation ≤ 60 (margin 1.3 dB); pump ≤ 59 dBA at source |
 | Fragments (R12) | factor 3.2 (CTS 6000 rpm half wafer 2.37 J vs 7.7 J) |
-| Mass | 25.90 kg vs 23.8 allocation (+2.10); FFU 2.37 ≤ 3.5 |
-| Cost | FRM-ENC $2,856 (AZM40 pair $1,536); frame + enclosure $3.5–3.9k vs plan $0.9–1.6k |
+| Mass | 25.89 kg vs 23.8 allocation (+2.09); FFU 2.37 ≤ 3.5; cell high 166.6 ≤ 170 |
+| Cost | FRM-ENC $2,033 vs its $2,066 allocation (PR #55); frame + enclosure $3,596 vs the plan §9 line $0.9–1.6k |
 
 ## Findings (agent pre-review)
 | # | Finding | Severity | Resolution | Commit |
 |---|---|---|---|---|
-| P1 | Mass 25.9 kg exceeds the 23.8 kg roll-up allocation (R11): cage 9.6 vs 8.4, hardware/locks/canopy 4.1 vs 2.0. SYS-024 still met (cell high 162.1 ≤ 170) | major | Q1 to the PM: raise the allocation to 26.0 kg (recommended) or cut (4 mm cut-to-size PC −0.6, drop back-lower solid −0.7, partial skirt −0.4) | open |
-| P2 | Cost overrun $1.9–3.0k on the shared frame + enclosure line; 54 % of FRM-ENC is the two AZM40 | major (cost) | Q3 to the owner ([YOU] item); alternative D4NL + coded sensors −$714 | open |
+| P1 | Mass 25.9 kg exceeds the 23.8 kg roll-up allocation (R11): cage 9.6 vs 8.4, hardware/locks/canopy 4.1 vs 2.0. SYS-024 still met (cell high 164.5 → 166.6 ≤ 170, margin 3.4 kg) | major | Q1 to the PM: raise the allocation to 26.0 kg (recommended) or cut (4 mm cut-to-size PC −0.6, drop back-lower solid −0.7, partial skirt −0.4) | open |
+| P2 | Frame + enclosure $3,596 overruns the plan §9 line ($0.9–1.6k) by $2.0–2.7k; FRM-ENC alone is within its PR #55 allocation ($2,033 vs $2,066) | major (cost) | Q3 to the owner ([YOU] item MCORE-170); guard locks moved from AZM40 ($768) to PSENmlock mini ($340), saving $856 | open |
 | P3 | Two-wall walls deflect ≈ 17 mm under the 61010-1 8.2.1 30 N push: they are no mechanical guard | minor | accepted by design: they guard no hazard (arm ≥ 48 mm inside, calc R; doors are solid PC); SAF-HAZ to confirm the reading in the compliance path | open |
 | P4 | A full-height thermal wall at x 620 is impossible (arm crosses z 223–674, y 197–498); R08 met by canopy + vent + FFU position with a thin margin | minor | design §6; Q8 accepts and measures at M3; fallback downstand around the FFU | open |
 | P5 | HDPE wet sealing frame is 10 mm from the CUR housing back-left corner | minor | CUR-HOT to confirm its outer skin ≤ 60 °C there, else a 5052 heat shield strip on the frame | open |
@@ -39,10 +39,12 @@ the owner with this review.
 | P7 | Two-wall UL 94 rating not found (F-03) | minor | Q7: buy only a grade with a UL 94 file; fallback solid PC roof or FR-core ACM | open |
 | P8 | Band-bolt head fit in the 2020 slot cavity unverified (Ø10.5 in ≈ 11 mm) | minor | check on the chosen profile at order; fallback cast foot plates (+0.4 kg) | open |
 | P9 | SYS-013 depends on the room temperature (FFU passes it through) | minor | Q6: site requirement in the install guide via PGM-REQ | open |
+| P11 | PSENmlock mini dimensions, lock principle (power-to-unlock or bistable), auxiliary release and risk time not confirmed | minor | confirm from the Pilz data sheet at order; envelope 119.5 × 40 × 20 kept in the arm check (49 mm margin) | open |
 | P10 | ICD-10 needs the as-designed values (inner faces, roof 793.8, sealing face at x 40, tape, skirt, canopy) | minor | follow-up PGM-REQ PR ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)); the ARM-INT allocation is replaced by the measured faces | open |
+| P12 | ELC-PWR (merged after this branch started) puts its S2 e-stop box into the wet-door jamb post and its B18 heat detector into the CUR canopy over the relief vent | major | Q9 (box to y 470–530) and Q10 (B18 to (275, 485)); both in calc R; Q11: FFU is 24 V, not on the XS2 C13 outlet | open |
 
 ## Questions for the reviewer
-Q1–Q8 in `02-design/design.md` §13, each with a recommendation. Q3 (cost) is the owner's; the rest are the Project
+Q1–Q11 in `02-design/design.md` §13, each with a recommendation. Q3 (cost) is the owner's; the rest are the Project
 Manager's.
 
 ## Decisions
