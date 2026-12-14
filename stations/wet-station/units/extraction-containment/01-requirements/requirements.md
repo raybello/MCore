@@ -35,6 +35,7 @@ extracted containment under the deck.
 | WET-EXH-R13 | Leak detection | leak sensors detect water, acids and the solvents (acetone, IPA; conductivity-based sensing is not allowed); ≤ 10 ml in a compartment trips WET PERMIT within ≤ 1 s (SAF-HAZ SF-06); 2 safety channels (sub-enclosure, cabinet) wired fail-safe | T |
 | WET-EXH-R14 | Materials | every wetted or vapour-exposed part in HDPE, PP, PVDF, PTFE, PEEK or 316 SS (DR-05); fasteners A2 (DR-09) outside the liquid path | I |
 | WET-EXH-R15 | Mass, power, noise | in-cell mass ≤ 7 kg (ADR-0017 design-to-mass cap); no AC load on the cell inlet; extraction noise at the cell ≤ 45 dBA at 1 m (allocation inside SYS-023 / FRM-ENC-R09) | I, A, T |
+| WET-EXH-R17 | Aqueous stream | DI water supply and aqueous rinse waste are stored **outside the cell** in a bench-side PP tray next to the wet-side panel, ≥ 110 % of their volume, connected through a bulkhead in the wet-side panel; rinse waste level-sensed (full inhibits rinse) (Project Manager decision 2026-12-14, Q2) | I, T |
 | WET-EXH-R16 | Shutter | the arm access opening is closed by a shutter during every wet process step and opened only for a hand-off (≤ 20 s); position sensed open and closed; closing force ≤ 50 N; shutter and actuator outside the vapour space | T |
 
 ### Notes and clarifications (do not change the targets above)
@@ -47,11 +48,11 @@ extracted containment under the deck.
   motor sits outside the fan scroll, so only the impeller and housing see exhaust air. ≥ 120 m³/h is the total flow at
   the cell spigot (sub-enclosure plus cabinet branch), measured with a hot-wire anemometer traverse in the duct at the
   M3 commissioning, filter clean and filter at end of life.
-* **R03** — "All liquid stored in the cell" is the SAF-HAZ inventory (calc 1–2). The CTS resist syringe and EBR
+* **R03** — "All liquid stored in the cell" is the SAF-HAZ inventory (calc 1–2) less the aqueous stream, which R17 keeps outside the cell (PM decision Q2): 2480 ml including the CTS resist and EBR. The CTS resist syringe and EBR
   (80 ml) are held by CTS-SPN at the coat station; WET-EXH counts them in the total. "PP tray": the trays are one-piece
   moulded PP (no seams); the sub-enclosure and cabinet are HDPE (same DR-05 class). The two leak sensors are two
   safety channels (R13), each with one or more sensing points.
-* **R04** — Three hazardous waste streams plus the aqueous rinse stream (see open question Q2). Level sensing: one
+* **R04** — Three hazardous waste streams in the cell; the aqueous rinse stream is outside the cell (R17, PM decision Q2). Level sensing: one
   float switch per hazardous waste bottle, "full" at ≤ 85 % of the bottle volume, to an ELC-IOB input (SF-07, dispense
   on that stream inhibited). Labels: GHS label per SDS on every bottle (SAF-HAZ-R11) and a coloured cap per stream.
 * **R05** — "Sized for ≥ the extraction flow": the grille passes the full extraction flow with a filter at end of life
@@ -76,5 +77,5 @@ extracted containment under the deck.
 | SW-ORC ([MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/)) | shutter sequence, FFU high during hand-off, daily airflow proof test, no dispense with the shutter open | ICD-06 |
 
 ## Open questions
-Recorded with recommendations in `02-design/design.md` section 12 and in the PR (Q1–Q6). None blocks the
-requirements gate.
+Recorded in `02-design/design.md` section 12 and in the PR (Q1–Q6). Q1, Q2, Q4, Q5, Q6 decided by the Project Manager
+on 2026-12-14 (`03-review/review.md`); Q3 (fan cost) is with the owner.

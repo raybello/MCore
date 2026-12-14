@@ -109,9 +109,9 @@ G1 drawer SOL :   900 ml in 3 bottles (56 x 56, 56 x 56, 70 x 70 mm, 95 high, le
 G2 drawers side by side: 229 mm incl. 2.5 mm tray walls and 3 mm clearance vs cabinet inner 238.6 -> FITS; inner height 118.6 vs bottle 95 + drawer floor 2.5 + cap fitting 20 = 117.5 -> FITS
 G3 floor tray (sub-enclosure) 172 x 240 x 60, minus a 160 mm bowl stand: 1066 ml >= 1.1 x 250 ml (one supply bottle pumped into the sub-enclosure by a burst line before WET PERMIT vents the pot) = 275 ml -> MET
 G4 total WET-EXH capacity 3767 ml vs 110 % of all liquid in the cell:
-    with the aqueous stream inside the cell (4480 ml incl. CTS 80): >= 4928 ml -> FAIL, but no segregated AQ compartment fits (G5)
-    with the aqueous stream outside the cell (Q2): 2480 ml -> >= 2728 ml -> MET (152 %)
-G5 an AQ drawer (DI 1 L + rinse waste 1 L) would need 48.7k mm2 = 174 mm of cabinet width more; the cabinet is full (229/239 mm) and the sub-enclosure floor holds the bowl -> recommendation Q2: DI supply and rinse waste outside the cell in a bench-side PP tray
+    rejected option, aqueous stream inside the cell (4480 ml incl. CTS 80): >= 4928 ml -> FAIL, but no segregated AQ compartment fits (G5)
+    with the aqueous stream outside the cell (R17, PM decision Q2): 2480 ml -> >= 2728 ml -> MET (152 %)
+G5 an AQ drawer (DI 1 L + rinse waste 1 L) would need 48.7k mm2 = 174 mm of cabinet width more; the cabinet is full (229/239 mm) and the sub-enclosure floor holds the bowl -> PM decision Q2 / R17: DI supply and rinse waste outside the cell in a bench-side PP tray >= 2200 ml (110 % of 2000 ml; 2 x 2 L bottles -> >= 4400 ml)
 
 ## I. Strength and stiffness (HDPE creep modulus, Roark table 11.4 case 1a, simply supported, nu 0.3)
 I1 arm-side wall  t 6.35 256 x 400,   23.9 Pa (operating max              ): deflection  0.04 mm, stress 0.020 MPa (allow 6.0 MPa)

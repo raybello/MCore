@@ -411,15 +411,16 @@ p(f"G3 floor tray (sub-enclosure) {P.UP_TRAY['x1']-P.UP_TRAY['x0']:.0f} x {P.UP_
 aq = sum(P.INV["AQ"]["supply"] + P.INV["AQ"]["waste"])
 all_liq = tot_in_cell + aq + P.CTS_LIQUID_ML
 p(f"G4 total WET-EXH capacity {tot_cap:.0f} ml vs 110 % of all liquid in the cell:")
-p(f"    with the aqueous stream inside the cell ({all_liq:.0f} ml incl. CTS {P.CTS_LIQUID_ML}): >= {1.1*all_liq:.0f} ml -> "
+p(f"    rejected option, aqueous stream inside the cell ({all_liq:.0f} ml incl. CTS {P.CTS_LIQUID_ML}): >= {1.1*all_liq:.0f} ml -> "
   f"{'MET by total volume' if tot_cap >= 1.1*all_liq else 'FAIL'}, but no segregated AQ compartment fits (G5)")
 in_cell_q = tot_in_cell + P.CTS_LIQUID_ML
-p(f"    with the aqueous stream outside the cell (Q2): {in_cell_q:.0f} ml -> >= {1.1*in_cell_q:.0f} ml -> "
+p(f"    with the aqueous stream outside the cell (R17, PM decision Q2): {in_cell_q:.0f} ml -> >= {1.1*in_cell_q:.0f} ml -> "
   f"{'MET' if tot_cap >= 1.1*in_cell_q else 'FAIL'} ({tot_cap/in_cell_q*100:.0f} %)")
 a_aq_need = 1.1 * aq * 1000 / P.DRAWER_WALL_H + 2 * 1000 * 1000 / (P.BOTTLE_H_MAX * 0.85)
 p(f"G5 an AQ drawer (DI 1 L + rinse waste 1 L) would need {a_aq_need/1e3:.1f}k mm2 = {a_aq_need/P.DRAWER_L:.0f} mm of "
   f"cabinet width more; the cabinet is full ({widths:.0f}/{cab_in[1]:.0f} mm) and the sub-enclosure floor holds the bowl "
-  f"-> recommendation Q2: DI supply and rinse waste outside the cell in a bench-side PP tray")
+  f"-> PM decision Q2 / R17: DI supply and rinse waste outside the cell in a bench-side PP tray "
+  f">= {1.1*aq:.0f} ml (110 % of {aq} ml; 2 x 2 L bottles -> >= 4400 ml)")
 
 # ------------------------------------------------------------------ I. strength
 h("I. Strength and stiffness (HDPE creep modulus, Roark table 11.4 case 1a, simply supported, nu 0.3)")

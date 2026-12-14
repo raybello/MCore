@@ -29,3 +29,7 @@ EXH-FLT,"ISO coarse 50 % filter pad, cut to 200 x 180",2,cots,polyester,200,180,
 EXH-GSK,"EPDM closed-cell gasket tape 10 x 3 mm, 6 m",1,cots,EPDM,6000,10,3,McMaster-Carr,TBD,15.00,3,"wall-to-deck, collar, door"
 EXH-FAST,"A2 M4 x 16 screws + nyloc nuts + 316 washers, 80 sets; 2 x M5 spigot clamp",1,cots,A2,20,10,10,Bolt supplier,ISO 4762 / ISO 10511,15.00,3,"DR-09"
 EXH-LBL,"GHS labels per SDS + ISO 7010 W021/W016 signs",1,cots,vinyl,100,100,1,label supplier,TBD,15.00,5,"SAF-HAZ-R11"
+EXH-AQ-TRAY,"Bench-side aqueous tray, one-piece moulded PP, >= 4.4 L free with 2 bottles (outside the cell, R17)",1,cots,PP,350,250,80,TBD,TBD,25.00,7,"PM decision Q2; candidate lab utility tray"
+EXH-AQ-BOT,"2 L PP bottle with 2-port cap (DI supply; rinse waste with float port)",2,cots,PP,120,120,230,TBD,TBD,10.00,7,"R17"
+EXH-AQ-BH,"PVDF bulkhead union for 1/4 in tube, panel 4-6 mm",2,cots,PVDF,30,30,40,TBD,TBD,12.00,7,"in the wet-side panel at y 600/630, deck + 40 (FRM-ENC hole Ø22)"
+EXH-AQ-LVL,"Vertical mini float switch PP, reed, 24 V (rinse waste full)",1,cots,PP,20,20,60,TBD,TBD,8.00,7,"to the ELC-IOB expansion board (Q6)"

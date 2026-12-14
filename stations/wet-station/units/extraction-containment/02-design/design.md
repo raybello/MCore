@@ -115,9 +115,14 @@ The one combination outside the 25 % line is the SAF-HAZ 0.099 m² pool **inside
   (extracted) and the level float.
 * **Floor tray** (sub-enclosure): one-piece PP 172 × 240 × 60 under the bowl; 1066 ml free ≥ 275 ml (one 250 ml
   supply bottle pumped in by a burst line before the pot vents).
-* **Total:** 3767 ml of containment for the 2480 ml of liquid in the cell (152 %) if the aqueous stream (DI supply 1 L,
-  rinse waste 1 L) is outside the cell. With it inside, the total liquid is 4480 ml (SAF-HAZ calc 2) and no segregated
-  2.2 L compartment fits anywhere in the WET zone (calc G5) → **Q2**.
+* **Total:** 3767 ml of containment for the 2480 ml of liquid in the cell (152 %). The aqueous stream is outside the
+  cell (WET-EXH-R17, PM decision Q2): inside, no segregated 2.2 L compartment fits anywhere in the WET zone (calc G5).
+* **Aqueous station (R17):** on the bench next to the wet-side panel (outside the cell outline, site space), a one-piece
+  PP tray ≥ 4.4 L (110 % of 2 × 2 L) holds a 2 L PP DI-water bottle and a 2 L PP rinse-waste bottle (a 2 L waste bottle
+  holds ≈ 20 wafers of rinse at ≈ 100 ml per wafer, ASSUMED, PRC-RCP confirms). Two PVDF bulkhead unions for 1/4 in
+  PFA tube in the wet-side panel at y 600 and 630, 40 mm above the deck (inside the collar aperture, so the tubes enter
+  the sub-enclosure directly); a PP float switch in the rinse-waste cap to an ELC-IOB input (full → rinse inhibited).
+  The DI bottle is pressurised by WET-BNC's pot line or fed by gravity/pump (WET-BNC decides).
 * **Drains:** WET-BNC's drain diverter lines (one per stream, PTFE/PFA) pass the deck pass-through at (150, 575) and the
   HDPE cover FRM-BAS-P05 (holes added here), then a gland in the cabinet top, into the stream's waste cap. No shared
   drain path (R11).
@@ -177,11 +182,11 @@ duct, outlet and fan location requirements.
 |---|---|---|
 | WET-EXH-R01 | sub-enclosure + shutter; 12.7 Pa min closed, 1.37 m/s min open (calc B2) | met by analysis; T at M3 |
 | WET-EXH-R02 | Plastec PP blower, induction motor outside the scroll, at the discharge end; 145 m³/h min; DN100 PP-HT; orifice + 1910-00 switch in WET PERMIT | met by analysis; **fan cost Q3** |
-| WET-EXH-R03 | 3 drawers + floor tray, 3767 ml; 2 leak channels | met if Q2 accepted; I, T |
+| WET-EXH-R03 | 3 drawers + floor tray, 3767 ml for 2480 ml in the cell (152 %); 2 leak channels | met; I, T |
 | WET-EXH-R04 | 3 hazardous waste bottles in segregated drawers, float level switches, GHS labels, coloured keyed caps | met |
 | WET-EXH-R05 | grille 200 × 180 in the wet-side panel, carries 92 % of the sub flow; full flow at 31 Pa dirty | met by analysis (grille is FRM-ENC's part) |
 | WET-EXH-R06 | 15.2 % LEL operating, 22.4 % at trip (calc E) | met; T at M3 |
-| WET-EXH-R07 | wall outer face x 300.0, top 400.0 | met (CAD check); shutter Q1 |
+| WET-EXH-R07 | wall outer face x 300.0, top 400.0 | met (CAD check); shutter mechanism outside it accepted (Q1) |
 | WET-EXH-R08 | trip 100 m³/h ≥ 90 m³/h limit flow; NO contact fail-safe; daily proof test | met |
 | WET-EXH-R09 | 30 s on-delay; ≥ 30 volume changes | met (ELC-PWR implements) |
 | WET-EXH-R10 | only sealed 24 V ≤ 25 mA sensors inside; everything else outside | met |
@@ -190,9 +195,13 @@ duct, outlet and fan location requirements.
 | WET-EXH-R13 | optical sensors, 2 channels | met by design; T (IT-06) |
 | WET-EXH-R14 | HDPE, PP, PP-HT, PVDF/PTFE sensors, A2 fasteners outside the liquid path | met |
 | WET-EXH-R15 | 6.21 kg in the cell (calc J); fan off the cell (−60 W on the cell budget); ≤ 45 dBA allocation | met by analysis; noise T at M3 |
-| WET-EXH-R16 | pneumatic shutter, 2 reed sensors, 16 N, outside the vapour space | met; Q1 |
+| WET-EXH-R16 | pneumatic shutter, 2 reed sensors, 16 N, outside the vapour space (x 300–319, PM decision Q1) | met |
+| WET-EXH-R17 | bench-side PP tray ≥ 4.4 L with 2 × 2 L bottles, 2 PVDF bulkheads, rinse-waste float switch (§6) | met by design |
 
 ## 12. Open questions (each with a recommendation)
+Decisions 2026-12-14 (Project Manager under owner delegation; `03-review/review.md`): **Q1 yes, Q2 aqueous stream outside
+the cell (R17), Q4 accepted, Q5 accepted, Q6 accepted (ELC-IOB expansion board).** Q3 is with the owner.
+
 | # | Question | Recommendation | To |
 |---|---|---|---|
 | Q1 | The shutter and its cylinder sit on the cell side of the arm-side wall at x 300–319 (inside the WET zone, ≤ 312 mm above the deck). R07 limits the **wall**; is the mechanism allowed there? It takes 19 mm of the 155 mm ARM-INT wall clearance | **Yes**: the arm keeps ≥ 136 mm (ARM-INT-R02 needs ≥ 20); ARM-INT re-runs its pose check with the shutter box at its next CAD update | PM |
@@ -207,7 +216,7 @@ duct, outlet and fan location requirements.
 |---|---|
 | WET-BNC | bowl Ø ≤ 157 at (210, 690); bowl exhaust Ø50 hose to the plenum port, ≤ 30 m³/h; supply bottles in the cabinet drawers (≤ 95 mm tall); drains one per stream through the pass-through; pot relief to the bowl |
 | ELC-PWR | WET PERMIT inputs `airflow` (NO contact), `leak_1`, `leak_2`; 30 s on-delay before WET PERMIT returns |
-| ELC-IOB | inputs `airflow`, `leak_1/2` status, `shutter_open`, `shutter_closed`, `level_OX/IOD/SOL`; outputs `fan_run`, V20; I²C SDP810 |
-| FRM-ENC | wet-side door with the 200 × 180 grille (50 % free, ISO coarse pad holder), Ø112 and Ø52 holes at (y 730, bench z 271) and (y 780, bench z 100), sealing face at x = 40; skirt opening for the cabinet door x = 25, y 564–801, bench z 2–121; FFU high on request (SW-ORC); noise allocation ≤ 45 dBA |
+| ELC-IOB | on the expansion board (Q6): inputs `shutter_open`, `shutter_closed`, `level_OX/IOD/SOL`, `level_AQ` (R17); output V20; also `airflow`, `leak_1/2` status, output `fan_run`, I²C SDP810 |
+| FRM-ENC | 2 × Ø22 bulkhead holes for the aqueous lines at (y 600 / 630, deck + 40) (R17); wet-side door with the 200 × 180 grille (50 % free, ISO coarse pad holder), Ø112 and Ø52 holes at (y 730, bench z 271) and (y 780, bench z 100), sealing face at x = 40; skirt opening for the cabinet door x = 25, y 564–801, bench z 2–121; FFU high on request (SW-ORC); noise allocation ≤ 45 dBA |
 | SW-ORC | §10 sequence; daily proof test; no dispense with the shutter open |
 | GTM-DOC | install guide: duct ≤ 4 m and ≤ 3 elbows to the outlet, fan at the discharge end ≥ 3 m from the cell, room outlet for the fan, outlet away from air intakes |
