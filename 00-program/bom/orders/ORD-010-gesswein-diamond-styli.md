@@ -1,6 +1,7 @@
 ---
 order_id: ORD-010
-status: draft
+status: cancelled
+superseded_by: stations/precision-station/units/tool-scribe/02-design/stylus-spec.md (RFQ)
 supplier: Gesswein
 supplier_url: "https://www.gesswein.com/products/diamond-cone-points-cp2-90"
 items: [LL-11]
@@ -15,7 +16,12 @@ placed_date:
 po_or_order_no:
 ---
 
-# ORD-010 · Gesswein · DRAFT
+# ORD-010 · Gesswein · CANCELLED
+
+> **Cancelled 2026-12-14 by the owner** (PRS-T1S design review, Q1; PR #21). Do not place this order. The Gesswein
+> CP2 90° is a 3/8 in × 2 in dresser point with no stated tip radius and does not fit the scribe tool. The styli are
+> sourced by the RFQ in `stations/precision-station/units/tool-scribe/02-design/stylus-spec.md` (owner sends it);
+> master BOM line LL-11 now carries that RFQ. The text below is kept for the record.
 
 Plane: [MCORE-62](https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/). Status stays **draft** until the owner approves and places the order (AGENTS.md section 4). Agents do not order.
 

@@ -103,8 +103,8 @@ above it, so 100 % of the NA 0.28 cone is blocked at the tip for any shank. The 
 (< 50 % of the cone blocked) at 0.6–0.8 mm from the tip with a Ø1.0 mm shank, 0.4–0.6 mm with Ø0.5 mm and
 0.3–0.5 mm with Ø0.3 mm. Further out, the cartridge arm still blocks 34–59 % of the cone, so the image is
 about 20–45 % as bright (double pass) and needs a longer exposure or more LED current while the tool is docked.
-Hence the Ø0.5 mm shank preference in `stylus-spec.md` and the touch-mark calibration (R14). This is open question
-Q4 for the review.
+Hence the Ø0.5 mm shank preference in `stylus-spec.md` and the touch-mark calibration (R14). Accepted by the owner at
+the design review on 2026-12-14 (requirements Q4).
 
 ### PRS-T1S-R05 Line quality — design inputs, verified by test
 Clearing the resist needs 1.4–2.9 mN with R = 2 µm and 3.6–7.1 mN with R = 5 µm (resist hardness 0.2–0.4 GPa,
@@ -200,11 +200,11 @@ for the capped tool (interface note to ARM-RCK).
 ## 4. Interfaces and requests to other units
 | To | Item | Status |
 |---|---|---|
-| PRS-DCK (MCORE-27) | dock seat plane at H_w + 40, ball-circle centre 60 mm on −Y, dock rotated 180° (arm toward +Y), ≥ 16 mm column opening between balls 2 and 3, pad PCB location, shims for the 0.3 mm tip position | proposal in this design; PRS-DCK accepts or changes (Plane Intake) |
+| PRS-DCK (MCORE-27) | dock seat plane at H_w + 40, ball-circle centre 60 mm on −Y, dock rotated 180° (arm toward +Y), ≥ 16 mm column opening between balls 2 and 3, pad PCB location, shims for the 0.3 mm tip position | accepted by the owner 2026-12-14 (review Q4) as the PRS-DCK starting point; input to PRS-DCK (Plane Intake MCORE-104) |
 | FW-MOT (MCORE-52) / ICD-06 | `M100 S L K` loop at 2 kHz on samples at 4.44 kHz; tare before touchdown; ratio Bz/Bx with a 3rd-order calibration table; loop bandwidth ≤ 10 Hz; Z travel after first contact ≤ 1.2 mm and force trip at L | request via PGM-REQ / FW-MOT (Plane Intake) |
 | ELC-MCB (MCORE-49) | 2.2 kΩ pull-ups, 400 kHz, INT line on SIG3 to a GPIO | consistent with the ELC-MCB design |
 | ARM-RCK (MCORE-35) | cradle clearance for the T1S-CAP | note |
-| PGM-BOM (MCORE-62) | ORD-010 LL-11 replace the Gesswein CP2 with the stylus spec of `stylus-spec.md` | owner decision (PR) + Plane Intake |
+| PGM-BOM (MCORE-62) | ORD-010 LL-11 (Gesswein CP2) cancelled; styli per `stylus-spec.md` by RFQ | done in this PR on the owner's decision 2026-12-14 (review Q1); master BOM, ORD-010 and cost roll-up updated |
 
 ## 5. Bill of materials
 `bom.csv`: 7 milled parts, 1 printed part, 2 JLCPCB PCBs (sensor, pads), COTS blades, balls, magnets, steel targets,
@@ -216,7 +216,7 @@ coated wafers after the PRC-RCP DOE (bare-Si trials first, `scribe-trials.md`); 
 10 repeats); R11 T (current, ID voltage, I²C scan through the dock); R13 A + T (camera, lateral push); R14 T (10 marks).
 
 ## 7. Risks found in design
-* Pupil obscuration under the objective (R04 view, open question Q4).
+* Pupil obscuration under the objective (R04 view; accepted 2026-12-14, requirements Q4).
 * The specified stylus is not a catalogue part (Q1); lead time for a custom diamond may exceed the M2 date
   (2027-02-21). Fallback: a profilometer roughness stylus (Zeiss 90°/5 µm, ORD-010 alternative) on an adapter
   cartridge; its geometry must be checked against R04 before buying.

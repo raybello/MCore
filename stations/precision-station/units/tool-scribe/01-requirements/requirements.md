@@ -88,7 +88,7 @@ the metal; the etch does the rest (ADR-0008, ADR-0009).
 
 | # | Question | Resolution / status |
 |---|---|---|
-| Q1 | ORD-010 line LL-11 (Gesswein CP2 90°) is a grinding-wheel dresser point, 3/8 in × 2 in (Gesswein family page); its tip radius is not stated and the size cannot fit under the objective or meet R09/R03. | Design specifies a Ø1.0 (preferred Ø0.5) mm shank, 90°, R 2 µm and R 5 µm stylus and drafts an RFQ; owner decision in the PR. Order change to PGM-BOM via Intake. |
-| Q2 | Dock face height and ball-circle position (`TBD-PRS-DCK`). | Proposed in the design (ball-centre plane H_w + 40 mm, ball-circle centre 60 mm from the axis on −Y); PRS-DCK to accept or change. |
-| Q3 | Only 1 bare Si wafer is left for trials (owner decision 2026-12-13: 9 of the 10 go to batch 2). | Trial plan fits on one wafer with 4 strip/recoat cycles; 2 more bare wafers recommended as breakage spares (owner question in the PR). |
-| Q4 | Direct live view of the tip contact is not physically possible with a vertical stylus on the optical axis (design calcs I). | R04 is met as written; R14 (touch-mark calibration) added. Owner to confirm at design review that viewing the line ≥ 0.4–0.6 mm behind the tip is acceptable. |
+| Q1 | ORD-010 line LL-11 (Gesswein CP2 90°) is a grinding-wheel dresser point, 3/8 in × 2 in (Gesswein family page); its tip radius is not stated and the size cannot fit under the objective or meet R09/R03. | **Resolved 2026-12-14 (design review):** LL-11 is not bought (ORD-010 cancelled); styli per `02-design/stylus-spec.md` by RFQ (owner action). |
+| Q2 | Dock face height and ball-circle position (`TBD-PRS-DCK`). | **Resolved 2026-12-14:** the proposed geometry is accepted as the PRS-DCK starting point (input to PRS-DCK, MCORE-27). |
+| Q3 | Only 1 bare Si wafer is left for trials (owner decision 2026-12-13: 9 of the 10 go to batch 2). | **Resolved 2026-12-14:** plan fits on one wafer; the owner buys 2 more bare wafers (about USD 64) by 2027-01-25 as spares (MCORE-103, non-blocking). |
+| Q4 | Direct live view of the tip contact is not physically possible with a vertical stylus on the optical axis (design calcs I). | **Resolved 2026-12-14:** vertical stylus accepted; tip position from a touch mark (R14). |

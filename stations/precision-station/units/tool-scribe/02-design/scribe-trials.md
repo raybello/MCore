@@ -21,8 +21,8 @@ cycles). The worst coat uses 34 % of the 50 × 50 mm patterning field [K]:
 | 5 | T6 bare-Si scratch, no resist (destructive, last) | 28 mm² (1 %) | 0.1 m |
 
 **Risk:** a single wafer has no spare. A crack or chip in handling, or contamination that the strip does not remove,
-ends the trials until a new wafer arrives. **Recommendation (owner question):** buy **2 more** bare wafers of the
-same listing (≈ $46 each, ≈ $92; plan.md section 9) to arrive by **2027-01-25**, the trial start. One is a spare
+ends the trials until a new wafer arrives. **Owner decision 2026-12-14 (design review): buy 2 more** bare wafers of the
+same listing (CAD 45.99 = USD 32.00 each, about **USD 64** for 2; master BOM LL-08a) to arrive by **2027-01-25**, the trial start. One is a spare
 for W1; the other allows a second tip radius on a fresh surface if coat 4 shows residue from earlier strips. If no
 more wafers are bought, the trials still run on W1 in the order above, so the most valuable data (T2, T3, then T5)
 comes first.

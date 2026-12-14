@@ -1,7 +1,8 @@
 # PRS-T1S · Stylus specification and RFQ text
 
-Status: **draft**, owner sends (AGENTS.md 5: quote requests are owner actions). Supersedes the ORD-010 line LL-11
-choice only after the owner decides; ORD-010 belongs to PGM-BOM (MCORE-62).
+Status: **RFQ draft, approved for sending** (owner design review 2026-12-14, Q1). The owner sends it (AGENTS.md 5: quote
+requests are owner actions). It replaces ORD-010 / LL-11 (Gesswein CP2), which is **cancelled** in the master BOM and the
+order file.
 
 ## Why the ORD-010 part does not fit
 ORD-010 LL-11 is the Gesswein "Diamond Cone Points CP2 90°". Gesswein files the CP family under *dressers*, and the
@@ -9,7 +10,7 @@ family page gives the points as **2 in long × 3/8 in diameter**
 ([Gesswein diamond cone points](https://www.gesswein.com/products/diamond-cone-points)). The tip radius is not stated
 (ORD-010 already flags this). A 9.5 mm shank cannot sit under the objective in the R04 envelope, blocks the view
 (design calcs I: even a Ø1 mm shank hides the first 0.6–0.8 mm), and at ≈ 28 g of steel (Ø9.5 × 51 mm) it would sag the 105 N/m flexure by 2.6 mm, past
-the 1.5 mm stop, with a ≈ 10 Hz mode (calcs B, C scaling). **Recommendation: do not buy LL-11 as listed.**
+the 1.5 mm stop, with a ≈ 10 Hz mode (calcs B, C scaling). **Owner decision 2026-12-14: LL-11 is not bought.**
 
 ## Specification (what the cartridge is designed for)
 | Item | Value | Source |

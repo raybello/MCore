@@ -17,7 +17,7 @@ C-MAG3,"Magnet N52 Ø3 x 2 mm, axially magnetised",3,cots,NdFeB N52,3,3,2,K&J Ma
 C-STL3,"Steel disc Ø3 x 1 mm (cartridge target)",6,cots,low-carbon steel,3,3,1,McMaster,,,7,"Or cut from 1 mm steel rod."
 C-STL12,"Steel disc Ø12 x 2 mm (dock preload target)",1,cots,low-carbon steel,12,12,2,McMaster,,,7,"ICD-02 2.2; magnets are on the dock."
 C-TMAG,"TMAG5273A1 3D Hall sensor (SOT-23-6)",2,cots,IC,2.9,2.8,1.45,DigiKey / Mouser,TMAG5273A1QDBVR (UNVERIFIED variant suffix),,7,"On T1S-SNS (JLCPCB part if stocked). SLYS045C."
-C-STYLUS,"Diamond stylus 90 deg cone, R 2 um (2) and R 5 um (2), Ø0.5 (pref.) or Ø1.0 mm shank",4,cots,diamond on steel,1,1,10,RFQ (stylus-spec.md),custom,,42,"Replaces ORD-010 LL-11 if the owner agrees (Q1). Lead time ASSUMPTION; ask in the RFQ."
+C-STYLUS,"Diamond stylus 90 deg cone, R 2 um (2) and R 5 um (2), Ø0.5 (pref.) or Ø1.0 mm shank",4,cots,diamond on steel,1,1,10,RFQ (stylus-spec.md),custom,,42,"Replaces ORD-010 LL-11, cancelled by the owner 2026-12-14 (review Q1). Sourced by the RFQ in stylus-spec.md (owner action). Lead time ASSUMPTION; ask in the RFQ."
 C-SCR,"Screws A2: M2x4 x10, M2x6 x6 (clamps, stop), M3x8 x6 (plate, column)",1,cots,A2 stainless,,,,McMaster / local,,,7,DR-09.
 C-WIRE,"5-wire cable 0.1 mm² + clips",1,cots,PTFE/Cu,300,2,2,local,,,7,"Sensor PCB to pad PCB along the column."
-C-BAL,"Balance 0.001 g resolution (calibration)",1,cots,,150,200,80,Amazon / lab supplier,,,7,"Test equipment for k and force calibration (1 mg = 0.0098 mN). Skip if the owner already has one."
+C-BAL,"Balance 0.001 g resolution (calibration)",1,cots,,150,200,80,Amazon / lab supplier,,,7,"Test equipment for k and force calibration (1 mg = 0.0098 mN). Review Q5 (2026-12-14): none on hand, owner purchase item."
