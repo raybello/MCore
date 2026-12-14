@@ -5,7 +5,7 @@
 
 | Calc | Content | Requirement | Result |
 |---|---|---|---|
-| A | geometry, volumes, bowl Ø allowed by the wall | R07 | wall x 300, roof 400: met; bowl ≤ Ø157 |
+| A | geometry, volumes, bowl Ø allowed by the wall | R07 | wall x 285, roof 400: met; bowl ≤ Ø157 at (195, 690) |
 | B1 | arm opening from the ARM-INT hand-off | R07, R16 | 150 × 100 mm, 22 mm clear each side (`../cad/handoff_clearance.txt`) |
 | B2 | air network, 12 states (shutter, FFU, filter) | R01, R02, R05 | ≥ 145 m³/h; ≥ 12.7 Pa closed; ≥ 1.37 m/s open |
 | C | duct velocity and loss budget, fan point | R02 | 148 m³/h at 146 Pa, 4.9 m/s |
@@ -14,7 +14,8 @@
 | F | purge | R09 | ≥ 30 volume changes in 30 s |
 | G | containment per compartment | R03, R11 | 846 / 846 / 1010 ml ≥ 110 %; aqueous stream: Q2 |
 | I | strength (Roark 11.4, HDPE creep modulus), shutter force | R16, 61010-1 cl. 7 | ≥ 12× on stress; 16 N |
-| J | mass in the cell | R15 | 6.21 kg ≤ 7 kg |
+| J | mass in the cell | R15 | 6.13 kg ≤ 7 kg |
+| M | arm clearance along the CTS-SPN hand-off path (`wet_arm_check.py` → `wet_arm_check_output.txt`) | R07 | wall 24.9 mm, mechanism 21.3 mm (≥ 20); before 7.5 mm |
 | K | power, noise | R15 | no AC on the cell; ≤ 45 dBA allocation |
 | L | ignition energy in the vapour spaces | R10 | 0.09 µJ vs 1.15 mJ MIE |
 

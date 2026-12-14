@@ -149,7 +149,7 @@ units:
   WET-EXH:
     position: [0, 0, 0]               # unit frame = bench frame (exh_cad.py)
     group: WET
-    status: "CAD (WET-EXH design, MCORE-41): sub-enclosure x 42-300, y 552-808, roof 400 above the deck; arm shutter and cylinder x 300-319 (cell side); under-deck chemical cabinet x 25-325, y 560-805, z 0-125 on the bench (FRM-BAS-R16 WASTE zone); duct stubs to x 2 (exterior duct is a site part)"
+    status: "CAD (WET-EXH design, MCORE-41): sub-enclosure x 42-285, y 552-808, roof 400 above the deck; arm shutter and cylinder x 285-304 (cell side; PM option (a), CTS-SPN path >= 20 mm); under-deck chemical cabinet x 25-325, y 560-805, z 0-125 on the bench (FRM-BAS-R16 WASTE zone); duct stubs to x 2 (exterior duct is a site part)"
     envelope: {min: [2, 552, 0], max: [325, 808, 586.18]}
   WET-BNC:
     group: WET

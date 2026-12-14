@@ -1,16 +1,16 @@
 # WET-EXH calcs output (python3 exh_calcs.py)
 
 ## A. Geometry (bench frame, mm)
-A1 sub-enclosure inner x 48.35-293.65, y 558.35-801.65, z 0-393.65 (deck-relative)
-A2 inner volume 23.5 L, minus plenum 2.5 L -> swept volume 21.0 L
+A1 sub-enclosure inner x 48.35-278.65, y 558.35-801.65, z 0-393.65 (deck-relative)
+A2 inner volume 22.1 L, minus plenum 2.2 L -> swept volume 19.9 L
 A3 under-deck cabinet 300 x 245 x 125 outer, inner 293.6 x 238.6 x 118.6 = 8.3 L
-A4 bowl outer diameter allowed by the arm-side wall around the hand-off (210, 690): <= 167 mm (ALLOCATION to WET-BNC; 5 mm gap to the wall inner face -> 157 mm)
-A5 arm-side wall: outer face x 300 <= 300 and roof 400 <= 400 mm above the deck -> WET-EXH-R07 MET
+A4 bowl outer diameter allowed by the arm-side wall around the hand-off (195, 690): <= 167 mm (ALLOCATION to WET-BNC; 5 mm gap to the wall inner face -> 157 mm)
+A5 arm-side wall: outer face x 285 <= 285, shutter mechanism <= 304, roof 400 <= 400 mm above the deck -> WET-EXH-R07 MET (arm clearance along the CTS-SPN retreat: calc M, wet_arm_check_output.txt)
 
 ## B1. Arm access opening from the ARM-INT WET hand-off (design.md B1, PR #34)
-B1.1 paddle heading 163 deg = 17 deg off the wall normal; wafer centre crosses x = 300 at y = 662.5
+B1.1 paddle heading 163 deg = 17 deg off the wall normal; wafer centre crosses x = 285 at y = 662.5
 B1.2 wafer swept width projected on the wall: 104.6 mm; + 2 x 10 mm arm path (ARM-INT taught poses, +-0.2 mm repeat, plan 1.2) + 2 x 12.5 mm air gap -> 150 -> opening width 150 mm, y 587-737 (centre 662)
-B1.3 flange centre 170 mm behind the wafer (ARM-INT 4.3): x = 373 > 300: only the paddle and wafer pass the opening; paddle at the wall between z 150 and 183 (level paddle, flange 60 above) plus approach +40
+B1.3 flange centre 170 mm behind the wafer (ARM-INT 4.3): x = 358 > 285: only the paddle and wafer pass the opening; paddle at the wall between z 150 and 183 (level paddle, flange 60 above) plus approach +40
 B1.4 vertical band needed: 135 (paddle underside - 15) to 235 (approach + crank rise + gap) -> opening z 135-235 deck-relative
 B1.5 opening area 0.0150 m2
 
@@ -70,24 +70,24 @@ E0 air speed across the sub-enclosure section at 113 m3/h: 0.33 m/s (SAF-HAZ use
    case                                         pool m2  u m/s  evap g/s   flow m3/h   % LEL   limit 25
    acetone x3 SAF-HAZ basis, whole WET footprint 0.099   0.40  0.377      147.7     15.2   PASS  (duct, operating)
    acetone x3 SAF-HAZ basis, whole WET footprint 0.099   0.40  0.377      100.0     22.4   PASS  (duct, at trip)
-   acetone x3 whole sub-enclosure floor          0.060   0.40  0.227      147.7      9.2   PASS  (duct, operating)
-   acetone x3 whole sub-enclosure floor          0.060   0.40  0.227      100.0     13.5   PASS  (duct, at trip)
-   acetone x3 whole sub-enclosure floor          0.060   0.40  0.227      112.9     12.0   PASS  (in sub, operating)
-   acetone x3 whole sub-enclosure floor          0.060   0.40  0.227       76.4     17.7   PASS  (in sub, at trip)
-   acetone x3 floor tray                         0.041   0.40  0.157      147.7      6.3   PASS  (duct, operating)
-   acetone x3 floor tray                         0.041   0.40  0.157      100.0      9.4   PASS  (duct, at trip)
-   acetone x3 floor tray                         0.041   0.40  0.157      112.9      8.3   PASS  (in sub, operating)
-   acetone x3 floor tray                         0.041   0.40  0.157       76.4     12.2   PASS  (in sub, at trip)
+   acetone x3 whole sub-enclosure floor          0.056   0.40  0.213      147.7      8.6   PASS  (duct, operating)
+   acetone x3 whole sub-enclosure floor          0.056   0.40  0.213      100.0     12.7   PASS  (duct, at trip)
+   acetone x3 whole sub-enclosure floor          0.056   0.40  0.213      112.9     11.2   PASS  (in sub, operating)
+   acetone x3 whole sub-enclosure floor          0.056   0.40  0.213       76.4     16.6   PASS  (in sub, at trip)
+   acetone x3 floor tray                         0.040   0.40  0.151      147.7      6.1   PASS  (duct, operating)
+   acetone x3 floor tray                         0.040   0.40  0.151      100.0      9.0   PASS  (duct, at trip)
+   acetone x3 floor tray                         0.040   0.40  0.151      112.9      8.0   PASS  (in sub, operating)
+   acetone x3 floor tray                         0.040   0.40  0.151       76.4     11.7   PASS  (in sub, at trip)
    IPA     x3 SAF-HAZ basis, whole WET footprint 0.099   0.40  0.071      147.7      3.4   PASS  (duct, operating)
    IPA     x3 SAF-HAZ basis, whole WET footprint 0.099   0.40  0.071      100.0      5.1   PASS  (duct, at trip)
-   IPA     x3 whole sub-enclosure floor          0.060   0.40  0.043      147.7      2.1   PASS  (duct, operating)
-   IPA     x3 whole sub-enclosure floor          0.060   0.40  0.043      100.0      3.1   PASS  (duct, at trip)
-   IPA     x3 whole sub-enclosure floor          0.060   0.40  0.043      112.9      2.7   PASS  (in sub, operating)
-   IPA     x3 whole sub-enclosure floor          0.060   0.40  0.043       76.4      4.0   PASS  (in sub, at trip)
-   IPA     x3 floor tray                         0.041   0.40  0.029      147.7      1.4   PASS  (duct, operating)
-   IPA     x3 floor tray                         0.041   0.40  0.029      100.0      2.1   PASS  (duct, at trip)
-   IPA     x3 floor tray                         0.041   0.40  0.029      112.9      1.9   PASS  (in sub, operating)
-   IPA     x3 floor tray                         0.041   0.40  0.029       76.4      2.8   PASS  (in sub, at trip)
+   IPA     x3 whole sub-enclosure floor          0.056   0.40  0.040      147.7      2.0   PASS  (duct, operating)
+   IPA     x3 whole sub-enclosure floor          0.056   0.40  0.040      100.0      2.9   PASS  (duct, at trip)
+   IPA     x3 whole sub-enclosure floor          0.056   0.40  0.040      112.9      2.6   PASS  (in sub, operating)
+   IPA     x3 whole sub-enclosure floor          0.056   0.40  0.040       76.4      3.8   PASS  (in sub, at trip)
+   IPA     x3 floor tray                         0.040   0.40  0.028      147.7      1.4   PASS  (duct, operating)
+   IPA     x3 floor tray                         0.040   0.40  0.028      100.0      2.0   PASS  (duct, at trip)
+   IPA     x3 floor tray                         0.040   0.40  0.028      112.9      1.8   PASS  (in sub, operating)
+   IPA     x3 floor tray                         0.040   0.40  0.028       76.4      2.7   PASS  (in sub, at trip)
    acetone x3 cabinet SOL drawer spill               0.022   0.40  0.084       34.8     14.4   PASS  (cabinet branch, operating)
    acetone x3 cabinet SOL drawer spill               0.022   0.40  0.084       23.6     21.2   PASS  (cabinet branch, at trip)
 E1 worst case: acetone SAF-HAZ basis, whole WET footprint duct, at trip = 22.4 % LEL -> margin to 25 % LEL: 2.6 points; to the LEL itself: 4.5x
@@ -97,9 +97,9 @@ E4 normal process, 5 ml acetone puddle evaporating in 60 s: 2.7 % LEL in the duc
 E5 extraction failed: no dilution model applies (SAF-HAZ calc 3: 8.7 % v/v in the cell); WET PERMIT drops within 1 s (SF-05), the pot vents, heaters go off; no ignition source in the sub-enclosure or cabinet (section L)
 
 ## F. Purge before re-enable (WET-BNC-R07 >= 30 s, plan.md D5)
-F1 sub-enclosure                 21.0 L at 112.9 m3/h: tau  0.67 s; 100 -> 25 % LEL in   0.9 s; 30 s =  44.7 volume changes
+F1 sub-enclosure                 19.9 L at 112.9 m3/h: tau  0.63 s; 100 -> 25 % LEL in   0.9 s; 30 s =  47.3 volume changes
 F1 cabinet                        5.0 L at  34.8 m3/h: tau  0.52 s; 100 -> 25 % LEL in   0.7 s; 30 s =  58.1 volume changes
-F1 sub-enclosure at trip flow    21.0 L at  76.4 m3/h: tau  0.99 s; 100 -> 25 % LEL in   1.4 s; 30 s =  30.3 volume changes
+F1 sub-enclosure at trip flow    19.9 L at  76.4 m3/h: tau  0.94 s; 100 -> 25 % LEL in   1.3 s; 30 s =  32.0 volume changes
 F2 30 s on-delay after airflow is proven again (hardware timer in the WET PERMIT input, ALLOCATION to ELC-PWR) gives >= 30 volume changes in the worst space (R09 needs >= 5) -> MET with margin
 
 ## G. Secondary containment (WET-EXH-R03, SYS-017 >= 110 %; SAF-HAZ-R08 segregation)
@@ -107,24 +107,24 @@ G1 drawer OX  :   750 ml in 2 bottles (56 x 56, 62 x 100 mm, 95 high, length use
 G1 drawer IOD :   750 ml in 2 bottles (56 x 56, 62 x 100 mm, 95 high, length used 171 of 280); tray 280 x 66 x 92: free   846 ml vs >=   825 -> MET
 G1 drawer SOL :   900 ml in 3 bottles (56 x 56, 56 x 56, 70 x 70 mm, 95 high, length used 202 of 280); tray 280 x 79 x 92: free  1010 ml vs >=   990 -> MET
 G2 drawers side by side: 229 mm incl. 2.5 mm tray walls and 3 mm clearance vs cabinet inner 238.6 -> FITS; inner height 118.6 vs bottle 95 + drawer floor 2.5 + cap fitting 20 = 117.5 -> FITS
-G3 floor tray (sub-enclosure) 172 x 240 x 60, minus a 160 mm bowl stand: 1066 ml >= 1.1 x 250 ml (one supply bottle pumped into the sub-enclosure by a burst line before WET PERMIT vents the pot) = 275 ml -> MET
-G4 total WET-EXH capacity 3767 ml vs 110 % of all liquid in the cell:
+G3 floor tray (sub-enclosure) 165 x 240 x 60, minus a 160 mm bowl stand: 976 ml >= 1.1 x 250 ml (one supply bottle pumped into the sub-enclosure by a burst line before WET PERMIT vents the pot) = 275 ml -> MET
+G4 total WET-EXH capacity 3677 ml vs 110 % of all liquid in the cell:
     rejected option, aqueous stream inside the cell (4480 ml incl. CTS 80): >= 4928 ml -> FAIL, but no segregated AQ compartment fits (G5)
-    with the aqueous stream outside the cell (R17, PM decision Q2): 2480 ml -> >= 2728 ml -> MET (152 %)
+    with the aqueous stream outside the cell (R17, PM decision Q2): 2480 ml -> >= 2728 ml -> MET (148 %)
 G5 an AQ drawer (DI 1 L + rinse waste 1 L) would need 48.7k mm2 = 174 mm of cabinet width more; the cabinet is full (229/239 mm) and the sub-enclosure floor holds the bowl -> PM decision Q2 / R17: DI supply and rinse waste outside the cell in a bench-side PP tray >= 2200 ml (110 % of 2000 ml; 2 x 2 L bottles -> >= 4400 ml)
 
 ## I. Strength and stiffness (HDPE creep modulus, Roark table 11.4 case 1a, simply supported, nu 0.3)
 I1 arm-side wall  t 6.35 256 x 400,   23.9 Pa (operating max              ): deflection  0.04 mm, stress 0.020 MPa (allow 6.0 MPa)
 I1 arm-side wall  t 6.35 256 x 400,  156.9 Pa (inlet blocked, fan shut-off): deflection  0.29 mm, stress 0.129 MPa (allow 6.0 MPa)
-I1 front wall     t 6.35 245 x 400,   23.9 Pa (operating max              ): deflection  0.04 mm, stress 0.019 MPa (allow 6.0 MPa)
-I1 front wall     t 6.35 245 x 400,  156.9 Pa (inlet blocked, fan shut-off): deflection  0.26 mm, stress 0.123 MPa (allow 6.0 MPa)
-I1 back wall      t 3.18 245 x 400,   23.9 Pa (operating max              ): deflection  0.31 mm, stress 0.075 MPa (allow 6.0 MPa)
-I1 back wall      t 3.18 245 x 400,  156.9 Pa (inlet blocked, fan shut-off): deflection  2.04 mm, stress 0.490 MPa (allow 6.0 MPa)
-I1 roof           t 3.18 245 x 243,   23.9 Pa (operating max              ): deflection  0.15 mm, stress 0.041 MPa (allow 6.0 MPa)
-I1 roof           t 3.18 245 x 243,  156.9 Pa (inlet blocked, fan shut-off): deflection  0.96 mm, stress 0.267 MPa (allow 6.0 MPa)
+I1 front wall     t 6.35 230 x 400,   23.9 Pa (operating max              ): deflection  0.03 mm, stress 0.017 MPa (allow 6.0 MPa)
+I1 front wall     t 6.35 230 x 400,  156.9 Pa (inlet blocked, fan shut-off): deflection  0.21 mm, stress 0.114 MPa (allow 6.0 MPa)
+I1 back wall      t 3.18 230 x 400,   23.9 Pa (operating max              ): deflection  0.26 mm, stress 0.069 MPa (allow 6.0 MPa)
+I1 back wall      t 3.18 230 x 400,  156.9 Pa (inlet blocked, fan shut-off): deflection  1.68 mm, stress 0.455 MPa (allow 6.0 MPa)
+I1 roof           t 3.18 230 x 243,   23.9 Pa (operating max              ): deflection  0.13 mm, stress 0.039 MPa (allow 6.0 MPa)
+I1 roof           t 3.18 230 x 243,  156.9 Pa (inlet blocked, fan shut-off): deflection  0.85 mm, stress 0.257 MPa (allow 6.0 MPa)
 I1 cabinet top    t 3.18 300 x 245,   23.9 Pa (operating max              ): deflection  0.21 mm, stress 0.055 MPa (allow 6.0 MPa)
 I1 cabinet top    t 3.18 300 x 245,  156.9 Pa (inlet blocked, fan shut-off): deflection  1.40 mm, stress 0.359 MPa (allow 6.0 MPa)
-I2 roof self weight + 1 kg placed on it: q 194 Pa -> sag 1.19 mm (creep modulus, 3.18 mm); stress 0.331 MPa
+I2 roof self weight + 1 kg placed on it: q 205 Pa -> sag 1.10 mm (creep modulus, 3.18 mm); stress 0.335 MPa
 I3 shutter: HDPE 190 x 130 x 6.35 = 149 g (1.46 N); cylinder Ø10 at 2.0 bar: open stroke 15.7 N, close stroke 13.2 N (rod Ø4) vs ISO/TS 15066 Annex A hand/finger quasi-static limit 140 N -> 9x margin; the edge is inside the interlocked cell
 I4 shutter vs suction: 24 Pa x opening 150 cm2 = 0.36 N pulls it onto its guides (friction <= 0.3 x that = 0.11 N) << 13 N
 I5 cabinet floor stands on the bench (FRM-BAS-R16): 2.9 kg of liquid (sg <= 1.2) on 300 x 245 mm -> 384 Pa, no bending (bench-supported)
@@ -132,11 +132,11 @@ I6 duct: the site duct is hung from the building; the cell spigot carries <= 20 
 
 ## J. Mass in the cell vs the ADR-0017 cap 7 kg (fan is off the cell)
    arm-side wall (incl. shutter guides) [6.35]        0.53 kg
-   front wall [6.35]                                  0.59 kg
-   back wall [3.18]                                   0.30 kg
-   roof [3.18]                                        0.18 kg
+   front wall [6.35]                                  0.56 kg
+   back wall [3.18]                                   0.28 kg
+   roof [3.18]                                        0.17 kg
    left collar frame [6.35]                           0.15 kg
-   plenum (4 faces + top) [3.18]                      0.33 kg
+   plenum (4 faces + top) [3.18]                      0.31 kg
    cabinet (5 faces + door) [3.18]                    0.86 kg
    shutter [6.35]                                     0.15 kg
    HDPE corner blocks 16 x (20x20x60), A2 screws      0.51 kg
@@ -147,7 +147,7 @@ I6 duct: the site duct is hung from the building; the cell spigot carries <= 20 
    shutter cylinder + valve + fittings                0.20 kg
    4 leak sensors + 3 level switches + cables         0.35 kg
    cabinet branch DN50 stub + gaskets                 0.20 kg
-J1 total in the cell 6.21 kg vs cap 7.0 kg -> MET (margin 0.79 kg); the orifice/switch assembly and fan sit outside the cell (8.0 kg fan, site-supported)
+J1 total in the cell 6.13 kg vs cap 7.0 kg -> MET (margin 0.87 kg); the orifice/switch assembly and fan sit outside the cell (8.0 kg fan, site-supported)
 
 ## K. Power and noise
 K1 fan 0.33 hp (246 W shaft) on its own room outlet, switched by a 24 V-triggered UL-listed outlet relay from an IOB output -> removes the 60 W extraction fan from the cell AC budget (ICD-07 7.6: peak 1156 -> 1096 W, margin 344 -> 404 W)
@@ -158,3 +158,9 @@ K3 noise: fan at the discharge end >= 3 m of duct away (install guide); at the c
 L1 sensor circuits 24 V, current-limited <= 25 mA (PTC/resistor in the IOB input): stored energy capacitive 0.086 uJ + inductive 0.0007 uJ << acetone MIE 1.15 mJ (1e+04x)
 L2 each sensor branch: 24 V, <= 25 mA, <= 0.6 W -> limited-energy circuit (IEC 61010-1 9.4: <= 30 V, current and power far below the clause 9.4 limits for a 24 V circuit; edition 3.1 table to be cited in the CE/UL file), no hot surface (< 40 C); housings IP67/IP68 sealed, PP/PVDF/PTFE wetted
 L3 nothing else electrical inside the sub-enclosure or cabinet: fan, dp switch, dp transmitter, shutter valve and cylinder are outside the vapour spaces; WET-BNC spin motor/ESC per WET-BNC-R08 (sealed or outside)
+
+## M. Arm clearance to the arm-side bodies (wet_arm_check.py -> wet_arm_check_output.txt)
+M before: wall 300 + mechanism 300-319 (PR #50 first version): min 7.5 mm -> FAIL (rule 20 mm) | WET sub-enclosure 20.5 mm at retreat 54 mm; WET shutter mechanism 7.5 mm at retreat 30 mm | path score -0.62
+M after: wall 285 + mechanism 285-304 (PM decision option (a)): min 21.3 mm -> PASS (rule 20 mm) | WET sub-enclosure 24.9 mm at retreat 60 mm; WET shutter mechanism 21.3 mm at retreat 32 mm | path score 0.04
+M hand-off (210, 690): heading 163.0, end points pass (0.12: jm  15.4, own   43.3, other   46.5 (WET shutter mechanism), wall  117.4, smin 0.196); ARM-INT straight 130 mm retreat: -0.05 at retreat 95 mm: jm   9.5, own  133.6, other   20.2 (CTS lid closed), wall  124.6, smin 0.167
+M hand-off (195, 690): heading 164.5, end points pass (0.06: jm  17.4, own   29.9, other   47.2 (WET shutter mechanism), wall  113.4, smin 0.197); ARM-INT straight 130 mm retreat: -0.06 at retreat 102 mm: jm  10.6, own  128.6, other   18.8 (CTS lid closed), wall  126.7, smin 0.168

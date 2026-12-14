@@ -1,0 +1,9 @@
+WET-EXH calc M: arm clearance to the WET arm-side bodies (CTS-SPN path study, ARM-INT model on main)
+  CTS hand-off: seat (535, 728, 125), heading 68, retreat 60 mm turned 4 deg (PR #51)
+  before: wall 300 + mechanism 300-319 (PR #50 first version): min 7.5 mm -> FAIL (rule 20 mm) | WET sub-enclosure 20.5 mm at retreat 54 mm; WET shutter mechanism 7.5 mm at retreat 30 mm | path score -0.62
+  after: wall 285 + mechanism 285-304 (PM decision option (a)): min 21.3 mm -> PASS (rule 20 mm) | WET sub-enclosure 24.9 mm at retreat 60 mm; WET shutter mechanism 21.3 mm at retreat 32 mm | path score 0.04
+
+  ARM-INT WET spin-etch hand-off with the WET-EXH bodies and the CTS-SPN bodies (lid closed)
+  hand-off (210, 690): heading 163.0, end points pass (0.12: jm  15.4, own   43.3, other   46.5 (WET shutter mechanism), wall  117.4, smin 0.196); ARM-INT straight 130 mm retreat: -0.05 at retreat 95 mm: jm   9.5, own  133.6, other   20.2 (CTS lid closed), wall  124.6, smin 0.167
+  hand-off (195, 690): heading 164.5, end points pass (0.06: jm  17.4, own   29.9, other   47.2 (WET shutter mechanism), wall  113.4, smin 0.197); ARM-INT straight 130 mm retreat: -0.06 at retreat 102 mm: jm  10.6, own  128.6, other   18.8 (CTS lid closed), wall  126.7, smin 0.168
+  -> the straight retreat is ARM-INT's; re-teaching it for >= 20 mm to the CTS lid and >= 10 deg joint margin is an ARM-INT build-stage item (intake), not a WET-EXH body clearance

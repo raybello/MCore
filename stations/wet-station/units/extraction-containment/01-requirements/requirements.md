@@ -26,7 +26,7 @@ extracted containment under the deck.
 | WET-EXH-R04 | Waste | segregated waste bottles (iodide etch, Cr etch, solvent), level sensing, labelled per SDS | I |
 | WET-EXH-R05 | Make-up air | the wet sub-enclosure draws its make-up air from the room through its own filtered grille on the wet side panel, not from the HEPA FFU (owner decision 2026-12-13); grille sized for ≥ the extraction flow | T |
 | WET-EXH-R06 | Vapour | with extraction running, solvent vapour in the exhaust ≤ 25 % LEL at the worst-case evaporation rate (acetone 18.6 % LEL, PR #4 calc §3) | A, T |
-| WET-EXH-R07 | Arm-side wall | the sub-enclosure wall facing the arm at x ≤ 300 and ≤ 400 mm above the deck for y 550–850, with the arm access opening in it (ICD-01 §1.3, ICD-10 §10.5) | I |
+| WET-EXH-R07 | Arm-side wall | the sub-enclosure wall facing the arm at **x ≤ 285** (plan.md: x ≤ 300, tightened) and ≤ 400 mm above the deck for y 550–850, with the arm access opening in it; the shutter mechanism within x 285–304; arm ≥ 20 mm from both along the CTS-SPN hand-off path (Project Manager decision 2026-12-14, option (a); ICD-01 §1.3, ICD-10 §10.5) | I, A |
 | WET-EXH-R08 | Airflow proving | the airflow switch opens (WET PERMIT off) at a duct flow ≥ the lowest flow that still meets R06 for the SAF-HAZ worst-case spill, and before the flow falls below 100 m³/h; fail-safe (contact closed = flow proven, open on wire break); response ≤ 1 s (SAF-HAZ SF-05); proof-tested daily by switching the fan off | T |
 | WET-EXH-R09 | Purge | WET PERMIT returns only after airflow has been proven continuously for ≥ 30 s (WET-BNC-R07, plan.md calc D5); the purge gives ≥ 5 volume changes of every extracted space | A, T |
 | WET-EXH-R10 | Ignition sources | no motor, heater, relay contact or unsealed electronics inside the sub-enclosure, the exhaust plenum or the chemical cabinet; sensors inside them are sealed (IP67 or better), on ≤ 24 V current-limited (≤ 25 mA) circuits; fan, airflow switch, pressure transmitter, shutter valve and actuator outside the vapour spaces (SAF-HAZ-R05, WET-BNC-R08 rule applied to this unit) | I, A |
@@ -61,18 +61,21 @@ extracted containment under the deck.
 * **R06** — "In the exhaust" = mixed concentration in the duct at the spigot; checked at the operating flow and at
   the airflow-switch trip flow (the lowest flow at which WET PERMIT can be on), for acetone and IPA, with the SAF-HAZ
   evaporation model (EPA RMP pool model × 3). Verified by a PID/LEL meter on a 50 ml acetone spill test at M3.
-* **R07** — The wall's outer face at x ≤ 300 and its top ≤ 400 mm above the deck. The shutter mechanism on the cell
-  side of the wall (x 300–319, ≤ 312 mm above the deck) is inside the WET zone (x ≤ 330); see open question Q1.
+* **R07** — The wall's outer face at x ≤ 285 and its top ≤ 400 mm above the deck; the shutter mechanism on the cell side
+  of the wall at x 285–304, ≤ 312 mm above the deck. Tightened from plan.md's x ≤ 300 (not weakened) because the merged
+  CTS-SPN hand-off retreat (PR #51) passes 7.5 mm from a mechanism at x 300–319 (rule 20 mm); at x 285–304 it keeps
+  21.3 mm (calc M). The WET hand-off moves to (195, 690) so the bowl keeps Ø ≤ 157 mm. plan.md R07 and ICD-01/ICD-03
+  follow in the PGM-REQ intake.
 
 ## Dependencies and interfaces
 | Unit / document | What WET-EXH needs or gives | ICD |
 |---|---|---|
-| WET-BNC ([MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/)) | bowl outer Ø ≤ 157 mm at the hand-off (210, 690); bowl exhaust Ø50 into the plenum port; supply bottles in the cabinet drawers; drains through the deck pass-through (150, 575) into the waste bottles; pressure pot vents to the bowl/exhaust | ICD-07 §7.4, §7.5 |
+| WET-BNC ([MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/)) | bowl outer Ø ≤ 157 mm at the hand-off (195, 690); bowl exhaust Ø50 into the plenum port; supply bottles in the cabinet drawers; drains through the deck pass-through (150, 575) into the waste bottles; pressure pot vents to the bowl/exhaust | ICD-07 §7.4, §7.5 |
 | ELC-PWR ([MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)) | `airflow` contact and 2 leak channels into WET PERMIT; 30 s on-delay before WET PERMIT returns (R09) | ICD-09 §9.6, §9.9 |
-| ELC-IOB ([MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/)) | inputs: airflow, leak 1, leak 2 (status), 3 level switches, shutter open/closed; outputs: fan relay, shutter valve; I²C for the dp transmitter | ICD-06, ICD-09 §9.6 |
+| ELC-IOB ([MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/)) | inputs: airflow, leak 1, leak 2 (status), 3 level switches, shutter open/closed; outputs: fan relay, shutter valve; I²C for the dp transmitter (outside the cell, next to the airflow switch) | ICD-06, ICD-09 §9.6 |
 | FRM-ENC ([MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/)) | wet-side panel: door, make-up grille 200 × 180 mm (sized here), Ø110 spigot and Ø50 branch holes, sealing face at x = 40; under-deck skirt opening for the cabinet drawer door; FFU high during WET hand-offs | ICD-10 §10.4, §10.5 |
 | FRM-BAS ([MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)) | WASTE zone x 25–325, y 560–805, ≤ 125 mm on the bench; pass-through cover FRM-BAS-P05 (drain and sensor holes added here) | ICD-01 §1.6, ICD-10 §10.6 |
-| ARM-INT ([MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)) | WET hand-off pose (210, 690, 150), heading 163°, approach +40 mm; shutter must be reported open before the paddle enters | ICD-03 |
+| ARM-INT ([MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)) | WET hand-off pose moved to **(195, 690, 150)** (was 210), heading ≈ 164.5°, approach +40 mm; shutter reported open before the paddle enters; ARM-INT re-teaches the WET retreat (≥ 20 mm to the CTS lid, ≥ 10° joint margin; build-stage intake) | ICD-03 |
 | SAF-HAZ ([MCORE-60](https://plane.raybello.com/voltpak/browse/MCORE-60/)) | SF-05, SF-06, SF-07; FMEA rows F-01, C-05, C-06, C-07, C-10, E-04; IT-05, IT-06 | — |
 | SW-ORC ([MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/)) | shutter sequence, FFU high during hand-off, daily airflow proof test, no dispense with the shutter open | ICD-06 |
 

@@ -69,8 +69,9 @@ p(f"A3 under-deck cabinet {c['x1']-c['x0']:.0f} x {c['y1']-c['y0']:.0f} x {c['z1
   f"{cab_in[0]:.1f} x {cab_in[1]:.1f} x {cab_in[2]:.1f} = {v_cab_l:.1f} L")
 p(f"A4 bowl outer diameter allowed by the arm-side wall around the hand-off ({P.HANDOFF[0]:.0f}, {P.HANDOFF[1]:.0f}): "
   f"<= {P.BOWL_D_MAX:.0f} mm (ALLOCATION to WET-BNC; 5 mm gap to the wall inner face -> {P.BOWL_D_MAX - 10:.0f} mm)")
-p(f"A5 arm-side wall: outer face x {P.X_ARM_OUT:.0f} <= 300 and roof {P.H_SUB:.0f} <= 400 mm above the deck -> "
-  f"WET-EXH-R07 {'MET' if P.X_ARM_OUT <= 300 and P.H_SUB <= 400 else 'FAIL'}")
+p(f"A5 arm-side wall: outer face x {P.X_ARM_OUT:.0f} <= 285, shutter mechanism <= {P.X_MECH_MAX:.0f}, roof {P.H_SUB:.0f} "
+  f"<= 400 mm above the deck -> WET-EXH-R07 {'MET' if P.X_ARM_OUT <= 285 and P.H_SUB <= 400 else 'FAIL'} "
+  f"(arm clearance along the CTS-SPN retreat: calc M, wet_arm_check_output.txt)")
 
 # ------------------------------------------------------------------ B1 arm opening
 h("B1. Arm access opening from the ARM-INT WET hand-off (design.md B1, PR #34)")
@@ -528,6 +529,12 @@ p("L2 each sensor branch: 24 V, <= 25 mA, <= 0.6 W -> limited-energy circuit (IE
   "below the clause 9.4 limits for a 24 V circuit; edition 3.1 table to be cited in the CE/UL file), no hot surface (< 40 C); housings IP67/IP68 sealed, PP/PVDF/PTFE wetted")
 p("L3 nothing else electrical inside the sub-enclosure or cabinet: fan, dp switch, dp transmitter, shutter valve and "
   "cylinder are outside the vapour spaces; WET-BNC spin motor/ESC per WET-BNC-R08 (sealed or outside)")
+
+h("M. Arm clearance to the arm-side bodies (wet_arm_check.py -> wet_arm_check_output.txt)")
+_m = Path(__file__).resolve().parent / "wet_arm_check_output.txt"
+for ln in (_m.read_text().splitlines() if _m.exists() else ["(run wet_arm_check.py)"]):
+    if "min" in ln or "hand-off (" in ln:
+        p("M " + ln.strip())
 
 print("# WET-EXH calcs output (python3 exh_calcs.py)")
 print("\n".join(OUT))

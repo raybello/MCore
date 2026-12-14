@@ -93,13 +93,12 @@ sh = P.SHUTTER
 z_sh = Z0 + sh["z_closed"]
 parts["shutter"] = box(sh["x0"], sh["x0"] + sh["t"], sh["y0"], sh["y0"] + sh["w"], z_sh, z_sh + sh["h"])
 y_r = 778.0
-parts["shutter_bracket"] = box(sh["x0"], 313.0, sh["y0"] + sh["w"], y_r + 4, z_sh - 2, z_sh + 8)
-parts["shutter_rod"] = cyl_z(311.0, y_r, z_sh + 8, z_sh + 140, 4.0)
+parts["shutter_bracket"] = box(sh["x0"], P.X_ARM_OUT + 13, sh["y0"] + sh["w"], y_r + 4, z_sh - 2, z_sh + 8)
+parts["shutter_rod"] = cyl_z(P.X_ARM_OUT + 11, y_r, z_sh + 8, z_sh + 140, 4.0)
 parts["guide_front"] = box(P.X_ARM_OUT, P.X_ARM_OUT + 2.5, sh["y0"] - 9, sh["y0"] - 1, Z0, Z0 + 262)
 parts["guide_back"] = box(P.X_ARM_OUT, P.X_ARM_OUT + 2.5, sh["y0"] + sh["w"] + 1, sh["y0"] + sh["w"] + 9, Z0, Z0 + 262)
-parts["cyl_body"] = cyl_z(311.0, y_r, z_sh + 20, z_sh + 192, 16.0, 6.0)
-parts["cyl_mount"] = box(P.X_ARM_OUT, 303.0, y_r - 10, y_r + 10, z_sh + 150, z_sh + 192)
-parts["dp_transmitter"] = box(P.X_ARM_OUT, 318.0, 600.0, 640.0, Z0 + 300, Z0 + 330)
+parts["cyl_body"] = cyl_z(P.X_ARM_OUT + 11, y_r, z_sh + 20, z_sh + 192, 16.0, 6.0)
+parts["cyl_mount"] = box(P.X_ARM_OUT, P.X_ARM_OUT + 3, y_r - 10, y_r + 10, z_sh + 150, z_sh + 192)
 
 # ---- under-deck chemical cabinet (HDPE 3.18) with drawer door and branch port
 c = P.CAB
@@ -188,6 +187,7 @@ ext["ext_branch"] = cyl_x(-110, 2.0, P.CAB_PORT[1], P.CAB_PORT[2], P.CAB_BRANCH_
 ext["ext_branch_riser"] = cyl_z(-135, P.CAB_PORT[1], P.CAB_PORT[2] - 25, zs + 60, P.CAB_BRANCH_D, P.CAB_BRANCH_D - 4)
 ext["ext_wye"] = box(-160, -110, P.CAB_PORT[1] - 25, ys + 40, zs + 60, zs + 90)
 ext["ext_dp_switch"] = box(-70, -10, ys + 20, ys + 90, zs + 90, zs + 170)
+ext["ext_dp_transmitter"] = box(-40, -10, ys - 120, ys - 80, zs + 90, zs + 120)   # SDP810, outside the cell (calc M)
 ext["ext_blast_gate"] = box(-205, -65, ys - 70, ys + 70, zs + 250, zs + 270)
 easm = cq.Assembly(name="WET-EXH_exterior")
 for n, s_ in ext.items():
@@ -235,9 +235,9 @@ for n, s_ in parts.items():
     lines.append(f"{n}, ({bb.xmin:.1f}, {bb.ymin:.1f}, {bb.zmin:.1f}), ({bb.xmax:.1f}, {bb.ymax:.1f}, {bb.zmax:.1f}), "
                  f"{vol:.1f}, {m:.0f}")
 lines += ["", f"assembly bbox min ({lo[0]:.1f}, {lo[1]:.1f}, {lo[2]:.1f}) max ({hi[0]:.1f}, {hi[1]:.1f}, {hi[2]:.1f})",
-          f"made HDPE/PP sheet and pipe parts (solid models, no fasteners): {tot/1000:.2f} kg (calc J books 6.21 kg incl. COTS)",
-          f"checks: arm-side wall outer face x {P.X_ARM_OUT:.1f} <= 300; roof top {zt - Z0:.1f} above deck <= 400; "
-          f"shutter mechanism max x {hi[0]:.1f} <= 330 (WET zone); all parts inside x 0..1000, y 0..850: "
+          f"made HDPE/PP sheet and pipe parts (solid models, no fasteners): {tot/1000:.2f} kg (calc J books 6.13 kg incl. COTS)",
+          f"checks: arm-side wall outer face x {P.X_ARM_OUT:.1f} <= 285; roof top {zt - Z0:.1f} above deck <= 400; "
+          f"shutter mechanism max x {max(parts[n].val().BoundingBox().xmax for n in parts if n.startswith(("shutter", "guide", "cyl_"))):.1f} <= {P.X_MECH_MAX:.0f}; all parts inside x 0..1000, y 0..850: "
           f"{'OK' if lo[0] >= 0 and hi[1] <= 850 else 'NO'}"]
 (HERE / "exh_cad_output.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines[-3:]))
