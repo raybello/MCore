@@ -1,9 +1,9 @@
 ---
 gate: 02-design
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: agent:claude-wet-exh  # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
+date: 2026-12-14      # YYYY-MM-DD
+evidence: [stations/wet-station/units/extraction-containment/02-design/design.md, stations/wet-station/units/extraction-containment/02-design/bom.csv, stations/wet-station/units/extraction-containment/02-design/fmea.md, stations/wet-station/units/extraction-containment/02-design/calcs/exh_params.py, stations/wet-station/units/extraction-containment/02-design/calcs/exh_calcs.py, stations/wet-station/units/extraction-containment/02-design/calcs/exh_calcs_output.txt, stations/wet-station/units/extraction-containment/02-design/cad/exh_cad.py, stations/wet-station/units/extraction-containment/02-design/cad/exh_cad_output.txt, stations/wet-station/units/extraction-containment/02-design/cad/export/WET-EXH.step, stations/wet-station/units/extraction-containment/02-design/cad/export/WET-EXH.glb, stations/wet-station/units/extraction-containment/02-design/cad/handoff_clearance.txt, stations/wet-station/units/extraction-containment/02-design/img/cutaway_context.png, stations/wet-station/units/extraction-containment/02-design/img/shutter_travel.gif, stations/wet-station/units/extraction-containment/02-design/img/handoff.gif]  # repo paths or URLs proving each exit criterion
 ---
 # Gate 02-design · WET-EXH
 

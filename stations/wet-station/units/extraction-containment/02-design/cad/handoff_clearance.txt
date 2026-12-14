@@ -1,0 +1,26 @@
+s mm (0 = hand-off), interference mm3 with the arm-side wall + open shutter
+   0     0.00
+  10     0.00
+  20     0.00
+  30     0.00
+  40     0.00
+  50     0.00
+  60     0.00
+  70     0.00
+  80     0.00
+  90     0.00
+ 100     0.00
+ 110     0.00
+ 120     0.00
+ 130     0.00
+ 140     0.00
+ 150     0.00
+ 160     0.00
+ 170     0.00
+ 180     0.00
+ 190     0.00
+ 200     0.00
+ 210     0.00
+ 220     0.00
+wafer centre crosses x = 300 at y = 662.5; projected half width 52.3; clearance to the opening edges 23.2 / 22.2 mm
+worst interference 0.00 mm3 -> CLEAR

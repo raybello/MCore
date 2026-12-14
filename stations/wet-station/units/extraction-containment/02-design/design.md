@@ -1,0 +1,213 @@
+# WET-EXH · Extraction and containment — Design
+
+Plane: [MCORE-41](https://plane.raybello.com/voltpak/browse/MCORE-41/) (WET-EXH). Requirements: `../01-requirements/requirements.md`.
+Calcs: `calcs/exh_calcs.py` → `calcs/exh_calcs_output.txt` ("calc X" below). Parameters: `calcs/exh_params.py`.
+CAD: `cad/exh_cad.py` → `cad/export/WET-EXH.step` + `.glb` (ADR-0018; unit frame = bench frame, placement [0, 0, 0]).
+FMEA: `fmea.md`. BOM: `bom.csv`. Images: `img/`.
+
+![WET-EXH cutaway with context](img/cutaway_context.png)
+
+*Cutaway (roof, front wall, cabinet top and door hidden): HDPE sub-enclosure x 42–300, y 552–808, 400 mm high;
+exhaust plenum low on the left with the Ø110 spigot through the wet-side panel; arm shutter on the cell side of the
+arm-side wall; under-deck chemical cabinet with three segregated drawers (orange = oxidiser, brown = iodide,
+blue = solvent). Context, not WET-EXH parts: WET-BNC bowl envelope Ø157 (blue), wafer and paddle at the ARM-INT
+hand-off, the deck section, the left panel and the site duct with the airflow switch.*
+
+## 1. Concept and why
+| Decision | Chosen | Rejected and why |
+|---|---|---|
+| Fan position | **Off the cell, at the discharge end** of the site duct (wall or window terminal) | In the cell: a fan in the cell pushes the duct downstream of it above room pressure, so a duct leak inside the building would push vapour out; it also costs 1.5–2.5 kg of the 7 kg cap and its noise sits at 1 m from the cell (FRM-ENC-R09). At the discharge end the whole duct is under suction |
+| Fan type (R02) | **PP forward-curved blower, induction motor on the outside of the scroll**: Plastec 15 P15SS4P033 (310 cfm, 0.63 in wg, 0.33 hp, 115/230 V) | EC inline fans (AC Infinity class, ~$130): motor in the air stream, fails R02. Plastec Storm 10 (77 cfm max, 0.6 in wg): cannot give 120 m³/h at 150 Pa. Steel shaded-pole blowers: motor outside, but the scroll corrodes in iodine/NOx traces. **Cost: see Q3** |
+| Containment of the arm opening (R01) | **Pneumatic shutter** in the arm-side wall, open only for a hand-off | No shutter: a 150 × 100 mm opening into a sub-enclosure 5 Pa below the cell carries ≥ 60 m³/h out of the cell at all times; the FFU (32–97 m³/h) cannot hold the cell positive and R01's 5 Pa is not reachable (calc B2) |
+| Bottles | **Under-deck chemical cabinet** (FRM-BAS-R16 WASTE zone), 3 segregated drawers, extracted by its own branch | In the sub-enclosure: the floor (245 × 243 mm) is taken by the bowl (calc A4); bottles there would leave no room for segregated containment |
+| Vapour pickup | **Low slot** (z 62–87 above the deck) along a plenum on the left wall, plus a Ø50 port for the WET-BNC bowl exhaust | High pickup: acetone vapour is 2.0× heavier than air (MW 58 vs 29), it collects at the floor |
+| Airflow proof (R02, R08) | **Orifice plate (Ø80 in DN100) + Dwyer 1910-00 diaphragm switch** across it, outside the cell | Static-pressure switch on the duct: a blocked inlet raises the suction and reads as "OK". Thermal flow switch: electronics in the duct, needs an IS barrier. The orifice reads flow², fails safe in every direction (calc D5) |
+| Leak sensing (R13) | **Optical point sensors** (prism, PVDF/PTFE body), 1 per compartment | Conductive probes and rope: blind to acetone and IPA |
+
+## 2. Layout (bench frame, mm; deck top z 186.18)
+| Item | Position | Source |
+|---|---|---|
+| Sub-enclosure outer | x 42–300, y 552–808, deck to deck + 400 | ICD-01 §1.3, R07; placements envelope |
+| Arm-side wall | HDPE 6.35, outer face **x = 300.0**, top **400.0** above the deck | R07 |
+| Arm opening | y 587–737, z 135–235 above the deck (150 × 100) | calc B1, `cad/handoff_clearance.txt` |
+| Shutter + cylinder | x 303–319 (cell side), travel 120 mm down to open, cylinder top 312 above the deck | calc I3; Q1 |
+| Left collar frame | x 42–48.35, aperture y 572–788, z 20–380, EPDM gasket on the FRM-ENC sealing face x = 40 | ICD-10 §10.5; Q4 |
+| Exhaust plenum | x 48–118, y 565–800, z 10–160 above the deck; slot y 580–780, z 62–87; bowl port Ø50 at (y 690, z 120) | calc C |
+| Spigot | DN100 PP-HT, OD 110, centre y 730, z 85 above the deck (bench z 271.2), to x = 2 | ICD-10 §10.4 |
+| Floor tray | x 120–292, y 560–800, 60 high (one-piece PP) | calc G3 |
+| Make-up grille (FRM-ENC part) | wet-side panel, y 580–780, z 200–380 above the deck (200 × 180 gross, 50 % free, ISO coarse pad) | calc B2, R05 |
+| Chemical cabinet | x 25–325, y 560–805, bench z 0–125; door on the left face with a 100 × 30 vent; Ø50 branch at (y 780, z 100) | FRM-BAS-R16; calc G |
+| Bowl (WET-BNC allocation) | outer Ø ≤ 157 at the hand-off (210, 690) | calc A4 |
+
+Cell context (`img/cell_context.png`, `python3 tools/assemble_cell.py`): WET-EXH loads from its STEP with 0 new
+warnings (the only warning is the existing ARM-RCK ↔ CUR-HOT overlap).
+
+![Assembly, closed](img/assembly.png)
+
+## 3. Air design (R01, R02, R05) — calc B2, C
+The network (fan curve, duct and fittings, orifice, plenum slot, grille with filter, opening or shutter leakage,
+cell with FFU and leakage) is solved for shutter closed/open × FFU low/nominal/high × filter clean/dirty:
+
+| Result | Value | Requirement |
+|---|---|---|
+| Total extraction (cell spigot + cabinet branch) | **145–151 m³/h** in every state (operating point ≈ 148 m³/h at 146 Pa) | R02 ≥ 120 → **met**, margin 23 % |
+| Sub-enclosure below the cell, shutter closed | **12.7–24.8 Pa** | R01 ≥ 5 Pa → **met** (2.5× at the worst state) |
+| Face velocity, shutter open | **1.37–1.70 m/s** inward | R01 ≥ 0.4 m/s → **met** (3.4×) |
+| Grille share with the shutter closed | 92 % of the sub-enclosure flow; the full extraction passes the grille at 31 Pa with a dirty filter, fan reserve 56 Pa | R05 → **met** |
+| Cell pressure while the shutter is open | −2.2 Pa (FFU low) … **+0.2 Pa (FFU high)** | allocation: FFU high during each hand-off (§10) |
+| Duct velocity | 4.9 m/s in DN100 (ID 103.6) | ICD-07 (4.2 m/s at 120 m³/h) |
+| Loss budget at 148 m³/h | grille 14 · slot + spigot 44 · orifice 26 · site duct 4 m + 3 elbows + terminal 62 = 146 Pa | fan curve 145 Pa |
+
+Sensitivity: with the fan curve 25 % weaker than modelled the flow is 124 m³/h, still ≥ 120; at 50 % it is 101 m³/h
+and the airflow switch trips (calc B2.7). A 4-in PVC blast gate sets the commissioning flow (calc B2.8). The fan curve
+shape is UNVERIFIED (parabola through the catalogue end points); the M3 commissioning measures the real point.
+
+## 4. Airflow proving and WET PERMIT (R02, R08, R09) — calc D, F
+* **Sensor:** Ø80 mm sharp-edged orifice plate (HDPE 3.18 disc between two DN110 PP-HT sleeves, β = 0.77) in the riser
+  just outside the wet-side panel, **downstream of the wye** where the cabinet branch joins, so it measures the total
+  flow. Taps 1 D upstream and ½ D downstream (ISO 5167-2 D and D/2 taps) to a Dwyer **1910-00** (17–37 Pa range) on the
+  outside of the left panel. Δp = 31.7 Pa at 100 m³/h, 69 Pa at the operating point.
+* **Setpoint:** falling trip at **100 m³/h** (31.7 Pa). The SAF-HAZ worst-case spill needs ≥ 90 m³/h for ≤ 25 % LEL
+  (calc E3), so the trip is 11 % above the limit flow; the switch remakes at ≈ 115 m³/h, below the 145 m³/h minimum
+  operating flow (no chatter).
+* **Wiring:** normally-open contact, closed = flow proven, in the WET PERMIT input loop (ELC-PWR-R03, ICD-09 §9.9), status
+  `airflow` to the IOB (ICD-09 §9.6). Wire break or switch failure opens the loop (fail-safe). 24 V at ≥ 10 mA wetting
+  current (silver contacts; gold-contact variant preferred, UNVERIFIED availability).
+* **Purge (R09):** WET PERMIT returns only after `airflow` has been closed continuously for **30 s** (on-delay timer in
+  the WET PERMIT input, ELC-PWR allocation). At the trip flow the sub-enclosure gets 30 volume changes and the cabinet
+  64 in 30 s (calc F); R09 asks ≥ 5.
+* **Proof test:** SW-ORC switches the fan off for 10 s at every start-up and expects `airflow` and `wet_permit` to drop
+  (FMEA F-EXH-08). It detects a stuck switch, the one latent failure. IT-05 (SAF-HAZ) repeats it with a blocked duct at
+  M3 and M5.
+* **Monitoring (not a safety function):** Sensirion SDP810-125Pa on the IOB I²C expansion, outside the sub-enclosure,
+  logs cell − sub-enclosure Δp (R01 evidence, SYS-019) and warns below 8 Pa.
+
+## 5. Solvent vapour and LEL margin (R06, R12) — calc E
+EPA RMP pool-evaporation model × 3 (the SAF-HAZ calc 3 basis: 30 °C room plus local air speed), acetone (LEL 2.5 %)
+and IPA (2.0 %):
+
+| Case | Pool | Flow | % LEL | Limit 25 % |
+|---|---|---|---|---|
+| Acetone, SAF-HAZ basis (whole WET footprint 0.099 m²), in the duct | 0.377 g/s | 148 m³/h operating | **15.2** | met, 1.6× margin |
+| same, at the airflow-switch trip | | 100 m³/h | **22.4** | met (worst case) |
+| Acetone, whole sub-enclosure floor (0.060 m²), inside the sub-enclosure at trip | 0.23 g/s | 76 m³/h | 17.1 | met |
+| Acetone, floor tray (0.041 m²), inside the sub-enclosure at trip | 0.157 g/s | 76 m³/h | 11.8 | met |
+| Acetone, cabinet solvent drawer (0.022 m²) at trip | 0.084 g/s | 24 m³/h | 21.2 | met (R12) |
+| IPA, SAF-HAZ basis, at trip | 0.071 g/s | 100 m³/h | 5.1 | met |
+| Normal process: 5 ml acetone puddle in 60 s | 0.066 g/s | 148 m³/h | 2.7 | met |
+
+**LEL margin:** at the operating flow the worst modelled spill reaches 15.2 % LEL in the exhaust, **6.6× below the
+LEL**; at the lowest flow at which WET PERMIT can exist it reaches 22.4 %, **4.5× below the LEL**. Normal processing is
+at 2.7 % LEL (37× below). Without extraction the margin is gone (SAF-HAZ calc 3: 8.7 % v/v in the whole cell), which
+is why WET PERMIT, not dilution, is the protection, and why nothing in the vapour spaces can ignite (§7).
+
+The one combination outside the 25 % line is the SAF-HAZ 0.099 m² pool **inside** the sub-enclosure at the trip flow
+(28 %): that pool is larger than the sub-enclosure floor (0.060 m²) and cannot exist there; the duct value for it is 22.4 %.
+
+## 6. Containment, segregation and waste (R03, R04, R11, R13) — calc G
+* **Cabinet drawers:** three one-piece moulded PP trays, inner 280 × 66 / 66 / 79 × 92 mm, side by side in the cabinet
+  (229 of 232 mm). Each holds the stream's supply and waste bottles: oxidiser (250 + 500 ml), iodide (250 + 500 ml),
+  solvent (2 × 250 + 400 ml). Free volume 846 / 846 / 1010 ml vs ≥ 825 / 825 / 990 ml → **≥ 110 % per compartment**. The
+  drawers slide out through the cabinet door; bottles are never lifted over a tray wall inside the cabinet.
+* **Bottles:** low-form HDPE, ≤ 95 mm tall (bottle + 20 mm cap fitting fits the 112 mm inner height), rectangular so
+  they fit the drawer width (500 ml: 62 × 100 mm), caps colour-coded per stream (orange, brown, blue) with **keyed
+  fittings** per stream, GHS labels per SDS (SAF-HAZ-R11). Waste caps carry the drain inlet, a vent to the cabinet
+  (extracted) and the level float.
+* **Floor tray** (sub-enclosure): one-piece PP 172 × 240 × 60 under the bowl; 1066 ml free ≥ 275 ml (one 250 ml
+  supply bottle pumped in by a burst line before the pot vents).
+* **Total:** 3767 ml of containment for the 2480 ml of liquid in the cell (152 %) if the aqueous stream (DI supply 1 L,
+  rinse waste 1 L) is outside the cell. With it inside, the total liquid is 4480 ml (SAF-HAZ calc 2) and no segregated
+  2.2 L compartment fits anywhere in the WET zone (calc G5) → **Q2**.
+* **Drains:** WET-BNC's drain diverter lines (one per stream, PTFE/PFA) pass the deck pass-through at (150, 575) and the
+  HDPE cover FRM-BAS-P05 (holes added here), then a gland in the cabinet top, into the stream's waste cap. No shared
+  drain path (R11).
+* **Leak sensing:** channel L1 = 1 optical sensor in the floor-tray corner; channel L2 = 3 optical sensors, one per drawer
+  at its low end (drawers sit 1° tilted toward the door). Each channel is wired fail-safe into WET PERMIT (SAF-HAZ SF-06,
+  ICD-09 `leak_1`, `leak_2`). Trip ≤ 10 ml (prism wets at ~2 mm depth in the corner pocket; UNVERIFIED until IT-06).
+* **Level:** 1 PP float switch (reed, 24 V, ≤ 2 mA) per hazardous waste bottle → IOB (SF-07).
+
+## 7. Ignition sources and electrical (R10) — calc L
+Nothing powered inside the sub-enclosure, plenum or cabinet except the 4 leak sensors and 3 float switches:
+24 V, current-limited ≤ 25 mA, sealed IP67/IP68, no hot surface. Stored energy in their wiring is ≈ 0.09 µJ against
+the 1.15 mJ minimum ignition energy of acetone (10⁴×). Fan, airflow switch, Δp transmitter, shutter valve and cylinder
+are outside the vapour spaces. The fan's AC never enters the cell: it runs from a room outlet through a 24 V-triggered,
+UL-listed outlet relay driven by an IOB output (DR-10: ≤ 24 V outside the power enclosure).
+
+## 8. Strength, stiffness and safety margins — calc I
+| Item | Load | Result | Margin |
+|---|---|---|---|
+| Arm-side wall HDPE 6.35, 256 × 400 | 157 Pa (inlet blocked, fan shut-off) | 0.29 mm, 0.13 MPa | 46× on 6 MPa allowable (creep basis) |
+| Back wall HDPE 3.18, 245 × 400 | 157 Pa | 2.0 mm, 0.49 MPa | 12× |
+| Roof HDPE 3.18 | 157 Pa; self weight + 1 kg | 0.96 mm; 1.2 mm | 22×; 18× |
+| Cabinet top HDPE 3.18 | 157 Pa | 1.4 mm, 0.36 MPa | 17× |
+| Shutter actuator Ø10 at 2 bar | 15.7 N open, 13.2 N close | vs 140 N ISO/TS 15066 hand quasi-static limit | 9× |
+| Shutter vs suction | 25 Pa × 150 cm² = 0.37 N | ≪ 13 N actuator force | 35× |
+| Spigot | ≤ 20 N site duct load (install guide) | 2 × M5 with 316 backing washers in 6.35 HDPE | ≫ 20 N |
+| Cabinet floor | 2.9 kg liquid | on the bench, no bending | — |
+
+Allowable 6 MPa = 25 % of the 23 MPa HDPE yield, with the 800 MPa long-term creep modulus (Matweb HDPE sheet data).
+
+## 9. Compliance (IEC/UL 61010-1, SAF-HAZ-R04)
+| Clause (61010-1 ed. 3.1) | How WET-EXH meets it | Evidence |
+|---|---|---|
+| 7 mechanical hazards (moving parts) | shutter force ≤ 16 N, edge inside the interlocked cell; front doors locked while the arm runs (ADR-0019) | calc I3 |
+| 9 fire: limited-energy circuits, fire enclosure | only 24 V ≤ 25 mA sensors inside HB-class HDPE/PP; no fire enclosure needed for limited-energy circuits (9.4) | calc L |
+| 11.2–11.3 fluids: cleaning, spillage, overflow | segregated ≥ 110 % containment per stream, overflow inhibited by level switches, leak sensors stop wet power | calc G, SF-06, SF-07 |
+| 13.1 poisonous and injurious gases | extraction ≥ 120 m³/h proven in hardware; face velocity inward at every opening; duct below room pressure | calc B, D |
+| 13.2 explosion and implosion | ≤ 25 % LEL with extraction proven; no ignition sources in the vapour spaces; purge before re-enable | calc E, F, L |
+| 16 / 17 risk assessment | rows in `fmea.md` merged into SAF-HAZ `fmea.md` | `fmea.md` |
+| 5 marking | GHS labels per bottle, ISO 7010 W021 (flammable) and W016 (toxic) on the wet door | SAF-HAZ-R11 |
+
+The fan is a separately listed site item (Plastec UL/CSA listing UNVERIFIED); the installation guide (GTM-DOC) states the
+duct, outlet and fan location requirements.
+
+## 10. Operation (sequence, interface to SW-ORC and FW-IO)
+1. Cell on → IOB switches the fan relay on → `airflow` closes → 30 s → WET PERMIT may close (with lid, leaks, key).
+2. Daily proof test at start-up (§4).
+3. Hand-off: SW-ORC sets the FFU high → opens the shutter (valve V20) → waits for `shutter_open` → arm enters, places
+   or picks, retreats → shutter closes → `shutter_closed` → FFU back to its set point. ≤ 20 s.
+4. No dispense with the shutter open (SW-ORC interlock; the hardware WET PERMIT does not include the shutter because an
+   open shutter keeps inward face velocity, calc B2).
+5. Airflow loss → WET PERMIT drops ≤ 1 s → pot vents, wet valves and heaters off → alarm; re-enable only after 30 s of
+   proven airflow and an operator reset.
+6. Waste full → that stream's dispense inhibited (SF-07); operator swaps the bottle in its drawer (SOP, SAF-HAZ).
+
+## 11. Requirement traceability
+| Req | How met | Status |
+|---|---|---|
+| WET-EXH-R01 | sub-enclosure + shutter; 12.7 Pa min closed, 1.37 m/s min open (calc B2) | met by analysis; T at M3 |
+| WET-EXH-R02 | Plastec PP blower, induction motor outside the scroll, at the discharge end; 145 m³/h min; DN100 PP-HT; orifice + 1910-00 switch in WET PERMIT | met by analysis; **fan cost Q3** |
+| WET-EXH-R03 | 3 drawers + floor tray, 3767 ml; 2 leak channels | met if Q2 accepted; I, T |
+| WET-EXH-R04 | 3 hazardous waste bottles in segregated drawers, float level switches, GHS labels, coloured keyed caps | met |
+| WET-EXH-R05 | grille 200 × 180 in the wet-side panel, carries 92 % of the sub flow; full flow at 31 Pa dirty | met by analysis (grille is FRM-ENC's part) |
+| WET-EXH-R06 | 15.2 % LEL operating, 22.4 % at trip (calc E) | met; T at M3 |
+| WET-EXH-R07 | wall outer face x 300.0, top 400.0 | met (CAD check); shutter Q1 |
+| WET-EXH-R08 | trip 100 m³/h ≥ 90 m³/h limit flow; NO contact fail-safe; daily proof test | met |
+| WET-EXH-R09 | 30 s on-delay; ≥ 30 volume changes | met (ELC-PWR implements) |
+| WET-EXH-R10 | only sealed 24 V ≤ 25 mA sensors inside; everything else outside | met |
+| WET-EXH-R11 | one drawer, drain path and cap key per stream | met |
+| WET-EXH-R12 | cabinet branch 35 m³/h; 21.2 % LEL at trip | met |
+| WET-EXH-R13 | optical sensors, 2 channels | met by design; T (IT-06) |
+| WET-EXH-R14 | HDPE, PP, PP-HT, PVDF/PTFE sensors, A2 fasteners outside the liquid path | met |
+| WET-EXH-R15 | 6.21 kg in the cell (calc J); fan off the cell (−60 W on the cell budget); ≤ 45 dBA allocation | met by analysis; noise T at M3 |
+| WET-EXH-R16 | pneumatic shutter, 2 reed sensors, 16 N, outside the vapour space | met; Q1 |
+
+## 12. Open questions (each with a recommendation)
+| # | Question | Recommendation | To |
+|---|---|---|---|
+| Q1 | The shutter and its cylinder sit on the cell side of the arm-side wall at x 300–319 (inside the WET zone, ≤ 312 mm above the deck). R07 limits the **wall**; is the mechanism allowed there? It takes 19 mm of the 155 mm ARM-INT wall clearance | **Yes**: the arm keeps ≥ 136 mm (ARM-INT-R02 needs ≥ 20); ARM-INT re-runs its pose check with the shutter box at its next CAD update | PM |
+| Q2 | The aqueous stream (DI supply 1 L, rinse waste 1 L) does not fit in segregated containment in the WET zone. Where does it go? | **Outside the cell**: two 2 L PP bottles in a PP tray on the bench next to the wet side, connected through a bulkhead in the wet-side panel; in-cell liquid drops 4480 → 2480 ml. Alternative: halve both to 500 ml (5 wafers between empties) | PM (WET-BNC, SAF-HAZ inventory) |
+| Q3 | The only fan found that meets R02 as written (PP, induction motor outside the scroll, ≥ 120 m³/h at ~150 Pa) is the Plastec P15SS4P033 at **$1,499** (hvacdirect listing). Plan section 9 books the inline fan inside $900–1,600 for coat + wet + cure | **Owner decision.** Recommended: buy the Plastec (meets R02, corrosion-proof). Cheaper: a steel shaded-pole blower with an outside motor (~$150–250, UNVERIFIED) with a shorter life in iodine/NOx traces; or make the fan a site-supplied item specified in the install guide (kit cost drops, the prototype still needs one). An EC inline fan (~$130) needs an ADR that weakens R02 and is not recommended | **owner** ([YOU] item) |
+| Q4 | ICD-10 §10.5 makes the cell panels the sub-enclosure's outer left and back walls. This design adds its own back wall and seals a collar to the left panel. FRM-ENC must give a flat sealing face at x = 40 around y 552–808, z deck–deck + 400 (the cage rail is not flat there) | **Accept**: own back wall (+0.3 kg) keeps acetone vapour off the 6 mm two-wall PC; FRM-ENC adds an HDPE sealing frame on the cage | PM (FRM-ENC, PGM-REQ ICD-10 change) |
+| Q5 | The bowl outer diameter is limited to 157 mm by the arm-side wall at x ≤ 300 around the ARM-INT hand-off (210, 690) | **Accept** for WET-BNC (Ø100 wafer + 28 mm splash gap per side); if WET-BNC needs more, move the hand-off to x ≤ 195 (ARM-INT re-check) rather than the wall | PM (WET-BNC, ARM-INT) |
+| Q6 | The extraction adds one valve output (shutter V20) and 5 inputs (2 shutter, 3 level) to ELC-IOB, already short (ICD-07 G-17, ICD-09 09-3) | **Take them on the ELC-IOB expansion board** recommended in ICD-07 §7.5 | PM (ELC-IOB) |
+
+## 13. Allocations to other units
+| To | Allocation |
+|---|---|
+| WET-BNC | bowl Ø ≤ 157 at (210, 690); bowl exhaust Ø50 hose to the plenum port, ≤ 30 m³/h; supply bottles in the cabinet drawers (≤ 95 mm tall); drains one per stream through the pass-through; pot relief to the bowl |
+| ELC-PWR | WET PERMIT inputs `airflow` (NO contact), `leak_1`, `leak_2`; 30 s on-delay before WET PERMIT returns |
+| ELC-IOB | inputs `airflow`, `leak_1/2` status, `shutter_open`, `shutter_closed`, `level_OX/IOD/SOL`; outputs `fan_run`, V20; I²C SDP810 |
+| FRM-ENC | wet-side door with the 200 × 180 grille (50 % free, ISO coarse pad holder), Ø112 and Ø52 holes at (y 730, bench z 271) and (y 780, bench z 100), sealing face at x = 40; skirt opening for the cabinet door x = 25, y 564–801, bench z 2–121; FFU high on request (SW-ORC); noise allocation ≤ 45 dBA |
+| SW-ORC | §10 sequence; daily proof test; no dispense with the shutter open |
+| GTM-DOC | install guide: duct ≤ 4 m and ≤ 3 elbows to the outlet, fan at the discharge end ≥ 3 m from the cell, room outlet for the fan, outlet away from air intakes |

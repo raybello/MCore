@@ -33,6 +33,9 @@ library:
   led:          {material: "LED + collector (COTS)", colour: "#F1F2F4", finish: satin, roughness: 0.4}
   stage-cots:   {material: "ballscrew stage (COTS)", colour: "#3C4048", finish: "black anodised", metallic: 0.4, roughness: 0.5}
   pc-clear:     {material: polycarbonate, colour: "#D8E6F0", finish: clear, opacity: 0.18, roughness: 0.05}
+  hdpe-white:   {material: "HDPE sheet", colour: "#ECECE6", finish: "cut sheet, matte", roughness: 0.7}
+  pp-natural:   {material: "polypropylene (moulded, COTS)", colour: "#E4DFCF", finish: "moulded, satin", roughness: 0.5}
+  pp-pipe:      {material: "PP-HT pipe (EN 1451)", colour: "#9AA0A6", finish: "extruded, satin", roughness: 0.45}
   galvanised:   {material: "5052-H32 aluminium", colour: "#BFC3C8", finish: "bent, deburred", metallic: 0.7, roughness: 0.45}
 
 parts:
@@ -89,6 +92,28 @@ parts:
   "ARM-INT/B601-DM*": {material: "reBot B601-DM (aluminium + printed covers)", colour: "#E6E8EB", finish: "painted / printed", roughness: 0.6}
   "ARM-INT/ARM-ATC*": al-black
   "ARM-INT/*": al-mill
+  # WET-EXH
+  "WET-EXH/cap_OX*": {material: "PP cap, oxidiser stream", colour: "#E8772E", finish: moulded, roughness: 0.5}
+  "WET-EXH/cap_IOD*": {material: "PP cap, iodide stream", colour: "#7A4A2A", finish: moulded, roughness: 0.5}
+  "WET-EXH/cap_SOL*": {material: "PP cap, solvent stream", colour: "#2F6FD6", finish: moulded, roughness: 0.5}
+  "WET-EXH/bottle*": pp-natural
+  "WET-EXH/drawer*": pp-natural
+  "WET-EXH/floor_tray*": pp-natural
+  "WET-EXH/spigot*": pp-pipe
+  "WET-EXH/branch*": pp-pipe
+  "WET-EXH/shutter_rod*": steel
+  "WET-EXH/cyl_*": al-clear
+  "WET-EXH/leak_*": connector
+  "WET-EXH/level_*": connector
+  "WET-EXH/dp_*": connector
+  "WET-EXH/ref_wafer*": wafer-au
+  "WET-EXH/ref_WET-BNC*": {material: "WET-BNC bowl envelope (reference)", colour: "#4C8BF5", finish: translucent, opacity: 0.35}
+  "WET-EXH/ref_ARM-WEE*": petg-black
+  "WET-EXH/ref_deck*": al-mill
+  "WET-EXH/ref_left_panel*": pc-clear
+  "WET-EXH/ext_dp_switch*": connector
+  "WET-EXH/ext_*": pp-pipe
+  "WET-EXH/*": hdpe-white
   # FRM-BAS
   "FRM-BAS/foot_bracket*": galvanised
   "FRM-BAS/foot_stem*": steel
