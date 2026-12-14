@@ -2,7 +2,9 @@
 """PGM-BOM per-unit cost allocations against SYS-022 ($12,000 per cell, excl. labour and program consumables).
 
 Run: python3 00-program/bom/calcs/allocations.py   (its output is pasted into ../cost-allocations.md)
-Reads 00-program/units.yaml, every unit's 02-design/bom.csv and 00-program/bom/master-bom.csv.
+Reads 00-program/units.yaml, every unit's 02-design/bom.csv (with the build-stage route/price changes of
+<unit>/04-build/bom-changes.csv, whose rows replace the design row of the same part_id) and
+00-program/bom/master-bom.csv.
 Prints the tables used in ../cost-allocations.md (owner decision 2026-12-14, Plane MCORE-62).
 
 Rules (stated again in cost-allocations.md):
@@ -97,10 +99,11 @@ ALLOC = {
           "C-MAG3", "C-ROD", "C-DWL2", "C-SCR", "C-CRB", "C-INS"], 250.0,
          "upstream v4 BOM (ball joints, bearings, magnets, motors, PCBs, LL-10): plan.md sec. 9 'Fine stage' low end"),
         (["C-ENC"], 3 * 21.0, "3 x MT6835 at the LL-09 allowance $21 (allowances.md A6)"),
-        (["FST-BAS-M", "FST-EEA-M", "FST-TOP", "FST-SPA", "FST-SPC", "C-BALL6", "C-MAG10", "C-SCR2", "C-DWL4",
-          "C-TUBE", "C-PI4"], 60.0,
-         "MCore additions: 3 milled stock pieces at PRS-CXY stock prices (CXY-M03 $12), balls/magnets/fittings "
-         "at MFR-305 $1 / CXY-C09 $0.40 class (ESTIMATE)"),
+        (["FST-EEA-M", "FST-TOP", "FST-SPA", "FST-SPC", "C-BALL6", "C-MAG10", "C-SCR2", "C-DWL4",
+          "C-TUBE", "C-PI4"], 48.0,
+         "MCore additions: 2 milled stock pieces at PRS-CXY stock prices (CXY-M03 $12), balls/magnets/fittings "
+         "at MFR-305 $1 / CXY-C09 $0.40 class (ESTIMATE); FST-BAS-M is priced in 04-build/bom-changes.csv "
+         "(JLCPCB, ORD-018), its $12 stock share is taken out"),
         (["C-BRG"], 60.0, "6 hybrid ceramic bearings, ASSUMPTION $10 each (size UNVERIFIED in the BOM)"),
     ],
     "PRS-CHK": [
@@ -109,7 +112,8 @@ ALLOC = {
          "pins at CXY-C09 $0.40, discs at MFR-307 $6, shims at CXY-C11 $6, barbs + screws (ESTIMATE)"),
     ],
     "PRS-DCK": [
-        (["DCK-BAR", "DCK-CUP"], 28.0, "38 x 76 x 265 bar ~ CXY-M01 stock $25 + cup offcut $3"),
+        (["DCK-CUP"], 3.0, "cup offcut $3; DCK-BAR is priced in 04-build/bom-changes.csv (JLCPCB, ORD-018), its "
+         "$25 bar stock (CXY-M01 class) is taken out"),
         (["DCK-PCB-12", "DCK-PCB-20", "DCK-PCB-HAL", "C-TMAG2"], 20.0,
          "3 small JLC boards (A-PCB $2 per 5) + share of PCBA, TMAG5273 x2, ESTIMATE"),
         (["C-SPR12", "C-SPR20"], 20.0, "2 spring-pin strips per cell (BOM qty 1 + 1 spare each), ASSUMPTION $10 each"),
@@ -256,6 +260,16 @@ def stage(path: str) -> str:
     return m.group(1) if m else "-"
 
 
+def read_bom(path: str) -> list[dict]:
+    """A unit's 02-design/bom.csv with its build-stage changes (04-build/bom-changes.csv) applied by part_id."""
+    bom = REPO / path / "02-design/bom.csv"
+    if not bom.exists():
+        return []
+    ch = REPO / path / "04-build/bom-changes.csv"
+    over = {r["part_id"]: r for r in csv.DictReader(ch.open())} if ch.exists() else {}
+    return [over.get(r["part_id"], r) for r in csv.DictReader(bom.open())]
+
+
 def fnum(s: str) -> float | None:
     try:
         return float(s)
@@ -295,7 +309,7 @@ def model() -> dict:
         bom = REPO / u["path"] / "02-design/bom.csv"
         r = dict(id=u["id"], plane=u["plane"], kind=u["kind"], stage=stage(u["path"]), priced=0.0, alloc=0.0,
                  committed=0.0, status="", basis="")
-        lines = list(csv.DictReader(bom.open())) if bom.exists() else []
+        lines = read_bom(u["path"])
         if lines:
             excl, peq = EXCLUDE.get(u["id"], {}), PROGRAM_EQUIP.get(u["id"], {})
             covered = {i for ids, _, _ in ALLOC.get(u["id"], []) for i in ids}
@@ -413,10 +427,7 @@ def main() -> None:
     print("|---|---|---|---|---|")
     master = m["master"]
     for u in m["units"]:
-        bom = REPO / u["path"] / "02-design/bom.csv"
-        if not bom.exists():
-            continue
-        for ln in csv.DictReader(bom.open()):
+        for ln in read_bom(u["path"]):
             ll = COMMITTED_LL.get(ln["part_id"])
             if not ll:
                 continue

@@ -4,7 +4,8 @@
     pip install -r tools/requirements.txt          (cadquery/OCP: part volumes from the STEP files)
     python3 00-program/bom/calcs/carvera_rev1.py > 00-program/bom/calcs/carvera_rev1_results.md
 
-Reads every unit's 02-design/bom.csv and 00-program/fab-routes.yaml, then
+Reads every unit's 02-design/bom.csv (with the build-stage route changes of <unit>/04-build/bom-changes.csv, whose
+rows replace the design row of the same part_id) and 00-program/fab-routes.yaml, then
   S  survey: every made part NOT routed to mill-carvera (jlcpcb, sendcutsend, print-ad5m) plus the machined-looking
      COTS lines, checked against the Carvera envelope and the owner's material rule; class A/B/C with the reason
      (REVIEW below, written from the unit designs and the cited files);
@@ -145,17 +146,31 @@ REVIEW = {
                      "the Carvera can re-cut the bore (ISO 5167-2 edge, WET-EXH bom note)."),
     "OPT-NKA": ("C", "Printed adapter for inspection only (owner request MCORE-79), not in the metrology loop; the "
                      "M25 x 0.75 thread is not milled with a 1/8 in tool without a single-point thread mill."),
+    **{k: ("C", "Owner decision 2026-12-14 (ORD-018): moved from mill-carvera to JLCPCB CNC by the unit's "
+                     "04-build/bom-changes.csv; one Carvera cannot carry the M1 batch (section C).")
+       for k in ("FST-BAS-M", "DCK-BAR", "MFR-108")},
     "ARM-INT-C01": ("C", "COTS tube cut to 193.65 mm with square ends: the end faces need Z > 130 mm (ARM-INT design)."),
 }
 EXCLUDE_ROUTES = {"cots"}
 MACHINED_COTS = {"ARM-INT-C01"}          # COTS lines that are machined stock (survey includes them)
 
 
+ROUTE_CHANGES = []   # (uid, unit, design row, build row) for build-stage changes that move a part off mill-carvera
+
+
 def boms():
+    ROUTE_CHANGES.clear()
     for uid, u in UNITS.items():
         p = ROOT / u["path"] / "02-design/bom.csv"
+        ch = ROOT / u["path"] / "04-build/bom-changes.csv"
+        over = {r["part_id"]: r for r in csv.DictReader(ch.open())} if ch.exists() else {}
         if p.exists():
             for r in csv.DictReader(p.open()):
+                if r["part_id"] in over:
+                    new = over[r["part_id"]]
+                    if r["fab_route"] == "mill-carvera" and new["fab_route"] != "mill-carvera":
+                        ROUTE_CHANGES.append((uid, u, r, new))
+                    r = new
                 yield uid, u, r
 
 
@@ -269,7 +284,17 @@ def main() -> None:
               (298.45, 196.85, 12.7), RIG / "RIG-BAS.step"),
              ("PGM-BOM rig", "RIG-COL", "Rig column 44.45 x 101.6 x 285 (MFR-101 section, short)", 2, "6061-T6",
               (44.45, 101.6, 285.0), RIG / "RIG-COL.step")]
-    out = []
+    moved_rows = []
+    for uid, u, r, new in ROUTE_CHANGES:
+        rel = STEP.get(r["part_id"]) or (r["part_number"] if r["part_number"].startswith("cad/") else "")
+        step = ROOT / u["path"] / "02-design" / rel if rel else None
+        size = tuple(float(r[k]) for k in ("size_x_mm", "size_y_mm", "size_z_mm"))
+        moved_rows.append((uid, r["part_id"], r["name"], int(float(r["qty"])), r["material"], size, step))
+    out, outside = [], []
+    for uid, pid, name, q, mat, size, step in moved_rows:
+        v, stock, removed, n, t, basis = estimate(pid, mat, size, step, q)
+        outside.append(dict(uid=uid, pid=pid, name=name, q=q, mat=mat, v=v, stock=stock, rem=removed, n=n, t=t,
+                            tq=t, basis=basis, p=PRIO.get(pid, 7)))
     for uid, pid, name, q, mat, size, step in rows:
         v, stock, removed, n, t, basis = estimate(pid, mat, size, step, q)
         out.append(dict(uid=uid, pid=pid, name=name, q=q, mat=mat, v=v, stock=stock, rem=removed, n=n, t=t,
@@ -311,7 +336,7 @@ def main() -> None:
         rho = dens.get(k, dens["al"])
         print(f"| {k} | {n} | {sv:.0f} | {sv * rho / 1000:.2f} |")
     print()
-    capacity_section(out)
+    capacity_section(out, outside)
 
 # ---------------------------------------------------------------- C capacity against the gates
 # ASSUMPTIONS (owner availability, task brief 2026-12-14): the owner runs the Carvera about 6 h a day, 5 days a week;
@@ -369,8 +394,8 @@ def jlc_price(d):
     return (JLC_SMALL if sv < JLC_SPLIT_CM3 else JLC_LARGE) * d["q"]
 
 
-def capacity_section(out):
-    parts = [d for d in out if d["pid"] not in OPTIONAL]
+def capacity_section(out, outside=()):
+    parts = [d for d in out if d["pid"] not in OPTIONAL] + list(outside)
     for d in parts:
         d["gate"] = GATE_OF_PART.get(d["pid"]) or GATE_OF_PRIO[d["p"]]
     print("## C · Capacity against the gates\n")
@@ -388,9 +413,13 @@ def capacity_section(out):
         print()
 
     base = schedule(parts, set())
-    table(base, "A. Everything on the Carvera")
+    table(base, "A. Everything on the Carvera (before the route change)")
+    routed = {d["pid"] for d in outside}
+    if routed:
+        table(schedule(parts, routed), "A2. After the owner's route change of 2026-12-14 (build-stage "
+              f"bom-changes.csv: {', '.join(sorted(routed))} on JLCPCB CNC, ORD-018)")
     # Split: for each late gate, move the biggest eligible aluminium parts of that batch to JLCPCB until it fits.
-    moved = set()
+    moved = set(routed)
     for g in sorted(GATES, key=GATES.get):
         while True:
             row = next(r for r in schedule(parts, moved) if r[0] == g)
@@ -402,7 +431,8 @@ def capacity_section(out):
                 break
             moved.add(max(cand, key=lambda d: d["tq"])["pid"])
     split = schedule(parts, moved)
-    table(split, "B. Recommended split: the parts below go to JLCPCB CNC")
+    table(split, "B. Split: the parts below go to JLCPCB CNC (route changed = already done; others = further "
+                 "parts the script would move)")
     arrive = JLC_ORDER + _dt.timedelta(days=JLC_LEAD)
     print("| Part | Unit | Qty | Gate | Carvera hours saved | JLCPCB price ESTIMATE | Order by | Arrives (15 d) | CNY rule (order by 2027-01-15) |")
     print("|---|---|---|---|---|---|---|---|---|")
@@ -411,7 +441,7 @@ def capacity_section(out):
         c = jlc_price(d)
         tot_h += d["tq"] / 60.0
         tot_c += c
-        print(f"| {d['pid']} | {d['uid']} | {d['q']} | {d['gate']} | {d['tq'] / 60:.1f} | ${c:,.0f} | {JLC_ORDER} | "
+        print(f"| {d['pid']}{' (route changed)' if d['pid'] in routed else ''} | {d['uid']} | {d['q']} | {d['gate']} | {d['tq'] / 60:.1f} | ${c:,.0f} | {JLC_ORDER} | "
               f"{arrive} ({'before' if arrive <= GATES[d['gate']] else 'AFTER'} {d['gate']}) | "
               f"{'met' if JLC_ORDER <= CNY_ORDER_BY else 'MISSED'} |")
     print(f"| **Total** | | | | **{tot_h:.1f}** | **${tot_c:,.0f}** | | | |\n")

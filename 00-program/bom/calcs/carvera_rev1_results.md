@@ -9,10 +9,12 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | Unit (stage) | Part | Qty | Route | Material | Size [mm] | Price / lead (bom.csv) | Fits | Material OK | Class | Reason |
 |---|---|---|---|---|---|---|---|---|---|---|
 | PRS-MFR (build) | MFR-101 Bridge column 44.45x101.6x440 (rev. B) | 2 | jlcpcb | 6061-T6 | 44.45 x 101.6 x 440 | $120 / 15 d | no | yes | **C** | 440 mm > 300 mm X axis. A split column (2 x 220 bolted + doweled) is not proposed: PRS-MFR-R03 and owner decision 22 name JLCPCB/SendCutSend for it, and R09 (f1 >= 200 Hz) has no margin (196-210 Hz, bridge_fea_results.md) for a bolted joint at mid-height. The rig (below) takes the columns off the bring-up path instead. |
+| PRS-MFR (build) | MFR-108 Bridge plate 290x150x25.4 (microscope face, rev. | 1 | jlcpcb | 6061-T6 | 290 x 150 x 25.4 | $120 / 15 d | yes | yes | **C** | Owner decision 2026-12-14 (ORD-018): moved from mill-carvera to JLCPCB CNC by the unit's 04-build/bom-changes.csv; one Carvera cannot carry the M1 batch (section C). |
 | PRS-MFR (build) | MFR-201 Isolation tray with 4 snubber tabs | 1 | sendcutsend | 5052-H32 | 406 x 406 x 6.35 | $90 / 10 d | no | yes | **C** | 406 x 406 sheet tray with bent snubber tabs: larger than 300 x 200 and bent. |
 | PRS-CXY (build) | CXY-P01 Magnet insertion and polarity jig | 1 | print-ad5m | PETG | 84.0 x 20.0 x 6.0 | $0.5 / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | PRS-CXY (build) | CXY-P02 Drag-chain end bracket | 4 | print-ad5m | PETG | 30.0 x 20.0 x 16.0 | $0.2 / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | PRS-FST (build) | FST-BAS-P Base frame, MVP (plate + 3 motor-cap pedestals) | 1 | print-ad5m | PETG | 140 x 140 x 60 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
+| PRS-FST (build) | FST-BAS-M Base frame, v1.0 | 1 | jlcpcb | 6061-T6 | 140 x 140 x 53.6 | $120 / 15 d | yes | yes | **C** | Owner decision 2026-12-14 (ORD-018): moved from mill-carvera to JLCPCB CNC by the unit's 04-build/bom-changes.csv; one Carvera cannot carry the M1 batch (section C). |
 | PRS-FST (build) | FST-EEA-P End-effector adapter (corner socket), MVP | 1 | print-ad5m | PETG | 40 x 40 x 19 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | PRS-FST (build) | FST-SPA Vacuum spiral anchor post | 1 | print-ad5m | PETG | 10 x 10 x 127 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | PRS-FST (build) | FST-SPC Vacuum spiral tube clip (rim of FST-TOP) | 1 | print-ad5m | TPU | 12 x 8 x 6 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
@@ -27,6 +29,7 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | PRS-FST (build) | PCB-BAD Ball alignment disc PCB (rod length press tool) | 1 | jlcpcb | FR4 |  x  x  | TBD / 10 d | ? | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | PRS-OPT (build) | OPT-BSI Beamsplitter insert with beam dump | 1 | print-ad5m | PETG | 42.5 x 46 x 46 | $0.50 / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | PRS-OPT (build) | OPT-NKA Inspection-objective adapter Nikon CFI60 20x (fe | 1 | print-ad5m | PLA | 33.9 x 33.9 x 40 | $0.60 / 1 d | yes | no | **C** | Printed adapter for inspection only (owner request MCORE-79), not in the metrology loop; the M25 x 0.75 thread is not milled with a 1/8 in tool without a single-point thread mill. |
+| PRS-DCK (build) | DCK-BAR Dock bar: central pad with 3 vee groove pairs, m | 1 | jlcpcb | 6061-T6 | 260 x 75 x 32.5 | $120 / 15 d | yes | yes | **C** | Owner decision 2026-12-14 (ORD-018): moved from mill-carvera to JLCPCB CNC by the unit's 04-build/bom-changes.csv; one Carvera cannot carry the M1 batch (section C). |
 | PRS-DCK (build) | DCK-PCB-12 Dock tool-connector PCB: 2 x 6 spring-pin strip, | 1 | jlcpcb | FR4 | 30 x 12 x 1.6 | TBD / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | PRS-DCK (build) | DCK-PCB-20 Dock probe-connector PCB: 2 x 10 spring-pin stri | 1 | jlcpcb | FR4 | 12 x 34 x 1.6 | TBD / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | PRS-DCK (build) | DCK-PCB-HAL Hall sensor PCB 6 x 4: TMAG5273A2 + 100 nF | 1 | jlcpcb | FR4 | 6 x 4 x 0.8 | TBD / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
@@ -92,7 +95,7 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | ELC-MCB (build) | B-PCB Rev B board PCB 64 x 85 mm 4-layer (chip-down RP | 5 | jlcpcb | FR4 | 64 x 85 x 1.6 | $2.00 / 7 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | ELC-MCB (build) | B-PCBA Rev B full SMT assembly (economic if all basic/e | 2 | jlcpcb | FR4 | 64 x 85 x 1.6 | $40.00 / 12 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 
-Survey counts: A 1, B 0, C 82 (PCBA components not listed).
+Survey counts: A 1, B 0, C 85 (PCBA components not listed).
 
 ## Q · Milling queue (priority by the test each part unblocks)
 
@@ -102,79 +105,76 @@ Survey counts: A 1, B 0, C 82 (PCBA components not listed).
 | 2 | P1 | PGM-BOM rig | RIG-COL Rig column 44.45 x 101.6 x 285 (MFR-101 sect | 2 | 6061-T6 | 44.5 x 101.6 x 285.0 | 1284.1 / 3.0 | 2 | 1.58 | STEP, near-net stock, 2 per fixture |
 | 3 | P1 | PRS-CHK | CHK-BOD Chuck body: Ø80 lapped vacuum seat, 3 vee bo | 1 | 6061 | 100.0 x 100.0 x 12.7 | 28.4 / 98.6 | 2 | 6.42 | STEP, stock from bom note |
 | 4 | P1 | PRS-CHK | CHK-LOC Wafer edge locator block, 45° lead-in | 6 | PEEK | 7.5 x 9.0 x 6.6 | 0.1 / 0.4 | 2 | 2.70 | STEP, 6 per fixture |
-| 5 | P1 | PRS-DCK | DCK-BAR Dock bar: central pad with 3 vee groove pair | 1 | 6061-T6 | 265.0 x 76.2 x 38.1 | 138.4 / 631.0 | 3 | 37.81 | STEP, stock from bom note |
-| 6 | P1 | PRS-DCK | DCK-CUP Magnet cup: Ø15 body, 0.3 mm lip, flange Ø22 | 1 | 6061-T6 | 25.0 x 25.0 x 17.5 | 1.3 / 9.7 | 2 | 1.40 | STEP |
-| 7 | P1 | PRS-FST | FST-TOP Top plate with 3-ball chuck seat + magnet po | 1 | 6061-T6 | 62.9 x 63.0 x 9.5 | 19.8 / 17.8 | 2 | 1.74 | STEP |
-| 8 | P1 | PRS-MFR | MFR-102 Foot angle 3x2x1/2 in x 44.45 (rev. B, no do | 4 | 6061-T6 | 44.5 x 50.8 x 76.2 | 62.8 / 3.1 | 2 | 2.52 | STEP, near-net stock, 4 per fixture |
-| 9 | P1 | PRS-MFR | MFR-108 Bridge plate 290x150x25.4 (microscope face,  | 1 | 6061-T6 | 293.0 x 153.0 x 25.4 | 783.4 / 355.2 | 2 | 21.39 | STEP, stock from bom note |
-| 10 | P1 | PRS-OPT | OPT-BODY Optics body (objective clamp + BS cross-bore | 1 | 6061 | 95.0 x 60.0 x 75.0 | 131.4 / 296.1 | 3 | 18.27 | STEP, stock from bom note |
-| 11 | P1 | PRS-OPT | OPT-BP Back plate (bridge interface 4xM6 + 2 dowels | 1 | 6061 | 95.0 x 25.0 x 125.0 | 98.2 / 198.7 | 2 | 12.26 | STEP, stock from bom note |
-| 12 | P1 | PRS-T1S | T1S-BPL Ball plate: 3 x Ø6 balls on Ø40, steel targe | 1 | 6061-T6 | 60.0 x 60.0 x 8.0 | 13.9 / 14.9 | 2 | 1.62 | STEP, stock from bom note |
-| 13 | P1 | PRS-T1S | T1S-CLF Blade clamp bar, fixed side 6 x 6 x 1.5 | 2 | 6061-T6 | 9.0 x 9.0 x 3.0 | 0.2 / 0.1 | 1 | 0.67 | STEP, 2 per fixture |
-| 14 | P1 | PRS-T1S | T1S-CLM Blade clamp bar, moving side 6 x 3 x 1.5 | 2 | 6061-T6 | 9.0 x 6.0 x 3.0 | 0.2 / 0.0 | 1 | 0.67 | STEP, 2 per fixture |
-| 15 | P1 | PRS-T1S | T1S-CRT Stylus cartridge: seat plate + arm + boss, 3 | 5 | 6061-T6 | 9.0 x 18.7 x 3.5 | 0.1 / 0.5 | 2 | 2.43 | STEP, 5 per fixture |
-| 16 | P1 | PRS-T1S | T1S-FRM Fixed frame: C-profile column + upper/lower  | 1 | 6061-T6 | 16.0 x 48.0 x 40.0 | 6.6 / 24.1 | 2 | 2.07 | STEP, stock from bom note |
-| 17 | P1 | PRS-T1S | T1S-MOV Moving block: L-profile, moving blade seats, | 1 | 6061-T6 | 11.0 x 12.0 x 20.5 | 0.6 / 2.1 | 2 | 1.09 | STEP |
-| 18 | P1 | PRS-T1S | T1S-SBK Sensor bracket (holds T1S-SNS beside the mag | 1 | 6061-T6 | 11.2 x 46.5 x 7.8 | 0.8 / 3.3 | 1 | 0.64 | STEP |
-| 19 | P2 | PRS-CXY | CXY-M01 Base plate (granite -> Y stage) | 1 | 6061 | 125.0 x 235.0 x 12.7 | 271.8 / 101.3 | 2 | 6.57 | STEP, stock from bom note |
-| 20 | P2 | PRS-CXY | CXY-M02 Cross plate (Y carriage -> X stage) | 1 | 6061 | 185.0 x 87.0 x 6.3 | 86.7 / 15.5 | 2 | 1.65 | STEP, stock from bom note |
-| 21 | P2 | PRS-CXY | CXY-M03 Top plate Ø140 (X carriage -> fine stage, IC | 1 | 6061 | 145.0 x 110.0 x 12.7 | 53.4 / 149.1 | 2 | 9.37 | STEP, stock from bom note |
-| 22 | P2 | PRS-CXY | CXY-M04 Encoder magnet holder (26 bores Ø3.05 x 5.1) | 2 | 6061 | 87.0 x 11.0 x 11.5 | 5.7 / 5.3 | 2 | 1.78 | STEP, 2 per fixture |
-| 23 | P2 | PRS-CXY | CXY-M05 Encoder sensor bracket | 2 | 6061 | 33.0 x 27.0 x 9.1 | 5.1 / 2.9 | 1 | 0.91 | STEP, 2 per fixture |
-| 24 | P2 | PRS-CXY | CXY-M06 Hard-stop block Y (M4 stop screw + jam nut) | 2 | 6061 | 17.0 x 15.0 x 31.5 | 4.8 / 3.2 | 2 | 1.60 | STEP, 2 per fixture |
-| 25 | P2 | PRS-CXY | CXY-M07 Hard-stop block X (M4 stop screw + jam nut) | 2 | 6061 | 17.0 x 15.0 x 22.5 | 3.3 / 2.5 | 2 | 1.54 | STEP, 2 per fixture |
-| 26 | P2 | PRS-CXY | CXY-M08 X stop dog (under the top plate) | 1 | 6061 | 13.0 x 13.0 x 13.5 | 1.1 / 1.2 | 1 | 0.55 | STEP |
-| 27 | P2 | PRS-CXY | CXY-M09 (option) OPTION mgn_addon: MGN rail riser bar | 4 | 6061 | 103.0 x 15.0 x 21.5 | 23.5 / 9.8 | 1 | 2.63 | STEP, 4 per fixture |
-| 28 | P2 | PRS-CXY | CXY-M10 (option) OPTION mgn_addon: AK1 nut bracket | 2 | 6061 | 19.0 x 33.0 x 5.5 | 1.9 / 1.6 | 1 | 0.80 | STEP, 2 per fixture |
-| 29 | P3 | CUR-HOT | CUR-M01 Base plate: 3 contact pads 1 mm proud, L1 Ø8 | 1 | 6061-T6 | 185.0 x 185.0 x 8.0 | 155.4 / 118.4 | 2 | 7.58 | STEP, stock from bom note |
-| 30 | P3 | CUR-HOT | CUR-M02 Hotplate 150 x 150 x 12: diagonal tine chann | 1 | 6061-T6 | 155.0 x 155.0 x 12.7 | 208.5 / 96.6 | 2 | 6.30 | STEP, stock from bom note |
-| 31 | P3 | CUR-HOT | CUR-M03 Heater clamp strip 14 x 3, clamps a cartridg | 2 | 6061-T6 | 110.0 x 17.0 x 4.5 | 4.5 / 3.9 | 1 | 0.99 | STEP, 2 per fixture |
-| 32 | P3 | CUR-HOT | CUR-M04 PEEK standoff Ø12 x 18 with Ø4 locating pin  | 3 | PEEK | 15.0 x 15.0 x 22.5 | 2.1 / 3.0 | 2 | 1.79 | STEP, 3 per fixture |
-| 33 | P3 | CUR-HOT | CUR-M05 Support post Ø12, base plate to the jet plat | 3 | 6061-T6 | 15.0 x 15.0 x 124.4 | 13.9 / 14.1 | 2 | 3.43 | STEP, 3 per fixture |
-| 34 | P3 | CUR-HOT | CUR-M06 PEEK edge guide Ø5, 45 deg lead-in, contact  | 3 | PEEK | 8.0 x 8.0 x 9.0 | 0.1 / 0.5 | 1 | 0.85 | STEP, 3 per fixture |
-| 35 | P3 | CUR-HOT | CUR-M07 Hinge bracket, lid pivot Ø4 at z 156.9 on th | 2 | 6061-T6 | 11.5 x 13.0 x 34.4 | 2.8 / 2.3 | 2 | 1.53 | STEP, 2 per fixture |
-| 36 | P4 | CTS-SPN | CTS-M01 Base plate: 3 contact pads 1 mm proud, L1 Ø8 | 1 | 6061-T6 | 265.0 x 160.0 x 8.0 | 234.1 / 105.1 | 2 | 6.80 | STEP, stock from bom note |
-| 37 | P4 | CTS-SPN | CTS-M02 Drive plate: bearing-housing seat, motor slo | 1 | 6061-T6 | 160.0 x 100.0 x 7.5 | 54.5 / 65.5 | 2 | 4.49 | STEP |
-| 38 | P4 | CTS-SPN | CTS-M03 Bearing housing: Ø40 tube with flange Ø60, t | 1 | 6061-T6 | 63.0 x 63.0 x 61.5 | 74.3 / 169.8 | 2 | 10.57 | STEP |
-| 39 | P4 | CTS-SPN | CTS-M04 Vacuum seal block: Ø22 seal bore, M5 side po | 1 | 6061-T6 | 35.0 x 35.0 x 13.5 | 8.6 / 7.9 | 1 | 0.83 | STEP |
-| 40 | P4 | CTS-SPN | CTS-M05 Vacuum chuck Ø60: 2 ring grooves + 4 radial  | 1 | PEEK | 63.0 x 63.0 x 25.5 | 37.6 / 63.6 | 2 | 1.90 | STEP |
-| 41 | P4 | CTS-SPN | CTS-M06 Bowl: Ø154/146 wall to z 106, floor, centre  | 1 | PP | 160.0 x 160.0 x 60.0 | 211.7 / 1324.3 | 2 | 26.42 | STEP, stock from bom note |
-| 42 | P4 | CTS-SPN | CTS-M07 Lid: top plate Ø152 x 4, skirt Ø142/136 to z | 1 | PP | 155.0 x 155.0 x 40.0 | 117.9 / 843.1 | 2 | 17.06 | STEP |
-| 43 | P4 | CTS-SPN | CTS-M08 Lid arm: cylinder plate + arm to the lid edg | 1 | 6061-T6 | 57.0 x 46.0 x 9.5 | 11.2 / 13.7 | 1 | 1.13 | STEP |
-| 44 | P4 | CTS-SPN | CTS-M09 Tach / index disc Ø50 x 1.5, 35 slots 2 x 6  | 1 | 6061-T6 | 53.0 x 53.0 x 3.0 | 2.2 / 6.2 | 1 | 0.76 | STEP |
-| 45 | P4 | CTS-SPN | CTS-M10 Chemistry tray: 54 x 154 x 30, 25 mm deep po | 1 | HDPE | 57.0 x 157.0 x 31.5 | 71.9 / 210.0 | 1 | 4.42 | STEP |
-| 46 | P4 | CTS-SPN | CTS-M11 Waste containment cup Ø64 x 32 (103 ml >= 11 | 1 | PP | 67.0 x 67.0 x 33.5 | 26.3 / 124.1 | 1 | 2.75 | STEP |
-| 47 | P5 | ARM-ATC | ATC-M01 Housing top = flange adapter: Ø60 x 11.3 cup | 1 | 6061-T6 | 63.0 x 63.0 x 18.1 | 12.1 / 59.7 | 2 | 4.15 | STEP |
-| 48 | P5 | ARM-ATC | ATC-M02 Base: Ø48 pad face (lapped flat <= 5 um), 3  | 1 | 6061-T6 | 59.0 x 59.0 x 12.5 | 13.1 / 30.4 | 2 | 2.44 | STEP |
-| 49 | P5 | ARM-ATC | ATC-M03 Latch ring Ø60/Ø56.8, shoulder for the wave  | 1 | 6061-T6 | 63.0 x 63.0 x 15.0 | 8.0 / 51.6 | 2 | 3.68 | STEP |
-| 50 | P5 | ARM-ATC | ATC-M04 Lug insert, 28 deg sector r 25.5-30 x 3.3, 1 | 3 | 6061-T6 | 13.5 x 16.8 x 4.8 | 0.2 / 0.9 | 1 | 0.95 | STEP, 3 per fixture |
-| 51 | P5 | ARM-ATC | ATC-M05 Crank arm e = 5.2 mm with Ø3 pin, D-bore to  | 1 | 6061-T6 | 8.6 x 12.8 x 4.9 | 0.1 / 0.5 | 1 | 0.52 | STEP |
-| 52 | P5 | ARM-ATC | ATC-M06 Housing lower cup: Ø60 x 11, bottom wall 2 m | 1 | 6061-T6 | 63.0 x 63.0 x 12.5 | 9.0 / 40.6 | 1 | 2.70 | STEP |
-| 53 | P5 | ARM-ATC | ATC-TP Tool plate (one per tool): Ø50 disc + 3 lugs | 6 | 6061-T6 | 56.3 x 55.9 x 5.8 | 7.5 / 10.7 | 1 | 4.09 | STEP, 6 per fixture |
-| 54 | P5 | ARM-INT | ARM-INT-P05 Teach pin tool: ICD-04 tool plate blank Ø60  | 1 | 6061 | 63.0 x 63.0 x 45.5 | 17.4 / 163.2 | 2 | 10.19 | STEP |
-| 55 | P5 | PRS-MFR | MFR-202 Kinematic ball cup | 3 | 6061-T6 | 33.0 x 33.0 x 13.5 | 10.3 / 4.4 | 1 | 1.39 | STEP, 3 per fixture |
-| 56 | P5 | PRS-MFR | MFR-203 Deck seat cone | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 15.9 / 7.7 | 2 | 1.32 | STEP |
-| 57 | P5 | PRS-MFR | MFR-204 Deck seat vee | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 16.1 / 7.5 | 2 | 1.31 | STEP |
-| 58 | P5 | PRS-MFR | MFR-205 Deck seat flat | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 16.4 / 7.2 | 2 | 1.30 | STEP |
-| 59 | P6 | PRS-FST | FST-BAS-M Base frame, v1.0 | 1 | 6061-T6 | 150.0 x 150.0 x 65.0 | 141.8 / 1320.7 | 4 | 78.38 | STEP, stock from bom note |
-| 60 | P6 | PRS-FST | FST-EEA-M End-effector adapter, v1.0 | 1 | 6061-T6 | 43.0 x 43.0 x 20.5 | 19.4 / 18.5 | 2 | 1.77 | STEP |
-| 61 | P6 | PRS-FST | UP-BB-M BaseBlock, v1.0 milled | 1 | 6061-T6 | 37.5 x 37.5 x 36.0 | 14.4 / 36.3 | 3 | 3.11 | bbox x 0.35 (no STEP) |
-| 62 | P6 | PRS-FST | UP-EE-M EndEffector, v1.0 milled | 1 | 6061-T6 | 32.0 x 32.0 x 30.5 | 8.5 / 22.7 | 3 | 2.45 | bbox x 0.35 (no STEP) |
-| 63 | P6 | PRS-FST | UP-MH-M MotorHorn (rotor arm), v1.0 milled | 3 | 6061-T6 | 51.5 x 47.8 x 21.5 | 15.2 / 37.7 | 2 | 7.27 | bbox x 0.35 (no STEP), 3 per fixture |
-| 64 | P6 | PRS-FST | UP-MM-M MotorMount, v1.0 milled | 3 | 6061-T6 | 64.5 x 78.5 x 8.5 | 11.4 / 31.7 | 2 | 6.21 | bbox x 0.35 (no STEP), 3 per fixture |
-| 65 | P7 | FRM-BAS | FRM-BAS-P05 WET pass-through cover plate | 1 | HDPE | 100.0 x 60.0 x 3.2 | 18.5 / 0.6 | 1 | 0.51 | no STEP, near-net stock |
-| 66 | P7 | WET-EXH | EXH-BLK Corner blocks 20 x 20 x 60 with 2 x M4 throu | 16 | HDPE | 60.0 x 20.0 x 20.0 | 23.3 / 0.7 | 2 | 6.16 | no STEP, near-net stock, 16 per fixture |
+| 5 | P1 | PRS-DCK | DCK-CUP Magnet cup: Ø15 body, 0.3 mm lip, flange Ø22 | 1 | 6061-T6 | 25.0 x 25.0 x 17.5 | 1.3 / 9.7 | 2 | 1.40 | STEP |
+| 6 | P1 | PRS-FST | FST-TOP Top plate with 3-ball chuck seat + magnet po | 1 | 6061-T6 | 62.9 x 63.0 x 9.5 | 19.8 / 17.8 | 2 | 1.74 | STEP |
+| 7 | P1 | PRS-MFR | MFR-102 Foot angle 3x2x1/2 in x 44.45 (rev. B, no do | 4 | 6061-T6 | 44.5 x 50.8 x 76.2 | 62.8 / 3.1 | 2 | 2.52 | STEP, near-net stock, 4 per fixture |
+| 8 | P1 | PRS-OPT | OPT-BODY Optics body (objective clamp + BS cross-bore | 1 | 6061 | 95.0 x 60.0 x 75.0 | 131.4 / 296.1 | 3 | 18.27 | STEP, stock from bom note |
+| 9 | P1 | PRS-OPT | OPT-BP Back plate (bridge interface 4xM6 + 2 dowels | 1 | 6061 | 95.0 x 25.0 x 125.0 | 98.2 / 198.7 | 2 | 12.26 | STEP, stock from bom note |
+| 10 | P1 | PRS-T1S | T1S-BPL Ball plate: 3 x Ø6 balls on Ø40, steel targe | 1 | 6061-T6 | 60.0 x 60.0 x 8.0 | 13.9 / 14.9 | 2 | 1.62 | STEP, stock from bom note |
+| 11 | P1 | PRS-T1S | T1S-CLF Blade clamp bar, fixed side 6 x 6 x 1.5 | 2 | 6061-T6 | 9.0 x 9.0 x 3.0 | 0.2 / 0.1 | 1 | 0.67 | STEP, 2 per fixture |
+| 12 | P1 | PRS-T1S | T1S-CLM Blade clamp bar, moving side 6 x 3 x 1.5 | 2 | 6061-T6 | 9.0 x 6.0 x 3.0 | 0.2 / 0.0 | 1 | 0.67 | STEP, 2 per fixture |
+| 13 | P1 | PRS-T1S | T1S-CRT Stylus cartridge: seat plate + arm + boss, 3 | 5 | 6061-T6 | 9.0 x 18.7 x 3.5 | 0.1 / 0.5 | 2 | 2.43 | STEP, 5 per fixture |
+| 14 | P1 | PRS-T1S | T1S-FRM Fixed frame: C-profile column + upper/lower  | 1 | 6061-T6 | 16.0 x 48.0 x 40.0 | 6.6 / 24.1 | 2 | 2.07 | STEP, stock from bom note |
+| 15 | P1 | PRS-T1S | T1S-MOV Moving block: L-profile, moving blade seats, | 1 | 6061-T6 | 11.0 x 12.0 x 20.5 | 0.6 / 2.1 | 2 | 1.09 | STEP |
+| 16 | P1 | PRS-T1S | T1S-SBK Sensor bracket (holds T1S-SNS beside the mag | 1 | 6061-T6 | 11.2 x 46.5 x 7.8 | 0.8 / 3.3 | 1 | 0.64 | STEP |
+| 17 | P2 | PRS-CXY | CXY-M01 Base plate (granite -> Y stage) | 1 | 6061 | 125.0 x 235.0 x 12.7 | 271.8 / 101.3 | 2 | 6.57 | STEP, stock from bom note |
+| 18 | P2 | PRS-CXY | CXY-M02 Cross plate (Y carriage -> X stage) | 1 | 6061 | 185.0 x 87.0 x 6.3 | 86.7 / 15.5 | 2 | 1.65 | STEP, stock from bom note |
+| 19 | P2 | PRS-CXY | CXY-M03 Top plate Ø140 (X carriage -> fine stage, IC | 1 | 6061 | 145.0 x 110.0 x 12.7 | 53.4 / 149.1 | 2 | 9.37 | STEP, stock from bom note |
+| 20 | P2 | PRS-CXY | CXY-M04 Encoder magnet holder (26 bores Ø3.05 x 5.1) | 2 | 6061 | 87.0 x 11.0 x 11.5 | 5.7 / 5.3 | 2 | 1.78 | STEP, 2 per fixture |
+| 21 | P2 | PRS-CXY | CXY-M05 Encoder sensor bracket | 2 | 6061 | 33.0 x 27.0 x 9.1 | 5.1 / 2.9 | 1 | 0.91 | STEP, 2 per fixture |
+| 22 | P2 | PRS-CXY | CXY-M06 Hard-stop block Y (M4 stop screw + jam nut) | 2 | 6061 | 17.0 x 15.0 x 31.5 | 4.8 / 3.2 | 2 | 1.60 | STEP, 2 per fixture |
+| 23 | P2 | PRS-CXY | CXY-M07 Hard-stop block X (M4 stop screw + jam nut) | 2 | 6061 | 17.0 x 15.0 x 22.5 | 3.3 / 2.5 | 2 | 1.54 | STEP, 2 per fixture |
+| 24 | P2 | PRS-CXY | CXY-M08 X stop dog (under the top plate) | 1 | 6061 | 13.0 x 13.0 x 13.5 | 1.1 / 1.2 | 1 | 0.55 | STEP |
+| 25 | P2 | PRS-CXY | CXY-M09 (option) OPTION mgn_addon: MGN rail riser bar | 4 | 6061 | 103.0 x 15.0 x 21.5 | 23.5 / 9.8 | 1 | 2.63 | STEP, 4 per fixture |
+| 26 | P2 | PRS-CXY | CXY-M10 (option) OPTION mgn_addon: AK1 nut bracket | 2 | 6061 | 19.0 x 33.0 x 5.5 | 1.9 / 1.6 | 1 | 0.80 | STEP, 2 per fixture |
+| 27 | P3 | CUR-HOT | CUR-M01 Base plate: 3 contact pads 1 mm proud, L1 Ø8 | 1 | 6061-T6 | 185.0 x 185.0 x 8.0 | 155.4 / 118.4 | 2 | 7.58 | STEP, stock from bom note |
+| 28 | P3 | CUR-HOT | CUR-M02 Hotplate 150 x 150 x 12: diagonal tine chann | 1 | 6061-T6 | 155.0 x 155.0 x 12.7 | 208.5 / 96.6 | 2 | 6.30 | STEP, stock from bom note |
+| 29 | P3 | CUR-HOT | CUR-M03 Heater clamp strip 14 x 3, clamps a cartridg | 2 | 6061-T6 | 110.0 x 17.0 x 4.5 | 4.5 / 3.9 | 1 | 0.99 | STEP, 2 per fixture |
+| 30 | P3 | CUR-HOT | CUR-M04 PEEK standoff Ø12 x 18 with Ø4 locating pin  | 3 | PEEK | 15.0 x 15.0 x 22.5 | 2.1 / 3.0 | 2 | 1.79 | STEP, 3 per fixture |
+| 31 | P3 | CUR-HOT | CUR-M05 Support post Ø12, base plate to the jet plat | 3 | 6061-T6 | 15.0 x 15.0 x 124.4 | 13.9 / 14.1 | 2 | 3.43 | STEP, 3 per fixture |
+| 32 | P3 | CUR-HOT | CUR-M06 PEEK edge guide Ø5, 45 deg lead-in, contact  | 3 | PEEK | 8.0 x 8.0 x 9.0 | 0.1 / 0.5 | 1 | 0.85 | STEP, 3 per fixture |
+| 33 | P3 | CUR-HOT | CUR-M07 Hinge bracket, lid pivot Ø4 at z 156.9 on th | 2 | 6061-T6 | 11.5 x 13.0 x 34.4 | 2.8 / 2.3 | 2 | 1.53 | STEP, 2 per fixture |
+| 34 | P4 | CTS-SPN | CTS-M01 Base plate: 3 contact pads 1 mm proud, L1 Ø8 | 1 | 6061-T6 | 265.0 x 160.0 x 8.0 | 234.1 / 105.1 | 2 | 6.80 | STEP, stock from bom note |
+| 35 | P4 | CTS-SPN | CTS-M02 Drive plate: bearing-housing seat, motor slo | 1 | 6061-T6 | 160.0 x 100.0 x 7.5 | 54.5 / 65.5 | 2 | 4.49 | STEP |
+| 36 | P4 | CTS-SPN | CTS-M03 Bearing housing: Ø40 tube with flange Ø60, t | 1 | 6061-T6 | 63.0 x 63.0 x 61.5 | 74.3 / 169.8 | 2 | 10.57 | STEP |
+| 37 | P4 | CTS-SPN | CTS-M04 Vacuum seal block: Ø22 seal bore, M5 side po | 1 | 6061-T6 | 35.0 x 35.0 x 13.5 | 8.6 / 7.9 | 1 | 0.83 | STEP |
+| 38 | P4 | CTS-SPN | CTS-M05 Vacuum chuck Ø60: 2 ring grooves + 4 radial  | 1 | PEEK | 63.0 x 63.0 x 25.5 | 37.6 / 63.6 | 2 | 1.90 | STEP |
+| 39 | P4 | CTS-SPN | CTS-M06 Bowl: Ø154/146 wall to z 106, floor, centre  | 1 | PP | 160.0 x 160.0 x 60.0 | 211.7 / 1324.3 | 2 | 26.42 | STEP, stock from bom note |
+| 40 | P4 | CTS-SPN | CTS-M07 Lid: top plate Ø152 x 4, skirt Ø142/136 to z | 1 | PP | 155.0 x 155.0 x 40.0 | 117.9 / 843.1 | 2 | 17.06 | STEP |
+| 41 | P4 | CTS-SPN | CTS-M08 Lid arm: cylinder plate + arm to the lid edg | 1 | 6061-T6 | 57.0 x 46.0 x 9.5 | 11.2 / 13.7 | 1 | 1.13 | STEP |
+| 42 | P4 | CTS-SPN | CTS-M09 Tach / index disc Ø50 x 1.5, 35 slots 2 x 6  | 1 | 6061-T6 | 53.0 x 53.0 x 3.0 | 2.2 / 6.2 | 1 | 0.76 | STEP |
+| 43 | P4 | CTS-SPN | CTS-M10 Chemistry tray: 54 x 154 x 30, 25 mm deep po | 1 | HDPE | 57.0 x 157.0 x 31.5 | 71.9 / 210.0 | 1 | 4.42 | STEP |
+| 44 | P4 | CTS-SPN | CTS-M11 Waste containment cup Ø64 x 32 (103 ml >= 11 | 1 | PP | 67.0 x 67.0 x 33.5 | 26.3 / 124.1 | 1 | 2.75 | STEP |
+| 45 | P5 | ARM-ATC | ATC-M01 Housing top = flange adapter: Ø60 x 11.3 cup | 1 | 6061-T6 | 63.0 x 63.0 x 18.1 | 12.1 / 59.7 | 2 | 4.15 | STEP |
+| 46 | P5 | ARM-ATC | ATC-M02 Base: Ø48 pad face (lapped flat <= 5 um), 3  | 1 | 6061-T6 | 59.0 x 59.0 x 12.5 | 13.1 / 30.4 | 2 | 2.44 | STEP |
+| 47 | P5 | ARM-ATC | ATC-M03 Latch ring Ø60/Ø56.8, shoulder for the wave  | 1 | 6061-T6 | 63.0 x 63.0 x 15.0 | 8.0 / 51.6 | 2 | 3.68 | STEP |
+| 48 | P5 | ARM-ATC | ATC-M04 Lug insert, 28 deg sector r 25.5-30 x 3.3, 1 | 3 | 6061-T6 | 13.5 x 16.8 x 4.8 | 0.2 / 0.9 | 1 | 0.95 | STEP, 3 per fixture |
+| 49 | P5 | ARM-ATC | ATC-M05 Crank arm e = 5.2 mm with Ø3 pin, D-bore to  | 1 | 6061-T6 | 8.6 x 12.8 x 4.9 | 0.1 / 0.5 | 1 | 0.52 | STEP |
+| 50 | P5 | ARM-ATC | ATC-M06 Housing lower cup: Ø60 x 11, bottom wall 2 m | 1 | 6061-T6 | 63.0 x 63.0 x 12.5 | 9.0 / 40.6 | 1 | 2.70 | STEP |
+| 51 | P5 | ARM-ATC | ATC-TP Tool plate (one per tool): Ø50 disc + 3 lugs | 6 | 6061-T6 | 56.3 x 55.9 x 5.8 | 7.5 / 10.7 | 1 | 4.09 | STEP, 6 per fixture |
+| 52 | P5 | ARM-INT | ARM-INT-P05 Teach pin tool: ICD-04 tool plate blank Ø60  | 1 | 6061 | 63.0 x 63.0 x 45.5 | 17.4 / 163.2 | 2 | 10.19 | STEP |
+| 53 | P5 | PRS-MFR | MFR-202 Kinematic ball cup | 3 | 6061-T6 | 33.0 x 33.0 x 13.5 | 10.3 / 4.4 | 1 | 1.39 | STEP, 3 per fixture |
+| 54 | P5 | PRS-MFR | MFR-203 Deck seat cone | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 15.9 / 7.7 | 2 | 1.32 | STEP |
+| 55 | P5 | PRS-MFR | MFR-204 Deck seat vee | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 16.1 / 7.5 | 2 | 1.31 | STEP |
+| 56 | P5 | PRS-MFR | MFR-205 Deck seat flat | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 16.4 / 7.2 | 2 | 1.30 | STEP |
+| 57 | P6 | PRS-FST | FST-EEA-M End-effector adapter, v1.0 | 1 | 6061-T6 | 43.0 x 43.0 x 20.5 | 19.4 / 18.5 | 2 | 1.77 | STEP |
+| 58 | P6 | PRS-FST | UP-BB-M BaseBlock, v1.0 milled | 1 | 6061-T6 | 37.5 x 37.5 x 36.0 | 14.4 / 36.3 | 3 | 3.11 | bbox x 0.35 (no STEP) |
+| 59 | P6 | PRS-FST | UP-EE-M EndEffector, v1.0 milled | 1 | 6061-T6 | 32.0 x 32.0 x 30.5 | 8.5 / 22.7 | 3 | 2.45 | bbox x 0.35 (no STEP) |
+| 60 | P6 | PRS-FST | UP-MH-M MotorHorn (rotor arm), v1.0 milled | 3 | 6061-T6 | 51.5 x 47.8 x 21.5 | 15.2 / 37.7 | 2 | 7.27 | bbox x 0.35 (no STEP), 3 per fixture |
+| 61 | P6 | PRS-FST | UP-MM-M MotorMount, v1.0 milled | 3 | 6061-T6 | 64.5 x 78.5 x 8.5 | 11.4 / 31.7 | 2 | 6.21 | bbox x 0.35 (no STEP), 3 per fixture |
+| 62 | P7 | FRM-BAS | FRM-BAS-P05 WET pass-through cover plate | 1 | HDPE | 100.0 x 60.0 x 3.2 | 18.5 / 0.6 | 1 | 0.51 | no STEP, near-net stock |
+| 63 | P7 | WET-EXH | EXH-BLK Corner blocks 20 x 20 x 60 with 2 x M4 throu | 16 | HDPE | 60.0 x 20.0 x 20.0 | 23.3 / 0.7 | 2 | 6.16 | no STEP, near-net stock, 16 per fixture |
 
 | Priority | Unblocks | Hours |
 |---|---|---|
-| P1 | P1 PRS bench rig: fine-stage closed loop under the microscope (FW-MOT, SW-VIS autofocus/fiducials), chuck vacuum, dock re-seat, scribe force loop (PRS-T1S sensor + fine-stage Z) | 116.4 |
+| P1 | P1 PRS bench rig: fine-stage closed loop under the microscope (FW-MOT, SW-VIS autofocus/fiducials), chuck vacuum, dock re-seat, scribe force loop (PRS-T1S sensor + fine-stage Z) | 57.2 |
 | P2 | P2 Coarse XY: FW-MOT homing, hard stops, encoder read-out on the bench (stages LL-02 gate this) | 24.0 |
 | P3 | P3 Hotplate: heater PID, independent over-temperature cutoff (DR-10), cooling jets, lid (CUR-HOT) | 22.5 |
 | P4 | P4 Spin coater: BLDC speed loop + tach, chuck vacuum, lid interlock (CTS-SPN; shaft CTS-J01 from JLCPCB gates it) | 77.1 |
 | P5 | P5 Arm hand-offs: tool changer + 6 tool plates (ARM-ATC), teach pin (ARM-INT R04), station kinematic deck seats (PRS-MFR ICD-01) | 34.0 |
-| P6 | P6 Fine stage v1.0 metal parts (after the printed MVP works, PRS-FST-R08) | 99.2 |
+| P6 | P6 Fine stage v1.0 metal parts (after the printed MVP works, PRS-FST-R08) | 20.8 |
 | P7 | P7 No control-system dependency (containment, covers) | 6.7 |
-| | **Total (options excluded)** | **379.8** |
+| | **Total (options excluded)** | **242.2** |
 
 Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
@@ -182,7 +182,7 @@ Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
 | Material | Pieces | Stock volume [cm³] | Mass [kg] |
 |---|---|---|---|
-| 6061 aluminium | 85 | 11579 | 31.26 |
+| 6061 aluminium | 82 | 8209 | 22.16 |
 | HDPE | 18 | 685 | 0.65 |
 | PEEK | 13 | 121 | 0.16 |
 | PP | 3 | 2647 | 2.41 |
@@ -191,7 +191,7 @@ Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
 Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (P1 stock ordered 2026-12-15, 7 d); no machining on 2026-12-24/25/31 and 2027-01-01. Batches in gate order. MV (2027-03-07) is the visual mock-up freeze: no unit is released by it and no part is due at it (units.yaml), so it only marks time.
 
-**A. Everything on the Carvera**
+**A. Everything on the Carvera (before the route change)**
 
 | Gate | Date | Batch hours | Cumulative | Carvera capacity to the gate | Carvera finishes | Result |
 |---|---|---|---|---|---|---|
@@ -200,7 +200,16 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | MV | 2027-03-07 | 0.0 | 345.3 | 300 | 2027-03-17 | **late 10 d** (short 45 h) |
 | M3 | 2027-03-21 | 34.5 | 379.8 | 360 | 2027-03-25 | **late 4 d** (short 20 h) |
 
-**B. Recommended split: the parts below go to JLCPCB CNC**
+**A2. After the owner's route change of 2026-12-14 (build-stage bom-changes.csv: DCK-BAR, FST-BAS-M, MFR-108 on JLCPCB CNC, ORD-018)**
+
+| Gate | Date | Batch hours | Cumulative | Carvera capacity to the gate | Carvera finishes | Result |
+|---|---|---|---|---|---|---|
+| M1 | 2027-01-24 | 101.9 | 101.9 | 120 | 2027-01-19 | on time |
+| M2 | 2027-02-21 | 105.8 | 207.7 | 240 | 2027-02-12 | on time |
+| MV | 2027-03-07 | 0.0 | 207.7 | 300 | 2027-02-12 | on time |
+| M3 | 2027-03-21 | 34.5 | 242.2 | 360 | 2027-02-22 | on time |
+
+**B. Split: the parts below go to JLCPCB CNC (route changed = already done; others = further parts the script would move)**
 
 | Gate | Date | Batch hours | Cumulative | Carvera capacity to the gate | Carvera finishes | Result |
 |---|---|---|---|---|---|---|
@@ -211,9 +220,9 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 
 | Part | Unit | Qty | Gate | Carvera hours saved | JLCPCB price ESTIMATE | Order by | Arrives (15 d) | CNY rule (order by 2027-01-15) |
 |---|---|---|---|---|---|---|---|---|
-| FST-BAS-M | PRS-FST | 1 | M1 | 78.4 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
-| DCK-BAR | PRS-DCK | 1 | M1 | 37.8 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
-| MFR-108 | PRS-MFR | 1 | M1 | 21.4 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
+| FST-BAS-M (route changed) | PRS-FST | 1 | M1 | 78.4 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
+| DCK-BAR (route changed) | PRS-DCK | 1 | M1 | 37.8 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
+| MFR-108 (route changed) | PRS-MFR | 1 | M1 | 21.4 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
 | **Total** | | | | **137.6** | **$360** | | | |
 
 Carvera hours left: 242.2 of 379.8.
