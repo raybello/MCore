@@ -1,0 +1,17 @@
+| Part | Route | Material | Bounding box x × y × z (mm) | Volume (cm³) | Mass (g) |
+|---|---|---|---|---|---|
+| ARM-INT-C01_riser-tube | cots | 6061-T6 | 90.0 × 90.0 × 193.7 | 198.6 | 536 |
+| ARM-INT-P01_riser-top-plate | sendcutsend | 6061 | 92.0 × 92.0 × 3.2 | 24.4 | 66 |
+| ARM-INT-P02_riser-bottom-plate | sendcutsend | 6061 | 100.0 × 100.0 × 3.2 | 29.3 | 79 |
+| ARM-INT-P03_cable-clip | print-ad5m | PETG | 30.0 × 20.0 × 21.5 | 4.0 | 5 |
+| ARM-INT-P04_park-rest | print-ad5m | PETG | 53.2 × 50.0 × 74.0 | 39.3 | 50 |
+| ARM-INT-P05_teach-pin-tool | mill-carvera | 6061 | 60.0 × 60.0 × 44.0 | 17.4 | 47 |
+| ARM-INT-P06_din-carrier | print-ad5m | PETG | 110.0 × 60.0 × 11.0 | 22.9 | 29 |
+
+Riser assembly mass: tube + 2 plates + 4 M4 rods (77 g) + nuts/washers (8 g) = 766 g (ADR-0017 cap 800 g)
+Rod length: deck 6.35 + pedestal 6.35 + bottom plate 3.175 + tube 193.65 + top plate 3.175 + 8 into the arm base = 220.7 mm (nut in the Ø9 deck relief)
+
+Arm base plane: deck + 206.35 mm (calcs A5).
+STEP files written: ARM-INT-C01_riser-tube.step, ARM-INT-P01_riser-top-plate.step, ARM-INT-P02_riser-bottom-plate.step, ARM-INT-P03_cable-clip.step, ARM-INT-P04_park-rest.step, ARM-INT-P05_teach-pin-tool.step, ARM-INT-P06_din-carrier.step, ARM-INT_riser-assembly.step
+
+ADR-0018 export: export/ARM-INT.step (local frame: arm axis at the pedestal top; arm in the park pose [0.0, -75.0, -10.0, 70.0, 0.0, 0.0] deg, links as boxes)

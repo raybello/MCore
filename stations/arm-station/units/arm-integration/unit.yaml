@@ -3,7 +3,21 @@ name: reBot B601-DM integration
 plane: MCORE-32
 kind: hardware
 gate: M3
-stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+stage: build
+owner: agent:claude-arm-int
+depends_on:
+- PGM-REQ
+- FRM-BAS
+- FRM-ENC
+- ELC-PWR
+- ARM-ATC
+- ARM-WEE
+- ARM-RCK
+- PRS-DCK
+- PRS-MFR
+- SAF-HAZ
+fab_routes:
+- cots
+- sendcutsend
+- print-ad5m
+- mill-carvera

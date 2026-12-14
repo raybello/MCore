@@ -1,0 +1,234 @@
+
+=== A1  B601-DM model (URDF, Seeed-Projects/reBot-DevArm @ 99255f66) ===
+  link masses base..link6 (URDF)                                            4.429 kg      vendor README: ~4.5 kg arm
+  upper arm J2-J3 / forearm J3-J4 / J4-J5 (URDF origins)           264 / 248 / 89 mm      
+  lateral offset of the wrist from the flange axis (URDF: 54 + 37.5)           91.5 mm      see B3
+  J1 limits / effort / velocity                                         -160..160 deg     effort 27 N·m, velocity 50 rad/s (URDF); soft limits 5 deg inside
+  J2 limits / effort / velocity                                           -180..0 deg     effort 27 N·m, velocity 50 rad/s (URDF); soft limits 5 deg inside
+  J3 limits / effort / velocity                                           -180..0 deg     effort 27 N·m, velocity 50 rad/s (URDF); soft limits 5 deg inside
+  J4 limits / effort / velocity                                          -107..90 deg     effort 7 N·m, velocity 200 rad/s (URDF); soft limits 5 deg inside
+  J5 limits / effort / velocity                                           -90..90 deg     effort 7 N·m, velocity 200 rad/s (URDF); soft limits 5 deg inside
+  J6 limits / effort / velocity                                         -180..180 deg     effort 7 N·m, velocity 200 rad/s (URDF); soft limits 5 deg inside
+  flange face on link6 z (collision mesh end; UNVERIFIED)                      53 mm      
+
+=== A2  Reach (flange centre from the J2 axis), 200 000 random joint vectors ===
+  max flange distance from the J2 origin                                      673 mm      vendor 767 mm reach includes the 102 mm stock gripper
+  vendor 'recommended workspace' 70 % of 767                                  537 mm      README
+
+=== A3  Orientation envelopes (q1 = 0 samples inside soft limits - 5 deg) ===
+  flange pointing down (+-3 deg), interface T: forward radius band per height above the arm base
+  z_base -200 mm                                                          119-439 mm      n = 63
+  z_base -150 mm                                                           76-476 mm      n = 99
+  z_base -100 mm                                                          108-517 mm      n = 105
+  z_base -50 mm                                                           122-527 mm      n = 100
+  z_base +0 mm                                                            108-531 mm      n = 126
+  z_base +50 mm                                                            36-518 mm      n = 132
+  z_base +100 mm                                                           48-494 mm      n = 106
+  z_base +150 mm                                                           93-443 mm      n = 62
+  z_base +200 mm                                                          166-406 mm      n = 49
+  z_base +250 mm                                                             none mm      n = 0
+  level flange: heading off the radial direction, 99.5th pct                   61 deg     J5 +-90 deg caps how far a level tool can point sideways
+
+=== A4  PRS axis placement and the ICD-03 +Y entry ===
+  PRS optical axis (allocation)                                        (790, 640) mm      
+  azimuth of the axis from the arm base                                      37.7 deg     
+  +Y entry: paddle heading off radial                                        52.3 deg     
+  flange heading off radial with the fork crank                              22.3 deg     crank -30 deg turns the flange back toward the base
+  distance base -> axis                                                       392 mm      
+  PRS-MFR kinematic seat 'cone' in the deck frame                      (660, 520) mm      inside PRS zone x 620-1000, y 300-850
+  PRS-MFR kinematic seat 'vee' in the deck frame                       (920, 520) mm      inside PRS zone x 620-1000, y 300-850
+  PRS-MFR kinematic seat 'flat' in the deck frame                      (790, 780) mm      inside PRS zone x 620-1000, y 300-850
+  PRS-MFR tray footprint (325.5 square)                            x 627-953, y 477-803 mm      
+  wafer surface at the PRS above the deck                                   343.0 mm      granite top 103.0 + H_w 240
+
+=== A5  Riser height: worst of hand-off + approach/release/retreat at the critical stations ===
+  riser 0 mm                                                               3/7 ok         fail: CTS coater, CUR hotplate, PRS chuck, PRS dock
+  riser 100 mm                                                             5/7 ok         fail: CTS coater, PRS dock
+  riser 150 mm                                                             6/7 ok         fail: PRS dock
+  riser 200 mm                                                             7/7 ok         fail: none
+  riser 250 mm                                                             7/7 ok         fail: none
+  chosen riser (R01)                                                          200 mm      arm base plane at deck + 206.3
+
+=== B1  Pose study at the chosen riser: every station (hand-off pose; result covers the whole sequence) ===
+  acceptance: joint margin >= 10 deg, other stations >= 20 mm, own station >= 10 mm, walls >= 30 mm, sigma_min >= 100 mm/rad
+  target                        p deck (mm)    hd    jm    own    oth   wall  smin  joints (deg)                      result
+  WIO cassette slot 1    ( 105,  80, 160)  -110  35.0   64.4   35.4   68.9   197   113. -130.  -35.  -64.  -15.   -9. OK
+  WIO cassette slot 9    ( 105,  80, 200)  -110  33.9   64.4   73.7   68.9   193   113. -118.  -34.  -53.  -15.   -9. OK
+  WIO prealigner         ( 240,  80, 160)   -82  28.1   88.5   32.1   75.6   194   110. -126.  -28.  -57.  -40.  -29. OK
+  CTS coater             ( 510, 775, 120)    70  20.8   78.4   32.0   68.5   194    25. -134.  -21.  -47.   57.   62. OK
+  CTS hotplate           ( 385, 765, 120)    90  20.9  100.7  -35.3   81.0   194    44. -134.  -21.  -47.   57.   61. FAIL at approach (hand-off worst: WET sub-enclosure)
+  WET spin-etch          ( 210, 690, 150)   163  15.4   47.3   37.8  117.4   196    18. -135.  -15.  -87.  -22.  -13. OK
+  CUR hotplate           ( 110, 470, 160)   139  30.7   89.8   32.0   95.4   184   116. -124.  -44.   22.   59.  104. OK
+  PRS chuck              ( 790, 640, 342)    90  42.7   58.4  177.6  108.1   176  -88. -86. -47.   9. -47. -39.     OK
+  PRS dock               ( 790, 520, 392)   -30  16.0   27.9  175.3   72.4   262   -69. -105.  -89.   74.   -0.   51. OK
+  RCK slot 1             ( 195, 305, 200)   120  52.0  108.5   92.4   57.2   203   108. -117.  -55.   28.   -0.   78. OK
+  RCK slot 2             ( 275, 305, 200)   150  36.6  108.5   93.6  137.9   157   115. -105.  -37.   21.   -0.   55. OK
+  RCK slot 3             ( 355, 305, 200)  -120  20.7  108.5  142.5  134.1   106  127. -93. -21.  17.   0. -23.     OK
+  RCK slot 4             ( 325, 225, 200)     0  22.0  108.5   71.8   94.2   162   138. -107.  -39.   22.    0. -132. OK
+  RCK slot 5             ( 245, 385, 200)   -60  38.9  108.5   83.7  108.9   163    94. -107.  -39.   22.   -0. -116. OK
+  RCK slot 6             ( 325, 395, 200)    30  20.3  108.5  115.0  134.0   105   92. -93. -20.  17.  -0. 152.     OK
+  FDR feeder lane 1      ( 650, 260, 125)   -60  31.0  133.5  174.3  126.0   153  -129.  -99.  -37.   28.   -0.   21. OK
+  FDR feeder lane 2      ( 682, 260, 125)  -180  34.6  133.5  174.5  128.9   171  -125. -103.  -43.   30.   -0.  145. OK
+  FDR feeder lane 3      ( 714, 260, 125)   -90  39.6  133.5  174.6  133.0   189  -121. -108.  -50.   32.   -0.   59. OK
+  FDR feeder lane 4      ( 746, 260, 125)   -30  42.7  133.5  174.8  117.3   207  -118. -113.  -57.   34.   -0.    2. OK
+  FDR feeder lane 5      ( 778, 260, 125)    90  45.3  133.5  175.0   84.7   225  -115. -118.  -65.   37.   -0. -115. OK
+  FDR feeder lane 6      ( 810, 260, 125)  -180  22.9  133.5  175.1   52.4   241  -113. -123.  -73.   40.   -0.  157. OK
+  FDR up-camera          ( 690, 175,  90)    90  23.5  103.4  174.3   46.0   207  -137. -120.  -57.   27.   -0. -137. OK
+  FDR tray A             ( 790, 160,  65)    30  32.7   87.1  174.4   38.4   247  -128. -137.  -81.   35.    0.  -68. OK
+  FDR tray B             ( 790, 220,  65)    60  40.3   73.6  174.7   73.9   232  -120. -131.  -71.   29.   -0.  -90. OK
+
+=== B2  Approach, release and retreat poses (seeded from the hand-off) ===
+  WIO cassette slot 1                                                          OK         worst retreat: jm 20.5 deg, own 190.6, oth 29.0, wall 112.4 mm, max joint change 25.5 deg
+  WIO cassette slot 9                                                          OK         worst approach: jm 19.3 deg, own 190.6, oth 73.5, wall 112.4 mm, max joint change 25.5 deg
+  WIO prealigner                                                               OK         worst retreat: jm 32.2 deg, own 209.1, oth 29.0, wall 83.6 mm, max joint change 40.5 deg
+  CTS coater                                                                   OK         worst retreat: jm 28.2 deg, own 184.7, oth 20.2, wall 150.4 mm, max joint change 76.0 deg
+  CTS hotplate                                                               FAIL         worst approach: jm 19.0 deg, own 118.0, oth -35.4, wall 81.0 mm, max joint change 12.1 deg
+  WET spin-etch                                                                OK         worst retreat: jm 11.2 deg, own 171.5, oth 23.5, wall 155.0 mm, max joint change 40.7 deg
+  CUR hotplate                                                                 OK         worst retreat: jm 12.3 deg, own 181.5, oth 29.0, wall 71.2 mm, max joint change 44.6 deg
+  PRS chuck                                                                    OK         worst retreat: jm 30.5 deg, own 178.9, oth 175.1, wall 106.8 mm, max joint change 38.8 deg
+  PRS dock                                                                     OK         worst approach: jm 11.4 deg, own 27.9, oth 175.3, wall 72.4 mm, max joint change 4.6 deg
+  RCK slot 1                                                                   OK         worst approach: jm 47.9 deg, own 168.5, oth 119.8, wall 57.2 mm, max joint change 13.6 deg
+  RCK slot 2                                                                   OK         worst approach: jm 41.8 deg, own 168.5, oth 117.1, wall 115.2 mm, max joint change 17.4 deg
+  RCK slot 3                                                                   OK         worst approach: jm 27.5 deg, own 168.5, oth 152.0, wall 120.3 mm, max joint change 23.3 deg
+  RCK slot 4                                                                   OK         worst approach: jm 22.0 deg, own 168.5, oth 94.5, wall 94.2 mm, max joint change 16.9 deg
+  RCK slot 5                                                                   OK         worst approach: jm 44.0 deg, own 168.5, oth 122.1, wall 108.9 mm, max joint change 16.8 deg
+  RCK slot 6                                                                   OK         worst approach: jm 27.2 deg, own 168.5, oth 115.0, wall 120.7 mm, max joint change 23.5 deg
+  FDR feeder lane 1                                                            OK         worst approach: jm 31.0 deg, own 163.5, oth 174.3, wall 116.2 mm, max joint change 8.9 deg
+  FDR feeder lane 2                                                            OK         worst approach: jm 34.6 deg, own 163.5, oth 174.5, wall 117.9 mm, max joint change 8.1 deg
+  FDR feeder lane 3                                                            OK         worst approach: jm 39.6 deg, own 163.5, oth 174.6, wall 121.4 mm, max joint change 7.4 deg
+  FDR feeder lane 4                                                            OK         worst approach: jm 42.7 deg, own 163.5, oth 174.8, wall 117.3 mm, max joint change 6.9 deg
+  FDR feeder lane 5                                                            OK         worst approach: jm 45.3 deg, own 163.5, oth 175.0, wall 84.7 mm, max joint change 6.4 deg
+  FDR feeder lane 6                                                            OK         worst approach: jm 22.9 deg, own 163.5, oth 175.1, wall 52.3 mm, max joint change 6.0 deg
+  FDR up-camera                                                                OK         worst approach: jm 23.5 deg, own 132.4, oth 174.3, wall 46.0 mm, max joint change 6.5 deg
+  FDR tray A                                                                   OK         worst approach: jm 32.7 deg, own 114.4, oth 174.4, wall 38.4 mm, max joint change 4.9 deg
+  FDR tray B                                                                   OK         worst approach: jm 40.3 deg, own 103.6, oth 174.7, wall 73.9 mm, max joint change 5.4 deg
+  stations failing anywhere in the sequence                                     1         CTS hotplate
+
+=== B3  PRS dock: ICD-04 plate offset in front of C (PRS-DCK design PR #28: plate over C) ===
+  plate 0 mm in front of C (y -60 from the axis)                            -22.1 mm      min clearance (PRS-OPT body), jm 14.1 deg, sequence FAIL
+  plate 30 mm in front of C (y -90 from the axis)                             3.8 mm      min clearance (PRS-OPT body), jm 15.2 deg, sequence FAIL
+  plate 60 mm in front of C (y -120 from the axis)                           27.9 mm      min clearance (PRS column R), jm 16.0 deg, sequence OK
+  plate 80 mm in front of C (y -140 from the axis)                           40.5 mm      min clearance (PRS column R), jm 16.4 deg, sequence OK
+  plate 100 mm in front of C (y -160 from the axis)                          53.7 mm      min clearance (PRS dock pad), jm 16.7 deg, sequence OK
+  J5 centre offset from the flange axis at the dock pose (horizontal)             40 mm      the wrist motors hang beside the descending changer
+  arm +Y extent above the tool plate at the dock pose (from the axis)            -55 mm      PRS-OPT envelope starts at y -23
+
+=== C  Repeatability and capture budget at a hand-off (DR-03: +-1.5 mm, +-2 deg) ===
+  arm repeatability (vendor README < +-0.2 mm)                              0.200 mm      
+  ARM-ATC tool-to-flange repeatability (ARM-ATC-R02)                        0.050 mm      
+  fork: wafer on the pads (pad pocket play, ARM-WEE allocation)             0.200 mm      
+  teach error with the teach pin + jig, per pose (R04 procedure)            0.200 mm      
+  station re-seat on the deck (ICD-01 type P, H7/g6 at Ø8: 29 µm)           0.030 mm      
+  deck change when a station is removed (FRM-BAS R10: 0.283 mm, vertical)          0.000 mm      
+  arm thermal: 0.6 m of aluminium x 23.6e-6/K x 5 K                         0.071 mm      
+  riser + pedestal deflection under the 2 x static base moment (section I)          0.028 mm      
+  worst-case sum (horizontal)                                                0.78 mm      capture +-1.5 mm: margin 0.72 mm
+  RSS                                                                        0.36 mm      4.2x inside the capture
+  angular: 0.2 mm over the 64 mm master pin circle                           0.36 deg     capture +-2 deg (DR-03)
+
+=== D1  Payload (R08) ===
+  heaviest tool incl. tool plate (PRS-DCK-R07, ICD-02 2.3)                  0.250 kg      
+  ARM-ATC master + adapter (ICD-04 4.3 allocation)                          0.350 kg      
+  total on the flange                                                       0.600 kg      40 % of 1.5 kg rated (R08 limit 40 %)
+  fork tool mass (allocation to ARM-WEE incl. plate) + wafer 9.6 g          0.180 kg      
+
+=== D2  Static joint torque over every hand-off pose, 0.6 kg at 60 mm past the flange ===
+  J1 max static torque                                                       0.00 N·m     0 % of rated 9 (UNVERIFIED), 0 % of URDF effort
+  J2 max static torque                                                      10.87 N·m     121 % of rated 9 (UNVERIFIED), 40 % of URDF effort
+  J3 max static torque                                                       6.70 N·m     74 % of rated 9 (UNVERIFIED), 25 % of URDF effort
+  J4 max static torque                                                       2.10 N·m     70 % of rated 3 (UNVERIFIED), 30 % of URDF effort
+  J5 max static torque                                                       0.84 N·m     28 % of rated 3 (UNVERIFIED), 12 % of URDF effort
+  J6 max static torque                                                       0.00 N·m     0 % of rated 3 (UNVERIFIED), 0 % of URDF effort
+
+=== D3  Dock release pull (PRS-DCK: 24.4 N straight, 22.9 N with a 3 deg rock; 25 N used) ===
+  J1 motor torque: hold -0.00 + pull +0.00                                  +0.00 N·m     0 % of URDF effort 27
+  J2 motor torque: hold +8.10 + pull +7.81                                 +15.91 N·m     59 % of URDF effort 27
+  J3 motor torque: hold -5.86 + pull -6.14                                 -12.00 N·m     44 % of URDF effort 27
+  J4 motor torque: hold -0.23 + pull +0.06                                  -0.17 N·m     2 % of URDF effort 7
+  J5 motor torque: hold -0.00 + pull -0.00                                  -0.00 N·m     0 % of URDF effort 7
+  J6 motor torque: hold +0.00 + pull +0.00                                  +0.00 N·m     0 % of URDF effort 7
+  verdict                                                          feasible as a short peak (< 1 s)         above rated on J2/J3: pull only for the release stroke, then hold
+
+=== D4  Base overturning moment (FRM-BAS-R11 assumed 28.8 N·m static, CoG radius 0.38 m) ===
+  max static base moment over all hand-off poses (arm + 0.6 kg)              11.7 N·m     
+  design moment (x 2 for dynamics)                                           23.3 N·m     FRM-BAS designed the M4/M6 joint for 57.6 N·m
+  horizontal inertial force at 2 m/s² on ~4.3 kg moving mass x riser height           1.72 N·m     added at the pedestal by the riser
+
+=== E  Wafer retention on the paddle (R03) ===
+  wafer mass (ICD-03 C5)                                                      9.6 g       
+  slip acceleration with vacuum lost (friction only, mu 0.2)                 1.96 m/s²    
+  vacuum clamp, 3 pads Ø6 effective at 50 kPa (ARM-WEE-R03)                  4.24 N       pad size UNVERIFIED
+  slip acceleration with vacuum                                                90 m/s²    not limiting
+  R03 limit with a wafer on the paddle (vacuum-loss safe, 2x)                 1.0 m/s²    margin 2.0x to friction-only slip
+  time to reach 250 mm/s at that limit                                      0.250 s       31 mm travelled
+  jerk limit: acceleration ramp >= 100 ms (section G)                          10 m/s³    
+
+=== F1  Stopping (R05, owner decision 2026-12-14: arm Cat 1 stop) ===
+  detection (current-based collision or safety input) <= 50 ms at 250 mm/s           12.5 mm      
+  controlled decel at 2.0 m/s²                                               15.6 mm      0.125 s
+  Cat 1 stop distance (TCP)                                                  28.1 mm      time 0.175 s; power removed after a 0.5 s safety-relay delay (ELC-PWR)
+  corridor speed 20 mm/s: stop distance                                      1.10 mm      
+
+=== F2  Park pose (R06, R12, SF-11): folded over the riser, J1 = 0, fork attached ===
+  park joints (fork attached)                                      [  0. -75. -10.  70.   0.   0.] deg     
+  horizontal radius of the parked arm + fork from the base axis               140 mm      
+  top of the parked arm above the deck                                        656 mm      roof allocation 794
+  min clearance to stations / walls; joint margin                              79 mm      10 deg
+  lowest forearm point (park-rest contact), deck frame             (487, 483, 262) mm      r 83 mm at heading 85 deg from the base, 55 mm above the riser top
+  park gravity torque J2 / J3 / J4 (fork on the arm)               0.13 / 2.07 / 0.90 N·m     unpowered, J3 turns <= 10 deg to its 0 deg stop; the rest stops it within 2 mm (R12)
+
+=== G  Arm-induced motion at the PRS tip-to-wafer (R01) ===
+  moving mass links 2-6 + 0.6 kg                                             4.03 kg      
+  base reaction at 2.0 m/s²                                                   8.1 N       
+  cell rigid-body acceleration (cell >= 144.9 kg)                            55.6 mm/s²   
+  isolator transmissibility at 2.0 Hz (fn 10.0 Hz)                           1.04         
+  granite acceleration                                                       58.0 mm/s²   
+  relative tip-to-wafer motion a/(2 pi f1)², f1 = 196 Hz                     38.2 nm      R01 limit 50 nm (1.3x)
+  same, if the arm excited the isolator resonance (Q 2.5)                    91.7 nm      why R03 asks for >= 100 ms acceleration ramps; R06 parks the arm during fine operations anyway
+
+=== H  Power (24 V motion rail, ELC-PWR-R02 600 W) ===
+  arm peak (vendor supply rating 24 V x 10 A)                                 240 W       ORD-001
+  arm while moving (decisions C8)                                             150 W       UNVERIFIED
+  arm holding (estimate)                                                       60 W       measure in 05-verification
+  MCB-A + MCB-B (D3 stages)                                                    60 W       
+  spin ESC (one spinning at a time, allocation)                               200 W       
+  motion-rail worst case (arm peak + stages + one spin motor)                 500 W       <= 600 W, margin 100 W
+  arm peak current at 24 V                                                   10.0 A       fuse / cable on the arm branch: 15 A
+  kinetic energy returned in a stop (4.3 kg at 0.5 m/s, generous)            0.54 J       the Seeed power discharge module (B601-DM) absorbs it
+
+=== I  Riser (R01): 6061 square tube 90 x 90 x 3, 200 mm, clamped by 4 x M4 rods (pedestal -> arm base) ===
+  riser height (top of the arm plate above the pedestal)                      200 mm      
+  tube second moment of area I                                          1.319e+06 mm^4    (b^4 - (b - 2t)^4) / 12
+  tube mass (2.70 g/cm³)                                                    0.564 kg      ADR-0017 cap 0.8 kg for the riser
+  tilt at the arm base under the design moment                               51.3 µrad    M 23.3 N·m
+  TCP shift at 0.55 m reach from that tilt                                  0.028 mm      inside the C budget
+  rocking frequency of the arm on the riser (lumped)                          178 Hz      far above the arm servo bandwidth
+  M4 rod tension increment at M_design (2 rods on each side, 64 mm lever)            182 N       preload 2000 N per rod keeps the joints closed (11.0x)
+  tube end-face bearing stress under 4 x preload                              7.7 MPa     6061-T6 yield 276 MPa
+  same rods through the FRM-BAS pedestal (C10 pattern, Ø9 deck reliefs for the nuts)         4 x M4         no FRM-BAS change
+
+=== J  Cable service loops (R14, DR-12) ===
+  J1 range used by the study                                          -137 .. 138 deg     span 275
+  J2 range used by the study                                          -137 .. -75 deg     span 62
+  J3 range used by the study                                           -89 .. -10 deg     span 79
+  J4 range used by the study                                            -87 .. 74 deg     span 161
+  J5 range used by the study                                            -47 .. 59 deg     span 107
+  J6 range used by the study                                          -137 .. 157 deg     span 294
+  J1 loop length for the full soft range at r 60 mm                           376 mm      r x travel + 50 mm slack
+  J4 loop length for the full soft range at r 35 mm                           164 mm      r x travel + 50 mm slack
+  J6 loop length for the full soft range at r 30 mm                           233 mm      r x travel + 50 mm slack
+  changer harness: 12 conductors + 2 x PU 4 mm, base to master              ≈ 1.4 m       upper arm 264 + forearm 247 + wrist 150 + loops + 300 to the riser bulkhead
+
+=== K  Transfer timing (R03 speeds) vs SYS-010 ===
+  free-space move 600 mm at 250 mm/s, 1 m/s²                                 2.65 s       
+  corridor 40 mm down and up at 20 mm/s                                      4.04 s       
+  final 5 mm down and up at 5 mm/s                                           2.01 s       
+  insert + retreat 130 mm at 20 mm/s                                         13.0 s       
+  one wafer transfer (place or pick incl. vacuum)                            22.4 s       
+  transfers per wafer (plan 3.2 flow: 11 station visits, pick + place)             22         
+  arm time per wafer                                                          8.2 min     SYS-010: <= 8 h per TV-1 run
+  tool swap rack -> dock (2 moves, 2 couplings at 2 s)                         20 s       
+
+poses_draft.yaml and data/park.json written.
+
+Done.
