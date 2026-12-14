@@ -87,7 +87,8 @@ free space directly below the base-block corner (radius free of motor bodies):
    Z -95:  10.7 mm
    Z -100:  18.7 mm
    Z -105:  25.2 mm
-MCore stack at neutral: bottom interface Z -121.0, top plate (seat plane) Z 38.5 -> bottom interface to seat plane 159.5 mm; at Z +6 mm work-zone top: 165.5 mm
+MCore stack at neutral: bottom interface Z -118.83, top plate (seat plane) Z 38.54 -> bottom interface to seat plane 157.37 mm; at Z +6 mm work-zone top: 163.37 mm
+station frame (ICD-08 8.2): interface z 70.0 -> seat plane z 227.37 (ICD 227.4) -> wafer surface H_w 239.97 (ICD 240.0); every mm the CXY stack changes moves both by 1 mm
 
 ==============================================================================
 H. Mass budget (R11)
@@ -105,7 +106,7 @@ FST-BAS base frame (6061, v1.0 worst case)      1 x  382.80 g =   382.8 g   (cad
 FST-EEA + FST-TOP (6061) + balls + magnet       1 x  110.00 g =   110.0 g   (cad/fst_cad_output.txt 52.3 + 53.5 g + 4 g)
 FST-SPA (PETG)                                  1 x   15.80 g =    15.8 g   (cad/fst_cad_output.txt)
 fasteners, cables to first clamp, spiral        1 x   40.00 g =    40.0 g   (estimate)
-total 1433 g  (R11 <= 1500 g -> PASS); with 150 g payload 1583 g vs PRS-CXY-R03 2000 g incl. adapter
+total 1433 g  (R11 <= 1500 g -> PASS); with 150 g payload 1583 g on the X carriage; PRS-CXY-R03 (plan.md v1.2) limits each carriage to 2.45 kg, checked in PRS-CXY calcs/cxy_budgets_results.md
 
 ==============================================================================
 I. Vacuum spiral (R09)
@@ -118,7 +119,26 @@ collapse check: PU 4/2.5 is rated for vacuum service (SMC TU0425 catalogue: vacu
 ==============================================================================
 J. Kinematic chuck seat (R10 / PRS-CHK-R06)
 ==============================================================================
-preload 5.08 N, contact normal force 1.197 N, Req 1.73 mm, contact radius 23.8 um, peak pressure 1009 MPa (hardened 52100 / pin steel allow ~ 2500 MPa static) -> OK, approach 0.327 um
-rejected option, ball on 6061 vee: peak pressure 442 MPa vs 6061-T6 yield 276 MPa
-lateral force to start the chuck sliding up a vee (mu 0.15) ~ 3.75 N  vs  200 mN tool load (PRS-CHK-R04) -> margin 19x
+preload 9.08 N (magnet 8.0 N + chuck/wafer/fitting weight 1.08 N), contact normal force 2.140 N, Req 1.73 mm, contact radius 28.9 um, peak pressure 1225 MPa (hardened 52100 / pin steel allow ~ 2500 MPa static) -> OK, approach 0.482 um
+rejected option, ball on 6061 vee: peak pressure 536 MPa vs 6061-T6 yield 276 MPa
+lateral force to start the chuck sliding up a vee (mu 0.15) ~ 6.71 N  vs  200 mN tool load (PRS-CHK-R04) -> margin 34x
+preload is internal to the seat (magnet in FST-TOP, disc in the chuck): the moving mass, arm forces and payload sag of §D/§E do not change; with the Ø10 x 3 magnet kept (§K) the R04 moving mass stays 273 g and the sag 5.99 um. Lift-off force for a chuck swap 9.1 N (by hand).
 re-seat repeatability: three-groove couplings repeat to well under 1 um when clean and preloaded (Slocum, 'Design of three-groove kinematic couplings', Precision Engineering 14(2), 1992); PRS-CHK-R06 target 5 um.
+
+==============================================================================
+K. Preload magnet pull vs gap (ICD-08 8.5: 8 N at a gap >= 0.1 mm)
+==============================================================================
+gap mm | Ø10x3 ideal N | Ø10x3 x KD N | Ø12x3 ideal N | Ø12x3 x KD N
+ 0.050 |          26.2 |         13.1 |          32.9 |         16.5
+ 0.100 |          24.1 |         12.1 |          30.4 |         15.2
+ 0.200 |          21.0 |         10.5 |          26.7 |         13.3
+ 0.300 |          18.7 |          9.3 |          23.9 |         11.9
+ 0.400 |          16.8 |          8.4 |          21.6 |         10.8
+ 0.500 |          15.2 |          7.6 |          19.7 |          9.8
+ 0.682 |          12.8 |          6.4 |          16.8 |          8.4
+ 0.800 |          11.6 |          5.8 |          15.3 |          7.7
+ 1.000 |           9.8 |          4.9 |          13.2 |          6.6
+Ø10x3 reaches 8 N at gap 0.45 mm with KD 0.5 (ideal plate: 1.27 mm) -> >= 0.1 mm: PASS; pull at 0.1 mm with KD = 12.1 N (margin x1.51 on 8 N)
+KD that would still give 8 N at 0.1 mm: 0.33 (the disc may lose up to 67 % of the ideal pull before a larger magnet is needed)
+gap 0.10 mm: open-circuit flux into the Ø12 disc face 29.6 uWb vs radial capacity of the 2 mm disc at r 5 mm 94.2 uWb -> not saturated (the image method holds to first order)
+gap 0.45 mm: open-circuit flux into the Ø12 disc face 26.7 uWb vs radial capacity of the 2 mm disc at r 5 mm 94.2 uWb -> not saturated (the image method holds to first order)
