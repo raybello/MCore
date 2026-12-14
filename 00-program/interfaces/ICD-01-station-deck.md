@@ -53,7 +53,7 @@ Grid index notation: **G(i, j)** is the hole at x = 12.5 + 25·i, y = 12.5 + 25�
 
 | Zone | x (mm) | y (mm) | Feet type (§1.4) | Mass budget (kg) | Height above deck (mm) |
 |---|---|---|---|---|---|
-| PRS | 620–1000 | 300–850 | K (kinematic, PRS-MFR-R07) | ≤ 25 (PRS-MFR-R07) | ≤ 450, TBD-PRS-MFR (bridge + microscope + rail) |
+| PRS | 620–1000 | 300–850 | K (kinematic, PRS-MFR-R07) | ≤ 30 (PRS-MFR-R07, owner decision 23) | ≤ 450, TBD-PRS-MFR (bridge + microscope + rail) |
 | ARM riser | centre (480, 400) | | R (rigid, ARM-INT-R01) | arm + riser TBD-ARM-INT (arm mass UNVERIFIED: B601-DM datasheet) | riser TBD-ARM-INT |
 | WET | 0–330 | 550–850 | P | ≤ 12, TBD-WET-BNC | ≤ 400 inside the sub-enclosure |
 | CTS | 330–620 | 650–850 | P | ≤ 8, TBD-CTS-SPN | ≤ 200 |
@@ -61,11 +61,13 @@ Grid index notation: **G(i, j)** is the hole at x = 12.5 + 25·i, y = 12.5 + 25�
 | RCK | 0–250 | 150–300 | P | ≤ 4, TBD-ARM-RCK | ≤ 200 |
 | WIO | 0–300 | 0–150 | P | ≤ 5, TBD-WIO-CAS | ≤ 200 |
 | FDR | 620–1000 | 0–300 | P | ≤ 6, TBD-FDR-TAP | ≤ 150 |
-| Cell total | | | | ≤ 90 (FRM-BAS-R04). Deck plates alone are 14.6 kg (C1) | ≤ 1100 above bench (SYS-001) |
+| Cell total | | | | ≤ 130 (SYS-024, owner decision 12; FRM-BAS-R04 feet rated for it). Deck plates alone are 13.8 kg (FRM-BAS C3) | ≤ 1100 above bench (SYS-001) |
 
 The mass budgets for WET, CTS, CUR, RCK, WIO and FDR are **allocations proposed here**, not derived. Each
-owner confirms or changes its value in 02-design. The sum must stay inside FRM-BAS-R04 together with
-the frame, enclosure, arm and under-deck equipment. The heights are also proposals; they keep station tops
+owner confirms or changes its value in 02-design. The sum must stay inside SYS-024 together with
+the frame, enclosure, arm and under-deck equipment. The cell roll-up is
+`00-program/requirements/calcs/mass_rollup.md` (gap G-19: over the cap today) and the reduction options are in
+`00-program/requirements/calcs/mass_reduction_study.md`. The heights are also proposals; they keep station tops
 under the arm's free-space level. The heights depend on ARM-INT-R02 (≥ 20 mm link clearance) and on the
 taught corridors, TBD-ARM-INT.
 
