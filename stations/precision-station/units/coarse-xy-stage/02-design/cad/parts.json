@@ -1,4 +1,5 @@
 {
+  "guide": "integral",
   "verified_stage_dims": false,
   "stack_mm": {
     "fst_seat": 70,
@@ -9,7 +10,8 @@
     "top_plate_bottom": 60,
     "top_plate_top": 66
   },
-  "sensor_bracket_height": 7.5,
+  "top_plate_flat_x": -35.0,
+  "sensor_bracket_height": 7.55,
   "parts": {
     "cxy_base_plate": {
       "material": "6061",
@@ -19,8 +21,8 @@
         230.0,
         10.0
       ],
-      "volume_mm3": 271557,
-      "mass_g": 733.2
+      "volume_mm3": 271797,
+      "mass_g": 733.9
     },
     "cxy_cross_plate": {
       "material": "6061",
@@ -37,12 +39,12 @@
       "material": "6061",
       "qty": 1,
       "bbox_mm": [
-        84.0,
-        100.0,
+        105.0,
+        140.0,
         10.0
       ],
-      "volume_mm3": 51122,
-      "mass_g": 138.0
+      "volume_mm3": 53438,
+      "mass_g": 144.3
     },
     "cxy_encoder_holder": {
       "material": "6061",
@@ -61,10 +63,10 @@
       "bbox_mm": [
         30.0,
         24.0,
-        7.5
+        7.55
       ],
-      "volume_mm3": 5091,
-      "mass_g": 13.7
+      "volume_mm3": 5125,
+      "mass_g": 13.8
     },
     "cxy_stop_block_y": {
       "material": "6061",
@@ -83,10 +85,21 @@
       "bbox_mm": [
         14.0,
         12.0,
-        30.0
+        21.0
       ],
-      "volume_mm3": 4793,
-      "mass_g": 12.9
+      "volume_mm3": 3281,
+      "mass_g": 8.9
+    },
+    "cxy_stop_dog_x": {
+      "material": "6061",
+      "qty": 1,
+      "bbox_mm": [
+        10.0,
+        10.0,
+        12.0
+      ],
+      "volume_mm3": 1121,
+      "mass_g": 3.0
     },
     "cxy_magnet_jig": {
       "material": "PETG",

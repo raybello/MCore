@@ -2,19 +2,19 @@
 
 Strip: 26 x N52 Ø3 x 5 mm, pitch 3 mm, alternating, axes vertical, Br = 1.43 T. Sensor: MT6835 flat, face down, sensing centre 0.29 mm below package top. Evaluated over the central 53 mm (50 mm travel + 3 mm over-travel).
 
-## 1. Lateral offset scan (gap 1.0 mm -> sensing centre 1.29 mm above magnet faces)
+## 1. Lateral offset scan (gap 0.95 mm -> sensing centre 1.24 mm above magnet faces)
 
 | y0 mm (row axis -> sensing centre) | Bmin mT | Bmax mT | Bx/By amplitude | raw nonlinearity p-p um | |B| in 30-200 mT with 20 % margin |
 |---|---|---|---|---|---|
-| 1.50 | 65 | 98 | 1.51 | 389 | yes |
-| 1.75 | 62 | 81 | 1.31 | 259 | yes |
-| 2.00 | 56 | 66 | 1.17 | 165 | yes |
-| 2.25 | 47 | 52 | 1.09 | 98 | yes |
-| 2.50 | 39 | 41 | 1.04 | 54 | yes |
-| 2.75 | 31 | 32 | 1.01 | 27 | no |
-| 3.00 | 24 | 25 | 0.98 | 46 | no |
-| 3.25 | 18 | 19 | 0.97 | 72 | no |
-| 3.50 | 14 | 15 | 0.96 | 95 | no |
+| 1.50 | 70 | 104 | 1.48 | 368 | yes |
+| 1.75 | 66 | 85 | 1.28 | 239 | yes |
+| 2.00 | 59 | 69 | 1.15 | 146 | yes |
+| 2.25 | 50 | 54 | 1.07 | 81 | yes |
+| 2.50 | 41 | 42 | 1.02 | 40 | yes |
+| 2.75 | 32 | 33 | 0.99 | 28 | no |
+| 3.00 | 25 | 26 | 0.97 | 55 | no |
+| 3.25 | 19 | 20 | 0.96 | 78 | no |
+| 3.50 | 14 | 15 | 0.95 | 101 | no |
 
 Chosen lateral offset: **y0 = 2.50 mm** (sensing centre 1.00 mm outside the magnet edge): smallest raw nonlinearity with at least 36 mT at the sensor.
 
@@ -22,22 +22,25 @@ Chosen lateral offset: **y0 = 2.50 mm** (sensing centre 1.00 mm outside the magn
 
 | gap mm | Bmin mT | Bmax mT | raw nonlinearity p-p um | fitted period mm |
 |---|---|---|---|---|
-| 0.7 | 49 | 53 | 54 | 6.0004 |
-| 0.8 | 46 | 48 | 29 | 6.0003 |
-| 0.9 | 43 | 44 | 26 | 6.0002 |
-| 1.0 | 39 | 41 | 54 | 6.0002 |
-| 1.1 | 35 | 38 | 82 | 6.0001 |
-| 1.2 | 32 | 35 | 110 | 6.0001 |
-| 1.3 | 28 | 33 | 138 | 6.0000 |
+| 0.70 | 49 | 53 | 54 | 6.0004 |
+| 0.80 | 46 | 48 | 29 | 6.0003 |
+| 0.85 | 45 | 46 | 17 | 6.0003 |
+| 0.90 | 43 | 44 | 26 | 6.0002 |
+| 0.95 | 41 | 42 | 40 | 6.0002 |
+| 1.00 | 39 | 41 | 54 | 6.0002 |
+| 1.05 | 37 | 39 | 68 | 6.0001 |
+| 1.10 | 35 | 38 | 82 | 6.0001 |
+| 1.20 | 32 | 35 | 110 | 6.0001 |
+| 1.30 | 28 | 33 | 138 | 6.0000 |
 
 Change of the (calibrated-out) error curve when the sensor moves after calibration:
 
 | change | error-curve change p-p um |
 |---|---|
-| gap +10 um | 2.89 |
-| gap +100 um | 28.87 |
-| lateral +10 um | 1.69 |
-| lateral +100 um | 16.07 |
+| gap +10 um | 2.88 |
+| gap +100 um | 28.84 |
+| lateral +10 um | 1.60 |
+| lateral +100 um | 15.21 |
 
 Stage straightness/flatness (<= 10 um, R02) moves the sensor relative to the strip by the same amount, but that motion is position-dependent and repeatable, so it is captured by the glass-scale calibration. A sensor re-mount (+/-0.1 mm) is not: re-calibrate after any re-mount (calibration procedure step 0).
 
@@ -48,11 +51,11 @@ Strip of 26 magnets spans 78 mm (magnet centres +/-37.5 mm). The error stays wit
 ## 4. Manufacturing scatter (Monte-Carlo, 20 strips)
 
 Magnet position sigma 12.5 um in X and Y (hole position +/-20 um on the Carvera plus Ø3.05 bore clearance), Br sigma 1 % (magnet-to-magnet).
-Additional error vs. the ideal strip: mean **90.8 um p-p**, max **109.0 um p-p**. It is static and repeatable, so the glass-scale look-up table removes it. Its spatial content is at the 3 mm magnet scale, which sets the calibration step to <= 0.25 mm (12 points per magnet).
+Additional error vs. the ideal strip: mean **90.2 um p-p**, max **108.8 um p-p**. It is static and repeatable, so the glass-scale look-up table removes it. Its spatial content is at the 3 mm magnet scale, which sets the calibration step to <= 0.25 mm (12 points per magnet).
 
 ## 5. LUT interpolation residual
 
-Raw error curve sampled every 0.25 mm and linearly interpolated: residual **1.562 um p-p** (max |0.781| um). With 0.1 mm step: 0.241 um p-p.
+Raw error curve sampled every 0.25 mm and linearly interpolated: residual **1.095 um p-p** (max |0.547| um). With 0.1 mm step: 0.168 um p-p.
 
 ## 6. Resolution and noise (MT6835 datasheet Rev 1.0, table 5)
 

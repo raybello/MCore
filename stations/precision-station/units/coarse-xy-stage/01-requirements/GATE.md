@@ -22,3 +22,10 @@ Passing this gate: fill the front matter, open a PR titled `[MCORE-23] PRS-CXY �
 | dependencies listed | requirements.md "Dependencies" |
 | interfaces reference an ICD | requirements.md "Interfaces": ICD-01, ICD-06; station-internal interfaces proposed as ICD-08 (PR description) |
 | open questions resolved or raised | Q1–Q5 raised to the owner on MCORE-23 and in the PR; none block design |
+
+## Revision after the gate
+* 2026-12-14 (design review, [MCORE-23](https://plane.raybello.com/voltpak/browse/MCORE-23/)): requirements.md to **v1.2**.
+  R02/R03 match plan.md v1.2 6.1.2 (ballscrew 0601, R03 ≤ 50 % of ≥ 4.9 kg → ≤ 2.45 kg, owner decision 21, calc D8);
+  R12/R13 point to ICD-08 8.3/8.4; notes for R01 (53 mm between stops, soft limits ±25.5 mm), R02 (no milling before
+  receipt), R03 (PBC, MGN option), R07 (nominal gap 0.95 mm); Q1–Q5 answered. No target weakened. The gate stays
+  passed; the changes are listed in `03-review/review.md`.

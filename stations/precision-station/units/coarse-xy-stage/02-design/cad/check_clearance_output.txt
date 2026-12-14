@@ -1,0 +1,2 @@
+check_clearance (integral): 0 interferences over 9 travel positions, 14 bodies
+check_clearance (mgn_addon): 0 interferences over 9 travel positions, 16 bodies

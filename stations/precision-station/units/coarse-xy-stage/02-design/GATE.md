@@ -31,3 +31,11 @@ Passing this gate: fill the front matter, open a PR titled `[MCORE-23] PRS-CXY �
   without a different stage or an ADR.
 * Stage dimensions UNVERIFIED (placeholders): regenerate CAD after receipt before any milling.
 * Q1 (over-travel reading), Q3 (ballscrew vs T6), Q4 (encoder board), Q5 (glass scale certificate).
+
+## Revision after the gate
+* 2026-12-14 (design review, [MCORE-23](https://plane.raybello.com/voltpak/browse/MCORE-23/)): design.md section 0,
+  changes C1–C12. Stage = PBC BE111S-B0601-50, `stage_params.yaml` placeholders redone; MGN rail add-on designed as a
+  ready option (`guide: mgn_addon`, flagged: seat z 70 → 86); base plate to ICD-08 8.3, top plate to ICD-08 8.4 (Ø140,
+  144 g); X stop dog; clearance check 0 interferences for both options (`cad/check_clearance_output.txt`); budgets
+  re-run (R03 met for M1, v1.0 depends on the weighed stage; R04 1.36 µm, R05 ±2.05 µm); encoder gap 0.95 mm
+  (37–46 mT over the band). The gate stays passed; the changes are listed in `03-review/review.md`.

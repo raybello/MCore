@@ -29,7 +29,7 @@ D_MAG, H_MAG = 3.0, 5.0
 PITCH = 3.0            # mm, magnet pitch -> 6 mm electrical period
 N_MAG = 26             # magnets per strip (78 mm); see end-effect scan
 DIE_DEPTH = 0.29       # mm, sensing centre below package top: MT6835 datasheet Rev1.0 sec.13 'Z' = 0.21-0.37 mm
-GAP_NOM = 1.0          # mm, package top -> magnet top faces, set by shim (PRS-CXY-R07)
+GAP_NOM = 0.95         # mm, package top -> magnet top faces, set by shim (PRS-CXY-R07; tuned nominal 0.95, owner decision 2026-12-13)
 B_MIN, B_MAX = 0.030, 0.200   # T, MT6835 datasheet Rev1.0: flux density range 30-200 mT (abs. ratings), Bpk >= 30 mT
 PERIOD = 2 * PITCH
 
@@ -109,9 +109,9 @@ def main() -> str:
     # 2) gap sensitivity
     out += ["## 2. Gap sensitivity at y0", "",
             "| gap mm | Bmin mT | Bmax mT | raw nonlinearity p-p um | fitted period mm |", "|---|---|---|---|---|"]
-    for gap in [0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3]:
+    for gap in [0.7, 0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.2, 1.3]:
         bmag, e, per, _, _ = table_row(col, y0, die_z(gap), xs)
-        out.append(f"| {gap:.1f} | {bmag.min()*1e3:.0f} | {bmag.max()*1e3:.0f} | {np.ptp(e):.0f} | {per:.4f} |")
+        out.append(f"| {gap:.2f} | {bmag.min()*1e3:.0f} | {bmag.max()*1e3:.0f} | {np.ptp(e):.0f} | {per:.4f} |")
     _, e_nom, _, _, _ = table_row(col, y0, z0, xs)
     sens = {}
     for name, dy, dz in [("gap +10 um", 0, 0.010), ("gap +100 um", 0, 0.100), ("lateral +10 um", 0.010, 0), ("lateral +100 um", 0.100, 0)]:

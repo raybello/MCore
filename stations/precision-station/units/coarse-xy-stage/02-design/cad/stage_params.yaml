@@ -1,24 +1,52 @@
 # PRS-CXY parametric inputs for cxy_parts.py.  Units: mm.
-# Every stage dimension below is UNVERIFIED: no readable seller drawing exists for the generic
-# "50mm Linear Stage Actuator, square linear slide rail, ballscrew, NEMA 11" listing (design.md 2.1).
-# On receipt (PRS-CXY-R02 receipt inspection) measure each value with calipers, replace it here,
-# change `verified: false` to the date, re-run `python3 cxy_parts.py`, and only then mill.
+# Stage: PBC Linear BE111S-B0601-50-AK1-0-100 (ORD-002, owner decision 21, plan.md 6.1.2).
+# Known from the PBC listing (https://pbclinear.com/products/be111s-b0601-50-ak1-0-100, read 2026-12-13 via search
+# snippet; the page itself is behind a bot check): ballscrew 6 mm x 1 mm lead (0601), length 50 mm, external AK1 nut,
+# NEMA 11 motor, motor body <= 32 mm, rated current 1.00 A.  Everything else below is UNVERIFIED: PBC publishes no
+# readable drawing we could fetch, and the owner's PBC call (MCORE-83) must confirm guide/carriage, rated load
+# (>= 4.9 kg) and stroke.  On receipt (PRS-CXY-R02) measure each value, replace it here, set `verified:` to the
+# date, re-run `python3 cxy_parts.py && python3 check_clearance.py` (both guide options) and only then mill
+# (04-build rule: no milling before the receipt inspection).
 verified: false
+part_number: BE111S-B0601-50-AK1-0-100
+
+# guide: "integral" = the BE111S carries its own guided carriage (what ORD-002 assumes);
+#        "mgn_addon" = the BE111S is screw + nut + motor only, and each axis gets 2 x MGN9 rails + 2 x MGN9H blocks
+#        on milled riser bars, the moving plate rides on the blocks and a nut bracket couples the AK1 nut (READY OPTION,
+#        design.md 3.1; chosen after the PBC call).  check_clearance.py runs both.
+guide: integral
 
 stage_50:                 # the stage being bought (v1.0)
-  body_length: 125        # UNVERIFIED  listing: "total length = effective stroke + 75" (design.md 2.1)
-  body_width: 40          # UNVERIFIED  placeholder
-  height: 22              # UNVERIFIED  base underside -> carriage top face, placeholder
-  motor_length: 30        # listing: NEMA 11 motor "28x28x30 mm" (vxb.com listing, design.md 2.1)
-  motor_flange: 28        # NEMA 11 = 28 mm square flange
-  carriage_length: 32     # UNVERIFIED  listing "mobile panel size 30*32 mm"
+  body_length: 125        # UNVERIFIED  placeholder, kept from PR #8 (stroke + 75)
+  body_width: 40          # UNVERIFIED  placeholder (integral guide); actuator only ~ 28 (NEMA 11 flange)
+  height: 22              # UNVERIFIED  base underside -> carriage top face; sets ICD-08 8.2 z = 70.0
+  motor_length: 32        # PBC listing: NEMA 11 motor body <= 32 mm
+  motor_flange: 28        # NEMA 11 = 28 mm square flange (NEMA ICS 16)
+  carriage_length: 32     # UNVERIFIED
   carriage_width: 30      # UNVERIFIED
   carriage_holes: {thread: M3, dx: 20, dy: 20}       # UNVERIFIED pattern on the carriage, centred
   base_holes: {thread: M3, along: 105, across: 30}   # UNVERIFIED pattern on the body underside, centred on the body
-  mech_stroke: 53         # UNVERIFIED  must be >= 53 mm between internal stops (R01, Q1)
-stage_100:                # v1.1 upgrade, same family (R10) -- only the length changes (assumption, UNVERIFIED)
+  mech_stroke: 53         # UNVERIFIED  must be >= 53 mm between internal stops (R01: 3 mm over-travel in total,
+                          # owner decision 2026-12-13). PBC "length 50 mm" may be the stroke -> ask on the call (MCORE-83)
+  mass_kg: [0.35, 0.50]   # UNVERIFIED  weigh on receipt (R02); low/high used by cxy_budgets.py
+  rated_load_kg: 4.9      # REQUIRED minimum (plan.md 6.1.2, decision 21); PBC to confirm on the call
+stage_100:                # v1.1 upgrade, same family (R10): BE111S-B0601-100 class -- only the length changes (UNVERIFIED)
   body_length: 175
   base_holes: {thread: M3, along: 155, across: 30}
+
+mgn:                      # READY OPTION (guide: mgn_addon). HIWIN MG series catalogue, MGN9 rail / MGN9H block
+  rail_w: 9.0             # W_R
+  rail_h: 6.5             # H_R
+  block_h: 10.0           # H, rail bottom -> block top
+  block_w: 20.0           # W
+  block_l: 39.9           # L (MGN9H)
+  block_holes: {thread: M3, dx: 15, dy: 16}           # B x C (MGN9H)
+  rail_hole_pitch: 20     # P, M3 from the top
+  rail_l: 100             # 53 mm stroke + 39.9 block + margin; cut to length
+  rail_spacing: 60        # rail centre to rail centre, actuator body between them
+  c0_kn: 4.02             # static rating per MGN9H block (HIWIN MG catalogue), UNVERIFIED against the rail bought
+  block_mass_kg: 0.026    # MGN9H (HIWIN MG catalogue)
+  rail_mass_kg_m: 0.38    # MGN9 rail (HIWIN MG catalogue)
 
 encoder:                  # see calcs/encoder_field.md
   n_magnets: 26
@@ -27,18 +55,29 @@ encoder:                  # see calcs/encoder_field.md
   magnet_h: 5.0
   bore_d: 3.05            # slip fit for Ø3.00 -0/+0.05 magnets, bonded
   bore_depth: 5.10        # magnet faces 0.1 mm below the holder face -> protected, gap measured to magnet face
-  gap: 1.0                # R07, package top -> magnet faces
+  gap: 0.95               # R07 nominal, package top -> magnet faces (owner decision 2026-12-13: tuned nominal 0.95 +/- 0.1)
   lateral_offset: 2.5     # row axis -> MT6835 sensing centre
   holder_width: 8
   holder_height: 10
   holder_end_margin: 3
 
 layout:                   # origin: optical axis on the granite top, both axes at mid-travel
-  base_plate: {x: 120, y: 230, t: 10, y_center: -5}
+  base_plate: {x: 120, y: 230, t: 10, y_center: -5}   # ICD-08 8.3: 120 x 230 x 10, y -120 .. +110
   cross_plate: {x: 180, y: 82, t: 6, y_center: 7}   # asymmetric: clears the Y motor at -Y end of travel
-  top_plate: {x: 84, y: 100, t: 6, x_center: 8, pad_h: 4}   # asymmetric: clears the X motor; pads lift FST above motor top
+  top_plate: {d: 140, t: 6, pad_h: 4, pad_d: 10, pocket_r: [17, 52], pocket_depth: 3, channel_w: 12, channel_depth: 3}   # ICD-08 8.4: Ø140 with a flat that clears the X motor; 5 pads under the R60 pattern; underside lightening ring; top cable recess + channel
   strip_offset: 29        # stage axis -> encoder row axis (beside the stage body)
-  granite_screws: {thread: M6, dx: 90, dy: 200}     # PROPOSED to PRS-MFR (ICD-08 proposal)
-  granite_dowel_d: 6
-  fst_pattern: {thread: M4, dx: 56, dy: 56}         # PLACEHOLDER until PRS-FST-R10 defines its bottom plate
-  fst_dowel_d: 4
+  x_dog_y: -27            # X stop dog under the top plate (the round top plate leaves no edge for the X stops)
+  y_stop_x: -30           # Y stop blocks (clear of the ICD-08 M6 counterbores and the Y stage body)
+  granite_screws: {thread: M6, pts: [[-45, -105], [45, -105], [-45, 95], [45, 95]]}   # ICD-08 8.3
+  granite_dowels: {d: 6, round: [0, 0], diamond: [0, 100]}                            # ICD-08 8.3 (round on the optical axis)
+  fst_pattern: {thread: M4, r: 60, screw_deg: [0, 120, 240], dowel_deg: [60, 300], dowel_d: 4, cable_d: 16}   # ICD-08 8.4
+
+mgn_layout:               # overrides of `layout` when guide = mgn_addon (rails need the space beside the actuator)
+  strip_offset: 40        # encoder row moves out past the MGN9H blocks (blocks reach 35 mm from the stage axis)
+  rail_offset: 25         # rail centre from the stage axis: actuator (NEMA 11, +/-14) + 1 mm + half MGN9H block (10)
+  cross_plate: {x: 180, y: 110, t: 6, y_center: 7}
+  x_dog_y: -42            # X stop dog outboard of the -Y rail block (block edge at -35, stop block 12 wide)
+  stage_height: 30        # lower plate -> upper plate. Set by the actuator, not the rails: screw axis 14 (NEMA 11 flange
+                          # 28 on the same face) + AK1 nut flange radius 12 (UNVERIFIED, PBC drawing) + 4 mm nut bracket.
+                          # Raises the seat plane from z 70 to z 86 (ICD-08 8.2 impact, flagged in design.md 3.1)
+  nut_r: 12               # UNVERIFIED AK1 nut flange radius
