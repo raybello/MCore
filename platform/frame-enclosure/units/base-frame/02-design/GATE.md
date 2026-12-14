@@ -14,3 +14,7 @@ evidence:             # repo paths or URLs proving each exit criterion
 Exit criteria: see plan.md section 12.2 and this folder's README.md.
 Passing this gate: fill the front matter, open a PR titled `[MCORE-46] FRM-BAS · design: gate`, then run
 `python3 tools/unit.py advance FRM-BAS` in the same PR so `unit.yaml` moves to the next stage.
+
+## Revision after the gate
+
+* 2026-12-14 (MCORE-46, owner go-ahead): FRM-BAS-R04 traced to SYS-024 = 130 kg (plan.md v1.1, change log row 3) in place of the v1.0 90 kg cell cap. `calcs/calcs.py` re-run: C3 text, new C4b (130 kg load case: 0.397 mm static, 0.283 mm worst removal, both pass R10) and C9 (feet need ≥ 79.9 kg each at factor 2; 100 kg specified, pass); design.md R04, R10 and risks 3, 10 updated. Evidence paths above are unchanged. The gate stays passed; the change is listed for the 03-review reviewer in `03-review/review.md`.

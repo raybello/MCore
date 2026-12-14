@@ -6,7 +6,7 @@
 | Status | **BASELINE CANDIDATE**, owner signs at gate M0 (2026-12-27) |
 | Source | plan.md section 4 (SYS-001 … SYS-024), **v1.1** 2026-12-13 (signed by the owner 2026-12-14), copied verbatim; v1.1 changes: plan.md change log rows 1–4, 7, 16, 21 and section 14 decisions 10–13, 16 |
 | Allocation source | plan.md v1.1 sections 6–7 unit requirements (seeded into each unit's `01-requirements/requirements.md`) and ICD-01…08 |
-| Calculations | `00-program/requirements/calcs/icd_calcs.py` → `icd_calcs.out` (cited as C1…C8); `00-program/requirements/calcs/plan_v1_1_calcs.py` → `plan_v1_1_calcs.out.txt` (cited as D1…D11) |
+| Calculations | `00-program/requirements/calcs/icd_calcs.py` → `icd_calcs.out` (cited as C1…C8); `00-program/requirements/calcs/plan_v1_1_calcs.py` → `plan_v1_1_calcs.out.txt` (cited as D1…D11); `00-program/requirements/calcs/mass_rollup.py` → `mass_rollup.md` (cell mass roll-up, SYS-024) |
 
 **Change control.** After M0 a SYS requirement changes only here, with an ADR in `00-program/decisions/`,
 and the change is then mirrored into plan.md section 4. IDs are never renumbered.
@@ -46,7 +46,7 @@ Verification: **T** test, **A** analysis, **I** inspection, **D** demonstration.
 | SYS-021 | Modularity | each station mounts on the deck grid with ≤ 4 bolts, 1 power/data connector, 1 utility block; replaceable in ≤ 30 min | — | D | PRS-MFR-R07; ICD-01; ICD-07; ICD-08 §8.1 | Gap (G-13) |
 | SYS-022 | MVP bill of materials cost (one cell, excl. labour and program consumables) | ≤ $12 000 | ≤ $9 000 | A | PGM-BOM (`00-program/bom/master-bom.csv`, `00-program/bom/cost-rollup.md`) | Partial (G-14) |
 | SYS-023 | Noise | ≤ 60 dBA at 1 m during processing | — | T | — | Gap (G-15) |
-| SYS-024 | Mass | complete cell incl. enclosure, empty bottles, ≤ 130 kg (owner 2026-12-13) | — | I | FRM-BAS-R04 (feet rated for ≤ 130 kg, factor ≥ 2), R12 (FRM-BAS ≤ 34 kg); PRS-MFR-R07 (≤ 30 kg, D7) | Partial (G-18) |
+| SYS-024 | Mass | complete cell incl. enclosure, empty bottles, ≤ 130 kg (owner 2026-12-13) | — | I | FRM-BAS-R04 (feet rated for ≤ 130 kg, factor ≥ 2), R12 (FRM-BAS ≤ 34 kg); PRS-MFR-R07 (≤ 30 kg, D7); roll-up `calcs/mass_rollup.md` | Partial (G-19: roll-up 161–200 kg, at risk) |
 
 ## 2. Gaps and inconsistencies
 
@@ -73,12 +73,13 @@ requirements goes through that unit's owner (AGENTS.md §3), and weakening any r
 | G-15 | 023 | No unit carries the noise requirement. The likely sources are the vacuum pump, compressor, FFU and extraction fan. | — | Add a noise allocation to FRM-BAS (pump/compressor enclosure) and FRM-ENC (FFU), with a sound-level test at M3. |
 | G-16 | 015, 016 | Air balance: the wet extraction pulls ≥ 120 m³/h, but the FFU supplies 32–97 m³/h (0.1–0.3 m/s over 300 × 300 mm). The cell cannot then stay +2–5 Pa above the room (FRM-ENC-R03). | WET-EXH-R02, FRM-ENC-R03, C7 | **CLOSED (v1.1):** wet make-up air from the room via its own grille, WET-EXH-R05 (new); FRM-ENC-R03 excludes the wet sub-enclosure from the FFU balance (owner decision 16, change log row 11). |
 | G-17 | 016 | Preliminary counts give 19 solenoid valves and 9 pressure/vacuum sensors, against 16 valve outputs and 6 sensor inputs on ELC-IOB-R04. | ICD-07 §7.5, C7 | ELC-IOB: 24 valve outputs and 12 analog inputs, or an expansion board on the I²C/SPI header (ELC-IOB-R06). |
-| G-18 | 024 | No unit carries a cell mass roll-up. FRM-BAS-R12 (≤ 34 kg) and PRS-MFR-R07 (≤ 30 kg) are the only mass allocations. FRM-BAS's own `01-requirements/requirements.md` and `02-design/design.md` still state the v1.0 90 kg cap; its placeholder allocations give a cell of about 121 kg (MCORE-75), inside 130 kg with 9 kg margin. | FRM-BAS-R04, R12; PRS-MFR-R07; D7; FRM-BAS `02-design/design.md` R04 | Per-station mass allocation in ICD-01 and a mass column in the master BOM (PGM-REQ, PGM-BOM); FRM-BAS updates R04 to 130 kg (FRM-BAS, MCORE-46). |
+| G-18 | 024 | No unit carries a cell mass roll-up. FRM-BAS-R12 (≤ 34 kg) and PRS-MFR-R07 (≤ 30 kg) are the only mass allocations. FRM-BAS's own `01-requirements/requirements.md` and `02-design/design.md` still state the v1.0 90 kg cap; its placeholder allocations give a cell of about 121 kg (MCORE-75), inside 130 kg with 9 kg margin. **CLOSED 2026-12-14 (MCORE-46):** cell roll-up `calcs/mass_rollup.py` → `calcs/mass_rollup.md` (DESIGN lines read from 02-design files, ESTIMATE lines from ICD budgets and allowances A-1…A-9); FRM-BAS-R04 now traces to SYS-024 = 130 kg and its calcs carry the 130 kg load case (C4b, C9). The roll-up result opens G-19. | FRM-BAS-R04, R12; PRS-MFR-R07; D7; FRM-BAS `02-design/design.md` R04 | Per-station mass allocation in ICD-01 and a mass column in the master BOM (PGM-REQ, PGM-BOM); FRM-BAS updates R04 to 130 kg (FRM-BAS, MCORE-46): done. |
+| G-19 | 024 | The cell roll-up gives **160.6–199.8 kg** against ≤ 130 kg, over even at the low end. The largest lines are FRM-ENC (32–48 kg, allowance: 4.14 m² of 4–6 mm polycarbonate, 2020 cage, FFU), FRM-BAS 33.1 kg (design), the loaded PRS station 30.3–32.4 kg (mostly design), utilities 6–13 kg and the six ICD-01 station budgets (40 kg). ICD-01 §1.3 still shows the v1.0 cell (≤ 90 kg) and PRS (≤ 25 kg) figures. | `calcs/mass_rollup.md`; ICD-01 §1.3; FRM-ENC-R01 | Owner decision: raise SYS-024 (ADR) or cut mass (thinner or partial-height panels, shop air instead of an on-cell compressor, lower ICD-01 station budgets); then PGM-REQ updates ICD-01 §1.3 (PGM-REQ, FRM-ENC, owner). |
 
 ## 3. Requirements traceability summary
 
 * 24 SYS requirements (plan.md v1.1): 12 Covered, 9 Partial, 3 Gap (SYS-013, SYS-021, SYS-023).
-* Open gaps: G-01, G-03, G-04, G-05, G-08, G-09, G-10, G-11, G-13, G-14, G-15, G-17, G-18. Closed by v1.1: G-02, G-06, G-07, G-12, G-16.
+* Open gaps: G-01, G-03, G-04, G-05, G-08, G-09, G-10, G-11, G-13, G-14, G-15, G-17, G-19. Closed by v1.1: G-02, G-06, G-07, G-12, G-16. Closed 2026-12-14: G-18 (cell mass roll-up).
 * Every one of the 39 staged units in `00-program/units.yaml` appears in at least one allocation.
 * Each gap above is either closed by an owner decision at M0 or carried as a Plane Intake item against its owner unit.
 
@@ -100,3 +101,4 @@ All six were decided by the owner on 2026-12-13 (plan.md section 14).
 |---|---|---|
 | 2026-12-13 | Baseline candidate: SYS table copied from plan.md §4; allocation column, status and gap list G-01…G-17 added | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-14 | Updated to plan.md v1.1 (signed by the owner 2026-12-14): SYS-003, SYS-009, SYS-018, SYS-022 text; SYS-024 added; ICD-08 and the v1.1 unit requirements (ELC-PWR-R06, ELC-TMB-R02/R03, PRS-T4N-R07, PRS-CHK-R06, PRS-FST-R10, WET-EXH-R05/R06, WET-BNC-R08) added to the allocation; G-02, G-06, G-07, G-12, G-16 closed; G-14 rewritten; G-18 added; Q-01…Q-06 decisions recorded | agent:claude-pgm-req (MCORE-61) |
+| 2026-12-14 | G-18 closed: cell mass roll-up added (`calcs/mass_rollup.py`, `mass_rollup.md`); FRM-BAS-R04 traced to SYS-024 = 130 kg; G-19 opened (roll-up 160.6–199.8 kg vs 130 kg); SYS-024 status updated | agent:claude-frm-bas (MCORE-46) |
