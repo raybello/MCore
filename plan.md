@@ -5,6 +5,7 @@
 | Document | `plan.md` (single source of truth for scope, requirements, schedule and workflow) |
 | Version | **1.1**, 2026-12-13 (S01 findings and owner decisions folded in; change log below) |
 | Owner | Ray Bello (human approver for every gate) |
+| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence) |
 | Tracking | Plane project **MCORE** — https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/ |
 | Repository | https://github.com/raybello/MCore |
 | Go-to-market date | **2027-06-13** (gate M6), 26 weeks from 2026-12-14 |
@@ -1060,6 +1061,7 @@ R11–R32 are in `00-program/risks.md` (PR #1); the two above are the ones that 
 | 23 | PRS-MFR mass limit raised from 25 kg to **30 kg** (PRS-MFR-R07) | **Decided 2026-12-13** |
 | 24 | Wafers **40 → 19, two batches** (supersedes #8; batch make-up changed by #25). Batch 1: 10 bare 4-inch prime N-type <100> SSP low-resistivity Si (bought, Amazon.ca, about $46 each), scribe-tool trials only. Batch 2: **9** wafers, one Cr/Au deposition lot (first set at 10), with 0.5–1 µm thermal oxide, then Cr 10 nm / Au 200 nm (RFQ-01, RFQ-02a/02b at qty 9). More wafers (about 28, calc W4) bought around M3–M4 once yield is known (section 9, R20) | **Decided 2026-12-13**; amended by #25 |
 | 25 | Batch 2 is made from our own wafers (amends #24): its 0.5–1 µm oxide comes from a **thermal-oxidation service** on bare wafers, not bought oxidised wafers (RFQ-02a is an oxidation-service RFQ; RFQ-01, RFQ-02b, ORD-007 adjusted). **9 of the 10** stonylab wafers bought become batch 2; **1 stays bare** for scribe trials; more bare wafers are bought later for PRS-T1S (need-by 2027-01-25, W5). The $45.99 price is **CAD**: CAD 459.90 = USD 320.00 at 1.4371 CAD per USD (Bank of Canada, 2026-12-11; W0) | **Decided 2026-12-14** |
+| 26 | **plan.md v1.1 signed** by the owner (Ray Bello): it is the baseline for gate M0; later changes go through a new plan version with a change-log row; SYS changes follow the change control in `00-program/requirements/system-requirements.md` | **Signed 2026-12-14** |
 
 Decisions 11–13 and 23 relax targets; PGM-RSK (MCORE-63) records each in an ADR.
 
