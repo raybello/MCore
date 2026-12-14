@@ -18,7 +18,7 @@ from ICD-03, ICD-07, ICD-08 and PRS-FST-R04/R05 (IDs are never renumbered).
 | PRS-CHK-R06 | Swap | kinematic seat per ICD-08: 3 balls on the fine stage, 3 dowel-pin-pair vees + magnetic preload on the chuck; re-seat repeat ≤ 5 µm; 6-inch chuck variant possible (v2) | T |
 | PRS-CHK-R07 | Stack height | fine-stage seat plane (FST-TOP top face) to wafer top surface 12.6 ± 0.1 mm for a 525 µm wafer, i.e. wafer surface H_w = 240.0 mm above the granite at fine-stage neutral (ICD-08 8.2 allocation `TBD-PRS-CHK`) | I |
 | PRS-CHK-R08 | Wafer hand-off | per ICD-03: the fork places and picks without lift pins at approach height A = 15 mm; no part of the chuck or its locators inside the paddle footprint (tines and root) over the descent from Z_s + A to Z_s − 6 mm, with the paddle off by up to ±1.5 mm (DR-03); insertion direction and flat orientation at PRS stated in design and fed back to ICD-03 | A, D |
-| PRS-CHK-R09 | Stiffness | chuck compliance between the kinematic seat and any point of the patterning and placement fields ≤ 0.05 µm vertical and ≤ 0.02 µm lateral per 100 mN tool load (≤ 10 % of the PRS-FST-R05 allocation) | A |
+| PRS-CHK-R09 | Stiffness | chuck compliance between the kinematic seat and any point of the patterning and placement fields ≤ 0.125 µm vertical and ≤ 0.05 µm lateral per 100 mN tool load (≤ 25 % of the PRS-FST-R05 allocation) | A |
 | PRS-CHK-R10 | Vacuum timing | with the ICD-07 −70 kPa supply: hold-down ≥ 60 kPa reached ≤ 2 s after the valve opens; vacuum-present / wafer-absent discrimination ≥ 30 kPa at the station sensor; wafer released ≤ 0.5 s after the valve vents | A, T |
 | PRS-CHK-R11 | Field support | the sealed, supported area under the wafer covers the full patterning field (50 × 50 mm centred) and placement field (28 × 50 mm, centre 11 mm toward the nozzle side) at every coarse-stage position (SYS-003) | A, I |
 | PRS-CHK-R12 | Thermal | the chuck's thermal centre (fixed point) lies on the fine-stage axis; the chuck adds no lateral wafer drift at the field centre for a uniform temperature change | A |
@@ -52,8 +52,11 @@ from ICD-03, ICD-07, ICD-08 and PRS-FST-R04/R05 (IDs are never renumbered).
 * **R08** — Paddle footprint from ICD-03 §3.2: tines at |x| 43–53 mm in the paddle frame, root pad at (0, −48.5).
   The root bar is `TBD-ARM-WEE`; this unit assumes it lies at y ≤ −44 mm in the paddle frame and states that
   as an input to ARM-WEE (open question Q2). Z_s = seat top surface.
-* **R09** — Allocation: PRS-FST-R05 allows 0.2 µm lateral and 0.5 µm vertical at 100 mN for the whole stage;
-  the chuck takes ≤ 10 % of the vertical and lateral budgets. Includes the kinematic-seat contacts.
+* **R09** — Allocation: PRS-FST-R05 allows 0.2 µm lateral and 0.5 µm vertical at 100 mN, measured at the wafer
+  with the chuck on, so the chuck's share comes out of that budget. The chuck takes ≤ 25 % of each. Includes the
+  kinematic-seat contacts. (A first draft of this row asked for 10 %; the design calc showed the Hertz contacts of
+  the fixed PRS-FST ball seat alone use 0.033 µm lateral, so 25 % is the smallest share the ICD-08 seat can meet.
+  Changed before design review; this is a derived row, not a plan.md target. Effect on PRS-FST: open question Q6.)
 * **R10** — 30 kPa discrimination means the sensor reading with a wafer on the chuck and with an open chuck
   differ by ≥ 30 kPa, so one threshold separates them. Release ≤ 0.5 s is what lets the paddle pick without
   dragging the wafer (ICD-03 §3.4 pick sequence).
@@ -100,3 +103,4 @@ from ICD-03, ICD-07, ICD-08 and PRS-FST-R04/R05 (IDs are never renumbered).
 | Q3 | R03 asks for the flat to be located. The flat-to-centre distance varies 46.8–47.7 mm with the SEMI flat-length range, and a fixed fence cannot push the wafer onto it. | Design locates the edge (cage) and leaves the flat angle to the WIO-PAL chain (ICD-03: ±0.5° at PRS). Owner to accept or ask for an active pusher. |
 | Q4 | R05 "on the chuck rim": the Ø 80 rim is outside the camera's reach. | Design puts the fiducials on the seat face at r 33 mm (reachable); plan.md wording change proposed. |
 | Q5 | Insertion direction and flat orientation at PRS (ICD-03 `TBD-PRS-CHK`). | Design: paddle enters from the front (−Y → +Y deck) between the bridge columns, flat toward +Y deck; needs the tool dock empty during hand-off (dock is in front of the axis, ICD-08 8.7). |
+| Q6 | The chuck's seat compliance (0.033 µm lateral at 100 mN) adds to the PRS-FST MVP estimate of 0.224 µm against the 0.2 µm of PRS-FST-R05 (PR #10). | Reported to PRS-FST; raising the shim-set magnet preload from 4 to 8 N recovers 0.006 µm. Owner to note at the PRS-FST / PRS-CHK reviews. |
