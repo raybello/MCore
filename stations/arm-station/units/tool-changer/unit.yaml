@@ -3,7 +3,12 @@ name: Automatic tool changer
 plane: MCORE-33
 kind: hardware
 gate: M3
-stage: requirements
+stage: review
 owner: null
-depends_on: []
-fab_routes: []
+depends_on:
+- ARM-INT
+- PRS-DCK
+fab_routes:
+- mill-carvera
+- jlcpcb
+- cots

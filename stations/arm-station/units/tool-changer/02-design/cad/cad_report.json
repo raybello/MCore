@@ -1,0 +1,245 @@
+{
+ "parts": {
+  "ATC-M01 housing": {
+   "material": "6061",
+   "volume_mm3": 22957.0,
+   "mass_g": 62.0,
+   "bbox": [
+    -30.0,
+    30.0,
+    -30.0,
+    30.0,
+    11.0,
+    38.0
+   ]
+  },
+  "ATC-M02 base": {
+   "material": "6061",
+   "volume_mm3": 13149.9,
+   "mass_g": 35.5,
+   "bbox": [
+    -28.0,
+    28.0,
+    -28.0,
+    28.0,
+    0.0,
+    11.0
+   ]
+  },
+  "ATC-M03 latch ring": {
+   "material": "6061",
+   "volume_mm3": 7960.4,
+   "mass_g": 21.5,
+   "bbox": [
+    -30.0,
+    30.0,
+    -30.0,
+    30.0,
+    -2.8,
+    10.7
+   ]
+  },
+  "ATC-M04 lug insert 1": {
+   "material": "7075",
+   "volume_mm3": 162.6,
+   "mass_g": 0.5,
+   "bbox": [
+    18.34,
+    28.84,
+    7.03,
+    20.84,
+    -6.1,
+    -2.8
+   ]
+  },
+  "ATC-M04 lug insert 2": {
+   "material": "7075",
+   "volume_mm3": 162.6,
+   "mass_g": 0.5,
+   "bbox": [
+    -28.84,
+    -18.34,
+    7.03,
+    20.84,
+    -6.1,
+    -2.8
+   ]
+  },
+  "ATC-M04 lug insert 3": {
+   "material": "7075",
+   "volume_mm3": 162.6,
+   "mass_g": 0.5,
+   "bbox": [
+    -7.26,
+    7.26,
+    -29.99,
+    -24.74,
+    -6.1,
+    -2.8
+   ]
+  },
+  "ATC-M05 crank": {
+   "material": "7075",
+   "volume_mm3": 75.9,
+   "mass_g": 0.2,
+   "bbox": [
+    16.94,
+    22.5,
+    -2.5,
+    7.33,
+    9.4,
+    12.8
+   ]
+  },
+  "ATC-C01 locating pin 1 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 118.7,
+   "mass_g": 0.9,
+   "bbox": [
+    -2.0,
+    2.0,
+    18.0,
+    22.0,
+    -5.5,
+    4.5
+   ]
+  },
+  "ATC-C01 locating pin 2 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 118.7,
+   "mass_g": 0.9,
+   "bbox": [
+    -19.32,
+    -15.32,
+    -12.0,
+    -8.0,
+    -5.5,
+    4.5
+   ]
+  },
+  "ATC-C01 locating pin 3 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 118.7,
+   "mass_g": 0.9,
+   "bbox": [
+    15.32,
+    19.32,
+    -12.0,
+    -8.0,
+    -5.5,
+    4.5
+   ]
+  },
+  "ATC-C02 wave spring + ATC-C03 thrust bearing (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 738.7,
+   "mass_g": 5.8,
+   "bbox": [
+    -27.9,
+    27.9,
+    -27.9,
+    27.9,
+    2.0,
+    3.7
+   ]
+  },
+  "ATC-C04 worm gearmotor (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 2757.5,
+   "mass_g": null,
+   "bbox": [
+    1.0,
+    26.0,
+    -6.0,
+    6.0,
+    12.8,
+    26.0
+   ]
+  },
+  "ATC-C05 spring-pin strip 2x6 (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 580.5,
+   "mass_g": null,
+   "bbox": [
+    -8.0,
+    8.0,
+    -12.0,
+    -6.0,
+    -1.0,
+    6.4
+   ]
+  },
+  "ATC-J01 master PCB (simplified)": {
+   "material": "FR4",
+   "volume_mm3": 1414.4,
+   "mass_g": 2.6,
+   "bbox": [
+    -17.0,
+    17.0,
+    -14.0,
+    12.0,
+    6.4,
+    8.0
+   ]
+  },
+  "ATC-C06 push-in fitting U1 (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 407.2,
+   "mass_g": null,
+   "bbox": [
+    -20.92,
+    -13.72,
+    13.72,
+    20.92,
+    35.0,
+    45.0
+   ]
+  },
+  "ATC-C06 push-in fitting U2 (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 407.2,
+   "mass_g": null,
+   "bbox": [
+    -27.27,
+    -20.07,
+    2.74,
+    9.94,
+    35.0,
+    45.0
+   ]
+  },
+  "ATC-C07 cable gland M8 (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 628.3,
+   "mass_g": null,
+   "bbox": [
+    -24.66,
+    -14.66,
+    -18.77,
+    -8.77,
+    35.0,
+    43.0
+   ]
+  },
+  "ATC-TP tool plate": {
+   "material": "6061",
+   "volume_mm3": 7508.9,
+   "mass_g": 20.3,
+   "bbox": [
+    -26.63,
+    26.63,
+    -28.0,
+    24.92,
+    -4.3,
+    0.0
+   ]
+  }
+ },
+ "envelope": {
+  "bottom40_bbox_half": 30.0,
+  "zmin": -6.1,
+  "zmax": 45.0
+ },
+ "mass_made_master_g": 131.8,
+ "mass_tool_plate_g": 20.3
+}

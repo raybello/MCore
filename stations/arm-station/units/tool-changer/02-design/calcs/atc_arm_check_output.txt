@@ -1,0 +1,53 @@
+ARM-ATC hand-off check with the ARM-INT pose study (designed master, CUR-HOT/CTS-SPN/WET-EXH scene on main)
+
+L  changer length (flange face -> interface T): best end-point score at the dock and rack slots
+  L = 35.0 mm: PRS dock  0.14; RCK slot 6  0.05; RCK slot 5  0.51   <- design
+  L = 38.0 mm: PRS dock  0.07; RCK slot 6  0.05; RCK slot 5  0.51
+  L = 42.0 mm: PRS dock -0.02; RCK slot 6  0.05; RCK slot 5  0.51
+
+R  rack cradles: approach 60 mm -> couple at T (z 200) -> lift 60 mm with the tool, every 2 mm
+  slot        (x, y)       tool        yaw  score       worst point
+  RCK slot 1  (195, 305)   scribe     -150   0.91 pass  approach 2 mm: jm  48.3, own  166.6, other   91.4 (walls), wall   57.2, smin 0.213
+  RCK slot 2  (275, 305)   probe      -120   0.57 pass  approach 62 mm: jm  36.6, own  108.5, other   62.2 (CUR housing), wall  137.9, smin 0.157
+  RCK slot 3  (355, 305)   dispense    -60   0.06 pass  approach 62 mm: jm  20.7, own  108.5, other  115.3 (RCK rack), wall  134.1, smin 0.106
+  RCK slot 4  (355, 225)   nozzle     -120   0.49 pass  approach 62 mm: jm  16.0, own  108.5, other   89.7 (WIO prealigner), wall   91.0, smin 0.149
+  RCK slot 5  (275, 225)   fork       -150   0.51 pass  approach 62 mm: jm  30.0, own  108.5, other   30.3 (WIO cassette), wall  100.0, smin 0.185
+  RCK slot 6  (325, 395)   spare      -150   0.05 pass  approach 62 mm: jm  20.3, own  108.5, other   75.6 (CUR housing), wall  134.0, smin 0.105
+
+D  PRS dock: approach 20 mm -> couple at T (plate top H_w + 49.5, Fz (0, -120)) -> rock 3 deg about the ball 2-3 line -> lift 5 mm tilted -> level -> lift to 30 mm (tool lower body out of the dock opening)
+  yaw -120, rock lifts the plate 3.7 mm: min score -0.09 (FAIL) at lift 18 mm: jm   9.1, own   27.7, other  175.3 (PRS column R), wall   57.4, smin 0.267
+  arm links + master to the PRS bodies (own station, rule >= 10 mm) along the whole path: min 24.7 mm
+  master radial excursion from the corridor axis in its bottom 40 mm during the rock: 32.4 mm (corridor Ø64: r 32.0, margin -0.4 mm). The corridor is a reservation; the real distance to the PRS bodies along the path is the 'own' minimum above
+  vertical travel at the dock with the flange pointing down (no rock), best yaw: J4 margin to its URDF limit vs height
+    lift    0 mm: joint margin  16.0 deg (J4)
+    lift   10 mm: joint margin  13.7 deg (J4)
+    lift   20 mm: joint margin  11.4 deg (J4)
+    lift   30 mm: joint margin   9.1 deg (J4)
+    lift   40 mm: joint margin   6.7 deg (J4)
+    highest lift with joint margin >= 10.0 deg:   26 mm
+    highest lift with joint margin >=  8.0 deg:   34 mm
+    highest lift with joint margin >=  5.0 deg:   46 mm
+
+E  every fork / nozzle hand-off with the designed master vs ARM-INT's changer allocation (Ø60 x 35 cylinder), same path for both:
+   CUR-HOT and CTS-SPN on their own design paths (PR #53, #51), WIO with the seat-sized retreats of CUR-HOT Q3, the rest ARM-INT's own sequence (4 mm steps). A change is caused by the changer only where 'alloc' passes and 'design' fails.
+  target                     hd  alloc  design  worst point (design)
+  WIO cassette slot 1    -109.5   0.15    0.11  retreat 110 mm: jm  21.8, own  170.9, other   22.1 (CUR lid closed), wall  100.9, smin 0.192
+  WIO cassette slot 9    -109.5   0.59    0.59  lift 50 mm: jm  21.4, own  193.7, other   89.9 (CUR lid closed), wall  107.6, smin 0.159
+  WIO prealigner          -81.9   0.40    0.39  retreat 90 mm: jm  31.3, own  171.5, other   27.9 (CUR lid closed), wall   89.2, smin 0.181
+  CTS coater               68.0   0.04    0.04  approach 20 mm: jm  10.4, own   80.0, other   60.9 (WET sub-enclosure), wall  114.8, smin 0.175
+  WET spin-etch           163.0  -0.05   -0.27  retreat 91 mm: jm   9.5, own  148.9, other   14.7 (CTS lid closed), wall  122.6, smin 0.169
+  CUR hotplate            135.0   0.45    0.45  retreat 90 mm: jm  15.9, own  137.4, other   29.0 (RCK rack), wall   70.9, smin 0.172
+  PRS chuck                90.0   0.66    0.66  retreat 102 mm: jm  31.8, own  154.1, other  175.5 (walls), wall  106.7, smin 0.166
+  FDR feeder lane 1       -60.0   0.53    0.53  approach 0 mm: jm  31.0, own  133.5, other  174.3 (walls), wall  126.0, smin 0.153
+  FDR feeder lane 2      -180.0   0.71    0.71  approach 0 mm: jm  34.6, own  133.5, other  174.5 (walls), wall  128.9, smin 0.171
+  FDR feeder lane 3       -90.0   0.89    0.89  approach 0 mm: jm  39.6, own  133.5, other  174.6 (deck), wall  133.0, smin 0.189
+  FDR feeder lane 4       -30.0   1.07    1.07  approach 0 mm: jm  42.7, own  133.5, other  174.8 (walls), wall  117.3, smin 0.207
+  FDR feeder lane 5        90.0   1.25    1.25  approach 0 mm: jm  45.3, own  133.5, other  175.0 (walls), wall   84.7, smin 0.225
+  FDR feeder lane 6      -180.0   0.74    0.74  approach 4 mm: jm  22.9, own  137.3, other  175.1 (walls), wall   52.3, smin 0.242
+  FDR up-camera            90.0   0.53    0.53  approach 0 mm: jm  23.5, own  103.4, other  174.3 (walls), wall   46.0, smin 0.207
+  FDR tray A               30.0   0.28    0.28  approach 4 mm: jm  32.7, own   90.4, other  174.4 (walls), wall   38.4, smin 0.247
+  FDR tray B               60.0   1.32    1.32  approach 0 mm: jm  40.3, own   73.6, other  174.7 (deck), wall   73.9, smin 0.232
+  failures with the designed master: WET spin-etch
+  failures caused by the changer design (alloc passes, design fails): none
+
+Reading: score >= 0 meets every ARM-INT rule; 'other' = arm links + changer + carried tool to the nearest other station body (rule >= 20 mm); 'own' = to the station served (rule >= 10 mm; the carried tool's own clearance to its cradle / dock is ICD-02's). Traces for img/render_atc.py in atc_arm_check_traces.json.
