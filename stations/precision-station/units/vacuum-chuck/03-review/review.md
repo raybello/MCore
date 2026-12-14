@@ -24,3 +24,20 @@ table above.
 | P6 | Mass margin is 1.3 g, and the barb mass is UNVERIFIED. | L | Lightening options listed in design.md R02 |
 | P7 | The seat compliance (0.033 µm lateral at 100 mN) adds to PRS-FST's marginal MVP lateral stiffness. | L | Note at the PRS-FST review; 8 N preload option (Q6) |
 | P8 | Lapping 6061 to ≤ 5 µm by hand; choosing a verification method. | M | Autofocus map first; optical flat only if needed (Q7); JLCPCB ground face as fallback |
+
+## Owner decisions on the pre-review (2026-12-13)
+
+The owner answered Q1–Q8 on PR #15 on 2026-12-13. Recorded by agent:claude-prs-chk. These answers are not the
+03-review gate approval, which stays with the owner in `GATE.md`.
+
+| Pre-review | Question | Owner decision | Where applied |
+|---|---|---|---|
+| P1 | Q3 R03 flat location | Yes: edge-only location by 4 fixed PEEK locators; flat angle from the prealigner chain | requirements R03, design R03; plan.md 6.1.4 + ADR-0016 in the PGM-REQ PR |
+| P2 | Q4 R05 "on the rim" | Yes: fiducials on the seat face within the coarse-stage reach | requirements R05, design R05; plan.md 6.1.4 in the PGM-REQ PR |
+| P3 | Q1 ICD-03 "≥ 8 mm proud in r 40–56" | Yes: rule reads "outside the paddle footprint" | ICD-03 §3.3 in the PGM-REQ PR |
+| P3 | Q2 paddle root bar | Yes: root bar at y ≤ −44 mm in Fp, binding on ARM-WEE | ICD-03 §3.2 in the PGM-REQ PR |
+| P5 | Q5 flat orientation at PRS | Flat faces deck +Y; tool dock empty during a wafer hand-off | ICD-03 PRS row in the PGM-REQ PR; design R08 |
+| P4 | Q8 ICD-07 restrictor and V1 | Yes: add to ICD-07 | ICD-07 §7.5 in the PGM-REQ PR |
+| P7 | Q6 stiffness budget | Raise the preload to 8 N | calcs §E/§F (lateral 0.027 µm, 1220 MPa), design R06/R09, bom; ICD-08 8.5 in the PGM-REQ PR |
+| P8 | Q7 flatness method | Microscope autofocus map, no optical flat | requirements R01 note, design R01 |
+| P6 | Mass margin 1.3 g | No change requested | open; closes when the barb is weighed |

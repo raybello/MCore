@@ -194,7 +194,7 @@ row("residual 0.1 kPa x groove area vs wafer weight", f"{100 * A_groove * 1e-6 *
 
 # ---------------------------------------------------------------- E
 h("E. Kinematic seat: preload, contact stress, slip, lift-off (R06)")
-P_MAG = 4.0   # N, Ø10x3 N52 to the steel disc at 0.5 mm: PRS-FST assumption, UNVERIFIED, set by shims and measured
+P_MAG = 8.0   # N, owner decision 2026-12-13 (PR #15 Q6): raised from the PRS-FST 4 N assumption; Ø10x3 N52 to the steel disc, gap set by shims and the pull measured (UNVERIFIED that the gap needed is ≥ 0.1 mm)
 W = (m_chuck + m_wafer) * 1e-3 * g
 F_tot = W + P_MAG
 Fn = F_tot / (6 * np.cos(45 * D2R))
@@ -261,7 +261,7 @@ row("total lateral", f"{worst_l * 1e3:.4f}", "µm", f"R09 ≤ 0.05: {'PASS' if w
 # Nozzle placement force (PRS-T4N-R03 up to 1.0 N) scales linearly
 for F_mag in (4.0, 8.0):
     k_scaled = k_n * ((F_mag + W) / F_tot) ** (1 / 3)
-    row(f"lateral with magnet preload {F_mag:.0f} N (k_n ∝ F^1/3)", f"{worst_l * k_n / k_scaled * 1e3:.4f}", "µm", "option to recover budget, shim-set")
+    row(f"lateral with magnet preload {F_mag:.0f} N (k_n ∝ F^1/3)", f"{worst_l * k_n / k_scaled * 1e3:.4f}", "µm", "8 N = baseline (owner decision); 4 N = PRS-FST's original figure")
 row("at 1.0 N placement force (PRS-T4N-R03), vertical", f"{(worst_v + w_body) * 10 * 1e3:.2f}", "µm", "absorbed by the 3-5 mm nozzle compliance")
 
 # ---------------------------------------------------------------- G

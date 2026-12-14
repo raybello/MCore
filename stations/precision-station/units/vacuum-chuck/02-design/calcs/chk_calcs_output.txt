@@ -49,24 +49,24 @@
   residual 0.1 kPa x groove area vs wafer weight                       100 / 94 mN     release threshold used above
 
 === E. Kinematic seat: preload, contact stress, slip, lift-off (R06) ===
-  preload: magnet + chuck + wafer weight                                   4.96 N      weight 0.96 N
-  normal force per contact (6 contacts at 45°)                            1.170 N      
-  Hertz peak pressure, 52100 ball on hardened pin                          1002 MPa    allow ~2500 MPa static (hardened steel)
-  Hertz approach per contact                                              0.322 µm     
-  lateral force to start sliding up a vee (µ 0.15)                         3.67 N      vs 0.2 N tool load: margin 18x
-  vacuum spiral force at 6 mm stroke (PRS-FST R09)                        0.042 N      vs lift-off 4.96 N
+  preload: magnet + chuck + wafer weight                                   8.96 N      weight 0.96 N
+  normal force per contact (6 contacts at 45°)                            2.113 N      
+  Hertz peak pressure, 52100 ball on hardened pin                          1220 MPa    allow ~2500 MPa static (hardened steel)
+  Hertz approach per contact                                              0.478 µm     
+  lateral force to start sliding up a vee (µ 0.15)                         6.63 N      vs 0.2 N tool load: margin 33x
+  vacuum spiral force at 6 mm stroke (PRS-FST R09)                        0.042 N      vs lift-off 8.96 N
   re-seat repeatability                                                     ≪ 1 µm     three-groove coupling, Slocum, Prec. Eng. 14(2) 1992; R06 asks ≤ 5 µm (test)
 
 === F. Stiffness at the field (R09 ≤ 0.125 µm vertical, ≤ 0.05 µm lateral per 100 mN) ===
-  contact normal stiffness k_n                                             5450 N/mm   
-  seat: worst vertical at field corner r 35.4, 100 mN down               0.0444 µm     
-  seat: worst lateral at the wafer top, 100 mN in-plane                  0.0333 µm     includes tilt about the contact plane
+  contact normal stiffness k_n                                             6637 N/mm   
+  seat: worst vertical at field corner r 35.4, 100 mN down               0.0365 µm     
+  seat: worst lateral at the wafer top, 100 mN in-plane                  0.0273 µm     includes tilt about the contact plane
   body: top-plate strip cantilever r 20 -> 35.4 (lower-bound stiffness)         0.0393 µm     
-  total vertical (seat + body)                                            0.084 µm     R09 ≤ 0.125: PASS
-  total lateral                                                          0.0333 µm     R09 ≤ 0.05: PASS
-  lateral with magnet preload 4 N (k_n ∝ F^1/3)                          0.0333 µm     option to recover budget, shim-set
-  lateral with magnet preload 8 N (k_n ∝ F^1/3)                          0.0273 µm     option to recover budget, shim-set
-  at 1.0 N placement force (PRS-T4N-R03), vertical                         0.84 µm     absorbed by the 3-5 mm nozzle compliance
+  total vertical (seat + body)                                            0.076 µm     R09 ≤ 0.125: PASS
+  total lateral                                                          0.0273 µm     R09 ≤ 0.05: PASS
+  lateral with magnet preload 4 N (k_n ∝ F^1/3)                          0.0333 µm     8 N = baseline (owner decision); 4 N = PRS-FST's original figure
+  lateral with magnet preload 8 N (k_n ∝ F^1/3)                          0.0273 µm     8 N = baseline (owner decision); 4 N = PRS-FST's original figure
+  at 1.0 N placement force (PRS-T4N-R03), vertical                         0.76 µm     absorbed by the 3-5 mm nozzle compliance
 
 === G. Thermal (R12) ===
   fixed point                                                              axis        intersection of the 3 radial vee axes (Maxwell coupling)
