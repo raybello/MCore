@@ -1,0 +1,25 @@
+CTS-SPN hand-off check with the ARM-INT pose study (lid raised; CTS bodies from cts_params.py)
+  seat (wafer underside) at deck (525, 728, 120) mm; approach A = 20 mm; retreat 60 mm then lift
+  body CTS bowl                   x  448.0- 602.0  y  651.0- 805.0  z   0.0-106.0
+  body CTS lid raised             x  449.0- 601.0  y  652.0- 804.0  z 156.0-199.2
+  body CTS lid cylinder+arm       x  385.0- 465.0  y  752.0- 804.0  z   0.0-199.2
+  body CTS motor                  x  404.0- 446.0  y  667.0- 709.0  z   0.0-126.0
+  body CTS chem tray+reservoirs   x  347.0- 401.0  y  651.0- 805.0  z   0.0-112.0
+
+E  ARM-INT end-point method (study.best_pose; score >= 0 = every rule met at every end point)
+  generic retreat 130 mm         CTS coater       hd   67.2 score -1.05 worst at retreat  -> FAIL  hand-off joints [31, -134, -16, -38, 59, 77]
+  CTS retreat 60 mm + lift       CTS coater       hd   67.2 score -0.84 worst at retreat  -> FAIL  hand-off joints [31, -134, -16, -38, 59, 77]
+  others, CTS lid closed         WIO prealigner   hd  -81.9 score  0.45 worst at retreat  -> pass  hand-off joints [110, -126, -28, -57, -40, -29]
+  others, CTS lid closed         WET spin-etch    hd  163.0 score  0.12 worst at retreat  -> pass  hand-off joints [18, -135, -15, -87, -22, -13]
+  others, CTS lid closed         CUR hotplate     hd  139.3 score  0.23 worst at retreat  -> pass  hand-off joints [116, -124, -44, 22, 59, 104]
+  others, CTS lid closed         PRS chuck        hd   90.0 score  0.67 worst at retreat  -> pass  hand-off joints [-88, -86, -47, 9, -47, -39]
+  others, CTS lid closed         PRS dock         hd  -30.0 score  0.14 worst at approach -> pass  hand-off joints [-69, -105, -89, 74, -0, 51]
+  others, CTS lid closed         RCK slot 1       hd  120.0 score  0.91 worst at hand-off -> pass  hand-off joints [108, -117, -55, 28, -0, 78]
+
+P  path check (rules every 4 mm along the straight-line moves; worst point listed)
+  this design (525, 728), heading  68.0: min score -0.67 at retreat 60 mm: jm  20.7 deg, own  112.6, other    6.5 (WET sub-enclosure), wall  170.4 mm, smin 0.132
+  this design (525, 728), heading  70.0: min score -0.40 at retreat 60 mm: jm  17.3 deg, own  115.0, other   12.0 (WET sub-enclosure), wall  171.7 mm, smin 0.132
+  this design (525, 728), heading  72.0: min score -0.60 at retreat 52 mm: jm  12.2 deg, own  109.8, other    7.9 (WET sub-enclosure), wall  165.3 mm, smin 0.145
+  reference: ARM-INT allocation (510, 775), its scene, A 40, retreat 130, heading 70.4: min score -1.42 at retreat 67 mm: jm  20.9 deg, own  125.1, other   -8.4 (WET sub-enclosure), wall  131.5 mm, smin 0.167
+
+Reading: score >= 0 meets every ARM-INT rule; the 'other' term is the arm-link distance to the nearest other station body (rule >= 20 mm), negative = interference.

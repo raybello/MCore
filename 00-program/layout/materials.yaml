@@ -102,3 +102,34 @@ parts:
   "FRM-ENC/*door*": pc-clear
   # ELC
   "ELC-MCB/*": petg-black
+  # CTS-SPN (spin coater, MCORE-38): wetted parts PP / PEEK / HDPE / PFA (DR-05), drive in 6061 and 5052
+  "CTS-SPN/M05*": peek
+  "CTS-SPN/M06*": {material: "polypropylene (PP-H)", colour: "#E9E6DC", finish: machined, roughness: 0.6}
+  "CTS-SPN/M07*": {material: "polypropylene (PP-H)", colour: "#E9E6DC", finish: machined, roughness: 0.6}
+  "CTS-SPN/M11*": {material: "polypropylene (PP-H)", colour: "#E9E6DC", finish: machined, roughness: 0.6}
+  "CTS-SPN/M10*": {material: HDPE, colour: "#F2F2EE", finish: machined, roughness: 0.7}
+  "CTS-SPN/S04*": {material: HDPE, colour: "#F2F2EE", finish: "laser cut", roughness: 0.7}
+  "CTS-SPN/J01*": {material: "316 stainless steel", colour: "#B8BCC2", finish: turned, metallic: 1.0, roughness: 0.25}
+  "CTS-SPN/C15*": {material: PFA, colour: "#EDEFF2", finish: translucent, opacity: 0.6, roughness: 0.3}
+  "CTS-SPN/C16*": {material: "amber PP syringe barrel (COTS)", colour: "#B5651D", finish: translucent, opacity: 0.8, roughness: 0.3}
+  "CTS-SPN/C17*": {material: "amber glass bottle (COTS)", colour: "#8A4B12", finish: glossy, opacity: 0.85, roughness: 0.15}
+  "CTS-SPN/C18*": {material: "PP bottle (COTS)", colour: "#EDEBE3", finish: matte, roughness: 0.6}
+  "CTS-SPN/C13*": {material: "PP pipe (COTS)", colour: "#9A9C9E", finish: matte, roughness: 0.6}
+  "CTS-SPN/C01*": {material: "BLDC motor (COTS)", colour: "#2B2D31", finish: "black paint", metallic: 0.3, roughness: 0.5}
+  "CTS-SPN/C10*": {material: "BLDC driver (COTS)", colour: "#2B2D31", finish: matte, metallic: 0.3, roughness: 0.6}
+  "CTS-SPN/C02*": {material: "pneumatic cylinder (COTS)", colour: "#C9CDD2", finish: "clear anodised", metallic: 0.7, roughness: 0.35}
+  "CTS-SPN/C03*": connector
+  "CTS-SPN/C04*": connector
+  "CTS-SPN/C14*": connector
+  "CTS-SPN/C05*": steel
+  "CTS-SPN/C06*": {material: PTFE, colour: "#F4F4F2", finish: matte, roughness: 0.6}
+  "CTS-SPN/C07*": al-mill
+  "CTS-SPN/C08*": al-mill
+  "CTS-SPN/C09*": rubber
+  "CTS-SPN/C11*": al-mill
+  "CTS-SPN/C12*": al-mill
+  "CTS-SPN/S0*": galvanised
+  "CTS-SPN/wafer*": wafer-au
+  "CTS-SPN/M02*": al-black
+  "CTS-SPN/M08*": al-black
+  "CTS-SPN/*": al-clear

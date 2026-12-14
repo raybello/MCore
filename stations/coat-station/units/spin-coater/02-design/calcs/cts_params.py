@@ -1,0 +1,98 @@
+"""CTS-SPN shared design parameters (mm, degrees, SI where noted). Imported by calcs/cts_calcs.py,
+calcs/cts_arm_check.py and cad/cts_cad.py, so the CAD and the calculations use the same numbers.
+
+Local frame Fc (ADR-0018): origin on the spindle axis at the deck top surface, X/Y parallel to the bench frame,
+Z up. Bench position of the origin: STATION_XY below, Z = deck top 186.18 (00-program/layout/placements.yaml).
+Every value is a design choice of this unit unless a source is given in the comment.
+"""
+
+# ---------------------------------------------------------------- placement (design.md 3)
+STATION_XY = (525.0, 728.0)   # spindle axis in the bench frame. x >= 510: ARM-INT hand-off allocation (PR #34, design 3);
+                              # 525 gives the best arm retreat margin to the WET wall (cts_arm_check.py); y: bowl inside the
+                              # CTS zone y 650-850 and in front of the 40 mm band (enclosure inner face y 810)
+DECK_TOP_Z = 186.18           # placements.yaml bench.deck_top_z (FRM-BAS)
+ZONE = (330.0, 650.0, 620.0, 810.0)  # CTS zone x0, y0, x1, y1 (plan 3.1, ICD-01 1.3) cut at the enclosure inner face
+HEIGHT_CAP = 200.0            # ICD-01 1.3 CTS height allocation above the deck
+
+# ---------------------------------------------------------------- wafer and hand-off (ICD-03)
+WAFER_D = 100.0               # SYS-002
+WAFER_T = 0.525               # SYS-002 500-550 um, mean
+WAFER_MASS_G = 9.6            # ICD-03 3.1 (C5)
+FLAT_DIST = 47.29             # ICD-03 3.1: flat 47.29 mm from the centre
+FLAT_HALF_CHORD = 16.25       # ICD-03 3.1: 32.5 mm flat length
+Z_S = 120.0                   # seat top = wafer underside, above the deck (ARM-INT hand-off allocation (510, 775, 120))
+A_APPROACH = 20.0             # ICD-03 3.4 approach height A for CTS (proposal; ICD-03 carries 40 as a proposal)
+RELEASE_DEPTH = 3.0           # ICD-03 3.4: pad top at Z_s - 3 at release
+TINE_T = 3.0                  # ICD-03 3.2: tine thickness incl. pads
+PROUD_MIN = 8.0               # ICD-03 3.3: seat >= 8 mm proud of structure inside the paddle footprint
+TINE_X = (43.0, 53.0)         # ICD-03 3.2 tine inner/outer edge |x| in Fp
+ROOT_Y = -44.0                # ICD-03 3.2 root bar at y <= -44 in Fp
+NECK_LEVEL_L = 60.0           # ARM-INT design 4.3: neck level for 60 mm behind the root bar
+ROOT_PAD = (0.0, -48.5)       # ICD-03 3.2 root pad in Fp
+TINE_PADS = ((45.5, 16.8), (-45.5, 16.8))
+PAD_D = 8.0                   # PEEK pad diameter, ASSUMPTION (ARM-WEE not designed); used for the index window
+HEADING = 70.0                # paddle insertion heading in the deck frame (cts_arm_check.py; J5 gives no IK at 75-115)
+TINE_TIP_Y = 30.0             # ASSUMPTION: tine tips at y = +30 in Fp (ARM-WEE not designed; pads at +16.8, Ø8)
+RETREAT_L = 60.0              # horizontal retreat at Z_s - 3 before lifting (calcs D5: tines leave the wafer at 57.5)
+PLACE_ERR = 0.78              # ARM-INT calcs C worst-case sum of the hand-off position error (mm)
+PLACE_ERR_DR03 = 1.5          # DR-03 capture envelope (mm), used as the conservative off-centre case
+
+# ---------------------------------------------------------------- chuck and spindle
+CHUCK_D = 60.0                # CTS-SPN-R02, DR-04, ICD-03 3.3 spin chuck Ø60
+CHUCK_T = 12.0                # chuck plate thickness
+CHUCK_SKIRT_OD, CHUCK_SKIRT_ID, CHUCK_SKIRT_BOT = 56.0, 52.0, 96.0   # labyrinth over the bowl collar
+VAC_R_OUT = 26.0              # outer vacuum groove radius (4 mm land to the chuck edge)
+SHAFT_D, SHAFT_BORE = 10.0, 4.0
+SHAFT_FLANGE_D, SHAFT_FLANGE_T = 24.0, 4.0
+SHAFT_Z0 = 9.0                # lower shaft end (inside the vacuum seal block)
+SHAFT_Z1 = Z_S - CHUCK_T      # flange top = chuck underside
+BRG = dict(d=10.0, D=19.0, B=5.0, C_kN=1.72, C0_kN=0.84)   # 61800-2Z (6800ZZ) deep-groove ball bearing, SKF catalogue, UNVERIFIED
+BRG_Z = (44.0, 92.0)          # lower / upper bearing bottom faces
+HOUSING_OD, HOUSING_Z = 40.0, (43.0, 98.0)
+DRIVE_PLATE_Z = (37.0, 43.0)  # 6061 drive plate under the housing
+SEAL_BLOCK_Z = (7.0, 19.0)
+TACH_DISC_D, TACH_DISC_Z, TACH_SLOTS = 50.0, 20.5, 36   # 36 slots, one left solid as the index (35 open)
+PULLEY_Z = (24.0, 34.0)       # GT2 belt plane
+
+# ---------------------------------------------------------------- drive
+MOTOR = dict(name="StepperOnline 42BLR83-24-01", d=42.0, L=83.0, V=24.0, n_rated=4000.0, T_rated=0.179,
+             n_noload=6200.0, P=75.0, I=5.0, poles=4, mass_kg=0.50, J_kgm2=4.8e-6)
+# n_rated, T_rated, n_noload, poles from the StepperOnline product page (search 2026-12-14); mass and rotor inertia
+# are ASSUMPTIONS (not on the page): confirm from the data sheet at 04-build (open item OI-2).
+MOTOR_XY = (-100.0, -40.0)    # motor axis in Fc (outside the bowl footprint, shaft down)
+Z_SPINDLE, Z_MOTOR = 20, 40   # GT2 pulleys: spindle 20T, motor 40T -> spindle turns 2x the motor
+GT2_PITCH = 2.0
+BELT_W = 6.0
+
+# ---------------------------------------------------------------- bowl and lid (PP)
+BOWL_ID, BOWL_WALL = 146.0, 4.0
+BOWL_OD = BOWL_ID + 2 * BOWL_WALL
+BOWL_RIM_Z = Z_S - 14.0       # 14 mm below the seat: ICD-03 needs >= 8 (6 mm margin; 8 mm under the tine at release)
+BOWL_FLOOR_Z = (60.0, 66.0)
+COLLAR_OD, COLLAR_ID, COLLAR_TOP = 50.0, 42.0, 100.0
+EXHAUST_XY, EXHAUST_D = (-45.0, 45.0), 32.0
+DRAIN_XY, DRAIN_D = (50.0, -20.0), 10.0
+LID_TOP_D, LID_TOP_T = 152.0, 4.0
+LID_UNDERSIDE_Z = Z_S + 12.0  # closed
+SKIRT_OD, SKIRT_WALL = 142.0, 3.0
+SKIRT_BOT_Z = Z_S - 24.0      # 10 mm overlap below the bowl rim
+LID_STROKE = 60.0             # guided cylinder stroke
+NOZZLE_TIP_Z = Z_S + 8.0      # resist nozzle 8 mm above the wafer underside (7.5 above the wafer top)
+EBR_R = 45.0                  # EBR nozzle radius on the wafer (bead zone r 47-50)
+
+# ---------------------------------------------------------------- lid actuator and lock
+CYL_XY = (-100.0, 45.0)       # guided twin-rod cylinder axis in Fc
+CYL_BORE, CYL_ROD = 10.0, 4.0 # 2 x Ø10 bore, Ø4 rods (Airtac TN10 / SMC CXSM10 class), UNVERIFIED part data
+P_LID_BAR = 1.5               # regulated lid air pressure, bar(g)
+P_SUPPLY_BAR = 5.0            # ICD-07 7.1 at the cell inlet
+
+# ---------------------------------------------------------------- chemistry tray (HDPE) and waste
+TRAY_X = (-178.0, -124.0)     # chem tray on the base plate at the -X end (top <= 115 for the arm's WET path, arm check)
+TRAY_Z0 = 7.0
+TRAY_H = 30.0
+RESIST_RES_ML, EBR_RES_ML = 30.0, 50.0
+WASTE_ML = 60.0
+WASTE_CUP_D, WASTE_CUP_H = 64.0, 32.0
+
+# ---------------------------------------------------------------- base
+BASE = dict(x0=-178.0, x1=88.0, y0=-77.0, y1=77.0, t=6.0, pad=1.0)
