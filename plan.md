@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Document | `plan.md` (single source of truth for scope, requirements, schedule and workflow) |
-| Version | **1.1**, 2026-12-13 (S01 findings and owner decisions folded in; change log below) |
+| Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
 | Owner | Ray Bello (human approver for every gate) |
-| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence) |
+| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–33 (2026-12-13/14), confirmed by the owner's merge of the v1.2 PR |
 | Tracking | Plane project **MCORE** — https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/ |
 | Repository | https://github.com/raybello/MCore |
 | Go-to-market date | **2027-06-13** (gate M6), 26 weeks from 2026-12-14 |
@@ -17,6 +17,18 @@
 > Requirement IDs are stable; never renumber, only add or mark `DELETED`.
 
 ### Change log
+v1.2 (2026-12-14, PGM-REQ MCORE-61). Owner answers to the PRS-CHK design review (PR #15, Q1–Q8), section 14
+decisions 27–33. Calcs: `stations/precision-station/units/vacuum-chuck/02-design/calcs/chk_calcs.py`.
+
+| # | Change | Where | Source |
+|---|---|---|---|
+| 1 | PRS-CHK-R03: edge located by fixed PEEK locators outside the paddle footprint; flat angle from the prealigner chain, not located mechanically | 6.1.4, ADR-0016 | owner decision 27 (PR #15 Q3) |
+| 2 | PRS-CHK-R05: fiducials on the chuck seat face within the coarse-stage reach (the rim is out of camera reach) | 6.1.4 | owner decision 28 (PR #15 Q4) |
+| 3 | ICD-03: "≥ 8 mm proud" applies inside the paddle footprint only; paddle root bar at y ≤ −44 mm; flat to deck +Y at PRS; tool dock empty during a wafer hand-off | ICD-03 | owner decisions 29, 30 (PR #15 Q1, Q2, Q5) |
+| 4 | ICD-07: Ø 0.3 mm restrictor on the pump side of V1; V1 a 3/2 exhausting valve | ICD-07 §7.5 | owner decision 31 (PR #15 Q8) |
+| 5 | ICD-08: chuck magnet preload ≈ 4 → 8 N; H_w = 240.0 confirmed | ICD-08 8.2, 8.5 | owner decision 32 (PR #15 Q6) |
+| 6 | PRS-CHK-R01 flatness verified by the microscope autofocus map; no optical flat | 14 | owner decision 33 (PR #15 Q7) |
+
 v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (section 14). Calcs:
 `00-program/requirements/calcs/plan_v1_1_calcs.py` (D1–D11).
 
@@ -307,9 +319,9 @@ the microscope demo in the video (the sample on the end effector moving under a 
 |---|---|---|---|
 | PRS-CHK-R01 | Seat | Ø 80 mm vacuum seat (DR-04), concentric grooves, flatness ≤ 5 µm, lapped | T |
 | PRS-CHK-R02 | Mass | ≤ 90 g including fitting (pocketed 6061) | I |
-| PRS-CHK-R03 | Locating | wafer edge and flat located by 3 retractable PEEK pins or a flat-finder fence; placement capture ±1.5 mm | T |
+| PRS-CHK-R03 | Locating | wafer edge located by fixed PEEK locators outside the paddle footprint (ICD-03); placement capture ±1.5 mm; flat orientation from the prealigner chain (ICD-03, ±0.5° at PRS) (owner decision 27, ADR-0016) | T |
 | PRS-CHK-R04 | Hold-down | ≥ 60 kPa vacuum; vacuum-present sensor; wafer does not slip under 200 mN lateral tool load | T |
-| PRS-CHK-R05 | Fiducials | 2 reference fiducials engraved/scribed on the chuck rim for stage-to-camera calibration | I |
+| PRS-CHK-R05 | Fiducials | 2 reference fiducials engraved/scribed on the chuck seat face within the coarse-stage reach, for stage-to-camera calibration (owner decision 28) | I |
 | PRS-CHK-R06 | Swap | kinematic seat per ICD-08: 3 balls on the fine stage, 3 dowel-pin-pair vees + magnetic preload on the chuck; re-seat repeat ≤ 5 µm; 6-inch chuck variant possible (v2) | T |
 <!-- /unit:PRS-CHK -->
 
@@ -1062,8 +1074,15 @@ R11–R32 are in `00-program/risks.md` (PR #1); the two above are the ones that 
 | 24 | Wafers **40 → 19, two batches** (supersedes #8; batch make-up changed by #25). Batch 1: 10 bare 4-inch prime N-type <100> SSP low-resistivity Si (bought, Amazon.ca, about $46 each), scribe-tool trials only. Batch 2: **9** wafers, one Cr/Au deposition lot (first set at 10), with 0.5–1 µm thermal oxide, then Cr 10 nm / Au 200 nm (RFQ-01, RFQ-02a/02b at qty 9). More wafers (about 28, calc W4) bought around M3–M4 once yield is known (section 9, R20) | **Decided 2026-12-13**; amended by #25 |
 | 25 | Batch 2 is made from our own wafers (amends #24): its 0.5–1 µm oxide comes from a **thermal-oxidation service** on bare wafers, not bought oxidised wafers (RFQ-02a is an oxidation-service RFQ; RFQ-01, RFQ-02b, ORD-007 adjusted). **9 of the 10** stonylab wafers bought become batch 2; **1 stays bare** for scribe trials; more bare wafers are bought later for PRS-T1S (need-by 2027-01-25, W5). The $45.99 price is **CAD**: CAD 459.90 = USD 320.00 at 1.4371 CAD per USD (Bank of Canada, 2026-12-11; W0) | **Decided 2026-12-14** |
 | 26 | **plan.md v1.1 signed** by the owner (Ray Bello): it is the baseline for gate M0; later changes go through a new plan version with a change-log row; SYS changes follow the change control in `00-program/requirements/system-requirements.md` | **Signed 2026-12-14** |
+| 27 | PRS-CHK-R03: wafer **edge** located by fixed PEEK locators; the flat is not located mechanically, its angle comes from the prealigner chain (ADR-0016) | **Decided 2026-12-13** (PR #15 Q3) |
+| 28 | PRS-CHK-R05: chuck fiducials on the **seat face** within the coarse-stage reach, not on the rim | **Decided 2026-12-13** (PR #15 Q4) |
+| 29 | ICD-03: "≥ 8 mm proud" applies inside the paddle footprint only; paddle root bar at **y ≤ −44 mm** in Fp (binding on ARM-WEE) | **Decided 2026-12-13** (PR #15 Q1, Q2) |
+| 30 | PRS hand-off: paddle enters along deck +Y from the front, **flat faces deck +Y**; tool dock empty during a wafer hand-off | **Decided 2026-12-13** (PR #15 Q5) |
+| 31 | ICD-07: Ø 0.3 mm restrictor on the pump side of V1, V1 a 3/2 exhausting valve (wafer-present sensing and release) | **Decided 2026-12-13** (PR #15 Q8) |
+| 32 | ICD-08: chuck magnet preload raised from ≈ 4 N to **8 N** (stiffness) | **Decided 2026-12-13** (PR #15 Q6) |
+| 33 | PRS-CHK-R01 flatness verified by the microscope autofocus map; no optical flat bought | **Decided 2026-12-13** (PR #15 Q7) |
 
-Decisions 11–13 and 23 relax targets; PGM-RSK (MCORE-63) records each in an ADR.
+Decisions 11–13, 23 and 27 relax targets; PGM-RSK (MCORE-63) records each in an ADR (27: ADR-0016).
 
 ---
 

@@ -23,7 +23,7 @@
 | 10.0 | PRS-CXY base plate top | PRS-CXY | PR #8 |
 | 70.0 | fine-stage interface plane (top of the CXY top-plate riser pads) | PRS-CXY | PR #8; stage height 22 mm is UNVERIFIED until receipt inspection |
 | 227.4 | chuck seat plane (FST-TOP top face), fine stage neutral | PRS-FST | 70.0 + 157.4 (PR #10) |
-| 240 ± 6 | **wafer surface H_w** | PRS-CHK | allocation: 12.6 mm from seat plane to wafer top (`TBD-PRS-CHK`) |
+| 240 ± 6 | **wafer surface H_w** | PRS-CHK | 12.6 ± 0.1 mm from seat plane to wafer top for a 525 µm wafer (PRS-CHK-R07, PR #15); H_w = 240.0 |
 | H_w ± 6 | fine-stage Z work zone | PRS-FST | PR #10 (R01 work zone Z −6 … +6 mm) |
 | H_w + 34.0 | objective front (WD 34.0 mm) | PRS-OPT | PR #5 |
 | H_w + 83 | top of the Ø34 objective barrel; below this only the barrel is present | PRS-OPT | PR #5 (OPT-R15) |
@@ -68,9 +68,9 @@ the clearance check and the R03 load (D8: ≤ 2.45 kg at 50 % of a 4.9 kg rating
 |---|---|---|
 | Balls | 3 × Ø6.000 mm 52100 G10 balls pressed in FST-TOP, protruding 3.5 mm, on Ø40 mm pitch circle at 90°, 210°, 330° | PR #10 (R10) |
 | Vees | on the chuck: 3 radial vees, each two hardened Ø3 mm dowel pins (Maxwell coupling, same standard as PRS-DCK-R01) | PR #10 (a ball in a plain 6061 vee yields: 442 MPa > 276 MPa) |
-| Preload | Ø10 × 3 mm N52 magnet in FST-TOP + steel disc on the chuck; ≈ 4 N (UNVERIFIED, set by shim) + chuck weight | PR #10 |
+| Preload | Ø10 × 3 mm N52 magnet in FST-TOP + steel disc on the chuck; **8 N** set by shims under the disc (gap ≥ 0.1 mm; UNVERIFIED until measured) + chuck weight. If the Ø10 × 3 magnet cannot reach 8 N, PRS-FST fits a larger magnet | PR #10; owner decision 2026-12-13 (PR #15, PRS-CHK Q6: raised from 4 N for stiffness) |
 | Repeat | re-seat ≤ 5 µm (PRS-CHK-R06) | plan.md |
-| Chuck | Ø80 mm vacuum seat (DR-04), seat plane to wafer top 12.6 mm allocation (`TBD-PRS-CHK`) | D6 |
+| Chuck | Ø80 mm vacuum seat (DR-04), seat plane to wafer top 12.6 mm; chuck underside 2.18 mm above the seat plane; vacuum barb at r 36 mm, 180°, pointing down | D6; PR #15 |
 | Vacuum | PU 4/2.5 mm spiral from the anchor post at R 70 mm, az 180° to the chuck fitting | PR #10 (R09) |
 
 ## 8.6 Bridge ↔ microscope (PRS-OPT back plate)
@@ -111,7 +111,7 @@ face on a bracket, and the R06 calc includes the face offset.
 | # | Item | Owner |
 |---|---|---|
 | 1 | Measure the bought stage height (22 mm placeholder) and update z = 70.0 | PRS-CXY |
-| 2 | Chuck stack height (12.6 mm allocation) | PRS-CHK |
+| 2 | Chuck stack height: **closed**, 12.6 mm (PR #15) | PRS-CHK |
 | 3 | Bridge feet insert pattern on the granite, Y-symmetric thermal datum, riser for the 120 mm face | PRS-MFR |
 | 4 | Dock face height and tool lengths | PRS-DCK |
 | 5 | Cell height check: camera top ≈ 907 mm above the bench (D7) vs SYS-001 1100 mm with the FFU | FRM-ENC |
@@ -119,5 +119,6 @@ face on a bracket, and the R06 calc includes the face offset.
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-13 | 8.2 H_w = 240.0 confirmed; 8.5 preload 8 N (owner decision on PR #15, PRS-CHK Q6), chuck geometry; open item 2 closed | agent:claude-prs-chk (MCORE-25) |
 | 2026-12-13 | Columns by JLCPCB CNC or SendCutSend (decision 22); PRS-MFR mass limit 30 kg (decision 23) | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-13 | First draft from PRs #5, #7, #8, #10 and the owner's raise-the-bridge decision (plan.md v1.1) | agent:claude-pgm-req (MCORE-61) |
