@@ -8,3 +8,6 @@ __pycache__/
 *-backups/
 fp-info-cache
 build/
+
+# Agent worktrees created inside the repo
+.backplane/
