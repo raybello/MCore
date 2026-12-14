@@ -41,7 +41,8 @@ delayed output (Cat 1).
 | Control 24 V (unswitched) | PS3 HDR-150-24 | – | safety controller, coils, SAFETY-OK, sensors, door switches, guard locks, IOB, 24 V valves, PRS LED, fans: 84 / 93 W | F40–F46, F48 |
 | 12 V | PS4 HDR-150-12 | – | cell PC 36 W (N100 mini PC on the rail instead of its brick), fans 20 W | F50, F51 |
 | 5 V | PS5 MDR-60-5 | – | logic, USB hubs, 3 cameras: 30 / 40 W | F60 |
-| AC outlets | inlet bus | – | vacuum pump 150 W (XS1), FFU 60 W (XS2), each with its listed cord | F4, F5 |
+| AC outlets | inlet bus | – | vacuum pump 150 W (XS1) with its listed cord; XS2 spare (the FFU is 24 V DC, below) | F4, F5 |
+| FFU 24 V (unswitched) | PS1, tap before K1/K2 (FRM-ENC design, PM decision Q11 on PR #56) | – | FRM-ENC FFU 2 × 120 mm fans: 14 W nominal, 56 W high with an end-of-life filter | F16 3 A |
 
 The safety controller has its own PSU (PS3). A short or overload on the motion, arm or heater rail cannot drop it
 (R18, calc B3). The WET valve rail is 24 V. ICD-09 §9.1 says 12 V, but every merged valve is 24 V (CTS-SPN bom V9/V10,
@@ -167,11 +168,12 @@ This is the ICD-09 §9.6 list of 16, plus the 3 FAULT returns and the enclosure 
 stays with ELC-IOB. **Met by design; T.**
 
 ### ELC-PWR-R06 · Power budget
-* Bottom-up plausible peak: **1026 W** (margin 474 W).
-* Worst simultaneous load: 1201 W.
-* With the 250 W heater reserve also in use: 1478 W. Margin 22 W, thin: SW-ORC load management if the reserve is ever
+* Bottom-up plausible peak: **983 W** (margin 517 W; was 1026 W with a 60 W AC FFU, now 24 V DC on PS1, FRM-ENC Q11).
+* Worst simultaneous load: 1205 W.
+* With the 250 W heater reserve also in use: 1482 W. Margin 18 W, thin: SW-ORC load management if the reserve is ever
   assigned.
-* Mean ≈ 566 W ≤ 1440 W.
+* Mean ≈ 523 W ≤ 1440 W.
+* PS1 (HRP-600-24, 648 W) carries the motion rail, the arm and the FFU tap: 310 W plausible / 502 W worst (78 %).
 * Line current 15.1 A worst case at 100 V.
 
 The plan D3 figure (878 W, top-down) left out the control rail, the spin drivers and the tool port. That is why the
@@ -250,7 +252,7 @@ Calc E1–E4. **Met; T.**
 ### ELC-PWR-R16 · E-stops
 * **S1** is on the operator panel face at y 45. Its 40 mm head reaches y 8, inside the footprint, about 75 mm above
   the bench under the deck edge.
-* **S2** is in a yellow box in the left cage band (x 0–40, y 490–550, deck + 300…370 mm). Its head points to −Y (front),
+* **S2** is in a yellow box in the left cage band (x 0–40, y 470–530, deck + 300…370 mm; moved from y 490–550 to clear the FRM-ENC wet-door jamb post, PM decision Q9 on PR #56). Its head points to −Y (front),
   so nothing passes x = 0. Mounting is an FRM-ENC allocation.
 * Both are 2 NC positive-opening + 1 NO aux, red on yellow (ISO 13850). Resets are separate buttons.
 
@@ -302,7 +304,7 @@ Calc F. **Met by analysis, thin; T at M3.**
 **Met under owner decision Q1.**
 
 ### ELC-PWR-R21 · Arm interface clearance
-§7: on every path the smoke detector is ≥ 127.6 mm, the heat detector ≥ 165.7 mm and the wet-side e-stop ≥ 92.3 mm. Park 253/291/397 mm. Both detectors are reachable in free jog, so they need keep-out boxes (intake [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/) to ARM-INT). **Met; A.**
+§7: on every path the smoke detector is ≥ 127.6 mm, the heat detector ≥ 92.5 mm and the wet-side e-stop ≥ 89.9 mm (re-run 2026-12-14 at the FRM-ENC Q9/Q10 positions; was 165.7 / 92.3). Park 253/160/397 mm. Both detectors are reachable in free jog, so they need keep-out boxes (intake [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/) to ARM-INT). **Met; A.**
 
 ### ELC-PWR-R22 · Restart and reset
 §3: monitored manual resets and no restart after a mains return. **Met by design; T.**
@@ -344,8 +346,8 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 | Body | Minimum over all paths | Where | Rule |
 |---|---|---|---|
 | SF-13 B13 smoke detector (Ø110 × 55, under the roof at (150, 330), z 739–794 above the deck) | **127.6 mm** | RCK slot 1 approach | ≥ 20 mm: pass |
-| SF-13 B18 heat detector (Ø85 × 45, under the roof at (125, 465), z 749–794) | **165.7 mm** | WIO prealigner retreat | ≥ 20 mm: pass |
-| Wet-side e-stop box + head (x 0–40, y 456–550, z 300–370) | **92.3 mm** | WIO prealigner retreat | ≥ 20 mm: pass |
+| SF-13 B18 heat detector (Ø85 × 45, under the roof at (275, 485), z 749–794; moved from (125, 465) out of the FRM-ENC CUR canopy, PM decision Q10) | **92.5 mm** | RCK slot 5 approach | ≥ 20 mm: pass |
+| Wet-side e-stop box + head (x 0–40, y 436–530, z 300–370) | **89.9 mm** | WIO prealigner retreat | ≥ 20 mm: pass |
 | Park pose [0, −75, −10, 70, 0, 0] | 253 / 397 mm | – | ≥ 79 mm: pass |
 
 * Highest arm point on any taught path: 685 mm above the deck, 54 mm below the lower detector.
@@ -414,9 +416,9 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 | To | Change |
 |---|---|
 | PGM-REQ: ICD-09 | §8 table: connectors, SAFETY-OK source, K5 timing, ARM STOP tap, WET valve rail 24 V, ARM OFF request, enabling release Cat 1, SF-13 detector type, guard-lock supply |
-| PGM-REQ: ICD-07 / DR-10 | vacuum pump and FFU on fused C13 outlets with their listed cords (Q5); PC on the 12 V rail (Q8) |
+| PGM-REQ: ICD-07 / DR-10 | vacuum pump on a fused C13 outlet with its listed cord (Q5); FFU 24 V DC on PS1 (FRM-ENC Q11); PC on the 12 V rail (Q8) |
 | ARM-INT | keep-out boxes for both SF-13 detectors in `safety.py` (MCORE-168); §6.3 enabling release → Cat 1 (Q2); ARM OFF request sequencing for SF-11 |
-| FRM-ENC | SF-13 detector mounting under the roof: B13 at (150, 330), B18 at (125, 465); wet-side e-stop box in the left cage band (x 0–40, y 456–550, deck + 300…370); front doors: coded guard-locking switches, power-to-unlock, OSSD = closed AND locked, chainable |
+| FRM-ENC | SF-13 detector mounting under the roof: B13 at (150, 330), B18 at (275, 485) (FRM-ENC Q10); wet-side e-stop box in the left cage band (x 0–40, y 470–530, deck + 300…370; FRM-ENC Q9); FFU 24 V DC from the PS1 tap, F16 (FRM-ENC Q11); front doors: coded guard-locking switches, power-to-unlock, OSSD = closed AND locked, chainable |
 | CUR-HOT | none: the merged CUR-HOT design already has 2 bimetals 210 ± 5 °C and the DC SSR on the unit (Q9 settled; intake MCORE-165 superseded) |
 | ELC-IOB | inputs ARM STOP, `main_ok`, `wet_permit`, `arm_power`, `heat_ok`, enclosure thermostat; outputs ARM OFF request (I19), guard unlock relay, SSR1 PWM (24 V, ≤ 20 mA) |
 

@@ -41,7 +41,8 @@ spin = ["CTS spin driver", "WET spin driver"]
 pp_motion = sum(v[0] for k, v in motion.items() if k not in spin) + max(motion[s][0] for s in spin)
 wc_motion = sum(v[1] for v in motion.values())
 rails = {
-    "PS1 motion+arm": (pp_motion, wc_motion),
+    "PS1 motion+arm": (pp_motion + sum(v[0] for v in P.LOADS_PS1_UNSW.values()),
+                       wc_motion + sum(v[1] for v in P.LOADS_PS1_UNSW.values())),
     "PS2 heater": (sum(v[0] for v in P.LOADS_HEATER.values()), sum(v[1] for v in P.LOADS_HEATER.values())),
     "PS3 control 24": (sum(v[0] for v in P.LOADS_CTRL24.values()), sum(v[1] for v in P.LOADS_CTRL24.values())),
     "PS4 12 V": (sum(v[0] for v in P.LOADS_12.values()), sum(v[1] for v in P.LOADS_12.values())),
@@ -50,6 +51,8 @@ rails = {
 for k, v in motion.items():
     row(f"motion rail: {k}", f"{v[0]:.0f}/{v[1]:.0f}", "W", v[2])
 row("motion rail plausible peak (one spin at a time, arm moving)", f"{pp_motion:.0f}", "W")
+for k, v in P.LOADS_PS1_UNSW.items():
+    row(f"PS1 unswitched tap: {k}", f"{v[0]:.0f}/{v[1]:.0f}", "W", v[2])
 row("motion rail worst case (both spins, arm peak)", f"{wc_motion:.0f}", "W")
 ac_in_pp, ac_in_wc = 0.0, 0.0
 for name, (pp, wc) in rails.items():
@@ -81,7 +84,7 @@ nameplate = sum(P.PSU[k][0] / P.PSU[k][2] for k in P.PSU) + ac_loads_wc
 row("all PSUs at nameplate + AC appliances (not a real load case)", f"{nameplate:.0f}", "W",
     "> 1.5 kW: the PSU ratings are not the budget, the loads are")
 mean = (P.LOADS_MOTION["arm (B601-DM)"][0] * 0.3 + 22.2 + 60 * 0.2 + 100 * 0.2 + 250 * 0.5) / 0.88 + \
-    sum(v[0] for v in P.LOADS_CTRL24.values()) * 0.8 / 0.88 + 56 / 0.88 + 30 / 0.84 + 150 * 0.5 + 60
+    sum(v[0] for v in P.LOADS_CTRL24.values()) * 0.8 / 0.88 + 56 / 0.88 + 30 / 0.84 + 150 * 0.5 + 14 / 0.88   # FFU now 24 V DC on PS1 (FRM-ENC Q11), was + 60 W AC
 row("mean draw estimate (duty: arm 30 %, spins 20 %, heater 50 %, pump 50 %)", f"{mean:.0f}", "W", "ASSUMPTION duties")
 check("A6 R06 mean draw <= 1440 W", mean <= 1440, f"{mean:.0f} W")
 for v in (100.0, 120.0):

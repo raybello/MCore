@@ -41,6 +41,10 @@ LOADS_MOTION = {
     "WET spin driver": (100.0, 100.0, "ALLOCATION (WET-BNC at requirements): BLDC class as CTS, 100 W"),
     "tool port": (24.0, 24.0, "ICD-02 2.4: <= 1.0 A at 24 V"),
 }
+# FFU: 24 V DC (FRM-ENC design, PM decision Q11 on PR #56, 2026-12-14): 2 x 120 mm fans, 14 W at 0.2 m/s, 56 W at
+# 0.3 m/s with an end-of-life filter (FRM-ENC calcs A2). Fed from an UNSWITCHED tap of PS1 before K1/K2 (the FFU keeps
+# running when the motion rail drops), own fuse F16.
+LOADS_PS1_UNSW = {"FFU 24 V (FRM-ENC)": (14.0, 56.0, "FRM-ENC calcs A2: 14 W nominal / 56 W high + end-of-life filter")}
 ONE_SPIN_AT_A_TIME = True                 # single-wafer flow (plan 3.2): coater and etcher never spin together
 LOADS_HEATER = {
     "CUR-HOT": (250.0, 250.0, "CUR-HOT-R06 <= 250 W"),
@@ -69,7 +73,7 @@ LOADS_5 = {
 }
 LOADS_AC = {   # AC appliances with their own listed cords, fed from fused C13 outlets on the enclosure
     "vacuum pump": (150.0, 150.0, "D3 ASSUMPTION"),
-    "FFU": (60.0, 60.0, "D3 ASSUMPTION"),
+    "XS2 outlet (spare; the FFU is 24 V DC on PS1, FRM-ENC Q11)": (0.0, 0.0, "spare C13 outlet, no load assigned"),
     "extraction fan": (0.0, 0.0, "ADR-0022: site supplied, not on the cell inlet"),
 }
 EFF_PART_LOAD = 0.88                       # ASSUMPTION for PS1/PS2 at < 50 % load (typical curve shape)
@@ -83,13 +87,15 @@ FUSES = [
     ("F2 PS2 input", 10.0, "T 5x20", 16, "PS2"),
     ("F3 PS3+PS4+PS5 input", 6.3, "T 5x20", 18, "PS345"),
     ("F4 outlet vacuum pump", 4.0, "T 5x20", 18, "pump"),
-    ("F5 outlet FFU", 2.0, "T 5x20", 18, "ffu"),
+    ("F5 outlet XS2 (spare)", 2.0, "T 5x20", 18, "ffu"),
     # motion rail after K1/K2 (ATO)
     ("F11 MCB-A", 2.0, "ATO", 18, 6.4 / 24),
     ("F12 MCB-B", 2.0, "ATO", 18, 15.8 / 24),
     ("F13 CTS spin", 7.5, "ATO", 16, 60 / 24),
     ("F14 WET spin", 7.5, "ATO", 16, 100 / 24),
     ("F15 tool port", 2.0, "ATO", 18, 1.0),
+    # FFU on the unswitched PS1 tap (FRM-ENC Q11)
+    ("F16 FFU 24 V", 3.0, "ATO", 18, 56 / 24),
     # arm after K5A/K5B
     ("F20 arm", 15.0, "ATO", 14, 240 / 24),
     # heater after K6/K7 and SSR
@@ -193,7 +199,8 @@ DECK_TOP = 186.18                         # placements.yaml
 UNDER_DECK_CLEAR_MIN = 129.8              # FRM-BAS C2, feet fully down
 ENC = dict(x0=40.0, x1=495.0, y0=215.0, y1=545.0, z0=3.0, h=115.0, t=1.0)   # 1.0 mm (0.040 in) 5052, SendCutSend stock   # main power enclosure
 OPP = dict(x0=60.0, x1=225.0, y0=45.0, y1=115.0, z0=25.0, z1=125.0)          # operator panel box (SELV)
-ES2 = dict(x0=0.0, x1=40.0, y0=490.0, y1=550.0, z0=DECK_TOP + 300.0, z1=DECK_TOP + 370.0)  # wet-side e-stop box
+ES2 = dict(x0=0.0, x1=40.0, y0=470.0, y1=530.0, z0=DECK_TOP + 300.0, z1=DECK_TOP + 370.0)  # wet-side e-stop box
+# (y 490-550 -> 470-530: clears the FRM-ENC wet-door jamb post y 532-552; PM decision Q9 on PR #56, 2026-12-14)
 # SF-13 detector: under the cell roof. Ceiling under the FFU allocation = 1100 - 186.2 - 120 above the deck
 # (ARM-INT scene.WALLS). ALLOCATION to FRM-ENC for the mounting; position chosen over the CUR hotplate/WIO side,
 # off the PRS and the FFU centre.
@@ -201,7 +208,9 @@ CEIL_ABOVE_DECK = 1100.0 - 186.2 - 120.0
 DET = dict(cx=150.0, cy=330.0, d=110.0, h=55.0)          # B13: photoelectric smoke detector, 4-wire 24 V, Form C relay
 # B18 (PM decision on Q3, 2026-12-14: SF-13 must reach PLr d): a second, DIVERSE detector, fixed 57 °C + rate-of-rise
 # heat detector with a mechanical NC contact, over the CUR hotplate (the cell's largest heat source), under the roof.
-DET2 = dict(cx=125.0, cy=465.0, d=85.0, h=45.0)
+DET2 = dict(cx=275.0, cy=485.0, d=85.0, h=45.0)
+# (125, 465) -> (275, 485): (125, 465) sat inside the FRM-ENC CUR plume canopy (x 60-220, y 420-550) on its roof relief
+# vent; now 12.5 mm right of the canopy, still over the hotplate/rack area (PM decision Q10 on PR #56, 2026-12-14)
 DETS = {"B13 smoke": DET, "B18 heat": DET2}
 RESERVED = {   # FRM-BAS-R16 (layout.py UNDER_DECK) + legs (layout.py LEG_XY, 40 x 40, bracket toward x = 500)
     "WASTE": (25.0, 560.0, 325.0, 805.0), "VAC PUMP": (345.0, 600.0, 485.0, 800.0), "AIR": (800.0, 620.0, 975.0, 820.0),

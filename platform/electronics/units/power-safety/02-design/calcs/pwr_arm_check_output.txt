@@ -1,44 +1,44 @@
 ELC-PWR calc N: arm clearance to ELC-PWR bodies inside the cell (ARM-INT pose study, model on main)
   body ELC-PWR SF-13 B13 smoke      x   95.0- 205.0  y  275.0- 385.0  z  738.8- 793.8 above the deck
-  body ELC-PWR SF-13 B18 heat       x   82.5- 167.5  y  422.5- 507.5  z  748.8- 793.8 above the deck
-  body ELC-PWR wet-side e-stop      x    0.0-  40.0  y  456.0- 550.0  z  300.0- 370.0 above the deck
+  body ELC-PWR SF-13 B18 heat       x  232.5- 317.5  y  442.5- 527.5  z  748.8- 793.8 above the deck
+  body ELC-PWR wet-side e-stop      x    0.0-  40.0  y  436.0- 530.0  z  300.0- 370.0 above the deck
   rule: >= 20 mm on every path (ARM-INT-R02 study rule), park >= 79 mm (ARM-INT-R06)
 
   target                     heading      smoke       heat     e-stop  worst point
-  WIO cassette slot 1         -109.5    167.0 mm    189.2 mm    134.8 mm  retreat 130 mm
-  WIO cassette slot 9         -109.5    139.5 mm    173.5 mm    134.8 mm  approach 130 mm
-  WIO prealigner               -81.9    141.5 mm    165.7 mm     92.3 mm  retreat 130 mm
-  CTS coater                    70.4    202.3 mm    213.9 mm    190.4 mm  retreat 130 mm
-  WET spin-etch                163.0    268.3 mm    270.0 mm    262.6 mm  approach 40 mm
-  CUR hotplate                 139.3    134.4 mm    185.0 mm    143.6 mm  approach 28 mm
-  PRS chuck                     90.0    265.3 mm    302.5 mm    398.5 mm  approach 15 mm
-  PRS dock                     -30.0    343.8 mm    374.5 mm    393.8 mm  approach 20 mm
-  RCK slot 1                   120.0    127.6 mm    168.8 mm    158.8 mm  approach 0 mm
-  RCK slot 2                   150.0    151.6 mm    195.9 mm    211.0 mm  approach 0 mm
-  RCK slot 3                  -120.0    192.5 mm    237.1 mm    285.9 mm  approach 0 mm
-  RCK slot 4                     0.0    170.4 mm    237.1 mm    324.6 mm  approach 0 mm
-  RCK slot 5                   -60.0    148.2 mm    182.1 mm    119.8 mm  approach 0 mm
-  RCK slot 6                    30.0    194.5 mm    230.8 mm    193.9 mm  approach 33 mm
-  FDR feeder lane 1            -60.0    281.4 mm    324.3 mm    392.8 mm  approach 30 mm
-  FDR feeder lane 2           -180.0    302.9 mm    348.2 mm    394.1 mm  approach 30 mm
-  FDR feeder lane 3            -90.0    326.5 mm    373.6 mm    395.5 mm  approach 30 mm
-  FDR feeder lane 4            -30.0    351.5 mm    398.6 mm    396.7 mm  approach 30 mm
-  FDR feeder lane 5             90.0    376.2 mm    423.9 mm    397.8 mm  approach 30 mm
-  FDR feeder lane 6           -180.0    400.3 mm    447.8 mm    398.9 mm  approach 0 mm
-  FDR up-camera                 90.0    349.7 mm    407.6 mm    391.5 mm  approach 30 mm
-  FDR tray A                    30.0    425.4 mm    474.2 mm    393.3 mm  approach 30 mm
-  FDR tray B                    60.0    418.9 mm    471.0 mm    395.7 mm  approach 0 mm
+  WIO cassette slot 1         -109.5    167.0 mm    156.2 mm    130.3 mm  retreat 122 mm
+  WIO cassette slot 9         -109.5    139.5 mm    124.3 mm    130.3 mm  approach 130 mm
+  WIO prealigner               -81.9    141.5 mm    144.2 mm     89.9 mm  retreat 130 mm
+  CTS coater                    70.4    202.3 mm    153.3 mm    190.4 mm  approach 40 mm
+  WET spin-etch                163.0    268.3 mm    160.3 mm    272.6 mm  approach 40 mm
+  CUR hotplate                 139.3    134.4 mm    154.0 mm    142.9 mm  approach 28 mm
+  PRS chuck                     90.0    265.3 mm    175.1 mm    395.3 mm  approach 15 mm
+  PRS dock                     -30.0    343.8 mm    229.1 mm    392.6 mm  approach 20 mm
+  RCK slot 1                   120.0    127.6 mm     99.6 mm    140.5 mm  approach 60 mm
+  RCK slot 2                   150.0    151.6 mm    110.2 mm    196.5 mm  approach 35 mm
+  RCK slot 3                  -120.0    192.5 mm    132.5 mm    273.9 mm  approach 8 mm
+  RCK slot 4                     0.0    170.4 mm    135.6 mm    312.7 mm  approach 60 mm
+  RCK slot 5                   -60.0    148.2 mm     92.5 mm    113.4 mm  approach 21 mm
+  RCK slot 6                    30.0    194.5 mm    111.5 mm    191.3 mm  approach 0 mm
+  FDR feeder lane 1            -60.0    281.4 mm    203.6 mm    390.2 mm  approach 30 mm
+  FDR feeder lane 2           -180.0    302.9 mm    225.5 mm    391.3 mm  approach 30 mm
+  FDR feeder lane 3            -90.0    326.5 mm    249.4 mm    392.5 mm  approach 30 mm
+  FDR feeder lane 4            -30.0    351.5 mm    274.5 mm    393.6 mm  approach 30 mm
+  FDR feeder lane 5             90.0    376.2 mm    299.4 mm    394.6 mm  approach 30 mm
+  FDR feeder lane 6           -180.0    400.3 mm    325.0 mm    395.6 mm  approach 30 mm
+  FDR up-camera                 90.0    349.7 mm    291.8 mm    389.2 mm  approach 30 mm
+  FDR tray A                    30.0    425.4 mm    373.8 mm    390.6 mm  approach 30 mm
+  FDR tray B                    60.0    418.9 mm    357.0 mm    392.7 mm  approach 30 mm
 
   minimum to ELC-PWR SF-13 B13 smoke: 127.6 mm at RCK slot 1 approach 0 mm -> PASS (rule 20 mm)
-  minimum to ELC-PWR SF-13 B18 heat: 165.7 mm at WIO prealigner retreat 130 mm -> PASS (rule 20 mm)
-  minimum to ELC-PWR wet-side e-stop: 92.3 mm at WIO prealigner retreat 130 mm -> PASS (rule 20 mm)
+  minimum to ELC-PWR SF-13 B18 heat: 92.5 mm at RCK slot 5 approach 21 mm -> PASS (rule 20 mm)
+  minimum to ELC-PWR wet-side e-stop: 89.9 mm at WIO prealigner retreat 130 mm -> PASS (rule 20 mm)
   highest arm/tool point on any taught path: 685 mm above the deck; detector underside at 739 mm
-  park pose [0, -75, -10, 70, 0, 0]: smoke 253 mm, heat 291 mm, e-stop 397 mm -> PASS (>= 79 mm)
+  park pose [0, -75, -10, 70, 0, 0]: smoke 253 mm, heat 160 mm, e-stop 397 mm -> PASS (>= 79 mm)
 
   Free jog (development mode, 250 mm/s, hold-to-run): can any configuration inside the soft limits reach them?
   ELC-PWR SF-13 B13 smoke      radius   337 mm from the base axis; flange z range at that radius up to   986 mm (max anywhere 1018); body z 739-794: REACHABLE in free jog -> needs a driver keep-out box
-  ELC-PWR SF-13 B18 heat       radius   361 mm from the base axis; flange z range at that radius up to   974 mm (max anywhere 1018); body z 749-794: REACHABLE in free jog -> needs a driver keep-out box
-  ELC-PWR wet-side e-stop      radius   471 mm from the base axis; flange z range at that radius up to   921 mm (max anywhere 1018); body z 300-370: outside the enclosure wall plane (x <= 40): the wall keep-out (30 mm, ARM-INT-R02) already stops a jog
+  ELC-PWR SF-13 B18 heat       radius   222 mm from the base axis; flange z range at that radius up to  1010 mm (max anywhere 1018); body z 749-794: REACHABLE in free jog -> needs a driver keep-out box
+  ELC-PWR wet-side e-stop      radius   467 mm from the base axis; flange z range at that radius up to   925 mm (max anywhere 1018); body z 300-370: outside the enclosure wall plane (x <= 40): the wall keep-out (30 mm, ARM-INT-R02) already stops a jog
   -> recommendation: ARM-INT adds both detector boxes + 30 mm as keep-out boxes in safety.py (same mechanism as the enclosure walls), so a jog in development mode refuses the move (ARM_E05) before contact (intake to ARM-INT)
 
   Cat 1 stop vs clearance (R11): free speed 250 mm/s -> 28.1 mm stop (2 m/s²), 43.8 mm with a wafer (1 m/s²); corridor 20 mm/s -> 1.1 mm. Every ELC-PWR body minimum above is > 43.8 mm, so an e-stop anywhere on a taught path ends before an ELC-PWR body
