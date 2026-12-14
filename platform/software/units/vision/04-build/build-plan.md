@@ -19,3 +19,11 @@ software: there are no fab files and no orders. The camera (ORD-005) belongs to 
 * **F5 / R-f:** 1.5× unexplained factor between the stage-mapping Monte Carlo and the analytic model (calcs §3). Resolve in B2 before the M1 rotation calibration.
 * **F2 / Q3:** micrometer certificate format, checked at ORD-012 receipt (B5). The design keeps ±1 µm (k = 2) per line.
 * **F1 / Q1:** plan.md 1.2 wording ("≤ 0.1 µm noise") to be aligned with R02 in a PGM-REQ (MCORE-61) PR.
+
+## Status (2026-12-14)
+* **B1** done (PR #40): package in `src/` (copied; the skeleton stays as the design record), `code-units` CI job.
+* **B2 / R-f** done: the 1.5× factor was sampling error of a 16-location estimate; the model holds (ratio 0.998 over
+  3000 locations). No change to the 25-location plan (`calcs/rf_rotation_mc_results.md`).
+* **B3** done on the simulator: every M1 procedure runs end to end (`calcs/build_evidence_results.md`, `img/`);
+  the step plot and vibration tools were already in the design package (`timeseries.py`). Bench runs at M1.
+* **B4–B8** open (hardware, certificate, cell PC, TV-0 images, FDR-UPC).

@@ -143,3 +143,19 @@ def locate_cross(img: np.ndarray, spec: CrossSpec, guess: tuple[float, float] | 
                              int(np.isfinite(cv).sum()), int(np.isfinite(ch).sum()))
     assert res is not None
     return res
+
+
+def find_cross(img: np.ndarray, spec: CrossSpec, min_score: float = 0.6) -> FiducialResult | None:
+    """Acquisition (no guess): coarse correlation, accepted when the normalised peak is >= min_score (a full
+    cross in a noisy frame scores 0.8-0.99; half out of view or empty < 0.4) and the centre is at least a line
+    width inside the image; then the fine fit. None when no cross is found, so the caller can search."""
+    u, v, score = coarse_locate(img, spec)
+    h, w = img.shape
+    m = spec.line_px
+    if score < min_score or not (m <= u <= w - 1 - m and m <= v <= h - 1 - m):
+        return None
+    try:
+        r = locate_cross(img, spec, guess=(u, v))
+    except (IndexError, ValueError, np.linalg.LinAlgError):
+        return None
+    return r if r.ok else None

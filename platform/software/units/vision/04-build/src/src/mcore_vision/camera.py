@@ -38,6 +38,8 @@ class SimCamera:
 
     vibration_um: 1-sigma white positional jitter added per frame (SYS-014 limit 0.1 um RMS).
     focus_z_um: stage Z at which the wafer surface is in focus (defocus = z - focus_z_um).
+    surface_um: optional height of the imaged surface at the true stage (x, y) (flatness map, PRS-OPT-R16);
+    the in-focus Z there is focus_z_um + surface_um(x, y).
     """
 
     scene: synth.Scene
@@ -49,6 +51,7 @@ class SimCamera:
     fps: float = 75.0
     vibration_um: float = 0.0
     focus_z_um: float = 0.0
+    surface_um: Callable[[float, float], float] | None = None
     serial: str = "SIM-0001"
     seed: int = 0
     _n: int = 0
@@ -67,8 +70,9 @@ class SimCamera:
         for _ in range(n):
             x, y, z = self.stage.true_position()
             jx, jy = self._rng.normal(size=2) * self.vibration_um
+            zf = self.focus_z_um + (self.surface_um(x, y) if self.surface_um else 0.0)
             data = synth.render(self.scene, (x + jx, y + jy), self.optics, self.roi, self.noise,
-                                defocus_um=z - self.focus_z_um, rng=self._rng)
+                                defocus_um=z - zf, rng=self._rng)
             if self.noise is None:
                 data = np.rint(data / 10000.0 * 4095).astype(np.uint16)
             self.stage.clock[0] += 1.0 / self.fps

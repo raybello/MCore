@@ -252,3 +252,173 @@ def nozzle_offset_from_touch(touch_stage_xy: tuple[float, float], mark_stage_xy:
     camera then finds the stage position that puts the mark on the optical axis (mark_stage_xy). The offset is
     the stage translation from 'under the nozzle' to 'under the camera'."""
     return (mark_stage_xy[0] - touch_stage_xy[0], mark_stage_xy[1] - touch_stage_xy[1])
+
+
+# ---------------------------------------------------------------- M1 calibration procedures (build-plan B3)
+
+@dataclass
+class MicrometerCertificate:
+    """Stage micrometer LL-13 / ORD-012: 0.1 mm divisions over 50 mm.
+
+    Until the certificate arrives (build-plan B5, review F2/Q3) each line is taken as +-1 um at k = 2, independent
+    (sigma_line_um 0.5), and the whole 50 mm as +-1 um at each end (systematic pitch bound 2 um / 50 mm). If the
+    certificate lists per-line deviations they go in `corrections_um` (graduation index -> um, + = towards higher
+    index) and sigma_line_um becomes the certificate's own per-line uncertainty."""
+
+    pitch_um: float = 100.0
+    length_um: float = 50000.0
+    sigma_line_um: float = 0.5
+    end_error_um: float = 1.0
+    corrections_um: dict[int, float] = field(default_factory=dict)
+
+    @property
+    def systematic_frac(self) -> float:
+        """Bound on the mean pitch error (fraction): both end lines off by end_error_um in opposite senses."""
+        return 2.0 * self.end_error_um / self.length_um
+
+    def line_position_um(self, index: np.ndarray) -> np.ndarray:
+        idx = np.asarray(index, dtype=int)
+        return idx * self.pitch_um + np.array([self.corrections_um.get(int(i), 0.0) for i in idx])
+
+
+@dataclass
+class PixelScaleResult:
+    """Pixel scale along one image axis from many micrometer sections (SW-VIS-R01, PRS-OPT-R06 <= 0.05 % k = 2)."""
+
+    axis: str
+    um_per_px: float
+    sections_um_per_px: np.ndarray
+    se_frac: float  # standard error of the mean over sections (k = 1), measured
+    model_frac: float  # certificate per-line model / sqrt(N) (k = 1), calcs section 2
+    systematic_frac: float
+    residuals_um: np.ndarray  # line-centre residuals about each section's fit, all sections
+    angle_rad: float  # mean tilt of the graduation lines in the image
+
+    @property
+    def expanded_frac(self) -> float:
+        """k = 2: 2 x max(measured SE, certificate model), RSS with the systematic pitch bound."""
+        return float(np.hypot(2.0 * max(self.se_frac, self.model_frac), self.systematic_frac))
+
+    @property
+    def passed(self) -> bool:
+        return self.expanded_frac <= 5e-4
+
+
+def calibrate_pixel_scale(camera, stage, band: tuple[int, int], line_px: float, axis: str = "u",
+                          n_sections: int = 25, section_step_um: float = 2000.0, frames: int = 4,
+                          cert: MicrometerCertificate | None = None, sigma_px: float = 1.32,
+                          bright: bool = True, scale_sign: int = -1, index0: int = 0) -> PixelScaleResult:
+    """Walk the micrometer through the field in n_sections steps of section_step_um along the stage axis that
+    the scale lies on (X for axis 'u', Y for axis 'v'), fit the graduation lines of each section against their
+    certified positions and average the sections (calcs section 2: 25 sections, 0.031 % k = 2).
+
+    The graduation index of each line comes from the stage read-back (stage accuracy 3 um << 50 um half pitch);
+    scale_sign is the sign of (line index increase) per (stage move) in the image: -1 when the scale's index runs
+    along +stage axis, because moving the stage by +d shifts the scale by +d in the camera frame, so the line now
+    on a given pixel has a lower index. index0 is the certificate index of the first line found in the first
+    section (the operator starts with a long 5th line at the left edge). Both only matter for per-line
+    certificate corrections."""
+    cert = cert or MicrometerCertificate()
+    k_ax = 0 if axis == "u" else 1
+    start = stage.position()
+    scales, resid, angles = [], [], []
+    xs: np.ndarray | None = None
+    for i in range(n_sections):
+        target = list(start[:2])
+        target[k_ax] = start[k_ax] + i * section_step_um
+        stage.move_to(*target)
+        moved = stage.position()[k_ax] - start[k_ax]
+        imgs = [f.data.astype(np.float64) for f in camera.grab(frames)]
+        img = np.mean(imgs, axis=0)
+        f = find_graduations(img, band, line_px, sigma_px, axis, bright)
+        base = int(np.rint(scale_sign * moved / cert.pitch_um))
+        pos = cert.line_position_um(index0 + base + f.indices) - (index0 + base) * cert.pitch_um
+        slope, icpt = np.polyfit(pos, f.centers_px, 1)  # px per um along the scale
+        s = 1.0 / (slope * np.cos(f.angle_rad))
+        scales.append(abs(s))
+        resid.append((f.centers_px - (icpt + slope * pos)) * abs(s))
+        angles.append(f.angle_rad)
+        xs = pos
+    stage.move_to(*start[:2])
+    sc = np.array(scales)
+    assert xs is not None
+    sxx = float(np.sum((xs - xs.mean()) ** 2))
+    model = cert.sigma_line_um / np.sqrt(sxx) / np.sqrt(len(sc))
+    se = float(sc.std(ddof=1) / np.sqrt(len(sc)) / sc.mean()) if len(sc) > 1 else float("nan")
+    return PixelScaleResult(axis, float(sc.mean()), sc, se, float(model), cert.systematic_frac,
+                            np.concatenate(resid), float(np.mean(angles)))
+
+
+def rotation_model_sigma_rad(span_um: float, n: int, read_noise_um: float) -> float:
+    """Analytic 1-sigma of the camera rotation from one n x n grid of +-span_um, read-back noise per axis
+    read_noise_um, using both matrix columns (calcs section 3). Checked in 04-build (R-f): a 3000-location
+    Monte Carlo of `calibrate_stage_mapping` agrees to 0.2 %, the design's 1.5x factor was sampling error of a
+    16-location estimate (04-build/calcs/rf_rotation_mc_results.md)."""
+    xs = np.linspace(-span_um, span_um, n)
+    return float(read_noise_um / np.sqrt(n * np.sum(xs**2)) / np.sqrt(2.0))
+
+
+@dataclass
+class RotationResult:
+    """Camera-to-stage rotation over many grid locations (SW-VIS-R01, PRS-OPT-R06 <= 0.05 mrad k = 2)."""
+
+    fits: list[AffineFit]
+    locations_um: np.ndarray
+    theta_rad: float
+    theta_per_location_rad: np.ndarray
+    sd_rad: float  # scatter between locations (k = 1)
+    model_rad: float  # analytic per-grid sigma for the stated read-back noise
+    stage_scale_err: tuple[float, float]
+    shear_rad: float
+
+    @property
+    def expanded_rad(self) -> float:
+        """k = 2 of the mean over locations, from the measured scatter."""
+        return float(2.0 * self.sd_rad / np.sqrt(len(self.fits)))
+
+    @property
+    def model_ratio(self) -> float:
+        """Measured / analytic scatter. ~1 when the read-back noise is as stated; the 95 % band for 25
+        locations is 0.72-1.28 (chi distribution, 24 dof). Outside it, yaw between locations (risk R-c) or
+        more read-back noise than stated."""
+        return float(self.sd_rad / self.model_rad) if self.model_rad > 0 else float("nan")
+
+    @property
+    def passed(self) -> bool:
+        return self.expanded_rad <= 0.05e-3
+
+
+def calibrate_rotation(camera, stage, spec: CrossSpec, locations_um: np.ndarray, s_u: float, s_v: float,
+                       span_um: float = 250.0, n: int = 5, frames: int = 1, a_nominal: np.ndarray | None = None,
+                       read_noise_um: float = float(np.hypot(0.05, 0.085))) -> RotationResult:
+    """M1 rotation calibration: a cross on the chuck, the coarse stage moved to each of `locations_um` (offsets
+    from the start position, e.g. 25 spread over the travel) and an n x n grid of +-span_um fitted at each
+    (calibrate_stage_mapping). s_u, s_v: micrometer pixel scales, used for the stage-scale information.
+    read_noise_um: encoder noise RSS LUT ripple (PRS-CXY, calcs section 3) for the model check."""
+    x0, y0, _ = stage.position()
+    fits = []
+    for dx, dy in np.asarray(locations_um, dtype=float):
+        stage.move_to(x0 + dx, y0 + dy)
+        fits.append(calibrate_stage_mapping(camera, stage, spec, span_um, n, frames, a_nominal))
+    stage.move_to(x0, y0)
+    th = np.array([f.decompose()["theta_rad"] for f in fits])
+    _, info = combine(fits, s_u, s_v, getattr(camera, "serial", ""), (0.0, 0.0))
+    return RotationResult(fits, np.asarray(locations_um, dtype=float), float(th.mean()), th,
+                          float(th.std(ddof=1)) if len(th) > 1 else float("nan"),
+                          rotation_model_sigma_rad(span_um, n, read_noise_um),
+                          (info["stage_scale_err_x"], info["stage_scale_err_y"]), info["shear_rad"])
+
+
+def build_calibration(scale_u: PixelScaleResult, scale_v: PixelScaleResult, rot: RotationResult, serial: str,
+                      axis_px: tuple[float, float], fine: RotationResult | None = None) -> CameraCalibration:
+    """calib/cam-scope.yaml contents: micrometer magnitudes, rotation and flip from the coarse-stage fits, the
+    fine-stage matrix from its own fits (mean A, magnitude replaced by the micrometer)."""
+    cal, _ = combine(rot.fits, scale_u.um_per_px, scale_v.um_per_px, serial, axis_px)
+    cal.theta_rad = rot.theta_rad
+    if fine is not None:
+        c, s = np.cos(fine.theta_rad), np.sin(fine.theta_rad)
+        sv = -scale_v.um_per_px if cal.flip_v else scale_v.um_per_px
+        cal.a_fine = (np.array([[c, -s], [s, c]]) @ np.diag([scale_u.um_per_px, sv])).tolist()
+    cal.notes = (f"scale u {scale_u.expanded_frac * 100:.4f} % k=2, v {scale_v.expanded_frac * 100:.4f} % k=2, "
+                 f"rotation {rot.expanded_rad * 1e3:.4f} mrad k=2 over {len(rot.fits)} locations")
+    return cal
