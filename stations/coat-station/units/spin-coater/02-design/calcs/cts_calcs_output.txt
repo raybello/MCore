@@ -1,12 +1,12 @@
 
 ## A  Placement and envelope (ICD-01 1.3, 1.5; ARM-INT hand-off allocation)
-  spindle axis (wafer centre) in the bench frame                       (525, 728) mm       ARM-INT allocation (510, 775), x >= 510 (PR #34 design 3); moved per cts_arm_check.py
-  A1 x of the wafer centre >= 510 (ARM-INT, elbow vs WET wall)                525 mm       PASS vs >= 510. 
-  A2 footprint x inside the CTS zone 330-620                              347-613 mm       PASS vs 330-620. 
+  spindle axis (wafer centre) in the bench frame                       (535, 728) mm       ARM-INT allocation (510, 775), x >= 510 (PR #34 design 3); moved per cts_arm_check.py
+  A1 x of the wafer centre >= 510 (ARM-INT, elbow vs WET wall; 535 for the path margin)              535 mm       PASS vs >= 510. 
+  A2 footprint x inside the CTS zone 330-620                              357-617 mm       PASS vs 330-620. 
   A3 footprint y inside the zone, in front of the 40 mm band              651-805 mm       PASS vs 650-810. 
-  A4 gap to the enclosure inner face (y 810)                                    5 mm       ICD-01 1.5 asks >= 30: NOT MET (deviation, open question Q3). Zone depth 200 - band 40 - 30 = 130 < bowl Ø154
-  A5 clearance from the coater (x max) to the PRS-MFR tray edge              14.2 mm       tray edge x 627.2
-  A6 height above the deck, lid raised (nozzle tubes on the lid)            199.2 mm       PASS vs <= 200. lid closed: 140
+  A4 gap to the enclosure inner face (y 810)                                    5 mm       ICD-01 1.5 asks >= 30; 5 mm for CTS accepted (PM review Q3, ICD-01 change via PGM-REQ intake)
+  A5 clearance from the coater (x max) to the PRS-MFR tray edge              10.2 mm       tray edge x 627.2
+  A6 height above the deck, lid raised (nozzle tubes on the lid)            200.0 mm       PASS vs <= 200. lid closed: 145
 
 ## B  Spin speed, film thickness and drive (R01, R05, R06)
   B1 fit t = k * rpm^-n over 3000-6000 rpm                              n = 0.476          k = 72.6
@@ -15,17 +15,17 @@
   B4 thickness sensitivity to the speed set point +-1 %                    +-0.48 %        
   B5 inertia: chuck (PEEK, CAD mass)                                        22.32 kg mm2   
   B5 inertia: wafer                                                         12.00 kg mm2   
-  B5 inertia: shaft                                                          2.71 kg mm2   
+  B5 inertia: shaft                                                          2.83 kg mm2   
   B5 inertia: tach disc                                                      1.84 kg mm2   
   B5 inertia: spindle pulley                                                 0.24 kg mm2   
   B5 inertia: motor rotor + pulley reflected /i^2                            1.70 kg mm2   
-  B5 total inertia at the spindle                                            40.8 kg mm2   motor rotor 4.8e-6 kg m2 is an ASSUMPTION (OI-2)
+  B5 total inertia at the spindle                                            40.9 kg mm2   motor rotor 4.8e-6 kg m2 is an ASSUMPTION (OI-2)
   B6 Reynolds number of the wafer at 6000 rpm                            1.05e+05          laminar (< 3e5)
   B7 aerodynamic drag torque at 6000 rpm                                     0.89 N mm     Cm = 0.0120
   B8 running torque at the spindle (drag + seal + bearings)                  34.9 N mm     seal dominates
-  B9 torque for the 3000 rpm/s ramp (R01)                                    12.8 N mm     alpha 314 rad/s2
+  B9 torque for the 3000 rpm/s ramp (R01)                                    12.9 N mm     alpha 314 rad/s2
   B10 peak motor torque (ramp at 6000 rpm, belt eff. 0.95)                   25.1 N mm     motor rated 179 N mm (StepperOnline 42BLR83-24-01 page)
-  B11 motor torque margin (rated / required)                                 7.13          PASS vs >= 1.5. 
+  B11 motor torque margin (rated / required)                                 7.12          PASS vs >= 1.5. 
   B12 motor speed at 6000 rpm spindle (i = 2)                                3000 rpm      
   B13 motor speed available at that torque on 24 V (linear model)             5891 rpm      PASS vs >= 3000. no-load 6200, rated 4000; margin 96 %
   B14 (rejected) direct drive: torque left at 6000 rpm on the line               16 N mm     < 48 needed -> belt 1:2 step-up chosen
@@ -37,7 +37,7 @@
   B19 tach at 4640 rpm: 35 slots/rev pulse rate, period resolution (1 us timer)          2707 Hz          0.271 % per period; 1 rev average removes slot pitch error
   B19 tach at 6000 rpm: 35 slots/rev pulse rate, period resolution (1 us timer)          3500 Hz          0.350 % per period; 1 rev average removes slot pitch error
   B20 controlled stop 6000 -> 0 at 3000 rpm/s                                 2.0 s        
-  B21 coast to 0 from 6000 rpm with drive power off (Cat 0)                  0.74 s        decel 855 rad/s2 from friction alone; lid stays locked (SF-04)
+  B21 coast to 0 from 6000 rpm with drive power off (Cat 0)                  0.74 s        decel 852 rad/s2 from friction alone; lid stays locked (SF-04)
   B22 index stop from 60 rpm creep: latency + braking angle                   3.7 deg      latency 10 ms ASSUMPTION; brake 0.12 deg; slot pitch 10 deg
 
 ## C  Vacuum chuck (R02, ICD-07, SF-09)
@@ -51,18 +51,19 @@
   C6 open-chuck draw from the header (no wafer)                              0.51 l/min    S7 then reads ~0 kPa: wafer-present check
   C7 rotary lip seal leak allowance                                          0.05 l/min    10 % of the open-chuck draw: S7 still separates wafer / no wafer
   C8 time to decay from the switch point to C3 through the seal leak (check valve closed)             3.43 s        vs coast 0.74 s (B21)
-  C9 vacuum outlasts the coast after a power loss                            4.7x          PASS vs >= 2x. 
+  C9 vacuum outlasts the coast after a power loss                            4.6x          PASS vs >= 2x. 
 
 ## D  Wafer hand-off (ICD-03 3.3, 3.4; DR-03, DR-04)
   D1 seat diameter (DR-04, ICD-03 spin chuck)                                  60 mm       PASS vs <= 80 (Ø60 per ICD-03). 
   D2 seat proud of the bowl rim (the only structure in the paddle footprint)             14.0 mm       PASS vs >= 8. collar/chuck skirt are inside r 28 < tine 43
   D3 tine bottom over the rim at release (pad top Z_s - 3)                    8.0 mm       PASS vs >= 2 (ICD-03 margin). 
-  D4 raised lid skirt over the wafer top at approach (Z_s + A)               15.0 mm       PASS vs >= 10. skirt bottom 156, A = 20
-  D5 raised nozzle tips over the wafer top at approach                       45.0 mm       PASS vs >= 10. 
+  D4 raised lid skirt over the wafer top at approach (Z_s + A)               11.5 mm       PASS vs >= 10. skirt bottom 158, A = 20
+  D5 raised nozzle tips over the wafer top at approach                       40.0 mm       PASS vs >= 10. 
   D6 paddle level out to r (root 44 + level neck 60)                          104 mm       beyond the bowl wall r 77: the rising neck never meets the bowl
   D7 retreat length before lifting (tine tips leave the wafer + 2 mm)               60 mm       PASS vs >= 57.5. tine tip at y +30 ASSUMPTION (ARM-WEE)
   D8 radial room between the chuck and the bowl wall for the tines             20.0 mm       tine outer edge r 53, bowl wall r 73
   D9 tine inner edge to the chuck edge (lateral capture)                     13.0 mm       PASS vs >= 1.5 + 0.78 (DR-03 + ARM-INT worst). 
+  D9b tine-chuck gap after the angled retreat (sideways shift 60 sin 4 deg)              8.8 mm       PASS vs >= 2.28 (DR-03 + ARM-INT worst). sideways 4.2 mm toward +X (PM review Q1)
   D10 flat half-angle seen from the centre                                   19.0 deg      
   D11 root pad half-angle (Ø8 pad ASSUMPTION at r 48.5)                       4.7 deg      
   D12 index window: flat may sit anywhere within +-                           156 deg      of +Y_p and still miss the root pad
@@ -74,14 +75,14 @@
   E2 wafer max stress at 6000 rpm                                            0.94 MPa      PASS vs 100 MPa (ASSUMPTION: edge-damaged Si, conservative). SF 106
   E3 shaft von Mises (belt bending + torque) at the lower bearing              5.6 MPa      PASS vs 205 MPa 316 yield (ASTM A276 annealed). SF 36; fatigue: 316 endurance ~ 240 MPa (UNVERIFIED) >> 5.6
   E4 first bending mode of the overhung chuck (rigid bearings)               2788 Hz       PASS vs >= 2 x 100 Hz. = 167252 rpm
-  E5 bearing L10 at the belt load                                        3.09e+05 h at 6000 rpm C 1.72 kN (SKF 61800-2Z, UNVERIFIED); limiting speed 34 000 r/min (UNVERIFIED) vs 6000
+  E5 bearing L10 at the belt load                                        3.08e+05 h at 6000 rpm C 1.72 kN (SKF 61800-2Z, UNVERIFIED); limiting speed 34 000 r/min (UNVERIFIED) vs 6000
   E6 rotating imbalance force (0.78 mm off centre, 6000 rpm, 100 Hz)             2.96 N        SW-ORC rule: no PRS fine step while the coater spins > 1000 rpm (open question Q5)
   E7 wafer kinetic energy at 6000 rpm (whole wafer)                          2.37 J        
   E8 translational energy of a half-wafer fragment (centroid 4R/3pi)             0.43 J        largest single fragment
   E9 shear-plug energy of skirt 3 mm + bowl 4 mm PP (screening model)             1.00 J        skirt 0.36 + bowl 0.64
   E10 containment of the largest fragment by lid skirt + bowl                2.3x          PASS vs >= 2x. second barrier: 4 mm solid PC front doors (FRM-ENC-R01, SAF-HAZ M-06); deliberate-break test at 6000 rpm in 05 (IEC 61010-1 7.7)
-  E11 lid lift force at 1.5 bar(g) net of the lid weight                     21.9 N        moving mass 169 g
-  E12 lid closing force (pinch)                                              21.5 N        PASS vs <= 75 N (power-operated guard limit, ISO 14120 class; reference UNVERIFIED). 
+  E11 lid lift force at 1.5 bar(g) net of the lid weight                     21.9 N        moving mass 167 g
+  E12 lid closing force (pinch)                                              21.4 N        PASS vs <= 75 N (power-operated guard limit, ISO 14120 class; reference UNVERIFIED). 
   E13 lid kinetic energy at 50 mm/s (meter-out flow controls)                0.21 mJ       
   E14 lock bolt Ø6 shear if the lid valve fires at full 5 bar supply              2.8 MPa      force 79 N; steel bolt SF > 100
 
@@ -93,16 +94,16 @@
   F3 reservoir head change from full to empty (105 mm)                        999 Pa       3.3 % of 0.3 bar
   F4 valve timing error 10 ms on a 5 s shot                                   0.2 %        
   F5 dispense volume error RSS (viscosity, head, timing, regulator 1 %)            +-2.8 %        PASS vs +-5 % (R04). 
-  F6 nozzle tip above the highest reservoir level (barrel filled to 75 mm)               41 mm       vented reservoir below the tip: no siphon drip; check valve (7 kPa crack) keeps the line primed
-  F7 check valve crack vs line suction from the head                  7000 vs 390 Pa       the column cannot fall back or drip
+  F6 nozzle tip above the highest reservoir level (barrel filled to 75 mm)               46 mm       vented reservoir below the tip: no siphon drip; check valve (7 kPa crack) keeps the line primed
+  F7 check valve crack vs line suction from the head                  7000 vs 438 Pa       the column cannot fall back or drip
 
 ## G  Solvent vapour, exhaust and LEL (SAF-HAZ-R05, R09; WET-EXH-R06 rule <= 25 % LEL)
-  G1 PGMEA evaporation, all bowl + skirt surfaces wet, air 1 m/s (EPA RMP)              3.1 mg/s     wetted area 492 cm2
-  G1 PGMEA evaporation, all bowl + skirt surfaces wet, air 5 m/s (EPA RMP)             10.9 mg/s     wetted area 492 cm2
-  G2 exhaust concentration at 15 m3/h, 1x the 5 m/s rate                      3.7 % LEL    PASS vs <= 25. 
-  G2 exhaust concentration at 15 m3/h, 3x the 5 m/s rate                     11.0 % LEL    PASS vs <= 25. 
+  G1 PGMEA evaporation, all bowl + skirt surfaces wet, air 1 m/s (EPA RMP)              3.2 mg/s     wetted area 508 cm2
+  G1 PGMEA evaporation, all bowl + skirt surfaces wet, air 5 m/s (EPA RMP)             11.2 mg/s     wetted area 508 cm2
+  G2 exhaust concentration at 15 m3/h, 1x the 5 m/s rate                      3.8 % LEL    PASS vs <= 25. 
+  G2 exhaust concentration at 15 m3/h, 3x the 5 m/s rate                     11.3 % LEL    PASS vs <= 25. 
   G3 solvent per wafer (3 ml S1813 at 75 % PGMEA + 1 ml EBR)                 3.15 g        
-  G4 time to evaporate it at the 5 m/s rate                                   290 s        the lid stays closed and exhausted for the coat
+  G4 time to evaporate it at the 5 m/s rate                                   280 s        the lid stays closed and exhausted for the coat
   G5 bounding case: all of it in 30 s (physically far above the EPA rate)               35 % LEL    above 25 %: why the exhaust is proven (WET PERMIT) before V9/V10 can open
   G6 inflow velocity through the skirt/bowl gap, lid closed                   4.5 m/s      >= 0.4 m/s containment criterion of WET-EXH-R01
   G7 inflow velocity over the open bowl, lid raised                          0.25 m/s      below 0.4: no dispense with the lid open (lid switch in series with V9/V10)
@@ -119,9 +120,9 @@
   H7 voltage on the unit                                                       24 V DC     DR-10; SELV / ES1 (IEC 61010-1 6.3: <= 60 V DC in normal condition)
 
 ## I  Mass and cost
-  I1 made parts (CAD volumes x density)                                      1.61 kg       
+  I1 made parts (CAD volumes x density)                                      1.63 kg       
   I2 bought parts on the station (ASSUMPTIONS, catalogue classes)             1.34 kg       
-  I3 station mass (dry)                                                      2.95 kg       PASS vs <= 5 kg ICD-01 CTS allocation (ADR-0021). 
+  I3 station mass (dry)                                                      2.97 kg       PASS vs <= 5 kg ICD-01 CTS allocation (ADR-0021). 
   I4 BOM cost (bom.csv, listings + estimates)                                 885 USD      plan 9 'coat + wet + cure' line 840-1470 USD (ADR-0021 H6) shared by CTS-SPN, WET-BNC, WET-EXH, CUR-HOT
 
 ## J  Cycle time per wafer (SYS-010)
@@ -138,4 +139,4 @@
   J2 total                                                                    104 s        vs SYS-010 8 h for TV-1: < 0.4 %
 
 ## Summary
-  checks passed                                                             27/27          
+  checks passed                                                             28/28          

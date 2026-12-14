@@ -1,25 +1,51 @@
-CTS-SPN hand-off check with the ARM-INT pose study (lid raised; CTS bodies from cts_params.py)
-  seat (wafer underside) at deck (525, 728, 120) mm; approach A = 20 mm; retreat 60 mm then lift
-  body CTS bowl                   x  448.0- 602.0  y  651.0- 805.0  z   0.0-106.0
-  body CTS lid raised             x  449.0- 601.0  y  652.0- 804.0  z 156.0-199.2
-  body CTS lid cylinder+arm       x  385.0- 465.0  y  752.0- 804.0  z   0.0-199.2
-  body CTS motor                  x  404.0- 446.0  y  667.0- 709.0  z   0.0-126.0
-  body CTS chem tray+reservoirs   x  347.0- 401.0  y  651.0- 805.0  z   0.0-112.0
+CTS-SPN hand-off check with the ARM-INT pose study (CTS bodies from cts_params.py)
+  seat (wafer underside) at deck (535, 728, 125) mm; heading 68 deg; approach A = 20 mm; retreat 60 mm turned 4 deg toward +X, then lift
+  body (lid raised) CTS bowl                   x  458.0- 612.0  y  651.0- 805.0  z   0.0-111.0
+  body (lid raised) CTS lid raised             x  459.0- 611.0  y  652.0- 804.0  z 157.5-200.0
+  body (lid raised) CTS lid cylinder+arm       x  395.0- 475.0  y  752.0- 804.0  z   0.0-200.0
+  body (lid raised) CTS motor                  x  414.0- 456.0  y  667.0- 709.0  z   0.0-126.0
+  body (lid raised) CTS chem tray+reservoirs   x  357.0- 411.0  y  651.0- 805.0  z   0.0-112.0
 
-E  ARM-INT end-point method (study.best_pose; score >= 0 = every rule met at every end point)
-  generic retreat 130 mm         CTS coater       hd   67.2 score -1.05 worst at retreat  -> FAIL  hand-off joints [31, -134, -16, -38, 59, 77]
-  CTS retreat 60 mm + lift       CTS coater       hd   67.2 score -0.84 worst at retreat  -> FAIL  hand-off joints [31, -134, -16, -38, 59, 77]
-  others, CTS lid closed         WIO prealigner   hd  -81.9 score  0.45 worst at retreat  -> pass  hand-off joints [110, -126, -28, -57, -40, -29]
-  others, CTS lid closed         WET spin-etch    hd  163.0 score  0.12 worst at retreat  -> pass  hand-off joints [18, -135, -15, -87, -22, -13]
-  others, CTS lid closed         CUR hotplate     hd  139.3 score  0.23 worst at retreat  -> pass  hand-off joints [116, -124, -44, 22, 59, 104]
-  others, CTS lid closed         PRS chuck        hd   90.0 score  0.67 worst at retreat  -> pass  hand-off joints [-88, -86, -47, 9, -47, -39]
-  others, CTS lid closed         PRS dock         hd  -30.0 score  0.14 worst at approach -> pass  hand-off joints [-69, -105, -89, 74, -0, 51]
-  others, CTS lid closed         RCK slot 1       hd  120.0 score  0.91 worst at hand-off -> pass  hand-off joints [108, -117, -55, 28, -0, 78]
+C  CTS hand-off along the whole path (worst point over approach, release, retreat, lift)
+  heading  67.0, retreat turn  2.0: min score -0.19 (FAIL) at retreat 52 mm: jm  17.2, own  104.2, other   16.2 (WET sub-enclosure), wall  163.0, smin 0.141
+  heading  67.0, retreat turn  4.0: min score -0.15 (FAIL) at retreat 52 mm: jm  16.7, own  104.9, other   17.0 (WET sub-enclosure), wall  163.9, smin 0.141
+  heading  67.0, retreat turn  6.0: min score -0.11 (FAIL) at retreat 54 mm: jm  16.3, own  107.0, other   17.9 (WET sub-enclosure), wall  166.1, smin 0.139
+  heading  68.0, retreat turn  2.0: min score -0.02 (FAIL) at retreat 54 mm: jm  15.6, own  107.5, other   19.7 (WET sub-enclosure), wall  165.7, smin 0.140
+  heading  68.0, retreat turn  4.0: min score  0.02 (pass) at retreat 54 mm: jm  15.0, own  107.8, other   20.5 (WET sub-enclosure), wall  166.2, smin 0.140  <- design
+  heading  68.0, retreat turn  6.0: min score  0.00 (pass) at retreat 54 mm: jm  14.5, own  108.1, other   20.1 (WET sub-enclosure), wall  166.7, smin 0.140
+  heading  69.0, retreat turn  2.0: min score -0.11 (FAIL) at approach 20 mm: jm   8.9, own   58.5, other   51.0 (WET sub-enclosure), wall  115.1, smin 0.177
+  heading  69.0, retreat turn  4.0: min score -0.11 (FAIL) at approach 20 mm: jm   8.9, own   58.5, other   51.0 (WET sub-enclosure), wall  115.1, smin 0.177
+  heading  69.0, retreat turn  6.0: min score -0.12 (FAIL) at retreat 56 mm: jm  12.8, own  111.2, other   17.6 (WET sub-enclosure), wall  169.2, smin 0.139
+  reference: ARM-INT allocation (510, 775, 120), its scene, A 40, straight 130 mm retreat, heading 70.4: min score -1.42 at retreat 67 mm: jm  20.9, own  125.1, other   -8.4 (WET sub-enclosure), wall  131.5, smin 0.167
 
-P  path check (rules every 4 mm along the straight-line moves; worst point listed)
-  this design (525, 728), heading  68.0: min score -0.67 at retreat 60 mm: jm  20.7 deg, own  112.6, other    6.5 (WET sub-enclosure), wall  170.4 mm, smin 0.132
-  this design (525, 728), heading  70.0: min score -0.40 at retreat 60 mm: jm  17.3 deg, own  115.0, other   12.0 (WET sub-enclosure), wall  171.7 mm, smin 0.132
-  this design (525, 728), heading  72.0: min score -0.60 at retreat 52 mm: jm  12.2 deg, own  109.8, other    7.9 (WET sub-enclosure), wall  165.3 mm, smin 0.145
-  reference: ARM-INT allocation (510, 775), its scene, A 40, retreat 130, heading 70.4: min score -1.42 at retreat 67 mm: jm  20.9 deg, own  125.1, other   -8.4 (WET sub-enclosure), wall  131.5 mm, smin 0.167
+E/P  every ARM-INT hand-off target with the coater in place (lid closed); E = ARM-INT end points, P = path check of ARM-INT's own sequence
+  target                     hd  E score     E  P score     P  worst point on the path
+  WIO cassette slot 1    -109.5     0.45  pass     0.45  pass  retreat 130 mm: jm  20.5, own  190.6, other   29.0 (RCK rack), wall  112.4, smin 0.189
+  WIO cassette slot 9    -109.5     0.74  pass     0.74  pass  approach 130 mm: jm  19.3, own  190.6, other   73.5 (RCK rack), wall  112.4, smin 0.174
+  WIO prealigner          -81.9     0.45  pass     0.45  pass  retreat 47 mm: jm  28.4, own  131.2, other   29.0 (RCK rack), wall   99.2, smin 0.189
+  WET spin-etch           163.0     0.12  pass    -0.05  FAIL  retreat 95 mm: jm   9.5, own  137.6, other   20.2 (CTS lid closed), wall  124.6, smin 0.167
+  CUR hotplate            139.3     0.23  pass     0.23  pass  retreat 130 mm: jm  12.3, own  181.5, other   29.0 (RCK rack), wall   71.2, smin 0.165
+  PRS chuck                90.0     0.67  pass     0.66  pass  retreat 102 mm: jm  31.8, own  154.1, other  175.5 (walls), wall  106.7, smin 0.166
+  PRS dock                -30.0     0.14  pass     0.14  pass  approach 20 mm: jm  11.4, own   27.9, other  175.3 (PRS column R), wall   72.4, smin 0.266
+  RCK slot 1              120.0     0.91  pass     0.91  pass  approach 0 mm: jm  52.0, own  108.5, other   92.4 (walls), wall   57.2, smin 0.203
+  RCK slot 2              150.0     0.57  pass     0.57  pass  approach 0 mm: jm  36.6, own  108.5, other   93.6 (WIO cassette), wall  137.9, smin 0.157
+  RCK slot 3             -120.0     0.06  pass     0.06  pass  approach 0 mm: jm  20.7, own  108.5, other  142.5 (RCK rack), wall  134.1, smin 0.106
+  RCK slot 4                0.0     0.62  pass     0.62  pass  approach 0 mm: jm  22.0, own  108.5, other   71.8 (WIO cassette), wall   94.2, smin 0.162
+  RCK slot 5              -60.0     0.63  pass     0.63  pass  approach 0 mm: jm  38.9, own  108.5, other   83.7 (CUR hotplate body), wall  108.9, smin 0.163
+  RCK slot 6               30.0     0.05  pass     0.05  pass  approach 0 mm: jm  20.3, own  108.5, other  115.0 (RCK rack), wall  134.0, smin 0.105
+  FDR feeder lane 1       -60.0     0.53  pass     0.53  pass  approach 0 mm: jm  31.0, own  133.5, other  174.3 (walls), wall  126.0, smin 0.153
+  FDR feeder lane 2      -180.0     0.71  pass     0.71  pass  approach 0 mm: jm  34.6, own  133.5, other  174.5 (walls), wall  128.9, smin 0.171
+  FDR feeder lane 3       -90.0     0.89  pass     0.89  pass  approach 0 mm: jm  39.6, own  133.5, other  174.6 (deck), wall  133.0, smin 0.189
+  FDR feeder lane 4       -30.0     1.07  pass     1.07  pass  approach 0 mm: jm  42.7, own  133.5, other  174.8 (walls), wall  117.3, smin 0.207
+  FDR feeder lane 5        90.0     1.25  pass     1.25  pass  approach 0 mm: jm  45.3, own  133.5, other  175.0 (walls), wall   84.7, smin 0.225
+  FDR feeder lane 6      -180.0     0.74  pass     0.74  pass  approach 4 mm: jm  22.9, own  137.3, other  175.1 (walls), wall   52.3, smin 0.242
+  FDR up-camera            90.0     0.53  pass     0.53  pass  approach 0 mm: jm  23.5, own  103.4, other  174.3 (walls), wall   46.0, smin 0.207
+  FDR tray A               30.0     0.28  pass     0.28  pass  approach 4 mm: jm  32.7, own   90.4, other  174.4 (walls), wall   38.4, smin 0.247
+  FDR tray B               60.0     1.32  pass     1.32  pass  approach 0 mm: jm  40.3, own   73.6, other  174.7 (deck), wall   73.9, smin 0.232
 
-Reading: score >= 0 meets every ARM-INT rule; the 'other' term is the arm-link distance to the nearest other station body (rule >= 20 mm), negative = interference.
+  CTS hand-off (this design, path, lid raised): min score  0.02 at retreat 54 mm: jm  15.0, own  107.8, other   20.5 (WET sub-enclosure), wall  166.2, smin 0.140
+  end-point (E) failures: none
+  path (P) failures: WET spin-etch
+  targets whose worst path point is a CTS body: WET spin-etch
+
+Reading: score >= 0 meets every ARM-INT rule; 'other' = arm-link distance to the nearest other station body (rule >= 20 mm); negative = interference.

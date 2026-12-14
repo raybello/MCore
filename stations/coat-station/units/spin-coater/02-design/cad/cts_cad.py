@@ -73,8 +73,8 @@ base = box(B["x0"], B["x1"], B["y0"], B["y1"], B["pad"], B["pad"] + B["t"])
 for (x, y) in ((-160, -60), (-160, 60), (75, 0)):
     base = base.union(cyl(14, 0, B["pad"], x, y))
 # L1 Ø8 H7 hole, L2 slot toward L1 (grid holes, design.md 6), 3 x M6 clamp holes, exhaust and harness openings
-L1, L2 = (-152.5, -15.5), (47.5, -15.5)
-CLAMPS = ((-77.5, -65.5), (72.5, -65.5), (72.5, 59.5))
+L1, L2 = P.L1, P.L2
+CLAMPS = P.CLAMPS
 base = base.cut(cyl(8, 0, 10, *L1)).cut(box(L2[0] - 6, L2[0] + 6, L2[1] - 4, L2[1] + 4, 0, 10))
 for c in CLAMPS:
     base = base.cut(cyl(6.6, 0, 10, *c))
@@ -177,8 +177,9 @@ def lid_parts(dz=0.0):
     ex, ey = -P.EBR_R * math.cos(math.radians(30)), -P.EBR_R * math.sin(math.radians(30))
     lid = lid.union(cyl(10, P.NOZZLE_TIP_Z, lu, ex, ey))
     lid = lid.cut(cyl(3.3, P.NOZZLE_TIP_Z, lu + P.LID_TOP_T + 1, 0, 0)).cut(cyl(3.3, P.NOZZLE_TIP_Z - 2, lu + 10, ex, ey))
+    lid = lid.cut(box(-1.7, 1.7, 0, 80, lu + P.LID_TOP_T - 2, lu + P.LID_TOP_T + 1))      # tube groove
     noz = cyl(3.2, P.NOZZLE_TIP_Z, lu + P.LID_TOP_T, 0, 0).union(cyl(3.2, P.NOZZLE_TIP_Z - 2, lu + P.LID_TOP_T, ex, ey))
-    noz = noz.union(box(-1.6, 1.6, 0, 70, lu + P.LID_TOP_T, lu + P.LID_TOP_T + 3.2))     # tubes lie on the lid top
+    noz = noz.union(box(-1.6, 1.6, 0, 70, lu + P.LID_TOP_T - 2, lu + P.LID_TOP_T + P.TUBE_PROUD))  # tubes in the groove
     cx, cy = P.CYL_XY
     arm = box(cx - 14, cx + 14, cy - 18, cy + 18, lu, lu + 8).union(
         cq.Workplane("XY").workplane(offset=lu).center(-58, 30).rect(70, 14).extrude(8)
@@ -197,12 +198,12 @@ for n, w, m in lid_parts(0.0):
 cx, cy = P.CYL_XY
 cyl_body = box(cx - 15, cx + 15, cy - 21, cy + 21, B["pad"] + B["t"], 112)
 rods = cyl(P.CYL_ROD, 112, lu, cx, cy - 10).union(cyl(P.CYL_ROD, 112, lu, cx, cy + 10))
-add("C02 guided cylinder 2xØ10 x 60 (COTS, simplified)", cyl_body)
+add("C02 guided cylinder 2xØ10 x 55 (COTS, simplified)", cyl_body)
 add("C02b cylinder rods (COTS, simplified)", rods)
-add("C03 solenoid lock 24 V fail-locked (COTS, simplified)", box(cx - 36, cx - 16, cy - 8, cy + 8, 118, 134))
-add("S03 lock and switch bracket", box(cx - 40, cx - 15, cy - 12, cy + 12, 112, 118).union(
-    box(cx - 40, cx - 37, cy - 12, cy + 12, B["pad"] + B["t"], 118)), "5052")
-add("C04 coded lid switch (COTS, simplified)", box(cx - 8, cx + 8, cy + 22, cy + 31, 118, 128))
+add("C03 solenoid lock 24 V fail-locked (COTS, simplified)", box(cx - 36, cx - 16, cy - 8, cy + 8, lu - 14, lu + 2))
+add("S03 lock and switch bracket", box(cx - 40, cx - 15, cy - 12, cy + 12, lu - 20, lu - 14).union(
+    box(cx - 40, cx - 37, cy - 12, cy + 12, B["pad"] + B["t"], lu - 14)), "5052")
+add("C04 coded lid switch (COTS, simplified)", box(cx - 8, cx + 8, cy + 22, cy + 31, lu - 14, lu - 4))
 
 # ---------------------------------------------------------------- -X end: chemistry tray and reservoirs
 # (the BLDC driver C10 sits under the deck next to the CTS pass-through, in the ELC enclosure: design.md 5.4)
@@ -257,7 +258,7 @@ asm_open.add(WAFER, name="wafer (reference)")
 asm_open.export(str(OUT / "CTS-SPN_lid-open.step"))
 
 whole = asm.toCompound().BoundingBox()
-lid_raised_top = lu + P.LID_TOP_T + 3.2 + P.LID_STROKE
+lid_raised_top = max(lu + P.LID_TOP_T + P.TUBE_PROUD, lu + 8) + P.LID_STROKE
 report["assembly"] = dict(bbox_min=[round(whole.xmin, 1), round(whole.ymin, 1), round(whole.zmin, 1)],
                           bbox_max=[round(whole.xmax, 1), round(whole.ymax, 1), round(whole.zmax, 1)],
                           lid_raised_top_z=round(lid_raised_top, 1),
@@ -274,6 +275,6 @@ for n, v in report["parts"].items():
 print(f"\nassembly bbox Fc: {report['assembly']['bbox_min']} .. {report['assembly']['bbox_max']}")
 print(f"bench footprint: x {report['assembly']['bench_min'][0]}-{report['assembly']['bench_max'][0]}, "
       f"y {report['assembly']['bench_min'][1]}-{report['assembly']['bench_max'][1]}")
-print(f"lid raised: top of the nozzle tubes at z {lid_raised_top:.1f} above the deck (ICD-01 cap {P.HEIGHT_CAP})")
+print(f"lid raised: top (lid arm) at z {lid_raised_top:.1f} above the deck (ICD-01 cap {P.HEIGHT_CAP})")
 print(f"made parts mass: {made:.0f} g")
 print("wrote export/CTS-SPN.step (lid closed, ADR-0018 local frame), CTS-SPN_lid-open.step, part STEPs, cad_report.json")

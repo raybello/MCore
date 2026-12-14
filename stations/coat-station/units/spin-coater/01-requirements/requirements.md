@@ -36,7 +36,7 @@ Context that changes this unit (2026-12-14):
 ## Dependencies
 | Unit / document | What CTS-SPN needs | Status |
 |---|---|---|
-| ARM-INT ([MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)) | hand-off and retreat poses at (525, 728, 120), heading 70°; path-checked retreat | design merged (PR #34, allocation (510, 775, 120)); re-checked in `02-design/calcs/cts_arm_check.py` |
+| ARM-INT ([MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)) | hand-off at (535, 728, 125), heading 68°, 60 mm retreat turned 4° toward +X then lift; path-checked ≥ 20 mm (PM review Q1) | design merged (PR #34, allocation (510, 775, 120)); re-checked in `02-design/calcs/cts_arm_check.py` |
 | ARM-WEE ([MCORE-34](https://plane.raybello.com/voltpak/browse/MCORE-34/)) | tine tips at y ≤ +30 in Fp (sets the 60 mm retreat) | allocation, Q1 |
 | ICD-03 | seat, release depth, approach A = 20 for CTS | proposal to PGM-REQ, Q7 |
 | ICD-07 | V8 (hold-on-de-energise + check valve), V9/V10 on the WET valve rail, new V20 lid valve, exhaust branch | PGM-REQ, Q4, Q6 |

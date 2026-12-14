@@ -101,14 +101,14 @@ keys = [  # (name, s_pad, pad-top z, wafer on paddle)
     ("hover Z_s + 2", 0.0, Zs + 2, True),
     ("place (pad top = Z_s)", 0.0, Zs, False),
     ("release (pad top Z_s - 3)", 0.0, Zs - P.RELEASE_DEPTH, False),
-    (f"retreat {P.RETREAT_L:.0f} mm", -P.RETREAT_L, Zs - P.RELEASE_DEPTH, False),
+    (f"retreat {P.RETREAT_L:.0f} mm (turned {P.RETREAT_TH:.0f}° toward +X)", -P.RETREAT_L, Zs - P.RELEASE_DEPTH, False),
     ("lift to Z_s + A", -P.RETREAT_L, Zs + A, False),
     ("leave", far, Zs + A, False),
 ]
 
 fig, axs = plt.subplots(1, 2, figsize=(14, 6.2), gridspec_kw=dict(width_ratios=[1.35, 1]))
 ax = axs[0]
-draw_section(ax, 0.0, Zs - P.RELEASE_DEPTH, False, title="Section along the paddle heading: release pose, lid raised 60 mm")
+draw_section(ax, 0.0, Zs - P.RELEASE_DEPTH, False, title=f"Section along the paddle heading: release pose, lid raised {P.LID_STROKE:.0f} mm")
 lvl_r, _ = paddle_profile(-P.RETREAT_L, Zs - P.RELEASE_DEPTH)
 ax.add_patch(Polygon(lvl_r, fill=False, ec=C_PAD, ls="--"))
 lvl_a, _ = paddle_profile(0, Zs + A)
@@ -121,7 +121,7 @@ ax.annotate(f"tine {Zs - P.RELEASE_DEPTH - P.TINE_T - P.BOWL_RIM_Z:.0f} mm over 
 skirt_r = P.SKIRT_BOT_Z + P.LID_STROKE
 ax.annotate(f"raised skirt {skirt_r - (Zs + A + 0.5 + P.WAFER_T):.0f} mm over the wafer at approach (A = {A:.0f})",
             (40, skirt_r), (-195, 180), fontsize=8, arrowprops=dict(arrowstyle="->"))
-ax.text(-195, 48, "solid: release · dotted: approach (wafer on paddle) · dashed: after the 60 mm retreat\n"
+ax.text(-195, 48, f"solid: release · dotted: approach (wafer on paddle) · dashed: after the {P.RETREAT_L:.0f} mm retreat\n"
         "light blue = tines, projected (they run at |x_p| 43-53, beside the Ø60 chuck); dark = root bar + neck", fontsize=7)
 
 # top view: paddle Fp over the chuck, flat, root pad, index window
@@ -147,6 +147,11 @@ for a in (90 - 15, 90 + 15):
     ax.plot([0, 62 * math.cos(math.radians(a))], [0, 62 * math.sin(math.radians(a))], "g--", lw=1)
 ax.text(-48, 64, "index stop ±15° (R08)", color="g", fontsize=8)
 ax.text(-75, -118, f"flat may sit within ±{win:.0f}° of +Y_p and still miss the root pad", fontsize=8)
+# retreat direction in Fp: -Y_p turned RETREAT_TH toward deck +X (= toward +x_p for a heading of about 68°)
+lat = P.RETREAT_L * math.sin(math.radians(P.RETREAT_TH))
+ax.annotate("", (lat, -P.RETREAT_L - 40), (0, -40), arrowprops=dict(arrowstyle="-|>", color="m", lw=1.5))
+ax.text(lat + 3, -P.RETREAT_L - 38, f"retreat {P.RETREAT_L:.0f} mm, {P.RETREAT_TH:.0f}° → {lat:.1f} mm sideways\n"
+        f"(tine–chuck gap {P.TINE_X[0] - P.CHUCK_D / 2 - lat:.1f} mm left)", color="m", fontsize=7)
 ax.annotate("root pad (0, −48.5)", P.ROOT_PAD, (25, -75), fontsize=8, arrowprops=dict(arrowstyle="->"))
 ax.annotate(f"tine–chuck gap {P.TINE_X[0] - P.CHUCK_D / 2:.0f} mm", (P.TINE_X[0], 0), (55, 30), fontsize=8,
             arrowprops=dict(arrowstyle="->"))
@@ -155,7 +160,8 @@ ax.set_ylim(-125, 85)
 ax.set_title(f"Paddle frame Fp over the chuck (insertion +Y_p = deck heading {P.HEADING:.0f}°)", fontsize=9)
 ax.set_xlabel("x_p (mm)")
 ax.set_ylabel("y_p (mm)")
-fig.suptitle("CTS-SPN wafer hand-off (ICD-03): bowl rim 14 mm under the seat, lid raised 60 mm, 60 mm retreat then lift",
+fig.suptitle(f"CTS-SPN wafer hand-off (ICD-03): bowl rim 14 mm under the seat, lid raised {P.LID_STROKE:.0f} mm, "
+             f"{P.RETREAT_L:.0f} mm retreat turned {P.RETREAT_TH:.0f}° toward +X, then lift",
              fontsize=11)
 fig.tight_layout()
 fig.savefig(HERE / "handoff.png", dpi=110)
@@ -219,7 +225,7 @@ ax.plot([510, 510], [640, 820], "r--", lw=0.8)
 ax.text(512, 625, "x = 510 (ARM-INT)", color="r", fontsize=7)
 ax.text(ox - 60, oy - 5, f"spindle ({ox:.0f}, {oy:.0f})", fontsize=8)
 ax.text(20, 320, f"coater base x {ox + B['x0']:.0f}–{ox + B['x1']:.0f}, "
-        f"y {oy + B['y0']:.0f}–{oy + B['y1']:.0f}; 14 mm to the PRS tray, 5 mm to the back wall", fontsize=8)
+        f"y {oy + B['y0']:.0f}–{oy + B['y1']:.0f}; {790 - 162.75 - ox - B['x1']:.0f} mm to the PRS tray, 5 mm to the back wall", fontsize=8)
 ax.set_xlim(0, 1000)
 ax.set_ylim(300, 850)
 ax.set_aspect("equal")

@@ -7,9 +7,10 @@ Every value is a design choice of this unit unless a source is given in the comm
 """
 
 # ---------------------------------------------------------------- placement (design.md 3)
-STATION_XY = (525.0, 728.0)   # spindle axis in the bench frame. x >= 510: ARM-INT hand-off allocation (PR #34, design 3);
-                              # 525 gives the best arm retreat margin to the WET wall (cts_arm_check.py); y: bowl inside the
-                              # CTS zone y 650-850 and in front of the 40 mm band (enclosure inner face y 810)
+STATION_XY = (535.0, 728.0)   # spindle axis in the bench frame. x >= 510: ARM-INT hand-off allocation (PR #34, design 3);
+                              # 535 (with Z_S 125, heading 68, 4 deg retreat) is the scan optimum for the arm-to-WET-wall
+                              # clearance along the whole path (cts_arm_check.py P, PM review Q1); x <= 535 keeps the base
+                              # inside x 620; y: bowl inside the CTS zone y 650-850, in front of the band (inner face y 810)
 DECK_TOP_Z = 186.18           # placements.yaml bench.deck_top_z (FRM-BAS)
 ZONE = (330.0, 650.0, 620.0, 810.0)  # CTS zone x0, y0, x1, y1 (plan 3.1, ICD-01 1.3) cut at the enclosure inner face
 HEIGHT_CAP = 200.0            # ICD-01 1.3 CTS height allocation above the deck
@@ -20,7 +21,7 @@ WAFER_T = 0.525               # SYS-002 500-550 um, mean
 WAFER_MASS_G = 9.6            # ICD-03 3.1 (C5)
 FLAT_DIST = 47.29             # ICD-03 3.1: flat 47.29 mm from the centre
 FLAT_HALF_CHORD = 16.25       # ICD-03 3.1: 32.5 mm flat length
-Z_S = 120.0                   # seat top = wafer underside, above the deck (ARM-INT hand-off allocation (510, 775, 120))
+Z_S = 125.0                   # seat top = wafer underside, above the deck (ARM-INT allocation 120; +5 for the retreat margin, Q1)
 A_APPROACH = 20.0             # ICD-03 3.4 approach height A for CTS (proposal; ICD-03 carries 40 as a proposal)
 RELEASE_DEPTH = 3.0           # ICD-03 3.4: pad top at Z_s - 3 at release
 TINE_T = 3.0                  # ICD-03 3.2: tine thickness incl. pads
@@ -31,24 +32,26 @@ NECK_LEVEL_L = 60.0           # ARM-INT design 4.3: neck level for 60 mm behind 
 ROOT_PAD = (0.0, -48.5)       # ICD-03 3.2 root pad in Fp
 TINE_PADS = ((45.5, 16.8), (-45.5, 16.8))
 PAD_D = 8.0                   # PEEK pad diameter, ASSUMPTION (ARM-WEE not designed); used for the index window
-HEADING = 70.0                # paddle insertion heading in the deck frame (cts_arm_check.py; J5 gives no IK at 75-115)
+HEADING = 68.0                # paddle insertion heading in the deck frame (cts_arm_check.py; J5 gives no IK at 75-115)
 TINE_TIP_Y = 30.0             # ASSUMPTION: tine tips at y = +30 in Fp (ARM-WEE not designed; pads at +16.8, Ø8)
-RETREAT_L = 60.0              # horizontal retreat at Z_s - 3 before lifting (calcs D5: tines leave the wafer at 57.5)
+RETREAT_L = 60.0              # horizontal retreat at Z_s - 3 before lifting (calcs D7: tines leave the wafer at 57.5)
+RETREAT_TH = 4.0              # retreat direction turned 4 deg toward deck +X from -heading (away from the WET wall, Q1);
+                              # the tines move 60 sin 4 = 4.2 mm sideways, inside the 13 mm tine-chuck gap (calcs D9b)
 PLACE_ERR = 0.78              # ARM-INT calcs C worst-case sum of the hand-off position error (mm)
 PLACE_ERR_DR03 = 1.5          # DR-03 capture envelope (mm), used as the conservative off-centre case
 
 # ---------------------------------------------------------------- chuck and spindle
 CHUCK_D = 60.0                # CTS-SPN-R02, DR-04, ICD-03 3.3 spin chuck Ø60
 CHUCK_T = 12.0                # chuck plate thickness
-CHUCK_SKIRT_OD, CHUCK_SKIRT_ID, CHUCK_SKIRT_BOT = 56.0, 52.0, 96.0   # labyrinth over the bowl collar
+CHUCK_SKIRT_OD, CHUCK_SKIRT_ID, CHUCK_SKIRT_BOT = 56.0, 52.0, Z_S - 24.0   # labyrinth over the bowl collar
 VAC_R_OUT = 26.0              # outer vacuum groove radius (4 mm land to the chuck edge)
 SHAFT_D, SHAFT_BORE = 10.0, 4.0
 SHAFT_FLANGE_D, SHAFT_FLANGE_T = 24.0, 4.0
 SHAFT_Z0 = 9.0                # lower shaft end (inside the vacuum seal block)
 SHAFT_Z1 = Z_S - CHUCK_T      # flange top = chuck underside
 BRG = dict(d=10.0, D=19.0, B=5.0, C_kN=1.72, C0_kN=0.84)   # 61800-2Z (6800ZZ) deep-groove ball bearing, SKF catalogue, UNVERIFIED
-BRG_Z = (44.0, 92.0)          # lower / upper bearing bottom faces
-HOUSING_OD, HOUSING_Z = 40.0, (43.0, 98.0)
+BRG_Z = (44.0, Z_S - 28.0)    # lower / upper bearing bottom faces
+HOUSING_OD, HOUSING_Z = 40.0, (43.0, Z_S - 22.0)
 DRIVE_PLATE_Z = (37.0, 43.0)  # 6061 drive plate under the housing
 SEAL_BLOCK_Z = (7.0, 19.0)
 TACH_DISC_D, TACH_DISC_Z, TACH_SLOTS = 50.0, 20.5, 36   # 36 slots, one left solid as the index (35 open)
@@ -69,14 +72,15 @@ BOWL_ID, BOWL_WALL = 146.0, 4.0
 BOWL_OD = BOWL_ID + 2 * BOWL_WALL
 BOWL_RIM_Z = Z_S - 14.0       # 14 mm below the seat: ICD-03 needs >= 8 (6 mm margin; 8 mm under the tine at release)
 BOWL_FLOOR_Z = (60.0, 66.0)
-COLLAR_OD, COLLAR_ID, COLLAR_TOP = 50.0, 42.0, 100.0
+COLLAR_OD, COLLAR_ID, COLLAR_TOP = 50.0, 42.0, Z_S - 20.0
 EXHAUST_XY, EXHAUST_D = (-45.0, 45.0), 32.0
 DRAIN_XY, DRAIN_D = (50.0, -20.0), 10.0
 LID_TOP_D, LID_TOP_T = 152.0, 4.0
 LID_UNDERSIDE_Z = Z_S + 12.0  # closed
 SKIRT_OD, SKIRT_WALL = 142.0, 3.0
-SKIRT_BOT_Z = Z_S - 24.0      # 10 mm overlap below the bowl rim
-LID_STROKE = 60.0             # guided cylinder stroke
+SKIRT_BOT_Z = Z_S - 22.5      # 8.5 mm overlap below the bowl rim (11.5 mm over the wafer at approach when raised)
+LID_STROKE = 55.0             # guided cylinder stroke (Z_S 125: raised top stays <= 200)
+TUBE_PROUD = 1.2              # nozzle tubes lie in 2 mm grooves on the lid top, 1.2 mm proud
 NOZZLE_TIP_Z = Z_S + 8.0      # resist nozzle 8 mm above the wafer underside (7.5 above the wafer top)
 EBR_R = 45.0                  # EBR nozzle radius on the wafer (bead zone r 47-50)
 
@@ -95,4 +99,6 @@ WASTE_ML = 60.0
 WASTE_CUP_D, WASTE_CUP_H = 64.0, 32.0
 
 # ---------------------------------------------------------------- base
-BASE = dict(x0=-178.0, x1=88.0, y0=-77.0, y1=77.0, t=6.0, pad=1.0)
+BASE = dict(x0=-178.0, x1=82.0, y0=-77.0, y1=77.0, t=6.0, pad=1.0)   # bench x 357-617 at STATION_XY 535
+L1, L2 = (-147.5, -15.5), (52.5, -15.5)            # locating pins on grid holes (bench 387.5 / 587.5, 712.5), 200 apart
+CLAMPS = ((-72.5, -65.5), (77.5, -65.5), (77.5, 59.5))   # 3 x M6 on grid holes (bench x 462.5 / 612.5, y 662.5 / 787.5)

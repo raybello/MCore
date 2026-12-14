@@ -44,7 +44,7 @@ bmin, bmax = cad["assembly"]["bench_min"], cad["assembly"]["bench_max"]
 x0, y0, x1, y1 = P.ZONE
 row("spindle axis (wafer centre) in the bench frame", f"({P.STATION_XY[0]:.0f}, {P.STATION_XY[1]:.0f})", "mm",
     "ARM-INT allocation (510, 775), x >= 510 (PR #34 design 3); moved per cts_arm_check.py")
-RES.append(check("A1 x of the wafer centre >= 510 (ARM-INT, elbow vs WET wall)", f"{P.STATION_XY[0]:.0f}", ">= 510", "mm",
+RES.append(check("A1 x of the wafer centre >= 510 (ARM-INT, elbow vs WET wall; 535 for the path margin)", f"{P.STATION_XY[0]:.0f}", ">= 510", "mm",
                  P.STATION_XY[0] >= 510))
 RES.append(check("A2 footprint x inside the CTS zone 330-620", f"{bmin[0]:.0f}-{bmax[0]:.0f}", "330-620", "mm",
                  bmin[0] >= x0 and bmax[0] <= x1))
@@ -52,7 +52,7 @@ RES.append(check("A3 footprint y inside the zone, in front of the 40 mm band", f
                  "mm", bmin[1] >= y0 and bmax[1] <= y1))
 gap_wall = 810 - bmax[1]
 row("A4 gap to the enclosure inner face (y 810)", f"{gap_wall:.0f}", "mm",
-    "ICD-01 1.5 asks >= 30: NOT MET (deviation, open question Q3). Zone depth 200 - band 40 - 30 = 130 < bowl Ø154")
+    "ICD-01 1.5 asks >= 30; 5 mm for CTS accepted (PM review Q3, ICD-01 change via PGM-REQ intake)")
 prs_tray_x = 790 - 162.75          # PRS-MFR tray 325.5 square about the axis (790, 640) (ARM-INT scene.py)
 row("A5 clearance from the coater (x max) to the PRS-MFR tray edge", f"{prs_tray_x - bmax[0]:.1f}", "mm",
     f"tray edge x {prs_tray_x:.1f}")
@@ -228,6 +228,10 @@ row("D8 radial room between the chuck and the bowl wall for the tines", f"{(P.BO
     f"tine outer edge r {P.TINE_X[1]:.0f}, bowl wall r {P.BOWL_ID / 2:.0f}")
 RES.append(check("D9 tine inner edge to the chuck edge (lateral capture)", f"{P.TINE_X[0] - P.CHUCK_D / 2:.1f}",
                  ">= 1.5 + 0.78 (DR-03 + ARM-INT worst)", "mm", P.TINE_X[0] - P.CHUCK_D / 2 >= 2.28))
+lat = P.RETREAT_L * math.sin(math.radians(P.RETREAT_TH))
+RES.append(check("D9b tine-chuck gap after the angled retreat (sideways shift 60 sin 4 deg)",
+                 f"{P.TINE_X[0] - P.CHUCK_D / 2 - lat:.1f}", ">= 2.28 (DR-03 + ARM-INT worst)", "mm",
+                 P.TINE_X[0] - P.CHUCK_D / 2 - lat >= 2.28, f"sideways {lat:.1f} mm toward +X (PM review Q1)"))
 # index: flat must not sit on the root pad (flat chord |x| <= 16.25 at 47.29 from the centre; pad at r 48.5)
 half_flat = math.degrees(math.atan(P.FLAT_HALF_CHORD / P.FLAT_DIST))
 half_pad = math.degrees(math.atan(P.PAD_D / 2 / abs(P.ROOT_PAD[1])))
