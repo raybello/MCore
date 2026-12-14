@@ -103,22 +103,24 @@ face on a bracket, and the R06 calc includes the face offset.
 |---|---|---|
 | Clear span between columns | ≥ 160 mm (PR #7 design: 210 mm) | PRS-MFR-R03 |
 | Clear height under the beam | adjustable 260–310 mm above the granite | D6, owner decision |
-| Column length | ≈ 394 mm > 300 mm Carvera axis: made by JLCPCB CNC or SendCutSend, whichever quotes cheaper | D7; owner decision 22 (2026-12-13) |
-| Mass | taller columns add ≈ 2.4 kg → PRS-MFR ≈ 26.7 kg, within PRS-MFR-R07 ≤ 30 kg | D7; owner decision 23 (2026-12-13) |
-| Stiffness / f1 | PRS-MFR-R04 and the unit's f1 ≥ 200 Hz must be re-run at the new height | PR #7 R04, R09 |
+| Columns | 44.45 (X) × 101.6 (Y) × 440 mm 6061, centred on Y = 0 at x = ±127.225, standing on the granite; pins on Y = 0 under the column ends (round left, diamond right). > 300 mm Carvera axis: made by JLCPCB CNC or SendCutSend, whichever quotes cheaper | D7; owner decision 22 (2026-12-13); PRS-MFR design rev. B |
+| Beam | one 6061 bridge plate on the column back faces; its front pad is the 8.6 face (y = +40.0); clear height (plate underside) 260–310 in 12.5 mm steps, nominal 272.5 | PRS-MFR design rev. B |
+| Mass | PRS-MFR unit 28.83 kg ≤ 30 (PRS-MFR-R07); loaded station 34.73 kg ≤ 35 (ICD-01 §1.3) | owner decision 23; PRS-MFR `02-design/calcs/budgets_results.md` |
+| Stiffness / f1 | bridge tip δ ≤ 0.005 µm for 0.5 N; f1 196–210 Hz (≥ 200 at 260–297.5 mm, 196 at 310) | PRS-MFR `02-design/calcs/bridge_fea_results.md` |
 
 ## 8.9 Open items
 | # | Item | Owner |
 |---|---|---|
 | 1 | Measure the bought stage height (22 mm placeholder) and update z = 70.0 | PRS-CXY |
 | 2 | Chuck stack height: **closed**, 12.6 mm (PR #15) | PRS-CHK |
-| 3 | Bridge feet insert pattern on the granite, Y-symmetric thermal datum, riser for the 120 mm face | PRS-MFR |
+| 3 | Bridge feet insert pattern on the granite, Y-symmetric thermal datum, riser for the 120 mm face: **closed** by PRS-MFR design rev. B (8 inserts at (±127.225 ± 10, ±82.55), pins on Y = 0; face = bridge-plate pad) | PRS-MFR |
 | 4 | Dock face height and tool lengths | PRS-DCK |
 | 5 | Cell height check: camera top ≈ 907 mm above the bench (D7) vs SYS-001 1100 mm with the FFU | FRM-ENC |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | 8.8 bridge envelope filled from PRS-MFR design rev. B; open item 3 closed | agent:claude-prs-mfr ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) |
 | 2026-12-13 | 8.2 H_w = 240.0 confirmed; 8.5 preload 8 N (owner decision on PR #15, PRS-CHK Q6), chuck geometry; open item 2 closed | agent:claude-prs-chk (MCORE-25) |
 | 2026-12-13 | Columns by JLCPCB CNC or SendCutSend (decision 22); PRS-MFR mass limit 30 kg (decision 23) | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-13 | First draft from PRs #5, #7, #8, #10 and the owner's raise-the-bridge decision (plan.md v1.1) | agent:claude-pgm-req (MCORE-61) |

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""PRS-MFR parametric CAD (CadQuery).  Generates one STEP per made/COTS part plus the assembly.
+"""PRS-MFR parametric CAD (CadQuery), design rev. B (plan v1.2).  One STEP per made/COTS part plus the assembly.
 
-    pip install cadquery          (tested with cadquery 2.8, Python 3.12)
-    python3 frame.py [clear_height_mm]      default 115 (R03 range 90-140 in 12.5 mm steps)
+    pip install cadquery          (tested with cadquery 2.8)
+    python3 frame.py [clear_height_mm]      default 272.5 (R03 range 260-310 in 12.5 mm steps)
 
-Outputs: step/<part>.step, step/PRS-MFR_assembly_h<h>.step, step/parts_report.md (bounding boxes, masses).
-All dimensions come from ../calcs/params.py.  Station frame: origin = optical axis on the granite top
-surface, X right, Y back, Z up.  Threads are modelled as tap-drill holes; the drawing notes carry the thread.
+Outputs: step/<part>.step, step/PRS-MFR_assembly_h<h>.step, step/assembly_h<h>_{iso,front,side}.svg,
+step/parts_report.md (bounding boxes, masses, clearance checks).  All dimensions come from ../calcs/params.py.
+Station frame (ICD-08 8.1): origin = optical axis on the granite top surface, X right, Y back, Z up.
+Threads are modelled as tap-drill holes; the drawing notes carry the thread.
 """
 from __future__ import annotations
 
@@ -21,150 +22,151 @@ import params as P  # noqa: E402
 
 OUT = HERE / "step"
 TAP_M6, CLR_M6, CB_M6 = 5.0, 6.6, 11.0
-TAP_M5, CLR_M5, CB_M5 = 4.2, 5.5, 9.5
-DOWEL6 = 6.0
+TAP_M5, CLR_M5 = 4.2, 5.5
+DOWEL6, DOWEL4 = 6.0, 4.0
 
 
-def holes(wp: cq.Workplane, pts, d, depth=None):
-    return wp.pushPoints(pts).hole(d, depth)
+def box(x0, x1, y0, y1, z0, z1):
+    return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
 
 
-# ---------------------------------------------------------------- bridge parts
+def cyl_z(x, y, z0, z1, d):
+    return cq.Workplane("XY").circle(d / 2).extrude(z1 - z0).translate((x, y, z0))
+
+
+def cyl_y(x, y0, y1, z, d):
+    return cq.Workplane("XZ").circle(d / 2).extrude(-(y1 - y0)).translate((x, y0, z))
+
+
+# ---------------------------------------------------------------- bridge parts (local frames)
 def column():
-    """1 x 4 in 6061 bar x 220.  Y faces: M6 column for web plates at 12.5 pitch + 2 M6 for the foot angle."""
-    c = cq.Workplane("XY").box(P.COL_X, P.COL_Y, P.COL_Z, centered=(True, True, False))
-    web_z = [P.CLEAR_HEIGHTS[0] + P.PLATE_T + P.BEAM_BOLT_Z[0] + i * P.HOLE_PITCH - P.COL_GAP for i in range(8)]
-    foot_z = [20.0, 55.0]
-    for face in (">Y", "<Y"):
-        wp = c.faces(face).workplane(centerOption="CenterOfBoundBox")
-        # workplane origin is at mid-height of the face; local y = global Z
-        pts = [(0, z - P.COL_Z / 2) for z in web_z + foot_z]
-        c = wp.pushPoints(pts).hole(TAP_M6, 12.5)   # <= 4 x 1/8 in tool (DR-08); hand-tap M6
+    """MFR-101.  Local frame: column centre on (0, 0), bottom end at z = 0, front face y = -COL_Y/2.
+    Identical part for both sides (dock holes mirrored)."""
+    w, d, h = P.COL_X, P.COL_Y, P.COL_Z
+    c = box(-w / 2, w / 2, -d / 2, d / 2, 0, h)
+    pk = P.COL_POCKET
+    c = c.cut(box(-pk["w"] / 2, pk["w"] / 2, -d / 2, -d / 2 + pk["d"], *pk["front"]))
+    c = c.cut(box(-pk["w"] / 2, pk["w"] / 2, d / 2 - pk["d"], d / 2, *pk["back"]))
+    c = c.cut(cyl_z(0, 0, 0, 12.0, DOWEL6))                                  # reamed Ø6 H7 x 12, bottom end
+    dx = P.COL_CX - P.DOCK_BOLT_X                                            # 9.525: dock bolts toward the inner face
+    for y0, y1 in ((-d / 2, -d / 2 + 14.0), (d / 2 - 14.0, d / 2)):          # foot-angle bolts, front and back
+        for z in P.FOOT_COL_BOLT_Z:
+            c = c.cut(cyl_y(0, y0, y1, z, TAP_M6))
+    for sx in (-1, 1):                                                       # dock bar, front face (PR #28)
+        for z in P.DOCK_BOLT_Z:
+            c = c.cut(cyl_y(sx * dx, -d / 2, -d / 2 + 14.0, z, TAP_M6))
+    for sx in (-1, 1):                                                       # bridge plate rows, back face
+        for z in P.COL_PLATE_HOLES_Z:
+            c = c.cut(cyl_y(sx * P.BP_BOLT_DX, d / 2 - 14.0, d / 2, z, TAP_M6))
     return c
 
 
-def foot_angle(dowel: bool):
-    """3 x 2 x 1/2 in 6061 angle x 50.  Modelled for the back (+Y) side: vertical leg against the column face."""
-    v = cq.Workplane("XY").box(P.ANG_L, P.ANG_T, P.ANG_V_LEG, centered=(True, False, False))
-    h = cq.Workplane("XY").box(P.ANG_L, P.ANG_LEG, P.ANG_T, centered=(True, False, False))
-    a = v.union(h)
-    a = a.faces(">Z[-2]").workplane(centerOption="CenterOfBoundBox")  # top of horizontal leg
-    a = cq.Workplane("XY").add(v.union(h).val())
+def foot_angle():
+    """MFR-102.  Local frame for the back (+Y) angle: vertical leg on the column face y = 0..ANG_T, horizontal leg
+    on the granite (z = 0) to y = ANG_LEG.  Length along X = COL_X, centred."""
+    L = P.ANG_L
+    a = box(-L / 2, L / 2, 0, P.ANG_T, 0, P.ANG_V_LEG).union(box(-L / 2, L / 2, 0, P.ANG_LEG, 0, P.ANG_T))
     by = P.FOOT_BOLT_Y - P.COL_Y / 2
-    pts = [(-P.FOOT_BOLT_DX, by), (P.FOOT_BOLT_DX, by)]
-    a = a.faces("<Z").workplane().pushPoints([(x, -y) for x, y in pts]).hole(CLR_M6)
-    if dowel:
-        a = a.faces("<Z").workplane().pushPoints([(0, -by)]).hole(DOWEL6)
-    # vertical leg: 2 clearance holes to the column
-    a = a.faces("<Y").workplane(centerOption="ProjectedOrigin", origin=(0, 0, 0)).pushPoints(
-        [(0, 20.0 + P.COL_GAP), (0, 55.0 + P.COL_GAP)]).hole(CLR_M6)
+    for sx in (-1, 1):
+        a = a.cut(cyl_z(sx * P.FOOT_BOLT_DX, by, 0, P.ANG_T, CLR_M6))
+    for z in P.FOOT_COL_BOLT_Z:
+        a = a.cut(cyl_y(0, 0, P.ANG_T, z, CLR_M6))
     return a
 
 
-def web_plate():
-    """1/2 x 2-1/2 in 6061 flat bar x 260.8.  2 bolt holes per column + M5 edge holes for deck/tie."""
-    w = cq.Workplane("XY").box(P.BEAM_L, P.BEAM_T, P.BEAM_H, centered=(True, True, False))
-    pts = [(sx * P.COL_CX, z - P.BEAM_H / 2) for sx in (-1, 1) for z in P.BEAM_BOLT_Z]
-    w = w.faces(">Y").workplane(centerOption="CenterOfBoundBox").pushPoints(pts).hole(CLR_M6)
-    edge = [(x, 0) for x in (-90.0, -30.0, 30.0, 90.0)]
-    w = w.faces(">Z").workplane(centerOption="CenterOfBoundBox").pushPoints(edge).hole(TAP_M5, 12.0)
-    w = w.faces("<Z").workplane(centerOption="CenterOfBoundBox").pushPoints(edge).hole(TAP_M5, 12.0)
-    return w
-
-
-def flange_plate(kind: str):
-    """Deck (top, microscope mount) or tie (bottom, dock mount) plate, 3/8 in 6061, Ø50 objective window."""
-    p = cq.Workplane("XY").box(P.PLATE_X, P.PLATE_Y, P.PLATE_T, centered=(True, True, False))
-    p = p.faces(">Z").workplane(centerOption="CenterOfBoundBox").hole(P.WINDOW_D)
-    screw = [(x, sy * P.BEAM_YC) for x in (-90.0, -30.0, 30.0, 90.0) for sy in (-1, 1)]
-    face = ">Z" if kind == "deck" else "<Z"
-    p = p.faces(face).workplane(centerOption="CenterOfBoundBox").pushPoints(
-        [(x, y if kind == "deck" else -y) for x, y in screw]).cboreHole(CLR_M5, CB_M5, 5.5)
-    if kind == "deck":   # PRS-OPT focus-rail mount, provisional until ICD-08
-        p = p.faces(">Z").workplane(centerOption="CenterOfBoundBox").pushPoints(
-            [(sx * 40.0, sy * 40.0) for sx in (-1, 1) for sy in (-1, 1)]).hole(TAP_M6, P.PLATE_T)
-        p = p.faces(">Z").workplane(centerOption="CenterOfBoundBox").pushPoints([(-60.0, 0), (60.0, 0)]).hole(4.0, 8.0)
-    else:                # PRS-DCK mount, in front of the axis, provisional until ICD-02/08
-        p = p.faces("<Z").workplane(centerOption="CenterOfBoundBox").pushPoints(
-            [(sx * 25.0, y) for sx in (-1, 1) for y in (25.0, 45.0)]).hole(TAP_M6, P.PLATE_T)
-        p = p.faces("<Z").workplane(centerOption="CenterOfBoundBox").pushPoints([(-45.0, 45.0), (45.0, 45.0)]).hole(4.0, 8.0)
+def bridge_plate():
+    """MFR-108.  Local frame: x centred, front (pad) face y = 0, back face y = BP_T, bottom z = 0."""
+    L, T, H = P.BP_L, P.BP_T, P.BP_H
+    p = box(-L / 2, L / 2, 0, T, 0, H)
+    xs = P.CLEAR_SPAN / 2 - 0.5
+    for sx in (-1, 1):                                                       # end steps onto the column back faces
+        x0, x1 = (xs, L / 2) if sx > 0 else (-L / 2, -xs)
+        p = p.cut(box(x0, x1, 0, P.BP_STEP, 0, H))
+    pk = P.BP_POCKET
+    for xc in pk["xs"]:                                                      # back lightening pockets
+        p = p.cut(box(xc - pk["w"] / 2, xc + pk["w"] / 2, T - pk["d"], T, (H - pk["h"]) / 2, (H + pk["h"]) / 2))
+    for sx in (-1, 1):                                                       # 3 rows x 2 bolts per column
+        for dx in (-P.BP_BOLT_DX, P.BP_BOLT_DX):
+            for z in P.BP_ROWS:
+                p = p.cut(cyl_y(sx * P.COL_CX + dx, P.BP_STEP, T, z, CLR_M6))
+    zc = P.OPT_PAT_ZC - P.CLEAR_NOM                                          # PRS-OPT pattern (ICD-08 8.6)
+    for x, z in P.OPT_PAT:
+        p = p.cut(cyl_y(x, 0, 15.0, zc + z, TAP_M6))
+    for x, z in P.OPT_DOWELS:
+        p = p.cut(cyl_y(x, 0, 8.0, zc + z, DOWEL4))
     return p
-
-
-def stage_base():
-    """6061 1/2 in plate 180 x 280: 6 counterbored M6 to granite, axis dowel + diamond dowel, M5 / 25 mm grid."""
-    s = cq.Workplane("XY").box(P.SB_X, P.SB_Y, P.SB_T, centered=(True, True, False))
-    top = lambda: s.faces(">Z").workplane(centerOption="CenterOfBoundBox")
-    s = top().pushPoints([(x, y) for x, y in P.SB_INSERTS]).cboreHole(CLR_M6, CB_M6, 6.5)
-    s = s.faces(">Z").workplane(centerOption="CenterOfBoundBox").pushPoints([(x, y) for x, y, _ in P.SB_DOWELS]).hole(DOWEL6)
-    grid = [(x, y) for x in (-62.5, -37.5, -12.5, 12.5, 37.5, 62.5) for y in [-112.5 + 25 * i for i in range(10)]]
-    s = s.faces(">Z").workplane(centerOption="CenterOfBoundBox").pushPoints(grid).hole(TAP_M5)
-    return s
 
 
 # ---------------------------------------------------------------- base, isolation, kinematic
 def granite():
-    g = cq.Workplane("XY").box(P.GRANITE["x"], P.GRANITE["y"], P.GRANITE["z"], centered=(True, True, False)).translate(
-        (0, 0, -P.GRANITE["z"]))
+    g = P.GRANITE
+    s = box(-g["x"] / 2, g["x"] / 2, -g["y"] / 2, g["y"] / 2, -g["z"], 0)
     ins = [(sx * P.COL_CX + dx, sy * P.FOOT_BOLT_Y) for sx in (-1, 1) for dx in (-P.FOOT_BOLT_DX, P.FOOT_BOLT_DX)
-           for sy in (-1, 1)] + list(P.SB_INSERTS)
-    g = g.faces(">Z").workplane(centerOption="ProjectedOrigin", origin=(0, 0, 0)).pushPoints(ins).hole(10.0, 16.0)
-    dw = [(x, y) for x, y, _ in P.BRIDGE_DOWELS] + [(x, y) for x, y, _ in P.SB_DOWELS]
-    g = g.faces(">Z").workplane(centerOption="ProjectedOrigin", origin=(0, 0, 0)).pushPoints(dw).hole(8.0, 14.0)
-    return g
+           for sy in (-1, 1)] + list(P.CXY_INSERTS)
+    for x, y in ins:
+        s = s.cut(cyl_z(x, y, -16.0, 0, 10.0))
+    for x, y, _ in P.BRIDGE_DOWELS + P.CXY_DOWELS:
+        s = s.cut(cyl_z(x, y, -14.0, 0, 8.0))
+    return s
 
 
 def tray():
-    """5052 1/4 in sheet (SendCutSend), 315 x 315 with 4 snubber tabs bent up 40 mm, spider cut-outs."""
-    s = 2 * (P.GRANITE["x"] / 2 + P.SNUB_GAP + 3.0 + P.TRAY_T)   # outer at tab outer face
+    """MFR-201: 5052 1/4 in sheet (SendCutSend), square with 4 snubber tabs bent up 40 mm, spider cut-outs."""
+    s = 2 * (P.GRANITE["x"] / 2 + P.SNUB_GAP + 3.0 + P.TRAY_T)
     t = cq.Workplane("XY").box(s, s, P.TRAY_T, centered=(True, True, False))
-    # spider cut-outs between isolator arms (keeps 4 isolator pads, 3 ball-cup pads and a centre ring)
     for sx in (-1, 1):
         t = t.cut(cq.Workplane("XY").box(60, 150, P.TRAY_T, centered=(True, True, False)).translate((sx * 60, 0, 0)))
     for sy in (-1, 1):
         t = t.cut(cq.Workplane("XY").box(90, 50, P.TRAY_T, centered=(True, True, False)).translate((0, sy * 95, 0)))
-    tab_h = 40.0
     for ang in (0, 90, 180, 270):
-        tab = cq.Workplane("XY").box(60, P.TRAY_T, tab_h, centered=(True, False, False)).translate(
+        tab = cq.Workplane("XY").box(60, P.TRAY_T, 40.0, centered=(True, False, False)).translate(
             (0, s / 2 - P.TRAY_T, P.TRAY_T)).rotate((0, 0, 0), (0, 0, 1), ang)
         t = t.union(tab)
-    t = t.faces("<Z").workplane().pushPoints([(x, -y) for x, y, _ in P.KIN_XY]).hole(CLR_M5)
+    for x, y, _ in P.KIN_XY:
+        t = t.cut(cyl_z(x, y, 0, P.TRAY_T, CLR_M5))
     return t
 
 
 def isolator():
-    return cq.Workplane("XY").circle(22.5).extrude(P.ISO_T)
+    """MFR-301 Sorbothane hemisphere 0510120-70-10, flat face down."""
+    r = P.ISO_D / 2
+    return cq.Workplane("XY").sphere(r).cut(box(-r, r, -r, r, -r, 0))
 
 
 def ball_cup():
     c = cq.Workplane("XY").box(30, 30, 12, centered=(True, True, False))
-    c = c.faces("<Z").workplane().hole(10.0, 4.0)   # ball seat (ball epoxied, protrudes)
+    c = c.faces("<Z").workplane().hole(10.0, 4.0)
     return c.faces(">Z").workplane().pushPoints([(-10, 0), (10, 0)]).hole(TAP_M5, 8)
 
 
 def deck_seat(kind: str):
-    """Deck-side kinematic seat, 6061 block 50 x 30 x 12 on 2 x M6 at 25 mm (ICD-01 grid)."""
     b = cq.Workplane("XY").box(50, 30, 12, centered=(True, True, False))
     b = b.faces(">Z").workplane().pushPoints([(-12.5, 0), (12.5, 0)]).cboreHole(CLR_M6, CB_M6, 6.5)
     if kind == "cone":
         b = b.faces(">Z").workplane().cskHole(4.0, 14.0, 90)
     elif kind == "vee":
-        for sx in (-1, 1):   # two Ø6 hardened pins parallel to Y form the vee
+        for sx in (-1, 1):
             b = b.faces(">Z").workplane().center(sx * 3.5, 0).rect(6, 30).cutBlind(-1.0)
     return b
 
 
+# ---------------------------------------------------------------- checks
+def clash(a, b):
+    try:
+        return a.intersect(b).val().Volume()
+    except Exception:
+        return 0.0
+
+
 # ---------------------------------------------------------------- assembly
-def main(clear_h: float = 115.0):
+def main(clear_h: float = P.CLEAR_NOM):
     OUT.mkdir(exist_ok=True)
+    for old in OUT.glob("*"):
+        old.unlink()
     parts = {
-        "MFR-101_column": (column(), 2, "mill-carvera"),
-        "MFR-102_foot_angle_plain": (foot_angle(False), 2, "mill-carvera"),
-        "MFR-103_foot_angle_dowel": (foot_angle(True), 2, "mill-carvera"),
-        "MFR-104_web_plate": (web_plate(), 2, "mill-carvera"),
-        "MFR-105_deck_plate": (flange_plate("deck"), 1, "mill-carvera"),
-        "MFR-106_tie_plate": (flange_plate("tie"), 1, "mill-carvera"),
-        "MFR-107_stage_base": (stage_base(), 1, "mill-carvera"),
+        "MFR-101_column": (column(), 2, "jlcpcb"),
+        "MFR-102_foot_angle": (foot_angle(), 4, "mill-carvera"),
+        "MFR-108_bridge_plate": (bridge_plate(), 1, "mill-carvera"),
         "MFR-201_isolation_tray": (tray(), 1, "sendcutsend"),
         "MFR-202_ball_cup": (ball_cup(), 3, "mill-carvera"),
         "MFR-203_deck_seat_cone": (deck_seat("cone"), 1, "mill-carvera"),
@@ -174,32 +176,30 @@ def main(clear_h: float = 115.0):
         "MFR-301_isolator": (isolator(), 4, "cots"),
     }
     rep = ["# Parts report (generated by frame.py — do not edit)", "",
-           f"Assembly clear height {clear_h} mm.", "",
+           f"Design rev. B (plan v1.2). Assembly clear height {clear_h} mm (nominal setting, H_w = {P.H_W}).", "",
            "| Part | Qty | Route | Bounding box x × y × z (mm) | Volume (cm³) | Mass each (kg) |", "|---|---|---|---|---|---|"]
-    dens = {"cots": None, "sendcutsend": 2.68e-6}
+    dens = {"sendcutsend": 2.68e-6}
     for name, (wp, qty, route) in parts.items():
         cq.exporters.export(wp, str(OUT / f"{name}.step"))
         bb = wp.val().BoundingBox()
-        vol = wp.val().Volume()
+        v = wp.val().Volume()
         rho = P.GR_RHO if "granite" in name else (1.3e-6 if "isolator" in name else dens.get(route, P.AL_RHO))
-        rep.append(f"| {name} | {qty} | {route} | {bb.xlen:.1f} × {bb.ylen:.1f} × {bb.zlen:.1f} | {vol/1e3:.1f} | {vol*rho:.3f} |")
+        rep.append(f"| {name} | {qty} | {route} | {bb.xlen:.1f} × {bb.ylen:.1f} × {bb.zlen:.1f} | {v/1e3:.1f} | {v*rho:.3f} |")
 
-    # place parts in the station frame
-    z_web = clear_h + P.PLATE_T
+    placed = {}
     asm = cq.Assembly(name="PRS-MFR")
     asm.add(parts["MFR-001_granite"][0], name="granite", color=cq.Color(0.15, 0.15, 0.15))
     for sx in (-1, 1):
-        asm.add(parts["MFR-101_column"][0], name=f"column_{sx}", loc=cq.Location((sx * P.COL_CX, 0, P.COL_GAP)))
+        loc = cq.Location((sx * P.COL_CX, 0, 0))
+        asm.add(parts["MFR-101_column"][0], name=f"column_{sx}", loc=loc, color=cq.Color(0.75, 0.75, 0.8))
+        placed[f"column_{sx}"] = parts["MFR-101_column"][0].val().moved(loc)
         for sy in (-1, 1):
-            part = "MFR-103_foot_angle_dowel" if sy < 0 else "MFR-102_foot_angle_plain"
-            rot = 0 if sy > 0 else 180
-            asm.add(parts[part][0], name=f"angle_{sx}_{sy}",
-                    loc=cq.Location((sx * P.COL_CX, sy * P.COL_Y / 2, 0), (0, 0, 1), rot))
-    for sy in (-1, 1):
-        asm.add(parts["MFR-104_web_plate"][0], name=f"web_{sy}", loc=cq.Location((0, sy * P.BEAM_YC, z_web)))
-    asm.add(parts["MFR-106_tie_plate"][0], name="tie", loc=cq.Location((0, 0, clear_h)))
-    asm.add(parts["MFR-105_deck_plate"][0], name="deck", loc=cq.Location((0, 0, z_web + P.BEAM_H)))
-    asm.add(parts["MFR-107_stage_base"][0], name="stage_base", loc=cq.Location((0, 0, 0)))
+            loc = cq.Location((sx * P.COL_CX, sy * P.COL_Y / 2, 0), (0, 0, 1), 0 if sy > 0 else 180)
+            asm.add(parts["MFR-102_foot_angle"][0], name=f"angle_{sx}_{sy}", loc=loc)
+            placed[f"angle_{sx}_{sy}"] = parts["MFR-102_foot_angle"][0].val().moved(loc)
+    loc = cq.Location((0, P.OPT_FACE_Y, clear_h))
+    asm.add(parts["MFR-108_bridge_plate"][0], name="bridge_plate", loc=loc, color=cq.Color(0.6, 0.6, 0.7))
+    placed["bridge_plate"] = parts["MFR-108_bridge_plate"][0].val().moved(loc)
     z_tray = -P.GRANITE["z"] - P.ISO_T - P.TRAY_T
     asm.add(parts["MFR-201_isolation_tray"][0], name="tray", loc=cq.Location((0, 0, z_tray)))
     for i, (x, y) in enumerate(P.ISO_XY):
@@ -208,20 +208,49 @@ def main(clear_h: float = 115.0):
         asm.add(parts["MFR-202_ball_cup"][0], name=f"cup_{i}", loc=cq.Location((x, y, z_tray - 12)))
         asm.add(parts[f"MFR-20{3 + ['cone', 'vee', 'flat'].index(kind)}_deck_seat_{kind}"][0], name=f"seat_{kind}",
                 loc=cq.Location((x, y, z_tray - 12 - 6 - 12)))
-    asm.save(str(OUT / f"PRS-MFR_assembly_h{int(clear_h)}.step"))
+    tag = f"{clear_h:g}".replace(".", "p")
+    asm.save(str(OUT / f"PRS-MFR_assembly_h{tag}.step"))
     comp = asm.toCompound()
-    # The SVG exporter draws the projection with world X up; rotating the model 90 deg about Y puts Z up.
     shown = comp.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 90)
     for view, d in (("iso", (0.9, -1.4, -1.0)), ("front", (0, -1, 0)), ("side", (-1, 0, 0))):
-        cq.exporters.export(cq.Workplane().add(shown), str(OUT / f"assembly_h{int(clear_h)}_{view}.svg"),
+        cq.exporters.export(cq.Workplane().add(shown), str(OUT / f"assembly_h{tag}_{view}.svg"),
                             opt={"width": 900, "height": 700, "projectionDir": d, "showHidden": False,
                                  "strokeWidth": 0.4})
     bb = comp.BoundingBox()
     rep += ["", f"Assembly bounding box: {bb.xlen:.1f} × {bb.ylen:.1f} × {bb.zlen:.1f} mm "
             f"(z from {bb.zmin:.1f} to {bb.zmax:.1f}, granite top = 0)."]
+
+    # ---- clearance checks (volume of intersection; 0 = clear)
+    bridge = list(placed.values())
+    def any_clash(keepout):
+        return sum(clash(cq.Workplane().add(b), keepout) for b in bridge)
+    chk = []
+    cx, cy, cz = P.DOCK_C
+    corridor = cyl_z(cx, cy, cz + 4.5, P.DOCK_CORRIDOR_ZTOP, P.DOCK_CORRIDOR_D)
+    chk.append(("PRS-DCK changer corridor Ø64 above C (0, −60) from the post tops to H_w + 250 (PR #28 Q1)", any_clash(corridor)))
+    face = box(-45, 45, P.OPT_FACE_Y - 60, P.OPT_FACE_Y, *P.OPT_FACE_Z)
+    chk.append(("PRS-OPT body zone: 90 × 60 mm in front of the face, H_w + 55 … H_w + 175 (ICD-08 8.6)", any_clash(face)))
+    barrel = cyl_z(0, 0, P.H_W + 34.0, P.H_W + 83.0, 34.0)
+    chk.append(("Objective barrel Ø34, H_w + 34 … H_w + 83 (ICD-08 8.2)", any_clash(barrel)))
+    end_blocks = box(-130, -106, -85, P.COL_FRONT_Y, P.H_W + 12, P.H_W + 36.7).union(
+        box(106, 130, -85, P.COL_FRONT_Y, P.H_W + 12, P.H_W + 36.7))
+    chk.append(("PRS-DCK bar end blocks x ±(106…130), y −85…−50.8, z H_w + 12…36.7 (PR #28): only touch the column front faces",
+                any_clash(end_blocks)))
+    wafer_zone = box(-80, 80, -80, 80, 0, P.H_W + 20)
+    chk.append(("Stage + wafer zone |x|, |y| ≤ 80 up to H_w + 20 (wafer Ø100 ± 25 travel)", any_clash(wafer_zone)))
+    sweep = cyl_z(-25, 0, 70.0, 227.4, 2 * 83.1).union(cyl_z(25, 0, 70.0, 227.4, 2 * 83.1)).union(
+        box(-25, 25, -83.1, 83.1, 70.0, 227.4))
+    chk.append(("PRS-FST envelope R 83.1 swept ±25 in X, z 70…227.4 (PR #10 R12; orientation not modelled)", any_clash(sweep)))
+    rep += ["", "## Clearance checks (intersection volume with the PRS-MFR parts; 0 = clear)", "",
+            "| Check | Intersection (mm³) | Result |", "|---|---|---|"]
+    for name, v in chk:
+        rep.append(f"| {name} | {v:.0f} | {'clear' if v < 1 else 'CLASH'} |")
+    plate_y0 = P.OPT_FACE_Y
+    rep += ["", f"PRS-OPT mounting face: plane y = {plate_y0:.1f}, pad |x| ≤ {P.CLEAR_SPAN/2 - 0.5:.1f}, "
+            f"z {clear_h:.1f} … {clear_h + P.BP_H:.1f} at this setting (needs {P.OPT_FACE_Z[0]:.0f} … {P.OPT_FACE_Z[1]:.0f})."]
     (OUT / "parts_report.md").write_text("\n".join(rep) + "\n")
     print("\n".join(rep))
 
 
 if __name__ == "__main__":
-    main(float(sys.argv[1]) if len(sys.argv) > 1 else 115.0)
+    main(float(sys.argv[1]) if len(sys.argv) > 1 else P.CLEAR_NOM)

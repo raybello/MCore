@@ -1,8 +1,8 @@
 # PRS-MFR · Metrology frame: granite base + bridge — Requirements
 
-Controlled copy for this unit (seeded from plan.md 6.1.1). R01–R08 are the plan.md targets, kept
-unchanged. R09–R12 are derived requirements added in stage 01; each names its parent. Requirement IDs are
-stable: never renumber, only add or mark `DELETED`.
+Controlled copy for this unit, **rev. B to plan.md v1.2** (6.1.1; v1.1 changes 6, 8, 25, 26; v1.2 change 7 /
+ADR-0017 item MFR-1). R01–R08 are the plan.md targets word for word. R09–R12 are derived requirements; each
+names its parent. Requirement IDs are stable: never renumber, only add or mark `DELETED`.
 
 Verification: **T** test, **A** analysis, **I** inspection, **D** demonstration.
 
@@ -10,64 +10,67 @@ Verification: **T** test, **A** analysis, **I** inspection, **D** demonstration.
 
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
-| PRS-MFR-R01 | Granite surface plate | 300 × 300 × 50 mm, grade A (flatness ≤ 2.5 µm), black granite | I |
+| PRS-MFR-R01 | Granite surface plate | 12 × 12 × 2 in (304.8 × 304.8 × 50.8 mm), grade A (flatness ≤ 2.5 µm), black granite | I |
 | PRS-MFR-R02 | Isolation | 4 sorbothane (or equivalent) feet, natural frequency 8–15 Hz with full load | T |
-| PRS-MFR-R03 | Bridge | milled 6061 uprights + beam (each fits 300 × 200 × 130 Carvera envelope), clear span ≥ 160 mm, clear height adjustable 90–140 mm above granite | I |
+| PRS-MFR-R03 | Bridge | 6061 uprights + beam; beam and other bridge parts milled on the Carvera (each fits 300 × 200 × 130); the ≈ 394 mm columns made by JLCPCB CNC or SendCutSend, whichever quotes cheaper (owner decision 22), clear span ≥ 160 mm, clear height under the beam adjustable 260–310 mm above granite (≥ wafer surface + 30 mm, ICD-08); microscope face and dock face per ICD-08 | I |
 | PRS-MFR-R04 | Bridge stiffness | ≤ 0.2 µm deflection at the tool tip for 0.5 N vertical tip load (FEA + test) | A, T |
 | PRS-MFR-R05 | Attachment | bridge to granite via M6 inserts epoxied in diamond-drilled holes + 2 dowels; repeatable re-mount ≤ 10 µm | T |
 | PRS-MFR-R06 | Thermal | loop symmetric about the optical axis; computed tip-to-wafer drift ≤ 1 µm / °C laterally | A |
-| PRS-MFR-R07 | Deck interface | 3-point kinematic mount on the deck (ICD-01), total mass ≤ 25 kg | I |
+| PRS-MFR-R07 | Deck interface | 3-point kinematic mount on the deck (ICD-01), total mass ≤ 30 kg (owner decision 23; ≈ 26.7 kg estimated with the raised bridge, calc D7) | I |
 | PRS-MFR-R08 | Modularity | stage adapter pattern accepts both 50 mm and 100 mm stroke stages of the same family (v1.1) without re-machining the granite | I |
-| PRS-MFR-R09 | Bridge dynamics (parent SYS-014) | first natural frequency of the bridge with its payload (microscope ≤ 2.5 kg, dock + tool ≤ 0.75 kg) ≥ 200 Hz, by FEA; confirmed by tap test | A, T |
-| PRS-MFR-R10 | Manufacturability (parent SYS-020, DR-08) | every made part on a legal route of `00-program/fab-routes.yaml` and inside its envelope; Carvera features ≤ 12.7 mm deep per setup (4 × 1/8" tool); two-sided parts carry dowel re-registration | I |
+| PRS-MFR-R09 | Bridge dynamics (parent SYS-014) | first natural frequency of the bridge with its payload (PRS-OPT microscope on the face, PRS-DCK dock + heaviest tool on the columns) ≥ 200 Hz, by FEA at every clear-height setting; confirmed by tap test | A, T |
+| PRS-MFR-R10 | Manufacturability (parent SYS-020, DR-08) | every made part on a legal route of `00-program/fab-routes.yaml` and inside its envelope; Carvera features ≤ 12.7 mm deep per setup (4 × 1/8" tool); two-sided Carvera parts carry dowel or stock-face re-registration | I |
 | PRS-MFR-R11 | Lateral retention (parent DR-03, SYS-021) | granite on its isolators is retained laterally by snubbers to ±1.0 mm of its nominal position relative to the kinematic mount (inside the ±1.5 mm arm capture of DR-03) | I |
-| PRS-MFR-R12 | Interfaces to sibling units (parent SYS-021) | published mounting patterns, with datum and tolerance, for: stage base (PRS-CXY), microscope focus-rail mount (PRS-OPT), tool dock mount (PRS-DCK); optical axis is the XY datum of all three | I |
+| PRS-MFR-R12 | Interfaces to sibling units (parent SYS-021) | the granite carries the PRS-CXY base-plate pattern of ICD-08 8.3; the bridge carries the PRS-OPT face of ICD-08 8.6 and the PRS-DCK bar mounting on the column front faces (PRS-DCK design, approved 2026-12-14) with a Ø64 mm corridor above the dock centre kept free of bridge parts; the bridge's Y fixed point and Y thermal centre lie in Y = 0 (ICD-08 8.6); the optical axis is the XY datum of all of them | I |
 
 ### Interpretation notes (no target is weakened)
-* **R03 clear span.** The target is a minimum. The design will check the span against the fixed body
-  length of a 100 mm stroke X stage (R08, v1.1); if that needs more than 160 mm, the larger span is used.
-* **R04 scope.** "At the tool tip" is computed as the displacement of the bridge's dock and microscope mount
-  faces, carried rigidly to the tool working point (rigid-body lever arm), plus granite bending between
-  the bridge feet and the stage base. Compliance of the dock coupling and the tool body is allocated to
-  PRS-DCK / PRS-T1S…T4N (their own stiffness requirements). Proposed to PGM-REQ for confirmation (Q2).
-* **R06 scope.** "Per °C" is read as a uniform soak of the whole loop by 1 °C. The frame's share (granite,
-  bridge, mounts up to the optical axis and the stage base datum) is computed here; the stage stack
-  share (PRS-CXY, PRS-FST, PRS-CHK) is estimated and reported so the loop total can be checked. A
-  left–right gradient case is also reported (SYS-013 allows ±0.5 °C in the zone).
-* **R07 mass.** "Total mass" is read as the mass of this unit's own parts (granite, bridge, stage base,
-  isolation, kinematic mount, fasteners). Payloads of sibling units (stages, fine stage, chuck,
-  microscope, dock, tools) are listed separately in the design mass budget. Confirm with owner (Q3).
-* **R02 load.** "Full load" = this unit's mass plus all sibling payloads mounted on the granite.
+* **R01 / R08 / MFR-1.** The v1.0 stage base plate (MFR-107) is deleted: the PRS-CXY base plate sits on the granite
+  (ICD-08 8.3, ADR-0017 item MFR-1). R08 is met by that plate: it carries holes for both stage lengths, and a new
+  one is one part; the granite inserts never change.
+* **R03 column length.** "≈ 394 mm" is the plan's estimate (calc D7, two bolt rows). The design uses 440 mm to
+  fit a third bolt row for R09 (design.md 2.2); the route rule of decision 22 is unchanged.
+* **R03 span.** Kept at 210 mm (≥ 160). PRS-CXY stage geometry is pending the owner's call to PBC (ORD-002,
+  owner decision 21): the 210 mm span takes a ≤ 200 mm fixed body of a 100 mm-stroke X stage (flagged assumption).
+* **R04 scope.** "At the tool tip" is the bridge deflection only: the displacement of the dock mounting faces
+  on the columns, carried rigidly to the tool working point. Dock and tool compliance belong to PRS-DCK
+  (its R11) and the tool units. (Q2 of v1.0, MCORE-67; scope confirmed in the redesign brief of 2026-12-14.)
+* **R06 scope.** "Per °C" is a uniform soak of the loop by 1 °C. The 40 mm offset of the PRS-OPT face behind the
+  axis (ICD-08 8.6) is included. Gradients are reported for SYS-013.
+* **R07 mass.** "Total mass" is the mass of this unit alone (owner decision 23; v1.0 Q3, MCORE-67). The loaded
+  station (this unit + PRS-CXY, FST, CHK, OPT, DCK and the docked tool) is limited separately to ≤ 35 kg in
+  ICD-01 §1.3, under the 35.1 kg FRM-BAS C4b limit.
+* **R02 load.** "Full load" = the sprung part of this unit plus every sibling payload on the granite, with the
+  heaviest tool docked.
 
 ## Dependencies
 
-| Depends on | What is needed | Needed by |
+| Depends on | What is needed | Status |
 |---|---|---|
-| PRS-CXY (MCORE-23) | stage family, base hole pattern and fixed-body length of the 50 mm and 100 mm stroke variants; stack height | stage base plate design (R08), clear span (R03) |
-| PRS-FST (MCORE-24), PRS-CHK (MCORE-25) | stack heights → wafer plane height above granite; payload masses | clear height setting (R03), isolator load (R02) |
-| PRS-OPT (MCORE-26) | focus-rail mount pattern, microscope mass and centre of gravity, objective diameter | deck-plate pattern + window (R12), frequency (R09) |
-| PRS-DCK (MCORE-27) | dock mounting pattern and position relative to the optical axis; dock + tool mass | tie-plate pattern (R12), stiffness load case (R04) |
-| FRM-BAS (MCORE-46) | deck grid (M6 / 25 mm), deck flatness ≤ 0.3 mm, PRS footprint x 620–1000, y 300–850 | kinematic feet placement (R07) |
-| FRM-ENC (MCORE-47) | precision-zone temperature stability ±0.5 °C | thermal case (R06) |
-| PGM-REQ (MCORE-61) | ICD-01 station feet definition; ICD-02 dock definition; a home for the PRS internal patterns (Q1) | R07, R12 |
+| PRS-CXY ([MCORE-23](https://plane.raybello.com/voltpak/browse/MCORE-23/)) | base-plate pattern on the granite (ICD-08 8.3); stage family, mass and body length | pattern in ICD-08; stage mass and geometry wait on the PBC call (ORD-002) |
+| PRS-FST ([MCORE-24](https://plane.raybello.com/voltpak/browse/MCORE-24/)), PRS-CHK ([MCORE-25](https://plane.raybello.com/voltpak/browse/MCORE-25/)) | stack heights → H_w = 240.0 (ICD-08 8.2); masses 1.43 kg, 0.09 kg; FST envelope Ø170 | published |
+| PRS-OPT ([MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/)) | face position and pattern (ICD-08 8.6), mass 1.25 kg and CG | published (PR #5) |
+| PRS-DCK ([MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/)) | dock bar on the column front faces, bolt positions, Ø64 corridor, mass 0.417 kg | approved 2026-12-14 (PR #28) |
+| FRM-BAS ([MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)) | deck grid, PRS footprint, C4b station limit 35.1 kg, deck height | published |
+| FRM-ENC ([MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/)) | precision-zone ±0.5 °C; enclosure height vs the PRS height (SYS-001) | open (ICD-08 8.9-5) |
+| PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) | ICD-01 loaded-station limit; ICD-08 | ICD-08 exists; ICD-01 limit added with this revision |
 
 ## Interfaces
 
 | Interface | ICD | This unit provides | Counterpart |
 |---|---|---|---|
-| Station ↔ deck | ICD-01 | 3-point kinematic feet (cone / vee / flat) on the PRS footprint, mass ≤ 25 kg, keep-out x 620–1000, y 300–850 | FRM-BAS |
-| Dock ↔ bridge | ICD-02 (dock side owned by PRS-DCK) | dock mounting face on the bridge with M6 pattern, datum = optical axis | PRS-DCK |
-| Microscope ↔ bridge | none yet — proposed ICD-08 (Q1) | focus-rail mounting face and objective window | PRS-OPT |
-| Stage ↔ granite | none yet — proposed ICD-08 (Q1) | stage base plate on granite, pattern centred on the optical axis | PRS-CXY |
-| Utilities | ICD-07 | none (passive unit); cable/vacuum routing clearance only | FRM-BAS, PRS-FST |
+| Station ↔ deck | ICD-01 | 3-point kinematic feet (cone / vee / flat) on the PRS footprint; unit ≤ 30 kg, loaded station ≤ 35 kg | FRM-BAS |
+| Granite ↔ PRS-CXY base plate | ICD-08 8.3 | 4 M6 inserts and 2 pins (round on the axis, diamond at (0, +100)) | PRS-CXY |
+| Bridge ↔ microscope | ICD-08 8.6 | vertical face facing −Y at y = +40.0, ≥ 90 × 120 mm, 4 × M6 on 50 × 80 + 2 × Ø4 H7 | PRS-OPT |
+| Bridge ↔ dock | ICD-08 8.7 (being updated to the PR #28 bar, [MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/)), ICD-02 | 2 × M6 per column front face at x = ±117.7, z = H_w + 18 / + 30; Ø64 corridor above C free | PRS-DCK |
+| Utilities | ICD-07 | none (passive unit); cable and vacuum lines pass between the columns | FRM-BAS, PRS-FST |
 
 ## Open questions
 
-Raised as Plane Intake items on 2026-12-13: Q1 → MCORE-66, Q2 and Q3 → MCORE-67, Q4 → MCORE-68.
+| # | Question | Status |
+|---|---|---|
+| Q1 | Where are the PRS-internal patterns controlled? | **Closed:** ICD-08 (PGM-REQ, [MCORE-66](https://plane.raybello.com/voltpak/browse/MCORE-66/)). |
+| Q2 | R04 scope | **Closed:** bridge deflection only (note above, [MCORE-67](https://plane.raybello.com/voltpak/browse/MCORE-67/)). |
+| Q3 | R07 meaning | **Closed:** unit alone, ≤ 30 kg (owner decision 23); loaded station ≤ 35 kg in ICD-01 ([MCORE-67](https://plane.raybello.com/voltpak/browse/MCORE-67/)). |
+| Q4 | 100 mm-stage body length | **Open, flagged assumption:** span kept at 210 mm; PBC geometry pending the owner's call ([MCORE-68](https://plane.raybello.com/voltpak/browse/MCORE-68/), ORD-002). |
 
-| # | Question | Recommendation | Blocks |
-|---|---|---|---|
-| Q1 | Where are the PRS-internal mechanical patterns (stage base, microscope mount, dock mount) controlled? No ICD covers them. | Add **ICD-08 · Precision station internal interfaces** under PGM-REQ; PRS-MFR drafts it from its design. | R12 freeze |
-| Q2 | Confirm R04 scope: frame-only contribution with dock and tool compliance allocated to their units. | Accept; add dock/tool stiffness rows to PRS-DCK and tool units. | R04 sign-off |
-| Q3 | Confirm R07 "total mass ≤ 25 kg" means this unit's own parts, not the loaded station. | Accept; the loaded station (≈ 32 kg est.) then needs its own ICD-01 mass limit. | R07 sign-off |
-| Q4 | Stage family for PRS-CXY not chosen: fixed-body length of the 100 mm variant is unknown. | Design for ≤ 210 mm body length and clear span 220 mm; re-check when PRS-CXY selects. | R03/R08 confirmation |
+Design-stage questions for the owner are in `../03-review/review.md`.

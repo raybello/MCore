@@ -53,7 +53,7 @@ Grid index notation: **G(i, j)** is the hole at x = 12.5 + 25·i, y = 12.5 + 25�
 
 | Zone | x (mm) | y (mm) | Feet type (§1.4) | Mass budget (kg) | Height above deck (mm) |
 |---|---|---|---|---|---|
-| PRS | 620–1000 | 300–850 | K (kinematic, PRS-MFR-R07) | ≤ 30 (PRS-MFR-R07, owner decision 23) | ≤ 450, TBD-PRS-MFR (bridge + microscope + rail) |
+| PRS | 620–1000 | 300–850 | K (kinematic, PRS-MFR-R07) | PRS-MFR unit ≤ 30 (PRS-MFR-R07, owner decision 23); **loaded station ≤ 35** (PRS-MFR + CXY + FST + CHK + OPT + DCK + docked tool; under the FRM-BAS C4b limit of 35.1; PRS-MFR design rev. B: 34.73) | ≤ 720 (PRS-OPT camera top + cable bend, 719 in PRS-MFR rev. B; bridge plate top ≤ 563) |
 | ARM riser | centre (480, 400) | | R (rigid, ARM-INT-R01) | arm ≈ 4.7 (UNVERIFIED: B601-DM product page) + riser ≤ 0.8 (ADR-0017 cap), TBD-ARM-INT | riser TBD-ARM-INT |
 | WET | 0–330 | 550–850 | P | ≤ 12, TBD-WET-BNC | ≤ 400 inside the sub-enclosure |
 | CTS | 330–620 | 650–850 | P | ≤ 8, TBD-CTS-SPN | ≤ 200 |
@@ -66,9 +66,9 @@ Grid index notation: **G(i, j)** is the hole at x = 12.5 + 25·i, y = 12.5 + 25�
 The mass budgets for WET, CTS, CUR, RCK, WIO and FDR are **allocations proposed here**, not derived. Each
 owner confirms or changes its value in 02-design. The sum must stay inside SYS-024 together with
 the frame, enclosure, arm and under-deck equipment. The cell roll-up is
-`00-program/requirements/calcs/mass_rollup.md` (144.9–161.7 kg vs 170 kg since ADR-0017; gap G-19 closed) and the
+`00-program/requirements/calcs/mass_rollup.md` (148.7–163.9 kg vs 170 kg with PRS-MFR design rev. B; 144.9–161.7 kg at ADR-0017; gap G-19 closed) and the
 reduction study behind the 170 kg cap is `00-program/requirements/calcs/mass_reduction_study.md`. These budgets carry
-40 kg of the roll-up and the margin is 8.3 kg, so a station that exceeds its budget needs a PGM-REQ change. The heights are also proposals; they keep station tops
+40 kg of the roll-up and the margin is 6.1 kg (8.3 kg at ADR-0017), so a station that exceeds its budget needs a PGM-REQ change. The heights are also proposals; they keep station tops
 under the arm's free-space level. The heights depend on ARM-INT-R02 (≥ 20 mm link clearance) and on the
 taught corridors, TBD-ARM-INT.
 
@@ -95,8 +95,8 @@ DR-02 requires an exactly constrained station ↔ deck interface. SYS-021 allows
 * **Swap time:** unplug 1 power/data connector and 1 utility block (ICD-07), remove ≤ 4 bolts, lift. Target ≤ 30 min including re-verification of the hand-off pose (SYS-021).
 
 **Type K — kinematic (PRS, PRS-MFR-R07):** 3 balls under the granite carrier on a cone, a vee and a flat.
-The three deck pucks are each fixed by one M6 into the grid, and gravity preloads the 25 kg station.
-Ball size and puck positions are TBD-PRS-MFR. The positions must be symmetric about the optical axis
+The three deck pucks are each fixed by one M6 into the grid, and gravity preloads the ≈ 35 kg loaded station.
+Balls Ø12.7 mm; pucks at (−130, −120) cone, (+130, −120) vee, (0, +140) flat from the optical axis (PRS-MFR design rev. B). The positions must be symmetric about the optical axis
 (PRS-MFR-R06). Lateral retention against a bump is 3 × M6 hold-down bolts through oversized holes with
 spring washers. They must not over-constrain the coupling. The spring rate is TBD-PRS-MFR.
 
@@ -134,5 +134,6 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §1.3 PRS row: loaded station ≤ 35 kg (under FRM-BAS C4b 35.1), height ≤ 720 mm for the raised bridge; roll-up figures; type K preload and puck positions (PRS-MFR design rev. B) | agent:claude-prs-mfr ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) |
 | 2026-12-14 | §1.3 cell total 130 → 170 kg (SYS-024, owner decision 34, ADR-0017); arm riser cap 0.8 kg | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-13 | First full draft from plan.md 3.1, 5.2, 6.1.1, 7.1.1 | agent:claude-pgm-req (MCORE-61) |

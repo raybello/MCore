@@ -16,4 +16,5 @@ depends_on:
 fab_routes:
 - mill-carvera
 - sendcutsend
+- jlcpcb
 - cots

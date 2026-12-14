@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""PRS-MFR-R04 / R09: bridge stiffness and natural frequencies by 3D frame FEA.
+"""PRS-MFR-R04 / R09: bridge stiffness and natural frequencies by 3D frame FEA (design rev. B, plan v1.2).
 
 Model: Euler-Bernoulli 3D beam elements (12 dof), consistent mass, numpy only.
-  * 2 columns (25.4 x 101.6 bar) from the foot joint to the top.
-  * Twin beam plates (12.7 x 63.5) front and back, rigidly joined to the columns (bolted, preloaded
-    friction joint: slip moment >> applied loads, see design.md 4.4).
-  * Deck + tie plates modelled as 3 cross members (each a 40 mm strip of the two plates acting as flanges).
-  * Column base: 6-dof spring to ground from the foot-angle joint estimate (K_BOLT, angle-leg bending).
-  * Microscope and dock+tool as rigid point masses; tool working point rigidly linked to the bridge centre.
-Load case R04: 0.5 N vertical at the tool working point (plus a 0.5 N lateral case for information).
-Granite bending between bridge feet and stage base is added analytically.
+  * 2 columns (COL_X x COL_Y 6061) standing on the granite; column base = 6-dof spring (end-face contact
+    + foot angles + granite bolts), see base_springs().
+  * Bridge plate behind the axis (25.4 x 150 6061, back pockets), beam elements along X; bolted to the column
+    back faces by 2 bolt rows per column, each row a two-node joint spring (friction shear + face contact).
+  * Microscope (PRS-OPT 1.25 kg, CG 45 mm in front of the face) rigid to the plate centre.
+  * Dock + heaviest tool (PRS-DCK 0.417 + 0.25 kg) lumped half on each column front face at the dock bolts:
+    the dock bar is NOT counted as a tie between the columns (conservative for f1).
+Load case R04 (scope: bridge deflection only, task brief / MCORE-67): 0.5 N vertical at the tool working point,
+carried by a rigid dock bar to the two column front faces; the tip moves with those faces (rigid-body lever).
 Self-check: simply supported beam and cantilever frequency against closed form (asserts).
 
 Run:  python3 bridge_fea.py            (writes bridge_fea_results.md next to this file)
@@ -98,6 +99,7 @@ class Frame:
         self.elems = []
         self.springs = []   # (node, 6-vector of stiffness to ground)
         self.masses = []    # (node, m, Ixx, Iyy, Izz)
+        self.springs2 = []  # (node a, node b, 6-vector): two-node joint spring in global axes
 
     def node(self, x, y, z):
         self.nodes.append(np.array([x, y, z], float))
@@ -124,6 +126,10 @@ class Frame:
             Mm[np.ix_(idx, idx)] += me
         for (nd, kv) in self.springs:
             K[6 * nd:6 * nd + 6, 6 * nd:6 * nd + 6] += np.diag(kv)
+        for (a, b, kv) in self.springs2:
+            kd = np.diag(kv)
+            ia, ib = slice(6 * a, 6 * a + 6), slice(6 * b, 6 * b + 6)
+            K[ia, ia] += kd; K[ib, ib] += kd; K[ia, ib] -= kd; K[ib, ia] -= kd
         for (nd, m, ixx, iyy, izz) in self.masses:
             Mm[6 * nd:6 * nd + 6, 6 * nd:6 * nd + 6] += np.diag([m, m, m, ixx, iyy, izz])
         return K, Mm
@@ -182,137 +188,242 @@ def self_check():
 
 
 # ---------------------------------------------------------------- base joint springs
-def base_springs(scale=1.0):
-    """Column-base 6-dof spring from the two foot angles (front + back). See design.md 4.4."""
-    kb = P.K_BOLT
+def base_springs(col_x=P.COL_X, scale=1.0):
+    """Column-base 6-dof spring to the granite (design.md 2.3).
+
+    The milled column end face bears on the granite, clamped by the front and back foot angles (4 granite M6).
+    Rocking = end-face contact (K_CONTACT x second moment of the end face) + granite bolts; translations =
+    friction (8 bolts); twist taken at 10 % of the bolt-shear value.  `scale` multiplies everything."""
+    kc, kb = P.K_CONTACT, P.K_BOLT
+    b, d = col_x * M, P.COL_Y * M                      # end face: b along X, d along Y
+    kz = kc * b * d + 4 * kb
+    # fore-aft rocking (about X): contact + the two angles (leg bending in series with their bolts, as v1.0)
     t, w = P.ANG_T * M, P.ANG_L * M
-    a = (P.FOOT_BOLT_Y - (P.COL_Y / 2 + P.ANG_T)) * M          # heel-to-bolt lever of horizontal leg
+    a = (P.FOOT_BOLT_Y - (P.COL_Y / 2 + P.ANG_T)) * M
     k_leg = 3 * P.AL_E * (w * t**3 / 12) / a**3
-    k_ang = 1 / (1 / k_leg + 1 / (2 * kb))                      # leg bending in series with 2 bolts
+    k_ang = 1 / (1 / k_leg + 1 / (2 * kb))
     arm = (P.COL_Y / 2 + P.ANG_T / 2) * M
-    k_rx = 2 * k_ang * arm**2                                   # fore-aft rocking (about X)
-    k_ry = 2 * 2 * kb * (P.FOOT_BOLT_DX * M) ** 2               # side rocking (about Y): 4 bolts at +/-dx
-    k_t = 4 * kb                                                # translations: 4 bolts, friction/shear
-    k_rz = 2 * 2 * kb * (P.FOOT_BOLT_Y * M) ** 2 * 0 + 1e5      # twist: taken low, 1e5 N m/rad
-    return np.array([2 * k_t, 2 * k_t, k_t, k_rx, k_ry, k_rz]) * scale, dict(
-        k_leg=k_leg, k_ang=k_ang, k_rx=k_rx, k_ry=k_ry)
+    k_rx = kc * b * d**3 / 12 + 2 * k_ang * arm**2
+    # side rocking (about Y): contact + 4 granite bolts at +/- FOOT_BOLT_DX
+    k_ry = kc * d * b**3 / 12 + 4 * kb * (P.FOOT_BOLT_DX * M) ** 2
+    k_t = 8 * kb
+    k_rz = 0.1 * 8 * kb * (P.FOOT_BOLT_Y * M) ** 2
+    kv = np.array([k_t, k_t, kz, k_rx, k_ry, k_rz]) * scale
+    return kv, dict(kz=kz, k_rx=k_rx, k_ry=k_ry, k_rz=k_rz)
+
+
+def column_section(col_x, z_mm):
+    """Column section (m units) at height z: local y = global X (width col_x), local z = global Y (depth).
+    Between the pockets' z limits the front and/or back face has a w x d pocket centred in X."""
+    b, h = col_x * M, P.COL_Y * M
+    A, Iy, Iz, J = rect_section(b, h)
+    pk = P.COL_POCKET
+    w, d = pk["w"] * M, pk["d"] * M
+    n = sum(lo < z_mm < hi for lo, hi in (pk["front"], pk["back"]))
+    if n:
+        A -= n * w * d
+        Iz -= n * d * w**3 / 12                                   # bending in X (about the column's Y axis)
+        Iy -= n * (w * d**3 / 12 + w * d * (h / 2 - d / 2) ** 2)  # bending in Y
+        J = rect_section(b - w, h)[3] + rect_section(w, h - n * d)[3]
+    return A, Iy, Iz, J
+
+
+def plate_section(x_mid):
+    """Bridge plate section as a beam along X at station x (m units). Local y = global Y (thickness),
+    local z = global Z (height).  End flanges (|x| > span/2) are 14.6 thick; pocket zone removes 12.7 x 110."""
+    H = P.BP_H * M
+    half = P.CLEAR_SPAN / 2
+    if abs(x_mid) * 1e3 > half:
+        T = P.BP_FLANGE_T * M
+        A, Iy, Iz, J = rect_section(T, H)
+        return A, Iy, Iz, J
+    T = P.BP_T * M
+    A, Iy, Iz, J = rect_section(T, H)
+    pk = P.BP_POCKET
+    in_pocket = any(abs(abs(x_mid) * 1e3 - abs(xc)) < pk["w"] / 2 for xc in pk["xs"])
+    if in_pocket:
+        d, hp = pk["d"] * M, pk["h"] * M
+        A -= d * hp
+        Iz_rem = hp * d**3 / 12 + d * hp * ((T - d) / 2) ** 2      # bending in Y (local z axis = Z, so Iz)
+        Iy -= d * hp**3 / 12
+        Iz -= Iz_rem
+        J = rect_section(T - d, H)[3] + 2 * rect_section(d, (H - hp) / 2)[3]
+    return A, Iy, Iz, J
 
 
 # ---------------------------------------------------------------- bridge model
-def build(clear_h, base_scale=1.0, payload=True, box_eff=1.0):
+def build(clear_h, col_x=P.COL_X, base_scale=1.0, joint_scale=1.0):
     f = Frame()
     E, G, rho = P.AL_E, P.AL_G, P.AL_RHO * 1e9
-    cx = P.COL_CX * M
-    z_tie_bot = clear_h * M
-    z_beam = z_tie_bot + P.PLATE_T * M + P.BEAM_H / 2 * M      # beam-plate centroid
-    z_deck = z_tie_bot + (P.PLATE_T + P.BEAM_H + P.PLATE_T / 2) * M
-    z_tie = z_tie_bot + P.PLATE_T / 2 * M
-    col = rect_section(P.COL_X * M, P.COL_Y * M)   # vertical column, ref Y: local y = global X, local z = global Y
-    nodes = {}
-    for side in (-1, 1):
-        base = f.node(side * cx, 0, P.COL_GAP * M)
-        joint = f.node(side * cx, 0, z_beam)
-        top = f.node(side * cx, 0, P.COL_Z * M + P.COL_GAP * M)
-        f.beam(base, joint, E, G, rho, *col, ref=(0, 1, 0))
-        f.beam(joint, top, E, G, rho, *col, ref=(0, 1, 0))
-        kv, info = base_springs(base_scale)
-        f.springs.append((base, kv))
-        nodes[("base", side)] = base
-        nodes[("joint", side)] = joint
-    # Beam = closed box: twin web plates + full-length deck (top) and tie (bottom) flange plates,
-    # bolted (design.md 4.4).  `box_eff` knocks down the bolted-box properties for sensitivity.
-    ow, oh = P.PLATE_Y * M, (P.BEAM_H + 2 * P.PLATE_T) * M
-    iw, ih = (P.PLATE_Y - 2 * P.BEAM_T) * M, P.BEAM_H * M
-    t = P.PLATE_T * M
-    def box(window):
-        fw = ow - (P.WINDOW_D * M if window else 0)          # flange width left beside the window
-        A = 2 * P.BEAM_T * M * ih + 2 * fw * t
-        Iy = 2 * (P.BEAM_T * M * ih**3 / 12) + 2 * (fw * t**3 / 12 + fw * t * ((oh - t) / 2) ** 2)
-        Iz = 2 * (ih * (P.BEAM_T * M) ** 3 / 12 + ih * P.BEAM_T * M * ((ow - P.BEAM_T * M) / 2) ** 2) + 2 * t * fw**3 / 12
-        Am = (ow - P.BEAM_T * M) * (oh - t)
-        per = 2 * ((ow - P.BEAM_T * M) / t * t + (oh - t))
-        J = 4 * Am**2 * t / per
-        if window:
-            J *= 0.5            # window cuts both flanges: take half the closed-section torsion constant
-        return A * box_eff, Iy * box_eff, Iz * box_eff, J * box_eff
-    xs = [-cx, -0.09, -0.03, 0.0, 0.03, 0.09, cx]
-    row = [nodes[("joint", -1)]] + [f.node(x, 0, z_beam) for x in xs[1:-1]] + [nodes[("joint", 1)]]
-    for i, (a, b) in enumerate(zip(row, row[1:])):
-        A_, Iy_, Iz_, J_ = box(window=abs(xs[i] + xs[i + 1]) / 2 < 0.031)
-        rho_eff = rho * (2 * P.BEAM_T * ih * M + 2 * ow * t) / A_   # real material mass
-        f.beam(a, b, E, G, rho_eff, A_, Iy_, Iz_, J_, ref=(0, 0, 1))
-    centre = row[3]
-    plate_mass = 0.0
-    tip = f.node(0, 0, z_tie_bot - P.TIP_BELOW_TIE * M)
-    f.rigid(centre, tip)
-    if payload:
-        mic = f.node(0, 0, z_deck + (P.PLATE_T / 2 + P.MICRO_CG_ABOVE_DECK) * M)
-        f.rigid(centre, mic)
-        m = P.M_MICROSCOPE
-        f.masses.append((mic, m, m * 0.06**2 / 6, m * 0.06**2 / 6, m * 0.06**2 / 6))
-        dock = f.node(0, P.DOCK_OFFSET_Y * M, z_tie - 0.03)
-        f.rigid(centre, dock)
-        m = P.M_DOCK_TOOL
-        f.masses.append((dock, m, m * 0.04**2 / 6, m * 0.04**2 / 6, m * 0.04**2 / 6))
-    return f, tip, info, dict(z_beam=z_beam, plate_mass=plate_mass)
+    cx = (P.CLEAR_SPAN / 2 + col_x / 2) * M
+    zd = sum(P.DOCK_BOLT_Z) / 2 * M
+    zc = (clear_h + P.BP_H / 2) * M
+    yb = (P.OPT_FACE_Y + P.BP_T / 2) * M                       # plate centroid line (pad)
+    yface = P.COL_BACK_Y * M
+    zr = [(clear_h + r) * M for r in P.BP_ROWS]
+    nd = {}
+    pk = P.COL_POCKET
+    edges = {pk["front"][0] * M, pk["front"][1] * M, pk["back"][1] * M}
+    for s in (-1, 1):
+        zs = sorted({0.0, 0.18, zd, *zr, P.COL_Z * M} | edges)
+        ns = [f.node(s * cx, 0, z) for z in zs]
+        for a, b in zip(ns, ns[1:]):
+            zm = (f.nodes[a][2] + f.nodes[b][2]) / 2 / M
+            f.beam(a, b, E, G, rho, *column_section(col_x, zm), ref=(0, 1, 0))
+        kv, info = base_springs(col_x, base_scale)
+        f.springs.append((ns[0], kv))
+        nd[("dock", s)] = ns[zs.index(zd)]
+        for i, z in enumerate(zr):
+            nd[(f"r{i}", s)] = ns[zs.index(z)]
+    # plate beam along X
+    xs = [-cx, -0.105, -0.07, -0.035, 0.0, 0.035, 0.07, 0.105, cx]
+    row = [f.node(x, yb, zc) for x in xs]
+    for a, b in zip(row, row[1:]):
+        xm = (f.nodes[a][0] + f.nodes[b][0]) / 2
+        A, Iy, Iz, J = plate_section(xm)
+        f.beam(a, b, E, G, rho, A, Iy, Iz, J, ref=(0, 0, 1))
+    # bolted joints: 2 rows per column, each a two-node spring at the back face
+    kr = P.K_PLATE_ROW * joint_scale
+    k_face = 1e9 * joint_scale                                # contact normal to the face (Y)
+    kv_row = [kr, k_face, kr, 1e6 * joint_scale, 2 * P.K_BOLT * (P.BP_BOLT_DX * M) ** 2 * joint_scale,
+              1e6 * joint_scale]
+    for s, pend in ((-1, row[0]), (1, row[-1])):
+        for i, z in enumerate(zr):
+            key = f"r{i}"
+            fc = f.node(s * cx, yface, z); f.rigid(nd[(key, s)], fc)
+            fp = f.node(s * cx, yface, z); f.rigid(pend, fp)
+            f.springs2.append((fc, fp, kv_row))
+    centre = row[4]
+    mic = f.node(P.MICRO_CG[0] * M, P.MICRO_CG[1] * M, P.MICRO_CG[2] * M)
+    f.rigid(centre, mic)
+    m = P.M_MICROSCOPE
+    f.masses.append((mic, m, m * 0.30**2 / 12, m * 0.30**2 / 12, m * 0.08**2 / 12))   # tall tube train (UNVERIFIED)
+    dock_nodes = []
+    for s in (-1, 1):
+        dn = f.node(s * P.DOCK_BOLT_X * M, P.COL_FRONT_Y * M, zd)
+        f.rigid(nd[("dock", s)], dn)
+        m = (P.M_DOCK + P.M_TOOL) / 2
+        f.masses.append((dn, m, 1e-5, 1e-5, 1e-5))
+        dock_nodes.append(dn)
+    return f, dock_nodes, mic, centre
 
 
-def granite_bending():
-    """Granite as a simply supported beam between the bridge feet, stage reaction at centre (conservative:
-    real plate is 300 wide and the load spreads over the stage base)."""
-    L = 2 * P.COL_CX * M
+def tip_response(f, dock_nodes, F):
+    """0.5 N at the tool working point (0, 0, H_w), split equally on the two dock-bar ends (rigid bar)."""
+    tip = np.array([0.0, 0.0, P.H_W * M])
+    F = np.asarray(F, float) / 2
+    loads = []
+    for dn in dock_nodes:
+        r = tip - f.nodes[dn]
+        loads.append((dn, np.r_[F, np.cross(r, F)]))
+    u = f.static(loads)
+    disp = []
+    for dn in dock_nodes:
+        r = tip - f.nodes[dn]
+        ut, th = u[6 * dn:6 * dn + 3], u[6 * dn + 3:6 * dn + 6]
+        disp.append(ut + np.cross(th, r))
+    return np.mean(disp, axis=0)
+
+
+def mode_label(f, phi_full_vec, mic):
+    v = phi_full_vec[6 * mic:6 * mic + 3]
+    return "XYZ"[int(np.argmax(np.abs(v)))] + " at microscope"
+
+
+def modes_full(f, count=4):
+    """modes() returns shapes on the reduced dofs; recompute a full-length vector for labelling."""
+    K, Mm = f.assemble()
+    n = K.shape[0]
+    clamped = np.zeros(n, bool)
+    for (nd_, kv) in f.springs:
+        clamped[6 * nd_:6 * nd_ + 6] |= np.asarray(kv) >= 1e14
+    massless = np.abs(Mm).sum(axis=1) < 1e-12
+    s = np.where(~clamped & massless)[0]
+    m = np.where(~clamped & ~massless)[0]
+    fr, ph = f.modes(count)
+    full = np.zeros((n, count))
+    full[m] = ph
+    full[s] = -np.linalg.solve(K[np.ix_(s, s)], K[np.ix_(s, m)] @ ph)
+    return fr, full
+
+
+def granite_bending(col_x=P.COL_X):
+    """Information only (outside the R04 scope): granite as a simply supported beam between the columns,
+    0.5 N reaction at the centre."""
+    L = 2 * (P.CLEAR_SPAN / 2 + col_x / 2) * M
     b, h = P.GRANITE["y"] * M, P.GRANITE["z"] * M
-    I = b * h**3 / 12
-    return 0.5 * L**3 / (48 * P.GR_E * I)
+    return 0.5 * L**3 / (48 * P.GR_E * b * h**3 / 12)
 
 
-CASES = ((1.0, 1.0, "nominal"), (0.1, 1.0, "foot joint 0.1×"), (1.0, 0.5, "bolted box 0.5×"))
+CASES = ((1.0, 1.0, "nominal"), (0.1, 1.0, "foot joint 0.1×"), (1.0, 0.1, "plate joint 0.1×"))
+SECTIONS = (1.0 * 25.4, 1.5 * 25.4, 1.75 * 25.4)
 
 
 def main():
     assert self_check()
-    out = ["# Bridge frame FEA results (generated by bridge_fea.py — do not edit)", ""]
-    out.append("Self-check: simply supported beam and cantilever frequency match closed form (< 0.5 %).")
-    out.append("")
+    out = ["# Bridge frame FEA results (generated by bridge_fea.py — do not edit)", "",
+           "Design rev. B (plan v1.2). Self-check: simply supported beam and cantilever frequency match closed form "
+           "(< 0.5 %).", ""]
     kv, info = base_springs()
-    out.append(f"Base joint estimate per column: k_leg = {info['k_leg']:.3g} N/m, "
-               f"k_rx (fore-aft rocking) = {info['k_rx']:.3g} N·m/rad, k_ry (side rocking) = {info['k_ry']:.3g} N·m/rad")
-    out.append("")
+    out.append(f"Column base spring (per column, {P.COL_X:.1f} mm column): k_z = {info['kz']:.3g} N/m, "
+               f"k_rx (fore-aft rocking) = {info['k_rx']:.3g} N·m/rad, k_ry (side rocking) = {info['k_ry']:.3g} N·m/rad, "
+               f"k_rz = {info['k_rz']:.3g} N·m/rad.")
+    out += ["", "## 1. Column section study (R09 f1, nominal joints)", "",
+            "Plate joint stiffness per row is the chosen-design value in every row. Why the 1 × 4 in bar of v1.0 is not kept: at the raised height the first mode is the portal swaying in X "
+            "on the weak axis of the columns.", "",
+            "| Column X × Y (mm) | f1 at 260 | f1 at 310 | f1 at 310, foot joint 0.1× |", "|---|---|---|---|"]
+    for cxw in SECTIONS:
+        r = []
+        for h, bs in ((260.0, 1.0), (310.0, 1.0), (310.0, 0.1)):
+            fm, *_ = build(h, cxw, bs)
+            r.append(fm.modes(1)[0][0])
+        out.append(f"| {cxw:.2f} × {P.COL_Y:.1f} | {r[0]:.0f} | {r[1]:.0f} | {r[2]:.0f} |")
+    out += ["", f"Chosen: **{P.COL_X:.2f} × {P.COL_Y:.1f}** (1.75 × 4 in 6061, front/back lightening pockets), the widest "
+            "section whose outer face stays on the granite (149.45 ≤ 152.4). Wider is not possible; f1 is then set by the "
+            "base contact and the plate joint (section 3). Rows of this table use the same pocket, joint and payload model.", ""]
+
     gb = granite_bending()
-    out.append("## R04 static: 0.5 N at the tool working point")
-    out.append("")
-    out.append("| Clear height (mm) | Case | Vertical tip δ, bridge (µm) | + granite (µm) | Lateral δ for 0.5 N in X (µm) | in Y (µm) | R04 ≤ 0.2 µm |")
-    out.append("|---|---|---|---|---|---|---|")
+    out += ["## 2. R04 static: 0.5 N at the tool working point (bridge deflection only)", "",
+            "| Clear height (mm) | Case | Vertical tip δ (µm) | Lateral δ, 0.5 N in X (µm) | in Y (µm) | R04 ≤ 0.2 µm |",
+            "|---|---|---|---|---|---|"]
     worst = 0.0
     for h in P.CLEAR_HEIGHTS:
-        for scale, eff, label in CASES:
-            f, tip, _, _ = build(h, scale, box_eff=eff)
-            uz = f.static([(tip, [0, 0, -0.5, 0, 0, 0])])[6 * tip + 2]
-            ux = f.static([(tip, [0.5, 0, 0, 0, 0, 0])])[6 * tip + 0]
-            uy = f.static([(tip, [0, 0.5, 0, 0, 0, 0])])[6 * tip + 1]
-            tot = abs(uz) + gb
-            worst = max(worst, tot)
-            out.append(f"| {h:.1f} | {label} | {abs(uz)*1e6:.4f} | {tot*1e6:.4f} | {abs(ux)*1e6:.4f} | {abs(uy)*1e6:.4f} | {'PASS' if tot <= 0.2e-6 else 'FAIL'} |")
-    out.append("")
-    out.append(f"Granite bending term (SS beam, L = {2*P.COL_CX:.1f} mm, E = {P.GR_E/1e9:.0f} GPa): {gb*1e6:.5f} µm.")
-    out.append(f"**Worst vertical tip deflection: {worst*1e6:.4f} µm vs 0.2 µm → margin × {0.2e-6/worst:.0f}.**")
-    out.append("")
-    out.append("## R09 modal: first 4 natural frequencies (Hz), with payload")
-    out.append("")
-    out.append("| Clear height (mm) | Case | f1 | f2 | f3 | f4 | R09 f1 ≥ 200 Hz |")
-    out.append("|---|---|---|---|---|---|---|")
-    fmin = 1e9
+        for bs, js, label in CASES:
+            fm, dn, *_ = build(h, P.COL_X, bs, js)
+            uz = abs(tip_response(fm, dn, [0, 0, -0.5])[2])
+            ux = abs(tip_response(fm, dn, [0.5, 0, 0])[0])
+            uy = abs(tip_response(fm, dn, [0, 0.5, 0])[1])
+            worst = max(worst, uz)
+            out.append(f"| {h:.1f} | {label} | {uz*1e6:.4f} | {ux*1e6:.4f} | {uy*1e6:.4f} | "
+                       f"{'PASS' if uz <= 0.2e-6 else 'FAIL'} |")
+    out += ["", f"**Worst vertical tip deflection (bridge): {worst*1e6:.4f} µm vs 0.2 µm → margin × {0.2e-6/worst:.0f}.** "
+            f"For information (outside the R04 scope): granite bending between the columns adds {gb*1e6:.5f} µm.", ""]
+
+    out += ["## 3. R09 modal: first 4 natural frequencies (Hz), with payload", "",
+            "| Clear height (mm) | Case | f1 | f2 | f3 | f4 | f1 mode | R09 f1 ≥ 200 Hz |", "|---|---|---|---|---|---|---|---|"]
+    fmin, fmin_case = 1e9, {}
     for h in P.CLEAR_HEIGHTS:
-        for scale, eff, label in CASES:
-            f, _, _, _ = build(h, scale, box_eff=eff)
-            fr, phi = f.modes(4)
-            if scale == 1.0 and eff == 1.0:
+        for bs, js, label in CASES:
+            fm, dn, mic, _ = build(h, P.COL_X, bs, js)
+            fr, full = modes_full(fm, 4)
+            fmin_case[label] = min(fmin_case.get(label, 1e9), fr[0])
+            if label == "nominal":
                 fmin = min(fmin, fr[0])
             out.append(f"| {h:.1f} | {label} | " + " | ".join(f"{x:.0f}" for x in fr) +
-                       f" | {'PASS' if fr[0] >= 200 else 'FAIL'} |")
-    out.append("")
-    out.append(f"**Lowest f1 with nominal joints: {fmin:.0f} Hz.** The 'foot joint 0.1×' and 'bolted box 0.5×' rows "
-               "show sensitivity to the unverified joint stiffnesses; the tap test in 05-verification measures the real value.")
+                       f" | {mode_label(fm, full[:, 0], mic)} | {'PASS' if fr[0] >= 200 else 'FAIL'} |")
+    out += ["", f"**Lowest f1 with nominal joints: {fmin:.0f} Hz (R09 ≥ 200 Hz).** Lowest f1 with the foot joint at 0.1×: "
+            f"{fmin_case['foot joint 0.1×']:.0f} Hz; with the plate joint at 0.1×: {fmin_case['plate joint 0.1×']:.0f} Hz. "
+            "The joint rows show sensitivity to the unverified joint stiffnesses; the tap test in 05-verification measures "
+            "the real value, and the fallback (inboard foot brackets) is in design.md § 9.", ""]
+    fb = []
+    for h in (P.CLEAR_HEIGHTS[0], P.CLEAR_HEIGHTS[-1]):
+        fm, *_ = build(h, P.COL_X, 3.0, 1.0)
+        fb.append(fm.modes(1)[0][0])
+    out += ["## 4. Fallback estimate: inboard foot brackets (design.md § 9)", "",
+            "A milled bracket on the inner face of each column, bolted to two more granite inserts at |x| ≈ 95, widens the "
+            "rocking base in X from 44.45 mm to ≈ 57 mm and adds a bolt pair; modelled here as the column base spring × 3 "
+            f"(estimate). f1 = {fb[0]:.0f} Hz at 260 and {fb[1]:.0f} Hz at 310. Built only if the tap test fails (task brief: "
+            "ADR only then).", ""]
     path = Path(__file__).with_name("bridge_fea_results.md")
     path.write_text("\n".join(out) + "\n")
     print("\n".join(out))

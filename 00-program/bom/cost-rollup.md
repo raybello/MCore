@@ -17,7 +17,7 @@
 
 | Measure | Value | Against |
 |---|---|---|
-| Priced long-lead total (quantities as ordered, incl. 2 spare stages, 10 bare wafers and the batch 2 oxide + Cr/Au services on 9 of them) | **$11,103** + 5 unpriced lines | — |
+| Priced long-lead total (quantities as ordered, incl. 2 spare stages, 10 bare wafers and the batch 2 oxide + Cr/Au services on 9 of them) | **$11,103** + 6 unpriced lines (LL-21 PRS-MFR columns added 2026-12-14, quotes pending) | — |
 | Projected one-cell BOM, SYS-022 basis | **$9,850 – $13,078** (v0.2: $9,787 – $12,787) | target $12,000: **at risk** (the upper bound exceeds it by $1,078); stretch $9,000: **not reachable** with current choices |
 | Utilities line (compressor off the cell, ADR-0017) | **$363 – $891** (was $300 – $600 with the compressor) | itemised in section 3a; +$63 low, +$291 high |
 | Projected program consumables | **≈ $4,274** | section 9 $1,200–$2,500: **over by $1,800–$3,100**, mostly the batch 2 services; excludes the later wafer purchases (about 28 coated wafers, and more bare wafers for scribe trials, below) |
@@ -57,6 +57,7 @@ coated wafers); much of the difference from $8,500 is deferred, not saved.
 | LL-05 | USB3 global-shutter mono camera IMX250 5 MP 3.45 µm (Basler a2A2448-75umBAS, owner 2026-12-13) | 1 | 669.00 | 669.00 | LISTING | ORD-005 |
 | LL-06 | Coaxial in-line illuminator + 590 nm LED + CC driver | 1 | 700.00 | 700.00 | ALLOWANCE | ORD-004 |
 | LL-07 | Granite surface plate 12x12x2 in grade A black | 1 | 400.00 | 400.00 | ALLOWANCE | ORD-006 |
+| LL-21 | Bridge column 6061 44.45 × 101.6 × 440 machined (PRS-MFR MFR-101; JLCPCB CNC or SendCutSend, decision 22) | 2 | TBD | TBD | TBD | quotes on the owner action track |
 | LL-08a | 4-inch Si bare (stonylab, N-type <100> SSP), 10 bought: 9 → batch 2 substrates, 1 kept bare for scribe trials; CAD 45.99 each | 10 | 32.00 | 320.00 | LISTING | owner purchase 2026-12-13 |
 | LL-08b | Batch 2 services on 9 LL-08a wafers: 0.5–1 µm thermal SiO₂ (oxidation service) + 10 nm Cr + 200 nm Au | 9 | 308.89 | 2,780.01 | ALLOWANCE | ORD-007 |
 | LL-09 | MT6835 encoder module with magnet | 8 | 21.00 | 168.00 | ALLOWANCE | ORD-008 |
