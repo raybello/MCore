@@ -63,3 +63,14 @@ hotplate** once the spin coater sits at x ≥ 510 mm, which it must to keep the 
   section 9 band for "Coat + wet + cure".
 * Risk: the plate becomes a shared resource in the cell schedule; SW-ORC schedules soft bakes and cures on one plate
   and runs the clean step (CUR-HOT-R09).
+
+## Amendment note (2026-12-14, CUR-HOT design review, Project Manager under owner delegation)
+Not a new decision; corrects the numbers of H3 and H5. H3 left out that a cured wafer may only be picked at ≤ 60 °C
+(CUR-HOT-R04, ICD-03): cure end → plate ready for the next soft bake is purge 2 + cool to 58 °C 5.7 + heat to 115 °C
+and settle 3.7 = **11.4 min**, not 6.6 min; soft bake → cure is 2.9 min (H4 said 1.8). In a single-wafer TV-1 flow
+the one plate adds **2.0 min** (the R09 purge, 0.4 % of SYS-010's 8 h), not 0; the pipelined worst case is 11.4 min
+(2.4 %), not 8.4 min (1.8 %). SW-ORC soft-bakes wafer N+1 before it cures wafer N, so the changeover on the critical
+path is 2.9 min (CUR-HOT design review Q4). The cost saving of H6 stands; the CUR-HOT design costs ≈ $496 in bought
+and sheet parts (jet cooling, double-wall housing, lid actuator were not in H6), rolled up in `00-program/bom/cost-rollup.md`.
+Source: `stations/cure-station/units/cure-hotplate/02-design/calcs/cur_thermal.py` T6, T10
+([MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/) (CUR-HOT), PR #53).

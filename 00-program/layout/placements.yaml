@@ -158,9 +158,10 @@ units:
 
   # ---------------- Cure ----------------
   CUR-HOT:
+    position: [140, 458, 186.18]       # local origin = wafer centre at the deck top (CUR-HOT design 3, MCORE-42); paddle heading 135 deg
     group: CUR
-    status: "no CAD; the cell's one hotplate, soft bake + cure (ADR-0021); 150 x 150 plate (CUR-HOT-R01) centred on the ARM-INT hand-off (110, 470); its corner x 155-185, y 395-435 lies in the rack zone where no cradle sits (ICD-01 1.3, open item 01-6)"
-    envelope: {min: [35, 395, 186.18], max: [185, 545, 306.18]}
+    status: "CAD (CUR-HOT design, MCORE-42): one hotplate, soft bake + cure (ADR-0021), lid closed; lid opens 85 deg about its -X edge to z 328 above the deck. Needs the RCK corner x < 260, y > 338 and rack slots 4/5 moved (CUR-HOT design Q1)"
+    envelope: {min: [45, 338, 186.18], max: [230, 548, 359.18]}
 
   # ---------------- Feeder ----------------
   FDR-TAP:

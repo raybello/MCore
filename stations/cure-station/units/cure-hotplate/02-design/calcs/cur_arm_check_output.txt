@@ -1,0 +1,132 @@
+CUR-HOT hand-off check with the ARM-INT pose study (CUR bodies from cur_params.py)
+  wafer centre at bench (140, 458); housing x 50-230, y 368-548; approach A = 30 mm; retreat 90 mm along +X at Z_s - 3, then lift
+  RCK box without the corner x < 260, y > 338; rack slot 5 moved (245.0, 385.0) -> (275.0, 225.0), slot 4 (325.0, 225.0) -> (355.0, 225.0)
+  body (design) RCK rack                 x  155.0- 395.0  y  185.0- 338.0  z   0.0-120.0
+  body (design) RCK rack (behind CUR)    x  260.0- 395.0  y  338.0- 435.0  z   0.0-120.0
+  body (design) CUR housing              x   50.0- 230.0  y  368.0- 548.0  z   0.0-148.0
+  body (design) CUR plate+guides         x   65.0- 215.0  y  383.0- 533.0  z 148.0-162.4
+  body (design) CUR actuator             x   45.0-  95.0  y  338.0- 368.0  z 128.0-173.0
+  body (lid open) CUR lid open             x   44.0-  71.9  y  378.0- 538.0  z 148.0-317.2
+
+C  CUR hand-off along the whole path (worst point over approach, release, retreat, lift), lid open
+    Z_s     hd  score       worst point
+    105  125.0  -2.30 FAIL  retreat 90 mm: jm  19.8, own  143.1, other  -26.0 (RCK rack), wall   41.4, smin 0.210
+    105  130.0  -2.30 FAIL  retreat 90 mm: jm  17.8, own  139.8, other  -26.0 (RCK rack), wall   55.0, smin 0.193
+    105  135.0  -2.26 FAIL  retreat 90 mm: jm  15.9, own  137.4, other  -25.2 (RCK rack), wall   70.9, smin 0.177
+    105  140.0  -1.92 FAIL  retreat 78 mm: jm  17.4, own  126.5, other  -18.4 (RCK rack (behind CUR)), wall   88.5, smin 0.163
+    105  145.0  -2.30 FAIL  retreat 90 mm: jm  12.6, own  137.1, other  -26.0 (RCK rack (behind CUR)), wall   78.1, smin 0.146
+    105  180.0      -  no continuous IK path
+    130  125.0  -1.56 FAIL  retreat 90 mm: jm  19.8, own  143.1, other  -11.2 (WIO prealigner), wall   41.4, smin 0.209
+    130  130.0  -1.05 FAIL  retreat 90 mm: jm  17.8, own  139.8, other   -1.0 (RCK rack), wall   55.0, smin 0.192
+    130  135.0  -1.05 FAIL  retreat 90 mm: jm  15.9, own  137.4, other   -1.0 (RCK rack), wall   70.9, smin 0.175
+    130  140.0  -1.05 FAIL  retreat 90 mm: jm  14.2, own  136.4, other   -1.0 (RCK rack (behind CUR)), wall   89.0, smin 0.159
+    130  145.0  -1.05 FAIL  retreat 43 mm: jm  27.2, own   97.2, other   -1.0 (RCK rack (behind CUR)), wall  142.6, smin 0.161
+    130  180.0      -  no continuous IK path
+    150  125.0  -0.65 FAIL  retreat 90 mm: jm  19.8, own  143.1, other    6.9 (WIO prealigner), wall   41.4, smin 0.208
+    150  130.0  -0.10 FAIL  retreat 88 mm: jm  18.2, own  138.1, other   18.0 (WIO prealigner), wall   56.7, smin 0.190
+    150  135.0  -0.05 FAIL  retreat 90 mm: jm  15.9, own  137.4, other   19.0 (RCK rack), wall   70.9, smin 0.173
+    150  140.0  -0.05 FAIL  retreat 90 mm: jm  14.2, own  136.4, other   19.0 (RCK rack (behind CUR)), wall   89.0, smin 0.156
+    150  145.0  -0.05 FAIL  retreat 43 mm: jm  27.2, own   97.2, other   19.0 (RCK rack (behind CUR)), wall  148.6, smin 0.157
+    150  180.0      -  no continuous IK path
+    155  125.0  -0.41 FAIL  retreat 90 mm: jm  19.8, own  143.1, other   11.8 (WIO prealigner), wall   41.4, smin 0.207
+    155  130.0   0.08 pass  retreat 90 mm: jm  17.8, own  139.8, other   21.6 (WIO prealigner), wall   55.0, smin 0.190
+    155  135.0   0.20 pass  retreat 90 mm: jm  15.9, own  137.4, other   24.0 (RCK rack), wall   70.9, smin 0.173
+    155  140.0   0.20 pass  retreat 90 mm: jm  14.2, own  136.4, other   24.0 (RCK rack (behind CUR)), wall   89.0, smin 0.156
+    155  145.0   0.20 pass  retreat 43 mm: jm  27.2, own   97.2, other   24.0 (RCK rack (behind CUR)), wall  148.6, smin 0.156
+    155  180.0      -  no continuous IK path
+    160  125.0  -0.24 FAIL  retreat 59 mm: jm  24.1, own  117.5, other   15.1 (WIO cassette), wall   71.3, smin 0.202
+    160  130.0   0.27 pass  retreat 90 mm: jm  17.8, own  139.8, other   25.5 (WIO prealigner), wall   55.0, smin 0.190
+    160  135.0   0.45 pass  retreat 90 mm: jm  15.9, own  137.4, other   29.0 (RCK rack), wall   70.9, smin 0.172  <- design
+    160  140.0   0.42 pass  lift 2 mm: jm  14.2, own  137.4, other   30.9 (RCK rack), wall   89.0, smin 0.155
+    160  145.0   0.26 pass  lift 4 mm: jm  12.6, own  139.1, other   32.9 (RCK rack (behind CUR)), wall  109.3, smin 0.138
+    160  180.0      -  no continuous IK path
+    165  125.0  -0.24 FAIL  retreat 59 mm: jm  23.3, own  117.5, other   15.1 (WIO cassette), wall   71.3, smin 0.201
+    165  130.0   0.48 pass  retreat 90 mm: jm  17.8, own  139.8, other   29.7 (WIO prealigner), wall   55.0, smin 0.189
+    165  135.0   0.59 pass  lift 2 mm: jm  15.9, own  138.4, other   35.9 (RCK rack), wall   70.9, smin 0.172
+    165  140.0   0.42 pass  lift 2 mm: jm  14.2, own  137.4, other   35.9 (RCK rack), wall   89.0, smin 0.155
+    165  145.0   0.26 pass  lift 4 mm: jm  12.6, own  139.1, other   37.9 (RCK rack (behind CUR)), wall  109.3, smin 0.138
+    165  180.0      -  no continuous IK path
+
+S  candidate rack slot positions (ARM-INT method: best interface-T pose + its own approach path), lid closed
+  (245.0, 225.0)   yaw   30.0  E -0.54  P -0.54  jm   6.6, own  108.5, other    9.3 (WIO cassette), wall  103.3, smin 0.199
+  (195.0, 225.0)   yaw -150.0  E -0.59  P -0.59  jm  38.9, own  108.5, other    8.2 (WIO cassette), wall   59.9, smin 0.218
+  (200.0, 240.0)   yaw  120.0  E  0.05  P  0.05  jm  40.7, own  108.5, other   21.1 (WIO cassette), wall   64.2, smin 0.213
+  (275.0, 225.0)   yaw   60.0  E  0.51  P  0.51  jm  19.4, own  108.5, other   30.3 (WIO cassette), wall  100.0, smin 0.185  <- slot 5 proposal
+  (355.0, 225.0)   yaw  -60.0  E  0.49  P  0.49  jm  16.0, own  108.5, other   96.3 (walls), wall   91.0, smin 0.149  <- slot 4 proposal
+  proposed 6 cradles [(195, 305), (275, 305), (355, 305), (355.0, 225.0), (275.0, 225.0), (325, 395)]: minimum pitch 80.0 mm (ARM-RCK >= 80)
+
+K  CTS-SPN hand-off with its own design path (PR #51) in this scene (CUR lid closed)
+  WET wall x <= 300: min score  0.02 at retreat 54 mm: jm  15.0, own  116.7, other   20.5 (WET sub-enclosure), wall  166.2, smin 0.140
+  WET wall x <= 285: min score  0.04 at approach 20 mm: jm  10.4, own   80.0, other   60.9 (WET sub-enclosure), wall  114.8, smin 0.175
+
+W  WIO hand-offs past the CUR front edge (lid closed): ARM-INT's generic 130 mm horizontal retreat vs a retreat sized to the seat
+   (cassette pick: the wafer leaves a 4-in slot, 110 mm, Q3; prealigner: the tine tips pass the wafer edge, 80 + 10 mm)
+  WIO cassette slot 1  heading -109.5, retreat 130 mm: min score -0.47 (FAIL) at retreat 130 mm: jm  20.5, own  190.6, other   10.5 (CUR lid closed), wall  112.3, smin 0.189
+  WIO cassette slot 1  heading -109.5, retreat 110 mm: min score  0.15 (pass) at retreat 110 mm: jm  21.8, own  170.9, other   23.1 (CUR lid closed), wall  105.6, smin 0.192
+  WIO cassette slot 1  heading -109.5, retreat 100 mm: min score  0.45 (pass) at retreat 100 mm: jm  22.6, own  161.1, other   29.0 (RCK rack), wall  102.2, smin 0.194
+  WIO cassette slot 1  alternative: cassette seats 20 mm higher, 130 mm retreat: min score  0.41 at retreat 130 mm: jm  19.6, own  190.6, other   28.2 (CUR lid closed), wall  112.3, smin 0.183
+  WIO cassette slot 9  heading -109.5, retreat 130 mm: min score  0.59 (pass) at lift 50 mm: jm  21.4, own  193.7, other   91.8 (CUR lid closed), wall  112.3, smin 0.159
+  WIO cassette slot 9  heading -109.5, retreat 110 mm: min score  0.64 (pass) at lift 50 mm: jm  22.4, own  174.1, other   98.2 (CUR lid closed), wall  105.6, smin 0.164
+  WIO prealigner       heading  -81.9, retreat 130 mm: min score -0.63 (FAIL) at retreat 130 mm: jm  32.2, own  209.1, other    7.4 (CUR lid closed), wall   83.7, smin 0.174
+  WIO prealigner       heading  -81.9, retreat 100 mm: min score  0.07 (pass) at retreat 100 mm: jm  32.5, own  180.8, other   21.4 (CUR lid closed), wall   87.5, smin 0.179
+  WIO prealigner       heading  -81.9, retreat  90 mm: min score  0.40 (pass) at retreat 90 mm: jm  31.3, own  171.5, other   28.0 (CUR lid closed), wall   89.2, smin 0.181
+
+E/P  every ARM-INT target with CUR-HOT in place (lid closed), WET arm-side wall x <= 300; rack slot 5 at the proposed position
+  target                     hd  E score     E  P score     P  worst point on the path
+  WIO cassette slot 1    -109.5    -0.47  FAIL    -0.47  FAIL  retreat 130 mm: jm  20.5, own  190.6, other   10.6 (CUR lid closed), wall  112.4, smin 0.189
+  WIO cassette slot 9    -109.5     0.74  pass     0.74  pass  approach 130 mm: jm  19.3, own  190.6, other   49.0 (CUR lid closed), wall  112.4, smin 0.174
+  WIO prealigner          -96.9     0.06  pass    -0.10  FAIL  retreat 95 mm: jm   9.0, own  197.6, other   29.0 (RCK rack), wall  169.5, smin 0.165
+  WET spin-etch           163.0     0.12  pass    -0.05  FAIL  retreat 95 mm: jm   9.5, own  137.6, other   20.2 (CTS lid closed), wall  124.6, smin 0.167
+  PRS chuck                90.0     0.67  pass     0.66  pass  retreat 102 mm: jm  31.8, own  154.1, other  175.5 (walls), wall  106.7, smin 0.166
+  PRS dock                -30.0     0.14  pass     0.14  pass  approach 20 mm: jm  11.4, own   27.9, other  175.3 (PRS column R), wall   72.4, smin 0.266
+  RCK slot 1              120.0     0.91  pass     0.91  pass  approach 0 mm: jm  52.0, own  108.5, other   53.1 (CUR lid closed), wall   57.2, smin 0.203
+  RCK slot 2              150.0     0.57  pass     0.57  pass  approach 0 mm: jm  36.6, own  108.5, other   70.4 (CUR housing), wall  137.9, smin 0.157
+  RCK slot 3             -120.0     0.06  pass     0.06  pass  approach 0 mm: jm  20.7, own  108.5, other  119.7 (RCK rack), wall  134.1, smin 0.106
+  RCK slot 4              -60.0     0.49  pass     0.49  pass  approach 0 mm: jm  16.0, own  108.5, other   96.3 (walls), wall   91.0, smin 0.149
+  RCK slot 5               60.0     0.51  pass     0.51  pass  approach 8 mm: jm  19.4, own  116.0, other   30.3 (WIO cassette), wall  100.0, smin 0.186
+  RCK slot 6               30.0     0.05  pass     0.05  pass  approach 0 mm: jm  20.3, own  108.5, other   80.9 (CUR lid closed), wall  134.0, smin 0.105
+  FDR feeder lane 1       -60.0     0.53  pass     0.53  pass  approach 0 mm: jm  31.0, own  133.5, other  174.3 (walls), wall  126.0, smin 0.153
+  FDR feeder lane 2      -180.0     0.71  pass     0.71  pass  approach 0 mm: jm  34.6, own  133.5, other  174.5 (walls), wall  128.9, smin 0.171
+  FDR feeder lane 3       -90.0     0.89  pass     0.89  pass  approach 0 mm: jm  39.6, own  133.5, other  174.6 (deck), wall  133.0, smin 0.189
+  FDR feeder lane 4       -30.0     1.07  pass     1.07  pass  approach 0 mm: jm  42.7, own  133.5, other  174.8 (walls), wall  117.3, smin 0.207
+  FDR feeder lane 5        90.0     1.25  pass     1.25  pass  approach 0 mm: jm  45.3, own  133.5, other  175.0 (walls), wall   84.7, smin 0.225
+  FDR feeder lane 6      -180.0     0.74  pass     0.74  pass  approach 4 mm: jm  22.9, own  137.3, other  175.1 (walls), wall   52.3, smin 0.242
+  FDR up-camera            90.0     0.53  pass     0.53  pass  approach 0 mm: jm  23.5, own  103.4, other  174.3 (walls), wall   46.0, smin 0.207
+  FDR tray A               30.0     0.28  pass     0.28  pass  approach 4 mm: jm  32.7, own   90.4, other  174.4 (walls), wall   38.4, smin 0.247
+  FDR tray B               60.0     1.32  pass     1.32  pass  approach 0 mm: jm  40.3, own   73.6, other  174.7 (deck), wall   73.9, smin 0.232
+  end-point (E) failures: WIO cassette slot 1
+  path (P) failures: WIO cassette slot 1, WIO prealigner, WET spin-etch
+  targets whose worst path point is a CUR body: WIO cassette slot 1 (10.6 mm), WIO cassette slot 9 (49.0 mm), RCK slot 1 (53.1 mm), RCK slot 2 (70.4 mm), RCK slot 6 (80.9 mm)
+
+E/P  every ARM-INT target with CUR-HOT in place (lid closed), WET arm-side wall x <= 285; rack slot 5 at the proposed position
+  target                     hd  E score     E  P score     P  worst point on the path
+  WIO cassette slot 1    -109.5    -0.47  FAIL    -0.47  FAIL  retreat 130 mm: jm  20.5, own  190.6, other   10.6 (CUR lid closed), wall  112.4, smin 0.189
+  WIO cassette slot 9    -109.5     0.74  pass     0.74  pass  approach 130 mm: jm  19.3, own  190.6, other   49.0 (CUR lid closed), wall  112.4, smin 0.174
+  WIO prealigner          -96.9     0.06  pass    -0.10  FAIL  retreat 95 mm: jm   9.0, own  197.6, other   29.0 (RCK rack), wall  169.5, smin 0.165
+  WET spin-etch           163.0     0.12  pass    -0.05  FAIL  retreat 95 mm: jm   9.5, own  152.6, other   20.2 (CTS lid closed), wall  124.6, smin 0.167
+  PRS chuck                90.0     0.67  pass     0.66  pass  retreat 102 mm: jm  31.8, own  154.1, other  175.5 (walls), wall  106.7, smin 0.166
+  PRS dock                -30.0     0.14  pass     0.14  pass  approach 20 mm: jm  11.4, own   27.9, other  175.3 (PRS column R), wall   72.4, smin 0.266
+  RCK slot 1              120.0     0.91  pass     0.91  pass  approach 0 mm: jm  52.0, own  108.5, other   53.1 (CUR lid closed), wall   57.2, smin 0.203
+  RCK slot 2              150.0     0.57  pass     0.57  pass  approach 0 mm: jm  36.6, own  108.5, other   70.4 (CUR housing), wall  137.9, smin 0.157
+  RCK slot 3             -120.0     0.06  pass     0.06  pass  approach 0 mm: jm  20.7, own  108.5, other  119.7 (RCK rack), wall  134.1, smin 0.106
+  RCK slot 4              -60.0     0.49  pass     0.49  pass  approach 0 mm: jm  16.0, own  108.5, other   96.3 (walls), wall   91.0, smin 0.149
+  RCK slot 5               60.0     0.51  pass     0.51  pass  approach 8 mm: jm  19.4, own  116.0, other   30.3 (WIO cassette), wall  100.0, smin 0.186
+  RCK slot 6               30.0     0.05  pass     0.05  pass  approach 0 mm: jm  20.3, own  108.5, other   80.9 (CUR lid closed), wall  134.0, smin 0.105
+  FDR feeder lane 1       -60.0     0.53  pass     0.53  pass  approach 0 mm: jm  31.0, own  133.5, other  174.3 (walls), wall  126.0, smin 0.153
+  FDR feeder lane 2      -180.0     0.71  pass     0.71  pass  approach 0 mm: jm  34.6, own  133.5, other  174.5 (walls), wall  128.9, smin 0.171
+  FDR feeder lane 3       -90.0     0.89  pass     0.89  pass  approach 0 mm: jm  39.6, own  133.5, other  174.6 (deck), wall  133.0, smin 0.189
+  FDR feeder lane 4       -30.0     1.07  pass     1.07  pass  approach 0 mm: jm  42.7, own  133.5, other  174.8 (walls), wall  117.3, smin 0.207
+  FDR feeder lane 5        90.0     1.25  pass     1.25  pass  approach 0 mm: jm  45.3, own  133.5, other  175.0 (walls), wall   84.7, smin 0.225
+  FDR feeder lane 6      -180.0     0.74  pass     0.74  pass  approach 4 mm: jm  22.9, own  137.3, other  175.1 (walls), wall   52.3, smin 0.242
+  FDR up-camera            90.0     0.53  pass     0.53  pass  approach 0 mm: jm  23.5, own  103.4, other  174.3 (walls), wall   46.0, smin 0.207
+  FDR tray A               30.0     0.28  pass     0.28  pass  approach 4 mm: jm  32.7, own   90.4, other  174.4 (walls), wall   38.4, smin 0.247
+  FDR tray B               60.0     1.32  pass     1.32  pass  approach 0 mm: jm  40.3, own   73.6, other  174.7 (deck), wall   73.9, smin 0.232
+  end-point (E) failures: WIO cassette slot 1
+  path (P) failures: WIO cassette slot 1, WIO prealigner, WET spin-etch
+  targets whose worst path point is a CUR body: WIO cassette slot 1 (10.6 mm), WIO cassette slot 9 (49.0 mm), RCK slot 1 (53.1 mm), RCK slot 2 (70.4 mm), RCK slot 6 (80.9 mm)
+
+  CUR hand-off (design Z_s 160, heading 135, path, lid open): min score  0.45 at retreat 90 mm: jm  15.9, own  137.4, other   29.0 (RCK rack), wall   70.9, smin 0.172
+
+  path traces (other/own/jm/wall every 2-4 mm) written to cur_arm_check_traces.json for img/render_handoff.py
+
+Reading: score >= 0 meets every ARM-INT rule; 'other' = arm-link distance to the nearest other station body (rule >= 20 mm); 'own' = arm links to CUR bodies (rule >= 10 mm); the paddle's own clearance to the plate is ICD-03's (cur_calcs.py D).

@@ -1,0 +1,46 @@
+part                                                           mat            bbox x/y/z (mm)        z range   mass g
+M01 base plate                                                 6061           180.0/180.0/7.0    0.0-   7.0    419.5
+S01 outer wall                                                 5052         180.0/180.0/141.0    7.0- 148.0    368.7
+S02 inner shield                                               5052         161.0/161.0/121.0   27.0- 148.0    310.3
+S03 jet plate                                                  304            158.0/158.0/1.0  126.9- 127.9    191.4
+S04 plenum floor                                               5052           158.0/158.0/1.5  110.4- 111.9     93.7
+S04b plenum skirt                                              5052          158.0/158.0/15.0  111.9- 126.9     37.7
+M05 support post 1                                             6061           12.0/12.0/122.9    7.0- 129.9     37.5
+M04 PEEK standoff 1                                            PEEK            12.0/12.0/21.0  129.9- 150.9      2.7
+M05 support post 2                                             6061           12.0/12.0/122.9    7.0- 129.9     37.5
+M04 PEEK standoff 2                                            PEEK            12.0/12.0/21.0  129.9- 150.9      2.7
+M05 support post 3                                             6061           12.0/12.0/122.9    7.0- 129.9     37.5
+M04 PEEK standoff 3                                            PEEK            12.0/12.0/21.0  129.9- 150.9      2.7
+M02 hotplate                                                   6061          150.0/150.0/12.0  147.9- 159.9    563.1
+M03 heater clamp strip 1                                       6061             85.3/85.3/3.0  144.9- 147.9     12.1
+C01 cartridge heater 24 V 125 W 1 (COTS, simplified)           COTS             82.0/82.0/6.3  148.0- 154.3 
+M03 heater clamp strip 2                                       6061             85.3/85.3/3.0  144.9- 147.9     12.1
+C01 cartridge heater 24 V 125 W 2 (COTS, simplified)           COTS             82.0/82.0/6.3  148.0- 154.3 
+C07 ZrO2 proximity pin 1 (COTS, simplified)                    COTS               3.0/3.0/6.0  154.0- 160.0 
+C07 ZrO2 proximity pin 2 (COTS, simplified)                    COTS               3.0/3.0/6.0  154.0- 160.0 
+C07 ZrO2 proximity pin 3 (COTS, simplified)                    COTS               3.0/3.0/6.0  154.0- 160.0 
+M06 PEEK edge guide 1                                          PEEK               5.0/5.0/7.5  154.9- 162.4      0.1
+M06 PEEK edge guide 2                                          PEEK               5.0/5.0/7.5  154.9- 162.4      0.1
+M06 PEEK edge guide 3                                          PEEK               5.0/5.0/7.5  154.9- 162.4      0.1
+C02 PT100 probe Ø4 (COTS, simplified)                          COTS              3.8/3.8/34.0  122.9- 156.9 
+C03 bimetal cutoff 210 C manual reset (COTS, simplified)       COTS            16.0/16.0/12.0  135.9- 147.9 
+C04 radial blower 75 x 30 24 V 1 (COTS, simplified)            COTS            75.0/75.0/30.0   15.0-  45.0 
+P01 blower duct 1                                              PETG            30.0/20.0/65.4   45.0- 110.4     15.3
+C04 radial blower 75 x 30 24 V 2 (COTS, simplified)            COTS            75.0/75.0/30.0   15.0-  45.0 
+P01 blower duct 2                                              PETG            30.0/20.0/65.4   45.0- 110.4     15.3
+C06 DC SSR 60 V 25 A on heat sink (COTS, simplified)           COTS            50.0/45.0/30.0    7.0-  37.0 
+C08 station connector + terminal block (COTS, simplified)      COTS            60.0/25.0/22.0    7.0-  29.0 
+S05 lid pan                                                    5052          160.0/160.0/10.0  156.9- 166.9    164.3
+C09 purge diffuser + fitting (COTS, simplified)                COTS             65.0/65.0/6.0  166.9- 172.9 
+M07 hinge bracket 1                                            6061             8.5/10.0/32.9  128.0- 160.9      7.6
+M07 hinge bracket 2                                            6061             8.5/10.0/32.9  128.0- 160.9      7.6
+C10 hinge pin Ø4 (COTS, simplified)                            COTS             4.0/180.0/4.0  154.9- 158.9 
+C05 rotary actuator 90 deg, size 15 (COTS, simplified)         COTS            50.0/30.0/45.0  128.0- 173.0 
+
+assembly bbox Fh (lid closed): [-95.0, -120.0, 0.0] .. [90.0, 90.0, 173.0]
+assembly bbox Fh (lid open 85 deg): [-95.5, -120.0, 0.0] .. [90.0, 90.0, 321.1]
+bench footprint: x 45.0-230.0, y 338.0-548.0
+z levels above the deck: {'base_top': 7.0, 'plenum_floor': 111.9, 'jet_plate_top': 127.9, 'plate_bottom': 147.9, 'plate_top': 159.9, 'seat': 160.0, 'rim': 148.0, 'lid_top': 166.9}
+jets: 49 x Ø4.0 at 20.47 mm pitch
+made parts mass: 2340 g
+wrote export/CUR-HOT.step (lid closed, ADR-0018 local frame), CUR-HOT_lid-open.step, part STEPs, cad_report.json
