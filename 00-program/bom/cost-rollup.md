@@ -25,9 +25,10 @@
 | LL-19 | Isopropyl alcohol 99.9% HPLC/ACS 4 L | 1 | 252.3 | 252.30 | LISTING | ORD-014 |
 | LL-20 | Acetone ACS 4 L | 1 | TBD | TBD | TBD | ORD-014 |
 | LL-22 | EA rev A safety enable adapter PCB (Pico 2 interposer for the Rev A v4 boards) with JLC economic SMT assembly on all 5 | 5 | 4.0 | 20.00 | ALLOWANCE | ORD-009 |
+| LL-23 | Circuit protection and emergency stop switch module (power discharge module) for reBot Arm B601-DM | 1 | 59.9 | 59.90 | PAGE | ORD-001 |
 
-Priced long-lead total (ordered qty): **$10,505.12**; unpriced: LL-21, LL-10, LL-14, LL-15, LL-16, LL-20
-By basis: ALLOWANCE $3,890.17, LISTING $3,579.68, PAGE $3,035.27
+Priced long-lead total (ordered qty): **$10,565.02**; unpriced: LL-21, LL-10, LL-14, LL-15, LL-16, LL-20
+By basis: ALLOWANCE $3,890.17, LISTING $3,579.68, PAGE $3,095.17
 
 ## Utilities allowance A11 (compressor off the cell, ADR-0017)
 
@@ -46,7 +47,7 @@ By basis: ALLOWANCE $3,890.17, LISTING $3,579.68, PAGE $3,035.27
 
 | Category | Sec. 9 low | Sec. 9 high | Priced LL in category | Projected low | Projected high |
 |---|---|---|---|---|---|
-| Arm | 1,500 | 2,500 | 1,753.99 | 1,753.99 | 1,753.99 |
+| Arm | 1,500 | 2,500 | 1,813.89 | 1,813.89 | 1,813.89 |
 | Precision station | 1,600 | 3,200 | 3,714.50 | 3,714.50 | 3,714.50 |
 | Fine stage | 250 | 400 | 0.00 | 250.00 | 400.00 |
 | Coat + wet + cure | 900 | 1,600 | 0.00 | 900.00 | 1,600.00 |
@@ -56,6 +57,6 @@ By basis: ALLOWANCE $3,890.17, LISTING $3,579.68, PAGE $3,035.27
 | Utilities | 363 | 891 | 0.00 | 363.00 | 891.00 |
 | Consumables (MVP program) | 1,200 | 2,500 | 4,273.81 | 4,273.81 | 4,273.81 |
 
-Projected one-cell BOM excl. consumables (SYS-022 basis): **$9,231 – $12,459** vs target $12,000 / stretch $9,000
+Projected one-cell BOM excl. consumables (SYS-022 basis): **$9,291 – $12,519** vs target $12,000 / stretch $9,000
 Projected program consumables: **$4,274 – $4,274** vs sec. 9 $1,200 – $2,500
-Projected total incl. consumables: **$13,505 – $16,733** vs sec. 9 $8,000 – $14,900
+Projected total incl. consumables: **$13,565 – $16,793** vs sec. 9 $8,000 – $14,900

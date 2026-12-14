@@ -4,7 +4,7 @@
 
 | File | What it is |
 |---|---|
-| `master-bom.csv` | Master BOM v0: long-lead items LL-01…LL-22 (LL-08 split into LL-08a / LL-08b, the two wafer batches; LL-22 the EA rev A enable adapter) with supplier, part number, unit cost, lead time, source link, price/lead basis, alternative supplier, need-by date and draft order ID |
+| `master-bom.csv` | Master BOM v0: long-lead items LL-01…LL-23 (LL-08 split into LL-08a / LL-08b, the two wafer batches; LL-22 the EA rev A enable adapter; LL-23 the B601-DM discharge module) with supplier, part number, unit cost, lead time, source link, price/lead basis, alternative supplier, need-by date and draft order ID |
 | `cost-rollup.md` | Roll-up against SYS-022 and plan.md section 9, levers, schedule check |
 | `calcs/allowances.md` | Every allowance, estimate and lead-time assumption, with its basis; price-basis codes |
 | `calcs/wafer_batches.py` | Wafer batches (10 bare bought: 9 → batch 2, 1 bare), CAD → USD, batch 2 service allowance, later purchases (coated and bare) with order dates; output in `wafer_batches.out.txt` |
@@ -28,6 +28,7 @@ The columns in front of them are unchanged.
 | Q6 | **Wafer count 40 → 20, two batches of 10** (batch 2 then cut to 9, Q7). Batch 1 (LL-08a): 10 bare 4-inch prime N-type <100> SSP low-resistivity wafers, bought by the owner (Amazon.ca, stonylab, $45.99 each), for scribe-tool trials only (no oxide, no metal, no electrical test). Batch 2 (LL-08b): 9 wafers (Q7) with 0.5–1 µm thermal oxide, then Cr 10 nm / Au 200 nm. About 28 more coated wafers are bought around M3–M4 once yield is known (`calcs/wafer_batches.py` W4, risk R20). | LL-08a, LL-08b, ORD-007, RFQ-01, RFQ-02a, RFQ-02b, `cost-rollup.md` |
 | Q7 | **Batch 2 is 9 wafers**, one Cr/Au deposition lot, not 10 (allowance $2,780 instead of $3,760). M2 is then one coated wafer short of C13; the CTS spin curve runs on one re-coated wafer. The later purchase becomes about 28. | LL-08b, ORD-007, RFQ-01, RFQ-02a, RFQ-02b, `calcs/wafer_batches.py` |
 | Q8 | **Batch 2 from our own wafers (2026-12-14).** The oxide comes from a thermal-oxidation service on bare wafers, not bought oxidised wafers (RFQ-02a rewritten). 9 of the 10 stonylab wafers bought become batch 2; 1 stays bare for scribe trials; more bare wafers are bought later (W5). The $45.99 price is CAD: CAD 459.90 = USD 320.00 at 1.4371 (Bank of Canada, 2026-12-11; W0). | LL-08a, LL-08b, ORD-007, RFQ-01, RFQ-02a, RFQ-02b, `calcs/wafer_batches.py`, `cost-rollup.md` |
+| ARM-INT Q7 | **Power discharge module (2026-12-14, ARM-INT design review, [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)):** buy the Seeed circuit protection / e-stop (discharge) module 100050746, $59.90, with the first arm order. | LL-23, ORD-001 |
 
 ## Calibration consequence of the 0.1 mm scale (Q4), for PRS-CXY, FW-MOT and SW-VIS
 The PRS-CXY linear-encoder LUT was planned against a finer (10 µm-division) reference scale. With 0.1 mm divisions:
