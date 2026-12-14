@@ -69,9 +69,10 @@ isolation tray with snubber tabs (MFR-201) → 4 Sorbothane hemispheres (MFR-301
   pitch, so every setting uses 3 rows of the 13. **Nominal 272.5 = H_w + 32.5 (≥ H_w + 30, ICD-08 8.2)**: the face
   then spans z 272.5–422.5, covering H_w + 55 … H_w + 175 = 295–415. The ICD-08 stack tolerance (H_w ± 6)
   needs at most the 285 setting. Between steps, focus comes from the PRS-OPT coarse rail (PRS-OPT-R05).
-* **PRS-OPT pattern on the pad (ICD-08 8.6):** 4 × M6 × 15 on 50 (X) × 80 (Z) + 2 × Ø4 H7 at x = ±35, centred
-  on X = 0 at z = H_w + 115 (82.5 mm above the plate bottom). Pattern height and dowel spacing inside the
-  50 × 80 field are this unit's proposal (PRS-OPT PR #5 back plate gives the 50 × 80 field only): review Q5.
+* **PRS-OPT pattern on the pad (ICD-08 8.6, confirmed PR #33):** 4 × M6 × 15 at (±25, H_w + 80) and (±25, H_w + 160),
+  centre z = H_w + 120 (87.5 mm above the plate bottom at nominal 272.5); 2 × Ø4 H7 dowels at (0, H_w + 70)
+  and (0, H_w + 167), 97 mm apart. All features inside the 90 × 120 mm pad. `params.py` updated per ICD-08 8.6
+  change log 2026-12-14.
 * **Dock (PRS-DCK, PR #28):** the dock bar bolts to the column front faces at the holes above. The Ø64 changer
   corridor above C = (0, −60) up to H_w + 250 is free of bridge parts (CAD check, parts_report.md).
 
