@@ -16,4 +16,8 @@ depends_on:
 - PRS-DCK
 - PRS-MFR
 - SAF-HAZ
-fab_routes: []
+fab_routes:
+- cots
+- sendcutsend
+- print-ad5m
+- mill-carvera
