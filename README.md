@@ -3,9 +3,10 @@
 <!-- cell-render:start (updated by .github/workflows/cell-render.yml; do not edit by hand) -->
 ![MCore full cell, rendered from the unit CAD](docs/img/mcore-cell.png)
 
-*Full cell, auto-rendered from CAD on 2026-12-14 (c6bcd62).* Solid parts come from each unit's CAD; translucent
+*Full cell, auto-rendered from CAD on 2026-12-14 (f51f955).* Solid parts come from each unit's CAD; translucent
 blue boxes are envelopes of units without CAD yet. Download the latest
-[cell.glb / cell.step (CI artifacts)](https://github.com/raybello/MCore/actions/workflows/cell-render.yml?query=branch%3Amain+is%3Asuccess) for Blender or SolidCraft.
+[cell.glb / cell.step (CI artifacts)](https://github.com/raybello/MCore/actions/runs/49224679606#artifacts) for Blender or SolidCraft
+([all runs](https://github.com/raybello/MCore/actions/workflows/cell-render.yml?query=branch%3Amain+is%3Asuccess)).
 <!-- cell-render:end -->
 
 A desktop cell that turns a 4-inch oxidised silicon wafer with a thin metal film into a working,
