@@ -41,7 +41,7 @@ All signals outside the power enclosure are ≤ 24 V DC (DR-10). Rail sizes: ELC
 | Meaning | **24 V high = motion allowed**; 0 V or open = stop | ELC-MCB revb_power_io §2 |
 | Source | a safety-relay output contact of MAIN, switched with K1/K2, fed from the unswitched 24 V | TBD-ELC-PWR |
 | Load | **≤ 8 mA per consumer** over 20–28 V (Rev B opto I_F = (24 − 1.2) V / 4.7 kΩ = 4.9 mA nominal; Rev A adapter 5.0–7.6 mA incl. its status LED); source sized for **≥ 32 mA** = 4 consumers × 8 mA (MCB-A, MCB-B, spare × 2) | ELC-MCB revb_power_io §2; EA design-notes §3.1 |
-| Effect on the board | opto output AND firmware MotorEN → TB6612 STBY; removing 24 V forces STBY low in hardware within **Rev A adapter ≤ 100 µs** (≈ 92 µs calc at 70 °C, bench test T-EA-03) and **Rev B ≈ 20 µs** (PC817 t_off ≈ 18 µs typ, UNVERIFIED) | ELC-MCB revb_power_io §2; EA design-notes §3.3; FW-MOT-R05 |
+| Effect on the board | opto output AND firmware MotorEN → TB6612 STBY; removing 24 V forces STBY low in hardware within **Rev A adapter ≤ 100 µs** (≈ 63 µs calc at 70 °C with R8 fitted, ≈ 35–40 µs at 25 °C; bench test T-EA-03) and **Rev B ≈ 20 µs** (PC817 t_off ≈ 18 µs typ, UNVERIFIED) | ELC-MCB revb_power_io §2; EA design-notes §3.3; FW-MOT-R05 |
 | Readback | opto output also to a GPIO; firmware reports "safety stop" over ICD-06 | ELC-MCB revb_power_io §2 |
 | Connector | 2-pin on the MCB safety I/O connector, reverse-polarity protected | ELC-MCB revb_power_io §2 |
 
@@ -119,5 +119,5 @@ enables the WET valve rail and closes the normally-open pressure-pot vent; its l
 ## Change log
 | Date | Change | By |
 |---|---|---|
-| 2026-12-14 | §9.2 Rev A row → EA rev A adapter; §9.3 load ≤ 8 mA per consumer, source ≥ 32 mA, STBY effect Rev A ≤ 100 µs / Rev B ≈ 20 µs; §9.4 consumer "on" current ≤ 2 mA (ELC-IOB-R05); open item 09-6. From the EA rev A design review (PR #43, [MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)) | agent:claude-elc-mcb ([MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)) |
+| 2026-12-14 | §9.2 Rev A row → EA rev A adapter; §9.3 load ≤ 8 mA per consumer, source ≥ 32 mA, STBY effect Rev A ≤ 100 µs / Rev B ≈ 20 µs; §9.4 consumer "on" current ≤ 2 mA (ELC-IOB-R05); open item 09-6. Rev A STBY time updated for R8 fitted (EA PRD D6). From the EA rev A design review (PR #43, [MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)) | agent:claude-elc-mcb ([MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)) |
 | 2026-12-14 | First draft from ELC-MCB revb_power_io (PR #33, [MCORE-124](https://plane.raybello.com/voltpak/browse/MCORE-124/)), SAF-HAZ interlocks (PR #37), ADR-0019 and ARM-INT design §6 (PR #34, PM decision Q6) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

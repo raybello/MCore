@@ -233,17 +233,18 @@
     {
      "ref": "R8",
      "lib": "ea:R_Small_US",
-     "value": "DNP",
+     "value": "4.7k",
      "at": [
       60,
       8
      ],
      "fp": "Resistor_SMD:R_0805_2012Metric",
-     "mpn": "DNP (4.7k 0805W8F4701T5E C17673 if bench t_off > 100 us)",
+     "mpn": "0805W8F4701T5E",
      "fields": {
-      "LCSC": ""
+      "LCSC": "C17673",
+      "Manufacturer": "UNI-ROYAL"
      },
-     "dnp": true
+     "dnp": false
     }
    ],
    "wires": [

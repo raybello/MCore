@@ -29,7 +29,8 @@ The enable adapter gives Rev A the same safety behaviour as Rev B (ELC-MCB `revb
 | D2 | **Fabrication: JLCPCB**, 2-layer FR4, with JLC SMT assembly for the SMD parts (basic parts preferred), shipped with the consolidated motion-board JLC order. The owner hand-solders the through-hole headers and the Pico. Carvera Air milling is **not** the route (reasons in section 8); keep the design JLC-only. | Project Manager, 2026-12-14 |
 | D3 | Quantity: **5 boards** (2 needed: MCB-A and MCB-B, 3 spares); assemble SMD on all 5. | Project Manager |
 | D4 | The v4 control board itself is not changed. The Pico is soldered to the adapter instead of to the v4 board. | Project Manager |
-| D5 | Design review of the first layout (design-notes §9): GPIO18 pull-down **4.7 kΩ** instead of 100 kΩ (RP2350 erratum E9); fault-opto LED resistor **330 Ω** instead of 1 kΩ, GPIO27 at 12 mA drive strength; R8 stays DNP and is fitted only if bench test T-EA-03 fails. EA-R03 and EA-R07 below carry the new values. | Project Manager review, 2026-12-14 |
+| D5 | Design review of the first layout (design-notes §9): GPIO18 pull-down **4.7 kΩ** instead of 100 kΩ (RP2350 erratum E9); fault-opto LED resistor **330 Ω** instead of 1 kΩ, GPIO27 at 12 mA drive strength; R8 stays DNP and is fitted only if bench test T-EA-03 fails (superseded by D6). EA-R03 and EA-R07 below carry the new values. | Project Manager review, 2026-12-14 |
+| D6 | RP2350 erratum E9 also on GPIO26 (SAFETY_OK_LOGIC readback): **R8 = 4.7 kΩ fitted** in parallel with R5, so the SAFETY_OK_LOGIC pull-down is 3.2 kΩ and GPIO26 sees 4.2 kΩ ≤ 8.2 kΩ. Overturns the R8 part of D5. | Project Manager, 2026-12-14 |
 
 ## 3. Sources to read first (read-only)
 
@@ -53,7 +54,7 @@ Every requirement needs a verification line in `design-notes.md` (analysis, ERC/
 |---|---|
 | EA-R01 | **Pass-through:** Pico 2 pins 1–40 connect 1:1 to the v4 A1 footprint pins 1–40, except pin 24 (GPIO18). All 8 GND pins connected and stitched. |
 | EA-R02 | **STBY gating:** v4 pin 24 (`/MotorEN`, all TB6612 STBY) = `AND(Pico GPIO18, SAFETY_OK_LOGIC)` using a single-gate 74LVC1G08 (SOT-23-5 or SC-70) powered from Pico 3V3 (pin 36), 100 nF decoupling at the gate. |
-| EA-R03 | **Fail-safe defaults:** GPIO18 input of the gate has a 4.7 kΩ pull-down (Pico in reset or unflashed → STBY low; was 100 kΩ, changed by D5 for RP2350 erratum E9). `SAFETY_OK_LOGIC` has a 10 kΩ pull-down (24 V absent, cable unplugged or opto dead → low). No single open or missing part may enable the motors. |
+| EA-R03 | **Fail-safe defaults:** GPIO18 input of the gate has a 4.7 kΩ pull-down (Pico in reset or unflashed → STBY low; was 100 kΩ, changed by D5 for RP2350 erratum E9). `SAFETY_OK_LOGIC` has a 3.2 kΩ pull-down, R5 10 kΩ ∥ R8 4.7 kΩ (was 10 kΩ, changed by D6; 24 V absent, cable unplugged or opto dead → low). No single open or missing part may enable the motors. |
 | EA-R04 | **SAFETY-OK input:** 24 V nominal, **20–28 V** range (ICD-09 §9.3), drives an optocoupler LED (PC817/EL357 class, SOP-4) through a series resistor sized for **≥ 3.5 mA at 20 V and ≤ 8 mA at 28 V**; resistor power derated to ≤ 50 % of rating at 28 V. Opto transistor pulls `SAFETY_OK_LOGIC` to 3V3. Check worst-case CTR (datasheet minimum, end-of-life) still gives a logic high ≥ 0.8 × 3V3 into 10 kΩ. |
 | EA-R05 | **Input protection:** reverse-polarity protection on SAFETY-OK (series diode or anti-parallel diode across the LED string) and a TVS (SMAJ28A class) across the input; withstands −28 V and +30 V continuous without damage. |
 | EA-R06 | **Readback:** `SAFETY_OK_LOGIC` also goes to Pico GPIO26 (pin 31) through 1 kΩ. GPIO26 is not connected on the v4 board (check), so it does not pass through to it. |

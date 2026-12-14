@@ -8887,7 +8887,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(uuid "5ddec60c-32aa-47ad-8d03-9fdf7391f095")
 		(property "Reference" "R8"
 			(at 136.336 90.34 0)
@@ -8900,7 +8900,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "DNP"
+		(property "Value" "4.7k"
 			(at 136.336 92.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8939,13 +8939,19 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17673"
 			(at 134.62 91.44 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
 		)
-		(property "MPN" "DNP (4.7k 0805W8F4701T5E C17673 if bench t_off > 100 us)"
+		(property "MPN" "0805W8F4701T5E"
+			(at 134.62 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 134.62 91.44 0)
 			(hide yes)
 			(show_name no)

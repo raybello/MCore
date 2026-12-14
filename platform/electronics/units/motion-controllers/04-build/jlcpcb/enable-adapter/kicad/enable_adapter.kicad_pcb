@@ -3775,7 +3775,7 @@
 				)
 			)
 		)
-		(property "Value" "DNP"
+		(property "Value" "4.7k"
 			(at -142.945 -3.765 0)
 			(layer "F.Fab")
 			(uuid "8d41f0c6-c167-47af-a385-f216f83f4906")
@@ -3808,7 +3808,7 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C17673"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -3833,12 +3833,12 @@
 				)
 			)
 		)
-		(property "LCSC" ""
+		(property "MPN" "0805W8F4701T5E"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "d8000e72-7163-4655-86c8-550c94054848")
+			(uuid "57a405f3-5048-4c47-bd28-5fa23f9db817")
 			(effects
 				(font
 					(size 1 1)
@@ -3846,12 +3846,12 @@
 				)
 			)
 		)
-		(property "MPN" "DNP (4.7k 0805W8F4701T5E C17673 if bench t_off > 100 us)"
-			(at 0 0 0)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "57a405f3-5048-4c47-bd28-5fa23f9db817")
+			(uuid "3c1f8a52-6e0b-4d7a-9a41-8e5b2f0c7d18")
 			(effects
 				(font
 					(size 1 1)
@@ -3869,7 +3869,7 @@
 				(pins "1" "2")
 			)
 		)
-		(attr smd dnp)
+		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.227064 -0.735)
