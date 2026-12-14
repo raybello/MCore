@@ -391,8 +391,8 @@ cots_mass = {"motor": P.MOTOR["mass_kg"], "cylinder": 0.25, "fasteners+fittings"
 m_tot = made + sum(cots_mass.values())
 row("I1 made parts (CAD volumes x density)", f"{made:.2f}", "kg", "")
 row("I2 bought parts on the station (ASSUMPTIONS, catalogue classes)", f"{sum(cots_mass.values()):.2f}", "kg", "")
-RES.append(check("I3 station mass (dry)", f"{m_tot:.2f}", "<= 8 kg ICD-01 CTS allocation (6 kg in study (a))", "kg",
-                 m_tot <= 8))
+RES.append(check("I3 station mass (dry)", f"{m_tot:.2f}", "<= 5 kg ICD-01 CTS allocation (ADR-0021)", "kg",
+                 m_tot <= 5))
 cost = 0.0
 with open(HERE.parent / "bom.csv") as f:
     rows_ = list(csv.DictReader(f))
@@ -400,7 +400,7 @@ for r in rows_:
     if r["unit_cost_usd"]:
         cost += float(r["unit_cost_usd"]) * float(r["qty"])
 row("I4 BOM cost (bom.csv, listings + estimates)", f"{cost:.0f}", "USD",
-    "plan 9 'coat + wet + cure' line 900-1600 USD shared by 4 units")
+    "plan 9 'coat + wet + cure' line 840-1470 USD (ADR-0021 H6) shared by CTS-SPN, WET-BNC, WET-EXH, CUR-HOT")
 
 # ================================================================= J
 h("J  Cycle time per wafer (SYS-010)")

@@ -13,8 +13,9 @@ Placement: Fc origin at bench **(525, 728, 186.18)** (`00-program/layout/placeme
 
 ## 1. What changed around this unit
 
-* **CTS-HOT is dropped** (owner decision on ARM-INT Q5, 2026-12-14). CUR-HOT does the soft bake and the cure. The coater
-  is the only unit in the CTS zone, so it can use the whole zone width x 330–620.
+* **CTS-HOT is dropped** (owner decision 38, ADR-0021, plan v1.2 row 31, PR #49). CUR-HOT does the soft bake and the
+  cure. The coater is the only unit in the CTS zone, so it can use the whole zone width x 330–620; the zone mass
+  budget is 5 kg (ICD-01 1.3).
 * **The arm reaches the coater only at x ≥ 510** (ARM-INT §3). With x ≥ 510 and a Ø154 bowl, the coater fills the
   zone from x 347 to 613 [A2].
 * The bowl cannot meet the ICD-01 "≥ 30 mm inside the enclosure walls" rule: the zone is 200 deep, the band takes 40,
@@ -78,7 +79,7 @@ Placement: Fc origin at bench **(525, 728, 186.18)** (`00-program/layout/placeme
 | Driver | BLD-305S under the deck at the CTS pass-through (in the ELC enclosure: fire enclosure) | COTS |
 
 Parts and sizes: `bom.csv` (39 lines, **≈ $885** with listings and estimates [I4]). Mass: made parts 1.61 kg
-(CAD) + bought ≈ 1.34 kg = **2.95 kg** ≤ 8 kg [I3]. Exports: `cad/export/CTS-SPN.step` + `.glb` (lid closed);
+(CAD) + bought ≈ 1.34 kg = **2.95 kg** ≤ 5 kg [I3]. Exports: `cad/export/CTS-SPN.step` + `.glb` (lid closed);
 `cad/CTS-SPN_lid-open.step` (lid raised, reference wafer).
 
 ![Lid raised with a wafer on the chuck](img/cts-spn_lid_open.png)
@@ -134,7 +135,7 @@ arrival to departure [J2] (R18 ≤ 120 s). Soft bake follows on CUR-HOT.
 | CTS-SPN-R11 vapour | 15 m³/h → 3.7 % LEL at the modelled rate, 11 % at 3× [G2]; bounding "all in 30 s" 35 % LEL [G5] is why V9/V10 sit on the WET PERMIT rail and behind the lid switch | A, T (anemometer) |
 | CTS-SPN-R12 chemicals | DR-05 wetted parts: PP bowl/lid, PEEK chuck, PFA lines, PVDF check valves, HDPE tray; 30 / 50 / 60 ml; tray 185 ml and cup 103 ml ≥ 110 % | I |
 | CTS-SPN-R13 light | IR 940 nm sensor; opaque PP lid; amber barrel; no LEDs on the unit | I |
-| CTS-SPN-R14 envelope | [A2–A6]; ICD-01 type P mount; 2.95 kg [I3]; back-wall gap 5 mm (Q3) | I |
+| CTS-SPN-R14 envelope | [A2–A6]; ICD-01 type P mount; 2.95 kg ≤ 5 kg [I3]; back-wall gap 5 mm (Q3) | I |
 | CTS-SPN-R15 utilities | block lines V8, V9, V10, V20 (2 lines); 42 W peak, 31 W at 6000 rpm on the 24 V motion rail [H2, H3] | T |
 | CTS-SPN-R16 rotating parts | largest fragment 0.43 J vs 1.0 J shear-plug of skirt + bowl (2.3×) [E8–E10], second barrier 4 mm PC doors; PEEK chuck SF 487, wafer SF 106, shaft SF 36 [E1–E3]; belt guarded | A, T (deliberate break) |
 | CTS-SPN-R17 compliance | section 9 | A, I |
@@ -154,8 +155,7 @@ arrival to departure [J2] (R18 ≤ 120 s). Soft bake follows on CUR-HOT.
   spindle tach, index stop, ramp tables.
 
 ## 7. Calculations
-`calcs/cts_calcs.py` (A–J) and `calcs/cts_arm_check.py` (needs the ARM-INT calcs folder from PR #34; on main once
-that PR merges). Sources per input are in the code comments: S1813 curve (UCR Nanofab procedure quoting the
+`calcs/cts_calcs.py` (A–J) and `calcs/cts_arm_check.py` (uses the ARM-INT calcs folder on main, PR #34). Sources per input are in the code comments: S1813 curve (UCR Nanofab procedure quoting the
 manufacturer), S1800 G2 data sheet (uniformity band), PGMEA LEL 1.3 % (OSHA chemical data 820, Sigma-Aldrich SDS),
 vapour pressure 3.37 hPa (Sigma-Aldrich SDS), EPA RMP evaporation equation (as SAF-HAZ calc 3), StepperOnline motor
 page, SKF bearing data (UNVERIFIED), ASTM A276 316, Victrex PEEK. **Assumptions to close in 04-build:** motor rotor
@@ -184,7 +184,7 @@ PERMIT, and (Q5) runs no PRS fine step while the coater exceeds 1000 rpm (2.96 N
 Safety margins in one place: torque 7.1× [B11], speed 1.96× [B13], hold-down 3.4× (DR-03 worst) / 6.5× [C2],
 vacuum vs coast 4.7× [C9], chuck stress 487× [E1], wafer stress 106× [E2], shaft 36× [E3], first mode 28× the
 spin frequency [E4], fragment containment 2.3× [E10], LEL 25 % / 11 % = 2.3× at 3× evaporation [G2], dispense
-tolerance 5 / 2.8 = 1.8× [F5], mass 8 / 2.95 [I3].
+tolerance 5 / 2.8 = 1.8× [F5], mass 5 / 2.95 = 1.7× [I3].
 
 ## 10. Risks and open items for 04-build
 * OI-1 BLD-305S manual: confirm hall input, brake input, speed-pulse output, 0–5 V / PWM speed input, size. Fallback:
@@ -206,4 +206,4 @@ tolerance 5 / 2.8 = 1.8× [F5], mass 8 / 2.95 [I3].
 | Q7 | ICD-03 lists A = 40 for CTS as a proposal | **A = 20 mm** (the raised lid must stay under the 200 mm cap; the rim is 14 mm below the seat) | PM |
 | Q8 | R05 (1.3 µm ±3 %) needs a thickness measurement | **Decide at 05:** a spectral reflectometer (USB spectrometer + reflection probe) or a lab measurement of 2 coated wafers. Either one is a purchase for the owner then; nothing to buy now | PM, later owner |
 | Q9 | The Plane item text says the coater is "also used as the spin-rinse-dry after wet steps" | **No:** WET-BNC-R04 does rinse/dry; keeping water and etchants out of this bowl keeps its waste in the solvent stream (SAF-HAZ-R08) | PM |
-| Q10 | Cost ≈ $885 (estimates) against the plan 9 "coat + wet + cure" line of $900–1600 shared by 4 units | **PGM-BOM rolls it up after quotes;** dropping CTS-HOT removes its heater/plate line. Not an owner decision unless the roll-up breaks SYS-022 | PM (PGM-BOM) |
+| Q10 | Cost ≈ $885 (estimates) against the plan 9 "coat + wet + cure" line of $840–1470 (ADR-0021) shared with WET-BNC, WET-EXH and CUR-HOT | **PGM-BOM rolls it up after quotes;** the $185 of valves and regulators may already sit in the PGM-BOM utilities line. Not an owner decision unless the roll-up breaks SYS-022 | PM (PGM-BOM) |

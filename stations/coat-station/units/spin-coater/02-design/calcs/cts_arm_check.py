@@ -5,7 +5,7 @@ with its own bodies at its design gate).
 Uses the ARM-INT model unchanged: B601-DM URDF + collision points, 200 mm riser, fork crank/pitch (ARM-INT design
 4.3) and the acceptance rules of study.py (joint margin >= 10 deg, arm links >= 10 mm from the own station, >= 20 mm
 from other stations, >= 30 mm from the walls, sigma_min >= 0.10). Source: stations/arm-station/units/
-arm-integration/02-design/calcs at commit d656dca (PR #34, MCORE-32). Only the CTS entries of the scene are replaced
+arm-integration/02-design/calcs at commit d656dca (PR #34, MCORE-32; merged to main unchanged). Only the CTS entries of the scene are replaced
 by this unit's bodies from cts_params.py, with the lid RAISED (its state during a hand-off). The paddle-to-bowl
 clearance (ICD-03) is in cts_calcs.py section D.
 

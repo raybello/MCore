@@ -121,8 +121,8 @@
 ## I  Mass and cost
   I1 made parts (CAD volumes x density)                                      1.61 kg       
   I2 bought parts on the station (ASSUMPTIONS, catalogue classes)             1.34 kg       
-  I3 station mass (dry)                                                      2.95 kg       PASS vs <= 8 kg ICD-01 CTS allocation (6 kg in study (a)). 
-  I4 BOM cost (bom.csv, listings + estimates)                                 885 USD      plan 9 'coat + wet + cure' line 900-1600 USD shared by 4 units
+  I3 station mass (dry)                                                      2.95 kg       PASS vs <= 5 kg ICD-01 CTS allocation (ADR-0021). 
+  I4 BOM cost (bom.csv, listings + estimates)                                 885 USD      plan 9 'coat + wet + cure' line 840-1470 USD (ADR-0021 H6) shared by CTS-SPN, WET-BNC, WET-EXH, CUR-HOT
 
 ## J  Cycle time per wafer (SYS-010)
   J1 arm approach + place (ICD-03 speeds)                                    20.0 s        

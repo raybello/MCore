@@ -7,5 +7,5 @@
 | `cts_arm_check.py` | `cts_arm_check_output.txt` | ARM-INT pose study (PR #34, d656dca) re-run with this unit's bodies: end-point method and a path check every 4 mm |
 
 `cts_calcs.py` needs only Python 3 (reads `../cad/cad_report.json` and `../bom.csv`). `cts_arm_check.py` needs numpy and
-the ARM-INT calcs folder (`stations/arm-station/units/arm-integration/02-design/calcs`, on main once PR #34 merges;
+the ARM-INT calcs folder (`stations/arm-station/units/arm-integration/02-design/calcs`, on main since PR #34;
 pass another path as the first argument).

@@ -6,10 +6,10 @@ the plan targets. Verification: T test, A analysis, I inspection, D demonstratio
 
 Context that changes this unit (2026-12-14):
 * **CTS-HOT is dropped** (owner decision on ARM-INT Q5, [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) review): CUR-HOT
-  ([MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/)) does the soft bake and the cure. The scope change (ADR, plan.md,
-  units.yaml, ICDs) lands in a separate PGM-REQ PR ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)); this unit
-  only uses the result: the coater is the only unit in the CTS zone.
-* The arm reaches the coater only with the wafer centre at **x ≥ 510** (ARM-INT design §3, PR #34).
+  ([MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/)) does the soft bake and the cure. Recorded as owner decision 38,
+  ADR-0021 and plan v1.2 change-log row 31 (PGM-REQ PR #49, [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)):
+  the coater is the only unit in the CTS zone and the zone mass budget is 5 kg (ICD-01 1.3).
+* The arm reaches the coater only with the wafer centre at **x ≥ 510** (ARM-INT design §3, PR #34, merged).
 
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
@@ -26,7 +26,7 @@ Context that changes this unit (2026-12-14):
 | CTS-SPN-R11 | Vapour and exhaust | bowl exhausted to the WET-EXH extraction at ≥ 15 m³/h whenever solvent can be present; exhaust ≤ 25 % LEL of PGMEA at 3 × the modelled evaporation rate (WET-EXH-R06 rule); resist and EBR dispense only with the WET PERMIT (extraction proven, SAF-HAZ-R05) **and** the lid closed | A, T |
 | CTS-SPN-R12 | Chemicals and containment | wetted parts per DR-05; resist reservoir ≤ 30 ml, EBR ≤ 50 ml (SAF-HAZ-R05 inventory), waste ≤ 60 ml with near-full level switch (SF-07); every reservoir and the waste bottle in secondary containment ≥ 110 % of its contents (SYS-017); waste kept in the solvent stream, no water or etchant in this bowl | I |
 | CTS-SPN-R13 | Light | no emitter below 500 nm in the unit (DR-11): IR sensors only, opaque lid, amber (UV-blocking) resist reservoir | I |
-| CTS-SPN-R14 | Envelope, mount and mass | inside the CTS zone x 330–620, y 650–850 and in front of the 40 mm band (y ≤ 810), ≤ 200 mm above the deck **including the raised lid**; ICD-01 type P mount (3 pads, L1/L2 pins, ≤ 4 × M6); ≤ 8 kg (ICD-01 CTS allocation) | I |
+| CTS-SPN-R14 | Envelope, mount and mass | inside the CTS zone x 330–620, y 650–850 and in front of the 40 mm band (y ≤ 810), ≤ 200 mm above the deck **including the raised lid**; ICD-01 type P mount (3 pads, L1/L2 pins, ≤ 4 × M6); ≤ 5 kg (ICD-01 CTS allocation, ADR-0021) | I |
 | CTS-SPN-R15 | Utilities and power | ICD-07: one utility block with switched lines from the under-deck manifold (vacuum V8, air V9/V10/V20); 24 V only on the unit (DR-10); peak ≤ 60 W from the 24 V motion rail (ELC-PWR-R06) | T |
 | CTS-SPN-R16 | Rotating-part safety | a wafer breaking at 6000 rpm stays inside the bowl + lid (IEC/UL 61010-1 7.7); belt and pulleys guarded (7.3); hold-down safety factor ≥ 3 against the off-centre load at 6000 rpm | A, T |
 | CTS-SPN-R17 | Compliance | IEC/UL 61010-1 (with -2-081, ADR-0020 path): SELV only, fire enclosure for the drive electronics (9.3), surface temperatures (10.1), spillage (11.3), mechanical hazards (7.3, 7.7) — each item with its evidence in design.md 9 | A, I |
@@ -36,7 +36,7 @@ Context that changes this unit (2026-12-14):
 ## Dependencies
 | Unit / document | What CTS-SPN needs | Status |
 |---|---|---|
-| ARM-INT ([MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)) | hand-off and retreat poses at (525, 728, 120), heading 70°; path-checked retreat | design PR #34 (allocation (510, 775, 120)); re-checked in `02-design/calcs/cts_arm_check.py` |
+| ARM-INT ([MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)) | hand-off and retreat poses at (525, 728, 120), heading 70°; path-checked retreat | design merged (PR #34, allocation (510, 775, 120)); re-checked in `02-design/calcs/cts_arm_check.py` |
 | ARM-WEE ([MCORE-34](https://plane.raybello.com/voltpak/browse/MCORE-34/)) | tine tips at y ≤ +30 in Fp (sets the 60 mm retreat) | allocation, Q1 |
 | ICD-03 | seat, release depth, approach A = 20 for CTS | proposal to PGM-REQ, Q7 |
 | ICD-07 | V8 (hold-on-de-energise + check valve), V9/V10 on the WET valve rail, new V20 lid valve, exhaust branch | PGM-REQ, Q4, Q6 |
