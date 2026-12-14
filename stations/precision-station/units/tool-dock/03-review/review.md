@@ -5,11 +5,11 @@ Plane: [MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/) (PRS-DCK)
 | Field | Value |
 |---|---|
 | Design commit | 8b5656c |
-| Reviewers | agent pre-review by agent:claude-prs-dck (2026-12-14); owner review pending |
-| Date | 2026-12-14 (pre-review) |
-| Outcome | **Open.** Waiting for the owner's review. Q1–Q9 (design.md 8) go to the Project Manager. |
+| Reviewers | raybello (owner), decided by the Project Manager under owner delegation; agent pre-review by agent:claude-prs-dck |
+| Date | 2026-12-14 (approval and pre-review) |
+| Outcome | **Approved** on 2026-12-14 by the Project Manager under owner delegation ([MCORE-113](https://plane.raybello.com/voltpak/browse/MCORE-113/)). Every recommendation in design.md 8 (Q1–Q9) is accepted, as recorded below. |
 
-Agent pre-review findings. "Resolution" is the proposal; the reviewer decides.
+Agent pre-review findings. The resolutions were accepted with the decisions below.
 
 | # | Finding | Severity (H/M/L) | Resolution | Commit |
 |---|---|---|---|---|
@@ -23,3 +23,17 @@ Agent pre-review findings. "Resolution" is the proposal; the reviewer decides.
 | P8 | Probe tipping margin is 3.0 with the UNVERIFIED 0.10 N/needle. | L | PRS-T2P measures the needle force (ICD-02 02-4, Q9). | — |
 | P9 | Spring-pin force (≤ 0.30 N/pin) and seal force (0.83 N) are a spec and an estimate. | L | Chosen part checked against the spec in 04-build; seal force measured on the gauge. | — |
 | P10 | R11: the coupling alone gives 0.30 µm vertical at the WP for 0.5 N because the WP is 60 mm outside the ball circle. | L | Dock allocation set to 0.6 / 0.3 µm (R11); total 0.51 / 0.26 µm (calcs L). | 8b5656c |
+
+## Decisions (Project Manager under owner delegation, 2026-12-14)
+
+| # | Question (design.md 8) | Decision |
+|---|---|---|
+| Q1 | Dock mount | Dock bar on the column front faces is accepted. The ICD-08 8.7 change follows via [MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/) (PGM-REQ). PRS-MFR keeps a free Ø64 mm corridor above the dock centre. |
+| Q2 | Changer corridor | The ARM-ATC master is capped at Ø60 mm in its bottom 40 mm. The dock stays at y −60. |
+| Q3 | Preload | Set point 25.6 ± 1.5 N, with constant spring forces subtracted. Tool targets are N52 Ø12 × 2 discs. No ADR (R03 target unchanged). |
+| Q4 | R05 mis-seat | The Hall sensor plus the mandatory working-point check after every docking meets R05. No ADR. |
+| Q5 | R06 lead-in | Lead-in posts plus a standard 56 × 56 mm tool ball plate, to go into ICD-02 ([MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/)). |
+| Q6 | Arm pull | ARM-INT verifies the 24.4 N release at the dock pose ([MCORE-116](https://plane.raybello.com/voltpak/browse/MCORE-116/)). Rocking release is the default. A dock-side lever release in 04-build is the fallback. |
+| Q7 | PRS-T1S changes | Made in PRS-T1S 04-build via [MCORE-115](https://plane.raybello.com/voltpak/browse/MCORE-115/). No re-review. |
+| Q8 | Nozzle offset | Toward −Y, with the nozzle axis at (0, −22). Tool lower bodies ≤ 16 mm wide through the dock opening. |
+| Q9 | Probe tipping margin | Kept at 3.0. PRS-T2P measures the needle force before its design gate. |
