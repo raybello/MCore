@@ -60,7 +60,8 @@ Alternatives rejected: (a) and (b) above; keeping 130 kg with no change (a stand
 * Plane: [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/) (ELC-PWR), design review PR #54, question Q1; owner action [MCORE-167](https://plane.raybello.com/voltpak/browse/MCORE-167/).
 * The study ELC-1 cap (5 kg) covered PSUs, inlet/filter, the safety relay, the e-stop, DIN rail and terminals. It did
   not count a mains enclosure, the six safety contactors or the operator devices. The ELC-PWR design comes to 9.48 kg
-  at review, and 9.85 kg after the Project Manager's Q3 decision (second SF-13 detector + input expansion); the PSUs
+  at review, and 9.50 kg after the Project Manager's Q3 decision (second SF-13 detector + input expansion, +0.37 kg) and
+  the move of the heater SSR and bimetal to CUR-HOT (−0.35 kg); the PSUs
   alone are 3.3 kg.
 * **Decision (owner):** accept the ELC-PWR design for the prototype. The ELC-PWR design-to-mass cap becomes **10 kg**.
   ELC-PWR is the first item of the gate MV cost-down study (00-program/gates/MV.md).

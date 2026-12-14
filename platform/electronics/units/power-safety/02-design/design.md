@@ -36,7 +36,7 @@ delayed output (Cat 1).
 |---|---|---|---|---|
 | Motion 24 V | PS1 Mean Well HRP-600-24 (648 W, PFC) | K1 + K2 (SO1, Cat 0) | MCB-A 6.4, MCB-B 15.8, CTS spin 60, WET spin 100 (allocation), tool port 24: 296 / 446 W incl. the arm | F11–F15 |
 | Arm 24 V | PS1 (same bus, 4700 µF C1 ahead of K5) | K5A + K5B (SO2, Cat 1, 400 ms off-delay) | B601-DM 150 moving / 240 peak | F20 15 A |
-| Heater 24 V | PS2 HRP-600-24 | K6 + K7 (SO4) + 210 °C bimetal B2 in the coil line; SSR1 (IOB PWM) | CUR-HOT ≤ 250 W + 250 W reserve | F30, F31 15 A |
+| Heater 24 V | PS2 HRP-600-24 | K6 + K7 (SO4); the 2 bimetals and the DC SSR (IOB PWM) are on CUR-HOT (merged CUR-HOT design, PR #53) | CUR-HOT ≤ 250 W + 250 W reserve | F30, F31 15 A |
 | WET valve 24 V | PS3 control | K3 + K4 force-guided (SO3 WET PERMIT) | wet valves, V9/V10, pot supply; pot vent normally open | F47 2 A |
 | Control 24 V (unswitched) | PS3 HDR-150-24 | – | safety controller, coils, SAFETY-OK, sensors, door switches, guard locks, IOB, 24 V valves, PRS LED, fans: 84 / 93 W | F40–F46, F48 |
 | 12 V | PS4 HDR-150-12 | – | cell PC 36 W (N100 mini PC on the rail instead of its brick), fans 20 W | F50, F51 |
@@ -59,7 +59,7 @@ Controller outputs (PNOZmulti configuration, kept under version control in 04-bu
   RESET MAIN, with a 400 ms off-delay. Drives K5A and K5B. The K5 auxiliary NC contacts feed the guard-lock solenoids.
 * **SO3 WET PERMIT.** SO1 ∧ (AIRFLOW in series with the key NC) ∧ LEAKS ∧ LID ∧ ¬KEY_DEV ∧ EDM3. It needs 30 s of
   continuous airflow first, and is latched by RESET WET. Drives K3 and K4.
-* **SO4 HEAT.** SO1 ∧ SO3 ∧ EDM4. Drives K6 and K7. The 210 °C bimetal is in their coil line.
+* **SO4 HEAT.** SO1 ∧ SO3 ∧ EDM4. Drives K6 and K7. The heater cutoff hardware is on CUR-HOT.
 
 Inputs: 21 of 28 used. The 20-input base unit A1 has the 8-input expansion A2 (PNOZ m EF 8DI class), added for the second SF-13 channel (PM decision Q3); 7 inputs are spare. The full list is in `img/safety_wiring.png`:
 * e-stops S1 + S2 chained;
@@ -81,7 +81,7 @@ Inputs: 21 of 28 used. The 20-input base unit A1 has the 8-input expansion A2 (P
 | SF-02 front door | coded guard-locking switch (PFHd 1.5e-9, FRM-ENC part) → A1 → K1/K2 | 3 | 3.4e-8 | **d+** / d |
 | SF-03 wet door | as SF-02 → SO1–SO4 (pot vented through the normally-open vent) | 3 | 3.4e-8 | d / d |
 | SF-05/06 airflow, leaks | single contacts → SO3/SO4; daily fan-off proof test (WET-EXH) | 2 | – | c / c |
-| SF-08 heater over-temperature | IOB comparator → SSR (ch 1) + bimetal B2 → K6/K7 coils (ch 2, diverse) | 3-like | – | c / c |
+| SF-08 heater over-temperature | IOB comparator 210 °C → SSR (ch 1) + a manual-reset bimetal in series with each heater (ch 2, diverse), both on CUR-HOT (CUR-HOT design) | 3-like | – | c / c |
 | SF-11 guard locking | lock monitoring in the switch OSSD; lock power only through K5A NC + K5B NC + IOB request | 3 | – | d / c |
 | SF-13 heat/smoke | B13 smoke (relay NC, I6) + B18 heat (mechanical NC, I20): two diverse detectors, 1oo2 with discrepancy monitoring, monthly test-button proof test → A1 → all outputs | 3 | 6.8e-8 | **d** / d (thin: smoke-detector MTTFd 50 y is an ASSUMPTION) |
 | SF-14 hold-to-run | S11 2 ch (B10d 100 000) → SO2 → K5A/K5B | 3 | 1.0e-7 | d / c |
@@ -235,13 +235,15 @@ Calc E1–E4. **Met; T.**
 **Met by design; T (IT-03, IT-05, IT-06).**
 
 ### ELC-PWR-R15 · Heater power
-* Heater path: PS2 → K6/K7 (SO4) → SSR1 (DC MOSFET SSR, IOB PWM) → F30 → CUR-HOT.
-* Independent cutoff B2: a manual-reset bimetal set to **210 ± 5 °C**, so the highest opening is 215 °C and 100 K below
-  the 315 °C PGMEA auto-ignition temperature.
-  * It sits in a CUR-HOT plate pocket next to the PT100 and opens the K6/K7 coil line.
-  * Its lowest opening point is 205 °C, only 5 K above the 200 °C rating, so a 200 °C bake may nuisance-trip (thin,
-    calc J3).
+* Heater path: PS2 → K6/K7 (SO4) → F30 → CUR-HOT.
+  * The merged CUR-HOT design (PR #53) puts on the unit: 2 manual-reset bimetals (210 ± 5 °C) in series with the heaters,
+    and the DC SSR driven by the IOB.
+  * The first version of this design had its own SSR1 and a single bimetal in the K6/K7 coil line. Both are removed to
+    avoid duplicating CUR-HOT (−$80, −0.35 kg).
+* The bimetals' highest opening is 215 °C, 100 K below the 315 °C PGMEA auto-ignition temperature (calc J).
+* Their lowest opening is 205 °C, 5 K above the 200 °C rating (thin, calc J3). CUR-HOT owns the placement.
 * The IOB comparator is the second, diverse channel (ELC-IOB-R02).
+* SO4 removes the heater rail on MAIN or WET PERMIT loss.
 
 **Met by design; T (IT-08).**
 
@@ -289,12 +291,12 @@ Calc F. **Met by analysis, thin; T at M3.**
 * **Space: met.** The enclosure is 118 mm tall, 11.8 mm under the grid with the feet down. It is clear of WASTE (15),
   VAC (55), the legs and the IOB placeholder (15). It slides out to the left for service with 0 collisions against
   FRM-BAS (`img/service_slide.gif`).
-* **Mass: 9.85 kg ≤ 10 kg.** The owner raised the cap from 5 to 10 kg (decision Q1, 2026-12-14; ADR-0017 amendment
-  note 1). It was 9.48 kg at review; the second SF-13 detector and the input expansion add 0.37 kg. The margin is
-  **0.15 kg, thin**.
-* **Cost: ≈ $3 035.** The owner accepted ≈ $2 705 for the prototype (Q1). The PM Q3 fix adds $330: the expansion
-  ≈ $300 and the heat detector ≈ $30. ELC-PWR is first in the gate MV cost-down study (`00-program/gates/MV.md`).
-  * Effect on the cell: plan.md 9 Electronics 3 525 – 4 065; one-cell projection $13 351 – $15 777 (with the CUR-HOT design BOMs of PR #53) against SYS-022
+* **Mass: 9.50 kg ≤ 10 kg.** The owner raised the cap from 5 to 10 kg (decision Q1, 2026-12-14; ADR-0017 amendment
+  note 1). It was 9.48 kg at review; the second SF-13 detector and the input expansion add 0.37 kg; the SSR and bimetal, now
+  CUR-HOT's, remove 0.35 kg. The margin is **0.50 kg, thin**.
+* **Cost: ≈ $2 955.** The owner accepted ≈ $2 705 for the prototype (Q1). The PM Q3 fix adds $330 (the expansion
+  ≈ $300 and the heat detector ≈ $30); moving the SSR and bimetal to CUR-HOT removes $80. ELC-PWR is first in the gate MV cost-down study (`00-program/gates/MV.md`).
+  * Effect on the cell: plan.md 9 Electronics 3 445 – 3 985; one-cell projection $13 271 – $15 697 (with the CUR-HOT design BOMs of PR #53) against SYS-022
     $12 000 (`00-program/bom/cost-rollup.md`).
 
 **Met under owner decision Q1.**
@@ -317,7 +319,7 @@ wet-side e-stop on the left cage band, the two SF-13 detectors under the roof. I
 | Earthed barrier x 136–137 | 1 mm 5052, grommets for the PSU AC leads, perforated top band for airflow |
 | Front-wall rail | A1 PNOZ m B0, K1, K2, K5A, K5B, K6, K7, X3 field terminals |
 | Middle | PS1, PS2 standing (218 × 63.5 × 105) |
-| Back-wall rail | PS3, PS4, PS5, K3, K4, SSR1 |
+| Back-wall rail | PS3, PS4, PS5, K3, K4 (the SSR1 slot is free since the SSR moved to CUR-HOT) |
 | Right | FB1/FB2 ATO fuse blocks, C1, R1, fans M1/M2 (exhaust), M20 cable glands on the back wall toward the deck pass-throughs |
 
 The CAD report lists 0 interferences and 0 mains-spacing violations. Purchased parts are modelled as envelopes at
@@ -400,11 +402,11 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 | R11 K5 ≤ 500 ms | 52 ms | timer accuracy and contactor drop-out measured in IT-11 |
 | B1 arm fuse vs PS1 limit | 1.89 × at the low limit | short-circuit test in 05 |
 | R19 inside temperature | 3.5 K | fan flow UNVERIFIED; measure at M3 |
-| J3 bimetal vs 200 °C plate | 5 K | CUR-HOT places the pocket next to the PT100; nuisance-trip test |
+| J3 bimetal vs 200 °C plate | 5 K | CUR-HOT's (its design T8); nuisance-trip test |
 | H1 PE current at 240 V | **fail** 4.3 mA | accepted for the US kit (PM Q4); CE-file action MCORE-169 |
 | R08 SF-13 PL d | depends on the smoke-detector MTTFd 50 y ASSUMPTION and the monthly test | read the MTBF; IT-13 per detector |
-| R20 mass | 0.15 kg under the 10 kg cap | MV cost-down study also covers mass |
-| R20 cost | $3 035 = accepted $2 705 + $330 (Q3) | owner informed; MV cost-down study item 1 |
+| R20 mass | 0.50 kg under the 10 kg cap | MV cost-down study also covers mass |
+| R20 cost | $2 955 = accepted $2 705 + $330 (Q3) − $80 (SSR, bimetal on CUR-HOT) | owner informed; MV cost-down study item 1 |
 | A1 + A2 inputs | 21 of 28 used, 7 spare | – |
 
 ## 11. Changes requested from other units (separate PRs / intakes; owners review)
@@ -415,7 +417,7 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 | PGM-REQ: ICD-07 / DR-10 | vacuum pump and FFU on fused C13 outlets with their listed cords (Q5); PC on the 12 V rail (Q8) |
 | ARM-INT | keep-out boxes for both SF-13 detectors in `safety.py` (MCORE-168); §6.3 enabling release → Cat 1 (Q2); ARM OFF request sequencing for SF-11 |
 | FRM-ENC | SF-13 detector mounting under the roof: B13 at (150, 330), B18 at (125, 465); wet-side e-stop box in the left cage band (x 0–40, y 456–550, deck + 300…370); front doors: coded guard-locking switches, power-to-unlock, OSSD = closed AND locked, chainable |
-| CUR-HOT | pocket for the B2 bimetal next to the PT100; a cutoff of 210 ± 5 °C satisfies "215 °C" (Q9) |
+| CUR-HOT | none: the merged CUR-HOT design already has 2 bimetals 210 ± 5 °C and the DC SSR on the unit (Q9 settled; intake MCORE-165 superseded) |
 | ELC-IOB | inputs ARM STOP, `main_ok`, `wet_permit`, `arm_power`, `heat_ok`, enclosure thermostat; outputs ARM OFF request (I19), guard unlock relay, SSR1 PWM (24 V, ≤ 20 mA) |
 
 ## 12. Open questions and decisions (2026-12-14: owner Q1; Project Manager Q2–Q9 under owner delegation)
@@ -437,7 +439,7 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
   session).
 * PNOZ m B0: reaction time, output current, PFHd, timer accuracy, configurator licence.
 * 3RT2016: DC-1 rating at 24 V, varistor drop-out factor, coil power.
-* EF12: breaker type, leakage, outline. Detector rating. Bimetal part at 210 ± 5 °C. Enabling-device and key part
+* EF12: breaker type, leakage, outline. Detector ratings and MTBF. Enabling-device and key part
   numbers.
 * 61010-1 Annex K table values; ISO 13849-1 B10d values.
 * Load-side capacitance of the motion rail (1500 µF). Fan flow. WET spin power (allocation 100 W).

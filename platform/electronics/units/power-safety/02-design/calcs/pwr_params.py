@@ -182,6 +182,8 @@ DC_SF13 = 0.60               # discrepancy monitoring + monthly test of each cha
 BETA_SF13 = 0.02             # diverse principles (optical smoke vs thermal), separate cables; CCF score >= 65
 
 # --------------------------------------------------------------------------------------------- heater cutoff (R15)
+# The cutoff hardware is CUR-HOT's (merged CUR-HOT design, PR #53: 2 manual-reset bimetals 210 ± 5 °C in series with
+# the heaters + the DC SSR on the unit). ELC-PWR supplies the heater rail through K6/K7 (SO4); calc J checks the numbers.
 CUTOFF_NOM, CUTOFF_TOL = 210.0, 5.0       # this design: 210 ± 5 °C so the upper bound is the 215 °C requirement
 T_PLATE_MAX = 200.0                       # CUR-HOT-R01 rated
 AIT_MIN = 315.0                           # PGMEA auto-ignition (SAF-HAZ calc 4)
@@ -210,7 +212,7 @@ RESERVED = {   # FRM-BAS-R16 (layout.py UNDER_DECK) + legs (layout.py LEG_XY, 40
 
 # --------------------------------------------------------------------------------------------- masses (R20), kg
 MASS = {"PSUs": sum(v[6] for v in PSU.values()), "PNOZ m B0 + EF 8DI": 0.37, "contactors 6 x 3RT2016": 6 * 0.24,
-        "relays K3 K4": 0.2, "SSR + heatsink": 0.35, "inlet module EF12": 0.25, "fuse holders, blocks, terminals": 0.6,
+        "relays K3 K4": 0.2, "inlet module EF12": 0.25, "fuse holders, blocks, terminals": 0.6,
         "enclosure 1.0 mm Al 5052 + lid + barrier": None, "operator panel box (printed PETG, SELV only) + devices": 0.55,
         "wet-side e-stop box (printed) + device": 0.15, "SF-13 detectors (2)": 0.25, "wiring and glands": 0.8, "fans": 0.1, "bulk capacitor": 0.1}
 RHO_AL = 2.68e-6
@@ -225,7 +227,6 @@ COST = {
     "Pilz PNOZmulti 2 m B0 (772100) incl. configurator": (760.0, 1, "Pilz e-shop bundle 772714 EUR 712.19 (search)"),
     "Siemens 3RT2016-1BB42 + varistor + 3RH2911 aux": (75.0, 6, "ESTIMATE"),
     "Finder 7S force-guided relay 24 V DC": (40.0, 2, "ESTIMATE"),
-    "DC SSR 40 A + DIN heatsink": (60.0, 1, "ESTIMATE"),
     "Schurter EF12 C20 inlet/filter/switch/breaker": (60.0, 1, "ESTIMATE"),
     "e-stop 2-ch + enclosure": (60.0, 2, "ESTIMATE"),
     "key selector 2NO+1NC+1NO, key out in AUTO": (70.0, 1, "ESTIMATE"),
@@ -236,7 +237,6 @@ COST = {
     "enclosure sheet parts (SendCutSend, 3 parts) + printed panel boxes": (95.0, 1, "ESTIMATE"),
     "fans 60 mm 24 V + guards/filters": (15.0, 2, "ESTIMATE"),
     "4700 uF bulk cap, 10 Ω 25 W bleeder, PTCs": (25.0, 1, "ESTIMATE"),
-    "manual-reset 210 °C bimetal cutoff": (20.0, 1, "ESTIMATE"),
     "SF-13 B13 photoelectric smoke detector (4-wire, Form C relay)": (60.0, 1, "ESTIMATE"),
     "SF-13 B18 heat detector 57 °C fixed + rate-of-rise, NC contact": (30.0, 1, "ESTIMATE"),
     "Pilz PNOZmulti 2 input expansion PNOZ m EF 8DI (8 inputs)": (300.0, 1, "ESTIMATE, UNVERIFIED (PM Q3: second SF-13 channel)"),

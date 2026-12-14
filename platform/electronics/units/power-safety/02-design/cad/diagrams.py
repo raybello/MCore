@@ -78,9 +78,9 @@ arrow(ax, 20.8, 16.7, 21.9, 17.3)
 arrow(ax, 20.8, 14.3, 21.9, 14.3)
 blk(ax, 13.0, 10.6, 3.0, 1.6, "PS2 out", C_DC)
 arrow(ax, 12.1, 11.35, 13.0, 11.4, txt="24 V")
-blk(ax, 17.0, 10.6, 3.8, 1.6, "K6 + K7 (HEAT, SO4)\n+ 210 °C bimetal B2\nin the coil line", C_SAF, bold=True)
+blk(ax, 17.0, 10.6, 3.8, 1.6, "K6 + K7 (HEAT, SO4)", C_SAF, bold=True)
 arrow(ax, 16.0, 11.4, 17.0, 11.4)
-blk(ax, 21.9, 10.6, 5.6, 1.6, "SSR1 DC 40 A (IOB PWM) → F30 15 A\n→ CUR-HOT 2 × cartridge ≤ 250 W\nF31 15 A reserve 250 W", C_DC)
+blk(ax, 21.9, 10.6, 5.6, 1.6, "F30 15 A → CUR-HOT: 2 bimetals +\nDC SSR (IOB PWM) on the unit, ≤ 250 W\nF31 15 A reserve 250 W", C_DC)
 arrow(ax, 20.8, 11.4, 21.9, 11.4)
 blk(ax, 13.0, 6.6, 3.0, 2.4, "PS3 control 24 V\n(unswitched)\nsafety controller,\ncoils, sensors", C_DC)
 arrow(ax, 12.1, 8.55, 13.0, 7.8)
@@ -153,7 +153,7 @@ logic = [
      "latch; off-delay 400 ms", "K5A, K5B → arm rail; K5 aux NC × 2 in the guard-lock solenoid supply (power-to-unlock)"),
     ("SO3  WET PERMIT", "= SO1 ∧ AIRFLOW∧KEY_AUTO (on-delay 30 s purge) ∧ LEAKS∧LID ∧ ¬KEY_DEV ∧ EDM3 ∧ RESET_WET latch",
      "K3, K4 → 24 V wet valve rail; pot vent normally open"),
-    ("SO4  HEAT", "= SO1 ∧ SO3 ∧ EDM4 (RESET_WET latch)", "K6, K7 (210 °C bimetal B2 in the coil line) → heater SSR"),
+    ("SO4  HEAT", "= SO1 ∧ SO3 ∧ EDM4 (RESET_WET latch)", "K6, K7 → heater rail F30 → CUR-HOT (2 bimetals 210 ± 5 °C + DC SSR on the unit, CUR-HOT design)"),
 ]
 ax.text(16.6, 19.4, "Logic (PNOZmulti Configurator; each output: semiconductor, 2 contactors + feedback = Cat 3)", fontsize=9,
         weight="bold")
@@ -173,8 +173,8 @@ beh = [
     "Airflow lost or leak: SO3 + SO4 off ≤ 20 ms after the contact opens (switch time constant ≤ 1 s, SF-05/06); "
     "return needs 30 s of continuous airflow and RESET WET.",
     "Mains dropout: all outputs off; on return nothing restarts until RESET MAIN (R22).",
-    "Heater over-temperature: IOB comparator disables SSR1 (ch 1); bimetal B2 opens K6/K7 coils (ch 2), manual reset "
-    "at the bimetal.",
+    "Heater over-temperature (SF-08, CUR-HOT design): IOB comparator 210 °C disables the SSR (ch 1); a manual-reset "
+    "bimetal 210 ± 5 °C in series with each heater breaks its current (ch 2).",
     "SF-13: B13 (smoke) and B18 (heat) on one 2-channel input with discrepancy monitoring; either opening trips SO1-SO4 "
     "and the arm Cat 1; a discrepancy (one channel open alone > 5 s after the other is back) latches a fault. Monthly "
     "test-button check of each detector separately, logged (SAF-HAZ SOP) = proof test.",

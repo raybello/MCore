@@ -117,13 +117,12 @@ F  Thermal inside the power enclosure (R19)
   loss: PS5 5 V                                                           5.7 W      
   loss: contactor coils (6 x 4 W)                                        24.0 W      
   loss: safety controller + relays                                        6.4 W      
-  loss: heater SSR (10.4 A, 0.02 Ω)                                       2.2 W      
   loss: fuses, contacts, wiring (ASSUMPTION)                              6.0 W      
-  total heat in the enclosure at plausible peak                           138 W      
-  natural convection only (sides + lid, base on the bench)                 76 K      A = 0.331 m²: too hot
-  forced: 2 x 60 mm fans, 25 m³/h free air x 0.5 each                    16.5 K      air rise; inside 46.5 °C at 30 °C room
-  -> F1 R19 inside <= 50 °C: PASS (thin) (46.5 °C, margin 3.5 K)
-  one fan failed                                                         63.0 °C     enclosure thermostat 55 °C NC -> IOB alarm, SW-ORC stops new steps; PSUs keep their own OTP
+  total heat in the enclosure at plausible peak                           136 W      
+  natural convection only (sides + lid, base on the bench)                 75 K      A = 0.331 m²: too hot
+  forced: 2 x 60 mm fans, 25 m³/h free air x 0.5 each                    16.2 K      air rise; inside 46.2 °C at 30 °C room
+  -> F1 R19 inside <= 50 °C: PASS (thin) (46.2 °C, margin 3.8 K)
+  one fan failed                                                         62.5 °C     enclosure thermostat 55 °C NC -> IOB alarm, SW-ORC stops new steps; PSUs keep their own OTP
   HRP-600 at 40-46 % load at <= 50 °C ambient                                        inside the full-load region of the derating curve (100 % to 50 °C typical, UNVERIFIED)
   lid/skin temperature ~ inside air - 2 K (1.5 mm Al)                      44 °C     
   -> F2 R19 touchable skin <= 45 °C: PASS (44 °C)
@@ -167,13 +166,13 @@ I  Performance level, ISO 13849-1 (R08)
   SF-08 heater: IOB comparator (ch 1) + bimetal cutoff opening K6/K7 (ch 2, diverse)                     Cat 3-like, PL c >= PLr c
   SF-11 guard locking: lock monitoring in the coded locking switch OSSD + K5 NC in the lock supply                     PL d >= PLr c
 
-J  Heater hardware over-temperature cutoff (R15, CUR-HOT-R01, SAF-HAZ-R10)
---------------------------------------------------------------------------
-  cutoff nominal ± tolerance                                          210 ± 5 °C     manual-reset bimetal, NC
+J  Heater hardware over-temperature cutoff (R15, CUR-HOT-R01, SAF-HAZ-R10): CUR-HOT bimetals (merged CUR-HOT design, PR #53)
+----------------------------------------------------------------------------------------------------------------------------
+  cutoff nominal ± tolerance                                          210 ± 5 °C     2 manual-reset bimetals on CUR-HOT, in series with each heater
   -> J1 highest opening <= 215 °C (R15, CUR-HOT-R01): PASS (215 °C)
   -> J2 highest opening >= 100 K below the 315 °C AIT: PASS (100 K)
-  -> J3 lowest opening above the 200 °C rated plate: PASS (thin) (205 °C, 5 K above: a 200 °C bake may nuisance-trip if the sensor pocket runs hotter than the PT100 (CUR-HOT to place it next to the PT100))
-  contact load: K6 + K7 coils 2 x 4 W at 24 V                            0.33 A      bimetal rating >= 1 A DC (UNVERIFIED pn)
+  -> J3 lowest opening above the 200 °C rated plate: PASS (thin) (205 °C, 5 K above: a 200 °C bake may nuisance-trip; CUR-HOT owns the placement (its design T8))
+  bimetal contact load: one 125 W heater at 24 V                         5.21 A      CUR-HOT part rating (CUR-HOT bom)
 
 K  Space under the deck (R20, FRM-BAS-R05/R16)
 ----------------------------------------------
@@ -204,7 +203,6 @@ L  Mass (R20)
   PNOZ m B0 + EF 8DI                                                     0.37 kg     
   contactors 6 x 3RT2016                                                 1.44 kg     
   relays K3 K4                                                           0.20 kg     
-  SSR + heatsink                                                         0.35 kg     
   inlet module EF12                                                      0.25 kg     
   fuse holders, blocks, terminals                                        0.60 kg     
   enclosure 1.0 mm Al 5052 + lid + barrier                               1.39 kg     
@@ -214,7 +212,7 @@ L  Mass (R20)
   wiring and glands                                                      0.80 kg     
   fans                                                                   0.10 kg     
   bulk capacitor                                                         0.10 kg     
-  -> L1 R20 unit mass <= 10 kg (ADR-0017 ELC-1 cap, amended by owner decision Q1, 2026-12-14; was 5 kg): PASS (thin) (9.85 kg, margin 0.15 kg (PSUs alone 3.3 kg))
+  -> L1 R20 unit mass <= 10 kg (ADR-0017 ELC-1 cap, amended by owner decision Q1, 2026-12-14; was 5 kg): PASS (thin) (9.50 kg, margin 0.50 kg (PSUs alone 3.3 kg))
 
 M  Cost (R20, plan.md 9)
 ------------------------
@@ -225,7 +223,6 @@ M  Cost (R20, plan.md 9)
   Pilz PNOZmulti 2 m B0 (772100) incl. configurator x 1                   760 USD    Pilz e-shop bundle 772714 EUR 712.19 (search)
   Siemens 3RT2016-1BB42 + varistor + 3RH2911 aux x 6                      450 USD    ESTIMATE
   Finder 7S force-guided relay 24 V DC x 2                                 80 USD    ESTIMATE
-  DC SSR 40 A + DIN heatsink x 1                                           60 USD    ESTIMATE
   Schurter EF12 C20 inlet/filter/switch/breaker x 1                        60 USD    ESTIMATE
   e-stop 2-ch + enclosure x 2                                             120 USD    ESTIMATE
   key selector 2NO+1NC+1NO, key out in AUTO x 1                            70 USD    ESTIMATE
@@ -236,14 +233,13 @@ M  Cost (R20, plan.md 9)
   enclosure sheet parts (SendCutSend, 3 parts) + printed panel boxes x 1           95 USD    ESTIMATE
   fans 60 mm 24 V + guards/filters x 2                                     30 USD    ESTIMATE
   4700 uF bulk cap, 10 Ω 25 W bleeder, PTCs x 1                            25 USD    ESTIMATE
-  manual-reset 210 °C bimetal cutoff x 1                                   20 USD    ESTIMATE
   SF-13 B13 photoelectric smoke detector (4-wire, Form C relay) x 1           60 USD    ESTIMATE
   SF-13 B18 heat detector 57 °C fixed + rate-of-rise, NC contact x 1           30 USD    ESTIMATE
   Pilz PNOZmulti 2 input expansion PNOZ m EF 8DI (8 inputs) x 1           300 USD    ESTIMATE, UNVERIFIED (PM Q3: second SF-13 channel)
   wire, ferrules, connectors x 1                                           80 USD    ESTIMATE
-  ELC-PWR total (ESTIMATE)                                               3035 USD    
+  ELC-PWR total (ESTIMATE)                                               2955 USD    
   owner-accepted prototype cost (Q1, 2026-12-14)                         2705 USD    design at PR #54 first review
-  -> M1 R20 ELC-PWR within the owner-accepted cost (Q1) + PM Q3 additions: PASS (thin) ($3035 = $2,705 accepted + $330 for the second SF-13 detector and the EF 8DI input expansion (PM decision Q3); first item of the MV cost-down study)
+  -> M1 R20 ELC-PWR within the owner-accepted cost (Q1) + PM Q3 additions: PASS (thin) ($2955 = $2,705 accepted + $330 for the second SF-13 detector and the EF 8DI input expansion (PM decision Q3) - $80 for the heater SSR and bimetal, which are CUR-HOT's (merged CUR-HOT design, PR #53); first item of the MV cost-down study)
   plan.md 9 'Electronics' line (also PCBs, PC, hubs)                1000-1800 USD    
 
 Flags (thin margins and failures)
@@ -253,9 +249,9 @@ Flags (thin margins and failures)
   * C1 R04 motion rail removed <= 100 ms: 79 ms, margin 21 ms; the 1500 uF load capacitance is an ASSUMPTION, IT-01 measures it
   * C3 R11 ARM STOP <= 20 ms: 20 ms (= the controller response, UNVERIFIED)
   * D2 K5 <= 500 ms (ADR-0019): 448 ms, margin 52 ms
-  * F1 R19 inside <= 50 °C: 46.5 °C, margin 3.5 K
+  * F1 R19 inside <= 50 °C: 46.2 °C, margin 3.8 K
   * H1 R17 PE current <= 3.5 mA at 240 V: FAIL 4.25 mA
   * I SF-13 heat/smoke (2 diverse detectors, Cat 3) reaches PLr d: PL d; Cat 3 needs MTTFd >= 30 y per channel (smoke 50 y ASSUMPTION) and DCavg >= 60 % (discrepancy + monthly test); CCF beta 2 % (diverse principles)
-  * J3 lowest opening above the 200 °C rated plate: 205 °C, 5 K above: a 200 °C bake may nuisance-trip if the sensor pocket runs hotter than the PT100 (CUR-HOT to place it next to the PT100)
-  * L1 R20 unit mass <= 10 kg (ADR-0017 ELC-1 cap, amended by owner decision Q1, 2026-12-14; was 5 kg): 9.85 kg, margin 0.15 kg (PSUs alone 3.3 kg)
-  * M1 R20 ELC-PWR within the owner-accepted cost (Q1) + PM Q3 additions: $3035 = $2,705 accepted + $330 for the second SF-13 detector and the EF 8DI input expansion (PM decision Q3); first item of the MV cost-down study
+  * J3 lowest opening above the 200 °C rated plate: 205 °C, 5 K above: a 200 °C bake may nuisance-trip; CUR-HOT owns the placement (its design T8)
+  * L1 R20 unit mass <= 10 kg (ADR-0017 ELC-1 cap, amended by owner decision Q1, 2026-12-14; was 5 kg): 9.50 kg, margin 0.50 kg (PSUs alone 3.3 kg)
+  * M1 R20 ELC-PWR within the owner-accepted cost (Q1) + PM Q3 additions: $2955 = $2,705 accepted + $330 for the second SF-13 detector and the EF 8DI input expansion (PM decision Q3) - $80 for the heater SSR and bimetal, which are CUR-HOT's (merged CUR-HOT design, PR #53); first item of the MV cost-down study

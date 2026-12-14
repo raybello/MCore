@@ -29,13 +29,13 @@ Plane: [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/) (ELC-PWR)
 | PL | SF-01/02/03/13/14 PL d (PFHd 3.4e-8 … 1.0e-7; SF-13 6.8e-8 with 2 diverse detectors) |
 | Enclosure | 455 × 330 × 118 mm under the deck, 46.5 °C inside at a 30 °C room, 0 spacing violations, 0 interferences |
 | Arm | smoke detector ≥ 127.6 mm, heat detector ≥ 165.7 mm, wet-side e-stop ≥ 92.3 mm on every path; park ≥ 253 mm |
-| Mass / cost | 9.85 kg (cap 10 kg since owner Q1) / ≈ $3 035 (accepted $2 705 + $330 for PM Q3) |
+| Mass / cost | 9.50 kg (cap 10 kg since owner Q1) / ≈ $2 955 (accepted $2 705 + $330 for PM Q3 − $80 for the SSR and bimetal, now CUR-HOT's) |
 
 ## Findings (agent pre-review)
 | # | Finding | Severity (H/M/L) | Resolution | Commit |
 |---|---|---|---|---|
-| P1 | Unit mass 9.48 kg against the ADR-0017 ELC-1 cap of 5 kg. The cap counted PSUs, the relay and terminals, but no mains enclosure, contactors or operator devices | H | **Owner Q1: accepted.** Cap 10 kg (ADR-0017 amendment note 1); design 9.85 kg after Q3 (margin 0.15 kg, thin); cell roll-up 151.2–164.8 kg ≤ 170 | decisions commit |
-| P2 | Cost ≈ $2 705 against this unit's $800 allocation; plan.md 9 "Electronics" $1 000–1 800 also holds the PCBs and the PC | H | **Owner Q1: accepted** for the prototype. plan.md 9 Electronics 3 525 – 4 065; one cell $11 756 – $14 654 vs SYS-022 $12 000; ELC-PWR first in the MV cost-down study (MV.md). $330 added since by Q3 | decisions commit |
+| P1 | Unit mass 9.48 kg against the ADR-0017 ELC-1 cap of 5 kg. The cap counted PSUs, the relay and terminals, but no mains enclosure, contactors or operator devices | H | **Owner Q1: accepted.** Cap 10 kg (ADR-0017 amendment note 1); design 9.50 kg after Q3 and the CUR-HOT rebase (margin 0.50 kg, thin); cell roll-up 150.9–164.5 kg ≤ 170 | decisions commit |
+| P2 | Cost ≈ $2 705 against this unit's $800 allocation; plan.md 9 "Electronics" $1 000–1 800 also holds the PCBs and the PC | H | **Owner Q1: accepted** for the prototype. plan.md 9 Electronics 3 445 – 3 985; one cell $13 271 – $15 697 vs SYS-022 $12 000 (incl. the CUR-HOT design BOMs, PR #53); ELC-PWR first in the MV cost-down study (MV.md). $330 added since by Q3 | decisions commit |
 | P3 | SF-13 reaches PL c (one detector contact) against SAF-HAZ PLr d | M | **PM Q3: PL c not accepted.** Added B18 heat detector (diverse), 2-channel input I6/I20 with discrepancy monitoring on the new EF 8DI expansion, monthly test-button proof test: PFHd 6.8e-8, PL d (calc I); renders, CAD, arm check, BOM C24/C27/C28 updated | decisions commit |
 | P4 | PE current at 240 V is 4.3 mA with the pump and FFU on the outlets (2.6 mA at 120 V) | M | **PM Q4: accepted** for the v1.0 US kit (2.6 mA at 120 V); CE-file action [MCORE-169](https://plane.raybello.com/voltpak/browse/MCORE-169/) (61010-1:2010+A1 6.3 limit; 5.2 marking + reinforced PE if mitigation fails) | decisions commit |
 | P5 | ARM-INT §6.3 asks for Cat 0 on the enabling release; a brakeless arm falls | M | **PM Q2: accepted** (no brakes); ICD-09 / ARM-INT changes in MCORE-162/163 | – |
@@ -56,11 +56,13 @@ Plane: [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/) (ELC-PWR)
 | Q6 | Project Manager | Accepted: heaters stay on WET PERMIT | design.md §3 |
 | Q7 | Project Manager | Accepted: WET valve rail 24 V | ICD-09 intake MCORE-162 |
 | Q8 | Project Manager | Accepted: PC on the 12 V rail | design.md §2 |
-| Q9 | Project Manager | Accepted: bimetal 210 ± 5 °C | CUR-HOT intake MCORE-165 |
+| Q9 | Project Manager | Accepted: bimetal 210 ± 5 °C | already in the merged CUR-HOT design (2 bimetals + SSR on the unit); ELC-PWR SSR1/B2 removed; MCORE-165 superseded |
 | – | Project Manager | ARM-INT keep-out around the roof SF-13 detectors as an intake | [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/) |
 
-The Q3 fix costs $330 (≈ $3 035 total) and 0.37 kg (9.85 kg, 0.15 kg under the new cap). Both go into the MV cost-down
-study; the owner's acceptance was given on the $2 705 / 9.48 kg figures and is reported with the new numbers.
+The Q3 fix costs $330 and 0.37 kg. Rebasing onto the merged CUR-HOT design (PR #53) removed the heater SSR and the
+bimetal from ELC-PWR (CUR-HOT carries 2 bimetals and the SSR; −$80, −0.35 kg). Net: ≈ $2 955 and 9.50 kg (0.50 kg under
+the new cap). Both go into the MV cost-down study; the owner's acceptance was given on the $2 705 / 9.48 kg figures and
+is reported with the new numbers.
 
 ## Owner sign-off
 | Reviewer | Date | Decision |

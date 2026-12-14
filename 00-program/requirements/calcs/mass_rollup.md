@@ -10,12 +10,12 @@ v1.1 baseline before ADR-0017: 159.7–198.9 kg (`mass_reduction_study.md`).
 
 | Check | Low (kg) | High (kg) | Limit (kg) | Verdict |
 |---|---|---|---|---|
-| **Cell total vs SYS-024** | **151.2** | **164.8** | 170 | **PASS** (low within; margin +18.8 / +5.2) |
+| **Cell total vs SYS-024** | **150.9** | **164.5** | 170 | **PASS** (low within; margin +19.1 / +5.5) |
 | PRS-MFR vs PRS-MFR-R07 | 28.83 | 28.83 | 30 | **PASS** |
 | FRM-BAS vs FRM-BAS-R12 | 32.2 | 32.2 | 34 | **PASS** |
 | Loaded PRS station on the deck (PRS-MFR + CXY + FST + CHK + OPT + DCK) vs ICD-01 §1.3 | 34.15 | 34.56 | 35 | **PASS** |
 | Loaded PRS station on the deck vs FRM-BAS R10 limit (C4b) | 34.15 | 34.56 | 35.1 | **PASS** |
-| of which DESIGN lines | 74.8 | 74.8 | | 45 % of the high total |
+| of which DESIGN lines | 74.4 | 74.4 | | 45 % of the high total |
 
 PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loaded station is checked against ICD-01 §1.3 (≤ 35 kg) and the FRM-BAS C4b deck limit (35.1 kg).
 
@@ -47,7 +47,7 @@ PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loade
 | FRM-ENC | HEPA H13 FFU ~300 × 300 | 2.00 | 3.50 | CAP | ADR-0017 cap 3.5 kg (study ENC-5); FRM-ENC-R03 still met by test |
 | FRM-ENC | hinges, latches, safety switches, LED strip, sensors, film | 1.00 | 2.00 | ESTIMATE | allowance A-5 |
 | WET-EXH | wet sub-enclosure, inline fan Ø100, in-cell duct, PP containment tray, 3 empty waste bottles, sensors | 5.00 | 7.00 | CAP | ADR-0017 cap 7 kg (study WEX-1); low end of A-6 kept |
-| ELC-PWR | power enclosure, 5 PSUs, inlet, safety controller + expansion, 6 contactors, operator panel, wet-side e-stop, 2 SF-13 detectors | 9.85 | 9.85 | DESIGN | `platform/electronics/units/power-safety/02-design/calcs/pwr_calcs_output.txt` calc L; cap 10 kg (ADR-0017 amendment note 1, owner decision Q1 2026-12-14) |
+| ELC-PWR | power enclosure, 5 PSUs, inlet, safety controller + expansion, 6 contactors, operator panel, wet-side e-stop, 2 SF-13 detectors | 9.50 | 9.50 | DESIGN | `platform/electronics/units/power-safety/02-design/calcs/pwr_calcs_output.txt` calc L; cap 10 kg (ADR-0017 amendment note 1, owner decision Q1 2026-12-14) |
 | ELC-PWR (PC) | orchestrator PC (mini PC) + USB hubs | 0.70 | 1.00 | CAP | ADR-0017 cap 1 kg, mini PC (study ELC-2) |
 | ELC-MCB | 2 motion boards (rev B) + tray + 5 encoder splitter boards | 0.30 | 0.60 | ESTIMATE | allowance A-7 |
 | ELC-IOB | station I/O board | 0.20 | 0.40 | ESTIMATE | allowance A-7 |
@@ -55,7 +55,7 @@ PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loade
 | Utilities (ICD-07, under deck) | vacuum pump, inlet shut-off, 5 µm filter, 1 L buffer, manifolds, valves (compressor off the cell) | 3.00 | 6.00 | ESTIMATE | allowance A-8 less the 3–7 kg compressor (ADR-0017, study UTL-1); ICD-07 §7.5 v1.2 |
 | Cell wiring | cables, tubing, fittings, cable ducts across the cell | 2.00 | 5.00 | ESTIMATE | allowance A-9 |
 | FW-*, SW-*, PRC-*, SAF-HAZ, PGM-* | no hardware | 0.00 | 0.00 | DESIGN | units without physical parts |
-| **Total** | | **151.2** | **164.8** | | |
+| **Total** | | **150.9** | **164.5** | | |
 
 ## Largest contributors (high)
 
@@ -63,7 +63,7 @@ PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loade
 * FRM-BAS: 32.2 kg (20 %)
 * FRM-ENC: 23.8 kg (14 %)
 * WET-BNC: 12.0 kg (7 %)
-* ELC-PWR: 10.8 kg (7 %)
+* ELC-PWR: 10.5 kg (6 %)
 * WET-EXH: 7.0 kg (4 %)
 
 ## Allowances (UNVERIFIED; each is replaced when the owning unit passes 02-design)
@@ -80,10 +80,10 @@ PRS-MFR-R07 (≤ 30 kg) is the PRS-MFR unit alone (owner decision 23); the loade
 
 ## Notes
 
-* ELC-PWR: design 9.85 kg against the amended 10 kg cap (ADR-0017 amendment note 1, owner decision Q1 on the ELC-PWR design review, [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)); was a 3.5–5.0 kg CAP line.
+* ELC-PWR: design 9.50 kg against the amended 10 kg cap (ADR-0017 amendment note 1, owner decision Q1 on the ELC-PWR design review, [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/)); was a 3.5–5.0 kg CAP line.
 * PRS-MFR: design rev. B gives 28.83 kg (v1.1 baseline 24.97–26.67 kg). ADR-0017 item MFR-1 (stage base plate removed) is in that figure; the rest of the change is the 12 × 12 × 2 in granite, the raised bridge and the 1.75 × 4 in columns the f1 requirement needs (PRS-MFR design.md 0).
 * ADR-0017 (scenario (c)) is applied in full. BAS-2 is applied by the FRM-BAS 03-review: corner brackets are the bent 5052 part FRM-BAS-P07 at 23.0 g (≤ 25 g), with their M6 fasteners now booked as a separate line; the FRM-BAS line above reads the result (C3), with the Elesa feet replacing the 0.15 kg foot estimate. Plane: [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) (FRM-BAS). MFR-1 is applied by PRS-MFR design rev. B (Plane: [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)).
 * Zone budgets (WIO, CTS, WET, CUR, RCK, FDR) are the ICD-01 §1.3 proposals, used as the mass each station may reach. Reduction options and scenarios: `mass_reduction_study.md` (gap G-19).
-* The six station-zone lines are ICD-01 budgets (the most each station may weigh), not designs; they total 37 kg, so 22 % of the high total rests on stations that have no design yet; the 5.2 kg margin equals 14 % of their budgets.
+* The six station-zone lines are ICD-01 budgets (the most each station may weigh), not designs; they total 37 kg, so 22 % of the high total rests on stations that have no design yet; the 5.5 kg margin equals 15 % of their budgets.
 * Liquids are excluded (SYS-024: empty bottles). Tools are counted once, wherever they are stored.
 * Sources (external): Misumi HFS5-2020 0.50 kg/m, https://uk.misumi-ec.com/vona2/detail/110302683920 ; reBot B601-DM ≈ 4.7 kg, https://www.seeedstudio.com/reBot-Arm-B601-DM-Bundle.html .

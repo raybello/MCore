@@ -195,8 +195,6 @@ for name, (pp, wc) in rails.items():
     loss[name] = pp / e_pp - pp
 loss["contactor coils (6 x 4 W)"] = 6 * P.COIL_W
 loss["safety controller + relays"] = 5 + 1.4
-i_heat = 250 / 24
-loss["heater SSR (10.4 A, 0.02 Ω)"] = i_heat ** 2 * P.SSR_RON
 loss["fuses, contacts, wiring (ASSUMPTION)"] = 6.0
 for k, v in loss.items():
     row(f"loss: {k}", f"{v:.1f}", "W")
@@ -334,16 +332,15 @@ row("SF-11 guard locking: lock monitoring in the coded locking switch OSSD + K5 
     "PL d >= PLr c")
 
 # ============================================================================================= J
-h("J  Heater hardware over-temperature cutoff (R15, CUR-HOT-R01, SAF-HAZ-R10)")
+h("J  Heater hardware over-temperature cutoff (R15, CUR-HOT-R01, SAF-HAZ-R10): CUR-HOT bimetals (merged CUR-HOT design, PR #53)")
 hi = P.CUTOFF_NOM + P.CUTOFF_TOL
 lo = P.CUTOFF_NOM - P.CUTOFF_TOL
-row("cutoff nominal ± tolerance", f"{P.CUTOFF_NOM:.0f} ± {P.CUTOFF_TOL:.0f}", "°C", "manual-reset bimetal, NC")
+row("cutoff nominal ± tolerance", f"{P.CUTOFF_NOM:.0f} ± {P.CUTOFF_TOL:.0f}", "°C", "2 manual-reset bimetals on CUR-HOT, in series with each heater")
 check("J1 highest opening <= 215 °C (R15, CUR-HOT-R01)", hi <= 215, f"{hi:.0f} °C")
 check("J2 highest opening >= 100 K below the 315 °C AIT", P.AIT_MIN - hi >= 100, f"{P.AIT_MIN - hi:.0f} K")
 check("J3 lowest opening above the 200 °C rated plate", lo > P.T_PLATE_MAX, f"{lo:.0f} °C, {lo - P.T_PLATE_MAX:.0f} K "
-      f"above: a 200 °C bake may nuisance-trip if the sensor pocket runs hotter than the PT100 (CUR-HOT to place it "
-      f"next to the PT100)", thin=(lo - P.T_PLATE_MAX) < 10)
-row("contact load: K6 + K7 coils 2 x 4 W at 24 V", f"{8 / 24:.2f}", "A", "bimetal rating >= 1 A DC (UNVERIFIED pn)")
+      f"above: a 200 °C bake may nuisance-trip; CUR-HOT owns the placement (its design T8)", thin=(lo - P.T_PLATE_MAX) < 10)
+row("bimetal contact load: one 125 W heater at 24 V", f"{125 / 24:.2f}", "A", "CUR-HOT part rating (CUR-HOT bom)")
 
 # ============================================================================================= K
 h("K  Space under the deck (R20, FRM-BAS-R05/R16)")
@@ -384,8 +381,9 @@ for k, (u, q, s) in P.COST.items():
 row("ELC-PWR total (ESTIMATE)", f"{tot:.0f}", "USD")
 row("owner-accepted prototype cost (Q1, 2026-12-14)", "2705", "USD", "design at PR #54 first review")
 check("M1 R20 ELC-PWR within the owner-accepted cost (Q1) + PM Q3 additions", tot <= 2705 + 330 + 1,
-      f"${tot:.0f} = $2,705 accepted + ${tot - 2705:.0f} for the second SF-13 detector and the EF 8DI input expansion "
-      f"(PM decision Q3); first item of the MV cost-down study", thin=True)
+      f"${tot:.0f} = $2,705 accepted + $330 for the second SF-13 detector and the EF 8DI input expansion (PM decision "
+      f"Q3) - $80 for the heater SSR and bimetal, which are CUR-HOT's (merged CUR-HOT design, PR #53); first item of the "
+      f"MV cost-down study", thin=True)
 row("plan.md 9 'Electronics' line (also PCBs, PC, hubs)", f"{P.PLAN_ELECTRONICS[0]:.0f}-{P.PLAN_ELECTRONICS[1]:.0f}", "USD")
 
 h("Flags (thin margins and failures)")
