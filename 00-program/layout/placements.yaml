@@ -25,11 +25,12 @@ bench:
 
 frames:
   # PRS station frame = ICD-08 8.1: origin on the optical axis at the granite top, X right, Y back, Z up.
-  # XY: centre of the PRS zone of plan.md 3.1 (x 620-1000, y 300-850) -> (810, 575). PROVISIONAL until FRM-BAS / ICD-01
-  #     fix the PRS seat positions on the deck grid.
+  # XY: optical axis at deck (790, 640) (ICD-01 1.3, Project Manager decision on ARM-INT Q2, PR #34, MCORE-32: the
+  #     arm's +Y paddle entry stays within J5 reach and the PRS-MFR tray and seats stay in the PRS zone). Was the
+  #     provisional zone centre (810, 575).
   # Z:  deck top 186.18 + 103.0 (PRS-MFR assembly: deck-seat underside at z = -103.0 below the granite top,
   #     PRS-MFR 02-design/cad/step/PRS-MFR_assembly_h272p5.step bounding box) = 289.18.
-  PRS: {position: [810, 575, 289.18], rotation: [0, 0, 0]}
+  PRS: {position: [790, 640, 289.18], rotation: [0, 0, 0]}
   # Focal plane of the PRS: H_w = 240.0 above the granite top (ICD-08 8.2).
   PRS-HW: {frame: PRS, position: [0, 0, 240.0], rotation: [0, 0, 0]}
 
@@ -41,21 +42,21 @@ units:
     step: stations/precision-station/units/metrology-frame/02-design/cad/step/PRS-MFR_assembly_h272p5.step
     group: PRS
     status: "CAD (PRS-MFR design, PR #30); STEP frame = ICD-08 station frame"
-    envelope: {min: [640, 400, 186.18], max: [980, 750, 740]}
+    envelope: {min: [620, 465, 186.18], max: [960, 815, 740]}
   PRS-CXY:
     frame: PRS
     position: [0, 0, 0]
     step: stations/precision-station/units/coarse-xy-stage/02-design/cad/step/cxy_assembly.step
     group: PRS
     status: "CAD; README frame: optical axis at the granite top, both axes at mid-travel"
-    envelope: {min: [715, 455, 289.18], max: [905, 685, 359.18]}
+    envelope: {min: [695, 520, 289.18], max: [885, 750, 359.18]}
   PRS-FST:
     frame: PRS
     position: [0, 0, 188.86]          # seat plane 227.4 (ICD-08 8.2) - seat plane 38.54 in the stage frame (fst_cad_output.txt)
     step: stations/precision-station/units/fine-stage/02-design/cad/PRS-FST_mcore-parts_assembly.step
     group: PRS
     status: "CAD (MCore parts only; upstream v4 parts not in the STEP); frame = EE centre at neutral"
-    envelope: {min: [725, 490, 359.18], max: [895, 660, 516.58]}
+    envelope: {min: [705, 555, 359.18], max: [875, 725, 516.58]}
   PRS-CHK:
     frame: PRS
     position: [0, 0, 227.4]           # chuck frame origin = seat plane (CAD README, ICD-08 8.2)
@@ -63,7 +64,7 @@ units:
     exclude: ["FST-*"]                # FST-TOP and its balls are PRS-FST reference copies
     group: PRS
     status: "CAD; wafer drawn on the chuck"
-    envelope: {min: [760, 525, 507.78], max: [860, 625, 532.18]}
+    envelope: {min: [740, 590, 507.78], max: [840, 690, 532.18]}
   PRS-OPT:
     frame: PRS-HW
     position: [0, 0, 0]               # OPT frame origin = focal plane on the optical axis (CAD README)
@@ -71,7 +72,7 @@ units:
     exclude: ["wafer*"]               # reference wafer; PRS-CHK draws the real one
     group: PRS
     status: "CAD; focal plane at H_w"
-    envelope: {min: [760, 525, 529.18], max: [910, 625, 875.38]}
+    envelope: {min: [740, 590, 529.18], max: [890, 690, 875.38]}
   PRS-DCK:
     frame: PRS-HW
     position: [0, 0, 0]               # dock frame: station X/Y, z above the focal plane (CAD README)
@@ -79,28 +80,33 @@ units:
     exclude: ["ref_*"]                # reference balls and tool ball plate (drawn by the docked tool)
     group: PRS
     status: "CAD"
-    envelope: {min: [680, 475, 541.18], max: [940, 550, 575.18]}
+    envelope: {min: [660, 540, 541.18], max: [920, 615, 575.18]}
   PRS-T1S:
     frame: PRS-HW
     position: [0, 0, 0]               # docked: tool frame Tt = dock frame (balls coincide, t1s_cad_output.txt)
     step: stations/precision-station/units/tool-scribe/02-design/cad/PRS-T1S_assembly.step
     group: PRS
     status: "CAD; shown docked in PRS-DCK"
-    envelope: {min: [780, 485, 529.18], max: [840, 577, 579.18]}
+    envelope: {min: [760, 550, 529.18], max: [820, 642, 579.18]}
   # Tools parked in the ARM-RCK rack (ARM-RCK-R01 slots: scribe, probe, dispense, nozzle, wafer fork, spare).
-  # Envelope = ICD-04 tool plate 60 x 60 (t1s_cad_output.txt) x 70 tall (PRS-T1S height 49.5 + margin), on the rack.
+  # Rack zone x 155-395, y 185-435, 6 cradles at >= 80 mm pitch, <= 120 mm high, ICD-04 plate tops at deck z 200
+  # (ICD-01 1.3; Project Manager decision on ARM-INT Q3, PR #34, MCORE-32). Slot plate centres (ARM-INT design 3):
+  # 1 (195, 305) scribe, 2 (275, 305) probe, 3 (355, 305) dispense, 4 (325, 225) nozzle, 5 (245, 385) fork,
+  # 6 (325, 395) spare; which tool takes which slot is ARM-RCK's to confirm.
+  # Envelope = ICD-04 tool plate 60 x 60 (t1s_cad_output.txt) x 70 below the plate top (PRS-T1S height 49.5 + margin);
+  # the tool body that hangs 60 mm toward +Y of a docking tool's plate (ICD-04 4.7) is not drawn.
   PRS-T2P:
     group: RCK
     status: "no CAD; parked in rack slot 2"
-    envelope: {min: [110, 200, 246.18], max: [170, 260, 316.18]}
+    envelope: {min: [245, 275, 316.18], max: [305, 335, 386.18]}
   PRS-T3D:
     group: RCK
     status: "no CAD; parked in rack slot 3"
-    envelope: {min: [175, 200, 246.18], max: [235, 260, 316.18]}
+    envelope: {min: [325, 275, 316.18], max: [385, 335, 386.18]}
   PRS-T4N:
     group: RCK
     status: "no CAD; parked in rack slot 4"
-    envelope: {min: [45, 200, 246.18], max: [105, 260, 316.18]}
+    envelope: {min: [295, 195, 316.18], max: [355, 255, 386.18]}
 
   # ---------------- Arm station ----------------
   ARM-INT:
@@ -113,12 +119,12 @@ units:
     envelope: {min: [450, 370, 742.53], max: [510, 430, 782.53]}
   ARM-WEE:
     group: RCK
-    status: "no CAD; wafer fork parked in rack slot 5"
-    envelope: {min: [45, 265, 246.18], max: [240, 295, 266.18]}
+    status: "no CAD; wafer fork parked in rack slot 5 (tool plate only; paddle not drawn)"
+    envelope: {min: [215, 355, 316.18], max: [275, 415, 386.18]}
   ARM-RCK:
     group: RCK
-    status: "no CAD; RCK zone x 0-250, y 150-300 (plan 3.1) inside the 40 mm band"
-    envelope: {min: [40, 155, 186.18], max: [245, 298, 246.18]}
+    status: "no CAD; RCK zone x 155-395, y 185-435, cradles <= 120 mm high (ICD-01 1.3, plan 3.1, v1.2 row 18)"
+    envelope: {min: [155, 185, 186.18], max: [395, 435, 306.18]}
 
   # ---------------- Wafer I/O ----------------
   WIO-CAS:
@@ -143,8 +149,8 @@ units:
   # ---------------- Wet ----------------
   WET-EXH:
     group: WET
-    status: "no CAD; wet sub-enclosure over the WET zone x 0-330, y 550-850 (plan 3.1)"
-    envelope: {min: [42, 552, 186.18], max: [328, 808, 736.18]}
+    status: "no CAD; wet sub-enclosure in the WET zone, arm-side wall at x <= 300 and <= 400 mm above the deck (ICD-01 1.3/1.5, ARM-INT Q4)"
+    envelope: {min: [42, 552, 186.18], max: [300, 808, 586.18]}
   WET-BNC:
     group: WET
     status: "no CAD; inside the WET-EXH sub-enclosure"
@@ -153,8 +159,8 @@ units:
   # ---------------- Cure ----------------
   CUR-HOT:
     group: CUR
-    status: "no CAD; CUR zone x 0-250, y 300-550 (plan 3.1)"
-    envelope: {min: [55, 340, 186.18], max: [215, 510, 306.18]}
+    status: "no CAD; 150 x 150 plate (CTS-HOT-R01 twin) centred on the ARM-INT hand-off (110, 470); its corner x 155-185, y 395-435 lies in the rack zone where no cradle sits (ICD-01 1.3, open item 01-6)"
+    envelope: {min: [35, 395, 186.18], max: [185, 545, 306.18]}
 
   # ---------------- Feeder ----------------
   FDR-TAP:

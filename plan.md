@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Document | `plan.md` (single source of truth for scope, requirements, schedule and workflow) |
-| Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; cell mass cap 170 kg, ADR-0017; visual mock-up gate MV and CAD conventions, ADR-0018; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
+| Version | **1.2**, 2026-12-14 (PRS-CHK design-review decisions; cell mass cap 170 kg, ADR-0017; visual mock-up gate MV and CAD conventions, ADR-0018; arm integration layout and intake fold-ins; change log below). v1.1: 2026-12-13 (S01 findings and owner decisions) |
 | Owner | Ray Bello (human approver for every gate) |
-| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–37 (2026-12-13/14), confirmed by the owner's merge of each v1.2 PR (36–37: SAF-HAZ design review, not yet signed) |
+| Approval | **v1.1 signed by the owner (Ray Bello) on 2026-12-14** (section 14 decision 26; gate M0 evidence). v1.2 changes are owner decisions 27–37 (2026-12-13/14), confirmed by the owner's merge of each v1.2 PR (36–37: SAF-HAZ design review, not yet signed). Rows 17–30 are Project Manager decisions under owner delegation and PGM-REQ fold-ins of intake items, not yet signed |
 | Tracking | Plane project **MCORE** — https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/ |
 | Repository | https://github.com/raybello/MCore |
 | Go-to-market date | **2027-06-13** (gate M6), 26 weeks from 2026-12-14 |
@@ -27,7 +27,11 @@ decisions 27–33. Calcs: `stations/precision-station/units/vacuum-chuck/02-desi
 Project Manager decisions under owner delegation at the SAF-HAZ and FRM-BAS design reviews, 2026-12-14,
 [MCORE-60](https://plane.raybello.com/voltpak/browse/MCORE-60/), [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)):
 arm stop category and development mode (ADR-0019), M4 wording, safety allocations; calcs
-`platform/safety/units/hazard-analysis/02-design/calcs/safety_calcs.py`. These rows are part of the current unsigned v1.2.
+`platform/safety/units/hazard-analysis/02-design/calcs/safety_calcs.py`. Rows 17–21: Project Manager decisions under owner
+delegation on the ARM-INT design questions (PR #34, [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) (ARM-INT), design.md §3, §4.4, §6.3, §10; calcs
+`stations/arm-station/units/arm-integration/02-design/calcs/arm_calcs.py`); the CTS hotplate question (ARM-INT Q5) is
+the owner's and is **not** decided here. Rows 22–30: PGM-REQ catch-up of the open intake items (PGM-REQ [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)).
+These rows are part of the current unsigned v1.2.
 
 | # | Change | Where | Source |
 |---|---|---|---|
@@ -47,6 +51,20 @@ arm stop category and development mode (ADR-0019), M4 wording, safety allocation
 | 14 | Heat/smoke detector **SF-13** is a safety input of the ELC-PWR MAIN relay (all rails off) | ELC-PWR-R03 | Project Manager (owner delegation), SAF-HAZ review |
 | 15 | CUR-HOT hardware cutoff **220 → 215 °C** (≥ 100 °C below the 315 °C auto-ignition of PGMEA, SAF-HAZ-R10, calc 4) | CUR-HOT-R01 | Project Manager (owner delegation), SAF-HAZ review |
 | 16 | EBR solvent is **PGMEA-based** (counts toward the 1 L solvent limit); wet pressure pot relief valve **≤ 0.7 bar(g)** with a normally-open vent | CTS-SPN-R04, ICD-07 §7.5 | Project Manager (owner delegation), SAF-HAZ review |
+| 17 | PRS optical axis on the deck at **(790, 640)** (was the provisional zone centre (810, 575)): the arm's +Y paddle entry stays within J5 reach and the PRS-MFR tray and seats stay in the PRS zone | 3.1, ICD-01 §1.3, ICD-08 8.1, `00-program/layout/placements.yaml` | Project Manager, ARM-INT Q2 (PR #34) |
+| 18 | Tool rack zone **x 155–395, y 185–435** (was x 0–250, y 150–300, where 6 cradles could not be served): 6 cradles at ≥ 80 mm pitch, ≤ 120 mm high, plate tops at z 200; CUR zone loses the corner x 155–250, y 300–435 (open item ICD-01 01-6) | 3.1, ICD-01 §1.3/1.5, ARM-RCK-R04 (new), placements | Project Manager, ARM-INT Q3 (PR #34) |
+| 19 | WET sub-enclosure arm-side wall at **x ≤ 300 and ≤ 400 mm** above the deck (the elbow clears it serving CTS and WET) | 3.1, ICD-01 §1.3, ICD-10 §10.5, WET-EXH-R07 (new), placements | Project Manager, ARM-INT Q4 (PR #34) |
+| 20 | ICD-04 tool plate of every docking tool centred **60 mm toward −Y from the dock centre C** (wrist 28 mm clear of PRS-OPT instead of 22 mm inside it); PRS-T1S gets an adapter bracket | ICD-02 §2.10, ICD-04 §4.7 | Project Manager, ARM-INT Q1 (PR #34) |
+| 21 | Development-mode **key switch and enabling device are ELC-PWR hardware** (ELC-PWR BOM); ARM-INT keeps the specification | ELC-PWR-R07 (new), ICD-09 §9.8 | Project Manager, ARM-INT Q6 (PR #34) |
+| 22 | Gap G-09 closed: **FRM-ENC-R08** thermal partition between the PRS zone and the hotplates/PSUs/PC with a heat-load analysis (FRM-ENC-R07 stays reserved for the G-01 protrusion rule) | FRM-ENC-R08 (new), SYS-013, ICD-10 §10.7 | [MCORE-117](https://plane.raybello.com/voltpak/browse/MCORE-117/) (PRS-FST review) |
+| 23 | Gap G-15 closed: **FRM-ENC-R09** noise allocation (FFU, extraction fan, vacuum pump), skirt or lining decision, sound test at M3; pump isolation stays FRM-BAS-R15 | FRM-ENC-R09 (new), SYS-023, ICD-10 §10.6 | [MCORE-132](https://plane.raybello.com/voltpak/browse/MCORE-132/) (FRM-BAS review D10) |
+| 24 | ICD-02/03/08 from the PRS-DCK design: dock bar on the column front faces (2 × M6 per column at x ±117.7, z H_w + 18/+30) replaces the downward face pattern; Ø64 corridor above C to H_w + 250; ball plane H_w + 40; Fd rotated 180°; standard 56 × 56 tool ball plate and lead-in posts; preload **25.6 ± 1.5 N** with constant spring forces subtracted (was 20 ± 2 N), N52 Ø12 × 2 tool target; nozzle toward −Y; paddle neck ≤ H_w + 20.7 under the dock; PRS-DCK-R06 wording "lead-in" | ICD-02 §2.1–2.6, ICD-03 §3.2, ICD-08 8.7, 6.1.6 | [MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/) (PRS-DCK review Q1, Q3, Q5, Q8) |
+| 25 | Docking rules: latched descent ≤ 2 mm/s over the last 2 mm, unlatch only on SEATED, rails on only on SEATED, WP check after every docking, hand-off only on EMPTY, 3° rock release (22.9 N; ARM-INT: the B601-DM pulls 25 N without a lever); changer master ≤ Ø60 in its bottom 40 mm | ICD-02 §2.9, ICD-04 §4.3, SW-ORC-R08 (new), ARM-ATC-R07 (new) | [MCORE-116](https://plane.raybello.com/voltpak/browse/MCORE-116/) (PRS-DCK review Q2, Q6; ARM-INT design 4.4) |
+| 26 | ICD-08 8.4: Ø16 recess + 12 × 3 radial channel to −Y on the CXY top plate (≥ 7 mm passage under FST-BAS) instead of the impossible through-hole; plate ≥ Ø140 with a motor flat; conditional MGN9 heights (interface 86.0, H_w 256) | ICD-08 8.2, 8.4 | [MCORE-118](https://plane.raybello.com/voltpak/browse/MCORE-118/) (PRS-CXY review D8) |
+| 27 | ICD-02 12-pin: **pin 4 = θ MT6835 chip select** (pin 2 stays the long GND); shared SIG1–SIG3 to MCB-B only through a 74LVC125-class buffer enabled after `M124 S1` with the nozzle identified | ICD-02 §2.4, ICD-04 §4.4 | [MCORE-125](https://plane.raybello.com/voltpak/browse/MCORE-125/) (ELC-MCB review) |
+| 28 | ELC-IOB gets 1 DC analog output for the PRS-OPT LED driver DIM input | ELC-IOB-R07 (new) | [MCORE-123](https://plane.raybello.com/voltpak/browse/MCORE-123/) (PRS-OPT review) |
+| 29 | **ICD-09** power and safety signals drafted (24 V motion rail 20–28 V, MCB-B ≤ 0.66 A, MCB-A ≤ 0.27 A; safety-OK 24 V high ≥ 5 mA; fault open collector closed = healthy ≤ 30 V / 10 mA; arm Cat 1 and K5 ≤ 0.5 s; SF-13; key switch + enabling device) | 8, ICD-09 | [MCORE-124](https://plane.raybello.com/voltpak/browse/MCORE-124/) (ELC-MCB review), ADR-0019 |
+| 30 | **ICD-10** frame ↔ enclosure drafted (band and M6 cage bolts, sealing for +2–5 Pa, exhaust through the wet-side panel proposed, under-deck noise and skirt, thermal partition) | 8, ICD-10 | [MCORE-76](https://plane.raybello.com/voltpak/browse/MCORE-76/) (FRM-BAS) |
 
 v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (section 14). Calcs:
 `00-program/requirements/calcs/plan_v1_1_calcs.py` (D1–D11).
@@ -153,22 +171,25 @@ whole cell from it (`docs/img/mcore-cell.png`).
 Y=850 ┌──────────────────────────┬──────────────────┬────────────────────────────┐
       │ WET  spin-etch processor │ CTS  spin coater │                            │
       │  x 0–330, y 550–850      │  + bake hotplate │  PRS  PRECISION STATION    │
-      │  (own extraction, -ΔP)   │  x 330–620       │  x 620–1000, y 300–850     │
-      │                          │  y 650–850       │  granite 300×300 + bridge  │
-Y=550 ├────────────┬─────────────┴──────────────────┤  coarse XY + fine stage    │
-      │ CUR cure   │                                │  microscope + tool dock    │
-      │ hotplate   │          ( ARM )               │                            │
-      │ x 0–250    │     reBot B601-DM base         │                            │
-Y=300 ├────────────┤     centre (480, 400)          ├────────────────────────────┤
-      │ RCK tool   │     work radius ≤ 480 mm       │ FDR  feeders + die trays   │
-      │ rack       │                                │      + up-camera           │
-Y=150 ├────────────┴──────┐                         │  x 620–1000, y 0–300       │
+      │  (own extraction, -ΔP;   │  x 330–620       │  x 620–1000, y 300–850     │
+      │  arm-side wall x ≤ 300,  │  y 650–850       │  optical axis (790, 640)   │
+Y=550 ├──≤ 400 high)┬────────────┴──────────────────┤  granite 300×300 + bridge  │
+      │ CUR cure    │                               │  coarse XY + fine stage    │
+      │ hotplate    │          ( ARM )              │  microscope + tool dock    │
+Y=435 │ x 0–250     ├──────────────┐ base (480, 400)│                            │
+      │ (x 0–155    │ RCK tool rack│ work radius    │                            │
+Y=300 ├ below 435)  │ x 155–395    │ ≤ 480 mm       ├────────────────────────────┤
+      │             │ y 185–435    │                │ FDR  feeders + die trays   │
+Y=185 │             └──────────────┘                │      + up-camera           │
+Y=150 ├───────────────────┐                         │  x 620–1000, y 0–300       │
       │ WIO cassette +    │                         │                            │
       │ prealigner (front)│                         │                            │
 Y=0   └───────────────────┴─────────────────────────┴────────────────────────────┘
        X=0                                                                 X=1000
        Front doors (operator loads cassette, feeders, chemicals at the front / wet side panel)
 ```
+PRS optical axis, RCK zone and WET arm-side wall: v1.2 change log rows 17–19 (ICD-01 §1.3; before/after image
+`00-program/requirements/img/cell_layout_arm_decisions_diff.png`). The CTS hotplate position is open (owner, ARM-INT Q5).
 WIO spans x 0–330 (assumed by FRM-BAS, PR #9). The two deck plates meet at a seam at **x = 500**
 (FRM-BAS-R02); stations that straddle it bolt to both plates.
 All station footprints bolt to the deck on the **M6 / 25 mm grid** (ICD-01). Under the deck: power,
@@ -373,7 +394,7 @@ the microscope demo in the video (the sample on the end effector moving under a 
 | PRS-DCK-R03 | Preload | N52 magnets ≥ 3 × (tool weight + max process force); release force ≤ 25 N for the arm | T |
 | PRS-DCK-R04 | Electrical | 12-pin spring-pin tool connector (≥ 100 k cycles) carrying tool power and signals, plus a separate 20-pin probe connector for the probe card (owner decision 2026-12-13); both mate after kinematic seating (float) | T |
 | PRS-DCK-R05 | Presence | Hall sensor detects seated vs. not seated; mis-seat > 50 µm detected | T |
-| PRS-DCK-R06 | Capture | lead-in cone gives ±1.5 mm, ±2° capture for the arm (DR-03) | T |
+| PRS-DCK-R06 | Capture | lead-in (posts on the standard 56 × 56 mm tool ball plate, ICD-02 §2.1) gives ±1.5 mm, ±2° capture for the arm (DR-03) | T |
 | PRS-DCK-R07 | Standard | one dock geometry for all 4 tools (ICD-02); tools ≤ 250 g | I |
 <!-- /unit:PRS-DCK -->
 
@@ -471,6 +492,7 @@ on the cell's 24 V bus and its repeatability is enough with DR-03 lead-ins.
 | ARM-ATC-R04 | Tool ID | 1-wire EEPROM or resistor ID in each tool plate | T |
 | ARM-ATC-R05 | Fail-safe | latch holds the tool on loss of power | T |
 | ARM-ATC-R06 | Cycle life | ≥ 20 000 couple/decouple cycles | A |
+| ARM-ATC-R07 | Envelope | master ≤ Ø60 mm over its bottom 40 mm (PRS dock corridor, ICD-02 §2.9, ICD-04 §4.3) | I |
 <!-- /unit:ARM-ATC -->
 
 <!-- unit:ARM-WEE -->
@@ -491,6 +513,7 @@ on the cell's 24 V bus and its repeatability is enough with DR-03 lead-ins.
 | ARM-RCK-R01 | Slots | 6 slots: scribe, probe, dispense, nozzle, wafer fork, spare; each a kinematic cradle with presence sensor | T |
 | ARM-RCK-R02 | Extras | dispense purge cup, nozzle cleaning brush, scribe tip inspection target | D |
 | ARM-RCK-R03 | Build | SendCutSend base + printed cradles with steel vee inserts | I |
+| ARM-RCK-R04 | Position | in the RCK zone x 155–395, y 185–435 (ICD-01 §1.3): 6 cradles at ≥ 80 mm pitch, ≤ 120 mm high, tool-plate tops at deck z 200 | I |
 <!-- /unit:ARM-RCK -->
 
 ### 6.3 Wafer I/O station (WIO)
@@ -572,6 +595,7 @@ spin coater design in chemical-resistant materials.
 | WET-EXH-R04 | Waste | segregated waste bottles (iodide etch, Cr etch, solvent), level sensing, labelled per SDS | I |
 | WET-EXH-R05 | Make-up air | the wet sub-enclosure draws its make-up air from the room through its own filtered grille on the wet side panel, not from the HEPA FFU (owner decision 2026-12-13); grille sized for ≥ the extraction flow | T |
 | WET-EXH-R06 | Vapour | with extraction running, solvent vapour in the exhaust ≤ 25 % LEL at the worst-case evaporation rate (acetone 18.6 % LEL, PR #4 calc §3) | A, T |
+| WET-EXH-R07 | Arm-side wall | the sub-enclosure wall facing the arm at x ≤ 300 and ≤ 400 mm above the deck for y 550–850, with the arm access opening in it (ICD-01 §1.3, ICD-10 §10.5) | I |
 <!-- /unit:WET-EXH -->
 
 ### 6.6 Cure station (CUR)
@@ -647,6 +671,8 @@ Folder `platform/frame-enclosure/`. Plane epic MCORE-8.
 | FRM-ENC-R04 | Environment | 3 temperature + 1 humidity sensors logged; alarm if precision zone > ±0.5 °C | T |
 | FRM-ENC-R05 | Light | amber LED strip lighting, dimmable | I |
 | FRM-ENC-R06 | Service | every station reachable with doors open; panels removable without tools in ≤ 2 min | D |
+| FRM-ENC-R08 | Thermal partition | partition between the PRS zone and the CTS/CUR hotplates, the PSUs and the PC, sized by a heat-load analysis so the precision zone meets SYS-013 (side-to-side change at the fine stage ≤ 0.89 K / 10 min, PRS-FST calcs §F; ICD-10 §10.7) | A, T |
+| FRM-ENC-R09 | Noise | SYS-023 ≤ 60 dBA at 1 m during processing: dBA allocated to the FFU, the extraction fan and the vacuum pump (under-deck zone x 345–485, y 600–800, FRM-BAS-R15/R16); under-deck skirt or lining if needed (ICD-10 §10.6); sound-level test at M3 | A, T |
 <!-- /unit:FRM-ENC -->
 
 ### 7.2 Electronics (ELC)
@@ -663,6 +689,7 @@ JLCPCB (basic/extended parts preferred), each with a bring-up test plan.
 | ELC-PWR-R04 | Response | power removed ≤ 100 ms after door open or e-stop | T |
 | ELC-PWR-R05 | Status | safety state readable by IOB and orchestrator | T |
 | ELC-PWR-R06 | Power budget | documented peak AC input ≤ 1.5 kW (SYS-018) including AC loads (vacuum pump, FFU, fan, PC; no compressor on the cell, ADR-0017; calc D3: plausible peak 1156 W, margin 344 W); CTS-HOT and CUR-HOT never heat up at full power together (≤ 500 W combined); mean draw ≤ 1.44 kW (80 % of a 15 A / 120 V branch) | A, T |
+| ELC-PWR-R07 | Development-mode hardware | key switch (2-channel, key removable only in AUTO) and 3-position 2-channel enabling device are ELC-PWR hardware and in its BOM, wired per ICD-09 §9.8 (ARM-INT keeps the specification); arm branch on a delayed (≤ 0.5 s) output with its own fuse (ICD-09 §9.5) | I, T |
 <!-- /unit:ELC-PWR -->
 
 <!-- unit:ELC-MCB -->
@@ -686,6 +713,7 @@ JLCPCB (basic/extended parts preferred), each with a bring-up test plan.
 | ELC-IOB-R04 | Pneumatics | 16 × 24 V valve outputs (low-side, flyback), 6 pressure/vacuum sensor inputs | T |
 | ELC-IOB-R05 | Inputs | doors, leak, level, airflow, tool presence (16 × 24 V isolated digital) | T |
 | ELC-IOB-R06 | Bus | RS-485 to feeders, I²C/SPI expansion, USB-CDC to PC | T |
+| ELC-IOB-R07 | Analog output | 1 DC analog output (no PWM, DR-11) for the PRS-OPT microscope LED driver DIM input (Mean Well LDD-1000HS on 24 V), referenced to the LDD −Vin, range per the LDD-H datasheet (≈ 0–6 V, UNVERIFIED); LED current 0–1.0 A, operating point 0.30 A held constant (PRS-OPT-R13); ICD-06 §6.3 `led/scope/current_a`; 24 V ≤ 0.5 A for the LDD from the station I/O side | T |
 <!-- /unit:ELC-IOB -->
 
 <!-- unit:ELC-TMB -->
@@ -743,6 +771,7 @@ OpenCV; SQLite. Each device has a simulator so software agents can work without 
 | SW-ORC-R05 | Logging | SYS-019 complete run record | T |
 | SW-ORC-R06 | API | REST + WebSocket used by SW-UI and scripts | T |
 | SW-ORC-R07 | Tests | ≥ 80 % line coverage, full TV-1 run in simulation in CI | T |
+| SW-ORC-R08 | Docking | ICD-02 §2.9 rules at the PRS dock: latched descent ≤ 2 mm/s over the last 2 mm, unlatch only on SEATED, abort on NOT SEATED after 1 s, tool rails on only on SEATED, WP check after every docking, PRS wafer hand-off only on EMPTY with no tool ID | T |
 <!-- /unit:SW-ORC -->
 
 <!-- unit:SW-VIS -->
@@ -831,15 +860,15 @@ Folder `platform/safety/`. Plane epic MCORE-13.
 | ICD | Interface | Key content |
 |---|---|---|
 | ICD-01 | Station ↔ deck | M6 / 25 mm grid, datum corner, station footprints and keep-outs, 3-point kinematic station feet, max mass per station |
-| ICD-02 | Tool ↔ PRS dock / rack | 3-ball geometry, ball circle Ø, preload, 12-pin tool connector pin-out, separate 20-pin probe connector (probe card), 2 utility ports, tool envelope, working-point definition |
+| ICD-02 | Tool ↔ PRS dock / rack | 3-ball geometry on a standard 56 × 56 tool ball plate, lead-in posts, preload 25.6 N, 12-pin tool connector pin-out (pin 4 = θ CS, buffered SIG lines), separate 20-pin probe connector, 2 utility ports, tool envelope, working point, docking rules, tool-plate offset 60 mm toward −Y |
 | ICD-03 | Wafer hand-off | fork paddle 86 mm inner span, seats ≤ Ø 80 mm, approach heights, edge exclusion 3 mm |
 | ICD-04 | Arm flange ↔ tool changer ↔ tools | pin pattern, latch, 12 spring pins, 2 air ports, tool ID |
 | ICD-05 | Design-for-test pad array | 2 × 8 pads, 300 µm pitch, 150 × 150 µm, orientation mark, fiducial positions on the wafer |
 | ICD-06 | Device protocols | G-code/M-code set for MCB-A/B, JSON-lines schema for IOB/TMB, camera config, orchestrator REST API |
 | ICD-07 | Utilities | vacuum (−70 kPa), air (5 bar), N₂ (optional), exhaust, wet-zone make-up air from the room; quick-connect types per station |
-| ICD-08 | Precision station stack (`ICD-08-prs-stack.md`) | station frame; stack heights (wafer ≈ 240 mm above granite); granite ↔ CXY base plate pattern; CXY ↔ fine stage pattern; fine stage ↔ chuck seat; bridge microscope face (40 mm behind the axis, H_w + 55 … 175 mm); dock face; bridge envelope |
-| ICD-09 | Power and safety signals (proposed, S02) | 24 V motion rail, safety-OK input, fault output to controllers (PR #6) |
-| ICD-10 | Frame ↔ enclosure (proposed, S02) | panel band on the deck, sealing, exhaust route (PR #9) |
+| ICD-08 | Precision station stack (`ICD-08-prs-stack.md`) | station frame (optical axis at deck (790, 640)); stack heights (wafer ≈ 240 mm above granite); granite ↔ CXY base plate pattern; CXY ↔ fine stage pattern and cable passage; fine stage ↔ chuck seat; bridge microscope face (40 mm behind the axis, H_w + 55 … 175 mm); dock bar on the column front faces; bridge envelope |
+| ICD-09 | Power and safety signals (`ICD-09-power-safety-signals.md`, **draft**) | 24 V motion rail, safety-OK level, fault return, arm Cat 1 stop and delayed output, SF-13 heat/smoke input, relay status to the IOB, key switch + enabling device (development mode) |
+| ICD-10 | Frame ↔ enclosure (`ICD-10-frame-enclosure.md`, **draft**) | envelope, 40 mm perimeter band and M6 cage bolts, sealing for +2–5 Pa, exhaust through the wet-side panel, wet sub-enclosure walls, under-deck zone and noise, thermal partition |
 
 ---
 

@@ -43,6 +43,7 @@ Every tool that the arm carries, the rack holds or the dock receives carries the
 | Fail-safe | self-locking: the ring cannot back-drive, through a worm or an over-centre detent, so it holds the tool with servo power off | ARM-ATC-R05 |
 | Cycle life | ≥ 20 000 couple/decouple cycles | ARM-ATC-R06 |
 | Mass | master + adapter ≤ 350 g, so that the heaviest tool (250 g) + changer ≤ 0.6 kg | ARM-INT-R08 |
+| Master outline | **≤ Ø60 mm over its bottom 40 mm** (the PRS dock approach corridor, ICD-02 §2.9 rule 7) | PRS-DCK Q2, decided 2026-12-14 |
 
 ```
  Tool plate, view from the master side (Ø60)
@@ -58,8 +59,7 @@ Every tool that the arm carries, the rack holds or the dock receives carries the
 ```
 
 ### 4.4 Electrical pass-through
-* **Baseline (ARM-ATC-R03):** 8 spring pins carrying the theta motor, the vacuum sensor and the ID. 8 pins cannot carry a stepper (4 wires) + MT6835 (≥ 4 wires) + power + ID. This is the same conflict as ICD-02 §2.4.
-* **Recommended:** a **12-position** pass-through using the same pin-out as the proposed 12-pin dock connector (ICD-02 §2.4). A tool's signals then appear on the same pin numbers whether it is on the arm or in the dock. Owner decision Q-01.
+* **Decided (owner decision 10, ARM-ATC-R03):** a **12-position** pass-through with the ICD-02 §2.4 pin-out (pin 4 = θ_CS, pin 2 the long GND). A tool's signals appear on the same pin numbers on the arm and in the dock. The tool-port buffer rule of ICD-02 §2.4 applies to whichever board drives the changer's θ lines.
 * The spring pins are on the master; flat gold pads are on the tool plate. The pins make contact after the locating pins engage.
 * The ID pin and the resistor table are as in ICD-02 §2.7. The reader on the arm side is board B or the IOB analog input, TBD-ARM-ATC.
 
@@ -73,6 +73,13 @@ Each tool plate also carries the ICD-02 ball set (docking tools) or simple vee p
 lets it sit in its ARM-RCK cradle (ICD-02 §2.8) with the master able to couple from above. Pick-from-rack
 sequence: master approaches along −Z with pins aligned, couples, latches, the vacuum and ID checks pass, then it lifts.
 
+### 4.7 Tool plate position on docking tools
+On the four docking tools (scribe, probe, dispense, nozzle) the tool plate is centred **60 mm toward deck −Y from the
+dock ball-circle centre C** (ICD-02 §2.10), carried on a bracket from the tool's ball plate, so the B601-DM wrist stays
+28 mm clear of the PRS-OPT envelope at the dock (Project Manager decision on ARM-INT Q1, PR #34,
+[MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)). The wafer fork (ARM-WEE) is not affected. Docking
+motion rules: ICD-02 §2.9.
+
 ## 5. Verification
 | Item | Method |
 |---|---|
@@ -85,10 +92,11 @@ sequence: master approaches along −Z with pins aligned, couples, latches, the 
 | # | Item | Owner |
 |---|---|---|
 | 04-1 | reBot B601-DM flange drawing (UNVERIFIED) | ARM-INT |
-| 04-2 | 8 → 12 pins | owner decision Q-01; ARM-ATC |
+| 04-2 | 8 → 12 pins: **closed** (owner decision 10, §4.4) | — |
 | 04-3 | Bayonet servo choice and self-locking mechanism | ARM-ATC |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §4.3 master ≤ Ø60 over its bottom 40 mm; §4.4 12-pin decided, ICD-02 §2.4 pin-out; §4.7 docking-tool plate 60 mm toward −Y from C (ARM-INT Q1, PR #34; [MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/), [MCORE-116](https://plane.raybello.com/voltpak/browse/MCORE-116/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-13 | First full draft: stack, interface T geometry, latch, pass-through | agent:claude-pgm-req (MCORE-61) |
