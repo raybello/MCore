@@ -8,7 +8,26 @@ with part choices and numbers; schematic capture and layout follow after the des
 Evidence files: `calcs/v4_board_facts.md` (generated from the upstream KiCad PCB by `calcs/v4_extract.py`),
 `calcs/motor_current.py` → `calcs/motor_current.out.txt`, `calcs/pwm_jitter.md`, `calcs/i2c_hall_timing.md`,
 `calcs/revb_power_io.md`, `cad/mcb_tray.py` → `cad/mcb_tray.step`, `cad/v4-jlcpcb/`, `cad/v4-kicad/`,
-`long-lead-order-draft.md`, `bom.csv`.
+`bom.csv`; the board order is `00-program/bom/orders/ORD-009-jlcpcb-fine-stage-pcbs.md` (`long-lead-order-draft.md` is retired).
+
+## Changes since the 02-design gate (design review, 2026-12-14)
+
+Review revision for [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/). Decisions by the Project Manager under owner delegation. No KiCad source, gerber or tray
+geometry changed; the Rev A boards are ordered exactly as upstream v1.3.
+
+| # | Change | Where |
+|---|---|---|
+| M1 | **Rev B accepted at block level for this review.** M1 uses Rev A; the Rev B schematic and layout are a v1.0 task, due before M3. | Rev B section, R04 |
+| M2 | **Rev B = chip-down RP2350A + ADuM3160 isolated USB** (Q4 option a), which is the Rev B answer to risk R31 (USB drop-outs). | R04, R09, `calcs/revb_power_io.md` §4 |
+| M3 | **12-pin tool connector per ICD-02 2.4:** θ motor (pins 9–12) → MCB-B J3, θ MT6835 (SIG1–SIG3 + CS) → MCB-B encoder bus as CS3; scribe Hall I²C (SIG1/SIG2) → MCB-A J5. Found: the shared SIG lines need a **buffer** on the MCB-B side (enabled only with the nozzle tool) and the θ encoder has **no CS contact** in the PRS-DCK pin-out; both to PGM-REQ/PRS-DCK as intake [MCORE-125](https://plane.raybello.com/voltpak/browse/MCORE-125/). | R11, `calcs/revb_power_io.md` §7 |
+| M4 | **v4 J5 I²C label swap** ([MCORE-97](https://plane.raybello.com/voltpak/browse/MCORE-97/), FW-MOT [MCORE-99](https://plane.raybello.com/voltpak/browse/MCORE-99/)): on Rev A the sensor SDA goes to the J5 pin labelled SCL (GPIO16 = I2C0 SDA); Rev B names the nets correctly. | R04, `calcs/i2c_hall_timing.md` |
+| M5 | **One JLC order:** `ORD-009` = control board × 5 with partial PCBA on 2 + encoder splitter × 5 + ball-joint plate × 15. The duplicate draft `long-lead-order-draft.md` is retired. The 3 blank LCSC numbers are filled: J5 **C131334**, C1–C3 **C1579331**, J1–J3 **C5116483** (`calcs/v4_extract.py`). Board sizes from the gerbers: 64 × 85, 36 × 36, ≈ 20 × 8 mm. Placing it and checking the CPL preview is owner item [MCORE-81](https://plane.raybello.com/voltpak/browse/MCORE-81/). | R01, R13 |
+| M6 | **ICD-06 M100–M128 and fault 50:** Rev B gets **VM sensing** (GPIO28 divider, trip at 80 % of nominal); new R15. NTC moves to GPIO29. | R15, `calcs/revb_power_io.md` §3, §6 |
+| M7 | **Fine-stage current factor 0.4** (PRS-FST §F, FW-MOT-R18): MCB-A VM power 13.0 → **3.2 W** at 5 V (4.5 W at the Rev B 6 V setting), board heat in the drivers 0.83 W; Rev B board-A VM buck ≥ 1.5 A. Fine motor fixed to the 17HS3401 class (PRS-FST review). | R07, `calcs/motor_current.out.txt` |
+| M8 | **Power budget D3** (1156 W plausible peak, "stages 60 W" DC): both boards ≤ **22.3 W** at 24 V, margin 37.7 W. | R04, R10 |
+| M9 | **NEMA 11 coil data** come from the PBC call ([MCORE-83](https://plane.raybello.com/voltpak/browse/MCORE-83/)); `motor_current.py` is re-run on receipt; caps 0.467 / 0.412 stay provisional. | R03, R07 |
+| M10 | **ICD-09** (power and safety signals) is drafted later by PGM-REQ: intake [MCORE-124](https://plane.raybello.com/voltpak/browse/MCORE-124/). | R04, R10 |
+| M11 | Requirements to **v1.2** (R15 added). | `../01-requirements/requirements.md` |
 
 ## Concept and alternatives considered
 
@@ -27,7 +46,7 @@ Evidence files: `calcs/v4_board_facts.md` (generated from the upstream KiCad PCB
 * GPIO map (unchanged, firmware `hw_config.h`): motors GPIO4–15 (hardware PWM on IN1/IN2), STBY GPIO18, PWMA/B GPIO19 (held high = slow decay), SPI0 SCK 2 / MOSI 3 / MISO 0, CS 20/21/22, I²C SCL 16 / SDA 17.
 * MCB-A: VM = 5 V (Mean Well DDR-15G-5 from the safety-gated 24 V rail), 3 × NEMA 17 fine-stage motors, upstream EncoderBoard splitter + 3 MT6835.
 * MCB-B: VM = 12 V (DDR-30G-12), X/Y NEMA 11 + θ NEMA 8, encoder splitter → 2 linear-array MT6835 + 1 θ shaft MT6835; firmware amplitude cap 0.467 (X/Y) / 0.412 (θ) until coil R is measured.
-* Order: `long-lead-order-draft.md` (5 PCBs, JLC places D2 + THT connectors/caps on 2; owner fits modules).
+* Order: `00-program/bom/orders/ORD-009` (5 PCBs, JLC places D2 + THT connectors/caps on 2; owner fits modules; M5).
 
 ### Rev B (v1.0) — block diagram
 ```
@@ -35,7 +54,8 @@ Evidence files: `calcs/v4_board_facts.md` (generated from the upstream KiCad PCB
  (safety-gated, ELC-PWR)                 └─ buck → 5 V → 3.3 V LDO → RP2350A, flash, 3 × MT6835 (J4), ADuM3160 side 2
 Safety OK 24 V ─ opto ─┬─ AND(GPIO18) → STBY (all TB6612)      USB-C ─ ADuM3160 (side 1 from host VBUS) ─ RP2350 USB
                        └─ GPIO26 readback                      J5 I²C (2.2 kΩ pull-ups, PCA9615 footprint) — scribe Hall sensor
-Fault out (opto, closed = healthy) ← AND(GPIO27, PGOOD_VM, PGOOD_5V)      GPIO28 ADC ← VM divider / NTC
+Fault out (opto, closed = healthy) ← AND(GPIO27, PGOOD_VM, PGOOD_5V)      GPIO28 ADC ← VM divider (fault 50), GPIO29 ADC ← NTC
+Tool-port SPI (SCK, MOSI, MISO, CS3) ─ 74LVC125 buffer, OE = GPIO (on only with the nozzle tool, M3)
 ```
 Same 64 × 85 mm outline and hole pattern as v4 (fits the same tray), same GPIO numbers for every v4
 function, so FW-MOT builds for both revisions with only the three new pins added. Area budget 3 574 mm² of
@@ -46,7 +66,7 @@ function, so FW-MOT builds for both revisions with only the three new pins added
 ### ELC-MCB-R01 — Baseline v4 PCB, order 2 at M0
 Upstream gerber `PrecisionStepperController3X_v1.3.zip` copied with SHA-256 into `cad/v4-jlcpcb/`; KiCad
 sources in `cad/v4-kicad/`; JLC BOM/CPL generated by `calcs/v4_extract.py`. Draft order for 2 assembled
-boards (+3 spare PCBs, +5 encoder splitters): `long-lead-order-draft.md`, status draft. Matches master
+boards (+3 spare PCBs, +5 encoder splitters, +15 ball-joint plates): `00-program/bom/orders/ORD-009`, status draft. Matches master
 BOM LL-10. Verification I: boards received, version label "v1.3" on silkscreen.
 
 ### ELC-MCB-R02 — Board A unchanged electrically
@@ -91,8 +111,8 @@ Rev A supplies are fixed-output DIN-rail DC-DCs (no user-adjustable trim to over
 fixed divider. `motor_current.py` asserts VM ≤ 13.5 V.
 
 ### ELC-MCB-R07 — Phase current ≤ motor rating, ≤ 1.2 A avg per TB6612 channel
-Amplitude caps from `motor_current.py`: fine NEMA 17 0.655 (I_pk 1.20 A — limited by TB6612 1.2 A, not
-the 1.5 A motor), X/Y 0.467, θ 0.412. Worst-case standstill VM power 13.0 W per board. Re-run with
+Amplitudes from `motor_current.py`: fine NEMA 17 at the **fixed 0.4** (I_pk 0.53 A at 5 V, cap 0.912; M7), X/Y cap
+0.467, θ cap 0.412. Worst-case standstill VM power 3.2 W (board A) and 13.0 W (board B). Re-run with
 measured coil R on receipt (Q2). Verification T + A.
 
 ### ELC-MCB-R08 — Encoder bus, zero CRC errors in 10⁶ reads
@@ -112,9 +132,16 @@ USB 5 V reaching VM. Rev B adds the hardware enable path (R04). Verification T t
 scope VM at the board while opening a door.
 
 ### ELC-MCB-R11 — θ motor + encoder through the tool connector
-Needs 4 motor + 6 encoder lines; ICD-02/04 provide 4 SIG lines. Recommendation Q1(a): 12-pin connector in
-ICD-02/04 (PGM-REQ change). Until resolved, Rev A bench work runs θ with a direct cable. Verification I:
+12-pin connector per ICD-02 2.4 (M3): θ motor pins 9–12 → MCB-B J3; θ MT6835 on SIG1–SIG3 + CS → MCB-B encoder bus
+(CS3) through a buffer that is on only with the nozzle tool; scribe Hall I²C SIG1/SIG2 → MCB-A J5. Open: a CS contact
+(proposal pin 4) and the buffer rule in ICD-02, intake [MCORE-125](https://plane.raybello.com/voltpak/browse/MCORE-125/). Until then, Rev A bench work runs θ with a direct cable. Verification I:
 ICD pin table matches the Board B harness drawing.
+
+### ELC-MCB-R15 — VM sensing (Rev B, added at review)
+47 kΩ / 10 kΩ divider + 100 nF into GPIO28 (ADC2): 4.59 mV/LSB at VM, τ 0.82 ms. Trip at 80 % of nominal for ≥ 1 ms
+(9.6 V MCB-B, 4.8 V MCB-A), clear at 85 %; firmware sends `!F code=50`, opens the fault contact and holds STBY low
+(`calcs/revb_power_io.md` §6). Verification T on Rev B: ramp VM down on a bench supply, check the trip voltage ±0.1 V
+and the `!F` message. Rev A has no VM sense and never sends 50.
 
 ### ELC-MCB-R12 — Mechanical mounting
 `cad/mcb_tray.py` (CadQuery, parametric) → `cad/mcb_tray.step` / `.stl`: PETG tray 156 × 141 × 11 mm for
@@ -129,16 +156,16 @@ items `cots` — every `bom.csv` row is on a route in `00-program/fab-routes.yam
 (gate_check). Rev B: KiCad 9, JLC 4-layer + SMT.
 
 ### ELC-MCB-R14 — Bring-up plan per board
-Rev A owner procedure is in `long-lead-order-draft.md` ("Owner procedure after delivery") and will be
+Rev A owner procedure is in `00-program/bom/orders/ORD-009` ("Owner procedure after delivery") and will be
 expanded into `04-build/build-plan.md` and the 05-verification test plan (power, USB, each motor, each
 encoder, enable/fault on Rev B).
 
 ## Interfaces (ICD references)
 * ICD-06 — G-code/M-code over USB-CDC (R09); this unit only guarantees the transport.
-* ICD-02 / ICD-04 — tool connector pins for θ motor/encoder and Hall I²C (R04, R11); change request Q1.
+* ICD-02 / ICD-04 — 12-pin tool connector (2.4) for θ motor/encoder and Hall I²C (R04, R11); CS + buffer rule: intake [MCORE-125](https://plane.raybello.com/voltpak/browse/MCORE-125/).
 * ICD-01 — tray on the M6 / 25 mm deck grid (R12).
-* Proposed ICD-08 — 24 V motion rail, safety-OK signal (24 V, ≥ 5 mA sink capability per board), fault
-  contact (opto, ≤ 30 V, ≤ 10 mA) between ELC-PWR, ELC-MCB and ELC-IOB (Q5).
+* ICD-09 (to be drafted by PGM-REQ, intake [MCORE-124](https://plane.raybello.com/voltpak/browse/MCORE-124/)) — 24 V motion rail, safety-OK signal (24 V, ≥ 5 mA sink capability
+  per board), fault contact (opto, ≤ 30 V, ≤ 10 mA) between ELC-PWR, ELC-MCB and ELC-IOB (Q5).
 
 ## Fabrication routes and why (cheapest legal route per part)
 * PCBs → `jlcpcb` ($2/5 pcs 2-layer ≤ 100 × 100 mm); the only PCB route in plan.md §5.1.
@@ -151,12 +178,13 @@ encoder, enable/fault on Rev B).
 ## Risks and open questions
 | # | Item | Impact | Plan |
 |---|---|---|---|
-| Q1 | ICD-02/04 pin budget for θ motor + encoder + Hall I²C | Rev B layout, MCB-B θ | PGM-REQ change to 12 pins (recommended) |
-| Q2 | NEMA 11 / NEMA 8 coil R unknown | amplitude caps | measure on receipt, re-run `motor_current.py` |
-| Q3 | Rev A assembly split (JLC vs owner) | order cost/time | recommended split in the order draft |
-| Q4 | Rev B chip-down vs Pico 2 module | Rev B effort | chip-down recommended |
-| Q5 | No ICD for power/safety signals | Rev B enable/fault | new ICD-08 |
-| R-a | Fine stage at 5 V hits TB6612 1.2 A before motor 1.5 A | less holding torque than motor rating | same as upstream; acceptable |
+| Q1 | ICD-02/04 pin budget for θ motor + encoder + Hall I²C | Rev B layout, MCB-B θ | closed: 12 pins (ICD-02 2.4); CS + buffer [MCORE-125](https://plane.raybello.com/voltpak/browse/MCORE-125/) |
+| Q2 | NEMA 11 / NEMA 8 coil R unknown | amplitude caps | PBC call [MCORE-83](https://plane.raybello.com/voltpak/browse/MCORE-83/); re-run `motor_current.py` on receipt |
+| Q3 | Rev A assembly split (JLC vs owner) | order cost/time | closed: ORD-009, partial PCBA on 2 (M5) |
+| Q4 | Rev B chip-down vs Pico 2 module | Rev B effort | closed: chip-down RP2350A + isolated USB (M2, R31) |
+| Q5 | No ICD for power/safety signals | Rev B enable/fault | ICD-09 by PGM-REQ, [MCORE-124](https://plane.raybello.com/voltpak/browse/MCORE-124/) |
+| R-a | Fine stage torque at the 0.4 factor (I_pk 0.53 A at 5 V) | less holding torque than the motor rating | PRS-FST decision (heat, §F); static load is 21 % of holding torque at 0.4 (PRS-FST calcs) |
+| R-d | Shared tool-port SIG lines between MCB-A and MCB-B | bus contention if both drive | buffer with OE, nozzle tool only (M3) |
 | R-b | TB6612 breakout clones vary in pin-out | wrong VM/VCC wiring | step 4 of owner procedure checks pin 1 |
 | R-c | Rev B first-article risk (new RP2350 layout) | M5 schedule | build Rev B by S06; Rev A remains a working fallback |
 

@@ -1,8 +1,10 @@
 # I²C Hall sensor read rate and bus capacitance (ELC-MCB-R04, FW-MOT-R04 ≥ 2 kHz force loop)
 
 ## Sources
-* v4 board: J5 (JST-PH 4p) = GND, SDA (GPIO17), SCL (GPIO16), +3.3 V; optional 4.7 kΩ pull-ups R1/R2
-  (`calcs/v4_board_facts.md`).
+* v4 board: J5 (JST-PH 4p) = GND, net "SDA" (GPIO17), net "SCL" (GPIO16), +3.3 V; optional 4.7 kΩ pull-ups R1/R2
+  (`calcs/v4_board_facts.md`). **The net names are swapped against the RP2350:** the I2C0 function is SDA on GPIO16 and
+  SCL on GPIO17, so on Rev A the sensor SDA goes to the J5 pin labelled SCL; Rev B names the nets correctly
+  ([MCORE-97](https://plane.raybello.com/voltpak/browse/MCORE-97/), review 2026-12-14).
 * I²C-bus specification UM10204 (NXP): Fast-mode 400 kHz, max bus capacitance 400 pF, t_r ≤ 300 ns;
   Fast-mode Plus 1 MHz, 550 pF, t_r ≤ 120 ns. https://www.nxp.com/docs/en/user-guide/UM10204.pdf
 * TMAG5273 (TI) 3-axis Hall, I²C up to 1 MHz (UNVERIFIED — check TI datasheet SLYS046), 16-bit X/Y/Z.

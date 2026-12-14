@@ -5,6 +5,26 @@ Rev. A, 2026-12-13, MCORE-26. Numbers come from `calcs/optics_results.md` (gener
 All dimensions live in one file, `cad/prs_opt_params.py`; change a number there and rerun both scripts.
 Values marked **UNVERIFIED** are listed at the end with what verifies them.
 
+## Changes since the 02-design gate (design review, 2026-12-14)
+
+Review revision for [MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/). Decisions by the Project Manager under
+owner delegation; numbers from `calcs/review_checks_results.md` (`calcs/review_checks.py`). **No CAD geometry changed**:
+`cad/prs_opt_params.py` and the STEP files are as at the gate.
+
+| # | Change | Where |
+|---|---|---|
+| O1 | **LED driver decided:** Mean Well LDD-1000HS on 24 V, local to the station I/O side; ELC-IOB sets the current with one analog DC voltage on DIM (no PWM, DR-11). Recorded in ICD-06 §6.3 (`led/scope`) and sent to ELC-IOB as an input (intake). | R04, R13, ICD-06 |
+| O2 | **Tube lens:** AC254-200-A as designed. TTL200-A only if the USAF corner test (R03) fails. ORD-004 now orders the AC254-200-A and the whole illuminator list (M590L4, EBS1, ACL2520U-A, DG10-600, SM1 tubes, LDD-1000HS), ≈ $380 less than the TTL200-A allowance. | R02, R03, `00-program/bom/orders/ORD-004` |
+| O3 | **R12 rev. B accepted:** 1.5 kg limit on the bridge (estimate 1.25 kg). **Camera ≈ 3 W** accepted toward SYS-013 (not in R13). | R12, R13 |
+| O4 | **Face mount (ICD-08 8.6, PRS-MFR rev. B bridge plate):** the PR #5 pattern is kept and sent to PRS-MFR: 4 × M6 at (±25, H_w + 80 / H_w + 160), centre H_w + **120**; 2 × Ø4 H7 dowels at (**0**, H_w + 70) and (0, H_w + 167). PRS-MFR `params.py` assumed centre H_w + 115 and dowels at x = ±35; those dowels would overlap the M5 focus-clamp holes at (±35, H_w + 118), so OPT-BP is not changed. Axis-to-face 40.0 mm = PRS-MFR `OPT_FACE_Y`. | R11, review_checks R1 |
+| O5 | **H_w = 240.0** (ICD-08 8.2): face z 295–415, camera top z 586 (+30 cable). The Q3 formula is now a number. | stack table |
+| O6 | **Tracking target** worded as plan.md v1.2: 20 nm RMS on means of ≤ 25 frames (SW-VIS-R02). | R07 |
+| O7 | **Flatness-map duty (owner decision 33):** new R16, autofocus map of the chuck seat (7 × 7 points, ≈ 0.6 min), 3 maps at 0/120/240° on the seat to separate stage Z runout. | R16, review_checks R3 |
+| O8 | **Seat-face fiducials (owner decision 28):** crosses at (±23.3, ±23.3) are reachable (1.7 mm margin), the cross centre is in the FOV, the 75° groove walls image dark on the bright lapped land; fit the outer (in-focus) edges, not the 50 µm-deep floor. | R06, R07, review_checks R2 |
+| O9 | **Calibration grid:** owner purchase, shortlist of 3 in `bom.csv` OPT-GRID (chrome on glass, ≤ 0.2 µm cumulative over 1 mm, with certificate). | R06, Q5 |
+| O10 | **Nikon 20x:** the barrel engraving and thread check is an owner physical check, on the existing print/test-fit item [MCORE-95](https://plane.raybello.com/voltpak/browse/MCORE-95/). | Inspection adapter |
+| O11 | Requirements to **v1.2**. | `../01-requirements/requirements.md` |
+
 ## Concept and alternatives considered
 
 An infinity-corrected vertical microscope hangs on the bridge front face: Mitutoyo-type 10× objective →
@@ -16,7 +36,7 @@ beamsplitter and the tube train; it slides in a vertical groove of a milled **ba
 | Decision | Chosen | Alternatives rejected and why |
 |---|---|---|
 | Objective | Mitutoyo M Plan Apo 10× 378-803-3 ($1 051) | Newport MLWD-10X (same NA/WD, ≈ $1 152, UNVERIFIED price); Edmund EO M Plan Apo (not priced); 10× Achrovid $680 (WD 17.3 mm, NA 0.21 → fails R01, R08) |
-| Tube lens | Thorlabs AC254-200-A achromat (≈ $71, UNVERIFIED current) | TTL200-A $572.99: better field flatness, not needed at f/17.9 and ±1.6° field (calcs §4); kept as the upgrade if the USAF test fails at the field corners |
+| Tube lens | Thorlabs AC254-200-A achromat (≈ $71, UNVERIFIED current) — **confirmed at review (O2)** | TTL200-A $572.99: better field flatness, not needed at f/17.9 and ±1.6° field (calcs §4); kept as the upgrade only if the USAF test fails at the field corners |
 | Camera | Basler ace 2 a2A2448-75umBAS (IMX250, 75 fps, $669) | Daheng MER2-503-36U3M (IMX264, 36 fps, $767, slower and dearer); TIS DMK 37BUX250 $919; FLIR GS3-U3-51S5M ≈ £1 336 |
 | Beamsplitter | plate EBS1 in collimated space, printed holder | Thorlabs CM1-BS013/M cube ($348.27): 12× the price, and its faces reflect illumination straight back into the camera (glare); a plate in collimated space adds no aberration and no image shift (calcs §5) |
 | Illuminator | M590L4 + f = 20 mm asphere + ground glass, Köhler-type (LED die imaged at infinity) | Thorlabs WFA2001 epi module (≈ $1 661 in 2016, likely obsolete); ring light (not coaxial, fails R04; poor contrast on specular Au) |
@@ -78,7 +98,7 @@ USAF 1951 target (chrome on glass, reflective) at the field centre and four corn
 
 ### PRS-OPT-R04 Illumination
 Coaxial (in-line) epi through the 45° plate; Thorlabs M590L4 590 nm amber; driven by a constant-current
-buck (LDD-1000HS class) with the DIM input on a DC voltage only, no PWM dimming. Operating point 0.30 A
+buck (Mean Well LDD-1000HS, decided at review O1) on 24 V with the DIM input on a DC voltage from ELC-IOB only, no PWM dimming. Operating point 0.30 A
 gives 207 µs exposure to 70 % full well on Au, i.e. > 60× margin to the 13 ms frame (calcs §6). **Met.**
 
 ### PRS-OPT-R05 Focus
@@ -98,7 +118,8 @@ lateral motion maps 1:1, tube/camera translation 1:10, and a tilt of the tube+ca
 maps at 20 nm/µrad (calcs §5). Hence: the whole upper train is aluminium (SM1 tubes), clamped in a split
 bore 20 mm long directly above the objective seat in the same 6061 body, ≤ 230 mm cantilever, and the
 camera cable is strain-relieved to the bridge so it cannot torque the train. 25-frame averaging
-(0.33 s) reduces 0.1 µm RMS vibration (SYS-014) to 20 nm. **Met by analysis; T in 05.**
+(0.33 s) reduces 0.1 µm RMS vibration (SYS-014) to 20 nm, which is the v1.2 target: ≤ 20 nm RMS on means of ≤ 25
+frames (SW-VIS-R02, O6). With no wafer, the chuck seat-face crosses are the target (O8). **Met by analysis; T in 05.**
 
 ### PRS-OPT-R08 Clearance
 Objective front 34.0 mm above the wafer ≥ 25 mm; paddle 2 + wafer 0.55 + margin 5 uses 7.6 mm, leaving
@@ -117,16 +138,16 @@ allowed as substitutes (they leak blue pump light). Test: spectrometer reading a
 spectrum data file. **Met by analysis; T in 05.**
 
 ### PRS-OPT-R11 Bridge interface
-OPT-BP: 4 × M6 counterbored (50 × 80 mm pattern) + 2 × Ø4 H7 dowels (167 − 70 = 97 mm apart) into the bridge
-front face; re-mount is set by the dowels (Carvera position accuracy, ≤ 0.05 mm) → ≤ 50 µm. **Met (I).**
+OPT-BP: 4 × M6 counterbored at (±25, H_w + 80 / H_w + 160) + 2 × Ø4 H7 dowels at (0, H_w + 70 / H_w + 167),
+97 mm apart, into the bridge front face (ICD-08 8.6, O4); re-mount is set by the dowels (Carvera position accuracy, ≤ 0.05 mm) → ≤ 50 µm. **Met (I).**
 
 ### PRS-OPT-R12 Mass on the bridge
 1.25 kg incl. back plate, ≤ 1.5 kg (rev. B), `calcs/mass_heat.md`. Made parts were lightened (rear
-pocket, 8 mm core chamfers, 8 mm flange) from 793 g to 640 g. **Met (estimate; weigh in 04).**
+pocket, 8 mm core chamfers, 8 mm flange) from 793 g to 640 g. Limit accepted at the design review (O3). **Met (estimate; weigh in 04).**
 
 ### PRS-OPT-R13 Heat
 LED 0.75 W at 0.30 A in the body/illuminator ≤ 2.0 W; LED stays on whenever the cell runs; driver mounted
-off the bridge. Camera ≈ 3 W (UNVERIFIED) at the top of the train, reported to SYS-013 (`calcs/mass_heat.md`). **Met.**
+off the bridge. Camera ≈ 3 W (UNVERIFIED) at the top of the train, accepted toward SYS-013 at the review (O3, `calcs/mass_heat.md`). **Met.**
 
 ### PRS-OPT-R14 Optical-axis squareness
 Squareness is set by the 6061 body: barrel bore and top bore are cut in one setup (coaxial ≤ 0.01 mm over
@@ -140,15 +161,22 @@ Below z = 83 mm only the Ø34 objective barrel is present (CAD envelope). Nozzle
 The +X illuminator arm (z 99–131 mm, x 25–100 mm) and the back plate (+Y) are above/behind the tool
 zone. **Met (I); ICD-02 owner to confirm nozzle-body radius ≤ 4 mm or move the nozzle offset.**
 
+### PRS-OPT-R16 Chuck flatness map (added at review, owner decision 33)
+SW-VIS runs the R05 autofocus at 7 × 7 points (8.33 mm pitch) over the ±25 mm square with no wafer loaded, fits and
+removes the best-fit plane and reports the peak-to-valley. Per-point repeat ≤ 1 µm (R05) against the 5 µm tolerance
+(5 : 1). Three maps with the chuck re-seated at 0°, 120° and 240° on its Maxwell seat separate the chuck form (it
+rotates) from the coarse-stage Z runout (it stays). ≈ 0.6 min per map. Focus target: the lapping texture; the groove
+land edges are the fallback (`calcs/review_checks_results.md` R3). **Met by analysis; T in 05 with PRS-CHK and SW-VIS.**
+
 ## Interfaces (ICD references)
 
 | ICD | Content from this unit |
 |---|---|
 | ICD-02 tool envelope | barrel Ø34 below z = 83; free height 34 mm; illuminator arm on +X at z 99–131 → dock and tools approach from −X or ±Y |
 | ICD-03 wafer hand-off | 34 mm free height under the objective; the arm paddle passes below z = 25 |
-| ICD-06 device protocols | camera: Basler pylon/GenICam, USB3; LED: single analog set-point 0–1.0 A via ELC-IOB DAC (Q2) |
+| ICD-06 device protocols | camera: Basler pylon/GenICam, USB3; LED: `led/scope/current_a` 0–1.0 A on ELC-IOB, analog DC DIM to the LDD-1000HS (§6.3, O1) |
 | ICD-07 utilities | 24 V, ≤ 0.5 A for the LED driver; no air/vacuum |
-| proposed ICD-08 bridge ↔ microscope/dock | 4 × M6 (50 × 80) + 2 × Ø4 H7, face 90 × 120 mm, axis 40.0 mm in front of the face, face bottom at H_w + 55 mm above the granite |
+| ICD-08 8.6 bridge ↔ microscope | 4 × M6 at (±25, H_w + 80 / H_w + 160) + 2 × Ø4 H7 at (0, H_w + 70 / H_w + 167), face 90 × 120 mm, axis 40.0 mm in front of the face, face bottom at H_w + 55 = z 295 |
 
 ## Fabrication routes and why (cheapest legal route per part)
 
@@ -268,14 +296,15 @@ apply because the adapter is never in the metrology loop: tracking and calibrati
 
 | # | Risk / question | Mitigation / default |
 |---|---|---|
-| Q1 | R03 wording: 1.4 µm vs G8E6 | verify both (requirements.md) |
-| Q2 | LED driver ownership (ELC-IOB vs local module) | local LDD-1000HS, analog DIM from ELC-IOB |
-| Q3 | wafer height above granite unknown → bridge face position | formula above; PRS-MFR to size the bridge face |
-| Q4 | no ICD for bridge ↔ microscope/dock | propose ICD-08 (PR description) |
-| Q5 | calibration grid with ≤ 0.2 µm/mm certificate not sourced | specify; source in 04-build |
+| Q1 | R03 wording: 1.4 µm vs G8E6 | closed: plan.md v1.2 R03 = both |
+| Q2 | LED driver ownership (ELC-IOB vs local module) | closed (O1): local LDD-1000HS, analog DIM from ELC-IOB |
+| Q3 | wafer height above granite unknown → bridge face position | closed (O5): H_w = 240.0, face z 295–415 |
+| Q4 | no ICD for bridge ↔ microscope/dock | closed: ICD-08 8.6 (pattern positions sent, O4) |
+| Q5 | calibration grid with ≤ 0.2 µm/mm certificate not sourced | owner purchase from the OPT-GRID shortlist (O9) |
 | R-a | camera cable torque tilts the upper train (20 nm/µrad) | strain-relief clamp on the bridge, service loop (DR-12) |
 | R-b | camera ≈ 3 W heat drifts the train | measure 60 min drift in 05 (SYS-013); add fin or lower fps |
-| R-c | achromat field curvature at the corners | USAF at corners; swap to TTL200-A (+$500) |
+| R-c | achromat field curvature at the corners | USAF at corners; swap to TTL200-A (+$500) only if it fails (O2) |
+| R-d | bare lapped seat face too featureless for the autofocus metric (R16) | map the groove land edges; last resort a vacuum-held bare wafer with its TTV subtracted |
 
 ### UNVERIFIED values and what verifies them
 * Objective barrel OD 34, stub length 5, parfocal 95, mass 220 g, exit-pupil depth → receiving inspection §1.

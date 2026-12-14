@@ -3,7 +3,7 @@ name: Microscope, camera and illumination
 plane: MCORE-26
 kind: hardware
 gate: M1
-stage: review
+stage: build
 owner: agent:claude-prs-opt
 depends_on:
 - PRS-MFR

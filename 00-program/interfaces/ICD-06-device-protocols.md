@@ -75,7 +75,7 @@ and `R` rad/s (motion-profile time base in seconds, `path_segment.cpp`; default 
 **Asynchronous lines** (they must never be confused with replies):
 * Telemetry: `#T t=<µs> x=<mm> y=<mm> z=<mm>|a=<deg> f=<mN> ex=<µm> ey=<µm> ez=<µm>|ea=<deg>`. Only the selected fields are sent.
 * Fault: `!F code=<int> msg=<text>`. **Queued ≤ 1 ms** after the safety-enable input drops and delivered to the host ≤ 2 ms (one USB full-speed frame); output stages are off ≤ 1 ms (FW-MOT-R05). After a fault, every motion command returns `error: fault <code>` until `M17`.
-* Fault codes: 1 enable lost, 10 encoder CRC, 11 encoder weak field, 12 following error, 20 force limit, 30 soft limit, 40 calibration missing, 50 VM undervoltage (Rev B).
+* Fault codes: 1 enable lost, 10 encoder CRC, 11 encoder weak field, 12 following error, 20 force limit, 30 soft limit, 40 calibration missing, 50 VM undervoltage (Rev B). Code 50 needs VM sensing: ELC-MCB Rev B divides VM into GPIO28 (ADC2) and trips below 80 % of nominal (9.6 V on MCB-B, 4.8 V on MCB-A); Rev A has no VM sense and never sends 50 (ELC-MCB review 2026-12-14, `revb_power_io.md` §6).
 * The host parser treats lines starting with `#` or `!` as out-of-band and everything else as the reply to the pending command.
 * Rev A boards get the safety-enable input through an opto adapter on Pico GPIO26 (owner decision 2026-12-13); Rev B has it on board (ELC-MCB-R04).
 
@@ -117,6 +117,7 @@ carry an integer `id`. The device answers each `id` exactly once.
 | `safety/state, inputs` | get/stream | ELC-PWR-R05 |
 | `feeder/{addr}/advance, peel, status, count` | get/run | proxy to RS-485, §6.6 |
 | `env/{name}/temp_c, rh_pct` | get/stream | FRM-ENC-R04 sensors, if wired to IOB (TBD-FRM-ENC) |
+| `led/scope/current_a` | get/set | PRS-OPT microscope LED (M590L4). IOB drives one **analog DC voltage** (no PWM, DR-11) into the DIM pin of a local Mean Well LDD-1000HS on 24 V; 0–1.0 A, operating point 0.30 A, held constant whenever the cell runs (PRS-OPT-R13). DIM voltage range and the 0 A level per the LDD-H data sheet (UNVERIFIED); ELC-IOB input, PRS-OPT review 2026-12-14 |
 
 **TMB resource tree (ELC-TMB-R01…R04):**
 | Path | Ops | Notes |
@@ -196,5 +197,6 @@ Run record (SYS-019): SQLite `runs.db` (run, step, setpoint, measurement, image 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §6.3 `led/scope/current_a` (PRS-OPT LED on an LDD-1000HS, analog DIM from IOB); §6.2 fault 50 VM sensing on ELC-MCB Rev B | agent:claude-prs-opt / agent:claude-elc-mcb ([MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/), [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/)), PM under owner delegation |
 | 2026-12-13 | First full draft: links, upstream G-code set, additions, JSON-lines schema, REST API | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-13 | §6.2 MCore additions fixed as M100–M128 (FW-MOT design, owner decision Q3); feed units; `!F` timing "queued ≤ 1 ms, at host ≤ 2 ms"; fault codes; Rev A enable adapter; 06-1 closed | agent:claude-fw-mot (MCORE-52) |

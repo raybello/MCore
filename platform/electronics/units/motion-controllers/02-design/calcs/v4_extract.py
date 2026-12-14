@@ -25,21 +25,21 @@ UPSTREAM = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/Users/raybello/Git
 PCB = UPSTREAM / "electronics/control_board/ControlBoard_v1.kicad_pcb"
 OUT_CAD = HERE.parent / "cad" / "v4-jlcpcb"
 
-# What JLCPCB places for the Rev A order (option A in long-lead-order-draft.md).
+# What JLCPCB places for the Rev A order (option A; order 00-program/bom/orders/ORD-009, which replaced long-lead-order-draft.md).
 # designator -> (comment, LCSC part or "" when the owner must pick it in the JLC BOM tool, assembly note)
 JLC_PARTS: dict[str, tuple[str, str, str]] = {
     "D2": ("PMEG4010CEH,115 40V 1A Schottky SOD-123F", "C193342", "SMT top; replaces THT D1 (D1 = DNP)"),
     "J4": ("JST B8B-PH-K-S(LF)(SN) 8p 2.0mm", "C157974", "THT; encoder bus"),
-    "J5": ("JST B4B-PH-K-S(LF)(SN) 4p 2.0mm", "", "THT; I2C/tool header - pick LCSC part in JLC BOM tool"),
+    "J5": ("JST B4B-PH-K-S(LF)(SN) 4p 2.0mm", "C131334", "THT; I2C/tool header; LCSC C131334 = JST B4B-PH-K-S(LF)(SN), extended part (review 2026-12-14)"),
     "J7": ("Amass XT60-M male PCB", "C98733", "THT; power in - confirm vertical PCB variant fits AMASS_XT60-M footprint"),
-    "C1": ("470uF 16V radial 8mm P3.5mm", "", "THT; >=16 V, D8 mm - pick in JLC BOM tool"),
-    "C2": ("470uF 16V radial 8mm P3.5mm", "", "THT; >=16 V, D8 mm - pick in JLC BOM tool"),
-    "C3": ("470uF 16V radial 8mm P3.5mm", "", "THT; >=16 V, D8 mm - pick in JLC BOM tool"),
-    "J1": ("Pin header 1x4 2.54mm vertical", "", "THT; motor connector (mates JST-XH 2.54 housing per upstream BOM)"),
-    "J2": ("Pin header 1x4 2.54mm vertical", "", "THT; motor connector (mates JST-XH 2.54 housing per upstream BOM)"),
-    "J3": ("Pin header 1x4 2.54mm vertical", "", "THT; motor connector (mates JST-XH 2.54 housing per upstream BOM)"),
+    "C1": ("470uF 16V radial 8mm P3.5mm", "C1579331", "THT; LCSC C1579331 = Panasonic ECA-1CM471BJ 470 uF 16 V D8 x L11.5 P3.5 mm (review 2026-12-14; 11.5 mm tall like a standard 8 mm can); alt C89786 (D8 x L16); check stock in the BOM matcher"),
+    "C2": ("470uF 16V radial 8mm P3.5mm", "C1579331", "THT; LCSC C1579331 = Panasonic ECA-1CM471BJ 470 uF 16 V D8 x L11.5 P3.5 mm (review 2026-12-14; 11.5 mm tall like a standard 8 mm can); alt C89786 (D8 x L16); check stock in the BOM matcher"),
+    "C3": ("470uF 16V radial 8mm P3.5mm", "C1579331", "THT; LCSC C1579331 = Panasonic ECA-1CM471BJ 470 uF 16 V D8 x L11.5 P3.5 mm (review 2026-12-14; 11.5 mm tall like a standard 8 mm can); alt C89786 (D8 x L16); check stock in the BOM matcher"),
+    "J1": ("Pin header 1x4 2.54mm vertical", "C5116483", "THT; motor connector (mates JST-XH 2.54 housing per upstream BOM); LCSC C5116483 = ZHOURI 2.54-1*4, 2.5 A (review 2026-12-14)"),
+    "J2": ("Pin header 1x4 2.54mm vertical", "C5116483", "THT; motor connector (mates JST-XH 2.54 housing per upstream BOM); LCSC C5116483 = ZHOURI 2.54-1*4, 2.5 A (review 2026-12-14)"),
+    "J3": ("Pin header 1x4 2.54mm vertical", "C5116483", "THT; motor connector (mates JST-XH 2.54 housing per upstream BOM); LCSC C5116483 = ZHOURI 2.54-1*4, 2.5 A (review 2026-12-14)"),
 }
-# Parts JLC does not place (owner fits them, see long-lead-order-draft.md).
+# Parts JLC does not place (owner fits them, see 00-program/bom/orders/ORD-009-jlcpcb-fine-stage-pcbs.md).
 OWNER_FIT = {
     "A1": "Raspberry Pi Pico 2 module, solder directly (castellated/through-hole)",
     "U1": "TB6612FNG breakout (SparkFun ROB-14450 pin-out), on 2x 1x8 2.54 mm headers",

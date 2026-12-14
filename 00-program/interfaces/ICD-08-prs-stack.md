@@ -58,6 +58,7 @@ granite order (ORD-006) if the vendor installs the inserts.
 | Dowels | 2 × Ø4 H7 on R 60 mm at 60° and 300° (one round, one diamond in FST-BAS) | PR #10 |
 | Cable hole | Ø16 mm on the axis, through the top plate, to the drag chain | PR #10 (R14) |
 | Envelope | fine stage within Ø170 mm, nothing above the seat plane | PR #10 (R12) |
+| X half-width | **≤ 78 mm** over the work zone (105 column inner face − 25 X travel − 2 clearance). PRS-FST CAD: **77.43 mm** (+X, motor mount; −X 75.0, spiral anchor) → met, 2.57 mm to the column at X ±25, 1.07 mm at the ±26.5 hard stops. Cables and the vacuum spiral are not in the CAD and leave on ±Y, never along ±X | `00-program/requirements/calcs/icd08_fst_xwidth.py` from PRS-FST `fst_cad.py` (PR #29); [MCORE-121](https://plane.raybello.com/voltpak/browse/MCORE-121/) |
 
 This replaces PR #8's placeholder (4 × M4 on 56 × 56), which PR #8 marked "until PRS-FST-R10 is defined".
 The CXY top plate grows from 84 × 100 mm to at least Ø140 mm to carry the R 60 pattern: PRS-CXY to re-run
@@ -78,8 +79,8 @@ the clearance check and the R03 load (D8: ≤ 2.45 kg at 50 % of a 4.9 kg rating
 |---|---|---|
 | Mounting face | flat, vertical, facing −Y, ≥ 90 (X) × 120 (Z) mm; flatness and squareness to the granite per PRS-OPT-R14 (≤ 2 mrad, shim allowed) | PR #5 |
 | Face position | face plane 40.0 mm behind (+Y) the optical axis; face bottom edge at H_w + 55 mm (≈ 295 mm above the granite), top at ≥ H_w + 175 mm (≈ 415 mm) | PR #5 |
-| Pattern | 4 × M6 on 50 (X) × 80 (Z) mm + 2 × Ø4 H7 dowel holes, centred on X = 0 | PR #5 |
-| Mass on the face | ≤ 1.5 kg (PRS-OPT R12 rev. B), heat ≤ 2.0 W in the body + ≈ 3 W camera | PR #5 |
+| Pattern | 4 × M6 at (x ±25, z H_w + 80) and (±25, H_w + 160), centre **H_w + 120**; 2 × Ø4 H7 dowel holes at (**x 0**, H_w + 70) and (0, H_w + 167), 97 mm apart. At H_w 240: M6 z 320 / 400, dowels z 310 / 407. Not the PRS-MFR `params.py` assumption (centre H_w + 115, dowels x ±35): PRS-MFR changes `OPT_PAT_ZC` and `OPT_DOWELS` before the bridge plate is made | PR #5 (`prs_opt_params.py` M6_Z, DOWEL_Z), confirmed at the PRS-OPT review 2026-12-14 (`microscope/02-design/calcs/review_checks_results.md` R1) |
+| Mass on the face | ≤ 1.5 kg (PRS-OPT R12 rev. B, accepted at the PRS-OPT review; estimate 1.25 kg), heat ≤ 2.0 W in the body + ≈ 3 W camera counted toward SYS-013 | PR #5; PRS-OPT review 2026-12-14 |
 | Keep-out | below H_w + 83 only the Ø34 barrel; illuminator arm on +X at H_w + 99 … 131; tools and dock approach from −X or ±Y | PR #5 (OPT-R15) |
 
 PR #7 put the microscope on top of a box beam symmetric about the axis. That does not fit the optics:
@@ -120,6 +121,8 @@ face on a bracket, and the R06 calc includes the face offset.
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | 8.4 fine-stage X half-width **77.43 ≤ 78 mm** recorded from the PRS-FST CAD (`00-program/requirements/calcs/icd08_fst_xwidth.py`), PRS-MFR 04-build entry condition 1 | agent:claude-prs-opt for PGM-REQ ([MCORE-121](https://plane.raybello.com/voltpak/browse/MCORE-121/)), PM under owner delegation |
+| 2026-12-14 | 8.6 PRS-OPT hole positions (centre H_w + 120, dowels on x = 0) sent to PRS-MFR; mass 1.5 kg and camera heat accepted | agent:claude-prs-opt ([MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/)), PM under owner delegation |
 | 2026-12-14 | 8.8 bridge envelope filled from PRS-MFR design rev. B; open item 3 closed | agent:claude-prs-mfr ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) |
 | 2026-12-13 | 8.2 H_w = 240.0 confirmed; 8.5 preload 8 N (owner decision on PR #15, PRS-CHK Q6), chuck geometry; open item 2 closed | agent:claude-prs-chk (MCORE-25) |
 | 2026-12-13 | Columns by JLCPCB CNC or SendCutSend (decision 22); PRS-MFR mass limit 30 kg (decision 23) | agent:claude-pgm-req (MCORE-61) |
