@@ -6,12 +6,14 @@ script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name t
 
 | # | Calc | Requirement | Result |
 |---|---|---|---|
-| 1 | Solvent inventory incl. waste | SAF-HAZ-R05 | 950 ml ≤ 1000 ml, PASS (50 ml margin) |
+| 1 | Solvent inventory incl. waste (EBR PGMEA-based) | SAF-HAZ-R05 | 950 ml ≤ 1000 ml, PASS (50 ml margin) |
 | 2 | Secondary containment per stream | SYS-017, SAF-HAZ-R08 | ≥ 4928 ml in total, 5 compartments |
 | 3 | Spill vapour dilution (EPA pool-evaporation model) | SAF-HAZ-R09 | acetone 6.2 % LEL (18.6 % at 3× evaporation), PASS |
-| 4 | Heater cutoff vs auto-ignition | SAF-HAZ-R10 | CTS-HOT PASS; CUR-HOT FAIL at 220 °C, PASS at the proposed 215 °C |
+| 4 | Heater cutoff vs auto-ignition | SAF-HAZ-R10 | CTS-HOT PASS (135 °C); CUR-HOT PASS at 215 °C (100 °C; CUR-HOT-R01 v1.2, was 220 °C → FAIL) |
 | 5 | Stop response-time budget | SYS-016, SAF-HAZ-R07 | 96 ms allocated ≤ 100 ms (4 ms margin; measured at M3) |
 | 6 | Metal mass to waste | SAF-HAZ-R02 waste SOP | ≤ 30 mg Au, ≤ 0.6 mg Cr per wafer |
+| 7 | Stored pressure (air 5 bar customer supply, pot 0.5 bar, relief ≤ 0.7 bar) | FMEA P-01, P-03; SOP S6 | relief/set 1.40; isolation at the lockable inlet shut-off |
+| 8 | Moving and lifting (NIOSH 23 kg) | FMEA S-03, S-04; SOP S7 | cell 170 kg never lifted by hand; frame + enclosure ≥ 3 people; PRS station ≥ 2 |
 
 ## Limits of the models
 * Calc 3 uses perfect mixing of the vapour into the extraction flow. Near the pool the concentration is
@@ -21,12 +23,12 @@ script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name t
 * Calc 5 is an allocation, not a measurement. Component times come from the parts ELC-PWR and
   FRM-ENC choose; IT-01…IT-03 in `../interlocks.md` measure the real chain.
 
-## Output (2026-12-13)
+## Output (2026-12-14, SAF-HAZ 03-review)
 ```
 ## 1. Solvent inventory (SAF-HAZ-R05, limit 1000 ml incl. waste)
   acetone supply bottle (strip)                   250 ml
   IPA supply bottle (rinse)                       250 ml
-  EBR solvent, coat station (ASSUMED acetone)      50 ml
+  EBR solvent, coat station (PGMEA-based, CTS-SPN-R04 v1.2)    50 ml
   waste: solvent                                  400 ml
   TOTAL acetone/IPA/EBR incl. waste: 950 ml -> PASS (margin 50 ml)
   solvent use per wafer (ASSUMED): 27 ml -> waste bottle full after 14 wafers; acetone supply lasts 16 wafers (SYS-012 needs 10)
@@ -52,8 +54,9 @@ script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name t
 
 ## 4. Heater cutoff vs auto-ignition (SAF-HAZ-R10, margin >= 100 C)
   CTS-HOT: cutoff 180 C, lowest AIT 315 C (PGMEA in S1813) -> margin 135 C -> PASS
-  CUR-HOT: cutoff 220 C, lowest AIT 315 C (PGMEA in S1813) -> margin 95 C -> FAIL
-  CUR-HOT with PROPOSED cutoff 215 C -> margin 100 C -> PASS
+  CUR-HOT: cutoff 215 C, lowest AIT 315 C (PGMEA in S1813) -> margin 100 C -> PASS
+  (CUR-HOT at the v1.1 cutoff 220 C would give 95 C -> FAIL; changed to 215 C)
+  EBR solvent is PGMEA-based (CTS-SPN-R04): its AIT is the 315 C already used as the lowest value
   acetone AIT 465 C, IPA AIT 399 C (CAMEO)
 
 ## 5. Stop response-time budget (SYS-016 / ELC-PWR-R04 <= 100 ms)
@@ -66,4 +69,14 @@ script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name t
 ## 6. Metal dissolved into waste per wafer (worst case: full 100 mm wafer etched)
   area 78.5 cm2 -> Au 30.3 mg into iodide waste, Cr 0.56 mg into Cr-etch waste
   per 10-run campaign: Au <= 303 mg, Cr <= 5.6 mg
+
+## 7. Stored pressure: customer air and the wet pressure pot
+  air supply 5.0 bar(g) from the customer (ICD-07); the lockable inlet shut-off isolates and vents the cell side (lockout/tagout point, SOP S6)
+  pressure pot set 0.5 bar(g), relief <= 0.7 bar(g): relief / set = 1.40 (opens only on regulator failure); the 5 bar header can reach the pot only through the regulator -> relief must pass the regulator's full flow (WET-BNC to size, UNVERIFIED)
+
+## 8. Moving and lifting (NIOSH load constant 23 kg per person, ideal conditions)
+  complete cell (SYS-024 cap): 170.0 kg -> >= 8 people at <= 23 kg each
+  frame + enclosure, stations removed: 56.0 kg -> >= 3 people at <= 23 kg each
+  PRS station (PRS-MFR unit): 30.0 kg -> >= 2 people at <= 23 kg each
+  -> the complete cell is never lifted by hand: stations out first, then a 3-person frame lift, or a lift table / pallet jack (SOP S7)
 ```

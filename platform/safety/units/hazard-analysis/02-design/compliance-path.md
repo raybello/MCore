@@ -1,11 +1,11 @@
 # Compliance path for selling MCore (SAF-HAZ-R04, R11)
 
-Status: analysis for the owner's decision at 03-review. **This is engineering research, not legal advice;**
+Status: analysis behind **ADR-0020** (filed at the 03-review, 2026-12-14, status proposed; the owner accepts it via [MCORE-133](https://plane.raybello.com/voltpak/browse/MCORE-133/)). **This is engineering research, not legal advice;**
 before the first sale the owner should confirm the chosen path with a test house (NRTL / notified body or
 consultant). Statements marked UNVERIFIED were not confirmed from the primary text.
 
 ## 1. What MCore is, in regulatory terms
-* An enclosed, mains-powered (100–240 VAC, ≤ 1.2 kW, SYS-018) cell with a 6-axis arm, spinning chucks,
+* An enclosed, mains-powered (100–240 VAC, ≤ 1.5 kW, SYS-018 since plan v1.1) cell with a 6-axis arm, spinning chucks,
   heaters and wet chemistry, for laboratory use. It has moving parts driven by motors and performs a
   specific application, so in the EU it is **machinery**, not only electrical equipment.
 * Its open-source licence (ADR-0007) does not change product-safety duties: whoever places it on the
@@ -54,7 +54,7 @@ consultant). Statements marked UNVERIFIED were not confirmed from the primary te
 4. **Option B (NRTL-listed assembled cell)** when sales volume justifies the listing cost; revisit at M6 + 6 months.
 
 ### Labelling (R11) for Option A
-* Rating plate: manufacturer, model, serial, 100–240 VAC, 50/60 Hz, ≤ 1.2 kW (SYS-018), year.
+* Rating plate: manufacturer, model, serial, 100–240 VAC, 50/60 Hz, ≤ 1.5 kW (SYS-018), mass ≤ 170 kg (SYS-024, for handling, SOP S7), year.
 * Warning signs (ISO 7010; codes to confirm against the current edition, UNVERIFIED): W017 hot surface on CTS/CUR
   hotplates, W021 flammable material and W023 corrosive substance on the wet-side door, W024 crushing of hands on the
   arm doors, W012 electricity on the power enclosure, M004 eye protection + M009 gloves on the wet-side door.
@@ -62,7 +62,7 @@ consultant). Statements marked UNVERIFIED were not confirmed from the primary te
   commissioning test record is complete."
 * FCC Class A statement if Class A route is chosen.
 
-## 5. Draft ADR (for PGM-RSK to file as the next free ADR number in `00-program/decisions/`)
+## 5. Draft ADR (filed as `00-program/decisions/ADR-0020-compliance-path-v1-0.md`, status proposed; kept here as the record of the draft)
 ```
 # ADR-00xx · Compliance path for v1.0 sales
 

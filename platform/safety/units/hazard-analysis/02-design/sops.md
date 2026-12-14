@@ -72,5 +72,39 @@ oxidiser: one SDS advises water and **not** dry chemical or foam ([Spectrum SDS]
 A cell-side CO₂ extinguisher (bom.csv) covers electrical and solvent fires; leave an oxidiser fire to the fire service.
 
 ## S5 · Before the first run of a built or re-built cell (commissioning)
-Run the full interlock test matrix (`interlocks.md` IT-01…IT-13, ET-01…ET-03) and record results; SW-ORC refuses
+Run the full interlock test matrix (`interlocks.md` IT-01…IT-14, ET-01…ET-03) and record results; SW-ORC refuses
 chemistry recipes until a passed commissioning record exists (FMEA U-02).
+
+## S6 · Compressed air: connect, isolate, lockout/tagout (added at 03-review, 2026-12-14)
+The cell has no compressor (ADR-0017): the site supplies clean, dry, oil-free **5.0 bar(g)** air at the inlet
+(ICD-07 §7.1). The lockable inlet shut-off valve (ICD-07 §7.5, under the deck at the right rear, FRM-BAS-R16) is the
+energy-isolation point; it vents the cell side when closed. Calc 7.
+
+**Connect (commissioning or after a move)**
+1. Cell mains off. Site line: regulator set to 5.0 bar(g), filter/dryer in place (site's equipment).
+2. Close the cell inlet shut-off. Push the site hose fully into the inlet fitting; tug-test it.
+3. Open the site valve, then the cell inlet shut-off slowly. Check S2 reads 5.0 ± 0.2 bar(g) on SW-UI and listen
+   for leaks; soap-test any fitting you touched.
+4. Power the cell; the pot stays vented until the WET PERMIT is green.
+
+**Isolate for service (lockout/tagout: before opening any pneumatic line, the pressure pot, a chuck line or a valve)**
+1. SW-UI **Service → Isolate air**: the orchestrator stops, vents the pot (SF-12) and closes the valves.
+2. Press the e-stop. Close the cell inlet shut-off; fit **your own padlock and tag** (name, date, reason). Close the
+   site valve too if the hose itself is serviced.
+3. Verify zero energy: S2 reads 0.0 bar(g); pot gauge 0.0; open the PRS block bleed (or command V2 open in test mode)
+   and hear nothing.
+4. Wear goggles while opening lines (residual liquid in the wet lines: PPE per ppe.md for that stream).
+5. Restore: only the person whose lock is on removes it; reverse the steps; run S1 step 9 (prime) for any wet line
+   that was opened, and IT-12 if the pot or its relief was touched.
+
+## S7 · Moving and lifting the cell or a station (added at 03-review, 2026-12-14)
+Calc 8 (NIOSH load constant 23 kg per person).
+1. **Never lift the complete cell** (up to 170 kg, SYS-024). Empty all bottles and waste first (S2), disconnect air
+   (S6) and mains.
+2. Remove the stations: the PRS station (30 kg unit, 34.74 kg loaded) is a **two-person lift** by the granite, never by
+   the bridge or the microscope; other stations are one-person lifts (≤ 12 kg, ICD-01 §1.3).
+3. Frame + enclosure (about 56 kg): **three people**, or a lift table / pallet jack under the frame rails; lift by the
+   4040 rails, not by the panels or doors.
+4. While stations are out, do not lean on or load the deck overhang outside the feet (250 mm each side in X): the
+   empty cell tips at about 463 N (≈ 47 kg) on the edge (FRM-BAS C9).
+5. Re-level on the feet after a move (FRM-BAS-R03) and run the commissioning check S5 before chemistry.

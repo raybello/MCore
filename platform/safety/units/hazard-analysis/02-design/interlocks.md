@@ -7,7 +7,10 @@ layers prevent nuisance trips and give the operator messages, and never stand in
 ```
                                HARDWARE SAFETY CHAIN (ELC-PWR)  — dual channel, manual reset
  E-stop (front) ─┐
- E-stop (wet side, proposed)┤   ┌──────────────────────┐   K1/K2  ── motion rail 24 V/600 W  (arm, MCB-A/B, spin ESCs) ── STO-like
+ E-stop (wet side, proposed)┤   ┌──────────────────────┐   K1/K2  ── motion rail 24 V/600 W  (MCB-A/B, spin ESCs) ── STO-like, Cat 0
+                            │   │                      │   K5 (delayed) ── arm supply: Cat 1, off after park (ADR-0019)
+ Guard locks, front doors (SF-11): released only when K5 is off (arm parked, unpowered)
+ Development-mode key switch (SF-14) ──► opens the WET PERMIT chain; arm limited to 250 mm/s + hold-to-run enabling button
  Door L, Door R (coded, PL d)┼──►│ safety relay #1      ├──────────── heater rail 24 V/480 W  (CTS-HOT, CUR-HOT)
  Wet-side door (coded, PL d) ┤   │ "MAIN" (SF-01..03)   │
  Heat/smoke detector (SF-13) ┘   └──────────────────────┘
@@ -28,10 +31,10 @@ layers prevent nuisance trips and give the operator messages, and never stand in
  Each recipe step lists its interlock preconditions (SW-ORC-R03); waste-level inhibit (SF-07); alarms in SW-UI
 ```
 
-Change requested from ELC-PWR (plan.md ELC-PWR-R03 today removes motor + heater power only): add the
-**WET PERMIT** output that removes the wet-valve rail. Without it the plan.md safety chain does not
-enforce SYS-016 "chemistry only with extraction confirmed" in hardware. Raised as Plane Intake and in
-the PR under "Proposed plan.md changes".
+Status (03-review, 2026-12-14): the **WET PERMIT** output is in ELC-PWR-R03 since plan v1.1 (change log row 12).
+SF-13 (heat/smoke detector on MAIN), the Cat 1 arm output, the front-door guard-lock release and the
+development-mode key switch are in ELC-PWR-R03 / FRM-ENC-R02 / SYS-016 since plan v1.2 rows 12 and 14
+(owner decision 36, ADR-0019). No safety function below is "proposed" any more.
 
 ## 2. Safety functions
 PLr from the ISO 13849-1 risk graph (S severity, F frequency/exposure, P possibility of avoidance):
@@ -39,8 +42,8 @@ S1F1P1 = a, S1F1P2 / S1F2P1 = b, S1F2P2 / S2F1P1 = c, S2F1P2 / S2F2P1 = d, S2F2P
 
 | SF | Trigger | Sensor | Logic | Action | Response | S F P → PLr | Owner unit | Source requirement |
 |---|---|---|---|---|---|---|---|---|
-| SF-01 | e-stop pressed | 2-channel e-stop (front; wet-side one proposed) | safety relay MAIN | motion + heater + wet rails off, Cat 0 (Cat 1 for arm proposed); manual reset | ≤ 100 ms | S2 F1 P2 → **d** | ELC-PWR | SYS-016, ELC-PWR-R03/R04 |
-| SF-02 | front door L or R opened | coded non-contact switch per door | safety relay MAIN | motion + heater rails off; WET PERMIT off | ≤ 100 ms | S2 F2 P1 → **d** | FRM-ENC, ELC-PWR | SYS-016, FRM-ENC-R02 |
+| SF-01 | e-stop pressed | 2-channel e-stop (front; wet-side one proposed to FRM-ENC) | safety relay MAIN | motion + heater + wet rails off, Cat 0; arm Cat 1 (controlled stop, then K5 off, ADR-0019); manual reset | ≤ 100 ms | S2 F1 P2 → **d** | ELC-PWR | SYS-016, ELC-PWR-R03/R04 |
+| SF-02 | front door L or R opened (only possible once SF-11 has unlocked it, or in development mode) | coded non-contact switch per door | safety relay MAIN | motion + heater rails off; WET PERMIT off; in development mode the arm stays on at ≤ 250 mm/s under hold-to-run (SF-14) | ≤ 100 ms | S2 F2 P1 → **d** | FRM-ENC, ELC-PWR | SYS-016, FRM-ENC-R02 |
 | SF-03 | wet-side chemical door opened | coded non-contact switch | MAIN + WET PERMIT | as SF-02 + pressure pot vented | ≤ 100 ms | S2 F2 P1 → **d** | FRM-ENC, ELC-PWR | SYS-016, FRM-ENC-R02 |
 | SF-04 | spin lid opened (CTS, WET) / opening requested | lid switch + lock solenoid, ESC tach | IOB hardware AND | lid stays locked until 0 rpm and spin power off; lid open → ESC disabled, dispense off | lock: always; ESC off ≤ 100 ms | S2 F1 P1 → **c** | CTS-SPN, WET-BNC | CTS-SPN-R03, WET-BNC-R07 |
 | SF-05 | extraction airflow lost | airflow / differential-pressure switch in the duct | WET PERMIT | wet valves off, pot vented, heaters off, alarm | ≤ 1 s (switch time constant, UNVERIFIED) | S2 F1 P1 → **c** | WET-EXH, ELC-PWR | SYS-016, WET-EXH-R02, WET-BNC-R07 |
@@ -49,11 +52,12 @@ S1F1P1 = a, S1F1P2 / S1F2P1 = b, S1F2P2 / S2F1P1 = c, S2F1P2 / S2F2P1 = d, S2F2P
 | SF-08 | heater over-temperature | independent sensor + comparator, plus thermal cutoff device | hardware, per channel | that heater's SSR enable off, latched | ≤ 1 s | S2 F1 P1 → **c** | ELC-IOB, CTS-HOT, CUR-HOT | DR-10, ELC-IOB-R02, CTS-HOT-R03, CUR-HOT-R01 |
 | SF-09 | chuck vacuum lost / absent | vacuum switch | hardware in ESC enable + FW-IO-R03 | no spin start; spinning → ESC disabled | ≤ 100 ms | S1 F2 P1 → **b** | CTS-SPN, WET-BNC, ELC-IOB | CTS-SPN-R02, FW-IO-R03 |
 | SF-10 | host silent > 2 s | FW-IO watchdog | firmware | heater + valve outputs off | ≤ 2.1 s | S1 F1 P1 → **a** | FW-IO | FW-IO-R04 |
-| SF-11 | open request on a front door while the arm is powered (proposed) | door lock + request button | IOB + SW-ORC + MAIN | arm parks (Cat 1), arm power off, then door unlocks | park ≤ 5 s (UNVERIFIED) | S1 F2 P2 → **c** | FRM-ENC, ARM-INT | FMEA M-03 (arm falls on Cat 0) |
-| SF-12 | pressure pot over-pressure | mechanical relief valve set ≤ 0.7 bar (ASSUMED, ICD-07) + normally-open vent valve | mechanical / de-energise-to-vent | relieves to the wet bowl/exhaust | passive | S2 F1 P1 → **c** | WET-BNC | WET-BNC-R02 (≤ 0.5 bar) |
-| SF-13 | heat or smoke in cell (proposed) | heat/smoke detector with relay output | safety relay MAIN | all rails off, alarm, notify | ≤ 100 ms after detector trip | S2 F1 P2 → **d** for the chain; detector itself is the weak link (UNVERIFIED rating) | ELC-PWR, FRM-ENC | FMEA F-01 (unattended runs) |
+| SF-11 | open request on a front door while the arm is powered | guard-locking door switch + request button | IOB + SW-ORC + MAIN (lock released by K5 off) | arm parks (Cat 1), arm power off, then door unlocks | park ≤ 5 s (UNVERIFIED) | S1 F2 P2 → **c** | FRM-ENC, ARM-INT, ELC-PWR | SYS-016 v1.2, FRM-ENC-R02, ADR-0019; FMEA M-01, M-03 |
+| SF-12 | pressure pot over-pressure | mechanical relief valve set ≤ 0.7 bar(g) (ICD-07 §7.5) + normally-open vent valve | mechanical / de-energise-to-vent | relieves to the wet bowl/exhaust | passive | S2 F1 P1 → **c** | WET-BNC | WET-BNC-R02 (≤ 0.5 bar), ICD-07 §7.5 |
+| SF-13 | heat or smoke in cell | heat/smoke detector with relay output, an ELC-PWR safety input | safety relay MAIN | all rails off, alarm, notify | ≤ 100 ms after detector trip | S2 F1 P2 → **d** for the chain; detector itself is the weak link (UNVERIFIED rating) | ELC-PWR, FRM-ENC | ELC-PWR-R03 v1.2; FMEA F-02, U-01 |
+| SF-14 | development mode (arm with a front door open) | hardware key switch (2-channel) + SW-UI selection + 3-position hold-to-run enabling button | MAIN + WET PERMIT + ARM-INT speed limit | WET PERMIT forced off; arm only while the enabling button is held, ≤ 250 mm/s; release or panic position = stop; every use logged | stop ≤ 100 ms on release | S2 F1 P1 → **c** (WET PERMIT inhibit **d**, same chain as SF-02) | ELC-PWR, ARM-INT, SW-UI | SYS-016 v1.2, ADR-0019; FMEA M-02, SW-04 |
 
-"Proposed" rows need an owner decision through PGM-REQ (MCORE-61); the PR lists them.
+All 14 functions are plan requirements since the SAF-HAZ 03-review (2026-12-14).
 
 ## 3. Interlock test matrix (run at M3 and M5; results → `05-verification/results/`)
 Equipment: 2-channel oscilloscope (or logic analyser) with 24 V-safe probes, stopwatch, anemometer,
@@ -72,9 +76,10 @@ Every test starts from "cell idle, all permits green" unless noted. Each test ru
 | IT-08 | SF-08 | Per heater: disconnect the control PT100 path (or force the set-point above the limit in a test build) and heat. | heater power off at the cutoff ± 5 °C (CTS 180 °C, CUR 215 °C proposed), latched; thermocouple log attached | ✓ | ✓ |
 | IT-09 | SF-09 | No wafer on chuck (vacuum absent): command spin. Then with wafer at 1000 rpm, bleed the vacuum. | spin refused; spinning ESC disabled ≤ 100 ms after vacuum switch opens | ✓ | ✓ |
 | IT-10 | SF-10 | Heater at set-point, valve open; kill the host USB link. | outputs off ≤ 2.1 s after the last host message | ✓ | ✓ |
-| IT-11 | SF-11 | Arm moving; press door-open request; pull door. | door locked until arm parked and arm power off; unlock time logged | if adopted | ✓ |
+| IT-11 | SF-11 | Arm moving; press door-open request; pull door. Then press the e-stop with the arm extended. | door locked until arm parked and arm power off; unlock time logged; on e-stop the arm parks before K5 drops (Cat 1) | ✓ | ✓ |
 | IT-12 | SF-12 | Pot isolated from valves; raise supply regulator until the relief lifts. | relief lifts at ≤ 0.7 bar; power-off → pot vented | ✓ | ✓ |
-| IT-13 | SF-13 | Detector test button (or heat gun on the heat detector per its manual). | chain trips, all rails off | if adopted | ✓ |
+| IT-13 | SF-13 | Detector test button (or heat gun on the heat detector per its manual). | chain trips, all rails off | ✓ | ✓ |
+| IT-14 | SF-14 | Without the key: select development mode on SW-UI. With the key: open a door, jog the arm with the enabling button held, release it, press it through to panic; measure TCP speed; try a dispense and a pot-pressurise step. | software alone cannot enter the mode; arm moves only while the button is held, ≤ 250 mm/s (camera or encoder log); stops ≤ 100 ms on release/panic; WET PERMIT stays off (no dispense, pot vented); the session is in the log | ✓ | ✓ |
 | ET-01 | mains | PE continuity from inlet PE pin to deck, frame, every door panel hinge, each PSU chassis. | per IEC 60204-1 clause 18.2 (limit to confirm from the standard, UNVERIFIED) | ✓ | ✓ |
 | ET-02 | mains | Insulation resistance, mains conductors to PE, 500 V DC. | ≥ 1 MΩ (IEC 60204-1 clause 18.3, UNVERIFIED until the standard is read) | ✓ | ✓ |
 | ET-03 | DR-10 | Measure every voltage outside the power enclosure. | ≤ 24 V nominal | ✓ | ✓ |
