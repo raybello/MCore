@@ -5,9 +5,15 @@ Sums the mass of every unit of one cell. A line is
   DESIGN    read from the unit's own 02-design files (CAD masses, design calcs, BOM), parsed at run time so a
             design change shows up here on the next run (the script stops if a source no longer parses);
   ESTIMATE  no design yet: a mass budget from plan.md / an ICD, or an allowance computed below (UNVERIFIED).
+  CAP       a design-to-mass allocation set by ADR-0017 (scenario (c) of mass_reduction_study.md) that the owning
+            unit must meet; replaced by the design value when that unit passes 02-design.
 Each line has a low and a high value. The verdict uses the high value (conservative).
 
-Checks: cell total vs SYS-024 (≤ 130 kg, plan.md v1.1 section 4); PRS-MFR vs PRS-MFR-R07 (≤ 30 kg);
+The lines are built first as the v1.1 baseline (BASELINE_V11, the input of mass_reduction_study.py), then the owner
+decision of 2026-12-14 (ADR-0017: scenario (c), hybrid enclosure panels, compressor off the cell, design-to-mass
+caps) is applied to give LINES, which this roll-up reports.
+
+Checks: cell total vs SYS-024 (≤ 170 kg, plan.md v1.2 section 4, ADR-0017; was 130 kg); PRS-MFR vs PRS-MFR-R07 (≤ 30 kg);
 FRM-BAS vs FRM-BAS-R12 (≤ 34 kg); loaded PRS station vs the 35.1 kg FRM-BAS R10 limit (FRM-BAS C4b).
 
 Run:  python3 00-program/requirements/calcs/mass_rollup.py   -> writes mass_rollup.md next to this file
@@ -23,7 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 
-SYS_024_KG = 130.0     # SYS-024, plan.md v1.1 section 4 (owner 2026-12-13)
+SYS_024_KG = 170.0     # SYS-024, plan.md v1.2 section 4 (owner decision 34, 2026-12-14, ADR-0017; was 130 kg)
 PRS_MFR_R07_KG = 30.0  # PRS-MFR-R07, plan.md 6.1 (owner decision 23)
 FRM_BAS_R12_KG = 34.0  # FRM-BAS-R12, FRM-BAS 01-requirements
 FRM_BAS_PRS_LIMIT_KG = 35.1  # FRM-BAS 02-design/calcs/results.md C4b: PRS mass at the R10 0.30 mm limit
@@ -120,7 +126,14 @@ H_ENC = 1100.0 - LY.Z_DECK_TOP                       # SYS-001 1100 mm above ben
 A_SIDES = 2 * (1000 + 850) * H_ENC / 1e6             # m², 4 walls incl. doors (FRM-BAS-R01 footprint)
 A_TOP = (1000 * 850 - 300 * 300) / 1e6               # m², top less the ~300 × 300 FFU (FRM-ENC-R03)
 RHO_PC = 1200.0                                      # kg/m³, polycarbonate (typical, UNVERIFIED for the sheet bought)
-pc = [(A_SIDES + A_TOP) * t / 1000 * RHO_PC for t in (4.0, 6.0)]   # FRM-ENC-R01: 4–6 mm
+pc = [(A_SIDES + A_TOP) * t / 1000 * RHO_PC for t in (4.0, 6.0)]   # FRM-ENC-R01 v1.1: 4–6 mm (baseline)
+TW6_KG_M2 = 1.3                                      # 6 mm two-wall PC, kg/m² (mass_reduction_study M-1, UNVERIFIED)
+WET_WINDOW_M2 = 0.30                                 # clear window in the wet-side door (study M-3, assumption)
+EDGE_KG = 0.3                                        # flute sealing profile/tape (study M-4, assumption)
+A_FRONT = 1000 * H_ENC / 1e6                         # m², front wall (the two doors)
+A_CLEAR = A_FRONT + WET_WINDOW_M2                    # 4 mm solid PC (FRM-ENC-R01 v1.2)
+A_TWIN = A_SIDES + A_TOP - A_CLEAR                   # 6 mm two-wall PC (FRM-ENC-R01 v1.2)
+pc_hybrid = A_CLEAR * 4.0 / 1000 * RHO_PC + A_TWIN * TW6_KG_M2 + EDGE_KG
 CAGE_M = 14.0                                        # m of 2020, PGM-BOM allowances.md A9
 KG_M_2020 = 0.50                                     # Misumi HFS5-2020 catalogue, 0.50 kg/m
 cage = CAGE_M * KG_M_2020
@@ -151,6 +164,37 @@ line("Cell wiring", "cables, tubing, fittings, cable ducts across the cell", 2.0
 
 line("FW-*, SW-*, PRC-*, SAF-HAZ, PGM-*", "no hardware", 0.0, 0.0, "DESIGN", "units without physical parts")
 
+# ===========================================================================================
+# Owner decision 34 (2026-12-14), ADR-0017: scenario (c) of mass_reduction_study.md
+# ===========================================================================================
+BASELINE_V11 = [dict(l) for l in LINES]   # input of mass_reduction_study.py (the study is made against it)
+
+# (unit, item prefix) -> (new item text or None, low, high, kind, source)
+DECISION = {
+    ("FRM-ENC", "polycarbonate"): (
+        f"panels and doors: 4 mm solid PC on the doors and wet-door window ({A_CLEAR:.2f} m²), 6 mm two-wall PC "
+        f"elsewhere ({A_TWIN:.2f} m²), flutes sealed", pc_hybrid, pc_hybrid, "ESTIMATE",
+        f"FRM-ENC-R01 v1.2 (ADR-0017, study ENC-2): 4 mm × {RHO_PC:.0f} kg/m³, two-wall {TW6_KG_M2} kg/m² (M-1), "
+        f"window {WET_WINDOW_M2} m² (M-3), sealing {EDGE_KG} kg (M-4); UNVERIFIED"),
+    ("FRM-ENC", "HEPA"): (None, 2.0, 3.5, "CAP", "ADR-0017 cap 3.5 kg (study ENC-5); FRM-ENC-R03 still met by test"),
+    ("ARM-INT", "arm riser"): (None, 0.5, 0.8, "CAP", "ADR-0017 cap 0.8 kg, hollow 6061 section (study ARM-1)"),
+    ("WET-EXH", "wet sub-enclosure"): (None, 5.0, 7.0, "CAP", "ADR-0017 cap 7 kg (study WEX-1); low end of A-6 kept"),
+    ("ELC-PWR", "PSUs"): (None, 3.5, 5.0, "CAP", "ADR-0017 cap 5 kg (study ELC-1)"),
+    ("ELC-PWR (PC)", "orchestrator"): (None, 0.7, 1.0, "CAP", "ADR-0017 cap 1 kg, mini PC (study ELC-2)"),
+    ("Utilities (ICD-07, under deck)", "vacuum pump"): (
+        "vacuum pump, inlet shut-off, 5 µm filter, 1 L buffer, manifolds, valves (compressor off the cell)", 3.0, 6.0,
+        "ESTIMATE", "allowance A-8 less the 3–7 kg compressor (ADR-0017, study UTL-1); ICD-07 §7.5 v1.2"),
+}
+for (u, pre), (item, lo_, hi_, kind_, src) in DECISION.items():
+    hit = [l for l in LINES if l["unit"] == u and l["item"].startswith(pre)]
+    if len(hit) != 1:
+        sys.exit(f"mass_rollup: decision line {u!r} / {pre!r} matched {len(hit)} lines; update the key")
+    hit[0].update(low=lo_, high=hi_, kind=kind_, source=src, **({"item": item} if item else {}))
+NOTES.append("ADR-0017 (scenario (c)) is applied except two options on DESIGN lines that wait for the owning unit's "
+             "design files: MFR-1 (PRS-MFR books the ICD-08 stack without the stage base plate, −1.7 kg high) and "
+             "BAS-2 (FRM-BAS selects ≤ 25 g corner brackets, −1.9 kg high). Each shows up here once the unit's "
+             "02-design files change.")
+
 ALLOWANCES = [
     ("A-1", "PRS-CXY fasteners, dowels, magnets: 40 M3 + 4 M6 screws, 4 dowels, 52 Ø3 × 5 magnets (CXY bom.csv) "
             "≈ 0.05–0.10 kg."),
@@ -159,9 +203,12 @@ ALLOWANCES = [
     ("A-3", f"Enclosure panels: four walls {H_ENC:.0f} mm high (1100 mm SYS-001 limit minus the {LY.Z_DECK_TOP:.1f} mm "
             f"deck top of FRM-BAS) around the 1000 × 850 mm footprint, plus the top less the FFU opening = "
             f"{A_SIDES + A_TOP:.2f} m². At 4–6 mm (FRM-ENC-R01) and 1200 kg/m³: {pc[0]:.1f}–{pc[1]:.1f} kg. The panels "
-            "are the widest single range in this roll-up: 4 mm panels are 10 kg lighter than 6 mm."),
+            "were the widest single range in the v1.1 roll-up: 4 mm panels are 10 kg lighter than 6 mm. ADR-0017 "
+            f"(FRM-ENC-R01 v1.2) uses 4 mm solid PC on {A_CLEAR:.2f} m² and 6 mm two-wall PC on {A_TWIN:.2f} m²: "
+            f"{pc_hybrid:.2f} kg."),
     ("A-4", "FFU: no unit chosen (FRM-ENC at requirements). 4–8 kg assumed for a 300 × 300 mm fan + H13 filter "
-            "in a sheet-metal housing. UNVERIFIED: FRM-ENC to replace with the chosen unit's datasheet mass."),
+            "in a sheet-metal housing. UNVERIFIED: FRM-ENC to replace with the chosen unit's datasheet mass. ADR-0017 caps "
+            "the FFU at 3.5 kg (filter + 24 V EC blower + light plenum, study ENC-5/M-6)."),
     ("A-5", "Door hardware, 3 coded safety switches, LED strip, 4 sensors, amber film: 1–2 kg."),
     ("A-6", "WET-EXH: sub-enclosure (≈ 0.6 m² of 3–5 mm PP/PC ≈ 2–3.5 kg), inline fan 1.5–2.5 kg, duct 0.3–0.6 kg, "
             "PP tray 1–2.5 kg, 3 empty 1 L bottles 0.3 kg, sensors 0.1 kg → 5–10 kg."),
@@ -170,7 +217,8 @@ ALLOWANCES = [
             "(PGM-BOM A7) at 1.6 mm and 1.85 g/cm³ (FR-4, typical) is ≈ 0.08 kg bare."),
     ("A-8", "Utilities: small diaphragm vacuum pump 1.5–3 kg, oil-free compressor 3–7 kg (5 bar, ICD-07), "
             "regulator/filter/dryer, 1 L buffer and manifolds 1.5–3 kg. The compressor is the widest range; "
-            "a shop-air connection instead of an on-cell compressor would remove 3–7 kg."),
+            "a shop-air connection instead of an on-cell compressor would remove 3–7 kg. ADR-0017 moved the "
+            "compressor off the cell: the line is 3–6 kg."),
     ("A-9", "Cell-wide cabling, pneumatic tubing and fittings: 2–5 kg."),
 ]
 
@@ -194,7 +242,11 @@ def main() -> None:
     w("")
     w("Generated by `mass_rollup.py` (PGM-REQ). Do not edit by hand; change the sources or the allowances and re-run.")
     w("DESIGN = read at run time from the unit's 02-design files. ESTIMATE = a plan.md / ICD budget or an allowance")
-    w("(A-n below), UNVERIFIED. The verdicts use the high column.")
+    w("(A-n below), UNVERIFIED. CAP = a design-to-mass allocation set by ADR-0017 that the owning unit must meet.")
+    w("The verdicts use the high column. SYS-024 = 170 kg since owner decision 34 (2026-12-14, ADR-0017; was 130 kg).")
+    b_lo = sum(l["low"] for l in BASELINE_V11)
+    b_hi = sum(l["high"] for l in BASELINE_V11)
+    w(f"v1.1 baseline before ADR-0017: {b_lo:.1f}–{b_hi:.1f} kg (`mass_reduction_study.md`).")
     w("")
     w("## Result")
     w("")
@@ -244,11 +296,12 @@ def main() -> None:
     w("")
     for n in NOTES:
         w(f"* {n}")
+    stn = sum(l['high'] for l in LINES if l['source'].startswith('ICD-01 §1.3'))
     w("* Zone budgets (WIO, CTS, WET, CUR, RCK, FDR) are the ICD-01 §1.3 proposals, used as the mass each station "
       "may reach. Reduction options and scenarios: `mass_reduction_study.md` (gap G-19).")
     w("* The six station-zone lines are ICD-01 budgets (the most each station may weigh), not designs; they total "
-      f"{sum(l['high'] for l in LINES if l['source'].startswith('ICD-01 §1.3')):.0f} kg. Even if every one of them came "
-      "in at half its budget, the low total would still exceed SYS-024.")
+      f"{stn:.0f} kg, so {100 * stn / hi:.0f} % of the high total rests on stations that have no design yet; "
+      f"the {SYS_024_KG - hi:.1f} kg margin equals {100 * (SYS_024_KG - hi) / stn:.0f} % of their budgets.")
     w("* Liquids are excluded (SYS-024: empty bottles). Tools are counted once, wherever they are stored.")
     w("* Sources (external): Misumi HFS5-2020 0.50 kg/m, https://uk.misumi-ec.com/vona2/detail/110302683920 ; "
       "reBot B601-DM ≈ 4.7 kg, https://www.seeedstudio.com/reBot-Arm-B601-DM-Bundle.html .")

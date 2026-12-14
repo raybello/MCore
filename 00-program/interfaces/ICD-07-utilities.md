@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | **DRAFT for M0** (PGM-REQ, MCORE-61). Owner signs at M0. |
-| Sides | Supply: FRM-BAS (under-deck pump, compressor, manifolds), ELC-PWR (station power), ELC-IOB (valves, sensors), WET-EXH (extraction), FRM-ENC (FFU). Consumers: all stations |
+| Sides | Supply: site (compressed air at the cell inlet, ADR-0017), FRM-BAS (under-deck vacuum pump, air inlet, manifolds), ELC-PWR (station power), ELC-IOB (valves, sensors), WET-EXH (extraction), FRM-ENC (FFU). Consumers: all stations |
 | Satisfies | SYS-016, SYS-017, SYS-018, SYS-021; FRM-BAS-R05; FRM-ENC-R03; WET-EXH-R01, R02; PRS-CHK-R04; ARM-WEE-R03; PRS-T3D-R01, R05; PRS-T4N-R04; WET-BNC-R02, R04; CUR-HOT-R03; ELC-IOB-R04 |
 | Calcs | `00-program/requirements/calcs/icd_calcs.py` sections C7, C8 |
 
@@ -13,7 +13,7 @@
 | Utility | Supply at station block | Tolerance | Source / derivation |
 |---|---|---|---|
 | Vacuum | **−70 kPa(g)** (31 kPa absolute at sea level) | ≤ −65 kPa(g) at the worst consumer while all vacuum valves are open (proposal) | plan.md 8. Gives a 10 kPa margin to the chuck's 60 kPa hold-down (PRS-CHK-R04) and 20 kPa to the paddle's 50 kPa (ARM-WEE-R03); C7 |
-| Compressed air | **4.0 bar(g)**, filtered 5 µm, oil-free, dried | ±0.2 bar | plan.md 8. **Conflict:** PRS-T3D-R01 asks for 0–4 bar regulated dispense, but a precision regulator needs supply headroom (≥ 0.5 bar assumed), so dispense reaches only about 3.5 bar (C7). Owner decision Q-04: raise the supply to 5.0 bar(g) (recommended) or cap dispense at 3.5 bar. |
+| Compressed air | **5.0 bar(g)** at the cell inlet, oil-free, dried, filtered 5 µm; supplied from **outside the cell** (shop air or the customer's compressor off the bench); no compressor in the cell | ±0.2 bar | Owner decision 15 (Q-04, 5.0 bar: a precision regulator needs ≥ 0.5 bar headroom for PRS-T3D-R01 0–4 bar dispense, C7) and owner decision 34 (compressor off the cell, ADR-0017). Site requirement of the kit: clean, dry, oil-free 5.0 bar(g) air at the inlet |
 | N₂ (optional) | ≤ 1.0 bar(g) for cure purge; ≤ 0.5 bar(g) pressure pot | regulated at the point of use | CUR-HOT-R03, WET-BNC-R02. Air may substitute in the MVP; the same ports are used |
 | Exhaust (wet) | **≥ 120 m³/h**, Ø100 mm duct to outdoors | duct velocity 4.2 m/s at 120 m³/h | WET-EXH-R02; C7 |
 | Station power | 24 V DC (motion/heater rail per station), 12 V DC (fans, valves), 5 V DC logic only where unavoidable | DR-10 | ELC-PWR-R02 |
@@ -68,7 +68,7 @@ Station valves sit on the **under-deck manifold** (§7.5), so the block carries 
   hold-down reaches −60 kPa in 0.61 s, release takes 0.09 s, and an open chuck draws 0.50 l/min from the header
   (PRS-CHK `02-design/calcs/chk_calcs.py` §D). Without the restrictor the pump holds the line and S3 cannot tell
   wafer from no wafer.
-* **Air:** compressor → regulator/filter/dryer → sensor → header → per-consumer valve. The dispense precision regulator sits at the PRS block.
+* **Air** (ADR-0017): site supply → cell inlet push-in fitting → inlet shut-off valve → 5 µm point-of-use filter → supply sensor S2 → header → per-consumer valve. These stay on board; the compressor, the main regulator and the dryer are on the supply side, outside the cell. The dispense precision regulator sits at the PRS block.
 * **Routing:** headers run along the frame cross members under the deck; tubing and harnesses are separated from heater power; the WET zone's drains and waste bottles sit in the containment tray (WET-EXH-R03) and nothing else is routed through the tray.
 
 **Preliminary valve and sensor map** (C7). The final map is owned by ELC-IOB with each station.
@@ -100,7 +100,7 @@ at M3 (system-requirements G-12).
 | Item | Method |
 |---|---|
 | Vacuum ≤ −65 kPa(g) at the worst consumer, all open | T: gauge at the PRS chuck with all vacuum valves open |
-| Air 4.0 ± 0.2 bar (or 5.0) | T: gauge at the PRS block under a dispense pulse |
+| Air 5.0 ± 0.2 bar(g) at the cell inlet; header pressure at the PRS block ≥ 4.5 bar(g) under a dispense pulse (0.5 bar regulator headroom, C7) | T: gauges at the inlet and the PRS block |
 | Extraction ≥ 120 m³/h, face velocity ≥ 0.4 m/s | T: anemometer at the duct and the access opening (WET-EXH) |
 | Cell +2–5 Pa with extraction on | T: differential manometer (FRM-ENC) |
 | Peak AC ≤ 1.2 kW | T: power meter on the inlet during a TV-1 run |
@@ -108,7 +108,7 @@ at M3 (system-requirements G-12).
 ## 9. Open items
 | # | Item | Owner |
 |---|---|---|
-| 07-1 | Air supply 4 vs 5 bar | owner decision Q-04 |
+| 07-1 | Air supply 4 vs 5 bar | closed: 5.0 bar(g) (owner decision 15), supplied from outside the cell (decision 34, ADR-0017) |
 | 07-2 | Wet make-up air path | owner decision Q-05; WET-EXH, FRM-ENC |
 | 07-3 | IOB valve and sensor count | ELC-IOB |
 | 07-4 | Quick-connect and connector part numbers | FRM-BAS, ELC-PWR |
@@ -116,5 +116,6 @@ at M3 (system-requirements G-12).
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §7.1 compressed air 5.0 bar(g) at the cell inlet (decision 15 applied), compressor off the cell, site supply; §7.5 air path, on-board inlet shut-off, 5 µm filter and S2; §8 verification; 07-1 closed (owner decision 34, ADR-0017) | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-13 | §7.5 PRS chuck line: Ø 0.3 mm restrictor on the pump side of V1, V1 3/2 exhausting, S3 between V1 and the chuck (owner decision on PR #15, PRS-CHK Q8) | agent:claude-prs-chk (MCORE-25) |
 | 2026-12-13 | First full draft: utility spec, connections, station block, air balance, valve map, power | agent:claude-pgm-req (MCORE-61) |

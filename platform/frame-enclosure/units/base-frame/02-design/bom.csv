@@ -17,5 +17,5 @@ FRM-BAS-C09,M6x12 button head screw A2-70 ISO 7380,38,cots,A2,6,6,15,generic,,,,
 FRM-BAS-C10,M6x20 socket head cap screw A2-70 ISO 4762,4,cots,A2,6,6,30,generic,,,,pedestal through deck into T-nuts; torque 1.8 N m (calcs C6)
 FRM-BAS-C11,M6 washer A2 ISO 7089,42,cots,A2,12,12,1.6,generic,,,,perimeter + pedestal
 FRM-BAS-C12,M4 socket head cap screw A2-70 (arm base to pedestal),4,cots,A2,4,4,16,generic,,,,"thread and length UNVERIFIED: confirm against the delivered B601-DM (Seeed STEP shows Ø4.5 clearance + Ø7.5 counterbore)"
-FRM-BAS-C13,Levelling foot M6 stud rubber pad >= 100 kg static,4,cots,steel/NBR,40,40,25,generic,,,,"pad dia 40-50, nominal height 25 +/-10 adjustable (UNVERIFIED until a part is picked); M6 complies with DR-09"
+FRM-BAS-C13,Levelling foot M6 stud rubber pad >= 150 kg static,4,cots,steel/NBR,40,40,25,generic,,,,"rating >= 150 kg static each: R04 needs >= 106.2 kg at SYS-024 = 170 kg (calcs C9, ADR-0017; was >= 100 kg at 130 kg); pad dia 40-50, nominal height 25 +/-10 adjustable (UNVERIFIED until a part is picked); M6 complies with DR-09"
 FRM-BAS-C14,Stainless shim stock kit 0.05/0.1/0.25 mm,1,cots,304SS,150,300,0.25,generic,,,,cut 20 x 40 shims under the deck at hold-down points to reach R03

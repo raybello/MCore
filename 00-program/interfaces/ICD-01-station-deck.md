@@ -54,20 +54,21 @@ Grid index notation: **G(i, j)** is the hole at x = 12.5 + 25·i, y = 12.5 + 25�
 | Zone | x (mm) | y (mm) | Feet type (§1.4) | Mass budget (kg) | Height above deck (mm) |
 |---|---|---|---|---|---|
 | PRS | 620–1000 | 300–850 | K (kinematic, PRS-MFR-R07) | ≤ 30 (PRS-MFR-R07, owner decision 23) | ≤ 450, TBD-PRS-MFR (bridge + microscope + rail) |
-| ARM riser | centre (480, 400) | | R (rigid, ARM-INT-R01) | arm + riser TBD-ARM-INT (arm mass UNVERIFIED: B601-DM datasheet) | riser TBD-ARM-INT |
+| ARM riser | centre (480, 400) | | R (rigid, ARM-INT-R01) | arm ≈ 4.7 (UNVERIFIED: B601-DM product page) + riser ≤ 0.8 (ADR-0017 cap), TBD-ARM-INT | riser TBD-ARM-INT |
 | WET | 0–330 | 550–850 | P | ≤ 12, TBD-WET-BNC | ≤ 400 inside the sub-enclosure |
 | CTS | 330–620 | 650–850 | P | ≤ 8, TBD-CTS-SPN | ≤ 200 |
 | CUR | 0–250 | 300–550 | P | ≤ 5, TBD-CUR-HOT | ≤ 150 |
 | RCK | 0–250 | 150–300 | P | ≤ 4, TBD-ARM-RCK | ≤ 200 |
 | WIO | 0–300 | 0–150 | P | ≤ 5, TBD-WIO-CAS | ≤ 200 |
 | FDR | 620–1000 | 0–300 | P | ≤ 6, TBD-FDR-TAP | ≤ 150 |
-| Cell total | | | | ≤ 130 (SYS-024, owner decision 12; FRM-BAS-R04 feet rated for it). Deck plates alone are 13.8 kg (FRM-BAS C3) | ≤ 1100 above bench (SYS-001) |
+| Cell total | | | | ≤ 170 (SYS-024, owner decision 34, ADR-0017; was 130; FRM-BAS-R04 feet rated for it). Deck plates alone are 13.8 kg (FRM-BAS C3) | ≤ 1100 above bench (SYS-001) |
 
 The mass budgets for WET, CTS, CUR, RCK, WIO and FDR are **allocations proposed here**, not derived. Each
 owner confirms or changes its value in 02-design. The sum must stay inside SYS-024 together with
 the frame, enclosure, arm and under-deck equipment. The cell roll-up is
-`00-program/requirements/calcs/mass_rollup.md` (gap G-19: over the cap today) and the reduction options are in
-`00-program/requirements/calcs/mass_reduction_study.md`. The heights are also proposals; they keep station tops
+`00-program/requirements/calcs/mass_rollup.md` (144.9–161.7 kg vs 170 kg since ADR-0017; gap G-19 closed) and the
+reduction study behind the 170 kg cap is `00-program/requirements/calcs/mass_reduction_study.md`. These budgets carry
+40 kg of the roll-up and the margin is 8.3 kg, so a station that exceeds its budget needs a PGM-REQ change. The heights are also proposals; they keep station tops
 under the arm's free-space level. The heights depend on ARM-INT-R02 (≥ 20 mm link clearance) and on the
 taught corridors, TBD-ARM-INT.
 
@@ -133,4 +134,5 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §1.3 cell total 130 → 170 kg (SYS-024, owner decision 34, ADR-0017); arm riser cap 0.8 kg | agent:claude-pgm-req (MCORE-61) |
 | 2026-12-13 | First full draft from plan.md 3.1, 5.2, 6.1.1, 7.1.1 | agent:claude-pgm-req (MCORE-61) |

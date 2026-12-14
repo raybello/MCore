@@ -7,7 +7,7 @@ Sections
   C2  Height budget (R05, R07)        C7  Grid position tolerance stack (R08)
   C3  Mass budget (R04, R12)          C8  Fab-route envelopes (R02, R14)
   C4  Grillage deflection (R10, R03)  C9  Foot loads and tip-over (R04)
-      allocation load case and the SYS-024 cap load case (130 kg)
+      allocation load case and the SYS-024 cap load case (170 kg, ADR-0017)
   C5  Deck plate local bending        C10 Arm base pattern from the Seeed STEP (R11)
 
 Inputs marked UNVERIFIED are assumptions; each says what would verify it.
@@ -53,9 +53,9 @@ ARM_PAYLOAD_KG = 1.5     # Seeed: 1.5 kg payload
 ARM_REACH_M = 0.767      # Seeed: 767 mm max reach
 ARM_COG_R_M = 0.38       # UNVERIFIED: arm CoG radius at full horizontal extension taken as reach / 2
 DYN_FACTOR = 2.0         # R11
-SYSTEM_MASS_CAP = 130.0  # SYS-024 (plan.md v1.1 section 4, change log row 3; owner 2026-12-13) via R04
+SYSTEM_MASS_CAP = 170.0  # SYS-024 (plan.md v1.2 section 4, owner decision 34, ADR-0017; was 130 kg) via R04
 FOOT_FACTOR = 2.0        # R04: feet rated for the SYS-024 cell mass with factor >= 2 (plan.md 7.1.1 v1.1)
-FOOT_RATED_KG = 100.0    # bom.csv FRM-BAS-C13: levelling foot >= 100 kg static (UNVERIFIED until a part is picked)
+FOOT_RATED_KG = 150.0    # bom.csv FRM-BAS-C13: levelling foot >= 150 kg static (UNVERIFIED until a part is picked)
 
 # Bought-part masses (UNVERIFIED estimates until parts are chosen; weigh on receipt)
 BRACKET_KG = 0.05        # cast 40-series corner bracket incl. 2 x M6 + T-nuts
@@ -293,7 +293,10 @@ def cap_scale(frame_kg: float) -> float:
     return (SYSTEM_MASS_CAP - frame_kg) / st
 
 
-def base_loads(gr: Grillage, skip: str | None = None, scale: float = 1.0) -> dict:
+def base_loads(gr: Grillage, skip: str | None = None, scale: float = 1.0, extra_kg: float = 0.0,
+               extra_at: str = "area") -> dict:
+    """extra_kg: non-station mass (enclosure growth, under-deck equipment, wiring) added on top of the allocations,
+    either spread over the deck area ("area") or on the perimeter rail nodes ("perimeter")."""
     loads: dict = {}
     m = frame_mass()
     # deck + pedestal self weight as an area load sampled on a 50 mm grid
@@ -318,6 +321,12 @@ def base_loads(gr: Grillage, skip: str | None = None, scale: float = 1.0) -> dic
     per = [p for p in gr.nodes if p[0] in (LY.H, LY.CELL_X - LY.H) or p[1] in (LY.H, LY.CELL_Y - LY.H)]
     for p in per:
         loads[p] = loads.get(p, 0.0) - ENCLOSURE_KG * scale * G / len(per)
+    if extra_kg and extra_at == "perimeter":
+        for p in per:
+            loads[p] = loads.get(p, 0.0) - extra_kg * G / len(per)
+    elif extra_kg:
+        for x, y in pts:
+            lever_to_lines(-extra_kg * G / len(pts), x, y, gr, loads)
     return loads
 
 
@@ -383,6 +392,62 @@ def c4_cases(scale: float) -> dict:
         f"**{m_lim:.1f} kg** before R10's 0.30 mm is reached (pinned joints).")
     out()
     return res
+
+
+def c4b_cap(frame_kg: float) -> None:
+    """SYS-024 cap load case. Stations stay at their C3 allocations (ICD-01 §1.3 and PRS-MFR-R07 cap them); the rest
+    of the cap is non-station mass, placed two ways to bound it. A third case scales every allocation to the cap."""
+    st = sum(v[0] for v in STATION_LOADS.values())
+    rest = SYSTEM_MASS_CAP - frame_kg - st - ENCLOSURE_KG
+    s = cap_scale(frame_kg)
+    out(f"### C4b · SYS-024 cap load case: cell = {SYSTEM_MASS_CAP:.0f} kg (R04, R10)")
+    out(f"Stations and the arm stay at their C3 allocations ({st:.1f} kg): each is capped by ICD-01 §1.3 or "
+        f"PRS-MFR-R07, so growth of the cell to the cap is not station mass. The rest of the cap, "
+        f"{SYSTEM_MASS_CAP:.0f} − {frame_kg:.1f} (frame) − {st:.1f} − {ENCLOSURE_KG:.0f} (enclosure allocation) = "
+        f"**{rest:.1f} kg**, is enclosure growth, under-deck equipment, electronics and wiring (PGM-REQ roll-up). It is "
+        "placed two ways to bound it: on the perimeter rail nodes (enclosure) and spread over the deck area "
+        "(under-deck equipment hung from the members). A third, bounding case scales every allocation by "
+        f"{s:.3f} so the cell is {SYSTEM_MASS_CAP:.0f} kg (the v1.1 method); it puts {STATION_LOADS['PRS'][0] * s:.1f} kg "
+        "on the PRS, which PRS-MFR-R07 (≤ 30 kg) does not allow, so it is used for static deflection only.")
+    res: dict = {}
+    for pinned in (False, True):
+        gr = Grillage(pinned=pinned)
+        tag = "pinned" if pinned else "rigid"
+        r = res[tag] = {}
+        for at in ("perimeter", "area"):
+            full = gr.solve(base_loads(gr, extra_kg=rest, extra_at=at))
+            r[at] = abs(min(full.values()))
+            if at == "area":
+                worst = (0.0, "")
+                for k in STATION_LOADS:
+                    sol = gr.solve(base_loads(gr, skip=k, extra_kg=rest, extra_at=at))
+                    d = max(abs(full[q] - sol[q]) for q in full)
+                    if d > worst[0]:
+                        worst = (d, k)
+                r["worst"] = worst
+        r["scaled"] = abs(min(gr.solve(base_loads(gr, scale=s)).values()))
+    out()
+    out("| Case | rigid joints | pinned joints |")
+    out("|---|---|---|")
+    out(f"| Max static deflection, rest of the cap on the perimeter (mm) | {res['rigid']['perimeter']:.3f} | "
+        f"{res['pinned']['perimeter']:.3f} |")
+    out(f"| Max static deflection, rest of the cap over the deck area (mm) | {res['rigid']['area']:.3f} | "
+        f"{res['pinned']['area']:.3f} |")
+    out(f"| Max static deflection, every allocation × {s:.3f} (bounding) (mm) | {res['rigid']['scaled']:.3f} | "
+        f"{res['pinned']['scaled']:.3f} |")
+    out(f"| Worst deflection change when one station is removed, rest over the deck area (mm) | "
+        f"{res['rigid']['worst'][0]:.3f} ({res['rigid']['worst'][1]}) | {res['pinned']['worst'][0]:.3f} "
+        f"({res['pinned']['worst'][1]}) |")
+    out()
+    worst_full = max(max(r["perimeter"], r["area"], r["scaled"]) for r in res.values())
+    worst_d = max(r["worst"][0] for r in res.values())
+    out(f"* R10 static ≤ 1.0 mm: worst {worst_full:.3f} mm → {verdict(worst_full <= 1.0)} (shimmed out at levelling, R03)")
+    out(f"* R10 load change ≤ 0.30 mm: worst {worst_d:.3f} mm ({res['pinned']['worst'][1]} removed, pinned) → "
+        f"{verdict(worst_d <= 0.30)}. The model is linear, so a removal change depends only on the removed station's "
+        "own mass: it is the C4a value whatever the rest of the cap weighs, and the PRS limit stays the C4a figure. "
+        "Raising SYS-024 therefore does not touch R10's load-change margin; the PRS mass does (roll-up: loaded "
+        "station vs that limit).")
+    out()
 
 
 def c5_plate() -> None:
@@ -500,15 +565,24 @@ def c9_feet(frame_kg: float) -> None:
     total = SYSTEM_MASS_CAP
     m, cx, cy, worst = foot_case(frame_kg, 1.0)
     mc, cxc, cyc, worst_c = foot_case(frame_kg, cap_scale(frame_kg))
+    rest = total - m
+    mr = m + rest
+    cxr, cyr = (m * cx + rest * 500.0) / mr, (m * cy + rest * 425.0) / mr
+    _m, _x, _y, worst_r = foot_case(frame_kg + rest, 1.0)
+    worst_c = max(worst_c, worst_r)
     need = FOOT_FACTOR * worst_c
     out(f"* Allocation load case: {m:.1f} kg (within the {total:.0f} kg SYS-024 cap), centroid ({cx:.0f}, {cy:.0f}); "
         f"most loaded foot ≈ {worst:.1f} kg ({worst * G:.0f} N).")
+    out(f"* SYS-024 cap, rest of the cap ({rest:.1f} kg) at the deck centre as in C4b: centroid ({cxr:.0f}, {cyr:.0f}); "
+        f"most loaded foot ≈ {worst_r:.1f} kg.")
     out(f"* SYS-024 cap load case (station and enclosure allocations × {cap_scale(frame_kg):.3f} so the cell is "
-        f"{mc:.0f} kg): centroid ({cxc:.0f}, {cyc:.0f}); most loaded foot ≈ **{worst_c:.1f} kg** ({worst_c * G:.0f} N).")
+        f"{mc:.0f} kg; governs, the centroid stays off-centre): centroid ({cxc:.0f}, {cyc:.0f}); most loaded foot ≈ "
+        f"**{worst_c:.1f} kg** ({worst_c * G:.0f} N).")
     out(f"* R04 (rated for the SYS-024 cell mass with factor ≥ {FOOT_FACTOR:.0f}): each foot rated ≥ "
         f"{FOOT_FACTOR:.0f} × {worst_c:.1f} = **{need:.1f} kg** static. Specified (bom.csv FRM-BAS-C13): ≥ "
         f"{FOOT_RATED_KG:.0f} kg static each (UNVERIFIED until a part is chosen) → factor {FOOT_RATED_KG / worst_c:.2f}: "
-        f"{verdict(FOOT_RATED_KG >= need)}.")
+        f"{verdict(FOOT_RATED_KG >= need)}; margin {FOOT_RATED_KG / need:.2f} on the R04 need, and the feet would "
+        f"still give factor 2 up to a cell of {SYSTEM_MASS_CAP * FOOT_RATED_KG / need:.0f} kg.")
     xs = sorted({x for x, _ in LY.LEG_XY})
     ys = sorted({y for _, y in LY.LEG_XY})
     # tip-over: push down at a deck corner (outside the leg polygon)
@@ -546,8 +620,7 @@ def main() -> None:
     c2_height()
     fk = c3_mass()
     c4_grillage()
-    c4_grillage(cap_scale(fk), f"### C4b · SYS-024 cap load case: station and enclosure allocations × "
-                f"{cap_scale(fk):.3f}, cell = {SYSTEM_MASS_CAP:.0f} kg (R04, R10)")
+    c4b_cap(fk)
     c5_plate()
     c6_arm()
     c7_tolerance()

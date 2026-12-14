@@ -17,7 +17,7 @@ cd cad && python3 build.py && cd ../calcs && python3 calcs.py
 | Option | For | Against | Verdict |
 |---|---|---|---|
 | **A. Single-level 4040 support grid on 4 short legs** | lightest (13.8 kg of extrusion); the bench is the under-deck floor; few joints | under-deck equipment sits on the bench, not in a tray | **chosen** |
-| B. Two-level frame (bottom ring + posts + top grid) with a floor pan | transportable as one unit; floor pan for under-deck gear | about 10 kg more (bottom ring + pans), out of the SYS-024 130 kg cell cap, whose margin is small (C3, PGM-REQ mass roll-up) | rejected for v1.0 (could be a v1.1 option) |
+| B. Two-level frame (bottom ring + posts + top grid) with a floor pan | transportable as one unit; floor pan for under-deck gear | about 10 kg more (bottom ring + pans), out of the SYS-024 cell cap (170 kg since ADR-0017), whose margin is small (C3, PGM-REQ mass roll-up) | rejected for v1.0 (could be a v1.1 option) |
 | C. Legs at the four corners | simple | rails span 960 mm between legs; inset legs cut the bending by about 16× (span 500 + 250 mm overhangs) | rejected |
 | D. Deck hold-down with countersunk screws from the top | flush, conventional | SendCutSend countersinks only parts ≤ 14 × 46 in at 0.250" (C8); hand countersinking ~70 holes is extra physical work | rejected; hold-downs come from below instead |
 | E. Clearance grid + captive nuts (allowed by R02) | no tapping cost | nuts under a deck that lies on members are inaccessible over members; more parts | kept as the cost fallback (owner question 6) |
@@ -95,12 +95,16 @@ tolerance follows DIN EN 12020-2). Both get measured on receipt. Verification is
 gauges, or a dial indicator on a 25 mm grid map. The procedure goes in 05-verification. **Met by design; to verify by
 test.**
 
-### FRM-BAS-R04 · Feet rated for the SYS-024 cell mass (≤ 130 kg), factor ≥ 2
+### FRM-BAS-R04 · Feet rated for the SYS-024 cell mass (≤ 170 kg), factor ≥ 2
 Revised 2026-12-14 for plan.md v1.1: the v1.0 90 kg cap moved to system level as SYS-024 = 130 kg (change log row 3,
-owner decision 12). 4 M6 levelling feet with rubber pads, each rated ≥ 100 kg (bom.csv FRM-BAS-C13, to confirm on
-part selection). C9 scales every station and enclosure allocation so the cell is exactly 130 kg: the most loaded foot
-then carries 40.0 kg, so R04 needs ≥ 79.9 kg per foot; 100 kg gives a factor of 2.50. C4b re-runs the grillage at
-130 kg: static deflection 0.397 mm (≤ 1.0) and the worst station-removal change 0.283 mm (≤ 0.30, R10), both pass.
+owner decision 12). Revised again 2026-12-14 for plan.md v1.2: SYS-024 = 170 kg (change log row 7, owner decision 34,
+ADR-0017). 4 M6 levelling feet with rubber pads, each rated ≥ 150 kg (bom.csv FRM-BAS-C13, uprated from ≥ 100 kg; to
+confirm on part selection). C9 scales every station and enclosure allocation so the cell is exactly 170 kg (this
+governs: with the extra mass at the deck centre instead, the worst foot carries 49.2 kg): the most loaded foot then
+carries 53.1 kg, so R04 needs ≥ 106.2 kg per foot; 150 kg gives a factor of 2.83 (margin 1.41 on the need; factor 2
+holds up to a 240 kg cell). C4b re-runs the grillage at 170 kg with the stations at their allocations and the other
+49.2 kg as non-station load on the perimeter or over the deck, plus a bounding case with every allocation × 1.561:
+static deflection ≤ 0.645 mm (≤ 1.0) and the worst station-removal change 0.256 mm (≤ 0.30, R10), both pass.
 FRM-BAS mass is 33.1 kg (C3). The cell total against SYS-024 is PGM-REQ's roll-up
 (`00-program/requirements/calcs/mass_rollup.py`, gap G-18), not this unit's. **Met by analysis; feet rating to
 confirm by inspection of the chosen part.**
@@ -108,7 +112,7 @@ confirm by inspection of the chosen part.**
 ### FRM-BAS-R05 · Under-deck ≥ 120 mm
 Clear height between the bench and the underside of the grid: 25 (foot) + 4.83 (bracket) + 110 (leg) = 139.8 mm
 nominal and 129.8 mm with the feet fully down (C2). Under-deck parts mount on the open T-slots of every member
-(DIN rail, PSU, PC brackets) or stand on the bench (pump, compressor, waste bottles in containment under the WET zone,
+(DIN rail, PSU, PC brackets, air inlet and filter) or stand on the bench (vacuum pump, waste bottles in containment under the WET zone,
 which has no leg). **Met** (owners' equipment heights to be confirmed, MCORE-75).
 
 ### FRM-BAS-R06 · Arm pedestal tied into the frame
@@ -133,10 +137,13 @@ The grillage FE (C4) brackets the joints between rigid and pinned and ignores th
 * the largest change when one station is removed is 0.256 mm, for PRS at 30 kg (limit 0.30).
 
 The ymem_865 member was added because, without it, the change was 0.313 mm. **Met** with the placeholder allocations.
-At the SYS-024 cap (C4b: every station and enclosure allocation × 1.105, cell 130 kg, PRS 33.1 kg) the figures are
-0.397 mm and 0.283 mm: still **met**. The removal change is linear in the removed station's mass, so the loaded PRS
-station (PRS-MFR plus its payloads) may weigh up to 35.1 kg before the 0.30 mm limit is reached (C4b); the PGM-REQ
-mass roll-up checks the PRS station against that figure. Re-run when ICD-01 fixes station masses.
+At the SYS-024 cap of 170 kg (C4b, ADR-0017) the stations stay at their allocations, because ICD-01 §1.3 and
+PRS-MFR-R07 cap them; the other 49.2 kg is enclosure, under-deck equipment and wiring, placed on the perimeter
+(0.645 mm static) or over the deck (0.489 mm). A bounding case that scales every allocation × 1.561 gives 0.541 mm but
+would put 46.8 kg on the PRS, which R07 forbids, so it counts for static deflection only. The worst removal change stays
+0.256 mm: still **met**. (At 130 kg the v1.1 C4b scaled every allocation × 1.105: 0.397 and 0.283 mm.) The removal
+change is linear in the removed station's mass, so the loaded PRS station (PRS-MFR plus its payloads) may weigh up to
+35.1 kg before the 0.30 mm limit is reached (C4a); the PGM-REQ mass roll-up checks the PRS station against that figure. Re-run when ICD-01 fixes station masses.
 
 ### FRM-BAS-R11 · Arm mount
 The B601-DM base pattern of 4 holes on a 64 × 64 mm square was measured from Seeed's STEP files (C10). At a design
@@ -204,14 +211,14 @@ SendCutSend's pages, excluding shipping.
 |---|---|---|---|
 | 1 | Seam at X = 500 near the arm and through CTS | PGM-REQ, MCORE-74 | designed around; ICD-01 note proposed |
 | 2 | WIO X extent assumed 0–330 | PGM-REQ, MCORE-74 | assumption |
-| 3 | Cell mass: v1.0 90 kg cap vs ~121 kg allocation total | PGM-REQ, MCORE-75 | closed by plan.md v1.1 (SYS-024 = 130 kg); cell roll-up in `00-program/requirements/calcs/mass_rollup.py` |
-| 4 | 120 mm service height vs pump, compressor and bottle heights | ELC-PWR / WET-EXH, MCORE-75 | open (leg length is one parameter) |
+| 3 | Cell mass: v1.0 90 kg cap vs ~121 kg allocation total | PGM-REQ, MCORE-75 | closed by plan.md v1.1 (SYS-024 = 130 kg, now 170 kg by ADR-0017); cell roll-up in `00-program/requirements/calcs/mass_rollup.py` |
+| 4 | 120 mm service height vs vacuum pump and bottle heights (compressor off the cell, ADR-0017) | ELC-PWR / WET-EXH, MCORE-75 | open (leg length is one parameter) |
 | 5 | No frame ↔ enclosure ICD; deck sealing; exhaust route | FRM-ENC, MCORE-76 | proposed ICD-08 |
 | 6 | Cost of ~1 043 taps at SendCutSend vs cut-only Ø5.0 + hand tapping per station | owner | question in PR |
 | 7 | B601-DM screw thread and length; arm CoG radius (0.38 m assumed) | ARM-INT, on arm delivery | UNVERIFIED |
 | 8 | Cast bracket hole offset (40 mm assumed); levelling foot part and height; 0.190" 5052 availability | at order time | UNVERIFIED, one parameter each |
 | 9 | Plate as-received flatness; laser tolerance as positional tolerance | on receipt (04-build inspection) | UNVERIFIED |
-| 10 | PGM-REQ cell roll-up gives 160.6–199.8 kg, over SYS-024 (G-19). R04 is sized for 130 kg; at 199.8 kg the worst foot would carry ≈ 61.5 kg (same 0.308 share as C9), so the 100 kg feet would give factor 1.6 < 2 | owner (SYS-024), PGM-REQ | open: if SYS-024 is raised by ADR, pick feet rated ≥ 125 kg and re-run C4b/C9 at the new cap (one constant, `SYSTEM_MASS_CAP`) |
+| 10 | PGM-REQ cell roll-up gave 160.6–199.8 kg, over SYS-024 = 130 kg (G-19) | owner (SYS-024), PGM-REQ | closed 2026-12-14: ADR-0017 raised SYS-024 to 170 kg (roll-up 144.9–161.7 kg); feet uprated to ≥ 150 kg, C4b/C9 re-run at 170 kg (`SYSTEM_MASS_CAP`), all pass. ADR-0017 also asks this unit for ≤ 25 g corner brackets (study BAS-2, −1.9 kg) when the bracket part is chosen |
 
 ## Sources
 
