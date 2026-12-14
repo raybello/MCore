@@ -9,9 +9,10 @@ A  Power budget (R02, R06, SYS-018)
   motion rail: WET spin driver                                        100/100 W      ALLOCATION (WET-BNC at requirements): BLDC class as CTS, 100 W
   motion rail: tool port                                                24/24 W      ICD-02 2.4: <= 1.0 A at 24 V
   motion rail plausible peak (one spin at a time, arm moving)             296 W      
+  PS1 unswitched tap: FFU 24 V (FRM-ENC)                                14/56 W      FRM-ENC calcs A2: 14 W nominal / 56 W high + end-of-life filter
   motion rail worst case (both spins, arm peak)                           446 W      
-  PS1 motion+arm (Mean Well HRP-600-24, 648 W)                        296/446 W      load 46 % / 69 % of rating; AC in 337/496 W
-  -> A1 PS1 motion+arm worst case within rating: PASS (446 <= 648 W)
+  PS1 motion+arm (Mean Well HRP-600-24, 648 W)                        310/502 W      load 48 % / 78 % of rating; AC in 352/558 W
+  -> A1 PS1 motion+arm worst case within rating: PASS (502 <= 648 W)
   PS2 heater (Mean Well HRP-600-24, 648 W)                            250/500 W      load 39 % / 77 % of rating; AC in 284/556 W
   -> A1 PS2 heater worst case within rating: PASS (500 <= 648 W)
   PS3 control 24 (Mean Well HDR-150-24, 150 W)                          86/95 W      load 57 % / 63 % of rating; AC in 97/108 W
@@ -22,18 +23,18 @@ A  Power budget (R02, R06, SYS-018)
   -> A1 PS5 5 V worst case within rating: PASS (40 <= 50 W)
   -> A2 R02 rail ratings (600/500/100/50 W): PASS (PS1 648 >= 600, PS2 648 >= 500, PS4 150 >= 100, PS5 50 >= 50)
   AC appliance: vacuum pump                                               150 W      D3 ASSUMPTION
-  AC appliance: FFU                                                        60 W      D3 ASSUMPTION
+  AC appliance: XS2 outlet (spare; the FFU is 24 V DC on PS1, FRM-ENC Q11)            0 W      spare C13 outlet, no load assigned
   AC appliance: extraction fan                                              0 W      ADR-0022: site supplied, not on the cell inlet
-  plausible peak AC input (bottom-up)                                    1027 W      plan D3/ADR-0021 H6 top-down: 878 W
-  -> A3 R06 plausible peak <= 1500 W: PASS (1027 W, margin 473 W)
-  worst simultaneous, CUR-HOT only (no heater reserve)                   1202 W      
-  -> A4 worst simultaneous load, heater reserve unused: PASS (1202 W, margin 298 W)
-  -> A5 worst simultaneous load incl. the 250 W heater reserve: PASS (thin) (1480 W, margin 20 W: if the reserve is ever assigned, SW-ORC must not run it with both spins and an arm peak (load management))
-  all PSUs at nameplate + AC appliances (not a real load case)           2050 W      > 1.5 kW: the PSU ratings are not the budget, the loads are
-  mean draw estimate (duty: arm 30 %, spins 20 %, heater 50 %, pump 50 %)          567 W      ASSUMPTION duties
-  -> A6 R06 mean draw <= 1440 W: PASS (567 W)
-  line current at 100 VAC (PF 0.98 with PFC PSUs)                   10.5/15.1 A      plausible / worst
-  line current at 120 VAC (PF 0.98 with PFC PSUs)                    8.7/12.6 A      plausible / worst
+  plausible peak AC input (bottom-up)                                     983 W      plan D3/ADR-0021 H6 top-down: 878 W
+  -> A3 R06 plausible peak <= 1500 W: PASS (983 W, margin 517 W)
+  worst simultaneous, CUR-HOT only (no heater reserve)                   1205 W      
+  -> A4 worst simultaneous load, heater reserve unused: PASS (1205 W, margin 295 W)
+  -> A5 worst simultaneous load incl. the 250 W heater reserve: PASS (thin) (1482 W, margin 18 W: if the reserve is ever assigned, SW-ORC must not run it with both spins and an arm peak (load management))
+  all PSUs at nameplate + AC appliances (not a real load case)           1990 W      > 1.5 kW: the PSU ratings are not the budget, the loads are
+  mean draw estimate (duty: arm 30 %, spins 20 %, heater 50 %, pump 50 %)          523 W      ASSUMPTION duties
+  -> A6 R06 mean draw <= 1440 W: PASS (523 W)
+  line current at 100 VAC (PF 0.98 with PFC PSUs)                   10.0/15.1 A      plausible / worst
+  line current at 120 VAC (PF 0.98 with PFC PSUs)                    8.4/12.6 A      plausible / worst
   -> A7 line current at 100 VAC worst case <= 16 A inlet: PASS (15.1 A)
   same two 600 W PSUs without PFC (PF 0.6) at 100 V, at rating           24.0 A      why PS1/PS2 must have active PFC (HRP series), not LRS/SE class
 
@@ -43,12 +44,13 @@ B  Fusing, conductors and coordination (R18, R11)
   F2 PS2 input                      10.0 A T 5x20   AWG 16 (10.0 A)  load  7.20 A ( 72 % of fuse)  ok
   F3 PS3+PS4+PS5 input               6.3 A T 5x20   AWG 18 ( 7.0 A)  load  4.00 A ( 64 % of fuse)  ok
   F4 outlet vacuum pump              4.0 A T 5x20   AWG 18 ( 7.0 A)  load  1.88 A ( 47 % of fuse)  ok
-  F5 outlet FFU                      2.0 A T 5x20   AWG 18 ( 7.0 A)  load  0.75 A ( 37 % of fuse)  ok
+  F5 outlet XS2 (spare)              2.0 A T 5x20   AWG 18 ( 7.0 A)  load  0.75 A ( 37 % of fuse)  ok
   F11 MCB-A                          2.0 A ATO      AWG 18 ( 7.0 A)  load  0.27 A ( 13 % of fuse)  ok
   F12 MCB-B                          2.0 A ATO      AWG 18 ( 7.0 A)  load  0.66 A ( 33 % of fuse)  ok
   F13 CTS spin                       7.5 A ATO      AWG 16 (10.0 A)  load  2.50 A ( 33 % of fuse)  ok
   F14 WET spin                       7.5 A ATO      AWG 16 (10.0 A)  load  4.17 A ( 56 % of fuse)  ok
   F15 tool port                      2.0 A ATO      AWG 18 ( 7.0 A)  load  1.00 A ( 50 % of fuse)  ok
+  F16 FFU 24 V                       3.0 A ATO      AWG 18 ( 7.0 A)  load  2.33 A ( 78 % of fuse)  ok
   F20 arm                           15.0 A ATO      AWG 14 (15.0 A)  load 10.00 A ( 67 % of fuse)  ok
   F30 CUR-HOT                       15.0 A ATO      AWG 14 (15.0 A)  load 10.42 A ( 69 % of fuse)  ok
   F31 heater reserve                15.0 A ATO      AWG 14 (15.0 A)  load 10.42 A ( 69 % of fuse)  ok
@@ -110,7 +112,7 @@ E  SAFETY-OK source, status and FAULT signals (R09, R10, ICD-09 9.3-9.6)
 
 F  Thermal inside the power enclosure (R19)
 -------------------------------------------
-  loss: PS1 motion+arm                                                   40.4 W      
+  loss: PS1 motion+arm                                                   42.3 W      
   loss: PS2 heater                                                       34.1 W      
   loss: PS3 control 24                                                   11.7 W      
   loss: PS4 12 V                                                          7.6 W      
@@ -118,11 +120,11 @@ F  Thermal inside the power enclosure (R19)
   loss: contactor coils (6 x 4 W)                                        24.0 W      
   loss: safety controller + relays                                        6.4 W      
   loss: fuses, contacts, wiring (ASSUMPTION)                              6.0 W      
-  total heat in the enclosure at plausible peak                           136 W      
-  natural convection only (sides + lid, base on the bench)                 75 K      A = 0.331 m²: too hot
-  forced: 2 x 60 mm fans, 25 m³/h free air x 0.5 each                    16.2 K      air rise; inside 46.2 °C at 30 °C room
-  -> F1 R19 inside <= 50 °C: PASS (thin) (46.2 °C, margin 3.8 K)
-  one fan failed                                                         62.5 °C     enclosure thermostat 55 °C NC -> IOB alarm, SW-ORC stops new steps; PSUs keep their own OTP
+  total heat in the enclosure at plausible peak                           138 W      
+  natural convection only (sides + lid, base on the bench)                 76 K      A = 0.331 m²: too hot
+  forced: 2 x 60 mm fans, 25 m³/h free air x 0.5 each                    16.5 K      air rise; inside 46.5 °C at 30 °C room
+  -> F1 R19 inside <= 50 °C: PASS (thin) (46.5 °C, margin 3.5 K)
+  one fan failed                                                         62.9 °C     enclosure thermostat 55 °C NC -> IOB alarm, SW-ORC stops new steps; PSUs keep their own OTP
   HRP-600 at 40-46 % load at <= 50 °C ambient                                        inside the full-load region of the derating curve (100 % to 50 °C typical, UNVERIFIED)
   lid/skin temperature ~ inside air - 2 K (1.5 mm Al)                      44 °C     
   -> F2 R19 touchable skin <= 45 °C: PASS (44 °C)
@@ -244,12 +246,12 @@ M  Cost (R20, plan.md 9)
 
 Flags (thin margins and failures)
 ---------------------------------
-  * A5 worst simultaneous load incl. the 250 W heater reserve: 1480 W, margin 20 W: if the reserve is ever assigned, SW-ORC must not run it with both spins and an arm peak (load management)
+  * A5 worst simultaneous load incl. the 250 W heater reserve: 1482 W, margin 18 W: if the reserve is ever assigned, SW-ORC must not run it with both spins and an arm peak (load management)
   * B1 F20 arm fuse clears inside PS1's constant-current window: 1.89-2.43 x rated: ATO clears in 0.15-5 s at 200 %; PS1 holds constant current before its shutdown (time UNVERIFIED): if PS1 shuts down first the motion rail browns out, never the control PSU, so the safety chain stays up; IT test in 05 with a 0.1 Ω short
   * C1 R04 motion rail removed <= 100 ms: 79 ms, margin 21 ms; the 1500 uF load capacitance is an ASSUMPTION, IT-01 measures it
   * C3 R11 ARM STOP <= 20 ms: 20 ms (= the controller response, UNVERIFIED)
   * D2 K5 <= 500 ms (ADR-0019): 448 ms, margin 52 ms
-  * F1 R19 inside <= 50 °C: 46.2 °C, margin 3.8 K
+  * F1 R19 inside <= 50 °C: 46.5 °C, margin 3.5 K
   * H1 R17 PE current <= 3.5 mA at 240 V: FAIL 4.25 mA
   * I SF-13 heat/smoke (2 diverse detectors, Cat 3) reaches PLr d: PL d; Cat 3 needs MTTFd >= 30 y per channel (smoke 50 y ASSUMPTION) and DCavg >= 60 % (discrepancy + monthly test); CCF beta 2 % (diverse principles)
   * J3 lowest opening above the 200 °C rated plate: 205 °C, 5 K above: a 200 °C bake may nuisance-trip; CUR-HOT owns the placement (its design T8)

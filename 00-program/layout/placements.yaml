@@ -194,7 +194,7 @@ units:
     group: container                  # unit spans bench -> roof (under-deck enclosure + roof detector + cage-band e-stop): its
                                       # bounding box covers half the cell, so the box check is meaningless; the parts are
                                       # checked by pwr_cad.py (interference, spacing) and pwr_arm_check.py (arm >= 20 mm)
-    status: "CAD (ELC-PWR design, MCORE-48): power enclosure x 40-495, y 215-545, z 0-118 on the bench under the deck (mains + PSUs + safety controller + contactors); operator panel x 60-225, y 45-115 (e-stop head to y 8); wet-side e-stop in the left cage band x 0-40, y 456-550 (FRM-ENC mounting); SF-13 detector under the roof at (150, 330) (FRM-ENC mounting)"
+    status: "CAD (ELC-PWR design, MCORE-48): power enclosure x 40-495, y 215-545, z 0-118 on the bench under the deck (mains + PSUs + safety controller + contactors); operator panel x 60-225, y 45-115 (e-stop head to y 8); wet-side e-stop in the left cage band x 0-40, y 470-530 (FRM-ENC mounting, FRM-ENC Q9); SF-13 detectors under the roof at (150, 330) and (275, 485) (FRM-ENC mounting, Q10)"
     envelope: {min: [0, 8, 0], max: [495, 560, 980]}
   ELC-MCB:
     position: [850, 150, 0]
