@@ -150,6 +150,7 @@ Full per-part table: `calcs/carvera_rev1_results.md` section Q. Hours = machine 
 
 | # | Priority / unblocks | Parts (in order) | Hours |
 |---|---|---|---|
+| 0 | **P0 frame and enclosure kit 1** (owner goal 2026-12-14: build the cell structure now; FRM-BAS 04-build `build-plan.md`, [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)) | BAS-J01 band-hole drill guide, BAS-J02 tap guide block, ENC-G01 door gussets × 8 | 7.3 |
 | 1 | **P1 PRS bench rig**: fine-stage loop under the microscope, vision, chuck, dock, scribe force loop | RIG-BAS, RIG-COL × 2, MFR-102 × 4, FST-TOP, CHK-BOD, CHK-LOC × 6, OPT-BP, OPT-BODY, DCK-CUP, T1S-BPL, T1S-FRM, T1S-MOV, T1S-CLF/CLM × 2 each, T1S-CRT × 5, T1S-SBK (MFR-108 and DCK-BAR from JLCPCB, ORD-018) | 57.2 |
 | 2 | **P2 coarse XY** firmware bring-up (gated by LL-02 / the PBC call; CXY-M01 not before stage receipt inspection, bom note) | CXY-M01 … M08 (M09/M10 only with the MGN add-on, +3.4 h) | 24.0 |
 | 3 | **P3 hotplate**: heater PID, independent over-temperature cutoff (DR-10), cooling jets, lid | CUR-M01 … M07 (M05 per section 5) | 22.5 |
@@ -157,7 +158,7 @@ Full per-part table: `calcs/carvera_rev1_results.md` section Q. Hours = machine 
 | 5 | **P5 arm hand-offs**: tool changer (ARM-ATC, PR #58), teach pin (ARM-INT R04), station kinematic deck seats | ATC-M01/M02/M03/M06, ATC-M04 × 3, ATC-M05, ATC-TP × 6, ARM-INT-P05, MFR-202 × 3, MFR-203/204/205 | 34.0 |
 | 6 | **P6 fine stage v1.0** metal (after the printed MVP works, PRS-FST-R08) | FST-EEA-M, UP-BB/EE/MH/MM-M (FST-BAS-M from JLCPCB, ORD-018) | 20.8 |
 | 7 | **P7** no control dependency | FRM-BAS-P05 (A), EXH-BLK × 16 | 6.7 |
-| | **Total** (options excluded) | | **242.2** (379.8 before the route change) |
+| | **Total** (options excluded) | | **249.5** with the P0 kit-1 jobs (242.2 without; 379.8 before the route change) |
 
 Inside P1, mill the cheap rig parts first (2.6 h); the bridge plate (MFR-108) and the dock bar (DCK-BAR) arrive from
 JLCPCB about 2027-01-02 and are fitted to the rig then. The longest P1 jobs left on the Carvera are OPT-BODY (18 h)
@@ -175,10 +176,10 @@ mock-up freeze: no part is due at it.
 
 | Gate | Hours due | Carvera only: finishes | Carvera only | With the split: finishes | With the split |
 |---|---|---|---|---|---|
-| M1 2027-01-24 | 239.5 | 2027-02-19 | **late 26 d** (short 120 h) | 2027-01-19 | on time (18 h slack) |
-| M2 2027-02-21 | 105.8 | 2027-03-17 | **late 24 d** | 2027-02-12 | on time |
-| MV 2027-03-07 | 0 | (2027-03-17) | Carvera still busy | 2027-02-12 | free |
-| M3 2027-03-21 | 34.5 | 2027-03-25 | **late 4 d** | 2027-02-22 | on time |
+| M1 2027-01-24 | 246.8 (incl. P0 7.3) | 2027-02-23 | **late 30 d** (short 127 h) | 2027-01-21 | on time (11 h slack) |
+| M2 2027-02-21 | 105.8 | 2027-03-18 | **late 25 d** | 2027-02-15 | on time |
+| MV 2027-03-07 | 0 | (2027-03-18) | Carvera still busy | 2027-02-15 | free |
+| M3 2027-03-21 | 34.5 | 2027-03-26 | **late 5 d** | 2027-02-23 | on time |
 
 **Where it cannot keep up:** the M1 batch. Its three biggest jobs are FST-BAS-M (78 h, the v1.0 fine-stage base from a
 150 × 150 × 65 block), DCK-BAR (38 h from a 38.1 × 76.2 bar) and MFR-108 (21 h). Every later gate slips only because

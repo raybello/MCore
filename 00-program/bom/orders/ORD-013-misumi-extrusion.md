@@ -20,6 +20,10 @@ po_or_order_no:
 
 Plane: [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/). Status stays **draft** until the owner approves and places the order (AGENTS.md section 4). Agents do not order.
 
+**Superseded for kit 1 (2026-12-14):** the cut list is frozen (FRM-BAS `04-build/build-plan.md` §4) and the
+Canada sourcing list (`../frame-enclosure-canada.md`, order K1-EXT) recommends 1 m bars from 3D Printing Canada (4040)
+and Spool3D (2020), cut by the owner. Misumi (Canadian Customer Care program) stays the alternative for cut-to-length.
+
 ## Lines
 
 | BOM | Description | Part no. | Qty | Unit $ | Ext $ | Price basis |

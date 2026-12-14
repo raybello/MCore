@@ -64,7 +64,7 @@ STOCK_GIVEN = {
     "MFR-108": (293.0, 153.0, 25.4), "DCK-BAR": (265.0, 76.2, 38.1), "CHK-BOD": (100.0, 100.0, 12.7),
     "CXY-M01": (125.0, 235.0, 12.7), "CXY-M02": (185.0, 87.0, 6.35), "CXY-M03": (145.0, 110.0, 12.7),
     "CUR-M01": (185.0, 185.0, 8.0), "CUR-M02": (155.0, 155.0, 12.7), "CTS-M01": (265.0, 160.0, 8.0),
-    "CTS-M06": (160.0, 160.0, 60.0), "OPT-BODY": (95.0, 60.0, 75.0), "OPT-BP": (95.0, 25.0, 125.0),
+    "CTS-M06": (160.0, 160.0, 60.0), "ENC-G01": (64.0, 64.0, 3.175), "OPT-BODY": (95.0, 60.0, 75.0), "OPT-BP": (95.0, 25.0, 125.0),
     "FST-BAS-M": (150.0, 150.0, 65.0), "T1S-BPL": (60.0, 60.0, 8.0), "T1S-FRM": (16.0, 48.0, 40.0),
 }
 SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; default 1
@@ -76,10 +76,12 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "OPT-BODY": 3, "OPT-BP": 2, "DCK-BAR": 3, "DCK-CUP": 2, "T1S-BPL": 2, "T1S-FRM": 2, "T1S-MOV": 2,
     "ATC-M01": 2, "ATC-M02": 2, "ATC-M03": 2, "ATC-M04": 1, "ATC-M05": 1, "ATC-M06": 1, "ATC-TP": 1,
     "T1S-CRT": 2, "CHK-BOD": 2, "CHK-LOC": 2, "ARM-INT-P05": 2, "RIG-COL": 2, "RIG-BAS": 1, "EXH-BLK": 2,
-    "FRM-BAS-P05": 1,
+    "FRM-BAS-P05": 1, "BAS-J01": 2, "BAS-J02": 1, "ENC-G01": 1,
 }
 # ---------------------------------------------------------------- queue priority (what each part unblocks)
 TESTS = {
+    0: "P0 Frame and enclosure kit 1 (owner goal 2026-12-14: build the cell structure now; FRM-BAS/FRM-ENC 04-build "
+       "jigs and door gussets)",
     1: "P1 PRS bench rig: fine-stage closed loop under the microscope (FW-MOT, SW-VIS autofocus/fiducials), "
        "chuck vacuum, dock re-seat, scribe force loop (PRS-T1S sensor + fine-stage Z)",
     2: "P2 Coarse XY: FW-MOT homing, hard stops, encoder read-out on the bench (stages LL-02 gate this)",
@@ -101,6 +103,7 @@ PRIO = {
     "ARM-INT-P05": 5, "MFR-202": 5, "MFR-203": 5, "MFR-204": 5, "MFR-205": 5,
     "FST-BAS-M": 6, "FST-EEA-M": 6, "UP-BB-M": 6, "UP-EE-M": 6, "UP-MH-M": 6, "UP-MM-M": 6,
     "EXH-BLK": 7, "FRM-BAS-P05": 7,
+    "BAS-J01": 0, "BAS-J02": 0, "ENC-G01": 0,
 }
 OPTIONAL = {"CXY-M09", "CXY-M10"}        # PRS-CXY MGN add-on, only if the PBC call says no guide (MCORE-83)
 
@@ -284,6 +287,13 @@ def main() -> None:
               (298.45, 196.85, 12.7), RIG / "RIG-BAS.step"),
              ("PGM-BOM rig", "RIG-COL", "Rig column 44.45 x 101.6 x 285 (MFR-101 section, short)", 2, "6061-T6",
               (44.45, 101.6, 285.0), RIG / "RIG-COL.step")]
+    KIT1 = ROOT / UNITS["FRM-BAS"]["path"] / "04-build/mill"      # FRM-BAS 04-build kit 1 (build-plan.md)
+    rows += [("FRM-BAS kit 1", "BAS-J01", "Band-hole drill guide for the 2020 cage rails", 1, "6061-T6",
+              (60.0, 40.0, 30.0), KIT1 / "BAS-J01.step"),
+             ("FRM-BAS kit 1", "BAS-J02", "Tap guide block, M6 hand tap square to the deck", 1, "6061-T6",
+              (40.0, 40.0, 25.0), KIT1 / "BAS-J02.step"),
+             ("FRM-ENC kit 1", "ENC-G01", "Door-frame corner gusset 1/8 in, L 60 x 19", 8, "6061-T6",
+              (60.0, 60.0, 3.175), KIT1 / "ENC-G01.step")]
     moved_rows = []
     for uid, u, r, new in ROUTE_CHANGES:
         rel = STEP.get(r["part_id"]) or (r["part_number"] if r["part_number"].startswith("cad/") else "")
@@ -347,7 +357,7 @@ H_PER_DAY, START = 6.0, _dt.date(2026, 12, 22)
 HOLIDAYS = {_dt.date(2026, 12, 24), _dt.date(2026, 12, 25), _dt.date(2026, 12, 31), _dt.date(2027, 1, 1)}
 GATES = {"M1": _dt.date(2027, 1, 24), "M2": _dt.date(2027, 2, 21), "MV": _dt.date(2027, 3, 7),
          "M3": _dt.date(2027, 3, 21)}
-GATE_OF_PRIO = {1: "M1", 2: "M1", 6: "M1", 3: "M2", 4: "M2", 5: "M3"}
+GATE_OF_PRIO = {0: "M1", 1: "M1", 2: "M1", 6: "M1", 3: "M2", 4: "M2", 5: "M3"}
 GATE_OF_PART = {"EXH-BLK": "M2", "FRM-BAS-P05": "M3"}   # P7: the owning unit's gate (units.yaml: WET-EXH M2, FRM-BAS M3)
 # JLCPCB CNC (route jlcpcb, fab-routes.yaml materials: 6061, aluminium, nylon-PA12, resin; no PP/PEEK/HDPE):
 JLC_ORDER = _dt.date(2026, 12, 18)    # ASSUMPTION: STEP + drawing per part sent within 3 working days
