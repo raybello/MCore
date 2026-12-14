@@ -11,9 +11,9 @@ void tearDown() {}
 
 // All four (pull-down, pull-up) read combinations map to one probe result.
 static void test_probe_truth_table() {
-  TEST_ASSERT_TRUE(classify_sok_probe(false, false) == SokProbe::SafetyOkAbsent);   // R5 fitted, opto off
+  TEST_ASSERT_TRUE(classify_sok_probe(false, false) == SokProbe::SafetyOkAbsent);   // R5 and/or R8 fitted, opto off
   TEST_ASSERT_TRUE(classify_sok_probe(true, true) == SokProbe::SafetyOkPresent);    // opto on
-  TEST_ASSERT_TRUE(classify_sok_probe(false, true) == SokProbe::NodeFloating);      // R5 open, opto off
+  TEST_ASSERT_TRUE(classify_sok_probe(false, true) == SokProbe::NodeFloating);      // R5 and R8 both open, opto off
   TEST_ASSERT_TRUE(classify_sok_probe(true, false) == SokProbe::Implausible);
 }
 
@@ -41,8 +41,8 @@ static void test_fault_out_level() {
   TEST_ASSERT_FALSE(fault_out_level(false, false));
 }
 
-// Probe → motion: an R5-open board stays refused even after 24 V SAFETY-OK appears (power cycle needed).
-static void test_r5_open_sequence() {
+// Probe → motion: a board with R5 and R8 both open stays refused even after 24 V SAFETY-OK appears (power cycle needed).
+static void test_pulldowns_open_sequence() {
   const SokProbe p = classify_sok_probe(false, true);
   const bool probe_ok = !probe_blocks_motion(p);
   TEST_ASSERT_FALSE(motion_permitted(true, probe_ok, true));
@@ -58,6 +58,6 @@ int main() {
   RUN_TEST(test_probe_blocks_only_faulty_nodes);
   RUN_TEST(test_motion_needs_all_three);
   RUN_TEST(test_fault_out_level);
-  RUN_TEST(test_r5_open_sequence);
+  RUN_TEST(test_pulldowns_open_sequence);
   return UNITY_END();
 }

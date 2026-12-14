@@ -47,7 +47,7 @@ constexpr float kVmTripFraction = 0.80f;   // trip below 80 % for ≥ 1 ms, clea
 // STBY itself has no readback on Rev A (mcore/math/ea_checks.h). No VM sense, never code 50.
 constexpr int kPinFaultOut = 27;           // high = firmware healthy (contact closed); low on any latched fault
 constexpr int kFaultOutDriveMa = 12;
-constexpr bool kEaBootProbe = true;        // R5-open probe of the SAFETY_OK_LOGIC node at boot (design-notes §4)
+constexpr bool kEaBootProbe = true;        // probe of the SAFETY_OK_LOGIC node at boot: R5 and R8 both open (design-notes §4)
 constexpr int kPinVmSense = -1;
 #else
 constexpr int kPinFaultOut = -1;           // Rev A (v4 PCB) without the adapter: no fault output, no VM sense

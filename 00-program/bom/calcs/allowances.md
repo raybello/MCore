@@ -125,6 +125,22 @@ The table is printed by `rollup.py` from its `UTILITIES` dict, which is the cont
 * To verify: written quotes for the pump (vacuum ≥ −70 kPa, flow per ICD-07 C7) and the SMC parts from one US
   distributor (Motion or SMC USA), which removes the exchange-rate assumptions.
 
+## A12 · LL-22 EA rev A safety enable adapter, $4.00 per board (5 boards, $20)
+JLC economic SMT assembly on all 5 boards, from the cost table in `platform/electronics/units/motion-controllers/04-build/jlcpcb/enable-adapter/README.md`
+([MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)):
+
+| Item | USD for 5 boards | Basis (README) |
+|---|---|---|
+| PCB, 5 pcs, 2-layer, 30.5 × 58.9 mm | 2–4 | JLC standard price for ≤ 100 × 100 mm |
+| Assembly setup + stencil | 9.50 | economic PCBA $8 setup + $1.50 stencil |
+| Extended-part fee | 3.00 | 1 extended part (U1 SN74LVC1G08DBVR) |
+| SMD parts | 1.54 (2–3 with JLC minimum quantities) | `fab/enable_adapter_bom_full.csv`, LCSC 1-pc tier 2026-12-13 |
+| Solder joints (41 × 5) | 0.35 | $0.0017 / joint |
+| **Total** | **17–20** | unit = 20 / 5 = **$4.00** (upper end) |
+
+Shipping is shared with the rest of the ORD-009 cart. The Pico 2 (moved from the v4 board to the adapter), the
+headers and J1 are owner parts and not in this line. **UNVERIFIED** until the JLC cart quote.
+
 ## Lead-time estimates (`lead_basis = UNVERIFIED`)
 The supplier pages fetched on 2026-12-13 did not state lead times, except where `lead_basis = PAGE`. The estimates below are planning assumptions, to be replaced by the order confirmation:
 * Domestic US stock items (Microscope World, Thorlabs, McMaster, Genesee, Fisher): 7–21 days.

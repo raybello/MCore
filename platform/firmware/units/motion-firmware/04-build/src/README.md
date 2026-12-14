@@ -49,7 +49,7 @@ Flashing: hold BOOTSEL, plug USB, copy `firmware.uf2` of the board's env to the 
 | `mcore/mcore_robot.*` | board A/B integration: G-code gate, M100–M128 backend, 4 kHz force ISR (A), coarse servo pass (B), telemetry | all |
 | `mcore/coarse_joint.*` | board B X/Y: linear encoder + dual loop + homing by stop and phase | R02, R03, R09–R11 |
 | `mcore/safety_monitor.*` | GPIO26 enable IRQ + poll, STBY, fault latch, Rev B / Rev A + EA fault out, Rev B VM sense, EA boot probe | R05 |
-| `mcore/math/ea_checks.h` | Rev A + EA adapter plausibility: SAFETY_OK_LOGIC boot probe (R5 open), motion gate, fault-out level | R05 |
+| `mcore/math/ea_checks.h` | Rev A + EA adapter plausibility: SAFETY_OK_LOGIC boot probe (R5 and R8 both open), motion gate, fault-out level | R05 |
 | `mcore/tmag5273.*` | non-blocking I²C0 read on J5 (SDA = GPIO16, MCORE-99) | R04 |
 | `mcore/calib_store.*` | LittleFS files with header + CRC32 | R14 |
 | `mcore/board_config.h` | pins and defaults with their sources | R05, R18 |

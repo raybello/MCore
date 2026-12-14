@@ -35,7 +35,7 @@ void SafetyMonitor::boot_probe() {
     probe_ok_ = false;
     trip(Fault::EnableLost);
     LOG_ERROR("mcore: EA self-test failed (%s): SAFETY_OK_LOGIC %s; fault 1 until power cycle",
-              p == SokProbe::NodeFloating ? "R5 open" : "implausible",
+              p == SokProbe::NodeFloating ? "R5 and R8 open" : "implausible",
               p == SokProbe::NodeFloating ? "floats" : "reads high with pull-down, low with pull-up");
   }
 }
