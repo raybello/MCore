@@ -2,12 +2,20 @@
 
 | Field | Value |
 |---|---|
-| Design commit | |
-| Reviewers | |
-| Date | |
+| Design commit | 01ea650 (branch MCORE-25-vacuum-chuck, after rebase on main) |
+| Reviewers | raybello (owner); Q1–Q8 answered by the owner 2026-12-13, approval 2026-12-14 ("they all look good") with follow-up questions delegated to the Project Manager |
+| Date | 2026-12-14 (approval; answers given 2026-12-13) |
 
 | # | Finding | Severity (H/M/L) | Resolution | Commit |
 |---|---|---|---|---|
+| P1 | (agent pre-review) R03 flat not located mechanically | M | **Owner 2026-12-13: accepted (Q3).** R03 reworded; ADR-0016 in PR #19 | cc8cc55 |
+| P2 | (agent pre-review) R05 fiducials not reachable on the rim | L | **Owner 2026-12-13: accepted (Q4).** Seat-face fiducials | cc8cc55 |
+| P3 | (agent pre-review) Edge locators in the ICD-03 r 40–56 annulus; paddle root bar TBD | M | **Owner 2026-12-13: footprint rule, root bar y ≤ −44 mm (Q1, Q2).** ICD-03 in PR #19 | PR #19 |
+| P4 | (agent pre-review) Sensing and release need a restrictor and a 3/2 V1 | M | **Owner 2026-12-13: add to ICD-07 (Q8).** PR #19 | PR #19 |
+| P5 | (agent pre-review) Hand-off under the objective, flat orientation | M | **Owner 2026-12-13: flat faces deck +Y; dock empty (Q5).** ICD-03 in PR #19 | PR #19 |
+| P6 | (agent pre-review) Mass margin 1.3 g | L | Open: closes when the barb is weighed (04-build) | |
+| P7 | (agent pre-review) Seat compliance vs PRS-FST budget | L | **Owner 2026-12-13: preload 8 N (Q6).** Lateral 0.027 µm | cc8cc55 |
+| P8 | (agent pre-review) Lapping and flatness method | M | **Owner 2026-12-13: microscope autofocus map (Q7).** | cc8cc55 |
 
 ## Agent pre-review (agent:claude-prs-chk, 2026-12-13): not an approval
 
@@ -41,3 +49,5 @@ The owner answered Q1–Q8 on PR #15 on 2026-12-13. Recorded by agent:claude-prs
 | P7 | Q6 stiffness budget | Raise the preload to 8 N | calcs §E/§F (lateral 0.027 µm, 1220 MPa), design R06/R09, bom; ICD-08 8.5 in the PGM-REQ PR |
 | P8 | Q7 flatness method | Microscope autofocus map, no optical flat | requirements R01 note, design R01 |
 | P6 | Mass margin 1.3 g | No change requested | open; closes when the barb is weighed |
+
+**Approval:** the owner approved the design on 2026-12-14. GATE.md was filled from that approval as instructed by the Project Manager.
