@@ -73,12 +73,13 @@ CLEAR_HEIGHTS = [260.0, 272.5, 285.0, 297.5, 310.0]   # R03 260-310, plate under
 CLEAR_NOM = 272.5                      # >= H_w + 30 = 270 (ICD-08 8.2) at the nominal H_w
 COL_PLATE_HOLES_Z = [CLEAR_HEIGHTS[0] + BP_ROWS[0] + i * HOLE_PITCH for i in range(13)]  # 275 ... 425
 
-# PRS-OPT pattern on the pad (ICD-08 8.6): 4 x M6 on 50 (X) x 80 (Z), 2 x dowel 4 mm H7, centred on X = 0.
-# ASSUMPTION: pattern centre at the face centre z = H_w + 115 and dowels at (+/-35, 0) from it (PR #5 back plate).
+# PRS-OPT pattern on the pad (ICD-08 8.6, confirmed at PRS-OPT review 2026-12-14, PR #33):
+# 4 x M6 at (±25, H_w+80) and (±25, H_w+160), centre H_w+120; 2 x Ø4 H7 dowels at (0, H_w+70) and (0, H_w+167).
+# Offsets in OPT_PAT / OPT_DOWELS are (x, z) from OPT_PAT_ZC in the station frame.
 OPT_FACE_Z = (H_W + 55.0, H_W + 175.0)
-OPT_PAT_ZC = H_W + 115.0
+OPT_PAT_ZC = H_W + 120.0
 OPT_PAT = [(sx * 25.0, sz * 40.0) for sx in (-1, 1) for sz in (-1, 1)]
-OPT_DOWELS = [(-35.0, 0.0), (35.0, 0.0)]
+OPT_DOWELS = [(0.0, -50.0), (0.0, 47.0)]
 
 # ---------------------------------------------------------------- dock (PRS-DCK PR #28, approved 2026-12-14)
 DOCK_BOLT_X = 117.7                    # PR #28: 2 x M6 per column at x = +/-117.7 into the column front face
