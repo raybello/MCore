@@ -3,7 +3,7 @@ name: Power and safety chain
 plane: MCORE-48
 kind: electronics
 gate: M3
-stage: design
+stage: review
 owner: null
 depends_on: []
 fab_routes: []

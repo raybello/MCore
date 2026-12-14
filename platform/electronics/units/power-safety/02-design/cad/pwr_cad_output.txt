@@ -1,0 +1,93 @@
+ELC-PWR CAD report (pwr_cad.py); bench frame, mm
+
+part                           class                x               y               z  vol cm3
+pwr_enc_tray                   pe        40.0-  495.0   215.0-  545.0     3.0-  117.0    318.0
+pwr_enc_lid                    pe        40.0-  495.0   215.0-  545.0   117.0-  118.0    150.2
+pwr_enc_barrier                pe       136.0-  137.0   216.0-  544.0     4.0-  117.0     37.1
+pwr_foot_0                     other     50.0-   70.0   225.0-  245.0     0.0-    3.0      0.9
+pwr_foot_1                     other    465.0-  485.0   225.0-  245.0     0.0-    3.0      0.9
+pwr_foot_2                     other     50.0-   70.0   515.0-  535.0     0.0-    3.0      0.9
+pwr_foot_3                     other    465.0-  485.0   515.0-  535.0     0.0-    3.0      0.9
+pwr_X0_inlet_EF12              ac        41.0-  101.0   400.0-  470.0    40.0-   80.0    168.0
+pwr_X0_inlet_flange            ac        36.0-   40.0   395.0-  475.0    35.0-   85.0     16.0
+pwr_rail_ac                    pe        95.0-  129.0   225.0-  340.0     4.0-   11.5     29.3
+pwr_F1_fuseholder              ac        95.0-  129.0   225.0-  242.0    11.5-   64.0     30.3
+pwr_F2_fuseholder              ac        95.0-  129.0   242.5-  259.5    11.5-   64.0     30.3
+pwr_F3_fuseholder              ac        95.0-  129.0   260.0-  277.0    11.5-   64.0     30.3
+pwr_F4_fuseholder              ac        95.0-  129.0   277.5-  294.5    11.5-   64.0     30.3
+pwr_F5_fuseholder              ac        95.0-  129.0   295.0-  312.0    11.5-   64.0     30.3
+pwr_XL_ac_terminal             ac        95.0-  129.0   316.0-  322.0    11.5-   50.0      7.9
+pwr_XN_ac_terminal             ac        95.0-  129.0   322.2-  328.2    11.5-   50.0      7.9
+pwr_XPE_terminal               pe        95.0-  129.0   330.0-  336.0    11.5-   50.0      7.9
+pwr_XS1_outlet_C13             ac        55.0-   85.0   514.0-  544.0    40.0-   72.0     28.8
+pwr_XS2_outlet_C13             ac        95.0-  125.0   514.0-  544.0    40.0-   72.0     28.8
+pwr_PE_stud                    pe        50.0-   62.0   230.0-  242.0     4.0-   30.0      3.7
+pwr_rail_front                 pe       140.0-  494.0   216.0-  223.5    50.0-   85.0     92.9
+pwr_A1_PNOZ_m_B0               selv     140.0-  185.0   223.5-  343.5    15.0-  116.0    545.4
+pwr_K1_contactor               selv     185.5-  229.5   223.5-  336.5    39.0-   96.5    285.9
+pwr_K2_contactor               selv     230.5-  274.5   223.5-  336.5    39.0-   96.5    285.9
+pwr_K5A_contactor              selv     275.5-  319.5   223.5-  336.5    39.0-   96.5    285.9
+pwr_K5B_contactor              selv     320.5-  364.5   223.5-  336.5    39.0-   96.5    285.9
+pwr_K6_contactor               selv     365.5-  409.5   223.5-  336.5    39.0-   96.5    285.9
+pwr_K7_contactor               selv     410.5-  454.5   223.5-  336.5    39.0-   96.5    285.9
+pwr_X3_terminals               selv     457.0-  493.0   223.5-  268.5    40.0-   95.0     89.1
+pwr_PS1_HRP600_motion          selv     145.0-  363.0   346.0-  409.5     4.0-  109.0   1453.5
+pwr_PS2_HRP600_heater          selv     145.0-  363.0   412.0-  475.5     4.0-  109.0   1453.5
+pwr_rail_back                  pe       140.0-  494.0   536.5-  544.0    40.0-   75.0     92.9
+pwr_PS3_HDR150_24              selv     145.0-  250.0   482.0-  536.5     4.0-   94.0    515.0
+pwr_PS4_HDR150_12              selv     252.0-  357.0   482.0-  536.5     4.0-   94.0    515.0
+pwr_PS5_MDR60_5                selv     370.0-  410.0   436.5-  536.5     4.0-   94.0    360.0
+pwr_K3_relay                   selv     412.0-  434.5   461.5-  536.5    20.0-  100.0    135.0
+pwr_K4_relay                   selv     435.0-  457.5   461.5-  536.5    20.0-  100.0    135.0
+pwr_SSR1_heater                selv     459.0-  493.0   461.5-  536.5     4.0-   94.0    229.5
+pwr_FB1_ATO_block              selv     370.0-  490.0   338.0-  383.0     4.0-   44.0    216.0
+pwr_FB2_ATO_block              selv     370.0-  490.0   386.0-  431.0     4.0-   44.0    216.0
+pwr_C1_bulk_4700uF             selv     426.0-  454.0   432.0-  460.0     4.0-   64.0     36.9
+pwr_R1_bleeder_10R             selv     479.0-  494.0   280.0-  330.0    50.0-   78.0     21.0
+pwr_M1_fan_60                  selv     469.0-  494.0   335.0-  395.0    50.0-  110.0     90.0
+pwr_M2_fan_60                  selv     469.0-  494.0   400.0-  460.0    50.0-  110.0     90.0
+pwr_B1_thermostat_55C          selv     300.0-  320.0   338.5-  343.5   100.0-  112.0      1.2
+pwr_gland_M20_0                other    148.0-  172.0   545.0-  560.0    88.0-  112.0      6.8
+pwr_gland_M20_1                other    178.0-  202.0   545.0-  560.0    88.0-  112.0      6.8
+pwr_gland_M20_2                other    208.0-  232.0   545.0-  560.0    88.0-  112.0      6.8
+pwr_gland_M20_3                other    238.0-  262.0   545.0-  560.0    88.0-  112.0      6.8
+pwr_gland_M20_4                other    268.0-  292.0   545.0-  560.0    88.0-  112.0      6.8
+pwr_gland_M20_5                other    298.0-  322.0   545.0-  560.0    88.0-  112.0      6.8
+pwr_gland_M20_6                other    328.0-  352.0   545.0-  560.0    88.0-  112.0      6.8
+op_box                         other     60.0-  225.0    45.0-  115.0    25.0-  125.0    129.0
+op_S1_estop_collar             other     65.0-  125.0    42.0-   45.0    50.0-  110.0      8.5
+op_S1_estop_head               other     75.0-  115.0     8.0-   42.0    60.0-  100.0     42.7
+op_S10_key_switch              other    135.0-  165.0    23.0-   45.0    83.0-  113.0     15.6
+op_S3_reset_main               other    175.0-  205.0    29.0-   45.0    83.0-  113.0     11.3
+op_S4_reset_wet                other    175.0-  205.0    29.0-   45.0    43.0-   73.0     11.3
+op_H1_lamp_safety_ok           other    137.0-  163.0    33.0-   45.0    45.0-   71.0      6.4
+op_S5_door_request             other    201.0-  223.0    33.0-   45.0    67.0-   89.0      4.6
+op_X10_M12_enable_socket       other    225.0-  243.0    81.0-   99.0    61.0-   79.0      4.6
+op_cradle_enable               other     22.0-   58.0    50.0-  210.0    35.0-   45.0     57.6
+op_S11_enabling_device         other     24.0-   56.0    60.0-  200.0    45.0-   88.0    192.6
+es2_box                        other      2.0-   40.0   490.0-  550.0   486.2-  556.2    159.6
+es2_S2_estop_head              other      2.0-   40.0   456.0-  490.0   502.2-  540.2     38.6
+det_SF13_heat_smoke            other     95.0-  205.0   275.0-  385.0   925.0-  980.0    522.7
+
+Interference check (mm³ > 1 between distinct parts; rails and the parts on them, the tray and parts in its
+walls, and the panel box and its devices are mounted contacts, not interference):
+  -> 0 interferences
+
+Mains spacing (R17): bare AC parts vs earthed metal they are not mounted on (design >= 6.0 mm) and vs SELV parts (design >= 10.0 mm, earthed barrier between); straight-line distance,
+so the real creepage path around the barrier is longer. The inlet and outlets are certified parts in their own
+wall cut-outs (their spacing to that wall is their IEC 60320 approval).
+  pwr_X0_inlet_EF12          to earthed   35.0 mm (pwr_enc_barrier); to SELV   44.0 mm (pwr_PS1_HRP600_motion)  ok
+  pwr_X0_inlet_flange        to earthed   32.0 mm (pwr_enc_lid); to SELV  105.0 mm (pwr_PS1_HRP600_motion)  ok
+  pwr_F1_fuseholder          to earthed    7.0 mm (pwr_enc_barrier); to SELV   11.0 mm (pwr_A1_PNOZ_m_B0)  ok
+  pwr_F2_fuseholder          to earthed    7.0 mm (pwr_enc_barrier); to SELV   11.0 mm (pwr_A1_PNOZ_m_B0)  ok
+  pwr_F3_fuseholder          to earthed    7.0 mm (pwr_enc_barrier); to SELV   11.0 mm (pwr_A1_PNOZ_m_B0)  ok
+  pwr_F4_fuseholder          to earthed    7.0 mm (pwr_enc_barrier); to SELV   11.0 mm (pwr_A1_PNOZ_m_B0)  ok
+  pwr_F5_fuseholder          to earthed    7.0 mm (pwr_enc_barrier); to SELV   11.0 mm (pwr_A1_PNOZ_m_B0)  ok
+  pwr_XL_ac_terminal         to earthed    7.0 mm (pwr_enc_barrier); to SELV   11.0 mm (pwr_A1_PNOZ_m_B0)  ok
+  pwr_XN_ac_terminal         to earthed    7.0 mm (pwr_enc_barrier); to SELV   11.0 mm (pwr_A1_PNOZ_m_B0)  ok
+  pwr_XS1_outlet_C13         to earthed   45.0 mm (pwr_enc_lid); to SELV   60.0 mm (pwr_PS3_HDR150_24)  ok
+  pwr_XS2_outlet_C13         to earthed   11.0 mm (pwr_enc_barrier); to SELV   20.0 mm (pwr_PS3_HDR150_24)  ok
+  -> 0 spacing violations; minimum required by 61010-1 (pwr_calcs G): clearance 1.5/3.0 mm, creepage 3.2/6.4 mm (basic/reinforced)
+
+Power enclosure outer: x 40.0-495.0, y 215.0-545.0, z 0-118.0 (feet 3 mm); clear to the deck grid 11.8 mm with the feet fully down
+Whole unit bounding box: x 2.0-495.0, y 8.0-560.0, z 0.0-980.0

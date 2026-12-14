@@ -92,6 +92,29 @@ parts:
   "ARM-INT/B601-DM*": {material: "reBot B601-DM (aluminium + printed covers)", colour: "#E6E8EB", finish: "painted / printed", roughness: 0.6}
   "ARM-INT/ARM-ATC*": al-black
   "ARM-INT/*": al-mill
+  # ELC-PWR
+  "ELC-PWR/pwr_enc_*": galvanised
+  "ELC-PWR/pwr_rail*": steel
+  "ELC-PWR/pwr_PS*": {material: "PSU (COTS), perforated steel/Al case", colour: "#A7ADB4", finish: "metal case", metallic: 0.6, roughness: 0.5}
+  "ELC-PWR/pwr_A1_*": {material: "safety controller (COTS)", colour: "#E9C81C", finish: moulded, roughness: 0.5}
+  "ELC-PWR/pwr_K*": {material: "contactor / relay (COTS)", colour: "#4A5057", finish: moulded, roughness: 0.6}
+  "ELC-PWR/pwr_F*": connector
+  "ELC-PWR/pwr_X*": connector
+  "ELC-PWR/pwr_SSR*": {material: "DC SSR + Al heatsink (COTS)", colour: "#5B6066", finish: anodised, metallic: 0.4, roughness: 0.5}
+  "ELC-PWR/pwr_C1*": {material: "electrolytic capacitor", colour: "#2D4A86", finish: sleeve, roughness: 0.5}
+  "ELC-PWR/pwr_M*": {material: "fan (COTS)", colour: "#1F2023", finish: moulded, roughness: 0.7}
+  "ELC-PWR/pwr_foot*": rubber
+  "ELC-PWR/pwr_*": connector
+  "ELC-PWR/op_box": petg-grey
+  "ELC-PWR/es2_box": {material: "PETG, printed", colour: "#E8C21A", finish: "printed, matte", roughness: 0.8}
+  "ELC-PWR/op_S1_estop_collar": {material: "e-stop collar", colour: "#E8C21A", finish: moulded, roughness: 0.5}
+  "ELC-PWR/*estop_head": {material: "e-stop actuator", colour: "#C8102E", finish: moulded, roughness: 0.4}
+  "ELC-PWR/op_S3*": {material: "pushbutton", colour: "#1E5BC6", finish: moulded, roughness: 0.4}
+  "ELC-PWR/op_S4*": {material: "pushbutton", colour: "#1E5BC6", finish: moulded, roughness: 0.4}
+  "ELC-PWR/op_H1*": {material: "indicator lamp", colour: "#2FA84F", finish: moulded, roughness: 0.4}
+  "ELC-PWR/op_S11*": {material: "enabling device (COTS)", colour: "#E8C21A", finish: moulded, roughness: 0.5}
+  "ELC-PWR/op_*": connector
+  "ELC-PWR/det_*": {material: "detector (COTS)", colour: "#F1F2F4", finish: moulded, roughness: 0.5}
   # WET-EXH
   "WET-EXH/cap_OX*": {material: "PP cap, oxidiser stream", colour: "#E8772E", finish: moulded, roughness: 0.5}
   "WET-EXH/cap_IOD*": {material: "PP cap, iodide stream", colour: "#7A4A2A", finish: moulded, roughness: 0.5}
