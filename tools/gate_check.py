@@ -221,7 +221,11 @@ def main(argv: list[str]) -> int:
         check_gates(rep)
     # Orphan unit folders (a unit.yaml not in the registry).
     for meta in ROOT.glob("*/**/units/*/unit.yaml"):
-        rel = str(meta.parent.relative_to(ROOT))
+        rel_path = meta.parent.relative_to(ROOT)
+        # Skip tool-managed checkouts inside the repo (e.g. .backplane/worktrees, .claude/worktrees).
+        if any(part.startswith(".") for part in rel_path.parts):
+            continue
+        rel = str(rel_path)
         if rel not in seen_paths:
             rep.err(rel, "unit folder not registered in 00-program/units.yaml")
     for w in rep.warnings:

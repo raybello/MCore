@@ -52,6 +52,14 @@ Prepare everything so the owner can act in one pass: for physical work, the file
 ## 6. Report
 Comment on the Plane item at least once per working session: what changed (with commit/PR links), what is next, blockers. At sprint end, unfinished items move to the next cycle.
 
+### 6b. What Plane can do here (self-hosted plane.raybello.com, plane-voltpak MCP, updated 2026-12-14)
+* **Relations work.** Dependencies: `blocking`, `blocked_by`, `start_before/after`, `finish_before/after` (relation_type). Typed links: `relates_to`, `duplicate`, `implemented_by` (definition id + label). Record real dependencies as relations, not only in text: a unit blocked by an owner action, by another unit's output or by a part delivery gets `blocked_by`; an intake that a unit resolves gets `implemented_by`; cross-unit questions get `relates_to`. You cannot create your own relation types.
+* **Worklogs work** (create, list, update, project summary, delete): log time spent on an item when it helps the owner see effort.
+* **Project pages work** (create, retrieve, update, list, archive, delete; nest with parent_id at creation). Use them as the MCore wiki: see the page index "MCore wiki" in the MCORE project. Workspace-level pages (wiki) and page collections do **not** exist here, and pages cannot be attached to work items: link the work item URL in the page and the page in the item comment instead.
+* **Estimates**: points and categories work; time-based estimates do not.
+* **Images in descriptions and pages** render from absolute URLs. Use `https://raw.githubusercontent.com/raybello/MCore/<commit-sha or main>/<path>.png` (as in README.md), never a local path. Pages about physical parts must show their renders this way.
+* Intake triage (accept, decline, duplicate) works. Rate limits can show up as auth errors or HTTP 502: wait about 60 s and retry.
+
 ### 6a. Visuals are mandatory for anything physical (owner standard, 2026-12-14)
 Every PR and every Plane item update about a physical thing (part, assembly, mechanism, PCB, fixture, layout, enclosure)
 shows it, so the owner sees what is going on without opening CAD:
