@@ -1,27 +1,40 @@
 
-## W1 Batch 1: bare Si, scribe-tool trials only (owner purchase, Amazon.ca, stonylab listing)
-  batch 1 qty                                                             10 wafers   4 in prime, N-type (phosphorus), <100>, SSP, low resistivity; no oxide, no metal
-  batch 1 cost                                                        459.90 USD*     *recorded at face value; if CAD the USD figure is lower
+## W0 Currency: the stonylab price is CAD (owner, 2026-12-14)
+  USD/CAD (Bank of Canada FXUSDCAD)                                   1.4371 CAD/USD  daily average 2026-12-11
+  unit price                                                           45.99 CAD      = 32.00 USD
 
-## W2 Batch 2: 9 wafers (one deposition lot), >= 0.5-1 um thermal oxide then Cr 10 nm / Au 200 nm (allowance, A5 basis)
-  oxidised wafers: lots of 25                                       1 x 1800 USD      = 1800; 16 oxidised wafers left uncoated
+## W1 Bare wafers bought by the owner (LL-08a; Amazon.ca, stonylab listing, 2026-12-13)
+  bought                                                                  10 wafers   4 in prime, N-type (phosphorus), <100>, SSP, low resistivity; no oxide, no metal
+    -> batch 2 substrates (oxidation service, then Cr/Au)                  9 wafers
+    -> kept bare (batch 1, scribe-tool trials only)                        1 wafer
+  cost                                                                459.90 CAD      = 320.00 USD at 1.4371 (2026-12-11); excl. tax and shipping
+
+## W2 Batch 2: 9 of our bare wafers -> 0.5-1 um thermal oxide (service) -> Cr 10 nm / Au 200 nm (allowance, A5 basis)
+  oxidation service: 1 furnace run (ceiling)                            1800 USD      A5 oxidised-lot price incl. 25 substrates; a service on our wafers should cost less
   Cr/Au deposition: lots of 9                                        1 x 980 USD      = 980
-  batch 2 allowance                                                  2780.00 USD      = 308.89 per wafer (ALLOWANCE, UNVERIFIED)
-  batch 2 at 10 wafers (superseded: two deposition lots)             3760.00 USD      9 wafers saves 980
+  batch 2 service allowance                                          2780.00 USD      = 308.89 per wafer (ALLOWANCE, UNVERIFIED); substrates are in LL-08a
   isolation check: low-resistivity Si without oxide                    short          traces over bare low-rho Si fail SYS-009 isolation -> oxide is required
 
-## W3 Wafer spend now vs the 40-wafer plan
+## W3 Wafer spend now vs earlier plans
   40 coated wafers at 212.50 (A5, superseded)                        8500.00 USD
-  batch 1 + batch 2                                                  3239.90 USD      change -5260.10
-  program consumables (wafers + 1200 other, plan 9)                    ~4440 USD      was ~9700
+  2026-12-13 plan (batch 1 at face value 459.90 + batch 2)           3239.90 USD
+  LL-08a (USD) + batch 2 services                                    3100.00 USD      change -139.90 vs 2026-12-13; -5400.00 vs 40 wafers
+  program consumables (wafers + 1200 other, plan 9)                    ~4300 USD      was ~9700
 
 ## W4 Coated-wafer need (C13) and the later purchase
-  C13 program need (coated wafers)                                        37 wafers   batch 1 bare wafers are extra: scribe trials, not in C13
+  C13 program need (coated wafers)                                        37 wafers   bare scribe-trial wafers are extra, not in C13
   C13 need up to and including M2                                         10 wafers   batch 2 = 9: short 1, no spare
     closing the M2 gap                                                     1 wafer    CTS spin curve on 1 wafer, stripped and re-coated, instead of 2 (C13 line is re-coatable)
-  later purchase (C13 need - batch 2)                                     28 wafers   M4-M6; buy once TV-0 yield is known
+  later purchase (C13 need - batch 2)                                     28 wafers   M4-M6 coated wafers; buy once TV-0 yield is known
   later purchase if beta sites supply their own wafers                    24 wafers   kit-level beta, owner decision 7
   later purchase at the 40-qty A5 rate (212.50), not budgeted        5950.00 USD      reference only; small lots cost more (W2)
   lead time (master-bom.csv, UNVERIFIED)                                  35 days
   order by, to have wafers at S08 start (2027-03-22)              2027-02-15
   arrival if ordered the day after M2 (2027-02-22)                2027-03-29
+
+## W5 Later purchase of bare wafers for PRS-T1S scribe trials (owner, 2026-12-14)
+  bare wafers kept for scribe trials now                                   1 wafer    covers the first S04 force/line-width trials only
+  later bare purchase: quantity                                          TBD          set by the PRS-T1S test plan; reference: one more pack of 10
+    reference cost, pack of 10 (same listing)                         459.90 CAD      = 320.00 USD; not in the roll-up
+  need by (S04 start, PRS-T1S scribe trials)                      2027-01-25          PRS-T1S must be released at M2 2027-02-21
+  order by (need-by - assumed lead)                               2027-01-11          lead 14 d ASSUMED
