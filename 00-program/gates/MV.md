@@ -14,10 +14,10 @@ between the row and OK.
 
 | Exit criterion | Evidence | OK |
 |---|---|---|
-| Every hardware/electronics unit has approved requirements (01-requirements gate passed) | `python3 tools/unit.py status`; table below. **Missing:** 21 of 30 units still at `requirements` on 2026-12-14. | |
-| Every hardware/electronics unit has committed CAD exported per ADR-0018 (`<unit>/02-design/cad/export/<UNIT>.step` + `.glb`, or a `step:` mapping in `00-program/layout/placements.yaml` for units designed before ADR-0018) | `build/cell_report.md` from `tools/assemble_cell.py` (CI artifact `mcore-cell`). **Missing:** 21 of 30 units have no CAD and render as envelopes (2026-12-14: 9 from CAD). | |
+| Every hardware/electronics unit has approved requirements (01-requirements gate passed) | `python3 tools/unit.py status`; table below. **Missing:** 20 of 29 units still at `requirements` on 2026-12-14 (CTS-HOT dropped by ADR-0021). | |
+| Every hardware/electronics unit has committed CAD exported per ADR-0018 (`<unit>/02-design/cad/export/<UNIT>.step` + `.glb`, or a `step:` mapping in `00-program/layout/placements.yaml` for units designed before ADR-0018) | `build/cell_report.md` from `tools/assemble_cell.py` (CI artifact `mcore-cell`). **Missing:** 20 of 29 units have no CAD and render as envelopes (2026-12-14: 9 from CAD; CTS-HOT dropped by ADR-0021). | |
 | Exterior-visible parts accurate in shape and position: FRM-BAS, FRM-ENC, ARM-INT/ATC/WEE/RCK, every station, every tool | `docs/img/mcore-cell.png`; `00-program/layout/placements.yaml` with every `status:` saying where the placement comes from (no PROVISIONAL left). **Missing:** PRS station position on the deck is provisional (zone centre); FRM-ENC and the arm have no CAD. | |
-| Internals of M4-gate units may be envelope-accurate (true outer size and mounting interfaces) | PRS-T2P, PRS-T3D, PRS-T4N, CUR-HOT, FDR-TAP, FDR-TRY, FDR-UPC, ELC-TMB: their 02-design gate (design pulled forward to S04–S06, plan 10.1/10.3) with outer size and mounting interface in the export | |
+| Internals of M4-gate units may be envelope-accurate (true outer size and mounting interfaces) | PRS-T2P, PRS-T3D, PRS-T4N, FDR-TAP, FDR-TRY, FDR-UPC, ELC-TMB: their 02-design gate (design pulled forward to S04–S06, plan 10.1/10.3) with outer size and mounting interface in the export | |
 | The full cell assembles automatically into STEP + GLB | `.github/workflows/cell-render.yml` run on `main` (artifacts `cell.step`, `cell.glb`, `mcore-cell.png`); `python3 tools/assemble_cell.py` 0 placement warnings | |
 | Per-part material/colour data present | `00-program/layout/materials.yaml`; `build/cell_report.md` "Materials" column all `0 default` | |
 | Owner signs this file | `status: passed`, `approved_by: raybello`, date | |
@@ -43,10 +43,9 @@ between the row and OK.
 | WIO-CAS | [MCORE-36](https://plane.raybello.com/voltpak/browse/MCORE-36/) | M3 | requirements | **open** | **missing** (envelope) | exterior accurate | |
 | WIO-PAL | [MCORE-37](https://plane.raybello.com/voltpak/browse/MCORE-37/) | M3 | requirements | **open** | **missing** (envelope) | exterior accurate | |
 | CTS-SPN | [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/) | M2 | requirements | **open** | **missing** (envelope) | exterior accurate | |
-| CTS-HOT | [MCORE-39](https://plane.raybello.com/voltpak/browse/MCORE-39/) | M2 | requirements | **open** | **missing** (envelope) | exterior accurate | |
 | WET-BNC | [MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/) | M3 | requirements | **open** | **missing** (envelope) | exterior accurate | |
 | WET-EXH | [MCORE-41](https://plane.raybello.com/voltpak/browse/MCORE-41/) | M2 | requirements | **open** | **missing** (envelope) | exterior accurate | |
-| CUR-HOT | [MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/) | M4 | requirements | **open** | **missing** (envelope) | envelope-accurate internals allowed | |
+| CUR-HOT | [MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/) | M2 | requirements | **open** | **missing** (envelope) | exterior accurate (M2 unit since ADR-0021) | |
 | FDR-TAP | [MCORE-43](https://plane.raybello.com/voltpak/browse/MCORE-43/) | M4 | requirements | **open** | **missing** (envelope) | envelope-accurate internals allowed | |
 | FDR-TRY | [MCORE-44](https://plane.raybello.com/voltpak/browse/MCORE-44/) | M4 | requirements | **open** | **missing** (envelope) | envelope-accurate internals allowed | |
 | FDR-UPC | [MCORE-45](https://plane.raybello.com/voltpak/browse/MCORE-45/) | M4 | requirements | **open** | **missing** (envelope) | envelope-accurate internals allowed | |

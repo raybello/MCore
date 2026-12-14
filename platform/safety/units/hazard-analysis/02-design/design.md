@@ -87,7 +87,7 @@ exclusion does not cover a series product; US listing is the employer's duty und
 * Quantity: acetone 250 ml + IPA 250 ml + EBR 50 ml (PGMEA-based, CTS-SPN-R04) + solvent waste 400 ml = **950 ml ≤ 1 L**
   including waste (calc 1). Per-wafer use 27 ml (assumed, PRC-RCP to confirm) → waste bottle lasts 14 wafers,
   enough for the 10-run SYS-012 campaign.
-* No ignition sources in the wet sub-enclosure: heaters (CTS-HOT, CUR-HOT) sit outside it per the plan.md 3.1
+* No ignition sources in the wet sub-enclosure: the heater (CUR-HOT, the one hotplate since ADR-0021) sits outside it per the plan.md 3.1
   layout; inside it only intrinsically low-energy items are allowed (valve coils on the 12 V wet rail de-energised
   by WET PERMIT, leak and level sensors, the ESC/BLDC of WET-BNC). The WET-BNC spin motor/ESC (WET-BNC-R08) and the
   extraction fan (WET-EXH-R02, brushless, motor outside the vapour stream) are plan requirements since v1.1.
@@ -119,8 +119,7 @@ The EPA coefficient transcription is UNVERIFIED (see calc header).
 
 ### SAF-HAZ-R10 · Hot surfaces vs ignition
 Calc 4: lowest auto-ignition temperature in the cell is PGMEA (S1813 solvent) at 315 °C (lowest published
-value; the PGMEA-based EBR solvent is the same compound); acetone 465 °C, IPA 399 °C. CTS-HOT cutoff 180 °C → 135 °C
-margin, PASS. CUR-HOT cutoff **215 °C** (CUR-HOT-R01 v1.2, was 220 °C → 95 °C, FAIL) → 100 °C, **PASS**.
+value; the PGMEA-based EBR solvent is the same compound); acetone 465 °C, IPA 399 °C. One hotplate since ADR-0021 (CTS-HOT and its 180 °C cutoff dropped). CUR-HOT cutoff **215 °C** (CUR-HOT-R01 v1.2, was 220 °C → 95 °C, FAIL) → 100 °C, **PASS**.
 
 ### SAF-HAZ-R11 · Labelling
 GHS labels for every supply and waste bottle (`sds-library.md`), ISO 7010 signs and the rating plate

@@ -16,7 +16,7 @@ SEC9 = {
     "Arm": (1500, 2500),
     "Precision station": (1600, 3200),
     "Fine stage": (250, 400),
-    "Coat + wet + cure": (900, 1600),
+    "Coat + wet + cure": (840, 1470),       # one hotplate since ADR-0021 (H6: $60-130 less; was 900-1600)
     "Feeders + up-camera": (350, 700),
     "Frame + enclosure": (900, 1600),
     "Electronics": (1000, 1800),

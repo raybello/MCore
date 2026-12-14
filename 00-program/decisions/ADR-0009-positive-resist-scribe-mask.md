@@ -3,7 +3,7 @@
 * Status: accepted (owner, 2026-12-13, MCORE-92) — formalises owner decision 3 (plan 14: "default; change via ADR")
 * Date: 2026-12-13
 * Plane: MCORE-63
-* Related: CTS-SPN-R05, CTS-HOT, DR-11, PRC-RCP-R01/R04; ADR-0008
+* Related: CTS-SPN-R05, CUR-HOT (soft bake since ADR-0021; was CTS-HOT), DR-11, PRC-RCP-R01/R04; ADR-0008
 
 ## Context
 The resist is used only as an etch mask cut by a stylus; it is never exposed. It must: spin to
@@ -13,7 +13,7 @@ soft-bake 115 °C / 60 s (Kayaku S1800 series datasheet,
 https://kayakuam.com/wp-content/uploads/2019/09/S1800-G2-Data-Sheet.pdf — URL UNVERIFIED).
 
 ## Decision
-Use S1813-class positive resist, 1.3 µm ±3 % (CTS-SPN-R05), soft-baked on CTS-HOT, amber light only
+Use S1813-class positive resist, 1.3 µm ±3 % (CTS-SPN-R05), soft-baked on CUR-HOT (ADR-0021; CTS-HOT was dropped 2026-12-14), amber light only
 (DR-11, 590 nm is outside its g/h/i-line sensitivity). PRC-RCP may replace it with a harder or
 thinner resist through a superseding ADR if the scribe DOE needs it.
 

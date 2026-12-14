@@ -59,8 +59,8 @@ Layout image (bench frame, before/after the v1.2 rows 17–19 change): `00-progr
 | PRS (optical axis at deck **(790, 640)**, §1.4) | 620–1000 | 300–850 | K (kinematic, PRS-MFR-R07) | PRS-MFR unit ≤ 30 (PRS-MFR-R07, owner decision 23); **loaded station ≤ 35** (PRS-MFR + CXY + FST + CHK + OPT + DCK + docked tool; under the FRM-BAS C4b limit of 35.1; PRS-MFR design rev. B: 34.74) | ≤ 720 (PRS-OPT camera top + cable bend, 719 in PRS-MFR rev. B; bridge plate top ≤ 563) |
 | ARM riser | centre (480, 400) | | R (rigid, ARM-INT-R01) | arm ≈ 4.7 (UNVERIFIED: B601-DM product page) + riser ≤ 0.8 (ADR-0017 cap), TBD-ARM-INT | riser TBD-ARM-INT |
 | WET | 0–330 (arm-side wall at x ≤ 300) | 550–850 | P | ≤ 12, TBD-WET-BNC | ≤ 400 inside the sub-enclosure; the sub-enclosure's **arm-side wall ≤ 400** above the deck (WET-EXH-R07) |
-| CTS | 330–620 | 650–850 | P | ≤ 8, TBD-CTS-SPN | ≤ 200 |
-| CUR | 0–250, y 300–550, less the RCK zone (x 0–155 for y < 435) | 300–550 | P | ≤ 5, TBD-CUR-HOT | ≤ 150 |
+| CTS | 330–620 (spin coater only; its hand-off at x ≥ 510, ARM-INT §3) | 650–850 | P | ≤ **5**, TBD-CTS-SPN (was 8 with the bake hotplate; ADR-0021 H6) | ≤ 200 |
+| CUR (the cell's one hotplate: soft bake + cure, ADR-0021) | 0–250, y 300–550, less the RCK zone (x 0–155 for y < 435) | 300–550 | P | ≤ 5, TBD-CUR-HOT | ≤ 150 |
 | RCK | **155–395** | **185–435** | P | ≤ 4, TBD-ARM-RCK | cradles **≤ 120**; ICD-04 plate tops of the parked tools at z 200 |
 | WIO | 0–330 | 0–150 | P | ≤ 5, TBD-WIO-CAS | ≤ 200 |
 | FDR | 620–1000 | 0–300 | P | ≤ 6, TBD-FDR-TAP | ≤ 150 |
@@ -79,14 +79,15 @@ Layout image (bench frame, before/after the v1.2 rows 17–19 change): `00-progr
   corner x 155–250, y 300–435 overlaps the old CUR zone; see open item 01-6.
 * **WET arm-side wall at x ≤ 300 and ≤ 400 mm** above the deck for y 550–850 (Q4), so the elbow clears it when the arm
   serves CTS and WET. Allocation to WET-EXH (WET-EXH-R07). The paddle opening (ICD-07 §7.4) is in that wall.
-* Not decided here: the CTS hotplate position (ARM-INT Q5, owner decision pending). The CTS row stays as it was.
+* **One hotplate** (owner decision 38, ARM-INT Q5, ADR-0021): CUR-HOT does the soft bake and the cure, CTS-HOT is
+  dropped. The CTS zone holds the spin coater only and its budget drops 8 → 5 kg. Open item 01-5 is closed.
 
 The mass budgets for WET, CTS, CUR, RCK, WIO and FDR are **allocations proposed here**, not derived. Each
 owner confirms or changes its value in 02-design. The sum must stay inside SYS-024 together with
 the frame, enclosure, arm and under-deck equipment. The cell roll-up is
-`00-program/requirements/calcs/mass_rollup.md` (148.7–163.9 kg vs 170 kg with PRS-MFR design rev. B; 144.9–161.7 kg at ADR-0017; gap G-19 closed) and the
+`00-program/requirements/calcs/mass_rollup.md` (144.9–160.0 kg vs 170 kg after ADR-0021, with PRS-MFR design rev. B; 144.9–161.7 kg at ADR-0017; gap G-19 closed) and the
 reduction study behind the 170 kg cap is `00-program/requirements/calcs/mass_reduction_study.md`. These budgets carry
-40 kg of the roll-up and the margin is 6.1 kg (8.3 kg at ADR-0017), so a station that exceeds its budget needs a PGM-REQ change. The heights are also proposals; they keep station tops
+37 kg of the roll-up and the margin is 10.0 kg (7.0 kg before ADR-0021, 8.3 kg at ADR-0017), so a station that exceeds its budget needs a PGM-REQ change. The heights are also proposals; they keep station tops
 under the arm's free-space level. The heights depend on ARM-INT-R02 (≥ 20 mm link clearance) and on the
 taught corridors, TBD-ARM-INT.
 
@@ -126,7 +127,7 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 * **Arm corridor:** the open region x 250–620, y 0–650 (outside the arm base keep-out) holds nothing taller than 50 mm above the deck except the riser and the **ARM-RCK cradles in the RCK zone (≤ 120 mm, §1.3)**. The figure of 50 mm is a proposal, TBD-ARM-INT.
 * **Wet sub-enclosure wall:** WET zone boundary. Only the access opening on the arm side (ICD-07 §7.4) passes through it.
 * **Enclosure walls:** stations stay ≥ 30 mm inside the enclosure inner faces (matches ARM-INT-R02 link clearance).
-* **Heat:** no printed part within 30 mm of a > 60 °C surface (DR-06). CTS and CUR hotplate faces are ≥ 30 mm from any neighbouring printed station part.
+* **Heat:** no printed part within 30 mm of a > 60 °C surface (DR-06). The CUR hotplate faces (the only hotplate, ADR-0021) are ≥ 30 mm from any neighbouring printed station part.
 
 ### 1.6 Services entry per station
 * Each station gets **one** pass-through slot in the deck for its power/data harness and its utility tubing, 60 × 25 mm with a grommet. The default position is the station's rear-left corner. Exact positions are TBD-FRM-BAS and must avoid grid holes in use.
@@ -148,12 +149,13 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 | 01-2 | Arm mass and riser bolt pattern | ARM-INT |
 | 01-3 | Confirm the per-station mass and height allocations in §1.3 | each station unit |
 | 01-4 | Locating-pin COTS part number and catalogue tolerance | FRM-BAS |
-| 01-5 | CTS hotplate position: no spot in the CTS zone works for the arm once the coater sits at x ≥ 510 (ARM-INT Q5). Owner decision pending; the CTS row is unchanged until then | owner; ARM-INT, CTS-HOT |
-| 01-6 | CUR / RCK corner: a 150 × 150 mm CUR-HOT plate (CTS-HOT-R01 twin) centred on the ARM-INT hand-off (110, 470) reaches x 185, y 395, i.e. 30 × 40 mm into the RCK zone corner where no cradle sits. DR-06 (30 mm from a > 60 °C surface to printed parts) is met at slot (245, 385) by exactly 30 mm. CUR-HOT and ARM-RCK confirm plate size and cradle positions in 02-design | CUR-HOT, ARM-RCK |
+| 01-5 | CTS hotplate position: **closed** 2026-12-14 by owner decision 38 (ADR-0021): no CTS hotplate; CUR-HOT does soft bake and cure | owner |
+| 01-6 | CUR / RCK corner: a 150 × 150 mm CUR-HOT plate (CUR-HOT-R01) centred on the ARM-INT hand-off (110, 470) reaches x 185, y 395, i.e. 30 × 40 mm into the RCK zone corner where no cradle sits. DR-06 (30 mm from a > 60 °C surface to printed parts) is met at slot (245, 385) by exactly 30 mm. CUR-HOT and ARM-RCK confirm plate size and cradle positions in 02-design | CUR-HOT, ARM-RCK |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | One hotplate (owner decision 38, ADR-0021): CTS zone coater only, ≤ 8 → 5 kg; CUR is the soft-bake + cure hotplate; 01-5 closed; §1.5 heat rule names one hotplate; roll-up figures | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §1.3: PRS optical axis at deck (790, 640); RCK zone x 155–395, y 185–435, cradles ≤ 120 mm; WET arm-side wall x ≤ 300, ≤ 400 mm (Project Manager decisions on ARM-INT Q2–Q4, PR #34); CUR zone less the RCK corner; §1.5 corridor exception for the rack; open items 01-5, 01-6 | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §1.3 WIO x 0–300 → **0–330** (plan.md 3.1, FRM-BAS layout); 01-1 closed (hand-tapped Ø5.0 grid) | agent:claude-frm-bas ([MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)) |
 | 2026-12-14 | §1.3 PRS row: loaded station ≤ 35 kg (under FRM-BAS C4b 35.1), height ≤ 720 mm for the raised bridge; roll-up figures; type K preload and puck positions (PRS-MFR design rev. B) | agent:claude-prs-mfr ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) |

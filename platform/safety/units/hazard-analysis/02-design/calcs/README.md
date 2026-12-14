@@ -9,7 +9,7 @@ script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name t
 | 1 | Solvent inventory incl. waste (EBR PGMEA-based) | SAF-HAZ-R05 | 950 ml ≤ 1000 ml, PASS (50 ml margin) |
 | 2 | Secondary containment per stream | SYS-017, SAF-HAZ-R08 | ≥ 4928 ml in total, 5 compartments |
 | 3 | Spill vapour dilution (EPA pool-evaporation model) | SAF-HAZ-R09 | acetone 6.2 % LEL (18.6 % at 3× evaporation), PASS |
-| 4 | Heater cutoff vs auto-ignition | SAF-HAZ-R10 | CTS-HOT PASS (135 °C); CUR-HOT PASS at 215 °C (100 °C; CUR-HOT-R01 v1.2, was 220 °C → FAIL) |
+| 4 | Heater cutoff vs auto-ignition | SAF-HAZ-R10 | CUR-HOT PASS at 215 °C (the one hotplate, ADR-0021) (100 °C; CUR-HOT-R01 v1.2, was 220 °C → FAIL) |
 | 5 | Stop response-time budget | SYS-016, SAF-HAZ-R07 | 96 ms allocated ≤ 100 ms (4 ms margin; measured at M3) |
 | 6 | Metal mass to waste | SAF-HAZ-R02 waste SOP | ≤ 30 mg Au, ≤ 0.6 mg Cr per wafer |
 | 7 | Stored pressure (air 5 bar customer supply, pot 0.5 bar, relief ≤ 0.7 bar) | FMEA P-01, P-03; SOP S6 | relief/set 1.40; isolation at the lockable inlet shut-off |
@@ -53,7 +53,6 @@ script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name t
   normal process: 5 ml acetone puddle evaporated in 60 s = 0.066 g/s -> 3.3 % LEL
 
 ## 4. Heater cutoff vs auto-ignition (SAF-HAZ-R10, margin >= 100 C)
-  CTS-HOT: cutoff 180 C, lowest AIT 315 C (PGMEA in S1813) -> margin 135 C -> PASS
   CUR-HOT: cutoff 215 C, lowest AIT 315 C (PGMEA in S1813) -> margin 100 C -> PASS
   (CUR-HOT at the v1.1 cutoff 220 C would give 95 C -> FAIL; changed to 215 C)
   EBR solvent is PGMEA-based (CTS-SPN-R04): its AIT is the 315 C already used as the lowest value

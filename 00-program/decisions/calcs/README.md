@@ -17,11 +17,15 @@ References in the ADRs and risks look like `calcs C5`.
 | C8 | Electrical power budget vs SYS-018 | R15, P7 |
 | C9 | FFU supply vs wet extraction; wet face velocity | R14, R25, P8 |
 | C10 | Acetone vapour vs LEL in the wet sub-enclosure | R13 |
-| C11 | Hotplate heat-up | cross-check of CTS-HOT-R04 (passes) |
+| C11 | Hotplate heat-up | cross-check of CTS-HOT-R04 (passes); since ADR-0021 the same plate is CUR-HOT (R07), re-checked in `adr0021_one_hotplate.py` H4 |
 | C12 | Cell air temperature rise from internal heat | R16 |
 | C13 | Program wafer budget | R20, P9 |
 | C14 | Owner review workload | R24 |
 | C15 | Wafer mass | P10 |
+
+`adr0021_one_hotplate.py` (output `adr0021_one_hotplate.out.txt`) holds H1–H7 for ADR-0021 (one hotplate):
+plate thermal mass, cooling constant from CUR-HOT-R04, cure → soft-bake changeover, SYS-010 effect, power/mass/cost
+saved, soft-bake solvent under the lid. C8 (two hotplates, 500 W) is the v1.0 record; H6 gives the one-hotplate figure.
 
 ## Sources for inputs
 * plan.md requirement IDs as cited inline in the script.

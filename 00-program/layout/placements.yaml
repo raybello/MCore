@@ -142,10 +142,7 @@ units:
     group: CTS
     status: "no CAD; CTS zone x 330-620, y 650-850 (plan 3.1)"
     envelope: {min: [335, 655, 186.18], max: [475, 808, 386.18]}
-  CTS-HOT:
-    group: CTS
-    status: "no CAD"
-    envelope: {min: [480, 655, 186.18], max: [615, 808, 296.18]}
+  # CTS-HOT dropped 2026-12-14 (owner decision 38, ADR-0021): CUR-HOT does the soft bake and the cure.
 
   # ---------------- Wet ----------------
   WET-EXH:
@@ -160,7 +157,7 @@ units:
   # ---------------- Cure ----------------
   CUR-HOT:
     group: CUR
-    status: "no CAD; 150 x 150 plate (CTS-HOT-R01 twin) centred on the ARM-INT hand-off (110, 470); its corner x 155-185, y 395-435 lies in the rack zone where no cradle sits (ICD-01 1.3, open item 01-6)"
+    status: "no CAD; the cell's one hotplate, soft bake + cure (ADR-0021); 150 x 150 plate (CUR-HOT-R01) centred on the ARM-INT hand-off (110, 470); its corner x 155-185, y 395-435 lies in the rack zone where no cradle sits (ICD-01 1.3, open item 01-6)"
     envelope: {min: [35, 395, 186.18], max: [185, 545, 306.18]}
 
   # ---------------- Feeder ----------------

@@ -44,12 +44,12 @@ ROWS = [
      "spin-chuck vacuum valves (ICD-07 V8, V11) hold vacuum when de-energised (not exhausting like V1) until 0 rpm; bowl + lid locked until 0 rpm (SF-04); 4 mm solid PC doors", 1, 3, "CTS-SPN, WET-BNC, ELC-IOB"),
     # ---- heat
     ("T-01", "heat", "hotplate thermal runaway (SSR fails shorted, PT100 open)", "fire, severe burn",
-     "control-path failure", 9, 4, 5, "SF-08 independent comparator + thermal cutoff per heater (DR-10)", 2, 1, "ELC-IOB, CTS-HOT, CUR-HOT"),
+     "control-path failure", 9, 4, 5, "SF-08 independent comparator + thermal cutoff per heater (DR-10)", 2, 1, "ELC-IOB, CUR-HOT"),
     ("T-02", "heat", "touching a hotplate (150-200 C) with doors open", "burn",
      "service right after a run", 6, 5, 6,
-     "SF-02 heaters off on door open; plate temperature always shown on SW-UI; ISO 7010 W017 labels; CUR-HOT-R04 cool-down", 3, 3, "CTS-HOT, CUR-HOT, SW-UI"),
+     "SF-02 heaters off on door open; plate temperature always shown on SW-UI; ISO 7010 W017 labels; CUR-HOT-R04 cool-down", 3, 3, "CUR-HOT, SW-UI"),
     ("T-03", "heat", "printed parts near a heater soften or ignite", "fire, part failure",
-     "PLA/PETG too close to a hot surface", 7, 3, 6, "DR-06 >= 30 mm or PEEK standoffs; CTS-HOT-R05 housing <= 50 C; SF-08", 1, 4, "CTS-HOT, CUR-HOT"),
+     "PLA/PETG too close to a hot surface", 7, 3, 6, "DR-06 >= 30 mm or PEEK standoffs; CUR-HOT-R08 housing <= 50 C; SF-08", 1, 4, "CUR-HOT"),
     ("T-04", "heat", "hot wafer picked by the arm", "end-effector damage, dropped wafer",
      "pick before cool-down", 3, 4, 4, "CUR-HOT-R04 <= 60 C before pick, recipe precondition", 2, 2, "CUR-HOT, SW-ORC"),
     # ---- chemicals
@@ -90,7 +90,7 @@ ROWS = [
      "combustible polycarbonate; the thin walls of two-wall sheet ignite and spread flame more easily than solid sheet", 8, 2, 8,
      "PC grades with a UL 94 rating at the actual wall thickness, two-wall included (FRM-ENC to confirm, UNVERIFIED); flutes sealed; no heater within 30 mm of a panel (DR-06); SF-13 drops all rails", 1, 2, "FRM-ENC"),
     ("F-04", "fire", "solvent reaches a hot surface", "ignition",
-     "spill or vapour on hotplate", 10, 2, 5, "cutoff >= 100 C below lowest AIT (calc 4; CUR-HOT-R01 cutoff 215 C, v1.2); SF-08", 1, 1, "CTS-HOT, CUR-HOT"),
+     "spill or vapour on hotplate", 10, 2, 5, "cutoff >= 100 C below lowest AIT (calc 4; CUR-HOT-R01 cutoff 215 C, v1.2); SF-08", 1, 1, "CUR-HOT"),
     ("F-05", "fire", "oxidiser contacts combustible (wipes, PLA)", "fire",
      "wipe used on Cr etch put in bin", 8, 3, 7, "R08 segregation; DR-05 no printed wetted parts; SOP: rinse oxidiser wipes", 1, 5, "WET-BNC"),
     # ---- electrical

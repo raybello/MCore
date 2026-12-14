@@ -50,13 +50,13 @@ By basis: ALLOWANCE $3,890.17, LISTING $3,579.68, PAGE $3,095.17
 | Arm | 1,500 | 2,500 | 1,813.89 | 1,813.89 | 1,813.89 |
 | Precision station | 1,600 | 3,200 | 3,714.50 | 3,714.50 | 3,714.50 |
 | Fine stage | 250 | 400 | 0.00 | 250.00 | 400.00 |
-| Coat + wet + cure | 900 | 1,600 | 0.00 | 900.00 | 1,600.00 |
+| Coat + wet + cure | 840 | 1,470 | 0.00 | 840.00 | 1,470.00 |
 | Feeders + up-camera | 350 | 700 | 0.00 | 350.00 | 700.00 |
 | Frame + enclosure | 900 | 1,600 | 0.00 | 900.00 | 1,600.00 |
 | Electronics | 1,000 | 1,800 | 8.00 | 1,000.00 | 1,800.00 |
 | Utilities | 363 | 891 | 0.00 | 363.00 | 891.00 |
 | Consumables (MVP program) | 1,200 | 2,500 | 4,273.81 | 4,273.81 | 4,273.81 |
 
-Projected one-cell BOM excl. consumables (SYS-022 basis): **$9,291 – $12,519** vs target $12,000 / stretch $9,000
+Projected one-cell BOM excl. consumables (SYS-022 basis): **$9,231 – $12,389** vs target $12,000 / stretch $9,000
 Projected program consumables: **$4,274 – $4,274** vs sec. 9 $1,200 – $2,500
-Projected total incl. consumables: **$13,565 – $16,793** vs sec. 9 $8,000 – $14,900
+Projected total incl. consumables: **$13,505 – $16,663** vs sec. 9 $8,000 – $14,900

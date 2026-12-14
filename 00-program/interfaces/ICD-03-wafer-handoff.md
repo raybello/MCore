@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Status | **DRAFT for M0** (PGM-REQ, MCORE-61). Owner signs at M0. |
-| Sides | Paddle: ARM-WEE (MCORE-34), motion: ARM-INT (MCORE-32). Seats: PRS-CHK, WIO-CAS, WIO-PAL, CTS-SPN, CTS-HOT, WET-BNC, CUR-HOT |
-| Satisfies | SYS-002, DR-03, DR-04; ARM-WEE-R01…R05; ARM-INT-R03, R04; PRS-CHK-R01, R03; WIO-CAS-R01, R03; WIO-PAL-R01, R03; CTS-SPN-R02; CTS-HOT-R01; WET-BNC-R03; CUR-HOT-R01, R04 |
+| Sides | Paddle: ARM-WEE (MCORE-34), motion: ARM-INT (MCORE-32). Seats: PRS-CHK, WIO-CAS, WIO-PAL, CTS-SPN, WET-BNC, CUR-HOT (one hotplate for soft bake and cure, ADR-0021) |
+| Satisfies | SYS-002, DR-03, DR-04; ARM-WEE-R01…R05; ARM-INT-R03, R04; PRS-CHK-R01, R03; WIO-CAS-R01, R03; WIO-PAL-R01, R03; CTS-SPN-R02; WET-BNC-R03; CUR-HOT-R01, R04 |
 | Calcs | `00-program/requirements/calcs/icd_calcs.py` section C5 |
 
 ## 3. Definition
@@ -70,9 +70,8 @@ margin under the tine.
 | Cassette slot | WIO-CAS | 4-inch PP cassette, 25 slots | slot (the paddle enters the slot) | cassette walls | as loaded (random) |
 | Prealigner chuck | WIO-PAL | Ø60 vacuum | spindle | edge sensor; rotates the flat to the reference | output: flat toward +Y in Fp at pick |
 | Spin coater chuck | CTS-SPN | Ø60 vacuum | spindle | paddle place accuracy | any (rotational) |
-| Bake hotplate | CTS-HOT | 3 proximity pins (0.1 mm gap) inside Ø80 | pins | 3 outer guide pins outside Ø100, TBD-CTS-HOT | keep the prealigned orientation |
 | Spin-etch chuck | WET-BNC | Ø60 PP/PTFE vacuum | spindle | paddle place accuracy | any |
-| Cure hotplate | CUR-HOT | as CTS-HOT | pins | as CTS-HOT | keep the prealigned orientation |
+| Hotplate (soft bake + cure, ADR-0021) | CUR-HOT | 3 proximity pins (0.1 mm gap) inside Ø80 (CUR-HOT-R01) | pins | 3 outer guide pins outside Ø100, TBD-CUR-HOT | keep the prealigned orientation |
 | PRS chuck | PRS-CHK | Ø80 vacuum | kinematic chuck on the fine stage | 4 fixed PEEK edge locators outside the paddle footprint (contact r 50.3, 45° lead-in), capture ±1.5 mm; the flat is not located | flat to deck **+Y** (paddle enters along deck +Y from the front, Fp = deck frame); owner decision 2026-12-13 (PR #15, PRS-CHK Q5) |
 
 The **orientation chain** runs as follows. The prealigner sets the flat angle to ±0.2° (WIO-PAL-R03). From
@@ -115,9 +114,8 @@ Heights are measured from the seat top surface (the wafer underside at rest), Z_
 | WIO cassette | slot pitch-limited, see §3.5 | +Y from the front (y = 0 side) or −X, TBD-WIO-CAS | the paddle enters between wafers |
 | WIO prealigner | 30 | TBD-WIO-PAL | |
 | CTS coater | 40 | TBD-CTS-SPN | over the bowl rim; lid open (CTS-SPN-R03) |
-| CTS hotplate | 30 | TBD-CTS-HOT | DR-06: the paddle dwells ≤ 10 s above 115 °C |
 | WET spin-etch | 40 | through the sub-enclosure opening (ICD-07 §7.4) | lid open, extraction confirmed |
-| CUR hotplate | 30 | TBD-CUR-HOT | pick only at ≤ 60 °C (CUR-HOT-R04) |
+| CUR hotplate | 30 | TBD-CUR-HOT | soft bake: place and pick at 115 °C, the paddle dwells ≤ 10 s over the plate (DR-06); cure: pick only at ≤ 60 °C (CUR-HOT-R04) |
 | PRS chuck | 15 | deck +Y, from the front between the bridge columns; coarse stage at mid-travel; **tool dock empty** during the hand-off (owner decision 2026-12-13 (PR #15, PRS-CHK Q5)) | under the objective: the wafer plane must be ≥ 2 + 0.55 + 5 mm below the objective front (PRS-OPT-R08). The load position of the coarse stage is TBD-PRS-CXY |
 
 All A values are proposals, set by the clearance of each station's tallest part. Final values come from
@@ -147,6 +145,7 @@ gives ≥ 6 mm of free height; and (b) thin the tine to ≤ 2.0 mm in the slot-e
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | One hotplate (owner decision 38, ADR-0021): §3.3 seat table: one hotplate seat (CUR-HOT, pins per CUR-HOT-R01), CTS-HOT row removed; §3.4 CTS hotplate row removed, CUR hotplate row covers the soft bake (place/pick at 115 °C, ≤ 10 s dwell) and the cure (pick ≤ 60 °C) | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §3.2 paddle neck ≤ H_w + 20.7 under the PRS dock bar (PRS-DCK, PR #28; [MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-13 | §3.2 root bar y ≤ −44 mm; §3.3 "≥ 8 mm proud" applies inside the paddle footprint; PRS row: edge locators, flat to deck +Y, insertion +Y, dock empty during hand-off; 03-2 closed (owner decisions on PR #15, Q1, Q2, Q5) | agent:claude-prs-chk (MCORE-25) |
 | 2026-12-13 | First full draft: wafer frame, paddle geometry, seat table, hand-off sequence | agent:claude-pgm-req (MCORE-61) |

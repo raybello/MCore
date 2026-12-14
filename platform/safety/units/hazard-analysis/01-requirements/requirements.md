@@ -36,7 +36,7 @@ SAF-HAZ produces requirements and checks for these units; it builds no hardware 
 | FW-IO (MCORE-53), FW-MOT (MCORE-52) | watchdog, enable-input response (FW-MOT-R05 ≤ 1 ms) | SF-01, SF-10 |
 | SW-ORC (MCORE-54), SW-UI (MCORE-57) | interlock preconditions, alarm display, safety-state logging | software layer of each safety function |
 | WET-BNC (MCORE-40), WET-EXH (MCORE-41) | chemistries, puddle volumes, bottle sizes, extraction flow, tray volume | R05, R08, R09, SYS-017 |
-| CTS-SPN (MCORE-38), CTS-HOT (MCORE-39), CUR-HOT (MCORE-42) | spin speeds, lid interlock, heater cutoffs, EBR solvent | R10, SF-04, SF-08 |
+| CTS-SPN (MCORE-38), CUR-HOT (MCORE-42; the one hotplate since ADR-0021, CTS-HOT MCORE-39 dropped) | spin speeds, lid interlock, heater cutoffs, EBR solvent | R10, SF-04, SF-08 |
 | ARM-INT (MCORE-32) | arm behaviour on power loss (brakes or not), speeds | SF-01, SF-02, FMEA motion rows |
 | PRC-RCP (MCORE-58) | final chemical list and per-wafer volumes | R02, R05 inventory |
 | PGM-RSK (MCORE-63) | files the compliance ADR | R04 |
