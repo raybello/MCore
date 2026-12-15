@@ -1,0 +1,23 @@
+H  hand-off check with a 100.5 mm wafer (SEMI M1 100 +- 0.5): seated wafers against the stops at y -0.305 mm (Fc), picked wafers ride on the paddle with that offset, placed wafers come centred from the prealigner; slots 1 and 5, DR-03 errors
+  slot 1 pick  nominal                      min   1.08 mm (carried wafer (picked) to stops 1) at hover y +0.0 z +2.0
+  slot 1 pick  dx -1.5 dy -1.5 yaw -2       min   1.31 mm (carried wafer (picked) to stops 1) at hover y +0.0 z +2.0
+  slot 1 pick  dx -1.5 dy +1.5 yaw -2       min   1.00 mm (carried wafer (picked) to stops 1) at hover y +0.0 z +2.0
+  slot 1 pick  dx +1.5 dy -1.5 yaw +2       min   1.31 mm (carried wafer (picked) to stops 1) at hover y +0.0 z +2.0
+  slot 1 pick  dx +1.5 dy +1.5 yaw +2       min   1.00 mm (carried wafer (picked) to stops 1) at hover y +0.0 z +2.0
+  slot 1 place nominal                      min   1.00 mm (carried wafer (to place) to buttons 1) at set down y -3.0 z +1.0
+  slot 1 place dx -1.5 dy -1.5 yaw -2       min   1.00 mm (carried wafer (to place) to buttons 1) at set down y -3.0 z +1.0
+  slot 1 place dx -1.5 dy +1.5 yaw -2       min   0.44 mm (carried wafer (to place) to stops 1) at set down y -3.0 z +1.0
+  slot 1 place dx +1.5 dy -1.5 yaw +2       min   1.00 mm (carried wafer (to place) to buttons 1) at set down y -3.0 z +1.0
+  slot 1 place dx +1.5 dy +1.5 yaw +2       min   0.43 mm (carried wafer (to place) to stops 1) at set down y -3.0 z +1.0
+  slot 5 pick  nominal                      min   1.08 mm (carried wafer (picked) to stops 5) at hover y +0.0 z +2.0
+  slot 5 pick  dx -1.5 dy -1.5 yaw -2       min   1.31 mm (carried wafer (picked) to stops 5) at hover y +0.0 z +2.0
+  slot 5 pick  dx -1.5 dy +1.5 yaw -2       min   1.00 mm (carried wafer (picked) to stops 5) at hover y +0.0 z +2.0
+  slot 5 pick  dx +1.5 dy -1.5 yaw +2       min   1.31 mm (carried wafer (picked) to stops 5) at hover y +0.0 z +2.0
+  slot 5 pick  dx +1.5 dy +1.5 yaw +2       min   1.00 mm (carried wafer (picked) to stops 5) at hover y +0.0 z +2.0
+  slot 5 place nominal                      min   1.00 mm (carried wafer (to place) to buttons 5) at set down y -3.0 z +1.0
+  slot 5 place dx -1.5 dy -1.5 yaw -2       min   1.00 mm (carried wafer (to place) to buttons 5) at set down y -3.0 z +1.0
+  slot 5 place dx -1.5 dy +1.5 yaw -2       min   0.44 mm (carried wafer (to place) to stops 5) at set down y -3.0 z +1.0
+  slot 5 place dx +1.5 dy -1.5 yaw +2       min   1.00 mm (carried wafer (to place) to buttons 5) at set down y -3.0 z +1.0
+  slot 5 place dx +1.5 dy +1.5 yaw +2       min   0.43 mm (carried wafer (to place) to stops 5) at set down y -3.0 z +1.0
+  exact (BRepExtrema) at the overall worst frame (slot 5 place dx +1.5 dy +1.5 yaw +2, set down y -3.0 z +1.0): 0.326 mm (carried wafer (to place) to stops 5); sampled 0.430
+  -> nominal minimum 1.00 mm; with the DR-03 errors 0.43 mm (WIO-CAS-R08: > 0 with errors, >= 1.0 nominal)

@@ -1,0 +1,40 @@
+WIO-PAL CAD: parts (Fu), material, volume, mass
+  WIO-PAL-M01 chuck                                                  6061     27.57 cm3    74.4 g  bbox [-30.0, -30.0, 150.0, 30.0, 30.0, 160.0]
+  WIO-PAL-C01 spindle shaft Ø10, 303, Ø3 bore                        303       4.00 cm3    32.0 g  bbox [-5.0, -5.0, 100.0, 5.0, 5.0, 156.0]
+  WIO-PAL-M02 spindle housing                                        6061     36.07 cm3    97.4 g  bbox [-20.0, -20.0, 112.0, 20.0, 20.0, 146.0]
+  WIO-PAL-M03 motor tower                                            6061     93.00 cm3   251.1 g  bbox [-33.0, -25.0, 17.0, 33.0, 25.0, 112.0]
+  WIO-PAL-C02 NEMA 17 40 mm stepper, double shaft (COTS, simplified) motor    71.52 cm3   257.5 g  bbox [-21.15, -21.15, 38.0, 21.15, 21.15, 104.0]
+  WIO-PAL-C03 bellows coupling 5-10 (COTS, simplified)               steel     4.40 cm3    34.3 g  bbox [-10.0, -10.0, 91.0, 10.0, 10.0, 105.0]
+  WIO-PAL-C04 MT6835 encoder PCB (ELC-MCB v4) (COTS, simplified)     FR4       1.51 cm3     2.8 g  bbox [-15.0, -15.0, 36.0, 15.0, 15.0, 40.0]
+  WIO-PAL-M05 sub-plate                                              6061     66.28 cm3   179.0 g  bbox [-40.0, -50.0, 9.0, 60.0, 40.0, 17.0]
+  WIO-PAL-M04 CCD block                                              6061      4.95 cm3    13.4 g  bbox [22.68, -43.66, 144.0, 49.33, -16.77, 158.0]
+  WIO-PAL-C05 TSL1401CL line sensor + IR-pass filter (COTS, simplified) FR4       0.04 cm3     0.1 g  bbox [30.89, -34.4, 157.0, 40.45, -25.46, 158.0]
+  WIO-PAL-M06 CCD stem                                               6061     18.29 cm3    49.4 g  bbox [29.85, -40.59, 17.0, 46.76, -23.69, 144.0]
+  WIO-PAL-M07 LED post                                               6061     13.12 cm3    35.4 g  bbox [43.26, -45.5, 17.0, 53.26, -35.5, 184.0]
+  WIO-PAL-P01 LED head, 850 nm LED + Ø0.5 pinhole                    PETG      2.02 cm3     1.2 g  bbox [38.4, -49.07, 172.0, 56.59, -30.63, 184.0]
+  total 1028 g (cap 1500 g, share of the WIO 5 kg zone budget)
+
+C  placement checks (bench frame)
+  unit spans bench x 215.0..315.0, y 70.0..160.0, top 184.0 above the deck
+  to the front inner face (y 30): 40.0 mm (WIO-PAL-M05 sub-plate); rule >= 30 (ICD-01 1.5)
+  right extent x 315.0 (WIO-PAL-M05 sub-plate): WIO zone x <= 330 (ICD-01 1.3)
+
+I  ICD-03 3.3: structure inside the paddle footprint (tines |x| 41.5-54.5 for y <= 31.4; root |x| <= 54.5, y <= -42.5), Fp
+  highest structure in the footprint: z -143.00 (Fp) = 143.00 mm under the seat (WIO-PAL-M05 sub-plate); rule >= 8
+
+H  hand-off check: ARM-WEE fork along the place and pick sequences (A 30, retreat 70), DR-03 errors
+  place nominal                      min   1.00 mm (carried wafer to WIO-PAL-M01 chuck) at set down y +0.0 z +1.0; WIO-CAS   5.0 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -6.0 z -3.0
+  place dx -1.5 dy -1.5 yaw -2       min   1.00 mm (carried wafer to WIO-PAL-M01 chuck) at set down y +0.0 z +1.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -69.0 z -3.0
+  place dx -1.5 dy +1.5 yaw -2       min   1.00 mm (carried wafer to WIO-PAL-M01 chuck) at set down y +0.0 z +1.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -69.0 z -3.0
+  place dx +1.5 dy -1.5 yaw +2       min   1.00 mm (carried wafer to WIO-PAL-M01 chuck) at set down y +0.0 z +1.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -18.0 z -3.0
+  place dx +1.5 dy +1.5 yaw +2       min   1.00 mm (carried wafer to WIO-PAL-M01 chuck) at set down y +0.0 z +1.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -21.0 z -3.0
+  pick  nominal                      min   2.00 mm (carried wafer to WIO-PAL-M01 chuck) at hover y +0.0 z +2.0; WIO-CAS   5.0 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -22.0 z -3.0
+  pick  dx -1.5 dy -1.5 yaw -2       min   2.00 mm (carried wafer to WIO-PAL-M01 chuck) at hover y +0.0 z +2.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -67.0 z -3.0
+  pick  dx -1.5 dy +1.5 yaw -2       min   2.00 mm (carried wafer to WIO-PAL-M01 chuck) at hover y +0.0 z +2.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -70.0 z -3.0
+  pick  dx +1.5 dy -1.5 yaw +2       min   2.00 mm (carried wafer to WIO-PAL-M01 chuck) at hover y +0.0 z +2.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -34.0 z -3.0
+  pick  dx +1.5 dy +1.5 yaw +2       min   2.00 mm (carried wafer to WIO-PAL-M01 chuck) at hover y +0.0 z +2.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -37.0 z -3.0
+  exact (BRepExtrema) at the overall worst frame (place dx +1.5 dy +1.5 yaw +2, set down y +0.0 z +1.0): 1.000 mm (carried wafer to WIO-PAL-M01 chuck); sampled 1.000
+  -> nominal minimum 1.00 mm, with DR-03 errors 1.00 mm (WIO-PAL-R07: > 0 with errors, >= 1.0 nominal)
+  -> nearest WIO-CAS part (carrier or its wafers) on any path: 4.84 mm
+
+wrote cad/WIO-PAL-*.step, cad/WIO-PAL_loaded.step, export/WIO-PAL.step, cad_report.json

@@ -3,7 +3,23 @@ name: Wafer prealigner
 plane: MCORE-37
 kind: hardware
 gate: M3
-stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+stage: build
+owner: agent:claude-wio
+depends_on:
+- ARM-WEE
+- ARM-INT
+- PRS-CHK
+- CUR-HOT
+- ELC-MCB
+- ELC-IOB
+- FW-MOT
+- FW-IO
+- WIO-CAS
+- SW-ORC
+- SW-VIS
+- PGM-REQ
+fab_routes:
+- mill-carvera
+- print-ad5m
+- jlcpcb
+- cots
