@@ -83,7 +83,7 @@ PROGRAM_EQUIP = {
 }
 # Priced lines bought with spares: per-cell qty (the rest = program spares). Source: the line's own note.
 PER_CELL_QTY = {"ENC-PCB": 2, "B-PCB": 2, "CXY-C02": 52, "CTS-C06": 1, "CTS-C09": 1, "CTS-C16": 1, "MFR-303": 2,
-                "WET-C06": 2, "WET-C09": 1}
+                "WET-C06": 2, "WET-C09": 1, "WET-C40": 1}
 # Master-BOM lines for program equipment that no unit BOM lists (ordered qty)
 PROGRAM_LL = [("LL-22", 5, "EA rev A enable adapter for the Rev A boards (M1 prototype)", NOT_BUYER),
               ("LL-02", 2, "2 spare PBC stages beyond one cell", NOT_BUYER)]
@@ -231,9 +231,9 @@ OVERRUNS = [
     ("WIO-PAL", 140.0, 192.0,
      "owner decision Q11 on PR #66 (2026-12-14, MCORE-206): accepted for rev 1; levers for the MV study: S6 into the ELC-IOB "
      "sensor budget as ARM-WEE S5 (-$18), 6061 from offcuts (-$25), MCB-C carried by ELC-MCB as its third board (moves $32)"),
-    ("WET-BNC", 900.0, 2087.0,
-     "owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 accepted for rev 1 (design $2,087 per cell after "
-     "the PM-review LEL fix); levers for the MV study: time-pressure dispense without the 5 liquid valves (-$295, after a "
+    ("WET-BNC", 900.0, 2102.0,
+     "owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 accepted for rev 1 (design $2,102 per cell after "
+     "the PM-review LEL fix and the two-part bowl); levers for the MV study: time-pressure dispense without the 5 liquid valves (-$295, after a "
      "+-10 % demo), share the CTS pot regulator (-$70), reed lid switch (-$50), offcut stock (-$60): about $1,610"),
 ]
 
@@ -250,7 +250,7 @@ CANDIDATES = [
      "76 bent brackets ($304 ASSUMPTION) -> standard 4040 corner brackets or printed; extrusion and deck plates on "
      "real quotes (ORD-013, ORD-017) instead of the single-piece DigiKey and retail-plate prices used here"),
     ("WET-BNC", 475.0,
-     "owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 per cell accepted for rev 1 (design $2,087 after the "
+     "owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 per cell accepted for rev 1 (design $2,102 after the "
      "LEL fix: bowl-flow switch, base plate); levers to this study: time-pressure dispense on the per-stream pot valves "
      "without the 5 liquid valves (-$295, accuracy demo first), share the CTS pot regulator (-$70), reed lid switch for "
      "the coded switch (-$50), offcut stock (-$60); estimate $475"),

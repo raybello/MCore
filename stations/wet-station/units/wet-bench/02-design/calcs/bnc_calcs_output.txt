@@ -106,8 +106,8 @@ H  Bowl exhaust flow and acetone LEL at the bowl stub, in every case the hardwar
   H8 ignition sources in the vapour spaces                                       none          motor, halls, tach sensor and lock valve in the drive pod at cell pressure (I); valves and drain valves pneumatic; only sealed 24 V sensors: lid switch IP67, level, reed, conductivity
 
 N  Restraint without holes and stability in the tray (PM Q2: IEC 61010-1 stability, spin reaction)
-  N1 mass and centre of gravity (lid closed, Fw)                              3.86 kg          CG (-13, 0, 94) mm
-  N2 tip angle of the free-standing unit about the nearest base-plate edge (no clamps)           36 deg      PASS  (limit >= 10) CG 91 mm over the plate, 66 mm from the nearest edge; IEC 61010-1 stability: no tip at 10 deg
+  N1 mass and centre of gravity (lid closed, Fw)                              3.88 kg          CG (-13, -1, 93) mm
+  N2 tip angle of the free-standing unit about the nearest base-plate edge (no clamps)           36 deg      PASS  (limit >= 10) CG 90 mm over the plate, 66 mm from the nearest edge; IEC 61010-1 stability: no tip at 10 deg
   N2b in the tray                                                          cannot tip          the base plate sits 1 mm inside the tray walls (60 high): any tilt is stopped by the wall after < 1 deg; the rim clamps hold it down
   N3 spin reaction at 3000 rpm (1.5 mm off-centre wafer + G6.3 rotor) vs base friction on the PP tray (mu 0.3)          7.0 x        PASS  (limit >= 3) 1.62 N vs 11.4 N, before the clamps
   N4 drive reaction torque at the ramp, taken by the tray walls through the base plate           80 N mm     1.0 N at an 80 mm lever: < 11.4 N friction
@@ -134,12 +134,12 @@ K  Electrical, power and compliance numbers (R17, R19)
   K4 sensors inside the vapour spaces                                               7          lid switch, bowl level, lock reed, 4 drain-valve position reeds: sealed IP67, 24 V, <= 25 mA (WET-EXH calc L basis); conductivity cell: passive electrodes, EZO excitation < 5 V AC
 
 L  Mass and cost (R18, AGENTS.md 4a)
-  L1 mass in the cell (made parts from CAD + bought parts ASSUMED, N1 + connector box)         4.01 kg       PASS  (limit <= 5) 
-  L2 BOM cost (bom.csv, listings and estimates)                                  2106 USD      allocation $900, MV target $600 (cost-allocations.md)
-  L3 BOM vs allocation                                                           2106 USD      FAIL  (limit <= 900) OVER: owner question (design.md 12, Q1)
+  L1 mass in the cell (made parts from CAD + bought parts ASSUMED, N1 + connector box)         4.03 kg       PASS  (limit <= 5) 
+  L2 BOM cost (bom.csv, listings and estimates)                                  2136 USD      allocation $900, MV target $600 (cost-allocations.md)
+  L3 BOM vs allocation                                                           2136 USD      FAIL  (limit <= 900) OVER: owner question (design.md 12, Q1)
   L4 cost group: dispense (valves, pilots, pots, regulator, bottles, lines)          660 USD      
   L4 cost group: reused CTS-SPN drive, spindle, lid actuator, chuck vacuum (same parts)          591 USD      
-  L4 cost group: new bowl/chuck/lid/pod, stock, fittings, harness                 453 USD      
+  L4 cost group: new bowl/chuck/lid/pod, stock, fittings, harness                 483 USD      
   L4 cost group: drain, segregation and rinse                                     402 USD      
 
 M  Cycle time for TV-1 (R21)

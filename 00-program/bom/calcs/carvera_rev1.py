@@ -29,6 +29,7 @@ Accuracy of the result: +-50 % per part; the queue total is for planning only.
 from __future__ import annotations
 
 import csv
+import math
 import sys
 from pathlib import Path
 
@@ -42,6 +43,10 @@ M_FINISH, M_FINISH_MIN = 0.40, 10.0      # M3
 M_SETUP = 20.0                           # M4, min per setup
 M_MARGIN = (3.0, 3.0, 1.5)               # M5
 PLASTICS = ("HDPE", "PP", "POM", "PEEK", "acrylic", "polycarbonate", "nylon")
+TUBE = {  # tube/pipe stock (OD, ID, length) in mm: removed volume = tube volume - part volume
+    "WET-W06": (160.0, 130.8, 75.0),     # PP-H pipe Ø160 SDR11 (14.6 wall) cut to 75 mm, WET-BNC Q7 option B
+    "WET-W06C": (50.0, 40.8, 46.0),      # PP-H pipe Ø50 SDR11 (4.6 wall) cut to 46 mm
+}
 NEARNET = 0.05                           # ASSUMPTION: near-net stock loses <= 5 % of the part volume (holes, skims)
 FILL_UPSTREAM = 0.35                     # ASSUMPTION: upstream fine-stage parts (FCStd, no STEP here) fill 35 % of bbox
 
@@ -91,7 +96,7 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "FRM-BAS-P05": 1, "WEE-M01": 3, "WEE-M02": 2, "WEE-P01": 1, "WEE-FIX": 1, "BAS-J01": 2, "BAS-J02": 1, "ENC-G01": 1,
     "CAS-M01": 1, "CAS-M02": 1, "CAS-M03": 2, "CAS-M04": 2, "CAS-M06": 2, "CAS-B01": 1, "CAS-B02": 1,
     "PAL-M01": 2, "PAL-M02": 2, "PAL-M03": 2, "PAL-M04": 1, "PAL-M05": 1, "PAL-M06": 1, "PAL-M07": 1,
-    "WET-W02": 2, "WET-R03": 2, "WET-R04": 1, "WET-R08": 1, "WET-R09": 1, "WET-W05": 2, "WET-W06": 3, "WET-W06B": 1,
+    "WET-W02": 2, "WET-R03": 2, "WET-R04": 1, "WET-R08": 1, "WET-R09": 1, "WET-W05": 2, "WET-W06": 3, "WET-W06F": 2, "WET-W06C": 1, "WET-W06B": 1,
     "WET-W07": 2, "WET-W08": 2, "WET-W09": 1, "WET-W10": 2, "WET-W11": 2, "WET-W20": 4, "WET-W22": 2,
 }
 # ---------------------------------------------------------------- queue priority (what each part unblocks)
@@ -125,7 +130,7 @@ PRIO = {
     "FST-BAS-M": 6, "FST-EEA-M": 6, "UP-BB-M": 6, "UP-EE-M": 6, "UP-MH-M": 6, "UP-MM-M": 6,
     "EXH-BLK": 7, "FRM-BAS-P05": 7,
     "BAS-J01": 0, "BAS-J02": 0, "ENC-G01": 0,
-    **{k: 8 for k in ("WET-W02", "WET-R03", "WET-R04", "WET-R08", "WET-R09", "WET-W05", "WET-W06", "WET-W06B",
+    **{k: 8 for k in ("WET-W02", "WET-R03", "WET-R04", "WET-R08", "WET-R09", "WET-W05", "WET-W06", "WET-W06F", "WET-W06C", "WET-W06B",
                       "WET-W07", "WET-W08", "WET-W09", "WET-W10", "WET-W11", "WET-W20", "WET-W22")},
 }
 OPTIONAL = {"CXY-M09", "CXY-M10"}        # PRS-CXY MGN add-on, only if the PBC call says no guide (MCORE-83)
@@ -244,7 +249,12 @@ def estimate(pid, mat, size, step, q=1):
         basis = f"bbox x {FILL_UPSTREAM} (no STEP)"
     if size[0] * size[1] * size[2] < 0.9 * bb[0] * bb[1] * bb[2]:
         bb = size                                       # STEP exported rotated (e.g. CUR-M03): use the BOM size
-    if pid in STOCK:
+    if pid in TUBE:
+        od, idd, ln = TUBE[pid]
+        stock = (od, od, ln)
+        removed = max(math.pi / 4 * (od ** 2 - idd ** 2) * ln - v, 0.0) / 1000.0
+        basis += ", tube stock"
+    elif pid in STOCK:
         stock = STOCK[pid]
         if not (step and step.exists()):
             v = stock[0] * stock[1] * stock[2] * 0.97

@@ -203,15 +203,17 @@ Survey counts: A 1, B 0, C 96 (PCBA components not listed).
 | 89 | P8 | WET-BNC | WET-R09 Tach / index disc (CTS-SPN M09, unchanged) | 1 | 6061-T6 | 53.0 x 53.0 x 3.0 | 2.2 / 6.2 | 1 | 0.76 | STEP |
 | 90 | P8 | WET-BNC | WET-W02 Drive plate: CTS-SPN M02 drawing (bearing-ho | 1 | 6061-T6 | 111.9 x 156.4 x 7.5 | 44.3 / 87.0 | 2 | 5.74 | STEP |
 | 91 | P8 | WET-BNC | WET-W05 Vacuum chuck Ø60 PP-H (CTS M05 outline: 2 ri | 1 | PP | 63.0 x 63.0 x 25.5 | 37.6 / 63.6 | 2 | 1.90 | STEP |
-| 92 | P8 | WET-BNC | WET-W06 Bowl PP-H Ø154/146, rim z 136, exhaust hood  | 1 | PP | 169.0 x 157.0 x 74.5 | 218.8 / 1757.9 | 3 | 35.18 | STEP |
+| 92 | P8 | WET-BNC | WET-W06 Bowl wall ring PP-H Ø154/146 from PP-H pipe  | 1 | PP | 160.0 x 160.0 x 75.0 | 119.4 / 380.8 | 3 | 8.40 | STEP, tube stock |
 | 93 | P8 | WET-BNC | WET-W06B Exhaust stub orifice ring PP Ø44/40 x 3 (set | 2 | PP | 6.0 x 46.6 x 45.1 | 0.7 / 11.9 | 1 | 1.00 | STEP, 2 per fixture |
-| 94 | P8 | WET-BNC | WET-W07 Lid PP-H (CTS M07 outline: top Ø152 x 4, ski | 1 | PP | 155.0 x 155.0 x 40.0 | 117.8 / 843.2 | 2 | 17.06 | STEP |
-| 95 | P8 | WET-BNC | WET-W08 Lid valve manifold block PP-H 90 x 70 x 18:  | 1 | PP | 93.0 x 73.0 x 19.5 | 113.4 / 19.0 | 2 | 1.26 | STEP |
-| 96 | P8 | WET-BNC | WET-W09 Lid cylinder riser PP 34 x 46 x 29 | 1 | PP | 53.1 x 54.4 x 14.2 | 15.9 / 25.0 | 1 | 0.85 | STEP |
-| 97 | P8 | WET-BNC | WET-W10 Drain manifold PP-H 70 x 20 x 30: inlet from | 1 | PP | 73.0 x 23.0 x 31.5 | 42.0 / 10.9 | 2 | 1.15 | STEP |
-| 98 | P8 | WET-BNC | WET-W11 Conductivity sump + cell body PP Ø30 x 32 (1 | 1 | PP | 33.0 x 33.0 x 33.5 | 22.6 / 13.9 | 2 | 1.19 | STEP |
-| 99 | P8 | WET-BNC | WET-W20 Drive pod HDPE in two shells (lower 173 x 80 | 1 | HDPE | 177.0 x 84.0 x 40.5 | 186.6 / 415.6 | 4 | 9.41 | STEP |
-| 100 | P8 | WET-BNC | WET-W22 Rim clamp, PP C-clamp over the back tray rim | 2 | PP | 19.0 x 11.0 x 56.1 | 3.4 / 8.3 | 2 | 1.56 | STEP, 2 per fixture |
+| 94 | P8 | WET-BNC | WET-W06C Bowl collar PP-H Ø50/42 x 43 from PP-H pipe  | 1 | PP | 50.0 x 50.0 x 46.0 | 24.9 / 5.3 | 1 | 0.57 | STEP, tube stock |
+| 95 | P8 | WET-BNC | WET-W06F Bowl floor disc PP-H Ø145.8 x 14: floor slop | 1 | PP | 148.8 x 148.8 x 15.5 | 92.3 / 250.9 | 2 | 5.55 | STEP |
+| 96 | P8 | WET-BNC | WET-W07 Lid PP-H (CTS M07 outline: top Ø152 x 4, ski | 1 | PP | 155.0 x 155.0 x 40.0 | 117.8 / 843.2 | 2 | 17.06 | STEP |
+| 97 | P8 | WET-BNC | WET-W08 Lid valve manifold block PP-H 90 x 70 x 18:  | 1 | PP | 93.0 x 73.0 x 19.5 | 113.4 / 19.0 | 2 | 1.26 | STEP |
+| 98 | P8 | WET-BNC | WET-W09 Lid cylinder riser PP 34 x 46 x 29 | 1 | PP | 53.1 x 54.4 x 14.2 | 15.9 / 25.0 | 1 | 0.85 | STEP |
+| 99 | P8 | WET-BNC | WET-W10 Drain manifold PP-H 70 x 20 x 30: inlet from | 1 | PP | 73.0 x 23.0 x 31.5 | 42.0 / 10.9 | 2 | 1.15 | STEP |
+| 100 | P8 | WET-BNC | WET-W11 Conductivity sump + cell body PP Ø30 x 32 (1 | 1 | PP | 33.0 x 33.0 x 33.5 | 22.6 / 13.9 | 2 | 1.19 | STEP |
+| 101 | P8 | WET-BNC | WET-W20 Drive pod HDPE in two shells (lower 173 x 80 | 1 | HDPE | 177.0 x 84.0 x 40.5 | 186.6 / 415.6 | 4 | 9.41 | STEP |
+| 102 | P8 | WET-BNC | WET-W22 Rim clamp, PP C-clamp over the back tray rim | 2 | PP | 19.0 x 11.0 x 56.1 | 3.4 / 8.3 | 2 | 1.56 | STEP, 2 per fixture |
 
 | Priority | Unblocks | Hours |
 |---|---|---|
@@ -223,8 +225,8 @@ Survey counts: A 1, B 0, C 96 (PCBA components not listed).
 | P5 | P5 Arm hand-offs: tool changer + 6 tool plates (ARM-ATC), teach pin (ARM-INT R04), station kinematic deck seats (PRS-MFR ICD-01) | 109.0 |
 | P6 | P6 Fine stage v1.0 metal parts (after the printed MVP works, PRS-FST-R08) | 20.8 |
 | P7 | P7 No control-system dependency (containment, covers) | 6.7 |
-| P8 | P8 Wet processor: dispense timing, drain segregation logic and latches, conductivity end-point, pod purge (WET-BNC, MCORE-40; its drive is the CTS-SPN drive proven in P4) | 89.6 |
-| | **Total (options excluded)** | **414.3** |
+| P8 | P8 Wet processor: dispense timing, drain segregation logic and latches, conductivity end-point, pod purge (WET-BNC, MCORE-40; its drive is the CTS-SPN drive proven in P4) | 69.0 |
+| | **Total (options excluded)** | **393.6** |
 
 Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
@@ -235,7 +237,7 @@ Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 | 6061 aluminium | 128 | 10571 | 28.54 |
 | HDPE | 19 | 1287 | 1.22 |
 | PEEK | 49 | 127 | 0.17 |
-| PP | 14 | 5998 | 5.46 |
+| PP | 16 | 6399 | 5.82 |
 
 ## C · Capacity against the gates
 
@@ -248,7 +250,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M1 | 2027-01-24 | 247.0 | 247.0 | 120 | 2027-02-23 | **late 30 d** (short 127 h) |
 | M2 | 2027-02-21 | 105.8 | 352.8 | 240 | 2027-03-18 | **late 25 d** (short 113 h) |
 | MV | 2027-03-07 | 0.0 | 352.8 | 300 | 2027-03-18 | **late 11 d** (short 53 h) |
-| M3 | 2027-03-21 | 199.1 | 551.9 | 360 | 2027-05-04 | **late 44 d** (short 192 h) |
+| M3 | 2027-03-21 | 178.4 | 531.2 | 360 | 2027-04-29 | **late 39 d** (short 171 h) |
 
 **A2. After the owner's route change of 2026-12-14 (build-stage bom-changes.csv: DCK-BAR, FST-BAS-M, MFR-108 on JLCPCB CNC, ORD-018)**
 
@@ -257,7 +259,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M1 | 2027-01-24 | 109.4 | 109.4 | 120 | 2027-01-21 | on time |
 | M2 | 2027-02-21 | 105.8 | 215.2 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.2 | 300 | 2027-02-15 | on time |
-| M3 | 2027-03-21 | 199.1 | 414.3 | 360 | 2027-04-02 | **late 12 d** (short 54 h) |
+| M3 | 2027-03-21 | 178.4 | 393.6 | 360 | 2027-03-29 | **late 8 d** (short 34 h) |
 
 **B. Split: the parts below go to JLCPCB CNC (route changed = already done; others = further parts the script would move)**
 
@@ -266,7 +268,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M1 | 2027-01-24 | 109.4 | 109.4 | 120 | 2027-01-21 | on time |
 | M2 | 2027-02-21 | 105.8 | 215.2 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.2 | 300 | 2027-02-15 | on time |
-| M3 | 2027-03-21 | 142.5 | 357.7 | 360 | 2027-03-19 | on time |
+| M3 | 2027-03-21 | 134.7 | 349.9 | 360 | 2027-03-18 | on time |
 
 | Part | Unit | Qty | Gate | Carvera hours saved | JLCPCB price ESTIMATE | Order by | Arrives (15 d) | CNY rule (order by 2027-01-15) |
 |---|---|---|---|---|---|---|---|---|
@@ -276,9 +278,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | MFR-108 (route changed) | PRS-MFR | 1 | M1 | 21.4 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
 | WET-R03 | WET-BNC | 1 | M3 | 10.6 | $120 | 2026-12-18 | 2027-01-02 (before M3) | met |
 | ARM-INT-P05 | ARM-INT | 1 | M3 | 10.2 | $45 | 2026-12-18 | 2027-01-02 (before M3) | met |
-| WEE-FIX | ARM-WEE | 1 | M3 | 7.2 | $45 | 2026-12-18 | 2027-01-02 (before M3) | met |
-| WET-W02 | WET-BNC | 1 | M3 | 5.7 | $45 | 2026-12-18 | 2027-01-02 (before M3) | met |
-| **Total** | | | | **194.2** | **$735** | | | |
+| **Total** | | | | **181.3** | **$645** | | | |
 
-Carvera hours left: 357.7 of 551.9.
+Carvera hours left: 349.9 of 531.2.
 

@@ -150,7 +150,7 @@ The processor in the cell (`tools/assemble_cell.py`):
 | W21 base plate + W22 clamps | HDPE 6.35 plate (tray inner outline − 1 mm, cut-out round the WET-EXH pedestal) carrying the pod, bowl standoffs, cylinder riser and sump; located by the tray walls and 2 PP wedges; **2 PP C-clamps over the back tray rim** (the only side with room: 4.8 mm to the sub-enclosure wall), thumb screw from inside: **no hole in the tray** [N] | SendCutSend + Carvera |
 | W20 drive pod | HDPE, stadium R 40 round the spindle and R 25.7 round the motor, z 9.35–80 on the base plate, round turret over the motor to z 160 (PE pipe DN50); O-ring on the housing, PTFE lip seal on the shaft passage; inner volume 0.73 L [CAD] | Carvera (2 shells) + COTS |
 | W05 chuck | PP-H Ø60 (CTS M05 outline, grooves inside r 26), seat z 150, skirt labyrinth over the bowl collar, PEEK inserts from below | Carvera |
-| W06 bowl | PP-H Ø154/146, floor z 85–91 sloped to the drain at (−30, 58), rim z 136, collar to z 130, **−X hood to z 150 with a Ø50 stub** into the WET-EXH plenum port (slip fit, suction side); Ø44 bore with an R6 bellmouth flush with the inner wall; W06b trim ring only if commissioning reads > 30 m³/h | Carvera (3 setups; Q7 options) |
+| W06 / W06F / W06C bowl (Q7 option B) | PP-H, OD 154 (≤ 157): **W06 wall ring** from PP-H pipe Ø160 × 14.6 (rim z 136, −X hood to z 150, Ø50 stub with an R6 bellmouth flush with the wall, inner lip r 62–73 at z 81–85 notched at the drain); **W06F floor disc** Ø145.8 × 14 from plate (floor sloped 2° to the drain at (−28, 54), drain boss, 3 leg bosses at r 50) sitting on the lip with a **radial FFKM O-ring** and 6 × M4 A4 screws from below (dry side); **W06C collar** Ø50/42 from PP-H pipe seated 4 mm in the disc on an FFKM O-ring. DI leak test of both joints before the first chemistry (build plan) | Carvera (≈ 14.5 h) |
 | W07 lid + W08 block | CTS M07 outline with the skirt reduced to **Ø138/132** (4.0 mm radial gap to the bowl wall, CTS 2.0; z 127.5, 8.5 mm overlap) with 6 nozzle bosses: OX, IOD, ACE, IPA at r 6, DI fan at r 25, N₂/air knife; PP manifold block on top carrying **5 air-operated PTFE valves** whose outlets feed the nozzle bores | Carvera + COTS |
 | Lid actuator and lock | CTS twin-rod cylinder family in the **65 mm** stroke (CTS uses 55; lid down when de-energised) on a PP riser 10 mm lower; **lock pin Ø10 spring-extended** into the lid arm plate (air retracts it, valve under the deck); coded IP67 lid switch on the cylinder's outboard face | COTS |
 | Drain | PTFE convoluted coupling → W10 PP manifold → **4 NC air-operated PTFE valves** (OX, IOD, SOL, AQ) with reed position switches, mounted horizontally (outlets at z 53) → 4 PFA **1/4 in** lines falling ≥ 3° round the pod's +x side to the **WET-EXH bulkhead pedestal**, a 20 × 32 mm strip of the deck pass-through left free by the motor turret (Fw x −25…−5, y −127…−95, top 30 mm above the tray floor) | Carvera + COTS |
@@ -160,7 +160,7 @@ The processor in the cell (`tools/assemble_cell.py`):
 | Pneumatics under the deck | 11 pilot 3/2 valves (5 dispense, 4 drain, knife, lock), 4 per-stream pot valves (3/2 exhausting), regulator 0.30 bar(g) + S9, V11 chuck vacuum (holds on de-energise), lid 5/2, 3 shuttle valves | COTS |
 | Conduit and connector box | PP Ø26 conduit pod → arm-side wall at (285, 795, deck + 80) carries the harness and pilot tubes in cell air; connector box on the deck x 288–345, harness grommet at (340, 797) | COTS |
 
-Mass **4.01 kg** ≤ 5 kg [L1] (made parts from the CAD plus bought parts per part, N1). Exports: `cad/export/WET-BNC.step` + `.glb` (lid closed); `cad/WET-BNC_lid-open.step`.
+Mass **4.03 kg** ≤ 5 kg [L1] (made parts from the CAD plus bought parts per part, N1). Exports: `cad/export/WET-BNC.step` + `.glb` (lid closed); `cad/WET-BNC_lid-open.step`.
 The CAD has no interference above 1 mm³ (11 intended overlaps: tube ends in their ports and the fits inherited from
 the CTS STEPs) [CAD].
 
@@ -174,16 +174,16 @@ the CTS STEPs) [CAD].
 ### 4.1 Carvera-milled parts (AGENTS.md 3b)
 | Part | Stock | Setups | Critical tolerance vs Carvera | Machine time (carvera_rev1.py) |
 |---|---|---|---|---|
-| W06 bowl | PP-H 170 × 160 × 75 | 3 (dowels) | floor slope and Ø146 bore ±0.1: met; **wall pockets 60 deep > 4 × 1/8 in**: long-reach 1/8 in tool (LOC ≥ 25) from both sides | **35.2 h** (the queue driver, Q7) |
+| W06 ring / W06F disc / W06C collar | PP-H pipe Ø160 × 14.6 × 75 / plate 15 mm / pipe Ø50 offcut | 3 / 2 / 1 | Ø146 bore and O-ring seat ±0.1: met; ring walls 37 mm per side from both ends with a long-reach 1/8 in end mill | **8.4 + 5.6 + 0.6 = 14.5 h** (was 35.2 h from a block) |
 | W07 lid | PP-H 160 × 160 × 40 | 2 | skirt Ø142/136 ±0.2: met | 17.0 h |
 | W20 pod (2 shells) | HDPE 180 × 85 × 45 × 2 | 4 | O-ring groove ±0.05: met; 36 deep pockets > 4 × D: long-reach tool | 9.3 h |
 | W02 drive plate, R03, R04, R08, R09 | 6061 (CTS drawings) | 1–2 | H7 bearing bores of R03 by helical interpolation as CTS (hand reamer fallback) | 5.7 + 10.6 + 0.8 + 1.1 + 0.8 h |
 | W05 chuck, W08, W09, W10, W11, W06b | PP-H | 1–2 | chuck seat skimmed on the assembled spindle | 1.9 + 1.3 + 0.8 + 1.2 + 1.2 + 1.0 h |
 
-**Total 87.8 h**, queue class **P8** (wet processor tests: dispense timing, drain logic, end-point, pod purge; after
-P4 proves the shared drive). With it the M3 Carvera load is late by 11 days in the base plan (`carvera-rev1.md`).
-Lever (Q7): turn the bowl from PP-H tube Ø160 × 7 (~6 h instead of 35 h). Not on the Carvera: J01 shaft (316, turned:
-JLCPCB, as CTS), S02 belt guard (bent sheet: SendCutSend, as CTS). Materials are all on the owner's Carvera list
+**Total 69.0 h** (queue class **P8**: wet processor tests, after P4 proves the shared drive). With it the M3 Carvera batch
+finishes 8 days late in the base plan (`carvera-rev1.md`); the JLCPCB split that recovers it is an owner purchase the PM
+is raising (not in any order here). Not on the Carvera: J01 shaft (316, turned: JLCPCB, as CTS), S02 belt guard
+(bent sheet: SendCutSend, as CTS), W21 base plate (SendCutSend). Materials are all on the owner's Carvera list
 (aluminium, PP, HDPE; no fiberglass). The tool set (5 tools) covers it: 1/8 in flat for roughing and pockets,
 1/8 in ball for the floor slope and fillets, 1/16 in flat for the 0.8 mm vacuum and port details, plus a
 long-reach 1/8 in flat for the bowl and pod walls — if the long-reach tool is not one of the five, it is the one to add.
@@ -247,7 +247,7 @@ index → lid up. **7.6 min** per wafer [M2] (R21 ≤ 12).
 | WET-BNC-R15 containment | 286 ml (bottle + lines + puddle) is 19.8 mm deep (the base plate displaces 231 ml) in the WET-EXH floor tray [J1]; pod walls and glands sealed above the 60 mm rim [J2]; tray-floor bulkheads raised (Q3) [J3]; bowl level trip [J4] | I, T |
 | WET-BNC-R16 rotating parts | wafer SF 212, chuck SF 873 [G1, G2]; hold-down 16.8× [G3]; fragment 0.15 J vs 1.0 J (7×) [G5, G6]; belt guard S02 | A, T |
 | WET-BNC-R17 compliance | §8 | A, I |
-| WET-BNC-R18 envelope, mount, mass | [A1–A4]; W21 base plate in the floor tray, located by the tray walls and 2 PP wedges, 2 PP C-clamps over the back rim, no hole in the tray (Q2 approved); free-standing tip angle 36° (≥ 10°), spin reaction 7× under friction [N]; 4.01 kg ≤ 5 [L1] | I, D |
+| WET-BNC-R18 envelope, mount, mass | [A1–A4]; W21 base plate in the floor tray, located by the tray walls and 2 PP wedges, 2 PP C-clamps over the back rim, no hole in the tray (Q2 approved); free-standing tip angle 36° (≥ 10°), spin reaction 7× under friction [N]; 4.03 kg ≤ 5 [L1] | I, D |
 | WET-BNC-R19 utilities | 17 valve coils under the deck (§4.2) + S9; 30 W peak on the 24 V motion rail [K2] | T |
 | WET-BNC-R20 rinse water | polishing cartridge ≥ 5 MΩ·cm at the nozzle (air-equilibrated water is 1.25, only 4 % above the trip) [F2, F3]; PT1000 compensation [F5] | T |
 | WET-BNC-R21 cycle time | 7.6 min [M2] | D |
@@ -307,7 +307,7 @@ evaporation fraction (H4), BLD-305S low-speed behaviour (B4).
 * Fork to the rim 5.2 mm in the point model (8.0 exact, rule 3) [ARM].
 * Motor turret 3.7 mm to the tray side wall, 6.2 mm to the front wall [A11]; pedestal strip only 20 × 32 mm.
 * IPA dispense 3σ ±8.9 % (rule ±10 %): IPA viscosity changes 2 %/°C [D2].
-* Bowl: 35 h on the Carvera (Q7).
+* Bowl: two sealed joints in the wetted bowl (Q7 option B): DI leak test before the first chemistry.
 
 ## 10. Risks and open items for 04-build
 * OI-1 air-operated PTFE valves: confirm response (40 ms assumed) and dead volume on the chosen listing; gravimetric
@@ -315,11 +315,13 @@ evaporation fraction (H4), BLD-305S low-speed behaviour (B4).
 * OI-2 BLD-305S below 100 rpm motor speed (puddle agitation), as CTS OI-1; fallback static puddle.
 * OI-3 PP–KI/I₂ coupon test (30 days) and PP–CAN.
 * OI-4 rinse decay measured with the cell (mixing volume 3 ml assumed).
-* OI-5 deep-pocket milling of the bowl and pod (long-reach tool) or the tube-stock lever.
+* OI-5 bowl ring and pod walls need a long-reach 1/8 in end mill (37 mm per side).
+* OI-6 verification plan (05): PID meter check of the acetone worst case at the bowl stub at M3 (PM round 2), S-BX
+  trip at 24 m³/h, rpm trip at 120 rpm, dispense limiter, DI inlet check, bowl-joint leak test record.
 
 ## 11. Cost against the allocation (AGENTS.md 4a)
-**BOM $2,106 vs allocation $900 (`00-program/bom/cost-allocations.md`); cell cost after spares $2,087.** The PM-review
-fixes added $72: S-BX switch $55, W21 base plate $25, 1/4 in drain tubing −$8. **Owner decision Q1 (2026-12-15,
+**BOM $2,136 vs allocation $900 (`00-program/bom/cost-allocations.md`); cell cost after spares $2,102.** The PM-review
+fixes added $87: S-BX switch $55, W21 base plate $25, 1/4 in drain tubing −$8, FFKM O-rings for the two-part bowl $15. **Owner decision Q1 (2026-12-15,
 [MCORE-210](https://plane.raybello.com/voltpak/browse/MCORE-210/)): about $2,000 per cell is accepted for rev 1**; the
 levers below go to the MV cost-down study (cost-allocations.md, MV and overrun tables).
 
@@ -338,24 +340,25 @@ MV levers:
 * reed lid switch instead of the coded switch: −$50;
 * offcut stock: −$60.
 
-Together these bring the cell to about $1,610.
+Together these bring the cell to about $1,625.
 
 ## 12. Questions and decisions
 
-PM review round 1, 2026-12-15 (PR #67), and the owner decision on Q1.
+PM review rounds 1 and 2, 2026-12-15 (PR #67), and the owner decision on Q1. Round 2 also accepted the restraint, the
+4.0 mm lid gap and the DI cartridge. The 03-review gate is signed `raybello` under the owner delegation, as on PR #66.
 
 | # | Question | Decision | Applied in |
 |---|---|---|---|
-| Q1 | Cost $2,087 per cell vs the $900 allocation | **Owner: about $2,000 accepted for rev 1**; the levers go to the MV study ([MCORE-210](https://plane.raybello.com/voltpak/browse/MCORE-210/)) | §11, cost-allocations.md |
+| Q1 | Cost $2,102 per cell vs the $900 allocation | **Owner: about $2,000 accepted for rev 1**; the levers go to the MV study ([MCORE-210](https://plane.raybello.com/voltpak/browse/MCORE-210/)) | §11, cost-allocations.md |
 | Q2 | No deck bolts: the unit stands in the WET-EXH floor tray | **Approved**, with a no-hole restraint and a stability check. Done: base plate, 2 wedges and 2 C-clamps over the back rim; tip angle 36°; spin reaction 7× under friction [N] | §4, calcs N, CAD W21/W22 |
 | Q3 | Lines through the tray floor; aqueous route past the plenum | **Approved**: pedestal + plenum notch through the WET-EXH intake. The pedestal fits only a 20 × 32 mm strip beside the motor turret, so the drain lines are 1/4 in | §4, §6, intake MCORE-212 |
 | Q4 | Round PP supply bottles | **Approved** | intake MCORE-212 |
 | Q5 | One 3/2 exhausting pot valve per stream | **Approved** | intake MCORE-213 |
 | Q6 | A = 25, 65 mm lid stroke, heading 166°, 143 mm straight entry, 60 mm retreat, lift 25 | **Approved**; joint margin 10.8° accepted as thin, measure it at the first teach | §3, intake MCORE-213 |
-| Q7 | Which machine makes the bowl (no lathe on record) | Options below; recommendation B | §12.1 |
+| Q7 | Which machine makes the bowl (no lathe on record) | **PM: option B** (two Carvera parts with an FFKM O-ring joint) with a DI leak test of the joint before the first chemistry. Detailed with the joint inside the Ø157 limit: wall ring + floor disc + collar, 14.5 h (§12.1) | §4, BOM, build plan |
 | Q8 | Air-operated valves with 24 V pilots outside the vapour space | **Approved**; R02 reworded | requirements.md |
 | Q9 | R05 end-point | **Approved**: timed ±5 % for rev 1 | — |
-| Q10 | Acetone above the LEL at the bowl stub during spin-off | **Not accepted.** Fixed in hardware, worst case now **22.5 % LEL** [H4]: S-BX bowl-flow proof ≥ 24 m³/h, solvent rpm cap 100 (trip 120), dispense limiter 4.5 s, 4 mm skirt annulus and bellmouth stub, IPA chase in the recipe | §4, §4.2, §9, calcs H |
+| Q10 | Acetone above the LEL at the bowl stub during spin-off | **Not accepted in round 1; the fix is accepted in round 2.** The 1.11× margin is accepted as thin, with the PID check at M3 in the verification plan. Fixed in hardware, worst case **22.5 % LEL** [H4]: S-BX bowl-flow proof ≥ 24 m³/h, solvent rpm cap 100 (trip 120), dispense limiter 4.5 s, 4 mm skirt annulus and bellmouth stub, IPA chase in the recipe | §4, §4.2, §9, calcs H |
 | Q11 | PP only on the solvent path | **Approved**; noted in R03 | requirements.md |
 
 ### 12.1 Q7: how the bowl is made (no lathe on record)
@@ -365,8 +368,9 @@ The owner has the Carvera Air and no lathe, so "turned from tube" is not an opti
 | Option | Machine | Hours | Cost | Notes |
 |---|---|---|---|---|
 | **A. One piece from a PP-H block 170 × 160 × 75** (current BOM) | Carvera Air | **35.2 h** | stock in WET-STK (≈ $60 of the $130) | 1,758 cm³ removed; wall pockets 45–60 deep need a long-reach 1/8 in end mill from both sides. With it, the M3 Carvera batch finishes 12 days late unless the script's JLCPCB split of 5 aluminium parts (+$375) is taken |
-| **B. Two parts from PP-H plate**: a lower part from 35 mm plate (floor, collar, first 19 mm of wall, drain boss) and an upper ring from 40 mm plate (wall, hood, stub), cut by trepanning (contour kerfs, not pocketing); joined with an FFKM O-ring in a groove and 6 × M4 A4 screws in an outside flange at z 110 | Carvera Air | **≈ 12 h** (lower part ≈ 8 h: 363 cm³; ring ≈ 4 h: 151 cm³) | ≈ $45 plate + $15 FFKM O-ring | **Recommended.** Saves ≈ 23 h of the 54 h M3 shortfall; the rest still needs part of the script's JLCPCB split (WET-R03 + WEE-M01: 33.5 h, ≈ $240), an owner purchase. Adds one sealed joint in the wetted wall: leak-test it with DI before the first chemistry; the joint is above the drain and below the rim, and the floor tray catches any weep |
+| **B. Two Carvera parts with an FFKM O-ring joint (PM decision)**: the W06 wall ring from PP-H pipe Ø160 × 14.6 with an inner lip; the W06F floor disc from 15 mm plate sits on the lip with a radial FFKM O-ring and 6 × M4 A4 screws from below (dry side); the W06C collar from PP-H pipe on its own O-ring. **Corrected from round 1**, where an outside screw flange would have broken the Ø157 limit | Carvera Air | **14.5 h** (`carvera_rev1.py`: ring 8.4 + disc 5.6 + collar 0.6) | ≈ $30 pipe and plate + $15 FFKM O-rings | Saves 20.7 h of the M3 shortfall (54 → 34 h). Two sealed joints in the wetted bowl: DI leak test before the first chemistry; the floor tray catches any weep |
 | C. Outside CNC in PP (Xometry/Protolabs class) | outside shop | 0 Carvera h | ≈ $180–300 (ASSUMPTION, needs a quote), 10–15 d | Not on `fab-routes.yaml`: an owner purchase plus a PGM-REQ route entry |
 | D. Buy a mini lathe | — | — | ≈ $600–900 | Not recommended: one part |
 
-Recommendation: **B**, decided by the PM (no purchase for the bowl itself). C only if the owner prefers to buy it.
+**Decision: B** (PM, round 2). The JLCPCB parts that recover the rest of the M3 shortfall are an owner purchase the PM
+is raising; they are not in any WET-BNC order.

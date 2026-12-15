@@ -95,10 +95,15 @@ RPM_SOLVENT_FW = 100.0        # firmware rpm limit whenever solvent can be in th
 RPM_SOLVENT_HW = 120.0        # hardware overspeed trip on the spindle tach in the same condition (drops the driver enable)
 DISPENSE_LIMIT_S = 4.5        # hardware monostable: longest solvent pilot + pot pulse (acetone 0.95 ml/s -> <= 4.3 ml)
 ROOM_T_MAX_C = 30.0           # LEL calcs at a 30 C room (vapour pressure basis)
-DRAIN_XY = (-30.0, 58.0)      # bowl floor low point (back-left quadrant, outside the drive pod R 40)
-LEG_ANGS = (60.0, 180.0, 300.0)   # bowl standoffs at r 60 on the tray floor, clear of the pod belt bridge
+DRAIN_XY = (-28.0, 54.0)      # bowl floor low point (back-left quadrant, outside the drive pod R 40, boss inside the
+                              # floor disc r <= 70 so it belongs to W06F, PM decision Q7 option B)
+LEG_ANGS = (70.0, 180.0, 300.0)   # bowl standoffs on the base plate, clear of the pod belt bridge
+LEG_R = 50.0                  # standoff radius: inside the W06 ring lip (r 62-73)
 SUMP_XY = (-62.0, 25.0)       # conductivity sump on the AQ drain line
 DRAIN_D = 10.0
+BOWL_SPLIT = dict(disc_d=145.8, lip_r=(62.0, 73.0), lip_z=(81.0, 85.0), screws=6, oring="FFKM 2.0 cord, radial on the disc edge")
+                              # Q7 option B (PM decision 2026-12-15): W06 wall ring (lip, wall, hood, stub) from PP-H pipe Ø160 x 14.6
+                              # + W06F floor disc (floor, collar, drain boss, leg bosses) from 10 mm PP-H plate; OD stays 154
 LEVEL_SENSOR_Z = BOWL_FLOOR_Z[1] + 2.5    # bowl high-level optical sensor tip (stops dispense, calcs J4)
 
 # ---------------------------------------------------------------- lid nozzles and valve block (new, on the CTS lid outline)

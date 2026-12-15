@@ -256,21 +256,53 @@
    "volume_mm3": 3423.2,
    "mass_g": 3.1
   },
-  "W06 bowl": {
+  "W06 bowl wall ring (PP-H, from pipe)": {
    "material": "PP",
    "bbox": [
     166.0,
     154.0,
-    73.0
+    69.0
    ],
    "xmin": -89.0,
    "xmax": 77.0,
    "ymin": -77.0,
    "ymax": 77.0,
-   "zmin": 77.0,
+   "zmin": 81.0,
    "zmax": 150.0,
-   "volume_mm3": 218807.6,
-   "mass_g": 198.0
+   "volume_mm3": 119356.6,
+   "mass_g": 108.0
+  },
+  "W06F bowl floor disc (PP-H plate, radial FFKM O-ring)": {
+   "material": "PP",
+   "bbox": [
+    145.8,
+    145.8,
+    14.0
+   ],
+   "xmin": -72.9,
+   "xmax": 72.9,
+   "ymin": -72.9,
+   "ymax": 72.9,
+   "zmin": 77.0,
+   "zmax": 91.0,
+   "volume_mm3": 92269.9,
+   "mass_g": 83.5
+  },
+  "W06C bowl collar (PP-H pipe \u00d850, FFKM O-ring at the base)": {
+   "material": "PP",
+   "bbox": [
+    50.0,
+    50.0,
+    43.0
+   ],
+   "xmin": -25.0,
+   "xmax": 25.0,
+   "ymin": -25.0,
+   "ymax": 25.0,
+   "zmin": 87.0,
+   "zmax": 130.0,
+   "volume_mm3": 24856.3,
+   "mass_g": 22.5
   },
   "W06b stub orifice ring (PP)": {
    "material": "PP",
@@ -327,10 +359,10 @@
     10.0,
     71.65
    ],
-   "xmin": 25.0,
-   "xmax": 35.0,
-   "ymin": 46.96,
-   "ymax": 56.96,
+   "xmin": 12.1,
+   "xmax": 22.1,
+   "ymin": 41.98,
+   "ymax": 51.98,
    "zmin": 9.35,
    "zmax": 81.0,
    "volume_mm3": 5627.4,
@@ -343,8 +375,8 @@
     10.0,
     71.65
    ],
-   "xmin": -65.0,
-   "xmax": -55.0,
+   "xmin": -55.0,
+   "xmax": -45.0,
    "ymin": -5.0,
    "ymax": 5.0,
    "zmin": 9.35,
@@ -359,10 +391,10 @@
     10.0,
     71.65
    ],
-   "xmin": 25.0,
-   "xmax": 35.0,
-   "ymin": -56.96,
-   "ymax": -46.96,
+   "xmin": 20.0,
+   "xmax": 30.0,
+   "ymin": -48.3,
+   "ymax": -38.3,
    "zmin": 9.35,
    "zmax": 81.0,
    "volume_mm3": 5627.4,
@@ -371,17 +403,17 @@
   "C21 purge and harness conduit PP \u00d826 (COTS, simplified)": {
    "material": null,
    "bbox": [
-    77.37,
-    107.35,
-    40.0
+    78.16,
+    103.19,
+    65.86
    ],
-   "xmin": 17.26,
-   "xmax": 94.62,
-   "ymin": 10.38,
-   "ymax": 117.73,
-   "zmin": 53.0,
-   "zmax": 93.0,
-   "volume_mm3": 63252.3,
+   "xmin": 17.5,
+   "xmax": 95.66,
+   "ymin": 14.43,
+   "ymax": 117.62,
+   "zmin": 27.0,
+   "zmax": 92.86,
+   "volume_mm3": 72391.8,
    "mass_g": null
   },
   "C22 station connector box, cell side (COTS, simplified)": {
@@ -567,10 +599,10 @@
     20.0,
     30.0
    ],
-   "xmin": -65.0,
-   "xmax": 5.0,
-   "ymin": 48.0,
-   "ymax": 68.0,
+   "xmin": -63.0,
+   "xmax": 7.0,
+   "ymin": 44.0,
+   "ymax": 64.0,
    "zmin": 45.0,
    "zmax": 75.0,
    "volume_mm3": 42000.0,
@@ -583,10 +615,10 @@
     12.0,
     2.0
    ],
-   "xmin": -36.0,
-   "xmax": -24.0,
-   "ymin": 52.0,
-   "ymax": 64.0,
+   "xmin": -34.0,
+   "xmax": -22.0,
+   "ymin": 48.0,
+   "ymax": 60.0,
    "zmin": 75.0,
    "zmax": 77.0,
    "volume_mm3": 226.2,
@@ -599,10 +631,10 @@
     24.0,
     22.0
    ],
-   "xmin": -63.0,
-   "xmax": -49.0,
-   "ymin": 68.0,
-   "ymax": 92.0,
+   "xmin": -61.0,
+   "xmax": -47.0,
+   "ymin": 64.0,
+   "ymax": 88.0,
    "zmin": 45.0,
    "zmax": 67.0,
    "volume_mm3": 5451.4,
@@ -615,10 +647,10 @@
     24.0,
     22.0
    ],
-   "xmin": -45.67,
-   "xmax": -31.67,
-   "ymin": 68.0,
-   "ymax": 92.0,
+   "xmin": -43.67,
+   "xmax": -29.67,
+   "ymin": 64.0,
+   "ymax": 88.0,
    "zmin": 45.0,
    "zmax": 67.0,
    "volume_mm3": 5451.4,
@@ -631,10 +663,10 @@
     24.0,
     22.0
    ],
-   "xmin": -28.33,
-   "xmax": -14.33,
-   "ymin": 68.0,
-   "ymax": 92.0,
+   "xmin": -26.33,
+   "xmax": -12.33,
+   "ymin": 64.0,
+   "ymax": 88.0,
    "zmin": 45.0,
    "zmax": 67.0,
    "volume_mm3": 5451.4,
@@ -647,10 +679,10 @@
     24.0,
     22.0
    ],
-   "xmin": -11.0,
-   "xmax": 3.0,
-   "ymin": 68.0,
-   "ymax": 92.0,
+   "xmin": -9.0,
+   "xmax": 5.0,
+   "ymin": 64.0,
+   "ymax": 88.0,
    "zmin": 45.0,
    "zmax": 67.0,
    "volume_mm3": 5451.4,
@@ -679,10 +711,10 @@
     10.0,
     22.0
    ],
-   "xmin": -60.0,
-   "xmax": -50.0,
-   "ymin": 35.0,
-   "ymax": 45.0,
+   "xmin": -50.0,
+   "xmax": -40.0,
+   "ymin": 25.0,
+   "ymax": 35.0,
    "zmin": 63.0,
    "zmax": 85.0,
    "volume_mm3": 1727.9,
@@ -692,16 +724,16 @@
    "material": null,
    "bbox": [
     151.3,
-    216.07,
+    212.07,
     23.28
    ],
    "xmin": -75.15,
    "xmax": 76.15,
    "ymin": -112.92,
-   "ymax": 103.15,
+   "ymax": 99.15,
    "zmin": 32.87,
    "zmax": 56.15,
-   "volume_mm3": 29816.6,
+   "volume_mm3": 29302.8,
    "mass_g": null
   }
  },
@@ -735,7 +767,7 @@
    [
     "W20 drive pod (HDPE)",
     "C21 purge and harness conduit PP \u00d826 (COTS, simplified)",
-    1799.4
+    1493.4
    ],
    [
     "W11 conductivity sump + cell (PP, 316 electrodes)",

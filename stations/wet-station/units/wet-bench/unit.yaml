@@ -3,7 +3,7 @@ name: Spin-etch processor
 plane: MCORE-40
 kind: hardware
 gate: M3
-stage: review
+stage: build
 owner: agent:claude-wet-bnc
 depends_on:
 - WET-EXH

@@ -137,10 +137,21 @@ for i, cxr in enumerate((-30.0, 30.0)):
 # drain boss under the floor low point; 3 leg bosses
 dx, dy = P.DRAIN_XY
 bowl = bowl.union(tube(18, P.DRAIN_D, f0 - 8, f0, dx, dy)).cut(cyl(P.DRAIN_D, f0 - 9, f1 + 1, dx, dy))
-LEGS = [polar(60, a) for a in P.LEG_ANGS]
+LEGS = [polar(P.LEG_R, a) for a in P.LEG_ANGS]
 for (x, y) in LEGS:
     bowl = bowl.union(cyl(14, f0 - 4, f0, x, y))
-add("W06 bowl", bowl, "PP")
+# Q7 option B: split into the W06 wall ring (with an inner lip under the floor disc) and the W06F floor disc
+BS = P.BOWL_SPLIT
+r_cut = BS["disc_d"] / 2
+disc = bowl.intersect(cyl(BS["disc_d"], 0, 300))
+ring = bowl.cut(cyl(BS["disc_d"] + 0.1, 0, 300))
+lip = tube(2 * BS["lip_r"][1] + 0.2, 2 * BS["lip_r"][0], BS["lip_z"][0], BS["lip_z"][1])
+lip = lip.cut(cyl(26, 0, 300, dx, dy))                                  # notch round the drain boss
+add("W06 bowl wall ring (PP-H, from pipe)", ring.union(lip), "PP")
+collar = tube(C.COLLAR_OD, C.COLLAR_ID, f1 - 4, P.COLLAR_TOP)          # PP-H pipe piece, seated 4 mm in the floor disc
+disc = disc.cut(cyl(C.COLLAR_OD + 0.2, f1 - 4, 300))
+add("W06F bowl floor disc (PP-H plate, radial FFKM O-ring)", disc, "PP")
+add("W06C bowl collar (PP-H pipe Ø50, FFKM O-ring at the base)", collar, "PP")
 add("W06b stub orifice ring (PP)", cq.Workplane("YZ").workplane(offset=-P.BOWL_OD / 2 - 3).center(0, P.EXH_PORT_Z)
     .circle(P.EXH_PORT_D / 2 - 3.2).circle(P.STUB_ORIFICE_D / 2).extrude(-3), "PP")
 
@@ -188,7 +199,7 @@ ex_x, ex_y, ex_z = P.CONDUIT_EXIT
 cx_w, cy_w = ex_x - BX0, ex_y - BY0               # (90, 105)
 cd = P.CONDUIT_ID + 4
 cond = cq.Workplane("XY")
-pts = [(26.0, 20.0, 66.0), (48.0, 40.0, 66.0), (58.0, 98.0, ex_z), (cx_w + 2, cy_w, ex_z)]
+pts = [(30.0, 18.0, 40.0), (42.0, 60.0, 40.0), (40.0, 92.0, 72.0), (cx_w + 2, cy_w, ex_z)]
 seg = None
 for a, b in zip(pts[:-1], pts[1:]):
     v = cq.Vector(*b) - cq.Vector(*a)
@@ -271,7 +282,7 @@ for n, w in drain_valves():
     add(n, w)
 SX, SY = P.SUMP_XY
 add("W11 conductivity sump + cell (PP, 316 electrodes)", cyl(30, F0 + 2, F0 + 34, SX, SY), "PP")
-add("C34 bowl high-level sensor IP67 (COTS, simplified)", cyl(10, f0 - 22, f0, -55.0, 40.0))
+add("C34 bowl high-level sensor IP67 (COTS, simplified)", cyl(10, f0 - 22, f0, -45.0, 30.0))
 OUT_Y = dy + md / 2 - 5 + 24 + 4          # valve outlets (back)
 Z_OUT = m_z1 - mh + 8                     # outlet axis height
 PED_TOP = (P.PEDESTAL[0] + P.PEDESTAL[1]) / 2, (P.PEDESTAL[2] + P.PEDESTAL[3]) / 2, P.PEDESTAL[5] + 3
@@ -388,7 +399,7 @@ def build_scene(t=0.0):
 def build_drain(s=0.0):
     """Drain-valve GIF frame: s in [0, 4): the open stream is STREAMS[int(s)]; bowl, manifold, valves, lines."""
     st = P.STREAMS[min(int(s), 3)]
-    sc = [(n, w) for n, (w, m) in parts.items() if n.split()[0] in ("W06", "W10", "C32", "C35", "W11", "C34", "W05", "W21")]
+    sc = [(n, w) for n, (w, m) in parts.items() if n.split()[0] in ("W06", "W06F", "W10", "C32", "C35", "W11", "C34", "W05", "W21")]
     sc += drain_valves(open_stream=st)
     vx, vy = DRAIN_VALVES[st]
     y0 = dy + md / 2 - 5
