@@ -11,3 +11,9 @@ build/
 
 # Agent worktrees created inside the repo
 .backplane/
+stations/arm-station/units/tool-rack/02-design/calcs/rck_layout_cache.pkl
+stations/arm-station/units/tool-rack/02-design/calcs/rck_layout_arm.pkl
+stations/arm-station/units/tool-rack/02-design/calcs/rck_sweep.npz
+stations/arm-station/units/tool-rack/02-design/calcs/rck_layout_cache2.pkl
+stations/arm-station/units/tool-rack/02-design/calcs/rck_layout_arm2.pkl
+stations/arm-station/units/tool-rack/02-design/calcs/rck_sweep_labelled.npz

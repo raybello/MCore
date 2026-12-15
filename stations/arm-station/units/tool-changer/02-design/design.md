@@ -15,7 +15,7 @@
 ## 1. What it is
 
 The changer is a master on the B601-DM flange plus one standard tool plate on every tool (scribe, probe, dispense,
-nozzle, wafer fork, spare). The master is **Ø60 × 35 mm** from the flange-face centre to interface T (the ARM-INT
+nozzle, wafer fork; the spare tool was removed by the owner on 2026-12-14, [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)). The master is **Ø60 × 35 mm** from the flange-face centre to interface T (the ARM-INT
 allocation). It weighs about **165 g**.
 
 **Changes from the design review (PM, 2026-12-14; `../03-review/review.md`):**
@@ -167,7 +167,7 @@ fork.
 | Slot 3 dispense | −150 | 99.5 mm | 106.6 | 23.7° | pass (0.15, σmin 0.115) |
 | Slot 4 nozzle | −120 | 74.1 mm | 106.6 | 15.8° | pass (0.57) |
 | Slot 5 fork | 60 | **34.3 mm** (WIO cassette) | 106.5 | 19.9° | pass (0.71) |
-| Slot 6 spare | −180 | 49.0 mm | 106.6 | 23.3° | pass (0.13, σmin 0.113) |
+| Slot 6 spare (dropped: spare tool removed 2026-12-14) | −180 | 49.0 mm | 106.6 | 23.3° | pass (0.13, σmin 0.113) |
 | PRS dock: approach 20, couple, 3° rock, lift 5 tilted, level, lift to 30 | −180 | 175 mm | **26.3 mm** (PRS) | **14.5°** (J4) at lift 18 mm after the rock | **pass (0.45)** |
 
 **At the dock (PM review Q7: J4 ≥ 10° along the whole path, no waiver; arm check W).**
@@ -414,7 +414,7 @@ or estimate prices.
 | Thrust bearing | $6 | |
 | Fittings, gland, small parts, fasteners | $24 | |
 | Dowels | $1.50 | |
-| Stock | $30 | covers all milled parts, including the 6 tool plates |
+| Stock | $30 | covers all milled parts, including the 5 tool plates (was 6: spare tool removed) |
 
 `00-program/bom/calcs/allocations.py` now covers ARM-ATC's milled lines with ATC-STK, like CTS-STK and CUR-STK.
 Re-run on main after FRM-ENC (PR #56): projected cell $19,137 → **$19,100**. The MV recovery share for ARM-ATC is $56.
@@ -480,7 +480,7 @@ Rules: route `mill-carvera`, envelope 300 × 200 × 130 mm, 6061 / POM / PEEK, 1
 | M03 latch ring | Ø60 × 13.5 | yes | 3.2 crank slot with a 1/8 in endmill in finishing passes; pockets 7 mm | none tight |
 | M04 lug inserts × 3 | 11 × 14 × 3.3 | yes, **6061 (was 7075)** | ramp as a 3-axis 3D finishing pass with a 1/8 in ball endmill | dwell height ±0.02 (calcs B): achievable with a finishing pass; measured with a height gauge |
 | M05 crank | 10 × 8 × 3.4 | yes, **6061 (was 7075)** | D-bore to the motor shaft | none tight |
-| ATC-TP tool plate × 6 | Ø56 × 4.3 | yes | slots milled 3.95 | 4 H7 (+12 µm) is marginal: finished to a Ø4.000 go / Ø4.012 no-go gauge pin; the 05 repeatability test is the check. Fallback: JLCPCB CNC for the plates only |
+| ATC-TP tool plate × 5 (was 6; spare removed 2026-12-14) | Ø56 × 4.3 | yes | slots milled 3.95 | 4 H7 (+12 µm) is marginal: finished to a Ø4.000 go / Ø4.012 no-go gauge pin; the 05 repeatability test is the check. Fallback: JLCPCB CNC for the plates only |
 | J01, J02 PCBs | — | no | JLCPCB (route jlcpcb) | — |
 | C01–C09 | — | no | hardened dowels, springs, bearing, gearmotor, spring pins, fittings: COTS | — |
 

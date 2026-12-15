@@ -88,27 +88,23 @@ units:
     group: PRS
     status: "CAD; shown docked in PRS-DCK"
     envelope: {min: [760, 550, 529.18], max: [820, 642, 579.18]}
-  # Tools parked in the ARM-RCK rack (ARM-RCK-R01 slots: scribe, probe, dispense, nozzle, wafer fork, spare).
-  # Rack zone x 155-395, y 185-435, 6 cradles at >= 80 mm pitch, <= 120 mm high, ICD-04 plate tops at deck z 200
-  # (ICD-01 1.3; Project Manager decision on ARM-INT Q3, PR #34, MCORE-32). Slot plate centres (ARM-INT design 3,
-  # amended by the CUR-HOT design review Q1, PR #53, MCORE-159: the corner x < 260, y > 338 goes to CUR, slot 4
-  # (325, 225) -> (355, 225), slot 5 (245, 385) -> (275, 225)):
-  # 1 (195, 305) scribe, 2 (275, 305) probe, 3 (355, 305) dispense, 4 (355, 225) nozzle, 5 (275, 225) fork,
-  # 6 (325, 395) spare; which tool takes which slot is ARM-RCK's to confirm.
-  # Envelope = ICD-04 tool plate 60 x 60 (t1s_cad_output.txt) x 70 below the plate top (PRS-T1S height 49.5 + margin);
-  # the tool body that hangs 60 mm toward +Y of a docking tool's plate (ICD-04 4.7) is not drawn.
+  # Tools parked in the ARM-RCK rack (ARM-RCK-R01, 5 tools: the spare was removed by the owner on 2026-12-14). Slots from
+  # the ARM-RCK design (MCORE-35, calcs/rck_layout.py, design Q1/Q2; supersedes the ICD-01 1.3 list): docking tools with
+  # their plate tops at deck z 120, the fork at z 200: 1 (170, 280) scribe, 2 (290, 310) probe, 3 (360, 200) dispense,
+  # 4 (310, 440) nozzle, 5 (440, 580) fork. Envelope here = the plan box of the ICD-02 80 x 80 body at C (60 mm toward
+  # Fm +Y) + the plate, from the plate top down 50 mm (rck_params docking-tool envelope); the scribe is shown docked.
   PRS-T2P:
     group: RCK
-    status: "no CAD; parked in rack slot 2"
-    envelope: {min: [245, 275, 316.18], max: [305, 335, 386.18]}
+    status: "no CAD; parked in rack slot 2 (290, 310), plate top z 120, yaw -90 (ARM-RCK design)"
+    envelope: {min: [262, 270, 256.18], max: [416, 350, 306.18]}
   PRS-T3D:
     group: RCK
-    status: "no CAD; parked in rack slot 3"
-    envelope: {min: [325, 275, 316.18], max: [385, 335, 386.18]}
+    status: "no CAD; parked in rack slot 3 (360, 200), plate top z 120, yaw -120 (ARM-RCK design)"
+    envelope: {min: [322, 115, 256.18], max: [474, 238, 306.18]}
   PRS-T4N:
     group: RCK
-    status: "no CAD; parked in rack slot 4 (355, 225) (ICD-01 1.3, CUR-HOT Q1)"
-    envelope: {min: [325, 195, 316.18], max: [385, 255, 386.18]}
+    status: "no CAD; parked in rack slot 4 (310, 440), plate top z 120, yaw -45 (ARM-RCK design)"
+    envelope: {min: [270, 400, 256.18], max: [409, 539, 306.18]}
 
   # ---------------- Arm station ----------------
   ARM-INT:
@@ -128,17 +124,23 @@ units:
     envelope: {min: [450, 339, 430], max: [510, 410, 506]}
   ARM-WEE:
     # Local origin = interface T of the fork's ATC-TP tool plate (ARM-ATC frame Fm, +Z up toward the master), so the
-    # fork sits on its rack cradle with the plate top at deck z 200 (ICD-04 4.6). Parked in rack slot 5 (275, 225),
-    # yaw 90 deg: the paddle hangs toward -x, lowest point 169 mm under the plate (ARM-WEE design 6, wee_arm_check K).
-    position: [275, 225, 386.18]
-    rotation: [0, 0, 90]
+    # fork sits on its rack cradle with the plate top at deck z 200 (ICD-04 4.6). Parked in rack slot 5 as moved by the
+    # ARM-RCK design (MCORE-35, design Q2b; the ARM-WEE pose (275, 225) yaw 90 left no room for the docking cradles,
+    # MCORE-187): plate centre (440, 580), yaw -120; the paddle hangs toward deck heading -30.
+    position: [440, 580, 386.18]
+    rotation: [0, 0, -120]
     group: RCK
-    status: "CAD (ARM-WEE design, MCORE-34): fork (neck, paddle, 3 ESD PEEK pads) + its ATC-TP plate, hanging in rack slot 5 at yaw 90"
-    envelope: {min: [132, 186, 216], max: [314, 264, 387]}
+    status: "CAD (ARM-WEE design, MCORE-34): fork + its ATC-TP plate, hanging in rack slot 5 (ARM-RCK design Q2b: (440, 580), yaw -120)"
+    envelope: {min: [395, 480, 216], max: [565, 630, 387]}
   ARM-RCK:
+    # Export in the ARM-INT deck frame (bench x, y; z above the deck top), so the local origin sits on the deck datum.
+    # 4 docking-tool cradles with plate tops at deck z 120 (ARM-RCK design Q1, Q2; calcs/rck_layout.py), accessory block,
+    # 4 base plates. The fork cradle (RCK-M02) waits for design Q2b; the fork itself is ARM-WEE's entry (slot 5 pose).
+    position: [0, 0, 186.18]
+    rotation: [0, 0, 0]
     group: RCK
-    status: "no CAD; RCK zone x 155-395, y 185-435 less the corner x < 260, y > 338 (to CUR), cradles <= 120 mm high (ICD-01 1.3, plan 3.1, v1.2 rows 18, 34). The L-shaped zone cannot be one box: the envelope is the part y 185-338 (slots 1-5); slot 6 (325, 395) is not drawn"
-    envelope: {min: [155, 185, 186.18], max: [395, 338, 306.18]}
+    status: "CAD (ARM-RCK design, MCORE-35): 4 docking cradles (plates at z 120) + accessory block + base plates; fork cradle position open (Q2b)"
+    envelope: {min: [116, 126, 181.18], max: [496, 511, 334.18]}
 
   # ---------------- Wafer I/O ----------------
   WIO-CAS:

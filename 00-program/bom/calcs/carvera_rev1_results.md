@@ -44,6 +44,10 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | ARM-INT (build) | ARM-INT-P06 DIN-rail carrier for the USB-CAN board and the d | 1 | print-ad5m | PETG | 110 x 60 x 11 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | ARM-ATC (build) | ATC-J01 Master PCB 34 x 26 x 1.6: footprint for the 2 x  | 1 | jlcpcb | FR4 | 34 x 26 x 1.6 | $6 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | ARM-ATC (build) | ATC-J02 Tool pad PCB 17 x 6.5 x 1.0: 12 flush ENIG/hard- | 6 | jlcpcb | FR4 | 17 x 6.5 x 1.0 | $2 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
+| ARM-RCK (design) | RCK-S01 Base plates A-E: one per column group (slot 1; s | 5 | sendcutsend | 6061 | 175 x 124 x 6.35 | $10.00 / 7 d | yes | yes | **C** | ARM-RCK base: a plain 2D 1/4 in profile with holes (fits the bed rotated). SendCutSend: it ships in the same order as the 5 yoke blanks and costs no Carvera time; nothing on it needs better than the laser's +-0.13 mm (L1/L2 reamed by hand). |
+| ARM-RCK (design) | RCK-S02 Yoke blank class D (4 docking tools): sector r 3 | 4 | sendcutsend | 6061 | 108 x 81 x 6.35 | $8.00 / 7 d | yes | yes | **C** | Near-net laser blank for RCK-M01: the Carvera only finishes it (holes, pockets, reliefs: about 40 min each instead of ~4 h from 1/2 in plate). |
+| ARM-RCK (design) | RCK-S03 Yoke blank class F (fork): sector r 31-54 + 3 lo | 1 | sendcutsend | 6061 | 108 x 95 x 6.35 | $8.00 / 7 d | yes | yes | **C** | As RCK-S02, for RCK-M02. |
+| ARM-RCK (design) | RCK-J01 Presence sensor PCBA (R10): ITR8307 reflective o | 10 | jlcpcb | FR4 | 12 x 8 x 3 | $3.00 / 12 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | CTS-SPN (build) | CTS-J01 Spindle shaft 316: Ø10 g6 bearing seats, Ø4 thro | 1 | jlcpcb | 316SS | 24 x 24 x 104 | $45.00 / 12 d | yes | no | **C** | 316 SS is not a Carvera material and the shaft is a turned part (g6 seats, Ra 0.4 seal zone); no lathe route. Order early (CTS-SPN bom: by 2027-01-20, China lead). |
 | CTS-SPN (build) | CTS-S02 Belt guard (flat pattern before bending) | 1 | sendcutsend | 5052 | 330 x 20 x 0.8 | $12.00 / 7 d | no | yes | **C** | Bent belt guard (flat pattern 330 long). |
 | CTS-SPN (build) | CTS-S03 Lock and switch bracket (flat pattern before ben | 1 | sendcutsend | 5052 | 24 x 145 x 1.5 | $8.00 / 7 d | yes | yes | **C** | Bent bracket; same SendCutSend order as S02. |
@@ -95,7 +99,7 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | ELC-MCB (build) | B-PCB Rev B board PCB 64 x 85 mm 4-layer (chip-down RP | 5 | jlcpcb | FR4 | 64 x 85 x 1.6 | $2.00 / 7 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | ELC-MCB (build) | B-PCBA Rev B full SMT assembly (economic if all basic/e | 2 | jlcpcb | FR4 | 64 x 85 x 1.6 | $40.00 / 12 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 
-Survey counts: A 1, B 0, C 85 (PCBA components not listed).
+Survey counts: A 1, B 0, C 89 (PCBA components not listed).
 
 ## Q · Milling queue (priority by the test each part unblocks)
 
@@ -154,23 +158,27 @@ Survey counts: A 1, B 0, C 85 (PCBA components not listed).
 | 51 | P5 | ARM-ATC | ATC-M04 Lug insert, 28 deg sector r 25.5-30 x 3.3, 1 | 3 | 6061-T6 | 13.5 x 16.8 x 4.8 | 0.2 / 0.9 | 1 | 0.95 | STEP, 3 per fixture |
 | 52 | P5 | ARM-ATC | ATC-M05 Crank arm e = 5.2 mm with Ø3 pin, D-bore to  | 1 | 6061-T6 | 8.6 x 12.8 x 4.9 | 0.1 / 0.5 | 1 | 0.52 | STEP |
 | 53 | P5 | ARM-ATC | ATC-M06 Housing lower cup: Ø60 x 11, bottom wall 2 m | 1 | 6061-T6 | 63.0 x 63.0 x 12.5 | 9.0 / 40.6 | 1 | 2.70 | STEP |
-| 54 | P5 | ARM-ATC | ATC-TP Tool plate (one per tool): Ø50 disc + 3 lugs | 6 | 6061-T6 | 56.3 x 55.9 x 5.8 | 7.5 / 10.7 | 1 | 4.09 | STEP, 6 per fixture |
+| 54 | P5 | ARM-ATC | ATC-TP Tool plate (one per tool): Ø50 disc + 3 lugs | 5 | 6061-T6 | 56.3 x 55.9 x 5.8 | 7.5 / 10.7 | 1 | 3.47 | STEP, 5 per fixture |
 | 55 | P5 | ARM-INT | ARM-INT-P05 Teach pin tool: ICD-04 tool plate blank Ø60  | 1 | 6061 | 63.0 x 63.0 x 45.5 | 17.4 / 163.2 | 2 | 10.19 | STEP |
-| 56 | P5 | ARM-WEE | WEE-FIX Machining fixture: angle block holding WEE-M | 1 | 6061-T6 | 60.0 x 60.0 x 50.0 | 63.0 / 117.0 | 1 | 7.16 | bbox x 0.35 (no STEP), stock from bom note |
-| 57 | P5 | ARM-WEE | WEE-M01 Neck: flange Ø48 (inside the ARM-ATC Ø49 kee | 1 | 6061-T6 | 76.2 x 76.2 x 70.0 | 30.2 / 376.3 | 3 | 22.95 | STEP, stock from bom note |
-| 58 | P5 | ARM-WEE | WEE-M02 Paddle: 6061-T6 4 mm stock faced both sides  | 1 | 6061-T6 | 112.0 x 166.0 x 4.0 | 16.4 / 58.0 | 2 | 4.05 | STEP, stock from bom note |
-| 59 | P5 | ARM-WEE | WEE-P01 Vacuum pad: static-dissipative PEEK stadium  | 6 | PEEK | 11.0 x 5.2 x 2.6 | 0.0 / 0.1 | 1 | 1.34 | STEP, 6 per fixture |
-| 60 | P5 | PRS-MFR | MFR-202 Kinematic ball cup | 3 | 6061-T6 | 33.0 x 33.0 x 13.5 | 10.3 / 4.4 | 1 | 1.39 | STEP, 3 per fixture |
-| 61 | P5 | PRS-MFR | MFR-203 Deck seat cone | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 15.9 / 7.7 | 2 | 1.32 | STEP |
-| 62 | P5 | PRS-MFR | MFR-204 Deck seat vee | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 16.1 / 7.5 | 2 | 1.31 | STEP |
-| 63 | P5 | PRS-MFR | MFR-205 Deck seat flat | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 16.4 / 7.2 | 2 | 1.30 | STEP |
-| 64 | P6 | PRS-FST | FST-EEA-M End-effector adapter, v1.0 | 1 | 6061-T6 | 43.0 x 43.0 x 20.5 | 19.4 / 18.5 | 2 | 1.77 | STEP |
-| 65 | P6 | PRS-FST | UP-BB-M BaseBlock, v1.0 milled | 1 | 6061-T6 | 37.5 x 37.5 x 36.0 | 14.4 / 36.3 | 3 | 3.11 | bbox x 0.35 (no STEP) |
-| 66 | P6 | PRS-FST | UP-EE-M EndEffector, v1.0 milled | 1 | 6061-T6 | 32.0 x 32.0 x 30.5 | 8.5 / 22.7 | 3 | 2.45 | bbox x 0.35 (no STEP) |
-| 67 | P6 | PRS-FST | UP-MH-M MotorHorn (rotor arm), v1.0 milled | 3 | 6061-T6 | 51.5 x 47.8 x 21.5 | 15.2 / 37.7 | 2 | 7.27 | bbox x 0.35 (no STEP), 3 per fixture |
-| 68 | P6 | PRS-FST | UP-MM-M MotorMount, v1.0 milled | 3 | 6061-T6 | 64.5 x 78.5 x 8.5 | 11.4 / 31.7 | 2 | 6.21 | bbox x 0.35 (no STEP), 3 per fixture |
-| 69 | P7 | FRM-BAS | FRM-BAS-P05 WET pass-through cover plate | 1 | HDPE | 100.0 x 60.0 x 3.2 | 18.5 / 0.6 | 1 | 0.51 | no STEP, near-net stock |
-| 70 | P7 | WET-EXH | EXH-BLK Corner blocks 20 x 20 x 60 with 2 x M4 throu | 16 | HDPE | 60.0 x 20.0 x 20.0 | 23.3 / 0.7 | 2 | 6.16 | no STEP, near-net stock, 16 per fixture |
+| 56 | P5 | ARM-RCK | RCK-M01 Yoke class D, finished: 3 reamed Ø2.90 ball  | 4 | 6061 | 108.0 x 81.0 x 6.3 | 22.9 / 1.1 | 2 | 2.19 | STEP, near-net stock, 4 per fixture |
+| 57 | P5 | ARM-RCK | RCK-M02 Yoke class F (fork, ARM-WEE vees 40/140/230) | 1 | 6061 | 108.0 x 95.0 x 6.3 | 29.0 / 1.5 | 2 | 1.06 | STEP, near-net stock |
+| 58 | P5 | ARM-RCK | RCK-M04 Accessory block: purge-cup pocket Ø16.2, bru | 1 | 6061 | 75.0 x 25.0 x 12.7 | 15.7 / 8.1 | 2 | 1.34 | STEP, stock from bom note |
+| 59 | P5 | ARM-RCK | RCK-M05 Rack collar for docking tools (tool side, R0 | 4 | 6061 | 93.0 x 84.0 x 7.9 | 12.9 / 49.1 | 2 | 12.13 | STEP, stock from bom note, 4 per fixture |
+| 60 | P5 | ARM-WEE | WEE-FIX Machining fixture: angle block holding WEE-M | 1 | 6061-T6 | 60.0 x 60.0 x 50.0 | 63.0 / 117.0 | 1 | 7.16 | bbox x 0.35 (no STEP), stock from bom note |
+| 61 | P5 | ARM-WEE | WEE-M01 Neck: flange Ø48 (inside the ARM-ATC Ø49 kee | 1 | 6061-T6 | 76.2 x 76.2 x 70.0 | 30.2 / 376.3 | 3 | 22.95 | STEP, stock from bom note |
+| 62 | P5 | ARM-WEE | WEE-M02 Paddle: 6061-T6 4 mm stock faced both sides  | 1 | 6061-T6 | 112.0 x 166.0 x 4.0 | 16.4 / 58.0 | 2 | 4.05 | STEP, stock from bom note |
+| 63 | P5 | ARM-WEE | WEE-P01 Vacuum pad: static-dissipative PEEK stadium  | 6 | PEEK | 11.0 x 5.2 x 2.6 | 0.0 / 0.1 | 1 | 1.34 | STEP, 6 per fixture |
+| 64 | P5 | PRS-MFR | MFR-202 Kinematic ball cup | 3 | 6061-T6 | 33.0 x 33.0 x 13.5 | 10.3 / 4.4 | 1 | 1.39 | STEP, 3 per fixture |
+| 65 | P5 | PRS-MFR | MFR-203 Deck seat cone | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 15.9 / 7.7 | 2 | 1.32 | STEP |
+| 66 | P5 | PRS-MFR | MFR-204 Deck seat vee | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 16.1 / 7.5 | 2 | 1.31 | STEP |
+| 67 | P5 | PRS-MFR | MFR-205 Deck seat flat | 1 | 6061-T6 | 53.0 x 33.0 x 13.5 | 16.4 / 7.2 | 2 | 1.30 | STEP |
+| 68 | P6 | PRS-FST | FST-EEA-M End-effector adapter, v1.0 | 1 | 6061-T6 | 43.0 x 43.0 x 20.5 | 19.4 / 18.5 | 2 | 1.77 | STEP |
+| 69 | P6 | PRS-FST | UP-BB-M BaseBlock, v1.0 milled | 1 | 6061-T6 | 37.5 x 37.5 x 36.0 | 14.4 / 36.3 | 3 | 3.11 | bbox x 0.35 (no STEP) |
+| 70 | P6 | PRS-FST | UP-EE-M EndEffector, v1.0 milled | 1 | 6061-T6 | 32.0 x 32.0 x 30.5 | 8.5 / 22.7 | 3 | 2.45 | bbox x 0.35 (no STEP) |
+| 71 | P6 | PRS-FST | UP-MH-M MotorHorn (rotor arm), v1.0 milled | 3 | 6061-T6 | 51.5 x 47.8 x 21.5 | 15.2 / 37.7 | 2 | 7.27 | bbox x 0.35 (no STEP), 3 per fixture |
+| 72 | P6 | PRS-FST | UP-MM-M MotorMount, v1.0 milled | 3 | 6061-T6 | 64.5 x 78.5 x 8.5 | 11.4 / 31.7 | 2 | 6.21 | bbox x 0.35 (no STEP), 3 per fixture |
+| 73 | P7 | FRM-BAS | FRM-BAS-P05 WET pass-through cover plate | 1 | HDPE | 100.0 x 60.0 x 3.2 | 18.5 / 0.6 | 1 | 0.51 | no STEP, near-net stock |
+| 74 | P7 | WET-EXH | EXH-BLK Corner blocks 20 x 20 x 60 with 2 x M4 throu | 16 | HDPE | 60.0 x 20.0 x 20.0 | 23.3 / 0.7 | 2 | 6.16 | no STEP, near-net stock, 16 per fixture |
 
 | Priority | Unblocks | Hours |
 |---|---|---|
@@ -179,10 +187,10 @@ Survey counts: A 1, B 0, C 85 (PCBA components not listed).
 | P2 | P2 Coarse XY: FW-MOT homing, hard stops, encoder read-out on the bench (stages LL-02 gate this) | 24.0 |
 | P3 | P3 Hotplate: heater PID, independent over-temperature cutoff (DR-10), cooling jets, lid (CUR-HOT) | 22.5 |
 | P4 | P4 Spin coater: BLDC speed loop + tach, chuck vacuum, lid interlock (CTS-SPN; shaft CTS-J01 from JLCPCB gates it) | 77.1 |
-| P5 | P5 Arm hand-offs: tool changer + 6 tool plates (ARM-ATC), teach pin (ARM-INT R04), station kinematic deck seats (PRS-MFR ICD-01) | 69.5 |
+| P5 | P5 Arm hand-offs: tool changer + 5 tool plates (ARM-ATC), teach pin (ARM-INT R04), station kinematic deck seats (PRS-MFR ICD-01) | 85.6 |
 | P6 | P6 Fine stage v1.0 metal parts (after the printed MVP works, PRS-FST-R08) | 20.8 |
 | P7 | P7 No control-system dependency (containment, covers) | 6.7 |
-| | **Total (options excluded)** | **285.0** |
+| | **Total (options excluded)** | **301.1** |
 
 Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
@@ -190,7 +198,7 @@ Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
 | Material | Pieces | Stock volume [cm³] | Mass [kg] |
 |---|---|---|---|
-| 6061 aluminium | 95 | 9108 | 24.59 |
+| 6061 aluminium | 104 | 9649 | 26.05 |
 | HDPE | 18 | 685 | 0.65 |
 | PEEK | 19 | 122 | 0.16 |
 | PP | 3 | 2647 | 2.41 |
@@ -206,7 +214,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M1 | 2027-01-24 | 246.8 | 246.8 | 120 | 2027-02-23 | **late 30 d** (short 127 h) |
 | M2 | 2027-02-21 | 105.8 | 352.6 | 240 | 2027-03-18 | **late 25 d** (short 113 h) |
 | MV | 2027-03-07 | 0.0 | 352.6 | 300 | 2027-03-18 | **late 11 d** (short 53 h) |
-| M3 | 2027-03-21 | 70.0 | 422.6 | 360 | 2027-04-05 | **late 15 d** (short 63 h) |
+| M3 | 2027-03-21 | 86.1 | 438.7 | 360 | 2027-04-08 | **late 18 d** (short 79 h) |
 
 **A2. After the owner's route change of 2026-12-14 (build-stage bom-changes.csv: DCK-BAR, FST-BAS-M, MFR-108 on JLCPCB CNC, ORD-018)**
 
@@ -215,7 +223,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M1 | 2027-01-24 | 109.2 | 109.2 | 120 | 2027-01-21 | on time |
 | M2 | 2027-02-21 | 105.8 | 215.0 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.0 | 300 | 2027-02-15 | on time |
-| M3 | 2027-03-21 | 70.0 | 285.0 | 360 | 2027-03-03 | on time |
+| M3 | 2027-03-21 | 86.1 | 301.1 | 360 | 2027-03-08 | on time |
 
 **B. Split: the parts below go to JLCPCB CNC (route changed = already done; others = further parts the script would move)**
 
@@ -224,7 +232,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M1 | 2027-01-24 | 109.2 | 109.2 | 120 | 2027-01-21 | on time |
 | M2 | 2027-02-21 | 105.8 | 215.0 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.0 | 300 | 2027-02-15 | on time |
-| M3 | 2027-03-21 | 70.0 | 285.0 | 360 | 2027-03-03 | on time |
+| M3 | 2027-03-21 | 86.1 | 301.1 | 360 | 2027-03-08 | on time |
 
 | Part | Unit | Qty | Gate | Carvera hours saved | JLCPCB price ESTIMATE | Order by | Arrives (15 d) | CNY rule (order by 2027-01-15) |
 |---|---|---|---|---|---|---|---|---|
@@ -233,5 +241,5 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | MFR-108 (route changed) | PRS-MFR | 1 | M1 | 21.4 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
 | **Total** | | | | **137.6** | **$360** | | | |
 
-Carvera hours left: 285.0 of 422.6.
+Carvera hours left: 301.1 of 438.7.
 

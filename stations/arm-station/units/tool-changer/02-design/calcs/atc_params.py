@@ -118,7 +118,8 @@ SPRING_PIN_F = 0.30         # N per pin at 0.7 mm working compression (ICD-02 2.
 SPRING_PIN_STRIP_XY = (0.0, -9.0)   # strip centre in Fm, long axis X, 2 x 6 at 2.54
 SPRING_PIN_CYCLES = 100_000          # ICD-02 2.4 spec
 ID_PULLUP = 10_000.0        # ohm, on the reader (ICD-02 2.7)
-ID_CODES = {"scribe": 1_000, "probe": 2_200, "dispense": 4_700, "nozzle": 10_000, "fork": 22_000, "spare": 47_000}
+ID_CODES = {"scribe": 1_000, "probe": 2_200, "dispense": 4_700, "nozzle": 10_000, "fork": 22_000}
+ID_RESERVED = {"unused (spare tool removed, owner decision 2026-12-14, MCORE-201)": 47_000}
 
 # ---------------------------------------------------------------- pneumatic pass-through (ICD-04 4.5)
 PORTS = {"U1": (-6.0, 6.0), "U2": (6.0, 6.0)}   # bottom-face positions in Fm

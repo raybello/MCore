@@ -86,6 +86,7 @@ These rows are part of the current unsigned v1.2.
 | 45 | **Site requirements for buyers:** room temperature change ≤ ±0.5 °C/h during fine operations and no HVAC jet on the cell (the FFU passes room air to the PRS); extraction (row 33); compressed air 5.0 bar(g) clean, dry, oil-free (ADR-0017); mains; PPE and safety kit | SYS-013 note, `gtm/docs/site-requirements.md` | Project Manager, FRM-ENC Q6 (PR #56), [MCORE-172](https://plane.raybello.com/voltpak/browse/MCORE-172/) |
 | 46 | FRM-ENC T1/T2 temperature-sensor clip points on the PRS-MFR tray edges at (628 / 952, 640, deck + 110) | ICD-08 §8.8a | Project Manager, FRM-ENC Q5 (PR #56), [MCORE-171](https://plane.raybello.com/voltpak/browse/MCORE-171/) |
 | 47 | **WET-BNC allocations** from WET-EXH: bowl Ø ≤ 157 at (195, 690), bowl exhaust Ø50 to the plenum ≤ 30 m³/h, supply bottles ≤ 95 mm tall in the cabinet drawers, one drain per stream, nothing powered in the sub-enclosure except sealed ≤ 24 V sensors; aqueous stream (DI, rinse waste) outside the cell | WET-BNC-R09 (new), WET-EXH-R17 | WET-EXH Q2, Q5 (PR #50), [MCORE-146](https://plane.raybello.com/voltpak/browse/MCORE-146/) |
+| 48 | **Five tools:** the spare tool is removed (owner decision 2026-12-14); ARM-RCK 6 → **5 slots**, ICD-01 §1.3 drops rack slot 6, ARM-ATC makes 5 tool plates, the 47 k ID code (ICD-02 §2.7) is unused and reserved | 6.2.4 ARM-RCK-R01/R04, ICD-01 §1.3, ICD-02 §2.7, ARM-ATC R11 and BOM | owner decision 2026-12-14 (ARM-RCK, [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)); PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/) |
 
 v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (section 14). Calcs:
 `00-program/requirements/calcs/plan_v1_1_calcs.py` (D1–D11).
@@ -537,10 +538,10 @@ on the cell's 24 V bus and its repeatability is enough with DR-03 lead-ins.
 #### 6.2.4 ARM-RCK · Tool rack — MCORE-35
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
-| ARM-RCK-R01 | Slots | 6 slots: scribe, probe, dispense, nozzle, wafer fork, spare; each a kinematic cradle with presence sensor | T |
+| ARM-RCK-R01 | Slots | 5 slots: scribe, probe, dispense, nozzle, wafer fork (owner decision 2026-12-14: the spare tool is removed, [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)); each a kinematic cradle with presence sensor | T |
 | ARM-RCK-R02 | Extras | dispense purge cup, nozzle cleaning brush, scribe tip inspection target | D |
 | ARM-RCK-R03 | Build | SendCutSend base + printed cradles with steel vee inserts | I |
-| ARM-RCK-R04 | Position | in the RCK zone x 155–395, y 185–435 **less the corner x < 260, y > 338** (CUR-HOT) (ICD-01 §1.3): 6 cradles at ≥ 80 mm pitch, ≤ 120 mm high, tool-plate tops at deck z 200; slot plate centres (195, 305), (275, 305), (355, 305), (355, 225), (275, 225), (325, 395) (v1.2 row 34) | I |
+| ARM-RCK-R04 | Position | in the RCK zone x 155–395, y 185–435 **less the corner x < 260, y > 338** (CUR-HOT) (ICD-01 §1.3): 5 cradles at ≥ 80 mm pitch, ≤ 120 mm high, tool-plate tops at deck z 200; slot plate centres (195, 305), (275, 305), (355, 305), (355, 225), (275, 225) (v1.2 row 34; slot 6 dropped with the spare tool, [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)) | I |
 <!-- /unit:ARM-RCK -->
 
 ### 6.3 Wafer I/O station (WIO)

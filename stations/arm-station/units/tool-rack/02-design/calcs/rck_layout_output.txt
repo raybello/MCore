@@ -1,0 +1,35 @@
+ARM-RCK slot layout search
+  window for plate centres x 110..600, y 110..610, yaw step 15 deg, 10 mm grid; tool-to-tool check on 6 mm voxels dilated by 5 mm + 2 x 3.46
+  candidates from rck_layout_cache2.pkl
+  G: 6613 docking-tool and 6458 fork candidates pass the station, wall, arm-base and hot-surface checks; voxels done (2 s)
+  ARM-WEE slot 5 (275.0, 225.0) yaw 90 is a valid fork candidate: True
+  A0: 2176 of 6613 class D candidates reach T and T + 60 with score >= 0.05
+  A0: 2456 of 6458 class F candidates reach T and T + 60 with score >= 0.05
+  (2 s)
+  S: 2071 of 2176 class D candidates keep >= 20 mm from every other station's swept path
+  S (fork, docking-tool paths only): 2438 of 2456 fork candidates keep >= 20 mm
+  S: the ARM-WEE fork at slot 5 is 80.0 mm from the swept paths
+  (51 s)
+  plan bitsets done, parked-envelope gap 5 mm (R12) (216 s)
+
+  --- 4 docking tools + the fork at the ARM-WEE slot 5 pose
+  iteration 1: 0 distinct layouts pass G, S and P
+
+  --- 4 docking tools + the fork moved
+  iteration 1: 2 distinct layouts pass G, S and P
+    best: 14349 footprint points outside the RCK zone + ARM-WEE bay
+    slot 1 scribe    (170.0, 280.0) yaw   -135    0.26 pass approach (empty master) 2 mm: jm  48.8, other   57.3 (walls), arm->rack   83.5, tool->other slots   66.1, wall   37.9, smin 0.222
+    slot 2 probe     (290.0, 310.0) yaw    -90    0.49 pass approach (empty master) 0 mm: jm  33.4, other   56.7 (CUR housing), arm->rack   85.5, tool->other slots   65.8, wall  151.6, smin 0.149
+    slot 3 dispense  (360.0, 200.0) yaw   -120    0.14 pass approach (empty master) 0 mm: jm  11.4, other   60.4 (WIO-PAL z17-146 x287), arm->rack   85.5, tool->other slots   67.4, wall   68.8, smin 0.169
+    slot 4 nozzle    (310.0, 440.0) yaw    -45    0.14 pass lift with the tool 62 mm: jm  20.8, other   41.9 (CUR housing), arm->rack   85.5, tool->other slots   24.8, wall  148.1, smin 0.114
+    slot 5 fork      (440.0, 580.0) yaw   -120    0.21 pass approach (empty master) 62 mm: jm  24.6, other   63.3 (CTS lid closed), arm->rack   25.5, tool->other slots   96.5, wall  135.0, smin 0.121
+
+  -> layout (4 docking tools + the fork moved) passes G, P and the arm check at every slot. Frozen into rck_params.SLOTS:
+     1: ('scribe', 'D', (170.0, 280.0), -135.0),
+     2: ('probe', 'D', (290.0, 310.0), -90.0),
+     3: ('dispense', 'D', (360.0, 200.0), -120.0),
+     4: ('nozzle', 'D', (310.0, 440.0), -45.0),
+     5: ('fork', 'F', (440.0, 580.0), -120.0),
+
+(376 s)
+layout-done

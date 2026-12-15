@@ -9,7 +9,7 @@
 | Author | agent:claude-arm-atc, 2026-12-14 |
 
 Verification: T test, A analysis, I inspection, D demonstration. "Tool" = scribe (PRS-T1S), probe (PRS-T2P), dispense
-(PRS-T3D), nozzle (PRS-T4N), wafer fork (ARM-WEE), spare.
+(PRS-T3D), nozzle (PRS-T4N), wafer fork (ARM-WEE). The spare tool is removed (owner decision 2026-12-14, [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)).
 
 ## Requirements from plan.md 6.2.2 (targets unchanged)
 
@@ -30,7 +30,7 @@ Verification: T test, A analysis, I inspection, D demonstration. "Tool" = scribe
 | ARM-ATC-R08 | Dock release | with the changer latched, the tool stays seated on the master (no gap at the pads) while the arm pulls a docked tool off the PRS dock: the 3° rock (0.17 N·m at the wrist) is **mandatory for every dock release** and is held with factor ≥ 1.5; a straight lift (24.4 N at C) is not permitted (PM review Q6, 2026-12-14) | ICD-02 §2.2, §2.9 rule 6, §2.10 | A, T |
 | ARM-ATC-R09 | Mass | master incl. adapter ≤ 350 g; master + heaviest tool (250 g) ≤ 0.6 kg | ICD-04 §4.3; ARM-INT-R08 | I |
 | ARM-ATC-R10 | Stack height | flange-face centre → interface T ≤ 35 mm along the master axis (ARM-INT allocation) | ARM-INT model (`arm_model.ATC`) | A, I |
-| ARM-ATC-R11 | Arm reach and clearance | every couple / decouple path at the 6 rack cradles and the PRS dock (approach, couple, rock, lift with the tool) meets the ARM-INT rules: arm links, master and carried tool ≥ 20 mm from other stations, ≥ 10 mm from the station served, joint margin ≥ 10° (no waiver, PM review Q7), ≥ 30 mm from the walls, along the whole path in 2 mm steps | ARM-INT study rules; CTS-SPN review Q1 rule | A |
+| ARM-ATC-R11 | Arm reach and clearance | every couple / decouple path at the 5 rack cradles (owner decision 2026-12-14: no spare tool) and the PRS dock (approach, couple, rock, lift with the tool) meets the ARM-INT rules: arm links, master and carried tool ≥ 20 mm from other stations, ≥ 10 mm from the station served, joint margin ≥ 10° (no waiver, PM review Q7), ≥ 30 mm from the walls, along the whole path in 2 mm steps | ARM-INT study rules; CTS-SPN review Q1 rule | A |
 | ARM-ATC-R12 | Latch state and time | LOCKED and OPEN sensed independently of the drive; OPEN → LOCKED ≤ 2 s; a stroke that does not reach its sensor within 3 s is a fault (`ARM_E11`) | ICD-06 §6.5 (new fault code) | T |
 | ARM-ATC-R13 | Capture | ±1.5 mm radial and ±2° about the axis between the master and a tool plate before any part binds (DR-03) | DR-03; ICD-04 §4.3 | A, T |
 | ARM-ATC-R14 | Tool plate standard | one tool plate for every tool: Ø50 disc with 3 bayonet lugs to Ø56, 4 mm 6061, 3 radial slots, 3 lapped pads, 12-pad flush PCB, 2 seal flats, ID resistor, 4 × M3 on a 30 mm square to the tool; tool parts below the plate stay inside Ø49 down to 7.0 mm under interface T | ICD-04 §4.3 (proposal to fix the TBD), ICD-02 §2.3 | I |
@@ -44,7 +44,7 @@ Verification: T test, A analysis, I inspection, D demonstration. "Tool" = scribe
 |---|---|---|
 | ARM-INT ([MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)) | interface F (flange, UNVERIFIED until the delivered arm is measured), changer cable bundle (C05/C06), poses, `couple_tool` / `release_tool` | design passed (PR #34) |
 | PRS-DCK ([MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/)) | dock preload and release forces, SEATED signal | design passed (PR #28) |
-| ARM-RCK ([MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)) | 6 cradles at plate top z 200 with a PRESENT signal | not designed |
+| ARM-RCK ([MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)) | 5 cradles with a PRESENT signal (positions and heights: ARM-RCK design Q1, Q2) | not designed |
 | ELC-IOB ([MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/)) | 1 analog input (ID), 2 digital inputs (LOCKED, OPEN), 2 digital outputs (motor IN1/IN2), 5 V 0.75 A branch | requested (design Q4) |
 | Tool units (PRS-T1S/T2P/T3D/T4N, ARM-WEE) | mount the ARM-ATC tool plate per R14 | ICD-04 change (design Q5) |
 | PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) | ICD-04 §4.3/4.4 updates, ICD-06 fault code, plan.md 6.2.2 R08–R16 copy | design Q1–Q6 |

@@ -1,0 +1,139 @@
+ARM-RCK calculations (rck_params.py, cad_report.json)
+
+A  Seat geometry (R05)
+----------------------
+  class F: vees at (deg, Fm)                                               (40.0, 140.0, 230.0)          F = ARM-WEE fork as built; D = docking tools
+  class F: vee depth / mouth width                                          2.0 / 4.0 mm       
+  class F: ball centre z (Fm) / yoke top (ball plane) z                    -11.63 / -12.07 mm       PEEK ball (F Ø3, D Ø4) on both 45 deg flanks
+  class F: yoke top to tab underside (seated) / under the tab relief       1.27 / 1.27 mm       only the balls touch; class D magnet face = the 0.5 gap
+  class D: vees at (deg, Fm)                                               (15.0, 165.0, 270.0)          F = ARM-WEE fork as built; D = docking tools
+  class D: vee depth / mouth width                                          2.0 / 4.0 mm       
+  class D: ball centre z (Fm) / yoke top (ball plane) z                    -11.63 / -12.07 mm       PEEK ball (F Ø3, D Ø4) on both 45 deg flanks
+  class D: yoke top to tab underside (seated) / under the tab relief       1.27 / 2.77 mm       only the balls touch; class D magnet face = the 0.5 gap
+  ball contact from the vee axis F / D                                     1.41 / 1.41 mm       inside the 1.2 / 2.0 half-mouths
+  ARM-ATC master lowest point (lug inserts, Fm z)                                -6.1 mm       atc_params INS_Z
+  collar tab top under the master inserts (radial overlap r 25.5-30)              1.4 mm       R05: >= 0 with the tab roots at r >= 20 (ARM-WEE uses the same 1.4 mm)
+  lead-in post top z / radius from the axis (min)                          -6.0 / 33.5 mm       master Ø60: posts >= 10 mm outside r 30 (R05 asks >= 2)
+  magnet pole face to target (seated)                                             0.5 mm       shim-set
+
+B  Retention (R08): gravity + magnet, 0.5 g bump in every direction
+-------------------------------------------------------------------
+  magnet N52 Ø10 x 4 to a Ø10 x 2 steel target, field at the target face        0.413 T        
+  pull at the 0.5 mm design gap                                                  5.33 N        UNVERIFIED model (OI-2)
+    pull at a 0.3 mm gap                                                         5.76 N        
+    pull at a 0.8 mm gap                                                         4.69 N        
+    pull at a 1.2 mm gap                                                          3.9 N        
+  flux density in the target rim (2 mm low-carbon steel, Bsat ~2 T)              0.52 T        not saturated
+  fork (class F): CG inside the vee triangle by                                 15.21 mm       gravity only, no magnet (ARM-WEE calcs N: 15.2)
+  fork: vee reactions (N)                                                  0.49, 0.65, 0.42 N        
+  fork: smallest vee reaction under a 0.5 g bump, any direction                 0.063 N        > 0: stays seated
+
+  docking tool 250 g, CG Fm y 45: CG inside the vee triangle by                 -34.6 mm       negative = tips without the magnet
+    vee reactions without the magnet                                       2.07, 2.07, -1.69 N        
+    magnet pull for a factor 2 on tipping (2 x weight)                           2.77 N        
+  docking tool 250 g, CG Fm y 65: CG inside the vee triangle by                 -54.6 mm       negative = tips without the magnet
+    vee reactions without the magnet                                       2.56, 2.56, -2.66 N        
+    magnet pull for a factor 2 on tipping (2 x weight)                           4.37 N        
+  worst CG (y 65): factor on tipping with the design pull                        2.44          R08 >= 2 (pull / pull needed at 1 x weight)
+    same at a pull 30 % below the model (UNVERIFIED model)                       1.71          thin if < 2
+    vee reactions with the magnet (15 / 165 / 270 deg)                     1.98, 1.98, 3.83 N        
+  docking tool: smallest vee reaction, 0.5 g bump any direction, CG y 45-65      1.105 N        > 0: seated
+
+C  Pick and place forces (R09)
+------------------------------
+  docking tool: axial pull to lift it out (magnet + weight)                      7.78 N        R09 <= 10
+    with the magnet 30 % stronger than modelled                                  9.38 N        
+    against the B601-DM rated payload weight (1.5 kg)                           14.71 N        x 1.89; the magnet lets go within 1 mm (calc B)
+    against the ARM-ATC clamp minimum (the tool stays on the master)              110 N        x 14.1
+  fork: axial pull (weight only)                                                 1.56 N        
+  place: the arm only lowers the tool; ARM-ATC opens on PRESENT (ARM-ATC R16)          -          no rack actuator
+
+D  Contact stress: Ø4 PEEK ball on a 45 deg 6061 flank (Hertz, sphere on flat)
+------------------------------------------------------------------------------
+  docking tool, heaviest vee: vertical 4.80 N -> normal per flank                 3.4 N        
+    contact radius / peak pressure                                         108 um / 139 MPa      
+    max shear 0.31 p0 vs PEEK shear yield (118 / 2)                              43.2 MPa      x 1.37; 6061 x 3.2
+  fork (Ø4), heaviest vee: vertical 0.65 N -> normal per flank                   0.46 N        
+    contact radius / peak pressure                                         55 um / 72 MPa      
+    max shear 0.31 p0 vs PEEK shear yield (118 / 2)                              22.2 MPa      x 2.66; 6061 x 6.2
+  for comparison: a 52100 steel ball on the same flank (why PEEK)                 820 MPa      6061 max shear x 0.54 (< 1: brinells the tool's vee)
+
+E  Strength and stiffness (arm push on a seated tool, first mode)
+-----------------------------------------------------------------
+  worst arm push on a seated tool (ARM-INT: ~25 N without a lever)                 25 N        taught pose overshoot
+  tab class F: root bending (13.1 N at r 40, 12 x 3.3)                            9.7 MPa      x 29 on 6061 yield; 1.3 mm left above the vee apex
+  tab class D: root bending (17.3 N at r 40, 12 x 3.3)                           12.7 MPa      x 22 on 6061 yield; 1.3 mm left above the vee apex
+  yoke class F: farthest vee 83 mm from the column, bending at 25 N              15.4 MPa      x 17.9; deflection 0.160 mm (elastic, recovers)
+  yoke class D: farthest vee 82 mm from the column, bending at 25 N              15.3 MPa      x 18.1; deflection 0.156 mm (elastic, recovers)
+  column tube 3/4 x 1/16 in x 94: rod preload 2000 N + 25 N at 64 mm             20.2 MPa      x 13.6 on 6061-T6 yield
+  tube end stays closed under the push moment (preload x half-width > moment)       11.9          factor on joint opening
+  M6 thread hand-tapped in the 1/4 in 6061 base plate: strip load                5748 N        x 2.9 on the 2 kN preload (ICD-01 C1: 1.06 d engagement)
+  tube buckling under the rod preload (Euler, fixed-free, conservative)      1.12e+05 N        x 56.0 on the preload (the rod inside centres the tube)
+  column lateral stiffness at the yoke                                           1445 N/mm     
+  first bending mode with a 250 g tool + yoke on top                              339 Hz       > 30 Hz: no resonance with arm moves
+  tool sway at the plate for a 0.5 g bump                                         1.1 um       
+  fork column (174 mm, plate at z 200): stiffness / first mode with the fork  229 / 152 N/mm / Hz > 30 Hz
+  fork column: 25 N arm push at 64 mm, bending + 2 kN preload                    20.2 MPa      same section as the docking columns
+  yoke rotation about the column: square socket 3 mm deep, 0.1 clearance          0.6 deg      set once at assembly with the slot gauge; not a repeatability term
+
+F  Re-seat repeatability (R06: +-0.1 mm, +-0.3 deg)
+---------------------------------------------------
+  PEEK contact normal stiffness                                                   876 N/mm     
+  friction-limited residual offset per contact (mu 0.3, Slocum order of magnitude)        1.2 um       
+  self-centring: flank angle 45 deg vs friction angle atan 0.3 = 16.7 deg         yes          tan 45 = 1 > mu 0.30
+  plate centre repeatability estimate (3 contacts, x 3 for placement scatter)          3 um       R06 100 um: x 10+; T in 05 (20 cycles)
+
+G  Capture (R07, DR-03: +-1.5 mm, +-2 deg)
+------------------------------------------
+  class F with the ARM-WEE vees as built (1.2 deep), vees + posts          1.20 / 2.73 mm / deg below DR-03: the reason for design Q4
+  class F, vees only: translation / rotation                               2.00 / 2.86 mm / deg R07 1.5 / 2.0: meets
+  class F, vees + lead-in posts: translation / rotation                    2.00 / 2.86 mm / deg R07 1.5 / 2.0: meets
+  class D, vees only: translation / rotation                               2.00 / 2.86 mm / deg R07 1.5 / 2.0: meets
+  class D, vees + lead-in posts: translation / rotation                    2.00 / 2.86 mm / deg R07 1.5 / 2.0: meets
+  ARM-INT worst hand-off error (ARM-ATC calcs G)                           0.78 / 0.36 mm / deg 
+
+H  Presence sensing (R10)
+-------------------------
+  sensor                                                                   ITR8307 (Everlight) reflective, 3.4 x 2.7 x 1.5; comparator on RCK-J01          UNVERIFIED part choice (OI-3)
+  sensor face to the tab land, seated                                             1.5 mm       ITR8307 datasheet: peak response at ~1 mm, falls to ~20 % at 3-4 mm
+  lifted 3 mm: gap                                                                4.5 mm       comparator threshold at 50 % of the seated signal (set in 05)
+  current per slot (IR LED 10 mA + comparator)                                     11 mA       R10 <= 25
+  5 slots from the IOB 5 V                                                         55 mA       
+  output: open drain, pulled up on the IOB, 1 DI per slot                        5 DI          ELC-IOB expansion board (Q5)
+
+I  Mass (R14 <= 4.0 kg, rack without tools)
+-------------------------------------------
+  modelled rack parts (cad_report.json: yokes, columns, base, pads, balls, magnets, PCBs, extras)       1488 g        
+  fasteners, dowels, harness (estimate)                                           275 g        
+  rack total                                                                     1.76 kg       R14 4.0: x 2.27
+  rack collar RCK-M05 on each docking tool (tool budget, ICD-02 2.3 250 g)       34.8 g        + 1.2 g target
+
+J  Electrical safety, IEC/UL 61010-1 (ADR-0020), R16
+----------------------------------------------------
+  supply on the rack                                                       5 V DC from ELC-IOB          DR-10 <= 24 V; below 61010-1 6.3.1 hazardous-live
+  energy                                                                   IOB 5 V branch fused (ICD-09)          limited-energy circuit (61010-1 9.4)
+  moving parts                                                             none on the rack; the arm is ARM-INT / SAF-HAZ          61010-1 7.3
+  magnets                                                                  N52 Ø10 x 4, 5.3 N at 0.5 mm, recessed in the yoke          no pinch force a person can feel; pacemaker label in the manual (SAF-HAZ)
+  sharp edges                                                              edges broken 0.3 x 45 deg; post tops chamfered          61010-1 8.2.1
+  hot surfaces                                                             rack >= 43 mm from the CUR plate and lid (arm check H)          R13; nothing printed
+
+K  Cost against the allocation (AGENTS.md 4a; bom.csv)
+------------------------------------------------------
+    RCK-S01   Base plates A-E: one per column group (slot 1; slot 2; slo     5 x   10.00 =   50.00 USD
+    RCK-S02   Yoke blank class D (4 docking tools): sector r 31-54 + 3 l     4 x    8.00 =   32.00 USD
+    RCK-S03   Yoke blank class F (fork): sector r 31-54 + 3 lobes, colum     1 x    8.00 =    8.00 USD
+    RCK-STK   Stock: 6061-T6 plate 5/16 in x 6 x 12 in (5 collars) + 606     1 x   25.00 =   25.00 USD
+    RCK-C01   Ball Ø4.0 mm PEEK, Grade 1-3 class (3 per slot for 5 cradl    20 x    0.45 =    9.00 USD
+    RCK-C02   Magnet N52 Ø10 x 4 mm, axially magnetised, Ni plated (4 do     5 x    0.80 =    4.00 USD
+    RCK-C03   Magnet target: Ø10 x 2 zinc-plated low-carbon steel disc,      5 x    0.30 =    1.50 USD
+    RCK-C04   Column tube: 6061-T6 square tube 3/4 x 3/4 in x 0.065 in w     1 x   22.00 =   22.00 USD
+    RCK-C05   Tie-rods: M6 A2-70 threaded rod 1 m, 7 nuts + 7 washers A2     1 x    7.00 =    7.00 USD
+    RCK-C06   Lead-in posts: ISO 8734 Ø4 m6 x 12 hardened dowel pins (4     25 x    0.25 =    6.25 USD
+    RCK-C07   Type P locating pins: M6 thread, Ø8 g6 head (L1, L2 per ba    10 x    4.00 =   40.00 USD
+    RCK-C08   Fixing kit per base plate: 3 x DIN 988 shim rings 6 x 12 x     5 x    5.00 =   25.00 USD
+    RCK-C09   Purge cup: PP sample cup 10 ml, Ø16 (dispense purge, R02),     2 x    1.50 =    3.00 USD
+    RCK-C10   Nozzle cleaning brush: nylon round brush Ø12, bristles up      2 x    2.50 =    5.00 USD
+    RCK-C11   Scribe tip inspection target: 10 x 10 mm Si chip cut from      1 x    0.00 =    0.00 USD
+    RCK-J01   Presence sensor PCBA (R10): ITR8307 reflective opto + LMV3    10 x    3.00 =   30.00 USD
+    RCK-C12   Sensor harness: 5 x 3-core 28 AWG, 0.8 m, JST-SH 3-pin eac     5 x    1.30 =    6.50 USD
+  BOM total                                                                     274.2 USD      vs allocation 90 (cost-allocations.md): OVER by 184 (owner question)
