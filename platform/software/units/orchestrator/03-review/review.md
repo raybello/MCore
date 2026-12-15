@@ -4,7 +4,7 @@
 |---|---|
 | Plane | [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/) (SW-ORC) |
 | Design commit | the head of branch `MCORE-54-sw-orc-orchestrator` (see the PR) |
-| Reviewer | Project Manager under owner delegation (review round 1 on PR #75, 2026-12-15); sign-off pending |
+| Reviewer | Project Manager under owner delegation (review rounds on PR #75, 2026-12-15); signed 2026-12-15 at c005b6f |
 | Date | 2026-12-15 (round 1) |
 | Agent pre-review | agent:claude-sw-orc, 2026-12-15 (A1–A10 below); not an approval |
 
@@ -51,3 +51,21 @@ Agent pre-review by agent:claude-sw-orc on 2026-12-15.
 | R1-1 | Pre-entry pose on the WET entry line at Z_s + 25 outside the band (PM item 1) is not reachable: one IK branch, link4 within 20 mm of the PRS-MFR column from ≈ 158 mm out, contact from ≈ 168 mm; the band needs ≈ 174 mm. Every pose 175–200 mm out at headings ±40° and +0…60 mm hits the PRS | H | staging pose = last sample of the planned transit with arm, fork and wafer ≥ 10 mm outside the band, reached with the shutter closed; same rule, off the line | |
 | R1-2 | Window target 12 s: measured 12.40–12.42 s (max 12.42 s) in TV-1; the in-band motion at the ICD-03 corridor speeds and the simulator's 60°/s joint-speed assumption (UNVERIFIED) is ≈ 11.3 s + 2 × 0.5 s shutter strokes | M | within the 15 s guard and 7.5 s inside the 20 s auto-close; levers: measured joint speeds (ARM-INT 05), ARM-WEE fork geometry (shorter in-band transit) | |
 | R1-3 | Benchmark had no arm, fork or wafer body | M | F1 case added (link6 hull, changer cylinder vs the slot-5 cradle STEP, BRepExtrema vs fcl) | |
+
+## PM sign-off (2026-12-15, head c005b6f)
+
+Checked by the reviewer: the WET window code path (`actions.py` staging split at the band, the 15 s look-ahead guard
+that retracts before continuing, window timed from the open command to the closed read-back) and
+`tests/test_wet_window.py` (normal pick inside the guard with the shutter closed and the arm out of the band; a forced
+9 s slow hand-off ends in ORC_WET_WINDOW with the arm retracted, the shutter closed by command and no auto-close).
+CI green at c005b6f (49 tests, 92 % coverage).
+
+* **R1-1 accepted:** the staging pose is the last transit sample with arm, fork and wafer >= 10 mm outside the band,
+  reached with the shutter closed; the in-band path is checked on the twin like every other path.
+* **R1-2 accepted:** 12.42 s against the 12 s target still leaves 7.6 s to the FW-IO 20 s auto-close, and the 15 s guard
+  is the hard limit. The 60 deg/s joint speed is unverified: ARM-INT measures it in 04-build and SW-ORC re-times the
+  window with it; if the measured window exceeds 15 s the WET hand-off stays refused until it is fixed.
+* **F1** (slot-5 fork cradle under the wrist) is an ARM-RCK defect, fixed in its own PR (MCORE-226); the default
+  config keeps refusing the CTS and WET hand-offs until that merges and the exclusion is removed.
+
+**03-review passed** by the Project Manager under owner delegation (`approved_by: raybello`, as PRs #54, #66, #74).
