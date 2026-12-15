@@ -57,10 +57,10 @@
   D1 seat diameter (DR-04, ICD-03 spin chuck)                                  60 mm       PASS vs <= 80 (Ø60 per ICD-03). 
   D2 seat proud of the bowl rim (the only structure in the paddle footprint)             14.0 mm       PASS vs >= 8. collar/chuck skirt are inside r 28 < tine 43
   D3 tine bottom over the rim at release (pad top Z_s - 3)                    8.0 mm       PASS vs >= 2 (ICD-03 margin). 
-  D4 raised lid skirt over the wafer top at approach (Z_s + A)               11.5 mm       PASS vs >= 10. skirt bottom 158, A = 20
-  D5 raised nozzle tips over the wafer top at approach                       40.0 mm       PASS vs >= 10. 
+  D4 raised lid skirt over the wafer top at approach (Z_s + A)               12.0 mm       PASS vs >= 10. skirt bottom 158, A = 20
+  D5 raised nozzle tips over the wafer top at approach                       40.5 mm       PASS vs >= 10. 
   D6 paddle level out to r (root 44 + level neck 60)                          104 mm       beyond the bowl wall r 77: the rising neck never meets the bowl
-  D7 retreat length before lifting (tine tips leave the wafer + 2 mm)               60 mm       PASS vs >= 57.5. tine tip at y +30 ASSUMPTION (ARM-WEE)
+  D7 round tine tip outside the wafer edge at the lift point (60 mm retreat turned 4 deg)             2.25 mm       PASS vs >= 2 (L >= 59.6). ARM-WEE tips (PR #61); a square tip at y +30 would sit 1.0 mm INSIDE the wafer (lift would catch it)
   D8 radial room between the chuck and the bowl wall for the tines             20.0 mm       tine outer edge r 53, bowl wall r 73
   D9 tine inner edge to the chuck edge (lateral capture)                     13.0 mm       PASS vs >= 1.5 + 0.78 (DR-03 + ARM-INT worst). 
   D9b tine-chuck gap after the angled retreat (sideways shift 60 sin 4 deg)              8.8 mm       PASS vs >= 2.28 (DR-03 + ARM-INT worst). sideways 4.2 mm toward +X (PM review Q1)
