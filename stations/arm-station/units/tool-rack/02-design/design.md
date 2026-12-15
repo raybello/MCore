@@ -7,7 +7,7 @@
 | Requirements | `../01-requirements/requirements.md` (R01–R04 from plan.md 6.2.4, R05–R19 added). **Owner decision 2026-12-14: 5 tools, the spare is removed** (R01; PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)) |
 | Inputs | ARM-INT (PR #34: model, rules), ARM-ATC (PR #58: ATC-TP plate, master envelope, unlatch only on PRESENT), ARM-WEE (PR #61: fork collar vees, fork CAD; rack bay intake [MCORE-187](https://plane.raybello.com/voltpak/browse/MCORE-187/)), CUR-HOT (PR #53), FRM-ENC scene (PR #56), **WIO-CAS / WIO-PAL (PR #66 @ a1e798c: carrier and prealigner bodies, extended WIO zone, their hand-off paths)**; ICD-01/02/04; the PRS dock side slide-in keeps the plate 60 mm from C and the 80 × 80 envelope (coordinator, 2026-12-14) |
 | Parameters | `calcs/rck_params.py`: every number of the CAD and the calcs, with its source |
-| Calcs | `calcs/rck_calcs.py` → `rck_calcs_output.txt` (sections A–K, quoted as calcs A … K); `calcs/rck_layout.py` → `rck_layout_output.txt` (slot search); `calcs/rck_sweep.py` (other stations' swept paths); `calcs/rck_arm_check.py` → `rck_arm_check_output.txt` (arm check R, P, H, X, E, B); `calcs/rck_wio_clearance.py` → `rck_wio_clearance_output.txt` |
+| Calcs | **PM round 3 (F1): `calcs/rck_twin_check.py` → `rck_twin_check_output.txt` (SW-ORC twin, every path, before/after), `calcs/rck_f1_brep_check.py` → `rck_f1_brep_check_output.txt` (exact BRep, PRS motion extremes), `calcs/rck_twin_runs_output.txt` (TV-1 / e2e engine runs)**; `calcs/rck_calcs.py` → `rck_calcs_output.txt` (sections A–K, quoted as calcs A … K); `calcs/rck_layout.py` → `rck_layout_output.txt` (slot search); `calcs/rck_sweep.py` (other stations' swept paths); `calcs/rck_arm_check.py` → `rck_arm_check_output.txt` (arm check R, P, H, X, E, B); `calcs/rck_wio_clearance.py` → `rck_wio_clearance_output.txt` |
 | CAD | `cad/rck_cad.py` → part STEPs, `cad/export/ARM-RCK.step` + `.glb` (ADR-0018, deck frame), `cad/ARM-RCK_with_tools.step` (renders); placement in `00-program/layout/placements.yaml` |
 | Visuals | `img/` (renders by `tools/render.py`, plots and the arm GIF by `img/render_rck.py`), section 10 |
 | BOM | `bom.csv`: **BOM $228 vs allocation $90 (cost-allocations.md): +$138 after the PM's two cost levers, accepted for rev 1 by the owner (Q7)** |
@@ -28,7 +28,7 @@ here as long as the tools keep the collar.
 | 2 | probe | D | (290, 310) | 120 | −90° | 0° |
 | 3 | dispense | D | (360, 200) | 120 | −120° | −30° |
 | 4 | nozzle | D | (310, 440) | 120 | −45° | +45° |
-| 5 | wafer fork | F | (440, 580) | 200 | −120° | −30° |
+| 5 | wafer fork | F | **(720, 410)** (PM round 3, F1) | 200 | −120° | −30° |
 | — | accessory block (purge cup, brush, scribe target) | — | (450, 260) | top 140 | 0° | — |
 
 ```
@@ -65,9 +65,12 @@ down (calcs B). The fork's centre of mass is inside its triangle, so it needs no
    serves WIO, CUR and the feeders: wherever the arm can reach a slot, the swept path is closer than 20 mm (median
    −10 mm, best +7 mm). At z 120 the docking tools and their cradles stay inside the 120 mm that ARM-INT allocated to
    the rack, and every other station's path keeps ≥ 30.1 mm (arm check E).
-3. The fork is parked only while a docking tool is on the arm. It must clear the docking-tool paths only, not the wafer
-   paths it runs itself. Its old slot 5 bay (ARM-WEE pose (275, 225)) took the space of two docking cradles. It moves to
-   the open corridor behind the arm at (440, 580) (Q2b).
+3. The fork is parked only while a docking tool is on the arm. Its old slot 5 bay (ARM-WEE pose (275, 225)) took the
+   space of two docking cradles. It moved to the corridor behind the arm at (440, 580) (Q2b), checked against the
+   docking-tool paths only. **PM round 3 (SW-ORC finding F1, [MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/)):
+   the empty cradle stays on the deck while the fork runs the wafer paths, and at (440, 580) it lay under the wrist on
+   the CTS-SPN and WET-BNC hand-offs (contact). The cradle moved to (720, 410), yaw −120, plate z 200, in the empty
+   front strip of the PRS zone (§5a, Q2d), where every path clears it (CTS 28.0 mm, WET 45.0 mm).**
 
 ## 2. Results against the requirements
 
@@ -76,15 +79,15 @@ down (calcs B). The fork's centre of mass is inside its triangle, so it needs no
 | ARM-RCK-R01 slots | 5 cradles (owner decision: no spare): 4 class D, 1 class F, each with a reflective presence sensor | §3, calcs H | meets (design); T in 05 |
 | ARM-RCK-R02 extras | accessory block: PP purge cup, nylon brush, Si target chip | arm check X: cup 0.71, brush 0.60, target 0.45 | meets (A); D in 05 |
 | ARM-RCK-R03 build | SendCutSend base plates and yoke blanks, Carvera finishing, PEEK balls, vees on the tools | §13 | changed by the owner's Carvera rule (Q6) |
-| ARM-RCK-R04 position | 5 slots of §1; docking plates at z 120, fork at z 200; the rack leaves the ICD-01 zone | §5 | **needs Q1, Q2** |
+| ARM-RCK-R04 position | 5 slots of §1; docking plates at z 120, fork at z 200; the rack leaves the ICD-01 zone; fork cradle in the PRS-zone front strip (PM round 3) | §5, §5a | Q1, Q2 approved; **ICD-01 zone exception Q2d** |
 | ARM-RCK-R05 plate-frame interface | collar standard in Fm; nothing inside the master envelope + 2 mm: posts ≥ 3.5 mm outside r 30 at the inserts' height, collar tabs 1.4 mm under the inserts | calcs A | meets |
 | ARM-RCK-R06 re-seat | Maxwell vees, 45° flanks (tan 45 > μ 0.3: self-centring) | ~3 µm estimate vs ±100 µm (calcs F) | meets (A); T in 05 |
 | ARM-RCK-R07 capture | 2.0 mm vee mouths + 1.5 mm tab chamfers against Ø4 dowel posts | 2.00 mm / 2.86° both classes (1.20 / 2.73° with the fork as built, Q4) | meets with Q4 |
 | ARM-RCK-R08 retention | magnet 5.3 N (model) on class D; gravity on the fork | tipping × 2.44 at CG y 65 (× 1.71 if the pull is 30 % low: **thin**, OI-2); 0.5 g bump: every vee stays loaded (≥ 1.1 N D, ≥ 0.06 N F) | meets (A, thin); T in 05 |
 | ARM-RCK-R09 forces | pull-off = magnet + weight | 7.8 N (9.4 N if the magnet is 30 % strong) ≤ 10 | meets |
 | ARM-RCK-R10 presence | ITR8307 + comparator on RCK-J01, 1.5 mm under a flat land of the back tab | 11 mA per slot, 55 mA for 5, open drain to the IOB | design; T in 05 (OI-3) |
-| ARM-RCK-R11 arm paths | ARM-INT model, real rack + parked tools, PR #66 WIO bodies, 2 mm steps | every slot passes (scores 0.14–0.49); arm links ≥ 25.5 mm from the rack; carried tool ≥ 7.4 mm from the other slots (rule 5, Q2c); other stations ≥ 28.2 mm; every other station's path ≥ 30.1 mm from the rack | meets (A) |
-| ARM-RCK-R12 parked envelopes | 3D point clouds | pairs ≥ 7.4 mm (rule 5, Q2c); other stations ≥ 22.8 mm; arm-base keep-out cleared by 2.2 mm; WIO-CAS carrier 41.0 mm | meets (A); keep-out thin |
+| ARM-RCK-R11 arm paths | ARM-INT model, real rack + parked tools, PR #66 WIO bodies, 2 mm steps; **SW-ORC twin on every hand-off (PM round 3)** | every slot passes (scores 0.14–0.62); arm links ≥ 25.5 mm from the rack; carried tool ≥ 7.4 mm from the other slots (rule 5, Q2c); other stations ≥ 28.2 mm; every other station's path ≥ 30.1 mm from the rack (ARM-INT model, empty fork cradle included) and **≥ 28.0 mm on the SW-ORC twin (CTS-SPN)** | meets (A) |
+| ARM-RCK-R12 parked envelopes | 3D point clouds; slot 5 exact BRep (PM round 3) | pairs ≥ 7.4 mm (rule 5, Q2c); other stations ≥ 22.8 mm; arm-base keep-out cleared by 2.2 mm; WIO-CAS carrier 41.0 mm; slot 5 + parked fork ≥ 53.0 mm from every station, ≥ 58.7 mm from PRS-CXY/FST/CHK at the CXY hard stops | meets (A); keep-out thin |
 | ARM-RCK-R13 hot surfaces | — | 50.8 mm to the CUR lid, 54.3 mm to the plate (≥ 43) | meets |
 | ARM-RCK-R14 mass | CAD + fasteners | 1.76 kg (≤ 4.0) | meets |
 | ARM-RCK-R15 fixing | 3-2-1 per base plate (PM review round 1): 1 locating pin, 2 M6 clamp bolts, 3 shim-ring pads on the deck grid | 5 plates; a refitted plate needs its slot re-taught | meets with Q6 |
@@ -169,6 +172,62 @@ teach step, R15).
   of two docking cradles.
 * A fifth docking tool (the old spare) never fits under these rules; the owner removed it.
 
+## 5a. Fork cradle relocation (PM round 3, SW-ORC finding F1, [MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/))
+
+![Top view before / after: the arm at the CTS sample nearest the rack](img/f1_top_before_after.png)
+
+**Finding.** The SW-ORC digital twin (PR #75, design §8.6 F1) refused the CTS-SPN and WET-BNC hand-offs by default:
+at (440, 580) the empty slot 5 cradle (RCK-M02 yoke, column, base plate E) lies under link 5 / link 6 / changer, and
+the hand-offs touch it (−0.6 mm, contact; the twin subtracts the tessellation deviation). The simulation ran with the
+exclusion `rck-slot5-fork-cradle`. Two causes: Q2b checked the fork position against the docking-tool paths only
+(the fork is on the arm for the wafer paths), and `calcs/rck_arm_check.py` E dropped the whole class F slot from the
+wafer paths, so the **empty cradle**, which stays on the deck, was never a body for them. Fixed: E keeps the empty
+cradle (`RACK_NF`).
+
+**Search.** Swept volume of every SW-ORC path (twin moving bodies: link hulls, changer, fork, tines, wafer; all
+wafer hand-offs incl. the WIO-CAS slots 1–5, the docking-tool paths, the PRS dock, the joint moves from and to park),
+3 mm voxels, plus the ARM-INT feeder / tray / up-camera paths (`rck_sweep.py`). Candidates on a 20 mm × 30° grid
+(10 mm × 15° near the result), plate z 200, the real slot 5 parts and the parked ARM-WEE fork. Rules: empty cradle
+≥ 20 mm from the wafer paths, cradle + parked fork ≥ 20 mm from the docking-tool paths and the stations, ≥ 5 mm from
+the other slots, ≥ 30 mm from the walls, outside the r 100 arm-base keep-out, and inside B601 J1 reach (mount yaw 90°,
+J1 ±160°: no slot can sit at base headings −125° … −55°, the front centre of the corridor).
+
+* **The arm corridor (ICD-01 §1.5, x ≤ 620) has no pose.** The front centre (x 480–560, y 140–240, which clears
+  every path by ≥ 50 mm) is in the J1 dead zone: no IK at plate height. The rest is under the CTS / WET / PRS paths
+  or within 20 mm of FDR-TRY / PRS-MFR (best corridor candidate (560, 590): −19.8 mm against the rule).
+* **The empty front strip of the PRS zone** (x 620–1000, y 300–465: the PRS-MFR frame starts at y 465) holds the
+  fork with margin. **Result: plate (720, 410), yaw −120, z 200** (column foot (676, 410), base plate E 76 × 76 on
+  the deck grid, pin (662.5, 362.5), bolts (662.5, 387.5) and (687.5, 362.5)).
+
+**Checks at (720, 410)** (outputs in `calcs/`):
+
+| Check | Result | Rule |
+|---|---|---|
+| SW-ORC twin, every wafer hand-off (`rck_twin_check_output.txt`), nearest ARM-RCK part | CTS-SPN **28.0 mm** (was −0.6, contact), WET-BNC **45.0** (was −0.6), CUR 38.0, WIO-PAL 44.3, WIO-CAS slots 1–5 ≥ 45.0, PRS chuck 92.5; no ARM-RCK pair amber or red | ≥ 20 |
+| Twin, docking tools at RCK:1–4 and the PRS dock with the fork parked | unchanged: links / tool ≥ 10.2 mm from the rack; PRS dock 92.5 | ≥ 10 own station |
+| Twin, fork place / pick at RCK:5 | links ≥ 34.1 mm from the rack, joint margin **38.3°** (SW-ORC seed updated) | ≥ 10 / ≥ 10° |
+| ARM-INT model, slot 5 pick path (`rck_arm_check_output.txt` R) | score **0.62**, joint margin **38.3°**, other stations 72.9 mm, arm → rack 25.5 mm | ≥ 0 / ≥ 10° / ≥ 20 / ≥ 10 |
+| Exact BRepExtrema, cradle + parked fork (`rck_f1_brep_check_output.txt`) | PRS-MFR **57.7 mm** (tray), PRS-DCK bar 192.4, scribe parked in the dock 207.2, PRS-OPT 253.9, FDR-TRY 53.0, FDR-UPC **53.0**, FDR-TAP 183.0, CTS-SPN 228.0, ARM-INT 88.0, other rack slots 170.1 | ≥ 20 (≥ 5 rack) |
+| BRepExtrema, PRS-CXY + FST + CHK at the 9 corners of the CXY hard stops (±26.5 mm) | worst **58.7 mm** at (−26.5, −26.5) | ≥ 20 |
+| Exact seat-and-lift check, slot 5 (`../cad/rck_lift_check_output.txt`) | unchanged by the move (cradle and fork move together): 0 frames with overlap | 0 |
+| SW-ORC engine, e2e-smoke and TV-1 (1 and 2 wafers) with the exclusion removed (`rck_twin_runs_output.txt`) | TV-1 2 wafers 77/77, 1 wafer 39/39, e2e-smoke 15/15: Complete, **no alarms** | Complete, no alarm |
+
+**Access (PM condition 3).** The cradle and the parked fork occupy x 666–845, y 310–464, deck z 30–200, behind the
+feeder tray (y ≤ 295) and in front of the PRS-MFR tray (57.7 mm). They are 305 mm behind the right front door plane
+(door x 512–968) and their top (deck z 200) is 122 mm below the PRS chuck seat plane (bench 507.8). A hand reaching
+through the right door to the chuck for maintenance or wafer recovery passes over them; they do not block it. The
+fork lifts out of its cradle by hand (60 mm straight up) when more room is needed, and base plate E comes off with 2
+bolts (re-teach slot 5 after a refit, R15).
+
+**Deviation (ICD-01 §1.3 / §1.5, Q2d).** The slot 5 column (≤ 200 mm) stands in the PRS zone's front strip, outside
+the RCK zone, as the Q2b position stood in the arm corridor. The strip holds no PRS hardware (PRS-MFR from y 465) and
+the PRS units keep ≥ 57.7 mm at their motion extremes. The PM folds the ICD-01 text into the PGM-REQ catch-up after
+this PR. `rck_cad.py` keeps base plates out of the PRS zone from y 465 (the frame front) instead of y 300.
+
+**Park pose.** The transits in the TV-1 / e2e runs go through the current ARM-INT park [0, −75, −10, 70, 0, 0].
+A self-collision finding on that park (SW-UI, vendor meshes) will change it in a separate ARM-INT PR; the transits
+through park and the slot 5 pick are re-checked there.
+
 ## 6. Arm reach and clearance (R11, R18; `calcs/rck_arm_check.py`)
 
 **Model.** The ARM-INT model unchanged (URDF, collision points, 200 mm riser, study rules), the FRM-ENC scene with
@@ -182,7 +241,7 @@ cradle and every parked tool (docking tools as the ICD-02 envelope, the fork as 
 | Slot 2 probe | 0.49 | approach 0 mm | 50.8 / 25.5 / 11.5 / 33.0° |
 | Slot 3 dispense | 0.14 | approach 0 mm, joint margin **11.4°** | 28.2 / 25.5 / 23.8 / 11.4° |
 | Slot 4 nozzle | 0.14 | lift 62 mm, σ_min 0.114 | 33.8 / 25.5 / 24.8 / 20.2° |
-| Slot 5 fork | 0.21 | approach 62 mm | 38.3 / 25.5 / 62.0 / 24.6° |
+| Slot 5 fork (720, 410), PM round 3 | 0.62 | approach 62 mm | 41.6 / 25.5 / 244.8 / 38.3° |
 | Accessories (docking tool, working point 120 mm off the plate, dip 8 mm) | cup 0.71, brush 0.60, target 0.45 | — | other stations ≥ 59 mm |
 
 Rules: other stations ≥ 20 mm, arm links → rack ≥ 10 mm, carried tool → other slots ≥ 5 mm (Q2c), joint margin ≥ 10°,
@@ -197,13 +256,13 @@ walls ≥ 30 mm, σ_min ≥ 0.10.
 | CTS coater (design path) | 37.6 mm |
 | WIO-CAS (130, 120), z 180–220, −110°, retreat 90 (PR #66) | 50.1–90.1 mm |
 | WET 166°, retreat 60 (ARM-WEE Q3) | 59.5 mm |
-| PRS dock, feeders, trays, up-camera (the fork parked) | ≥ 127 mm |
+| PRS dock, feeders, trays, up-camera (the fork parked at (720, 410)) | ≥ 74.2 mm (feeder lane 3) |
 | PRS chuck | 171.6 mm |
 
 **Clearance to the WIO-CAS carrier of PR #66** (`rck_wio_clearance_output.txt`): the parked rack and tools are 41.0 mm
 from the carrier (31.0 mm from the prealigner). The arm, master and tool along every rack pick path stay ≥ 40.4 mm from
 the carrier (slot 1) and ≥ 28.2 mm from the prealigner (slot 3). PR #66 checked the ARM-WEE slot 5 fork pick at 22.3 mm
-from the carrier; with the fork moved to (440, 580), its pick path is 346.8 mm from it.
+from the carrier; with the fork at (720, 410) (PM round 3), its pick path is 344.6 mm from it.
 
 ![Clearance along every pick path](img/arm_path_clearance.png)
 ![Arm at every slot](img/rack_pick_paths.gif)
@@ -309,6 +368,7 @@ docking tool (inside its 250 g, ICD-02 §2.3).
 | Magnets | 4 × N52 Ø10 × 4, recessed, 5.3 N: no pinch a person can feel; a pacemaker note goes in the manual | SAF-HAZ note |
 | Sharp edges | edges broken 0.3 × 45°, dowel tops chamfered 0.5 | 61010-1 8.2.1 |
 | Hot surfaces | 50.8 mm from the CUR plate and lid; nothing printed on the rack | R13, DR-06 |
+| Operator access (PM round 3) | the fork cradle sits 305 mm behind the right front door, 122 mm under the PRS chuck seat plane, under the reach line to the chuck; the fork lifts out by hand | §5a |
 | Falling tool | a tool not seated reads not-PRESENT, so ARM-ATC will not open (R16); a dropped 250 g tool falls ≤ 120 mm (fork ≤ 200 mm) inside the closed cell | equipment damage only (SAF-HAZ FMEA input) |
 
 **Thin margins (flagged; accepted by the PM at review round 1, 2026-12-15, all measured in 05):**
@@ -361,6 +421,8 @@ Why it is still over:
 * One combined base plate where neighbouring slots allow (about −$15).
 * The sensor PCBAs on one shared rack panel (about −$10).
 
+**PM round 3 (F1, MCORE-226): no cost change.** `bom.csv` sum $227.75, unchanged (same parts and quantities; base plate E keeps its 76 × 76 size, only its hole positions move); `allocations.py` re-run gives no change.
+
 Re-run on this branch: `00-program/bom/calcs/allocations.py` → projected cell **$19,654** (was $19,516 on main before
 this PR; `cost-allocations.md`, `cost-rollup.md`).
 
@@ -376,6 +438,9 @@ this PR; `cost-allocations.md`, `cost-rollup.md`).
 | `cad/rck_lift_check_output.txt` | exact seat-and-lift check, slots 1 and 5, dz 0–60 mm: overlap and min distances | `python3 cad/rck_lift_check.py` |
 | `img/layout_before_after.png`, `arm_path_clearance.png`, `magnet_pull.png`, `capture.png`, `rack_pick_paths.gif` | calcs plots and the arm at every slot | `python3 img/render_rck.py` |
 | `img/cell_context.png` | the rack in the cell | `python3 tools/assemble_cell.py --png …` |
+| `img/f1_top_before_after.png` | PM round 3 (F1): top view of the rack and the arm corridor, fork cradle at (440, 580) and (720, 410), the arm at the CTS sample nearest the rack | `python3 img/render_f1.py` (SW-ORC twin) |
+| `img/f1_handoffs.gif` | PM round 3 (F1): CTS-SPN place before and after, WET-BNC place, fork placed into slot 5; red = contact, amber = below the rule | `python3 img/render_f1.py` |
+| `img/f1_cradle_diff.png` | ARM-RCK export before / after (top, iso) | `tools/render.py diff …/cad/export/ARM-RCK.step --before origin/main` |
 
 `assemble_cell.py` warns on bounding-box overlaps between ARM-RCK and CUR-HOT, WET, WIO and ARM-INT. The rack is spread
 around the arm, so its one bounding box covers parts of its neighbours. The real distances are point-to-body in arm
@@ -393,6 +458,7 @@ PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)
 | Q1 | R04 / ICD-01 §1.3 put the plate tops at deck z 200. At z 200 a docking tool sits in the arm's swept paths to WIO, CUR and the feeders wherever the arm can reach it. | **Docking-tool plates at z 120, the fork at z 200.** The docking tools and their cradles then stay inside the ≤ 120 mm that ARM-INT allocated to the rack, and every other path keeps ≥ 30.1 mm. ICD-01 §1.3/§1.5 and R04 via PGM-REQ ([MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)). |
 | Q2 | The ICD-01 §1.3 slot list does not hold docking tools with the 60 mm bracket (−6.8 mm overlaps), and the rack no longer fits the RCK zone. | **Adopt the 5 slots of §1.** The rack zone becomes the 5 slot columns plus the accessory block (≤ 120 mm high except the fork column, ≤ 200). The ICD-01 §1.5 corridor rule names these columns. PGM-REQ [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/). |
 | Q2b | The fork's ARM-WEE pose (275, 225) leaves no room for 4 docking cradles. | **Fork at (440, 580), yaw −120, plate z 200** (passes its pick path at 0.21; 346.8 mm from the WIO carrier). The fork only has to clear the docking-tool paths, which it does by ≥ 127 mm. `placements.yaml` ARM-WEE entry moved in this PR; closes [MCORE-187](https://plane.raybello.com/voltpak/browse/MCORE-187/). |
+| **Q2d (PM round 3, F1)** | The fork cradle at (440, 580) lies under the wrist on the CTS-SPN and WET-BNC hand-offs (SW-ORC twin: −0.6 mm, contact). Q2b checked it against the docking-tool paths only, and `rck_arm_check.py` E dropped the whole class F slot, empty cradle included, from the wafer paths. | **Cradle at (720, 410), yaw −120, plate z 200** (§5a). Clears every path (CTS 28.0, WET 45.0 mm), the PRS units at their motion extremes by ≥ 57.7 mm, fork pick score 0.62 / joint margin 38.3°. **Design deviation: ICD-01 §1.3/§1.5 zone exception** (the front strip of the PRS zone, x 620–1000, y 300–465, is empty; the corridor reasoning of Q2b). The PM folds the ICD-01 text into the PGM-REQ catch-up. No ordered part and no cost changes. |
 | Q2c | Clearance between parked tools: with 10 mm, only 3 docking tools fit with the PR #66 WIO bodies. | **≥ 5 mm between parked envelopes, and between the carried tool and the other slots on the vertical pick path.** The arm links keep 10 mm and other stations 20 mm. The envelopes are ICD-02 allowances (the scribe is 56 × 56 plus a 20 mm lower body), and ARM-INT leaves the tool's clearance within its own station to the ICDs. Measured with the real tools in 05. |
 | Q3 | The rack holds docking tools through a collar under the ATC-TP plate (class D vees, steel target); ICD-04 §4.6 said "the ICD-02 ball set". | **Adopt the collar standard (§4); ARM-RCK makes the 4 RCK-M05 collars.** The tool brackets attach 6.5 mm lower; +36 g per tool. Intake [MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/). |
 | Q4 | The fork's 1.2 mm vees give 1.20 mm capture (DR-03 asks 1.5). | **ARM-WEE cuts its vees 2.0 deep and chamfers the tab sides 1.5 × 45°** (CAM change, fork in build): capture 2.00 mm / 2.86°. Intake [MCORE-203](https://plane.raybello.com/voltpak/browse/MCORE-203/). |
@@ -435,6 +501,8 @@ pockets ≤ 4 × tool Ø, two-sided parts re-registered on features (plan 5.1, D
 | RCK-M02 yoke F × 1 | 108 × 95 × 6.35 | blank | 2 | as M01 | 1.1 h |
 | RCK-M05 rack collar × 4 | 90 × 81 × 6.5 | 6061 5/16 in plate | 2 | vee depth 2.0 ± 0.05 and position ±0.05 at r 40: OK with a 90° chamfer mill; collar face flat to the plate (clamped by the 4 M3) | 12.1 h (4 per fixture) |
 | RCK-M04 accessory block | 72 × 22 × 12 | 1/2 in offcut | 2 | none tight | 1.3 h |
+
+**PM round 3 (F1):** the fork cradle move changes no part geometry: RCK-M02 (6061, no FR4/G10) is the same part with the same setups and 1.1 h; only base plate E (SendCutSend) gets its grid holes at the new place. The Carvera queue is unchanged.
 
 The Carvera queue goes from 324.7 h (main, after PR #66) to **340.8 h** (+16.7 h for the rack, −0.6 h for one tool plate
 fewer) and still meets M3 (2027-03-16; `carvera_rev1_results.md`).

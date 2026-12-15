@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Unit | ARM-RCK, Plane: [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/) (ARM-RCK) |
-| Design reviewed | `02-design/` at 0d5515e (agent design gate); round 1 changes at de3f538, round 2 fix at 42c2329 |
+| Design reviewed | `02-design/` at 0d5515e (agent design gate); round 1 changes at de3f538, round 2 fix at 42c2329; round 3 (F1) in the MCORE-226 PR |
 | Reviewers | Project Manager under owner delegation: round 1 (Q1–Q6) and round 2 (exact check of the parked fork at slot 5) on 2026-12-15; owner (Q7 cost) on 2026-12-15. `GATE.md` signed `raybello` (as PR #66) |
 | Agent pre-review | agent:claude-arm-rck, 2026-12-14 (findings P1–P10 below). It is not an approval |
 | Date | 2026-12-14 (pre-review), 2026-12-15 (review, gate) |
@@ -109,6 +109,54 @@ Visuals: `02-design/img/place_slot5.gif` (fork lifted 60 → 0 mm, `--collide`: 
 `place_slot1.gif`, `M02_yoke_F_diff.png` (before/after), `part_M01_yoke_D.png`, `part_M02_yoke_F.png`.
 Arm pick check re-run with the new cradle model: `02-design/calcs/rck_arm_check_output.txt`.
 
+## PM round 3 (2026-12-15): fork cradle under the wrist on the CTS and WET hand-offs (SW-ORC finding F1)
+
+Plane: [MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/) (ARM-RCK), parent [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/) (ARM-RCK). Source: SW-ORC digital twin, [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/) (SW-ORC), PR #75, design §8.6 F1.
+
+**Finding (SW-ORC twin):** the slot 5 fork cradle at (440, 580) (Q2b) lies under link 5 / link 6 / the changer on
+the CTS-SPN and WET-BNC hand-offs: contact (−0.6 mm on the twin, which subtracts the tessellation deviation). The
+default (real-cell) config refused both hand-offs; the simulations ran with the exclusion `rck-slot5-fork-cradle`.
+
+**Causes:**
+
+1. Q2b checked the fork position against the docking-tool paths only, reasoning that the fork is on the arm for the
+   wafer paths. Its **empty cradle** stays on the deck then.
+2. `02-design/calcs/rck_arm_check.py` E built the wafer-path rack without the whole class F slot (cradle included),
+   so the check could not see it.
+
+**Fix (design deviation, Q2d):**
+
+* Fork cradle moved to **(720, 410), yaw −120, plate z 200**: the empty front strip of the PRS zone (x 620–1000,
+  y 300–465; PRS-MFR starts at y 465). Same parts, same column (184 mm), base plate E 76 × 76 on the M6 / 25 mm deck
+  grid (pin (662.5, 362.5), bolts (662.5, 387.5), (687.5, 362.5)). `placements.yaml` ARM-RCK and ARM-WEE (slot 5 pose)
+  updated.
+* **ICD-01 §1.3 / §1.5 zone exception**, recorded here and in design.md Q2d with the Q2b corridor reasoning: the arm
+  corridor has no pose (the front centre is in the B601 J1 dead zone; the rest is under the CTS / WET / PRS paths or
+  within 20 mm of FDR-TRY / PRS-MFR; design §5a). The PM folds the ICD-01 text into the PGM-REQ catch-up.
+* `rck_arm_check.py` E keeps the empty fork cradle as a rack body for the wafer paths.
+* SW-ORC (same PR, as directed): `poses.RACK[5]` and its IK seed, the exclusion `rck-slot5-fork-cradle` removed from
+  `config/twin.yaml` and `cli.SIM_EXCLUSIONS` (default and simulation configs now match), the slot 5 cradle parts
+  declared the fork's seat parts at RCK (designed fit, verified exactly by `cad/rck_lift_check.py`; links and the
+  changer keep their rules), test F1 inverted (CTS and WET pass with every rack part present), stored transits
+  re-planned.
+
+**Checks (PM conditions 1–5):**
+
+| Condition | Result | Evidence |
+|---|---|---|
+| 1. TV-1 (1 and 2 wafers) and e2e complete with the exclusion removed, no alarms; min clearance per path | **TV-1 2 wafers 77/77, TV-1 1 wafer 39/39, e2e-smoke 15/15: Complete, no alarms** (every hand-off, tool change and transit validated whole by the engine); every hand-off on the twin: CTS-SPN 28.0 mm, WET-BNC 45.0, CUR-HOT 38.0, WIO-PAL 44.3, WIO-CAS ≥ 45.0, PRS chuck 92.5 (was CTS / WET −0.6, contact) | `02-design/calcs/rck_twin_check_output.txt`, `rck_twin_runs_output.txt` |
+| 2. ≥ 20 mm to the PRS units at their motion extremes | PRS-CXY + FST + CHK at the 9 corners of the ±26.5 mm hard stops: ≥ 58.7 mm; PRS-DCK bar 192.4; scribe parked in the dock 207.2; PRS-MFR 57.7; PRS-OPT 253.9 (exact BRepExtrema) | `02-design/calcs/rck_f1_brep_check_output.txt` |
+| 3. Hand access to the PRS front | not blocked: 305 mm behind the right front door, top 122 mm under the chuck seat plane, under the reach line; the fork lifts out by hand | design §5a |
+| 4. Deck grid, ARM-INT reach, joint margin | base plate E on the deck grid (3-2-1); slot 5 pick score 0.62, joint margin 38.3° (ARM-INT model and twin) | `rck_arm_check_output.txt` R, `cad/rck_cad_output.txt` |
+| 5. Ordered parts | **none change**: ORD-018 (RCK-M05 × 4, WEE-M01) is tool-side and identical; RCK-M02 is the same part; base plate E (SendCutSend, not ordered) moves its grid holes only; ORD-017 (deck, draft) has the full grid. BOM $227.75, unchanged | design §9 |
+
+**Park pose:** the transits in these runs go through the current ARM-INT park [0, −75, −10, 70, 0, 0]. A park-pose
+change (self-collision finding from SW-UI) follows in a separate ARM-INT PR, which re-checks the transits through
+park and the slot 5 pick.
+
+Visuals: `02-design/img/f1_top_before_after.png`, `f1_handoffs.gif` (CTS before / after, WET, fork into slot 5; red
+contact, amber below rule), `f1_cradle_diff.png`. **Not re-signed by the author: the PM reviews round 3.**
+
 ## Findings (reviewer)
 
 | # | Finding | Severity | Resolution | Commit |
@@ -119,6 +167,7 @@ Arm pick check re-run with the new cradle model: `02-design/calcs/rck_arm_check_
 | PM-R4 | Round 2: the parked fork at slot 5 overlapped the cradle: yoke 1.1 mm³, PEEK balls 8.3 mm³ | major | **Fixed at 42c2329, re-checked by the reviewer and accepted.** MCORE-203 applied in the ARM-WEE CAD (2.0 mm vees); RCK-M02 bore contoured outside the fork shadow + 1.5 mm; the balls touch the vee flanks with 0 mm³ and the dowels keep 0.5 mm | 42c2329 |
 | PM-R5 | Round 2, found during the fix: the fork could not lift out of the rack (blade root under the yoke ring, up to 346 mm³ on the 60 mm lift); the sensor pocket cut the ball-hole wall; the D yoke reached 2.5 mm into the ICD-02 body envelope | major | **Fixed at 42c2329.** Exact seat-and-lift check `02-design/cad/rck_lift_check.py`: slots 1 and 5, dz 0–60 mm, 0 frames with overlap; arm check re-run, every slot passes | 42c2329 |
 | PM-R6 | ARM-WEE renders out of date after MCORE-203 | minor | Regenerated before the gate, with a before/after of the neck (`wafer-end-effector/02-design/img/M01_neck_vee_diff.png`) | gate commit |
+| PM-R7 | Round 3 (SW-ORC F1, [MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/)): the fork cradle at (440, 580) is under the wrist on the CTS and WET hand-offs (contact) | major | Fork cradle to (720, 410), ICD-01 zone exception (Q2d), arm check E fixed, SW-ORC exclusion removed; **awaiting PM review** | this PR |
 
 **Result:** the design review passed on 2026-12-15. The Project Manager signed under owner delegation (`GATE.md`
 approved_by raybello; evidence: [PR #68](https://github.com/raybello/MCore/pull/68), this review.md,

@@ -45,6 +45,7 @@ seat_parts:                 # parts the wafer/paddle may touch at its own seat (
   WET-BNC: ["*W05 vacuum chuck*"]
   CUR-HOT: ["*proximity pin*", "*M02 hotplate*", "*edge guide*"]   # tine channels; edge guides locate the wafer edge (CUR-HOT design 3, 8)
   PRS: ["*CHK*", "WAFER*", "*wafer*"]
+  RCK: ["*yoke s5*", "*PEEK balls s5*", "*lead-in dowels s5*", "*sensor PCB s5*"]   # the fork (neck allocation, tines) seated in its own slot 5 cradle: designed fit, exact seat-and-lift check ARM-RCK cad/rck_lift_check.py (0 overlap); links and the changer keep their rules (ARM-RCK PM round 3, MCORE-226)
 pair_rules:                 # overrides of `rules` for one (moving body, unit) pair
   - {body: "tool-fork", unit: PRS-DCK, rule: 2.0, source: "ICD-03 3.2: paddle neck <= H_w + 20.7, 2 mm under the dock bar (PRS-DCK R09)"}
   - {body: "fork-tines", unit: PRS-DCK, rule: 2.0, source: "ICD-03 3.2"}
@@ -66,11 +67,9 @@ shutter_band:               # PM review round 1 (Q11): no arm, fork or wafer wit
   x: [285.0, 304.0]         # closed or closing (WET-EXH design: shutter mechanism x 285-304); y and z span the closed
   clearance: 10.0           # shutter part + 10 mm
 provisional_exclusions:     # applied only when the engine is started with twin_exclusions=[name] (simulation runs);
-                            # the default (real cell) config refuses these moves until the owning unit resolves them
-  rck-slot5-fork-cradle:
-    unit: ARM-RCK
-    parts: ["* s5*"]
-    reason: "ARM-RCK design Q2b (fork cradle position) open; the slot-5 cradle at (440, 580) lies under the wrist on the CTS and WET hand-off paths (SW-ORC finding F1)"
+                            # the default (real cell) config refuses these moves until the owning unit resolves them.
+                            # rck-slot5-fork-cradle (finding F1) removed: ARM-RCK PM round 3 moved the cradle to (720, 410)
+                            # (MCORE-226); the default and simulation configs now both check it
   cts-lid-arm-int-neck:
     pair_rule: {body: fork-neck, unit: "CTS-SPN|CTS-SPN.lid", rule: 7.0}
     reason: "the ARM-INT fork-neck allocation passes 7.4 mm under the raised CTS lid (rule 10); CTS-SPN design 3 measured 12.0 mm with the ARM-WEE fork STEP. Until the twin carries the ARM-WEE fork geometry (design Q5) the simulation accepts 7.0 mm here (SW-ORC finding F3)"

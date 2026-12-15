@@ -151,7 +151,7 @@ SLOTS = {                               # rck_layout.py (rck_layout_output.txt):
     2: ("probe", "D", (290.0, 310.0), -90.0),
     3: ("dispense", "D", (360.0, 200.0), -120.0),
     4: ("nozzle", "D", (310.0, 440.0), -45.0),
-    5: ("fork", "F", (440.0, 580.0), -120.0),
+    5: ("fork", "F", (720.0, 410.0), -120.0),
 }
 # Owner decision 2026-12-14: 5 tools, no spare (ARM-RCK-R01). The fork moves from the ARM-WEE slot 5 pose (275, 225),
 # whose bay takes the space of two docking cradles, to the open corridor behind the arm (design Q2b).

@@ -1,0 +1,29 @@
+ARM-RCK slot 5 fork cradle (PM round 3, MCORE-226): exact BRepExtrema on the STEP exports as placed
+  slot 5 parts: RCK-M02 yoke s5, RCK-C04 column tube s5 (COTS, saw-cut), RCK-C05 tie-rod s5 (COTS, simplified), RCK-C01 PEEK balls s5 (COTS, simplified), RCK-C06 lead-in dowels s5 (COTS, simplified), RCK-J01 sensor PCB s5 (simplified), RCK-S01 base plate E (s5), RCK-C08 shim-ring pads E (COTS, simplified)
+  parked fork: ARM-WEE export at [720, 410, 386.18], rot [0, 0, -120]
+
+Static bodies (cradle + parked fork)
+  PRS-MFR                                                       57.73 mm  (tray)  rule >= 20: meets
+  PRS-OPT                                                      253.88 mm  (COTS objective)  rule >= 20: meets
+  PRS-DCK                                                      192.40 mm  (DCK-BAR)  rule >= 20: meets
+  PRS-T1S (tool parked in the dock)                            207.19 mm  (T1S-ADB)  rule >= 20: meets
+  FDR-TAP                                                      182.96 mm  (FDR-TAP envelope)  rule >= 20: meets
+  FDR-TRY                                                       53.00 mm  (FDR-TRY envelope)  rule >= 20: meets
+  FDR-UPC                                                       52.96 mm  (FDR-UPC envelope)  rule >= 20: meets
+  CTS-SPN                                                      227.97 mm  (M01 base plate)  rule >= 20: meets
+  ARM-INT                                                       87.95 mm  (B601-DM base_link (simplified))  rule >= 20: meets
+  other rack slots and the accessory block (ARM-RCK)           170.05 mm  (RCK-S01 base plate C (s3+acc))  rule >= 5: meets
+
+PRS-CXY / PRS-FST / PRS-CHK moved to the 9 corners of the PRS-CXY hard stops (+-26.5 mm)
+    corner (-26.5, -26.5):   58.65 mm (base_plate)
+    corner (-26.5,  +0.0):   80.40 mm (base_plate)
+    corner (-26.5, +26.5):  104.00 mm (base_plate)
+    corner ( +0.0, -26.5):   60.42 mm (base_plate)
+    corner ( +0.0,  +0.0):   82.24 mm (base_plate)
+    corner ( +0.0, +26.5):  105.43 mm (base_plate)
+    corner (+26.5, -26.5):   70.64 mm (base_plate)
+    corner (+26.5,  +0.0):   91.44 mm (base_plate)
+    corner (+26.5, +26.5):  111.01 mm (base_plate)
+  worst corner (-26.5, -26.5): 58.65 mm (base_plate)  rule >= 20: meets
+
+Result: smallest margin +32.96 mm over the rule; every body meets its rule

@@ -1,0 +1,33 @@
+ARM-RCK slot 5 fork cradle on the SW-ORC twin (F1, MCORE-226): smallest distance arm / tool / fork / wafer -> any ARM-RCK part (mm) and the worst status of the path against every body
+  slot 5 now: plate (720, 410), z 200.0, yaw -120.0 (poses.RACK, rck_params.SLOTS)
+
+path                                                           (440, 580) strict(440, 580) + exclusion     (720, 410) strict   now: nearest ARM-RCK part / joint margin / other findings
+place WIO-CAS slot 1                                              45.5 box ok           45.2 box ok           45.5 box ok      box gap / 15.9 deg
+place WIO-CAS slot 2                                              45.8 box ok           45.6 box ok           45.8 box ok      box gap / 15.9 deg
+place WIO-CAS slot 3                                              45.3 box ok           46.0 box ok           45.3 box ok      box gap / 15.9 deg
+place WIO-CAS slot 4                                              45.1 box ok           54.5 box ok           45.1 box ok      box gap / 16.0 deg
+place WIO-CAS slot 5                                              45.1 box amber        64.5 box amber        45.1 box amber   box gap / 16.3 deg / fork-neck->WIO-CAS WIO-CAS-M04 top plate 0.2 amber; fork-neck->WIO-CAS WIO-CAS-M04 top plate 2.2 amber
+pick WIO-CAS slot 1                                               45.7 box ok           45.3 box ok           45.7 box ok      box gap / 15.4 deg
+pick WIO-CAS slot 2                                               45.0 box ok           45.3 box ok           45.0 box ok      box gap / 15.3 deg
+pick WIO-CAS slot 3                                               45.4 box ok           46.0 box ok           45.4 box ok      box gap / 15.4 deg
+pick WIO-CAS slot 4                                               45.3 box ok           54.5 box ok           45.3 box ok      box gap / 15.7 deg
+pick WIO-CAS slot 5                                               45.3 box amber        64.5 box amber        45.3 box amber   box gap / 16.2 deg / fork-neck->WIO-CAS WIO-CAS-M04 top plate 0.2 amber
+place WIO-PAL                                                         44.3 ok               44.3 ok               44.3 ok      RCK-C06 lead-in dowels s1 (COT / 30.7 deg
+pick WIO-PAL                                                          44.3 ok               44.3 ok               44.3 ok      RCK-C06 lead-in dowels s1 (COT / 30.7 deg
+place CTS-SPN                                                         -0.6 red              28.0 amber            28.0 amber   RCK-C06 lead-in dowels s4 (COT / 10.3 deg / fork-neck->CTS-SPN|CTS-SPN.lid M07 lid 7.4 amber
+pick CTS-SPN                                                          -0.6 red              28.0 amber            28.0 amber   RCK-C06 lead-in dowels s4 (COT / 10.3 deg / fork-neck->CTS-SPN|CTS-SPN.lid M07 lid 7.4 amber
+place WET-BNC                                                         -0.6 red          45.0 box ok           45.0 box ok      box gap / 10.8 deg
+pick WET-BNC                                                          -0.6 red          45.0 box ok           45.0 box ok      box gap / 10.8 deg
+place CUR-HOT                                                         38.0 ok               38.0 ok               38.0 ok      RCK-C05 tie-rod s2 (COTS, simp / 15.9 deg
+pick CUR-HOT                                                          38.0 ok               38.0 ok               38.0 ok      RCK-C05 tie-rod s2 (COTS, simp / 15.9 deg
+place PRS-CHK                                                     92.5 box ok          138.5 box ok           92.5 box ok      box gap / 21.4 deg
+pick PRS-CHK                                                      92.5 box ok          138.5 box ok           92.5 box ok      box gap / 21.4 deg
+scribe couple / release at RCK:1 (fork parked)                        10.2 ok               10.2 ok               10.2 ok      RCK-M01 yoke s1 / 43.1 deg
+probe couple / release at RCK:2 (fork parked)                         10.2 ok               10.2 ok               10.2 ok      RCK-M01 yoke s2 / 33.0 deg
+dispense couple / release at RCK:3 (fork parked)                      10.2 ok               10.2 ok               10.2 ok      RCK-M01 yoke s3 / 11.4 deg
+nozzle couple / release at RCK:4 (fork parked)                        10.2 ok               10.2 ok               10.2 ok      RCK-M01 yoke s4 / 20.2 deg
+scribe couple / release at the PRS dock (fork parked)             92.5 box ok          138.5 box ok           92.5 box ok      box gap / 14.7 deg
+fork place / pick at RCK:5 (own cradle = designed fit)                34.1 ok           49.5 box ok               34.1 ok      RCK-C05 tie-rod s5 (COTS, simp / 38.3 deg
+
+now: smallest arm / tool / fork / wafer -> ARM-RCK distance on every other station's path (wafer hand-offs, PRS dock) 28.0 mm (rule 20); on the rack's own paths 10.2 mm (links 10, docking tool to its own cradle = designed fit, unchanged by this change)
+amber / red entries not on ARM-RCK are other units' known findings (SW-ORC design 8.6: F2 WIO-CAS top plate on the 90 mm exit, F3 CTS lid vs the ARM-INT neck allocation); they do not involve the rack.

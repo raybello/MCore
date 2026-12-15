@@ -4,7 +4,7 @@ ARM-RCK arm check: ARM-INT model, FRM-ENC scene (RCK box replaced by the real ra
   slot 2 probe     class D  plate centre (290, 310), z 120, yaw  -90.0 (tool hangs toward deck heading 0 deg)
   slot 3 dispense  class D  plate centre (360, 200), z 120, yaw -120.0 (tool hangs toward deck heading -30 deg)
   slot 4 nozzle    class D  plate centre (310, 440), z 120, yaw  -45.0 (tool hangs toward deck heading 45 deg)
-  slot 5 fork      class F  plate centre (440, 580), z 200, yaw -120.0 (tool hangs toward deck heading -30 deg)
+  slot 5 fork      class F  plate centre (720, 410), z 200, yaw -120.0 (tool hangs toward deck heading -30 deg)
 
 R  pick / place path at every slot (2 mm steps, continuous IK, 4 IK seeds; arm links >= 10 mm from the rack, carried tool + master >= 5 mm from the other slots)
   slot 1 scribe      0.26 pass  worst at approach (empty master) 2 mm: jm  48.8, other   57.3 (walls), arm->rack   83.5, tool->other slots   66.1, wall   37.9, smin 0.222
@@ -13,28 +13,28 @@ R  pick / place path at every slot (2 mm steps, continuous IK, 4 IK seeds; arm l
         along the whole path: other stations 50.8, arm links -> rack 25.5, master + tool -> other slots 11.5, joint margin 33.0, walls 151.6
   slot 3 dispense    0.14 pass  worst at approach (empty master) 0 mm: jm  11.4, other   60.4 (WIO-PAL z17-146 x287), arm->rack   85.5, tool->other slots   51.6, wall   68.8, smin 0.169
         along the whole path: other stations 28.2, arm links -> rack 25.5, master + tool -> other slots 23.8, joint margin 11.4, walls 68.8
-  slot 4 nozzle      0.14 pass  worst at lift with the tool 62 mm: jm  20.8, other   41.9 (CUR housing), arm->rack   85.5, tool->other slots   24.8, wall  148.1, smin 0.114
-        along the whole path: other stations 33.8, arm links -> rack 25.5, master + tool -> other slots 24.8, joint margin 20.2, walls 148.1
-  slot 5 fork        0.21 pass  worst at approach (empty master) 62 mm: jm  24.6, other   63.3 (CTS lid closed), arm->rack   25.5, tool->other slots   96.5, wall  135.0, smin 0.121
-        along the whole path: other stations 38.3, arm links -> rack 25.5, master + tool -> other slots 62.0, joint margin 24.6, walls 117.2
+  slot 4 nozzle      0.14 pass  worst at lift with the tool 62 mm: jm  20.8, other   41.9 (CUR housing), arm->rack   85.5, tool->other slots   66.7, wall  148.1, smin 0.114
+        along the whole path: other stations 33.8, arm links -> rack 25.5, master + tool -> other slots 30.4, joint margin 20.2, walls 148.1
+  slot 5 fork        0.62 pass  worst at approach (empty master) 62 mm: jm  38.3, other   72.9 (PRS stages), arm->rack   25.5, tool->other slots  244.8, wall  140.1, smin 0.162
+        along the whole path: other stations 41.6, arm links -> rack 25.5, master + tool -> other slots 244.8, joint margin 38.3, walls 115.6
   -> every slot passes
 
 P  parked envelopes (R12): pairs >= 5 mm (static, 80 x 80 allowances), other stations >= 20, arm-base keep-out r 100, walls >= 30
   slot 1 - slot 2:    7.4 mm
   slot 1 - slot 3:   38.6 mm
   slot 1 - slot 4:   97.2 mm
-  slot 1 - slot 5:  300.4 mm
+  slot 1 - slot 5:  426.6 mm
   slot 2 - slot 3:   11.5 mm
   slot 2 - slot 4:   17.9 mm
-  slot 2 - slot 5:  191.1 mm
+  slot 2 - slot 5:  262.2 mm
   slot 3 - slot 4:  131.3 mm
-  slot 3 - slot 5:  285.2 mm
-  slot 4 - slot 5:   33.4 mm
+  slot 3 - slot 5:  290.4 mm
+  slot 4 - slot 5:  262.4 mm
   slot 1 - accessories:  144.6 mm
   slot 2 - accessories:   26.7 mm
   slot 3 - accessories:   25.2 mm
   slot 4 - accessories:  144.3 mm
-  slot 5 - accessories:  247.7 mm
+  slot 5 - accessories:  220.0 mm
   nearest other stations: CUR housing 22.8, WIO-PAL z17-146 x287 31.0, WIO-PAL z17-146 x222 36.5
   arm-base keep-out (r 100 about (480, 400)): 2.2 mm outside
   walls: 82.8 mm
@@ -49,7 +49,7 @@ H  hot surfaces (R13 >= 43 mm): CUR-HOT plate and lid
 X  accessories (R18): docking tool on the arm, working point 120 mm toward Fm +Y, 49.5 mm under T; approach 40 mm above, dip 8 mm, back up (2 mm steps)
   purge cup      tool yaw    -75:   0.71 pass  jm  23.8, other   59.2 (WIO-PAL z146-161 x255), arm->rack   90.4, wall  102.8
   brush          tool yaw    -75:   0.60 pass  jm  19.4, other   62.1 (WIO-PAL z146-161 x260), arm->rack   89.0, wall  100.2
-  scribe target  tool yaw    -75:   0.45 pass  jm  14.5, other   91.8 (WIO-PAL z146-161 x270), arm->rack  127.1, wall   97.9
+  scribe target  tool yaw    -75:   0.45 pass  jm  14.5, other   91.8 (WIO-PAL z146-161 x270), arm->rack  127.5, wall   97.9
 
 E  every other hand-off path with the rack present (rule: arm + tool >= 20 mm from every rack body; the wafer paths are run by the fork, so its own slot is empty then; the docking-tool paths see the parked fork)
   CUR hotplate (design path, lid open)                       study   0.59 (lift 3 mm); rack   30.1 mm at retreat 87 mm (rack)  pass
@@ -61,17 +61,17 @@ E  every other hand-off path with the rack present (rule: arm + tool >= 20 mm fr
   WIO-CAS (130, 120) z 200, -110 deg, retreat 90 (PR #66)    study   0.20 (entry (wafer) 0 mm); rack   70.1 mm at retreat 90 mm (rack)  pass
   WIO-CAS (130, 120) z 210, -110 deg, retreat 90 (PR #66)    study   0.20 (entry (wafer) 0 mm); rack   80.1 mm at retreat 90 mm (rack)  pass
   WIO-CAS (130, 120) z 220, -110 deg, retreat 90 (PR #66)    study   0.20 (entry (wafer) 0 mm); rack   90.1 mm at retreat 90 mm (rack)  pass
-  PRS chuck (A 15, retreat 130 along -Y)                     study   0.66 (retreat 103 mm); rack  171.6 mm at lift 15 mm (rack)  pass
-  PRS dock                                                   study   0.70; rack  134.6 mm  pass
-  FDR feeder lane 1                                          study   0.69; rack  127.6 mm  pass
-  FDR feeder lane 2                                          study   0.87; rack  127.2 mm  pass
-  FDR feeder lane 3                                          study   1.06; rack  127.1 mm  pass
-  FDR feeder lane 4                                          study   1.24; rack  127.2 mm  pass
-  FDR feeder lane 5                                          study   1.41; rack  127.3 mm  pass
-  FDR feeder lane 6                                          study   1.40; rack  127.3 mm  pass
-  FDR up-camera                                              study   1.11; rack  128.3 mm  pass
-  FDR tray A                                                 study   1.30; rack  127.3 mm  pass
-  FDR tray B                                                 study   1.45; rack  127.1 mm  pass
+  PRS chuck (A 15, retreat 130 along -Y)                     study   0.66 (retreat 103 mm); rack  136.6 mm at retreat 130 mm (rack)  pass
+  PRS dock                                                   study   0.70; rack  170.8 mm  pass
+  FDR feeder lane 1                                          study   0.69; rack   86.0 mm  pass
+  FDR feeder lane 2                                          study   0.87; rack   78.6 mm  pass
+  FDR feeder lane 3                                          study   1.06; rack   74.2 mm  pass
+  FDR feeder lane 4                                          study   1.24; rack   75.6 mm  pass
+  FDR feeder lane 5                                          study   1.41; rack   85.5 mm  pass
+  FDR feeder lane 6                                          study   1.40; rack   77.1 mm  pass
+  FDR up-camera                                              study   1.11; rack  143.1 mm  pass
+  FDR tray A                                                 study   1.30; rack  153.2 mm  pass
+  FDR tray B                                                 study   1.45; rack   99.4 mm  pass
   -> nearest approach of any other path to the rack: 30.1 mm (meets 20)
 
 B  baseline: ICD-01 1.3 slot list with the ARM-ATC best yaws (atc_arm_check R) and the same bodies

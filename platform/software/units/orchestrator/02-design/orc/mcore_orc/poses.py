@@ -26,10 +26,10 @@ SEEDS = {"WIO-CAS": [113.3, -129.8, -35.0, -63.6, -14.8, -8.8], "WIO-PAL": [110.
          "CUR-HOT": [116.2, -123.6, -43.5, 21.6, 59.3, 103.5], "PRS-CHK": [-88.1, -85.6, -47.5, 9.4, -47.3, -38.7],
          "PRS-DCK": [-68.8, -104.7, -88.6, 74.0, 0.0, 51.2], "RCK:1": [108.4, -117.0, -55.4, 28.5, 0.0, 78.4],
          "RCK:2": [114.8, -105.4, -36.6, 21.2, 0.0, 54.8], "RCK:3": [127.2, -93.5, -20.7, 17.2, 0.0, -22.8],
-         "RCK:4": [138.5, -106.7, -38.5, 21.8, 0.0, -131.5], "RCK:5": [60.0, -100.0, -40.0, 30.0, 0.0, 0.0]}
-# ARM-RCK design slots (placements.yaml comment, MCORE-35): bench xy, plate-top deck z, yaw (scribe yaw: assumption)
+         "RCK:4": [138.5, -106.7, -38.5, 21.8, 0.0, -131.5], "RCK:5": [-60.0, -120.0, -60.0, 0.0, 0.0, 0.0]}
+# ARM-RCK design slots (placements.yaml comment, MCORE-35; slot 5 moved in ARM-RCK PM round 3, finding F1, MCORE-226): bench xy, plate-top deck z, yaw (scribe yaw: assumption)
 RACK = {1: ((170, 280), 120.0, -90.0), 2: ((290, 310), 120.0, -90.0), 3: ((360, 200), 120.0, -120.0),
-        4: ((310, 440), 120.0, -45.0), 5: ((440, 580), 200.0, -120.0)}
+        4: ((310, 440), 120.0, -45.0), 5: ((720, 410), 200.0, -120.0)}
 # PRS dock: ICD-02 §2.10 plate 60 mm toward -Y from C at Fz (0, -120) -> bench (790, 520), plate top deck z 392
 DOCK = ((790.0, 520.0), 392.0, -140.0)  # yaw with the best joint margin (14.7°, ARM-ATC: ≥ 14.5°); lift +30 mm
 WET_ENTRY = 143.0  # mm (WET-BNC design 3). At its end the wafer edge is still in the shutter plane (x 285-304):
