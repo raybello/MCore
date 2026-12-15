@@ -127,6 +127,8 @@ The vees are **2.0 mm deep** and the tabs have 1.5 × 45° lead-in chamfers on t
 [MCORE-203](https://plane.raybello.com/voltpak/browse/MCORE-203/), applied 2026-12-15 in `wee_params.py` / `wee_cad.py`:
 neck 81.48 → 80.92 g, fork 158.8 g). 1.3 mm of the 3.3 mm tab stays above the vee apex.
 
+![Neck before / after MCORE-203, from below: 2.0 mm vees and 1.5 mm tab chamfers](img/M01_neck_vee_diff.png)
+
 * The fork's centre of mass (incl. plate) lies 15.2 mm inside the vee triangle, so gravity holds it (calcs N).
 * A Ø8 column under every vee is free of fork parts down to z −70, so the cradle posts can reach the vees.
 
@@ -359,6 +361,7 @@ projected cell $19,378 → **$19,430** (ARM-WEE $79 + S5 $18 on ELC-IOB). The MV
 | `img/wee_rack_pose.png`, `img/rack_pose_turn.gif` | the export frame Fm = rack pose (plate level, paddle hanging) | `tools/render.py assembly/gif …/cad/export/ARM-WEE.step` |
 | `img/handoff_place.gif` | place: descent 15 mm with the wafer, release to Z_s − 3, retreat 60 mm | `tools/render.py gif --script …/cad/wee_cad.py:place --param s --range 0 3` |
 | `img/arm_path_clearance.png`, `img/handoff_summary.png` | clearance along every path, path scores | `python3 img/render_wee.py` |
+| `img/M01_neck_vee_diff.png`, `M01_neck_vee_diff_iso.png` | neck before / after MCORE-203 (vees 1.2 → 2.0 mm, 1.5 mm tab chamfers) | `tools/render.py diff …/cad/ARM-WEE-M01.step --before de3f538 --view bottom` (and `iso`) |
 | `img/cell_context.png` | the fork in rack slot 5 in the cell | `python3 tools/assemble_cell.py --png …` |
 
 ## 11. Design review decisions (Project Manager under owner delegation, 2026-12-14; `../03-review/review.md`)

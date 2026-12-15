@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Unit | ARM-RCK, Plane: [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/) (ARM-RCK) |
-| Design reviewed | `02-design/` at 0d5515e (agent design gate) |
-| Reviewers | Project Manager under owner delegation (design questions Q1–Q6); owner (Q7 cost). Not yet reviewed |
+| Design reviewed | `02-design/` at 0d5515e (agent design gate); round 1 changes at de3f538, round 2 fix at 42c2329 |
+| Reviewers | Project Manager under owner delegation: round 1 (Q1–Q6) and round 2 (exact check of the parked fork at slot 5) on 2026-12-15; owner (Q7 cost) on 2026-12-15. `GATE.md` signed `raybello` (as PR #66) |
 | Agent pre-review | agent:claude-arm-rck, 2026-12-14 (findings P1–P10 below). It is not an approval |
-| Date | 2026-12-14 |
+| Date | 2026-12-14 (pre-review), 2026-12-15 (review, gate) |
 
 ## Agent pre-review findings
 
@@ -109,5 +109,17 @@ Visuals: `02-design/img/place_slot5.gif` (fork lifted 60 → 0 mm, `--collide`: 
 `place_slot1.gif`, `M02_yoke_F_diff.png` (before/after), `part_M01_yoke_D.png`, `part_M02_yoke_F.png`.
 Arm pick check re-run with the new cradle model: `02-design/calcs/rck_arm_check_output.txt`.
 
-All questions are answered. The 03-review gate stays **open** for the PM's final check of these changes; it is not
-signed by the agent.
+## Findings (reviewer)
+
+| # | Finding | Severity | Resolution | Commit |
+|---|---|---|---|---|
+| PM-R1 | Round 1: Q1–Q6 | — | Approved as tabled (Q5 keeps the sensor PCBAs); follow-ups in PGM-REQ [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/), ICD-04 [MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/), ARM-WEE [MCORE-203](https://plane.raybello.com/voltpak/browse/MCORE-203/), ELC-IOB [MCORE-205](https://plane.raybello.com/voltpak/browse/MCORE-205/) | de3f538 |
+| PM-R2 | Round 1: Q7 cost $228 vs $90 | owner | **Owner: accepted for rev 1** after the two levers (collars to the tool budgets, 3-2-1 fixing); the remaining levers go to the MV study ([MCORE-214](https://plane.raybello.com/voltpak/browse/MCORE-214/)) | de3f538 |
+| PM-R3 | Round 1: thin margins (magnet × 1.71 at −30 %, PEEK contact × 1.37, slot 3 joint margin 11.4°, keep-out 2.2 mm, fork bump OI-5) | thin margin | Accepted for design; measured in 05 | de3f538 |
+| PM-R4 | Round 2: the parked fork at slot 5 overlapped the cradle: yoke 1.1 mm³, PEEK balls 8.3 mm³ | major | **Fixed at 42c2329, re-checked by the reviewer and accepted.** MCORE-203 applied in the ARM-WEE CAD (2.0 mm vees); RCK-M02 bore contoured outside the fork shadow + 1.5 mm; the balls touch the vee flanks with 0 mm³ and the dowels keep 0.5 mm | 42c2329 |
+| PM-R5 | Round 2, found during the fix: the fork could not lift out of the rack (blade root under the yoke ring, up to 346 mm³ on the 60 mm lift); the sensor pocket cut the ball-hole wall; the D yoke reached 2.5 mm into the ICD-02 body envelope | major | **Fixed at 42c2329.** Exact seat-and-lift check `02-design/cad/rck_lift_check.py`: slots 1 and 5, dz 0–60 mm, 0 frames with overlap; arm check re-run, every slot passes | 42c2329 |
+| PM-R6 | ARM-WEE renders out of date after MCORE-203 | minor | Regenerated before the gate, with a before/after of the neck (`wafer-end-effector/02-design/img/M01_neck_vee_diff.png`) | gate commit |
+
+**Result:** the design review passed on 2026-12-15. The Project Manager signed under owner delegation (`GATE.md`
+approved_by raybello; evidence: [PR #68](https://github.com/raybello/MCore/pull/68), this review.md,
+[MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)). The unit advances to build.
