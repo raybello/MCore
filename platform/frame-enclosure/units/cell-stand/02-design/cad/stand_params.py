@@ -1,0 +1,132 @@
+"""FRM-STD cell stand: every dimension in one place (mm). Used by stand_cad.py, the calcs, the drawings and the guide.
+
+Stand frame (ADR-0018 style, local): origin on the floor below the front-left corner of the top, X right, Y back, Z up.
+The cell's bench frame (plan.md 3.1) sits at (OX, OY, H_TOP) in this frame: its feet land on the front and back
+beams (FRM-BAS legs at X 250 / 750, Y 20 / 830, FRM-BAS 02-design/cad/layout.py LEG_XY).
+
+Lumber is Canadian SPF, actual sizes (NLGA / CSA O141 dressed sizes): 2x4 = 38 x 89, 2x6 = 38 x 140.
+Plywood is 3/4 in Canadian spruce plywood, actual 18.5 mm (CSA O151 CSP, the Home Depot 1000401027 sheet).
+"""
+from __future__ import annotations
+
+IN = 25.4
+
+# ---------------------------------------------------------------- stock
+T = 38.0          # 2x thickness
+W4 = 89.0         # 2x4 width
+W6 = 140.0        # 2x6 width
+TP = 18.5         # 3/4 in spruce plywood
+SHEET = (2438.0, 1219.0)   # 4 x 8 ft sheet (8 ft along X of the sheet)
+BOARD = 2438.0             # 8 ft board
+KERF = 3.2                 # 1/8 in circular-saw kerf
+TRIM = 10.0                # squaring cut at each board end (factory ends are often split or out of square)
+
+# ---------------------------------------------------------------- cell interface (FRM-BAS, FRM-ENC)
+CELL = (1000.0, 850.0)                  # SYS-001 footprint, FRM-BAS-R01
+CELL_FEET = [(250.0, 20.0), (750.0, 20.0), (250.0, 830.0), (750.0, 830.0)]   # FRM-BAS layout.py LEG_XY
+FOOT_D = 40.0                           # Elesa LS.A-40 base (FRM-BAS design)
+POCKET_D = 1.75 * IN                    # 1-3/4 in Forstner: 44.45 mm, 2.2 mm radial clearance on the Ø40 foot
+POCKET_DEPTH = 3.0                      # the cell feet are raised 3 mm at levelling to keep the FRM-ENC skirt gap
+
+# ---------------------------------------------------------------- overall
+W = 1372.0                  # top width (X), 54 in
+D = 940.0                   # top depth (Y), 37 in
+CASTER_H = 102.0            # Footmaster GD-80F overall height on the wheel (Tente catalogue 2024, GD F table)
+SILL_T = 2 * T              # two 2x6 laid flat, glued
+Z_SILL0 = CASTER_H
+Z_SILL1 = Z_SILL0 + SILL_T  # 178
+TOP_T = 2 * TP              # two layers of plywood
+H_TOP = 762.0               # top surface on the wheels (owner: about 30 in); +3..+15 mm when standing on the pads
+Z_TOP0 = H_TOP - TOP_T      # 725: underside of the top = top of the aprons and legs
+Z_APRON0 = Z_TOP0 - W6      # 585
+L_LEG = Z_TOP0 - Z_SILL1    # 547
+Z_RAIL0, Z_RAIL1 = Z_SILL1, Z_SILL1 + W6          # 178..318 lower rails stand on the sills
+Z_SHELF0, Z_SHELF1 = Z_RAIL1, Z_RAIL1 + TP        # shelf on the rails
+Z_PANEL0, Z_PANEL1 = Z_SILL0, Z_TOP0              # shear panels cover sill .. apron
+
+# ---------------------------------------------------------------- cell position on the stand
+OY = 53.5                   # so the front feet line is the joint between the two front apron plies (see FRONT)
+OX = 340.0                  # left wing 340 mm for the WET aqueous tray and cabinet drawers; right margin 31.6
+FEET = [(OX + x, OY + y) for x, y in CELL_FEET]   # (590, 73.5) (1090, 73.5) (590, 883.5) (1090, 883.5)
+
+# ---------------------------------------------------------------- Y layout (front to back)
+Y_FEET_F = OY + CELL_FEET[0][1]          # 73.5
+Y_FEET_B = OY + CELL_FEET[2][1]          # 883.5
+Y_GF = (Y_FEET_F - T, Y_FEET_F)          # front apron outer ply G   35.5 .. 73.5
+Y_HF = (Y_FEET_F, Y_FEET_F + T)          # front apron inner ply H   73.5 .. 111.5
+Y_HB = (Y_FEET_B - T, Y_FEET_B)          # back apron inner ply H   845.5 .. 883.5
+Y_GB = (Y_FEET_B, Y_FEET_B + T)          # back apron outer ply G   883.5 .. 921.5
+Y_PANEL_B = (Y_GB[1], Y_GB[1] + TP)      # back panel D             921.5 .. 940
+assert abs(Y_PANEL_B[1] - D) < 0.5, (Y_PANEL_B, D)
+Y0, Y1 = Y_GF[0], Y_GB[1]                # frame outer faces 35.5 .. 921.5 (886)
+Y_LEG_F = (Y_FEET_F, Y_FEET_F + W4)      # front legs 73.5 .. 162.5
+Y_LEG_B = (Y_FEET_B - W4, Y_FEET_B)      # back legs 794.5 .. 883.5
+
+# ---------------------------------------------------------------- X layout (left to right, mirrored)
+X_PANEL_L = (0.0, TP)
+X_J_L = (TP, TP + T)                     # side apron J      18.5 .. 56.5
+X_LEG_L = (TP + T, TP + T + 2 * T)       # leg (2 plies)     56.5 .. 132.5
+X_SILL_L = (TP, TP + W6)                 # sill              18.5 .. 158.5
+
+
+def mirror_x(a: tuple[float, float]) -> tuple[float, float]:
+    return (W - a[1], W - a[0])
+
+
+X_PANEL_R, X_J_R, X_LEG_R, X_SILL_R = (mirror_x(a) for a in (X_PANEL_L, X_J_L, X_LEG_L, X_SILL_L))
+X_IN0, X_IN1 = TP, W - TP                # between the side panels: 18.5 .. 1353.1
+X_H = (X_LEG_L[1], X_LEG_R[0])           # inner apron plies between the legs
+LEG_XC = [(X_LEG_L[0] + X_LEG_L[1]) / 2, (X_LEG_R[0] + X_LEG_R[1]) / 2]
+LEG_YC = [(Y_LEG_F[0] + Y_LEG_F[1]) / 2, (Y_LEG_B[0] + Y_LEG_B[1]) / 2]
+CASTERS = [(x, y) for y in LEG_YC for x in LEG_XC]          # caster centres under the leg centres
+
+# ---------------------------------------------------------------- fasteners (positions in part-local terms)
+BOLT_D = 3 / 8 * IN                      # 3/8-16 carriage bolts and lag screws
+BOLT_FROM_OUTER = 60.0                   # Y-bolts pass the leg 60 mm from its outer side face (16 from the inner face)
+Z_BOLT_APRON = (Z_TOP0 - 40.0, Z_TOP0 - 80.0, Z_TOP0 - 120.0)   # 685, 645, 605: >= 4D from the loaded (top) edge
+Z_BOLT_RAIL = (Z_RAIL1 - 38.0, Z_RAIL1 - 98.0)   # 280, 220
+Z_LAG_SIDE = (Z_TOP0 - 60.0, Z_TOP0 - 100.0)     # 665, 625: side-apron lag screws, between the Y-bolt levels
+LAG_SIDE_LEN = 3.0 * IN                  # 3/8 x 3 in lag in an 8 mm counterbore: 30 in J + 46 in the leg (>= 4D),
+                                         # tip 9 mm short of the Y-bolt holes
+CASTER_PLATE = 90.0                      # GD-80F plate 90 x 90, holes 70 x 70, Ø9 (Tente catalogue)
+CASTER_HOLES = 70.0
+CASTER_LAG = (5 / 16 * IN, 2.5 * IN)     # 5/16 x 2-1/2 in lag screws into the 76 mm sill
+
+# ---------------------------------------------------------------- parts (letter, name, stock, qty, length, width, thickness)
+# Plywood parts: length along X of the part as drawn, width along Y.
+PARTS = [
+    # id  name                                    stock   qty  L        W        T
+    ("A", "Top, lower layer",                     "ply",  1,   W,       D,       TP),
+    ("B", "Top, upper layer (foot pockets)",       "ply",  1,   W,       D,       TP),
+    ("C", "Side shear panel",                     "ply",  2,   Y1 - Y0, Z_PANEL1 - Z_PANEL0, TP),
+    ("D", "Back shear panel",                     "ply",  1,   W,       Z_PANEL1 - Z_PANEL0, TP),
+    ("E", "Bottom shelf (4 corner notches)",       "ply",  1,   X_IN1 - X_IN0, Y1 - Y0, TP),
+    ("G", "Apron outer ply, front and back",       "2x6",  2,   X_IN1 - X_IN0, W6, T),
+    ("H", "Apron inner ply, front and back",       "2x6",  2,   X_H[1] - X_H[0], W6, T),
+    ("J", "Side apron",                           "2x6",  2,   Y_GB[0] - Y_GF[1], W6, T),
+    ("K", "Leg ply (2 per leg)",                  "2x4",  8,   L_LEG,   W4,      T),
+    ("L", "Lower rail, front and back",            "2x6",  2,   X_IN1 - X_IN0, W6, T),
+    ("M", "Sill ply (2 per sill, laid flat)",      "2x6",  4,   Y1 - Y0, W6,      T),
+]
+SHELF_NOTCH = (X_LEG_L[1] - X_IN0, Y_LEG_F[1] - Y0)   # 114 x 127 notch at each shelf corner around the legs
+
+# Densities for the mass estimate: SPF 12 % MC ~ 420 kg/m3 (CSA O86 Table A.13.1 SPF G = 0.42, oven-dry basis,
+# x 1.0 for 12 % MC water content is ~ +12 %: 0.42 x 1000 x 1.12 = 470 is the upper bound used); spruce plywood
+# ~ 26 kg per 18.5 mm 4x8 sheet (Home Depot 1000401027 "packaged weight 55 lbs" = 24.9 kg / 2.97 m2 / 0.0185 m
+# = 453 kg/m3).
+RHO_SPF = 470.0
+RHO_PLY = 453.0
+
+
+def part(pid: str):
+    for p in PARTS:
+        if p[0] == pid:
+            return p
+    raise KeyError(pid)
+
+
+if __name__ == "__main__":
+    print(f"top {W} x {D}, H {H_TOP}, legs {L_LEG}, feet {FEET}")
+    print(f"casters {CASTERS}")
+    for p in PARTS:
+        print(p)

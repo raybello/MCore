@@ -37,6 +37,10 @@ library:
   pp-natural:   {material: "polypropylene (moulded, COTS)", colour: "#E4DFCF", finish: "moulded, satin", roughness: 0.5}
   pp-pipe:      {material: "PP-HT pipe (EN 1451)", colour: "#9AA0A6", finish: "extruded, satin", roughness: 0.45}
   galvanised:   {material: "5052-H32 aluminium", colour: "#BFC3C8", finish: "bent, deburred", metallic: 0.7, roughness: 0.45}
+  plywood-spruce: {material: "3/4 in spruce plywood (CSA O151 CSP)", colour: "#D9BE8C", finish: "oil-based polyurethane, satin", roughness: 0.55}
+  spf-lumber:   {material: "SPF No.2 & better, kiln dried", colour: "#E6C98F", finish: "oil-based polyurethane, satin", roughness: 0.6}
+  zinc-steel:   {material: "zinc-plated steel (Grade 2 / A307)", colour: "#C4C7CB", finish: "zinc plated", metallic: 0.8, roughness: 0.35}
+  nylon-wheel:  {material: "nylon (caster wheel)", colour: "#ECEBE6", finish: moulded, roughness: 0.5}
 
 parts:
   # PRS-MFR
@@ -170,6 +174,13 @@ parts:
   "WET-EXH/ext_dp_switch*": connector
   "WET-EXH/ext_*": pp-pipe
   "WET-EXH/*": hdpe-white
+  # FRM-STD (cell stand, MCORE-236): part names start with the cut-list letter
+  "FRM-STD/hw_caster_*_pad": rubber
+  "FRM-STD/hw_caster_*_wheel": nylon-wheel
+  "FRM-STD/hw_caster_*": steel-black
+  "FRM-STD/hw_*": zinc-steel
+  "FRM-STD/[ABCDE]_*": plywood-spruce
+  "FRM-STD/*": spf-lumber
   # FRM-BAS
   "FRM-BAS/foot_bracket*": galvanised
   "FRM-BAS/foot_stem*": steel
