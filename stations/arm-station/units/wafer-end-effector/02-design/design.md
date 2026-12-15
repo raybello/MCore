@@ -123,6 +123,9 @@ tops 0.5 proud. Three refinements go to PGM-REQ (Q1):
 
 **Rack (ICD-04 §4.6, ARM-RCK; Q4).** In the rack the master axis is vertical, so the paddle hangs 65° down and
 reaches 169 mm under the plate. Three radial 90° vees under the tabs (r 40, 40/140/230°) sit on three cradle balls.
+The vees are **2.0 mm deep** and the tabs have 1.5 × 45° lead-in chamfers on their lower side edges (ARM-RCK review Q4,
+[MCORE-203](https://plane.raybello.com/voltpak/browse/MCORE-203/), applied 2026-12-15 in `wee_params.py` / `wee_cad.py`:
+neck 81.48 → 80.92 g, fork 158.8 g). 1.3 mm of the 3.3 mm tab stays above the vee apex.
 
 * The fork's centre of mass (incl. plate) lies 15.2 mm inside the vee triangle, so gravity holds it (calcs N).
 * A Ø8 column under every vee is free of fork parts down to z −70, so the cradle posts can reach the vees.

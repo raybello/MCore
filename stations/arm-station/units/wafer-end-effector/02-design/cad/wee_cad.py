@@ -180,6 +180,11 @@ def neck():
         t = box(P.FLANGE_R - 4, P.COLLAR_R, -P.TAB_W / 2, P.TAB_W / 2, P.COLLAR_Z[1], P.COLLAR_Z[0])
         t = t.union(cyl(P.TAB_W / 2, P.COLLAR_Z[1], P.COLLAR_Z[0], P.COLLAR_R - P.TAB_W / 2, 0)).intersect(
             cyl(P.COLLAR_R, P.COLLAR_Z[1] - 1, P.COLLAR_Z[0] + 1))
+        for sy in (-1, 1):                                                               # lead-in chamfers (MCORE-203)
+            y0, c, zb = sy * P.TAB_W / 2, P.TAB_CHAMFER, P.COLLAR_Z[1]
+            t = t.cut(cq.Workplane("YZ").polyline([(y0 + sy * 0.01, zb - 0.01), (y0 - sy * c, zb - 0.01),
+                                                    (y0 + sy * 0.01, zb + c)]).close()
+                      .extrude(P.COLLAR_R + 2).translate((P.FLANGE_R - 6, 0, 0)))
         f = f.union(t.rotate((0, 0, 0), (0, 0, 1), a))
     x0, x1, y0, y1 = P.STRUT_ROOT
     zc = P.COLLAR_Z[1]

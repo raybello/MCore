@@ -51,5 +51,63 @@
 fallback); PEEK contact × 1.37; slot 3 joint margin 11.4°; arm-base keep-out 2.2 mm; fork vee load in a 0.5 g bump
 (OI-5).
 
+## PM check round 2 (2026-12-15): parked fork at slot 5 overlapped the neck
+
+**Finding (PM):** RCK-M02 yoke s5 overlapped WEE-M01 neck by 1.1 mm³ and the RCK-C01 PEEK balls by 8.3 mm³.
+
+**Causes:**
+
+1. Balls (8.3 mm³): the ARM-WEE export still had the 1.2 mm vees, while the cradle seats the balls for the MCORE-203
+   2.0 mm vees (0.8 mm lower). Applied MCORE-203 in the ARM-WEE CAD: `wee_params.py` VEE_DEPTH 2.0 and TAB_CHAMFER 1.5,
+   `wee_cad.py` chamfers; export, part STEPs and GLB regenerated (neck 81.48 → 80.92 g, fork 158.8 g).
+2. Yoke, seated (1.1 mm³): the fork strut root corner (−22, −22) reaches r 31.1; the yoke bore was r 31.
+3. Yoke, on the lift (found by the new exact lift check, up to 346 mm³ at dz 25). The pick is a straight 60 mm lift,
+   and the fork blade root behind the neck (r 33.2 to 41.7 at 140° to 222°, z −29 to −43) sits under the yoke ring, so
+   the fork could not leave the rack at all. The point clouds did not catch this: they check a tool against the other
+   slots and stations, not against its own cradle.
+4. Sensor PCB, fork lift (0.26 mm³ at dz 30): the J01 pocket at the 230° tab was inside the fork's lift shadow.
+5. Found on the way, slot 1: (a) the sensor pocket cut 54 % of the 1 mm wall around the ball hole on the sensor tab
+   (D 270°, and the old F 230°); (b) the D yoke lobes at 15° and 165° reached Fm y 22.5, inside the ICD-02 body
+   envelope (y ≥ 20), by up to 7.8 mm³. `place()` had hidden (b) by starting its envelope 2 mm short.
+
+**Fix:**
+
+* RCK-M02 bore contoured outside the fork's plan-view shadow below the yoke top, dilated by **1.5 mm**
+  (`02-design/calcs/rck_fork_shadow.py` → `rck_fork_shadow.json`, from the ARM-WEE export STEP); base bore r 33. A
+  2.0 mm gap would leave 1.0 mm of wall at the 230° ball hole; with 1.5 mm it is ≥ 1.6 mm. Still a flat laser profile.
+* Class F: the 230° tab keeps only its +1 lead-in post (the −1 post was in the shadow); the sensor moves to the 40° tab.
+* Sensor PCBA 7.6 × 10.0 mm, long side radial, pocket centre r 39.8 at tangential +6.5 mm, so it clears the ball hole by
+  1.05 mm and the D magnet pocket by 1.45 mm. The ITR8307 sits 2.5 mm off the PCB centre, still on the 2 to 6 mm tab land.
+  Class D: the 270° tab keeps only its −1 post.
+* RCK-M01 trimmed to Fm y ≤ 18.5 (1.5 mm from the ICD-02 envelope); `place()` uses the true envelope edge.
+* Capture (`rck_calcs_output.txt` G) is unchanged: 2.00 mm / 2.86° for both classes, with and without posts.
+
+**Verification:** `02-design/cad/rck_lift_check.py` → `rck_lift_check_output.txt`. Exact BRep, tool at dz 0 to 60 mm
+in 25 frames: **0 frames with overlap** for slot 1 and slot 5.
+
+| Slot 5, fork seated (dz 0) | min distance |
+|---|---|
+| PEEK balls to vee flanks | **0.000 mm, touching** (2 contact lines per vee, ±2° on the flanks; 0 mm³) |
+| yoke RCK-M02 to neck: collar underside over the yoke top | **1.273 mm** vertical (ball stand-off) |
+| yoke RCK-M02 to fork, plan view | ≥ 1.5 mm (bore contour) |
+| lead-in posts to tab sides | 0.500 mm (POST_GAP, by design) |
+| sensor PCB to tab underside | 1.500 mm (SENSOR_GAP) |
+| column tube | 11.35 mm |
+
+| Slot 5, lift dz > 0 (60 mm) | min distance |
+|---|---|
+| yoke | 1.600 mm (dz 30) |
+| balls | 0.353 mm (dz 0.5), opening |
+| posts | 0.500 mm (dz 0.5) |
+| sensor PCB | 2.000 mm (dz 0.5) |
+| column | 11.43 mm |
+
+Slot 1 (D) after the fix: yoke 1.273 mm seated and ≥ 1.500 mm on the lift, balls touching, magnet 0.5 mm seated
+(POLE_GAP), sensor PCB 1.5 mm.
+
+Visuals: `02-design/img/place_slot5.gif` (fork lifted 60 → 0 mm, `--collide`: no red frame),
+`place_slot1.gif`, `M02_yoke_F_diff.png` (before/after), `part_M01_yoke_D.png`, `part_M02_yoke_F.png`.
+Arm pick check re-run with the new cradle model: `02-design/calcs/rck_arm_check_output.txt`.
+
 All questions are answered. The 03-review gate stays **open** for the PM's final check of these changes; it is not
 signed by the agent.

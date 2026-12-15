@@ -82,11 +82,10 @@ B  baseline: ICD-01 1.3 slot list with the ARM-ATC best yaws (atc_arm_check R) a
   slot 2 - slot 5:   -4.6 mm (R12 5)
   slot 2 - slot 6:   -6.8 mm (R12 5)
   slot 3 - slot 4:   -6.8 mm (R12 5)
-  slot 3 - slot 5:    2.1 mm (R12 5)
+  slot 3 - slot 5:    3.3 mm (R12 5)
   slot 3 - slot 6:   -6.4 mm (R12 5)
-  slot 4 - slot 5:   -6.1 mm (R12 5)
+  slot 4 - slot 5:   -5.1 mm (R12 5)
   slot 4 - slot 6:   -0.9 mm (R12 5)
   -> worst pair -6.8 mm: the ICD-01 list does not hold the docking tools with the 60 mm bracket
 
-Reading: score >= 0 meets every rule. 'other' = arm links + master + tool to the nearest other station / enclosure body (>= 20); 'arm->rack' = arm links to every rack body (own station, >= 10); 'tool->other slots' = master + carried tool to the other slots' cradles and parked tool envelopes (>= 5). Traces: rck_arm_check_traces.json.
-check-done
+Reading: score >= 0 meets every rule. 'other' = arm links + master + tool to the nearest other station / enclosure body (>= 20); 'arm->rack' = arm links to every rack body (own station, >= 10); 'tool->other slots' = master + carried tool to the other slots' cradles and parked tools (>= 10). Traces: rck_arm_check_traces.json.

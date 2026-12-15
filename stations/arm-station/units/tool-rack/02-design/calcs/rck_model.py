@@ -130,7 +130,13 @@ def cradle_fm(cls):
     """yoke (laser blank, top face = ball plane), balls, lead-in dowels, column tube (magnet is inside the yoke)."""
     a0, a1 = yoke_span(cls)
     zt = P.YOKE_TOP[cls]
-    parts = [ring_fm(P.YOKE_R[0], P.YOKE_R[1], a0 - 8, a1 + 8, zt - P.YOKE_T, zt)]
+    ring = ring_fm(P.YOKE_R[cls][0], P.YOKE_R[cls][1], a0 - 8, a1 + 8, zt - P.YOKE_T, zt)
+    if cls == "F":                                    # contoured bore outside the fork's lift shadow (rck_fork_shadow)
+        ang = np.degrees(np.arctan2(ring[:, 1], ring[:, 0]))
+        ring = ring[np.hypot(ring[:, 0], ring[:, 1]) >= np.array([P.yoke_bore("F", v) for v in ang])]
+    else:                                             # trimmed out of the ICD-02 body envelope
+        ring = ring[ring[:, 1] <= P.YOKE_D_YMAX]
+    parts = [ring]
     if P.MAG_TAB[cls] is not None:
         x, y = polar(P.TARGET_R, P.MAG_TAB[cls])
         parts.append(cyl_fm(x, y, 7.0, zt - P.YOKE_T, zt))                     # lobe around the magnet

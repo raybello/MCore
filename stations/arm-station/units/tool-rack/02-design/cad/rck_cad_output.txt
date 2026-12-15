@@ -1,45 +1,45 @@
-RCK-M01 yoke s1                                      6061   vol    22905.9 mm3  mass     61.8 g  x  116.0.. 220.1  y  229.9.. 334.0  z  101.6.. 107.9
+RCK-M01 yoke s1                                      6061   vol    22313.3 mm3  mass     60.2 g  x  116.0.. 219.0  y  231.0.. 334.0  z  101.6.. 107.9
 RCK-C04 column tube s1 (COTS, saw-cut)               6061   vol    11165.6 mm3  mass     30.1 g  x  163.5.. 184.2  y  313.5.. 334.2  z    7.3.. 104.6
 RCK-C05 tie-rod s1 (COTS, simplified)                steel  vol     3444.3 mm3  mass     27.0 g  x  168.8.. 178.8  y  318.8.. 328.8  z    1.0.. 113.9
 RCK-C01 PEEK balls s1 (COTS, simplified)             PEEK   vol      100.5 mm3  mass      0.1 g  x  139.7.. 206.6  y  243.4.. 310.3  z  106.4.. 110.4
-RCK-C06 lead-in dowels s1 (COTS, simplified)         steel  vol      597.4 mm3  mass      4.7 g  x  132.3.. 204.1  y  245.9.. 317.7  z  102.0.. 114.0
-RCK-J01 sensor PCB s1 (simplified)                   PCB    vol       84.3 mm3  mass      0.2 g  x  133.9.. 147.4  y  296.9.. 310.5  z  105.4.. 107.7
+RCK-C06 lead-in dowels s1 (COTS, simplified)         steel  vol      448.1 mm3  mass      3.5 g  x  139.6.. 204.1  y  245.9.. 317.7  z  102.0.. 114.0
+RCK-J01 sensor PCB s1 (simplified)                   PCB    vol       74.6 mm3  mass      0.1 g  x  131.0.. 143.5  y  297.3.. 309.8  z  105.4.. 107.7
 RCK-C02 magnet s1 (COTS, simplified)                 NdFeB  vol      314.2 mm3  mass      2.4 g  x  128.9.. 138.9  y  311.1.. 321.1  z  104.7.. 108.7
 RCK-M05 rack collar s1                               6061   vol    12878.5 mm3  mass     34.8 g  x  128.3.. 210.6  y  239.4.. 321.7  z  109.2.. 115.7
 RCK-C03 target s1 (COTS, simplified)                 steel  vol      157.1 mm3  mass      1.2 g  x  128.9.. 138.9  y  311.1.. 321.1  z  109.2.. 111.2
-RCK-M01 yoke s2                                      6061   vol    22905.9 mm3  mass     61.8 g  x  232.0.. 312.5  y  256.0.. 364.0  z  101.6.. 107.9
+RCK-M01 yoke s2                                      6061   vol    22313.3 mm3  mass     60.2 g  x  232.0.. 308.5  y  256.0.. 364.0  z  101.6.. 107.9
 RCK-C04 column tube s2 (COTS, saw-cut)               6061   vol    11165.6 mm3  mass     30.1 g  x  248.3.. 275.1  y  330.3.. 357.1  z    7.3.. 104.6
 RCK-C05 tie-rod s2 (COTS, simplified)                steel  vol     3444.3 mm3  mass     27.0 g  x  256.7.. 266.7  y  338.7.. 348.7  z    1.0.. 113.9
 RCK-C01 PEEK balls s2 (COTS, simplified)             PEEK   vol      100.5 mm3  mass      0.1 g  x  248.0.. 302.4  y  269.4.. 350.6  z  106.4.. 110.4
-RCK-C06 lead-in dowels s2 (COTS, simplified)         steel  vol      597.4 mm3  mass      4.7 g  x  246.0.. 294.7  y  265.2.. 354.8  z  102.0.. 114.0
-RCK-J01 sensor PCB s2 (simplified)                   PCB    vol       84.3 mm3  mass      0.2 g  x  248.7.. 256.3  y  300.2.. 311.8  z  105.4.. 107.7
+RCK-C06 lead-in dowels s2 (COTS, simplified)         steel  vol      448.1 mm3  mass      3.5 g  x  246.0.. 294.7  y  265.2.. 354.8  z  102.0.. 114.0
+RCK-J01 sensor PCB s2 (simplified)                   PCB    vol       74.6 mm3  mass      0.1 g  x  245.2.. 255.2  y  299.7.. 307.4  z  105.4.. 107.7
 RCK-C02 magnet s2 (COTS, simplified)                 NdFeB  vol      314.2 mm3  mass      2.4 g  x  234.0.. 244.0  y  305.0.. 315.0  z  104.7.. 108.7
 RCK-M05 rack collar s2                               6061   vol    12878.5 mm3  mass     34.8 g  x  233.5.. 314.0  y  265.4.. 354.6  z  109.2.. 115.7
 RCK-C03 target s2 (COTS, simplified)                 steel  vol      157.1 mm3  mass      1.2 g  x  234.0.. 244.0  y  305.0.. 315.0  z  109.2.. 111.2
-RCK-M01 yoke s3                                      6061   vol    22905.9 mm3  mass     61.8 g  x  306.0.. 403.1  y  146.4.. 254.0  z  101.6.. 107.9
+RCK-M01 yoke s3                                      6061   vol    22313.3 mm3  mass     60.2 g  x  306.0.. 401.4  y  146.8.. 254.0  z  101.6.. 107.9
 RCK-C04 column tube s3 (COTS, saw-cut)               6061   vol    11165.6 mm3  mass     30.1 g  x  341.3.. 363.4  y  232.3.. 254.4  z    7.3.. 104.6
 RCK-C05 tie-rod s3 (COTS, simplified)                steel  vol     3444.3 mm3  mass     27.0 g  x  347.4.. 357.4  y  238.3.. 248.3  z    1.0.. 113.9
 RCK-C01 PEEK balls s3 (COTS, simplified)             PEEK   vol      100.5 mm3  mass      0.1 g  x  323.4.. 390.3  y  159.4.. 230.3  z  106.4.. 110.4
-RCK-C06 lead-in dowels s3 (COTS, simplified)         steel  vol      597.4 mm3  mass      4.7 g  x  317.4.. 385.7  y  159.6.. 237.7  z  102.0.. 114.0
-RCK-J01 sensor PCB s3 (simplified)                   PCB    vol       84.3 mm3  mass      0.2 g  x  319.3.. 331.7  y  208.4.. 222.2  z  105.4.. 107.7
+RCK-C06 lead-in dowels s3 (COTS, simplified)         steel  vol      448.1 mm3  mass      3.5 g  x  325.9.. 385.7  y  159.6.. 237.7  z  102.0.. 114.0
+RCK-J01 sensor PCB s3 (simplified)                   PCB    vol       74.6 mm3  mass      0.1 g  x  316.1.. 328.5  y  208.5.. 220.1  z  105.4.. 107.7
 RCK-C02 magnet s3 (COTS, simplified)                 NdFeB  vol      314.2 mm3  mass      2.4 g  x  310.8.. 320.8  y  220.5.. 230.5  z  104.7.. 108.7
 RCK-M05 rack collar s3                               6061   vol    12878.5 mm3  mass     34.8 g  x  310.3.. 394.3  y  155.4.. 234.3  z  109.2.. 115.7
 RCK-C03 target s3 (COTS, simplified)                 steel  vol      157.1 mm3  mass      1.2 g  x  310.8.. 320.8  y  220.5.. 230.5  z  109.2.. 111.2
-RCK-M01 yoke s4                                      6061   vol    22905.9 mm3  mass     61.8 g  x  256.0.. 360.1  y  386.0.. 490.1  z  101.6.. 107.9
+RCK-M01 yoke s4                                      6061   vol    22313.3 mm3  mass     60.2 g  x  256.0.. 359.0  y  386.0.. 489.0  z  101.6.. 107.9
 RCK-C04 column tube s4 (COTS, saw-cut)               6061   vol    11165.6 mm3  mass     30.1 g  x  255.8.. 276.5  y  433.5.. 454.2  z    7.3.. 104.6
 RCK-C05 tie-rod s4 (COTS, simplified)                steel  vol     3444.3 mm3  mass     27.0 g  x  261.2.. 271.2  y  438.8.. 448.8  z    1.0.. 113.9
 RCK-C01 PEEK balls s4 (COTS, simplified)             PEEK   vol      100.5 mm3  mass      0.1 g  x  279.7.. 346.6  y  409.7.. 476.6  z  106.4.. 110.4
-RCK-C06 lead-in dowels s4 (COTS, simplified)         steel  vol      597.4 mm3  mass      4.7 g  x  272.3.. 344.1  y  402.3.. 474.1  z  102.0.. 114.0
-RCK-J01 sensor PCB s4 (simplified)                   PCB    vol       84.3 mm3  mass      0.2 g  x  279.5.. 293.1  y  403.9.. 417.4  z  105.4.. 107.7
+RCK-C06 lead-in dowels s4 (COTS, simplified)         steel  vol      448.1 mm3  mass      3.5 g  x  272.3.. 344.1  y  409.6.. 474.1  z  102.0.. 114.0
+RCK-J01 sensor PCB s4 (simplified)                   PCB    vol       74.6 mm3  mass      0.1 g  x  280.2.. 292.7  y  401.0.. 413.5  z  105.4.. 107.7
 RCK-C02 magnet s4 (COTS, simplified)                 NdFeB  vol      314.2 mm3  mass      2.4 g  x  268.9.. 278.9  y  398.9.. 408.9  z  104.7.. 108.7
 RCK-M05 rack collar s4                               6061   vol    12878.5 mm3  mass     34.8 g  x  268.3.. 350.6  y  398.3.. 480.6  z  109.2.. 115.7
 RCK-C03 target s4 (COTS, simplified)                 steel  vol      157.1 mm3  mass      1.2 g  x  268.9.. 278.9  y  398.9.. 408.9  z  109.2.. 111.2
-RCK-M02 yoke s5                                      6061   vol    29042.6 mm3  mass     78.4 g  x  386.0.. 492.8  y  526.0.. 634.0  z  181.6.. 187.9
+RCK-M02 yoke s5                                      6061   vol    23871.2 mm3  mass     64.5 g  x  386.0.. 492.8  y  526.0.. 634.0  z  181.6.. 187.9
 RCK-C04 column tube s5 (COTS, saw-cut)               6061   vol    20352.8 mm3  mass     55.0 g  x  386.5.. 405.5  y  570.5.. 589.5  z    7.3.. 184.6
 RCK-C05 tie-rod s5 (COTS, simplified)                steel  vol     5706.2 mm3  mass     44.8 g  x  391.0.. 401.0  y  575.0.. 585.0  z    1.0.. 193.9
 RCK-C01 PEEK balls s5 (COTS, simplified)             PEEK   vol      100.5 mm3  mass      0.1 g  x  424.3.. 479.6  y  538.6.. 619.6  z  186.4.. 190.4
-RCK-C06 lead-in dowels s5 (COTS, simplified)         steel  vol      597.4 mm3  mass      4.7 g  x  415.6.. 478.6  y  535.2.. 624.4  z  182.0.. 194.0
-RCK-J01 sensor PCB s5 (simplified)                   PCB    vol       84.3 mm3  mass      0.2 g  x  416.7.. 430.2  y  608.3.. 619.4  z  185.4.. 187.7
+RCK-C06 lead-in dowels s5 (COTS, simplified)         steel  vol      448.1 mm3  mass      3.5 g  x  415.6.. 478.6  y  535.2.. 618.6  z  182.0.. 194.0
+RCK-J01 sensor PCB s5 (simplified)                   PCB    vol       74.6 mm3  mass      0.1 g  x  448.7.. 457.9  y  536.3.. 547.5  z  185.4.. 187.7
 RCK-S01 base plate A (s1)                            6061   vol    35799.2 mm3  mass     96.7 g  x  135.8.. 211.8  y  261.8.. 337.8  z    1.0..   7.3
 RCK-C08 shim-ring pads A (COTS, simplified)          steel  vol      273.3 mm3  mass      2.1 g  x  155.5.. 193.5  y  280.5.. 318.5  z    0.0..   1.0
 RCK-S01 base plate B (s2)                            6061   vol    35799.2 mm3  mass     96.7 g  x  230.6.. 334.4  y  279.8.. 383.6  z    1.0..   7.3
@@ -56,7 +56,7 @@ RCK-C09 purge cup (COTS, simplified)                 COTS   vol      907.9 mm3  
 RCK-C10 nozzle brush (COTS, simplified)              COTS   vol     1855.1 mm3  mass          -  x  444.0.. 456.0  y  254.0.. 266.0  z  130.0.. 148.0
 RCK-C11 scribe tip target Si (COTS, simplified)      COTS   vol       50.0 mm3  mass          -  x  469.0.. 479.0  y  255.0.. 265.0  z  139.4.. 139.9
 
-rack (no tools, no collars): 1390.3 g of modelled parts (made + magnets, balls, PCBs)
+rack (no tools, no collars): 1363.5 g of modelled parts (made + magnets, balls, PCBs)
 rack collar RCK-M05 (on each docking tool): 34.8 g + target
 base plate A (slots [1]): 76.0 x 76.0 mm; 3-2-1 on the deck grid: pin (162.5, 287.5), clamp bolts [(162.5, 312.5), (187.5, 287.5)] (shim-ring pads at all three)
 base plate B (slots [2]): 103.8 x 103.8 mm; 3-2-1 on the deck grid: pin (262.5, 312.5), clamp bolts [(287.5, 312.5), (287.5, 337.5)] (shim-ring pads at all three)

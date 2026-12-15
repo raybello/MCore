@@ -8,7 +8,8 @@ frame D of the ARM-INT model: bench x, y, z above the deck top, so the placement
 "RCK-<part> s<slot>". Bought parts are simplified envelopes named "(COTS, simplified)". Reference copies of the parked
 tools (docking-tool envelope, ARM-WEE fork) are written only to ARM-RCK_with_tools.step (renders), never to the export.
 
-Hooks for tools/render.py gif --script: place(dz) (a docking tool with its rack collar coming down into slot 1).
+Hooks for tools/render.py gif --script: place(dz) (a docking tool with its rack collar coming down into slot 1),
+place5(dz) (the ARM-WEE fork coming down into slot 5).
 """
 import json
 import math
@@ -105,25 +106,31 @@ def target_d():
 
 # ---------------------------------------------------------------- cradle yoke RCK-M01 (class D) / RCK-M02 (class F)
 def yoke(cls):
-    """RCK-M01 (class D) / RCK-M02 (class F): 1/4 in 6061 laser blank (sector r 31-54 + lobes, column hole), then on
-    the Carvera: reamed Ø2.90 ball holes in the top face, reamed 4 H7 post holes, 1.5 mm reliefs under the tabs (class
-    D), magnet pocket (class D), sensor pocket, 3 mm square column socket and the M6 tie-rod thread from below."""
+    """RCK-M01 (class D) / RCK-M02 (class F): 1/4 in 6061 laser blank (sector r 31-54 + lobes; class F: bore contoured outside the fork lift shadow, rck_fork_shadow.py; column
+    hole), then on the Carvera: reamed Ø2.90 ball holes in the top face, reamed 4 H7 post holes, 1.5 mm reliefs under
+    the tabs, magnet pocket (class D), sensor pocket, 3 mm square column socket and the M6 tie-rod thread from below."""
     a = P.VEE_ANG[cls]
     a0, a1 = a[1] - 8, a[0] + 360 + 8
     z1 = P.YOKE_TOP[cls]
     z0 = z1 - P.YOKE_T
-    s = sector(P.YOKE_R[0], P.YOKE_R[1], a0, a1, z0, z1)
+    yr = P.YOKE_R[cls]
+    s = sector(yr[0], yr[1], a0, a1, z0, z1)
     for ang in a:                                            # rounded ends / lobes under each tab
-        s = s.union(cyl((P.YOKE_R[1] - P.YOKE_R[0]) / 2, z0, z1, *polar(sum(P.YOKE_R) / 2, ang)))
+        s = s.union(cyl((yr[1] - yr[0]) / 2, z0, z1, *polar(sum(yr) / 2, ang)))
     if P.MAG_TAB[cls] is not None:
         s = s.union(cyl(7.0, z0, z1, *polar(P.TARGET_R, P.MAG_TAB[cls])))
+    if cls == "D":                                           # trim: stay out of the ICD-02 body envelope (y >= 20)
+        s = s.cut(box(-80, 80, P.YOKE_D_YMAX, 80, z0 - 1, z1 + 1))
+    if cls == "F":                                           # contoured bore: outside the fork's lift shadow + gap
+        bore = [polar(P.yoke_bore("F", d), d) for d in range(360)]
+        s = s.cut(cq.Workplane("XY").workplane(offset=z0 - 1).polyline(bore).close().extrude(z1 - z0 + 2))
     for ang in a:
         x, y = polar(P.VEE_R, ang)
-        if cls == "D":                                       # relief under the tab, a land of PED_D around the ball
-            rel = radial_bar(ang, P.TAB_R[0] - 1, P.TAB_R[1] + 1, P.TAB_W + 2, z1 - P.RELIEF, z1 + 1)
-            if ang == P.MAG_TAB[cls]:
-                rel = rel.cut(cyl(7.0, z0, z1 + 2, *polar(P.TARGET_R, ang)))
-            s = s.cut(rel.cut(cyl(P.PED_D / 2, z0, z1 + 2, x, y)))
+        # relief under the tab (both classes since the fork overlap fix), a land of PED_D around the ball
+        rel = radial_bar(ang, P.TAB_R[0] - 1, P.TAB_R[1] + 1, P.TAB_W + 2, z1 - P.RELIEF, z1 + 1)
+        if ang == P.MAG_TAB[cls]:
+            rel = rel.cut(cyl(7.0, z0, z1 + 2, *polar(P.TARGET_R, ang)))
+        s = s.cut(rel.cut(cyl(P.PED_D / 2, z0, z1 + 2, x, y)))
         s = s.cut(cyl(P.BALL_HOLE_D[cls] / 2, z1 - 2.5, z1 + 1, x, y))
         for sd in P.POST_SIDES[cls][ang]:
             px, py = polar(P.POST_R, ang)
@@ -133,11 +140,12 @@ def yoke(cls):
     if P.MAG_TAB[cls] is not None:                           # magnet pocket from the top (magnet + shims)
         mx, my = polar(P.TARGET_R, P.MAG_TAB[cls])
         s = s.cut(cyl(P.MAG_D / 2 + 0.05, z1 - P.MAG_T - 0.6, z1 + 1, mx, my))
-    sa = P.MAG_TAB[cls] if P.MAG_TAB[cls] is not None else a[2]  # sensor pocket under the back tab land
+    sa = P.SENSOR_ANG[cls]                                   # sensor pocket under a tab land
     sx, sy = polar(P.SENSOR_R, sa)
     sx += -math.sin(math.radians(sa)) * P.SENSOR_TAN
     sy += math.cos(math.radians(sa)) * P.SENSOR_TAN
-    s = s.cut(box(-4, 4, -6, 6, z1 - 2.6, z1 + 1).rotate((0, 0, 0), (0, 0, 1), sa).translate((sx, sy, 0)))
+    hr, ht = P.SENSOR_POCKET[0] / 2, P.SENSOR_POCKET[1] / 2
+    s = s.cut(box(-hr, hr, -ht, ht, z1 - 2.6, z1 + 1).rotate((0, 0, 0), (0, 0, 1), sa).translate((sx, sy, 0)))
     cx, cy = polar(P.COL_R, P.COL_ANG[cls])                  # column socket + M6 tie-rod clearance (nut on top)
     h = P.COL_W / 2 + 0.1
     sock = box(-h, h, -h, h, z0 - 1, z0 + P.COL_SOCKET).rotate((0, 0, 0), (0, 0, 1), P.COL_ANG[cls]).translate((cx, cy, 0))
@@ -159,13 +167,13 @@ def posts(cls):
 
 
 def sensor_pcb(cls):
-    a = P.VEE_ANG[cls]
-    sa = P.MAG_TAB[cls] if P.MAG_TAB[cls] is not None else a[2]
+    sa = P.SENSOR_ANG[cls]
     sx, sy = polar(P.SENSOR_R, sa)
     sx += -math.sin(math.radians(sa)) * P.SENSOR_TAN
     sy += math.cos(math.radians(sa)) * P.SENSOR_TAN
     top = P.COLLAR_Z[1] - P.SENSOR_GAP
-    pcb = box(-3.8, 3.8, -5.8, 5.8, top - 2.3, top - 1.5).union(box(-1.7, 1.7, -1.35, 1.35, top - 1.5, top))
+    hr, ht, e = P.SENSOR_PCB[0] / 2, P.SENSOR_PCB[1] / 2, P.SENSOR_EMIT
+    pcb = box(-hr, hr, -ht, ht, top - 2.3, top - 1.5).union(box(-1.7, 1.7, e - 1.35, e + 1.35, top - 1.5, top))
     return pcb.rotate((0, 0, 0), (0, 0, 1), sa).translate((sx, sy, 0))
 
 
@@ -447,11 +455,23 @@ def place(dz=0.0):
              ("RCK-C01 PEEK balls", place_fm(balls(cls), xy, yaw, P.Z_T_CLS[cls])), ("RCK-C02 magnet", place_fm(magnet(cls), xy, yaw, P.Z_T_CLS[cls])),
              ("RCK-J01 sensor PCB", place_fm(sensor_pcb(cls), xy, yaw, P.Z_T_CLS[cls]))]
     c = P.PLATE_TO_C
-    env = box(-P.BODY_HALF, P.BODY_HALF, c - P.BODY_HALF + 2, c + P.BODY_HALF, P.BODY_Z[1], -14.0)
+    env = box(-P.BODY_HALF, P.BODY_HALF, c - P.BODY_HALF, c + P.BODY_HALF, P.BODY_Z[1], -14.0)
     moving = [("TOOL RCK-M05 rack collar", collar_d()), ("TOOL RCK-C03 target", target_d()),
               ("TOOL ATC-TP plate", cyl(P.ATC.TP_R, P.ATC.TP_BOT, P.ATC.TP_TOP)),
               ("TOOL docking tool body (envelope below the collar)", env)]
     return fixed + [(n, place_fm(s.translate((0, 0, dz)), xy, yaw, P.Z_T_CLS[cls])) for n, s in moving]
+
+
+def place5(dz=0.0):
+    """tools/render.py gif hook: slot 5 cradle (class F, no magnet) and the designed ARM-WEE fork (export STEP, PR #61
+    with the MCORE-203 2.0 mm vees) dz above its seat."""
+    nm, cls, xy, yaw = P.SLOTS[5]
+    z = P.Z_T_CLS[cls]
+    fixed = [("RCK-M02 yoke", place_fm(yoke(cls), xy, yaw, z)), ("RCK-C04 column tube", place_fm(column(cls), xy, yaw, z)),
+             ("RCK-C01 PEEK balls", place_fm(balls(cls), xy, yaw, z)), ("RCK-C06 lead-in posts", place_fm(posts(cls), xy, yaw, z)),
+             ("RCK-J01 sensor PCB", place_fm(sensor_pcb(cls), xy, yaw, z))]
+    w = cq.importers.importStep(str(WEE_STEP))
+    return fixed + [("TOOL ARM-WEE fork", place_fm(w.translate((0, 0, dz)), xy, yaw, z))]
 
 
 def asm_of(parts, name):
@@ -486,6 +506,7 @@ if __name__ == "__main__":
            "ARM-RCK").export(str(EXPORT / "ARM-RCK.step"))
     asm_of(parts + ref_tools(), "ARM-RCK-with-tools").export(str(HERE / "ARM-RCK_with_tools.step"))
     asm_of([(n, s) for n, s in place(0.0)], "ARM-RCK-slot1-seated").export(str(HERE / "ARM-RCK_slot1_seated.step"))
+    asm_of([(n, s) for n, s in place5(0.0)], "ARM-RCK-slot5-seated").export(str(HERE / "ARM-RCK_slot5_seated.step"))
     rack = [v for k, v in report["parts"].items() if v["mass_g"] and not k.startswith(("RCK-M05", "RCK-C03"))]
     m_rack = sum(v["mass_g"] for v in rack)
     m_coll = report["parts"].get("RCK-M05 rack collar s1", {}).get("mass_g")

@@ -70,9 +70,9 @@ E  Strength and stiffness (arm push on a seated tool, first mode)
   M6 thread hand-tapped in the 1/4 in 6061 base plate: strip load                5748 N        x 2.9 on the 2 kN preload (ICD-01 C1: 1.06 d engagement)
   tube buckling under the rod preload (Euler, fixed-free, conservative)      1.12e+05 N        x 56.0 on the preload (the rod inside centres the tube)
   column lateral stiffness at the yoke                                           1445 N/mm     
-  first bending mode with a 250 g tool + yoke on top                              339 Hz       > 30 Hz: no resonance with arm moves
+  first bending mode with a 250 g tool + yoke on top                              340 Hz       > 30 Hz: no resonance with arm moves
   tool sway at the plate for a 0.5 g bump                                         1.1 um       
-  fork column (174 mm, plate at z 200): stiffness / first mode with the fork  229 / 152 N/mm / Hz > 30 Hz
+  fork column (174 mm, plate at z 200): stiffness / first mode with the fork  229 / 156 N/mm / Hz > 30 Hz
   fork column: 25 N arm push at 64 mm, bending + 2 kN preload                    20.2 MPa      same section as the docking columns
   yoke rotation about the column: square socket 3 mm deep, 0.1 clearance          0.6 deg      set once at assembly with the slot gauge; not a repeatability term
 
@@ -85,7 +85,7 @@ F  Re-seat repeatability (R06: +-0.1 mm, +-0.3 deg)
 
 G  Capture (R07, DR-03: +-1.5 mm, +-2 deg)
 ------------------------------------------
-  class F with the ARM-WEE vees as built (1.2 deep), vees + posts          1.20 / 2.73 mm / deg below DR-03: the reason for design Q4
+  class F, ARM-WEE vees as built (2.0 deep, MCORE-203), vees + posts       2.00 / 2.86 mm / deg R07 1.5 / 2.0: meets (1.20 / 2.73 at the old 1.2 mm vees: design Q4)
   class F, vees only: translation / rotation                               2.00 / 2.86 mm / deg R07 1.5 / 2.0: meets
   class F, vees + lead-in posts: translation / rotation                    2.00 / 2.86 mm / deg R07 1.5 / 2.0: meets
   class D, vees only: translation / rotation                               2.00 / 2.86 mm / deg R07 1.5 / 2.0: meets
@@ -103,9 +103,9 @@ H  Presence sensing (R10)
 
 I  Mass (R14 <= 4.0 kg, rack without tools)
 -------------------------------------------
-  modelled rack parts (cad_report.json: yokes, columns, base, pads, balls, magnets, PCBs, extras)       1390 g        
+  modelled rack parts (cad_report.json: yokes, columns, base, pads, balls, magnets, PCBs, extras)       1364 g        
   fasteners, dowels, harness (estimate)                                           275 g        
-  rack total                                                                     1.67 kg       R14 4.0: x 2.40
+  rack total                                                                     1.64 kg       R14 4.0: x 2.44
   rack collar RCK-M05 on each docking tool (tool budget, ICD-02 2.3 250 g)       34.8 g        + 1.2 g target
 
 J  Electrical safety, IEC/UL 61010-1 (ADR-0020), R16

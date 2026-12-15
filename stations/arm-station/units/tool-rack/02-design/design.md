@@ -97,13 +97,13 @@ down (calcs B). The fork's centre of mass is inside its triangle, so it needs no
 
 | Part | What | Route | Why this route |
 |---|---|---|---|
-| RCK-M01 yoke D × 4 / RCK-M02 yoke F × 1 | 1/4 in 6061 sector r 31–54 with lobes; top face = ball plane; reamed ball holes, reamed 4 H7 post holes, reliefs (D), magnet and sensor pockets, column socket, M6 clearance | SendCutSend blank (RCK-S02/S03) + Carvera finishing | a flat profile: the laser cuts it in the base-plate order; the Carvera does only the precise features (2.2 h for four, 1.1 h for the fork yoke) |
+| RCK-M01 yoke D × 4 / RCK-M02 yoke F × 1 | 1/4 in 6061 sector r 31–54 with lobes (D trimmed to Fm y ≤ 18.5; F bore contoured outside the fork's lift shadow + 1.5 mm, `rck_fork_shadow.py`); top face = ball plane; reamed ball holes, reamed 4 H7 post holes, reliefs under the tabs, magnet and sensor pockets, column socket, M6 clearance | SendCutSend blank (RCK-S02/S03) + Carvera finishing | a flat profile: the laser cuts it in the base-plate order; the Carvera does only the precise features (2.2 h for four, 1.1 h for the fork yoke) |
 | RCK-M05 rack collar × 4 | Ø48 × 6.5 disc + 3 tabs with 2.0 mm vees and 1.5 mm side chamfers, target pocket, 4 × M3, wire bore, U1/U2 bores | Carvera 6061 | tool-side precision part, 2 setups (12.1 h for four) |
 | RCK-M04 accessory block | cup and brush pockets, target land | Carvera 6061 | small block from an offcut |
 | RCK-S01 base plates A–E | one per column group, 76–175 mm, tapped tie-rod holes, 1 locating-pin hole, 2 M6 | SendCutSend 6061 1/4 in | plain profiles, one order with the blanks |
 | RCK-C04 column tube × 6 | 3/4 in square 6061 tube, saw-cut 105 mm (docking), 184 mm (fork), 126 mm (accessory) | COTS, cut by hand | square ends by saw + file; the fork column's end face needs Z > 130 mm |
 | RCK-C01…C12 | PEEK balls Ø4, N52 magnets, tie-rods, Ø4 dowels, locating pins, shim rings, cup, brush, Si chip, harness | COTS | — |
-| RCK-J01 × 5 | ITR8307 + LMV331 sensor PCBA, 8 × 12 mm | JLCPCB | FR4 (no fiberglass on the Carvera) |
+| RCK-J01 × 5 | ITR8307 + LMV331 sensor PCBA, 7.6 × 10 mm (opto 2.5 mm off centre) | JLCPCB | FR4 (no fiberglass on the Carvera) |
 
 **Assembly order.**
 
@@ -125,7 +125,9 @@ down (calcs B). The fork's centre of mass is inside its triangle, so it needs no
 * class D: a Ø10 × 2 low-carbon steel target flush in the 270° tab at r 51; a flat, bare or clear-anodised land beside
   the vee on the back tab (sensor), r 34–44, 2–6 mm off the vee axis;
 * rack columns kept free of tool parts below the collar: r ≤ 9.5 around each ball and post down to z −20, and the yoke
-  sector (r 31–54, the side away from Fm +Y) down to z −19;
+  plan area **all the way down** (the pick is a straight 60 mm lift, so anything under the yoke comes up through it):
+  class D r 31–54, the side away from Fm +Y, y ≤ 18.5; class F the yoke contoured around the ARM-WEE fork's shadow
+  (`calcs/rck_fork_shadow.json`, 1.5 mm gap; PM check round 2, `03-review/review.md`);
 * docking tools: the tool bracket screws to the collar underside on the ATC-TP 4 × M3 / 30 mm square (the screws go
   through the collar into the plate). The collar adds 6.5 mm between the plate and the bracket and 36 g (calcs I).
 
@@ -229,7 +231,7 @@ gives 229 N/mm and 152 Hz. T: 20 cycles in 05.
 |---|---|---|---|
 | D | 2.00 mm / 2.86° | 2.00 mm / 2.86° | meets |
 | F with Q4 (2.0 mm vees) | 2.00 / 2.86° | 2.00 / 2.86° | meets |
-| F as built (1.2 mm vees) | 1.20 / 1.72° | 1.20 / 2.73° | **below** (Q4) |
+| F before Q4 (1.2 mm vees) | 1.20 / 1.72° | 1.20 / 2.73° | below; ARM-WEE now has the 2.0 mm vees (MCORE-203) |
 
 No post may stand toward the hanging side (Fm +Y), because it would be inside the tool body. There the vee mouth alone
 gives the capture, which is why the vees are 2.0 mm deep. ARM-INT's worst hand-off error is 0.78 mm / 0.36°.
@@ -274,8 +276,10 @@ Worst case: the arm pushes 25 N (ARM-INT, no lever) on a seated tool.
 
 ### R10 Presence (calcs H)
 
-An ITR8307 reflective opto sits 1.5 mm under a flat land of the back tab (class D: the 270° tab; class F: the 230°
-tab). A comparator (LMV331) sits with it on an 8 × 12 mm PCB in a yoke pocket.
+An ITR8307 reflective opto sits 1.5 mm under a flat land of a tab (class D: the 270° tab; class F: the 40° tab, since
+the 230° tab land is inside the fork's lift shadow), at r 39.8, 4 mm off the vee axis. A comparator (LMV331) sits with
+it on a 7.6 × 10 mm PCB (long side radial) in a yoke pocket centred 6.5 mm off the vee axis: the pocket clears the
+ball hole by 1.05 mm and the magnet pocket by 1.45 mm (PM check round 2).
 
 * Seated: near the opto's peak response (~1 mm).
 * Collar 3 mm up: gap 4.5 mm, about 20 % of the seated signal (datasheet curve). That is below the comparator
@@ -366,7 +370,10 @@ this PR; `cost-allocations.md`, `cost-rollup.md`).
 |---|---|---|
 | `img/rck_assembly.png` | the rack with the parked tools (iso, top, front, right) | `python3 tools/render.py assembly …/cad/ARM-RCK_with_tools.step --unit ARM-RCK --views iso,top,front,right` |
 | `img/part_M01_yoke_D.png`, `part_M02_yoke_F.png`, `part_M05_rack_collar.png` | made parts (Fm) | `tools/render.py part …/cad/ARM-RCK-<part>_Fm.step --views iso,top,bottom` |
-| `img/place_slot1.gif` | a docking tool (collar, plate, body envelope) coming down 25 mm into slot 1, interference check | `tools/render.py gif --script …/cad/rck_cad.py:place --param dz --range 25 0 --collide --collide-min 1` |
+| `img/place_slot1.gif` | a docking tool (collar, plate, ICD-02 body envelope) coming down 25 mm into slot 1, interference check | `tools/render.py gif --script …/cad/rck_cad.py:place --param dz --range 25 0 --collide --collide-min 0.001` |
+| `img/place_slot5.gif` | the ARM-WEE fork (export STEP) coming down the full 60 mm lift into slot 5, interference check | `tools/render.py gif --script …/cad/rck_cad.py:place5 --param dz --range 60 0 --collide --collide-min 0.001` |
+| `img/M02_yoke_F_diff.png` | fork yoke before/after the PM check round 2 (contoured bore, reliefs, sensor at 40°) | `tools/render.py diff …/cad/ARM-RCK-M02_yoke_F_Fm.step --before <sha>` |
+| `cad/rck_lift_check_output.txt` | exact seat-and-lift check, slots 1 and 5, dz 0–60 mm: overlap and min distances | `python3 cad/rck_lift_check.py` |
 | `img/layout_before_after.png`, `arm_path_clearance.png`, `magnet_pull.png`, `capture.png`, `rack_pick_paths.gif` | calcs plots and the arm at every slot | `python3 img/render_rck.py` |
 | `img/cell_context.png` | the rack in the cell | `python3 tools/assemble_cell.py --png …` |
 

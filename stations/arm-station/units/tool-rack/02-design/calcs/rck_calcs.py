@@ -246,8 +246,8 @@ def capture(cls, use_posts):
 
 P.VEE_DEPTH["F"], keep = P.VEE_DEPTH_AS_BUILT_F, P.VEE_DEPTH["F"]
 t, r = capture("F", True)
-row("class F with the ARM-WEE vees as built (1.2 deep), vees + posts", f"{t:.2f} / {r:.2f}", "mm / deg",
-    "below DR-03: the reason for design Q4")
+row(f"class F, ARM-WEE vees as built ({P.VEE_DEPTH_AS_BUILT_F:.1f} deep, MCORE-203), vees + posts", f"{t:.2f} / {r:.2f}",
+    "mm / deg", "R07 1.5 / 2.0: meets (1.20 / 2.73 at the old 1.2 mm vees: design Q4)")
 P.VEE_DEPTH["F"] = keep
 for cls in ("F", "D"):
     for posts in (False, True):

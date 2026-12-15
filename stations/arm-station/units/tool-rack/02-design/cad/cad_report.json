@@ -2,12 +2,12 @@
  "parts": {
   "RCK-M01 yoke s1": {
    "material": "6061",
-   "volume_mm3": 22905.9,
-   "mass_g": 61.8,
+   "volume_mm3": 22313.3,
+   "mass_g": 60.2,
    "bbox": [
     116.01,
-    220.07,
-    229.93,
+    218.95,
+    231.05,
     333.99,
     101.58,
     107.93
@@ -54,10 +54,10 @@
   },
   "RCK-C06 lead-in dowels s1 (COTS, simplified)": {
    "material": "steel",
-   "volume_mm3": 597.4,
-   "mass_g": 4.7,
+   "volume_mm3": 448.1,
+   "mass_g": 3.5,
    "bbox": [
-    132.29,
+    139.64,
     204.12,
     245.88,
     317.71,
@@ -67,13 +67,13 @@
   },
   "RCK-J01 sensor PCB s1 (simplified)": {
    "material": "PCB",
-   "volume_mm3": 84.3,
-   "mass_g": 0.2,
+   "volume_mm3": 74.6,
+   "mass_g": 0.1,
    "bbox": [
-    133.87,
-    147.44,
-    296.9,
-    310.48,
+    131.04,
+    143.48,
+    297.32,
+    309.77,
     105.4,
     107.7
    ]
@@ -119,11 +119,11 @@
   },
   "RCK-M01 yoke s2": {
    "material": "6061",
-   "volume_mm3": 22905.9,
-   "mass_g": 61.8,
+   "volume_mm3": 22313.3,
+   "mass_g": 60.2,
    "bbox": [
     232.0,
-    312.5,
+    308.5,
     256.01,
     363.99,
     101.58,
@@ -171,8 +171,8 @@
   },
   "RCK-C06 lead-in dowels s2 (COTS, simplified)": {
    "material": "steel",
-   "volume_mm3": 597.4,
-   "mass_g": 4.7,
+   "volume_mm3": 448.1,
+   "mass_g": 3.5,
    "bbox": [
     246.0,
     294.66,
@@ -184,13 +184,13 @@
   },
   "RCK-J01 sensor PCB s2 (simplified)": {
    "material": "PCB",
-   "volume_mm3": 84.3,
-   "mass_g": 0.2,
+   "volume_mm3": 74.6,
+   "mass_g": 0.1,
    "bbox": [
-    248.7,
-    256.3,
-    300.2,
-    311.8,
+    245.2,
+    255.2,
+    299.7,
+    307.35,
     105.4,
     107.7
    ]
@@ -236,12 +236,12 @@
   },
   "RCK-M01 yoke s3": {
    "material": "6061",
-   "volume_mm3": 22905.9,
-   "mass_g": 61.8,
+   "volume_mm3": 22313.3,
+   "mass_g": 60.2,
    "bbox": [
     306.02,
-    403.13,
-    146.4,
+    401.39,
+    146.82,
     253.99,
     101.58,
     107.93
@@ -288,10 +288,10 @@
   },
   "RCK-C06 lead-in dowels s3 (COTS, simplified)": {
    "material": "steel",
-   "volume_mm3": 597.4,
-   "mass_g": 4.7,
+   "volume_mm3": 448.1,
+   "mass_g": 3.5,
    "bbox": [
-    317.38,
+    325.88,
     385.69,
     159.63,
     237.71,
@@ -301,13 +301,13 @@
   },
   "RCK-J01 sensor PCB s3 (simplified)": {
    "material": "PCB",
-   "volume_mm3": 84.3,
-   "mass_g": 0.2,
+   "volume_mm3": 74.6,
+   "mass_g": 0.1,
    "bbox": [
-    319.33,
-    331.71,
-    208.36,
-    222.21,
+    316.05,
+    328.51,
+    208.48,
+    220.06,
     105.4,
     107.7
    ]
@@ -353,13 +353,13 @@
   },
   "RCK-M01 yoke s4": {
    "material": "6061",
-   "volume_mm3": 22905.9,
-   "mass_g": 61.8,
+   "volume_mm3": 22313.3,
+   "mass_g": 60.2,
    "bbox": [
     256.01,
-    360.07,
+    358.95,
     386.01,
-    490.07,
+    488.95,
     101.58,
     107.93
    ]
@@ -405,12 +405,12 @@
   },
   "RCK-C06 lead-in dowels s4 (COTS, simplified)": {
    "material": "steel",
-   "volume_mm3": 597.4,
-   "mass_g": 4.7,
+   "volume_mm3": 448.1,
+   "mass_g": 3.5,
    "bbox": [
     272.29,
     344.12,
-    402.29,
+    409.64,
     474.12,
     102.0,
     114.0
@@ -418,13 +418,13 @@
   },
   "RCK-J01 sensor PCB s4 (simplified)": {
    "material": "PCB",
-   "volume_mm3": 84.3,
-   "mass_g": 0.2,
+   "volume_mm3": 74.6,
+   "mass_g": 0.1,
    "bbox": [
-    279.52,
-    293.1,
-    403.87,
-    417.44,
+    280.23,
+    292.68,
+    401.04,
+    413.48,
     105.4,
     107.7
    ]
@@ -470,8 +470,8 @@
   },
   "RCK-M02 yoke s5": {
    "material": "6061",
-   "volume_mm3": 29042.6,
-   "mass_g": 78.4,
+   "volume_mm3": 23871.2,
+   "mass_g": 64.5,
    "bbox": [
     386.0,
     492.82,
@@ -522,26 +522,26 @@
   },
   "RCK-C06 lead-in dowels s5 (COTS, simplified)": {
    "material": "steel",
-   "volume_mm3": 597.4,
-   "mass_g": 4.7,
+   "volume_mm3": 448.1,
+   "mass_g": 3.5,
    "bbox": [
     415.65,
     478.56,
     535.16,
-    624.37,
+    618.56,
     182.0,
     194.0
    ]
   },
   "RCK-J01 sensor PCB s5 (simplified)": {
    "material": "PCB",
-   "volume_mm3": 84.3,
-   "mass_g": 0.2,
+   "volume_mm3": 74.6,
+   "mass_g": 0.1,
    "bbox": [
-    416.67,
-    430.17,
-    608.32,
-    619.42,
+    448.7,
+    457.92,
+    536.35,
+    547.52,
     185.4,
     187.7
    ]
@@ -789,7 +789,7 @@
    -120.0
   ]
  },
- "mass_rack_made_g": 1390.3,
+ "mass_rack_made_g": 1363.5,
  "mass_collar_g": 34.8,
  "base_plates": [
   {
