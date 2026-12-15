@@ -4,8 +4,8 @@ Plane: [MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/) (ELC-IOB)
 decisions: `../03-review/review.md` (PM round 1 on PR #70). Nothing is ordered by an agent: orders are drafted in
 `orders/` with status `draft` and go to the owner action track.
 
-**Cost (Q11): pending with the owner** ([MCORE-220](https://plane.raybello.com/voltpak/browse/MCORE-220/)). Steps 0–6
-are agent work and can run now; step 7 (the JLC order) waits for the owner's answer.
+**Cost (Q11): accepted by the owner** 2026-12-15 (about $300 for rev 1, [MCORE-220](https://plane.raybello.com/voltpak/browse/MCORE-220/)); the
+cost levers (5-set build, JLC basic parts) are MV-study candidates and can be applied at step 3 and step 6.
 
 | Step | Route / tool | Who (agent/human) | Est. hours | Depends on |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@ are agent work and can run now; step 7 (the JLC order) waits for the owner's ans
 | 4 | Routed 4-layer layout IOB-M and IOB-X (260 × 170, edges per `iob_cad_output.txt`), DRC 0 errors with the JLC rules; spacing rules of design §10 (≥ 0.5 mm 24 V to logic, ≥ 2.0 mm across the isolators) | agent | 24 | 2, 3 |
 | 5 | Export with kicad-cli: gerbers, real CPL (replaces the placeholder `_cpl_placement.csv`), BOM, STEP; 3D renders with `tools/render.py`; update `02-design/cad/export/ELC-IOB.step` placement if the boards change | agent | 3 | 4 |
 | 6 | Order draft `orders/ORD-xxx-jlcpcb-elc-iob.md` (status `draft`): 2 sets of IOB-M + IOB-X PCBA (or 5 sets if the owner takes cost lever 1), headers/plugs, relays, film caps, S5, SF-08 PT100 | agent | 2 | 5 |
-| 7 | Place the JLC order and the COTS orders | **owner** (`[YOU]` item) | 0.5 | 6, Q11 |
+| 7 | Place the JLC order and the COTS orders | **owner** (`[YOU]` item) | 0.5 | 6 |
 | 8 | Carvera: base plate IOB-M01 (6061 1/4 in, 1 setup, 0.93 h, queue #88 P7, gate M3); SendCutSend cover IOB-S01 with the next order | **owner** | 1.5 | design STEP |
 | 9 | Hand-solder THT headers, relays, film caps; fit one genuine Phoenix MC 1.5/10-ST-3.81 plug in M-J2/M-J3 (Q10) | **owner** | 3 | 7 |
 | 10 | Bring-up: power entry (fuses, reverse polarity, TVS), 3.3/5 V, USB enumeration (`iob` role), firmware hello (FW-IO) | owner + agent | 4 | 9 |

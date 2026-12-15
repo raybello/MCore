@@ -287,8 +287,8 @@ faster on the laser and it rides the next SendCutSend order (`carvera_rev1.py` R
 
 ## 12. Cost against the allocation (AGENTS.md 4a)
 
-**BOM $300 vs allocation $156 (`cost-allocations.md`: $138 + $18 for S5 moved from ARM-WEE): +$144 — open owner
-question Q11.** Per cell, with the PCBA fixed costs of a 2-set build (cell 1 + bring-up spare) split over 2:
+**BOM $300 vs allocation $156 (`cost-allocations.md`: $138 + $18 for S5 moved from ARM-WEE): +$144 — accepted for
+rev 1 by the owner (Q11, MCORE-220); levers below are MV-study candidates.** Per cell, with the PCBA fixed costs of a 2-set build (cell 1 + bring-up spare) split over 2:
 
 | Line | $ | Basis |
 |---|---|---|
@@ -337,9 +337,9 @@ Levers 1–3 overlap (3 removes one of the setups that 1 spreads): together ≈ 
 | ELC-IOB-R19 power, protection | §6 | met, thin (9 %); A, T |
 | ELC-IOB-R20 isolation, compliance | §10 | met by design; A, T |
 | ELC-IOB-R21 fabrication | JLC PCBA; Carvera base plate | met; I |
-| ELC-IOB-R22 space, cost | 0 cell warnings; cost **not met** (+$144, Q11) | open: owner |
+| ELC-IOB-R22 space, cost | 0 cell warnings; cost +$144 over the allocation | met under owner decision Q11 (rev 1) |
 
-## 14. Questions and decisions (PM review round 1 on PR #70, 2026-12-15: Q1–Q10, Q12 approved as recommended; Q11 with the owner)
+## 14. Questions and decisions (PM review round 1 on PR #70, 2026-12-15: Q1–Q10, Q12 approved as recommended; owner Q11 accepted)
 
 | # | Question | Recommendation (decision: approved as recommended unless noted) |
 |---|---|---|
@@ -353,7 +353,7 @@ Levers 1–3 overlap (3 removes one of the setups that 1 spreads): together ≈ 
 | Q8 | S1–S4, S8 have no BOM owner; PAL-S06 is a switch-output part (C8). | Each station's BOM carries its sensor (S1/S2 in the utilities allowance, S3 PRS-CHK, S4 PRS-T4N, S8/S9 WET-BNC); only S5 here (ARM-WEE Q8); S6 ordered as the 1–5 V variant. |
 | Q9 | Rack inputs 6 / 66 mA ([MCORE-205](https://plane.raybello.com/voltpak/browse/MCORE-205/)) vs 5 / 55 mA (ARM-RCK design) (C9). | 5 used + a 6th spare header; close MCORE-205 against the merged design. |
 | Q10 | R08 names Phoenix MC 1.5/10-ST-3.81 plugs; the IOB uses Phoenix-compatible clone headers ($0.04 vs ~$0.25 per position). | Keep the clones; check the fit of one Phoenix plug at bring-up; fall back to genuine Phoenix headers for M-J2/J3 only (+$5). |
-| Q11 (**owner, cost**) | ELC-IOB BOM **$300 vs $156** allocation (+$144): 140 channels on two PCBAs against an allocation sized for R04/R05. | Accept ≈ $300 for rev 1 (2-set build); levers 1–3 (§12) to ≈ $180 in the MV cost-down study. **Pending with the owner** ([MCORE-220](https://plane.raybello.com/voltpak/browse/MCORE-220/)); does not block the review gate (PM). |
+| Q11 (**owner, cost**) | ELC-IOB BOM **$300 vs $156** allocation (+$144): 140 channels on two PCBAs against an allocation sized for R04/R05. | Accept ≈ $300 for rev 1 (2-set build); levers 1–3 (§12) to ≈ $180 in the MV cost-down study. **Owner: accepted** about $300 for rev 1, levers to the MV study ([MCORE-220](https://plane.raybello.com/voltpak/browse/MCORE-220/), 2026-12-15). |
 | Q12 | ELC-PWR F42 now feeds two boards (+6.2 W on PS3, 90 W of 150 W). | Two terminal outputs on F42 (5 A, 1.92 A plausible); no new fuse; ELC-PWR notes it in 04-build (intake). |
 
 ## 15. UNVERIFIED and verification approach

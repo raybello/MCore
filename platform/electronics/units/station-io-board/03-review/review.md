@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | Design commit | see the PR (branch `MCORE-50-station-io-board`) |
-| Reviewers | Project Manager under owner delegation: round 1 on 2026-12-15 (PR #70 comment 7726959585), Q1 and Q3 conditions met; `GATE.md` signed `raybello` (as PR #66). Owner: Q11 cost, pending ([MCORE-220](https://plane.raybello.com/voltpak/browse/MCORE-220/)). Agent pre-review by agent:claude-elc-iob (not an approval) |
+| Reviewers | Project Manager under owner delegation: round 1 on 2026-12-15 (PR #70 comment 7726959585), Q1 and Q3 conditions met; `GATE.md` signed `raybello` (as PR #66). Owner: Q11 cost accepted 2026-12-15 ([MCORE-220](https://plane.raybello.com/voltpak/browse/MCORE-220/)). Agent pre-review by agent:claude-elc-iob (not an approval) |
 | Date | 2026-12-15 (pre-review, PM review, gate) |
 
 Plane: [MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/) (ELC-IOB). Gate **passed 2026-12-15** under the owner
-delegation (approved_by raybello: Project Manager round 1 on PR #70); Q11 cost pending with the owner, not a gate blocker (PM).
+delegation (approved_by raybello: Project Manager round 1 on PR #70); Q11 cost accepted by the owner (about $300 for rev 1, levers to the MV study).
 
 ## What to review
 * `02-design/design.md`: §2 I/O census and conflicts C1–C9, §3 architecture and pin budget, §4 channel circuits,
@@ -27,12 +27,12 @@ delegation (approved_by raybello: Project Manager round 1 on PR #70); Q11 cost p
 | Solvent limits | overspeed trip 117–123 rpm (cap 100), dispense limiter 3.6–4.4 s (≤ 4.5), DI-flow timer 21.6–26.4 s (≥ 20) |
 | Power | 46.2 W plausible on the control rail (+6.2 W over the ELC-PWR allocation); fuses 3.15 A ≤ 3.45 A limited-energy ceiling |
 | Size, place | 282 × 190 × 71 mm at bench (255, 15, 0); 0 cell-report warnings; 0 interferences |
-| Cost | **$300 vs $156** allocation (+$144, Q11 owner) |
+| Cost | **$300 vs $156** allocation (+$144), accepted by the owner for rev 1 (Q11) |
 
 ## Findings (agent pre-review)
 | # | Finding | Severity (H/M/L) | Resolution | Commit |
 |---|---|---|---|---|
-| P1 | Cost $300 against a $156 allocation sized for R04/R05 | H | **pending with the owner** (Q11, MCORE-220); PM: does not block the gate; levers to ≈ $180 in the MV study | – |
+| P1 | Cost $300 against a $156 allocation sized for R04/R05 | H | **Owner Q11: accepted** about $300 for rev 1 (MCORE-220); levers (5-set build, JLC basic parts, one board at the MV respin) in the MV study, `cost-allocations.md` | this PR |
 | P2 | WET-BNC's hardware conductivity comparator cannot be built on the digital EZO-EC | M | **PM Q1 approved**: timer AND firmware EC; WET-BNC E1a/E1b re-run 0 failing of 3.49 M (also with the EC check removed), guarantee in WET-BNC design §4.2 | this PR |
 | P3 | SF-08 independent sensor existed in no BOM | M | **PM Q2 approved**: IOB-C04; CUR-HOT probe hole MCORE-216 | this PR |
 | P4 | A single spindle tach for the lid-lock zero speed lets one open sensor read "stopped" | M | HB2 uses spindle tach AND motor FG AND EN-off 0.5 s (calc C) | this PR |
@@ -53,6 +53,6 @@ delegation (approved_by raybello: Project Manager round 1 on PR #70); Q11 cost p
 | Q8 | sensor owners | approved: stations keep theirs, S5 here, S6 1–5 V | MCORE-219 | – |
 | Q9 | rack inputs | approved: 5 + 1 spare; close the 6/66 mA wording in MCORE-205 | MCORE-205 comment | – |
 | Q10 | clone headers | approved: check the fit at bring-up | 04-build plan | – |
-| Q11 | cost $300 vs $156 | owner | **pending** (MCORE-220); not a gate blocker | – |
+| Q11 | cost $300 vs $156 | **owner: accepted** about $300 for rev 1, levers to the MV study (2026-12-15) | MCORE-220 closed; overrun + MV candidate rows in `cost-allocations.md` | this PR |
 | Q12 | F42 two feeds | approved | MCORE-217 | – |
 | B1 | 04-build prerequisites (not gate blockers) | transistor-level sheets, ERC/DRC, routed layout, real CPL, LCSC matching; KiCad 9 install step with the shared disk check | 04-build/build-plan.md | this PR |
