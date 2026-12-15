@@ -367,12 +367,12 @@ Levers 1–3 overlap (3 removes one of the setups that 1 spreads): together ≈ 
 
 | To | Change |
 |---|---|
-| PGM-REQ (ICD-06/07/09) | ICD-09 §9.4 4 FAULT returns (MCB-C); §9.6 IOB pin-outs M-J2/J3/J4, `heat_smoke` → `smoke_B13` + `heat_B18`, door-request button S12; ICD-07 §7.5 V27–V31, WET-EXH "V20" = V22; ICD-06 §6.3 `env/light`, `din/*` names of the census, `dock/*`, `atc/*`, `wet/0/latch`; F42 two feeds |
-| CUR-HOT | second Ø4 probe hole in CUR-M02 for the SF-08 PT100 (IOB-C04) |
-| ELC-PWR | B18 with a status contact (Q5); button S12 (Q6); F42 two terminal outputs, +6.2 W on PS3 (Q12) |
-| ARM-INT | name the arm FAULT source, or confirm none (Q3) |
-| WIO-PAL | PAL-S06 analog-output variant (Q8) |
-| CTS-SPN / WET-BNC | tach slot sensor with a built-in amplifier (EE-SX67x class, 3 wires 5–24 V) instead of the bare EE-SX1041 (no LED resistor in the harness); the BLD-305S speed-pulse output wired to the IOB (FG, HB2 channel B) |
+| PGM-REQ (ICD-06/07/09), [MCORE-215](https://plane.raybello.com/voltpak/browse/MCORE-215/) | ICD-09 §9.4 4 FAULT returns (MCB-C); §9.6 IOB pin-outs M-J2/J3/J4, `heat_smoke` → `smoke_B13` + `heat_B18`, door-request button S12; ICD-07 §7.5 V27–V31, WET-EXH "V20" = V22; ICD-06 §6.3 `env/light`, `din/*` names of the census, `dock/*`, `atc/*`, `wet/0/latch`; F42 two feeds |
+| CUR-HOT, [MCORE-216](https://plane.raybello.com/voltpak/browse/MCORE-216/) | second Ø4 probe hole in CUR-M02 for the SF-08 PT100 (IOB-C04) |
+| ELC-PWR, [MCORE-217](https://plane.raybello.com/voltpak/browse/MCORE-217/) | B18 with a status contact (Q5); button S12 (Q6); F42 two terminal outputs, +6.2 W on PS3 (Q12) |
+| ARM-INT, [MCORE-218](https://plane.raybello.com/voltpak/browse/MCORE-218/) | name the arm FAULT source, or confirm none (Q3) |
+| WIO-PAL, [MCORE-219](https://plane.raybello.com/voltpak/browse/MCORE-219/) | PAL-S06 analog-output variant (Q8) |
+| CTS-SPN / WET-BNC, [MCORE-219](https://plane.raybello.com/voltpak/browse/MCORE-219/) | tach slot sensor with a built-in amplifier (EE-SX67x class, 3 wires 5–24 V) instead of the bare EE-SX1041 (no LED resistor in the harness); the BLD-305S speed-pulse output wired to the IOB (FG, HB2 channel B) |
 
 ## 17. Full I/O census table
 
