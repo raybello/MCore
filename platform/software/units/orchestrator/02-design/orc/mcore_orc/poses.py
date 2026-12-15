@@ -1,0 +1,220 @@
+"""Hand-off and tool-change paths (SW-ORC-R19, R21), solved on the ARM-INT model.
+
+Each path is a list of segments; a segment is a list of joint vectors (degrees) and a speed class. Cartesian
+segments (descents, entries, retreats) are straight TCP lines sampled every 4 mm with continuous IK (ICD-03 path
+rule); the free-space move to the first point is a joint move (PTP). On the cell, ARM-INT teaches the end points
+(`config/poses.yaml`, ARM-INT-R04); here they come from placements.yaml `handoffs:` and the ARM-RCK / PRS-DCK
+positions, seeded with the ARM-INT draft poses.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from functools import lru_cache
+
+import numpy as np
+import yaml
+
+from . import kinematics as K
+from . import paths
+
+DECK = 186.18
+# ARM-INT calcs/poses_draft.yaml hand-off joints, used only as IK seeds
+SEEDS = {"WIO-CAS": [113.3, -129.8, -35.0, -63.6, -14.8, -8.8], "WIO-PAL": [110.0, -125.6, -28.1, -56.6, -40.2, -29.2],
+         "CTS-SPN": [25.4, -133.7, -20.8, -47.1, 56.8, 61.7], "WET-BNC": [17.5, -135.4, -15.4, -87.4, -21.8, -13.4],
+         "CUR-HOT": [116.2, -123.6, -43.5, 21.6, 59.3, 103.5], "PRS-CHK": [-88.1, -85.6, -47.5, 9.4, -47.3, -38.7],
+         "PRS-DCK": [-68.8, -104.7, -88.6, 74.0, 0.0, 51.2], "RCK:1": [108.4, -117.0, -55.4, 28.5, 0.0, 78.4],
+         "RCK:2": [114.8, -105.4, -36.6, 21.2, 0.0, 54.8], "RCK:3": [127.2, -93.5, -20.7, 17.2, 0.0, -22.8],
+         "RCK:4": [138.5, -106.7, -38.5, 21.8, 0.0, -131.5], "RCK:5": [60.0, -100.0, -40.0, 30.0, 0.0, 0.0]}
+# ARM-RCK design slots (placements.yaml comment, MCORE-35): bench xy, plate-top deck z, yaw (scribe yaw: assumption)
+RACK = {1: ((170, 280), 120.0, -90.0), 2: ((290, 310), 120.0, -90.0), 3: ((360, 200), 120.0, -120.0),
+        4: ((310, 440), 120.0, -45.0), 5: ((440, 580), 200.0, -120.0)}
+# PRS dock: ICD-02 §2.10 plate 60 mm toward -Y from C at Fz (0, -120) -> bench (790, 520), plate top deck z 392
+DOCK = ((790.0, 520.0), 392.0, -140.0)  # yaw with the best joint margin (14.7°, ARM-ATC: ≥ 14.5°); lift +30 mm
+WET_ENTRY = 143.0  # mm (WET-BNC design 3). At its end the wafer edge is still in the shutter plane (x 285-304):
+                   # the shutter closes only after the arm has gone back to park (finding F5)
+CTS_ENTRY = 140.0  # mm: the wafer starts outside the raised CTS lid (lid half-width ~95 + wafer radius 50)
+PRS_ZS = 289.18 + 240.0 - 0.55 - DECK  # ICD-08 H_w = 240 above the granite top; seat = wafer underside (deck mm)
+
+
+@dataclass
+class Segment:
+    q: list[list[float]]
+    speed: str
+    label: str
+    cartesian: bool = True
+    wafer: bool = False
+
+
+@dataclass
+class PathPlan:
+    name: str
+    station: str
+    tool: str
+    segments: list[Segment] = field(default_factory=list)
+    ok: bool = True
+    error: str = ""
+
+    def all_q(self) -> list[list[float]]:
+        return [q for s in self.segments for q in s.q]
+
+
+class PoseError(Exception):
+    pass
+
+
+def _dir(heading_deg: float) -> np.ndarray:
+    h = math.radians(heading_deg)
+    return np.array([math.cos(h), math.sin(h), 0.0])
+
+
+def _line(p0, p1, R, tool, q_seed, step=4.0) -> list[list[float]]:
+    """IK every ≤ step mm along a straight TCP line (deck mm in, deck metres to the solver)."""
+    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+    n = max(1, int(math.ceil(np.linalg.norm(p1 - p0) / step)))
+    out, q = [], K.rad(q_seed)
+    for i in range(n + 1):
+        p = (p0 + (p1 - p0) * i / n) / 1000.0
+        q, ok = K.ik(p, R, tool, q)
+        if not ok:
+            raise PoseError(f"no IK at {np.round(p * 1000, 1).tolist()}")
+        out.append(K.deg(q))
+    return out
+
+
+TWIN_STATION = {"WIO-CAS": "WIO", "WIO-PAL": "WIO", "PRS-CHK": "PRS", "PRS-DCK": "PRS", "CTS-SPN": "CTS-SPN",
+                "CUR-HOT": "CUR-HOT", "WET-BNC": "WET-BNC"}
+
+
+def twin_station(where: str) -> str:
+    return "RCK" if where.startswith("RCK") else TWIN_STATION.get(where, where)
+
+
+def handoffs() -> dict:
+    return yaml.safe_load(paths.placements().read_text())["handoffs"]
+
+
+def _seat(station: str, slot: int | None = None) -> tuple[np.ndarray, float, dict]:
+    h = handoffs()[station]
+    x, y = h["xy"]
+    zs = h["z_s"]
+    if station == "PRS-CHK":
+        zs = PRS_ZS
+    elif isinstance(zs, list):
+        zs = zs[(slot or 1) - 1]
+    return np.array([x, y, float(zs)]), float(h["heading"]), h
+
+
+@lru_cache(maxsize=64)
+def wafer_path(station: str, kind: str, slot: int | None = None, shift_mm: float = 0.0) -> PathPlan:
+    """kind = 'pick' | 'place'. Returns the segments from the free-space start point to the lift-out point."""
+    seat, heading, h = _seat(station, slot)
+    d = _dir(heading)
+    seat = seat + d * shift_mm  # lot-diameter feed-forward (SW-ORC-R15) moves the pick point along the heading
+    R = K.R_flange_fork(heading)
+    fork = K.tool_model("fork")
+    plan = PathPlan(f"{kind} {station}" + (f" slot {slot}" if slot else ""), station, "fork")
+    try:
+        seed = SEEDS[station]
+        W, N = True, False  # wafer on the paddle during the segment that ends at this point
+        if station == "WIO-CAS":
+            back = 90.0
+            if kind == "place":
+                seat = seat - d * 3.0  # returned wafers set down 3 mm short of the stops (SW-ORC-R16)
+                pts = [(seat - d * back + [0, 0, 2], "corridor", W), (seat + [0, 0, 2], "final", W),
+                       (seat, "final", W), (seat + [0, 0, -3], "final", N),
+                       (seat - d * back + [0, 0, -3], "corridor", N), (seat - d * back + [0, 0, 47], "corridor", N)]
+            else:  # with the wafer on the paddle the exit is 125 mm so the wafer clears the carrier plates (finding F2)
+                pts = [(seat - d * back + [0, 0, -3], "corridor", N), (seat + [0, 0, -3], "final", N),
+                       (seat, "final", N), (seat + [0, 0, 2], "final", W),
+                       (seat - d * 125.0 + [0, 0, 2], "corridor", W), (seat - d * 125.0 + [0, 0, 52], "corridor", W)]
+        else:
+            A = float(h["A"]) if not isinstance(h["A"], str) else 30.0
+            retreat = {"WIO-PAL": 70.0, "CTS-SPN": 60.0, "WET-BNC": 60.0, "CUR-HOT": 90.0, "PRS-CHK": 190.0}[station]
+            # PRS: out from between the bridge columns to y 450 (assumption until PRS-CXY fixes the load position)
+            lift = {"WIO-PAL": 30.0, "WET-BNC": 25.0}.get(station, A)
+            rd = -d
+            if station == "CTS-SPN":  # 60 mm retreat turned 4° toward deck +X
+                a = math.atan2(rd[1], rd[0])
+                a += math.radians(4) * (1 if math.cos(a + math.radians(4)) > math.cos(a) else -1)
+                rd = np.array([math.cos(a), math.sin(a), 0.0])
+            appr = seat + [0, 0, A]
+            low = seat + [0, 0, -3]
+            out = low + rd * retreat
+            if station == "WET-BNC":  # straight entry through the shutter opening at Z_s + A, and out again
+                entry = appr - d * WET_ENTRY
+                if kind == "place":
+                    pts = [(entry, "corridor", W), (appr, "opening", W), (seat + [0, 0, 2], "corridor", W),
+                           (seat, "final", W), (low, "final", N), (out, "corridor", N),
+                           (out + [0, 0, lift + 3], "corridor", N), (entry, "opening", N)]
+                else:
+                    pts = [(entry, "corridor", N), (out + [0, 0, lift + 3], "opening", N), (out, "corridor", N),
+                           (low, "corridor", N), (seat, "final", N), (seat + [0, 0, 2], "final", W),
+                           (appr, "corridor", W), (entry, "opening", W)]
+            elif kind == "place":
+                if station == "PRS-CHK":    # in from the front between the bridge columns
+                    pts = [(appr + rd * retreat, "corridor", W)]
+                elif station == "CTS-SPN":  # under the raised lid: horizontal entry at Z_s + A (finding F4)
+                    pts = [(appr - d * CTS_ENTRY, "corridor", W)]
+                else:
+                    pts = []
+                pts += [(appr, "corridor", W), (seat + [0, 0, 2], "corridor", W), (seat, "final", W), (low, "final", N),
+                        (out, "corridor", N), (out + [0, 0, lift + 3], "corridor", N)]
+                if station == "CTS-SPN":
+                    pts.append((out + [0, 0, lift + 3] + rd * (CTS_ENTRY - retreat), "corridor", N))
+            else:
+                pts = [(out + [0, 0, lift + 3], "corridor", N), (out, "corridor", N), (low, "corridor", N),
+                       (seat, "final", N), (seat + [0, 0, 2], "final", W), (appr, "corridor", W)]
+                if station == "CTS-SPN":
+                    pts.insert(0, (out + [0, 0, lift + 3] + rd * (CTS_ENTRY - retreat), "corridor", N))
+                    pts.append((appr - d * CTS_ENTRY, "corridor", W))
+                else:  # out of the station horizontally before its lid closes (CUR) or the next transit
+                    pts.append((appr + rd * retreat, "corridor", W))
+        q = K.deg(K.ik(pts[0][0] / 1000.0, R, fork, K.rad(seed))[0])
+        first = _line(pts[0][0], pts[0][0], R, fork, q)
+        plan.segments.append(Segment(first, "free", "approach", cartesian=False, wafer=(kind == "place")))
+        q = first[-1]
+        for (p0, _, _), (p1, sp, w) in zip(pts[:-1], pts[1:]):
+            seg = _line(p0, p1, R, fork, q)
+            plan.segments.append(Segment(seg, sp, f"{sp} {np.round(p1, 1).tolist()}", wafer=w))
+            q = seg[-1]
+    except PoseError as e:
+        plan.ok, plan.error = False, str(e)
+    return plan
+
+
+@lru_cache(maxsize=16)
+def tool_path(where: str, kind: str) -> PathPlan:
+    """Couple ('couple') or release ('release') at a rack slot ('RCK:<n>') or the PRS dock ('PRS-DCK').
+    Rack: vertical latched descent, last 2 mm at the dock speed (2 mm/s). Dock: side slide-in (MCORE-202): down at
+    Fz x −34, slide +X 34 mm at a 4.5 mm lift, drop 4.5 mm (last 2 mm at 2 mm/s); after coupling the 3° rock and a
+    5 mm tilted lift are wrist moves (geometry within the 4 mm sampling), then ≥ 30 mm vertical (SW-ORC-R19)."""
+    if where == "PRS-DCK":
+        (x, y), zt, yaw = DOCK
+    else:
+        (x, y), zt, yaw = RACK[int(where.split(":")[1])]
+    R = K.R_down(yaw)
+    tool = K.tool_model("none") if kind == "couple" else K.tool_model("none")
+    top = np.array([x, y, zt])
+    plan = PathPlan(f"{kind} {where}", where, "none")
+    try:
+        seed = SEEDS[where]
+        if where == "PRS-DCK":
+            side = top + [-34.0, 0, 0]
+            pts = [(side + [0, 0, 30], "free"), (side + [0, 0, 4.5], "corridor"), (top + [0, 0, 4.5], "corridor"),
+                   (top + [0, 0, 2.0], "final"), (top, "dock")]
+        else:
+            pts = [(top + [0, 0, 60], "free"), (top + [0, 0, 2.0], "corridor"), (top, "dock")]
+        if kind == "release":  # the same path; the engine releases at the bottom and lifts out (reverse)
+            pass
+        q = K.deg(K.ik(pts[0][0] / 1000.0, R, tool, K.rad(seed))[0])
+        plan.segments.append(Segment([q], "free", "approach", cartesian=False))
+        for (p0, _), (p1, sp) in zip(pts[:-1], pts[1:]):
+            seg = _line(p0, p1, R, tool, q)
+            plan.segments.append(Segment(seg, sp, f"{sp} {np.round(p1, 1).tolist()}"))
+            q = seg[-1]
+        out = _line(top, top + [0, 0, 30 if where == "PRS-DCK" else 60], R, tool, q)
+        plan.segments.append(Segment(out, "corridor", "lift ≥ 30 mm vertical"))
+    except PoseError as e:
+        plan.ok, plan.error = False, str(e)
+    return plan

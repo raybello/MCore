@@ -1,0 +1,24 @@
+# End-to-end smoke flow for CI (SW-ORC-R07, R34): WIO -> PAL -> CTS -> CUR -> PRS -> WET -> back, every hand-off
+# validated on the twin, every interlock checked, on the FW-IO simulator and the other device simulators.
+name: e2e-smoke
+version: 0.1.0
+title: One wafer through WIO, PAL, CTS, CUR, PRS, WET and back
+status: draft
+sources: ["plan.md 3.2 (subset)", "SW-ORC-R10..R13 routing"]
+start:
+  - {id: di_check, action: di_check}
+flow:
+  - {id: load, action: transfer, args: {from: WIO-CAS, slot: "{slot}", to: WIO-PAL}}
+  - {id: align1, action: prealign}
+  - {id: to_cts, action: transfer, args: {from: WIO-PAL, to: CTS-SPN}}
+  - {id: coat, action: coat, args: {spin_rpm: 4640, spin_s: 30}}
+  - {id: plate_sb, action: hotplate, args: {process: soft_bake}}
+  - {id: to_cur, action: transfer, args: {from: CTS-SPN, to: CUR-HOT}}
+  - {id: soft_bake, action: soft_bake, args: {time_s: 75}}
+  - {id: to_pal, action: transfer, args: {from: CUR-HOT, to: WIO-PAL}}
+  - {id: align2, action: prealign}
+  - {id: to_prs, action: transfer, args: {from: WIO-PAL, to: PRS-CHK}}
+  - {id: scan, action: prs_scan}
+  - {id: to_wet, action: transfer, args: {from: PRS-CHK, to: WET-BNC}}
+  - {id: wet, action: wet_process, args: {etch_s: 60}}
+  - {id: unload, action: transfer, args: {from: WET-BNC, to: WIO-CAS}}

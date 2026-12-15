@@ -1,0 +1,5 @@
+build/
+data/
+*.egg-info/
+__pycache__/
+.coverage

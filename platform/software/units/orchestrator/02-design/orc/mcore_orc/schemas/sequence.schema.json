@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcore.local/schemas/sequence.schema.json",
+  "title": "MCore step list (SW-ORC-R36)",
+  "description": "The one compiled form of every sequence (JSON, MSL script, node graph). Each step's args are validated against its action's schema (GET /api/v1/actions).",
+  "type": "object",
+  "required": ["steps"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {"type": "string", "maxLength": 80},
+    "lot_d_mm": {"type": "number", "minimum": 99.5, "maximum": 100.5},
+    "steps": {
+      "type": "array", "minItems": 1, "maxItems": 10000,
+      "items": {
+        "type": "object", "required": ["action"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,60}$"},
+          "label": {"type": "string", "maxLength": 120},
+          "action": {"type": "string", "pattern": "^[a-z_]{2,40}$"},
+          "args": {"type": "object"},
+          "wafer": {"type": ["string", "null"]},
+          "pre": {"type": "array", "items": {"type": "string"}},
+          "post": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcore.local/schemas/recipe.schema.json",
+  "title": "MCore recipe (SW-ORC-R02)",
+  "description": "A versioned per-wafer flow. Steps run in order for each wafer; `segment` tags let the scheduler interleave wafers (one-hotplate rule, SW-ORC-R10). Argument values may be the placeholder strings \"{slot}\" or \"@current\".",
+  "type": "object",
+  "required": ["name", "version", "flow"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,40}$"},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "title": {"type": "string", "maxLength": 200},
+    "description": {"type": "string", "maxLength": 4000},
+    "sources": {"type": "array", "items": {"type": "string", "maxLength": 300}},
+    "signed_by": {"type": ["string", "null"], "description": "PRC-RCP-R06: owner signature when frozen"},
+    "status": {"enum": ["draft", "frozen"]},
+    "start": {"type": "array", "items": {"$ref": "#/$defs/step"}, "description": "once per run, before the first wafer"},
+    "flow": {"type": "array", "minItems": 1, "maxItems": 500, "items": {"$ref": "#/$defs/step"}},
+    "pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "interleave": {"type": "boolean", "description": "insert wafer N+1's front segment after wafer N's mid segment"},
+        "park_slot": {"type": "boolean"}
+      }
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "required": ["action"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,40}$"},
+        "label": {"type": "string", "maxLength": 120},
+        "action": {"type": "string"},
+        "args": {"type": "object"},
+        "segment": {"enum": ["front", "mid", "back1", "back2"]},
+        "pre": {"type": "array", "items": {"type": "string"}},
+        "post": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

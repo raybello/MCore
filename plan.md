@@ -87,6 +87,7 @@ These rows are part of the current unsigned v1.2.
 | 46 | FRM-ENC T1/T2 temperature-sensor clip points on the PRS-MFR tray edges at (628 / 952, 640, deck + 110) | ICD-08 §8.8a | Project Manager, FRM-ENC Q5 (PR #56), [MCORE-171](https://plane.raybello.com/voltpak/browse/MCORE-171/) |
 | 47 | **WET-BNC allocations** from WET-EXH: bowl Ø ≤ 157 at (195, 690), bowl exhaust Ø50 to the plenum ≤ 30 m³/h, supply bottles ≤ 95 mm tall in the cabinet drawers, one drain per stream, nothing powered in the sub-enclosure except sealed ≤ 24 V sensors; aqueous stream (DI, rinse waste) outside the cell | WET-BNC-R09 (new), WET-EXH-R17 | WET-EXH Q2, Q5 (PR #50), [MCORE-146](https://plane.raybello.com/voltpak/browse/MCORE-146/) |
 | 48 | **Five tools:** the spare tool is removed (owner decision 2026-12-14); ARM-RCK 6 → **5 slots**, ICD-01 §1.3 drops rack slot 6, ARM-ATC makes 5 tool plates, the 47 k ID code (ICD-02 §2.7) is unused and reserved | 6.2.4 ARM-RCK-R01/R04, ICD-01 §1.3, ICD-02 §2.7, ARM-ATC R11 and BOM | owner decision 2026-12-14 (ARM-RCK, [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)); PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/) |
+| 49 | **SW-UI becomes a desktop operator app; SW-ORC is the headless engine** (owner decision 2026-12-15, Project Manager item 25): Electron + React + three.js with a real-time 3D twin from the shared CAD exports, guided and advanced modes, every move validated through the SW-ORC dry run, problem steps and colliding parts highlighted, connection over Ethernet, Wi-Fi or USB-C network, login, also served as a web app; DELMIA-style layout, Lucide icons, no emoji, no gradients, Playwright e2e tests. SW-ORC adds the motion-validation twin, the dry-run API, the 30–60 Hz state stream, PackML modes and the control lock (SW-ORC R27–R36) | 7.4.4 SW-UI-R03 (reworded), R04–R15 (new); SW-ORC requirements R13–R36 and design §10 (interface) | owner decision 2026-12-15 (PM item 25); SW-ORC PR, [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/), [MCORE-57](https://plane.raybello.com/voltpak/browse/MCORE-57/) |
 
 v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (section 14). Calcs:
 `00-program/requirements/calcs/plan_v1_1_calcs.py` (D1–D11).
@@ -851,12 +852,31 @@ OpenCV; SQLite. Each device has a simulator so software agents can work without 
 <!-- /unit:SW-CAM -->
 
 <!-- unit:SW-UI -->
-#### 7.4.4 SW-UI · Operator UI — MCORE-57
+#### 7.4.4 SW-UI · Operator app — MCORE-57
+Owner decision 2026-12-15 (PM item 25, v1.2 row 49): SW-UI is a **desktop app** (Electron + React + three.js) with a
+real-time 3D twin of the cell, a guided and an advanced mode, also served as a web app. SW-ORC (7.4.1) stays the
+headless engine on the cell PC and holds every authoritative check; the app never moves anything without it. The
+interface the app builds on is SW-ORC design §10 (REST + WebSocket, the successor of ICD-06 §6.7). The layout follows
+the language of industrial offline-programming tools (DELMIA Robotics and Machining, RoboDK, RobotStudio, ROBOGUIDE,
+Process Simulate): process tree, 3D cell, player, joint/TCP and signal panels.
+
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
 | SW-UI-R01 | Views | live cameras, job queue, run progress, station status, alarms, manual jog with limits | D |
 | SW-UI-R02 | Reports | per-run report (images, metrology, probe results, yield) exportable as PDF/HTML | D |
-| SW-UI-R03 | Access | runs on the cell PC, LAN access with login | T |
+| SW-UI-R03 | Access | connects to SW-ORC on the cell PC over Ethernet, Wi-Fi or a direct USB-C network link; login (SW-ORC session token), roles viewer / operator / engineer; the same app also served as a web app from the cell PC | T |
+| SW-UI-R04 | Platform | Electron + React + three.js desktop app for Windows, macOS and Linux; one codebase for the desktop and the web build | I |
+| SW-UI-R05 | 3D twin | three.js scene built from SW-ORC `/twin/scene` (the same unit CAD exports and placements as `tools/assemble_cell.py`); arm joints, tool on the flange, stages, lids, shutter, valves and wafer locations mirrored from `/ws/state` at 30–60 Hz with ≤ 100 ms display latency on the LAN | T |
+| SW-UI-R06 | Guided mode | the operator picks a workflow from the SW-ORC recipes; the app shows every PackML state and every step in order, with the current one highlighted, and offers only the commands SW-ORC allows in that state | D |
+| SW-UI-R07 | Advanced mode | full control of actions, moves and sequences (Manual and Maintenance modes); every move and every sequence is sent to the SW-ORC dry run (`/plan`) and can only start after it passes | T |
+| SW-UI-R08 | Validation display | problem steps highlighted in the process tree; in the 3D view colliding parts red and parts below their rule amber; the failing pairs with distance and rule listed per step | T |
+| SW-UI-R09 | Layout | left: activities / process tree (recipe or sequence steps, tool changes as their own nodes); centre: 3D cell view; bottom: toolbar and player (play, pause, step, stop, timeline scrubber, speed); right or bottom panels: joint values and TCP, tool path or step info, machine and arm position, signal / IO monitor with watch lists and breakpoints; a camera-view inset | I |
+| SW-UI-R10 | Visual standard | Lucide icons only; no emoji; no gradient colours anywhere; a clean modern design with light and dark themes from one token set | I |
+| SW-UI-R11 | Sequence editing | React Flow node editor for visual sequences; JSON and script (SW-ORC MSL) import and export; every input validated against the SW-ORC published JSON Schemas, errors shown at the field path | T |
+| SW-UI-R12 | Simulation | any recipe, sequence or manual action plays against a simulated SW-ORC through the same screens and the same live stream, at real time or faster | D |
+| SW-UI-R13 | Control | one controlling client at a time (SW-ORC control lock): request, take-over and release in the app; other clients are read-only viewers | T |
+| SW-UI-R14 | Tests | Playwright end-to-end tests on the Electron build drive the main flows (login, guided run, advanced sequence with a refused step, take-over) against the SW-ORC simulator in CI; unit tests for every input validator | T |
+| SW-UI-R15 | Safety | the app cannot override the hardware safety chain or any IOB barrier; it sends SW-ORC commands only; development mode is shown but entered only with the hardware key switch | I |
 <!-- /unit:SW-UI -->
 
 ### 7.5 Process (PRC)

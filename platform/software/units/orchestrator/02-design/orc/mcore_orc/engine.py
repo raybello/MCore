@@ -1,0 +1,358 @@
+"""The run engine: PackML unit machine + step execution (SW-ORC-R03, R04, R29, R31, R33, R34).
+
+* `dry_run(cell, steps)` plans every step on a shadow copy of the cell model: schema, mode, model rules (routing,
+  seats, tools), the twin check of every arm path, and the interlocks it will check at run time; nothing moves.
+* `Engine.run(...)` walks Idle → Starting → Execute; each step is re-planned on the live model, refused if its plan
+  or its twin check fails, executed, recorded; any refusal or device error holds the unit (Held) with an alarm.
+  Unhold retries the failed step; Abort brings the cell to a safe state (Aborting → Aborted); Clear → Stopped.
+  A run can be resumed from its last completed step from the run record.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import uuid
+from dataclasses import dataclass, field
+
+import jsonschema
+
+from .actions import ACTIONS, PlanCtx, StepError, shadow
+from .devices.base import DeviceError
+from .interlocks import Refusal, run_checks
+from .packml import Command, Mode, State, TransitionError
+from .record import Recorder
+
+PARK = (0.0, -75.0, -10.0, 70.0, 0.0, 0.0)  # ARM-INT-R06 park pose (kinematics.PARK_DEG)
+
+RANK = {"ok": 0, "amber": 1, "red": 2}
+
+
+def refuse_if(refusals: list[Refusal]) -> None:
+    if refusals:
+        raise StepError(refusals[0].code, "; ".join(f"{r.check}: {r.message}" for r in refusals), refusals)
+
+
+class SequenceError(Exception):
+    def __init__(self, errors: list[dict]):
+        super().__init__("; ".join(f"{e['path']}: {e['reason']}" for e in errors))
+        self.errors = errors
+
+
+def validate_steps(steps: list[dict]) -> list[dict]:
+    """Schema check of a step list: every step names a known action and its args match the action's JSON Schema.
+    Errors carry the field path (SW-ORC-R35)."""
+    errs = []
+    out = []
+    for i, s in enumerate(steps):
+        if not isinstance(s, dict) or "action" not in s:
+            errs.append({"path": f"steps[{i}]", "reason": "a step is an object with an 'action'"})
+            continue
+        a = ACTIONS.get(s["action"])
+        if a is None:
+            errs.append({"path": f"steps[{i}].action", "reason": f"unknown action '{s['action']}'"})
+            continue
+        args = s.get("args", {}) or {}
+        v = jsonschema.Draft202012Validator(a.schema)
+        for e in v.iter_errors(args):
+            p = "".join(f"[{x}]" if isinstance(x, int) else f".{x}" for x in e.absolute_path)
+            errs.append({"path": f"steps[{i}].args{p}", "reason": e.message})
+        out.append({"id": s.get("id", f"s{i:03d}"), "action": s["action"], "args": args,
+                    "pre": list(s.get("pre", [])), "post": list(s.get("post", [])), "wafer": s.get("wafer"),
+                    "label": s.get("label", s["action"])})
+    if errs:
+        raise SequenceError(errs)
+    return out
+
+
+def _twin_station(st: str) -> str:
+    from .poses import twin_station
+    return twin_station(st)
+
+
+def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float = 100.0, model=None) -> dict:
+    """Plan every step without moving anything; returns per-step status, failing pairs, parts and refusals."""
+    steps = validate_steps(steps)
+    mode = mode or cell.packml.mode
+    m = shadow(model or cell.model)
+    out, t = [], 0.0
+    worst = "ok"
+    q_cur = cell.arm.state().q_deg
+    last = cell.last_station
+    for i, s in enumerate(steps):
+        a = ACTIONS[s["action"]]
+        res = {"index": i, "id": s["id"], "action": s["action"], "status": "ok", "errors": [], "motions": [],
+               "checks": [], "start_s": round(t, 1)}
+        if mode not in a.modes:
+            res["errors"].append(f"'{s['action']}' is not allowed in {mode.value} mode")
+        ctx = PlanCtx(cell, m, mode, lot_d_mm)
+        try:
+            sp = a.plan(ctx, s["args"])
+        except Exception as e:  # noqa: BLE001 - a planner bug must show as a red step, never pass silently
+            res["errors"].append(f"plan failed: {e}")
+            sp = None
+        if sp is not None:
+            res["errors"] += sp.errors
+            res["checks"] = sorted(set(sp.checks + s["pre"]))
+            for mo in sp.motions:
+                c = cell.validate_plan(mo.plan, mo.lids, model=m, tool=mo.tool, locs=mo.locs)
+                if mo.plan.ok and mo.plan.segments and not mo.plan.segments[0].cartesian:
+                    locs = mo.locs or {n: tt.location for n, tt in m.tools.items()}
+                    tool = next((n for n, at in locs.items() if at == "FLANGE"), None) if mo.tool == "auto" else mo.tool
+                    _, ct = cell.plan_transit(q_cur, mo.plan.segments[0].q[0], tool, mo.plan.segments[0].wafer,
+                                              locs=locs, own=tuple(sorted({last, _twin_station(mo.plan.station)})),
+                                              lids=mo.lids, from_station=last,
+                                              to_station=_twin_station(mo.plan.station))
+                    res["motions"].append({"path": f"transit to {mo.plan.name}", "status": ct.status,
+                                           "joint_margin_deg": round(ct.joint_margin_deg, 1),
+                                           "violations": [v.as_dict() for v in ct.violations][:20],
+                                           "parts": sorted({f"{v.b}/{v.b_part}" for v in ct.violations if v.b_part})})
+                    if RANK[ct.status] > RANK[res["status"]]:
+                        res["status"] = ct.status
+                if mo.plan.ok and mo.plan.segments:
+                    q_cur = mo.plan.segments[-1].q[-1]
+                    last = _twin_station(mo.plan.station)
+                    if mo.plan.station == "WET-BNC":  # the run parks with the shutter open, then closes it (F5)
+                        locs = mo.locs or {n: tt.location for n, tt in m.tools.items()}
+                        tool = next((n for n, at in locs.items() if at == "FLANGE"), None)
+                        _, cp = cell.plan_transit(q_cur, list(PARK), tool, mo.plan.segments[-1].wafer,
+                                                  locs=locs, own=("RCK", "WET-BNC"), lids=mo.lids,
+                                                  from_station="WET-BNC", to_station="RCK")
+                        res["motions"].append({"path": "WET exit to park (shutter open)", "status": cp.status,
+                                               "joint_margin_deg": round(cp.joint_margin_deg, 1),
+                                               "violations": [v.as_dict() for v in cp.violations][:20],
+                                               "parts": sorted({f"{v.b}/{v.b_part}" for v in cp.violations
+                                                                if v.b_part})})
+                        if RANK[cp.status] > RANK[res["status"]]:
+                            res["status"] = cp.status
+                        q_cur, last = list(PARK), "RCK"
+                res["motions"].append({"path": mo.plan.name, "status": c.status,
+                                       "joint_margin_deg": round(c.joint_margin_deg, 1),
+                                       "violations": [v.as_dict() for v in c.violations][:20],
+                                       "parts": sorted({f"{v.b}/{v.b_part}" for v in c.violations if v.b_part})})
+                if RANK[c.status] > RANK[res["status"]]:
+                    res["status"] = c.status
+            t += sp.est_s
+            res["est_s"] = round(sp.est_s, 1)
+        if res["errors"]:
+            res["status"] = "red"
+        if RANK[res["status"]] > RANK[worst]:
+            worst = res["status"]
+        out.append(res)
+    return {"ok": worst == "ok", "status": worst, "steps": out, "est_total_s": round(t, 1)}
+
+
+@dataclass
+class RunState:
+    run_id: str
+    steps: list[dict]
+    index: int = 0
+    state: str = "Execute"
+    error: dict | None = None
+    results: list = field(default_factory=list)
+
+
+class Engine:
+    def __init__(self, cell, recorder: Recorder, on_error: str = "hold"):
+        self.cell = cell
+        self.rec = recorder
+        self.on_error = on_error  # "hold" (operator decides) or "abort" (tests)
+        self.current: RunState | None = None
+        self._hold = False
+        self._abort = False
+        self.task: asyncio.Task | None = None
+        cell.packml.listeners.append(self._on_state)
+
+    def _on_state(self, old: State, new: State, cause: str) -> None:
+        self.cell.event("packml", {"from": old.value, "to": new.value, "cause": cause})
+        if self.current:
+            self.rec.event(self.current.run_id, self.cell.clock.now(), "packml",
+                           {"from": old.value, "to": new.value, "cause": cause})
+
+    # ---- PackML commands
+    def reset(self) -> None:
+        pk = self.cell.packml
+        pk.command(Command.RESET)
+        pk.state_complete()  # Resetting → Idle (devices answered at construction)
+
+    def hold(self) -> None:
+        self.cell.packml.command(Command.HOLD)
+        self._hold = True
+
+    def unhold(self) -> None:
+        self.cell.packml.command(Command.UNHOLD)
+        self._hold = False
+
+    def abort(self) -> None:
+        self._abort = True
+        pk = self.cell.packml
+        if pk.state not in (State.ABORTING, State.ABORTED):
+            pk.command(Command.ABORT)
+        self.cell.arm.stop()  # stop the current move now; the step fails and the run loop ends in Aborted
+        if self.task is None or self.task.done():
+            asyncio.get_running_loop().create_task(self._safe_state_and_aborted())
+
+    async def _safe_state_and_aborted(self) -> None:
+        await self.safe_state()
+        if self.cell.packml.state is State.ABORTING:
+            self.cell.packml.state_complete()
+
+    def clear(self) -> None:
+        self.cell.packml.command(Command.CLEAR)
+        self.cell.packml.state_complete()
+
+    async def safe_state(self) -> dict:
+        """Abort to a safe state: stop the arm, stop both spindles (controlled), heater off, WET shutter closed and
+        the FFU back to normal, coarse stage stopped. Hardware barriers stay as they are; nothing is overridden."""
+        c = self.cell
+        c.arm.stop()
+        for t in list(c.station_tasks.values()):
+            t.cancel()
+        c.station_tasks.clear()
+        done = {}
+        for path, val in (("spin/0/rpm_set", 0), ("spin/1/rpm_set", 0), ("heater/1/setpoint_c", 0),
+                          ("ffu/speed", {"on": True, "high": False})):
+            try:
+                done[path] = await c.iob.set(path, val)
+            except DeviceError as e:
+                done[path] = f"refused {e.code}"
+        try:
+            await c.iob.run_deferred("wet/shutter", action="close", timeout=5.0)
+        except DeviceError as e:
+            done["wet/shutter"] = f"refused {e.code}"
+        c.event("safe_state", done)
+        return done
+
+    # ---- run
+    def start(self, steps: list[dict], recipe: str = "sequence", version: str = "0", source_text: str = "",
+              operator: str = "system", lot_d_mm: float = 100.0, slots: list[int] | None = None,
+              run_id: str | None = None, start_index: int = 0) -> RunState:
+        steps = validate_steps(steps)
+        pk = self.cell.packml
+        if pk.state is State.STOPPED:
+            self.reset()
+        if pk.state is not State.IDLE:
+            raise TransitionError(f"start needs Idle (now {pk.state.value})")
+        run_id = run_id or uuid.uuid4().hex[:12]
+        self.cell.run_flags["lot_d_mm"] = lot_d_mm
+        if start_index == 0:
+            self.rec.start_run(run_id, recipe, version, hashlib.sha256(source_text.encode()).hexdigest(),
+                               pk.mode.value, operator, self.cell.clock.simulated, lot_d_mm, slots or [], steps,
+                               self.cell.clock.now())
+        self.current = RunState(run_id, steps, start_index)
+        self._hold = self._abort = False
+        pk.command(Command.START)
+        pk.state_complete()  # Starting → Execute
+        self.task = asyncio.get_running_loop().create_task(self._run())
+        return self.current
+
+    async def wait(self) -> RunState:
+        if self.task:
+            await self.task
+        return self.current
+
+    async def _run(self) -> None:
+        c, rs, pk = self.cell, self.current, self.cell.packml
+        async with c.clock.actor():
+            while rs.index < len(rs.steps):
+                if self._abort:
+                    break
+                if self._hold:
+                    if pk.state is State.HOLDING:
+                        pk.state_complete()  # Holding → Held
+                    await c.clock.sleep(0.2)
+                    continue
+                if pk.state is State.UNHOLDING:
+                    pk.state_complete()
+                s = rs.steps[rs.index]
+                ok = await self._step(rs.index, s)
+                if ok:
+                    self.rec.done(rs.run_id, rs.index, c.model.snapshot())
+                    rs.index += 1
+                elif self.on_error == "abort":
+                    self._abort = True
+                elif not self._abort:
+                    self.hold()
+            if self._abort:
+                if pk.state not in (State.ABORTING, State.ABORTED):
+                    pk.command(Command.ABORT)
+                await self.safe_state()
+                pk.state_complete()
+                rs.state = "Aborted"
+            else:
+                # wait for station processes still running (a run ends with every station idle)
+                for st in list(c.station_tasks):
+                    await c.wait_station(st)
+                pk.state_complete()          # Execute → Completing (Production) or Stopping (Manual/Maintenance)
+                pk.state_complete()          # → Complete / Stopped
+                rs.state = pk.state.value
+            for p in c.process_log:
+                self.rec.event(rs.run_id, p.get("t1", c.clock.now()), "process", p)
+            c.process_log.clear()
+            self.rec.end_run(rs.run_id, c.clock.now(), rs.state)
+
+    async def _step(self, idx: int, s: dict) -> bool:
+        c, rs = self.cell, self.current
+        a = ACTIONS[s["action"]]
+        t0 = c.clock.now()
+        c.event("step", {"index": idx, "id": s["id"], "action": s["action"], "state": "start"})
+        try:
+            if c.packml.mode not in a.modes:
+                raise StepError("ORC_MODE", f"{s['action']} not allowed in {c.packml.mode.value}")
+            sp = a.plan(PlanCtx(c, shadow(c.model), c.packml.mode, c.run_flags.get("lot_d_mm", 100.0)), s["args"])
+            if sp.errors:
+                raise StepError("ORC_PLAN", "; ".join(sp.errors))
+            for mo in sp.motions:  # the authoritative motion check, with or without a UI connected (SW-ORC-R27)
+                chk = c.validate_plan(mo.plan, mo.lids, tool=mo.tool, locs=mo.locs)
+                if not chk.ok:
+                    raise StepError("ORC_MOTION", f"{mo.plan.name}: twin check {chk.status}", motion=chk.as_dict())
+            refuse_if(await run_checks(c, ["safety_ok", "readback_ok"] + s["pre"], s["args"]))
+            result = await a.run(c, s["args"])
+            refuse_if(await run_checks(c, s["post"], s["args"]))
+            wafer = s.get("wafer")
+            self.rec.step(rs.run_id, idx, s, wafer, t0, c.clock.now(), "done", result)
+            if result:
+                self.rec.measurement(rs.run_id, c.clock.now(), wafer, s["action"], result)
+            if s["action"] in ("prs_scan", "inspect", "scribe", "probe_test"):
+                self.rec.image(rs.run_id, c.clock.now(), wafer, "cam-scope", c.cameras["cam-scope"].png())
+            c.event("step", {"index": idx, "id": s["id"], "action": s["action"], "state": "done",
+                             "t0": t0, "t1": c.clock.now(), "wafer": wafer})
+            rs.results.append(result)
+            return True
+        except (StepError, DeviceError) as e:
+            code = e.code
+            msg = getattr(e, "message", None) or str(e)
+            refs = [r.as_dict() for r in getattr(e, "refusals", [])]
+            motion = getattr(e, "motion", None)
+            c.alarm(code, f"step {idx} {s['action']}: {msg}", s["id"])
+            rs.error = {"index": idx, "code": code, "message": msg, "refusals": refs, "motion": motion}
+            self.rec.step(rs.run_id, idx, s, s.get("wafer"), t0, c.clock.now(), "refused", None, refs, motion)
+            c.event("step", {"index": idx, "id": s["id"], "action": s["action"], "state": "refused", "code": code})
+            return False
+
+    # ---- resume (SW-ORC-R04)
+    def resume_from_record(self, run_id: str) -> RunState:
+        r = self.rec.run(run_id)
+        if r is None:
+            raise KeyError(run_id)
+        steps = json.loads(r["steps_json"])
+        snap = json.loads(r["model_json"]) if r["model_json"] else None
+        if snap:
+            restore_model(self.cell.model, snap)
+        pk = self.cell.packml
+        if pk.state is State.ABORTED:
+            self.clear()
+        return self.start(steps, r["recipe"], r["version"], lot_d_mm=r["lot_d_mm"], run_id=run_id,
+                          start_index=int(r["last_done"]) + 1)
+
+
+def restore_model(model, snap: dict) -> None:
+    from .model import Wafer, WaferState
+    for t in snap["tools"]:
+        model.tools[t["name"]].location = t["location"]
+    model.wafers.clear()
+    for w in snap["wafers"]:
+        w = dict(w)
+        w["state"] = WaferState(w["state"])
+        w["offset_mm"] = tuple(w.get("offset_mm", (0, 0)))
+        model.wafers[w["id"]] = Wafer(**w)
