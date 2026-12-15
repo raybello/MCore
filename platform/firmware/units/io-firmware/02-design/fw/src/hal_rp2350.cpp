@@ -151,6 +151,7 @@ void Rp2350Hal::read_inputs(bool* din, HwStatus& st) {
     else if (ci.type == ChType::DIOD) din[c] = getbit(x, xst::DIOD0 + ci.index);
     else if (ci.type == ChType::OTC) din[c] = getbit(m, mst::OTC0 + ci.index);
   }
+  st.valid = kReadbackFitted;
   st.zero_cts = getbit(m, mst::ZERO_CTS);
   st.zero_wet = getbit(m, mst::ZERO_WET);
   st.drive_en_cts = getbit(m, mst::EN_CTS);

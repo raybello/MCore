@@ -295,7 +295,9 @@ Status Device::do_get(const char* path, char* val, int cap) {
     else if (eq(rest, "state")) {
       w.open_obj().key("state").str(spin_state(s)).key("rpm").num(roundf(s.meas * 10) / 10).key("cmd").num(roundf(s.cmd))
           .key("en").boolean(s.en).key("vac").boolean(in(k ? Ch::wet_vac_ok : Ch::cts_vac_ok))
-          .key("zero_hw").boolean(k ? st_.zero_wet : st_.zero_cts).key("step").integer(s.recipe.index()).close_obj();
+          .key("zero_fw").boolean(s.fw_zero()).key("zero_hw");
+      if (st_.valid) w.boolean(k ? st_.zero_wet : st_.zero_cts); else w.str("unavailable");
+      w.key("step").integer(s.recipe.index()).close_obj();
     } else if (eq(rest, "lid")) w.str(act_state(act_[k]));
     else if (eq(rest, "index")) w.str(s.mode == Spin::Mode::Index ? "indexing" : "idle");
     else if (eq(rest, "recipe")) w.open_obj().key("steps").integer(s.recipe.size()).key("running").boolean(s.mode == Spin::Mode::Recipe)
@@ -304,13 +306,27 @@ Status Device::do_get(const char* path, char* val, int cap) {
     return Status::Ok();
   }
   if (eq(path, "wet/0/latch")) {
-    w.open_obj().key("aqx").boolean(wet_.aqx() || st_.aqx).key("slv").boolean(wet_.slv() || st_.slv)
-        .key("aqx_hw").boolean(st_.aqx).key("slv_hw").boolean(st_.slv).key("di_timer_s").num(wet_.di_ms() / 1000.0)
+    bool rb = st_.valid;
+    w.open_obj().key("aqx").boolean(wet_.aqx() || (rb && st_.aqx)).key("slv").boolean(wet_.slv() || (rb && st_.slv));
+    w.key("aqx_hw");
+    if (rb) w.boolean(st_.aqx); else w.str("unavailable");
+    w.key("slv_hw");
+    if (rb) w.boolean(st_.slv); else w.str("unavailable");
+    w.key("di_timer_s").num(wet_.di_ms() / 1000.0)
         .key("ec_mohm_cm").num(roundf(ec_.last_rho() * 1000) / 1000).key("ec_ok").boolean(ec_.ok())
         .key("di_quality_ok").boolean(di_quality_ok_).close_obj();
     return Status::Ok();
   }
   if (eq(path, "wet/0/drain")) { w.str(stream_name(drain_)); return Status::Ok(); }
+  if (eq(path, "hw/readback")) {
+    // Q2: every HB read-back, or "unavailable" while the bits are not fitted (never reported as OK)
+    if (!st_.valid) { w.str("unavailable"); return Status::Ok(); }
+    w.open_obj().key("zero_cts").boolean(st_.zero_cts).key("zero_wet").boolean(st_.zero_wet)
+        .key("en_cts").boolean(st_.drive_en_cts).key("en_wet").boolean(st_.drive_en_wet).key("aqx").boolean(st_.aqx)
+        .key("slv").boolean(st_.slv).key("di_timer").boolean(st_.di_timer_done).key("overspeed").boolean(st_.overspeed_trip)
+        .key("limiter").boolean(st_.limiter_tripped).key("wd_ok").boolean(st_.wd_ok).close_obj();
+    return Status::Ok();
+  }
   if (eq(path, "wet/0/dispense")) { w.str(disp_line_ < 0 ? "idle" : line_name(static_cast<WetLine>(disp_line_))); return Status::Ok(); }
   if (eq(path, "wet/fan_run")) { w.boolean(out(Ch::fan_run)); return Status::Ok(); }
   int ai = find_actuator(path);
@@ -424,7 +440,7 @@ Status Device::do_set(long id, const char* path, const JsonDoc& doc, int vn, boo
       if (!doc.num(vn, x)) return fail(Err::E_BADREQ, "value: number");
       if (x == 0) { s.rpm_set = 0; spin_stop(k); return Status::Ok(); }
       SpinStep st{static_cast<float>(x), s.ramp, 0, DispenseAct::None, 0};
-      bool solvent = k == 1 && (wet_.slv() || st_.slv || drain_ == Stream::SOL);
+      bool solvent = k == 1 && (wet_.slv() || (st_.valid && st_.slv) || drain_ == Stream::SOL);
       const char* why = check_step(st, lim, solvent ? cfg_.solvent_cap_rpm : 1e9f);
       if (why) return fail(Err::E_RANGE, why);
       if (s.mode == Spin::Mode::Idle || s.mode == Spin::Mode::Stopping) {
@@ -457,7 +473,7 @@ Status Device::do_set(long id, const char* path, const JsonDoc& doc, int vn, boo
         if (da != DispenseAct::None && k != 0) return fail(Err::E_BADREQ, "WET dispense goes through wet/0/dispense");
         steps[i] = SpinStep{static_cast<float>(r), static_cast<float>(a), static_cast<float>(hld), da, static_cast<uint16_t>(pms)};
       }
-      bool solvent = k == 1 && (wet_.slv() || st_.slv || drain_ == Stream::SOL);
+      bool solvent = k == 1 && (wet_.slv() || (st_.valid && st_.slv) || drain_ == Stream::SOL);
       const char* why = s.recipe.load(steps, nst, lim, solvent ? cfg_.solvent_cap_rpm : 1e9f);
       if (why) return fail(Err::E_RANGE, why);
       return Status::Ok();

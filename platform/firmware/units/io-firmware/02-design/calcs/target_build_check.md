@@ -15,8 +15,8 @@ pio run -e iob
 | Core | arduino-pico 1.60400.0 (`framework-arduinopico`), Pico SDK inside |
 | Board | `generic_rp2350` with `-D__PICO_RP2350A=0` = **RP2350B** (48 GPIO, ELC-IOB-R01) |
 | Result | `[SUCCESS]`, no warnings in FW-IO sources |
-| RAM | 25 644 B of 524 288 B (4.9 %) |
-| Flash | 114 484 B of 16 773 120 B (0.7 %) |
+| RAM | 25 664 B of 524 288 B (4.9 %) |
+| Flash | 115 412 B of 16 773 120 B (0.7 %) |
 
 The host build of the same core (`python3 -m mcore_iob_sim.build` in `../sim`) compiles with `-Wall -Wextra` clean
 on Apple clang 21 and runs in CI on ubuntu (g++) through the `code-units` workflow.

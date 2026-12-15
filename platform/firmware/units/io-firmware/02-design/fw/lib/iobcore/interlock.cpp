@@ -85,7 +85,7 @@ Status check_spin_start(Station s, const View& v, bool airflow_holdoff) {
   }
   if (!v.in(Ch::wet_permit)) return fail(Err::E_SAFETY, "WET PERMIT off");
   if (airflow_holdoff) return fail(Err::E_INTERLOCK, "30 s purge after airflow loss");
-  if (v.st->overspeed_trip) return fail(Err::E_OVERSPEED_HW, "solvent overspeed latch set");
+  if (v.rb() && v.st->overspeed_trip) return fail(Err::E_OVERSPEED_HW, "solvent overspeed latch set");
   if (!v.in(Ch::wet_vac_ok)) return fail(Err::E_NOVAC, "WET chuck vacuum switch open");
   if (!v.in(Ch::wet_lid_closed)) return fail(Err::E_INTERLOCK, "WET lid not closed");
   if (!v.in(Ch::wet_lock_pin)) return fail(Err::E_INTERLOCK, "WET lid not locked");
@@ -93,11 +93,14 @@ Status check_spin_start(Station s, const View& v, bool airflow_holdoff) {
   return Status::Ok();
 }
 
-Status check_lid_unlock(Station s, const View& v, float rpm_meas, bool en_cmd) {
+Status check_lid_unlock(Station s, const View& v, float rpm_meas, bool en_cmd, bool fw_zero) {
   if (en_cmd) return fail(Err::E_INTERLOCK, "drive enabled");
   if (rpm_meas > 0.5f) return fail(Err::E_INTERLOCK, "spindle turning");
-  bool zero = s == Station::CTS ? v.st->zero_cts : v.st->zero_wet;
-  if (!zero) return fail(Err::E_INTERLOCK, "hardware zero-speed not yet true");
+  if (!fw_zero) return fail(Err::E_INTERLOCK, "zero speed not yet held 0.5 s");
+  if (v.rb()) {
+    bool zero = s == Station::CTS ? v.st->zero_cts : v.st->zero_wet;
+    if (!zero) return fail(Err::E_INTERLOCK, "hardware zero-speed not yet true");
+  }
   return Status::Ok();
 }
 
@@ -121,7 +124,7 @@ Status check_drain(Stream s, const View& v, const WetModel& m) {
   if (s == Stream::NONE) return Status::Ok();
   if (!v.in(Ch::wet_permit)) return fail(Err::E_SAFETY, "WET PERMIT off");
   if (v.in(waste_level(s))) return fail(Err::E_NODRAIN, "waste bottle full");
-  bool slv = m.slv() || v.st->slv, aqx = m.aqx() || v.st->aqx;
+  bool slv = m.slv() || (v.rb() && v.st->slv), aqx = m.aqx() || (v.rb() && v.st->aqx);
   if ((s == Stream::OX || s == Stream::IOD) && slv) return fail(Err::E_NOTCLEAN, "SLV set: solvent residue, rinse first");
   if (s == Stream::SOL) {
     if (aqx) return fail(Err::E_NOTCLEAN, "AQX set: oxidiser/iodide residue, rinse first");
@@ -144,7 +147,7 @@ Status check_dispense(WetLine l, const View& v, Stream selected, bool di_quality
   if (selected != need || !v.in(drain_reed(need))) return fail(Err::E_NODRAIN, "the line's drain is not open");
   if (is_solvent(l)) {
     if (!v.in(Ch::sbx_flow)) return fail(Err::E_NODRAIN, "bowl flow switch S-BX open");
-    if (v.st->limiter_tripped) return fail(Err::E_INTERLOCK, "solvent dispense limiter tripped");
+    if (v.rb() && v.st->limiter_tripped) return fail(Err::E_INTERLOCK, "solvent dispense limiter tripped");
   }
   return Status::Ok();
 }

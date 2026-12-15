@@ -333,3 +333,25 @@ TEST(shutter_auto_close_and_dispense_rule) {
   r.live(1.0);
   CHECK(r.dev.in(Ch::shutter_closed));
 }
+
+TEST(readback_unavailable_reported_not_assumed) {
+  Rig r;
+  r.hal.set_param("readback_valid", 0);
+  r.hal.set_param("wd_fault", 1);  // even a real WD_OK fault cannot be seen without the bits
+  r.ms(600);
+  CHECK(r.dev.fault_active(Err::E_SENSOR));          // "hw/readback unavailable" stays listed
+  CHECK(!r.dev.fault_active(Err::E_HWMISMATCH));     // no comparison against bits that do not exist
+  std::string a = r.req("{\"op\":\"get\",\"path\":\"hw/readback\"}");
+  CHECK(a.find("\"unavailable\"") != std::string::npos);
+  a = r.req("{\"op\":\"get\",\"path\":\"spin/0/state\"}");
+  CHECK(a.find("\"zero_hw\":\"unavailable\"") != std::string::npos);
+  a = r.req("{\"op\":\"get\",\"path\":\"wet/0/latch\"}");
+  CHECK(a.find("\"slv_hw\":\"unavailable\"") != std::string::npos);
+  CHECK(a.find("\"slv\":true") != std::string::npos);  // the model's SLV (power-up set) still applies
+  // the lid still opens on the firmware zero rule; HB2 keeps gating the coil in hardware
+  r.hal.set_param("wd_fault", 0);
+  r.ms(5);
+  r.req("{\"op\":\"run\",\"path\":\"spin/0/lid\",\"args\":{\"action\":\"open\"}}");
+  r.live(1.5);
+  CHECK(r.dev.actuator(0).st == Actuator::St::Open);
+}

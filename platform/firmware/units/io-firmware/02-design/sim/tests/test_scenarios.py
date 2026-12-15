@@ -303,3 +303,18 @@ def test_hb_mismatch_reported(iob):
     iob.param("dohs_fault_dock24", True)
     iob.advance(0.01)
     assert any(f["path"] == "dock/rails 24V" for f in iob.faults())
+
+
+def test_readback_unavailable(iob):
+    # PM Q2 on PR #74: until ELC-IOB fits the read-back bits (MCORE-222) every read-back is "unavailable"
+    iob.param("readback_valid", False)
+    iob.advance(0.6)
+    assert iob.get("hw/readback") == "unavailable"
+    assert iob.get("spin/1/state")["zero_hw"] == "unavailable"
+    latch = iob.get("wet/0/latch")
+    assert latch["aqx_hw"] == "unavailable" and latch["slv"] is True
+    assert any(f["code"] == "E_SENSOR" and f["path"] == "hw/readback" for f in iob.faults())
+    assert code_of(iob.set, "wet/0/drain", "OX") == "E_NOTCLEAN"  # the model still refuses
+    iob.param("readback_valid", True)
+    iob.advance(0.5)
+    assert iob.get("hw/readback")["wd_ok"] is True

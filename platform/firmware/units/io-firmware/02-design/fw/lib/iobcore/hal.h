@@ -13,6 +13,10 @@ constexpr int kNumCh = static_cast<int>(Ch::COUNT);
 // on the 74HC165 chains next to the inputs. Their bit positions are fixed at ELC-IOB schematic capture (04-build,
 // design.md Q1); the firmware needs every one of them to "read back" each block (FW-IO-R08).
 struct HwStatus {
+  // false until the read-back bits exist on the board (ELC-IOB 04-build, MCORE-222; PM decision Q2 on PR #74):
+  // the firmware then reports every read-back as "unavailable", skips the comparisons and never treats a missing
+  // bit as OK. The other fields are meaningless while valid is false.
+  bool valid = true;
   bool zero_cts = true;        // HB2 ZERO, CTS (tach quiet 0.5 s AND FG quiet 0.5 s AND EN off >= 0.5 s)
   bool zero_wet = true;        // HB2 ZERO, WET
   bool drive_en_cts = false;   // HB1 output: EN actually reaching the BLD-305S (opto LED current present)

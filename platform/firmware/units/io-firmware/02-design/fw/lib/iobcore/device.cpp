@@ -279,8 +279,12 @@ void Device::safety_monitor() {
   } else if (airflow_holdoff_ && now_ - airflow_lost_t_ >= cfg_.airflow_holdoff_ms) {
     airflow_holdoff_ = false;
   }
+  // Q2 (PM, PR #74): without the read-back bits every comparison below is skipped and reported as unavailable,
+  // never assumed OK.
+  if (!st_.valid) raise(Err::E_SENSOR, "hw/readback", "HB read-back unavailable (bits not fitted, MCORE-222)", false);
+  else clear_cond(Err::E_SENSOR, "hw/readback");
   // HB8 read-back: WD_OK low while this loop runs = the window watchdog disagrees with us.
-  if (!st_.wd_ok) raise(Err::E_HWMISMATCH, "hb8/wd_ok", "WD_OK low while firmware runs", true);
+  if (st_.valid && !st_.wd_ok) raise(Err::E_HWMISMATCH, "hb8/wd_ok", "WD_OK low while firmware runs", true);
   // HB3 read-back: OT latch set -> heater off, latched fault. A commanded SSR with the latch set is expected
   // (the series FET blocks it) but the firmware drops it anyway.
   for (int h = 0; h < 3; ++h) {
@@ -292,18 +296,18 @@ void Device::safety_monitor() {
     }
   }
   // HB6 read-back.
-  if (st_.overspeed_trip) {
+  if (st_.valid && st_.overspeed_trip) {
     if (spin_[1].en) spin_stop(1);
     raise(Err::E_OVERSPEED_HW, "spin/1", "solvent overspeed latch (HB6) set", true);
   } else {
     clear_cond(Err::E_OVERSPEED_HW, "spin/1");
   }
   // HB7 read-back: the firmware keeps solvent pulses <= 3.5 s, so a limiter trip is a mismatch.
-  if (st_.limiter_tripped) raise(Err::E_HWMISMATCH, "hb7/limiter", "solvent dispense limiter tripped", true);
+  if (st_.valid && st_.limiter_tripped) raise(Err::E_HWMISMATCH, "hb7/limiter", "solvent dispense limiter tripped", true);
   // DOHS fault flags.
   static const char* const kDohs[4] = {"dock/rails 24V", "dock/rails 5V", "atc/rails 24V", "atc/rails 5V"};
   for (int k = 0; k < 4; ++k) {
-    if (st_.dohs_fault[k]) raise(Err::E_HWMISMATCH, kDohs[k], "switched supply current limit / fault flag", true);
+    if (st_.valid && st_.dohs_fault[k]) raise(Err::E_HWMISMATCH, kDohs[k], "switched supply current limit / fault flag", true);
     else clear_cond(Err::E_HWMISMATCH, kDohs[k]);
   }
   // Safety status events (R17): on every change of a safety input; arm_stop has priority (<= 20 ms).
@@ -333,6 +337,10 @@ void Device::spin_stop(int s) {
 void Device::spin_tick(int s, float dt) {
   Spin& sp = spin_[s];
   View v{din_, &st_};
+  uint32_t dms = static_cast<uint32_t>(dt * 1000 + 0.5f);
+  bool quiet = sp.meas < 0.5f && hal_.tach_hz(kSpinFg[s]) < 0.5f;
+  sp.quiet_ms = quiet ? sp.quiet_ms + dms : 0;
+  sp.en_off_ms = sp.en ? 0 : sp.en_off_ms + dms;
   bool running = sp.mode == Spin::Mode::Run || sp.mode == Spin::Mode::Recipe || sp.mode == Spin::Mode::Index;
   if (running) {
     // SF-09 vacuum and HB1 chain while running: the hardware has already cut EN; the firmware reports and stops.
@@ -372,7 +380,7 @@ void Device::spin_tick(int s, float dt) {
   // R11: WET solvent cap when solvent may be present (SLV set in the model or read-back, SOL drain or a solvent
   // pilot on). HB6 trips at 117-123 rpm; the firmware never commands above 100.
   if (s == 1) {
-    bool solvent = wet_.slv() || st_.slv || drain_ == Stream::SOL || out(Ch::V14_disp_ACE) || out(Ch::V15_disp_IPA) ||
+    bool solvent = wet_.slv() || (st_.valid && st_.slv) || drain_ == Stream::SOL || out(Ch::V14_disp_ACE) || out(Ch::V15_disp_IPA) ||
                    out(Ch::P_SOL);
     if (solvent && target > cfg_.solvent_cap_rpm) target = cfg_.solvent_cap_rpm;
   }
@@ -383,7 +391,9 @@ void Device::spin_tick(int s, float dt) {
   (void)v;
   // HB1 read-back: EN commanded but no EN at the driver (chain open or overspeed latch) for 50 ms.
   bool hw_en = s == 0 ? st_.drive_en_cts : st_.drive_en_wet;
-  if (sp.en && !hw_en && now_ - sp.t_mode > 50) raise(Err::E_HWMISMATCH, kSpinPath[s], "EN commanded, driver not enabled (HB1)", false);
+  if (!st_.valid) {
+    // read-back unavailable: no HB1 comparison (the stall check below still catches a drive that does not run)
+  } else if (sp.en && !hw_en && now_ - sp.t_mode > 50) raise(Err::E_HWMISMATCH, kSpinPath[s], "EN commanded, driver not enabled (HB1)", false);
   else if (hw_en || !sp.en) clear_cond(Err::E_HWMISMATCH, kSpinPath[s]);
   // Stall: commanded >= 100 rpm, no tach for 2 s.
   sp.stall_ms = (sp.cmd >= 100 && sp.meas < 1) ? sp.stall_ms + static_cast<uint32_t>(dt * 1000) : 0;
@@ -415,7 +425,8 @@ Status Device::actuator_cmd(Actuator& a, bool open, long id) {
   if (a.pending_id >= 0) return fail(Err::E_BUSY, "actuator moving");
   if (open && a.station >= 0) {
     View v{din_, &st_};
-    Status s = check_lid_unlock(static_cast<Station>(a.station), v, spin_[a.station].meas, spin_[a.station].en);
+    const Spin& sp = spin_[a.station];
+    Status s = check_lid_unlock(static_cast<Station>(a.station), v, sp.meas, sp.en, sp.fw_zero());
     if (!s.ok()) return s;
   }
   if (&a == &act_[3] && open && disp_line_ >= 0) return fail(Err::E_INTERLOCK, "dispense running");
@@ -493,8 +504,8 @@ void Device::wet_tick(uint32_t dt_ms) {
   ec_.update(i2c_.ec_us_cm, t, i2c_.ok_ec && tok, aq_open, dt_ms);
   wet_.update(v, dout_, ec_.ok(), dt_ms);
   // HB5 read-back vs the model
-  mismatch_aqx_ = (wet_.aqx() != st_.aqx) ? mismatch_aqx_ + dt_ms : 0;
-  mismatch_slv_ = (wet_.slv() != st_.slv) ? mismatch_slv_ + dt_ms : 0;
+  mismatch_aqx_ = (st_.valid && wet_.aqx() != st_.aqx) ? mismatch_aqx_ + dt_ms : 0;
+  mismatch_slv_ = (st_.valid && wet_.slv() != st_.slv) ? mismatch_slv_ + dt_ms : 0;
   if (mismatch_aqx_ > WetModel::kMismatchMs) raise(Err::E_HWMISMATCH, "wet/0/latch aqx", "AQX read-back differs from the model", true);
   if (mismatch_slv_ > WetModel::kMismatchMs) raise(Err::E_HWMISMATCH, "wet/0/latch slv", "SLV read-back differs from the model", true);
   // drain outputs: exactly one selected (HB4 decoder); confirm the reed

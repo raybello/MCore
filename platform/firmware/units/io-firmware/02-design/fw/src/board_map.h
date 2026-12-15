@@ -42,6 +42,10 @@ constexpr uint8_t ADC_24V = 40, ADC_5V = 41, ADC_TEMP = 42;
 // X out: 28 DOLS + 6 DOHS + 4 DOLOG + EC_OK -> 5 x 595.
 constexpr int kMInBits = 48, kXInBits = 56, kMOutBits = 32, kXOutBits = 40;
 
+// The status bits below exist only once ELC-IOB fits them (MCORE-222). Until then the HAL reports the read-back as
+// unavailable (HwStatus::valid = false) and the firmware never treats it as OK (PM decision Q2, PR #74).
+constexpr bool kReadbackFitted = false;
+
 // Status bit positions on the input chains (read-backs of HB1-HB8, hal.h HwStatus).
 namespace mst { constexpr int ZERO_CTS = 34, ZERO_WET = 35, EN_CTS = 36, EN_WET = 37, OVERSPEED = 38, WD_OK = 39, OTC0 = 40; }
 namespace xst { constexpr int DIOD0 = 32, AQX = 42, SLV = 43, DI_TIMER = 44, LIMITER = 45, DOHS_FAULT0 = 46; }

@@ -11,7 +11,7 @@ Hardware: the merged ELC-IOB design ([MCORE-50](https://plane.raybello.com/voltp
 | Channel table, **generated from the census** | `fw/lib/iobcore/channels_gen.h`, `channels.md`, `sim/mcore_iob_sim/channels.json` ← `sim/mcore_iob_sim/gen_channels.py` |
 | RP2350B target (skeleton, builds) | `fw/platformio.ini`, `fw/src/main.cpp`, `fw/src/hal_rp2350.*`, `fw/src/board_map.h` (PROVISIONAL, Q1) |
 | Host simulator (same core + plant + HB model) | `fw/host/sim_hal.*`, `fw/host/sim_main.cpp` → `build/iob_sim`; Python client `sim/mcore_iob_sim/client.py` |
-| Tests | C++ `fw/test/` (44 tests, 320 checks) → `build/iob_tests`; Python `sim/tests/` (45 tests, runs the C++ suite too) |
+| Tests | C++ `fw/test/` (46 tests, 332 checks) → `build/iob_tests`; Python `sim/tests/` (46 tests, runs the C++ suite too) |
 | Calculations A–K | `calcs/fw_io_calcs.py` → `calcs/fw_io_calcs.out.md` (0 failed checks); `calcs/target_build_check.md` |
 | CI | host tests: repo `code-units` workflow (now); target build: `ci/fw-io-ci.yml` draft (build stage, Q6) |
 
@@ -87,7 +87,8 @@ Framing per ICD-06 §6.3: one JSON object per line, ≤ 1024 bytes, integer `id`
 | `wet/0/rinse` | run `{ms}` | DI to the AQ drain (resets SLV, and AQX with EC-OK) | R11 |
 | `wet/0/dry` | run `{ms}` | knife V16 | R11 |
 | `wet/0/di_check` | run | during a rinse to AQ: ≥ 5 MΩ·cm or `E_DI_QUALITY` | R11 |
-| `wet/0/latch` | get | `aqx`, `slv` (model OR hardware), `aqx_hw`, `slv_hw`, `di_timer_s`, `ec_mohm_cm`, `ec_ok` | R11 |
+| `wet/0/latch` | get | `aqx`, `slv` (model OR hardware), `aqx_hw`, `slv_hw` (`"unavailable"` without the read-back bits), `di_timer_s`, `ec_mohm_cm`, `ec_ok` | R11 |
+| `hw/readback` | get/stream | every HB read-back bit, or `"unavailable"` until ELC-IOB fits them (Q2) | R08 |
 | `wet/shutter` | run open/close (deferred), get | refused during a dispense; closes itself after 20 s | R13 |
 | `wet/fan_run` | set/get | kept on through a host watchdog trip | R04 |
 | `ffu/speed` | set `{on, setpoint_pa, high}`, get | PI to +3.5 Pa; `high` returns after 20 s; alarms on saturation (10 s) and tach loss (2 s) | R14 |
@@ -142,9 +143,28 @@ where the block gives it that role).
 | SF-11 guard locking | lock supply only through K5A/K5B NC | unlock relay only with `arm_power` off; ARM OFF request on demand | `arm_power`, `guard_lock_*` | `E_INTERLOCK` | – |
 | ARM STOP (ELC-IOB-R08) | ELC-PWR | – | `arm_stop` (IRQ, 1 ms filter) | `evt: safety` ≤ 3 ms (calc H) | – |
 
-The host watchdog keeps on purpose (RQ1): the extraction fan relay (an off fan would drop WET PERMIT and is not
-safer), the FFU loop (cell pressure), the LED current (PRS-OPT-R13 thermal stability) and the ARM OFF request (the
-arm has its own safety chain; dropping the request would power the arm off without a park).
+**What the host watchdog keeps running, and why (RQ1; PM decision Q8 on PR #74):**
+
+* **Extraction fan relay and FFU loop:** a host failure can come in the middle of a wet step. Solvent vapour is
+  still in the bowl and the sub-enclosure. Keeping the exhaust fan and the FFU loop running keeps that vapour being
+  extracted and keeps the cell at positive pressure. Turning the fan off would only drop WET PERMIT (airflow lost).
+  That is no safer, and it leaves the vapour where it is.
+* **ARM OFF request:** the B601-DM has no brakes. Dropping the request opens K5 400 ms later. The arm drives then
+  lose power and an unbraked arm sags onto whatever is below it. Kept on, the arm holds its position. ARM STOP and the
+  Cat 1 chain stay in hardware (ELC-PWR), so the arm can still be stopped at any time.
+* **LED current:** a stable LED keeps the microscope's thermal state steady (PRS-OPT-R13).
+
+**When the read-back bits are missing (PM decision Q2 on PR #74):** `HwStatus::valid` stays false until ELC-IOB fits
+the status bits ([MCORE-222](https://plane.raybello.com/voltpak/browse/MCORE-222/); `kReadbackFitted` in
+`board_map.h`). While it is false:
+
+* The firmware reports every read-back as `"unavailable"`: in `hw/readback`, in `zero_hw` in the spin state and in
+  `aqx_hw`/`slv_hw` in `wet/0/latch`.
+* A fault `E_SENSOR hw/readback` stays listed while the bits are missing.
+* Every comparison that needs a read-back bit is skipped. The firmware never counts a missing bit as OK.
+* The early refusals use the firmware's own state instead: the WET latch model, and a firmware zero-speed rule that
+  copies HB2 (tach and FG quiet 0.5 s, EN off 0.5 s). The hardware blocks still gate the outputs either way.
+* Tests: `readback_unavailable_*` (C++) and `test_readback_unavailable` (sim).
 
 ## 6. State machines
 
@@ -254,9 +274,9 @@ their cause. A watchdog trip is latched; set/run answer `E_WATCHDOG` until `faul
   dispense limiter, WD_OK). Fault injection by `sim` op: force any census input, plant parameters (belt broken,
   WD fault, feeder offline, DI quality, leakage, dock state). SW-ORC uses `IobSim` (Python) or runs
   `iob_sim --realtime` behind a pty as its IOB device (SW-ORC-R01).
-* **Tests.** C++ (`fw/test`, 44 tests, 320 checks): JSON, PID/anti-windup/feedforward, auto-tune, profile, ramp
+* **Tests.** C++ (`fw/test`, 46 tests, 332 checks): JSON, PID/anti-windup/feedforward, auto-tune, profile, ramp
   tables and recipe timeline, Modbus CRC/parse, every interlock rule, the WET model, the EC rule, and device-level
-  watchdog timing, spin, lids, heater, HB read-backs. Python (`sim/tests`, 45 tests): census generator, the C++ suite
+  watchdog timing, spin, lids, heater, HB read-backs. Python (`sim/tests`, 46 tests): census generator, the C++ suite
   as one test, the protocol and 20 station scenarios written as SW-ORC call sequences. Coverage of the Python package
   93 % (CI gate 80 %).
 * **CI.** `02-design/sim` is a pyproject package with `tests/`, so the repo's `code-units` workflow runs ruff,
@@ -293,16 +313,16 @@ sets it from the datasheet or a measurement.
 | FDR-TAP ([MCORE-43](https://plane.raybello.com/voltpak/browse/MCORE-43/)) | the register map; this firmware uses the ICD-06 §6.6 proposal (Q4) |
 | CTS-SPN ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) | BLD-305S speed input: PWM frequency and the rpm at 100 % (OI-1), used for the feedforward (Q7) |
 
-## 12. Questions and decisions
+## 12. Questions and decisions (PM review on PR #74, 2026-12-15: Q1–Q9 approved as recommended, notes on Q2 and Q8)
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q1 | `board_map.h` (GPIO numbers, chain lengths, bit order) is the firmware's proposal; ELC-IOB fixes it at schematic capture. | Accept as provisional; ELC-IOB 04-build adopts or changes it and FW-IO changes only `board_map.h`. |
-| Q2 | "Reads back every block" needs logic-side status bits (HB1 EN, HB2 ZERO, HB5 AQX/SLV/timer, HB6, HB7, HB8 WD_OK, DOHS faults) and two firmware outputs (EC_OK, LATCH_RESET) that the census does not list as channels. | Add them to the ELC-IOB 04-build schematic on the spare 165/595 bits (8 + 9 status bits, 2 outputs fit the chains sized in `board_map.h`); intake to ELC-IOB. |
-| Q3 | New ICD-06 rows: 7 error codes, `fault` op, `sim` op, stream limits, deferred replies, resource rows of §3. | Accept into ICD-06 §6.3 through a PGM-REQ PR after this review. |
-| Q4 | Feeder register map is TBD-FDR-TAP. | Build on the ICD-06 §6.6 proposal (0 status, 1 advance, 2 peel, 3–4 count, 5 id); FDR-TAP confirms or changes it before 04-build. |
-| Q5 | Worst-case stream load (16 × 100 Hz) exceeds the guaranteed USB FS CDC floor (calc H). | Cap the total at 400 lines/s (implemented, `E_BUSY`); measure the real CDC rate at bring-up and raise the cap if it holds. |
-| Q6 | The target build needs a repo-level workflow (`ci/fw-io-ci.yml`). | Install it in the build-stage PR, as FW-MOT did (its Q6); until then the host tests run in `code-units` on every PR. |
-| Q7 | Spin feedforward and gains assume 8000 spindle rpm at 100 % PWM and τ 0.25 s (UNVERIFIED). | Keep as config; CTS-SPN OI-1 and a step test at bring-up set them; ±1 % is met by the integral regardless. |
-| Q8 | RQ1: outputs kept through a host watchdog trip (fan relay, FFU loop, LED, ARM OFF request). | Approve as listed (§5). |
-| Q9 | Heater channels 0 and 2 are spare (ICD-06): the firmware refuses them (`E_RANGE`). | Approve; a future heater sets `heater_fitted` in config and needs no protocol change. |
+| Q1 | `board_map.h` (GPIO numbers, chain lengths, bit order) is the firmware's proposal; ELC-IOB fixes it at schematic capture. | Accept as provisional; ELC-IOB 04-build adopts or changes it and FW-IO changes only `board_map.h`. **PM: approved.** |
+| Q2 | "Reads back every block" needs logic-side status bits (HB1 EN, HB2 ZERO, HB5 AQX/SLV/timer, HB6, HB7, HB8 WD_OK, DOHS faults) and two firmware outputs (EC_OK, LATCH_RESET) that the census does not list as channels. | Add them to the ELC-IOB 04-build schematic on the spare 165/595 bits (8 + 9 status bits, 2 outputs fit the chains sized in `board_map.h`); intake to ELC-IOB. **PM: approved ([MCORE-222](https://plane.raybello.com/voltpak/browse/MCORE-222/)); until the bits exist the read-back is reported as unavailable, never assumed OK (implemented, §5).** |
+| Q3 | New ICD-06 rows: 7 error codes, `fault` op, `sim` op, stream limits, deferred replies, resource rows of §3. | Accept into ICD-06 §6.3 through a PGM-REQ PR after this review. **PM: [MCORE-223](https://plane.raybello.com/voltpak/browse/MCORE-223/) at the next PGM-REQ catch-up.** |
+| Q4 | Feeder register map is TBD-FDR-TAP. | Build on the ICD-06 §6.6 proposal (0 status, 1 advance, 2 peel, 3–4 count, 5 id); FDR-TAP confirms or changes it before 04-build. **PM: approved.** |
+| Q5 | Worst-case stream load (16 × 100 Hz) exceeds the guaranteed USB FS CDC floor (calc H). | Cap the total at 400 lines/s (implemented, `E_BUSY`); measure the real CDC rate at bring-up and raise the cap if it holds. **PM: approved.** |
+| Q6 | The target build needs a repo-level workflow (`ci/fw-io-ci.yml`). | Install it in the build-stage PR, as FW-MOT did (its Q6); until then the host tests run in `code-units` on every PR. **PM: approved.** |
+| Q7 | Spin feedforward and gains assume 8000 spindle rpm at 100 % PWM and τ 0.25 s (UNVERIFIED). | Keep as config; CTS-SPN OI-1 and a step test at bring-up set them; ±1 % is met by the integral regardless. **PM: approved.** |
+| Q8 | RQ1: outputs kept through a host watchdog trip (fan relay, FFU loop, LED, ARM OFF request). | Approve as listed (§5). **PM: approved; reasoning (extraction, unbraked arm sag) recorded in §5.** |
+| Q9 | Heater channels 0 and 2 are spare (ICD-06): the firmware refuses them (`E_RANGE`). | Approve; a future heater sets `heater_fitted` in config and needs no protocol change. **PM: approved.** |

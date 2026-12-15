@@ -30,12 +30,14 @@ struct View {
   const bool* din;
   const HwStatus* st;
   bool in(Ch c) const { return din[static_cast<int>(c)]; }
+  bool rb() const { return st->valid; }   // hardware read-back available (MCORE-222)
 };
 
 // SF-09, SF-04, HB1 (+ WET PERMIT, HB6 and the 30 s purge for the WET spindle).
 Status check_spin_start(Station s, const View& v, bool airflow_holdoff);
-// SF-04, HB2: the firmware asks for the unlock only with its own zero speed and EN off; HB2 decides.
-Status check_lid_unlock(Station s, const View& v, float rpm_meas, bool en_cmd);
+// SF-04, HB2: the firmware asks for the unlock only with its own zero speed (tach and FG quiet 0.5 s, EN off 0.5 s:
+// `fw_zero`) and, when the read-back exists, HB2 ZERO as well; HB2 decides either way.
+Status check_lid_unlock(Station s, const View& v, float rpm_meas, bool en_cmd, bool fw_zero);
 // Chuck release (V8 / V11 energise = release) while the spindle turns.
 Status check_chuck_release(Station s, float rpm_meas, bool en_cmd);
 

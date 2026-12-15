@@ -270,6 +270,7 @@ bool SimHal::set_param(const char* n, double v) {
   if (!strcmp(n, "heater1_c")) { heat_c_[1] = v; return true; }
   if (!strcmp(n, "cts_belt_broken")) { spin_[0].belt_broken = v != 0; return true; }
   if (!strcmp(n, "wet_rpm")) { spin_[1].rpm = v; return true; }
+  if (!strcmp(n, "readback_valid")) { hw_.valid = v != 0; return true; }
   if (!strcmp(n, "wd_fault")) { wd_fault_ = v != 0; return true; }
   if (!strcmp(n, "ec_sensor_ok")) { i2c_.ok_ec = v != 0; return true; }
   if (!strcmp(n, "cell_dp_ok")) { i2c_.ok_cell_dp = v != 0; return true; }

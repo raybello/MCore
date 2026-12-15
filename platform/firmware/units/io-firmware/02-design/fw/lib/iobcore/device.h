@@ -95,6 +95,8 @@ struct Spin {
   uint32_t t_mode = 0, index_count0 = 0, stall_ms = 0;
   long pending_index_id = -1;
   uint32_t belt_ms = 0;
+  uint32_t quiet_ms = 0, en_off_ms = 0;   // firmware zero-speed estimate (same rule as HB2)
+  bool fw_zero() const { return quiet_ms >= 500 && en_off_ms >= 500; }
 };
 
 // ---- heater channel ----

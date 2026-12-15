@@ -143,7 +143,7 @@ The worst case exceeds the guaranteed floor: design.md Q5 caps the total stream 
 
 | Quantity | Value | Source / note |
 |---|---|---|
-| pio run -e iob (2026-12-15) | RAM 25 644 B (4.9 %), flash 114 484 B (0.7 %) | calcs/target_build_check.md |
+| pio run -e iob (2026-12-15) | RAM 25 664 B (4.9 %), flash 115 412 B (0.7 %) | calcs/target_build_check.md |
 
 ## Result
 

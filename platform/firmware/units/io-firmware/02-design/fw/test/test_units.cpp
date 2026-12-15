@@ -305,11 +305,15 @@ TEST(spin_start_interlocks) {
 TEST(lid_unlock_and_chuck_release) {
   Io io = healthy();
   io.st.zero_cts = true;
-  CHECK(check_lid_unlock(Station::CTS, io.v(), 0, false).ok());
-  CHECK(check_lid_unlock(Station::CTS, io.v(), 30, false).code == Err::E_INTERLOCK);
-  CHECK(check_lid_unlock(Station::CTS, io.v(), 0, true).code == Err::E_INTERLOCK);
+  CHECK(check_lid_unlock(Station::CTS, io.v(), 0, false, true).ok());
+  CHECK(check_lid_unlock(Station::CTS, io.v(), 30, false, true).code == Err::E_INTERLOCK);
+  CHECK(check_lid_unlock(Station::CTS, io.v(), 0, true, true).code == Err::E_INTERLOCK);
+  CHECK(check_lid_unlock(Station::CTS, io.v(), 0, false, false).code == Err::E_INTERLOCK);  // not quiet 0.5 s yet
   io.st.zero_cts = false;  // firmware says 0, hardware not yet: wait for HB2
-  CHECK(check_lid_unlock(Station::CTS, io.v(), 0, false).code == Err::E_INTERLOCK);
+  CHECK(check_lid_unlock(Station::CTS, io.v(), 0, false, true).code == Err::E_INTERLOCK);
+  io.st.valid = false;     // read-back not fitted: the firmware's own zero rule decides, HB2 still gates the coil
+  CHECK(check_lid_unlock(Station::CTS, io.v(), 0, false, true).ok());
+  CHECK(check_lid_unlock(Station::CTS, io.v(), 0, false, false).code == Err::E_INTERLOCK);
   CHECK(check_chuck_release(Station::WET, 50, false).code == Err::E_INTERLOCK);
   CHECK(check_chuck_release(Station::WET, 0, false).ok());
 }
@@ -371,6 +375,18 @@ TEST(hardware_bits_win_over_the_model) {
   CHECK(!m.slv());
   io.st.slv = true;  // hardware latch still set (its timer is at the slow end of 21.6-26.4 s)
   CHECK(check_drain(Stream::OX, io.v(), m).code == Err::E_NOTCLEAN);
+}
+
+TEST(readback_unavailable_is_never_ok) {
+  // Q2 (PM, PR #74): with no read-back the hardware fields are ignored, never read as "clean" or "OK"
+  Io io = healthy();
+  WetModel m;
+  m.power_up();               // model: AQX, SLV set
+  io.st.aqx = io.st.slv = false;
+  io.st.valid = false;
+  CHECK(check_drain(Stream::OX, io.v(), m).code == Err::E_NOTCLEAN);   // the model still refuses
+  io.st.overspeed_trip = true;  // garbage in an unfitted bit must not refuse or permit anything
+  CHECK(check_spin_start(Station::WET, io.v(), false).ok());
 }
 
 TEST(dispense_rules) {
