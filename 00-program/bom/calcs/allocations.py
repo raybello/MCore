@@ -82,7 +82,8 @@ PROGRAM_EQUIP = {
                             "SAF-09", "SAF-10", "SAF-13", "SAF-14")},
 }
 # Priced lines bought with spares: per-cell qty (the rest = program spares). Source: the line's own note.
-PER_CELL_QTY = {"ENC-PCB": 2, "B-PCB": 2, "CXY-C02": 52, "CTS-C06": 1, "CTS-C09": 1, "CTS-C16": 1, "MFR-303": 2}
+PER_CELL_QTY = {"ENC-PCB": 2, "B-PCB": 2, "CXY-C02": 52, "CTS-C06": 1, "CTS-C09": 1, "CTS-C16": 1, "MFR-303": 2,
+                "WET-C06": 2, "WET-C09": 1, "WET-C40": 1}
 # Master-BOM lines for program equipment that no unit BOM lists (ordered qty)
 PROGRAM_LL = [("LL-22", 5, "EA rev A enable adapter for the Rev A boards (M1 prototype)", NOT_BUYER),
               ("LL-02", 2, "2 spare PBC stages beyond one cell", NOT_BUYER)]
@@ -230,6 +231,10 @@ OVERRUNS = [
     ("WIO-PAL", 140.0, 192.0,
      "owner decision Q11 on PR #66 (2026-12-14, MCORE-206): accepted for rev 1; levers for the MV study: S6 into the ELC-IOB "
      "sensor budget as ARM-WEE S5 (-$18), 6061 from offcuts (-$25), MCB-C carried by ELC-MCB as its third board (moves $32)"),
+    ("WET-BNC", 900.0, 2102.0,
+     "owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 accepted for rev 1 (design $2,102 per cell after "
+     "the PM-review LEL fix and the two-part bowl); levers for the MV study: time-pressure dispense without the 5 liquid valves (-$295, after a "
+     "+-10 % demo), share the CTS pot regulator (-$70), reed lid switch (-$50), offcut stock (-$60): about $1,610"),
     ("ARM-RCK", 90.0, 227.8,
      "owner decision Q7 on PR #68 (2026-12-15, MCORE-214): accepted for rev 1 after the PM's two levers (collars and "
      "targets to the tool budgets, 3-2-1 base fixing: $274 -> $228); levers for the MV study: yoke blanks and base plates "
@@ -249,9 +254,11 @@ CANDIDATES = [
     ("FRM-BAS", 400.0,
      "76 bent brackets ($304 ASSUMPTION) -> standard 4040 corner brackets or printed; extrusion and deck plates on "
      "real quotes (ORD-013, ORD-017) instead of the single-piece DigiKey and retail-plate prices used here"),
-    ("WET-BNC", 300.0,
-     "design to $600 instead of the $900 allocation by reusing the CTS-SPN drive, spindle, lid and lock parts "
-     "unchanged (only the bowl, chuck and wetted parts in DR-05 materials) and one valve manifold"),
+    ("WET-BNC", 475.0,
+     "owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 per cell accepted for rev 1 (design $2,102 after the "
+     "LEL fix: bowl-flow switch, base plate); levers to this study: time-pressure dispense on the per-stream pot valves "
+     "without the 5 liquid valves (-$295, accuracy demo first), share the CTS pot regulator (-$70), reed lid switch for "
+     "the coded switch (-$50), offcut stock (-$60); estimate $475"),
     ("WIO-CAS", 40.0,
      "owner decision Q11 on PR #66 (MCORE-206): +$34 accepted for rev 1, levers to this study: carrier/base 6061 from "
      "offcuts (-$25 to -$40), ESD PEEK from the WEE-PK offcut (-$12); estimate $40"),
@@ -355,7 +362,7 @@ def model() -> dict:
                     continue
                 if p is None:
                     if ln["fab_route"] == "print-ad5m" or pid in covered or (
-                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE", "WIO-CAS", "WIO-PAL", "ARM-RCK")):
+                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE", "WIO-CAS", "WIO-PAL", "ARM-RCK", "WET-BNC")):
                         unpriced.append(pid)
                         continue
                     issues.append(f"{u['id']} {pid}: unpriced and no allocation")
@@ -440,7 +447,7 @@ def main() -> None:
         for ids, usd, basis in items:
             print(f"| {uid} | {', '.join(ids)} | {usd:,.2f} | {basis} |")
     print("\nPrinted parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled parts are covered by "
-          "their own stock lines (CTS-STK, CUR-STK, ATC-STK, WEE-STK, CAS-STK/CAS-PK, PAL-STK). Spares inside unpriced lines are inside the allocations (small).")
+          "their own stock lines (CTS-STK, CUR-STK, ATC-STK, WEE-STK, CAS-STK/CAS-PK, PAL-STK, WET-STK). Spares inside unpriced lines are inside the allocations (small).")
 
     print("\n## Lines not costed here\n")
     print("| Unit | Line | Reason |")

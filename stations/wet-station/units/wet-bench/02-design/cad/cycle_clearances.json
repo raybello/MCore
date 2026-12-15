@@ -1,0 +1,582 @@
+[
+{
+"t": 0.0,
+"phase": "1"
+},
+{
+"t": 0.0169,
+"phase": "1",
+"lid/pin to fixed parts > 0.5": 3.0,
+"lid/pin to wafer > 0.5": 6.98
+},
+{
+"t": 0.0339,
+"phase": "1",
+"lid/pin to fixed parts > 0.5": 3.0,
+"lid/pin to wafer > 0.5": 16.0
+},
+{
+"t": 0.0508,
+"phase": "1",
+"lid/pin to fixed parts > 0.5": 8.19,
+"lid/pin to wafer > 0.5": 17.32
+},
+{
+"t": 0.0678,
+"phase": "1",
+"lid/pin to fixed parts > 0.5": 10.0,
+"lid/pin to wafer > 0.5": 31.54
+},
+{
+"t": 0.0847,
+"phase": "2",
+"fork/wafer to WET-BNC bodies >= 3": 41.39,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 25.17,
+"fork/wafer to cylinder, lock, switch >= 3": 41.72,
+"fork/wafer to raised lid >= 10": 27.68,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 27.68,
+"arm to other stations >= 20": 24.2,
+"arm to walls >= 30": 102.9,
+"arm joint margin >= 10 deg": 13.5
+},
+{
+"t": 0.1017,
+"phase": "2",
+"fork/wafer to WET-BNC bodies >= 3": 39.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 22.18,
+"fork/wafer to cylinder, lock, switch >= 3": 35.44,
+"fork/wafer to raised lid >= 10": 17.57,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 17.57,
+"arm to other stations >= 20": 24.6,
+"arm to walls >= 30": 99.3,
+"arm joint margin >= 10 deg": 12.1
+},
+{
+"t": 0.1186,
+"phase": "2",
+"fork/wafer to WET-BNC bodies >= 3": 37.34,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 13.85,
+"fork/wafer to cylinder, lock, switch >= 3": 33.88,
+"fork/wafer to raised lid >= 10": 16.97,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 16.97,
+"arm to other stations >= 20": 31.8,
+"arm to walls >= 30": 95.0,
+"arm joint margin >= 10 deg": 11.1
+},
+{
+"t": 0.1356,
+"phase": "2",
+"fork/wafer to WET-BNC bodies >= 3": 36.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 33.29,
+"fork/wafer to raised lid >= 10": 16.97,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 16.97,
+"arm to other stations >= 20": 43.2,
+"arm to walls >= 30": 90.6,
+"arm joint margin >= 10 deg": 10.8
+},
+{
+"t": 0.1525,
+"phase": "2",
+"fork/wafer to WET-BNC bodies >= 3": 36.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 33.29,
+"fork/wafer to raised lid >= 10": 16.97,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 16.97,
+"arm to other stations >= 20": 44.7,
+"arm to walls >= 30": 86.3,
+"arm joint margin >= 10 deg": 11.2
+},
+{
+"t": 0.1695,
+"phase": "2",
+"fork/wafer to WET-BNC bodies >= 3": 29.1,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 33.29,
+"fork/wafer to raised lid >= 10": 16.97,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 16.97,
+"arm to other stations >= 20": 51.4,
+"arm to walls >= 30": 82.0,
+"arm joint margin >= 10 deg": 12.0
+},
+{
+"t": 0.1864,
+"phase": "2",
+"fork/wafer to WET-BNC bodies >= 3": 25.79,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 33.29,
+"fork/wafer to raised lid >= 10": 16.97,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 16.97,
+"arm to other stations >= 20": 57.2,
+"arm to walls >= 30": 78.4,
+"arm joint margin >= 10 deg": 13.1
+},
+{
+"t": 0.2034,
+"phase": "2",
+"fork/wafer to WET-BNC bodies >= 3": 25.55,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 33.29,
+"fork/wafer to raised lid >= 10": 16.97,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 16.97,
+"arm to other stations >= 20": 57.4,
+"arm to walls >= 30": 74.1,
+"arm joint margin >= 10 deg": 14.7
+},
+{
+"t": 0.2203,
+"phase": "3",
+"fork/wafer to WET-BNC bodies >= 3": 25.42,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 33.9,
+"fork/wafer to raised lid >= 10": 18.16,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 23.44,
+"arm to other stations >= 20": 60.8,
+"arm to walls >= 30": 69.7,
+"arm joint margin >= 10 deg": 16.7
+},
+{
+"t": 0.2373,
+"phase": "3",
+"fork/wafer to WET-BNC bodies >= 3": 19.06,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 27.93,
+"fork/wafer to raised lid >= 10": 26.07,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 29.72,
+"arm to other stations >= 20": 53.0,
+"arm to walls >= 30": 69.7,
+"arm joint margin >= 10 deg": 17.1
+},
+{
+"t": 0.2542,
+"phase": "3",
+"fork/wafer to WET-BNC bodies >= 3": 14.33,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 20.41,
+"fork/wafer to raised lid >= 10": 33.98,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 36.63,
+"arm to other stations >= 20": 45.3,
+"arm to walls >= 30": 69.7,
+"arm joint margin >= 10 deg": 17.7
+},
+{
+"t": 0.2712,
+"phase": "3",
+"fork/wafer to WET-BNC bodies >= 3": 12.11,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 13.34,
+"fork/wafer to raised lid >= 10": 40.86,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 40.86,
+"arm to other stations >= 20": 37.9,
+"arm to walls >= 30": 69.7,
+"arm joint margin >= 10 deg": 18.4
+},
+{
+"t": 0.2881,
+"phase": "4",
+"fork/wafer to WET-BNC bodies >= 3": 8.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 9.0,
+"fork/wafer to cylinder, lock, switch >= 3": 9.7,
+"fork/wafer to raised lid >= 10": 46.0,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 31.5,
+"arm to walls >= 30": 71.9,
+"arm joint margin >= 10 deg": 17.7
+},
+{
+"t": 0.3051,
+"phase": "4",
+"fork/wafer to WET-BNC bodies >= 3": 8.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 9.0,
+"fork/wafer to cylinder, lock, switch >= 3": 9.7,
+"fork/wafer to raised lid >= 10": 46.0,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 29.3,
+"arm to walls >= 30": 75.5,
+"arm joint margin >= 10 deg": 16.2
+},
+{
+"t": 0.322,
+"phase": "4",
+"fork/wafer to WET-BNC bodies >= 3": 8.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 9.0,
+"fork/wafer to cylinder, lock, switch >= 3": 9.7,
+"fork/wafer to raised lid >= 10": 46.0,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 29.2,
+"arm to walls >= 30": 79.9,
+"arm joint margin >= 10 deg": 14.7
+},
+{
+"t": 0.339,
+"phase": "4",
+"fork/wafer to WET-BNC bodies >= 3": 8.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 9.0,
+"fork/wafer to cylinder, lock, switch >= 3": 9.7,
+"fork/wafer to raised lid >= 10": 46.0,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 23.7,
+"arm to walls >= 30": 84.3,
+"arm joint margin >= 10 deg": 13.5
+},
+{
+"t": 0.3559,
+"phase": "4",
+"fork/wafer to WET-BNC bodies >= 3": 27.4,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 27.74,
+"fork/wafer to raised lid >= 10": 26.08,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 39.5,
+"arm to walls >= 30": 84.3,
+"arm joint margin >= 10 deg": 12.0
+},
+{
+"t": 0.3729,
+"phase": "5",
+"lid/pin to fixed parts > 0.5": 10.0,
+"lid/pin to wafer > 0.5": 26.43
+},
+{
+"t": 0.3898,
+"phase": "5",
+"lid/pin to fixed parts > 0.5": 4.0,
+"lid/pin to wafer > 0.5": 16.0
+},
+{
+"t": 0.4068,
+"phase": "5",
+"lid/pin to fixed parts > 0.5": 3.0,
+"lid/pin to wafer > 0.5": 6.98
+},
+{
+"t": 0.4237,
+"phase": "6"
+},
+{
+"t": 0.4407,
+"phase": "6"
+},
+{
+"t": 0.4576,
+"phase": "6"
+},
+{
+"t": 0.4746,
+"phase": "6"
+},
+{
+"t": 0.4915,
+"phase": "6"
+},
+{
+"t": 0.5085,
+"phase": "6"
+},
+{
+"t": 0.5254,
+"phase": "6"
+},
+{
+"t": 0.5424,
+"phase": "6"
+},
+{
+"t": 0.5593,
+"phase": "6"
+},
+{
+"t": 0.5763,
+"phase": "7",
+"lid/pin to fixed parts > 0.5": 3.0,
+"lid/pin to wafer > 0.5": 6.98
+},
+{
+"t": 0.5932,
+"phase": "7",
+"lid/pin to fixed parts > 0.5": 4.0,
+"lid/pin to wafer > 0.5": 16.0
+},
+{
+"t": 0.6102,
+"phase": "7",
+"lid/pin to fixed parts > 0.5": 10.0,
+"lid/pin to wafer > 0.5": 30.6
+},
+{
+"t": 0.6271,
+"phase": "8",
+"fork/wafer to WET-BNC bodies >= 3": 27.4,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 27.74,
+"fork/wafer to raised lid >= 10": 26.08,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 39.5,
+"arm to walls >= 30": 84.3,
+"arm joint margin >= 10 deg": 12.0
+},
+{
+"t": 0.6441,
+"phase": "8",
+"fork/wafer to WET-BNC bodies >= 3": 15.81,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 16.26,
+"fork/wafer to raised lid >= 10": 38.19,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 30.0,
+"arm to walls >= 30": 84.3,
+"arm joint margin >= 10 deg": 12.8
+},
+{
+"t": 0.661,
+"phase": "8",
+"fork/wafer to WET-BNC bodies >= 3": 8.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 9.0,
+"fork/wafer to cylinder, lock, switch >= 3": 9.7,
+"fork/wafer to raised lid >= 10": 46.0,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 25.8,
+"arm to walls >= 30": 83.5,
+"arm joint margin >= 10 deg": 13.7
+},
+{
+"t": 0.678,
+"phase": "8",
+"fork/wafer to WET-BNC bodies >= 3": 8.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 9.0,
+"fork/wafer to cylinder, lock, switch >= 3": 9.7,
+"fork/wafer to raised lid >= 10": 46.0,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 29.2,
+"arm to walls >= 30": 81.4,
+"arm joint margin >= 10 deg": 14.2
+},
+{
+"t": 0.6949,
+"phase": "8",
+"fork/wafer to WET-BNC bodies >= 3": 8.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 9.0,
+"fork/wafer to cylinder, lock, switch >= 3": 9.7,
+"fork/wafer to raised lid >= 10": 46.0,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 29.2,
+"arm to walls >= 30": 78.4,
+"arm joint margin >= 10 deg": 15.1
+},
+{
+"t": 0.7119,
+"phase": "8",
+"fork/wafer to WET-BNC bodies >= 3": 8.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 9.0,
+"fork/wafer to cylinder, lock, switch >= 3": 9.7,
+"fork/wafer to raised lid >= 10": 46.0,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 29.2,
+"arm to walls >= 30": 76.3,
+"arm joint margin >= 10 deg": 15.9
+},
+{
+"t": 0.7288,
+"phase": "8",
+"fork/wafer to WET-BNC bodies >= 3": 8.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 9.0,
+"fork/wafer to cylinder, lock, switch >= 3": 9.7,
+"fork/wafer to raised lid >= 10": 46.0,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 29.4,
+"arm to walls >= 30": 74.1,
+"arm joint margin >= 10 deg": 16.7
+},
+{
+"t": 0.7458,
+"phase": "8",
+"fork/wafer to WET-BNC bodies >= 3": 8.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 9.0,
+"fork/wafer to cylinder, lock, switch >= 3": 9.7,
+"fork/wafer to raised lid >= 10": 46.0,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 31.5,
+"arm to walls >= 30": 71.9,
+"arm joint margin >= 10 deg": 17.7
+},
+{
+"t": 0.7627,
+"phase": "9",
+"fork/wafer to WET-BNC bodies >= 3": 9.36,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 10.36,
+"fork/wafer to cylinder, lock, switch >= 3": 11.15,
+"fork/wafer to raised lid >= 10": 44.64,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 41.97,
+"arm to other stations >= 20": 36.7,
+"arm to walls >= 30": 69.7,
+"arm joint margin >= 10 deg": 18.5
+},
+{
+"t": 0.7797,
+"phase": "9",
+"fork/wafer to WET-BNC bodies >= 3": 13.55,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 18.38,
+"fork/wafer to raised lid >= 10": 36.17,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 38.62,
+"arm to other stations >= 20": 42.8,
+"arm to walls >= 30": 69.7,
+"arm joint margin >= 10 deg": 17.9
+},
+{
+"t": 0.7966,
+"phase": "9",
+"fork/wafer to WET-BNC bodies >= 3": 17.9,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 26.36,
+"fork/wafer to raised lid >= 10": 27.69,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 31.1,
+"arm to other stations >= 20": 53.0,
+"arm to walls >= 30": 69.7,
+"arm joint margin >= 10 deg": 17.1
+},
+{
+"t": 0.8136,
+"phase": "9",
+"fork/wafer to WET-BNC bodies >= 3": 24.51,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 33.45,
+"fork/wafer to raised lid >= 10": 19.22,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 24.23,
+"arm to other stations >= 20": 60.8,
+"arm to walls >= 30": 69.7,
+"arm joint margin >= 10 deg": 16.7
+},
+{
+"t": 0.8305,
+"phase": "9",
+"fork/wafer to WET-BNC bodies >= 3": 25.55,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 33.29,
+"fork/wafer to raised lid >= 10": 16.97,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 16.97,
+"arm to other stations >= 20": 57.3,
+"arm to walls >= 30": 74.8,
+"arm joint margin >= 10 deg": 14.4
+},
+{
+"t": 0.8475,
+"phase": "9",
+"fork/wafer to WET-BNC bodies >= 3": 26.98,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 33.29,
+"fork/wafer to raised lid >= 10": 16.97,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 16.97,
+"arm to other stations >= 20": 54.6,
+"arm to walls >= 30": 80.5,
+"arm joint margin >= 10 deg": 12.4
+},
+{
+"t": 0.8644,
+"phase": "9",
+"fork/wafer to WET-BNC bodies >= 3": 35.42,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 33.29,
+"fork/wafer to raised lid >= 10": 16.97,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 16.97,
+"arm to other stations >= 20": 45.4,
+"arm to walls >= 30": 85.6,
+"arm joint margin >= 10 deg": 11.3
+},
+{
+"t": 0.8814,
+"phase": "9",
+"fork/wafer to WET-BNC bodies >= 3": 36.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 12.84,
+"fork/wafer to cylinder, lock, switch >= 3": 33.29,
+"fork/wafer to raised lid >= 10": 16.97,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 16.97,
+"arm to other stations >= 20": 42.1,
+"arm to walls >= 30": 91.4,
+"arm joint margin >= 10 deg": 10.8
+},
+{
+"t": 0.8983,
+"phase": "9",
+"fork/wafer to WET-BNC bodies >= 3": 39.0,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 17.08,
+"fork/wafer to cylinder, lock, switch >= 3": 34.78,
+"fork/wafer to raised lid >= 10": 16.97,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 16.97,
+"arm to other stations >= 20": 27.2,
+"arm to walls >= 30": 97.1,
+"arm joint margin >= 10 deg": 11.5
+},
+{
+"t": 0.9153,
+"phase": "9",
+"fork/wafer to WET-BNC bodies >= 3": 40.86,
+"fork/wafer to WET-EXH wall/opening, tray, plenum >= 3": 25.17,
+"fork/wafer to cylinder, lock, switch >= 3": 41.01,
+"fork/wafer to raised lid >= 10": 26.37,
+"lid/pin to fixed parts > 0.5": 8.63,
+"lid/pin to wafer > 0.5": 26.37,
+"arm to other stations >= 20": 24.2,
+"arm to walls >= 30": 102.9,
+"arm joint margin >= 10 deg": 13.5
+},
+{
+"t": 0.9322,
+"phase": "10",
+"lid/pin to fixed parts > 0.5": 10.0
+},
+{
+"t": 0.9492,
+"phase": "10",
+"lid/pin to fixed parts > 0.5": 8.04
+},
+{
+"t": 0.9661,
+"phase": "10",
+"lid/pin to fixed parts > 0.5": 3.0
+},
+{
+"t": 0.9831,
+"phase": "10",
+"lid/pin to fixed parts > 0.5": 3.0
+},
+{
+"t": 1.0,
+"phase": "10",
+"lid/pin to fixed parts > 0.5": 3.0
+}
+]
