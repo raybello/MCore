@@ -3,7 +3,7 @@ name: Cell orchestrator
 plane: MCORE-54
 kind: code
 gate: M4
-stage: requirements
+stage: design
 owner: null
 depends_on: []
 fab_routes: []

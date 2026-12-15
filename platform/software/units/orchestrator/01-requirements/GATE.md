@@ -1,9 +1,10 @@
 ---
 gate: 01-requirements
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: agent:claude-sw-orc   # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
+date: 2026-12-15       # YYYY-MM-DD
+evidence:              # repo paths or URLs proving each exit criterion
+  - platform/software/units/orchestrator/01-requirements/requirements.md  # R01-R36 with target, source and method; dependencies; ICD refs; conflicts C1-C11
 ---
 # Gate 01-requirements · SW-ORC
 
