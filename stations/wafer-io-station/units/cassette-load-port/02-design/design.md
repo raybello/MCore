@@ -147,6 +147,13 @@ carried wafer are moved along the pick and place sequences of slots 1, 3 and 5:
 
 ![Place in slot 3: entry at hover, set down, release, 90 mm retreat](img/handoff_place.gif)
 
+![Slot 3 entry frame (s = 0.09): top, iso, iso-left and front views](img/handoff_entry_views.png)
+
+*Slot 3 entry frame (s = 0.09).* In the iso view of the GIF the near post (Fc (−44, 40), bench (158, 67)) overlaps
+the incoming wafer in projection only. The top view shows both posts on the stop side, behind the tine tips. The
+exact distance at this frame is 2.00 mm (to the slot's own buttons, 2 mm below the wafer). Along the whole entry the
+wafer stays ≥ 2.0 mm from every part until it stops 1.04 mm above the stop-pin tops.
+
 ## 6. Mapping, presence and interlocks (R03, R11)
 
 * **Slot list:** SW-ORC gets the slot list from `POST /runs {cassette_slots: [...]}` (ICD-06 §6.5). It keeps the
