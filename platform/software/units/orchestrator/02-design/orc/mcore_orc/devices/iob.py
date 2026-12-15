@@ -59,7 +59,7 @@ class IobDriver:
         while not fut.done():
             if self.clock.now() - t0 > timeout:
                 raise DeviceTimeout(self.name, f"run {path} not answered in {timeout} s")
-            await self.clock.sleep(0.1)
+            await self.clock.sleep(0.05)
         return self.t.value_of(fut.result())
 
     async def ping(self) -> Any:

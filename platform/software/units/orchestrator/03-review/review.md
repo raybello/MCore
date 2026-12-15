@@ -4,8 +4,8 @@
 |---|---|
 | Plane | [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/) (SW-ORC) |
 | Design commit | the head of branch `MCORE-54-sw-orc-orchestrator` (see the PR) |
-| Reviewer | Project Manager under owner delegation (pending) |
-| Date | pending |
+| Reviewer | Project Manager under owner delegation (review round 1 on PR #75, 2026-12-15); sign-off pending |
+| Date | 2026-12-15 (round 1) |
 | Agent pre-review | agent:claude-sw-orc, 2026-12-15 (A1–A10 below); not an approval |
 
 What to review: `02-design/design.md` (§2 industry design language and PackML mapping, §7 interlocks and read-back,
@@ -31,3 +31,23 @@ gantt.png` runs one simulated wafer; `mcore-orc serve --sim` starts the API on :
 | A10 | (agent pre-review) ICD-06 §6.7 is superseded by design §10; ICD-03/02/01 values differ from the later unit designs (C1–C6, C9) | M | PGM-REQ catch-up PR (intake) | |
 
 Agent pre-review by agent:claude-sw-orc on 2026-12-15.
+
+## PM decisions, review round 1 (2026-12-15)
+
+| # | Decision | Applied in |
+|---|---|---|
+| Q1 | Accepted: transits through park, stored as reviewable data, re-checked on load; ARM-INT teaches the end points in 04-build | design §8.5, §16 |
+| Q2 | Accepted: USB-C Ethernet adapter on the cell PC (fixed link-local address), program BOM ~$20, no order; TLS with a pinned self-signed cell certificate in 04-build | PGM-BOM intake [MCORE-231](https://plane.raybello.com/voltpak/browse/MCORE-231/) (the master BOM is generated from unit BOMs, so not added here) |
+| Q3 | Accepted: no OPC UA endpoint in rev 1, OPC UA names kept | design §2.2 |
+| Q4 | Accepted: FW-MOT adds M130/M131 | [MCORE-230](https://plane.raybello.com/voltpak/browse/MCORE-230/) |
+| Q5 | Accepted: ARM-WEE exports the fork in the flange frame; `cts-lid-arm-int-neck` stays only until then, logged on every run | design §8.6 F3 |
+| Q6 | Accepted: no override of amber or red in any mode; re-teach or change the rule by ADR | design §8.3 |
+| Q7–Q10 | Accepted as recommended (400 kPa until ICD-07 states it; `Cell.real()` and SF-11 wiring in 04-build; keep M4) | design §16 |
+| F1 | Accepted as a real ARM-RCK defect; a separate ARM-RCK task moves the fork cradle; default config keeps refusing, the named exclusion is for simulation only | [MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/); benchmark adds the F1 contact on exact geometry |
+| Q11 / F5 / F7 | **Change required (holds the gate):** FW-IO stays at 20 s; WET staging poses outside the shutter band, 100 mm/s through the opening, close outside the band before the move to park, window timed open command → closed read-back, target ≤ 12 s, never in the band past 15 s (guard + retract), test for a slow hand-off | design §7, §8.6, §11 R11; `actions._wet_handoff`; `tests/test_wet_window.py` |
+
+| # | Finding (round 1) | Severity | Resolution | Commit |
+|---|---|---|---|---|
+| R1-1 | Pre-entry pose on the WET entry line at Z_s + 25 outside the band (PM item 1) is not reachable: one IK branch, link4 within 20 mm of the PRS-MFR column from ≈ 158 mm out, contact from ≈ 168 mm; the band needs ≈ 174 mm. Every pose 175–200 mm out at headings ±40° and +0…60 mm hits the PRS | H | staging pose = last sample of the planned transit with arm, fork and wafer ≥ 10 mm outside the band, reached with the shutter closed; same rule, off the line | |
+| R1-2 | Window target 12 s: measured 12.40–12.42 s (max 12.42 s) in TV-1; the in-band motion at the ICD-03 corridor speeds and the simulator's 60°/s joint-speed assumption (UNVERIFIED) is ≈ 11.3 s + 2 × 0.5 s shutter strokes | M | within the 15 s guard and 7.5 s inside the 20 s auto-close; levers: measured joint speeds (ARM-INT 05), ARM-WEE fork geometry (shorter in-band transit) | |
+| R1-3 | Benchmark had no arm, fork or wafer body | M | F1 case added (link6 hull, changer cylinder vs the slot-5 cradle STEP, BRepExtrema vs fcl) | |

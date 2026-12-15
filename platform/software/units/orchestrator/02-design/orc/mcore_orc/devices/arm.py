@@ -104,6 +104,16 @@ class ArmDriver:
         return ArmState(K.deg(q), [round(float(v), 3) for v in K.to_bench(p)], self.b.tool, parked, self.mode,
                         self.speed_class, self.b.moving(), self.b.fault, self.held)
 
+    def estimate_s(self, path_deg: list[list[float]], speed_class: str, q_start: list[float] | None = None) -> float:
+        """Duration of a joint path with the simulator's timing law (TCP length / speed, joint angle / joint speed)."""
+        tm = K.tool_model(self.b.tool)
+        pts = [K.rad(q_start if q_start is not None else self.state().q_deg)] + [K.rad(q) for q in path_deg]
+        t = 0.0
+        for a, b in itertools.pairwise(pts):
+            la = float(np.linalg.norm(K.tcp(b, tm)[0] - K.tcp(a, tm)[0])) * 1000.0
+            t += max(la / SPEED_MM_S[speed_class], float(np.max(np.abs(b - a))) / K.D2R / JOINT_SPEED_DEG_S, 1e-3)
+        return t
+
     def set_tool(self, name: str | None) -> None:
         self.b.tool = name
 

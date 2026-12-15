@@ -197,6 +197,17 @@ def runs() -> None:
              f"{out['virtual_s'] / 60:.0f} min simulated (steps solid, station processes light)")
         gantt(d, out["run_id"], IMG / name, t)
         print("wrote", name)
+        import json
+        from mcore_orc.record import Recorder
+        rec = Recorder(d)
+        for st in rec.steps(out["run_id"]):
+            if st["action"] == "transfer" and st["status"] == "done":
+                r = json.loads(st["result_json"])
+                for kind in ("pick", "place"):
+                    if r.get(kind, {}).get("station") == "WET-BNC":
+                        print(f"WET window {recipe} {slots} {st['step_id']} {kind}: {r[kind]['shutter_window_s']} s "
+                              f"(planned in-band motion {r[kind].get('band_plan_s')} s)")
+        rec.close()
 
 
 if __name__ == "__main__":

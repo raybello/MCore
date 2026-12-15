@@ -215,6 +215,24 @@ class Twin:
             m[:3, 3] = piv - R @ piv
         return m
 
+    def band_box(self) -> tuple[np.ndarray, np.ndarray]:
+        """The WET shutter band grown by the clearance (config `shutter_band`), bench mm."""
+        b = self.cfg["shutter_band"]
+        c = b["clearance"]
+        body = next(sb for sb in self.static if sb.articulation == "WET-EXH.shutter")
+        lo = np.array([b["x"][0] - c, body.verts[:, 1].min() - c, body.verts[:, 2].min() - c])
+        hi = np.array([b["x"][1] + c, body.verts[:, 1].max() + c, body.verts[:, 2].max() + c])
+        return lo, hi
+
+    def in_band(self, q_deg, tool: str | None, wafer: bool) -> bool:
+        """True if any part of the arm, tool or wafer lies within the shutter band (+ clearance)."""
+        lo, hi = self.band_box()
+        for body, m in self.placed_moving(q_deg, tool, wafer):
+            w = body.local_verts @ m[:3, :3].T + m[:3, 3]
+            if np.any(np.all((w >= lo) & (w <= hi), axis=1)):
+                return True
+        return False
+
     def sync_tools(self, tool_locations: dict[str, str]) -> None:
         """Show each parked tool's CAD only where the cell model has it (fork on the flange -> no ARM-WEE in the
         rack; dock EMPTY -> no PRS-T1S)."""

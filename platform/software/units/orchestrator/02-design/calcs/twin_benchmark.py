@@ -86,6 +86,101 @@ def moved(shapes, m):
     return [R.move_shape(s, m) for s in shapes]
 
 
+def mesh_solid(v, f):
+    """A closed triangle mesh as an OCP solid (polygon faces, sewn), for BRepExtrema against the twin's own bodies."""
+    from OCP.BRepBuilderAPI import (BRepBuilderAPI_MakeFace, BRepBuilderAPI_MakePolygon, BRepBuilderAPI_MakeSolid,
+                                    BRepBuilderAPI_Sewing)
+    from OCP.gp import gp_Pnt
+    from OCP.TopAbs import TopAbs_SHELL
+    from OCP.TopExp import TopExp_Explorer
+    from OCP.TopoDS import TopoDS
+
+    sew = BRepBuilderAPI_Sewing(1e-6)
+    for a, b, c in f:
+        poly = BRepBuilderAPI_MakePolygon(gp_Pnt(*v[a]), gp_Pnt(*v[b]), gp_Pnt(*v[c]), True)
+        sew.Add(BRepBuilderAPI_MakeFace(poly.Wire(), True).Face())
+    sew.Perform()
+    exp = TopExp_Explorer(sew.SewedShape(), TopAbs_SHELL)
+    return BRepBuilderAPI_MakeSolid(TopoDS.Shell_s(exp.Current())).Solid()
+
+
+def common_volume(a_shapes, b_shapes):
+    from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
+    vol = 0.0
+    for a in a_shapes:
+        for b in b_shapes:
+            g = GProp_GProps()
+            BRepGProp.VolumeProperties_s(BRepAlgoAPI_Common(a, b).Shape(), g)
+            vol += abs(g.Mass())
+    return vol
+
+
+def f1_case():
+    """Finding F1 on exact geometry: the ARM-RCK slot-5 fork cradle (STEP, placed as in placements.yaml) against the
+    twin's link6 body (convex hull of the ARM-INT link6 points grown by the voxel radius) and the changer cylinder
+    (Ø60 × 35 on the flange) at the worst CTS and WET hand-off poses of the strict (real-cell) twin."""
+    import trimesh
+
+    from mcore_orc import kinematics as K
+    from mcore_orc import poses as P
+    from mcore_orc.twin.validator import Twin, _hull
+    from mcore_orc.twin.geometry import transform
+
+    tw = Twin()
+    tw.sync_tools({"fork": "FLANGE", "scribe": "RCK:1", "probe": "RCK:2", "dispense": "RCK:3", "nozzle": "RCK:4"})
+    rck = ROOT / "stations/arm-station/units/tool-rack/02-design/cad/export/ARM-RCK.step"
+    place = transform((0, 0, 186.18))
+    cradle = [R.move_shape(p.shape, place) for p in R.read_step(rck) if " s5" in p.name]
+    cradle_mesh = [(R.apply(place, v), f) for p in R.read_step(rck) if " s5" in p.name
+                   for v, f in [R.tessellate(p.shape)]]
+    mc, dc = bvh(cradle_mesh)
+    P6 = K.link_points()["link6"]
+    grow = float(P6[:, 3].max()) * 1000.0
+    hv, hf = _hull(P6[:, :3] * 1000.0)
+    c0 = hv.mean(0)
+    dd = hv - c0
+    hv = hv + dd / np.maximum(np.linalg.norm(dd, axis=1, keepdims=True), 1e-9) * grow
+    cyl = trimesh.creation.cylinder(radius=30.0 / math.cos(math.pi / 24), height=35.0, sections=24)
+    cyl.apply_translation([0, 0, 17.5])
+    rows = []
+    for st, lid in (("CTS-SPN", "CTS-SPN.lid"), ("WET-BNC", "WET-BNC.lid")):
+        tw.set_articulation(lid, 1.0)
+        best = None
+        for seg in P.wafer_path(st, "place").segments:
+            for q in seg.q:
+                for body, m in tw.placed_moving(q, "fork", seg.wafer):
+                    if body.name not in ("link6", "tool-fork"):
+                        continue
+                    o = fcl.CollisionObject(body.geom, fcl.Transform(m[:3, :3], m[:3, 3]))
+                    d = fcl.distance(o, fcl.CollisionObject(mc, fcl.Transform()), fcl.DistanceRequest(),
+                                     fcl.DistanceResult())
+                    if best is None or d < best[0]:
+                        best = (d, q, body.name, m)
+        tw.set_articulation(lid, 0.0)
+        d_mesh, q, name, m = best
+        for bname, (v, f) in (("link6 hull", (hv, hf)),
+                              ("changer Ø60", (np.asarray(cyl.vertices), np.asarray(cyl.faces)))):
+            if bname.startswith("link6"):
+                fr = K.fk_frames(K.rad(q))[6].copy()
+                fr[:3, 3] = fr[:3, 3] * 1000.0 + np.array([0, 0, K.DECK_TOP_Z * 1000.0])
+                mm = fr
+            else:
+                mm = np.eye(4)
+                fl = K.flange(K.rad(q))
+                mm[:3, :3] = fl[:3, :3]
+                mm[:3, 3] = fl[:3, 3] * 1000.0 + np.array([0, 0, K.DECK_TOP_Z * 1000.0])
+            w = R.apply(mm, v)
+            solid = mesh_solid(w, f)
+            ref, tr = brep_dist([solid], cradle)
+            mb, _ = bvh([(w, f)])
+            d, tf = fcl_dist(mb, mc)
+            vol = common_volume([solid], cradle) if ref < 1e-6 else 0.0
+            rows.append((st, bname, [round(x, 1) for x in q], ref, d, d - dc, vol, tr, tf))
+    return rows
+
+
 def main() -> int:
     rows = []
 
@@ -138,11 +233,28 @@ def main() -> int:
         tf_all.append(tf)
         lines.append(f"| {label} | {name} | {'' if pub is None else f'{pub:.1f}'} | {ref:.3f} | {d:.3f} | {dc:.3f} | "
                      f"{'yes' if ok else 'NO'} | {abs(d - ref):.3f} | {tr * 1e3:.1f} | {tf * 1e3:.3f} |")
+    f1 = f1_case()
+    lines += ["", "## Moving bodies: finding F1 on exact geometry", "",
+              "The ARM-RCK slot-5 fork cradle parts (ARM-RCK STEP export, placed as in placements.yaml) against the "
+              "twin's own moving bodies, built as solids from the same points (link6: convex hull of the ARM-INT "
+              "collision points grown by the voxel radius; changer: the Ø60 × 35 cylinder on the flange), at the pose "
+              "of the CTS-SPN and WET-BNC place paths where the strict (real-cell) twin finds the cradle closest. "
+              "BRepExtrema on the solids vs python-fcl on the meshes; where they touch, the common volume "
+              "(BRepAlgoAPI_Common) shows the penetration.", "",
+              "| Path | Body | Joint pose (deg) | d_ref mm (BRepExtrema) | d_fcl mm | d_cons mm | overlap mm³ | "
+              "BRepExtrema ms | fcl ms |", "|---|---|---|---|---|---|---|---|---|"]
+    for st, bname, q, ref, d, dc, vol, tr, tf in f1:
+        lines.append(f"| {st} place | {bname} | {q} | {ref:.3f} | {d:.3f} | {dc:.3f} | {vol:.1f} | {tr * 1e3:.1f} | "
+                     f"{tf * 1e3:.3f} |")
     lines += ["", "## Result", "",
               f"* Pairs: {len(rows)}. Conservative (d_cons ≤ d_ref) in every case: **{'yes' if cons_ok else 'NO'}**.",
               f"* Accuracy below 50 mm: max |d_fcl − d_ref| = **{max(errs):.3f} mm** (rule SW-ORC-R28: within 2 mm).",
               f"* Speed: BRepExtrema median {np.median(tr_all) * 1e3:.1f} ms per pair, python-fcl median "
               f"{np.median(tf_all) * 1e3:.3f} ms: **{np.median(tr_all) / np.median(tf_all):.0f}×** faster.",
+              f"* Moving bodies (F1): BRepExtrema and python-fcl agree to "
+              f"{max(abs(r[3] - r[4]) for r in f1):.3f} mm on the twin's own link6 and changer bodies; the changer "
+              f"intersects the slot-5 cradle at the worst CTS pose ({max(r[6] for r in f1):.1f} mm³ common volume) "
+              f"and the link6 body touches it at the worst WET pose: F1 holds on exact geometry, not only on meshes.",
               "* The published closed-lid gaps of the CTS-SPN (2.0 mm) and WET-BNC (4.0 mm) full-cycle checks are "
               "reproduced by d_ref and by the twin within the tessellation deviation.",
               "* trimesh alone has no mesh-to-mesh distance (only point-to-mesh queries, and its collision manager wraps "

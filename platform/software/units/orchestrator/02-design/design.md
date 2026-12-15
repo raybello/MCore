@@ -12,10 +12,10 @@ path: only the device transports and the clock differ.
 
 **Key numbers (simulation, this commit):** the full TV-1 flow for one wafer (39 steps: coat, soft bake, scribe with
 per-tile read-back, WET etch/strip, inspect, dispense, 8 parts placed, cure with the clean step, probe test, 8 tool
-changes) runs to **Complete in 61.7 simulated minutes** (≈ 2.5 min wall time) with every hand-off, tool change and
+changes) runs to **Complete in 61.1 simulated minutes** (≈ 2.5 min wall time) with every hand-off, tool change and
 transit checked on the twin and every interlock read back; the e2e-smoke flow (WIO → PAL → CTS → CUR → PAL → PRS →
-WET → back) in 19 min. Twin vs BRepExtrema: conservative in 17/17 pairs, ≤ 0.37 mm, ~60× faster. Two wafers through TV-1
-complete in 102 simulated minutes, with the soft bake of W02 before the cure of W01 (R10). Findings F1–F8 from the twin (§8.6).
+WET → back) in 18.4 min. WET shutter window max 12.42 s (shutter open only outside-band to outside-band). Twin vs BRepExtrema: conservative in 17/17 pairs, ≤ 0.37 mm, ~60× faster. Two wafers through TV-1
+complete in 101.2 simulated minutes, with the soft bake of W02 before the cure of W01 (R10). Findings F1–F8 from the twin (§8.6).
 
 ![PackML state model of the cell unit](img/packml_state_model.png)
 
@@ -292,10 +292,28 @@ to the hardware barriers; none of them is a barrier, and no API, mode or script 
 | `not_maintenance`, `di_checked`, `flat_aligned` | mode, run flags, model | chemistry in development mode; no DI check this run; PRS fine step without a wafer straight from WIO-PAL | R23, R13 |
 
 **Sequences that the engine owns:**
-* **WET hand-off (R11):** FFU high → shutter open (deferred until `shutter_open`) → `wet_ready` → hand-off → **back
-  to park with the shutter still open** → shutter closed → FFU normal; elapsed time recorded and alarmed > 20 s. The
-  arm goes to park before the shutter closes because at the end of the WET-BNC 143 mm exit the wafer edge is still in
-  the shutter plane (x 285–304; finding F5). Measured in simulation: 30.7–34.2 s (alarmed, finding F7, Q11).
+* **WET hand-off (R11; PM review round 1, Q11, F5, F7):** the shutter is open only while it must be. FW-IO keeps its
+  20 s auto-close.
+  1. The free transit to the WET entry pose is planned whole and split at the **shutter band** (x 285–304 grown by
+     10 mm, and the closed shutter's y/z extent + 10 mm; `config/twin.yaml shutter_band`): the arm stops at the last
+     sample where arm, fork and wafer are all outside it (**staging pose**); the stretch up to it is re-checked with the
+     shutter closed.
+  2. Only then: FFU high, shutter open (deferred until `shutter_open`), `wet_ready`.
+  3. The rest of the transit, the WET-BNC path (straight entry and exit through the opening at 100 mm/s, the
+     designed corridor and final speeds inside), and the exit along the transit toward park up to the first sample
+     after which arm, fork and wafer stay outside the band (**exit staging pose**); the exit leg is planned before the
+     shutter opens.
+  4. Shutter close at the exit staging pose, `shutter_closed` read back, FFU normal, then on to park.
+  5. The **window** (shutter-open command → closed read-back) is recorded per hand-off (`shutter_window_s`, event
+     `wet_window`). A **15 s guard**: before every in-band move (and before a retry such as a vacuum retry) the engine
+     checks elapsed + the planned time to finish; if that passes 15 s it retracts along the executed path to the
+     staging pose, closes the shutter and refuses the step (`ORC_WET_WINDOW`). An auto-close during a hand-off would
+     raise `ORC_SHUTTER_AUTOCLOSED` (never seen in simulation).
+  A pre-entry pose **on the entry line** at Z_s + 25 outside the band is not reachable: with the ARM-INT fork
+  allocation the IK along that line has one branch, and from ≈ 158 mm out link4 comes within 20 mm of the PRS-MFR
+  bridge column (contact from ≈ 168 mm; the band needs ≈ 174 mm); every pose 175–200 mm out at headings ±40° and
+  0–60 mm higher hits the PRS (twin). The staging pose on the planned transit meets the same rule (outside the band
+  with the shutter closed) off the line. Measured in simulation: 12.40 s (place) and 12.42 s (pick) for every WET hand-off of e2e-smoke and TV-1 with 1 and 2 wafers (max 12.42 s; planned in-band motion 11.3 s + 2 × 0.5 s shutter strokes): 0.4 s over the 12 s target, 2.6 s under the 15 s guard, 7.6 s inside the 20 s auto-close.
 * **Daily proof test (R11):** fan off 10 s, `airflow` and `wet_permit` must drop, fan on, 31 s for the hardware
   on-delay; refused run start if it fails.
 * **Docking (R08, R19):** rack: latched descent, last 2 mm at 2 mm/s, OPEN only with PRESENT; dock: side slide-in
@@ -344,7 +362,9 @@ every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1° per joi
 
 `calcs/twin_benchmark.out.md` (17 pairs on the committed CTS-SPN, WET-BNC, CUR-HOT and WIO-CAS CAD, incl. the
 closed-lid gaps the CTS-SPN (2.0 mm) and WET-BNC (4.0 mm) checks published): **conservative in 17/17, max
-|d_fcl − d_BRep| 0.37 mm below 50 mm, ~60× faster.** One full pose (6 links + tool + wafer vs the cell, near a station) takes
+|d_fcl − d_BRep| 0.37 mm below 50 mm, ~60× faster.** Moving bodies (PM round 1): the twin's link6 hull and changer cylinder, built as
+solids from the same points, against the ARM-RCK slot-5 cradle STEP at the worst CTS and WET poses: BRepExtrema and
+fcl agree to 0.000 mm and show the F1 contact on exact geometry (3.5 mm³ common volume at the CTS pose). One full pose (6 links + tool + wafer vs the cell, near a station) takes
 10 ms on the development workstation and a 156 mm hand-off path (67 samples) 0.69 s, so a 500 mm path ≈ 2.2 s
 (R28: ≤ 50 ms and ≤ 5 s on the N100 class); the planner's yes/no test 1–5 ms.
 
@@ -360,13 +380,13 @@ re-checked on load, the software equivalent of taught via points; a changed plac
 ### 8.6 Findings from the twin (intakes filed)
 | # | Finding | Owner | Effect here |
 |---|---|---|---|
-| F1 | The ARM-RCK slot-5 fork cradle at (440, 580) lies under the wrist on the CTS and WET hand-off paths (link6 / changer in contact, red); ARM-RCK Q2b (fork cradle position) is open | ARM-RCK, ARM-INT | default config refuses CTS and WET hand-offs; simulation runs with the named exclusion `rck-slot5-fork-cradle` (logged on every run) |
+| F1 | The ARM-RCK slot-5 fork cradle at (440, 580) lies under the wrist on the CTS and WET hand-off paths (link6 / changer in contact, red); ARM-RCK Q2b (fork cradle position) is open. **On exact geometry** (`calcs/twin_benchmark.out.md`, moving bodies): the twin's changer cylinder intersects the slot-5 cradle STEP at the worst CTS pose (BRepExtrema 0.000 mm, 3.5 mm³ common volume) and its link6 body touches it at the worst WET pose; fcl and BRepExtrema agree to 0.000 mm | ARM-RCK, ARM-INT | **Accepted by the PM as an ARM-RCK defect** (separate ARM-RCK task moves the cradle); default config refuses CTS and WET hand-offs; simulation runs with the named exclusion `rck-slot5-fork-cradle` (logged on every run) |
 | F2 | WIO-CAS pick: with the wafer on the paddle the 90 mm exit leaves the wafer under the carrier top plate (−0.8 mm); 125 mm clears it | WIO-CAS, ARM-WEE | SW-ORC exits 125 mm on picks (place keeps 90 mm) |
 | F3 | The ARM-INT fork-neck allocation passes 7.4 mm under the raised CTS lid (rule 10); CTS-SPN measured 12.0 mm with the ARM-WEE fork STEP | ARM-WEE / ARM-INT (fork model for the twin) | simulation allowance `cts-lid-arm-int-neck` (7.0 mm, lid only) until the twin carries the ARM-WEE fork geometry (Q5) |
 | F4 | The CTS hand-off needs a horizontal entry under the raised lid (140 mm at Z_s + A); a vertical descent to the approach point hits the lid | CTS-SPN, ARM-INT | entry/exit added to the CTS path |
-| F5 | At the end of the WET-BNC 143 mm exit the wafer edge is in the shutter plane (x 285–304): the shutter must not close until the arm has moved on | WET-BNC, WET-EXH | arm to park, then shutter close (§7) |
+| F5 | At the end of the WET-BNC 143 mm exit the wafer edge is in the shutter plane (x 285–304): the shutter must not close until the arm has moved on; a straight extension of the exit cannot reach outside the band (link4 meets the PRS-MFR column) | WET-BNC, WET-EXH | the arm follows the exit transit until arm, fork and wafer are ≥ 10 mm outside the band, then the shutter closes (§7) |
 | F6 | PRS dock: with the 5° wedge, changer yaw −140° gives 14.7° joint margin along the side slide-in (ARM-ATC: ≥ 14.5°); other yaws fall below 10° | ARM-INT (teach) | dock pose uses yaw −140° |
-| F7 | WET shutter timing: FW-IO closes the shutter by itself 20 s after it opens (FW-IO design §3), but the WET-BNC hand-off at the ICD-03 corridor speed (20 mm/s for the 143 mm entry and exit alone: 14.3 s) plus the move back to park takes longer: measured 43 s in the first simulation. The shutter would close onto the paddle | WET-BNC, WET-EXH, FW-IO, ARM-INT | Q11: entry and exit through the opening at 100 mm/s ("opening" speed class), the 20 s budget timed from FFU high; measured 30.7–34.2 s in the TV-1 simulation (still > 20 s: the transit to the entry and the return to park are inside the window) |
+| F7 | WET shutter timing: FW-IO closes the shutter by itself 20 s after it opens, but the first sequence kept it open from before the transit to the WET entry until after the return to park: 30.7–34.2 s in the TV-1 simulation; the shutter would have closed onto the paddle | WET-BNC, WET-EXH, FW-IO, ARM-INT | **Resolved in the engine (PM round 1):** staging poses outside the band, shutter open only for the in-band part, 100 mm/s through the opening, 15 s guard with retract; window 12.40 s (place) and 12.42 s (pick) for every WET hand-off of e2e-smoke and TV-1 with 1 and 2 wafers (max 12.42 s; planned in-band motion 11.3 s + 2 × 0.5 s shutter strokes): 0.4 s over the 12 s target, 2.6 s under the 15 s guard, 7.6 s inside the 20 s auto-close (target 12 s, FW-IO 20 s unchanged) |
 | F8 | Generic pick paths ended at the approach point above the seat; the CUR lid then closes with the wafer under it. Every pick now leaves the station horizontally at Z_s + A before the station closes | ARM-INT (teach) | pick paths retreat out of the station |
 
 ## 9. Recovery and the run record (R04, R05)
@@ -450,11 +470,11 @@ the same endpoints on a simulated cell (`mcore-orc serve --sim`), clock speed fr
 | SW-ORC-R04 | Hold/Unhold, Abort to a safe state, resume from the last completed step | §9.1; `test_engine.py` |
 | SW-ORC-R05 | SQLite + PNG run record with recipe hash, set points, measurements, images, events | §9.2; `test_e2e.py` |
 | SW-ORC-R06 | REST + WebSocket (FastAPI), OpenAPI at `/api/v1/openapi.json` | §10; `test_api.py` |
-| SW-ORC-R07 | ruff + pytest + coverage ≥ 80 % in `code-units`; e2e-smoke and the full TV-1 flow run in simulation in CI | §12; 47 tests pass, line coverage 92.0 % (CI gate 80 %), TV-1 and e2e-smoke complete in simulation |
+| SW-ORC-R07 | ruff + pytest + coverage ≥ 80 % in `code-units`; e2e-smoke and the full TV-1 flow run in simulation in CI | §12; 49 tests pass, line coverage 92.0 % (CI gate 80 %), TV-1 and e2e-smoke complete in simulation |
 | SW-ORC-R08 | dock rules incl. side slide-in, OPEN on SEATED, 1 s NOT SEATED abort, rails, WP check, EMPTY + no ID for wafer hand-off | §7; `test_twin.py::test_dock_path_margin`, `test_e2e.py::test_tv1_full_run_one_wafer` |
 | SW-ORC-R09 | per tile: coarse move, `M122` read-back, (target − actual) added to every board-A XY of the tile | `actions.Scribe`; TV-1 e2e asserts offsets |
 | SW-ORC-R10 | soft bake N+1 before cure N (scheduler + check); air S2 check for CUR moves; set point = recipe + offset | §6.2, §7; `test_recipes.py` |
-| SW-ORC-R11 | WET hand-off sequence ≤ 20 s (measured, alarmed), dispense interlock, daily proof test | §7; `test_interlocks.py::test_wet_ready_and_fan_proof`, `test_e2e.py` |
+| SW-ORC-R11 | WET hand-off: shutter open only between the staging poses outside the band, window 12.40 s (place) and 12.42 s (pick) for every WET hand-off of e2e-smoke and TV-1 with 1 and 2 wafers (max 12.42 s; planned in-band motion 11.3 s + 2 × 0.5 s shutter strokes): 0.4 s over the 12 s target, 2.6 s under the 15 s guard, 7.6 s inside the 20 s auto-close ≤ 20 s (15 s guard with retract, target 12 s), dispense interlock, daily proof test | §7; `test_interlocks.py::test_wet_ready_and_fan_proof`, `test_wet_window.py` (window, band, forced slow hand-off retracts before the auto-close), `test_e2e.py` |
 | SW-ORC-R12 | re-prealign after the bake (flow), no PRS fine step > 1000 rpm (`coater_slow`) | §6.2, §7; `test_interlocks.py` |
 | SW-ORC-R13 | first pick → WIO-PAL (plan refuses otherwise); flat-critical PRS steps need a wafer straight from WIO-PAL; `pick(offset)` | §6.2; `test_engine.py::test_dry_run…`, `test_recipes.py` |
 | SW-ORC-R14 | `cur_lid_closed` before every WIO move; the WIO prep closes the lid | §7; `test_interlocks.py` |
@@ -487,8 +507,9 @@ and `--cov-fail-under=80` on every PR (as for FW-IO and SW-VIS). The FW-IO simul
 sources by its own `build_host()` on the CI runner (g++), exactly as the FW-IO tests do. Suites: unit
 (`test_packml`, `test_model`, `test_sequences`, `test_recipes`, `test_devices`), simulator integration
 (`test_interlocks`, `test_engine`), twin (`test_twin`), API (`test_api`, FastAPI TestClient incl. WebSockets), and
-end to end (`test_e2e`: e2e-smoke and the full TV-1 flow for one wafer on the simulators).
-Result at this commit (local, Python 3.12): **47 passed, line coverage 92.0 %**, ruff clean, 5 min 10 s including
+end to end (`test_e2e`: e2e-smoke and the full TV-1 flow for one wafer on the simulators), and the WET shutter window
+(`test_wet_window`: window and band on a WET pick, and a forced slow hand-off that retracts before the 20 s auto-close).
+Result at this commit (local, Python 3.12): **49 passed, line coverage 92.0 %**, ruff clean, 5 min 40 s including
 the e2e-smoke and the full TV-1 runs (free-transit legs loaded from `twin/data/transits.json`; without it the planner
 re-plans them, ≈ 10–15 min once).
 
@@ -517,21 +538,21 @@ Carvera-milled parts. The USB-C link option of Q2 may add a ≈ $20 adapter to t
 * PRS units (PRS-MFR, CXY, FST, CHK, OPT, DCK, T1S): write `cad/export/<UNIT>.glb` per ADR-0018 so the twin's STEP
   cache can go (Q7).
 
-## 16. Questions (for the Project Manager)
+## 16. Questions and PM decisions
 
-| # | Question | Recommendation |
-|---|---|---|
-| Q1 | Free transits between stations were never planned by a unit; the twin plans them through the park pose (RRT, stored and re-checked). Accept this, or ask ARM-INT to teach a fixed via-point set? | Accept for rev 1: the stored legs are reviewable data, re-checked on every load; ARM-INT teaches the end points in 04-build and the planner keeps the transits valid when a placement changes |
-| Q2 | USB-C link: an N100 PC is a USB host only. USB4/Thunderbolt networking needs it on both ends; else a USB-C Ethernet adapter (~$20) on the cell PC as a dedicated wired link. TLS on the LAN? | USB-C Ethernet adapter on the cell PC (works with any laptop), fixed link-local 169.254.42.1; TLS with a self-signed cell certificate pinned by the app in 04-build |
-| Q3 | Offer an OPC UA endpoint in rev 1? | No (§2.2); keep the OPC UA names so an `asyncua` gateway can follow without engine changes |
-| Q4 | MCB-C prealign call: WIO-PAL Q9 names `align/run`, `align/state` (JSON-style paths) on a G-code board | FW-MOT adds `M130` (scan, report `R DX DY FLAT`) / `M131` (state); SW-ORC already speaks it |
-| Q5 | The twin's fork is the ARM-INT allocation (finding F3) | ARM-WEE exports the fork in the flange frame (`ARM-WEE_flange.glb`); the twin loads it and the `cts-lid-arm-int-neck` allowance is removed |
-| Q6 | Amber (below rule, no contact) refuses the move in every mode. Allow an engineer override in Maintenance? | No: an amber move is re-taught or the rule changed by ADR; Maintenance keeps the same refusals |
-| Q7 | The PRS units have no GLB export yet; the twin uses a committed tessellation cache (0.58 MB) | PRS units write `cad/export/*.glb` at their next design change (ADR-0018); the cache stays until then, checked by hash |
-| Q8 | S2 "air low" threshold for keeping the arm out of CUR (ICD-07 gives the 5 bar supply, no threshold) | 400 kPa (4.0 bar) until FRM-BAS/ICD-07 states the S2 switching point |
-| Q9 | Real-cell device factory (`Cell.real()`: serial ports by udev role, vendor SDKs) and the SF-11 door-request wiring are 04-build work | Accept: they are the build-stage tasks, the drivers and checks are done |
-| Q10 | units.yaml gives SW-ORC gate M4; the dispatch said M3 (C10) | Keep M4; the M3 interlock matrix (SAF-HAZ-R03) can already run on the simulator |
-| Q11 | WET hand-off ≤ 20 s vs the FW-IO 20 s shutter auto-close (F7). With the shutter opened before the transit to the 143 mm entry point (the wafer is in the shutter band there) and closed after the return to park, the simulated hand-off takes ≈ 33 s even at 100 mm/s through the opening | (a) ARM-INT teaches a **pre-entry pose outside the shutter band** (wafer edge x ≥ 307) reached by a non-straight approach: the straight extension of the WET-BNC line beyond ≈ 158 mm swings link4 within 20 mm of the PRS-MFR column (twin); the shutter then opens only for the straight in/out (≈ 10 s); (b) 100 mm/s through the opening (`opening` speed class, implemented; clearance 6.2 mm, ARM-INT stop distance ≈ 4.5 mm at 100 mm/s, confirm in 05); (c) FW-IO auto-close 30 s as a backstop. Until then the engine detects an auto-close during a hand-off and raises `ORC_SHUTTER_AUTOCLOSED` |
+| # | Question | Recommendation | PM decision 2026-12-15 (review round 1) |
+|---|---|---|---|
+| Q1 | Free transits between stations were never planned by a unit; the twin plans them through the park pose (RRT, stored and re-checked). Accept this, or ask ARM-INT to teach a fixed via-point set? | Accept for rev 1: the stored legs are reviewable data, re-checked on every load; ARM-INT teaches the end points in 04-build and the planner keeps the transits valid when a placement changes | Accepted: transits planned through park, stored as reviewable data and re-checked on load; ARM-INT teaches the end points in 04-build |
+| Q2 | USB-C link: an N100 PC is a USB host only. USB4/Thunderbolt networking needs it on both ends; else a USB-C Ethernet adapter (~$20) on the cell PC as a dedicated wired link. TLS on the LAN? | USB-C Ethernet adapter on the cell PC (works with any laptop), fixed link-local 169.254.42.1; TLS with a self-signed cell certificate pinned by the app in 04-build | Accepted: USB-C Ethernet adapter on the cell PC, fixed link-local address, program BOM line ~$20 (no order; PGM-BOM intake [MCORE-231](https://plane.raybello.com/voltpak/browse/MCORE-231/), the master BOM is generated); TLS with a pinned self-signed cell certificate in 04-build |
+| Q3 | Offer an OPC UA endpoint in rev 1? | No (§2.2); keep the OPC UA names so an `asyncua` gateway can follow without engine changes | Accepted: no OPC UA endpoint in rev 1; OPC UA names kept |
+| Q4 | MCB-C prealign call: WIO-PAL Q9 names `align/run`, `align/state` (JSON-style paths) on a G-code board | FW-MOT adds `M130` (scan, report `R DX DY FLAT`) / `M131` (state); SW-ORC already speaks it | Accepted: FW-MOT adds M130/M131 ([MCORE-230](https://plane.raybello.com/voltpak/browse/MCORE-230/)) |
+| Q5 | The twin's fork is the ARM-INT allocation (finding F3) | ARM-WEE exports the fork in the flange frame (`ARM-WEE_flange.glb`); the twin loads it and the `cts-lid-arm-int-neck` allowance is removed | Accepted: ARM-WEE exports the fork in the flange frame; `cts-lid-arm-int-neck` stays only until then and is logged on every run |
+| Q6 | Amber (below rule, no contact) refuses the move in every mode. Allow an engineer override in Maintenance? | No: an amber move is re-taught or the rule changed by ADR; Maintenance keeps the same refusals | Accepted: no override of amber or red in any mode; re-teach or change the rule by ADR |
+| Q7 | The PRS units have no GLB export yet; the twin uses a committed tessellation cache (0.58 MB) | PRS units write `cad/export/*.glb` at their next design change (ADR-0018); the cache stays until then, checked by hash | Accepted as recommended |
+| Q8 | S2 "air low" threshold for keeping the arm out of CUR (ICD-07 gives the 5 bar supply, no threshold) | 400 kPa (4.0 bar) until FRM-BAS/ICD-07 states the S2 switching point | Accepted: 400 kPa until ICD-07 states it |
+| Q9 | Real-cell device factory (`Cell.real()`: serial ports by udev role, vendor SDKs) and the SF-11 door-request wiring are 04-build work | Accept: they are the build-stage tasks, the drivers and checks are done | Accepted: `Cell.real()` and SF-11 wiring are 04-build tasks |
+| Q10 | units.yaml gives SW-ORC gate M4; the dispatch said M3 (C10) | Keep M4; the M3 interlock matrix (SAF-HAZ-R03) can already run on the simulator | Accepted: keep M4 |
+| Q11 | WET hand-off ≤ 20 s vs the FW-IO 20 s shutter auto-close (F7). With the shutter opened before the transit to the 143 mm entry point (the wafer is in the shutter band there) and closed after the return to park, the simulated hand-off takes ≈ 33 s even at 100 mm/s through the opening | (a) ARM-INT teaches a **pre-entry pose outside the shutter band** (wafer edge x ≥ 307) reached by a non-straight approach: the straight extension of the WET-BNC line beyond ≈ 158 mm swings link4 within 20 mm of the PRS-MFR column (twin); the shutter then opens only for the straight in/out (≈ 10 s); (b) 100 mm/s through the opening (`opening` speed class, implemented; clearance 6.2 mm, ARM-INT stop distance ≈ 4.5 mm at 100 mm/s, confirm in 05); (c) FW-IO auto-close 30 s as a backstop. Until then the engine detects an auto-close during a hand-off and raises `ORC_SHUTTER_AUTOCLOSED` | Changed by the PM: FW-IO stays at 20 s; staging poses outside the band, 100 mm/s through the opening, window timed from the open command to the closed read-back, target ≤ 12 s, 15 s guard with retract (implemented, §7) |
 
 ## 17. Build stage plan (04-build, after 03-review)
 1. Move `orc/` to `04-build/src/`; `Cell.real()` with udev roles, pyserial-asyncio transports, the ARM-INT driver.

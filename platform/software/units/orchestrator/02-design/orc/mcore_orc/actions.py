@@ -196,10 +196,7 @@ async def _prep_station(cell, station: str, kind: str) -> dict:
         await iob.run_deferred("heater/1/lid", action="open")
     elif station == "WET-BNC":
         await cell.wait_station("WET-BNC")
-        await iob.run_deferred("wet/0/lid", action="open")
-        await iob.set("ffu/speed", {"on": True, "high": True})
-        info["t_open"] = cell.clock.now()  # R11 budget: FFU high -> ... -> shutter closed, FFU back
-        await iob.run_deferred("wet/shutter", action="open")
+        await iob.run_deferred("wet/0/lid", action="open")  # FFU and shutter: _wet_handoff, at the staging pose
     elif station in ("WIO-CAS", "WIO-PAL"):
         await cell.wait_station("WIO-PAL")
         if (await iob.get("heater/1/lid")) != "closed" and not cell.station_tasks.get("CUR-HOT"):
@@ -213,15 +210,154 @@ async def _prep_station(cell, station: str, kind: str) -> dict:
 async def _close_station(cell, station: str, info: dict) -> None:
     iob = cell.iob
     if station == "WET-BNC":
-        await iob.run_deferred("wet/shutter", action="close")
-        await iob.set("ffu/speed", {"on": True, "high": False})
-        dt = cell.clock.now() - info["t_open"]
-        info["shutter_s"] = round(dt, 2)
-        if dt > WET_HANDOFF_MAX_S:
-            cell.alarm("ORC_WET_HANDOFF", f"WET hand-off took {dt:.1f} s > {WET_HANDOFF_MAX_S} s", "SW-ORC-R11")
+        pass  # the shutter closes inside _wet_handoff, at the exit staging pose
     elif station == "CUR-HOT":
         await iob.run_deferred("heater/1/lid", action="close")
     await cell.refresh_station_state()
+
+
+WET_WINDOW_TARGET_S = 12.0  # PM review round 1 (Q11): shutter window target, 8 s margin to the FW-IO 20 s auto-close
+WET_WINDOW_GUARD_S = 15.0   # never leave the arm in the band past this: retract first
+
+
+class BandTimeout(Exception):
+    pass
+
+
+def _split_at_band(cell, path: list[list[float]], tool, wafer, first_clear_after: bool):
+    """Densify a joint path (TCP <= 4 mm, <= 1 deg) and split it at the shutter band.
+    first_clear_after=False (approach): index of the last sample before the first one inside the band.
+    first_clear_after=True (exit): index of the first sample after which every sample is clear."""
+    from .twin.validator import sample_path
+    s = sample_path(path, tool)
+    inside = [cell.twin.in_band(q, tool, wafer) for q in s]
+    if not first_clear_after:
+        i = next((k for k, v in enumerate(inside) if v), len(s))
+        return s, max(0, i - 1)
+    j = max((k for k, v in enumerate(inside) if v), default=-1) + 1
+    return s, min(j, len(s) - 1)
+
+
+async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
+    """WET hand-off with the shutter open only while it must be (PM review round 1, Q11, F5, F7):
+    transit to a staging pose where arm, fork and wafer are >= 10 mm outside the shutter band (shutter closed),
+    FFU high, shutter open (read-back), wet_ready, straight entry / hand-off / exit at the designed speeds, back along
+    the transit toward park until clear of the band again, shutter close (read-back), FFU normal, then park.
+    The window (open command -> closed read-back) is timed; if the remaining in-band work would take the arm past
+    15 s the engine retracts out of the band first and refuses the step."""
+    from .engine import refuse_if
+    iob, arm, tool = cell.iob, cell.arm, "fork"
+    plan = mot.plan
+    wafer_on = cell.model.wafer_at("PADDLE") is not None
+    entry_q = plan.segments[0].q[0]
+    via, chk = cell.plan_transit(arm.state().q_deg, entry_q, tool, wafer_on,
+                                 own=tuple(sorted({cell.last_station, "WET-BNC"})), lids=mot.lids,
+                                 from_station=cell.last_station, to_station="WET-BNC")
+    if not chk.ok:
+        raise StepError("ORC_MOTION", "transit to the WET entry: twin check " + chk.status, motion=chk.as_dict())
+    samples, k = _split_at_band(cell, [arm.state().q_deg] + via, tool, wafer_on, first_clear_after=False)
+    closed = dict(mot.lids, **{"WET-EXH.shutter": 0.0})
+    cell._set_scene({n: t.location for n, t in cell.model.tools.items()}, closed)
+    pre = cell.twin.check_path(samples[: k + 1], tool=tool, wafer=wafer_on,
+                               own_station=tuple(sorted({cell.last_station, "WET-BNC", "RCK"})))
+    if not pre.ok:
+        raise StepError("ORC_MOTION", "approach to the WET staging pose with the shutter closed: " + pre.status,
+                        motion=pre.as_dict())
+    if k > 0:
+        await arm.move_path(samples[1: k + 1], "free")
+    info["staging_q"] = arm.state().q_deg
+    # the exit, planned before the shutter opens, so the time left in the band is known at every step
+    end_q = plan.segments[-1].q[-1]
+    w_end = plan.segments[-1].wafer
+    exit_via, ce = cell.plan_transit(end_q, list(K.PARK_DEG), tool, w_end, own=("RCK", "WET-BNC"), lids=mot.lids,
+                                     from_station="WET-BNC", to_station="RCK")
+    if not ce.ok:
+        raise StepError("ORC_MOTION", "exit from WET: twin check " + ce.status, motion=ce.as_dict())
+    out_s, j = _split_at_band(cell, [end_q] + exit_via, tool, w_end, first_clear_after=True)
+    moves: list[tuple[list[list[float]], str, object]] = []  # (path, speed, segment or None), in order
+    rest = samples[k:]
+    if len(rest) > 1:
+        moves.append((rest[1:], "free", None))
+    moves += [(seg.q, seg.speed, seg) for seg in plan.segments[1:]]
+    if j > 0:
+        moves.append((out_s[1: j + 1], "free", None))
+    starts = [samples[k]] + [m[0][-1] for m in moves[:-1]]
+    dur = [arm.estimate_s(m[0], m[1], q0) for m, q0 in zip(moves, starts)]
+    info["band_plan_s"] = round(sum(dur), 2)
+
+    await iob.set("ffu/speed", {"on": True, "high": True})
+    t_cmd = cell.clock.now()
+    info["t_open"] = t_cmd
+    await iob.run_deferred("wet/shutter", action="open")
+    refuse_if(await run_checks(cell, ["wet_ready"], {}))
+    done: list[tuple[list[list[float]], str]] = []  # executed in-band moves, for a retract
+
+    def retract_s() -> float:
+        t, q = 0.0, arm.state().q_deg
+        for path, speed in reversed(done):
+            back = list(reversed(path[:-1]))
+            t += arm.estimate_s(back, speed, q)
+            q = back[-1] if back else q
+        return t
+
+    async def guard(i: int, extra: float = 0.0) -> None:
+        """Continue only if the hand-off still leaves the band within 15 s; else retract now."""
+        el = cell.clock.now() - t_cmd
+        fwd = extra + sum(dur[i:])
+        if el + fwd > WET_WINDOW_GUARD_S:
+            raise BandTimeout(f"{el:.1f} s elapsed + {fwd:.1f} s to finish > {WET_WINDOW_GUARD_S:.0f} s "
+                              f"(retract {retract_s():.1f} s)")
+
+    try:
+        await on_seg(0, plan.segments[0])
+        for n, (path, speed, seg) in enumerate(moves):
+            if seg is not None:
+                await on_seg(next(i for i, x in enumerate(plan.segments) if x is seg), seg)
+                retry = cell.run_flags.pop("sim_wet_retry_s", 0.0) if seg.speed == "final" else 0.0
+                await guard(n, retry)  # e.g. a vacuum retry: only if the hand-off still ends in time
+                if retry:
+                    await cell.clock.sleep(retry)
+            else:
+                await guard(n)
+            q0 = arm.state().q_deg
+            await arm.move_path(path, speed)
+            done.append(([q0] + list(path), speed))
+    except BandTimeout as e:
+        for path, speed in reversed(done):  # retract along the executed path, back to the staging pose
+            await arm.move_path(list(reversed(path[:-1])), speed)
+        await _shutter_close(cell, info, t_cmd)
+        cell.alarm("ORC_WET_WINDOW", f"WET hand-off would keep the arm in the shutter band past "
+                   f"{WET_WINDOW_GUARD_S:.0f} s ({e}); retracted, shutter closed", "SW-ORC-R11")
+        raise StepError("ORC_WET_WINDOW", f"retracted out of the shutter band: {e}") from e
+    w = cell.model.wafer_at("PADDLE") is not None
+    if cell.twin.in_band(arm.state().q_deg, tool, w):
+        raise StepError("ORC_MOTION", "arm still in the shutter band at the exit staging pose")
+    await _shutter_close(cell, info, t_cmd)
+    rem = out_s[j + 1:]
+    if rem:
+        await arm.move_path(rem, "free")
+    cell.last_station = "RCK" if arm.state().parked else "WET-BNC"
+
+
+async def _shutter_close(cell, info: dict, t_cmd: float) -> None:
+    if (await cell.iob.get("wet/shutter")) != "open":  # FW-IO closed it by itself (20 s): must never happen
+        info["shutter_autoclosed"] = True
+        cell.alarm("ORC_SHUTTER_AUTOCLOSED", "the WET shutter closed by itself during the hand-off (FW-IO 20 s "
+                   "auto-close)", "SW-ORC-R11")
+    await cell.iob.run_deferred("wet/shutter", action="close")
+    if (await cell.iob.get("wet/shutter")) != "closed":
+        raise StepError("E_LID", "WET shutter did not read back closed")
+    win = cell.clock.now() - t_cmd
+    info["shutter_window_s"] = round(win, 2)
+    info["shutter_s"] = round(win, 2)
+    await cell.iob.set("ffu/speed", {"on": True, "high": False})
+    info["window_over_target"] = win > WET_WINDOW_TARGET_S
+    cell.event("wet_window", {"window_s": round(win, 2), "target_s": WET_WINDOW_TARGET_S,
+                              "over_target": win > WET_WINDOW_TARGET_S, "band_plan_s": info.get("band_plan_s")})
+    if win > WET_WINDOW_GUARD_S:
+        cell.alarm("ORC_WET_WINDOW", f"WET shutter window {win:.1f} s > {WET_WINDOW_GUARD_S:.0f} s", "SW-ORC-R11")
+    if win > WET_HANDOFF_MAX_S:
+        cell.alarm("ORC_WET_HANDOFF", f"WET shutter window {win:.1f} s > {WET_HANDOFF_MAX_S} s", "SW-ORC-R11")
 
 
 async def handoff(cell, kind: str, station: str, slot: int | None, wafer_id: str) -> dict:
@@ -235,7 +371,7 @@ async def handoff(cell, kind: str, station: str, slot: int | None, wafer_id: str
     if sp.errors:
         raise StepError("ORC_PATH", "; ".join(sp.errors))
     info = await _prep_station(cell, station, kind)
-    checks = [c for c in sp.checks if c != "paddle_vacuum"]
+    checks = [c for c in sp.checks if c not in ("paddle_vacuum", "wet_ready")]  # wet_ready: after the shutter opens
     refuse_if(await run_checks(cell, checks, {}))
     mot = sp.motions[0]
     res = cell.validate_plan(mot.plan, mot.lids, tool="fork")
@@ -272,13 +408,10 @@ async def handoff(cell, kind: str, station: str, slot: int | None, wafer_id: str
             cell.event("wafer", {"id": wafer_id, "at": _loc(station, slot)})
 
     t0 = cell.clock.now()
-    await cell.execute_plan(mot.plan, on_seg, mot.lids)
-    if station == "WET-BNC":  # back to park with the shutter still open, then close it (finding F5)
-        if (await cell.iob.get("wet/shutter")) != "open":  # FW-IO closed it by itself (20 s): finding F7
-            info["shutter_autoclosed"] = True
-            cell.alarm("ORC_SHUTTER_AUTOCLOSED", "the WET shutter closed by itself during the hand-off (FW-IO 20 s "
-                       "auto-close); on the cell it would close onto the paddle (finding F7, design Q11)", "SW-ORC-R11")
-        await go_park(cell, lids=mot.lids)
+    if station == "WET-BNC":
+        await _wet_handoff(cell, mot, on_seg, info)
+    else:
+        await cell.execute_plan(mot.plan, on_seg, mot.lids)
     await _close_station(cell, station, info)
     out.update(duration_s=round(cell.clock.now() - t0, 2), empty=empty, **{k: v for k, v in info.items()
                                                                           if k != "t_open"})
