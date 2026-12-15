@@ -33,7 +33,7 @@ owner's, and the owner accepted it for rev 1. The thin margins are accepted for 
 
 | # | Finding | Severity | Resolution | Commit |
 |---|---|---|---|---|
-| R1-Q5 | design to SEMI M1 100 ± 0.5 mm | major | **Done.** Edge window ±2.43 / ±2.48 mm at 99.5 / 100.5 (R10 ±2.0); Monte Carlo with Ø ±0.5: centre 38 µm, flat 0.18°, radius ~1 µm (the cross-check for the WIO-CAS feed-forward); CAD sweeps at 99.5 / 100.5: no contact, 1.00 mm (set-down frame), 4.84 mm to WIO-CAS | COMMIT |
-| R1-Q6–Q8 | approved as recommended | — | position (255, 120), heading −70; MCB-C (ELC-MCB intake [MCORE-207](https://plane.raybello.com/voltpak/browse/MCORE-207/)); 70 mm retreat (PGM-REQ [MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/)) | COMMIT |
-| R1-Q9/Q10 | approved | — | ICD-06 paths in [MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/); routing rule in SW-ORC [MCORE-208](https://plane.raybello.com/voltpak/browse/MCORE-208/) | COMMIT |
-| R1-Q11 | cost $192 vs $140 | owner | **Owner: accepted for rev 1**; levers are MV-study candidates (S6 into the ELC-IOB budget −$18, offcut 6061 −$25) | COMMIT |
+| R1-Q5 | design to SEMI M1 100 ± 0.5 mm | major | **Done.** Edge window ±2.43 / ±2.48 mm at 99.5 / 100.5 (R10 ±2.0); Monte Carlo with Ø ±0.5: centre 38 µm, flat 0.18°, radius ~1 µm (the cross-check for the WIO-CAS feed-forward); CAD sweeps at 99.5 / 100.5: no contact, 1.00 mm (set-down frame), 4.84 mm to WIO-CAS | 200d7e2 |
+| R1-Q6–Q8 | approved as recommended | — | position (255, 120), heading −70; MCB-C (ELC-MCB intake [MCORE-207](https://plane.raybello.com/voltpak/browse/MCORE-207/)); 70 mm retreat (PGM-REQ [MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/)) | 200d7e2 |
+| R1-Q9/Q10 | approved | — | ICD-06 paths in [MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/); routing rule in SW-ORC [MCORE-208](https://plane.raybello.com/voltpak/browse/MCORE-208/) | 200d7e2 |
+| R1-Q11 | cost $192 vs $140 | owner | **Owner: accepted for rev 1**; levers are MV-study candidates (S6 into the ELC-IOB budget −$18, offcut 6061 −$25) | 200d7e2 |
