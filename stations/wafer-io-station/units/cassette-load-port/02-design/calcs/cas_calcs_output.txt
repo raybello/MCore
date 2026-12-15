@@ -31,14 +31,19 @@ E  shelf stiffness and strength (2.0 mm 6061 cantilevered from the 2 posts; R08,
   (beam 77 wide x 2.0 thick, length 79 mm from the posts, clamped: conservative; the 40 N case is a crash that ARM-INT-R05 stops at < 40 N, ARM-WEE Q7)
   button coplanarity: the 4 PEEK buttons are pressed in and faced as a set to 0.5 ± 0.02 proud (one setup): wafer rock <= 0.04 mm, below the 0.4 mm ARM-WEE pad clearance
 
-F  first-pick location budget (R07: centre within ±0.4 mm of the taught slot pose, flat toward +Y ±10 deg)
+F  first-pick location (R07) for SEMI M1 wafers 100 +- 0.5 mm (PM review round 1, Q5)
   flat half-angle 19.0 deg; SOP ±10 deg -> flat within ±29.0 deg of +Y; stops at ±35 deg from +Y: margin 6.0 deg (the stops touch the round edge)
-    stop pin positions (Carvera hole ±0.02, pin Ø ±0.01)           ±0.030
-    wafer diameter ±0.3 mm (radius ±0.15) through the 2-stop vee   ±0.183
-    shelf on the Ø5 h6/H7 posts, hole position ±0.02, fit 0.012    ±0.030
-    taught slot pose (ARM-INT teach pin, assumed)                  ±0.100
-  worst-case sum ±0.34, RSS ±0.21 mm vs ±0.40 (ARM-WEE Q6): meets; the wafer diameter is the biggest term (THIN MARGIN 0.06 mm, Q5: ±0.2 mm on the wafer order)
-  the operator pushes each wafer against the 2 stops (SOP); a wafer left forward is seen by the touch check (design 6) only as a pad off the band: the stops, not a sensor, give R07
+  seat shift of the wafer centre (Fc y) for D 99.5 / 100.0 / 100.5: +0.306 / +0.000 / -0.305 mm (1.22 x dR through the 2-stop vee)
+  other terms (worst-case sum, any direction): stop pin positions (Carvera hole ±0.02, pin Ø ±0.01) ±0.03, shelf on the Ø5 h6/H7 posts, hole position ±0.02, fit 0.012 ±0.03, taught slot pose (ARM-INT teach pin, assumed) ±0.10 -> ±0.16
+  (1) as designed before (pick pose at the nominal 100.0 seat): centre error worst ±0.47 mm vs ±0.40 -> FAILS at SEMI ±0.5 (it was ±0.34 at ±0.2)
+      no stop geometry fixes it: the diameter term is dR / cos(alpha) >= 0.25 for any stop angle alpha, and the only size-neutral reference (the wafer's front edge, on the root side) lies inside the paddle sweep (tines |x| 41.5-54.5, root y <= -42.5 with DR-03 and 2 deg): a front stop pin at theta -40...-55 deg, r 51 overlaps the swept root bar or tine by 0.2-0.5 mm (design 4.3)
+  (2) design change: lot-diameter feed-forward. The run carries the lot diameter (supplier CoC or one wafer measured on the bench, ±0.1 mm; required input of POST /runs, SW-ORC intake); SW-ORC moves the slot pick pose by seat_shift(R_lot). The prealigner measures R of every wafer (pal_calcs B: ±0.01 mm) and SW-ORC stops the run if |R_meas - R_lot| > 0.1 mm.
+      centre error about the size-corrected pose: ±0.061 (lot D ±0.1) + ±0.16 = ±0.22 mm worst-case vs ±0.40 -> meets (margin 0.18)
+  ARM-WEE pad check (the real constraint behind R07): land r >= 47 (ICD-03 3.1) and slot <= wafer edge - 0.3, worst over the ±0.16 mm other errors:
+    pick pose at the nominal seat (no feed-forward)  D 99.5: band +0.137, slot +0.016; D 100.0: band +0.240, slot +0.569; D 100.5: band -0.065, slot +0.697
+    lot D fed forward, known to ±0.1 mm              D 99.5: band +0.179, slot +0.260; D 100.0: band +0.179, slot +0.510; D 100.5: band +0.179, slot +0.760
+  -> without the feed-forward a 100.5 mm wafer can put a pad land 0.065 mm inside r 47 (root pad) and a 99.5 mm wafer leaves 0.016 mm on the slot: R07 rests on the feed-forward. With it every pad keeps >= 0.18 mm (band) and >= 0.26 mm (slot) for 99.5-100.5 mm wafers (THIN but positive; measured in 05 with 99.5 and 100.5 mm gauge discs)
+  the prealigner is downstream of every first pick (SW-ORC rule, intake): the first carry is the only one at this tolerance; every later pick uses the prealigner's measured offset (WIO-PAL R09)
 
 G  mass, ESD path, IEC/UL 61010-1 (R09, R12, R13)
   WIO-CAS 1243 g (CAD, PETG at 45 % fill); carrier with 5 wafers 554 g (R09: <= 1 kg lifted)

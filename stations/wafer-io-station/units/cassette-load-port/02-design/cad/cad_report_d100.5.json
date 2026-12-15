@@ -1,0 +1,192 @@
+[
+ {
+  "slot": 1,
+  "seq": "pick",
+  "err": "nominal",
+  "min_mm": 1.08,
+  "body": "stops 1",
+  "mover": "carried wafer (picked)",
+  "where": "hover y +0.0 z +2.0"
+ },
+ {
+  "slot": 1,
+  "seq": "pick",
+  "err": "dx -1.5 dy -1.5 yaw -2",
+  "min_mm": 1.31,
+  "body": "stops 1",
+  "mover": "carried wafer (picked)",
+  "where": "hover y +0.0 z +2.0"
+ },
+ {
+  "slot": 1,
+  "seq": "pick",
+  "err": "dx -1.5 dy +1.5 yaw -2",
+  "min_mm": 1.0,
+  "body": "stops 1",
+  "mover": "carried wafer (picked)",
+  "where": "hover y +0.0 z +2.0"
+ },
+ {
+  "slot": 1,
+  "seq": "pick",
+  "err": "dx +1.5 dy -1.5 yaw +2",
+  "min_mm": 1.31,
+  "body": "stops 1",
+  "mover": "carried wafer (picked)",
+  "where": "hover y +0.0 z +2.0"
+ },
+ {
+  "slot": 1,
+  "seq": "pick",
+  "err": "dx +1.5 dy +1.5 yaw +2",
+  "min_mm": 1.0,
+  "body": "stops 1",
+  "mover": "carried wafer (picked)",
+  "where": "hover y +0.0 z +2.0"
+ },
+ {
+  "slot": 1,
+  "seq": "place",
+  "err": "nominal",
+  "min_mm": 1.0,
+  "body": "buttons 1",
+  "mover": "carried wafer (to place)",
+  "where": "set down y -3.0 z +1.0"
+ },
+ {
+  "slot": 1,
+  "seq": "place",
+  "err": "dx -1.5 dy -1.5 yaw -2",
+  "min_mm": 1.0,
+  "body": "buttons 1",
+  "mover": "carried wafer (to place)",
+  "where": "set down y -3.0 z +1.0"
+ },
+ {
+  "slot": 1,
+  "seq": "place",
+  "err": "dx -1.5 dy +1.5 yaw -2",
+  "min_mm": 0.44,
+  "body": "stops 1",
+  "mover": "carried wafer (to place)",
+  "where": "set down y -3.0 z +1.0"
+ },
+ {
+  "slot": 1,
+  "seq": "place",
+  "err": "dx +1.5 dy -1.5 yaw +2",
+  "min_mm": 1.0,
+  "body": "buttons 1",
+  "mover": "carried wafer (to place)",
+  "where": "set down y -3.0 z +1.0"
+ },
+ {
+  "slot": 1,
+  "seq": "place",
+  "err": "dx +1.5 dy +1.5 yaw +2",
+  "min_mm": 0.43,
+  "body": "stops 1",
+  "mover": "carried wafer (to place)",
+  "where": "set down y -3.0 z +1.0"
+ },
+ {
+  "slot": 5,
+  "seq": "pick",
+  "err": "nominal",
+  "min_mm": 1.08,
+  "body": "stops 5",
+  "mover": "carried wafer (picked)",
+  "where": "hover y +0.0 z +2.0"
+ },
+ {
+  "slot": 5,
+  "seq": "pick",
+  "err": "dx -1.5 dy -1.5 yaw -2",
+  "min_mm": 1.31,
+  "body": "stops 5",
+  "mover": "carried wafer (picked)",
+  "where": "hover y +0.0 z +2.0"
+ },
+ {
+  "slot": 5,
+  "seq": "pick",
+  "err": "dx -1.5 dy +1.5 yaw -2",
+  "min_mm": 1.0,
+  "body": "stops 5",
+  "mover": "carried wafer (picked)",
+  "where": "hover y +0.0 z +2.0"
+ },
+ {
+  "slot": 5,
+  "seq": "pick",
+  "err": "dx +1.5 dy -1.5 yaw +2",
+  "min_mm": 1.31,
+  "body": "stops 5",
+  "mover": "carried wafer (picked)",
+  "where": "hover y +0.0 z +2.0"
+ },
+ {
+  "slot": 5,
+  "seq": "pick",
+  "err": "dx +1.5 dy +1.5 yaw +2",
+  "min_mm": 1.0,
+  "body": "stops 5",
+  "mover": "carried wafer (picked)",
+  "where": "hover y +0.0 z +2.0"
+ },
+ {
+  "slot": 5,
+  "seq": "place",
+  "err": "nominal",
+  "min_mm": 1.0,
+  "body": "buttons 5",
+  "mover": "carried wafer (to place)",
+  "where": "set down y -3.0 z +1.0"
+ },
+ {
+  "slot": 5,
+  "seq": "place",
+  "err": "dx -1.5 dy -1.5 yaw -2",
+  "min_mm": 1.0,
+  "body": "buttons 5",
+  "mover": "carried wafer (to place)",
+  "where": "set down y -3.0 z +1.0"
+ },
+ {
+  "slot": 5,
+  "seq": "place",
+  "err": "dx -1.5 dy +1.5 yaw -2",
+  "min_mm": 0.44,
+  "body": "stops 5",
+  "mover": "carried wafer (to place)",
+  "where": "set down y -3.0 z +1.0"
+ },
+ {
+  "slot": 5,
+  "seq": "place",
+  "err": "dx +1.5 dy -1.5 yaw +2",
+  "min_mm": 1.0,
+  "body": "buttons 5",
+  "mover": "carried wafer (to place)",
+  "where": "set down y -3.0 z +1.0"
+ },
+ {
+  "slot": 5,
+  "seq": "place",
+  "err": "dx +1.5 dy +1.5 yaw +2",
+  "min_mm": 0.43,
+  "body": "stops 5",
+  "mover": "carried wafer (to place)",
+  "where": "set down y -3.0 z +1.0"
+ },
+ {
+  "exact_worst_mm": 0.326,
+  "slot": 5,
+  "seq": "place",
+  "err": "dx +1.5 dy +1.5 yaw +2",
+  "min_mm": 0.43,
+  "body": "stops 5",
+  "mover": "carried wafer (to place)",
+  "where": "set down y -3.0 z +1.0"
+ }
+]

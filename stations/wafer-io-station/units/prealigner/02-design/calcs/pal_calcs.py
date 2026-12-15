@@ -40,9 +40,10 @@ print(f"  LED at r {r_led:.0f}, z {z_led:+.0f}; CCD line r {P.CCD_R[0]}...{P.CCD
 print(f"  the shadow of an edge at r_e (top corner at z {z_top:.2f}) falls at r_e - {off:.2f} mm: constant, calibrated"
       f" once; it cancels in the eccentricity and the flat angle")
 win = (P.CCD_R[0] + off, P.CCD_R[1] + off)
-print(f"  edges seen: r {win[0]:.2f}...{win[1]:.2f}: the flat at a centred wafer (r {P.FLAT_DIST}) and round edges with "
-      f"offsets up to ±{min(P.WAFER_R - win[0] - (P.WAFER_R - P.FLAT_DIST), win[1] - P.WAFER_R):.2f} mm (flat side) / "
-      f"±{win[1] - P.WAFER_R:.2f} (round side) -> R10 ±2.0 met")
+for Rw_ in (49.75, 50.0, 50.25):              # SEMI M1 100 +- 0.5 mm
+    fd = math.sqrt(Rw_ ** 2 - P.FLAT_HALF_CHORD ** 2)
+    print(f"  D {2 * Rw_:.1f}: edges seen r {win[0]:.2f}...{win[1]:.2f}; flat at r {fd:.2f}, round edge r {Rw_:.2f}: offsets up "
+          f"to ±{min(fd - win[0], win[1] - Rw_):.2f} mm are measured (R10 ±2.0 {'met' if min(fd - win[0], win[1] - Rw_) >= 2 else 'NOT met'})")
 L_path = math.hypot(r_led - (P.WAFER_R), z_led - z_top)
 pen = P.LED["pinhole_d"] * (z_top - z_ccd) * math.sqrt(1 + slope ** 2) / L_path
 print(f"  penumbra from the Ø{P.LED['pinhole_d']} pinhole {L_path:.1f} mm from the edge: {pen * 1000:.0f} um = "
@@ -70,7 +71,7 @@ def edge_r(theta, cx, cy, phi, R):
     c = cx * cx + cy * cy - R * R
     r_round = b + np.sqrt(b * b - c)                    # ray from the axis to the circle
     nx, ny = math.cos(phi), math.sin(phi)
-    d_flat = P.FLAT_DIST + cx * nx + cy * ny           # flat line: n.(p - centre) = FLAT_DIST
+    d_flat = math.sqrt(R * R - P.FLAT_HALF_CHORD ** 2) + cx * nx + cy * ny   # flat 32.5 long on a wafer of radius R
     un = ux * nx + uy * ny
     r_flat = np.where(un > 1e-6, d_flat / np.maximum(un, 1e-6), np.inf)
     return np.minimum(r_round, r_flat)
@@ -86,6 +87,7 @@ def fit(theta, r):
         sol, *_ = np.linalg.lstsq(A, x[keep] ** 2 + y[keep] ** 2, rcond=None)
         cx, cy = sol[0], sol[1]
         R = math.sqrt(sol[2] + cx * cx + cy * cy)
+        fit.R = R
         res = np.hypot(x - cx, y - cy) - R
         keep = res > -0.2
     fl = (~keep)
@@ -110,17 +112,17 @@ for _ in range(2000):
     a = rng.uniform(0, 2 * math.pi)
     cx, cy = e * math.cos(a), e * math.sin(a)
     phi = rng.uniform(0, 2 * math.pi)
-    Rw = P.WAFER_R + rng.uniform(-0.15, 0.15)
+    Rw = P.WAFER_R + rng.uniform(-0.25, 0.25)                          # SEMI M1 100 +- 0.5 mm
     runout = 0.005 * np.cos(th + rng.uniform(0, 2 * math.pi))          # spindle radial runout 5 um, 1/rev
     r = edge_r(th, cx, cy, phi, Rw) + runout + rng.normal(0, sig, N)
     r = np.round(r / (pix / 8)) * (pix / 8)                             # 1/8 px quantisation of the interpolation
     fx, fy, fphi = fit(th, r)
-    errs.append((math.hypot(fx - cx, fy - cy), math.degrees(np.angle(np.exp(1j * (fphi - phi))))))
+    errs.append((math.hypot(fx - cx, fy - cy), math.degrees(np.angle(np.exp(1j * (fphi - phi)))), fit.R - Rw - 0.0))
 errs = np.array(errs)
 c99 = np.percentile(errs[:, 0], 99.7)
 f99 = np.percentile(np.abs(errs[:, 1]), 99.7)
 print(f"  {N} lines per turn ({P.SCAN_STEP_DEG} deg), edge noise {P.EDGE_SIGMA_UM:.0f} um 1 sigma (ASSUMPTION, 1/6 px), "
-      f"1/8 px steps, spindle runout 5 um, wafer Ø ±0.3, offsets up to 2 mm, random flat")
+      f"1/8 px steps, spindle runout 5 um, wafer Ø 100 ± 0.5 (SEMI M1), offsets up to 2 mm, random flat")
 print(f"  centre error 99.7 % {c99 * 1000:.1f} um (R03 ±100 um); flat angle error 99.7 % {f99:.3f} deg (fit only)")
 inl = P.INL_DEG
 cal = 0.05
@@ -131,6 +133,9 @@ print(f"  flat output = fit + encoder INL over the ±15 deg re-check window ({in
 cen_tot = c99 + 0.010 + 0.020
 print(f"  centre output = fit + runout residual 10 um + sensor scale/position calibration 20 um: {cen_tot * 1000:.0f} um "
       f"vs ±100 um -> meets (factor {0.1 / cen_tot:.1f})")
+r99 = np.percentile(np.abs(errs[:, 2] - np.median(errs[:, 2])), 99.7)
+print(f"  wafer radius from the same fit: 99.7 % {r99 * 1000:.0f} um about its calibrated offset (the shadow offset A is "
+      f"a constant): the lot-diameter cross-check of WIO-CAS (|R_meas - R_lot| <= 0.1 mm) has a factor {0.1 / r99:.0f}")
 print("  R09: SW-ORC passes (dx, dy) in the deck frame to ARM-INT pick(offset); the wafer then sits on the paddle within"
       " the arm repeatability ±0.2 + this ±0.03 -> ±0.23 mm (ARM-WEE band ±0.4)")
 

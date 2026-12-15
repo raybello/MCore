@@ -4,7 +4,7 @@
 |---|---|
 | Unit | WIO-CAS, Plane [MCORE-36](https://plane.raybello.com/voltpak/browse/MCORE-36/) |
 | Reviewed | `02-design/` at the PR head (requirements R01–R14, design.md, calcs, CAD, BOM) |
-| Reviewer | **open: the Project Manager (owner delegation) or the owner signs `GATE.md`** |
+| Reviewer | Project Manager (owner delegation), round 1 on 2026-12-14; `GATE.md` open until the Q5 fix is reviewed |
 | Agent pre-review | agent:claude-wio, 2026-12-14 (below); not an approval |
 
 ## Agent pre-review (findings the reviewer should check first)
@@ -20,8 +20,19 @@
 | P7 | Cost $94 vs $60 | owner | Q11 |
 | P8 | H7 holes (posts, L1/L2) and spacer length ±0.02 are tighter than the Carvera holds | process | hand reamer and micrometer check (design §10) |
 
+
+## Review round 1 (Project Manager, PR #66 comment 7721667514, 2026-12-14)
+
+Q1–Q4 and Q6–Q10 are approved as recommended. Q5 is not accepted as written (design to SEMI M1 ± 0.5 mm). Q11 is the
+owner's, and the owner accepted it for rev 1. The thin margins are accepted for design, to be measured in 05: flat
+0.015° (INL), orientation chain 0.47 of 0.5°, and the slot-1 path at 22.5 mm with the CUR lid closed during WIO moves.
+`GATE.md` stays open until the reviewer has checked the Q5 fix.
+
 ## Findings (reviewer)
 
 | # | Finding | Severity | Resolution | Commit |
 |---|---|---|---|---|
-| | | | | |
+| R1-Q5 | Q5 not accepted: design to SEMI M1 100 ± 0.5 mm; at ±0.5 the R07 budget about the nominal pose is ±0.47 > ±0.40 | major | **Fixed in design.** Stop geometry cannot help (the size term ≥ 0.25 for any stop angle; a front reference lies in the paddle sweep). Change: lot-diameter feed-forward, with `wafer_d_mm` required in the run, the pick pose moved by seat_shift(R_lot), and the prealigner cross-checking R. Result: ±0.22 worst about the size-corrected pose; pad band ≥ 0.18 mm and slot ≥ 0.26 mm for 99.5–100.5. R07 reworded (the prealigner is downstream of every first pick). CAD sweeps at 99.5 / 100.5: worst 0.73 / 0.33 mm exact, no contact (calcs F, design §4.3, §5) | COMMIT |
+| R1-Q1–Q4 | approved as recommended; Q3 limitation recorded: no double-wafer detection (one wafer per shelf) | — | PGM-REQ intake [MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/) | COMMIT |
+| R1-Q9/Q10 + thin margins | approved; slot-1 path 22.5 mm needs the CUR lid closed during WIO moves | — | SW-ORC intake [MCORE-208](https://plane.raybello.com/voltpak/browse/MCORE-208/): flat-critical PRS visits from WIO-PAL, first pick to WIO-PAL, CUR-lid-closed interlock, lot-diameter feed-forward, touch check, carrier interlocks | COMMIT |
+| R1-Q11 | cost $94 vs $60 | owner | **Owner: accepted for rev 1**; levers are MV-study candidates in `cost-allocations.md` (offcut 6061 −$25 to −$40, ESD PEEK offcut −$12) | COMMIT |

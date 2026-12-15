@@ -17,7 +17,8 @@ ICD-01, ICD-03, ADR-0019 (guard-locked front doors), AGENTS.md 3b (Carvera first
 * **The design is a fork-compatible 5-slot carrier.** Each wafer lies on its own 2 mm 6061 shelf. The shelf fits
   between the tines like a Ø80 seat, and the wafer touches only 4 ESD-PEEK buttons in the r 47–50 edge band. The shelves
   hang from 2 ground posts behind the tine tips. The open front faces the arm. 2 PEEK stops at the back locate the
-  wafer to ±0.34 mm worst case (R07 ±0.4).
+  wafer. For SEMI M1 100 ± 0.5 mm wafers, R07 (±0.4) holds with the lot diameter fed forward to the pick pose:
+  ±0.22 mm worst case (§4.3, PM review round 1, Q5).
 * **Pitch 10 mm, seats at deck z 180 / 190 / 200 / 210 / 220.** These are the ARM-WEE Q5 heights. Each slot is a
   plain ICD-03 seat: the shelf below sits 9.45 mm under the seat in the paddle footprint (rule ≥ 8).
 * **Hand-off:** carrier at bench (130, 120), paddle heading −110°. Horizontal slot entry at Z_s + 2, release to
@@ -104,16 +105,38 @@ arm is parked and its power is off (ADR-0019, FRM-ENC-R02/R15). The operator the
 * **SOP:** load each wafer with its flat toward the stops (±10° by eye), then push it against both stops.
 * **Location:** the 2 stops at ±35° from +Y form a vee on the round edge. They stay clear of the flat even when it is
   10° off (6° margin).
-* **Budget (calcs F):** stop positions ±0.03, wafer diameter ±0.183, posts/holes ±0.03 and the taught pose ±0.10.
-  Worst-case sum **±0.34 mm**, RSS ±0.21, against ±0.40.
-* **THIN MARGIN (0.06 mm):** the wafer diameter tolerance dominates. Q5 asks for ±0.2 mm on the wafer order, which
-  would give ±0.28.
+* **Wafer size (PM review round 1, Q5):** the design is for SEMI M1 100 ± 0.5 mm wafers. The 10 wafers already bought
+  carry no diameter tolerance, and users will load standard wafers.
+* **Seat shift:** through the 2-stop vee a wafer's centre moves by 1.22 × ΔR. For a 99.5 / 100.5 mm wafer that is
+  **+0.306 / −0.305 mm** (calcs F).
+* **Budget about the nominal pose (as first designed):** stops ±0.03, posts ±0.03 and the taught pose ±0.10, plus the
+  0.305 size term, give **±0.47 mm** worst case against ±0.40. **This fails.**
+* **No stop geometry fixes it:**
+  * The size term is ΔR / cos α ≥ 0.25 for any stop angle α.
+  * The only size-neutral reference, the wafer's front edge on the root side, lies inside the paddle sweep. A front
+    stop pin at θ −40…−55°, r 51 overlaps the swept root bar or a tine by 0.2–0.5 mm.
+* **Pad check (the constraint behind R07; calcs F):** every ARM-WEE pad land must stay at r ≥ 47 (ICD-03 §3.1) and
+  every vacuum slot ≥ 0.3 mm inside the wafer edge. Picking at the nominal pose, a 100.5 mm wafer puts the root-pad
+  land **0.065 mm inside r 47**, and a 99.5 mm wafer leaves the slot only 0.016 mm.
+* **Design change: lot-diameter feed-forward.**
+  * The run carries the lot diameter, from the supplier CoC or one wafer measured on the bench (±0.1 mm). It is a
+    required `wafer_d_mm` in `POST /runs`.
+  * SW-ORC moves every slot pick pose by seat_shift(R_lot).
+  * The prealigner measures R on every wafer to ~1 µm (WIO-PAL pal_calcs B). SW-ORC stops the run if
+    |R_meas − R_lot| > 0.1 mm.
+  * With this, the centre error about the size-corrected pose is ±0.061 + ±0.16 = **±0.22 mm worst case** against
+    ±0.40.
+  * Every pad keeps **≥ 0.18 mm** (band) and **≥ 0.26 mm** (slot) for 99.5–100.5 mm wafers.
+* **R07 is reworded accordingly** (`01-requirements/requirements.md`). The PM allowed this because the prealigner is
+  downstream of every first pick: every carrier pick goes to WIO-PAL first (SW-ORC intake
+  [MCORE-208](https://plane.raybello.com/voltpak/browse/MCORE-208/), which also holds the feed-forward).
+* **Remaining risk:** a wrong lot diameter. The prealigner cross-check stops the run after the first wafer. 05 tests
+  the feed-forward with 99.5 mm and 100.5 mm gauge discs.
 * **Returns:** a wafer returned by the arm is set down 3.0 mm short of the stops. Even with the full DR-03 errors
   (+1.5 mm in x and y) it clears the stop pins. Earlier sweeps used 0.75 mm and 2.0 mm; with those errors the wafer
   touched a pin, because an x error moves it toward one of the two angled stops (§5).
 * **Unloading (SOP):** a returned wafer's front edge is at y −53, 1 mm inside the retaining-bar line. Before the bar
   goes back in, the operator pushes each wafer against its stops with the wand. The bar tip has a 1 mm chamfer.
-  The arm picks it later from where it put it.
 
 ## 5. Paddle clearance in the stack (R08; ICD-03 §3.3)
 
@@ -145,6 +168,19 @@ carried wafer are moved along the pick and place sequences of slots 1, 3 and 5:
   * the first nest had a lead-in post toward the prealigner and the rack (removed, §4.2).
 * Output: `cad/cas_cad_output.txt` H and `cad/cad_report.json`.
 
+**SEMI M1 wafer sizes (PM review round 1, Q5):** `cas_cad.py --dia 99.5 / 100.5`, slots 1 and 5, same DR-03 corners.
+These runs are conservative: they leave out the feed-forward. Every seated wafer sits against the stops with its size
+shift, and a picked wafer rides on the paddle with that offset.
+
+| Wafer | Nominal | Worst with DR-03 errors (exact) | Where |
+|---|---|---|---|
+| 99.5 mm (shift +0.306) | 1.00 mm | **0.73 mm** | the wafer to be placed, over a stop pin at set-down |
+| 100.0 mm | 1.00 mm | 0.51 mm | as above |
+| 100.5 mm (shift −0.305) | 1.00 mm | **0.33 mm** | as above |
+
+* No contact at either size. Outputs: `cad/cas_cad_output_d99.5.txt`, `cad/cas_cad_output_d100.5.txt`,
+  `cad/cad_report_d*.json`.
+
 ![Place in slot 3: entry at hover, set down, release, 90 mm retreat](img/handoff_place.gif)
 
 ![Slot 3 entry frame (s = 0.09): top, iso, iso-left and front views](img/handoff_entry_views.png)
@@ -165,8 +201,8 @@ wafer stays ≥ 2.0 mm from every part until it stops 1.04 mm above the stop-pin
   * The check costs ~6 s per slot (5 slots: 30 s) and needs no hardware.
   * "Cross-slotted" cannot happen: each wafer lies on its own shelf with stops, 10 mm from the next (R03's failure
     modes are covered by the geometry).
-  * A double-stacked wafer is not detected. The SOP and the operator's visual check at loading cover it. Q3 offers a
-    per-shelf reflective sensor (+$35, pogo contacts in the nest) as the alternative.
+  * A double-stacked wafer is not detected. This is an **accepted limitation** (PM round 1, Q3): each shelf holds one
+    wafer, and the SOP plus the operator's visual check at loading cover it.
 * **Interlocks (R11):**
   * `din/wio_carrier_seated` (switch) and `din/wio_bar_parked` (reed) are 24 V inputs on ELC-IOB (expansion board,
     ELC-IOB-R09). They are new ICD-06 paths (Q9).
@@ -209,20 +245,20 @@ z 160. The raised seats and the 90 mm retreat are the change to R05 (Q4).
 
 | Req | How it is met | Status |
 |---|---|---|
-| WIO-CAS-R01 cassette | Not met as written: a standard PP cassette cannot be served by the DR-04 fork (calcs A). A 5-slot fork-compatible carrier replaces it (§2) | **change proposed, Q1** |
+| WIO-CAS-R01 cassette | Not met as written: a standard PP cassette cannot be served by the DR-04 fork (calcs A). A 5-slot fork-compatible carrier replaces it (§2) | approved (PM round 1, Q1); plan.md change in PGM-REQ MCORE-209 |
 | WIO-CAS-R02 nest + seated detection | printed PETG nest with 3 ball/vee pairs (exact constraint) and a seated switch (§4.2) | met; T in 05 |
-| WIO-CAS-R03 mapping | slot list + touch check with S5 (§6); cross-slotting is impossible by geometry; a double wafer is not detected | method change proposed, Q3 |
+| WIO-CAS-R03 mapping | slot list + touch check with S5 (§6); cross-slotting is impossible by geometry; a double wafer is not detected (accepted limitation) | approved (PM round 1, Q3); plan.md change in PGM-REQ MCORE-209 |
 | WIO-CAS-R04 access | carrier 60–179 mm behind the front inner face, through the 456 mm door, arm parked (ADR-0019) | met; I |
-| WIO-CAS-R05 arm clearance | seats raised 20 mm (z 180 vs 160) and a 90 mm retreat; every slot ≥ 22.5 mm from other stations along the whole path (§7) | met with the retreat change, Q4 |
+| WIO-CAS-R05 arm clearance | seats raised 20 mm (z 180 vs 160) and a 90 mm retreat; every slot ≥ 22.5 mm from other stations along the whole path (§7) | met; retreat change approved (PM round 1, Q4) |
 | WIO-CAS-R06 hand-off pose | §3; `placements.yaml` `handoffs:` updated | met; A |
-| WIO-CAS-R07 first-pick location | stops + SOP: ±0.34 worst / ±0.21 RSS vs ±0.40 (calcs F) | met, **thin margin**, Q5 |
+| WIO-CAS-R07 first-pick location | stops + SOP + lot-diameter feed-forward. Size-corrected pose ±0.22 worst vs ±0.40; pads ≥ 0.18 mm band and ≥ 0.26 mm slot for 99.5–100.5 mm wafers (calcs F, §4.3) | met as reworded (PM round 1, Q5); T in 05 with 99.5 / 100.5 gauge discs |
 | WIO-CAS-R08 paddle clearance | ≥ 9.45 mm proud; CAD sweep §5 | met; A |
-| WIO-CAS-R09 envelope and mass | ≥ 30 mm from the walls (30.4 front); mass 1.24 kg WIO-CAS + 1.03 kg WIO-PAL = 2.27 ≤ 5 kg; carrier 0.55 kg; zone and height exceed ICD-01 | met except the zone, **Q2** |
+| WIO-CAS-R09 envelope and mass | ≥ 30 mm from the walls (30.4 front); mass 1.24 kg WIO-CAS + 1.03 kg WIO-PAL = 2.27 ≤ 5 kg; carrier 0.55 kg; zone and height exceed ICD-01 | met; zone change approved (PM round 1, Q2), PGM-REQ MCORE-209 |
 | WIO-CAS-R10 operator loading | kinematic nest with ±5 mm capture, retaining bar, parking socket (§4.2) | met; D in 05 |
 | WIO-CAS-R11 interlock inputs | 2 × 24 V inputs to ELC-IOB, SW-ORC gating (§6) | met; T |
 | WIO-CAS-R12 contact and cleanliness | ESD PEEK buttons and stops only; no sliding contact in the arm sequences (set down 3.0 mm short of the stops); ESD path via CAS-C06 | met; I |
 | WIO-CAS-R13 safety (61010-1) | no live parts > 24 V, no moving parts, stable to 36° (tilt test 10°), edges broken; a displaced carrier is detected (calcs D, G) | met; A |
-| WIO-CAS-R14 cost and route | $94 vs $60 (§10); Carvera and AD5M | **over allocation, Q11** |
+| WIO-CAS-R14 cost and route | $94 vs $60 (§10); Carvera and AD5M | over allocation; accepted by the owner for rev 1 (Q11) |
 
 ## 9. Safety and compliance (IEC/UL 61010-1) and thin margins
 
@@ -236,7 +272,9 @@ z 160. The raised seats and the 90 mm retreat are the change to R05 (Q4).
   * A 40 N paddle crash: 1.86 mm, factor 4.5 (calcs E).
 * **cl. 9 (fire):** the PETG nest is > 300 mm from the hotplate. There is no heat source in WIO-CAS.
 * **Thin margins (flagged):**
-  * R07 first-pick location: 0.06 mm (wafer diameter tolerance, Q5).
+  * R07 pad band: 0.18 mm (land) and 0.26 mm (slot) with the feed-forward. Without it, a 100.5 mm wafer fails by
+    0.065 mm, so a wrong lot diameter is caught by the prealigner cross-check.
+  * Sweep at 100.5 mm: 0.33 mm exact (place set-down over a stop pin, §5).
   * Slot 1 path: 22.5 mm to the CUR lid (rule 20) and joint margin 16.4°.
   * The bottom plate is 30.4 mm from the front inner face (rule 30).
   * The vee contact stress is 1.14 GPa (hardened pins and balls needed; calcs D).
@@ -263,7 +301,7 @@ The post rods are bought ground rods; turning them is not a Carvera job. Machine
   * ESD PEEK from the ARM-WEE WEE-PK offcut (−$12).
   * Plain M3 into tapped rods instead of the Misumi rods: no, because the rods give R07.
 
-This is **Q11 for the owner**.
+**Owner decision Q11: accepted for rev 1.** The levers are listed as MV-study candidates in `cost-allocations.md`.
 
 ## 11. Dependencies and intakes
 
@@ -272,7 +310,20 @@ This is **Q11 for the owner**.
 * ARM-INT intake [MCORE-186](https://plane.raybello.com/voltpak/browse/MCORE-186/): the WIO paths to teach are in `placements.yaml` `handoffs:` and §7.
 * PGM-REQ (separate PR, PM review): ICD-01 WIO zone and height (Q2); plan.md 6.3.1 R01/R03/R05 (Q1, Q3, Q4); ICD-03 §3.3/3.5 carrier row; ICD-06 `din/` paths (Q9).
 
-## 12. Open questions (each with a recommendation; design questions go to the Project Manager)
+## 12. Open questions and decisions
+
+**PM review round 1 (PR #66, 2026-12-14):**
+
+* Q1–Q4 and Q6–Q10 are approved as recommended.
+* Q3 limitation recorded: there is no double-wafer detection, since each shelf holds one wafer.
+* Q5 is handled as above.
+* Q11 is accepted by the owner for rev 1, with the levers going into the MV study (`cost-allocations.md`).
+
+Intakes filed:
+
+* PGM-REQ [MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/)
+* SW-ORC [MCORE-208](https://plane.raybello.com/voltpak/browse/MCORE-208/): routing, first pick to WIO-PAL, CUR lid closed during WIO moves, lot-diameter feed-forward, touch check, interlocks
+* ELC-MCB [MCORE-207](https://plane.raybello.com/voltpak/browse/MCORE-207/)
 
 | # | Question | Recommendation |
 |---|---|---|
@@ -280,6 +331,6 @@ This is **Q11 for the owner**.
 | Q2 | The carrier reaches bench y 179 and deck + 254 (ICD-01 WIO zone: y ≤ 150, height ≤ 200) | **Extend the WIO zone to y ≤ 185 for x ≤ 200 and the height to ≤ 260 inside the carrier footprint**. The area x < 155, y 150–185 is unassigned; the rack and CUR paths keep ≥ 22 mm (§7) |
 | Q3 | R03 "reflective sensor swept by the arm": no such sensor exists on the fork | **Accept the touch check with S5 + the run's slot list** (zero hardware). Alternative: a reflective micro-sensor in each shelf with pogo contacts in the nest (+$35) |
 | Q4 | R05 names a 110 mm retreat (or seats raised 20 mm) | **Raised seats (z 180–220) and a 90 mm retreat**: 110 at z 160 fails (ARM-WEE V); 90 clears the stack by 8.6 mm |
-| Q5 | Wafer diameter tolerance (R07 margin 0.06 mm) | **PGM-BOM orders 100 ± 0.2 mm wafers** (most prime-grade 100 mm specs give ±0.2–0.5; UNVERIFIED until the supplier sheet) |
+| Q5 | Wafer diameter tolerance | **PM round 1: not accepted.** Design to SEMI M1 100 ± 0.5. Done: lot-diameter feed-forward, R07 reworded, sweeps at 99.5 and 100.5 mm pass (§4.3, §5) |
 | Q9 | New ICD-06 paths | `din/wio_carrier_seated`, `din/wio_bar_parked` (WIO-CAS); `align/run`, `align/state` (WIO-PAL) |
-| Q11 (owner, cost) | WIO-CAS $94 vs $60 (+$34); WIO-PAL $192 vs $140 (+$52) | Accept for rev 1 and carry +$86 into the MV cost-down study. Levers: offcut stock (−$40 to −$65), S6 into the ELC-IOB sensor budget (−$18) |
+| Q11 (owner, cost) | WIO-CAS $94 vs $60 (+$34); WIO-PAL $192 vs $140 (+$52) | **Owner: accepted for rev 1**; the levers are MV-study candidates (`cost-allocations.md`: offcut stock, S6 into the ELC-IOB budget) |

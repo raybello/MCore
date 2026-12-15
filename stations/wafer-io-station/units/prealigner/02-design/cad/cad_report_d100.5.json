@@ -1,0 +1,124 @@
+[
+ {
+  "seq": "place",
+  "err": "nominal",
+  "min_mm": 1.0,
+  "body": "WIO-PAL-M01 chuck",
+  "mover": "carried wafer",
+  "where": "set down y +0.0 z +1.0",
+  "to_cas_mm": 4.98,
+  "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+  "to_cas_where": "retreat y -57.0 z -3.0"
+ },
+ {
+  "seq": "place",
+  "err": "dx -1.5 dy -1.5 yaw -2",
+  "min_mm": 1.0,
+  "body": "WIO-PAL-M01 chuck",
+  "mover": "carried wafer",
+  "where": "set down y +0.0 z +1.0",
+  "to_cas_mm": 5.18,
+  "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+  "to_cas_where": "retreat y -69.0 z -3.0"
+ },
+ {
+  "seq": "place",
+  "err": "dx -1.5 dy +1.5 yaw -2",
+  "min_mm": 1.0,
+  "body": "WIO-PAL-M01 chuck",
+  "mover": "carried wafer",
+  "where": "set down y +0.0 z +1.0",
+  "to_cas_mm": 5.19,
+  "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+  "to_cas_where": "retreat y -69.0 z -3.0"
+ },
+ {
+  "seq": "place",
+  "err": "dx +1.5 dy -1.5 yaw +2",
+  "min_mm": 1.0,
+  "body": "WIO-PAL-M01 chuck",
+  "mover": "carried wafer",
+  "where": "set down y +0.0 z +1.0",
+  "to_cas_mm": 4.84,
+  "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+  "to_cas_where": "retreat y -33.0 z -3.0"
+ },
+ {
+  "seq": "place",
+  "err": "dx +1.5 dy +1.5 yaw +2",
+  "min_mm": 1.0,
+  "body": "WIO-PAL-M01 chuck",
+  "mover": "carried wafer",
+  "where": "set down y +0.0 z +1.0",
+  "to_cas_mm": 4.84,
+  "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+  "to_cas_where": "retreat y -36.0 z -3.0"
+ },
+ {
+  "seq": "pick",
+  "err": "nominal",
+  "min_mm": 2.0,
+  "body": "WIO-PAL-M01 chuck",
+  "mover": "carried wafer",
+  "where": "hover y +0.0 z +2.0",
+  "to_cas_mm": 4.96,
+  "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+  "to_cas_where": "entry y -70.0 z -3.0"
+ },
+ {
+  "seq": "pick",
+  "err": "dx -1.5 dy -1.5 yaw -2",
+  "min_mm": 2.0,
+  "body": "WIO-PAL-M01 chuck",
+  "mover": "carried wafer",
+  "where": "hover y +0.0 z +2.0",
+  "to_cas_mm": 5.18,
+  "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+  "to_cas_where": "entry y -67.0 z -3.0"
+ },
+ {
+  "seq": "pick",
+  "err": "dx -1.5 dy +1.5 yaw -2",
+  "min_mm": 2.0,
+  "body": "WIO-PAL-M01 chuck",
+  "mover": "carried wafer",
+  "where": "hover y +0.0 z +2.0",
+  "to_cas_mm": 5.18,
+  "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+  "to_cas_where": "entry y -70.0 z -3.0"
+ },
+ {
+  "seq": "pick",
+  "err": "dx +1.5 dy -1.5 yaw +2",
+  "min_mm": 2.0,
+  "body": "WIO-PAL-M01 chuck",
+  "mover": "carried wafer",
+  "where": "hover y +0.0 z +2.0",
+  "to_cas_mm": 4.84,
+  "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+  "to_cas_where": "entry y -7.0 z -3.0"
+ },
+ {
+  "seq": "pick",
+  "err": "dx +1.5 dy +1.5 yaw +2",
+  "min_mm": 2.0,
+  "body": "WIO-PAL-M01 chuck",
+  "mover": "carried wafer",
+  "where": "hover y +0.0 z +2.0",
+  "to_cas_mm": 4.84,
+  "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+  "to_cas_where": "entry y -10.0 z -3.0"
+ },
+ {
+  "exact_worst_mm": 1.0,
+  "seq": "place",
+  "err": "dx -1.5 dy +1.5 yaw -2",
+  "min_mm": 1.0,
+  "body": "WIO-PAL-M01 chuck",
+  "mover": "carried wafer",
+  "where": "set down y +0.0 z +1.0",
+  "to_cas_mm": 5.19,
+  "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+  "to_cas_where": "retreat y -69.0 z -3.0"
+ }
+]

@@ -4,7 +4,7 @@
 |---|---|
 | Unit | WIO-PAL, Plane [MCORE-37](https://plane.raybello.com/voltpak/browse/MCORE-37/) |
 | Reviewed | `02-design/` at the PR head (requirements R01–R15, design.md, calcs, CAD, BOM) |
-| Reviewer | **open: the Project Manager (owner delegation) or the owner signs `GATE.md`** |
+| Reviewer | Project Manager (owner delegation), round 1 on 2026-12-14; `GATE.md` open until the Q5 fix is reviewed |
 | Agent pre-review | agent:claude-wio, 2026-12-14 (below); not an approval |
 
 
@@ -21,8 +21,19 @@
 | P7 | Cost $192 vs $140 | owner | Q11 |
 | P8 | Bearing bores Ø22 H7 coaxial and chuck flatness ≤ 0.01 beyond the Carvera | process | hand reamer / lapping (design §12); fallback JLCPCB CNC for the housing |
 
+
+## Review round 1 (Project Manager, PR #66 comment 7721667514, 2026-12-14)
+
+Q1–Q4 and Q6–Q10 are approved as recommended. Q5 is not accepted as written (design to SEMI M1 ± 0.5 mm). Q11 is the
+owner's, and the owner accepted it for rev 1. The thin margins are accepted for design, to be measured in 05: flat
+0.015° (INL), orientation chain 0.47 of 0.5°, and the slot-1 path at 22.5 mm with the CUR lid closed during WIO moves.
+`GATE.md` stays open until the reviewer has checked the Q5 fix.
+
 ## Findings (reviewer)
 
 | # | Finding | Severity | Resolution | Commit |
 |---|---|---|---|---|
-| | | | | |
+| R1-Q5 | design to SEMI M1 100 ± 0.5 mm | major | **Done.** Edge window ±2.43 / ±2.48 mm at 99.5 / 100.5 (R10 ±2.0); Monte Carlo with Ø ±0.5: centre 38 µm, flat 0.18°, radius ~1 µm (the cross-check for the WIO-CAS feed-forward); CAD sweeps at 99.5 / 100.5: no contact, 1.00 mm (set-down frame), 4.84 mm to WIO-CAS | COMMIT |
+| R1-Q6–Q8 | approved as recommended | — | position (255, 120), heading −70; MCB-C (ELC-MCB intake [MCORE-207](https://plane.raybello.com/voltpak/browse/MCORE-207/)); 70 mm retreat (PGM-REQ [MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/)) | COMMIT |
+| R1-Q9/Q10 | approved | — | ICD-06 paths in [MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/); routing rule in SW-ORC [MCORE-208](https://plane.raybello.com/voltpak/browse/MCORE-208/) | COMMIT |
+| R1-Q11 | cost $192 vs $140 | owner | **Owner: accepted for rev 1**; levers are MV-study candidates (S6 into the ELC-IOB budget −$18, offcut 6061 −$25) | COMMIT |

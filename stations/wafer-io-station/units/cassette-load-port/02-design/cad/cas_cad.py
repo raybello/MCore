@@ -183,10 +183,22 @@ def retaining_bar():
     return rod, knob
 
 
-def wafer(k, dy=0.0, dz=0.0):
+def flat_dist(r):
+    """flat 32.5 mm long (ICD-03 3.1) on a wafer of radius r: distance of the flat from the centre."""
+    return math.sqrt(r * r - P.FLAT_HALF_CHORD ** 2)
+
+
+def seat_shift(r):
+    """y of the centre of a wafer of radius r pushed against the 2 stops (nominal r 50 -> 0): cas_calcs F."""
+    sx, sy = polar(P.STOP_R, P.STOP_ANG[0])
+    return sy - math.sqrt((r + P.STOP_D / 2) ** 2 - sx ** 2)
+
+
+def wafer(k, dy=0.0, dz=0.0, r=None):
+    r = P.WAFER_R if r is None else r
     zs = P.PITCH * (k - 1) + dz
-    w = cyl(2 * P.WAFER_R, zs, zs + P.WAFER_T, 0, dy)
-    return w.cut(box(-60, 60, P.FLAT_DIST + dy, 60 + dy, zs - 1, zs + 2))
+    w = cyl(2 * r, zs, zs + P.WAFER_T, 0, dy)
+    return w.cut(box(-60, 60, flat_dist(r) + dy, 60 + dy, zs - 1, zs + 2))
 
 
 # ---------------------------------------------------------------- nest and base
@@ -330,7 +342,7 @@ def dist(a, b):
     return d.Value()
 
 
-def handoff_check(fork, slots=(1, 3, 5), step=6.0):
+def handoff_check(fork, slots=(1, 3, 5), step=6.0, dia=None):
     """Section H. Sequences (ICD-03 3.4; pick = empty paddle, place = paddle + wafer), every slot, 6 mm steps (2 mm at the seat):
     pick : entry at pad top Z_s - 3 from y = -RETREAT_L to 0, rise to Z_s - 2 (the pads touch the wafer at Z_s),
            hover at Z_s + HOVER with the wafer, exit at hover to y = -RETREAT_L;
@@ -343,13 +355,19 @@ def handoff_check(fork, slots=(1, 3, 5), step=6.0):
                  + [(f"stops {k}", stops(k).val()) for k in range(1, 6)]
                  + [(n.replace("WIO-CAS-M02 ", ""), s.val()) for n, s, _ in spacers()]
                  + [("bottom plate", bottom_plate().val()), ("top plate", top_plate().val())])
-    wafers = [(f"wafer slot {j}", wafer(j).val()) for j in range(1, 6)]
+    # wafer size (SEMI M1 100 +- 0.5): every seated wafer sits against the stops at seat_shift(r); a picked wafer rides
+    # on the paddle with that offset; a placed wafer comes from the prealigner centred on the paddle
+    r = P.WAFER_R if dia is None else dia / 2
+    sh = seat_shift(r)
+    wafers = [(f"wafer slot {j}", wafer(j, dy=sh, r=r).val()) for j in range(1, 6)]
     fixed_by_slot = {k: (WC.Fixed(car_parts + [w for w in wafers if w[0] != f"wafer slot {k}"]),
                          WC.Fixed([wafers[k - 1]]),
-                         WC.Fixed([(f"wafer slot {k} (placed)", wafer(k, dy=-P.PLACE_BACKOFF).val())])) for k in slots}
-    movers = list(fork) + [("carried wafer", wafer_fp())]
+                         WC.Fixed([(f"wafer slot {k} (placed)", wafer(k, dy=-P.PLACE_BACKOFF, r=r).val())]))
+                     for k in slots}
+    movers = list(fork) + [("carried wafer (picked)", wafer_fp(r, sh)), ("carried wafer (to place)", wafer_fp(r))]
     mpts, midx = WC.sample_parts(movers)
-    is_w = midx == len(movers) - 1
+    i_pick, i_place = len(movers) - 2, len(movers) - 1
+    is_w = midx >= i_pick
     rows = []
     errs = [("nominal", 0.0, 0.0, 0.0)] + [(f"dx {sx:+.1f} dy {sy:+.1f} yaw {sa:+.0f}", sx, sy, sa)
                                           for sx in (-P.DR03, P.DR03) for sy in (-P.DR03, P.DR03)
@@ -376,7 +394,7 @@ def handoff_check(fork, slots=(1, 3, 5), step=6.0):
                     t = np.array((ex, y + ey, P.PITCH * (k - 1) + z))
                     # the slot's own wafer: on its seat (pick, before the lift), carried, or placed (place, after release)
                     own_w = () if with_w else ((target,) if seq == "pick" else (placed,))
-                    sel = slice(None) if with_w else ~is_w
+                    sel = (~is_w) | (midx == (i_pick if seq == "pick" else i_place)) if with_w else ~is_w
                     Q = mpts[sel] @ R.T + t
                     for fx in (fixed,) + own_w:
                         d, j, m = fx.query(Q)
@@ -399,9 +417,10 @@ def handoff_check(fork, slots=(1, 3, 5), step=6.0):
     return rows
 
 
-def wafer_fp():
-    w = cyl(2 * P.WAFER_R, 0, P.WAFER_T)
-    return w.cut(box(-60, 60, P.FLAT_DIST, 60, -1, 2)).val()
+def wafer_fp(r=None, dy=0.0):
+    r = P.WAFER_R if r is None else r
+    w = cyl(2 * r, 0, P.WAFER_T, 0, dy)
+    return w.cut(box(-60, 60, flat_dist(r) + dy, 60 + dy, -1, 2)).val()
 
 
 # ---------------------------------------------------------------- GIF hook (tools/render.py gif --script)
@@ -537,4 +556,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--dia" in sys.argv:        # SEMI M1 size check: python3 cas_cad.py --dia 99.5 > cas_cad_output_d99.5.txt
+        d = float(sys.argv[sys.argv.index("--dia") + 1])
+        print(f"H  hand-off check with a {d:.1f} mm wafer (SEMI M1 100 +- 0.5): seated wafers against the stops at "
+              f"y {seat_shift(d / 2):+.3f} mm (Fc), picked wafers ride on the paddle with that offset, placed wafers come "
+              f"centred from the prealigner; slots 1 and 5, DR-03 errors")
+        rows = handoff_check(fork_parts(), slots=(1, 5), dia=d)
+        body = [r for r in rows if "exact_worst_mm" not in r]
+        print(f"  -> nominal minimum {min(r['min_mm'] for r in body if r['err'] == 'nominal'):.2f} mm; with the DR-03 "
+              f"errors {min(r['min_mm'] for r in body):.2f} mm (WIO-CAS-R08: > 0 with errors, >= 1.0 nominal)")
+        (HERE / f"cad_report_d{d:.1f}.json").write_text(json.dumps(rows, indent=1, default=str))
+    else:
+        main()

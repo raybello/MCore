@@ -20,7 +20,7 @@ as an open question (design Q1, Q3); the row stays as written until PGM-REQ chan
 | WIO-CAS-R04 | Access | loaded through the front door without reaching past the arm envelope | I |
 | WIO-CAS-R05 | Arm clearance | the arm's pick/place path at the cassette, including a **110 mm** seat-sized retreat (or the seats raised by 20 mm), keeps ≥ 20 mm from every other station (the CUR-HOT lid: 23.1 mm), checked along the whole path (ICD-03 §3.4; v1.2 row 37) | A |
 | WIO-CAS-R06 | Hand-off pose | every slot seat at bench (130, 120), Z_s = deck + 180, 190, 200, 210, 220 (slots 1–5); paddle heading −110°; horizontal slot entry at Z_s + 2 (ICD-03 §3.4 hover); straight retreat at Z_s − 3 of ≥ the length that takes the tine tips out of the stack (+ 10 mm), then lift; recorded in `00-program/layout/placements.yaml` `handoffs:` (ARM-WEE design Q5, [MCORE-188](https://plane.raybello.com/voltpak/browse/MCORE-188/)) | A |
-| WIO-CAS-R07 | First-pick location | a wafer loaded by the operator sits with its centre within **±0.4 mm** of the taught slot pose and its flat toward the paddle tips (+Y in Fp) within ±10°, so the ARM-WEE pads touch only r 47.4–49.6 (ARM-WEE Q6, [MCORE-188](https://plane.raybello.com/voltpak/browse/MCORE-188/)) | T |
+| WIO-CAS-R07 | First-pick location | for SEMI M1 wafers 100 ± 0.5 mm: a wafer loaded by the operator sits with its centre within **±0.4 mm** of the slot pose corrected for the lot diameter (entered with the run, ±0.1 mm), flat toward the paddle tips (+Y in Fp) within ±10°, so every ARM-WEE pad land touches only r ≥ 47 (ICD-03 §3.1) and every vacuum slot stays ≥ 0.3 mm inside the wafer edge. The prealigner is downstream of every first pick (SW-ORC). (ARM-WEE Q6, [MCORE-188](https://plane.raybello.com/voltpak/browse/MCORE-188/); reworded per the PM review round 1 on Q5, PR #66: ±0.4 about the nominal pose cannot be met at SEMI ±0.5, cas_calcs F) | T |
 | WIO-CAS-R08 | Paddle clearance in the stack | with the designed ARM-WEE fork and the DR-03 errors (±1.5 mm in x and y, ±2° yaw) the fork and the carried wafer never touch a carrier part or another wafer on the pick and place sequences (exact CAD distance > 0); nominal ≥ 1.0 mm; every structure inside the paddle footprint ≥ 8 mm under the seat (ICD-03 §3.3) | A |
 | WIO-CAS-R09 | Envelope and mass | the unit stays ≥ 30 mm inside the enclosure inner faces (ICD-01 §1.5); WIO-CAS + WIO-PAL ≤ 5 kg (ICD-01 §1.3 WIO budget); height and zone per ICD-01 §1.3 or an approved zone change (design Q2); carrier lifted by the operator ≤ 1 kg with wafers | I, A |
 | WIO-CAS-R10 | Operator loading | the carrier is placed on and lifted off the nest by hand through an open front door, without tools; the nest captures it from ±5 mm into the kinematic seat; the wafers are held in the carrier while it is carried (retaining bar) and the bar is parked on the nest before the arm may enter | D |
@@ -50,6 +50,11 @@ as an open question (design Q1, Q3); the row stays as written until PGM-REQ chan
 * PGM-BOM ([MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/)): wafer order spec (diameter tolerance, flat length).
 
 ## Open questions
-Raised in the design (`02-design/design.md` §12) with recommendations: Q1 carrier instead of a standard cassette
-(R01), Q2 WIO zone and height (ICD-01), Q3 mapping method (R03), Q4 retreat length (R05), Q5 wafer diameter tolerance.
-All are design questions for the Project Manager; none needs a purchase or supplier contact.
+Raised in the design (`02-design/design.md` §12). PM review round 1 on PR #66 (2026-12-14):
+* Q1–Q4 and Q6–Q10 are approved as recommended. The plan.md and ICD changes go to PGM-REQ intake
+  [MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/). The SW-ORC rules go to
+  [MCORE-208](https://plane.raybello.com/voltpak/browse/MCORE-208/) and the MCB-C pins to
+  [MCORE-207](https://plane.raybello.com/voltpak/browse/MCORE-207/).
+* Q5 is not accepted: the design is for SEMI M1 100 ± 0.5 mm wafers. R07 is reworded above, and the design adds the
+  lot-diameter feed-forward (design §4.3).
+* Q11 (cost) is accepted by the owner for rev 1; the levers go into the MV study.

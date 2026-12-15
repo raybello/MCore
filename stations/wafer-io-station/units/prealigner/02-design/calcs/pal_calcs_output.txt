@@ -2,16 +2,19 @@
 A  edge sensor optics (TSL1401CL under the edge, 850 nm LED behind a pinhole on a post; R02, R10, R11)
   LED at r 63, z +18; CCD line r 42.5...50.63 at z -2.0 (Fp, seat = 0). Ray slope 0.822 mm radial per mm drop (39 deg from vertical)
   the shadow of an edge at r_e (top corner at z 0.55) falls at r_e - 2.10 mm: constant, calibrated once; it cancels in the eccentricity and the flat angle
-  edges seen: r 44.60...52.73: the flat at a centred wafer (r 47.29) and round edges with offsets up to ±2.69 mm (flat side) / ±2.73 (round side) -> R10 ±2.0 met
+  D 99.5: edges seen r 44.60...52.73; flat at r 47.02, round edge r 49.75: offsets up to ±2.43 mm are measured (R10 ±2.0 met)
+  D 100.0: edges seen r 44.60...52.73; flat at r 47.29, round edge r 50.00: offsets up to ±2.69 mm are measured (R10 ±2.0 met)
+  D 100.5: edges seen r 44.60...52.73; flat at r 47.55, round edge r 50.25: offsets up to ±2.48 mm are measured (R10 ±2.0 met)
   penumbra from the Ø0.5 pinhole 21.8 mm from the edge: 76 um = 1.2 px: a sharp edge, sub-pixel by 50 % threshold interpolation
   wafer height error (bow 40 um, chuck flatness 10 um) moves the shadow by 33 um radially, the same at every angle for a symmetric bow: R, not the centre or the flat, changes
   light: 850 nm (DR-11 >= 500 nm), IR-pass filter on the CCD; the beam crosses the wafer edge band only (r >= 49), never the patterned field; frames with the LED off are subtracted (ambient amber light)
 
 B  centre and flat fit (Monte Carlo, 2000 wafers; R03, R09)
-  720 lines per turn (0.5 deg), edge noise 10 um 1 sigma (ASSUMPTION, 1/6 px), 1/8 px steps, spindle runout 5 um, wafer Ø ±0.3, offsets up to 2 mm, random flat
+  720 lines per turn (0.5 deg), edge noise 10 um 1 sigma (ASSUMPTION, 1/6 px), 1/8 px steps, spindle runout 5 um, wafer Ø 100 ± 0.5 (SEMI M1), offsets up to 2 mm, random flat
   centre error 99.7 % 7.8 um (R03 ±100 um); flat angle error 99.7 % 0.035 deg (fit only)
   flat output = fit + encoder INL over the ±15 deg re-check window (0.1 deg, ASSUMPTION) + reference calibration (0.05 deg): 0.18 deg vs R03 ±0.20 -> meets (THIN MARGIN 0.02 deg; the INL term is an assumption, measured in 05)
   centre output = fit + runout residual 10 um + sensor scale/position calibration 20 um: 38 um vs ±100 um -> meets (factor 2.6)
+  wafer radius from the same fit: 99.7 % 1 um about its calibrated offset (the shadow offset A is a constant): the lot-diameter cross-check of WIO-CAS (|R_meas - R_lot| <= 0.1 mm) has a factor 72
   R09: SW-ORC passes (dx, dy) in the deck frame to ARM-INT pick(offset); the wafer then sits on the paddle within the arm repeatability ±0.2 + this ±0.03 -> ±0.23 mm (ARM-WEE band ±0.4)
 
 C  orientation chain to the PRS chuck (R08; PRS-CHK-R03 ±0.5 deg at PRS, ADR-0016)

@@ -62,7 +62,7 @@ DR-04/10/11, AGENTS.md 3b/4a.
 | Item | Value |
 |---|---|
 | Ray angle and shadow offset | 39° from vertical; the shadow of an edge at r_e falls at r_e − 2.10 mm, the same at every angle, calibrated once |
-| Edges in the window | r 44.6–52.7: offsets up to ±2.7 mm with the flat on either side (R10 ±2.0) |
+| Edges in the window | r 44.6–52.7. Offsets measured: ±2.43 mm for 99.5 mm wafers, ±2.69 for 100.0, ±2.48 for 100.5 (SEMI M1; R10 ±2.0 met at every size) |
 | Penumbra | 76 µm (1.2 px) |
 | Height errors | a symmetric bow of 40 µm moves the shadow 33 µm radially at every angle: it changes R, not the centre or the flat |
 | Light (R11) | 850 nm (DR-11), IR-pass filter on the CCD, LED-off frames subtracted. The beam crosses only the edge band (r ≥ 49), never the patterned field |
@@ -73,12 +73,13 @@ DR-04/10/11, AGENTS.md 3b/4a.
 2. Fit a least-squares circle to the points; points more than 0.2 mm below the circle are the flat and are left out.
 3. Fit a line to the straight part of the flat.
 
-The Monte Carlo covers 2000 wafers with offsets up to 2 mm, a random flat, Ø ±0.3, 10 µm edge noise (assumed 1/6 px),
+The Monte Carlo covers 2000 wafers with offsets up to 2 mm, a random flat, SEMI M1 Ø 100 ± 0.5 (PM round 1), 10 µm edge noise (assumed 1/6 px),
 1/8 px steps and 5 µm runout:
 
 | Output | Result (99.7 %) |
 |---|---|
 | Centre | 7.8 µm from the fit; **38 µm** total with the runout residual and the calibration (R03 ±100, factor 2.6) |
+| Radius | ~1 µm (99.7 %) about the calibrated shadow offset: this is the cross-check for the WIO-CAS lot-diameter feed-forward (SW-ORC stops at \|R − R_lot\| > 0.1 mm) |
 | Flat | 0.035° from the fit; **0.185°** total with the assumed MT6835 INL over the ±15° re-check window (0.10°) and the reference calibration (0.05°) |
 
 * **THIN MARGIN 0.015° on the flat:** the INL term is an assumption. 05 measures it, and the fallback is the MT6835
@@ -121,6 +122,12 @@ worst frame is measured exactly with BRepExtrema.
 
 No contact in any frame. Every fork-to-prealigner distance (CCD block, LED post, chuck, housing) is ≥ 2.0 mm with the
 errors. R07 is met (> 0 with the errors, ≥ 1.0 nominal, ≥ 3 mm to WIO-CAS).
+
+**SEMI M1 wafer sizes (PM round 1, Q5):** `pal_cad.py --dia 99.5 / 100.5`. The wafer is on the paddle and the chuck
+with the carrier seat offset (±0.31 mm), and WIO-CAS holds 5 wafers of the same size.
+
+* Both sizes: nominal 1.00 mm and 1.00 mm with the DR-03 errors (the set-down frame, by design); **4.84 mm** to WIO-CAS.
+* No contact. Outputs: `cad/pal_cad_output_d99.5.txt`, `cad/pal_cad_output_d100.5.txt`.
 
 ![Place on the prealigner, retreat and flat turned to +Y](img/handoff_place.gif)
 
@@ -176,17 +183,17 @@ spare PCBs of ORD-009.
 | WIO-PAL-R02 edge sensing | TSL1401CL, 360° scan (§4) | met; T in 05 |
 | WIO-PAL-R03 output | centre 38 µm, flat 0.185° (99.7 %, with assumed INL); flat turned to +Y | met, **thin on the flat**; T |
 | WIO-PAL-R04 cycle | 4.3 s (pal_calcs D) | met; T |
-| WIO-PAL-R05 arm clearance | the 90 mm retreat fails (14.3 mm to the CUR lid); a 70 mm retreat passes at 0.20 | met with the retreat change, Q8 |
+| WIO-PAL-R05 arm clearance | the 90 mm retreat fails (14.3 mm to the CUR lid); a 70 mm retreat passes at 0.20 | met; retreat change approved (PM round 1, Q8) |
 | WIO-PAL-R06 hand-off pose | (255, 120), z 160, −70°, A 30, retreat 70; `placements.yaml` updated | met; A |
 | WIO-PAL-R07 seat and clearance | Ø60 ≤ Ø80; 143 mm proud; CAD sweep §6 | met; A |
-| WIO-PAL-R08 orientation chain | 0.47° worst direct (§8) | met with routing Q10 |
+| WIO-PAL-R08 orientation chain | 0.47° worst direct (§8) | met with routing approved (PM round 1, Q10), SW-ORC MCORE-208 |
 | WIO-PAL-R09 centre output | ICD-06 `align/run` → `pick(offset)`; ±0.23 mm on the paddle | met; T |
 | WIO-PAL-R10 range | edges r 44.6–52.7: ±2.7 mm | met; T |
 | WIO-PAL-R11 light | 850 nm, edge band only | met; I |
 | WIO-PAL-R12 vacuum | 123 N, factor 650 | met; T, A |
 | WIO-PAL-R13 safety | ≤ 24 V; ≤ 60 rpm, 13 N stall at the rim; MAIN rail off with a door open (§11) | met; A |
 | WIO-PAL-R14 mass and envelope | 1.03 kg ≤ 1.5; 37 mm from the front wall; x ≤ 315 inside the WIO zone | met; I |
-| WIO-PAL-R15 cost and route | $192 vs $140 (§12) | **over, Q11** |
+| WIO-PAL-R15 cost and route | $192 vs $140 (§12) | over; accepted by the owner for rev 1 (Q11) |
 
 ## 11. Safety and compliance (IEC/UL 61010-1) and thin margins
 
@@ -230,9 +237,17 @@ The spindle shaft (PAL-C01) is turned 303 stainless, so it goes to JLCPCB CNC as
   * offcut stock (−$25);
   * MCB-C carried by ELC-MCB as its third board (moves −$32 out of this unit, not out of the cell).
 
-This is **Q11** (WIO-CAS design §12).
+**Owner decision Q11: accepted for rev 1**, with the levers as MV-study candidates (`cost-allocations.md`).
 
-## 13. Open questions (the PM answers design questions; Q11 is the owner's)
+## 13. Open questions and decisions
+
+**PM review round 1 (PR #66):**
+
+* Q6–Q10 are approved as recommended.
+* Q5: the design is for SEMI M1 100 ± 0.5 mm wafers. The window, the fit and the sweeps are re-run above, and all pass.
+* Q11 is accepted by the owner for rev 1.
+
+Intakes: ELC-MCB [MCORE-207](https://plane.raybello.com/voltpak/browse/MCORE-207/), SW-ORC [MCORE-208](https://plane.raybello.com/voltpak/browse/MCORE-208/), PGM-REQ [MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/).
 
 | # | Question | Recommendation |
 |---|---|---|

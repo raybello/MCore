@@ -149,10 +149,12 @@ def sensor_parts():
     del rmid
 
 
-def wafer_fp(flat_ang=90.0):
-    w = cyl(2 * P.WAFER_R, 0, P.WAFER_T)
-    w = w.cut(box(-60, 60, P.FLAT_DIST, 60, -1, 2))
-    return w.rotate((0, 0, 0), (0, 0, 1), flat_ang - 90.0)
+def wafer_fp(flat_ang=90.0, r=None, dy=0.0):
+    r = P.WAFER_R if r is None else r
+    fd = math.sqrt(r * r - P.FLAT_HALF_CHORD ** 2)
+    w = cyl(2 * r, 0, P.WAFER_T)
+    w = w.cut(box(-60, 60, fd, 60, -1, 2))
+    return w.rotate((0, 0, 0), (0, 0, 1), flat_ang - 90.0).translate((0, dy, 0))
 
 
 def parts(with_wafer=True):
@@ -197,7 +199,7 @@ def dist(a, b):
     return d.Value()
 
 
-def handoff_check(fork, step=3.0, fork_only=False):
+def handoff_check(fork, step=3.0, fork_only=False, dia=None):
     """Place (A 30 descent with the wafer, set down, release, retreat 70 at Z_s - 3, lift 30) and pick (entry at
     Z_s - 3, rise, hover, lift 30), with the DR-03 errors; fixed bodies: every prealigner part, the wafer on the
     chuck (when not carried) and the WIO-CAS carrier with its 5 wafers (same station). Screening by surface samples +
@@ -208,12 +210,16 @@ def handoff_check(fork, step=3.0, fork_only=False):
     import wio_clearance as WC
     own = [(n, s.val() if isinstance(s, cq.Workplane) else s) for n, s, m in parts(with_wafer=False)]
     dx, dy = CC.P.SEAT_XY[0] - P.SEAT_XY[0], CC.P.SEAT_XY[1] - P.SEAT_XY[1]
-    cas = [("WIO-CAS " + n, (s.val() if isinstance(s, cq.Workplane) else s).translate(cq.Vector(dx, dy, 0)))
-           for n, s, m in CC.parts(with_wafers=True) if "base plate" not in n and "parking" not in n
+    r = P.WAFER_R if dia is None else dia / 2
+    sh = CC.seat_shift(r)          # the wafer comes from the carrier with this offset on the paddle (SEMI M1 size)
+    cas_w = [(f"WIO-CAS wafer slot {j}", CC.fc_to_fu(CC.wafer(j, dy=sh, r=r)).val().translate(cq.Vector(dx, dy, 0)))
+             for j in range(1, 6)]
+    cas = cas_w + [("WIO-CAS " + n, (s.val() if isinstance(s, cq.Workplane) else s).translate(cq.Vector(dx, dy, 0)))
+           for n, s, m in CC.parts(with_wafers=False) if "base plate" not in n and "parking" not in n
            and "parked" not in n]
-    seat_w = ("wafer on the chuck", fp_to_fu(wafer_fp()).val())
+    seat_w = ("wafer on the chuck", fp_to_fu(wafer_fp(r=r, dy=sh)).val())
     f_own, f_cas, f_seat = WC.Fixed(own), WC.Fixed(cas), WC.Fixed([seat_w])
-    movers = list(fork) + [("carried wafer", wafer_fp().val())]
+    movers = list(fork) + [("carried wafer", wafer_fp(r=r, dy=sh).val())]
     mpts, midx = WC.sample_parts(movers)
     is_w = midx == len(movers) - 1
     errs = [("nominal", 0.0, 0.0, 0.0)] + [(f"dx {sx:+.1f} dy {sy:+.1f} yaw {sa:+.0f}", sx, sy, sa)
@@ -364,7 +370,16 @@ def main():
 
 
 if __name__ == "__main__":
-    if "--fork-only" in sys.argv:          # H2: the fork alone (the carried wafer left out), python3 pal_cad.py --fork-only
+    if "--dia" in sys.argv:          # SEMI M1 size check: python3 pal_cad.py --dia 100.5 > pal_cad_output_d100.5.txt
+        d = float(sys.argv[sys.argv.index("--dia") + 1])
+        print(f"H  hand-off check with a {d:.1f} mm wafer (SEMI M1 100 +- 0.5), on the paddle and the chuck with the "
+              f"carrier seat offset; WIO-CAS wafers of the same size; DR-03 errors")
+        rows = handoff_check(fork_parts(), dia=d)
+        body = [r for r in rows if "exact_worst_mm" not in r]
+        print(f"  -> nominal minimum {min(r['min_mm'] for r in body if r['err'] == 'nominal'):.2f} mm, with DR-03 errors "
+              f"{min(r['min_mm'] for r in body):.2f} mm; nearest WIO-CAS part {min(r['to_cas_mm'] for r in body):.2f} mm")
+        (HERE / f"cad_report_d{d:.1f}.json").write_text(json.dumps(rows, indent=1, default=str))
+    elif "--fork-only" in sys.argv:          # H2: the fork alone (the carried wafer left out), python3 pal_cad.py --fork-only
         print("H2 the fork alone (paddle, pads, film) along the same sequences: its own clearance to the CCD block, the LED"
               " post, the chuck, the wafer on the chuck and WIO-CAS (the carried wafer's set-down frames do not mask it)")
         rows = handoff_check(fork_parts(), fork_only=True)

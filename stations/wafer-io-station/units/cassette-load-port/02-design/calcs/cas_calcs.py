@@ -142,25 +142,83 @@ print(f"  button coplanarity: the 4 PEEK buttons are pressed in and faced as a s
       f"rock <= 0.04 mm, below the 0.4 mm ARM-WEE pad clearance")
 
 # ================================================================= F
-h("F  first-pick location budget (R07: centre within ±0.4 mm of the taught slot pose, flat toward +Y ±10 deg)")
+h("F  first-pick location (R07) for SEMI M1 wafers 100 +- 0.5 mm (PM review round 1, Q5)")
+import numpy as np  # noqa: E402
 half_flat = math.degrees(math.acos(P.FLAT_DIST / P.WAFER_R))
 stop = min(abs(a - 90.0) for a in P.STOP_ANG)
 print(f"  flat half-angle {half_flat:.1f} deg; SOP ±{P.FLAT_SOP_DEG:.0f} deg -> flat within ±{half_flat + P.FLAT_SOP_DEG:.1f}"
       f" deg of +Y; stops at ±{stop:.0f} deg from +Y: margin {stop - half_flat - P.FLAT_SOP_DEG:.1f} deg (the stops touch"
       f" the round edge)")
-k_y = 1 / math.sin(math.radians(90 - stop))
-terms = [("stop pin positions (Carvera hole ±0.02, pin Ø ±0.01)", 0.03),
-         ("wafer diameter ±0.3 mm (radius ±0.15) through the 2-stop vee", P.WAFER_D_TOL / 2 * k_y),
+
+
+def seat_shift(R):
+    """y of the centre of a wafer of radius R pushed against the 2 stops (0 for R = 50)."""
+    a = math.radians(P.STOP_ANG[0])
+    sx, sy = P.STOP_R * math.cos(a), P.STOP_R * math.sin(a)
+    return sy - math.sqrt((R + P.STOP_D / 2) ** 2 - sx ** 2)
+
+
+Rs = (49.75, 50.0, 50.25)
+print(f"  seat shift of the wafer centre (Fc y) for D 99.5 / 100.0 / 100.5: "
+      + " / ".join(f"{seat_shift(R):+.3f}" for R in Rs) + " mm (1.22 x dR through the 2-stop vee)")
+other = [("stop pin positions (Carvera hole ±0.02, pin Ø ±0.01)", 0.03),
          ("shelf on the Ø5 h6/H7 posts, hole position ±0.02, fit 0.012", 0.03),
          ("taught slot pose (ARM-INT teach pin, assumed)", 0.10)]
-for n, v in terms:
-    print(f"    {n:62s} ±{v:.3f}")
-ws = sum(v for _, v in terms)
-rss = math.sqrt(sum(v * v for _, v in terms))
-print(f"  worst-case sum ±{ws:.2f}, RSS ±{rss:.2f} mm vs ±0.40 (ARM-WEE Q6): meets; the wafer diameter is the biggest term "
-      f"(THIN MARGIN {0.40 - ws:.2f} mm, Q5: ±0.2 mm on the wafer order)")
-print("  the operator pushes each wafer against the 2 stops (SOP); a wafer left forward is seen by the touch check (design 6)"
-      " only as a pad off the band: the stops, not a sensor, give R07")
+e_oth = sum(v for _, v in other)
+print(f"  other terms (worst-case sum, any direction): " + ", ".join(f"{n} ±{v:.2f}" for n, v in other) + f" -> ±{e_oth:.2f}")
+d_term = abs(seat_shift(49.75))
+print(f"  (1) as designed before (pick pose at the nominal 100.0 seat): centre error worst ±{d_term + e_oth:.2f} mm vs ±0.40 "
+      f"-> FAILS at SEMI ±0.5 (it was ±0.34 at ±0.2)")
+print("      no stop geometry fixes it: the diameter term is dR / cos(alpha) >= 0.25 for any stop angle alpha, and the only "
+      "size-neutral reference (the wafer's front edge, on the root side) lies inside the paddle sweep (tines |x| 41.5-54.5,"
+      " root y <= -42.5 with DR-03 and 2 deg): a front stop pin at theta -40...-55 deg, r 51 overlaps the swept "
+      "root bar or tine by 0.2-0.5 mm (design 4.3)")
+print("  (2) design change: lot-diameter feed-forward. The run carries the lot diameter (supplier CoC or one wafer measured "
+      "on the bench, ±0.1 mm; required input of POST /runs, SW-ORC intake); SW-ORC moves the slot pick pose by "
+      "seat_shift(R_lot). The prealigner measures R of every wafer (pal_calcs B: ±0.01 mm) "
+      "and SW-ORC stops the run if |R_meas - R_lot| > 0.1 mm.")
+d_res = 1.22 * 0.05            # ±0.1 mm on D = ±0.05 on R
+print(f"      centre error about the size-corrected pose: ±{d_res:.3f} (lot D ±0.1) + ±{e_oth:.2f} = ±{d_res + e_oth:.2f} mm "
+      f"worst-case vs ±0.40 -> meets (margin {0.40 - d_res - e_oth:.2f})")
+
+
+def stadium(cx, cy, L, W):
+    a = math.atan2(cy, cx)
+    t, r = np.array([-math.sin(a), math.cos(a)]), np.array([math.cos(a), math.sin(a)])
+    pts = [np.array([cx, cy]) + u * t + v * r for u in np.linspace(-(L - W) / 2, (L - W) / 2, 40)
+           for v in np.linspace(-W / 2, W / 2, 7)]
+    pts += [np.array([cx, cy]) + sg * (L - W) / 2 * t + W / 2 * (math.cos(k) * r + math.sin(k) * t)
+            for k in np.linspace(0, 2 * math.pi, 40) for sg in (-1, 1)]
+    return np.array(pts)
+
+
+def pad_check(R, pose_shift, e):
+    """worst over a disc of radius e of the other errors: (land r_min - 47 [ICD-03: contact only r >= 47],
+    (R - 0.3) - slot r_max [vacuum slot under the flat backside, ARM-WEE 0.3 mm bevel allowance])."""
+    wb, ws = 9.0, 9.0
+    for th in np.linspace(0, 2 * math.pi, 36):
+        c = np.array([e * math.cos(th), seat_shift(R) - pose_shift + e * math.sin(th)])
+        for px, py in WP.PADS:
+            rl = np.hypot(*(stadium(px, py, WP.PAD_L, WP.PAD_W) - c).T)
+            rs = np.hypot(*(stadium(px, py, WP.SLOT_L, WP.SLOT_W) - c).T)
+            wb, ws = min(wb, rl.min() - 47.0), min(ws, (R - 0.3) - rs.max())
+    return wb, ws
+
+
+print("  ARM-WEE pad check (the real constraint behind R07): land r >= 47 (ICD-03 3.1) and slot <= wafer edge - 0.3, worst "
+      f"over the ±{e_oth:.2f} mm other errors:")
+for lab, fn in (("pick pose at the nominal seat (no feed-forward)", lambda R: [0.0]),
+                ("lot D fed forward, known to ±0.1 mm", lambda R: [seat_shift(R - 0.05), seat_shift(R + 0.05)])):
+    cells = []
+    for R in Rs:
+        res = [pad_check(R, ps, e_oth) for ps in fn(R)]
+        cells.append(f"D {2 * R:.1f}: band {min(a for a, _ in res):+.3f}, slot {min(b for _, b in res):+.3f}")
+    print(f"    {lab:48s} " + "; ".join(cells))
+print("  -> without the feed-forward a 100.5 mm wafer can put a pad land 0.065 mm inside r 47 (root pad) and a 99.5 mm "
+      "wafer leaves 0.016 mm on the slot: R07 rests on the feed-forward. With it every pad keeps >= 0.18 mm (band) and "
+      ">= 0.26 mm (slot) for 99.5-100.5 mm wafers (THIN but positive; measured in 05 with 99.5 and 100.5 mm gauge discs)")
+print("  the prealigner is downstream of every first pick (SW-ORC rule, intake): the first carry is the only one at this "
+      "tolerance; every later pick uses the prealigner's measured offset (WIO-PAL R09)")
 
 # ================================================================= G
 h("G  mass, ESD path, IEC/UL 61010-1 (R09, R12, R13)")
