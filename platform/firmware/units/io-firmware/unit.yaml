@@ -3,7 +3,16 @@ name: Station I/O firmware
 plane: MCORE-53
 kind: code
 gate: M3
-stage: design
+stage: review
 owner: agent:claude-fw-io
-depends_on: []
+depends_on:
+- ELC-IOB
+- ELC-PWR
+- CTS-SPN
+- WET-BNC
+- CUR-HOT
+- WET-EXH
+- FRM-ENC
+- FDR-TAP
+- PGM-REQ
 fab_routes: []
