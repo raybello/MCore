@@ -7,6 +7,7 @@ dependencies = [
     "PyYAML>=6.0",
     "numpy>=1.26",
     "trimesh>=4.0",
+    "scipy>=1.11",  # trimesh convex hulls (twin link hulls)
     "python-fcl>=0.7.0.6",
     "jsonschema>=4.21",
     "fastapi>=0.110",
