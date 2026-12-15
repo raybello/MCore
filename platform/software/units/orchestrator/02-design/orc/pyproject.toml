@@ -13,6 +13,7 @@ dependencies = [
     "fastapi>=0.110",
     "pydantic>=2.6",
     "uvicorn>=0.29",
+    "websockets>=12",  # uvicorn WebSocket support: /ws and /ws/state (a clean install had none; found by the SW-UI e2e in CI)
     "python-multipart>=0.0.9",
 ]
 
