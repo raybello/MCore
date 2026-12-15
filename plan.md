@@ -88,6 +88,10 @@ These rows are part of the current unsigned v1.2.
 | 47 | **WET-BNC allocations** from WET-EXH: bowl Ø ≤ 157 at (195, 690), bowl exhaust Ø50 to the plenum ≤ 30 m³/h, supply bottles ≤ 95 mm tall in the cabinet drawers, one drain per stream, nothing powered in the sub-enclosure except sealed ≤ 24 V sensors; aqueous stream (DI, rinse waste) outside the cell | WET-BNC-R09 (new), WET-EXH-R17 | WET-EXH Q2, Q5 (PR #50), [MCORE-146](https://plane.raybello.com/voltpak/browse/MCORE-146/) |
 | 48 | **Five tools:** the spare tool is removed (owner decision 2026-12-14); ARM-RCK 6 → **5 slots**, ICD-01 §1.3 drops rack slot 6, ARM-ATC makes 5 tool plates, the 47 k ID code (ICD-02 §2.7) is unused and reserved | 6.2.4 ARM-RCK-R01/R04, ICD-01 §1.3, ICD-02 §2.7, ARM-ATC R11 and BOM | owner decision 2026-12-14 (ARM-RCK, [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)); PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/) |
 | 49 | **SW-UI becomes a desktop operator app; SW-ORC is the headless engine** (owner decision 2026-12-15, Project Manager item 25): Electron + React + three.js with a real-time 3D twin from the shared CAD exports, guided and advanced modes, every move validated through the SW-ORC dry run, problem steps and colliding parts highlighted, connection over Ethernet, Wi-Fi or USB-C network, login, also served as a web app; DELMIA-style layout, Lucide icons, no emoji, no gradients, Playwright e2e tests. SW-ORC adds the motion-validation twin, the dry-run API, the 30–60 Hz state stream, PackML modes and the control lock (SW-ORC R27–R36) | 7.4.4 SW-UI-R03 (reworded), R04–R15 (new); SW-ORC requirements R13–R36 and design §10 (interface) | owner decision 2026-12-15 (PM item 25); SW-ORC PR, [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/), [MCORE-57](https://plane.raybello.com/voltpak/browse/MCORE-57/) |
+| 50 | **New unit FRM-STD cell stand** ([MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/)): an owner-built mobile wood bench (3/4 in plywood top, SPF frame, levelling casters, top 762 mm) under the cell, requirements FRM-STD-R01…R14; site equipment, costed as program equipment (owner request 2026-12-15) | 7.1.3 (new), `00-program/units.yaml` | owner request 2026-12-15 (Project Manager dispatch) |
+| 51 | **FRM-STD R06 and R08 tightened** at the design review round 1 (Project Manager, PR #76): R06 shown with factor ≥ 1.25 (≥ 22.5 Hz) on published stiffnesses; R08 every foot ≥ 20 kg under every design-load corner case. Design answer: steel levelling feet at the sill ends + 60 kg ballast | 7.1.3 FRM-STD-R06, R08 | Project Manager, [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) |
+| 52 | **FRM-STD fits the owner's floor space 1400 × 840** (owner direction 2026-12-15): R01 replaces the 1372 × 940 top; the 840 mm back is a hard wall, the cell back is flush with it and the cell front overhangs the stand by 5.5 mm (owner decision 2026-12-15) | 7.1.3 FRM-STD-R01 | owner, [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) |
+| 53 | **WET exhaust routed through the stand** (owner Q8, 2026-12-15): down through the left wing, under the top and out of the right side toward the window; the wet door keeps its full swing (no door stop). PM: 5 in galvanized from under the top, the owner continues in 5 in (≤ 2 elbows, ≤ 3 m, backdraft damper, window terminal), ≥ 15 Pa over the WET-EXH need at 148 m³/h (calc S13: 25.8 Pa); WET-EXH keeps 4 in inside the cell (intake [MCORE-242](https://plane.raybello.com/voltpak/browse/MCORE-242/)) | 7.1.3 FRM-STD-R01, R10 | owner and Project Manager, [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) |
 
 v1.1 (2026-12-13, PGM-REQ MCORE-61). "Owner" = owner decision of 2026-12-13 (section 14). Calcs:
 `00-program/requirements/calcs/plan_v1_1_calcs.py` (D1–D11).
@@ -723,6 +727,28 @@ Folder `platform/frame-enclosure/`. Plane epic MCORE-8.
 | FRM-ENC-R19 | Cost | the enclosure BOM is stated against the plan.md section 9 "Frame + enclosure" allocation ($900–1600, shared with FRM-BAS) and any overrun is flagged to the owner before ordering | A |
 <!-- /unit:FRM-ENC -->
 
+<!-- unit:FRM-STD -->
+#### 7.1.3 FRM-STD · Cell stand (owner-built mobile wood bench) — MCORE-236
+Site equipment: the bench the cell stands on (owner requirements 2026-12-15). Not part of the shipped cell (SYS-001 starts at the bench top); costed as program equipment.
+
+| ID | Requirement | Target | Ver. |
+|---|---|---|---|
+| FRM-STD-R01 | Top and footprint | the whole stand fits the owner's floor space **1400 (X) × 840 (Y) mm** in plan (owner direction 2026-12-15): top, feet, foot blocks, casters at any swivel angle, ballast and shelf contents; 3/4 in plywood top (two glued layers) 1400 × 840; the 840 mm back is a hard wall: the cell's back face is flush with the stand back and the cell front overhangs the stand front by 5.5 mm (owner decision 2026-12-15); the 404.5 mm of spare width is split between the WET side (cabinet drawers and door, exhaust, aqueous tray; WET-EXH-R17, FRM-ENC-R16, ICD-10 §10.4) and the right-side entries (ICD-07); owner-built from Ottawa-store SPF lumber and spruce plywood | I |
+| FRM-STD-R02 | Height | top surface 762 ± 15 mm above the floor (about 30 in; cell deck ≈ 948 mm, enclosure top ≤ 1862 mm) | I |
+| FRM-STD-R03 | Load path and location | a beam or post directly under each of the 4 cell feet (FRM-BAS legs at X 250 / 750, Y 20 / 830); a locating stop at each foot so the cell cannot walk or be pushed off | I |
+| FRM-STD-R04 | Strength | design load = cell 170 kg (SYS-024) + 50 kg on the top outside the cell + a 100 kg person on any corner; every member and joint ≥ 2 × the design-load effect (CSA O86 specified strengths / NDS yield-limit values) | A |
+| FRM-STD-R05 | Deflection | beams under the cell feet ≤ 1 mm under the cell; top and beams ≤ L/360 under the design load | A, T |
+| FRM-STD-R06 | Dynamics | lowest natural frequency of the stand with the cell as a rigid 170 kg mass ≥ 18 Hz (1.5 × the 12 Hz top of the PRS isolator band; arm motion content ≤ 10 Hz, ARM-INT R03 ≥ 100 ms ramps), shown with factor ≥ 1.25 (≥ 22.5 Hz) on stiffnesses with a published source (PM, design review round 1) | A, T |
+| FRM-STD-R07 | Racking and joints | glued and screwed plywood shear panels on 3 sides; bolted leg-to-beam joints (carriage bolts or lags); no joint relies on screws in withdrawal alone | I |
+| FRM-STD-R08 | Casters and levelling | 4 casters that roll and, when parked, stand on 4 screw-down levelling feet with the wheels off the floor (no rocking, racking, sway or creep); every foot keeps ≥ 20 kg reaction in every design-load corner case (PM, design review round 1); each foot rated ≥ 2 × its share of the design load, each wheel ≥ 2 × its share of the rolling load | I, A |
+| FRM-STD-R09 | Stability | complete cell on the stand: no tipping under a 200 N horizontal push at the enclosure top in any direction, parked and rolling, factor ≥ 1.5 on the overturning moment, static tip angle ≥ 10° (IEC 61010-1 cl. 7.3); threshold and slope limits for moving stated in the build guide | A |
+| FRM-STD-R10 | Clearances | the stand blocks none of: the two front doors (105°), the wet-side door, the WET cabinet drawers, the Ø110 exhaust duct and branch (ICD-10 §10.4), the right-side mains / air / data entries (ICD-07) | I |
+| FRM-STD-R11 | Spills | top sealed on every face and edge (oil-based polyurethane, 3 coats); no lip, groove or hole under the cell where liquid can pool | I |
+| FRM-STD-R12 | Build guide | a numbered, illustrated build guide (cut list with cutting diagrams, shopping list with store / SKU / CAD price / link, tool list, a dimensioned drawing of every part, exploded and finished picture per step, levelling and cell placement, safety) in the repo and as a Plane page | I |
+| FRM-STD-R13 | Mass | stand ≤ 110 kg (two people can tip it on its side for maintenance) | A, I |
+| FRM-STD-R14 | Cost | bought parts stated in CAD with tax; the stand is site equipment (the bench, `gtm/docs/site-requirements.md` §1), costed as program equipment, not in the SYS-022 cell cost | A |
+<!-- /unit:FRM-STD -->
+
 ### 7.2 Electronics (ELC)
 Folder `platform/electronics/`. Plane epic MCORE-9. All PCBs in KiCad 9, fabricated and assembled by
 JLCPCB (basic/extended parts preferred), each with a bring-up test plan.
@@ -1079,7 +1105,7 @@ MCore/
 │   ├── cure-station/units/{cure-hotplate}
 │   └── feeder-station/units/{tape-feeders,die-tray-holder,up-camera}
 ├── platform/
-│   ├── frame-enclosure/units/{base-frame,enclosure}
+│   ├── frame-enclosure/units/{base-frame,enclosure,cell-stand}
 │   ├── electronics/units/{power-safety,motion-controllers,station-io-board,test-measurement-board}
 │   ├── firmware/units/{motion-firmware,io-firmware}
 │   ├── software/units/{orchestrator,vision,cam,operator-ui}

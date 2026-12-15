@@ -1,0 +1,1614 @@
+{
+ "M_sill_L_lower": {
+  "letter": "M",
+  "group": "sills",
+  "volume_cm3": 4347.2,
+  "bbox": [
+   18.5,
+   0.0,
+   102.0,
+   158.5,
+   821.5,
+   140.0
+  ]
+ },
+ "M_sill_L_upper": {
+  "letter": "M",
+  "group": "sills",
+  "volume_cm3": 4370.4,
+  "bbox": [
+   18.5,
+   0.0,
+   140.0,
+   158.5,
+   821.5,
+   178.0
+  ]
+ },
+ "M_sill_R_lower": {
+  "letter": "M",
+  "group": "sills",
+  "volume_cm3": 4347.2,
+  "bbox": [
+   1241.5,
+   0.0,
+   102.0,
+   1381.5,
+   821.5,
+   140.0
+  ]
+ },
+ "M_sill_R_upper": {
+  "letter": "M",
+  "group": "sills",
+  "volume_cm3": 4370.4,
+  "bbox": [
+   1241.5,
+   0.0,
+   140.0,
+   1381.5,
+   821.5,
+   178.0
+  ]
+ },
+ "N_foot_block_FL_1": {
+  "letter": "N",
+  "group": "casters",
+  "volume_cm3": 190.1,
+  "bbox": [
+   18.5,
+   0.0,
+   65.0,
+   158.5,
+   75.0,
+   83.5
+  ]
+ },
+ "N_foot_block_FL_2": {
+  "letter": "N",
+  "group": "casters",
+  "volume_cm3": 184.3,
+  "bbox": [
+   18.5,
+   0.0,
+   83.5,
+   158.5,
+   75.0,
+   102.0
+  ]
+ },
+ "N_foot_block_FR_1": {
+  "letter": "N",
+  "group": "casters",
+  "volume_cm3": 190.1,
+  "bbox": [
+   1241.5,
+   0.0,
+   65.0,
+   1381.5,
+   75.0,
+   83.5
+  ]
+ },
+ "N_foot_block_FR_2": {
+  "letter": "N",
+  "group": "casters",
+  "volume_cm3": 184.3,
+  "bbox": [
+   1241.5,
+   0.0,
+   83.5,
+   1381.5,
+   75.0,
+   102.0
+  ]
+ },
+ "N_foot_block_BL_1": {
+  "letter": "N",
+  "group": "casters",
+  "volume_cm3": 190.1,
+  "bbox": [
+   18.5,
+   746.5,
+   65.0,
+   158.5,
+   821.5,
+   83.5
+  ]
+ },
+ "N_foot_block_BL_2": {
+  "letter": "N",
+  "group": "casters",
+  "volume_cm3": 184.3,
+  "bbox": [
+   18.5,
+   746.5,
+   83.5,
+   158.5,
+   821.5,
+   102.0
+  ]
+ },
+ "N_foot_block_BR_1": {
+  "letter": "N",
+  "group": "casters",
+  "volume_cm3": 190.1,
+  "bbox": [
+   1241.5,
+   746.5,
+   65.0,
+   1381.5,
+   821.5,
+   83.5
+  ]
+ },
+ "N_foot_block_BR_2": {
+  "letter": "N",
+  "group": "casters",
+  "volume_cm3": 184.3,
+  "bbox": [
+   1241.5,
+   746.5,
+   83.5,
+   1381.5,
+   821.5,
+   102.0
+  ]
+ },
+ "K_leg_FL_outer": {
+  "letter": "K",
+  "group": "legs",
+  "volume_cm3": 1850.0,
+  "bbox": [
+   56.5,
+   38.0,
+   178.0,
+   94.5,
+   127.0,
+   725.0
+  ]
+ },
+ "K_leg_FL_inner": {
+  "letter": "K",
+  "group": "legs",
+  "volume_cm3": 1818.2,
+  "bbox": [
+   94.5,
+   38.0,
+   178.0,
+   132.5,
+   127.0,
+   725.0
+  ]
+ },
+ "K_leg_BL_outer": {
+  "letter": "K",
+  "group": "legs",
+  "volume_cm3": 1850.0,
+  "bbox": [
+   56.5,
+   694.5,
+   178.0,
+   94.5,
+   783.5,
+   725.0
+  ]
+ },
+ "K_leg_BL_inner": {
+  "letter": "K",
+  "group": "legs",
+  "volume_cm3": 1818.2,
+  "bbox": [
+   94.5,
+   694.5,
+   178.0,
+   132.5,
+   783.5,
+   725.0
+  ]
+ },
+ "K_leg_FR_inner": {
+  "letter": "K",
+  "group": "legs",
+  "volume_cm3": 1818.2,
+  "bbox": [
+   1267.5,
+   38.0,
+   178.0,
+   1305.5,
+   127.0,
+   725.0
+  ]
+ },
+ "K_leg_FR_outer": {
+  "letter": "K",
+  "group": "legs",
+  "volume_cm3": 1850.0,
+  "bbox": [
+   1305.5,
+   38.0,
+   178.0,
+   1343.5,
+   127.0,
+   725.0
+  ]
+ },
+ "K_leg_BR_inner": {
+  "letter": "K",
+  "group": "legs",
+  "volume_cm3": 1818.2,
+  "bbox": [
+   1267.5,
+   694.5,
+   178.0,
+   1305.5,
+   783.5,
+   725.0
+  ]
+ },
+ "K_leg_BR_outer": {
+  "letter": "K",
+  "group": "legs",
+  "volume_cm3": 1850.0,
+  "bbox": [
+   1305.5,
+   694.5,
+   178.0,
+   1343.5,
+   783.5,
+   725.0
+  ]
+ },
+ "G_apron_outer_F": {
+  "letter": "G",
+  "group": "frames",
+  "volume_cm3": 7234.9,
+  "bbox": [
+   18.5,
+   0.0,
+   585.0,
+   1381.5,
+   38.0,
+   725.0
+  ]
+ },
+ "H_apron_inner_F": {
+  "letter": "H",
+  "group": "frames",
+  "volume_cm3": 6038.2,
+  "bbox": [
+   132.5,
+   38.0,
+   585.0,
+   1267.5,
+   76.0,
+   725.0
+  ]
+ },
+ "L_rail_F": {
+  "letter": "L",
+  "group": "frames",
+  "volume_cm3": 7240.3,
+  "bbox": [
+   18.5,
+   0.0,
+   178.0,
+   1381.5,
+   38.0,
+   318.0
+  ]
+ },
+ "G_apron_outer_B": {
+  "letter": "G",
+  "group": "frames",
+  "volume_cm3": 7216.6,
+  "bbox": [
+   18.5,
+   783.5,
+   585.0,
+   1381.5,
+   821.5,
+   725.0
+  ]
+ },
+ "H_apron_inner_B": {
+  "letter": "H",
+  "group": "frames",
+  "volume_cm3": 6038.2,
+  "bbox": [
+   132.5,
+   745.5,
+   585.0,
+   1267.5,
+   783.5,
+   725.0
+  ]
+ },
+ "L_rail_B": {
+  "letter": "L",
+  "group": "frames",
+  "volume_cm3": 7228.1,
+  "bbox": [
+   18.5,
+   783.5,
+   178.0,
+   1381.5,
+   821.5,
+   318.0
+  ]
+ },
+ "J_side_apron_L": {
+  "letter": "J",
+  "group": "side_aprons",
+  "volume_cm3": 3941.3,
+  "bbox": [
+   18.5,
+   38.0,
+   585.0,
+   56.5,
+   783.5,
+   725.0
+  ]
+ },
+ "J_side_apron_R": {
+  "letter": "J",
+  "group": "side_aprons",
+  "volume_cm3": 3941.3,
+  "bbox": [
+   1343.5,
+   38.0,
+   585.0,
+   1381.5,
+   783.5,
+   725.0
+  ]
+ },
+ "E_shelf": {
+  "letter": "E",
+  "group": "shelf",
+  "volume_cm3": 19643.2,
+  "bbox": [
+   18.5,
+   0.0,
+   318.0,
+   1381.5,
+   821.5,
+   336.5
+  ]
+ },
+ "R_ballast_cleat_front": {
+  "letter": "R",
+  "group": "shelf",
+  "volume_cm3": 1113.0,
+  "bbox": [
+   142.0,
+   2.0,
+   336.5,
+   818.0,
+   20.5,
+   425.5
+  ]
+ },
+ "P_ballast_cleat_back": {
+  "letter": "P",
+  "group": "shelf",
+  "volume_cm3": 2286.2,
+  "bbox": [
+   142.0,
+   420.5,
+   336.5,
+   818.0,
+   509.5,
+   374.5
+  ]
+ },
+ "Q_ballast_cleat_left": {
+  "letter": "Q",
+  "group": "shelf",
+  "volume_cm3": 1183.7,
+  "bbox": [
+   142.0,
+   20.5,
+   336.5,
+   180.0,
+   370.5,
+   425.5
+  ]
+ },
+ "Q_ballast_cleat_right": {
+  "letter": "Q",
+  "group": "shelf",
+  "volume_cm3": 1183.7,
+  "bbox": [
+   780.0,
+   20.5,
+   336.5,
+   818.0,
+   370.5,
+   425.5
+  ]
+ },
+ "C_side_panel_L": {
+  "letter": "C",
+  "group": "panels",
+  "volume_cm3": 9468.2,
+  "bbox": [
+   0.0,
+   0.0,
+   102.0,
+   18.5,
+   821.5,
+   725.0
+  ]
+ },
+ "C_side_panel_R": {
+  "letter": "C",
+  "group": "panels",
+  "volume_cm3": 9184.6,
+  "bbox": [
+   1381.5,
+   0.0,
+   102.0,
+   1400.0,
+   821.5,
+   725.0
+  ]
+ },
+ "D_back_panel": {
+  "letter": "D",
+  "group": "panels",
+  "volume_cm3": 16135.7,
+  "bbox": [
+   0.0,
+   821.5,
+   102.0,
+   1400.0,
+   840.0,
+   725.0
+  ]
+ },
+ "A_top_lower": {
+  "letter": "A",
+  "group": "top",
+  "volume_cm3": 21566.2,
+  "bbox": [
+   0.0,
+   0.0,
+   725.0,
+   1400.0,
+   840.0,
+   743.5
+  ]
+ },
+ "B_top_upper": {
+  "letter": "B",
+  "group": "top",
+  "volume_cm3": 21558.5,
+  "bbox": [
+   0.0,
+   -0.0,
+   743.5,
+   1400.0,
+   840.0,
+   762.0
+  ]
+ },
+ "hw_bolt_apron_FL0": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   105.5,
+   -6.0,
+   674.0,
+   127.5,
+   152.4,
+   696.0
+  ]
+ },
+ "hw_bolt_apron_FL1": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   105.5,
+   -6.0,
+   634.0,
+   127.5,
+   152.4,
+   656.0
+  ]
+ },
+ "hw_bolt_apron_FL2": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   105.5,
+   -6.0,
+   594.0,
+   127.5,
+   152.4,
+   616.0
+  ]
+ },
+ "hw_bolt_rail_FL0": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   105.5,
+   -6.0,
+   269.0,
+   127.5,
+   152.4,
+   291.0
+  ]
+ },
+ "hw_bolt_rail_FL1": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   105.5,
+   -6.0,
+   209.0,
+   127.5,
+   152.4,
+   231.0
+  ]
+ },
+ "hw_bolt_apron_FR0": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   1272.5,
+   -6.0,
+   674.0,
+   1294.5,
+   152.4,
+   696.0
+  ]
+ },
+ "hw_bolt_apron_FR1": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   1272.5,
+   -6.0,
+   634.0,
+   1294.5,
+   152.4,
+   656.0
+  ]
+ },
+ "hw_bolt_apron_FR2": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   1272.5,
+   -6.0,
+   594.0,
+   1294.5,
+   152.4,
+   616.0
+  ]
+ },
+ "hw_bolt_rail_FR0": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   1272.5,
+   -6.0,
+   269.0,
+   1294.5,
+   152.4,
+   291.0
+  ]
+ },
+ "hw_bolt_rail_FR1": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   1272.5,
+   -6.0,
+   209.0,
+   1294.5,
+   152.4,
+   231.0
+  ]
+ },
+ "hw_bolt_apron_BL0": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   105.5,
+   662.1,
+   674.0,
+   127.5,
+   820.5,
+   696.0
+  ]
+ },
+ "hw_bolt_apron_BL1": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   105.5,
+   662.1,
+   634.0,
+   127.5,
+   820.5,
+   656.0
+  ]
+ },
+ "hw_bolt_apron_BL2": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   105.5,
+   662.1,
+   594.0,
+   127.5,
+   820.5,
+   616.0
+  ]
+ },
+ "hw_bolt_rail_BL0": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   105.5,
+   662.1,
+   269.0,
+   127.5,
+   820.5,
+   291.0
+  ]
+ },
+ "hw_bolt_rail_BL1": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   105.5,
+   662.1,
+   209.0,
+   127.5,
+   820.5,
+   231.0
+  ]
+ },
+ "hw_bolt_apron_BR0": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   1272.5,
+   662.1,
+   674.0,
+   1294.5,
+   820.5,
+   696.0
+  ]
+ },
+ "hw_bolt_apron_BR1": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   1272.5,
+   662.1,
+   634.0,
+   1294.5,
+   820.5,
+   656.0
+  ]
+ },
+ "hw_bolt_apron_BR2": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   1272.5,
+   662.1,
+   594.0,
+   1294.5,
+   820.5,
+   616.0
+  ]
+ },
+ "hw_bolt_rail_BR0": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   1272.5,
+   662.1,
+   269.0,
+   1294.5,
+   820.5,
+   291.0
+  ]
+ },
+ "hw_bolt_rail_BR1": {
+  "letter": "hw",
+  "group": "frames",
+  "volume_cm3": 13.8,
+  "bbox": [
+   1272.5,
+   662.1,
+   209.0,
+   1294.5,
+   820.5,
+   231.0
+  ]
+ },
+ "hw_lag_side_LF0": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 6.6,
+  "bbox": [
+   20.1,
+   74.2,
+   657.9,
+   102.7,
+   90.8,
+   672.1
+  ]
+ },
+ "hw_lag_side_LF1": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 6.6,
+  "bbox": [
+   20.1,
+   74.2,
+   617.9,
+   102.7,
+   90.8,
+   632.1
+  ]
+ },
+ "hw_lag_side_LB0": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 6.6,
+  "bbox": [
+   20.1,
+   730.8,
+   657.9,
+   102.7,
+   747.2,
+   672.1
+  ]
+ },
+ "hw_lag_side_LB1": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 6.6,
+  "bbox": [
+   20.1,
+   730.8,
+   617.9,
+   102.7,
+   747.2,
+   632.1
+  ]
+ },
+ "hw_lag_side_RF0": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 6.6,
+  "bbox": [
+   1297.3,
+   74.2,
+   657.9,
+   1379.9,
+   90.8,
+   672.1
+  ]
+ },
+ "hw_lag_side_RF1": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 6.6,
+  "bbox": [
+   1297.3,
+   74.2,
+   617.9,
+   1379.9,
+   90.8,
+   632.1
+  ]
+ },
+ "hw_lag_side_RB0": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 6.6,
+  "bbox": [
+   1297.3,
+   730.8,
+   657.9,
+   1379.9,
+   747.2,
+   672.1
+  ]
+ },
+ "hw_lag_side_RB1": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 6.6,
+  "bbox": [
+   1297.3,
+   730.8,
+   617.9,
+   1379.9,
+   747.2,
+   632.1
+  ]
+ },
+ "hw_a35_LF_out": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 9.8,
+  "bbox": [
+   20.0,
+   25.5,
+   178.0,
+   56.5,
+   139.5,
+   214.5
+  ]
+ },
+ "hw_a35_LF_in": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 9.8,
+  "bbox": [
+   132.5,
+   25.5,
+   178.0,
+   169.0,
+   139.5,
+   214.5
+  ]
+ },
+ "hw_a35_LB_out": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 9.8,
+  "bbox": [
+   20.0,
+   682.0,
+   178.0,
+   56.5,
+   796.0,
+   214.5
+  ]
+ },
+ "hw_a35_LB_in": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 9.8,
+  "bbox": [
+   132.5,
+   682.0,
+   178.0,
+   169.0,
+   796.0,
+   214.5
+  ]
+ },
+ "hw_a35_RF_out": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 9.8,
+  "bbox": [
+   1231.0,
+   25.5,
+   178.0,
+   1267.5,
+   139.5,
+   214.5
+  ]
+ },
+ "hw_a35_RF_in": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 9.8,
+  "bbox": [
+   1343.5,
+   25.5,
+   178.0,
+   1380.0,
+   139.5,
+   214.5
+  ]
+ },
+ "hw_a35_RB_out": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 9.8,
+  "bbox": [
+   1231.0,
+   682.0,
+   178.0,
+   1267.5,
+   796.0,
+   214.5
+  ]
+ },
+ "hw_a35_RB_in": {
+  "letter": "hw",
+  "group": "side_aprons",
+  "volume_cm3": 9.8,
+  "bbox": [
+   1343.5,
+   682.0,
+   178.0,
+   1380.0,
+   796.0,
+   214.5
+  ]
+ },
+ "hw_caster_FL_plate": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 254.6,
+  "bbox": [
+   49.5,
+   107.5,
+   40.0,
+   139.5,
+   197.5,
+   102.0
+  ]
+ },
+ "hw_caster_FL_wheel": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 96.4,
+  "bbox": [
+   123.5,
+   121.0,
+   3.0,
+   157.5,
+   184.0,
+   66.0
+  ]
+ },
+ "hw_caster_FL_pad": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 40.2,
+  "bbox": [
+   64.5,
+   122.5,
+   12.0,
+   124.5,
+   182.5,
+   60.0
+  ]
+ },
+ "hw_lag_caster_FL_-35-35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   53.1,
+   112.0,
+   92.0,
+   65.9,
+   123.0,
+   161.5
+  ]
+ },
+ "hw_lag_caster_FL_-35+35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   53.1,
+   182.0,
+   92.0,
+   65.9,
+   193.0,
+   161.5
+  ]
+ },
+ "hw_lag_caster_FL_+35-35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   123.2,
+   112.0,
+   92.0,
+   135.8,
+   123.0,
+   161.5
+  ]
+ },
+ "hw_lag_caster_FL_+35+35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   123.2,
+   182.0,
+   92.0,
+   135.8,
+   193.0,
+   161.5
+  ]
+ },
+ "hw_caster_FR_plate": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 254.6,
+  "bbox": [
+   1260.5,
+   107.5,
+   40.0,
+   1350.5,
+   197.5,
+   102.0
+  ]
+ },
+ "hw_caster_FR_wheel": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 96.4,
+  "bbox": [
+   1242.5,
+   121.0,
+   3.0,
+   1276.5,
+   184.0,
+   66.0
+  ]
+ },
+ "hw_caster_FR_pad": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 40.2,
+  "bbox": [
+   1275.5,
+   122.5,
+   12.0,
+   1335.5,
+   182.5,
+   60.0
+  ]
+ },
+ "hw_lag_caster_FR_-35-35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   1264.2,
+   112.0,
+   92.0,
+   1276.8,
+   123.0,
+   161.5
+  ]
+ },
+ "hw_lag_caster_FR_-35+35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   1264.2,
+   182.0,
+   92.0,
+   1276.8,
+   193.0,
+   161.5
+  ]
+ },
+ "hw_lag_caster_FR_+35-35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   1334.2,
+   112.0,
+   92.0,
+   1346.8,
+   123.0,
+   161.5
+  ]
+ },
+ "hw_lag_caster_FR_+35+35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   1334.2,
+   182.0,
+   92.0,
+   1346.8,
+   193.0,
+   161.5
+  ]
+ },
+ "hw_caster_BL_plate": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 254.6,
+  "bbox": [
+   49.5,
+   624.0,
+   40.0,
+   139.5,
+   714.0,
+   102.0
+  ]
+ },
+ "hw_caster_BL_wheel": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 96.4,
+  "bbox": [
+   123.5,
+   637.5,
+   3.0,
+   157.5,
+   700.5,
+   66.0
+  ]
+ },
+ "hw_caster_BL_pad": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 40.2,
+  "bbox": [
+   64.5,
+   639.0,
+   12.0,
+   124.5,
+   699.0,
+   60.0
+  ]
+ },
+ "hw_lag_caster_BL_-35-35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   53.1,
+   628.5,
+   92.0,
+   65.9,
+   639.5,
+   161.5
+  ]
+ },
+ "hw_lag_caster_BL_-35+35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   53.1,
+   698.5,
+   92.0,
+   65.9,
+   709.5,
+   161.5
+  ]
+ },
+ "hw_lag_caster_BL_+35-35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   123.2,
+   628.5,
+   92.0,
+   135.8,
+   639.5,
+   161.5
+  ]
+ },
+ "hw_lag_caster_BL_+35+35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   123.2,
+   698.5,
+   92.0,
+   135.8,
+   709.5,
+   161.5
+  ]
+ },
+ "hw_caster_BR_plate": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 254.6,
+  "bbox": [
+   1260.5,
+   624.0,
+   40.0,
+   1350.5,
+   714.0,
+   102.0
+  ]
+ },
+ "hw_caster_BR_wheel": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 96.4,
+  "bbox": [
+   1242.5,
+   637.5,
+   3.0,
+   1276.5,
+   700.5,
+   66.0
+  ]
+ },
+ "hw_caster_BR_pad": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 40.2,
+  "bbox": [
+   1275.5,
+   639.0,
+   12.0,
+   1335.5,
+   699.0,
+   60.0
+  ]
+ },
+ "hw_lag_caster_BR_-35-35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   1264.2,
+   628.5,
+   92.0,
+   1276.8,
+   639.5,
+   161.5
+  ]
+ },
+ "hw_lag_caster_BR_-35+35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   1264.2,
+   698.5,
+   92.0,
+   1276.8,
+   709.5,
+   161.5
+  ]
+ },
+ "hw_lag_caster_BR_+35-35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   1334.2,
+   628.5,
+   92.0,
+   1346.8,
+   639.5,
+   161.5
+  ]
+ },
+ "hw_lag_caster_BR_+35+35": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 3.8,
+  "bbox": [
+   1334.2,
+   698.5,
+   92.0,
+   1346.8,
+   709.5,
+   161.5
+  ]
+ },
+ "hw_foot_FL_base": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 47.7,
+  "bbox": [
+   30.0,
+   7.5,
+   0.0,
+   90.0,
+   67.5,
+   37.5
+  ]
+ },
+ "hw_foot_FL_stud": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 22.3,
+  "bbox": [
+   46.1,
+   25.5,
+   37.5,
+   73.9,
+   49.5,
+   117.5
+  ]
+ },
+ "hw_foot_FR_base": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 47.7,
+  "bbox": [
+   1310.0,
+   7.5,
+   0.0,
+   1370.0,
+   67.5,
+   37.5
+  ]
+ },
+ "hw_foot_FR_stud": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 22.3,
+  "bbox": [
+   1326.1,
+   25.5,
+   37.5,
+   1353.9,
+   49.5,
+   117.5
+  ]
+ },
+ "hw_foot_BL_base": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 47.7,
+  "bbox": [
+   30.0,
+   754.0,
+   0.0,
+   90.0,
+   814.0,
+   37.5
+  ]
+ },
+ "hw_foot_BL_stud": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 22.3,
+  "bbox": [
+   46.1,
+   772.0,
+   37.5,
+   73.9,
+   796.0,
+   117.5
+  ]
+ },
+ "hw_foot_BR_base": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 47.7,
+  "bbox": [
+   1310.0,
+   754.0,
+   0.0,
+   1370.0,
+   814.0,
+   37.5
+  ]
+ },
+ "hw_foot_BR_stud": {
+  "letter": "hw",
+  "group": "casters",
+  "volume_cm3": 22.3,
+  "bbox": [
+   1326.1,
+   772.0,
+   37.5,
+   1353.9,
+   796.0,
+   117.5
+  ]
+ },
+ "hw_ballast_bags": {
+  "letter": "hw",
+  "group": "shelf",
+  "volume_cm3": 57600.0,
+  "bbox": [
+   180.0,
+   20.5,
+   336.5,
+   780.0,
+   420.5,
+   576.5
+  ]
+ },
+ "hw_duct_stub_PPHT_110": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 570.2,
+  "bbox": [
+   238.0,
+   669.0,
+   978.2,
+   298.0,
+   779.0,
+   1088.2
+  ]
+ },
+ "hw_duct_4in_elbow_1": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 1293.9,
+  "bbox": [
+   84.2,
+   622.4,
+   982.4,
+   236.6,
+   774.8,
+   1084.0
+  ]
+ },
+ "hw_duct_4in_spigot_run": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 11.4,
+  "bbox": [
+   236.6,
+   673.2,
+   982.4,
+   238.0,
+   774.8,
+   1084.0
+  ]
+ },
+ "hw_duct_4in_top_run": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 209.2,
+  "bbox": [
+   84.2,
+   596.6,
+   982.4,
+   185.8,
+   622.4,
+   1084.0
+  ]
+ },
+ "hw_duct_4in_elbow_2": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 1293.9,
+  "bbox": [
+   84.2,
+   444.2,
+   931.6,
+   185.8,
+   596.6,
+   1084.0
+  ]
+ },
+ "hw_duct_4in_drop": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 1715.5,
+  "bbox": [
+   84.2,
+   444.2,
+   720.0,
+   185.8,
+   545.8,
+   931.6
+  ]
+ },
+ "hw_duct_increaser_4x5": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 1030.3,
+  "bbox": [
+   71.5,
+   431.5,
+   620.0,
+   198.5,
+   558.5,
+   720.0
+  ]
+ },
+ "hw_duct_5in_drop": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 291.4,
+  "bbox": [
+   71.5,
+   431.5,
+   597.0,
+   198.5,
+   558.5,
+   620.0
+  ]
+ },
+ "hw_duct_5in_elbow_3_low_point": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 2527.1,
+  "bbox": [
+   71.5,
+   431.5,
+   406.5,
+   262.0,
+   558.5,
+   597.0
+  ]
+ },
+ "hw_duct_5in_run": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 14403.9,
+  "bbox": [
+   261.4,
+   431.5,
+   407.8,
+   1399.6,
+   558.5,
+   546.1
+  ]
+ },
+ "hw_duct_drain_screw": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 0.6,
+  "bbox": [
+   277.5,
+   490.5,
+   400.0,
+   286.5,
+   499.5,
+   410.0
+  ]
+ },
+ "hw_duct_hanger_1": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 25.3,
+  "bbox": [
+   590.0,
+   429.5,
+   409.1,
+   610.0,
+   560.5,
+   725.0
+  ]
+ },
+ "hw_duct_hanger_2": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 24.9,
+  "bbox": [
+   1090.0,
+   429.5,
+   414.1,
+   1110.0,
+   560.5,
+   725.0
+  ]
+ }
+}

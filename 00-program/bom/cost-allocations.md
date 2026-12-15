@@ -27,13 +27,14 @@
 | FDR-UPC | [MCORE-45](https://plane.raybello.com/voltpak/browse/MCORE-45/) | requirements | not designed | 0 | 285 | **285** | 0 | 149 | Arducam 1.58 MP IMX296 mono global-shutter USB3 $199.99 (arducam.com PAGE; 1456 px x 3.45 um = 5.0 mm FOV at 1x), 1x fixed-focus lens ASSUMPTION $60, amber ring light $20, cover glass $5 |
 | FRM-BAS | [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) | build | designed, 22 unpriced lines | 0 | 1,563 | **1,563** | 0 | 817 | `platform/frame-enclosure/units/base-frame/02-design/bom.csv` |
 | FRM-ENC | [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/) | build | designed, BOM priced | 1,958 | 0 | **1,958** | 0 | 1,024 | `platform/frame-enclosure/units/enclosure/02-design/bom.csv` |
+| FRM-STD | [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) | review | designed, BOM priced | 0 | 0 | **0** | 0 | 0 | `platform/frame-enclosure/units/cell-stand/02-design/bom.csv` |
 | ELC-PWR | [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/) | build | designed, BOM priced | 2,927 | 0 | **2,927** | 0 | 1,530 | `platform/electronics/units/power-safety/02-design/bom.csv` |
 | ELC-MCB | [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/) | build | designed, BOM priced | 113 | 0 | **113** | 0 | 59 | `platform/electronics/units/motion-controllers/02-design/bom.csv` |
 | ELC-IOB | [MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/) | build | designed, BOM priced | 300 | 0 | **300** | 0 | 157 | `platform/electronics/units/station-io-board/02-design/bom.csv` |
 | ELC-TMB | [MCORE-51](https://plane.raybello.com/voltpak/browse/MCORE-51/) | requirements | not designed | 0 | 200 | **200** | 0 | 105 | 16 x 4 reed matrix (64 relays, ASSUMPTION ~$2 each), 24-bit ADC, SMU stage, JLC PCBA (ASSUMPTION) |
 | FW-MOT | [MCORE-52](https://plane.raybello.com/voltpak/browse/MCORE-52/) | build | no hardware | 0 | 0 | **0** | 0 | 0 |  |
-| FW-IO | [MCORE-53](https://plane.raybello.com/voltpak/browse/MCORE-53/) | requirements | no hardware | 0 | 0 | **0** | 0 | 0 |  |
-| SW-ORC | [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/) | requirements | no hardware | 0 | 0 | **0** | 0 | 0 |  |
+| FW-IO | [MCORE-53](https://plane.raybello.com/voltpak/browse/MCORE-53/) | build | designed, no hardware (empty BOM) | 0 | 0 | **0** | 0 | 0 |  |
+| SW-ORC | [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/) | build | no hardware | 0 | 0 | **0** | 0 | 0 |  |
 | SW-VIS | [MCORE-55](https://plane.raybello.com/voltpak/browse/MCORE-55/) | build | designed, no hardware (empty BOM) | 0 | 0 | **0** | 0 | 0 |  |
 | SW-CAM | [MCORE-56](https://plane.raybello.com/voltpak/browse/MCORE-56/) | build | designed, no hardware (empty BOM) | 0 | 0 | **0** | 0 | 0 |  |
 | SW-UI | [MCORE-57](https://plane.raybello.com/voltpak/browse/MCORE-57/) | requirements | no hardware | 0 | 0 | **0** | 0 | 0 |  |
@@ -71,6 +72,43 @@
 | WET-BNC | WET-C06 | spares beyond one cell: 1 x PTFE rotary lip seal 10 x 22 x 7 (vacuum side + po | 15.00 | MCore program only |
 | WET-BNC | WET-C09 | spares beyond one cell: 1 x GT2 closed belt 280 mm (as CTS-C09) | 4.00 | MCore program only |
 | WET-EXH | EXH-FAN | PROTOTYPE ONLY extraction fan (ADR-0022: the site supplies extraction) | 89.99 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S01 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 171.12 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S02 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 34.86 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S03 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 11.08 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S04 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 32.60 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S05 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 4.80 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S06 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 3.60 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S07 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 7.36 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S08 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 10.08 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S09 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 2.40 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S10 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 35.04 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S11 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 14.32 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S12 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 4.84 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S13 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 15.76 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S14 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 10.35 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S15 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 20.08 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S16 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 50.96 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S17 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 50.09 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S18 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 15.29 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S23 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 97.40 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S24 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 6.96 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S25 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 8.35 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S26 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 9.72 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S27 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 6.96 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S19 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 5.57 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S20 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 10.44 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S21 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 6.26 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S22 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 17.40 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S28 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 12.19 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S29 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 9.06 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S30 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 14.92 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S31 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 7.64 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S32 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 11.80 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S33 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 44.53 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S34 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 3.12 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S35 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 7.80 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S36 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 4.77 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S37 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 5.30 | buyer supplies (site equipment) |
 | ELC-MCB | A-PCB | Rev A (v4) board set for M1; the shipped cell uses Rev B | 2.00 | MCore program only |
 | ELC-MCB | A-PCBA | Rev A (v4) board set for M1; the shipped cell uses Rev B | 60.00 | MCore program only |
 | ELC-MCB | A-D2 | Rev A (v4) board set for M1; the shipped cell uses Rev B | 0.18 | MCore program only |
@@ -106,7 +144,7 @@
 | PGM-BOM | RIG-C01 | PRS bench test rig: Rubber levelling feet M6 stud (4) for the rig base | 20.00 | MCore program only |
 | master BOM | LL-22 | EA rev A enable adapter for the Rev A boards (M1 prototype) | 20.00 | MCore program only |
 | master BOM | LL-02 | 2 spare PBC stages beyond one cell | 700.82 | MCore program only |
-| | | **Total program equipment** | **2,579.77** | |
+| | | **Total program equipment** | **3,364.59** | |
 
 ## Allocations for unpriced lines of designed units
 
@@ -182,7 +220,7 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 | Committed (approved/ordered long-lead lines in unit BOMs) | 3,966 |
 | Not committed | 16,831 |
 | Pro-rata cut needed on the uncommitted cost | 52% |
-| Program equipment (not per cell) | 2,580 |
+| Program equipment (not per cell) | 3,365 |
 
 Designed units alone: $18,999 = $6,999 over the target before any not-designed unit.
 

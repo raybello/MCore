@@ -42,6 +42,7 @@ units:
   # ---------------- Frame & enclosure (MCORE-8) ----------------
   - {id: FRM-BAS, plane: MCORE-46, kind: hardware,    gate: M3, path: platform/frame-enclosure/units/base-frame,            name: "Base and frame"}
   - {id: FRM-ENC, plane: MCORE-47, kind: hardware,    gate: M3, path: platform/frame-enclosure/units/enclosure,             name: "Enclosure, doors, interlocks, fan filter"}
+  - {id: FRM-STD, plane: MCORE-236, kind: hardware,   gate: M3, path: platform/frame-enclosure/units/cell-stand,            name: "Cell stand (owner-built mobile wood bench on levelling casters)"}
   # ---------------- Electronics (MCORE-9) ----------------
   - {id: ELC-PWR, plane: MCORE-48, kind: electronics, gate: M3, path: platform/electronics/units/power-safety,               name: "Power and safety chain"}
   - {id: ELC-MCB, plane: MCORE-49, kind: electronics, gate: M1, path: platform/electronics/units/motion-controllers,         name: "Motion controller boards"}
