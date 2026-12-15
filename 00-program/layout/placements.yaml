@@ -126,9 +126,14 @@ units:
     status: "CAD (ARM-ATC design, MCORE-33): master (5 deg wedge) + coupled tool plate, LOCKED, on the parked arm flange"
     envelope: {min: [450, 339, 430], max: [510, 410, 506]}
   ARM-WEE:
+    # Local origin = interface T of the fork's ATC-TP tool plate (ARM-ATC frame Fm, +Z up toward the master), so the
+    # fork sits on its rack cradle with the plate top at deck z 200 (ICD-04 4.6). Parked in rack slot 5 (275, 225),
+    # yaw 90 deg: the paddle hangs toward -x, lowest point 169 mm under the plate (ARM-WEE design 6, wee_arm_check K).
+    position: [275, 225, 386.18]
+    rotation: [0, 0, 90]
     group: RCK
-    status: "no CAD; wafer fork parked in rack slot 5 (275, 225) (tool plate only; paddle not drawn; ICD-01 1.3, CUR-HOT Q1)"
-    envelope: {min: [245, 195, 316.18], max: [305, 255, 386.18]}
+    status: "CAD (ARM-WEE design, MCORE-34): fork (neck, paddle, 3 ESD PEEK pads) + its ATC-TP plate, hanging in rack slot 5 at yaw 90"
+    envelope: {min: [132, 186, 216], max: [314, 264, 387]}
   ARM-RCK:
     group: RCK
     status: "no CAD; RCK zone x 155-395, y 185-435 less the corner x < 260, y > 338 (to CUR), cradles <= 120 mm high (ICD-01 1.3, plan 3.1, v1.2 rows 18, 34). The L-shaped zone cannot be one box: the envelope is the part y 185-338 (slots 1-5); slot 6 (325, 395) is not drawn"

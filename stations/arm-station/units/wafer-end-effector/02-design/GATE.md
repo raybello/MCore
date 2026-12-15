@@ -1,9 +1,9 @@
 ---
 gate: 02-design
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: agent:claude-arm-wee  # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
+date: 2026-12-14      # YYYY-MM-DD
+evidence: [stations/arm-station/units/wafer-end-effector/02-design/design.md, stations/arm-station/units/wafer-end-effector/02-design/bom.csv, stations/arm-station/units/wafer-end-effector/02-design/calcs/wee_params.py, stations/arm-station/units/wafer-end-effector/02-design/calcs/wee_calcs.py, stations/arm-station/units/wafer-end-effector/02-design/calcs/wee_calcs_output.txt, stations/arm-station/units/wafer-end-effector/02-design/calcs/wee_arm_check.py, stations/arm-station/units/wafer-end-effector/02-design/calcs/wee_arm_check_output.txt, stations/arm-station/units/wafer-end-effector/02-design/cad/wee_cad.py, stations/arm-station/units/wafer-end-effector/02-design/cad/wee_cad_output.txt, stations/arm-station/units/wafer-end-effector/02-design/cad/export/ARM-WEE.step, stations/arm-station/units/wafer-end-effector/02-design/cad/export/ARM-WEE.glb, stations/arm-station/units/wafer-end-effector/02-design/img/wee_assembly.png, stations/arm-station/units/wafer-end-effector/02-design/img/handoff_place.gif, stations/arm-station/units/wafer-end-effector/02-design/img/arm_path_clearance.png, stations/arm-station/units/wafer-end-effector/02-design/img/handoff_summary.png, stations/arm-station/units/wafer-end-effector/02-design/img/wee_rack_pose.png]  # repo paths or URLs proving each exit criterion
 ---
 # Gate 02-design · ARM-WEE
 

@@ -1,0 +1,254 @@
+{
+ "parts": {
+  "WEE-M01 neck": {
+   "material": "6061",
+   "volume_mm3": 30178.2,
+   "mass_g": 81.48,
+   "bbox_fm": [
+    -38.79,
+    38.79,
+    -38.79,
+    33.91,
+    -67.17,
+    -4.3
+   ]
+  },
+  "WEE-M02 paddle": {
+   "material": "6061",
+   "volume_mm3": 16381.8,
+   "mass_g": 44.23,
+   "bbox_fm": [
+    -39.17,
+    28.06,
+    -26.9,
+    143.07,
+    -169.39,
+    -29.0
+   ]
+  },
+  "WEE-P01 vacuum pad tine +x": {
+   "material": "PEEK-ESD",
+   "volume_mm3": 17.0,
+   "mass_g": 0.02,
+   "bbox_fm": [
+    21.36,
+    24.85,
+    50.67,
+    57.33,
+    -160.73,
+    -154.92
+   ]
+  },
+  "WEE-P02 vacuum pad tine -x": {
+   "material": "PEEK-ESD",
+   "volume_mm3": 17.0,
+   "mass_g": 0.02,
+   "bbox_fm": [
+    1.71,
+    6.05,
+    131.21,
+    134.39,
+    -120.41,
+    -112.77
+   ]
+  },
+  "WEE-P03 vacuum pad root": {
+   "material": "PEEK-ESD",
+   "volume_mm3": 17.0,
+   "mass_g": 0.02,
+   "bbox_fm": [
+    -11.98,
+    -8.83,
+    57.14,
+    64.36,
+    -88.5,
+    -83.41
+   ]
+  },
+  "WEE-C04 channel film, polyimide (COTS, simplified)": {
+   "material": "polyimide",
+   "volume_mm3": 54.3,
+   "mass_g": 0.08,
+   "bbox_fm": [
+    -31.88,
+    22.1,
+    4.95,
+    136.37,
+    -161.25,
+    -45.6
+   ]
+  },
+  "WEE-C01 push-in fitting M5 x \u00d83, U1 side (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 890.6,
+   "mass_g": null,
+   "bbox_fm": [
+    -10.5,
+    -1.5,
+    1.5,
+    10.5,
+    -24.8,
+    -10.8
+   ]
+  },
+  "WEE-C01 push-in fitting M5 x \u00d83, paddle side (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 890.6,
+   "mass_g": null,
+   "bbox_fm": [
+    -24.61,
+    -8.12,
+    1.85,
+    10.85,
+    -46.97,
+    -32.9
+   ]
+  },
+  "WEE-C02 PU tube \u00d83/2, 60 mm (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 167.4,
+   "mass_g": null,
+   "bbox_fm": [
+    -17.88,
+    -5.1,
+    4.62,
+    12.11,
+    -38.47,
+    -23.46
+   ]
+  },
+  "WEE-C03 M3x10 SHCS plate screw +x+y (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 71.3,
+   "mass_g": null,
+   "bbox_fm": [
+    12.25,
+    17.75,
+    12.25,
+    17.75,
+    -13.8,
+    -10.8
+   ]
+  },
+  "WEE-C03 M3x10 SHCS plate screw +x-y (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 71.3,
+   "mass_g": null,
+   "bbox_fm": [
+    12.25,
+    17.75,
+    -17.75,
+    -12.25,
+    -13.8,
+    -10.8
+   ]
+  },
+  "WEE-C03 M3x10 SHCS plate screw -x+y (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 71.3,
+   "mass_g": null,
+   "bbox_fm": [
+    -17.75,
+    -12.25,
+    12.25,
+    17.75,
+    -13.8,
+    -10.8
+   ]
+  },
+  "ref ATC-TP tool plate (ARM-ATC, with U1 bore)": {
+   "material": "6061",
+   "volume_mm3": 7501.8,
+   "mass_g": 20.25,
+   "bbox_fm": [
+    -26.63,
+    26.63,
+    -28.0,
+    24.92,
+    -4.3,
+    0.0
+   ]
+  }
+ },
+ "checks": {
+  "paddle_z": [
+   -3.0,
+   -0.5
+  ],
+  "paddle_metal_t": 2.5,
+  "pad_top_z": -0.0,
+  "thickness_incl_pads": 3.0,
+  "tine_tip_y": 28.0,
+  "inner_span": 86.0,
+  "volume_between_tines_y_gt_-44_mm3": 0.0,
+  "max_z_under_prs_dock_footprint_fp": -0.0,
+  "prs_dock_rule_fp_z_at_handoff": 21.225,
+  "prs_dock_rule_fp_z_at_approach_A15": 6.225,
+  "fork_min_z_fp": -3.0,
+  "keepout_violation_mm3": 0.0,
+  "key_access_obstruction_mm3": 0.0,
+  "fitting_tube_vs_neck_mm3": 0.0,
+  "neck_vs_paddle_mm3": 0.0,
+  "rack_post_column_obstruction_mm3": 0.0,
+  "free_rack_post_angles_deg": [
+   0,
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   100,
+   110,
+   140,
+   150,
+   160,
+   230,
+   240,
+   250,
+   260,
+   270,
+   280,
+   290,
+   300,
+   310,
+   320,
+   330,
+   340,
+   350
+  ],
+  "rack_min_z_fm": -169.39,
+  "rack_xy_extent_fm": [
+   -39.2,
+   38.8,
+   -38.8,
+   143.1
+  ],
+  "tcp_in_fm": [
+   7.84,
+   85.0,
+   -123.79
+  ],
+  "T_in_fp": [
+   15.86,
+   -142.53,
+   45.21
+  ],
+  "cg_fm": [
+   -10.1,
+   10.5,
+   -36.5
+  ],
+  "cg_fp": [
+   21.2,
+   -112.3,
+   20.6
+  ],
+  "mass_made_g": 125.8
+ },
+ "mass_made_g": 125.8,
+ "mass_film_g": 0.08
+}

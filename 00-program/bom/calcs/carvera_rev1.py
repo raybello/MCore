@@ -69,6 +69,7 @@ STOCK_GIVEN = {
     "CUR-M01": (185.0, 185.0, 8.0), "CUR-M02": (155.0, 155.0, 12.7), "CTS-M01": (265.0, 160.0, 8.0),
     "CTS-M06": (160.0, 160.0, 60.0), "ENC-G01": (64.0, 64.0, 3.175), "OPT-BODY": (95.0, 60.0, 75.0), "OPT-BP": (95.0, 25.0, 125.0),
     "FST-BAS-M": (150.0, 150.0, 65.0), "T1S-BPL": (60.0, 60.0, 8.0), "T1S-FRM": (16.0, 33.0, 40.0),
+    "WEE-M01": (76.2, 76.2, 70.0), "WEE-M02": (112.0, 166.0, 4.0), "WEE-FIX": (60.0, 60.0, 50.0),
 }
 SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; default 1
     "CTS-M01": 2, "CTS-M02": 2, "CTS-M03": 2, "CTS-M05": 2, "CTS-M06": 2, "CTS-M07": 2, "CTS-M10": 1,
@@ -79,7 +80,7 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "OPT-BODY": 3, "OPT-BP": 2, "DCK-BAR": 3, "DCK-CUP": 2, "T1S-BPL": 2, "T1S-FRM": 2, "T1S-MOV": 2,
     "ATC-M01": 2, "ATC-M02": 2, "ATC-M03": 2, "ATC-M04": 1, "ATC-M05": 1, "ATC-M06": 1, "ATC-TP": 1,
     "T1S-CRT": 2, "CHK-BOD": 2, "CHK-LOC": 2, "ARM-INT-P05": 2, "RIG-COL": 2, "RIG-BAS": 1, "EXH-BLK": 2,
-    "FRM-BAS-P05": 1, "BAS-J01": 2, "BAS-J02": 1, "ENC-G01": 1,
+    "FRM-BAS-P05": 1, "WEE-M01": 3, "WEE-M02": 2, "WEE-P01": 1, "WEE-FIX": 1, "BAS-J01": 2, "BAS-J02": 1, "ENC-G01": 1,
 }
 # ---------------------------------------------------------------- queue priority (what each part unblocks)
 TESTS = {
@@ -103,6 +104,7 @@ PRIO = {
     **{f"CUR-M0{i}": 3 for i in range(1, 8)},
     **{f"CTS-M{i:02d}": 4 for i in range(1, 12)},
     **{k: 5 for k in ("ATC-M01", "ATC-M02", "ATC-M03", "ATC-M04", "ATC-M05", "ATC-M06", "ATC-TP")},
+    **{k: 5 for k in ("WEE-M01", "WEE-M02", "WEE-P01", "WEE-FIX")},
     "ARM-INT-P05": 5, "MFR-202": 5, "MFR-203": 5, "MFR-204": 5, "MFR-205": 5,
     "FST-BAS-M": 6, "FST-EEA-M": 6, "UP-BB-M": 6, "UP-EE-M": 6, "UP-MH-M": 6, "UP-MM-M": 6,
     "EXH-BLK": 7, "FRM-BAS-P05": 7,
