@@ -1,0 +1,741 @@
+{
+ "parts": {
+  "W02 drive plate (CTS-SPN M02 outline trimmed to the pod)": {
+   "material": "6061",
+   "bbox": [
+    108.9,
+    153.44,
+    6.0
+   ],
+   "xmin": -72.58,
+   "xmax": 36.32,
+   "ymin": -117.12,
+   "ymax": 36.32,
+   "zmin": 62.0,
+   "zmax": 68.0,
+   "volume_mm3": 44306.4,
+   "mass_g": 119.6
+  },
+  "R-M03 bearing housing (CTS-SPN, reused)": {
+   "material": "6061",
+   "bbox": [
+    60.0,
+    60.0,
+    60.0
+   ],
+   "xmin": -30.0,
+   "xmax": 30.0,
+   "ymin": -30.0,
+   "ymax": 30.0,
+   "zmin": 68.0,
+   "zmax": 128.0,
+   "volume_mm3": 74281.0,
+   "mass_g": 200.6
+  },
+  "R-M04 vacuum seal block (CTS-SPN, reused)": {
+   "material": "6061",
+   "bbox": [
+    45.1,
+    45.1,
+    12.0
+   ],
+   "xmin": -22.55,
+   "xmax": 22.55,
+   "ymin": -22.55,
+   "ymax": 22.55,
+   "zmin": 32.0,
+   "zmax": 44.0,
+   "volume_mm3": 8646.4,
+   "mass_g": 23.3
+  },
+  "R-M09 tach index disc (CTS-SPN, reused)": {
+   "material": "6061",
+   "bbox": [
+    50.0,
+    50.0,
+    1.5
+   ],
+   "xmin": -25.0,
+   "xmax": 25.0,
+   "ymin": -25.0,
+   "ymax": 25.0,
+   "zmin": 45.5,
+   "zmax": 47.0,
+   "volume_mm3": 2192.7,
+   "mass_g": 5.9
+  },
+  "R-J01 spindle shaft (CTS-SPN, reused)": {
+   "material": "316",
+   "bbox": [
+    24.0,
+    24.0,
+    104.0
+   ],
+   "xmin": -12.0,
+   "xmax": 12.0,
+   "ymin": -12.0,
+   "ymax": 12.0,
+   "zmin": 34.0,
+   "zmax": 138.0,
+   "volume_mm3": 8356.6,
+   "mass_g": 66.9
+  },
+  "R-S02 belt guard (CTS-SPN, reused)": {
+   "material": "5052",
+   "bbox": [
+    83.18,
+    118.54,
+    20.0
+   ],
+   "xmin": -72.27,
+   "xmax": 10.91,
+   "ymin": -116.8,
+   "ymax": 1.73,
+   "zmin": 41.0,
+   "zmax": 61.0,
+   "volume_mm3": 5344.7,
+   "mass_g": 14.3
+  },
+  "C01 BLDC motor 42BLR83-24-01 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    42.0,
+    42.0,
+    104.0
+   ],
+   "xmin": -71.56,
+   "xmax": -29.56,
+   "ymin": -116.1,
+   "ymax": -74.1,
+   "zmin": 47.0,
+   "zmax": 151.0,
+   "volume_mm3": 115745.7,
+   "mass_g": null
+  },
+  "C07 GT2 pulley 20T spindle (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    15.73,
+    15.73,
+    10.0
+   ],
+   "xmin": -7.87,
+   "xmax": 7.87,
+   "ymin": -7.87,
+   "ymax": 7.87,
+   "zmin": 49.0,
+   "zmax": 59.0,
+   "volume_mm3": 1158.5,
+   "mass_g": null
+  },
+  "C08 GT2 pulley 40T motor (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    28.46,
+    28.46,
+    10.0
+   ],
+   "xmin": -64.8,
+   "xmax": -36.33,
+   "ymin": -109.33,
+   "ymax": -80.86,
+   "zmin": 49.0,
+   "zmax": 59.0,
+   "volume_mm3": 5861.0,
+   "mass_g": null
+  },
+  "C05 bearing 61800-2Z 1 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    19.0,
+    19.0,
+    5.0
+   ],
+   "xmin": -9.5,
+   "xmax": 9.5,
+   "ymin": -9.5,
+   "ymax": 9.5,
+   "zmin": 69.0,
+   "zmax": 74.0,
+   "volume_mm3": 1024.9,
+   "mass_g": null
+  },
+  "C05 bearing 61800-2Z 2 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    19.0,
+    19.0,
+    5.0
+   ],
+   "xmin": -9.5,
+   "xmax": 9.5,
+   "ymin": -9.5,
+   "ymax": 9.5,
+   "zmin": 122.0,
+   "zmax": 127.0,
+   "volume_mm3": 1024.9,
+   "mass_g": null
+  },
+  "C14 slotted optical sensor (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    17.56,
+    17.67,
+    14.0
+   ],
+   "xmin": 7.04,
+   "xmax": 24.59,
+   "ymin": -27.55,
+   "ymax": -9.88,
+   "zmin": 39.0,
+   "zmax": 53.0,
+   "volume_mm3": 2184.0,
+   "mass_g": null
+  },
+  "W05 vacuum chuck": {
+   "material": "PP",
+   "bbox": [
+    60.0,
+    60.0,
+    24.0
+   ],
+   "xmin": -30.0,
+   "xmax": 30.0,
+   "ymin": -30.0,
+   "ymax": 30.0,
+   "zmin": 126.0,
+   "zmax": 150.0,
+   "volume_mm3": 37585.0,
+   "mass_g": 34.0
+  },
+  "W06 bowl": {
+   "material": "PP",
+   "bbox": [
+    166.0,
+    154.0,
+    73.0
+   ],
+   "xmin": -89.0,
+   "xmax": 77.0,
+   "ymin": -77.0,
+   "ymax": 77.0,
+   "zmin": 77.0,
+   "zmax": 150.0,
+   "volume_mm3": 218905.8,
+   "mass_g": 198.1
+  },
+  "W06b stub orifice ring (PP)": {
+   "material": "PP",
+   "bbox": [
+    3.0,
+    43.6,
+    43.6
+   ],
+   "xmin": -83.0,
+   "xmax": -80.0,
+   "ymin": -21.8,
+   "ymax": 21.8,
+   "zmin": 98.2,
+   "zmax": 141.8,
+   "volume_mm3": 709.1,
+   "mass_g": 0.6
+  },
+  "W20 drive pod (HDPE)": {
+   "material": "HDPE",
+   "bbox": [
+    116.26,
+    160.8,
+    157.0
+   ],
+   "xmin": -76.26,
+   "xmax": 40.0,
+   "ymin": -120.8,
+   "ymax": 40.0,
+   "zmin": 3.0,
+   "zmax": 160.0,
+   "volume_mm3": 194922.6,
+   "mass_g": 185.2
+  },
+  "C20 housing O-ring cover seal (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    46.0,
+    46.0,
+    2.0
+   ],
+   "xmin": -23.0,
+   "xmax": 23.0,
+   "ymin": -23.0,
+   "ymax": 23.0,
+   "zmin": 80.0,
+   "zmax": 82.0,
+   "volume_mm3": 810.5,
+   "mass_g": null
+  },
+  "C12 bowl standoff 1 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    10.0,
+    10.0,
+    78.0
+   ],
+   "xmin": 25.0,
+   "xmax": 35.0,
+   "ymin": 46.96,
+   "ymax": 56.96,
+   "zmin": 3.0,
+   "zmax": 81.0,
+   "volume_mm3": 6126.1,
+   "mass_g": null
+  },
+  "C12 bowl standoff 2 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    10.0,
+    10.0,
+    78.0
+   ],
+   "xmin": -65.0,
+   "xmax": -55.0,
+   "ymin": -5.0,
+   "ymax": 5.0,
+   "zmin": 3.0,
+   "zmax": 81.0,
+   "volume_mm3": 6126.1,
+   "mass_g": null
+  },
+  "C12 bowl standoff 3 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    10.0,
+    10.0,
+    78.0
+   ],
+   "xmin": 25.0,
+   "xmax": 35.0,
+   "ymin": -56.96,
+   "ymax": -46.96,
+   "zmin": 3.0,
+   "zmax": 81.0,
+   "volume_mm3": 6126.1,
+   "mass_g": null
+  },
+  "C21 purge and harness conduit PP \u00d826 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    69.55,
+    111.88,
+    66.0
+   ],
+   "xmin": 26.09,
+   "xmax": 95.64,
+   "ymin": 5.6,
+   "ymax": 117.48,
+   "zmin": 27.0,
+   "zmax": 93.0,
+   "volume_mm3": 71780.8,
+   "mass_g": null
+  },
+  "C22 station connector box, cell side (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    57.0,
+    23.0,
+    60.0
+   ],
+   "xmin": 93.0,
+   "xmax": 150.0,
+   "ymin": 95.0,
+   "ymax": 118.0,
+   "zmin": 0.0,
+   "zmax": 60.0,
+   "volume_mm3": 78660.0,
+   "mass_g": null
+  },
+  "W07 lid": {
+   "material": "PP",
+   "bbox": [
+    152.0,
+    152.0,
+    38.5
+   ],
+   "xmin": -76.0,
+   "xmax": 76.0,
+   "ymin": -76.0,
+   "ymax": 76.0,
+   "zmin": 127.5,
+   "zmax": 166.0,
+   "volume_mm3": 119095.8,
+   "mass_g": 107.8
+  },
+  "W08 lid valve manifold block": {
+   "material": "PP",
+   "bbox": [
+    113.87,
+    111.79,
+    18.0
+   ],
+   "xmin": -62.99,
+   "xmax": 50.88,
+   "ymin": -50.67,
+   "ymax": 61.12,
+   "zmin": 166.0,
+   "zmax": 184.0,
+   "volume_mm3": 113400.0,
+   "mass_g": 102.6
+  },
+  "C30 air-operated PTFE diaphragm valves x5 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    98.2,
+    93.61,
+    55.0
+   ],
+   "xmin": -53.07,
+   "xmax": 45.13,
+   "ymin": -45.13,
+   "ymax": 48.48,
+   "zmin": 184.0,
+   "zmax": 239.0,
+   "volume_mm3": 215600.0,
+   "mass_g": null
+  },
+  "C31 nozzles PFA/PTFE (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    25.08,
+    23.47,
+    8.5
+   ],
+   "xmin": -19.73,
+   "xmax": 5.34,
+   "ymin": -5.34,
+   "ymax": 18.12,
+   "zmin": 157.5,
+   "zmax": 166.0,
+   "volume_mm3": 123.9,
+   "mass_g": null
+  },
+  "R-M08 lid arm (CTS-SPN, reused)": {
+   "material": "6061",
+   "bbox": [
+    46.42,
+    59.13,
+    8.0
+   ],
+   "xmin": 22.28,
+   "xmax": 68.7,
+   "ymin": -122.16,
+   "ymax": -63.03,
+   "zmin": 162.0,
+   "zmax": 170.0,
+   "volume_mm3": 10228.7,
+   "mass_g": 27.6
+  },
+  "C02 guided cylinder 2x\u00d810 x 55 (CTS-SPN C02, COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    50.15,
+    51.4,
+    105.0
+   ],
+   "xmin": 21.27,
+   "xmax": 71.42,
+   "ymin": -125.08,
+   "ymax": -73.69,
+   "zmin": 32.0,
+   "zmax": 137.0,
+   "volume_mm3": 132300.0,
+   "mass_g": null
+  },
+  "C02b cylinder rods (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    17.06,
+    19.15,
+    25.0
+   ],
+   "xmin": 37.81,
+   "xmax": 54.87,
+   "ymin": -108.96,
+   "ymax": -89.81,
+   "zmin": 137.0,
+   "zmax": 162.0,
+   "volume_mm3": 628.3,
+   "mass_g": null
+  },
+  "W09 cylinder riser (PP)": {
+   "material": "PP",
+   "bbox": [
+    50.15,
+    51.4,
+    29.0
+   ],
+   "xmin": 21.27,
+   "xmax": 71.42,
+   "ymin": -125.08,
+   "ymax": -73.69,
+   "zmin": 3.0,
+   "zmax": 32.0,
+   "volume_mm3": 36540.0,
+   "mass_g": 33.1
+  },
+  "C03W pneumatic lock pin \u00d810, spring-extended, air-retract (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    10.0,
+    10.0,
+    30.0
+   ],
+   "xmin": 41.34,
+   "xmax": 51.34,
+   "ymin": -104.38,
+   "ymax": -94.38,
+   "zmin": 137.0,
+   "zmax": 167.0,
+   "volume_mm3": 1767.1,
+   "mass_g": null
+  },
+  "C04 coded lid switch IP67 on the cylinder outboard face (CTS-SPN C04, COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    18.02,
+    18.65,
+    33.0
+   ],
+   "xmin": 52.48,
+   "xmax": 70.5,
+   "ymin": -121.77,
+   "ymax": -103.12,
+   "zmin": 125.0,
+   "zmax": 158.0,
+   "volume_mm3": 2336.0,
+   "mass_g": null
+  },
+  "W10 drain manifold block (PP)": {
+   "material": "PP",
+   "bbox": [
+    70.0,
+    20.0,
+    30.0
+   ],
+   "xmin": -65.0,
+   "xmax": 5.0,
+   "ymin": 48.0,
+   "ymax": 68.0,
+   "zmin": 45.0,
+   "zmax": 75.0,
+   "volume_mm3": 42000.0,
+   "mass_g": 38.0
+  },
+  "C32 PTFE convoluted coupling drain -> manifold (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    12.0,
+    12.0,
+    2.0
+   ],
+   "xmin": -36.0,
+   "xmax": -24.0,
+   "ymin": 52.0,
+   "ymax": 64.0,
+   "zmin": 75.0,
+   "zmax": 77.0,
+   "volume_mm3": 226.2,
+   "mass_g": null
+  },
+  "C33 drain valve OX air-operated PTFE (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    14.0,
+    20.0,
+    34.0
+   ],
+   "xmin": -63.0,
+   "xmax": -49.0,
+   "ymin": 48.0,
+   "ymax": 68.0,
+   "zmin": 11.0,
+   "zmax": 45.0,
+   "volume_mm3": 7915.4,
+   "mass_g": null
+  },
+  "C33 drain valve IOD air-operated PTFE (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    14.0,
+    20.0,
+    34.0
+   ],
+   "xmin": -45.67,
+   "xmax": -31.67,
+   "ymin": 48.0,
+   "ymax": 68.0,
+   "zmin": 11.0,
+   "zmax": 45.0,
+   "volume_mm3": 7915.4,
+   "mass_g": null
+  },
+  "C33 drain valve SOL air-operated PTFE (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    14.0,
+    20.0,
+    34.0
+   ],
+   "xmin": -28.33,
+   "xmax": -14.33,
+   "ymin": 48.0,
+   "ymax": 68.0,
+   "zmin": 11.0,
+   "zmax": 45.0,
+   "volume_mm3": 7915.4,
+   "mass_g": null
+  },
+  "C33 drain valve AQ air-operated PTFE (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    14.0,
+    20.0,
+    34.0
+   ],
+   "xmin": -11.0,
+   "xmax": 3.0,
+   "ymin": 48.0,
+   "ymax": 68.0,
+   "zmin": 11.0,
+   "zmax": 45.0,
+   "volume_mm3": 7915.4,
+   "mass_g": null
+  },
+  "W11 conductivity sump + cell (PP, 316 electrodes)": {
+   "material": "PP",
+   "bbox": [
+    30.0,
+    30.0,
+    32.0
+   ],
+   "xmin": -77.0,
+   "xmax": -47.0,
+   "ymin": 10.0,
+   "ymax": 40.0,
+   "zmin": 5.0,
+   "zmax": 37.0,
+   "volume_mm3": 22619.5,
+   "mass_g": 20.5
+  },
+  "C34 bowl high-level sensor IP67 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    10.0,
+    10.0,
+    22.0
+   ],
+   "xmin": -60.0,
+   "xmax": -50.0,
+   "ymin": 35.0,
+   "ymax": 45.0,
+   "zmin": 63.0,
+   "zmax": 85.0,
+   "volume_mm3": 1727.9,
+   "mass_g": null
+  },
+  "C35 PFA drain lines 3/8 in, one per stream (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    70.83,
+    68.95,
+    9.6
+   ],
+   "xmin": -72.46,
+   "xmax": -1.63,
+   "ymin": 20.83,
+   "ymax": 89.78,
+   "zmin": 6.2,
+   "zmax": 15.8,
+   "volume_mm3": 11446.6,
+   "mass_g": null
+  }
+ },
+ "assembly": {
+  "joints_and_inherited_cts_fits": [
+   [
+    "R-M04 vacuum seal block (CTS-SPN, reused)",
+    "R-J01 spindle shaft (CTS-SPN, reused)",
+    53.3
+   ],
+   [
+    "R-M04 vacuum seal block (CTS-SPN, reused)",
+    "R-S02 belt guard (CTS-SPN, reused)",
+    10.9
+   ],
+   [
+    "R-M09 tach index disc (CTS-SPN, reused)",
+    "R-S02 belt guard (CTS-SPN, reused)",
+    22.3
+   ],
+   [
+    "R-M09 tach index disc (CTS-SPN, reused)",
+    "C14 slotted optical sensor (COTS, simplified)",
+    66.6
+   ],
+   [
+    "R-S02 belt guard (CTS-SPN, reused)",
+    "C14 slotted optical sensor (COTS, simplified)",
+    34.7
+   ],
+   [
+    "W20 drive pod (HDPE)",
+    "C21 purge and harness conduit PP \u00d826 (COTS, simplified)",
+    1588.0
+   ],
+   [
+    "C33 drain valve OX air-operated PTFE (COTS, simplified)",
+    "C35 PFA drain lines 3/8 in, one per stream (COTS, simplified)",
+    29.5
+   ],
+   [
+    "C33 drain valve IOD air-operated PTFE (COTS, simplified)",
+    "C35 PFA drain lines 3/8 in, one per stream (COTS, simplified)",
+    29.5
+   ],
+   [
+    "C33 drain valve SOL air-operated PTFE (COTS, simplified)",
+    "C35 PFA drain lines 3/8 in, one per stream (COTS, simplified)",
+    29.5
+   ],
+   [
+    "C33 drain valve AQ air-operated PTFE (COTS, simplified)",
+    "C35 PFA drain lines 3/8 in, one per stream (COTS, simplified)",
+    29.5
+   ],
+   [
+    "W11 conductivity sump + cell (PP, 316 electrodes)",
+    "C35 PFA drain lines 3/8 in, one per stream (COTS, simplified)",
+    1071.7
+   ]
+  ],
+  "bench_min": [
+   106.0,
+   564.92,
+   186.18
+  ],
+  "bench_max": [
+   345.0,
+   808.0,
+   425.18
+  ],
+  "sub_bench_x": [
+   106.0,
+   272.0
+  ],
+  "sub_bench_y": [
+   564.92,
+   779.78
+  ],
+  "top_closed_z": 239.0,
+  "top_lid_open_z": 294.0,
+  "pod_inner_volume_l": 0.789,
+  "interferences": []
+ }
+}

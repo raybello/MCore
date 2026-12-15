@@ -173,9 +173,10 @@ units:
     status: "CAD (WET-EXH design, MCORE-41): sub-enclosure x 42-285, y 552-808, roof 400 above the deck; arm shutter and cylinder x 285-304 (cell side; PM option (a), CTS-SPN path >= 20 mm); under-deck chemical cabinet x 25-325, y 560-805, z 0-125 on the bench (FRM-BAS-R16 WASTE zone); duct stubs to x 2 (exterior duct is a site part)"
     envelope: {min: [2, 552, 0], max: [325, 808, 586.18]}
   WET-BNC:
+    position: [195, 690, 186.18]       # local origin = spindle axis at the deck top (WET-BNC design 3, MCORE-40)
     group: WET
-    status: "no CAD; inside the WET-EXH sub-enclosure; envelope = the WET-EXH bowl allocation, outer dia <= 157 centred on the hand-off (195, 690) (WET-EXH design 13, PM option (a), MCORE-146/156)"
-    envelope: {min: [116.5, 611.5, 186.18], max: [273.5, 768.5, 436.18]}
+    status: "CAD (WET-BNC design, MCORE-40): spin-etch processor in the WET-EXH sub-enclosure and floor tray, lid closed (lid raises 55 mm to z 294 above the deck); bowl Ø154 at the hand-off (195, 690), Ø50 stub into the plenum port; drive in a sealed pod at cell pressure; harness/purge conduit and connector box on the cell side of the arm-side wall to x 345"
+    envelope: {min: [106, 565, 186.18], max: [345, 808, 480.18]}
 
   # ---------------- Cure ----------------
   CUR-HOT:
@@ -242,6 +243,6 @@ handoffs:
   WIO-CAS:  {xy: [130, 120], z_s: [180, 190, 200, 210, 220], heading: -110, A: "slot: horizontal entry at Z_s + 2", retreat: "90 mm at Z_s - 3, then lift 50", source: "WIO-CAS design 3 (MCORE-36); ARM-WEE Q5 (MCORE-188); was 110 mm at z 160 (MCORE-160)"}
   WIO-PAL:  {xy: [255, 120], z_s: 160, heading: -70, A: 30, retreat: "70 mm at Z_s - 3, then lift 30", source: "WIO-PAL design 3 (MCORE-37); ARM-WEE Q5 proposed (240, 120) heading -75; was 90 mm (MCORE-160)"}
   CTS-SPN:  {xy: [535, 728], z_s: 125, heading: 68, A: 20, retreat: "60 mm turned 4 deg toward +X, then lift", source: "CTS-SPN design 3, review Q1/Q7 (PR #51, MCORE-151)"}
-  WET-BNC:  {xy: [195, 690], z_s: 150, heading: TBD, A: 40, retreat: "re-taught by ARM-INT (MCORE-150); through the WET-EXH shutter opening", source: "WET-EXH option (a) (PR #50, MCORE-156); was (210, 690)"}
+  WET-BNC:  {xy: [195, 690], z_s: 150, heading: 166, A: 20, retreat: "60 mm at Z_s - 3 along -heading, then lift 20; through the WET-EXH shutter opening", source: "WET-BNC design 3 (MCORE-40), ARM-WEE Q3 path with A 20 for the reused CTS lid; was A 40 (ICD-03 proposal)"}
   CUR-HOT:  {xy: [140, 458], z_s: 160, heading: 135, A: 30, retreat: "straight 90 mm, then lift", source: "CUR-HOT design 3 (PR #53, MCORE-159)"}
   PRS-CHK:  {xy: [790, 640], z_s: TBD, heading: 90, A: 15, retreat: "-Y between the bridge columns", source: "ICD-03 3.4, ICD-01 1.3 (paddle enters along deck +Y)"}

@@ -82,7 +82,8 @@ PROGRAM_EQUIP = {
                             "SAF-09", "SAF-10", "SAF-13", "SAF-14")},
 }
 # Priced lines bought with spares: per-cell qty (the rest = program spares). Source: the line's own note.
-PER_CELL_QTY = {"ENC-PCB": 2, "B-PCB": 2, "CXY-C02": 52, "CTS-C06": 1, "CTS-C09": 1, "CTS-C16": 1, "MFR-303": 2}
+PER_CELL_QTY = {"ENC-PCB": 2, "B-PCB": 2, "CXY-C02": 52, "CTS-C06": 1, "CTS-C09": 1, "CTS-C16": 1, "MFR-303": 2,
+                "WET-C06": 2, "WET-C09": 1}
 # Master-BOM lines for program equipment that no unit BOM lists (ordered qty)
 PROGRAM_LL = [("LL-22", 5, "EA rev A enable adapter for the Rev A boards (M1 prototype)", NOT_BUYER),
               ("LL-02", 2, "2 spare PBC stages beyond one cell", NOT_BUYER)]
@@ -244,9 +245,11 @@ CANDIDATES = [
     ("FRM-BAS", 400.0,
      "76 bent brackets ($304 ASSUMPTION) -> standard 4040 corner brackets or printed; extrusion and deck plates on "
      "real quotes (ORD-013, ORD-017) instead of the single-piece DigiKey and retail-plate prices used here"),
-    ("WET-BNC", 300.0,
-     "design to $600 instead of the $900 allocation by reusing the CTS-SPN drive, spindle, lid and lock parts "
-     "unchanged (only the bowl, chuck and wetted parts in DR-05 materials) and one valve manifold"),
+    ("WET-BNC", 475.0,
+     "design (MCORE-40) came in at ~$2,000, not $600: no powered part may sit in the vapour space (air-operated "
+     "valves + pilots), and hardware segregation needs 4 drain valves. Levers in WET-BNC design 12 Q1: time-pressure "
+     "dispense on the per-stream pot valves without the 5 liquid valves (-$295, accuracy demo first), share the CTS "
+     "pot regulator (-$70), reed lid switch for the coded switch (-$50), offcut stock (-$60); estimate $475"),
     ("WIO-CAS", 40.0,
      "owner decision Q11 on PR #66 (MCORE-206): +$34 accepted for rev 1, levers to this study: carrier/base 6061 from "
      "offcuts (-$25 to -$40), ESD PEEK from the WEE-PK offcut (-$12); estimate $40"),
@@ -350,7 +353,7 @@ def model() -> dict:
                     continue
                 if p is None:
                     if ln["fab_route"] == "print-ad5m" or pid in covered or (
-                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE", "WIO-CAS", "WIO-PAL")):
+                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE", "WIO-CAS", "WIO-PAL", "WET-BNC")):
                         unpriced.append(pid)
                         continue
                     issues.append(f"{u['id']} {pid}: unpriced and no allocation")
@@ -435,7 +438,7 @@ def main() -> None:
         for ids, usd, basis in items:
             print(f"| {uid} | {', '.join(ids)} | {usd:,.2f} | {basis} |")
     print("\nPrinted parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled parts are covered by "
-          "their own stock lines (CTS-STK, CUR-STK, ATC-STK, WEE-STK, CAS-STK/CAS-PK, PAL-STK). Spares inside unpriced lines are inside the allocations (small).")
+          "their own stock lines (CTS-STK, CUR-STK, ATC-STK, WEE-STK, CAS-STK/CAS-PK, PAL-STK, WET-STK). Spares inside unpriced lines are inside the allocations (small).")
 
     print("\n## Lines not costed here\n")
     print("| Unit | Line | Reason |")

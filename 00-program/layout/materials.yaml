@@ -193,6 +193,39 @@ parts:
   "CUR-HOT/wafer*": wafer-au
   "CUR-HOT/M07*": al-black
   "CUR-HOT/*": al-clear
+  # WET-BNC (spin-etch processor, MCORE-40): wetted parts PP-H / PTFE / PFA (DR-05), reused CTS drive in 6061, pod HDPE
+  "WET-BNC/W05*": {material: "polypropylene (PP-H)", colour: "#E9E6DC", finish: machined, roughness: 0.6}
+  "WET-BNC/W06*": {material: "polypropylene (PP-H)", colour: "#E9E6DC", finish: machined, roughness: 0.6}
+  "WET-BNC/W07*": {material: "polypropylene (PP-H)", colour: "#E9E6DC", finish: machined, roughness: 0.6}
+  "WET-BNC/W08*": {material: "polypropylene (PP-H)", colour: "#DCD6C3", finish: machined, roughness: 0.6}
+  "WET-BNC/W09*": {material: "polypropylene (PP-H)", colour: "#DCD6C3", finish: machined, roughness: 0.6}
+  "WET-BNC/W10*": {material: "polypropylene (PP-H)", colour: "#DCD6C3", finish: machined, roughness: 0.6}
+  "WET-BNC/W11*": {material: "polypropylene (PP-H)", colour: "#DCD6C3", finish: machined, roughness: 0.6}
+  "WET-BNC/W20*": {material: HDPE, colour: "#5E7F9C", finish: machined, roughness: 0.7}
+  "WET-BNC/W02*": al-mill
+  "WET-BNC/R-J01*": {material: "316 stainless steel", colour: "#B8BCC2", finish: turned, metallic: 1.0, roughness: 0.25}
+  "WET-BNC/R-S02*": galvanised
+  "WET-BNC/R-*": al-clear
+  "WET-BNC/C30*": {material: "air-operated PTFE diaphragm valve (COTS)", colour: "#F4F4F0", finish: moulded, roughness: 0.5}
+  "WET-BNC/C33*": {material: "air-operated PTFE diaphragm valve (COTS)", colour: "#F4F4F0", finish: moulded, roughness: 0.5}
+  "WET-BNC/C31*": {material: PFA, colour: "#F0F0EC", finish: extruded, opacity: 0.8, roughness: 0.3}
+  "WET-BNC/C35*": {material: PFA, colour: "#F0F0EC", finish: extruded, opacity: 0.8, roughness: 0.3}
+  "WET-BNC/C32*": {material: PTFE, colour: "#FAFAF7", finish: moulded, roughness: 0.5}
+  "WET-BNC/C01*": {material: "BLDC motor (COTS)", colour: "#2B2D31", finish: matte, metallic: 0.3, roughness: 0.6}
+  "WET-BNC/C02*": al-clear
+  "WET-BNC/C03W*": al-clear
+  "WET-BNC/C04*": connector
+  "WET-BNC/C14*": connector
+  "WET-BNC/C34*": connector
+  "WET-BNC/C21*": pp-pipe
+  "WET-BNC/C22*": connector
+  "WET-BNC/C0[5-8]*": steel
+  "WET-BNC/C12*": pp-natural
+  "WET-BNC/C20*": rubber
+  "WET-BNC/ARM-WEE*": al-mill
+  "WET-BNC/ref wafer*": wafer-au
+  "WET-BNC/ref liquid*": {material: "liquid (reference)", colour: "#E8772E", finish: glossy, opacity: 0.8, roughness: 0.1}
+  "WET-BNC/WET-EXH*": {material: "WET-EXH reference", colour: "#ECECE6", finish: translucent, opacity: 0.35}
   # CTS-SPN (spin coater, MCORE-38): wetted parts PP / PEEK / HDPE / PFA (DR-05), drive in 6061 and 5052
   "CTS-SPN/M05*": peek
   "CTS-SPN/M06*": {material: "polypropylene (PP-H)", colour: "#E9E6DC", finish: machined, roughness: 0.6}

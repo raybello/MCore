@@ -1,0 +1,83 @@
+{
+ "A 20, heading 166, retreat 60": {
+  "score": 0.184,
+  "jm_deg": 13.5,
+  "other_mm": 23.7,
+  "own_mm": 89.4,
+  "wall_mm": 84.3,
+  "worst": "CTS motor",
+  "where": "retreat 60 mm",
+  "tool": {
+   "bowl rim (+X side, under the paddle root)": 5.2,
+   "raised lid skirt": 10.3,
+   "raised lid top + valve block": 28.9,
+   "chuck (tines only)": 8.0,
+   "motor turret": 22.2,
+   "lid cylinder + lock + switch": 5.8,
+   "shutter opening edge": 6.2
+  },
+  "passed": true
+ },
+ "A 40, heading 166, retreat 60": {
+  "score": 0.112,
+  "jm_deg": 11.1,
+  "other_mm": 58.5,
+  "own_mm": 89.4,
+  "wall_mm": 84.3,
+  "worst": "CTS motor",
+  "where": "lift 40 mm",
+  "tool": {
+   "bowl rim (+X side, under the paddle root)": 5.2,
+   "raised lid skirt": -4.0,
+   "raised lid top + valve block": 22.7,
+   "chuck (tines only)": 8.0,
+   "motor turret": 22.2,
+   "lid cylinder + lock + switch": 5.8,
+   "shutter opening edge": 6.2
+  },
+  "passed": false
+ },
+ "A 20, heading 163, retreat 60": {
+  "score": -0.133,
+  "jm_deg": 8.7,
+  "other_mm": 40.0,
+  "own_mm": 85.7,
+  "wall_mm": 87.0,
+  "worst": "CTS motor",
+  "where": "lift 20 mm",
+  "tool": {
+   "bowl rim (+X side, under the paddle root)": 5.2,
+   "raised lid skirt": 10.3,
+   "raised lid top + valve block": 28.9,
+   "chuck (tines only)": 8.0,
+   "motor turret": 23.0,
+   "lid cylinder + lock + switch": 2.4,
+   "shutter opening edge": 6.2
+  },
+  "passed": false
+ },
+ "A 20, heading 166, retreat 70": {
+  "score": -0.111,
+  "jm_deg": 13.1,
+  "other_mm": 17.8,
+  "own_mm": 99.1,
+  "wall_mm": 86.7,
+  "worst": "CTS motor",
+  "where": "retreat 70 mm",
+  "tool": {
+   "bowl rim (+X side, under the paddle root)": 5.2,
+   "raised lid skirt": 10.3,
+   "raised lid top + valve block": 28.9,
+   "chuck (tines only)": 8.0,
+   "motor turret": 22.2,
+   "lid cylinder + lock + switch": 5.8,
+   "shutter opening edge": 6.2
+  },
+  "passed": false
+ },
+ "CTS-SPN path": {
+  "score": 0.035,
+  "other_mm": 41.9,
+  "worst": "walls"
+ }
+}

@@ -1,0 +1,137 @@
+
+A  Geometry, envelope and hand-off (R09, R10, R18)
+  A1 bowl outer diameter                                                        154.0 mm       PASS  (limit <= 157) 
+  A2 bowl to arm-side wall inner face / to plenum face                     6.65 / 8.0 mm       stub bridges the plenum gap and enters the port socket 4 mm
+  A3 parts inside the sub-enclosure (bench x / y extents)                106-272 / 565-780 mm       PASS  (limit x 106-278.65, y 563-800) x min = stub inside the plenum port socket
+  A4 height above the deck with the lid raised                                    294 mm       PASS  (limit <= 400 (roof)) closed 239
+  A5 seat proud of the bowl rim under the paddle root (ICD-03 3.3)               14.0 mm       PASS  (limit >= 8) 
+  A6 tine underside above the rim at release (Z_s - 6)                            8.0 mm       PASS  (limit >= 2) 
+  A7 raised skirt bottom over the wafer top at approach (A = 20)                 11.9 mm       PASS  (limit >= 10) skirt 182.5; at A = 40 it would be -8.1 (fails): A = 20 is set by the reused lid
+  A8 exhaust hood sector (r >= 73) outside the fork reach on -X (tine tips r)         63.7 mm       PASS  (limit < 73) hood +-35 deg about 180 deg, top z 150 < closed lid 162
+  A9 motor turret lateral distance from the paddle centre line                  104.5 mm       PASS  (limit >= 80.2) along 26.1; turret top 160 > Z_s: must stay outside the footprint
+  A10 lid cylinder group lateral distance from the paddle centre line            85.2 mm       PASS  (limit >= 80.5) along -69.0
+  A11 motor turret to tray walls (front / side)                             6.2 / 3.7 mm       
+  A12 whole-path arm check (bnc_arm_check.py), design path                       0.18 score    PASS  (limit >= 0 and tool margins) jm 13.5 deg, other 23.7 mm, own 89.4 mm; tool min 5.2 mm (bowl rim (+X side, under the paddle root))
+  A13 same path at the ICD-03 A = 40 proposal                                   fails          raised lid -4.0 mm
+  A14 CTS-SPN design path with the WET-BNC cell-side bodies                      0.04 score    PASS  (limit >= 0) other 41.9 mm (walls)
+
+B  Drive at 3000 rpm with the reused CTS drive (R03)
+  B1 inertia at the spindle (PP chuck, wafer, shaft, disc, motor reflected)         33.1 kg mm2   motor rotor inertia ASSUMED (CTS OI-2)
+  B2 motor torque margin at 3000 rpm, 1000 rpm/s ramp, 5 ml puddle                2.2 x        PASS  (limit >= 1.5) required 80.5 N mm at the motor, rated 179
+  B3 motor speed for 3000 rpm at the spindle (i = 2)                             1500 rpm      PASS  (limit <= 4000) drive runs at <= 37 % of its CTS duty
+  B4 low-speed puddle agitation 60 rpm: motor 30 rpm                               30 rpm      sensored BLDC holds it on the halls (BLD-305S low-speed limit UNVERIFIED, CTS OI-1); fallback: 0 rpm static puddle (recipe)
+  B5 spindle power at 3000 rpm (ramp)                                            12.0 W        
+
+C  Chemical compatibility of every wetted material (R01, R06, DR-05)
+  material                                               IOD    OX   ACE   IPA    DI
+  PP-H (bowl, lid, chuck, manifold, sump, bottles)        B*     A     A     A     A
+  PTFE (valve diaphragms, convoluted coupling, seals)      A     A     A     A     A
+  PFA (all liquid tubing, nozzles)                         A     A     A     A     A
+  PEEK (line restrictors, chuck inserts)                   A     A     A     A     A
+  HDPE (WET-EXH bottles, drive pod outside)               B*     A     B     A     A
+  FFKM (valve body seals, check valves)                    A     A     A     A     A
+  316 SS (conductivity electrodes: AQ stream only)         D     A     A     A     A
+  PVDF (not used: attacked by acetone)                     A     A     D     A     A
+  FKM / Viton (not used: acetone)                          A     A     D     A     A
+  EPDM (not used: iodine, oxidiser)                        C     C     A     A     A
+  C1 no used material rated C/D for a chemistry that reaches it                     0          PASS  (limit 0) 316 is in the AQ line only; rinse effluent after an IOD step is diluted >= 1e4 before the cell (F)
+  C2 no PVDF or FKM in the solvent path (acetone D)                                 0          PASS  (limit 0) R03 allows a PVDF bowl: PP is chosen because acetone attacks PVDF
+  C3 PP with KI/I2: iodine stains / absorbs into PP (B*)                           B*          bowl and chuck turn brown, no strength loss reported; coupon test 05 (mass, tensile on 3 bars after 30 d)
+  C4 316 spindle and chuck screws                                          not wetted          screws from below; the chuck skirt + collar labyrinth (CTS) keep liquid off the shaft; the shaft flange is under the PP chuck
+
+D  Dispense: pressure pot, valve timing, puddle volume 3-5 ml +-10 % (R02)
+  D1 flow OX at 0.3 bar(g), full / near-empty bottle                      0.63 / 0.62 ml/s     head 2.9-3.9 kPa of 30
+  D1 flow IOD at 0.3 bar(g), full / near-empty bottle                     0.62 / 0.61 ml/s     head 3.3-4.4 kPa of 30
+  D1 flow ACE at 0.3 bar(g), full / near-empty bottle                     0.95 / 0.94 ml/s     head 1.9-2.6 kPa of 30
+  D1 flow IPA at 0.3 bar(g), full / near-empty bottle                     0.66 / 0.65 ml/s     head 1.9-2.6 kPa of 30
+  D1 flow DI at 0.3 bar(g), full / near-empty bottle                      0.75 / 0.75 ml/s     head 2.8-2.8 kPa of 30
+  D2 OX 4 ml in 6.44 s: 3 sigma volume error                                    +-6.7 %        PASS  (limit +-10 %) cal 2.0, time 0.08, head 0.13, reg 0.50, temp 0.4, drip 0.75 (1 sigma %)
+  D2 IOD 4 ml in 6.52 s: 3 sigma volume error                                   +-6.7 %        PASS  (limit +-10 %) cal 2.0, time 0.08, head 0.14, reg 0.50, temp 0.4, drip 0.75 (1 sigma %)
+  D2 ACE 3 ml in 3.21 s: 3 sigma volume error                                   +-7.0 %        PASS  (limit +-10 %) cal 2.0, time 0.16, head 0.07, reg 0.50, temp 0.4, drip 1.00 (1 sigma %)
+  D2 IPA 4 ml in 6.15 s: 3 sigma volume error                                   +-8.9 %        PASS  (limit +-10 %) cal 2.0, time 0.08, head 0.09, reg 0.50, temp 2.0, drip 0.75 (1 sigma %)
+  D3 puddle volumes in 3-5 ml                                              4, 4, 3, 4 ml       PASS  (limit 3-5) 
+  D4 mean puddle height on Ø100 at 4 ml                                          0.51 mm       holds as a puddle at 0-60 rpm (surface tension); 3 ml covers after a 2 s 300 rpm spread
+  D5 pot pressure                                                                0.30 bar(g)   PASS  (limit <= 0.5) per-stream relief 0.45 bar(g) (ICD-07 7.5 ceiling 0.7)
+  D6 round bottle hoop stress at the relief (Ø64, 1.5 wall)                      0.96 MPa      PASS  (limit <= 6 (HDPE creep)) rectangular 60 mm panel would see ~36 MPa (> 23 yield): pressurised supply bottles must be round
+  D7 pot vent time, 250 ml headspace through a Ø1.6 3/2 valve exhaust (first order)         1.11 s        SF-12: vented on WET PERMIT loss by de-energising the per-stream pot valve
+
+E  Drain segregation in hardware: exhaustive check of the logic (R13, SAF-HAZ-R08)
+  E1 request sequences (depth <= 3, every drain/dispense/sensor combination) that put oxidiser or iodide into the solvent line or solvent into the oxidiser/iodide lines            0 of 1742520 PASS  (limit 0) 
+  E2 one drain at a time                                                      decoder          2-to-4 decoder (74HC139 class) drives the 4 drain pilot coils: two coils cannot be on together; a stuck coil (FMEA) is caught by the drain valve position switches
+  E3 a dispense without any open drain                                     impossible          DI pilot air via the OR of the drain pilot lines; chemistry pilot air from its own drain pilot line
+  E4 power-up state                                                      rinse required          both latches SET: first step must be a DI rinse to the AQ drain
+  E5 shared wetted path                                                  bowl + drain coupling + manifold          flushed by the rinse that resets the latch; downstream of the valves every stream has its own line, cap and bottle (WET-EXH drawers)
+
+F  Rinse to >= 1 MOhm cm effluent (R04, R20)
+  F1 rinse time to 1.2 MOhm cm after OX (CAN) (mixing volume 3.0 ml, 2.0 ml/s)           19 s        39 ml DI
+  F1 rinse time to 1.2 MOhm cm after IOD (KI/I2) (mixing volume 3.0 ml, 2.0 ml/s)           19 s        38 ml DI
+  F2 air-equilibrated DI water resistivity (CO2), design driver                  1.25 MOhm cm  only 4 % above the 1.2 trip: without polishing the end-point is barely reachable -> R20 >= 5 MOhm cm at the nozzle
+  F3 DI after the inline mixed-bed polishing cartridge                             10 MOhm cm  PASS  (limit >= 5) cartridge spec UNVERIFIED; the cell reads the supply before every run (self-check)
+  F4 cell resistance at the 1 MOhm cm end-point (K 0.1 cm^-1)                     100 kohm     inside the EZO-EC-class range (K 0.1 probe 0.07-50 000 µS/cm, Atlas Scientific page, UNVERIFIED)
+  F5 temperature compensation                                                   2 %/C          PT1000 in the sump, referred to 25 C; without it +-2 C reads +-4 %
+  F6 flooded cell                                                          10 ml sump          U-trap sump keeps the electrodes under liquid; overflow to the AQ line
+
+G  Rotating parts at 3000 rpm and containment (R12, R16)
+  G1 wafer hoop stress at 3000 rpm vs 50 MPa (flawed Si, conservative)          0.236 MPa      PASS  (limit >= 10 x) SF 212
+  G2 PP chuck hoop stress at 3000 rpm vs 30 MPa PP-H yield                       34.4 kPa      PASS  (limit >= 10 x) SF 873 (also at a 2x overspeed: SF 218)
+  G3 wafer hold-down: friction at the 45 kPa switch point / off-centre load (1.5 mm)         16.8 x        PASS  (limit >= 3) 23.9 N vs 1.42 N; puddle shear negligible
+  G4 imbalance force at 3000 rpm (G6.3 rotor + 1.5 mm wafer)                     1.62 N        4 x less than CTS at 6000 (CTS Q5 vibration rule: no PRS fine step while > 1000 rpm, applies to WET too)
+  G5 wafer kinetic energy at 3000 rpm / largest quarter fragment (translational, bounding) 0.59 / 0.148 J        CTS calcs E7-E10: 1.0 J shear-plug capacity of the same skirt + 4 mm PP bowl wall
+  G6 fragment containment margin (CTS bowl + skirt capacity / fragment energy)            7 x        PASS  (limit >= 2) second barrier: HDPE sub-enclosure + 4 mm PC door
+  G7 chuck stays on vacuum after a trip: V11 hold-on-de-energise + check valve vs coast-down          0.3 s        PASS  (limit hold >= 2 x coast) CTS V8 pattern (SAF-HAZ M-10): the chuck line holds vacuum for minutes with the check valve closed; test IT-09
+  G8 lid closing force (CTS calcs E12 + lid valves 5 x 90 g + block)             26.9 N        <= 75 N (R11); lift needs 21 N at 1.5 bar(g) for 7.2 N of lid: 2.9x
+
+H  Bowl exhaust flow and acetone LEL (R14, R07, R08, SAF-HAZ F-01)
+  H1 bowl exhaust over the 20-50 Pa plenum suction (orifice ring sets it)      19.0-30 m3/h     PASS  (limit 15-30) orifice effective area 1497 mm2 -> Ø44 (with the lid gap in series the ring is Ø40, set at commissioning)
+  H2 inward air speed in the 2 mm lid/bowl annulus at the low flow                5.5 m/s      splash and vapour stay in
+  H3 static acetone puddle (Ø100, 3x EPA rate) in the bowl exhaust at 19 m3/h         14.3 % LEL    PASS  (limit <= 25) 45 mg/s
+  H3 static acetone puddle (Ø100, 3x EPA rate) in the bowl exhaust at 30 m3/h          9.1 % LEL    PASS  (limit <= 25) 45 mg/s
+  H4 spin-off: 50 % of 2.37 g left on the bowl, evaporating at 237 mg/s, in the bowl exhaust at 19 m3/h           76 % LEL    bowl and its stub are a vapour space: nothing powered there (R08)
+  H5 bounding: whole acetone puddle evaporates in 10 s, diluted in the WET-EXH duct (145 m3/h)          9.9 % LEL    PASS  (limit <= 25) in the bowl stub itself 76 % LEL for <= 10 s (vapour space, no ignition source; SAF-HAZ F-01 accepts > LEL locally inside the bowl)
+  H6 bounding case at the airflow-switch trip (100 m3/h)                         14.4 % LEL    PASS  (limit <= 25) 
+  H7 IPA                                                                        lower          vp 33 mmHg at 20 C vs 180 (NIOSH 0359): 18 % of the acetone rate
+  H8 ignition sources in the vapour spaces                                       none          motor, halls, tach sensor and lock valve in the drive pod at cell pressure (I); valves and drain valves pneumatic; only sealed 24 V sensors: lid switch IP67, level, reed, conductivity
+
+I  Drive pod: kept at cell pressure and purged (R08, WET-EXH-R10)
+  I1 pod purge: volume changes in the 30 s WET PERMIT on-delay (cell -> pod -> Ø7 vent -> bowl stub)          5.4          PASS  (limit >= 5 (WET-EXH-R09)) pod + conduit 0.96 L, vent 173 ml/s at 32.7 Pa
+  I2 pod pressure above the sub-enclosure (conduit loss vs cell - sub)           10.7 Pa       PASS  (limit >= 5) conduit laminar loss 1.95 Pa: leaks run INTO the vapour space, vapour cannot enter the pod
+  I3 shaft passage into the bowl                                         lip seal + labyrinth          PTFE lip seal on the shaft at the pod cover, O-ring on the housing; with the pod above the bowl pressure the leak flow is pod -> bowl
+  I4 extraction lost                                                     pod unpowered          motor enable on the WET PERMIT chain (R07): drive off, re-enable only after 30 s of proven flow = 5.4 pod volume changes
+  I5 pod vent flow into the bowl exhaust                                         0.62 m3/h     < 1 % of the bowl exhaust
+
+J  Containment and leaks (R15, SYS-017)
+  J1 liquid depth in the floor tray: one 250 ml bottle + lines + puddle          13.9 mm       PASS  (limit < 57 (rim) and < pod seal) 286 ml over 206 cm2 free floor; WET-EXH tray 976 ml free >= 110 %
+  J2 pod and connector pass-throughs                                      above 60 mm          pod walls continuous to z 80; all pod glands and the conduit exit above the tray rim (60) -> no hole below the spill level
+  J3 drain and supply lines through the tray floor                       raised bulkheads          4 drain + 4 supply PVDF->PP bulkheads on a PP pedestal >= 24 mm above the tray floor over the pass-through (WET-EXH change, Q3)
+  J4 bowl volume between the high-level trip and the exhaust stub inner bottom           67 ml       PASS  (limit >= 10 x the largest puddle) trip at floor + 2.5 mm = 37 ml; DI at 2.0 ml/s needs 33 s more to reach the stub (the drains are NC: a dispense without an open drain is impossible, E3)
+  J5 waste bottles full                                                         SF-07          WET-EXH level switch per waste bottle -> that stream's drain enable off (IOB)
+
+K  Electrical, power and compliance numbers (R17, R19)
+  K1 voltages on the unit                                                     24 V DC          SELV / ES1 (<= 60 V DC); BLDC driver under the deck in the ELC enclosure
+  K2 peak power from the 24 V motion rail (motor + halls + tach + sensors)           30 W        PASS  (limit <= 60) 
+  K3 valve coils under the deck (WET valve rail unless noted)                      17          5 dispense pilots, 4 drain pilots, 4 pot valves, knife, lock (IOB 24 V), lid, chuck V11; 1-1.5 W each, never more than 6 on together
+  K4 sensors inside the vapour spaces                                               7          lid switch, bowl level, lock reed, 4 drain-valve position reeds: sealed IP67, 24 V, <= 25 mA (WET-EXH calc L basis); conductivity cell: passive electrodes, EZO excitation < 5 V AC
+
+L  Mass and cost (R18, AGENTS.md 4a)
+  L1 mass in the cell (made parts from CAD + bought parts ASSUMED)               3.02 kg       PASS  (limit <= 5) made 1.18 + bought 1.84
+  L2 BOM cost (bom.csv, listings and estimates)                                  2032 USD      allocation $900, MV target $600 (cost-allocations.md)
+  L3 BOM vs allocation                                                           2032 USD      FAIL  (limit <= 900) OVER: owner question (design.md 12, Q1)
+  L4 cost group: dispense (valves, pilots, pots, regulator, bottles, lines)          660 USD      
+  L4 cost group: reused CTS-SPN drive, spindle, lid actuator, chuck vacuum (same parts)          589 USD      
+  L4 cost group: drain, segregation and rinse                                     410 USD      
+  L4 cost group: new bowl/chuck/lid/pod, stock, fittings, harness                 373 USD      
+
+M  Cycle time for TV-1 (R21)
+  M1 arm place + shutter + lid down                                                25 s        
+  M1 Au etch: dispense 4 ml + puddle 60 s + spin-off                               70 s        
+  M1 quench to IOD drain + rinse to 1.2 MOhm cm (F1)                               30 s        
+  M1 Cr etch: dispense 4 ml + puddle 30 s + spin-off                               40 s        
+  M1 quench to OX drain + rinse (F1)                                               30 s        
+  M1 acetone 3 ml puddle 60 s x 2 + spin-off                                      140 s        
+  M1 IPA 4 ml + spin-off                                                           20 s        
+  M1 DI flush (SLV reset 20 s) + rinse                                             30 s        
+  M1 N2/air knife spin-dry 3000 rpm                                                45 s        
+  M1 index + lid up + arm pick                                                     25 s        
+  M2 total per wafer                                                              7.6 min      PASS  (limit <= 12) PRC-RCP owns the recipe; etch times are TV-1 estimates (Au 200 nm at ~1 nm/s for TFA class, Cr 10 nm in < 30 s)
+
+Checks: 41/41 pass
