@@ -72,6 +72,7 @@ MAP = {
     "LL-10": ("Fine stage", 1),
     "LL-22": ("Electronics", 2),            # EA rev A adapter: MCB-A + MCB-B; 3 spares (MCORE-101)
     "LL-23": ("Arm", 1),                    # B601-DM power discharge module (ARM-INT Q7)
+    "LL-IMP-001": ("Arm", 1),              # import costs (GST/HST + duty + broker) for ORD-001, DAP CN→CA; ESTIMATE
     "LL-14": ("Frame + enclosure", 1),
     "LL-15": ("Frame + enclosure", 2),
     "LL-08a": (CONSUMABLES, None),     # 10 bare wafers bought: 9 -> batch 2 substrates, 1 bare for scribe trials (CAD price in USD)

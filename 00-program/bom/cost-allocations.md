@@ -13,9 +13,9 @@ at gate MV (2027-03-07, `00-program/gates/MV.md`) recovers the overrun or brings
 * **One source of truth.** This model is the only per-cell number. `cost-rollup.md` takes its headline and its
   category table from the same model (`calcs/rollup.py` imports `calcs/allocations.py`); the category view is a
   derived summary, and `cost-rollup.md` explains what the old top-down category estimate ($13,271 – $15,697) missed.
-* **Projected one shipped cell: $21,017**, 75 % over $12,000 (gap **$9,017**). The 23 designed units alone come to
-  $19,219, $7,219 over the target before any of the 7 remaining units is counted; those get lean allocations
-  ($1,145 together). (Re-run 2026-12-14 for the FRM-ENC design, [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/): $1,958 vs its $2,066 allocation; and for the ARM-ATC design, [MCORE-33](https://plane.raybello.com/voltpak/browse/MCORE-33/): $114 vs its $150 allocation; and for the ARM-WEE design review, [MCORE-34](https://plane.raybello.com/voltpak/browse/MCORE-34/): $79 vs its $45 allocation, the +$34 carried into the MV cost-down study and the paddle sensor S5 (+$18) moved to ELC-IOB, decision Q8 [MCORE-183](https://plane.raybello.com/voltpak/browse/MCORE-183/), table at the end; and for the WET-BNC design, [MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/): **$2,102 vs its $900 allocation (+$1,202)** after the PM-review LEL fix and the two-part bowl; **owner decision Q1 (2026-12-15, MCORE-210): about $2,000 accepted for rev 1**, levers to ≈ $1,610 in the MV study and overrun tables; and for the WIO-CAS and WIO-PAL designs, [MCORE-36](https://plane.raybello.com/voltpak/browse/MCORE-36/) / [MCORE-37](https://plane.raybello.com/voltpak/browse/MCORE-37/): $94 vs $60 and $192 vs $140, +$86 together, accepted for rev 1 by the owner (Q11, MCORE-206) with its levers in the MV study table; and for the ARM-RCK design, [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/): $228 vs its $90 allocation after the two PM cost levers (collars to the tool budgets, 3-2-1 fixing), +$138 **accepted for rev 1 by the owner** (Q7) with its levers in the MV study table ([MCORE-214](https://plane.raybello.com/voltpak/browse/MCORE-214/); 5 tools after the owner removed the spare, [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)); and for the ELC-IOB design, [MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/): **$300 vs its $156 allocation ($138 + $18 for S5; +$144)**, two 4-layer PCBAs for 140 census channels (the $138 was sized for R04/R05 alone), **accepted for rev 1 by the owner** (Q11, [MCORE-220](https://plane.raybello.com/voltpak/browse/MCORE-220/)) with its levers in the MV study and overrun tables.)
+* **Projected one shipped cell: $20,380**, 70 % over $12,000 (gap **$8,380**). The 23 designed units alone come to
+  $18,582, $6,582 over the target before any of the 7 remaining units is counted; those get lean allocations
+  ($1,145 together). (Re-run 2026-12-14 for the FRM-ENC design, [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/): $1,958 vs its $2,066 allocation; and for the ARM-ATC design, [MCORE-33](https://plane.raybello.com/voltpak/browse/MCORE-33/): $114 vs its $150 allocation; and for the ARM-WEE design review, [MCORE-34](https://plane.raybello.com/voltpak/browse/MCORE-34/): $79 vs its $45 allocation, the +$34 carried into the MV cost-down study and the paddle sensor S5 (+$18) moved to ELC-IOB, decision Q8 [MCORE-183](https://plane.raybello.com/voltpak/browse/MCORE-183/), table at the end; and for the WET-BNC design, [MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/): **$2,102 vs its $900 allocation (+$1,202)** after the PM-review LEL fix and the two-part bowl; **owner decision Q1 (2026-12-15, MCORE-210): about $2,000 accepted for rev 1**, levers to ≈ $1,610 in the MV study and overrun tables; and for the WIO-CAS and WIO-PAL designs, [MCORE-36](https://plane.raybello.com/voltpak/browse/MCORE-36/) / [MCORE-37](https://plane.raybello.com/voltpak/browse/MCORE-37/): $94 vs $60 and $192 vs $140, +$86 together, accepted for rev 1 by the owner (Q11, MCORE-206) with its levers in the MV study table; and for the ARM-RCK design, [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/): $228 vs its $90 allocation after the two PM cost levers (collars to the tool budgets, 3-2-1 fixing), +$138 **accepted for rev 1 by the owner** (Q7) with its levers in the MV study table ([MCORE-214](https://plane.raybello.com/voltpak/browse/MCORE-214/); 5 tools after the owner removed the spare, [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)); and for the ELC-IOB design, [MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/): **$300 vs its $156 allocation ($138 + $18 for S5; +$144)**, two 4-layer PCBAs for 140 census channels (the $138 was sized for R04/R05 alone), **accepted for rev 1 by the owner** (Q11, [MCORE-220](https://plane.raybello.com/voltpak/browse/MCORE-220/)) with its levers in the MV study and overrun tables; and for ORD-001 placed 2026-12-15 ([MCORE-78](https://plane.raybello.com/voltpak/browse/MCORE-78/)): ARM-INT $1,870 → **$1,233** (unassembled kit $998 vs assembled $1,695; discharge module $59.90 now priced; import ESTIMATE $153 in master-bom LL-IMP-001; cell −$637).)
 * **JLCPCB route change (owner decision 2026-12-14, ORD-018, [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/)): +$278 per cell.** FST-BAS-M,
   DCK-BAR and MFR-108 go to JLCPCB CNC at $120 each (ESTIMATE, repo JLC basis MFR-101, UNVERIFIED until the quote)
   instead of Carvera stock (FST-BAS-M $12 and DCK-BAR $25 stock taken out of the PRS-FST and PRS-DCK allocations;
@@ -25,13 +25,13 @@ at gate MV (2027-03-07, `00-program/gates/MV.md`) recovers the overrun or brings
   the M1 bottleneck (saves the $278).
 * **Program equipment: $2,524**, costed but not per cell (SYS-022 counts one shipped cell): calibration references,
   test equipment, tools, PPE, the Rev A prototype boards, the prototype extraction fan and spares beyond one cell.
-  Table below, with a note on what a buyer must supply. **Program total = $21,017 cell + $2,524 equipment + $4,274
-  consumables = $27,815.** (Re-run 2026-12-14 for the Carvera rev-1 survey, [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/): +$156 for the PRS bench test rig's own parts, `carvera-rev1.md`.)
-* **Committed** (approved long-lead lines in one cell: arm, 2 PBC stages, granite, objective, tube lens, camera,
-  discharge module, CXY encoders) ≈ $4,663. Spread pro rata over the ≈ $16,354 that is not committed, the gap needs a
-  **55 % cut**; the "MV recovery share" column shows each unit's part.
+  Table below, with a note on what a buyer must supply. **Program total = $20,380 cell + $2,524 equipment + $4,274
+  consumables = $27,178.** (Re-run 2026-12-14 for the Carvera rev-1 survey, [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/): +$156 for the PRS bench test rig's own parts, `carvera-rev1.md`.)
+* **Committed** (ordered/approved long-lead lines in one cell: arm, 2 PBC stages, granite, objective, tube lens, camera,
+  discharge module, CXY encoders) ≈ $3,966. Spread pro rata over the ≈ $16,414 that is not committed, the gap needs a
+  **51 % cut**; the "MV recovery share" column shows each unit's part.
 * **Top 8 cost-down candidates are design savings only** (ELC-PWR first, owner decision 39), about **$2,470**, which
-  leaves about **$6,547** open for owner decisions (scope cuts or a SYS-022 deviation).
+  leaves about **$5,910** open for owner decisions (scope cuts or a SYS-022 deviation).
 
 ## Rules used
 
@@ -93,7 +93,7 @@ An overrun is an open question for the owner in the design review, never silentl
 | PRS-T2P | [MCORE-29](https://plane.raybello.com/voltpak/browse/MCORE-29/) | requirements | not designed | 0 | 250 | **250** | 0 | 138 | 16 tungsten needles Ø0.25: 2 x FST 10130-10 $97.50/10 (finescience.com LISTING) = $195; probe-card PCB + tool body + 20-pin harness $55 (A-PCB / CXY stock class, ASSUMPTION) |
 | PRS-T3D | [MCORE-30](https://plane.raybello.com/voltpak/browse/MCORE-30/) | requirements | not designed | 0 | 90 | **90** | 0 | 50 | 2 x 3/2 valves at CTS-V09 $20, tool body + balls/magnet $30 (T1S class), harness $20; precision regulator already in utilities A11 (IR1000); syringes/needles = consumables |
 | PRS-T4N | [MCORE-31](https://plane.raybello.com/voltpak/browse/MCORE-31/) | requirements | not designed | 0 | 175 | **175** | 0 | 96 | hollow-shaft NEMA 8 $45.99 (oyostepper.com LISTING), MT6835 $21 (A6), 3 Juki 50x nozzles ~$12.69 each (eBay LISTING) $38, vacuum sensor + Hall $20, body stock + balls $50 |
-| ARM-INT | [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) | build | designed, 13 unpriced lines | 1,695 | 175 | **1,870** | 1,755 | 63 | `stations/arm-station/units/arm-integration/02-design/bom.csv` |
+| ARM-INT | [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) | build | designed, 12 unpriced lines | 1,058 | 175 | **1,233** | 1,058 | 89 | `stations/arm-station/units/arm-integration/02-design/bom.csv` |
 | ARM-ATC | [MCORE-33](https://plane.raybello.com/voltpak/browse/MCORE-33/) | build | designed, 7 unpriced lines | 114 | 0 | **114** | 0 | 63 | `stations/arm-station/units/tool-changer/02-design/bom.csv` |
 | ARM-WEE | [MCORE-34](https://plane.raybello.com/voltpak/browse/MCORE-34/) | build | designed, 4 unpriced lines | 79 | 0 | **79** | 0 | 44 | `stations/arm-station/units/wafer-end-effector/02-design/bom.csv` |
 | ARM-RCK | [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/) | build | designed, 4 unpriced lines | 228 | 0 | **228** | 0 | 126 | `stations/arm-station/units/tool-rack/02-design/bom.csv` |
@@ -207,7 +207,6 @@ An overrun is an open question for the owner in the design review, never silentl
 | PRS-T1S | T1S-BPL, T1S-FRM, T1S-MOV, T1S-CLF, T1S-CLM, T1S-CRT, T1S-SBK, T1S-ADB | 30.00 | small 6061 stock pieces, ASSUMPTION by CXY-M0x stock prices ($2-12) |
 | PRS-T1S | T1S-SNS, T1S-PAD | 15.00 | 2 small JLC boards + PCBA share (A-PCB / A-PCBA class) |
 | PRS-T1S | C-BLADE, C-BALL6, C-BALL2, C-MAG2, C-MAG3, C-STL3, C-STL12, C-TMAG, C-SCR, C-WIRE | 35.00 | shim strip, balls (MFR-305 $1 class), magnets, TMAG5273 x2, screws, wire (ESTIMATE) |
-| ARM-INT | ARM-INT-C04 | 59.90 | LL-23 Seeed discharge module, PAGE $59.90 |
 | ARM-INT | ARM-INT-C01, ARM-INT-C02, ARM-INT-C03, ARM-INT-C08 | 50.00 | 90 x 90 x 3 tube cut to length + M4 rod, nuts, rivet nuts, ASSUMPTION |
 | ARM-INT | ARM-INT-P01, ARM-INT-P02 | 20.00 | 2 SendCutSend 3.175 plates at ELC-PWR-P03 $10 |
 | ARM-INT | ARM-INT-C05, ARM-INT-C06, ARM-INT-C07 | 45.00 | 2 m torsion-rated 12-core robot cable ASSUMPTION $30, PU tube 4 m, straps |
@@ -248,25 +247,24 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 | CXY-C03 | LL-09 | 8.0 | 21.0 | approved |
 | CXY-C04 | LL-13 | 150.0 | 110.0 | approved |
 | OPT-OBJ | LL-03 | 1051.0 | 1177.0 | approved |
-| ARM-INT-A01 | LL-01 | 1694.99 | 1753.99 | approved |
-| ARM-INT-C04 | LL-23 | TBD | 59.9 | approved |
+| ARM-INT-A01 | LL-01 | 998.0 | 1061.9 | ordered |
 
 ## Totals
 
 | Block | USD |
 |---|---|
-| Designed units (23): priced lines + allocations for their unpriced lines | 19,219 |
+| Designed units (23): priced lines + allocations for their unpriced lines | 18,582 |
 | Not-designed units (7): allocations | 1,145 |
 | Cell-level allowances | 653 |
-| **Projected one shipped cell (SYS-022 basis)** | **21,017** |
+| **Projected one shipped cell (SYS-022 basis)** | **20,380** |
 | Target SYS-022 | 12,000 |
-| **Gap to recover** | **9,017** (75% over) |
-| Committed (approved/ordered long-lead lines in unit BOMs) | 4,663 |
-| Not committed | 16,354 |
-| Pro-rata cut needed on the uncommitted cost | 55% |
+| **Gap to recover** | **8,380** (70% over) |
+| Committed (approved/ordered long-lead lines in unit BOMs) | 3,966 |
+| Not committed | 16,414 |
+| Pro-rata cut needed on the uncommitted cost | 51% |
 | Program equipment (not per cell) | 2,524 |
 
-Designed units alone: $19,219 = $7,219 over the target before any not-designed unit.
+Designed units alone: $18,582 = $6,582 over the target before any not-designed unit.
 
 ## Top 8 cost-down candidates for the MV study (design savings, not reclassification)
 
@@ -280,7 +278,7 @@ Designed units alone: $19,219 = $7,219 over the target before any not-designed u
 | 6 | WIO-PAL | 192 | 35 | owner decision Q11 on PR #66 (MCORE-206): +$52 accepted for rev 1, levers to this study: S6 into the ELC-IOB sensor budget (-$18), 6061 from offcuts (-$25); MCB-C to ELC-MCB moves $32 (not a cell saving); estimate $35 |
 | 7 | ELC-IOB | 300 | 120 | owner decision Q11 on PR #70 (MCORE-220): $300 accepted for rev 1; levers to this study: 5-set PCBA build (-$86), JLC basic parts (-$25 to -$30), one board at the MV respin (-$40), overlapping; estimate $120 |
 | 8 | PRS-OPT | 2,322 | 250 | illumination: OPT-LED Thorlabs M590L4 ($254) + SM1 tubes ($110) -> a 590 nm LED on a heat-sink board and bores in the milled body; estimate $250 (ASSUMPTION, must keep PRS-OPT-R04/R13) |
-| | **Total** | | **2,470** | leaves **$6,547** of the gap open |
+| | **Total** | | **2,470** | leaves **$5,910** of the gap open |
 
 ## Unit overruns carried into the MV study (accepted at design review)
 
