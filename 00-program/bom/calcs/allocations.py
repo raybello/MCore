@@ -230,6 +230,11 @@ OVERRUNS = [
     ("WIO-PAL", 140.0, 192.0,
      "owner decision Q11 on PR #66 (2026-12-14, MCORE-206): accepted for rev 1; levers for the MV study: S6 into the ELC-IOB "
      "sensor budget as ARM-WEE S5 (-$18), 6061 from offcuts (-$25), MCB-C carried by ELC-MCB as its third board (moves $32)"),
+    ("ARM-RCK", 90.0, 227.8,
+     "owner decision Q7 on PR #68 (2026-12-15, MCORE-214): accepted for rev 1 after the PM's two levers (collars and "
+     "targets to the tool budgets, 3-2-1 base fixing: $274 -> $228); levers for the MV study: yoke blanks and base plates "
+     "from the ORD-017 deck-sheet remnant (-$40, owner action), one combined base plate where slots allow (-$15), "
+     "sensor PCBA on a shared rack panel (-$10)"),
 ]
 
 # Top cost-down candidates (MV study). Savings are estimates for the study to confirm, not decisions.
@@ -350,7 +355,7 @@ def model() -> dict:
                     continue
                 if p is None:
                     if ln["fab_route"] == "print-ad5m" or pid in covered or (
-                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE", "WIO-CAS", "WIO-PAL")):
+                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE", "WIO-CAS", "WIO-PAL", "ARM-RCK")):
                         unpriced.append(pid)
                         continue
                     issues.append(f"{u['id']} {pid}: unpriced and no allocation")

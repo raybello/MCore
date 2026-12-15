@@ -2,8 +2,8 @@
  "parts": {
   "WEE-M01 neck": {
    "material": "6061",
-   "volume_mm3": 30178.2,
-   "mass_g": 81.48,
+   "volume_mm3": 29971.6,
+   "mass_g": 80.92,
    "bbox_fm": [
     -38.79,
     38.79,
@@ -240,15 +240,15 @@
   "cg_fm": [
    -10.1,
    10.5,
-   -36.5
+   -36.6
   ],
   "cg_fp": [
    21.2,
    -112.3,
    20.6
   ],
-  "mass_made_g": 125.8
+  "mass_made_g": 125.2
  },
- "mass_made_g": 125.8,
+ "mass_made_g": 125.2,
  "mass_film_g": 0.08
 }

@@ -1,0 +1,1043 @@
+{
+ "parts": {
+  "RCK-M01 yoke s1": {
+   "material": "6061",
+   "volume_mm3": 22313.3,
+   "mass_g": 60.2,
+   "bbox": [
+    116.01,
+    218.95,
+    231.05,
+    333.99,
+    101.58,
+    107.93
+   ]
+  },
+  "RCK-C04 column tube s1 (COTS, saw-cut)": {
+   "material": "6061",
+   "volume_mm3": 11165.6,
+   "mass_g": 30.1,
+   "bbox": [
+    163.52,
+    184.15,
+    313.51,
+    334.15,
+    7.35,
+    104.58
+   ]
+  },
+  "RCK-C05 tie-rod s1 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 3444.3,
+   "mass_g": 27.0,
+   "bbox": [
+    168.83,
+    178.83,
+    318.83,
+    328.83,
+    1.0,
+    113.93
+   ]
+  },
+  "RCK-C01 PEEK balls s1 (COTS, simplified)": {
+   "material": "PEEK",
+   "volume_mm3": 100.5,
+   "mass_g": 0.1,
+   "bbox": [
+    139.72,
+    206.64,
+    243.36,
+    310.28,
+    106.37,
+    110.37
+   ]
+  },
+  "RCK-C06 lead-in dowels s1 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 448.1,
+   "mass_g": 3.5,
+   "bbox": [
+    139.64,
+    204.12,
+    245.88,
+    317.71,
+    102.0,
+    114.0
+   ]
+  },
+  "RCK-J01 sensor PCB s1 (simplified)": {
+   "material": "PCB",
+   "volume_mm3": 74.6,
+   "mass_g": 0.1,
+   "bbox": [
+    131.04,
+    143.48,
+    297.32,
+    309.77,
+    105.4,
+    107.7
+   ]
+  },
+  "RCK-C02 magnet s1 (COTS, simplified)": {
+   "material": "NdFeB",
+   "volume_mm3": 314.2,
+   "mass_g": 2.4,
+   "bbox": [
+    128.94,
+    138.94,
+    311.06,
+    321.06,
+    104.7,
+    108.7
+   ]
+  },
+  "RCK-M05 rack collar s1": {
+   "material": "6061",
+   "volume_mm3": 12878.5,
+   "mass_g": 34.8,
+   "bbox": [
+    128.29,
+    210.64,
+    239.36,
+    321.71,
+    109.2,
+    115.7
+   ]
+  },
+  "RCK-C03 target s1 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 157.1,
+   "mass_g": 1.2,
+   "bbox": [
+    128.94,
+    138.94,
+    311.06,
+    321.06,
+    109.2,
+    111.2
+   ]
+  },
+  "RCK-M01 yoke s2": {
+   "material": "6061",
+   "volume_mm3": 22313.3,
+   "mass_g": 60.2,
+   "bbox": [
+    232.0,
+    308.5,
+    256.01,
+    363.99,
+    101.58,
+    107.93
+   ]
+  },
+  "RCK-C04 column tube s2 (COTS, saw-cut)": {
+   "material": "6061",
+   "volume_mm3": 11165.6,
+   "mass_g": 30.1,
+   "bbox": [
+    248.3,
+    275.14,
+    330.29,
+    357.13,
+    7.35,
+    104.58
+   ]
+  },
+  "RCK-C05 tie-rod s2 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 3444.3,
+   "mass_g": 27.0,
+   "bbox": [
+    256.72,
+    266.72,
+    338.71,
+    348.71,
+    1.0,
+    113.93
+   ]
+  },
+  "RCK-C01 PEEK balls s2 (COTS, simplified)": {
+   "material": "PEEK",
+   "volume_mm3": 100.5,
+   "mass_g": 0.1,
+   "bbox": [
+    248.0,
+    302.35,
+    269.36,
+    350.64,
+    106.37,
+    110.37
+   ]
+  },
+  "RCK-C06 lead-in dowels s2 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 448.1,
+   "mass_g": 3.5,
+   "bbox": [
+    246.0,
+    294.66,
+    265.23,
+    354.77,
+    102.0,
+    114.0
+   ]
+  },
+  "RCK-J01 sensor PCB s2 (simplified)": {
+   "material": "PCB",
+   "volume_mm3": 74.6,
+   "mass_g": 0.1,
+   "bbox": [
+    245.2,
+    255.2,
+    299.7,
+    307.35,
+    105.4,
+    107.7
+   ]
+  },
+  "RCK-C02 magnet s2 (COTS, simplified)": {
+   "material": "NdFeB",
+   "volume_mm3": 314.2,
+   "mass_g": 2.4,
+   "bbox": [
+    234.0,
+    244.0,
+    305.0,
+    315.0,
+    104.7,
+    108.7
+   ]
+  },
+  "RCK-M05 rack collar s2": {
+   "material": "6061",
+   "volume_mm3": 12878.5,
+   "mass_g": 34.8,
+   "bbox": [
+    233.5,
+    314.0,
+    265.36,
+    354.64,
+    109.2,
+    115.7
+   ]
+  },
+  "RCK-C03 target s2 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 157.1,
+   "mass_g": 1.2,
+   "bbox": [
+    234.0,
+    244.0,
+    305.0,
+    315.0,
+    109.2,
+    111.2
+   ]
+  },
+  "RCK-M01 yoke s3": {
+   "material": "6061",
+   "volume_mm3": 22313.3,
+   "mass_g": 60.2,
+   "bbox": [
+    306.02,
+    401.39,
+    146.82,
+    253.99,
+    101.58,
+    107.93
+   ]
+  },
+  "RCK-C04 column tube s3 (COTS, saw-cut)": {
+   "material": "6061",
+   "volume_mm3": 11165.6,
+   "mass_g": 30.1,
+   "bbox": [
+    341.33,
+    363.39,
+    232.3,
+    254.37,
+    7.35,
+    104.58
+   ]
+  },
+  "RCK-C05 tie-rod s3 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 3444.3,
+   "mass_g": 27.0,
+   "bbox": [
+    347.36,
+    357.36,
+    238.33,
+    248.33,
+    1.0,
+    113.93
+   ]
+  },
+  "RCK-C01 PEEK balls s3 (COTS, simplified)": {
+   "material": "PEEK",
+   "volume_mm3": 100.5,
+   "mass_g": 0.1,
+   "bbox": [
+    323.36,
+    390.28,
+    159.36,
+    230.28,
+    106.37,
+    110.37
+   ]
+  },
+  "RCK-C06 lead-in dowels s3 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 448.1,
+   "mass_g": 3.5,
+   "bbox": [
+    325.88,
+    385.69,
+    159.63,
+    237.71,
+    102.0,
+    114.0
+   ]
+  },
+  "RCK-J01 sensor PCB s3 (simplified)": {
+   "material": "PCB",
+   "volume_mm3": 74.6,
+   "mass_g": 0.1,
+   "bbox": [
+    316.05,
+    328.51,
+    208.48,
+    220.06,
+    105.4,
+    107.7
+   ]
+  },
+  "RCK-C02 magnet s3 (COTS, simplified)": {
+   "material": "NdFeB",
+   "volume_mm3": 314.2,
+   "mass_g": 2.4,
+   "bbox": [
+    310.83,
+    320.83,
+    220.5,
+    230.5,
+    104.7,
+    108.7
+   ]
+  },
+  "RCK-M05 rack collar s3": {
+   "material": "6061",
+   "volume_mm3": 12878.5,
+   "mass_g": 34.8,
+   "bbox": [
+    310.27,
+    394.28,
+    155.36,
+    234.28,
+    109.2,
+    115.7
+   ]
+  },
+  "RCK-C03 target s3 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 157.1,
+   "mass_g": 1.2,
+   "bbox": [
+    310.83,
+    320.83,
+    220.5,
+    230.5,
+    109.2,
+    111.2
+   ]
+  },
+  "RCK-M01 yoke s4": {
+   "material": "6061",
+   "volume_mm3": 22313.3,
+   "mass_g": 60.2,
+   "bbox": [
+    256.01,
+    358.95,
+    386.01,
+    488.95,
+    101.58,
+    107.93
+   ]
+  },
+  "RCK-C04 column tube s4 (COTS, saw-cut)": {
+   "material": "6061",
+   "volume_mm3": 11165.6,
+   "mass_g": 30.1,
+   "bbox": [
+    255.85,
+    276.49,
+    433.52,
+    454.15,
+    7.35,
+    104.58
+   ]
+  },
+  "RCK-C05 tie-rod s4 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 3444.3,
+   "mass_g": 27.0,
+   "bbox": [
+    261.17,
+    271.17,
+    438.83,
+    448.83,
+    1.0,
+    113.93
+   ]
+  },
+  "RCK-C01 PEEK balls s4 (COTS, simplified)": {
+   "material": "PEEK",
+   "volume_mm3": 100.5,
+   "mass_g": 0.1,
+   "bbox": [
+    279.72,
+    346.64,
+    409.72,
+    476.64,
+    106.37,
+    110.37
+   ]
+  },
+  "RCK-C06 lead-in dowels s4 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 448.1,
+   "mass_g": 3.5,
+   "bbox": [
+    272.29,
+    344.12,
+    409.64,
+    474.12,
+    102.0,
+    114.0
+   ]
+  },
+  "RCK-J01 sensor PCB s4 (simplified)": {
+   "material": "PCB",
+   "volume_mm3": 74.6,
+   "mass_g": 0.1,
+   "bbox": [
+    280.23,
+    292.68,
+    401.04,
+    413.48,
+    105.4,
+    107.7
+   ]
+  },
+  "RCK-C02 magnet s4 (COTS, simplified)": {
+   "material": "NdFeB",
+   "volume_mm3": 314.2,
+   "mass_g": 2.4,
+   "bbox": [
+    268.94,
+    278.94,
+    398.94,
+    408.94,
+    104.7,
+    108.7
+   ]
+  },
+  "RCK-M05 rack collar s4": {
+   "material": "6061",
+   "volume_mm3": 12878.5,
+   "mass_g": 34.8,
+   "bbox": [
+    268.29,
+    350.64,
+    398.29,
+    480.64,
+    109.2,
+    115.7
+   ]
+  },
+  "RCK-C03 target s4 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 157.1,
+   "mass_g": 1.2,
+   "bbox": [
+    268.94,
+    278.94,
+    398.94,
+    408.94,
+    109.2,
+    111.2
+   ]
+  },
+  "RCK-M02 yoke s5": {
+   "material": "6061",
+   "volume_mm3": 23871.2,
+   "mass_g": 64.5,
+   "bbox": [
+    386.0,
+    492.82,
+    526.0,
+    634.0,
+    181.58,
+    187.93
+   ]
+  },
+  "RCK-C04 column tube s5 (COTS, saw-cut)": {
+   "material": "6061",
+   "volume_mm3": 20352.8,
+   "mass_g": 55.0,
+   "bbox": [
+    386.47,
+    405.52,
+    570.48,
+    589.52,
+    7.35,
+    184.58
+   ]
+  },
+  "RCK-C05 tie-rod s5 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 5706.2,
+   "mass_g": 44.8,
+   "bbox": [
+    391.0,
+    401.0,
+    575.0,
+    585.0,
+    1.0,
+    193.93
+   ]
+  },
+  "RCK-C01 PEEK balls s5 (COTS, simplified)": {
+   "material": "PEEK",
+   "volume_mm3": 100.5,
+   "mass_g": 0.1,
+   "bbox": [
+    424.32,
+    479.59,
+    538.61,
+    619.59,
+    186.37,
+    190.37
+   ]
+  },
+  "RCK-C06 lead-in dowels s5 (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 448.1,
+   "mass_g": 3.5,
+   "bbox": [
+    415.65,
+    478.56,
+    535.16,
+    618.56,
+    182.0,
+    194.0
+   ]
+  },
+  "RCK-J01 sensor PCB s5 (simplified)": {
+   "material": "PCB",
+   "volume_mm3": 74.6,
+   "mass_g": 0.1,
+   "bbox": [
+    448.7,
+    457.92,
+    536.35,
+    547.52,
+    185.4,
+    187.7
+   ]
+  },
+  "RCK-S01 base plate A (s1)": {
+   "material": "6061",
+   "volume_mm3": 35799.2,
+   "mass_g": 96.7,
+   "bbox": [
+    135.83,
+    211.83,
+    261.83,
+    337.83,
+    1.0,
+    7.35
+   ]
+  },
+  "RCK-C08 shim-ring pads A (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 273.3,
+   "mass_g": 2.1,
+   "bbox": [
+    155.5,
+    193.5,
+    280.5,
+    318.5,
+    0.0,
+    1.0
+   ]
+  },
+  "RCK-S01 base plate B (s2)": {
+   "material": "6061",
+   "volume_mm3": 35799.2,
+   "mass_g": 96.7,
+   "bbox": [
+    230.59,
+    334.41,
+    279.8,
+    383.61,
+    1.0,
+    7.35
+   ]
+  },
+  "RCK-C08 shim-ring pads B (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 273.3,
+   "mass_g": 2.1,
+   "bbox": [
+    255.5,
+    293.5,
+    305.5,
+    343.5,
+    0.0,
+    1.0
+   ]
+  },
+  "RCK-S01 base plate C (s3+acc)": {
+   "material": "6061",
+   "volume_mm3": 83260.9,
+   "mass_g": 224.8,
+   "bbox": [
+    315.59,
+    490.33,
+    190.28,
+    314.04,
+    1.0,
+    7.35
+   ]
+  },
+  "RCK-C08 shim-ring pads C (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 273.3,
+   "mass_g": 2.1,
+   "bbox": [
+    330.5,
+    468.5,
+    206.5,
+    293.5,
+    0.0,
+    1.0
+   ]
+  },
+  "RCK-S01 base plate D (s4)": {
+   "material": "6061",
+   "volume_mm3": 35799.2,
+   "mass_g": 96.7,
+   "bbox": [
+    252.17,
+    328.17,
+    405.83,
+    481.83,
+    1.0,
+    7.35
+   ]
+  },
+  "RCK-C08 shim-ring pads D (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 273.3,
+   "mass_g": 2.1,
+   "bbox": [
+    255.5,
+    318.5,
+    431.5,
+    469.5,
+    0.0,
+    1.0
+   ]
+  },
+  "RCK-S01 base plate E (s5)": {
+   "material": "6061",
+   "volume_mm3": 35799.2,
+   "mass_g": 96.7,
+   "bbox": [
+    358.0,
+    434.0,
+    518.0,
+    594.0,
+    1.0,
+    7.35
+   ]
+  },
+  "RCK-C08 shim-ring pads E (COTS, simplified)": {
+   "material": "steel",
+   "volume_mm3": 273.3,
+   "mass_g": 2.1,
+   "bbox": [
+    380.5,
+    418.5,
+    530.5,
+    568.5,
+    0.0,
+    1.0
+   ]
+  },
+  "RCK-M04 accessory block": {
+   "material": "6061",
+   "volume_mm3": 15691.4,
+   "mass_g": 42.4,
+   "bbox": [
+    414.0,
+    486.0,
+    249.0,
+    271.0,
+    128.0,
+    140.0
+   ]
+  },
+  "RCK-C04 accessory column tube (COTS, saw-cut)": {
+   "material": "6061",
+   "volume_mm3": 13855.4,
+   "mass_g": 37.4,
+   "bbox": [
+    440.48,
+    459.53,
+    250.47,
+    269.52,
+    7.35,
+    128.0
+   ]
+  },
+  "RCK-C09 purge cup (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 907.9,
+   "mass_g": null,
+   "bbox": [
+    418.0,
+    434.0,
+    252.0,
+    268.0,
+    130.0,
+    146.0
+   ]
+  },
+  "RCK-C10 nozzle brush (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 1855.1,
+   "mass_g": null,
+   "bbox": [
+    444.0,
+    456.0,
+    254.0,
+    266.0,
+    130.0,
+    148.0
+   ]
+  },
+  "RCK-C11 scribe tip target Si (COTS, simplified)": {
+   "material": "COTS",
+   "volume_mm3": 50.0,
+   "mass_g": null,
+   "bbox": [
+    469.0,
+    479.0,
+    255.0,
+    265.0,
+    139.4,
+    139.9
+   ]
+  }
+ },
+ "slots": {
+  "1": [
+   "scribe",
+   "D",
+   [
+    170.0,
+    280.0
+   ],
+   -135.0
+  ],
+  "2": [
+   "probe",
+   "D",
+   [
+    290.0,
+    310.0
+   ],
+   -90.0
+  ],
+  "3": [
+   "dispense",
+   "D",
+   [
+    360.0,
+    200.0
+   ],
+   -120.0
+  ],
+  "4": [
+   "nozzle",
+   "D",
+   [
+    310.0,
+    440.0
+   ],
+   -45.0
+  ],
+  "5": [
+   "fork",
+   "F",
+   [
+    440.0,
+    580.0
+   ],
+   -120.0
+  ]
+ },
+ "mass_rack_made_g": 1363.5,
+ "mass_collar_g": 34.8,
+ "base_plates": [
+  {
+   "name": "A",
+   "feet": [
+    1
+   ],
+   "size": [
+    76.0,
+    76.0
+   ],
+   "outline": [
+    [
+     135.8,
+     337.8
+    ],
+    [
+     135.8,
+     261.8
+    ],
+    [
+     211.8,
+     261.8
+    ],
+    [
+     211.8,
+     337.8
+    ]
+   ],
+   "pin": [
+    162.5,
+    287.5
+   ],
+   "bolts": [
+    [
+     162.5,
+     312.5
+    ],
+    [
+     187.5,
+     287.5
+    ]
+   ]
+  },
+  {
+   "name": "B",
+   "feet": [
+    2
+   ],
+   "size": [
+    103.8,
+    103.8
+   ],
+   "outline": [
+    [
+     268.6,
+     383.6
+    ],
+    [
+     230.6,
+     317.8
+    ],
+    [
+     296.4,
+     279.8
+    ],
+    [
+     334.4,
+     345.6
+    ]
+   ],
+   "pin": [
+    262.5,
+    312.5
+   ],
+   "bolts": [
+    [
+     287.5,
+     312.5
+    ],
+    [
+     287.5,
+     337.5
+    ]
+   ]
+  },
+  {
+   "name": "C",
+   "feet": [
+    3,
+    "acc"
+   ],
+   "size": [
+    174.7,
+    123.8
+   ],
+   "outline": [
+    [
+     470.7,
+     190.3
+    ],
+    [
+     490.3,
+     263.7
+    ],
+    [
+     369.3,
+     314.0
+    ],
+    [
+     315.6,
+     260.3
+    ],
+    [
+     369.3,
+     206.6
+    ]
+   ],
+   "pin": [
+    337.5,
+    262.5
+   ],
+   "bolts": [
+    [
+     387.5,
+     287.5
+    ],
+    [
+     462.5,
+     212.5
+    ]
+   ]
+  },
+  {
+   "name": "D",
+   "feet": [
+    4
+   ],
+   "size": [
+    76.0,
+    76.0
+   ],
+   "outline": [
+    [
+     252.2,
+     405.8
+    ],
+    [
+     328.2,
+     405.8
+    ],
+    [
+     328.2,
+     481.8
+    ],
+    [
+     252.2,
+     481.8
+    ]
+   ],
+   "pin": [
+    262.5,
+    462.5
+   ],
+   "bolts": [
+    [
+     287.5,
+     437.5
+    ],
+    [
+     312.5,
+     462.5
+    ]
+   ]
+  },
+  {
+   "name": "E",
+   "feet": [
+    5
+   ],
+   "size": [
+    76.0,
+    76.0
+   ],
+   "outline": [
+    [
+     358.0,
+     594.0
+    ],
+    [
+     358.0,
+     518.0
+    ],
+    [
+     434.0,
+     518.0
+    ],
+    [
+     434.0,
+     594.0
+    ]
+   ],
+   "pin": [
+    387.5,
+    537.5
+   ],
+   "bolts": [
+    [
+     387.5,
+     562.5
+    ],
+    [
+     412.5,
+     537.5
+    ]
+   ]
+  }
+ ],
+ "column_feet": [
+  [
+   1,
+   173.83485268089697,
+   323.8325667160368
+  ],
+  [
+   2,
+   261.7173451737923,
+   343.70595549723504
+  ],
+  [
+   3,
+   352.3594801826551,
+   243.33154113253715
+  ],
+  [
+   4,
+   266.1674332839632,
+   443.834852680897
+  ],
+  [
+   5,
+   396.0,
+   580.0
+  ],
+  [
+   "acc",
+   450.0,
+   260.0
+  ]
+ ]
+}

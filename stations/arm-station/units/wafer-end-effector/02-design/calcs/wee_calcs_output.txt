@@ -71,9 +71,9 @@ E  Strength (6061-T6 yield 276 MPa, fatigue 96 MPa at 5e8, ASM)
   tail: stress at 3 g                                                        2.94 MPa      factor 94 on yield; 89 on fatigue at 1.1 g
   neck strut: moment at the collar, wafer + paddle, 1 g (lever to the wafer)       77.1 N mm     
   neck strut: stress at 3 g                                                0.3295 MPa      factor 838
-  moment on the tool-plate joint, fork + wafer, 1 g                         50.96 N mm     
-  worst screw tension at 3 g (3 x M3, lever ~ the 42 mm diagonal)           4.931 N        
-  M3 A2-70 preload at 60 % of proof 450 MPa (As 5.03 mm2)                    1358 N        factor 275 on joint opening
+  moment on the tool-plate joint, fork + wafer, 1 g                         50.79 N mm     
+  worst screw tension at 3 g (3 x M3, lever ~ the 42 mm diagonal)           4.913 N        
+  M3 A2-70 preload at 60 % of proof 450 MPa (As 5.03 mm2)                    1358 N        factor 276 on joint opening
   thread strip, M3 in the tapped 6061 plate, 3.5 mm engaged (~0.5 x pi x d x L x 0.6 x Su)       3068 N        vs the screw preload: torque M3 to 0.8 N m
   base-pad screws: 3 x M3 flat head, tension from the tail moment at 3 g      5.206 N        vs > 1000 N each
 
@@ -121,12 +121,12 @@ J  ESD / static
 
 K  Mass and payload
 -------------------
-  made parts (neck, paddle, 3 pads) from the CAD                            125.8 g        
+  made parts (neck, paddle, 3 pads) from the CAD                            125.2 g        
   COTS: 2 fittings, tube, 6 screws, 2 dowels, O-rings, film, ground lead      13.28 g        
   ATC-TP tool plate (ARM-ATC)                                                20.3 g        
-  fork total incl. its tool plate                                           159.4 g        ARM-INT allocation <= 180; ICD-02 <= 250
-  fork + wafer + ARM-ATC master (165 g)                                       334 g        ARM-INT-R08 <= 600; B601-DM 1500
-  share of the B601-DM 1.5 kg rating                                        22.27 %        
+  fork total incl. its tool plate                                           158.8 g        ARM-INT allocation <= 180; ICD-02 <= 250
+  fork + wafer + ARM-ATC master (165 g)                                     333.4 g        ARM-INT-R08 <= 600; B601-DM 1500
+  share of the B601-DM 1.5 kg rating                                        22.23 %        
 
 L  Retreat lengths (tines leave the wafer before the lift)
 ----------------------------------------------------------
@@ -144,7 +144,7 @@ N  Rack: hanging fork
 ---------------------
   fork CG in Fm (x, y) with the tool plate (wee_cad.py masses)         -10.1,10.5 mm       
   smallest distance CG -> edge of the vee triangle (positive = inside)      15.21 mm       stable on 3 vees, gravity only
-  rack vee load, heaviest of the 3 (fork 155 g)                            0.9381 N        
+  rack vee load, heaviest of the 3 (fork 155 g)                            0.9346 N        
   lowest point of the hanging fork below the plate (Fm z)                  -169.4 mm       plate top at deck z 200
 
 O  IEC/UL 61010-1 (ADR-0020) and safety margins
@@ -167,4 +167,4 @@ P  Cost against the allocation (AGENTS.md 4a; bom.csv)
     WEE-C05  O-ring AS568-001 silicone 50A (U1 face seal and base/pad           2 USD      McMaster
     WEE-C06  ESD ground lead: 26 AWG silicone wire 150 mm + 2 ring te           1 USD      any
   BOM total                                                                    79 USD      allocation $45 (cost-allocations.md)
-  over the allocation                                                          34 USD      open question Q8 with the levers
+  over the allocation                                                          34 USD      accepted at the design review (Q8): MV cost-down study; S5 on ELC-IOB

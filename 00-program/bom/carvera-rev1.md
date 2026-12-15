@@ -38,7 +38,7 @@ Calc: `calcs/carvera_rev1.py` → `calcs/carvera_rev1_results.md` (every row, ev
 * **Queue (after the JLCPCB route change):** 242 machine + setup hours for every Carvera part of one cell plus the
   rig at the assumed cutting rate (± 50 %, calibrate on the first parts). P1 (rig + the station parts it carries) is
   **57 h**; P2 coarse XY 24 h; P3 hotplate 23 h; P4 spin coater 77 h; P5 arm hand-off parts 34 h (incl. the ARM-ATC
-  changer and 6 tool plates, all Carvera 6061 since PR #58); P6 fine-stage v1.0 metal 21 h; P7 6.7 h. Before the
+  changer and 5 tool plates (spare tool removed 2026-12-14), all Carvera 6061 since PR #58); P6 fine-stage v1.0 metal 21 h; P7 6.7 h. Before the
   change it was 380 h (P1 116 h, P6 99 h).
 * **One Carvera cannot keep up** (section 6a): at 6 h/day, 5 days/week the M1 batch alone needs 240 h against 120 h
   of machine time before 2027-01-24. **Split (owner-accepted 2026-12-14):** FST-BAS-M, DCK-BAR and MFR-108 (138 h) go
@@ -155,7 +155,7 @@ Full per-part table: `calcs/carvera_rev1_results.md` section Q. Hours = machine 
 | 2 | **P2 coarse XY** firmware bring-up (gated by LL-02 / the PBC call; CXY-M01 not before stage receipt inspection, bom note) | CXY-M01 … M08 (M09/M10 only with the MGN add-on, +3.4 h) | 24.0 |
 | 3 | **P3 hotplate**: heater PID, independent over-temperature cutoff (DR-10), cooling jets, lid | CUR-M01 … M07 (M05 per section 5) | 22.5 |
 | 4 | **P4 spin coater**: BLDC speed loop + tach, chuck vacuum, lid interlock (CTS-J01 shaft from JLCPCB gates it) | CTS-M01 … M11 (bowl M06 26 h and lid M07 17 h dominate) | 77.1 |
-| 5 | **P5 arm hand-offs**: tool changer (ARM-ATC, PR #58), wafer fork (ARM-WEE, PR #61), teach pin (ARM-INT R04), station kinematic deck seats | ATC-M01/M02/M03/M06, ATC-M04 × 3, ATC-M05, ATC-TP × 6, WEE-FIX, WEE-M01, WEE-M02, WEE-P01 × 6, ARM-INT-P05, MFR-202 × 3, MFR-203/204/205, WIO-CAS carrier + base plate (CAS-M01 × 5, M02 × 12, M03, M04, M06, B01 × 20, B02 × 10), WIO-PAL (PAL-M01…M07) | 109.0 |
+| 5 | **P5 arm hand-offs**: tool changer (ARM-ATC, PR #58), wafer fork (ARM-WEE, PR #61), teach pin (ARM-INT R04), station kinematic deck seats | ATC-M01/M02/M03/M06, ATC-M04 × 3, ATC-M05, ATC-TP × 5, WEE-FIX, WEE-M01, WEE-M02, WEE-P01 × 6, ARM-INT-P05, MFR-202 × 3, MFR-203/204/205, WIO-CAS carrier + base plate (CAS-M01 × 5, M02 × 12, M03, M04, M06, B01 × 20, B02 × 10), WIO-PAL (PAL-M01…M07), rack (ARM-RCK) RCK-M01 × 4, RCK-M02, RCK-M04, RCK-M05 × 4 | 125.1 |
 | 6 | **P6 fine stage v1.0** metal (after the printed MVP works, PRS-FST-R08) | FST-EEA-M, UP-BB/EE/MH/MM-M (FST-BAS-M from JLCPCB, ORD-018) | 20.8 |
 | 7 | **P7** no control dependency | FRM-BAS-P05 (A), EXH-BLK × 16 | 6.7 |
 | | **Total** (options excluded) | | **249.5** with the P0 kit-1 jobs (242.2 without; 379.8 before the route change) |
@@ -165,6 +165,8 @@ Re-run 2026-12-14 for the ARM-WEE design ([MCORE-34](https://plane.raybello.com/
 Re-run 2026-12-14 for PRS-T1S rev B (side slide-in dock, [MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/), PR #65): new T1S-ADB adapter (0.66 h), smaller T1S-FRM (2.07 → 1.68 h) and T1S-SBK; the queue is **285.2 h** (+0.2 h in P1).
 
 Re-run 2026-12-14 for the WIO-CAS and WIO-PAL designs ([MCORE-36](https://plane.raybello.com/voltpak/browse/MCORE-36/), [MCORE-37](https://plane.raybello.com/voltpak/browse/MCORE-37/)): +39.5 h in P5 (WIO-CAS 24.7 h: 5 shelves, 12 spacers, 2 carrier plates, the WIO base plate, 30 ESD-PEEK buttons and stops; WIO-PAL 14.8 h: chuck, spindle housing, motor tower plates, CCD block, sub-plate, stem, LED post). The queue is **324.7 h** and still meets M3 (2027-03-12 on the JLCPCB-split schedule, `calcs/carvera_rev1_results.md`).
+
+Re-run 2026-12-14 for the ARM-RCK design ([MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)) and the owner's 5-tool decision ([MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)): +16.7 h in P5 (5 yokes finished from SendCutSend blanks 3.3 h, 4 rack collars 12.1 h, accessory block 1.3 h) and −0.6 h for one tool plate fewer (ATC-TP × 5). The queue is **340.8 h** and still meets M3 (2027-03-16).
 
 Inside P1, mill the cheap rig parts first (2.6 h); the bridge plate (MFR-108) and the dock bar (DCK-BAR) arrive from
 JLCPCB about 2027-01-02 and are fitted to the rig then. The longest P1 jobs left on the Carvera are OPT-BODY (18 h)

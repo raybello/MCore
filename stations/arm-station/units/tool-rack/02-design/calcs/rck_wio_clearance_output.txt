@@ -1,0 +1,8 @@
+WIO bodies: PR #66 branch MCORE-36-wio-cas-pal-design @ a1e798c: wio_arm_check.py WIO_BODIES
+  parked rack + tools to the WIO-CAS carrier: 41.0 mm (rule >= 20)
+  parked rack + tools to the WIO-PAL prealigner: 31.0 mm (rule >= 20)
+  slot 1 scribe    pick path (arm + master + tool): carrier   40.4 mm, prealigner   36.5 mm
+  slot 2 probe     pick path (arm + master + tool): carrier   83.9 mm, prealigner  103.7 mm
+  slot 3 dispense  pick path (arm + master + tool): carrier   70.1 mm, prealigner   28.2 mm
+  slot 4 nozzle    pick path (arm + master + tool): carrier  247.2 mm, prealigner  246.0 mm
+  slot 5 fork      pick path (arm + master + tool): carrier  346.8 mm, prealigner  302.5 mm

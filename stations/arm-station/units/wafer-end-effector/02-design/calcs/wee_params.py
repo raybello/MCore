@@ -82,8 +82,11 @@ FLANGE_Z = (TP_BOT, -7.5)
 COLLAR_R = 46.0               # 3 rack tabs (at VEE_ANG) below the keep-out depth reach r 46, inside the 80 x 80 tool
                               # square of the rack pitch (tabs near the diagonals)
 TAB_W = 12.0                  # tab width
+TAB_CHAMFER = 1.5             # 45 deg chamfer on the lower side edges of the tabs: the rack lead-in (ARM-RCK Q4 / MCORE-203)
+# VEE_DEPTH 1.2 -> 2.0 and TAB_CHAMFER: ARM-RCK design review Q4 (PM, 2026-12-15, PR #68, MCORE-203): rack capture
+# 2.00 mm / 2.86 deg (DR-03), Ø4 PEEK rack balls on the flanks; 1.3 mm of the 3.3 mm tab stays above the apex.
 COLLAR_Z = (-7.5, -10.8)       # M3 x 10 SHCS: 3.5 mm in the tapped plate, tip 0.5 below the plate top
-VEE_R, VEE_ANG, VEE_DEPTH = 40.0, (40.0, 140.0, 230.0), 1.2   # 3 radial 90 deg vees under the tabs (rack); angles set
+VEE_R, VEE_ANG, VEE_DEPTH = 40.0, (40.0, 140.0, 230.0), 2.0   # 3 radial 90 deg vees under the tabs (rack); angles set
                               # by the free-column scan in wee_cad.py (rack posts reach them from below) and so that the
                               # fork CG lies inside the vee triangle in the rack (wee_calcs.py N)
 SCREW_CB_R = 3.0              # M3 x 8 SHCS heads under the collar (ISO 4762 head Ø5.5)
