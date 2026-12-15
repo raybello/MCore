@@ -5,7 +5,7 @@ Requirements: `../01-requirements/requirements.md` (R01–R22).
 Every number comes from `calcs/bnc_calcs.py` → `calcs/bnc_calcs_output.txt` (section letters in brackets, e.g. [D2]),
 from `calcs/bnc_arm_check.py` → `calcs/bnc_arm_check_output.txt` [ARM], or from `cad/bnc_cad.py` →
 `cad/bnc_cad_output.txt` / `cad/cad_report.json` [CAD]. Shared parameters: `calcs/bnc_params.py`, which imports
-`cts_params.py` (CTS-SPN) and `exh_params.py` (WET-EXH) instead of copying them. Calcs result: **42/42 checks pass**;
+`cts_params.py` (CTS-SPN) and `exh_params.py` (WET-EXH) instead of copying them. Calcs result: **45/45 checks pass**;
 the BOM cost is over the allocation (owner question Q1).
 
 Frame **Fw** (ADR-0018 local frame): origin on the spindle axis at the deck top, X/Y parallel to the bench frame, Z up.
@@ -41,7 +41,7 @@ almost everything:
 | Pod atmosphere | sealed and passive; N₂-purged; **cell air in through a conduit, out through a Ø7 vent into the bowl exhaust** | Cell air: the pod sits 11.3 Pa above the sub-enclosure [I2], so every leak runs *into* the vapour space; 5.4 pod volumes in the 30 s WET PERMIT on-delay [I1]; no gas supply needed |
 | Chuck | CTS PEEK chuck; **PP-H chuck on the CTS outline** | R03 names PP/PTFE. PP-H at 3000 rpm has SF 873 [G2]; screws only from below (no 316 on the wetted face) |
 | Bowl | PVDF; **PP-H**; COTS beaker | R03 allows PVDF, but **acetone attacks PVDF** [C2]. PP-H is rated A for CAN, acetone, IPA, DI, and B (stains) for iodine [C] |
-| Bowl exhaust | Ø32 floor port (CTS); **Ø50 side stub straight into the plenum port** | The plenum port is 8 mm from the bowl wall at (110, 690, deck + 120) [A2]. The stub needs the −X wall raised to z 150 over ±35°; that sector is outside the fork's reach (tine tips r 63.7 vs 73) [A8] |
+| Bowl exhaust | Ø32 floor port (CTS); **Ø50 side stub straight into the plenum port, Ø44 bellmouth throat flush with the bowl wall** | The plenum port is 8 mm from the bowl wall at (110, 690, deck + 120) [A2]. The stub needs the −X wall raised to z 150 over ±35°; that sector is outside the fork's reach (tine tips r 63.7 vs 73) [A8]. With the lid closed the flow is set by the skirt annulus in series with the throat: 4 mm annulus → 25.9–27.3 m³/h at the WET-EXH operating point [H1] |
 | Dispense | solenoid valves (powered, not allowed in the vapour space); pot-only time-pressure; **air-operated PTFE valves on a lid manifold + per-stream pot valves** | Valve outlet straight into the nozzle bore (no line drains after the valve); 3σ volume error ±6.7–8.9 % vs ±10 % [D2]. Pot-only (no liquid valves) is the cost lever of Q1 |
 | Pot | one pot supply valve + one vent valve (ICD-07 7.5); **one 3/2 exhausting pot valve per stream** | Per stream: no shared headspace between oxidiser, iodide and solvent bottles; de-energised = vented (SF-12) in 1.1 s [D7]; ICD-07 change (Q5) |
 | Drain diverter | moving spout over 4 funnels (2 binary cylinders); rotary spout; **4 NC air-operated drain valves on a manifold** | A spout passes over the funnels in between while it moves; with 4 streams no funnel order keeps oxidiser and solvent apart on every move. Valves switch without passing anything |
@@ -112,7 +112,14 @@ The ARM-INT arm-link clearances (other stations ≥ 20 mm, walls ≥ 30 mm) come
 `calcs/bnc_arm_check.py`. Designed fits are excluded: pin in its lid-arm hole (0.2 mm radial), rods in the cylinder,
 wafer on the chuck and paddle.
 
-**Result: 0 red and 0 amber frames.**
+**Result: 0 red and 0 amber frames** (re-run after the PM review round 1 changes).
+
+**Closed lid to bowl (PM review):** the 1.0 mm in round 1 (frame 10) was the Ø50 exhaust stub: it was modelled 1 mm proud
+of the bowl inner wall (to r 72), so the closed skirt (outer r 71) passed 1.0 mm from its end. Fixed: the stub now ends
+flush with the wall in an R6 bellmouth, and the skirt is Ø138 (outer r 69): the closed skirt has **4.0 mm radial gap** to
+the wall and the stub (CTS: 2.0). The lid is centred by the twin-rod guide; rod/bushing play plus arm deflection is about
+±0.5 mm (class value, feeler check at assembly), so the gap stays 3.5–4.5 mm, and the skirt still overlaps the rim by
+8.5 mm with ≥ 3.6 m/s inward air at the proof flow [H2].
 
 | Pair class | Minimum over the cycle | Rule |
 |---|---|---|
@@ -120,7 +127,8 @@ wafer on the chuck and paddle.
 | fork/wafer to the cylinder, lock and switch | 9.7 mm | ≥ 3 |
 | fork/wafer to WET-EXH wall/opening, tray, plenum | 9.0 mm | ≥ 3 |
 | fork/wafer to WET-BNC bodies (bowl, chuck) | 8.0 mm | ≥ 3 |
-| lid/pin to fixed parts | 1.0 mm (skirt in the bowl labyrinth, closed) | > 0.5 |
+| lid/pin to fixed parts | 3.0 mm (lock pin between the guide rods); closed skirt to bowl wall and stub **4.0 mm** | > 0.5 |
+| lid/pin to the wafer on the chuck | 7.0 mm | > 0.5 |
 | arm to other stations / walls | 23.7 / 69.7 mm | ≥ 20 / ≥ 30 |
 
 ![Full cycle, captions per phase with the smallest clearance in each frame](img/cycle.gif)
@@ -139,18 +147,20 @@ The processor in the cell (`tools/assemble_cell.py`):
 |---|---|---|
 | Reused CTS drive | bearing housing M03, seal block M04, tach disc M09, shaft J01, belt guard S02, motor 42BLR83 + BLD-305S driver (under the deck), pulleys, belt, bearings, lip seal: **unchanged parts**, turned by +40.2° about the spindle and raised 25 mm | Carvera / JLCPCB / SendCutSend / COTS as CTS |
 | W02 drive plate | the CTS M02 drawing with its **outline trimmed** to the pod (the full plate reaches 1.7 mm past the tray front wall at any motor angle) | Carvera |
-| W20 drive pod | HDPE, stadium R 40 round the spindle and R 25.7 round the motor, z 3–80, round turret over the motor to z 160 (PE pipe DN50); O-ring on the housing, PTFE lip seal on the shaft passage; inner volume 0.79 L [CAD] | Carvera (2 shells) + COTS |
+| W21 base plate + W22 clamps | HDPE 6.35 plate (tray inner outline − 1 mm, cut-out round the WET-EXH pedestal) carrying the pod, bowl standoffs, cylinder riser and sump; located by the tray walls and 2 PP wedges; **2 PP C-clamps over the back tray rim** (the only side with room: 4.8 mm to the sub-enclosure wall), thumb screw from inside: **no hole in the tray** [N] | SendCutSend + Carvera |
+| W20 drive pod | HDPE, stadium R 40 round the spindle and R 25.7 round the motor, z 9.35–80 on the base plate, round turret over the motor to z 160 (PE pipe DN50); O-ring on the housing, PTFE lip seal on the shaft passage; inner volume 0.73 L [CAD] | Carvera (2 shells) + COTS |
 | W05 chuck | PP-H Ø60 (CTS M05 outline, grooves inside r 26), seat z 150, skirt labyrinth over the bowl collar, PEEK inserts from below | Carvera |
-| W06 bowl | PP-H Ø154/146, floor z 85–91 sloped to the drain at (−30, 58), rim z 136, collar to z 130, **−X hood to z 150 with a Ø50 stub** into the WET-EXH plenum port (slip fit, suction side), orifice ring W06b | Carvera (3 setups) |
-| W07 lid + W08 block | CTS M07 outline (skirt Ø142/136 to z 127.5, 8.5 mm overlap) with 6 nozzle bosses: OX, IOD, ACE, IPA at r 6, DI fan at r 25, N₂/air knife; PP manifold block on top carrying **5 air-operated PTFE valves** whose outlets feed the nozzle bores | Carvera + COTS |
+| W06 bowl | PP-H Ø154/146, floor z 85–91 sloped to the drain at (−30, 58), rim z 136, collar to z 130, **−X hood to z 150 with a Ø50 stub** into the WET-EXH plenum port (slip fit, suction side); Ø44 bore with an R6 bellmouth flush with the inner wall; W06b trim ring only if commissioning reads > 30 m³/h | Carvera (3 setups; Q7 options) |
+| W07 lid + W08 block | CTS M07 outline with the skirt reduced to **Ø138/132** (4.0 mm radial gap to the bowl wall, CTS 2.0; z 127.5, 8.5 mm overlap) with 6 nozzle bosses: OX, IOD, ACE, IPA at r 6, DI fan at r 25, N₂/air knife; PP manifold block on top carrying **5 air-operated PTFE valves** whose outlets feed the nozzle bores | Carvera + COTS |
 | Lid actuator and lock | CTS twin-rod cylinder family in the **65 mm** stroke (CTS uses 55; lid down when de-energised) on a PP riser 10 mm lower; **lock pin Ø10 spring-extended** into the lid arm plate (air retracts it, valve under the deck); coded IP67 lid switch on the cylinder's outboard face | COTS |
-| Drain | PTFE convoluted coupling → W10 PP manifold → **4 NC air-operated PTFE valves** (OX, IOD, SOL, AQ) with reed position switches → 4 PFA 3/8 lines | Carvera + COTS |
+| Drain | PTFE convoluted coupling → W10 PP manifold → **4 NC air-operated PTFE valves** (OX, IOD, SOL, AQ) with reed position switches, mounted horizontally (outlets at z 53) → 4 PFA **1/4 in** lines falling ≥ 3° round the pod's +x side to the **WET-EXH bulkhead pedestal**, a 20 × 32 mm strip of the deck pass-through left free by the motor turret (Fw x −25…−5, y −127…−95, top 30 mm above the tray floor) | Carvera + COTS |
 | Rinse end-point | W11 PP sump (10 ml U-trap) on the AQ line with a K 0.1 cell (2 concentric 316 tubes; AQ only) + PT1000, read by an EZO-EC-class interface under the deck | Carvera + COTS |
 | Supply | 4 round PP 250 ml bottles (Ø ≤ 64, ≤ 95 tall) with 3-port caps (PFA dip tube + foot check valve, gas, relief 0.45 bar(g)) in the WET-EXH drawers; DI from the bench aqueous station through a mixed-bed polishing cartridge | COTS |
+| Solvent hardware limits (PM review Q10) | **S-BX bowl-flow proof switch** (Dwyer 1910-00 class at the connector box, static tap in the stub, trips < 24 m³/h); **solvent rpm cap**: overspeed comparator on the spindle tach trips the driver enable above 120 rpm (firmware 100) whenever the SLV latch is set or the SOL drain or a solvent pilot is on; **dispense limiter**: 4.5 s hardware monostable on the ACE/IPA pilots and P-SOL | COTS + ELC-IOB |
 | Pneumatics under the deck | 11 pilot 3/2 valves (5 dispense, 4 drain, knife, lock), 4 per-stream pot valves (3/2 exhausting), regulator 0.30 bar(g) + S9, V11 chuck vacuum (holds on de-energise), lid 5/2, 3 shuttle valves | COTS |
 | Conduit and connector box | PP Ø26 conduit pod → arm-side wall at (285, 795, deck + 80) carries the harness and pilot tubes in cell air; connector box on the deck x 288–345, harness grommet at (340, 797) | COTS |
 
-Mass **3.01 kg** ≤ 5 kg [L1]. Exports: `cad/export/WET-BNC.step` + `.glb` (lid closed); `cad/WET-BNC_lid-open.step`.
+Mass **4.01 kg** ≤ 5 kg [L1] (made parts from the CAD plus bought parts per part, N1). Exports: `cad/export/WET-BNC.step` + `.glb` (lid closed); `cad/WET-BNC_lid-open.step`.
 The CAD has no interference above 1 mm³ (11 intended overlaps: tube ends in their ports and the fits inherited from
 the CTS STEPs) [CAD].
 
@@ -158,6 +168,7 @@ the CTS STEPs) [CAD].
 ![W07 lid](img/part_W07.png)
 ![W05 chuck](img/part_W05.png)
 ![W20 drive pod](img/part_W20.png)
+![W21 base plate in the tray (no holes), with the cut-out round the WET-EXH pedestal](img/part_W21.png)
 ![W10 drain manifold](img/part_W10.png)
 
 ### 4.1 Carvera-milled parts (AGENTS.md 3b)
@@ -189,7 +200,12 @@ long-reach 1/8 in flat for the bowl and pod walls — if the long-reach tool is 
  Latches on the ELC-IOB expansion (discrete logic, power up SET):
    AQX set by the OX or IOD drain-open reed; reset by conductivity >= 1.2 MOhm cm for 5 s with the AQ drain open
    SLV set by the SOL drain-open reed; reset by the DI-flow timer (V23 on >= 20 s with the AQ drain open)
- Drive: 24 V motion rail ─► vacuum switch (SF-09) ─► lid switch closed+locked ─► WET PERMIT contact ─► IOB EN ─► BLD-305S
+ Solvent limits (hardware, PM review Q10):
+   S-BX bowl-flow switch (closed = bowl flow >= 24 m3/h) in series with the P-SOL coil, the ACE/IPA pilot coils and the
+   SOL drain enable; dispense limiter (4.5 s monostable) on the ACE/IPA pilots and P-SOL
+   overspeed comparator: tach > 120 rpm AND (SLV set OR SOL drain on OR solvent pilot on) -> driver EN off (latched)
+ Drive: 24 V motion rail ─► vacuum switch (SF-09) ─► lid switch closed+locked ─► WET PERMIT contact ─► solvent overspeed
+        trip ─► IOB EN ─► BLD-305S
  Lock pin valve V26 coil ◄── IOB lock output AND hardware zero-speed (spindle tach, as CTS) AND driver EN off (SF-04)
  V11 chuck vacuum: 3/2, chuck on vacuum when de-energised + check valve (M-10); lid valve: 5/2, lid down when de-energised
 ```
@@ -199,13 +215,16 @@ long-reach 1/8 in flat for the bowl and pod walls — if the long-reach tool is 
   leaves 0 cases where oxidiser or iodide reaches the solvent line or solvent reaches the oxidiser/iodide lines.
 * A dispense needs an open drain, so the bowl never fills; the high-level sensor at floor + 2.5 mm (37 ml) stops
   dispense, 67 ml below the stub [J4].
+* DI inlet check: before every run the cell rinses to the AQ drain with no wafer and reads the DI at the conductivity
+  cell; < 5 MΩ·cm at 25 °C refuses the wet steps (`E_DI_QUALITY`) (site requirement, `gtm/docs/site-requirements.md`).
 * Fail states: power loss → lid down and locked, chuck on vacuum, pots vented, drains closed; air loss → lid stays down,
   every valve closes (spring return), pots vent; extraction loss → WET PERMIT drops ≤ 1 s, motor enable drops.
 
 ### 4.3 Default recipe (R21; owner PRC-RCP)
 Au etch 4 ml KI/I₂, 60 s puddle at 0–60 rpm → spin-off to IOD drain → DI quench + rinse to 1.2 MΩ·cm (AQ) → Cr etch
-4 ml CAN, 30 s → OX drain → rinse → acetone 3 ml × 2, 60 s → SOL drain → IPA 4 ml → DI flush 20 s (SLV reset) →
-knife spin-dry at 3000 rpm 45 s → index → lid up. **7.6 min** per wafer [M2] (R21 ≤ 12).
+4 ml CAN, 30 s → OX drain → rinse → acetone 3 ml × 2, 60 s static → **IPA 4 ml onto the acetone puddle (IPA chase)** →
+spin-off at ≤ 100 rpm to the SOL drain → DI flush 20 s at ≤ 100 rpm (SLV reset) → knife spin-dry at 3000 rpm 45 s →
+index → lid up. **7.6 min** per wafer [M2] (R21 ≤ 12).
 
 ## 5. Requirement trace
 
@@ -224,11 +243,11 @@ knife spin-dry at 3000 rpm 45 s → index → lid up. **7.6 min** per wafer [M2]
 | WET-BNC-R11 lid | CTS lid logic; pneumatic lock pin locked unpowered, released only on zero speed + driver off; closing force 26.9 N ≤ 75 [G8] | T |
 | WET-BNC-R12 vacuum | SF-09 switch in the enable; V11 holds vacuum on de-energise (coast 0.3 s) [G3, G7] | T |
 | WET-BNC-R13 segregation | 4.2; 0 failing sequences of 1.74 M [E1–E5] | T, A |
-| WET-BNC-R14 vapour | static acetone puddle 14.3 % LEL at 19 m³/h (3× EPA rate) [H3]; bounding whole puddle in 10 s: 9.9 % LEL in the WET-EXH duct, 14.4 % at the 100 m³/h trip [H5, H6]; **locally in the bowl stub up to 76 % LEL for ≤ 10 s during spin-off** [H4] (vapour space, no ignition source; thin item §9) | A, T |
-| WET-BNC-R15 containment | 286 ml (bottle + lines + puddle) is 13.9 mm deep in the WET-EXH floor tray [J1]; pod walls and glands sealed above the 60 mm rim [J2]; tray-floor bulkheads raised (Q3) [J3]; bowl level trip [J4] | I, T |
+| WET-BNC-R14 vapour | **Worst case the hardware allows, at the bowl stub: 22.5 % LEL** (pure acetone, 120 rpm overspeed trip, dispense limiter, bowl flow at the 24 m³/h S-BX trip, 30 °C room, wafer + wall band + whole floor wet) [H4]; normal recipe with the IPA chase 13.1 % [H4n]; static puddle 11.3 % [H3]; duct 10.1 % bounding, 5.4 % at the airflow trip [H5, H6]; without the rpm cap 25–41 % at 200–500 rpm [H4s] | A, T |
+| WET-BNC-R15 containment | 286 ml (bottle + lines + puddle) is 19.8 mm deep (the base plate displaces 231 ml) in the WET-EXH floor tray [J1]; pod walls and glands sealed above the 60 mm rim [J2]; tray-floor bulkheads raised (Q3) [J3]; bowl level trip [J4] | I, T |
 | WET-BNC-R16 rotating parts | wafer SF 212, chuck SF 873 [G1, G2]; hold-down 16.8× [G3]; fragment 0.15 J vs 1.0 J (7×) [G5, G6]; belt guard S02 | A, T |
 | WET-BNC-R17 compliance | §8 | A, I |
-| WET-BNC-R18 envelope, mount, mass | [A1–A4]; stands in the floor tray on 3 bowl standoffs, the pod and the cylinder riser, located by the tray walls and 2 PP wedges, held by 2 thumb clamps on the tray rim (no holes below the spill level; ICD-01 deviation Q2); 3.02 kg [L1] | I, D |
+| WET-BNC-R18 envelope, mount, mass | [A1–A4]; W21 base plate in the floor tray, located by the tray walls and 2 PP wedges, 2 PP C-clamps over the back rim, no hole in the tray (Q2 approved); free-standing tip angle 36° (≥ 10°), spin reaction 7× under friction [N]; 4.01 kg ≤ 5 [L1] | I, D |
 | WET-BNC-R19 utilities | 17 valve coils under the deck (§4.2) + S9; 30 W peak on the 24 V motion rail [K2] | T |
 | WET-BNC-R20 rinse water | polishing cartridge ≥ 5 MΩ·cm at the nozzle (air-equilibrated water is 1.25, only 4 % above the trip) [F2, F3]; PT1000 compensation [F5] | T |
 | WET-BNC-R21 cycle time | 7.6 min [M2] | D |
@@ -244,9 +263,10 @@ knife spin-dry at 3000 rpm 45 s → index → lid up. **7.6 min** per wafer [M2]
   (to end-point or time), `wet/0/dry`, `wet/0/latch` (AQX, SLV state) and the refusals `E_NOTCLEAN`, `E_NODRAIN`.
 * **ICD-09 / ELC-PWR:** motor enable through a WET PERMIT contact (in addition to the vacuum and lid contacts).
 * **ELC-IOB:** expansion board: 2-to-4 drain decoder, AQX/SLV latches with the 1.2 MΩ·cm comparator and the 20 s DI
-  timer, 4 drain reeds, bowl level, lock reed, lid switch, EZO-EC on I²C, zero-speed AND (CTS).
-* **WET-EXH:** round supply bottles (Q4), raised PP pedestal with 8 bulkheads over the pass-through in the floor tray
-  (Q3), a route for the AQ line and the DI line past the plenum front to the wet-side bulkheads (Q3), the Ø50 port
+  timer, **solvent overspeed comparator (120 rpm, latched) and 4.5 s solvent dispense monostable**, S-BX input, 4 drain
+  reeds, bowl level, lock reed, lid switch, EZO-EC on I²C, zero-speed AND (CTS).
+* **WET-EXH:** round supply bottles (Q4), raised PP pedestal ≥ 30 mm with 8 bulkheads (4 × 1/4 in, 4 × 1/8 in, 8 mm
+  pitch) in the **20 × 32 mm strip** of the pass-through left free by the motor turret (Fw x −25…−5, y −127…−95) (Q3), a route for the AQ line and the DI line past the plenum front to the wet-side bulkheads (Q3), the Ø50 port
   socket takes the stub (slip fit, suction side).
 * **CTS-SPN:** calcs B10 divides the spindle torque by the pulley ratio; the motor torque is ×2 the spindle torque
   (40 T motor → 20 T spindle). Corrected, the coater still passes (≈ 1.8× instead of 7.1×). Intake filed.
@@ -266,22 +286,26 @@ evaporation fraction (H4), BLD-305S low-speed behaviour (B4).
 | 6 electric shock | — | 24 V DC only on the unit (ES1/SELV), driver under the deck [K1] | I |
 | 7.3 moving parts | spinning chuck, belt, lid | lid locked until spindle 0 rpm + driver off (SF-04, PLr c); belt guard in the pod; lid closing 26.9 N [G8] | T (IT-04) |
 | 7.7 expelled parts | wafer breaks at 3000 rpm | fragment 0.15 J vs 1.0 J (7×) [G6]; second barrier sub-enclosure + PC door | T (deliberate break, lid closed) |
-| 9 fire / 13.2 explosion | acetone vapour | no ignition source in the vapour spaces: pod at cell pressure [I], pneumatic actuators, sealed ≤ 24 V sensors [H8, K4]; ≤ 25 % LEL in the exhaust [H3, H5, H6]; 30 s purge gates spin and dispense | A, T (IT-05) |
+| 9 fire / 13.2 explosion | acetone vapour | no ignition source in the vapour spaces: pod at cell pressure [I], pneumatic actuators, sealed ≤ 24 V sensors [H8, K4]; ≤ 25 % LEL at the bowl stub in every case the hardware allows (22.5 % worst, S-BX, rpm cap, dispense limiter) [H4] and in the duct [H5, H6]; 30 s purge gates spin and dispense | A, T (IT-05; PID check in the stub at M3) |
 | 11.2–11.3 spillage, overflow | etchants, solvent | dispense only with its own drain open [E3]; bowl level trip [J4]; tray and drawers ≥ 110 % (WET-EXH) [J1] | I, T (IT-06) |
 | 11.4 / 61010-2-081 chemicals | mixing oxidiser + solvent | segregation in hardware [E1]; one line, cap and bottle per stream | T |
-| 13.1 poisonous gases | iodine, NOx | bowl exhausted 19–30 m³/h, inward 5.5 m/s at the lid gap [H1, H2] | A, T |
+| 13.1 poisonous gases | iodine, NOx | bowl exhausted 25.9–27.3 m³/h, ≥ 3.6 m/s inward at the skirt annulus [H1, H2] | A, T |
 | 10.1 surface temperature | — | no heater; seal friction as CTS | T |
 | 16 misuse | lid lifted by hand while spinning | pin holds until zero speed | T |
+| 7.4 stability | unit tipping or moving in the tray | tip angle 36° free-standing, held by the tray walls and 2 rim clamps; spin reaction 1.6 N vs 11 N friction [N] | A, T |
 
 ## 9. Thin margins and safety items (flagged)
-* **Acetone in the bowl stub during spin-off: up to 76 % LEL for ≤ 10 s** if half the puddle evaporates off the wall
-  [H4]. It is a vapour space with no ignition source and the duct stays at 9.9 % LEL [H5]; recipe lever: acetone
-  spin-off at ≤ 300 rpm so the liquid drains (PRC-RCP), and 3 ml puddles. SAF-HAZ to confirm (Q10).
-* **Air-equilibrated DI is 1.25 MΩ·cm against a 1.2 trip** [F2]: without the polishing cartridge the end-point is
-  unreachable in practice. The cell reads the supply before every run.
-* Joint margin 10.8° on the entry (rule 10) [A12b]; fork to the rim 5.2 mm in the point model (8.0 exact, rule 3) [ARM].
-* Motor turret 3.7 mm to the tray side wall, 6.2 mm to the front wall [A11].
-* Pod purge 5.4 volume changes in 30 s (rule ≥ 5) [I1].
+* **Acetone at the bowl stub, worst case the hardware allows: 22.5 % LEL (limit 25, margin 1.11×)** [H4]. The margin
+  rests on the 120 rpm overspeed trip, the 24 m³/h S-BX proof and a 30 °C room. The normal recipe is at 13.1 % [H4n].
+  Verify at M3 with a PID (photoionisation) meter in the stub: pure-acetone spin-off at 120 rpm with the bowl flow
+  throttled to 24 m³/h. If the measurement exceeds 25 %, lower the hardware trip to 80 rpm (a resistor change).
+* **Bowl flow 25.9 m³/h at the WET-EXH operating minimum against a 24 m³/h S-BX trip** (8 % margin) [H1]: a dirty WET-EXH
+  filter or a weak site fan stops the solvent steps (fail safe, nuisance risk). Commission and log the bowl flow.
+* **Air-equilibrated DI is 1.25 MΩ·cm against a 1.2 trip** [F2]: the polishing cartridge and the inlet check are site
+  requirements now.
+* Joint margin 10.8° on the entry (rule 10; accepted as thin by the PM, measure at the first teach) [A12b].
+* Fork to the rim 5.2 mm in the point model (8.0 exact, rule 3) [ARM].
+* Motor turret 3.7 mm to the tray side wall, 6.2 mm to the front wall [A11]; pedestal strip only 20 × 32 mm.
 * IPA dispense 3σ ±8.9 % (rule ±10 %): IPA viscosity changes 2 %/°C [D2].
 * Bowl: 35 h on the Carvera (Q7).
 
@@ -294,25 +318,55 @@ evaporation fraction (H4), BLD-305S low-speed behaviour (B4).
 * OI-5 deep-pocket milling of the bowl and pod (long-reach tool) or the tube-stock lever.
 
 ## 11. Cost against the allocation (AGENTS.md 4a)
-**BOM $2,034 vs allocation $900 (`00-program/bom/cost-allocations.md`); cell cost after spares $2,015.** MV study target
-was $600. Price basis: estimates and listings (every line UNVERIFIED until quotes). Big lines: 9 air-operated PTFE
-valves $405 (listing class $35–60 each), 15 pilot/pot valves $210, reused CTS drive/lid/vacuum set $589 (same parts as
-CTS-SPN), conductivity interface $80, round bottles with caps $96, stock $130, PFA/PP lines, restrictors and fittings $280.
-The $900 allocation assumed the coater plus $150 for valves, pot, cell and diverter; it did not count air-operated
-valves (no powered valve allowed in the vapour space) or four drain valves (hardware segregation). Levers in Q1.
+**BOM $2,106 vs allocation $900 (`00-program/bom/cost-allocations.md`); cell cost after spares $2,087.** The PM-review
+fixes added $72: S-BX switch $55, W21 base plate $25, 1/4 in drain tubing −$8. **Owner decision Q1 (2026-12-15,
+[MCORE-210](https://plane.raybello.com/voltpak/browse/MCORE-210/)): about $2,000 per cell is accepted for rev 1**; the
+levers below go to the MV cost-down study (cost-allocations.md, MV and overrun tables).
 
-## 12. Questions (each with a recommendation)
+Price basis: estimates and listings, every line UNVERIFIED until quoted. Big lines:
+* 9 air-operated PTFE valves: $405 (listing class $35–60 each);
+* 15 pilot and pot valves: $210;
+* reused CTS drive, lid and vacuum set: $589 (the same parts as CTS-SPN);
+* conductivity interface: $80;
+* round bottles with caps: $96;
+* stock: $130;
+* PFA/PP lines, restrictors and fittings: $272.
 
-| # | Question | Recommendation | To |
+MV levers:
+* time-pressure dispense without the 5 liquid valves: −$295, after a ±10 % demo;
+* share the CTS pot regulator: −$70;
+* reed lid switch instead of the coded switch: −$50;
+* offcut stock: −$60.
+
+Together these bring the cell to about $1,610.
+
+## 12. Questions and decisions
+
+PM review round 1, 2026-12-15 (PR #67), and the owner decision on Q1.
+
+| # | Question | Decision | Applied in |
 |---|---|---|---|
-| Q1 | **Cost $2,015 per cell vs $900 allocation (+$1,115)**, MV target $600 not reachable with the safety rules | **Accept ~$2,000 for rev 1** and carry the levers into the MV study: (a) pot-only time-pressure dispense, no liquid valves (−$295, demo the ±10 % first); (b) share the CTS pot regulator (−$70); (c) sealed reed lid switch instead of the coded switch if SAF-HAZ accepts PL c with it (−$50); (d) offcut stock (−$60): ≈ $1,540. Below that the hazards would come back (powered valves in the vapour space or a shared drain path) | **owner** |
-| Q2 | No deck bolts: the unit stands in the WET-EXH floor tray (ICD-01 type P / SYS-021 "≤ 4 bolts" deviation); harness grommet at (340, 797) | **Accept**: bolts would pierce the containment; tray walls + 2 wedges locate it (DR-02 3-2-1 against the tray), 2 thumb clamps on the rim; spin loads 1.6 N [G4] ≪ 9 N friction | PM (PGM-REQ, FRM-BAS) |
-| Q3 | Drain and supply lines must cross the tray floor over the pass-through; AQ and DI lines must pass the plenum front | **WET-EXH adds** a PP pedestal with 8 PP bulkheads ≥ 24 mm above the tray floor [J3] and a 10 × 30 mm notch in the plenum front edge for the 2 aqueous lines | PM (WET-EXH intake) |
-| Q4 | Pressurised supply bottles must be round (rectangular 60 mm panels see ~36 MPa at the relief) [D6] | **Replace** the 4 rectangular supply bottles of WET-EXH EXH-BOT with WET-BNC's round PP 250 ml bottles (WET-BNC-B01); waste bottles stay | PM (WET-EXH) |
-| Q5 | ICD-07 7.5 names one pot supply valve + one NO vent valve; this design has a 3/2 exhausting pot valve per stream | **Accept** per-stream pots (no shared headspace between oxidiser and solvent, same SF-12 fail-vent), and the new valve numbers of §6 | PM (PGM-REQ, SAF-HAZ) |
-| Q6 | ICD-03 WET approach A = 40 (proposal) collides with the raised lid; A = 20 passes 19.2 mm from the CTS lid on the entry | **A = 25 with the 65 mm lid stroke**, heading 166°, 143 mm straight entry, 60 mm retreat, lift 25 (whole path passes, §3) | PM (PGM-REQ, ARM-INT) |
-| Q7 | The bowl takes 35 h of Carvera time and the M3 Carvera load is late by 11 d with it | **Turn the bowl from PP-H tube Ø160 × 7** (wall finished, floor welded/insert-machined: ~6 h), or send the bowl to an outside PP machining shop (a purchase: owner) | PM; owner only if outside machining |
-| Q8 | R02 says "solenoid valves"; this design uses air-operated valves with 24 V solenoid pilots outside the vapour space | **Accept as meeting R02's intent** (WET-EXH-R10 forbids powered valves inside) | PM |
-| Q9 | R05 end-point: timed ±5 % chosen; a passive fibre-optic reflectance probe in the lid (amplifier under the deck, ~$45) could detect Au → Cr | **Timed for rev 1**; fibre option at 05 if the TV-1 etch spread exceeds ±5 % | PM (PRC-RCP) |
-| Q10 | Spin-off of acetone may take the bowl stub above the LEL for ≤ 10 s [H4] (duct ≤ 10 %) | **Accept** with the recipe rule (acetone spin-off ≤ 300 rpm, 3 ml puddles) and SAF-HAZ F-01 noting the bowl as a vapour space; confirm at M3 with a PID meter in the stub | PM (SAF-HAZ, PRC-RCP) |
-| Q11 | R03 lists "PVDF/PP bowl"; PVDF is attacked by acetone | **PP only** for anything the solvent reaches (C2); add the note to R03 at the next PGM-REQ pass | PM (PGM-REQ) |
+| Q1 | Cost $2,087 per cell vs the $900 allocation | **Owner: about $2,000 accepted for rev 1**; the levers go to the MV study ([MCORE-210](https://plane.raybello.com/voltpak/browse/MCORE-210/)) | §11, cost-allocations.md |
+| Q2 | No deck bolts: the unit stands in the WET-EXH floor tray | **Approved**, with a no-hole restraint and a stability check. Done: base plate, 2 wedges and 2 C-clamps over the back rim; tip angle 36°; spin reaction 7× under friction [N] | §4, calcs N, CAD W21/W22 |
+| Q3 | Lines through the tray floor; aqueous route past the plenum | **Approved**: pedestal + plenum notch through the WET-EXH intake. The pedestal fits only a 20 × 32 mm strip beside the motor turret, so the drain lines are 1/4 in | §4, §6, intake MCORE-212 |
+| Q4 | Round PP supply bottles | **Approved** | intake MCORE-212 |
+| Q5 | One 3/2 exhausting pot valve per stream | **Approved** | intake MCORE-213 |
+| Q6 | A = 25, 65 mm lid stroke, heading 166°, 143 mm straight entry, 60 mm retreat, lift 25 | **Approved**; joint margin 10.8° accepted as thin, measure it at the first teach | §3, intake MCORE-213 |
+| Q7 | Which machine makes the bowl (no lathe on record) | Options below; recommendation B | §12.1 |
+| Q8 | Air-operated valves with 24 V pilots outside the vapour space | **Approved**; R02 reworded | requirements.md |
+| Q9 | R05 end-point | **Approved**: timed ±5 % for rev 1 | — |
+| Q10 | Acetone above the LEL at the bowl stub during spin-off | **Not accepted.** Fixed in hardware, worst case now **22.5 % LEL** [H4]: S-BX bowl-flow proof ≥ 24 m³/h, solvent rpm cap 100 (trip 120), dispense limiter 4.5 s, 4 mm skirt annulus and bellmouth stub, IPA chase in the recipe | §4, §4.2, §9, calcs H |
+| Q11 | PP only on the solvent path | **Approved**; noted in R03 | requirements.md |
+
+### 12.1 Q7: how the bowl is made (no lathe on record)
+The owner has the Carvera Air and no lathe, so "turned from tube" is not an option without a purchase. Hours use
+`carvera_rev1.py` model M2 (1.2 cm³/min for plastics, +40 % finishing, 20 min per setup); ±50 %.
+
+| Option | Machine | Hours | Cost | Notes |
+|---|---|---|---|---|
+| **A. One piece from a PP-H block 170 × 160 × 75** (current BOM) | Carvera Air | **35.2 h** | stock in WET-STK (≈ $60 of the $130) | 1,758 cm³ removed; wall pockets 45–60 deep need a long-reach 1/8 in end mill from both sides. With it, the M3 Carvera batch finishes 12 days late unless the script's JLCPCB split of 5 aluminium parts (+$375) is taken |
+| **B. Two parts from PP-H plate**: a lower part from 35 mm plate (floor, collar, first 19 mm of wall, drain boss) and an upper ring from 40 mm plate (wall, hood, stub), cut by trepanning (contour kerfs, not pocketing); joined with an FFKM O-ring in a groove and 6 × M4 A4 screws in an outside flange at z 110 | Carvera Air | **≈ 12 h** (lower part ≈ 8 h: 363 cm³; ring ≈ 4 h: 151 cm³) | ≈ $45 plate + $15 FFKM O-ring | **Recommended.** Saves ≈ 23 h of the 54 h M3 shortfall; the rest still needs part of the script's JLCPCB split (WET-R03 + WEE-M01: 33.5 h, ≈ $240), an owner purchase. Adds one sealed joint in the wetted wall: leak-test it with DI before the first chemistry; the joint is above the drain and below the rim, and the floor tray catches any weep |
+| C. Outside CNC in PP (Xometry/Protolabs class) | outside shop | 0 Carvera h | ≈ $180–300 (ASSUMPTION, needs a quote), 10–15 d | Not on `fab-routes.yaml`: an owner purchase plus a PGM-REQ route entry |
+| D. Buy a mini lathe | — | — | ≈ $600–900 | Not recommended: one part |
+
+Recommendation: **B**, decided by the PM (no purchase for the bowl itself). C only if the owner prefers to buy it.

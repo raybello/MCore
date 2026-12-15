@@ -82,7 +82,7 @@ zs = P.Z_S
 lu_r = P.LID_UNDERSIDE_Z + P.LID_STROKE
 RINGS = {   # name: (r_in, r_out, z0, z1) about the spindle axis, Fw (mm)
     "bowl rim (+X side, under the paddle root)": (P.BOWL_ID / 2, P.BOWL_OD / 2, P.BOWL_FLOOR_Z[0], P.BOWL_RIM_Z),
-    "raised lid skirt": (C.SKIRT_OD / 2 - C.SKIRT_WALL, C.SKIRT_OD / 2, P.SKIRT_BOT_Z + P.LID_STROKE, lu_r),
+    "raised lid skirt": (P.SKIRT_OD / 2 - P.SKIRT_WALL, P.SKIRT_OD / 2, P.SKIRT_BOT_Z + P.LID_STROKE, lu_r),
     "raised lid top + valve block": (0.0, C.LID_TOP_D / 2, lu_r, lu_r + 80.0),
     "chuck (tines only)": (0.0, C.CHUCK_D / 2, zs - C.CHUCK_T, zs),
 }

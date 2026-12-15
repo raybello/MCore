@@ -231,6 +231,10 @@ OVERRUNS = [
     ("WIO-PAL", 140.0, 192.0,
      "owner decision Q11 on PR #66 (2026-12-14, MCORE-206): accepted for rev 1; levers for the MV study: S6 into the ELC-IOB "
      "sensor budget as ARM-WEE S5 (-$18), 6061 from offcuts (-$25), MCB-C carried by ELC-MCB as its third board (moves $32)"),
+    ("WET-BNC", 900.0, 2087.0,
+     "owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 accepted for rev 1 (design $2,087 per cell after "
+     "the PM-review LEL fix); levers for the MV study: time-pressure dispense without the 5 liquid valves (-$295, after a "
+     "+-10 % demo), share the CTS pot regulator (-$70), reed lid switch (-$50), offcut stock (-$60): about $1,610"),
 ]
 
 # Top cost-down candidates (MV study). Savings are estimates for the study to confirm, not decisions.
@@ -246,10 +250,10 @@ CANDIDATES = [
      "76 bent brackets ($304 ASSUMPTION) -> standard 4040 corner brackets or printed; extrusion and deck plates on "
      "real quotes (ORD-013, ORD-017) instead of the single-piece DigiKey and retail-plate prices used here"),
     ("WET-BNC", 475.0,
-     "design (MCORE-40) came in at ~$2,000, not $600: no powered part may sit in the vapour space (air-operated "
-     "valves + pilots), and hardware segregation needs 4 drain valves. Levers in WET-BNC design 12 Q1: time-pressure "
-     "dispense on the per-stream pot valves without the 5 liquid valves (-$295, accuracy demo first), share the CTS "
-     "pot regulator (-$70), reed lid switch for the coded switch (-$50), offcut stock (-$60); estimate $475"),
+     "owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 per cell accepted for rev 1 (design $2,087 after the "
+     "LEL fix: bowl-flow switch, base plate); levers to this study: time-pressure dispense on the per-stream pot valves "
+     "without the 5 liquid valves (-$295, accuracy demo first), share the CTS pot regulator (-$70), reed lid switch for "
+     "the coded switch (-$50), offcut stock (-$60); estimate $475"),
     ("WIO-CAS", 40.0,
      "owner decision Q11 on PR #66 (MCORE-206): +$34 accepted for rev 1, levers to this study: carrier/base 6061 from "
      "offcuts (-$25 to -$40), ESD PEEK from the WEE-PK offcut (-$12); estimate $40"),

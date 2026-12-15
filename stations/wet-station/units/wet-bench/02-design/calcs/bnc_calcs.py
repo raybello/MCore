@@ -49,10 +49,11 @@ row("A2 bowl to arm-side wall inner face / to plenum face", f"{gap_wall:.2f} / {
     "stub bridges the plenum gap and enters the port socket 4 mm")
 xs, ys = asm["sub_bench_x"], asm["sub_bench_y"]
 TR = P.TRAY
-ok = xs[0] >= P.PLENUM_FACE_X - 4.1 and xs[1] <= P.WALL_IN_X and ys[0] >= TR["y0"] + P.TRAY_WALL - 0.1 and ys[1] <= TR["y1"]
+y_back_in = X.Y_BACK_OUT - X.T_THIN
+ok = xs[0] >= P.PLENUM_FACE_X - 4.1 and xs[1] <= P.WALL_IN_X and ys[0] >= TR["y0"] + P.TRAY_WALL - 0.1 and ys[1] <= y_back_in
 check("A3 parts inside the sub-enclosure (bench x / y extents)", f"{xs[0]:.0f}-{xs[1]:.0f} / {ys[0]:.0f}-{ys[1]:.0f}",
-      f"x {P.PLENUM_FACE_X - 4:.0f}-{P.WALL_IN_X:.2f}, y {TR['y0'] + P.TRAY_WALL:.0f}-{TR['y1']:.0f}", "mm", ok,
-      "x min = stub inside the plenum port socket")
+      f"x {P.PLENUM_FACE_X - 4:.0f}-{P.WALL_IN_X:.2f}, y {TR['y0'] + P.TRAY_WALL:.0f}-{y_back_in:.1f}", "mm", ok,
+      "x min = stub inside the plenum port socket; y max = rim clamps over the back tray rim (back wall inner face)")
 top = asm["top_lid_open_z"]
 check("A4 height above the deck with the lid raised", f"{top:.0f}", f"<= {X.H_SUB:.0f} (roof)", "mm", top <= X.H_SUB - 20,
       f"closed {asm['top_closed_z']:.0f}")
@@ -381,53 +382,153 @@ row("G8 lid closing force (CTS calcs E12 + lid valves 5 x 90 g + block)", f"{21.
     "N", "<= 75 N (R11); lift needs 21 N at 1.5 bar(g) for 7.2 N of lid: 2.9x")
 
 # ================================================================= H
-h("H  Bowl exhaust flow and acetone LEL (R14, R07, R08, SAF-HAZ F-01)")
-dpn = 35.0
-Q30 = P.EXH_Q_MAX
-k_or = (Q30 / 3600) / math.sqrt(P.PLENUM_SUCTION[1])        # orifice sized so 50 Pa gives 30 m3/h
-Qlo = k_or * math.sqrt(P.PLENUM_SUCTION[0]) * 3600
-A_or = (Q30 / 3600) / (0.61 * math.sqrt(2 * P.PLENUM_SUCTION[1] / 1.2))
-check("H1 bowl exhaust over the 20-50 Pa plenum suction (orifice ring sets it)", f"{Qlo:.1f}-{Q30:.0f}", "15-30", "m3/h",
-      Qlo >= 15 and Q30 <= 30, f"orifice effective area {A_or * 1e6:.0f} mm2 -> Ø{math.sqrt(4 * A_or / math.pi) * 1e3:.0f} "
-      f"(with the lid gap in series the ring is Ø{P.STUB_ORIFICE_D:.0f}, set at commissioning)")
-gap_area = math.pi * C.LID_TOP_D * 1e-3 * 0.002
-v_gap = (Qlo / 3600) / gap_area
-row("H2 inward air speed in the 2 mm lid/bowl annulus at the low flow", f"{v_gap:.1f}", "m/s", "splash and vapour stay in")
+h("H  Bowl exhaust flow and acetone LEL at the bowl stub, in every case the hardware allows (R14, R07, R08, F-01)")
+# H1 bowl exhaust network, lid closed: sub-enclosure -> lid/bowl annulus (4 mm radial gap) -> bowl -> Ø44 bellmouth stub ->
+# plenum. Plenum suction (relative to the sub-enclosure) = the WET-EXH plenum-slot entry loss (exh_calcs C: K 1.5 at the
+# slot velocity of the plenum flow = total - cabinet branch 34.8 m3/h).
+A_slot = (X.SLOT["y1"] - X.SLOT["y0"]) * (X.SLOT["z1"] - X.SLOT["z0"]) * 1e-6
+A_ann = math.pi * (P.BOWL_ID - P.SKIRT_GAP_MM if False else P.BOWL_ID) * 1e-3 * ((P.BOWL_ID - P.SKIRT_OD) / 2) * 1e-3
+A_thr = math.pi * (P.STUB_THROAT_D * 1e-3) ** 2 / 4
+CdA = 1 / math.sqrt(1 / (P.CD_ANNULUS * A_ann) ** 2 + 1 / (P.CD_BELLMOUTH * A_thr) ** 2)
+
+
+def suction(q_total):
+    q_pl = (q_total - 34.8) / 3600
+    return X.K["entry_slot"] * 0.5 * X.RHO * (q_pl / A_slot) ** 2
+
+
+def q_bowl(dp):
+    return CdA * math.sqrt(2 * dp / X.RHO) * 3600
+
+
+for qt, lab in ((145, "operating min"), (151, "operating max"), (100, "airflow-switch trip")):
+    row(f"H1 plenum suction at {qt} m3/h total ({lab}) -> bowl exhaust, lid closed", f"{suction(qt):.1f} Pa",
+        f"{q_bowl(suction(qt)):.1f}", "m3/h; annulus " + f"{(P.BOWL_ID - P.SKIRT_OD) / 2:.1f} mm, throat Ø{P.STUB_THROAT_D:.0f} bellmouth")
+q_op = (q_bowl(suction(145)), q_bowl(suction(151)))
+check("H1 bowl exhaust at the WET-EXH operating point (allocation <= 30, solvent proof >= 24)",
+      f"{q_op[0]:.1f}-{q_op[1]:.1f}", f"{P.BOWL_FLOW_TRIP:.0f}-30", "m3/h", q_op[0] >= P.BOWL_FLOW_TRIP and q_op[1] <= 30)
+q_hi = q_bowl(P.PLENUM_SUCTION[1])
+row("H1 at the 50 Pa top of the WET-EXH allocation range", f"{q_hi:.1f}", "m3/h",
+    "above 30 only if the plenum ever reaches 50 Pa; the WET-EXH network gives <= 37 Pa (fit W06b trim ring at commissioning if needed)")
+dp_trip = (P.BOWL_FLOW_TRIP / 3600 / CdA) ** 2 * X.RHO / 2
+row("H1b bowl-flow proof switch S-BX: sub-enclosure -> stub static tap, falling set point", f"{dp_trip:.1f}", "Pa",
+    f"= {P.BOWL_FLOW_TRIP:.0f} m3/h; Dwyer 1910-00 class (17-37 Pa range), outside the vapour space at the connector box; "
+    "in series with the P-SOL pot valve, the ACE/IPA pilots and the SOL drain enable: solvent only with bowl flow proven")
+v_gap = (P.BOWL_FLOW_TRIP / 3600) / A_ann
+row("H2 inward air speed in the 4 mm skirt annulus at the proof flow", f"{v_gap:.1f}", "m/s", "splash and vapour stay in")
 ac = X.ACETONE
-MW, VPmm, LEL = ac["mw"], 231.0, ac["lel"]                     # vp 231 mmHg at 25 C (NIOSH NPG 0004: 180 at 20 C)
-c_lel = LEL / 100 * MW / 24.45 * 1e3                             # g/m3 at 25 C
+MW, LEL = ac["mw"], ac["lel"]
 
 
-def epa(area_m2, u):
+def vp_acetone(tc):
+    return 10 ** (7.11714 - 1210.595 / (229.664 + tc))       # mmHg, Antoine (Dean, Lange's Handbook), 1.3 % of NIOSH 180 @ 20 C
+
+
+def epa(area_m2, u, tc, vp=None, mw=MW):
     """EPA RMP Offsite Consequence Analysis Guidance eq. D-1 (lb/min), returned in g/s."""
-    lbmin = 0.284 * u ** 0.78 * MW ** (2 / 3) * (area_m2 * 10.764) * VPmm / (82.05 * 298.15)
+    vp = vp_acetone(tc) if vp is None else vp
+    lbmin = 0.284 * u ** 0.78 * mw ** (2 / 3) * (area_m2 * 10.764) * vp / (82.05 * (273.15 + tc))
     return lbmin * 453.6 / 60
 
 
+def c_lel(tc, lel=LEL, mw=MW):
+    return lel / 100 * mw / (0.082057 * (273.15 + tc)) * 1e3     # g/m3
+
+
+T = P.ROOM_T_MAX_C
 A_w = math.pi * 0.05 ** 2
-e_static = epa(A_w, P.EVAP_U_STATIC) * X.EVAP_WORST
-for Q in (Qlo, Q30):
-    pct = e_static / (Q / 3600) / c_lel * 100
-    check(f"H3 static acetone puddle (Ø100, 3x EPA rate) in the bowl exhaust at {Q:.0f} m3/h", f"{pct:.1f}", "<= 25", "% LEL",
-          pct <= 25, f"{e_static * 1e3:.0f} mg/s")
-m_ace = P.PUDDLE_ML["ACE"] * ac["sg"]
-A_bowl = math.pi * P.BOWL_ID * 1e-3 * 0.05 + math.pi * (P.BOWL_ID * 1e-3) ** 2 / 4
-e_spin = min(epa(A_bowl, P.EVAP_U_SPIN) * X.EVAP_WORST, m_ace * P.SPIN_OFF_FRACTION / 5)
-pct = e_spin / (Qlo / 3600) / c_lel * 100
-row(f"H4 spin-off: {P.SPIN_OFF_FRACTION * 100:.0f} % of {m_ace:.2f} g left on the bowl, evaporating at "
-    f"{e_spin * 1e3:.0f} mg/s, in the bowl exhaust at {Qlo:.0f} m3/h", f"{pct:.0f}", "% LEL",
-    "bowl and its stub are a vapour space: nothing powered there (R08)")
-bound = m_ace / 10
-pct_b = bound / (Qlo / 3600) / c_lel * 100
-pct_duct = bound / (X.B2_Q_MIN / 3600 if hasattr(X, "B2_Q_MIN") else 145 / 3600) / c_lel * 100
+row("H3a acetone vapour pressure at 20 / 25 / 30 C", f"{vp_acetone(20):.0f}/{vp_acetone(25):.0f}/{vp_acetone(30):.0f}", "mmHg",
+    "NIOSH NPG 0004 gives 180 at 20 C; LEL 2.5 %")
+e_static = epa(A_w, P.EVAP_U_STATIC, 25) * X.EVAP_WORST
+q_min = P.BOWL_FLOW_TRIP
+pct = e_static / (q_min / 3600) / c_lel(25) * 100
+check(f"H3 static acetone puddle (Ø100, 3x EPA at 25 C, SAF-HAZ basis) at the proof flow {q_min:.0f} m3/h", f"{pct:.1f}",
+      "<= 25", "% LEL", pct <= 25, f"{e_static * 1e3:.0f} mg/s")
+# H4 worst case the hardware allows: pure acetone (no IPA chase), puddle <= dispense limiter, spindle at the hardware
+# overspeed trip, room 30 C, every surface the spin-off can wet: wafer, the wall band the droplets reach, the whole floor.
+u_edge = P.RPM_SOLVENT_HW * 2 * math.pi / 60 * 0.05
+A_band = math.pi * P.BOWL_ID * 1e-3 * 0.030
+A_floor = math.pi * ((P.BOWL_ID / 2e3) ** 2 - (C.COLLAR_OD / 2e3) ** 2)
+u_wall = max(0.5, q_min / 3600 / (math.pi * (P.BOWL_ID / 2e3) ** 2))
+e_w = epa(A_w, max(u_edge, 0.5), T)
+e_r = epa(A_band + A_floor, u_wall, T)
+e_hw = e_w + e_r
+pct_hw = e_hw / (q_min / 3600) / c_lel(T) * 100
+v_lim = P.DISPENSE_LIMIT_S * FLOW["ACE"][P.BOTTLE_Z_BENCH[1]][0]
+row("H4 hardware limits used", f"{P.RPM_SOLVENT_HW:.0f} rpm", "",
+    f"overspeed trip (firmware cap {P.RPM_SOLVENT_FW:.0f}); dispense limiter {P.DISPENSE_LIMIT_S} s = {v_lim:.1f} ml acetone; "
+    f"bowl flow >= {q_min:.0f} m3/h (S-BX); 30 C room; wafer u = edge speed {u_edge:.2f} m/s (>= 0.5), wall + floor u = {u_wall:.1f} m/s")
+row("H4 wetted areas: wafer / wall band 30 mm / floor", f"{A_w * 1e4:.0f}/{A_band * 1e4:.0f}/{A_floor * 1e4:.0f}", "cm2",
+    f"evaporation {e_w * 1e3:.0f} + {e_r * 1e3:.0f} = {e_hw * 1e3:.0f} mg/s")
+check("H4 WORST CASE the hardware allows: acetone at the bowl stub", f"{pct_hw:.1f}", "<= 25", "% LEL", pct_hw <= 25,
+      f"limit {0.25 * c_lel(T) * q_min / 3600 * 1e3:.0f} mg/s; margin {25 / pct_hw:.2f}x (thin: §9)")
+for rpm in (200.0, 300.0, 500.0):
+    ue = rpm * 2 * math.pi / 60 * 0.05
+    e = epa(A_w, ue, T) + epa(A_band + A_floor, max(u_wall, 0.3 * ue), T)
+    row(f"H4s same without the solvent rpm cap, spin-off at {rpm:.0f} rpm", f"{e / (q_min / 3600) / c_lel(T) * 100:.0f}",
+        "% LEL", "why the cap is in hardware")
+# H4n normal recipe: IPA chase (4 ml IPA onto the 3 ml acetone puddle) before the capped spin-off: Raoult's law
+n_a, n_i = 3 * 0.79 / 58.08, 4 * 0.785 / 60.10
+x_a = n_a / (n_a + n_i)
+vp_ipa30 = 10 ** (8.00308 - 1505.52 / (211.6 + T))           # mmHg, IPA Antoine (Lange's), ~59 at 30 C
+e_a = (epa(A_w, max(u_edge, 0.5), T) + epa(A_band + A_floor, u_wall, T)) * x_a
+e_i = (epa(A_w, max(u_edge, 0.5), T, vp_ipa30, 60.10) + epa(A_band + A_floor, u_wall, T, vp_ipa30, 60.10)) * (1 - x_a)
+pct_n = (e_a / (q_min / 3600) / c_lel(T)) * 100 + (e_i / (q_min / 3600) / c_lel(T, 2.0, 60.10)) * 100
+check("H4n normal recipe (IPA chase, then capped spin-off): acetone + IPA (Le Chatelier sum)", f"{pct_n:.1f}", "<= 25",
+      "% LEL", pct_n <= 25, f"acetone mole fraction {x_a:.2f}")
+pct_ipa_dry = (epa(A_w, 3000 * 2 * math.pi / 60 * 0.05, T, vp_ipa30, 60.10) + epa(A_band + A_floor, 3.0, T, vp_ipa30, 60.10)) \
+    / (q_min / 3600) / c_lel(T, 2.0, 60.10) * 100
+row("H4i pure IPA film at 3000 rpm (not allowed: SLV latch keeps the cap until the 20 s DI flush)", f"{pct_ipa_dry:.0f}",
+    "% LEL", "after the flush the bowl holds water films only")
+bound = P.PUDDLE_ML["ACE"] * ac["sg"] / 10
+pct_duct = bound / (145 / 3600) / c_lel(T) * 100
 check("H5 bounding: whole acetone puddle evaporates in 10 s, diluted in the WET-EXH duct (145 m3/h)", f"{pct_duct:.1f}",
-      "<= 25", "% LEL", pct_duct <= 25, f"in the bowl stub itself {pct_b:.0f} % LEL for <= 10 s (vapour space, no ignition "
-      "source; SAF-HAZ F-01 accepts > LEL locally inside the bowl)")
-pct_trip = bound / (100 / 3600) / c_lel * 100
-check("H6 bounding case at the airflow-switch trip (100 m3/h)", f"{pct_trip:.1f}", "<= 25", "% LEL", pct_trip <= 25)
-row("H7 IPA", "lower", "", f"vp 33 mmHg at 20 C vs 180 (NIOSH 0359): {33 / 180 * 100:.0f} % of the acetone rate")
+      "<= 25", "% LEL", pct_duct <= 25, "physically capped at the H4 rate at the stub")
+pct_trip = e_hw / (100 / 3600) / c_lel(T) * 100
+check("H6 at the airflow-switch trip (100 m3/h total) in the duct, H4 source", f"{pct_trip:.1f}", "<= 25", "% LEL",
+      pct_trip <= 25, "below 24 m3/h bowl flow the solvent steps are already blocked by S-BX")
+row("H7 loss of bowl flow during a solvent step", "S-BX opens", "", "P-SOL vents (1.1 s), solvent pilots off, drive enable "
+    "off while SLV is set; puddle static: 3x EPA rate at 13 m3/h (trip) gives "
+    f"{e_static / (13 / 3600) / c_lel(25) * 100:.0f} % LEL until WET PERMIT drops")
 row("H8 ignition sources in the vapour spaces", "none", "", "motor, halls, tach sensor and lock valve in the drive pod at cell "
     "pressure (I); valves and drain valves pneumatic; only sealed 24 V sensors: lid switch IP67, level, reed, conductivity")
+
+# ================================================================= N
+h("N  Restraint without holes and stability in the tray (PM Q2: IEC 61010-1 stability, spin reaction)")
+mass_parts = {n: (pp["mass_g"] or 0) for n, pp in parts.items()}
+cg_num, m_tot_g = [0.0, 0.0, 0.0], 0.0
+cots_g = {"C01": 500, "C30": 5 * P.VALVE_MASS_G, "C33": 240, "C02": 130, "C05": 10, "C07": 8, "C08": 20, "C14": 5,
+          "C12": 30, "C20": 5, "C21": 90, "C03W": 40, "C04": 20, "C31": 10, "C32": 10, "C34": 15, "C35": 120}
+for n, pp in parts.items():
+    if n.startswith("C22"):
+        continue                                 # connector box stands on the deck outside the sub-enclosure
+    mg = pp["mass_g"] if pp["mass_g"] else next((v for k, v in cots_g.items() if n.split()[0] == k), 0)
+    c = ((pp["xmin"] + pp["xmax"]) / 2, (pp["ymin"] + pp["ymax"]) / 2, (pp["zmin"] + pp["zmax"]) / 2)
+    for k in range(3):
+        cg_num[k] += mg * c[k]
+    m_tot_g += mg
+cg = [v / m_tot_g for v in cg_num]
+row("N1 mass and centre of gravity (lid closed, Fw)", f"{m_tot_g / 1e3:.2f} kg", "", f"CG ({cg[0]:.0f}, {cg[1]:.0f}, {cg[2]:.0f}) mm")
+bp = parts["W21 base plate (HDPE)"]
+d_edge = min(cg[0] - bp["xmin"], bp["xmax"] - cg[0], cg[1] - bp["ymin"], bp["ymax"] - cg[1])
+h_cg = cg[2] - P.TRAY_FLOOR
+ang = math.degrees(math.atan2(d_edge, h_cg))
+check("N2 tip angle of the free-standing unit about the nearest base-plate edge (no clamps)", f"{ang:.0f}", ">= 10", "deg",
+      ang >= 10, f"CG {h_cg:.0f} mm over the plate, {d_edge:.0f} mm from the nearest edge; IEC 61010-1 stability: no tip at 10 deg")
+row("N2b in the tray", "cannot tip", "", "the base plate sits 1 mm inside the tray walls (60 high): any tilt is stopped by "
+    "the wall after < 1 deg; the rim clamps hold it down")
+w = P.RPM_MAX * 2 * math.pi / 60
+F_spin = 0.0096 * P.DR03 * 1e-3 * w ** 2 + (parts["W05 vacuum chuck"]["mass_g"] / 1e3 + 0.0669) * (P.UNBAL_GRADE / w * 1e-3) * w ** 2
+F_fric = m_tot_g / 1e3 * G * 0.3
+check("N3 spin reaction at 3000 rpm (1.5 mm off-centre wafer + G6.3 rotor) vs base friction on the PP tray (mu 0.3)",
+      f"{F_fric / F_spin:.1f}", ">= 3", "x", F_fric / F_spin >= 3, f"{F_spin:.2f} N vs {F_fric:.1f} N, before the clamps")
+T_react = 0.080                     # N m, motor peak reaction at the ramp (B2 motor torque 80 N mm)
+F_t = T_react / 0.08
+row("N4 drive reaction torque at the ramp, taken by the tray walls through the base plate", f"{T_react * 1e3:.0f}", "N mm",
+    f"{F_t:.1f} N at an 80 mm lever: < {F_fric:.1f} N friction")
+row("N5 restraint", "2 PP rim clamps", "", "C-clamps on the back edge of the base plate over the back tray rim (the only side "
+    "with room: 4.8 mm to the sub-enclosure wall), PP thumb screw from the inside: no hole in the tray; located by the tray walls (x) and 2 PP wedges against the front and back walls (y), "
+    "3-2-1 against the tray (DR-02); removal: 2 thumb screws + 2 wedges (SYS-021)")
 
 # ================================================================= I
 h("I  Drive pod: kept at cell pressure and purged (R08, WET-EXH-R10)")
@@ -454,7 +555,11 @@ h("J  Containment and leaks (R15, SYS-017)")
 tray_in = (TR["x1"] - TR["x0"] - 6) * (TR["y1"] - TR["y0"] - 6) * 1e-6
 foot = (math.pi * P.POD_R_CENTRE ** 2 + 2 * P.POD_R_MOTOR * P.MOTOR_R + math.pi * P.POD_R_MOTOR ** 2) * 1e-6 + 0.004
 V_max = 250 + 5 * P.LINE_L * 1.98 + 20                # one bottle pumped in + the 5 line volumes + bowl puddle
-depth = V_max * 1e-6 / (tray_in - foot) * 1e3
+V_plate = parts["W21 base plate (HDPE)"]["volume_mm3"] * 1e-9
+# liquid fills under/around the base plate first (it is not sealed to the tray), then rises round the pod and riser
+depth = (V_max * 1e-6 + V_plate) / tray_in * 1e3
+if depth > P.BASE_T:
+    depth = P.BASE_T + (V_max * 1e-6 - (tray_in * P.BASE_T * 1e-3 - V_plate)) / (tray_in - foot) * 1e3
 check("J1 liquid depth in the floor tray: one 250 ml bottle + lines + puddle", f"{depth:.1f}", "< 57 (rim) and < pod seal",
       "mm", depth < 30, f"{V_max:.0f} ml over {(tray_in - foot) * 1e4:.0f} cm2 free floor; WET-EXH tray 976 ml free >= 110 %")
 row("J2 pod and connector pass-throughs", "above 60 mm", "", "pod walls continuous to z 80; all pod glands and the conduit "
@@ -484,13 +589,9 @@ row("K4 sensors inside the vapour spaces", "7", "", "lid switch, bowl level, loc
 
 # ================================================================= L
 h("L  Mass and cost (R18, AGENTS.md 4a)")
-m_made = sum(p["mass_g"] or 0 for p in parts.values())
-cots_mass = {"C01": 500, "C30": 5 * P.VALVE_MASS_G, "C33": 4 * 60, "C02": 120, "C05": 10, "C07": 8, "C08": 20, "C14": 5,
-             "C12": 30, "C20": 5, "C21": 90, "C22": 150, "C03W": 40, "C04": 20, "C31": 10, "C32": 10, "C34": 15, "C35": 120}
-m_cots = sum(cots_mass.values())
-m_tot = (m_made + m_cots) / 1e3
-check("L1 mass in the cell (made parts from CAD + bought parts ASSUMED)", f"{m_tot:.2f}", "<= 5", "kg", m_tot <= 5,
-      f"made {m_made / 1e3:.2f} + bought {m_cots / 1e3:.2f}")
+m_tot = (m_tot_g + 150) / 1e3                  # N1 sum (made parts from CAD + COTS per part) + connector box
+check("L1 mass in the cell (made parts from CAD + bought parts ASSUMED, N1 + connector box)", f"{m_tot:.2f}", "<= 5", "kg",
+      m_tot <= 5)
 bom = list(csv.DictReader(open(HERE.parent / "bom.csv")))
 tot = sum(float(r["unit_cost_usd"] or 0) * float(r["qty"]) for r in bom)
 row("L2 BOM cost (bom.csv, listings and estimates)", f"{tot:.0f}", "USD", "allocation $900, MV target $600 "

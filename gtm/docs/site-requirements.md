@@ -73,7 +73,10 @@ outlet.
 | Storage | a flammable-liquids cabinet for stock bottles; the cell holds only the working bottles (≤ 1 L solvent) | SAF-HAZ-R05; SAF-HAZ SOPs |
 | Waste | a hazardous-waste pick-up arrangement for the segregated streams (iodide etch, Cr etch, solvent) | WET-EXH-R04; SAF-HAZ SOPs |
 | Aqueous stream | DI water supply (1 L) and rinse waste (1 L) sit **outside the cell** in a bench-side polypropylene tray (≥ 110 % of their volume) at the wet-side panel, connected through two bulkheads; the bench must have room for it | WET-EXH-R17 |
-| DI water | DI water for the rinse (≥ 1 MΩ·cm effluent target) | WET-BNC-R04 |
+| DI water | DI water for the rinse; the rinse end-point is ≥ 1 MΩ·cm effluent, so the water **at the cell inlet must be ≥ 5 MΩ·cm** (water left open to air settles at ≈ 1.25 MΩ·cm from dissolved CO₂, too close to the end-point) | WET-BNC-R04, R20; WET-BNC design calcs F |
+| DI polishing cartridge | **buyer item:** an inline mixed-bed DI polishing cartridge (PP housing, 1/4 in tube ports) between the DI supply bottle and the cell bulkhead, replaced when the inlet check fails; ≈ 2 L per wafer-day class consumption, cartridge life per its rating | WET-BNC-R20 (PM review round 1, PR #67) |
+| DI inlet conductivity check | before every run the cell reads the DI water at its conductivity cell (rinse to the AQ drain, wafer absent): **≥ 5 MΩ·cm at 25 °C** or the wet steps are refused (`E_DI_QUALITY`) and the operator replaces the cartridge; the reading is logged with the run (SYS-019) | WET-BNC design 4.2 |
+| Room temperature (wet steps) | **≤ 30 °C** room air while solvent steps run (the solvent-vapour calculation is made at 30 °C) | WET-BNC design calcs H |
 
 ## 7. Safety equipment and PPE
 
@@ -105,4 +108,5 @@ The **site** must provide, before the first chemical is loaded (SAF-HAZ SOPs, si
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-15 | DI water ≥ 5 MΩ·cm at the inlet, DI polishing cartridge (buyer item), DI inlet conductivity check, room ≤ 30 °C during solvent steps (WET-BNC PM review round 1, [MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/), PR #67) | agent:claude-wet-bnc |
 | 2026-12-14 | First draft: room temperature ([MCORE-172](https://plane.raybello.com/voltpak/browse/MCORE-172/)), site extraction (ADR-0022), compressed air (ADR-0017), mains, chemicals and aqueous stream, PPE and safety kit | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

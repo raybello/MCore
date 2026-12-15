@@ -71,7 +71,7 @@ def add(name, wp, mat=None):
 DR, LR = P.DRIVE_ROT, P.LID_ROT
 MX, MY = polar(P.MOTOR_R, P.MOTOR_ANG)
 CX, CY = polar(P.CYL_R, P.CYL_ANG)
-F0 = P.TRAY_FLOOR                     # tray floor top (unit stands on it)
+F0 = P.TRAY_FLOOR + P.BASE_T          # base plate top (the unit stands on the W21 base plate in the tray)
 
 # ================================================================= reused CTS drive (unchanged parts, turned + raised)
 add("R-M02 drive plate (CTS-SPN, reused)", cts("M02", DR), "6061")
@@ -115,9 +115,25 @@ bowl = bowl.union(hood.intersect(wedge))
 # Ø50 exhaust stub on the -X side, axis at z EXH_PORT_Z, to the plenum face (bench x 110) + 4 mm into the socket
 x_pl = P.PLENUM_FACE_X - BX0                     # -85
 stub = cq.Workplane("YZ").workplane(offset=x_pl - 4).center(0, P.EXH_PORT_Z).circle(P.EXH_PORT_D / 2).circle(
-    P.EXH_PORT_D / 2 - 3).extrude(-x_pl + 4 - P.BOWL_ID / 2 + 1)
+    P.EXH_PORT_D / 2 - 3).extrude(-x_pl + 4 - P.BOWL_ID / 2)          # ends flush with the bowl inner wall (r 73)
 bowl = bowl.union(stub).cut(cq.Workplane("YZ").workplane(offset=-P.BOWL_OD / 2 - 2).center(0, P.EXH_PORT_Z)
                             .circle(P.EXH_PORT_D / 2 - 3).extrude(8))
+# W21 base plate (HDPE 6.35) in the tray: tray inner outline - 1 mm, cut-out round the WET-EXH pedestal
+t_ = P.TRAY
+bx0, bx1 = t_["x0"] + P.TRAY_WALL + 1 - BX0, t_["x1"] - P.TRAY_WALL - 1 - BX0
+by0, by1 = t_["y0"] + P.TRAY_WALL + 1 - BY0, t_["y1"] - P.TRAY_WALL - 1 - BY0
+pe = P.PEDESTAL
+base = box(bx0, bx1, by0, by1, P.TRAY_FLOOR, P.TRAY_FLOOR + P.BASE_T).cut(
+    box(pe[0] - 2, pe[1] + 2, by0 - 1, pe[3] + 2, 0, 50))
+add("W21 base plate (HDPE)", base, "HDPE")
+ty_in = t_["y1"] - P.TRAY_WALL - BY0          # tray back wall inner face (local y)
+for i, cxr in enumerate((-30.0, 30.0)):
+    # C-clamp over the back tray rim (the only side with room: 4.8 mm to the sub-enclosure back wall): bracket on the
+    # base plate, lip over the rim, 2 mm outer leg; a PP thumb screw through the bracket pushes on the wall inner face
+    br = box(cxr - 8, cxr + 8, ty_in - 3, ty_in, P.TRAY_FLOOR + P.BASE_T, t_["h"] + 4)
+    lip = box(cxr - 8, cxr + 8, ty_in - 3, ty_in + P.TRAY_WALL + 2, t_["h"], t_["h"] + 4)
+    leg = box(cxr - 8, cxr + 8, ty_in + P.TRAY_WALL, ty_in + P.TRAY_WALL + 2, t_["h"] - 15, t_["h"])
+    add(f"W22 rim clamp {i + 1} (PP C-clamp over the back tray rim, thumb screw inside)", br.union(lip).union(leg), "PP")
 # drain boss under the floor low point; 3 leg bosses
 dx, dy = P.DRAIN_XY
 bowl = bowl.union(tube(18, P.DRAIN_D, f0 - 8, f0, dx, dy)).cut(cyl(P.DRAIN_D, f0 - 9, f1 + 1, dx, dy))
@@ -172,7 +188,7 @@ ex_x, ex_y, ex_z = P.CONDUIT_EXIT
 cx_w, cy_w = ex_x - BX0, ex_y - BY0               # (90, 105)
 cd = P.CONDUIT_ID + 4
 cond = cq.Workplane("XY")
-pts = [(30.0, 18.0, 40.0), (68.0, 30.0, 40.0), (68.0, 98.0, ex_z), (cx_w + 2, cy_w, ex_z)]
+pts = [(26.0, 20.0, 66.0), (48.0, 40.0, 66.0), (58.0, 98.0, ex_z), (cx_w + 2, cy_w, ex_z)]
 seg = None
 for a, b in zip(pts[:-1], pts[1:]):
     v = cq.Vector(*b) - cq.Vector(*a)
@@ -188,7 +204,7 @@ lu = P.LID_UNDERSIDE_Z
 
 def lid_parts(lift=0.0):
     lid = cyl(C.LID_TOP_D, lu, lu + C.LID_TOP_T).union(
-        tube(C.SKIRT_OD, C.SKIRT_OD - 2 * C.SKIRT_WALL, P.SKIRT_BOT_Z, lu))
+        tube(P.SKIRT_OD, P.SKIRT_OD - 2 * P.SKIRT_WALL, P.SKIRT_BOT_Z, lu))
     noz = None
     for k, (x, y) in P.NOZZLES.items():
         boss = cyl(8 if k not in ("DI", "KNIFE") else 10, P.NOZZLE_TIP_Z, lu, x, y)
@@ -240,12 +256,14 @@ DRAIN_VALVES = {s: (dx - mw / 2 + 9 + i * (mw - 18) / 3, dy) for i, s in enumera
 
 
 def drain_valves(open_stream=None, z_top=m_z1 - mh):
+    """4 NC air-operated valves on the manifold's +y face, horizontal, outlets toward the back at z ~52."""
     out = []
-    for s, (vx, vy) in DRAIN_VALVES.items():
-        lift = 4.0 if s == open_stream else 0.0
-        body = box(vx - 7, vx + 7, vy - 10, vy + 10, z_top - 28, z_top)
-        stem = cyl(4, z_top - 34 - lift, z_top - 28, vx, vy)
-        out.append((f"C33 drain valve {s} air-operated PTFE (COTS, simplified)", body.union(stem)))
+    for s_, (vx, vy) in DRAIN_VALVES.items():
+        lift = 4.0 if s_ == open_stream else 0.0
+        y0 = dy + md / 2 - 5
+        body = box(vx - 7, vx + 7, y0, y0 + 24, m_z1 - mh, m_z1 - mh + 16)
+        stem = cyl(4, m_z1 - mh + 16, m_z1 - mh + 22 + lift, vx, y0 + 12)
+        out.append((f"C33 drain valve {s_} air-operated PTFE (COTS, simplified)", body.union(stem)))
     return out
 
 
@@ -254,14 +272,36 @@ for n, w in drain_valves():
 SX, SY = P.SUMP_XY
 add("W11 conductivity sump + cell (PP, 316 electrodes)", cyl(30, F0 + 2, F0 + 34, SX, SY), "PP")
 add("C34 bowl high-level sensor IP67 (COTS, simplified)", cyl(10, f0 - 22, f0, -55.0, 40.0))
+OUT_Y = dy + md / 2 - 5 + 24 + 4          # valve outlets (back)
+Z_OUT = m_z1 - mh + 8                     # outlet axis height
+PED_TOP = (P.PEDESTAL[0] + P.PEDESTAL[1]) / 2, (P.PEDESTAL[2] + P.PEDESTAL[3]) / 2, P.PEDESTAL[5] + 3
+ROUTE = [(66.0, OUT_Y + 4), (66.0, -58.0), (5.0, -80.0)]            # round the pod's +x side, between bridge and cylinder
+
+
+def polyline_tube(pts, r):
+    sol = None
+    for a_, b_ in zip(pts[:-1], pts[1:]):
+        va, vb = cq.Vector(*a_), cq.Vector(*b_)
+        c = cq.Solid.makeCylinder(r, (vb - va).Length, va, vb - va)
+        sol = c if sol is None else sol.fuse(c)
+    return sol
+
+
 lines = None
-for i, (s, (vx, vy)) in enumerate(DRAIN_VALVES.items()):
-    end = (vx - 12, vy + 30 - 2 * i) if s != "AQ" else (SX, SY)
-    a = cq.Vector(vx, vy, m_z1 - mh - 34)
-    b = cq.Vector(end[0], end[1], F0 + 8)
-    l = cq.Solid.makeCylinder(4.8, (b - a).Length, a, b - a)
+for i, (s_, (vx, vy)) in enumerate(DRAIN_VALVES.items()):
+    r = P.DRAIN_LINE_ID / 2 + 1.0
+    if s_ == "AQ":
+        pts = [(vx, OUT_Y, Z_OUT), (vx, OUT_Y + 2, Z_OUT - 2), (-72.0, OUT_Y + 2, Z_OUT - 4), (-72.0, SY + 15, F0 + 36),
+               (SX, SY, F0 + 34)]
+    else:
+        off = (i - 1) * 7.0
+        n_ = len(ROUTE)
+        zs_ = [Z_OUT - (Z_OUT - PED_TOP[2]) * (k + 1) / (n_ + 1) for k in range(n_)]
+        pts = [(vx, OUT_Y, Z_OUT)] + [(x + off, y_, z_) for (x, y_), z_ in zip(ROUTE, zs_)] + \
+              [(PED_TOP[0] + off * 0.5, PED_TOP[1], PED_TOP[2])]
+    l = polyline_tube(pts, r)
     lines = l if lines is None else lines.fuse(l)
-add("C35 PFA drain lines 3/8 in, one per stream (COTS, simplified)", cq.Workplane("XY").add(lines))
+add("C35 PFA drain lines 1/4 in, one per stream, falling to the pedestal (COTS, simplified)", cq.Workplane("XY").add(lines))
 
 # ================================================================= reference bodies (not in the export)
 WAFER = cyl(100, zs, zs + 0.525).cut(box(-60, 60, -60, -47.29, zs - 1, zs + 1))
@@ -315,7 +355,9 @@ def exh_context():
         box(t["x0"] - BX0 + 3, t["x1"] - BX0 - 3, t["y0"] - BY0 + 3, t["y1"] - BY0 - 3, 3, t["h"] + 1))
     pl = X.PLENUM
     plen = box(pl["x0"] - BX0, pl["x1"] - BX0, pl["y0"] - BY0, pl["y1"] - BY0, pl["z0"], pl["z1"])
+    ped = box(*P.PEDESTAL)
     return [("WET-EXH arm-side wall (reference)", wall), ("WET-EXH floor tray (reference)", tray),
+            ("WET-EXH bulkhead pedestal Q3 (reference)", ped),
             ("WET-EXH plenum (reference)", plen)]
 
 
@@ -346,10 +388,11 @@ def build_scene(t=0.0):
 def build_drain(s=0.0):
     """Drain-valve GIF frame: s in [0, 4): the open stream is STREAMS[int(s)]; bowl, manifold, valves, lines."""
     st = P.STREAMS[min(int(s), 3)]
-    sc = [(n, w) for n, (w, m) in parts.items() if n.split()[0] in ("W06", "W10", "C32", "C35", "W11", "C34", "W05")]
+    sc = [(n, w) for n, (w, m) in parts.items() if n.split()[0] in ("W06", "W10", "C32", "C35", "W11", "C34", "W05", "W21")]
     sc += drain_valves(open_stream=st)
     vx, vy = DRAIN_VALVES[st]
-    sc.append((f"ref liquid in the {st} valve and line", cyl(17, m_z1 - mh - 34, m_z1 - mh + 1, vx, vy)))
+    y0 = dy + md / 2 - 5
+    sc.append((f"ref liquid in the {st} valve and line", box(vx - 8, vx + 8, y0 - 1, y0 + 30, m_z1 - mh - 1, m_z1 - mh + 17)))
     return [(n, w.val() if hasattr(w, "val") else w) for n, w in sc]
 
 

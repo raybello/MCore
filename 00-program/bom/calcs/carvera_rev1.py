@@ -92,7 +92,7 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "CAS-M01": 1, "CAS-M02": 1, "CAS-M03": 2, "CAS-M04": 2, "CAS-M06": 2, "CAS-B01": 1, "CAS-B02": 1,
     "PAL-M01": 2, "PAL-M02": 2, "PAL-M03": 2, "PAL-M04": 1, "PAL-M05": 1, "PAL-M06": 1, "PAL-M07": 1,
     "WET-W02": 2, "WET-R03": 2, "WET-R04": 1, "WET-R08": 1, "WET-R09": 1, "WET-W05": 2, "WET-W06": 3, "WET-W06B": 1,
-    "WET-W07": 2, "WET-W08": 2, "WET-W09": 1, "WET-W10": 2, "WET-W11": 2, "WET-W20": 4,
+    "WET-W07": 2, "WET-W08": 2, "WET-W09": 1, "WET-W10": 2, "WET-W11": 2, "WET-W20": 4, "WET-W22": 2,
 }
 # ---------------------------------------------------------------- queue priority (what each part unblocks)
 TESTS = {
@@ -126,7 +126,7 @@ PRIO = {
     "EXH-BLK": 7, "FRM-BAS-P05": 7,
     "BAS-J01": 0, "BAS-J02": 0, "ENC-G01": 0,
     **{k: 8 for k in ("WET-W02", "WET-R03", "WET-R04", "WET-R08", "WET-R09", "WET-W05", "WET-W06", "WET-W06B",
-                      "WET-W07", "WET-W08", "WET-W09", "WET-W10", "WET-W11", "WET-W20")},
+                      "WET-W07", "WET-W08", "WET-W09", "WET-W10", "WET-W11", "WET-W20", "WET-W22")},
 }
 OPTIONAL = {"CXY-M09", "CXY-M10"}        # PRS-CXY MGN add-on, only if the PBC call says no guide (MCORE-83)
 

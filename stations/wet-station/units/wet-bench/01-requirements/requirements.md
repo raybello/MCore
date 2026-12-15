@@ -1,8 +1,9 @@
 # WET-BNC · Spin-etch processor — Requirements
 
 Plane: [MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/) (WET-BNC). Gate M3. Controlled copy of plan.md 6.5.1
-(v1.2, 2026-12-14, change-log row 47). R01–R09 are word for word as plan v1.2; R10–R22 are added by this unit and
-refine, never relax, the plan targets and the ICD/SAF-HAZ allocations they cite. Verification: T test, A analysis,
+(v1.2, 2026-12-14, change-log row 47). R01–R09 are word for word as plan v1.2 except R02 and R03, reworded by the PM decisions Q8 and Q11
+(PR #67 review round 1, 2026-12-15; plan.md follows through PGM-REQ); R10–R22 are added by this unit and refine, never
+relax, the plan targets and the ICD/SAF-HAZ allocations they cite. Verification: T test, A analysis,
 I inspection, D demonstration.
 
 Context that shapes this unit (2026-12-14):
@@ -21,8 +22,8 @@ Context that shapes this unit (2026-12-14):
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
 | WET-BNC-R01 | Chemistries | Au etch (KI/I₂, e.g. Transene TFA), Cr etch (ceric ammonium nitrate), resist strip (acetone then IPA), DI water | I |
-| WET-BNC-R02 | Delivery | 4 dispense lines from sealed bottles via chemical-resistant solenoid valves + pressure-pot (N₂/air ≤ 0.5 bar); puddle volume 3–5 ml ±10 % | T |
-| WET-BNC-R03 | Spin | 0–3000 rpm, PP/PTFE chuck Ø 60 mm, PVDF/PP bowl; drain diverter routes each chemistry to its waste bottle | T |
+| WET-BNC-R02 | Delivery | 4 dispense lines from sealed bottles via chemical-resistant valves (air-operated, their 24 V solenoid pilots outside the vapour space; PM decision Q8) + pressure-pot (N₂/air ≤ 0.5 bar); puddle volume 3–5 ml ±10 % | T |
+| WET-BNC-R03 | Spin | 0–3000 rpm, PP/PTFE chuck Ø 60 mm, PVDF/PP bowl (PP only where the solvent stream reaches: acetone attacks PVDF; PM decision Q11); drain diverter routes each chemistry to its waste bottle | T |
 | WET-BNC-R04 | Rinse / dry | DI spray rinse to ≥ 1 MΩ·cm effluent (conductivity cell in drain), N₂/air knife spin-dry | T |
 | WET-BNC-R05 | Etch control | etch-end detected by camera reflectance (Au → Cr colour change) or timed ±5 % | T |
 | WET-BNC-R06 | Materials | all wetted parts per DR-05 | I |
@@ -33,7 +34,7 @@ Context that shapes this unit (2026-12-14):
 | WET-BNC-R11 | Lid | lid closed during every dispense and spin; locked until the **spindle** reads 0 rpm and the drive is disabled (SAF-HAZ SF-04, PLr c); lid open removes the drive enable and the dispense pilot air in hardware; fails closed and locked on loss of power or air; closing force ≤ 75 N | T |
 | WET-BNC-R12 | Vacuum interlock and trip | hardware vacuum switch in series with the drive enable (SF-09); after a trip or power loss the chuck stays on vacuum ≥ 2 × the coast-down time (SAF-HAZ M-10) | T |
 | WET-BNC-R13 | Chemical segregation in hardware (SAF-HAZ-R08) | oxidiser (ceric ammonium nitrate) and solvent (acetone, IPA) never share a drain line, waste bottle or containment compartment, and neither meets the iodide stream there; enforced by hardware, not software alone: (a) a chemistry can be dispensed only while its own drain is open, (b) only one drain can be open, (c) after an oxidiser or iodide step no solvent drain or dispense until a rinse has proven ≥ 1 MΩ·cm, and after a solvent step no oxidiser or iodide until a timed DI flush; all states fail safe (power-up = rinse required) | T, A |
-| WET-BNC-R14 | Vapour | bowl exhausted to the WET-EXH plenum at 15–30 m³/h over the 20–50 Pa plenum suction range; acetone in the bowl exhaust ≤ 25 % LEL at 3 × the modelled puddle evaporation rate (WET-EXH-R06 rule) and in the WET-EXH duct at the bounding case; solvent dispense only with WET PERMIT and lid closed | A, T |
+| WET-BNC-R14 | Vapour | bowl exhausted to the WET-EXH plenum at 15–30 m³/h at the WET-EXH operating point; acetone at the **bowl stub ≤ 25 % LEL in every case the hardware allows** (worst puddle, rpm, bowl flow and a 30 °C room), with the limits that make it so enforced in hardware (solvent rpm cap, dispense limiter, bowl-flow proof); the WET-EXH duct ≤ 25 % LEL at the bounding case; solvent dispense only with WET PERMIT, lid closed and bowl flow proven (PM review round 1, Q10 not accepted) | A, T |
 | WET-BNC-R15 | Containment and leaks | every liquid-carrying part of the unit inside WET-EXH containment (floor tray, drawers) without piercing it below its spill level; a leak inside the sub-enclosure is bounded by the floor tray's ≥ 110 % of the largest bottle that can feed it (250 ml); bowl high-level sensor stops dispense; liquid can never reach the exhaust stub or the drive pod | I, T |
 | WET-BNC-R16 | Rotating-part safety | a wafer breaking at 3000 rpm stays inside the bowl and closed lid (IEC/UL 61010-1 7.7); wafer hold-down safety factor ≥ 3 against a 1.5 mm off-centre wafer at 3000 rpm; chuck and wafer burst safety factor ≥ 10; belt guarded (7.3) | A, T |
 | WET-BNC-R17 | Compliance | IEC/UL 61010-1 + 61010-2-010/-2-081 per ADR-0020: SELV only on the unit, no ignition source in the vapour spaces, moving parts, expelled parts, spillage, poisonous gases — each clause with its evidence in design.md | A, I |

@@ -202,6 +202,8 @@ parts:
   "WET-BNC/W10*": {material: "polypropylene (PP-H)", colour: "#DCD6C3", finish: machined, roughness: 0.6}
   "WET-BNC/W11*": {material: "polypropylene (PP-H)", colour: "#DCD6C3", finish: machined, roughness: 0.6}
   "WET-BNC/W20*": {material: HDPE, colour: "#5E7F9C", finish: machined, roughness: 0.7}
+  "WET-BNC/W21*": {material: "HDPE sheet", colour: "#ECECE6", finish: "cut sheet, matte", roughness: 0.7}
+  "WET-BNC/W22*": {material: "polypropylene (PP-H)", colour: "#DCD6C3", finish: machined, roughness: 0.6}
   "WET-BNC/W02*": al-mill
   "WET-BNC/R-J01*": {material: "316 stainless steel", colour: "#B8BCC2", finish: turned, metallic: 1.0, roughness: 0.25}
   "WET-BNC/R-S02*": galvanised

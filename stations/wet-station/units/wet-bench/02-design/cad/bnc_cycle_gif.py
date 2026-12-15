@@ -35,7 +35,7 @@ PH = [
     (0.22, 0.28, "down", "3 Place: down to Z_s, paddle vacuum off, chuck vacuum on, release to Z_s - 3"),
     (0.28, 0.36, "out", "4 Retreat 60 mm at Z_s - 3, lift 25 (whole path incl. entry: all rules met)"),
     (0.36, 0.42, "close", "5 Lid closes 65 mm, spring lock pin engages: lid closed + locked"),
-    (0.42, 0.56, "process", "6 Dispense 4 ml (WET PERMIT, own drain open), spin to 3000 rpm"),
+    (0.42, 0.56, "process", "6 Dispense (WET PERMIT, own drain open); solvent steps <= 100 rpm, bowl flow >= 24 m3/h; dry 3000 rpm"),
     (0.56, 0.62, "open2", "7 Spindle 0 rpm + driver off -> lock releases, lid lifts 65 mm"),
     (0.62, 0.76, "pick_in", "8 Pick: paddle in at Z_s - 3 under the wafer (60 mm), vacuum transfer"),
     (0.76, 0.92, "pick_out", "9 Lift to Z_s + 25 with the wafer, out under the raised skirt"),

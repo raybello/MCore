@@ -2,7 +2,7 @@
 A  Geometry, envelope and hand-off (R09, R10, R18)
   A1 bowl outer diameter                                                        154.0 mm       PASS  (limit <= 157) 
   A2 bowl to arm-side wall inner face / to plenum face                     6.65 / 8.0 mm       stub bridges the plenum gap and enters the port socket 4 mm
-  A3 parts inside the sub-enclosure (bench x / y extents)                106-272 / 565-780 mm       PASS  (limit x 106-278.65, y 563-800) x min = stub inside the plenum port socket
+  A3 parts inside the sub-enclosure (bench x / y extents)                106-273 / 564-802 mm       PASS  (limit x 106-278.65, y 563-804.8) x min = stub inside the plenum port socket; y max = rim clamps over the back tray rim (back wall inner face)
   A4 height above the deck with the lid raised                                    304 mm       PASS  (limit <= 400 (roof)) closed 239
   A5 seat proud of the bowl rim under the paddle root (ICD-03 3.3)               14.0 mm       PASS  (limit >= 8) 
   A6 tine underside above the rim at release (Z_s - 6)                            8.0 mm       PASS  (limit >= 2) 
@@ -82,28 +82,48 @@ G  Rotating parts at 3000 rpm and containment (R12, R16)
   G7 chuck stays on vacuum after a trip: V11 hold-on-de-energise + check valve vs coast-down          0.3 s        PASS  (limit hold >= 2 x coast) CTS V8 pattern (SAF-HAZ M-10): the chuck line holds vacuum for minutes with the check valve closed; test IT-09
   G8 lid closing force (CTS calcs E12 + lid valves 5 x 90 g + block)             26.9 N        <= 75 N (R11); lift needs 21 N at 1.5 bar(g) for 7.2 N of lid: 2.9x
 
-H  Bowl exhaust flow and acetone LEL (R14, R07, R08, SAF-HAZ F-01)
-  H1 bowl exhaust over the 20-50 Pa plenum suction (orifice ring sets it)      19.0-30 m3/h     PASS  (limit 15-30) orifice effective area 1497 mm2 -> Ø44 (with the lid gap in series the ring is Ø40, set at commissioning)
-  H2 inward air speed in the 2 mm lid/bowl annulus at the low flow                5.5 m/s      splash and vapour stay in
-  H3 static acetone puddle (Ø100, 3x EPA rate) in the bowl exhaust at 19 m3/h         14.3 % LEL    PASS  (limit <= 25) 45 mg/s
-  H3 static acetone puddle (Ø100, 3x EPA rate) in the bowl exhaust at 30 m3/h          9.1 % LEL    PASS  (limit <= 25) 45 mg/s
-  H4 spin-off: 50 % of 2.37 g left on the bowl, evaporating at 237 mg/s, in the bowl exhaust at 19 m3/h           76 % LEL    bowl and its stub are a vapour space: nothing powered there (R08)
-  H5 bounding: whole acetone puddle evaporates in 10 s, diluted in the WET-EXH duct (145 m3/h)          9.9 % LEL    PASS  (limit <= 25) in the bowl stub itself 76 % LEL for <= 10 s (vapour space, no ignition source; SAF-HAZ F-01 accepts > LEL locally inside the bowl)
-  H6 bounding case at the airflow-switch trip (100 m3/h)                         14.4 % LEL    PASS  (limit <= 25) 
-  H7 IPA                                                                        lower          vp 33 mmHg at 20 C vs 180 (NIOSH 0359): 18 % of the acetone rate
+H  Bowl exhaust flow and acetone LEL at the bowl stub, in every case the hardware allows (R14, R07, R08, F-01)
+  H1 plenum suction at 145 m3/h total (operating min) -> bowl exhaust, lid closed      33.7 Pa 25.9     m3/h; annulus 4.0 mm, throat Ø44 bellmouth
+  H1 plenum suction at 151 m3/h total (operating max) -> bowl exhaust, lid closed      37.5 Pa 27.3     m3/h; annulus 4.0 mm, throat Ø44 bellmouth
+  H1 plenum suction at 100 m3/h total (airflow-switch trip) -> bowl exhaust, lid closed      11.8 Pa 15.3     m3/h; annulus 4.0 mm, throat Ø44 bellmouth
+  H1 bowl exhaust at the WET-EXH operating point (allocation <= 30, solvent proof >= 24)    25.9-27.3 m3/h     PASS  (limit 24-30) 
+  H1 at the 50 Pa top of the WET-EXH allocation range                            31.5 m3/h     above 30 only if the plenum ever reaches 50 Pa; the WET-EXH network gives <= 37 Pa (fit W06b trim ring at commissioning if needed)
+  H1b bowl-flow proof switch S-BX: sub-enclosure -> stub static tap, falling set point         28.9 Pa       = 24 m3/h; Dwyer 1910-00 class (17-37 Pa range), outside the vapour space at the connector box; in series with the P-SOL pot valve, the ACE/IPA pilots and the SOL drain enable: solvent only with bowl flow proven
+  H2 inward air speed in the 4 mm skirt annulus at the proof flow                 3.6 m/s      splash and vapour stay in
+  H3a acetone vapour pressure at 20 / 25 / 30 C                           185/231/285 mmHg     NIOSH NPG 0004 gives 180 at 20 C; LEL 2.5 %
+  H3 static acetone puddle (Ø100, 3x EPA at 25 C, SAF-HAZ basis) at the proof flow 24 m3/h         11.3 % LEL    PASS  (limit <= 25) 45 mg/s
+  H4 hardware limits used                                                     120 rpm          overspeed trip (firmware cap 100); dispense limiter 4.5 s = 4.3 ml acetone; bowl flow >= 24 m3/h (S-BX); 30 C room; wafer u = edge speed 0.63 m/s (>= 0.5), wall + floor u = 0.5 m/s
+  H4 wetted areas: wafer / wall band 30 mm / floor                         79/138/148 cm2      evaporation 22 + 66 = 88 mg/s
+  H4 WORST CASE the hardware allows: acetone at the bowl stub                    22.5 % LEL    PASS  (limit <= 25) limit 97 mg/s; margin 1.11x (thin: §9)
+  H4s same without the solvent rpm cap, spin-off at 200 rpm                        25 % LEL    why the cap is in hardware
+  H4s same without the solvent rpm cap, spin-off at 300 rpm                        28 % LEL    why the cap is in hardware
+  H4s same without the solvent rpm cap, spin-off at 500 rpm                        41 % LEL    why the cap is in hardware
+  H4n normal recipe (IPA chase, then capped spin-off): acetone + IPA (Le Chatelier sum)         13.1 % LEL    PASS  (limit <= 25) acetone mole fraction 0.44
+  H4i pure IPA film at 3000 rpm (not allowed: SLV latch keeps the cap until the 20 s DI flush)           35 % LEL    after the flush the bowl holds water films only
+  H5 bounding: whole acetone puddle evaporates in 10 s, diluted in the WET-EXH duct (145 m3/h)         10.1 % LEL    PASS  (limit <= 25) physically capped at the H4 rate at the stub
+  H6 at the airflow-switch trip (100 m3/h total) in the duct, H4 source           5.4 % LEL    PASS  (limit <= 25) below 24 m3/h bowl flow the solvent steps are already blocked by S-BX
+  H7 loss of bowl flow during a solvent step                               S-BX opens          P-SOL vents (1.1 s), solvent pilots off, drive enable off while SLV is set; puddle static: 3x EPA rate at 13 m3/h (trip) gives 21 % LEL until WET PERMIT drops
   H8 ignition sources in the vapour spaces                                       none          motor, halls, tach sensor and lock valve in the drive pod at cell pressure (I); valves and drain valves pneumatic; only sealed 24 V sensors: lid switch IP67, level, reed, conductivity
 
+N  Restraint without holes and stability in the tray (PM Q2: IEC 61010-1 stability, spin reaction)
+  N1 mass and centre of gravity (lid closed, Fw)                              3.86 kg          CG (-13, 0, 94) mm
+  N2 tip angle of the free-standing unit about the nearest base-plate edge (no clamps)           36 deg      PASS  (limit >= 10) CG 91 mm over the plate, 66 mm from the nearest edge; IEC 61010-1 stability: no tip at 10 deg
+  N2b in the tray                                                          cannot tip          the base plate sits 1 mm inside the tray walls (60 high): any tilt is stopped by the wall after < 1 deg; the rim clamps hold it down
+  N3 spin reaction at 3000 rpm (1.5 mm off-centre wafer + G6.3 rotor) vs base friction on the PP tray (mu 0.3)          7.0 x        PASS  (limit >= 3) 1.62 N vs 11.4 N, before the clamps
+  N4 drive reaction torque at the ramp, taken by the tray walls through the base plate           80 N mm     1.0 N at an 80 mm lever: < 11.4 N friction
+  N5 restraint                                                           2 PP rim clamps          C-clamps on the back edge of the base plate over the back tray rim (the only side with room: 4.8 mm to the sub-enclosure wall), PP thumb screw from the inside: no hole in the tray; located by the tray walls (x) and 2 PP wedges against the front and back walls (y), 3-2-1 against the tray (DR-02); removal: 2 thumb screws + 2 wedges (SYS-021)
+
 I  Drive pod: kept at cell pressure and purged (R08, WET-EXH-R10)
-  I1 pod purge: volume changes in the 30 s WET PERMIT on-delay (cell -> pod -> Ø7 vent -> bowl stub)          5.4          PASS  (limit >= 5 (WET-EXH-R09)) pod + conduit 0.96 L, vent 173 ml/s at 32.7 Pa
+  I1 pod purge: volume changes in the 30 s WET PERMIT on-delay (cell -> pod -> Ø7 vent -> bowl stub)          5.8          PASS  (limit >= 5 (WET-EXH-R09)) pod + conduit 0.90 L, vent 173 ml/s at 32.7 Pa
   I2 pod pressure above the sub-enclosure (conduit loss vs cell - sub)           10.7 Pa       PASS  (limit >= 5) conduit laminar loss 1.95 Pa: leaks run INTO the vapour space, vapour cannot enter the pod
   I3 shaft passage into the bowl                                         lip seal + labyrinth          PTFE lip seal on the shaft at the pod cover, O-ring on the housing; with the pod above the bowl pressure the leak flow is pod -> bowl
-  I4 extraction lost                                                     pod unpowered          motor enable on the WET PERMIT chain (R07): drive off, re-enable only after 30 s of proven flow = 5.4 pod volume changes
+  I4 extraction lost                                                     pod unpowered          motor enable on the WET PERMIT chain (R07): drive off, re-enable only after 30 s of proven flow = 5.8 pod volume changes
   I5 pod vent flow into the bowl exhaust                                         0.62 m3/h     < 1 % of the bowl exhaust
 
 J  Containment and leaks (R15, SYS-017)
-  J1 liquid depth in the floor tray: one 250 ml bottle + lines + puddle          13.9 mm       PASS  (limit < 57 (rim) and < pod seal) 286 ml over 206 cm2 free floor; WET-EXH tray 976 ml free >= 110 %
+  J1 liquid depth in the floor tray: one 250 ml bottle + lines + puddle          19.8 mm       PASS  (limit < 57 (rim) and < pod seal) 286 ml over 206 cm2 free floor; WET-EXH tray 976 ml free >= 110 %
   J2 pod and connector pass-throughs                                      above 60 mm          pod walls continuous to z 80; all pod glands and the conduit exit above the tray rim (60) -> no hole below the spill level
-  J3 drain and supply lines through the tray floor                       raised bulkheads          4 drain + 4 supply PVDF->PP bulkheads on a PP pedestal >= 24 mm above the tray floor over the pass-through (WET-EXH change, Q3)
+  J3 drain and supply lines through the tray floor                       raised bulkheads          4 drain + 4 supply PVDF->PP bulkheads on a PP pedestal >= 30 mm above the tray floor over the pass-through (WET-EXH change, Q3)
   J4 bowl volume between the high-level trip and the exhaust stub inner bottom           67 ml       PASS  (limit >= 10 x the largest puddle) trip at floor + 2.5 mm = 37 ml; DI at 2.0 ml/s needs 33 s more to reach the stub (the drains are NC: a dispense without an open drain is impossible, E3)
   J5 waste bottles full                                                         SF-07          WET-EXH level switch per waste bottle -> that stream's drain enable off (IOB)
 
@@ -114,13 +134,13 @@ K  Electrical, power and compliance numbers (R17, R19)
   K4 sensors inside the vapour spaces                                               7          lid switch, bowl level, lock reed, 4 drain-valve position reeds: sealed IP67, 24 V, <= 25 mA (WET-EXH calc L basis); conductivity cell: passive electrodes, EZO excitation < 5 V AC
 
 L  Mass and cost (R18, AGENTS.md 4a)
-  L1 mass in the cell (made parts from CAD + bought parts ASSUMED)               3.01 kg       PASS  (limit <= 5) made 1.17 + bought 1.84
-  L2 BOM cost (bom.csv, listings and estimates)                                  2034 USD      allocation $900, MV target $600 (cost-allocations.md)
-  L3 BOM vs allocation                                                           2034 USD      FAIL  (limit <= 900) OVER: owner question (design.md 12, Q1)
+  L1 mass in the cell (made parts from CAD + bought parts ASSUMED, N1 + connector box)         4.01 kg       PASS  (limit <= 5) 
+  L2 BOM cost (bom.csv, listings and estimates)                                  2106 USD      allocation $900, MV target $600 (cost-allocations.md)
+  L3 BOM vs allocation                                                           2106 USD      FAIL  (limit <= 900) OVER: owner question (design.md 12, Q1)
   L4 cost group: dispense (valves, pilots, pots, regulator, bottles, lines)          660 USD      
   L4 cost group: reused CTS-SPN drive, spindle, lid actuator, chuck vacuum (same parts)          591 USD      
-  L4 cost group: drain, segregation and rinse                                     410 USD      
-  L4 cost group: new bowl/chuck/lid/pod, stock, fittings, harness                 373 USD      
+  L4 cost group: new bowl/chuck/lid/pod, stock, fittings, harness                 453 USD      
+  L4 cost group: drain, segregation and rinse                                     402 USD      
 
 M  Cycle time for TV-1 (R21)
   M1 arm place + shutter + lid down                                                25 s        
@@ -135,4 +155,4 @@ M  Cycle time for TV-1 (R21)
   M1 index + lid up + arm pick                                                     25 s        
   M2 total per wafer                                                              7.6 min      PASS  (limit <= 12) PRC-RCP owns the recipe; etch times are TV-1 estimates (Au 200 nm at ~1 nm/s for TFA class, Cr 10 nm in < 30 s)
 
-Checks: 42/42 pass
+Checks: 45/45 pass

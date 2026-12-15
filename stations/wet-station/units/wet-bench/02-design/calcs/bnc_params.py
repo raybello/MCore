@@ -62,6 +62,11 @@ LID_ROT = CYL_ANG - math.degrees(math.atan2(C.CYL_XY[1], C.CYL_XY[0]))          
 LID_STROKE = 65.0             # CTS-SPN C02 is the 55 mm stroke; same twin-rod cylinder family in the 65 mm stroke
                               # (TN10x65 class) so the raised skirt clears the wafer at A = 25; body 10 mm longer, riser 10 mm lower
 SKIRT_BOT_Z = C.SKIRT_BOT_Z + DZ          # 127.5 closed
+SKIRT_OD = 138.0              # lid skirt Ø138/132 (CTS Ø142/136): 4.0 mm radial gap to the bowl wall instead of CTS 2.0, so the
+                              # bowl exhaust reaches >= 24 m3/h with the lid closed (calcs H1, PM review round 1)
+SKIRT_WALL = C.SKIRT_WALL
+LID_LATERAL_TOL = 0.5         # mm, lid centring on the twin-rod guide: rod/bushing play + arm deflection (ASSUMED class value,
+                              # measured at assembly: skirt-to-wall gap feeler check, 05)
 LID_UNDERSIDE_Z = C.LID_UNDERSIDE_Z + DZ  # 162 closed
 
 # ---------------------------------------------------------------- chuck (new: PP-H, CTS geometry)
@@ -80,7 +85,16 @@ EXH_PORT_D = X.BOWL_PORT_D        # Ø50 to the plenum port at (110, 690, deck +
 EXH_PORT_Z = X.BOWL_PORT_YZ[1]    # 120
 HOOD_HALF_ANG = 35.0          # deg: -X wall sector raised for the Ø50 port (outside the paddle footprint, calcs A8)
 HOOD_TOP_Z = 150.0            # port top 145 + 5 mm wall; < closed lid top-plate underside 162
-STUB_ORIFICE_D = 40.0         # PP orifice ring in the stub: sets the bowl exhaust (calcs H1)
+STUB_ORIFICE_D = 40.0         # optional PP trim ring (commissioning only; not fitted in the design case, calcs H1)
+STUB_THROAT_D = 44.0          # stub bore with a machined R6 bellmouth inlet flush with the bowl inner wall
+CD_BELLMOUTH = 0.95           # discharge coefficient, rounded inlet r/d >= 0.14 (Idelchik)
+CD_ANNULUS = 0.70             # lid-skirt annulus (sharp entry + short channel), ASSUMED; commissioning measures the bowl flow
+BOWL_FLOW_TRIP = 24.0         # m3/h: bowl-flow proof switch S-BX (Dwyer 1910-00 class) falling set point; solvent steps blocked
+                              # below it in hardware (calcs H)
+RPM_SOLVENT_FW = 100.0        # firmware rpm limit whenever solvent can be in the bowl (SLV latch set or SOL drain/pilot on)
+RPM_SOLVENT_HW = 120.0        # hardware overspeed trip on the spindle tach in the same condition (drops the driver enable)
+DISPENSE_LIMIT_S = 4.5        # hardware monostable: longest solvent pilot + pot pulse (acetone 0.95 ml/s -> <= 4.3 ml)
+ROOM_T_MAX_C = 30.0           # LEL calcs at a 30 C room (vapour pressure basis)
 DRAIN_XY = (-30.0, 58.0)      # bowl floor low point (back-left quadrant, outside the drive pod R 40)
 LEG_ANGS = (60.0, 180.0, 300.0)   # bowl standoffs at r 60 on the tray floor, clear of the pod belt bridge
 SUMP_XY = (-62.0, 25.0)       # conductivity sump on the AQ drain line
@@ -121,7 +135,7 @@ CHEM = {   # density kg/m3, viscosity mPa s, at 20 C; sources in bnc_calcs.py C0
 
 # ---------------------------------------------------------------- drain (WET-BNC-R03) and rinse (R04)
 STREAMS = ("OX", "IOD", "SOL", "AQ")   # 4 drain outlets; AQ leaves the cell (WET-EXH-R17)
-DRAIN_LINE_ID = 6.35          # PFA 3/8 in OD x 1/4 in ID
+DRAIN_LINE_ID = 4.3           # PFA 1/4 in OD (8 lines must pass a 20 x 32 mm pedestal strip next to the motor turret)
 DRAIN_MANIFOLD = (70.0, 30.0, 30.0)    # PP block under the bowl drain, 4 outlets, each with a NC air-operated valve
 DI_FLOW_MLS = 2.0             # rinse spray flow at 0.3 bar (calcs D)
 DI_SUPPLY_USCM = 0.1          # µS/cm after the inline mixed-bed polishing cartridge (10 MΩ·cm, cartridge spec UNVERIFIED)
@@ -146,7 +160,11 @@ POD_WALL = 3.18               # HDPE 1/8 in (SendCutSend strips + milled HDPE en
                               # (+13...25 Pa over the sub-enclosure, calcs I), no structural load
 POD_R_CENTRE = 40.0           # outer radius of the pod round the spindle (seal block, tach sensor at r 31.6, flange r 30)
 POD_R_MOTOR = 25.7            # outer radius of the pod round the motor (Ø42 round motor + 1.5 gap + wall)
-POD_Z = (TRAY_FLOOR, 80.0)    # pod floor on the tray floor; pod cover top at z 80 under the bowl floor (85)
+BASE_T = 6.35                 # W21 HDPE base plate on the tray floor carries the pod, standoffs, riser and sump (no holes in the
+                              # tray: located by the tray walls + 2 wedges, held by 2 PP rim clamps; calcs N)
+POD_Z = (TRAY_FLOOR + BASE_T, 80.0)   # pod floor on the base plate; pod cover top at z 80 under the bowl floor (85)
+PEDESTAL = (-25.0, -5.0, -127.0, -95.0, TRAY_FLOOR, TRAY_FLOOR + 30.0)   # WET-EXH bulkhead pedestal (Q3) in Fw: the
+                              # strip of the deck pass-through (bench x 110-190, y 555-595) left free by the motor turret
 TURRET_TOP = 160.0            # motor turret top z (motor top 151)
 POD_VENT_D = 7.0              # mm, calibrated orifice pod -> bowl exhaust stub (purge flow, calcs I)
 CONDUIT_ID = 22.0             # mm, PP/PE conduit pod -> arm-side wall (cell air in, harness and pilot tubes out)
