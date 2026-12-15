@@ -158,7 +158,7 @@ Full per-part table: `calcs/carvera_rev1_results.md` section Q. Hours = machine 
 | 5 | **P5 arm hand-offs**: tool changer (ARM-ATC, PR #58), teach pin (ARM-INT R04), station kinematic deck seats | ATC-M01/M02/M03/M06, ATC-M04 × 3, ATC-M05, ATC-TP × 6, ARM-INT-P05, MFR-202 × 3, MFR-203/204/205 | 34.0 |
 | 6 | **P6 fine stage v1.0** metal (after the printed MVP works, PRS-FST-R08) | FST-EEA-M, UP-BB/EE/MH/MM-M (FST-BAS-M from JLCPCB, ORD-018) | 20.8 |
 | 7 | **P7** no control dependency | FRM-BAS-P05 (A), EXH-BLK × 16 | 6.7 |
-| | **Total** (options excluded) | | **249.5** with the P0 kit-1 jobs (242.2 without; 379.8 before the route change) |
+| | **Total** (options excluded) | | **249.7** with the P0 kit-1 jobs (242.4 without; PRS-T1S rev B +0.2 h; 379.8 before the route change) |
 
 Inside P1, mill the cheap rig parts first (2.6 h); the bridge plate (MFR-108) and the dock bar (DCK-BAR) arrive from
 JLCPCB about 2027-01-02 and are fitted to the rig then. The longest P1 jobs left on the Carvera are OPT-BODY (18 h)

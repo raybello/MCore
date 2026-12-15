@@ -12,6 +12,88 @@ it is more than about 10 mm above its seat. From the front, it must come in abou
 dock bar, pins and cups, and that height is in the objective's path. The 30 mm focus slide is not enough. This folder
 checks that claim on the merged CAD only. None of that job's "render only" dock edits are used.
 
+## 0. Owner decision 2026-12-14: option 2, side slide-in dock with the objective fixed: PASS
+
+The owner chose option 2 of section 3. The objective never moves. Sections 1–3 below are the record of the rev A
+collision check that led to it.
+
+**Design** (rev B):
+* **DCK-BAR rev B**: `../jlcpcb/dck_bar_rev_b.py`, applied in `00-program/bom/calcs/jlc_cnc_package.py`, which
+  writes the ORD-018 STEP, PDF and renders.
+  * The pad back edge moves from y −25 to **−41.5**, and the tool opening is filled.
+  * Posts: **6 → 3**. The front pair sits at |x| 8…16, and the +X side post is the slide end stop. Straight to
+    z 40.5, 45° × 1 chamfer to **41.5**.
+* **PRS-T1S rev B**: `tool-scribe/04-build/mill/t1s_cad_rev_b.py`.
+  * The column moves behind the pad: y −38…−30.
+  * Blades 0.05 × 6, 15 mm free: k 85.8 N/m.
+  * Upper stop arm top at z 27.0.
+  * Pad PCB at rel (−18, −3) (MCORE-115).
+  * New T1S-ADB bracket to the ATC-TP at Fz (0, −120).
+* **Path** (offsets of the ball plate from its seat, Fz):
+  * Docking: approach +Y at (x −34, lift 40) → descend to lift **4.5** → slide **+X 34** → latched drop 4.5 → seated.
+  * Undocking: master couples → 3° rock about the ball 2–3 line → lift 2 tilted → level to 4.5 → slide −X 34 →
+    lift 40 → retreat −Y.
+  * Fine stage at a Z retract of **6 mm** for the whole tool change.
+* **Why these numbers:**
+  * 4.5 mm is the lowest lift at which ball 3 clears the magnet cup (top z 39.2) by 2 mm. The vees are then 3.0 mm
+    under the balls, and the posts 2.5 mm under the plate.
+  * 4.5 is also the highest lift at which the scribe arm stays ≥ 2 mm under the objective (top 27.0 + 4.5 = 31.5,
+    objective 34.0).
+  * x −34: the working arm and the sensor bracket (x ≤ 13) clear the objective (r 17) by ≥ 4 mm during the descent.
+  * The −X side keeps the ARM-INT J4 margin at ≥ 11.5°. The +X mirror gives 8.0° and fails.
+
+| File | What |
+|---|---|
+| `side_slide_scene.py` → `side_slide_output.txt`, `side_slide_steps.json` | full docking and undocking, every moving body against every static body, ≤ 1 mm steps (drop 0.5 mm, rock 0.25°): 610 steps |
+| `side_slide_arm_check.py` → `side_slide_arm_check_output.txt` | ARM-INT pose study (ARM-ATC's `atc_arm_check.py` model unchanged) on the new path, 2 mm steps, continuous IK, both sides |
+| `ICD-change-request.md` | the ICD-02/04/08 and SW-ORC-R08 text for PGM-REQ (docking rule for every tool) |
+| `../img/side_slide_{iso,front,right,top}.gif` | the sequence from 4 angles. Red: interference. Orange: a rule pair < 2 mm. Neither occurs |
+| `../img/side_slide_poses.png` | seated, slide start, rock end, approach |
+
+**Results** (pass rule: 0 interferences; ≥ 2 mm to the objective and the dock everywhere, except the coupling faces
+inside the seat zone; arm rules of study.py):
+
+| Check | Result |
+|---|---|
+| Interferences, 610 steps | **0** |
+| Minimum distance to PRS-OPT (objective fixed at focus) | **2.50 mm**: T1S-FRM upper stop arm, during the slide |
+| Minimum distance to the dock, rule pairs | **2.07 mm**: T1S-FRM column over the 12-pin block at the 40 mm approach lift. Rock: column to pad edge **2.61 mm** |
+| Coupling faces in the seat zone | ≥ 0.25 mm (ball plate to the cup lip by design), no interference. Intended contacts: balls on vees, 12-pin compression |
+| Stylus to wafer, Z retract 6 | **3.44 mm** at the end of the 3° rock |
+| MCORE-128 seated overlaps (T1S-FRM × cup, T1S-BPL × 12-pin, T1S-SBK × bar) | **gone** (0 mm³) |
+| ARM-INT, dock and undock (−X side) | **pass** (score 0.15): **J4 ≥ 11.5°** at the 40 mm lift, own station ≥ 30.6 mm, other ≥ 99 mm, walls 91 mm, σ_min 0.26 |
+| ARM-INT, same path mirrored to +X | fails: J4/J6 8.0–8.9° |
+
+**Capture:** the posts guide the last 2 mm of the drop. They give ±1.5 mm at the chamfer top on the −Y and +X
+sides. The vees capture ±3.5 mm across each vee. R06 (±1.5 mm / 2°) is met by the vees. With 0.5 mm side clearance,
+the posts are now end stops, not funnels.
+
+**Every file, render and spec that relies on the dock geometry** (repository search for DCK-BAR, dock, lead-in,
+posts, docking sequence, H_w + 40, the 60 mm offset, opening, lift to 30):
+
+| Where | What it says | Status |
+|---|---|---|
+| `../jlcpcb/DCK-BAR.step`, `.pdf`, `_renders.png`, `README.md` | the ORD-018 part | **updated** (rev B, generated) |
+| `00-program/bom/calcs/jlc_cnc_package.py` | DCK-BAR drawing rows 8 and 9, receipt checks, mods | **updated** |
+| `00-program/bom/orders/ORD-018-…md` | DCK-BAR line, envelope, quote notes | **updated** (status stays draft) |
+| `../cad/PRS-DCK_revB_assembly.step`, `00-program/layout/placements.yaml` (PRS-DCK, PRS-T1S) | cell CAD | **updated**. Cell re-rendered (`build/cell_report.md`, `docs/img/mcore-cell.png`) |
+| `../build-log.md`, PRS-T1S, ARM-ATC and ARM-INT `04-build/build-log.md` | build-stage deviations: bar, tool, path, teach points | **updated** |
+| PRS-T1S `04-build/mill/*` and `bom-changes.csv`; `00-program/bom/calcs/carvera_rev1.py` (+ results, `carvera-rev1.md`), `allocations.py`, `cost-allocations.md` | scribe rev B, new T1S-ADB, Carvera queue +0.2 h, cost unchanged | **updated** |
+| `../img/side_slide_*.gif`, `side_slide_poses.png` | rev B visuals | **new** |
+| ICD-02 §2.1, 2.3, 2.9, 2.10, open item 02-6; ICD-04 4.7; ICD-08 8.7 corridor; plan.md SW-ORC-R08 and the change table; SW-ORC `01-requirements` | docking rule for every tool | **change request** `ICD-change-request.md` → PGM-REQ intake [MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/) (AGENTS.md 3). Not edited here |
+| PRS-DCK `02-design/design.md` 2 (posts, opening, z 44.5), `dck_params.py` (POST_TOP_Z, OPENING_*, BAR_Y), `dck_cad.py`, `dck_calcs.py` (plate-to-post gap), `cad/DCK-BAR.step`, `PRS-DCK_assembly.step`, `03-review/review.md` Q5/Q8 | rev A design record (passed stage) | **superseded** by the build-log entry and `dck_bar_rev_b.py`. Not edited (gate record) |
+| PRS-T1S `02-design/design.md` 1 (column y −53…−43, blades 28 mm, "≥ 16 mm opening"), `t1s_params.py`, `cad/*.step`, `03-review` item 4 | rev A tool | **superseded** by the PRS-T1S build log and `04-build/mill` |
+| PRS-T1S `02-design/scribe-trials.md` | trial plan | **not affected**. Checked: T0 noise 0.023 ≤ 0.033 mN, T1 breakaway unchanged, forces inside the 129 mN stop |
+| ARM-ATC `02-design/design.md` 5 and the table at line 171, `calcs/atc_arm_check.py` D/W | vertical dock path, J4 14.5° | **superseded** by the ARM-ATC build log and `side_slide_arm_check.py` (J4 11.5°) |
+| ARM-INT `02-design/design.md` 4.4, `calcs/scene.py` "PRS dock pad" box (y to −25) | dock offset (unchanged), pad box | box is **conservative** (larger than rev B). Unchanged |
+| PRS-OPT `02-design/design.md` (ICD-02 row: illuminator on +X, so tools approach from −X or ±Y) | approach side | **consistent**: the slide comes from −X |
+| ICD-03 neck under the dock (≤ H_w + 20.7 for y −100…−25) | paddle corridor | still valid. Rev B is shorter (to −41.5), and the bar underside is unchanged at H_w + 22.7 |
+| 60 mm plate offset (ICD-02 §2.10 / ICD-04 4.7), tool plan envelope, ARM-RCK | rack and changer | **unchanged** |
+| `dock_scene.py`, `options_check.py`, `dock_sequence_focus_*.gif`, `dock_seated.png` | PR #65 rev A check | kept as the record. Marked rev A |
+| plan.md 916 (ICD-02 summary "lead-in posts"), ADR-0001 (DR-03 lead-ins), FMEA M-08 | generic | still true |
+
+## Rev A record (PR #65)
+
 | File | What |
 |---|---|
 | `dock_scene.py` | builds the scene, runs the sequence, makes the GIFs (shared venv `/Users/raybello/.venvs/mcore-cad`, `tools/render.py` as the library) |

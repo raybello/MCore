@@ -122,7 +122,7 @@ ALLOC = {
         (["C-CABLE"], 35.0, "fixed harness, as CTS-H01 $35"),
     ],
     "PRS-T1S": [
-        (["T1S-BPL", "T1S-FRM", "T1S-MOV", "T1S-CLF", "T1S-CLM", "T1S-CRT", "T1S-SBK"], 30.0,
+        (["T1S-BPL", "T1S-FRM", "T1S-MOV", "T1S-CLF", "T1S-CLM", "T1S-CRT", "T1S-SBK", "T1S-ADB"], 30.0,
          "small 6061 stock pieces, ASSUMPTION by CXY-M0x stock prices ($2-12)"),
         (["T1S-SNS", "T1S-PAD"], 15.0, "2 small JLC boards + PCBA share (A-PCB / A-PCBA class)"),
         (["C-BLADE", "C-BALL6", "C-BALL2", "C-MAG2", "C-MAG3", "C-STL3", "C-STL12", "C-TMAG", "C-SCR", "C-WIRE"],
@@ -267,7 +267,9 @@ def read_bom(path: str) -> list[dict]:
         return []
     ch = REPO / path / "04-build/bom-changes.csv"
     over = {r["part_id"]: r for r in csv.DictReader(ch.open())} if ch.exists() else {}
-    return [over.get(r["part_id"], r) for r in csv.DictReader(bom.open())]
+    rows = [over.get(r["part_id"], r) for r in csv.DictReader(bom.open())]
+    ids = {r["part_id"] for r in rows}
+    return rows + [r for pid, r in over.items() if pid not in ids]    # parts added at build stage
 
 
 def fnum(s: str) -> float | None:

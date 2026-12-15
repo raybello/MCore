@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""PRS-DCK docking-scene verification: the scribe tool (PRS-T1S) carried by the ARM-ATC master into and out of the
+"""REV A RECORD (PR #65). 04-build/jlcpcb/DCK-BAR.step is now rev B; to reproduce these outputs check out the rev A
+STEP from commit 791df55. The rev B check is side_slide_scene.py.
+
+PRS-DCK docking-scene verification: the scribe tool (PRS-T1S) carried by the ARM-ATC master into and out of the
 dock, against every PRS body near the dock. Built from the merged CAD only (main), in the dock frame Fz
 (ICD-08 8.1 X/Y: origin on the optical axis, +Y away from the operator; z above the focal plane H_w = 240).
 

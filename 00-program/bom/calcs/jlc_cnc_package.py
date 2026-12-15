@@ -97,12 +97,13 @@ FST = dict(
 
 DCK = dict(
     pid="DCK-BAR", unit="PRS-DCK", plane="MCORE-27", dir=PRS / "tool-dock",
-    src="02-design/cad/DCK-BAR.step", name="Dock bar (kinematic tool dock)",
+    src="02-design/cad/DCK-BAR.step", name="Dock bar (kinematic tool dock), rev B side slide-in",
     shift=(0, 0, 0),
     frame="Dock frame Fz (design): dock centre C (magnet-cup axis) at x 0, y -60; z above the focal plane. "
           "Pad top (datum A) at z 36.70; end-block back faces (datum B) at y -50.8.",
     qty="1 (1 per cell; no spares agreed)",
-    sources="PRS-DCK design.md 2 and 5, dck_params.py, dck_cad.py, bom.csv (DCK-BAR, C-SCR), ICD-08 8.7",
+    sources="PRS-DCK design.md 2 and 5, dck_params.py, dck_cad.py, bom.csv (DCK-BAR, C-SCR), ICD-08 8.7; "
+            "rev B: 04-build/jlcpcb/dck_bar_rev_b.py, 04-build/verification/side_slide_scene.py (owner decision 2026-12-14)",
     rows=[
         ("1", "Central pad top face z 36.70 (vee grooves, bosses and posts are referenced to it)",
          "Datum A, flatness 0.02 over the pad (|x| ≤ 40)", "set here: the six pin grooves must lie in one plane "
@@ -131,20 +132,22 @@ DCK = dict(
               "Ø1.5 bore; M5 x 0.8 from the underside, Ø4.2 x 6, thread 5",
          "Boss top 39.164 ±0.03 (to A); gland depth 0.567 ±0.03", "design 2 (R12: 15 % squeeze of AS568-001)",
          "±0.03 is within JLC's ±0.02 capability when annotated; check squeeze on assembly (seal holds 80 kPa vacuum)"),
-        ("8", "6 lead-in posts on the 56 x 56 ball plate: inner faces 28.5 from C, straight to z 41.5, 45° x 3 "
-              "chamfer to z 44.5", "Inner faces ±0.05", "design 2 (R06). CHANGED in this package: the design "
-              "STEP had the chamfer over the whole 4 mm post (top 42.5); rebuilt as the design text says",
-         "JLC standard"),
+        ("8", "REV B: 3 lead-in posts (front pair at x ±8…16, y -92.5…-88.5; side post at x 28.5…32.5, "
+              "y -66…-54): inner faces 28.5 from C, straight to z 40.5, 45° x 1.0 chamfer to z 41.5",
+         "Inner faces ±0.05; top z 41.5 ±0.05 (to A)", "dck_bar_rev_b.py (side slide-in: the ball plate passes over "
+         "the posts 2.5 mm high at the 4.5 mm slide lift). Rev A had 6 posts to z 44.5",
+         "JLC standard; top ±0.05 annotated"),
         ("9", "Hall pocket 6.2 x 4.2 to z 35.1 at (0,-69.5) + Ø2.5 wire hole; 12-pin and 20-pin connector "
-              "windows through; tool opening |x| ≤ 9 from y -55 back", "ISO 2768-m", "dck_cad.py",
-         "JLC standard"),
+              "windows through. REV B: pad back edge at y -41.5 (rev A -25), no tool opening (filled)",
+         "Back edge y -41.5 ±0.1; rest ISO 2768-m", "dck_cad.py; dck_bar_rev_b.py (the scribe column hangs "
+         "3.5 mm behind this edge, PRS-T1S rev B)", "JLC standard"),
         ("10", "4 x M6 clearance Ø8 through the end blocks along Y at x ±117.7, z 18 and 30; cbore Ø11 x 6 from "
               "the front face", "Position ±0.1 (±1 mm adjustment by design)", "ICD-08 8.7; design 2",
          "JLC standard. The Ø4 dowel per end block is match-reamed at commissioning, NOT by JLC"),
         ("11", "Underside lightening pockets in both arms (5 skin, 4 walls)", "ISO 2768-m", "dck_cad.py",
          "JLC standard"),
     ],
-    checks=["Mass ≈ 374 g (dck_cad_output.txt 373.6 g; this package: 375.3 g, the rebuilt posts add 1.7 g).",
+    checks=["Mass ≈ 342 g (rev B, this package: 341.9 g; rev A 375.3 g: the back strip and 3 posts are removed).",
             "Pad flatness ≤ 0.02; groove floors equal within 0.02 (indicator on A).",
             "Six Ø4 m6 x 10 pins press in by hand, no shake; Ø6 ball sits on each pair.",
             "Threads: M2.5 x 6, M2 x 2, M5 x 2 gauge or screw in.",
@@ -207,7 +210,8 @@ def load(p):
 
 
 def dck_mods(s):
-    """DCK-BAR: rebuild the 6 lead-in posts as design.md 2 states, add the 2 x M2 cup holes."""
+    """DCK-BAR: rebuild the 6 lead-in posts as design.md 2 states, add the 2 x M2 cup holes (rev A), then the rev B
+    side slide-in changes of PRS-DCK 04-build/jlcpcb/dck_bar_rev_b.py (owner decision 2026-12-14)."""
     sys.path.insert(0, str(DCK["dir"] / "02-design/calcs"))
     import dck_params as P  # noqa: E402
     cx, cy = P.DOCK_C
@@ -239,7 +243,9 @@ def dck_mods(s):
     for sx in (-1, 1):       # 2 x M2 tap drill Ø1.6 x 4 in the cup cbore floor (z0 + 3), from below
         z0 = P.BAR_Z[0] + 3.0
         s = s.cut(cq.Solid.makeCylinder(0.8, 4.0, cq.Vector(cx + sx * 9.0, cy, z0 - 0.01)))
-    return s.clean()
+    sys.path.insert(0, str(DCK["dir"] / "04-build/jlcpcb"))
+    import dck_bar_rev_b  # noqa: E402
+    return dck_bar_rev_b.rev_b(s.clean())
 
 
 MODS = {"DCK-BAR": dck_mods}

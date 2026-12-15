@@ -35,7 +35,7 @@ build-stage `04-build/bom-changes.csv`.
 | Part | Unit | Files (upload STEP + PDF with the same base name) | Material / finish | Qty | Envelope [mm] | Unit $ | Ext $ | Price basis |
 |---|---|---|---|---|---|---|---|---|
 | FST-BAS-M fine-stage base frame v1.0 | PRS-FST | `stations/precision-station/units/fine-stage/04-build/jlcpcb/FST-BAS-M.step`, `.pdf` | 6061-T6, as machined | 1 | 140 × 140 × 53.6 | 120.00 | 120.00 | ESTIMATE |
-| DCK-BAR dock bar | PRS-DCK | `stations/precision-station/units/tool-dock/04-build/jlcpcb/DCK-BAR.step`, `.pdf` | 6061-T6, as machined | 1 | 260 × 75 × 32.5 | 120.00 | 120.00 | ESTIMATE |
+| DCK-BAR dock bar **rev B** (side slide-in, owner decision 2026-12-14, PR #65 option 2) | PRS-DCK | `stations/precision-station/units/tool-dock/04-build/jlcpcb/DCK-BAR.step`, `.pdf` | 6061-T6, as machined | 1 | 260 × 58.5 × 29.5 | 120.00 | 120.00 | ESTIMATE |
 | MFR-108 bridge plate rev. B | PRS-MFR | `stations/precision-station/units/metrology-frame/04-build/jlcpcb/MFR-108.step`, `.pdf` | 6061-T6, as machined | 1 | 290 × 25.4 × 150 | 120.00 | 120.00 | ESTIMATE |
 
 Estimated subtotal **$360.00** before shipping and tax. **Price basis:** no JLC price was read (JLCCNC prices come
@@ -73,7 +73,8 @@ Renders, drawings and the check on receipt: each unit's `04-build/jlcpcb/README.
 4. **Tolerance:** choose the option that **annotates tolerances from the 2D drawing** (not "ISO 2768-m only"). The
    drawing flags (pink rows on sheet 2) are:
    * FST-BAS-M: underside flatness 0.02; 2 × Ø4 H7 dowel holes 103.92 ± 0.02 apart;
-   * DCK-BAR: groove width **4.00 +0/−0.01** (six grooves), pad flatness 0.02, groove edges sharp;
+   * DCK-BAR (rev B): groove width **4.00 +0/−0.01** (six grooves), pad flatness 0.02, groove edges sharp; 3 lead-in
+     posts, top z 41.5 ±0.05, pad back edge y −41.5 ±0.1 (drawing rows 8 and 9);
    * MFR-108: 2 × Ø4 H7 dowel holes 97.00 ± 0.02 apart.
    If the review says a tolerance cannot be held, accept JLC's best (±0.02 / reamed H7) and keep the in-house
    fallback written in the drawing (hand reamer, pin press check, face or lap). Do not drop the H7 call-outs.

@@ -1,0 +1,44 @@
+Side slide-in dock (PRS-DCK rev B): ARM-INT pose study on the new path (side_slide_arm_check.py; generated)
+slide lift 4.5 mm, slide from x -34 to 0, approach/retreat lift 40.0 mm; master L_ATC 35.0 mm, wedge 5.0 deg; rules: jm >= 10 deg, own >= 10 mm, other >= 20 mm, wall >= 30 mm, smin >= 0.10
+
+==== tool comes down at x -34 (DESIGN, -X side)
+
+dock: best yaw -120: min score  0.15 (pass) at approach +Y at x-34 0 mm: jm  11.5, own  124.4, other  177.5 (walls), wall   91.4, smin 0.260
+    approach +Y at x-34    min joint margin  11.5 deg (J4), own   36.3 mm, other   99.0 mm
+    descend at x-34        min joint margin  12.5 deg (J4), own   36.3 mm, other   99.0 mm
+    slide +X               min joint margin  19.5 deg (J4), own   33.1 mm, other   99.0 mm
+    drop                   min joint margin  19.5 deg (J4), own   33.1 mm, other   99.0 mm
+    master up 20           min joint margin  15.9 deg (J4), own   33.1 mm, other   99.0 mm
+    master retreat -Y      min joint margin  15.5 deg (J4), own   33.1 mm, other   99.0 mm
+
+undock: best yaw -120, rock sense -1: min score  0.15 (pass) at retreat -Y 100 mm: jm  11.5, own  124.4, other  177.5 (walls), wall   91.4, smin 0.260
+    master approach +Y     min joint margin  15.5 deg (J4), own   33.1 mm, other   99.0 mm
+    master down 20         min joint margin  15.9 deg (J4), own   33.1 mm, other   99.0 mm
+    rock 3 deg             min joint margin  18.4 deg (J4), own   30.6 mm, other   99.0 mm
+    lift tilted 2          min joint margin  17.9 deg (J4), own   30.6 mm, other   99.0 mm
+    level to 4.5           min joint margin  18.2 deg (J4), own   30.9 mm, other   99.0 mm
+    slide -X               min joint margin  19.5 deg (J4), own   33.1 mm, other   99.0 mm
+    lift at x-34           min joint margin  12.5 deg (J4), own   36.3 mm, other   99.0 mm
+    retreat -Y             min joint margin  11.5 deg (J4), own   36.3 mm, other   99.0 mm
+
+==== tool comes down at x +34 (comparison only, mirrored to the +X side)
+
+dock: best yaw -150: min score -0.11 (FAIL) at master up 20 2 mm: jm   8.9, own   34.1, other  175.3 (PRS column R), wall   77.8, smin 0.258
+    approach +Y at x+34    min joint margin  10.4 deg (J4), own   12.4 mm, other   99.0 mm
+    descend at x+34        min joint margin  10.4 deg (J4), own   10.9 mm, other   99.0 mm
+    slide -X               min joint margin   8.9 deg (J6), own   10.9 mm, other   99.0 mm
+    drop                   min joint margin   8.9 deg (J6), own   34.1 mm, other   99.0 mm
+    master up 20           min joint margin   8.9 deg (J6), own   34.1 mm, other   99.0 mm
+    master retreat -Y      min joint margin   8.9 deg (J6), own   34.1 mm, other   99.0 mm
+
+undock: best yaw -150, rock sense -1: min score -0.20 (FAIL) at lift tilted 2 2 mm: jm   8.0, own   30.9, other  175.2 (PRS-OPT body), wall   78.0, smin 0.260
+    master approach +Y     min joint margin   8.9 deg (J6), own   34.1 mm, other   99.0 mm
+    master down 20         min joint margin   8.9 deg (J6), own   34.1 mm, other   99.0 mm
+    rock 3 deg             min joint margin   8.0 deg (J6), own   30.9 mm, other   99.0 mm
+    lift tilted 2          min joint margin   8.0 deg (J6), own   30.9 mm, other   99.0 mm
+    level to 4.5           min joint margin   8.2 deg (J6), own   32.2 mm, other   99.0 mm
+    slide +X               min joint margin   8.9 deg (J6), own   10.9 mm, other   99.0 mm
+    lift at x+34           min joint margin  10.4 deg (J4), own   10.9 mm, other   99.0 mm
+    retreat -Y             min joint margin  10.4 deg (J4), own   12.4 mm, other   99.0 mm
+
+VERDICT (arm, design path from the -X side): PASS
