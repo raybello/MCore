@@ -1,0 +1,561 @@
+# SW-ORC · Cell orchestrator — Design
+
+Plane: [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/) (SW-ORC). Requirements R01–R36:
+`01-requirements/requirements.md`. Code: `02-design/orc/` (Python 3.12 package `mcore_orc`, CI job `code-units`).
+It moves to `04-build/src/` after the owner passes 03-review, as FW-IO and FW-MOT did.
+
+SW-ORC is the headless engine on the cell PC. It drives every device, holds the cell model and the authoritative
+checks (interlocks with read-back, and motion validation on a digital twin of the cell), walks a PackML state machine,
+runs recipes and sequences, records every run, and serves REST + WebSocket to the desktop operator app (SW-UI,
+[MCORE-57](https://plane.raybello.com/voltpak/browse/MCORE-57/)) and to scripts. Real and simulated runs use one code
+path: only the device transports and the clock differ.
+
+**Key numbers (simulation, this commit):** the full TV-1 flow for one wafer (39 steps: coat, soft bake, scribe with
+per-tile read-back, WET etch/strip, inspect, dispense, 8 parts placed, cure with the clean step, probe test, 8 tool
+changes) runs to **Complete in 61.1 simulated minutes** (≈ 2.5 min wall time) with every hand-off, tool change and
+transit checked on the twin and every interlock read back; the e2e-smoke flow (WIO → PAL → CTS → CUR → PAL → PRS →
+WET → back) in 18.4 min. WET shutter window max 12.42 s (shutter open only outside-band to outside-band). Twin vs BRepExtrema: conservative in 17/17 pairs, ≤ 0.37 mm, ~60× faster. Two wafers through TV-1
+complete in 101.2 simulated minutes, with the soft bake of W02 before the cure of W01 (R10). Findings F1–F8 from the twin (§8.6).
+
+![PackML state model of the cell unit](img/packml_state_model.png)
+
+## 1. Concept and alternatives
+
+| Choice | Alternatives considered | Decision and reason |
+|---|---|---|
+| Runtime | ROS 2 + MoveIt 2; a PLC (IEC 61131-3) with a PC HMI; LinuxCNC | **Python 3.12 asyncio service** (plan.md 7.4). Every MCore device is a USB-CDC/USB-CAN peer of one PC (ADR-0014, plan 3.3); safety is in hardware (ELC-PWR, IOB HB1–HB8), so no PLC is needed for it. ROS 2 adds a middleware the cell does not need for one arm and five stations; its strengths (MoveIt planning, URDF) are covered here by the ARM-INT model, the twin and a small planner. |
+| One code path real / sim | separate simulator program; mocks in tests | **Same drivers on simulated transports.** The IOB driver speaks ICD-06 JSON-lines to the FW-IO simulator binary over its stdin/stdout exactly as to the board over USB-CDC; the G-code client talks to a kinematic MCB simulator through a line loopback; the arm driver wraps a kinematic simulator with the ARM-INT API. A `SimClock` advances virtual time and steps every simulator together (§3.2). |
+| Motion validation | OpenCascade BRepExtrema on STEP; trimesh; python-fcl; Coal (hpp-fcl) | **python-fcl on the units' GLB meshes**, made conservative by the tessellation deviation (§8). Benchmarked against BRepExtrema: conservative in 17/17 pairs, ≤ 0.37 mm from the exact B-rep distance, ~60× faster (`calcs/twin_benchmark.out.md`). |
+| State model | home-grown states; ISA-88 procedural model only | **ISA-TR88.00.02 (PackML) base state model and modes** (owner direction 2026-12-15), §2.1. |
+| API | gRPC; OPC UA server; MQTT | **REST + WebSocket (FastAPI)** (plan 7.4, ICD-06 §6.7); OPC UA names for the exposed state; an OPC UA endpoint is not in rev 1 (§2.2, Q3). |
+| Scripting | embedded Python (RestrictedPython); Lua; Blockly | **MCore Sequence Language (MSL)**: a declarative line language parsed here, no interpreter (§6.3). Node graphs (React Flow) and JSON compile to the same step list. |
+
+## 2. Industry design language (owner direction 2026-12-15)
+
+The names below are the ones people from packaging lines, robot cells and machine shops already use. Sources are
+listed in §2.6.
+
+### 2.1 PackML (ISA-TR88.00.02-2022) state model and modes
+The cell is one PackML **unit**. All 17 base states are implemented in `mcore_orc/packml.py` with the standard
+commands (Reset, Start, Stop, Hold, Unhold, Suspend, Unsuspend, Abort, Clear) and State Complete (SC) for acting
+states [S1–S3].
+
+| PackML | MCore meaning |
+|---|---|
+| Stopped → Reset → **Resetting** → Idle | devices answered `hello`/schema check, faults listed, safety state read |
+| Idle → Start → **Starting** → **Execute** | a run (recipe or sequence) was accepted after its dry run; Execute walks the steps |
+| **Completing** → Complete | every station process finished; run record closed (Production only) |
+| Hold → **Holding** → Held / Unhold | an operator pause, or **any refusal or device fault** (the step is retried after Unhold) |
+| Suspend → **Suspending** → Suspended | an upstream/downstream starvation (cassette not loaded, waste full, SF-07); Production only |
+| Stop → **Stopping** → Stopped | orderly end at a step boundary |
+| Abort → **Aborting** → Aborted / Clear → **Clearing** → Stopped | abort to the safe state (§9.1); the hardware safety chain acts on its own, never through this |
+
+**Modes** [S1, S4]: **Production** = guided (a workflow chosen from the recipes; states walked in order);
+**Manual** = advanced (any action, move or sequence, still validated and interlocked); **Maintenance** = SYS-016
+development mode (key switch + enabling device read from the IOB, arm ≤ 250 mm/s, no WET). As in the standard's
+example modes, Manual and Maintenance have no Suspend and no Complete: a finished manual sequence goes Execute →
+Stopping → Stopped. Modes change only in Stopped, Idle or Aborted.
+
+**Deviations** (recorded per R33): (D1) Hold is also entered automatically on a step refusal; PackML leaves the
+cause of Hold to the machine. (D2) "Development mode" (SYS-016, ADR-0019) is named Maintenance in the API, with
+`development_mode: true` shown alongside (conflict C8). (D3) There is no machine-speed set point; the equivalent is
+the arm speed class and, in simulation, the clock speed factor.
+
+### 2.2 OPC UA naming; no OPC UA endpoint in rev 1
+Exposed state uses OPC UA companion-spec names where one exists: OPC 40010-1 Robotics `MotionDeviceSystem`,
+`MotionDevice`, `Axes/ActualPosition`, `PowerTrains`, `SafetyStates`, `Controllers` [S5]; OPC 40501-1 Machine Tools
+`Monitoring`, `Production/ActiveProgram`, `Notification/Messages`, `Equipment/Tools` [S6]; OPC 30050 PackML
+`UnitMode`, `UnitState` [S3]. The WebSocket state frame (§10.3) is a flat JSON with these meanings; an OPC UA server
+would map 1:1 (`arm.joints_deg` → `MotionDevice/Axes/<n>/ParameterSet/ActualPosition`, `packml.state` →
+`PackML/Status/StateCurrent`, `tools` → `Equipment/Tools`). **Rev 1 offers no OPC UA endpoint** (Q3): the only client
+is the MCore app, a server adds a stack and a security surface on the cell PC, and the mapping above lets a later
+`asyncua` gateway expose it without changing the engine.
+
+### 2.3 Teach-pendant concepts
+| Pendant concept [S7–S9] | MCore |
+|---|---|
+| World frame | bench frame (plan 3.1: origin front-left on the bench top, X right, Y back, Z up, mm) |
+| Base frame | arm mount: base axis at bench (480, 400) on the 200 mm riser, yaw 90° (ARM-INT) |
+| User frames | station frames: seat poses of `placements.yaml handoffs:`, PRS frame (ICD-08), wafer frame Fw (ICD-03 3.1) |
+| Tool frame / TCP | fork: paddle origin Fp at the wafer centre on the pad tops (ICD-03 3.2); changer: interface T (ARM-ATC, 5° wedge); docking tools: T + 100 mm |
+| Joint vs Cartesian jog | `move_joints` (PTP) and the Cartesian segments of every path (straight TCP lines, IK every 4 mm) |
+| Motion types | PTP (joint) for free transits, linear for every approach / descent / retreat. Circular moves are not used in rev 1 |
+| Blending: FINE vs CNT | every hand-off point is FINE (the arm stops: vacuum switching, interlock read-back); transit via points are FINE in rev 1 (simple and checkable); CNT blending is a build-stage option |
+| Speed override | speed classes free 250 / corridor 20 / final 5 / dock 2 mm/s (ICD-03 3.4, ICD-02 2.9); development mode caps 250; simulation speed factor |
+| Single step, dry run | Hold after a step (PackML Hold), `POST /plan` dry run of any step list with per-step results |
+| Home / via positions | the park pose (ARM-INT-R06) is the cell's home and the via point of every free transit (§8.5) |
+
+### 2.4 Offline programming and simulation tools
+DELMIA Robotics and Machining, RoboDK, ABB RobotStudio, FANUC ROBOGUIDE and Siemens Process Simulate share a model
+[S10–S14]: a **Product-Process-Resource (PPR)** tree, an **activities tree** of operations per resource, **task
+sequencing**, **collision and reach checks** along the program, and **signal / IO monitoring** while the program
+plays. SW-ORC maps them so SW-UI can show the same tree and players:
+
+| OLP concept | SW-ORC |
+|---|---|
+| Product | wafer (id, slot, lot diameter, process state) and its job files (SW-CAM: scribe tiles, dispense dots, placement list, probe list) |
+| Process / activities tree | recipe flow or compiled step list: each step one activity, tool changes as their own nodes (`couple_tool`, `dock_tool`, `undock_tool`) |
+| Resource | the twin's units (placements.yaml) and the devices (arm, stages, stations, IOB) |
+| Task sequencing | the scheduler (§6.2): wafer interleave under the one-hotplate rule |
+| Collision / reach check | the twin: per step, per pair, per part (§8), `POST /plan` |
+| Signal / IO monitoring, watch lists, breakpoints | IOB paths streamed on `/ws` events; breakpoints = Hold after a step id (`/command Hold` from the client when the step event arrives) |
+| Simulation player | the same engine at clock speed 1…∞ streaming `/ws/state` (R34) |
+
+### 2.5 CNC conventions (ISO 6983)
+| ISO 6983 / machine shop [S15] | SW-ORC |
+|---|---|
+| Program (O-number), blocks (N) | recipe name + version; step index and id |
+| Tool table (T, H/D offsets) | tool table: 5 tools, ICD-02 §2.7 ID codes, rack slots, working-point offsets (WP check, SW-VIS-R01) |
+| Work offsets (G54…) | wafer frame from fiducial registration (SW-VIS-R03); per-tile coarse read-back offsets (R09) |
+| Cycle start / feed hold / reset | PackML Start / Hold / Reset |
+| Dry run, single block | `POST /plan`, Hold after each step |
+| G-code itself | stays at the device level (FW-MOT, ICD-06 §6.2); SW-ORC never exposes raw G-code to the app |
+
+### 2.6 Sources
+[S1] ISA-TR88.00.02-2022 *Machine and Unit States: an implementation example of ISA-88.00.01*, isa.org/standard/isa-tr88-00-02 (contents: isa.org/getmedia/d185b772-9266-43a4-8f43-31b623c6eb23/tr_880002_toc.pdf).
+[S2] Beckhoff SPT PackML reference (states, commands, modes): beckhoff-usa-community.github.io/SPT-Libraries/References/PackML.html.
+[S3] OPC 30050 PackML companion specification, §4 PackML overview: reference.opcfoundation.org/specs/OPC-30050/4 (Suspended and Complete absent in maintenance mode).
+[S4] Schneider Electric PackML library, operation modes: product-help.schneider-electric.com (Machine Expert, PackMLli).
+[S5] OPC 40010-1 OPC UA for Robotics, MotionDeviceSystemType: reference.opcfoundation.org/specs/OPC-40010-1/7.1.
+[S6] OPC 40501-1 OPC UA for Machine Tools: reference.opcfoundation.org/specs/OPC-40501-1.
+[S7] FANUC Tech Transfer, termination types (FINE / CNT) and user frames: techtransfer.fanucamerica.com/tech-transfer/termination-types, …/introduction-to-user-frames.
+[S8] ABB RAPID reference: zonedata (`fine`, `z10`), speeddata, tooldata, wobjdata (ABB 3HAC 050917).
+[S9] RoboDK documentation, reference frames and tools: robodk.com/doc/en/Basic-Guide.html.
+[S10] DELMIA Robotics: 3ds.com/products/delmia/industrial-engineering/robotics; Process & Resource Editor (PPR) datasheet: 3ds.com/fileadmin/PRODUCTS-SERVICES/DELMIA/PDF/DM-12871-Process-and-Resource-Editor-Datasheet_c03_01.pdf.
+[S11] ABB RobotStudio: new.abb.com/products/robotics/software-and-digital/robotstudio.
+[S12] FANUC ROBOGUIDE: fanucamerica.com/products/robots/robot-simulation-software-FANUC-ROBOGUIDE.
+[S13] Siemens Process Simulate: plm.sw.siemens.com/en-US/tecnomatix/products/process-simulate-software/.
+[S14] RoboDK offline programming and simulation: robodk.com/offline-programming.
+[S15] ISO 6983-1:2009 *Automation systems and integration — Numerical control of machines — Program format and definitions of address words*: iso.org/standard/34608.html.
+[S16] python-fcl 0.7 (FCL 0.7 bindings): pypi.org/project/python-fcl; FCL mesh distance traversal: docs.ros.org/en/api/fcl/html.
+
+The OEM pendant manuals are paywalled or login-gated; the concepts used (frames, FINE/CNT, override) are the common
+ones the public pages above describe.
+
+## 3. Architecture
+
+```mermaid
+flowchart LR
+  subgraph clients[Clients]
+    UI[SW-UI desktop app / web] --- SCR[scripts]
+  end
+  subgraph orc[SW-ORC engine on the cell PC]
+    API[api.py REST + WS, auth, control lock]
+    ENG[engine.py PackML unit, runs, dry run]
+    SCH[recipes_lib.py recipes, scheduler] --> ENG
+    SEQ[sequences.py JSON / MSL / graph] --> ENG
+    ACT[actions.py action catalogue] --> ENG
+    ILK[interlocks.py read-back checks]
+    TWN[twin/ geometry, fcl validator, planner]
+    MOD[model.py wafers, tools, stations]
+    REC[record.py SQLite + PNG]
+    CLK[clock.py Real / Sim clock]
+    API --> ENG
+    ENG --> ILK & TWN & MOD & REC
+  end
+  subgraph dev[devices/ drivers]
+    IOB[iob.py JSON-lines]:::d
+    MCB[gcode.py MCB-A/B/C]:::d
+    ARM[arm.py ARM-INT API]:::d
+    TMB[tmb.py]:::d
+    CAM[camera.py]:::d
+  end
+  ENG --> dev
+  IOB -- USB-CDC or FW-IO sim stdin/stdout --> HW1[(ELC-IOB + FW-IO)]
+  MCB -- USB-CDC or McbSim --> HW2[(MCB-A/B/C + FW-MOT)]
+  ARM -- USB-CAN SDK or ArmSim --> HW3[(reBot B601-DM)]
+  classDef d fill:#dbeafe,stroke:#1f2937
+```
+
+### 3.1 Modules (`02-design/orc/mcore_orc/`)
+| Module | Responsibility | Req |
+|---|---|---|
+| `clock.py` | RealClock; SimClock virtual-time scheduler (actors, steppers, speed factor) | R34 |
+| `devices/iob.py`, `jsonlines.py` | IOB driver, ICD-06 §6.3 transport (stream and loopback), deferred replies, read-back, FW-IO simulator launcher | R01, R26 |
+| `devices/gcode.py` | ICD-06 §6.2 G-code client (ok/error/busy, `#T`, `!F`), MCB-A/B/C kinematic simulators | R01, R09 |
+| `devices/arm.py`, `kinematics.py` | ARM-INT driver API, speed classes, park/hold; kinematic simulator; port of the ARM-INT URDF model + ATC wedge | R01, R27 |
+| `devices/tmb.py`, `camera.py` | TMB JSON-lines driver + DUT simulator; camera frames and SW-VIS call simulator | R01 |
+| `model.py` | wafer, tool and station state; ICD-02 ID decoding | R03, R20 |
+| `interlocks.py` | 19 named checks, each with its source; read-back mandatory | R03, R08, R10–R14, R17, R22–R26 |
+| `actions.py`, `poses.py` | the action catalogue (plan + run), hand-off and tool-change paths | R02, R08–R24 |
+| `engine.py` | PackML unit, run walk, hold / abort / resume, dry run | R03, R04, R29, R31, R33 |
+| `recipes_lib.py`, `sequences.py`, `schemas/` | recipe schema and loader, scheduler, JSON / MSL / graph compilers, upload checks | R02, R10, R13, R35, R36 |
+| `twin/` | geometry from the CAD exports, python-fcl validator, RRT-Connect planner, STEP cache, stored transits | R27, R28 |
+| `record.py`, `timeline.py` | SQLite run record, HTML report, Gantt timeline | R05 |
+| `api.py`, `auth.py`, `cli.py` | REST + WS, login, roles, control lock, `mcore-orc` CLI | R06, R29–R32 |
+
+### 3.2 One code path, two clocks
+The engine and each station process wait only on `clock.sleep()`. `RealClock` sleeps wall time. `SimClock` keeps a
+heap of sleepers and a ticker task that advances virtual time **only when every registered actor (the run, each
+station process) is asleep**, in steps ≤ 0.5 s, stepping all simulators by the same dt; before every FW-IO `sim
+advance` it sends a `ping`, as the FW-IO host watchdog trips after 2 s of silence (FW-IO-R04). With speed 1 it paces
+to wall time; with speed ∞ a 75-minute TV-1 run takes about 2–3 minutes of wall time in CI. Station processes (coat,
+soft bake, cure, wet) run in the background so the arm works on another wafer meanwhile; the next pick from a busy
+station polls its process on the clock (never blocks on it, or virtual time would stop).
+
+## 4. State machines (R03, R33)
+* **Cell unit:** PackML, figure above (`img/packml_state_model.png`).
+* **Wafer, tool and station** (`img/cell_state_machines.png`):
+
+![Wafer, tool and station state machines](img/cell_state_machines.png)
+
+```mermaid
+stateDiagram-v2
+  [*] --> Loaded
+  Loaded --> Paddle: first pick (to WIO-PAL only, R13)
+  Loaded --> EmptySlot: touch check, S5 empty (R16)
+  Paddle --> WIO_PAL: place
+  WIO_PAL --> Paddle: pick with the measured offset
+  Paddle --> Seat: place at CTS / CUR / WET
+  Seat --> Paddle: pick after the station process
+  Paddle --> PRS: place (flat-critical only from WIO-PAL)
+  PRS --> Paddle
+  Paddle --> Done: place 3 mm short of the stops
+```
+
+Each transition is a step whose plan checks the model (one wafer per seat, through the paddle, routing), whose run
+checks the interlocks of §7 with read-back, and whose arm paths pass the twin (§8) before anything moves.
+
+## 5. Devices and simulators (R01)
+
+| Device | Link (ICD-06 §6.1) | Driver | Simulator | What the simulator models / does not |
+|---|---|---|---|---|
+| IOB (ELC-IOB + FW-IO) | USB-CDC JSON-lines | `IobDriver` on `StreamJsonTransport` | **the FW-IO host simulator** (PR #74: the firmware core + plant models + HB1–HB8 emulation), started as a subprocess; same transport on its stdin/stdout | everything in FW-IO design §3: lids, shutter, spindles, heater plant, WET latches and drains, dock Hall, changer, FFU, safety inputs, read-back incl. "unavailable". Not modelled: wafer presence on the paddle (S5) and tool ID voltages: supplied by SW-ORC's plant model (`SimSensors`, conflict C11) |
+| MCB-A fine stage | USB-CDC G-code | `GcodeClient` | `McbSim` X Y Z ±2/±2/±1.5 mm, M100/M101 | straight moves at F, M53/M50/M121/M122, `!F` on enable loss, soft-limit fault 30 |
+| MCB-B coarse X, Y, θ | USB-CDC G-code | `GcodeClient` | `McbSim` ±25 mm, θ ±180°, encoder scatter σ 1.5 µm | M122 raw read-back for R09, M124 θ attach |
+| MCB-C prealigner (WIO-PAL) | USB-CDC G-code | `GcodeClient` | `McbSim` A axis + `M130` scan result | `M130`/`M131` are this design's proposal for `align/run` (WIO-PAL Q9, design Q4) |
+| TMB | USB-CDC JSON-lines | `TmbDriver` | `TmbSim`: ICD-06 TMB tree, DUT netlist | composite tests return value + pass/fail against limits |
+| Arm (reBot B601-DM) | USB-CAN (vendor SDK) | `ArmDriver`: ICD-06 §6.5 / ARM-INT §7 API | `ArmSim`: joint-path integrator; ARM-INT URDF FK/IK | speed classes, `parked`, hold, stop; not dynamics (ARM-INT sim.py at build) |
+| Cameras ×3 | USB3 vendor SDK | `CameraSim` frames (PNG) | synthetic fiducial cross | SW-VIS calls answered by `VisionSim` with the SW-VIS noise figures |
+
+Devices are opened by serial number (`/dev/mcore/<role>`, ICD-06 §6.1) in 04-build; the real-cell factory
+`Cell.real()` is the one 04-build task left for the drivers (Q9).
+
+## 6. Recipes, sequences and the scheduler
+
+### 6.1 Recipes (R02)
+YAML, versioned (`name`, `version` semver, `status draft|frozen`, `signed_by` for PRC-RCP-R06), with an optional
+`start` list (once per run) and the per-wafer `flow`. Each step: `id`, `action`, `args`, `segment`, `pre`
+(interlock names checked before the step) and `post` (checked after). Validated against
+`schemas/recipe.schema.json` and then each step against its action's JSON Schema; errors carry the field path
+(`flow[3].args.station`). The SHA-256 of the YAML text goes into the run record. Shipped: `tv1.yaml` (plan 3.2 full
+flow, 37 steps per wafer) and `e2e-smoke.yaml` (WIO → PAL → CTS → CUR → PAL → PRS → WET → back).
+
+### 6.2 Scheduler and the one-hotplate rule (R10, R13)
+`schedule(recipe, slots)` expands the flow per wafer. With `pipeline.interleave`, wafer N+1's front segment (load,
+prealign, PRS fiducial scan, coat, soft bake, then park back in its own slot) runs after wafer N reaches the WET
+station; then wafer N's back half (inspect, dispense, place, **cure**) and wafer N+1's middle (scribe, WET), and so
+on. So the **soft bake of wafer N+1 always precedes the cure of wafer N**: the plate goes 115 → 150 °C (2.9 min)
+instead of cure → soft bake (11.4 min, CUR-HOT calcs T6). `check_one_hotplate()` proves it on every schedule; a
+test swaps the two and expects the refusal. Every wafer's first pick goes to WIO-PAL, and every flat-critical PRS
+visit comes straight from WIO-PAL (after the coat and bake: CTS → CUR → WIO-PAL → PRS, R12/R13). Hotplate set points
+are recipe temperature + the PRC-RCP-R07 offset (2.1 K soft bake, 2.6 K cure, model values until 05 calibrates
+them).
+
+![TV-1, two wafers: the soft bake of W02 runs before the cure of W01](img/gantt_tv1_2wafers.png)
+
+### 6.3 Sequences: JSON, MSL script, node graph (R35, R36)
+All three compile to one validated step list, which then goes through the dry run (§10.2):
+* **JSON** (`schemas/sequence.schema.json`).
+* **MSL** (MCore Sequence Language): one action per line, `key=value` arguments (numbers, booleans, identifiers,
+  quoted strings, flat lists), `repeat n { … }` with 1 ≤ n ≤ 100 and nesting ≤ 4, `#` comments, ≤ 10 000 compiled
+  steps. It is parsed by a ~70-line tokenizer: **no `eval`, no Python, no shell, no imports**; anything that is not
+  an action name or a key=value pair is a syntax error with the line number. Nothing uploaded is executed outside
+  this engine (R35).
+* **Node graph** (React Flow export, `schemas/graph.schema.json`): one `start` node, acyclic, one outgoing edge per
+  node in rev 1 (no branches), every node connected; `data.action`/`data.args` per node.
+* **Uploads**: allow-list `.json .msl .yaml .yml`, ≤ 1 MiB, UTF-8 text without NUL, then the schema.
+
+## 7. Interlocks, safety integration and read-back (R03, R08, R11–R14, R17, R22–R26)
+
+Every check reads its hardware in the same call as the step (no cached state), and a value of `"unavailable"`, a
+missing key or a device that does not answer is a refusal `ORC_READBACK`, never a pass (R26; the FW-IO simulator
+proves it with `readback_valid = false`, test `test_readback_unavailable_is_a_fault`). These checks come in addition
+to the hardware barriers; none of them is a barrier, and no API, mode or script can switch a barrier off.
+
+| Check | Reads | Refuses when | Source |
+|---|---|---|---|
+| `safety_ok` | `safety/inputs` | MAIN, ARM STOP, either e-stop off, or state ≠ ok | R25, ICD-09 §9.6 |
+| `readback_ok` | `hw/readback` | any HB bit unavailable; HB8 WD_OK false | R26, FW-IO §5 |
+| `arm_parked` | arm state | not within 0.5° of park or moving | ARM-INT-R06 |
+| `coater_slow` | `spin/0/state` | CTS > 1000 rpm during a PRS fine step | R12 |
+| `cur_lid_closed` | `heater/1/lid` | not `closed` during a WIO move | R14 |
+| `air_ok` | `ain/2/kpa` (S2) | < 400 kPa: arm stays out of CUR (threshold Q8) | R10 |
+| `carrier_ok` | `din/wio_carrier_seated`, `din/wio_bar_parked` | either false | R17 |
+| `cts_ready` | `spin/0/lid`, `spin/0/state.zero_hw` | lid not open or spindle not at zero (HB2) | R22 |
+| `wet_ready` | `wet/0/lid`, `wet/shutter`, `airflow`, `wet_permit` | lid/shutter not open, extraction not proven, Maintenance mode | R11, R22, R23 |
+| `wet_closed_for_dispense` | `wet/shutter` | shutter not closed | R11 |
+| `dock_empty` | `dock/state`, dock ID voltage | not EMPTY or an ID present | R08 |
+| `paddle_vacuum` | S5 (`ain/5/kpa`) | > −50 kPa after a pick | ICD-03 3.2 |
+| `cur_pick_cool` | `heater/1/state` | plate > 60 °C for a cured pick | CUR-HOT-R04 |
+| `cur_lid_open` | `heater/1/lid` | not open at a CUR hand-off | ICD-03 3.4 |
+| `not_maintenance`, `di_checked`, `flat_aligned` | mode, run flags, model | chemistry in development mode; no DI check this run; PRS fine step without a wafer straight from WIO-PAL | R23, R13 |
+
+**Sequences that the engine owns:**
+* **WET hand-off (R11; PM review round 1, Q11, F5, F7):** the shutter is open only while it must be. FW-IO keeps its
+  20 s auto-close.
+  1. The free transit to the WET entry pose is planned whole and split at the **shutter band** (x 285–304 grown by
+     10 mm, and the closed shutter's y/z extent + 10 mm; `config/twin.yaml shutter_band`): the arm stops at the last
+     sample where arm, fork and wafer are all outside it (**staging pose**); the stretch up to it is re-checked with the
+     shutter closed.
+  2. Only then: FFU high, shutter open (deferred until `shutter_open`), `wet_ready`.
+  3. The rest of the transit, the WET-BNC path (straight entry and exit through the opening at 100 mm/s, the
+     designed corridor and final speeds inside), and the exit along the transit toward park up to the first sample
+     after which arm, fork and wafer stay outside the band (**exit staging pose**); the exit leg is planned before the
+     shutter opens.
+  4. Shutter close at the exit staging pose, `shutter_closed` read back, FFU normal, then on to park.
+  5. The **window** (shutter-open command → closed read-back) is recorded per hand-off (`shutter_window_s`, event
+     `wet_window`). A **15 s guard**: before every in-band move (and before a retry such as a vacuum retry) the engine
+     checks elapsed + the planned time to finish; if that passes 15 s it retracts along the executed path to the
+     staging pose, closes the shutter and refuses the step (`ORC_WET_WINDOW`). An auto-close during a hand-off would
+     raise `ORC_SHUTTER_AUTOCLOSED` (never seen in simulation).
+  A pre-entry pose **on the entry line** at Z_s + 25 outside the band is not reachable: with the ARM-INT fork
+  allocation the IK along that line has one branch, and from ≈ 158 mm out link4 comes within 20 mm of the PRS-MFR
+  bridge column (contact from ≈ 168 mm; the band needs ≈ 174 mm); every pose 175–200 mm out at headings ±40° and
+  0–60 mm higher hits the PRS (twin). The staging pose on the planned transit meets the same rule (outside the band
+  with the shutter closed) off the line. Measured in simulation: 12.40 s (place) and 12.42 s (pick) for every WET hand-off of e2e-smoke and TV-1 with 1 and 2 wafers (max 12.42 s; planned in-band motion 11.3 s + 2 × 0.5 s shutter strokes): 0.4 s over the 12 s target, 2.6 s under the 15 s guard, 7.6 s inside the 20 s auto-close.
+* **Daily proof test (R11):** fan off 10 s, `airflow` and `wet_permit` must drop, fan on, 31 s for the hardware
+  on-delay; refused run start if it fails.
+* **Docking (R08, R19):** rack: latched descent, last 2 mm at 2 mm/s, OPEN only with PRESENT; dock: side slide-in
+  (Fz x −34, +X 34 at 4.5 mm, drop 4.5), OPEN only on SEATED (else 1 s, abort and lift), rails on only on SEATED, ID
+  check (ARM_E07), WP check after every docking, θ attach (`M124 S1`) only with the nozzle identified, LOCK + ID +
+  3° rock + 5 mm tilted lift + ≥ 30 mm vertical at pick-up; straight lifts are never planned.
+* **Door request (R25):** the engine holds, the arm parks (≤ 20 s), then drops the ARM OFF request; a guard unlock
+  is asked only with `arm_power` false (the IOB refuses otherwise, K5 NC contacts are the barrier). Wired in 04-build
+  with the ELC-PWR inputs (the simulator has them; Q9).
+
+## 8. Digital twin and motion validation (R27, R28)
+
+### 8.1 Geometry
+`twin/geometry.py` reads exactly what `tools/assemble_cell.py` reads: `00-program/units.yaml`,
+`00-program/layout/placements.yaml` (frames, positions, rotations, excludes, envelopes) and each unit's
+`02-design/cad/export/<UNIT>.glb` (glTF metres Y-up converted back to bench millimetres Z-up). Units that still map
+a STEP (the PRS units, pre-ADR-0018) come from `twin/data/step_cache.npz` (0.58 MB, 89 122 triangles at 0.3 mm,
+made by `calcs/twin_cache.py` with the shared renderer, with a hash of the STEP files: a stale cache is reported).
+Units without CAD are their envelope boxes. Part names are kept, so every result names the part. Moving station
+parts are articulations (`config/twin.yaml`): CTS lid +55 mm, WET lid +65 mm, CUR lid 85° about its −X hinge at
+deck z 156.9, WET-EXH shutter. Parked tools are drawn only where the cell model has them (fork on the flange → no
+ARM-WEE in the rack; dock EMPTY → no PRS-T1S).
+
+### 8.2 Moving bodies
+Arm links: convex hull of the ARM-INT collision points grown by the voxel radius (fast stage), refined by the union
+of circumscribed spheres at the ARM-INT points (the same point model ARM-INT and the station path checks used) when
+the hull is below its rule. Changer: Ø60 cylinder on the 5° wedge axis (ARM-ATC). Fork: ARM-INT neck/root points
+(r 4 mm, as the WET-BNC check), ICD-03 tines (x ±43…53, y −44…+28, 3 mm), the wafer as a circumscribed Ø100 prism
+with the SEMI flat at 47.29 mm.
+
+### 8.3 Rules and results
+Pair rules (ICD-03 §3.4 path rule, ARM-INT-R02, WET-BNC / CTS-SPN pair classes): arm and tool 20 mm to other
+stations, 10 mm to their own station, 30 mm to the enclosure inner faces, 10 mm to the deck, joint margin ≥ 10°,
+fork/wafer ≥ 3 mm to the station it serves, ≥ 10 mm to a raised overhead lid, 2 mm under the PRS dock bar (ICD-03
+3.2). Designed fits are excluded only where the unit designs exclude them (wafer and paddle on their seat parts; a
+tool in its cradle or dock). A distance below the rule is **amber**, a contact **red**; either refuses the move in
+every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1° per joint (ICD-03 path rule).
+
+### 8.4 Why python-fcl, and the benchmark (R28)
+* **BRepExtrema (OCP)** is exact on the B-rep and is what the merged unit checks used, but takes 7–306 ms per pair
+  (median 47 ms) and needs OpenCascade on the cell PC; a 500 mm path is ~125 samples × ~25 body pairs.
+* **trimesh** has no mesh-to-mesh distance (point-to-mesh only; its collision manager wraps python-fcl).
+* **python-fcl** (FCL 0.7: OBB-RSS BVH, GJK on triangle pairs) gives the exact distance between the tessellated
+  meshes in ~0.8 ms per pair. Conservative by construction: the reported value subtracts the tessellation deviation
+  of both bodies (the true surface lies within it), and moving bodies are built outside the geometry they stand for.
+
+`calcs/twin_benchmark.out.md` (17 pairs on the committed CTS-SPN, WET-BNC, CUR-HOT and WIO-CAS CAD, incl. the
+closed-lid gaps the CTS-SPN (2.0 mm) and WET-BNC (4.0 mm) checks published): **conservative in 17/17, max
+|d_fcl − d_BRep| 0.37 mm below 50 mm, ~60× faster.** Moving bodies (PM round 1): the twin's link6 hull and changer cylinder, built as
+solids from the same points, against the ARM-RCK slot-5 cradle STEP at the worst CTS and WET poses: BRepExtrema and
+fcl agree to 0.000 mm and show the F1 contact on exact geometry (3.5 mm³ common volume at the CTS pose). One full pose (6 links + tool + wafer vs the cell, near a station) takes
+10 ms on the development workstation and a 156 mm hand-off path (67 samples) 0.69 s, so a 500 mm path ≈ 2.2 s
+(R28: ≤ 50 ms and ≤ 5 s on the N100 class); the planner's yes/no test 1–5 ms.
+
+### 8.5 Free transits
+Hand-off and tool-change paths are the unit-designed ones (§7, `poses.py`). The moves *between* them were never
+planned by any unit. The engine first tries the direct joint move; if it fails the twin, it goes through the park
+pose (the cell's home position), each leg found by lift / retract / swing / extend candidates or, failing those, by a
+seeded RRT-Connect in joint space (up to five seeds) with the twin's rules + 0.5 mm as the validity test, then
+shortcut-smoothed and re-checked with the full whole-path check (the margin keeps a planned path from failing the full
+check on FCL's numerical tolerance). Planned legs are stored (`twin/data/transits.json`, keyed by the geometry hash) and
+re-checked on load, the software equivalent of taught via points; a changed placement or rule invalidates them.
+
+### 8.6 Findings from the twin (intakes filed)
+| # | Finding | Owner | Effect here |
+|---|---|---|---|
+| F1 | The ARM-RCK slot-5 fork cradle at (440, 580) lies under the wrist on the CTS and WET hand-off paths (link6 / changer in contact, red); ARM-RCK Q2b (fork cradle position) is open. **On exact geometry** (`calcs/twin_benchmark.out.md`, moving bodies): the twin's changer cylinder intersects the slot-5 cradle STEP at the worst CTS pose (BRepExtrema 0.000 mm, 3.5 mm³ common volume) and its link6 body touches it at the worst WET pose; fcl and BRepExtrema agree to 0.000 mm | ARM-RCK, ARM-INT | **Accepted by the PM as an ARM-RCK defect** (separate ARM-RCK task moves the cradle); default config refuses CTS and WET hand-offs; simulation runs with the named exclusion `rck-slot5-fork-cradle` (logged on every run) |
+| F2 | WIO-CAS pick: with the wafer on the paddle the 90 mm exit leaves the wafer under the carrier top plate (−0.8 mm); 125 mm clears it | WIO-CAS, ARM-WEE | SW-ORC exits 125 mm on picks (place keeps 90 mm) |
+| F3 | The ARM-INT fork-neck allocation passes 7.4 mm under the raised CTS lid (rule 10); CTS-SPN measured 12.0 mm with the ARM-WEE fork STEP | ARM-WEE / ARM-INT (fork model for the twin) | simulation allowance `cts-lid-arm-int-neck` (7.0 mm, lid only) until the twin carries the ARM-WEE fork geometry (Q5) |
+| F4 | The CTS hand-off needs a horizontal entry under the raised lid (140 mm at Z_s + A); a vertical descent to the approach point hits the lid | CTS-SPN, ARM-INT | entry/exit added to the CTS path |
+| F5 | At the end of the WET-BNC 143 mm exit the wafer edge is in the shutter plane (x 285–304): the shutter must not close until the arm has moved on; a straight extension of the exit cannot reach outside the band (link4 meets the PRS-MFR column) | WET-BNC, WET-EXH | the arm follows the exit transit until arm, fork and wafer are ≥ 10 mm outside the band, then the shutter closes (§7) |
+| F6 | PRS dock: with the 5° wedge, changer yaw −140° gives 14.7° joint margin along the side slide-in (ARM-ATC: ≥ 14.5°); other yaws fall below 10° | ARM-INT (teach) | dock pose uses yaw −140° |
+| F7 | WET shutter timing: FW-IO closes the shutter by itself 20 s after it opens, but the first sequence kept it open from before the transit to the WET entry until after the return to park: 30.7–34.2 s in the TV-1 simulation; the shutter would have closed onto the paddle | WET-BNC, WET-EXH, FW-IO, ARM-INT | **Resolved in the engine (PM round 1):** staging poses outside the band, shutter open only for the in-band part, 100 mm/s through the opening, 15 s guard with retract; window 12.40 s (place) and 12.42 s (pick) for every WET hand-off of e2e-smoke and TV-1 with 1 and 2 wafers (max 12.42 s; planned in-band motion 11.3 s + 2 × 0.5 s shutter strokes): 0.4 s over the 12 s target, 2.6 s under the 15 s guard, 7.6 s inside the 20 s auto-close (target 12 s, FW-IO 20 s unchanged) |
+| F8 | Generic pick paths ended at the approach point above the seat; the CUR lid then closes with the wafer under it. Every pick now leaves the station horizontally at Z_s + A before the station closes | ARM-INT (teach) | pick paths retreat out of the station |
+
+## 9. Recovery and the run record (R04, R05)
+
+### 9.1 Recovery
+* **Pause / resume:** PackML Hold → Held → Unhold. A refused or failed step holds the run with an alarm; Unhold
+  retries that step after the operator has fixed the cause.
+* **Abort to a safe state:** the arm stops (Cat 1 itself is hardware), station processes are cancelled, both
+  spindles get a controlled stop (`rpm_set 0`), the heater set point goes to 0, the WET shutter closes, the FFU goes
+  back to normal; each command that the IOB refuses is logged, nothing is forced. Aborting → Aborted, Clear →
+  Stopped.
+* **Resume from the last completed step:** after each step the run record stores the cell-model snapshot and
+  `last_done`; `resume_from_record()` (API `POST /runs/{id}/resume` when not Held) restores the model and continues at
+  `last_done + 1`.
+
+### 9.2 Run record (SYS-019)
+SQLite `runs.db` (tables `runs`, `steps`, `setpoints`, `measurements`, `images`, `events`, `devmode`) + PNG images
+under `data/runs/<run_id>/`. A run row carries the recipe name, version and SHA-256, mode, operator, simulated flag,
+lot diameter and slots; each step row its arguments, result, refusals and twin result; events include every PackML
+transition, alarm, station process (start/end) and safe-state action. `GET /runs/{id}/report` gives the HTML report
+(SW-UI renders its own, SW-UI-R02).
+
+## 10. Interface for SW-UI (ICD-06 §6.7 successor, R06, R29–R32)
+
+### 10.1 Transport and access (R32)
+* REST + WebSocket on the cell PC, `http://<cell>:8000/api/v1`, bound to all interfaces: Ethernet, Wi-Fi, and a
+  **direct USB-C cable as a network link**. An N100-class PC is a USB host only, so a host-to-host link needs either
+  USB4/Thunderbolt networking on both ends or a USB-C Ethernet adapter on the cell PC giving a dedicated wired link
+  with a fixed link-local address; recommendation in Q2.
+* Login `POST /auth/login` → bearer token (256-bit random, 12 h, revoked at logout); PBKDF2-SHA256 240 000 iterations
+  with a per-user salt (`users.yaml`, `mcore-orc add-user`); roles viewer < operator < engineer. WebSockets take the
+  token as `?token=`. TLS: Q2.
+* **Control lock:** one controlling session, viewers unlimited; take-over as R31 (10 s to refuse, ≥ 5 s disconnected
+  holder, engineer force), every event logged and broadcast on `/ws` (`type: control`).
+
+### 10.2 REST resources
+| Method | Path | Purpose | Role / lock |
+|---|---|---|---|
+| GET | `/health`, `/openapi.json` | liveness, the authoritative API description | none |
+| POST | `/auth/login`, `/auth/logout` | session | none / any |
+| GET, POST | `/control`, `/control/acquire {force}`, `/control/respond {allow}`, `/control/release` | control lock | operator |
+| GET | `/status` | `packml.state`, `packml.mode`, allowed commands, safety inputs, active run, alarms, twin warnings | viewer |
+| GET | `/stations`, `/stations/{id}` | station state, wafer and tool locations | viewer |
+| GET | `/schemas`, `/schemas/{name}` | published JSON Schemas (recipe, sequence, graph) | viewer |
+| GET | `/actions` | action catalogue with each action's JSON Schema and allowed modes | viewer |
+| GET, POST | `/recipes`, `/recipes/{name}?version=`, `POST /recipes` (upload) | versioned recipes | viewer / operator |
+| POST | `/sequences/compile {kind: json\|script\|graph, source}`, `/sequences/upload` | compile to a step list, errors with field paths | viewer |
+| POST | **`/plan`** `{steps}` or `{recipe, cassette_slots, wafer_d_mm}` | **dry run**: per step `status` ok/amber/red, `errors`, `checks`, `motions[]` with `violations[]` (pair, part, distance, rule, status) and `parts[]` to colour, `est_s`; nothing moves (R29) | viewer |
+| POST | `/runs` `{recipe, version, cassette_slots, wafer_d_mm}` (Production) or `{steps}` (Manual/Maintenance) | start; a free sequence must pass the dry run first | operator + lock |
+| GET | `/runs`, `/runs/{id}`, `/runs/{id}/report` | record, steps, HTML report | viewer |
+| POST | `/runs/{id}/pause`, `/resume`, `/abort`, `/command {Hold\|Unhold\|Abort\|Clear\|Reset\|Stop}` | PackML commands; resume = Unhold or resume from the record | operator + lock |
+| POST | `/mode {Production\|Manual\|Maintenance}` | unit mode; Maintenance only with the key switch (IOB) | operator + lock |
+| POST | `/manual/action {action, args}`, `/manual/jog` | one validated, interlocked action (Manual/Maintenance) | operator + lock |
+| GET, POST | `/alarms`, `/alarms/ack` | active and history | viewer / operator |
+| GET | `/cameras/{role}/frame` | latest PNG | viewer |
+| GET | **`/twin/scene`**, `/twin/assets/{UNIT}.glb` | the app's 3D scene: per unit the 4×4 placement, GLB URL (same files as assemble_cell), envelope, articulations, tool units, rules | viewer |
+| POST | `/sim/speed?speed=` | simulated cells only: clock speed factor | operator + lock |
+
+### 10.3 WebSockets
+* **`/ws/state?hz=30..60`** (R30): one JSON frame per tick, `{"type":"state","hz":..,"data":{t, seq,
+  packml:{state, mode}, arm:{joints_deg, tcp_mm, tool, parked, moving, speed_class, fault},
+  stages:{fine_mm, coarse_mm}, stations:{<id>.lid, <id>.lid_state, CUR-HOT.temp_c, CTS-SPN.rpm, WET-EXH.shutter,…},
+  wafers:{id: location}, tools:{name: location}, alarms:[…]}}`. The same frame for real and simulated runs; a slow
+  client drops frames. The test asserts > 25 Hz delivered with 60 Hz requested over 30 frames.
+* **`/ws`** events: `step` (start/done/refused with index, id, action, wafer, t0, t1), `process` (station, name,
+  wafer, t0, t1), `packml`, `alarm`, `control`, `wafer`, `tool`, `safe_state`.
+
+### 10.4 What the app needs that it gets here
+Guided mode = `POST /runs {recipe}` in Production and the step/packml events; advanced mode = Manual + `/plan` +
+`/runs {steps}` or `/manual/action`; highlighting = `/plan` `status` per step and `parts[]` per motion (red contact,
+amber below rule); 3D twin = `/twin/scene` + `/ws/state`; signal monitoring = events + `/stations`; simulation =
+the same endpoints on a simulated cell (`mcore-orc serve --sim`), clock speed from `/sim/speed`.
+
+## 11. Requirement trace
+
+| Req | How it is met | Evidence |
+|---|---|---|
+| SW-ORC-R01 | async drivers for IOB, MCB-A/B/C, TMB, arm, cameras; simulators for each; the IOB one is the FW-IO simulator | §5; `tests/test_devices.py`, `test_interlocks.py` |
+| SW-ORC-R02 | versioned YAML recipes with step, station, args, pre, post; schema + per-action schema | §6.1; `test_recipes.py` |
+| SW-ORC-R03 | PackML unit + wafer/tool/station machines; every step re-planned, twin-checked and interlocked before it runs | §4, §7; `test_engine.py`, `test_interlocks.py` |
+| SW-ORC-R04 | Hold/Unhold, Abort to a safe state, resume from the last completed step | §9.1; `test_engine.py` |
+| SW-ORC-R05 | SQLite + PNG run record with recipe hash, set points, measurements, images, events | §9.2; `test_e2e.py` |
+| SW-ORC-R06 | REST + WebSocket (FastAPI), OpenAPI at `/api/v1/openapi.json` | §10; `test_api.py` |
+| SW-ORC-R07 | ruff + pytest + coverage ≥ 80 % in `code-units`; e2e-smoke and the full TV-1 flow run in simulation in CI | §12; 49 tests pass, line coverage 92.0 % (CI gate 80 %), TV-1 and e2e-smoke complete in simulation |
+| SW-ORC-R08 | dock rules incl. side slide-in, OPEN on SEATED, 1 s NOT SEATED abort, rails, WP check, EMPTY + no ID for wafer hand-off | §7; `test_twin.py::test_dock_path_margin`, `test_e2e.py::test_tv1_full_run_one_wafer` |
+| SW-ORC-R09 | per tile: coarse move, `M122` read-back, (target − actual) added to every board-A XY of the tile | `actions.Scribe`; TV-1 e2e asserts offsets |
+| SW-ORC-R10 | soft bake N+1 before cure N (scheduler + check); air S2 check for CUR moves; set point = recipe + offset | §6.2, §7; `test_recipes.py` |
+| SW-ORC-R11 | WET hand-off: shutter open only between the staging poses outside the band, window 12.40 s (place) and 12.42 s (pick) for every WET hand-off of e2e-smoke and TV-1 with 1 and 2 wafers (max 12.42 s; planned in-band motion 11.3 s + 2 × 0.5 s shutter strokes): 0.4 s over the 12 s target, 2.6 s under the 15 s guard, 7.6 s inside the 20 s auto-close ≤ 20 s (15 s guard with retract, target 12 s), dispense interlock, daily proof test | §7; `test_interlocks.py::test_wet_ready_and_fan_proof`, `test_wet_window.py` (window, band, forced slow hand-off retracts before the auto-close), `test_e2e.py` |
+| SW-ORC-R12 | re-prealign after the bake (flow), no PRS fine step > 1000 rpm (`coater_slow`) | §6.2, §7; `test_interlocks.py` |
+| SW-ORC-R13 | first pick → WIO-PAL (plan refuses otherwise); flat-critical PRS steps need a wafer straight from WIO-PAL; `pick(offset)` | §6.2; `test_engine.py::test_dry_run…`, `test_recipes.py` |
+| SW-ORC-R14 | `cur_lid_closed` before every WIO move; the WIO prep closes the lid | §7; `test_interlocks.py` |
+| SW-ORC-R15 | `wafer_d_mm` required; `seat_shift` (+0.306 / −0.305 mm); \|R − R_lot\| > 0.1 holds | `actions.seat_shift`, `Prealign`; `test_recipes.py`, `test_api.py` |
+| SW-ORC-R16 | touch check at the first pick (S5), empty slot recorded; returns 3 mm short | `actions.handoff`, `poses.wafer_path` |
+| SW-ORC-R17 | `carrier_ok` | `test_interlocks.py` |
+| SW-ORC-R18 | local fiducial re-acquired after the last coarse move in dispense, place, probe | `actions._reacquire` |
+| SW-ORC-R19 | tool change sequence and side slide-in, rock mandatory | §7; `poses.tool_path`, `actions.DockTool/UndockTool` |
+| SW-ORC-R20 | 5 tools / 5 slots; ID decode; teach tool code 6 refused in Production | `model.py`, `actions.CoupleTool`; `test_model.py` |
+| SW-ORC-R21 | hand-off paths from placements `handoffs:` with WET A 25 / 143 mm, CTS A 20 / 68° / turned retreat, CUR 135° / 90 mm, WIO retreats | `poses.wafer_path`; `test_twin.py` |
+| SW-ORC-R22 | station preparation + `cts_ready`, `wet_ready`, `cur_lid_open`, `cur_pick_cool`, `dock_empty`, `arm_parked` | §7 |
+| SW-ORC-R23 | DI check before wet steps; drains/dispense refusals raise alarms; no WET in Maintenance | §7; `test_interlocks.py` |
+| SW-ORC-R24 | cure process with the clean step (lid open, purge, 2 min) and cool to ≤ 58 °C | `actions.Cure` |
+| SW-ORC-R25 | safety inputs in every step; hold on trip; door-request sequence (04-build wiring) | §7; `test_engine.py` (e-stop hold) |
+| SW-ORC-R26 | read-back mandatory, `"unavailable"` = `ORC_READBACK` | §7; `test_interlocks.py::test_readback_unavailable_is_a_fault` |
+| SW-ORC-R27 | twin from the same CAD exports + placements + ARM-INT model; pair rules; refusals in every mode | §8; `test_twin.py` |
+| SW-ORC-R28 | python-fcl benchmarked vs BRepExtrema: conservative, ≤ 0.37 mm, 60×; 10 ms per pose, ≈ 2.2 s per 500 mm path | §8.4; `calcs/twin_benchmark.out.md` |
+| SW-ORC-R29 | `POST /plan` per-step result with pairs, distances, parts | §10.2; `test_api.py`, `test_engine.py` |
+| SW-ORC-R30 | `/ws/state` 30–60 Hz | §10.3; `test_api.py` (rate asserted > 25 Hz at 60 requested) |
+| SW-ORC-R31 | PackML modes; control lock with take-over rules | §2.1, §10.1; `test_packml.py`, `test_api.py::test_control_lock_takeover` |
+| SW-ORC-R32 | REST + WS on all interfaces; login, roles, tokens, PBKDF2; no override of hardware | §10.1; `test_api.py` |
+| SW-ORC-R33 | PackML states, commands, modes; OPC UA names; deviations D1–D3 | §2 |
+| SW-ORC-R34 | SimClock + simulators; the same engine and record; streamed on the same WS | §3.2; `test_e2e.py` |
+| SW-ORC-R35 | published JSON Schemas; errors with field path; upload type/size/content checks | §6.3; `test_sequences.py`, `test_api.py` |
+| SW-ORC-R36 | JSON, MSL, node graph → one step list → dry run | §6.3; `test_sequences.py` |
+
+## 12. Test strategy and CI (R07)
+`02-design/orc` is a pyproject package with `tests/`, so the repo-level `code-units` workflow runs `ruff`, `pytest`
+and `--cov-fail-under=80` on every PR (as for FW-IO and SW-VIS). The FW-IO simulator is compiled from the firmware
+sources by its own `build_host()` on the CI runner (g++), exactly as the FW-IO tests do. Suites: unit
+(`test_packml`, `test_model`, `test_sequences`, `test_recipes`, `test_devices`), simulator integration
+(`test_interlocks`, `test_engine`), twin (`test_twin`), API (`test_api`, FastAPI TestClient incl. WebSockets), and
+end to end (`test_e2e`: e2e-smoke and the full TV-1 flow for one wafer on the simulators), and the WET shutter window
+(`test_wet_window`: window and band on a WET pick, and a forced slow hand-off that retracts before the 20 s auto-close).
+Result at this commit (local, Python 3.12): **49 passed, line coverage 92.0 %**, ruff clean, 5 min 40 s including
+the e2e-smoke and the full TV-1 runs (free-transit legs loaded from `twin/data/transits.json`; without it the planner
+re-plans them, ≈ 10–15 min once).
+
+## 13. Visuals
+* `img/packml_state_model.png`, `img/cell_state_machines.png`: state machines (§2.1, §4).
+* `img/wafer_sequence.png`: sequence of one wafer through the e2e-smoke flow.
+* `img/gantt_e2e_smoke.png`, `img/gantt_tv1_1wafer.png`, `img/gantt_tv1_2wafers.png`: timelines of the simulated
+  runs, drawn from their run records (`calcs/diagrams.py --runs`).
+
+![One wafer, sequence](img/wafer_sequence.png)
+
+![e2e-smoke timeline](img/gantt_e2e_smoke.png)
+
+![TV-1, one wafer](img/gantt_tv1_1wafer.png)
+
+## 14. Cost, fabrication, Carvera
+Code unit: **BOM $0 vs allocation $0** (`00-program/bom/cost-allocations.md`); no bom.csv, no made parts, no
+Carvera-milled parts. The USB-C link option of Q2 may add a ≈ $20 adapter to the cell PC (ELC-PWR / PGM-BOM).
+
+## 15. Intakes and changes asked of other units
+* PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)): ICD-06 §6.7 replaced by §10 of this
+  design (C9: `wafer_d_mm`); ICD-03 §3.4 WET A 25 and WIO retreats (C1, C2); ICD-02 §2.9 rule 6 rock mandatory and
+  side slide-in (C5, C6); ICD-01 §1.3 rack slots (C3); plan v1.2 row 48 code 6 (C4).
+* ARM-RCK / ARM-INT: F1 (slot-5 cradle in the CTS/WET paths), F6 (dock yaw).
+* WIO-CAS / ARM-WEE: F2; ARM-WEE: F3 (fork STEP for the twin); CTS-SPN: F4; WET-BNC / WET-EXH: F5.
+* PRS units (PRS-MFR, CXY, FST, CHK, OPT, DCK, T1S): write `cad/export/<UNIT>.glb` per ADR-0018 so the twin's STEP
+  cache can go (Q7).
+
+## 16. Questions and PM decisions
+
+| # | Question | Recommendation | PM decision 2026-12-15 (review round 1) |
+|---|---|---|---|
+| Q1 | Free transits between stations were never planned by a unit; the twin plans them through the park pose (RRT, stored and re-checked). Accept this, or ask ARM-INT to teach a fixed via-point set? | Accept for rev 1: the stored legs are reviewable data, re-checked on every load; ARM-INT teaches the end points in 04-build and the planner keeps the transits valid when a placement changes | Accepted: transits planned through park, stored as reviewable data and re-checked on load; ARM-INT teaches the end points in 04-build |
+| Q2 | USB-C link: an N100 PC is a USB host only. USB4/Thunderbolt networking needs it on both ends; else a USB-C Ethernet adapter (~$20) on the cell PC as a dedicated wired link. TLS on the LAN? | USB-C Ethernet adapter on the cell PC (works with any laptop), fixed link-local 169.254.42.1; TLS with a self-signed cell certificate pinned by the app in 04-build | Accepted: USB-C Ethernet adapter on the cell PC, fixed link-local address, program BOM line ~$20 (no order; PGM-BOM intake [MCORE-231](https://plane.raybello.com/voltpak/browse/MCORE-231/), the master BOM is generated); TLS with a pinned self-signed cell certificate in 04-build |
+| Q3 | Offer an OPC UA endpoint in rev 1? | No (§2.2); keep the OPC UA names so an `asyncua` gateway can follow without engine changes | Accepted: no OPC UA endpoint in rev 1; OPC UA names kept |
+| Q4 | MCB-C prealign call: WIO-PAL Q9 names `align/run`, `align/state` (JSON-style paths) on a G-code board | FW-MOT adds `M130` (scan, report `R DX DY FLAT`) / `M131` (state); SW-ORC already speaks it | Accepted: FW-MOT adds M130/M131 ([MCORE-230](https://plane.raybello.com/voltpak/browse/MCORE-230/)) |
+| Q5 | The twin's fork is the ARM-INT allocation (finding F3) | ARM-WEE exports the fork in the flange frame (`ARM-WEE_flange.glb`); the twin loads it and the `cts-lid-arm-int-neck` allowance is removed | Accepted: ARM-WEE exports the fork in the flange frame; `cts-lid-arm-int-neck` stays only until then and is logged on every run |
+| Q6 | Amber (below rule, no contact) refuses the move in every mode. Allow an engineer override in Maintenance? | No: an amber move is re-taught or the rule changed by ADR; Maintenance keeps the same refusals | Accepted: no override of amber or red in any mode; re-teach or change the rule by ADR |
+| Q7 | The PRS units have no GLB export yet; the twin uses a committed tessellation cache (0.58 MB) | PRS units write `cad/export/*.glb` at their next design change (ADR-0018); the cache stays until then, checked by hash | Accepted as recommended |
+| Q8 | S2 "air low" threshold for keeping the arm out of CUR (ICD-07 gives the 5 bar supply, no threshold) | 400 kPa (4.0 bar) until FRM-BAS/ICD-07 states the S2 switching point | Accepted: 400 kPa until ICD-07 states it |
+| Q9 | Real-cell device factory (`Cell.real()`: serial ports by udev role, vendor SDKs) and the SF-11 door-request wiring are 04-build work | Accept: they are the build-stage tasks, the drivers and checks are done | Accepted: `Cell.real()` and SF-11 wiring are 04-build tasks |
+| Q10 | units.yaml gives SW-ORC gate M4; the dispatch said M3 (C10) | Keep M4; the M3 interlock matrix (SAF-HAZ-R03) can already run on the simulator | Accepted: keep M4 |
+| Q11 | WET hand-off ≤ 20 s vs the FW-IO 20 s shutter auto-close (F7). With the shutter opened before the transit to the 143 mm entry point (the wafer is in the shutter band there) and closed after the return to park, the simulated hand-off takes ≈ 33 s even at 100 mm/s through the opening | (a) ARM-INT teaches a **pre-entry pose outside the shutter band** (wafer edge x ≥ 307) reached by a non-straight approach: the straight extension of the WET-BNC line beyond ≈ 158 mm swings link4 within 20 mm of the PRS-MFR column (twin); the shutter then opens only for the straight in/out (≈ 10 s); (b) 100 mm/s through the opening (`opening` speed class, implemented; clearance 6.2 mm, ARM-INT stop distance ≈ 4.5 mm at 100 mm/s, confirm in 05); (c) FW-IO auto-close 30 s as a backstop. Until then the engine detects an auto-close during a hand-off and raises `ORC_SHUTTER_AUTOCLOSED` | Changed by the PM: FW-IO stays at 20 s; staging poses outside the band, 100 mm/s through the opening, window timed from the open command to the closed read-back, target ≤ 12 s, 15 s guard with retract (implemented, §7) |
+
+## 17. Build stage plan (04-build, after 03-review)
+1. Move `orc/` to `04-build/src/`; `Cell.real()` with udev roles, pyserial-asyncio transports, the ARM-INT driver.
+2. Door request (SF-11), development-mode entry/exit logging from the IOB key/enable inputs.
+3. Twin: ARM-WEE fork geometry (Q5), PRS GLBs (Q7), taught poses from ARM-INT; re-plan and review the stored transits.
+4. Hardware-in-the-loop on the bench: IOB first (interlock matrix, SAF-HAZ-R03), then MCB-B (R09), then the arm.

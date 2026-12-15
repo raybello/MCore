@@ -1,0 +1,445 @@
+"""The cell: devices, cell model, twin, PackML unit and alarms in one object (SW-ORC-R01, R03, R27, R34).
+
+`Cell.simulated()` starts every device simulated on one SimClock; `Cell.real()` (04-build) opens the serial ports and
+the vendor SDKs. Everything above the drivers is the same object and the same code in both cases.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import logging
+import math
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+
+from . import kinematics as K
+from . import poses as P
+from .clock import Clock, SimClock
+from .devices.arm import ArmDriver, ArmSim
+from .devices.base import DeviceError
+from .devices.camera import CameraSim, VisionSim
+from .devices.gcode import GcodeClient, LoopbackLines, mcb_a_sim, mcb_b_sim, mcb_c_sim
+from .devices.iob import IobDriver, SimIob
+from .devices.jsonlines import LoopbackJsonTransport
+from .devices.tmb import TmbDriver, TmbSim
+from .model import CellModel
+from .packml import PackMLUnit
+from .twin.validator import CheckResult, Twin
+
+log = logging.getLogger("mcore_orc.transit")
+LIDS = {"CTS-SPN": "CTS-SPN.lid", "WET-BNC": "WET-BNC.lid", "CUR-HOT": "CUR-HOT.lid"}
+TRANSITS = Path(__file__).resolve().parent / "twin" / "data" / "transits.json"
+PLANNER_VERSION = "1"
+
+
+def geometry_hash() -> str:
+    """Stored transits are valid only for the geometry, the twin rules and the planner they were planned with."""
+    from . import paths
+    h = hashlib.sha256(PLANNER_VERSION.encode())
+    for p in (paths.placements(), Path(__file__).resolve().parent / "config" / "twin.yaml"):
+        h.update(p.read_bytes())
+    cache = Path(__file__).resolve().parent / "twin" / "data" / "step_cache.npz"
+    if cache.exists():
+        h.update(cache.read_bytes())
+    return h.hexdigest()[:16]
+
+
+@dataclass
+class Alarm:
+    t: float
+    code: str
+    message: str
+    source: str = ""
+    active: bool = True
+
+
+class SimSensors:
+    """Plant-side sensors the FW-IO simulator does not model (requirements C11): the paddle vacuum S5 and the tool ID
+    voltages follow the plant (where wafers and tools physically are); rack PRESENT inputs and the dock Hall state are
+    pushed into the FW-IO simulator so its own interlocks (ATC OPEN, tool rails) see them."""
+
+    def __init__(self, cell: Cell):
+        self.cell = cell
+        self.paddle_valve = False
+        self.empty_slots: set[int] = set()   # plant: cassette slots with no wafer (touch check, SW-ORC-R16)
+        self.true_d_mm: float = 100.0        # plant: real wafer diameter (lot feed-forward, SW-ORC-R15)
+
+    async def paddle_kpa(self) -> float:
+        on = self.paddle_valve and self.cell.model.wafer_at("PADDLE") is not None
+        return -70.0 if on else -5.0
+
+    def dock_id_v(self) -> float:
+        from .model import id_voltage
+        t = self.cell.model.dock_tool()
+        return id_voltage(t.code if t else None)
+
+    def atc_id_v(self) -> float:
+        from .model import id_voltage
+        t = self.cell.model.flange_tool()
+        return id_voltage(t.code if t else None)
+
+    async def sync_plant(self) -> None:
+        siob = self.cell.sims["iob"]
+        for slot, name in self.cell.model.rack_slots.items():
+            present = self.cell.model.tools[name].location == f"RCK:{slot}"
+            await siob.force(f"rck_present_{slot}", present)
+        await siob.param("dock_state", 1 if self.cell.model.dock_tool() else 0)
+        await self.cell.clock.sleep(0.05)  # one simulator tick: the IOB reads its inputs every 1 ms
+
+
+class RealSensors:  # pragma: no cover - cell hardware (04-build)
+    def __init__(self, cell: Cell):
+        self.cell = cell
+
+    async def paddle_kpa(self) -> float:
+        return float(await self.cell.iob.get("ain/5/kpa"))
+
+    def dock_id_v(self) -> float:
+        return self._dock_id_v
+
+    def atc_id_v(self) -> float:
+        return self._atc_id_v
+
+    async def sync_plant(self) -> None:
+        self._dock_id_v = (await self.cell.iob.get("dock/state"))["id_v"]
+        self._atc_id_v = (await self.cell.iob.get("atc/state"))["id_v"]
+
+
+@dataclass
+class Cell:
+    clock: Clock
+    iob: IobDriver
+    mcb_a: GcodeClient
+    mcb_b: GcodeClient
+    mcb_c: GcodeClient
+    tmb: TmbDriver
+    arm: ArmDriver
+    twin: Twin
+    model: CellModel = field(default_factory=CellModel.default)
+    packml: PackMLUnit = field(default_factory=PackMLUnit)
+    cameras: dict = field(default_factory=dict)
+    vision: VisionSim = field(default_factory=VisionSim)
+    alarms: list[Alarm] = field(default_factory=list)
+    run_flags: dict = field(default_factory=dict)
+    station_tasks: dict = field(default_factory=dict)
+    station_state: dict = field(default_factory=dict)
+    sims: dict = field(default_factory=dict)
+    _motion_cache: dict = field(default_factory=dict)
+    sensors: object = None
+    last_station: str = "RCK"
+    transit_store: dict = field(default_factory=dict)
+    process_log: list = field(default_factory=list)
+    alarm_listeners: list = field(default_factory=list)
+    transit_store_dirty: bool = False
+    events: list = field(default_factory=list)  # (t, kind, data) for the stream and the record
+
+    # ------------------------------------------------------------------ construction
+    @classmethod
+    async def simulated(cls, speed: float = math.inf, twin_exclusions: tuple[str, ...] = (),
+                        readback_valid: bool = True, twin: Twin | None = None) -> Cell:
+        clock = SimClock(speed=speed)
+        siob = SimIob(clock, readback_valid=readback_valid)
+        iob = await siob.start()
+        sims = {"iob": siob, "mcb-a": mcb_a_sim(), "mcb-b": mcb_b_sim(), "mcb-c": mcb_c_sim(), "tmb": TmbSim()}
+        for k in ("mcb-a", "mcb-b", "mcb-c"):
+            clock.add_stepper(sims[k].step)
+        arm = ArmDriver(ArmSim(tool="fork"), clock)
+        tw = twin or Twin(exclusions=twin_exclusions)
+        cell = cls(clock=clock, iob=iob,
+                   mcb_a=GcodeClient(LoopbackLines(sims["mcb-a"]), clock, "mcb-a"),
+                   mcb_b=GcodeClient(LoopbackLines(sims["mcb-b"]), clock, "mcb-b"),
+                   mcb_c=GcodeClient(LoopbackLines(sims["mcb-c"]), clock, "mcb-c"),
+                   tmb=TmbDriver(LoopbackJsonTransport(sims["tmb"], "tmb")), arm=arm, twin=tw, sims=sims,
+                   cameras={r: CameraSim(r) for r in ("cam-scope", "cam-up", "cam-spare")})
+        cell.sensors = SimSensors(cell)
+        cell.model.tools["fork"].location = "FLANGE"
+        cell.load_transits()
+        await cell.tmb.connect()
+        return cell
+
+    async def close(self) -> None:
+        for t in self.station_tasks.values():
+            t.cancel()
+        if "iob" in self.sims:
+            await self.sims["iob"].close()
+        if hasattr(self.clock, "close"):
+            await self.clock.close()
+
+    # ------------------------------------------------------------------ alarms and events
+    def alarm(self, code: str, message: str, source: str = "") -> Alarm:
+        a = Alarm(self.clock.now(), code, message, source)
+        self.alarms.append(a)
+        for fn in self.alarm_listeners:
+            fn(a)
+        self.event("alarm", {"code": code, "message": message, "source": source})
+        return a
+
+    def event(self, kind: str, data: dict) -> None:
+        self.events.append((self.clock.now(), kind, data))
+        if len(self.events) > 5000:
+            del self.events[:1000]
+
+    # ------------------------------------------------------------------ twin
+    def sync_twin(self, lids: dict[str, float] | None = None) -> None:
+        self.twin.sync_tools({n: t.location for n, t in self.model.tools.items()})
+        for st, key in LIDS.items():
+            self.twin.set_articulation(key, (lids or {}).get(st, self.station_state.get(f"{st}.lid", 0.0)))
+        sh = (lids or {}).get("WET-EXH.shutter", self.station_state.get("WET-EXH.shutter", 0.0))
+        self.twin.set_articulation("WET-EXH.shutter", sh)
+
+    def validate_plan(self, plan: P.PathPlan, lids: dict[str, float] | None = None, model: CellModel | None = None,
+                      tool: str | None = "auto", locs: dict | None = None) -> CheckResult:
+        """Validate a whole path plan on the twin (cached by plan, tools and lid state). `model` = the (shadow)
+        model whose tool locations apply, so a dry run checks each step in the state it will run in."""
+        if not plan.ok:
+            return CheckResult(False, "red", messages=[f"no path: {plan.error}"])
+        m = model or self.model
+        locs = dict(locs) if locs is not None else {n: t.location for n, t in m.tools.items()}
+        if tool == "auto":
+            tool = next((n for n, at in locs.items() if at == "FLANGE"), None)
+        qhash = hashlib.sha1(json.dumps([[round(v, 2) for v in q] for q in plan.all_q()]).encode()).hexdigest()
+        key = (plan.name, qhash, tool, tuple(sorted(locs.items())), tuple(sorted((lids or {}).items())),
+               tuple(self.twin.exclusions))
+        if key in self._motion_cache:
+            return self._motion_cache[key]
+        self.twin.sync_tools(locs)
+        for st, k in LIDS.items():
+            self.twin.set_articulation(k, (lids or {}).get(st, 0.0))
+        self.twin.set_articulation("WET-EXH.shutter", (lids or {}).get("WET-EXH.shutter", 0.0))
+        own = P.twin_station(plan.station)
+        worst = CheckResult(True, "ok")
+        rank = {"ok": 0, "amber": 1, "red": 2}
+        prev = None
+        for seg in plan.segments:
+            r = self.twin.check_path(seg.q, tool=tool, wafer=seg.wafer, own_station=own,
+                                     contact_ok="tool" if plan.tool == "none" else "seat", q_start=prev)
+            prev = seg.q[-1]
+            worst.violations += r.violations
+            worst.joint_margin_deg = min(worst.joint_margin_deg, r.joint_margin_deg)
+            if rank[r.status] > rank[worst.status]:
+                worst.status, worst.ok = r.status, False
+        worst.messages = [f"{plan.name}: {len(plan.segments)} segments"]
+        self._motion_cache[key] = worst
+        return worst
+
+    def flange_tool_name(self) -> str | None:
+        t = self.model.flange_tool()
+        return t.name if t else None
+
+    TRANSIT_Z_DECK = (330.0, 300.0, 360.0, 270.0)  # transit heights tried, deck mm (above the rack and the lids)
+
+    def _transit_candidates(self, q_from, q_to, tool):
+        """Candidate joint paths, in order: the direct PTP; lift, retract toward the arm axis, swing, extend, lower
+        (straight TCP lines sampled every 4 mm with continuous IK, PTP for the swing); the same through park."""
+        yield [q_to]
+        tm = K.tool_model(tool)
+        pa, Ra = K.tcp(K.rad(q_from), tm)
+        pb, Rb = K.tcp(K.rad(q_to), tm)
+        Ra, Rb = Ra @ K.tool_R(tm), Rb @ K.tool_R(tm)
+        base = np.array([K.MOUNT.x, K.MOUNT.y]) * 1000
+
+        def inward(p_mm, r_in):
+            v = p_mm[:2] - base
+            n = float(np.linalg.norm(v))
+            return p_mm[:2] if n <= r_in else base + v / n * r_in
+
+        for zt in self.TRANSIT_Z_DECK:
+            for r_in in (None, 230.0, 180.0, 280.0):
+                try:
+                    a_mm, b_mm = pa * 1000, pb * 1000
+                    za, zb = max(zt, a_mm[2]), max(zt, b_mm[2])
+                    a_up = np.array([a_mm[0], a_mm[1], za])
+                    b_up = np.array([b_mm[0], b_mm[1], zb])
+                    path = P._line(a_mm, a_up, Ra, tm, q_from)[1:]
+                    qa = path[-1] if path else q_from
+                    if r_in is not None:
+                        a_in = np.array([*inward(a_mm, r_in), za])
+                        seg = P._line(a_up, a_in, Ra, tm, qa)
+                        path += seg[1:]
+                        qa = seg[-1]
+                        b_in = np.array([*inward(b_mm, r_in), zb])
+                        q_bin = K.deg(K.ik(b_in / 1000, Rb, tm, K.rad(q_to))[0])
+                        out = P._line(b_in, b_up, Rb, tm, q_bin)
+                    else:
+                        out = [K.deg(K.ik(b_up / 1000, Rb, tm, K.rad(q_to))[0])]
+                    down = P._line(b_up, b_mm, Rb, tm, out[-1])
+                except P.PoseError:
+                    continue
+                yield path + out + down[1:]
+                yield path + [list(K.PARK_DEG)] + out + down[1:]
+
+    def plan_transit(self, q_from: list[float], q_to: list[float], tool: str | None, wafer: bool,
+                     locs: dict | None = None, own: tuple = (), lids: dict | None = None,
+                     from_station: str | None = None, to_station: str | None = None
+                     ) -> tuple[list[list[float]], CheckResult]:
+        """A free-space transit, validated on the twin (SW-ORC-R27): the direct joint move if it passes, else two
+        planned legs through the park pose (the cell's home position between stations), each leg found by the
+        lift / retract / swing candidates or by RRT-Connect, stored, and re-checked whole."""
+        locs = dict(locs) if locs is not None else {n: t.location for n, t in self.model.tools.items()}
+        key = ("transit", tuple(round(v, 1) for v in q_from), tuple(round(v, 1) for v in q_to), tool, wafer,
+               tuple(sorted(locs.items())), tuple(self.twin.exclusions), tuple(own), tuple(sorted((lids or {}).items())))
+        if key in self._motion_cache:
+            return self._motion_cache[key]
+        self._set_scene(locs, lids)
+        park = list(K.PARK_DEG)
+        direct = self.twin.check_path([q_from, q_to], tool=tool, wafer=wafer, own_station=own)
+        if direct.ok or np.allclose(q_from, q_to, atol=0.05):
+            best = ([q_to], direct)
+        else:
+            legs = []
+            fs = from_station or (own[0] if own else "RCK")
+            ts = to_station or (own[-1] if own else "RCK")
+            for a, b, st in ((q_from, park, fs), (park, q_to, ts)):
+                if np.allclose(a, b, atol=0.05):
+                    continue
+                legs.append(self._plan_leg(a, b, tool, wafer, locs, tuple(sorted({st, "RCK"})), lids))
+            path = [q for leg in legs for q in leg[0]]
+            whole = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own + ("RCK",))
+            best = (path, whole) if whole.ok or not direct.ok else ([q_to], direct)
+        self._motion_cache[key] = best
+        return best
+
+    def _set_scene(self, locs: dict, lids: dict | None) -> None:
+        self.twin.sync_tools(locs)
+        for st, k in LIDS.items():
+            self.twin.set_articulation(k, (lids or {}).get(st, 0.0))
+        self.twin.set_articulation("WET-EXH.shutter", (lids or {}).get("WET-EXH.shutter", 0.0))
+
+    def _plan_leg(self, q_from, q_to, tool, wafer, locs, own, lids):
+        rank = {"ok": 0, "amber": 1, "red": 2}
+        ctx = json.dumps([tool, wafer, sorted(locs.items()), sorted(self.twin.exclusions), sorted(own),
+                          sorted((lids or {}).items())])
+        best = None
+        for qa, qb, path in self.transit_store.get(ctx, []):  # planned earlier or offline; re-checked here
+            if max(abs(a - b) for a, b in zip(qa + qb, list(q_from) + list(q_to))) <= 0.5:
+                r = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own)
+                if r.ok:
+                    return path, r
+        for path in self._transit_candidates(q_from, q_to, tool):
+            r = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own)
+            if best is None or rank[r.status] < rank[best[1].status]:
+                best = (path, r)
+            if r.ok:
+                break
+        if not best[1].ok:
+            from .twin.planner import rrt_connect
+            seed = int(hashlib.sha256((ctx + str([round(v) for v in list(q_from) + list(q_to)])).encode())
+                       .hexdigest()[:6], 16)
+            t0 = __import__("time").time()
+            path = None
+            for k in range(5):  # RRT is randomised: up to five seeds before the leg is declared unplannable
+                path = rrt_connect(self.twin, q_from, q_to, tool, wafer, own, iters=8000, step=10.0, seed=seed + 7 * k)
+                if path is not None:
+                    break
+            log.info("leg %s -> %s tool=%s wafer=%s own=%s: %s in %.1f s", [round(v) for v in q_from],
+                     [round(v) for v in q_to], tool, wafer, own, "found" if path else "NOT FOUND",
+                     __import__("time").time() - t0)
+            if path is not None:
+                r = self.twin.check_path(path, tool=tool, wafer=wafer, own_station=own)
+                if r.ok:
+                    best = (path[1:], r)
+        if best[1].ok:
+            self.transit_store.setdefault(ctx, []).append(
+                ([round(v, 3) for v in q_from], [round(v, 3) for v in q_to], best[0]))
+            self.transit_store_dirty = True
+        return best
+
+    def load_transits(self) -> None:
+        if TRANSITS.exists():
+            d = json.loads(TRANSITS.read_text())
+            if d.get("geometry") == geometry_hash() and d.get("format") == 2:
+                for ctx, legs in d["legs"].items():
+                    self.transit_store.setdefault(ctx, []).extend(legs)
+
+    def save_transits(self) -> None:
+        TRANSITS.write_text(json.dumps({"format": 2, "geometry": geometry_hash(), "legs": self.transit_store},
+                                       sort_keys=True))
+        self.transit_store_dirty = False
+
+    async def execute_plan(self, plan: P.PathPlan, on_segment=None, lids: dict | None = None) -> None:
+        """Move along a validated plan: a free (PTP) move to the first point, then each Cartesian segment at its
+        speed class. `on_segment(i, seg)` runs before segment i (vacuum switching at the seat)."""
+        for i, seg in enumerate(plan.segments):
+            if on_segment:
+                await on_segment(i, seg)
+            if i == 0 and not seg.cartesian:  # free-space transit from wherever the arm is: validated first
+                tool = self.flange_tool_name()
+                own = tuple(sorted({P.twin_station(plan.station), self.last_station}))
+                via, chk = self.plan_transit(self.arm.state().q_deg, seg.q[0], tool,
+                                             self.model.wafer_at("PADDLE") is not None, own=own, lids=lids,
+                                             from_station=self.last_station,
+                                             to_station=P.twin_station(plan.station))
+                if not chk.ok:
+                    from .actions import StepError
+                    raise StepError("ORC_MOTION", f"transit to {plan.name}: twin check {chk.status}",
+                                    motion=chk.as_dict())
+                await self.arm.move_path(via, "free")
+                continue
+            await self.arm.move_path(seg.q, seg.speed)
+        self.last_station = P.twin_station(plan.station)
+
+    # ------------------------------------------------------------------ state snapshot (live stream)
+    def snapshot(self) -> dict:
+        st = self.arm.state()
+        a = self.sims.get("mcb-a")
+        b = self.sims.get("mcb-b")
+        return {
+            "t": round(self.clock.now(), 3),
+            "packml": {"state": self.packml.state.value, "mode": self.packml.mode.value},
+            "arm": {"joints_deg": st.q_deg, "tcp_mm": st.tcp_mm, "tool": st.tool, "parked": st.parked,
+                    "moving": st.moving, "speed_class": st.speed_class, "fault": st.fault},
+            "stages": {"fine_mm": dict(a.pos) if a else None, "coarse_mm": dict(b.pos) if b else None},
+            "stations": dict(self.station_state),
+            "wafers": {w.id: w.location for w in self.model.wafers.values()},
+            "tools": {n: t.location for n, t in self.model.tools.items()},
+            "alarms": [x.code for x in self.alarms if x.active],
+        }
+
+    async def refresh_station_state(self) -> None:
+        """Read lids, shutter, spindles, heater (one poll) into station_state, for the twin and the stream."""
+        try:
+            s = self.station_state
+            for st, path in (("CTS-SPN", "spin/0/lid"), ("WET-BNC", "wet/0/lid"), ("CUR-HOT", "heater/1/lid")):
+                v = await self.iob.get(path)
+                s[f"{st}.lid_state"] = v
+                s[f"{st}.lid"] = 1.0 if v == "open" else 0.0
+            sh = await self.iob.get("wet/shutter")
+            s["WET-EXH.shutter_state"] = sh
+            s["WET-EXH.shutter"] = 1.0 if sh == "open" else 0.0
+            h = await self.iob.get("heater/1/state")
+            s["CUR-HOT.temp_c"] = h.get("temp_c")
+            s["CUR-HOT.setpoint_c"] = h.get("setpoint_c")
+            for i, st in ((0, "CTS-SPN"), (1, "WET-BNC")):
+                s[f"{st}.rpm"] = (await self.iob.get(f"spin/{i}/state")).get("rpm")
+        except DeviceError as e:
+            self.alarm("ORC_READBACK", str(e), "station poll")
+
+    async def wait_station(self, station: str) -> None:
+        """Wait for a station process by polling on the clock (never block on it: virtual time must advance)."""
+        t = self.station_tasks.get(station)
+        if t is None:
+            return
+        while not t.done():
+            await self.clock.sleep(0.5)
+        self.station_tasks.pop(station, None)
+        t.result()  # re-raise a station failure in the engine
+
+    def start_process(self, station: str, coro, name: str = "") -> None:
+        w = self.model.wafer_at(station)
+        rec = {"station": station, "name": name or station, "wafer": w.id if w else None, "t0": self.clock.now()}
+
+        async def wrapped():
+            async with self.clock.actor():
+                out = await coro
+                rec["t1"] = self.clock.now()
+                self.process_log.append(rec)
+                self.event("process", rec)
+                return out
+        self.station_tasks[station] = asyncio.get_running_loop().create_task(wrapped())
+
+
+def park_deg() -> list[float]:
+    return list(K.PARK_DEG)

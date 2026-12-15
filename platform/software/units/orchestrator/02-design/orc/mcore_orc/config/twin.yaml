@@ -1,0 +1,76 @@
+# SW-ORC digital twin configuration (SW-ORC-R27). Geometry comes from 00-program/layout/placements.yaml and the
+# units' CAD exports; this file adds only what the CAD does not say: which units are stations (rule groups), which
+# parts move (lids, shutter), which parts a wafer or the paddle may touch at its own seat, and the pair rules.
+rules:                      # mm (ICD-03 §3.4 path rule, ARM-INT-R02, WET-BNC / CTS-SPN pair classes)
+  arm_other_station: 20.0
+  arm_own_station: 10.0
+  arm_walls: 30.0
+  arm_deck: 10.0            # assumption: deck plane (ARM-INT reports it; no rule number in ICD-03)
+  tool_other_station: 20.0
+  tool_own_station: 3.0     # fork/wafer to the station it serves (WET-BNC 3.1, ICD-03 3.4 "≥ 2"; the stricter)
+  tool_raised_lid: 10.0
+  joint_margin_deg: 10.0
+  amber_band: 0.0           # results between the rule and rule + band are amber (0 = amber only below the rule)
+walls:                      # FRM-ENC inner faces (ICD-10, plan v1.2 row 43), bench frame
+  x: [30.0, 970.0]
+  y: [30.0, 820.0]
+  roof_z: 980.0
+  deck_z: 186.18
+stations:                   # unit -> station (rule group). Units not listed are fixed structure of their own group.
+  WIO-CAS: WIO             # one station, one base plate (WIO-CAS design 3, ICD-01)
+  WIO-PAL: WIO
+  CTS-SPN: CTS-SPN
+  CUR-HOT: CUR-HOT
+  WET-BNC: WET-BNC
+  WET-EXH: WET-BNC          # the shutter opening is part of the WET hand-off (own station for that hand-off)
+  PRS-MFR: PRS
+  PRS-CXY: PRS
+  PRS-FST: PRS
+  PRS-CHK: PRS
+  PRS-OPT: PRS
+  PRS-DCK: PRS
+  PRS-T1S: PRS
+  ARM-RCK: RCK
+  PRS-T2P: RCK
+  PRS-T3D: RCK
+  PRS-T4N: RCK
+  ARM-WEE: RCK
+  FDR-TAP: FDR
+  FDR-TRY: FDR
+  FDR-UPC: FDR
+ignore: [FRM-BAS, FRM-ENC, ELC-PWR, ELC-IOB, ELC-MCB, ELC-TMB, ARM-INT, ARM-ATC]   # walls are planes; arm is moving
+seat_parts:                 # parts the wafer/paddle may touch at its own seat (designed fits, WET-BNC 3.1)
+  WIO: ["*PEEK buttons*", "*PEEK stop pins*", "*M01 shelf*", "*M01 chuck*"]   # stops: a lifted wafer clears them by 1.0 (WIO-CAS 4.1)
+  CTS-SPN: ["*M05 vacuum chuck*"]
+  WET-BNC: ["*W05 vacuum chuck*"]
+  CUR-HOT: ["*proximity pin*", "*M02 hotplate*", "*edge guide*"]   # tine channels; edge guides locate the wafer edge (CUR-HOT design 3, 8)
+  PRS: ["*CHK*", "WAFER*", "*wafer*"]
+pair_rules:                 # overrides of `rules` for one (moving body, unit) pair
+  - {body: "tool-fork", unit: PRS-DCK, rule: 2.0, source: "ICD-03 3.2: paddle neck <= H_w + 20.7, 2 mm under the dock bar (PRS-DCK R09)"}
+  - {body: "fork-tines", unit: PRS-DCK, rule: 2.0, source: "ICD-03 3.2"}
+  - {body: "wafer", unit: PRS-DCK, rule: 2.0, source: "ICD-03 3.2"}
+  - {body: "fork-neck", unit: PRS-DCK, rule: 2.0, source: "ICD-03 3.2"}
+  - {body: "tool-docking", unit: PRS-DCK, rule: -1000000000.0, source: "the twin's docking tool is the ARM-INT cylinder allocation, not the tool; the side slide-in is verified with the real STEPs by PRS-DCK (0 interferences, dock >= 2.07 mm; MCORE-202)"}
+tool_units:                 # parked tools drawn only while the cell model has them there (SW-ORC-R20)
+  fork: {unit: ARM-WEE, at: "RCK:5"}
+  scribe: {unit: PRS-T1S, at: "DOCK"}
+  probe: {unit: PRS-T2P, at: "RCK:2"}
+  dispense: {unit: PRS-T3D, at: "RCK:3"}
+  nozzle: {unit: PRS-T4N, at: "RCK:4"}
+articulations:              # moving station parts; value 0 = as exported (closed), 1 = fully open
+  CTS-SPN.lid: {unit: CTS-SPN, parts: ["*M07 lid*", "*M08 lid arm*", "*C15 *", "*C02b*"], translate: [0, 0, 55], overhead: true}  # CTS-SPN design: lid raises 55 mm over the path
+  WET-BNC.lid: {unit: WET-BNC, parts: ["*W07 lid*", "*R-M08*", "*W08 *", "*C31 *", "*C30 *", "*C02b*"], translate: [0, 0, 65], overhead: true}  # WET-BNC Q6: 65 mm stroke
+  CUR-HOT.lid: {unit: CUR-HOT, parts: ["*S05 lid pan*", "*C09 purge*"], rotate_y_deg: -85, hinge_z: 343.08}  # 85° about the -X edge, hinge at deck z 156.9 (CUR-HOT design 4), bench 343.08
+  WET-EXH.shutter: {unit: WET-EXH, parts: ["*shutter*"], translate: [0, 0, 90]}   # WET-EXH arm shutter (stroke: UNVERIFIED)
+shutter_band:               # PM review round 1 (Q11): no arm, fork or wafer within x 285-304 + 10 mm while the shutter is
+  x: [285.0, 304.0]         # closed or closing (WET-EXH design: shutter mechanism x 285-304); y and z span the closed
+  clearance: 10.0           # shutter part + 10 mm
+provisional_exclusions:     # applied only when the engine is started with twin_exclusions=[name] (simulation runs);
+                            # the default (real cell) config refuses these moves until the owning unit resolves them
+  rck-slot5-fork-cradle:
+    unit: ARM-RCK
+    parts: ["* s5*"]
+    reason: "ARM-RCK design Q2b (fork cradle position) open; the slot-5 cradle at (440, 580) lies under the wrist on the CTS and WET hand-off paths (SW-ORC finding F1)"
+  cts-lid-arm-int-neck:
+    pair_rule: {body: fork-neck, unit: "CTS-SPN|CTS-SPN.lid", rule: 7.0}
+    reason: "the ARM-INT fork-neck allocation passes 7.4 mm under the raised CTS lid (rule 10); CTS-SPN design 3 measured 12.0 mm with the ARM-WEE fork STEP. Until the twin carries the ARM-WEE fork geometry (design Q5) the simulation accepts 7.0 mm here (SW-ORC finding F3)"

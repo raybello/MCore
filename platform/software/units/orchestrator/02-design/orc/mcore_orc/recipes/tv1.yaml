@@ -1,0 +1,52 @@
+# TV-1 functional test vehicle, full process flow (plan.md 3.2; PRC-TVY-R02). Values are the unit designs' defaults
+# until PRC-RCP (MCORE-58) freezes the process recipes (PRC-RCP-R06); status draft.
+name: tv1
+version: 0.1.0
+title: TV-1 full flow (coat, scribe, etch, dispense, place, cure, probe)
+status: draft
+signed_by: null
+sources:
+  - "plan.md 3.2 process flow; CTS-SPN design 4.2; CUR-HOT design 4.2; WET-BNC design 4.3"
+  - "SW-ORC-R10 one hotplate, R12/R13 re-prealign routing, R18 local fiducial re-acquire"
+pipeline: {interleave: true, park_slot: true}
+start:
+  - {id: fan_proof, action: fan_proof_test}
+  - {id: di_check, action: di_check}
+flow:
+  - {id: load, segment: front, action: transfer, args: {from: WIO-CAS, slot: "{slot}", to: WIO-PAL}}
+  - {id: align1, segment: front, action: prealign}
+  - {id: to_prs1, segment: front, action: transfer, args: {from: WIO-PAL, to: PRS-CHK}}
+  - {id: scan, segment: front, action: prs_scan}
+  - {id: to_cts, segment: front, action: transfer, args: {from: PRS-CHK, to: CTS-SPN}}
+  - {id: coat, segment: front, action: coat, args: {spin_rpm: 4640, spin_s: 30}}
+  - {id: plate_sb, segment: front, action: hotplate, args: {process: soft_bake}}
+  - {id: to_cur_sb, segment: front, action: transfer, args: {from: CTS-SPN, to: CUR-HOT}}
+  - {id: soft_bake, segment: front, action: soft_bake, args: {time_s: 75}}
+  - {id: to_pal2, segment: mid, action: transfer, args: {from: "@current", to: WIO-PAL}}
+  - {id: align2, segment: mid, action: prealign}
+  - {id: to_prs2, segment: mid, action: transfer, args: {from: WIO-PAL, to: PRS-CHK}}
+  - {id: dock_scribe, segment: mid, action: dock_tool, args: {tool: scribe}}
+  - {id: scribe, segment: mid, action: scribe, args: {tiles: 16, force_mn: 20}}
+  - {id: undock_scribe, segment: mid, action: undock_tool}
+  - {id: to_wet, segment: mid, action: transfer, args: {from: PRS-CHK, to: WET-BNC}}
+  - {id: wet, segment: mid, action: wet_process, args: {etch_s: 60}}
+  - {id: to_pal3, segment: back1, action: transfer, args: {from: WET-BNC, to: WIO-PAL}}
+  - {id: align3, segment: back1, action: prealign}
+  - {id: to_prs3, segment: back1, action: transfer, args: {from: WIO-PAL, to: PRS-CHK}}
+  - {id: inspect, segment: back1, action: inspect, args: {sites: 5}}
+  - {id: dock_disp, segment: back1, action: dock_tool, args: {tool: dispense}}
+  - {id: dispense, segment: back1, action: dispense, args: {dots: 20}}
+  - {id: undock_disp, segment: back1, action: undock_tool}
+  - {id: dock_noz, segment: back1, action: dock_tool, args: {tool: nozzle}}
+  - {id: place, segment: back1, action: place_parts, args: {parts: 8}}
+  - {id: undock_noz, segment: back1, action: undock_tool}
+  - {id: plate_cure, segment: back1, action: hotplate, args: {process: cure}}
+  - {id: to_cur_cure, segment: back1, action: transfer, args: {from: PRS-CHK, to: CUR-HOT}}
+  - {id: cure, segment: back1, action: cure, args: {time_s: 600}}
+  - {id: to_pal4, segment: back2, action: transfer, args: {from: CUR-HOT, to: WIO-PAL}}
+  - {id: align4, segment: back2, action: prealign}
+  - {id: to_prs4, segment: back2, action: transfer, args: {from: WIO-PAL, to: PRS-CHK}}
+  - {id: dock_probe, segment: back2, action: dock_tool, args: {tool: probe}}
+  - {id: probe, segment: back2, action: probe_test, args: {tests: 16}}
+  - {id: undock_probe, segment: back2, action: undock_tool}
+  - {id: unload, segment: back2, action: transfer, args: {from: PRS-CHK, to: WIO-CAS}}

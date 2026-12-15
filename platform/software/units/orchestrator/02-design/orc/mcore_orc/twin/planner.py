@@ -1,0 +1,94 @@
+"""Free-space transit planner (SW-ORC-R27): RRT-Connect in joint space with the twin's pair rules as the validity
+test, then shortcut smoothing. Used only when the direct joint move and the simple via moves fail; the result is
+always re-checked with the full whole-path check before the arm moves. Deterministic (seeded) so a dry run and the
+run that follows plan the same path. This is the "automatic path" of the offline-programming tools (design.md §2).
+"""
+from __future__ import annotations
+
+import random
+
+import numpy as np
+
+from .. import kinematics as K
+
+MARGIN = 10.0  # deg, the ICD-03 joint-margin rule
+LO = K.Q_LO / K.D2R + MARGIN
+HI = K.Q_HI / K.D2R - MARGIN
+
+
+def _edge_ok(twin, a, b, tool, wafer, own=None) -> bool:
+    """Same sampling as the full whole-path check (TCP ≤ 4 mm and ≤ 1° per sample), so a planned edge never
+    fails the final check between samples."""
+    from .validator import sample_path
+    for q in sample_path([list(a), list(b)], tool)[1:]:
+        if not twin.pose_ok(q, tool, wafer, own):
+            return False
+    return True
+
+
+def rrt_connect(twin, q_start, q_goal, tool, wafer, own=None, iters: int = 1500, step: float = 12.0, seed: int = 7):
+    rng = random.Random(seed)
+    a0, b0 = np.array(q_start, float), np.array(q_goal, float)
+    A, B = [a0], [b0]
+    pa, pb = [-1], [-1]
+
+    def extend(T, P, q):
+        d = [float(np.linalg.norm(x - q)) for x in T]
+        i = int(np.argmin(d))
+        near = T[i]
+        v = q - near
+        dist = float(np.linalg.norm(v))
+        new = q if dist <= step else near + v * (step / dist)
+        if _edge_ok(twin, near, new, tool, wafer, own):
+            T.append(new)
+            P.append(i)
+            return len(T) - 1, dist <= step
+        return None, False
+
+    box_lo = np.maximum(np.minimum(a0, b0) - 60.0, LO)
+    box_hi = np.minimum(np.maximum(a0, b0) + 60.0, HI)
+    for k in range(iters):
+        u = rng.random()
+        if u < 0.1:
+            q = b0 if k % 2 == 0 else a0
+        elif u < 0.7:  # most samples in the joint box around start and goal (+-60 deg)
+            q = np.array([rng.uniform(lo, hi) for lo, hi in zip(box_lo, box_hi)])
+        else:
+            q = np.array([rng.uniform(lo, hi) for lo, hi in zip(LO, HI)])
+        ia, _ = extend(A, pa, q)
+        if ia is None:
+            A, B, pa, pb = B, A, pb, pa
+            continue
+        target = A[ia]
+        while True:
+            ib, reached = extend(B, pb, target)
+            if ib is None:
+                break
+            if reached:
+                pathA, i = [], ia
+                while i != -1:
+                    pathA.append(A[i])
+                    i = pa[i]
+                pathB, i = [], ib
+                while i != -1:
+                    pathB.append(B[i])
+                    i = pb[i]
+                path = pathA[::-1] + pathB
+                if not np.allclose(path[0], a0):
+                    path = path[::-1]
+                return _shortcut(twin, path, tool, wafer, rng, own)
+        A, B, pa, pb = B, A, pb, pa
+    return None
+
+
+def _shortcut(twin, path, tool, wafer, rng, own=None, rounds: int = 60):
+    path = list(path)
+    for _ in range(rounds):
+        if len(path) <= 2:
+            break
+        i, j = sorted(rng.sample(range(len(path)), 2))
+        if j - i < 2:
+            continue
+        if _edge_ok(twin, path[i], path[j], tool, wafer, own):
+            path = path[: i + 1] + path[j:]
+    return [[round(float(v), 3) for v in q] for q in path]
