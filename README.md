@@ -3,9 +3,9 @@
 <!-- cell-render:start (updated by .github/workflows/cell-render.yml; do not edit by hand) -->
 ![MCore full cell, rendered from the unit CAD](docs/img/mcore-cell.png)
 
-*Full cell, auto-rendered from CAD on 2026-12-14 (53a2840).* Solid parts come from each unit's CAD; translucent
+*Full cell, auto-rendered from CAD on 2026-12-14 (d81f175).* Solid parts come from each unit's CAD; translucent
 blue boxes are envelopes of units without CAD yet. Download the latest
-[cell.glb / cell.step (CI artifacts)](https://github.com/raybello/MCore/actions/runs/49436928264#artifacts) for Blender or SolidCraft
+[cell.glb / cell.step (CI artifacts)](https://github.com/raybello/MCore/actions/runs/49453691268#artifacts) for Blender or SolidCraft
 ([all runs](https://github.com/raybello/MCore/actions/workflows/cell-render.yml?query=branch%3Amain+is%3Asuccess)).
 <!-- cell-render:end -->
 
