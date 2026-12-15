@@ -3,7 +3,11 @@ name: Wafer end effector (fork paddle)
 plane: MCORE-34
 kind: hardware
 gate: M3
-stage: requirements
+stage: build
 owner: null
-depends_on: []
-fab_routes: []
+depends_on:
+- ARM-ATC
+- ARM-INT
+fab_routes:
+- mill-carvera
+- cots

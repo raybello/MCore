@@ -192,9 +192,10 @@ NOT_DESIGNED = {
                         "PSENcode ~EUR 165 = $173; 2x2 ft H13 FFU $630 (Terra 6601-22-H, eBay LISTING); 2 sheets "
                         "6 mm twin-wall PC 4x8 ft $59.08 (eplastics.com LISTING) $118; 4 mm solid PC doors $80; "
                         "14 m 2020 (A9) at ASSUMPTION $20/m $280; sensors, amber LED, film, hinges $105"),
-    "ELC-IOB": (120.0, "RP2350 + 3 x MAX31865 + 16 valve drivers + 16 isolated inputs, JLC PCBA; ELC-MCB B-PCB "
+    "ELC-IOB": (138.0, "RP2350 + 3 x MAX31865 + 16 valve drivers + 16 isolated inputs, JLC PCBA; ELC-MCB B-PCB "
                        "$2 + B-PCBA $40 per board as the base, ASSUMPTION; rollup.py had $200-500 for IOB + TMB "
-                       "x 2 builds"),
+                       "x 2 builds; + $18 paddle vacuum sensor S5 and its 0.3 mm restrictor moved from ARM-WEE "
+                       "(PM decision on ARM-WEE Q8, PR #61, MCORE-34)"),
     "ELC-TMB": (200.0, "16 x 4 reed matrix (64 relays, ASSUMPTION ~$2 each), 24-bit ADC, SMU stage, JLC PCBA "
                        "(ASSUMPTION)"),
 }
@@ -217,6 +218,13 @@ COMMITTED_LL = {
 }
 # Master-BOM lines that belong to a unit but are missing from its bom.csv (per-cell qty)
 EXTRA_LL: dict = {}
+
+# Unit overruns against the allocation accepted at design review and carried into the MV cost-down study
+OVERRUNS = [
+    ("ARM-WEE", 45.0, 79.0,
+     "PM decision on Q8 under owner delegation (PR #61, MCORE-183): S5 + restrictor ($18) moved to ELC-IOB; ESD PEEK "
+     "pads kept (R12); levers for the study: 6061 from PRS/ATC offcuts (-$28), stock quotes instead of allowances"),
+]
 
 # Top cost-down candidates (MV study). Savings are estimates for the study to confirm, not decisions.
 CANDIDATES = [
@@ -328,7 +336,7 @@ def model() -> dict:
                     continue
                 if p is None:
                     if ln["fab_route"] == "print-ad5m" or pid in covered or (
-                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC")):
+                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE")):
                         unpriced.append(pid)
                         continue
                     issues.append(f"{u['id']} {pid}: unpriced and no allocation")
@@ -413,7 +421,7 @@ def main() -> None:
         for ids, usd, basis in items:
             print(f"| {uid} | {', '.join(ids)} | {usd:,.2f} | {basis} |")
     print("\nPrinted parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled parts are covered by "
-          "their own stock lines (CTS-STK, CUR-STK, ATC-STK). Spares inside unpriced lines are inside the allocations (small).")
+          "their own stock lines (CTS-STK, CUR-STK, ATC-STK, WEE-STK). Spares inside unpriced lines are inside the allocations (small).")
 
     print("\n## Lines not costed here\n")
     print("| Unit | Line | Reason |")
@@ -462,6 +470,12 @@ def main() -> None:
         tot_sav += sav
         print(f"| {i} | {uid} | {money(byid[uid]['total'])} | {money(sav)} | {lever} |")
     print(f"| | **Total** | | **{money(tot_sav)}** | leaves **${money(gap - tot_sav)}** of the gap open |")
+
+    print("\n## Unit overruns carried into the MV study (accepted at design review)\n")
+    print("| Unit | Allocation $ | Design BOM $ | Over $ | Decision and levers |")
+    print("|---|---|---|---|---|")
+    for uid, alloc, bom, note in OVERRUNS:
+        print(f"| {uid} | {money(alloc)} | {money(byid[uid]['total'])} | {money(byid[uid]['total'] - alloc)} | {note} |")
 
 
 if __name__ == "__main__":
