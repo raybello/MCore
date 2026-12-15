@@ -41,7 +41,7 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | ARM-INT (build) | ARM-INT-P02 Riser bottom locating plate 100 x 100 x 3.175, 4 | 1 | sendcutsend | 6061 | 100 x 100 x 3.175 | TBD / 5 d | yes | yes | **C** | As ARM-INT-P01. |
 | ARM-INT (build) | ARM-INT-P03 Cable clip for the changer bundle (Ø16) on the a | 8 | print-ad5m | PETG | 30 x 20 x 21.5 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | ARM-INT (build) | ARM-INT-P04 Park rest: post on the riser with a vee cradle u | 1 | print-ad5m | PETG | 53.2 x 50 x 74 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
-| ARM-INT (build) | ARM-INT-P05 Teach pin tool rev B: ATC-TP plate features + Ø1 | 1 | jlcpcb | 6061-T6 | 56 x 56 x 34.3 | $45.40 / 15 d | yes | yes | **C** | Owner decision 2026-12-15 (PM item 25, ORD-018): moved from mill-carvera to JLCPCB CNC by the unit's 04-build/bom-changes.csv so the M3 batch fits the Carvera (section C, split B). |
+| ARM-INT (build) | ARM-INT-P05 Teach pin tool rev B: ATC-TP plate features + Ø1 | 1 | jlcpcb | 6061-T6 | 56 x 56 x 34.3 | $60.40 / 15 d | yes | yes | **C** | Owner decision 2026-12-15 (PM item 25, ORD-018): moved from mill-carvera to JLCPCB CNC by the unit's 04-build/bom-changes.csv so the M3 batch fits the Carvera (section C, split B). |
 | ARM-INT (build) | ARM-INT-P06 DIN-rail carrier for the USB-CAN board and the d | 1 | print-ad5m | PETG | 110 x 60 x 11 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | ARM-ATC (build) | ATC-J01 Master PCB 34 x 26 x 1.6: footprint for the 2 x  | 1 | jlcpcb | FR4 | 34 x 26 x 1.6 | $6 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | ARM-ATC (build) | ATC-J02 Tool pad PCB 17 x 6.5 x 1.0: 12 flush ENIG/hard- | 6 | jlcpcb | FR4 | 17 x 6.5 x 1.0 | $2 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
@@ -113,8 +113,13 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | ELC-MCB (build) | TRAY MCB board tray (2 boards) PETG | 1 | print-ad5m | PETG | 156 x 141 x 11 | $1.50 / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | ELC-MCB (build) | B-PCB Rev B board PCB 64 x 85 mm 4-layer (chip-down RP | 5 | jlcpcb | FR4 | 64 x 85 x 1.6 | $2.00 / 7 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | ELC-MCB (build) | B-PCBA Rev B full SMT assembly (economic if all basic/e | 2 | jlcpcb | FR4 | 64 x 85 x 1.6 | $40.00 / 12 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
+| ELC-IOB (build) | IOB-M-PCB IOB-M main board PCB, 4 layers 1.6 mm 1 oz, 260  | 1 | jlcpcb | FR4 | 260 x 170 x 1.6 | $10.40 / 7 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
+| ELC-IOB (build) | IOB-M-PCBA IOB-M SMT assembly incl. SMT parts (RP2350B, 9+3 | 1 | jlcpcb | FR4 | 260 x 170 x 1.6 | $92.40 / 12 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
+| ELC-IOB (build) | IOB-X-PCB IOB-X expansion PCB, 4 layers 1.6 mm, 260 x 170, | 1 | jlcpcb | FR4 | 260 x 170 x 1.6 | $10.40 / 7 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
+| ELC-IOB (build) | IOB-X-PCBA IOB-X SMT assembly incl. parts (8 TLP291-4, 4 TP | 1 | jlcpcb | FR4 | 260 x 170 x 1.6 | $67.50 / 12 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
+| ELC-IOB (build) | IOB-S01 Cover plate, 5052 1.5 mm, 282 x 190, 4 x M3 hole | 1 | sendcutsend | 5052 | 282 x 190 x 1.5 | $18.00 / 7 d | yes | yes | **C** | 282 x 190 flat 1.5 mm 5052 cover with ~60 louvre slots (ELC-IOB, MCORE-50): fits the Carvera, but the laser cuts the slot pattern in minutes and it rides the next SendCutSend order; no test waits for it (the boards are brought up uncovered on the base plate). |
 
-Survey counts: A 1, B 0, C 104 (PCBA components not listed).
+Survey counts: A 1, B 0, C 109 (PCBA components not listed).
 
 ## Q · Milling queue (priority by the test each part unblocks)
 
@@ -204,24 +209,25 @@ Survey counts: A 1, B 0, C 104 (PCBA components not listed).
 | 82 | P6 | PRS-FST | UP-EE-M EndEffector, v1.0 milled | 1 | 6061-T6 | 32.0 x 32.0 x 30.5 | 8.5 / 22.7 | 3 | 2.45 | bbox x 0.35 (no STEP) |
 | 83 | P6 | PRS-FST | UP-MH-M MotorHorn (rotor arm), v1.0 milled | 3 | 6061-T6 | 51.5 x 47.8 x 21.5 | 15.2 / 37.7 | 2 | 7.27 | bbox x 0.35 (no STEP), 3 per fixture |
 | 84 | P6 | PRS-FST | UP-MM-M MotorMount, v1.0 milled | 3 | 6061-T6 | 64.5 x 78.5 x 8.5 | 11.4 / 31.7 | 2 | 6.21 | bbox x 0.35 (no STEP), 3 per fixture |
-| 85 | P7 | FRM-BAS | FRM-BAS-P05 WET pass-through cover plate | 1 | HDPE | 100.0 x 60.0 x 3.2 | 18.5 / 0.6 | 1 | 0.51 | no STEP, near-net stock |
-| 86 | P7 | WET-EXH | EXH-BLK Corner blocks 20 x 20 x 60 with 2 x M4 throu | 16 | HDPE | 60.0 x 20.0 x 20.0 | 23.3 / 0.7 | 2 | 6.16 | no STEP, near-net stock, 16 per fixture |
-| 87 | P8 | WET-BNC | WET-R04 Vacuum seal block (CTS-SPN M04, floor 1 mm a | 1 | 6061-T6 | 35.0 x 35.0 x 13.5 | 8.0 / 8.5 | 1 | 0.86 | STEP |
-| 88 | P8 | WET-BNC | WET-R08 Lid arm (CTS-SPN M08 + one Ø5.5 hole for the | 1 | 6061-T6 | 57.0 x 46.0 x 9.5 | 11.2 / 13.7 | 1 | 1.13 | STEP |
-| 89 | P8 | WET-BNC | WET-R09 Tach / index disc (CTS-SPN M09, unchanged) | 1 | 6061-T6 | 53.0 x 53.0 x 3.0 | 2.2 / 6.2 | 1 | 0.76 | STEP |
-| 90 | P8 | WET-BNC | WET-W02 Drive plate: CTS-SPN M02 drawing (bearing-ho | 1 | 6061-T6 | 111.9 x 156.4 x 7.5 | 43.9 / 87.3 | 2 | 5.76 | STEP |
-| 91 | P8 | WET-BNC | WET-W05 Vacuum chuck Ø60 PP-H (CTS M05 outline: 2 ri | 1 | PP | 63.0 x 63.0 x 25.5 | 37.6 / 63.6 | 2 | 1.90 | STEP |
-| 92 | P8 | WET-BNC | WET-W06 Bowl wall ring PP-H Ø154/146 from PP-H pipe  | 1 | PP | 160.0 x 160.0 x 75.0 | 119.4 / 380.8 | 3 | 8.40 | STEP, tube stock |
-| 93 | P8 | WET-BNC | WET-W06B Exhaust stub orifice ring PP Ø44/40 x 3 (set | 2 | PP | 6.0 x 46.6 x 45.1 | 0.7 / 11.9 | 1 | 1.00 | STEP, 2 per fixture |
-| 94 | P8 | WET-BNC | WET-W06C Bowl collar PP-H Ø50/42 x 43 from PP-H pipe  | 1 | PP | 50.0 x 50.0 x 46.0 | 24.9 / 5.3 | 1 | 0.57 | STEP, tube stock |
-| 95 | P8 | WET-BNC | WET-W06F Bowl floor disc PP-H Ø145.8 x 14: floor slop | 1 | PP | 148.8 x 148.8 x 15.5 | 92.3 / 250.9 | 2 | 5.55 | STEP |
-| 96 | P8 | WET-BNC | WET-W07 Lid PP-H (CTS M07 outline: top Ø152 x 4, ski | 1 | PP | 155.0 x 155.0 x 40.0 | 117.8 / 843.2 | 2 | 17.06 | STEP |
-| 97 | P8 | WET-BNC | WET-W08 Lid valve manifold block PP-H 90 x 70 x 18:  | 1 | PP | 93.0 x 73.0 x 19.5 | 113.4 / 19.0 | 2 | 1.26 | STEP |
-| 98 | P8 | WET-BNC | WET-W09 Lid cylinder riser PP 34 x 46 x 29 | 1 | PP | 53.1 x 54.4 x 14.2 | 15.9 / 25.0 | 1 | 0.85 | STEP |
-| 99 | P8 | WET-BNC | WET-W10 Drain manifold PP-H 70 x 20 x 30: inlet from | 1 | PP | 73.0 x 23.0 x 31.5 | 42.0 / 10.9 | 2 | 1.15 | STEP |
-| 100 | P8 | WET-BNC | WET-W11 Conductivity sump + cell body PP Ø30 x 32 (1 | 1 | PP | 33.0 x 33.0 x 33.5 | 22.6 / 13.9 | 2 | 1.19 | STEP |
-| 101 | P8 | WET-BNC | WET-W20 Drive pod HDPE in two shells (lower 173 x 80 | 1 | HDPE | 177.0 x 84.0 x 40.5 | 186.6 / 415.6 | 4 | 9.41 | STEP |
-| 102 | P8 | WET-BNC | WET-W22 Rim clamp, PP C-clamp over the back tray rim | 2 | PP | 19.0 x 11.0 x 56.1 | 3.4 / 8.3 | 2 | 1.56 | STEP, 2 per fixture |
+| 85 | P7 | ELC-IOB | IOB-M01 Base plate: 6061 1/4 in, 282 x 190, 4 stando | 1 | 6061-T6 | 282.0 x 190.0 x 6.3 | 330.0 / 10.2 | 1 | 0.93 | no STEP, near-net stock |
+| 86 | P7 | FRM-BAS | FRM-BAS-P05 WET pass-through cover plate | 1 | HDPE | 100.0 x 60.0 x 3.2 | 18.5 / 0.6 | 1 | 0.51 | no STEP, near-net stock |
+| 87 | P7 | WET-EXH | EXH-BLK Corner blocks 20 x 20 x 60 with 2 x M4 throu | 16 | HDPE | 60.0 x 20.0 x 20.0 | 23.3 / 0.7 | 2 | 6.16 | no STEP, near-net stock, 16 per fixture |
+| 88 | P8 | WET-BNC | WET-R04 Vacuum seal block (CTS-SPN M04, floor 1 mm a | 1 | 6061-T6 | 35.0 x 35.0 x 13.5 | 8.0 / 8.5 | 1 | 0.86 | STEP |
+| 89 | P8 | WET-BNC | WET-R08 Lid arm (CTS-SPN M08 + one Ø5.5 hole for the | 1 | 6061-T6 | 57.0 x 46.0 x 9.5 | 11.2 / 13.7 | 1 | 1.13 | STEP |
+| 90 | P8 | WET-BNC | WET-R09 Tach / index disc (CTS-SPN M09, unchanged) | 1 | 6061-T6 | 53.0 x 53.0 x 3.0 | 2.2 / 6.2 | 1 | 0.76 | STEP |
+| 91 | P8 | WET-BNC | WET-W02 Drive plate: CTS-SPN M02 drawing (bearing-ho | 1 | 6061-T6 | 111.9 x 156.4 x 7.5 | 43.9 / 87.3 | 2 | 5.76 | STEP |
+| 92 | P8 | WET-BNC | WET-W05 Vacuum chuck Ø60 PP-H (CTS M05 outline: 2 ri | 1 | PP | 63.0 x 63.0 x 25.5 | 37.6 / 63.6 | 2 | 1.90 | STEP |
+| 93 | P8 | WET-BNC | WET-W06 Bowl wall ring PP-H Ø154/146 from PP-H pipe  | 1 | PP | 160.0 x 160.0 x 75.0 | 119.4 / 380.8 | 3 | 8.40 | STEP, tube stock |
+| 94 | P8 | WET-BNC | WET-W06B Exhaust stub orifice ring PP Ø44/40 x 3 (set | 2 | PP | 6.0 x 46.6 x 45.1 | 0.7 / 11.9 | 1 | 1.00 | STEP, 2 per fixture |
+| 95 | P8 | WET-BNC | WET-W06C Bowl collar PP-H Ø50/42 x 43 from PP-H pipe  | 1 | PP | 50.0 x 50.0 x 46.0 | 24.9 / 5.3 | 1 | 0.57 | STEP, tube stock |
+| 96 | P8 | WET-BNC | WET-W06F Bowl floor disc PP-H Ø145.8 x 14: floor slop | 1 | PP | 148.8 x 148.8 x 15.5 | 92.3 / 250.9 | 2 | 5.55 | STEP |
+| 97 | P8 | WET-BNC | WET-W07 Lid PP-H (CTS M07 outline: top Ø152 x 4, ski | 1 | PP | 155.0 x 155.0 x 40.0 | 117.8 / 843.2 | 2 | 17.06 | STEP |
+| 98 | P8 | WET-BNC | WET-W08 Lid valve manifold block PP-H 90 x 70 x 18:  | 1 | PP | 93.0 x 73.0 x 19.5 | 113.4 / 19.0 | 2 | 1.26 | STEP |
+| 99 | P8 | WET-BNC | WET-W09 Lid cylinder riser PP 34 x 46 x 29 | 1 | PP | 53.1 x 54.4 x 14.2 | 15.9 / 25.0 | 1 | 0.85 | STEP |
+| 100 | P8 | WET-BNC | WET-W10 Drain manifold PP-H 70 x 20 x 30: inlet from | 1 | PP | 73.0 x 23.0 x 31.5 | 42.0 / 10.9 | 2 | 1.15 | STEP |
+| 101 | P8 | WET-BNC | WET-W11 Conductivity sump + cell body PP Ø30 x 32 (1 | 1 | PP | 33.0 x 33.0 x 33.5 | 22.6 / 13.9 | 2 | 1.19 | STEP |
+| 102 | P8 | WET-BNC | WET-W20 Drive pod HDPE in two shells (lower 173 x 80 | 1 | HDPE | 177.0 x 84.0 x 40.5 | 186.6 / 415.6 | 4 | 9.41 | STEP |
+| 103 | P8 | WET-BNC | WET-W22 Rim clamp, PP C-clamp over the back tray rim | 2 | PP | 19.0 x 11.0 x 56.1 | 3.4 / 8.3 | 2 | 1.56 | STEP, 2 per fixture |
 
 | Priority | Unblocks | Hours |
 |---|---|---|
@@ -232,9 +238,9 @@ Survey counts: A 1, B 0, C 104 (PCBA components not listed).
 | P4 | P4 Spin coater: BLDC speed loop + tach, chuck vacuum, lid interlock (CTS-SPN; shaft CTS-J01 from JLCPCB gates it) | 77.2 |
 | P5 | P5 Arm hand-offs: tool changer + 5 tool plates (ARM-ATC), teach pin (ARM-INT R04), station kinematic deck seats (PRS-MFR ICD-01) | 72.6 |
 | P6 | P6 Fine stage v1.0 metal parts (after the printed MVP works, PRS-FST-R08) | 20.8 |
-| P7 | P7 No control-system dependency (containment, covers) | 6.7 |
+| P7 | P7 No control-system dependency (containment, covers) | 7.6 |
 | P8 | P8 Wet processor: dispense timing, drain segregation logic and latches, conductivity end-point, pod purge (WET-BNC, MCORE-40; its drive is the CTS-SPN drive proven in P4) | 58.4 |
-| | **Total (options excluded)** | **346.9** |
+| | **Total (options excluded)** | **347.8** |
 
 Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
@@ -242,7 +248,7 @@ Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
 | Material | Pieces | Stock volume [cm³] | Mass [kg] |
 |---|---|---|---|
-| 6061 aluminium | 129 | 9852 | 26.60 |
+| 6061 aluminium | 130 | 10193 | 27.52 |
 | HDPE | 19 | 1287 | 1.22 |
 | PEEK | 49 | 127 | 0.17 |
 | PP | 16 | 6399 | 5.82 |
@@ -258,7 +264,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M1 | 2027-01-24 | 247.0 | 247.0 | 120 | 2027-02-23 | **late 30 d** (short 127 h) |
 | M2 | 2027-02-21 | 105.8 | 352.9 | 240 | 2027-03-18 | **late 25 d** (short 113 h) |
 | MV | 2027-03-07 | 0.0 | 352.9 | 300 | 2027-03-18 | **late 11 d** (short 53 h) |
-| M3 | 2027-03-21 | 187.5 | 540.3 | 360 | 2027-05-03 | **late 43 d** (short 180 h) |
+| M3 | 2027-03-21 | 188.4 | 541.2 | 360 | 2027-05-03 | **late 43 d** (short 181 h) |
 
 **A2. After the owner's route changes of 2026-12-14 (M1) and 2026-12-15 (M3) (build-stage bom-changes.csv: ARM-INT-P05, DCK-BAR, FST-BAS-M, MFR-108, RCK-M05, WEE-M01, WET-R03 on JLCPCB CNC, ORD-018; WEE-FIX not made while WEE-M01 is at JLCPCB)**
 
@@ -267,7 +273,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M1 | 2027-01-24 | 109.4 | 109.4 | 120 | 2027-01-21 | on time |
 | M2 | 2027-02-21 | 105.8 | 215.3 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.3 | 300 | 2027-02-15 | on time |
-| M3 | 2027-03-21 | 131.6 | 346.9 | 360 | 2027-03-17 | on time |
+| M3 | 2027-03-21 | 132.5 | 347.8 | 360 | 2027-03-17 | on time |
 
 **B. Split: the parts below go to JLCPCB CNC (route changed = already done; others = further parts the script would move)**
 
@@ -276,7 +282,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M1 | 2027-01-24 | 109.4 | 109.4 | 120 | 2027-01-21 | on time |
 | M2 | 2027-02-21 | 105.8 | 215.3 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.3 | 300 | 2027-02-15 | on time |
-| M3 | 2027-03-21 | 131.6 | 346.9 | 360 | 2027-03-17 | on time |
+| M3 | 2027-03-21 | 132.5 | 347.8 | 360 | 2027-03-17 | on time |
 
 | Part | Unit | Qty | Gate | Carvera hours saved | JLCPCB price ESTIMATE | Order by | Arrives (15 d) | CNY rule (order by 2027-01-15) |
 |---|---|---|---|---|---|---|---|---|
@@ -289,5 +295,5 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | ARM-INT-P05 (route changed) | ARM-INT | 1 | M3 | 10.2 | $45 | 2026-12-18 | 2027-01-02 (before M3) | met |
 | **Total** | | | | **193.5** | **$825** | | | |
 
-Carvera hours left: 346.9 of 540.3.
+Carvera hours left: 347.8 of 541.2.
 

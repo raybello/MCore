@@ -1,0 +1,165 @@
+
+==============================================================================
+A. 24 V isolated input (DI24): series zener + resistor + opto LED (R05, R08, R17)
+==============================================================================
+  input current at 20.4 V:  1.35 mA
+  input current at 24.0 V:  1.79 mA
+  input current at 28.8 V:  2.37 mA
+  max 2.37 mA <= 3 mA (R17) and <= 10 mA (ICD-09): met
+  nominal 1.79 mA <= 2 mA (WET-EXH float contacts 'about 2 mA'): met
+  logic side needs 0.070 mA to pull low; opto gives >= 0.404 mA at 20.4 V: margin 5.8x
+  switch-on voltage (worst CTR): 11.3 V; off below 9.3 V (no LED current): off at 5 V, on at >= 15 V (IEC 61131-2 type 1 class)
+  power per input at 28.8 V: 68 mW (resistor 46 mW in 0805/125 mW: 37 % of rating)
+  all 66 inputs on at 24 V: 2.83 W; at 28.8 V: 4.51 W
+  filter: 22 nF on the logic side with the 47 k pull-up -> tau = 1.03 ms (R08 1 ms filter for arm_stop); the others add a 2-of-3 firmware debounce at 1 kHz
+
+==============================================================================
+B. MCB FAULT inputs (ICD-09 9.4, R05: on at <= 2 mA)
+==============================================================================
+  the IOB input draws 2.37 mA max at 28.8 V < the 2.57 mA the adapter can sink: the open collector saturates
+  the input reads 'on' from 0.23 mA LED current (worst CTR) <= 2 mA: R05 met
+  closed = healthy: an unpowered or hung MCB opens the transistor -> input off -> fault (fail-safe)
+
+==============================================================================
+C. Spin tach, zero speed (SF-04) and solvent overspeed trip (WET-BNC Q10)
+==============================================================================
+     3.4 rpm ->      2.0 Hz on the spindle tach
+    60.0 rpm ->     35.0 Hz on the spindle tach
+   100.0 rpm ->     58.3 Hz on the spindle tach
+   120.0 rpm ->     70.0 Hz on the spindle tach
+  3000.0 rpm ->   1750.0 Hz on the spindle tach
+  6000.0 rpm ->   3500.0 Hz on the spindle tach
+  zero-speed window 0.5 s: channel A (spindle tach) says 'zero' below 3.43 rpm
+  CTS: channel B (motor FG, 12 p/motor rev, ratio 2.0) says 'zero' below 5.00 spindle rpm
+  WET: channel B (motor FG, 12 p/motor rev, ratio 2.0) says 'zero' below 5.00 spindle rpm
+  lock releases only when A and B both quiet for 0.5 s AND the drive EN has been off >= 0.5 s AND the MCU requests it
+  single faults: open or stuck tach sensor -> A quiet but B still sees the turning motor; broken belt -> the motor may stop (B quiet) but A sees the coasting spindle; open FG wire -> B quiet, A active: the lock stays shut in each case
+  overspeed F-V LM2907M-8: Vcc 12.0 V, C1 10 nF C0G, R1 301 k 1 %: 2.528 V at 120 rpm (70.0 Hz)
+  comparator threshold = that voltage from a 1 % divider on the 2.5 V reference; tolerance C1 +-2 %, R1 +-1 %, Vcc ratiometric -> trip 120 rpm +-2.4 % = 117-123 rpm
+  ripple filter C2 1 uF with R1: tau 0.30 s -> 95 % in 0.90 s (trip latency <= 1 s; the LEL calc H4 is a steady-state evaporation balance over tens of seconds)
+  firmware cap 100 rpm = 58.3 Hz -> 2.107 V: 17 % below the trip (no nuisance trip at the cap)
+  armed when SLV set OR SOL drain on OR a solvent pilot on (from the expansion, line SOLV_ARMED, pulled up on the main board: a missing expansion = armed, fail-safe); trip latched (74HC74), removes the WET EN opto current
+
+==============================================================================
+D. SF-08 over-temperature comparator (R02, CUR-HOT 4.1: 210 C, latched, <= 1 s)
+==============================================================================
+  PT100 at 210 C = 179.53 ohm; slope 0.3665 ohm/K
+  bridge: 2.5 V ref, 2.49 k bias in both legs (PT100 vs a 179.5 ohm 0.1 % 25 ppm reference): 0.3201 mV/K at the bridge
+  OPA2333 class zero-drift amp, gain 100: 32.0 mV/K at the comparator; amp offset 10 uV -> 0.03 K; LMV393 offset 7 mV / gain -> 0.22 K
+  errors: reference 0.1 % -> 0.49 K; 2-wire lead 0.157 ohm -> reads 0.43 K hot (trips early, safe side); class B sensor +-1.35 K
+  trip = 210 C - 0.4 K +- 1.5 K (RSS) -> 208.1-211.0 C, inside 205-215 C and <= 215 C (CUR-HOT-R01): met
+  sensor-fault window: below 92.2 ohm (-20 C, short) or above ~ 400 ohm (open) also trips -> no silent failure
+  response: comparator us + 10 ms RC filter << 1 s (SF-08); latch reset needs temperature below the trip (set-dominant) and the on-board reset button or the MCU reset line
+  heater channels 0 and 2 (spare) are fitted; a 100 ohm 0.1 % dummy (0 C) on the connector keeps them un-tripped
+
+==============================================================================
+E. LED DIM analog output (R07, ICD-06 led/scope/current_a)
+==============================================================================
+  MCP4728 (4.096 V FS) + difference amp gain 2.5 (OPA2196 class on 24 V): 0-10.24 V, LSB 2.50 mV
+  LDD-1000HS DIM about 0-6 V for 0-1.0 A (UNVERIFIED): 0.42 mA LED current per LSB; 0.30 A set to 0.14 %
+  remote sense: the difference amp references AO- (wired to LDD -Vin): the 0.5 A LDD return in 0.069 ohm (34 mV, 1.9 % of 0.30 A without it) is removed
+  DC only: DAC + amp, no PWM anywhere in the path (DR-11); output short-proof (op-amp current limit 50 mA, 100 ohm series)
+
+==============================================================================
+F. Pressure sensor inputs (R04, R16)
+==============================================================================
+  ADS7828 class 12-bit I2C ADC, 2.5 V internal reference, input divider 4:1 (39 k / 13 k, 0.1 %) -> 0-10 V range
+  vacuum -101..0 kPa, 1-5 V: 39.5 mV/kPa -> 0.062 kPa/LSB
+  air 0..1000 kPa, 1-5 V: 4.0 mV/kPa -> 0.610 kPa/LSB
+  pot 0..100 kPa, 1-5 V: 40.0 mV/kPa -> 0.061 kPa/LSB
+  R16 resolution <= 0.1 kPa on vacuum: 0.062 kPa: met
+  sample rate: 8 channels x 1 kHz on I2C at 400 kHz (ADS7828 conversion 18 bit-times + addressing ~ 40 us/channel): S4 nozzle pick/release in 50 ms (PRS-T4N-R04) sampled 50x
+  sensor supply 24 V, 25 mA each (ZSE10 class, UNVERIFIED), PTC 0.5 A per group of 4
+
+==============================================================================
+G. Tool ID (ICD-02 2.7)
+==============================================================================
+  10 k pull-up to 3.3 V, read by the IOB-X ADS7828 with its reference on the same 3.3 V (ratiometric: supply error cancels): LSB 0.81 mV; with 9 effective bits 6.4 mV; minimum code step 0.295 V, half window 147 mV: margin 23x
+
+==============================================================================
+H. WET-BNC hardware timers (R12; WET-BNC 4.2)
+==============================================================================
+  DI-flow timer (SLV reset needs V23 on >= 20 s): nominal 24.0 s, RC 1 % R + 5 % C0G/film C + comparator 2 % -> 21.6-26.4 s (>= 20.0 s: met)
+  solvent dispense limiter (<= 4.5 s): nominal 4.0 s, RC 1 % R + 5 % C0G/film C + comparator 2 % -> 3.6-4.4 s (<= 4.5 s: met)
+  both are 'continuous-on' timers: the RC charges only while the coil is commanded and discharges through a diode when it drops, so short pulses never add up
+  AQX reset = (DI-flow timer done with AQ drain open) AND (firmware EC >= 1.2 MOhm cm for 5 s): the hardware half is the timer, the EZO-EC is digital (CONFLICT-Q1)
+
+==============================================================================
+I. Power budget (24 V control rail PS3 via F42; WET rail via F47) — plausible / worst
+==============================================================================
+  main board feed M-J1:
+     logic M: RP2350, USB isolator, MAX31865 x3, comparators, DAC, ADC (3.3/5 V via buck 85 %)    1.6 /    2.2 W  ASSUMPTION
+     isolated inputs M (34)                                                            0.9 /    2.3 W  calc A (60 % on)
+     sensors S1-S8 (25 mA)                                                             4.8 /    5.8 W  ZSE10 class UNVERIFIED
+     valves M (14 coils x 1.5 W): 6 / 14 on                                            9.0 /   21.0 W  ELC-PWR allocation 1.5 W/valve
+     CTS lock solenoid (energised only to unlock)                                      0.0 /   10.0 W  CTS-SPN C03 UNVERIFIED
+     V26 lock pilot                                                                    1.5 /    1.5 W  1.5 W
+     relays 2 x 0.36 W                                                                 0.4 /    0.7 W  HF46F class
+     SSR drives 3 x 15 mA, arm_off 10 mA, fan_run 15 mA                                0.6 /    1.7 W  R08
+     RS-485 + FFU PWM/tach                                                             0.3 /    0.5 W  ASSUMPTION
+     subtotal                                                                         19.0 /   45.7 W  = 0.79 / 2.24 A
+  expansion feed X-J1 control:
+     logic X: shift registers, gates, timers, ADC, mux (5 V via buck 85 %)             0.8 /    1.2 W  ASSUMPTION
+     isolated inputs X (32)                                                            0.8 /    2.2 W  calc A
+     sensor S9 + spares                                                                0.6 /    2.4 W  
+     CUR blowers 2 x 6 W                                                              12.0 /   12.0 W  CUR-HOT C04, R09
+     cell LED strips 9 W                                                               9.0 /    9.0 W  FRM-ENC 7
+     dock +24 V (<= 1.0 A) / +5 V (<= 0.2 A)                                           3.0 /   25.0 W  ICD-02 2.4
+     ATC 5 V 0.75 A branch, RCK 5 V 55 mA (5 V buck 85 %)                              0.6 /    4.7 W  ARM-ATC 8; ARM-RCK R10
+     I2C devices (EZO-EC 50 mA, SDP810 x2, TMP117 x3, SHT45, TMAG)                     0.3 /    0.4 W  datasheets UNVERIFIED
+     subtotal                                                                         27.1 /   56.9 W  = 1.13 / 2.79 A
+  WET rail X-J1 (F47):
+     WET rail coils (16 x 1.5 W): 6 on / one drain + 9 others                          9.0 /   15.0 W  decoder: one drain at a time
+     subtotal                                                                          9.0 /   15.0 W  = 0.38 / 0.74 A
+  control rail total (F42): 46.2 W plausible / 102.6 W worst
+  ELC-PWR allocation for these loads: 40 W (IOB logic 5 + valves 15 + fans 20, pwr_params.py) -> delta +6.2 W plausible on PS3 (HDR-150-24, 150 W; ELC-PWR plausible 84 W -> 90 W, 60 %)
+  F42 5 A carries 1.92 A plausible, 5.03 A worst; ELC-PWR assumed 1.2 A (CONFLICT none: within F42, reported to ELC-PWR; the worst sum is every load at once, not credible)
+
+==============================================================================
+J. Fusing and limited-energy circuits (IEC 61010-1 9.4; R19)
+==============================================================================
+  9.4 with an overcurrent device, 20 V < Uo <= 30 V: rated current <= 100/Uo = 3.45 A (table values UNVERIFIED: standard text not in the repo, as ELC-PWR design 9)
+  main board input fuse F1 (M-J1): 3.15 A time-lag (Littelfuse 0154 class OMNI-BLOK) <= 3.45 A: met, margin 9 %; load 0.79 A plausible = 25 % of rating (<= 80 %), worst 2.24 A = 71 % (worst = every load at once incl. a 1 A tool on the dock and both blowers with the strips; not credible, time-lag fuse carries 100 % continuously)
+  expansion input fuse F1 (X-J1 control): 3.15 A time-lag (Littelfuse 0154 class OMNI-BLOK) <= 3.45 A: met, margin 9 %; load 1.13 A plausible = 36 % of rating (<= 80 %), worst 2.79 A = 89 % (worst = every load at once incl. a 1 A tool on the dock and both blowers with the strips; not credible, time-lag fuse carries 100 % continuously)
+  expansion WET rail fuse F2 (X-J1 WET): 2.0 A time-lag (Littelfuse 0154 class OMNI-BLOK) <= 3.45 A: met, margin 42 %; load 0.38 A plausible = 19 % of rating (<= 80 %), worst 0.74 A = 37 % (worst = every load at once incl. a 1 A tool on the dock and both blowers with the strips; not credible, time-lag fuse carries 100 % continuously)
+  every field output group behind its own PTC (0.5 A valve groups, 1.1 A dock 24 V TPS1H100 limit, 0.75 A ATC fuse), so a short in one harness opens only its group; every IOB field circuit is a limited-energy circuit -> no fire enclosure needed for the field wiring (9.4), the board enclosure is a metal enclosure anyway
+  reverse polarity: P-FET ideal diode (no 0.4 V loss); TVS SMBJ33A on each 24 V input (stand-off 33 V > 29 V)
+
+==============================================================================
+K. Thermal (R19, R22)
+==============================================================================
+  board dissipation (inputs 90 % in R+Z, TPL7407L ~1 ohm/channel UNVERIFIED, buck loss, relays): M 1.9 W, X 1.7 W
+  milled 6061 enclosure 226 x 176 x 72 mm, area 0.137 m2, h 6.0 W/m2K (natural + radiation, ASSUMPTION): skin +4.3 K
+  under-deck air 35 C (30 C room + 5 K next to ELC-PWR, ASSUMPTION) -> enclosure 39 C, boards ~ 49 C local; parts rated >= 85 C: margin > 25 K
+
+==============================================================================
+L. Flyback / clamp (R18)
+==============================================================================
+  valve coil 1.5 W: I 62 mA, L 300 mH (ASSUMPTION) -> 0.59 mJ into the clamp
+  CTS lock solenoid: I 420 mA, L 50 mH (ASSUMPTION) -> 4.41 mJ into the clamp
+  blower 6 W: I 250 mA, L 5 mH (ASSUMPTION) -> 0.16 mJ into the clamp
+  TPL7407L outputs clamp to COM (rail) through internal diodes; locks and V26 on discrete 60 V MOSFETs with SS16 diodes; release slows to ~ 10-30 ms with a plain diode (acceptable: WET-BNC assumes 40 ms valve response, OI-1)
+
+==============================================================================
+M. ARM STOP latency (R08: <= 20 ms to the arm driver)
+==============================================================================
+  input RC 1.03 ms + GPIO IRQ < 0.05 ms + JSON event queued < 0.1 ms + USB FS frame <= 1 ms = <= 2.2 ms at the PC; SW-ORC -> rebot_driver stop() keeps >= 17.8 ms (SW-ORC budget, UNVERIFIED); 09-2 (hardware stop input on the arm) open
+
+==============================================================================
+N. Creepage and clearance (IEC/UL 61010-1, R20)
+==============================================================================
+  all circuits are SELV <= 30 V DC (< 60 V DC hazardous-live limit, 61010-1 6.3.1; UNVERIFIED clause text):
+  no clearance/creepage is required between them (functional insulation). Design rules chosen, with margins:
+  24 V nets to 3.3 V logic                      design >= 0.5 mm (required 0.0 mm) -- JLC minimum 0.1 mm; functional
+  across opto / USB isolator barrier            design >= 2.0 mm (required 0.0 mm) -- functional; ADuM3160 SOIC-16W internal 7.7 mm creepage UNVERIFIED
+  field connector pins (3.81 pitch)             design >= 1.6 mm (required 0.0 mm) -- header geometry
+  24 V to the mounting holes (enclosure, PE)    design >= 1.0 mm (required 0.0 mm) -- functional; holes isolated from 0 V, 0 V bonded to PE at ELC-PWR only (one star point)
+  mains never enters the IOB (DR-10): the only AC item, the site fan, is switched by the outlet relay on a 24 V trigger
+
+==============================================================================
+O. Summary of margins
+==============================================================================
+  input current max 2.37 mA vs 3 mA (R17) / 10 mA (ICD-09)
+  SF-08 trip 208.1-211.0 C vs <= 215 C
+  overspeed 117-123 rpm (120 rpm design trip) and 100 rpm firmware cap
+  input fuses 3.15 A vs 3.45 A limited-energy ceiling

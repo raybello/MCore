@@ -37,9 +37,9 @@ places the order (AGENTS.md section 4). Agents do not order.
   (247 h due against 120 h). FST-BAS-M, DCK-BAR and MFR-108 are 137.6 h of it.
 * **M3 parts (owner decision 2026-12-15, PM item 25,** `../carvera-rev1.md` Q5, `../calcs/carvera_rev1_results.md`
   split B): WEE-M01, RCK-M05 × 4, WET-R03 and ARM-INT-P05 are 55.9 h of the M3 batch; with WEE-FIX (7.2 h, the neck's
-  angle fixture) no longer needed the M3 batch is 131.5 h and finishes **2027-03-17, on time** (360 h capacity,
-  13 h slack). Without them it finished 2027-04-01, 11 days late.
-* With all seven at JLCPCB the Carvera queue is **346.9 h** and meets M1 (2027-01-21), M2 (2027-02-15) and M3
+  angle fixture) no longer needed the M3 batch is 132.5 h and finishes **2027-03-17, on time** (360 h capacity,
+  12 h slack). Without them it finished 2027-04-01, 11 days late.
+* With all seven at JLCPCB the Carvera queue is **347.8 h** and meets M1 (2027-01-21), M2 (2027-02-15) and M3
   (2027-03-17) (`../calcs/carvera_rev1_results.md` section C, A2). The route change is in each unit's build-stage
   `04-build/bom-changes.csv`.
 

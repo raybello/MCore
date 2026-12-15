@@ -92,6 +92,17 @@ parts:
   "ARM-INT/B601-DM*": {material: "reBot B601-DM (aluminium + printed covers)", colour: "#E6E8EB", finish: "painted / printed", roughness: 0.6}
   "ARM-INT/ARM-ATC*": al-black
   "ARM-INT/*": al-mill
+  # ELC-IOB (MCORE-50)
+  "ELC-IOB/iob_*_pcb": pcb
+  "ELC-IOB/iob_?_?-J*": {material: "pluggable terminal header (PBT, tin-plated brass)", colour: "#2F8F4E", finish: moulded, roughness: 0.6}
+  "ELC-IOB/iob_?_K*": {material: "relay (COTS)", colour: "#EDEDED", finish: moulded, roughness: 0.5}
+  "ELC-IOB/iob_?_C48*": {material: "film capacitor (COTS)", colour: "#C0392B", finish: moulded, roughness: 0.5}
+  "ELC-IOB/iob_?_[CRD]*": {material: "SMD passive", colour: "#8C7A5B", finish: satin, roughness: 0.6}
+  "ELC-IOB/iob_base_*": al-mill
+  "ELC-IOB/iob_cover_*": galvanised
+  "ELC-IOB/iob_standoff_*": {material: "M3 hex standoff, A2 stainless", colour: "#B8BCC1", finish: machined, metallic: 0.9, roughness: 0.35}
+  "ELC-IOB/iob_ribbon": {material: "20-way flat ribbon (PVC)", colour: "#A9AEB4", finish: matte, roughness: 0.8}
+  "ELC-IOB/iob_*": {material: "IC package (epoxy)", colour: "#1C1D20", finish: matte, roughness: 0.6}
   # ELC-PWR
   "ELC-PWR/pwr_enc_*": galvanised
   "ELC-PWR/pwr_rail*": steel

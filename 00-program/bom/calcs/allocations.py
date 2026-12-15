@@ -240,6 +240,11 @@ OVERRUNS = [
      "targets to the tool budgets, 3-2-1 base fixing: $274 -> $228); levers for the MV study: yoke blanks and base plates "
      "from the ORD-017 deck-sheet remnant (-$40, owner action), one combined base plate where slots allow (-$15), "
      "sensor PCBA on a shared rack panel (-$10)"),
+    ("ELC-IOB", 156.0, 299.7,
+     "owner decision Q11 on PR #70 (2026-12-15, MCORE-220): about $300 accepted for rev 1 (allocation $138 + $18 for S5; "
+     "140 census channels on two 4-layer PCBAs); levers for the MV study: build 5 sets instead of 2 (-$86 per cell on "
+     "the fixed PCBA costs), JLC basic-part substitutions (-$25 to -$30), one board at the MV respin (-$40); overlapping, "
+     "about $180"),
 ]
 
 # Top cost-down candidates (MV study). Savings are estimates for the study to confirm, not decisions.
@@ -265,6 +270,9 @@ CANDIDATES = [
     ("WIO-PAL", 35.0,
      "owner decision Q11 on PR #66 (MCORE-206): +$52 accepted for rev 1, levers to this study: S6 into the ELC-IOB sensor "
      "budget (-$18), 6061 from offcuts (-$25); MCB-C to ELC-MCB moves $32 (not a cell saving); estimate $35"),
+    ("ELC-IOB", 120.0,
+     "owner decision Q11 on PR #70 (MCORE-220): $300 accepted for rev 1; levers to this study: 5-set PCBA build (-$86), "
+     "JLC basic parts (-$25 to -$30), one board at the MV respin (-$40), overlapping; estimate $120"),
     ("PRS-OPT", 250.0,
      "illumination: OPT-LED Thorlabs M590L4 ($254) + SM1 tubes ($110) -> a 590 nm LED on a heat-sink board and bores "
      "in the milled body; estimate $250 (ASSUMPTION, must keep PRS-OPT-R04/R13)"),

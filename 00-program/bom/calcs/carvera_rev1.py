@@ -71,6 +71,7 @@ STOCK = {
     "FRM-BAS-P05": (100.0, 60.0, 3.18),   # HDPE 1/8 in sheet, outline + holes
     "RCK-M01": (108.0, 81.0, 6.35),       # SendCutSend laser blank RCK-S02 (ARM-RCK bom): holes, pockets, reliefs only
     "RCK-M02": (108.0, 95.0, 6.35),       # SendCutSend laser blank RCK-S03
+    "IOB-M01": (282.0, 190.0, 6.35),      # ELC-IOB base plate (MCORE-50): 1/4 in plate cut to size, holes/slots/chamfers only
 }
 # Stock named in the unit BOM notes (not near-net: pockets and profiles are cut from it)
 STOCK_GIVEN = {
@@ -101,6 +102,7 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "CAS-M01": 1, "CAS-M02": 1, "CAS-M03": 2, "CAS-M04": 2, "CAS-M06": 2, "CAS-B01": 1, "CAS-B02": 1,
     "PAL-M01": 2, "PAL-M02": 2, "PAL-M03": 2, "PAL-M04": 1, "PAL-M05": 1, "PAL-M06": 1, "PAL-M07": 1,
     "WET-W02": 2, "WET-R03": 2, "WET-R04": 1, "WET-R08": 1, "WET-R09": 1, "WET-W05": 2, "WET-W06": 3, "WET-W06F": 2, "WET-W06C": 1, "WET-W06B": 1,
+    "IOB-M01": 1,
     "WET-W07": 2, "WET-W08": 2, "WET-W09": 1, "WET-W10": 2, "WET-W11": 2, "WET-W20": 4, "WET-W22": 2,
 }
 # ---------------------------------------------------------------- queue priority (what each part unblocks)
@@ -157,6 +159,9 @@ REVIEW = {
     "ARM-INT-P02": ("C", "As ARM-INT-P01."),
     "FRM-BAS-P03": ("C", "Fits (170 x 150 x 6.35, 6061), but FRM-BAS design.md: same SendCutSend order as the decks, "
                          "laser holes, 'milling would need 12.7 mm stock and an hour of owner time for no functional gain'."),
+    "IOB-S01": ("C", "282 x 190 flat 1.5 mm 5052 cover with ~60 louvre slots (ELC-IOB, MCORE-50): fits the Carvera, but the "
+                     "laser cuts the slot pattern in minutes and it rides the next SendCutSend order; no test waits for "
+                     "it (the boards are brought up uncovered on the base plate)."),
     "FRM-BAS-P05": ("A", "100 x 60 x 3.18 HDPE fits; its holes wait for WET-EXH and ORD-017 says 'drop it from this order "
                          "if that is not done by the place-by date'. Milling it in house from an HDPE offcut removes "
                          "that coupling: the deck order goes without it and the cover is cut when the holes are known."),
@@ -417,7 +422,7 @@ HOLIDAYS = {_dt.date(2026, 12, 24), _dt.date(2026, 12, 25), _dt.date(2026, 12, 3
 GATES = {"M1": _dt.date(2027, 1, 24), "M2": _dt.date(2027, 2, 21), "MV": _dt.date(2027, 3, 7),
          "M3": _dt.date(2027, 3, 21)}
 GATE_OF_PRIO = {0: "M1", 1: "M1", 2: "M1", 6: "M1", 3: "M2", 4: "M2", 5: "M3", 8: "M3"}
-GATE_OF_PART = {"EXH-BLK": "M2", "FRM-BAS-P05": "M3"}   # P7: the owning unit's gate (units.yaml: WET-EXH M2, FRM-BAS M3)
+GATE_OF_PART = {"EXH-BLK": "M2", "FRM-BAS-P05": "M3", "IOB-M01": "M3"}   # P7: the owning unit's gate (units.yaml: WET-EXH M2, FRM-BAS M3, ELC-IOB M3)
 # JLCPCB CNC (route jlcpcb, fab-routes.yaml materials: 6061, aluminium, nylon-PA12, resin; no PP/PEEK/HDPE):
 JLC_ORDER = _dt.date(2026, 12, 18)    # ASSUMPTION: STEP + drawing per part sent within 3 working days
 JLC_LEAD = 15                         # days door to door: repo basis MFR-101 15 d, CTS-J01 12 d (bom.csv, UNVERIFIED)
