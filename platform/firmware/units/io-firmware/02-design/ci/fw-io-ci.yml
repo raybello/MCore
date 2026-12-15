@@ -1,0 +1,49 @@
+# FW-IO firmware CI draft (FW-IO-R19, R20). Plane: MCORE-53 (FW-IO).
+# The host tests (C++ unit tests + simulator tests + census check) already run on every PR in the repo-level
+# `code-units` workflow (02-design/sim is a pyproject package with tests/). This draft adds the RP2350B target
+# build; it is installed as .github/workflows/fw-io-ci.yml (or merged into firmware-ci.yml) in the build-stage PR,
+# after the owner approves the repo-level change (design.md Q6), the same path FW-MOT took.
+name: fw-io-ci
+on:
+  pull_request:
+    paths:
+      - "platform/firmware/units/io-firmware/04-build/src/**"
+      - "platform/electronics/units/station-io-board/02-design/calcs/io_census.*"
+      - ".github/workflows/fw-io-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "platform/firmware/units/io-firmware/04-build/src/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: platform/firmware/units/io-firmware/04-build/src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-fwio-${{ runner.os }}-${{ hashFiles('platform/firmware/units/io-firmware/04-build/src/fw/platformio.ini') }}
+      - run: pip install platformio==6.2.0 -e "sim[dev]"
+      - name: Channel table current (R06)
+        run: python -m mcore_iob_sim.gen_channels --check
+      - name: Host tests (R19)
+        run: python -m mcore_iob_sim.build
+      - name: RP2350B target build (R20)
+        working-directory: platform/firmware/units/io-firmware/04-build/src/fw
+        run: pio run -e iob
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-io-${{ github.sha }}
+          path: platform/firmware/units/io-firmware/04-build/src/fw/.pio/build/iob/firmware.uf2
+          retention-days: 30
