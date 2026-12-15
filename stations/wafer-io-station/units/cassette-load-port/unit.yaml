@@ -3,7 +3,20 @@ name: Wafer cassette load port
 plane: MCORE-36
 kind: hardware
 gate: M3
-stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+stage: review
+owner: agent:claude-wio
+depends_on:
+- ARM-WEE
+- ARM-INT
+- CUR-HOT
+- ELC-IOB
+- FRM-BAS
+- FRM-ENC
+- WIO-PAL
+- SW-ORC
+- PGM-REQ
+- PGM-BOM
+fab_routes:
+- mill-carvera
+- print-ad5m
+- cots

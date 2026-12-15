@@ -1,0 +1,13 @@
+H2 the fork alone (paddle, pads, film) along the same sequences: its own clearance to the CCD block, the LED post, the chuck, the wafer on the chuck and WIO-CAS (the carried wafer's set-down frames do not mask it)
+  place nominal                      min   3.00 mm (WEE-P01 vacuum pad tine +x to wafer on the chuck) at retreat y -9.0 z -3.0; WIO-CAS   5.0 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -57.0 z -3.0
+  place dx -1.5 dy -1.5 yaw -2       min   3.00 mm (WEE-P02 vacuum pad tine -x to wafer on the chuck) at retreat y -3.0 z -3.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -69.0 z -3.0
+  place dx -1.5 dy +1.5 yaw -2       min   3.00 mm (WEE-P02 vacuum pad tine -x to wafer on the chuck) at retreat y -6.0 z -3.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -69.0 z -3.0
+  place dx +1.5 dy -1.5 yaw +2       min   3.00 mm (WEE-P02 vacuum pad tine -x to wafer on the chuck) at retreat y -18.0 z -3.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -33.0 z -3.0
+  place dx +1.5 dy +1.5 yaw +2       min   3.00 mm (WEE-P02 vacuum pad tine -x to wafer on the chuck) at retreat y -21.0 z -3.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -36.0 z -3.0
+  pick  nominal                      min   2.00 mm (WEE-P02 vacuum pad tine -x to wafer on the chuck) at rise y +0.0 z -2.0; WIO-CAS   5.0 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -70.0 z -3.0
+  pick  dx -1.5 dy -1.5 yaw -2       min   2.00 mm (WEE-P01 vacuum pad tine +x to wafer on the chuck) at rise y +0.0 z -2.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -67.0 z -3.0
+  pick  dx -1.5 dy +1.5 yaw -2       min   2.00 mm (WEE-P01 vacuum pad tine +x to wafer on the chuck) at rise y +0.0 z -2.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -70.0 z -3.0
+  pick  dx +1.5 dy -1.5 yaw +2       min   2.00 mm (WEE-P03 vacuum pad root to wafer on the chuck) at rise y +0.0 z -2.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -7.0 z -3.0
+  pick  dx +1.5 dy +1.5 yaw +2       min   2.00 mm (WEE-P03 vacuum pad root to wafer on the chuck) at rise y +0.0 z -2.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -10.0 z -3.0
+  exact (BRepExtrema) at the overall worst frame (pick dx +1.5 dy +1.5 yaw +2, rise y +0.0 z -2.0): 2.000 mm (WEE-P03 vacuum pad root to wafer on the chuck); sampled 2.000
+  -> fork minimum 2.00 mm with the DR-03 errors

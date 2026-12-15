@@ -1,0 +1,46 @@
+
+A  standard 4-inch cassette vs the ARM-WEE fork (R01)
+  fork tines occupy |x| 43.0...53.0 mm (inner span 86, DR-04), grown by DR-03: 41.5...54.5; tine top at Z_s - 3.5 when it enters a slot, at Z_s when it lifts
+  a side-wall cassette holds each wafer by its edge in grooves of both side walls: the groove floors and the teeth under the wafer lie at |x| >= 47 (3 mm engagement, any cassette) and the wall at |x| > 50
+  -> the tine band |x| 41.5...54.5 overlaps the tooth/wall band |x| 47...52 at the slot height: the tine cannot enter the slot under the wafer and cannot lift it.
+     This uses only the fork (ICD-03 3.2, DR-04) and the wafer radius, no cassette dimension; e.g. a common PP 100 mm cassette has ~103 mm between the walls (UNVERIFIED, Entegris PA182-40MB class).
+  options: (1) carrier designed for the fork (chosen, design 2); (2) a second, narrow fork tool (outer |x| <= 44, inner span > 60 for the prealigner chuck) in the rack's spare slot: backside contact at r ~40 (outside the ICD-03 edge band), a second ATC plate + paddle (~$90 by ARM-WEE's BOM) and 4 tool changes per wafer; (3) a cassette indexer (Z elevator + belt or pusher transfer to a seat): 2 motors, ~$250 and a new mechanism. (1) is the only one with no moving part and no cross-unit change.
+
+B  slot pitch (ICD-03 3.4 sequence in a stack; R08)
+  paddle 3.0 mm incl. pads; at entry the tine bottom is at Z_s -6.00; the wafer below tops at Z_s - P + 0.55; -> P >= 6.00 + 0.55 + 1 margin = 7.55 mm
+  lifted wafer at hover Z_s + 2.0 tops at Z_s + 2.55; the shelf above has its underside at Z_s + P -2.50; -> P >= 6.05 mm
+  chosen P = 10.0: 3.45 mm tine-to-wafer below, 4.95 mm lifted wafer to the shelf above; with the arm z repeatability 0.2 and a 1 deg tilt over 62 mm (1.08 mm): 2.17 / 3.67 mm left
+  ICD-03 3.5 alternate slots of a 4.76 mm cassette give 9.52 mm; 10 mm keeps the same margins with 5 slots in 40 mm (seats z 180...220, ARM-WEE Q5)
+
+C  retreat length (R05, R06)
+  the tine tips (y +28 in Fp) must pass the front edge of the wafers above and below (y -50) and grow by DR-03 1.5 + 1.85 (2 deg at the tine): 81.35 mm
+  a returned wafer is set down 3.0 mm forward: 84.35 mm, margin 5.65
+  carrier front (bottom/top plate bar bosses) at y -62: the paddle stays between the plates, so the wafers set the length. Retreat 90 mm leaves 8.65 mm
+  R05 names 110 mm or the seats 20 mm higher (MCORE-160): the seats are raised (z 180 vs 160) and the retreat is 90; ARM-WEE V and wio_arm_check V: 110 at z 160 brings the master within 1.8 mm of the CUR lid (Q4)
+
+D  kinematic seat (Maxwell: 3 balls in 3 radial vees of 2 pins; R02, R13)
+  ball Ø7.938 on 2 x Ø4 pins 7.0 apart: contact normals 35.9 deg from vertical (a 71 deg 'vee'), ball centre 4.84 above the pin axes
+  loaded carrier 554 g (CAD 506 g + 5 wafers): 1.12 N per contact, Hertz p0 1139 MPa (steel/steel, limit ~1500-4000 MPa): no brinelling; repeat of such a seat ~1 um (Slocum, Precision Machine Design 1992, ch. 7), far inside the ±0.4 mm of R07
+  stays seated when the cell is tilted up to ~36 deg without friction (ball climbs a 36 deg flank): IEC 61010-1 stability tilt is 10 deg (cl. 7.4) -> pass; the 2 lead-in posts (r 57 inner face, 45 deg chamfer) and the vees capture the plate from ±5 mm
+  loaded carrier CG at Fc (-0.0, +5.3) mm (550 g from the CAD solids); the ball triangle (r 40 at (90.0, 210.0, 330.0)) has inradius 20: CG 5.3 mm from its centre -> inside with >= 15 mm margin
+
+E  shelf stiffness and strength (2.0 mm 6061 cantilevered from the 2 posts; R08, R13)
+  wafer (9.6 g) on the front buttons: deflection 0.004 mm, bending stress 0.1 MPa (6061-T6 yield 276, factor 1904.3)
+  operator presses the front edge with 5 N: deflection 0.232 mm, bending stress 7.7 MPa (6061-T6 yield 276, factor 35.9)
+  paddle snag: 40 N at the front edge (ARM-WEE tine yield load): deflection 1.859 mm, bending stress 61.6 MPa (6061-T6 yield 276, factor 4.5)
+  (beam 77 wide x 2.0 thick, length 79 mm from the posts, clamped: conservative; the 40 N case is a crash that ARM-INT-R05 stops at < 40 N, ARM-WEE Q7)
+  button coplanarity: the 4 PEEK buttons are pressed in and faced as a set to 0.5 ± 0.02 proud (one setup): wafer rock <= 0.04 mm, below the 0.4 mm ARM-WEE pad clearance
+
+F  first-pick location budget (R07: centre within ±0.4 mm of the taught slot pose, flat toward +Y ±10 deg)
+  flat half-angle 19.0 deg; SOP ±10 deg -> flat within ±29.0 deg of +Y; stops at ±35 deg from +Y: margin 6.0 deg (the stops touch the round edge)
+    stop pin positions (Carvera hole ±0.02, pin Ø ±0.01)           ±0.030
+    wafer diameter ±0.3 mm (radius ±0.15) through the 2-stop vee   ±0.183
+    shelf on the Ø5 h6/H7 posts, hole position ±0.02, fit 0.012    ±0.030
+    taught slot pose (ARM-INT teach pin, assumed)                  ±0.100
+  worst-case sum ±0.34, RSS ±0.21 mm vs ±0.40 (ARM-WEE Q6): meets; the wafer diameter is the biggest term (THIN MARGIN 0.06 mm, Q5: ±0.2 mm on the wafer order)
+  the operator pushes each wafer against the 2 stops (SOP); a wafer left forward is seen by the touch check (design 6) only as a pad off the band: the stops, not a sensor, give R07
+
+G  mass, ESD path, IEC/UL 61010-1 (R09, R12, R13)
+  WIO-CAS 1243 g (CAD, PETG at 45 % fill); carrier with 5 wafers 554 g (R09: <= 1 kg lifted)
+  ESD: wafer -> ESD PEEK buttons/stops (1e5-1e9 ohm, Semitron ESd 480 class, as ARM-WEE pads) -> 6061 shelves -> posts and plates -> ball -> spring contact in the nest -> base plate -> deck/PE (the printed nest is insulating, so the spring contact WIO-CAS-C06 is the path; check <= 1e9 ohm in 05)
+  61010-1: cl. 6 no hazardous live parts (two 24 V inputs, DR-10); cl. 7.3 no moving parts, no stored energy; cl. 7.4 stable at 10 deg (D); cl. 8: the carrier is behind the guard-locked front doors (ADR-0019), not an enclosure part, so the 30 N / 5 J tests apply to FRM-ENC; a carrier knocked off its seat opens the seated switch and SW-ORC keeps the arm out (R11); cl. 9: PETG nest away from any heat source (nearest hot surface: CUR plate, > 300 mm)

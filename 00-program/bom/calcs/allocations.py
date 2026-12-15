@@ -338,7 +338,7 @@ def model() -> dict:
                     continue
                 if p is None:
                     if ln["fab_route"] == "print-ad5m" or pid in covered or (
-                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE")):
+                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE", "WIO-CAS", "WIO-PAL")):
                         unpriced.append(pid)
                         continue
                     issues.append(f"{u['id']} {pid}: unpriced and no allocation")
@@ -423,7 +423,7 @@ def main() -> None:
         for ids, usd, basis in items:
             print(f"| {uid} | {', '.join(ids)} | {usd:,.2f} | {basis} |")
     print("\nPrinted parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled parts are covered by "
-          "their own stock lines (CTS-STK, CUR-STK, ATC-STK, WEE-STK). Spares inside unpriced lines are inside the allocations (small).")
+          "their own stock lines (CTS-STK, CUR-STK, ATC-STK, WEE-STK, CAS-STK/CAS-PK, PAL-STK). Spares inside unpriced lines are inside the allocations (small).")
 
     print("\n## Lines not costed here\n")
     print("| Unit | Line | Reason |")

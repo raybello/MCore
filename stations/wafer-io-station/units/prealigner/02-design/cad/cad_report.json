@@ -1,0 +1,315 @@
+{
+ "parts": {
+  "WIO-PAL-M01 chuck": {
+   "material": "6061",
+   "volume_cm3": 27.57,
+   "mass_g": 74.4,
+   "bbox_fu": [
+    -30.0,
+    -30.0,
+    150.0,
+    30.0,
+    30.0,
+    160.0
+   ]
+  },
+  "WIO-PAL-C01 spindle shaft \u00d810, 303, \u00d83 bore": {
+   "material": "303",
+   "volume_cm3": 4.0,
+   "mass_g": 32.0,
+   "bbox_fu": [
+    -5.0,
+    -5.0,
+    100.0,
+    5.0,
+    5.0,
+    156.0
+   ]
+  },
+  "WIO-PAL-M02 spindle housing": {
+   "material": "6061",
+   "volume_cm3": 36.07,
+   "mass_g": 97.4,
+   "bbox_fu": [
+    -20.0,
+    -20.0,
+    112.0,
+    20.0,
+    20.0,
+    146.0
+   ]
+  },
+  "WIO-PAL-M03 motor tower": {
+   "material": "6061",
+   "volume_cm3": 93.0,
+   "mass_g": 251.1,
+   "bbox_fu": [
+    -33.0,
+    -25.0,
+    17.0,
+    33.0,
+    25.0,
+    112.0
+   ]
+  },
+  "WIO-PAL-C02 NEMA 17 40 mm stepper, double shaft (COTS, simplified)": {
+   "material": "motor",
+   "volume_cm3": 71.52,
+   "mass_g": 257.5,
+   "bbox_fu": [
+    -21.15,
+    -21.15,
+    38.0,
+    21.15,
+    21.15,
+    104.0
+   ]
+  },
+  "WIO-PAL-C03 bellows coupling 5-10 (COTS, simplified)": {
+   "material": "steel",
+   "volume_cm3": 4.4,
+   "mass_g": 34.3,
+   "bbox_fu": [
+    -10.0,
+    -10.0,
+    91.0,
+    10.0,
+    10.0,
+    105.0
+   ]
+  },
+  "WIO-PAL-C04 MT6835 encoder PCB (ELC-MCB v4) (COTS, simplified)": {
+   "material": "FR4",
+   "volume_cm3": 1.51,
+   "mass_g": 2.8,
+   "bbox_fu": [
+    -15.0,
+    -15.0,
+    36.0,
+    15.0,
+    15.0,
+    40.0
+   ]
+  },
+  "WIO-PAL-M05 sub-plate": {
+   "material": "6061",
+   "volume_cm3": 66.28,
+   "mass_g": 179.0,
+   "bbox_fu": [
+    -40.0,
+    -50.0,
+    9.0,
+    60.0,
+    40.0,
+    17.0
+   ]
+  },
+  "WIO-PAL-M04 CCD block": {
+   "material": "6061",
+   "volume_cm3": 4.95,
+   "mass_g": 13.4,
+   "bbox_fu": [
+    22.68,
+    -43.66,
+    144.0,
+    49.33,
+    -16.77,
+    158.0
+   ]
+  },
+  "WIO-PAL-C05 TSL1401CL line sensor + IR-pass filter (COTS, simplified)": {
+   "material": "FR4",
+   "volume_cm3": 0.04,
+   "mass_g": 0.1,
+   "bbox_fu": [
+    30.89,
+    -34.4,
+    157.0,
+    40.45,
+    -25.46,
+    158.0
+   ]
+  },
+  "WIO-PAL-M06 CCD stem": {
+   "material": "6061",
+   "volume_cm3": 18.29,
+   "mass_g": 49.4,
+   "bbox_fu": [
+    29.85,
+    -40.59,
+    17.0,
+    46.76,
+    -23.69,
+    144.0
+   ]
+  },
+  "WIO-PAL-M07 LED post": {
+   "material": "6061",
+   "volume_cm3": 13.12,
+   "mass_g": 35.4,
+   "bbox_fu": [
+    43.26,
+    -45.5,
+    17.0,
+    53.26,
+    -35.5,
+    184.0
+   ]
+  },
+  "WIO-PAL-P01 LED head, 850 nm LED + \u00d80.5 pinhole": {
+   "material": "PETG",
+   "volume_cm3": 2.02,
+   "mass_g": 1.2,
+   "bbox_fu": [
+    38.4,
+    -49.07,
+    172.0,
+    56.59,
+    -30.63,
+    184.0
+   ]
+  }
+ },
+ "frame": "Fu: origin on the spindle axis at the deck top, bench axes",
+ "mass_total_g": 1027.9,
+ "placement": {
+  "x": [
+   215.0,
+   315.0
+  ],
+  "y": [
+   70.0,
+   160.0
+  ],
+  "top": 184.0,
+  "wall_front": 40.0
+ },
+ "icd03_proud_mm": 143.0,
+ "handoff": [
+  {
+   "seq": "place",
+   "err": "nominal",
+   "min_mm": 1.0,
+   "body": "WIO-PAL-M01 chuck",
+   "mover": "carried wafer",
+   "where": "set down y +0.0 z +1.0",
+   "to_cas_mm": 4.95,
+   "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+   "to_cas_where": "retreat y -6.0 z -3.0"
+  },
+  {
+   "seq": "place",
+   "err": "dx -1.5 dy -1.5 yaw -2",
+   "min_mm": 1.0,
+   "body": "WIO-PAL-M01 chuck",
+   "mover": "carried wafer",
+   "where": "set down y +0.0 z +1.0",
+   "to_cas_mm": 5.18,
+   "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+   "to_cas_where": "retreat y -69.0 z -3.0"
+  },
+  {
+   "seq": "place",
+   "err": "dx -1.5 dy +1.5 yaw -2",
+   "min_mm": 1.0,
+   "body": "WIO-PAL-M01 chuck",
+   "mover": "carried wafer",
+   "where": "set down y +0.0 z +1.0",
+   "to_cas_mm": 5.2,
+   "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+   "to_cas_where": "retreat y -69.0 z -3.0"
+  },
+  {
+   "seq": "place",
+   "err": "dx +1.5 dy -1.5 yaw +2",
+   "min_mm": 1.0,
+   "body": "WIO-PAL-M01 chuck",
+   "mover": "carried wafer",
+   "where": "set down y +0.0 z +1.0",
+   "to_cas_mm": 4.84,
+   "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+   "to_cas_where": "retreat y -18.0 z -3.0"
+  },
+  {
+   "seq": "place",
+   "err": "dx +1.5 dy +1.5 yaw +2",
+   "min_mm": 1.0,
+   "body": "WIO-PAL-M01 chuck",
+   "mover": "carried wafer",
+   "where": "set down y +0.0 z +1.0",
+   "to_cas_mm": 4.84,
+   "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+   "to_cas_where": "retreat y -21.0 z -3.0"
+  },
+  {
+   "seq": "pick",
+   "err": "nominal",
+   "min_mm": 2.0,
+   "body": "WIO-PAL-M01 chuck",
+   "mover": "carried wafer",
+   "where": "hover y +0.0 z +2.0",
+   "to_cas_mm": 4.95,
+   "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+   "to_cas_where": "entry y -22.0 z -3.0"
+  },
+  {
+   "seq": "pick",
+   "err": "dx -1.5 dy -1.5 yaw -2",
+   "min_mm": 2.0,
+   "body": "WIO-PAL-M01 chuck",
+   "mover": "carried wafer",
+   "where": "hover y +0.0 z +2.0",
+   "to_cas_mm": 5.17,
+   "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+   "to_cas_where": "entry y -67.0 z -3.0"
+  },
+  {
+   "seq": "pick",
+   "err": "dx -1.5 dy +1.5 yaw -2",
+   "min_mm": 2.0,
+   "body": "WIO-PAL-M01 chuck",
+   "mover": "carried wafer",
+   "where": "hover y +0.0 z +2.0",
+   "to_cas_mm": 5.17,
+   "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+   "to_cas_where": "entry y -70.0 z -3.0"
+  },
+  {
+   "seq": "pick",
+   "err": "dx +1.5 dy -1.5 yaw +2",
+   "min_mm": 2.0,
+   "body": "WIO-PAL-M01 chuck",
+   "mover": "carried wafer",
+   "where": "hover y +0.0 z +2.0",
+   "to_cas_mm": 4.84,
+   "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+   "to_cas_where": "entry y -34.0 z -3.0"
+  },
+  {
+   "seq": "pick",
+   "err": "dx +1.5 dy +1.5 yaw +2",
+   "min_mm": 2.0,
+   "body": "WIO-PAL-M01 chuck",
+   "mover": "carried wafer",
+   "where": "hover y +0.0 z +2.0",
+   "to_cas_mm": 4.84,
+   "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+   "to_cas_where": "entry y -37.0 z -3.0"
+  },
+  {
+   "exact_worst_mm": 1.0,
+   "seq": "place",
+   "err": "dx +1.5 dy +1.5 yaw +2",
+   "min_mm": 1.0,
+   "body": "WIO-PAL-M01 chuck",
+   "mover": "carried wafer",
+   "where": "set down y +0.0 z +1.0",
+   "to_cas_mm": 4.84,
+   "to_cas_body": "WIO-CAS WIO-CAS-P01 nest",
+   "to_cas_where": "retreat y -21.0 z -3.0"
+  }
+ ],
+ "handoff_min_nominal_mm": 1.0,
+ "handoff_min_with_errors_mm": 1.0,
+ "handoff_min_to_cas_mm": 4.84
+}

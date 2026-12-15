@@ -1,0 +1,96 @@
+WIO-CAS CAD: parts (Fu), material, volume, mass
+  WIO-CAS-M01 shelf 1                                            6061     13.50 cm3     36.4 g  bbox [-61.53, -59.14, 177.5, 49.26, 49.56, 179.5]
+  WIO-CAS-B01 PEEK buttons slot 1                                PEEK      0.12 cm3      0.2 g  bbox [-36.29, -50.32, 177.5, 45.96, 45.96, 180.0]
+  WIO-CAS-B02 PEEK stop pins slot 1                              PEEK      0.05 cm3      0.1 g  bbox [-43.69, -51.25, 177.5, 14.83, -28.04, 181.0]
+  WIO-CAS-M01 shelf 2                                            6061     13.50 cm3     36.4 g  bbox [-61.53, -59.14, 187.5, 49.26, 49.56, 189.5]
+  WIO-CAS-B01 PEEK buttons slot 2                                PEEK      0.12 cm3      0.2 g  bbox [-36.29, -50.32, 187.5, 45.96, 45.96, 190.0]
+  WIO-CAS-B02 PEEK stop pins slot 2                              PEEK      0.05 cm3      0.1 g  bbox [-43.69, -51.25, 187.5, 14.83, -28.04, 191.0]
+  WIO-CAS-M01 shelf 3                                            6061     13.50 cm3     36.4 g  bbox [-61.53, -59.14, 197.5, 49.26, 49.56, 199.5]
+  WIO-CAS-B01 PEEK buttons slot 3                                PEEK      0.12 cm3      0.2 g  bbox [-36.29, -50.32, 197.5, 45.96, 45.96, 200.0]
+  WIO-CAS-B02 PEEK stop pins slot 3                              PEEK      0.05 cm3      0.1 g  bbox [-43.69, -51.25, 197.5, 14.83, -28.04, 201.0]
+  WIO-CAS-M01 shelf 4                                            6061     13.50 cm3     36.4 g  bbox [-61.53, -59.14, 207.5, 49.26, 49.56, 209.5]
+  WIO-CAS-B01 PEEK buttons slot 4                                PEEK      0.12 cm3      0.2 g  bbox [-36.29, -50.32, 207.5, 45.96, 45.96, 210.0]
+  WIO-CAS-B02 PEEK stop pins slot 4                              PEEK      0.05 cm3      0.1 g  bbox [-43.69, -51.25, 207.5, 14.83, -28.04, 211.0]
+  WIO-CAS-M01 shelf 5                                            6061     13.50 cm3     36.4 g  bbox [-61.53, -59.14, 217.5, 49.26, 49.56, 219.5]
+  WIO-CAS-B01 PEEK buttons slot 5                                PEEK      0.12 cm3      0.2 g  bbox [-36.29, -50.32, 217.5, 45.96, 45.96, 220.0]
+  WIO-CAS-B02 PEEK stop pins slot 5                              PEEK      0.05 cm3      0.1 g  bbox [-43.69, -51.25, 217.5, 14.83, -28.04, 221.0]
+  WIO-CAS-M02 spacer R0                                          6061      0.54 cm3      1.5 g  bbox [-60.03, -27.54, 168.0, -50.03, -17.54, 177.5]
+  WIO-CAS-M02 spacer R1                                          6061      0.46 cm3      1.2 g  bbox [-60.03, -27.54, 179.5, -50.03, -17.54, 187.5]
+  WIO-CAS-M02 spacer R2                                          6061      0.46 cm3      1.2 g  bbox [-60.03, -27.54, 189.5, -50.03, -17.54, 197.5]
+  WIO-CAS-M02 spacer R3                                          6061      0.46 cm3      1.2 g  bbox [-60.03, -27.54, 199.5, -50.03, -17.54, 207.5]
+  WIO-CAS-M02 spacer R4                                          6061      0.46 cm3      1.2 g  bbox [-60.03, -27.54, 209.5, -50.03, -17.54, 217.5]
+  WIO-CAS-M02 spacer R5                                          6061      0.46 cm3      1.2 g  bbox [-60.03, -27.54, 219.5, -50.03, -17.54, 227.5]
+  WIO-CAS-M02 spacer L0                                          6061      0.54 cm3      1.5 g  bbox [22.67, -57.64, 168.0, 32.67, -47.64, 177.5]
+  WIO-CAS-M02 spacer L1                                          6061      0.46 cm3      1.2 g  bbox [22.67, -57.64, 179.5, 32.67, -47.64, 187.5]
+  WIO-CAS-M02 spacer L2                                          6061      0.46 cm3      1.2 g  bbox [22.67, -57.64, 189.5, 32.67, -47.64, 197.5]
+  WIO-CAS-M02 spacer L3                                          6061      0.46 cm3      1.2 g  bbox [22.67, -57.64, 199.5, 32.67, -47.64, 207.5]
+  WIO-CAS-M02 spacer L4                                          6061      0.46 cm3      1.2 g  bbox [22.67, -57.64, 209.5, 32.67, -47.64, 217.5]
+  WIO-CAS-M02 spacer L5                                          6061      0.46 cm3      1.2 g  bbox [22.67, -57.64, 219.5, 32.67, -47.64, 227.5]
+  WIO-CAS-M03 bottom plate                                       6061     50.73 cm3    137.0 g  bbox [-62.03, -59.64, 162.0, 54.0, 58.68, 168.0]
+  WIO-CAS-M04 top plate                                          6061     51.25 cm3    138.4 g  bbox [-62.03, -59.64, 227.5, 54.0, 58.68, 233.5]
+  WIO-CAS-P02 handle                                             PETG     10.45 cm3      6.0 g  bbox [-35.28, -18.55, 233.5, 35.28, 18.55, 253.5]
+  WIO-CAS-C01 post rod Ø5 h6 x 73, M3 ends R (COTS, simplified)  steel     1.33 cm3     10.3 g  bbox [-57.53, -25.04, 164.0, -52.53, -20.04, 231.5]
+  WIO-CAS-C01 post rod Ø5 h6 x 73, M3 ends L (COTS, simplified)  steel     1.33 cm3     10.3 g  bbox [25.17, -55.14, 164.0, 30.17, -50.14, 231.5]
+  WIO-CAS-C02 ball Ø7.94 at 90 (COTS, simplified)                steel     0.26 cm3      2.0 g  bbox [-17.65, -41.56, 158.03, -9.71, -33.62, 165.97]
+  WIO-CAS-C02 ball Ø7.94 at 210 (COTS, simplified)               steel     0.26 cm3      2.0 g  bbox [35.42, 2.98, 158.03, 43.36, 10.91, 165.97]
+  WIO-CAS-C02 ball Ø7.94 at 330 (COTS, simplified)               steel     0.26 cm3      2.0 g  bbox [-29.68, 26.67, 158.03, -21.74, 34.61, 165.97]
+  WIO-CAS-C04 retaining bar Ø6 x 80, 303, parked (COTS, simplified) 303       2.02 cm3     16.2 g  bbox [-61.0, -51.0, 3.0, -55.0, -45.0, 74.5]
+  WIO-CAS-P01 nest                                               PETG    311.35 cm3    177.9 g  bbox [-64.07, -57.68, 9.0, 57.68, 57.68, 166.0]
+  WIO-CAS-C03 dowel Ø4 m6 x 14 vee 90- (COTS, simplified)        steel     0.18 cm3      1.4 g  bbox [-21.24, -43.65, 155.16, -12.7, -29.13, 159.16]
+  WIO-CAS-C03 dowel Ø4 m6 x 14 vee 90+ (COTS, simplified)        steel     0.18 cm3      1.4 g  bbox [-14.67, -46.05, 155.16, -6.12, -31.52, 159.16]
+  WIO-CAS-C03 dowel Ø4 m6 x 14 vee 210- (COTS, simplified)       steel     0.18 cm3      1.4 g  bbox [32.76, 0.31, 155.16, 47.24, 6.68, 159.16]
+  WIO-CAS-C03 dowel Ø4 m6 x 14 vee 210+ (COTS, simplified)       steel     0.18 cm3      1.4 g  bbox [31.54, 7.21, 155.16, 46.03, 13.58, 159.16]
+  WIO-CAS-C03 dowel Ø4 m6 x 14 vee 330- (COTS, simplified)       steel     0.18 cm3      1.4 g  bbox [-29.06, 26.24, 155.16, -17.0, 39.54, 159.16]
+  WIO-CAS-C03 dowel Ø4 m6 x 14 vee 330+ (COTS, simplified)       steel     0.18 cm3      1.4 g  bbox [-34.42, 21.74, 155.16, -22.36, 35.04, 159.16]
+  WIO-CAS-C05 seated switch (COTS, simplified)                   PETG      0.57 cm3      0.3 g  bbox [-14.62, -28.96, 153.16, -0.43, -12.39, 162.0]
+  WIO-CAS-M06 WIO base plate                                     6061    196.99 cm3    531.9 g  bbox [-68.0, -58.0, 0.0, 192.0, 42.0, 9.0]
+  WIO-CAS-P04 bar parking boss + reed                            PETG      3.40 cm3      1.9 g  bbox [-66.0, -56.0, 9.0, -50.0, -40.0, 29.0]
+  total 1243 g (PETG at 45 % fill); carrier (lifted by the operator, without wafers) 506 g
+
+C  placement checks (bench frame)
+  unit above the base plate spans bench x 64.0..187.7, y 60.4..178.7, top 253.5 above the deck
+  to the left inner face (x 30): 34.0 mm (WIO-CAS-P04 bar parking boss + reed); to the front inner face (y 30): 30.4 mm (WIO-CAS-M03 bottom plate); rule >= 30 (ICD-01 1.5)
+  back extent y 178.7 (WIO-CAS-M03 bottom plate): WIO zone y <= 150 (ICD-01 1.3) -> zone change Q2
+
+I  ICD-03 3.3: highest carrier structure inside the paddle footprint (tines |x| 41.5-54.5 for y <= 31.4, root |x| <= 54.5 for y <= -42.5), below each slot seat
+  slot 1: seat z   0.0 (Fc), highest structure under it in the footprint z -12.00 -> 12.00 mm proud (rule >= 8)
+  slot 2: seat z  10.0 (Fc), highest structure under it in the footprint z   0.55 ->  9.45 mm proud (rule >= 8)
+  slot 3: seat z  20.0 (Fc), highest structure under it in the footprint z  10.55 ->  9.45 mm proud (rule >= 8)
+  slot 4: seat z  30.0 (Fc), highest structure under it in the footprint z  20.55 ->  9.45 mm proud (rule >= 8)
+  slot 5: seat z  40.0 (Fc), highest structure under it in the footprint z  30.55 ->  9.45 mm proud (rule >= 8)
+
+H  hand-off check: ARM-WEE fork (ARM-WEE_handoff.step) along the pick and place sequences, DR-03 errors
+  slot 1 pick  nominal                      min   1.06 mm (carried wafer to stops 1) at hover y +0.0 z +2.0
+  slot 1 pick  dx -1.5 dy -1.5 yaw -2       min   1.26 mm (carried wafer to stops 1) at hover y +0.0 z +2.0
+  slot 1 pick  dx -1.5 dy +1.5 yaw -2       min   1.00 mm (carried wafer to stops 1) at hover y +0.0 z +2.0
+  slot 1 pick  dx +1.5 dy -1.5 yaw +2       min   1.26 mm (carried wafer to stops 1) at hover y +0.0 z +2.0
+  slot 1 pick  dx +1.5 dy +1.5 yaw +2       min   1.00 mm (carried wafer to stops 1) at hover y +0.0 z +2.0
+  slot 1 place nominal                      min   1.00 mm (carried wafer to buttons 1) at set down y -3.0 z +1.0
+  slot 1 place dx -1.5 dy -1.5 yaw -2       min   1.00 mm (carried wafer to buttons 1) at set down y -3.0 z +1.0
+  slot 1 place dx -1.5 dy +1.5 yaw -2       min   0.55 mm (carried wafer to stops 1) at set down y -3.0 z +1.0
+  slot 1 place dx +1.5 dy -1.5 yaw +2       min   1.00 mm (carried wafer to buttons 1) at set down y -3.0 z +1.0
+  slot 1 place dx +1.5 dy +1.5 yaw +2       min   0.55 mm (carried wafer to stops 1) at set down y -3.0 z +1.0
+  slot 3 pick  nominal                      min   1.06 mm (carried wafer to stops 3) at hover y +0.0 z +2.0
+  slot 3 pick  dx -1.5 dy -1.5 yaw -2       min   1.26 mm (carried wafer to stops 3) at hover y +0.0 z +2.0
+  slot 3 pick  dx -1.5 dy +1.5 yaw -2       min   1.00 mm (carried wafer to stops 3) at hover y +0.0 z +2.0
+  slot 3 pick  dx +1.5 dy -1.5 yaw +2       min   1.26 mm (carried wafer to stops 3) at hover y +0.0 z +2.0
+  slot 3 pick  dx +1.5 dy +1.5 yaw +2       min   1.00 mm (carried wafer to stops 3) at hover y +0.0 z +2.0
+  slot 3 place nominal                      min   1.00 mm (carried wafer to buttons 3) at set down y -3.0 z +1.0
+  slot 3 place dx -1.5 dy -1.5 yaw -2       min   1.00 mm (carried wafer to buttons 3) at set down y -3.0 z +1.0
+  slot 3 place dx -1.5 dy +1.5 yaw -2       min   0.55 mm (carried wafer to stops 3) at set down y -3.0 z +1.0
+  slot 3 place dx +1.5 dy -1.5 yaw +2       min   1.00 mm (carried wafer to buttons 3) at set down y -3.0 z +1.0
+  slot 3 place dx +1.5 dy +1.5 yaw +2       min   0.55 mm (carried wafer to stops 3) at set down y -3.0 z +1.0
+  slot 5 pick  nominal                      min   1.06 mm (carried wafer to stops 5) at hover y +0.0 z +2.0
+  slot 5 pick  dx -1.5 dy -1.5 yaw -2       min   1.26 mm (carried wafer to stops 5) at hover y +0.0 z +2.0
+  slot 5 pick  dx -1.5 dy +1.5 yaw -2       min   1.00 mm (carried wafer to stops 5) at hover y +0.0 z +2.0
+  slot 5 pick  dx +1.5 dy -1.5 yaw +2       min   1.26 mm (carried wafer to stops 5) at hover y +0.0 z +2.0
+  slot 5 pick  dx +1.5 dy +1.5 yaw +2       min   1.00 mm (carried wafer to stops 5) at hover y +0.0 z +2.0
+  slot 5 place nominal                      min   1.00 mm (carried wafer to buttons 5) at set down y -3.0 z +1.0
+  slot 5 place dx -1.5 dy -1.5 yaw -2       min   1.00 mm (carried wafer to buttons 5) at set down y -3.0 z +1.0
+  slot 5 place dx -1.5 dy +1.5 yaw -2       min   0.55 mm (carried wafer to stops 5) at set down y -3.0 z +1.0
+  slot 5 place dx +1.5 dy -1.5 yaw +2       min   1.00 mm (carried wafer to buttons 5) at set down y -3.0 z +1.0
+  slot 5 place dx +1.5 dy +1.5 yaw +2       min   0.55 mm (carried wafer to stops 5) at set down y -3.0 z +1.0
+  exact (BRepExtrema) at the overall worst frame (slot 5 place dx -1.5 dy +1.5 yaw -2, set down y -3.0 z +1.0): 0.508 mm (carried wafer to stops 5); sampled 0.546
+  -> nominal minimum 1.00 mm; with the DR-03 errors minimum 0.55 mm (rule > 0, WIO-CAS-R08: > 0 with errors, >= 1.0 nominal)
+
+wrote cad/WIO-CAS-*.step (made parts), cad/WIO-CAS_loaded.step (wafers, bar in), export/WIO-CAS.step, cad_report.json
