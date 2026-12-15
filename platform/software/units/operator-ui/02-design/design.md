@@ -249,7 +249,7 @@ window; web: the browser's print). Images, metrology and probe results appear as
   the PRS units from SW-ORC's STEP cache of their mapped STEP, which SW-ORC flags when stale), loaded by SW-ORC exactly
   as the twin and `tools/assemble_cell.py` load them and served per unit as `GET /twin/mesh/{UNIT}.glb` (bench mm,
   Z up, placed, one node per part with its part name, **PBR colour and finish from `00-program/layout/materials.yaml`**).
-  The view loads them without the simulation exclusions, so excluded parts (the F1 slot-5 cradle) are still drawn.
+  The view loads them without any simulation exclusion, so a part excluded from the checks is still drawn.
   Units without CAD yet are their envelope boxes in the translucent `envelope` look of materials.yaml. Measured on main:
   **943 parts, 435 298 triangles**.
 * **Arm (R34):** the reBot B601-DM is drawn from the **vendor visual meshes** (Seeed-Projects/reBot-DevArm @ 99255f66,

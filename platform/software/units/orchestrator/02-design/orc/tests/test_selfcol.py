@@ -57,7 +57,7 @@ def test_startup_refuses_self_colliding_park_without_the_named_exclusion():
     async def go():
         from mcore_orc.cell import Cell
         with pytest.raises(TaughtPoseError, match="park tool=fork"):
-            await Cell.simulated(twin_exclusions=("rck-slot5-fork-cradle", "cts-lid-arm-int-neck"))
+            await Cell.simulated(twin_exclusions=("cts-lid-arm-int-neck",))
     run(go())
 
 

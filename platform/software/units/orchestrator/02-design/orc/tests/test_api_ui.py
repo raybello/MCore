@@ -79,13 +79,11 @@ def test_display_geometry_materials_and_tool_mounts(ui_client, twin):
     m = np.array(mounts["probe"]["flange_at_park"]).reshape(4, 4)
     assert np.allclose(m[:3, :3] @ m[:3, :3].T, np.eye(3), atol=1e-3)            # a rigid pose
     assert abs(m[0, 3] - 290) < 60 and abs(m[1, 3] - 310) < 60                    # above rack slot 2 (ARM-RCK)
-    # the view shows every part, also those a simulation exclusion removes from the checks (F1 cradle)
-    excluded = {p.name for p in export.display_geometry().parts if p.unit == "ARM-RCK"} - \
-        {p.name for p in twin.geo.parts if p.unit == "ARM-RCK"}
-    assert excluded
+    # the view shows every part of the unit's current export (display geometry, no simulation exclusions)
+    shown = {p.name for p in export.display_geometry().parts if p.unit == "ARM-RCK"}
     data = ui_client.get("/api/v1/twin/mesh/ARM-RCK.glb", headers=h).content
     names = set(trimesh.load(io.BytesIO(data), file_type="glb", force="scene").graph.nodes_geometry)
-    assert excluded <= names
+    assert shown and shown == names and {p.name for p in twin.geo.parts if p.unit == "ARM-RCK"} <= names
     assert export.part_look("PRS-MFR", "granite top")["colour"] == "#232427"     # materials.yaml library: granite
     assert export.part_look("PRS-T2P", "PRS-T2P envelope")["opacity"] < 1
 
