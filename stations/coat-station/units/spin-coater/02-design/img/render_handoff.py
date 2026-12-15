@@ -6,8 +6,7 @@
 Outputs (this folder):
   handoff.png   side section along the paddle heading (approach, release, retreat, lift) + top view of the paddle
                 over the chuck with the flat and the index window; key clearances written on the figure
-  handoff.gif   the same section animated through approach -> place -> release -> retreat -> lift, with the minimum
-                vertical clearance of the paddle to the bowl rim and to the raised lid on each frame
+  (handoff.gif, the hand-off cycle, is now a 3D render with exact clearances: render_handoff_3d.py)
   layout.png    top view of the CTS zone: coater footprint, WET arm-side wall, PRS tray, arm base, insertion arrow
 """
 import math
@@ -18,7 +17,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
-from matplotlib.animation import FuncAnimation, PillowWriter  # noqa: E402
 from matplotlib.patches import Circle, Polygon, Rectangle  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -167,33 +165,6 @@ fig.tight_layout()
 fig.savefig(HERE / "handoff.png", dpi=110)
 plt.close(fig)
 
-# ---------------------------------------------------------------- animation
-frames = []
-for (n0, s0, z0, w0), (n1, s1, z1, w1) in zip(keys[:-1], keys[1:]):
-    steps = max(3, int(max(abs(s1 - s0), abs(z1 - z0)) / 12))
-    for i in range(steps):
-        f = i / steps
-        frames.append((n1, s0 + (s1 - s0) * f, z0 + (z1 - z0) * f, w0 if f < 0.5 else w1))
-frames.append(keys[-1][:1] + keys[-1][1:])
-fig, ax = plt.subplots(figsize=(8.5, 5.2))
-
-
-def upd(k):
-    n, s, z, w = frames[k]
-    c_rim, c_lid = clearances(s, z, w)
-    rim = "—" if math.isnan(c_rim) else f"{c_rim:5.1f}"
-    draw_section(ax, s, z, w, title=f"{n}   ·   tine over bowl rim: {rim} mm   ·   wafer/paddle under raised skirt: "
-                 f"{c_lid:5.1f} mm")
-    return []
-
-
-anim = FuncAnimation(fig, upd, frames=len(frames))
-anim.save(HERE / "handoff.gif", writer=PillowWriter(fps=6), dpi=80)
-plt.close(fig)
-mins = [clearances(s, z, w) for _, s, z, w in frames]
-print(f"handoff.gif: {len(frames)} frames; min tine-over-rim {np.nanmin([m[0] for m in mins]):.1f} mm, "
-      f"min under raised skirt {min(m[1] for m in mins):.1f} mm")
-
 # ---------------------------------------------------------------- layout top view
 fig, ax = plt.subplots(figsize=(9, 6))
 ox, oy = P.STATION_XY
@@ -232,4 +203,4 @@ ax.set_aspect("equal")
 ax.set_title("CTS-SPN in the bench frame (top view, mm)")
 fig.tight_layout()
 fig.savefig(HERE / "layout.png", dpi=110)
-print("wrote handoff.png, handoff.gif, layout.png")
+print("wrote handoff.png, layout.png")

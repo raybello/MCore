@@ -33,8 +33,10 @@ ROOT_PAD = (0.0, -48.5)       # ICD-03 3.2 root pad in Fp
 TINE_PADS = ((45.5, 16.8), (-45.5, 16.8))
 PAD_D = 8.0                   # PEEK pad diameter, ASSUMPTION (ARM-WEE not designed); used for the index window
 HEADING = 68.0                # paddle insertion heading in the deck frame (cts_arm_check.py; J5 gives no IK at 75-115)
-TINE_TIP_Y = 30.0             # ASSUMPTION: tine tips at y = +30 in Fp (ARM-WEE not designed; pads at +16.8, Ø8)
-RETREAT_L = 60.0              # horizontal retreat at Z_s - 3 before lifting (calcs D7: tines leave the wafer at 57.5)
+TINE_TIP_Y = 28.0             # ARM-WEE wee_params.TINE_TIP_Y (PR #61): tine tips at y = +28 in Fp (was assumed +30)
+TINE_TIP_R = 5.0              # ARM-WEE wee_cad.paddle(): full-round tine tips, radius = half the 10 mm tine width
+RETREAT_L = 60.0              # horizontal retreat at Z_s - 3 before lifting (calcs D7: the turned retreat leaves the
+                              # round tine tips 2.3 mm outside the wafer edge before the lift)
 RETREAT_TH = 4.0              # retreat direction turned 4 deg toward deck +X from -heading (away from the WET wall, Q1);
                               # the tines move 60 sin 4 = 4.2 mm sideways, inside the 13 mm tine-chuck gap (calcs D9b)
 PLACE_ERR = 0.78              # ARM-INT calcs C worst-case sum of the hand-off position error (mm)
@@ -78,7 +80,7 @@ DRAIN_XY, DRAIN_D = (50.0, -20.0), 10.0
 LID_TOP_D, LID_TOP_T = 152.0, 4.0
 LID_UNDERSIDE_Z = Z_S + 12.0  # closed
 SKIRT_OD, SKIRT_WALL = 142.0, 3.0
-SKIRT_BOT_Z = Z_S - 22.5      # 8.5 mm overlap below the bowl rim (11.5 mm over the wafer at approach when raised)
+SKIRT_BOT_Z = Z_S - 22.5      # 8.5 mm overlap below the bowl rim (12.0 mm over the wafer at approach when raised, calcs D4)
 LID_STROKE = 55.0             # guided cylinder stroke (Z_S 125: raised top stays <= 200)
 TUBE_PROUD = 1.2              # nozzle tubes lie in 2 mm grooves on the lid top, 1.2 mm proud
 NOZZLE_TIP_Z = Z_S + 8.0      # resist nozzle 8 mm above the wafer underside (7.5 above the wafer top)

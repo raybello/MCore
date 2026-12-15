@@ -30,7 +30,7 @@ Placement: Fc origin at bench **(535, 728, 186.18)** (`00-program/layout/placeme
 | Speed feedback | motor halls; spindle slot disc | **Spindle tach/index disc (35 slots + 1 solid) and an IR slot sensor.** Reads the spindle, so a broken belt cannot fake "0 rpm" for the lid lock (SF-04); 0.02–0.35 % period resolution [B19]; the solid slot is the index for R08 |
 | Vacuum to the chuck | rotary union; hollow shaft + lip seal | **Hollow 316 shaft (Ø4 bore) + one PTFE lip seal at its lower end** in a seal block. One seal (≈ 30 N mm worst case) keeps the torque budget [B8]; a spare seal is in the BOM |
 | Splash containment vs arm access | tall fixed bowl (paddle can't descend); dispense arm over an open bowl; **low bowl + lid with a skirt** | **Low PP bowl (rim 14 mm under the seat) + PP lid whose skirt drops 10 mm inside the bowl wall.** The paddle passes over the rim with 8 mm to spare at release [D3]; spin and dispense happen with the lid closed, which contains splash, gives a ≥ 4.5 m/s inward gap velocity [G6] and keeps FFU downflow off the wet film |
-| Lid motion | hinge (swings into the PRS zone or the band); slide (skirt blocks it); **vertical lift** | **Guided twin-rod cylinder, 55 mm stroke, on the −X side.** Lid top raised 200.0 mm ≤ 200 cap [A6]; skirt 11.5 mm over the wafer at approach [D4]; 0 interference frames over the travel (lid GIF) |
+| Lid motion | hinge (swings into the PRS zone or the band); slide (skirt blocks it); **vertical lift** | **Guided twin-rod cylinder, 55 mm stroke, on the −X side.** Lid top raised 200.0 mm ≤ 200 cap [A6]; skirt 12.0 mm over the wafer at approach [D4]; 0 interference frames over the travel (lid GIF) |
 | Nozzles | moving dispense arm | **Both nozzles fixed in the lid**: resist on the axis 7.5 mm over the wafer, EBR at r 45. No moving arm, dispense only with the lid closed (R11) |
 | Dispense | syringe pump; dispense valve on the liquid | **Time-pressure from vented reservoirs** (V9 resist, V10 EBR: 3/2 air valves, nothing wetted), PVDF check valve (7 kPa crack) at each nozzle keeps the line primed and stops drips; reservoir level ≥ 41 mm under the nozzle tip [F6]. RSS volume error ±2.8 % vs ±5 % [F5] |
 
@@ -57,7 +57,27 @@ Placement: Fc origin at bench **(535, 728, 186.18)** (`00-program/layout/placeme
     +X (away from the wall) and raising the seat 5 mm gives the 20.5 mm. The neighbouring variants plateau at
     20.1–20.7 mm, so this is the most the coater alone can give: **the margin over the rule is 0.5 mm.** More margin
     would need another station to move (WET wall at x ≤ 285: + about 6 mm, ARM-INT/WET-EXH scope).
-  * The 4° turn moves the tines 4.2 mm sideways during the retreat; the tine–chuck gap stays 8.8 mm [D9b].
+  * The 4° turn moves the tines 4.2 mm sideways during the retreat; the tine–chuck gap stays 8.8 mm [D9b]. It also
+    moves the −x tine tip toward the wafer edge: with the ARM-WEE full-round tips (y +28, R5, PR #61) the tip is
+    **2.25 mm outside the wafer** when the paddle lifts [D7]. A square tip at y +30 (the earlier assumption) would sit
+    1.0 mm inside the wafer outline and catch its edge on the lift, so the round tips are required by this path.
+* **3D hand-off cycle check** (`img/render_handoff_3d.py`, 2026-12-15): the CTS-SPN CAD export, the ARM-WEE fork as
+  designed (`ARM-WEE_handoff.step`) and the wafer, through the whole cycle (lid opens 55 mm, place on the checked path,
+  retreat, lid closes and locks, short spin, stop and index, lid opens, pick, lid closes): 1188 samples (≤ 1 mm of
+  motion each, 0.25 mm at the seat), exact distances (OpenCascade BRepExtrema) between every moving body (fork, wafer,
+  lid, nozzle tubes, lid arm and rods) and every other body. **0 collisions, 0 samples below a rule.** Minima:
+
+  | Pair | Minimum | Rule | Where |
+  |---|---|---|---|
+  | fork ↔ chuck M05 | 11.3 mm | ≥ 2.28 [D9] | 26 mm into the turned retreat (8.8 mm [D9b] is the lateral bound) |
+  | fork ↔ bowl M06 | 8.0 mm | ≥ 2 (ICD-03 3.4) | release and retreat, tines over the rim [D3] |
+  | fork ↔ other CTS body | 4.55 mm | ≥ 2 (ICD-03 3.4) | BLDC motor C01 (top z 126, 1 mm above the seat) beside the paddle, 11 mm into the retreat |
+  | fork, carried wafer ↔ raised lid | 12.0 mm | ≥ 10 [D4] | wafer under the skirt at Z_s + A |
+  | seated wafer ↔ fork | 2.25 mm at the lift | > 0 | round tip at the wafer edge [D7]; 3 mm under the wafer at release depth |
+  | seated wafer ↔ closing lid | 5.5 mm | > 0 | EBR nozzle tip |
+  | lid ↔ bowl | 2.0 mm | > 0 | skirt inside the bowl wall (radial) |
+
+  Arm-link clearances are not in this scene; `calcs/cts_arm_check.py` checks them along the same path (above).
   * **Every other hand-off passes ARM-INT's end-point method** with the coater in place (lid closed): 22 targets
     (cassette, prealigner, WET, CUR, PRS chuck and dock, 6 rack slots, 6 feeders, up-camera, 2 trays).
   * Path check of ARM-INT's own sequences: 21 of 22 pass. **WET spin-etch fails on joint margin (9.5° vs 10° at 95 mm
@@ -68,7 +88,9 @@ Placement: Fc origin at bench **(535, 728, 186.18)** (`00-program/layout/placeme
 
 ![Hand-off section and paddle over the chuck](img/handoff.png)
 
-![Hand-off motion: approach, place, release, retreat, lift with clearances per frame](img/handoff.gif)
+![Hand-off cycle in 3D: lid opens, place, retreat, lid closes and locks, spin, lid opens, pick, lid closes; exact clearance and its pair per frame](img/handoff.gif)
+
+![Clearance vs time for every pair group over the hand-off cycle, with the rule lines](img/handoff_clearance.png)
 
 ## 4. Chosen design
 
@@ -139,7 +161,7 @@ arrival to departure [J2] (R18 ≤ 120 s). Soft bake follows on CUR-HOT.
 | CTS-SPN-R04 dispense | time-pressure, ±2.8 % RSS [F5]; centre nozzle 7.5 mm over the wafer; EBR nozzle at r 45; EBR PGMEA-based, 50 ml reservoir (SAF-HAZ inventory) | T (gravimetric) in 05 |
 | CTS-SPN-R05 uniformity | 4640 rpm inside the 3500–5500 best-uniformity band; ±1 % speed → ±0.48 % thickness [B3]; closed lid keeps FFU downflow off the film | T in 05 (needs a thickness method, Q8) |
 | CTS-SPN-R06 motor | sensored BLDC + driver; tach to IOB from the spindle disc | I |
-| CTS-SPN-R07 hand-off | seat 14 mm proud of the rim [D2], tines 8 mm over the rim at release [D3], raised skirt 11.5 mm over the wafer [D4], tine–chuck gap 13 mm, 8.8 mm after the 4° retreat [D9, D9b], retreat 60 mm ≥ 57.5 [D7]; every ARM-INT rule met along the whole path, 20.5 mm to the WET wall (Q1 closed) [ARM] | A, D in 05 |
+| CTS-SPN-R07 hand-off | seat 14 mm proud of the rim [D2], tines 8 mm over the rim at release [D3], raised skirt 12.0 mm over the wafer [D4], tine–chuck gap 13 mm, 8.8 mm after the 4° retreat [D9, D9b] (exact 3D minimum 11.3 mm, hand-off GIF), round tine tips 2.25 mm outside the wafer edge at the lift point after the 60 mm turned retreat [D7]; every ARM-INT rule met along the whole path, 20.5 mm to the WET wall (Q1 closed) [ARM] | A, D in 05 |
 | CTS-SPN-R08 orientation | index stop from 60 rpm creep, error ≈ 3.7° [B22] vs ±15° allowed; window to the root pad ±156° [D12, D13] | T in 05 |
 | CTS-SPN-R09 lid | 4.1; closing force 21.5 N ≤ 75 N [E12], 0.2 mJ [E13]; fail-closed, fail-locked | T (SAF-HAZ IT-04) |
 | CTS-SPN-R10 vacuum/trip | 4.1; SF 3.4 at the 45 kPa switch point with the wafer 1.5 mm off centre [C2]; vacuum outlasts the coast 4.7× [C9] | T |

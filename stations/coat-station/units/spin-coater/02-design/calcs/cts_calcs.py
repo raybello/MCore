@@ -210,7 +210,7 @@ tine_bot_rel = P.Z_S - P.RELEASE_DEPTH - P.TINE_T
 RES.append(check("D3 tine bottom over the rim at release (pad top Z_s - 3)", f"{tine_bot_rel - P.BOWL_RIM_Z:.1f}",
                  ">= 2 (ICD-03 margin)", "mm", tine_bot_rel - P.BOWL_RIM_Z >= 2))
 skirt_raised = P.SKIRT_BOT_Z + P.LID_STROKE
-wafer_top_app = P.Z_S + P.A_APPROACH + 0.5 + P.WAFER_T
+wafer_top_app = P.Z_S + P.A_APPROACH + P.WAFER_T   # pad top = wafer underside at Z_s + A (ICD-03 3.4, TCP in the pad-top plane)
 RES.append(check("D4 raised lid skirt over the wafer top at approach (Z_s + A)", f"{skirt_raised - wafer_top_app:.1f}",
                  ">= 10", "mm", skirt_raised - wafer_top_app >= 10, f"skirt bottom {skirt_raised:.0f}, A = {P.A_APPROACH:.0f}"))
 noz_raised = P.NOZZLE_TIP_Z + P.LID_STROKE
@@ -219,10 +219,18 @@ RES.append(check("D5 raised nozzle tips over the wafer top at approach", f"{noz_
 neck_level_r = -P.ROOT_Y + P.NECK_LEVEL_L
 row("D6 paddle level out to r (root 44 + level neck 60)", f"{neck_level_r:.0f}", "mm",
     f"beyond the bowl wall r {P.BOWL_OD / 2:.0f}: the rising neck never meets the bowl")
-r_tine_inner_y = math.sqrt((P.WAFER_D / 2) ** 2 - P.TINE_X[0] ** 2)
-L_min = P.TINE_TIP_Y + r_tine_inner_y + 2
-RES.append(check("D7 retreat length before lifting (tine tips leave the wafer + 2 mm)", f"{P.RETREAT_L:.0f}",
-                 f">= {L_min:.1f}", "mm", P.RETREAT_L >= L_min, f"tine tip at y +{P.TINE_TIP_Y:.0f} ASSUMPTION (ARM-WEE)"))
+# D7: the -x tine moves L sin(th) toward +x_p during the turned retreat (PM review Q1), so its inner tip must clear the
+# wafer outline before the vertical lift. ARM-WEE tips are full rounds (centre at y_tip - r, x = +-48).
+def tip_gap(L, th=P.RETREAT_TH):
+    xc = -(P.TINE_X[0] + P.TINE_X[1]) / 2 + L * math.sin(math.radians(th))
+    yc = P.TINE_TIP_Y - P.TINE_TIP_R - L * math.cos(math.radians(th))
+    return math.hypot(xc, yc) - P.TINE_TIP_R - P.WAFER_D / 2
+
+
+L_min = next(L / 10 for L in range(300, 1500) if tip_gap(L / 10) >= 2.0)
+RES.append(check("D7 round tine tip outside the wafer edge at the lift point (60 mm retreat turned 4 deg)",
+                 f"{tip_gap(P.RETREAT_L):.2f}", ">= 2 (L >= %.1f)" % L_min, "mm", tip_gap(P.RETREAT_L) >= 2.0,
+                 "ARM-WEE tips (PR #61); a square tip at y +30 would sit 1.0 mm INSIDE the wafer (lift would catch it)"))
 cap_r = (P.BOWL_ID - P.CHUCK_D) / 2
 row("D8 radial room between the chuck and the bowl wall for the tines", f"{(P.BOWL_ID / 2) - P.TINE_X[1]:.1f}", "mm",
     f"tine outer edge r {P.TINE_X[1]:.0f}, bowl wall r {P.BOWL_ID / 2:.0f}")
