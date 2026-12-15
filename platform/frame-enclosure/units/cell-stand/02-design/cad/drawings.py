@@ -75,7 +75,9 @@ SHEETS = [  # (sheet, [(part, x, y, w, h, note)]) in sheet coordinates (x along 
     (2, [("B", 0, 0, P.W, P.D, "top, upper"), ("C", P.W + P.KERF, 0, P.Z_PANEL1 - P.Z_PANEL0, P.Y1 - P.Y0,
                                                     "side panel")]),
     (3, [("D", 0, 0, P.W, P.Z_PANEL1 - P.Z_PANEL0, "back panel")]),
-    (4, [("E", 0, 0, P.X_IN1 - P.X_IN0, P.Y1 - P.Y0, "shelf")]),
+    (4, [("E", 0, 0, P.X_IN1 - P.X_IN0, P.Y1 - P.Y0, "shelf")] +
+        [("N", P.X_IN1 - P.X_IN0 + 60 + i * (P.W6 + 40), 60 + j * (P.BLOCK_L + 40), P.W6, P.BLOCK_L, "")
+         for i in range(4) for j in range(2)]),
 ]
 STORE_CUTS = {1: [("x", P.W + P.KERF / 2), ("y", P.D + P.KERF / 2, 0, P.W)],
               2: [("x", P.W + P.KERF / 2), ("y", P.D + P.KERF / 2, 0, P.W)],
@@ -90,8 +92,11 @@ def cut_sheets():
         ax.add_patch(Rectangle((0, 0), Lx, Ly, fc="#f7f7f5", ec=INK, lw=2))
         for pid, x, y, w, h, note in items:
             ax.add_patch(Rectangle((x, y), w, h, fc=PLY, ec=CUT, lw=2.2))
-            ax.text(x + w / 2, y + h / 2, f"{pid}\n{note}\n{mi(w)}\nx {mi(h)}", ha="center", va="center",
-                    fontsize=16, weight="bold", color=INK)
+            if note:
+                ax.text(x + w / 2, y + h / 2, f"{pid}\n{note}\n{mi(w)}\nx {mi(h)}", ha="center", va="center",
+                        fontsize=16, weight="bold", color=INK)
+            else:
+                ax.text(x + w / 2, y + h / 2, pid, ha="center", va="center", fontsize=14, weight="bold", color=INK)
             if pid == "E":
                 nx, ny = P.SHELF_NOTCH
                 for cx in (x, x + w - nx):
@@ -110,6 +115,9 @@ def cut_sheets():
                 ax.text(x1 + 70, c[1], "S", color="#d35400", va="center", fontsize=16, weight="bold")
         dim(ax, (0, Ly), (Lx, Ly), 140, "sheet 2438 (96\")", fs=14)
         dim(ax, (0, 0), (0, Ly), -120, "1219 (48\")", horiz=False, fs=14)
+        if n == 4:
+            ax.text(P.X_IN1 - P.X_IN0 + 60, 2 * (P.BLOCK_L + 40) + 80, f"8 x N foot block plies\n{mi(P.W6)} x "
+                    f"{mi(P.BLOCK_L)}", fontsize=14, weight="bold")
         ax.text(Lx - 10, -60, "grey = offcut (keep: shims, test pieces, a threshold ramp)", ha="right", fontsize=12,
                 color="#666")
         ax.set_xlim(-260, Lx + 200)
@@ -313,16 +321,31 @@ def drawings():
                  {"bottom": "outer face (touches the side apron J)", "left": "bottom end (stands on the sill)",
                   "top": "inner face"}, extra=leg_extra)
     # --- M sill plies
-    cu = [cy - P.Y0 + d for cy in P.LEG_YC for d in (-P.CASTER_HOLES / 2, P.CASTER_HOLES / 2)]
+    cu = [cy - P.Y0 + d for cy in P.CASTER_Y for d in (-P.CASTER_HOLES / 2, P.CASTER_HOLES / 2)]
     cv = [P.LEG_XC[0] - P.X_SILL_L[0] + d for d in (-P.CASTER_HOLES / 2, P.CASTER_HOLES / 2)]
     part_drawing("M", "sill, 2 plies of 2x6 laid flat and glued (2 sills, 4 plies) · underside view",
-                 P.Y1 - P.Y0, P.W6, P.T, [(u, v, 3 / 16 * IN, "a") for u in cu for v in cv],
+                 P.Y1 - P.Y0, P.W6, P.T, [(u, v, 3 / 16 * IN, "a") for u in cu for v in cv] +
+                 [(fy - P.Y0, fx - P.X_SILL_L[0], 18.0, "f") for fx, fy in P.FEET_HARD if fx < P.W / 2],
                  {"a": "Ø3/16\" (4.8) pilot, 60 mm deep, for 5/16 x 2-1/2\" lag screws through the caster plate; drill "
-                       "after laminating (step 2). The caster plate is centred on the leg (dashed square)",
+                       "after laminating (step 2). Caster plates (dashed squares) are centred 152.5 mm in from each "
+                       "end so the wheel never swings under a foot block (purple)",
+                  "f": "Ø18 x 35 mm deep (BLIND) clearance for the M16 foot stud (step 2)",
                   "b": "upper ply: no holes; 6 x #9 x 2-1/2\" screws from the top ply into the lower ply"},
                  {"bottom": "outer edge (flush with the side panel C)", "left": "front end", "top": "inner edge"},
-                 window=200, extra=lambda ax: [ax.add_patch(Rectangle((cy - P.Y0 - 45, P.LEG_XC[0] - P.X_SILL_L[0] - 45), 90, 90,
-                                                          fill=False, ec="#555", ls="--", lw=1.5)) for cy in P.LEG_YC])
+                 window=260, extra=lambda ax: [ax.add_patch(Rectangle((cy - P.Y0 - 45, P.LEG_XC[0] - P.X_SILL_L[0] - 45), 90, 90,
+                                                          fill=False, ec="#555", ls="--", lw=1.5)) for cy in P.CASTER_Y] +
+                 [ax.add_patch(Rectangle((y0, 0), P.BLOCK_L, P.W6, fill=False, ec="#7d3c98", ls="--", lw=1.5))
+                  for y0 in (0, P.Y1 - P.Y0 - P.BLOCK_L)])
+    # --- N foot block
+    part_drawing("N", "foot block: 2 plies of 3/4 in plywood glued (4 blocks, 8 plies) · top face of the upper ply",
+                 P.W6, P.BLOCK_L, P.TP, [(41.5, P.BLOCK_L / 2, 1.125 * IN, "b"), (41.5, P.BLOCK_L / 2, 17.0, "a")],
+                 {"a": "Ø17 (11/16\") THROUGH both plies for the M16 stud, 41.5 mm from the OUTER edge, centred on the "
+                       "75 mm width",
+                  "b": "UPPER ply only: 1-1/8\" Forstner counterbore 14 mm deep from its top face; an M16 nut is set "
+                       "in it with 2-part epoxy (it becomes the thread of the foot)",
+                  "c": "glue both plies; glue the block under the sill end (outer edge and end flush) + 4 x #9 x "
+                       "2-1/2\" screws up into the sill, clear of the hole"},
+                 {"bottom": "front edge (= sill end)", "left": "outer edge (side panel side)", "top": "inner edge"})
     # --- C side panel
     h_p = P.Z_PANEL1 - P.Z_PANEL0
     us = [75 + 150 * i for i in range(6)]

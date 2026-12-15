@@ -36,8 +36,8 @@ LINES = [
      HD.format("1000136531"), "casters to sills", "Nepean 182, South Keys 281"),
     ("S09", "Paulin 5/16 in plain steel washer, zinc (each)", "Home Depot", "1000131518", 0.21, 16, "LISTING",
      HD.format("1000131518"), "caster lags", "South Keys 4614"),
-    ("S10", "GRK #9 x 2-1/2 in R4 multi-purpose screws, 100 pcs", "Home Depot", "1000739588", 25.18, 1, "LISTING",
-     HD.format("1000739588"), "laminations, top A (≈ 96 used)", "South Keys 17"),
+    ("S10", "GRK #9 x 2-1/2 in R4 multi-purpose screws, 100 pcs", "Home Depot", "1000739588", 25.18, 2, "LISTING",
+     HD.format("1000739588"), "laminations, top A, foot blocks (≈ 122 used)", "South Keys 17"),
     ("S11", "GRK #9 x 1-3/4 in R4 multi-purpose screws, 100 pcs", "Home Depot", "1000739587", 20.58, 1, "LISTING",
      HD.format("1000739587"), "panels C, D, shelf E (58 used)", "South Keys 10"),
     ("S12", "Paulin #8 x 1-1/4 in flat-head square-drive wood screws, zinc, 100 pcs", "Home Depot", "1000141297", 6.95,
@@ -50,8 +50,8 @@ LINES = [
      HD.format("1000119746"), "all glued joints (≈ 2.6 m2)", "South Keys 53"),
     ("S16", "Varathane Professional oil-based polyurethane, satin clear, 946 ml", "Home Depot", "1000111868", 36.62, 2,
      "LISTING", HD.format("1000111868"), "3 coats, all faces of the top, panels, shelf (≈ 6.5 m2)", "Nepean 12"),
-    ("S17", "VEVOR levelling casters GD-80F type, set of 4, 63 mm nylon wheel, 90 x 90 plate 70 x 70, 102 mm, "
-            "500 kg per caster, NBR/TPE pad", "vevor.ca (online, ships in Canada)", "GD-80F set (p_010955679946)",
+    ("S17", "VEVOR levelling casters GD-80F type, set of 4, 63 mm nylon wheel, 90 x 90 plate 70 x 70, 102 mm "
+            "(rolling only; their rubber pads stay up)", "vevor.ca (online, ships in Canada)", "GD-80F set (p_010955679946)",
      71.99, 1, "LISTING",
      "https://www.vevor.ca/leveling-caster-c_10475/leveling-casters-gd-80f-4pcs-low-noise-1000kg-2200lbs-footmaster-caster-p_010955679946",
      "4 levelling casters", "online; free shipping assumed, check at checkout"),
@@ -59,6 +59,22 @@ LINES = [
      "1000102653", 21.98, 1, "LISTING", HD.format("1000102653"), "4 foot pockets",
      "online in stock, not in Ottawa stores 2026-12-15; if the cell keeps Ø40 Elesa feet buy the 1-3/4 in bit "
      "(Diablo 1001633690, 29.98) instead"),
+    ("S23", "Ganter GN 343.2-60-M16-80-OS levelling foot, steel, no cap (Ø60 base, M16 x 80 stud, 7 kN static, "
+            "one hex nut included)", "Elesa Canada B2B store (add to the kit-1 feet order MCORE-194)",
+     "GN 343.2-60-M16-80-OS", 35.00, 4, "ESTIMATE", "https://elesa.com/en/elesab2bstoreca",
+     "parked support, 4 corners", "basis: J.W. Winco stainless GN 343.6-60-M16 US$41-60 (zoro.com, chipsfind); the "
+     "zinc-steel GN 343.2 is cheaper; replace with the Elesa cart price"),
+    ("S24", "M16 x 2.0 hex nut, zinc, class 8 (pack of 5 or more)", "Amazon.ca or Fastenal Ottawa", "-", 10.00, 1,
+     "ESTIMATE", "https://www.amazon.ca/s?k=M16+hex+nut+zinc", "nut epoxied in each foot block (4)",
+     "the foot's own nut is the jam nut"),
+    ("S25", "2-part epoxy (J-B Weld or Gorilla), 25-60 ml", "Home Depot", "-", 12.00, 1, "ESTIMATE",
+     "https://www.homedepot.ca/en/home/categories/decor/paint/adhesives-and-sealants/glues-and-epoxy.html",
+     "fix the M16 nuts in the blocks", ""),
+    ("S26", "SAKRETE concrete mix 30 kg bag (ballast, never opened)", "Home Depot", "1000109060", 6.98, 2, "LISTING",
+     HD.format("1000109060"), "60 kg ballast on the shelf (calc S2)", "South Keys 268"),
+    ("S27", "Heavy-duty storage tote with lid, about 60 x 40 x 15-30 cm", "Home Depot / Canadian Tire", "-", 15.00, 1,
+     "ESTIMATE", "https://www.homedepot.ca/en/home/categories/storage-and-organization.html",
+     "keeps the ballast bags dry and closed", ""),
     ("S19", "1 in spade or Forstner bit (counterbores)", "Home Depot", "-", 8.00, 1, "ESTIMATE",
      "https://www.homedepot.ca/en/home/categories/tools/power-tool-accessories/drill-bits-and-accessories.html",
      "18 counterbores", "skip if owned"),
@@ -70,6 +86,21 @@ LINES = [
     ("S22", "Sandpaper 120 and 180 grit, foam brush or roller, mineral spirits", "Home Depot", "-", 25.00, 1, "ESTIMATE",
      "https://www.homedepot.ca/en/home/categories/decor/paint.html", "finishing", "skip what you have"),
 ]
+
+
+GROUPS = {"plywood": ("S01",), "lumber": ("S02", "S03"),
+          "steel levelling feet + nuts + epoxy": ("S23", "S24", "S25"), "casters": ("S17",),
+          "bolts, lags, screws, angles": ("S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S12", "S13", "S14"),
+          "finish (glue, polyurethane, filler, sandpaper)": ("S15", "S16", "S21", "S22"),
+          "drill bits": ("S18", "S19", "S20"), "ballast + tote": ("S26", "S27")}
+
+
+def groups():
+    out = {}
+    for name, refs in GROUPS.items():
+        out[name] = sum(l[4] * l[5] for l in LINES if l[0] in refs)
+    assert abs(sum(out.values()) - sum(l[4] * l[5] for l in LINES)) < 0.01
+    return out
 
 
 def main():
@@ -89,6 +120,8 @@ def main():
                   f"{stock} |")
     md += ["", f"* **Total {total:.2f} CAD** before tax ({listing:.2f} LISTING, {total - listing:.2f} ESTIMATE); "
                f"HST 13 % {hst:.2f}; **{total + hst:.2f} CAD with tax**. Tools the owner already has are not counted.",
+           "* **What drives the cost:** " + ", ".join(f"{k} {v:.0f} CAD ({v / total * 100:.0f} %)" for k, v in
+                                                          sorted(groups().items(), key=lambda kv: -kv[1])) + ".",
            "* One trip to Home Depot South Keys covers S01-S16 and S19-S22; S17 is ordered online from vevor.ca "
            "(order first: it is the longest lead, typically 3-7 days); S18 online or at Lee Valley.",
            "* In-store cutting: ask for the panel-saw cuts marked S on the sheet diagrams (`img/cut_sheet_1..4.png`) so "

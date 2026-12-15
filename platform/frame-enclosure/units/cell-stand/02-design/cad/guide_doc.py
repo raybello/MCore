@@ -68,24 +68,28 @@ def note(text):
 # ================================================================================================ content
 h(1, "Build guide · MCore cell stand (FRM-STD)")
 p(f"Plane: {plane(236, 'FRM-STD')}. The stand is the mobile workbench the MCore cell stands on: a two-layer 3/4 in "
-  f"plywood top on a 2x6 / 2x4 spruce frame, three glued plywood shear walls and four levelling casters. Top "
+  f"plywood top on a 2x6 / 2x4 spruce frame, three glued plywood shear walls, four steel levelling feet (parked) and four casters (rolling). Top "
   f"{P.W:.0f} x {P.D:.0f} mm (54 x 37 in), **{P.H_TOP:.0f} mm (30 in) high**; the cell deck ends up about "
-  f"{P.H_TOP + 186.2:.0f} mm above the floor. About {SUM['m_stand']:.0f} kg. Bought parts about "
-  f"**{TOTAL:.0f} CAD + HST ({TOTAL * 1.13:.0f} CAD)**. Build time: two weekends (glue needs to set between steps).")
+  f"{P.H_TOP + 186.2:.0f} mm above the floor. About {SUM['m_stand']:.0f} kg + 60 kg ballast. Bought parts "
+  f"**{TOTAL:.2f} CAD + HST = {TOTAL * 1.13:.2f} CAD**; what drives it: plywood, hardware, the steel feet, the finish "
+  f"and the casters (shopping list). Build time: two weekends (glue needs to set between steps).")
 img("stand_with_cell.png", "The cell on its stand")
 img("stand_iso.png", "The finished stand")
-note("Follow the steps in order. Every part has a letter (A to M) that is the same in the cut list, the drawings and "
+note("Follow the steps in order. Every part has a letter (A to N) that is the same in the cut list, the drawings and "
      "the pictures. Dimensions are millimetres first, inches in brackets. Positions are always measured from the edge "
      "or end named on the drawing.")
 
 h(2, "0 · Safety")
 ul(["**Never lift the loaded cell** (about 160 kg). Put the bare cell frame (FRM-BAS, 32 kg) on the stand with two "
     "people and build the cell up on the stand (step 12).",
-    "**Moving with the cell installed:** only on a flat floor, slope ≤ 2°, no steps or thresholds over 1.5 mm, two "
-    "people, pushing low (at the lower rail, not the top). A 10 mm threshold tips the stand before the small wheels "
-    "climb it (calc S9). Cross thresholds only with the cell removed, over a plywood ramp, pushing low.",
-    "**Parked = pads down.** Before anyone works on the cell, screw all four pads down until the wheels are off the "
-    "floor (step 11).",
+    f"**Moving with the cell installed:** only on a flat floor, slope ≤ 2°, no steps or thresholds over "
+    f"{SUM['hs_max']:.0f} mm, two people, pushing low (at the lower rail, not the top). A 10 mm threshold tips the stand "
+    "before the small wheels climb it (calc S9). Cross thresholds only with the cell removed and the ballast taken out, "
+    "over a plywood ramp (1:8 or flatter), pushing low.",
+    "**Parked = steel feet down.** Before anyone works on the cell, screw the four steel feet down until the wheels are "
+    "off the floor and lock the jam nuts (step 11). Raise the feet only to move the stand.",
+    "**Ballast stays in** (60 kg tote, front-left of the shelf) whenever the stand is parked: it keeps every foot "
+    "loaded so the stand cannot rock under a person leaning on a corner (calc S2).",
     "Cutting and drilling: safety glasses, hearing protection, N95 dust mask; clamp the work, never hold small parts "
     "by hand at the saw; keep hands out of the blade path; unplug to change bits or blades.",
     "Finishing: oil-based polyurethane is flammable and its rags can self-heat. Ventilate, wear nitrile gloves and an "
@@ -94,7 +98,7 @@ ul(["**Never lift the loaded cell** (about 160 kg). Put the bare cell frame (FRM
 
 h(2, "1 · Shopping list")
 p(f"Prices in CAD before HST, read on 2026-12-15 (Home Depot South Keys, 2056 Bank St, Ottawa, stock shown). "
-  f"Full list with links: `{REL}/shopping_list.md`. **Order the casters first** (online, the longest lead).")
+  f"Full list with links: `{REL}/shopping_list.md`. **Order the casters (vevor.ca) and the steel feet (Elesa Canada, with the kit-1 feet order MCORE-194) first**: online, the longest lead.")
 rows = []
 for ref, item, store, sku, u, q, basis, link, use, stock in SH.LINES:
     rows.append([ref, f"[{item}]({link})", store, sku, f"{u:.2f}", str(q), f"{u * q:.2f}", use])
@@ -106,7 +110,8 @@ ul(["Circular saw with a fine plywood blade and a straight-edge guide (or track 
     "Drill/driver and impact driver; bits: 1/8\" (pilots), 3/16\" (caster pilots), 1/4\" (lag pilots), "
     "3/8\" x 6\" long (bolt holes through 127 mm), 1\" spade or Forstner (counterbores), "
     "1-1/8\" Forstner (foot pockets, for the Ø25 feet), countersink; T25 star bit (GRK), #2 square bit, 5/16\" hex driver (SD screws)",
-    "Socket wrench with 9/16\" (3/8 bolts and lags) and 1/2\" (5/16 lags) sockets; hammer or mallet",
+    "Socket wrench with 9/16\" (3/8 bolts and lags) and 1/2\" (5/16 lags) sockets; two 24 mm open-end wrenches "
+    "(steel feet and jam nuts); 11/16\" and 1-1/8\" bits (foot blocks); hammer or mallet",
     "Clamps: 6 bar or pipe clamps ≥ 600 mm (24\") and 2 ≥ 1500 mm (60\") for squaring the frame",
     "Tape measure, combination square, framing square, 600 mm (24\") spirit level, 1.2 m straight edge, pencil",
     "Glue roller or old card, damp rag; random-orbit sander with 120 / 180 grit; brush or foam roller",
@@ -132,7 +137,7 @@ h(2, "4 · Part drawings (every hole, cut and notch)")
 p("All holes are drawn on the face you look at; THROUGH = all the way through; BLIND = to the stated depth (wrap "
   "tape on the bit as a depth flag). Holes for the bolts are drilled through two parts together during assembly "
   "(match drilling), so they always line up: the drawing tells you where to start the bit.")
-for pid in ["A", "B", "C", "D", "E", "G", "H", "J", "K", "L", "M"]:
+for pid in ["A", "B", "C", "D", "E", "G", "H", "J", "K", "L", "M", "N"]:
     img(f"part_{pid}.png", f"Drawing, part {pid}")
 
 h(2, "5 · Assembly")
@@ -141,7 +146,7 @@ p("Each step: first the exploded picture (orange arrows = where each part goes, 
   "until a small bead squeezes out, wipe it off with a damp rag, keep the clamps on 1 h, no load for 24 h.")
 steps_text = {
     1: "Square-check: each sill is straight (string line) and both are the same length (886 mm).",
-    2: "With the pads down the sills stand still; keep them down until step 11.",
+    2: "With the steel feet screwed down the sills stand still; keep them down while you build.",
     3: "Label the legs FL, FR, BL, BR (front/back, left/right) on their top ends.",
     4: "Check the beam is straight after gluing (straight edge along the top): ±1 mm.",
     5: "Diagonals of each frame (beam top corner to rail bottom corner) equal within 1 mm before drilling. Tighten "
@@ -149,14 +154,14 @@ steps_text = {
     6: "The frames now stand on the sills, legs straight up (check with the level on two faces).",
     7: "Diagonals across the top of the frame (front-left to back-right and front-right to back-left) equal ±2 mm "
        "while the panel glue is wet; push the frame square if needed, then drive the screws.",
-    8: "The shelf holds 50 kg spread out; it is not a step.",
+    8: "The shelf carries the 60 kg ballast at the front-left; it is not a step.",
     9: "Let the glue set overnight before step 10.",
     10: "Do not drill the foot pockets yet.",
 }
-TITLES = {1: "Glue up the two sills (M)", 2: "Screw the levelling casters under the sills",
+TITLES = {1: "Glue up the two sills (M)", 2: "Casters, foot blocks (N) and steel feet",
           3: "Glue up the four legs (K + K)", 4: "Glue up the front and back beams (G + H)",
           5: "Bolt the front and back frames", 6: "Frames on the sills, side aprons (J), angles",
-          7: "Glue and screw the shear panels (C, D)", 8: "Drop in the bottom shelf (E)",
+          7: "Glue and screw the shear panels (C, D)", 8: "Bottom shelf (E) and ballast",
           9: "Fix the lower top layer (A)", 10: "Glue the upper top layer (B)"}
 for n in range(1, 11):
     h(3, f"Step {n} · {TITLES[n]}")
@@ -165,7 +170,7 @@ for n in range(1, 11):
     p(steps_text[n])
 
 h(3, "Step 11 · Finish, level and lock")
-img("caster_levelling.png", "Levelling caster: rolling and parked")
+img("caster_levelling.png", "Steel foot and caster: rolling and parked")
 ol(["Sand the top 120 then 180 grit, fill the screw holes in B, ease all edges. Vacuum.",
     "Polyurethane, 3 coats, on **every face and edge of the top**, both shear panels, the back panel and the shelf "
     "(the underside of the top and the frame need 1 coat). Light sanding (220) between coats, 24 h between coats. "
@@ -174,12 +179,17 @@ ol(["Sand the top 120 then 180 grit, fill the screw holes in B, ease all edges. 
     "DI water and rinse bottles.",
     "Roll the stand to its place: back 50 mm or more from the wall (cables), the left wing toward the extraction duct "
     "side, the front clear for the doors (plan below).",
-    "Screw each pad down until it touches the floor, then keep turning each one in turn until all four wheels are just "
-    "off the floor (a sheet of paper slides under every wheel, ≈ 3 mm). Rock the stand by a corner: it must not move.",
-    "Put the 600 mm spirit level on the top along the front edge, the back edge and both sides. Raise the low corner's "
-    "pad (or lower the high one) half a turn at a time until the bubble is centred in all four positions. Then put "
-    "the level across both diagonals.",
-    "Rock test again at each corner: no movement, no click. If one corner is light, turn its pad down a quarter turn.",
+    "Floor: the stand is designed for a **concrete floor** (calc S8). On a wood floor, put it over a joist line and "
+    "check the tap test before the cell goes on.",
+    "Put the ballast tote in place (step 8). Turn each steel foot down with the 24 mm wrench on its stud until the base "
+    "touches the floor, then keep turning each one in turn until all four wheels are just off the floor (a sheet of "
+    "paper slides under every wheel, ≈ 3 mm). The casters' own rubber pads stay up.",
+    "Put the 600 mm spirit level on the top along the front edge, the back edge and both sides. Turn the low corner's "
+    "foot down (or the high one up) a quarter turn at a time until the bubble is centred in all four positions. Then "
+    "put the level across both diagonals.",
+    "Rock test at each corner: push hard down and sideways; no movement, no click. If one corner is light, turn its "
+    "foot down a quarter turn. Then hold each stud with one 24 mm wrench and tighten its jam nut up against the block "
+    "with the other.",
     "Write the date on the underside of the top. Re-check level after the cell frame is on (step 12) and after 1 week."])
 img("clearances.png", "What must stay clear around the stand")
 
@@ -196,17 +206,25 @@ ol(["Two people put the **bare FRM-BAS frame** (32 kg, no deck stations, no encl
     "Put the frame back: each foot drops into its pocket and the frame cannot slide. Raise each foot 3 mm (about 3 "
     "turns of the M6 stem on the 1 mm pitch) so the enclosure skirt keeps its 3 mm gap above the top; then level the "
     "deck to FRM-BAS-R03 with the feet (FRM-BAS build plan).",
-    "Build the cell up on the stand. Never push on the enclosure top while the stations are not yet installed (the "
-    "frame + enclosure alone is light at the top, calc S9)."])
+    "Build the cell up on the stand (FRM-BAS / FRM-ENC build plans)."])
+note("**WARNING · while the frame and enclosure go on.** Until the stations are installed, keep the steel feet down "
+     "and locked and the ballast in, and do not push, pull or lean on the enclosure top. With only the frame and "
+     "enclosure on, the top-heavy cell is easier to tip (calc S9, factor 2.03 instead of 3.20 with the stations). "
+     "Project Manager rule, design review round 1.")
+p("**Front doors:** they swing out to 105° about vertical hinges, so their lowest edge stays **201 mm above the stand "
+  "top** at every angle (measured in the FRM-ENC CAD, calc S9b). Keep anything on the 53.5 mm front ledge lower than "
+  "190 mm. The wet-side door's lowest edge is 341 mm above the left wing: keep the aqueous tray and its bottles lower "
+  "than 330 mm where it swings (y 542-818 of the cell).")
 
 h(2, "6 · Checks when finished")
 table(["Check", "How", "Pass"],
       [["Top height", "tape from floor to top surface, 4 corners", f"{P.H_TOP:.0f} to {P.H_TOP + 15:.0f} mm"],
        ["Level", "600 mm spirit level, 4 edges + 2 diagonals", "bubble centred"],
-       ["No rocking", "push hard on each corner, then sideways at the top", "no visible movement or click"],
+       ["No rocking", "push hard on each corner, then sideways at the top; all 4 wheels off the floor", "no visible "
+        "movement or click"],
        ["Square", "top diagonals", "equal ±2 mm"],
        ["Stiffness (R06)", "tap test: phone vibration app on the cell deck, knock the stand top sideways", "lowest "
-        "peak ≥ 18 Hz (calc 19 Hz)"],
+        f"peak ≥ 18 Hz (calc {SUM['f_low']:.0f} Hz)"],
        ["Beam sag (R05)", "straight edge over the front and back beam with the cell frame on", "< 1 mm"]])
 
 h(2, "7 · Design numbers (from the calcs)")
@@ -214,11 +232,13 @@ table(["Item", "Value", "Requirement"],
       [["Beam deflection under the cell feet", f"{SUM['w_feet']:.2f} mm", "≤ 1 mm"],
        ["Beam bending, factor on CSA strength", f"{SUM['bend_fac']:.1f}", "≥ 2"],
        ["Bolted joints, factor on yield", f"{SUM['bolt_fac']:.1f}", "≥ 2"],
-       ["Worst pad load (design) x 2", f"{2 * SUM['rpark']:.0f} kg", "≤ 500 kg caster rating"],
-       ["Lowest natural frequency", f"{SUM['f_low']:.0f} Hz", "≥ 18 Hz"],
+       ["Worst foot load (design) x 2", f"{2 * SUM['rpark']:.0f} kg", "≤ 714 kg steel foot rating (7 kN)"],
+       ["Smallest foot load, person + 50 kg on any corner", f"{SUM['rmin']:.1f} kg", "≥ 20 kg (no rocking)"],
+       ["Lowest natural frequency", f"{SUM['f_low']:.1f} Hz", "≥ 22.5 Hz (1.25 x 18)"],
        ["Tipping, 200 N at the enclosure top", f"factor {SUM['tip_f']:.2f}, tip angle {SUM['tip_ang']:.0f}°",
         "≥ 1.5, ≥ 10°"],
-       ["Stand mass", f"{SUM['m_stand']:.0f} kg", "≤ 110 kg"]])
+       ["Door clearance above the top", "201 mm at every angle", "> 0"],
+       ["Stand mass", f"{SUM['m_stand']:.0f} kg (+ 60 kg ballast)", "≤ 110 kg"]])
 p(f"Full calculations: `{REL}/calcs/stand_calcs_output.md`. Design: `{REL}/design.md`. CAD: "
   f"`{REL}/cad/stand_cad.py` (STEP and GLB in `cad/export/`).")
 

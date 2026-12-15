@@ -23,7 +23,7 @@ import stand_params as P  # noqa: E402
 COL = {  # render colours (materials.yaml carries the same per part letter)
     "A": (0.86, 0.74, 0.55), "B": (0.90, 0.79, 0.60), "C": (0.80, 0.66, 0.46), "D": (0.78, 0.63, 0.43),
     "E": (0.84, 0.71, 0.50), "G": (0.93, 0.80, 0.52), "H": (0.88, 0.72, 0.42), "J": (0.95, 0.86, 0.62),
-    "K": (0.80, 0.60, 0.36), "L": (0.91, 0.76, 0.48), "M": (0.74, 0.56, 0.34),
+    "K": (0.80, 0.60, 0.36), "L": (0.91, 0.76, 0.48), "M": (0.74, 0.56, 0.34), "N": (0.62, 0.48, 0.30),
     "steel": (0.62, 0.64, 0.67), "zinc": (0.75, 0.77, 0.80), "black": (0.12, 0.12, 0.13), "nylon": (0.92, 0.92, 0.90),
 }
 
@@ -93,7 +93,21 @@ def build(include_hw: bool = True) -> list[dict]:
                         for dx in (-P.CASTER_HOLES / 2, P.CASTER_HOLES / 2):
                             for dy in (-P.CASTER_HOLES / 2, P.CASTER_HOLES / 2):
                                 wp = hole_z(wp, cx + dx, cy + dy, z0, z1, CASTER_PILOT)
+                for fx, fy in P.FEET_HARD:
+                    if xa <= fx <= xb:
+                        wp = hole_z(wp, fx, fy, z0, z0 + 35.0, 18.0)
             add(f"M_sill_{s}_{'lower' if k == 0 else 'upper'}", "M", wp, "sills")
+    # ---- foot blocks N (2 plies glued under each sill end), M16 hole + nut counterbore in the upper ply
+    for fx, fy in P.FEET_HARD:
+        tag = ("F" if fy < P.D / 2 else "B") + ("L" if fx < P.W / 2 else "R")
+        xa, xb = (P.X_SILL_L if fx < P.W / 2 else P.X_SILL_R)
+        for k in range(P.BLOCK_PLIES):
+            z0 = P.Z_BLOCK0 + k * P.TP
+            wp = box(xa, xb, fy - P.BLOCK_L / 2, fy + P.BLOCK_L / 2, z0, z0 + P.TP)
+            wp = hole_z(wp, fx, fy, z0, z0 + P.TP, 17.0)
+            if k == P.BLOCK_PLIES - 1:
+                wp = hole_z(wp, fx, fy, z0 + P.TP - 14.0, z0 + P.TP, 1.125 * P.IN)
+            add(f"N_foot_block_{tag}_{k + 1}", "N", wp, "casters")
 
     # ---- legs K (two plies side by side in X)
     for s, (xa, xb) in sides.items():
@@ -159,6 +173,7 @@ def build(include_hw: bool = True) -> list[dict]:
 
     if include_hw:
         add_hardware(add)
+        add_feet_and_ballast(add)
     return parts
 
 
@@ -219,8 +234,8 @@ def add_hardware(add) -> None:
         sx = 1 if cx < P.W / 2 else -1
         wheel = cq.Workplane("YZ").circle(31.5).extrude(30).translate((cx + sx * trail - 15, cy, 34.5))
         fork = box(cx + sx * trail - 17, cx + sx * trail + 17, cy - 14, cy + 14, 34.5, 60)
-        stem = cyl_z(10, 60, cx, cy, 20.0)
-        pad = cyl_z(0, 10, cx, cy, 60.0)
+        stem = cyl_z(22, 60, cx, cy, 20.0)
+        pad = cyl_z(12, 22, cx, cy, 60.0)                 # caster pad kept UP: the steel feet carry the stand
         add(f"hw_caster_{tag}_plate", "hw", plate.union(body), "casters", COL["steel"])
         add(f"hw_caster_{tag}_wheel", "hw", wheel.union(fork), "casters", COL["nylon"])
         add(f"hw_caster_{tag}_pad", "hw", stem.union(pad), "casters", COL["black"])
@@ -230,6 +245,22 @@ def add_hardware(add) -> None:
                             P.CASTER_LAG[0]).union(
                     cq.Workplane("XY").polygon(6, 12.7).extrude(6).translate((cx + dx, cy + dy, P.CASTER_H - 10)))
                 add(f"hw_lag_caster_{tag}_{dx:+.0f}{dy:+.0f}", "hw", lag, "casters", COL["zinc"])
+
+
+def add_feet_and_ballast(add) -> None:
+    F = P.FOOT_HARD
+    for fx, fy in P.FEET_HARD:
+        tag = ("F" if fy < P.D / 2 else "B") + ("L" if fx < P.W / 2 else "R")
+        base = cyl_z(0, 10, fx, fy, F["d1"]).union(cyl_z(10, F["l3"], fx, fy, 30.0))
+        hexc = cq.Workplane("XY").polygon(6, F["af"] / 0.866).extrude(8).translate((fx, fy, F["l3"]))
+        stud = cyl_z(F["l3"], F["l3"] + F["l1"], fx, fy, F["thread"])
+        jam = cq.Workplane("XY").polygon(6, 24 / 0.866).extrude(13).translate((fx, fy, P.Z_BLOCK0 - 13))
+        add(f"hw_foot_{tag}_base", "hw", base, "casters", COL["steel"])
+        add(f"hw_foot_{tag}_stud", "hw", stud.union(hexc).union(jam), "casters", COL["zinc"])
+    b = P.BALLAST
+    sx, sy, sz = b["size"]
+    add("hw_ballast_tote", "hw", box(b["x"] - sx / 2, b["x"] + sx / 2, b["y"] - sy / 2, b["y"] + sy / 2, P.Z_SHELF1,
+                                     P.Z_SHELF1 + sz), "shelf", (0.35, 0.38, 0.42))
 
 
 def export(parts, path: Path) -> None:

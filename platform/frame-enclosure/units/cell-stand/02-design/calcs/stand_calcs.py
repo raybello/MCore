@@ -152,63 +152,89 @@ for pid, name, stock, qty, L, Wd, Tk in P.PARTS:
         v -= 4 * P.SHELF_NOTCH[0] * P.SHELF_NOTCH[1] * Tk
     vol[stock] += v
 M_WOOD = (vol["ply"] * P.RHO_PLY + (vol["2x4"] + vol["2x6"]) * P.RHO_SPF) / 1e9
-M_HW = 5.0 + 4 * 1.25        # bolts, lags, screws, angles (estimate 5 kg) + 4 casters (VEVOR 5 kg per set)
+M_HW = 5.0 + 4 * 1.25 + 4 * 0.9   # bolts, lags, screws, angles (5 kg) + 4 casters (VEVOR 5 kg/set) + 4 steel feet
 M_STAND = M_WOOD + M_HW
 STAND_ZC = 0.5 * (P.Z_SILL0 + P.H_TOP) * 0.95   # frame and panels spread over the height; top slightly heavier: ~ 410
+BAL = P.BALLAST
+M_SB = M_STAND + BAL["kg"]                       # stand + ballast (always installed)
+X_SB = (M_STAND * P.W / 2 + BAL["kg"] * BAL["x"]) / M_SB
+Y_SB = (M_STAND * P.D / 2 + BAL["kg"] * BAL["y"]) / M_SB
+Z_SB = (M_STAND * STAND_ZC + BAL["kg"] * (P.Z_SHELF1 + BAL["size"][2] / 2)) / M_SB
 out("## S1b · Stand mass")
 out()
 out(f"Plywood {vol['ply'] / 1e9 * 1000:.1f} L x {P.RHO_PLY:.0f} kg/m³, SPF {(vol['2x4'] + vol['2x6']) / 1e9 * 1000:.1f} L "
     f"x {P.RHO_SPF:.0f} kg/m³ (densities in `stand_params.py`): wood **{M_WOOD:.1f} kg**; hardware and casters "
-    f"{M_HW:.1f} kg; stand **{M_STAND:.1f} kg**, centre of mass ≈ {STAND_ZC:.0f} mm above the floor at the plan centre.")
+    f"{M_HW:.1f} kg; stand **{M_STAND:.1f} kg**, centre of mass ≈ {STAND_ZC:.0f} mm above the floor at the plan centre. "
+    f"Ballast {BAL['kg']:.0f} kg (2 x 30 kg bags of concrete mix in a closed tote on the shelf, centred at "
+    f"({BAL['x']:.0f}, {BAL['y']:.0f})): stand + ballast **{M_SB:.1f} kg** at ({X_SB:.0f}, {Y_SB:.0f}, {Z_SB:.0f}).")
 out()
 
 # --------------------------------------------------------------------------------------------- S2 reactions
-XS = sorted({c[0] for c in P.CASTERS})
-YS = sorted({c[1] for c in P.CASTERS})
+SUP = P.FEET_HARD                       # parked: the 4 steel feet
+XS = sorted({c[0] for c in SUP})
+YS = sorted({c[1] for c in SUP})
 XC, YC = sum(XS) / 2, sum(YS) / 2
 A2, B2 = (XS[1] - XS[0]) / 2, (YS[1] - YS[0]) / 2
+CXS = sorted({c[0] for c in P.CASTERS})  # rolling: the 4 casters
+CYS = sorted({c[1] for c in P.CASTERS})
 
 
-def reactions(loads):
-    """Rigid top on 4 equal supports at the caster centres: planar (bilinear) distribution. loads: [(N, x, y)]."""
+def reactions(loads, sup=SUP):
+    """Rigid top on 4 equal supports: planar (bilinear) distribution. loads: [(N, x, y)]."""
+    xs, ys = sorted({c[0] for c in sup}), sorted({c[1] for c in sup})
+    xc, yc, a, b = sum(xs) / 2, sum(ys) / 2, (xs[1] - xs[0]) / 2, (ys[1] - ys[0]) / 2
     R = []
-    for cx, cy in P.CASTERS:
+    for cx, cy in sup:
         r = 0.0
         for f, x, y in loads:
-            r += f * (0.25 + (x - XC) * (cx - XC) / (4 * A2 ** 2) + (y - YC) * (cy - YC) / (4 * B2 ** 2))
+            r += f * (0.25 + (x - xc) * (cx - xc) / (4 * a ** 2) + (y - yc) * (cy - yc) / (4 * b ** 2))
         R.append(r)
     return R
 
 
 CORNERS = {"front-left": (0.0, 0.0), "front-right": (P.W, 0.0), "back-left": (0.0, P.D), "back-right": (P.W, P.D)}
-stand_load = (M_STAND * G, P.W / 2, P.D / 2)
+stand_load = (M_SB * G, X_SB, Y_SB)
 cell_load = (CELL_CAP * G, *CELL_XY_S)
-LC = {"LC1 service (cell 170 kg + stand)": [cell_load, stand_load]}
+LC = {"LC1 service (cell 170 kg + stand + ballast)": [cell_load, stand_load]}
 for cname, (x, y) in CORNERS.items():
     LC[f"LC2 design, person 100 kg + 50 kg at the {cname} corner"] = [cell_load, stand_load, (100 * G, x, y),
                                                                        (50 * G, x, y)]
-LC["LC3 rolling (cell 170 kg + stand, no person)"] = [cell_load, stand_load]
+LC["LC3 rolling on the casters (cell 170 kg + stand + ballast, no person)"] = [cell_load, stand_load]
 out("## S2 · Load cases and support reactions")
 out()
-out(f"Supports: 4 levelling pads at the caster centres {', '.join(f'({x:.1f}, {y:.1f})' for x, y in P.CASTERS)} "
-    f"(spacing {2 * A2:.0f} x {2 * B2:.0f} mm). Rigid-top distribution (equal pad stiffness). Design load per the owner "
+out(f"Supports parked: the 4 steel levelling feet {', '.join(f'({x:.1f}, {y:.1f})' for x, y in SUP)} "
+    f"(spacing {2 * A2:.0f} x {2 * B2:.0f} mm); rolling (LC3): the 4 casters "
+    f"{', '.join(f'({x:.1f}, {y:.1f})' for x, y in P.CASTERS)}. Rigid-top distribution (equal support stiffness). Design load per the owner "
     "(2026-12-15): cell 170 kg (SYS-024) + 50 kg on the top outside the cell + a 100 kg person on a corner; the 50 kg is "
     "put at the same corner as the person (worst).")
 out()
-out("| Case | " + " | ".join(f"R{i + 1} ({x:.0f}, {y:.0f}) kg" for i, (x, y) in enumerate(P.CASTERS)) + " | max kg |")
+out("| Case | " + " | ".join(f"R{i + 1} {n} kg" for i, n in enumerate(("FL", "FR", "BL", "BR"))) + " | max kg |")
 out("|---|" + "---|" * 5)
 RMAX_PARK, RMAX_ROLL, RMIN = 0.0, 0.0, 1e9
 for name, loads in LC.items():
-    R = [r / G for r in reactions(loads)]
+    R = [r / G for r in reactions(loads, P.CASTERS if name.startswith("LC3") else SUP)]
     out(f"| {name} | " + " | ".join(f"{r:.1f}" for r in R) + f" | {max(R):.1f} |")
     if name.startswith("LC2") or name.startswith("LC1"):
         RMAX_PARK = max(RMAX_PARK, max(R))
     if name.startswith("LC3"):
         RMAX_ROLL = max(R)
-    RMIN = min(RMIN, min(R))
+    if not name.startswith("LC3"):
+        RMIN = min(RMIN, min(R))
 out()
-out(f"* Worst pad load parked (LC1/LC2): **{RMAX_PARK:.1f} kg**; worst caster load rolling (LC3): "
-    f"**{RMAX_ROLL:.1f} kg**; smallest reaction {RMIN:.1f} kg ({'no uplift' if RMIN > 0 else 'UPLIFT'}).")
+R_REQ = 20.0
+out(f"* Worst foot load parked (LC1/LC2): **{RMAX_PARK:.1f} kg**; worst caster load rolling (LC3): "
+    f"**{RMAX_ROLL:.1f} kg**; smallest parked reaction **{RMIN:.1f} kg** (PM round 1: every foot ≥ {R_REQ:.0f} kg in "
+    f"every LC2 corner case, so the stand never lifts a foot or rocks): {verdict(RMIN >= R_REQ)}.")
+# why the ballast: same feet, no ballast; and feet exactly at the four top corners, no ballast
+def _rmin(sup, extra):
+    sl = (M_STAND * G, P.W / 2, P.D / 2)
+    return min(min(reactions([cell_load, sl] + extra + [(150 * G, x, y)], sup)) for x, y in CORNERS.values()) / G
+_corners = [(0.0, 0.0), (P.W, 0.0), (0.0, P.D), (P.W, P.D)]
+out(f"* Why the ballast: the cell's centre of mass sits right and back of the top centre, and a corner load on a 4-point "
+    f"support takes 1/4 of itself off the diagonal foot. Without ballast the smallest reaction is "
+    f"{_rmin(SUP, []):.1f} kg with these feet, {_rmin(P.CASTERS, []):.1f} kg with the round-0 pads under the legs, and "
+    f"only {_rmin(_corners, []):.1f} kg even with feet exactly under the four corners of the top. {BAL['kg']:.0f} kg of "
+    f"ballast low at the front-left brings it to {RMIN:.1f} kg (it also lowers the centre of mass, S9).")
 out()
 
 # --------------------------------------------------------------------------------------------- S3 aprons
@@ -356,8 +382,10 @@ le = P.L_LEG
 out(f"Worst leg load = worst pad load {Rleg:.0f} N. Compression {sc:.2f} MPa vs fc 11.5 MPa: factor "
     f"{FC_CSA / sc:.0f}. Slenderness L/d = {le / 76:.1f} (short column, CSA O86 Cc ≤ 10 needs no buckling "
     f"reduction worth counting). Bearing of the leg end on the sill (load ⊥ grain of the sill): {sc:.2f} MPa vs fcp 5.3 "
-    f"MPa: factor **{FCP_CSA / sc:.0f}** {verdict(FCP_CSA / sc >= 2)}. The caster plate is under the leg centre, so the "
-    f"sill carries no bending. Sill compression ⊥ grain at the caster plate (90 x 90): {Rleg / 8100:.2f} MPa "
+    f"MPa: factor **{FCP_CSA / sc:.0f}** {verdict(FCP_CSA / sc >= 2)}. The steel foot sits at the sill end, "
+    f"{P.LEG_YC[0] - P.FEET_HARD[0][1]:.0f} mm (Y) and {P.LEG_XC[0] - P.FEET_HARD[0][0]:.1f} mm (X) from the leg centre: "
+    f"sill moment {Rleg * math.hypot(P.LEG_YC[0] - P.FEET_HARD[0][1], P.LEG_XC[0] - P.FEET_HARD[0][0]) / 1000:.0f} N m, "
+    f"{Rleg * 45 / (P.W6 * P.SILL_T ** 2 / 6):.2f} MPa in the 140 x 76 sill (fb 11.8): negligible. Sill compression ⊥ grain at the caster plate (90 x 90): {Rleg / 8100:.2f} MPa "
     f"(factor {FCP_CSA / (Rleg / 8100):.0f}).")
 out()
 
@@ -416,76 +444,85 @@ out(f"* Top drift under the 200 N push (walls only): X {F_push / k_D:.3f} mm, Y 
 out()
 
 # --------------------------------------------------------------------------------------------- S8 frequencies
-s_sh = 70
-E_r = 0.0981 * (56 + 7.66 * s_sh) / (0.137505 * (254 - 2.54 * s_sh))
-G_r = E_r / 3
-pad_d, pad_t = 60.0, 4.0
-A_pad = math.pi * pad_d ** 2 / 4
-S_f = pad_d / (4 * pad_t)
-Ec = E_r * (1 + 2 * 0.6 * S_f ** 2)
-k_pad_h = G_r * A_pad / pad_t
-k_pad_v = Ec * A_pad / pad_t
-k_pads_h = 4 * k_pad_h
-m_sway = CELL_CAP + 0.6 * M_STAND           # cell rigid + upper part of the stand
-kx = 1 / (1 / k_D + 1 / k_pads_h)
-ky = 1 / (1 / (2 * k_C) + 1 / k_pads_h)
+# Parked support = 4 steel feet (no rubber). Lateral spring per foot = M16 stud bending (cantilever from the jam nut
+# under the foot block to the ball joint, which carries no moment) in series with the stud bearing in the plywood
+# block (slip modulus of a dowel in wood, EN 1995-1-1 Table 7.1: K_ser = rho_m^1.5 d / 23).
+F = P.FOOT_HARD
+E_ST = 210000.0
+I_st = math.pi * F["d3"] ** 4 / 64
+L_free = (P.Z_BLOCK0 - 13.0) - F["l3"] + P.FOOT_LIFT + 10.0   # under the jam nut to the ball, +3 lift, +10 adjust reserve
+k_bend = 3 * E_ST * I_st / L_free ** 3
+RHO_M = 420.0                                                  # mean density used for K_ser (SPF/spruce ply, CSA O86 A.13)
+k_anch = RHO_M ** 1.5 * F["thread"] / 23
+k_foot = 1 / (1 / k_bend + 1 / k_anch)
+k_feet_h = 4 * k_foot
+A_st = math.pi * F["d3"] ** 2 / 4
+k_foot_v = 1 / (1 / (E_ST * A_st / L_free) + 1 / (300.0 * (P.W6 * P.BLOCK_L) / P.BLOCK_T))   # stud + block ⊥ grain
+m_sway = CELL_CAP + 0.6 * M_STAND + BAL["kg"]                  # ballast counted fully (conservative)
+kx = 1 / (1 / k_D + 1 / k_feet_h)
+ky = 1 / (1 / (2 * k_C) + 1 / k_feet_h)
 f_x = math.sqrt(kx * 1000 / m_sway) / (2 * math.pi)
 f_y = math.sqrt(ky * 1000 / m_sway) / (2 * math.pi)
-# rocking on the pads about the long (X) axis (front-back tilt), and about Y
 h_cell = (P.H_TOP + CELL_ZC_DESIGN) / 1000
-h_st = STAND_ZC / 1000
-I_rx = CELL_CAP * h_cell ** 2 + CELL_CAP * ((P.CELL[1] / 1000) ** 2 + 1.1 ** 2) / 12 + M_STAND * h_st ** 2 \
+I_rx = CELL_CAP * h_cell ** 2 + CELL_CAP * ((P.CELL[1] / 1000) ** 2 + 1.1 ** 2) / 12 + M_SB * (Z_SB / 1000) ** 2 \
     + M_STAND * ((P.D / 1000) ** 2 + 0.76 ** 2) / 12
-I_ry = CELL_CAP * h_cell ** 2 + CELL_CAP * ((P.CELL[0] / 1000) ** 2 + 1.1 ** 2) / 12 + M_STAND * h_st ** 2 \
+I_ry = CELL_CAP * h_cell ** 2 + CELL_CAP * ((P.CELL[0] / 1000) ** 2 + 1.1 ** 2) / 12 + M_SB * (Z_SB / 1000) ** 2 \
     + M_STAND * ((P.W / 1000) ** 2 + 0.76 ** 2) / 12
-kth_x = 4 * k_pad_v * 1000 * (B2 / 1000) ** 2
-kth_y = 4 * k_pad_v * 1000 * (A2 / 1000) ** 2
+kth_x = 4 * k_foot_v * 1000 * (B2 / 1000) ** 2
+kth_y = 4 * k_foot_v * 1000 * (A2 / 1000) ** 2
 f_rx = math.sqrt(kth_x / I_rx) / (2 * math.pi)
 f_ry = math.sqrt(kth_y / I_ry) / (2 * math.pi)
-f_cx = 1 / math.sqrt(1 / f_x ** 2 + 1 / f_ry ** 2)      # Dunkerley: sway in X couples with rocking about Y
+f_cx = 1 / math.sqrt(1 / f_x ** 2 + 1 / f_ry ** 2)
 f_cy = 1 / math.sqrt(1 / f_y ** 2 + 1 / f_rx ** 2)
-# vertical: beam deflection at the worst foot + leg + sill + pad
-d_leg = Rleg * P.L_LEG / (E_CSA * A_leg)
-d_sill = (Rleg / A_leg) * P.SILL_T / (E_CSA / 30)       # E⊥ ≈ E/30 (Wood Handbook Table 5-1 ratio ET/EL ≈ 0.03-0.07)
-d_pad = Rleg / k_pad_v
-d_v = W_AP_MAX + d_leg + d_sill + d_pad
+Rleg = RMAX_PARK * G
+d_leg = Rleg * P.L_LEG / (E_CSA * 2 * P.T * P.W4)
+d_sill = (Rleg / (2 * P.T * P.W4)) * P.SILL_T / (E_CSA / 30)
+d_blk = Rleg / k_foot_v
+d_v = W_AP_MAX + d_leg + d_sill + d_blk
 f_v = math.sqrt(G * 1000 / d_v) / (2 * math.pi)
 f_low = min(f_cx, f_cy, f_v)
-# pads without rubber (hard pad) for the alternative
-kx_h = k_D
-f_x_hard = math.sqrt(kx_h * 1000 / m_sway) / (2 * math.pi)
 T_ramp = 0.100
 daf = 1 + 1 / (math.pi * f_low * T_ramp)
 F_REQ = 18.0
-out("## S8 · Natural frequencies (stand + cell as a rigid 170 kg mass)")
+F_TGT = 1.25 * F_REQ
+# sensitivity: anchorage half as stiff
+k_foot_lo = 1 / (1 / k_bend + 1 / (0.5 * k_anch))
+f_x_lo = math.sqrt(1 / (1 / k_D + 1 / (4 * k_foot_lo)) * 1000 / m_sway) / (2 * math.pi)
+f_x_round0 = 19.0
+out("## S8 · Natural frequencies (stand + cell as a rigid 170 kg mass, parked on the steel feet)")
 out()
-out(f"Pad rubber (PAD): E {E_r:.2f} MPa, G {G_r:.2f} MPa, shape factor {S_f:.2f}, Ec {Ec:.0f} MPa; per pad "
-    f"k_h = {k_pad_h:.0f} N/mm, k_v = {k_pad_v:.0f} N/mm. Moving mass for sway: cell {CELL_CAP:.0f} kg + 60 % of the "
-    f"stand = {m_sway:.0f} kg.")
+out(f"Floor assumption: **concrete slab** (basement or garage floor), treated as rigid. On a wood joist subfloor the "
+    "floor adds its own spring and the stand must be re-checked (tap test) before the cell goes on.")
+out()
+out(f"Foot (GN 343.2-60-M16-80-OS, steel base, no cap): stud minor diameter {F['d3']} mm (ISO 724), I = {I_st:.0f} mm⁴, "
+    f"free length {L_free:.1f} mm (jam nut at z {P.Z_BLOCK0 - 13:.0f} to the ball at z {F['l3']}, + {P.FOOT_LIFT:.0f} mm "
+    f"lift + 10 mm adjustment reserve): bending k = 3EI/L³ = {k_bend:.0f} N/mm; bearing of the Ø{F['thread']:.0f} stud "
+    f"in the plywood block K_ser = ρ^1.5 d/23 = {k_anch:.0f} N/mm (EN 1995-1-1 Table 7.1, ρ = {RHO_M:.0f}); per foot "
+    f"{k_foot:.0f} N/mm, 4 feet **{k_feet_h:.0f} N/mm**. Vertical per foot {k_foot_v:.0f} N/mm (stud axial + block ⊥ grain "
+    f"E⊥ 300 MPa). Moving mass: cell {CELL_CAP:.0f} + 60 % of the stand + ballast {BAL['kg']:.0f} = {m_sway:.0f} kg.")
 out()
 out("| Mode | Stiffness | f (Hz) |")
 out("|---|---|---|")
-out(f"| sway X (back wall D in series with 4 pads) | {kx:.0f} N/mm | {f_x:.1f} |")
-out(f"| sway Y (2 side walls C in series with 4 pads) | {ky:.0f} N/mm | {f_y:.1f} |")
-out(f"| rocking about X (pads, spacing {2 * B2:.0f} mm, I = {I_rx:.0f} kg m²) | {kth_x:.3g} N m/rad | {f_rx:.1f} |")
-out(f"| rocking about Y (pads, spacing {2 * A2:.0f} mm, I = {I_ry:.0f} kg m²) | {kth_y:.3g} N m/rad | {f_ry:.1f} |")
+out(f"| sway X (back wall D {k_D:.0f} in series with 4 feet) | {kx:.0f} N/mm | {f_x:.1f} |")
+out(f"| sway Y (2 side walls C {2 * k_C:.0f} in series with 4 feet) | {ky:.0f} N/mm | {f_y:.1f} |")
+out(f"| rocking about X (feet {2 * B2:.0f} mm apart, I = {I_rx:.0f} kg m²) | {kth_x:.3g} N m/rad | {f_rx:.0f} |")
+out(f"| rocking about Y (feet {2 * A2:.0f} mm apart, I = {I_ry:.0f} kg m²) | {kth_y:.3g} N m/rad | {f_ry:.0f} |")
 out(f"| coupled sway-rocking X (Dunkerley) | | **{f_cx:.1f}** |")
 out(f"| coupled sway-rocking Y (Dunkerley) | | **{f_cy:.1f}** |")
-out(f"| vertical (beam {W_AP_MAX:.3f} + leg {d_leg:.3f} + sill {d_sill:.3f} + pad {d_pad:.3f} = {d_v:.3f} mm "
-    f"static) | | {f_v:.1f} |")
+out(f"| vertical (beam {W_AP_MAX:.3f} + leg {d_leg:.3f} + sill {d_sill:.3f} + foot {d_blk:.3f} = {d_v:.3f} mm) | | "
+    f"{f_v:.1f} |")
 out()
-out(f"* Lowest estimate **{f_low:.1f} Hz** vs the requirement ≥ {F_REQ:.0f} Hz (FRM-STD-R06: 1.5 x the PRS "
-    f"isolator band top 12 Hz, and well above the arm's motion content ≤ 1/T_ramp = 10 Hz, ARM) "
-    f"{verdict(f_low >= F_REQ)}; margin {f_low / F_REQ:.2f} (**THIN**: the pad rubber is assumed, see PAD).")
-out(f"* The pad rubber dominates the sway: with a hard pad (no rubber) the X sway would be {f_x_hard:.0f} Hz. "
-    "FRM-STD-R06 is verified by a tap test (05-verification); fallback if < 18 Hz: aluminium-pad levelling casters "
-    "(Footmaster GD-120-F 'AL foot pad') or the pads on 3 mm steel plates without the rubber disc.")
-out(f"* Arm excitation (ARM): ramp-response amplification envelope 1 + 1/(π f T) = {daf:.2f} at {f_low:.1f} Hz and "
-    f"T = 100 ms; the ARM-INT §G tip-to-wafer figure 38.2 nm (rigid cell) becomes ≤ {38.2 * daf:.1f} nm "
-    f"({verdict(38.2 * daf <= 50)} vs 50 nm). Arm base reaction 8.1 N moves the cell by "
-    f"{F_arm / kx * 1000:.1f} µm static on the stand (common-mode, not tip-to-wafer).")
-out("* Outside this unit: the cell itself stands on 4 levelling feet with rubber pads (FRM-BAS), a second rubber spring in series; "
-    "its own sway mode is FRM-BAS / ARM-INT scope (Plane intake raised).")
+out(f"* Lowest **{f_low:.1f} Hz**: requirement ≥ {F_REQ:.0f} Hz {verdict(f_low >= F_REQ)}, PM round-1 target ≥ "
+    f"{F_TGT:.1f} Hz (factor 1.25) {verdict(f_low >= F_TGT)}; factor {f_low / F_REQ:.2f} on 18 Hz. Every spring is steel "
+    f"or wood with a published modulus (no assumed rubber). Round 0 (rubber pads): {f_x_round0} Hz.")
+out(f"* Sensitivity: with the stud anchorage half as stiff, sway X {f_x_lo:.1f} Hz. The back wall D (APA lowest-class "
+    "Gv·tv, glued) is now the softer spring in X.")
+out(f"* Arm excitation (ARM): ramp amplification envelope 1 + 1/(π f T) = {daf:.2f} at {f_low:.1f} Hz, T = 100 ms; "
+    f"ARM-INT §G tip-to-wafer 38.2 nm → ≤ {38.2 * daf:.1f} nm ({verdict(38.2 * daf <= 50)} vs 50 nm). Arm base reaction "
+    f"8.1 N moves the cell {8.1 / kx * 1000:.2f} µm (common mode).")
+out("* Check after the build (05-verification): tap test with the cell frame on; pass ≥ 18 Hz, expected ≈ "
+    f"{f_low:.0f} Hz.")
+out("* Outside this unit: the cell stands on 4 rubber-padded feet (FRM-BAS) in series with the stand; intake MCORE-239.")
 out()
 
 # --------------------------------------------------------------------------------------------- S9 tipping
@@ -496,9 +533,9 @@ cases = {
 }
 out("## S9 · Tipping")
 out()
-out(f"Push 200 N horizontal at the enclosure top, {H_PUSH:.0f} mm above the floor, in ±X and ±Y. Pivot = the pad "
-    f"line on that side (pads at x {XS[0]:.1f} / {XS[1]:.1f}, y {YS[0]:.1f} / {YS[1]:.1f}). The lightest cell (roll-up "
-    f"low) is the governing stabiliser; the stand's own weight ({M_STAND:.0f} kg at the plan centre) counts. No person, "
+out(f"Push 200 N horizontal at the enclosure top, {H_PUSH:.0f} mm above the floor, in ±X and ±Y. Pivot = the foot "
+    f"line on that side (feet at x {XS[0]:.1f} / {XS[1]:.1f}, y {YS[0]:.1f} / {YS[1]:.1f}). The lightest cell (roll-up "
+    f"low) is the governing stabiliser; the stand and its ballast ({M_SB:.0f} kg at ({X_SB:.0f}, {Y_SB:.0f}, {Z_SB:.0f})) count. No person, "
     "no 50 kg. Factor = stabilising moment / overturning moment (required ≥ 1.5); tip angle = the static tilt at which the "
     "combined centre of mass passes the pad line (IEC: ≥ 10°).")
 out()
@@ -508,10 +545,10 @@ TIP_MIN_F, TIP_MIN_ANG = 1e9, 1e9
 TIP_BUILD_F = 1e9
 for cname, (mc, zc_) in cases.items():
     xs_c, ys_c = CELL_XY_S
-    mt = mc + M_STAND
-    xg = (mc * xs_c + M_STAND * P.W / 2) / mt
-    yg = (mc * ys_c + M_STAND * P.D / 2) / mt
-    zg = (mc * (P.H_TOP + zc_) + M_STAND * STAND_ZC) / mt
+    mt = mc + M_SB
+    xg = (mc * xs_c + M_SB * X_SB) / mt
+    yg = (mc * ys_c + M_SB * Y_SB) / mt
+    zg = (mc * (P.H_TOP + zc_) + M_SB * Z_SB) / mt
     for dname, lever in (("+X (push to the right)", XS[1] - xg), ("-X", xg - XS[0]), ("+Y (push to the back)", YS[1] - yg),
                          ("-Y (pull to the front)", yg - YS[0])):
         Ms = mt * G * lever / 1000
@@ -527,18 +564,18 @@ for cname, (mc, zc_) in cases.items():
 out()
 out(f"* Complete cell: worst factor **{TIP_MIN_F:.2f}** (≥ 1.5 {verdict(TIP_MIN_F >= 1.5)}); smallest tip angle "
     f"**{TIP_MIN_ANG:.1f}°** (≥ 10° IEC {verdict(TIP_MIN_ANG >= 10)}).")
-out(f"* Build-up state (frame + enclosure, no stations; temporary): worst factor **{TIP_BUILD_F:.2f}** (> 1, does not "
-    "tip; below the 1.5 used for the complete cell). Guide rule: pads down and no pushing on the enclosure top until "
-    "the stations are in; open question Q2 (accept, or add two rear outrigger feet).")
+out(f"* Build-up state (frame + enclosure, no stations; temporary): worst factor **{TIP_BUILD_F:.2f}** "
+    f"({verdict(TIP_BUILD_F >= 1.5)} vs 1.5 with the steel feet and the ballast; round 0 was 1.40). The PM's guide rule "
+    "stays (Q2, round 1): feet down and no pushing on the enclosure top until the stations are in.")
 # rolling: wheel contact can swivel inward by the 46 mm offset (CASTER)
 OFFS = 46.0
 r_w = 63.0 / 2
 mc, zc_ = CELL_LOW, CELL_ZC_DESIGN
-mt = mc + M_STAND
-xg = (mc * CELL_XY_S[0] + M_STAND * P.W / 2) / mt
-yg = (mc * CELL_XY_S[1] + M_STAND * P.D / 2) / mt
-zg = (mc * (P.H_TOP + zc_) + M_STAND * STAND_ZC) / mt
-lev_roll = min(XS[1] - xg, xg - XS[0], YS[1] - yg, yg - YS[0]) - OFFS
+mt = mc + M_SB
+xg = (mc * CELL_XY_S[0] + M_SB * X_SB) / mt
+yg = (mc * CELL_XY_S[1] + M_SB * Y_SB) / mt
+zg = (mc * (P.H_TOP + zc_) + M_SB * Z_SB) / mt
+lev_roll = min(CXS[1] - xg, xg - CXS[0], CYS[1] - yg, yg - CYS[0]) - OFFS
 fac_roll = mt * G * lev_roll / (F_push * H_PUSH)
 out(f"* Rolling on a flat floor (wheels swivelled inward by the 46 mm offset): smallest lever {lev_roll:.0f} mm, factor "
     f"{fac_roll:.2f} {verdict(fac_roll >= 1.5)}.")
@@ -546,7 +583,7 @@ out(f"* Rolling on a flat floor (wheels swivelled inward by the 46 mm offset): s
 hs = 10.0
 phi = math.acos((r_w - hs) / r_w)
 # pushing at the stand top edge (h = H_TOP) from the back to go forward over a step (worst lever is the short one)
-lev_step = min(YS[1] - yg, yg - YS[0]) - OFFS
+lev_step = min(CYS[1] - yg, yg - CYS[0]) - OFFS
 h_push_low = P.H_TOP
 N_lead = mt * G * 0.5
 F_climb = N_lead * math.tan(phi)
@@ -562,15 +599,19 @@ out(f"* **10 mm threshold, cell installed.** A 63 mm wheel against a {hs:.0f} mm
     f"wheels are stopped: factor {mt * G * lev_step / (F_push * (H_PUSH - hs)):.2f}. A sudden stop at {v} m/s lifts the "
     f"centre of mass {dh_needed:.1f} mm; tipping needs {dh_avail:.0f} mm (energy factor {dh_avail / dh_needed:.1f}).")
 # with the cell removed: the stand alone
-mt0 = M_STAND
-lev0 = min(XS[0] + XS[1], YS[0] + YS[1]) / 2 - min(XS[0], YS[0]) - OFFS
-lev0 = min((XS[1] - XS[0]) / 2, (YS[1] - YS[0]) / 2) - OFFS
+mt0 = M_SB
+lev0 = min(CYS[1] - Y_SB, Y_SB - CYS[0], CXS[1] - X_SB, X_SB - CXS[0]) - OFFS
 F_climb0 = mt0 * G * 0.5 * math.tan(phi)
 F_tip0 = mt0 * G * lev0 / (h_push_low - hs)
-out(f"* **10 mm threshold, cell removed (stand alone, {mt0:.0f} kg).** Climb force {F_climb0:.0f} N, tip force at the top "
-    f"edge {F_tip0:.0f} N: {'climbs before it tips' if F_tip0 > 2 * F_climb0 else 'marginal'} (factor "
-    f"{F_tip0 / F_climb0:.1f}). Push low (at the lower rail, 250 mm) to cross: tip force "
-    f"{mt0 * G * lev0 / (250 - hs):.0f} N.")
+F_tip_low = mt0 * G * lev0 / (250 - hs)
+mt00 = M_STAND
+F_climb00 = mt00 * G * 0.5 * math.tan(phi)
+F_tip00 = mt00 * G * (min(CYS[1] - P.D / 2, P.D / 2 - CYS[0]) - OFFS) / (250 - hs)
+out(f"* **10 mm threshold, cell removed.** With the ballast ({mt0:.0f} kg): climb {F_climb0:.0f} N, tip at the top edge "
+    f"{F_tip0:.0f} N, tip pushing at the lower rail (250 mm) {F_tip_low:.0f} N (factor {F_tip_low / F_climb0:.1f}). "
+    f"Ballast taken out ({mt00:.0f} kg): climb {F_climb00:.0f} N, tip at the lower rail {F_tip00:.0f} N (factor "
+    f"{F_tip00 / F_climb00:.1f}). Rule: take the ballast out and use a plywood ramp (1:8 or flatter) for any step over "
+    "1 mm; push at the lower rail.")
 hs_max = None
 for hh in [x * 0.5 for x in range(1, 40)]:
     ph = math.acos((r_w - hh) / r_w)
@@ -581,34 +622,42 @@ out(f"* Largest step crossed with the cell installed and a factor 2 against tipp
     f"**{hs_max:.1f} mm**. Rule in the guide: with the cell installed roll only on a flat floor (steps ≤ "
     f"{min(3.0, hs_max):.0f} mm, slope ≤ 2°); thresholds and ramps only with the cell removed, or over a plywood ramp "
     "with two people.")
-slope = math.degrees(math.atan2(min(XS[1] - xg, xg - XS[0], YS[1] - yg, yg - YS[0]) - OFFS, zg))
+slope = math.degrees(math.atan2(min(CXS[1] - xg, xg - CXS[0], CYS[1] - yg, yg - CYS[0]) - OFFS, zg))
 out(f"* Floor slope: rolling tip angle {slope:.1f}°; allowed slope while moving 2° (factor {slope / 2:.0f}); holding "
     f"force on 2°: {mt * G * math.sin(math.radians(2)):.0f} N (two people).")
 out()
 
+# --------------------------------------------------------------------------------------------- S9b doors
+DOOR_Z0 = 201.2      # lowest point of the front door leaves (door_L_pc / door_R_pc), FRM-ENC cad/export/FRM-ENC.step, bench z
+WETDOOR_Z0 = 341.2   # wet_door_pc, same file
+out("## S9b · Door clearance (PM round 1, change 3)")
+out()
+out(f"The front doors swing outward to 105° about vertical hinge axes (FRM-ENC design §2), so every point of a door "
+    f"keeps its height. Lowest door point: bench z {DOOR_Z0} (door polycarbonate, measured in FRM-ENC "
+    f"`02-design/cad/export/FRM-ENC.step`); the highest point of the stand is its top surface, bench z 0 (the cell is "
+    f"raised a further 3 mm when its feet leave the pockets). Clearance at every swing angle: **{DOOR_Z0:.0f} mm** "
+    f"above the top and the 53.5 mm front ledge; nothing on the stand reaches it. Wet-side door: lowest point z "
+    f"{WETDOOR_Z0} over the left wing, so the aqueous tray and its bottles must stay below {WETDOOR_Z0 - 10:.0f} mm where "
+    "the door sweeps (y 542-818).")
+out()
+
 # --------------------------------------------------------------------------------------------- S10 casters
-cands = [
-    ("VEVOR GD-80F-type set (vevor.ca)", 500.0, 275.0, "500 kg per caster claimed; rolling not stated → Footmaster 275"),
-    ("Footmaster GD-80-F (original)", 550.0, 275.0, "550 kg on the foot (Zoro listing), 275 kg catalogue"),
-    ("Everbilt 4 in locking TPU (homedepot.ca 1001030488)", 136.0, 136.0, "300 lb, no levelling foot"),
-]
-out("## S10 · Casters and levelling pads (owner: each rated ≥ 2 x its share of the full design load)")
+FOOT_RATING = F["static_kN"] * 1000 / G
+out("## S10 · Feet and casters (owner: each rated ≥ 2 x its share of the full design load)")
 out()
-out(f"Need: parked (on the pads) ≥ 2 x {RMAX_PARK:.1f} = **{2 * RMAX_PARK:.0f} kg** per pad; rolling ≥ 2 x "
-    f"{RMAX_ROLL:.1f} = **{2 * RMAX_ROLL:.0f} kg** per wheel (rolling carries no person or 50 kg; FRM-STD-R08).")
-out()
-out("| Option | On the pad (kg) | Rolling (kg) | Pad factor | Rolling factor | Note |")
-out("|---|---|---|---|---|---|")
-for n, rp, rr, note in cands:
-    out(f"| {n} | {rp:.0f} | {rr:.0f} | {rp / RMAX_PARK:.2f} | {rr / RMAX_ROLL:.2f} | {note} |")
-out()
-out("* Plain locking casters (Everbilt) carry a quarter of the needed load and still rock on the swivel and tread "
-    "(no screw-down foot): rejected. Locking casters + separate 3/8-16 levelling mounts beside them: the mount must reach "
-    "below the 127 mm caster, a 3/8 in stud cantilevered ~100 mm has k = 3EI/L³ ≈ "
-    f"{3 * 200000 * math.pi * 7.9 ** 4 / 64 / 100 ** 3:.0f} N/mm per foot, about {k_pad_h / (3 * 200000 * math.pi * 7.9 ** 4 / 64 / 100 ** 3):.0f} "
-    "times softer than the integrated pad in shear: rejected for R06.")
-out("* Integrated levelling casters (Footmaster GD type): the screw-down NBR pad sits on the caster axis and lifts the "
-    "wheel off the floor, one part per corner, 4 x M8 lags into a flat sill.")
+out(f"* **Steel feet (parked, carry everything):** worst foot {RMAX_PARK:.1f} kg → need {2 * RMAX_PARK:.0f} kg; "
+    f"GN 343.2-60-M16 type OS static load {F['static_kN']:.0f} kN = {FOOT_RATING:.0f} kg (ganternorm.com GN 343.2 table, "
+    f"limited by the ball joint / 5.8 stud): factor **{FOOT_RATING / RMAX_PARK:.1f}** {verdict(FOOT_RATING >= 2 * RMAX_PARK)}. "
+    f"M16 stud in compression {RMAX_PARK * G / (math.pi * F['d3'] ** 2 / 4):.0f} MPa vs 5.8 yield 400 MPa.")
+out(f"* **Casters (rolling only, pads kept up):** worst wheel {RMAX_ROLL:.1f} kg (LC3) → need {2 * RMAX_ROLL:.0f} kg; "
+    f"Footmaster GD-80-F rolling 275 kg (Tente catalogue), VEVOR clone 500 kg: factor {275 / RMAX_ROLL:.1f} "
+    f"{verdict(275 >= 2 * RMAX_ROLL)}. Nobody leans on a moving stand (R08 note).")
+out("* Rejected: plain locking casters (136 kg, rock on swivel and tread); caster pads as the parked support (round 0: "
+    "unpublished rubber, 19 Hz). The levelling casters are kept because they are already sourced and their 275 kg "
+    "rolling rating covers the ballast.")
+out(f"* Foot bearing on the floor: {RMAX_PARK * G / (math.pi * F['d1'] ** 2 / 4):.2f} MPa under the Ø{F['d1']:.0f} "
+    "steel base (concrete ≥ 20 MPa). Friction steel on concrete μ ≈ 0.4: sliding needs "
+    f"{0.4 * (CELL_LOW + M_SB) * G:.0f} N vs the 200 N push.")
 out()
 
 # --------------------------------------------------------------------------------------------- S11 joints
@@ -625,8 +674,10 @@ for j in [
     ("Lower rail L → leg", "2 x 3/8 carriage bolts in shear + glue", "bolts", "no"),
     ("Shelf E → rails", "bearing on the rail edges", "glue + screws in shear", "no"),
     ("Shear panels C, D → aprons, rails, sills", "—", "glue + screws in shear", "no"),
-    ("Caster plate → sill", "bearing (plate under the sill)", "4 x 5/16 lags in shear", "only when the stand is lifted "
-     "(caster self-weight 1.25 kg)"),
+    ("Caster plate → sill (rolling)", "bearing (plate under the sill)", "4 x 5/16 lags in shear", "only when the stand "
+     "is lifted (caster self-weight 1.25 kg)"),
+    ("Steel foot → block → sill (parked)", "stud thread in an epoxied M16 nut, block glued under the sill: bearing",
+     "stud bending + bearing, block glue + 4 screws in shear", "no"),
     ("Laminations (G+H, K+K, M+M, A+B)", "glue line", "glue line", "screws clamp the glue only"),
 ]:
     out("| " + " | ".join(j) + " |")
@@ -636,7 +687,8 @@ out()
 SUMMARY = dict(cell_zc=CELL_ZC, cell_zc_d=CELL_ZC_DESIGN, m_stand=M_STAND, rpark=RMAX_PARK, rroll=RMAX_ROLL,
                w_feet=W_AP_MAX, f_low=f_low, tip_f=TIP_MIN_F, tip_ang=TIP_MIN_ANG, bolt_fac=fac_yield,
                bend_fac=min(FB_CSA / res[s]["sb"] for s in res), hs_max=hs_max, f_cx=f_cx, f_cy=f_cy, f_v=f_v,
-               w_top=w_top, tip_build=TIP_BUILD_F, bolt_allow=fac_allow)
+               w_top=w_top, tip_build=TIP_BUILD_F, bolt_allow=fac_allow, rmin=RMIN,
+               fac_roll=fac_roll, m_sb=M_SB)
 out("## Summary")
 out()
 out("| Check | Value | Limit | Verdict |")
@@ -647,11 +699,12 @@ out(f"| Beam deflection, design load (R05) | {max(res[s]['wmax_d'] for s in res)
 out(f"| Top panel deflection, 150 kg (R05) | {w_top:.2f} mm | ≤ {a_pl / 360:.1f} | {verdict(w_top <= a_pl / 360)} |")
 out(f"| Beam bending factor, CSA specified (R04) | {SUMMARY['bend_fac']:.1f} | ≥ 2 | {verdict(SUMMARY['bend_fac'] >= 2)} |")
 out(f"| Leg bolts, yield-limit factor (R04) | {fac_yield:.1f} | ≥ 2 | {verdict(fac_yield >= 2)} |")
-out(f"| Lowest natural frequency (R06) | {f_low:.1f} Hz | ≥ 18 Hz | {verdict(f_low >= 18)} (THIN, assumed pad) |")
+out(f"| Lowest natural frequency (R06) | {f_low:.1f} Hz | ≥ 18 Hz; PM target ≥ 22.5 | {verdict(f_low >= 22.5)} |")
+out(f"| Smallest parked foot reaction, LC2 (R08) | {RMIN:.1f} kg | ≥ 20 kg | {verdict(RMIN >= 20)} |")
 out(f"| Tipping factor, complete cell, 200 N at {H_PUSH:.0f} mm (R09) | {TIP_MIN_F:.2f} | ≥ 1.5 | {verdict(TIP_MIN_F >= 1.5)} |")
 out(f"| Tipping factor, build-up state (frame + enclosure only) | {TIP_BUILD_F:.2f} | > 1 (Q2) | {verdict(TIP_BUILD_F > 1)} |")
 out(f"| Tip angle (R09) | {TIP_MIN_ANG:.1f}° | ≥ 10° | {verdict(TIP_MIN_ANG >= 10)} |")
-out(f"| Pad load x 2 (R08) | {2 * RMAX_PARK:.0f} kg | ≤ pad rating | see S10 |")
+out(f"| Foot load x 2 (R08) | {2 * RMAX_PARK:.0f} kg | ≤ {FOOT_RATING:.0f} kg (GN 343.2-60-M16) | {verdict(2 * RMAX_PARK <= FOOT_RATING)} |")
 out(f"| Wheel load x 2 rolling (R08) | {2 * RMAX_ROLL:.0f} kg | ≤ 275 kg | {verdict(2 * RMAX_ROLL <= 275)} |")
 out(f"| Stand mass (R13) | {M_STAND:.0f} kg | ≤ 110 kg | {verdict(M_STAND <= 110)} |")
 out()

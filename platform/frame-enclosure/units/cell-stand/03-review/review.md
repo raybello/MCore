@@ -1,10 +1,30 @@
 # FRM-STD · Design review
 
+Plane: [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) (FRM-STD). PR [#76](https://github.com/raybello/MCore/pull/76).
+
 | Field | Value |
 |---|---|
-| Design commit | |
-| Reviewers | |
-| Date | |
+| Design commit | round 0: 454c475; round 1: this branch head (see the PR) |
+| Reviewers | Project Manager (round 1, 2026-12-15); owner sign-off of `GATE.md` still open |
+| Date | 2026-12-15 |
+
+## Project Manager decisions, round 1 (2026-12-15)
+
+| Q | Decision |
+|---|---|
+| Q1 | **Accepted:** a unit (FRM-STD) under `platform/frame-enclosure`. |
+| Q2 | **Accepted:** build-up tipping factor 1.40 with the guide rule (feet down, no pushing on the enclosure top until the stations are in); the rule is a boxed warning in the guide where the frame and enclosure go on (step 12). |
+| Q3 | **Not accepted as it stands:** a tap test after the build is not a mitigation for a thin margin; reach ≥ 22.5 Hz (factor 1.25 on 18 Hz) on a stiffness that can be sourced (finding 2). |
+| Q4 | **Accepted:** site placements later through PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)). |
+| Q5 | **Accepted:** keep the shelf. |
+
+The PM noted the guide pictures are of the quality asked for and the calcs are well sourced.
+
+## Findings
 
 | # | Finding | Severity (H/M/L) | Resolution | Commit |
 |---|---|---|---|---|
+| 1 | "No play" under the owner's design load: S2 LC2 with the person + 50 kg at the back-right corner gave −6.5 kg on the front-left pad (uplift, the stand rocks on 3 pads). Every pad must keep ≥ 20 kg in every LC2 corner case. | H | Parked support moved to 4 steel levelling feet at the sill ends, 1252 x 811 mm apart (was 1183 x 721), and 60 kg of ballast (2 concrete-mix bags in a tote, front-left of the shelf). Smallest reaction **25.5 kg** (calc S2). The analysis shows why the ballast is needed: without it 3.7 kg, and even feet under the exact top corners give only 13.1 kg, because the cell's centre of mass sits right and back of centre. R08 updated. S2, S8, S9 re-run; drawings M, N and the renders updated. | round 1 |
+| 2 | R06 19.0 Hz vs 18 Hz rested on an assumed NBR pad that dominated the sway stiffness. | H | The rubber leaves the load path: Ganter GN 343.2-60-M16-80-OS steel feet (no cap, 7 kN, Ganter table) carry the parked stand; the casters only roll (their pads stay up). Springs with published moduli: M16 stud bending (ISO 724), stud bearing in plywood (EN 1995-1-1 K_ser), glued plywood walls (APA Gv·tv). Lowest mode **23.4 Hz** (factor 1.30 on 18 Hz; target 22.5 met); sensitivity with half the anchorage stiffness 21.3 Hz. Floor assumption: concrete slab. The tap test stays as the check. R06 wording updated. | round 1 |
+| 3 | Confirm the front doors (outward to 105°) clear the top edge and anything on the stand at full swing, with the measured clearance in the guide. | M | Doors rotate about vertical hinges, so their height never changes: lowest door point bench z 201.2 (FRM-ENC export STEP), stand top z 0 → **201 mm** at every angle (calc S9b); stated in guide step 12 with the wet-door limit (341 mm over the wing). | round 1 |
+| 4 | Cost note: add what drives the cost. | L | Shopping list and guide: plywood 26 %, hardware 21 %, steel feet 17 %, finish 14 %, casters 8 %. Total now **954.83 CAD + HST = 1078.96 CAD**. | round 1 |

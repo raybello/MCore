@@ -81,7 +81,24 @@ X_IN0, X_IN1 = TP, W - TP                # between the side panels: 18.5 .. 1353
 X_H = (X_LEG_L[1], X_LEG_R[0])           # inner apron plies between the legs
 LEG_XC = [(X_LEG_L[0] + X_LEG_L[1]) / 2, (X_LEG_R[0] + X_LEG_R[1]) / 2]
 LEG_YC = [(Y_LEG_F[0] + Y_LEG_F[1]) / 2, (Y_LEG_B[0] + Y_LEG_B[1]) / 2]
-CASTERS = [(x, y) for y in LEG_YC for x in LEG_XC]          # caster centres under the leg centres
+# ---------------------------------------------------------------- support: steel levelling feet (parked) + casters (rolling)
+# PM review round 1 (PR #76): the parked stand stands on 4 hard steel feet at the sill ends (no rubber in the load
+# path), the casters only roll. Feet: Ganter GN 343.2-60-M16-80-OS (steel base Ø60, no cap, M16 stud, property
+# class 5.8, static load 7 kN; ganternorm.com GN 343.2 table, row d1 60 / M16, l3 = 37.5 base height, A/F 24).
+FOOT_HARD = dict(d1=60.0, thread=16.0, d3=13.546, l1=80.0, l3=37.5, af=24.0, static_kN=7.0)  # d3: ISO 724 minor dia
+BLOCK_PLIES = 2                          # foot block N: 2 plies of 3/4 in plywood glued under each sill end
+BLOCK_T = BLOCK_PLIES * TP               # 37
+BLOCK_L = 75.0                           # along the sill (Y)
+Z_BLOCK0 = Z_SILL0 - BLOCK_T             # 65: block underside (jam nut 52-65, stud exposed 14.5 below it)
+FEET_HARD = [(x, y) for y in (Y0 + BLOCK_L / 2, Y1 - BLOCK_L / 2)
+             for x in (X_SILL_L[0] + 41.5, X_SILL_R[1] - 41.5)]      # (60, 73) (1312, 73) (60, 884) (1312, 884)
+SWIVEL_R = 77.5                          # GD-80 swivel radius (Tente catalogue, GD S table)
+CASTER_Y = (Y0 + BLOCK_L + SWIVEL_R, Y1 - BLOCK_L - SWIVEL_R)      # 188, 769: the wheel never swings under a block
+CASTERS = [(x, y) for y in CASTER_Y for x in LEG_XC]
+FOOT_LIFT = 3.0                          # parked: feet screwed down until the wheels are 3 mm off the floor
+# Ballast (PM round 1, change 1): 2 x 30 kg bags of concrete mix in a closed tote on the shelf, front-left, so every
+# foot keeps >= 20 kg under every design-load corner case (calc S2).
+BALLAST = dict(kg=60.0, x=440.0, y=245.0, size=(600.0, 400.0, 150.0))
 
 # ---------------------------------------------------------------- fasteners (positions in part-local terms)
 BOLT_D = 3 / 8 * IN                      # 3/8-16 carriage bolts and lag screws
@@ -110,6 +127,7 @@ PARTS = [
     ("K", "Leg ply (2 per leg)",                  "2x4",  8,   L_LEG,   W4,      T),
     ("L", "Lower rail, front and back",            "2x6",  2,   X_IN1 - X_IN0, W6, T),
     ("M", "Sill ply (2 per sill, laid flat)",      "2x6",  4,   Y1 - Y0, W6,      T),
+    ("N", "Foot block ply (2 per foot, 4 feet)",   "ply",  8,   W6,      BLOCK_L, TP),
 ]
 SHELF_NOTCH = (X_LEG_L[1] - X_IN0, Y_LEG_F[1] - Y0)   # 114 x 127 notch at each shelf corner around the legs
 

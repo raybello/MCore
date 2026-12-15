@@ -225,7 +225,7 @@ LOW = (35.0, -22.0)
 def steps():
     S = select
     sills = S(["M_sill_*"])
-    casters = S(["hw_caster_*", "hw_lag_caster_*"])
+    casters = S(["hw_caster_*", "hw_lag_caster_*", "N_foot_block_*", "hw_foot_*"])
     legs = S(["K_leg_*"])
     beams = S(["G_apron_*", "H_apron_*"])
     rails = S(["L_rail_*"])
@@ -233,7 +233,7 @@ def steps():
     frames = beams + rails + legs + bolts
     sides = S(["J_side_apron_*", "hw_lag_side_*", "hw_a35_*"])
     panels = S(["C_side_panel_*", "D_back_panel"])
-    shelf = S(["E_shelf"])
+    shelf = S(["E_shelf", "hw_ballast_tote"])
     top_a, top_b = S(["A_top_lower"]), S(["B_top_upper"])
 
     out = []
@@ -247,15 +247,21 @@ def steps():
                     markers=[(1, "M_sill_L_lower", (0, -300, 20), (-90, -60)),
                              (2, "M_sill_R_upper", (0, 300, 20), (70, -80))]))
     # 2 casters (view from below)
-    out.append(dict(n=2, title="Screw the levelling casters under the sills", ctx=sills, add=casters,
-                    explode={"hw_lag_caster_*": (0, 0, -230), "hw_caster_*": (0, 0, -130)}, view=LOW,
-                    legend=["Turn each sill upside down. Centre a caster plate under each leg position (drawing M, "
-                            "dashed squares: 47.5 / 117.5 mm from the end, 41 / 111 mm from the OUTER edge).",
-                            "1  Drill Ø3/16\" pilots 60 mm deep through the plate holes (tape flag on the bit).",
-                            "2  4 x 5/16 x 2-1/2\" lag screws + 5/16 washers per caster, 1/2\" socket, snug (do not "
-                            "strip). Screw every pad DOWN so the sills do not roll while you build."],
+    out.append(dict(n=2, title="Casters, foot blocks and steel feet under the sills", ctx=sills, add=casters,
+                    explode={"hw_lag_caster_*": (0, 0, -230), "hw_caster_*": (0, 0, -130),
+                             "N_foot_block_*": (0, 0, -150), "hw_foot_*": (0, 0, -300)}, view=LOW,
+                    legend=["Turn each sill upside down (drawing M). Casters: plate centres 152.5 mm in from each end, "
+                            "41 / 111 mm hole lines from the OUTER edge.",
+                            "1  Ø3/16\" pilots 60 mm deep; 4 x 5/16 x 2-1/2\" lags + washers per caster, 1/2\" socket. "
+                            "The caster's own rubber pad stays UP for good.",
+                            "2  Foot block N (drawing N): epoxy an M16 nut into the counterbore of the upper ply, glue "
+                            "the 2 plies, glue the block under the sill end (outer edge + end flush), 4 x #9 x 2-1/2\" "
+                            "up into the sill. Drill the Ø18 x 35 hole in the sill through the block hole first.",
+                            "3  Steel foot GN 343.2-60-M16: thread the jam nut onto the stud, screw the stud up through "
+                            "the block until the foot base is 5 mm below the wheels. Leave the jam nut loose until step 11."],
                     markers=[(1, "hw_caster_FL_plate", (0, 0, 0), (-120, 60)),
-                             (2, "hw_lag_caster_BR_+35+35", (0, 0, 0), (110, 50))]))
+                             (2, "N_foot_block_BR_1", (0, 0, 0), (120, -40)),
+                             (3, "hw_foot_FL_base", (0, 0, 0), (-110, 40))]))
     # 3 legs
     out.append(dict(n=3, title="Glue up the four legs (K + K)", ctx=[], add=legs,
                     explode={"K_leg_*L_inner": (140, 0, 0), "K_leg_*R_inner": (-140, 0, 0)}, view=ISO,
@@ -316,11 +322,15 @@ def steps():
                     markers=[(1, "C_side_panel_L", (0, 0, 220), (-70, -60)),
                              (2, "D_back_panel", (300, 0, 220), (80, -70))]))
     done7 = done6 + panels
-    out.append(dict(n=8, title="Drop in the bottom shelf (E)", ctx=done7, add=shelf,
-                    explode={"E_shelf": (0, 0, 320)}, view=ISO,
+    out.append(dict(n=8, title="Drop in the bottom shelf (E) and the ballast", ctx=done7, add=shelf,
+                    explode={"E_shelf": (0, 0, 320), "hw_ballast_tote": (0, 0, 520)}, view=ISO,
                     legend=["Test-fit the notched shelf over the legs; it rests on the top edges of both rails L.",
-                            "1  Glue the rail edges; 16 x #9 x 1-3/4\" down into the rails (drawing E)."],
-                    markers=[(1, "E_shelf", (0, -420, 0), (-80, -70))]))
+                            "1  Glue the rail edges; 16 x #9 x 1-3/4\" down into the rails (drawing E).",
+                            "2  BALLAST: 2 x 30 kg concrete-mix bags (never opened) in a closed tote, pushed to the "
+                            "FRONT-LEFT corner of the shelf (tote centre 440 mm from the left side, 245 mm from the "
+                            "front). It keeps every foot loaded (calc S2). Take it out only to move the stand."],
+                    markers=[(1, "E_shelf", (0, -420, 0), (-80, -70)),
+                             (2, "hw_ballast_tote", (0, 0, 0), (-150, -60))]))
     done8 = done7 + shelf
     out.append(dict(n=9, title="Fix the lower top layer (A)", ctx=done8, add=top_a,
                     explode={"A_top_lower": (0, 0, 330)}, view=ISO,
@@ -374,7 +384,8 @@ def overviews(cell_step: Path | None):
     picture("step12_place_cell.png", "12 · Set the cell frame into the foot pockets", [], wood_and_hw, {}, ISO,
             ["Two people lift the bare FRM-BAS frame (32 kg) onto the stand, never the loaded cell (≈160 kg).",
              "1  The four feet drop into the 1-1/8\" x 3 mm pockets (orange; Ø25 feet). Then raise each foot 3 mm "
-             "(3 turns of the M6 stem) to keep the enclosure skirt clear of the top, and level the deck (FRM-BAS)."],
+             "(3 turns of the M6 stem) to keep the enclosure skirt clear of the top, and level the deck (FRM-BAS).",
+             "Front doors: their lowest edge is 201 mm above the stand top at every angle up to 105° (calc S9b)."],
             labels=False, extra=cm_up + feet, ghost_ctx=False,
             arrows3d=[((x, y, P.H_TOP + 250), (x, y, P.H_TOP + 8)) for x, y in P.FEET])
     if cell_step is None or not cell_step.exists():
@@ -441,32 +452,44 @@ def level_diagram():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from matplotlib.patches import Rectangle, Circle, FancyArrowPatch
+    from matplotlib.patches import Rectangle, Circle, FancyArrowPatch, Polygon
 
     fig, axs = plt.subplots(1, 2, figsize=(12, 5.0))
-    for ax, down, ttl in ((axs[0], False, "Rolling: pad up, on the wheel"),
-                          (axs[1], True, "Parked: pad screwed down, wheel lifted 3 mm")):
-        lift = 3 if down else 0
-        ax.add_patch(Rectangle((-80, 0 - 2), 260, 2, fc="#999"))
-        ax.add_patch(Rectangle((-60, 102 + lift), 200, 76, fc="#e6c98f", ec="k"))
-        ax.text(40, 140 + lift, "sill M", ha="center", fontsize=14)
-        ax.add_patch(Rectangle((-45, 98 + lift), 90, 4, fc="#555"))
-        ax.add_patch(Rectangle((-35, 40 + lift), 70, 58, fc="#2b2b2b"))
-        ax.add_patch(Circle((46, 31.5 + lift), 31.5, fc="#ecebe6", ec="k"))
-        pz = 0 if down else 12
-        ax.add_patch(Rectangle((-30, pz), 60, 10, fc="#111"))
-        ax.add_patch(Rectangle((-10, pz + 10), 20, 40 + lift - pz, fc="#777"))
-        ax.text(0, -18, "pad" + (" on the floor" if down else " 12 mm up"), ha="center", fontsize=13)
-        if down:
-            ax.add_patch(FancyArrowPatch((-70, 75), (-70, 30), arrowstyle="-|>", mutation_scale=25, color="#d35400"))
-            ax.text(-75, 85, "turn the\nhex / knob", ha="right", fontsize=13, color="#d35400")
-        ax.set_xlim(-170, 190)
-        ax.set_ylim(-30, 200)
+    F = P.FOOT_HARD
+    for ax, parked, ttl in ((axs[0], False, "ROLLING\nsteel feet 5 mm up, on the wheels"),
+                            (axs[1], True, "PARKED\nsteel feet down, wheels 3 mm up")):
+        lift = P.FOOT_LIFT if parked else 0.0
+        fz = 0.0 if parked else 5.0 + lift              # foot base height above the floor
+        ax.add_patch(Rectangle((-150, -2), 420, 2, fc="#999"))
+        ax.add_patch(Rectangle((-120, 102 + lift), 360, 76, fc="#e6c98f", ec="k"))
+        ax.text(60, 145 + lift, "sill M", ha="center", fontsize=14)
+        ax.add_patch(Rectangle((-120, 65 + lift), 75, 37, fc="#9e7a4c", ec="k"))
+        ax.text(-82, 80 + lift, "N", ha="center", fontsize=13, color="w", weight="bold")
+        # steel foot (centre x = -82)
+        ax.add_patch(Rectangle((-112, fz), 60, 10, fc="#7a7d82", ec="k"))
+        ax.add_patch(Rectangle((-97, fz + 10), 30, F["l3"] - 10, fc="#a9adb3", ec="k"))
+        ax.add_patch(Rectangle((-90, fz + F["l3"]), 16, 65 + lift - fz - F["l3"], fc="#c4c7cb", ec="k"))
+        ax.add_patch(Rectangle((-94, 52 + lift), 24, 13, fc="#555", ec="k"))
+        # caster (centre x = 113 relative: 152.5 from the end)
+        cx = 113
+        ax.add_patch(Rectangle((cx - 45, 98 + lift), 90, 4, fc="#555"))
+        ax.add_patch(Rectangle((cx - 35, 40 + lift), 70, 58, fc="#2b2b2b"))
+        ax.add_patch(Circle((cx + 46, 31.5 + lift), 31.5, fc="#ecebe6", ec="k"))
+        ax.add_patch(Rectangle((cx - 30, 12 + lift), 60, 10, fc="#111"))
+        ax.text(cx + 20, -45, "caster\n(its pad stays up)", ha="center", fontsize=12)
+        ax.text(-82, -45, "steel foot\n" + ("on the floor" if parked else "5 mm up"), ha="center", fontsize=12)
+        if parked:
+            ax.add_patch(FancyArrowPatch((-140, 95), (-140, 15), arrowstyle="-|>", mutation_scale=25, color="#d35400"))
+            ax.text(-148, 55, "turn the stud\n(24 mm hex),\nthen lock\nthe jam nut", ha="right", va="center",
+                    fontsize=12, color="#d35400")
+        ax.set_xlim(-280, 280)
+        ax.set_ylim(-75, 200)
         ax.set_aspect("equal")
         ax.axis("off")
-        ax.set_title(ttl, fontsize=16)
-    fig.suptitle("Footmaster-type levelling caster (GD-80F): the screw-down pad carries the stand, so it cannot roll "
-                 "or rock", fontsize=15, x=0.02, ha="left")
+        ax.set_title(ttl, fontsize=15)
+    fig.suptitle("Parked on 4 steel feet (GN 343.2-60-M16, no rubber): no rocking, no creep.\nThe casters only roll.",
+                 fontsize=15, x=0.02, ha="left")
+    fig.subplots_adjust(top=0.80, bottom=0.02, left=0.01, right=0.99, wspace=0.05)
     fig.savefig(IMG / "caster_levelling.png", dpi=100, metadata={"Software": None})
     plt.close(fig)
     print("wrote caster_levelling.png")
