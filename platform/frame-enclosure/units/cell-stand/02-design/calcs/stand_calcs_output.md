@@ -95,7 +95,7 @@ Worst leg load = worst pad load 2105 N. Compression 0.31 MPa vs fc 11.5 MPa: fac
 
 ## S6 · Top (2 x 18.5 mm plywood glued = 37 mm)
 
-Free panel between the beams and the side aprons: 734 x 1183 mm, simply supported, 150 kg (person + 50 kg) at the centre. Timoshenko & Woinowsky-Krieger table 23 α = 0.0157 (b/a = 1.61), D = E t³/12(1-ν²) with PLY E 6000 MPa: deflection **0.45 mm** vs L/360 = 2.0 mm **PASS**. Stress on a 300 mm strip as a beam (conservative): 3.9 MPa vs PLY 10 MPa: factor 2.5 **PASS**. The cell feet stand on the beams, so the cell does not load the free panel; a foot pad bears 0.41 MPa on the top (fcp of plywood ≈ CSA spruce 5.3 MPa: factor 13).
+Free panel between the beams and the side aprons: 734 x 1183 mm, simply supported, 150 kg (person + 50 kg) at the centre. Timoshenko & Woinowsky-Krieger table 23 α = 0.0157 (b/a = 1.61), D = E t³/12(1-ν²) with PLY E 6000 MPa: deflection **0.45 mm** vs L/360 = 2.0 mm **PASS**. Stress on a 300 mm strip as a beam (conservative): 3.9 MPa vs PLY 10 MPa: factor 2.5 **PASS**. The cell feet stand on the beams, so the cell does not load the free panel; a foot pad bears 1.05 MPa on the top (fcp of plywood ≈ CSA spruce 5.3 MPa: factor 5).
 
 ## S7 · Racking: glued and screwed plywood shear walls (back D, sides C)
 
@@ -120,7 +120,7 @@ Pad rubber (PAD): E 5.54 MPa, G 1.85 MPa, shape factor 3.75, Ec 99 MPa; per pad 
 * Lowest estimate **19.0 Hz** vs the requirement ≥ 18 Hz (FRM-STD-R06: 1.5 x the PRS isolator band top 12 Hz, and well above the arm's motion content ≤ 1/T_ramp = 10 Hz, ARM) **PASS**; margin 1.06 (**THIN**: the pad rubber is assumed, see PAD).
 * The pad rubber dominates the sway: with a hard pad (no rubber) the X sway would be 33 Hz. FRM-STD-R06 is verified by a tap test (05-verification); fallback if < 18 Hz: aluminium-pad levelling casters (Footmaster GD-120-F 'AL foot pad') or the pads on 3 mm steel plates without the rubber disc.
 * Arm excitation (ARM): ramp-response amplification envelope 1 + 1/(π f T) = 1.17 at 19.0 Hz and T = 100 ms; the ARM-INT §G tip-to-wafer figure 38.2 nm (rigid cell) becomes ≤ 44.6 nm (**PASS** vs 50 nm). Arm base reaction 8.1 N moves the cell by 2.4 µm static on the stand (common-mode, not tip-to-wafer).
-* Outside this unit: the cell itself stands on 4 Elesa NBR disks (FRM-BAS), a second rubber spring in series; its own sway mode is FRM-BAS / ARM-INT scope (Plane intake raised).
+* Outside this unit: the cell itself stands on 4 levelling feet with rubber pads (FRM-BAS), a second rubber spring in series; its own sway mode is FRM-BAS / ARM-INT scope (Plane intake raised).
 
 ## S9 · Tipping
 

@@ -373,7 +373,7 @@ def overviews(cell_step: Path | None):
                                          for x, y in P.FEET])]
     picture("step12_place_cell.png", "12 · Set the cell frame into the foot pockets", [], wood_and_hw, {}, ISO,
             ["Two people lift the bare FRM-BAS frame (32 kg) onto the stand, never the loaded cell (≈160 kg).",
-             "1  The four Elesa feet drop into the 1-3/4\" x 3 mm pockets (orange). Then raise each foot 3 mm "
+             "1  The four feet drop into the 1-1/8\" x 3 mm pockets (orange; Ø25 feet). Then raise each foot 3 mm "
              "(3 turns of the M6 stem) to keep the enclosure skirt clear of the top, and level the deck (FRM-BAS)."],
             labels=False, extra=cm_up + feet, ghost_ctx=False,
             arrows3d=[((x, y, P.H_TOP + 250), (x, y, P.H_TOP + 8)) for x, y in P.FEET])

@@ -375,7 +375,7 @@ def drawings():
                 pts.append((x, y, 4.0, "s"))
     pockets = [(fx, fy, P.POCKET_D, "p") for fx, fy in P.FEET]
     part_drawing("B", "top, upper layer · top face (foot pockets)", P.W, P.D, P.TP, pockets + pts,
-                 {"p": f"foot pocket Ø1-3/4\" ({P.POCKET_D:.2f}) x {P.POCKET_DEPTH:.0f} mm deep, flat bottom "
+                 {"p": f"foot pocket Ø1-1/8\" ({P.POCKET_D:.2f}) x {P.POCKET_DEPTH:.0f} mm deep, flat bottom (Ø25 feet; 1-3/4\" for Ø40) "
                        "(Forstner), BLIND. Mark from the real cell frame (step 12); nominal centres shown",
                   "s": "#8 x 1-1/4\" flat-head screw, countersunk 1 mm below the surface, filled; glue the whole face "
                        "to A (screws are clamps). Keep screws 90 mm from the pockets"},

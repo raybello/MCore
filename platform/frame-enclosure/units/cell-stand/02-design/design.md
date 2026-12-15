@@ -10,8 +10,8 @@ CAD: `cad/stand_cad.py` (all numbers in `cad/stand_params.py`) → `cad/export/F
 
 ![The stand](img/stand_iso.png)
 
-**Cost: bought parts 746.69 CAD before tax, 843.76 CAD with 13 % HST (520 USD).** The stand is site equipment (the
-bench of `gtm/docs/site-requirements.md` §1): BOM $520 vs allocation $0 for the shipped cell (cost-allocations.md,
+**Cost: bought parts 738.69 CAD before tax, 834.72 CAD with 13 % HST (514 USD).** The stand is site equipment (the
+bench of `gtm/docs/site-requirements.md` §1): BOM $514 vs allocation $0 for the shipped cell (cost-allocations.md,
 FRM-STD row); it is costed in "Program equipment" with the note "buyer supplies (site equipment)". Price basis of the
 big lines: 4 sheets of plywood 61.48 CAD and 7 + 3 SPF boards (Home Depot South Keys, LISTING 2026-12-15), VEVOR
 levelling casters 71.99 CAD (vevor.ca LISTING), 2 x polyurethane 36.62 CAD, 20 carriage bolts 2.34 CAD.
@@ -39,8 +39,9 @@ height is kept.
 * **Top (A, B):** two layers of 3/4 in spruce plywood (2 x 18.5 = 37 mm) glued over the whole face, 1372 x 940 mm
   (54 x 37 in), flush with the back and side walls, 35.5 mm front overhang. The cell sits with its front-left corner at
   (340, 53.5): a **340 mm left wing** for the WET cabinet drawers and the bench-side aqueous tray, 32 mm to the right,
-  36.5 mm at the back. Four **foot pockets** Ø1-3/4 in (44.45) x 3 mm deep in B locate the cell's Elesa feet
-  (R03); they are drilled from the traced positions of the real FRM-BAS frame.
+  36.5 mm at the back. Four **foot pockets** 3 mm deep in B locate the cell's levelling feet (R03): Ø1-1/8 in (28.6) for
+  the Ø25 Ganter GN 343.2 feet on order (FRM-BAS-C13 in `00-program/bom/frame-enclosure-canada.md`), Ø1-3/4 in if
+  the frame keeps the Ø40 Elesa LS.A-40 of the FRM-BAS design; drilled from the traced positions of the real frame.
 * **Front and back beams (G + H):** the cell feet are at the FRM-BAS leg positions X 250 / 750, Y 20 / 830; on the
   stand they sit at y = 73.5 and 883.5, which is exactly the glue line between the outer ply G and the inner ply H of
   the doubled 2x6 beams (76 x 140 mm). Both feet of each line stand on the same beam, so the load path is foot → 37 mm
@@ -73,8 +74,8 @@ Caster 102 (Tente catalogue, GD-80-F) + sill 76 + leg 547 + top 37 = **762 mm** 
 765 mm (pads 3 mm down, ≤ 15 mm available). **Met (I).**
 
 ### FRM-STD-R03 · Load path and location
-Feet centres on the G/H glue line of the front and back beams (`stand_params.py` FEET, Y_GF/Y_HF); pockets 1-3/4 in
-x 3 mm in B: 2.2 mm radial clearance on the Ø40 foot; the NBR disk friction (μ ≈ 0.5 x 1670 N on the lightest
+Feet centres on the G/H glue line of the front and back beams (`stand_params.py` FEET, Y_GF/Y_HF); pockets 1-1/8 in
+x 3 mm in B: 1.8 mm radial clearance on the Ø25 foot (1-3/4 in for Ø40 feet); the rubber pad friction (μ ≈ 0.5 x 1670 N on the lightest
 corner side) and the pocket wall stop sliding. **Met (I).**
 
 ### FRM-STD-R04 · Strength (calc S3–S7)
@@ -137,14 +138,14 @@ checks. **Met (I).**
 Wood 86.2 kg (plywood 453 kg/m³, SPF 470 kg/m³) + hardware and casters 10 kg = **96 kg ≤ 110 kg**. **Met (A).**
 
 ### FRM-STD-R14 · Cost
-746.69 CAD + HST = 843.76 CAD (`shopping_list.md`); costed in `00-program/bom/cost-allocations.md` as program
+738.69 CAD + HST = 834.72 CAD (`shopping_list.md`); costed in `00-program/bom/cost-allocations.md` as program
 equipment, buyer-supplied site equipment, $0 in the shipped-cell allocation. **Met (A).**
 
 ## Interfaces (ICD references)
 
 | Interface | Value used | Source |
 |---|---|---|
-| Cell feet | X 250 / 750, Y 20 / 830, Elesa LS.A-40 Ø40, M6 stem, ±10 mm | FRM-BAS `02-design/cad/layout.py` LEG_XY, design.md |
+| Cell feet | X 250 / 750, Y 20 / 830, M6 levelling feet, ±10 mm; Ganter GN 343.2-25 Ø25 being bought (Elesa LS.A-40 Ø40 in the design text) | FRM-BAS `02-design/cad/layout.py` LEG_XY, design.md; `00-program/bom/frame-enclosure-canada.md` C13 |
 | Cell mass, centre of mass | 154.1–162.0 kg, SYS-024 170 kg; C9 centroid (524, 483) | `00-program/requirements/calcs/mass_rollup.md`, FRM-BAS calcs C9 |
 | Enclosure | height ≤ 1100 above the bench, doors 105°, skirt 3 mm above the bench | FRM-ENC design §2, ICD-10 §10.1/10.6 |
 | Wet side | cabinet door y 564–801 z 2–121, Ø110 at (y 730, z 271), aqueous tray outside the cell | ICD-10 §10.4, WET-EXH design §6, R17 |
@@ -177,5 +178,5 @@ operations with a Forstner bit.
 | Q4 | Add a `site:` section to `00-program/layout/placements.yaml` and `tools/assemble_cell.py` so the stand appears in the cell assembly without moving the CI render? | **Yes, later, through PGM-REQ** (MCORE-61); out of scope here (shared tool). | Project Manager |
 | Q5 | Keep the bottom shelf E (needs a 4th sheet, 61.48 CAD)? | **Keep**: storage for the aqueous bottles and tools, and the offcut makes a threshold ramp. | owner |
 
-Risk: the cell's own feet (FRM-BAS Elesa NBR disks) are a second rubber spring in series with this stand; its sway
+Risk: the cell's own feet (FRM-BAS levelling feet, rubber pads) are a second rubber spring in series with this stand; its sway
 mode is not analysed anywhere yet → Plane intake for FRM-BAS / ARM-INT.

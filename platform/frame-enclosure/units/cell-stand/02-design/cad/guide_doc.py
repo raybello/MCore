@@ -105,7 +105,7 @@ h(2, "2 · Tools")
 ul(["Circular saw with a fine plywood blade and a straight-edge guide (or track saw); jigsaw (shelf notches)",
     "Drill/driver and impact driver; bits: 1/8\" (pilots), 3/16\" (caster pilots), 1/4\" (lag pilots), "
     "3/8\" x 6\" long (bolt holes through 127 mm), 1\" spade or Forstner (counterbores), "
-    "1-3/4\" Forstner (foot pockets), countersink; T25 star bit (GRK), #2 square bit, 5/16\" hex driver (SD screws)",
+    "1-1/8\" Forstner (foot pockets, for the Ø25 feet), countersink; T25 star bit (GRK), #2 square bit, 5/16\" hex driver (SD screws)",
     "Socket wrench with 9/16\" (3/8 bolts and lags) and 1/2\" (5/16 lags) sockets; hammer or mallet",
     "Clamps: 6 bar or pipe clamps ≥ 600 mm (24\") and 2 ≥ 1500 mm (60\") for squaring the frame",
     "Tape measure, combination square, framing square, 600 mm (24\") spirit level, 1.2 m straight edge, pencil",
@@ -189,8 +189,10 @@ ol(["Two people put the **bare FRM-BAS frame** (32 kg, no deck stations, no encl
     f"edge {P.OY} mm behind the stand's front edge and its left edge {P.OX:.0f} mm from the stand's left edge. The 4 "
     "feet then sit over the front and back beams.",
     "Trace around each foot with a sharp pencil. Lift the frame off.",
-    f"At each traced circle drill a **1-3/4\" Forstner pocket {P.POCKET_DEPTH:.0f} mm deep** (flat bottom), centred "
-    "on the circle (nominal centres: drawing B). Seal the pockets with one coat of polyurethane.",
+    f"Measure a foot pad. At each traced circle drill a **Forstner pocket 3-5 mm larger than the pad, "
+    f"{P.POCKET_DEPTH:.0f} mm deep** (flat bottom), centred on the circle: 1-1/8\" for the Ø25 Ganter GN 343.2 feet "
+    "on order, 1-3/4\" if the frame has Ø40 Elesa feet (nominal centres: drawing B). Seal the pockets with one coat "
+    "of polyurethane.",
     "Put the frame back: each foot drops into its pocket and the frame cannot slide. Raise each foot 3 mm (about 3 "
     "turns of the M6 stem on the 1 mm pitch) so the enclosure skirt keeps its 3 mm gap above the top; then level the "
     "deck to FRM-BAS-R03 with the feet (FRM-BAS build plan).",

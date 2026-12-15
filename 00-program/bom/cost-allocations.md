@@ -27,7 +27,7 @@
 | FDR-UPC | [MCORE-45](https://plane.raybello.com/voltpak/browse/MCORE-45/) | requirements | not designed | 0 | 285 | **285** | 0 | 149 | Arducam 1.58 MP IMX296 mono global-shutter USB3 $199.99 (arducam.com PAGE; 1456 px x 3.45 um = 5.0 mm FOV at 1x), 1x fixed-focus lens ASSUMPTION $60, amber ring light $20, cover glass $5 |
 | FRM-BAS | [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) | build | designed, 22 unpriced lines | 0 | 1,563 | **1,563** | 0 | 817 | `platform/frame-enclosure/units/base-frame/02-design/bom.csv` |
 | FRM-ENC | [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/) | build | designed, BOM priced | 1,958 | 0 | **1,958** | 0 | 1,024 | `platform/frame-enclosure/units/enclosure/02-design/bom.csv` |
-| FRM-STD | [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) | requirements | designed, BOM priced | 0 | 0 | **0** | 0 | 0 | `platform/frame-enclosure/units/cell-stand/02-design/bom.csv` |
+| FRM-STD | [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) | review | designed, BOM priced | 0 | 0 | **0** | 0 | 0 | `platform/frame-enclosure/units/cell-stand/02-design/bom.csv` |
 | ELC-PWR | [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/) | build | designed, BOM priced | 2,927 | 0 | **2,927** | 0 | 1,530 | `platform/electronics/units/power-safety/02-design/bom.csv` |
 | ELC-MCB | [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/) | build | designed, BOM priced | 113 | 0 | **113** | 0 | 59 | `platform/electronics/units/motion-controllers/02-design/bom.csv` |
 | ELC-IOB | [MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/) | build | designed, BOM priced | 300 | 0 | **300** | 0 | 157 | `platform/electronics/units/station-io-board/02-design/bom.csv` |
@@ -89,7 +89,7 @@
 | FRM-STD | FRM-STD-S15 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 20.08 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S16 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 50.96 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S17 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 50.09 | buyer supplies (site equipment) |
-| FRM-STD | FRM-STD-S18 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 20.86 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S18 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 15.29 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S19 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 5.57 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S20 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 10.44 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S21 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 6.26 | buyer supplies (site equipment) |
@@ -129,7 +129,7 @@
 | PGM-BOM | RIG-C01 | PRS bench test rig: Rubber levelling feet M6 stud (4) for the rig base | 20.00 | MCore program only |
 | master BOM | LL-22 | EA rev A enable adapter for the Rev A boards (M1 prototype) | 20.00 | MCore program only |
 | master BOM | LL-02 | 2 spare PBC stages beyond one cell | 700.82 | MCore program only |
-| | | **Total program equipment** | **3,099.35** | |
+| | | **Total program equipment** | **3,093.78** | |
 
 ## Allocations for unpriced lines of designed units
 
@@ -205,7 +205,7 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 | Committed (approved/ordered long-lead lines in unit BOMs) | 3,966 |
 | Not committed | 16,831 |
 | Pro-rata cut needed on the uncommitted cost | 52% |
-| Program equipment (not per cell) | 3,099 |
+| Program equipment (not per cell) | 3,094 |
 
 Designed units alone: $18,999 = $6,999 over the target before any not-designed unit.
 

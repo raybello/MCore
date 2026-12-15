@@ -386,8 +386,8 @@ out(f"Free panel between the beams and the side aprons: {a_pl:.0f} x {b_pl:.0f} 
     f"D = E t³/12(1-ν²) with PLY E {E_PLY:.0f} MPa: deflection **{w_top:.2f} mm** vs L/360 = {a_pl / 360:.1f} mm "
     f"{verdict(w_top <= a_pl / 360)}. Stress on a 300 mm strip as a beam (conservative): {sb_top:.1f} MPa vs PLY "
     f"{FB_PLY:.0f} MPa: factor {FB_PLY / sb_top:.1f} {verdict(FB_PLY / sb_top >= 2)}. The cell feet stand on the "
-    f"beams, so the cell does not load the free panel; a foot pad bears {max(FEETLOAD) / (math.pi * 20 ** 2):.2f} MPa "
-    f"on the top (fcp of plywood ≈ CSA spruce 5.3 MPa: factor {5.3 / (max(FEETLOAD) / (math.pi * 400)):.0f}).")
+    f"beams, so the cell does not load the free panel; a foot pad bears {max(FEETLOAD) / (math.pi * (P.FOOT_D / 2) ** 2):.2f} MPa "
+    f"on the top (fcp of plywood ≈ CSA spruce 5.3 MPa: factor {5.3 / (max(FEETLOAD) / (math.pi * (P.FOOT_D / 2) ** 2)):.0f}).")
 out()
 
 # --------------------------------------------------------------------------------------------- S7 racking
@@ -484,7 +484,7 @@ out(f"* Arm excitation (ARM): ramp-response amplification envelope 1 + 1/(π f T
     f"T = 100 ms; the ARM-INT §G tip-to-wafer figure 38.2 nm (rigid cell) becomes ≤ {38.2 * daf:.1f} nm "
     f"({verdict(38.2 * daf <= 50)} vs 50 nm). Arm base reaction 8.1 N moves the cell by "
     f"{F_arm / kx * 1000:.1f} µm static on the stand (common-mode, not tip-to-wafer).")
-out("* Outside this unit: the cell itself stands on 4 Elesa NBR disks (FRM-BAS), a second rubber spring in series; "
+out("* Outside this unit: the cell itself stands on 4 levelling feet with rubber pads (FRM-BAS), a second rubber spring in series; "
     "its own sway mode is FRM-BAS / ARM-INT scope (Plane intake raised).")
 out()
 

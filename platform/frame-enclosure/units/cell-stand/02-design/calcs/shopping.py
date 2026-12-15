@@ -55,9 +55,10 @@ LINES = [
      71.99, 1, "LISTING",
      "https://www.vevor.ca/leveling-caster-c_10475/leveling-casters-gd-80f-4pcs-low-noise-1000kg-2200lbs-footmaster-caster-p_010955679946",
      "4 levelling casters", "online; free shipping assumed, check at checkout"),
-    ("S18", "Diablo 1-3/4 in Forstner bit (foot pockets)", "Home Depot (online) or Lee Valley Ottawa", "1001633690", 29.98,
-     1, "LISTING", HD.format("1001633690"), "4 foot pockets", "out of stock in Ottawa stores 2026-12-15: order online "
-     "or Lee Valley, 1090 Morrison Dr (ESTIMATE same price)"),
+    ("S18", "Freud 1-1/8 in Forstner bit (foot pockets for the Ø25 Ganter GN 343.2 feet)", "Home Depot (online)",
+     "1000102653", 21.98, 1, "LISTING", HD.format("1000102653"), "4 foot pockets",
+     "online in stock, not in Ottawa stores 2026-12-15; if the cell keeps Ø40 Elesa feet buy the 1-3/4 in bit "
+     "(Diablo 1001633690, 29.98) instead"),
     ("S19", "1 in spade or Forstner bit (counterbores)", "Home Depot", "-", 8.00, 1, "ESTIMATE",
      "https://www.homedepot.ca/en/home/categories/tools/power-tool-accessories/drill-bits-and-accessories.html",
      "18 counterbores", "skip if owned"),

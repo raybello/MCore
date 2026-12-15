@@ -24,8 +24,11 @@ TRIM = 10.0                # squaring cut at each board end (factory ends are of
 # ---------------------------------------------------------------- cell interface (FRM-BAS, FRM-ENC)
 CELL = (1000.0, 850.0)                  # SYS-001 footprint, FRM-BAS-R01
 CELL_FEET = [(250.0, 20.0), (750.0, 20.0), (250.0, 830.0), (750.0, 830.0)]   # FRM-BAS layout.py LEG_XY
-FOOT_D = 40.0                           # Elesa LS.A-40 base (FRM-BAS design)
-POCKET_D = 1.75 * IN                    # 1-3/4 in Forstner: 44.45 mm, 2.2 mm radial clearance on the Ø40 foot
+FOOT_D = 25.0                           # Ganter GN 343.2-25-M6 base Ø25, the foot being bought (FRM-BAS-C13 in
+                                        # 00-program/bom/frame-enclosure-canada.md, owner action MCORE-194); the
+                                        # FRM-BAS design text still names Elesa LS.A-40 (Ø40, M8+ only, outside DR-09)
+POCKET_D = 1.125 * IN                   # 1-1/8 in Forstner: 28.6 mm, 1.8 mm radial clearance on the Ø25 foot
+                                        # (with Ø40 Elesa feet use 1-3/4 in = 44.45 mm: same rule, foot + 3-5 mm)
 POCKET_DEPTH = 3.0                      # the cell feet are raised 3 mm at levelling to keep the FRM-ENC skirt gap
 
 # ---------------------------------------------------------------- overall

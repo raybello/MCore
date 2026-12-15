@@ -36,14 +36,14 @@ Notes (read with the targets, never change them):
 * R03: "directly under" = the foot centre lies within the bearing width of the beam or post below it.
 * R04: "design-load effect" uses unfactored loads; capacity = CSA O86 specified strength (no resistance factor) or the
   NDS yield-limit load of a fastener. The owner's factor 2 is applied to that capacity.
-* R06: the rubber of the cell's own feet (FRM-BAS, Elesa NBR) is not part of this unit; the tap test measures the stand
+* R06: the rubber of the cell's own feet (FRM-BAS levelling feet) is not part of this unit; the tap test measures the stand
   with the cell frame on it.
 * R08: the rolling load excludes the person and the 50 kg (nobody rides or loads a moving bench).
 * R09: the factor uses the lightest complete cell (mass roll-up low value) and ignores the stand's friction.
 
 ## Dependencies
 * FRM-BAS ([MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)): foot positions and type (LEG_XY,
-  Elesa LS.A-40), C9 foot loads and centre of mass, the ±10 mm foot adjustment.
+  Elesa LS.A-40 in the design, Ganter GN 343.2-25 Ø25 on the sourcing list), C9 foot loads and centre of mass, the ±10 mm foot adjustment.
 * FRM-ENC ([MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/)): door swing, skirt 3 mm above the bench,
   protrusions (R07), enclosure height 1100 mm.
 * WET-EXH ([MCORE-41](https://plane.raybello.com/voltpak/browse/MCORE-41/)): cabinet door and drawers on the left,
