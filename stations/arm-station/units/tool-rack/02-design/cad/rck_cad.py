@@ -236,7 +236,9 @@ def _station_rects():
         _STATIONS = [(20.0, (b.lo[0] * 1e3, b.lo[1] * 1e3, b.hi[0] * 1e3, b.hi[1] * 1e3)) for b in M.station_boxes()
                      if b.station not in ("ENC",)]
         # other stations' zones (ICD-01 1.3): stay out (0 mm); bodies keep 20 mm
-        _STATIONS += [(0.0, r) for r in ((330, 650, 620, 850), (620, 300, 1000, 850), (0, 550, 330, 850),
+        # PRS zone from y 465 (PRS-MFR frame front): the empty front strip x 620-1000, y 300-465 holds the slot 5 fork
+        # cradle (ICD-01 1.3/1.5 zone exception, PM round 3, SW-ORC finding F1, MCORE-226); PRS bodies keep 20 mm
+        _STATIONS += [(0.0, r) for r in ((330, 650, 620, 850), (620, 465, 1000, 850), (0, 550, 330, 850),
                                          (620, 0, 1000, 300), (0, 0, 330, 150), (0, 150, 200, 185))]  # WIO + PR #66
     return _STATIONS
 

@@ -39,15 +39,21 @@ def test_handoff_paths_pass(twin):
             twin.set_articulation(lid, 0.0)
 
 
-def test_finding_f1_rack_slot5_in_cts_path(strict_twin):
-    # default (real-cell) config: the ARM-RCK slot-5 fork cradle lies under the wrist at the CTS hand-off
+def test_finding_f1_closed_cts_and_wet_clear_the_rack(strict_twin):
+    # F1 closed by ARM-RCK PM round 3 (MCORE-226): the slot-5 fork cradle moved from (440, 580) to (720, 410); the
+    # default (real-cell) config passes the CTS and WET hand-offs with every rack part present
     strict_twin.sync_tools(FORK)
-    strict_twin.set_articulation("CTS-SPN.lid", 1.0)
-    p = P.wafer_path("CTS-SPN", "place")
-    r = strict_twin.check_path(p.segments[1].q, "fork", True, "CTS-SPN", "seat")
-    assert r.status == "red"
-    assert any(v.b == "ARM-RCK" and "s5" in v.b_part for v in r.violations)
-    strict_twin.set_articulation("CTS-SPN.lid", 0.0)
+    for st, lids in (("CTS-SPN", ("CTS-SPN.lid",)), ("WET-BNC", ("WET-BNC.lid", "WET-EXH.shutter"))):
+        for k in lids:
+            strict_twin.set_articulation(k, 1.0)
+        for kind in ("place", "pick"):
+            p = P.wafer_path(st, kind)
+            for seg in p.segments:
+                r = strict_twin.check_path(seg.q, "fork", seg.wafer, st, "seat")
+                assert not [v for v in r.violations if v.b == "ARM-RCK"], (st, kind, seg.label)
+                assert min(x.distance_mm for x in r.min_by_pair if x.b == "ARM-RCK") >= 20.0
+        for k in lids:
+            strict_twin.set_articulation(k, 0.0)
 
 
 def test_collision_is_red_and_names_the_part(twin):

@@ -1,0 +1,9 @@
+ARM-RCK PM round 3 (SW-ORC finding F1, MCORE-226): SW-ORC engine runs with the slot 5 fork cradle at (720, 410) checked
+(exclusion rck-slot5-fork-cradle removed; the only simulation exclusion left is cts-lid-arm-int-neck, SW-ORC finding F3).
+Every hand-off, tool change and free transit is validated whole on the twin by the engine; a red or amber move aborts the run.
+Command: PYTHONPATH=platform/software/units/orchestrator/02-design/orc python3 -c 'simulate(recipe, slots, save_transits=True)' (= mcore-orc plan-transits); transits stored in mcore_orc/twin/data/transits.json.
+Transits go through the current ARM-INT park [0, -75, -10, 70, 0, 0]; the ARM-INT park change re-checks them.
+
+{"recipe": "tv1", "slots": [1, 2], "exclusions": ["cts-lid-arm-int-neck"], "state": "Complete", "steps": "77/77", "error": null, "plan_status": "ok", "virtual_s": 6181.6, "alarms": [], "wall_s": 1208}
+{"recipe": "tv1", "slots": [1], "exclusions": ["cts-lid-arm-int-neck"], "state": "Complete", "steps": "39/39", "error": null, "plan_status": "ok", "virtual_s": 3734.1, "alarms": [], "wall_s": 210}
+{"recipe": "e2e-smoke", "slots": [1], "exclusions": ["cts-lid-arm-int-neck"], "state": "Complete", "steps": "15/15", "error": null, "plan_status": "ok", "virtual_s": 1104.0, "alarms": [], "wall_s": 90}

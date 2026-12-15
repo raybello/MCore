@@ -51,8 +51,10 @@ ACC = acc_cloud()
 if len(ACC):
     CL["acc"] = dict(name="accessories", cls="-", xy=P.ACC["xy"], yaw=P.ACC["yaw"], tool=ACC, cradle=np.zeros((0, 3)))
 RACK = RP.Rack(CL)
-# the wafer paths run with the fork on the arm: its slot is empty then (the fork is not a rack body for them)
-RACK_NF = RP.Rack({k: v for k, v in CL.items() if v["cls"] != "F"})
+# the wafer paths run with the fork on the arm: its slot is empty then. The fork is not a rack body for them, but its
+# EMPTY cradle (yoke, column, base plate E) is. Until PM round 3 (SW-ORC finding F1, MCORE-226) this line dropped the
+# whole class F slot, cradle included, so the cradle at (440, 580) was never checked against the CTS and WET paths.
+RACK_NF = RP.Rack({k: (dict(v, tool=np.zeros((0, 3))) if v["cls"] == "F" else v) for k, v in CL.items()})
 print("ARM-RCK arm check: ARM-INT model, FRM-ENC scene (RCK box replaced by the real rack), ARM-ATC master, ARM-WEE fork")
 print(f"  rack point clouds: grid {M.GRID:.0f} mm, radius {M.RAD:.2f} mm (conservative)")
 for k, (nm, cls, xy, yaw) in P.SLOTS.items():
