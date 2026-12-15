@@ -117,7 +117,7 @@ All holes are drawn on the face you look at; THROUGH = all the way through; BLIN
 
 Each step: first the exploded picture (orange arrows = where each part goes, blue numbers = fasteners in the legend), then the finished step (grey = parts from earlier steps). Glue: a thin, even film on both faces, clamp until a small bead squeezes out, wipe it off with a damp rag, keep the clamps on 1 h, no load for 24 h.
 
-### Step 1
+### Step 1 · Glue up the two sills (M)
 
 ![Step 1, exploded](img/step01_exploded.png)
 
@@ -125,7 +125,7 @@ Each step: first the exploded picture (orange arrows = where each part goes, blu
 
 Square-check: each sill is straight (string line) and both are the same length (886 mm).
 
-### Step 2
+### Step 2 · Screw the levelling casters under the sills
 
 ![Step 2, exploded](img/step02_exploded.png)
 
@@ -133,7 +133,7 @@ Square-check: each sill is straight (string line) and both are the same length (
 
 With the pads down the sills stand still; keep them down until step 11.
 
-### Step 3
+### Step 3 · Glue up the four legs (K + K)
 
 ![Step 3, exploded](img/step03_exploded.png)
 
@@ -141,7 +141,7 @@ With the pads down the sills stand still; keep them down until step 11.
 
 Label the legs FL, FR, BL, BR (front/back, left/right) on their top ends.
 
-### Step 4
+### Step 4 · Glue up the front and back beams (G + H)
 
 ![Step 4, exploded](img/step04_exploded.png)
 
@@ -149,7 +149,7 @@ Label the legs FL, FR, BL, BR (front/back, left/right) on their top ends.
 
 Check the beam is straight after gluing (straight edge along the top): ±1 mm.
 
-### Step 5
+### Step 5 · Bolt the front and back frames
 
 ![Step 5, exploded](img/step05_exploded.png)
 
@@ -157,7 +157,7 @@ Check the beam is straight after gluing (straight edge along the top): ±1 mm.
 
 Diagonals of each frame (beam top corner to rail bottom corner) equal within 1 mm before drilling. Tighten the nuts after the glue has set (snug + 1/4 turn; do not crush the wood).
 
-### Step 6
+### Step 6 · Frames on the sills, side aprons (J), angles
 
 ![Step 6, exploded](img/step06_exploded.png)
 
@@ -165,7 +165,7 @@ Diagonals of each frame (beam top corner to rail bottom corner) equal within 1 m
 
 The frames now stand on the sills, legs straight up (check with the level on two faces).
 
-### Step 7
+### Step 7 · Glue and screw the shear panels (C, D)
 
 ![Step 7, exploded](img/step07_exploded.png)
 
@@ -173,7 +173,7 @@ The frames now stand on the sills, legs straight up (check with the level on two
 
 Diagonals across the top of the frame (front-left to back-right and front-right to back-left) equal ±2 mm while the panel glue is wet; push the frame square if needed, then drive the screws.
 
-### Step 8
+### Step 8 · Drop in the bottom shelf (E)
 
 ![Step 8, exploded](img/step08_exploded.png)
 
@@ -181,7 +181,7 @@ Diagonals across the top of the frame (front-left to back-right and front-right 
 
 The shelf holds 50 kg spread out; it is not a step.
 
-### Step 9
+### Step 9 · Fix the lower top layer (A)
 
 ![Step 9, exploded](img/step09_exploded.png)
 
@@ -189,7 +189,7 @@ The shelf holds 50 kg spread out; it is not a step.
 
 Let the glue set overnight before step 10.
 
-### Step 10
+### Step 10 · Glue the upper top layer (B)
 
 ![Step 10, exploded](img/step10_exploded.png)
 

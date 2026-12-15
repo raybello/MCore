@@ -153,8 +153,13 @@ steps_text = {
     9: "Let the glue set overnight before step 10.",
     10: "Do not drill the foot pockets yet.",
 }
+TITLES = {1: "Glue up the two sills (M)", 2: "Screw the levelling casters under the sills",
+          3: "Glue up the four legs (K + K)", 4: "Glue up the front and back beams (G + H)",
+          5: "Bolt the front and back frames", 6: "Frames on the sills, side aprons (J), angles",
+          7: "Glue and screw the shear panels (C, D)", 8: "Drop in the bottom shelf (E)",
+          9: "Fix the lower top layer (A)", 10: "Glue the upper top layer (B)"}
 for n in range(1, 11):
-    h(3, f"Step {n}")
+    h(3, f"Step {n} · {TITLES[n]}")
     img(f"step{n:02d}_exploded.png", f"Step {n}, exploded")
     img(f"step{n:02d}_done.png", f"Step {n}, done")
     p(steps_text[n])
@@ -279,9 +284,11 @@ def to_html(sha):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--html", metavar="SHA")
+    ap.add_argument("--out", help="HTML output path (default ../build-guide.plane.html; not committed)")
     a = ap.parse_args(argv)
     if a.html:
-        (DESIGN / "build-guide.plane.html").write_text(to_html(a.html))
+        out = Path(a.out) if a.out else DESIGN / "build-guide.plane.html"
+        out.write_text(to_html(a.html))
         print("wrote build-guide.plane.html")
     else:
         md = to_md()
