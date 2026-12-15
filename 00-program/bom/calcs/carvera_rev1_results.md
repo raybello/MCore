@@ -158,9 +158,9 @@ Survey counts: A 1, B 0, C 104 (PCBA components not listed).
 | 36 | P3 | CUR-HOT | CUR-M06 PEEK edge guide Ø5, 45 deg lead-in, contact  | 3 | PEEK | 8.0 x 8.0 x 9.0 | 0.1 / 0.5 | 1 | 0.85 | STEP, 3 per fixture |
 | 37 | P3 | CUR-HOT | CUR-M07 Hinge bracket, lid pivot Ø4 at z 156.9 on th | 2 | 6061-T6 | 11.5 x 13.0 x 34.4 | 2.8 / 2.3 | 2 | 1.53 | STEP, 2 per fixture |
 | 38 | P4 | CTS-SPN | CTS-M01 Base plate: 3 contact pads 1 mm proud, L1 Ø8 | 1 | 6061-T6 | 265.0 x 160.0 x 8.0 | 234.1 / 105.1 | 2 | 6.80 | STEP, stock from bom note |
-| 39 | P4 | CTS-SPN | CTS-M02 Drive plate: bearing-housing seat, motor slo | 1 | 6061-T6 | 160.0 x 100.0 x 7.5 | 54.5 / 65.5 | 2 | 4.49 | STEP |
-| 40 | P4 | CTS-SPN | CTS-M03 Bearing housing: Ø40 tube with flange Ø60, t | 1 | 6061-T6 | 63.0 x 63.0 x 61.5 | 74.3 / 169.8 | 2 | 10.57 | STEP |
-| 41 | P4 | CTS-SPN | CTS-M04 Vacuum seal block: Ø22 seal bore, M5 side po | 1 | 6061-T6 | 35.0 x 35.0 x 13.5 | 8.6 / 7.9 | 1 | 0.83 | STEP |
+| 39 | P4 | CTS-SPN | CTS-M02 Drive plate: bearing-housing seat with 4 x M | 1 | 6061-T6 | 160.0 x 100.0 x 7.5 | 54.1 / 65.9 | 2 | 4.51 | STEP |
+| 40 | P4 | CTS-SPN | CTS-M03 Bearing housing: Ø40 tube with flange Ø60, t | 1 | 6061-T6 | 63.0 x 63.0 x 61.5 | 73.8 / 170.3 | 2 | 10.60 | STEP |
+| 41 | P4 | CTS-SPN | CTS-M04 Vacuum seal block: Ø22 seal bore, M5 side po | 1 | 6061-T6 | 35.0 x 35.0 x 13.5 | 8.0 / 8.5 | 1 | 0.86 | STEP |
 | 42 | P4 | CTS-SPN | CTS-M05 Vacuum chuck Ø60: 2 ring grooves + 4 radial  | 1 | PEEK | 63.0 x 63.0 x 25.5 | 37.6 / 63.6 | 2 | 1.90 | STEP |
 | 43 | P4 | CTS-SPN | CTS-M06 Bowl: Ø154/146 wall to z 106, floor, centre  | 1 | PP | 160.0 x 160.0 x 60.0 | 211.7 / 1324.3 | 2 | 26.42 | STEP, stock from bom note |
 | 44 | P4 | CTS-SPN | CTS-M07 Lid: top plate Ø152 x 4, skirt Ø142/136 to z | 1 | PP | 155.0 x 155.0 x 40.0 | 117.9 / 843.1 | 2 | 17.06 | STEP |
@@ -206,10 +206,10 @@ Survey counts: A 1, B 0, C 104 (PCBA components not listed).
 | 84 | P6 | PRS-FST | UP-MM-M MotorMount, v1.0 milled | 3 | 6061-T6 | 64.5 x 78.5 x 8.5 | 11.4 / 31.7 | 2 | 6.21 | bbox x 0.35 (no STEP), 3 per fixture |
 | 85 | P7 | FRM-BAS | FRM-BAS-P05 WET pass-through cover plate | 1 | HDPE | 100.0 x 60.0 x 3.2 | 18.5 / 0.6 | 1 | 0.51 | no STEP, near-net stock |
 | 86 | P7 | WET-EXH | EXH-BLK Corner blocks 20 x 20 x 60 with 2 x M4 throu | 16 | HDPE | 60.0 x 20.0 x 20.0 | 23.3 / 0.7 | 2 | 6.16 | no STEP, near-net stock, 16 per fixture |
-| 87 | P8 | WET-BNC | WET-R04 Vacuum seal block (CTS-SPN M04, unchanged) | 1 | 6061-T6 | 35.0 x 35.0 x 13.5 | 8.6 / 7.9 | 1 | 0.83 | STEP |
+| 87 | P8 | WET-BNC | WET-R04 Vacuum seal block (CTS-SPN M04, floor 1 mm a | 1 | 6061-T6 | 35.0 x 35.0 x 13.5 | 8.0 / 8.5 | 1 | 0.86 | STEP |
 | 88 | P8 | WET-BNC | WET-R08 Lid arm (CTS-SPN M08 + one Ø5.5 hole for the | 1 | 6061-T6 | 57.0 x 46.0 x 9.5 | 11.2 / 13.7 | 1 | 1.13 | STEP |
 | 89 | P8 | WET-BNC | WET-R09 Tach / index disc (CTS-SPN M09, unchanged) | 1 | 6061-T6 | 53.0 x 53.0 x 3.0 | 2.2 / 6.2 | 1 | 0.76 | STEP |
-| 90 | P8 | WET-BNC | WET-W02 Drive plate: CTS-SPN M02 drawing (bearing-ho | 1 | 6061-T6 | 111.9 x 156.4 x 7.5 | 44.3 / 87.0 | 2 | 5.74 | STEP |
+| 90 | P8 | WET-BNC | WET-W02 Drive plate: CTS-SPN M02 drawing (bearing-ho | 1 | 6061-T6 | 111.9 x 156.4 x 7.5 | 43.9 / 87.3 | 2 | 5.76 | STEP |
 | 91 | P8 | WET-BNC | WET-W05 Vacuum chuck Ø60 PP-H (CTS M05 outline: 2 ri | 1 | PP | 63.0 x 63.0 x 25.5 | 37.6 / 63.6 | 2 | 1.90 | STEP |
 | 92 | P8 | WET-BNC | WET-W06 Bowl wall ring PP-H Ø154/146 from PP-H pipe  | 1 | PP | 160.0 x 160.0 x 75.0 | 119.4 / 380.8 | 3 | 8.40 | STEP, tube stock |
 | 93 | P8 | WET-BNC | WET-W06B Exhaust stub orifice ring PP Ø44/40 x 3 (set | 2 | PP | 6.0 x 46.6 x 45.1 | 0.7 / 11.9 | 1 | 1.00 | STEP, 2 per fixture |
@@ -229,12 +229,12 @@ Survey counts: A 1, B 0, C 104 (PCBA components not listed).
 | P1 | P1 PRS bench rig: fine-stage closed loop under the microscope (FW-MOT, SW-VIS autofocus/fiducials), chuck vacuum, dock re-seat, scribe force loop (PRS-T1S sensor + fine-stage Z) | 57.4 |
 | P2 | P2 Coarse XY: FW-MOT homing, hard stops, encoder read-out on the bench (stages LL-02 gate this) | 24.0 |
 | P3 | P3 Hotplate: heater PID, independent over-temperature cutoff (DR-10), cooling jets, lid (CUR-HOT) | 22.5 |
-| P4 | P4 Spin coater: BLDC speed loop + tach, chuck vacuum, lid interlock (CTS-SPN; shaft CTS-J01 from JLCPCB gates it) | 77.1 |
+| P4 | P4 Spin coater: BLDC speed loop + tach, chuck vacuum, lid interlock (CTS-SPN; shaft CTS-J01 from JLCPCB gates it) | 77.2 |
 | P5 | P5 Arm hand-offs: tool changer + 5 tool plates (ARM-ATC), teach pin (ARM-INT R04), station kinematic deck seats (PRS-MFR ICD-01) | 72.6 |
 | P6 | P6 Fine stage v1.0 metal parts (after the printed MVP works, PRS-FST-R08) | 20.8 |
 | P7 | P7 No control-system dependency (containment, covers) | 6.7 |
 | P8 | P8 Wet processor: dispense timing, drain segregation logic and latches, conductivity end-point, pod purge (WET-BNC, MCORE-40; its drive is the CTS-SPN drive proven in P4) | 58.4 |
-| | **Total (options excluded)** | **346.7** |
+| | **Total (options excluded)** | **346.9** |
 
 Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
@@ -256,27 +256,27 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | Gate | Date | Batch hours | Cumulative | Carvera capacity to the gate | Carvera finishes | Result |
 |---|---|---|---|---|---|---|
 | M1 | 2027-01-24 | 247.0 | 247.0 | 120 | 2027-02-23 | **late 30 d** (short 127 h) |
-| M2 | 2027-02-21 | 105.8 | 352.8 | 240 | 2027-03-18 | **late 25 d** (short 113 h) |
-| MV | 2027-03-07 | 0.0 | 352.8 | 300 | 2027-03-18 | **late 11 d** (short 53 h) |
-| M3 | 2027-03-21 | 187.4 | 540.2 | 360 | 2027-05-03 | **late 43 d** (short 180 h) |
+| M2 | 2027-02-21 | 105.8 | 352.9 | 240 | 2027-03-18 | **late 25 d** (short 113 h) |
+| MV | 2027-03-07 | 0.0 | 352.9 | 300 | 2027-03-18 | **late 11 d** (short 53 h) |
+| M3 | 2027-03-21 | 187.5 | 540.3 | 360 | 2027-05-03 | **late 43 d** (short 180 h) |
 
 **A2. After the owner's route changes of 2026-12-14 (M1) and 2026-12-15 (M3) (build-stage bom-changes.csv: ARM-INT-P05, DCK-BAR, FST-BAS-M, MFR-108, RCK-M05, WEE-M01, WET-R03 on JLCPCB CNC, ORD-018; WEE-FIX not made while WEE-M01 is at JLCPCB)**
 
 | Gate | Date | Batch hours | Cumulative | Carvera capacity to the gate | Carvera finishes | Result |
 |---|---|---|---|---|---|---|
 | M1 | 2027-01-24 | 109.4 | 109.4 | 120 | 2027-01-21 | on time |
-| M2 | 2027-02-21 | 105.8 | 215.2 | 240 | 2027-02-15 | on time |
-| MV | 2027-03-07 | 0.0 | 215.2 | 300 | 2027-02-15 | on time |
-| M3 | 2027-03-21 | 131.5 | 346.7 | 360 | 2027-03-17 | on time |
+| M2 | 2027-02-21 | 105.8 | 215.3 | 240 | 2027-02-15 | on time |
+| MV | 2027-03-07 | 0.0 | 215.3 | 300 | 2027-02-15 | on time |
+| M3 | 2027-03-21 | 131.6 | 346.9 | 360 | 2027-03-17 | on time |
 
 **B. Split: the parts below go to JLCPCB CNC (route changed = already done; others = further parts the script would move)**
 
 | Gate | Date | Batch hours | Cumulative | Carvera capacity to the gate | Carvera finishes | Result |
 |---|---|---|---|---|---|---|
 | M1 | 2027-01-24 | 109.4 | 109.4 | 120 | 2027-01-21 | on time |
-| M2 | 2027-02-21 | 105.8 | 215.2 | 240 | 2027-02-15 | on time |
-| MV | 2027-03-07 | 0.0 | 215.2 | 300 | 2027-02-15 | on time |
-| M3 | 2027-03-21 | 131.5 | 346.7 | 360 | 2027-03-17 | on time |
+| M2 | 2027-02-21 | 105.8 | 215.3 | 240 | 2027-02-15 | on time |
+| MV | 2027-03-07 | 0.0 | 215.3 | 300 | 2027-02-15 | on time |
+| M3 | 2027-03-21 | 131.6 | 346.9 | 360 | 2027-03-17 | on time |
 
 | Part | Unit | Qty | Gate | Carvera hours saved | JLCPCB price ESTIMATE | Order by | Arrives (15 d) | CNY rule (order by 2027-01-15) |
 |---|---|---|---|---|---|---|---|---|
@@ -287,7 +287,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | RCK-M05 (route changed) | ARM-RCK | 4 | M3 | 12.1 | $180 | 2026-12-18 | 2027-01-02 (before M3) | met |
 | WET-R03 (route changed) | WET-BNC | 1 | M3 | 10.6 | $120 | 2026-12-18 | 2027-01-02 (before M3) | met |
 | ARM-INT-P05 (route changed) | ARM-INT | 1 | M3 | 10.2 | $45 | 2026-12-18 | 2027-01-02 (before M3) | met |
-| **Total** | | | | **193.4** | **$825** | | | |
+| **Total** | | | | **193.5** | **$825** | | | |
 
-Carvera hours left: 346.7 of 540.2.
+Carvera hours left: 346.9 of 540.3.
 

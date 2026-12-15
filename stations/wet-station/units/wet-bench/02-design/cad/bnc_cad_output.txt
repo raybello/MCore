@@ -1,7 +1,7 @@
 part                                                               mat           bbox x/y/z (mm)        z range   mass g
-W02 drive plate (CTS-SPN M02 outline trimmed to the pod)           6061          108.9/153.4/6.0   62.0-  68.0 119.6
-R-M03 bearing housing (CTS-SPN, reused)                            6061           60.0/60.0/60.0   68.0- 128.0 200.6
-R-M04 vacuum seal block (CTS-SPN, reused)                          6061           45.1/45.1/12.0   32.0-  44.0 23.3
+W02 drive plate (CTS-SPN M02 outline trimmed to the pod)           6061          108.9/153.4/6.0   62.0-  68.0 118.6
+R-M03 bearing housing (CTS-SPN, reused)                            6061           60.0/60.0/60.0   68.0- 128.0 199.2
+R-M04 vacuum seal block (CTS-SPN, reused)                          6061           45.1/45.1/12.0   32.0-  44.0 21.6
 R-M09 tach index disc (CTS-SPN, reused)                            6061            50.0/50.0/1.5   45.5-  47.0 5.9
 R-J01 spindle shaft (CTS-SPN, reused)                              316           24.0/24.0/104.0   34.0- 138.0 66.9
 R-S02 belt guard (CTS-SPN, reused)                                 5052          83.2/118.5/20.0   41.0-  61.0 14.3
@@ -10,6 +10,12 @@ C07 GT2 pulley 20T spindle (COTS, simplified)                      COTS         
 C08 GT2 pulley 40T motor (COTS, simplified)                        COTS           28.5/28.5/10.0   49.0-  59.0 
 C05 bearing 61800-2Z 1 (COTS, simplified)                          COTS            19.0/19.0/5.0   69.0-  74.0 
 C05 bearing 61800-2Z 2 (COTS, simplified)                          COTS            19.0/19.0/5.0  122.0- 127.0 
+C25 spacer sleeve upper Ø12/10 x 7 (as CTS-C21, COTS, simplified)  COTS            12.0/12.0/7.0  127.0- 134.0 
+C25 spacer sleeve lower Ø12/10 x 10 (as CTS-C21, COTS, simplified) COTS           12.0/12.0/10.0   59.0-  69.0 
+C26 housing screw M3x10 1 (as CTS-C11, COTS, simplified)           COTS             5.5/5.5/13.0   63.0-  76.0 
+C26 housing screw M3x10 2 (as CTS-C11, COTS, simplified)           COTS             5.5/5.5/13.0   63.0-  76.0 
+C26 housing screw M3x10 3 (as CTS-C11, COTS, simplified)           COTS             5.5/5.5/13.0   63.0-  76.0 
+C26 housing screw M3x10 4 (as CTS-C11, COTS, simplified)           COTS             5.5/5.5/13.0   63.0-  76.0 
 C14 slotted optical sensor (COTS, simplified)                      COTS           17.6/17.7/14.0   39.0-  53.0 
 W05 vacuum chuck                                                   PP             60.0/60.0/24.0  126.0- 150.0 34.0
 W21 base plate (HDPE)                                              HDPE          157.0/232.0/6.3    3.0-   9.3 215.0
@@ -49,5 +55,5 @@ C35 PFA drain lines 1/4 in, one per stream, falling to the pedestal (COTS, simpl
 assembly bench min [106.0, 564.0, 186.18] max [345.0, 808.0, 425.18]; parts inside the sub-enclosure x [106.0, 273.0] y [564.0, 802.0]; top closed 239.0 / lid raised 304.0 above the deck
 drive pod inner volume 0.73 L
 interferences (> 1 mm3): none
-intended overlaps (tube ends in their ports, CTS-SPN fits inherited from its STEPs): 7
+intended overlaps (tube ends in their ports, CTS-SPN fits inherited from its STEPs): 6
 wrote export/WET-BNC.step (lid closed, ADR-0018 local frame), WET-BNC_lid-open.step, W-part STEPs, cad_report.json

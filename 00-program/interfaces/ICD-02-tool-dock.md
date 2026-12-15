@@ -154,7 +154,7 @@ Primary scheme: a resistor from ID to GND in the tool, with a 10 kΩ pull-up to 
 | 3 | dispense (T3D) | 4.7 k | 1.055 |
 | 4 | nozzle (T4N) | 10 k | 1.650 |
 | 5 | wafer fork (ARM-WEE) | 22 k | 2.269 |
-| 6 | unused, reserved (spare tool removed, owner decision 2026-12-14, [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)) | 47 k | 2.721 |
+| 6 | **teach pin tool (ARM-INT-P05)**: the code freed when the spare tool was removed ([MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)); owner decision 2026-12-15 on PR #71 | 47 k | 2.721 |
 | — | no tool | open | 3.300 |
 
 Decision windows sit at the midpoints between adjacent nominal values. A 1-Wire EEPROM (ARM-ATC-R04
@@ -219,6 +219,7 @@ H_w + 250 stays free of PRS parts, as does the Ø64 corridor above C (ICD-08 8.7
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-15 | §2.7: code 6 (47 k) is the **teach pin tool ARM-INT-P05** (owner decision 2026-12-15, PR #71): the teach tool carries the ATC-TP pad PCB (6th ATC-J02) with a 47 k 1 % resistor; ARM-ATC `atc_params.ID_CODES["teach"]`, `ID_RESERVED` empty. PGM-REQ / ARM-ATC intake filed with PR #71 | agent:claude-pgm-bom ([MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/)) |
 | 2026-12-14 | §2.7: tool 6 "spare" (47 k) is unused and reserved: 5 tools, the spare tool is removed (owner decision); PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/) | agent:claude-arm-rck ([MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)) |
 | 2026-12-14 | From PRS-DCK (PR #28, [MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/)): frames Fz/Fd (Fd rotated 180°), standard 56 × 56 ball plate, lead-in posts, preload 25.6 ± 1.5 N with constant forces subtracted, N52 tool target, pad/port/20-pin positions, OA in Fd, nozzle toward −Y, lower body ≤ 16 mm; 12-pin pin-out with pin 4 = θ_CS and the tool-port buffer rule ([MCORE-125](https://plane.raybello.com/voltpak/browse/MCORE-125/)); §2.9 docking rules ([MCORE-116](https://plane.raybello.com/voltpak/browse/MCORE-116/)); §2.10 tool plate 60 mm toward −Y from C (ARM-INT Q1, PR #34); dock clearance rule and open item 02-6 ([MCORE-128](https://plane.raybello.com/voltpak/browse/MCORE-128/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-13 | First full draft: geometry, preload budget, pin-out, ports, WP, tool ID | agent:claude-pgm-req (MCORE-61) |

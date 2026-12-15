@@ -56,8 +56,28 @@ BRG_Z = (44.0, Z_S - 28.0)    # lower / upper bearing bottom faces
 HOUSING_OD, HOUSING_Z = 40.0, (43.0, Z_S - 22.0)
 DRIVE_PLATE_Z = (37.0, 43.0)  # 6061 drive plate under the housing
 SEAL_BLOCK_Z = (7.0, 19.0)
+SEAL_FLOOR_T = 1.0            # seal-block floor under the vacuum chamber (z 7 ... 8): the shaft end (z 9) runs 1 mm above
+                              # it. Was 3 (floor top z 10): the rotating shaft end sat 1 mm inside the block (53 mm3,
+                              # found by the PR #71 stack check). 60 kPa on Ø22, 1 mm 6061 floor: ~5 MPa (Roark)
 TACH_DISC_D, TACH_DISC_Z, TACH_SLOTS = 50.0, 20.5, 36   # 36 slots, one left solid as the index (35 open)
 PULLEY_Z = (24.0, 34.0)       # GT2 belt plane
+
+# Bearing retention (build stage, owner decision 2026-12-15 on PR #71, ORD-018; WET-BNC reuses the drive): the two
+# Ø19 H7 seats open to the housing ends, each bearing against an inner shoulder (lower bearing top face on the shoulder
+# at z 49, upper bearing bottom face on the shoulder at z 97). The inner rings (Ø10 g6 shaft seats, a clearance fit)
+# are clamped by two spacer sleeves: the shaft flange pushes the upper sleeve down onto the upper inner ring, and the
+# spindle pulley (2 set screws on the shaft flat) pushes the lower sleeve up onto the lower inner ring, set at
+# PRELOAD_N during assembly. Cross-located pair: down loads go to the upper bearing, up loads to the lower one.
+SEAT_DEPTH = 6.0              # Ø19 H7 seat depth from each housing end (bearing B 5 + 1 mm recess)
+SEAT_CHAMFER = 0.5            # 45 deg entry chamfer on each seat
+HOUSING_SCREW_PCD, HOUSING_SCREW_ANG = 50.0, (45.0, 135.0, 225.0, 315.0)   # 4 x M3 x 10 SHCS, flange -> drive plate
+HOUSING_SCREW_CLR, M3_TAP = 3.4, 2.5                                      # clearance in the flange, tap drill in M02
+DRIVE_PLATE_BORE = 14.0       # was 12: the lower sleeve (Ø12) passes the drive plate with 1 mm radial clearance
+SLEEVE_OD = 12.0              # spacer sleeves, 304 tube Ø12 x 1: bear on the inner ring only (61800: SKF abutment
+                              # da min 12, Da max 17, inner-ring land ~12.5; SKF catalogue, UNVERIFIED)
+SLEEVE_UPPER = (BRG_Z[1] + BRG["B"], SHAFT_Z1 - SHAFT_FLANGE_T)   # z 102 ... 109: upper inner ring -> shaft flange
+SLEEVE_LOWER = (PULLEY_Z[1], BRG_Z[0])                           # z 34 ... 44: pulley hub -> lower inner ring
+PRELOAD_N = 20.0              # axial preload set with the pulley at assembly (ASSUMPTION: light preload for a 61800 pair)
 
 # ---------------------------------------------------------------- drive
 MOTOR = dict(name="StepperOnline 42BLR83-24-01", d=42.0, L=83.0, V=24.0, n_rated=4000.0, T_rated=0.179,

@@ -90,6 +90,13 @@ add("C07 GT2 pulley 20T spindle (COTS, simplified)", cyl(2 * r_sp + 3, 24 + dz, 
 add("C08 GT2 pulley 40T motor (COTS, simplified)", cyl(2 * r_mo + 3, 24 + dz, 34 + dz, MX, MY).cut(cyl(8, 0, 200, MX, MY)))
 for i, zb in enumerate(C.BRG_Z):
     add(f"C05 bearing 61800-2Z {i + 1} (COTS, simplified)", tube(C.BRG["D"], C.BRG["d"], zb + dz, zb + dz + C.BRG["B"]))
+for tag, (z0, z1) in (("upper", C.SLEEVE_UPPER), ("lower", C.SLEEVE_LOWER)):   # CTS bearing retention (PR #71)
+    add(f"C25 spacer sleeve {tag} Ø12/10 x {z1 - z0:.0f} (as CTS-C21, COTS, simplified)", tube(C.SLEEVE_OD, C.SHAFT_D, z0 + dz, z1 + dz))
+h0 = C.HOUSING_Z[0] + dz
+for i, a in enumerate(C.HOUSING_SCREW_ANG):      # 4 x M3 x 10 housing flange -> W02 (tapped), turned with the drive
+    x, y = polar(C.HOUSING_SCREW_PCD / 2, a + DR)
+    add(f"C26 housing screw M3x10 {i + 1} (as CTS-C11, COTS, simplified)",
+        cyl(5.5, h0 + 5, h0 + 8, x, y).union(cyl(3.0, h0, h0 + 5, x, y)).union(cyl(C.M3_TAP, h0 - 5, h0, x, y)))
 add("C14 slotted optical sensor (COTS, simplified)", rotz(box(-6, 6, -31, -18, 14 + dz, 28 + dz), DR))
 
 # ================================================================= W05 chuck (PP-H, CTS M05 outline)

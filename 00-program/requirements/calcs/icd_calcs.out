@@ -34,7 +34,7 @@ tool 2 probe R = 2200.0 ohm                                       0.595 V      s
 tool 3 dispense R = 4700.0 ohm                                    1.055 V      step 0.460 V
 tool 4 nozzle R = 10000.0 ohm                                      1.65 V      step 0.595 V
 tool 5 wafer fork R = 22000.0 ohm                                 2.269 V      step 0.619 V
-tool 6 spare R = 47000.0 ohm                                      2.721 V      step 0.452 V
+tool 6 teach pin tool R = 47000.0 ohm                             2.721 V      step 0.452 V
 tool none (open) R = open ohm                                       3.3 V      step 0.579 V
 tool 1 min with 1 % parts                                         0.295 V      
 

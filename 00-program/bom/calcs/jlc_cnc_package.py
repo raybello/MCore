@@ -318,14 +318,15 @@ RCK = dict(
 
 WR3 = dict(
     pid="WET-R03", unit="WET-BNC", plane="MCORE-40", dir=WET / "wet-bench", date=DATE2,
-    src_abs=CTS / "02-design/cad/CTS-SPN-M03.step", name="Bearing housing (CTS-SPN M03 drawing), order version",
+    src_abs=CTS / "02-design/cad/CTS-SPN-M03.step", name="Bearing housing (CTS-SPN M03 drawing)",
     shift=(0, 0, -43.0), general=GENERAL_M3, finish="6061-T6, as machined",
     frame="Part frame: housing axis = Z (datum B), origin on the axis in the flange underside (datum A), +Z up. "
           "CTS / WET frame z = part z + 43 (cts_params HOUSING_Z 43…103).",
     qty="1 (WET-BNC, 1 per cell). CTS-SPN's CTS-M03 is the same drawing and stays on the Carvera (optional line in "
         "ORD-018, owner choice)",
     sources="CTS-SPN design.md 3 + bom CTS-M03 note, cts_params.py (BRG 61800-2Z, BRG_Z, HOUSING_Z), cts_cad.py, "
-            "carvera-rev1.md section 5 (H7 reamer fallback); WET-BNC design.md 13 (R03 = CTS drawing)",
+            "carvera-rev1.md section 5 (H7 reamer fallback); WET-BNC design.md 13 (R03 = CTS drawing); open seats and "
+            "flange holes in cts_cad.py (PR #71, owner decision 2026-12-15)",
     rows=[
         ("1", "Flange underside z 0, Ø60 (seats on the drive plate CTS-M02 / WET-W02)",
          "Datum A, flatness 0.02; perpendicular to B 0.02", "set here: spindle tilt; CTS-SPN-R02 chuck runout ≤ 0.05",
@@ -340,17 +341,17 @@ WR3 = dict(
          "chuck runout in 05. Fallback (carvera-rev1.md 5): seats at Ø18.90 +0.05/0 and a Ø19 H7 hand reamer from "
          "each end on a pilot in the other seat"),
         ("3", "Ø12.5 through between the seats (shaft Ø10 clearance)", "ISO 2768-m", "cts_cad.py", "JLC standard"),
-        ("4", "4 x Ø3.4 through the flange on PCD 50 at 45 / 135 / 225 / 315° (M3 into the drive plate)",
-         "Position ±0.1", "ADDED in this package: the design STEP has no flange fixing; the drive plate gets 4 x M3 "
-                          "tapped on PCD 50 (CTS-M02 / WET-W02, Carvera)", "JLC standard"),
+        ("4", "4 x Ø3.4 through the flange on PCD 50 at 45 / 135 / 225 / 315° (M3 x 10 SHCS into the drive plate)",
+         "Position ±0.1", "cts_params HOUSING_SCREW_*; CTS-M02 / WET-W02 carry the 4 x M3 tapped holes (PR #71)",
+         "JLC standard"),
         ("5", "Ø40 tube z 5…60, Ø60 x 5 flange", "ISO 2768-m", "cts_params HOUSING_OD, cts_cad.py", "JLC standard"),
-        ("6", "ORDER VERSION vs the design STEP: the design modelled the seats as closed internal pockets (1 mm lips "
-              "at both ends, not machinable, bearings could not be fitted); here they open to the ends with the "
-              "same bearing positions (44…49 and 97…102 in CTS z, 1 mm recess) and row 4 is added",
-         "-", "logged in WET-BNC 04-build/build-log.md; CTS-SPN uses this drawing for its CTS-M03 (bom-changes.csv)",
-         "-"),
+        ("6", "BEARING RETENTION (no feature on this part beyond the shoulders): outer rings on the shoulders, inner "
+              "rings clamped by 2 spacer sleeves between the shaft flange and the pulley (cts_params SLEEVE_*, 20 N "
+              "preload); the drive plate closes the lower seat 1.0 mm below the bearing",
+         "-", "CTS-SPN cts_calcs E5a-E5g; 04-build/verification/spindle_stack_output.txt (0 mm3, both bearings on "
+              "their shoulders)", "-"),
     ],
-    checks=["Mass 199 g ±5 % (order version, 73.8 cm³, 6061).",
+    checks=["Mass 199 g ±5 % (73.8 cm³, 6061).",
             "Ø19 H7 seats: bore gauge (19.000…19.021); both 61800-2Z bearings push in by hand pressure / light press.",
             "Shaft CTS-J01 (or a Ø10 h6 ground rod) through both bearings turns freely, no tight spot.",
             "Flange underside flat ≤ 0.02; square to the seats: indicator on a rod in the bearings, ≤ 0.02 over Ø56.",
@@ -360,10 +361,22 @@ WR3 = dict(
              "front": [("1", (-30, -30, 0)), ("2", (0, -30, 3)), ("2", (0, -30, 57)), ("5", (20, -30, 30))]},
 )
 
+GENERAL_P05 = [
+    "Material 6061-T6 (T6 temper set here; ARM-INT names 6061).",
+    "Finish: HARD ANODIZE (Type III) all over, as the ARM-ATC ATC-TP tool plates. No bead blast. The slots, the 3",
+    "  pads and the Ø3 pin bore are finished in house after anodizing (sheet 2 rows 1, 2, 6).",
+    "Untoleranced dimensions: ISO 2768-m (JLC default). The STEP is the master geometry; this drawing adds",
+    "  datums and the tolerances in the table on page 2.",
+    "Threads: none (the 4 x Ø2.5 holes stay untapped).",
+    "Break external edges 0.2-0.3 max.",
+    "Internal corners: tool radius allowed where the STEP shows a sharp internal corner (pockets, steps).",
+    "Units mm. Do not scale the views.",
+]
+
 P05 = dict(
     pid="ARM-INT-P05", unit="ARM-INT", plane="MCORE-32", dir=ARM / "arm-integration", date=DATE2,
     src_abs=ARM / "tool-changer/02-design/cad/ARM-ATC-TP.step", name="Teach pin tool: ICD-04 tool plate + Ø3 pin body",
-    shift=(0, 0, 0), general=GENERAL_M3, finish="6061-T6, as machined",
+    shift=(0, 0, 0), general=GENERAL_P05, finish="6061-T6, HARD ANODIZE (as the ATC-TP plates)",
     frame="Tool frame Fm (ARM-ATC): interface T (pad tops, datum A) at z 0, plate underside z -4.30. Teach-pin tip "
           "(TCP) at z -44.30, 40.0 below the plate underside, on the tool axis (datum B = slot pattern centre).",
     qty="1 (program re-teaching tool; no spares agreed)",
@@ -379,9 +392,11 @@ P05 = dict(
          "ATC-TP bom note; atc_params SLOT_W / H7", "TIGHTER THAN JLC ±0.02: ask for 3.95 +0.02/0; finish in house "
          "to a Ø4.000 go / Ø4.012 no-go gauge pin (same procedure and gauge as ARM-ATC's 5 plates)"),
         ("3", "Disc Ø50 x 4.0 + 3 bayonet lugs to Ø56 (2.5 thick, 24° wide at 30/150/270°); pad-PCB pocket "
-              "17 x 6.5 x 1.0 from the top at (0, -9) (empty: no ID PCB on the teach tool unless ARM-INT adds one)",
-         "Lug underside z -2.80 ±0.02 (latch stack, atc_params DELTA_TOL ±0.08)", "ARM-ATC ATC-TP",
-         "JLC ±0.02 annotated; check with the ARM-ATC master: latches OPEN→LOCKED with PRESENT"),
+              "17 x 6.5 x 1.0 from the top at (0, -9) for the ATC-J02 tool pad PCB with the ID resistor 47 k 1 % "
+              "(ICD-02 2.7 code 6 = teach pin tool, owner decision 2026-12-15)",
+         "Lug underside z -2.80 ±0.02 after anodize (latch stack, atc_params DELTA_TOL ±0.08); pocket depth "
+         "1.00 +0.05/0", "ARM-ATC ATC-TP; ICD-02 2.7; atc_params ID_CODES['teach']",
+         "JLC ±0.02 annotated; check with the ARM-ATC master: latches OPEN→LOCKED with PRESENT, ID reads 47 k (2.72 V)"),
         ("4", "4 x Ø2.5 on the 30 mm square (ATC-TP tool bracket holes): not tapped on this part", "ISO 2768-m",
          "kept so the plate matches ATC-TP; not used", "JLC standard"),
         ("5", "Pin body Ø10 x 30 under the plate (z -4.30 … -34.30), on the tool axis", "Coaxial to B Ø0.04",
@@ -393,12 +408,17 @@ P05 = dict(
          "below the plate underside)", "ARM-INT bom P05 (Ø3 hardened pin, TCP 40 mm below the plate)",
          "H7 is TIGHTER THAN JLC ±0.02: ask for reamed; check with the pin (light press); hand reamer Ø3 H7 if tight. "
          "TCP height measured after pressing (height gauge), offset recorded in 05 if ≠ 40.00"),
-        ("7", "FINISH: as machined. The ATC-TP plates hard-anodise their lugs (bom ATC-TP); this teach tool keeps "
-              "bare lugs (rare couplings, no masking at JLC)", "-", "set here; question to ARM-ATC in the README",
-         "If ARM-ATC asks for it, hard-anodise lugs only, masked, in house later"),
+        ("7", "FINISH: HARD ANODIZE (Type III, natural or black, 25-50 µm) all over, as the ATC-TP plates (bom ATC-TP: "
+              "hard-anodised lugs: the lugs run on the hard-anodised ATC-M04 inserts, μ 0.10 with PTFE, ARM-ATC calcs D)",
+         "Grow-on allowed on all faces; slots, pads and the pin bore are finished in house AFTER anodize (rows 1, 2, 6)",
+         "owner decision 2026-12-15 (match ATC-TP fully); ARM-ATC design 3 / bom ATC-TP",
+         "If JLC cannot hard-anodize, choose their anodize option and flag it on MCORE-189: ARM-ATC decides. "
+         "In house after anodize: slots to the Ø4 go/no-go pins, pads lapped, Ø3 H7 bore reamed"),
     ],
     checks=["Mass ≈ 27 g ±5 %.",
-            "Slots: Ø4.000 go / Ø4.012 no-go gauge pin after finishing; pads lapped coplanar.",
+            "Hard anodize on the lugs (no bare spots, scratch test on a lug side); slots to the Ø4.000 go / Ø4.012 no-go "
+            "gauge pin after finishing; pads lapped coplanar; Ø3 pin bore reamed H7 after anodize.",
+            "ATC-J02 pad PCB with 47 k 1 % fits the pocket flush; the master reads ID 47 k (2.72 V, ICD-02 2.7).",
             "Pin pressed to the bottom; TCP 40.00 ±0.05 below the plate underside (height gauge); pin runout about "
             "the slot centre ≤ 0.04 (3 pins in a block, indicator).",
             "Couples and latches on the ARM-ATC master (PRESENT on), uncouples cleanly 5 times."],
@@ -458,23 +478,6 @@ def dck_mods(s):
     return dck_bar_rev_b.rev_b(s.clean())
 
 
-def wr3_mods(s):
-    """WET-R03 / CTS-M03 order version (part frame, flange underside z 0): open the two Ø19 H7 bearing seats to the
-    ends (the design modelled them as closed pockets 1 mm inside each end), 0.5 x 45 deg entry chamfers, and 4 x Ø3.4
-    flange holes on PCD 50 for M3 into the drive plate."""
-    h = 60.0
-    s = s.cut(cq.Solid.makeCylinder(9.5, 6.01, cq.Vector(0, 0, -0.01)))           # seat z 0 ... 6
-    s = s.cut(cq.Solid.makeCylinder(9.5, 6.01, cq.Vector(0, 0, h - 6.0)))         # seat z 54 ... 60
-    for z, up in ((0.0, True), (h, False)):              # entry chamfers 0.5 x 45
-        cone = cq.Solid.makeCone(10.0 + 0.01, 9.5 - 0.01, 0.51, cq.Vector(0, 0, z - 0.01 if up else z + 0.01),
-                                 cq.Vector(0, 0, 1 if up else -1))
-        s = s.cut(cone)
-    for a in (45, 135, 225, 315):
-        x, y = 25 * math.cos(math.radians(a)), 25 * math.sin(math.radians(a))
-        s = s.cut(cq.Solid.makeCylinder(1.7, 7.0, cq.Vector(x, y, -1.0)))
-    return s.clean()
-
-
 def p05_mods(s):
     """ARM-INT-P05 rev B (build stage): the ATC-TP plate of ARM-ATC (so every ICD-04 feature is the same drawing as the
     5 tool plates) + a Ø10 pin body to z -34.3 on the tool axis with a Ø3 H7 x 6 bore and a Ø1.5 x 3 relief for an
@@ -489,7 +492,7 @@ def p05_mods(s):
     return s.clean()
 
 
-MODS = {"DCK-BAR": dck_mods, "WET-R03": wr3_mods, "ARM-INT-P05": p05_mods}
+MODS = {"DCK-BAR": dck_mods, "ARM-INT-P05": p05_mods}   # WET-R03: design STEP as is (cts_cad.py, PR #71)
 
 
 def wee_context(out):

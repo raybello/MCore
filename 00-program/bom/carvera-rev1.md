@@ -180,7 +180,8 @@ Re-run 2026-12-15 after merging ARM-RCK (PR #68) into WET-BNC (PR #67): both uni
 Re-run 2026-12-15 for the **M3 JLCPCB split (owner decision, PM item 25; [ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md))**:
 WEE-M01 (23.0 h), RCK-M05 × 4 (12.1 h), WET-R03 (10.6 h) and ARM-INT-P05 (10.2 h) move to JLCPCB CNC in their units'
 `04-build/bom-changes.csv`, and WEE-FIX (7.2 h, the neck's angle fixture) is not made while the neck is at JLCPCB. The
-queue is **346.7 h**; the M3 batch (131.5 h) finishes **2027-03-17, on time** (360 h capacity, 13 h slack). CTS-SPN's
+queue is **346.9 h** (with the drive-plate tapped holes and the seal-block floor change, owner decision on PR #71);
+the M3 batch (131.6 h) finishes **2027-03-17, on time** (360 h capacity, 13 h slack). CTS-SPN's
 CTS-M03 (same drawing as WET-R03) stays on the Carvera (PM: M2 is on time without it); it is an optional ORD-018 line.
 
 Inside P1, mill the cheap rig parts first (2.6 h); the bridge plate (MFR-108) and the dock bar (DCK-BAR) arrive from
@@ -277,4 +278,4 @@ design lists its Carvera parts), the unit design template, the rig (CAD, BOM, re
 | Q2 | Time the first parts (RIG-BAS, MFR-102) to calibrate the cutting rate | **Accepted (2026-12-14).** The queue and section 6a are re-run with the measured rate. |
 | Q3 | Keep MFR-101 on JLCPCB/SendCutSend (decision 22)? | **Accepted (2026-12-14).** |
 | Q4 | Send FST-BAS-M, DCK-BAR and MFR-108 to JLCPCB CNC (≈ $360 ESTIMATE, order by 2026-12-18)? | **Accepted by the owner (2026-12-14).** Order draft [ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md); the owner places it. Cell cost +$278. |
-| Q5 | Send WEE-M01, RCK-M05 × 4, WET-R03 and ARM-INT-P05 to JLCPCB CNC too (≈ $465 ESTIMATE) so M3 is on time? | **Accepted by the owner (2026-12-15, PM item 25).** Added to [ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md) (7 parts, ≈ $825, order by 2026-12-18). Cell cost +$407, program equipment +$40. M3 on time (2027-03-17). |
+| Q5 | Send WEE-M01, RCK-M05 × 4, WET-R03 and ARM-INT-P05 to JLCPCB CNC too (≈ $465 ESTIMATE) so M3 is on time? | **Accepted by the owner (2026-12-15, PM item 25).** Added to [ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md) (7 parts, ≈ $840 incl. hard anodize on ARM-INT-P05, order by 2026-12-18). Cell cost +$407 (+$10 bearing sleeves), program equipment +$55. Open-seat housing accepted with the matching drive-plate holes and bearing retention (PR #71). M3 on time (2027-03-17). |

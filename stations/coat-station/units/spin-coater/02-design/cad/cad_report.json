@@ -21,8 +21,8 @@
    ],
    "zmin": 37.0,
    "zmax": 43.0,
-   "volume_mm3": 54484.4,
-   "mass_g": 147.1
+   "volume_mm3": 54121.6,
+   "mass_g": 146.1
   },
   "C11 drive plate standoff 1 (COTS, simplified)": {
    "material": null,
@@ -81,8 +81,8 @@
    ],
    "zmin": 43.0,
    "zmax": 103.0,
-   "volume_mm3": 74281.0,
-   "mass_g": 200.6
+   "volume_mm3": 73762.6,
+   "mass_g": 199.2
   },
   "C05 bearing 61800-2Z 1 (COTS, simplified)": {
    "material": null,
@@ -106,6 +106,78 @@
    "zmin": 97.0,
    "zmax": 102.0,
    "volume_mm3": 1024.9,
+   "mass_g": null
+  },
+  "C21 spacer sleeve upper \u00d812/10 x 7 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    12.0,
+    12.0,
+    7.0
+   ],
+   "zmin": 102.0,
+   "zmax": 109.0,
+   "volume_mm3": 241.9,
+   "mass_g": null
+  },
+  "C21 spacer sleeve lower \u00d812/10 x 10 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    12.0,
+    12.0,
+    10.0
+   ],
+   "zmin": 34.0,
+   "zmax": 44.0,
+   "volume_mm3": 345.6,
+   "mass_g": null
+  },
+  "C11 housing screw M3x10 1 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    5.5,
+    5.5,
+    13.0
+   ],
+   "zmin": 38.0,
+   "zmax": 51.0,
+   "volume_mm3": 131.2,
+   "mass_g": null
+  },
+  "C11 housing screw M3x10 2 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    5.5,
+    5.5,
+    13.0
+   ],
+   "zmin": 38.0,
+   "zmax": 51.0,
+   "volume_mm3": 131.2,
+   "mass_g": null
+  },
+  "C11 housing screw M3x10 3 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    5.5,
+    5.5,
+    13.0
+   ],
+   "zmin": 38.0,
+   "zmax": 51.0,
+   "volume_mm3": 131.2,
+   "mass_g": null
+  },
+  "C11 housing screw M3x10 4 (COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    5.5,
+    5.5,
+    13.0
+   ],
+   "zmin": 38.0,
+   "zmax": 51.0,
+   "volume_mm3": 131.2,
    "mass_g": null
   },
   "J01 spindle shaft": {
@@ -141,8 +213,8 @@
    ],
    "zmin": 7.0,
    "zmax": 19.0,
-   "volume_mm3": 8646.4,
-   "mass_g": 23.3
+   "volume_mm3": 7988.8,
+   "mass_g": 21.6
   },
   "C06 PTFE lip seal 10x22x7 (COTS, simplified)": {
    "material": null,
@@ -490,5 +562,5 @@
    805.0
   ]
  },
- "made_parts_mass_g": 1627.4
+ "made_parts_mass_g": 1623.3
 }
