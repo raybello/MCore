@@ -235,6 +235,11 @@ OVERRUNS = [
      "owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 accepted for rev 1 (design $2,102 per cell after "
      "the PM-review LEL fix and the two-part bowl); levers for the MV study: time-pressure dispense without the 5 liquid valves (-$295, after a "
      "+-10 % demo), share the CTS pot regulator (-$70), reed lid switch (-$50), offcut stock (-$60): about $1,610"),
+    ("ARM-RCK", 90.0, 227.8,
+     "owner decision Q7 on PR #68 (2026-12-15, MCORE-214): accepted for rev 1 after the PM's two levers (collars and "
+     "targets to the tool budgets, 3-2-1 base fixing: $274 -> $228); levers for the MV study: yoke blanks and base plates "
+     "from the ORD-017 deck-sheet remnant (-$40, owner action), one combined base plate where slots allow (-$15), "
+     "sensor PCBA on a shared rack panel (-$10)"),
 ]
 
 # Top cost-down candidates (MV study). Savings are estimates for the study to confirm, not decisions.
@@ -357,7 +362,7 @@ def model() -> dict:
                     continue
                 if p is None:
                     if ln["fab_route"] == "print-ad5m" or pid in covered or (
-                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE", "WIO-CAS", "WIO-PAL", "WET-BNC")):
+                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE", "WIO-CAS", "WIO-PAL", "ARM-RCK", "WET-BNC")):
                         unpriced.append(pid)
                         continue
                     issues.append(f"{u['id']} {pid}: unpriced and no allocation")

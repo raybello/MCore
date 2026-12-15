@@ -181,7 +181,7 @@ the CTS STEPs) [CAD].
 | W05 chuck, W08, W09, W10, W11, W06b | PP-H | 1–2 | chuck seat skimmed on the assembled spindle | 1.9 + 1.3 + 0.8 + 1.2 + 1.2 + 1.0 h |
 
 **Total 69.0 h** (queue class **P8**: wet processor tests, after P4 proves the shared drive). With it the M3 Carvera batch
-finishes 8 days late in the base plan (`carvera-rev1.md`); the JLCPCB split that recovers it is an owner purchase the PM
+finishes 11 days late in the base plan after the ARM-RCK merge (PR #68; `carvera-rev1.md`); the JLCPCB split that recovers it is an owner purchase the PM
 is raising (not in any order here). Not on the Carvera: J01 shaft (316, turned: JLCPCB, as CTS), S02 belt guard
 (bent sheet: SendCutSend, as CTS), W21 base plate (SendCutSend). Materials are all on the owner's Carvera list
 (aluminium, PP, HDPE; no fiberglass). The tool set (5 tools) covers it: 1/8 in flat for roughing and pockets,

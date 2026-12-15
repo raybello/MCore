@@ -1,0 +1,21 @@
+  CUR hotplate (design path, lid open)     ok: 413 link/tool samples
+  CTS coater (design path)                 ok: 280 link/tool samples
+  WET 166/60                               ok: 378 link/tool samples
+  WIO-PAL (255, 120) -70 (PR #66)          ok: 364 link/tool samples
+  WIO-CAS (130, 120) z 180 -110 (PR #66)   ok: 595 link/tool samples
+  WIO-CAS (130, 120) z 190 -110 (PR #66)   ok: 595 link/tool samples
+  WIO-CAS (130, 120) z 200 -110 (PR #66)   ok: 595 link/tool samples
+  WIO-CAS (130, 120) z 210 -110 (PR #66)   ok: 595 link/tool samples
+  WIO-CAS (130, 120) z 220 -110 (PR #66)   ok: 595 link/tool samples
+  PRS chuck (A 15, retreat 130 along -Y)   ok: 434 link/tool samples
+  PRS dock                                 8 poses
+  FDR feeder lane 1                        12 poses
+  FDR feeder lane 2                        12 poses
+  FDR feeder lane 3                        12 poses
+  FDR feeder lane 4                        12 poses
+  FDR feeder lane 5                        12 poses
+  FDR feeder lane 6                        12 poses
+  FDR up-camera                            12 poses
+  FDR tray A                               12 poses
+  FDR tray B                               12 poses
+swept volume: 3747034 samples -> 533888 voxels (4 mm), x 73..894, y 70..778, z 73..685

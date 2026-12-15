@@ -80,8 +80,10 @@ Before/after the v1.2 rows 33–37 changes (rack corner to CUR, slots 4/5, WET w
   (325, 395). The zone takes part of the arm corridor (§1.5) and stays outside the r 100 arm-base keep-out.
   **Amended 2026-12-14 (CUR-HOT design review Q1, PR #53, [MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/)):** the corner x < 260, y > 338 goes to CUR (the
   hotplate at (140, 458)); slot 4 (325, 225) → **(355, 225)** and slot 5 (245, 385) → **(275, 225)**. Slots now:
-  1 (195, 305), 2 (275, 305), 3 (355, 305), 4 (355, 225), 5 (275, 225), 6 (325, 395), all at ≥ 80 mm pitch and passing
+  1 (195, 305), 2 (275, 305), 3 (355, 305), 4 (355, 225), 5 (275, 225), all at ≥ 80 mm pitch and passing
   the ARM-INT end-point check (CUR-HOT `cur_arm_check_output.txt`). Open item 01-6 is closed.
+  **Amended 2026-12-14 (owner decision, ARM-RCK, [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)):** 5 tools, the spare tool is removed: slot 6 (325, 395) is
+  dropped. The ARM-RCK design proposes new slot positions and plate heights (design Q1, Q2).
 * **WET arm-side wall at x ≤ 300 and ≤ 400 mm** above the deck for y 550–850 (Q4), so the elbow clears it when the arm
   serves CTS and WET. Allocation to WET-EXH (WET-EXH-R07). The paddle opening (ICD-07 §7.4) is in that wall.
   **Tightened 2026-12-14 to x ≤ 285** (Project Manager option (a) on the WET-EXH design, PR #50,
@@ -170,6 +172,7 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-14 | §1.3: rack slot 6 (325, 395) dropped: 5 tools, the spare tool is removed (owner decision); PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/) | agent:claude-arm-rck ([MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)) |
 | 2026-12-14 | PGM-REQ catch-up #2: §1.3 WET arm-side wall x ≤ 300 → **285** (mechanism x 285–304), WET hand-off (195, 690) ([MCORE-156](https://plane.raybello.com/voltpak/browse/MCORE-156/)); RCK corner x < 260, y > 338 to CUR, slots 4 → (355, 225), 5 → (275, 225), CUR height cap 150 → **180**, 01-6 closed ([MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/)); CTS row at (535, 728); §1.5 station-to-wall deviations CTS 5 mm (back), CUR ≥ 4 mm (left); §1.6 CTS Ø40 exhaust pass-through at (515, 778) ([MCORE-151](https://plane.raybello.com/voltpak/browse/MCORE-151/)); roll-up 154.1–162.0 kg, margin 8.0 kg ([MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | One hotplate (owner decision 38, ADR-0021): CTS zone coater only, ≤ 8 → 5 kg; CUR is the soft-bake + cure hotplate; 01-5 closed; §1.5 heat rule names one hotplate; roll-up figures | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §1.3: PRS optical axis at deck (790, 640); RCK zone x 155–395, y 185–435, cradles ≤ 120 mm; WET arm-side wall x ≤ 300, ≤ 400 mm (Project Manager decisions on ARM-INT Q2–Q4, PR #34); CUR zone less the RCK corner; §1.5 corridor exception for the rack; open items 01-5, 01-6 | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

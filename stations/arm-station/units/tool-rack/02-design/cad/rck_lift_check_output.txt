@@ -1,0 +1,61 @@
+ARM-RCK seat-and-lift check (exact BRep; tool dz above its seat, straight lift as rck_paths.py)
+
+slot 1 (class D): reference docking tool (rack collar, target, ATC-TP plate, body envelope)
+  dz   0.0  overlap  0.0000 mm3   min dist: RCK-M01  1.273  RCK-C04 11.450  RCK-C01  0.000 (0.0000 mm3)  RCK-C02  0.500  RCK-J01  1.500
+  dz   0.5  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 11.661  RCK-C01  0.353  RCK-C02  1.000  RCK-J01  2.000
+  dz   1.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 11.889  RCK-C01  0.706  RCK-C02  1.500  RCK-J01  2.500
+  dz   1.5  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 12.133  RCK-C01  1.069  RCK-C02  2.000  RCK-J01  3.000
+  dz   2.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 12.393  RCK-C01  1.464  RCK-C02  2.500  RCK-J01  3.500
+  dz   2.5  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 12.667  RCK-C01  1.883  RCK-C02  3.000  RCK-J01  4.000
+  dz   3.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 12.955  RCK-C01  2.319  RCK-C02  3.500  RCK-J01  4.500
+  dz   4.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 13.568  RCK-C01  3.226  RCK-C02  4.500  RCK-J01  5.500
+  dz   5.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 14.224  RCK-C01  4.162  RCK-C02  5.500  RCK-J01  6.500
+  dz   6.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 14.919  RCK-C01  5.115  RCK-C02  6.500  RCK-J01  7.500
+  dz   8.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 16.403  RCK-C01  7.052  RCK-C02  8.500  RCK-J01  9.500
+  dz  10.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 17.988  RCK-C01  7.647  RCK-C02 10.500  RCK-J01 11.500
+  dz  12.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 19.648  RCK-C01  7.647  RCK-C02 12.500  RCK-J01 13.500
+  dz  14.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 21.367  RCK-C01  7.647  RCK-C02 14.500  RCK-J01 15.500
+  dz  16.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 23.131  RCK-C01  7.647  RCK-C02 16.500  RCK-J01 17.500
+  dz  18.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 24.930  RCK-C01  7.647  RCK-C02 18.500  RCK-J01 19.500
+  dz  20.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 26.758  RCK-C01  7.647  RCK-C02 20.500  RCK-J01 21.500
+  dz  25.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 31.420  RCK-C01  7.647  RCK-C02 25.500  RCK-J01 26.500
+  dz  30.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 34.864  RCK-C01  7.647  RCK-C02 30.500  RCK-J01 31.500
+  dz  35.0  overlap  0.0000 mm3   min dist: RCK-M01  1.500  RCK-C04 34.866  RCK-C01  7.647  RCK-C02 35.500  RCK-J01 36.500
+  dz  40.0  overlap  0.0000 mm3   min dist: RCK-M01  2.559  RCK-C04 35.283  RCK-C01  7.784  RCK-C02 40.500  RCK-J01 41.500
+  dz  45.0  overlap  0.0000 mm3   min dist: RCK-M01  7.230  RCK-C04 36.388  RCK-C01  9.705  RCK-C02 45.500  RCK-J01 46.500
+  dz  50.0  overlap  0.0000 mm3   min dist: RCK-M01 12.166  RCK-C04 38.123  RCK-C01 13.109  RCK-C02 50.500  RCK-J01 51.500
+  dz  55.0  overlap  0.0000 mm3   min dist: RCK-M01 17.139  RCK-C04 40.405  RCK-C01 17.224  RCK-C02 55.500  RCK-J01 56.500
+  dz  60.0  overlap  0.0000 mm3   min dist: RCK-M01 22.124  RCK-C04 43.148  RCK-C01 21.682  RCK-C02 60.500  RCK-J01 59.745
+  min distance over the lift (dz > 0): RCK-M01 1.500 mm at dz 0.5, RCK-C04 11.661 mm at dz 0.5, RCK-C01 0.353 mm at dz 0.5, RCK-C02 1.000 mm at dz 0.5, RCK-J01 2.000 mm at dz 0.5
+  frames with overlap: 0 of 25  ->  PASS
+
+slot 5 (class F): ARM-WEE fork export STEP (MCORE-203 2.0 mm vees, tab chamfers)
+  dz   0.0  overlap  0.0000 mm3   min dist: RCK-M02  1.273  RCK-C04 11.351  RCK-C01  0.000 (0.0000 mm3)  RCK-C06  0.500  RCK-J01  1.500
+  dz   0.5  overlap  0.0000 mm3   min dist: RCK-M02  1.773  RCK-C04 11.433  RCK-C01  0.353  RCK-C06  0.500  RCK-J01  2.000
+  dz   1.0  overlap  0.0000 mm3   min dist: RCK-M02  2.273  RCK-C04 11.537  RCK-C01  0.706  RCK-C06  0.500  RCK-J01  2.500
+  dz   1.5  overlap  0.0000 mm3   min dist: RCK-M02  2.773  RCK-C04 11.661  RCK-C01  1.069  RCK-C06  0.500  RCK-J01  3.000
+  dz   2.0  overlap  0.0000 mm3   min dist: RCK-M02  3.273  RCK-C04 11.804  RCK-C01  1.464  RCK-C06  0.500  RCK-J01  3.500
+  dz   2.5  overlap  0.0000 mm3   min dist: RCK-M02  3.710  RCK-C04 11.967  RCK-C01  1.883  RCK-C06  0.500  RCK-J01  4.000
+  dz   3.0  overlap  0.0000 mm3   min dist: RCK-M02  3.680  RCK-C04 12.149  RCK-C01  2.319  RCK-C06  0.535  RCK-J01  4.500
+  dz   4.0  overlap  0.0000 mm3   min dist: RCK-M02  3.620  RCK-C04 12.563  RCK-C01  3.226  RCK-C06  1.195  RCK-J01  5.500
+  dz   5.0  overlap  0.0000 mm3   min dist: RCK-M02  3.560  RCK-C04 13.041  RCK-C01  4.162  RCK-C06  1.902  RCK-J01  6.500
+  dz   6.0  overlap  0.0000 mm3   min dist: RCK-M02  3.500  RCK-C04 13.577  RCK-C01  5.115  RCK-C06  2.609  RCK-J01  7.500
+  dz   8.0  overlap  0.0000 mm3   min dist: RCK-M02  3.380  RCK-C04 14.792  RCK-C01  6.864  RCK-C06  4.055  RCK-J01  9.500
+  dz  10.0  overlap  0.0000 mm3   min dist: RCK-M02  2.312  RCK-C04 16.165  RCK-C01  6.752  RCK-C06  5.765  RCK-J01 11.500
+  dz  12.0  overlap  0.0000 mm3   min dist: RCK-M02  1.632  RCK-C04 17.658  RCK-C01  6.640  RCK-C06  7.618  RCK-J01 13.500
+  dz  14.0  overlap  0.0000 mm3   min dist: RCK-M02  1.632  RCK-C04 19.243  RCK-C01  6.528  RCK-C06  9.531  RCK-J01 15.500
+  dz  16.0  overlap  0.0000 mm3   min dist: RCK-M02  1.632  RCK-C04 20.899  RCK-C01  6.417  RCK-C06 11.473  RCK-J01 17.500
+  dz  18.0  overlap  0.0000 mm3   min dist: RCK-M02  1.632  RCK-C04 22.611  RCK-C01  6.306  RCK-C06 10.756  RCK-J01 19.500
+  dz  20.0  overlap  0.0000 mm3   min dist: RCK-M02  1.731  RCK-C04 23.612  RCK-C01  6.195  RCK-C06  9.933  RCK-J01 21.500
+  dz  25.0  overlap  0.0000 mm3   min dist: RCK-M02  1.767  RCK-C04 25.197  RCK-C01  5.918  RCK-C06  8.264  RCK-J01 26.500
+  dz  30.0  overlap  0.0000 mm3   min dist: RCK-M02  1.600  RCK-C04 26.798  RCK-C01  4.152  RCK-C06  7.410  RCK-J01 31.500
+  dz  35.0  overlap  0.0000 mm3   min dist: RCK-M02  1.827  RCK-C04 28.411  RCK-C01  3.358  RCK-C06  7.356  RCK-J01 36.400
+  dz  40.0  overlap  0.0000 mm3   min dist: RCK-M02  1.719  RCK-C04 30.035  RCK-C01  5.359  RCK-C06  7.356  RCK-J01 38.045
+  dz  45.0  overlap  0.0000 mm3   min dist: RCK-M02  1.699  RCK-C04 30.722  RCK-C01  5.134  RCK-C06  7.441  RCK-J01 38.681
+  dz  50.0  overlap  0.0000 mm3   min dist: RCK-M02  2.627  RCK-C04 31.042  RCK-C01  3.953  RCK-C06  8.374  RCK-J01 36.567
+  dz  55.0  overlap  0.0000 mm3   min dist: RCK-M02  4.737  RCK-C04 31.710  RCK-C01  5.721  RCK-C06 10.094  RCK-J01 34.454
+  dz  60.0  overlap  0.0000 mm3   min dist: RCK-M02  6.850  RCK-C04 33.054  RCK-C01  7.834  RCK-C06 12.194  RCK-J01 32.341
+  min distance over the lift (dz > 0): RCK-M02 1.600 mm at dz 30, RCK-C04 11.433 mm at dz 0.5, RCK-C01 0.353 mm at dz 0.5, RCK-C06 0.500 mm at dz 0.5, RCK-J01 2.000 mm at dz 0.5
+  frames with overlap: 0 of 25  ->  PASS
+
+PASS: 0 frames with overlap

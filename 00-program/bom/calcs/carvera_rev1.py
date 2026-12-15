@@ -69,6 +69,8 @@ STOCK = {
     "MFR-102": (44.45, 50.8, 76.2),       # 3 x 2 x 1/2 in angle (PRS-MFR bom)
     "EXH-BLK": (60.0, 20.0, 20.0),        # HDPE bar, 2 x M4 through only (WET-EXH bom)
     "FRM-BAS-P05": (100.0, 60.0, 3.18),   # HDPE 1/8 in sheet, outline + holes
+    "RCK-M01": (108.0, 81.0, 6.35),       # SendCutSend laser blank RCK-S02 (ARM-RCK bom): holes, pockets, reliefs only
+    "RCK-M02": (108.0, 95.0, 6.35),       # SendCutSend laser blank RCK-S03
 }
 # Stock named in the unit BOM notes (not near-net: pockets and profiles are cut from it)
 STOCK_GIVEN = {
@@ -78,6 +80,7 @@ STOCK_GIVEN = {
     "CTS-M06": (160.0, 160.0, 60.0), "ENC-G01": (64.0, 64.0, 3.175), "OPT-BODY": (95.0, 60.0, 75.0), "OPT-BP": (95.0, 25.0, 125.0),
     "FST-BAS-M": (150.0, 150.0, 65.0), "T1S-BPL": (60.0, 60.0, 8.0), "T1S-FRM": (16.0, 33.0, 40.0),
     "WEE-M01": (76.2, 76.2, 70.0), "WEE-M02": (112.0, 166.0, 4.0), "WEE-FIX": (60.0, 60.0, 50.0),
+    "RCK-M05": (93.0, 84.0, 7.94), "RCK-M04": (75.0, 25.0, 12.7),
     # WIO-CAS / WIO-PAL (MCORE-36/37): stock named in their bom.csv notes
     "CAS-M01": (105.0, 92.0, 2.0), "CAS-M03": (128.0, 128.0, 6.35), "CAS-M04": (128.0, 128.0, 6.35),
     "CAS-M06": (266.0, 106.0, 9.5), "CAS-M02": (13.0, 13.0, 9.5),
@@ -94,6 +97,7 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "ATC-M01": 2, "ATC-M02": 2, "ATC-M03": 2, "ATC-M04": 1, "ATC-M05": 1, "ATC-M06": 1, "ATC-TP": 1,
     "T1S-CRT": 2, "CHK-BOD": 2, "CHK-LOC": 2, "ARM-INT-P05": 2, "RIG-COL": 2, "RIG-BAS": 1, "EXH-BLK": 2,
     "FRM-BAS-P05": 1, "WEE-M01": 3, "WEE-M02": 2, "WEE-P01": 1, "WEE-FIX": 1, "BAS-J01": 2, "BAS-J02": 1, "ENC-G01": 1,
+    "RCK-M01": 2, "RCK-M02": 2, "RCK-M05": 2, "RCK-M04": 2,
     "CAS-M01": 1, "CAS-M02": 1, "CAS-M03": 2, "CAS-M04": 2, "CAS-M06": 2, "CAS-B01": 1, "CAS-B02": 1,
     "PAL-M01": 2, "PAL-M02": 2, "PAL-M03": 2, "PAL-M04": 1, "PAL-M05": 1, "PAL-M06": 1, "PAL-M07": 1,
     "WET-W02": 2, "WET-R03": 2, "WET-R04": 1, "WET-R08": 1, "WET-R09": 1, "WET-W05": 2, "WET-W06": 3, "WET-W06F": 2, "WET-W06C": 1, "WET-W06B": 1,
@@ -108,7 +112,7 @@ TESTS = {
     2: "P2 Coarse XY: FW-MOT homing, hard stops, encoder read-out on the bench (stages LL-02 gate this)",
     3: "P3 Hotplate: heater PID, independent over-temperature cutoff (DR-10), cooling jets, lid (CUR-HOT)",
     4: "P4 Spin coater: BLDC speed loop + tach, chuck vacuum, lid interlock (CTS-SPN; shaft CTS-J01 from JLCPCB gates it)",
-    5: "P5 Arm hand-offs: tool changer + 6 tool plates (ARM-ATC), teach pin (ARM-INT R04), station kinematic deck "
+    5: "P5 Arm hand-offs: tool changer + 5 tool plates (ARM-ATC), teach pin (ARM-INT R04), station kinematic deck "
        "seats (PRS-MFR ICD-01)",
     6: "P6 Fine stage v1.0 metal parts (after the printed MVP works, PRS-FST-R08)",
     7: "P7 No control-system dependency (containment, covers)",
@@ -124,6 +128,7 @@ PRIO = {
     **{f"CTS-M{i:02d}": 4 for i in range(1, 12)},
     **{k: 5 for k in ("ATC-M01", "ATC-M02", "ATC-M03", "ATC-M04", "ATC-M05", "ATC-M06", "ATC-TP")},
     **{k: 5 for k in ("WEE-M01", "WEE-M02", "WEE-P01", "WEE-FIX")},
+    **{k: 5 for k in ("RCK-M01", "RCK-M02", "RCK-M05", "RCK-M04")},
     **{k: 5 for k in ("CAS-M01", "CAS-M02", "CAS-M03", "CAS-M04", "CAS-M06", "CAS-B01", "CAS-B02", "PAL-M01",
                       "PAL-M02", "PAL-M03", "PAL-M04", "PAL-M05", "PAL-M06", "PAL-M07")},
     "ARM-INT-P05": 5, "MFR-202": 5, "MFR-203": 5, "MFR-204": 5, "MFR-205": 5,
@@ -181,6 +186,12 @@ REVIEW = {
                      "04-build/bom-changes.csv; one Carvera cannot carry the M1 batch (section C).")
        for k in ("FST-BAS-M", "DCK-BAR", "MFR-108")},
     "ARM-INT-C01": ("C", "COTS tube cut to 193.65 mm with square ends: the end faces need Z > 130 mm (ARM-INT design)."),
+    "RCK-S01": ("C", "ARM-RCK base: a plain 2D 1/4 in profile with holes (fits the bed rotated). SendCutSend: it ships "
+                     "in the same order as the 5 yoke blanks and costs no Carvera time; nothing on it needs better "
+                     "than the laser's +-0.13 mm (L1/L2 reamed by hand)."),
+    "RCK-S02": ("C", "Near-net laser blank for RCK-M01: the Carvera only finishes it (holes, pockets, reliefs: about "
+                     "40 min each instead of ~4 h from 1/2 in plate)."),
+    "RCK-S03": ("C", "As RCK-S02, for RCK-M02."),
 }
 EXCLUDE_ROUTES = {"cots"}
 MACHINED_COTS = {"ARM-INT-C01"}          # COTS lines that are machined stock (survey includes them)

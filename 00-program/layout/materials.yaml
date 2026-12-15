@@ -284,6 +284,25 @@ parts:
   "ARM-WEE/ref ATC-TP*": {material: "6061-T6 aluminium", colour: "#4F7FB0", finish: "blue anodised, lapped pads", metallic: 0.5, roughness: 0.35}
   "ARM-WEE/ref wafer*": wafer-au
   "ARM-WEE/*": al-mill
+  # ARM-RCK (tool rack, MCORE-35): yokes and collars clear-anodised 6061 (bare at the vees), PEEK balls, magnets
+  "ARM-RCK/RCK-M01*": {material: "6061-T6 aluminium", colour: "#AEB4BB", finish: "clear anodised", metallic: 0.7, roughness: 0.35}
+  "ARM-RCK/RCK-M02*": {material: "6061-T6 aluminium", colour: "#AEB4BB", finish: "clear anodised", metallic: 0.7, roughness: 0.35}
+  "ARM-RCK/RCK-M04*": al-clear
+  "ARM-RCK/RCK-M05*": {material: "6061-T6 aluminium", colour: "#4F7FB0", finish: "blue anodised, vees bare (sensor land)", metallic: 0.5, roughness: 0.35}
+  "ARM-RCK/RCK-S01*": al-mill
+  "ARM-RCK/RCK-C01*": peek
+  "ARM-RCK/RCK-C02*": magnet
+  "ARM-RCK/RCK-C03*": {material: "zinc-plated low-carbon steel", colour: "#C4C8CC", finish: "zinc plated", metallic: 0.8, roughness: 0.35}
+  "ARM-RCK/RCK-C04*": extrusion
+  "ARM-RCK/RCK-C05*": steel
+  "ARM-RCK/RCK-C06*": steel
+  "ARM-RCK/RCK-C08*": steel
+  "ARM-RCK/RCK-C09*": {material: "PP sample cup", colour: "#E8E4D8", finish: "translucent", opacity: 0.7, roughness: 0.5}
+  "ARM-RCK/RCK-C10*": {material: "nylon brush", colour: "#F2F2EE", finish: "bristles", roughness: 0.9}
+  "ARM-RCK/RCK-C11*": {material: "bare Si chip", colour: "#5E6670", finish: polished, metallic: 0.9, roughness: 0.1}
+  "ARM-RCK/RCK-J0*": pcb
+  "ARM-RCK/ref*": {material: "reference tool envelope (ICD-02 80 x 80 + working arm)", colour: "#4C8BF5", finish: translucent, opacity: 0.30}
+  "ARM-RCK/*": al-clear
   # WIO-CAS (cassette load port, MCORE-36): bare 6061 carrier and base plate, ESD PEEK buttons/stops, printed PETG nest
   "WIO-CAS/WIO-CAS-M*": al-mill
   "WIO-CAS/WIO-CAS-B0*": {material: "static-dissipative PEEK (Semitron ESd 480 class)", colour: "#2B2B2B", finish: machined, roughness: 0.5}

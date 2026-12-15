@@ -1,4 +1,4 @@
-WEE-M01 neck                                                             6061      vol   30178.2 mm3  mass    81.48 g  Fm x  -38.8..  38.8  y  -38.8..  33.9  z  -67.2..  -4.3
+WEE-M01 neck                                                             6061      vol   29971.6 mm3  mass    80.92 g  Fm x  -38.8..  38.8  y  -38.8..  33.9  z  -67.2..  -4.3
 WEE-M02 paddle                                                           6061      vol   16381.8 mm3  mass    44.23 g  Fm x  -39.2..  28.1  y  -26.9.. 143.1  z -169.4.. -29.0
 WEE-P01 vacuum pad tine +x                                               PEEK-ESD  vol      17.0 mm3  mass     0.02 g  Fm x   21.4..  24.9  y   50.7..  57.3  z -160.7..-154.9
 WEE-P02 vacuum pad tine -x                                               PEEK-ESD  vol      17.0 mm3  mass     0.02 g  Fm x    1.7..   6.0  y  131.2.. 134.4  z -120.4..-112.8
@@ -34,9 +34,9 @@ checks (Fp = paddle frame, Fm = interface T frame):
   rack_xy_extent_fm                            [-39.2, 38.8, -38.8, 143.1]
   tcp_in_fm                                    [np.float64(7.84), np.float64(85.0), np.float64(-123.79)]
   T_in_fp                                      [np.float64(15.86), np.float64(-142.53), np.float64(45.21)]
-  cg_fm                                        [-10.1, 10.5, -36.5]
+  cg_fm                                        [-10.1, 10.5, -36.6]
   cg_fp                                        [21.2, -112.3, 20.6]
-  mass_made_g                                  125.8
+  mass_made_g                                  125.2
 
-made parts (neck, paddle, 3 pads): 125.8 g; COTS and the tool plate: wee_calcs.py section M
+made parts (neck, paddle, 3 pads): 125.2 g; COTS and the tool plate: wee_calcs.py section M
 wrote export/ARM-WEE.step (Fm), ARM-WEE_handoff.step (Fp, with wafer), ARM-WEE-M01/M02/P01 part STEPs, cad_report.json
