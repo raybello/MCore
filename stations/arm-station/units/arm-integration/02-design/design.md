@@ -285,8 +285,10 @@ Angle: 0.2 mm across the Ø64 master pin circle = 0.36° against ±2°.
 * Figures: 240 W peak (vendor 24 V / 10 A); about 150 W moving (decisions C8, UNVERIFIED); 60 W holding (estimate,
   measure in 05).
 * Rail worst case: arm peak + stages 60 W + one spin motor 200 W = 500 W ≤ 600 W.
-* Stopping returns ≤ 0.54 J. The Seeed power discharge module for the B601-DM (C04) clamps the bus. A 24 V rail with
-  ≥ 2000 µF holds 0.54 J within +0.5 V. The module is a second line of defence, recommended in Q7.
+* Stopping returns ≤ 0.54 J. The Seeed power discharge module for the B601-DM (C04) clamps the bus. 2000 µF does not
+  hold 0.54 J within +0.5 V: at a nominal 24 V rail, 2000 µF rises to ≈ 33 V, far above the 28 V drive over-voltage
+  limit; holding to +0.5 V (24 → 24.5 V) would need ≈ 45 mF. The discharge module is the rail protection, not a
+  second line. (Correction applied 2026-12-15; original claim was incorrect — ordered ORD-001 MCORE-78.)
 
 ### ARM-INT-R14 · Cabling: §8.
 
