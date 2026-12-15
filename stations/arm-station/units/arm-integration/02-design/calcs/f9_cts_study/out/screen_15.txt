@@ -1,0 +1,81 @@
+{"c": [15.0, -60, 130, 20], "ok": false, "r": {"place CTS-SPN": {"self": -1.31, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 10.7}}} 7.7
+{"c": [15.0, -60, 130, 60], "ok": false, "r": {"place CTS-SPN": {"self": -0.74, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 10.7}}} 7.7
+{"c": [15.0, -60, 130, 100], "ok": false, "r": {"place CTS-SPN": {"self": -1.23, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 10.7}}} 6.3
+{"c": [15.0, -60, 170, 20], "ok": false, "r": {"place CTS-SPN": {"self": -1.31, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 5.2}}} 10.3
+{"c": [15.0, -60, 170, 60], "ok": false, "r": {"place CTS-SPN": {"self": -1.41, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 5.2}}} 8.8
+{"c": [15.0, -60, 170, 100], "ok": false, "r": {"place CTS-SPN": {"self": -1.3, "self_pair": "base_link-link4", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 5.2}}} 7.9
+{"c": [15.0, -60, 210, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 2.1
+{"c": [15.0, -60, 210, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 2.4
+{"c": [15.0, -60, 210, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 2.4
+{"c": [15.0, -45, 130, 20], "ok": false, "r": {"place CTS-SPN": {"self": -1.21, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 14.3}}} 11.2
+{"c": [15.0, -45, 130, 60], "ok": false, "r": {"place CTS-SPN": {"self": -1.28, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 14.3}}} 9.5
+{"c": [15.0, -45, 130, 100], "ok": false, "r": {"place CTS-SPN": {"self": -1.38, "self_pair": "base_link-link5", "cell": -19.4, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 14.3}}} 11.4
+{"c": [15.0, -45, 170, 20], "ok": false, "r": {"place CTS-SPN": {"self": -1.38, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 7.1}}} 19.9
+{"c": [15.0, -45, 170, 60], "ok": false, "r": {"place CTS-SPN": {"self": -1.35, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 7.1}}} 14.8
+{"c": [15.0, -45, 170, 100], "ok": false, "r": {"place CTS-SPN": {"self": -1.34, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 7.1}}} 12.0
+{"c": [15.0, -45, 210, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 3.4
+{"c": [15.0, -45, 210, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 5.0
+{"c": [15.0, -45, 210, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 5.4
+{"c": [15.0, -30, 130, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [533.5, 724.3, 145.0]"}}} 4.6
+{"c": [15.0, -30, 130, 60], "ok": false, "r": {"place CTS-SPN": {"self": -1.28, "self_pair": "base_link-link6", "cell": -20.3, "cell_pair": "link3-WET-EXH:wall_front", "jm": 6.5}}} 17.2
+{"c": [15.0, -30, 130, 100], "ok": false, "r": {"place CTS-SPN": {"self": -1.19, "self_pair": "base_link-link6", "cell": 0.6, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 6.2}}} 11.7
+{"c": [15.0, -30, 170, 20], "ok": false, "r": {"place CTS-SPN": {"self": -1.71, "self_pair": "base_link-link3", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 9.3}}} 26.4
+{"c": [15.0, -30, 170, 60], "ok": false, "r": {"place CTS-SPN": {"self": -1.24, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 9.3}}} 23.3
+{"c": [15.0, -30, 170, 100], "ok": false, "r": {"place CTS-SPN": {"self": -1.45, "self_pair": "base_link-link4", "cell": -1.4, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 6.8}}} 13.2
+{"c": [15.0, -30, 210, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [491.7, 594.9, 145.0]"}}} 5.0
+{"c": [15.0, -30, 210, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [491.7, 594.9, 145.0]"}}} 5.8
+{"c": [15.0, -30, 210, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [491.7, 594.9, 145.0]"}}} 6.1
+{"c": [15.0, -15, 130, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [506.5, 657.5, 145.0]"}}} 5.6
+{"c": [15.0, -15, 130, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [502.0, 646.4, 145.0]"}}} 4.7
+{"c": [15.0, -15, 130, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [500.5, 642.7, 145.0]"}}} 4.0
+{"c": [15.0, -15, 170, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [521.5, 694.6, 145.0]"}}} 4.1
+{"c": [15.0, -15, 170, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [517.0, 683.5, 145.0]"}}} 3.5
+{"c": [15.0, -15, 170, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [515.5, 679.8, 145.0]"}}} 3.3
+{"c": [15.0, -15, 210, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [535.0, 728.0, 134.2]"}}} 3.6
+{"c": [15.0, -15, 210, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [532.0, 720.6, 145.0]"}}} 3.4
+{"c": [15.0, -15, 210, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [530.5, 716.9, 145.0]"}}} 4.2
+{"c": [15.0, 0, 130, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [493.0, 624.2, 145.0]"}}} 3.3
+{"c": [15.0, 0, 130, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [491.5, 620.4, 145.0]"}}} 3.2
+{"c": [15.0, 0, 130, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [490.0, 616.7, 145.0]"}}} 2.9
+{"c": [15.0, 0, 170, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [508.0, 661.2, 145.0]"}}} 3.5
+{"c": [15.0, 0, 170, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [506.5, 657.5, 145.0]"}}} 3.9
+{"c": [15.0, 0, 170, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [505.0, 653.8, 145.0]"}}} 3.7
+{"c": [15.0, 0, 210, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 3.5
+{"c": [15.0, 0, 210, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [521.5, 694.6, 145.0]"}}} 4.3
+{"c": [15.0, 0, 210, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [520.0, 690.9, 145.0]"}}} 3.8
+{"c": [15.0, 15, 130, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [485.6, 605.6, 145.0]"}}} 3.6
+{"c": [15.0, 15, 130, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [484.1, 601.9, 145.0]"}}} 3.0
+{"c": [15.0, 15, 130, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 4.2
+{"c": [15.0, 15, 170, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [500.5, 642.7, 145.0]"}}} 3.1
+{"c": [15.0, 15, 170, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [499.0, 639.0, 145.0]"}}} 2.8
+{"c": [15.0, 15, 170, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [497.5, 635.3, 145.0]"}}} 2.3
+{"c": [15.0, 15, 210, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [515.5, 679.8, 145.0]"}}} 2.3
+{"c": [15.0, 15, 210, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 2.8
+{"c": [15.0, 15, 210, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [512.5, 672.4, 145.0]"}}} 2.5
+{"c": [15.0, 30, 130, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 2.6
+{"c": [15.0, 30, 130, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 2.9
+{"c": [15.0, 30, 130, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 3.1
+{"c": [15.0, 30, 170, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [494.5, 627.9, 145.0]"}}} 2.5
+{"c": [15.0, 30, 170, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [493.0, 624.2, 145.0]"}}} 2.7
+{"c": [15.0, 30, 170, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [491.5, 620.4, 145.0]"}}} 2.2
+{"c": [15.0, 30, 210, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [509.5, 665.0, 145.0]"}}} 2.6
+{"c": [15.0, 30, 210, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [508.0, 661.2, 145.0]"}}} 2.9
+{"c": [15.0, 30, 210, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [506.5, 657.5, 145.0]"}}} 2.8
+{"c": [15.0, 45, 130, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 3.0
+{"c": [15.0, 45, 130, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 3.2
+{"c": [15.0, 45, 130, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 3.2
+{"c": [15.0, 45, 170, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [490.0, 616.7, 145.0]"}}} 3.4
+{"c": [15.0, 45, 170, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [490.0, 616.7, 145.0]"}}} 3.3
+{"c": [15.0, 45, 170, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [487.1, 609.3, 145.0]"}}} 3.0
+{"c": [15.0, 45, 210, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [505.0, 653.8, 145.0]"}}} 2.8
+{"c": [15.0, 45, 210, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [505.0, 653.8, 145.0]"}}} 2.6
+{"c": [15.0, 45, 210, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [502.0, 646.4, 145.0]"}}} 2.6
+{"c": [15.0, 60, 130, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 3.1
+{"c": [15.0, 60, 130, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 3.0
+{"c": [15.0, 60, 130, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 2.5
+{"c": [15.0, 60, 170, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [487.1, 609.3, 145.0]"}}} 2.3
+{"c": [15.0, 60, 170, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [487.1, 609.3, 145.0]"}}} 2.0
+{"c": [15.0, 60, 170, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [482.6, 598.2, 145.0]"}}} 2.4
+{"c": [15.0, 60, 210, 20], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [502.0, 646.4, 145.0]"}}} 2.3
+{"c": [15.0, 60, 210, 60], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [502.0, 646.4, 145.0]"}}} 2.0
+{"c": [15.0, 60, 210, 100], "ok": false, "r": {"place CTS-SPN": {"error": "no IK no IK at [497.5, 635.3, 145.0]"}}} 1.8

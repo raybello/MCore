@@ -1,0 +1,22 @@
+{"move": [-120, -60, 0], "ok": false, "r": {"place": {"self": 1.05, "self_pair": "base_link-tool-fork", "cell": -20.9, "cell_pair": "link4-CUR-HOT:S01 outer wall", "jm": 11.2}, "pick": {"self": 1.05, "self_pair": "base_link-tool-fork", "cell": -20.9, "cell_pair": "link4-CUR-HOT:S01 outer wall", "jm": 11.2}}}
+{"move": [-120, -30, -20], "ok": false, "r": {"place": {"self": 8.98, "self_pair": "link6-fork-neck", "cell": -24.2, "cell_pair": "link4-walls:FRM-ENC inner faces", "jm": 5.2}, "pick": {"self": 8.98, "self_pair": "link6-fork-neck", "cell": -24.2, "cell_pair": "link4-walls:FRM-ENC inner faces", "jm": 5.2}}}
+{"move": [-120, 0, -40], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [-120, 0, 40], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [-80, -60, 20], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [-80, -30, 0], "ok": false, "r": {"place": {"self": -1.33, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 14.3}, "pick": {"self": -1.32, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 14.3}}}
+{"move": [-80, 0, -20], "ok": false, "r": {"place": {"self": 7.38, "self_pair": "link3-link6", "cell": -21.4, "cell_pair": "tool-fork-WET-EXH:wall_arm_side", "jm": 13.5}, "pick": {"self": 7.33, "self_pair": "link3-link6", "cell": -21.4, "cell_pair": "tool-fork-WET-EXH:wall_arm_side", "jm": 13.5}}}
+{"move": [-40, -60, -40], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [-40, -60, 40], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [-40, -30, 20], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [-40, 0, 0], "ok": false, "r": {"place": {"self": -1.37, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_arm_side", "jm": 19.7}, "pick": {"self": -1.36, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_arm_side", "jm": 19.7}}}
+{"move": [0, -60, -20], "ok": false, "r": {"place": {"self": -1.15, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 10.6}, "pick": {"self": -1.16, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_front", "jm": 10.6}}}
+{"move": [0, -30, -40], "ok": false, "r": {"place": {"self": 12.54, "self_pair": "link6-fork-neck", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 8.2}, "pick": {"self": 12.53, "self_pair": "link6-fork-neck", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 8.2}}}
+{"move": [0, -30, 40], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [0, 0, 20], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [40, -60, 0], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [40, -30, -20], "ok": false, "r": {"place": {"self": -1.28, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_front", "jm": 16.7}, "pick": {"self": -1.29, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 16.7}}}
+{"move": [40, 0, -40], "ok": false, "r": {"place": {"self": 7.28, "self_pair": "link3-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:roof", "jm": 14.0}, "pick": {"self": 7.34, "self_pair": "link3-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:roof", "jm": 14.0}}}
+{"move": [40, 0, 40], "ok": false, "r": {"place": {"self": -1.4, "self_pair": "base_link-link5", "cell": -20.6, "cell_pair": "link6-ARM-RCK:RCK-C05 tie-rod s5 (COTS", "jm": 5.9}, "pick": {"self": -1.38, "self_pair": "base_link-link5", "cell": -20.6, "cell_pair": "link6-ARM-RCK:RCK-C05 tie-rod s5 (COTS", "jm": 5.9}}}
+{"move": [80, -60, 20], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [80, -30, 0], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [80, 0, -20], "ok": false, "r": {"place": {"self": -0.72, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_front", "jm": 23.9}, "pick": {"self": -0.72, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 23.9}}}
