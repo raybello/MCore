@@ -1,45 +1,55 @@
 WET-BNC hand-off path check: designed ARM-WEE fork + wafer, ARM-INT model, FRM-ENC scene + WET-BNC bodies
-  seat (195, 690, Z_s 150), heading 166 deg, release to Z_s - 3, retreat 60 mm, lift A; lid raised 55 mm (skirt bottom at Z_s + 32.5); 3 mm steps, continuous IK
+  seat (195, 690, Z_s 150), heading 166 deg, release to Z_s - 3, retreat 60 mm, lift A; lid raised 65 mm (skirt bottom at Z_s + 42.5); 3 mm steps, continuous IK
   rules: joint margin >= 10 deg, arm to other stations >= 20 mm, to own station >= 10 mm, walls >= 30 mm, sigma_min >= 0.1; fork/wafer to WET-BNC bodies >= 3 mm (to the raised lid >= 10 mm), opening edge >= 3 mm
 
-  A 20, heading 166, retreat 60: arm score  0.18 at retreat 60 mm: jm  13.5, own   89.4, other   23.7 (CTS motor), wall   84.3, smin 0.185
+  A 25, heading 166, retreat 60: arm score  0.17 at lift 25 mm: jm  11.7, own   89.4, other   44.5 (CTS motor), wall   84.3, smin 0.176
       fork/wafer to bowl rim (+X side, under the paddle root)      5.2 mm
       fork/wafer to lid cylinder + lock + switch                   5.8 mm
       fork/wafer to shutter opening edge                           6.2 mm
       fork/wafer to chuck (tines only)                             8.0 mm
-      fork/wafer to raised lid skirt                              10.3 mm
+      fork/wafer to raised lid skirt                              15.3 mm
       fork/wafer to motor turret                                  22.2 mm
       fork/wafer to raised lid top + valve block                  28.9 mm
     -> PASS
 
   A 40, heading 166, retreat 60: arm score  0.11 at lift 40 mm: jm  11.1, own   89.4, other   58.5 (CTS motor), wall   84.3, smin 0.169
-      fork/wafer to raised lid skirt                              -4.0 mm
+      fork/wafer to raised lid skirt                               0.3 mm
       fork/wafer to bowl rim (+X side, under the paddle root)      5.2 mm
       fork/wafer to lid cylinder + lock + switch                   5.8 mm
       fork/wafer to shutter opening edge                           6.2 mm
       fork/wafer to chuck (tines only)                             8.0 mm
       fork/wafer to motor turret                                  22.2 mm
-      fork/wafer to raised lid top + valve block                  22.7 mm
+      fork/wafer to raised lid top + valve block                  28.9 mm
     -> FAIL
 
-  A 20, heading 163, retreat 60: arm score -0.13 at lift 20 mm: jm   8.7, own   85.7, other   40.0 (CTS motor), wall   87.0, smin 0.181
+  A 25, heading 163, retreat 60: arm score -0.17 at lift 25 mm: jm   8.3, own   85.7, other   44.5 (CTS motor), wall   87.0, smin 0.179
       fork/wafer to lid cylinder + lock + switch                   2.4 mm
       fork/wafer to bowl rim (+X side, under the paddle root)      5.2 mm
       fork/wafer to shutter opening edge                           6.2 mm
       fork/wafer to chuck (tines only)                             8.0 mm
-      fork/wafer to raised lid skirt                              10.3 mm
+      fork/wafer to raised lid skirt                              15.3 mm
       fork/wafer to motor turret                                  23.0 mm
       fork/wafer to raised lid top + valve block                  28.9 mm
     -> FAIL
 
-  A 20, heading 166, retreat 70: arm score -0.11 at retreat 70 mm: jm  13.1, own   99.1, other   17.8 (CTS motor), wall   86.7, smin 0.182
+  A 25, heading 166, retreat 70: arm score -0.11 at retreat 70 mm: jm  13.1, own   99.1, other   17.8 (CTS motor), wall   86.7, smin 0.182
       fork/wafer to bowl rim (+X side, under the paddle root)      5.2 mm
       fork/wafer to lid cylinder + lock + switch                   5.8 mm
       fork/wafer to shutter opening edge                           6.2 mm
       fork/wafer to chuck (tines only)                             8.0 mm
-      fork/wafer to raised lid skirt                              10.3 mm
+      fork/wafer to raised lid skirt                              15.3 mm
       fork/wafer to motor turret                                  22.2 mm
       fork/wafer to raised lid top + valve block                  28.9 mm
     -> FAIL
 
   CTS-SPN design path with the WET-BNC cell-side bodies: score 0.04 at approach (wafer) 20 mm: jm  10.4, own   80.0, other   41.9 (walls), wall   38.0, smin 0.175
+
+  design path with the 143 mm straight entry through the opening: score 0.08 at entry (wafer) 89 mm: jm  10.8, own  117.9, other   42.1 (CTS lid closed), wall   91.4, smin 0.163
+      fork/wafer to bowl rim (+X side, under the paddle root)      5.2 mm
+      fork/wafer to lid cylinder + lock + switch                   5.8 mm
+      fork/wafer to shutter opening edge                           6.2 mm
+      fork/wafer to chuck (tines only)                             8.0 mm
+      fork/wafer to raised lid skirt                              13.2 mm
+      fork/wafer to motor turret                                  22.2 mm
+      fork/wafer to raised lid top + valve block                  28.9 mm
+done

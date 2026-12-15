@@ -66,7 +66,7 @@ def bench_box(name, lift=0.0, station="WET"):
 LID = ("W07 lid", "W08 lid valve manifold block", "C30 air-operated PTFE diaphragm valves x5 (COTS, simplified)",
        "R-M08 lid arm (CTS-SPN, reused)")
 OWN = [bench_box(n, P.LID_STROKE) for n in LID] + [
-    bench_box("C02 guided cylinder 2xØ10 x 55 (CTS-SPN C02, COTS, simplified)"),
+    bench_box("C02 guided cylinder 2xØ10 x 65 (CTS-SPN C02 family, COTS, simplified)"),
     bench_box("W20 drive pod (HDPE)")]
 OUTSIDE = [bench_box("C22 station connector box, cell side (COTS, simplified)", station="WET-cell"),
            bench_box("C21 purge and harness conduit PP Ø26 (COTS, simplified)", station="WET-cell")]
@@ -190,4 +190,31 @@ print(f"\n  CTS-SPN design path with the WET-BNC cell-side bodies: "
       + ("no IK" if r is None else f"score {r[0]:.2f} at {r[2]}: {g['fmt'](r[1])}"))
 SUM["CTS-SPN path"] = None if r is None else dict(score=round(float(r[0]), 3), other_mm=round(float(r[1]["oth"]) * 1e3, 1),
                                                    worst=str(r[1]["worst"]))
+
+# Design path including the horizontal entry through the shutter opening (143 mm at Z_s + A: until the wafer front edge is outside the wall), traced per 3 mm step
+# for the full-cycle clearance plot (cad/bnc_cycle_gif.py). A pick is the same path backwards.
+ENTRY = 0.143                 # wafer front edge reaches the arm-side wall outer face (x 285): (285 + 50 cos 14 - 195) / cos 14
+use_bnc()
+TRACK.clear()
+R = AM.R_flange_fork(P.HEADING)
+u = np.array([math.cos(math.radians(P.HEADING)), math.sin(math.radians(P.HEADING)), 0])
+segs = fork_segs(WET_P, P.HEADING, P.A_APPROACH * MM, P.RETREAT_L * MM, 0.0, False)
+top = WET_P + [0, 0, P.A_APPROACH * MM]
+segs = [segs[0], ("entry (wafer)", FORK_W, top, top - ENTRY * u, "prev")] + segs[1:]
+r = best(WET_P, R, segs, "WET", tag="design", extra=extra, seed_tool=FORK_W)
+tool_full = dict((k, round(float(v), 1)) for k, v in TRACK.items())
+if r is None:
+    print("\n  design path with the 143 mm straight entry through the opening: no continuous IK path")
+else:
+    print(f"\n  design path with the 143 mm straight entry through the opening: score {r[0]:.2f} at {r[2]}: {g['fmt'](r[1])}")
+    for nm, v in sorted(tool_full.items(), key=lambda kv: kv[1]):
+        print(f"      fork/wafer to {nm:42s} {v:7.1f} mm")
+SUM["design path with entry"] = None if r is None else dict(score=round(float(r[0]), 3),
+                                                            jm_deg=round(float(r[1]["jm"]) / AM.D2R, 1),
+                                                            other_mm=round(float(r[1]["oth"]) * 1e3, 1),
+                                                            wall_mm=round(float(r[1]["wall"]) * 1e3, 1),
+                                                            where=r[2], tool=tool_full)
+tr = g["TRACES"].get("design", [])
+(HERE / "bnc_arm_check_traces.json").write_text(json.dumps(
+    [dict(seg=a, s_mm=b, other_mm=c, own_mm=d, jm_deg=e, wall_mm=f, worst=w) for a, b, c, d, e, f, w in tr]))
 (HERE / "bnc_arm_check_summary.json").write_text(json.dumps(SUM, indent=1))

@@ -1,15 +1,15 @@
 {
- "A 20, heading 166, retreat 60": {
-  "score": 0.184,
-  "jm_deg": 13.5,
-  "other_mm": 23.7,
+ "A 25, heading 166, retreat 60": {
+  "score": 0.165,
+  "jm_deg": 11.7,
+  "other_mm": 44.5,
   "own_mm": 89.4,
   "wall_mm": 84.3,
   "worst": "CTS motor",
-  "where": "retreat 60 mm",
+  "where": "lift 25 mm",
   "tool": {
    "bowl rim (+X side, under the paddle root)": 5.2,
-   "raised lid skirt": 10.3,
+   "raised lid skirt": 15.3,
    "raised lid top + valve block": 28.9,
    "chuck (tines only)": 8.0,
    "motor turret": 22.2,
@@ -28,8 +28,8 @@
   "where": "lift 40 mm",
   "tool": {
    "bowl rim (+X side, under the paddle root)": 5.2,
-   "raised lid skirt": -4.0,
-   "raised lid top + valve block": 22.7,
+   "raised lid skirt": 0.3,
+   "raised lid top + valve block": 28.9,
    "chuck (tines only)": 8.0,
    "motor turret": 22.2,
    "lid cylinder + lock + switch": 5.8,
@@ -37,17 +37,17 @@
   },
   "passed": false
  },
- "A 20, heading 163, retreat 60": {
-  "score": -0.133,
-  "jm_deg": 8.7,
-  "other_mm": 40.0,
+ "A 25, heading 163, retreat 60": {
+  "score": -0.168,
+  "jm_deg": 8.3,
+  "other_mm": 44.5,
   "own_mm": 85.7,
   "wall_mm": 87.0,
   "worst": "CTS motor",
-  "where": "lift 20 mm",
+  "where": "lift 25 mm",
   "tool": {
    "bowl rim (+X side, under the paddle root)": 5.2,
-   "raised lid skirt": 10.3,
+   "raised lid skirt": 15.3,
    "raised lid top + valve block": 28.9,
    "chuck (tines only)": 8.0,
    "motor turret": 23.0,
@@ -56,7 +56,7 @@
   },
   "passed": false
  },
- "A 20, heading 166, retreat 70": {
+ "A 25, heading 166, retreat 70": {
   "score": -0.111,
   "jm_deg": 13.1,
   "other_mm": 17.8,
@@ -66,7 +66,7 @@
   "where": "retreat 70 mm",
   "tool": {
    "bowl rim (+X side, under the paddle root)": 5.2,
-   "raised lid skirt": 10.3,
+   "raised lid skirt": 15.3,
    "raised lid top + valve block": 28.9,
    "chuck (tines only)": 8.0,
    "motor turret": 22.2,
@@ -79,5 +79,21 @@
   "score": 0.035,
   "other_mm": 41.9,
   "worst": "walls"
+ },
+ "design path with entry": {
+  "score": 0.08,
+  "jm_deg": 10.8,
+  "other_mm": 42.1,
+  "wall_mm": 91.4,
+  "where": "entry (wafer) 89 mm",
+  "tool": {
+   "bowl rim (+X side, under the paddle root)": 5.2,
+   "raised lid skirt": 13.2,
+   "raised lid top + valve block": 28.9,
+   "chuck (tines only)": 8.0,
+   "motor turret": 22.2,
+   "lid cylinder + lock + switch": 5.8,
+   "shutter opening edge": 6.2
+  }
  }
 }

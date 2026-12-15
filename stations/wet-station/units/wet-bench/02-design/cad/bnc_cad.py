@@ -215,11 +215,11 @@ for n, w, m in lid_parts(0.0):
     add(n, w, m)
 
 # lid cylinder (CTS C02, unchanged) on a PP riser in the tray, pneumatic lock pin, coded lid switch
-riser_top = C.BASE["pad"] + C.BASE["t"] + dz                    # 32: CTS cylinder foot height + DZ
+riser_top = C.BASE["pad"] + C.BASE["t"] + dz - (P.LID_STROKE - C.LID_STROKE)   # 22: CTS foot + DZ - longer body
 cyl_body = rotz(box(C.CYL_XY[0] - 15, C.CYL_XY[0] + 15, C.CYL_XY[1] - 21, C.CYL_XY[1] + 21, riser_top, 112 + dz), LR)
 rods = rotz(cyl(C.CYL_ROD, 112 + dz, lu, C.CYL_XY[0], C.CYL_XY[1] - 10)
             .union(cyl(C.CYL_ROD, 112 + dz, lu, C.CYL_XY[0], C.CYL_XY[1] + 10)), LR)
-add("C02 guided cylinder 2xØ10 x 55 (CTS-SPN C02, COTS, simplified)", cyl_body)
+add("C02 guided cylinder 2xØ10 x 65 (CTS-SPN C02 family, COTS, simplified)", cyl_body)
 add("C02b cylinder rods (COTS, simplified)", rods)
 add("W09 cylinder riser (PP)", rotz(box(C.CYL_XY[0] - 15, C.CYL_XY[0] + 15, C.CYL_XY[1] - 21, C.CYL_XY[1] + 21,
                                         F0, riser_top), LR), "PP")
@@ -290,7 +290,7 @@ def handoff_path(t):
     retreat 60 mm (25 %), lift A (10 %). Returns (Fp origin in Fw, wafer on the paddle?)."""
     u = (math.cos(math.radians(P.HEADING)), math.sin(math.radians(P.HEADING)))
     A = P.A_APPROACH
-    entry = 160.0                                   # mm travelled in from outside the wall
+    entry = 143.0                                   # mm of straight entry (wafer front edge at the wall outer face)
     if t < 0.40:
         s = (0.40 - t) / 0.40 * entry
         return (-u[0] * s, -u[1] * s, zs + A), True

@@ -5,7 +5,7 @@ Requirements: `../01-requirements/requirements.md` (R01–R22).
 Every number comes from `calcs/bnc_calcs.py` → `calcs/bnc_calcs_output.txt` (section letters in brackets, e.g. [D2]),
 from `calcs/bnc_arm_check.py` → `calcs/bnc_arm_check_output.txt` [ARM], or from `cad/bnc_cad.py` →
 `cad/bnc_cad_output.txt` / `cad/cad_report.json` [CAD]. Shared parameters: `calcs/bnc_params.py`, which imports
-`cts_params.py` (CTS-SPN) and `exh_params.py` (WET-EXH) instead of copying them. Calcs result: **41/41 checks pass**;
+`cts_params.py` (CTS-SPN) and `exh_params.py` (WET-EXH) instead of copying them. Calcs result: **42/42 checks pass**;
 the BOM cost is over the allocation (owner question Q1).
 
 Frame **Fw** (ADR-0018 local frame): origin on the spindle axis at the deck top, X/Y parallel to the bench frame, Z up.
@@ -46,41 +46,86 @@ almost everything:
 | Pot | one pot supply valve + one vent valve (ICD-07 7.5); **one 3/2 exhausting pot valve per stream** | Per stream: no shared headspace between oxidiser, iodide and solvent bottles; de-energised = vented (SF-12) in 1.1 s [D7]; ICD-07 change (Q5) |
 | Drain diverter | moving spout over 4 funnels (2 binary cylinders); rotary spout; **4 NC air-operated drain valves on a manifold** | A spout passes over the funnels in between while it moves; with 4 streams no funnel order keeps oxidiser and solvent apart on every move. Valves switch without passing anything |
 | Etch end (R05) | camera; fibre-optic reflectance (optics passive in the lid); **timed ±5 %** | Timed: valve and step timing are ±0.1 s on 30–60 s [D2]. A camera would be powered in the vapour space; the fibre-optic sensor is option Q9 |
-| Lid | new design; **CTS lid outline + 6 nozzle bosses, CTS cylinder and arm** | Reuse; the lid raised to z 294 stays under the 400 roof [A4]. The raised skirt then fixes **A = 20** (A = 40 hits it, [A7], [ARM]) |
+| Lid | new design; **CTS lid outline + 6 nozzle bosses, CTS lid arm, the CTS twin-rod cylinder in its 65 mm stroke** | Reuse. With the CTS 55 mm stroke only A ≤ 21 fits under the raised skirt, and at A = 20 the straight entry through the opening passes 19.2 mm from the closed CTS lid (rule 20, found by the full-cycle check). With 65 mm, **A = 25**: 42.1 mm to the CTS lid, 16.9 mm skirt clearance [A7, A12b]; lid raised to z 304 ≤ 400 [A4] |
 
 ## 3. Placement and the arm (R09, R10, R18)
 
 ![Hand-off motion: approach, place, release, 60 mm retreat, lift](img/handoff.gif)
 
-![Hand-off seen from the front: the wafer passes 10.3 mm under the raised lid skirt at A = 20](img/handoff_front.gif)
+![Hand-off seen from the front: the wafer passes under the raised lid skirt at A = 25 (16.9 mm)](img/handoff_front.gif)
 
 ![WET-BNC in the WET-EXH sub-enclosure (cutaway), lid raised, paddle at release](img/wet_zone_context.png)
 
 * Spindle at bench **(195, 690)**, seat **Z_s = deck + 150**, bowl Ø154 (≤ 157) [A1]: 6.65 mm to the arm-side wall
   inner face, 8.0 mm to the plenum face [A2]. Everything in the sub-enclosure lies within x 106–272, y 565–780 [A3];
   the cell-side conduit exit and connector box reach x 345 (outside the sub-enclosure, in front of the CTS zone at x 357).
-* **Hand-off path** (ARM-WEE Q3 path with this unit's bodies, [ARM]): heading **166°**, approach **A = 20**, descent to
-  Z_s − 3, **60 mm** retreat at Z_s − 3, lift 20. The designed ARM-WEE fork and wafer on the ARM-INT model in the
-  FRM-ENC scene, 3 mm steps, continuous IK:
+* **Hand-off path** (ARM-WEE Q3 path with this unit's bodies, [ARM]): heading **166°**, a **143 mm straight entry**
+  through the shutter opening at Z_s + A (until the wafer front edge is outside the wall), approach **A = 25**, descent
+  to Z_s − 3, **60 mm** retreat at Z_s − 3, lift 25. The designed ARM-WEE fork and wafer on the ARM-INT model in the
+  FRM-ENC scene, 3 mm steps, continuous IK (point model) and exact CAD distances (full-cycle check, §3.1):
 
   | Rule | Result | Limit |
   |---|---|---|
-  | arm score (worst point: end of retreat) | **0.18** | ≥ 0 |
-  | joint margin | 13.5° | ≥ 10° |
-  | arm to other stations | 23.7 mm (CTS motor) | ≥ 20 |
-  | arm to own station | 89.4 mm | ≥ 10 |
+  | arm score, whole path incl. the entry (worst point: 89 mm into the entry) | **0.08** | ≥ 0 |
+  | joint margin | **10.8°** (entry), 11.7° (lift) | ≥ 10° |
+  | arm to other stations | 42.1 mm (CTS lid, entry); 44.5 (CTS motor, lift) | ≥ 20 |
+  | arm to the walls / own station | 91.4 / 89.4 mm | ≥ 30 / ≥ 10 |
   | fork/wafer to the bowl rim (+X, under the root) | **5.2 mm** | ≥ 3 |
   | fork/wafer to the lid cylinder, lock and switch | **5.8 mm** | ≥ 3 |
   | fork/wafer to the shutter opening edge | 6.2 mm | ≥ 3 |
   | tines to the chuck | 8.0 mm | ≥ 3 |
-  | fork/wafer to the raised lid skirt | **10.3 mm** | ≥ 10 |
+  | fork/wafer to the raised lid skirt | 13.2 mm point model; **16.9–17.0 mm exact** | ≥ 10 |
   | fork/wafer to the motor turret / lid top and valves | 22.2 / 28.9 mm | ≥ 3 / ≥ 10 |
 
   The fork model is 2.75 mm thicker than the real paddle (point radius 4 mm), so the tool margins are conservative.
-  With **A = 40** (the ICD-03 proposal) the wafer hits the raised skirt (−4.0 mm), heading 163° fails on joint margin
-  (8.7°) and a 70 mm retreat fails on the CTS motor (17.8 mm) [ARM]. **ICD-03 changes to A = 20 for WET (Q6).**
+  Exact CAD distances in the full-cycle check (§3.1): bowl 8.0 mm, opening edge/wall 9.0 mm, cylinder group 9.7 mm.
+  With **A = 40** (the ICD-03 proposal) the wafer reaches the raised skirt (0.3 mm), heading 163° fails on joint margin
+  (8.3°) and a 70 mm retreat fails on the CTS motor (17.8 mm) [ARM]. **ICD-03 changes to A = 25 for WET (Q6).**
+* **Found by the full-cycle check and fixed:** the first design (A = 20, CTS 55 mm stroke) checked only the place and
+  retreat; adding the straight entry through the opening gave **19.2 mm** from the closed CTS lid (rule 20; every heading
+  166–172° the same, A = 15 worse). A = 25 with the 65 mm stroke clears it by 22 mm.
 * The CTS-SPN design path still passes with the WET-BNC cell-side bodies (score 0.04, unchanged) [A14].
 * ICD-03 3.3: seat 14 mm proud of the rim under the paddle root, tines 8 mm over it at release [A5, A6].
+
+### 3.1 Full operating cycle, exact clearances (owner request 2026-12-14)
+`cad/bnc_cycle_gif.py` renders the whole cycle in 60 frames, using the reused lid cylinder and arm, the lock pin, and the
+ARM-WEE paddle and wafer on the checked path. The sequence:
+1. lid opens;
+2. wafer enters at A = 25;
+3. place;
+4. retreat and lift;
+5. lid closes and locks;
+6. dispense and spin;
+7. unlock at 0 rpm, lid opens;
+8. pick under the wafer;
+9. lift out;
+10. lid closes.
+
+In every frame each moving body (paddle, wafer, lid group, lock pin) is checked against every other body with exact
+distances (OCP BRepExtrema). A body is coloured red when it collides and amber when it is below its pair rule:
+* fork/wafer to the raised lid ≥ 10 mm;
+* fork/wafer to the cylinder, lock and switch ≥ 3 mm;
+* fork/wafer to the other WET-BNC and WET-EXH bodies ≥ 3 mm;
+* lid/pin to fixed parts > 0.5 mm.
+
+The ARM-INT arm-link clearances (other stations ≥ 20 mm, walls ≥ 30 mm) come from the per-step trace of
+`calcs/bnc_arm_check.py`. Designed fits are excluded: pin in its lid-arm hole (0.2 mm radial), rods in the cylinder,
+wafer on the chuck and paddle.
+
+**Result: 0 red and 0 amber frames.**
+
+| Pair class | Minimum over the cycle | Rule |
+|---|---|---|
+| fork/wafer to the raised lid | 17.0 mm | ≥ 10 |
+| fork/wafer to the cylinder, lock and switch | 9.7 mm | ≥ 3 |
+| fork/wafer to WET-EXH wall/opening, tray, plenum | 9.0 mm | ≥ 3 |
+| fork/wafer to WET-BNC bodies (bowl, chuck) | 8.0 mm | ≥ 3 |
+| lid/pin to fixed parts | 1.0 mm (skirt in the bowl labyrinth, closed) | > 0.5 |
+| arm to other stations / walls | 23.7 / 69.7 mm | ≥ 20 / ≥ 30 |
+
+![Full cycle, captions per phase with the smallest clearance in each frame](img/cycle.gif)
+
+![Clearance vs time over the cycle, rule lines dashed](img/cycle_clearance.png)
 
 ![Lid raised with a wafer on the chuck](img/wet-bnc_lid_open.png)
 
@@ -98,14 +143,14 @@ The processor in the cell (`tools/assemble_cell.py`):
 | W05 chuck | PP-H Ø60 (CTS M05 outline, grooves inside r 26), seat z 150, skirt labyrinth over the bowl collar, PEEK inserts from below | Carvera |
 | W06 bowl | PP-H Ø154/146, floor z 85–91 sloped to the drain at (−30, 58), rim z 136, collar to z 130, **−X hood to z 150 with a Ø50 stub** into the WET-EXH plenum port (slip fit, suction side), orifice ring W06b | Carvera (3 setups) |
 | W07 lid + W08 block | CTS M07 outline (skirt Ø142/136 to z 127.5, 8.5 mm overlap) with 6 nozzle bosses: OX, IOD, ACE, IPA at r 6, DI fan at r 25, N₂/air knife; PP manifold block on top carrying **5 air-operated PTFE valves** whose outlets feed the nozzle bores | Carvera + COTS |
-| Lid actuator and lock | CTS twin-rod cylinder (55 mm, lid down when de-energised) on a PP riser; **lock pin Ø10 spring-extended** into the lid arm plate (air retracts it, valve under the deck); coded IP67 lid switch on the cylinder's outboard face | COTS |
+| Lid actuator and lock | CTS twin-rod cylinder family in the **65 mm** stroke (CTS uses 55; lid down when de-energised) on a PP riser 10 mm lower; **lock pin Ø10 spring-extended** into the lid arm plate (air retracts it, valve under the deck); coded IP67 lid switch on the cylinder's outboard face | COTS |
 | Drain | PTFE convoluted coupling → W10 PP manifold → **4 NC air-operated PTFE valves** (OX, IOD, SOL, AQ) with reed position switches → 4 PFA 3/8 lines | Carvera + COTS |
 | Rinse end-point | W11 PP sump (10 ml U-trap) on the AQ line with a K 0.1 cell (2 concentric 316 tubes; AQ only) + PT1000, read by an EZO-EC-class interface under the deck | Carvera + COTS |
 | Supply | 4 round PP 250 ml bottles (Ø ≤ 64, ≤ 95 tall) with 3-port caps (PFA dip tube + foot check valve, gas, relief 0.45 bar(g)) in the WET-EXH drawers; DI from the bench aqueous station through a mixed-bed polishing cartridge | COTS |
 | Pneumatics under the deck | 11 pilot 3/2 valves (5 dispense, 4 drain, knife, lock), 4 per-stream pot valves (3/2 exhausting), regulator 0.30 bar(g) + S9, V11 chuck vacuum (holds on de-energise), lid 5/2, 3 shuttle valves | COTS |
 | Conduit and connector box | PP Ø26 conduit pod → arm-side wall at (285, 795, deck + 80) carries the harness and pilot tubes in cell air; connector box on the deck x 288–345, harness grommet at (340, 797) | COTS |
 
-Mass **3.02 kg** ≤ 5 kg [L1]. Exports: `cad/export/WET-BNC.step` + `.glb` (lid closed); `cad/WET-BNC_lid-open.step`.
+Mass **3.01 kg** ≤ 5 kg [L1]. Exports: `cad/export/WET-BNC.step` + `.glb` (lid closed); `cad/WET-BNC_lid-open.step`.
 The CAD has no interference above 1 mm³ (11 intended overlaps: tube ends in their ports and the fits inherited from
 the CTS STEPs) [CAD].
 
@@ -175,7 +220,7 @@ knife spin-dry at 3000 rpm 45 s → index → lid up. **7.6 min** per wafer [M2]
 | WET-BNC-R07 interlocks | 4.2: dispense pilots on the WET valve rail behind the lid switch; leaks and airflow via WET PERMIT; waste full per stream (SF-07); motor enable on WET PERMIT, so the 30 s purge also gates the spin | T (SAF-HAZ IT-04/05/06/07/09/12) |
 | WET-BNC-R08 ignition | motor, halls, tach sensor in the pod at cell pressure [I1–I4]; driver under the deck; no heater; only pneumatic actuators and sealed ≤ 24 V sensors in the vapour space [H8, K4] | I |
 | WET-BNC-R09 WET-EXH interfaces | Ø154 at (195, 690); Ø50 stub into the plenum port, 19–30 m³/h over 20–50 Pa [H1]; bottles round 250 ml ≤ 95 tall (Q4); one drain line per stream through (150, 575) (raised tray bulkheads, Q3); only sealed sensors powered inside; DI and rinse waste outside | I |
-| WET-BNC-R10 hand-off | [A5–A7], [ARM] table in §3: all rules met; A = 20 (Q6) | A now, D in 05 |
+| WET-BNC-R10 hand-off | [A5–A7, A12, A12b], [ARM] table in §3 and the full-cycle check §3.1: all rules met; A = 25 (Q6) | A now, D in 05 |
 | WET-BNC-R11 lid | CTS lid logic; pneumatic lock pin locked unpowered, released only on zero speed + driver off; closing force 26.9 N ≤ 75 [G8] | T |
 | WET-BNC-R12 vacuum | SF-09 switch in the enable; V11 holds vacuum on de-energise (coast 0.3 s) [G3, G7] | T |
 | WET-BNC-R13 segregation | 4.2; 0 failing sequences of 1.74 M [E1–E5] | T, A |
@@ -192,7 +237,7 @@ knife spin-dry at 3000 rpm 45 s → index → lid up. **7.6 min** per wafer [M2]
 ## 6. Interfaces and changes asked of other units
 * **ICD-01:** no deck bolts — the unit stands in the WET-EXH floor tray (Q2); harness grommet at (340, 797) in the deck
   outside the cabinet (Q2).
-* **ICD-03:** WET A = 20 (was a 40 proposal), heading 166°, 60 mm retreat, lift 20 (Q6).
+* **ICD-03:** WET A = 25 (was a 40 proposal), heading 166°, 143 mm straight entry, 60 mm retreat, lift 25 (Q6).
 * **ICD-07:** per-stream pot valves P-OX/IOD/SOL/AQ replace "pot supply valve + NO vent valve" (Q5); new valve numbers
   V23 (DI), V24/V25 (SOL/AQ drain: the ICD has V17–V18 for "3 waste"), V26 (lock), lid 5/2 for WET; 3 shuttle valves.
 * **ICD-06:** `wet/0` = `spin/0` resources + `wet/0/dispense` (line, ml), `wet/0/drain` (stream), `wet/0/rinse`
@@ -234,8 +279,7 @@ evaporation fraction (H4), BLD-305S low-speed behaviour (B4).
   spin-off at ≤ 300 rpm so the liquid drains (PRC-RCP), and 3 ml puddles. SAF-HAZ to confirm (Q10).
 * **Air-equilibrated DI is 1.25 MΩ·cm against a 1.2 trip** [F2]: without the polishing cartridge the end-point is
   unreachable in practice. The cell reads the supply before every run.
-* Raised lid skirt to the wafer 10.3 mm (rule 10) and fork to the rim 5.2 mm (rule 3) [ARM]; A = 20 is not negotiable
-  with the reused lid.
+* Joint margin 10.8° on the entry (rule 10) [A12b]; fork to the rim 5.2 mm in the point model (8.0 exact, rule 3) [ARM].
 * Motor turret 3.7 mm to the tray side wall, 6.2 mm to the front wall [A11].
 * Pod purge 5.4 volume changes in 30 s (rule ≥ 5) [I1].
 * IPA dispense 3σ ±8.9 % (rule ±10 %): IPA viscosity changes 2 %/°C [D2].
@@ -250,7 +294,7 @@ evaporation fraction (H4), BLD-305S low-speed behaviour (B4).
 * OI-5 deep-pocket milling of the bowl and pod (long-reach tool) or the tube-stock lever.
 
 ## 11. Cost against the allocation (AGENTS.md 4a)
-**BOM $2,032 vs allocation $900 (`00-program/bom/cost-allocations.md`); cell cost after spares $2,013.** MV study target
+**BOM $2,034 vs allocation $900 (`00-program/bom/cost-allocations.md`); cell cost after spares $2,015.** MV study target
 was $600. Price basis: estimates and listings (every line UNVERIFIED until quotes). Big lines: 9 air-operated PTFE
 valves $405 (listing class $35–60 each), 15 pilot/pot valves $210, reused CTS drive/lid/vacuum set $589 (same parts as
 CTS-SPN), conductivity interface $80, round bottles with caps $96, stock $130, PFA/PP lines, restrictors and fittings $280.
@@ -261,12 +305,12 @@ valves (no powered valve allowed in the vapour space) or four drain valves (hard
 
 | # | Question | Recommendation | To |
 |---|---|---|---|
-| Q1 | **Cost $2,013 per cell vs $900 allocation (+$1,113)**, MV target $600 not reachable with the safety rules | **Accept ~$2,000 for rev 1** and carry the levers into the MV study: (a) pot-only time-pressure dispense, no liquid valves (−$295, demo the ±10 % first); (b) share the CTS pot regulator (−$70); (c) sealed reed lid switch instead of the coded switch if SAF-HAZ accepts PL c with it (−$50); (d) offcut stock (−$60): ≈ $1,540. Below that the hazards would come back (powered valves in the vapour space or a shared drain path) | **owner** |
+| Q1 | **Cost $2,015 per cell vs $900 allocation (+$1,115)**, MV target $600 not reachable with the safety rules | **Accept ~$2,000 for rev 1** and carry the levers into the MV study: (a) pot-only time-pressure dispense, no liquid valves (−$295, demo the ±10 % first); (b) share the CTS pot regulator (−$70); (c) sealed reed lid switch instead of the coded switch if SAF-HAZ accepts PL c with it (−$50); (d) offcut stock (−$60): ≈ $1,540. Below that the hazards would come back (powered valves in the vapour space or a shared drain path) | **owner** |
 | Q2 | No deck bolts: the unit stands in the WET-EXH floor tray (ICD-01 type P / SYS-021 "≤ 4 bolts" deviation); harness grommet at (340, 797) | **Accept**: bolts would pierce the containment; tray walls + 2 wedges locate it (DR-02 3-2-1 against the tray), 2 thumb clamps on the rim; spin loads 1.6 N [G4] ≪ 9 N friction | PM (PGM-REQ, FRM-BAS) |
 | Q3 | Drain and supply lines must cross the tray floor over the pass-through; AQ and DI lines must pass the plenum front | **WET-EXH adds** a PP pedestal with 8 PP bulkheads ≥ 24 mm above the tray floor [J3] and a 10 × 30 mm notch in the plenum front edge for the 2 aqueous lines | PM (WET-EXH intake) |
 | Q4 | Pressurised supply bottles must be round (rectangular 60 mm panels see ~36 MPa at the relief) [D6] | **Replace** the 4 rectangular supply bottles of WET-EXH EXH-BOT with WET-BNC's round PP 250 ml bottles (WET-BNC-B01); waste bottles stay | PM (WET-EXH) |
 | Q5 | ICD-07 7.5 names one pot supply valve + one NO vent valve; this design has a 3/2 exhausting pot valve per stream | **Accept** per-stream pots (no shared headspace between oxidiser and solvent, same SF-12 fail-vent), and the new valve numbers of §6 | PM (PGM-REQ, SAF-HAZ) |
-| Q6 | ICD-03 WET approach A = 40 (proposal) collides with the raised CTS lid | **A = 20**, heading 166°, 60 mm retreat, lift 20 (all rules pass, §3) | PM (PGM-REQ, ARM-INT) |
+| Q6 | ICD-03 WET approach A = 40 (proposal) collides with the raised lid; A = 20 passes 19.2 mm from the CTS lid on the entry | **A = 25 with the 65 mm lid stroke**, heading 166°, 143 mm straight entry, 60 mm retreat, lift 25 (whole path passes, §3) | PM (PGM-REQ, ARM-INT) |
 | Q7 | The bowl takes 35 h of Carvera time and the M3 Carvera load is late by 11 d with it | **Turn the bowl from PP-H tube Ø160 × 7** (wall finished, floor welded/insert-machined: ~6 h), or send the bowl to an outside PP machining shop (a purchase: owner) | PM; owner only if outside machining |
 | Q8 | R02 says "solenoid valves"; this design uses air-operated valves with 24 V solenoid pilots outside the vapour space | **Accept as meeting R02's intent** (WET-EXH-R10 forbids powered valves inside) | PM |
 | Q9 | R05 end-point: timed ±5 % chosen; a passive fibre-optic reflectance probe in the lid (amplifier under the deck, ~$45) could detect Au → Cr | **Timed for rev 1**; fibre option at 05 if the TV-1 etch spread exceeds ±5 % | PM (PRC-RCP) |

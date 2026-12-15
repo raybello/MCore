@@ -432,20 +432,20 @@
    "volume_mm3": 10228.7,
    "mass_g": 27.6
   },
-  "C02 guided cylinder 2x\u00d810 x 55 (CTS-SPN C02, COTS, simplified)": {
+  "C02 guided cylinder 2x\u00d810 x 65 (CTS-SPN C02 family, COTS, simplified)": {
    "material": null,
    "bbox": [
     50.15,
     51.4,
-    105.0
+    115.0
    ],
    "xmin": 21.27,
    "xmax": 71.42,
    "ymin": -125.08,
    "ymax": -73.69,
-   "zmin": 32.0,
+   "zmin": 22.0,
    "zmax": 137.0,
-   "volume_mm3": 132300.0,
+   "volume_mm3": 144900.0,
    "mass_g": null
   },
   "C02b cylinder rods (COTS, simplified)": {
@@ -469,16 +469,16 @@
    "bbox": [
     50.15,
     51.4,
-    29.0
+    19.0
    ],
    "xmin": 21.27,
    "xmax": 71.42,
    "ymin": -125.08,
    "ymax": -73.69,
    "zmin": 3.0,
-   "zmax": 32.0,
-   "volume_mm3": 36540.0,
-   "mass_g": 33.1
+   "zmax": 22.0,
+   "volume_mm3": 23940.0,
+   "mass_g": 21.7
   },
   "C03W pneumatic lock pin \u00d810, spring-extended, air-retract (COTS, simplified)": {
    "material": null,
@@ -734,7 +734,7 @@
    779.78
   ],
   "top_closed_z": 239.0,
-  "top_lid_open_z": 294.0,
+  "top_lid_open_z": 304.0,
   "pod_inner_volume_l": 0.789,
   "interferences": []
  }

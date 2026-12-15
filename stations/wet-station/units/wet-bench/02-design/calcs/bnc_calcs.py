@@ -63,9 +63,10 @@ tine_rim = (P.Z_S - C.RELEASE_DEPTH - P.PADDLE_T) - P.BOWL_RIM_Z
 check("A6 tine underside above the rim at release (Z_s - 6)", f"{tine_rim:.1f}", ">= 2", "mm", tine_rim >= 2)
 skirt_raised = P.SKIRT_BOT_Z + P.LID_STROKE
 wafer_top_app = P.Z_S + P.A_APPROACH + 0.55
-check("A7 raised skirt bottom over the wafer top at approach (A = 20)", f"{skirt_raised - wafer_top_app:.1f}", ">= 10",
-      "mm", skirt_raised - wafer_top_app >= 10, f"skirt {skirt_raised:.1f}; at A = 40 it would be "
-      f"{skirt_raised - (P.Z_S + 40.55):.1f} (fails): A = 20 is set by the reused lid")
+check(f"A7 raised skirt bottom over the wafer top at approach (A = {P.A_APPROACH:.0f}, stroke {P.LID_STROKE:.0f})",
+      f"{skirt_raised - wafer_top_app:.1f}", ">= 10", "mm", skirt_raised - wafer_top_app >= 10,
+      f"skirt {skirt_raised:.1f}; at A = 40 it would be {skirt_raised - (P.Z_S + 40.55):.1f} (fails). With the CTS 55 mm "
+      "stroke only A <= 21 fits, and at A = 20 the straight entry passes 19.2 mm from the CTS lid (rule 20): A = 25 + 65 mm")
 # paddle footprint: tines |x| 43-53 up to y +28, root/tail y <= -44 (|x| <= 53) in Fp; heading 166
 u = (math.cos(math.radians(P.HEADING)), math.sin(math.radians(P.HEADING)))
 
@@ -87,7 +88,7 @@ check("A9 motor turret lateral distance from the paddle centre line", f"{abs(la)
       f"{P.TURRET_TOP:.0f} > Z_s: must stay outside the footprint")
 cx, cy = P.CYL_R * math.cos(math.radians(P.CYL_ANG)), P.CYL_R * math.sin(math.radians(P.CYL_ANG))
 al, la = fp(cx, cy)
-cg = parts["C02 guided cylinder 2xØ10 x 55 (CTS-SPN C02, COTS, simplified)"]
+cg = parts["C02 guided cylinder 2xØ10 x 65 (CTS-SPN C02 family, COTS, simplified)"]
 half = math.hypot(cg["bbox"][0], cg["bbox"][1]) / 2 * 0.72
 check("A10 lid cylinder group lateral distance from the paddle centre line", f"{abs(la):.1f}",
       f">= {53 + P.DR03 + 26:.1f}", "mm", abs(la) >= 53 + P.DR03 + 26, f"along {al:.1f}")
@@ -104,6 +105,10 @@ if arm.exists():
           ">= 0 and tool margins", "score", bool(s and s["passed"]),
           "" if s is None else f"jm {s['jm_deg']} deg, other {s['other_mm']} mm, own {s['own_mm']} mm; tool min "
           f"{min(s['tool'].values()):.1f} mm ({min(s['tool'], key=s['tool'].get)})")
+    se = sm.get("design path with entry")
+    check("A12b same path including the 143 mm straight entry through the shutter opening", "n/a" if se is None
+          else f"{se['score']:.2f}", ">= 0", "score", bool(se and se["score"] >= 0),
+          "" if se is None else f"jm {se['jm_deg']} deg, other {se['other_mm']} mm, walls {se['wall_mm']} mm; worst {se['where']}")
     k40 = f"A {P.A_ICD:.0f}, heading {P.HEADING:.0f}, retreat {P.RETREAT_L:.0f}"
     s40 = sm.get(k40)
     row("A13 same path at the ICD-03 A = 40 proposal", "fails" if not (s40 and s40["passed"]) else "passes", "",

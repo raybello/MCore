@@ -3,16 +3,17 @@ A  Geometry, envelope and hand-off (R09, R10, R18)
   A1 bowl outer diameter                                                        154.0 mm       PASS  (limit <= 157) 
   A2 bowl to arm-side wall inner face / to plenum face                     6.65 / 8.0 mm       stub bridges the plenum gap and enters the port socket 4 mm
   A3 parts inside the sub-enclosure (bench x / y extents)                106-272 / 565-780 mm       PASS  (limit x 106-278.65, y 563-800) x min = stub inside the plenum port socket
-  A4 height above the deck with the lid raised                                    294 mm       PASS  (limit <= 400 (roof)) closed 239
+  A4 height above the deck with the lid raised                                    304 mm       PASS  (limit <= 400 (roof)) closed 239
   A5 seat proud of the bowl rim under the paddle root (ICD-03 3.3)               14.0 mm       PASS  (limit >= 8) 
   A6 tine underside above the rim at release (Z_s - 6)                            8.0 mm       PASS  (limit >= 2) 
-  A7 raised skirt bottom over the wafer top at approach (A = 20)                 11.9 mm       PASS  (limit >= 10) skirt 182.5; at A = 40 it would be -8.1 (fails): A = 20 is set by the reused lid
+  A7 raised skirt bottom over the wafer top at approach (A = 25, stroke 65)         16.9 mm       PASS  (limit >= 10) skirt 192.5; at A = 40 it would be 1.9 (fails). With the CTS 55 mm stroke only A <= 21 fits, and at A = 20 the straight entry passes 19.2 mm from the CTS lid (rule 20): A = 25 + 65 mm
   A8 exhaust hood sector (r >= 73) outside the fork reach on -X (tine tips r)         63.7 mm       PASS  (limit < 73) hood +-35 deg about 180 deg, top z 150 < closed lid 162
   A9 motor turret lateral distance from the paddle centre line                  104.5 mm       PASS  (limit >= 80.2) along 26.1; turret top 160 > Z_s: must stay outside the footprint
   A10 lid cylinder group lateral distance from the paddle centre line            85.2 mm       PASS  (limit >= 80.5) along -69.0
   A11 motor turret to tray walls (front / side)                             6.2 / 3.7 mm       
-  A12 whole-path arm check (bnc_arm_check.py), design path                       0.18 score    PASS  (limit >= 0 and tool margins) jm 13.5 deg, other 23.7 mm, own 89.4 mm; tool min 5.2 mm (bowl rim (+X side, under the paddle root))
-  A13 same path at the ICD-03 A = 40 proposal                                   fails          raised lid -4.0 mm
+  A12 whole-path arm check (bnc_arm_check.py), design path                       0.17 score    PASS  (limit >= 0 and tool margins) jm 11.7 deg, other 44.5 mm, own 89.4 mm; tool min 5.2 mm (bowl rim (+X side, under the paddle root))
+  A12b same path including the 143 mm straight entry through the shutter opening         0.08 score    PASS  (limit >= 0) jm 10.8 deg, other 42.1 mm, walls 91.4 mm; worst entry (wafer) 89 mm
+  A13 same path at the ICD-03 A = 40 proposal                                   fails          raised lid 0.3 mm
   A14 CTS-SPN design path with the WET-BNC cell-side bodies                      0.04 score    PASS  (limit >= 0) other 41.9 mm (walls)
 
 B  Drive at 3000 rpm with the reused CTS drive (R03)
@@ -113,11 +114,11 @@ K  Electrical, power and compliance numbers (R17, R19)
   K4 sensors inside the vapour spaces                                               7          lid switch, bowl level, lock reed, 4 drain-valve position reeds: sealed IP67, 24 V, <= 25 mA (WET-EXH calc L basis); conductivity cell: passive electrodes, EZO excitation < 5 V AC
 
 L  Mass and cost (R18, AGENTS.md 4a)
-  L1 mass in the cell (made parts from CAD + bought parts ASSUMED)               3.02 kg       PASS  (limit <= 5) made 1.18 + bought 1.84
-  L2 BOM cost (bom.csv, listings and estimates)                                  2032 USD      allocation $900, MV target $600 (cost-allocations.md)
-  L3 BOM vs allocation                                                           2032 USD      FAIL  (limit <= 900) OVER: owner question (design.md 12, Q1)
+  L1 mass in the cell (made parts from CAD + bought parts ASSUMED)               3.01 kg       PASS  (limit <= 5) made 1.17 + bought 1.84
+  L2 BOM cost (bom.csv, listings and estimates)                                  2034 USD      allocation $900, MV target $600 (cost-allocations.md)
+  L3 BOM vs allocation                                                           2034 USD      FAIL  (limit <= 900) OVER: owner question (design.md 12, Q1)
   L4 cost group: dispense (valves, pilots, pots, regulator, bottles, lines)          660 USD      
-  L4 cost group: reused CTS-SPN drive, spindle, lid actuator, chuck vacuum (same parts)          589 USD      
+  L4 cost group: reused CTS-SPN drive, spindle, lid actuator, chuck vacuum (same parts)          591 USD      
   L4 cost group: drain, segregation and rinse                                     410 USD      
   L4 cost group: new bowl/chuck/lid/pod, stock, fittings, harness                 373 USD      
 
@@ -134,4 +135,4 @@ M  Cycle time for TV-1 (R21)
   M1 index + lid up + arm pick                                                     25 s        
   M2 total per wafer                                                              7.6 min      PASS  (limit <= 12) PRC-RCP owns the recipe; etch times are TV-1 estimates (Au 200 nm at ~1 nm/s for TFA class, Cr 10 nm in < 30 s)
 
-Checks: 41/41 pass
+Checks: 42/42 pass

@@ -12,8 +12,9 @@
 
 | # | Finding | Severity (H/M/L) | Resolution | Commit |
 |---|---|---|---|---|
-| P1 | BOM $2,013 per cell vs the $900 allocation (+$1,113); the MV target $600 assumed the coater + $150 and did not count air-operated valves or 4 drain valves | H | Owner question Q1 with levers to ≈ $1,540; allocations.py MV row updated | this PR |
-| P2 | The ICD-03 approach A = 40 puts the wafer 4 mm into the raised CTS lid skirt | H | A = 20 adopted, whole path passes (score 0.18); ICD-03 change Q6 | this PR |
+| P1 | BOM $2,015 per cell vs the $900 allocation (+$1,115); the MV target $600 assumed the coater + $150 and did not count air-operated valves or 4 drain valves | H | Owner question Q1 with levers to ≈ $1,540; allocations.py MV row updated | this PR |
+| P2 | The ICD-03 approach A = 40 puts the wafer into the raised lid skirt | H | A = 25 with a 65 mm lid stroke; ICD-03 change Q6 | this PR |
+| P12 | Full-cycle check (owner request): with A = 20 and the CTS 55 mm stroke, the 143 mm straight entry through the shutter opening passes 19.2 mm from the closed CTS lid (rule 20) | H | **Fixed:** A = 25 + 65 mm stroke (same cylinder family): whole path incl. the entry scores 0.08, 42.1 mm to the CTS lid, joint margin 10.8°, skirt 16.9 mm; full-cycle GIF with exact BRepExtrema distances shows 0 red / 0 amber frames (`cad/bnc_cycle_gif.py`, `img/cycle.gif`, `img/cycle_clearance.png`) | this PR |
 | P3 | A moving drain spout over 4 funnels passes over other funnels while it moves: no funnel order keeps oxidiser and solvent apart | H | Replaced by 4 NC drain valves + decoder + pneumatic dispense gating + AQX/SLV latches; 0 failing sequences of 1.74 M (calcs E1) | this PR |
 | P4 | Acetone spin-off can take the bowl stub to ~76 % LEL for ≤ 10 s (duct ≤ 10 %) | M | Vapour space with no ignition source; recipe rule and SAF-HAZ confirmation Q10; PID check at M3 | this PR |
 | P5 | Air-equilibrated DI water (1.25 MΩ·cm) barely exceeds the 1.2 trip | M | R20 + polishing cartridge; supply self-check before every run | this PR |

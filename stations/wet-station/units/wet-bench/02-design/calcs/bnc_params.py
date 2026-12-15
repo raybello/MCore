@@ -40,8 +40,10 @@ PASS_THROUGH = (110.0, 190.0, 555.0, 595.0)   # FRM-BAS-R09 WET pass-through 80 
 
 # ---------------------------------------------------------------- arm hand-off (ICD-03 3.4, ARM-WEE design 5, Q3)
 HEADING = 166.0               # paddle insertion heading (ARM-WEE wee_arm_check W: passes; 163 fails on joint margin)
-A_APPROACH = 20.0             # approach height above Z_s (was the ICD-03 proposal 40): the reused CTS lid raises its
-                              # skirt to Z_s + 32.5, so the paddle can pass under it only at A <= 21 (calcs A7)
+A_APPROACH = 25.0             # approach height above Z_s (ICD-03 proposal 40). The straight 143 mm entry through the
+                              # shutter opening at A = 20 passes 19.2 mm from the closed CTS lid (rule 20); at A = 25 it
+                              # passes 42.1 mm (bnc_arm_check, owner full-cycle check 2026-12-14). A = 25 needs the 65 mm
+                              # lid stroke so the raised skirt stays >= 10 mm over the wafer (calcs A7)
 A_ICD = 40.0                  # ICD-03 3.4 table value (proposal), also checked in the arm study
 RETREAT_L = 60.0              # ARM-WEE Q3 (tines leave the wafer after 55.0 mm, wee_calcs L)
 PADDLE_T = 3.0                # ICD-03 3.2 tine incl. pads
@@ -57,7 +59,8 @@ CYL_R = math.hypot(*C.CYL_XY)                             # 109.7: lid arm geome
 CYL_ANG = -65.0               # deg, lid cylinder axis direction in Fw: inside the tray front wall and outside the paddle
                               # footprint (calcs A10)
 LID_ROT = CYL_ANG - math.degrees(math.atan2(C.CYL_XY[1], C.CYL_XY[0]))           # rotation applied to the CTS lid group
-LID_STROKE = C.LID_STROKE     # 55
+LID_STROKE = 65.0             # CTS-SPN C02 is the 55 mm stroke; same twin-rod cylinder family in the 65 mm stroke
+                              # (TN10x65 class) so the raised skirt clears the wafer at A = 25; body 10 mm longer, riser 10 mm lower
 SKIRT_BOT_Z = C.SKIRT_BOT_Z + DZ          # 127.5 closed
 LID_UNDERSIDE_Z = C.LID_UNDERSIDE_Z + DZ  # 162 closed
 
