@@ -1,0 +1,92 @@
+== Connector fill (positions used / available) ==
+  M-J1     2 /   2  Phoenix MSTB 2.5/2-G-5.08
+  M-J2    10 /  10  Phoenix MC 1.5/10-G-3.81
+  M-J3    10 /  10  Phoenix MC 1.5/10-G-3.81
+  M-J4    18 /  18  Phoenix MC 1.5/18-G-3.81
+  M-J5    10 /  12  Phoenix MC 1.5/12-G-3.81
+  M-J6    10 /  12  Phoenix MC 1.5/12-G-3.81
+  M-J7    14 /  14  Phoenix MC 1.5/14-G-3.81
+  M-J8    14 /  14  Phoenix MC 1.5/14-G-3.81
+  M-J9     7 /   8  Phoenix MC 1.5/8-G-3.81
+  M-J10    7 /   8  Phoenix MC 1.5/8-G-3.81
+  M-J11    7 /   8  Phoenix MC 1.5/8-G-3.81
+  M-J12   12 /  12  Phoenix MC 1.5/12-G-3.81
+  M-J13   12 /  12  Phoenix MC 1.5/12-G-3.81
+  M-J14    8 /   8  Phoenix MC 1.5/8-G-3.81
+  M-J15    6 /   6  Phoenix MC 1.5/6-G-3.81
+  M-J16   11 /  12  Phoenix MC 1.5/12-G-3.81
+  M-J17    0 /   0  USB-B (Wurth 61400416021 class)
+  M-J18   20 /  20  2 x 10 IDC 2.54 shrouded
+  X-J1     4 /   4  Phoenix MSTB 2.5/4-G-5.08
+  X-J2    20 /  20  2 x 10 IDC 2.54 shrouded
+  X-J3    16 /  16  Phoenix MC 1.5/16-G-3.81
+  X-J4    13 /  16  Phoenix MC 1.5/16-G-3.81
+  X-J5    10 /  10  Phoenix MC 1.5/10-G-3.81
+  X-J6    16 /  16  Phoenix MC 1.5/16-G-3.81
+  X-J7    20 /  20  Phoenix MC 1.5/20-G-3.81
+  X-J8     9 /  10  Phoenix MC 1.5/10-G-3.81
+  X-J9     8 /   8  Phoenix MC 1.5/8-G-3.81
+  X-J10   18 /  18  JST SM03B-SRSS-TB x 6
+  X-J11   28 /  32  JST SM04B-GHS-TB x 8
+  X-J12   12 /  12  Phoenix MC 1.5/12-G-3.81
+  X-J13    3 /   4  Phoenix MC 1.5/4-G-3.81
+
+== Channel count per type (used = census signals with a live far end) ==
+  type   M cap X cap total  used spare spare %  check
+  DI24      34    32    66    50    16     32%  ok
+  DIOD       0    10    10     7     3     43%  ok
+  DOLS      18    28    46    35    11     31%  ok
+  DOSIG      6     0     6     3     3    100%  ok
+  RLY        3     0     3     2     1     50%  ok
+  DOOC      10     0    10     8     2     25%  ok
+  TACH       8     0     8     6     2     33%  ok
+  DOHS       0     6     6     4     2     50%  ok
+  DOLOG      0     4     4     2     2    100%  ok
+  AIP        8     4    12     9     3     33%  ok
+  AIID       0     3     3     2     1     50%  ok
+  RTD        3     1     4     2     2    100%  ok
+  OTC        3     0     3     1     2    200%  ok
+  AO         2     0     2     1     1    100%  ok
+  I2C        0     8     8     6     2     33%  ok
+  RS485      2     0     2     1     1    100%  ok
+  USB        1     0     1     1     0      0%  ok (single host link by architecture)
+  all                  194   140    54     39%
+  (6 census rows are built-in spares required by R02 (heater channels 0 and 2); 6 channels)
+
+== Channels per far-end unit ==
+  WET-BNC    36
+  CTS-SPN    16
+  FRM-ENC    15
+  ELC-PWR    14
+  WET-EXH    12
+  CUR-HOT     9
+  ARM-ATC     7
+  spare       6
+  ARM-RCK     5
+  PRS-DCK     4
+  ELC-MCB     3
+  PRS-T4N     3
+  PRS-CHK     2
+  PRS-T3D     2
+  ARM-WEE     2
+  WIO-PAL     2
+  WIO-CAS     2
+  FRM-BAS     2
+  ARM-INT     1
+  PRS-OPT     1
+  FDR-TAP     1
+  SW-ORC      1
+  signals in the census: 146
+
+== Requirement checks ==
+  R08 isolated safety-chain inputs (M-J2..J4): 25 (>= 25 required) -> met
+  R05 isolated inputs on the main board: 34 built, 27 used (>= 16)
+  R04 valve outputs main board: 16 (+2 lock drivers) (>= 16); analog sensor inputs main board: 8 (>= 6)
+  R09 expansion channels: all present
+  all 24 V isolated inputs: 50 used
+  channels used by a hardware safety block (R11): 45
+  source conflicts flagged: CONFLICT-Q1, CONFLICT-Q2, CONFLICT-Q3, CONFLICT-Q4, CONFLICT-Q5, CONFLICT-Q6, CONFLICT-Q7, CONFLICT-Q8, CONFLICT-Q9
+
+wrote io_census.csv (146 signals + 32 connector spares), io_census_table.md
+
+RESULT: PASS

@@ -198,7 +198,8 @@ long-reach 1/8 in flat for the bowl and pod walls — if the long-reach tool is 
    │      SOL enable = NOT AQX ; OX/IOD enable = NOT SLV ; WET-EXH waste-full switch per stream (SF-07)
    └─ knife V16
  Latches on the ELC-IOB expansion (discrete logic, power up SET):
-   AQX set by the OX or IOD drain-open reed; reset by conductivity >= 1.2 MOhm cm for 5 s with the AQ drain open
+   AQX set by the OX or IOD drain-open reed; reset by the DI-flow timer (as SLV) AND firmware conductivity
+       >= 1.2 MOhm cm for 5 s with the AQ drain open (ELC-IOB HB5; PM Q1 on PR #70: the EZO-EC is digital)
    SLV set by the SOL drain-open reed; reset by the DI-flow timer (V23 on >= 20 s with the AQ drain open)
  Solvent limits (hardware, PM review Q10):
    S-BX bowl-flow switch (closed = bowl flow >= 24 m3/h) in series with the P-SOL coil, the ACE/IPA pilot coils and the
@@ -213,6 +214,15 @@ long-reach 1/8 in flat for the bowl and pod walls — if the long-reach tool is 
 
 * **Exhaustive check** [E1]: every request sequence up to 3 steps (1.74 million, every drain/dispense/sensor state)
   leaves 0 cases where oxidiser or iodide reaches the solvent line or solvent reaches the oxidiser/iodide lines.
+* **Re-run for the ELC-IOB latch (PM Q1 on PR #70, [MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/)):** the
+  conductivity sensor (EZO-EC) is a digital I²C module, so the "1.2 MΩ·cm comparator" cannot be hardware. ELC-IOB builds
+  AQX reset = hardware DI-flow timer (V23 on with the AQ drain open, 24 s nominal, 21.6–26.4 s) **AND** firmware EC OK;
+  SLV reset = the same timer. [E1a] runs every sequence of depth ≤ 3 from power-up **and** from a rinsed state (the
+  second start reaches OX → rinse → SOL, which E1 from power-up alone could not): 0 failing of 3.49 M. [E1b] removes
+  the EC check entirely: still **0 failing**. **Hardware-only guarantee:** with the firmware absent or wrong, the timer
+  alone keeps the streams apart, because a timer rinse of ≥ 21.6 s exceeds the modelled 19 s to 1.2 MΩ·cm [F1] by
+  ×1.14 (nominal 24 s: ×1.26). [E1c] shows what that rests on: if a timer rinse left residue (F1 wrong), 1152 of 3.49 M
+  sequences would fail; the firmware EC check and the per-run DI inlet check are the second barrier for that case.
 * A dispense needs an open drain, so the bowl never fills; the high-level sensor at floor + 2.5 mm (37 ml) stops
   dispense, 67 ml below the stub [J4].
 * DI inlet check: before every run the cell rinses to the AQ drain with no wafer and reads the DI at the conductivity

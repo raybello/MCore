@@ -321,6 +321,87 @@ for depth in (1, 2, 3):
         seqs += 1
 check("E1 request sequences (depth <= 3, every drain/dispense/sensor combination) that put oxidiser or iodide into the "
       "solvent line or solvent into the oxidiser/iodide lines", f"{bad}", "0", f"of {seqs}", bad == 0)
+
+# E1a/E1b: re-run for the ELC-IOB design (MCORE-50, PR #70, PM decision on Q1, 2026-12-15). The EZO-EC is a digital
+# I2C module, so the "1.2 MOhm cm comparator" cannot be hardware. As built on IOB-X (HB5):
+#   AQX reset = AQ drain open AND DI valve on AND hardware DI-flow timer done (24 s, 21.6-26.4 s) AND firmware EC OK
+#   SLV reset = AQ drain open AND DI valve on AND hardware DI-flow timer done
+# The timer only counts while V23 (DI) is on with the AQ drain open, so dt can be true only on such a step. A timer
+# rinse of >= 21.6 s exceeds the modelled 19 s to 1.2 MOhm cm (F1) by >= 1.14x (nominal 24 s: 1.26x), so it clears
+# the bowl. E1b removes the EC check entirely (firmware wrong or EC always reads OK): the hardware-only guarantee.
+T_DI_NOM, T_DI_MIN, T_RINSE = 24.0, 21.6, 19.0      # ELC-IOB calc H; this file F1
+
+
+def step_iob(state, req_drain, req_disp, ec_ok, dt, ec_used=True, timer_cleans=True):
+    aqx, slv, bowl = state
+    d = req_drain
+    if d == "SOL" and aqx:
+        d = None
+    if d in ("OX", "IOD") and slv:
+        d = None
+    disp = None
+    if req_disp:
+        need = STREAM_OF[req_disp]
+        if need is None and d is not None:
+            disp = req_disp
+        elif need is not None and d == need:
+            disp = req_disp
+    timer = dt and d == "AQ" and disp == "DI"          # hardware timer counts only with V23 on and the AQ drain open
+    events = []
+    if disp:
+        bowl = bowl | {STREAM_OF[disp] or "AQ"}
+    if d:
+        events.append((d, frozenset(bowl)))
+    if d == "AQ" and disp == "DI" and ((timer and timer_cleans) or bowl <= {"AQ"}):
+        bowl = set()
+    if d in ("OX", "IOD"):
+        aqx = True
+    if d == "SOL":
+        slv = True
+    if timer and (ec_ok or not ec_used):
+        aqx = False
+    if timer:
+        slv = False
+    return (aqx, slv, bowl), events
+
+
+def run_iob(init=(True, True, frozenset()), **kw):
+    bad_, n_ = 0, 0
+    for depth in (1, 2, 3):
+        for seq in itertools.product(OPS, repeat=depth):
+            st = (init[0], init[1], set(init[2]))
+            for (dr, ds, cc, dt) in seq:
+                st, ev = step_iob(st, dr, ds, cc, dt, **kw)
+                for line, content in ev:
+                    if line == "SOL" and ({"OX", "IOD"} & content):
+                        bad_ += 1
+                    if line in ("OX", "IOD") and "SOL" in content:
+                        bad_ += 1
+            n_ += 1
+    return bad_, n_
+
+
+# Two start states: power-up (both latches SET, the E1 start) and "after a completed rinse" (both latches reset, bowl
+# empty). From power-up a depth-3 sequence spends one step on the reset rinse, so OX -> rinse -> SOL (4 steps) is
+# only reached from the second start state; E1 alone did not exercise it.
+CLEAN = (False, False, frozenset())
+res = {}
+for key, kw in (("a", dict(ec_used=True)), ("b", dict(ec_used=False)), ("c", dict(ec_used=False, timer_cleans=False))):
+    b1, n1 = run_iob(**kw)
+    b2, n2 = run_iob(init=CLEAN, **kw)
+    res[key] = (b1 + b2, n1 + n2)
+bad_a, n_a = res["a"]
+bad_b, n_b = res["b"]
+bad_c, n_c = res["c"]
+check("E1a same check from power-up and from a rinsed state, AQX reset = hardware DI-flow timer AND firmware EC OK "
+      "(ELC-IOB HB5, PM Q1 on PR #70)", f"{bad_a}", "0", f"of {n_a}", bad_a == 0)
+check("E1b as E1a with the EC check removed (hardware only: timer reset of AQX and SLV)", f"{bad_b}", "0",
+      f"of {n_b}", bad_b == 0,
+      f"rests on F1: timer >= {T_DI_MIN:.1f} s (nominal {T_DI_NOM:.0f} s) vs {T_RINSE:.0f} s modelled rinse to 1.2 MOhm cm: "
+      f"x{T_DI_MIN / T_RINSE:.2f} (nominal x{T_DI_NOM / T_RINSE:.2f})")
+row("E1c sensitivity: hardware only AND a timer rinse that leaves residue (F1 wrong)", f"{bad_c}", f"of {n_c}",
+    "failing sequences if the rinse were too short: the hardware-only guarantee rests on the F1 rinse time; the firmware "
+    "EC check (E1a) and the per-run DI inlet check are the second barrier for that case")
 row("E2 one drain at a time", "decoder", "", "2-to-4 decoder (74HC139 class) drives the 4 drain pilot coils: two coils "
     "cannot be on together; a stuck coil (FMEA) is caught by the drain valve position switches")
 row("E3 a dispense without any open drain", "impossible", "", "DI pilot air via the OR of the drain pilot lines; "
