@@ -43,7 +43,14 @@ Plane: [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/). Placed b
 
 HS code declared: 8537109090 (order 4000640785).
 
-**Combined grand total: USD $1,299.97 / CAD $1,927.66** (order 4000640767: CAD $1,786.97 at 1.481 implied; order 4000640785: CAD $140.69 at 1.505 implied; rates include payment conversion spread). Both orders placed 2026-12-15; DAP — Canadian customs duties, GST/HST and any broker fee are payable by the owner on delivery. See import-cost ESTIMATE in `../master-bom.csv` line LL-IMP-001: GST/HST ≈ CAD $210 (13% on ~$1,612 goods value for duty), duty likely 0% MFN (HS 8537.10 confirmed; arm HS UNVERIFIED), DHL brokerage ≈ CAD $160–300; estimated landed cost CAD $2,140–2,190.
+**Combined grand total: USD $1,299.97 / CAD $1,927.66** (order 4000640767: CAD $1,786.97 at 1.481 implied; order 4000640785: CAD $140.69 at 1.505 implied; rates include payment conversion spread). Both orders placed 2026-12-15; DAP — Canadian customs duties, GST/HST and any broker fee are payable by the owner on delivery.
+
+Import cost ESTIMATE (see `../master-bom.csv` LL-IMP-001):
+- HST 13% on ~CAD $1,612 goods value for duty: ≈ CAD $210
+- Duty: HS 8537.10.90 (order 4000640785) = 0% MFN confirmed (CBSA 2026 Customs Tariff ch. 85). Order 4000640767 (arm kit) HS UNVERIFIED — likely HS 8479.50.90 (industrial robots, NES; GRI 2(a) for unassembled articles), MFN 0% (CBSA 2026 ch. 84); confirm on receipt.
+- DHL brokerage: DHL Express Canada published rate (effective 2027-01-01): $16.50 clearance + $18.50 duty tax (non-account) or $12.50 (account holder) per shipment; 2 shipments = **CAD $58–70 ESTIMATE** (source: https://mydhl.express.dhl/ca/en/ship/customs-services.html)
+- **Total import cost ESTIMATE: CAD $268–280**
+- **Landed cost ESTIMATE: CAD $2,196–$2,208** ($1,927.66 + $210 HST + $58–70 brokerage)
 
 ## Differences from the draft
 

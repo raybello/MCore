@@ -286,6 +286,42 @@ Fr = F_shaft * 1.0
 L10 = (P.BRG["C_kN"] * 1e3 / Fr) ** 3 * 1e6
 row("E5 bearing L10 at the belt load", f"{L10 / (6000 * 60):.2e}", "h at 6000 rpm",
     f"C {P.BRG['C_kN']} kN (SKF 61800-2Z, UNVERIFIED); limiting speed 34 000 r/min (UNVERIFIED) vs 6000")
+# bearing retention and preload (open seats, PR #71 / ORD-018, owner decision 2026-12-15): cross-located pair, inner
+# rings clamped by the spacer sleeves between the shaft flange and the pulley (cts_params SLEEVE_*, PRELOAD_N)
+C0 = P.BRG["C0_kN"] * 1e3
+m_rot = (cad["parts"]["J01 spindle shaft"]["mass_g"] + cad["parts"]["M05 vacuum chuck"]["mass_g"] + P.WAFER_MASS_G) / 1e3
+F_arm = 40.0        # ARM-INT collision threshold at the TCP (ARM-WEE design 6 'Snag'): the largest push or pull the fork
+                    # can put on the chuck at a hand-off (place: down; a wafer held by residual vacuum at pick: up)
+F_down = m_rot * 9.81 + F_arm + P.PRELOAD_N
+F_up = F_arm + P.PRELOAD_N - m_rot * 9.81
+RES.append(check("E5a axial load into the upper bearing -> shoulder z 97 (rotor weight + arm 40 N + preload)",
+                 f"{F_down:.1f}", f"0.5 C0 = {0.5 * C0:.0f} N (deep-groove static axial limit, SKF rule)", "N",
+                 F_down <= 0.5 * C0, f"s0 = {C0 / F_down:.0f}"))
+RES.append(check("E5b axial load into the lower bearing -> shoulder z 49 (arm pull 40 N + preload - weight)",
+                 f"{F_up:.1f}", f"0.5 C0 = {0.5 * C0:.0f} N", "N", F_up <= 0.5 * C0, f"s0 = {C0 / F_up:.0f}"))
+F_hold = 1710.0     # #8 (~M4) cup-point set screw axial holding power on a steel shaft: 385 lbf (Unbrako holding-power
+                    # table, UNVERIFIED); two screws on the pulley, one counted
+RES.append(check("E5c pulley set-screw holding vs the up load through the lower sleeve", f"{F_up:.1f}",
+                 f"{F_hold:.0f} N (one M4 cup-point set screw)", "N", F_hold / F_up >= 5, f"SF {F_hold / F_up:.0f}"))
+a_sh = math.pi / 4 * (P.BRG["D"] ** 2 - 16.8 ** 2)   # outer-ring face on the shoulder: r 8.4 ... 9.5 (D2 ~16.8,
+                                                      # SKF 61800, UNVERIFIED); shoulder bore Ø12.5 is inside it
+RES.append(check("E5d outer-ring contact pressure on a housing shoulder (worst axial load)",
+                 f"{max(F_down, F_up) / a_sh:.2f}", "276 MPa 6061-T6 yield (ASM)", "MPa",
+                 276 / (max(F_down, F_up) / a_sh) >= 10, f"contact area {a_sh:.0f} mm2"))
+T_clamp = 0.15 * P.PRELOAD_N * (P.SLEEVE_OD + P.SHAFT_D) / 4 / 1e3
+RES.append(check("E5e inner-ring creep: friction torque of the preload on a sleeve face vs bearing drag",
+                 f"{T_clamp * 1e3:.1f}", f"{T_brg / 2 * 1e3:.1f} N mm per bearing (B8)", "N mm",
+                 T_clamp >= 2 * T_brg / 2, "mu 0.15 steel on steel (ASSUMPTION); the g6 seats are a clearance fit, "
+                 "so the clamp, not the fit, stops the inner rings turning on the shaft"))
+d_th = (P.BRG_Z[1] - (P.BRG_Z[0] + P.BRG["B"])) * (23.6e-6 - 16.0e-6) * 30.0 * 1e3
+row("E5f preload change for +30 K (6061 housing 23.6, 316 shaft 16.0 um/m/K over the 48 mm shoulder span)",
+    f"{d_th:.1f}", "um", "the housing grows more: the clamp relaxes by this much; light preload may go to zero, "
+    "location in both directions stays (each bearing still bears on its shoulder under its load direction)")
+P_eq = F_shaft if P.PRELOAD_N / F_shaft <= 0.19 else 0.56 * F_shaft + 2.3 * P.PRELOAD_N
+L10p = (P.BRG["C_kN"] * 1e3 / P_eq) ** 3 * 1e6
+RES.append(check("E5g bearing L10 with the preload (P = X Fr + Y Fa, SKF deep-groove factors)",
+                 f"{L10p / (6000 * 60):.2e}", ">= 2e4 h (design life ASSUMPTION)", "h at 6000 rpm",
+                 L10p / (6000 * 60) >= 2e4, f"Fa/Fr = {P.PRELOAD_N / F_shaft:.2f}"))
 # imbalance: the off-centre wafer at full speed into the station and the deck
 F_imb = P.WAFER_MASS_G / 1e3 * P.PLACE_ERR / 1e3 * w6000 ** 2
 row("E6 rotating imbalance force (0.78 mm off centre, 6000 rpm, 100 Hz)", f"{F_imb:.2f}", "N",

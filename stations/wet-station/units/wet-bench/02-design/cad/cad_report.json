@@ -13,8 +13,8 @@
    "ymax": 36.32,
    "zmin": 62.0,
    "zmax": 68.0,
-   "volume_mm3": 44306.4,
-   "mass_g": 119.6
+   "volume_mm3": 43943.5,
+   "mass_g": 118.6
   },
   "R-M03 bearing housing (CTS-SPN, reused)": {
    "material": "6061",
@@ -29,8 +29,8 @@
    "ymax": 30.0,
    "zmin": 68.0,
    "zmax": 128.0,
-   "volume_mm3": 74281.0,
-   "mass_g": 200.6
+   "volume_mm3": 73762.6,
+   "mass_g": 199.2
   },
   "R-M04 vacuum seal block (CTS-SPN, reused)": {
    "material": "6061",
@@ -45,8 +45,8 @@
    "ymax": 22.55,
    "zmin": 32.0,
    "zmax": 44.0,
-   "volume_mm3": 8646.4,
-   "mass_g": 23.3
+   "volume_mm3": 7988.8,
+   "mass_g": 21.6
   },
   "R-M09 tach index disc (CTS-SPN, reused)": {
    "material": "6061",
@@ -174,6 +174,102 @@
    "zmin": 122.0,
    "zmax": 127.0,
    "volume_mm3": 1024.9,
+   "mass_g": null
+  },
+  "C25 spacer sleeve upper \u00d812/10 x 7 (as CTS-C21, COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    12.0,
+    12.0,
+    7.0
+   ],
+   "xmin": -6.0,
+   "xmax": 6.0,
+   "ymin": -6.0,
+   "ymax": 6.0,
+   "zmin": 127.0,
+   "zmax": 134.0,
+   "volume_mm3": 241.9,
+   "mass_g": null
+  },
+  "C25 spacer sleeve lower \u00d812/10 x 10 (as CTS-C21, COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    12.0,
+    12.0,
+    10.0
+   ],
+   "xmin": -6.0,
+   "xmax": 6.0,
+   "ymin": -6.0,
+   "ymax": 6.0,
+   "zmin": 59.0,
+   "zmax": 69.0,
+   "volume_mm3": 345.6,
+   "mass_g": null
+  },
+  "C26 housing screw M3x10 1 (as CTS-C11, COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    5.5,
+    5.5,
+    13.0
+   ],
+   "xmin": -0.66,
+   "xmax": 4.84,
+   "ymin": 22.16,
+   "ymax": 27.66,
+   "zmin": 63.0,
+   "zmax": 76.0,
+   "volume_mm3": 131.2,
+   "mass_g": null
+  },
+  "C26 housing screw M3x10 2 (as CTS-C11, COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    5.5,
+    5.5,
+    13.0
+   ],
+   "xmin": -27.66,
+   "xmax": -22.16,
+   "ymin": -0.66,
+   "ymax": 4.84,
+   "zmin": 63.0,
+   "zmax": 76.0,
+   "volume_mm3": 131.2,
+   "mass_g": null
+  },
+  "C26 housing screw M3x10 3 (as CTS-C11, COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    5.5,
+    5.5,
+    13.0
+   ],
+   "xmin": -4.84,
+   "xmax": 0.66,
+   "ymin": -27.66,
+   "ymax": -22.16,
+   "zmin": 63.0,
+   "zmax": 76.0,
+   "volume_mm3": 131.2,
+   "mass_g": null
+  },
+  "C26 housing screw M3x10 4 (as CTS-C11, COTS, simplified)": {
+   "material": null,
+   "bbox": [
+    5.5,
+    5.5,
+    13.0
+   ],
+   "xmin": 22.16,
+   "xmax": 27.66,
+   "ymin": -4.84,
+   "ymax": 0.66,
+   "zmin": 63.0,
+   "zmax": 76.0,
+   "volume_mm3": 131.2,
    "mass_g": null
   },
   "C14 slotted optical sensor (COTS, simplified)": {
@@ -739,11 +835,6 @@
  },
  "assembly": {
   "joints_and_inherited_cts_fits": [
-   [
-    "R-M04 vacuum seal block (CTS-SPN, reused)",
-    "R-J01 spindle shaft (CTS-SPN, reused)",
-    53.3
-   ],
    [
     "R-M04 vacuum seal block (CTS-SPN, reused)",
     "R-S02 belt guard (CTS-SPN, reused)",
