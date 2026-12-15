@@ -5,7 +5,7 @@ Plane: [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) (FRM-ST
 | Field | Value |
 |---|---|
 | Design commit | round 0: 454c475; round 1: e3dbf0f; round 2: dca579d; round 3: this branch head (see the PR) |
-| Reviewers | Project Manager (round 1, 2026-12-15); owner sign-off of `GATE.md` still open |
+| Reviewers | Project Manager under owner delegation (rounds 1-4, 2026-12-15); signed at 3689471 |
 | Date | 2026-12-15 |
 
 ## Project Manager decisions, round 1 (2026-12-15)
@@ -57,3 +57,14 @@ The PM noted the guide pictures are of the quality asked for and the calcs are w
 |---|---|---|---|---|
 | 8 | Route the exhaust through the stand (O4, P1). | H | 4 in over the wing (so the wet door clears the PP-HT stub by **15 mm** at every angle) and through a Ø114 cutout in the top at (135, 495); the increaser hangs right under the top, so the top cutout stays at 4 in (P1 asked for the increaser at the spigot; under the top keeps the door clearance and a smaller top hole, at 3 Pa of extra loss, included). 5 in low elbow with the drain screw, 5 in run between the shelf and the top behind the ballast, rising 1 % to a Ø140 hole in the right panel C. Under the shelf was checked and rejected (the 5 in run needs 160 mm, the bay has 140). Clearances: drawers 12 mm, ballast 11 mm, back cleat 32 mm, side aprons J 15 / 39 mm (calc S13, solid intersection in the CAD). **Fan:** worst case 120.8 Pa of suction at the cell flange vs the WET-EXH need of 95 Pa: **25.8 Pa** above it (≥ 15); fan at full speed moves 159 m³/h with the dirty filter. **Stand:** right wall C with the hole 95.6 % of the plain wall stiffness, lowest mode **23.4 Hz** (was 23.6), shear factor 61; ballast turned and moved to the front (front lip R, back cleat P laid flat): smallest foot reaction **33.5 kg** (was 30.1), tipping **3.12** (2.90), build-up **2.01** (2.13), stand **103.5 kg** (100.4). Cost **1074.83 CAD + HST = 1214.56 CAD** (953.81 / 1077.81), the owner part 177.34 CAD separately. Guide step 13 (cutout drawing, exploded, done and route renders) and MCORE-237 updated. | round 3 |
 | 9 | PM review of round 3 (0599a81): the duct carries solvent vapour, so the joints need a listed sealant; the unlisted in-store tape is dropped. | M | Every joint gets 3 #8 screws plus UL 181A-P / 181B-FX listed foil tape (3M 3340, Uline Canada S-24297, 64.00 CAD, ships to Ottawa) or UL 181 listed duct mastic (guide step 13, shopping S33, MCORE-237). The online backdraft damper (Vortex 5 in, homedepot.ca 1001690360) and the window terminal (5 in wall hood in a plywood window insert panel) are listed as the owner part. Cost **1127.87 CAD + HST = 1274.49 CAD**; owner part 176.34 CAD. The increaser under the top was accepted as built. | round 3 |
+
+## PM sign-off (2026-12-15, head 3689471)
+
+Checked by the reviewer: the calcs summary (feet >= 33.5 kg in every LC2 corner case, lowest mode 23.4 Hz on sourced
+stiffnesses, tipping 3.12 and build-up 2.01, strength factors >= 2), the owner decisions (1400 x 840 space, back flush,
+5.5 mm front overhang, exhaust down and out to the right with the wet door at full swing), the exhaust run (5 in,
+worst-case fan margin 25.8 Pa against the >= 15 Pa set by the PM; UL 181 sealing), and the guide pictures (step 5,
+part G, the stand with the cell, the top-view allowances, step 13). Parts are bought by the owner through MCORE-237.
+Q9 (cabinet branch hose) is routed to MCORE-241; the 5 in vs 4 in note to MCORE-242.
+
+**03-review passed** by the Project Manager under owner delegation (`approved_by: raybello`, as PRs #54, #66, #74, #75).

@@ -3,7 +3,7 @@ name: Cell stand (owner-built mobile wood bench on levelling casters)
 plane: MCORE-236
 kind: hardware
 gate: M3
-stage: review
+stage: build
 owner: agent:claude-frm-std
 depends_on:
 - PGM-REQ
