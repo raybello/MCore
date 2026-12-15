@@ -10,16 +10,17 @@ CAD: `cad/stand_cad.py` (all numbers in `cad/stand_params.py`) → `cad/export/F
 
 ![The stand](img/stand_iso.png)
 
-**Cost: bought parts 1074.83 CAD before tax, 1214.56 CAD with 13 % HST (748 USD).** What drives it: plywood 23 %,
-bolts / lags / screws / angles 19 %, steel levelling feet 15 %, finish 13 %, exhaust duct (stand part) 11 %, casters 7 %,
-lumber 6 % (`shopping_list.md`). The owner part of the exhaust run (stand to window, 5 in) is listed separately:
-177.34 CAD before tax, not in the stand cost.
-The stand is site equipment (the bench of `gtm/docs/site-requirements.md` §1): BOM $748 vs allocation $0 for the
+**Cost: bought parts 1127.87 CAD before tax, 1274.49 CAD with 13 % HST (785 USD).** What drives it: plywood 22 %,
+bolts / lags / screws / angles 18 %, exhaust duct (stand part, incl. the UL 181 listed tape) 15 %, steel levelling feet
+14 %, finish 12 %, casters 6 %, lumber 6 % (`shopping_list.md`). The owner part of the exhaust run (stand to window, 5 in) is listed separately:
+176.34 CAD before tax, not in the stand cost.
+The stand is site equipment (the bench of `gtm/docs/site-requirements.md` §1): BOM $785 vs allocation $0 for the
 shipped cell (cost-allocations.md, FRM-STD row); it is costed in "Program equipment" with the note "buyer supplies
 (site equipment)". Price basis of the big lines: 4 sheets of plywood 61.48 CAD and 7 + 4 SPF boards (Home Depot South
 Keys, LISTING 2026-12-15), VEVOR casters 71.99 CAD (vevor.ca LISTING), 4 Ganter GN 343.2-60-M16 steel feet 35 CAD each
 (ESTIMATE, Elesa Canada, bought through MCORE-237), 2 x polyurethane 36.62 CAD, 20 carriage bolts 2.34 CAD, 4 to 5 in
-galvanized increaser 21.44 CAD and 5 in pipe 16.96 CAD (Home Depot South Keys, LISTING 2026-12-15).
+galvanized increaser 21.44 CAD and 5 in pipe 16.96 CAD (Home Depot South Keys, LISTING 2026-12-15), 3M 3340 UL 181A-P/B-FX
+foil tape 64.00 CAD (uline.ca LISTING 2026-12-15).
 
 **Design review round 1 (Project Manager, PR #76):** the parked stand stands on 4 steel levelling feet at the sill ends
 (no rubber in the load path; casters only roll), with ballast on the shelf so every foot keeps ≥ 20 kg under every
@@ -100,7 +101,7 @@ height is kept.
   come in 30 kg.
 * **Exhaust duct (owner Q8, calc S13):** 4 in galvanized over the wing and through a Ø114 cutout in the top; 5 in from
   an increaser under the top, low elbow with a drain screw, run rising 1 % to the Ø140 hole in the right panel C; 2 strap
-  hangers from the top; joints screwed and foil-taped; bonded to the cell PE (ICD-07: metal bonded to PE, no PVC).
+  hangers from the top; every joint 3 screws plus UL 181A-P/B-FX listed foil tape (3M 3340) or UL 181 mastic, because the duct carries solvent vapour; bonded to the cell PE (ICD-07: metal bonded to PE, no PVC).
 * **Lower rails (L)** front and back, on the sills, bolted to the legs; **shelf E** (3/4 ply, notched around the legs)
   rests on the rails.
 * **Shear walls:** side panels C and back panel D, 3/4 in plywood, glued and screwed to the side aprons and sills,
@@ -204,7 +205,7 @@ Wood 86.1 kg + hardware, casters, steel feet and the exhaust duct 17.4 kg = **10
 separate and comes out before a move. **Met (A).**
 
 ### FRM-STD-R14 · Cost
-1074.83 CAD + HST = 1214.56 CAD (`shopping_list.md`; 121 CAD of it is the exhaust duct inside the stand); costed in `00-program/bom/cost-allocations.md` as program
+1127.87 CAD + HST = 1274.49 CAD (`shopping_list.md`; 174 CAD of it is the exhaust duct inside the stand); costed in `00-program/bom/cost-allocations.md` as program
 equipment, buyer-supplied site equipment, $0 in the shipped-cell allocation. **Met (A).**
 
 ## Interfaces (ICD references)

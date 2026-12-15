@@ -104,7 +104,7 @@
 | FRM-STD | FRM-STD-S30 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 14.92 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S31 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 7.64 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S32 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 11.80 | buyer supplies (site equipment) |
-| FRM-STD | FRM-STD-S33 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 7.62 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S33 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 44.53 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S34 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 3.12 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S35 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 7.80 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S36 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 4.77 | buyer supplies (site equipment) |
@@ -144,7 +144,7 @@
 | PGM-BOM | RIG-C01 | PRS bench test rig: Rubber levelling feet M6 stud (4) for the rig base | 20.00 | MCore program only |
 | master BOM | LL-22 | EA rev A enable adapter for the Rev A boards (M1 prototype) | 20.00 | MCore program only |
 | master BOM | LL-02 | 2 spare PBC stages beyond one cell | 700.82 | MCore program only |
-| | | **Total program equipment** | **3,327.68** | |
+| | | **Total program equipment** | **3,364.59** | |
 
 ## Allocations for unpriced lines of designed units
 
@@ -220,7 +220,7 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 | Committed (approved/ordered long-lead lines in unit BOMs) | 3,966 |
 | Not committed | 16,831 |
 | Pro-rata cut needed on the uncommitted cost | 52% |
-| Program equipment (not per cell) | 3,328 |
+| Program equipment (not per cell) | 3,365 |
 
 Designed units alone: $18,999 = $6,999 over the target before any not-designed unit.
 

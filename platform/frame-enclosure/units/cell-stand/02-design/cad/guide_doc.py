@@ -109,8 +109,10 @@ table(["Ref", "Item", "Store", "SKU", "Unit $", "Qty", "Ext $", "For"], rows)
 SITE_TOT = sum(l[4] * l[5] for l in SH.SITE if l[0] != "W1a")
 p("**Owner part: the site exhaust run from the stand's right panel to the window** (not in the stand cost; PM decision "
   "2026-12-15). It is specified here so it can be bought in the same trip: **5 in rigid galvanized** (or semi-rigid "
-  "aluminium, W1a), every joint screwed and foil-taped, **at most 2 elbows and 3 m**, a **backdraft damper** and a "
-  "**window terminal**, rising toward the window. The WET-EXH fan sits in this run.")
+  "aluminium, W1a), every joint with 3 screws plus UL 181 listed tape (S33) or mastic, **at most 2 elbows and 3 m**, an "
+  "online **backdraft damper** (W3) and a "
+  "**window terminal** (W4: a 5 in wall hood with damper, mounted in a plywood window insert panel), rising toward "
+  "the window. The WET-EXH fan sits in this run.")
 srows = [[ref, f"[{item}]({link})", store, sku, f"{u:.2f}", str(q), f"{u * q:.2f}", use]
          for ref, item, store, sku, u, q, basis, link, use, stock in SH.SITE]
 srows.append(["", "**Owner part, before tax** (W1-W6, rigid)", "", "", "", "", f"**{SITE_TOT:.2f}**",
@@ -266,10 +268,12 @@ ol([f"**Top cutout:** mark the centre {P.DUCT_X_V:.0f} mm from the left edge and
     f"**Over the wing:** elbow 2 on the drop, turned to the back; a short 4 in piece; elbow 1 turned toward the cell. "
     f"Push the plain end of elbow 1 30 mm into the Ø110 PP-HT stub ({P.STUB_L:.0f} mm, cut from the WET-EXH pipe) that "
     "sits in the cell's socket. Adjust the elbows' swivel joints so every horizontal piece falls toward the drop.",
-    "**Seal and screw:** every joint gets 3 #8 x 1/2\" self-drilling screws and a full wrap of foil tape (the joint at "
-    "the PP-HT stub: tape only, two wraps). The duct runs under suction, so a leak pulls room air in, never vapour out; "
-    "still, seal every joint.",
-    f"**Drain point:** drive one #8 screw with a turn of foil tape into the bottom of the run {P.DRAIN_X - P.DUCT_X_V:.0f} "
+    "**Seal and screw:** this duct carries solvent vapour, so every joint gets **3 #8 x 1/2\" self-drilling screws plus "
+    "a listed sealant**: a full wrap of UL 181A-P / 181B-FX aluminium foil tape (3M 3340, S33), or UL 181 listed duct "
+    "mastic brushed over the joint. Never unlisted foil tape or cloth duct tape. At the PP-HT stub the 3 screws go "
+    "through the stub into the elbow's collar, then two wraps of the listed tape. Clean the metal (dry, no oil) before "
+    "taping and rub the tape down hard.",
+    f"**Drain point:** drive one #8 screw with a turn of the listed tape into the bottom of the run {P.DRAIN_X - P.DUCT_X_V:.0f} "
     "mm right of the drop (the low point). At the monthly check, back it out over a cup; condensate drains here.",
     "**Bond to earth (ICD-07):** green 10 AWG wire with ring terminals from a #8 screw on the run (near the exit) to the "
     "cell's PE stud. Metal duct parts are bonded to PE; no PVC or ABS anywhere in the exhaust path.",
@@ -277,7 +281,8 @@ ol([f"**Top cutout:** mark the centre {P.DUCT_X_V:.0f} mm from the left edge and
     f"past the drop; the aqueous tray sits on the wing in front of the drop (x 24-274, y 60-410 from the left / front "
     "edges); the ballast is in."])
 note(f"**Owner part (the site run).** From the stand's right panel to the window: **5 in rigid galvanized** (or "
-     "semi-rigid aluminium), sealed joints, **at most 2 elbows and 3 m**, a **backdraft damper** (flap hinge on top) "
+     "semi-rigid aluminium), every joint with 3 screws plus UL 181 listed tape or mastic, **at most 2 elbows and 3 m**, "
+     "a **backdraft damper** ([Vortex 5 in, online](https://www.homedepot.ca/product/1001690360), flap hinge on top) "
      "and a **window terminal** (wall hood through a window insert panel), rising toward the window so condensate "
      "runs back to the stand's drain point; the WET-EXH fan sits in this run (4 in, with a 5 -> 4 in reducer each "
      f"side). Worst case (dirty filter, fan at full speed, 2 elbows, 3 m, damper, terminal) the fan leaves "

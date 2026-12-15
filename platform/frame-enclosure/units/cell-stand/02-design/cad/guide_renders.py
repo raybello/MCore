@@ -434,7 +434,7 @@ def duct_pictures(cell_step: Path | None):
               "4  Hang it on 2 strap hangers from the top underside, rising toward the right (1 % = 13 mm).",
               "5  From the top: the 4 -> 5 in increaser on the run's low elbow, then the 4 in drop through the top, "
               "elbow 2 (turned to the back), the short top run and elbow 1 into the PP-HT stub in the cell socket.",
-              "Every joint: 3 #8 screws, foil tape all round. The drain screw sits at the bottom of the run right after "
+              "Every joint: 3 #8 screws + UL 181 listed foil tape (or UL 181 mastic) all round. The drain screw sits at the bottom of the run right after "
               "the low elbow. Bond the duct to the cell PE with the green wire."]
     picture("step13_exploded.png", "13 · Exhaust duct: cut the holes, fit the duct", solid, duct, ex, ISO, legend,
             labels=False, subtitle="top, right panel and ballast drawn see-through; arrows: where each piece goes",

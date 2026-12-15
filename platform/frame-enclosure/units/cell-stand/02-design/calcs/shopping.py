@@ -96,9 +96,11 @@ LINES = [
      HD.format("1000402742"), "low elbow 3 (drain point)", "South Keys 35"),
     ("S32", "Imperial 5 in x 60 in galvanized round pipe, 30 ga", "Home Depot", "1000107376", 16.96, 1, "LISTING",
      HD.format("1000107376"), "5 in run to panel C (1.14 m used)", "South Keys 37"),
-    ("S33", "Nashua 322 multi-purpose HVAC foil tape, 1.89 in x 30 ft", "Home Depot", "1000179072", 5.48, 2, "LISTING",
-     HD.format("1000179072"), "seal every duct joint and the drain screw (not UL 181 listed: the UL 181 Nashua 324A "
-     "1001205777 is out of stock in Ottawa; joints are under suction)", "South Keys 11"),
+    ("S33", "3M 3340 aluminium foil tape, 2-1/2 in x 50 yd, UL 181A-P and UL 181B-FX listed, -40 to 150 °C, resists "
+            "chemicals (Uline S-24297)", "Uline Canada (online, ships to Ottawa from Milton ON)", "S-24297", 64.00, 1,
+     "LISTING", "https://www.uline.ca/Product/Detail/S-24297/3M-Foil-Tape/3M-3340-Aluminum-Foil-Tape-2-1-2-x-50-yds",
+     "listed sealant on every duct joint and the drain screw (the duct carries solvent vapour, PM 2026-12-15); one "
+     "roll (46 m) also covers the owner part", "in stock, 64.00 CAD per roll (uline.ca 2026-12-15)"),
     ("S34", "Paulin #8 x 1/2 in Drill-X hex washer self-drilling screws, zinc, 16 pcs", "Home Depot", "1000116648", 4.48,
      1, "LISTING", HD.format("1000116648"), "3 per duct joint (≈ 12) + drain screw", "South Keys 9"),
     ("S35", "Dahl All Round galvanized strapping, 24 ga, 3/4 in x 25 ft", "Home Depot", "1000115952", 11.21, 1, "LISTING",
@@ -121,14 +123,16 @@ SITE = [
     ("W3", "Vortex Powerfan 5 in backdraft damper, galvanized, in-line", "Home Depot (online)", "1001690360", 37.00, 1,
      "LISTING", HD.format("1001690360"), "backdraft damper, flap hinge on top, arrow toward the window",
      "online only; not in Ottawa stores 2026-12-15"),
-    ("W4", "Everbilt 5 in premium wall exhaust hood with screen and damper, painted galvanized", "Home Depot",
+    ("W4", "Window terminal: Everbilt 5 in premium wall exhaust hood with screen and damper, painted galvanized, "
+           "mounted in a plywood window insert panel", "Home Depot",
      "1001801625", 42.42, 1, "LISTING", HD.format("1001801625"),
      "window terminal, mounted through a window insert panel (plywood offcut of sheet 3, cut to the sash opening, "
      "sealed with foam tape)", "South Keys 10"),
     ("W5", "Imperial 5 in to 4 in reducer/increaser, 30 ga", "Home Depot", "1000107400", 21.44, 2, "LISTING",
      HD.format("1000107400"), "into and out of the 4 in WET-EXH fan (skip with a 5 in fan)", "South Keys 17"),
-    ("W6", "Nashua 322 foil tape and #8 self-drilling screws", "Home Depot", "1000179072", 5.48, 1, "LISTING",
-     HD.format("1000179072"), "seal and screw every joint (3 screws per joint)", "South Keys 11"),
+    ("W6", "Paulin #8 x 1/2 in Drill-X hex washer self-drilling screws, zinc, 16 pcs (+ the UL 181 tape roll S33)",
+     "Home Depot", "1000116648", 4.48, 1, "LISTING", HD.format("1000116648"),
+     "3 screws + UL 181 tape on every joint", "South Keys 9"),
 ]
 
 
@@ -167,6 +171,8 @@ def main():
                f"HST 13 % {hst:.2f}; **{total + hst:.2f} CAD with tax**. Tools the owner already has are not counted.",
            "* **What drives the cost:** " + ", ".join(f"{k} {v:.0f} CAD ({v / total * 100:.0f} %)" for k, v in
                                                           sorted(groups().items(), key=lambda kv: -kv[1])) + ".",
+           "* Duct sealant: only the UL 181 listed tape S33 (Uline Canada, online, 1-2 days to Ottawa) or a UL 181 "
+           "listed duct mastic; no unlisted foil tape, because the duct carries solvent vapour.",
            "* One trip to Home Depot South Keys covers S01-S16 and S19-S22; S17 is ordered online from vevor.ca "
            "(order first: it is the longest lead, typically 3-7 days); S18 online or at Lee Valley.",
            "* **Exhaust duct (owner Q8):** S28-S37 are the stand part (4 in over the wing, 5 in from under the top to the "
