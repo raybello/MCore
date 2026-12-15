@@ -3,7 +3,7 @@ name: Wafer prealigner
 plane: MCORE-37
 kind: hardware
 gate: M3
-stage: review
+stage: build
 owner: agent:claude-wio
 depends_on:
 - ARM-WEE

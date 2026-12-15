@@ -1,9 +1,9 @@
 ---
 gate: 03-review
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed        # open | passed
+approved_by: raybello  # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
+date: 2026-12-14      # YYYY-MM-DD
+evidence: [https://github.com/raybello/MCore/pull/66, stations/wafer-io-station/units/prealigner/03-review/review.md, https://plane.raybello.com/voltpak/browse/MCORE-37/]          # repo paths or URLs proving each exit criterion
 ---
 # Gate 03-review · WIO-PAL
 
