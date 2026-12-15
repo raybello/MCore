@@ -32,8 +32,11 @@ POCKET_D = 1.125 * IN                   # 1-1/8 in Forstner: 28.6 mm, 1.8 mm rad
 POCKET_DEPTH = 3.0                      # the cell feet are raised 3 mm at levelling to keep the FRM-ENC skirt gap
 
 # ---------------------------------------------------------------- overall
-W = 1372.0                  # top width (X), 54 in
-D = 940.0                   # top depth (Y), 37 in
+# Owner direction 2026-12-15 (FRM-STD-R01): the stand fits the owner's floor space 1400 (X) x 840 (Y); the 840 mm
+# back is a hard wall. Everything of the stand stays inside it in plan (top, feet, blocks, caster swivel, ballast).
+W = 1400.0                  # top width (X), 55-1/8 in
+D = 840.0                   # top depth (Y), 33-1/16 in
+CELL_ENV = (0.5, 996.0, 0.5, 846.0)      # cell plan bounding box in its bench frame (FRM-ENC-R07, ICD-10 §10.1)
 CASTER_H = 102.0            # Footmaster GD-80F overall height on the wheel (Tente catalogue 2024, GD F table)
 SILL_T = 2 * T              # two 2x6 laid flat, glued
 Z_SILL0 = CASTER_H
@@ -48,22 +51,28 @@ Z_SHELF0, Z_SHELF1 = Z_RAIL1, Z_RAIL1 + TP        # shelf on the rails
 Z_PANEL0, Z_PANEL1 = Z_SILL0, Z_TOP0              # shear panels cover sill .. apron
 
 # ---------------------------------------------------------------- cell position on the stand
-OY = 53.5                   # so the front feet line is the joint between the two front apron plies (see FRONT)
-OX = 340.0                  # left wing 340 mm for the WET aqueous tray and cabinet drawers; right margin 31.6
-FEET = [(OX + x, OY + y) for x, y in CELL_FEET]   # (590, 73.5) (1090, 73.5) (590, 883.5) (1090, 883.5)
+OY = D - CELL_ENV[3]        # -6: the cell's back face (bench y 846) flush with the stand back (owner, 2026-12-15)
+FRONT_OVERHANG = -(OY + CELL_ENV[2])     # 5.5 mm: the cell front sticks out past the stand front (owner accepted)
+OX = 294.0                  # left allowance 294.5 (WET side), right allowance 110 (mains / air / data): see design.md
+LEFT_ALLOW = OX + CELL_ENV[0]
+RIGHT_ALLOW = W - (OX + CELL_ENV[1])
+FEET = [(OX + x, OY + y) for x, y in CELL_FEET]   # (544, 14) (1044, 14) (544, 824) (1044, 824)
 
 # ---------------------------------------------------------------- Y layout (front to back)
-Y_FEET_F = OY + CELL_FEET[0][1]          # 73.5
-Y_FEET_B = OY + CELL_FEET[2][1]          # 883.5
-Y_GF = (Y_FEET_F - T, Y_FEET_F)          # front apron outer ply G   35.5 .. 73.5
-Y_HF = (Y_FEET_F, Y_FEET_F + T)          # front apron inner ply H   73.5 .. 111.5
-Y_HB = (Y_FEET_B - T, Y_FEET_B)          # back apron inner ply H   845.5 .. 883.5
-Y_GB = (Y_FEET_B, Y_FEET_B + T)          # back apron outer ply G   883.5 .. 921.5
-Y_PANEL_B = (Y_GB[1], Y_GB[1] + TP)      # back panel D             921.5 .. 940
-assert abs(Y_PANEL_B[1] - D) < 0.5, (Y_PANEL_B, D)
-Y0, Y1 = Y_GF[0], Y_GB[1]                # frame outer faces 35.5 .. 921.5 (886)
-Y_LEG_F = (Y_FEET_F, Y_FEET_F + W4)      # front legs 73.5 .. 162.5
-Y_LEG_B = (Y_FEET_B - W4, Y_FEET_B)      # back legs 794.5 .. 883.5
+# The frame fills the 840 mm: front beam flush with the front edge, back panel D flush with the back edge. The cell's
+# front feet (y 14) stand over the front outer ply G (0..38); the back feet (y 824) over the back beam, which is the
+# glued laminate D + G + H (745.5..840): the foot centre is 2.5 mm into D, the 37 mm top spreads it over D and G.
+Y_FEET_F = OY + CELL_FEET[0][1]          # 14
+Y_FEET_B = OY + CELL_FEET[2][1]          # 824
+Y_PANEL_B = (D - TP, D)                  # back panel D             821.5 .. 840
+Y_GF = (0.0, T)                          # front apron outer ply G   0 .. 38
+Y_HF = (T, 2 * T)                        # front apron inner ply H   38 .. 76
+Y_GB = (Y_PANEL_B[0] - T, Y_PANEL_B[0])  # back apron outer ply G    783.5 .. 821.5
+Y_HB = (Y_GB[0] - T, Y_GB[0])            # back apron inner ply H    745.5 .. 783.5
+Y0, Y1 = Y_GF[0], Y_GB[1]                # frame outer faces 0 .. 821.5
+Y_LEG_F = (Y_GF[1], Y_GF[1] + W4)        # front legs 38 .. 127
+Y_LEG_B = (Y_GB[0] - W4, Y_GB[0])        # back legs 694.5 .. 783.5
+assert Y_GF[0] <= Y_FEET_F <= Y_GF[1] and Y_GB[0] <= Y_FEET_B <= D
 
 # ---------------------------------------------------------------- X layout (left to right, mirrored)
 X_PANEL_L = (0.0, TP)
@@ -77,7 +86,7 @@ def mirror_x(a: tuple[float, float]) -> tuple[float, float]:
 
 
 X_PANEL_R, X_J_R, X_LEG_R, X_SILL_R = (mirror_x(a) for a in (X_PANEL_L, X_J_L, X_LEG_L, X_SILL_L))
-X_IN0, X_IN1 = TP, W - TP                # between the side panels: 18.5 .. 1353.1
+X_IN0, X_IN1 = TP, W - TP                # between the side panels: 18.5 .. 1381.5
 X_H = (X_LEG_L[1], X_LEG_R[0])           # inner apron plies between the legs
 LEG_XC = [(X_LEG_L[0] + X_LEG_L[1]) / 2, (X_LEG_R[0] + X_LEG_R[1]) / 2]
 LEG_YC = [(Y_LEG_F[0] + Y_LEG_F[1]) / 2, (Y_LEG_B[0] + Y_LEG_B[1]) / 2]
@@ -98,7 +107,14 @@ CASTERS = [(x, y) for y in CASTER_Y for x in LEG_XC]
 FOOT_LIFT = 3.0                          # parked: feet screwed down until the wheels are 3 mm off the floor
 # Ballast (PM round 1, change 1): 2 x 30 kg bags of concrete mix in a closed tote on the shelf, front-left, so every
 # foot keeps >= 20 kg under every design-load corner case (calc S2).
-BALLAST = dict(kg=60.0, x=440.0, y=245.0, size=(600.0, 400.0, 150.0))
+BALLAST = dict(kg=60.0, x=380.0, y=345.0, size=(400.0, 600.0, 240.0))   # 2 bags flat, one on the other
+BALLAST_BOX = (BALLAST["x"] - 200.0, BALLAST["x"] + 200.0, BALLAST["y"] - 300.0, BALLAST["y"] + 300.0)  # 180..580, 45..645
+# Ballast cleats P (owner round 2: ballast fixed so it cannot slide): 2x4 on edge (38 wide, 89 tall) screwed to the
+# shelf from below around the bags.
+CLEATS = [("front", (BALLAST_BOX[0] - T, BALLAST_BOX[1] + T, BALLAST_BOX[2] - T, BALLAST_BOX[2])),
+          ("back", (BALLAST_BOX[0] - T, BALLAST_BOX[1] + T, BALLAST_BOX[3], BALLAST_BOX[3] + T)),
+          ("left", (BALLAST_BOX[0] - T, BALLAST_BOX[0], BALLAST_BOX[2], BALLAST_BOX[3])),
+          ("right", (BALLAST_BOX[1], BALLAST_BOX[1] + T, BALLAST_BOX[2], BALLAST_BOX[3]))]
 
 # ---------------------------------------------------------------- fasteners (positions in part-local terms)
 BOLT_D = 3 / 8 * IN                      # 3/8-16 carriage bolts and lag screws
@@ -128,6 +144,8 @@ PARTS = [
     ("L", "Lower rail, front and back",            "2x6",  2,   X_IN1 - X_IN0, W6, T),
     ("M", "Sill ply (2 per sill, laid flat)",      "2x6",  4,   Y1 - Y0, W6,      T),
     ("N", "Foot block ply (2 per foot, 4 feet)",   "ply",  8,   W6,      BLOCK_L, TP),
+    ("P", "Ballast cleat, long (2x4 on edge)",     "2x4",  2,   400.0 + 2 * T, W4, T),
+    ("Q", "Ballast cleat, short (2x4 on edge)",    "2x4",  2,   600.0,   W4,      T),
 ]
 SHELF_NOTCH = (X_LEG_L[1] - X_IN0, Y_LEG_F[1] - Y0)   # 114 x 127 notch at each shelf corner around the legs
 

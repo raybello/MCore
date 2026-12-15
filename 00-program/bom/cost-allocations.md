@@ -74,7 +74,7 @@
 | WET-EXH | EXH-FAN | PROTOTYPE ONLY extraction fan (ADR-0022: the site supplies extraction) | 89.99 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S01 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 171.12 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S02 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 34.86 | buyer supplies (site equipment) |
-| FRM-STD | FRM-STD-S03 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 8.31 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S03 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 11.08 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S04 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 32.60 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S05 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 4.80 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S06 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 3.60 | buyer supplies (site equipment) |
@@ -94,7 +94,7 @@
 | FRM-STD | FRM-STD-S24 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 6.96 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S25 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 8.35 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S26 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 9.72 | buyer supplies (site equipment) |
-| FRM-STD | FRM-STD-S27 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 10.44 | buyer supplies (site equipment) |
+| FRM-STD | FRM-STD-S27 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 6.96 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S19 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 5.57 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S20 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 10.44 | buyer supplies (site equipment) |
 | FRM-STD | FRM-STD-S21 | cell stand: the bench the cell stands on (site equipment, owner-built wood, MCORE-236) | 6.26 | buyer supplies (site equipment) |
@@ -134,7 +134,7 @@
 | PGM-BOM | RIG-C01 | PRS bench test rig: Rubber levelling feet M6 stud (4) for the rig base | 20.00 | MCore program only |
 | master BOM | LL-22 | EA rev A enable adapter for the Rev A boards (M1 prototype) | 20.00 | MCore program only |
 | master BOM | LL-02 | 2 spare PBC stages beyond one cell | 700.82 | MCore program only |
-| | | **Total program equipment** | **3,244.17** | |
+| | | **Total program equipment** | **3,243.46** | |
 
 ## Allocations for unpriced lines of designed units
 
@@ -210,7 +210,7 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 | Committed (approved/ordered long-lead lines in unit BOMs) | 3,966 |
 | Not committed | 16,831 |
 | Pro-rata cut needed on the uncommitted cost | 52% |
-| Program equipment (not per cell) | 3,244 |
+| Program equipment (not per cell) | 3,243 |
 
 Designed units alone: $18,999 = $6,999 over the target before any not-designed unit.
 

@@ -129,11 +129,16 @@ def cut_sheets():
         save(fig, f"cut_sheet_{n}.png")
 
 
-BOARDS = [  # (stock, [(part, length)])
-    ("2x6", [("G", 1335.0), ("M", 886.0)]), ("2x6", [("G", 1335.0), ("M", 886.0)]),
-    ("2x6", [("L", 1335.0), ("M", 886.0)]), ("2x6", [("L", 1335.0), ("M", 886.0)]),
-    ("2x6", [("H", 1107.0), ("H", 1107.0)]), ("2x6", [("J", 810.0), ("J", 810.0)]),
+def _len(pid):
+    return P.part(pid)[4]
+
+
+BOARDS = [  # (stock, [(part, length)]) from the cut list in stand_params.py
+    ("2x6", [("G", _len("G")), ("M", _len("M"))]), ("2x6", [("G", _len("G")), ("M", _len("M"))]),
+    ("2x6", [("L", _len("L")), ("M", _len("M"))]), ("2x6", [("L", _len("L")), ("M", _len("M"))]),
+    ("2x6", [("H", _len("H")), ("H", _len("H"))]), ("2x6", [("J", _len("J")), ("J", _len("J"))]),
     ("2x4", [("K", P.L_LEG)] * 4), ("2x4", [("K", P.L_LEG)] * 4),
+    ("2x4", [("P", _len("P")), ("P", _len("P")), ("Q", _len("Q")), ("Q", _len("Q"))]),
 ]
 
 
@@ -159,7 +164,7 @@ def cut_boards():
     ax.set_ylim(y - 80, 60)
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title("8 ft boards (2438 mm): 6 x 2x6 + 2 x 2x4 · square one end first (grey 10 mm), then cut each part "
+    ax.set_title("8 ft boards (2438 mm): 6 x 2x6 + 3 x 2x4 · square one end first (grey 10 mm), then cut each part "
                  "to the line, kerf 3.2 mm\nCut both copies of a part with one stop block so they are identical "
                  "(all 8 K must match ±0.5 mm). Buy 1 spare 2x6 and 1 spare 2x4.", fontsize=14, loc="left")
     save(fig, "cut_boards.png")
@@ -365,15 +370,44 @@ def drawings():
                        "the back rail L; glue both bands; keep 30 mm clear of the bolt counterbores (18 screws)"},
                  {"bottom": "bottom edge (102 above the floor)", "left": "left edge (seen from behind: right!)",
                   "top": "top edge"})
-    # --- E shelf
+    # --- E shelf (with the ballast cleat outline and their screw holes)
     nx, ny = P.SHELF_NOTCH
     ue = [150 + 148 * i for i in range(8)]
-    part_drawing("E", "bottom shelf · top face", P.X_IN1 - P.X_IN0, P.Y1 - P.Y0, P.TP,
-                 [(u, P.T / 2, 4.0, "s") for u in ue] + [(u, P.Y1 - P.Y0 - P.T / 2, 4.0, "s") for u in ue],
+    cl_holes = []
+    for name, (x0, x1, y0, y1) in P.CLEATS:
+        cx, cy = (x0 + x1) / 2 - P.X_IN0, (y0 + y1) / 2 - P.Y0
+        if name in ("front", "back"):
+            pts = [(x0 - P.X_IN0 + 60, cy), (cx, cy), (x1 - P.X_IN0 - 60, cy)]
+        else:
+            pts = [(cx, y0 - P.Y0 + 60), (cx, cy), (cx, y1 - P.Y0 - 60)]
+        cl_holes += [(u, v, 4.0, "c") for u, v in pts]
+
+    def cleat_extra(ax):
+        for name, (x0, x1, y0, y1) in P.CLEATS:
+            ax.add_patch(Rectangle((x0 - P.X_IN0, y0 - P.Y0), x1 - x0, y1 - y0, fill=False, ec="#7d3c98", ls="--",
+                                   lw=1.5))
+        bx = P.BALLAST_BOX
+        ax.text((bx[0] + bx[1]) / 2 - P.X_IN0, (bx[2] + bx[3]) / 2 - P.Y0, "ballast\n2 x 30 kg", ha="center",
+                va="center", fontsize=13, color="#7d3c98")
+    part_drawing("E", "bottom shelf · top face (ballast cleats dashed)", P.X_IN1 - P.X_IN0, P.Y1 - P.Y0, P.TP,
+                 [(u, P.T / 2, 4.0, "s") for u in ue] + [(u, P.Y1 - P.Y0 - P.T / 2, 4.0, "s") for u in ue] +
+                 cl_holes,
                  {"s": "#9 x 1-3/4\" GRK R4 into the rail top edge, 1/8\" pilot + countersink, glue (16 screws)",
+                  "c": "#9 x 1-3/4\" from UNDER the shelf up into the cleats P/Q (3 per cleat, 1/8\" pilot), "
+                       f"bags inside x {P.BALLAST_BOX[0] - P.X_IN0:.0f}-{P.BALLAST_BOX[1] - P.X_IN0:.0f}, "
+                       f"y {P.BALLAST_BOX[2] - P.Y0:.0f}-{P.BALLAST_BOX[3] - P.Y0:.0f} from the left / front edges",
                   "n": f"4 corner notches {mi(nx)} x {mi(ny)} around the legs (jigsaw; test-fit first)"},
-                 {"bottom": "front edge", "left": "left edge", "top": "back edge"},
+                 {"bottom": "front edge", "left": "left edge", "top": "back edge"}, extra=cleat_extra,
+                 dim_keys={"c"},
                  notches=[(x, y, nx, ny) for x in (0, P.X_IN1 - P.X_IN0 - nx) for y in (0, P.Y1 - P.Y0 - ny)])
+    # --- P, Q ballast cleats
+    for pid, nm in (("P", "front and back"), ("Q", "left and right")):
+        L = P.part(pid)[4]
+        part_drawing(pid, f"ballast cleat, 2x4 on edge (2 off: {nm})", L, P.W4, P.T,
+                     [(60.0, P.W4 / 2, 4.0, "c"), (L / 2, P.W4 / 2, 4.0, "c"), (L - 60.0, P.W4 / 2, 4.0, "c")],
+                     {"c": "screw positions on the 38 mm bottom edge: 1/8\" pilot 30 mm deep; the #9 x 1-3/4\" "
+                           "screws come up through the shelf (drawing E)"},
+                     {"bottom": "bottom edge (on the shelf), shown as a side view", "left": "end"})
     # --- A top lower
     rows = []
     for yy in (P.Y_GF[0] + P.T / 2, P.Y_HF[0] + P.T / 2, P.Y_HB[0] + P.T / 2, P.Y_GB[0] + P.T / 2):

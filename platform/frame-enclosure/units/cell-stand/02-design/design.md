@@ -10,18 +10,24 @@ CAD: `cad/stand_cad.py` (all numbers in `cad/stand_params.py`) → `cad/export/F
 
 ![The stand](img/stand_iso.png)
 
-**Cost: bought parts 954.83 CAD before tax, 1078.96 CAD with 13 % HST (664 USD).** What drives it: plywood 26 %,
-bolts / lags / screws / angles 21 %, steel levelling feet 17 %, finish 14 %, casters 8 % (`shopping_list.md`). The
-stand is site equipment (the bench of `gtm/docs/site-requirements.md` §1): BOM $664 vs allocation $0 for the shipped cell (cost-allocations.md,
-FRM-STD row); it is costed in "Program equipment" with the note "buyer supplies (site equipment)". Price basis of the
-big lines: 4 sheets of plywood 61.48 CAD and 7 + 3 SPF boards (Home Depot South Keys, LISTING 2026-12-15), VEVOR
-levelling casters 71.99 CAD (vevor.ca LISTING), 4 Ganter GN 343.2-60-M16 steel feet 35 CAD each (ESTIMATE, Elesa
-Canada), 2 x polyurethane 36.62 CAD, 20 carriage bolts 2.34 CAD, 2 x 30 kg concrete-mix ballast 6.98 CAD.
+**Cost: bought parts 953.81 CAD before tax, 1077.81 CAD with 13 % HST (664 USD).** What drives it: plywood 26 %,
+bolts / lags / screws / angles 21 %, steel levelling feet 17 %, finish 14 %, casters 8 %, lumber 7 % (`shopping_list.md`).
+The stand is site equipment (the bench of `gtm/docs/site-requirements.md` §1): BOM $664 vs allocation $0 for the
+shipped cell (cost-allocations.md, FRM-STD row); it is costed in "Program equipment" with the note "buyer supplies
+(site equipment)". Price basis of the big lines: 4 sheets of plywood 61.48 CAD and 7 + 4 SPF boards (Home Depot South
+Keys, LISTING 2026-12-15), VEVOR casters 71.99 CAD (vevor.ca LISTING), 4 Ganter GN 343.2-60-M16 steel feet 35 CAD each
+(ESTIMATE, Elesa Canada, bought through MCORE-237), 2 x polyurethane 36.62 CAD, 20 carriage bolts 2.34 CAD.
 
-**Design review round 1 (Project Manager, PR #76):** the parked stand now stands on 4 steel levelling feet at the sill
-ends (no rubber in the load path; casters only roll), with 60 kg of ballast on the shelf so every foot keeps ≥ 20 kg
-under every design-load corner case (was −6.5 kg); lowest mode 23.4 Hz on sourced stiffnesses (was 19.0 Hz on an
-assumed rubber pad); door clearance stated (201 mm). Decisions recorded in `03-review/review.md`.
+**Design review round 1 (Project Manager, PR #76):** the parked stand stands on 4 steel levelling feet at the sill ends
+(no rubber in the load path; casters only roll), with ballast on the shelf so every foot keeps ≥ 20 kg under every
+design-load corner case; lowest mode on sourced stiffnesses ≥ 22.5 Hz; door clearance stated.
+
+**Round 2 (owner direction 2026-12-15): the stand fits the owner's floor space 1400 x 840**, with a hard wall at the
+back. The cell's back face is flush with the stand back, the cell front overhangs the stand front by **5.5 mm**
+(owner accepted). Left / right allowances **294.5 / 110 mm**. Smallest foot reaction 30.1 kg, lowest mode 23.6 Hz,
+tipping factor 2.90 (push to the back governs). Decisions recorded in `03-review/review.md`.
+
+![Top view: the stand in the 1400 x 840 floor space](img/clearances.png)
 
 ## Concept and alternatives considered
 
@@ -33,28 +39,30 @@ assumed rubber pad); door clearance stated (201 mm). Decisions recorded in `03-r
 | Plain locking casters | cheap (Everbilt 4 in 19.98 / 14.98 CAD) | rock on swivel and tread; 136 kg each < the 429 kg pad need | rejected (calc S10) |
 | Locking casters + separate 3/8-16 levelling feet beside them | pads take the load | the foot must reach below a 127 mm caster: a 3/8 stud cantilevered ~100 mm is ≈ 115 N/mm sideways, 11 x softer than an integrated pad → stand sway mode far below 18 Hz | rejected (calc S10) |
 | Integrated levelling casters as the parked support (round 0) | one part per corner, 500 kg on the pad | the pad rubber is unpublished and was the softest spring (19.0 Hz on an assumed pad); pads at the leg centres left −6.5 kg under a corner load | **rejected at review round 1** |
-| **Steel levelling feet GN 343.2-60-M16-80-OS at the sill ends + casters for rolling** | steel to floor: every spring has a published modulus (23.4 Hz); 7 kN per foot; feet 1252 x 811 mm apart | 4 more parts, a 2-ply foot block each; the M16 stud is short (14.5 mm free) because it hangs from a block | **chosen** (casters: VEVOR GD-80F set, pads kept up) |
-| Feet only at the top corners, no ballast | widest stance | still only 13.1 kg on the unloaded foot (calc S2): the cell's centre of mass is right and back of centre | rejected; **60 kg ballast** (2 concrete-mix bags in a tote, front-left of the shelf) gives 25.5 kg |
+| **Steel levelling feet GN 343.2-60-M16-80-OS at the sill ends + casters for rolling** | steel to floor: every spring has a published modulus (23.6 Hz); 7 kN per foot; feet 1280 x 746.5 mm apart | 4 more parts, a 2-ply foot block each; the M16 stud is short (14.5 mm free) because it hangs from a block | **chosen** (casters: VEVOR GD-80F set, pads kept up) |
+| Feet only at the top corners, no ballast | widest stance | still only 17.2 kg on the unloaded foot (calc S2): the cell's centre of mass is right and back of centre | rejected; **60 kg ballast** (2 concrete-mix bags in a tote, front-left of the shelf) gives 25.5 kg |
 | Diagonal braces | light | a third more joints; braces in the knee space | rejected; glued 3/4 in plywood shear walls on back and sides |
 | Height 30 in (762 mm) | owner target; deck 948 mm, enclosure top 1862 mm (≤ 1.86 m) | — | **chosen** (R02) |
 
 Height check: 762 mm puts the deck at 948 mm, a good standing working height for loading the cassette and the feeders
 through the front doors, and the enclosure top at ≤ 1862 mm, below a 2.0–2.4 m ceiling with room for the FFU intake.
-A lower top (e.g. 700 mm) would also lower the tipping lever; 762 already meets R09 with factor 3.20, so the owner's
+A lower top (e.g. 700 mm) would also lower the tipping lever; 762 already meets R09 with factor 2.90, so the owner's
 height is kept.
 
 ## Chosen design
 
-* **Top (A, B):** two layers of 3/4 in spruce plywood (2 x 18.5 = 37 mm) glued over the whole face, 1372 x 940 mm
-  (54 x 37 in), flush with the back and side walls, 35.5 mm front overhang. The cell sits with its front-left corner at
-  (340, 53.5): a **340 mm left wing** for the WET cabinet drawers and the bench-side aqueous tray, 32 mm to the right,
-  36.5 mm at the back. Four **foot pockets** 3 mm deep in B locate the cell's levelling feet (R03): Ø1-1/8 in (28.6) for
-  the Ø25 Ganter GN 343.2 feet on order (FRM-BAS-C13 in `00-program/bom/frame-enclosure-canada.md`), Ø1-3/4 in if
-  the frame keeps the Ø40 Elesa LS.A-40 of the FRM-BAS design; drilled from the traced positions of the real frame.
-* **Front and back beams (G + H):** the cell feet are at the FRM-BAS leg positions X 250 / 750, Y 20 / 830; on the
-  stand they sit at y = 73.5 and 883.5, which is exactly the glue line between the outer ply G and the inner ply H of
-  the doubled 2x6 beams (76 x 140 mm). Both feet of each line stand on the same beam, so the load path is foot → 37 mm
-  top → beam → 3 carriage bolts → leg → sill → foot block → steel foot (R03).
+* **Top (A, B):** two layers of 3/4 in spruce plywood (2 x 18.5 = 37 mm) glued over the whole face, **1400 x 840 mm**:
+  the owner's floor space, flush with the front beam, the side panels and the back panel. The cell (plan box 995.5 x
+  845.5, FRM-ENC-R07) sits with its bench origin at (294, -6): back face flush with the stand back (wall), front
+  **5.5 mm** past the stand front, **294.5 mm** left (WET side) and **110 mm** right (entries) (calc S12). Four
+  **foot pockets** 3 mm deep in B locate the cell's levelling feet (R03): Ø1-1/8 in (28.6) for the Ø25 Ganter GN 343.2
+  feet; drilled from the traced positions of the real frame. The front pockets (centre y 14) break the front edge by
+  0.3 mm; the closed back pockets hold the rigid cell frame in every direction.
+* **Front and back beams:** the cell feet are at the FRM-BAS leg positions X 250 / 750, Y 20 / 830, i.e. stand y 14 and
+  824. Front: the doubled 2x6 beam G (y 0-38) + H (38-76), the feet over G. Back: the back panel D (821.5-840) is glued
+  over the full face of the back beam G (783.5-821.5) + H (745.5-783.5), so the back beam is the 94.5 mm laminate
+  D + G + H and the back foot centre (y 824) sits 2.5 mm into it; the 37 mm top spreads the Ø25 pad over D and G.
+  Load path: foot → top → beam → 3 carriage bolts → leg → sill → foot block → steel foot (R03).
 * **Legs (K):** 2 x 2x4 glued (76 x 89 mm), 547 mm, standing on the sills; carriage bolts 3/8-16 x 6 in through
   the beam (3 per end) and the lower rail (2 per end), 60 mm from the leg's outer face; 3/8 x 3 in lag screws from the
   side aprons J at other heights, so the bolts never cross.
@@ -62,12 +70,13 @@ height is kept.
   tie each leg to its sill.
 * **Steel feet (parked support, R08):** a 2-ply plywood foot block N glued and screwed under each sill end, an M16 nut
   epoxied in it; a Ganter GN 343.2-60-M16-80-OS foot (steel Ø60 base, no cap, 7 kN) screwed through it with a jam nut.
-  Feet at (60, 73), (1312, 73), (60, 884), (1312, 884): 1252 x 811 mm apart, close to the frame corners.
+  Feet at (60, 37.5), (1340, 37.5), (60, 784), (1340, 784): 1280 x 746.5 mm apart, bases inside the plan.
 * **Casters (rolling only):** VEVOR GD-80F (Footmaster GD-80F type), 63 mm nylon wheel, plate 90 x 90 / 70 x 70,
-  centred 152.5 mm in from each sill end (x 94.5 / 1277.5, y 188 / 769) so the 77.5 mm swivel never reaches a foot
-  block; 4 x 5/16 x 2-1/2 in lags each. Their rubber pads stay up.
-* **Ballast:** 60 kg (2 x 30 kg bags of concrete mix, never opened, in a closed tote) on the shelf, front-left, centred
-  at (440, 245).
+  centred 152.5 mm in from each sill end (x 94.5 / 1305.5, y 152.5 / 669); the 77.5 mm swivel circle stays inside the
+  plan and clear of the foot blocks; 4 x 5/16 x 2-1/2 in lags each. Their rubber pads stay up.
+* **Ballast:** 60 kg (2 x 30 kg bags of concrete mix, never opened, wrapped) flat on the shelf, one on the other, in
+  x 180-580, y 45-645, held by 4 cleats P (front, back) and Q (left, right) of 2x4 on edge, screwed from under the
+  shelf, so it cannot slide. Minimum at this spot 36 kg (calc S2); bags come in 30 kg.
 * **Lower rails (L)** front and back, on the sills, bolted to the legs; **shelf E** (3/4 ply, notched around the legs)
   rests on the rails.
 * **Shear walls:** side panels C and back panel D, 3/4 in plywood, glued and screwed to the side aprons and sills,
@@ -80,36 +89,41 @@ CAD via `tools/render.py` as a library, drawings from the same parameters).
 ## Requirement compliance
 
 ### FRM-STD-R01 · Top and footprint
-Top 1372 x 940 mm, cell 1000 x 850 at (340, 53.5): left wing 340 ≥ 300, right 32, back 36.5, front 53.5 (all ≥ 20).
-Material and stores: `shopping_list.md`. **Met (I).**
+Top 1400 x 840 = the owner's floor space; every stand item inside it (calc S12 table: top, caster swivel circles
+17-1383 / 75-746.5, steel feet 30-1370 / 7.5-814, foot blocks, ballast and cleats). Cell back flush with the back wall
+line, front overhang 5.5 mm (owner decision 2026-12-15). Side split 294.5 / 110 mm (calc S12: left drawers 290,
+cabinet door 237, exhaust elbow 220, aqueous tray 280; right C20 plug 100, air 55, RJ45 75). **Not inside the space:**
+the exhaust riser (rising inside the 840 line stops the wet door at ≈ 70°, so a door stop at ≈ 65° or a duct route down
+through the wing; behind the hinge it needs 29 mm past the wall) and the cabinet branch hose, which leaves inside the
+cabinet-door opening (intake MCORE-239). Materials and stores: `shopping_list.md`. **Met (I)** for the stand; the two
+duct items are open for the owner / WET-EXH.
 
 ### FRM-STD-R02 · Height
 Caster 102 (Tente catalogue, GD-80-F) + sill 76 + leg 547 + top 37 = **762 mm** on the wheels; parked on the steel
 feet 765 mm (wheels 3 mm off the floor). **Met (I).**
 
 ### FRM-STD-R03 · Load path and location
-Cell feet centres on the G/H glue line of the front and back beams (`stand_params.py` FEET, Y_GF/Y_HF); pockets
-1-1/8 in x 3 mm in B: 1.8 mm radial clearance on the Ø25 foot (1-3/4 in for Ø40 feet); the pocket wall and the pad
-friction stop sliding. **Met (I).**
+Cell feet centres over the front beam G (y 14) and the back laminate D + G + H (y 824) (`stand_params.py` FEET);
+pockets 1-1/8 in x 3 mm in B: 1.8 mm radial clearance on the Ø25 foot; the pocket walls and the pad friction stop
+sliding. **Met (I).**
 
 ### FRM-STD-R04 · Strength (calc S3–S7)
-Beam bending factor **7.0** on the CSA O86 specified strength (2.36 MPa vs 16.5 MPa), shear 5.7, NDS allowable 3.3;
-3 bolts per beam end: NDS yield-limit factor **6.0** (allowable 1.5); lag-screwed side aprons 9.2 on yield; leg bearing
-on the sill factor 17; top under 150 kg at mid-panel factor 2.5. **Met (A).**
+Beam bending factor **6.8** on the CSA O86 specified strength (2.44 MPa vs 16.5 MPa), shear 5.5, NDS allowable 3.2;
+3 bolts per beam end: NDS yield-limit factor **5.8** (allowable 1.5); lag-screwed side aprons 9.2 on yield; leg bearing
+on the sill factor 17; top under 150 kg at mid-panel factor 2.8. **Met (A).**
 
 ### FRM-STD-R05 · Deflection (calc S3, S6)
-Beams under the cell feet **0.136 mm** max (≤ 1 mm); design load 0.41 mm vs L/360 = 3.2 mm; top panel 0.45 mm vs
-2.0 mm. **Met (A); T: straight edge at verification.**
+Beams under the cell feet **0.157 mm** max (≤ 1 mm); design load 0.45 mm vs L/360 = 3.2 mm; top panel 0.38 mm vs
+1.9 mm. **Met (A); T: straight edge at verification.**
 
 ### FRM-STD-R06 · Dynamics (calc S8)
-Parked on 4 steel feet (no rubber): per foot M16 stud bending 50 068 N/mm (ISO 724 minor diameter, 27.5 mm free
-length incl. 3 mm lift and 10 mm adjustment reserve) in series with stud bearing in the plywood block 5 988 N/mm
-(EN 1995-1-1 Table 7.1 K_ser), 4 feet 21 393 N/mm; in series with the glued back wall D (9 642 N/mm, APA lowest-class
-Gv·tv) or the two side walls (12 453 N/mm). Moving mass 290 kg (cell 170 + 60 % of the stand + 60 kg ballast).
-Lowest mode **23.4 Hz** (sway X coupled with rocking), Y 24.4 Hz, vertical 31 Hz: ≥ 18 Hz with factor **1.30**, above
-the PM's 22.5 Hz target. Sensitivity: anchorage half as stiff → 21.3 Hz. Floor: **concrete slab** (rigid); on a wood
-joist floor re-check by tap test. ARM-INT §G tip-to-wafer 38.2 → ≤ 43.4 nm (≤ 50). The tap test stays as the
-05-verification check. **Met (A); T at verification.**
+Parked on 4 steel feet (no rubber): per foot M16 stud bending (ISO 724 minor diameter, 27.5 mm free length incl. 3 mm
+lift and 10 mm adjustment reserve) in series with stud bearing in the plywood block (EN 1995-1-1 Table 7.1 K_ser),
+4 feet 21 393 N/mm; in series with the glued back wall D (9 839 N/mm, APA lowest-class Gv·tv) or the two side walls
+(11 546 N/mm). Moving mass 290 kg (cell 170 + 60 % of the stand + 60 kg ballast). Lowest mode **23.6 Hz** (X and Y
+coupled sway-rocking), vertical 30 Hz: ≥ 18 Hz with factor **1.31**, above the PM's 22.5 Hz. Sensitivity: anchorage
+half as stiff → 21.4 Hz. Floor: **concrete slab**; on a wood joist floor re-check by tap test. ARM-INT §G tip-to-wafer
+38.2 → ≤ 43.3 nm (≤ 50). The tap test stays as the 05-verification check. **Met (A); T at verification.**
 
 ### FRM-STD-R07 · Racking and joints (calc S7, S11)
 Back wall D 9642 N/mm, side walls C 6227 N/mm each (glued); top drift under 200 N ≤ 0.02 mm. Every joint's load mode
@@ -117,31 +131,31 @@ is in calc S11: gravity by bearing or bolts in shear, lateral by glue + screws o
 withdrawal when the empty stand is lifted (caster self-weight). **Met (I).**
 
 ### FRM-STD-R08 · Feet, casters and levelling (calc S2, S10)
-Parked on the steel feet: worst foot **214.8 kg → need 430 kg**; GN 343.2-60-M16 type OS 7 kN = 714 kg (Ganter
-table): factor **3.3**. Smallest foot reaction over the four LC2 corner cases **25.5 kg ≥ 20 kg** (PM round 1) with
-the 60 kg ballast (without it: 3.7 kg; feet under the very corners of the top without ballast: 13.1 kg). Rolling on
-the casters (cell + stand + ballast) 93.5 kg → need 187 kg vs 275 kg (Footmaster catalogue): factor 2.9. **Met (I, A).**
+Parked on the steel feet: worst foot **210.1 kg → need 420 kg**; GN 343.2-60-M16 type OS 7 kN = 714 kg (Ganter
+table): factor **3.4**. Smallest foot reaction over the four LC2 corner cases **30.1 kg ≥ 20 kg** with the 60 kg ballast
+(without it 5.0 kg; feet under the very corners of the top without ballast 17.2 kg; minimum ballast at this spot 36 kg).
+Rolling on the casters (cell + stand + ballast) 90.9 kg → need 182 kg vs 275 kg (Footmaster catalogue): factor 3.0.
+**Met (I, A).**
 
 ### FRM-STD-R09 · Stability (calc S9)
 Cell centre of mass 337 mm above the bench (roll-up lines at their envelope centres), 388 mm used (+15 %). Complete
-cell (lightest, 154.1 kg) + stand + ballast, 200 N at 1862 mm, pivot on the feet: worst factor **3.20** (pull to the
-front), tip angle **26.6°** (≥ 10° IEC 61010-1 7.3). Build-up state (frame + enclosure only): **2.03** (round 0: 1.40);
-the PM's rule stays as a boxed warning in the guide (step 12). Rolling on a flat floor with the wheels swivelled in:
-factor 1.87. **10 mm threshold with the cell: the stand tips (926 N at the top edge) before the 63 mm wheel climbs
-(1652 N)** → rule: with the cell installed flat floors only, steps ≤ 1 mm, slope ≤ 2°, push low, two people;
-thresholds only with the cell removed and the ballast out, over a 1:8 ramp, pushing at the lower rail (tip 970 N vs
-528 N climb). **Met (A).**
+cell (lightest, 154.1 kg) + stand + ballast, 200 N at 1862 mm, pivot on the feet: worst factor **2.90** (push to the
+back: the narrow 746.5 mm foot spacing governs), tip angle **24.2°** (≥ 10° IEC 61010-1 7.3). Build-up state (frame +
+enclosure only): **2.13**; the PM's rule stays as a boxed warning in the guide (step 12). Rolling on a flat floor with
+the wheels swivelled in: factor 1.57. **Thresholds with the cell installed: none** (a 10 mm step tips the stand at 777 N
+before the wheel climbs at 1652 N; the factor-2 limit is 0.5 mm) → flat floors only, slope ≤ 2°, push low, two
+people; thresholds only with the cell removed and the ballast out, over a 1:8 ramp, pushing at the lower rail (tip
+833 N vs 527 N climb). **Met (A).**
 
 ### FRM-STD-R10 · Clearances
-![Clearance plan](img/clearances.png)
+![Top view](img/clearances.png)
 
-**Front doors (PM round 1, change 3):** they swing outward to 105° about vertical hinge axes, so each point keeps its
-height; their lowest point is bench z 201.2 (door polycarbonate, measured in FRM-ENC `cad/export/FRM-ENC.step`), the
-highest point of the stand is its top surface (bench z 0). Clearance **201 mm** at every swing angle over the top and
-the 53.5 mm front ledge; nothing on the stand reaches it (calc S9b); the guide says so in step 12. Wet door: lowest
-point bench z 341.2 over the wing, its 276 mm swing; cabinet drawers (y 564–801, out to the left over the wing), Ø110
-exhaust at bench z 271, aqueous tray on the wing at y 150–530 clear of the drawers. Right-side entries (y 680–760):
-32 mm margin. **Met (I).**
+**Front doors:** they swing outward to 105° about vertical hinge axes, so each point keeps its height; their lowest
+point is bench z 201.2 (FRM-ENC `cad/export/FRM-ENC.step`), the stand top is bench z 0: **201 mm** at every angle, and
+the cell front overhangs the stand by 5.5 mm, so the doors swing entirely beyond the stand. Wet door: lowest point
+bench z 341.2 over the wing; its swing is inside the left allowance. Cabinet drawers (290 out), cabinet door (237),
+exhaust elbow (220), aqueous tray (260 x 380, y 150-530): all within the 294.5 mm left allowance; right entries within
+110 mm (calc S12). Open items (exhaust riser vs wet door, cabinet branch hose): R01. **Met (I)** for the stand.
 
 ### FRM-STD-R11 · Spills
 Top flat, no lip, groove or hole under the cell (the only recesses are the 4 foot pockets, filled by the feet);
@@ -149,16 +163,17 @@ Top flat, no lip, groove or hole under the cell (the only recesses are the 4 foo
 (WET-EXH); the aqueous stream is in its PP tray on the wing. **Met (I).**
 
 ### FRM-STD-R12 · Build guide
-`build-guide.md` and the Plane page: shopping list with cost drivers, tools, cut list, 5 cutting diagrams, 12 part
-drawings (A–N), 10 assembly steps with an exploded and a finished picture each, levelling on the steel feet (step 11),
-cell placement with the door clearance and the build-up warning (step 12), safety, checks. **Met (I).**
+`build-guide.md` and the Plane page: shopping list with cost drivers, tools, cut list, 5 cutting diagrams, 14 part
+drawings (A–Q), 10 assembly steps with an exploded and a finished picture each, a dimensioned top view of the floor
+space and allowances, levelling on the steel feet (step 11), cell placement with the door clearance and the build-up
+warning (step 12), safety, checks. **Met (I).**
 
 ### FRM-STD-R13 · Mass
-Wood 86.9 kg + hardware, casters and steel feet 13.6 kg = **100.5 kg ≤ 110 kg** (calc S1b); the 60 kg ballast is
+Wood 86.8 kg + hardware, casters and steel feet 13.6 kg = **100.4 kg ≤ 110 kg** (calc S1b); the 60 kg ballast is
 separate and comes out before a move. **Met (A).**
 
 ### FRM-STD-R14 · Cost
-954.83 CAD + HST = 1078.96 CAD (`shopping_list.md`); costed in `00-program/bom/cost-allocations.md` as program
+953.81 CAD + HST = 1077.81 CAD (`shopping_list.md`); costed in `00-program/bom/cost-allocations.md` as program
 equipment, buyer-supplied site equipment, $0 in the shipped-cell allocation. **Met (A).**
 
 ## Interfaces (ICD references)
@@ -174,7 +189,7 @@ equipment, buyer-supplied site equipment, $0 in the shipped-cell allocation. **M
 
 The stand has no entry in `00-program/layout/placements.yaml`: it is below the bench plane (z < 0) and would push the
 CI cell render out of frame; `tools/assemble_cell.py` lists it as "not drawn" (Q4). The overview renders here place
-`build/cell.step` on the stand at (340, 53.5, 762).
+`build/cell.step` on the stand at (294, -6, 762).
 
 ## Fabrication routes and why (cheapest legal route per part)
 
@@ -190,17 +205,20 @@ operations with a Forstner bit.
 
 ## Risks and open questions
 
-Design review round 1 (Project Manager, 2026-12-15; `03-review/review.md`): Q1, Q2, Q4, Q5 accepted as recommended;
-Q3 not accepted → the rubber-pad support was replaced by steel feet (R06 23.4 Hz). Changes 1–3 are in this revision.
+Design review round 1 (Project Manager): Q1, Q2, Q4, Q5 accepted; Q3 replaced by steel feet. Round 2 (owner
+direction 2026-12-15): 1400 x 840 floor space, back flush, 5.5 mm front overhang accepted; Q6 closed.
 
 | # | Question | Answer |
 |---|---|---|
 | Q1 | Unit or site folder? | **Unit FRM-STD** (PM accepted) |
-| Q2 | Build-up tipping (round 0: 1.40) | **Accepted** with the rule, now a boxed warning in step 12; factor now 2.03 |
-| Q3 | R06 margin on an assumed pad | **Not accepted**; replaced by steel feet: 23.4 Hz on sourced stiffnesses |
+| Q2 | Build-up tipping | **Accepted** with the rule (boxed warning, step 12); factor now 2.13 |
+| Q3 | R06 margin on an assumed pad | **Not accepted** → steel feet: 23.6 Hz on sourced stiffnesses |
 | Q4 | `site:` placements section | **Later, via PGM-REQ** (PM accepted) |
 | Q5 | Keep the shelf | **Keep** (PM accepted); it also carries the ballast |
-| Q6 | New: the steel-foot price is an ESTIMATE (35 CAD each, Elesa Canada). Add them to the kit-1 feet order MCORE-194? | Recommended yes: same supplier, one shipment |
+| Q6 | Add the steel feet (4 x ≈ 35 CAD, ESTIMATE) to the kit-1 feet order MCORE-194? | **Closed (owner, 2026-12-15): no**; they are bought through MCORE-237 after the PM signs 03-review |
+| Q7 | Cell 5.5 mm deeper than the 840 space: back flush (wall) or front flush? | **Closed (owner, 2026-12-15): back flush, front overhang 5.5 mm accepted** |
+| Q8 | New: the exhaust duct has no riser position inside the space that keeps the wet door's full swing (≈ 70° max at the best spot). Door stop at ≈ 65°, duct down through the left wing and out under the stand, or riser 29 mm past the wall line? | Recommended: door stop at 65° (no change to the stand); owner / WET-EXH decide |
+| Q9 | New: the Ø52 cabinet branch leaves the skirt inside the cabinet-door opening, so its hose crosses the back drawer path | For WET-EXH / FRM-ENC (intake MCORE-239) |
 
 Risk: the cell's own feet (FRM-BAS levelling feet, rubber pads) are a second spring in series with this stand; its sway
 mode is not analysed anywhere yet → intake MCORE-239.

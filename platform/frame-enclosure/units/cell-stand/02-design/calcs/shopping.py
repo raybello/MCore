@@ -22,8 +22,8 @@ LINES = [
      "LISTING", HD.format("1000401027"), "A, B, C, D, E (sheets 1-4)", "South Keys 345, Nepean 72, Kanata 113"),
     ("S02", "2 x 6 x 8 ft SPF premium stud, kiln dried, 2&Btr", "Home Depot", "1000117995", 7.15, 7, "LISTING",
      HD.format("1000117995"), "G, H, J, L, M (6 boards + 1 spare)", "South Keys 569"),
-    ("S03", "2 x 4 x 8 ft SPF premium stud, kiln dried, 2&Btr", "Home Depot", "1000112108", 3.98, 3, "LISTING",
-     HD.format("1000112108"), "K legs (2 boards + 1 spare)", "South Keys 3121"),
+    ("S03", "2 x 4 x 8 ft SPF premium stud, kiln dried, 2&Btr", "Home Depot", "1000112108", 3.98, 4, "LISTING",
+     HD.format("1000112108"), "K legs (2 boards), P/Q ballast cleats (1), 1 spare", "South Keys 3121"),
     ("S04", "Paulin 3/8-16 x 6 in carriage bolt, zinc, grade 2", "Home Depot", "1000133540", 2.34, 20, "LISTING",
      HD.format("1000133540"), "beams and rails to legs (12 + 8)", "South Keys 264"),
     ("S05", "Paulin 3/8-16 finished hex nut, zinc, grade 5", "Home Depot", "1000123459", 0.35, 20, "LISTING",
@@ -71,10 +71,10 @@ LINES = [
      "https://www.homedepot.ca/en/home/categories/decor/paint/adhesives-and-sealants/glues-and-epoxy.html",
      "fix the M16 nuts in the blocks", ""),
     ("S26", "SAKRETE concrete mix 30 kg bag (ballast, never opened)", "Home Depot", "1000109060", 6.98, 2, "LISTING",
-     HD.format("1000109060"), "60 kg ballast on the shelf (calc S2)", "South Keys 268"),
-    ("S27", "Heavy-duty storage tote with lid, about 60 x 40 x 15-30 cm", "Home Depot / Canadian Tire", "-", 15.00, 1,
-     "ESTIMATE", "https://www.homedepot.ca/en/home/categories/storage-and-organization.html",
-     "keeps the ballast bags dry and closed", ""),
+     HD.format("1000109060"), "60 kg ballast on the shelf, front-left, inside cleats P/Q (calc S2)", "South Keys 268"),
+    ("S27", "Heavy-duty contractor garbage bags (wrap the 2 ballast bags so no dust escapes)", "Home Depot", "-", 10.00,
+     1, "ESTIMATE", "https://www.homedepot.ca/en/home/categories/cleaning.html",
+     "ballast wrap (the cleats P/Q hold the bags in place)", ""),
     ("S19", "1 in spade or Forstner bit (counterbores)", "Home Depot", "-", 8.00, 1, "ESTIMATE",
      "https://www.homedepot.ca/en/home/categories/tools/power-tool-accessories/drill-bits-and-accessories.html",
      "18 counterbores", "skip if owned"),
@@ -92,7 +92,7 @@ GROUPS = {"plywood": ("S01",), "lumber": ("S02", "S03"),
           "steel levelling feet + nuts + epoxy": ("S23", "S24", "S25"), "casters": ("S17",),
           "bolts, lags, screws, angles": ("S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S12", "S13", "S14"),
           "finish (glue, polyurethane, filler, sandpaper)": ("S15", "S16", "S21", "S22"),
-          "drill bits": ("S18", "S19", "S20"), "ballast + tote": ("S26", "S27")}
+          "drill bits": ("S18", "S19", "S20"), "ballast + wrap": ("S26", "S27")}
 
 
 def groups():

@@ -24,6 +24,7 @@ COL = {  # render colours (materials.yaml carries the same per part letter)
     "A": (0.86, 0.74, 0.55), "B": (0.90, 0.79, 0.60), "C": (0.80, 0.66, 0.46), "D": (0.78, 0.63, 0.43),
     "E": (0.84, 0.71, 0.50), "G": (0.93, 0.80, 0.52), "H": (0.88, 0.72, 0.42), "J": (0.95, 0.86, 0.62),
     "K": (0.80, 0.60, 0.36), "L": (0.91, 0.76, 0.48), "M": (0.74, 0.56, 0.34), "N": (0.62, 0.48, 0.30),
+    "P": (0.86, 0.66, 0.40), "Q": (0.86, 0.66, 0.40),
     "steel": (0.62, 0.64, 0.67), "zinc": (0.75, 0.77, 0.80), "black": (0.12, 0.12, 0.13), "nylon": (0.92, 0.92, 0.90),
 }
 
@@ -158,6 +159,10 @@ def build(include_hw: bool = True) -> list[dict]:
         for y0 in (P.Y0, P.Y1 - ny):
             e_wp = e_wp.cut(box(x0, x0 + nx, y0, y0 + ny, P.Z_SHELF0 - 1, P.Z_SHELF1 + 1))
     add("E_shelf", "E", e_wp, "shelf")
+    # ---- ballast cleats P (front/back) and Q (left/right), 2x4 on edge on the shelf
+    for name, (x0, x1, y0, y1) in P.CLEATS:
+        letter = "P" if name in ("front", "back") else "Q"
+        add(f"{letter}_ballast_cleat_{name}", letter, box(x0, x1, y0, y1, P.Z_SHELF1, P.Z_SHELF1 + P.W4), "shelf")
 
     # ---- shear panels C (sides) and D (back)
     add("C_side_panel_L", "C", box(*P.X_PANEL_L, P.Y0, P.Y1, P.Z_PANEL0, P.Z_PANEL1), "panels")
@@ -259,7 +264,7 @@ def add_feet_and_ballast(add) -> None:
         add(f"hw_foot_{tag}_stud", "hw", stud.union(hexc).union(jam), "casters", COL["zinc"])
     b = P.BALLAST
     sx, sy, sz = b["size"]
-    add("hw_ballast_tote", "hw", box(b["x"] - sx / 2, b["x"] + sx / 2, b["y"] - sy / 2, b["y"] + sy / 2, P.Z_SHELF1,
+    add("hw_ballast_bags", "hw", box(b["x"] - sx / 2, b["x"] + sx / 2, b["y"] - sy / 2, b["y"] + sy / 2, P.Z_SHELF1,
                                      P.Z_SHELF1 + sz), "shelf", (0.35, 0.38, 0.42))
 
 

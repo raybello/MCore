@@ -17,7 +17,7 @@ the front and back beams.
 
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
-| FRM-STD-R01 | Top and footprint | 3/4 in plywood top (two glued layers) that carries the whole 1000 × 850 mm cell footprint (SYS-001) with a left wing ≥ 300 mm for the WET aqueous tray and cabinet drawers (WET-EXH-R17, FRM-ENC-R16) and ≥ 20 mm margin on the other sides; owner-built from Ottawa-store SPF lumber and spruce plywood | I |
+| FRM-STD-R01 | Top and footprint | the whole stand fits the owner's floor space **1400 (X) × 840 (Y) mm** in plan (owner direction 2026-12-15): top, feet, foot blocks, casters at any swivel angle, ballast and shelf contents; 3/4 in plywood top (two glued layers) 1400 × 840; the 840 mm back is a hard wall: the cell's back face is flush with the stand back and the cell front overhangs the stand front by 5.5 mm (owner decision 2026-12-15); the 404.5 mm of spare width is split between the WET side (cabinet drawers and door, exhaust, aqueous tray; WET-EXH-R17, FRM-ENC-R16, ICD-10 §10.4) and the right-side entries (ICD-07); owner-built from Ottawa-store SPF lumber and spruce plywood | I |
 | FRM-STD-R02 | Height | top surface 762 ± 15 mm above the floor (about 30 in; cell deck ≈ 948 mm, enclosure top ≤ 1862 mm) | I |
 | FRM-STD-R03 | Load path and location | a beam or post directly under each of the 4 cell feet (FRM-BAS legs at X 250 / 750, Y 20 / 830); a locating stop at each foot so the cell cannot walk or be pushed off | I |
 | FRM-STD-R04 | Strength | design load = cell 170 kg (SYS-024) + 50 kg on the top outside the cell + a 100 kg person on any corner; every member and joint ≥ 2 × the design-load effect (CSA O86 specified strengths / NDS yield-limit values) | A |

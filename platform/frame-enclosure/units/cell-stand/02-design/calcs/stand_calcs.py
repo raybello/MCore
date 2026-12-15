@@ -165,7 +165,7 @@ out()
 out(f"Plywood {vol['ply'] / 1e9 * 1000:.1f} L x {P.RHO_PLY:.0f} kg/m³, SPF {(vol['2x4'] + vol['2x6']) / 1e9 * 1000:.1f} L "
     f"x {P.RHO_SPF:.0f} kg/m³ (densities in `stand_params.py`): wood **{M_WOOD:.1f} kg**; hardware and casters "
     f"{M_HW:.1f} kg; stand **{M_STAND:.1f} kg**, centre of mass ≈ {STAND_ZC:.0f} mm above the floor at the plan centre. "
-    f"Ballast {BAL['kg']:.0f} kg (2 x 30 kg bags of concrete mix in a closed tote on the shelf, centred at "
+    f"Ballast {BAL['kg']:.0f} kg (2 x 30 kg bags of concrete mix, wrapped, inside 4 screwed cleats on the shelf, centred at "
     f"({BAL['x']:.0f}, {BAL['y']:.0f})): stand + ballast **{M_SB:.1f} kg** at ({X_SB:.0f}, {Y_SB:.0f}, {Z_SB:.0f}).")
 out()
 
@@ -235,6 +235,14 @@ out(f"* Why the ballast: the cell's centre of mass sits right and back of the to
     f"{_rmin(SUP, []):.1f} kg with these feet, {_rmin(P.CASTERS, []):.1f} kg with the round-0 pads under the legs, and "
     f"only {_rmin(_corners, []):.1f} kg even with feet exactly under the four corners of the top. {BAL['kg']:.0f} kg of "
     f"ballast low at the front-left brings it to {RMIN:.1f} kg (it also lowers the centre of mass, S9).")
+def _rmin_m(m):
+    sl = (M_STAND * G, P.W / 2, P.D / 2)
+    return min(min(reactions([cell_load, sl, (m * G, BAL["x"], BAL["y"])] + [(150 * G, x, y)], SUP))
+               for x, y in CORNERS.values()) / G
+M_BAL_MIN = next(m for m in range(0, 200) if _rmin_m(m) >= R_REQ)
+out(f"* Smallest ballast at this spot for ≥ {R_REQ:.0f} kg: **{M_BAL_MIN} kg**; it is bought as concrete mix in 30 kg "
+    f"bags, so 2 bags ({BAL['kg']:.0f} kg) go on the shelf, flat, one on the other, inside 4 screwed 2x4 cleats (P, Q) "
+    "so they cannot slide.")
 out()
 
 # --------------------------------------------------------------------------------------------- S3 aprons
@@ -619,8 +627,8 @@ for hh in [x * 0.5 for x in range(1, 40)]:
         hs_max = hh - 0.5
         break
 out(f"* Largest step crossed with the cell installed and a factor 2 against tipping (push at the top edge): "
-    f"**{hs_max:.1f} mm**. Rule in the guide: with the cell installed roll only on a flat floor (steps ≤ "
-    f"{min(3.0, hs_max):.0f} mm, slope ≤ 2°); thresholds and ramps only with the cell removed, or over a plywood ramp "
+    f"**{hs_max:.1f} mm**. Rule in the guide: with the cell installed roll only on a smooth flat floor (no steps or "
+    "thresholds, slope ≤ 2°); thresholds and ramps only with the cell removed and the ballast out, over a plywood ramp, "
     "with two people.")
 slope = math.degrees(math.atan2(min(CXS[1] - xg, xg - CXS[0], CYS[1] - yg, yg - CYS[0]) - OFFS, zg))
 out(f"* Floor slope: rolling tip angle {slope:.1f}°; allowed slope while moving 2° (factor {slope / 2:.0f}); holding "
@@ -636,9 +644,83 @@ out(f"The front doors swing outward to 105° about vertical hinge axes (FRM-ENC 
     f"keeps its height. Lowest door point: bench z {DOOR_Z0} (door polycarbonate, measured in FRM-ENC "
     f"`02-design/cad/export/FRM-ENC.step`); the highest point of the stand is its top surface, bench z 0 (the cell is "
     f"raised a further 3 mm when its feet leave the pockets). Clearance at every swing angle: **{DOOR_Z0:.0f} mm** "
-    f"above the top and the 53.5 mm front ledge; nothing on the stand reaches it. Wet-side door: lowest point z "
+    f"above the top (the cell front overhangs the stand edge by {P.FRONT_OVERHANG:.1f} mm, so the doors swing "
+    f"entirely beyond the stand front); nothing on the stand reaches it. Wet-side door: lowest point z "
     f"{WETDOOR_Z0} over the left wing, so the aqueous tray and its bottles must stay below {WETDOOR_Z0 - 10:.0f} mm where "
     "the door sweeps (y 542-818).")
+out()
+
+# --------------------------------------------------------------------------------------------- S12 side allowances
+out("## S12 · Plan envelope and side allowances (owner floor space 1400 x 840, 2026-12-15)")
+out()
+ce = P.CELL_ENV
+out(f"Cell plan box (FRM-ENC-R07) {ce[1] - ce[0]:.1f} x {ce[3] - ce[2]:.1f} mm on a {P.W:.0f} x {P.D:.0f} stand: back "
+    f"face flush with the stand back (hard wall), front overhang **{P.FRONT_OVERHANG:.1f} mm** (owner accepted). Spare "
+    f"width {P.W - (ce[1] - ce[0]):.1f} mm split **left {P.LEFT_ALLOW:.1f} / right {P.RIGHT_ALLOW:.1f} mm**.")
+out()
+xs_ = [c[0] for c in P.CASTERS]
+ys_ = [c[1] for c in P.CASTERS]
+env = {"top": (0, P.W, 0, P.D),
+       "caster swivel circles": (min(xs_) - P.SWIVEL_R, max(xs_) + P.SWIVEL_R, min(ys_) - P.SWIVEL_R, max(ys_) + P.SWIVEL_R),
+       "steel feet (Ø60 bases)": (min(f[0] for f in P.FEET_HARD) - 30, max(f[0] for f in P.FEET_HARD) + 30,
+                                  min(f[1] for f in P.FEET_HARD) - 30, max(f[1] for f in P.FEET_HARD) + 30),
+       "foot blocks": (P.X_SILL_L[0], P.X_SILL_R[1], P.Y0, P.Y1),
+       "ballast + cleats": (P.BALLAST_BOX[0] - P.T, P.BALLAST_BOX[1] + P.T, P.BALLAST_BOX[2] - P.T,
+                            P.BALLAST_BOX[3] + P.T)}
+out("| Stand item | x range | y range | Inside 1400 x 840 |")
+out("|---|---|---|---|")
+ENV_OK = True
+for k, (x0, x1, y0, y1) in env.items():
+    ok = x0 >= 0 and x1 <= P.W and y0 >= 0 and y1 <= P.D
+    ENV_OK &= ok
+    out(f"| {k} | {x0:.1f} … {x1:.1f} | {y0:.1f} … {y1:.1f} | {verdict(ok)} |")
+out()
+# left side items (stand frame: cell wall outer face at x = OX + 4; ICD-10 §10.4, FRM-ENC-R16, WET-EXH design §6)
+x_wall = P.OX + 4.0
+drawer = 290.0                 # cabinet drawer: 280 inner (WET-EXH §6) + 2 x 5 walls, pulled fully out along -X
+door_c = 801.0 - 564.0         # cabinet door opening width (skirt opening y 564-801), hinged: swing radius
+elbow = 55.0 + 165.0           # DN110 spigot stub 55 + short 87 deg PP-HT elbow (centreline R ~ 1.5 D) + half duct
+hinge_y = P.OY + 820.0         # wet door hinge (FRM-ENC: hinged at y 820), stand frame
+leaf = 818.0 - 542.0           # wet door leaf 276
+d_max = x_wall - (55.0 + 5.0)  # duct centre as far left as the stand edge allows (radius 55 + 5 mm)
+y_c = P.D - 55.0               # and as far back as the wall allows
+r_h = math.hypot(d_max, hinge_y - y_c)
+ang_duct = math.degrees(math.atan2(d_max, hinge_y - y_c))
+ang_half = math.degrees(math.asin(min(1.0, 55.0 / r_h)))
+WETDOOR_MAX = ang_duct - ang_half if r_h < leaf + 55 else 180.0
+rows_l = [("cabinet drawers pulled fully out (-X)", drawer, drawer <= P.LEFT_ALLOW + 4),
+          ("cabinet door swing (hinged, 237 wide)", door_c, door_c <= P.LEFT_ALLOW + 4),
+          ("Ø110 exhaust: spigot + 87° elbow turning back, at bench z 271", elbow, elbow <= P.LEFT_ALLOW + 4),
+          ("aqueous tray 260 wide on the wing (y 150-530, ≤ 330 high)", 260.0 + 20, 280.0 <= P.LEFT_ALLOW)]
+rows_r = [("IEC C20 plug body + mains cord bend (6 x Ø9)", 60.0 + 40.0),
+          ("air push-in fitting + Ø8 PU tube bend", 20.0 + 35.0),
+          ("RJ45 boot + cable bend", 35.0 + 40.0)]
+out(f"**Left ({P.LEFT_ALLOW:.1f} mm from the cell's left face at stand x {x_wall:.0f} to the stand edge):**")
+out()
+out("| Need | mm | Fits |")
+out("|---|---|---|")
+for n, v, ok in rows_l:
+    out(f"| {n} | {v:.0f} | {verdict(ok)} |")
+out()
+out(f"* **Does not fit:** the duct must also rise. Rising inside the 840 line, its best spot (centre {d_max:.0f} mm left "
+    f"of the cell wall, y {y_c:.0f}) is inside the wet door's swing (leaf {leaf:.0f} mm from the hinge at y "
+    f"{hinge_y:.0f}): the wet door would stop at **≈ {WETDOOR_MAX:.0f}°**. Otherwise the riser goes behind the hinge, "
+    f"which needs y ≥ {hinge_y + 55:.0f}, i.e. {hinge_y + 55 - P.D:.0f} mm past the back wall line. Decision for the "
+    f"owner / WET-EXH: a door stop at ≈ {WETDOOR_MAX - 5:.0f}° on the wet door, or route the duct down through the left "
+    "wing and out under the stand.")
+out("* **Does not fit:** the Ø52 cabinet branch leaves the skirt at (y 780, bench z 100), inside the cabinet-door "
+    "opening (y 564-801, z 2-121), so its hose crosses the path of the back drawer. Interface issue for WET-EXH / FRM-ENC "
+    "(intake MCORE-239).")
+out()
+out(f"**Right ({P.RIGHT_ALLOW:.1f} mm, entries at stand y {P.OY + 680:.0f}-{P.OY + 760:.0f}):**")
+out()
+out("| Need | mm | Fits |")
+out("|---|---|---|")
+for n, v in rows_r:
+    out(f"| {n} | {v:.0f} | {verdict(v <= P.RIGHT_ALLOW)} |")
+out()
+out("Allowances: estimates from typical part sizes (IEC 60320 C19 cord connector body ≈ 60 mm, PP-HT DN110 elbow, "
+    "cable bend radius 6 x diameter); the owner checks them on the real parts at install.")
 out()
 
 # --------------------------------------------------------------------------------------------- S10 casters
@@ -687,7 +769,7 @@ out()
 SUMMARY = dict(cell_zc=CELL_ZC, cell_zc_d=CELL_ZC_DESIGN, m_stand=M_STAND, rpark=RMAX_PARK, rroll=RMAX_ROLL,
                w_feet=W_AP_MAX, f_low=f_low, tip_f=TIP_MIN_F, tip_ang=TIP_MIN_ANG, bolt_fac=fac_yield,
                bend_fac=min(FB_CSA / res[s]["sb"] for s in res), hs_max=hs_max, f_cx=f_cx, f_cy=f_cy, f_v=f_v,
-               w_top=w_top, tip_build=TIP_BUILD_F, bolt_allow=fac_allow, rmin=RMIN,
+               w_top=w_top, tip_build=TIP_BUILD_F, bolt_allow=fac_allow, rmin=RMIN, m_bal_min=M_BAL_MIN, wetdoor_max=WETDOOR_MAX, env_ok=float(ENV_OK),
                fac_roll=fac_roll, m_sb=M_SB)
 out("## Summary")
 out()

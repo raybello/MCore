@@ -28,3 +28,15 @@ The PM noted the guide pictures are of the quality asked for and the calcs are w
 | 2 | R06 19.0 Hz vs 18 Hz rested on an assumed NBR pad that dominated the sway stiffness. | H | The rubber leaves the load path: Ganter GN 343.2-60-M16-80-OS steel feet (no cap, 7 kN, Ganter table) carry the parked stand; the casters only roll (their pads stay up). Springs with published moduli: M16 stud bending (ISO 724), stud bearing in plywood (EN 1995-1-1 K_ser), glued plywood walls (APA Gv·tv). Lowest mode **23.4 Hz** (factor 1.30 on 18 Hz; target 22.5 met); sensitivity with half the anchorage stiffness 21.3 Hz. Floor assumption: concrete slab. The tap test stays as the check. R06 wording updated. | round 1 |
 | 3 | Confirm the front doors (outward to 105°) clear the top edge and anything on the stand at full swing, with the measured clearance in the guide. | M | Doors rotate about vertical hinges, so their height never changes: lowest door point bench z 201.2 (FRM-ENC export STEP), stand top z 0 → **201 mm** at every angle (calc S9b); stated in guide step 12 with the wet-door limit (341 mm over the wing). | round 1 |
 | 4 | Cost note: add what drives the cost. | L | Shopping list and guide: plywood 26 %, hardware 21 %, steel feet 17 %, finish 14 %, casters 8 %. Total now **954.83 CAD + HST = 1078.96 CAD**. | round 1 |
+
+## Owner decisions, round 2 (2026-12-15)
+
+| # | Decision |
+|---|---|
+| O1 | The stand fits the owner's floor space **1400 (X) x 840 (Y) mm**; it replaces the 1372 x 940 top (FRM-STD-R01, plan.md row 52). Everything of the stand stays inside it in plan, caster swivel circles included. |
+| O2 | The 840 mm is a hard wall at the back: the cell's back face is flush with the stand back; the cell front overhangs the stand front by **5.5 mm** on the operator side (accepted). |
+| O3 | Q6 closed: the steel levelling feet are **not** added to the kit-1 feet order MCORE-194; they are bought through MCORE-237 after the PM signs 03-review. |
+
+| # | Finding | Severity (H/M/L) | Resolution | Commit |
+|---|---|---|---|---|
+| 5 | Redesign for 1400 x 840 (O1, O2). | H | Frame flush front and back (front beam G at y 0, back panel D at y 840); cell at (294, -6): left 294.5 / right 110 mm; feet 1280 x 746.5 mm apart; casters 152.5 mm in from the sill ends (swivel circles inside). Re-run: smallest foot reaction 30.1 kg (60 kg ballast, minimum 36 kg at its spot, now held by screwed cleats P, Q), lowest mode 23.6 Hz, tipping 2.90 / 24.2° (push to the back governs), build-up 2.13, rolling 1.57, no thresholds with the cell installed. Side allowances and what does not fit (exhaust riser vs wet door, cabinet branch hose): calc S12, design Q8, Q9. Every guide picture and drawing regenerated. | round 2 |

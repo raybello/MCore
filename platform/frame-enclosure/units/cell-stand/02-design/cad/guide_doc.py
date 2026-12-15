@@ -69,7 +69,7 @@ def note(text):
 h(1, "Build guide · MCore cell stand (FRM-STD)")
 p(f"Plane: {plane(236, 'FRM-STD')}. The stand is the mobile workbench the MCore cell stands on: a two-layer 3/4 in "
   f"plywood top on a 2x6 / 2x4 spruce frame, three glued plywood shear walls, four steel levelling feet (parked) and four casters (rolling). Top "
-  f"{P.W:.0f} x {P.D:.0f} mm (54 x 37 in), **{P.H_TOP:.0f} mm (30 in) high**; the cell deck ends up about "
+  f"{P.W:.0f} x {P.D:.0f} mm (the owner's floor space, wall at the back), **{P.H_TOP:.0f} mm (30 in) high**; the cell deck ends up about "
   f"{P.H_TOP + 186.2:.0f} mm above the floor. About {SUM['m_stand']:.0f} kg + 60 kg ballast. Bought parts "
   f"**{TOTAL:.2f} CAD + HST = {TOTAL * 1.13:.2f} CAD**; what drives it: plywood, hardware, the steel feet, the finish "
   f"and the casters (shopping list). Build time: two weekends (glue needs to set between steps).")
@@ -82,8 +82,8 @@ note("Follow the steps in order. Every part has a letter (A to N) that is the sa
 h(2, "0 · Safety")
 ul(["**Never lift the loaded cell** (about 160 kg). Put the bare cell frame (FRM-BAS, 32 kg) on the stand with two "
     "people and build the cell up on the stand (step 12).",
-    f"**Moving with the cell installed:** only on a flat floor, slope ≤ 2°, no steps or thresholds over "
-    f"{SUM['hs_max']:.0f} mm, two people, pushing low (at the lower rail, not the top). A 10 mm threshold tips the stand "
+    f"**Moving with the cell installed:** only on a smooth flat floor, slope ≤ 2°, no steps or thresholds at all "
+    f"(the limit is {SUM['hs_max']:.1f} mm), two people, pushing low (at the lower rail, not the top). A 10 mm threshold tips the stand "
     "before the small wheels climb it (calc S9). Cross thresholds only with the cell removed and the ballast taken out, "
     "over a plywood ramp (1:8 or flatter), pushing low.",
     "**Parked = steel feet down.** Before anyone works on the cell, screw the four steel feet down until the wheels are "
@@ -145,7 +145,7 @@ p("Each step: first the exploded picture (orange arrows = where each part goes, 
   "legend), then the finished step (grey = parts from earlier steps). Glue: a thin, even film on both faces, clamp "
   "until a small bead squeezes out, wipe it off with a damp rag, keep the clamps on 1 h, no load for 24 h.")
 steps_text = {
-    1: "Square-check: each sill is straight (string line) and both are the same length (886 mm).",
+    1: f"Square-check: each sill is straight (string line) and both are the same length ({P.Y1 - P.Y0:.1f} mm).",
     2: "With the steel feet screwed down the sills stand still; keep them down while you build.",
     3: "Label the legs FL, FR, BL, BR (front/back, left/right) on their top ends.",
     4: "Check the beam is straight after gluing (straight edge along the top): ±1 mm.",
@@ -177,8 +177,8 @@ ol(["Sand the top 120 then 180 grit, fill the screw holes in B, ease all edges. 
     "This is the spill seal (R11): the top has no lip or groove, so a spill runs off the edge instead of pooling under "
     "the cell. Wipe solvent (acetone) spills at once; the PP aqueous tray on the left wing is the containment for the "
     "DI water and rinse bottles.",
-    "Roll the stand to its place: back 50 mm or more from the wall (cables), the left wing toward the extraction duct "
-    "side, the front clear for the doors (plan below).",
+    f"Roll the stand to its place in the {P.W:.0f} x {P.D:.0f} floor space: back edge against the wall line, the "
+    f"{P.LEFT_ALLOW:.0f} mm left wing on the extraction-duct side, the front clear for the doors (top view below).",
     "Floor: the stand is designed for a **concrete floor** (calc S8). On a wood floor, put it over a joist line and "
     "check the tap test before the cell goes on.",
     "Put the ballast tote in place (step 8). Turn each steel foot down with the 24 mm wrench on its stud until the base "
@@ -195,9 +195,11 @@ img("clearances.png", "What must stay clear around the stand")
 
 h(3, "Step 12 · Place the cell frame and drill the foot pockets")
 img("step12_place_cell.png", "The cell frame drops into the four foot pockets")
-ol(["Two people put the **bare FRM-BAS frame** (32 kg, no deck stations, no enclosure panels) on the top, its front "
-    f"edge {P.OY} mm behind the stand's front edge and its left edge {P.OX:.0f} mm from the stand's left edge. The 4 "
-    "feet then sit over the front and back beams.",
+ol(["Two people put the **bare FRM-BAS frame** (32 kg, no deck stations, no enclosure panels) on the top: its left "
+    f"edge {P.OX:.0f} mm from the stand's left edge, its back edge {P.D - P.OY - 850:.0f} mm in front of the stand's back "
+    f"edge (so the finished enclosure ends flush with the back, and its front {P.FRONT_OVERHANG:.1f} mm past the front "
+    f"edge). The front feet then sit {P.FEET[0][1]:.0f} mm from the front edge over the front beam, the back feet "
+    f"{P.D - P.FEET[2][1]:.0f} mm from the back edge over the back beam.",
     "Trace around each foot with a sharp pencil. Lift the frame off.",
     f"Measure a foot pad. At each traced circle drill a **Forstner pocket 3-5 mm larger than the pad, "
     f"{P.POCKET_DEPTH:.0f} mm deep** (flat bottom), centred on the circle: 1-1/8\" for the Ø25 Ganter GN 343.2 feet "
@@ -212,8 +214,8 @@ note("**WARNING · while the frame and enclosure go on.** Until the stations are
      "enclosure on, the top-heavy cell is easier to tip (calc S9, factor 2.03 instead of 3.20 with the stations). "
      "Project Manager rule, design review round 1.")
 p("**Front doors:** they swing out to 105° about vertical hinges, so their lowest edge stays **201 mm above the stand "
-  "top** at every angle (measured in the FRM-ENC CAD, calc S9b). Keep anything on the 53.5 mm front ledge lower than "
-  "190 mm. The wet-side door's lowest edge is 341 mm above the left wing: keep the aqueous tray and its bottles lower "
+  "top** at every angle (measured in the FRM-ENC CAD, calc S9b). The stand has no front ledge: the cell front sticks out "
+  f"{P.FRONT_OVERHANG:.1f} mm past the stand front edge (owner accepted). The wet-side door's lowest edge is 341 mm above the left wing: keep the aqueous tray and its bottles lower "
   "than 330 mm where it swings (y 542-818 of the cell).")
 
 h(2, "6 · Checks when finished")

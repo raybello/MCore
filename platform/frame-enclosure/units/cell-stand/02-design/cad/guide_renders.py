@@ -233,7 +233,7 @@ def steps():
     frames = beams + rails + legs + bolts
     sides = S(["J_side_apron_*", "hw_lag_side_*", "hw_a35_*"])
     panels = S(["C_side_panel_*", "D_back_panel"])
-    shelf = S(["E_shelf", "hw_ballast_tote"])
+    shelf = S(["E_shelf", "P_ballast_cleat_*", "Q_ballast_cleat_*", "hw_ballast_bags"])
     top_a, top_b = S(["A_top_lower"]), S(["B_top_upper"])
 
     out = []
@@ -323,19 +323,21 @@ def steps():
                              (2, "D_back_panel", (300, 0, 220), (80, -70))]))
     done7 = done6 + panels
     out.append(dict(n=8, title="Drop in the bottom shelf (E) and the ballast", ctx=done7, add=shelf,
-                    explode={"E_shelf": (0, 0, 320), "hw_ballast_tote": (0, 0, 520)}, view=ISO,
+                    explode={"E_shelf": (0, 0, 320), "P_ballast_cleat_*": (0, 0, 470), "Q_ballast_cleat_*": (0, 0, 470),
+                             "hw_ballast_bags": (0, 0, 700)}, view=ISO,
                     legend=["Test-fit the notched shelf over the legs; it rests on the top edges of both rails L.",
                             "1  Glue the rail edges; 16 x #9 x 1-3/4\" down into the rails (drawing E).",
-                            "2  BALLAST: 2 x 30 kg concrete-mix bags (never opened) in a closed tote, pushed to the "
-                            "FRONT-LEFT corner of the shelf (tote centre 440 mm from the left side, 245 mm from the "
-                            "front). It keeps every foot loaded (calc S2). Take it out only to move the stand."],
+                            "2  Cleats P (front, back) and Q (left, right): 2x4 on edge, 3 x #9 x 1-3/4\" each from "
+                            "UNDER the shelf (drawing E). Inside them: 2 x 30 kg concrete-mix bags (never opened, "
+                            "wrapped in contractor bags), flat, one on the other. They keep every foot loaded (calc S2); "
+                            "take them out only to move the stand."],
                     markers=[(1, "E_shelf", (0, -420, 0), (-80, -70)),
-                             (2, "hw_ballast_tote", (0, 0, 0), (-150, -60))]))
+                             (2, "Q_ballast_cleat_left", (0, 0, 0), (-150, -60))]))
     done8 = done7 + shelf
     out.append(dict(n=9, title="Fix the lower top layer (A)", ctx=done8, add=top_a,
                     explode={"A_top_lower": (0, 0, 330)}, view=ISO,
                     legend=["Glue the tops of the beams, side aprons and legs. A is flush with the back panel and "
-                            "both side panels; it overhangs 35.5 mm at the front.",
+                            "both side panels and the front beam (all flush: the top is the full 1400 x 840).",
                             "1  46 x #9 x 2-1/2\" screws, 1/8\" pilot + countersink, on the rows of drawing A."],
                     markers=[(1, "A_top_lower", (-500, -400, 0), (-40, -80))]))
     done9 = done8 + top_a
@@ -371,8 +373,8 @@ def overviews(cell_step: Path | None):
     allp = list(parts())
     wood_and_hw = [n for n in allp]
     picture("stand_iso.png", "MCore cell stand · finished", [], wood_and_hw, {}, ISO,
-            [f"Top {P.W:.0f} x {P.D:.0f} mm (54 x 37 in), {P.H_TOP:.0f} mm (30 in) high on the wheels; about "
-             "96 kg. Parts are lettered as in the cut list."], labels=False)
+            [f"Top {P.W:.0f} x {P.D:.0f} mm (the owner's floor space), {P.H_TOP:.0f} mm (30 in) high on the "
+             "wheels; about 100 kg + 60 kg ballast. Parts are lettered as in the cut list."], labels=False)
     picture("stand_back.png", "MCore cell stand · from behind, left", [], wood_and_hw, {}, (-145.0, 22.0),
             ["Back panel D and side panels C are glued shear walls; the front stays open for the shelf."],
             labels=False)
@@ -395,57 +397,102 @@ def overviews(cell_step: Path | None):
     picture("stand_with_cell.png", "The cell on its stand", [], wood_and_hw, {}, ISO,
             [f"Cell deck {P.H_TOP + 186.2:.0f} mm above the floor; enclosure top ≤ {P.H_TOP + 1100:.0f} mm. "
              "The cell's 4 feet stand in 3 mm pockets right over the front and back beams.",
-             "Left wing 340 mm: WET cabinet drawers and the aqueous tray."], labels=False, extra=cm, ghost_ctx=False)
+             f"Back flush with the wall line, front overhang {P.FRONT_OVERHANG:.1f} mm; left {P.LEFT_ALLOW:.1f} mm "
+             f"(WET drawers, aqueous tray), right {P.RIGHT_ALLOW:.0f} mm (mains, air, data)."], labels=False, extra=cm, ghost_ctx=False)
 
 
-def clearance_plan():
-    """Plan view: stand top, cell, door swings, wet-side zones (numbers from FRM-ENC / WET-EXH / ICD-10)."""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.patches import Arc, Rectangle, Circle, Wedge
+def clearance_plan(cell_step: Path | None = None):
+    """CAD top view of the stand (and the cell, if given) inside the owner's 1400 x 840 floor space, with the side
+    allowances, swing areas and dimensions drawn on it (numbers from stand_params.py and calc S12)."""
+    names = list(parts())
+    meshes = []
+    for n in names:
+        v, f = mesh_of(n)
+        meshes.append(R.Mesh(name=n, vertices=v, faces=f, look=look(n)))
+    if cell_step is not None and cell_step.exists():
+        meshes += cell_meshes(cell_step)
+    lo, hi = np.array([-130.0, -560.0, 0.0]), np.array([1530.0, 980.0, 2000.0])
+    cam = R.Camera(view="top", azimuth=0.0, elevation=90.0, bounds=(lo, hi), margin=0.02)
+    size = (1200, 1120)
+    img = R.render(meshes, cam, size=size).convert("RGBA")
+    pj = projector(meshes, cam, size)
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    f_b, f_s = font(26, True), font(21)
 
-    fig, ax = plt.subplots(figsize=(12, 11))
+    def P2(x, y):
+        return pj((x, y, 2000.0))
+
+    def poly(pts, fill, outline, w=3):
+        d.polygon([P2(*p) for p in pts], fill=fill, outline=outline)
+        q = [P2(*p) for p in pts] + [P2(*pts[0])]
+        d.line(q, fill=outline, width=w)
+
+    def arc_sector(cx, cy, r, a0, a1, fill, outline):
+        pts = [(cx, cy)] + [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
+                            for a in np.linspace(a0, a1, 40)]
+        poly(pts, fill, outline, 2)
+
     ox, oy = P.OX, P.OY
-    ax.add_patch(Rectangle((0, 0), P.W, P.D, fc="#f1d9a8", ec="#7a4b12", lw=2.5))
-    ax.add_patch(Rectangle((ox, oy), 1000, 850, fc="#dfe7ef", ec="#2c3e50", lw=2))
-    ax.text(ox + 500, oy + 425, "MCore cell\n1000 x 850", ha="center", va="center", fontsize=18, weight="bold")
-    for fx, fy in P.FEET:
-        ax.add_patch(Circle((fx, fy), P.POCKET_D / 2, fc="#d35400", ec="k"))
-    # front doors: hinges (10, 4) and (990, 4), leaves 456 mm, 105° outward (FRM-ENC design §2)
-    for hx, sgn in ((10, 1), (990, -1)):
-        cx, cy = ox + hx, oy + 4
-        th0 = 0 if sgn > 0 else 180
-        w = Wedge((cx, cy), 478, *(sorted([th0, th0 - sgn * 105])), fc="#c8e6c9", ec="#2e7d32", alpha=0.45)
-        ax.add_patch(w)
-    ax.text(ox + 500, oy - 320, "front door swing, 105° (doors are 211 mm above the top:\nthey pass over it; "
-            "nothing on the front ledge taller than 200 mm)", ha="center", fontsize=13, color="#2e7d32")
-    # wet door (hinged at y 820 on the left wall, swings out ~276 mm)
-    ax.add_patch(Wedge((ox, oy + 820), 276, 180, 270, fc="#bbdefb", ec="#1565c0", alpha=0.5))
-    ax.text(ox - 290, oy + 860, "wet door swing", ha="left", fontsize=12, color="#1565c0")
-    # cabinet drawers pull-out zone: y 564-801, 300 mm out to the left
-    ax.add_patch(Rectangle((ox - 300, oy + 564), 300, 237, fc="none", ec="#6a1b9a", lw=2, hatch="\\\\"))
-    ax.text(ox - 150, oy + 682, "WET cabinet\ndrawers out", ha="center", va="center", fontsize=12, color="#6a1b9a")
-    # aqueous tray
-    ax.add_patch(Rectangle((40, 150), 260, 380, fc="#fff3e0", ec="#e65100", lw=2))
-    ax.text(170, 340, "aqueous\ntray (PP,\n≥ 4.4 L)\nWET-EXH-R17", ha="center", va="center", fontsize=12,
-            color="#e65100")
-    # exhaust spigot y 730 at bench z 271 -> duct leaves to the left over the wing
-    ax.plot([ox, -150], [oy + 730, oy + 730], color="#455a64", lw=14, alpha=0.6, solid_capstyle="butt")
-    ax.text(-160, oy + 760, "Ø110 exhaust\n(z 271 above top)", ha="right", fontsize=12, color="#455a64")
-    ax.annotate("mains / air / data\n(right side, y 680-760)", (ox + 1000, oy + 720), (P.W + 40, oy + 560),
-                fontsize=12, arrowprops=dict(arrowstyle="->"), color="#37474f")
-    ax.set_xlim(-480, P.W + 330)
-    ax.set_ylim(-560, P.D + 120)
-    ax.set_aspect("equal")
-    ax.axis("off")
-    ax.set_title("Plan view: what must stay clear around the stand (mm, stand frame)", fontsize=18, loc="left")
-    ax.text(-460, -500, f"Stand top {P.W:.0f} x {P.D:.0f}; cell at x {ox:.0f}, y {oy:.1f}; margins: left wing "
-            f"{ox:.0f}, right {P.W - ox - 1000:.0f}, back {P.D - oy - 850:.1f}, front {oy:.1f}.\nOrange dots: foot "
-            "pockets. Sources: FRM-ENC design §2, WET-EXH design §6, ICD-10 §10.4 / 10.6, ICD-07.", fontsize=13)
-    fig.savefig(IMG / "clearances.png", dpi=100, metadata={"Software": None})
-    plt.close(fig)
-    print("wrote clearances.png")
+    wall = ox + 4.0
+    # zones
+    poly([(wall - 290, oy + 564), (wall, oy + 564), (wall, oy + 801), (wall - 290, oy + 801)],
+         (125, 60, 152, 70), (125, 60, 152, 255))                                    # cabinet drawers out
+    arc_sector(ox, oy + 820, 276, 180, 270, (21, 101, 192, 55), (21, 101, 192, 255))  # wet door 0-90 deg
+    poly([(wall - 220, oy + 730 - 55), (wall, oy + 730 - 55), (wall, oy + 730 + 55), (wall - 220, oy + 730 + 55)],
+         (69, 90, 100, 90), (69, 90, 100, 255))                                      # exhaust spigot + elbow
+    poly([(30, 150), (290, 150), (290, 530), (30, 530)], (230, 81, 0, 60), (230, 81, 0, 255))   # aqueous tray
+    poly([(ox + 996, oy + 680), (P.W, oy + 680), (P.W, oy + 760), (ox + 996, oy + 760)],
+         (46, 125, 50, 90), (46, 125, 50, 255))                                      # right entries
+    for hx, sgn in ((10, 1), (990, -1)):                                            # front doors
+        a0, a1 = (-105, 0) if sgn > 0 else (180, 285)
+        arc_sector(ox + hx, oy + 4, 468, a0, a1, (46, 125, 50, 40), (46, 125, 50, 200))
+    # owner floor space
+    q = [P2(0, 0), P2(P.W, 0), P2(P.W, P.D), P2(0, P.D), P2(0, 0)]
+    for (x0, y0), (x1, y1) in zip(q, q[1:]):
+        n = int(math.hypot(x1 - x0, y1 - y0) // 14)
+        for k in range(0, n, 2):
+            d.line([(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n),
+                    (x0 + (x1 - x0) * (k + 1) / n, y0 + (y1 - y0) * (k + 1) / n)], fill=(200, 30, 30, 255), width=4)
+    img = Image.alpha_composite(img, ov).convert("RGB")
+    dr = ImageDraw.Draw(img)
+
+    def dimline(p0, p1, text, off=(0, 0)):
+        a, b = np.array(P2(*p0)), np.array(P2(*p1))
+        dr.line([tuple(a), tuple(b)], fill=BLUE, width=3)
+        for e in (a, b):
+            dr.ellipse([e[0] - 5, e[1] - 5, e[0] + 5, e[1] + 5], fill=BLUE)
+        m = (a + b) / 2 + np.array(off)
+        tw = dr.textlength(text, font=f_b)
+        dr.rectangle([m[0] - tw / 2 - 6, m[1] - 18, m[0] + tw / 2 + 6, m[1] + 18], fill=(255, 255, 255))
+        dr.text((m[0] - tw / 2, m[1] - 15), text, fill=BLUE, font=f_b)
+
+    dimline((0, P.D + 60), (P.W, P.D + 60), f"{P.W:.0f} floor space (stand top)")
+    dimline((-60, 0), (-60, P.D), f"{P.D:.0f}", off=(0, 0))
+    dimline((0, -150), (ox + 0.5, -150), f"left {P.LEFT_ALLOW:.1f}")
+    dimline((ox + 996, -150), (P.W, -150), f"right {P.RIGHT_ALLOW:.0f}", off=(0, 40))
+    dimline((ox + 0.5, -230), (ox + 996, -230), "cell 995.5")
+    lab = [((wall - 145, oy + 600), "drawers 290", (125, 60, 152)), ((wall - 200, oy + 845), "wet door", (21, 101, 192)),
+           ((wall - 110, oy + 745), "duct elbow 220", (55, 71, 79)), ((160, 340), "aqueous\ntray", (230, 81, 0)),
+           ((ox + 1080, oy + 720), "mains\nair, data", (46, 125, 50)), ((ox + 500, -420), "front doors 105°",
+                                                                           (46, 125, 50)),
+           ((ox + 500, oy + 425), "MCore cell", INK)]
+    for (x, y), t, c in lab:
+        px, py = P2(x, y)
+        for k, line in enumerate(t.split("\n")):
+            tw = dr.textlength(line, font=f_s)
+            dr.text((px - tw / 2, py - 12 + 24 * k), line, fill=c, font=f_s)
+    out = compose(img, "Top view: the stand in the 1400 x 840 floor space",
+                  [f"Red dashed: the owner's floor space (wall at the back). The cell's back is flush with it; the cell "
+                   f"front sticks out {P.FRONT_OVERHANG:.1f} mm past the stand front (owner accepted).",
+                   f"Left {P.LEFT_ALLOW:.1f} mm: cabinet drawers (290 out), cabinet door, exhaust elbow, aqueous tray. "
+                   f"Right {P.RIGHT_ALLOW:.0f} mm: mains plug, air hose, Ethernet bends.",
+                   "Not inside the space: a riser for the exhaust duct (it would stop the wet door at about 70°, "
+                   "or needs 29 mm behind the wall line) and the cabinet branch hose (crosses the back drawer). "
+                   "See calc S12."], subtitle="numbers in mm, stand frame; feet, casters at any swivel angle, blocks "
+                                              "and ballast all inside")
+    out.save(IMG / "clearances.png", optimize=True)
+    print("wrote clearances.png", out.size)
 
 
 def level_diagram():
@@ -510,7 +557,7 @@ def main(argv=None) -> int:
                 [f"End of step {n}: grey = parts from earlier steps, colour = parts added now."], labels=True)
     if not a.only or 0 in a.only:          # --only 0 = the overviews, the clearance plan and the caster diagram
         overviews(a.cell)
-        clearance_plan()
+        clearance_plan(a.cell)
         level_diagram()
     return 0
 
