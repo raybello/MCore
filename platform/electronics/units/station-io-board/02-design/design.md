@@ -153,7 +153,7 @@ SSR PWM (1 Hz), brakes, lock requests, relays, ARM OFF and `fan_run` sit on the 
 | HB2 ×2 | lid-lock zero-speed AND | lock coil needs FET A (ZERO = spindle tach quiet 0.5 s ∧ motor FG quiet 0.5 s ∧ EN off ≥ 0.5 s) **and** FET B (MCU) | requests the unlock | SF-04, PLr c | 2 diverse speed channels + EN-off timer: an open tach, a broken belt or an open FG keeps the lid locked (calc C); Cat 2-like with the daily open/close as the test |
 | HB3 ×3 | SF-08 over-temperature | own PT100 → bridge → window comparator → set-dominant latch → series FET in the SSR drive | PI control below 200 °C; reads the latch; may reset it only below the trip | SF-08, PLr c | two diverse layers with the CUR-HOT bimetals (ELC-PWR R15, "3-like", PL c) |
 | HB4 | drain decoder | 74HC139 one-of-four + per-drain enable (OX/IOD: ¬SLV ∧ ¬full; SOL: ¬AQX ∧ S-BX ∧ ¬full; AQ: ¬full) | selects the drain | WET-BNC R13 segregation; SF-07 waste full (PLr a) | WET-BNC calc E1: 0 failing sequences of 1.74 M |
-| HB5 | AQX / SLV latches | 74HC74, preset (SET) at power-up; set by drain reeds; SLV reset only by the DI-flow timer; AQX reset by the timer **and** firmware EC OK | EC reading (EZO-EC) | WET-BNC R13 | firmware alone cannot reset (Q1) |
+| HB5 | AQX / SLV latches | 74HC74, preset (SET) at power-up; set by drain reeds; SLV reset only by the DI-flow timer; AQX reset by the timer **and** firmware EC OK | EC reading (EZO-EC) | WET-BNC R13 | firmware alone cannot reset (Q1, PM approved). WET-BNC calc E1a/E1b re-run: 0 failing of 3.49 M sequences with the EC check and **without** it (hardware-only guarantee: timer ≥ 21.6 s vs 19 s modelled rinse, ×1.14); E1c: 1152 would fail only if the rinse model F1 were wrong (WET-BNC design §4.2) |
 | HB6 | solvent overspeed | LM2907 F-V on the WET spindle tach, trip 117–123 rpm, latched, in series with the WET EN opto; armed by SOLV_ARMED (IOB-X, pulled to "armed" on IOB-M: a missing expansion keeps it armed) | caps at 100 rpm | WET-BNC R14 (22.5 % LEL rests on it) | – |
 | HB7 | solvent dispense limiter + bowl level | continuous-on timer 3.6–4.4 s (≤ 4.5 s) blocks P-SOL/V14/V15; `bowl_level_high` blocks every dispense coil; S-BX contact in the solvent coil feed (wiring) | times the dispense | WET-BNC R14, R15 | – |
 | HB8 | output watchdog | TPS3431 window watchdog: WD_OK gates every output driver enable; the 595 chain clears on reset | kicks it; host watchdog 2.0 s (FW-IO-R04) | SF-10, PLr a | – |
@@ -164,6 +164,14 @@ IOB output can energise a WET coil without WET PERMIT**, and the rail is never b
 its own fuse; the control 24 V and the WET rail share only 0 V). The IOB is not in any ELC-PWR PL d path: every
 ELC-PWR function works with the IOB unplugged. The ARM OFF request fails safe (dropped on reset or watchdog → K5
 opens 400 ms later), the guard-unlock relays only pass a supply that ELC-PWR has already gated.
+
+**Known gap in the safety mapping (PM Q3 on PR #70, [MCORE-218](https://plane.raybello.com/voltpak/browse/MCORE-218/)):**
+the arm FAULT input `fault_arm` (M-J3) is **not used, strapped to no-fault** at the connector until ARM-INT names a
+hardware fault source on the B601-DM side (or confirms there is none and PGM-REQ drops it from ICD-09 §9.4). Until
+then a hung or faulted arm driver is **not** reported to the IOB in hardware; the arm is covered only by the SW-ORC
+driver state over USB-CAN and by the ELC-PWR chain (K5, Cat 1), which does not depend on this input. The strap is a
+labelled link in the M-J3 plug (not a hidden jumper on the board), listed in the 04-build harness table, and FW-IO
+reports `fault_arm` as "not wired" in the ICD-06 safety-state message instead of "healthy".
 
 **Single faults checked (05 repeats them as tests):** MCU stuck high on any output → WD_OK low in ≤ 1.6 s (TPS3431,
 UNVERIFIED) and HB1–HB7 still gate; ribbon unplugged → IOB-X outputs lose SPI and latch off (595 OE pulled high
@@ -331,13 +339,13 @@ Levers 1–3 overlap (3 removes one of the setups that 1 spreads): together ≈ 
 | ELC-IOB-R21 fabrication | JLC PCBA; Carvera base plate | met; I |
 | ELC-IOB-R22 space, cost | 0 cell warnings; cost **not met** (+$144, Q11) | open: owner |
 
-## 14. Open questions (PR body; Project Manager unless marked owner)
+## 14. Questions and decisions (PM review round 1 on PR #70, 2026-12-15: Q1–Q10, Q12 approved as recommended; Q11 with the owner)
 
-| # | Question | Recommendation |
+| # | Question | Recommendation (decision: approved as recommended unless noted) |
 |---|---|---|
-| Q1 | WET-BNC wants a hardware 1.2 MΩ·cm comparator for the AQX reset, but the EZO-EC is digital (C1). | AQX reset = hardware DI-flow timer (24 s with the AQ drain open) **AND** firmware EC ≥ 1.2 MΩ·cm for 5 s. Alternative: an analog conductivity front end on IOB-X (+$15, second cell electrode pair). |
+| Q1 | WET-BNC wants a hardware 1.2 MΩ·cm comparator for the AQX reset, but the EZO-EC is digital (C1). | AQX reset = hardware DI-flow timer (24 s with the AQ drain open) **AND** firmware EC ≥ 1.2 MΩ·cm for 5 s. Alternative: an analog conductivity front end on IOB-X (+$15, second cell electrode pair). **PM: approved**, condition met: WET-BNC calc E1a/E1b re-run, guarantee recorded in WET-BNC design §4.2. |
 | Q2 | The SF-08 "own sensor" is in no BOM (C2). | IOB-C04 PT100 on this BOM ($10); CUR-HOT adds a second Ø4 hole in CUR-M02 (intake). |
-| Q3 | FAULT returns: MCB-C missing in ICD-09; the arm "driver FAULT" has no identified hardware source (C3). | 4 inputs; arm input strapped until ARM-INT names a source; ICD-09 §9.4 updated by PGM-REQ. |
+| Q3 | FAULT returns: MCB-C missing in ICD-09; the arm "driver FAULT" has no identified hardware source (C3). | 4 inputs; arm input strapped until ARM-INT names a source; ICD-09 §9.4 updated by PGM-REQ. **PM: approved**, condition met: known gap in §5. |
 | Q4 | One or two guard-unlock relays (C4)? | Two (L, R) per ICD-06, + 1 spare. |
 | Q5 | `heat_smoke` status: B18 has only one contact (C5). | ELC-PWR picks a B18 with a second NC/NO contact (or reads the PNOZ status of I20); 2 IOB inputs. |
 | Q6 | "S5" names both the door-request button and the paddle sensor (C6). | Button → S12 in ELC-PWR and ICD-09. |
@@ -345,7 +353,7 @@ Levers 1–3 overlap (3 removes one of the setups that 1 spreads): together ≈ 
 | Q8 | S1–S4, S8 have no BOM owner; PAL-S06 is a switch-output part (C8). | Each station's BOM carries its sensor (S1/S2 in the utilities allowance, S3 PRS-CHK, S4 PRS-T4N, S8/S9 WET-BNC); only S5 here (ARM-WEE Q8); S6 ordered as the 1–5 V variant. |
 | Q9 | Rack inputs 6 / 66 mA ([MCORE-205](https://plane.raybello.com/voltpak/browse/MCORE-205/)) vs 5 / 55 mA (ARM-RCK design) (C9). | 5 used + a 6th spare header; close MCORE-205 against the merged design. |
 | Q10 | R08 names Phoenix MC 1.5/10-ST-3.81 plugs; the IOB uses Phoenix-compatible clone headers ($0.04 vs ~$0.25 per position). | Keep the clones; check the fit of one Phoenix plug at bring-up; fall back to genuine Phoenix headers for M-J2/J3 only (+$5). |
-| Q11 (**owner, cost**) | ELC-IOB BOM **$300 vs $156** allocation (+$144): 140 channels on two PCBAs against an allocation sized for R04/R05. | Accept ≈ $300 for rev 1 (2-set build); levers 1–3 (§12) to ≈ $180 in the MV cost-down study. |
+| Q11 (**owner, cost**) | ELC-IOB BOM **$300 vs $156** allocation (+$144): 140 channels on two PCBAs against an allocation sized for R04/R05. | Accept ≈ $300 for rev 1 (2-set build); levers 1–3 (§12) to ≈ $180 in the MV cost-down study. **Pending with the owner** ([MCORE-220](https://plane.raybello.com/voltpak/browse/MCORE-220/)); does not block the review gate (PM). |
 | Q12 | ELC-PWR F42 now feeds two boards (+6.2 W on PS3, 90 W of 150 W). | Two terminal outputs on F42 (5 A, 1.92 A plausible); no new fuse; ELC-PWR notes it in 04-build (intake). |
 
 ## 15. UNVERIFIED and verification approach

@@ -58,6 +58,9 @@ D  Dispense: pressure pot, valve timing, puddle volume 3-5 ml +-10 % (R02)
 
 E  Drain segregation in hardware: exhaustive check of the logic (R13, SAF-HAZ-R08)
   E1 request sequences (depth <= 3, every drain/dispense/sensor combination) that put oxidiser or iodide into the solvent line or solvent into the oxidiser/iodide lines            0 of 1742520 PASS  (limit 0) 
+  E1a same check from power-up and from a rinsed state, AQX reset = hardware DI-flow timer AND firmware EC OK (ELC-IOB HB5, PM Q1 on PR #70)            0 of 3485040 PASS  (limit 0) 
+  E1b as E1a with the EC check removed (hardware only: timer reset of AQX and SLV)            0 of 3485040 PASS  (limit 0) rests on F1: timer >= 21.6 s (nominal 24 s) vs 19 s modelled rinse to 1.2 MOhm cm: x1.14 (nominal x1.26)
+  E1c sensitivity: hardware only AND a timer rinse that leaves residue (F1 wrong)         1152 of 3485040 failing sequences if the rinse were too short: the hardware-only guarantee rests on the F1 rinse time; the firmware EC check (E1a) and the per-run DI inlet check are the second barrier for that case
   E2 one drain at a time                                                      decoder          2-to-4 decoder (74HC139 class) drives the 4 drain pilot coils: two coils cannot be on together; a stuck coil (FMEA) is caught by the drain valve position switches
   E3 a dispense without any open drain                                     impossible          DI pilot air via the OR of the drain pilot lines; chemistry pilot air from its own drain pilot line
   E4 power-up state                                                      rinse required          both latches SET: first step must be a DI rinse to the AQ drain
@@ -155,4 +158,4 @@ M  Cycle time for TV-1 (R21)
   M1 index + lid up + arm pick                                                     25 s        
   M2 total per wafer                                                              7.6 min      PASS  (limit <= 12) PRC-RCP owns the recipe; etch times are TV-1 estimates (Au 200 nm at ~1 nm/s for TFA class, Cr 10 nm in < 30 s)
 
-Checks: 45/45 pass
+Checks: 47/47 pass
