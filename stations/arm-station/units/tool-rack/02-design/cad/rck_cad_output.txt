@@ -40,27 +40,27 @@ RCK-C05 tie-rod s5 (COTS, simplified)                steel  vol     5706.2 mm3  
 RCK-C01 PEEK balls s5 (COTS, simplified)             PEEK   vol      100.5 mm3  mass      0.1 g  x  424.3.. 479.6  y  538.6.. 619.6  z  186.4.. 190.4
 RCK-C06 lead-in dowels s5 (COTS, simplified)         steel  vol      597.4 mm3  mass      4.7 g  x  415.6.. 478.6  y  535.2.. 624.4  z  182.0.. 194.0
 RCK-J01 sensor PCB s5 (simplified)                   PCB    vol       84.3 mm3  mass      0.2 g  x  416.7.. 430.2  y  608.3.. 619.4  z  185.4.. 187.7
-RCK-S01 base plate A (s1)                            6061   vol    55956.5 mm3  mass    151.1 g  x  125.8.. 221.8  y  251.8.. 347.8  z    1.0..   7.3
-RCK-C08 shim-ring pads A (COTS, simplified)          steel  vol      254.5 mm3  mass      2.0 g  x  131.5.. 218.5  y  256.5.. 343.5  z    0.0..   1.0
-RCK-S01 base plate B (s2)                            6061   vol    44628.5 mm3  mass    120.5 g  x  225.6.. 339.4  y  274.8.. 388.6  z    1.0..   7.4
-RCK-C08 shim-ring pads B (COTS, simplified)          steel  vol      254.5 mm3  mass      2.0 g  x  256.5.. 318.5  y  306.5.. 368.5  z    0.0..   1.0
-RCK-S01 base plate C (s3+acc)                        6061   vol    82318.1 mm3  mass    222.3 g  x  315.6.. 490.3  y  190.3.. 314.0  z    1.0..   7.3
-RCK-C08 shim-ring pads C (COTS, simplified)          steel  vol      254.5 mm3  mass      2.0 g  x  356.5.. 468.5  y  206.5.. 293.5  z    0.0..   1.0
-RCK-S01 base plate D (s4)                            6061   vol    34856.4 mm3  mass     94.1 g  x  252.2.. 328.2  y  405.8.. 481.8  z    1.0..   7.4
-RCK-C08 shim-ring pads D (COTS, simplified)          steel  vol      254.5 mm3  mass      2.0 g  x  281.5.. 318.5  y  431.5.. 468.5  z    0.0..   1.0
-RCK-S01 base plate E (s5)                            6061   vol    44957.4 mm3  mass    121.4 g  x  353.0.. 439.0  y  513.0.. 599.0  z    1.0..   7.3
-RCK-C08 shim-ring pads E (COTS, simplified)          steel  vol      254.5 mm3  mass      2.0 g  x  356.5.. 418.5  y  531.5.. 593.5  z    0.0..   1.0
+RCK-S01 base plate A (s1)                            6061   vol    35799.2 mm3  mass     96.7 g  x  135.8.. 211.8  y  261.8.. 337.8  z    1.0..   7.3
+RCK-C08 shim-ring pads A (COTS, simplified)          steel  vol      273.3 mm3  mass      2.1 g  x  155.5.. 193.5  y  280.5.. 318.5  z    0.0..   1.0
+RCK-S01 base plate B (s2)                            6061   vol    35799.2 mm3  mass     96.7 g  x  230.6.. 334.4  y  279.8.. 383.6  z    1.0..   7.3
+RCK-C08 shim-ring pads B (COTS, simplified)          steel  vol      273.3 mm3  mass      2.1 g  x  255.5.. 293.5  y  305.5.. 343.5  z    0.0..   1.0
+RCK-S01 base plate C (s3+acc)                        6061   vol    83260.9 mm3  mass    224.8 g  x  315.6.. 490.3  y  190.3.. 314.0  z    1.0..   7.3
+RCK-C08 shim-ring pads C (COTS, simplified)          steel  vol      273.3 mm3  mass      2.1 g  x  330.5.. 468.5  y  206.5.. 293.5  z    0.0..   1.0
+RCK-S01 base plate D (s4)                            6061   vol    35799.2 mm3  mass     96.7 g  x  252.2.. 328.2  y  405.8.. 481.8  z    1.0..   7.3
+RCK-C08 shim-ring pads D (COTS, simplified)          steel  vol      273.3 mm3  mass      2.1 g  x  255.5.. 318.5  y  431.5.. 469.5  z    0.0..   1.0
+RCK-S01 base plate E (s5)                            6061   vol    35799.2 mm3  mass     96.7 g  x  358.0.. 434.0  y  518.0.. 594.0  z    1.0..   7.3
+RCK-C08 shim-ring pads E (COTS, simplified)          steel  vol      273.3 mm3  mass      2.1 g  x  380.5.. 418.5  y  530.5.. 568.5  z    0.0..   1.0
 RCK-M04 accessory block                              6061   vol    15691.4 mm3  mass     42.4 g  x  414.0.. 486.0  y  249.0.. 271.0  z  128.0.. 140.0
 RCK-C04 accessory column tube (COTS, saw-cut)        6061   vol    13855.4 mm3  mass     37.4 g  x  440.5.. 459.5  y  250.5.. 269.5  z    7.3.. 128.0
 RCK-C09 purge cup (COTS, simplified)                 COTS   vol      907.9 mm3  mass          -  x  418.0.. 434.0  y  252.0.. 268.0  z  130.0.. 146.0
 RCK-C10 nozzle brush (COTS, simplified)              COTS   vol     1855.1 mm3  mass          -  x  444.0.. 456.0  y  254.0.. 266.0  z  130.0.. 148.0
 RCK-C11 scribe tip target Si (COTS, simplified)      COTS   vol       50.0 mm3  mass          -  x  469.0.. 479.0  y  255.0.. 265.0  z  139.4.. 139.9
 
-rack (no tools, no collars): 1487.6 g of modelled parts (made + magnets, balls, PCBs)
+rack (no tools, no collars): 1390.3 g of modelled parts (made + magnets, balls, PCBs)
 rack collar RCK-M05 (on each docking tool): 34.8 g + target
-base plate A (slots [1]): 96.0 x 96.0 mm; type P on the deck grid: L1 (137.5, 262.5), L2 (187.5, 337.5) (90.1 mm apart), clamp bolts + pads [(137.5, 337.5), (162.5, 262.5), (212.5, 312.5)]
-base plate B (slots [2]): 113.8 x 113.8 mm; type P on the deck grid: L1 (262.5, 312.5), L2 (287.5, 362.5) (55.9 mm apart), clamp bolts + pads [(262.5, 362.5), (287.5, 312.5), (312.5, 337.5)]
-base plate C (slots [3, 'acc']): 174.7 x 123.8 mm; type P on the deck grid: L1 (337.5, 262.5), L2 (462.5, 212.5) (134.6 mm apart), clamp bolts + pads [(362.5, 287.5), (412.5, 212.5), (462.5, 237.5)]
-base plate D (slots [4]): 76.0 x 76.0 mm; type P on the deck grid: L1 (262.5, 462.5), L2 (312.5, 437.5) (55.9 mm apart), clamp bolts + pads [(287.5, 437.5), (287.5, 462.5), (312.5, 462.5)]
-base plate E (slots [5]): 86.0 x 86.0 mm; type P on the deck grid: L1 (362.5, 537.5), L2 (412.5, 587.5) (70.7 mm apart), clamp bolts + pads [(362.5, 587.5), (387.5, 537.5), (412.5, 562.5)]
+base plate A (slots [1]): 76.0 x 76.0 mm; 3-2-1 on the deck grid: pin (162.5, 287.5), clamp bolts [(162.5, 312.5), (187.5, 287.5)] (shim-ring pads at all three)
+base plate B (slots [2]): 103.8 x 103.8 mm; 3-2-1 on the deck grid: pin (262.5, 312.5), clamp bolts [(287.5, 312.5), (287.5, 337.5)] (shim-ring pads at all three)
+base plate C (slots [3, 'acc']): 174.7 x 123.8 mm; 3-2-1 on the deck grid: pin (337.5, 262.5), clamp bolts [(387.5, 287.5), (462.5, 212.5)] (shim-ring pads at all three)
+base plate D (slots [4]): 76.0 x 76.0 mm; 3-2-1 on the deck grid: pin (262.5, 462.5), clamp bolts [(287.5, 437.5), (312.5, 462.5)] (shim-ring pads at all three)
+base plate E (slots [5]): 76.0 x 76.0 mm; 3-2-1 on the deck grid: pin (387.5, 537.5), clamp bolts [(387.5, 562.5), (412.5, 537.5)] (shim-ring pads at all three)
 wrote export/ARM-RCK.step, ARM-RCK_with_tools.step, ARM-RCK_slot1_seated.step, part STEPs, cad_report.json

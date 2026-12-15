@@ -310,9 +310,10 @@ def _seg_dist(p, a, b):
 
 
 def grid_holes(poly, feet):
-    """ICD-01 1.4 type P on the deck grid (G(i, j) = (12.5 + 25 i, 12.5 + 25 j)): L1 and L2 as far apart as the plate
-    allows, then 3 clamp bolts (each with its shim-ring pad) spanning the widest triangle; all >= 9 mm inside the plate
-    and >= 14 mm from a column foot."""
+    """3-2-1 fixing on the deck grid (G(i, j) = (12.5 + 25 i, 12.5 + 25 j); PM review round 1): one locating pin L1
+    (Ø8 g6 in a reamed 8 H7 hole) and 2 M6 clamp bolts, the three spanning the widest triangle, with a shim-ring pad
+    under each (Z). The pin sets X/Y; the clamped friction holds the rotation, so a refitted plate needs its slot
+    re-taught. All >= 9 mm inside the plate and >= 14 mm from a column foot."""
     from matplotlib.path import Path as Poly
     import itertools
     pp = Poly(poly)
@@ -326,13 +327,10 @@ def grid_holes(poly, feet):
             if d_edge < 9 or min(math.hypot(x - fx, y - fy) for _, fx, fy in feet) < 14:
                 continue
             cand.append((x, y))
-    l1, l2 = max(((a, b) for a in cand for b in cand if a < b), key=lambda ab: math.dist(*ab))
-    rest = [c for c in cand if c not in (l1, l2)]
-
     def area(a, b, c):
         return abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
-    bolts = list(max(itertools.combinations(rest, 3), key=lambda t: area(*t))) if len(rest) >= 3 else rest
-    return l1, l2, bolts
+    tri = max(itertools.combinations(cand, 3), key=lambda t: area(*t))
+    return tri[0], None, list(tri[1:])
 
 
 def base_plates():
@@ -340,11 +338,11 @@ def base_plates():
     out = []
     for feet in groups():
         m = 0.0
-        while True:                                  # grow a small foot plate until it holds L1, L2 and 3 bolts
+        while True:                                  # grow a small foot plate until it holds the pin and 2 bolts
             poly = base_outline(feet, m)
             try:
                 l1, l2, bolts = grid_holes(poly, feet)
-                if len(bolts) == 3:
+                if len(bolts) == 2:
                     break
             except ValueError:
                 pass
@@ -352,9 +350,6 @@ def base_plates():
         assert _poly_clearance(poly) >= -0.5, "base plate within 20 mm of a station or inside the arm-base keep-out"
         s = cq.Workplane("XY").workplane(offset=P.PAD_H).polyline(poly).close().extrude(P.BASE_T)
         s = s.cut(cyl(4.0, 0, 10, *l1))                                     # L1 Ø8 H7 (reamed)
-        ang = math.atan2(l1[1] - l2[1], l1[0] - l2[0])                     # L2 slot, long axis toward L1
-        slot = box(-4.0, 4.0, -4.0, 4.0, 0, 10).union(cyl(4.0, 0, 10, -4, 0)).union(cyl(4.0, 0, 10, 4, 0))
-        s = s.cut(slot.rotate((0, 0, 0), (0, 0, 1), math.degrees(ang)).translate((l2[0], l2[1], 0)))
         for bx, by in bolts:
             s = s.cut(cyl(3.3, 0, 10, bx, by))
         for _, cx, cy in feet:
@@ -364,10 +359,11 @@ def base_plates():
 
 
 def pads(fix):
-    """RCK-C08: DIN 988 shim rings 6 x 12 x 1.0 under the plate at the clamp bolts = the type P contact pads."""
+    """RCK-C08: DIN 988 shim rings 1.0 thick under the plate at the 2 clamp bolts (6 x 12) and the pin (8 x 14) = the
+    3 contact pads (Z) of the 3-2-1 fixing."""
     s = None
-    for (x, y) in fix[2]:
-        c = cyl(6.0, 0, P.PAD_H, x, y).cut(cyl(3.0, -1, 2, x, y))
+    for (x, y), (ro, ri) in [(b, (6.0, 3.0)) for b in fix[2]] + [(fix[0], (7.0, 4.0))]:
+        c = cyl(ro, 0, P.PAD_H, x, y).cut(cyl(ri, -1, 2, x, y))
         s = c if s is None else s.union(c)
     return s, fix[2]
 
@@ -501,13 +497,13 @@ if __name__ == "__main__":
         report["base_plates"].append({"name": chr(65 + gi), "feet": [f[0] for f in feet],
                                       "size": [round(bb.xlen, 1), round(bb.ylen, 1)],
                                       "outline": [[round(x, 1), round(y, 1)] for x, y in poly],
-                                      "L1": fix[0], "L2": fix[1], "L1_L2_mm": round(math.dist(fix[0], fix[1]), 1),
+                                      "pin": fix[0],
                                       "bolts": fix[2]})
     report["column_feet"] = column_feet()
     print(f"\nrack (no tools, no collars): {m_rack:.1f} g of modelled parts (made + magnets, balls, PCBs)")
     print(f"rack collar RCK-M05 (on each docking tool): {m_coll} g + target")
     for bp in report["base_plates"]:
-        print(f"base plate {bp['name']} (slots {bp['feet']}): {bp['size'][0]} x {bp['size'][1]} mm; type P on the deck grid: "
-              f"L1 {bp['L1']}, L2 {bp['L2']} ({bp['L1_L2_mm']} mm apart), clamp bolts + pads {bp['bolts']}")
+        print(f"base plate {bp['name']} (slots {bp['feet']}): {bp['size'][0]} x {bp['size'][1]} mm; 3-2-1 on the deck grid: "
+              f"pin {bp['pin']}, clamp bolts {bp['bolts']} (shim-ring pads at all three)")
     (HERE / "cad_report.json").write_text(json.dumps(report, indent=1, default=str))
     print("wrote export/ARM-RCK.step, ARM-RCK_with_tools.step, ARM-RCK_slot1_seated.step, part STEPs, cad_report.json")

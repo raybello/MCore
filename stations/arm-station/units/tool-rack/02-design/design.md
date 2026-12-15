@@ -10,7 +10,7 @@
 | Calcs | `calcs/rck_calcs.py` → `rck_calcs_output.txt` (sections A–K, quoted as calcs A … K); `calcs/rck_layout.py` → `rck_layout_output.txt` (slot search); `calcs/rck_sweep.py` (other stations' swept paths); `calcs/rck_arm_check.py` → `rck_arm_check_output.txt` (arm check R, P, H, X, E, B); `calcs/rck_wio_clearance.py` → `rck_wio_clearance_output.txt` |
 | CAD | `cad/rck_cad.py` → part STEPs, `cad/export/ARM-RCK.step` + `.glb` (ADR-0018, deck frame), `cad/ARM-RCK_with_tools.step` (renders); placement in `00-program/layout/placements.yaml` |
 | Visuals | `img/` (renders by `tools/render.py`, plots and the arm GIF by `img/render_rck.py`), section 10 |
-| BOM | `bom.csv`: **BOM $274 vs allocation $90 (cost-allocations.md): +$184, owner question Q7** |
+| BOM | `bom.csv`: **BOM $228 vs allocation $90 (cost-allocations.md): +$138 after the PM's two cost levers, accepted for rev 1 by the owner (Q7)** |
 
 ## 1. What it is
 
@@ -40,7 +40,7 @@ here as long as the tools keep the collar.
  z -12.1┤══ yoke RCK-M01 top face = ball plane (1/4 in 6061, 1.5 mm reliefs under the tabs, Ø4 lead-in dowels) ══
  z -18.4┤══ yoke underside, 3 mm square socket ══
         │   column: 3/4 in 6061 square tube on an M6 tie-rod (nut on the yoke, thread in the base)
- z -112.7┤══ base plate RCK-S01 (1/4 in 6061) on 3 shim-ring pads, type P on the deck grid ══
+ z -112.7┤══ base plate RCK-S01 (1/4 in 6061) on 3 shim-ring pads, 3-2-1 on the deck grid ══
 ```
 
 **Why a collar and a magnet (the plate alone cannot hold a docking tool).** The master envelopes the whole ATC-TP
@@ -87,11 +87,11 @@ down (calcs B). The fork's centre of mass is inside its triangle, so it needs no
 | ARM-RCK-R12 parked envelopes | 3D point clouds | pairs ≥ 7.4 mm (rule 5, Q2c); other stations ≥ 22.8 mm; arm-base keep-out cleared by 2.2 mm; WIO-CAS carrier 41.0 mm | meets (A); keep-out thin |
 | ARM-RCK-R13 hot surfaces | — | 50.8 mm to the CUR lid, 54.3 mm to the plate (≥ 43) | meets |
 | ARM-RCK-R14 mass | CAD + fasteners | 1.76 kg (≤ 4.0) | meets |
-| ARM-RCK-R15 fixing | ICD-01 type P per base plate: L1, L2 on the deck grid, 3 shim-ring pads under 3 M6 clamp bolts | 5 plates; L1–L2 56–135 mm apart (ICD-01 asks ≥ 150: Q6) | meets with Q6 |
+| ARM-RCK-R15 fixing | 3-2-1 per base plate (PM review round 1): 1 locating pin, 2 M6 clamp bolts, 3 shim-ring pads on the deck grid | 5 plates; a refitted plate needs its slot re-taught | meets with Q6 |
 | ARM-RCK-R16 electrical safety | 5 V from the IOB, no exposed live parts, recessed magnets | calcs J | meets (I) |
 | ARM-RCK-R17 fabrication | Carvera: 5 yokes (finishing), 4 collars, accessory block; laser: 5 base plates + 5 blanks; JLCPCB: sensor PCBs | §13 | meets (I) |
 | ARM-RCK-R18 extras reachable | accessory block at (450, 260) | arm check X | meets (A) |
-| ARM-RCK-R19 cost | `bom.csv` | $274 vs $90 | **over: owner question Q7** |
+| ARM-RCK-R19 cost | `bom.csv` | $228 vs $90 (collars in the tool budgets, 3-2-1 fixing) | **over, accepted for rev 1 by the owner (Q7)** |
 
 ## 3. Parts
 
@@ -100,9 +100,9 @@ down (calcs B). The fork's centre of mass is inside its triangle, so it needs no
 | RCK-M01 yoke D × 4 / RCK-M02 yoke F × 1 | 1/4 in 6061 sector r 31–54 with lobes; top face = ball plane; reamed ball holes, reamed 4 H7 post holes, reliefs (D), magnet and sensor pockets, column socket, M6 clearance | SendCutSend blank (RCK-S02/S03) + Carvera finishing | a flat profile: the laser cuts it in the base-plate order; the Carvera does only the precise features (2.2 h for four, 1.1 h for the fork yoke) |
 | RCK-M05 rack collar × 4 | Ø48 × 6.5 disc + 3 tabs with 2.0 mm vees and 1.5 mm side chamfers, target pocket, 4 × M3, wire bore, U1/U2 bores | Carvera 6061 | tool-side precision part, 2 setups (12.1 h for four) |
 | RCK-M04 accessory block | cup and brush pockets, target land | Carvera 6061 | small block from an offcut |
-| RCK-S01 base plates A–E | one per column group, 76–175 mm, tapped tie-rod holes, L1/L2, 3 M6 | SendCutSend 6061 1/4 in | plain profiles, one order with the blanks |
+| RCK-S01 base plates A–E | one per column group, 76–175 mm, tapped tie-rod holes, 1 locating-pin hole, 2 M6 | SendCutSend 6061 1/4 in | plain profiles, one order with the blanks |
 | RCK-C04 column tube × 6 | 3/4 in square 6061 tube, saw-cut 105 mm (docking), 184 mm (fork), 126 mm (accessory) | COTS, cut by hand | square ends by saw + file; the fork column's end face needs Z > 130 mm |
-| RCK-C01…C12 | PEEK balls Ø4, N52 magnets, steel targets, tie-rods, Ø4 dowels, type P pins, shim rings, cup, brush, Si chip, harness | COTS | — |
+| RCK-C01…C12 | PEEK balls Ø4, N52 magnets, tie-rods, Ø4 dowels, locating pins, shim rings, cup, brush, Si chip, harness | COTS | — |
 | RCK-J01 × 5 | ITR8307 + LMV331 sensor PCBA, 8 × 12 mm | JLCPCB | FR4 (no fiberglass on the Carvera) |
 
 **Assembly order.**
@@ -110,7 +110,8 @@ down (calcs B). The fork's centre of mass is inside its triangle, so it needs no
 1. Press the balls and the dowels into the yokes. Fit the magnets with shims (force gauge: 5.3 N at the target, OI-2).
 2. Screw each tie-rod into its tapped base plate, slide on the column tube and set the yoke on top (square socket).
    Align the yoke yaw with the slot gauge (a printed template of the slot axes, ±0.5°) and torque the nut to ~3.5 N·m.
-3. Set each base plate on the deck: L1, L2, then 3 M6 bolts through the shim-ring pads.
+3. Set each base plate on the deck on its locating pin, then 2 M6 bolts through the shim-ring pads (a third pad sits
+   around the pin). Teach the slot after every refit: the rotation is held by the clamp friction only.
 4. Fit the sensor PCBs into their pockets. Route the harness under the base plates to the RCK pass-through.
 5. Fit the accessory column with the cup, the brush and the chip.
 
@@ -135,9 +136,11 @@ down to T at ≤ 20 mm/s; it LOCKs, checks the ID, then lifts 60 mm. The magnet 
 
 **IOB (ICD-06; Q5).** 5 digital inputs (open drain, pull-up on the IOB), 5 V 55 mA for 5 sensors.
 
-**Deck (ICD-01 §1.4, type P).** One plate per column group (`cad/cad_report.json` base_plates): A (slot 1), B (slot 2),
-C (slot 3 + accessory), D (slot 4), E (slot 5 fork). Each has L1, L2 and 3 M6 clamp bolts with shim-ring pads on deck
-grid holes.
+**Deck (3-2-1, PM review round 1).** One plate per column group (`cad/cad_report.json` base_plates): A (slot 1),
+B (slot 2), C (slot 3 + accessory), D (slot 4), E (slot 5 fork). Each has 1 locating pin (Ø8 g6 in a reamed 8 H7 hole)
+and 2 M6 clamp bolts on deck grid holes, with a 1.0 mm shim-ring pad under each bolt and around the pin. The pin sets
+X/Y; the clamp friction holds the rotation, so **a refitted plate needs its slot re-taught** (SW-ORC / ARM-INT
+teach step, R15).
 
 ## 5. Slot layout (R04, R11, R12; `calcs/rck_layout.py`, `calcs/rck_sweep.py`, `calcs/rck_arm_check.py`)
 
@@ -304,7 +307,7 @@ docking tool (inside its 250 g, ICD-02 §2.3).
 | Hot surfaces | 50.8 mm from the CUR plate and lid; nothing printed on the rack | R13, DR-06 |
 | Falling tool | a tool not seated reads not-PRESENT, so ARM-ATC will not open (R16); a dropped 250 g tool falls ≤ 120 mm (fork ≤ 200 mm) inside the closed cell | equipment damage only (SAF-HAZ FMEA input) |
 
-**Thin margins (flagged):**
+**Thin margins (flagged; accepted by the PM at review round 1, 2026-12-15, all measured in 05):**
 
 * magnet tipping factor if the pull is 30 % below the model: × 1.71 (OI-2);
 * PEEK ball contact: × 1.37;
@@ -315,35 +318,47 @@ docking tool (inside its 250 g, ICD-02 §2.3).
 
 ## 9. Cost (AGENTS.md 4a)
 
-**BOM $274 vs allocation $90 (cost-allocations.md): $184 over. This is an open question for the owner (Q7).**
+**BOM $228 vs allocation $90 (cost-allocations.md): $138 over, accepted for rev 1 by the owner (Q7, 2026-12-15); the
+remaining levers go to the MV cost-down study (`cost-allocations.md`, overruns table).**
 No line is a quote: all are ASSUMPTION or catalogue-class prices.
 
 | Line | Amount | Basis |
 |---|---|---|
 | 5 base plates + 5 yoke blanks (SendCutSend) | $90 | ASSUMPTION (ELC-PWR-P01 class) |
-| Type P pins (10), fixing kits (5) | $65 | catalogue class |
-| Sensor PCBA × 10 + harness × 5 | $37 | ASSUMPTION (small JLCPCB PCBA lines) |
-| Stock for 4 collars + accessory block | $25 | ASSUMPTION |
+| Sensor PCBA × 10 + harness × 5 (kept, PM Q5) | $37 | ASSUMPTION (small JLCPCB PCBA lines) |
+| Locating pins (5), fixing kits (5) | $40 | catalogue class |
+| PEEK balls, magnets, dowels, tie-rods | $25 | catalogue class |
 | Column tube 4 ft | $22 | catalogue class |
-| PEEK balls, magnets, targets, dowels, tie-rods | $27 | catalogue class |
 | Cup, brush | $8 | — |
+| Accessory-block offcut | $5 | ASSUMPTION |
 
-Why it is over:
+**Applied at the PM review (round 1), −$46:**
+
+* The rack collars RCK-M05 and their steel targets move to the tool units' budgets, where ICD-04 §4.6 puts them
+  (~$5.30 per docking tool: 5/16 in 6061 stock and a Ø10 × 2 steel disc; PRS-T1S/T2P/T3D/T4N, [MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/)).
+  ARM-RCK still mills them on the Carvera.
+* 3-2-1 fixing on every base plate instead of full type P: 1 pin and 2 clamp bolts instead of 2 pins and 3 bolts. A
+  refitted plate needs its slot re-taught (§4).
+
+Not taken: the bare-sensor / IOB-ADC lever (−$25). The PM keeps the small sensor PCBAs (Q5), because the IOB is not
+designed yet and 5 more ADC channels is a poor trade.
+
+Why it is still over:
 
 * The $90 allocation assumed one printed rack with steel vee inserts.
 * The owner's Carvera rule, the plate-frame interface and the hold-down for off-axis tools made it metal yokes on
-  columns, plus 4 rack collars that the docking tools carry.
-* The layout spreads the rack over five base plates, each fixed by type P (pins and clamp bolts per plate).
+  columns.
+* The layout spreads the rack over five base plates.
 
-**Levers (for the owner):**
+**MV cost-down candidates (owner decision Q7):**
 
-* Rack collars ($15 of stock and their machining) to the tool units' budgets, where the ICD puts them: −$15.
-* Bare ITR8307 sensors wired to IOB analog inputs, no PCBA: −$25 (the IOB does the threshold; it needs ADC inputs).
-* Two M6 clamp bolts and one locating pin per small plate (a 3-2-1 with the shim pads) instead of full type P: −$35.
-* Yoke blanks and base plates cut from the ORD-017 deck sheet remnant if it fits: −$40 (ask SendCutSend).
+* Yoke blanks and base plates from the ORD-017 deck-sheet remnant, if it fits (about −$40). It needs supplier
+  contact, so it is an owner action on ORD-017 ([MCORE-214](https://plane.raybello.com/voltpak/browse/MCORE-214/)).
+* One combined base plate where neighbouring slots allow (about −$15).
+* The sensor PCBAs on one shared rack panel (about −$10).
 
-With all four: ~$159. Re-run on this branch: `00-program/bom/calcs/allocations.py` → projected cell
-**$19,516 → $19,700** on main after PR #66 (`cost-allocations.md`, `cost-rollup.md`).
+Re-run on this branch: `00-program/bom/calcs/allocations.py` → projected cell **$19,654** (was $19,516 on main before
+this PR; `cost-allocations.md`, `cost-rollup.md`).
 
 ## 10. Visuals and how to regenerate
 
@@ -361,7 +376,8 @@ check P (≥ 22.8 mm to every station, 2.2 mm outside the arm-base keep-out).
 
 ## 11. Open questions (for the design review)
 
-Each has a recommendation. Design questions go to the Project Manager; Q7 (cost) goes to the owner. Owner decision
+Q1–Q6 were decided by the Project Manager on 2026-12-15 (PR #68 review round 1, `../03-review/review.md`): all as
+recommended, except that Q5 keeps the small sensor PCBAs. The owner accepted Q7 (cost) the same day. Owner decision
 already taken: **5 tools, the spare is removed** (2026-12-14; R01, plan.md 6.2.4, ICD-01 §1.3, ICD-02 §2.7, ARM-ATC;
 PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)).
 
@@ -374,8 +390,8 @@ PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)
 | Q3 | The rack holds docking tools through a collar under the ATC-TP plate (class D vees, steel target); ICD-04 §4.6 said "the ICD-02 ball set". | **Adopt the collar standard (§4); ARM-RCK makes the 4 RCK-M05 collars.** The tool brackets attach 6.5 mm lower; +36 g per tool. Intake [MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/). |
 | Q4 | The fork's 1.2 mm vees give 1.20 mm capture (DR-03 asks 1.5). | **ARM-WEE cuts its vees 2.0 deep and chamfers the tab sides 1.5 × 45°** (CAM change, fork in build): capture 2.00 mm / 2.86°. Intake [MCORE-203](https://plane.raybello.com/voltpak/browse/MCORE-203/). |
 | Q5 | Presence sensing on the IOB. | **5 open-drain digital inputs + 5 V 55 mA** on the ELC-IOB expansion board. Intake [MCORE-205](https://plane.raybello.com/voltpak/browse/MCORE-205/). |
-| Q6 | R03 "SendCutSend base + printed cradles with steel vee inserts", and the ICD-01 §1.4 rule "L1 and L2 ≥ 150 mm apart" on the small base plates (56–135 mm). | **R03 → "SendCutSend base plates and yoke blanks, Carvera finishing, PEEK balls; vees on the tools"** (owner Carvera rule). **Accept the shorter L1–L2.** H7/g6 at 56 mm gives ≤ 0.5 mrad, i.e. ≤ 0.03 mm at the vees, against the ±1.5 mm capture; taught poses survive a refit (R15 T in 05). |
-| Q7 (owner) | BOM $274 vs the $90 allocation (+$184; cell $19,700). | **Accept $274 for rev 1 and carry the +$184 into the MV cost-down study**, with the levers of §9 (~$159 with all four). |
+| Q6 | R03 "SendCutSend base + printed cradles with steel vee inserts", and the base-plate fixing. | **R03 → "SendCutSend base plates and yoke blanks, Carvera finishing, PEEK balls; vees on the tools"** (owner Carvera rule). **Decided at the review: 3-2-1 fixing per plate** (1 pin, 2 M6 bolts, 3 shim pads); a refitted plate is re-taught. |
+| Q7 (owner) | BOM $228 vs the $90 allocation (+$138; cell $19,654), after the PM's two levers. | **Owner decision 2026-12-15: accepted for rev 1**; the ORD-017 remnant lever and the others go to the MV cost-down study ([MCORE-214](https://plane.raybello.com/voltpak/browse/MCORE-214/)). |
 
 **Open build items:**
 
@@ -383,6 +399,8 @@ PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)
 * **OI-2:** magnet pull measured on the first yoke with a force gauge; shims to 4.4–6 N; Ø10 × 5 fallback.
 * **OI-3:** ITR8307 choice, comparator threshold and land finish; ambient IR in the closed cell.
 * **OI-4:** slot-gauge template for the yoke yaw at assembly.
+* **OI-5 (PM review):** 0.5 g bump test on the parked fork. Its smallest vee load is +0.06 N (calcs B): positive but
+  small. Tap or shake test in 05 with the fork seated; no vee may lift (camera or feeler at the three vees).
 
 ## 12. Verification approach (05)
 
@@ -395,7 +413,8 @@ PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)
 | R09 | force gauge on the plate: pull-off ≤ 10 N |
 | R11 / R18 / Q2c | taught paths run with clearances measured (feeler, camera), with the real tools in their slots |
 | R13 | thermocouple on the nearest rack part with CUR at 200 °C |
-| R15 | remove and refit each base plate 3 times: plate centres within ±0.1 mm (taught pose re-pick) |
+| R15 | remove and refit each base plate 3 times, re-teach the slot each time, then 10 picks per slot: re-pick within the ARM-ATC capture |
+| R08 (fork, OI-5) | 0.5 g bump on the parked fork: no vee lifts |
 
 ## 13. Carvera-milled parts (rev 1, AGENTS.md 3b)
 

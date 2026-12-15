@@ -23,7 +23,33 @@
 | P9 | Small base plates have L1–L2 56–135 mm apart (ICD-01 §1.4 asks ≥ 150) | L | Accept (≤ 0.03 mm at the vees, Q6) | 0d5515e |
 | P10 | BOM $274 against the $90 allocation | M | Owner question Q7, levers in design.md §9 | 0d5515e |
 
-## Decisions
+## Decisions (Project Manager under owner delegation, PR #68 review round 1, 2026-12-15)
 
-Pending: the Project Manager answers Q1–Q6 and the owner answers Q7 (design.md §11). The owner decision already
-taken (5 tools, the spare removed, 2026-12-14) is applied in this PR ([MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)).
+| # | Decision | Applied in |
+|---|---|---|
+| Q1 | **Approved:** docking-tool plates at deck z 120, the fork at z 200 | design.md §1, §5; PGM-REQ [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/) (R04, ICD-01 §1.3/§1.5) |
+| Q2 / Q2b | **Approved:** the 5 slots as tabled; fork at (440, 580), yaw −120; [MCORE-187](https://plane.raybello.com/voltpak/browse/MCORE-187/) closed | `placements.yaml` (ARM-RCK, ARM-WEE, parked PRS tools) |
+| Q2c | **Approved:** ≥ 5 mm between parked envelopes. The carried tool keeps 7.4 mm, ≥ 5.9 mm after the DR-03 ±1.5 mm error; arm links 10 mm, stations 20 mm. Measured in 05 | R11, R12; design.md §12 |
+| Q3 | **Approved:** rack-collar standard in the tool-plate frame | ICD-04 §4.6 via [MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/) |
+| Q4 | **Approved:** ARM-WEE vees 2.0 mm deep + 1.5 mm tab chamfers | [MCORE-203](https://plane.raybello.com/voltpak/browse/MCORE-203/) |
+| Q5 | **Approved:** 5 digital inputs + 5 V on ELC-IOB. **The small sensor PCBAs stay**; the bare-sensor / ADC lever is not taken (the IOB is not designed yet; 5 ADC channels is a poor trade for $25) | [MCORE-205](https://plane.raybello.com/voltpak/browse/MCORE-205/); `bom.csv` RCK-J01 |
+| Q6 | **Approved:** new R03 wording | requirements R03 copy via PGM-REQ |
+| Q7 | **Owner decision 2026-12-15: BOM $228 vs $90 (+$138) accepted for rev 1** after the two levers below; the ORD-017 remnant lever and the others go to the MV cost-down study | owner item [MCORE-214](https://plane.raybello.com/voltpak/browse/MCORE-214/); `cost-allocations.md` overruns table |
+
+**Changes made before the gate (round 1):**
+
+* Cost lever 1: the rack collars RCK-M05 and their steel targets go to the tool units' budgets (~$5.30 per docking tool;
+  [MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/)). ARM-RCK still mills them.
+* Cost lever 2: 3-2-1 fixing on every base plate (1 locating pin, 2 M6 clamp bolts, 3 shim-ring pads). A refitted
+  plate needs its slot re-taught (design.md §4, assembly step 3, R15 test in §12).
+* BOM $274 → **$228**; `allocations.py` re-run: projected cell **$19,654**; `cost-allocations.md`, `cost-rollup.md`
+  updated.
+* The ORD-017 deck-sheet remnant lever (about −$40) stays an owner action: noted on [MCORE-214](https://plane.raybello.com/voltpak/browse/MCORE-214/).
+* OI-5 added: 0.5 g bump test on the parked fork (smallest vee load +0.06 N).
+
+**Thin margins accepted, all measured in 05:** magnet × 1.71 at −30 % pull (OI-2 force gauge and shims, Ø10 × 5
+fallback); PEEK contact × 1.37; slot 3 joint margin 11.4°; arm-base keep-out 2.2 mm; fork vee load in a 0.5 g bump
+(OI-5).
+
+All questions are answered. The 03-review gate stays **open** for the PM's final check of these changes; it is not
+signed by the agent.

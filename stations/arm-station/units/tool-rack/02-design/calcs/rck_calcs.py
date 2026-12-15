@@ -299,4 +299,4 @@ for ln in csv.DictReader((HERE.parent / "bom.csv").open()):
         print(f"    {ln['part_id']:9s} {ln['name'][:58]:58s} {float(ln['qty']):5.0f} x {float(p):7.2f} = {c:7.2f} USD")
 alloc = 90.0
 row("BOM total", round(total, 2), "USD", f"vs allocation {alloc:.0f} (cost-allocations.md): "
-    + ("under" if total <= alloc else f"OVER by {total - alloc:.0f} (owner question)"))
+    + ("under" if total <= alloc else f"over by {total - alloc:.0f}, accepted for rev 1 by the owner (Q7)"))

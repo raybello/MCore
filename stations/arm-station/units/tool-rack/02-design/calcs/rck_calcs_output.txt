@@ -103,9 +103,9 @@ H  Presence sensing (R10)
 
 I  Mass (R14 <= 4.0 kg, rack without tools)
 -------------------------------------------
-  modelled rack parts (cad_report.json: yokes, columns, base, pads, balls, magnets, PCBs, extras)       1488 g        
+  modelled rack parts (cad_report.json: yokes, columns, base, pads, balls, magnets, PCBs, extras)       1390 g        
   fasteners, dowels, harness (estimate)                                           275 g        
-  rack total                                                                     1.76 kg       R14 4.0: x 2.27
+  rack total                                                                     1.67 kg       R14 4.0: x 2.40
   rack collar RCK-M05 on each docking tool (tool budget, ICD-02 2.3 250 g)       34.8 g        + 1.2 g target
 
 J  Electrical safety, IEC/UL 61010-1 (ADR-0020), R16
@@ -122,18 +122,17 @@ K  Cost against the allocation (AGENTS.md 4a; bom.csv)
     RCK-S01   Base plates A-E: one per column group (slot 1; slot 2; slo     5 x   10.00 =   50.00 USD
     RCK-S02   Yoke blank class D (4 docking tools): sector r 31-54 + 3 l     4 x    8.00 =   32.00 USD
     RCK-S03   Yoke blank class F (fork): sector r 31-54 + 3 lobes, colum     1 x    8.00 =    8.00 USD
-    RCK-STK   Stock: 6061-T6 plate 5/16 in x 6 x 12 in (5 collars) + 606     1 x   25.00 =   25.00 USD
+    RCK-STK   Stock: 6061 1/2 in offcut 80 x 30 (accessory block); the c     1 x    5.00 =    5.00 USD
     RCK-C01   Ball Ø4.0 mm PEEK, Grade 1-3 class (3 per slot for 5 cradl    20 x    0.45 =    9.00 USD
     RCK-C02   Magnet N52 Ø10 x 4 mm, axially magnetised, Ni plated (4 do     5 x    0.80 =    4.00 USD
-    RCK-C03   Magnet target: Ø10 x 2 zinc-plated low-carbon steel disc,      5 x    0.30 =    1.50 USD
     RCK-C04   Column tube: 6061-T6 square tube 3/4 x 3/4 in x 0.065 in w     1 x   22.00 =   22.00 USD
     RCK-C05   Tie-rods: M6 A2-70 threaded rod 1 m, 7 nuts + 7 washers A2     1 x    7.00 =    7.00 USD
     RCK-C06   Lead-in posts: ISO 8734 Ø4 m6 x 12 hardened dowel pins (4     25 x    0.25 =    6.25 USD
-    RCK-C07   Type P locating pins: M6 thread, Ø8 g6 head (L1, L2 per ba    10 x    4.00 =   40.00 USD
-    RCK-C08   Fixing kit per base plate: 3 x DIN 988 shim rings 6 x 12 x     5 x    5.00 =   25.00 USD
+    RCK-C07   Locating pins: M6 thread, Ø8 g6 head, one per base plate (     5 x    4.00 =   20.00 USD
+    RCK-C08   Fixing kit per base plate: 2 x DIN 988 6 x 12 x 1.0 + 1 x      5 x    4.00 =   20.00 USD
     RCK-C09   Purge cup: PP sample cup 10 ml, Ø16 (dispense purge, R02),     2 x    1.50 =    3.00 USD
     RCK-C10   Nozzle cleaning brush: nylon round brush Ø12, bristles up      2 x    2.50 =    5.00 USD
     RCK-C11   Scribe tip inspection target: 10 x 10 mm Si chip cut from      1 x    0.00 =    0.00 USD
     RCK-J01   Presence sensor PCBA (R10): ITR8307 reflective opto + LMV3    10 x    3.00 =   30.00 USD
     RCK-C12   Sensor harness: 5 x 3-core 28 AWG, 0.8 m, JST-SH 3-pin eac     5 x    1.30 =    6.50 USD
-  BOM total                                                                     274.2 USD      vs allocation 90 (cost-allocations.md): OVER by 184 (owner question)
+  BOM total                                                                     227.8 USD      vs allocation 90 (cost-allocations.md): over by 138, accepted for rev 1 by the owner (Q7)
