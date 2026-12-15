@@ -288,8 +288,8 @@ sets it from the datasheet or a measurement.
 
 | To | Change |
 |---|---|
-| PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) | ICD-06 §6.3: the new error codes, the `fault` and `sim` ops, `stream` limits (16, 400 lines/s), deferred replies, the resource rows of §3 (`wet/0/*`, `dock/*`, `atc/*`, `env/light`, `safety/arm_off_request` power-up state, `fault_arm` `not_wired`) (Q3) |
-| ELC-IOB ([MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/)) | read-back bits on the 165 chains (HB1 EN, HB2 ZERO ×2, HB5 AQX/SLV/timer, HB6, HB7, HB8 WD_OK, DOHS fault ×4), the `EC_OK` output to HB5 and the `LATCH_RESET` line for HB3/HB6, the GPIO map of `board_map.h` (Q1, Q2) |
+| PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)), intake [MCORE-223](https://plane.raybello.com/voltpak/browse/MCORE-223/) | ICD-06 §6.3: the new error codes, the `fault` and `sim` ops, `stream` limits (16, 400 lines/s), deferred replies, the resource rows of §3 (`wet/0/*`, `dock/*`, `atc/*`, `env/light`, `safety/arm_off_request` power-up state, `fault_arm` `not_wired`) (Q3) |
+| ELC-IOB ([MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/)), intake [MCORE-222](https://plane.raybello.com/voltpak/browse/MCORE-222/) | read-back bits on the 165 chains (HB1 EN, HB2 ZERO ×2, HB5 AQX/SLV/timer, HB6, HB7, HB8 WD_OK, DOHS fault ×4), the `EC_OK` output to HB5 and the `LATCH_RESET` line for HB3/HB6, the GPIO map of `board_map.h` (Q1, Q2) |
 | FDR-TAP ([MCORE-43](https://plane.raybello.com/voltpak/browse/MCORE-43/)) | the register map; this firmware uses the ICD-06 §6.6 proposal (Q4) |
 | CTS-SPN ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) | BLD-305S speed input: PWM frequency and the rpm at 100 % (OI-1), used for the feedforward (Q7) |
 
