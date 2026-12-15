@@ -1,0 +1,247 @@
+# ELC-IOB I/O census — the single machine-readable I/O list of the station I/O board (ELC-IOB-R10).
+# Plane: MCORE-50 (ELC-IOB). Built 2026-12-15 from the merged designs and ICDs, not from plan.md alone.
+# `python3 iob_census.py` validates this file, assigns every channel to a board resource and a connector pin,
+# counts channels per type against the board capacity (>= 20 % spare per type), and writes io_census.csv,
+# io_census_table.md and iob_census_output.txt.
+#
+# Fields per signal:
+#   id      unique net/channel name (firmware name)     unit   owning unit of the far end
+#   type    channel type (see `types`)                   board  M = main board IOB-M, X = expansion IOB-X
+#   conn    connector group on that board (see `connectors`); pins are assigned by the script in file order
+#   dir     in / out (seen from the IOB)                 v, ma  signal level and current at the IOB pin
+#   icd     ICD-06 resource path or ICD section          src    where the requirement for this channel comes from
+#   hw      hardware safety block that uses it (R11); empty = firmware only
+#   note    free text, conflicts are tagged CONFLICT-Qn (design.md section 14)
+
+types:
+  DI24:  {desc: "24 V isolated digital input, opto, on at <= 2 mA, <= 3 mA at 28.8 V", cap: {M: 34, X: 32}}
+  DIOD:  {desc: "open-drain / 5 V logic input, 4.7 k pull-up to 5 V, ESD clamp", cap: {X: 10}}
+  DOLS:  {desc: "24 V low-side coil/valve driver, >= 0.5 A, on-board clamp", cap: {M: 18, X: 28}}
+  DOSIG: {desc: "24 V high-side signal output, <= 20 mA, short-proof", cap: {M: 6}}
+  RLY:   {desc: "dry relay contact, 2 A 30 V DC", cap: {M: 3}}
+  DOOC:  {desc: "isolated open-collector output (driver EN, PWM, brake, fan PWM), <= 30 V, <= 10 mA", cap: {M: 10}}
+  TACH:  {desc: "frequency input, open-collector or 5-24 V push-pull, 0-10 kHz", cap: {M: 8}}
+  DOHS:  {desc: "switched supply, high-side, current-limited (24 V <= 1.0 A or 5 V <= 0.2 A)", cap: {X: 6}}
+  DOLOG: {desc: "5 V logic output (H-bridge inputs), 74LVC buffered", cap: {X: 4}}
+  AIP:   {desc: "pressure/vacuum sensor input 0-10 V (1-5 V sensors), 12 bit, 24 V sensor supply", cap: {M: 8, X: 4}}
+  AIID:  {desc: "tool ID analog, 10 k pull-up to 3.3 V (ICD-02 2.7)", cap: {X: 3}}
+  RTD:   {desc: "MAX31865 RTD input, 3-wire (PT100 430 R ref; PT1000 4.3 k ref)", cap: {M: 3, X: 1}}
+  OTC:   {desc: "SF-08 independent over-temperature comparator with its own PT100, latched", cap: {M: 3}}
+  AO:    {desc: "DC analog output 0-10 V, 12 bit, floating return for the LDD -Vin", cap: {M: 2}}
+  I2C:   {desc: "I2C segment behind a TCA9548A mux, 3.3 V, 100 kHz", cap: {X: 8}}
+  RS485: {desc: "RS-485 half duplex, isolated, 120 R switchable termination", cap: {M: 2}}
+  USB:   {desc: "USB 2.0 full speed, CDC, galvanically isolated", cap: {M: 1}}
+
+connectors:
+  M-J1:  {board: M, part: "Phoenix MSTB 2.5/2-G-5.08", desc: "24 V control in from ELC-PWR F42"}
+  M-J2:  {board: M, part: "Phoenix MC 1.5/10-G-3.81", desc: "ELC-PWR enclosure status A (mates MC 1.5/10-ST-3.81, R08)"}
+  M-J3:  {board: M, part: "Phoenix MC 1.5/10-G-3.81", desc: "ELC-PWR enclosure status B + outputs (mates MC 1.5/10-ST-3.81, R08)"}
+  M-J4:  {board: M, part: "Phoenix MC 1.5/18-G-3.81", desc: "safety field devices: e-stop, door, lock, detector, key, enabling aux contacts"}
+  M-J5:  {board: M, part: "Phoenix MC 1.5/12-G-3.81", desc: "valves bank A V1-V8 (PRS, ARM, WIO, CTS chuck)"}
+  M-J6:  {board: M, part: "Phoenix MC 1.5/12-G-3.81", desc: "valves bank B V11, V19-V22, V27 + 2 spare"}
+  M-J7:  {board: M, part: "Phoenix MC 1.5/14-G-3.81", desc: "spin 0 CTS-SPN: BLD-305S EN/PWM/BRK, tach, FG, lock, chain"}
+  M-J8:  {board: M, part: "Phoenix MC 1.5/14-G-3.81", desc: "spin 1 WET-BNC: BLD-305S EN/PWM/BRK, tach, FG, lock V26, chain"}
+  M-J9:  {board: M, part: "Phoenix MC 1.5/8-G-3.81", desc: "heater 0 (spare): RTD 3-wire, OT PT100, SSR"}
+  M-J10: {board: M, part: "Phoenix MC 1.5/8-G-3.81", desc: "heater 1 CUR-HOT: RTD 3-wire, OT PT100, SSR"}
+  M-J11: {board: M, part: "Phoenix MC 1.5/8-G-3.81", desc: "heater 2 (spare): RTD 3-wire, OT PT100, SSR"}
+  M-J12: {board: M, part: "Phoenix MC 1.5/12-G-3.81", desc: "pressure sensors S1-S4 (24 V, signal, 0 V)"}
+  M-J13: {board: M, part: "Phoenix MC 1.5/12-G-3.81", desc: "pressure sensors S5-S8"}
+  M-J14: {board: M, part: "Phoenix MC 1.5/8-G-3.81", desc: "RS-485 x 2 (A, B, 0 V iso, shield)"}
+  M-J15: {board: M, part: "Phoenix MC 1.5/6-G-3.81", desc: "PRS-OPT LDD-1000HS: 24 V (F45 pass-through), 0 V, AO1 +, AO1 return; AO2"}
+  M-J16: {board: M, part: "Phoenix MC 1.5/12-G-3.81", desc: "FFU fans PWM + tach x 2, fan_run, spare signal out"}
+  M-J17: {board: M, part: "USB-B (Wurth 61400416021 class)", desc: "USB-CDC to the cell PC (isolated)"}
+  M-J18: {board: M, part: "2 x 10 IDC 2.54 shrouded", desc: "expansion header: I2C, SPI, 2 INT, RESET, 3.3 V, 5 V, 0 V"}
+  X-J1:  {board: X, part: "Phoenix MSTB 2.5/4-G-5.08", desc: "24 V control in (from M-J1 pass-through) + WET valve rail in (F47, K3/K4)"}
+  X-J2:  {board: X, part: "2 x 10 IDC 2.54 shrouded", desc: "expansion header from M-J18"}
+  X-J3:  {board: X, part: "Phoenix MC 1.5/16-G-3.81", desc: "WET valves 1: pots, knife, drains, CTS V9/V10"}
+  X-J4:  {board: X, part: "Phoenix MC 1.5/16-G-3.81", desc: "WET valves 2: dispense pilots, coil commons, lid and S-BX loops, spares"}
+  X-J5:  {board: X, part: "Phoenix MC 1.5/10-G-3.81", desc: "general 24 V low-side: CUR blowers, cell LED strips, spares"}
+  X-J6:  {board: X, part: "Phoenix MC 1.5/16-G-3.81", desc: "station inputs A: CTS, CUR, WIO (24 V contact supply + inputs)"}
+  X-J7:  {board: X, part: "Phoenix MC 1.5/20-G-3.81", desc: "station inputs B: WET-EXH levels/shutter, WET-BNC reeds and switches"}
+  X-J8:  {board: X, part: "Phoenix MC 1.5/10-G-3.81", desc: "ARM-ATC changer: 5 V, IN1, IN2, LOCKED, OPEN, ID, tool +24 V, tool +5 V, 0 V"}
+  X-J9:  {board: X, part: "Phoenix MC 1.5/8-G-3.81", desc: "PRS-DCK: ID, +24 V switched, +5 V switched, 0 V, I2C (Hall)"}
+  X-J10: {board: X, part: "JST SM03B-SRSS-TB x 6", desc: "ARM-RCK presence sensors (5 V, 0 V, PRESENT), 5 used + 1 spare"}
+  X-J11: {board: X, part: "JST SM04B-GHS-TB x 8", desc: "I2C segments (0 V, 3.3 V, SDA, SCL), TCA9548A channels 0-7"}
+  X-J12: {board: X, part: "Phoenix MC 1.5/12-G-3.81", desc: "pressure sensor S9 + 3 spare analog inputs"}
+  X-J13: {board: X, part: "Phoenix MC 1.5/4-G-3.81", desc: "WET-BNC PT1000 (conductivity temperature compensation), 3-wire"}
+
+signals:
+  # ---------------- ELC-PWR enclosure (ICD-09 §9.4-9.6; R08) ----------------
+  - {id: arm_stop, unit: ELC-PWR, type: DI24, board: M, conn: M-J2, dir: in, v: "24 V = run", ma: 2.3, icd: "safety/inputs.arm_stop; ICD-09 9.5", src: "ELC-PWR design 8 (SO1 tap, diode + 2.2 k)", hw: "", note: "direct GPIO with interrupt, 1 ms RC filter; <= 20 ms to the arm driver (R08)"}
+  - {id: main_ok, unit: ELC-PWR, type: DI24, board: M, conn: M-J2, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.main_ok; ICD-09 9.6", src: "ELC-PWR R05 (K1 aux)", hw: "", note: ""}
+  - {id: wet_permit, unit: ELC-PWR, type: DI24, board: M, conn: M-J2, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.wet_permit; ICD-09 9.6", src: "ELC-PWR R05 (K3 aux)", hw: "", note: "status only; the coils get WET PERMIT through the rail itself (X-J1)"}
+  - {id: arm_power, unit: ELC-PWR, type: DI24, board: M, conn: M-J2, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.arm_power; ICD-09 9.5", src: "ELC-PWR R11 (K5A aux)", hw: "", note: ""}
+  - {id: heat_ok, unit: ELC-PWR, type: DI24, board: M, conn: M-J2, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.heat_ok; ICD-09 9.6", src: "ELC-PWR R05 (K6 aux)", hw: "", note: ""}
+  - {id: enclosure_thermostat, unit: ELC-PWR, type: DI24, board: M, conn: M-J2, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.enclosure_thermostat", src: "ELC-PWR R19 (55 C thermostat)", hw: "", note: "alarm only"}
+  - {id: fault_mcb_a, unit: ELC-MCB, type: DI24, board: M, conn: M-J2, dir: in, v: "OC closed = healthy", ma: 1.9, icd: "safety/inputs.fault_mcb_a; ICD-09 9.4", src: "ICD-09 9.4 (lands on ELC-PWR X3)", hw: "", note: "IOB pull-up 12 k to field 24 V through the opto LED: 1.6-2.3 mA, on at <= 2 mA (R05)"}
+  - {id: fault_mcb_b, unit: ELC-MCB, type: DI24, board: M, conn: M-J2, dir: in, v: "OC closed = healthy", ma: 1.9, icd: "safety/inputs.fault_mcb_b; ICD-09 9.4", src: "ICD-09 9.4", hw: "", note: "as fault_mcb_a"}
+  - {id: fault_mcb_c, unit: ELC-MCB, type: DI24, board: M, conn: M-J3, dir: in, v: "OC closed = healthy", ma: 1.9, icd: "safety/inputs.fault_mcb_c", src: "WIO-PAL Q7, intake MCORE-207 (third v4 board MCB-C)", hw: "", note: "new: not in ICD-09 9.4 (CONFLICT-Q3)"}
+  - {id: fault_arm, unit: ARM-INT, type: DI24, board: M, conn: M-J3, dir: in, v: "OC closed = healthy", ma: 1.9, icd: "safety/inputs.fault_arm; ICD-09 9.4", src: "ICD-09 9.4 (arm driver FAULT)", hw: "", note: "the B601-DM runs over USB-CAN; no hardware fault output is identified (CONFLICT-Q3); input kept, strap closed until ARM-INT names one"}
+  - {id: arm_off_request, unit: ELC-PWR, type: DOSIG, board: M, conn: M-J3, dir: out, v: "24 V = keep arm on", ma: 10, icd: "safety/arm_off_request; ICD-09 9.5", src: "ELC-PWR design 3, 8 (I19); intake MCORE-166", hw: "", note: "fails safe: MCU reset or watchdog drops it, K5 opens 400 ms later"}
+  - {id: guard_unlock_L, unit: FRM-ENC, type: RLY, board: M, conn: M-J3, dir: out, v: "24 V lock coil", ma: 170, icd: "safety/guard_unlock L", src: "ICD-09 9.5; FRM-ENC Q2 (MCORE-173)", hw: "SF-11", note: "power-to-unlock, PSENmlock mini <= 4 W"}
+  - {id: guard_unlock_R, unit: FRM-ENC, type: RLY, board: M, conn: M-J3, dir: out, v: "24 V lock coil", ma: 170, icd: "safety/guard_unlock R", src: "ICD-06 6.3 (run L, R)", hw: "SF-11", note: "ELC-PWR text has one relay; ICD-06 has L and R: two relays (CONFLICT-Q4)"}
+  # ---------------- safety field devices, aux contacts straight to the IOB (ELC-PWR R05; ICD-09 9.6) ----------------
+  - {id: estop_front, unit: ELC-PWR, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.estop_front", src: "ICD-09 9.6 (S1 3rd contact)", hw: "", note: ""}
+  - {id: estop_wet, unit: ELC-PWR, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.estop_wet", src: "ICD-09 9.6 (S2)", hw: "", note: ""}
+  - {id: door_L, unit: FRM-ENC, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V signal", ma: 2.3, icd: "safety/inputs.door_L", src: "ICD-09 9.6; FRM-ENC 14 (diagnostic door state)", hw: "", note: "FRM-ENC 'door state inputs' are these same signals (no extra channel)"}
+  - {id: door_R, unit: FRM-ENC, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V signal", ma: 2.3, icd: "safety/inputs.door_R", src: "ICD-09 9.6", hw: "", note: ""}
+  - {id: door_wet, unit: FRM-ENC, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.door_wet", src: "ICD-09 9.6", hw: "", note: ""}
+  - {id: guard_lock_L, unit: FRM-ENC, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V signal", ma: 2.3, icd: "safety/inputs.guard_lock_L", src: "ICD-09 9.6", hw: "", note: ""}
+  - {id: guard_lock_R, unit: FRM-ENC, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V signal", ma: 2.3, icd: "safety/inputs.guard_lock_R", src: "ICD-09 9.6", hw: "", note: ""}
+  - {id: smoke_B13, unit: ELC-PWR, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V contact (Form C NO)", ma: 2.3, icd: "safety/inputs.heat_smoke", src: "ICD-09 9.7 (B13)", hw: "", note: "ICD-09 9.6 lists one heat_smoke; there are two diverse detectors: 2 inputs (CONFLICT-Q5)"}
+  - {id: heat_B18, unit: ELC-PWR, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.heat_smoke", src: "ICD-09 9.7 (B18)", hw: "", note: "B18 has one NC contact on I20; status needs a second contact or a PNOZ status output (CONFLICT-Q5)"}
+  - {id: key_dev_mode, unit: ELC-PWR, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.key_dev_mode", src: "ICD-09 9.8 (S10 4th NO)", hw: "", note: "set_mode(maintenance) refused unless true"}
+  - {id: enable_device, unit: ELC-PWR, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.enable_device", src: "ICD-09 9.8 (S11 monitor)", hw: "", note: ""}
+  - {id: airflow, unit: WET-EXH, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V contact", ma: 2.3, icd: "safety/inputs.airflow", src: "ICD-09 9.9 (Dwyer 1910-00 second side)", hw: "", note: "proof test: fan off 10 s at start-up, airflow and wet_permit must drop"}
+  - {id: leak_1, unit: WET-EXH, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V signal", ma: 2.3, icd: "safety/inputs.leak_1", src: "ICD-09 9.9", hw: "", note: ""}
+  - {id: leak_2, unit: WET-EXH, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V signal", ma: 2.3, icd: "safety/inputs.leak_2", src: "ICD-09 9.9", hw: "", note: ""}
+  - {id: door_request, unit: ELC-PWR, type: DI24, board: M, conn: M-J4, dir: in, v: "24 V contact (button)", ma: 2.3, icd: "safety/inputs.door_request", src: "ELC-PWR design 3 (button 'S5'); ARM-INT 6.1", hw: "", note: "ELC-PWR calls the button S5, ICD-07 S5 is the ARM-WEE paddle sensor: rename the button S12 (CONFLICT-Q6)"}
+  # ---------------- spin channels (R03, R13; CTS-SPN 4.1, WET-BNC 4.2) ----------------
+  - {id: cts_pwm, unit: CTS-SPN, type: DOOC, board: M, conn: M-J7, dir: out, v: "driver 5 V side", ma: 5, icd: "spin/0/rpm_set", src: "CTS-SPN 4.1; R03", hw: "", note: "BLD-305S speed input: PWM or 0-5 V (OI-1); PWM selected"}
+  - {id: cts_en, unit: CTS-SPN, type: DOOC, board: M, conn: M-J7, dir: out, v: "driver EN to COM", ma: 5, icd: "spin/0/state", src: "CTS-SPN 4.1", hw: "SF-04/SF-09 drive enable AND (chain 24 V AND MCU EN)", note: "opto LED fed only from cts_chain (vacuum switch + lid closed+locked contacts)"}
+  - {id: cts_brk, unit: CTS-SPN, type: DOOC, board: M, conn: M-J7, dir: out, v: "driver BRK to COM", ma: 5, icd: "spin/0/index", src: "CTS-SPN 4.1 (index stop brakes)", hw: "", note: ""}
+  - {id: cts_tach, unit: CTS-SPN, type: TACH, board: M, conn: M-J7, dir: in, v: "EE-SX1041 OC, 5 V pull-up", ma: 10, icd: "spin/0/rpm", src: "CTS-SPN M09 + C14 (35 slots + 1 solid)", hw: "SF-04 zero-speed channel A", note: "also the index"}
+  - {id: cts_fg, unit: CTS-SPN, type: TACH, board: M, conn: M-J7, dir: in, v: "BLD-305S speed pulse OC", ma: 2, icd: "spin/0/rpm", src: "CTS-SPN OI-1 (speed-pulse output)", hw: "SF-04 zero-speed channel B (diverse: motor halls)", note: "added by this design: a single tach would let one open sensor read 'zero speed' (design 5.3)"}
+  - {id: cts_lock, unit: CTS-SPN, type: DOLS, board: M, conn: M-J7, dir: out, v: "24 V solenoid, energised = unlocked", ma: 420, icd: "spin/0/lid", src: "CTS-SPN C03; R09", hw: "SF-04 zero-speed AND (MCU request AND zero speed A AND B AND EN off >= 0.5 s)", note: "solenoid current UNVERIFIED (C03 'Adafruit class'), driver sized 1 A"}
+  - {id: cts_chain, unit: CTS-SPN, type: DI24, board: M, conn: M-J7, dir: in, v: "24 V after S-VAC + lid switch", ma: 6, icd: "spin/0/state", src: "CTS-SPN 4.1", hw: "SF-04/SF-09 (feeds the EN opto)", note: "readback opto; same loop supplies the EN opto LED"}
+  - {id: wet_pwm, unit: WET-BNC, type: DOOC, board: M, conn: M-J8, dir: out, v: "driver 5 V side", ma: 5, icd: "spin/1/rpm_set", src: "WET-BNC 4.2; R03", hw: "", note: ""}
+  - {id: wet_en, unit: WET-BNC, type: DOOC, board: M, conn: M-J8, dir: out, v: "driver EN to COM", ma: 5, icd: "spin/1/state", src: "WET-BNC 4.2", hw: "SF-04/SF-09 + solvent overspeed trip (EN opto LED in series with the trip switch)", note: "chain: motion rail -> vac switch -> lid -> WET PERMIT contact (external)"}
+  - {id: wet_brk, unit: WET-BNC, type: DOOC, board: M, conn: M-J8, dir: out, v: "driver BRK to COM", ma: 5, icd: "spin/1/state", src: "WET-BNC (reused CTS drive)", hw: "", note: ""}
+  - {id: wet_tach, unit: WET-BNC, type: TACH, board: M, conn: M-J8, dir: in, v: "EE-SX1041 OC, 5 V pull-up", ma: 10, icd: "spin/1/rpm", src: "WET-BNC 4.2 (reused CTS tach disc)", hw: "SF-04 zero-speed A; solvent overspeed comparator (120 rpm)", note: "35 pulses/rev: 120 rpm = 70.0 Hz (calc C1)"}
+  - {id: wet_fg, unit: WET-BNC, type: TACH, board: M, conn: M-J8, dir: in, v: "BLD-305S speed pulse OC", ma: 2, icd: "spin/1/rpm", src: "as cts_fg", hw: "SF-04 zero-speed B", note: ""}
+  - {id: wet_lock_V26, unit: WET-BNC, type: DOLS, board: M, conn: M-J8, dir: out, v: "24 V pilot coil", ma: 60, icd: "spin/1/lid", src: "WET-BNC 4.2 (V26 lock pin valve)", hw: "SF-04 zero-speed AND", note: ""}
+  - {id: wet_chain, unit: WET-BNC, type: DI24, board: M, conn: M-J8, dir: in, v: "24 V after vac + lid + WET PERMIT", ma: 6, icd: "spin/1/state", src: "WET-BNC 4.2", hw: "SF-04/SF-09", note: ""}
+  # ---------------- heaters (R02; CUR-HOT 4.1; SF-08) ----------------
+  - {id: heater0_rtd, unit: spare, type: RTD, board: M, conn: M-J9, dir: in, v: "PT100 3-wire", ma: 1, icd: "heater/0/temp_c", src: "R02 (channel 0 spare since ADR-0021)", hw: "", note: "spare by ICD-06"}
+  - {id: heater0_ot, unit: spare, type: OTC, board: M, conn: M-J9, dir: in, v: "PT100 2-wire 1 mA", ma: 1, icd: "heater/0/state", src: "R02", hw: "SF-08", note: "100 R dummy fitted when unused (reads 0 C, no trip)"}
+  - {id: heater0_ssr, unit: spare, type: DOSIG, board: M, conn: M-J9, dir: out, v: "24 V SSR input", ma: 15, icd: "heater/0/setpoint_c", src: "R02", hw: "SF-08 (series switch from the comparator latch)", note: ""}
+  - {id: heater1_rtd, unit: CUR-HOT, type: RTD, board: M, conn: M-J10, dir: in, v: "PT100 3-wire class A", ma: 1, icd: "heater/1/temp_c", src: "CUR-HOT C02", hw: "", note: "control sensor"}
+  - {id: heater1_ot, unit: CUR-HOT, type: OTC, board: M, conn: M-J10, dir: in, v: "PT100 2-wire 1 mA, independent", ma: 1, icd: "heater/1/state (E_OVERTEMP_HW)", src: "CUR-HOT 4.1 ('own sensor'); SAF-HAZ SF-08", hw: "SF-08 210 C latched", note: "the independent PT100 is in no BOM: added to this BOM, needs a hole in CUR-M02 (CONFLICT-Q2)"}
+  - {id: heater1_ssr, unit: CUR-HOT, type: DOSIG, board: M, conn: M-J10, dir: out, v: "24 V SSR input, 1 Hz PWM", ma: 15, icd: "heater/1/setpoint_c", src: "CUR-HOT C06; ICD-09 9.6", hw: "SF-08", note: "<= 20 mA (R08)"}
+  - {id: heater2_rtd, unit: spare, type: RTD, board: M, conn: M-J11, dir: in, v: "PT100 3-wire", ma: 1, icd: "heater/2/temp_c", src: "R02", hw: "", note: "spare"}
+  - {id: heater2_ot, unit: spare, type: OTC, board: M, conn: M-J11, dir: in, v: "PT100", ma: 1, icd: "heater/2/state", src: "R02", hw: "SF-08", note: "100 R dummy fitted when unused"}
+  - {id: heater2_ssr, unit: spare, type: DOSIG, board: M, conn: M-J11, dir: out, v: "24 V SSR input", ma: 15, icd: "heater/2/setpoint_c", src: "R02", hw: "SF-08", note: ""}
+  # ---------------- valves on the control 24 V (ICD-07 7.5) ----------------
+  - {id: V1_prs_chuck, unit: PRS-CHK, type: DOLS, board: M, conn: M-J5, dir: out, v: "24 V 3/2 exhausting", ma: 60, icd: "valve/1", src: "ICD-07 7.5 V1", hw: "", note: "coil power 1.5 W allocation (ELC-PWR calcs)"}
+  - {id: V2_dispense, unit: PRS-T3D, type: DOLS, board: M, conn: M-J5, dir: out, v: "24 V", ma: 60, icd: "valve/2", src: "ICD-07 V2", hw: "", note: "pulse timing +-0.1 ms (FW)"}
+  - {id: V3_suckback, unit: PRS-T3D, type: DOLS, board: M, conn: M-J5, dir: out, v: "24 V", ma: 60, icd: "valve/3", src: "ICD-07 V3", hw: "", note: ""}
+  - {id: V4_nozzle_vac, unit: PRS-T4N, type: DOLS, board: M, conn: M-J5, dir: out, v: "24 V", ma: 60, icd: "valve/4", src: "ICD-07 V4", hw: "", note: ""}
+  - {id: V5_nozzle_blow, unit: PRS-T4N, type: DOLS, board: M, conn: M-J5, dir: out, v: "24 V", ma: 60, icd: "valve/5", src: "ICD-07 V5", hw: "", note: ""}
+  - {id: V6_paddle_vac, unit: ARM-WEE, type: DOLS, board: M, conn: M-J5, dir: out, v: "24 V 3/2 exhausting", ma: 60, icd: "valve/6", src: "ICD-07 V6; ARM-WEE Q7", hw: "", note: ""}
+  - {id: V7_prealign_vac, unit: WIO-PAL, type: DOLS, board: M, conn: M-J5, dir: out, v: "24 V 3/2 exhausting", ma: 60, icd: "valve/7", src: "WIO-PAL V07", hw: "", note: ""}
+  - {id: V8_coater_chuck, unit: CTS-SPN, type: DOLS, board: M, conn: M-J5, dir: out, v: "24 V 3/2, vacuum when de-energised", ma: 60, icd: "valve/8", src: "CTS-SPN V08; SAF-HAZ M-10", hw: "", note: "energise = release"}
+  - {id: V11_wet_chuck, unit: WET-BNC, type: DOLS, board: M, conn: M-J6, dir: out, v: "24 V 3/2, vacuum when de-energised", ma: 60, icd: "valve/11", src: "WET-BNC 4.2", hw: "", note: "on the control 24 V (not the WET rail): the chuck must hold when WET PERMIT drops"}
+  - {id: V19_cur_purge, unit: CUR-HOT, type: DOLS, board: M, conn: M-J6, dir: out, v: "24 V", ma: 60, icd: "heater/1/purge", src: "ICD-07 V19", hw: "", note: ""}
+  - {id: V20_cts_lid, unit: CTS-SPN, type: DOLS, board: M, conn: M-J6, dir: out, v: "24 V 5/2, lid down de-energised", ma: 60, icd: "spin/0/lid", src: "CTS-SPN V20; R09", hw: "", note: ""}
+  - {id: V21_cur_lid, unit: CUR-HOT, type: DOLS, board: M, conn: M-J6, dir: out, v: "24 V 5/2, open de-energised", ma: 60, icd: "heater/1/lid", src: "CUR-HOT C05; R09", hw: "", note: ""}
+  - {id: V22_wet_shutter, unit: WET-EXH, type: DOLS, board: M, conn: M-J6, dir: out, v: "24 V 5/2 SY3120, unswitched", ma: 60, icd: "wet/shutter", src: "WET-EXH VLV; R09", hw: "", note: "WET-EXH bom calls it V20 (renumbered V22 in ICD-07)"}
+  - {id: V27_wet_lid, unit: WET-BNC, type: DOLS, board: M, conn: M-J6, dir: out, v: "24 V 5/2, lid down de-energised", ma: 60, icd: "wet/0/lid", src: "WET-BNC 4.2 ('lid 5/2', no number)", hw: "", note: "number V27 proposed here (CONFLICT-Q7)"}
+  # ---------------- WET valve rail coils (WET-BNC 4.2, R12; CTS V9/V10) ----------------
+  - {id: V9_resist, unit: CTS-SPN, type: DOLS, board: X, conn: X-J3, dir: out, v: "WET rail via CTS lid switch", ma: 60, icd: "valve/9", src: "CTS-SPN 4.1", hw: "WET PERMIT rail + CTS lid contact in the coil feed (external)", note: ""}
+  - {id: V10_ebr, unit: CTS-SPN, type: DOLS, board: X, conn: X-J3, dir: out, v: "WET rail via CTS lid switch", ma: 60, icd: "valve/10", src: "CTS-SPN 4.1", hw: "as V9", note: ""}
+  - {id: P_OX, unit: WET-BNC, type: DOLS, board: X, conn: X-J3, dir: out, v: "WET rail, 3/2 exhausting pot", ma: 60, icd: "wet/0/dispense", src: "WET-BNC 4.2 (Q5)", hw: "WET PERMIT rail", note: "number V28 proposed (CONFLICT-Q7)"}
+  - {id: P_IOD, unit: WET-BNC, type: DOLS, board: X, conn: X-J3, dir: out, v: "WET rail", ma: 60, icd: "wet/0/dispense", src: "WET-BNC 4.2", hw: "WET PERMIT rail", note: "V29 proposed"}
+  - {id: P_AQ, unit: WET-BNC, type: DOLS, board: X, conn: X-J3, dir: out, v: "WET rail", ma: 60, icd: "wet/0/rinse", src: "WET-BNC 4.2", hw: "WET PERMIT rail", note: "V31 proposed"}
+  - {id: V16_knife, unit: WET-BNC, type: DOLS, board: X, conn: X-J3, dir: out, v: "WET rail", ma: 60, icd: "wet/0/dry", src: "WET-BNC 4.2", hw: "WET PERMIT rail", note: ""}
+  - {id: V17_drain_OX, unit: WET-BNC, type: DOLS, board: X, conn: X-J3, dir: out, v: "WET rail", ma: 60, icd: "wet/0/drain OX", src: "WET-BNC 4.2", hw: "drain decoder (one at a time); enable NOT SLV AND NOT level_OX", note: ""}
+  - {id: V18_drain_IOD, unit: WET-BNC, type: DOLS, board: X, conn: X-J3, dir: out, v: "WET rail", ma: 60, icd: "wet/0/drain IOD", src: "WET-BNC 4.2", hw: "decoder; NOT SLV AND NOT level_IOD", note: ""}
+  - {id: V24_drain_SOL, unit: WET-BNC, type: DOLS, board: X, conn: X-J3, dir: out, v: "WET rail", ma: 60, icd: "wet/0/drain SOL", src: "WET-BNC 4.2", hw: "decoder; NOT AQX AND S-BX AND NOT level_SOL", note: ""}
+  - {id: V25_drain_AQ, unit: WET-BNC, type: DOLS, board: X, conn: X-J3, dir: out, v: "WET rail", ma: 60, icd: "wet/0/drain AQ", src: "WET-BNC 4.2", hw: "decoder; NOT level_AQ", note: ""}
+  - {id: V12_disp_OX, unit: WET-BNC, type: DOLS, board: X, conn: X-J4, dir: out, v: "WET rail via WET lid (COM_WL)", ma: 60, icd: "wet/0/dispense OX", src: "WET-BNC 4.2", hw: "lid contact in coil feed; bowl_level_high blocks; air only from the OX drain pilot", note: ""}
+  - {id: V13_disp_IOD, unit: WET-BNC, type: DOLS, board: X, conn: X-J4, dir: out, v: "COM_WL", ma: 60, icd: "wet/0/dispense IOD", src: "WET-BNC 4.2", hw: "as V12", note: ""}
+  - {id: V23_disp_DI, unit: WET-BNC, type: DOLS, board: X, conn: X-J4, dir: out, v: "COM_WL", ma: 60, icd: "wet/0/rinse", src: "WET-BNC 4.2", hw: "as V12; DI-flow timer for the SLV reset", note: ""}
+  - {id: V14_disp_ACE, unit: WET-BNC, type: DOLS, board: X, conn: X-J4, dir: out, v: "WET rail via lid + S-BX (COM_WLS)", ma: 60, icd: "wet/0/dispense ACE", src: "WET-BNC 4.2, Q10", hw: "S-BX in feed; 4.5 s dispense limiter; bowl level", note: ""}
+  - {id: V15_disp_IPA, unit: WET-BNC, type: DOLS, board: X, conn: X-J4, dir: out, v: "COM_WLS", ma: 60, icd: "wet/0/dispense IPA", src: "WET-BNC 4.2, Q10", hw: "as V14", note: ""}
+  - {id: P_SOL, unit: WET-BNC, type: DOLS, board: X, conn: X-J4, dir: out, v: "WET rail via S-BX (COM_WS)", ma: 60, icd: "wet/0/dispense", src: "WET-BNC 4.2, Q10", hw: "S-BX in feed; 4.5 s dispense limiter", note: "V30 proposed"}
+  # ---------------- general 24 V low-side outputs ----------------
+  - {id: cur_blower_1, unit: CUR-HOT, type: DOLS, board: X, conn: X-J5, dir: out, v: "24 V radial blower", ma: 250, icd: "heater/1/fans", src: "CUR-HOT C04; R09 (about 6 W)", hw: "", note: "firmware forces heater PWM 0 while fans run (CUR-HOT 4.1)"}
+  - {id: cur_blower_2, unit: CUR-HOT, type: DOLS, board: X, conn: X-J5, dir: out, v: "24 V radial blower", ma: 250, icd: "heater/1/fans", src: "CUR-HOT C04", hw: "", note: ""}
+  - {id: cell_led, unit: FRM-ENC, type: DOLS, board: X, conn: X-J5, dir: out, v: "24 V amber strips, PWM 1 kHz", ma: 375, icd: "env/light (new)", src: "FRM-ENC 7 (2 x 0.94 m, 9 W)", hw: "", note: "ICD-06 has no light resource yet (PGM-REQ intake)"}
+  # ---------------- station inputs (expansion) ----------------
+  - {id: cts_lid_closed, unit: CTS-SPN, type: DI24, board: X, conn: X-J6, dir: in, v: "24 V signal (coded switch aux)", ma: 2.3, icd: "spin/0/lid state", src: "CTS-SPN C04; R09", hw: "", note: "the safety OSSD is in the drive chain; this is its status"}
+  - {id: cts_lock_bolt, unit: CTS-SPN, type: DI24, board: X, conn: X-J6, dir: in, v: "24 V contact", ma: 2.3, icd: "spin/0/lid state", src: "R09 ('bolt'); CTS-SPN Q6", hw: "", note: ""}
+  - {id: cts_waste_level, unit: CTS-SPN, type: DI24, board: X, conn: X-J6, dir: in, v: "24 V capacitive PNP", ma: 2.3, icd: "din/cts_waste_full", src: "CTS-SPN C18", hw: "", note: ""}
+  - {id: cts_vac_ok, unit: CTS-SPN, type: DI24, board: X, conn: X-J6, dir: in, v: "24 V contact", ma: 2.3, icd: "din/cts_vac_ok", src: "CTS-SPN S07 (mechanical switch, also in the chain)", hw: "", note: "status of the SF-09 switch"}
+  - {id: cur_lid_open, unit: CUR-HOT, type: DI24, board: X, conn: X-J6, dir: in, v: "24 V reed", ma: 2.3, icd: "heater/1/lid state", src: "CUR-HOT C05; R09", hw: "", note: ""}
+  - {id: cur_lid_closed, unit: CUR-HOT, type: DI24, board: X, conn: X-J6, dir: in, v: "24 V reed", ma: 2.3, icd: "heater/1/lid state", src: "CUR-HOT C05", hw: "", note: ""}
+  - {id: wio_carrier_seated, unit: WIO-CAS, type: DI24, board: X, conn: X-J6, dir: in, v: "24 V snap switch", ma: 2.3, icd: "din/wio_carrier_seated", src: "WIO-CAS R11, Q9", hw: "", note: ""}
+  - {id: wio_bar_parked, unit: WIO-CAS, type: DI24, board: X, conn: X-J6, dir: in, v: "24 V reed", ma: 2.3, icd: "din/wio_bar_parked", src: "WIO-CAS R11, Q9", hw: "", note: ""}
+  - {id: shutter_open, unit: WET-EXH, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V reed", ma: 2.3, icd: "wet/shutter state", src: "WET-EXH R16; R09", hw: "", note: ""}
+  - {id: shutter_closed, unit: WET-EXH, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V reed", ma: 2.3, icd: "wet/shutter state", src: "WET-EXH R16", hw: "", note: ""}
+  - {id: level_OX, unit: WET-EXH, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V float reed, <= 2 mA", ma: 1.9, icd: "din/level_OX", src: "WET-EXH 6 (SF-07)", hw: "drain enable OX (waste full)", note: "float contact sized <= 2 mA by WET-EXH: input on at <= 2 mA (R17)"}
+  - {id: level_IOD, unit: WET-EXH, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V float reed", ma: 1.9, icd: "din/level_IOD", src: "WET-EXH 6", hw: "drain enable IOD", note: ""}
+  - {id: level_SOL, unit: WET-EXH, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V float reed", ma: 1.9, icd: "din/level_SOL", src: "WET-EXH 6", hw: "drain enable SOL", note: ""}
+  - {id: level_AQ, unit: WET-EXH, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V float reed", ma: 1.9, icd: "din/level_AQ", src: "WET-EXH R17", hw: "drain enable AQ (rinse inhibit)", note: ""}
+  - {id: drain_OX_open, unit: WET-BNC, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V reed", ma: 2.3, icd: "wet/0/latch", src: "WET-BNC 4.2", hw: "AQX set", note: ""}
+  - {id: drain_IOD_open, unit: WET-BNC, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V reed", ma: 2.3, icd: "wet/0/latch", src: "WET-BNC 4.2", hw: "AQX set", note: ""}
+  - {id: drain_SOL_open, unit: WET-BNC, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V reed", ma: 2.3, icd: "wet/0/latch", src: "WET-BNC 4.2", hw: "SLV set; overspeed arm", note: ""}
+  - {id: drain_AQ_open, unit: WET-BNC, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V reed", ma: 2.3, icd: "wet/0/latch", src: "WET-BNC 4.2", hw: "AQX/SLV reset qualifier", note: ""}
+  - {id: bowl_level_high, unit: WET-BNC, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V sealed sensor", ma: 2.3, icd: "din/wet_bowl_high", src: "WET-BNC 4.2, J4", hw: "blocks every dispense coil", note: "WET-BNC says 'stops dispense' without saying where; done in hardware here"}
+  - {id: wet_lock_pin, unit: WET-BNC, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V reed", ma: 2.3, icd: "wet/0/lid state", src: "WET-BNC 6 (lock reed)", hw: "", note: ""}
+  - {id: wet_lid_closed, unit: WET-BNC, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V signal (IP67 coded switch)", ma: 2.3, icd: "wet/0/lid state", src: "WET-BNC 6", hw: "", note: "contact also in the coil feed COM_WL (external loop on X-J4)"}
+  - {id: sbx_flow, unit: WET-BNC, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V (S-BX loop return)", ma: 2.3, icd: "wet/0/latch", src: "WET-BNC Q10 (Dwyer 1910-00 class)", hw: "SOL drain enable; solvent coil feed", note: "read on the switched side of the loop"}
+  - {id: wet_vac_ok, unit: WET-BNC, type: DI24, board: X, conn: X-J7, dir: in, v: "24 V contact", ma: 2.3, icd: "din/wet_vac_ok", src: "WET-BNC R12 (SF-09 switch)", hw: "", note: ""}
+  # ---------------- analog sensors (ICD-07 7.5; R04, R16) ----------------
+  - {id: S1_vac_supply, unit: FRM-BAS, type: AIP, board: M, conn: M-J12, dir: in, v: "1-5 V", ma: 25, icd: "ain/1/kpa", src: "ICD-07 S1", hw: "", note: "sensor in no BOM yet (CONFLICT-Q8)"}
+  - {id: S2_air_supply, unit: FRM-BAS, type: AIP, board: M, conn: M-J12, dir: in, v: "1-5 V (0-1 MPa)", ma: 25, icd: "ain/2/kpa", src: "ICD-07 S2", hw: "", note: "SW-ORC keeps the arm out of CUR while low (CUR-HOT 4.1)"}
+  - {id: S3_prs_chuck, unit: PRS-CHK, type: AIP, board: M, conn: M-J12, dir: in, v: "1-5 V", ma: 25, icd: "ain/3/kpa", src: "ICD-07 S3; PRS-CHK Q8", hw: "", note: "70 kPa discrimination (ICD-07)"}
+  - {id: S4_nozzle, unit: PRS-T4N, type: AIP, board: M, conn: M-J12, dir: in, v: "1-5 V", ma: 25, icd: "ain/4/kpa", src: "ICD-07 S4; PRS-T4N-R04", hw: "", note: "pick/release within 50 ms: sampled at 1 kHz"}
+  - {id: S5_paddle, unit: ARM-WEE, type: AIP, board: M, conn: M-J13, dir: in, v: "1-5 V", ma: 25, icd: "ain/5/kpa", src: "ARM-WEE Q7, Q8 (bought on this BOM)", hw: "", note: "8 ms loss detection at the forearm tee"}
+  - {id: S6_prealign, unit: WIO-PAL, type: AIP, board: M, conn: M-J13, dir: in, v: "1-5 V", ma: 25, icd: "ain/6/kpa", src: "WIO-PAL S06", hw: "", note: "PAL-S06 is listed with a switch output; order the analog variant (CONFLICT-Q8)"}
+  - {id: S7_coater, unit: CTS-SPN, type: AIP, board: M, conn: M-J13, dir: in, v: "1-5 V", ma: 25, icd: "ain/7/kpa", src: "CTS-SPN S07", hw: "", note: ""}
+  - {id: S8_wet_chuck, unit: WET-BNC, type: AIP, board: M, conn: M-J13, dir: in, v: "1-5 V", ma: 25, icd: "ain/8/kpa", src: "ICD-07 S8", hw: "", note: ""}
+  - {id: S9_wet_pot, unit: WET-BNC, type: AIP, board: X, conn: X-J12, dir: in, v: "1-5 V (0-100 kPa g)", ma: 25, icd: "ain/9/kpa", src: "ICD-07 S9; WET-BNC regulator 0.30 bar(g)", hw: "", note: ""}
+  # ---------------- tools, dock, rack (R14) ----------------
+  - {id: dock_id, unit: PRS-DCK, type: AIID, board: X, conn: X-J9, dir: in, v: "0-3.3 V, 10 k pull-up", ma: 0.33, icd: "dock/state", src: "ICD-02 2.7; PRS-DCK R13", hw: "", note: "min step 0.295 V (C4)"}
+  - {id: dock_24v, unit: PRS-DCK, type: DOHS, board: X, conn: X-J9, dir: out, v: "24 V <= 1.0 A", ma: 1000, icd: "dock/rails", src: "ICD-02 2.4 pin 1, 2.9 rule 3", hw: "", note: "on only on SEATED (firmware) + current limit 1.2 A"}
+  - {id: dock_5v, unit: PRS-DCK, type: DOHS, board: X, conn: X-J9, dir: out, v: "5 V <= 0.2 A", ma: 200, icd: "dock/rails", src: "ICD-02 2.4 pin 3", hw: "", note: ""}
+  - {id: atc_id, unit: ARM-ATC, type: AIID, board: X, conn: X-J8, dir: in, v: "0-3.3 V, 10 k pull-up", ma: 0.33, icd: "atc/state", src: "ARM-ATC Q4 (MCORE-180)", hw: "", note: ""}
+  - {id: atc_locked, unit: ARM-ATC, type: DIOD, board: X, conn: X-J8, dir: in, v: "open-drain Hall", ma: 1, icd: "atc/state", src: "MCORE-180", hw: "", note: ""}
+  - {id: atc_open, unit: ARM-ATC, type: DIOD, board: X, conn: X-J8, dir: in, v: "open-drain Hall", ma: 1, icd: "atc/state", src: "MCORE-180", hw: "", note: ""}
+  - {id: atc_in1, unit: ARM-ATC, type: DOLOG, board: X, conn: X-J8, dir: out, v: "5 V logic to DRV8837", ma: 1, icd: "atc/run", src: "MCORE-180", hw: "", note: "OPEN only with SW-ORC permit + SEATED/PRESENT (firmware, R16); stop at end Hall; ARM_E11 after 3 s"}
+  - {id: atc_in2, unit: ARM-ATC, type: DOLOG, board: X, conn: X-J8, dir: out, v: "5 V logic", ma: 1, icd: "atc/run", src: "MCORE-180", hw: "", note: ""}
+  - {id: atc_tool_24v, unit: ARM-ATC, type: DOHS, board: X, conn: X-J8, dir: out, v: "24 V <= 1.0 A", ma: 1000, icd: "atc/rails", src: "ARM-ATC R15", hw: "", note: "no v1.0 tool needs it (ARM-ATC 4): fitted, firmware keeps it off"}
+  - {id: atc_tool_5v, unit: ARM-ATC, type: DOHS, board: X, conn: X-J8, dir: out, v: "5 V <= 0.2 A", ma: 200, icd: "atc/rails", src: "ARM-ATC R15", hw: "", note: "as atc_tool_24v"}
+  - {pins: 3, id: rck_present_1, unit: ARM-RCK, type: DIOD, board: X, conn: X-J10, dir: in, v: "open-drain LMV331", ma: 1, icd: "din/rck_present_1", src: "ARM-RCK R10, Q5", hw: "", note: "MCORE-205 says 6 slots / 66 mA; the merged design has 5 / 55 mA after the owner removed the spare tool (MCORE-201): 5 used, 6th header spare (CONFLICT-Q9)"}
+  - {pins: 3, id: rck_present_2, unit: ARM-RCK, type: DIOD, board: X, conn: X-J10, dir: in, v: "open-drain", ma: 1, icd: "din/rck_present_2", src: "ARM-RCK R10", hw: "", note: ""}
+  - {pins: 3, id: rck_present_3, unit: ARM-RCK, type: DIOD, board: X, conn: X-J10, dir: in, v: "open-drain", ma: 1, icd: "din/rck_present_3", src: "ARM-RCK R10", hw: "", note: ""}
+  - {pins: 3, id: rck_present_4, unit: ARM-RCK, type: DIOD, board: X, conn: X-J10, dir: in, v: "open-drain", ma: 1, icd: "din/rck_present_4", src: "ARM-RCK R10", hw: "", note: ""}
+  - {pins: 3, id: rck_present_5, unit: ARM-RCK, type: DIOD, board: X, conn: X-J10, dir: in, v: "open-drain", ma: 1, icd: "din/rck_present_5", src: "ARM-RCK R10", hw: "", note: ""}
+  # ---------------- enclosure, environment, extraction (R09, R15) ----------------
+  - {id: ffu_pwm_1, unit: FRM-ENC, type: DOOC, board: M, conn: M-J16, dir: out, v: "San Ace PWM input, 25 kHz", ma: 5, icd: "ffu/speed", src: "FRM-ENC 4, 14; R09", hw: "", note: "fans powered from the PS1 tap F16, not the IOB"}
+  - {id: ffu_pwm_2, unit: FRM-ENC, type: DOOC, board: M, conn: M-J16, dir: out, v: "PWM", ma: 5, icd: "ffu/speed", src: "FRM-ENC 14", hw: "", note: ""}
+  - {id: ffu_tach_1, unit: FRM-ENC, type: TACH, board: M, conn: M-J16, dir: in, v: "OC tach", ma: 2, icd: "ffu/speed", src: "FRM-ENC 14", hw: "", note: "alarm on tach loss"}
+  - {id: ffu_tach_2, unit: FRM-ENC, type: TACH, board: M, conn: M-J16, dir: in, v: "OC tach", ma: 2, icd: "ffu/speed", src: "FRM-ENC 14", hw: "", note: ""}
+  - {id: fan_run, unit: WET-EXH, type: DOSIG, board: M, conn: M-J16, dir: out, v: "24 V trigger to the outlet relay", ma: 15, icd: "wet/fan_run", src: "WET-EXH REL; R09; ADR-0022", hw: "", note: "IoT Relay II input 3.3-60 V (UNVERIFIED)"}
+  - {id: i2c_wet_dp, unit: WET-EXH, type: I2C, board: X, conn: X-J11, dir: io, v: "3.3 V", ma: 5, icd: "ain/wet_dp/pa", src: "WET-EXH DPT (SDP810-125Pa)", hw: "", note: "SDP810 address 0x25 fixed: own mux segment"}
+  - {id: i2c_cell_dp, unit: FRM-ENC, type: I2C, board: X, conn: X-J11, dir: io, v: "3.3 V", ma: 5, icd: "ain/cell_dp/pa", src: "FRM-ENC 4 (SDP810)", hw: "", note: "own segment (same address)"}
+  - {id: i2c_env_prs, unit: FRM-ENC, type: I2C, board: X, conn: X-J11, dir: io, v: "3.3 V", ma: 2, icd: "env/T1,T2/temp_c", src: "FRM-ENC 7 (TMP117 T1, T2 on the PRS-MFR tray)", hw: "", note: "addresses 0x48, 0x49"}
+  - {id: i2c_env_roof, unit: FRM-ENC, type: I2C, board: X, conn: X-J11, dir: io, v: "3.3 V", ma: 2, icd: "env/T3, env/rh_pct", src: "FRM-ENC 7 (TMP117 T3 at the FFU intake, SHT45 back rail)", hw: "", note: "0x4A, 0x44"}
+  - {id: i2c_wet_ec, unit: WET-BNC, type: I2C, board: X, conn: X-J11, dir: io, v: "3.3 V", ma: 50, icd: "wet/0/latch (conductivity)", src: "WET-BNC 6 (EZO-EC)", hw: "AQX reset qualifier (firmware half)", note: "EZO-EC is digital: the '1.2 MOhm cm comparator' cannot be hardware with it (CONFLICT-Q1)"}
+  - {id: i2c_dock_hall, unit: PRS-DCK, type: I2C, board: X, conn: X-J9, dir: io, v: "3.3 V", ma: 3, icd: "dock/state", src: "PRS-DCK R13 (TMAG5273A2)", hw: "", note: "EMPTY/SEATED/NOT SEATED"}
+  - {id: wet_pt1000, unit: WET-BNC, type: RTD, board: X, conn: X-J13, dir: in, v: "PT1000 3-wire", ma: 0.3, icd: "wet/0/latch (temp comp)", src: "WET-BNC R20, F5", hw: "", note: "conductivity compensation"}
+  # ---------------- PRS-OPT (R07) ----------------
+  - {id: led_scope_dim, unit: PRS-OPT, type: AO, board: M, conn: M-J15, dir: out, v: "0-6 V DC (0-10 V capable), ref LDD -Vin", ma: 1, icd: "led/scope/current_a", src: "R07; intake MCORE-123", hw: "", note: "no PWM (DR-11); 0.30 A operating point"}
+  # ---------------- buses (R06) ----------------
+  - {id: rs485_feeders, unit: FDR-TAP, type: RS485, board: M, conn: M-J14, dir: io, v: "RS-485", ma: 60, icd: "feeder/{addr}; ICD-06 6.6", src: "R06; FDR-TAP-R03 (6 lanes, Modbus RTU 115200)", hw: "", note: ""}
+  - {id: usb_host, unit: SW-ORC, type: USB, board: M, conn: M-J17, dir: io, v: "USB FS", ma: 0, icd: "ICD-06 6.1 role iob", src: "R06", hw: "", note: "isolated"}
+
+# Power branches supplied by the IOB (not channels; budget in iob_calcs.py)
+power_out:
+  - {id: sensor_24v, to: "S1-S9", v: 24, ma_max: 225, protect: "PTC 0.5 A per 4-sensor group"}
+  - {id: rck_5v, to: "ARM-RCK J01 x 5", v: 5, ma_max: 55, protect: "PTC 0.1 A"}
+  - {id: atc_5v, to: "ARM-ATC master PCB (DRV8837 + Halls + motor)", v: 5, ma_max: 750, protect: "fuse 0.75 A (ARM-ATC 8)"}
+  - {id: ldd_24v, to: "PRS-OPT LDD-1000HS", v: 24, ma_max: 500, protect: "ELC-PWR F45 1 A (pass-through, not switched)"}
+  - {id: contact_24v, to: "station and safety inputs (contact supply)", v: 24, ma_max: 150, protect: "PTC 0.2 A per connector"}
+  - {id: i2c_3v3, to: "I2C devices", v: 3.3, ma_max: 80, protect: "PTC 0.2 A"}
+
+# Hardware safety blocks (R11): what each needs from the census; mapped to SAF-HAZ in design.md section 5.
+hw_blocks:
+  - {id: HB1, name: "Drive enable AND (x2)", sf: "SF-04, SF-09", board: M, inputs: [cts_chain, wet_chain, "MCU EN", "WET overspeed trip"], outputs: [cts_en, wet_en]}
+  - {id: HB2, name: "Lid-lock zero-speed AND (x2)", sf: "SF-04", board: M, inputs: [cts_tach, cts_fg, wet_tach, wet_fg, "EN off timer", "MCU lock request"], outputs: [cts_lock, wet_lock_V26]}
+  - {id: HB3, name: "SF-08 over-temperature comparator (x3), latched", sf: "SF-08", board: M, inputs: [heater0_ot, heater1_ot, heater2_ot], outputs: [heater0_ssr, heater1_ssr, heater2_ssr]}
+  - {id: HB4, name: "WET drain decoder 2-to-4 + enables", sf: "WET-BNC R13 (segregation), SF-07", board: X, inputs: [level_OX, level_IOD, level_SOL, level_AQ, sbx_flow, AQX, SLV], outputs: [V17_drain_OX, V18_drain_IOD, V24_drain_SOL, V25_drain_AQ]}
+  - {id: HB5, name: "AQX / SLV latches (power-up set) + 20 s DI-flow timer", sf: "WET-BNC R13", board: X, inputs: [drain_OX_open, drain_IOD_open, drain_SOL_open, drain_AQ_open, V23_disp_DI, "EC OK (firmware)"], outputs: [AQX, SLV]}
+  - {id: HB6, name: "Solvent overspeed trip 120 rpm, latched", sf: "WET-BNC R14 (LEL)", board: M, inputs: [wet_tach, SLV, drain_SOL_open, "solvent pilot on"], outputs: [wet_en]}
+  - {id: HB7, name: "Solvent dispense limiter 4.5 s + bowl-level block", sf: "WET-BNC R14, R15", board: X, inputs: [V14_disp_ACE, V15_disp_IPA, P_SOL, bowl_level_high], outputs: [V14_disp_ACE, V15_disp_IPA, P_SOL, V12_disp_OX, V13_disp_IOD, V23_disp_DI]}
+  - {id: HB8, name: "Output watchdog (2.0 s) and reset-safe outputs", sf: "SF-10", board: M, inputs: ["host ping"], outputs: ["all DOLS, DOSIG, DOHS, RLY"]}

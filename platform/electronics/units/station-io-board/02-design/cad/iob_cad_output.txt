@@ -1,0 +1,45 @@
+ELC-IOB placement study (iob_cad.py); unit local frame, mm
+
+== M: board 260 x 170 mm, 4 layers ==
+  edge S: M-J4, M-J5, M-J6, M-J12: 246.7 / 260 mm  ok
+  edge N: M-J9, M-J10, M-J11, M-J14, M-J15, M-J16: 241.5 / 260 mm  ok
+  edge W: M-J2, M-J3, M-J13: 157.9 / 170 mm  ok
+  edge E: M-J1, M-J7, M-J8, M-J17: 167.8 / 170 mm  ok
+  parts: shelf packing, band gap 1.5 mm, area used to y = 156.0 of 158.0
+  block MCU       x   33.0-  57.5  y   32.0-  72.8
+  block POWER     x   33.0- 105.0  y   43.5- 153.2
+  block SPIN      x   33.0- 174.2  y   50.0- 148.5
+  block DI24      x   33.0- 243.0  y   74.3-  89.2
+  block DOLS      x   33.0-  78.0  y   90.7-  97.1
+  block HEAT      x   33.0- 163.0  y  107.1- 113.5
+  block DOSIG     x   33.0- 138.0  y  115.0- 117.5
+  block RLY       x   33.0- 100.5  y  119.0- 126.2
+  block AO        x   33.0-  44.0  y  127.7- 132.6
+  block AI        x   33.0-  98.0  y  134.1- 140.5
+  block BUS       x   33.0-  58.0  y  142.0- 146.0
+  block PASSIVE   x   33.0- 236.4  y  154.7- 156.0
+== X: board 260 x 170 mm, 4 layers ==
+  edge S: X-J3, X-J4, X-J5: 196.0 / 260 mm  ok
+  edge N: X-J8, X-J9, X-J10, X-J11: 211.6 / 260 mm  ok
+  edge W: X-J6, X-J7: 168.2 / 170 mm  ok
+  edge E: X-J1, X-J12, X-J13: 117.3 / 170 mm  ok
+  parts: shelf packing, band gap 8.0 mm, area used to y = 154.5 of 158.0
+  block POWER     x   33.0- 107.4  y   32.0- 145.2
+  block DI24      x   33.0- 245.6  y   45.5-  60.4
+  block DOLS      x   33.0- 102.0  y   68.4-  74.8
+  block WETLOGIC  x   33.0- 144.0  y   82.8-  90.8
+  block DOHS      x   33.0-  80.2  y   98.8- 105.2
+  block AI        x   33.0-  51.0  y  113.2- 119.6
+  block I2C       x   33.0-  84.8  y  127.6- 134.0
+  block PASSIVE   x   33.0- 227.0  y  153.2- 154.5
+
+== Parts cost per board (ESTIMATE, LCSC class prices; see bom_full.csv) ==
+  IOB-M: SMT parts $40.60, THT parts $1.50, headers $7.31, mating plugs $10.74, 23 extended part types; fixed PCB $52 + PCBA $34.5 + ext fees $69 = $156 over 2 builds -> $140.27 per cell
+  IOB-X: SMT parts $27.13, THT parts $1.20, headers $6.69, mating plugs $9.48, 15 extended part types; fixed PCB $52 + PCBA $34.5 + ext fees $45 = $132 over 2 builds -> $112.07 per cell
+  both boards per cell: $252.33
+
+== Envelope and stack ==
+  assembly 282.0 x 190.0 x 71.1 mm (local frame 0.0..282.0, 0.0..190.0, 0.0..71.1)
+  main board z 14.35-15.95, expansion z 45.95-47.55, cover 69.55-71.05
+  base plate IOB-M01 282 x 190 x 6.35 mm fits the Carvera 300 x 200 x 130: yes
+  interferences: 0 (over 346 bodies)

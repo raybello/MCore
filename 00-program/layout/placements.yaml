@@ -229,9 +229,11 @@ units:
     status: "CAD (tray only); placeholder position under the PRS/FDR side"
     envelope: {min: [772, 79.5, 0], max: [928, 220.5, 40]}
   ELC-IOB:
+    position: [255, 15, 0]            # local frame: front-left-bottom of the base plate IOB-M01 (iob_cad.py)
+    rotation: [0, 0, 0]
     group: ELC
-    status: "no CAD; placeholder"
-    envelope: {min: [300, 60, 0], max: [460, 200, 40]}
+    status: "CAD (ELC-IOB design, MCORE-50): placement study, IOB-M + IOB-X stacked on a Carvera-milled 282 x 190 base plate, cover at z 71; on the bench under the deck, front of the ELC-PWR enclosure (y 215) and right of the operator panel (x 225)"
+    envelope: {min: [255, 15, 0], max: [537, 205, 71.1]}
   ELC-TMB:
     group: ELC
     status: "no CAD; placeholder"

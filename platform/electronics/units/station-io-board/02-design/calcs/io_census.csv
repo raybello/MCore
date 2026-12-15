@@ -1,0 +1,179 @@
+id,unit,type,board,resource,conn,pins,dir,v,ma,icd,hw,src,note
+arm_stop,ELC-PWR,DI24,M,M.DI24.01,M-J2,M-J2.3,in,24 V = run,2.3,safety/inputs.arm_stop; ICD-09 9.5,,"ELC-PWR design 8 (SO1 tap, diode + 2.2 k)","direct GPIO with interrupt, 1 ms RC filter; <= 20 ms to the arm driver (R08)"
+main_ok,ELC-PWR,DI24,M,M.DI24.02,M-J2,M-J2.4,in,24 V contact,2.3,safety/inputs.main_ok; ICD-09 9.6,,ELC-PWR R05 (K1 aux),
+wet_permit,ELC-PWR,DI24,M,M.DI24.03,M-J2,M-J2.5,in,24 V contact,2.3,safety/inputs.wet_permit; ICD-09 9.6,,ELC-PWR R05 (K3 aux),status only; the coils get WET PERMIT through the rail itself (X-J1)
+arm_power,ELC-PWR,DI24,M,M.DI24.04,M-J2,M-J2.6,in,24 V contact,2.3,safety/inputs.arm_power; ICD-09 9.5,,ELC-PWR R11 (K5A aux),
+heat_ok,ELC-PWR,DI24,M,M.DI24.05,M-J2,M-J2.7,in,24 V contact,2.3,safety/inputs.heat_ok; ICD-09 9.6,,ELC-PWR R05 (K6 aux),
+enclosure_thermostat,ELC-PWR,DI24,M,M.DI24.06,M-J2,M-J2.8,in,24 V contact,2.3,safety/inputs.enclosure_thermostat,,ELC-PWR R19 (55 C thermostat),alarm only
+fault_mcb_a,ELC-MCB,DI24,M,M.DI24.07,M-J2,M-J2.9,in,OC closed = healthy,1.9,safety/inputs.fault_mcb_a; ICD-09 9.4,,ICD-09 9.4 (lands on ELC-PWR X3),"IOB pull-up 12 k to field 24 V through the opto LED: 1.6-2.3 mA, on at <= 2 mA (R05)"
+fault_mcb_b,ELC-MCB,DI24,M,M.DI24.08,M-J2,M-J2.10,in,OC closed = healthy,1.9,safety/inputs.fault_mcb_b; ICD-09 9.4,,ICD-09 9.4,as fault_mcb_a
+fault_mcb_c,ELC-MCB,DI24,M,M.DI24.09,M-J3,M-J3.4,in,OC closed = healthy,1.9,safety/inputs.fault_mcb_c,,"WIO-PAL Q7, intake MCORE-207 (third v4 board MCB-C)",new: not in ICD-09 9.4 (CONFLICT-Q3)
+fault_arm,ARM-INT,DI24,M,M.DI24.10,M-J3,M-J3.5,in,OC closed = healthy,1.9,safety/inputs.fault_arm; ICD-09 9.4,,ICD-09 9.4 (arm driver FAULT),"the B601-DM runs over USB-CAN; no hardware fault output is identified (CONFLICT-Q3); input kept, strap closed until ARM-INT names one"
+arm_off_request,ELC-PWR,DOSIG,M,M.DOSIG.01,M-J3,M-J3.6,out,24 V = keep arm on,10,safety/arm_off_request; ICD-09 9.5,,"ELC-PWR design 3, 8 (I19); intake MCORE-166","fails safe: MCU reset or watchdog drops it, K5 opens 400 ms later"
+guard_unlock_L,FRM-ENC,RLY,M,M.RLY.01,M-J3,M-J3.7,out,24 V lock coil,170,safety/guard_unlock L,SF-11,ICD-09 9.5; FRM-ENC Q2 (MCORE-173),"power-to-unlock, PSENmlock mini <= 4 W"
+guard_unlock_R,FRM-ENC,RLY,M,M.RLY.02,M-J3,M-J3.8,out,24 V lock coil,170,safety/guard_unlock R,SF-11,"ICD-06 6.3 (run L, R)",ELC-PWR text has one relay; ICD-06 has L and R: two relays (CONFLICT-Q4)
+estop_front,ELC-PWR,DI24,M,M.DI24.11,M-J4,M-J4.3,in,24 V contact,2.3,safety/inputs.estop_front,,ICD-09 9.6 (S1 3rd contact),
+estop_wet,ELC-PWR,DI24,M,M.DI24.12,M-J4,M-J4.4,in,24 V contact,2.3,safety/inputs.estop_wet,,ICD-09 9.6 (S2),
+door_L,FRM-ENC,DI24,M,M.DI24.13,M-J4,M-J4.5,in,24 V signal,2.3,safety/inputs.door_L,,ICD-09 9.6; FRM-ENC 14 (diagnostic door state),FRM-ENC 'door state inputs' are these same signals (no extra channel)
+door_R,FRM-ENC,DI24,M,M.DI24.14,M-J4,M-J4.6,in,24 V signal,2.3,safety/inputs.door_R,,ICD-09 9.6,
+door_wet,FRM-ENC,DI24,M,M.DI24.15,M-J4,M-J4.7,in,24 V contact,2.3,safety/inputs.door_wet,,ICD-09 9.6,
+guard_lock_L,FRM-ENC,DI24,M,M.DI24.16,M-J4,M-J4.8,in,24 V signal,2.3,safety/inputs.guard_lock_L,,ICD-09 9.6,
+guard_lock_R,FRM-ENC,DI24,M,M.DI24.17,M-J4,M-J4.9,in,24 V signal,2.3,safety/inputs.guard_lock_R,,ICD-09 9.6,
+smoke_B13,ELC-PWR,DI24,M,M.DI24.18,M-J4,M-J4.10,in,24 V contact (Form C NO),2.3,safety/inputs.heat_smoke,,ICD-09 9.7 (B13),ICD-09 9.6 lists one heat_smoke; there are two diverse detectors: 2 inputs (CONFLICT-Q5)
+heat_B18,ELC-PWR,DI24,M,M.DI24.19,M-J4,M-J4.11,in,24 V contact,2.3,safety/inputs.heat_smoke,,ICD-09 9.7 (B18),B18 has one NC contact on I20; status needs a second contact or a PNOZ status output (CONFLICT-Q5)
+key_dev_mode,ELC-PWR,DI24,M,M.DI24.20,M-J4,M-J4.12,in,24 V contact,2.3,safety/inputs.key_dev_mode,,ICD-09 9.8 (S10 4th NO),set_mode(maintenance) refused unless true
+enable_device,ELC-PWR,DI24,M,M.DI24.21,M-J4,M-J4.13,in,24 V contact,2.3,safety/inputs.enable_device,,ICD-09 9.8 (S11 monitor),
+airflow,WET-EXH,DI24,M,M.DI24.22,M-J4,M-J4.14,in,24 V contact,2.3,safety/inputs.airflow,,ICD-09 9.9 (Dwyer 1910-00 second side),"proof test: fan off 10 s at start-up, airflow and wet_permit must drop"
+leak_1,WET-EXH,DI24,M,M.DI24.23,M-J4,M-J4.15,in,24 V signal,2.3,safety/inputs.leak_1,,ICD-09 9.9,
+leak_2,WET-EXH,DI24,M,M.DI24.24,M-J4,M-J4.16,in,24 V signal,2.3,safety/inputs.leak_2,,ICD-09 9.9,
+door_request,ELC-PWR,DI24,M,M.DI24.25,M-J4,M-J4.17,in,24 V contact (button),2.3,safety/inputs.door_request,,ELC-PWR design 3 (button 'S5'); ARM-INT 6.1,"ELC-PWR calls the button S5, ICD-07 S5 is the ARM-WEE paddle sensor: rename the button S12 (CONFLICT-Q6)"
+cts_pwm,CTS-SPN,DOOC,M,M.DOOC.01,M-J7,"M-J7.3,M-J7.4",out,driver 5 V side,5,spin/0/rpm_set,,CTS-SPN 4.1; R03,BLD-305S speed input: PWM or 0-5 V (OI-1); PWM selected
+cts_en,CTS-SPN,DOOC,M,M.DOOC.02,M-J7,"M-J7.5,M-J7.6",out,driver EN to COM,5,spin/0/state,SF-04/SF-09 drive enable AND (chain 24 V AND MCU EN),CTS-SPN 4.1,opto LED fed only from cts_chain (vacuum switch + lid closed+locked contacts)
+cts_brk,CTS-SPN,DOOC,M,M.DOOC.03,M-J7,"M-J7.7,M-J7.8",out,driver BRK to COM,5,spin/0/index,,CTS-SPN 4.1 (index stop brakes),
+cts_tach,CTS-SPN,TACH,M,M.TACH.01,M-J7,"M-J7.9,M-J7.10",in,"EE-SX1041 OC, 5 V pull-up",10,spin/0/rpm,SF-04 zero-speed channel A,CTS-SPN M09 + C14 (35 slots + 1 solid),also the index
+cts_fg,CTS-SPN,TACH,M,M.TACH.02,M-J7,"M-J7.11,M-J7.12",in,BLD-305S speed pulse OC,2,spin/0/rpm,SF-04 zero-speed channel B (diverse: motor halls),CTS-SPN OI-1 (speed-pulse output),added by this design: a single tach would let one open sensor read 'zero speed' (design 5.3)
+cts_lock,CTS-SPN,DOLS,M,M.DOLS.01,M-J7,M-J7.13,out,"24 V solenoid, energised = unlocked",420,spin/0/lid,SF-04 zero-speed AND (MCU request AND zero speed A AND B AND EN off >= 0.5 s),CTS-SPN C03; R09,"solenoid current UNVERIFIED (C03 'Adafruit class'), driver sized 1 A"
+cts_chain,CTS-SPN,DI24,M,M.DI24.26,M-J7,M-J7.14,in,24 V after S-VAC + lid switch,6,spin/0/state,SF-04/SF-09 (feeds the EN opto),CTS-SPN 4.1,readback opto; same loop supplies the EN opto LED
+wet_pwm,WET-BNC,DOOC,M,M.DOOC.04,M-J8,"M-J8.3,M-J8.4",out,driver 5 V side,5,spin/1/rpm_set,,WET-BNC 4.2; R03,
+wet_en,WET-BNC,DOOC,M,M.DOOC.05,M-J8,"M-J8.5,M-J8.6",out,driver EN to COM,5,spin/1/state,SF-04/SF-09 + solvent overspeed trip (EN opto LED in series with the trip switch),WET-BNC 4.2,chain: motion rail -> vac switch -> lid -> WET PERMIT contact (external)
+wet_brk,WET-BNC,DOOC,M,M.DOOC.06,M-J8,"M-J8.7,M-J8.8",out,driver BRK to COM,5,spin/1/state,,WET-BNC (reused CTS drive),
+wet_tach,WET-BNC,TACH,M,M.TACH.03,M-J8,"M-J8.9,M-J8.10",in,"EE-SX1041 OC, 5 V pull-up",10,spin/1/rpm,SF-04 zero-speed A; solvent overspeed comparator (120 rpm),WET-BNC 4.2 (reused CTS tach disc),35 pulses/rev: 120 rpm = 70.0 Hz (calc C1)
+wet_fg,WET-BNC,TACH,M,M.TACH.04,M-J8,"M-J8.11,M-J8.12",in,BLD-305S speed pulse OC,2,spin/1/rpm,SF-04 zero-speed B,as cts_fg,
+wet_lock_V26,WET-BNC,DOLS,M,M.DOLS.02,M-J8,M-J8.13,out,24 V pilot coil,60,spin/1/lid,SF-04 zero-speed AND,WET-BNC 4.2 (V26 lock pin valve),
+wet_chain,WET-BNC,DI24,M,M.DI24.27,M-J8,M-J8.14,in,24 V after vac + lid + WET PERMIT,6,spin/1/state,SF-04/SF-09,WET-BNC 4.2,
+heater0_rtd,spare,RTD,M,M.RTD.01,M-J9,"M-J9.2,M-J9.3,M-J9.4",in,PT100 3-wire,1,heater/0/temp_c,,R02 (channel 0 spare since ADR-0021),spare by ICD-06
+heater0_ot,spare,OTC,M,M.OTC.01,M-J9,"M-J9.5,M-J9.6",in,PT100 2-wire 1 mA,1,heater/0/state,SF-08,R02,"100 R dummy fitted when unused (reads 0 C, no trip)"
+heater0_ssr,spare,DOSIG,M,M.DOSIG.02,M-J9,M-J9.7,out,24 V SSR input,15,heater/0/setpoint_c,SF-08 (series switch from the comparator latch),R02,
+heater1_rtd,CUR-HOT,RTD,M,M.RTD.02,M-J10,"M-J10.2,M-J10.3,M-J10.4",in,PT100 3-wire class A,1,heater/1/temp_c,,CUR-HOT C02,control sensor
+heater1_ot,CUR-HOT,OTC,M,M.OTC.02,M-J10,"M-J10.5,M-J10.6",in,"PT100 2-wire 1 mA, independent",1,heater/1/state (E_OVERTEMP_HW),SF-08 210 C latched,CUR-HOT 4.1 ('own sensor'); SAF-HAZ SF-08,"the independent PT100 is in no BOM: added to this BOM, needs a hole in CUR-M02 (CONFLICT-Q2)"
+heater1_ssr,CUR-HOT,DOSIG,M,M.DOSIG.03,M-J10,M-J10.7,out,"24 V SSR input, 1 Hz PWM",15,heater/1/setpoint_c,SF-08,CUR-HOT C06; ICD-09 9.6,<= 20 mA (R08)
+heater2_rtd,spare,RTD,M,M.RTD.03,M-J11,"M-J11.2,M-J11.3,M-J11.4",in,PT100 3-wire,1,heater/2/temp_c,,R02,spare
+heater2_ot,spare,OTC,M,M.OTC.03,M-J11,"M-J11.5,M-J11.6",in,PT100,1,heater/2/state,SF-08,R02,100 R dummy fitted when unused
+heater2_ssr,spare,DOSIG,M,M.DOSIG.04,M-J11,M-J11.7,out,24 V SSR input,15,heater/2/setpoint_c,SF-08,R02,
+V1_prs_chuck,PRS-CHK,DOLS,M,M.DOLS.03,M-J5,M-J5.3,out,24 V 3/2 exhausting,60,valve/1,,ICD-07 7.5 V1,coil power 1.5 W allocation (ELC-PWR calcs)
+V2_dispense,PRS-T3D,DOLS,M,M.DOLS.04,M-J5,M-J5.4,out,24 V,60,valve/2,,ICD-07 V2,pulse timing +-0.1 ms (FW)
+V3_suckback,PRS-T3D,DOLS,M,M.DOLS.05,M-J5,M-J5.5,out,24 V,60,valve/3,,ICD-07 V3,
+V4_nozzle_vac,PRS-T4N,DOLS,M,M.DOLS.06,M-J5,M-J5.6,out,24 V,60,valve/4,,ICD-07 V4,
+V5_nozzle_blow,PRS-T4N,DOLS,M,M.DOLS.07,M-J5,M-J5.7,out,24 V,60,valve/5,,ICD-07 V5,
+V6_paddle_vac,ARM-WEE,DOLS,M,M.DOLS.08,M-J5,M-J5.8,out,24 V 3/2 exhausting,60,valve/6,,ICD-07 V6; ARM-WEE Q7,
+V7_prealign_vac,WIO-PAL,DOLS,M,M.DOLS.09,M-J5,M-J5.9,out,24 V 3/2 exhausting,60,valve/7,,WIO-PAL V07,
+V8_coater_chuck,CTS-SPN,DOLS,M,M.DOLS.10,M-J5,M-J5.10,out,"24 V 3/2, vacuum when de-energised",60,valve/8,,CTS-SPN V08; SAF-HAZ M-10,energise = release
+V11_wet_chuck,WET-BNC,DOLS,M,M.DOLS.11,M-J6,M-J6.3,out,"24 V 3/2, vacuum when de-energised",60,valve/11,,WET-BNC 4.2,on the control 24 V (not the WET rail): the chuck must hold when WET PERMIT drops
+V19_cur_purge,CUR-HOT,DOLS,M,M.DOLS.12,M-J6,M-J6.4,out,24 V,60,heater/1/purge,,ICD-07 V19,
+V20_cts_lid,CTS-SPN,DOLS,M,M.DOLS.13,M-J6,M-J6.5,out,"24 V 5/2, lid down de-energised",60,spin/0/lid,,CTS-SPN V20; R09,
+V21_cur_lid,CUR-HOT,DOLS,M,M.DOLS.14,M-J6,M-J6.6,out,"24 V 5/2, open de-energised",60,heater/1/lid,,CUR-HOT C05; R09,
+V22_wet_shutter,WET-EXH,DOLS,M,M.DOLS.15,M-J6,M-J6.7,out,"24 V 5/2 SY3120, unswitched",60,wet/shutter,,WET-EXH VLV; R09,WET-EXH bom calls it V20 (renumbered V22 in ICD-07)
+V27_wet_lid,WET-BNC,DOLS,M,M.DOLS.16,M-J6,M-J6.8,out,"24 V 5/2, lid down de-energised",60,wet/0/lid,,"WET-BNC 4.2 ('lid 5/2', no number)",number V27 proposed here (CONFLICT-Q7)
+V9_resist,CTS-SPN,DOLS,X,X.DOLS.01,X-J3,X-J3.4,out,WET rail via CTS lid switch,60,valve/9,WET PERMIT rail + CTS lid contact in the coil feed (external),CTS-SPN 4.1,
+V10_ebr,CTS-SPN,DOLS,X,X.DOLS.02,X-J3,X-J3.5,out,WET rail via CTS lid switch,60,valve/10,as V9,CTS-SPN 4.1,
+P_OX,WET-BNC,DOLS,X,X.DOLS.03,X-J3,X-J3.6,out,"WET rail, 3/2 exhausting pot",60,wet/0/dispense,WET PERMIT rail,WET-BNC 4.2 (Q5),number V28 proposed (CONFLICT-Q7)
+P_IOD,WET-BNC,DOLS,X,X.DOLS.04,X-J3,X-J3.7,out,WET rail,60,wet/0/dispense,WET PERMIT rail,WET-BNC 4.2,V29 proposed
+P_AQ,WET-BNC,DOLS,X,X.DOLS.05,X-J3,X-J3.8,out,WET rail,60,wet/0/rinse,WET PERMIT rail,WET-BNC 4.2,V31 proposed
+V16_knife,WET-BNC,DOLS,X,X.DOLS.06,X-J3,X-J3.9,out,WET rail,60,wet/0/dry,WET PERMIT rail,WET-BNC 4.2,
+V17_drain_OX,WET-BNC,DOLS,X,X.DOLS.07,X-J3,X-J3.10,out,WET rail,60,wet/0/drain OX,drain decoder (one at a time); enable NOT SLV AND NOT level_OX,WET-BNC 4.2,
+V18_drain_IOD,WET-BNC,DOLS,X,X.DOLS.08,X-J3,X-J3.11,out,WET rail,60,wet/0/drain IOD,decoder; NOT SLV AND NOT level_IOD,WET-BNC 4.2,
+V24_drain_SOL,WET-BNC,DOLS,X,X.DOLS.09,X-J3,X-J3.12,out,WET rail,60,wet/0/drain SOL,decoder; NOT AQX AND S-BX AND NOT level_SOL,WET-BNC 4.2,
+V25_drain_AQ,WET-BNC,DOLS,X,X.DOLS.10,X-J3,X-J3.13,out,WET rail,60,wet/0/drain AQ,decoder; NOT level_AQ,WET-BNC 4.2,
+V12_disp_OX,WET-BNC,DOLS,X,X.DOLS.11,X-J4,X-J4.7,out,WET rail via WET lid (COM_WL),60,wet/0/dispense OX,lid contact in coil feed; bowl_level_high blocks; air only from the OX drain pilot,WET-BNC 4.2,
+V13_disp_IOD,WET-BNC,DOLS,X,X.DOLS.12,X-J4,X-J4.8,out,COM_WL,60,wet/0/dispense IOD,as V12,WET-BNC 4.2,
+V23_disp_DI,WET-BNC,DOLS,X,X.DOLS.13,X-J4,X-J4.9,out,COM_WL,60,wet/0/rinse,as V12; DI-flow timer for the SLV reset,WET-BNC 4.2,
+V14_disp_ACE,WET-BNC,DOLS,X,X.DOLS.14,X-J4,X-J4.10,out,WET rail via lid + S-BX (COM_WLS),60,wet/0/dispense ACE,S-BX in feed; 4.5 s dispense limiter; bowl level,"WET-BNC 4.2, Q10",
+V15_disp_IPA,WET-BNC,DOLS,X,X.DOLS.15,X-J4,X-J4.11,out,COM_WLS,60,wet/0/dispense IPA,as V14,"WET-BNC 4.2, Q10",
+P_SOL,WET-BNC,DOLS,X,X.DOLS.16,X-J4,X-J4.12,out,WET rail via S-BX (COM_WS),60,wet/0/dispense,S-BX in feed; 4.5 s dispense limiter,"WET-BNC 4.2, Q10",V30 proposed
+cur_blower_1,CUR-HOT,DOLS,X,X.DOLS.17,X-J5,X-J5.3,out,24 V radial blower,250,heater/1/fans,,CUR-HOT C04; R09 (about 6 W),firmware forces heater PWM 0 while fans run (CUR-HOT 4.1)
+cur_blower_2,CUR-HOT,DOLS,X,X.DOLS.18,X-J5,X-J5.4,out,24 V radial blower,250,heater/1/fans,,CUR-HOT C04,
+cell_led,FRM-ENC,DOLS,X,X.DOLS.19,X-J5,X-J5.5,out,"24 V amber strips, PWM 1 kHz",375,env/light (new),,"FRM-ENC 7 (2 x 0.94 m, 9 W)",ICD-06 has no light resource yet (PGM-REQ intake)
+cts_lid_closed,CTS-SPN,DI24,X,X.DI24.01,X-J6,X-J6.3,in,24 V signal (coded switch aux),2.3,spin/0/lid state,,CTS-SPN C04; R09,the safety OSSD is in the drive chain; this is its status
+cts_lock_bolt,CTS-SPN,DI24,X,X.DI24.02,X-J6,X-J6.4,in,24 V contact,2.3,spin/0/lid state,,R09 ('bolt'); CTS-SPN Q6,
+cts_waste_level,CTS-SPN,DI24,X,X.DI24.03,X-J6,X-J6.5,in,24 V capacitive PNP,2.3,din/cts_waste_full,,CTS-SPN C18,
+cts_vac_ok,CTS-SPN,DI24,X,X.DI24.04,X-J6,X-J6.6,in,24 V contact,2.3,din/cts_vac_ok,,"CTS-SPN S07 (mechanical switch, also in the chain)",status of the SF-09 switch
+cur_lid_open,CUR-HOT,DI24,X,X.DI24.05,X-J6,X-J6.7,in,24 V reed,2.3,heater/1/lid state,,CUR-HOT C05; R09,
+cur_lid_closed,CUR-HOT,DI24,X,X.DI24.06,X-J6,X-J6.8,in,24 V reed,2.3,heater/1/lid state,,CUR-HOT C05,
+wio_carrier_seated,WIO-CAS,DI24,X,X.DI24.07,X-J6,X-J6.9,in,24 V snap switch,2.3,din/wio_carrier_seated,,"WIO-CAS R11, Q9",
+wio_bar_parked,WIO-CAS,DI24,X,X.DI24.08,X-J6,X-J6.10,in,24 V reed,2.3,din/wio_bar_parked,,"WIO-CAS R11, Q9",
+shutter_open,WET-EXH,DI24,X,X.DI24.09,X-J7,X-J7.3,in,24 V reed,2.3,wet/shutter state,,WET-EXH R16; R09,
+shutter_closed,WET-EXH,DI24,X,X.DI24.10,X-J7,X-J7.4,in,24 V reed,2.3,wet/shutter state,,WET-EXH R16,
+level_OX,WET-EXH,DI24,X,X.DI24.11,X-J7,X-J7.5,in,"24 V float reed, <= 2 mA",1.9,din/level_OX,drain enable OX (waste full),WET-EXH 6 (SF-07),float contact sized <= 2 mA by WET-EXH: input on at <= 2 mA (R17)
+level_IOD,WET-EXH,DI24,X,X.DI24.12,X-J7,X-J7.6,in,24 V float reed,1.9,din/level_IOD,drain enable IOD,WET-EXH 6,
+level_SOL,WET-EXH,DI24,X,X.DI24.13,X-J7,X-J7.7,in,24 V float reed,1.9,din/level_SOL,drain enable SOL,WET-EXH 6,
+level_AQ,WET-EXH,DI24,X,X.DI24.14,X-J7,X-J7.8,in,24 V float reed,1.9,din/level_AQ,drain enable AQ (rinse inhibit),WET-EXH R17,
+drain_OX_open,WET-BNC,DI24,X,X.DI24.15,X-J7,X-J7.9,in,24 V reed,2.3,wet/0/latch,AQX set,WET-BNC 4.2,
+drain_IOD_open,WET-BNC,DI24,X,X.DI24.16,X-J7,X-J7.10,in,24 V reed,2.3,wet/0/latch,AQX set,WET-BNC 4.2,
+drain_SOL_open,WET-BNC,DI24,X,X.DI24.17,X-J7,X-J7.11,in,24 V reed,2.3,wet/0/latch,SLV set; overspeed arm,WET-BNC 4.2,
+drain_AQ_open,WET-BNC,DI24,X,X.DI24.18,X-J7,X-J7.12,in,24 V reed,2.3,wet/0/latch,AQX/SLV reset qualifier,WET-BNC 4.2,
+bowl_level_high,WET-BNC,DI24,X,X.DI24.19,X-J7,X-J7.13,in,24 V sealed sensor,2.3,din/wet_bowl_high,blocks every dispense coil,"WET-BNC 4.2, J4",WET-BNC says 'stops dispense' without saying where; done in hardware here
+wet_lock_pin,WET-BNC,DI24,X,X.DI24.20,X-J7,X-J7.14,in,24 V reed,2.3,wet/0/lid state,,WET-BNC 6 (lock reed),
+wet_lid_closed,WET-BNC,DI24,X,X.DI24.21,X-J7,X-J7.15,in,24 V signal (IP67 coded switch),2.3,wet/0/lid state,,WET-BNC 6,contact also in the coil feed COM_WL (external loop on X-J4)
+sbx_flow,WET-BNC,DI24,X,X.DI24.22,X-J7,X-J7.16,in,24 V (S-BX loop return),2.3,wet/0/latch,SOL drain enable; solvent coil feed,WET-BNC Q10 (Dwyer 1910-00 class),read on the switched side of the loop
+wet_vac_ok,WET-BNC,DI24,X,X.DI24.23,X-J7,X-J7.17,in,24 V contact,2.3,din/wet_vac_ok,,WET-BNC R12 (SF-09 switch),
+S1_vac_supply,FRM-BAS,AIP,M,M.AIP.01,M-J12,"M-J12.1,M-J12.2,M-J12.3",in,1-5 V,25,ain/1/kpa,,ICD-07 S1,sensor in no BOM yet (CONFLICT-Q8)
+S2_air_supply,FRM-BAS,AIP,M,M.AIP.02,M-J12,"M-J12.4,M-J12.5,M-J12.6",in,1-5 V (0-1 MPa),25,ain/2/kpa,,ICD-07 S2,SW-ORC keeps the arm out of CUR while low (CUR-HOT 4.1)
+S3_prs_chuck,PRS-CHK,AIP,M,M.AIP.03,M-J12,"M-J12.7,M-J12.8,M-J12.9",in,1-5 V,25,ain/3/kpa,,ICD-07 S3; PRS-CHK Q8,70 kPa discrimination (ICD-07)
+S4_nozzle,PRS-T4N,AIP,M,M.AIP.04,M-J12,"M-J12.10,M-J12.11,M-J12.12",in,1-5 V,25,ain/4/kpa,,ICD-07 S4; PRS-T4N-R04,pick/release within 50 ms: sampled at 1 kHz
+S5_paddle,ARM-WEE,AIP,M,M.AIP.05,M-J13,"M-J13.1,M-J13.2,M-J13.3",in,1-5 V,25,ain/5/kpa,,"ARM-WEE Q7, Q8 (bought on this BOM)",8 ms loss detection at the forearm tee
+S6_prealign,WIO-PAL,AIP,M,M.AIP.06,M-J13,"M-J13.4,M-J13.5,M-J13.6",in,1-5 V,25,ain/6/kpa,,WIO-PAL S06,PAL-S06 is listed with a switch output; order the analog variant (CONFLICT-Q8)
+S7_coater,CTS-SPN,AIP,M,M.AIP.07,M-J13,"M-J13.7,M-J13.8,M-J13.9",in,1-5 V,25,ain/7/kpa,,CTS-SPN S07,
+S8_wet_chuck,WET-BNC,AIP,M,M.AIP.08,M-J13,"M-J13.10,M-J13.11,M-J13.12",in,1-5 V,25,ain/8/kpa,,ICD-07 S8,
+S9_wet_pot,WET-BNC,AIP,X,X.AIP.01,X-J12,"X-J12.1,X-J12.2,X-J12.3",in,1-5 V (0-100 kPa g),25,ain/9/kpa,,ICD-07 S9; WET-BNC regulator 0.30 bar(g),
+dock_id,PRS-DCK,AIID,X,X.AIID.01,X-J9,X-J9.2,in,"0-3.3 V, 10 k pull-up",0.33,dock/state,,ICD-02 2.7; PRS-DCK R13,min step 0.295 V (C4)
+dock_24v,PRS-DCK,DOHS,X,X.DOHS.01,X-J9,X-J9.3,out,24 V <= 1.0 A,1000,dock/rails,,"ICD-02 2.4 pin 1, 2.9 rule 3",on only on SEATED (firmware) + current limit 1.2 A
+dock_5v,PRS-DCK,DOHS,X,X.DOHS.02,X-J9,X-J9.4,out,5 V <= 0.2 A,200,dock/rails,,ICD-02 2.4 pin 3,
+atc_id,ARM-ATC,AIID,X,X.AIID.02,X-J8,X-J8.3,in,"0-3.3 V, 10 k pull-up",0.33,atc/state,,ARM-ATC Q4 (MCORE-180),
+atc_locked,ARM-ATC,DIOD,X,X.DIOD.01,X-J8,X-J8.4,in,open-drain Hall,1,atc/state,,MCORE-180,
+atc_open,ARM-ATC,DIOD,X,X.DIOD.02,X-J8,X-J8.5,in,open-drain Hall,1,atc/state,,MCORE-180,
+atc_in1,ARM-ATC,DOLOG,X,X.DOLOG.01,X-J8,X-J8.6,out,5 V logic to DRV8837,1,atc/run,,MCORE-180,"OPEN only with SW-ORC permit + SEATED/PRESENT (firmware, R16); stop at end Hall; ARM_E11 after 3 s"
+atc_in2,ARM-ATC,DOLOG,X,X.DOLOG.02,X-J8,X-J8.7,out,5 V logic,1,atc/run,,MCORE-180,
+atc_tool_24v,ARM-ATC,DOHS,X,X.DOHS.03,X-J8,X-J8.8,out,24 V <= 1.0 A,1000,atc/rails,,ARM-ATC R15,"no v1.0 tool needs it (ARM-ATC 4): fitted, firmware keeps it off"
+atc_tool_5v,ARM-ATC,DOHS,X,X.DOHS.04,X-J8,X-J8.9,out,5 V <= 0.2 A,200,atc/rails,,ARM-ATC R15,as atc_tool_24v
+rck_present_1,ARM-RCK,DIOD,X,X.DIOD.03,X-J10,"X-J10.1,X-J10.2,X-J10.3",in,open-drain LMV331,1,din/rck_present_1,,"ARM-RCK R10, Q5","MCORE-205 says 6 slots / 66 mA; the merged design has 5 / 55 mA after the owner removed the spare tool (MCORE-201): 5 used, 6th header spare (CONFLICT-Q9)"
+rck_present_2,ARM-RCK,DIOD,X,X.DIOD.04,X-J10,"X-J10.4,X-J10.5,X-J10.6",in,open-drain,1,din/rck_present_2,,ARM-RCK R10,
+rck_present_3,ARM-RCK,DIOD,X,X.DIOD.05,X-J10,"X-J10.7,X-J10.8,X-J10.9",in,open-drain,1,din/rck_present_3,,ARM-RCK R10,
+rck_present_4,ARM-RCK,DIOD,X,X.DIOD.06,X-J10,"X-J10.10,X-J10.11,X-J10.12",in,open-drain,1,din/rck_present_4,,ARM-RCK R10,
+rck_present_5,ARM-RCK,DIOD,X,X.DIOD.07,X-J10,"X-J10.13,X-J10.14,X-J10.15",in,open-drain,1,din/rck_present_5,,ARM-RCK R10,
+ffu_pwm_1,FRM-ENC,DOOC,M,M.DOOC.07,M-J16,"M-J16.2,M-J16.3",out,"San Ace PWM input, 25 kHz",5,ffu/speed,,"FRM-ENC 4, 14; R09","fans powered from the PS1 tap F16, not the IOB"
+ffu_pwm_2,FRM-ENC,DOOC,M,M.DOOC.08,M-J16,"M-J16.4,M-J16.5",out,PWM,5,ffu/speed,,FRM-ENC 14,
+ffu_tach_1,FRM-ENC,TACH,M,M.TACH.05,M-J16,"M-J16.6,M-J16.7",in,OC tach,2,ffu/speed,,FRM-ENC 14,alarm on tach loss
+ffu_tach_2,FRM-ENC,TACH,M,M.TACH.06,M-J16,"M-J16.8,M-J16.9",in,OC tach,2,ffu/speed,,FRM-ENC 14,
+fan_run,WET-EXH,DOSIG,M,M.DOSIG.05,M-J16,M-J16.10,out,24 V trigger to the outlet relay,15,wet/fan_run,,WET-EXH REL; R09; ADR-0022,IoT Relay II input 3.3-60 V (UNVERIFIED)
+i2c_wet_dp,WET-EXH,I2C,X,X.I2C.01,X-J11,"X-J11.1,X-J11.2,X-J11.3,X-J11.4",io,3.3 V,5,ain/wet_dp/pa,,WET-EXH DPT (SDP810-125Pa),SDP810 address 0x25 fixed: own mux segment
+i2c_cell_dp,FRM-ENC,I2C,X,X.I2C.02,X-J11,"X-J11.5,X-J11.6,X-J11.7,X-J11.8",io,3.3 V,5,ain/cell_dp/pa,,FRM-ENC 4 (SDP810),own segment (same address)
+i2c_env_prs,FRM-ENC,I2C,X,X.I2C.03,X-J11,"X-J11.9,X-J11.10,X-J11.11,X-J11.12",io,3.3 V,2,"env/T1,T2/temp_c",,"FRM-ENC 7 (TMP117 T1, T2 on the PRS-MFR tray)","addresses 0x48, 0x49"
+i2c_env_roof,FRM-ENC,I2C,X,X.I2C.04,X-J11,"X-J11.13,X-J11.14,X-J11.15,X-J11.16",io,3.3 V,2,"env/T3, env/rh_pct",,"FRM-ENC 7 (TMP117 T3 at the FFU intake, SHT45 back rail)","0x4A, 0x44"
+i2c_wet_ec,WET-BNC,I2C,X,X.I2C.05,X-J11,"X-J11.17,X-J11.18,X-J11.19,X-J11.20",io,3.3 V,50,wet/0/latch (conductivity),AQX reset qualifier (firmware half),WET-BNC 6 (EZO-EC),EZO-EC is digital: the '1.2 MOhm cm comparator' cannot be hardware with it (CONFLICT-Q1)
+i2c_dock_hall,PRS-DCK,I2C,X,X.I2C.06,X-J9,"X-J9.5,X-J9.6,X-J9.7,X-J9.8",io,3.3 V,3,dock/state,,PRS-DCK R13 (TMAG5273A2),EMPTY/SEATED/NOT SEATED
+wet_pt1000,WET-BNC,RTD,X,X.RTD.01,X-J13,"X-J13.1,X-J13.2,X-J13.3",in,PT1000 3-wire,0.3,wet/0/latch (temp comp),,"WET-BNC R20, F5",conductivity compensation
+led_scope_dim,PRS-OPT,AO,M,M.AO.01,M-J15,"M-J15.3,M-J15.4",out,"0-6 V DC (0-10 V capable), ref LDD -Vin",1,led/scope/current_a,,R07; intake MCORE-123,no PWM (DR-11); 0.30 A operating point
+rs485_feeders,FDR-TAP,RS485,M,M.RS485.01,M-J14,"M-J14.1,M-J14.2,M-J14.3,M-J14.4",io,RS-485,60,feeder/{addr}; ICD-06 6.6,,"R06; FDR-TAP-R03 (6 lanes, Modbus RTU 115200)",
+usb_host,SW-ORC,USB,M,M.USB.01,M-J17,M-J17,io,USB FS,0,ICD-06 6.1 role iob,,R06,isolated
+spare_M_DI24_28,spare,DI24,M,M.DI24.28,M-J3,M-J3.9,,,,,,R10 spare,"spare channel, pins reserved"
+spare_M_DI24_29,spare,DI24,M,M.DI24.29,M-J3,M-J3.10,,,,,,R10 spare,"spare channel, pins reserved"
+spare_M_DI24_30,spare,DI24,M,M.DI24.30,M-J4,M-J4.18,,,,,,R10 spare,"spare channel, pins reserved"
+spare_M_DOLS_17,spare,DOLS,M,M.DOLS.17,M-J6,M-J6.9,,,,,,R10 spare,"spare channel, pins reserved"
+spare_M_DOLS_18,spare,DOLS,M,M.DOLS.18,M-J6,M-J6.10,,,,,,R10 spare,"spare channel, pins reserved"
+spare_M_RS485_02,spare,RS485,M,M.RS485.02,M-J14,"M-J14.5,M-J14.6,M-J14.7,M-J14.8",,,,,,R10 spare,"spare channel, pins reserved"
+spare_M_AO_02,spare,AO,M,M.AO.02,M-J15,"M-J15.5,M-J15.6",,,,,,R10 spare,"spare channel, pins reserved"
+spare_M_DOSIG_06,spare,DOSIG,M,M.DOSIG.06,M-J16,M-J16.11,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DOLS_20,spare,DOLS,X,X.DOLS.20,X-J3,X-J3.14,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DOLS_21,spare,DOLS,X,X.DOLS.21,X-J3,X-J3.15,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DOLS_22,spare,DOLS,X,X.DOLS.22,X-J3,X-J3.16,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DOLS_23,spare,DOLS,X,X.DOLS.23,X-J4,X-J4.13,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DOLS_24,spare,DOLS,X,X.DOLS.24,X-J5,X-J5.6,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DOLS_25,spare,DOLS,X,X.DOLS.25,X-J5,X-J5.7,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DOLS_26,spare,DOLS,X,X.DOLS.26,X-J5,X-J5.8,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DOLS_27,spare,DOLS,X,X.DOLS.27,X-J5,X-J5.9,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DOLS_28,spare,DOLS,X,X.DOLS.28,X-J5,X-J5.10,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DI24_24,spare,DI24,X,X.DI24.24,X-J6,X-J6.11,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DI24_25,spare,DI24,X,X.DI24.25,X-J6,X-J6.12,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DI24_26,spare,DI24,X,X.DI24.26,X-J6,X-J6.13,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DI24_27,spare,DI24,X,X.DI24.27,X-J6,X-J6.14,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DI24_28,spare,DI24,X,X.DI24.28,X-J6,X-J6.15,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DI24_29,spare,DI24,X,X.DI24.29,X-J6,X-J6.16,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DI24_30,spare,DI24,X,X.DI24.30,X-J7,X-J7.18,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DI24_31,spare,DI24,X,X.DI24.31,X-J7,X-J7.19,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DI24_32,spare,DI24,X,X.DI24.32,X-J7,X-J7.20,,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_DIOD_08,spare,DIOD,X,X.DIOD.08,X-J10,"X-J10.16,X-J10.17,X-J10.18",,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_I2C_07,spare,I2C,X,X.I2C.07,X-J11,"X-J11.21,X-J11.22,X-J11.23,X-J11.24",,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_I2C_08,spare,I2C,X,X.I2C.08,X-J11,"X-J11.25,X-J11.26,X-J11.27,X-J11.28",,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_AIP_02,spare,AIP,X,X.AIP.02,X-J12,"X-J12.4,X-J12.5,X-J12.6",,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_AIP_03,spare,AIP,X,X.AIP.03,X-J12,"X-J12.7,X-J12.8,X-J12.9",,,,,,R10 spare,"spare channel, pins reserved"
+spare_X_AIP_04,spare,AIP,X,X.AIP.04,X-J12,"X-J12.10,X-J12.11,X-J12.12",,,,,,R10 spare,"spare channel, pins reserved"
