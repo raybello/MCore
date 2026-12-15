@@ -72,10 +72,12 @@ p(f"Plane: {plane(236, 'FRM-STD')}. The stand is the mobile workbench the MCore 
   f"{P.W:.0f} x {P.D:.0f} mm (the owner's floor space, wall at the back), **{P.H_TOP:.0f} mm (30 in) high**; the cell deck ends up about "
   f"{P.H_TOP + 186.2:.0f} mm above the floor. About {SUM['m_stand']:.0f} kg + 60 kg ballast. Bought parts "
   f"**{TOTAL:.2f} CAD + HST = {TOTAL * 1.13:.2f} CAD**; what drives it: plywood, hardware, the steel feet, the finish "
-  f"and the casters (shopping list). Build time: two weekends (glue needs to set between steps).")
+  f"and the casters (shopping list). The WET exhaust duct runs through the stand: down through the left wing, across "
+  f"under the top and out of the right side toward the window (owner decision Q8, step 13). Build time: two weekends "
+  f"(glue needs to set between steps).")
 img("stand_with_cell.png", "The cell on its stand")
 img("stand_iso.png", "The finished stand")
-note("Follow the steps in order. Every part has a letter (A to N) that is the same in the cut list, the drawings and "
+note("Follow the steps in order. Every part has a letter (A to R) that is the same in the cut list, the drawings and "
      "the pictures. Dimensions are millimetres first, inches in brackets. Positions are always measured from the edge "
      "or end named on the drawing.")
 
@@ -104,9 +106,21 @@ for ref, item, store, sku, u, q, basis, link, use, stock in SH.LINES:
     rows.append([ref, f"[{item}]({link})", store, sku, f"{u:.2f}", str(q), f"{u * q:.2f}", use])
 rows.append(["", "**Total before tax**", "", "", "", "", f"**{TOTAL:.2f}**", f"with 13 % HST: {TOTAL * 1.13:.2f}"])
 table(["Ref", "Item", "Store", "SKU", "Unit $", "Qty", "Ext $", "For"], rows)
+SITE_TOT = sum(l[4] * l[5] for l in SH.SITE if l[0] != "W1a")
+p("**Owner part: the site exhaust run from the stand's right panel to the window** (not in the stand cost; PM decision "
+  "2026-12-15). It is specified here so it can be bought in the same trip: **5 in rigid galvanized** (or semi-rigid "
+  "aluminium, W1a), every joint screwed and foil-taped, **at most 2 elbows and 3 m**, a **backdraft damper** and a "
+  "**window terminal**, rising toward the window. The WET-EXH fan sits in this run.")
+srows = [[ref, f"[{item}]({link})", store, sku, f"{u:.2f}", str(q), f"{u * q:.2f}", use]
+         for ref, item, store, sku, u, q, basis, link, use, stock in SH.SITE]
+srows.append(["", "**Owner part, before tax** (W1-W6, rigid)", "", "", "", "", f"**{SITE_TOT:.2f}**",
+              f"with 13 % HST: {SITE_TOT * 1.13:.2f}"])
+table(["Ref", "Item", "Store", "SKU", "Unit $", "Qty", "Ext $", "For"], srows)
 
 h(2, "2 · Tools")
-ul(["Circular saw with a fine plywood blade and a straight-edge guide (or track saw); jigsaw (shelf notches)",
+ul(["Circular saw with a fine plywood blade and a straight-edge guide (or track saw); jigsaw (shelf notches, duct "
+    "cutouts)",
+    "Duct work: aviation (tin) snips, a 1/4\" hex nut driver for the #8 screws, a marker; gloves (sheet-metal edges)",
     "Drill/driver and impact driver; bits: 1/8\" (pilots), 3/16\" (caster pilots), 1/4\" (lag pilots), "
     "3/8\" x 6\" long (bolt holes through 127 mm), 1\" spade or Forstner (counterbores), "
     "1-1/8\" Forstner (foot pockets, for the Ø25 feet), countersink; T25 star bit (GRK), #2 square bit, 5/16\" hex driver (SD screws)",
@@ -137,8 +151,9 @@ h(2, "4 · Part drawings (every hole, cut and notch)")
 p("All holes are drawn on the face you look at; THROUGH = all the way through; BLIND = to the stated depth (wrap "
   "tape on the bit as a depth flag). Holes for the bolts are drilled through two parts together during assembly "
   "(match drilling), so they always line up: the drawing tells you where to start the bit.")
-for pid in ["A", "B", "C", "D", "E", "G", "H", "J", "K", "L", "M", "N"]:
+for pid in ["A", "B", "C", "D", "E", "G", "H", "J", "K", "L", "M", "N", "P", "Q", "R"]:
     img(f"part_{pid}.png", f"Drawing, part {pid}")
+img("duct_cutouts.png", "Exhaust duct cutouts (top A + B, right panel C) and the route through the stand")
 
 h(2, "5 · Assembly")
 p("Each step: first the exploded picture (orange arrows = where each part goes, blue numbers = fasteners in the "
@@ -154,8 +169,9 @@ steps_text = {
     6: "The frames now stand on the sills, legs straight up (check with the level on two faces).",
     7: "Diagonals across the top of the frame (front-left to back-right and front-right to back-left) equal ±2 mm "
        "while the panel glue is wet; push the frame square if needed, then drive the screws.",
-    8: "The shelf carries the 60 kg ballast at the front-left; it is not a step.",
-    9: "Let the glue set overnight before step 10.",
+    8: "The shelf carries the 60 kg ballast at the front-left; it is not a step. The space behind the bags is where "
+       "the exhaust duct runs (step 13): keep it free.",
+    9: "Let the glue set overnight before step 10. Do not cut the duct hole yet (step 13).",
     10: "Do not drill the foot pockets yet.",
 }
 TITLES = {1: "Glue up the two sills (M)", 2: "Casters, foot blocks (N) and steel feet",
@@ -178,7 +194,8 @@ ol(["Sand the top 120 then 180 grit, fill the screw holes in B, ease all edges. 
     "the cell. Wipe solvent (acetone) spills at once; the PP aqueous tray on the left wing is the containment for the "
     "DI water and rinse bottles.",
     f"Roll the stand to its place in the {P.W:.0f} x {P.D:.0f} floor space: back edge against the wall line, the "
-    f"{P.LEFT_ALLOW:.0f} mm left wing on the extraction-duct side, the front clear for the doors (top view below).",
+    f"{P.LEFT_ALLOW:.0f} mm left wing on the WET side, the right side toward the window (the exhaust duct leaves there, "
+    "step 13), the front clear for the doors (top view below).",
     "Floor: the stand is designed for a **concrete floor** (calc S8). On a wood floor, put it over a joist line and "
     "check the tap test before the cell goes on.",
     "Put the ballast tote in place (step 8). Turn each steel foot down with the 24 mm wrench on its stud until the base "
@@ -211,12 +228,62 @@ ol(["Two people put the **bare FRM-BAS frame** (32 kg, no deck stations, no encl
     "Build the cell up on the stand (FRM-BAS / FRM-ENC build plans)."])
 note("**WARNING · while the frame and enclosure go on.** Until the stations are installed, keep the steel feet down "
      "and locked and the ballast in, and do not push, pull or lean on the enclosure top. With only the frame and "
-     "enclosure on, the top-heavy cell is easier to tip (calc S9, factor 2.03 instead of 3.20 with the stations). "
+     f"enclosure on, the top-heavy cell is easier to tip (calc S9, factor {SUM['tip_build']:.2f} instead of "
+     f"{SUM['tip_f']:.2f} with the stations). "
      "Project Manager rule, design review round 1.")
 p("**Front doors:** they swing out to 105° about vertical hinges, so their lowest edge stays **201 mm above the stand "
   "top** at every angle (measured in the FRM-ENC CAD, calc S9b). The stand has no front ledge: the cell front sticks out "
   f"{P.FRONT_OVERHANG:.1f} mm past the stand front edge (owner accepted). The wet-side door's lowest edge is 341 mm above the left wing: keep the aqueous tray and its bottles lower "
   "than 330 mm where it swings (y 542-818 of the cell).")
+
+h(3, "Step 13 · Exhaust duct: down through the left wing, out to the right")
+p("Owner decision Q8 (2026-12-15): the WET exhaust goes **down, then out to the right toward the window**; the wet door "
+  "keeps its **full swing, no door stop**. Inside the stand it is 4 in galvanized over the wing and through the top, "
+  f"then 5 in from a 4 -> 5 in increaser under the top to the right panel (PM decision: the 5 in keeps the fan margin). "
+  "Do this step when the cell's WET-EXH spigot is in place (FRM-ENC / WET-EXH build plans).")
+img("duct_cutouts.png", "Cutouts (dimensioned) and the route, section at the duct")
+img("step13_exploded.png", "Step 13, exploded")
+img("step13_done.png", "Step 13, done (top, right panel and ballast see-through)")
+img("duct_route_cell.png", "The duct at the cell's wet side: wet door at full swing")
+img("duct_route_right.png", "The exit in the right panel, toward the window")
+ol([f"**Top cutout:** mark the centre {P.DUCT_X_V:.0f} mm from the left edge and {P.DUCT_Y_V:.0f} mm from the front "
+    f"edge; check with a square that it is {P.DUCT_X_V - P.X_J_L[1]:.0f} mm inside the side apron J line. Draw a "
+    f"Ø{P.HOLE_TOP:.1f} (4-1/2\") circle, drill a 3/8\" start hole inside the line, jigsaw through **both layers A + B** "
+    "in one cut, sand to the line. Seal the cut edge with polyurethane.",
+    f"**Right panel hole:** on the right panel C, centre {P.DUCT_Y_V:.0f} mm from the front edge and "
+    f"{P.DUCT_EXIT[2] - P.Z_PANEL0:.0f} mm above its bottom edge ({P.DUCT_EXIT[2]:.0f} mm above the floor), "
+    f"Ø{P.HOLE_C:.1f} (5-1/2\"); it sits in the open bay, {P.Z_APRON0 - P.DUCT_EXIT[2] - P.HOLE_C / 2:.0f} mm below the "
+    "side apron J. Same jigsaw method; seal the edge. Do not cut any other part of the panel.",
+    "**Run:** cut the 5 in x 60 in pipe to "
+    f"{P.W - (P.DUCT_X_V + P.DUCT_D5) + 30:.0f} mm (snips; plain end cut, crimped end kept). From the right, push it "
+    "through the panel hole, crimped end out and flush with the panel face. Fit the 5 in elbow (low elbow 3, turned "
+    "up) on its left end. Hang the run on 2 straps of galvanized strapping screwed to the top underside at "
+    f"x 600 and 1100 mm: the left end {P.DUCT_Z_RUN0:.0f} mm (centre) above the floor, the exit "
+    f"{P.DUCT_EXIT[2]:.0f} mm, i.e. **rising {P.DUCT_SLOPE:.0%} to the right** (check with the level: bubble just "
+    "off centre toward the left).",
+    f"**Drop and increaser:** the 4 -> 5 in increaser on the low elbow, directly under the top cutout; the 4 in pipe "
+    "(cut to fit) through the cutout into the increaser; hang the increaser from the top underside with a strap.",
+    f"**Over the wing:** elbow 2 on the drop, turned to the back; a short 4 in piece; elbow 1 turned toward the cell. "
+    f"Push the plain end of elbow 1 30 mm into the Ø110 PP-HT stub ({P.STUB_L:.0f} mm, cut from the WET-EXH pipe) that "
+    "sits in the cell's socket. Adjust the elbows' swivel joints so every horizontal piece falls toward the drop.",
+    "**Seal and screw:** every joint gets 3 #8 x 1/2\" self-drilling screws and a full wrap of foil tape (the joint at "
+    "the PP-HT stub: tape only, two wraps). The duct runs under suction, so a leak pulls room air in, never vapour out; "
+    "still, seal every joint.",
+    f"**Drain point:** drive one #8 screw with a turn of foil tape into the bottom of the run {P.DRAIN_X - P.DUCT_X_V:.0f} "
+    "mm right of the drop (the low point). At the monthly check, back it out over a cup; condensate drains here.",
+    "**Bond to earth (ICD-07):** green 10 AWG wire with ring terminals from a #8 screw on the run (near the exit) to the "
+    "cell's PE stud. Metal duct parts are bonded to PE; no PVC or ABS anywhere in the exhaust path.",
+    f"**Check:** the wet door opens fully over the stub ({SUM['duct_door']:.0f} mm clear); the cabinet drawers pull out "
+    f"past the drop; the aqueous tray sits on the wing in front of the drop (x 24-274, y 60-410 from the left / front "
+    "edges); the ballast is in."])
+note(f"**Owner part (the site run).** From the stand's right panel to the window: **5 in rigid galvanized** (or "
+     "semi-rigid aluminium), sealed joints, **at most 2 elbows and 3 m**, a **backdraft damper** (flap hinge on top) "
+     "and a **window terminal** (wall hood through a window insert panel), rising toward the window so condensate "
+     "runs back to the stand's drain point; the WET-EXH fan sits in this run (4 in, with a 5 -> 4 in reducer each "
+     f"side). Worst case (dirty filter, fan at full speed, 2 elbows, 3 m, damper, terminal) the fan leaves "
+     f"**{SUM['duct_margin']:.1f} Pa more suction than WET-EXH needs** at 148 m³/h (calc S13). The WET-EXH airflow "
+     "switch and the WET permit refuse chemistry if the flow is low, so a poor site run fails safe, but the run must "
+     "still meet this spec. Parts and prices: shopping list, owner part.")
 
 h(2, "6 · Checks when finished")
 table(["Check", "How", "Pass"],
@@ -227,7 +294,10 @@ table(["Check", "How", "Pass"],
        ["Square", "top diagonals", "equal ±2 mm"],
        ["Stiffness (R06)", "tap test: phone vibration app on the cell deck, knock the stand top sideways", "lowest "
         f"peak ≥ 18 Hz (calc {SUM['f_low']:.0f} Hz)"],
-       ["Beam sag (R05)", "straight edge over the front and back beam with the cell frame on", "< 1 mm"]])
+       ["Beam sag (R05)", "straight edge over the front and back beam with the cell frame on", "< 1 mm"],
+       ["Exhaust airflow", "WET-EXH airflow switch / WET permit at start-up (WET-EXH commissioning)",
+        "permit given at the design flow"],
+       ["Duct slope", "level on the run under the top", "rises toward the right exit"]])
 
 h(2, "7 · Design numbers (from the calcs)")
 table(["Item", "Value", "Requirement"],
@@ -240,6 +310,9 @@ table(["Item", "Value", "Requirement"],
        ["Tipping, 200 N at the enclosure top", f"factor {SUM['tip_f']:.2f}, tip angle {SUM['tip_ang']:.0f}°",
         "≥ 1.5, ≥ 10°"],
        ["Door clearance above the top", "201 mm at every angle", "> 0"],
+       ["Exhaust duct: suction above the WET-EXH need at 148 m³/h (worst case)",
+        f"{SUM['duct_margin']:.1f} Pa", "≥ 15 Pa"],
+       ["Wet door over the exhaust duct", f"{SUM['duct_door']:.0f} mm at every angle (full swing)", "> 0"],
        ["Stand mass", f"{SUM['m_stand']:.0f} kg (+ 60 kg ballast)", "≤ 110 kg"]])
 p(f"Full calculations: `{REL}/calcs/stand_calcs_output.md`. Design: `{REL}/design.md`. CAD: "
   f"`{REL}/cad/stand_cad.py` (STEP and GLB in `cad/export/`).")

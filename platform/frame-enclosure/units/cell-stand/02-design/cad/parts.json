@@ -376,55 +376,55 @@
    336.5
   ]
  },
- "P_ballast_cleat_front": {
-  "letter": "P",
+ "R_ballast_cleat_front": {
+  "letter": "R",
   "group": "shelf",
-  "volume_cm3": 1609.8,
+  "volume_cm3": 1113.0,
   "bbox": [
    142.0,
-   7.0,
+   2.0,
    336.5,
-   618.0,
-   45.0,
+   818.0,
+   20.5,
    425.5
   ]
  },
  "P_ballast_cleat_back": {
   "letter": "P",
   "group": "shelf",
-  "volume_cm3": 1609.8,
+  "volume_cm3": 2286.2,
   "bbox": [
    142.0,
-   645.0,
+   420.5,
    336.5,
-   618.0,
-   683.0,
-   425.5
+   818.0,
+   509.5,
+   374.5
   ]
  },
  "Q_ballast_cleat_left": {
   "letter": "Q",
   "group": "shelf",
-  "volume_cm3": 2029.2,
+  "volume_cm3": 1183.7,
   "bbox": [
    142.0,
-   45.0,
+   20.5,
    336.5,
    180.0,
-   645.0,
+   370.5,
    425.5
   ]
  },
  "Q_ballast_cleat_right": {
   "letter": "Q",
   "group": "shelf",
-  "volume_cm3": 2029.2,
+  "volume_cm3": 1183.7,
   "bbox": [
-   580.0,
-   45.0,
+   780.0,
+   20.5,
    336.5,
-   618.0,
-   645.0,
+   818.0,
+   370.5,
    425.5
   ]
  },
@@ -444,7 +444,7 @@
  "C_side_panel_R": {
   "letter": "C",
   "group": "panels",
-  "volume_cm3": 9468.2,
+  "volume_cm3": 9184.6,
   "bbox": [
    1381.5,
    0.0,
@@ -470,7 +470,7 @@
  "A_top_lower": {
   "letter": "A",
   "group": "top",
-  "volume_cm3": 21756.0,
+  "volume_cm3": 21566.2,
   "bbox": [
    0.0,
    0.0,
@@ -483,7 +483,7 @@
  "B_top_upper": {
   "letter": "B",
   "group": "top",
-  "volume_cm3": 21748.3,
+  "volume_cm3": 21558.5,
   "bbox": [
    0.0,
    -0.0,
@@ -1435,11 +1435,180 @@
   "volume_cm3": 57600.0,
   "bbox": [
    180.0,
-   45.0,
+   20.5,
    336.5,
-   580.0,
-   645.0,
+   780.0,
+   420.5,
    576.5
+  ]
+ },
+ "hw_duct_stub_PPHT_110": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 570.2,
+  "bbox": [
+   238.0,
+   669.0,
+   978.2,
+   298.0,
+   779.0,
+   1088.2
+  ]
+ },
+ "hw_duct_4in_elbow_1": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 1293.9,
+  "bbox": [
+   84.2,
+   622.4,
+   982.4,
+   236.6,
+   774.8,
+   1084.0
+  ]
+ },
+ "hw_duct_4in_spigot_run": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 11.4,
+  "bbox": [
+   236.6,
+   673.2,
+   982.4,
+   238.0,
+   774.8,
+   1084.0
+  ]
+ },
+ "hw_duct_4in_top_run": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 209.2,
+  "bbox": [
+   84.2,
+   596.6,
+   982.4,
+   185.8,
+   622.4,
+   1084.0
+  ]
+ },
+ "hw_duct_4in_elbow_2": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 1293.9,
+  "bbox": [
+   84.2,
+   444.2,
+   931.6,
+   185.8,
+   596.6,
+   1084.0
+  ]
+ },
+ "hw_duct_4in_drop": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 1715.5,
+  "bbox": [
+   84.2,
+   444.2,
+   720.0,
+   185.8,
+   545.8,
+   931.6
+  ]
+ },
+ "hw_duct_increaser_4x5": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 1030.3,
+  "bbox": [
+   71.5,
+   431.5,
+   620.0,
+   198.5,
+   558.5,
+   720.0
+  ]
+ },
+ "hw_duct_5in_drop": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 291.4,
+  "bbox": [
+   71.5,
+   431.5,
+   597.0,
+   198.5,
+   558.5,
+   620.0
+  ]
+ },
+ "hw_duct_5in_elbow_3_low_point": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 2527.1,
+  "bbox": [
+   71.5,
+   431.5,
+   406.5,
+   262.0,
+   558.5,
+   597.0
+  ]
+ },
+ "hw_duct_5in_run": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 14403.9,
+  "bbox": [
+   261.4,
+   431.5,
+   407.8,
+   1399.6,
+   558.5,
+   546.1
+  ]
+ },
+ "hw_duct_drain_screw": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 0.6,
+  "bbox": [
+   277.5,
+   490.5,
+   400.0,
+   286.5,
+   499.5,
+   410.0
+  ]
+ },
+ "hw_duct_hanger_1": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 25.3,
+  "bbox": [
+   590.0,
+   429.5,
+   409.1,
+   610.0,
+   560.5,
+   725.0
+  ]
+ },
+ "hw_duct_hanger_2": {
+  "letter": "hw",
+  "group": "duct",
+  "volume_cm3": 24.9,
+  "bbox": [
+   1090.0,
+   429.5,
+   414.1,
+   1110.0,
+   560.5,
+   725.0
   ]
  }
 }

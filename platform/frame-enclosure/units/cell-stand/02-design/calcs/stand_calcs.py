@@ -7,7 +7,7 @@ Every input has a source in SOURCES or in the line that uses it. Units: N, mm, M
 Sections: S1 cell mass and centre of mass, S2 load cases and caster reactions, S3 apron beams (strength, deflection),
 S4 bolted leg joints (NDS yield-limit equations), S5 legs and bearing, S6 top plate, S7 racking walls, S8 natural
 frequencies, S9 tipping (parked, rolling, threshold), S10 casters and levelling pads, S11 joint load modes,
-S12 mass and cost.
+S12 plan envelope and side allowances, S13 exhaust duct through the stand (owner Q8).
 """
 from __future__ import annotations
 
@@ -153,6 +153,17 @@ for pid, name, stock, qty, L, Wd, Tk in P.PARTS:
     vol[stock] += v
 M_WOOD = (vol["ply"] * P.RHO_PLY + (vol["2x4"] + vol["2x6"]) * P.RHO_SPF) / 1e9
 M_HW = 5.0 + 4 * 1.25 + 4 * 0.9   # bolts, lags, screws, angles (5 kg) + 4 casters (VEVOR 5 kg/set) + 4 steel feet
+# exhaust duct inside the stand (owner Q8, S13): centreline lengths from the route in stand_params.py
+R4, R5 = P.ELBOW_RD * P.DUCT_D4, P.ELBOW_RD * P.DUCT_D5
+SPX, SPY, SPZ = P.SPIGOT
+DUCT_L4 = (max(0.0, SPX - P.STUB_L - (P.DUCT_X_V + R4)) + (SPY - R4 - (P.DUCT_Y_V + R4)) + (SPZ - R4 - P.DUCT_Z_INC)
+           + 2 * math.pi / 2 * R4)                       # straights + elbows 1, 2 (4 in)
+DUCT_L5 = ((P.DUCT_Z_INC - P.INC_L) - (P.DUCT_Z_RUN0 + R5) + math.pi / 2 * R5
+           + (P.W - (P.DUCT_X_V + R5)) * math.hypot(1, P.DUCT_SLOPE))   # drop + elbow 3 + run (5 in)
+T_GA26 = 0.551                                            # 26 ga galvanized sheet, mm (ASTM A653 gauge table)
+M_DUCT = 7850e-9 * T_GA26 * math.pi * (P.DUCT_D4 * (DUCT_L4 + P.INC_L / 2) + P.DUCT_D5 * (DUCT_L5 + P.INC_L / 2)) \
+    + 0.3 + 0.2                                           # + PP-HT stub and 2 hangers, tape, screws
+M_HW += M_DUCT
 M_STAND = M_WOOD + M_HW
 STAND_ZC = 0.5 * (P.Z_SILL0 + P.H_TOP) * 0.95   # frame and panels spread over the height; top slightly heavier: ~ 410
 BAL = P.BALLAST
@@ -164,8 +175,8 @@ out("## S1b · Stand mass")
 out()
 out(f"Plywood {vol['ply'] / 1e9 * 1000:.1f} L x {P.RHO_PLY:.0f} kg/m³, SPF {(vol['2x4'] + vol['2x6']) / 1e9 * 1000:.1f} L "
     f"x {P.RHO_SPF:.0f} kg/m³ (densities in `stand_params.py`): wood **{M_WOOD:.1f} kg**; hardware and casters "
-    f"{M_HW:.1f} kg; stand **{M_STAND:.1f} kg**, centre of mass ≈ {STAND_ZC:.0f} mm above the floor at the plan centre. "
-    f"Ballast {BAL['kg']:.0f} kg (2 x 30 kg bags of concrete mix, wrapped, inside 4 screwed cleats on the shelf, centred at "
+    f"{M_HW:.1f} kg (incl. the exhaust duct {M_DUCT:.1f} kg, S13); stand **{M_STAND:.1f} kg**, centre of mass ≈ {STAND_ZC:.0f} mm above the floor at the plan centre. "
+    f"Ballast {BAL['kg']:.0f} kg (2 x 30 kg bags of concrete mix, wrapped, inside a screwed front lip and 3 cleats on the shelf, centred at "
     f"({BAL['x']:.0f}, {BAL['y']:.0f})): stand + ballast **{M_SB:.1f} kg** at ({X_SB:.0f}, {Y_SB:.0f}, {Z_SB:.0f}).")
 out()
 
@@ -241,7 +252,7 @@ def _rmin_m(m):
                for x, y in CORNERS.values()) / G
 M_BAL_MIN = next(m for m in range(0, 200) if _rmin_m(m) >= R_REQ)
 out(f"* Smallest ballast at this spot for ≥ {R_REQ:.0f} kg: **{M_BAL_MIN} kg**; it is bought as concrete mix in 30 kg "
-    f"bags, so 2 bags ({BAL['kg']:.0f} kg) go on the shelf, flat, one on the other, inside 4 screwed 2x4 cleats (P, Q) "
+    f"bags, so 2 bags ({BAL['kg']:.0f} kg) go on the shelf, flat, one on the other, inside a screwed front lip R and cleats P, Q "
     "so they cannot slide.")
 out()
 
@@ -431,6 +442,10 @@ GVT = 25000 * 0.17513      # N/mm
 h_w = P.Z_PANEL1 - P.Z_PANEL0
 k_D = GVT * P.W / h_w
 k_C = GVT * (P.Y1 - P.Y0) / h_w
+# right side wall C with the Ø140 duct hole (owner Q8): shear flexibility integrated over the height, the band of the
+# hole counted with the net length L - d over its full diameter (conservative)
+L_C = P.Y1 - P.Y0
+k_C_R = GVT / ((h_w - P.HOLE_C) / L_C + P.HOLE_C / (L_C - P.HOLE_C))
 F_push = 200.0
 F_arm = 8.1
 out("## S7 · Racking: glued and screwed plywood shear walls (back D, sides C)")
@@ -448,7 +463,18 @@ out(f"* Screw lateral capacity (#9, NDS-12 with D < 1/4 in treated as a dowel, F
     f"(mode {mode_scr}); back wall row {cap_D:.0f} N, side wall row {cap_C:.0f} N. Lateral demand at the stand top: "
     f"200 N push + arm reaction {F_arm} N (ARM) = {F_push + F_arm:.0f} N → factor {cap_C / (F_push + F_arm):.0f} on "
     f"one side wall alone (glue not counted) {verdict(cap_C / (F_push + F_arm) >= 2)}.")
-out(f"* Top drift under the 200 N push (walls only): X {F_push / k_D:.3f} mm, Y {F_push / (2 * k_C):.3f} mm.")
+hole_z0 = P.DUCT_EXIT[2] - P.HOLE_C / 2
+hole_z1 = P.DUCT_EXIT[2] + P.HOLE_C / 2
+v_net = (F_push + F_arm) / ((L_C - P.HOLE_C) * P.TP)
+FV_PLY = 1.0       # MPa, ASSUMPTION: plywood shear through the thickness, conservative (APA PDS: >= 1.3 MPa class)
+out(f"* **Duct hole in the right wall C (owner Q8):** Ø{P.HOLE_C:.1f} at y {P.DUCT_EXIT[1]:.0f}, z {P.DUCT_EXIT[2]:.0f} "
+    f"(panel z {hole_z0:.0f}-{hole_z1:.0f}; {hole_z0 - P.Z_SILL1:.0f} mm over the sill, {P.Z_APRON0 - hole_z1:.0f} mm under "
+    f"the side apron J, {P.DUCT_EXIT[1] - P.DUCT_D5 / 2 - P.Y_LEG_F[1]:.0f} / {P.Y_LEG_B[0] - P.DUCT_EXIT[1] - P.HOLE_C / 2:.0f} "
+    f"mm to the front / back legs): a rail-free bay, no glue line or screw row cut. Stiffness with the hole counted as "
+    f"net length L - d over its whole diameter: **{k_C_R:.0f} N/mm** ({k_C_R / k_C:.1%} of the plain wall). Net-section "
+    f"shear stress under the 208 N lateral demand {v_net:.3f} MPa vs {FV_PLY:.1f} MPa (ASSUMPTION, conservative): factor "
+    f"{FV_PLY / v_net:.0f} {verdict(FV_PLY / v_net >= 2)}; the screw rows (capacity above) are unchanged.")
+out(f"* Top drift under the 200 N push (walls only): X {F_push / k_D:.3f} mm, Y {F_push / (k_C + k_C_R):.3f} mm.")
 out()
 
 # --------------------------------------------------------------------------------------------- S8 frequencies
@@ -468,7 +494,7 @@ A_st = math.pi * F["d3"] ** 2 / 4
 k_foot_v = 1 / (1 / (E_ST * A_st / L_free) + 1 / (300.0 * (P.W6 * P.BLOCK_L) / P.BLOCK_T))   # stud + block ⊥ grain
 m_sway = CELL_CAP + 0.6 * M_STAND + BAL["kg"]                  # ballast counted fully (conservative)
 kx = 1 / (1 / k_D + 1 / k_feet_h)
-ky = 1 / (1 / (2 * k_C) + 1 / k_feet_h)
+ky = 1 / (1 / (k_C + k_C_R) + 1 / k_feet_h)
 f_x = math.sqrt(kx * 1000 / m_sway) / (2 * math.pi)
 f_y = math.sqrt(ky * 1000 / m_sway) / (2 * math.pi)
 h_cell = (P.H_TOP + CELL_ZC_DESIGN) / 1000
@@ -512,7 +538,8 @@ out()
 out("| Mode | Stiffness | f (Hz) |")
 out("|---|---|---|")
 out(f"| sway X (back wall D {k_D:.0f} in series with 4 feet) | {kx:.0f} N/mm | {f_x:.1f} |")
-out(f"| sway Y (2 side walls C {2 * k_C:.0f} in series with 4 feet) | {ky:.0f} N/mm | {f_y:.1f} |")
+out(f"| sway Y (side walls C {k_C:.0f} + {k_C_R:.0f} with the duct hole, in series with 4 feet) | {ky:.0f} N/mm | "
+    f"{f_y:.1f} |")
 out(f"| rocking about X (feet {2 * B2:.0f} mm apart, I = {I_rx:.0f} kg m²) | {kth_x:.3g} N m/rad | {f_rx:.0f} |")
 out(f"| rocking about Y (feet {2 * A2:.0f} mm apart, I = {I_ry:.0f} kg m²) | {kth_y:.3g} N m/rad | {f_ry:.0f} |")
 out(f"| coupled sway-rocking X (Dunkerley) | | **{f_cx:.1f}** |")
@@ -665,8 +692,10 @@ env = {"top": (0, P.W, 0, P.D),
        "steel feet (Ø60 bases)": (min(f[0] for f in P.FEET_HARD) - 30, max(f[0] for f in P.FEET_HARD) + 30,
                                   min(f[1] for f in P.FEET_HARD) - 30, max(f[1] for f in P.FEET_HARD) + 30),
        "foot blocks": (P.X_SILL_L[0], P.X_SILL_R[1], P.Y0, P.Y1),
-       "ballast + cleats": (P.BALLAST_BOX[0] - P.T, P.BALLAST_BOX[1] + P.T, P.BALLAST_BOX[2] - P.T,
-                            P.BALLAST_BOX[3] + P.T)}
+       "ballast + lip + cleats": (min(c[2][0] for c in P.CLEATS), max(c[2][1] for c in P.CLEATS),
+                                  min(c[2][2] for c in P.CLEATS), max(c[2][3] for c in P.CLEATS)),
+       "exhaust duct inside the stand (S13)": (P.DUCT_X_V - P.DUCT_D5 / 2, P.W, P.DUCT_Y_V - P.DUCT_D5 / 2,
+                                               P.SPIGOT[1] + P.DUCT_D4 / 2)}
 out("| Stand item | x range | y range | Inside 1400 x 840 |")
 out("|---|---|---|---|")
 ENV_OK = True
@@ -677,6 +706,9 @@ for k, (x0, x1, y0, y1) in env.items():
 out()
 # left side items (stand frame: cell wall outer face at x = OX + 4; ICD-10 §10.4, FRM-ENC-R16, WET-EXH design §6)
 x_wall = P.OX + 4.0
+# aqueous tray (WET-EXH bom EXH-AQ-TRAY: one-piece PP, 350 x 250 x 80, outside the cell): on the wing, in front of the
+# duct drop (round 3 position): x0, x1, y0, y1, height
+TRAY = (24.0, 274.0, 60.0, 410.0, 80.0)
 drawer = 290.0                 # cabinet drawer: 280 inner (WET-EXH §6) + 2 x 5 walls, pulled fully out along -X
 door_c = 801.0 - 564.0         # cabinet door opening width (skirt opening y 564-801), hinged: swing radius
 elbow = 55.0 + 165.0           # DN110 spigot stub 55 + short 87 deg PP-HT elbow (centreline R ~ 1.5 D) + half duct
@@ -690,8 +722,10 @@ ang_half = math.degrees(math.asin(min(1.0, 55.0 / r_h)))
 WETDOOR_MAX = ang_duct - ang_half if r_h < leaf + 55 else 180.0
 rows_l = [("cabinet drawers pulled fully out (-X)", drawer, drawer <= P.LEFT_ALLOW + 4),
           ("cabinet door swing (hinged, 237 wide)", door_c, door_c <= P.LEFT_ALLOW + 4),
-          ("Ø110 exhaust: spigot + 87° elbow turning back, at bench z 271", elbow, elbow <= P.LEFT_ALLOW + 4),
-          ("aqueous tray 260 wide on the wing (y 150-530, ≤ 330 high)", 260.0 + 20, 280.0 <= P.LEFT_ALLOW)]
+          ("exhaust: PP-HT stub + 4 in elbow 1 turning to the front (S13)", SPX - (P.DUCT_X_V - P.DUCT_D4 / 2),
+           SPX - (P.DUCT_X_V - P.DUCT_D4 / 2) <= P.LEFT_ALLOW + 4),
+          (f"aqueous tray {TRAY[1] - TRAY[0]:.0f} x {TRAY[3] - TRAY[2]:.0f} on the wing (x {TRAY[0]:.0f}-{TRAY[1]:.0f}, "
+           f"y {TRAY[2]:.0f}-{TRAY[3]:.0f}, {TRAY[4]:.0f} high)", TRAY[1], TRAY[1] <= SPX)]
 rows_r = [("IEC C20 plug body + mains cord bend (6 x Ø9)", 60.0 + 40.0),
           ("air push-in fitting + Ø8 PU tube bend", 20.0 + 35.0),
           ("RJ45 boot + cable bend", 35.0 + 40.0)]
@@ -702,12 +736,10 @@ out("|---|---|---|")
 for n, v, ok in rows_l:
     out(f"| {n} | {v:.0f} | {verdict(ok)} |")
 out()
-out(f"* **Does not fit:** the duct must also rise. Rising inside the 840 line, its best spot (centre {d_max:.0f} mm left "
-    f"of the cell wall, y {y_c:.0f}) is inside the wet door's swing (leaf {leaf:.0f} mm from the hinge at y "
-    f"{hinge_y:.0f}): the wet door would stop at **≈ {WETDOOR_MAX:.0f}°**. Otherwise the riser goes behind the hinge, "
-    f"which needs y ≥ {hinge_y + 55:.0f}, i.e. {hinge_y + 55 - P.D:.0f} mm past the back wall line. Decision for the "
-    f"owner / WET-EXH: a door stop at ≈ {WETDOOR_MAX - 5:.0f}° on the wet door, or route the duct down through the left "
-    "wing and out under the stand.")
+out(f"* **Exhaust (owner Q8, 2026-12-15): down and out to the right.** A riser inside the 840 line would stop the wet "
+    f"door at ≈ {WETDOOR_MAX:.0f}° (leaf {leaf:.0f} mm from the hinge at y {hinge_y:.0f}); the owner chose the route "
+    "down through the left wing, under the top and out through the right side panel C, wet door at full swing, no door "
+    "stop. Route, clearances and pressure budget: S13.")
 out("* **Does not fit:** the Ø52 cabinet branch leaves the skirt at (y 780, bench z 100), inside the cabinet-door "
     "opening (y 564-801, z 2-121), so its hose crosses the path of the back drawer. Interface issue for WET-EXH / FRM-ENC "
     "(intake MCORE-241).")
@@ -771,6 +803,180 @@ SUMMARY = dict(cell_zc=CELL_ZC, cell_zc_d=CELL_ZC_DESIGN, m_stand=M_STAND, rpark
                bend_fac=min(FB_CSA / res[s]["sb"] for s in res), hs_max=hs_max, f_cx=f_cx, f_cy=f_cy, f_v=f_v,
                w_top=w_top, tip_build=TIP_BUILD_F, bolt_allow=fac_allow, rmin=RMIN, m_bal_min=M_BAL_MIN, wetdoor_max=WETDOOR_MAX, env_ok=float(ENV_OK),
                fac_roll=fac_roll, m_sb=M_SB)
+
+# --------------------------------------------------------------------------------------------- S13 exhaust duct
+# WET-EXH model imported as is (exh_calcs.py prints nothing on import; its functions and parameters are the source)
+EXH_DIR = ROOT / "stations" / "wet-station" / "units" / "extraction-containment" / "02-design" / "calcs"
+sys.path.insert(0, str(EXH_DIR))
+import exh_calcs as X  # noqa: E402
+XP = X.P
+Q_DES = X.m3s(148.0)                         # WET-EXH design flow (ICD-07, calc C)
+RHO_AIR = XP.RHO
+EPS_GALV = 0.15e-3                           # m, galvanized duct with crimped joints: ASHRAE Fundamentals 2021 ch. 21
+                                             # Table 1 gives 0.09 (galvanized, longitudinal seams); 0.15 conservative
+K_EL = 0.42                                  # 90° adjustable gored elbow R/D 1.0: ASHRAE Duct Fitting Database CD3-12
+                                             # (3-gore, the worst of the gored elbows; WET-EXH uses 0.30 smooth)
+K_DAMPER = XP.K["terminal_damper"]           # backdraft damper (WET-EXH value for a damper, 1.5)
+K_TERMINAL = XP.K["terminal_damper"]         # window terminal with hood/flap, counted again (conservative)
+K_EXIT = XP.K["exit"]
+K_GATE = XP.K["blast_gate_open"]
+D4M, D5M = P.DUCT_D4 / 1000, P.DUCT_D5 / 1000
+SITE_L, SITE_EL = 3.0, 2                     # owner part: at most 3 m and 2 elbows of 5 in (PM decision 2026-12-15)
+MARGIN_REQ = 15.0                            # PM: >= 15 Pa above the WET-EXH requirement at 148 m3/h
+
+
+def f_galv(v, d):
+    re_ = max(v * d / 1.5e-5, 1.0)
+    return 0.25 / math.log10(EPS_GALV / (3.7 * d) + 5.74 / re_ ** 0.9) ** 2
+
+
+def dp_pipe(q, d, length, k):
+    v = q / (math.pi * d * d / 4)
+    return (f_galv(v, d) * length / d + k) * 0.5 * RHO_AIR * v * v
+
+
+def dyn(q, d):
+    return 0.5 * RHO_AIR * (q / (math.pi * d * d / 4)) ** 2
+
+
+def budget(q, dirty):
+    beta2 = (D4M / D5M) ** 2
+    items = [
+        ("cell: grille + filter + plenum + spigot + wye + orifice (WET-EXH calc N1, "
+         f"{'dirty' if dirty > 1 else 'clean'} filter)", X.cell_side(q, dirty)),
+        ("PP-HT stub 60 mm + stub-to-4 in joint (K 0.1)", X.pipe_loss(q, XP.DUCT_ID, P.STUB_L / 1000, 0.1)),
+        (f"4 in galvanized {DUCT_L4 / 1000:.2f} m + elbows 1, 2 (K {K_EL} each)", dp_pipe(q, D4M, DUCT_L4 / 1000, 2 * K_EL)),
+        ("4 -> 5 in increaser (sudden expansion, Borda-Carnot, conservative)", (1 - beta2) ** 2 * dyn(q, D4M)),
+        (f"5 in galvanized {DUCT_L5 / 1000:.2f} m + low elbow 3 (stand part ends at panel C)",
+         dp_pipe(q, D5M, DUCT_L5 / 1000, K_EL)),
+        (f"owner part: 5 in {SITE_L:.0f} m + {SITE_EL} elbows + blast gate + backdraft damper + window terminal + exit",
+         dp_pipe(q, D5M, SITE_L, SITE_EL * K_EL + K_GATE + K_DAMPER + K_TERMINAL + K_EXIT)),
+        ("fan in the 5 in run: 5 -> 4 in reducer (K 0.05) + 4 -> 5 in after the fan (expansion)",
+         0.05 * dyn(q, D4M) + (1 - beta2) ** 2 * dyn(q, D4M)),
+    ]
+    return items
+
+
+B_DIRTY = budget(Q_DES, XP.FILTER_DIRTY)
+B_CLEAN = budget(Q_DES, 1.0)
+TOT_D = sum(v for _, v in B_DIRTY)
+TOT_C = sum(v for _, v in B_CLEAN)
+FAN_FULL = X.fan_p(Q_DES, speed=1.0)
+DOWN = sum(v for _, v in B_DIRTY[1:])                     # everything downstream of the cell outlet flange
+SUCTION_FLANGE = FAN_FULL - DOWN                          # suction the fan leaves at the cell flange at 148 m3/h
+REQ_FLANGE = math.ceil(X.cell_side(Q_DES, XP.FILTER_DIRTY) / 5) * 5    # WET-EXH N2: >= 95 Pa at the flange
+DUCT_MARGIN = SUCTION_FLANGE - REQ_FLANGE
+SPEED_DIRTY = X.bisect(lambda sp: X.fan_p(Q_DES, speed=sp) - TOT_D, 0.3, 1.0)
+
+
+def q_full(dirty):
+    return X.m3h(X.bisect(lambda q: X.fan_p(q, speed=1.0) - sum(v for _, v in budget(q, dirty)), 0.005, 0.09))
+
+
+# reference: the same route all in 4 in (the first proposal, stopped 2026-12-15)
+def budget4(q, dirty):
+    return (X.cell_side(q, dirty) + X.pipe_loss(q, XP.DUCT_ID, P.STUB_L / 1000, 0.1)
+            + dp_pipe(q, D4M, (DUCT_L4 + DUCT_L5) / 1000, 3 * K_EL)
+            + dp_pipe(q, D4M, SITE_L, SITE_EL * K_EL + K_GATE + K_DAMPER + K_TERMINAL + K_EXIT))
+
+
+M4 = FAN_FULL - budget4(Q_DES, XP.FILTER_DIRTY)
+# clearances (stand frame)
+DOOR_Z = P.H_TOP + 341.2                                  # wet door lowest point (FRM-ENC STEP, S9b)
+top_duct = SPZ + 110.0 / 2                                # PP-HT stub OD 110 is the highest duct point
+top_4 = SPZ + P.DUCT_D4 / 2
+DRAWER_Y0 = P.OY + 564.0                                  # cabinet opening / drawers from bench y 564 (ICD-10 §10.4)
+DRAWER_Z1 = P.H_TOP + 121.0                               # cabinet opening top (bench z 121)
+c_drawer = DRAWER_Y0 - (P.DUCT_Y_V + P.DUCT_D4 / 2)
+c_drawer_z = (SPZ - P.DUCT_D4 / 2) - DRAWER_Z1
+c_tray = (P.DUCT_Y_V - P.DUCT_D4 / 2) - TRAY[3]
+c_bags = (P.DUCT_Y_V - P.DUCT_D5 / 2) - P.BALLAST_BOX[3]
+c_cleat = (P.DUCT_Z_RUN0 - P.DUCT_D5 / 2) - (P.Z_SHELF1 + P.T)
+c_Jl = (P.DUCT_X_V - P.DUCT_D5 / 2) - P.X_J_L[1]
+c_Jr = P.Z_APRON0 - (P.DUCT_EXIT[2] + P.DUCT_D5 / 2)
+c_top = P.HOLE_TOP / 2 - P.DUCT_D4 / 2
+c_leg = (P.DUCT_Y_V - P.DUCT_D5 / 2) - P.Y_LEG_F[1]
+rise = P.DUCT_SLOPE * (P.W - P.DUCT_X_V)
+CLEAR = [("wet door (lowest point, bench z 341.2) over the PP-HT stub, full swing, no stop", DOOR_Z - top_duct, 5),
+         ("wet door over the 4 in elbows and top run", DOOR_Z - top_4, 5),
+         ("cabinet drawers pulled out (y ≥ 558) to the 4 in drop", c_drawer, 10),
+         ("cabinet drawers / door (top bench z 121) under the 4 in top run", c_drawer_z, 10),
+         ("aqueous tray (y ≤ 410) to the 4 in drop", c_tray, 10),
+         ("ballast bags (y ≤ 420.5) to the 5 in run", c_bags, 10),
+         ("flat back cleat P (top z 374.5) under the 5 in run", c_cleat, 10),
+         ("left side apron J to the 5 in drop", c_Jl, 10),
+         ("right side apron J (z ≥ 585) over the exit", c_Jr, 10),
+         ("front legs (y ≤ 127) to the 5 in run", c_leg, 10),
+         ("Ø114 top cutout around the 4 in duct (radial)", c_top, 5)]
+CLEAR_OK = all(v >= lim for _, v, lim in CLEAR)
+out("## S13 · Exhaust duct through the stand (owner Q8, 2026-12-15; PM decision: 5 in from under the top)")
+out()
+out("Owner: the exhaust goes **down, then out to the right toward the window**; the wet door keeps its full swing with "
+    "no door stop. PM: 5 in galvanized from a 4 -> 5 in increaser, no reduction at the stand exit; the owner continues "
+    f"in 5 in to the window (≤ {SITE_EL} elbows, ≤ {SITE_L:.0f} m, backdraft damper, window terminal); worst case ≥ "
+    f"{MARGIN_REQ:.0f} Pa above the WET-EXH requirement at 148 m³/h.")
+out()
+out("**Route** (stand frame; WET-EXH Ø110 socket at bench (x 4, y 730, z 271.2), ICD-10 §10.4):")
+out()
+out("| # | Piece | From | To |")
+out("|---|---|---|---|")
+out(f"| 1 | PP-HT DN110 stub {P.STUB_L:.0f} mm (WET-EXH EXH-PIPE offcut) in the socket | ({SPX:.0f}, {SPY:.0f}, {SPZ:.0f}) | x {SPX - P.STUB_L:.0f} |")
+out(f"| 2 | 4 in adjustable elbow 1 (plain end 30 mm into the stub), turns to the front | x {SPX - P.STUB_L:.0f} | y {SPY - R4:.0f} |")
+out(f"| 3 | 4 in top run, falls {P.DUCT_SLOPE:.0%} toward the drop | y {SPY - R4:.0f} | y {P.DUCT_Y_V + R4:.0f} |")
+out(f"| 4 | 4 in elbow 2, turns down | ({P.DUCT_X_V:.0f}, {P.DUCT_Y_V:.0f}, {SPZ:.0f}) corner | z {SPZ - R4:.0f} |")
+out(f"| 5 | 4 in drop through the Ø{P.HOLE_TOP:.0f} cutout in top A + B at ({P.DUCT_X_V:.0f}, {P.DUCT_Y_V:.0f}) | z {SPZ - R4:.0f} | z {P.DUCT_Z_INC:.0f} |")
+out(f"| 6 | 4 -> 5 in increaser, hung just under the top | z {P.DUCT_Z_INC:.0f} | z {P.DUCT_Z_INC - P.INC_L:.0f} |")
+out(f"| 7 | 5 in elbow 3 = **low point**, drain screw at the bottom of the run at x {P.DRAIN_X:.0f} | z {P.DUCT_Z_INC - P.INC_L:.0f} | x {P.DUCT_X_V + R5:.0f} |")
+out(f"| 8 | 5 in run between the shelf and the top, behind the ballast, **rising {P.DUCT_SLOPE:.0%}** ({rise:.1f} mm) to the right, 2 strap hangers from the top | ({P.DUCT_X_V + R5:.0f}, {P.DUCT_Y_V:.0f}, {P.DUCT_Z_RUN0:.0f}) | ({P.W:.0f}, {P.DUCT_EXIT[1]:.0f}, {P.DUCT_EXIT[2]:.1f}) |")
+out(f"| 9 | exit through the Ø{P.HOLE_C:.0f} hole in the right side panel C; crimped end flush with the panel face | ({P.W:.0f}, {P.DUCT_EXIT[1]:.0f}, {P.DUCT_EXIT[2]:.1f}) | owner part |")
+out()
+out(f"Inside the stand: 4 in {DUCT_L4 / 1000:.2f} m, 5 in {DUCT_L5 / 1000:.2f} m, 3 elbows (the fewest: elbow 1 because "
+    "the pulled-out drawers fill the space under the spigot, elbow 2 to go down, elbow 3 to go right), duct mass "
+    f"{M_DUCT:.1f} kg. **Bay choice:** between the shelf and the top, not under the shelf: under the shelf the 5 in run "
+    f"needs {P.DUCT_D5 + rise + 20:.0f} mm (with 10 mm clearance above and below) between the sills (top z {P.Z_SILL1:.0f}) and the shelf (underside "
+    f"z {P.Z_SHELF0:.0f}), which have only {P.Z_SHELF0 - P.Z_SILL1:.0f} mm, and it would need a second hole in the shelf. "
+    "Between the shelf and the top no rail is crossed (the rails L are at the front and back only) and the side apron "
+    "J is passed below. **Condensate:** every horizontal piece falls toward the low elbow 3; the drain screw (#8 "
+    "sheet-metal screw with a neoprene washer) is opened at the monthly check; the owner's run must rise toward the "
+    "window so its condensate also runs back to this point. The duct is under suction (fan at the discharge end), so a "
+    "leak draws room air in, never vapour out.")
+out()
+out("**Clearances** (CAD `stand_cad.py`, checked by solid intersection):")
+out()
+out("| Item | Clearance (mm) | Rule | Verdict |")
+out("|---|---|---|---|")
+for n, v, lim in CLEAR:
+    out(f"| {n} | {v:.1f} | ≥ {lim} | {verdict(v >= lim)} |")
+out()
+out(f"* Wet door: the door rotates about a vertical hinge, so its lowest point stays at bench z 341.2 = stand z "
+    f"{DOOR_Z:.0f} at every angle; the duct's highest point is the PP-HT stub top at z {top_duct:.0f}: the door swings "
+    "to its full angle over it. Caster swivel circles are under the sills, below every duct part.")
+out()
+out(f"**Pressure budget at 148 m³/h** (WET-EXH `exh_calcs.py` cell model and fan curve, imported; galvanized ε "
+    f"{EPS_GALV * 1000:.2f} mm, gored elbows K {K_EL}):")
+out()
+out("| Item | Dirty filter (Pa) | Clean filter (Pa) |")
+out("|---|---|---|")
+for (n, vd), (_, vc) in zip(B_DIRTY, B_CLEAN):
+    out(f"| {n} | {vd:.1f} | {vc:.1f} |")
+out(f"| **total system** | **{TOT_D:.1f}** | **{TOT_C:.1f}** |")
+out()
+out(f"* Fan {XP.FAN['name'].split(' (')[0]} at full speed, 148 m³/h: **{FAN_FULL:.1f} Pa** (WET-EXH curve). Margin over the "
+    f"whole system, dirty filter: {FAN_FULL - TOT_D:.1f} Pa; the fan needs speed {SPEED_DIRTY:.2f} for 148 m³/h at end "
+    f"of filter life; at full speed it moves {q_full(XP.FILTER_DIRTY):.0f} m³/h (dirty) / {q_full(1.0):.0f} m³/h (clean).")
+out(f"* **Against the WET-EXH requirement** (calc N2: ≥ {REQ_FLANGE} Pa suction at the cell outlet flange at 148 m³/h): "
+    f"the fan leaves {FAN_FULL:.1f} - {DOWN:.1f} = **{SUCTION_FLANGE:.1f} Pa** at the flange, **{DUCT_MARGIN:.1f} Pa** above "
+    f"the requirement vs ≥ {MARGIN_REQ:.0f} Pa (PM) {verdict(DUCT_MARGIN >= MARGIN_REQ)}.")
+out(f"* For comparison, the same route and site run all in 4 in: {M4:.1f} Pa over the system with a dirty filter (the "
+    "4 in proposal was stopped and reported 2026-12-15); the 5 in duct is what restores the margin.")
+out("* Fail-safe: the WET-EXH airflow switch trips WET PERMIT below 100 m³/h (WET-EXH calc D), so a poor site run "
+    "stops chemistry instead of running it under-ventilated; the run must still meet this spec.")
+out(f"* WET-EXH specifies 4 in / DN100 for the site duct (ICD-07); this stand uses 5 in from under the top. No change "
+    "inside the cell: recorded as WET-EXH intake [MCORE-242](https://plane.raybello.com/voltpak/browse/MCORE-242/).")
+out()
+SUMMARY.update(duct_margin=DUCT_MARGIN, duct_flange=SUCTION_FLANGE, duct_sys_margin=FAN_FULL - TOT_D,
+               duct_clear_min=min(v for _, v, _ in CLEAR), duct_door=DOOR_Z - top_duct, duct_m=M_DUCT,
+               duct_l4=DUCT_L4, duct_l5=DUCT_L5, kC_R=k_C_R / k_C, q_full_dirty=q_full(XP.FILTER_DIRTY))
 out("## Summary")
 out()
 out("| Check | Value | Limit | Verdict |")
@@ -788,6 +994,8 @@ out(f"| Tipping factor, build-up state (frame + enclosure only) | {TIP_BUILD_F:.
 out(f"| Tip angle (R09) | {TIP_MIN_ANG:.1f}° | ≥ 10° | {verdict(TIP_MIN_ANG >= 10)} |")
 out(f"| Foot load x 2 (R08) | {2 * RMAX_PARK:.0f} kg | ≤ {FOOT_RATING:.0f} kg (GN 343.2-60-M16) | {verdict(2 * RMAX_PARK <= FOOT_RATING)} |")
 out(f"| Wheel load x 2 rolling (R08) | {2 * RMAX_ROLL:.0f} kg | ≤ 275 kg | {verdict(2 * RMAX_ROLL <= 275)} |")
+out(f"| Exhaust duct: suction above the WET-EXH need at 148 m³/h, worst case (S13) | {DUCT_MARGIN:.1f} Pa | ≥ {MARGIN_REQ:.0f} Pa | {verdict(DUCT_MARGIN >= MARGIN_REQ)} |")
+out(f"| Exhaust duct clearances, wet door at full swing (S13) | min {min(v for _, v, _ in CLEAR):.1f} mm | see S13 | {verdict(CLEAR_OK)} |")
 out(f"| Stand mass (R13) | {M_STAND:.0f} kg | ≤ 110 kg | {verdict(M_STAND <= 110)} |")
 out()
 

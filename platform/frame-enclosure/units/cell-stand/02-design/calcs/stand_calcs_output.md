@@ -56,7 +56,7 @@ Height: each roll-up line (high column) at the centre height of its envelope in 
 
 ## S1b · Stand mass
 
-Plywood 99.8 L x 453 kg/m³, SPF 88.6 L x 470 kg/m³ (densities in `stand_params.py`): wood **86.8 kg**; hardware and casters 13.6 kg; stand **100.4 kg**, centre of mass ≈ 410 mm above the floor at the plan centre. Ballast 60 kg (2 x 30 kg bags of concrete mix, wrapped, inside 4 screwed cleats on the shelf, centred at (380, 345)): stand + ballast **160.4 kg** at (580, 392, 428).
+Plywood 100.9 L x 453 kg/m³, SPF 85.9 L x 470 kg/m³ (densities in `stand_params.py`): wood **86.1 kg**; hardware and casters 17.4 kg (incl. the exhaust duct 3.8 kg, S13); stand **103.5 kg**, centre of mass ≈ 410 mm above the floor at the plan centre. Ballast 60 kg (2 x 30 kg bags of concrete mix, wrapped, inside a screwed front lip and 3 cleats on the shelf, centred at (480, 220)): stand + ballast **163.5 kg** at (619, 347, 427).
 
 ## S2 · Load cases and support reactions
 
@@ -64,16 +64,16 @@ Supports parked: the 4 steel levelling feet (60.0, 37.5), (1340.0, 37.5), (60.0,
 
 | Case | R1 FL kg | R2 FR kg | R3 BL kg | R4 BR kg | max kg |
 |---|---|---|---|---|---|
-| LC1 service (cell 170 kg + stand + ballast) | 76.7 | 77.4 | 87.8 | 88.5 | 88.5 |
-| LC2 design, person 100 kg + 50 kg at the front-left corner | 196.5 | 115.2 | 125.0 | 43.7 | 196.5 |
-| LC2 design, person 100 kg + 50 kg at the front-right corner | 114.5 | 197.2 | 43.0 | 125.7 | 197.2 |
-| LC2 design, person 100 kg + 50 kg at the back-left corner | 112.1 | 30.8 | 209.4 | 128.1 | 209.4 |
-| LC2 design, person 100 kg + 50 kg at the back-right corner | 30.1 | 112.8 | 127.4 | 210.1 | 210.1 |
-| LC3 rolling on the casters (cell 170 kg + stand + ballast, no person) | 74.3 | 75.0 | 90.2 | 90.9 | 90.9 |
+| LC1 service (cell 170 kg + stand + ballast) | 80.1 | 85.5 | 81.2 | 86.6 | 86.6 |
+| LC2 design, person 100 kg + 50 kg at the front-left corner | 199.9 | 123.3 | 118.5 | 41.8 | 199.9 |
+| LC2 design, person 100 kg + 50 kg at the front-right corner | 117.9 | 205.3 | 36.4 | 123.8 | 205.3 |
+| LC2 design, person 100 kg + 50 kg at the back-left corner | 115.5 | 38.9 | 202.9 | 126.2 | 202.9 |
+| LC2 design, person 100 kg + 50 kg at the back-right corner | 33.5 | 120.9 | 120.8 | 208.2 | 208.2 |
+| LC3 rolling on the casters (cell 170 kg + stand + ballast, no person) | 79.8 | 85.4 | 81.3 | 87.0 | 87.0 |
 
-* Worst foot load parked (LC1/LC2): **210.1 kg**; worst caster load rolling (LC3): **90.9 kg**; smallest parked reaction **30.1 kg** (PM round 1: every foot ≥ 20 kg in every LC2 corner case, so the stand never lifts a foot or rocks): **PASS**.
-* Why the ballast: the cell's centre of mass sits right and back of the top centre, and a corner load on a 4-point support takes 1/4 of itself off the diagonal foot. Without ballast the smallest reaction is 5.0 kg with these feet, -20.7 kg with the round-0 pads under the legs, and only 17.2 kg even with feet exactly under the four corners of the top. 60 kg of ballast low at the front-left brings it to 30.1 kg (it also lowers the centre of mass, S9).
-* Smallest ballast at this spot for ≥ 20 kg: **36 kg**; it is bought as concrete mix in 30 kg bags, so 2 bags (60 kg) go on the shelf, flat, one on the other, inside 4 screwed 2x4 cleats (P, Q) so they cannot slide.
+* Worst foot load parked (LC1/LC2): **208.2 kg**; worst caster load rolling (LC3): **87.0 kg**; smallest parked reaction **33.5 kg** (PM round 1: every foot ≥ 20 kg in every LC2 corner case, so the stand never lifts a foot or rocks): **PASS**.
+* Why the ballast: the cell's centre of mass sits right and back of the top centre, and a corner load on a 4-point support takes 1/4 of itself off the diagonal foot. Without ballast the smallest reaction is 5.7 kg with these feet, -19.9 kg with the round-0 pads under the legs, and only 17.9 kg even with feet exactly under the four corners of the top. 60 kg of ballast low at the front-left brings it to 33.5 kg (it also lowers the centre of mass, S9).
+* Smallest ballast at this spot for ≥ 20 kg: **31 kg**; it is bought as concrete mix in 30 kg bags, so 2 bags (60 kg) go on the shelf, flat, one on the other, inside a screwed front lip R and cleats P, Q so they cannot slide.
 
 ## S3 · Front and back beams (aprons G + H, glued 2 x 2x6 = 76 x 140) under the cell feet
 
@@ -93,7 +93,7 @@ NDS-12 single shear, side member = apron outer ply G (1.5 in, load ⊥ grain, Fe
 
 ## S5 · Legs (2 x 2x4 glued, 76 x 89) and bearing on the sills
 
-Worst leg load = worst pad load 2061 N. Compression 0.30 MPa vs fc 11.5 MPa: factor 38. Slenderness L/d = 7.2 (short column, CSA O86 Cc ≤ 10 needs no buckling reduction worth counting). Bearing of the leg end on the sill (load ⊥ grain of the sill): 0.30 MPa vs fcp 5.3 MPa: factor **17** **PASS**. The steel foot sits at the sill end, 45 mm (Y) and 34.5 mm (X) from the leg centre: sill moment 117 N m, 0.69 MPa in the 140 x 76 sill (fb 11.8): negligible. Sill compression ⊥ grain at the caster plate (90 x 90): 0.25 MPa (factor 21).
+Worst leg load = worst pad load 2043 N. Compression 0.30 MPa vs fc 11.5 MPa: factor 38. Slenderness L/d = 7.2 (short column, CSA O86 Cc ≤ 10 needs no buckling reduction worth counting). Bearing of the leg end on the sill (load ⊥ grain of the sill): 0.30 MPa vs fcp 5.3 MPa: factor **18** **PASS**. The steel foot sits at the sill end, 45 mm (Y) and 34.5 mm (X) from the leg centre: sill moment 116 N m, 0.68 MPa in the 140 x 76 sill (fb 11.8): negligible. Sill compression ⊥ grain at the caster plate (90 x 90): 0.25 MPa (factor 21).
 
 ## S6 · Top (2 x 18.5 mm plywood glued = 37 mm)
 
@@ -103,52 +103,53 @@ Free panel between the beams and the side aprons: 670 x 1211 mm, simply supporte
 
 Panel shear stiffness k = Gv·tv · L / h (PLY, Gv·tv = 4378 N/mm, h = 623): back wall D **9839 N/mm**, each side wall C **5773 N/mm**. Joints are glued over the apron, rail and sill faces (glue-line slip ≈ 0); screws clamp the glue and carry the shear if the glue is not counted: back wall 9 + 9 #9 screws, side wall 6 + 6.
 * Screw lateral capacity (#9, NDS-12 with D < 1/4 in treated as a dowel, Fyb 90 ksi): 362 N each (mode II); back wall row 3259 N, side wall row 2173 N. Lateral demand at the stand top: 200 N push + arm reaction 8.1 N (ARM) = 208 N → factor 10 on one side wall alone (glue not counted) **PASS**.
-* Top drift under the 200 N push (walls only): X 0.020 mm, Y 0.017 mm.
+* **Duct hole in the right wall C (owner Q8):** Ø139.7 at y 495, z 483 (panel z 413-552; 235 mm over the sill, 32 mm under the side apron J, 304 / 130 mm to the front / back legs): a rail-free bay, no glue line or screw row cut. Stiffness with the hole counted as net length L - d over its whole diameter: **5520 N/mm** (95.6% of the plain wall). Net-section shear stress under the 208 N lateral demand 0.016 MPa vs 1.0 MPa (ASSUMPTION, conservative): factor 61 **PASS**; the screw rows (capacity above) are unchanged.
+* Top drift under the 200 N push (walls only): X 0.020 mm, Y 0.018 mm.
 
 ## S8 · Natural frequencies (stand + cell as a rigid 170 kg mass, parked on the steel feet)
 
 Floor assumption: **concrete slab** (basement or garage floor), treated as rigid. On a wood joist subfloor the floor adds its own spring and the stand must be re-checked (tap test) before the cell goes on.
 
-Foot (GN 343.2-60-M16-80-OS, steel base, no cap): stud minor diameter 13.546 mm (ISO 724), I = 1653 mm⁴, free length 27.5 mm (jam nut at z 52 to the ball at z 37.5, + 3 mm lift + 10 mm adjustment reserve): bending k = 3EI/L³ = 50068 N/mm; bearing of the Ø16 stud in the plywood block K_ser = ρ^1.5 d/23 = 5988 N/mm (EN 1995-1-1 Table 7.1, ρ = 420); per foot 5348 N/mm, 4 feet **21393 N/mm**. Vertical per foot 79022 N/mm (stud axial + block ⊥ grain E⊥ 300 MPa). Moving mass: cell 170 + 60 % of the stand + ballast 60 = 290 kg.
+Foot (GN 343.2-60-M16-80-OS, steel base, no cap): stud minor diameter 13.546 mm (ISO 724), I = 1653 mm⁴, free length 27.5 mm (jam nut at z 52 to the ball at z 37.5, + 3 mm lift + 10 mm adjustment reserve): bending k = 3EI/L³ = 50068 N/mm; bearing of the Ø16 stud in the plywood block K_ser = ρ^1.5 d/23 = 5988 N/mm (EN 1995-1-1 Table 7.1, ρ = 420); per foot 5348 N/mm, 4 feet **21393 N/mm**. Vertical per foot 79022 N/mm (stud axial + block ⊥ grain E⊥ 300 MPa). Moving mass: cell 170 + 60 % of the stand + ballast 60 = 292 kg.
 
 | Mode | Stiffness | f (Hz) |
 |---|---|---|
-| sway X (back wall D 9839 in series with 4 feet) | 6739 N/mm | 24.3 |
-| sway Y (2 side walls C 11546 in series with 4 feet) | 7499 N/mm | 25.6 |
-| rocking about X (feet 746 mm apart, I = 292 kg m²) | 4.4e+07 N m/rad | 62 |
-| rocking about Y (feet 1280 mm apart, I = 307 kg m²) | 1.29e+08 N m/rad | 103 |
-| coupled sway-rocking X (Dunkerley) | | **23.6** |
-| coupled sway-rocking Y (Dunkerley) | | **23.6** |
-| vertical (beam 0.157 + leg 0.018 + sill 0.073 + foot 0.026 = 0.273 mm) | | 30.2 |
+| sway X (back wall D 9839 in series with 4 feet) | 6739 N/mm | 24.2 |
+| sway Y (side walls C 5773 + 5520 with the duct hole, in series with 4 feet) | 7391 N/mm | 25.3 |
+| rocking about X (feet 746 mm apart, I = 293 kg m²) | 4.4e+07 N m/rad | 62 |
+| rocking about Y (feet 1280 mm apart, I = 308 kg m²) | 1.29e+08 N m/rad | 103 |
+| coupled sway-rocking X (Dunkerley) | | **23.5** |
+| coupled sway-rocking Y (Dunkerley) | | **23.4** |
+| vertical (beam 0.157 + leg 0.017 + sill 0.072 + foot 0.026 = 0.272 mm) | | 30.2 |
 
-* Lowest **23.6 Hz**: requirement ≥ 18 Hz **PASS**, PM round-1 target ≥ 22.5 Hz (factor 1.25) **PASS**; factor 1.31 on 18 Hz. Every spring is steel or wood with a published modulus (no assumed rubber). Round 0 (rubber pads): 19.0 Hz.
+* Lowest **23.4 Hz**: requirement ≥ 18 Hz **PASS**, PM round-1 target ≥ 22.5 Hz (factor 1.25) **PASS**; factor 1.30 on 18 Hz. Every spring is steel or wood with a published modulus (no assumed rubber). Round 0 (rubber pads): 19.0 Hz.
 * Sensitivity: with the stud anchorage half as stiff, sway X 21.4 Hz. The back wall D (APA lowest-class Gv·tv, glued) is now the softer spring in X.
-* Arm excitation (ARM): ramp amplification envelope 1 + 1/(π f T) = 1.13 at 23.6 Hz, T = 100 ms; ARM-INT §G tip-to-wafer 38.2 nm → ≤ 43.3 nm (**PASS** vs 50 nm). Arm base reaction 8.1 N moves the cell 1.20 µm (common mode).
-* Check after the build (05-verification): tap test with the cell frame on; pass ≥ 18 Hz, expected ≈ 24 Hz.
+* Arm excitation (ARM): ramp amplification envelope 1 + 1/(π f T) = 1.14 at 23.4 Hz, T = 100 ms; ARM-INT §G tip-to-wafer 38.2 nm → ≤ 43.4 nm (**PASS** vs 50 nm). Arm base reaction 8.1 N moves the cell 1.20 µm (common mode).
+* Check after the build (05-verification): tap test with the cell frame on; pass ≥ 18 Hz, expected ≈ 23 Hz.
 * Outside this unit: the cell stands on 4 rubber-padded feet (FRM-BAS) in series with the stand; intake MCORE-239.
 
 ## S9 · Tipping
 
-Push 200 N horizontal at the enclosure top, 1862 mm above the floor, in ±X and ±Y. Pivot = the foot line on that side (feet at x 60.0 / 1340.0, y 37.5 / 784.0). The lightest cell (roll-up low) is the governing stabiliser; the stand and its ballast (160 kg at (580, 392, 428)) count. No person, no 50 kg. Factor = stabilising moment / overturning moment (required ≥ 1.5); tip angle = the static tilt at which the combined centre of mass passes the pad line (IEC: ≥ 10°).
+Push 200 N horizontal at the enclosure top, 1862 mm above the floor, in ±X and ±Y. Pivot = the foot line on that side (feet at x 60.0 / 1340.0, y 37.5 / 784.0). The lightest cell (roll-up low) is the governing stabiliser; the stand and its ballast (163 kg at (619, 347, 427)) count. No person, no 50 kg. Factor = stabilising moment / overturning moment (required ≥ 1.5); tip angle = the static tilt at which the combined centre of mass passes the pad line (IEC: ≥ 10°).
 
 | Case | Direction | Lever of the weights (mm) | M stab (N m) | M over (N m) | Factor | Tip angle |
 |---|---|---|---|---|---|---|
-| cell low mass (154.1 kg), parked | +X (push to the right) | 643 | 1985 | 372 | 5.33 | 39.5° |
-| cell low mass (154.1 kg), parked | -X | 637 | 1965 | 372 | 5.28 | 39.2° |
-| cell low mass (154.1 kg), parked | +Y (push to the back) | 350 | 1081 | 372 | 2.90 | 24.2° |
-| cell low mass (154.1 kg), parked | -Y (pull to the front) | 396 | 1222 | 372 | 3.28 | 26.9° |
-| build-up: frame + enclosure only (58.2 kg), parked | +X (push to the right) | 696 | 1494 | 372 | 4.01 | 48.9° |
-| build-up: frame + enclosure only (58.2 kg), parked | -X | 584 | 1252 | 372 | 3.36 | 43.9° |
-| build-up: frame + enclosure only (58.2 kg), parked | +Y (push to the back) | 369 | 792 | 372 | 2.13 | 31.3° |
-| build-up: frame + enclosure only (58.2 kg), parked | -Y (pull to the front) | 377 | 809 | 372 | 2.17 | 31.8° |
+| cell low mass (154.1 kg), parked | +X (push to the right) | 624 | 1945 | 372 | 5.22 | 38.7° |
+| cell low mass (154.1 kg), parked | -X | 656 | 2043 | 372 | 5.49 | 40.1° |
+| cell low mass (154.1 kg), parked | +Y (push to the back) | 374 | 1165 | 372 | 3.13 | 25.7° |
+| cell low mass (154.1 kg), parked | -Y (pull to the front) | 372 | 1160 | 372 | 3.12 | 25.6° |
+| build-up: frame + enclosure only (58.2 kg), parked | +X (push to the right) | 669 | 1454 | 372 | 3.90 | 47.9° |
+| build-up: frame + enclosure only (58.2 kg), parked | -X | 611 | 1330 | 372 | 3.57 | 45.3° |
+| build-up: frame + enclosure only (58.2 kg), parked | +Y (push to the back) | 403 | 876 | 372 | 2.35 | 33.7° |
+| build-up: frame + enclosure only (58.2 kg), parked | -Y (pull to the front) | 343 | 747 | 372 | 2.01 | 29.6° |
 
-* Complete cell: worst factor **2.90** (≥ 1.5 **PASS**); smallest tip angle **24.2°** (≥ 10° IEC **PASS**).
-* Build-up state (frame + enclosure, no stations; temporary): worst factor **2.13** (**PASS** vs 1.5 with the steel feet and the ballast; round 0 was 1.40). The PM's guide rule stays (Q2, round 1): feet down and no pushing on the enclosure top until the stations are in.
-* Rolling on a flat floor (wheels swivelled inward by the 46 mm offset): smallest lever 189 mm, factor 1.57 **PASS**.
-* **10 mm threshold, cell installed.** A 63 mm wheel against a 10 mm step needs a horizontal force of tan(47°) = 1.07 x the load on the leading wheels to climb: 1652 N (half of 315 kg on the leading pair). Pushing at the top edge (762 mm) the stand tips about the step at 777 N: it tips before it climbs (**NOT ALLOWED**). With the 200 N push at the enclosure top while the wheels are stopped: factor 1.58. A sudden stop at 0.5 m/s lifts the centre of mass 12.7 mm; tipping needs 23 mm (energy factor 1.8).
-* **10 mm threshold, cell removed.** With the ballast (160 kg): climb 843 N, tip at the top edge 405 N, tip pushing at the lower rail (250 mm) 1269 N (factor 1.5). Ballast taken out (100 kg): climb 527 N, tip at the lower rail 833 N (factor 1.6). Rule: take the ballast out and use a plywood ramp (1:8 or flatter) for any step over 1 mm; push at the lower rail.
-* Largest step crossed with the cell installed and a factor 2 against tipping (push at the top edge): **0.5 mm**. Rule in the guide: with the cell installed roll only on a smooth flat floor (no steps or thresholds, slope ≤ 2°); thresholds and ramps only with the cell removed and the ballast out, over a plywood ramp, with two people.
-* Floor slope: rolling tip angle 13.6°; allowed slope while moving 2° (factor 7); holding force on 2°: 108 N (two people).
+* Complete cell: worst factor **3.12** (≥ 1.5 **PASS**); smallest tip angle **25.6°** (≥ 10° IEC **PASS**).
+* Build-up state (frame + enclosure, no stations; temporary): worst factor **2.01** (**PASS** vs 1.5 with the steel feet and the ballast; round 0 was 1.40). The PM's guide rule stays (Q2, round 1): feet down and no pushing on the enclosure top until the stations are in.
+* Rolling on a flat floor (wheels swivelled inward by the 46 mm offset): smallest lever 211 mm, factor 1.77 **PASS**.
+* **10 mm threshold, cell installed.** A 63 mm wheel against a 10 mm step needs a horizontal force of tan(47°) = 1.07 x the load on the leading wheels to climb: 1668 N (half of 318 kg on the leading pair). Pushing at the top edge (762 mm) the stand tips about the step at 876 N: it tips before it climbs (**NOT ALLOWED**). With the 200 N push at the enclosure top while the wheels are stopped: factor 1.78. A sudden stop at 0.5 m/s lifts the centre of mass 12.7 mm; tipping needs 28 mm (energy factor 2.2).
+* **10 mm threshold, cell removed.** With the ballast (163 kg): climb 859 N, tip at the top edge 316 N, tip pushing at the lower rail (250 mm) 991 N (factor 1.2). Ballast taken out (103 kg): climb 543 N, tip at the lower rail 859 N (factor 1.6). Rule: take the ballast out and use a plywood ramp (1:8 or flatter) for any step over 1 mm; push at the lower rail.
+* Largest step crossed with the cell installed and a factor 2 against tipping (push at the top edge): **1.0 mm**. Rule in the guide: with the cell installed roll only on a smooth flat floor (no steps or thresholds, slope ≤ 2°); thresholds and ramps only with the cell removed and the ballast out, over a plywood ramp, with two people.
+* Floor slope: rolling tip angle 15.2°; allowed slope while moving 2° (factor 8); holding force on 2°: 109 N (two people).
 
 ## S9b · Door clearance (PM round 1, change 3)
 
@@ -164,7 +165,8 @@ Cell plan box (FRM-ENC-R07) 995.5 x 845.5 mm on a 1400 x 840 stand: back face fl
 | caster swivel circles | 17.0 … 1383.0 | 75.0 … 746.5 | **PASS** |
 | steel feet (Ø60 bases) | 30.0 … 1370.0 | 7.5 … 814.0 | **PASS** |
 | foot blocks | 18.5 … 1381.5 | 0.0 … 821.5 | **PASS** |
-| ballast + cleats | 142.0 … 618.0 | 7.0 … 683.0 | **PASS** |
+| ballast + lip + cleats | 142.0 … 818.0 | 2.0 … 509.5 | **PASS** |
+| exhaust duct inside the stand (S13) | 71.5 … 1400.0 | 431.5 … 774.8 | **PASS** |
 
 **Left (294.5 mm from the cell's left face at stand x 298 to the stand edge):**
 
@@ -172,10 +174,10 @@ Cell plan box (FRM-ENC-R07) 995.5 x 845.5 mm on a 1400 x 840 stand: back face fl
 |---|---|---|
 | cabinet drawers pulled fully out (-X) | 290 | **PASS** |
 | cabinet door swing (hinged, 237 wide) | 237 | **PASS** |
-| Ø110 exhaust: spigot + 87° elbow turning back, at bench z 271 | 220 | **PASS** |
-| aqueous tray 260 wide on the wing (y 150-530, ≤ 330 high) | 280 | **PASS** |
+| exhaust: PP-HT stub + 4 in elbow 1 turning to the front (S13) | 214 | **PASS** |
+| aqueous tray 250 x 350 on the wing (x 24-274, y 60-410, 80 high) | 274 | **PASS** |
 
-* **Does not fit:** the duct must also rise. Rising inside the 840 line, its best spot (centre 238 mm left of the cell wall, y 785) is inside the wet door's swing (leaf 276 mm from the hinge at y 814): the wet door would stop at **≈ 70°**. Otherwise the riser goes behind the hinge, which needs y ≥ 869, i.e. 29 mm past the back wall line. Decision for the owner / WET-EXH: a door stop at ≈ 65° on the wet door, or route the duct down through the left wing and out under the stand.
+* **Exhaust (owner Q8, 2026-12-15): down and out to the right.** A riser inside the 840 line would stop the wet door at ≈ 70° (leaf 276 mm from the hinge at y 814); the owner chose the route down through the left wing, under the top and out through the right side panel C, wet door at full swing, no door stop. Route, clearances and pressure budget: S13.
 * **Does not fit:** the Ø52 cabinet branch leaves the skirt at (y 780, bench z 100), inside the cabinet-door opening (y 564-801, z 2-121), so its hose crosses the path of the back drawer. Interface issue for WET-EXH / FRM-ENC (intake MCORE-241).
 
 **Right (110.0 mm, entries at stand y 674-754):**
@@ -190,10 +192,10 @@ Allowances: estimates from typical part sizes (IEC 60320 C19 cord connector body
 
 ## S10 · Feet and casters (owner: each rated ≥ 2 x its share of the full design load)
 
-* **Steel feet (parked, carry everything):** worst foot 210.1 kg → need 420 kg; GN 343.2-60-M16 type OS static load 7 kN = 714 kg (ganternorm.com GN 343.2 table, limited by the ball joint / 5.8 stud): factor **3.4** **PASS**. M16 stud in compression 14 MPa vs 5.8 yield 400 MPa.
-* **Casters (rolling only, pads kept up):** worst wheel 90.9 kg (LC3) → need 182 kg; Footmaster GD-80-F rolling 275 kg (Tente catalogue), VEVOR clone 500 kg: factor 3.0 **PASS**. Nobody leans on a moving stand (R08 note).
+* **Steel feet (parked, carry everything):** worst foot 208.2 kg → need 416 kg; GN 343.2-60-M16 type OS static load 7 kN = 714 kg (ganternorm.com GN 343.2 table, limited by the ball joint / 5.8 stud): factor **3.4** **PASS**. M16 stud in compression 14 MPa vs 5.8 yield 400 MPa.
+* **Casters (rolling only, pads kept up):** worst wheel 87.0 kg (LC3) → need 174 kg; Footmaster GD-80-F rolling 275 kg (Tente catalogue), VEVOR clone 500 kg: factor 3.2 **PASS**. Nobody leans on a moving stand (R08 note).
 * Rejected: plain locking casters (136 kg, rock on swivel and tread); caster pads as the parked support (round 0: unpublished rubber, 19 Hz). The levelling casters are kept because they are already sourced and their 275 kg rolling rating covers the ballast.
-* Foot bearing on the floor: 0.73 MPa under the Ø60 steel base (concrete ≥ 20 MPa). Friction steel on concrete μ ≈ 0.4: sliding needs 1234 N vs the 200 N push.
+* Foot bearing on the floor: 0.72 MPa under the Ø60 steel base (concrete ≥ 20 MPa). Friction steel on concrete μ ≈ 0.4: sliding needs 1246 N vs the 200 N push.
 
 ## S11 · Joint load modes (owner: no joint relies on screws in withdrawal alone)
 
@@ -211,6 +213,63 @@ Allowances: estimates from typical part sizes (IEC 60320 C19 cord connector body
 | Steel foot → block → sill (parked) | stud thread in an epoxied M16 nut, block glued under the sill: bearing | stud bending + bearing, block glue + 4 screws in shear | no |
 | Laminations (G+H, K+K, M+M, A+B) | glue line | glue line | screws clamp the glue only |
 
+## S13 · Exhaust duct through the stand (owner Q8, 2026-12-15; PM decision: 5 in from under the top)
+
+Owner: the exhaust goes **down, then out to the right toward the window**; the wet door keeps its full swing with no door stop. PM: 5 in galvanized from a 4 -> 5 in increaser, no reduction at the stand exit; the owner continues in 5 in to the window (≤ 2 elbows, ≤ 3 m, backdraft damper, window terminal); worst case ≥ 15 Pa above the WET-EXH requirement at 148 m³/h.
+
+**Route** (stand frame; WET-EXH Ø110 socket at bench (x 4, y 730, z 271.2), ICD-10 §10.4):
+
+| # | Piece | From | To |
+|---|---|---|---|
+| 1 | PP-HT DN110 stub 60 mm (WET-EXH EXH-PIPE offcut) in the socket | (298, 724, 1033) | x 238 |
+| 2 | 4 in adjustable elbow 1 (plain end 30 mm into the stub), turns to the front | x 238 | y 622 |
+| 3 | 4 in top run, falls 1% toward the drop | y 622 | y 597 |
+| 4 | 4 in elbow 2, turns down | (135, 495, 1033) corner | z 932 |
+| 5 | 4 in drop through the Ø114 cutout in top A + B at (135, 495) | z 932 | z 720 |
+| 6 | 4 -> 5 in increaser, hung just under the top | z 720 | z 620 |
+| 7 | 5 in elbow 3 = **low point**, drain screw at the bottom of the run at x 282 | z 620 | x 262 |
+| 8 | 5 in run between the shelf and the top, behind the ballast, **rising 1%** (12.7 mm) to the right, 2 strap hangers from the top | (262, 495, 470) | (1400, 495, 482.6) |
+| 9 | exit through the Ø140 hole in the right side panel C; crimped end flush with the panel face | (1400, 495, 482.6) | owner part |
+
+Inside the stand: 4 in 0.56 m, 5 in 1.36 m, 3 elbows (the fewest: elbow 1 because the pulled-out drawers fill the space under the spigot, elbow 2 to go down, elbow 3 to go right), duct mass 3.8 kg. **Bay choice:** between the shelf and the top, not under the shelf: under the shelf the 5 in run needs 160 mm (with 10 mm clearance above and below) between the sills (top z 178) and the shelf (underside z 318), which have only 140 mm, and it would need a second hole in the shelf. Between the shelf and the top no rail is crossed (the rails L are at the front and back only) and the side apron J is passed below. **Condensate:** every horizontal piece falls toward the low elbow 3; the drain screw (#8 sheet-metal screw with a neoprene washer) is opened at the monthly check; the owner's run must rise toward the window so its condensate also runs back to this point. The duct is under suction (fan at the discharge end), so a leak draws room air in, never vapour out.
+
+**Clearances** (CAD `stand_cad.py`, checked by solid intersection):
+
+| Item | Clearance (mm) | Rule | Verdict |
+|---|---|---|---|
+| wet door (lowest point, bench z 341.2) over the PP-HT stub, full swing, no stop | 15.0 | ≥ 5 | **PASS** |
+| wet door over the 4 in elbows and top run | 19.2 | ≥ 5 | **PASS** |
+| cabinet drawers pulled out (y ≥ 558) to the 4 in drop | 12.2 | ≥ 10 | **PASS** |
+| cabinet drawers / door (top bench z 121) under the 4 in top run | 99.4 | ≥ 10 | **PASS** |
+| aqueous tray (y ≤ 410) to the 4 in drop | 34.2 | ≥ 10 | **PASS** |
+| ballast bags (y ≤ 420.5) to the 5 in run | 11.0 | ≥ 10 | **PASS** |
+| flat back cleat P (top z 374.5) under the 5 in run | 32.0 | ≥ 10 | **PASS** |
+| left side apron J to the 5 in drop | 15.0 | ≥ 10 | **PASS** |
+| right side apron J (z ≥ 585) over the exit | 38.9 | ≥ 10 | **PASS** |
+| front legs (y ≤ 127) to the 5 in run | 304.5 | ≥ 10 | **PASS** |
+| Ø114 top cutout around the 4 in duct (radial) | 6.4 | ≥ 5 | **PASS** |
+
+* Wet door: the door rotates about a vertical hinge, so its lowest point stays at bench z 341.2 = stand z 1103 at every angle; the duct's highest point is the PP-HT stub top at z 1088: the door swings to its full angle over it. Caster swivel circles are under the sills, below every duct part.
+
+**Pressure budget at 148 m³/h** (WET-EXH `exh_calcs.py` cell model and fan curve, imported; galvanized ε 0.15 mm, gored elbows K 0.42):
+
+| Item | Dirty filter (Pa) | Clean filter (Pa) |
+|---|---|---|
+| cell: grille + filter + plenum + spigot + wye + orifice (WET-EXH calc N1, dirty filter) | 91.3 | 82.6 |
+| PP-HT stub 60 mm + stub-to-4 in joint (K 0.1) | 1.6 | 1.6 |
+| 4 in galvanized 0.56 m + elbows 1, 2 (K 0.42 each) | 15.2 | 15.2 |
+| 4 -> 5 in increaser (sudden expansion, Borda-Carnot, conservative) | 2.0 | 2.0 |
+| 5 in galvanized 1.36 m + low elbow 3 (stand part ends at panel C) | 4.5 | 4.5 |
+| owner part: 5 in 3 m + 2 elbows + blast gate + backdraft damper + window terminal + exit | 35.9 | 35.9 |
+| fan in the 5 in run: 5 -> 4 in reducer (K 0.05) + 4 -> 5 in after the fan (expansion) | 2.8 | 2.8 |
+| **total system** | **153.3** | **144.6** |
+
+* Fan AC Infinity Cloudline PRO S4 at full speed, 148 m³/h: **182.7 Pa** (WET-EXH curve). Margin over the whole system, dirty filter: 29.5 Pa; the fan needs speed 0.93 for 148 m³/h at end of filter life; at full speed it moves 159 m³/h (dirty) / 163 m³/h (clean).
+* **Against the WET-EXH requirement** (calc N2: ≥ 95 Pa suction at the cell outlet flange at 148 m³/h): the fan leaves 182.7 - 62.0 = **120.8 Pa** at the flange, **25.8 Pa** above the requirement vs ≥ 15 Pa (PM) **PASS**.
+* For comparison, the same route and site run all in 4 in: -27.4 Pa over the system with a dirty filter (the 4 in proposal was stopped and reported 2026-12-15); the 5 in duct is what restores the margin.
+* Fail-safe: the WET-EXH airflow switch trips WET PERMIT below 100 m³/h (WET-EXH calc D), so a poor site run stops chemistry instead of running it under-ventilated; the run must still meet this spec.
+* WET-EXH specifies 4 in / DN100 for the site duct (ICD-07); this stand uses 5 in from under the top. No change inside the cell: recorded as WET-EXH intake [MCORE-242](https://plane.raybello.com/voltpak/browse/MCORE-242/).
+
 ## Summary
 
 | Check | Value | Limit | Verdict |
@@ -220,12 +279,14 @@ Allowances: estimates from typical part sizes (IEC 60320 C19 cord connector body
 | Top panel deflection, 150 kg (R05) | 0.38 mm | ≤ 1.9 | **PASS** |
 | Beam bending factor, CSA specified (R04) | 6.8 | ≥ 2 | **PASS** |
 | Leg bolts, yield-limit factor (R04) | 5.8 | ≥ 2 | **PASS** |
-| Lowest natural frequency (R06) | 23.6 Hz | ≥ 18 Hz; PM target ≥ 22.5 | **PASS** |
-| Smallest parked foot reaction, LC2 (R08) | 30.1 kg | ≥ 20 kg | **PASS** |
-| Tipping factor, complete cell, 200 N at 1862 mm (R09) | 2.90 | ≥ 1.5 | **PASS** |
-| Tipping factor, build-up state (frame + enclosure only) | 2.13 | > 1 (Q2) | **PASS** |
-| Tip angle (R09) | 24.2° | ≥ 10° | **PASS** |
-| Foot load x 2 (R08) | 420 kg | ≤ 714 kg (GN 343.2-60-M16) | **PASS** |
-| Wheel load x 2 rolling (R08) | 182 kg | ≤ 275 kg | **PASS** |
-| Stand mass (R13) | 100 kg | ≤ 110 kg | **PASS** |
+| Lowest natural frequency (R06) | 23.4 Hz | ≥ 18 Hz; PM target ≥ 22.5 | **PASS** |
+| Smallest parked foot reaction, LC2 (R08) | 33.5 kg | ≥ 20 kg | **PASS** |
+| Tipping factor, complete cell, 200 N at 1862 mm (R09) | 3.12 | ≥ 1.5 | **PASS** |
+| Tipping factor, build-up state (frame + enclosure only) | 2.01 | > 1 (Q2) | **PASS** |
+| Tip angle (R09) | 25.6° | ≥ 10° | **PASS** |
+| Foot load x 2 (R08) | 416 kg | ≤ 714 kg (GN 343.2-60-M16) | **PASS** |
+| Wheel load x 2 rolling (R08) | 174 kg | ≤ 275 kg | **PASS** |
+| Exhaust duct: suction above the WET-EXH need at 148 m³/h, worst case (S13) | 25.8 Pa | ≥ 15 Pa | **PASS** |
+| Exhaust duct clearances, wet door at full swing (S13) | min 6.4 mm | see S13 | **PASS** |
+| Stand mass (R13) | 103 kg | ≤ 110 kg | **PASS** |
 

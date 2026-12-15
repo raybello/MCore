@@ -29,6 +29,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 import render as R  # noqa: E402
 import stand_cad as SC  # noqa: E402
 import stand_params as P  # noqa: E402
+import yaml  # noqa: E402
+
+_SY = yaml.safe_load((HERE.parent / "calcs" / "summary.yaml").read_text())
+SUMD = {"door": _SY["duct_door"], "c_drawer": 558.0 - (P.DUCT_Y_V + P.DUCT_D4 / 2)}
 
 W_IMG, H_REND = 1200, 860
 FONT_B = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
@@ -233,7 +237,7 @@ def steps():
     frames = beams + rails + legs + bolts
     sides = S(["J_side_apron_*", "hw_lag_side_*", "hw_a35_*"])
     panels = S(["C_side_panel_*", "D_back_panel"])
-    shelf = S(["E_shelf", "P_ballast_cleat_*", "Q_ballast_cleat_*", "hw_ballast_bags"])
+    shelf = S(["E_shelf", "P_ballast_cleat_*", "Q_ballast_cleat_*", "R_ballast_cleat_*", "hw_ballast_bags"])
     top_a, top_b = S(["A_top_lower"]), S(["B_top_upper"])
 
     out = []
@@ -318,19 +322,22 @@ def steps():
                             "1  Side panels C: front edge flush with the G front face, bottom edge flush with the sill "
                             "underside; 12 x #9 x 1-3/4\" (drawing C).",
                             "2  Back panel D: 18 x #9 x 1-3/4\" into the back G and back L (drawing D), clear of the "
-                            "bolt counterbores. Check the diagonals once more before the glue sets."],
+                            "bolt counterbores. Check the diagonals once more before the glue sets.",
+                            "The round hole in the right panel C is the exhaust duct hole: cut it in step 13 (or now, "
+                            "before the panel goes on: drawing C)."],
                     markers=[(1, "C_side_panel_L", (0, 0, 220), (-70, -60)),
                              (2, "D_back_panel", (300, 0, 220), (80, -70))]))
     done7 = done6 + panels
     out.append(dict(n=8, title="Drop in the bottom shelf (E) and the ballast", ctx=done7, add=shelf,
                     explode={"E_shelf": (0, 0, 320), "P_ballast_cleat_*": (0, 0, 470), "Q_ballast_cleat_*": (0, 0, 470),
-                             "hw_ballast_bags": (0, 0, 700)}, view=ISO,
+                             "R_ballast_cleat_*": (0, 0, 470), "hw_ballast_bags": (0, 0, 700)}, view=ISO,
                     legend=["Test-fit the notched shelf over the legs; it rests on the top edges of both rails L.",
                             "1  Glue the rail edges; 16 x #9 x 1-3/4\" down into the rails (drawing E).",
-                            "2  Cleats P (front, back) and Q (left, right): 2x4 on edge, 3 x #9 x 1-3/4\" each from "
-                            "UNDER the shelf (drawing E). Inside them: 2 x 30 kg concrete-mix bags (never opened, "
-                            "wrapped in contractor bags), flat, one on the other. They keep every foot loaded (calc S2); "
-                            "take them out only to move the stand."],
+                            "2  Front lip R (plywood strip on edge), side cleats Q (2x4 on edge) and the back cleat P "
+                            "(2x4 LAID FLAT: the exhaust duct passes above it), 3 screws each from UNDER the shelf "
+                            "(drawing E). Inside them: 2 x 30 kg concrete-mix bags (never opened, wrapped in contractor "
+                            "bags), flat, one on the other. They keep every foot loaded (calc S2); take them out only to "
+                            "move the stand."],
                     markers=[(1, "E_shelf", (0, -420, 0), (-80, -70)),
                              (2, "Q_ballast_cleat_left", (0, 0, 0), (-150, -60))]))
     done8 = done7 + shelf
@@ -338,7 +345,9 @@ def steps():
                     explode={"A_top_lower": (0, 0, 330)}, view=ISO,
                     legend=["Glue the tops of the beams, side aprons and legs. A is flush with the back panel and "
                             "both side panels and the front beam (all flush: the top is the full 1400 x 840).",
-                            "1  46 x #9 x 2-1/2\" screws, 1/8\" pilot + countersink, on the rows of drawing A."],
+                            "1  46 x #9 x 2-1/2\" screws, 1/8\" pilot + countersink, on the rows of drawing A.",
+                            "The round hole at the left front is the exhaust duct cutout: it is cut through A and B "
+                            "together in step 13."],
                     markers=[(1, "A_top_lower", (-500, -400, 0), (-40, -80))]))
     done9 = done8 + top_a
     out.append(dict(n=10, title="Glue the upper top layer (B)", ctx=done9, add=top_b,
@@ -347,8 +356,8 @@ def steps():
                             "1  #8 x 1-1/4\" screws on the drawing B grid, countersunk 1 mm deep, as clamps; weight "
                             "the middle. Next day: fill the screw holes, sand flush (120 then 180 grit), ease "
                             "all edges 2 mm.",
-                            "The 4 round holes in the picture only show where the foot pockets will go: drill them "
-                            "in step 12, from the real cell frame."],
+                            "The 4 small round holes in the picture only show where the foot pockets will go: drill "
+                            "them in step 12, from the real cell frame. The big one is the duct cutout (step 13)."],
                     markers=[(1, "B_top_upper", (-500, -400, 0), (-40, -80))]))
     return out
 
@@ -401,6 +410,60 @@ def overviews(cell_step: Path | None):
              f"(WET drawers, aqueous tray), right {P.RIGHT_ALLOW:.0f} mm (mains, air, data)."], labels=False, extra=cm, ghost_ctx=False)
 
 
+def duct_pictures(cell_step: Path | None):
+    """Step 13: the exhaust duct (owner Q8). Exploded and finished with the ballast and top see-through, and the route
+    with the cell on the stand (wet door clearance)."""
+    duct = select(["hw_duct_*"])
+    stand = [n for n in parts() if n not in duct]
+    see = select(["A_top_lower", "B_top_upper", "hw_ballast_bags", "C_side_panel_R"])
+    solid = [n for n in stand if n not in see]
+    clear = [R.Mesh(name=n, vertices=mesh_of(n)[0], faces=mesh_of(n)[1],
+                    look=R.Look(material="see-through", colour=parts()[n]["colour"], opacity=0.22, roughness=0.9))
+             for n in see]
+    ex = {"hw_duct_stub*": (0, 0, 0), "hw_duct_4in_elbow_1": (-60, 0, 260), "hw_duct_4in_spigot_run": (-60, 0, 260),
+          "hw_duct_4in_top_run": (-60, -40, 260), "hw_duct_4in_elbow_2": (-60, -80, 260),
+          "hw_duct_4in_drop": (-60, -120, 120), "hw_duct_increaser*": (0, -300, 0), "hw_duct_5in_drop": (0, -300, 0),
+          "hw_duct_5in_elbow*": (0, -300, 0), "hw_duct_drain*": (0, -300, 0), "hw_duct_5in_run": (0, -560, 0),
+          "hw_duct_hanger*": (0, -560, 160)}
+    zr = P.DUCT_Z_RUN0
+    legend = [f"Cut first: 1  Ø{P.HOLE_TOP:.0f} (4-1/2\") through top A + B at {P.DUCT_X_V:.0f} from the left edge, "
+              f"{P.DUCT_Y_V:.0f} from the front; 2  Ø{P.HOLE_C:.0f} (5-1/2\") in the RIGHT panel C "
+              f"({P.DUCT_Y_V:.0f} from the front edge, {P.DUCT_EXIT[2] - P.Z_PANEL0:.0f} above its bottom edge). "
+              "Jigsaw from a 3/8\" start hole, sand smooth, one coat of polyurethane on the cut edges.",
+              "3  From the right: slide the 5 in pipe through the panel C hole, crimped end out, flush with the panel. "
+              "4  Hang it on 2 strap hangers from the top underside, rising toward the right (1 % = 13 mm).",
+              "5  From the top: the 4 -> 5 in increaser on the run's low elbow, then the 4 in drop through the top, "
+              "elbow 2 (turned to the back), the short top run and elbow 1 into the PP-HT stub in the cell socket.",
+              "Every joint: 3 #8 screws, foil tape all round. The drain screw sits at the bottom of the run right after "
+              "the low elbow. Bond the duct to the cell PE with the green wire."]
+    picture("step13_exploded.png", "13 · Exhaust duct: cut the holes, fit the duct", solid, duct, ex, ISO, legend,
+            labels=False, subtitle="top, right panel and ballast drawn see-through; arrows: where each piece goes",
+            extra=clear,
+            arrows3d=[((P.DUCT_X_V, P.DUCT_Y_V - 560, zr + 200), (P.DUCT_X_V + 300, P.DUCT_Y_V - 60, zr)),
+                      ((900, P.DUCT_Y_V - 560, zr + 10), (900, P.DUCT_Y_V - 40, zr + 8)),
+                      ((P.DUCT_X_V - 60, P.DUCT_Y_V - 120, P.H_TOP + 200), (P.DUCT_X_V, P.DUCT_Y_V, P.H_TOP + 60))])
+    picture("step13_done.png", "13 · done: the duct inside the stand", solid, duct, {}, (18.0, 9.0),
+            [f"4 in over the wing and through the top, 5 in from under the top to the right panel. The run rises "
+             f"{P.DUCT_SLOPE:.0%} to the right, so condensate runs back to the drain screw at the low elbow. Inside the "
+             f"stand: {P.DUCT_EXIT[0] - P.DUCT_X_V:.0f} mm of run, 3 elbows."], labels=False,
+            extra=clear)
+    picture("duct_route_right.png", "13 · the exit: right panel C, toward the window", stand, duct, {}, (62.0, 14.0),
+            [f"The 5 in pipe ends flush with the right panel at {P.DUCT_EXIT[2]:.0f} mm above the floor, "
+             f"{P.DUCT_Y_V:.0f} mm from the front. Everything beyond it is the owner part: 5 in rigid galvanized (or "
+             "semi-rigid aluminium), ≤ 2 elbows, ≤ 3 m, backdraft damper, window terminal, rising toward the window."],
+            labels=False, ghost_ctx=False)
+    if cell_step is None or not cell_step.exists():
+        print("no cell.step: duct pictures with the cell skipped")
+        return
+    cm = cell_meshes(cell_step)
+    picture("duct_route_cell.png", "13 · the duct and the cell's wet side", stand, duct, {}, (-58.0, 18.0),
+            [f"The Ø110 stub leaves the cell's left wall at {P.SPIGOT[2]:.0f} mm, elbow 1 turns to the front over the "
+             f"wing and elbow 2 turns down in front of the drawers ({SUMD['c_drawer']:.0f} mm clear). The wet door's "
+             f"lowest edge is {SUMD['door']:.0f} mm above the stub at every angle: full swing, no door stop.",
+             "The aqueous tray sits on the wing in front of the drop; the cabinet drawers pull out behind it."],
+            labels=False, extra=cm, ghost_ctx=False)
+
+
 def clearance_plan(cell_step: Path | None = None):
     """CAD top view of the stand (and the cell, if given) inside the owner's 1400 x 840 floor space, with the side
     allowances, swing areas and dimensions drawn on it (numbers from stand_params.py and calc S12)."""
@@ -439,9 +502,14 @@ def clearance_plan(cell_step: Path | None = None):
     poly([(wall - 290, oy + 564), (wall, oy + 564), (wall, oy + 801), (wall - 290, oy + 801)],
          (125, 60, 152, 70), (125, 60, 152, 255))                                    # cabinet drawers out
     arc_sector(ox, oy + 820, 276, 180, 270, (21, 101, 192, 55), (21, 101, 192, 255))  # wet door 0-90 deg
-    poly([(wall - 220, oy + 730 - 55), (wall, oy + 730 - 55), (wall, oy + 730 + 55), (wall - 220, oy + 730 + 55)],
-         (69, 90, 100, 90), (69, 90, 100, 255))                                      # exhaust spigot + elbow
-    poly([(30, 150), (290, 150), (290, 530), (30, 530)], (230, 81, 0, 60), (230, 81, 0, 255))   # aqueous tray
+    poly([(24, 60), (274, 60), (274, 410), (24, 410)], (230, 81, 0, 60), (230, 81, 0, 255))     # aqueous tray
+    # exhaust duct (owner Q8): over the wing (solid in the render) and under the top (dashed centre line)
+    run = [P2(P.DUCT_X_V, P.DUCT_Y_V), P2(P.W + 110, P.DUCT_Y_V)]
+    n_ = 40
+    for k in range(0, n_, 2):
+        a_ = np.array(run[0]) + (np.array(run[1]) - np.array(run[0])) * k / n_
+        b_ = np.array(run[0]) + (np.array(run[1]) - np.array(run[0])) * (k + 1) / n_
+        d.line([tuple(a_), tuple(b_)], fill=(69, 90, 100, 255), width=6)
     poly([(ox + 996, oy + 680), (P.W, oy + 680), (P.W, oy + 760), (ox + 996, oy + 760)],
          (46, 125, 50, 90), (46, 125, 50, 255))                                      # right entries
     for hx, sgn in ((10, 1), (990, -1)):                                            # front doors
@@ -473,7 +541,8 @@ def clearance_plan(cell_step: Path | None = None):
     dimline((ox + 996, -150), (P.W, -150), f"right {P.RIGHT_ALLOW:.0f}", off=(0, 40))
     dimline((ox + 0.5, -230), (ox + 996, -230), "cell 995.5")
     lab = [((wall - 145, oy + 600), "drawers 290", (125, 60, 152)), ((wall - 200, oy + 845), "wet door", (21, 101, 192)),
-           ((wall - 110, oy + 745), "duct elbow 220", (55, 71, 79)), ((160, 340), "aqueous\ntray", (230, 81, 0)),
+           ((P.DUCT_X_V + 40, P.DUCT_Y_V - 75), "duct", (55, 71, 79)), ((149, 230), "aqueous\ntray", (230, 81, 0)),
+           ((P.W - 40, P.DUCT_Y_V + 60), "to the\nwindow", (55, 71, 79)),
            ((ox + 1080, oy + 720), "mains\nair, data", (46, 125, 50)), ((ox + 500, -420), "front doors 105°",
                                                                            (46, 125, 50)),
            ((ox + 500, oy + 425), "MCore cell", INK)]
@@ -485,11 +554,11 @@ def clearance_plan(cell_step: Path | None = None):
     out = compose(img, "Top view: the stand in the 1400 x 840 floor space",
                   [f"Red dashed: the owner's floor space (wall at the back). The cell's back is flush with it; the cell "
                    f"front sticks out {P.FRONT_OVERHANG:.1f} mm past the stand front (owner accepted).",
-                   f"Left {P.LEFT_ALLOW:.1f} mm: cabinet drawers (290 out), cabinet door, exhaust elbow, aqueous tray. "
-                   f"Right {P.RIGHT_ALLOW:.0f} mm: mains plug, air hose, Ethernet bends.",
-                   "Not inside the space: a riser for the exhaust duct (it would stop the wet door at about 70°, "
-                   "or needs 29 mm behind the wall line) and the cabinet branch hose (crosses the back drawer). "
-                   "See calc S12."], subtitle="numbers in mm, stand frame; feet, casters at any swivel angle, blocks "
+                   f"Left {P.LEFT_ALLOW:.1f} mm: cabinet drawers (290 out), cabinet door, wet door, aqueous tray, "
+                   f"exhaust duct. Right {P.RIGHT_ALLOW:.0f} mm: mains plug, air hose, Ethernet bends.",
+                   "Exhaust (owner Q8): down through the left wing, across under the top (dashed) and out of the "
+                   "right panel toward the window; wet door at full swing (calc S13). Cabinet branch hose: intake "
+                   "MCORE-241."], subtitle="numbers in mm, stand frame; feet, casters at any swivel angle, blocks "
                                               "and ballast all inside")
     out.save(IMG / "clearances.png", optimize=True)
     print("wrote clearances.png", out.size)
@@ -555,8 +624,11 @@ def main(argv=None) -> int:
                 sd["legend"], sd["markers"], subtitle="exploded: orange arrows show where each part goes")
         picture(f"step{n:02d}_done.png", f"{n} · done", sd["ctx"], sd["add"], {}, sd["view"],
                 [f"End of step {n}: grey = parts from earlier steps, colour = parts added now."], labels=True)
+    if a.only and 13 in a.only and 0 not in a.only:      # --only 13 = the duct step pictures alone
+        duct_pictures(a.cell)
     if not a.only or 0 in a.only:          # --only 0 = the overviews, the clearance plan and the caster diagram
         overviews(a.cell)
+        duct_pictures(a.cell)
         clearance_plan(a.cell)
         level_diagram()
     return 0

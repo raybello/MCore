@@ -107,14 +107,18 @@ CASTERS = [(x, y) for y in CASTER_Y for x in LEG_XC]
 FOOT_LIFT = 3.0                          # parked: feet screwed down until the wheels are 3 mm off the floor
 # Ballast (PM round 1, change 1): 2 x 30 kg bags of concrete mix in a closed tote on the shelf, front-left, so every
 # foot keeps >= 20 kg under every design-load corner case (calc S2).
-BALLAST = dict(kg=60.0, x=380.0, y=345.0, size=(400.0, 600.0, 240.0))   # 2 bags flat, one on the other
-BALLAST_BOX = (BALLAST["x"] - 200.0, BALLAST["x"] + 200.0, BALLAST["y"] - 300.0, BALLAST["y"] + 300.0)  # 180..580, 45..645
-# Ballast cleats P (owner round 2: ballast fixed so it cannot slide): 2x4 on edge (38 wide, 89 tall) screwed to the
-# shelf from below around the bags.
-CLEATS = [("front", (BALLAST_BOX[0] - T, BALLAST_BOX[1] + T, BALLAST_BOX[2] - T, BALLAST_BOX[2])),
-          ("back", (BALLAST_BOX[0] - T, BALLAST_BOX[1] + T, BALLAST_BOX[3], BALLAST_BOX[3] + T)),
-          ("left", (BALLAST_BOX[0] - T, BALLAST_BOX[0], BALLAST_BOX[2], BALLAST_BOX[3])),
-          ("right", (BALLAST_BOX[1], BALLAST_BOX[1] + T, BALLAST_BOX[2], BALLAST_BOX[3]))]
+LIP_T = TP                                       # front lip R: a 3/4 in plywood strip on edge (offcut of sheet 3)
+BALLAST = dict(kg=60.0, x=480.0, y=2.0 + LIP_T + 200.0, size=(600.0, 400.0, 240.0))   # 2 bags flat, one on the other
+BALLAST_BOX = (BALLAST["x"] - 300.0, BALLAST["x"] + 300.0, BALLAST["y"] - 200.0, BALLAST["y"] + 200.0)  # 180..780, 20.5..420.5
+# (round 3, owner Q8: the bags turned 90 deg and sit at the very front so the exhaust duct runs behind them at y >= 431.5)
+# Ballast cleats (owner round 2: ballast fixed so it cannot slide), screwed to the shelf from below around the bags:
+# front lip R (plywood strip on edge, 89 tall), side cleats Q (2x4 on edge) and the back cleat P (2x4 laid flat, 38 tall,
+# so the duct passes 32 mm above it). Each entry: name, letter, (x0, x1, y0, y1), height.
+Q_LEN = 350.0                                    # side cleats stop at y 370.5, short of the duct (y >= 431.5)
+CLEATS = [("front", "R", (BALLAST_BOX[0] - T, BALLAST_BOX[1] + T, BALLAST_BOX[2] - LIP_T, BALLAST_BOX[2]), W4),
+          ("back", "P", (BALLAST_BOX[0] - T, BALLAST_BOX[1] + T, BALLAST_BOX[3], BALLAST_BOX[3] + W4), T),
+          ("left", "Q", (BALLAST_BOX[0] - T, BALLAST_BOX[0], BALLAST_BOX[2], BALLAST_BOX[2] + Q_LEN), W4),
+          ("right", "Q", (BALLAST_BOX[1], BALLAST_BOX[1] + T, BALLAST_BOX[2], BALLAST_BOX[2] + Q_LEN), W4)]
 
 # ---------------------------------------------------------------- fasteners (positions in part-local terms)
 BOLT_D = 3 / 8 * IN                      # 3/8-16 carriage bolts and lag screws
@@ -144,8 +148,9 @@ PARTS = [
     ("L", "Lower rail, front and back",            "2x6",  2,   X_IN1 - X_IN0, W6, T),
     ("M", "Sill ply (2 per sill, laid flat)",      "2x6",  4,   Y1 - Y0, W6,      T),
     ("N", "Foot block ply (2 per foot, 4 feet)",   "ply",  8,   W6,      BLOCK_L, TP),
-    ("P", "Ballast cleat, long (2x4 on edge)",     "2x4",  2,   400.0 + 2 * T, W4, T),
-    ("Q", "Ballast cleat, short (2x4 on edge)",    "2x4",  2,   600.0,   W4,      T),
+    ("P", "Ballast cleat, back (2x4 laid flat)",   "2x4",  1,   600.0 + 2 * T, W4, T),
+    ("Q", "Ballast cleat, left and right (2x4 on edge)", "2x4", 2, 350.0, W4, T),
+    ("R", "Ballast lip, front (plywood strip on edge)", "ply", 1, 600.0 + 2 * T, W4, TP),
 ]
 SHELF_NOTCH = (X_LEG_L[1] - X_IN0, Y_LEG_F[1] - Y0)   # 114 x 127 notch at each shelf corner around the legs
 
@@ -169,3 +174,30 @@ if __name__ == "__main__":
     print(f"casters {CASTERS}")
     for p in PARTS:
         print(p)
+
+
+# ---------------------------------------------------------------- exhaust duct through the stand (owner Q8, 2026-12-15)
+# The WET-EXH exhaust leaves the cell's left wall at the Ø110 PP-HT socket (ICD-10 §10.4: y 730, bench z 271.2), turns
+# toward the front above the left wing in 4 in (wet door clearance), drops through a Ø114 cutout in the top, grows to
+# 5 in right under the top (PM decision 2026-12-15, fan margin, calc S13), runs across between the shelf and the top
+# behind the ballast, rising 1 % to the right, and leaves through a Ø140 hole in the right side panel C toward the
+# window. Rigid galvanized round duct, joints foil-taped (UL 181) and screwed; metal bonded to PE (ICD-07: no PVC/ABS).
+DUCT_D4 = 4.0 * IN                      # 101.6 mm: spigot stub, elbows 1-2 and the drop through the top
+DUCT_D5 = 5.0 * IN                      # 127.0 mm: below the top to the exit and on to the window (owner part)
+HOLE_TOP = 4.5 * IN                     # 114.3 mm cutout in top layers A + B (6.4 mm clearance on the 4 in duct)
+HOLE_C = 5.5 * IN                       # 139.7 mm hole in the right side panel C (6.4 mm clearance on the 5 in duct)
+ELBOW_RD = 1.0                          # adjustable gored elbows: centreline radius ~1 D (ASSUMPTION, measured at build)
+SPIGOT = (OX + 4.0, OY + 730.0, H_TOP + 271.2)     # cell outlet socket face (stand frame): (298, 724, 1033.2)
+STUB_L = 60.0                           # DN110 PP-HT stub (WET-EXH EXH-PIPE offcut) in the socket; elbow 1's plain 4 in
+                                        # end goes 30 mm inside it (ID 103.6 on OD 101.6), foil-taped and screwed
+DUCT_X_V = 135.0                        # drop axis x: J ends at 56.5 (15 mm to the 5 in duct), cell wall at 294.5
+DUCT_Y_V = 495.0                        # drop axis y: pulled-out drawers start at y 558 (12 mm to the 4 in duct),
+                                        # ballast bags end at y 420.5 (11 mm to the 5 in run)
+DUCT_Z_INC = Z_TOP0 - 5.0            # 4 -> 5 in increaser hangs just under the top (720 .. 620)
+INC_L = 100.0                           # increaser length (ASSUMPTION, measured at build)
+DUCT_Z_RUN0 = 470.0                     # run axis at the low elbow: 32 mm over the flat back cleat (374.5)
+DUCT_SLOPE = 0.01                       # run rises 1 % toward the right exit: condensate drains back to the low elbow
+DUCT_EXIT = (W, DUCT_Y_V, DUCT_Z_RUN0 + DUCT_SLOPE * (W - DUCT_X_V))   # (1400, 490, 482.65), through panel C
+DRAIN_X = DUCT_X_V + DUCT_D5 + 20.0     # drain screw at the bottom of the run, just past the low elbow
+DUCT_PTS = [SPIGOT, (DUCT_X_V, SPIGOT[1], SPIGOT[2]), (DUCT_X_V, DUCT_Y_V, SPIGOT[2]),
+            (DUCT_X_V, DUCT_Y_V, DUCT_Z_RUN0), DUCT_EXIT]

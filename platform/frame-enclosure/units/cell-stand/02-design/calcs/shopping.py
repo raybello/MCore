@@ -71,10 +71,10 @@ LINES = [
      "https://www.homedepot.ca/en/home/categories/decor/paint/adhesives-and-sealants/glues-and-epoxy.html",
      "fix the M16 nuts in the blocks", ""),
     ("S26", "SAKRETE concrete mix 30 kg bag (ballast, never opened)", "Home Depot", "1000109060", 6.98, 2, "LISTING",
-     HD.format("1000109060"), "60 kg ballast on the shelf, front-left, inside cleats P/Q (calc S2)", "South Keys 268"),
+     HD.format("1000109060"), "60 kg ballast on the shelf, front-left, inside lip R and cleats P/Q (calc S2)", "South Keys 268"),
     ("S27", "Heavy-duty contractor garbage bags (wrap the 2 ballast bags so no dust escapes)", "Home Depot", "-", 10.00,
      1, "ESTIMATE", "https://www.homedepot.ca/en/home/categories/cleaning.html",
-     "ballast wrap (the cleats P/Q hold the bags in place)", ""),
+     "ballast wrap (lip R and cleats P/Q hold the bags in place)", ""),
     ("S19", "1 in spade or Forstner bit (counterbores)", "Home Depot", "-", 8.00, 1, "ESTIMATE",
      "https://www.homedepot.ca/en/home/categories/tools/power-tool-accessories/drill-bits-and-accessories.html",
      "18 counterbores", "skip if owned"),
@@ -85,6 +85,50 @@ LINES = [
      "https://www.homedepot.ca/en/home/categories/decor/paint/painting-supplies.html", "screw holes in B", ""),
     ("S22", "Sandpaper 120 and 180 grit, foam brush or roller, mineral spirits", "Home Depot", "-", 25.00, 1, "ESTIMATE",
      "https://www.homedepot.ca/en/home/categories/decor/paint.html", "finishing", "skip what you have"),
+    # ---- exhaust duct inside the stand (owner Q8, PM decision 2026-12-15; calc S13)
+    ("S28", "Imperial 4 in x 30 in galvanized round pipe, 26 ga", "Home Depot", "1000402735", 17.52, 1, "LISTING",
+     HD.format("1000402735"), "4 in top run and drop through the top (≈ 0.25 m used)", "South Keys 15, Nepean 21"),
+    ("S29", "Imperial 4 in 90° adjustable elbow, 26 ga", "Home Depot", "1000402740", 6.51, 2, "LISTING",
+     HD.format("1000402740"), "elbows 1 and 2 (left wing)", "South Keys 66"),
+    ("S30", "Imperial 5 in to 4 in galvanized increaser/reducer, no crimp, 30 ga", "Home Depot", "1000107400", 21.44, 1,
+     "LISTING", HD.format("1000107400"), "4 -> 5 in increaser under the top", "South Keys 17, Nepean 29"),
+    ("S31", "Imperial 5 in 90° adjustable elbow, 26 ga", "Home Depot", "1000402742", 10.98, 1, "LISTING",
+     HD.format("1000402742"), "low elbow 3 (drain point)", "South Keys 35"),
+    ("S32", "Imperial 5 in x 60 in galvanized round pipe, 30 ga", "Home Depot", "1000107376", 16.96, 1, "LISTING",
+     HD.format("1000107376"), "5 in run to panel C (1.14 m used)", "South Keys 37"),
+    ("S33", "Nashua 322 multi-purpose HVAC foil tape, 1.89 in x 30 ft", "Home Depot", "1000179072", 5.48, 2, "LISTING",
+     HD.format("1000179072"), "seal every duct joint and the drain screw (not UL 181 listed: the UL 181 Nashua 324A "
+     "1001205777 is out of stock in Ottawa; joints are under suction)", "South Keys 11"),
+    ("S34", "Paulin #8 x 1/2 in Drill-X hex washer self-drilling screws, zinc, 16 pcs", "Home Depot", "1000116648", 4.48,
+     1, "LISTING", HD.format("1000116648"), "3 per duct joint (≈ 12) + drain screw", "South Keys 9"),
+    ("S35", "Dahl All Round galvanized strapping, 24 ga, 3/4 in x 25 ft", "Home Depot", "1000115952", 11.21, 1, "LISTING",
+     HD.format("1000115952"), "2 duct hangers from the top underside + 1 at the increaser", "South Keys 26"),
+    ("S36", "Southwire 10 AWG stranded T90 wire, green, cut by the metre", "Home Depot", "1000157439", 2.28, 3, "LISTING",
+     HD.format("1000157439"), "bond the galvanized duct to the cell PE (ICD-07)", "South Keys 293 m"),
+    ("S37", "Gardner Bender ring terminals 12-10 AWG, #8-10 stud, 15 pcs", "Home Depot", "1000844127", 7.61, 1,
+     "LISTING", HD.format("1000844127"), "bonding wire ends (duct screw, cell PE stud)", "South Keys 6"),
+]
+
+# Owner part: the site run from the stand's right panel to the window (PM decision 2026-12-15). Not in the stand cost:
+# a site item, listed so the owner can buy it in the same trip. Fan: WET-EXH EXH-FAN (Cloudline PRO S4, 4 in).
+SITE = [
+    ("W1", "Imperial 5 in x 60 in galvanized round pipe, 30 ga", "Home Depot", "1000107376", 16.96, 2, "LISTING",
+     HD.format("1000107376"), "≤ 3 m of rigid 5 in from panel C to the window", "South Keys 37"),
+    ("W1a", "alternative to W1: Everbilt 5 in x 8 ft aluminium semi-rigid duct", "Home Depot", "1001803918", 19.98, 1,
+     "LISTING", HD.format("1001803918"), "only if a rigid run does not fit; stretch it straight, no sags", "South Keys 17"),
+    ("W2", "Imperial 5 in 90° adjustable elbow, 30 ga", "Home Depot", "1000107354", 7.82, 2, "LISTING",
+     HD.format("1000107354"), "≤ 2 elbows (up to the window, out through it)", "South Keys 53"),
+    ("W3", "Vortex Powerfan 5 in backdraft damper, galvanized, in-line", "Home Depot (online)", "1001690360", 37.00, 1,
+     "LISTING", HD.format("1001690360"), "backdraft damper, flap hinge on top, arrow toward the window",
+     "online only; not in Ottawa stores 2026-12-15"),
+    ("W4", "Everbilt 5 in premium wall exhaust hood with screen and damper, painted galvanized", "Home Depot",
+     "1001801625", 42.42, 1, "LISTING", HD.format("1001801625"),
+     "window terminal, mounted through a window insert panel (plywood offcut of sheet 3, cut to the sash opening, "
+     "sealed with foam tape)", "South Keys 10"),
+    ("W5", "Imperial 5 in to 4 in reducer/increaser, 30 ga", "Home Depot", "1000107400", 21.44, 2, "LISTING",
+     HD.format("1000107400"), "into and out of the 4 in WET-EXH fan (skip with a 5 in fan)", "South Keys 17"),
+    ("W6", "Nashua 322 foil tape and #8 self-drilling screws", "Home Depot", "1000179072", 5.48, 1, "LISTING",
+     HD.format("1000179072"), "seal and screw every joint (3 screws per joint)", "South Keys 11"),
 ]
 
 
@@ -92,7 +136,8 @@ GROUPS = {"plywood": ("S01",), "lumber": ("S02", "S03"),
           "steel levelling feet + nuts + epoxy": ("S23", "S24", "S25"), "casters": ("S17",),
           "bolts, lags, screws, angles": ("S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S12", "S13", "S14"),
           "finish (glue, polyurethane, filler, sandpaper)": ("S15", "S16", "S21", "S22"),
-          "drill bits": ("S18", "S19", "S20"), "ballast + wrap": ("S26", "S27")}
+          "drill bits": ("S18", "S19", "S20"), "ballast + wrap": ("S26", "S27"),
+          "exhaust duct (stand part)": tuple(f"S{i}" for i in range(28, 38))}
 
 
 def groups():
@@ -124,11 +169,29 @@ def main():
                                                           sorted(groups().items(), key=lambda kv: -kv[1])) + ".",
            "* One trip to Home Depot South Keys covers S01-S16 and S19-S22; S17 is ordered online from vevor.ca "
            "(order first: it is the longest lead, typically 3-7 days); S18 online or at Lee Valley.",
+           "* **Exhaust duct (owner Q8):** S28-S37 are the stand part (4 in over the wing, 5 in from under the top to the "
+           "right panel C; calc S13). The site run from the panel to the window is the **owner part** below.",
            "* In-store cutting: ask for the panel-saw cuts marked S on the sheet diagrams (`img/cut_sheet_1..4.png`) so "
            "the plywood fits in a car; ask for clean cuts, ±3 mm is fine, all final cuts are made at home.",
            "* Alternatives (same stores): RONA / Lowe's and Home Hardware stock the same SPF and 3/4 in spruce plywood; "
            "Canadian Tire and Princess Auto carry carriage bolts and lags. Plain locking casters (e.g. Everbilt 4 in "
            "1001030488, 136 kg) are NOT a substitute (calc S10).", ""]
+    site_tot = sum(l[4] * l[5] for l in SITE if l[0] != "W1a")
+    md += ["## Owner part: site exhaust run, stand panel C to the window (not in the stand cost)", "",
+           "PM decision 2026-12-15 (calc S13): **5 in rigid galvanized** (or semi-rigid aluminium, W1a), sealed joints, "
+           "**at most 2 elbows and 3 m**, a **backdraft damper** and a **window terminal**; it rises toward the window "
+           "so condensate runs back to the drain screw in the stand. The WET-EXH fan sits in this run (4 in, with W5). "
+           "Worst case (dirty filter, full speed, 2 elbows, 3 m, damper, terminal) the fan leaves 25.8 Pa more suction "
+           "than WET-EXH needs at 148 m³/h. The WET-EXH airflow switch stops chemistry if the flow is low, so a poor run "
+           "fails safe, but the run must meet this spec.", "",
+           "| Ref | Item | Store | SKU | Unit CAD | Qty | Ext CAD | Basis | For | Stock 2026-12-15 |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for ref, item, store, sku, u, q, basis, link, use, stock in SITE:
+        md.append(f"| {ref} | [{item}]({link}) | {store} | {sku} | {u:.2f} | {q} | {u * q:.2f} | {basis} | {use} | "
+                  f"{stock} |")
+    md += ["", f"* Owner part total (W1-W6, rigid) **{site_tot:.2f} CAD** before tax, {site_tot * 1.13:.2f} with HST. "
+               "No window insert for a 4-5 in duct is sold at Home Depot Canada; the insert panel is cut from an offcut.",
+           ""]
     (D / "shopping_list.md").write_text("\n".join(md))
     cols = ["part_id", "name", "qty", "fab_route", "material", "size_x_mm", "size_y_mm", "size_z_mm", "supplier",
             "part_number", "unit_cost_usd", "lead_time_days", "notes"]

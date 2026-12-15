@@ -10,13 +10,16 @@ CAD: `cad/stand_cad.py` (all numbers in `cad/stand_params.py`) → `cad/export/F
 
 ![The stand](img/stand_iso.png)
 
-**Cost: bought parts 953.81 CAD before tax, 1077.81 CAD with 13 % HST (664 USD).** What drives it: plywood 26 %,
-bolts / lags / screws / angles 21 %, steel levelling feet 17 %, finish 14 %, casters 8 %, lumber 7 % (`shopping_list.md`).
-The stand is site equipment (the bench of `gtm/docs/site-requirements.md` §1): BOM $664 vs allocation $0 for the
+**Cost: bought parts 1074.83 CAD before tax, 1214.56 CAD with 13 % HST (748 USD).** What drives it: plywood 23 %,
+bolts / lags / screws / angles 19 %, steel levelling feet 15 %, finish 13 %, exhaust duct (stand part) 11 %, casters 7 %,
+lumber 6 % (`shopping_list.md`). The owner part of the exhaust run (stand to window, 5 in) is listed separately:
+177.34 CAD before tax, not in the stand cost.
+The stand is site equipment (the bench of `gtm/docs/site-requirements.md` §1): BOM $748 vs allocation $0 for the
 shipped cell (cost-allocations.md, FRM-STD row); it is costed in "Program equipment" with the note "buyer supplies
 (site equipment)". Price basis of the big lines: 4 sheets of plywood 61.48 CAD and 7 + 4 SPF boards (Home Depot South
 Keys, LISTING 2026-12-15), VEVOR casters 71.99 CAD (vevor.ca LISTING), 4 Ganter GN 343.2-60-M16 steel feet 35 CAD each
-(ESTIMATE, Elesa Canada, bought through MCORE-237), 2 x polyurethane 36.62 CAD, 20 carriage bolts 2.34 CAD.
+(ESTIMATE, Elesa Canada, bought through MCORE-237), 2 x polyurethane 36.62 CAD, 20 carriage bolts 2.34 CAD, 4 to 5 in
+galvanized increaser 21.44 CAD and 5 in pipe 16.96 CAD (Home Depot South Keys, LISTING 2026-12-15).
 
 **Design review round 1 (Project Manager, PR #76):** the parked stand stands on 4 steel levelling feet at the sill ends
 (no rubber in the load path; casters only roll), with ballast on the shelf so every foot keeps ≥ 20 kg under every
@@ -24,8 +27,24 @@ design-load corner case; lowest mode on sourced stiffnesses ≥ 22.5 Hz; door cl
 
 **Round 2 (owner direction 2026-12-15): the stand fits the owner's floor space 1400 x 840**, with a hard wall at the
 back. The cell's back face is flush with the stand back, the cell front overhangs the stand front by **5.5 mm**
-(owner accepted). Left / right allowances **294.5 / 110 mm**. Smallest foot reaction 30.1 kg, lowest mode 23.6 Hz,
-tipping factor 2.90 (push to the back governs). Decisions recorded in `03-review/review.md`.
+(owner accepted). Left / right allowances **294.5 / 110 mm**. Decisions recorded in `03-review/review.md`.
+
+**Round 3 (owner Q8, 2026-12-15): the WET exhaust goes down, then out to the right toward the window; the wet door
+keeps its full swing, no door stop.** The duct runs through the stand (calc S13): Ø110 PP-HT stub out of the cell's
+socket, 4 in galvanized over the left wing (elbow 1 to the front, elbow 2 down), through a Ø114 cutout in the top at
+(135, 495), a 4 -> 5 in increaser under the top (PM decision: 5 in for the fan margin), the 5 in low elbow with a drain
+screw, and a 5 in run between the shelf and the top behind the ballast, rising 1 % to a Ø140 hole in the right side
+panel C at (y 495, z 483). From there the **owner part** continues in 5 in to the window (≤ 2 elbows, ≤ 3 m, backdraft
+damper, window terminal). Worst case (dirty filter, full speed, 2 elbows, 3 m) the fan leaves **25.8 Pa more suction
+than WET-EXH needs** at 148 m³/h (≥ 15 Pa asked). The ballast bags turned 90° and moved to the front (front lip R, back
+cleat P laid flat under the duct). Stand numbers now: smallest foot reaction **33.5 kg**, lowest mode **23.4 Hz**,
+tipping factor **3.12** (build-up 2.01), stand **103.5 kg** (incl. 3.8 kg of duct).
+
+![Exhaust duct cutouts and route](img/duct_cutouts.png)
+
+![The duct inside the stand](img/step13_done.png)
+
+![The duct at the cell's wet side](img/duct_route_cell.png)
 
 ![Top view: the stand in the 1400 x 840 floor space](img/clearances.png)
 
@@ -39,14 +58,14 @@ tipping factor 2.90 (push to the back governs). Decisions recorded in `03-review
 | Plain locking casters | cheap (Everbilt 4 in 19.98 / 14.98 CAD) | rock on swivel and tread; 136 kg each < the 429 kg pad need | rejected (calc S10) |
 | Locking casters + separate 3/8-16 levelling feet beside them | pads take the load | the foot must reach below a 127 mm caster: a 3/8 stud cantilevered ~100 mm is ≈ 115 N/mm sideways, 11 x softer than an integrated pad → stand sway mode far below 18 Hz | rejected (calc S10) |
 | Integrated levelling casters as the parked support (round 0) | one part per corner, 500 kg on the pad | the pad rubber is unpublished and was the softest spring (19.0 Hz on an assumed pad); pads at the leg centres left −6.5 kg under a corner load | **rejected at review round 1** |
-| **Steel levelling feet GN 343.2-60-M16-80-OS at the sill ends + casters for rolling** | steel to floor: every spring has a published modulus (23.6 Hz); 7 kN per foot; feet 1280 x 746.5 mm apart | 4 more parts, a 2-ply foot block each; the M16 stud is short (14.5 mm free) because it hangs from a block | **chosen** (casters: VEVOR GD-80F set, pads kept up) |
+| **Steel levelling feet GN 343.2-60-M16-80-OS at the sill ends + casters for rolling** | steel to floor: every spring has a published modulus (23.4 Hz); 7 kN per foot; feet 1280 x 746.5 mm apart | 4 more parts, a 2-ply foot block each; the M16 stud is short (14.5 mm free) because it hangs from a block | **chosen** (casters: VEVOR GD-80F set, pads kept up) |
 | Feet only at the top corners, no ballast | widest stance | still only 17.2 kg on the unloaded foot (calc S2): the cell's centre of mass is right and back of centre | rejected; **60 kg ballast** (2 concrete-mix bags in a tote, front-left of the shelf) gives 25.5 kg |
 | Diagonal braces | light | a third more joints; braces in the knee space | rejected; glued 3/4 in plywood shear walls on back and sides |
 | Height 30 in (762 mm) | owner target; deck 948 mm, enclosure top 1862 mm (≤ 1.86 m) | — | **chosen** (R02) |
 
 Height check: 762 mm puts the deck at 948 mm, a good standing working height for loading the cassette and the feeders
 through the front doors, and the enclosure top at ≤ 1862 mm, below a 2.0–2.4 m ceiling with room for the FFU intake.
-A lower top (e.g. 700 mm) would also lower the tipping lever; 762 already meets R09 with factor 2.90, so the owner's
+A lower top (e.g. 700 mm) would also lower the tipping lever; 762 already meets R09 with factor 3.12, so the owner's
 height is kept.
 
 ## Chosen design
@@ -75,8 +94,13 @@ height is kept.
   centred 152.5 mm in from each sill end (x 94.5 / 1305.5, y 152.5 / 669); the 77.5 mm swivel circle stays inside the
   plan and clear of the foot blocks; 4 x 5/16 x 2-1/2 in lags each. Their rubber pads stay up.
 * **Ballast:** 60 kg (2 x 30 kg bags of concrete mix, never opened, wrapped) flat on the shelf, one on the other, in
-  x 180-580, y 45-645, held by 4 cleats P (front, back) and Q (left, right) of 2x4 on edge, screwed from under the
-  shelf, so it cannot slide. Minimum at this spot 36 kg (calc S2); bags come in 30 kg.
+  x 180-780, y 20.5-420.5 (turned 90° and moved to the front in round 3 so the exhaust duct runs behind it), held by a
+  front lip R (plywood strip on edge), side cleats Q (2x4 on edge) and a back cleat P (2x4 laid flat, the duct passes
+  32 mm above it), all screwed from under the shelf, so it cannot slide. Minimum at this spot 31 kg (calc S2); bags
+  come in 30 kg.
+* **Exhaust duct (owner Q8, calc S13):** 4 in galvanized over the wing and through a Ø114 cutout in the top; 5 in from
+  an increaser under the top, low elbow with a drain screw, run rising 1 % to the Ø140 hole in the right panel C; 2 strap
+  hangers from the top; joints screwed and foil-taped; bonded to the cell PE (ICD-07: metal bonded to PE, no PVC).
 * **Lower rails (L)** front and back, on the sills, bolted to the legs; **shelf E** (3/4 ply, notched around the legs)
   rests on the rails.
 * **Shear walls:** side panels C and back panel D, 3/4 in plywood, glued and screwed to the side aprons and sills,
@@ -92,11 +116,11 @@ CAD via `tools/render.py` as a library, drawings from the same parameters).
 Top 1400 x 840 = the owner's floor space; every stand item inside it (calc S12 table: top, caster swivel circles
 17-1383 / 75-746.5, steel feet 30-1370 / 7.5-814, foot blocks, ballast and cleats). Cell back flush with the back wall
 line, front overhang 5.5 mm (owner decision 2026-12-15). Side split 294.5 / 110 mm (calc S12: left drawers 290,
-cabinet door 237, exhaust elbow 220, aqueous tray 280; right C20 plug 100, air 55, RJ45 75). **Not inside the space:**
-the exhaust riser (rising inside the 840 line stops the wet door at ≈ 70°, so a door stop at ≈ 65° or a duct route down
-through the wing; behind the hinge it needs 29 mm past the wall) and the cabinet branch hose, which leaves inside the
-cabinet-door opening (intake MCORE-239). Materials and stores: `shopping_list.md`. **Met (I)** for the stand; the two
-duct items are open for the owner / WET-EXH.
+cabinet door 237, exhaust stub and elbow 1, aqueous tray 250 x 350 at x 24-274, y 60-410; right C20 plug 100, air 55,
+RJ45 75). The exhaust duct is inside the plan (x 71.5-1400, y 431.5-775; calc S12, S13): down through the left wing,
+out of the right panel (owner Q8). **Not inside the space:** the cabinet branch hose, which leaves inside the
+cabinet-door opening (intake MCORE-241). Materials and stores: `shopping_list.md`. **Met (I)** for the stand; the
+cabinet branch hose is routed to WET-EXH / FRM-ENC.
 
 ### FRM-STD-R02 · Height
 Caster 102 (Tente catalogue, GD-80-F) + sill 76 + leg 547 + top 37 = **762 mm** on the wheels; parked on the steel
@@ -120,29 +144,32 @@ Beams under the cell feet **0.157 mm** max (≤ 1 mm); design load 0.45 mm vs L/
 Parked on 4 steel feet (no rubber): per foot M16 stud bending (ISO 724 minor diameter, 27.5 mm free length incl. 3 mm
 lift and 10 mm adjustment reserve) in series with stud bearing in the plywood block (EN 1995-1-1 Table 7.1 K_ser),
 4 feet 21 393 N/mm; in series with the glued back wall D (9 839 N/mm, APA lowest-class Gv·tv) or the two side walls
-(11 546 N/mm). Moving mass 290 kg (cell 170 + 60 % of the stand + 60 kg ballast). Lowest mode **23.6 Hz** (X and Y
-coupled sway-rocking), vertical 30 Hz: ≥ 18 Hz with factor **1.31**, above the PM's 22.5 Hz. Sensitivity: anchorage
+(5 773 + 5 520 N/mm: the right wall with the Ø140 duct hole counted as net length over the hole's diameter, 95.6 %).
+Moving mass 292 kg (cell 170 + 60 % of the stand + 60 kg ballast). Lowest mode **23.4 Hz** (Y coupled sway-rocking),
+vertical 30 Hz: ≥ 18 Hz with factor **1.30**, above the PM's 22.5 Hz. Sensitivity: anchorage
 half as stiff → 21.4 Hz. Floor: **concrete slab**; on a wood joist floor re-check by tap test. ARM-INT §G tip-to-wafer
-38.2 → ≤ 43.3 nm (≤ 50). The tap test stays as the 05-verification check. **Met (A); T at verification.**
+38.2 → ≤ 43.4 nm (≤ 50). The tap test stays as the 05-verification check. **Met (A); T at verification.**
 
 ### FRM-STD-R07 · Racking and joints (calc S7, S11)
-Back wall D 9642 N/mm, side walls C 6227 N/mm each (glued); top drift under 200 N ≤ 0.02 mm. Every joint's load mode
+Back wall D 9839 N/mm, side walls C 5773 N/mm each, the right one 5520 N/mm with the Ø140 duct hole (in a rail-free
+bay, 235 mm over the sill, 32 mm under the side apron J; net-section shear factor 61); top drift under 200 N ≤ 0.02 mm. Every joint's load mode
 is in calc S11: gravity by bearing or bolts in shear, lateral by glue + screws or bolts in shear; screws are only in
 withdrawal when the empty stand is lifted (caster self-weight). **Met (I).**
 
 ### FRM-STD-R08 · Feet, casters and levelling (calc S2, S10)
-Parked on the steel feet: worst foot **210.1 kg → need 420 kg**; GN 343.2-60-M16 type OS 7 kN = 714 kg (Ganter
-table): factor **3.4**. Smallest foot reaction over the four LC2 corner cases **30.1 kg ≥ 20 kg** with the 60 kg ballast
-(without it 5.0 kg; feet under the very corners of the top without ballast 17.2 kg; minimum ballast at this spot 36 kg).
-Rolling on the casters (cell + stand + ballast) 90.9 kg → need 182 kg vs 275 kg (Footmaster catalogue): factor 3.0.
+Parked on the steel feet: worst foot **208.2 kg → need 416 kg**; GN 343.2-60-M16 type OS 7 kN = 714 kg (Ganter
+table): factor **3.4**. Smallest foot reaction over the four LC2 corner cases **33.5 kg ≥ 20 kg** with the 60 kg ballast
+at its round-3 spot (480, 220.5) (without it 5.7 kg; feet under the very corners of the top without ballast 17.9 kg;
+minimum ballast at this spot 31 kg). Rolling on the casters (cell + stand + ballast) 87.0 kg → need 174 kg vs 275 kg
+(Footmaster catalogue): factor 3.2.
 **Met (I, A).**
 
 ### FRM-STD-R09 · Stability (calc S9)
 Cell centre of mass 337 mm above the bench (roll-up lines at their envelope centres), 388 mm used (+15 %). Complete
-cell (lightest, 154.1 kg) + stand + ballast, 200 N at 1862 mm, pivot on the feet: worst factor **2.90** (push to the
-back: the narrow 746.5 mm foot spacing governs), tip angle **24.2°** (≥ 10° IEC 61010-1 7.3). Build-up state (frame +
-enclosure only): **2.13**; the PM's rule stays as a boxed warning in the guide (step 12). Rolling on a flat floor with
-the wheels swivelled in: factor 1.57. **Thresholds with the cell installed: none** (a 10 mm step tips the stand at 777 N
+cell (lightest, 154.1 kg) + stand + ballast, 200 N at 1862 mm, pivot on the feet: worst factor **3.12** (push to the
+back: the narrow 746.5 mm foot spacing governs), tip angle **25.6°** (≥ 10° IEC 61010-1 7.3). Build-up state (frame +
+enclosure only): **2.01**; the PM's rule stays as a boxed warning in the guide (step 12). Rolling on a flat floor with
+the wheels swivelled in: factor 1.77. **Thresholds with the cell installed: none** (a 10 mm step tips the stand at 777 N
 before the wheel climbs at 1652 N; the factor-2 limit is 0.5 mm) → flat floors only, slope ≤ 2°, push low, two
 people; thresholds only with the cell removed and the ballast out, over a 1:8 ramp, pushing at the lower rail (tip
 833 N vs 527 N climb). **Met (A).**
@@ -154,8 +181,12 @@ people; thresholds only with the cell removed and the ballast out, over a 1:8 ra
 point is bench z 201.2 (FRM-ENC `cad/export/FRM-ENC.step`), the stand top is bench z 0: **201 mm** at every angle, and
 the cell front overhangs the stand by 5.5 mm, so the doors swing entirely beyond the stand. Wet door: lowest point
 bench z 341.2 over the wing; its swing is inside the left allowance. Cabinet drawers (290 out), cabinet door (237),
-exhaust elbow (220), aqueous tray (260 x 380, y 150-530): all within the 294.5 mm left allowance; right entries within
-110 mm (calc S12). Open items (exhaust riser vs wet door, cabinet branch hose): R01. **Met (I)** for the stand.
+exhaust stub and elbow 1, aqueous tray (250 x 350, x 24-274, y 60-410, in front of the duct drop): all within the
+294.5 mm left allowance; right entries within 110 mm (calc S12). **Exhaust duct (owner Q8, calc S13):** wet door
+lowest edge 15 mm over the PP-HT stub at every angle (full swing, no door stop), pulled-out drawers 12 mm from the
+4 in drop, ballast 11 mm from the 5 in run, back cleat 32 mm under it, side aprons J 15 / 39 mm, top cutout 6.4 mm
+radial clearance; all checked by solid intersection in the CAD. Open item (cabinet branch hose): R01. **Met (I)** for
+the stand.
 
 ### FRM-STD-R11 · Spills
 Top flat, no lip, groove or hole under the cell (the only recesses are the 4 foot pockets, filled by the feet);
@@ -169,11 +200,11 @@ space and allowances, levelling on the steel feet (step 11), cell placement with
 warning (step 12), safety, checks. **Met (I).**
 
 ### FRM-STD-R13 · Mass
-Wood 86.8 kg + hardware, casters and steel feet 13.6 kg = **100.4 kg ≤ 110 kg** (calc S1b); the 60 kg ballast is
+Wood 86.1 kg + hardware, casters, steel feet and the exhaust duct 17.4 kg = **103.5 kg ≤ 110 kg** (calc S1b); the 60 kg ballast is
 separate and comes out before a move. **Met (A).**
 
 ### FRM-STD-R14 · Cost
-953.81 CAD + HST = 1077.81 CAD (`shopping_list.md`); costed in `00-program/bom/cost-allocations.md` as program
+1074.83 CAD + HST = 1214.56 CAD (`shopping_list.md`; 121 CAD of it is the exhaust duct inside the stand); costed in `00-program/bom/cost-allocations.md` as program
 equipment, buyer-supplied site equipment, $0 in the shipped-cell allocation. **Met (A).**
 
 ## Interfaces (ICD references)
@@ -183,7 +214,8 @@ equipment, buyer-supplied site equipment, $0 in the shipped-cell allocation. **M
 | Cell feet | X 250 / 750, Y 20 / 830, M6 levelling feet, ±10 mm; Ganter GN 343.2-25 Ø25 being bought (Elesa LS.A-40 Ø40 in the design text) | FRM-BAS `02-design/cad/layout.py` LEG_XY, design.md; `00-program/bom/frame-enclosure-canada.md` C13 |
 | Cell mass, centre of mass | 154.1–162.0 kg, SYS-024 170 kg; C9 centroid (524, 483) | `00-program/requirements/calcs/mass_rollup.md`, FRM-BAS calcs C9 |
 | Enclosure | height ≤ 1100 above the bench, doors 105°, skirt 3 mm above the bench | FRM-ENC design §2, ICD-10 §10.1/10.6 |
-| Wet side | cabinet door y 564–801 z 2–121, Ø110 at (y 730, z 271), aqueous tray outside the cell | ICD-10 §10.4, WET-EXH design §6, R17 |
+| Wet side | cabinet door y 564–801 z 2–121, Ø110 at (y 730, z 271), aqueous tray outside the cell (WET-EXH bom EXH-AQ-TRAY 350 x 250 x 80) | ICD-10 §10.4, WET-EXH design §6, R17 |
+| Exhaust duct | 148 m³/h design flow, ≥ 95 Pa suction needed at the cell flange (dirty filter), fan curve, K values; site duct PP / PE / metal bonded to PE, no PVC; WET-EXH specifies 4 in, the stand uses 5 in from under the top (intake [MCORE-242](https://plane.raybello.com/voltpak/browse/MCORE-242/)) | WET-EXH `calcs/exh_calcs.py` (imported by calc S13), ICD-07 |
 | Right side | mains / air / data entries y 680–760 | ICD-07, FRM-ENC skirt openings |
 | Arm motion | ≤ 2 m/s², ramps ≥ 100 ms, base reaction 8.1 N | ARM-INT design R03, §G |
 
@@ -206,18 +238,19 @@ operations with a Forstner bit.
 ## Risks and open questions
 
 Design review round 1 (Project Manager): Q1, Q2, Q4, Q5 accepted; Q3 replaced by steel feet. Round 2 (owner
-direction 2026-12-15): 1400 x 840 floor space, back flush, 5.5 mm front overhang accepted; Q6 closed.
+direction 2026-12-15): 1400 x 840 floor space, back flush, 5.5 mm front overhang accepted; Q6 closed. Round 3 (owner,
+2026-12-15): Q8 decided, exhaust down and out to the right, wet door at full swing.
 
 | # | Question | Answer |
 |---|---|---|
 | Q1 | Unit or site folder? | **Unit FRM-STD** (PM accepted) |
-| Q2 | Build-up tipping | **Accepted** with the rule (boxed warning, step 12); factor now 2.13 |
-| Q3 | R06 margin on an assumed pad | **Not accepted** → steel feet: 23.6 Hz on sourced stiffnesses |
+| Q2 | Build-up tipping | **Accepted** with the rule (boxed warning, step 12); factor now 2.01 |
+| Q3 | R06 margin on an assumed pad | **Not accepted** → steel feet: 23.4 Hz on sourced stiffnesses |
 | Q4 | `site:` placements section | **Later, via PGM-REQ** (PM accepted) |
 | Q5 | Keep the shelf | **Keep** (PM accepted); it also carries the ballast |
 | Q6 | Add the steel feet (4 x ≈ 35 CAD, ESTIMATE) to the kit-1 feet order MCORE-194? | **Closed (owner, 2026-12-15): no**; they are bought through MCORE-237 after the PM signs 03-review |
 | Q7 | Cell 5.5 mm deeper than the 840 space: back flush (wall) or front flush? | **Closed (owner, 2026-12-15): back flush, front overhang 5.5 mm accepted** |
-| Q8 | New: the exhaust duct has no riser position inside the space that keeps the wet door's full swing (≈ 70° max at the best spot). Door stop at ≈ 65°, duct down through the left wing and out under the stand, or riser 29 mm past the wall line? | Recommended: door stop at 65° (no change to the stand). **Open: PM asked the owner where the exhaust goes in the room; 03-review is held until the answer** |
+| Q8 | The exhaust duct has no riser position inside the space that keeps the wet door's full swing | **Decided (owner, 2026-12-15): down, then out to the right toward the window; wet door at full swing, no door stop.** PM (2026-12-15): 5 in from an increaser, no reduction at the stand exit; owner part 5 in, ≤ 2 elbows, ≤ 3 m, backdraft damper, window terminal; ≥ 15 Pa over the WET-EXH need → 25.8 Pa (calc S13). WET-EXH intake [MCORE-242](https://plane.raybello.com/voltpak/browse/MCORE-242/) for 5 in vs the 4 in it specifies (no change in the cell) |
 | Q9 | The Ø52 cabinet branch leaves the skirt inside the cabinet-door opening, so its hose crosses the back drawer path | **Routed (PM, 2026-12-15):** a WET-EXH / FRM-ENC issue inside the cell, not a stand issue; intake [MCORE-241](https://plane.raybello.com/voltpak/browse/MCORE-241/) |
 
 Risk: the cell's own feet (FRM-BAS levelling feet, rubber pads) are a second spring in series with this stand; its sway

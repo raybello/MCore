@@ -24,8 +24,9 @@ COL = {  # render colours (materials.yaml carries the same per part letter)
     "A": (0.86, 0.74, 0.55), "B": (0.90, 0.79, 0.60), "C": (0.80, 0.66, 0.46), "D": (0.78, 0.63, 0.43),
     "E": (0.84, 0.71, 0.50), "G": (0.93, 0.80, 0.52), "H": (0.88, 0.72, 0.42), "J": (0.95, 0.86, 0.62),
     "K": (0.80, 0.60, 0.36), "L": (0.91, 0.76, 0.48), "M": (0.74, 0.56, 0.34), "N": (0.62, 0.48, 0.30),
-    "P": (0.86, 0.66, 0.40), "Q": (0.86, 0.66, 0.40),
+    "P": (0.86, 0.66, 0.40), "Q": (0.86, 0.66, 0.40), "R": (0.84, 0.71, 0.50),
     "steel": (0.62, 0.64, 0.67), "zinc": (0.75, 0.77, 0.80), "black": (0.12, 0.12, 0.13), "nylon": (0.92, 0.92, 0.90),
+    "pp": (0.55, 0.60, 0.68),
 }
 
 
@@ -159,19 +160,22 @@ def build(include_hw: bool = True) -> list[dict]:
         for y0 in (P.Y0, P.Y1 - ny):
             e_wp = e_wp.cut(box(x0, x0 + nx, y0, y0 + ny, P.Z_SHELF0 - 1, P.Z_SHELF1 + 1))
     add("E_shelf", "E", e_wp, "shelf")
-    # ---- ballast cleats P (front/back) and Q (left/right), 2x4 on edge on the shelf
-    for name, (x0, x1, y0, y1) in P.CLEATS:
-        letter = "P" if name in ("front", "back") else "Q"
-        add(f"{letter}_ballast_cleat_{name}", letter, box(x0, x1, y0, y1, P.Z_SHELF1, P.Z_SHELF1 + P.W4), "shelf")
+    # ---- ballast cleats P (front on edge, back flat under the duct) and Q (left/right on edge) on the shelf
+    for name, letter, (x0, x1, y0, y1), hgt in P.CLEATS:
+        add(f"{letter}_ballast_cleat_{name}", letter, box(x0, x1, y0, y1, P.Z_SHELF1, P.Z_SHELF1 + hgt), "shelf")
 
     # ---- shear panels C (sides) and D (back)
     add("C_side_panel_L", "C", box(*P.X_PANEL_L, P.Y0, P.Y1, P.Z_PANEL0, P.Z_PANEL1), "panels")
-    add("C_side_panel_R", "C", box(*P.X_PANEL_R, P.Y0, P.Y1, P.Z_PANEL0, P.Z_PANEL1), "panels")
+    c_r = box(*P.X_PANEL_R, P.Y0, P.Y1, P.Z_PANEL0, P.Z_PANEL1)
+    c_r = hole_x(c_r, P.DUCT_EXIT[1], P.DUCT_EXIT[2], P.X_PANEL_R[0] - 1, P.X_PANEL_R[1] + 1, P.HOLE_C)
+    add("C_side_panel_R", "C", c_r, "panels")
     add("D_back_panel", "D", box(0, P.W, *P.Y_PANEL_B, P.Z_PANEL0, P.Z_PANEL1), "panels")
 
     # ---- top A, B (B with the four foot pockets)
-    add("A_top_lower", "A", box(0, P.W, 0, P.D, P.Z_TOP0, P.Z_TOP0 + P.TP), "top")
-    b = box(0, P.W, 0, P.D, P.Z_TOP0 + P.TP, P.H_TOP)
+    a = hole_z(box(0, P.W, 0, P.D, P.Z_TOP0, P.Z_TOP0 + P.TP), P.DUCT_X_V, P.DUCT_Y_V, P.Z_TOP0 - 1, P.H_TOP + 1,
+               P.HOLE_TOP)
+    add("A_top_lower", "A", a, "top")
+    b = hole_z(box(0, P.W, 0, P.D, P.Z_TOP0 + P.TP, P.H_TOP), P.DUCT_X_V, P.DUCT_Y_V, P.Z_TOP0, P.H_TOP + 1, P.HOLE_TOP)
     for fx, fy in P.FEET:
         b = b.cut(cyl_z(P.H_TOP - P.POCKET_DEPTH, P.H_TOP + 1, fx, fy, P.POCKET_D))
     add("B_top_upper", "B", b, "top")
@@ -179,6 +183,7 @@ def build(include_hw: bool = True) -> list[dict]:
     if include_hw:
         add_hardware(add)
         add_feet_and_ballast(add)
+        add_duct(add)
     return parts
 
 
@@ -266,6 +271,85 @@ def add_feet_and_ballast(add) -> None:
     sx, sy, sz = b["size"]
     add("hw_ballast_bags", "hw", box(b["x"] - sx / 2, b["x"] + sx / 2, b["y"] - sy / 2, b["y"] + sy / 2, P.Z_SHELF1,
                                      P.Z_SHELF1 + sz), "shelf", (0.35, 0.38, 0.42))
+
+
+def _v(a):
+    import math
+    n = math.sqrt(sum(c * c for c in a))
+    return tuple(c / n for c in a)
+
+
+def tube(p0, p1, d) -> cq.Workplane:
+    """Straight round duct from p0 to p1 (solid, for the renders)."""
+    import math
+    u = _v(tuple(b - a for a, b in zip(p0, p1)))
+    L = math.dist(p0, p1)
+    return cq.Workplane(cq.Plane(origin=p0, xDir=_perp(u), normal=u)).circle(d / 2).extrude(L)
+
+
+def cone(p0, p1, d0, d1) -> cq.Workplane:
+    u = _v(tuple(b - a for a, b in zip(p0, p1)))
+    w0 = cq.Workplane(cq.Plane(origin=p0, xDir=_perp(u), normal=u)).circle(d0 / 2)
+    import math
+    return w0.workplane(offset=math.dist(p0, p1)).circle(d1 / 2).loft()
+
+
+def _perp(u):
+    a = (1.0, 0.0, 0.0) if abs(u[0]) < 0.9 else (0.0, 1.0, 0.0)
+    c = (u[1] * a[2] - u[2] * a[1], u[2] * a[0] - u[0] * a[2], u[0] * a[1] - u[1] * a[0])
+    return _v(c)
+
+
+def elbow(corner, u, v, d, r) -> tuple[cq.Workplane, tuple, tuple]:
+    """90 deg elbow of centreline radius r at the corner of directions u (in) and v (out); returns (solid, start, end)."""
+    import math
+    s = tuple(c - r * a for c, a in zip(corner, u))
+    e = tuple(c + r * b for c, b in zip(corner, v))
+    o = tuple(c - r * a + r * b for c, a, b in zip(corner, u, v))
+    m = tuple(oc + r * k for oc, k in zip(o, _v(tuple(c - oc for c, oc in zip(corner, o)))))
+    path = cq.Wire.assembleEdges([cq.Edge.makeThreePointArc(cq.Vector(*s), cq.Vector(*m), cq.Vector(*e))])
+    prof = cq.Workplane(cq.Plane(origin=s, xDir=_perp(u), normal=u)).circle(d / 2)
+    return prof.sweep(cq.Workplane().add(path)), s, e
+
+
+def duct_parts():
+    """The exhaust duct inside the stand (owner Q8): list of (name, shape, colour key)."""
+    d4, d5 = P.DUCT_D4, P.DUCT_D5
+    r4, r5 = P.ELBOW_RD * d4, P.ELBOW_RD * d5
+    sp, c1, c2, c3, ex = P.DUCT_PTS
+    out = []
+    stub_end = (sp[0] - P.STUB_L, sp[1], sp[2])
+    out.append(("hw_duct_stub_PPHT_110", tube(sp, stub_end, 110.0), "pp"))
+    e1, s1, t1 = elbow(c1, (-1, 0, 0), (0, -1, 0), d4, r4)
+    out.append(("hw_duct_4in_elbow_1", e1, "zinc"))
+    if s1[0] < stub_end[0]:
+        out.append(("hw_duct_4in_spigot_run", tube(stub_end, s1, d4), "zinc"))
+    e2, s2, t2 = elbow(c2, (0, -1, 0), (0, 0, -1), d4, r4)
+    out.append(("hw_duct_4in_top_run", tube(t1, s2, d4), "zinc"))
+    out.append(("hw_duct_4in_elbow_2", e2, "zinc"))
+    zi0, zi1 = P.DUCT_Z_INC, P.DUCT_Z_INC - P.INC_L
+    out.append(("hw_duct_4in_drop", tube(t2, (c2[0], c2[1], zi0), d4), "zinc"))
+    out.append(("hw_duct_increaser_4x5", cone((c2[0], c2[1], zi0), (c2[0], c2[1], zi1), d4, d5), "zinc"))
+    e3, s3, t3 = elbow(c3, (0, 0, -1), (1, 0, 0), d5, r5)
+    out.append(("hw_duct_5in_drop", tube((c2[0], c2[1], zi1), s3, d5), "zinc"))
+    out.append(("hw_duct_5in_elbow_3_low_point", e3, "zinc"))
+    run0 = (t3[0], t3[1], t3[2] + P.DUCT_SLOPE * (t3[0] - c3[0]))
+    out.append(("hw_duct_5in_run", tube(run0, (ex[0] - 1.0, ex[1], ex[2]), d5), "zinc"))
+    zb = P.DUCT_Z_RUN0 + P.DUCT_SLOPE * (P.DRAIN_X - P.DUCT_X_V) - d5 / 2
+    out.append(("hw_duct_drain_screw", cyl_z(zb - 8, zb + 2, P.DRAIN_X, P.DUCT_Y_V, 9.0), "steel"))
+    for k, hx in enumerate((600.0, 1100.0)):
+        zc = P.DUCT_Z_RUN0 + P.DUCT_SLOPE * (hx - P.DUCT_X_V)
+        strap = (box(hx - 10, hx + 10, P.DUCT_Y_V - d5 / 2 - 2, P.DUCT_Y_V - d5 / 2, zc, P.Z_TOP0)
+                 .union(box(hx - 10, hx + 10, P.DUCT_Y_V + d5 / 2, P.DUCT_Y_V + d5 / 2 + 2, zc, P.Z_TOP0))
+                 .union(box(hx - 10, hx + 10, P.DUCT_Y_V - d5 / 2 - 2, P.DUCT_Y_V + d5 / 2 + 2, zc - d5 / 2 - 2,
+                            zc - d5 / 2)))
+        out.append((f"hw_duct_hanger_{k + 1}", strap, "steel"))
+    return out
+
+
+def add_duct(add) -> None:
+    for name, shape, ck in duct_parts():
+        add(name, "hw", shape, "duct", COL[ck])
 
 
 def export(parts, path: Path) -> None:

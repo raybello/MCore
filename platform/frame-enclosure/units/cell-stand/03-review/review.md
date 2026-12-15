@@ -4,7 +4,7 @@ Plane: [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) (FRM-ST
 
 | Field | Value |
 |---|---|
-| Design commit | round 0: 454c475; round 1: this branch head (see the PR) |
+| Design commit | round 0: 454c475; round 1: e3dbf0f; round 2: dca579d; round 3: this branch head (see the PR) |
 | Reviewers | Project Manager (round 1, 2026-12-15); owner sign-off of `GATE.md` still open |
 | Date | 2026-12-15 |
 
@@ -44,4 +44,15 @@ The PM noted the guide pictures are of the quality asked for and the calcs are w
 | # | Finding | Severity (H/M/L) | Resolution | Commit |
 |---|---|---|---|---|
 | 6 | Q9: the Ø52 cabinet branch leaves the skirt inside the cabinet-door opening (y 780, z 100 in y 564-801, z 2-121) and its hose crosses the back drawer's pull-out path. | M | **Routed (PM, 2026-12-15):** a WET-EXH / FRM-ENC issue inside the cell, not a stand issue; intake [MCORE-241](https://plane.raybello.com/voltpak/browse/MCORE-241/) with the clearance numbers and the top view. | round 2 |
-| 7 | Q8: no exhaust riser position inside the 840 line keeps the wet door's full swing (≈ 70° max). | M | **Open:** the PM is asking the owner where the exhaust goes in the room; this review is held until the answer. Recommended: wet door stop at 65°. | round 2 |
+| 7 | Q8: no exhaust riser position inside the 840 line keeps the wet door's full swing (≈ 70° max). | M | **Decided (owner, round 3 below).** | round 3 |
+
+## Owner decision, round 3 (2026-12-15): Q8
+
+| # | Decision |
+|---|---|
+| O4 | **Q8 decided:** the exhaust duct goes **down, then out to the right toward the window**. The wet door keeps its **full swing, no door stop**. Everything beyond the stand's right edge is a site part (the owner part). |
+| P1 | **PM, after the first 4 in proposal was stopped** (all-4 in route: fan short by 6 Pa with a 2-elbow, 3 m site run and a dirty filter): 5 in galvanized from a 4 -> 5 in increaser, no reduction at the stand exit; the owner continues in 5 in to the window (rigid galvanized or semi-rigid aluminium, sealed joints, ≤ 2 elbows, ≤ 3 m, backdraft damper, window terminal); worst case ≥ 15 Pa above the WET-EXH requirement at 148 m³/h; the drain screw at the low point and the 1 % rise stay; the 5 in vs 4 in difference goes to WET-EXH as intake [MCORE-242](https://plane.raybello.com/voltpak/browse/MCORE-242/) (no change in the cell). |
+
+| # | Finding | Severity (H/M/L) | Resolution | Commit |
+|---|---|---|---|---|
+| 8 | Route the exhaust through the stand (O4, P1). | H | 4 in over the wing (so the wet door clears the PP-HT stub by **15 mm** at every angle) and through a Ø114 cutout in the top at (135, 495); the increaser hangs right under the top, so the top cutout stays at 4 in (P1 asked for the increaser at the spigot; under the top keeps the door clearance and a smaller top hole, at 3 Pa of extra loss, included). 5 in low elbow with the drain screw, 5 in run between the shelf and the top behind the ballast, rising 1 % to a Ø140 hole in the right panel C. Under the shelf was checked and rejected (the 5 in run needs 160 mm, the bay has 140). Clearances: drawers 12 mm, ballast 11 mm, back cleat 32 mm, side aprons J 15 / 39 mm (calc S13, solid intersection in the CAD). **Fan:** worst case 120.8 Pa of suction at the cell flange vs the WET-EXH need of 95 Pa: **25.8 Pa** above it (≥ 15); fan at full speed moves 159 m³/h with the dirty filter. **Stand:** right wall C with the hole 95.6 % of the plain wall stiffness, lowest mode **23.4 Hz** (was 23.6), shear factor 61; ballast turned and moved to the front (front lip R, back cleat P laid flat): smallest foot reaction **33.5 kg** (was 30.1), tipping **3.12** (2.90), build-up **2.01** (2.13), stand **103.5 kg** (100.4). Cost **1074.83 CAD + HST = 1214.56 CAD** (953.81 / 1077.81), the owner part 177.34 CAD separately. Guide step 13 (cutout drawing, exploded, done and route renders) and MCORE-237 updated. | round 3 |

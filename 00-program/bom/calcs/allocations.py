@@ -78,7 +78,7 @@ PROGRAM_EQUIP = {
                 ("A-PCB", "A-PCBA", "A-D2", "A-J4", "A-J5", "A-J7", "A-C1", "A-J1", "A-MCU", "A-DRV", "A-BUCK5",
                  "A-C4", "A-R1", "A-MATE", "A-PSU12", "A-PSU5")},
     "FRM-STD": {f"FRM-STD-S{i:02d}": ("cell stand: the bench the cell stands on (site equipment, owner-built wood, "
-                                      "MCORE-236)", BUYER_SITE, None) for i in range(1, 28)},
+                                      "MCORE-236)", BUYER_SITE, None) for i in range(1, 38)},
     "SAF-HAZ": {pid: ("PPE / spill / first-aid / fire equipment (SAF-HAZ ppe.md, sops.md)", BUYER_SITE, None)
                 for pid in ("SAF-01", "SAF-02", "SAF-03", "SAF-04", "SAF-05", "SAF-06", "SAF-07", "SAF-08",
                             "SAF-09", "SAF-10", "SAF-13", "SAF-14")},

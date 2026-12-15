@@ -74,7 +74,8 @@ SHEETS = [  # (sheet, [(part, x, y, w, h, note)]) in sheet coordinates (x along 
                                                     "side panel")]),
     (2, [("B", 0, 0, P.W, P.D, "top, upper"), ("C", P.W + P.KERF, 0, P.Z_PANEL1 - P.Z_PANEL0, P.Y1 - P.Y0,
                                                     "side panel")]),
-    (3, [("D", 0, 0, P.W, P.Z_PANEL1 - P.Z_PANEL0, "back panel")]),
+    (3, [("D", 0, 0, P.W, P.Z_PANEL1 - P.Z_PANEL0, "back panel"),
+         ("R", P.W + 60, 60, P.part("R")[4], P.W4, "ballast lip")]),
     (4, [("E", 0, 0, P.X_IN1 - P.X_IN0, P.Y1 - P.Y0, "shelf")] +
         [("N", P.X_IN1 - P.X_IN0 + 60 + i * (P.W6 + 40), 60 + j * (P.BLOCK_L + 40), P.W6, P.BLOCK_L, "")
          for i in range(4) for j in range(2)]),
@@ -138,7 +139,7 @@ BOARDS = [  # (stock, [(part, length)]) from the cut list in stand_params.py
     ("2x6", [("L", _len("L")), ("M", _len("M"))]), ("2x6", [("L", _len("L")), ("M", _len("M"))]),
     ("2x6", [("H", _len("H")), ("H", _len("H"))]), ("2x6", [("J", _len("J")), ("J", _len("J"))]),
     ("2x4", [("K", P.L_LEG)] * 4), ("2x4", [("K", P.L_LEG)] * 4),
-    ("2x4", [("P", _len("P")), ("P", _len("P")), ("Q", _len("Q")), ("Q", _len("Q"))]),
+    ("2x4", [("P", _len("P")), ("Q", _len("Q")), ("Q", _len("Q"))]),
 ]
 
 
@@ -356,9 +357,14 @@ def drawings():
     us = [75 + 150 * i for i in range(6)]
     part_drawing("C", "side shear panel (2 off) · outside face", P.Y1 - P.Y0, h_p, P.TP,
                  [(u, P.Z_APRON0 + P.W6 / 2 - P.Z_PANEL0, 4.0, "s") for u in us] +
-                 [(u, P.SILL_T / 2, 4.0, "s") for u in us],
+                 [(u, P.SILL_T / 2, 4.0, "s") for u in us] +
+                 [(P.DUCT_EXIT[1] - P.Y0, P.DUCT_EXIT[2] - P.Z_PANEL0, P.HOLE_C, "t")],
                  {"s": "#9 x 1-3/4\" GRK R4, 1/8\" pilot + countersink, glue on the apron J and sill M faces (12 per "
-                       "panel). Mirror for the right panel (front edge stays at the front)"},
+                       "panel). Mirror for the right panel (front edge stays at the front)",
+                  "t": f"RIGHT panel only: exhaust duct hole Ø{P.HOLE_C:.1f} (5-1/2\"), centre "
+                       f"{P.DUCT_EXIT[1] - P.Y0:.0f} mm from the FRONT edge and {P.DUCT_EXIT[2] - P.Z_PANEL0:.0f} mm above "
+                       "the BOTTOM edge; jigsaw from a 3/8\" start hole, sand to the line (drawing duct_cutouts.png). "
+                       "The left panel has no hole"},
                  {"bottom": "bottom edge (= underside of the sill, 102 above the floor)", "left": "front edge",
                   "top": "top edge (under the top A)"})
     # --- D back panel
@@ -374,7 +380,7 @@ def drawings():
     nx, ny = P.SHELF_NOTCH
     ue = [150 + 148 * i for i in range(8)]
     cl_holes = []
-    for name, (x0, x1, y0, y1) in P.CLEATS:
+    for name, _, (x0, x1, y0, y1), _ in P.CLEATS:
         cx, cy = (x0 + x1) / 2 - P.X_IN0, (y0 + y1) / 2 - P.Y0
         if name in ("front", "back"):
             pts = [(x0 - P.X_IN0 + 60, cy), (cx, cy), (x1 - P.X_IN0 - 60, cy)]
@@ -383,31 +389,37 @@ def drawings():
         cl_holes += [(u, v, 4.0, "c") for u, v in pts]
 
     def cleat_extra(ax):
-        for name, (x0, x1, y0, y1) in P.CLEATS:
+        for name, _, (x0, x1, y0, y1), _ in P.CLEATS:
             ax.add_patch(Rectangle((x0 - P.X_IN0, y0 - P.Y0), x1 - x0, y1 - y0, fill=False, ec="#7d3c98", ls="--",
                                    lw=1.5))
         bx = P.BALLAST_BOX
         ax.text((bx[0] + bx[1]) / 2 - P.X_IN0, (bx[2] + bx[3]) / 2 - P.Y0, "ballast\n2 x 30 kg", ha="center",
                 va="center", fontsize=13, color="#7d3c98")
-    part_drawing("E", "bottom shelf · top face (ballast cleats dashed)", P.X_IN1 - P.X_IN0, P.Y1 - P.Y0, P.TP,
+    part_drawing("E", "bottom shelf · top face (ballast lip and cleats dashed; the duct passes above the back cleat)", P.X_IN1 - P.X_IN0, P.Y1 - P.Y0, P.TP,
                  [(u, P.T / 2, 4.0, "s") for u in ue] + [(u, P.Y1 - P.Y0 - P.T / 2, 4.0, "s") for u in ue] +
                  cl_holes,
                  {"s": "#9 x 1-3/4\" GRK R4 into the rail top edge, 1/8\" pilot + countersink, glue (16 screws)",
-                  "c": "#9 x 1-3/4\" from UNDER the shelf up into the cleats P/Q (3 per cleat, 1/8\" pilot), "
+                  "c": "#9 x 1-3/4\" from UNDER the shelf up into the lip R and cleats P/Q (3 each, 1/8\" pilot; "
+                       "#8 x 1-1/4\" into the 18.5 mm lip R), "
                        f"bags inside x {P.BALLAST_BOX[0] - P.X_IN0:.0f}-{P.BALLAST_BOX[1] - P.X_IN0:.0f}, "
                        f"y {P.BALLAST_BOX[2] - P.Y0:.0f}-{P.BALLAST_BOX[3] - P.Y0:.0f} from the left / front edges",
                   "n": f"4 corner notches {mi(nx)} x {mi(ny)} around the legs (jigsaw; test-fit first)"},
                  {"bottom": "front edge", "left": "left edge", "top": "back edge"}, extra=cleat_extra,
                  dim_keys={"c"},
                  notches=[(x, y, nx, ny) for x in (0, P.X_IN1 - P.X_IN0 - nx) for y in (0, P.Y1 - P.Y0 - ny)])
-    # --- P, Q ballast cleats
-    for pid, nm in (("P", "front and back"), ("Q", "left and right")):
+    # --- P, Q, R ballast cleats and lip
+    for pid, nm, how, thick in (("P", "1 off: back, LAID FLAT so the duct passes 32 mm above it", "flat", P.T),
+                                ("Q", "2 off: left and right, on edge", "edge", P.T),
+                                ("R", "1 off: front lip, plywood strip on edge (offcut of sheet 3)", "edge", P.TP)):
         L = P.part(pid)[4]
-        part_drawing(pid, f"ballast cleat, 2x4 on edge (2 off: {nm})", L, P.W4, P.T,
+        part_drawing(pid, f"ballast {'lip' if pid == 'R' else 'cleat'} ({nm})", L, P.W4, thick,
                      [(60.0, P.W4 / 2, 4.0, "c"), (L / 2, P.W4 / 2, 4.0, "c"), (L - 60.0, P.W4 / 2, 4.0, "c")],
-                     {"c": "screw positions on the 38 mm bottom edge: 1/8\" pilot 30 mm deep; the #9 x 1-3/4\" "
-                           "screws come up through the shelf (drawing E)"},
-                     {"bottom": "bottom edge (on the shelf), shown as a side view", "left": "end"})
+                     {"c": ("screw positions on the 89 mm face that lies on the shelf: 1/8\" pilot 25 mm deep; the "
+                            "#9 x 1-3/4\" screws come up through the shelf (drawing E)") if how == "flat" else
+                           (f"screw positions on the {thick:.0f} mm bottom edge: 1/8\" pilot 25 mm deep; the screws "
+                            "come up through the shelf (drawing E)")},
+                     {"bottom": ("face on the shelf" if how == "flat" else "bottom edge (on the shelf)") +
+                                ", shown as a view onto it", "left": "end"})
     # --- A top lower
     rows = []
     for yy in (P.Y_GF[0] + P.T / 2, P.Y_HF[0] + P.T / 2, P.Y_HB[0] + P.T / 2, P.Y_GB[0] + P.T / 2):
@@ -417,30 +429,153 @@ def drawings():
     for xc in P.LEG_XC:
         for yc in P.LEG_YC:
             rows.append((xc, yc, 4.0, "l"))
-    part_drawing("A", "top, lower layer · top face", P.W, P.D, P.TP, rows,
-                 {"s": "#9 x 2-1/2\" GRK R4, 1/8\" pilot + countersink, into the beams G/H and the side aprons J (42)",
+    duct_hole = [(P.DUCT_X_V, P.DUCT_Y_V, P.HOLE_TOP, "t")]
+    t_note = (f"exhaust duct cutout Ø{P.HOLE_TOP:.1f} (4-1/2\") THROUGH A and B, centre {P.DUCT_X_V:.0f} mm from the LEFT "
+              f"edge and {P.DUCT_Y_V:.0f} mm from the FRONT edge; cut after A and B are glued (step 13: one jigsaw cut "
+              "through both layers from a 3/8\" start hole)")
+    part_drawing("A", "top, lower layer · top face", P.W, P.D, P.TP, rows + duct_hole,
+                 {"t": t_note,
+                  "s": "#9 x 2-1/2\" GRK R4, 1/8\" pilot + countersink, into the beams G/H and the side aprons J (42)",
                   "l": "#9 x 2-1/2\" into each leg top (4); glue on every beam, apron and leg top",
                   "rows": "screw rows run along the beam centre lines 54.5, 92.5, 864.5 and 902.5 mm from the front edge, "
                           "9 screws each starting 80 mm from the left edge at 151 mm spacing; the side rows are 37.5 mm "
                           "in from each side at 250, 470, 690 mm from the front"},
-                 {"bottom": "front edge", "left": "left edge", "top": "back edge"}, dim_keys={"l"})
+                 {"bottom": "front edge", "left": "left edge", "top": "back edge"}, dim_keys={"l", "t"})
     # --- B top upper with pockets
     pts = []
     for x in (70 + 205 * i for i in range(7)):
         for y in (70, 270, 470, 670, 870):
-            if all((x - fx) ** 2 + (y - fy) ** 2 > 90 ** 2 for fx, fy in P.FEET):
+            if all((x - fx) ** 2 + (y - fy) ** 2 > 90 ** 2 for fx, fy in P.FEET) and \
+                    (x - P.DUCT_X_V) ** 2 + (y - P.DUCT_Y_V) ** 2 > 100 ** 2:
                 pts.append((x, y, 4.0, "s"))
     pockets = [(fx, fy, P.POCKET_D, "p") for fx, fy in P.FEET]
-    part_drawing("B", "top, upper layer · top face (foot pockets)", P.W, P.D, P.TP, pockets + pts,
-                 {"p": f"foot pocket Ø1-1/8\" ({P.POCKET_D:.2f}) x {P.POCKET_DEPTH:.0f} mm deep, flat bottom (Ø25 feet; 1-3/4\" for Ø40) "
+    part_drawing("B", "top, upper layer · top face (foot pockets, duct cutout)", P.W, P.D, P.TP,
+                 pockets + pts + duct_hole,
+                 {"t": t_note,
+                  "p": f"foot pocket Ø1-1/8\" ({P.POCKET_D:.2f}) x {P.POCKET_DEPTH:.0f} mm deep, flat bottom (Ø25 feet; 1-3/4\" for Ø40) "
                        "(Forstner), BLIND. Mark from the real cell frame (step 12); nominal centres shown",
                   "s": "#8 x 1-1/4\" flat-head screw, countersunk 1 mm below the surface, filled; glue the whole face "
                        "to A (screws are clamps). Keep screws 90 mm from the pockets"},
-                 {"bottom": "front edge", "left": "left edge", "top": "back edge"}, dim_keys={"p"})
+                 {"bottom": "front edge", "left": "left edge", "top": "back edge"}, dim_keys={"p", "t"})
     (HERE / "holes.json").write_text(json.dumps(HOLES, indent=1))
 
 
+def duct_cutouts():
+    """One sheet for guide step 13: the two cutouts, dimensioned, and the duct line over the shelf (owner Q8)."""
+    fig = plt.figure(figsize=(16, 13))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.0])
+    # (1) top, left wing, seen from above
+    ax = fig.add_subplot(gs[0, 0])
+    ax.add_patch(Rectangle((0, 0), 520, P.D, fc=PLY, ec=INK, lw=2))
+    wall = P.OX + P.CELL_ENV[0]
+    ax.add_patch(Rectangle((wall, 0), 520 - wall, P.D, fc="#e3e6ea", ec="#888", lw=1.2, hatch=".."))
+    ax.text(wall + 10, P.D - 40, "cell", fontsize=14, color="#555", va="top")
+    ax.add_patch(Rectangle((P.X_J_L[0], P.Y_GF[1]), P.X_J_L[1] - P.X_J_L[0], P.Y_GB[0] - P.Y_GF[1], fill=False,
+                           ec="#888", ls="--", lw=1.2))
+    ax.text(P.X_J_L[1] + 4, 150, "J below", fontsize=12, color="#888", rotation=90)
+    tx = (24.0, 274.0, 60.0, 410.0)
+    ax.add_patch(Rectangle((tx[0], tx[2]), tx[1] - tx[0], tx[3] - tx[2], fill=False, ec="#2e86c1", lw=1.8, ls="-."))
+    ax.text((tx[0] + tx[1]) / 2, (tx[2] + tx[3]) / 2, "aqueous tray\n250 x 350", ha="center", fontsize=13,
+            color="#2e86c1")
+    ax.add_patch(Rectangle((8, 558), wall - 8, 795 - 558, fill=False, ec="#8e44ad", lw=1.8, ls=":"))
+    ax.text(150, 676, "drawers pulled out", ha="center", fontsize=13, color="#8e44ad")
+    cx, cy = P.DUCT_X_V, P.DUCT_Y_V
+    ax.add_patch(Circle((cx, cy), P.HOLE_TOP / 2, fc="white", ec=HOLE, lw=2.5))
+    ax.plot([cx - 70, cx + 70], [cy, cy], color=HOLE, lw=0.8)
+    ax.plot([cx, cx], [cy - 70, cy + 70], color=HOLE, lw=0.8)
+    dim(ax, (0, 0), (cx, 0), -45, f"{cx:.0f}")
+    dim(ax, (0, 0), (0, cy), -45, f"{cy:.0f}", horiz=False)
+    ax.annotate(f"Ø{P.HOLE_TOP:.1f} (4-1/2\")\nthrough A + B", (cx + P.HOLE_TOP / 2 * 0.7, cy - P.HOLE_TOP / 2 * 0.3),
+                (wall + 20, cy - 40), fontsize=14, color=HOLE, arrowprops=dict(arrowstyle="->", color=HOLE),
+                bbox=dict(fc="white", ec="none", pad=1))
+    ax.set_xlim(-140, 540)
+    ax.set_ylim(-120, P.D + 30)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title("1 · Top A + B, left wing, from above", fontsize=16, loc="left")
+    # (2) right side panel C, outside face (viewer at the right of the stand: front edge on the LEFT)
+    ax = fig.add_subplot(gs[0, 1])
+    h_p = P.Z_PANEL1 - P.Z_PANEL0
+    Lc = P.Y1 - P.Y0
+    ax.add_patch(Rectangle((0, 0), Lc, h_p, fc=PLY, ec=INK, lw=2))
+    for z0, z1, lab in ((P.Z_SILL0, P.Z_SILL1, "sill M behind"), (P.Z_APRON0, P.Z_TOP0, "apron J behind")):
+        ax.add_patch(Rectangle((P.Y_GF[1] if lab.startswith("apron") else 0, z0 - P.Z_PANEL0),
+                               (P.Y_GB[0] - P.Y_GF[1]) if lab.startswith("apron") else Lc, z1 - z0, fill=False,
+                               ec="#888", ls="--", lw=1.2))
+        ax.text(Lc / 2, (z0 + z1) / 2 - P.Z_PANEL0, lab, ha="center", va="center", fontsize=12, color="#888")
+    for y0, y1 in (P.Y_LEG_F, P.Y_LEG_B):
+        ax.add_patch(Rectangle((y0, P.Z_SILL1 - P.Z_PANEL0), y1 - y0, P.Z_TOP0 - P.Z_SILL1, fill=False, ec="#888",
+                               ls="--", lw=1.2))
+    u, v = P.DUCT_EXIT[1] - P.Y0, P.DUCT_EXIT[2] - P.Z_PANEL0
+    ax.add_patch(Circle((u, v), P.HOLE_C / 2, fc="white", ec=HOLE, lw=2.5))
+    ax.plot([u - 85, u + 85], [v, v], color=HOLE, lw=0.8)
+    ax.plot([u, u], [v - 85, v + 85], color=HOLE, lw=0.8)
+    dim(ax, (0, 0), (u, 0), -45, f"{u:.0f} from the FRONT edge")
+    dim(ax, (0, 0), (0, v), -45, f"{v:.0f}", horiz=False)
+    dim(ax, (u, v + P.HOLE_C / 2), (u, P.Z_APRON0 - P.Z_PANEL0), 120,
+        f"{P.Z_APRON0 - P.Z_PANEL0 - v - P.HOLE_C / 2:.0f}", horiz=False, fs=12)
+    ax.annotate(f"Ø{P.HOLE_C:.1f} (5-1/2\")", (u + P.HOLE_C / 2 * 0.7, v - P.HOLE_C / 2 * 0.7), (u + 150, v - 200),
+                fontsize=14, color=HOLE, arrowprops=dict(arrowstyle="->", color=HOLE))
+    ax.set_xlim(-140, Lc + 40)
+    ax.set_ylim(-120, h_p + 30)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title("2 · RIGHT panel C, outside (front on the left)", fontsize=16, loc="left")
+    # (3) section through the stand at the duct (looking from the front), the route and its slope
+    ax = fig.add_subplot(gs[1, :])
+    ax.plot([-150, P.W + 300], [0, 0], color=INK, lw=2)
+    ax.text(-150, 12, "floor", fontsize=12, color="#555")
+    ax.add_patch(Rectangle((0, P.Z_SHELF0), P.W, P.TP, fc=PLY, ec=INK, lw=1.2))
+    ax.add_patch(Rectangle((0, P.Z_TOP0), P.W, P.TOP_T, fc=PLY, ec=INK, lw=1.2))
+    for xa, xb in (P.X_J_L, P.X_J_R):
+        ax.add_patch(Rectangle((xa, P.Z_APRON0), xb - xa, P.W6, fc=WOOD, ec=INK, lw=1.0))
+    for xa, xb in (P.X_PANEL_L, P.X_PANEL_R):
+        ax.add_patch(Rectangle((xa, P.Z_PANEL0), xb - xa, P.Z_PANEL1 - P.Z_PANEL0, fc=PLY, ec=INK, lw=1.0))
+    for xa, xb in (P.X_SILL_L, P.X_SILL_R):
+        ax.add_patch(Rectangle((xa, P.Z_SILL0), xb - xa, P.SILL_T, fc=WOOD, ec=INK, lw=1.0))
+    bx = P.BALLAST_BOX
+    ax.add_patch(Rectangle((bx[0], P.Z_SHELF1), bx[1] - bx[0], P.BALLAST["size"][2], fc="#d5d8dc", ec="#888", lw=1,
+                           alpha=0.6))
+    ax.text((bx[0] + bx[1]) / 2, P.Z_SHELF1 + 200, "ballast (in front of the duct)", ha="center", fontsize=12,
+            color="#555")
+    ax.add_patch(Rectangle((bx[0] - P.T, P.Z_SHELF1), bx[1] - bx[0] + 2 * P.T, P.T, fc=WOOD, ec=INK, lw=1))
+    ax.text(bx[1] + 50, P.Z_SHELF1 + 10, "back cleat P (flat)", fontsize=12, color="#555")
+    d4, d5 = P.DUCT_D4, P.DUCT_D5
+    x0 = P.DUCT_X_V
+    ax.add_patch(Rectangle((x0 - d4 / 2, P.DUCT_Z_INC), d4, P.H_TOP + 120 - P.DUCT_Z_INC, fc="#bfc5cc", ec=INK, lw=1.4))
+    ax.add_patch(Polygon([(x0 - d4 / 2, P.DUCT_Z_INC), (x0 + d4 / 2, P.DUCT_Z_INC),
+                          (x0 + d5 / 2, P.DUCT_Z_INC - P.INC_L), (x0 - d5 / 2, P.DUCT_Z_INC - P.INC_L)],
+                         fc="#bfc5cc", ec=INK, lw=1.4))
+    zr0, zr1 = P.DUCT_Z_RUN0, P.DUCT_EXIT[2]
+    ax.add_patch(Polygon([(x0 - d5 / 2, P.DUCT_Z_INC - P.INC_L), (x0 + d5 / 2, P.DUCT_Z_INC - P.INC_L),
+                          (x0 + d5 / 2, zr0 + d5 / 2), (P.W, zr1 + d5 / 2), (P.W, zr1 - d5 / 2),
+                          (x0 - d5 / 2, zr0 - d5 / 2)], fc="#bfc5cc", ec=INK, lw=1.4))
+    ax.plot([x0, x0, P.W + 200], [P.H_TOP + 120, zr0, zr1 + 2.0], color="#d35400", lw=1.5, ls="-.")
+    ax.annotate("drain screw\n(low point)", (P.DRAIN_X, zr0 - d5 / 2), (P.DRAIN_X + 130, P.Z_SHELF1 + 5),
+                fontsize=13, color=HOLE, arrowprops=dict(arrowstyle="->", color=HOLE))
+    ax.annotate(f"rises {P.DUCT_SLOPE:.0%} → {zr1 - zr0:.1f} mm over the run", (800, zr0 + 8 + d5 / 2),
+                (700, P.Z_APRON0 + 30), fontsize=13, color="#d35400", arrowprops=dict(arrowstyle="->", color="#d35400"))
+    ax.annotate("4→5 in increaser", (x0 + d5 / 2, P.DUCT_Z_INC - P.INC_L / 2), (x0 + 180, P.DUCT_Z_INC - 40),
+                fontsize=13, arrowprops=dict(arrowstyle="->"))
+    ax.annotate("to the window\n(owner part, 5 in)", (P.W + 10, zr1), (P.W + 40, zr1 + 140), fontsize=13,
+                arrowprops=dict(arrowstyle="->"))
+    dim(ax, (P.W, 0), (P.W, zr1), 120, f"{zr1:.0f}", horiz=False, fs=13)
+    dim(ax, (0, 0), (0, zr0), -60, f"{zr0:.0f}", horiz=False, fs=13)
+    dim(ax, (0, 0), (x0, 0), -40, f"{x0:.0f}", fs=13)
+    ax.set_xlim(-200, P.W + 380)
+    ax.set_ylim(-80, P.H_TOP + 150)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title(f"3 · Section at y {P.DUCT_Y_V:.0f}, looking from the front: 4 in through the top, 5 in from under it; "
+                 "heights above the floor", fontsize=16, loc="left")
+    fig.suptitle("Exhaust duct cutouts and route (owner Q8) · mm (inches)", fontsize=20, weight="bold", x=0.02,
+                 ha="left")
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.93, bottom=0.03, hspace=0.12, wspace=0.05)
+    save(fig, "duct_cutouts.png")
+
+
 if __name__ == "__main__":
+    duct_cutouts()
     cut_sheets()
     cut_boards()
     drawings()
