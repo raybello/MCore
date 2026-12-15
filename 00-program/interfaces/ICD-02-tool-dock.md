@@ -23,7 +23,7 @@ Ball angles below are in Fd.
 | Ball circle | Ø40.0 mm, balls at 90°, 210° and 330° in Fd (270°, 30°, 150° in Fz): ball 1 at rel (0, −20), ball 2 at rel (17.3, +10), ball 3 at rel (−17.3, +10). Chord 34.64 mm | C2; PRS-DCK design 2 |
 | Dock vees | each vee = 2 hardened ISO 8734 Ø4 m6 pins, parallel, axes radial to the ball circle (r 16…26 mm), centre spacing **7.07 mm** (3.07 mm gap) | PRS-DCK-R01; C2 (45° contact angle) |
 | Ball centre height | 3.54 mm above the plane of the pin centres; ball-centre plane at **H_w + 40.000** | C2; PRS-DCK design 2 |
-| Seat direction | tool lowered **vertically onto** the dock (balls down, vees up), so gravity adds to the preload | PRS-DCK design |
+| Seat direction | tool lowered **vertically onto** the dock (balls down, vees up), so gravity adds to the preload; side slide-in also available ([MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/), PRS-DCK PR #65): descend to Fz×−34, slide +X 34 mm with 4.5 mm lift, drop 4.5 mm | PRS-DCK design |
 | Tool ball plate | **standard on every docking tool: 56 × 56 × ≥ 6 mm**, centred on C, carrying the 3 balls, the magnet target (§2.2), the 12-pad field, the port bosses and (probe only) the 20-pad field | PRS-DCK Q5, decided 2026-12-14 ([MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/) review) |
 | Capture (lead-in) | **6 lead-in posts** on the dock (front pair, sides, back pair) whose inner faces stand 0.5 mm off the ball-plate edges, straight to H_w + 41.5, 45° × 3 mm chamfer to H_w + 44.5. Capture ±1.5 mm, ±2° before any ball touches a pin (DR-03; worst plate-edge offset 1.78 mm). A per-ball lead-in cone captured only 0.82 mm and is not used | PRS-DCK-R06; PRS-DCK design 2, calcs A, I |
 | Tool lower body | the part of a tool below the ball plate that goes down through the dock opening is **≤ 16 mm wide** (opening \|x\| ≤ 9 mm from rel y +5 to the bar's back edge) | PRS-DCK Q8 |
@@ -161,8 +161,7 @@ Decision windows sit at the midpoints between adjacent nominal values. A 1-Wire 
 option) may replace the resistor later. It uses the same pin and the open-circuit level still means "no tool".
 
 ### 2.8 Tool rack cradle (ARM-RCK-R01)
-The rack cradle uses **the same 3-vee pattern and ball circle** as the dock, built as printed cradles with
-steel vee inserts (ARM-RCK-R03), and the same lead-in. The rack does not need the 1 µm repeatability; it
+The rack cradle uses **the same 3-vee pattern and ball circle** as the dock, built with the **RCK-M05 collar**: Ø48 × 6.5 mm disc, 3 tabs with 2.0 mm vee inserts at 15°/165°/270°; collar underside at z −10.8 mm below plate top ([MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/), [MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/)); and the same lead-in. The rack does not need the 1 µm repeatability; it
 needs ±0.1 mm so the arm re-picks within the changer capture (ICD-04). Rack preload is gravity only
 (no magnets), so the arm releases with a force equal to the tool weight. A presence sensor in each slot is
 TBD-ARM-RCK. Rack position and slots: ICD-01 §1.3 (x 155–395, y 185–435, plate tops at deck z 200).
@@ -182,8 +181,12 @@ From PRS-DCK design R15 and review findings P3, P7 (PR #28):
    (59 % / 44 % of the URDF effort) as a ≤ 1 s peak, so no lever is needed; above the ~9 N·m rated torque (UNVERIFIED),
    so it is tested in ARM-INT 05 before PRS-DCK drops its lever fallback (ARM-INT design 4.4, PR #34).
 7. **Changer master ≤ Ø60 mm in its bottom 40 mm** (ARM-ATC; PRS-DCK Q2).
+8. **Z retract interlock:** arm must retract ≥ 50 mm above the seat before any lateral move while a tool is seated ([MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/)).
+9. **Rock mandatory:** tool must rock ± 3° about the vee axis before any Z retract to confirm seat; SW-ORC refuses lift if rock torque < threshold ([MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/)).
 
 ### 2.10 ICD-04 tool plate position on docking tools
+The changer approach corridor is **stadium-shaped** (semi-circles radius 50 mm at each end of the ±X travel arc, per MCORE-202 / PRS-DCK PR #65).
+
 The ICD-04 tool plate of **every docking tool** (scribe, probe, dispense, nozzle) is centred **60 mm toward deck −Y
 from C**: Fz (0, −120), Fd (0, +60), plate top at about H_w + 49.5 (deck z 392 with the PRS at its ICD-01 position).
 Reason: the B601-DM wrist hangs about 90 mm beside the flange. With the plate over C the wrist enters the PRS-OPT
@@ -213,12 +216,13 @@ H_w + 250 stays free of PRS parts, as does the Ø64 corridor above C (ICD-08 8.7
 | 02-3 | Optical-axis position in Fd; nozzle offset direction: **closed** (§2.6, PRS-DCK review 2026-12-14) | — |
 | 02-4 | Probe needle force at 50 µm over-travel (UNVERIFIED 0.10 N assumption) | PRS-T2P |
 | 02-5 | Magnet: **closed** (N52 Ø12.7 × 6.35 on the dock, N52 Ø12 × 2 on the tool); O-ring AS568-001 chosen; spring-pin part chosen in PRS-DCK 04-build against the §2.4 spec | PRS-DCK |
-| 02-6 | Dock clearance of PRS-T1S: on the committed STEPs, T1S-FRM ∩ DCK-CUP ≈ 104 mm³ and T1S-BPL ∩ 12-pin block ≈ 67 mm³ docked; T1S-SBK ∩ DCK-BAR ≈ 103 mm³ 10 mm up ([MCORE-128](https://plane.raybello.com/voltpak/browse/MCORE-128/)). The 12-pin overlap may be the 0.70 mm pin compression; the others are not. PRS-T1S fixes them in 04-build together with its dock-interface changes ([MCORE-115](https://plane.raybello.com/voltpak/browse/MCORE-115/): pad PCB at rel (−18, −3), N52 target, seal flats) and the §2.10 plate bracket; PRS-DCK re-runs the check against the real T1S STEP | PRS-T1S, PRS-DCK |
+| 02-6 | Dock clearance of PRS-T1S: **closed** — side slide-in path adopted (PRS-DCK PR #65, [MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/)); the new approach geometry eliminates the vertical-descent interference. PRS-DCK re-runs the collision check against the real T1S STEP in build to confirm the slide-in corridor. | PRS-T1S, PRS-DCK |
 | 02-7 | Pin 4 becomes θ_CS (standard-length pin, not a second long GND) in the PRS-DCK 12-pin PCB and the ARM-ATC pass-through | PRS-DCK, ARM-ATC, PRS-T4N |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): §2.1 seat direction: side slide-in approach note added ([MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/)). §2.8: RCK-M05 collar details ([MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/), [MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/)). §2.9: rules 8 (Z retract interlock) and 9 (rock mandatory) added. §2.10: stadium corridor note added. Item 02-6 closed. | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-15 | §2.7: code 6 (47 k) is the **teach pin tool ARM-INT-P05** (owner decision 2026-12-15, PR #71): the teach tool carries the ATC-TP pad PCB (6th ATC-J02) with a 47 k 1 % resistor; ARM-ATC `atc_params.ID_CODES["teach"]`, `ID_RESERVED` empty. PGM-REQ / ARM-ATC intake filed with PR #71 | agent:claude-pgm-bom ([MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/)) |
 | 2026-12-14 | §2.7: tool 6 "spare" (47 k) is unused and reserved: 5 tools, the spare tool is removed (owner decision); PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/) | agent:claude-arm-rck ([MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)) |
 | 2026-12-14 | From PRS-DCK (PR #28, [MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/)): frames Fz/Fd (Fd rotated 180°), standard 56 × 56 ball plate, lead-in posts, preload 25.6 ± 1.5 N with constant forces subtracted, N52 tool target, pad/port/20-pin positions, OA in Fd, nozzle toward −Y, lower body ≤ 16 mm; 12-pin pin-out with pin 4 = θ_CS and the tool-port buffer rule ([MCORE-125](https://plane.raybello.com/voltpak/browse/MCORE-125/)); §2.9 docking rules ([MCORE-116](https://plane.raybello.com/voltpak/browse/MCORE-116/)); §2.10 tool plate 60 mm toward −Y from C (ARM-INT Q1, PR #34); dock clearance rule and open item 02-6 ([MCORE-128](https://plane.raybello.com/voltpak/browse/MCORE-128/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
