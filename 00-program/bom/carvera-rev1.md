@@ -177,6 +177,12 @@ Re-run 2026-12-15 for the WET-BNC PM review round 2: Q7 option B decided (PM). T
 
 Re-run 2026-12-15 after merging ARM-RCK (PR #68) into WET-BNC (PR #67): both units' parts are in the queue, which is **409.7 h**. The M3 batch (194.5 h) finishes **2027-04-01, 11 days late** (short 50 h) with the route change. The script's further JLCPCB split brings it back on time (2027-03-18); that split is an owner purchase the PM is raising.
 
+Re-run 2026-12-15 for the **M3 JLCPCB split (owner decision, PM item 25; [ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md))**:
+WEE-M01 (23.0 h), RCK-M05 × 4 (12.1 h), WET-R03 (10.6 h) and ARM-INT-P05 (10.2 h) move to JLCPCB CNC in their units'
+`04-build/bom-changes.csv`, and WEE-FIX (7.2 h, the neck's angle fixture) is not made while the neck is at JLCPCB. The
+queue is **346.7 h**; the M3 batch (131.5 h) finishes **2027-03-17, on time** (360 h capacity, 13 h slack). CTS-SPN's
+CTS-M03 (same drawing as WET-R03) stays on the Carvera (PM: M2 is on time without it); it is an optional ORD-018 line.
+
 Inside P1, mill the cheap rig parts first (2.6 h); the bridge plate (MFR-108) and the dock bar (DCK-BAR) arrive from
 JLCPCB about 2027-01-02 and are fitted to the rig then. The longest P1 jobs left on the Carvera are OPT-BODY (18 h)
 and OPT-BP (12 h). The safety interlocks (ELC-PWR, FRM-ENC) need no Carvera part: their boxes are printed and their
@@ -257,6 +263,7 @@ the current stage folder). Changes go to each unit as Plane intakes:
 | CTS-SPN ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) | CTS-M03 bores and CTS-M01 L1/L2: reamer finish (section 5) | [MCORE-178](https://plane.raybello.com/voltpak/browse/MCORE-178/) |
 | PRS-MFR ([MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) and PRS siblings | mill MFR-102/108 first and use them on the bench rig; DCK-BAR groove coupon; CXY-M03 tram check | [MCORE-179](https://plane.raybello.com/voltpak/browse/MCORE-179/) |
 | PRS-FST, PRS-DCK, PRS-MFR ([MCORE-24](https://plane.raybello.com/voltpak/browse/MCORE-24/), [MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/), [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/)) | **Done (2026-12-14, owner decision):** FST-BAS-M, DCK-BAR, MFR-108 mill-carvera → jlcpcb in each unit's `04-build/bom-changes.csv` and build plan; JLC packages in `04-build/jlcpcb/`; order [ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md) | noted on [MCORE-179](https://plane.raybello.com/voltpak/browse/MCORE-179/) |
+| ARM-WEE, ARM-RCK, WET-BNC, ARM-INT, CTS-SPN ([MCORE-34](https://plane.raybello.com/voltpak/browse/MCORE-34/), [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/), [MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/), [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/), [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) | **Done (2026-12-15, owner decision):** WEE-M01, RCK-M05, WET-R03, ARM-INT-P05 mill-carvera → jlcpcb, WEE-FIX qty 0, WEE-STK without the neck bar, CTS-M03 note (same drawing as WET-R03, stays on the Carvera) in each unit's `04-build/bom-changes.csv`; JLC packages in `04-build/jlcpcb/` | [MCORE-62](https://plane.raybello.com/voltpak/browse/MCORE-62/), owner item [MCORE-189](https://plane.raybello.com/voltpak/browse/MCORE-189/) |
 
 Done in this PR: `fab-routes.yaml` materials (owner rule), AGENTS.md 3b (Carvera-first rule for rev-1 designs, every
 design lists its Carvera parts), the unit design template, the rig (CAD, BOM, renders), the cost model
@@ -270,3 +277,4 @@ design lists its Carvera parts), the unit design template, the rig (CAD, BOM, re
 | Q2 | Time the first parts (RIG-BAS, MFR-102) to calibrate the cutting rate | **Accepted (2026-12-14).** The queue and section 6a are re-run with the measured rate. |
 | Q3 | Keep MFR-101 on JLCPCB/SendCutSend (decision 22)? | **Accepted (2026-12-14).** |
 | Q4 | Send FST-BAS-M, DCK-BAR and MFR-108 to JLCPCB CNC (≈ $360 ESTIMATE, order by 2026-12-18)? | **Accepted by the owner (2026-12-14).** Order draft [ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md); the owner places it. Cell cost +$278. |
+| Q5 | Send WEE-M01, RCK-M05 × 4, WET-R03 and ARM-INT-P05 to JLCPCB CNC too (≈ $465 ESTIMATE) so M3 is on time? | **Accepted by the owner (2026-12-15, PM item 25).** Added to [ORD-018](orders/ORD-018-jlcpcb-cnc-large-aluminium.md) (7 parts, ≈ $825, order by 2026-12-18). Cell cost +$407, program equipment +$40. M3 on time (2027-03-17). |

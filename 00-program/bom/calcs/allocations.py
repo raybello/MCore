@@ -299,7 +299,12 @@ def read_bom(path: str) -> list[dict]:
         return []
     ch = REPO / path / "04-build/bom-changes.csv"
     over = {r["part_id"]: r for r in csv.DictReader(ch.open())} if ch.exists() else {}
-    rows = [over.get(r["part_id"], r) for r in csv.DictReader(bom.open())]
+    design = list(csv.DictReader(bom.open()))
+    ids_all = [r["part_id"] for r in design]
+    # a part_id listed twice in the design (WET-BNC WET-R03): the change replaces only the row with the same name
+    rows = [over[r["part_id"]] if r["part_id"] in over and (ids_all.count(r["part_id"]) == 1
+                                                             or over[r["part_id"]]["name"] == r["name"]) else r
+            for r in design]
     ids = {r["part_id"] for r in rows}
     return rows + [r for pid, r in over.items() if pid not in ids]    # parts added at build stage
 

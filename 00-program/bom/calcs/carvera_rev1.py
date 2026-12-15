@@ -185,6 +185,9 @@ REVIEW = {
     **{k: ("C", "Owner decision 2026-12-14 (ORD-018): moved from mill-carvera to JLCPCB CNC by the unit's "
                      "04-build/bom-changes.csv; one Carvera cannot carry the M1 batch (section C).")
        for k in ("FST-BAS-M", "DCK-BAR", "MFR-108")},
+    **{k: ("C", "Owner decision 2026-12-15 (PM item 25, ORD-018): moved from mill-carvera to JLCPCB CNC by the unit's "
+                "04-build/bom-changes.csv so the M3 batch fits the Carvera (section C, split B).")
+       for k in ("WEE-M01", "RCK-M05", "WET-R03", "ARM-INT-P05")},
     "ARM-INT-C01": ("C", "COTS tube cut to 193.65 mm with square ends: the end faces need Z > 130 mm (ARM-INT design)."),
     "RCK-S01": ("C", "ARM-RCK base: a plain 2D 1/4 in profile with holes (fits the bed rotated). SendCutSend: it ships "
                      "in the same order as the 5 yoke blanks and costs no Carvera time; nothing on it needs better "
@@ -200,6 +203,13 @@ MACHINED_COTS = {"ARM-INT-C01"}          # COTS lines that are machined stock (s
 ROUTE_CHANGES = []   # (uid, unit, design row, build row) for build-stage changes that move a part off mill-carvera
 
 
+def _dups(p):
+    """part_ids that occur more than once in a design bom.csv (e.g. WET-BNC WET-R03): a build-stage change then
+    replaces only the design row with the same name."""
+    ids = [r["part_id"] for r in csv.DictReader(p.open())]
+    return {i for i in ids if ids.count(i) > 1}
+
+
 def boms():
     ROUTE_CHANGES.clear()
     for uid, u in UNITS.items():
@@ -207,8 +217,9 @@ def boms():
         ch = ROOT / u["path"] / "04-build/bom-changes.csv"
         over = {r["part_id"]: r for r in csv.DictReader(ch.open())} if ch.exists() else {}
         if p.exists():
+            dup = _dups(p)
             for r in csv.DictReader(p.open()):
-                if r["part_id"] in over:
+                if r["part_id"] in over and (r["part_id"] not in dup or over[r["part_id"]]["name"] == r["name"]):
                     new = over[r["part_id"]]
                     if r["fab_route"] == "mill-carvera" and new["fab_route"] != "mill-carvera":
                         ROUTE_CHANGES.append((uid, u, r, new))
@@ -474,8 +485,9 @@ def capacity_section(out, outside=()):
     table(base, "A. Everything on the Carvera (before the route change)")
     routed = {d["pid"] for d in outside}
     if routed:
-        table(schedule(parts, routed), "A2. After the owner's route change of 2026-12-14 (build-stage "
-              f"bom-changes.csv: {', '.join(sorted(routed))} on JLCPCB CNC, ORD-018)")
+        table(schedule(parts, routed), "A2. After the owner's route changes of 2026-12-14 (M1) and 2026-12-15 (M3) "
+              f"(build-stage bom-changes.csv: {', '.join(sorted(routed))} on JLCPCB CNC, ORD-018; WEE-FIX not made "
+              "while WEE-M01 is at JLCPCB)")
     # Split: for each late gate, move the biggest eligible aluminium parts of that batch to JLCPCB until it fits.
     moved = set(routed)
     for g in sorted(GATES, key=GATES.get):
