@@ -3,7 +3,7 @@ name: Station I/O firmware
 plane: MCORE-53
 kind: code
 gate: M3
-stage: requirements
-owner: null
+stage: design
+owner: agent:claude-fw-io
 depends_on: []
 fab_routes: []
