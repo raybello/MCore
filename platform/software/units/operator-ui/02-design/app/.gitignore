@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+dist-electron/
+coverage/
+test-results/
+playwright-report/
+e2e/.orc-data/
+*.tsbuildinfo
+next-env.d.ts

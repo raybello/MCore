@@ -1,0 +1,203 @@
+// Response shapes of the SW-ORC API (design §10, platform/software/units/orchestrator/02-design/design.md) and the
+// additive display endpoints of SW-UI design §9. The documents the app sends (sequence, recipe, graph) are the
+// generated types in orc-schemas.generated.ts (SW-UI-R18); these are the engine's answers.
+import type { OrcSequence } from "./orc-schemas.generated";
+
+export type Role = "viewer" | "operator" | "engineer";
+export type PackMLMode = "Production" | "Manual" | "Maintenance";
+export type PackMLCommand = "Reset" | "Start" | "Stop" | "Hold" | "Unhold" | "Suspend" | "Unsuspend" | "Abort" | "Clear";
+export type Status3 = "ok" | "amber" | "red";
+
+export type SequenceStep = OrcSequence["steps"][number];
+
+export interface LoginResponse {
+  token: string;
+  role: Role;
+  expires: number;
+}
+
+export interface FieldError {
+  path: string;
+  reason: string;
+}
+
+export interface CellStatus {
+  packml: { state: string; mode: PackMLMode; allowed_commands: string[] };
+  safety: { state: string; inputs?: Record<string, boolean | string>; error?: string };
+  simulated: boolean;
+  t: number;
+  run: { id: string; index: number; steps: number; state: string; error: unknown } | null;
+  alarms: string[];
+  twin_warnings: string[];
+}
+
+export interface ControlState {
+  holder: string | null;
+  you: boolean;
+  pending_request_by: string | null;
+}
+
+export interface AcquireResult {
+  granted?: boolean;
+  holder?: string | null;
+  pending?: boolean;
+  [k: string]: unknown;
+}
+
+export interface ActionInfo {
+  name: string;
+  summary: string;
+  category: string;
+  schema: Record<string, unknown>;
+  modes: PackMLMode[];
+}
+
+export interface RecipeInfo {
+  name: string;
+  version: string;
+  title?: string;
+  status?: string;
+  sha256?: string;
+  steps?: number;
+  user?: boolean;
+}
+
+export interface RecipeDoc {
+  name: string;
+  version: string;
+  sha256: string;
+  recipe: {
+    name: string;
+    version: string;
+    title?: string;
+    start?: Array<{ id?: string; action: string; args?: Record<string, unknown>; label?: string }>;
+    flow: Array<{ id?: string; action: string; args?: Record<string, unknown>; label?: string }>;
+  };
+}
+
+export interface Violation {
+  a: string;
+  b: string;
+  b_part: string;
+  distance_mm: number;
+  rule_mm: number;
+  status: Status3;
+  bound?: boolean;
+}
+
+export interface PlanMotion {
+  path: string;
+  status: Status3;
+  joint_margin_deg: number;
+  violations: Violation[];
+  parts: string[];
+}
+
+export interface PlanStep {
+  index: number;
+  id: string;
+  action: string;
+  status: Status3;
+  errors: string[];
+  motions: PlanMotion[];
+  checks: string[];
+  start_s: number;
+  est_s?: number;
+}
+
+export interface PlanResult {
+  ok: boolean;
+  status: Status3;
+  steps: PlanStep[];
+  est_total_s: number;
+}
+
+export interface StateFrameData {
+  t: number;
+  seq: number;
+  packml: { state: string; mode: PackMLMode };
+  arm: {
+    joints_deg: number[];
+    tcp_mm: number[];
+    tool: string | null;
+    parked: boolean;
+    moving: boolean;
+    speed_class: string | null;
+    fault: string | null;
+    bodies?: Record<string, number[]>;
+  };
+  stages: { fine_mm: Record<string, number> | null; coarse_mm: Record<string, number> | null };
+  stations: Record<string, number | string | null>;
+  wafers: Record<string, string>;
+  tools: Record<string, string>;
+  alarms: string[];
+  /** client side: performance.now() when the frame arrived (display-latency measurement, SW-UI-R05) */
+  rx_ms?: number;
+}
+
+export interface StateFrame {
+  type: "state";
+  hz: number;
+  data: StateFrameData;
+}
+
+export interface CellEvent {
+  type: string;
+  t?: number;
+  data: Record<string, unknown>;
+}
+
+export interface SceneUnit {
+  id: string;
+  matrix: number[][];
+  source: string | null;
+  glb: string | null;
+  mesh?: string | null;
+  envelope?: { min: number[]; max: number[] } | null;
+}
+
+export interface ResolvedArticulation {
+  unit: string;
+  parts: string[];
+  translate?: number[];
+  rotate_y_deg?: number;
+  pivot?: number[];
+}
+
+export interface TwinScene {
+  frame: string;
+  units: SceneUnit[];
+  articulations: Record<string, unknown>;
+  articulations_resolved?: Record<string, ResolvedArticulation>;
+  tool_units: Record<string, { unit: string; at: string }>;
+  rules: Record<string, number>;
+  arm: { model: string; park_deg: number[] };
+  warnings: string[];
+  seats?: Record<string, { xyz: number[]; heading_deg: number }>;
+}
+
+export interface ArmBody {
+  kind: string;
+  vertices: number[];
+  faces: number[];
+}
+
+export interface ArmModel {
+  joints: Array<{ name: string; limits_deg: [number, number]; soft_margin_deg: number }>;
+  park_deg: number[];
+  bodies: Record<string, ArmBody>;
+}
+
+export interface RunRow {
+  id?: string;
+  run_id?: string;
+  recipe?: string;
+  version?: string;
+  mode?: string;
+  operator?: string;
+  simulated?: number | boolean;
+  state?: string;
+  started?: number;
+  ended?: number | null;
+  [k: string]: unknown;
+}

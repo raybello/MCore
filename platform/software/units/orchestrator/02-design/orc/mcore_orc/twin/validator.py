@@ -64,6 +64,7 @@ class MovingBody:
     local_verts: np.ndarray  # mm, body frame, for the AABB
     deviation: float
     fine: fcl.CollisionGeometry | None = None  # ARM-INT point model (spheres of r_vox), checked when the hull fails
+    local_faces: np.ndarray | None = None  # triangles of local_verts, for the app's 3D view (GET /twin/arm)
 
 
 @dataclass
@@ -261,7 +262,7 @@ class Twin:
             d = v - c
             n = np.linalg.norm(d, axis=1, keepdims=True)
             v = v + d / np.maximum(n, 1e-9) * grow  # grow outward by the voxel radius (conservative)
-            self.links.append(MovingBody(K.LINK_NAMES[i], "link", _bvh(v, f), v, 0.0, _spheres(P)))
+            self.links.append(MovingBody(K.LINK_NAMES[i], "link", _bvh(v, f), v, 0.0, _spheres(P), f))
         self.tools: dict[str, MovingBody] = {}
         import trimesh
         _a, Rft = K.wedge_frame()
@@ -286,18 +287,19 @@ class Twin:
             neck.append(sph)
         nm = trimesh.util.concatenate(neck)
         self.neck = MovingBody("fork-neck", "tool", _bvh(np.asarray(nm.vertices), np.asarray(nm.faces)),
-                               np.asarray(nm.vertices), 0.0)
+                               np.asarray(nm.vertices), 0.0, None, np.asarray(nm.faces))
         for name, meshes in parts.items():
             msh = trimesh.util.concatenate(meshes)
             self.tools[name] = MovingBody(f"tool-{name}", "tool", _bvh(np.asarray(msh.vertices),
-                                          np.asarray(msh.faces)), np.asarray(msh.vertices), 0.0)
+                                          np.asarray(msh.faces)), np.asarray(msh.vertices), 0.0, None,
+                                          np.asarray(msh.faces))
         tines = [trimesh.creation.box(bounds=[[-53, -44, -3.0], [-43, 28, 0.0]]),
                  trimesh.creation.box(bounds=[[43, -44, -3.0], [53, 28, 0.0]])]  # ICD-03 3.2 tines in Fp
         tm_ = trimesh.util.concatenate(tines)
         self.tines = MovingBody("fork-tines", "tool", _bvh(np.asarray(tm_.vertices), np.asarray(tm_.faces)),
-                                np.asarray(tm_.vertices), 0.0)
+                                np.asarray(tm_.vertices), 0.0, None, np.asarray(tm_.faces))
         v, f = wafer_prism()
-        self.wafer = MovingBody("wafer", "wafer", _bvh(v, f), v, 0.0)
+        self.wafer = MovingBody("wafer", "wafer", _bvh(v, f), v, 0.0, None, f)
 
     def placed_moving(self, q_deg, tool: str | None, wafer: bool) -> list[tuple[MovingBody, np.ndarray]]:
         """Moving bodies with their 4x4 bench-frame transforms for joint angles q (degrees)."""

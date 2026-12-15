@@ -1,0 +1,115 @@
+// Main flows of SW-UI-R14 on the web build and on the Electron build, each against its own SW-ORC simulator:
+// login, take control, guided e2e-smoke run with the twin moving, guided step-through, a dry run with a planted
+// collision (step and parts red), node-graph build and export, rejected uploads, take-over.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { apiSession, bodyMatrix, expect, login, packml, takeControl, test, viewStats } from "./fixtures";
+
+test.describe.configure({ mode: "serial" });
+
+async function waitState(page: import("@playwright/test").Page, state: string, timeout = 60_000): Promise<void> {
+  await expect(page.getByTestId("packml-state")).toHaveText(state, { timeout });
+}
+
+test("login, live stream, 3D twin loaded, take control", async ({ app }) => {
+  await login(app);
+  await expect(app.getByTestId("viewport")).toHaveAttribute("data-ready", "1", { timeout: 90_000 });
+  const s = await viewStats(app);
+  expect(s.parts).toBeGreaterThan(500); // every unit's parts as the twin loads them
+  expect(s.bodies).toBeGreaterThanOrEqual(10); // 6 links + tool bodies + tines + wafer
+  await takeControl(app);
+  await expect(app.getByTestId("packml-mode")).toContainText("Production");
+});
+
+test("guided: dry run e2e-smoke, step-through with operator confirmation, then run to Complete; the twin moves", async ({ app }) => {
+  // One run per simulated cell: a second e2e-smoke needs the WET lid closed first (SW-ORC intake MCORE-235).
+  await app.getByTestId("tab-guided").click();
+  await app.getByTestId("recipe-select").selectOption("e2e-smoke");
+  await app.getByTestId("guided-dryrun").click();
+  await expect(app.getByTestId("plan-status")).toHaveAttribute("data-status", "ok", { timeout: 60_000 });
+  await expect(app.getByTestId("tree-step-14")).toBeVisible();
+  await app.getByTestId("cmd-Reset").click();
+  await waitState(app, "Idle");
+  await app.getByTestId("sim-speed").selectOption("50");
+  const before = await bodyMatrix(app, "link2");
+  await app.getByTestId("step-through").check();
+  await app.getByTestId("guided-start").click();
+  // step-through: Hold before each step, the operator confirms (SW-UI-R06)
+  await waitState(app, "Held", 60_000);
+  await expect(app.getByTestId("packml-ladder").locator('[data-state="Held"]')).toBeVisible();
+  await expect(app.getByTestId("tree-step-0").locator('[aria-label="done"]')).toBeVisible();
+  await app.getByTestId("confirm-step").click();
+  await waitState(app, "Held", 60_000);
+  await expect(app.getByTestId("tree-step-1").locator('[aria-label="done"]')).toBeVisible();
+  await expect.poll(async () => JSON.stringify(await bodyMatrix(app, "link2")) !== JSON.stringify(before), { timeout: 30_000 }).toBe(true);
+  // then let it run: the twin keeps moving and the run completes
+  await app.getByTestId("step-through").uncheck();
+  await app.getByTestId("cmd-Unhold").click();
+  await expect.poll(() => packml(app), { timeout: 30_000 }).toMatch(/Unholding|Execute/);
+  await waitState(app, "Complete", 200_000);
+  await expect(app.getByTestId("tree-step-14").locator('[aria-label="done"]')).toBeVisible();
+  await app.getByTestId("cmd-Reset").click();
+  await waitState(app, "Idle");
+});
+
+test("advanced: dry run of a planted collision shows the step and the parts red", async ({ app }) => {
+  await app.getByTestId("tab-advanced").click();
+  await app.getByTestId("mode-Manual").click();
+  await expect(app.getByTestId("packml-mode")).toContainText("Manual");
+  const q = [0, 40, 60, 0, 0, 0]; // drives the fork into the rack and the probe tool envelope
+  for (let i = 0; i < 6; i++) await app.getByTestId(`jog-${i + 1}`).fill(String(q[i]));
+  await app.getByTestId("jog-dryrun").click();
+  await expect(app.getByTestId("tree-step-0")).toHaveAttribute("data-status", "red");
+  await expect(app.getByTestId("legend-red")).toBeVisible();
+  await expect(app.getByTestId("step-status")).toHaveText("red");
+  await expect(app.getByTestId("pair-table")).toBeVisible();
+  const s = await viewStats(app);
+  expect(s.red.some((k) => k.includes("/"))).toBe(true); // a cell part ("UNIT/part") is red
+  expect(s.red).toContain("fork-tines"); // and the moving body that hits it
+  await expect(app.getByTestId("sequence-start")).toBeDisabled(); // a refused sequence cannot start
+});
+
+test("sequence editor: build a node graph, dry run it, export JSON and MSL", async ({ app, downloads, cell }) => {
+  await app.getByTestId("tab-editor").click();
+  await app.getByTestId("palette-move_joints").click();
+  await app.getByTestId("node-args").fill('{"q_deg": [0, 40, 60, 0, 0, 0], "speed": "corridor"}');
+  await app.getByTestId("node-apply").click();
+  await app.getByTestId("editor-dryrun").click();
+  await expect(app.locator('[data-testid="fnode-move_joints"]')).toHaveAttribute("data-status", "red", { timeout: 60_000 });
+  await app.getByTestId("export-json").click();
+  await app.getByTestId("export-msl").click();
+  const last = await app.evaluate(() => window.__mcore?.lastExport as { file: string; text: string });
+  expect(last.file).toBe("my-sequence.msl");
+  expect(last.text).toContain("move_joints q_deg=[0, 40, 60, 0, 0, 0] speed=corridor");
+  if (cell === "electron") {
+    expect(existsSync(join(downloads, "my-sequence.json"))).toBe(true);
+    const doc = JSON.parse(readFileSync(join(downloads, "my-sequence.json"), "utf8")) as { steps: Array<{ action: string }> };
+    expect(doc.steps.at(-1)?.action).toBe("move_joints");
+  }
+});
+
+test("rejected uploads: schema error at the field path, file type, SW-ORC script error", async ({ app }) => {
+  const bad = JSON.stringify({ steps: [{ action: "transfer", args: { from: "NOWHERE", to: "WIO-PAL" } }] });
+  await app.getByTestId("import-file").setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from(bad) });
+  await expect(app.getByTestId("field-errors")).toContainText("$.steps[0].args.from");
+  await app.getByTestId("import-file").setInputFiles({ name: "tool.exe", mimeType: "application/octet-stream", buffer: Buffer.from("MZ") });
+  await expect(app.getByTestId("field-errors")).toContainText("type '.exe' not allowed");
+  await app.getByTestId("import-file").setInputFiles({ name: "bad.msl", mimeType: "text/plain", buffer: Buffer.from("prealign\nimport os\n") });
+  await expect(app.getByTestId("field-errors")).toContainText("line 2");
+});
+
+test("take-over: the holder refuses once, then hands over; the app becomes read-only", async ({ app, cellUrl }) => {
+  await app.getByTestId("tab-guided").click();
+  const other = await apiSession(cellUrl, "op2");
+  await other.post("/control/acquire", { force: false });
+  await expect(app.getByTestId("takeover-dialog")).toBeVisible({ timeout: 10_000 });
+  await app.getByTestId("takeover-refuse").click();
+  await expect(app.getByTestId("takeover-dialog")).toBeHidden();
+  await expect(app.getByTestId("lock-holder")).toContainText("Control: op");
+  await other.post("/control/acquire", { force: false });
+  await expect(app.getByTestId("takeover-dialog")).toBeVisible({ timeout: 10_000 });
+  await app.getByTestId("takeover-allow").click();
+  await expect(app.getByTestId("lock-holder")).toContainText("Control: op2", { timeout: 10_000 });
+  await expect(app.getByTestId("cmd-Reset")).toBeDisabled();
+  await expect(app.getByTestId("take-control")).toHaveText("Request control");
+});

@@ -1,0 +1,522 @@
+// Application state (zustand, vanilla store so the logic is testable without React). SW-ORC stays authoritative: the
+// store mirrors /status, /control and the sockets, sends commands only on a user action, and never queues or replays
+// a command (SW-UI-R19, R20).
+import { createStore } from "zustand/vanilla";
+import { ApiError, OrcApi, type FetchLike } from "@/lib/api";
+import { buildActivities, recipeSteps, type ActivityNode, type StepLike } from "@/lib/activities";
+import { refuseCountdown } from "@/lib/control";
+import { planHighlights, stepsKey, type Highlights } from "@/lib/plan";
+import { FrameBuffer, ReplayCursor } from "@/lib/replay";
+import { breakpointHit, type WatchList } from "@/lib/signals";
+import { ReconnectingSocket, wsUrl, type LinkState, type SocketFactory } from "@/lib/socket";
+import { SchemaValidator } from "@/lib/validate";
+import type {
+  ActionInfo,
+  ArmModel,
+  CellEvent,
+  CellStatus,
+  ControlState,
+  FieldError,
+  PackMLMode,
+  PlanResult,
+  RecipeInfo,
+  Role,
+  SequenceStep,
+  StateFrame,
+  TwinScene,
+} from "@/types/api";
+import type { ThemeName } from "@/lib/tokens";
+
+export type Workspace = "guided" | "advanced" | "editor" | "runs";
+export type Tone = "info" | "ok" | "warn" | "error";
+
+export interface Message {
+  id: number;
+  tone: Tone;
+  text: string;
+  errors?: FieldError[];
+}
+
+export interface Program {
+  kind: "recipe" | "sequence";
+  name: string;
+  version?: string;
+  steps: StepLike[];
+}
+
+export type StepRunState = "running" | "done" | "refused";
+
+export interface AppState {
+  cellOrigin: string;
+  user: string | null;
+  role: Role | null;
+  token: string | null;
+  link: LinkState;
+  eventsLink: LinkState;
+  status: CellStatus | null;
+  control: ControlState | null;
+  takeoverSeenAt: number | null;
+  requestedControl: boolean;
+  recipes: RecipeInfo[];
+  actions: ActionInfo[];
+  twin: TwinScene | null;
+  arm: ArmModel | null;
+  workspace: Workspace;
+  theme: ThemeName;
+  program: Program | null;
+  tree: ActivityNode | null;
+  plan: PlanResult | null;
+  planKey: string | null;
+  planBusy: boolean;
+  highlights: Highlights;
+  selectedStep: number | null;
+  runId: string | null;
+  runSteps: Record<number, StepRunState>;
+  currentStep: number | null;
+  breakpoints: string[];
+  watch: WatchList;
+  messages: Message[];
+  frameTick: number;
+  lastSeq: number;
+  rx: { hz: number; latencyMs: number | null };
+  runParams: { slots: number[]; waferD: number };
+  /** single step (PackML Hold after the next step starts) and guided step-through (Hold before every step) */
+  singleStep: boolean;
+  stepThrough: boolean;
+}
+
+export interface Deps {
+  restBase: string;
+  fetch?: FetchLike;
+  socket: SocketFactory;
+  now?: () => number;
+}
+
+let msgId = 1;
+
+export function createAppStore(deps: Deps, cellOrigin: string) {
+  const now = deps.now ?? (() => Date.now());
+  const frames = new FrameBuffer();
+  const cursor = new ReplayCursor(frames);
+  const validator = new SchemaValidator();
+  let stateSock: ReconnectingSocket<StateFrame> | null = null;
+  let eventSock: ReconnectingSocket<CellEvent> | null = null;
+  let poll: ReturnType<typeof setInterval> | null = null;
+  let rxWindow: number[] = [];
+
+  const store = createStore<AppState>(() => ({
+    cellOrigin,
+    user: null,
+    role: null,
+    token: null,
+    link: "closed",
+    eventsLink: "closed",
+    status: null,
+    control: null,
+    takeoverSeenAt: null,
+    requestedControl: false,
+    recipes: [],
+    actions: [],
+    twin: null,
+    arm: null,
+    workspace: "guided",
+    theme: "light",
+    program: null,
+    tree: null,
+    plan: null,
+    planKey: null,
+    planBusy: false,
+    highlights: { parts: new Map(), bodies: new Map() },
+    selectedStep: null,
+    runId: null,
+    runSteps: {},
+    currentStep: null,
+    breakpoints: [],
+    watch: { name: "Watch list 1", keys: [] },
+    messages: [],
+    frameTick: 0,
+    lastSeq: -1,
+    rx: { hz: 0, latencyMs: null },
+    runParams: { slots: [1], waferD: 100.0 },
+    singleStep: false,
+    stepThrough: false,
+  }));
+
+  const api = new OrcApi({ base: deps.restBase, fetch: deps.fetch, onUnauthorized: () => void actions.logout("session expired or revoked (401)") });
+
+  const set = store.setState;
+  const get = store.getState;
+
+  function say(tone: Tone, text: string, errors?: FieldError[]): void {
+    const m: Message = { id: msgId++, tone, text, errors };
+    set({ messages: [...get().messages.slice(-5), m] });
+  }
+
+  function fail(e: unknown, what: string): void {
+    if (e instanceof ApiError) say("error", `${what}: ${e.message}`, e.errors);
+    else say("error", `${what}: ${e instanceof Error ? e.message : String(e)}`);
+  }
+
+  function rebuildTree(): void {
+    const { program, plan } = get();
+    set({ tree: program ? buildActivities(programTitle(program), program.steps, plan?.steps ?? null) : null });
+  }
+
+  function onFrame(f: StateFrame): void {
+    f.data.rx_ms = typeof performance !== "undefined" ? performance.now() : undefined;
+    frames.push(f.data);
+    const t = now();
+    rxWindow.push(t);
+    rxWindow = rxWindow.filter((x) => t - x <= 1000);
+    set({ lastSeq: f.data.seq });
+  }
+
+  function onEvent(ev: CellEvent): void {
+    if (ev.type === "step") {
+      const d = ev.data as { index?: number; state?: string; id?: string };
+      if (typeof d.index !== "number") return;
+      const st: StepRunState = d.state === "done" ? "done" : d.state === "refused" ? "refused" : "running";
+      set({ runSteps: { ...get().runSteps, [d.index]: st }, currentStep: d.index });
+      if (st === "running") {
+        const ids = (get().program?.steps ?? []).map((s) => s.id ?? "");
+        const holdNow = get().singleStep || (get().stepThrough && d.index + 1 < ids.length);
+        if (holdNow && get().control?.you) {
+          set({ singleStep: false });
+          void api.command("Hold").then(
+            () => say("info", get().stepThrough ? `Step-through: Hold after step ${d.index}; confirm to continue` : `Single step: Hold after step ${d.index}`),
+            (e) => fail(e, "Hold"),
+          );
+          return;
+        }
+        const hit = breakpointHit(d.index, ids, new Set(get().breakpoints));
+        if (hit !== null && get().control?.you) {
+          void api.command("Hold").then(
+            () => say("info", `Breakpoint: Hold before step ${hit} (${ids[hit]})`),
+            (e) => fail(e, "Breakpoint Hold"),
+          );
+        }
+      }
+      if (st === "refused") say("error", `Step ${d.index} (${d.id ?? ""}) refused by SW-ORC`);
+    } else if (ev.type === "control") {
+      void actions.refreshControl();
+    } else if (ev.type === "alarm") {
+      const d = ev.data as { code?: string; message?: string };
+      say("warn", `Alarm ${d.code ?? ""}: ${d.message ?? ""}`);
+    }
+  }
+
+  const actions = {
+    frames,
+    cursor,
+    validator,
+    api,
+    say,
+
+    async login(username: string, password: string): Promise<boolean> {
+      try {
+        const r = await api.login(username, password);
+        set({ user: username, role: r.role, token: r.token });
+      } catch (e) {
+        fail(e, "Login");
+        return false;
+      }
+      await actions.bootstrap();
+      return true;
+    },
+
+    async bootstrap(): Promise<void> {
+      const token = get().token;
+      if (!token) return;
+      try {
+        const [recipes, acts, sch] = await Promise.all([api.recipes(), api.actions(), api.schemas()]);
+        validator.setActions(acts.actions);
+        for (const n of sch.schemas) validator.addDocumentSchema(n, await api.schema(n));
+        set({ recipes: recipes.recipes, actions: acts.actions });
+      } catch (e) {
+        fail(e, "Loading the cell catalogue");
+      }
+      await actions.refreshStatus();
+      await actions.refreshControl();
+      const origin = get().cellOrigin;
+      stateSock = new ReconnectingSocket<StateFrame>(() => wsUrl(origin, "/ws/state", token, { hz: 30 }), deps.socket);
+      stateSock.onMessage((m) => {
+        if (m.type === "state") onFrame(m);
+      });
+      stateSock.onState((s) => set({ link: s }));
+      stateSock.start();
+      eventSock = new ReconnectingSocket<CellEvent>(() => wsUrl(origin, "/ws", token), deps.socket);
+      eventSock.onMessage(onEvent);
+      eventSock.onState((s) => set({ eventsLink: s }));
+      eventSock.start();
+      poll = setInterval(() => {
+        void actions.refreshStatus();
+        void actions.refreshControl();
+        set({ frameTick: get().frameTick + 1, rx: { hz: rxWindow.length, latencyMs: null } });
+      }, 1000);
+    },
+
+    async loadTwin(): Promise<void> {
+      try {
+        const [twin, arm] = await Promise.all([api.scene(), api.arm()]);
+        set({ twin, arm });
+      } catch (e) {
+        fail(e, "Loading the cell model");
+      }
+    },
+
+    async refreshStatus(): Promise<void> {
+      try {
+        set({ status: await api.status() });
+      } catch (e) {
+        if (!(e instanceof ApiError && e.status === 401)) set({ status: get().status });
+      }
+    },
+
+    async refreshControl(): Promise<void> {
+      try {
+        const c = await api.control();
+        const prev = get().control;
+        let seen = get().takeoverSeenAt;
+        if (c.you && c.pending_request_by) seen = prev?.pending_request_by === c.pending_request_by && seen !== null ? seen : now();
+        else seen = null;
+        set({ control: c, takeoverSeenAt: seen, requestedControl: c.you ? false : get().requestedControl });
+      } catch {
+        /* status poll reports the link */
+      }
+    },
+
+    async logout(reason?: string): Promise<void> {
+      stateSock?.stop();
+      eventSock?.stop();
+      if (poll) clearInterval(poll);
+      poll = null;
+      const had = get().token !== null;
+      if (had && !reason) {
+        try {
+          if (get().control?.you) await api.release();
+          await api.logout();
+        } catch {
+          /* already gone */
+        }
+      }
+      api.token = null;
+      frames.clear();
+      set({ user: null, role: null, token: null, status: null, control: null, link: "closed", eventsLink: "closed", program: null, tree: null, plan: null, planKey: null });
+      if (reason) say("warn", `Logged out: ${reason}`);
+    },
+
+    async acquire(force = false): Promise<void> {
+      try {
+        const r = await api.acquire(force);
+        if (r.granted) say("ok", `Control taken${r.forced ? " (forced, logged)" : ""}`);
+        else if (r.pending) {
+          set({ requestedControl: true });
+          say("info", `Take-over requested from ${String(r.holder)}; it passes if not refused within 10 s`);
+        } else say("warn", typeof r.reason === "string" ? r.reason : "control not granted");
+        await actions.refreshControl();
+      } catch (e) {
+        fail(e, "Take control");
+      }
+    },
+
+    async release(): Promise<void> {
+      try {
+        await api.release();
+        await actions.refreshControl();
+      } catch (e) {
+        fail(e, "Release control");
+      }
+    },
+
+    async respond(allow: boolean): Promise<void> {
+      try {
+        await api.respond(allow);
+        await actions.refreshControl();
+      } catch (e) {
+        fail(e, "Answer take-over");
+      }
+    },
+
+    takeoverSecondsLeft(): number | null {
+      const s = get().takeoverSeenAt;
+      return s === null ? null : refuseCountdown(s, now());
+    },
+
+    setWorkspace(w: Workspace): void {
+      set({ workspace: w });
+    },
+
+    setTheme(t: ThemeName): void {
+      set({ theme: t });
+    },
+
+    selectStep(i: number | null): void {
+      set({ selectedStep: i, highlights: planHighlights(get().plan, i) });
+    },
+
+    setProgram(p: Program | null): void {
+      set({ program: p, plan: null, planKey: null, highlights: { parts: new Map(), bodies: new Map() }, selectedStep: null, runSteps: {}, currentStep: null });
+      rebuildTree();
+    },
+
+    async openRecipe(name: string, slots: number[], waferD: number): Promise<void> {
+      try {
+        const doc = await api.recipe(name);
+        actions.setProgram({ kind: "recipe", name: doc.name, version: doc.version, steps: recipeSteps(doc.recipe) });
+        await actions.dryRunRecipe(slots, waferD);
+      } catch (e) {
+        fail(e, `Open recipe ${name}`);
+      }
+    },
+
+    async dryRunRecipe(slots: number[], waferD: number): Promise<PlanResult | null> {
+      const p = get().program;
+      if (!p || p.kind !== "recipe") return null;
+      set({ planBusy: true });
+      try {
+        const plan = await api.planRecipe(p.name, slots, waferD);
+        // the scheduled list (per wafer ids W01.load ...) replaces the recipe outline
+        const steps: StepLike[] = plan.steps.map((s) => ({ id: s.id, action: s.action, args: {}, wafer: s.id.includes(".") ? s.id.split(".")[0] : null }));
+        set({ program: { ...p, steps }, plan, planKey: stepsKey({ recipe: p.name, slots, waferD }), highlights: planHighlights(plan, null) });
+        rebuildTree();
+        say(plan.ok ? "ok" : "warn", `Dry run ${plan.status.toUpperCase()}: ${plan.steps.length} steps, ${Math.round(plan.est_total_s / 60)} min`);
+        return plan;
+      } catch (e) {
+        fail(e, "Dry run");
+        return null;
+      } finally {
+        set({ planBusy: false });
+      }
+    },
+
+    async dryRunSteps(steps: SequenceStep[], name = "sequence"): Promise<PlanResult | null> {
+      const errs = validator.validateSequence({ name, steps });
+      if (errs.length) {
+        say("error", "Sequence does not match the SW-ORC schema", errs);
+        return null;
+      }
+      actions.setProgram({ kind: "sequence", name, steps });
+      set({ planBusy: true });
+      try {
+        const plan = await api.planSteps(steps);
+        set({ plan, planKey: stepsKey(steps), highlights: planHighlights(plan, null) });
+        rebuildTree();
+        const bad = plan.steps.find((s) => s.status !== "ok");
+        say(plan.ok ? "ok" : plan.status === "red" ? "error" : "warn", `Dry run ${plan.status.toUpperCase()}${bad ? `: first problem at step ${bad.index} (${bad.id})` : ""}`);
+        if (bad) actions.selectStep(bad.index);
+        return plan;
+      } catch (e) {
+        fail(e, "Dry run");
+        return null;
+      } finally {
+        set({ planBusy: false });
+      }
+    },
+
+    /** A free sequence may start only if exactly this list passed its dry run (SW-UI-R07); SW-ORC checks again. */
+    canStartSequence(): boolean {
+      const { program, plan, planKey } = get();
+      return !!program && program.kind === "sequence" && !!plan && plan.ok && planKey === stepsKey(program.steps);
+    },
+
+    async startProgram(slots: number[], waferD: number): Promise<void> {
+      const p = get().program;
+      if (!p) return;
+      try {
+        set({ runSteps: {}, currentStep: null });
+        const r =
+          p.kind === "recipe"
+            ? await api.startRecipe(p.name, p.version, slots, waferD)
+            : await api.startSteps(p.steps.map((s) => ({ id: s.id, action: s.action, args: s.args ?? {}, label: s.label })));
+        set({ runId: r.run_id });
+        say("ok", `Run ${r.run_id} started (${r.steps} steps)`);
+        await actions.refreshStatus();
+      } catch (e) {
+        fail(e, "Start");
+      }
+    },
+
+    async command(cmd: string): Promise<void> {
+      try {
+        const r = await api.command(cmd);
+        say("info", `${cmd}: ${r.packml}`);
+        await actions.refreshStatus();
+      } catch (e) {
+        fail(e, cmd);
+      }
+    },
+
+    async setMode(mode: PackMLMode): Promise<void> {
+      try {
+        await api.setMode(mode);
+        say("info", `Unit mode ${mode}`);
+        await actions.refreshStatus();
+      } catch (e) {
+        fail(e, "Mode change");
+      }
+    },
+
+    async manualAction(action: string, args: Record<string, unknown>): Promise<void> {
+      const errs = validator.validateArgs(action, args);
+      if (errs.length) {
+        say("error", `${action}: arguments do not match the action schema`, errs);
+        return;
+      }
+      try {
+        const r = await api.manualAction(action, args);
+        set({ plan: r.plan, highlights: planHighlights(r.plan, null), runId: r.run_id });
+        say("ok", `${action} accepted after its dry run (run ${r.run_id})`);
+      } catch (e) {
+        if (e instanceof ApiError && typeof e.detail === "object" && e.detail !== null && "plan" in e.detail) {
+          const plan = (e.detail as { plan: PlanResult }).plan;
+          set({ plan, highlights: planHighlights(plan, null) });
+        }
+        fail(e, action);
+      }
+    },
+
+    async simSpeed(speed: number): Promise<void> {
+      try {
+        await api.simSpeed(speed);
+        say("info", `Simulation speed ${speed}x`);
+      } catch (e) {
+        fail(e, "Simulation speed");
+      }
+    },
+
+    setRunParams(slots: number[], waferD: number): void {
+      set({ runParams: { slots, waferD } });
+    },
+
+    setStepThrough(on: boolean): void {
+      set({ stepThrough: on });
+    },
+
+    /** Single step from Held: Unhold, then Hold as soon as the next step starts (the engine holds at its end). */
+    async singleStep(): Promise<void> {
+      set({ singleStep: true });
+      await actions.command("Unhold");
+    },
+
+    toggleBreakpoint(id: string): void {
+      const b = get().breakpoints;
+      set({ breakpoints: b.includes(id) ? b.filter((x) => x !== id) : [...b, id] });
+    },
+
+    setWatch(w: WatchList): void {
+      set({ watch: w });
+    },
+
+    dismiss(id: number): void {
+      set({ messages: get().messages.filter((m) => m.id !== id) });
+    },
+  };
+
+  return Object.assign(store, { actions });
+}
+
+export function programTitle(p: Program): string {
+  return p.kind === "recipe" ? `${p.name} ${p.version ?? ""}`.trim() : p.name;
+}
+
+export type AppStore = ReturnType<typeof createAppStore>;

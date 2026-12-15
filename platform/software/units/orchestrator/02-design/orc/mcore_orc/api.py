@@ -27,6 +27,7 @@ from .packml import Command, Mode, State, TransitionError
 from .recipes_lib import RECIPES, SCHEMAS, list_recipes, load_recipe, parse_recipe, schedule
 from .record import Recorder
 from .sequences import check_upload, compile_any
+from .twin import export as twin_export
 
 API = "/api/v1"
 STREAM_HZ = (30, 60)
@@ -97,7 +98,9 @@ class Hub:
             q.put_nowait(msg)
 
 
-def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, auth: Auth | None = None) -> FastAPI:
+def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, auth: Auth | None = None,
+               ui_dir: Path | None = None) -> FastAPI:
+    """`ui_dir`: the SW-UI web build to serve at `/` (SW-UI-R03: the same app served as a web app from the cell PC)."""
     state: dict = {}
     hub = Hub()
 
@@ -475,11 +478,29 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             glb = paths.repo_root() / upath.get(uid, "?") / "02-design/cad/export" / f"{uid}.glb"
             units.append({"id": uid, "matrix": m.round(6).tolist(), "source": c.twin.geo.sources.get(uid),
                           "glb": f"{API}/twin/assets/{uid}.glb" if glb.exists() else None,
+                          "mesh": f"{API}/twin/mesh/{uid}.glb" if uid in c.twin.geo.sources else None,
                           "envelope": e.get("envelope")})
         return {"frame": "bench, mm, Z up", "units": units, "articulations": c.twin.cfg["articulations"],
                 "tool_units": c.twin.cfg["tool_units"], "rules": c.twin.rules,
                 "arm": {"model": "reBot B601-DM (ARM-INT URDF)", "park_deg": list(c.arm.state().q_deg)},
-                "warnings": c.twin.geo.warnings}
+                "warnings": c.twin.geo.warnings, "seats": twin_export.seats(),
+                "articulations_resolved": twin_export.articulations(c.twin)}
+
+    @app.get(f"{API}/twin/arm")
+    def twin_arm(s: Session = Depends(session)):
+        if "arm_model" not in state:
+            state["arm_model"] = twin_export.arm_model(state["cell"].twin)
+        return state["arm_model"]
+
+    @app.get(f"{API}/twin/mesh/{{name}}")
+    def twin_mesh(name: str, s: Session = Depends(session)):
+        uid = name.removesuffix(".glb")
+        cache = state.setdefault("unit_glb", {})
+        if uid not in cache:
+            cache[uid] = twin_export.unit_glb(state["cell"].twin.geo, uid)
+        if cache[uid] is None:
+            raise HTTPException(404, "the twin has no geometry for this unit")
+        return Response(cache[uid], media_type="model/gltf-binary")
 
     @app.get(f"{API}/twin/assets/{{name}}")
     def asset(name: str, s: Session = Depends(session)):
@@ -512,11 +533,20 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
         hz = min(max(hz, STREAM_HZ[0]), STREAM_HZ[1])
         await ws.accept()
         c = state["cell"]
+        poses: dict = {}
         try:
             seq = 0
             while True:
                 t0 = time.monotonic()
                 snap = c.snapshot()
+                arm = snap["arm"]
+                q = tuple(round(float(x), 3) for x in arm["joints_deg"])
+                key = (q, arm["tool"], "PADDLE" in snap["wafers"].values())
+                if key not in poses:  # bench-frame pose of every twin body, for the app's 3D view (SW-UI-R05)
+                    if len(poses) > 256:
+                        poses.clear()
+                    poses[key] = twin_export.body_poses(c.twin, list(key[0]), key[1], key[2])
+                arm["bodies"] = poses[key]
                 snap["seq"] = seq
                 seq += 1
                 await ws.send_json({"type": "state", "hz": hz, "data": snap})
@@ -539,5 +569,9 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             return
         finally:
             hub.queues.discard(q)
+
+    if ui_dir is not None and Path(ui_dir).is_dir():  # last, so /api/v1 routes take precedence
+        from fastapi.staticfiles import StaticFiles
+        app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="ui")
 
     return app

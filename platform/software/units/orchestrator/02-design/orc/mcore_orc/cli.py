@@ -61,6 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--port", type=int, default=8000)
     s.add_argument("--speed", type=float, default=1.0)
     s.add_argument("--data", default="data")
+    s.add_argument("--ui-dir", default="", help="serve the SW-UI web build (operator-ui app dist/) at /")
     for name in ("run", "plan", "plan-transits"):
         p = sub.add_parser(name)
         p.add_argument("--recipe", default="e2e-smoke")
@@ -77,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
         import uvicorn
 
         from .api import create_app
-        app = create_app(lambda: _sim_cell(a.speed), Path(a.data))
+        app = create_app(lambda: _sim_cell(a.speed), Path(a.data), ui_dir=Path(a.ui_dir) if a.ui_dir else None)
         uvicorn.run(app, host=a.host, port=a.port)
         return 0
     if a.cmd == "add-user":
