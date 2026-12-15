@@ -3,13 +3,13 @@
 Plane: [MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/) (WET-BNC).
 
 Design: `../02-design/design.md`. Its Q7 option B and the round-2 PM review define the bowl. Nothing is ordered by
-agents: order drafts go in `orders/` with status `draft`, and the owner places them. The JLCPCB split parts (WET-R03,
-WEE-M01) that recover the M3 Carvera time are an owner purchase that the PM is raising; they are **not** in any
-WET-BNC order.
+agents: order drafts go in `orders/` with status `draft`, and the owner places them. **WET-R03 is at JLCPCB CNC** (owner
+decision 2026-12-15, PM item 25): it is a line of the program order `00-program/bom/orders/ORD-018-jlcpcb-cnc-large-aluminium.md`
+(package `jlcpcb/`, owner item [MCORE-189](https://plane.raybello.com/voltpak/browse/MCORE-189/)), not a WET-BNC order. Drill and tap 4 × M3 on PCD 50 in W02 for its flange.
 
 | Step | Route / tool | Who (agent/human) | Est. hours | Depends on |
 |---|---|---|---|---|
-| B1 CAM for the Carvera parts in queue order P8: W02, R03, R04, R08, R09, W05, W06 ring, W06F disc, W06C collar, W07, W08, W09, W10, W11, W20 shells, W22 clamps, W06b trim ring (`carvera_rev1.py`: 69.0 h) | Carvera Air | agent CAM, human mills | 69 | stock (B3) |
+| B1 CAM for the Carvera parts in queue order P8: W02, R04, R08, R09, W05, W06 ring, W06F disc, W06C collar, W07, W08, W09, W10, W11, W20 shells, W22 clamps, W06b trim ring (`carvera_rev1.py`: 58.4 h; R03 at JLCPCB) | Carvera Air | agent CAM, human mills | 58 | stock (B3) |
 | B2 J01 shaft with the CTS-SPN J01 order (JLCPCB); S02 belt guard and W21 base plate with the CTS SendCutSend order | jlcpcb / sendcutsend | order drafts by the agent, the owner orders | — | — |
 | B3 COTS order draft from `bom.csv`, listed below. Every line is UNVERIFIED until quoted | cots | agent drafts, owner orders | 2 | — |
 | B4 **Bowl (Q7 option B).** (a) W06 ring from PP-H pipe Ø160 × 14.6 × 75. Profile the OD to 154 and the ID to 146 above the lip, from both ends (37 mm per side, long-reach 1/8 in end mill). Then the lip, hood, stub and R6 bellmouth. (b) W06F floor disc from 15 mm plate: radial O-ring groove, 6 PEEK M4 inserts from below, collar socket. (c) W06C collar: bore 40.8 → 42, faces. (d) Assemble with FFKM O-rings, lubricated only with DI water, and 6 × M4 A4 screws from below, torque 1.0 N m | Carvera + hand | human | (in B1) + 1 | B1 |

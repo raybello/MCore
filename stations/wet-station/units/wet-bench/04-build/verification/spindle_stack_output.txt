@@ -1,0 +1,62 @@
+# WET-BNC spindle stack check (spindle_stack.py, open-seat housing, PR #71)
+
+## WET-BNC  (drive turned 40.2 deg, raised 25 mm)
+
+pairs with touching or overlapping bounding boxes: 44; exact intersection volume > 0: 0
+  J01 shaft                x M03 bearing housing          0.000000 mm3
+  J01 shaft                x M04 seal block               0.000000 mm3
+  J01 shaft                x W02 drive plate              0.000000 mm3
+  J01 shaft                x C05 bearing lower            0.000000 mm3
+  J01 shaft                x C05 bearing upper            0.000000 mm3
+  J01 shaft                x sleeve upper                 0.000000 mm3
+  J01 shaft                x sleeve lower                 0.000000 mm3
+  J01 shaft                x C06 lip seal                 0.000000 mm3
+  J01 shaft                x C07 spindle pulley           0.000000 mm3
+  J01 shaft                x W20 drive pod                0.000000 mm3
+  J01 shaft                x C20 housing O-ring           0.000000 mm3
+  M03 bearing housing      x W02 drive plate              0.000000 mm3
+  M03 bearing housing      x C05 bearing lower            0.000000 mm3
+  M03 bearing housing      x C05 bearing upper            0.000000 mm3
+  M03 bearing housing      x sleeve upper                 0.000000 mm3
+  M03 bearing housing      x sleeve lower                 0.000000 mm3
+  M03 bearing housing      x M3 screw 1                   0.000000 mm3
+  M03 bearing housing      x M3 screw 2                   0.000000 mm3
+  M03 bearing housing      x M3 screw 3                   0.000000 mm3
+  M03 bearing housing      x M3 screw 4                   0.000000 mm3
+  M03 bearing housing      x W20 drive pod                0.000000 mm3
+  M03 bearing housing      x C20 housing O-ring           0.000000 mm3
+  M04 seal block           x C06 lip seal                 0.000000 mm3
+  M04 seal block           x W20 drive pod                0.000000 mm3
+  W02 drive plate          x sleeve lower                 0.000000 mm3
+  W02 drive plate          x M3 screw 1                   0.000000 mm3
+  W02 drive plate          x M3 screw 2                   0.000000 mm3
+  W02 drive plate          x M3 screw 3                   0.000000 mm3
+  W02 drive plate          x M3 screw 4                   0.000000 mm3
+  W02 drive plate          x W20 drive pod                0.000000 mm3
+  C05 bearing lower        x sleeve lower                 0.000000 mm3
+  C05 bearing lower        x W20 drive pod                0.000000 mm3
+  C05 bearing upper        x sleeve upper                 0.000000 mm3
+  C05 bearing upper        x W20 drive pod                0.000000 mm3
+  sleeve upper             x W20 drive pod                0.000000 mm3
+  sleeve lower             x C07 spindle pulley           0.000000 mm3
+  sleeve lower             x W20 drive pod                0.000000 mm3
+  C06 lip seal             x W20 drive pod                0.000000 mm3
+  C07 spindle pulley       x W20 drive pod                0.000000 mm3
+  M3 screw 1               x W20 drive pod                0.000000 mm3
+  M3 screw 2               x W20 drive pod                0.000000 mm3
+  M3 screw 3               x W20 drive pod                0.000000 mm3
+  M3 screw 4               x W20 drive pod                0.000000 mm3
+  W20 drive pod            x C20 housing O-ring           0.000000 mm3
+RESULT interference: 0 mm3 (PASS)
+
+bearing lower: face z 49.000 (CTS z), shoulder z 49.000; housing fills 100.0 % of the 0.05 mm slab beyond the face; distance bearing-housing 0.0000 mm -> ON THE SHOULDER (PASS)
+bearing upper: face z 97.000 (CTS z), shoulder z 97.000; housing fills 100.0 % of the 0.05 mm slab beyond the face; distance bearing-housing 0.0000 mm -> ON THE SHOULDER (PASS)
+bearing recess from the seat mouths: lower 1.0 mm, upper 1.0 mm
+drive plate top z 43.0 (CTS z): closes the lower seat 1.0 mm below the lower bearing (the outer ring cannot leave the seat); lower sleeve to drive plate 1.00 mm radial
+sleeve upper: z 102.0-109.0 (CTS), length 7.00 mm; to the shaft 0.0000 mm, to its inner ring 0.0000 mm
+sleeve lower: z 34.0-44.0 (CTS), length 10.00 mm; to the shaft 0.0000 mm, to its inner ring 0.0000 mm
+upper sleeve to the shaft flange: 0.0000 mm (flange bottom z 109.0)
+lower sleeve to the pulley hub: 0.0000 mm (hub top z 34.0)
+M3 screw heads to the drive pod (cover underside): 0.82 mm
+shaft J01 STEP identical to origin/main: True (sha ce54ac96f0ce): Ø10 g6 bearing seats, polished lip-seal end, length and flange unchanged. Lip seal 10 x 22 x 7 in the M04 Ø22 bore at z 12-19: unchanged. M04 change: floor top z 10 -> 8 (shaft end 1.0 mm above it; was 1 mm inside it)
+

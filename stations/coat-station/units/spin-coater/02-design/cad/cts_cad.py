@@ -84,9 +84,13 @@ EXH_XY = (-20.0, 50.0)          # exhaust port (moved from cts_params EXHAUST_XY
 
 # ---------------------------------------------------------------- M02 drive plate (6061)
 dp = box(-125, -75, -65, -15, *P.DRIVE_PLATE_Z).union(box(-75, 32, -35, 32, *P.DRIVE_PLATE_Z))
-dp = dp.cut(cyl(12, 30, 50)).cut(box(-104, -96, -44, -36, 30, 50).union(cyl(22, 30, 50, -100, -40)))
+dp = dp.cut(cyl(P.DRIVE_PLATE_BORE, 30, 50)).cut(box(-104, -96, -44, -36, 30, 50).union(cyl(22, 30, 50, -100, -40)))
 STANDOFFS = [(60 * math.cos(math.radians(a)), 60 * math.sin(math.radians(a))) for a in (75, 165, 285)]
 dp = dp.cut(cyl(11, 30, 50, *STANDOFFS[1]))
+HSCREWS = [(P.HOUSING_SCREW_PCD / 2 * math.cos(math.radians(a)), P.HOUSING_SCREW_PCD / 2 * math.sin(math.radians(a)))
+           for a in P.HOUSING_SCREW_ANG]
+for (x, y) in HSCREWS:                  # 4 x M3 tapped through (Ø2.5 tap drill) for the housing flange (PR #71)
+    dp = dp.cut(cyl(P.M3_TAP, 30, 50, x, y))
 add("M02 drive plate", dp, "6061")
 for i, (x, y) in enumerate([(-120, -60), (-120, -20), (25, -30), (25, 27)]):
     add(f"C11 drive plate standoff {i + 1} (COTS, simplified)", cyl(8, B["pad"] + B["t"], P.DRIVE_PLATE_Z[0], x, y))
@@ -95,11 +99,24 @@ for i, (x, y) in enumerate([(-120, -60), (-120, -20), (25, -30), (25, 27)]):
 h0, h1 = P.HOUSING_Z
 hs = cyl(P.HOUSING_OD, h0 + 5, h1).union(cyl(60, h0, h0 + 5))
 hs = hs.cut(cyl(12.5, h0 - 1, h1 + 1))
-for zb in P.BRG_Z:
-    hs = hs.cut(cyl(P.BRG["D"], zb, zb + P.BRG["B"]))
+# Ø19 H7 seats open to both ends (were closed pockets 1 mm inside each end: not machinable, bearings could not be
+# fitted), shoulders at z h0 + SEAT_DEPTH and h1 - SEAT_DEPTH, 0.5 x 45 entry chamfers; 4 x Ø3.4 flange holes (PR #71)
+c = P.SEAT_CHAMFER
+hs = hs.cut(cyl(P.BRG["D"], h0 - 0.01, h0 + P.SEAT_DEPTH)).cut(cyl(P.BRG["D"], h1 - P.SEAT_DEPTH, h1 + 0.01))
+for z, sgn in ((h0, 1), (h1, -1)):
+    cone = cq.Solid.makeCone(P.BRG["D"] / 2 + c + 0.01, P.BRG["D"] / 2 - 0.01, c + 0.02,
+                             cq.Vector(0, 0, z - sgn * 0.01), cq.Vector(0, 0, sgn))
+    hs = hs.cut(cq.Workplane().add(cone))
+for (x, y) in HSCREWS:
+    hs = hs.cut(cyl(P.HOUSING_SCREW_CLR, h0 - 1, h0 + 6, x, y))
 add("M03 bearing housing", hs, "6061")
 for i, zb in enumerate(P.BRG_Z):
     add(f"C05 bearing 61800-2Z {i + 1} (COTS, simplified)", tube(P.BRG["D"], P.BRG["d"], zb, zb + P.BRG["B"]))
+for tag, (z0, z1) in (("upper", P.SLEEVE_UPPER), ("lower", P.SLEEVE_LOWER)):
+    add(f"C21 spacer sleeve {tag} Ø12/10 x {z1 - z0:.0f} (COTS, simplified)", tube(P.SLEEVE_OD, P.SHAFT_D, z0, z1))
+for i, (x, y) in enumerate(HSCREWS):     # ISO 4762 M3 x 10: head Ø5.5 x 3, shank in the flange, core Ø2.5 in M02
+    scr = cyl(5.5, h0 + 5, h0 + 8, x, y).union(cyl(3.0, h0, h0 + 5, x, y)).union(cyl(P.M3_TAP, h0 - 5, h0, x, y))
+    add(f"C11 housing screw M3x10 {i + 1} (COTS, simplified)", scr)
 
 # ---------------------------------------------------------------- J01 spindle shaft (316, turned) and M05 chuck (PEEK)
 sh = cyl(P.SHAFT_D, P.SHAFT_Z0, P.SHAFT_Z1 - P.SHAFT_FLANGE_T).union(
@@ -120,7 +137,7 @@ add("M05 vacuum chuck", ch, "PEEK")
 
 # ---------------------------------------------------------------- M04 vacuum seal block (6061) + C06 PTFE lip seal
 s0, s1 = P.SEAL_BLOCK_Z
-sb = box(-16, 16, -16, 16, s0, s1).cut(cyl(22, s0 + 3, s1 + 1)).cut(cyl(4, s0 - 1, s1))
+sb = box(-16, 16, -16, 16, s0, s1).cut(cyl(22, s0 + P.SEAL_FLOOR_T, s1 + 1)).cut(cyl(4, s0 - 1, s1))
 sb = sb.cut(cq.Workplane("YZ").workplane(offset=0).center(0, s0 + 1.5).circle(2.2).extrude(17))
 add("M04 vacuum seal block", sb, "6061")
 add("C06 PTFE lip seal 10x22x7 (COTS, simplified)", tube(22, 10, s1 - 7, s1))

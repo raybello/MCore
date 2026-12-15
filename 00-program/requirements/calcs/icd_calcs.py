@@ -83,7 +83,7 @@ row("release force = preload_max + weight", round(22 + W, 2), "N", "<= 25 N OK")
 h("C4  ICD-02/04 resistor tool ID (10 k pull-up to 3.3 V, ADC on ID pin)")
 vref, rpu = 3.3, 10e3
 ids = [("1 scribe", 1.0e3), ("2 probe", 2.2e3), ("3 dispense", 4.7e3), ("4 nozzle", 10e3),
-       ("5 wafer fork", 22e3), ("6 spare", 47e3), ("none (open)", None)]
+       ("5 wafer fork", 22e3), ("6 teach pin tool", 47e3), ("none (open)", None)]
 prev = None
 for name, r in ids:
     v = vref if r is None else vref * r / (r + rpu)

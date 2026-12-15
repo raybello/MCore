@@ -293,7 +293,7 @@ row("drop on +24V / GND at 1 A, 2 m of 0.14 mm2", f"{dv:.2f}", "V", "pins 1/2 on
 r_contact = 0.10   # ohm per spring-pin contact (typ. < 50 mOhm, UNVERIFIED)
 r_loop = R_cond * L_cab * 2 + 2 * r_contact
 worst_shift = 0.0
-codes = sorted(list(P.ID_CODES.values()) + list(P.ID_RESERVED.values()))   # 47 k stays a reserved, decodable code
+codes = sorted(list(P.ID_CODES.values()) + list(P.ID_RESERVED.values()))   # 6 codes incl. 47 k = teach pin tool (ICD-02 2.7)
 for rid in codes:
     v0 = 3.3 * rid / (rid + P.ID_PULLUP)
     v1 = 3.3 * (rid * 1.01 + r_loop) / (rid * 1.01 + r_loop + P.ID_PULLUP * 0.99)
