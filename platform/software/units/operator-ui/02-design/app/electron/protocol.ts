@@ -16,6 +16,7 @@ const TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
   ".map": "application/json",
+  ".glb": "model/gltf-binary",
 };
 
 export function contentType(path: string): string {

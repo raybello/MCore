@@ -31,6 +31,7 @@ const PLAN: PlanResult = {
             { a: "link6", b: "WET-EXH|WET-EXH.shutter", b_part: "shutter", distance_mm: 16.4, rule_mm: 20, status: "amber" },
             { a: "link6", b: "ARM-RCK", b_part: "RCK-S01 base plate E (s5)", distance_mm: -0.5, rule_mm: 20, status: "red" },
             { a: "link5", b: "CTS-SPN", b_part: "ok part", distance_mm: 40, rule_mm: 20, status: "ok" },
+            { a: "link2", b: "SELF", b_part: "link6", distance_mm: 0, rule_mm: 5, status: "red" },
           ],
         },
       ],
@@ -48,16 +49,20 @@ describe("plan highlights (SW-UI-R08)", () => {
     expect(h.parts.has("CTS-SPN/ok part")).toBe(false);
     expect(h.bodies.get("fork-tines")).toBe("red");
     expect(h.bodies.get("link6")).toBe("red");
+    expect(h.bodies.get("link2")).toBe("red"); // self-collision: both links of the pair
+    expect(h.parts.has("SELF/link6")).toBe(false);
   });
   it("per selected step", () => {
     expect(planHighlights(PLAN, 0).parts.size).toBe(0);
     expect(planHighlights(PLAN, 1).parts.size).toBe(3);
+    expect(planHighlights(PLAN, 1).bodies.size).toBe(3);
     expect(planHighlights(null, null).parts.size).toBe(0);
-    expect(planHighlights(PLAN, null).bodies.size).toBe(2);
+    expect(planHighlights(PLAN, null).bodies.size).toBe(3);
   });
   it("lists failing pairs worst first", () => {
     const rows = failingPairs(PLAN);
     expect(rows[0]).toMatchObject({ status: "red", distance_mm: -0.5, a: "link6" });
+    expect(rows.find((r) => r.a === "link2")).toMatchObject({ b: "self", part: "link6" });
     expect(rows.at(-1)?.status).toBe("amber");
     expect(rows.every((r) => r.status !== "ok")).toBe(true);
     expect(failingPairs(PLAN, 0)).toEqual([]);

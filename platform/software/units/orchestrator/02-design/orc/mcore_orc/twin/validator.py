@@ -149,8 +149,14 @@ class Twin:
         self.cfg = config or load_config()
         self.geo = geo or load_cell()
         self.exclusions = []
+        self.self_exclusions: list[str] = []  # provisional self-collision allowances (kept out of transit contexts)
         extra_rules = []
+        from .selfcol import PROVISIONAL as SELF_PROVISIONAL
         for name in exclusions:
+            if name in SELF_PROVISIONAL:
+                self.self_exclusions.append(name)
+                self.geo.warnings.append(f"twin exclusion '{name}': {SELF_PROVISIONAL[name]['reason']}")
+                continue
             ex = self.cfg["provisional_exclusions"][name]
             self.exclusions.append(name)
             self.geo.warnings.append(f"twin exclusion '{name}': {ex['reason']}")
@@ -167,6 +173,8 @@ class Twin:
         self.static: list[StaticBody] = []
         self._build_static()
         self._build_moving()
+        from .selfcol import SelfCheck
+        self.selfcheck = SelfCheck(self, self.self_exclusions)
 
     # ------------------------------------------------------------------ static scene
     def _station(self, unit: str) -> str:
@@ -339,6 +347,8 @@ class Twin:
         """Fast yes/no for the planner: every pair rule + PLAN_MARGIN met (early exit on the first failure)."""
         if K.joint_margin_deg(K.rad(q_deg)) < self.rules["joint_margin_deg"]:
             return False
+        if not self.selfcheck.ok(q_deg, tool, wafer, margin=self.PLAN_MARGIN):  # arm self-collision (R37)
+            return False
         r = self.rules
         req = fcl.DistanceRequest()
         wl = self.cfg["walls"]
@@ -447,6 +457,8 @@ class Twin:
                 dd = float(w[:, 2].min() - wl["deck_z"])
                 mins[(body.name, "deck")] = PairResult(body.name, "deck", "deck top", round(dd, 2), r["arm_deck"],
                                                        "ok" if dd >= r["arm_deck"] else ("red" if dd <= 0 else "amber"))
+        for p in self.selfcheck.check(q_deg, tool, wafer):  # arm self-collision (SW-ORC-R37): link-link, tool-link
+            mins[(p.a, f"SELF:{p.b_part}")] = p
         res.min_by_pair = sorted(mins.values(), key=lambda p: p.distance_mm - (p.rule_mm if p.rule_mm > -1e9 else 0))
         res.violations = [p for p in mins.values() if p.status != "ok"]
         if res.joint_margin_deg < r["joint_margin_deg"]:
@@ -473,7 +485,7 @@ class Twin:
             jm = min(jm, c.joint_margin_deg)
             rank = {"ok": 0, "amber": 1, "red": 2}
             for p in c.min_by_pair:
-                k = (p.a, p.b)
+                k = (p.a, p.b, p.b_part) if p.b == "SELF" else (p.a, p.b)  # self pairs: one entry per body pair
                 if k not in allv or (rank[p.status], -p.distance_mm) > (rank[allv[k].status], -allv[k].distance_mm):
                     allv[k] = p
             if worst is None or rank[c.status] > rank[worst.status]:

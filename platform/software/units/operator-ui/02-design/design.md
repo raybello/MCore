@@ -76,12 +76,12 @@ Described in words and with screenshots of this app (the reference screenshots o
 
 ```
 +--------------------------------------------------------------------------------------------------+
-| MCore Cell | (o) Execute | Production (guided) |           Live 30 Hz | Control: op | op . operator |
+| MCore Cell | UNIT STATE (o) Execute | UNIT MODE Production (guided) |   [Release control] [theme] [logout] |
 +--------------------------------------------------------------------------------------------------+
 | Production (guided) | Manual (advanced) | Sequence editor | Runs and reports     PPR context: e2e-smoke 0.1.0 |
 +---------------------+------------------------------------------------+---------------------------+
 | Activities process  |                                                | Production (guided)       |
-| tree  [Process|     |  legend: Cell twin | 3 collision | 2 below rule|  recipe, slots, wafer     |
+| tree  [Process|     |  3 collision / contact   2 below rule        |  recipe, slots, wafer     |
 | Product|Resource]   |                                       [Iso]    |  Dry run  Start  [chip]   |
 |  e2e-smoke 0.1.0    |            3D cell twin (three.js)    [Front]  |  Reset Hold Unhold Stop   |
 |   Cell operation    |                                       [Top]    |  Abort Clear              |
@@ -95,17 +95,21 @@ Described in words and with screenshots of this app (the reference screenshots o
 |  N3 to_cts transfer |                                                |  Signals|Watch|Breakpoints|
 |  dry run ok ...     |                                                |  Signal Type Status Value |
 +---------------------+------------------------------------------------+---------------------------+
-| |< <| > || [] |> >|  [==== steps strip / timeline scrubber ===========]  Live 00:12:31.4 / 00:19:51 sim 10x |
+| |< <| > || [] |> >|  [==== steps strip / timeline scrubber ==========]  Live  00:12:31.4 / 00:19:51  sim 10x |
 +--------------------------------------------------------------------------------------------------+
-| http://cell:8000 | Bench frame, mm, Z up | Alarms 0 | Safety ok | Twin: 2 named simulation exclusions |
+| Live 30 Hz  http://cell:8000  Simulated cell  Control: op  User op (operator)  Alarms 0  Safety ok  ...  |
 +--------------------------------------------------------------------------------------------------+
 ```
 
-* **Top bar:** product name, PackML state (icon + word, tone by state), unit mode, key-switch indicator when the IOB
-  reads MAINT, link state (Live n Hz / Stale / Disconnected), control-lock holder and the Take / Request / Release /
-  Force buttons, user and role, theme toggle, log out.
-* **Context bar:** the four workspaces and the PPR context (the open program), "Simulated cell" when SW-ORC runs
-  simulated.
+* **Top bar:** product name, then labelled fields **Unit state** (icon + word, tone by state) and **Unit mode**, and
+  **Key switch MAINT** when the IOB reads it; on the right only buttons: Take / Request / Release control, Force
+  take-over (engineer), theme, log out.
+* **Context bar:** the four workspaces and the PPR context (the open program).
+* **Footer (status bar):** link state (Live n Hz / Stale / Disconnected), cell address, "Simulated cell", control-lock
+  holder, user and role, alarms, safety state, twin simulation exclusions, frame and units.
+* **No badges or pill-shaped elements** (owner UI review 2026-12-15): every element is a button, label text, a form
+  field or footer information; status is coloured label text with an icon. Buttons are squared (2–4 px radius) as in
+  the reference tools.
 * **Left:** activities process tree (Process / Product / Resource), with per-step status icons, run state, and a
   breakpoint dot per step; below it Step information and Machine position.
 * **Centre:** the 3D cell twin with legend, view toolbar, stale overlay and the camera viewer inset.
@@ -124,11 +128,27 @@ Described in words and with screenshots of this app (the reference screenshots o
 
 `src/lib/tokens.ts` is the single token file: 24 colour tokens per theme (bg, surface 1–3, border, text, text-muted,
 accent, status ok / amber / red with their soft backgrounds, viewport, grid, part greys, arm, stale), 3D status fills,
-spacing (4–32 px), radii (4 / 6 / 8 px), a type scale (11–18 px; Inter / system UI; tabular monospace for numbers),
+spacing (4–32 px), radii (2 / 3 / 4 px, squared as the reference tools), a type scale (11–18 px; Inter / system UI; tabular monospace for numbers),
 motion (80 / 160 ms) and the 24 px minimum control size. `tokensCss()` turns it into CSS custom properties: light on
 `:root`, dark on `:root[data-theme=dark]`; the 3D view reads the same tokens. Flat design: no gradients (a unit test
 scans every source and the generated CSS), 1 px borders, no shadows; Lucide icons only; no emoji (a unit test scans
 every source, style and test file for pictographic code points).
+
+**Touch and tablets (owner review 2026-12-15):** on a coarse pointer (iPad, touch screen on the cell) every control
+is ≥ 44 × 44 px (Apple HIG 44 pt; WCAG 2.2 SC 2.5.5), tree rows, table rows, tabs and panel headers grow to 40–44 px,
+type steps up one size; with a mouse controls are ≥ 32 px (WCAG 2.2 SC 2.5.8 needs 24). Side panels narrow at
+≤ 1400 px and ≤ 1100 px wide; sub-tab rows scroll instead of clipping. Icon + text pairs are centred on one axis
+everywhere.
+
+**Collapsible side panels (owner review 2026-12-15):** the left and right panels hide independently, or both at once
+("3D only"), from the view toolbar or the keys `[`, `]` and `\`, so the 3D view can use the whole width while a
+device or a simulation runs; the canvas resizes with the grid.
+
+![3D only: both side panels collapsed](img/ui_3d_only.png)
+
+| iPad landscape (1180 × 820, touch) |
+|---|
+| ![iPad touch layout](img/ui_ipad_touch.png) |
 
 Contrast, checked by `tests/unit/misc.test.ts` for both themes: text, muted text, red, amber, ok and accent ≥ 4.5:1 on
 every surface, status text on its soft background ≥ 4.5:1, strong borders ≥ 3:1 (WCAG 2.2 SC 1.4.3, 1.4.11).
@@ -225,12 +245,29 @@ window; web: the browser's print). Images, metrology and probe results appear as
 
 ## 7. 3D twin (R05, R12, R26)
 
-* **Scene:** `GET /twin/scene` (units, articulations resolved to their parts and pivot, tool units, seats, rules,
-  warnings) and `GET /twin/arm` (the twin's 12 moving bodies: link1–6 hulls, changer / tool bodies, fork neck, tines,
-  wafer prism, in their body frames). Unit geometry: `GET /twin/mesh/{UNIT}.glb`, the twin's own parts per unit
-  (bench mm, Z up, already placed, one node per part with the part name), for every unit including the PRS units that
-  only have a STEP cache and the units that are envelope boxes (drawn translucent). Measured on main: **937 parts,
-  428 982 triangles** for the whole cell (`viewStats()` in the e2e suite).
+* **Models:** every unit is drawn from its **current CAD export** on the cell PC (`<unit>/02-design/cad/export/<UNIT>.glb`,
+  the PRS units from SW-ORC's STEP cache of their mapped STEP, which SW-ORC flags when stale), loaded by SW-ORC exactly
+  as the twin and `tools/assemble_cell.py` load them and served per unit as `GET /twin/mesh/{UNIT}.glb` (bench mm,
+  Z up, placed, one node per part with its part name, **PBR colour and finish from `00-program/layout/materials.yaml`**).
+  The view loads them without the simulation exclusions, so excluded parts (the F1 slot-5 cradle) are still drawn.
+  Units without CAD yet are their envelope boxes in the translucent `envelope` look of materials.yaml. Measured on main:
+  **943 parts, 435 298 triangles**.
+* **Arm (R34):** the reBot B601-DM is drawn from the **vendor visual meshes** (Seeed-Projects/reBot-DevArm @ 99255f66,
+  the commit SW-ORC's URDF joints come from; CERN-OHL-W-2.0, licence in `app/public/models/REBOT-LICENSE.txt`),
+  decimated by `calcs/arm_visual.py` from 409 526 to 122 928 triangles (2.2 MB GLB, vendor materials: Seeed yellow,
+  matte black, hardware black, anodised grey, silver trim). Each mesh is in its URDF link frame, so the view poses it
+  with the `arm.bodies` link pose SW-ORC streams (base_link from link1 and J1); `tests/unit/fk.test.ts` proves the UI
+  link transforms equal SW-ORC `fk_frames` within 0.1 mm at park and five random poses (fixture
+  `calcs/fk_fixture.py`). ARM-INT's simplified link boxes are hidden when the vendor model loads.
+* **Moving CAD:** the ARM-ATC changer is modelled in the park pose; it follows the flange (`rigid_followers`: link pose(t) × inv(link pose at park), the changer on the flange).
+  **Tools:** each tool's own model is drawn where the cell model has it: parked as exported (rack slot or PRS dock), or
+  **on the flange while coupled** (`tool_mounts`: flange(t) × inv(flange pose at its parking place, from the coupling
+  path SW-ORC uses)). Fork = ARM-WEE CAD, scribe = PRS-T1S CAD (rev B); the probe (PRS-T2P), dispense (PRS-T3D) and
+  nozzle (PRS-T4N) tools have **no CAD yet** in any branch (their units are not designed), so they show as their
+  envelopes until those units export a GLB (ADR-0018), with no app change.
+* **Collision bodies:** the twin's own simplified bodies (`GET /twin/arm`: link hulls, changer, fork neck, tines, wafer
+  prism) are hidden behind the CAD models and shown with the "Collision bodies" toggle, and always when the dry run
+  flags one red or amber.
 * **Live:** each `/ws/state` frame carries `arm.bodies` (the bench-frame 4×4 of every moving body for the current
   joints, tool and wafer-on-paddle, computed by the engine with `Twin.placed_moving`), lids and shutter (0..1, applied
   with the twin's articulation rule: translate × value, or rotate about Y through the hinge), tool locations (a tool
@@ -243,6 +280,22 @@ window; web: the browser's print). Images, metrology and probe results appear as
 * **Display only:** colours come from the dry run; the app computes no distance and no kinematics.
 
 ![Simulated e2e-smoke run playing in the 3D view](img/ui_sim_run.gif)
+
+### 7.1 Arm self-collision at rest (owner report 2026-12-15)
+
+Root cause (`calcs/self_collision.py`, python-fcl exact distances, SW-ORC kinematics): **the ARM-INT park
+[0, -75, -10, 70, 0, 0] deg itself self-collides** on the vendor collision meshes (non-adjacent link2-link6 -7.6 mm,
+link1-link6 -2.4 mm, base_link-link6 -0.6 mm, link2-link5 -0.4 mm; the changer and fork neck hang into the arm's own
+base). The rendering was not at fault: the UI pose equals SW-ORC forward kinematics within 0.1 mm. What the old view
+showed on top: ARM-INT's simplified link boxes (drawn static at park) overlap each other by up to 76.7 mm, and the
+twin's grown link hulls by up to 43.3 mm; neither is used for drawing any more (hulls only with the "Collision bodies"
+toggle or when flagged). The twin had no self-collision check: SW-ORC-R37 adds it (SW-ORC design §8.7), and the dry run
+reports self pairs (`b = "SELF"`) which the view colours on both bodies. Proposed park [0, -62.5, -45, 70, 0, 0] deg
+(`calcs/park_search.out.md`: self ≥ 29.6 mm on the 5 mm pairs, ≥ 20.1 mm above every ICD-03 cell rule for every tool
+state) is routed to ARM-INT (the passive J3 drop onto P04 and the parked envelope still to check). Until then the
+simulation runs with two named, logged exclusions (SW-ORC finding F9).
+
+![The idle arm, vendor model on SW-ORC kinematics, nothing highlighted](img/ui_idle_arm.png)
 
 ## 8. Security (R15, R23, R24, R30)
 
@@ -275,7 +328,9 @@ ruff clean; new `tests/test_api_ui.py`):**
 |---|---|---|
 | `GET /twin/arm` | `mcore_orc/api.py`, `twin/export.py` | the moving bodies as meshes, so the app draws what the twin checks and a violation's body name is a mesh name |
 | `arm.bodies` in every `/ws/state` frame (cached per joint vector) | `api.py` | the engine's poses; the app needs no kinematics |
-| `GET /twin/mesh/{UNIT}.glb` | `api.py`, `twin/export.py` | the twin's parts per unit, incl. STEP-cache and envelope units (the PRS units have no GLB) |
+| `GET /twin/mesh/{UNIT}.glb` | `api.py`, `twin/export.py` | every unit's current export per unit (incl. STEP-cache and envelope units; the PRS units have no GLB), without the simulation exclusions, with materials.yaml PBR colours |
+| self-collision (SW-ORC-R37): `twin/selfcol.py`, `data/b601dm_collision.npz`, `calcs/arm_selfcol_cache.py`, `TaughtPoseError` at start-up, `check_path` keys self pairs per body pair, sim exclusions `arm-self-fold-arm-int-r06`, `cts-handoff-link4-base` | `twin/`, `cell.py`, `cli.py`, `tests/test_selfcol.py` | owner direction 2026-12-15 (the arm at rest collided with itself) |
+| `tool_mounts`, `rigid_followers` in `/twin/scene` | `api.py`, `twin/export.py` | tool models on the flange while coupled; B601-DM links and the ARM-ATC changer follow their bodies |
 | `seats`, `articulations_resolved` in `/twin/scene` | `api.py`, `twin/export.py` | wafer positions; lids and shutter without pattern matching in the app |
 | `mcore-orc serve --ui-dir <dist>` (static mount after the API routes) | `api.py`, `cli.py` | R03: the web app served from the cell PC |
 | `MovingBody.local_faces` | `twin/validator.py` | keeps the triangles the hulls are built from (no behaviour change) |
@@ -291,39 +346,40 @@ run's `di_check` is refused. The e2e flow runs one recipe per simulated cell unt
 
 | Req | How it is met | Evidence |
 |---|---|---|
-| R01 | live camera inset (2 Hz poll, C2), job queue = recipe and program in the tree, run progress (tree run states, step strip, player clock), station status (Machine position, signals), alarms (signals tab, status bar, toasts), manual jog with limits (Joint jog, limits from `/twin/arm`, 10° band) | screenshots; e2e |
-| R02 | Runs and reports: SW-ORC report, export HTML / PDF | `RunsView.tsx` |
-| R03 | login, roles, same app on the web (served by SW-ORC `--ui-dir`) and desktop; cell address over Ethernet / Wi-Fi / USB-C link, discovery in the desktop app | e2e web + Electron projects |
-| R04 | Electron + React + three.js; one codebase; Windows / macOS / Linux builds of the same shell (packaging in 04-build, Q1) | `app/` |
-| R05 | §7; 30 Hz stream; display latency measured (§12) | e2e (`link2` moves), `viewStats()` |
-| R06 | §6 guided; ladder; gated commands; step-through | e2e "guided" |
-| R07 | §6 advanced; `/plan` before every move; Start only after the exact list passed | unit (`canStartSequence`), e2e "advanced" |
-| R08 | §6 validation display | e2e: tree step red, legend, `fork-tines` and a cell part red, pair table |
-| R09 | §3 layout | screenshots |
-| R10 | §4; tests for gradients, emoji, icon library | `visual-rules.test.ts` |
-| R11 | §6 editor; ajv; field paths | unit `validate.test.ts`, e2e "editor", "uploads" |
-| R12 | simulation through the same screens and stream; speed 1–50× | e2e at 50× |
-| R13 | control lock: take, request, release, force, take-over prompt, read-only otherwise | e2e "take-over" |
-| R14 | Playwright e2e on Electron (and web): login, guided run, advanced with a refused step, take-over, editor, uploads; unit tests for every validator | `e2e/flows.spec.ts`, `tests/unit/` |
-| R15 | §8 | design review (I) |
-| R16 | §2 | this document |
-| R17 | §4; contrast test | `misc.test.ts` |
-| R18 | TypeScript everywhere (strict, `noUncheckedIndexedAccess`, `noImplicitOverride`), ESLint + typescript-eslint, generated schema types with `--check` in CI | `tsconfig.json`, `eslint.config.ts`, `scripts/gen-types.ts` |
-| R19 | `lib/packml.ts` gates; every refusal shown with paths | unit |
-| R20 | link chip, stale overlay, back-off, no queued commands | unit `socket-replay.test.ts` |
-| R21 | §6 signals | unit `misc.test.ts` |
-| R22 | §6 player | unit |
-| R23 | §8 | unit + e2e "uploads" |
-| R24 | §8 | unit `math-protocol.test.ts`; Electron e2e |
-| R25 | readouts with frame and unit (`lib/format.ts`), status bar "Bench frame, mm, Z up" | unit |
-| R26 | §12 measurement | visuals run |
-| R27 | keyboard reachable (native buttons, tabs, selects), player keys (Space replay play / pause, `.` `,` frame step, Home, End = Live; no cell command on a key), named views, 24 px minimum | design review (I) |
-| R28 | §11 | CI job `operator-ui` |
-| R29 | §9 | this document |
-| R30 | §8 | unit (401 logout, countdown), e2e (take-over) |
-| R31 | §6 runs | |
-| R32 | pnpm 12.8.1 pinned in `packageManager`, `pnpm-lock.yaml`, `--frozen-lockfile` in CI | `app/package.json` |
-| R33 | Next.js static export; `app://` protocol; web build served by SW-ORC; Playwright on both | `next.config.ts`, `electron/main.ts`, `playwright.config.ts` |
+| SW-UI-R01 | live camera inset (2 Hz poll, C2), job queue = recipe and program in the tree, run progress (tree run states, step strip, player clock), station status (Machine position, signals), alarms (signals tab, status bar, toasts), manual jog with limits (Joint jog, limits from `/twin/arm`, 10° band) | screenshots; e2e |
+| SW-UI-R02 | Runs and reports: SW-ORC report, export HTML / PDF | `RunsView.tsx` |
+| SW-UI-R03 | login, roles, same app on the web (served by SW-ORC `--ui-dir`) and desktop; cell address over Ethernet / Wi-Fi / USB-C link, discovery in the desktop app | e2e web + Electron projects |
+| SW-UI-R04 | Electron + React + three.js; one codebase; Windows / macOS / Linux builds of the same shell (packaging in 04-build, Q1) | `app/` |
+| SW-UI-R05 | §7; 30 Hz stream; display latency measured (§12) | e2e (`link2` moves), `viewStats()` |
+| SW-UI-R06 | §6 guided; ladder; gated commands; step-through | e2e "guided" |
+| SW-UI-R07 | §6 advanced; `/plan` before every move; Start only after the exact list passed | unit (`canStartSequence`), e2e "advanced" |
+| SW-UI-R08 | §6 validation display | e2e: tree step red, legend, `fork-tines` and a cell part red, pair table |
+| SW-UI-R09 | §3 layout | screenshots |
+| SW-UI-R10 | §4; tests for gradients, emoji, icon library | `visual-rules.test.ts` |
+| SW-UI-R11 | §6 editor; ajv; field paths | unit `validate.test.ts`, e2e "editor", "uploads" |
+| SW-UI-R12 | simulation through the same screens and stream; speed 1–50× | e2e at 50× |
+| SW-UI-R13 | control lock: take, request, release, force, take-over prompt, read-only otherwise | e2e "take-over" |
+| SW-UI-R14 | Playwright e2e on Electron (and web): login, guided run, advanced with a refused step, take-over, editor, uploads; unit tests for every validator | `e2e/flows.spec.ts`, `tests/unit/` |
+| SW-UI-R15 | §8 | design review (I) |
+| SW-UI-R16 | §2 | this document |
+| SW-UI-R17 | §4; contrast test | `misc.test.ts` |
+| SW-UI-R18 | TypeScript everywhere (strict, `noUncheckedIndexedAccess`, `noImplicitOverride`), ESLint + typescript-eslint, generated schema types with `--check` in CI | `tsconfig.json`, `eslint.config.ts`, `scripts/gen-types.ts` |
+| SW-UI-R19 | `lib/packml.ts` gates; every refusal shown with paths | unit |
+| SW-UI-R20 | link chip, stale overlay, back-off, no queued commands | unit `socket-replay.test.ts` |
+| SW-UI-R21 | §6 signals | unit `misc.test.ts` |
+| SW-UI-R22 | §6 player | unit |
+| SW-UI-R23 | §8 | unit + e2e "uploads" |
+| SW-UI-R24 | §8 | unit `math-protocol.test.ts`; Electron e2e |
+| SW-UI-R25 | readouts with frame and unit (`lib/format.ts`), status bar "Bench frame, mm, Z up" | unit |
+| SW-UI-R26 | §12 measurement | visuals run |
+| SW-UI-R27 | keyboard reachable (native buttons, tabs, selects), player keys (Space replay play / pause, `.` `,` frame step, Home, End = Live; no cell command on a key), named views, 24 px minimum | design review (I) |
+| SW-UI-R28 | §11 | CI job `operator-ui` |
+| SW-UI-R29 | §9 | this document |
+| SW-UI-R30 | §8 | unit (401 logout, countdown), e2e (take-over) |
+| SW-UI-R31 | §6 runs | |
+| SW-UI-R32 | pnpm 12.8.1 pinned in `packageManager`, `pnpm-lock.yaml`, `--frozen-lockfile` in CI | `app/package.json` |
+| SW-UI-R33 | Next.js static export; `app://` protocol; web build served by SW-ORC; Playwright on both | `next.config.ts`, `electron/main.ts`, `playwright.config.ts` |
+| SW-UI-R34 | vendor arm on SW-ORC link poses; self pairs highlighted; idle cell clean; current CAD exports with materials; tool models on rack / dock / flange | `fk.test.ts`, `plan-activities.test.ts`, e2e flows 1 and 3 |
 
 ## 11. Test strategy and CI (R14, R28)
 
@@ -347,6 +403,14 @@ run's `di_check` is refused. The e2e flow runs one recipe per simulated cell unt
 
 Screenshots and the animation are taken from the app itself by `app/e2e/visuals.spec.ts` (Electron, against the
 simulator); `calcs/make_gif.py` assembles the GIF. Frames are not committed.
+
+| Measurement (R05, R26) | Value | Where |
+|---|---|---|
+| Scene size | 943 unit parts (435 298 triangles) + vendor arm (122 928 triangles) = 558 226 triangles, 12 collision bodies | `viewStats()`, e2e and visuals run |
+| Frame rate, Electron, development Mac (Apple GPU), 1600 × 960, full cell, simulated run at 10× | **60 fps** (display refresh cap) | `img/frames/meta.json` of the visuals run |
+| Display latency, frame received → drawn, p95 over 600 frames | **16.6 ms** (≤ 100 ms required; network excluded, localhost) | same |
+| Headless CI (SwiftShader software GL) | 2–6 fps, not representative; the e2e suite does not assert fps | |
+| N100 cell PC | to measure in 04-build (pre-review A6) | |
 
 ## 13. Cost, fabrication, Carvera
 

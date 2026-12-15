@@ -8,14 +8,13 @@ export function Toasts() {
   const msgs = useApp((s) => s.messages);
   const a = useActions();
   useEffect(() => {
-    const last = msgs.at(-1);
-    if (!last || last.tone === "error") return;
-    const t = setTimeout(() => a.dismiss(last.id), 6000);
-    return () => clearTimeout(t);
+    // short-lived: field errors also stay in their panel; the newest two are shown
+    const timers = msgs.slice(-2).map((m) => setTimeout(() => a.dismiss(m.id), m.tone === "error" ? 15000 : m.tone === "warn" ? 8000 : 4000));
+    return () => timers.forEach(clearTimeout);
   }, [msgs, a]);
   return (
     <div className="toasts" aria-live="polite">
-      {msgs.slice(-4).map((m) => (
+      {msgs.slice(-2).map((m) => (
         <div key={m.id} className={`toast ${m.tone}`} role={m.tone === "error" ? "alert" : "status"} data-testid={`toast-${m.tone}`}>
           {m.tone === "error" ? <OctagonX className="txt-red" /> : m.tone === "warn" ? <TriangleAlert className="txt-amber" /> : m.tone === "ok" ? <CircleCheck className="txt-ok" /> : <Info />}
           <div className="grow">

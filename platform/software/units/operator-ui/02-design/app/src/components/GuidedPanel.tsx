@@ -45,7 +45,7 @@ export function GuidedPanel() {
       <div className="panel-b col">
         {mode !== "Production" && (
           <div className="row">
-            <span className="chip tone-warn">Unit mode {mode}</span>
+            <span className="txt tone-warn">Unit mode {mode}</span>
             <button className="btn" disabled={!modeGate("Production", status, sv, online).enabled} title={modeGate("Production", status, sv, online).hint} onClick={() => void a.setMode("Production")}>
               Switch to Production
             </button>
@@ -100,7 +100,7 @@ export function GuidedPanel() {
             <ShieldCheck /> Confirm and continue
           </button>
         )}
-        <div className="row wrap" role="group" aria-label="PackML commands">
+        <div className="cmdgrid" role="group" aria-label="PackML commands">
           {COMMANDS.map((c) => {
             const g = commandGate(c, status, sv, online);
             return (
@@ -118,7 +118,7 @@ export function GuidedPanel() {
           ))}
           {pathIdx < 0 && state && (
             <div className="st now" data-state={state}>
-              <CircleDot /> {state} (exception path)
+              <CircleDot /> {state}
             </div>
           )}
         </div>
@@ -132,7 +132,7 @@ export function PlanChip() {
   if (!plan) return null;
   const s = planSummary(plan);
   return (
-    <span className={`chip tone-${plan.status === "ok" ? "ok" : plan.status}`} data-testid="plan-status" data-status={plan.status}>
+    <span className={`txt tone-${plan.status === "ok" ? "ok" : plan.status}`} data-testid="plan-status" data-status={plan.status}>
       Dry run {plan.status.toUpperCase()} · {s.ok} ok {s.amber ? `· ${s.amber} amber ` : ""}
       {s.red ? `· ${s.red} red ` : ""}· {s.minutes} min
     </span>

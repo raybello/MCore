@@ -77,7 +77,7 @@ export function LoginScreen({
           <input id="pw" data-testid="login-password" className="field" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
         </div>
         {err && (
-          <div className="chip tone-error" role="alert" style={{ height: "auto", padding: "4px 8px", whiteSpace: "normal" }}>
+          <div className="txt tone-error" role="alert" style={{ height: "auto", padding: "4px 8px", whiteSpace: "normal" }}>
             {err}
           </div>
         )}

@@ -55,7 +55,21 @@ const TABS: Array<{ id: Workspace; label: string; icon: ReactNode; hint: string 
 
 export function Workbench() {
   const ws = useApp((s) => s.workspace);
+  const panels = useApp((s) => s.panels);
   const a = useActions();
+  useEffect(() => {
+    // "[" left panel, "]" right panel, "\\" 3D only (both), unless typing in a field
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      const p = a.getPanels();
+      if (e.key === "[") a.setPanels({ left: !p.left });
+      else if (e.key === "]") a.setPanels({ right: !p.right });
+      else if (e.key === "\\") a.setPanels(p.left || p.right ? { left: false, right: false } : { left: true, right: true });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [a]);
   return (
     <div className="shell" data-testid="workbench">
       <TopBar />
@@ -73,13 +87,13 @@ export function Workbench() {
       ) : ws === "runs" ? (
         <RunsView />
       ) : (
-        <div className="main">
-          <div className="side left">
+        <div className={`main ${panels.left ? "" : "no-left"} ${panels.right ? "" : "no-right"}`} data-testid="main-grid">
+          <div className="side left" hidden={!panels.left}>
             <ActivitiesPanel />
             <StepInfoPanel />
           </div>
           <Viewport />
-          <div className="side right">
+          <div className="side right" hidden={!panels.right}>
             {ws === "guided" ? <GuidedPanel /> : <AdvancedPanel />}
             <RobotPanel />
             <SignalsPanel />
@@ -96,12 +110,12 @@ export function Workbench() {
 
 function ContextLabel() {
   const p = useApp((s) => s.program);
-  const simulated = useApp((s) => s.status?.simulated ?? false);
   return (
     <div className="context">
-      <Boxes size={14} aria-hidden /> PPR context:
-      <span className="mono" data-testid="ppr-context">{p ? programTitle(p) : "no program"}</span>
-      {simulated && <span className="chip tone-info">Simulated cell</span>}
+      <Boxes size={14} aria-hidden /> PPR context
+      <span className="mono" style={{ color: "var(--c-text)" }} data-testid="ppr-context">
+        {p ? programTitle(p) : "no program open"}
+      </span>
     </div>
   );
 }
@@ -109,11 +123,9 @@ function ContextLabel() {
 function TopBar() {
   const status = useApp((s) => s.status);
   const control = useApp((s) => s.control);
-  const user = useApp((s) => s.user);
   const role = useApp((s) => s.role);
   const theme = useApp((s) => s.theme);
   const requested = useApp((s) => s.requestedControl);
-  const link = useApp((s) => s.link);
   const a = useActions();
   const lv = lockView(control, requested);
   const state = status?.packml.state ?? "unknown";
@@ -121,77 +133,98 @@ function TopBar() {
   const dev = status?.safety.inputs?.key_dev_mode === true;
   return (
     <header className="topbar">
-      <div className="brand">
+      <div className="brand" style={{ paddingRight: 6 }}>
         <Factory size={20} aria-hidden /> MCore Cell
       </div>
-      <span className={`chip tone-${stateTone(state)}`} data-testid="packml-state" title="PackML UnitState (ISA-TR88.00.02)">
-        <CircleDot /> {state}
+      <span className="field-group" title="PackML UnitState (ISA-TR88.00.02)">
+        <span className="k">Unit state</span>
+        <span className={`v tone-${stateTone(state)}`}>
+          <CircleDot aria-hidden />
+          <span data-testid="packml-state">{state}</span>
+        </span>
       </span>
-      <span className="chip" data-testid="packml-mode" title="PackML UnitMode">
-        {mode ? MODE_LABEL[mode] : "-"}
+      <span className="field-group" title="PackML UnitMode">
+        <span className="k">Unit mode</span>
+        <span className="v" data-testid="packml-mode">
+          {mode ? MODE_LABEL[mode] : "-"}
+        </span>
       </span>
-      {dev && <span className="chip tone-warn" title="SYS-016 key switch read from the IOB">Key switch: MAINT</span>}
+      {dev && (
+        <span className="field-group" title="SYS-016 key switch read from the IOB">
+          <span className="k">Key switch</span>
+          <span className="v tone-warn">MAINT</span>
+        </span>
+      )}
       <span className="grow" />
-      <LinkChip link={link} />
-      <span className={`chip ${lv.kind === "mine" ? "tone-ok" : lv.kind === "other" ? "tone-warn" : ""}`} data-testid="lock-holder" title="Control lock (one controlling client)">
-        {lv.kind === "mine" ? <Lock /> : <LockOpen />} {lockLabel(lv, user)}
-      </span>
       {lv.kind === "mine" ? (
-        <button className="btn" onClick={() => void a.release()} data-testid="release-control">
-          Release
+        <button className="btn" onClick={() => void a.release()} data-testid="release-control" title="Release the control lock">
+          <LockOpen /> Release control
         </button>
       ) : (
-        <button className="btn primary" disabled={role === "viewer"} onClick={() => void a.acquire(false)} data-testid="take-control" title={role === "viewer" ? "viewers are read-only" : "request the control lock"}>
-          {lv.kind === "other" ? "Request control" : "Take control"}
+        <button
+          className="btn primary"
+          disabled={role === "viewer"}
+          onClick={() => void a.acquire(false)}
+          data-testid="take-control"
+          title={role === "viewer" ? "viewers are read-only" : "request the control lock"}
+        >
+          <Lock /> {lv.kind === "other" ? "Request control" : "Take control"}
         </button>
       )}
       {lv.kind === "other" && role === "engineer" && (
         <button className="btn danger" onClick={() => void a.acquire(true)} title="engineer force take-over (logged)">
-          Force
+          Force take-over
         </button>
       )}
-      <span className="chip" title="Logged-in user and role">
-        {user} · {role}
-      </span>
-      <button className="btn ghost icon" aria-label="Toggle theme" data-testid="theme-toggle" onClick={() => a.setTheme(theme === "dark" ? "light" : "dark")}>
+      <button className="btn ghost icon" aria-label="Toggle theme" title="Light / dark theme" data-testid="theme-toggle" onClick={() => a.setTheme(theme === "dark" ? "light" : "dark")}>
         {theme === "dark" ? <Sun /> : <Moon />}
       </button>
-      <button className="btn ghost icon" aria-label="Log out" onClick={() => void a.logout()}>
+      <button className="btn ghost icon" aria-label="Log out" title="Log out (releases control)" onClick={() => void a.logout()}>
         <LogOut />
       </button>
     </header>
   );
 }
 
-function LinkChip({ link }: { link: string }) {
-  const store = useAppStore();
-  const origin = store.getState().cellOrigin;
-  const rx = useApp((s) => s.rx);
-  const tone = link === "live" ? "tone-ok" : link === "stale" || link === "connecting" ? "tone-warn" : "tone-error";
-  return (
-    <span className={`chip ${tone}`} data-testid="link-state" title={`State stream ${origin}`}>
-      {link === "live" ? <Wifi /> : <Unplug />} {link === "live" ? `Live ${rx.hz} Hz` : link === "stale" ? "Stale" : link === "connecting" ? "Connecting" : "Disconnected"}
-    </span>
-  );
-}
-
 function StatusBar() {
   const status = useApp((s) => s.status);
+  const control = useApp((s) => s.control);
+  const requested = useApp((s) => s.requestedControl);
+  const user = useApp((s) => s.user);
+  const role = useApp((s) => s.role);
+  const link = useApp((s) => s.link);
+  const rx = useApp((s) => s.rx);
   const origin = useAppStore().getState().cellOrigin;
+  const lv = lockView(control, requested);
   const warnings = status?.twin_warnings ?? [];
+  const linkTone = link === "live" ? "tone-ok" : link === "stale" || link === "connecting" ? "tone-warn" : "tone-error";
   return (
     <footer className="statusbar">
-      <span className="mono">{origin}</span>
-      <span>Bench frame, mm, Z up</span>
-      <span>Alarms: {status?.alarms.length ?? 0}</span>
-      <span>Safety: {status?.safety.state ?? "-"}</span>
+      <span className={`item ${linkTone}`} data-testid="link-state" title={`State stream from ${origin}`}>
+        {link === "live" ? <Wifi /> : <Unplug />}
+        {link === "live" ? `Live ${rx.hz} Hz` : link === "stale" ? "Stale" : link === "connecting" ? "Connecting" : "Disconnected"}
+      </span>
+      <span className="item mono">{origin}</span>
+      {status?.simulated && <span className="item tone-info">Simulated cell</span>}
+      <span className={`item ${lv.kind === "mine" ? "tone-ok" : lv.kind === "other" ? "tone-warn" : ""}`} data-testid="lock-holder" title="Control lock (one controlling client)">
+        {lv.kind === "mine" ? <Lock /> : <LockOpen />} {lockLabel(lv, user)}
+      </span>
+      <span className="item">
+        <span className="k">User</span> <span className="v">{user} ({role})</span>
+      </span>
+      <span className="item">
+        <span className="k">Alarms</span> <span className={status?.alarms.length ? "tone-red" : "v"}>{status?.alarms.length ?? 0}</span>
+      </span>
+      <span className="item">
+        <span className="k">Safety</span> <span className={status?.safety.state === "ok" ? "v" : "tone-red"}>{status?.safety.state ?? "-"}</span>
+      </span>
       {warnings.length > 0 && (
-        <span className="txt-amber" title={warnings.join("\n")}>
+        <span className="item tone-amber" title={warnings.join("\n")}>
           Twin: {warnings.length} named simulation exclusion{warnings.length > 1 ? "s" : ""}
         </span>
       )}
       <span className="grow" />
-      <span>SW-ORC is authoritative; the app shows its dry-run results</span>
+      <span className="item">Bench frame, mm, Z up</span>
     </footer>
   );
 }

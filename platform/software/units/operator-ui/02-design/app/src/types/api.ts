@@ -174,6 +174,13 @@ export interface TwinScene {
   arm: { model: string; park_deg: number[] };
   warnings: string[];
   seats?: Record<string, { xyz: number[]; heading_deg: number }>;
+  /** per tool: the flange pose at its parking place, to draw the tool model on the flange while coupled */
+  tool_mounts?: Record<string, { unit: string; at: string; flange_at_park: number[] }>;
+  /** parts modelled in the park pose that follow a moving body (B601-DM links, ARM-ATC changer) */
+  rigid_followers?: {
+    follow: Array<{ unit: string; parts: string[]; body: string; ref: number[] }>;
+    hidden: Array<{ unit: string; parts: string[] }>;
+  };
 }
 
 export interface ArmBody {

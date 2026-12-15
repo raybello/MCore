@@ -112,3 +112,45 @@ export function viewDirection(v: ViewName): [number, number, number] {
       return [0.62, -0.85, 0.72];
   }
 }
+
+/** Inverse of a rigid row-major pose (rotation transposed, translation -R^T t). */
+export function invertRigid(m: Mat4): Mat4 {
+  const r = [m[0]!, m[1]!, m[2]!, m[4]!, m[5]!, m[6]!, m[8]!, m[9]!, m[10]!];
+  const t = [m[3]!, m[7]!, m[11]!];
+  const rt = [r[0]!, r[3]!, r[6]!, r[1]!, r[4]!, r[7]!, r[2]!, r[5]!, r[8]!];
+  const ti = [0, 1, 2].map((i) => -(rt[i * 3]! * t[0]! + rt[i * 3 + 1]! * t[1]! + rt[i * 3 + 2]! * t[2]!));
+  return [rt[0]!, rt[1]!, rt[2]!, ti[0]!, rt[3]!, rt[4]!, rt[5]!, ti[1]!, rt[6]!, rt[7]!, rt[8]!, ti[2]!, 0, 0, 0, 1];
+}
+
+/** A part drawn at `ref` (the body's pose when the CAD was modelled) follows the body: body(t) x inv(ref). */
+export function followerPose(bodyNow: Mat4, ref: Mat4): Mat4 {
+  return multiply(bodyNow, invertRigid(ref));
+}
+
+/** The flange pose of the frame: the twin's changer / tool body, whichever is placed. */
+export function flangePose(bodies: Record<string, number[]> | undefined): Mat4 | null {
+  return bodies?.["tool-fork"] ?? bodies?.["tool-none"] ?? bodies?.["tool-docking"] ?? null;
+}
+
+/**
+ * Where to draw a tool unit's model: as exported at its parking place, on the flange (rigidly, from the flange pose
+ * at the parking place) while coupled, hidden anywhere else.
+ */
+export function toolPlacement(
+  location: string | undefined,
+  mount: { at: string; flange_at_park: number[] } | undefined,
+  bodies: Record<string, number[]> | undefined,
+): { visible: boolean; matrix: Mat4 } {
+  if (!mount || location === undefined || location === mount.at) return { visible: true, matrix: IDENTITY };
+  const fl = flangePose(bodies);
+  if (location === "FLANGE" && fl) return { visible: true, matrix: followerPose(fl, mount.flange_at_park) };
+  return { visible: false, matrix: IDENTITY };
+}
+
+/** URDF joint 1 origin of the reBot B601-DM (ReBot_Arm_DM.urdf, SW-ORC kinematics URDF_JOINTS[0]), mm. */
+export const J1_ORIGIN_MM: [number, number, number] = [-0.08416, 0, 84.65];
+
+/** base_link pose from the link1 pose and the J1 angle: base = link1 x inv(T(J1 origin) x Rz(q1)). */
+export function baseFromLink1(link1: Mat4, q1Deg: number): Mat4 {
+  return multiply(link1, invertRigid(multiply(translation(...J1_ORIGIN_MM), rotZ(q1Deg))));
+}

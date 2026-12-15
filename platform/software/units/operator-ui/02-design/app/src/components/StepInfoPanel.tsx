@@ -12,11 +12,11 @@ export function StepInfoPanel() {
   return (
     <section className="panel" style={{ height: "42%" }} aria-label="Step information">
       <div className="subtabs" role="tablist">
-        <button className="tab" role="tab" aria-selected={tab === "step"} onClick={() => setTab("step")}>
-          <Info /> Step information
+        <button className="tab" role="tab" title="Step information" aria-selected={tab === "step"} onClick={() => setTab("step")}>
+          <Info /> Step info
         </button>
-        <button className="tab" role="tab" aria-selected={tab === "machine"} onClick={() => setTab("machine")}>
-          <MapPin /> Machine position
+        <button className="tab" role="tab" title="Machine position" aria-selected={tab === "machine"} onClick={() => setTab("machine")}>
+          <MapPin /> Machine
         </button>
       </div>
       <div className="panel-b grow">{tab === "step" ? <StepInfo /> : <MachinePosition />}</div>
@@ -84,7 +84,7 @@ function StepInfo() {
       ) : null}
       {ps?.motions.map((m) => (
         <div key={m.path} className="row" style={{ fontSize: 12 }}>
-          <span className={`chip tone-${m.status === "ok" ? "ok" : m.status}`}>{m.status}</span>
+          <span className={`txt tone-${m.status === "ok" ? "ok" : m.status}`}>{m.status}</span>
           <span className="mono">{m.path}</span>
           <span className="muted">joint margin {m.joint_margin_deg} deg</span>
         </div>

@@ -389,6 +389,27 @@ re-checked on load, the software equivalent of taught via points; a changed plac
 | F7 | WET shutter timing: FW-IO closes the shutter by itself 20 s after it opens, but the first sequence kept it open from before the transit to the WET entry until after the return to park: 30.7–34.2 s in the TV-1 simulation; the shutter would have closed onto the paddle | WET-BNC, WET-EXH, FW-IO, ARM-INT | **Resolved in the engine (PM round 1):** staging poses outside the band, shutter open only for the in-band part, 100 mm/s through the opening, 15 s guard with retract; window 12.40 s (place) and 12.42 s (pick) for every WET hand-off of e2e-smoke and TV-1 with 1 and 2 wafers (max 12.42 s; planned in-band motion 11.3 s + 2 × 0.5 s shutter strokes): 0.4 s over the 12 s target, 2.6 s under the 15 s guard, 7.6 s inside the 20 s auto-close (target 12 s, FW-IO 20 s unchanged) |
 | F8 | Generic pick paths ended at the approach point above the seat; the CUR lid then closes with the wafer under it. Every pick now leaves the station horizontally at Z_s + A before the station closes | ARM-INT (teach) | pick paths retreat out of the station |
 
+### 8.7 Arm self-collision (R37; owner direction 2026-12-15, added in the SW-UI PR)
+`twin/selfcol.py`. Geometry: the vendor collision meshes of the reBot B601-DM (Seeed-Projects/reBot-DevArm @ 99255f66,
+`Rebot_Arm_description/DM/meshes/collision`, CERN-OHL-W-2.0), decimated by `calcs/arm_selfcol_cache.py` to 16 000
+triangles per link with a measured conservative deviation of 0.4-2.5 mm (subtracted), a 1 500-triangle screening level
+and the convex hull per link; posed by `kinematics.fk_frames` exactly as the twin's link bodies. Pairs: every
+non-adjacent link pair; the changer, fork neck, tines and wafer against every link except the one they are mounted on.
+Rule: contact red, below 5 mm amber; links one link apart (e.g. link4-link6 across link5, 1.6 mm structural at J5 = 0)
+contact-only. Part of `check_pose` (dry run, paths; violations `b = "SELF"`, `b_part` = the other body) and `pose_ok`
+(planner, + 0.5 mm). 3.8 ms per pose on the development workstation (hull and coarse screening, exact BVH distance
+only for close pairs). Start-up: park (fork with and without wafer, bare changer, docking tool) and every stored
+transit waypoint; a failure raises `TaughtPoseError`.
+
+**Finding F9 (owner decision 2026-12-15):** the ARM-INT park [0, -75, -10, 70, 0, 0] deg self-collides on the vendor
+meshes (link2-link6, link1-link6, base_link-link6, link2-link5, link1-link5 in contact; the changer and fork neck hang
+into the arm's own base) and so do many stored transit waypoints through it; the CTS-SPN hand-off brings link4 to
+1.0 mm (conservative) from base_link. Simulation-only named exclusions, logged on every run: `arm-self-fold-arm-int-r06`
+(the fold family: base_link, link1, link2 against link5, link6 and the tool bodies) and `cts-handoff-link4-base`
+(base_link-link4 down to 0.5 mm). The real cell refuses. Proposed park [0, -62.5, -45, 70, 0, 0] deg (SW-UI
+`calcs/park_search.out.md`) is routed to ARM-INT with its passive J3 drop and P04 checks; after it merges the stored
+transits are re-planned and the exclusions deleted. **Decided (PM, 2026-12-15):** both exclusions accepted as scoped (simulation only, logged on every run, the real cell refuses); the CTS hand-off re-teach is routed with the ARM-INT park task; the exclusions are deleted once that change merges.
+
 ## 9. Recovery and the run record (R04, R05)
 
 ### 9.1 Recovery
@@ -500,6 +521,7 @@ the same endpoints on a simulated cell (`mcore-orc serve --sim`), clock speed fr
 | SW-ORC-R34 | SimClock + simulators; the same engine and record; streamed on the same WS | §3.2; `test_e2e.py` |
 | SW-ORC-R35 | published JSON Schemas; errors with field path; upload type/size/content checks | §6.3; `test_sequences.py`, `test_api.py` |
 | SW-ORC-R36 | JSON, MSL, node graph → one step list → dry run | §6.3; `test_sequences.py` |
+| SW-ORC-R37 | arm self-collision on the vendor B601-DM meshes in every pose, path, dry run and planner query; start-up validation of park and stored transits | §8.7; `test_selfcol.py` |
 
 ## 12. Test strategy and CI (R07)
 `02-design/orc` is a pyproject package with `tests/`, so the repo-level `code-units` workflow runs `ruff`, `pytest`

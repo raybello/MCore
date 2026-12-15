@@ -91,7 +91,7 @@ export const STATUS_3D: Record<ThemeName, { red: string; amber: string; ok: stri
 };
 
 export const SPACE = { 0: "0px", 1: "4px", 2: "8px", 3: "12px", 4: "16px", 5: "20px", 6: "24px", 8: "32px" } as const;
-export const RADIUS = { sm: "4px", md: "6px", lg: "8px" } as const;
+export const RADIUS = { sm: "2px", md: "3px", lg: "4px" } as const; // squared, as the reference tools
 export const FONT = {
   family: `"Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif`,
   mono: `"JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace`,
@@ -99,7 +99,8 @@ export const FONT = {
   weight: { regular: 400, medium: 500, semibold: 600 },
 } as const;
 export const MOTION = { fast: "80ms", normal: "160ms" } as const;
-export const CONTROL_MIN_PX = 24; // WCAG 2.2 SC 2.5.8 target size (minimum)
+export const CONTROL_MIN_PX = 32; // mouse; WCAG 2.2 SC 2.5.8 needs >= 24
+export const CONTROL_MIN_TOUCH_PX = 44; // touch screens (pointer: coarse): Apple HIG 44 pt, WCAG 2.2 SC 2.5.5
 
 function kebab(s: string): string {
   return s.replace(/[A-Z0-9]/g, (m) => `-${m.toLowerCase()}`);
@@ -124,6 +125,7 @@ export function tokensCss(): string {
     `--motion-fast: ${MOTION.fast};`,
     `--motion-normal: ${MOTION.normal};`,
     `--control-min: ${CONTROL_MIN_PX}px;`,
+    `--control-min-touch: ${CONTROL_MIN_TOUCH_PX}px;`,
   ].join(" ");
   return `:root { ${common} ${themeVars("light")} color-scheme: light; }\n:root[data-theme="dark"] { ${themeVars("dark")} color-scheme: dark; }\n`;
 }

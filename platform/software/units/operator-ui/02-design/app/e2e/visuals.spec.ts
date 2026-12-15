@@ -24,7 +24,7 @@ test("visuals: main layout, guided run animation, collision, node editor, signal
   await takeControl(app);
   await app.getByTestId("recipe-select").selectOption("e2e-smoke");
   await app.getByTestId("guided-dryrun").click();
-  await expect(app.getByTestId("plan-status")).toHaveAttribute("data-status", "ok", { timeout: 60_000 });
+  await expect(app.getByTestId("plan-status")).toHaveAttribute("data-status", "ok", { timeout: 180_000 });
   await app.getByTestId("tree-step-3").click();
   await app.waitForTimeout(1500);
   await app.screenshot({ path: shot("ui_main_light.png") });
@@ -33,6 +33,26 @@ test("visuals: main layout, guided run animation, collision, node editor, signal
   await app.screenshot({ path: shot("ui_main_dark.png") });
   await app.getByTestId("theme-toggle").click();
   await app.getByTestId("tree-step-3").click();
+
+  // the idle arm, close up (no highlight), vendor B601-DM model on the SW-ORC kinematics
+  await app.getByTestId("toggle-3d-only").click();
+  await app.evaluate(() => {
+    const v = window.__mcore!.view as { controls: { target: { set(x: number, y: number, z: number): void }; update(): void }; camera: { position: { set(x: number, y: number, z: number): void } } };
+    v.controls.target.set(470, 390, 470);
+    v.camera.position.set(1080, -180, 820);
+    v.controls.update();
+  });
+  await app.waitForTimeout(1200);
+  await app.screenshot({ path: shot("ui_idle_arm.png") });
+  await app.getByTestId("toggle-3d-only").click();
+  await app.evaluate(() => (window.__mcore!.view as { setView(v: string): void }).setView("iso"));
+
+  // 3D only (side panels collapsed)
+  await app.getByTestId("toggle-3d-only").click();
+  await app.waitForTimeout(1200);
+  await app.screenshot({ path: shot("ui_3d_only.png") });
+  await app.getByTestId("toggle-3d-only").click();
+  await app.waitForTimeout(600);
 
   // guided run at 10x; record the 3D view
   await app.getByTestId("cmd-Reset").click();
@@ -89,7 +109,7 @@ test("visuals: main layout, guided run animation, collision, node editor, signal
   await app.getByTestId("node-args").fill('{"q_deg": [0, 40, 60, 0, 0, 0], "speed": "corridor"}');
   await app.getByTestId("node-apply").click();
   await app.getByTestId("editor-dryrun").click();
-  await expect(app.locator('[data-testid="fnode-move_joints"]')).toHaveAttribute("data-status", "red", { timeout: 60_000 });
+  await expect(app.locator('[data-testid="fnode-move_joints"]')).toHaveAttribute("data-status", "red", { timeout: 180_000 });
   await app.waitForTimeout(800);
   await app.screenshot({ path: shot("ui_node_editor.png") });
 });

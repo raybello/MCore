@@ -83,6 +83,8 @@ export interface AppState {
   /** single step (PackML Hold after the next step starts) and guided step-through (Hold before every step) */
   singleStep: boolean;
   stepThrough: boolean;
+  /** side panels shown (collapsible for a full 3D view while a device or simulation runs) */
+  panels: { left: boolean; right: boolean };
 }
 
 export interface Deps {
@@ -140,6 +142,7 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
     runParams: { slots: [1], waferD: 100.0 },
     singleStep: false,
     stepThrough: false,
+    panels: { left: true, right: true },
   }));
 
   const api = new OrcApi({ base: deps.restBase, fetch: deps.fetch, onUnauthorized: () => void actions.logout("session expired or revoked (401)") });
@@ -486,6 +489,14 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
 
     setRunParams(slots: number[], waferD: number): void {
       set({ runParams: { slots, waferD } });
+    },
+
+    getPanels(): { left: boolean; right: boolean } {
+      return get().panels;
+    },
+
+    setPanels(p: Partial<{ left: boolean; right: boolean }>): void {
+      set({ panels: { ...get().panels, ...p } });
     },
 
     setStepThrough(on: boolean): void {

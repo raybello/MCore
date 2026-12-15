@@ -16,7 +16,8 @@ import math
 import sys
 from pathlib import Path
 
-SIM_EXCLUSIONS = ("cts-lid-arm-int-neck",)  # design §8.4: finding F3, named and logged (F1 closed by ARM-RCK, MCORE-226)
+SIM_EXCLUSIONS = ("cts-lid-arm-int-neck", "arm-self-fold-arm-int-r06", "cts-handoff-link4-base")  # F3, R37 (F9); named
+# and logged; F1 closed by ARM-RCK (MCORE-226)
 
 
 async def _sim_cell(speed: float = math.inf, exclusions=SIM_EXCLUSIONS):

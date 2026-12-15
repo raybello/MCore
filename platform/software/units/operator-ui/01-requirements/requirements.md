@@ -2,7 +2,7 @@
 
 Plane: [MCORE-57](https://plane.raybello.com/voltpak/browse/MCORE-57/) (SW-UI). Seeded from plan.md 7.4.4; this file is
 the controlled copy for this unit. Rows R01–R15 are the plan.md v1.2 targets as rewritten by the SW-ORC PR #75 (owner
-decision 2026-12-15, Project Manager item 25, change-log row 49), word for word. Rows R16–R33 are derived requirements
+decision 2026-12-15, Project Manager item 25, change-log row 49), word for word. Rows R16–R34 are derived requirements
 added on 2026-12-15 from the owner directions of that day (industry design language, TypeScript throughout, pnpm, one Next.js static-export codebase for web and desktop), the
 SW-ORC interface (SW-ORC design §10, `platform/software/units/orchestrator/02-design/design.md`) and the published
 standards cited in the Source column. Nothing in plan.md is weakened.
@@ -50,6 +50,7 @@ hardware blocks HB1–HB8 are never overridable from software (ADR-0014, ADR-001
 | SW-UI-R31 | Run reports | the run list and each run's report come from SW-ORC (`/runs`, `/runs/{id}`, `/runs/{id}/report`); the app shows steps, PackML events, alarms, measurements and images and exports the report as HTML and PDF (Electron `printToPDF`; the web build uses the browser's print to PDF) | SW-UI-R02; SW-ORC design §9.2 | D |
 | SW-UI-R32 | Package manager | pnpm: `pnpm-lock.yaml` committed, no `package-lock.json` or `yarn.lock`, a `packageManager` field pinning the pnpm version; CI installs with `pnpm install --frozen-lockfile` and caches the pnpm store | owner direction 2026-12-15 | I |
 | SW-UI-R33 | One Next.js codebase for web and desktop | the renderer is one Next.js (App Router) TypeScript codebase built as a **static export** (`output: "export"`), so no Node server runs on the cell PC; the web build is static files served by SW-ORC (`--ui-dir`) or any static host and talks to SW-ORC over REST and WebSocket; the Electron shell (TypeScript main and preload) loads the same export through a custom `app://` protocol (not `file://`) and adds only desktop extras (cell discovery on the USB-C link, native file dialogs, PDF export) through a typed preload bridge; three.js and React Flow run as client components; Playwright e2e covers the web build in a browser and the Electron build | owner direction 2026-12-15 | T |
+| SW-UI-R34 | Arm model and self-collision display | the arm is drawn from the same kinematic model and link frames as SW-ORC (link poses streamed by SW-ORC, the vendor B601-DM visual meshes in those frames; never a second hand-built model); the UI link transforms equal SW-ORC forward kinematics within 0.1 mm (unit test); self-collision pairs (SW-ORC-R37) are highlighted red / amber on both bodies like any other pair; the idle cell shows no highlighted part (e2e); every unit is drawn from its current CAD export with its materials.yaml look, and each tool from its own model wherever the cell model has it (rack, dock or flange) | owner direction 2026-12-15 | T |
 
 ## Dependencies
 

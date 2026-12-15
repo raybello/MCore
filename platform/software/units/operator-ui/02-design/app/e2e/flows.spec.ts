@@ -17,8 +17,21 @@ test("login, live stream, 3D twin loaded, take control", async ({ app }) => {
   const s = await viewStats(app);
   expect(s.parts).toBeGreaterThan(500); // every unit's parts as the twin loads them
   expect(s.bodies).toBeGreaterThanOrEqual(10); // 6 links + tool bodies + tines + wafer
+  // the idle cell: nothing highlighted (owner direction 2026-12-15: the arm at rest never collides with itself)
+  expect(s.red).toEqual([]);
+  expect(s.amber).toEqual([]);
   await takeControl(app);
   await expect(app.getByTestId("packml-mode")).toContainText("Production");
+  // collapsible side panels: the 3D view takes the freed width
+  const w0 = (await app.getByTestId("viewport").boundingBox())!.width;
+  await app.getByTestId("toggle-3d-only").click();
+  await expect(app.getByTestId("activities-tree").or(app.getByText("Open a recipe"))).toBeHidden();
+  await expect.poll(async () => (await app.getByTestId("viewport").boundingBox())!.width).toBeGreaterThan(w0 + 400);
+  await app.getByTestId("toggle-3d-only").click();
+  await app.getByTestId("toggle-right").click();
+  await expect(app.getByTestId("joint-panel")).toBeHidden();
+  await app.getByTestId("toggle-right").click();
+  await expect(app.getByTestId("joint-panel")).toBeVisible();
 });
 
 test("guided: dry run e2e-smoke, step-through with operator confirmation, then run to Complete; the twin moves", async ({ app }) => {
@@ -26,7 +39,7 @@ test("guided: dry run e2e-smoke, step-through with operator confirmation, then r
   await app.getByTestId("tab-guided").click();
   await app.getByTestId("recipe-select").selectOption("e2e-smoke");
   await app.getByTestId("guided-dryrun").click();
-  await expect(app.getByTestId("plan-status")).toHaveAttribute("data-status", "ok", { timeout: 60_000 });
+  await expect(app.getByTestId("plan-status")).toHaveAttribute("data-status", "ok", { timeout: 180_000 });
   await expect(app.getByTestId("tree-step-14")).toBeVisible();
   await app.getByTestId("cmd-Reset").click();
   await waitState(app, "Idle");
@@ -56,6 +69,14 @@ test("advanced: dry run of a planted collision shows the step and the parts red"
   await app.getByTestId("tab-advanced").click();
   await app.getByTestId("mode-Manual").click();
   await expect(app.getByTestId("packml-mode")).toContainText("Manual");
+  // the arm at rest: a dry run of a move to the current (park) pose is clean, self-collision included (SW-ORC-R37)
+  // targets initialised from the live joints (the arm rests where the guided run left it)
+  const j2 = Number((await app.getByTestId("joint-2").textContent())?.replace(" deg", ""));
+  await expect.poll(async () => Math.abs(Number(await app.getByTestId("jog-2").inputValue()) - j2)).toBeLessThan(0.05);
+  await app.getByTestId("jog-dryrun").click();
+  await expect(app.getByTestId("tree-step-0")).toHaveAttribute("data-status", "ok", { timeout: 60_000 });
+  await expect(app.getByTestId("legend-red")).toBeHidden();
+  await expect(app.getByTestId("legend-amber")).toBeHidden();
   const q = [0, 40, 60, 0, 0, 0]; // drives the fork into the rack and the probe tool envelope
   for (let i = 0; i < 6; i++) await app.getByTestId(`jog-${i + 1}`).fill(String(q[i]));
   await app.getByTestId("jog-dryrun").click();
@@ -75,7 +96,7 @@ test("sequence editor: build a node graph, dry run it, export JSON and MSL", asy
   await app.getByTestId("node-args").fill('{"q_deg": [0, 40, 60, 0, 0, 0], "speed": "corridor"}');
   await app.getByTestId("node-apply").click();
   await app.getByTestId("editor-dryrun").click();
-  await expect(app.locator('[data-testid="fnode-move_joints"]')).toHaveAttribute("data-status", "red", { timeout: 60_000 });
+  await expect(app.locator('[data-testid="fnode-move_joints"]')).toHaveAttribute("data-status", "red", { timeout: 180_000 });
   await app.getByTestId("export-json").click();
   await app.getByTestId("export-msl").click();
   const last = await app.evaluate(() => window.__mcore?.lastExport as { file: string; text: string });

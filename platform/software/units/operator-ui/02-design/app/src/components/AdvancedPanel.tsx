@@ -52,7 +52,7 @@ export function AdvancedPanel() {
               );
             })}
           </div>
-          {mode === "Maintenance" && <span className="chip tone-warn">Development mode: arm at most 250 mm/s, hold-to-run, no WET (hardware enforced)</span>}
+          {mode === "Maintenance" && <span className="txt tone-warn">Development mode: arm at most 250 mm/s, hold-to-run, no WET (hardware enforced)</span>}
           <div className="row">
             <label className="lbl" htmlFor="action" style={{ width: 60 }}>
               Action
@@ -165,7 +165,7 @@ function JogPanel() {
         ))}
         <FieldErrors errors={errs} />
         <div className="row">
-          <button className="btn" data-testid="jog-dryrun" onClick={() => void a.dryRunSteps([{ id: "jog", action: "move_joints", args: { q_deg: target, speed: "corridor" } }], "jog")}>
+          <button className="btn" data-testid="jog-dryrun" disabled={q === null} title={q === null ? "waiting for the arm position" : "POST /plan for this move"} onClick={() => void a.dryRunSteps([{ id: "jog", action: "move_joints", args: { q_deg: target, speed: "corridor" } }], "jog")}>
             <FlaskConical /> Dry run move
           </button>
           <button className="btn primary" disabled={!can} title={can ? "move_joints at corridor speed after the SW-ORC dry run" : "Manual mode and the control lock"} onClick={() => void a.manualAction("move_joints", { q_deg: target, speed: "corridor" })}>

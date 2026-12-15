@@ -1,5 +1,5 @@
 "use client";
-import { Box, Camera, Eye, EyeOff, Maximize, OctagonX, TriangleAlert, Unplug } from "lucide-react";
+import { Boxes, Expand, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, Shrink, Camera, Eye, EyeOff, Maximize, OctagonX, TriangleAlert, Unplug } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CellView } from "@/twin/CellView";
 import type { ViewName } from "@/twin/math";
@@ -22,8 +22,10 @@ export function Viewport() {
   const theme = useApp((s) => s.theme);
   const highlights = useApp((s) => s.highlights);
   const link = useApp((s) => s.link);
+  const panels = useApp((s) => s.panels);
   const [ready, setReady] = useState(false);
   const [enclosure, setEnclosure] = useState(false);
+  const [bodiesOn, setBodiesOn] = useState(false);
   const [loading, setLoading] = useState("Loading the cell model");
 
   useEffect(() => {
@@ -72,22 +74,36 @@ export function Viewport() {
     <div className="viewport" data-testid="viewport" data-ready={ready ? "1" : "0"}>
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
       <div className="legend" aria-label="3D legend">
-        <span className="chip">
-          <Box /> Cell twin (SW-ORC geometry)
-        </span>
         {red > 0 && (
-          <span className="chip tone-red" data-testid="legend-red">
+          <span className="txt tone-red" data-testid="legend-red">
             <OctagonX /> {red} collision / contact
           </span>
         )}
         {amber > 0 && (
-          <span className="chip tone-amber" data-testid="legend-amber">
+          <span className="txt tone-amber" data-testid="legend-amber">
             <TriangleAlert /> {amber} below rule
           </span>
         )}
-        {loading && <span className="chip tone-info">{loading}</span>}
+        {loading && <span className="txt tone-info">{loading}</span>}
       </div>
       <div className="vtools" role="toolbar" aria-label="View">
+        <div className="vgroup" role="group" aria-label="Panels">
+          <button className="btn icon" data-testid="toggle-left" title={`${panels.left ? "Hide" : "Show"} the left panels ([)`} aria-label={panels.left ? "Hide left panels" : "Show left panels"} onClick={() => a.setPanels({ left: !panels.left })}>
+            {panels.left ? <PanelLeftClose /> : <PanelLeftOpen />}
+          </button>
+          <button
+            className={`btn icon ${!panels.left && !panels.right ? "active" : ""}`}
+            data-testid="toggle-3d-only"
+            title={panels.left || panels.right ? "3D only: hide both side panels (\\)" : "Show both side panels (\\)"}
+            aria-label={panels.left || panels.right ? "3D only" : "Show side panels"}
+            onClick={() => a.setPanels(panels.left || panels.right ? { left: false, right: false } : { left: true, right: true })}
+          >
+            {panels.left || panels.right ? <Expand /> : <Shrink />}
+          </button>
+          <button className="btn icon" data-testid="toggle-right" title={`${panels.right ? "Hide" : "Show"} the right panels (])`} aria-label={panels.right ? "Hide right panels" : "Show right panels"} onClick={() => a.setPanels({ right: !panels.right })}>
+            {panels.right ? <PanelRightClose /> : <PanelRightOpen />}
+          </button>
+        </div>
         {VIEWS.map((x) => (
           <button key={x.v} className="btn" title={`${x.label} view`} onClick={() => viewRef.current?.setView(x.v)}>
             {x.label}
@@ -107,10 +123,22 @@ export function Viewport() {
         >
           {enclosure ? <Eye /> : <EyeOff />}
         </button>
+        <button
+          className={`btn icon ${bodiesOn ? "active" : ""}`}
+          data-testid="toggle-bodies"
+          title="Show the twin's collision bodies (arm hulls, changer, tines) over the CAD models"
+          aria-label="Toggle collision bodies"
+          onClick={() => {
+            setBodiesOn(!bodiesOn);
+            viewRef.current?.setCollisionBodies(!bodiesOn);
+          }}
+        >
+          <Boxes />
+        </button>
       </div>
       {(link === "stale" || link === "down") && (
         <div className="overlay-stale" data-testid="stale-overlay">
-          <span className="chip tone-warn">
+          <span className="txt tone-warn">
             <Unplug /> {link === "stale" ? "Stale: no state frame for more than 0.5 s" : "Disconnected: reconnecting"}
           </span>
         </div>

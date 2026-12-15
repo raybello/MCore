@@ -9,7 +9,10 @@ import type { ArmModel, StateFrameData, Status3, TwinScene } from "@/types/api";
 import type { Highlights } from "@/lib/plan";
 import { COLORS, STATUS_3D, hexToInt, type ThemeName } from "@/lib/tokens";
 import {
-  absentToolUnits,
+  baseFromLink1,
+  flangePose,
+  followerPose,
+  toolPlacement,
   articulationIndex,
   articulationMatrix,
   articulationValues,
@@ -30,12 +33,15 @@ interface PartMesh {
   key: string; // "UNIT/part"
   base: "part" | "partAlt" | "envelope";
   articulation: string | undefined;
+  cad: THREE.Material | THREE.Material[]; // the material of the unit export (materials.yaml colour and finish)
+  follower: { body: string; ref: Mat4 } | undefined; // modelled in the park pose, follows a moving body
 }
 
 export type BinaryLoader = (path: string) => Promise<ArrayBuffer>;
 
 const STATION_ALT = new Set(["CTS-SPN", "WET-BNC", "CUR-HOT", "WIO-CAS", "WIO-PAL", "PRS-CHK", "PRS-FST", "ARM-RCK", "PRS-DCK"]);
 const HIDDEN_BY_DEFAULT = new Set(["FRM-ENC"]); // enclosure panels hide the cell; toggled from the view toolbar
+const WAFER = "#D4AF37"; // materials.yaml wafer-au (Si wafer, Cr/Au film)
 const ROOF_Z = 900; // bench mm; the enclosure roof is at deck + 793.8 (ICD-10)
 
 export class CellView {
@@ -51,6 +57,8 @@ export class CellView {
   private readonly wafers = new Map<string, THREE.Mesh>();
   private readonly unitGroups = new Map<string, THREE.Group>();
   private readonly roofGroups: THREE.Group[] = [];
+  /** high-fidelity B601-DM (vendor visual meshes): one group per URDF link, posed from the link bodies */
+  private readonly armLinks = new Map<string, { group: THREE.Group; meshes: Array<{ mesh: THREE.Mesh; cad: THREE.Material | THREE.Material[] }> }>();
   private materials = new Map<string, THREE.MeshStandardMaterial>();
   private twin: TwinScene | null = null;
   private theme: ThemeName = "light";
@@ -61,6 +69,7 @@ export class CellView {
   fps = 0;
   stale = false;
   showEnclosure = false;
+  showBodies = false;
   triangles = 0;
   private readonly latencies: number[] = [];
   private grid: THREE.GridHelper | null = null;
@@ -143,10 +152,14 @@ export class CellView {
     this.recolor();
   }
 
-  async load(twin: TwinScene, arm: ArmModel, loadBinary: BinaryLoader): Promise<void> {
+  async load(twin: TwinScene, arm: ArmModel, loadBinary: BinaryLoader, armUrl = "/models/rebot-b601-dm.glb"): Promise<void> {
     this.twin = twin;
     const loader = new GLTFLoader();
     const artIdx = articulationIndex(twin.articulations_resolved);
+    const followIdx = new Map<string, { body: string; ref: Mat4 }>();
+    for (const f of twin.rigid_followers?.follow ?? []) for (const n of f.parts) followIdx.set(`${f.unit}/${n}`, { body: f.body, ref: f.ref });
+    const hiddenKeys = new Set((twin.rigid_followers?.hidden ?? []).flatMap((h) => h.parts.map((n) => `${h.unit}/${n}`)));
+    const toolUnits = new Set(Object.values(twin.tool_units).map((t) => t.unit));
     let tris = 0;
     await Promise.all(
       twin.units.map(async (u) => {
@@ -174,7 +187,10 @@ export class CellView {
             key,
             base: envelope ? "envelope" : STATION_ALT.has(u.id) ? "partAlt" : "part",
             articulation: artIdx.get(key),
+            cad: mesh.material,
+            follower: followIdx.get(key),
           };
+          if (hiddenKeys.has(key)) mesh.visible = false;
           o.matrixAutoUpdate = false;
           o.updateMatrix();
           o.userData.partKey = key;
@@ -193,12 +209,13 @@ export class CellView {
           m.matrix.identity();
           group.add(m);
         }
+        if (toolUnits.has(u.id)) group.matrixAutoUpdate = false; // posed on the flange while the tool is coupled
         this.unitGroups.set(u.id, group);
         this.root.add(group);
         // roof-mounted parts of other units (smoke / heat detectors) hide with the enclosure
         const roof = new THREE.Group();
         roof.name = `${u.id}|roof`;
-        for (const m of [...group.children]) {
+        for (const m of toolUnits.has(u.id) ? [] : [...group.children]) {
           const bb = new THREE.Box3().setFromObject(m);
           if (u.id !== "FRM-ENC" && bb.min.z >= ROOF_Z) roof.add(m);
         }
@@ -223,8 +240,46 @@ export class CellView {
       this.bodies.set(name, mesh);
       this.armGroup.add(mesh);
     }
+    tris += await this.loadArmModel(armUrl);
     this.triangles = Math.round(tris);
     this.recolor();
+  }
+
+  /** The reBot B601-DM visual model (calcs/arm_visual.py); replaces ARM-INT's simplified link boxes when it loads. */
+  private async loadArmModel(url: string): Promise<number> {
+    let gltf;
+    try {
+      gltf = await new GLTFLoader().loadAsync(url);
+    } catch {
+      return 0; // keep the ARM-INT boxes
+    }
+    let tris = 0;
+    const meshes: THREE.Mesh[] = [];
+    gltf.scene.traverse((o) => {
+      if (o instanceof THREE.Mesh) meshes.push(o as THREE.Mesh);
+    });
+    for (const m of meshes) {
+      const name = (m.userData.name as string | undefined) ?? m.name;
+      const link = name.split("/")[0] ?? "";
+      let entry = this.armLinks.get(link);
+      if (!entry) {
+        const group = new THREE.Group();
+        group.name = `B601-DM ${link}`;
+        group.matrixAutoUpdate = false;
+        entry = { group, meshes: [] };
+        this.armLinks.set(link, entry);
+        this.armGroup.add(group);
+      }
+      m.removeFromParent();
+      m.matrixAutoUpdate = false;
+      m.matrix.identity();
+      entry.group.add(m);
+      entry.meshes.push({ mesh: m, cad: m.material });
+      const g = m.geometry;
+      tris += (g.index ? g.index.count : (g.attributes.position?.count ?? 0)) / 3;
+    }
+    for (const p of this.parts) if (p.unit === "ARM-INT" && p.key.startsWith("ARM-INT/B601-DM ")) p.mesh.visible = false;
+    return tris;
   }
 
   setEnclosure(show: boolean): void {
@@ -245,26 +300,34 @@ export class CellView {
     return null;
   }
 
+  /** Show the twin's simplified collision bodies (arm hulls, changer, tines) over the CAD models. */
+  setCollisionBodies(show: boolean): void {
+    this.showBodies = show;
+    this.recolor();
+    if (this.lastFrame) this.applyFrame(this.lastFrame);
+  }
+
   private recolor(): void {
     const c = COLORS[this.theme];
     for (const p of this.parts) {
       const st = this.highlights.parts.get(p.key);
       const hc = this.statusColor(st);
-      if (hc) p.mesh.material = this.material(`hl:${st}`, hc);
-      else if (p.base === "envelope")
-        p.mesh.material = this.material("envelope", c.partAlt, { transparent: true, opacity: 0.28, depthWrite: false });
-      else if (p.unit === "FRM-ENC") p.mesh.material = this.material("enclosure", c.part, { transparent: true, opacity: 0.18, depthWrite: false });
-      else p.mesh.material = this.material(p.base, p.base === "partAlt" ? c.partAlt : c.part);
+      // CAD colours and finish from the unit export (materials.yaml); red / amber from the dry run override them
+      p.mesh.material = hc ? this.material(`hl:${st}`, hc) : p.cad;
       p.mesh.userData.status = st ?? "ok";
     }
     for (const [name, m] of this.bodies) {
       const st = this.highlights.bodies.get(name);
       const hc = this.statusColor(st);
-      const base = name === "wafer" ? "#8C6BB1" : c.arm;
-      m.material = hc ? this.material(`hl:${st}`, hc) : this.material(`body:${name === "wafer" ? "wafer" : "arm"}`, base);
+      m.material = hc ? this.material(`hl:${st}`, hc) : this.material("body", c.arm, { transparent: true, opacity: 0.45, depthWrite: false });
       m.userData.status = st ?? "ok";
     }
-    for (const w of this.wafers.values()) w.material = this.material("wafer", "#8C6BB1");
+    for (const w of this.wafers.values()) w.material = this.material("wafer", WAFER);
+    for (const [link, e] of this.armLinks) {
+      const st = this.highlights.bodies.get(link);
+      const hc = this.statusColor(st);
+      for (const m of e.meshes) m.mesh.material = hc ? this.material(`hl:${st}`, hc) : m.cad;
+    }
   }
 
   /** Mirror one state frame (live or replayed). */
@@ -277,8 +340,21 @@ export class CellView {
     const bodies = f.arm.bodies ?? {};
     for (const [name, mesh] of this.bodies) {
       const m = bodies[name];
-      mesh.visible = m !== undefined && !(name === "wafer");
+      // the CAD models are drawn; a collision body shows on request, or when the dry run flags it
+      const flagged = this.highlights.bodies.has(name);
+      mesh.visible = m !== undefined && name !== "wafer" && (this.showBodies || flagged);
       if (m) setRowMajor(mesh, m);
+    }
+    for (const [link, e] of this.armLinks) {
+      const pose = link === "base_link" ? (bodies.link1 ? baseFromLink1(bodies.link1, f.arm.joints_deg[0] ?? 0) : null) : bodies[link];
+      e.group.visible = pose !== undefined && pose !== null;
+      if (pose) setRowMajor(e.group, pose);
+    }
+    const flange = flangePose(bodies);
+    for (const p of this.parts) {
+      if (!p.follower) continue;
+      const b = p.follower.body === "flange" ? flange : (bodies[p.follower.body] ?? null);
+      if (b) setRowMajor(p.mesh, followerPose(b, p.follower.ref));
     }
     const twin = this.twin;
     if (!twin) return;
@@ -289,11 +365,12 @@ export class CellView {
       const a = arts[p.articulation];
       if (a) setRowMajor(p.mesh, articulationMatrix(a, vals[p.articulation] ?? 0));
     }
-    const absent = absentToolUnits(twin.tool_units, f.tools);
-    for (const [id, g] of this.unitGroups) {
-      if (id === "FRM-ENC") continue;
-      const isTool = Object.values(twin.tool_units).some((t) => t.unit === id);
-      if (isTool) g.visible = !absent.has(id);
+    for (const [tool, tu] of Object.entries(twin.tool_units)) {
+      const g = this.unitGroups.get(tu.unit);
+      if (!g) continue;
+      const place = toolPlacement(f.tools[tool], twin.tool_mounts?.[tool], bodies);
+      g.visible = place.visible;
+      setRowMajor(g, place.matrix);
     }
     const seen = new Set<string>();
     for (const [wid, loc] of Object.entries(f.wafers)) {
@@ -303,7 +380,7 @@ export class CellView {
         const geo = new THREE.CylinderGeometry(50, 50, 0.8, 64);
         geo.rotateX(Math.PI / 2); // cylinder axis Y -> Z
         geo.translate(0, 0, 0.4);
-        mesh = new THREE.Mesh(geo, this.material("wafer", "#8C6BB1"));
+        mesh = new THREE.Mesh(geo, this.material("wafer", WAFER));
         mesh.name = `wafer ${wid}`;
         mesh.matrixAutoUpdate = false;
         this.wafers.set(wid, mesh);

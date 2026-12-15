@@ -267,6 +267,7 @@ export function SequenceEditor() {
             setArgsDraft(JSON.stringify(n.data.args ?? {}, null, 1));
           }}
           fitView
+          fitViewOptions={{ maxZoom: 1, padding: 0.2 }}
           proOptions={{ hideAttribution: true }}
         >
           <Background gap={16} />

@@ -478,13 +478,24 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             glb = paths.repo_root() / upath.get(uid, "?") / "02-design/cad/export" / f"{uid}.glb"
             units.append({"id": uid, "matrix": m.round(6).tolist(), "source": c.twin.geo.sources.get(uid),
                           "glb": f"{API}/twin/assets/{uid}.glb" if glb.exists() else None,
-                          "mesh": f"{API}/twin/mesh/{uid}.glb" if uid in c.twin.geo.sources else None,
+                          "mesh": f"{API}/twin/mesh/{uid}.glb" if uid in twin_export.display_geometry().sources else None,
                           "envelope": e.get("envelope")})
         return {"frame": "bench, mm, Z up", "units": units, "articulations": c.twin.cfg["articulations"],
                 "tool_units": c.twin.cfg["tool_units"], "rules": c.twin.rules,
                 "arm": {"model": "reBot B601-DM (ARM-INT URDF)", "park_deg": list(c.arm.state().q_deg)},
                 "warnings": c.twin.geo.warnings, "seats": twin_export.seats(),
-                "articulations_resolved": twin_export.articulations(c.twin)}
+                "articulations_resolved": twin_export.articulations(c.twin),
+                "tool_mounts": _tool_mounts(), "rigid_followers": _followers()}
+
+    def _followers() -> dict:
+        if "followers" not in state:
+            state["followers"] = twin_export.rigid_followers(state["cell"].twin)
+        return state["followers"]
+
+    def _tool_mounts() -> dict:
+        if "tool_mounts" not in state:
+            state["tool_mounts"] = twin_export.tool_mounts(state["cell"].twin)
+        return state["tool_mounts"]
 
     @app.get(f"{API}/twin/arm")
     def twin_arm(s: Session = Depends(session)):
@@ -497,7 +508,7 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
         uid = name.removesuffix(".glb")
         cache = state.setdefault("unit_glb", {})
         if uid not in cache:
-            cache[uid] = twin_export.unit_glb(state["cell"].twin.geo, uid)
+            cache[uid] = twin_export.unit_glb(twin_export.display_geometry(), uid)
         if cache[uid] is None:
             raise HTTPException(404, "the twin has no geometry for this unit")
         return Response(cache[uid], media_type="model/gltf-binary")

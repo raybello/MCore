@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { IDENTITY, absentToolUnits, apply, articulationIndex, articulationMatrix, articulationValues, multiply, rotZ, translation, viewDirection, waferPose } from "@/twin/math";
+import { IDENTITY, J1_ORIGIN_MM, baseFromLink1, absentToolUnits, flangePose, followerPose, invertRigid, toolPlacement, apply, articulationIndex, articulationMatrix, articulationValues, multiply, rotZ, translation, viewDirection, waferPose } from "@/twin/math";
 import {
   contentSecurityPolicy,
   contentType,
@@ -55,6 +55,33 @@ describe("twin pose math (SW-UI-R05)", () => {
     expect([...absentToolUnits(tu, { fork: "FLANGE", scribe: "DOCK" })]).toEqual(["ARM-WEE"]);
     expect(absentToolUnits(tu, {}).size).toBe(0);
   });
+  it("rigid inverse and followers: a part modelled at the park pose moves with its body", () => {
+    const park = multiply(translation(480, 366, 453), rotZ(30));
+    expect(multiply(park, invertRigid(park)).map((x) => Math.round(x * 1e9) / 1e9 + 0)).toEqual(IDENTITY);
+    const now = multiply(translation(100, 0, 0), park);
+    const p = apply(followerPose(now, park), [480, 366, 453]); // a point on the part at the park pose
+    expect(p[0]).toBeCloseTo(580);
+    expect(p[2]).toBeCloseTo(453);
+  });
+  it("tools: parked as exported, on the flange rigidly, hidden elsewhere", () => {
+    const mount = { at: "RCK:2", flange_at_park: translation(290, 310, 400) };
+    expect(toolPlacement("RCK:2", mount, {})).toEqual({ visible: true, matrix: IDENTITY });
+    const on = toolPlacement("FLANGE", mount, { "tool-docking": translation(500, 310, 450) });
+    expect(on.visible).toBe(true);
+    expect(apply(on.matrix, [290, 310, 400])).toEqual([500, 310, 450]);
+    expect(toolPlacement("FLANGE", mount, {}).visible).toBe(false);
+    expect(toolPlacement("DOCK", mount, {}).visible).toBe(false);
+    expect(toolPlacement(undefined, mount, {}).visible).toBe(true);
+    expect(toolPlacement("FLANGE", undefined, {}).visible).toBe(true);
+    expect(flangePose({ "tool-none": IDENTITY })).toEqual(IDENTITY);
+    expect(flangePose(undefined)).toBeNull();
+  });
+  it("base_link from link1 and J1", () => {
+    const base = multiply(translation(480, 400, 392.53), rotZ(90));
+    const link1 = multiply(base, multiply(translation(...J1_ORIGIN_MM), rotZ(37)));
+    const b = baseFromLink1(link1, 37);
+    expect(apply(b, [0, 0, 0]).map((x) => Math.round(x * 1e6) / 1e6)).toEqual([480, 400, 392.53]);
+  });
   it("named views", () => {
     expect(viewDirection("front")).toEqual([0, -1, 0]);
     expect(viewDirection("top")[2]).toBe(1);
@@ -84,6 +111,7 @@ describe("Electron app:// protocol helpers (SW-UI-R24, R33)", () => {
     expect(contentType("a.html")).toContain("text/html");
     expect(contentType("a.JS")).toContain("javascript");
     expect(contentType("a.bin")).toBe("application/octet-stream");
+    expect(contentType("m.glb")).toBe("model/gltf-binary");
     expect(contentType("noext")).toBe("application/octet-stream");
   });
   it("proxies only /api/v1 to the connected cell", () => {

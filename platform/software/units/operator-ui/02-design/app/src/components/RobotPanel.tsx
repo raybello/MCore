@@ -39,12 +39,12 @@ export function RobotPanel() {
         })}
         <table className="kv">
           <tbody>
-            <tr>
-              <th>TCP X / Y / Z (World)</th>
-              <td data-testid="tcp">
-                {f ? `${mm(f.arm.tcp_mm[0])}  ${mm(f.arm.tcp_mm[1])}  ${mm(f.arm.tcp_mm[2])}` : "-"}
-              </td>
-            </tr>
+            {(["X", "Y", "Z"] as const).map((ax, i) => (
+              <tr key={ax}>
+                <th>TCP {ax} (World)</th>
+                <td data-testid={`tcp-${ax.toLowerCase()}`}>{f ? mm(f.arm.tcp_mm[i]) : "-"}</td>
+              </tr>
+            ))}
             <tr>
               <th>Tool on flange</th>
               <td>{f?.arm.tool ?? "-"}</td>

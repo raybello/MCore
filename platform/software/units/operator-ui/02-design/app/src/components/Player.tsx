@@ -71,7 +71,7 @@ export function Player() {
   const n = plan?.steps.length ?? program?.steps.length ?? 0;
   return (
     <div className="player" role="toolbar" aria-label="Player">
-      <div className="group">
+      <div className="group transport">
         <button className="btn ghost icon" title="Go to the start of the replay buffer" aria-label="Go to start" onClick={() => span && c.seek(span[0])} disabled={!span}>
           <ChevronFirst />
         </button>
@@ -143,7 +143,7 @@ export function Player() {
         />
       </div>
       <div className="group">
-        <span className={`chip ${live ? "tone-ok" : "tone-info"}`} data-testid="player-mode">
+        <span className={`txt ${live ? "tone-ok" : "tone-info"}`} data-testid="player-mode">
           <Radio /> {live ? "Live" : "Replay"}
         </span>
         <span className="mono" data-testid="player-time" title="Cell clock">

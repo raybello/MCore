@@ -20,6 +20,11 @@ export function unitOf(b: string): string {
   return b.split("|")[0] ?? b;
 }
 
+/** A self-collision pair: b = "SELF", b_part = the other moving body. */
+export function isSelf(v: Pick<Violation, "b">): boolean {
+  return v.b === "SELF";
+}
+
 export function partKey(v: Pick<Violation, "b" | "b_part">): string {
   return `${unitOf(v.b)}/${v.b_part}`;
 }
@@ -31,9 +36,14 @@ export function highlightsFor(steps: PlanStep[]): Highlights {
     for (const m of s.motions) {
       for (const v of m.violations) {
         if (v.status === "ok") continue;
+        bodies.set(v.a, worse(bodies.get(v.a) ?? "ok", v.status));
+        if (isSelf(v)) {
+          // arm self-collision (SW-ORC-R37): both bodies of the pair are arm links / tool bodies
+          bodies.set(v.b_part, worse(bodies.get(v.b_part) ?? "ok", v.status));
+          continue;
+        }
         const k = partKey(v);
         parts.set(k, worse(parts.get(k) ?? "ok", v.status));
-        bodies.set(v.a, worse(bodies.get(v.a) ?? "ok", v.status));
       }
     }
   }
@@ -68,7 +78,7 @@ export function failingPairs(plan: PlanResult | null, stepIndex: number | null =
     for (const m of s.motions)
       for (const v of m.violations)
         if (v.status !== "ok")
-          rows.push({ step: s.index, stepId: s.id, motion: m.path, a: v.a, b: unitOf(v.b), part: v.b_part, distance_mm: v.distance_mm, rule_mm: v.rule_mm, status: v.status });
+          rows.push({ step: s.index, stepId: s.id, motion: m.path, a: v.a, b: isSelf(v) ? "self" : unitOf(v.b), part: v.b_part, distance_mm: v.distance_mm, rule_mm: v.rule_mm, status: v.status });
   }
   return rows.sort((x, y) => RANK[y.status] - RANK[x.status] || x.distance_mm - y.distance_mm);
 }

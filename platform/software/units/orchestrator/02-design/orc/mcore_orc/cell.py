@@ -35,6 +35,13 @@ TRANSITS = Path(__file__).resolve().parent / "twin" / "data" / "transits.json"
 PLANNER_VERSION = "1"
 
 
+_TAUGHT_OK: dict = {}
+
+
+class TaughtPoseError(RuntimeError):
+    """A taught or stored pose fails the arm self-collision check (SW-ORC-R37): the engine refuses to run."""
+
+
 def geometry_hash() -> str:
     """Stored transits are valid only for the geometry, the twin rules and the planner they were planned with."""
     from . import paths
@@ -157,6 +164,10 @@ class Cell:
         cell.sensors = SimSensors(cell)
         cell.model.tools["fork"].location = "FLANGE"
         cell.load_transits()
+        failures = cell.validate_taught()
+        if failures:  # SW-ORC-R37: never run with a taught or stored pose that self-collides
+            await cell.close()
+            raise TaughtPoseError("taught / stored poses fail the self-collision check: " + "; ".join(failures[:10]))
         await cell.tmb.connect()
         return cell
 
@@ -346,6 +357,27 @@ class Cell:
                 ([round(v, 3) for v in q_from], [round(v, 3) for v in q_to], best[0]))
             self.transit_store_dirty = True
         return best
+
+    def validate_taught(self) -> list[str]:
+        """Park (every tool state on the flange) and every stored transit leg's waypoints against the arm
+        self-collision check (SW-ORC-R37). Cached per process for the same exclusions and transit store."""
+        key = (tuple(self.twin.self_exclusions), TRANSITS.stat().st_mtime if TRANSITS.exists() else 0.0)
+        if key in _TAUGHT_OK:
+            return _TAUGHT_OK[key]
+        sc = self.twin.selfcheck
+        fails = []
+        for tool, wafer in (("fork", False), ("fork", True), (None, False), ("docking", False)):
+            bad = [p for p in sc.check(list(K.PARK_DEG), tool, wafer) if p.status != "ok"]
+            fails += [f"park tool={tool} wafer={wafer}: {p.a}-{p.b_part} {p.distance_mm} mm {p.status}" for p in bad]
+        for ctx, legs in self.transit_store.items():
+            tool, wafer = json.loads(ctx)[0], json.loads(ctx)[1]
+            for qa, qb, path in legs:
+                for q in [qa, *path, qb]:
+                    if not sc.ok(q, tool, wafer):
+                        fails.append(f"stored transit tool={tool} wafer={wafer} at {[round(v, 1) for v in q]}")
+                        break
+        _TAUGHT_OK[key] = fails
+        return fails
 
     def load_transits(self) -> None:
         if TRANSITS.exists():
