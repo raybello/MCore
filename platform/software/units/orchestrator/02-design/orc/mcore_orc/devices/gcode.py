@@ -21,7 +21,7 @@ WORD = re.compile(r"([A-Z])\s*(-?\d+(?:\.\d+)?)")
 
 
 class LoopbackLines:
-    def __init__(self, sim: "McbSim"):
+    def __init__(self, sim: McbSim):
         self.sim = sim
         self.rx: deque[str] = deque()
 
@@ -177,7 +177,7 @@ class McbSim:
             r = self.align_result or {"R": 50.0, "DX": 0.0, "DY": 0.0, "FLAT": 0.0}
             self.align_result = None
             return out + [" ".join(f"{k}={v:.4f}" for k, v in r.items()), "ok"]
-        if head in ("M110", "M111", "M126", "M127", "M128", "G24", "G4", "M204"):
+        if head in ("M3", "M110", "M111", "M126", "M127", "M128", "G24", "G4", "M204"):
             return out + ["ok"]
         return out + [f"error: unknown command {head}"]
 

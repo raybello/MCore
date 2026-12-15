@@ -14,8 +14,9 @@ from __future__ import annotations
 
 import copy
 import math
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import Any, Awaitable, Callable
+from typing import Any
 
 from . import kinematics as K
 from . import poses as P
@@ -273,6 +274,10 @@ async def handoff(cell, kind: str, station: str, slot: int | None, wafer_id: str
     t0 = cell.clock.now()
     await cell.execute_plan(mot.plan, on_seg, mot.lids)
     if station == "WET-BNC":  # back to park with the shutter still open, then close it (finding F5)
+        if (await cell.iob.get("wet/shutter")) != "open":  # FW-IO closed it by itself (20 s): finding F7
+            info["shutter_autoclosed"] = True
+            cell.alarm("ORC_SHUTTER_AUTOCLOSED", "the WET shutter closed by itself during the hand-off (FW-IO 20 s "
+                       "auto-close); on the cell it would close onto the paddle (finding F7, design Q11)", "SW-ORC-R11")
         await go_park(cell, lids=mot.lids)
     await _close_station(cell, station, info)
     out.update(duration_s=round(cell.clock.now() - t0, 2), empty=empty, **{k: v for k, v in info.items()
@@ -842,7 +847,7 @@ class Scribe:
         await _park_for_prs(cell, PRS_FINE + ["flat_aligned"])
         await cell.iob.set("dock/rails", True)
         n = a.get("tiles", 16)
-        side = int(math.ceil(math.sqrt(n)))
+        side = math.ceil(math.sqrt(n))
         offs = []
         for i in range(n):
             tx, ty = (i % side) * 4.8 - 9.6, (i // side) * 4.8 - 9.6
@@ -1080,7 +1085,8 @@ class FanProofTest:
             await sim.release("airflow")
         await cell.clock.sleep(31.0)
         if sim is not None:
-            await sim.release("wet_permit")  # the ELC-PWR 30 s on-delay has elapsed  # WET PERMIT returns after 30 s of proven airflow (hardware on-delay)
+            await sim.release("wet_permit")  # plant: ELC-PWR returns WET PERMIT after its 30 s on-delay
+        await cell.clock.sleep(31.0)  # FW-IO 30 s hold-off after an airflow loss / permit return (FW-IO §5)
         if not dropped:
             raise StepError("ORC_PROOF_TEST", "airflow switch or WET PERMIT did not drop with the fan off")
         cell.run_flags["fan_proof_ok"] = cell.clock.now()
@@ -1100,4 +1106,4 @@ def describe() -> list[dict]:
              "modes": sorted(m.value for m in a.modes)} for a in ACTIONS.values()]
 
 
-__all__ = ["ACTIONS", "PlanCtx", "StepPlan", "StepError", "shadow", "describe", "DeviceError"]
+__all__ = ["ACTIONS", "DeviceError", "PlanCtx", "StepError", "StepPlan", "describe", "shadow"]

@@ -53,7 +53,7 @@ class VisionSim:
         self.rng = random.Random(seed)
 
     def register(self, true_dx_um: float = 0.0, true_dy_um: float = 0.0) -> dict:
-        n = lambda s: self.rng.gauss(0, s)  # noqa: E731
+        n = lambda s: self.rng.gauss(0, s)
         return {"dx_um": true_dx_um + n(0.3), "dy_um": true_dy_um + n(0.3), "theta_deg": n(0.002),
                 "scale": 1 + n(2e-6), "residual_um": abs(n(0.3)), "ok": True}
 

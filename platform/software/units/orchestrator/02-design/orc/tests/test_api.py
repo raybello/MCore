@@ -5,6 +5,7 @@ import time
 
 import pytest
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 
 from mcore_orc.api import create_app
 from mcore_orc.auth import Auth, hash_password, verify_password
@@ -138,9 +139,8 @@ def test_runs_modes_manual_and_ws(client):
     with client.websocket_connect(f"/api/v1/ws?token={tok}") as ws:
         client.post("/api/v1/control/acquire", json={}, headers=h)
         assert ws.receive_json()["type"] in ("control", "packml", "step", "process", "alarm", "wafer", "safe_state")
-    with pytest.raises(Exception):
-        with client.websocket_connect("/api/v1/ws/state?token=bad") as ws:
-            ws.receive_json()
+    with pytest.raises(WebSocketDisconnect), client.websocket_connect("/api/v1/ws/state?token=bad") as ws:
+        ws.receive_json()
 
 
 def test_stations_twin_cameras_alarms(client):

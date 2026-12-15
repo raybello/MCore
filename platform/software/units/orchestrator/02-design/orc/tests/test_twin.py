@@ -1,4 +1,6 @@
 # Digital twin (SW-ORC-R27, R28): geometry from the CAD exports, pair rules, findings F1-F3.
+import itertools
+
 import numpy as np
 import pytest
 
@@ -69,14 +71,14 @@ def test_tool_presence_and_articulation(twin):
 
 
 def test_wafer_prism_and_sampling():
-    v, f = wafer_prism()
+    v, _f = wafer_prism()
     assert v[:, 1].max() == pytest.approx(47.29, abs=1e-6) and v[:, 0].max() >= 50.0
     q0 = list(K.PARK_DEG)
     q1 = list(q0)
     q1[0] += 10
     s = sample_path([q0, q1], "fork")
     tcp = [K.tcp(K.rad(q), K.tool_model("fork"))[0] * 1000 for q in s]
-    assert max(np.linalg.norm(b - a) for a, b in zip(tcp, tcp[1:])) <= 4.0 + 1e-6
+    assert max(np.linalg.norm(b - a) for a, b in itertools.pairwise(tcp)) <= 4.0 + 1e-6
 
 
 def test_dock_path_margin():

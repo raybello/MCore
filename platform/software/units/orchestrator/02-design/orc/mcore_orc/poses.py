@@ -8,6 +8,7 @@ positions, seeded with the ARM-INT draft poses.
 """
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -71,7 +72,7 @@ def _dir(heading_deg: float) -> np.ndarray:
 def _line(p0, p1, R, tool, q_seed, step=4.0) -> list[list[float]]:
     """IK every ≤ step mm along a straight TCP line (deck mm in, deck metres to the solver)."""
     p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
-    n = max(1, int(math.ceil(np.linalg.norm(p1 - p0) / step)))
+    n = max(1, math.ceil(np.linalg.norm(p1 - p0) / step))
     out, q = [], K.rad(q_seed)
     for i in range(n + 1):
         p = (p0 + (p1 - p0) * i / n) / 1000.0
@@ -174,7 +175,7 @@ def wafer_path(station: str, kind: str, slot: int | None = None, shift_mm: float
         first = _line(pts[0][0], pts[0][0], R, fork, q)
         plan.segments.append(Segment(first, "free", "approach", cartesian=False, wafer=(kind == "place")))
         q = first[-1]
-        for (p0, _, _), (p1, sp, w) in zip(pts[:-1], pts[1:]):
+        for (p0, _, _), (p1, sp, w) in itertools.pairwise(pts):
             seg = _line(p0, p1, R, fork, q)
             plan.segments.append(Segment(seg, sp, f"{sp} {np.round(p1, 1).tolist()}", wafer=w))
             q = seg[-1]
@@ -194,27 +195,30 @@ def tool_path(where: str, kind: str) -> PathPlan:
     else:
         (x, y), zt, yaw = RACK[int(where.split(":")[1])]
     R = K.R_down(yaw)
-    tool = K.tool_model("none") if kind == "couple" else K.tool_model("none")
+    tool = K.tool_model("none")  # the changer (interface T) is the TCP for both couple and release
     top = np.array([x, y, zt])
     plan = PathPlan(f"{kind} {where}", where, "none")
     try:
         seed = SEEDS[where]
-        if where == "PRS-DCK":
+        if where == "PRS-DCK":  # in from the front (-Y) at +30, then the side slide-in (MCORE-202)
             side = top + [-34.0, 0, 0]
-            pts = [(side + [0, 0, 30], "free"), (side + [0, 0, 4.5], "corridor"), (top + [0, 0, 4.5], "corridor"),
-                   (top + [0, 0, 2.0], "final"), (top, "dock")]
+            pts = [(side + [0, -100.0, 30], "free"), (side + [0, 0, 30], "corridor"), (side + [0, 0, 4.5], "corridor"),
+                   (top + [0, 0, 4.5], "corridor"), (top + [0, 0, 2.0], "final"), (top, "dock")]
         else:
             pts = [(top + [0, 0, 60], "free"), (top + [0, 0, 2.0], "corridor"), (top, "dock")]
         if kind == "release":  # the same path; the engine releases at the bottom and lifts out (reverse)
             pass
         q = K.deg(K.ik(pts[0][0] / 1000.0, R, tool, K.rad(seed))[0])
         plan.segments.append(Segment([q], "free", "approach", cartesian=False))
-        for (p0, _), (p1, sp) in zip(pts[:-1], pts[1:]):
+        for (p0, _), (p1, sp) in itertools.pairwise(pts):
             seg = _line(p0, p1, R, tool, q)
             plan.segments.append(Segment(seg, sp, f"{sp} {np.round(p1, 1).tolist()}"))
             q = seg[-1]
         out = _line(top, top + [0, 0, 30 if where == "PRS-DCK" else 60], R, tool, q)
         plan.segments.append(Segment(out, "corridor", "lift ≥ 30 mm vertical"))
+        if where == "PRS-DCK":  # out to the front again
+            back = _line(top + [0, 0, 30], top + [0, -100.0, 30], R, tool, out[-1])
+            plan.segments.append(Segment(back, "corridor", "lift out to the front"))
     except PoseError as e:
         plan.ok, plan.error = False, str(e)
     return plan

@@ -13,6 +13,7 @@ box gap already exceeds the rule + 25 mm (the reported value is then the box gap
 from __future__ import annotations
 
 import fnmatch
+import itertools
 import math
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -245,7 +246,7 @@ class Twin:
             self.links.append(MovingBody(K.LINK_NAMES[i], "link", _bvh(v, f), v, 0.0, _spheres(P)))
         self.tools: dict[str, MovingBody] = {}
         import trimesh
-        a, Rft = K.wedge_frame()
+        _a, Rft = K.wedge_frame()
 
         def cyl(r, z0, z1, R=None):
             c = trimesh.creation.cylinder(radius=r / math.cos(math.pi / 24), height=z1 - z0, sections=24)
@@ -312,8 +313,10 @@ class Twin:
         return out
 
     # ------------------------------------------------------------------ checks
+    PLAN_MARGIN = 0.5  # mm added to every rule in the planner's test, so planned paths pass the full check
+
     def pose_ok(self, q_deg, tool: str | None = None, wafer: bool = False, own_station=None) -> bool:
-        """Fast yes/no for the planner: every pair rule met (early exit on the first failure)."""
+        """Fast yes/no for the planner: every pair rule + PLAN_MARGIN met (early exit on the first failure)."""
         if K.joint_margin_deg(K.rad(q_deg)) < self.rules["joint_margin_deg"]:
             return False
         r = self.rules
@@ -323,7 +326,10 @@ class Twin:
             w = body.local_verts @ m[:3, :3].T + m[:3, 3]
             blo, bhi = w.min(0), w.max(0)
             if min(blo[0] - wl["x"][0], wl["x"][1] - bhi[0], blo[1] - wl["y"][0], wl["y"][1] - bhi[1],
-                   wl["roof_z"] - bhi[2]) < r["arm_walls"]:
+                   wl["roof_z"] - bhi[2]) < r["arm_walls"] + self.PLAN_MARGIN:
+                return False
+            if body.kind == "link" and body.name != "link1" and \
+                    float(w[:, 2].min() - wl["deck_z"]) < r["arm_deck"] + self.PLAN_MARGIN:
                 return False
             obj = None
             for sb in self.static:
@@ -339,6 +345,7 @@ class Twin:
                 else:
                     rule = r["tool_other_station"]
                 rule = self.pair_rules.get((body.name, sb.key), self.pair_rules.get((body.name, sb.unit), rule))
+                rule += self.PLAN_MARGIN
                 gap = np.maximum(np.maximum(sb.lo - bhi, blo - sb.hi), 0.0)
                 if float(np.linalg.norm(gap)) > rule + 1.0:
                     continue
@@ -404,7 +411,7 @@ class Twin:
                             (seat and body.name in ("wafer", "fork-tines", "fork-neck")) or
                             (contact_ok == "tool" and body.name.startswith("tool-") and body.name != "tool-fork")):
                         rule = -math.inf  # designed fit: wafer/paddle on its seat parts, a tool in its cradle or dock
-                    status = "red" if d_cons <= 0 and rule > -math.inf else (
+                    status = "red" if d_cons <= 0 and rule > -1e8 else (
                         "amber" if d_cons < rule else "ok")
                     pr = PairResult(body.name, sb.key, part, round(float(d_cons), 2), rule, status)
                 if key not in mins or pr.distance_mm < mins[key].distance_mm:
@@ -474,11 +481,11 @@ def _owns(own) -> tuple:
 def sample_path(path_deg: list[list[float]], tool: str | None, step_mm: float = 4.0) -> list[list[float]]:
     tm = K.tool_model(tool)
     out = [list(path_deg[0])]
-    for a, b in zip(path_deg[:-1], path_deg[1:]):
+    for a, b in itertools.pairwise(path_deg):
         qa, qb = K.rad(a), K.rad(b)
         la = np.linalg.norm(K.tcp(qb, tm)[0] - K.tcp(qa, tm)[0]) * 1000.0
         ja = float(np.max(np.abs(qb - qa))) / K.D2R
-        n = max(1, int(math.ceil(max(la / step_mm, ja / 1.0))))
+        n = max(1, math.ceil(max(la / step_mm, ja / 1.0)))
         for i in range(1, n + 1):
             out.append(K.deg(qa + (qb - qa) * i / n))
     return out

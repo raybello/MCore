@@ -77,7 +77,7 @@ class CellModel:
     rack_slots: dict[int, str | None] = field(default_factory=dict)
 
     @classmethod
-    def default(cls) -> "CellModel":
+    def default(cls) -> CellModel:
         m = cls()
         for slot, name in enumerate(PRODUCTION_TOOLS, start=1):
             m.tools[name] = Tool(name, TOOL_BY_NAME[name], f"RCK:{slot}")

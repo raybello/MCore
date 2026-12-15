@@ -34,6 +34,10 @@ mcore_orc = ["schemas/*.json", "recipes/*.yaml", "config/*.yaml"]
 [tool.ruff]
 line-length = 120
 
+[tool.ruff.lint]
+# B008: FastAPI's Depends()/File() defaults are the framework's documented pattern
+extend-ignore = ["B008"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 filterwarnings = ["ignore::DeprecationWarning"]

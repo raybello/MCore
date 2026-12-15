@@ -15,18 +15,17 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from fastapi import (Depends, FastAPI, File, Header, HTTPException, Query, UploadFile, WebSocket,
-                     WebSocketDisconnect)
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import __version__, paths
-from .actions import ACTIONS, describe
+from .actions import describe
 from .auth import Auth, Session
 from .engine import Engine, SequenceError, dry_run, validate_steps
 from .packml import Command, Mode, State, TransitionError
-from .record import Recorder
 from .recipes_lib import RECIPES, SCHEMAS, list_recipes, load_recipe, parse_recipe, schedule
+from .record import Recorder
 from .sequences import check_upload, compile_any
 
 API = "/api/v1"

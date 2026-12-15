@@ -10,7 +10,12 @@ runs recipes and sequences, records every run, and serves REST + WebSocket to th
 [MCORE-57](https://plane.raybello.com/voltpak/browse/MCORE-57/)) and to scripts. Real and simulated runs use one code
 path: only the device transports and the clock differ.
 
-**Key numbers (simulation, this commit):** <!-- KEYNUMBERS -->
+**Key numbers (simulation, this commit):** the full TV-1 flow for one wafer (39 steps: coat, soft bake, scribe with
+per-tile read-back, WET etch/strip, inspect, dispense, 8 parts placed, cure with the clean step, probe test, 8 tool
+changes) runs to **Complete in 61.7 simulated minutes** (≈ 2.5 min wall time) with every hand-off, tool change and
+transit checked on the twin and every interlock read back; the e2e-smoke flow (WIO → PAL → CTS → CUR → PAL → PRS →
+WET → back) in 19 min. Twin vs BRepExtrema: conservative in 17/17 pairs, ≤ 0.37 mm, ~60× faster. Two wafers through TV-1
+complete in 102 simulated minutes, with the soft bake of W02 before the cure of W01 (R10). Findings F1–F8 from the twin (§8.6).
 
 ![PackML state model of the cell unit](img/packml_state_model.png)
 
@@ -290,7 +295,7 @@ to the hardware barriers; none of them is a barrier, and no API, mode or script 
 * **WET hand-off (R11):** FFU high → shutter open (deferred until `shutter_open`) → `wet_ready` → hand-off → **back
   to park with the shutter still open** → shutter closed → FFU normal; elapsed time recorded and alarmed > 20 s. The
   arm goes to park before the shutter closes because at the end of the WET-BNC 143 mm exit the wafer edge is still in
-  the shutter plane (x 285–304; finding F5). Measured in simulation: <!-- WETSHUTTER --> s.
+  the shutter plane (x 285–304; finding F5). Measured in simulation: 30.7–34.2 s (alarmed, finding F7, Q11).
 * **Daily proof test (R11):** fan off 10 s, `airflow` and `wet_permit` must drop, fan on, 31 s for the hardware
   on-delay; refused run start if it fails.
 * **Docking (R08, R19):** rack: latched descent, last 2 mm at 2 mm/s, OPEN only with PRESENT; dock: side slide-in
@@ -339,15 +344,17 @@ every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1° per joi
 
 `calcs/twin_benchmark.out.md` (17 pairs on the committed CTS-SPN, WET-BNC, CUR-HOT and WIO-CAS CAD, incl. the
 closed-lid gaps the CTS-SPN (2.0 mm) and WET-BNC (4.0 mm) checks published): **conservative in 17/17, max
-|d_fcl − d_BRep| 0.37 mm below 50 mm, ~60× faster.** One full pose (6 links + tool + wafer vs the cell) takes
-<!-- POSEMS --> ms here; the planner's yes/no test ~1 ms.
+|d_fcl − d_BRep| 0.37 mm below 50 mm, ~60× faster.** One full pose (6 links + tool + wafer vs the cell, near a station) takes
+10 ms on the development workstation and a 156 mm hand-off path (67 samples) 0.69 s, so a 500 mm path ≈ 2.2 s
+(R28: ≤ 50 ms and ≤ 5 s on the N100 class); the planner's yes/no test 1–5 ms.
 
 ### 8.5 Free transits
 Hand-off and tool-change paths are the unit-designed ones (§7, `poses.py`). The moves *between* them were never
 planned by any unit. The engine first tries the direct joint move; if it fails the twin, it goes through the park
 pose (the cell's home position), each leg found by lift / retract / swing / extend candidates or, failing those, by a
-seeded RRT-Connect in joint space with the twin's rules as the validity test, then shortcut-smoothed and re-checked
-with the full whole-path check. Planned legs are stored (`twin/data/transits.json`, keyed by the geometry hash) and
+seeded RRT-Connect in joint space (up to five seeds) with the twin's rules + 0.5 mm as the validity test, then
+shortcut-smoothed and re-checked with the full whole-path check (the margin keeps a planned path from failing the full
+check on FCL's numerical tolerance). Planned legs are stored (`twin/data/transits.json`, keyed by the geometry hash) and
 re-checked on load, the software equivalent of taught via points; a changed placement or rule invalidates them.
 
 ### 8.6 Findings from the twin (intakes filed)
@@ -359,6 +366,8 @@ re-checked on load, the software equivalent of taught via points; a changed plac
 | F4 | The CTS hand-off needs a horizontal entry under the raised lid (140 mm at Z_s + A); a vertical descent to the approach point hits the lid | CTS-SPN, ARM-INT | entry/exit added to the CTS path |
 | F5 | At the end of the WET-BNC 143 mm exit the wafer edge is in the shutter plane (x 285–304): the shutter must not close until the arm has moved on | WET-BNC, WET-EXH | arm to park, then shutter close (§7) |
 | F6 | PRS dock: with the 5° wedge, changer yaw −140° gives 14.7° joint margin along the side slide-in (ARM-ATC: ≥ 14.5°); other yaws fall below 10° | ARM-INT (teach) | dock pose uses yaw −140° |
+| F7 | WET shutter timing: FW-IO closes the shutter by itself 20 s after it opens (FW-IO design §3), but the WET-BNC hand-off at the ICD-03 corridor speed (20 mm/s for the 143 mm entry and exit alone: 14.3 s) plus the move back to park takes longer: measured 43 s in the first simulation. The shutter would close onto the paddle | WET-BNC, WET-EXH, FW-IO, ARM-INT | Q11: entry and exit through the opening at 100 mm/s ("opening" speed class), the 20 s budget timed from FFU high; measured 30.7–34.2 s in the TV-1 simulation (still > 20 s: the transit to the entry and the return to park are inside the window) |
+| F8 | Generic pick paths ended at the approach point above the seat; the CUR lid then closes with the wafer under it. Every pick now leaves the station horizontally at Z_s + A before the station closes | ARM-INT (teach) | pick paths retreat out of the station |
 
 ## 9. Recovery and the run record (R04, R05)
 
@@ -421,7 +430,7 @@ transition, alarm, station process (start/end) and safe-state action. `GET /runs
   packml:{state, mode}, arm:{joints_deg, tcp_mm, tool, parked, moving, speed_class, fault},
   stages:{fine_mm, coarse_mm}, stations:{<id>.lid, <id>.lid_state, CUR-HOT.temp_c, CTS-SPN.rpm, WET-EXH.shutter,…},
   wafers:{id: location}, tools:{name: location}, alarms:[…]}}`. The same frame for real and simulated runs; a slow
-  client drops frames. Measured: <!-- WSRATE --> Hz requested 60 (test).
+  client drops frames. The test asserts > 25 Hz delivered with 60 Hz requested over 30 frames.
 * **`/ws`** events: `step` (start/done/refused with index, id, action, wafer, t0, t1), `process` (station, name,
   wafer, t0, t1), `packml`, `alarm`, `control`, `wafer`, `tool`, `safe_state`.
 
@@ -435,42 +444,42 @@ the same endpoints on a simulated cell (`mcore-orc serve --sim`), clock speed fr
 
 | Req | How it is met | Evidence |
 |---|---|---|
-| R01 | async drivers for IOB, MCB-A/B/C, TMB, arm, cameras; simulators for each; the IOB one is the FW-IO simulator | §5; `tests/test_devices.py`, `test_interlocks.py` |
-| R02 | versioned YAML recipes with step, station, args, pre, post; schema + per-action schema | §6.1; `test_recipes.py` |
-| R03 | PackML unit + wafer/tool/station machines; every step re-planned, twin-checked and interlocked before it runs | §4, §7; `test_engine.py`, `test_interlocks.py` |
-| R04 | Hold/Unhold, Abort to a safe state, resume from the last completed step | §9.1; `test_engine.py` |
-| R05 | SQLite + PNG run record with recipe hash, set points, measurements, images, events | §9.2; `test_e2e.py` |
-| R06 | REST + WebSocket (FastAPI), OpenAPI at `/api/v1/openapi.json` | §10; `test_api.py` |
-| R07 | ruff + pytest + coverage ≥ 80 % in `code-units`; e2e-smoke and the full TV-1 flow run in simulation in CI | §12; <!-- COVERAGE --> |
-| R08 | dock rules incl. side slide-in, OPEN on SEATED, 1 s NOT SEATED abort, rails, WP check, EMPTY + no ID for wafer hand-off | §7; `test_twin.py::test_dock_path_margin`, `test_e2e.py::test_tv1_full_run_one_wafer` |
-| R09 | per tile: coarse move, `M122` read-back, (target − actual) added to every board-A XY of the tile | `actions.Scribe`; TV-1 e2e asserts offsets |
-| R10 | soft bake N+1 before cure N (scheduler + check); air S2 check for CUR moves; set point = recipe + offset | §6.2, §7; `test_recipes.py` |
-| R11 | WET hand-off sequence ≤ 20 s (measured, alarmed), dispense interlock, daily proof test | §7; `test_interlocks.py::test_wet_ready_and_fan_proof`, `test_e2e.py` |
-| R12 | re-prealign after the bake (flow), no PRS fine step > 1000 rpm (`coater_slow`) | §6.2, §7; `test_interlocks.py` |
-| R13 | first pick → WIO-PAL (plan refuses otherwise); flat-critical PRS steps need a wafer straight from WIO-PAL; `pick(offset)` | §6.2; `test_engine.py::test_dry_run…`, `test_recipes.py` |
-| R14 | `cur_lid_closed` before every WIO move; the WIO prep closes the lid | §7; `test_interlocks.py` |
-| R15 | `wafer_d_mm` required; `seat_shift` (+0.306 / −0.305 mm); \|R − R_lot\| > 0.1 holds | `actions.seat_shift`, `Prealign`; `test_recipes.py`, `test_api.py` |
-| R16 | touch check at the first pick (S5), empty slot recorded; returns 3 mm short | `actions.handoff`, `poses.wafer_path` |
-| R17 | `carrier_ok` | `test_interlocks.py` |
-| R18 | local fiducial re-acquired after the last coarse move in dispense, place, probe | `actions._reacquire` |
-| R19 | tool change sequence and side slide-in, rock mandatory | §7; `poses.tool_path`, `actions.DockTool/UndockTool` |
-| R20 | 5 tools / 5 slots; ID decode; teach tool code 6 refused in Production | `model.py`, `actions.CoupleTool`; `test_model.py` |
-| R21 | hand-off paths from placements `handoffs:` with WET A 25 / 143 mm, CTS A 20 / 68° / turned retreat, CUR 135° / 90 mm, WIO retreats | `poses.wafer_path`; `test_twin.py` |
-| R22 | station preparation + `cts_ready`, `wet_ready`, `cur_lid_open`, `cur_pick_cool`, `dock_empty`, `arm_parked` | §7 |
-| R23 | DI check before wet steps; drains/dispense refusals raise alarms; no WET in Maintenance | §7; `test_interlocks.py` |
-| R24 | cure process with the clean step (lid open, purge, 2 min) and cool to ≤ 58 °C | `actions.Cure` |
-| R25 | safety inputs in every step; hold on trip; door-request sequence (04-build wiring) | §7; `test_engine.py` (e-stop hold) |
-| R26 | read-back mandatory, `"unavailable"` = `ORC_READBACK` | §7; `test_interlocks.py::test_readback_unavailable_is_a_fault` |
-| R27 | twin from the same CAD exports + placements + ARM-INT model; pair rules; refusals in every mode | §8; `test_twin.py` |
-| R28 | python-fcl benchmarked vs BRepExtrema: conservative, ≤ 0.37 mm, 60× | §8.4; `calcs/twin_benchmark.out.md` |
-| R29 | `POST /plan` per-step result with pairs, distances, parts | §10.2; `test_api.py`, `test_engine.py` |
-| R30 | `/ws/state` 30–60 Hz | §10.3; `test_api.py` (rate asserted > 25 Hz at 60 requested) |
-| R31 | PackML modes; control lock with take-over rules | §2.1, §10.1; `test_packml.py`, `test_api.py::test_control_lock_takeover` |
-| R32 | REST + WS on all interfaces; login, roles, tokens, PBKDF2; no override of hardware | §10.1; `test_api.py` |
-| R33 | PackML states, commands, modes; OPC UA names; deviations D1–D3 | §2 |
-| R34 | SimClock + simulators; the same engine and record; streamed on the same WS | §3.2; `test_e2e.py` |
-| R35 | published JSON Schemas; errors with field path; upload type/size/content checks | §6.3; `test_sequences.py`, `test_api.py` |
-| R36 | JSON, MSL, node graph → one step list → dry run | §6.3; `test_sequences.py` |
+| SW-ORC-R01 | async drivers for IOB, MCB-A/B/C, TMB, arm, cameras; simulators for each; the IOB one is the FW-IO simulator | §5; `tests/test_devices.py`, `test_interlocks.py` |
+| SW-ORC-R02 | versioned YAML recipes with step, station, args, pre, post; schema + per-action schema | §6.1; `test_recipes.py` |
+| SW-ORC-R03 | PackML unit + wafer/tool/station machines; every step re-planned, twin-checked and interlocked before it runs | §4, §7; `test_engine.py`, `test_interlocks.py` |
+| SW-ORC-R04 | Hold/Unhold, Abort to a safe state, resume from the last completed step | §9.1; `test_engine.py` |
+| SW-ORC-R05 | SQLite + PNG run record with recipe hash, set points, measurements, images, events | §9.2; `test_e2e.py` |
+| SW-ORC-R06 | REST + WebSocket (FastAPI), OpenAPI at `/api/v1/openapi.json` | §10; `test_api.py` |
+| SW-ORC-R07 | ruff + pytest + coverage ≥ 80 % in `code-units`; e2e-smoke and the full TV-1 flow run in simulation in CI | §12; 47 tests pass, line coverage 92.0 % (CI gate 80 %), TV-1 and e2e-smoke complete in simulation |
+| SW-ORC-R08 | dock rules incl. side slide-in, OPEN on SEATED, 1 s NOT SEATED abort, rails, WP check, EMPTY + no ID for wafer hand-off | §7; `test_twin.py::test_dock_path_margin`, `test_e2e.py::test_tv1_full_run_one_wafer` |
+| SW-ORC-R09 | per tile: coarse move, `M122` read-back, (target − actual) added to every board-A XY of the tile | `actions.Scribe`; TV-1 e2e asserts offsets |
+| SW-ORC-R10 | soft bake N+1 before cure N (scheduler + check); air S2 check for CUR moves; set point = recipe + offset | §6.2, §7; `test_recipes.py` |
+| SW-ORC-R11 | WET hand-off sequence ≤ 20 s (measured, alarmed), dispense interlock, daily proof test | §7; `test_interlocks.py::test_wet_ready_and_fan_proof`, `test_e2e.py` |
+| SW-ORC-R12 | re-prealign after the bake (flow), no PRS fine step > 1000 rpm (`coater_slow`) | §6.2, §7; `test_interlocks.py` |
+| SW-ORC-R13 | first pick → WIO-PAL (plan refuses otherwise); flat-critical PRS steps need a wafer straight from WIO-PAL; `pick(offset)` | §6.2; `test_engine.py::test_dry_run…`, `test_recipes.py` |
+| SW-ORC-R14 | `cur_lid_closed` before every WIO move; the WIO prep closes the lid | §7; `test_interlocks.py` |
+| SW-ORC-R15 | `wafer_d_mm` required; `seat_shift` (+0.306 / −0.305 mm); \|R − R_lot\| > 0.1 holds | `actions.seat_shift`, `Prealign`; `test_recipes.py`, `test_api.py` |
+| SW-ORC-R16 | touch check at the first pick (S5), empty slot recorded; returns 3 mm short | `actions.handoff`, `poses.wafer_path` |
+| SW-ORC-R17 | `carrier_ok` | `test_interlocks.py` |
+| SW-ORC-R18 | local fiducial re-acquired after the last coarse move in dispense, place, probe | `actions._reacquire` |
+| SW-ORC-R19 | tool change sequence and side slide-in, rock mandatory | §7; `poses.tool_path`, `actions.DockTool/UndockTool` |
+| SW-ORC-R20 | 5 tools / 5 slots; ID decode; teach tool code 6 refused in Production | `model.py`, `actions.CoupleTool`; `test_model.py` |
+| SW-ORC-R21 | hand-off paths from placements `handoffs:` with WET A 25 / 143 mm, CTS A 20 / 68° / turned retreat, CUR 135° / 90 mm, WIO retreats | `poses.wafer_path`; `test_twin.py` |
+| SW-ORC-R22 | station preparation + `cts_ready`, `wet_ready`, `cur_lid_open`, `cur_pick_cool`, `dock_empty`, `arm_parked` | §7 |
+| SW-ORC-R23 | DI check before wet steps; drains/dispense refusals raise alarms; no WET in Maintenance | §7; `test_interlocks.py` |
+| SW-ORC-R24 | cure process with the clean step (lid open, purge, 2 min) and cool to ≤ 58 °C | `actions.Cure` |
+| SW-ORC-R25 | safety inputs in every step; hold on trip; door-request sequence (04-build wiring) | §7; `test_engine.py` (e-stop hold) |
+| SW-ORC-R26 | read-back mandatory, `"unavailable"` = `ORC_READBACK` | §7; `test_interlocks.py::test_readback_unavailable_is_a_fault` |
+| SW-ORC-R27 | twin from the same CAD exports + placements + ARM-INT model; pair rules; refusals in every mode | §8; `test_twin.py` |
+| SW-ORC-R28 | python-fcl benchmarked vs BRepExtrema: conservative, ≤ 0.37 mm, 60×; 10 ms per pose, ≈ 2.2 s per 500 mm path | §8.4; `calcs/twin_benchmark.out.md` |
+| SW-ORC-R29 | `POST /plan` per-step result with pairs, distances, parts | §10.2; `test_api.py`, `test_engine.py` |
+| SW-ORC-R30 | `/ws/state` 30–60 Hz | §10.3; `test_api.py` (rate asserted > 25 Hz at 60 requested) |
+| SW-ORC-R31 | PackML modes; control lock with take-over rules | §2.1, §10.1; `test_packml.py`, `test_api.py::test_control_lock_takeover` |
+| SW-ORC-R32 | REST + WS on all interfaces; login, roles, tokens, PBKDF2; no override of hardware | §10.1; `test_api.py` |
+| SW-ORC-R33 | PackML states, commands, modes; OPC UA names; deviations D1–D3 | §2 |
+| SW-ORC-R34 | SimClock + simulators; the same engine and record; streamed on the same WS | §3.2; `test_e2e.py` |
+| SW-ORC-R35 | published JSON Schemas; errors with field path; upload type/size/content checks | §6.3; `test_sequences.py`, `test_api.py` |
+| SW-ORC-R36 | JSON, MSL, node graph → one step list → dry run | §6.3; `test_sequences.py` |
 
 ## 12. Test strategy and CI (R07)
 `02-design/orc` is a pyproject package with `tests/`, so the repo-level `code-units` workflow runs `ruff`, `pytest`
@@ -479,7 +488,9 @@ sources by its own `build_host()` on the CI runner (g++), exactly as the FW-IO t
 (`test_packml`, `test_model`, `test_sequences`, `test_recipes`, `test_devices`), simulator integration
 (`test_interlocks`, `test_engine`), twin (`test_twin`), API (`test_api`, FastAPI TestClient incl. WebSockets), and
 end to end (`test_e2e`: e2e-smoke and the full TV-1 flow for one wafer on the simulators).
-Result at this commit: <!-- TESTS -->
+Result at this commit (local, Python 3.12): **47 passed, line coverage 92.0 %**, ruff clean, 5 min 10 s including
+the e2e-smoke and the full TV-1 runs (free-transit legs loaded from `twin/data/transits.json`; without it the planner
+re-plans them, ≈ 10–15 min once).
 
 ## 13. Visuals
 * `img/packml_state_model.png`, `img/cell_state_machines.png`: state machines (§2.1, §4).
@@ -520,6 +531,7 @@ Carvera-milled parts. The USB-C link option of Q2 may add a ≈ $20 adapter to t
 | Q8 | S2 "air low" threshold for keeping the arm out of CUR (ICD-07 gives the 5 bar supply, no threshold) | 400 kPa (4.0 bar) until FRM-BAS/ICD-07 states the S2 switching point |
 | Q9 | Real-cell device factory (`Cell.real()`: serial ports by udev role, vendor SDKs) and the SF-11 door-request wiring are 04-build work | Accept: they are the build-stage tasks, the drivers and checks are done |
 | Q10 | units.yaml gives SW-ORC gate M4; the dispatch said M3 (C10) | Keep M4; the M3 interlock matrix (SAF-HAZ-R03) can already run on the simulator |
+| Q11 | WET hand-off ≤ 20 s vs the FW-IO 20 s shutter auto-close (F7). With the shutter opened before the transit to the 143 mm entry point (the wafer is in the shutter band there) and closed after the return to park, the simulated hand-off takes ≈ 33 s even at 100 mm/s through the opening | (a) ARM-INT teaches a **pre-entry pose outside the shutter band** (wafer edge x ≥ 307) reached by a non-straight approach: the straight extension of the WET-BNC line beyond ≈ 158 mm swings link4 within 20 mm of the PRS-MFR column (twin); the shutter then opens only for the straight in/out (≈ 10 s); (b) 100 mm/s through the opening (`opening` speed class, implemented; clearance 6.2 mm, ARM-INT stop distance ≈ 4.5 mm at 100 mm/s, confirm in 05); (c) FW-IO auto-close 30 s as a backstop. Until then the engine detects an auto-close during a hand-off and raises `ORC_SHUTTER_AUTOCLOSED` |
 
 ## 17. Build stage plan (04-build, after 03-review)
 1. Move `orc/` to `04-build/src/`; `Cell.real()` with udev roles, pyserial-asyncio transports, the ARM-INT driver.

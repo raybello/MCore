@@ -40,7 +40,7 @@ def iob_sim_dir() -> Path:
 def import_iob_sim():
     """Import mcore_iob_sim from the FW-IO unit folder (installed or from the checkout)."""
     try:
-        import mcore_iob_sim  # noqa: F401
+        import mcore_iob_sim
     except ImportError:
         sys.path.insert(0, str(iob_sim_dir()))
     import mcore_iob_sim

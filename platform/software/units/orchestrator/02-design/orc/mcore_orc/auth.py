@@ -69,7 +69,7 @@ class Auth:
         self.log: list[dict] = []
 
     @classmethod
-    def from_file(cls, path: Path) -> "Auth":
+    def from_file(cls, path: Path) -> Auth:
         data = yaml.safe_load(path.read_text()) if path.exists() else {}
         return cls((data or {}).get("users", {}))
 

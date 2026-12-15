@@ -27,8 +27,8 @@ async def _sim_cell(speed: float = math.inf, exclusions=SIM_EXCLUSIONS):
 async def simulate(recipe: str, slots: list[int], data: Path, d_mm: float = 100.0, speed: float = math.inf,
                    exclusions=SIM_EXCLUSIONS, save_transits: bool = False) -> dict:
     from .engine import Engine, dry_run
-    from .record import Recorder
     from .recipes_lib import load_recipe, schedule
+    from .record import Recorder
 
     cell = await _sim_cell(speed, exclusions)
     try:

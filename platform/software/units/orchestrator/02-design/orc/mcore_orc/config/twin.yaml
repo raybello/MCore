@@ -50,6 +50,7 @@ pair_rules:                 # overrides of `rules` for one (moving body, unit) p
   - {body: "fork-tines", unit: PRS-DCK, rule: 2.0, source: "ICD-03 3.2"}
   - {body: "wafer", unit: PRS-DCK, rule: 2.0, source: "ICD-03 3.2"}
   - {body: "fork-neck", unit: PRS-DCK, rule: 2.0, source: "ICD-03 3.2"}
+  - {body: "tool-docking", unit: PRS-DCK, rule: -1000000000.0, source: "the twin's docking tool is the ARM-INT cylinder allocation, not the tool; the side slide-in is verified with the real STEPs by PRS-DCK (0 interferences, dock >= 2.07 mm; MCORE-202)"}
 tool_units:                 # parked tools drawn only while the cell model has them there (SW-ORC-R20)
   fork: {unit: ARM-WEE, at: "RCK:5"}
   scribe: {unit: PRS-T1S, at: "DOCK"}

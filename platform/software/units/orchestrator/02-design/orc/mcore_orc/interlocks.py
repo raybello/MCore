@@ -4,8 +4,9 @@ with code ORC_READBACK, never a pass. These checks come on top of the hardware b
 """
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Awaitable, Callable
+from typing import TYPE_CHECKING
 
 from .devices.base import DeviceError, ReadbackUnavailable
 from .model import classify_id
@@ -44,7 +45,7 @@ def _ref(name: str, code: str, msg: str) -> Refusal:
     return Refusal(name, code, msg, CHECKS[name][1])
 
 
-async def run_checks(cell: "Cell", names: list[str], args: dict) -> list[Refusal]:
+async def run_checks(cell: Cell, names: list[str], args: dict) -> list[Refusal]:
     out: list[Refusal] = []
     for n in names:
         fn, src = CHECKS[n]

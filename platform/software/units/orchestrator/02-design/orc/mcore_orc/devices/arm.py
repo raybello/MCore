@@ -7,6 +7,7 @@ ICD-03 §3.4; development mode 250, SYS-016); `parked` = joints within 0.5° of 
 """
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -59,7 +60,7 @@ class ArmSim:
         pts = [self.q] + [np.asarray(p, float) for p in path]
         tm = K.tool_model(self.tool)
         durs = []
-        for a, b in zip(pts[:-1], pts[1:]):
+        for a, b in itertools.pairwise(pts):
             la = np.linalg.norm(K.tcp(b, tm)[0] - K.tcp(a, tm)[0]) * 1000.0
             ja = float(np.max(np.abs(b - a))) / K.D2R
             durs.append(max(la / speed_mm_s, ja / JOINT_SPEED_DEG_S, 1e-3))

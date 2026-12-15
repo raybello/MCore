@@ -5,7 +5,6 @@ run that follows plan the same path. This is the "automatic path" of the offline
 """
 from __future__ import annotations
 
-import math
 import random
 
 import numpy as np

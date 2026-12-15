@@ -14,7 +14,7 @@ import heapq
 import itertools
 import math
 import time
-from typing import Awaitable, Callable
+from collections.abc import Awaitable, Callable
 
 Stepper = Callable[[float], Awaitable[None] | None]
 

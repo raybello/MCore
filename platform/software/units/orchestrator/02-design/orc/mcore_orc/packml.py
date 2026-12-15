@@ -7,9 +7,9 @@ example modes do (design.md §2.1). Modes change only in Stopped, Idle or Aborte
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Callable
 
 
 class State(str, Enum):

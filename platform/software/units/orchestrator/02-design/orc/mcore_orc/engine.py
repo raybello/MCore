@@ -162,6 +162,12 @@ class Engine:
         self._abort = False
         self.task: asyncio.Task | None = None
         cell.packml.listeners.append(self._on_state)
+        cell.alarm_listeners.append(self._on_alarm)
+
+    def _on_alarm(self, a) -> None:
+        if self.current:
+            self.rec.event(self.current.run_id, a.t, "alarm", {"code": a.code, "message": a.message,
+                                                               "source": a.source})
 
     def _on_state(self, old: State, new: State, cause: str) -> None:
         self.cell.event("packml", {"from": old.value, "to": new.value, "cause": cause})

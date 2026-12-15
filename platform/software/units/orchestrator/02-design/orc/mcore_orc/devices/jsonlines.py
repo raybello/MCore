@@ -8,9 +8,11 @@ the FW-IO simulator's stdin/stdout in simulation: the same code either way.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 from collections import deque
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from .base import DeviceError, DeviceTimeout
 
@@ -31,7 +33,7 @@ class JsonTransport:
         fut = await self.start(op, path, **kw)
         try:
             reply = await asyncio.wait_for(fut, timeout)
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             raise DeviceTimeout(self.name, f"{op} {path}") from e
         return self.value_of(reply)
 
@@ -101,10 +103,8 @@ class StreamJsonTransport(JsonTransport):
         return fut
 
     async def close(self) -> None:
-        try:
+        with contextlib.suppress(OSError, RuntimeError):  # already closed
             self.writer.close()
-        except Exception:  # pragma: no cover - already closed
-            pass
         self._task.cancel()
 
 

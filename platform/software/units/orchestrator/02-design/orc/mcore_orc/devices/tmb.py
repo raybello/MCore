@@ -30,7 +30,7 @@ class TmbSim:
 
     def handle(self, m: dict) -> dict:
         op, path, mid = m.get("op"), m.get("path"), m.get("id")
-        ok = lambda v: {"id": mid, "ok": True, "value": v}  # noqa: E731
+        ok = lambda v: {"id": mid, "ok": True, "value": v}
         if op == "hello":
             return ok({"fw": "sim", "schema": 1, "device": "tmb", "serial": "SIM-TMB-0001"})
         if op == "ping":

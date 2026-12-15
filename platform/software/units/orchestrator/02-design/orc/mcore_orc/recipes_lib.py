@@ -9,6 +9,7 @@ of cure → soft bake, 11.4 min). It checks that rule on the result and resolves
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -149,6 +150,6 @@ def check_one_hotplate(steps: list[dict]) -> None:
     bakes = [s["wafer"] for s in steps if s["action"] == "soft_bake"]
     cures = {s["wafer"]: i for i, s in enumerate(steps) if s["action"] == "cure"}
     sb_idx = {s["wafer"]: i for i, s in enumerate(steps) if s["action"] == "soft_bake"}
-    for a, b in zip(bakes[:-1], bakes[1:]):
+    for a, b in itertools.pairwise(bakes):
         if a in cures and not sb_idx[b] < cures[a]:
             raise SequenceError([{"path": "schedule", "reason": f"soft bake of {b} must run before the cure of {a}"}])

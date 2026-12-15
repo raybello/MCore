@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import logging
 import json
+import logging
 import math
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-from dataclasses import dataclass, field
 
 from . import kinematics as K
 from . import poses as P
@@ -61,7 +61,7 @@ class SimSensors:
     voltages follow the plant (where wafers and tools physically are); rack PRESENT inputs and the dock Hall state are
     pushed into the FW-IO simulator so its own interlocks (ATC OPEN, tool rails) see them."""
 
-    def __init__(self, cell: "Cell"):
+    def __init__(self, cell: Cell):
         self.cell = cell
         self.paddle_valve = False
         self.empty_slots: set[int] = set()   # plant: cassette slots with no wafer (touch check, SW-ORC-R16)
@@ -87,10 +87,11 @@ class SimSensors:
             present = self.cell.model.tools[name].location == f"RCK:{slot}"
             await siob.force(f"rck_present_{slot}", present)
         await siob.param("dock_state", 1 if self.cell.model.dock_tool() else 0)
+        await self.cell.clock.sleep(0.05)  # one simulator tick: the IOB reads its inputs every 1 ms
 
 
 class RealSensors:  # pragma: no cover - cell hardware (04-build)
-    def __init__(self, cell: "Cell"):
+    def __init__(self, cell: Cell):
         self.cell = cell
 
     async def paddle_kpa(self) -> float:
@@ -131,13 +132,14 @@ class Cell:
     last_station: str = "RCK"
     transit_store: dict = field(default_factory=dict)
     process_log: list = field(default_factory=list)
+    alarm_listeners: list = field(default_factory=list)
     transit_store_dirty: bool = False
     events: list = field(default_factory=list)  # (t, kind, data) for the stream and the record
 
     # ------------------------------------------------------------------ construction
     @classmethod
     async def simulated(cls, speed: float = math.inf, twin_exclusions: tuple[str, ...] = (),
-                        readback_valid: bool = True, twin: Twin | None = None) -> "Cell":
+                        readback_valid: bool = True, twin: Twin | None = None) -> Cell:
         clock = SimClock(speed=speed)
         siob = SimIob(clock, readback_valid=readback_valid)
         iob = await siob.start()
@@ -170,6 +172,8 @@ class Cell:
     def alarm(self, code: str, message: str, source: str = "") -> Alarm:
         a = Alarm(self.clock.now(), code, message, source)
         self.alarms.append(a)
+        for fn in self.alarm_listeners:
+            fn(a)
         self.event("alarm", {"code": code, "message": message, "source": source})
         return a
 
@@ -306,15 +310,14 @@ class Cell:
 
     def _plan_leg(self, q_from, q_to, tool, wafer, locs, own, lids):
         rank = {"ok": 0, "amber": 1, "red": 2}
-        skey = json.dumps([[round(v, 1) for v in q_from], [round(v, 1) for v in q_to], tool, wafer,
-                           sorted(locs.items()), sorted(self.twin.exclusions), sorted(own),
-                           sorted((lids or {}).items())])
+        ctx = json.dumps([tool, wafer, sorted(locs.items()), sorted(self.twin.exclusions), sorted(own),
+                          sorted((lids or {}).items())])
         best = None
-        if skey in self.transit_store:  # planned earlier (or offline), re-checked here
-            path = self.transit_store[skey]
-            r = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own)
-            if r.ok:
-                return path, r
+        for qa, qb, path in self.transit_store.get(ctx, []):  # planned earlier or offline; re-checked here
+            if max(abs(a - b) for a, b in zip(qa + qb, list(q_from) + list(q_to))) <= 0.5:
+                r = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own)
+                if r.ok:
+                    return path, r
         for path in self._transit_candidates(q_from, q_to, tool):
             r = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own)
             if best is None or rank[r.status] < rank[best[1].status]:
@@ -323,9 +326,14 @@ class Cell:
                 break
         if not best[1].ok:
             from .twin.planner import rrt_connect
-            seed = int(hashlib.sha256(skey.encode()).hexdigest()[:6], 16)
+            seed = int(hashlib.sha256((ctx + str([round(v) for v in list(q_from) + list(q_to)])).encode())
+                       .hexdigest()[:6], 16)
             t0 = __import__("time").time()
-            path = rrt_connect(self.twin, q_from, q_to, tool, wafer, own, iters=6000, step=10.0, seed=seed)
+            path = None
+            for k in range(5):  # RRT is randomised: up to five seeds before the leg is declared unplannable
+                path = rrt_connect(self.twin, q_from, q_to, tool, wafer, own, iters=8000, step=10.0, seed=seed + 7 * k)
+                if path is not None:
+                    break
             log.info("leg %s -> %s tool=%s wafer=%s own=%s: %s in %.1f s", [round(v) for v in q_from],
                      [round(v) for v in q_to], tool, wafer, own, "found" if path else "NOT FOUND",
                      __import__("time").time() - t0)
@@ -334,18 +342,20 @@ class Cell:
                 if r.ok:
                     best = (path[1:], r)
         if best[1].ok:
-            self.transit_store[skey] = best[0]
+            self.transit_store.setdefault(ctx, []).append(
+                ([round(v, 3) for v in q_from], [round(v, 3) for v in q_to], best[0]))
             self.transit_store_dirty = True
         return best
 
     def load_transits(self) -> None:
         if TRANSITS.exists():
             d = json.loads(TRANSITS.read_text())
-            if d.get("geometry") == geometry_hash():
-                self.transit_store.update(d["paths"])
+            if d.get("geometry") == geometry_hash() and d.get("format") == 2:
+                for ctx, legs in d["legs"].items():
+                    self.transit_store.setdefault(ctx, []).extend(legs)
 
     def save_transits(self) -> None:
-        TRANSITS.write_text(json.dumps({"geometry": geometry_hash(), "paths": self.transit_store}, indent=0,
+        TRANSITS.write_text(json.dumps({"format": 2, "geometry": geometry_hash(), "legs": self.transit_store},
                                        sort_keys=True))
         self.transit_store_dirty = False
 
