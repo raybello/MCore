@@ -40,3 +40,8 @@ The PM noted the guide pictures are of the quality asked for and the calcs are w
 | # | Finding | Severity (H/M/L) | Resolution | Commit |
 |---|---|---|---|---|
 | 5 | Redesign for 1400 x 840 (O1, O2). | H | Frame flush front and back (front beam G at y 0, back panel D at y 840); cell at (294, -6): left 294.5 / right 110 mm; feet 1280 x 746.5 mm apart; casters 152.5 mm in from the sill ends (swivel circles inside). Re-run: smallest foot reaction 30.1 kg (60 kg ballast, minimum 36 kg at its spot, now held by screwed cleats P, Q), lowest mode 23.6 Hz, tipping 2.90 / 24.2° (push to the back governs), build-up 2.13, rolling 1.57, no thresholds with the cell installed. Side allowances and what does not fit (exhaust riser vs wet door, cabinet branch hose): calc S12, design Q8, Q9. Every guide picture and drawing regenerated. | round 2 |
+
+| # | Finding | Severity (H/M/L) | Resolution | Commit |
+|---|---|---|---|---|
+| 6 | Q9: the Ø52 cabinet branch leaves the skirt inside the cabinet-door opening (y 780, z 100 in y 564-801, z 2-121) and its hose crosses the back drawer's pull-out path. | M | **Routed (PM, 2026-12-15):** a WET-EXH / FRM-ENC issue inside the cell, not a stand issue; intake [MCORE-241](https://plane.raybello.com/voltpak/browse/MCORE-241/) with the clearance numbers and the top view. | round 2 |
+| 7 | Q8: no exhaust riser position inside the 840 line keeps the wet door's full swing (≈ 70° max). | M | **Open:** the PM is asking the owner where the exhaust goes in the room; this review is held until the answer. Recommended: wet door stop at 65°. | round 2 |

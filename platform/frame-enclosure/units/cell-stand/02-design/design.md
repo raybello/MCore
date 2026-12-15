@@ -217,8 +217,8 @@ direction 2026-12-15): 1400 x 840 floor space, back flush, 5.5 mm front overhang
 | Q5 | Keep the shelf | **Keep** (PM accepted); it also carries the ballast |
 | Q6 | Add the steel feet (4 x ≈ 35 CAD, ESTIMATE) to the kit-1 feet order MCORE-194? | **Closed (owner, 2026-12-15): no**; they are bought through MCORE-237 after the PM signs 03-review |
 | Q7 | Cell 5.5 mm deeper than the 840 space: back flush (wall) or front flush? | **Closed (owner, 2026-12-15): back flush, front overhang 5.5 mm accepted** |
-| Q8 | New: the exhaust duct has no riser position inside the space that keeps the wet door's full swing (≈ 70° max at the best spot). Door stop at ≈ 65°, duct down through the left wing and out under the stand, or riser 29 mm past the wall line? | Recommended: door stop at 65° (no change to the stand); owner / WET-EXH decide |
-| Q9 | New: the Ø52 cabinet branch leaves the skirt inside the cabinet-door opening, so its hose crosses the back drawer path | For WET-EXH / FRM-ENC (intake MCORE-239) |
+| Q8 | New: the exhaust duct has no riser position inside the space that keeps the wet door's full swing (≈ 70° max at the best spot). Door stop at ≈ 65°, duct down through the left wing and out under the stand, or riser 29 mm past the wall line? | Recommended: door stop at 65° (no change to the stand). **Open: PM asked the owner where the exhaust goes in the room; 03-review is held until the answer** |
+| Q9 | The Ø52 cabinet branch leaves the skirt inside the cabinet-door opening, so its hose crosses the back drawer path | **Routed (PM, 2026-12-15):** a WET-EXH / FRM-ENC issue inside the cell, not a stand issue; intake [MCORE-241](https://plane.raybello.com/voltpak/browse/MCORE-241/) |
 
 Risk: the cell's own feet (FRM-BAS levelling feet, rubber pads) are a second spring in series with this stand; its sway
 mode is not analysed anywhere yet → intake MCORE-239.

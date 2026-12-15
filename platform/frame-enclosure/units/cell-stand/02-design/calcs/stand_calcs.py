@@ -710,7 +710,7 @@ out(f"* **Does not fit:** the duct must also rise. Rising inside the 840 line, i
     "wing and out under the stand.")
 out("* **Does not fit:** the Ø52 cabinet branch leaves the skirt at (y 780, bench z 100), inside the cabinet-door "
     "opening (y 564-801, z 2-121), so its hose crosses the path of the back drawer. Interface issue for WET-EXH / FRM-ENC "
-    "(intake MCORE-239).")
+    "(intake MCORE-241).")
 out()
 out(f"**Right ({P.RIGHT_ALLOW:.1f} mm, entries at stand y {P.OY + 680:.0f}-{P.OY + 760:.0f}):**")
 out()

@@ -176,7 +176,7 @@ Cell plan box (FRM-ENC-R07) 995.5 x 845.5 mm on a 1400 x 840 stand: back face fl
 | aqueous tray 260 wide on the wing (y 150-530, ≤ 330 high) | 280 | **PASS** |
 
 * **Does not fit:** the duct must also rise. Rising inside the 840 line, its best spot (centre 238 mm left of the cell wall, y 785) is inside the wet door's swing (leaf 276 mm from the hinge at y 814): the wet door would stop at **≈ 70°**. Otherwise the riser goes behind the hinge, which needs y ≥ 869, i.e. 29 mm past the back wall line. Decision for the owner / WET-EXH: a door stop at ≈ 65° on the wet door, or route the duct down through the left wing and out under the stand.
-* **Does not fit:** the Ø52 cabinet branch leaves the skirt at (y 780, bench z 100), inside the cabinet-door opening (y 564-801, z 2-121), so its hose crosses the path of the back drawer. Interface issue for WET-EXH / FRM-ENC (intake MCORE-239).
+* **Does not fit:** the Ø52 cabinet branch leaves the skirt at (y 780, bench z 100), inside the cabinet-door opening (y 564-801, z 2-121), so its hose crosses the path of the back drawer. Interface issue for WET-EXH / FRM-ENC (intake MCORE-241).
 
 **Right (110.0 mm, entries at stand y 674-754):**
 
