@@ -89,7 +89,7 @@ An overrun is an open question for the owner in the design review, never silentl
 | PRS-CHK | [MCORE-25](https://plane.raybello.com/voltpak/browse/MCORE-25/) | build | designed, 8 unpriced lines | 0 | 62 | **62** | 0 | 31 | `stations/precision-station/units/vacuum-chuck/02-design/bom.csv` |
 | PRS-OPT | [MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/) | build | designed, BOM priced | 2,322 | 0 | **2,322** | 1,791 | 267 | `stations/precision-station/units/microscope/02-design/bom.csv` |
 | PRS-DCK | [MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/) | build | designed, 15 unpriced lines | 120 | 103 | **223** | 0 | 112 | `stations/precision-station/units/tool-dock/02-design/bom.csv` |
-| PRS-T1S | [MCORE-28](https://plane.raybello.com/voltpak/browse/MCORE-28/) | build | designed, 20 unpriced lines | 0 | 80 | **80** | 0 | 40 | `stations/precision-station/units/tool-scribe/02-design/bom.csv` |
+| PRS-T1S | [MCORE-28](https://plane.raybello.com/voltpak/browse/MCORE-28/) | build | designed, 21 unpriced lines | 0 | 80 | **80** | 0 | 40 | `stations/precision-station/units/tool-scribe/02-design/bom.csv` |
 | PRS-T2P | [MCORE-29](https://plane.raybello.com/voltpak/browse/MCORE-29/) | requirements | not designed | 0 | 250 | **250** | 0 | 126 | 16 tungsten needles Ø0.25: 2 x FST 10130-10 $97.50/10 (finescience.com LISTING) = $195; probe-card PCB + tool body + 20-pin harness $55 (A-PCB / CXY stock class, ASSUMPTION) |
 | PRS-T3D | [MCORE-30](https://plane.raybello.com/voltpak/browse/MCORE-30/) | requirements | not designed | 0 | 90 | **90** | 0 | 45 | 2 x 3/2 valves at CTS-V09 $20, tool body + balls/magnet $30 (T1S class), harness $20; precision regulator already in utilities A11 (IR1000); syringes/needles = consumables |
 | PRS-T4N | [MCORE-31](https://plane.raybello.com/voltpak/browse/MCORE-31/) | requirements | not designed | 0 | 175 | **175** | 0 | 88 | hollow-shaft NEMA 8 $45.99 (oyostepper.com LISTING), MT6835 $21 (A6), 3 Juki 50x nozzles ~$12.69 each (eBay LISTING) $38, vacuum sensor + Hall $20, body stock + balls $50 |
@@ -201,7 +201,7 @@ An overrun is an open question for the owner in the design review, never silentl
 | PRS-DCK | C-SPR12, C-SPR20 | 20.00 | 2 spring-pin strips per cell (BOM qty 1 + 1 spare each), ASSUMPTION $10 each |
 | PRS-DCK | C-PIN4, C-MAG13, C-ORING, C-PUSH, C-SCR, C-SHIM, C-DWL4 | 25.00 | pins at CXY-C09 $0.40, magnets, O-rings, push-ins, screws, shim (ESTIMATE) |
 | PRS-DCK | C-CABLE | 35.00 | fixed harness, as CTS-H01 $35 |
-| PRS-T1S | T1S-BPL, T1S-FRM, T1S-MOV, T1S-CLF, T1S-CLM, T1S-CRT, T1S-SBK | 30.00 | small 6061 stock pieces, ASSUMPTION by CXY-M0x stock prices ($2-12) |
+| PRS-T1S | T1S-BPL, T1S-FRM, T1S-MOV, T1S-CLF, T1S-CLM, T1S-CRT, T1S-SBK, T1S-ADB | 30.00 | small 6061 stock pieces, ASSUMPTION by CXY-M0x stock prices ($2-12) |
 | PRS-T1S | T1S-SNS, T1S-PAD | 15.00 | 2 small JLC boards + PCBA share (A-PCB / A-PCBA class) |
 | PRS-T1S | C-BLADE, C-BALL6, C-BALL2, C-MAG2, C-MAG3, C-STL3, C-STL12, C-TMAG, C-SCR, C-WIRE | 35.00 | shim strip, balls (MFR-305 $1 class), magnets, TMAG5273 x2, screws, wire (ESTIMATE) |
 | ARM-INT | ARM-INT-C04 | 59.90 | LL-23 Seeed discharge module, PAGE $59.90 |

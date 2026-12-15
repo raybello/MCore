@@ -76,18 +76,17 @@ units:
   PRS-DCK:
     frame: PRS-HW
     position: [0, 0, 0]               # dock frame: station X/Y, z above the focal plane (CAD README)
-    step: stations/precision-station/units/tool-dock/02-design/cad/PRS-DCK_assembly.step
-    exclude: ["ref_*"]                # reference balls and tool ball plate (drawn by the docked tool)
+    step: stations/precision-station/units/tool-dock/04-build/cad/PRS-DCK_revB_assembly.step   # rev B side slide-in
     group: PRS
-    status: "CAD"
-    envelope: {min: [660, 540, 541.18], max: [920, 615, 575.18]}
+    status: "CAD rev B (build stage, DCK-BAR = ORD-018 STEP, 2026-12-14)"
+    envelope: {min: [660, 540, 541.18], max: [920, 598.5, 570.68]}
   PRS-T1S:
     frame: PRS-HW
     position: [0, 0, 0]               # docked: tool frame Tt = dock frame (balls coincide, t1s_cad_output.txt)
-    step: stations/precision-station/units/tool-scribe/02-design/cad/PRS-T1S_assembly.step
+    step: stations/precision-station/units/tool-scribe/04-build/mill/PRS-T1S_revB_assembly.step   # rev B
     group: PRS
-    status: "CAD; shown docked in PRS-DCK"
-    envelope: {min: [760, 550, 529.18], max: [820, 642, 579.18]}
+    status: "CAD rev B (build stage, side slide-in dock 2026-12-14); shown docked in PRS-DCK"
+    envelope: {min: [762, 510, 529.18], max: [818, 641.2, 574.64]}
   # Tools parked in the ARM-RCK rack (ARM-RCK-R01 slots: scribe, probe, dispense, nozzle, wafer fork, spare).
   # Rack zone x 155-395, y 185-435, 6 cradles at >= 80 mm pitch, <= 120 mm high, ICD-04 plate tops at deck z 200
   # (ICD-01 1.3; Project Manager decision on ARM-INT Q3, PR #34, MCORE-32). Slot plate centres (ARM-INT design 3,

@@ -1,0 +1,12 @@
+Option 1 (motorised objective retract, dock unchanged): swept tool + master, vertical 0 -> L then -Y 150 at L
+  lowest lift L for a clear -Y retreat (tool + master vs dock, stack, frame): 42.5 mm
+    at L = 42.0: PRS-T1S/T1S-FRM x PRS-DCK/DCK-BAR 1.3 mm3 near Fz [0.0, -91.7, 44.3]
+  L = 43.5, objective raised R = 38.0 mm above focus: vertical sweep 0 hits, -Y retreat 0 hits; min clearance to PRS-OPT at the top of the lift 1.0 mm
+  L = 43.5, objective raised R = 39.0 mm above focus: vertical sweep 0 hits, -Y retreat 0 hits; min clearance to PRS-OPT at the top of the lift 2.0 mm
+
+Dock-internal overlaps on the vertical sweep 0 -> 45 (PRS-T1S geometry vs DCK, MCORE-128):
+  PRS-T1S/T1S-BPL x PRS-DCK/conn12: swept 67.3 mm3 near Fz [-18.0, -63.0, 39.8]
+  PRS-T1S/T1S-FRM x PRS-DCK/DCK-CUP: swept 103.5 mm3 near Fz [-0.0, -51.0, 31.2]
+  PRS-T1S/T1S-SBK x PRS-DCK/DCK-CUP: swept 4.5 mm3 near Fz [6.2, -51.1, 24.4]
+  PRS-T1S/T1S-SBK x PRS-DCK/DCK-BAR: swept 216.0 mm3 near Fz [11.0, -38.5, 24.6]
+  PRS-T1S/T1S-SBK x PRS-DCK/pins: swept 8.0 mm3 near Fz [12.1, -48.3, 36.6]

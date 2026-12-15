@@ -162,6 +162,8 @@ Full per-part table: `calcs/carvera_rev1_results.md` section Q. Hours = machine 
 
 Re-run 2026-12-14 for the ARM-WEE design ([MCORE-34](https://plane.raybello.com/voltpak/browse/MCORE-34/), PR #61): +35.5 h in P5 (neck WEE-M01 23.0 h from a 76 mm bar, fixture 7.2 h, paddle 4.1 h, 6 pads 1.3 h). The Carvera queue is now **285.0 h** with the P0 kit-1 jobs and still meets M3 (2027-03-03 on the JLCPCB-split schedule, `calcs/carvera_rev1_results.md`).
 
+Re-run 2026-12-14 for PRS-T1S rev B (side slide-in dock, [MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/), PR #65): new T1S-ADB adapter (0.66 h), smaller T1S-FRM (2.07 → 1.68 h) and T1S-SBK; the queue is **285.2 h** (+0.2 h in P1).
+
 Inside P1, mill the cheap rig parts first (2.6 h); the bridge plate (MFR-108) and the dock bar (DCK-BAR) arrive from
 JLCPCB about 2027-01-02 and are fitted to the rig then. The longest P1 jobs left on the Carvera are OPT-BODY (18 h)
 and OPT-BP (12 h). The safety interlocks (ELC-PWR, FRM-ENC) need no Carvera part: their boxes are printed and their
