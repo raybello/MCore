@@ -1,0 +1,36 @@
+WIO bodies: 177 boxes sliced from cas_cad.py / pal_cad.py (carrier with 5 wafers, bar parked)
+
+V  WIO paths, designed fork + wafer, 3 mm steps, continuous IK (score >= 0 meets every ARM-INT rule)
+  carrier (WIO-CAS) slots, seat (130, 120), heading -110, retreat 90, lift 50:
+    slot 1 z 180 heading -115.0:  -0.04 FAIL  lift 24 mm: jm   9.6, own  179.5, other   42.9 (CUR lid closed), wall   77.6, smin 0.168
+    slot 1 z 180 heading -110.0:   0.12 pass  retreat 90 mm: jm  16.4, own  175.3, other   22.5 (CUR lid closed), wall   70.1, smin 0.179
+    slot 1 z 180 heading -105.0:   0.10 pass  retreat 90 mm: jm  23.2, own  176.1, other   22.0 (CUR lid closed), wall   62.9, smin 0.183
+    slot 2 z 190 heading -115.0:  -0.04 FAIL  lift 12 mm: jm   9.6, own  179.1, other   41.7 (CUR lid closed), wall   77.6, smin 0.170
+    slot 2 z 190 heading -110.0:   0.20 pass  set down (wafer) 2 mm: jm  24.8, own   91.3, other   66.2 (walls), wall   36.0, smin 0.190
+    slot 2 z 190 heading -105.0:   0.21 pass  set down (wafer) 2 mm: jm  28.7, own   91.7, other   66.2 (walls), wall   36.4, smin 0.192
+    slot 3 z 200 heading -115.0:  -0.04 FAIL  lift 3 mm: jm   9.6, own  179.3, other   42.5 (CUR lid closed), wall   77.6, smin 0.169
+    slot 3 z 200 heading -110.0:   0.20 pass  set down (wafer) 2 mm: jm  24.7, own   94.9, other   76.2 (walls), wall   36.0, smin 0.188
+    slot 3 z 200 heading -105.0:   0.21 pass  set down (wafer) 2 mm: jm  28.7, own   95.0, other   70.1 (walls), wall   36.4, smin 0.190
+    slot 4 z 210 heading -115.0:  -0.03 FAIL  retreat 90 mm: jm   9.7, own  181.2, other   47.5 (CUR lid closed), wall   77.6, smin 0.164
+    slot 4 z 210 heading -110.0:   0.20 pass  set down (wafer) 2 mm: jm  24.8, own   99.1, other   85.1 (walls), wall   36.0, smin 0.185
+    slot 4 z 210 heading -105.0:   0.21 pass  set down (wafer) 2 mm: jm  28.8, own   99.1, other   76.7 (walls), wall   36.4, smin 0.188
+    slot 5 z 220 heading -115.0:  -0.00 FAIL  retreat 90 mm: jm  10.0, own  184.2, other   55.3 (CUR lid closed), wall   77.5, smin 0.158
+    slot 5 z 220 heading -110.0:   0.20 pass  set down (wafer) 2 mm: jm  25.0, own  103.3, other   90.4 (walls), wall   36.0, smin 0.183
+    slot 5 z 220 heading -105.0:   0.21 pass  set down (wafer) 2 mm: jm  29.0, own  103.3, other   85.0 (walls), wall   36.4, smin 0.186
+  prealigner (WIO-PAL), seat (255, 120, z 160), A 30, lift 30:
+    heading  -80.0 retreat   70:   0.04 pass  retreat 70 mm: jm  32.1, own  169.6, other   20.9 (CUR lid closed), wall  106.5, smin 0.168
+    heading  -80.0 retreat   90:  -0.38 FAIL  retreat 90 mm: jm  31.5, own  187.6, other   12.5 (CUR lid closed), wall  104.0, smin 0.164
+    heading  -75.0 retreat   70:   0.14 pass  retreat 70 mm: jm  31.7, own  159.8, other   22.8 (CUR lid closed), wall   80.2, smin 0.177
+    heading  -75.0 retreat   90:  -0.28 FAIL  retreat 90 mm: jm  30.7, own  177.7, other   14.3 (CUR lid closed), wall   77.1, smin 0.175
+    heading  -70.0 retreat   70:   0.20 pass  approach (wafer) 16 mm: jm  35.8, own   94.0, other   50.6 (walls), wall   36.0, smin 0.189
+    heading  -70.0 retreat   90:  -0.14 FAIL  retreat 90 mm: jm  30.2, own  168.2, other   17.2 (CUR lid closed), wall   50.2, smin 0.187
+    heading  -65.0 retreat   70:   0.06 pass  lift 5 mm: jm  30.2, own  141.2, other   30.4 (CUR actuator), wall   31.9, smin 0.196
+    heading  -65.0 retreat   90:  -0.40 FAIL  retreat 90 mm: jm  30.0, own  159.1, other   11.9 (CUR actuator), wall   24.4, smin 0.199
+    (reference: ARM-WEE proposal (240, 120), heading -75, retreat 70:   0.14 pass  retreat 70 mm: jm  31.7, own  157.1, other   22.8 (CUR lid closed), wall   65.2, smin 0.186)
+
+N  neighbours with the designed WIO bodies in the scene
+  CUR hotplate (design path, lid open):   0.56 pass  retreat 3 mm: jm  34.7, own   67.5, other   31.2 (RCK rack (behind CUR)), wall   53.6, smin 0.179
+  RCK slot 5 couple + lift (yaw 90):   0.12 pass  lift with the fork 54 mm: jm  31.1, own  160.9, other   22.3 (WIO-CAS z200-235 x153), wall   98.8, smin 0.189
+  hanging fork in rack slot 5 (yaw 90): 23.1 mm to the nearest WIO body (rule >= 20)
+
+Reading: 'other' = arm links + master + fork (+ wafer) to the nearest other-station / enclosure body (rule >= 20); 'own' = arm links to the WIO bodies (rule >= 10); the fork and wafer to WIO are checked in the CAD (cas_cad.py H, pal_cad.py H). Traces in wio_arm_check_traces.json (img/render_wio.py).

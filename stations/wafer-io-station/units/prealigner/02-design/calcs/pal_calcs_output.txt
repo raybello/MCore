@@ -1,0 +1,49 @@
+
+A  edge sensor optics (TSL1401CL under the edge, 850 nm LED behind a pinhole on a post; R02, R10, R11)
+  LED at r 63, z +18; CCD line r 42.5...50.63 at z -2.0 (Fp, seat = 0). Ray slope 0.822 mm radial per mm drop (39 deg from vertical)
+  the shadow of an edge at r_e (top corner at z 0.55) falls at r_e - 2.10 mm: constant, calibrated once; it cancels in the eccentricity and the flat angle
+  D 99.5: edges seen r 44.60...52.73; flat at r 47.02, round edge r 49.75: offsets up to ±2.43 mm are measured (R10 ±2.0 met)
+  D 100.0: edges seen r 44.60...52.73; flat at r 47.29, round edge r 50.00: offsets up to ±2.69 mm are measured (R10 ±2.0 met)
+  D 100.5: edges seen r 44.60...52.73; flat at r 47.55, round edge r 50.25: offsets up to ±2.48 mm are measured (R10 ±2.0 met)
+  penumbra from the Ø0.5 pinhole 21.8 mm from the edge: 76 um = 1.2 px: a sharp edge, sub-pixel by 50 % threshold interpolation
+  wafer height error (bow 40 um, chuck flatness 10 um) moves the shadow by 33 um radially, the same at every angle for a symmetric bow: R, not the centre or the flat, changes
+  light: 850 nm (DR-11 >= 500 nm), IR-pass filter on the CCD; the beam crosses the wafer edge band only (r >= 49), never the patterned field; frames with the LED off are subtracted (ambient amber light)
+
+B  centre and flat fit (Monte Carlo, 2000 wafers; R03, R09)
+  720 lines per turn (0.5 deg), edge noise 10 um 1 sigma (ASSUMPTION, 1/6 px), 1/8 px steps, spindle runout 5 um, wafer Ø 100 ± 0.5 (SEMI M1), offsets up to 2 mm, random flat
+  centre error 99.7 % 7.8 um (R03 ±100 um); flat angle error 99.7 % 0.035 deg (fit only)
+  flat output = fit + encoder INL over the ±15 deg re-check window (0.1 deg, ASSUMPTION) + reference calibration (0.05 deg): 0.18 deg vs R03 ±0.20 -> meets (THIN MARGIN 0.02 deg; the INL term is an assumption, measured in 05)
+  centre output = fit + runout residual 10 um + sensor scale/position calibration 20 um: 38 um vs ±100 um -> meets (factor 2.6)
+  wafer radius from the same fit: 99.7 % 1 um about its calibrated offset (the shadow offset A is a constant): the lot-diameter cross-check of WIO-CAS (|R_meas - R_lot| <= 0.1 mm) has a factor 72
+  R09: SW-ORC passes (dx, dy) in the deck frame to ARM-INT pick(offset); the wafer then sits on the paddle within the arm repeatability ±0.2 + this ±0.03 -> ±0.23 mm (ARM-WEE band ±0.4)
+
+C  orientation chain to the PRS chuck (R08; PRS-CHK-R03 ±0.5 deg at PRS, ADR-0016)
+  arm yaw per hand-off: ±0.2 mm repeatability (plan.md 1.2) over the ±85 mm paddle -> ±0.135 deg (ASSUMPTION: the B601-DM gives position repeatability only; measured in 05 with the PRS camera)
+  prealigner -> PRS (first visit, fiducial scan)      : 2 arm hand-offs: worst 0.47 deg, RSS 0.28 deg vs ±0.5 -> meets
+  prealigner -> CUR hotplate -> PRS (soft bake between): 4 arm hand-offs: worst 0.74 deg, RSS 0.34 deg vs ±0.5 -> meets on RSS only
+  -> recommendation (Q10): the last stop before every PRS visit that needs the flat is the prealigner (route CTS -> CUR -> WIO-PAL -> PRS), so the worst case stays inside ±0.5; CUR's guide on the flat only keeps the orientation within its own clearance
+
+D  cycle time (R04 <= 20 s, from the wafer on the chuck to the 'ready to pick' reply)
+    chuck vacuum on, S6 confirms                          0.5 s
+    scan 1 turn at 30 rpm + ramps                         2.2 s
+    fit (RP2350, 720 points)                              0.1 s
+    turn the flat to +Y (<= 180 deg at 60 rpm) + settle   0.7 s
+    re-check scan ±15 deg at 10 rpm                       0.5 s
+    correction (<= 0.5 deg) + settle                      0.2 s
+    report                                                0.1 s
+  total 4.3 s (R04 20 s, factor 4.7); line rate 360 Hz -> 2.8 ms per line (TSL1401CL up to 8000 Hz)
+
+E  spindle: torque, wafer hold, bearings (R01, R12)
+  inertia 53.3 kg mm2; 0 -> 60 rpm in 0.1 s: 3.3 mN m; gland 30 + seals 10 mN m -> 43 mN m vs holding 400 mN m (factor 9.2; at 1 rev/s a 40 mm NEMA 17 keeps ~75 % of holding)
+  wafer hold at 50 kPa over r <= 28 mm: 123 N normal; torque to slip (mu 0.2 on anodised 6061, ASSUMPTION) 0.49 N m vs the wafer's inertial torque 754 uN m -> factor 653 (R12 >= 3)
+  bearings 6900-2RS (C ~2.7 kN, SKF): load = chuck + wafer < 1 N, life unlimited; the gland O-rings are greased FKM at <= 60 rpm (surface speed 0.031 m/s, far below the 0.5 m/s rule of thumb for static-groove O-rings in rotation; Parker O-ring handbook ORD 5700, UNVERIFIED page)
+
+F  clearance to WIO-CAS (R07; Q6)
+  prealigner at x 240: its wafer edge at x 190, the carrier wafers' edge at x 180 -> 10 mm between the two wafers (same y)
+  prealigner at x 255: its wafer edge at x 205, the carrier wafers' edge at x 180 -> 25 mm between the two wafers (same y)
+  pal_cad.py H: nearest WIO-CAS part to the fork + wafer on every path with DR-03 errors: 4.84 mm
+
+G  safety (IEC/UL 61010-1) and mass (R13, R14)
+  moving part: chuck Ø60 at <= 60 rpm, rim speed 0.19 m/s, smooth (no spokes, no shear point: the CCD block and the LED post are >= 8 mm from the rim); the stepper stalls at 13 N at the rim: under the 61010-1 cl. 7.3 force limit (150 N continuous; UNVERIFIED clause text), and the MAIN motion rail is off with a door open (ICD-09)
+  cl. 6: 24 V max (DR-10), motor and sensor wiring in the WIO pass-through; cl. 9: no heat source (motor < 60 C at 1 A hold, duty < 10 %); cl. 8: behind the guard-locked doors
+  mass 1028 g (CAD) vs 1500 g cap (R14)

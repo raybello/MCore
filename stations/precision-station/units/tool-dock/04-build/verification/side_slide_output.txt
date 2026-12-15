@@ -1,0 +1,29 @@
+PRS-DCK rev B side slide-in verification (side_slide_scene.py; generated, do not edit by hand)
+static bodies 35, tool bodies 21, master bodies 18
+slide lift L 4.5 mm, slide from x -34 to 0, approach/retreat lift LA 40.0 mm at x -34, release Z retract 6.0 mm, objective fixed at focus
+
+== Side slide-in sequence, objective fixed at focus, Z retract 6 mm (610 steps) ==
+  dock: approach +Y at x-34      101 steps, interference   0, < 2 mm   0; min rule clearance  2.07 mm (PRS-T1S/T1S-FRM vs PRS-DCK/conn12 at [-26.5, -66.0, 41.1])
+  dock: descend at x-34           36 steps, interference   0, < 2 mm   0; min rule clearance  2.88 mm (PRS-T1S/T1S-BPL vs PRS-DCK/DCK-BAR at [-8.0, -88.8, 42.7])
+  dock: slide +X                  34 steps, interference   0, < 2 mm   0; min rule clearance  2.50 mm (PRS-T1S/T1S-FRM vs PRS-OPT/COTS objective at [-14.0, -9.0, 32.8])
+  dock: drop                       8 steps, interference   0, < 2 mm   0; min rule clearance  3.00 mm (PRS-T1S/T1S-FRM vs PRS-OPT/COTS objective at [-6.0, -9.0, 32.5])
+  seated                           1 steps, interference   0, < 2 mm   0; min rule clearance  3.00 mm (PRS-T1S/T1S-ADB vs PRS-DCK/DCK-BAR at [-6.5, -92.5, 41.5])
+  dock: master up 20              20 steps, interference   0, < 2 mm   0; min rule clearance  3.00 mm (PRS-T1S/T1S-ADB vs PRS-DCK/DCK-BAR at [-6.5, -92.5, 41.5])
+  dock: master retreat -Y        100 steps, interference   0, < 2 mm   0; min rule clearance  3.00 mm (PRS-T1S/T1S-ADB vs PRS-DCK/DCK-BAR at [-6.5, -92.5, 41.5])
+  undock: master approach +Y     100 steps, interference   0, < 2 mm   0; min rule clearance  3.00 mm (PRS-T1S/T1S-ADB vs PRS-DCK/DCK-BAR at [-6.5, -92.5, 41.5])
+  undock: master down 20          20 steps, interference   0, < 2 mm   0; min rule clearance  3.00 mm (PRS-T1S/T1S-ADB vs PRS-DCK/DCK-BAR at [-6.5, -92.5, 41.5])
+  undock: rock 3 deg              12 steps, interference   0, < 2 mm   0; min rule clearance  2.61 mm (PRS-T1S/T1S-FRM vs PRS-DCK/DCK-BAR at [-7.0, -40.2, 22.6])
+  undock: lift tilted              2 steps, interference   0, < 2 mm   0; min rule clearance  2.50 mm (PRS-T1S/T1S-FRM vs PRS-DCK/DCK-BAR at [-7.0, -40.3, 22.6])
+  undock: level                    6 steps, interference   0, < 2 mm   0; min rule clearance  2.50 mm (PRS-T1S/T1S-FRM vs PRS-OPT/COTS objective at [-6.0, -9.0, 32.8])
+  undock: slide -X                34 steps, interference   0, < 2 mm   0; min rule clearance  2.50 mm (PRS-T1S/T1S-FRM vs PRS-OPT/COTS objective at [-14.0, -9.0, 32.8])
+  undock: lift at x-34            36 steps, interference   0, < 2 mm   0; min rule clearance  3.50 mm (PRS-T1S/T1S-FRM vs PRS-DCK/DCK-BAR at [-40.0, -39.8, 36.7])
+  undock: retreat -Y             100 steps, interference   0, < 2 mm   0; min rule clearance  2.07 mm (PRS-T1S/T1S-FRM vs PRS-DCK/conn12 at [-26.5, -66.0, 41.1])
+
+Minimum distances over the whole sequence (rule = >= 2 mm required; coupling = seat-zone coupling faces)
+  objective / PRS-OPT                          rule      2.50 mm  PRS-T1S/T1S-FRM x PRS-OPT/COTS objective (dock: slide +X, at [-14.0, -9.0, 32.8])
+  dock (DCK-BAR, cup, pins, connectors, Hall)  coupling  0.25 mm  PRS-T1S/T1S-BPL x PRS-DCK/DCK-CUP (seated, at [6.1, -60.0, 39.3])
+  dock (DCK-BAR, cup, pins, connectors, Hall)  rule      2.07 mm  PRS-T1S/T1S-FRM x PRS-DCK/conn12 (dock: approach +Y at x-34, at [-26.5, -65.0, 41.1])
+  wafer / chuck (Z retract 6)                  rule      3.44 mm  PRS-T1S/stylus_tip x PRS-CHK/WAFER (undock: rock 3 deg, at [0.0, -2.2, -4.3])
+  stylus tip to wafer: min 3.44 mm (undock: rock 3 deg)
+
+VERDICT: PASS: 0 steps with interference, 0 steps with a rule pair < 2 mm

@@ -50,6 +50,9 @@ UNITS = {u["id"]: u for u in yaml.safe_load((ROOT / "00-program/units.yaml").rea
 RIG = ROOT / "00-program/bom/test-rig/cad/step"
 STEP = {  # part_id -> STEP path relative to the unit's 02-design (BOM part_number where it is a cad/ path)
     "T1S-CLF": "cad/T1S-CLP.step", "T1S-CLM": "cad/T1S-CLP.step",
+    # PRS-T1S rev B (build stage, side slide-in dock 2026-12-14): 04-build/mill STEPs
+    "T1S-BPL": "../04-build/mill/T1S-BPL.step", "T1S-FRM": "../04-build/mill/T1S-FRM.step",
+    "T1S-SBK": "../04-build/mill/T1S-SBK.step", "T1S-ADB": "../04-build/mill/T1S-ADB.step",
 }
 # Near-net stock: (x, y, z) when the BOM names a stock size that is the part size (holes/faces only)
 STOCK = {
@@ -67,9 +70,14 @@ STOCK_GIVEN = {
     "CXY-M01": (125.0, 235.0, 12.7), "CXY-M02": (185.0, 87.0, 6.35), "CXY-M03": (145.0, 110.0, 12.7),
     "CUR-M01": (185.0, 185.0, 8.0), "CUR-M02": (155.0, 155.0, 12.7), "CTS-M01": (265.0, 160.0, 8.0),
     "CTS-M06": (160.0, 160.0, 60.0), "ENC-G01": (64.0, 64.0, 3.175), "OPT-BODY": (95.0, 60.0, 75.0), "OPT-BP": (95.0, 25.0, 125.0),
-    "FST-BAS-M": (150.0, 150.0, 65.0), "T1S-BPL": (60.0, 60.0, 8.0), "T1S-FRM": (16.0, 48.0, 40.0),
+    "FST-BAS-M": (150.0, 150.0, 65.0), "T1S-BPL": (60.0, 60.0, 8.0), "T1S-FRM": (16.0, 33.0, 40.0),
     "WEE-M01": (76.2, 76.2, 70.0), "WEE-M02": (112.0, 166.0, 4.0), "WEE-FIX": (60.0, 60.0, 50.0),
     "RCK-M05": (93.0, 84.0, 7.94), "RCK-M04": (75.0, 25.0, 12.7),
+    # WIO-CAS / WIO-PAL (MCORE-36/37): stock named in their bom.csv notes
+    "CAS-M01": (105.0, 92.0, 2.0), "CAS-M03": (128.0, 128.0, 6.35), "CAS-M04": (128.0, 128.0, 6.35),
+    "CAS-M06": (266.0, 106.0, 9.5), "CAS-M02": (13.0, 13.0, 9.5),
+    "PAL-M01": (65.0, 65.0, 12.0), "PAL-M02": (45.0, 45.0, 36.0), "PAL-M05": (106.0, 96.0, 9.5),
+    "PAL-M06": (130.0, 12.7, 12.7), "PAL-M07": (170.0, 12.0, 12.0), "PAL-M03": (200.0, 140.0, 6.35),
 }
 SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; default 1
     "CTS-M01": 2, "CTS-M02": 2, "CTS-M03": 2, "CTS-M05": 2, "CTS-M06": 2, "CTS-M07": 2, "CTS-M10": 1,
@@ -82,6 +90,8 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "T1S-CRT": 2, "CHK-BOD": 2, "CHK-LOC": 2, "ARM-INT-P05": 2, "RIG-COL": 2, "RIG-BAS": 1, "EXH-BLK": 2,
     "FRM-BAS-P05": 1, "WEE-M01": 3, "WEE-M02": 2, "WEE-P01": 1, "WEE-FIX": 1, "BAS-J01": 2, "BAS-J02": 1, "ENC-G01": 1,
     "RCK-M01": 2, "RCK-M02": 2, "RCK-M05": 2, "RCK-M04": 2,
+    "CAS-M01": 1, "CAS-M02": 1, "CAS-M03": 2, "CAS-M04": 2, "CAS-M06": 2, "CAS-B01": 1, "CAS-B02": 1,
+    "PAL-M01": 2, "PAL-M02": 2, "PAL-M03": 2, "PAL-M04": 1, "PAL-M05": 1, "PAL-M06": 1, "PAL-M07": 1,
 }
 # ---------------------------------------------------------------- queue priority (what each part unblocks)
 TESTS = {
@@ -100,13 +110,15 @@ TESTS = {
 PRIO = {
     **{k: 1 for k in ("RIG-BAS", "RIG-COL", "MFR-102", "MFR-108", "FST-TOP", "CHK-BOD", "CHK-LOC", "OPT-BODY",
                       "OPT-BP", "DCK-BAR", "DCK-CUP", "T1S-BPL", "T1S-FRM", "T1S-MOV", "T1S-CLF", "T1S-CLM",
-                      "T1S-CRT", "T1S-SBK")},
+                      "T1S-CRT", "T1S-SBK", "T1S-ADB")},
     **{f"CXY-M0{i}": 2 for i in range(1, 9)}, "CXY-M09": 2, "CXY-M10": 2,
     **{f"CUR-M0{i}": 3 for i in range(1, 8)},
     **{f"CTS-M{i:02d}": 4 for i in range(1, 12)},
     **{k: 5 for k in ("ATC-M01", "ATC-M02", "ATC-M03", "ATC-M04", "ATC-M05", "ATC-M06", "ATC-TP")},
     **{k: 5 for k in ("WEE-M01", "WEE-M02", "WEE-P01", "WEE-FIX")},
     **{k: 5 for k in ("RCK-M01", "RCK-M02", "RCK-M05", "RCK-M04")},
+    **{k: 5 for k in ("CAS-M01", "CAS-M02", "CAS-M03", "CAS-M04", "CAS-M06", "CAS-B01", "CAS-B02", "PAL-M01",
+                      "PAL-M02", "PAL-M03", "PAL-M04", "PAL-M05", "PAL-M06", "PAL-M07")},
     "ARM-INT-P05": 5, "MFR-202": 5, "MFR-203": 5, "MFR-204": 5, "MFR-205": 5,
     "FST-BAS-M": 6, "FST-EEA-M": 6, "UP-BB-M": 6, "UP-EE-M": 6, "UP-MH-M": 6, "UP-MM-M": 6,
     "EXH-BLK": 7, "FRM-BAS-P05": 7,
@@ -188,6 +200,10 @@ def boms():
                         ROUTE_CHANGES.append((uid, u, r, new))
                     r = new
                 yield uid, u, r
+            design = {r["part_id"] for r in csv.DictReader(p.open())}
+            for pid, r in over.items():        # parts added at build stage (e.g. PRS-T1S T1S-ADB, rev B)
+                if pid not in design:
+                    yield uid, u, r
 
 
 def carvera_ok(mat: str) -> bool:

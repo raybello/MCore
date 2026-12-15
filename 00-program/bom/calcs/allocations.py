@@ -122,7 +122,7 @@ ALLOC = {
         (["C-CABLE"], 35.0, "fixed harness, as CTS-H01 $35"),
     ],
     "PRS-T1S": [
-        (["T1S-BPL", "T1S-FRM", "T1S-MOV", "T1S-CLF", "T1S-CLM", "T1S-CRT", "T1S-SBK"], 30.0,
+        (["T1S-BPL", "T1S-FRM", "T1S-MOV", "T1S-CLF", "T1S-CLM", "T1S-CRT", "T1S-SBK", "T1S-ADB"], 30.0,
          "small 6061 stock pieces, ASSUMPTION by CXY-M0x stock prices ($2-12)"),
         (["T1S-SNS", "T1S-PAD"], 15.0, "2 small JLC boards + PCBA share (A-PCB / A-PCBA class)"),
         (["C-BLADE", "C-BALL6", "C-BALL2", "C-MAG2", "C-MAG3", "C-STL3", "C-STL12", "C-TMAG", "C-SCR", "C-WIRE"],
@@ -224,6 +224,12 @@ OVERRUNS = [
     ("ARM-WEE", 45.0, 79.0,
      "PM decision on Q8 under owner delegation (PR #61, MCORE-183): S5 + restrictor ($18) moved to ELC-IOB; ESD PEEK "
      "pads kept (R12); levers for the study: 6061 from PRS/ATC offcuts (-$28), stock quotes instead of allowances"),
+    ("WIO-CAS", 60.0, 94.0,
+     "owner decision Q11 on PR #66 (2026-12-14, MCORE-206): accepted for rev 1; levers for the MV study: carrier and base "
+     "plate 6061 from PRS/ATC/WEE offcuts (-$25 to -$40), ESD PEEK from the ARM-WEE WEE-PK offcut (-$12)"),
+    ("WIO-PAL", 140.0, 192.0,
+     "owner decision Q11 on PR #66 (2026-12-14, MCORE-206): accepted for rev 1; levers for the MV study: S6 into the ELC-IOB "
+     "sensor budget as ARM-WEE S5 (-$18), 6061 from offcuts (-$25), MCB-C carried by ELC-MCB as its third board (moves $32)"),
 ]
 
 # Top cost-down candidates (MV study). Savings are estimates for the study to confirm, not decisions.
@@ -241,6 +247,12 @@ CANDIDATES = [
     ("WET-BNC", 300.0,
      "design to $600 instead of the $900 allocation by reusing the CTS-SPN drive, spindle, lid and lock parts "
      "unchanged (only the bowl, chuck and wetted parts in DR-05 materials) and one valve manifold"),
+    ("WIO-CAS", 40.0,
+     "owner decision Q11 on PR #66 (MCORE-206): +$34 accepted for rev 1, levers to this study: carrier/base 6061 from "
+     "offcuts (-$25 to -$40), ESD PEEK from the WEE-PK offcut (-$12); estimate $40"),
+    ("WIO-PAL", 35.0,
+     "owner decision Q11 on PR #66 (MCORE-206): +$52 accepted for rev 1, levers to this study: S6 into the ELC-IOB sensor "
+     "budget (-$18), 6061 from offcuts (-$25); MCB-C to ELC-MCB moves $32 (not a cell saving); estimate $35"),
     ("PRS-OPT", 250.0,
      "illumination: OPT-LED Thorlabs M590L4 ($254) + SM1 tubes ($110) -> a 590 nm LED on a heat-sink board and bores "
      "in the milled body; estimate $250 (ASSUMPTION, must keep PRS-OPT-R04/R13)"),
@@ -275,7 +287,9 @@ def read_bom(path: str) -> list[dict]:
         return []
     ch = REPO / path / "04-build/bom-changes.csv"
     over = {r["part_id"]: r for r in csv.DictReader(ch.open())} if ch.exists() else {}
-    return [over.get(r["part_id"], r) for r in csv.DictReader(bom.open())]
+    rows = [over.get(r["part_id"], r) for r in csv.DictReader(bom.open())]
+    ids = {r["part_id"] for r in rows}
+    return rows + [r for pid, r in over.items() if pid not in ids]    # parts added at build stage
 
 
 def fnum(s: str) -> float | None:
@@ -336,7 +350,7 @@ def model() -> dict:
                     continue
                 if p is None:
                     if ln["fab_route"] == "print-ad5m" or pid in covered or (
-                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE", "ARM-RCK")):
+                            ln["fab_route"] == "mill-carvera" and u["id"] in ("CTS-SPN", "CUR-HOT", "ARM-ATC", "ARM-WEE", "WIO-CAS", "WIO-PAL", "ARM-RCK")):
                         unpriced.append(pid)
                         continue
                     issues.append(f"{u['id']} {pid}: unpriced and no allocation")
@@ -421,7 +435,7 @@ def main() -> None:
         for ids, usd, basis in items:
             print(f"| {uid} | {', '.join(ids)} | {usd:,.2f} | {basis} |")
     print("\nPrinted parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled parts are covered by "
-          "their own stock lines (CTS-STK, CUR-STK, ATC-STK, WEE-STK). Spares inside unpriced lines are inside the allocations (small).")
+          "their own stock lines (CTS-STK, CUR-STK, ATC-STK, WEE-STK, CAS-STK/CAS-PK, PAL-STK). Spares inside unpriced lines are inside the allocations (small).")
 
     print("\n## Lines not costed here\n")
     print("| Unit | Line | Reason |")
@@ -461,7 +475,7 @@ def main() -> None:
     print(f"| Program equipment (not per cell) | {money(m['prog_total'])} |")
     print(f"\nDesigned units alone: ${money(sd)} = ${money(sd - TARGET)} over the target before any not-designed unit.")
 
-    print("\n## Top 5 cost-down candidates for the MV study (design savings, not reclassification)\n")
+    print(f"\n## Top {len(CANDIDATES)} cost-down candidates for the MV study (design savings, not reclassification)\n")
     print("| # | Unit | Current or allocation $ | Estimated saving $ | Lever |")
     print("|---|---|---|---|---|")
     byid = m["byid"]

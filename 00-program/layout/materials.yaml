@@ -268,3 +268,26 @@ parts:
   "ARM-RCK/RCK-J0*": pcb
   "ARM-RCK/ref*": {material: "reference tool envelope (ICD-02 80 x 80 + working arm)", colour: "#4C8BF5", finish: translucent, opacity: 0.30}
   "ARM-RCK/*": al-clear
+  # WIO-CAS (cassette load port, MCORE-36): bare 6061 carrier and base plate, ESD PEEK buttons/stops, printed PETG nest
+  "WIO-CAS/WIO-CAS-M*": al-mill
+  "WIO-CAS/WIO-CAS-B0*": {material: "static-dissipative PEEK (Semitron ESd 480 class)", colour: "#2B2B2B", finish: machined, roughness: 0.5}
+  "WIO-CAS/WIO-CAS-P*": petg-grey
+  "WIO-CAS/WIO-CAS-C05*": connector
+  "WIO-CAS/WIO-CAS-C0*": steel
+  "WIO-CAS/ref wafer*": wafer-au
+  "WIO-CAS/ref ARM-WEE WEE-P0*": {material: "static-dissipative PEEK", colour: "#2B2B2B", finish: machined, roughness: 0.5}
+  "WIO-CAS/ref ARM-WEE*": {material: "6061-T6 aluminium (ARM-WEE fork, reference)", colour: "#8FA6BF", finish: "mill", metallic: 0.6, roughness: 0.45}
+  "WIO-CAS/*": al-mill
+  # WIO-PAL (prealigner, MCORE-37): 6061 chuck/housing/tower, stepper and encoder COTS, black CCD block, printed LED head
+  "WIO-PAL/WIO-PAL-M04*": al-black
+  "WIO-PAL/WIO-PAL-M*": al-mill
+  "WIO-PAL/WIO-PAL-C01*": steel
+  "WIO-PAL/WIO-PAL-C02*": {material: "NEMA 17 stepper (COTS)", colour: "#2E3136", finish: "black, machined end caps", metallic: 0.4, roughness: 0.5}
+  "WIO-PAL/WIO-PAL-C03*": steel
+  "WIO-PAL/WIO-PAL-C04*": pcb
+  "WIO-PAL/WIO-PAL-C05*": pcb
+  "WIO-PAL/WIO-PAL-P01*": petg-black
+  "WIO-PAL/ref wafer*": wafer-au
+  "WIO-PAL/ref ARM-WEE WEE-P0*": {material: "static-dissipative PEEK", colour: "#2B2B2B", finish: machined, roughness: 0.5}
+  "WIO-PAL/ref ARM-WEE*": {material: "6061-T6 aluminium (ARM-WEE fork, reference)", colour: "#8FA6BF", finish: "mill", metallic: 0.6, roughness: 0.45}
+  "WIO-PAL/*": al-mill

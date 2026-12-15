@@ -1,0 +1,13 @@
+H  hand-off check with a 100.5 mm wafer (SEMI M1 100 +- 0.5), on the paddle and the chuck with the carrier seat offset; WIO-CAS wafers of the same size; DR-03 errors
+  place nominal                      min   1.00 mm (carried wafer to WIO-PAL-M01 chuck) at set down y +0.0 z +1.0; WIO-CAS   5.0 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -57.0 z -3.0
+  place dx -1.5 dy -1.5 yaw -2       min   1.00 mm (carried wafer to WIO-PAL-M01 chuck) at set down y +0.0 z +1.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -69.0 z -3.0
+  place dx -1.5 dy +1.5 yaw -2       min   1.00 mm (carried wafer to WIO-PAL-M01 chuck) at set down y +0.0 z +1.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -69.0 z -3.0
+  place dx +1.5 dy -1.5 yaw +2       min   1.00 mm (carried wafer to WIO-PAL-M01 chuck) at set down y +0.0 z +1.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -33.0 z -3.0
+  place dx +1.5 dy +1.5 yaw +2       min   1.00 mm (carried wafer to WIO-PAL-M01 chuck) at set down y +0.0 z +1.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at retreat y -36.0 z -3.0
+  pick  nominal                      min   2.00 mm (carried wafer to WIO-PAL-M01 chuck) at hover y +0.0 z +2.0; WIO-CAS   5.0 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -70.0 z -3.0
+  pick  dx -1.5 dy -1.5 yaw -2       min   2.00 mm (carried wafer to WIO-PAL-M01 chuck) at hover y +0.0 z +2.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -67.0 z -3.0
+  pick  dx -1.5 dy +1.5 yaw -2       min   2.00 mm (carried wafer to WIO-PAL-M01 chuck) at hover y +0.0 z +2.0; WIO-CAS   5.2 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -70.0 z -3.0
+  pick  dx +1.5 dy -1.5 yaw +2       min   2.00 mm (carried wafer to WIO-PAL-M01 chuck) at hover y +0.0 z +2.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -7.0 z -3.0
+  pick  dx +1.5 dy +1.5 yaw +2       min   2.00 mm (carried wafer to WIO-PAL-M01 chuck) at hover y +0.0 z +2.0; WIO-CAS   4.8 mm (WIO-CAS WIO-CAS-P01 nest) at entry y -10.0 z -3.0
+  exact (BRepExtrema) at the overall worst frame (place dx -1.5 dy +1.5 yaw -2, set down y +0.0 z +1.0): 1.000 mm (carried wafer to WIO-PAL-M01 chuck); sampled 1.000
+  -> nominal minimum 1.00 mm, with DR-03 errors 1.00 mm; nearest WIO-CAS part 4.84 mm

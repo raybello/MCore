@@ -343,7 +343,7 @@ Why it is over:
 * Yoke blanks and base plates cut from the ORD-017 deck sheet remnant if it fits: −$40 (ask SendCutSend).
 
 With all four: ~$159. Re-run on this branch: `00-program/bom/calcs/allocations.py` → projected cell
-**$19,430 → $19,614** (`cost-allocations.md`, `cost-rollup.md`).
+**$19,516 → $19,700** on main after PR #66 (`cost-allocations.md`, `cost-rollup.md`).
 
 ## 10. Visuals and how to regenerate
 
@@ -375,7 +375,7 @@ PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)
 | Q4 | The fork's 1.2 mm vees give 1.20 mm capture (DR-03 asks 1.5). | **ARM-WEE cuts its vees 2.0 deep and chamfers the tab sides 1.5 × 45°** (CAM change, fork in build): capture 2.00 mm / 2.86°. Intake [MCORE-203](https://plane.raybello.com/voltpak/browse/MCORE-203/). |
 | Q5 | Presence sensing on the IOB. | **5 open-drain digital inputs + 5 V 55 mA** on the ELC-IOB expansion board. Intake [MCORE-205](https://plane.raybello.com/voltpak/browse/MCORE-205/). |
 | Q6 | R03 "SendCutSend base + printed cradles with steel vee inserts", and the ICD-01 §1.4 rule "L1 and L2 ≥ 150 mm apart" on the small base plates (56–135 mm). | **R03 → "SendCutSend base plates and yoke blanks, Carvera finishing, PEEK balls; vees on the tools"** (owner Carvera rule). **Accept the shorter L1–L2.** H7/g6 at 56 mm gives ≤ 0.5 mrad, i.e. ≤ 0.03 mm at the vees, against the ±1.5 mm capture; taught poses survive a refit (R15 T in 05). |
-| Q7 (owner) | BOM $274 vs the $90 allocation (+$184; cell $19,614). | **Accept $274 for rev 1 and carry the +$184 into the MV cost-down study**, with the levers of §9 (~$159 with all four). |
+| Q7 (owner) | BOM $274 vs the $90 allocation (+$184; cell $19,700). | **Accept $274 for rev 1 and carry the +$184 into the MV cost-down study**, with the levers of §9 (~$159 with all four). |
 
 **Open build items:**
 
@@ -410,8 +410,8 @@ pockets ≤ 4 × tool Ø, two-sided parts re-registered on features (plan 5.1, D
 | RCK-M05 rack collar × 4 | 90 × 81 × 6.5 | 6061 5/16 in plate | 2 | vee depth 2.0 ± 0.05 and position ±0.05 at r 40: OK with a 90° chamfer mill; collar face flat to the plate (clamped by the 4 M3) | 12.1 h (4 per fixture) |
 | RCK-M04 accessory block | 72 × 22 × 12 | 1/2 in offcut | 2 | none tight | 1.3 h |
 
-The Carvera queue goes from 285.0 h to **301.1 h** (+16.7 h for the rack, −0.6 h for one tool plate fewer) and still
-meets M3 (2027-03-08; `carvera_rev1_results.md`).
+The Carvera queue goes from 324.7 h (main, after PR #66) to **340.8 h** (+16.7 h for the rack, −0.6 h for one tool plate
+fewer) and still meets M3 (2027-03-16; `carvera_rev1_results.md`).
 
 Parts that fit the envelope but go elsewhere: the base plates RCK-S01 (≤ 175 × 124) and the yoke blanks go to
 SendCutSend. They are plain 2D profiles that ship in one order and cost no Carvera time. The column tubes are bought
