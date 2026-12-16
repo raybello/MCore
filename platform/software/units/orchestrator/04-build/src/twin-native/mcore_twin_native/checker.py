@@ -280,7 +280,15 @@ class NativeTwin:
     def sample_path(self, path_deg, tool, step_mm: float = 4.0) -> list[list[float]]:
         return _core.sample_path(self.model, [list(map(float, q)) for q in path_deg], TOOL_INDEX.get(tool, 2), step_mm)
 
+    def _cradle(self, qs) -> bool:
+        """The park cradle rules (SW-ORC-R37, MCORE-240) depend on the pose; queries near the cradle are answered by
+        the Python reference (Twin.cradle_near), so both checkers agree exactly there."""
+        near = getattr(self.twin, "cradle_near", None)
+        return near is not None and any(near(q) for q in qs)
+
     def check_pose(self, q_deg, tool=None, wafer=False, own_station=None, contact_ok=False) -> CheckResult:
+        if self._cradle([q_deg]):
+            return self.twin.check_pose(q_deg, tool, wafer, own_station, contact_ok)
         handoff = own_station if contact_ok and isinstance(own_station, str) else None
         c = self.context(tool, wafer, own_station, contact_ok, handoff)
         rows, jm = _core.check_pose(self.model, c, list(map(float, q_deg)))
@@ -297,6 +305,8 @@ class NativeTwin:
         c = self.context(tool, wafer, own_station, contact_ok, handoff)
         path = ([q_start] if q_start else []) + list(path_deg)
         qs = [list(map(float, q)) for q in path]
+        if self._cradle(self.sample_path(qs, tool, step_mm)):
+            return self.twin._check_path(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
         if self.by_pose and self.prune:
             rows, jm, worst_jm, n = _core.check_path_by_pose(self.model, c, qs, step_mm, self.threads)
         else:
@@ -312,13 +322,21 @@ class NativeTwin:
 
     # ------------------------------------------------------------------ planner
     def pose_ok(self, q_deg, tool=None, wafer=False, own_station=None) -> bool:
+        if self._cradle([q_deg]):
+            return self.twin.pose_ok(q_deg, tool, wafer, own_station)
         return _core.pose_ok(self.model, self.context(tool, wafer, own_station), list(map(float, q_deg)))
 
     def edge_ok(self, a, b, tool=None, wafer=False, own=None) -> bool:
+        samples = self.sample_path([list(map(float, a)), list(map(float, b))], tool)
+        if self._cradle(samples):
+            return all(self.twin.pose_ok(q, tool, wafer, own) for q in samples)
         return _core.edge_ok(self.model, self.context(tool, wafer, own), list(map(float, a)), list(map(float, b)))
 
     def rrt_connect(self, q_start, q_goal, tool, wafer, own=None, iters: int = 1500, step: float = 12.0,
                     seed: int = 7):
+        if self._cradle([q_start, q_goal]):
+            from mcore_orc.twin.planner import _rrt_connect
+            return _rrt_connect(self.twin, q_start, q_goal, tool, wafer, own, iters, step, seed)
         state = random.Random(seed).getstate()[1]
         return _core.rrt_connect(self.model, self.context(tool, wafer, own), list(map(float, q_start)),
                                  list(map(float, q_goal)), list(state[:624]), state[624], iters, step)

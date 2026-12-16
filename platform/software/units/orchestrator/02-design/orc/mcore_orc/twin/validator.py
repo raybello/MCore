@@ -525,6 +525,30 @@ class Twin:
         d = fcl.distance(fcl.CollisionObject(bvh, _rot(m[:3, :3], m[:3, 3])), sb.obj, fcl.DistanceRequest(), r)
         return float(d) - dev - sb.deviation, r
 
+    CRADLE_NEAR_MM = 12.0    # a moving body's box this close to a cradle part's box: the cradle rules may apply
+
+    def cradle_near(self, q_deg) -> bool:
+        """True where the cradle rules (pose-dependent floors, the vendor-mesh link distance) can change a check:
+        inside the fit or approach zone, or any moving body's box within the ARM rule + 2 mm of a cradle part's box.
+        The native checker hands such queries to this module (its rules are per pair, not per pose)."""
+        cr = (self.cfg.get("structure") or {}).get("cradle")
+        if not cr:
+            return False
+        if self.cradle_zone(q_deg) is not None:
+            return True
+        if getattr(self, "_cradle_box", None) is None:
+            boxes = [(sb.lo, sb.hi) for sb in self.static if self._is_cradle(sb)]
+            self._cradle_box = (np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)) if boxes else ()
+        if not self._cradle_box:
+            return False
+        lo, hi = self._cradle_box
+        for body, m in self.placed_moving(q_deg, "docking", False) + self.placed_moving(q_deg, "fork", True):
+            w = body.local_verts @ m[:3, :3].T + m[:3, 3]
+            gap = np.maximum(np.maximum(lo - w.max(0), w.min(0) - hi), 0.0)
+            if float(np.linalg.norm(gap)) <= self.CRADLE_NEAR_MM:
+                return True
+        return False
+
     def cradle_zone(self, q_deg) -> str | None:
         """'fit' at park (within 0.5 deg) and on the fixed leg park <-> PARK_EXIT; 'approach' inside the cradle
         approach zone (flange within zone_mm of its PARK_EXIT position, J1 within 15 deg of park); else None."""
