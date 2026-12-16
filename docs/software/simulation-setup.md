@@ -124,7 +124,8 @@ the unit is Idle and the loaded recipe has a dry-run result ("Reset to Idle and 
 Press **Dry run** (with the recipe loaded; the screenshots use `tv1`). SW-ORC schedules the recipe on a shadow copy of the cell model and checks every step's interlocks
 and every arm path against the twin (`POST /plan`, SW-ORC-R29); nothing moves. Each step in the activities tree turns
 green (ok), amber (below a clearance rule) or red (contact or refused), and the plan status reads ok when all pass.
-The dry run runs in a worker thread; while it runs, starting a run or a manual action is refused with 409
+The dry run runs in a separate planning process, so the station poll and the FW-IO heartbeat are never held up
+([MCORE-248](https://plane.raybello.com/voltpak/browse/MCORE-248/)); while it runs, starting a run or a manual action is refused with 409
 ([`api.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/api.py)). Measured duration:
 [system requirements](system-requirements.md).
 
@@ -206,7 +207,7 @@ simulator is a child process and exits with it.
 | 409 "recipes run in Production mode (guided)" / "free sequences run in Manual or Maintenance mode" | wrong PackML mode for the request | switch mode (guided tab = Production, advanced tab = Manual) |
 | 409 "a dry run is already in progress" / "a run is executing" | the twin has one user at a time | wait for it to finish |
 | Start greyed out, "Reset to Idle and dry run first" | guided Start needs Idle and a dry run of the loaded recipe | press Reset, then Dry run |
-| `ORC_READBACK … ORC_TIMEOUT get heater/1/lid` alarms during a dry run | the dry run's worker thread starved the station poll on a busy CPU (seen on a loaded workstation) | acknowledge; give SW-ORC the CPU headroom of [system requirements](system-requirements.md) |
+| `ORC_READBACK … ORC_TIMEOUT get heater/1/lid` alarms during a dry run | a busy CPU starved the station poll (seen with the old dry-run thread, fixed by the planning process, [MCORE-248](https://plane.raybello.com/voltpak/browse/MCORE-248/)); check `/status` `planner` is `process` and `MCORE_ORC_PLAN_PROCESS` is not `0` | acknowledge; give SW-ORC the CPU headroom of [system requirements](system-requirements.md) |
 | `pnpm build` fails: "cannot import the SW-ORC package" | `gen:validators` imports SW-ORC | set `MCORE_ORC_PY` to the SW-ORC environment's Python |
 | 409 "development (Maintenance) mode needs the key switch in MAINT" | Maintenance needs the hardware key (simulated input off) | use Manual for advanced work in simulation |
 | a second recipe on the same simulated cell is refused at `di_check` | known bug: a completed e2e-smoke leaves the WET lid open ([MCORE-235](https://plane.raybello.com/voltpak/browse/MCORE-235/)) | restart the simulator between recipe runs until it is fixed |

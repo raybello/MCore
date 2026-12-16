@@ -27,6 +27,24 @@ def _edge_ok(twin, a, b, tool, wafer, own=None) -> bool:
 
 
 def rrt_connect(twin, q_start, q_goal, tool, wafer, own=None, iters: int = 1500, step: float = 12.0, seed: int = 7):
+    """`_rrt_connect` (Python) or the native planner, per the twin's checker (validator.CHECKER_ENV). The planned
+    path is always re-checked with the whole-path check before the arm moves."""
+    mode = getattr(twin, "checker", "python")
+    if mode == "python":
+        return _rrt_connect(twin, q_start, q_goal, tool, wafer, own, iters, step, seed)
+    got = twin.native().rrt_connect(q_start, q_goal, tool, wafer, own, iters=iters, step=step, seed=seed)
+    if mode == "native":
+        return got
+    ref = _rrt_connect(twin, q_start, q_goal, tool, wafer, own, iters, step, seed)
+    twin.shadow_log["rrt_connect"] += 1
+    if got != ref:
+        twin.shadow_disagree("rrt_connect", f"{q_start} -> {q_goal} tool={tool} wafer={wafer} own={own} seed={seed}: "
+                             f"python {ref} native {got}")
+        return None  # refused: the leg is declared unplannable with this seed
+    return ref
+
+
+def _rrt_connect(twin, q_start, q_goal, tool, wafer, own=None, iters: int = 1500, step: float = 12.0, seed: int = 7):
     rng = random.Random(seed)
     a0, b0 = np.array(q_start, float), np.array(q_goal, float)
     A, B = [a0], [b0]

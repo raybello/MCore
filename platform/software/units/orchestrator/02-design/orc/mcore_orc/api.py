@@ -7,6 +7,7 @@ OPC UA (design.md §2): `packml.state`, `packml.mode`, `UnitMode`, `Hold/Unhold/
 from __future__ import annotations
 
 import asyncio
+import collections
 import contextlib
 import json
 import math
@@ -19,9 +20,10 @@ from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Upload
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from . import __version__, paths
+from . import __version__, paths, planproc
 from .actions import describe
 from .auth import Auth, Session
+from .devices.base import DeviceError
 from .engine import Engine, SequenceError, dry_run, validate_steps
 from .packml import Command, Mode, State, TransitionError
 from .recipes_lib import RECIPES, SCHEMAS, list_recipes, load_recipe, parse_recipe, schedule
@@ -85,6 +87,34 @@ def sequence_error(e: SequenceError) -> HTTPException:
     return HTTPException(422, {"errors": e.errors})
 
 
+class LoopHealth:
+    """Wall-clock gaps between station polls and between FW-IO pings (MCORE-248): the control loop's deadlines are a
+    0.2 s poll and a ping at least every 1.0 s (the IOB drops its outputs after 2.0 s of silence, ICD-06 6.3)."""
+
+    def __init__(self, n: int = 20000):
+        self.gaps: dict[str, collections.deque] = {"poll": collections.deque(maxlen=n),
+                                                    "ping": collections.deque(maxlen=n)}
+        self.last: dict[str, float] = {}
+
+    def mark(self, kind: str) -> None:
+        now = time.monotonic()
+        if kind in self.last:
+            self.gaps[kind].append(now - self.last[kind])
+        self.last[kind] = now
+
+    def summary(self) -> dict:
+        out = {}
+        for kind, g in self.gaps.items():
+            s = sorted(g)
+            out[kind] = {"n": len(s), "p50_s": round(s[len(s) // 2], 4) if s else None,
+                         "p99_s": round(s[min(len(s) - 1, int(0.99 * len(s)))], 4) if s else None,
+                         "max_s": round(s[-1], 4) if s else None}
+        return out
+
+
+PING_PERIOD_S = 0.5  # FW-IO watchdog: a request at least every 1.0 s (ICD-06 6.3); the poll also counts
+
+
 class Hub:
     """Fan-out of events to WebSocket clients; a slow client drops messages, never blocks the engine."""
 
@@ -100,32 +130,51 @@ class Hub:
 
 
 def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, auth: Auth | None = None,
-               ui_dir: Path | None = None) -> FastAPI:
-    """`ui_dir`: the SW-UI web build to serve at `/` (SW-UI-R03: the same app served as a web app from the cell PC)."""
+               ui_dir: Path | None = None, plan_process: bool | None = None) -> FastAPI:
+    """`ui_dir`: the SW-UI web build to serve at `/` (SW-UI-R03: the same app served as a web app from the cell PC).
+    `plan_process`: dry runs and step planning in a separate process (MCORE-248); None = `planproc.enabled()`."""
     state: dict = {}
     hub = Hub()
+    loop_health = LoopHealth()
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI):
         cell = await cell_factory()
         rec = Recorder(data_dir)
         eng = Engine(cell, rec)
-        state.update(cell=cell, rec=rec, eng=eng, auth=auth or Auth.from_file(users_file or data_dir / "users.yaml"))
+        state.update(cell=cell, rec=rec, eng=eng, auth=auth or Auth.from_file(users_file or data_dir / "users.yaml"),
+                     health=loop_health)
         n_events = [len(cell.events)]
+        if plan_process if plan_process is not None else planproc.enabled():
+            cell.planner = planproc.PlanProcess(tuple(cell.twin.exclusions) + tuple(cell.twin.self_exclusions))
+            state["planner_start"] = asyncio.get_running_loop().create_task(cell.planner.start())
 
         async def pump():  # cell events -> WS clients; station state poll for the live stream (observer, wall clock)
             while True:
+                loop_health.mark("poll")
                 ev = cell.events[n_events[0]:] if len(cell.events) >= n_events[0] else cell.events[-50:]
                 n_events[0] = len(cell.events)
                 for t, kind, data in ev:
                     hub.publish({"type": kind, "t": t, "data": data})
                 await cell.refresh_station_state()
                 await asyncio.sleep(0.2)
-        task = asyncio.get_running_loop().create_task(pump())
+
+        async def heartbeat():  # FW-IO host watchdog (ICD-06 6.3), independent of the poll
+            while True:
+                try:
+                    await cell.iob.ping()
+                    loop_health.mark("ping")
+                except DeviceError as e:
+                    cell.alarm("ORC_TIMEOUT", str(e), "iob ping")
+                await asyncio.sleep(PING_PERIOD_S)
+        tasks = [asyncio.get_running_loop().create_task(f()) for f in (pump, heartbeat)]
         try:
             yield
         finally:
-            task.cancel()
+            for t in tasks:
+                t.cancel()
+            if cell.planner is not None:
+                cell.planner.close()
             await cell.close()
             rec.close()
 
@@ -204,7 +253,9 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                 "run": None if cur is None else {"id": cur.run_id, "index": cur.index, "steps": len(cur.steps),
                                                  "state": cur.state, "error": cur.error},
                 "alarms": [a.code for a in c.alarms if a.active], "twin_warnings": c.twin.geo.warnings,
-                "twin_exclusions": twin_exclusions.describe(c.twin)}
+                "twin_exclusions": twin_exclusions.describe(c.twin), "loop": state["health"].summary(),
+                "planner": "process" if c.planner is not None else "thread",
+                "twin_checker": getattr(c.twin, "checker", "python")}
 
     @app.get(f"{API}/stations")
     async def stations(s: Session = Depends(session)):
@@ -313,6 +364,15 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             raise HTTPException(409, "a run is executing; dry run after it ends")
         if twin_busy.locked():
             raise HTTPException(409, "a dry run is already in progress")
+
+        if c.planner is not None:  # its own process: the control loop never waits for it (MCORE-248)
+            r = _load(b.recipe, None) if b.recipe else None
+            async with twin_busy:
+                try:
+                    return await c.planner.plan(c, recipe=r, slots=b.cassette_slots, steps=b.steps,
+                                                d_mm=b.wafer_d_mm)
+                except SequenceError as e:
+                    raise sequence_error(e) from e
 
         def work():
             try:

@@ -1,0 +1,248 @@
+{
+ "machine": {
+  "cpu": "Apple M1 Pro",
+  "system": "Darwin",
+  "arch": "arm64",
+  "python": "3.12.16"
+ },
+ "check_path": [
+  {
+   "variant": "C++ + Coal, straight port",
+   "native_s": 157.88,
+   "python_s": 222.93,
+   "ratio": 1.41,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {
+    "coal": 0,
+    "memo_exact": 0,
+    "memo_bound": 0,
+    "motion_bound": 0,
+    "entries": 0
+   }
+  },
+  {
+   "variant": "pose by pose, early exit (PR #82)",
+   "native_s": 51.54,
+   "python_s": 222.93,
+   "ratio": 4.33,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {
+    "coal": 0,
+    "memo_exact": 0,
+    "memo_bound": 0,
+    "motion_bound": 0,
+    "entries": 0
+   }
+  },
+  {
+   "variant": "pair by pair, early exit",
+   "native_s": 42.2,
+   "python_s": 222.93,
+   "ratio": 5.28,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {}
+  },
+  {
+   "variant": "pair by pair + query memo",
+   "native_s": 22.22,
+   "python_s": 222.93,
+   "ratio": 10.03,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {
+    "coal": 263790,
+    "memo_exact": 137436,
+    "memo_bound": 184185,
+    "motion_bound": 0,
+    "entries": 254703
+   }
+  },
+  {
+   "variant": "pair by pair + memo, 2 threads",
+   "native_s": 12.87,
+   "python_s": 222.93,
+   "ratio": 17.32,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {
+    "coal": 263790,
+    "memo_exact": 137436,
+    "memo_bound": 184185,
+    "entries": 254703
+   }
+  },
+  {
+   "variant": "pair by pair + memo, 3 threads",
+   "native_s": 10.73,
+   "python_s": 222.93,
+   "ratio": 20.79,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {
+    "coal": 263790,
+    "memo_exact": 137436,
+    "memo_bound": 184185,
+    "entries": 254703
+   }
+  }
+ ],
+ "near_contacts": {
+  "twins": {
+   "strict": {
+    "paths": 2193,
+    "samples": 25660,
+    "verdicts": {
+     "ok": 1164,
+     "amber": 579,
+     "red": 450
+    },
+    "mismatched": {
+     "1 thread": 0,
+     "4 threads": 0
+    },
+    "seat_rule_only": {
+     "1 thread": 0,
+     "4 threads": 0
+    },
+    "unsafe": {
+     "1 thread": 0,
+     "4 threads": 0
+    },
+    "examples": [],
+    "seconds": 296.2
+   },
+   "sim": {
+    "paths": 2193,
+    "samples": 25541,
+    "verdicts": {
+     "ok": 1316,
+     "amber": 542,
+     "red": 335
+    },
+    "mismatched": {
+     "1 thread": 0,
+     "4 threads": 0
+    },
+    "seat_rule_only": {
+     "1 thread": 0,
+     "4 threads": 0
+    },
+    "unsafe": {
+     "1 thread": 0,
+     "4 threads": 0
+    },
+    "examples": [],
+    "seconds": 274.2
+   }
+  }
+ },
+ "shadow_runs": [
+  {
+   "recipe": "e2e-smoke",
+   "checker": "shadow",
+   "state": "Complete",
+   "steps": "15/15",
+   "plan_status": "ok",
+   "check_path_compared": 136,
+   "rrt_compared": 0,
+   "disagreements": [],
+   "wall_s": 112.5
+  },
+  {
+   "recipe": "tv1",
+   "checker": "shadow",
+   "state": "Complete",
+   "steps": "39/39",
+   "plan_status": "ok",
+   "check_path_compared": 531,
+   "rrt_compared": 0,
+   "disagreements": [],
+   "wall_s": 256.9
+  }
+ ],
+ "load_test": [
+  {
+   "mode": "process",
+   "planner": "process",
+   "dry_run_s": 184.0,
+   "plan_status": "ok",
+   "cores": 10,
+   "burners": 0,
+   "loop": {
+    "poll": {
+     "n": 923,
+     "p50_s": 0.2027,
+     "p99_s": 0.2032,
+     "max_s": 0.2072
+    },
+    "ping": {
+     "n": 372,
+     "p50_s": 0.5022,
+     "p99_s": 0.5023,
+     "max_s": 0.5023
+    }
+   },
+   "loop_before": {
+    "poll": {
+     "n": 15,
+     "p50_s": 0.2027,
+     "p99_s": 0.207,
+     "max_s": 0.207
+    },
+    "ping": {
+     "n": 6,
+     "p50_s": 0.5022,
+     "p99_s": 0.5022,
+     "max_s": 0.5022
+    }
+   },
+   "alarms": []
+  },
+  {
+   "mode": "thread",
+   "planner": "thread",
+   "dry_run_s": 182.6,
+   "plan_status": "ok",
+   "cores": 10,
+   "burners": 0,
+   "loop": {
+    "poll": {
+     "n": 658,
+     "p50_s": 0.2523,
+     "p99_s": 0.5523,
+     "max_s": 0.7598
+    },
+    "ping": {
+     "n": 353,
+     "p50_s": 0.5122,
+     "p99_s": 0.8281,
+     "max_s": 1.041
+    }
+   },
+   "loop_before": {
+    "poll": {
+     "n": 15,
+     "p50_s": 0.2027,
+     "p99_s": 0.2042,
+     "max_s": 0.2042
+    },
+    "ping": {
+     "n": 6,
+     "p50_s": 0.5022,
+     "p99_s": 0.5022,
+     "max_s": 0.5022
+    }
+   },
+   "alarms": []
+  }
+ ]
+}

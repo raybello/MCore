@@ -29,18 +29,25 @@ listed in §4, from a requirement, or is marked as a projection with its basis. 
 | Idle, twin loaded, one or two clients streaming | **3 %** of one core (p95 4 %) | |
 | **TV-1 dry run** (`POST /plan`, 39 steps, every hand-off and transit checked against the twin) | **207 s**, mean **101 %**, max 113 % of one core, 202 CPU-s | result ok, estimated duration 65.2 min |
 | **TV-1 simulated run at 50×** (65.2 min of cell time) | **164 s**, mean **39 %**, p95 99 % of one core, 61 CPU-s | completed, 39 steps |
-| e2e-smoke dry run with the process forced onto the 2 efficiency cores (macOS background QoS) and a load average of 7–12 | 977 s; four `ORC_READBACK … ORC_TIMEOUT get heater/1/lid` alarms | the dry-run thread starved the 0.2 s station poll |
+| e2e-smoke dry run with the process forced onto the 2 efficiency cores (macOS background QoS) and a load average of 7–12 | 977 s; four `ORC_READBACK … ORC_TIMEOUT get heater/1/lid` alarms | the dry-run thread starved the 0.2 s station poll (fixed: [MCORE-248](https://plane.raybello.com/voltpak/browse/MCORE-248/), next rows) |
+| TV-1 dry run in the old worker thread, control loop measured ([`test_loop_load.py`](../../platform/software/units/orchestrator/02-design/orc/tests/test_loop_load.py), load average 4–6) | 182.6 s; station poll gap p99 0.552 s, max 0.760 s; FW-IO ping gap max **1.041 s** | the ping missed the 1.0 s watchdog deadline |
+| TV-1 dry run in the **planning process** (default since [MCORE-248](https://plane.raybello.com/voltpak/browse/MCORE-248/)) | 184.0 s; poll gap p99 0.203 s, max 0.207 s; ping gap max 0.502 s; no alarms | the control loop is unaffected |
+| 531 twin path checks of one TV-1 wafer run: Python + FCL / native C++ + Coal on 1 / 3 threads ([benchmark](../../platform/software/units/orchestrator/04-build/twin-native-benchmark.md); native not the default) | 222.9 s / 22.2 s / 10.7 s | identical results on all 531 calls |
 
 What this means:
-* SW-ORC is **one Python process and uses one core** (the dry run runs in a worker thread under the same
-  interpreter, [`api.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/api.py) `plan`); the CPU
-  never exceeded 113 % of one core. More cores do not shorten a dry run; single-thread speed does.
+* The dry run and the planning of each run step run in **a second process** with its own twin, at a lower priority
+  ([`planproc.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/planproc.py),
+  [MCORE-248](https://plane.raybello.com/voltpak/browse/MCORE-248/)); the API process keeps the station poll, the
+  FW-IO heartbeat (a `ping` every 0.5 s) and the clients. With the default Python checker each process uses at most
+  one core, so more cores do not shorten a dry run; single-thread speed does. `/status` reports the poll and ping
+  gaps (`loop`).
 * The development workstation (Apple M1 Pro) is the reference. SW-ORC-R28 assumes the N100 is **≤ 2.5× slower**
   (UNVERIFIED until measured in 04-build, [requirements](../../platform/software/units/orchestrator/01-requirements/requirements.md));
   on that basis a TV-1 dry run takes about **520 s** (207 s × 2.5) on the cell PC, start-up about 30 s.
   **Projection, to be measured on the N100 in 04-build** (also SW-UI pre-review item A6,
   [SW-UI design §12](../../platform/software/units/operator-ui/02-design/design.md)).
-* A starved SW-ORC raises read-back alarms during a dry run (last row). The cell PC must not share its CPU with other
+* A starved SW-ORC raised read-back alarms during a dry run (the old worker thread, rows above). The cell PC must
+  still not share its CPU with other
   heavy work: keep the other cores free for the OS, the FW-IO link (`ping` at least every 1.0 s or the IOB drops its
   outputs after 2.0 s, [ICD-06 §6.3](../../00-program/interfaces/ICD-06-device-protocols.md)) and the web server.
   Four cores (the N100 class) is the minimum for that reason.
