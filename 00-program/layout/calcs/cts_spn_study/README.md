@@ -21,6 +21,7 @@ exclusion.
 | `lid_stroke.py` | F3 neck-to-lid pair vs the CTS lid stroke | `out/lid_stroke.json` |
 | `exact.py` | BRepExtrema on the governing pairs (STEP parts vs the twin's bodies as solids) | `out/exact_*.json` |
 | `transits.py` | strict transits around the CTS hand-off with `Cell.plan_transit` | `out/transits_<name>.json` |
+| `door_conditions.py` | front-door deviation condition (b): bowl capture margin and LEL over the branch suction bracket, door-open outflow | `out/door_conditions.json` |
 | `effects.py` | TV-1 cycle-time effect; exhaust hose pressure drop | `out/effects.json` |
 | `deck_check.py` | layout E on the FRM-BAS rev B deck (grid holes, pass-through member gaps) | `out/deck_check.txt` |
 | `renders.py` | before/after deck renders per candidate; GIF of the layout-E hand-off (`tools/render.py`) | `../../img/cts_spn_*.png`, `cts_spn_E_handoff.gif` |

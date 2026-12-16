@@ -14,89 +14,31 @@
   "status": "ok",
   "n": 7,
   "tcp_mm": 1959,
-  "s": 161.3,
+  "s": 157.1,
   "worst": []
  },
  "CTS-SPN -> park (no wafer)": {
-  "ok": false,
-  "status": "red",
-  "n": 10,
-  "tcp_mm": 865,
-  "s": 43.9,
-  "worst": [
-   [
-    "fork-tines",
-    "ARM-INT",
-    "ARM-INT-C01 riser tube",
-    -0.7,
-    10.0
-   ],
-   [
-    "fork-neck",
-    "ARM-INT",
-    "ARM-INT-P04 park rest",
-    -0.32,
-    10.0
-   ],
-   [
-    "tool-fork",
-    "ARM-INT",
-    "ARM-INT-P04 park rest",
-    -0.32,
-    10.0
-   ],
-   [
-    "link4",
-    "ARM-INT",
-    "ARM-INT-P04 park rest",
-    -0.32,
-    10.0
-   ]
-  ]
+  "ok": true,
+  "status": "ok",
+  "n": 20,
+  "tcp_mm": 1639,
+  "s": 102.4,
+  "worst": []
  },
  "park -> CTS-SPN (no wafer)": {
-  "ok": false,
-  "status": "red",
-  "n": 10,
-  "tcp_mm": 865,
-  "s": 2.3,
-  "worst": [
-   [
-    "fork-tines",
-    "ARM-INT",
-    "ARM-INT-C01 riser tube",
-    -0.7,
-    10.0
-   ],
-   [
-    "link4",
-    "ARM-INT",
-    "ARM-INT-P04 park rest",
-    -0.32,
-    10.0
-   ],
-   [
-    "tool-fork",
-    "ARM-INT",
-    "ARM-INT-P04 park rest",
-    -0.32,
-    10.0
-   ],
-   [
-    "fork-neck",
-    "ARM-INT",
-    "ARM-INT-P04 park rest",
-    -0.32,
-    10.0
-   ]
-  ]
+  "ok": true,
+  "status": "ok",
+  "n": 20,
+  "tcp_mm": 1639,
+  "s": 3.3,
+  "worst": []
  },
  "CTS-SPN -> CUR-HOT (wafer)": {
   "ok": true,
   "status": "ok",
   "n": 25,
   "tcp_mm": 2813,
-  "s": 154.7,
+  "s": 146.4,
   "worst": []
  }
 }

@@ -1,6 +1,8 @@
 # ADR-0023 · CTS-SPN to the front strip; ARM-RCK plate C to the vacated CTS zone
 
-* Status: **proposed** (owner decision pending: study Q1–Q3)
+* Status: **accepted** (owner item 25, 2026-12-16: layout E and both deviations; PM decision on F3: option (a)).
+  Takes effect when the placement PR merges (placements.yaml, CTS-SPN and ARM-RCK placements, re-taught hand-offs,
+  SW-ORC exclusions removed); this PR records the decision only.
 * Date: 2026-12-16
 * Plane: [MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/) (PGM-REQ), parent
   [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/) (PGM-REQ); [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/) (CTS-SPN),
@@ -24,7 +26,7 @@ riser), and the 140 mm horizontal entry under the raised lid adds to the 170 mm 
 back toward the arm base unless the heading is turned about 45° off radial. With the heading turned, the elbow swings
 to one side and the forearm drops to 310–350 mm bench height over a wide arc, which must be free of stations by 20 mm.
 
-## Decision (proposed)
+## Decision (accepted 2026-12-16)
 1. **CTS-SPN moves to the open front strip between WIO and FDR.**
    * Seat (528, 140), Z_s 125 mm above the deck, paddle heading −22°.
    * The coater turns −90° about its spindle, so the fork approaches, releases and retreats exactly as today in the
@@ -36,21 +38,34 @@ to one side and the forearm drops to 310–350 mm bench height over a wide arc, 
    * Ø40 exhaust hole (515, 778) → (578, 160), hole-sawn at install;
    * CTS harness slot (400, 675) → (400, 150), in the ORD-017 DXF before the order is placed;
    * exhaust hose about 0.6 → 1.3 m.
-4. **F3** is cleared independently of the layout. SW-ORC carries the ARM-WEE fork geometry (CTS-SPN design D4:
-   12.0 mm). The fallback is the 60 mm stroke lid cylinder (CTS-C02 alternate SMC CXSM10-60; 58 mm already gives
-   10.4 mm).
-5. ICD-01 gets two named deviations: the CTS base plate 28 mm from the front door inner face (rule 30), and the
-   chemistry tray 82 mm from the arm axis (keep-out 100).
+4. **F3** is cleared independently of the layout, by PM decision **(a)**: the SW-ORC twin carries the real ARM-WEE
+   fork geometry in the flange frame (CTS-SPN design D4 measured 12.0 mm with it). A 58–60 mm lid stroke (CTS-C02
+   alternate SMC CXSM10-60; 58 mm gives 10.4 mm on the allocation model, 11.5 mm exact) is the fallback, used only
+   if the real fork still fails.
+5. ICD-01 §1.5 records two approved deviations, each with the conditions the owner set:
+   * **CTS base plate 28 mm from the front door inner face** (rule 30). Condition (a): no dispense with a front door
+     open. This is proven by the hardware chain SF-02 → MAIN → WET PERMIT → K3/K4 → WET valve rail → V9/V10 (3/2
+     exhausting, in series with the lid switch). The SW-ORC precondition gap is filed as
+     [MCORE-251](https://plane.raybello.com/voltpak/browse/MCORE-251/). Condition (b): solvent capture holds. The
+     worst-case bowl-gap inflow is 2.45 m/s against 0.4 m/s (6.1×) and vapour stays ≤ 20.8 % LEL against 25 %. The
+     coater branch calc gap is filed as [MCORE-252](https://plane.raybello.com/voltpak/browse/MCORE-252/).
+     Evidence: study §11.
+   * **Chemistry tray 82 mm from the arm axis** (keep-out 100). Conditions: the tray stays ≤ 112 mm above the deck;
+     the twin checks the coater as a station body on every path.
 
 ## Consequences
 * **Strict twin, layout E:**
-  * CTS place and pick pass every SW-ORC rule: self 6.7 mm, other stations ≥ 25.0 mm, structure ≥ 24.4 mm
-    (24.7 mm exact), walls 50.4 mm, joint margin 27.7°. F3 is cleared by item 4.
+  * CTS place and pick pass every SW-ORC rule: self 6.7 mm, other stations ≥ 25.0 mm, smallest structure margin
+    18.4 mm (fork tines to the door R hinge frame, 48.4 / 30), walls 50.4 mm, joint margin 27.7°. F3 is cleared by
+    item 4. These are the numbers on main after the park cradle (PR #84); before it they were the same except
+    structure 24.4 mm to the park rest P04, which PR #84 removed.
   * Every other hand-off and tool change passes or is unchanged. RCK:3 gains joint margin: 11.4° → 29.5°.
-  * The PRS → CTS and CTS → CUR wafer transits plan and pass.
-* **SW-ORC** drops `cts-handoff-link4-base`, `cts-handoff-riser-arm-int` and the CTS staging leg, and, with item 4,
-  `cts-lid-arm-int-neck`. `arm-self-fold-arm-int-r06` and the park allowances are not CTS items and stay until park
-  is re-taught (MCORE-240, PR #80).
+  * The PRS → CTS and CTS → CUR wafer transits and the CTS ↔ park transits plan and pass with no exclusion
+    (main after PR #84).
+* **SW-ORC**, in the placement PR, drops `cts-handoff-link4-base`, `cts-handoff-riser-arm-int` and the CTS staging leg,
+  plus `cts-lid-arm-int-neck` once the real fork geometry is in the twin (item 4).
+  `arm-self-fold-arm-int-r06` is a park allowance: the park was re-taught on the cradle in PR #84 (MCORE-240), and
+  no CTS move in layout E needs it.
 * **Cost:** about +$5 (hose). No part is remade, no allocation changes.
 * **TV-1:** +1.2 s per wafer on a ~75 min run (+0.03 %).
 * **Re-work (all units in build, no redesign):**

@@ -8,7 +8,12 @@ FDR = ["FDR-TAP", "FDR-TRY", "FDR-UPC"]
 LAYOUTS = json.load(open(lib.HERE / "layouts.json"))
 
 
+RACK0 = dict(lib.P.RACK)
+
+
 def build(lay: dict):
+    lib.P.RACK.clear()
+    lib.P.RACK.update(RACK0)    # a layout's rack moves never leak into the next layout in the same process
     for slot, (xy, zt, yaw) in (lay.get("rack") or {}).items():
         lib.P.RACK[int(slot)] = (tuple(xy), zt, yaw)
     lib.P.tool_path.cache_clear()
