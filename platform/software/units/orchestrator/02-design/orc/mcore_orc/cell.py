@@ -281,7 +281,7 @@ class Cell:
                 except P.PoseError:
                     continue
                 yield path + out + down[1:]
-                yield path + [list(K.PARK_EXIT_DEG)] + out + down[1:]
+                yield path + [list(K.HUB_DEG)] + out + down[1:]
 
     def plan_transit(self, q_from: list[float], q_to: list[float], tool: str | None, wafer: bool,
                      locs: dict | None = None, own: tuple = (), lids: dict | None = None,
@@ -296,7 +296,7 @@ class Cell:
         if key in self._motion_cache:
             return self._motion_cache[key]
         self._set_scene(locs, lids)
-        hub = list(K.PARK_EXIT_DEG)
+        hub = list(K.HUB_DEG)
         oa, ob = _leg_outer(q_from), _leg_outer(q_to)
         if (oa is not None or ob is not None) and not np.allclose(q_from, q_to, atol=0.05):
             # fixed straight legs (PM decisions 2026-12-15): the arm reaches park and the CTS-SPN approach only along

@@ -21,7 +21,8 @@ def parts_of(twin, station):
 def test_structure_bodies_and_rules(strict_twin):
     arm = parts_of(strict_twin, "ARM")
     assert {"ARM-INT-C01 riser tube", "ARM-INT-P01 riser top plate", "ARM-INT-P02 riser bottom plate",
-            "ARM-INT-P04 park rest", "arm_pedestal"} <= arm
+            "ARM-INT-P07 park cradle base plate", "ARM-INT-P08 park cradle head link3",
+            "ARM-INT-P09 park cradle head link6", "arm_pedestal"} <= arm
     assert not any(n.startswith(("B601-DM", "ARM-ATC master")) for n in arm)       # moving-body placeholders
     assert {"hood_canopy_5052", "door_L_pc", "guard_lock_L_PSENmlock"} <= parts_of(strict_twin, "ENC")
     assert {"deck_plate_1", "deck_plate_2"} <= parts_of(strict_twin, "DECK")
@@ -61,14 +62,28 @@ def test_planted_move_through_the_riser_is_refused_with_the_pair_named(twin):
     run(go())
 
 
-def test_mount_contact_and_park_rest_allowance(twin, strict_twin):
-    park = list(K.PARK_DEG)
+def test_mount_contact_and_cradle_designed_fit(twin, strict_twin):
+    """SW-ORC-R37 park cradle (ARM-INT MCORE-240): at park and on the fixed 15 mm leg the seating links rest on their
+    own heads and every other body keeps 1.0 mm; it is the default twin (the real cell), not an exclusion."""
+    park, exit_ = list(K.PARK_DEG), list(K.PARK_EXIT_DEG)
     assert not [v for v in twin.check_pose(park, "fork", False).violations if v.a == "link1"]   # mount on P01
-    strict = strict_twin.check_pose(park, "fork", False)
-    assert {(v.a, v.b_part) for v in strict.violations if v.b != "SELF"} == {("link4", "ARM-INT-P04 park rest")}
-    assert twin.check_pose(park, "fork", False).status == "ok"                  # simulation-only named allowance
-    away = [0.0, -100.0, -10.0, 60.0, 0.0, 0.0]                                  # 25 deg from park: P04 is hard again
-    assert any(v.b_part == "ARM-INT-P04 park rest" for v in twin.check_pose(away, "fork", False).violations)
+    for t in (strict_twin, twin):
+        for tool, wafer in (("fork", False), ("fork", True), (None, False), ("docking", False)):
+            c = t.check_pose(park, tool, wafer)
+            assert c.ok and "seated (designed fit)" in c.messages, (tool, wafer, [v.as_dict() for v in c.violations])
+        for tool in ("fork", None, "docking"):
+            assert t.check_path([exit_, park], tool, False).ok, tool           # the fixed final leg
+    near = [x for x in strict_twin.check_pose(park, "fork", False).min_by_pair if "park cradle" in x.b]
+    assert min(x.distance_mm for x in near) >= 1.0 and {x.rule_mm for x in near} == {1.0}
+    assert strict_twin.cradle_zone(park) == "fit" and strict_twin.cradle_zone(exit_) == "fit"
+    lift = list(exit_)
+    lift[1] += 10.0
+    assert strict_twin.cradle_zone(lift) == "approach"                          # 5 mm inside the approach zone
+    assert strict_twin.cradle_zone([0.0, -75.0, -10.0, 70.0, 0.0, 0.0]) is None  # 10 mm elsewhere
+    off = list(park)
+    off[0] += 4.0                                                               # beside the cradle, off the leg
+    c = strict_twin.check_pose(off, "fork", False)
+    assert not c.ok and any("park cradle" in v.b_part for v in c.violations)
 
 
 def test_cts_and_wet_handoff_allowances_are_scoped(twin, strict_twin):
@@ -87,29 +102,23 @@ def test_cts_and_wet_handoff_allowances_are_scoped(twin, strict_twin):
     c = twin.check_pose(THROUGH_RISER, "fork", True, "CTS-SPN", True)
     assert ("wafer", "ARM-INT-C01 riser tube") in {(v.a, v.b_part) for v in c.violations}
     names = {e["name"] for e in twin.scoped_contacts}
-    assert {"cts-handoff-riser-arm-int", "wet-handoff-link3-p04", "park-rest-p04-arm-int-r06"} <= names
-    wet = next(e for e in twin.scoped_contacts if e["name"] == "wet-handoff-link3-p04")
-    assert wet["bodies"] == ["link3"] and wet["parts"] == ["ARM-INT-P04 park rest"] and wet["near_deg"] == 0.0
+    assert names == {"cts-handoff-riser-arm-int"}                              # F10 closed by the park cradle
     assert not strict_twin.scoped_contacts
     for t in (twin, strict_twin):
         t.set_articulation("CTS-SPN.lid", 0.0)
 
 
-def test_park_exit_leg_allowance_is_the_leg_only_and_bounded(twin, strict_twin):
+def test_park_leg_is_the_cradle_final_leg(strict_twin):
     from mcore_orc.twin.exclusions import on_park_exit_leg
     park, exit_ = list(K.PARK_DEG), list(K.PARK_EXIT_DEG)
-    e = next(c for c in twin.scoped_contacts if c["name"] == "park-departure-arm-int")
-    assert -1.0 <= e["measured_worst_mm"] < 0                                   # bounded, logged
-    assert any("worst on the park leg" in w for w in twin.geo.warnings)
-    for tool in ("fork", "docking", None):
-        assert twin.check_path([park, exit_], tool, False).ok, tool            # the fixed leg, simulation
-    assert strict_twin.check_path([park, exit_], "fork", False).status == "red"  # the real cell refuses
+    assert [round(e - p, 3) for p, e in zip(park, exit_)] == list(K.PARK_EXIT_DELTA)
+    for tool, wafer in (("fork", False), ("fork", True), (None, False), ("docking", False)):
+        assert strict_twin.check_path([park, exit_], tool, wafer).ok, (tool, wafer)   # the real cell, no exclusion
     mid = [p + 0.5 * (x - p) for p, x in zip(park, exit_)]
     off = list(mid)
     off[0] += 3.0                                                               # near park, off the leg
     assert on_park_exit_leg(mid) and not on_park_exit_leg(off)
-    assert not twin.check_pose(off, "fork", False).ok                           # every rule applies off the leg
-    assert not twin.check_path([park, exit_], "fork", True).ok                  # the wafer is never excused
+    assert strict_twin.cradle_zone(off) == "approach"                           # off the leg: 5 mm, not 1 mm
 
 
 def test_cts_staging_leg_is_fixed_bounded_and_keeps_the_wafer_rule(twin, strict_twin):

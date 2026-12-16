@@ -23,10 +23,10 @@ test("login, live stream, 3D twin loaded, take control", async ({ app }) => {
   await takeControl(app);
   await expect(app.getByTestId("packml-mode")).toContainText("Production");
   // the status bar lists the named simulation exclusions with reason and removal (PM review fix 2)
-  await expect(app.getByTestId("status-exclusions")).toHaveText("Twin: 7 named simulation exclusions");
+  await expect(app.getByTestId("status-exclusions")).toHaveText("Twin: 4 named simulation exclusions");
   await app.getByTestId("status-exclusions").click();
-  for (const n of ["cts-lid-arm-int-neck", "arm-self-fold-arm-int-r06", "cts-handoff-link4-base",
-    "park-rest-p04-arm-int-r06", "cts-handoff-riser-arm-int", "wet-handoff-link3-p04", "park-departure-arm-int"])
+  // F10 and the park fold closed by the ARM-INT park cradle (MCORE-240)
+  for (const n of ["cts-lid-arm-int-neck", "arm-self-fold-arm-int-r06", "cts-handoff-link4-base", "cts-handoff-riser-arm-int"])
     await expect(app.getByTestId(`exclusion-${n}`)).toContainText("refused");
   await app.getByTestId("exclusions-close").click();
   await expect(app.getByTestId("exclusions-dialog")).toBeHidden();
