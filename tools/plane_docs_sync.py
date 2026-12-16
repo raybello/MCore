@@ -97,7 +97,7 @@ class Renderer:
                 out.append(f"<code>{html.escape(m.group('code')[1:-1], quote=False)}</code>")
             elif m.group("img"):
                 src = self.resolve_image(self.src, m.group("isrc"))
-                out.append(f'<img src="{html.escape(src)}" alt="{html.escape(m.group("ialt"))}">')
+                out.append(f'<img src="{html.escape(src)}" alt="{html.escape(m.group("ialt"))}" width="100%">')
             elif m.group("link"):
                 href = self.resolve_link(self.src, m.group("lhref"))
                 out.append(f'<a href="{html.escape(href)}">{self.inline(m.group("ltext"))}</a>')
