@@ -229,6 +229,30 @@
   arm time per wafer                                                          8.2 min     SYS-010: <= 8 h per TV-1 run
   tool swap rack -> dock (2 moves, 2 couplings at 2 s)                         20 s       
 
-poses_draft.yaml and data/park.json written.
+=== L  Park cradle columns (MCORE-240): C12 3/4 in 6061-T6 square tube on the Carvera base plate P07 ===
+  --- column under link6 (as designed) (19.05 sq x 1.65, plate 6.35): column L 306.5 mm, contact 42.6 mm above its top; I 5847 mm^4, lateral stiffness at the seat 28.4 N/mm
+  (1) static seat deflection, worst lateral load 4.4 N (fork)               0.154 mm      
+  (2) power-off hit, TPU in series with the column (98 mJ)                     83 N       rigid column (TPU only): 149 N
+      root moment / bending stress                                      20.5 / 33 N·m/MPa 6061-T6 yield 276 MPa: x 8.3
+      base plate bending (effective width 2b)                                  80 MPa     x 3.4
+      deck bolt tension (nearest fixing 24 mm)                                861 N       M6 A2-70 9.0 kN: x 10.5
+  (3) first natural frequency, column + head                                  160 Hz      with the parked arm's seat mass (2.04 kg, lower bound): 23 Hz
+  (4) column-to-plate joint at the hit                                      x 3.0         preload 3000 N holds to 28.6 N·m; closed: rod 3000 N; foot slip x 15.3 (mu 0.3 x preload)
+  --- column under link3 (as designed) (19.05 sq x 1.65, plate 6.35): column L 380.5 mm, contact 41.1 mm above its top; I 5847 mm^4, lateral stiffness at the seat 16.1 N/mm
+  (1) static seat deflection, worst lateral load 5.5 N (fork)               0.344 mm      
+  (2) power-off hit, TPU in series with the column (221 mJ)                   106 N       rigid column (TPU only): 261 N
+      root moment / bending stress                                      31.5 / 51 N·m/MPa 6061-T6 yield 276 MPa: x 5.4
+      base plate bending (effective width 2b)                                 123 MPa     x 2.2
+      deck bolt tension (nearest fixing 23 mm)                               1343 N       M6 A2-70 9.0 kN: x 6.7
+  (3) first natural frequency, column + head                                  108 Hz      with the parked arm's seat mass (0.85 kg, lower bound): 25 Hz
+  (4) column-to-plate joint at the hit                                      x 2.7         preload 3000 N holds to 28.6 N·m; opens: rod 3303 N; foot slip x 12.1 (mu 0.3 x preload)
+  link3 capture after the static deflection: 1.0 - (0.56 + deflection)          +0.10 mm      conservative: the deflection is a repeatable offset under the same load, taught out at park
+  (3) column under link6 + head vs the riser rocking mode 178 Hz             0.90 ratio   empty column while the arm works: no load on it, nothing to excite
+  (3) column under link3 + head vs the riser rocking mode 178 Hz             0.61 ratio   empty column while the arm works: no load on it, nothing to excite
+  (3) parked: coupled arm-on-column lateral mode (lower bound)                 23 Hz      near a position-loop bandwidth (UNVERIFIED): drop holding torque once seated; tap test in 05
+  link4 -> P08 at the seat (BRep 3.41 mm) less the link3 column deflection           3.07 mm      floor 1.0 mm (review.md item 25)
+  smallest strength margin (root, joint, plate, deck bolts)                 x 2.2         target x 2
+
+poses_draft.yaml and data/park_f2.json written (data/park.json is park_cradle.py's).
 
 Done.

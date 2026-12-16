@@ -354,6 +354,7 @@ arm parks resting on a fixed padded cradle, so removing power moves nothing. Cal
 | Capture | link6 ±9.7 mm, link3 ±1.0 mm; needed at contact: the 0.56 mm stack (drift across the vees 0 at the seat, the Cat 1 stop of 1.10 mm acts along the leg) | ≥ 0.56 mm |
 | Power-off sag, from the seat and 3–15 mm up the leg, both inertia bounds, all tool states | on the seat: ≤ 0.11° of motion. From the leg: friction-held ≤ 2.6° off the seat. Every pair outside items 26/27 ≥ **2.75 mm** (rest of link4 → P08), **5.42 mm** exact BRep on the CAD. J4 turns ≤ 3.66° | 1.0 mm (item 26); J4 ≤ ±10° (item 27) |
 | Worst sag hit | 221 mJ (all the potential energy, no losses); ≤ 841 mm/s; R30 into the TPU head with 38.1 mm of TPU to the column: 2.28 mm, 243 N, 1.6 MPa, **strain 6.0 %** | ≤ 12.5 % = half the ISO 815 test strain; BASF Ultrafuse TPU 95A compression set 38 % (72 h, 23 °C), [TDS v1.0](https://cdn.shopify.com/s/files/1/0264/8791/4555/files/Ultrafuse_TPU_95A_TDS_EN_v1.0.pdf) (item 30): × 2.1 |
+| Columns C12 (`calcs/arm_calcs.py` L, review.md item 32) | static seat deflection 0.34 mm (link3, 5.5 N worst lateral) / 0.15 mm (link6); power-off hit 106 N: root 51 MPa (× 5.4), base plate × 2.2, deck bolt × 6.7, tie-rod × 2.7 (the preload joint opens at the hit); column + head 108 / 160 Hz, parked ≥ 23 Hz (drop holding torque once seated) | margins ≥ 2 |
 | Every other path: hand-offs, rack and dock tool paths | `park_cradle_brep_output.txt`: ≥ 68.96 mm (RCK:4, docking tool → FRM-BAS pedestal); riser at the park ≥ 111.6 mm. CTS-SPN stays F9 (below) | 10 mm |
 
 ![Final leg and power-off sag](img/park_cradle_settle.gif)
@@ -373,6 +374,8 @@ Every other pair keeps 1.0 mm.
   under the full collision rules (lift along the final leg to the pre-seat
   [−147.5, −76.172, −31.241, −4.341, −8, −90]°, then seat again at 20 mm/s) before any other move.
 * The fixed final leg runs from the pre-seat to the park at ≤ 20 mm/s at the TCP (15 mm).
+* Once seated, the driver drops the holding torque (the cradle carries every joint): the coupled arm-on-column
+  lateral mode is ≥ 23 Hz (lower bound, `calcs/arm_calcs.py` L), near a position-loop bandwidth (UNVERIFIED).
 * The approach into the pre-seat is planned by SW-ORC (after PR #77) with the cradle as a body: ≥ 5 mm inside the
   **cradle approach zone** (the volume within 60 mm of the pre-seat), 10 mm everywhere else (review.md item 29). A
   straight J2 lift above the pre-seat comes to 4.5 mm (link5 → P08), so it is a planned path, not a fixed lift.
@@ -530,7 +533,7 @@ CTS teach is unchanged, and WEE-M01 and ORD-018 are unaffected.
 * R03: wafer slip check, 20 transfers, camera mark on wafer and paddle.
 * R04: timed re-teach.
 * R05: stop distance with a high-speed camera; collision test against a foam block.
-* R06: park readback; PRS fine operation refused when not parked.
+* R06: park readback; PRS fine operation refused when not parked. Cradle: tap test of each column with the arm seated and torque off (first mode ≥ 23 Hz, `calcs/arm_calcs.py` L).
 * R07/R15: simulator CI, then hardware-in-the-loop.
 * R08: J2 current and temperature.
 * R09: all poses taught.

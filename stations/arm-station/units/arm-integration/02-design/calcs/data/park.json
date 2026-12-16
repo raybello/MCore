@@ -350,6 +350,24 @@
   ],
   "resid_max": 0.0,
   "flank_force_max": 13.5,
+  "seat_loads": {
+   "link6": {
+    "vertical": 20.05,
+    "lateral": 4.38,
+    "total": 20.13,
+    "vertical_tool": "docking",
+    "lateral_tool": "fork",
+    "total_tool": "docking"
+   },
+   "link3": {
+    "vertical": 8.35,
+    "lateral": 5.55,
+    "total": 8.62,
+    "vertical_tool": "none",
+    "lateral_tool": "fork",
+    "total_tool": "none"
+   }
+  },
   "pad_stress": 0.45,
   "pad_margin": 2.22,
   "pad_defl": 0.052,
@@ -417,6 +435,10 @@
   ],
   "sag_end_dq_max": 2.57,
   "sag_dj4_max": 3.659,
+  "sag_hit_by_head": {
+   "link6": 97.87,
+   "link3": 221.35
+  },
   "sag_hit_depth": 38.1,
   "sag_hit_strain": 0.0599,
   "sag_hit_strain_margin": 2.09,

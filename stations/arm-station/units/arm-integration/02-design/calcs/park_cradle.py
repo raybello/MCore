@@ -421,6 +421,47 @@ def reaction(q, tool, seats):
     return tg, tg + A @ lam, F
 
 
+def seat_load_envelope(q, tool, seats):
+    """Worst static seat loads (for the column check, arm_calcs L): the friction LP split between the vees is not
+    unique, so per seat the largest force any equilibrium allows (joint torques balanced exactly, flank normals with
+    the mu 0.3 pyramid): the vertical and the lateral component (16 horizontal directions), N."""
+    tg = gravity(q, tool)
+    J = joint_axes(q)
+    cols, own, dirs = [], [], []
+    for si, st in enumerate(seats):
+        for side, c in enumerate((st["cL"], st["cR"])):
+            pos = (c - st["apex"]) @ st["sdir"] > 0
+            phi = math.atan(st.get("vk", 1.0))
+            n = np.array([0, 0, 1.0]) * math.cos(phi) + (-1 if pos else 1) * st["sdir"] * math.sin(phi)
+            pm = (c - [0, 0, DECK]) / 1000.0
+            t1 = st["axis"]
+            t2 = np.cross(n, t1)
+            for fd in (t1, -t1, t2, -t2):
+                d = n + MU * fd
+                d /= np.linalg.norm(d)
+                cols.append([np.dot(np.cross(pm - o, d), ax) if (j + 1) <= st["k"] else 0.0
+                             for j, (ax, o) in enumerate(J)])
+                own.append(si)
+                dirs.append(d)
+    A, D, own = np.array(cols).T, np.array(dirs), np.array(own)
+    out = []
+    for si in range(len(seats)):
+        best = {"vertical": 0.0, "lateral": 0.0, "total": 0.0}
+        dirs_ = [np.array([0, 0, 1.0])] + [np.array([math.cos(a), math.sin(a), 0.0])
+                                            for a in np.radians(np.arange(0, 360, 22.5))]
+        for u in dirs_:
+            c = -np.where(own == si, D @ u, 0.0)
+            r = linprog(c, A_eq=A, b_eq=-tg, bounds=[(0, None)] * A.shape[1], method="highs")
+            if not r.success:
+                continue
+            f = np.sum(r.x[own == si, None] * D[own == si], 0)
+            best["vertical" if u[2] else "lateral"] = max(best["vertical" if u[2] else "lateral"],
+                                                         float(f @ u))
+            best["total"] = max(best["total"], float(np.linalg.norm(f)))
+        out.append(best)
+    return out
+
+
 def seat_at(ln, p, xlo, xhi, k=1.0):
     """90 deg vee on the local section of link ln near p (bench mm), axis = horizontal principal direction"""
     P0 = link_poses_mm(PARK)[ln]
@@ -590,6 +631,17 @@ for tool in ("none", "fork", "docking"):
           "   flank forces " + ", ".join(f"{np.linalg.norm(f):.1f}" for f in F) + " N")
 print(f"  -> largest residual {resid_max:.3f} N m; largest flank force {Fmax:.1f} N")
 OUT.update(resid_max=round(resid_max, 3), flank_force_max=round(Fmax, 1))
+SEAT_LOADS = {}
+for tool in ("none", "fork", "docking"):
+    for s_, env in zip(seats, seat_load_envelope(PARK, tool, seats)):
+        cur = SEAT_LOADS.setdefault(s_["link"], {"vertical": 0.0, "lateral": 0.0, "total": 0.0})
+        for k_ in ("vertical", "lateral", "total"):
+            if env[k_] > cur[k_]:
+                cur[k_], cur[k_ + "_tool"] = round(env[k_], 2), tool
+print("  worst static seat load over every equilibrium the friction allows (column check, arm_calcs L): " + "; ".join(
+    f"{k_}: vertical {v['vertical']:.1f} N ({v['vertical_tool']}), lateral {v['lateral']:.1f} N ({v['lateral_tool']}), "
+    f"total {v['total']:.1f} N" for k_, v in SEAT_LOADS.items()))
+OUT["seat_loads"] = SEAT_LOADS
 
 h("G  Pad load, TPU stress, compression")
 p_ = Fmax / (PATCH[0] * PATCH[1])
@@ -861,6 +913,10 @@ OUT["sag_end_dq_max"] = round(max(x["end_dq_deg"] for x in SAG), 3)
 OUT["sag_dj4_max"] = round(max(x["dj4"] for x in SAG), 3)
 print(f"  largest J4 motion in any sag: {OUT['sag_dj4_max']:.2f} deg (band +-{HUB_SWEEP:.0f}, stop at +-10)")
 hits = [x["hit"] for x in SAG if x["hit"]]
+OUT["sag_hit_by_head"] = {}
+for x in hits:   # the first hit lands on this seat's head (column check, arm_calcs L)
+    k_ = x["link"].split()[0]
+    OUT["sag_hit_by_head"][k_] = max(OUT["sag_hit_by_head"].get(k_, 0.0), x["energy_mJ"])
 hmax = max(hits, key=lambda x: x["energy_mJ"]) if hits else None
 if hmax:
     # sag hit on the TPU head, all the potential energy to the first contact into the TPU (no gear friction, no
