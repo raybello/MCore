@@ -76,23 +76,39 @@ Short paths (three waypoints, perturbed by 0.3, 1 and 3 deg) around every hand-o
 station, lid open, seat or tool contact allowed, as the engine checks them) and around random poses whose smallest
 slack to a rule is within -3 to +5 mm; strict twin (the real cell) and simulation twin; native on 1 and on 4 threads.
 
+**After the MCORE-249 fix (the result that counts):**
+
 | Twin | Paths | Samples | Python verdicts ok / amber / red | Differ (1 thread / 4 threads) | Native reports less |
 |---|---|---|---|---|---|
-| strict | 2,193 | 25,660 | 1,167 / 582 / 444 | 17 / 17 | **0** |
-| sim | 2,193 | 25,541 | 1,318 / 543 / 332 | 15 / 15 | **0** |
+| strict | 2,193 | 25,660 | 1,164 / 579 / 450 | **0 / 0** | **0** |
+| sim | 2,193 | 25,541 | 1,316 / 542 / 335 | **0 / 0** | **0** |
 
-All 32 differences (identical on 1 and 4 threads) are in the stricter direction and come from the one deliberate
-difference; each was checked pose by pose (`seat_only` in the script classifies 28 directly; in the other 4 the path
-aggregate hides it, and per pose every differing pair is a Python-excused seat contact, rule -inf, that native
-reports red): in contact (distance
-≤ 0) with its own station, a wafer, the tines or the neck is excused as designed seat contact only if **every**
-contacting triangle is a seat face; Python looks at the first contact FCL returns. Example (simulation twin, CTS-SPN
-hand-off perturbed by 3 deg, lid open): at sample 10 the fork tines penetrate the CTS **J01 spindle shaft** by 0.91 mm;
-Python excuses it (its one contact triangle is a seat face), native reports it red. The same at PRS-CHK: tines
-0.3 mm into a barb and a pin. In one call this moves only the
-first red pose, so the joint-margin message differs (8.5 deg against 8.9 deg) while verdict and pairs agree; the
-straight port, the pose-by-pose and the pair-by-pair variants all give that same native answer. **This is a weakness
-of the Python checker, not of the port**: intake [MCORE-249](https://plane.raybello.com/voltpak/browse/MCORE-249/).
+Python and native now agree on all 4,386 paths, verdicts, messages and every pair.
+
+**Before the fix** (PR #82 as reviewed): the same paths gave 17 (strict) and 15 (sim) differences, identical on 1 and
+4 threads, none where native reported less. Every one came from the seat excuse: in contact (distance ≤ 0) with its
+own station, a wafer, the tines or the neck was excused as designed seat contact if the **first** contact FCL returned
+was on a seat face (`num_max_contacts=1`), while native required **every** contacting triangle to be a seat face.
+Each difference was checked pose by pose (`seat_only` in the script classified 28 directly; in the other 4 the path
+aggregate hid it, and per pose every differing pair was a Python-excused seat contact, rule -inf, that native reported
+red). Example (CTS-SPN hand-off waypoint perturbed by 3 deg, lid open): at sample 10 the fork tines penetrate the
+**CTS J01 spindle shaft by 0.91 mm** and Python excused it; at PRS-CHK the tines went 0.3 mm into a barb and a pin.
+One call differed only in the joint-margin message (8.5 against 8.9 deg), because the first red pose moved.
+
+**The fix** ([MCORE-249](https://plane.raybello.com/voltpak/browse/MCORE-249/), `mcore_orc/twin/validator.py`
+`_check_pose`): where the contact can be excused (own station, contact allowed, wafer / tines / neck, or a tool in its
+cradle), FCL returns every contact (`num_max_contacts` = the station's triangle count); the seat excuse holds only if
+all of them are seat faces, and the part named is the first non-seat triangle. Test:
+`02-design/orc/tests/test_twin.py::test_seat_contact_is_excused_only_if_every_contact_is_a_seat_face` (the example
+pose is red on the J01 spindle shaft at -0.91 mm on both twins; the real CTS place hand-off still passes). What it
+changes in the verdicts above: 6 strict and 3 sim paths that Python passed as amber or ok are now red.
+
+**Runs after the fix:** the TV-1 corpus re-recorded with the fixed checker is the same 531 calls with the same Python
+results on every call (0 differences to before); TV-1 and e2e-smoke in shadow mode complete exactly as before
+(39 / 39 and 15 / 15 steps, dry run ok, 531 and 136 calls compared, 0 disagreements). No taught or stored path
+touches a non-seat part while seated, so no new red appears in them. Python + FCL on the corpus: 217.6 s after the fix
+(222.9 s before, same machine, within the run-to-run spread under shared load); native 22.5 s on 1 thread, 0 of 531
+calls differ.
 
 ## 4. Engine flag and shadow mode
 

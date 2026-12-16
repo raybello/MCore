@@ -56,6 +56,35 @@ def test_finding_f1_closed_cts_and_wet_clear_the_rack(strict_twin):
             strict_twin.set_articulation(k, 0.0)
 
 
+# MCORE-249 (https://plane.raybello.com/voltpak/browse/MCORE-249/): a CTS hand-off waypoint perturbed by 3 deg (found
+# by the native-checker near-contact study, PR #82). At sample 10 the fork tines touch a seat face AND penetrate the
+# CTS J01 spindle shaft by 0.91 mm; checking one contact triangle excused it as a designed seat fit.
+TINES_INTO_SPINDLE = [[26.688, -136.46, -12.228, -52.993, 58.125, 68.198],
+                      [26.467, -142.257, -7.526, -55.123, 60.364, 70.687],
+                      [27.27, -135.057, -10.966, -53.445, 54.591, 73.181]]
+
+
+@pytest.mark.parametrize("which", ["twin", "strict_twin"])
+def test_seat_contact_is_excused_only_if_every_contact_is_a_seat_face(which, request):
+    t = request.getfixturevalue(which)
+    t.sync_tools(FORK)
+    t.set_articulation("CTS-SPN.lid", 1.0)
+    try:
+        q = sample_path(TINES_INTO_SPINDLE, "fork")[10]
+        tines = [v for v in t.check_pose(q, "fork", False, "CTS-SPN", "seat").violations
+                 if (v.a, v.b) == ("fork-tines", "CTS-SPN")]
+        assert [(v.b_part, v.status) for v in tines] == [("J01 spindle shaft", "red")]
+        assert tines[0].distance_mm == pytest.approx(-0.91, abs=0.02)
+        r = t.check_path(TINES_INTO_SPINDLE, "fork", False, "CTS-SPN", "seat")
+        assert r.status == "red" and ("fork-tines", "CTS-SPN", "red") in {(v.a, v.b, v.status) for v in r.violations}
+        # the designed seat itself is still excused: the CTS place hand-off passes on the simulation twin
+        if which == "twin":
+            for seg in P.wafer_path("CTS-SPN", "place").segments:
+                assert t.check_path(seg.q, "fork", seg.wafer, "CTS-SPN", "seat").ok, seg.label
+    finally:
+        t.set_articulation("CTS-SPN.lid", 0.0)
+
+
 def test_collision_is_red_and_names_the_part(twin):
     twin.sync_tools(FORK)
     q = P.wafer_path("CUR-HOT", "place").segments[3].q[-1]  # at the seat, lid CLOSED -> the lid is hit

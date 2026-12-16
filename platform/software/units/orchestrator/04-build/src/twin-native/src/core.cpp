@@ -5,8 +5,8 @@
 // Python stays the source of the configuration: the rule table, the named allowances and all meshes are built from
 // the live `Twin` object by checker.py and passed in. The Python checker remains the reference.
 //
-// One deliberate difference, in the stricter direction: when a moving body is in contact (d <= 0) with a static body,
-// the designed-seat excuse applies only if EVERY contacting triangle is a seat face (Python looks at one of them).
+// Seat contact: when a moving body is in contact (d <= 0) with a static body, the designed-seat excuse applies only if
+// EVERY contacting triangle is a seat face (Python does the same since MCORE-249; before it looked at one of them).
 #include <coal/BVH/BVH_model.h>
 #include <coal/collision.h>
 #include <coal/distance.h>

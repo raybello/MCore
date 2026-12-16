@@ -80,7 +80,7 @@ def perturbed(q, rng, sigma):
 
 
 def seat_only(ref, got) -> bool:
-    """The difference is the deliberate stricter seat rule only: every pair that differs is one Python excused as
+    """The difference is the seat rule only (native stricter than Python before MCORE-249): every pair that differs is one Python excused as
     designed seat contact (rule -inf) and native reports worse, and native reports everything else Python does."""
     a = {(p.a, p.b, p.b_part if p.b == "SELF" else ""): p for p in ref.min_by_pair}
     b = {(p.a, p.b, p.b_part if p.b == "SELF" else ""): p for p in got.min_by_pair}

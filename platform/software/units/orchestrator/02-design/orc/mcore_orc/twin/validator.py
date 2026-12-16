@@ -630,13 +630,24 @@ class Twin:
                     seat = 0 <= dres.b2 < len(sb.seat_faces) and bool(sb.seat_faces[dres.b2])
                     d_cons = d - sb.deviation - body.deviation
                     if d <= 0:
+                        # In contact. Where the contact may be excused as a designed seat fit, look at every contacting
+                        # triangle: the excuse holds only if all of them are seat faces (MCORE-249: with one contact,
+                        # a seat triangle could hide the tines 0.91 mm into the CTS spindle shaft). The part named is
+                        # the first non-seat triangle, else the first contact.
+                        excusable = own and contact_ok and body.kind != "link" and (
+                            body.name in ("wafer", "fork-tines", "fork-neck") or
+                            (contact_ok == "tool" and body.name.startswith("tool-") and body.name != "tool-fork"))
                         cres = fcl.CollisionResult()
                         fcl.collide(fcl.CollisionObject(body.fine, obj.getTransform()) if body.fine is not None
-                                    else obj, sb.obj, fcl.CollisionRequest(num_max_contacts=1, enable_contact=True), cres)
+                                    else obj, sb.obj, fcl.CollisionRequest(
+                                        num_max_contacts=len(sb.seat_faces) if excusable else 1, enable_contact=True),
+                                    cres)
                         if cres.contacts:
-                            c = cres.contacts[0]
-                            part = sb.part_of_face[c.b2] if 0 <= c.b2 < len(sb.part_of_face) else part
-                            seat = 0 <= c.b2 < len(sb.seat_faces) and bool(sb.seat_faces[c.b2])
+                            faces = [c.b2 for c in cres.contacts]
+                            is_seat = [0 <= f < len(sb.seat_faces) and bool(sb.seat_faces[f]) for f in faces]
+                            f = next((f for f, ok in zip(faces, is_seat) if not ok), faces[0])
+                            part = sb.part_of_face[f] if 0 <= f < len(sb.part_of_face) else part
+                            seat = all(is_seat)
                         d_cons = min(d_cons, 0.0)
                     if own and contact_ok and body.kind != "link" and (
                             (seat and body.name in ("wafer", "fork-tines", "fork-neck")) or

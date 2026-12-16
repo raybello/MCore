@@ -101,346 +101,47 @@
     "paths": 2193,
     "samples": 25660,
     "verdicts": {
-     "ok": 1167,
-     "amber": 582,
-     "red": 444
+     "ok": 1164,
+     "amber": 579,
+     "red": 450
     },
     "mismatched": {
-     "1 thread": 17,
-     "4 threads": 17
+     "1 thread": 0,
+     "4 threads": 0
     },
     "seat_rule_only": {
-     "1 thread": 15,
-     "4 threads": 15
+     "1 thread": 0,
+     "4 threads": 0
     },
     "unsafe": {
      "1 thread": 0,
      "4 threads": 0
     },
-    "examples": [
-     {
-      "variant": "1 thread",
-      "path": [
-       [
-        107.499,
-        -121.645,
-        -25.099,
-        -64.544,
-        -19.355,
-        -11.701
-       ],
-       [
-        107.149,
-        -122.099,
-        -26.435,
-        -64.023,
-        -19.685,
-        -12.624
-       ],
-       [
-        105.894,
-        -121.526,
-        -25.527,
-        -64.071,
-        -18.87,
-        -12.33
-       ]
-      ],
-      "tool": "fork",
-      "own": "WIO",
-      "contact": "seat",
-      "diff": [
-       "verdict python amber native red",
-       "pair ('wafer', 'WIO-CAS', ''): python ok rule -inf, native red rule 3.0",
-       "violations python [('fork-tines', 'walls', '')] native [('fork-tines', 'walls', ''), ('wafer', 'WIO-CAS', '')]"
-      ]
-     },
-     {
-      "variant": "4 threads",
-      "path": [
-       [
-        107.499,
-        -121.645,
-        -25.099,
-        -64.544,
-        -19.355,
-        -11.701
-       ],
-       [
-        107.149,
-        -122.099,
-        -26.435,
-        -64.023,
-        -19.685,
-        -12.624
-       ],
-       [
-        105.894,
-        -121.526,
-        -25.527,
-        -64.071,
-        -18.87,
-        -12.33
-       ]
-      ],
-      "tool": "fork",
-      "own": "WIO",
-      "contact": "seat",
-      "diff": [
-       "verdict python amber native red",
-       "pair ('wafer', 'WIO-CAS', ''): python ok rule -inf, native red rule 3.0",
-       "violations python [('fork-tines', 'walls', '')] native [('fork-tines', 'walls', ''), ('wafer', 'WIO-CAS', '')]"
-      ]
-     }
-    ],
-    "other": [
-     {
-      "path": [
-       [
-        26.68,
-        -135.015,
-        -11.923,
-        -51.871,
-        58.122,
-        68.18
-       ],
-       [
-        29.342,
-        -136.399,
-        -9.528,
-        -53.799,
-        55.205,
-        71.155
-       ],
-       [
-        26.0,
-        -135.263,
-        -8.384,
-        -48.57,
-        58.996,
-        67.282
-       ]
-      ],
-      "tool": "fork",
-      "wafer": false,
-      "own": "CTS-SPN",
-      "contact": "seat",
-      "lid": "CTS-SPN.lid",
-      "diff": [
-       "pair ('fork-tines', 'CTS-SPN', ''): python amber rule 3.0, native red rule 3.0"
-      ]
-     },
-     {
-      "path": [
-       [
-        -88.057,
-        -85.942,
-        -46.994,
-        8.55,
-        -47.298,
-        -38.728
-       ],
-       [
-        -89.23,
-        -86.954,
-        -46.309,
-        9.083,
-        -48.81,
-        -37.058
-       ],
-       [
-        -88.058,
-        -87.606,
-        -47.321,
-        8.548,
-        -46.735,
-        -37.359
-       ]
-      ],
-      "tool": "fork",
-      "wafer": false,
-      "own": "PRS",
-      "contact": "seat",
-      "lid": null,
-      "diff": [
-       "verdict python amber native red",
-       "pair ('fork-tines', 'PRS-CHK', ''): python amber rule 3.0, native red rule 3.0"
-      ]
-     }
-    ],
-    "seconds": 288.2
+    "examples": [],
+    "seconds": 296.2
    },
    "sim": {
     "paths": 2193,
     "samples": 25541,
     "verdicts": {
-     "ok": 1318,
-     "amber": 543,
-     "red": 332
+     "ok": 1316,
+     "amber": 542,
+     "red": 335
     },
     "mismatched": {
-     "1 thread": 15,
-     "4 threads": 15
+     "1 thread": 0,
+     "4 threads": 0
     },
     "seat_rule_only": {
-     "1 thread": 13,
-     "4 threads": 13
+     "1 thread": 0,
+     "4 threads": 0
     },
     "unsafe": {
      "1 thread": 0,
      "4 threads": 0
     },
-    "examples": [
-     {
-      "variant": "1 thread",
-      "path": [
-       [
-        100.675,
-        -121.87,
-        -37.501,
-        -25.814,
-        -54.121,
-        -52.958
-       ],
-       [
-        100.262,
-        -122.018,
-        -36.119,
-        -24.984,
-        -52.794,
-        -53.59
-       ],
-       [
-        99.446,
-        -120.784,
-        -36.686,
-        -26.935,
-        -54.417,
-        -53.266
-       ]
-      ],
-      "tool": "fork",
-      "own": "WIO",
-      "contact": "seat",
-      "diff": [
-       "verdict python ok native red",
-       "pair ('wafer', 'WIO-PAL', ''): python ok rule -inf, native red rule 3.0",
-       "violations python [] native [('wafer', 'WIO-PAL', '')]"
-      ]
-     },
-     {
-      "variant": "4 threads",
-      "path": [
-       [
-        100.675,
-        -121.87,
-        -37.501,
-        -25.814,
-        -54.121,
-        -52.958
-       ],
-       [
-        100.262,
-        -122.018,
-        -36.119,
-        -24.984,
-        -52.794,
-        -53.59
-       ],
-       [
-        99.446,
-        -120.784,
-        -36.686,
-        -26.935,
-        -54.417,
-        -53.266
-       ]
-      ],
-      "tool": "fork",
-      "own": "WIO",
-      "contact": "seat",
-      "diff": [
-       "verdict python ok native red",
-       "pair ('wafer', 'WIO-PAL', ''): python ok rule -inf, native red rule 3.0",
-       "violations python [] native [('wafer', 'WIO-PAL', '')]"
-      ]
-     }
-    ],
-    "other": [
-     {
-      "path": [
-       [
-        26.688,
-        -136.46,
-        -12.228,
-        -52.993,
-        58.125,
-        68.198
-       ],
-       [
-        26.467,
-        -142.257,
-        -7.526,
-        -55.123,
-        60.364,
-        70.687
-       ],
-       [
-        27.27,
-        -135.057,
-        -10.966,
-        -53.445,
-        54.591,
-        73.181
-       ]
-      ],
-      "tool": "fork",
-      "wafer": false,
-      "own": "CTS-SPN",
-      "contact": "seat",
-      "lid": "CTS-SPN.lid",
-      "diff": [
-       "messages python ['30 samples', 'joint margin 8.5\u00b0 < 10.0\u00b0'] native ['30 samples', 'joint margin 8.9\u00b0 < 10.0\u00b0']"
-      ]
-     },
-     {
-      "path": [
-       [
-        -88.057,
-        -85.611,
-        -47.459,
-        9.344,
-        -47.298,
-        -38.726
-       ],
-       [
-        -86.873,
-        -81.926,
-        -48.724,
-        6.081,
-        -54.158,
-        -38.992
-       ],
-       [
-        -84.75,
-        -87.707,
-        -45.139,
-        13.707,
-        -50.561,
-        -45.546
-       ]
-      ],
-      "tool": "fork",
-      "wafer": false,
-      "own": "PRS",
-      "contact": "seat",
-      "lid": null,
-      "diff": [
-       "pair ('fork-tines', 'PRS-CHK', ''): python amber rule 3.0, native red rule 3.0"
-      ]
-     }
-    ],
-    "seconds": 272.0
+    "examples": [],
+    "seconds": 274.2
    }
   }
  },
@@ -454,7 +155,7 @@
    "check_path_compared": 136,
    "rrt_compared": 0,
    "disagreements": [],
-   "wall_s": 113.4
+   "wall_s": 112.5
   },
   {
    "recipe": "tv1",
@@ -465,7 +166,7 @@
    "check_path_compared": 531,
    "rrt_compared": 0,
    "disagreements": [],
-   "wall_s": 253.0
+   "wall_s": 256.9
   }
  ],
  "load_test": [
