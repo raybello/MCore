@@ -33,6 +33,16 @@ Q_LO = np.array([j[3][0] for j in URDF_JOINTS])
 Q_HI = np.array([j[3][1] for j in URDF_JOINTS])
 DECK_TOP_Z = 0.18618  # bench z of the deck top (placements.yaml bench.deck_top_z)
 PARK_DEG = (0.0, -75.0, -10.0, 70.0, 0.0, 0.0)  # ARM-INT-R06
+# Fixed park exit / entry leg (PM decision 2026-12-15, PR #77): a straight joint move park <-> PARK_EXIT_DEG; every
+# transit is planned from PARK_EXIT_DEG, never from park, so the planner never searches beside the riser.
+PARK_EXIT_DELTA = (0.0, 5.0, -25.0, -10.0, 0.0, 0.0)  # the PM-proposed [0, 0, -20, -20] passes 14.7 mm from PRS (rule 20)
+PARK_EXIT_DEG = tuple(a + b for a, b in zip(PARK_DEG, PARK_EXIT_DELTA))
+
+
+def park_hold(wafer: bool) -> list[float]:
+    """Where an exit "to park" ends: park, or PARK_EXIT while a wafer is on the fork (the wafer is never excused on
+    the park leg: 0.7 mm into the riser tube C01 at park, PM decision 2026-12-15)."""
+    return list(PARK_EXIT_DEG if wafer else PARK_DEG)
 
 
 def _rpy(r, p, y):

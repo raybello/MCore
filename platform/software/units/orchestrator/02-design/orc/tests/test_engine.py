@@ -2,6 +2,7 @@
 # R05, R29, R31).
 import pytest
 
+from mcore_orc import kinematics as K
 from mcore_orc.engine import Engine, dry_run
 from mcore_orc.packml import Mode, State
 from mcore_orc.record import Recorder
@@ -104,7 +105,11 @@ def test_dry_run_reports_pairs_and_mode(twin):
             bad = dry_run(c, [{"action": "move_joints", "args": {"q_deg": [0, -160, -60, 0, 0, 0]}}])
             ms = bad["steps"][0]["motions"]
             assert bad["status"] == "red" and any(m["violations"] and m["parts"] for m in ms)
-            ok = dry_run(c, [{"action": "move_joints", "args": {"q_deg": [5, -75, -10, 70, 0, 0]}}])
+            # off the fixed park exit leg the forearm on the park rest P04 is a hard contact (SW-ORC-R38)
+            nudge = dry_run(c, [{"action": "move_joints", "args": {"q_deg": [5, -75, -10, 70, 0, 0]}}])
+            assert nudge["status"] == "red" and any("ARM-INT-P04" in p for m in nudge["steps"][0]["motions"]
+                                                    for p in m["parts"])
+            ok = dry_run(c, [{"action": "move_joints", "args": {"q_deg": list(K.PARK_EXIT_DEG)}}])
             assert ok["ok"], ok
             d = dry_run(c, [{"action": "transfer", "args": {"from": "WIO-CAS", "slot": 1, "to": "CTS-SPN"}}])
             assert "no wafer" in d["steps"][0]["errors"][0]

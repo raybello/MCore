@@ -38,7 +38,27 @@ stations:                   # unit -> station (rule group). Units not listed are
   FDR-TAP: FDR
   FDR-TRY: FDR
   FDR-UPC: FDR
-ignore: [FRM-BAS, FRM-ENC, ELC-PWR, ELC-IOB, ELC-MCB, ELC-TMB, ARM-INT, ARM-ATC]   # walls are planes; arm is moving
+  ARM-INT: ARM              # arm structure: riser, plates, park rest / cradle (owner direction 2026-12-15)
+  FRM-BAS: DECK             # deck plates (the pedestal is ARM, below)
+  FRM-ENC: ENC              # enclosure: panels, posts, doors (closed), FFU, guard locks, CUR canopy, sensors
+  ELC-PWR: ELC
+  ELC-IOB: ELC
+  ELC-MCB: ELC
+  ELC-TMB: ELC
+part_stations:              # per-part override of `stations`
+  FRM-BAS: {"arm_pedestal": ARM}
+ignore: [ARM-ATC]           # the changer is a moving body (the tool-* bodies on the flange); its park-pose export is not structure
+ignore_parts:               # parts that are not fixed structure (by name pattern)
+  ARM-INT: ["B601-DM *", "ARM-ATC master*"]   # placeholders of the moving arm and changer in the park pose
+structure:                  # owner direction 2026-12-15: every part of these groups is a hard collision body by name, so a
+  reach_margin: 30.0        # new part (e.g. "ARM-INT-P07 park cradle") is picked up; skipped only when out of reach
+  rules:                    # mm, for every moving body (links 1-6, changer / docking tool, fork neck, tines, wafer)
+    ARM: 10.0               # ICD-03 3.4 / ARM-INT-R02: arm and tool 10 mm to the own station
+    ENC: 30.0               # design 8.3 / ICD-10: 30 mm to the enclosure inner faces (doors closed)
+    DECK: 10.0              # design 8.3: 10 mm to the deck
+    ELC: 20.0               # ICD-03 3.4: 20 mm to other stations
+  mount_contact:            # designed mounting contact, excluded by name only
+    - {bodies: [link1], parts: ["ARM-INT-P01 riser top plate"]}   # base_link (not a twin body) sits on P01; link1 turns on it
 seat_parts:                 # parts the wafer/paddle may touch at its own seat (designed fits, WET-BNC 3.1)
   WIO: ["*PEEK buttons*", "*PEEK stop pins*", "*M01 shelf*", "*M01 chuck*"]   # stops: a lifted wafer clears them by 1.0 (WIO-CAS 4.1)
   CTS-SPN: ["*M05 vacuum chuck*"]

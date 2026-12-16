@@ -1,14 +1,92 @@
-# SW-UI · Operator UI — Requirements
+# SW-UI · Operator app — Requirements
 
-Seeded from plan.md on scaffold. This file is now the controlled copy for this unit.
+Plane: [MCORE-57](https://plane.raybello.com/voltpak/browse/MCORE-57/) (SW-UI). Seeded from plan.md 7.4.4; this file is
+the controlled copy for this unit. Rows R01–R15 are the plan.md v1.2 targets as rewritten by the SW-ORC PR #75 (owner
+decision 2026-12-15, Project Manager item 25, change-log row 49), word for word. Rows R16–R34 are derived requirements
+added on 2026-12-15 from the owner directions of that day (industry design language, TypeScript throughout, pnpm, one Next.js static-export codebase for web and desktop), the
+SW-ORC interface (SW-ORC design §10, `platform/software/units/orchestrator/02-design/design.md`) and the published
+standards cited in the Source column. Nothing in plan.md is weakened.
 
-#### 7.4.4 SW-UI · Operator UI — MCORE-57
-| ID | Requirement | Target | Ver. |
-|---|---|---|---|
-| SW-UI-R01 | Views | live cameras, job queue, run progress, station status, alarms, manual jog with limits | D |
-| SW-UI-R02 | Reports | per-run report (images, metrology, probe results, yield) exportable as PDF/HTML | D |
-| SW-UI-R03 | Access | runs on the cell PC, LAN access with login | T |
+**Architecture rule (owner decision 2026-12-15):** SW-ORC is the headless engine on the cell PC and holds every
+authoritative check. SW-UI is a client: it never decides that a move is safe, it shows SW-ORC's dry-run results; it
+validates inputs for fast feedback and SW-ORC validates them again; the hardware safety chain (ELC-PWR) and the ELC-IOB
+hardware blocks HB1–HB8 are never overridable from software (ADR-0014, ADR-0019).
+
+## Requirements
+
+#### 7.4.4 SW-UI · Operator app — MCORE-57
+| ID | Requirement | Target | Source | Ver. |
+|---|---|---|---|---|
+| SW-UI-R01 | Views | live cameras, job queue, run progress, station status, alarms, manual jog with limits | plan.md 7.4.4 | D |
+| SW-UI-R02 | Reports | per-run report (images, metrology, probe results, yield) exportable as PDF/HTML | plan.md 7.4.4 | D |
+| SW-UI-R03 | Access | connects to SW-ORC on the cell PC over Ethernet, Wi-Fi or a direct USB-C network link; login (SW-ORC session token), roles viewer / operator / engineer; the same app also served as a web app from the cell PC | plan.md 7.4.4 (row 49) | T |
+| SW-UI-R04 | Platform | Electron + React + three.js desktop app for Windows, macOS and Linux; one codebase for the desktop and the web build | plan.md 7.4.4 (row 49) | I |
+| SW-UI-R05 | 3D twin | three.js scene built from SW-ORC `/twin/scene` (the same unit CAD exports and placements as `tools/assemble_cell.py`); arm joints, tool on the flange, stages, lids, shutter, valves and wafer locations mirrored from `/ws/state` at 30–60 Hz with ≤ 100 ms display latency on the LAN | plan.md 7.4.4 (row 49) | T |
+| SW-UI-R06 | Guided mode | the operator picks a workflow from the SW-ORC recipes; the app shows every PackML state and every step in order, with the current one highlighted, and offers only the commands SW-ORC allows in that state | plan.md 7.4.4 (row 49) | D |
+| SW-UI-R07 | Advanced mode | full control of actions, moves and sequences (Manual and Maintenance modes); every move and every sequence is sent to the SW-ORC dry run (`/plan`) and can only start after it passes | plan.md 7.4.4 (row 49) | T |
+| SW-UI-R08 | Validation display | problem steps highlighted in the process tree; in the 3D view colliding parts red and parts below their rule amber; the failing pairs with distance and rule listed per step | plan.md 7.4.4 (row 49) | T |
+| SW-UI-R09 | Layout | left: activities / process tree (recipe or sequence steps, tool changes as their own nodes); centre: 3D cell view; bottom: toolbar and player (play, pause, step, stop, timeline scrubber, speed); right or bottom panels: joint values and TCP, tool path or step info, machine and arm position, signal / IO monitor with watch lists and breakpoints; a camera-view inset | plan.md 7.4.4 (row 49) | I |
+| SW-UI-R10 | Visual standard | Lucide icons only; no emoji; no gradient colours anywhere; a clean modern design with light and dark themes from one token set | plan.md 7.4.4 (row 49) | I |
+| SW-UI-R11 | Sequence editing | React Flow node editor for visual sequences; JSON and script (SW-ORC MSL) import and export; every input validated against the SW-ORC published JSON Schemas, errors shown at the field path | plan.md 7.4.4 (row 49) | T |
+| SW-UI-R12 | Simulation | any recipe, sequence or manual action plays against a simulated SW-ORC through the same screens and the same live stream, at real time or faster | plan.md 7.4.4 (row 49) | D |
+| SW-UI-R13 | Control | one controlling client at a time (SW-ORC control lock): request, take-over and release in the app; other clients are read-only viewers | plan.md 7.4.4 (row 49) | T |
+| SW-UI-R14 | Tests | Playwright end-to-end tests on the Electron build drive the main flows (login, guided run, advanced sequence with a refused step, take-over) against the SW-ORC simulator in CI; unit tests for every input validator | plan.md 7.4.4 (row 49) | T |
+| SW-UI-R15 | Safety | the app cannot override the hardware safety chain or any IOB barrier; it sends SW-ORC commands only; development mode is shown but entered only with the hardware key switch | plan.md 7.4.4 (row 49) | I |
+| SW-UI-R16 | Industry design language | every screen, panel, control and state is named in the vocabulary of industrial robot, CNC and packaging-line tools: PackML states, commands and unit modes (ISA-TR88.00.02); OPC UA Robotics / Machine Tools field names; teach-pendant frames (World, Base, Tool/TCP, User), joint vs Cartesian, PTP / LIN, FINE / CNT, speed override, single step, dry run; the offline-programming PPR model and activities tree (DELMIA, RoboDK, RobotStudio, ROBOGUIDE, Process Simulate); ISO 6983 program / block / tool-table terms. Each name is traced to its source in design §2 | owner direction 2026-12-15; SW-ORC design §2 [S1–S15] | I |
+| SW-UI-R17 | Design tokens and status colours | one token file (colours, spacing, radii, type scale, motion) drives the light and the dark theme; **red = collision / contact / refused, amber = below a rule, green = ok, blue = active / selected**, the same tokens in the 3D view, the tree, the panels and the player; status is never shown by colour alone (icon + text, WCAG 2.2 SC 1.4.1); text contrast ≥ 4.5:1 and UI-component contrast ≥ 3:1 in both themes (WCAG 2.2 SC 1.4.3, 1.4.11), checked by a unit test | owner direction 2026-12-15 (red / amber rule); WCAG 2.2 (w3.org/TR/WCAG22) | T |
+| SW-UI-R18 | TypeScript throughout | Electron main and preload, the React renderer, the three.js twin code, the React Flow editor, the validation code and the Playwright and unit tests are TypeScript (.ts / .tsx); no plain .js source files except generated build output and tool configuration that cannot be TypeScript; `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`; `tsc --noEmit` and ESLint with typescript-eslint run in CI next to the tests; the TypeScript types of the SW-ORC sequence, recipe and graph documents are **generated from the SW-ORC JSON Schemas** (json-schema-to-typescript) and a CI check fails when the committed types differ from the schemas | owner direction 2026-12-15 | T |
+| SW-UI-R19 | Command gating | a command button (PackML command, Start, mode, manual action, jog) is enabled only when SW-ORC lists it in `allowed_commands` (or the mode allows the action, `GET /actions`), the session's role allows it and the session holds the control lock; SW-ORC stays authoritative: every refusal (401 / 403 / 409 / 422) is shown with its reason and field path, never retried silently | SW-ORC design §10.1, §10.2; SW-ORC-R31 | T |
+| SW-UI-R20 | Connection and stale data | the app shows the connection state (cell address, link, latency) at all times; when no state frame has arrived for > 500 ms the 3D view and every live value are marked **stale** within 1 s; sockets reconnect with back-off (0.5 s doubling to 5 s); a command is never queued while disconnected and never replayed after a reconnect | SW-ORC-R30 (30–60 Hz, frames dropped for slow clients); SW-ORC-R26 rule (a read-back that is unavailable is a fault, never hidden) | T |
+| SW-UI-R21 | Signals monitoring, watch lists and breakpoints | a signals monitor lists every value of the state frame and the safety inputs of `/status` by group with type, status and value; the operator builds named watch lists; a breakpoint on a step id asks SW-ORC to Hold at the step boundary before that step (PackML Hold, SW-ORC design §2.4) | SW-ORC design §2.4 (OLP signal monitoring, breakpoints = Hold) | T |
+| SW-UI-R22 | Player and replay buffer | the player's timeline holds the last 10 min of received state frames (at 30 Hz, 18 000 frames); the operator can scrub, step frame by frame and replay them at 0.25–4× in the 3D view without sending anything to SW-ORC; "Live" returns to the stream. Play / pause / stop / step on a run are PackML commands (Start or Unhold / Hold / Stop / single step = Hold after the next step) | SW-UI-R09; OLP players (SW-ORC design §2.4 [S10–S14]) | T |
+| SW-UI-R23 | File import safety | an imported or uploaded file is checked in the app before it is parsed: extension allow-list `.json .msl .yaml .yml`, ≤ 1 MiB, UTF-8 text without NUL; JSON is parsed as data (no `eval`), MSL and YAML are sent to SW-ORC to compile; nothing imported is executed in the app; SW-ORC checks it again | SW-ORC-R35; owner direction 2026-12-15 ("nothing uploaded executes in the app") | T |
+| SW-UI-R24 | Desktop security | Electron renderer loaded from the `app://` protocol (R33) with `contextIsolation`, `sandbox`, no `nodeIntegration`, a Content-Security-Policy, navigation and new windows locked to the app origin, permission requests denied, no remote content outside the connected cell; the preload exposes only a typed, minimal bridge (cell address, file save, PDF print) | Electron security checklist (electronjs.org/docs/latest/tutorial/security) | T |
+| SW-UI-R25 | Frames and units | every coordinate readout names its frame (World = bench frame of plan.md 3.1, Base, Tool/TCP) and unit (mm, deg, °C, rpm, kPa); positions in mm with 0.01 mm resolution, joints in deg with 0.01°; the 3D view is Z up in the bench frame | ADR-0018; SW-ORC design §2.3 | I |
+| SW-UI-R26 | Rendering performance | the full cell scene (all unit meshes the twin loads; triangle count measured in design §7) renders at ≥ 30 fps at 1920 × 1080 on the cell-PC class (Intel N100 iGPU) and ≥ 50 fps on a developer laptop; a received state frame is drawn on the next animation frame (≤ 33 ms at 30 fps) | SW-UI-R05 (≤ 100 ms display latency); SW-ORC-R28 (N100 class) | T |
+| SW-UI-R27 | Keyboard and pointer | every command reachable by keyboard; player shortcuts (Space play / pause, `.` step, `Home` / `End`), standard 3D navigation (orbit, pan, zoom, fit, named views Iso / Front / Top / Right, as the reference tools); controls ≥ 24 × 24 CSS px (WCAG 2.2 SC 2.5.8) | WCAG 2.2; OLP view conventions (SW-ORC design §2.4) | I |
+| SW-UI-R28 | Coverage and CI | unit tests cover ≥ 80 % of the lines of the app logic (`src/lib/`, `src/twin/`, `electron/` bridges excluded from rendering code); the unit tests, type check, lint, schema-type check and the Playwright Electron e2e suite run on every PR in the `code-units` workflow, headless, with cached npm and Electron downloads, in ≤ 15 min | SW-ORC-R07 analogue; owner direction 2026-12-15 | T |
+| SW-UI-R29 | Interface ownership | the app uses only the SW-ORC API of design §10 plus the additive display endpoints recorded in SW-UI design §9 (`/twin/arm`, `/twin/mesh/{UNIT}.glb`, `seats`, `articulations_resolved`, `arm.bodies` in the state frame, the web build at `/`); anything else the app needs goes to SW-ORC as an intake with the exact resource, never as an app-side workaround that duplicates an engine check | SW-ORC design §10; owner direction 2026-12-15 | I |
+| SW-UI-R30 | Session safety | the app logs out on token expiry (12 h) or on a 401, releases the control lock on logout and window close, and shows a pending take-over request to the lock holder with the 10 s refusal countdown | SW-ORC-R31 (take-over: 10 s to refuse, ≥ 5 s disconnected holder, engineer force) | T |
+| SW-UI-R31 | Run reports | the run list and each run's report come from SW-ORC (`/runs`, `/runs/{id}`, `/runs/{id}/report`); the app shows steps, PackML events, alarms, measurements and images and exports the report as HTML and PDF (Electron `printToPDF`; the web build uses the browser's print to PDF) | SW-UI-R02; SW-ORC design §9.2 | D |
+| SW-UI-R32 | Package manager | pnpm: `pnpm-lock.yaml` committed, no `package-lock.json` or `yarn.lock`, a `packageManager` field pinning the pnpm version; CI installs with `pnpm install --frozen-lockfile` and caches the pnpm store | owner direction 2026-12-15 | I |
+| SW-UI-R33 | One Next.js codebase for web and desktop | the renderer is one Next.js (App Router) TypeScript codebase built as a **static export** (`output: "export"`), so no Node server runs on the cell PC; the web build is static files served by SW-ORC (`--ui-dir`) or any static host and talks to SW-ORC over REST and WebSocket; the Electron shell (TypeScript main and preload) loads the same export through a custom `app://` protocol (not `file://`) and adds only desktop extras (cell discovery on the USB-C link, native file dialogs, PDF export) through a typed preload bridge; three.js and React Flow run as client components; Playwright e2e covers the web build in a browser and the Electron build | owner direction 2026-12-15 | T |
+| SW-UI-R34 | Arm model and self-collision display | the arm is drawn from the same kinematic model and link frames as SW-ORC (link poses streamed by SW-ORC, the vendor B601-DM visual meshes in those frames; never a second hand-built model); the UI link transforms equal SW-ORC forward kinematics within 0.1 mm (unit test); self-collision pairs (SW-ORC-R37) are highlighted red / amber on both bodies like any other pair; the idle cell shows no highlighted part (e2e); every unit is drawn from its current CAD export with its materials.yaml look, and each tool from its own model wherever the cell model has it (rack, dock or flange) | owner direction 2026-12-15 | T |
 
 ## Dependencies
 
+| Unit / document | What this unit uses | Status |
+|---|---|---|
+| SW-ORC ([MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/)) | the whole interface: design §10 (REST, WebSockets, login, roles, control lock, dry run, live state 30–60 Hz), JSON Schemas in `02-design/orc/mcore_orc/schemas/`, the simulator (`mcore-orc serve --sim`) for every test | build (PR #75 merged) |
+| ICD-06 §6.7 | superseded by SW-ORC design §10 (SW-ORC conflict C10) | PGM-REQ catch-up |
+| `00-program/layout/placements.yaml`, unit `02-design/cad/export/*.glb` | the 3D scene, through SW-ORC `/twin/scene` and `/twin/mesh` (the app never reads repo files) | live |
+| SW-VIS ([MCORE-55](https://plane.raybello.com/voltpak/browse/MCORE-55/)) | camera frames and metrology results shown in views and reports, through SW-ORC | design |
+| SW-CAM ([MCORE-56](https://plane.raybello.com/voltpak/browse/MCORE-56/)) | job files (scribe tiles, dispense dots, placement list, probe list) shown as "tool path" information when SW-ORC exposes them (C9) | design |
+| PRC-RCP ([MCORE-58](https://plane.raybello.com/voltpak/browse/MCORE-58/)) | the recipes the guided mode offers | requirements |
+| SAF-HAZ ([MCORE-60](https://plane.raybello.com/voltpak/browse/MCORE-60/)), ADR-0014, ADR-0019 | development-mode display and the rule that software never overrides the hardware chain | design passed |
+
+## Conflicts between sources (recommended answers; for the Project Manager)
+
+| # | Conflict | Sources | Recommended answer |
+|---|---|---|---|
+| C1 | R05 asks for **valves** mirrored from `/ws/state`; the SW-ORC state frame carries lids, shutter, spindle speeds and the hotplate, not valve states | R05; SW-ORC design §10.3 | intake to SW-ORC: add the IOB valve outputs (`valve/<n>/on`) and the vacuum readings to `stations` in the frame; until then the app shows the lids and shutter and lists valves as "not streamed" |
+| C2 | R01 "live cameras": SW-ORC serves the latest PNG per camera (`/cameras/{role}/frame`), not a stream | R01; SW-ORC design §10.2 | rev 1 polls at 2 Hz in the camera inset (good enough for operator awareness); intake to SW-ORC for an MJPEG stream endpoint in 04-build |
+| C3 | R05 needs the arm's moving bodies, the wafer seats and meshes for units without a GLB (the PRS units are a STEP cache); §10 `/twin/scene` has none of these | R05, R08; SW-ORC design §10.2 | added in this PR as additive display endpoints (R29): `/twin/arm`, `/twin/mesh/{UNIT}.glb`, scene `seats` and `articulations_resolved`, `arm.bodies` in each state frame; SW-ORC tests stay green; SW-ORC owner reviews |
+| C4 | R03 "served as a web app from the cell PC": SW-ORC serves no static files | R03; SW-ORC design §10.1 | added in this PR: `mcore-orc serve --ui-dir <dist>` mounts the web build at `/` after the API routes |
+| C5 | R21 breakpoints: SW-ORC has no server-side breakpoint; the app sends Hold when the step before the breakpoint starts. At simulation speeds > 1 a short step can finish before Hold arrives (events are pumped every 0.2 s) | R21; SW-ORC design §2.4 | rev 1 client-side as designed (documented limitation, the overshoot is shown); intake to SW-ORC for `POST /runs/{id}/breakpoints {step_ids}` checked by the engine before each step |
+| C6 | R09 "tool path": no tool paths are available through the API yet (SW-CAM job files are not exposed) | R09; SW-ORC design §10 | the panel shows step information (action, arguments, checks, motions, estimated time, the twin result); tool paths join when SW-ORC exposes the SW-CAM jobs (intake) |
+| C7 | R11 "validated in the app (ajv)" needs runtime code generation (`new Function`), which a strict CSP (R24) forbids | R11, R24 | **Decided (PM review round 1, Q3):** no `'unsafe-eval'`; the validators are precompiled at build time with ajv standalone code from the SW-ORC schemas and action catalogue |
+| C8 | R04 Windows / macOS / Linux: distributable installers need code signing (Apple Developer Program $99/yr, a Windows code-signing certificate) | R04 | rev 1 ships unsigned development builds and the web build; signing is an owner cost decision before M5 (open question) |
+| C9 | R14 lists "take-over" in e2e; a second controlling client is needed in the same test | R14 | the e2e test opens a second session through the API (a second operator) and drives the take-over prompt in the app |
+
 ## Open questions
+
+| # | Question | Recommended answer |
+|---|---|---|
+| Q1 | Code signing for desktop installers (C8)? | unsigned internal builds until M5; buy signing only if the app ships to customers |
+| Q2 | Valves and vacuum in the stream (C1)? | yes, SW-ORC intake [MCORE-232](https://plane.raybello.com/voltpak/browse/MCORE-232/) |
+| Q3 | Camera stream (C2) and SW-CAM tool paths (C6)? | MJPEG endpoint and job exposure in SW-ORC 04-build, intake [MCORE-234](https://plane.raybello.com/voltpak/browse/MCORE-234/); 2 Hz poll and step information until then |
+| Q4 | Server-side breakpoints (C5)? | yes, SW-ORC intake [MCORE-233](https://plane.raybello.com/voltpak/browse/MCORE-233/) |
+| Q5 | The additive SW-ORC display endpoints (C3, C4) in this PR? | accept; SW-ORC owner reviews the diff in `orchestrator/02-design/orc/` (tests green) |
+| Q6 | `'unsafe-eval'` for ajv in rev 1 (C7)? | **Decided (PM Q3): not accepted**; validators precompiled now (design §8) |
+
+Intakes filed: [MCORE-232](https://plane.raybello.com/voltpak/browse/MCORE-232/), [MCORE-233](https://plane.raybello.com/voltpak/browse/MCORE-233/), [MCORE-234](https://plane.raybello.com/voltpak/browse/MCORE-234/) (SW-ORC, 2026-12-15).

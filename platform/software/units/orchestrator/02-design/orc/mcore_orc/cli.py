@@ -16,7 +16,9 @@ import math
 import sys
 from pathlib import Path
 
-SIM_EXCLUSIONS = ("cts-lid-arm-int-neck",)  # design §8.4: finding F3, named and logged (F1 closed by ARM-RCK, MCORE-226)
+SIM_EXCLUSIONS = ("cts-lid-arm-int-neck", "arm-self-fold-arm-int-r06", "cts-handoff-link4-base",
+                  "park-rest-p04-arm-int-r06", "cts-handoff-riser-arm-int",
+                  "wet-handoff-link3-p04", "park-departure-arm-int")  # F3, F9, F10, F11; named, logged; real cell: none
 
 
 async def _sim_cell(speed: float = math.inf, exclusions=SIM_EXCLUSIONS):
@@ -61,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--port", type=int, default=8000)
     s.add_argument("--speed", type=float, default=1.0)
     s.add_argument("--data", default="data")
+    s.add_argument("--ui-dir", default="", help="serve the SW-UI web build (operator-ui app dist/) at /")
     for name in ("run", "plan", "plan-transits"):
         p = sub.add_parser(name)
         p.add_argument("--recipe", default="e2e-smoke")
@@ -77,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
         import uvicorn
 
         from .api import create_app
-        app = create_app(lambda: _sim_cell(a.speed), Path(a.data))
+        app = create_app(lambda: _sim_cell(a.speed), Path(a.data), ui_dir=Path(a.ui_dir) if a.ui_dir else None)
         uvicorn.run(app, host=a.host, port=a.port)
         return 0
     if a.cmd == "add-user":

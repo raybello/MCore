@@ -389,6 +389,100 @@ re-checked on load, the software equivalent of taught via points; a changed plac
 | F7 | WET shutter timing: FW-IO closes the shutter by itself 20 s after it opens, but the first sequence kept it open from before the transit to the WET entry until after the return to park: 30.7–34.2 s in the TV-1 simulation; the shutter would have closed onto the paddle | WET-BNC, WET-EXH, FW-IO, ARM-INT | **Resolved in the engine (PM round 1):** staging poses outside the band, shutter open only for the in-band part, 100 mm/s through the opening, 15 s guard with retract; window 12.40 s (place) and 12.42 s (pick) for every WET hand-off of e2e-smoke and TV-1 with 1 and 2 wafers (max 12.42 s; planned in-band motion 11.3 s + 2 × 0.5 s shutter strokes): 0.4 s over the 12 s target, 2.6 s under the 15 s guard, 7.6 s inside the 20 s auto-close (target 12 s, FW-IO 20 s unchanged) |
 | F8 | Generic pick paths ended at the approach point above the seat; the CUR lid then closes with the wafer under it. Every pick now leaves the station horizontally at Z_s + A before the station closes | ARM-INT (teach) | pick paths retreat out of the station |
 
+### 8.7 Arm self-collision (R37; owner direction 2026-12-15, added in the SW-UI PR)
+`twin/selfcol.py`. Geometry: the vendor collision meshes of the reBot B601-DM (Seeed-Projects/reBot-DevArm @ 99255f66,
+`Rebot_Arm_description/DM/meshes/collision`, CERN-OHL-W-2.0), decimated by `calcs/arm_selfcol_cache.py` to 16 000
+triangles per link with a measured conservative deviation of 0.4-2.5 mm (subtracted), a 1 500-triangle screening level
+and the convex hull per link; posed by `kinematics.fk_frames` exactly as the twin's link bodies. Pairs: every
+non-adjacent link pair; the changer, fork neck, tines and wafer against every link except the one they are mounted on.
+Rule: contact red, below 5 mm amber; links one link apart (e.g. link4-link6 across link5, 1.6 mm structural at J5 = 0)
+contact-only. Part of `check_pose` (dry run, paths; violations `b = "SELF"`, `b_part` = the other body) and `pose_ok`
+(planner, + 0.5 mm). 3.8 ms per pose on the development workstation (hull and coarse screening, exact BVH distance
+only for close pairs). Start-up: park (fork with and without wafer, bare changer, docking tool) and every stored
+transit waypoint; a failure raises `TaughtPoseError`.
+
+**Finding F9 (owner decision 2026-12-15):** the ARM-INT park [0, -75, -10, 70, 0, 0] deg self-collides on the vendor
+meshes (link2-link6, link1-link6, base_link-link6, link2-link5, link1-link5 in contact; the changer and fork neck hang
+into the arm's own base) and so do many stored transit waypoints through it; the CTS-SPN hand-off brings link4 to
+1.0 mm (conservative) from base_link. Simulation-only named exclusions, logged on every run: `arm-self-fold-arm-int-r06`
+(the fold family: base_link, link1, link2 against link5, link6 and the tool bodies) and `cts-handoff-link4-base`
+(base_link-link4 down to 0.5 mm). The real cell refuses. Proposed park [0, -62.5, -45, 70, 0, 0] deg (SW-UI
+`calcs/park_search.out.md`) is routed to ARM-INT with its passive J3 drop and P04 checks; after it merges the stored
+transits are re-planned and the exclusions deleted. **Decided (PM, 2026-12-15):** both exclusions accepted as scoped (simulation only, logged on every run, the real cell refuses); the CTS hand-off re-teach is routed with the ARM-INT park task; the exclusions are deleted once that change merges.
+
+### 8.8 Fixed structure as hard bodies (R38; owner direction 2026-12-15, added in the SW-UI PR)
+**Owner report:** a held object (wafer, fork, tool) passed through the arm riser in the 3D view. **Cause:** `twin.yaml`
+ignored ARM-INT (riser tube C01, plates P01 / P02, park rest P04), FRM-BAS (pedestal, deck plates), FRM-ENC and the
+ELC units; the enclosure and deck were only planes (AABB against x 30-970, y 30-820, roof 980 at 30 mm, deck 10 mm for
+links only), so the CUR canopy (z 826-980) and deck contact of tools and wafer were never checked. It was not a sampling
+gap: `check_path` samples every motion type at 4 mm TCP / 1 deg per joint (ICD-03), and the UI draws ArmSim frames on
+the same joint interpolation between the same validated waypoints.
+
+**Now:** every part of ARM-INT, FRM-BAS, FRM-ENC and ELC-PWR / IOB / MCB / TMB is a static body of its own (key
+`<unit>|part:<name>`), loaded by name from the unit export, so a new part (e.g. a future "ARM-INT-P07 park cradle") is
+picked up with no code change (`test_structure.py`). Only the arm's own bodies in the ARM-INT export (the simplified
+"B601-DM *" links and "ARM-ATC master*") are left out: the arm is the moving bodies. ARM-ATC is ignored as a *static*
+unit only; the changer is the moving bodies `tool-none`, `tool-fork`, `tool-docking`, checked against everything.
+
+| Structure (station) | Parts | Rule for every moving body (link1-6, changer, fork neck, tines, wafer) | Source |
+|---|---|---|---|
+| ARM: ARM-INT riser C01, P01, P02, P04 and the FRM-BAS `arm_pedestal` | 5 | 10 mm | ICD-03 §3.4 / ARM-INT-R02 |
+| ENC: FRM-ENC inner panels, posts, doors (closed), FFU, guard locks, CUR canopy | 71 | 30 mm | ICD-03 §3.4 walls rule (`arm_walls`) |
+| DECK: FRM-BAS deck plates | 2 | 10 mm | `arm_deck` (assumption, no ICD-03 number; ARM-INT reports the deck plane) |
+| ELC: ELC parts within reach | 4 | 20 mm | ICD-03 §3.4 other-station rule (`arm_other_station`) |
+
+The only excluded contact is the arm mount: `link1` on "ARM-INT-P01 riser top plate" (`structure.mount_contact`).
+**Reach test:** 4 000 random joint vectors with the fork + wafer and with the docking tool give the swept envelope
+r ≤ 902 mm about the J1 axis and z -21 to 1 366 mm (deck frame); a part is skipped only if it lies wholly under the deck
+top (z max < deck - 1 mm) or outside that cylinder + 30 mm. 442 parts are skipped, all under the deck (frame members
+and electronics below the deck plates).
+
+**Findings and named simulation-only exclusions (PM decisions 2026-12-15).** All are applied only by the simulated
+cell (`cli.SIM_EXCLUSIONS`), logged on every run and listed by `/status twin_exclusions`; the default twin and the real
+cell apply none and refuse these moves.
+
+| Exclusion | Finding | Scope | Removed by |
+|---|---|---|---|
+| `park-rest-p04-arm-int-r06` | F10: at park link4 rests on P04 by design (0.0 mm) | link4 vs ARM-INT-P04 only, within 3 deg of park | park cradle PR (new PARK_DEG clear of the riser) |
+| `cts-handoff-riser-arm-int` | F11: the taught CTS-SPN hand-off puts link6 and the fork into C01 (-0.7 mm) and P01 (-0.39 mm), the fork into P04 (-0.32 mm); fork neck 5.75 mm from C01; link3 / link4 1.8-5.3 mm from P04 | link6, tool-fork, fork-neck, link3, link4 against ARM-INT C01 / P01 / P04 only: on the CTS-SPN hand-off segments, within 3 deg of their end poses, and on the **fixed straight CTS staging leg** CTS_STAGE <-> CTS approach (CTS_STAGE = approach + [-6.1, 8.0, -5.6, 1.1, 7.5, 0.6] deg; transits plan to / from CTS_STAGE); worst on the leg -0.70 mm (link6 vs C01), bounded at 1.0 mm, checked at start-up and logged; the wafer keeps the full rule (102.4 mm from C01 on the leg, place and pick) | CTS-SPN layout change (PGM-REQ, after F9 study [MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/); candidate swap with CUR-HOT) |
+| `wet-handoff-link3-p04` | F10: on the WET-BNC hand-off link3 passes 9.04 mm from P04 (amber, refused in every mode) | link3 vs ARM-INT-P04 only, on the WET-BNC hand-off segments | park cradle PR (P04 removed) |
+| `park-departure-arm-int` | F10: at park the changer, fork neck and tines hang 1-9 mm beside C01 / P01 and link4 rests on P04; every way off park enters them until ~20-25 deg away | link4, link5, link6, tool-none / fork / docking, fork-neck, fork-tines vs C01 / P01 / P04 only, **only on the fixed straight joint leg park <-> PARK_EXIT** (park + [0, 5, -25, -10, 0, 0] deg); worst penetration bounded at 1.0 mm, measured at start-up and logged (-0.70 mm, fork tines vs C01); the wafer is never excused; every transit is planned from PARK_EXIT | park cradle PR (new PARK_DEG clear of the riser) |
+
+**Park exit leg (PM decision 2026-12-15).** The PM proposed PARK_EXIT = park + [0, 0, -20, -20, 0, 0]; on that leg the
+fork tines pass 14.7 mm from the PRS-T4N envelope (other-station rule 20 mm), so the nearest leg that violates nothing
+outside the excused pairs for the fork, the docking tool and the bare changer is used: park + [0, 5, -25, -10, 0, 0]
+(`kinematics.PARK_EXIT_DELTA`; grid search over J2-J4 in 5-10 deg steps, worst -0.70 mm). `Cell.plan_transit` leaves
+and enters park only on that leg and plans every transit from PARK_EXIT. The docking tool is 8.94 mm from P01 at park
+(amber); it is inside the leg allowance in simulation; on the real cell parking is unusable until the park cradle PR.
+
+**CTS staging leg (PM decision 2026-12-15).** The taught CTS-SPN approach sits in a pocket inside the riser: poses within
+2.5-4 deg are clear under the end-pose allowance, but from 6 deg out no straight line back is clear (150 random directions
+per radius), so no transit can connect to it. Transits now end and start at CTS_STAGE = approach + [-6.1, 8.0, -5.6,
+1.1, 7.5, 0.6] deg (clear, open to free space) and the arm moves the fixed straight leg CTS_STAGE <-> approach, folded
+into `cts-handoff-riser-arm-int` (bounded 1.0 mm, worst -0.70 mm). On the real cell CTS-SPN hand-offs are refused until
+the CTS-SPN layout change.
+
+**Parking with a wafer.** The wafer is never excused on the park leg (0.7 mm into C01 at park), so an exit "to park"
+with a wafer on the fork ends at PARK_EXIT (`kinematics.park_hold`): the WET-BNC exit after a pick (F5) holds there
+with the wafer and the next transit starts from it.
+
+**Stored paths re-planned (`twin/data/transits.json`).** Geometry hash 1eed1565b1 -> 3708937f1f (structure bodies, new
+`twin.yaml`). All 63 stored legs changed (every one went through park); 57 new legs through PARK_EXIT and CTS_STAGE,
+19 contexts (fork with and without a wafer, bare changer, dispense, nozzle, probe and scribe tools; own stations RCK,
+WIO, CTS-SPN, CUR-HOT, PRS, WET-BNC). e2e-smoke (slot 1), TV-1 (slots 1,2) and TV-1 (slot 1) run to Complete on the
+simulated cell. The planner now also reuses a stored leg driven the other way (same context, re-checked in full): RRT
+found RCK:5 dock -> PARK_EXIT but not the reverse in five seeds.
+
+**Cost.** Checking every moving body against 82 more bodies raised a pose check from ~25 to ~48 ms (Python loop
+overhead, not geometry). One vectorized AABB test per moving body now drops the structure bodies that cannot be within
+the largest structure rule + 25 mm (+ 1.5 mm in the planner test); results are identical (200 random poses, every
+violation and status) and the check is ~29 ms. A full e2e-smoke dry run still takes ~270 s on a loaded workstation
+(about 6 000 poses; 18 ms of each is the R37 self-collision check). `POST /plan` therefore runs the dry run in a worker
+thread so status, the stream and other clients stay served; the twin keeps one user: no dry run while a run executes and
+no run or manual action while a dry run is in progress (409 with the reason). Further speed-up (self-check caching,
+parallel sampling) is a 04-build item. The planted riser arc (`[0, -120, -30, 30, 0, 0]` with a held
+wafer) is refused with `wafer` / "ARM-INT-C01 riser tube" named, on a pose, a joint path and a dry run (`test_structure.py`).
+
 ## 9. Recovery and the run record (R04, R05)
 
 ### 9.1 Recovery
@@ -500,6 +594,8 @@ the same endpoints on a simulated cell (`mcore-orc serve --sim`), clock speed fr
 | SW-ORC-R34 | SimClock + simulators; the same engine and record; streamed on the same WS | §3.2; `test_e2e.py` |
 | SW-ORC-R35 | published JSON Schemas; errors with field path; upload type/size/content checks | §6.3; `test_sequences.py`, `test_api.py` |
 | SW-ORC-R36 | JSON, MSL, node graph → one step list → dry run | §6.3; `test_sequences.py` |
+| SW-ORC-R38 | fixed structure (ARM-INT, FRM-BAS, FRM-ENC, ELC in reach) as hard bodies by part name, rule per station, only the link1 mount contact excluded | §8.8; `test_structure.py` |
+| SW-ORC-R37 | arm self-collision on the vendor B601-DM meshes in every pose, path, dry run and planner query; start-up validation of park and stored transits | §8.7; `test_selfcol.py` |
 
 ## 12. Test strategy and CI (R07)
 `02-design/orc` is a pyproject package with `tests/`, so the repo-level `code-units` workflow runs `ruff`, `pytest`

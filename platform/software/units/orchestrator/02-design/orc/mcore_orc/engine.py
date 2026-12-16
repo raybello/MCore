@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 
 import jsonschema
 
+from . import kinematics as K
 from .actions import ACTIONS, PlanCtx, StepError, shadow
 from .devices.base import DeviceError
 from .interlocks import Refusal, run_checks
@@ -115,7 +116,8 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
                     if mo.plan.station == "WET-BNC":  # the run parks with the shutter open, then closes it (F5)
                         locs = mo.locs or {n: tt.location for n, tt in m.tools.items()}
                         tool = next((n for n, at in locs.items() if at == "FLANGE"), None)
-                        _, cp = cell.plan_transit(q_cur, list(PARK), tool, mo.plan.segments[-1].wafer,
+                        hold = K.park_hold(mo.plan.segments[-1].wafer)
+                        _, cp = cell.plan_transit(q_cur, hold, tool, mo.plan.segments[-1].wafer,
                                                   locs=locs, own=("RCK", "WET-BNC"), lids=mo.lids,
                                                   from_station="WET-BNC", to_station="RCK")
                         res["motions"].append({"path": "WET exit to park (shutter open)", "status": cp.status,
@@ -125,7 +127,7 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
                                                                 if v.b_part})})
                         if RANK[cp.status] > RANK[res["status"]]:
                             res["status"] = cp.status
-                        q_cur, last = list(PARK), "RCK"
+                        q_cur, last = hold, "RCK"
                 res["motions"].append({"path": mo.plan.name, "status": c.status,
                                        "joint_margin_deg": round(c.joint_margin_deg, 1),
                                        "violations": [v.as_dict() for v in c.violations][:20],

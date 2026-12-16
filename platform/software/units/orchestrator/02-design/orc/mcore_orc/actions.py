@@ -269,7 +269,7 @@ async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
     # the exit, planned before the shutter opens, so the time left in the band is known at every step
     end_q = plan.segments[-1].q[-1]
     w_end = plan.segments[-1].wafer
-    exit_via, ce = cell.plan_transit(end_q, list(K.PARK_DEG), tool, w_end, own=("RCK", "WET-BNC"), lids=mot.lids,
+    exit_via, ce = cell.plan_transit(end_q, K.park_hold(w_end), tool, w_end, own=("RCK", "WET-BNC"), lids=mot.lids,
                                      from_station="WET-BNC", to_station="RCK")
     if not ce.ok:
         raise StepError("ORC_MOTION", "exit from WET: twin check " + ce.status, motion=ce.as_dict())
@@ -336,7 +336,8 @@ async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
     rem = out_s[j + 1:]
     if rem:
         await arm.move_path(rem, "free")
-    cell.last_station = "RCK" if arm.state().parked else "WET-BNC"
+    at_hold = max(abs(a - b) for a, b in zip(arm.state().q_deg, K.park_hold(w_end))) < 0.05
+    cell.last_station = "RCK" if arm.state().parked or at_hold else "WET-BNC"
 
 
 async def _shutter_close(cell, info: dict, t_cmd: float) -> None:
