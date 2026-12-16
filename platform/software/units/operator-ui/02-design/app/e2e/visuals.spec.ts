@@ -75,7 +75,7 @@ test("visuals: main layout, guided run animation, collision, node editor, signal
   }
   const s = await viewStats(app);
   writeFileSync(join(IMG, "frames", "meta.json"), JSON.stringify({ frames: n, seconds: (Date.now() - t0) / 1000, stats: s, link2: await bodyMatrix(app, "link2") }, null, 1));
-  await expect(app.getByTestId("packml-state")).toHaveText("Complete", { timeout: 200_000 });
+  await expect(app.getByTestId("packml-state")).toHaveText("Complete", { timeout: 900_000 });
   await app.getByTestId("cmd-Reset").click();
   await expect(app.getByTestId("packml-state")).toHaveText("Idle", { timeout: 30_000 });
 
@@ -112,4 +112,26 @@ test("visuals: main layout, guided run animation, collision, node editor, signal
   await expect(app.locator('[data-testid="fnode-move_joints"]')).toHaveAttribute("data-status", "red", { timeout: 900_000 });
   await app.waitForTimeout(800);
   await app.screenshot({ path: shot("ui_node_editor.png") });
+});
+
+test("visuals: a jog through the arm riser is red on the riser and the fork; the named simulation exclusions", async ({ app }) => {
+  mkdirSync(IMG, { recursive: true });
+  await login(app);
+  await expect(app.getByTestId("viewport")).toHaveAttribute("data-ready", "1", { timeout: 120_000 });
+  await takeControl(app);
+  await app.getByTestId("tab-advanced").click();
+  await app.getByTestId("mode-Manual").click();
+  await expect(app.getByTestId("packml-mode")).toContainText("Manual");
+  // the arm riser is a hard body (SW-ORC-R38): a jog through it is red on the riser part and the held fork
+  const riser = [0, -110, -20, 40, 0, 0];
+  for (let i = 0; i < 6; i++) await app.getByTestId(`jog-${i + 1}`).fill(String(riser[i]));
+  await app.getByTestId("jog-dryrun").click();
+  await expect.poll(async () => (await viewStats(app)).red.some((n) => n.startsWith("ARM-INT/")), { timeout: 600_000 }).toBe(true);
+  await app.waitForTimeout(1500);
+  await app.screenshot({ path: shot("ui_riser_collision.png") });
+  // the named simulation exclusions, as the status bar lists them (PM review fix 2)
+  await app.getByTestId("status-exclusions").click();
+  await expect(app.getByTestId("exclusions-dialog")).toBeVisible();
+  await app.screenshot({ path: shot("ui_twin_exclusions.png") });
+  await app.getByTestId("exclusions-close").click();
 });

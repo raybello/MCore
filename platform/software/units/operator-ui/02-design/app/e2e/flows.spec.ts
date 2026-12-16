@@ -71,7 +71,7 @@ test("guided: dry run e2e-smoke, step-through with operator confirmation, then r
   await app.getByTestId("step-through").uncheck();
   await app.getByTestId("cmd-Unhold").click();
   await expect.poll(() => packml(app), { timeout: 30_000 }).toMatch(/Unholding|Execute/);
-  await waitState(app, "Complete", 200_000);
+  await waitState(app, "Complete", 900_000); // execution re-checks each motion against the fixed structure (SW-ORC-R38)
   await expect(app.getByTestId("tree-step-14").locator('[aria-label="done"]')).toBeVisible();
   await app.getByTestId("cmd-Reset").click();
   await waitState(app, "Idle");
