@@ -1,0 +1,100 @@
+{
+ "phases": [
+  {
+   "name": "ws-idle",
+   "t": 1797406480.1
+  },
+  {
+   "name": "dryrun-tv1-start",
+   "t": 1797406512.3
+  },
+  {
+   "name": "dryrun-tv1-end",
+   "t": 1797406719.4
+  },
+  {
+   "name": "tv1-run-start",
+   "t": 1797406722.3
+  },
+  {
+   "name": "tv1-run-end",
+   "t": 1797406886.6
+  },
+  {
+   "name": "collision-shots",
+   "t": 1797406894
+  }
+ ],
+ "cell": "http://127.0.0.1:8792",
+ "when": "2026-12-16T07:34:34.359Z",
+ "platform": "darwin",
+ "arch": "arm64",
+ "electron": {
+  "rss_login_mib": 411,
+  "rss_idle_twin_mib": 487,
+  "scene_idle": {
+   "fps": 60,
+   "triangles": 558226,
+   "parts": 943,
+   "bodies": 12,
+   "red": [],
+   "amber": [],
+   "latencyP95Ms": 16.6,
+   "latencySamples": 600,
+   "geometryMiB": 17,
+   "geometries": 978,
+   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+   "webgl2": true,
+   "info": {
+    "geometries": 890,
+    "textures": 1
+   },
+   "jsHeapMiB": 69
+  },
+  "dryrun_tv1_wall_s": 207,
+  "scene_running": {
+   "fps": 60,
+   "triangles": 558226,
+   "parts": 943,
+   "bodies": 12,
+   "red": [],
+   "amber": [],
+   "latencyP95Ms": 16.2,
+   "latencySamples": 600,
+   "geometryMiB": 17,
+   "geometries": 979,
+   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+   "webgl2": true,
+   "info": {
+    "geometries": 891,
+    "textures": 1
+   },
+   "jsHeapMiB": 50
+  },
+  "tv1_run_wall_s_at_50x": 164,
+  "rss_run_peak_mib": 505,
+  "rss_run_mean_mib": 470
+ },
+ "web": {
+  "scene_idle": {
+   "fps": 2,
+   "triangles": 558226,
+   "parts": 943,
+   "bodies": 12,
+   "red": [],
+   "amber": [],
+   "latencyP95Ms": 15.6,
+   "latencySamples": 27,
+   "geometryMiB": 17,
+   "geometries": 979,
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+   "webgl2": true,
+   "info": {
+    "geometries": 891,
+    "textures": 1
+   },
+   "jsHeapMiB": 58
+  },
+  "note": "headless Chromium (software GL): memory and scene size are valid, fps is not"
+ }
+}

@@ -84,6 +84,17 @@ Comment on the Plane item at least once per working session: what changed (with 
 * **Worklogs work** (create, list, update, project summary, delete): log time spent on an item when it helps the owner see effort.
 * **Project pages work** (create, retrieve, update, list, archive, delete). Use them as the MCore wiki: the index page is "MCore wiki" in the MCORE project. **Create pages top-level only, named `MCore · <title>`**: the API accepts parent_id, but this Plane UI does not show nested pages, so they are invisible. Link pages from the index by `https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/pages/<page_id>`.
 * **Keep the wiki current (owner standard, 2026-12-14).** The index is "MCore wiki · Start here". When your work changes something a page states (a unit's stage, design, key numbers, renders, an ICD, a decision, cost or mass), update that page in the same session, with the new render URLs and the "Source: main @ <sha>, <date>" line. Page edits over the API now apply cleanly, also on pages someone has open; if an edit is rejected, report it instead of creating a duplicate page. Workspace-level pages (wiki) and page collections do **not** exist here, and pages cannot be attached to work items: link the work item URL in the page and the page in the item comment instead.
+* **Software guide pages are synced by CI, not by hand.** `docs/software/*.md` (architecture, simulation setup, cell
+  PC setup, system requirements) is the source of truth; `tools/plane_docs_sync.py` publishes each file to a
+  top-level page "MCore · Software · <title>" and links them in the "Software guides" section of "MCore · Software"
+  (page ids in `docs/software/plane-pages.yaml`). The workflow `plane-docs-sync` runs on every push to `main` that
+  touches `docs/software/**`, `platform/software/**`, `platform/firmware/**` or the tool (never on pull requests: the
+  secret `PLANE_API_KEY` must not reach forks) and by hand (`workflow_dispatch`); PRs run the dry-run `docs-check`
+  job (broken links, missing images, stale diagram PNGs). Edit the Markdown, never the page. Each page and the guides
+  section say "Built from <commit> on <date>": **a commit older than the last `main` change to those paths means the
+  CI sync failed**; the 6-hourly wiki sync reports it as a backstop, and the fix is to re-run the workflow (or
+  `PLANE_API_KEY=… python3 tools/plane_docs_sync.py`), not to edit the page. If a body edit returns 503 the tool
+  creates a new page, renames the old one "(superseded)", archives it and repoints the links.
 * **Estimates**: points and categories work; time-based estimates do not.
 * **Images in descriptions and pages** render from absolute URLs. Use `https://raw.githubusercontent.com/raybello/MCore/<commit-sha or main>/<path>.png` (as in README.md), never a local path. Pages about physical parts must show their renders this way.
 * Intake triage (accept, decline, duplicate) works. Rate limits can show up as auth errors or HTTP 502: wait about 60 s and retry.
@@ -128,4 +139,4 @@ shows it, so the owner sees what is going on without opening CAD:
 * **SolidCraft.** The SolidCraft CAD app is installed at `/Applications/SolidCraft.app` and has an MCP server (tools `mcp__solidcraft__*`). When the app is running, its MCP drives it live (the owner can watch the model build); otherwise it runs headless. Use it for parametric modelling, measuring and inspecting parts when it is the better tool; export results to the unit's `02-design/cad/` per ADR-0018 so `tools/assemble_cell.py` and the renders pick them up.
 * **Branches and PRs.** Delete a branch only after `gh pr view <n> --json state` says `MERGED`; deleting the branch of an unmerged PR closes it.
 * **Work directory.** All work in this worktree's `.work/` directory; set `TMPDIR=$(pwd)/.work/tmp` before every tool run. Nothing in `/tmp`, `/private/tmp` or `/var`.
-* **Resource limits.** Run heavy jobs (renders, STEP exports, assembles, simulations) as `nice -n 15 taskpolicy -b <cmd>`. Use at most 3 processes at once; run one heavy job at a time; stop idle servers before starting a new heavy job.
+* **Resource limits.** Run heavy jobs (renders, STEP exports, assembles, simulations) as `nice -n 10 <cmd>`; never taskpolicy -b: background QoS runs only on the 2 efficiency cores of this M1 Pro. Use at most 3 processes at once; run one heavy job at a time; stop idle servers before starting a new heavy job.

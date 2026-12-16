@@ -1,0 +1,29 @@
+{
+ "cell": "http://127.0.0.1:8792",
+ "recipe_running": null,
+ "speed": 1,
+ "rates": [
+  {
+   "hz_requested": 30,
+   "frames": 468,
+   "seconds": 20.0,
+   "fps": 23.4,
+   "frame_bytes_mean": 1736,
+   "frame_bytes_max": 1862,
+   "kB_per_s": 40.6,
+   "Mbit_per_s": 0.325,
+   "frames_arm_moving": 227
+  },
+  {
+   "hz_requested": 60,
+   "frames": 812,
+   "seconds": 20.0,
+   "fps": 40.6,
+   "frame_bytes_mean": 1727,
+   "frame_bytes_max": 1864,
+   "kB_per_s": 70.1,
+   "Mbit_per_s": 0.561,
+   "frames_arm_moving": 576
+  }
+ ]
+}
