@@ -96,7 +96,7 @@ Comment on the Plane item at least once per working session: what changed (with 
   `PLANE_API_KEY=… python3 tools/plane_docs_sync.py`), not to edit the page. If a body edit returns 503 the tool
   creates a new page, renames the old one "(superseded)", archives it and repoints the links.
 * **Estimates**: points and categories work; time-based estimates do not.
-* **Images in descriptions and pages** render from absolute URLs. Use `https://raw.githubusercontent.com/raybello/MCore/<commit-sha or main>/<path>.png` (as in README.md), never a local path. Pages about physical parts must show their renders this way.
+* **Images in descriptions and pages** render from absolute URLs. Use `https://raw.githubusercontent.com/raybello/MCore/<commit-sha or main>/<path>.png` (as in README.md), never a local path. Pages about physical parts must show their renders this way. **Every image in Plane is full width** (page bodies, work item descriptions, comments; owner rule 2026-12-16): write `<img src="<raw.githubusercontent.com URL>" alt="..." width="100%" height="auto" alignment="center">`, never a px width.
 * Intake triage (accept, decline, duplicate) works. Rate limits can show up as auth errors or HTTP 502: wait about 60 s and retry.
 
 ### 6a. Visuals are mandatory for anything physical (owner standard, 2026-12-14)
