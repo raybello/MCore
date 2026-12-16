@@ -3,7 +3,7 @@ name: Operator UI
 plane: MCORE-57
 kind: code
 gate: M5
-stage: review
+stage: build
 owner: null
 depends_on: []
 fab_routes: []

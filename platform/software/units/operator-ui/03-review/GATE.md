@@ -1,9 +1,9 @@
 ---
 gate: 03-review
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed
+approved_by: raybello
+date: 2026-12-16
+evidence: [https://github.com/raybello/MCore/pull/77, platform/software/units/operator-ui/03-review/review.md, https://plane.raybello.com/voltpak/browse/MCORE-57/]
 ---
 # Gate 03-review · SW-UI
 

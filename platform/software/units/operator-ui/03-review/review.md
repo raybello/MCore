@@ -85,3 +85,14 @@ from the PRS-T4N envelope (other-station rule 20 mm); the leg used is park + [0,
 violation outside the excused pairs for the fork, docking tool and bare changer; J2-J4 grid search), worst -0.70 mm
 (fork tines vs C01), bounded at 1.0 mm, checked at start-up and logged. Accepted by the PM: it keeps the 20 mm rule
 against the other stations.
+
+## PM sign-off (2026-12-16)
+
+Signed by the Project Manager under the owner's delegation (approved_by raybello). Head checked: 3eb459e, all CI green.
+
+What I checked:
+- PM round 1: there is no `'unsafe-eval'` anywhere. The ajv validators are precompiled, and a unit test asserts the CSP. Fixes 1-4 are in. The UI/UX meets the industry reference standard (recorded in round 1), and the reference screenshots are deleted and were never tracked.
+- Riser fix (SW-ORC-R38): twin.yaml ignores only ARM-ATC, the moving changer. ARM-INT (riser, plates, park rest), FRM-BAS, FRM-ENC and ELC-* are hard bodies. The tests show that the strict twin (the real cell) refuses the park-exit and CTS legs.
+- 7 named simulation-only exclusions, each logged, scoped and shown in the UI, and the real cell refuses all of them. Removal conditions: the park cradle PR (MCORE-240) removes the 3 park/P04 exclusions, and the CTS-SPN layout change removes the CTS ones.
+- The wafer is never excused. Its minimum clearance to the riser on the CTS staging leg is 102.44 mm.
+- Known limits, accepted for rev 1 design: on the real cell, parking and CTS-SPN hand-offs are refused until those two changes land. The docking tool is amber at park (8.94 mm from P01).
