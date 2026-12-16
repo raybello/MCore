@@ -1,0 +1,44 @@
+{
+ "park_exit_pose": {
+  "wafer=False": {
+   "ok": true,
+   "viol": []
+  },
+  "wafer=True": {
+   "ok": true,
+   "viol": []
+  }
+ },
+ "PRS-CHK -> CTS-SPN (wafer)": {
+  "ok": true,
+  "status": "ok",
+  "n": 7,
+  "tcp_mm": 1959,
+  "s": 157.1,
+  "worst": []
+ },
+ "CTS-SPN -> park (no wafer)": {
+  "ok": true,
+  "status": "ok",
+  "n": 20,
+  "tcp_mm": 1639,
+  "s": 102.4,
+  "worst": []
+ },
+ "park -> CTS-SPN (no wafer)": {
+  "ok": true,
+  "status": "ok",
+  "n": 20,
+  "tcp_mm": 1639,
+  "s": 3.3,
+  "worst": []
+ },
+ "CTS-SPN -> CUR-HOT (wafer)": {
+  "ok": true,
+  "status": "ok",
+  "n": 25,
+  "tcp_mm": 2813,
+  "s": 146.4,
+  "worst": []
+ }
+}

@@ -1,0 +1,7 @@
+CTS-SPN L1/L2/clamps at the new seat: [(512.5, 287.5), (512.5, 87.5), (462.5, 212.5), (462.5, 62.5), (587.5, 62.5)]
+  on rev B grid holes: 5 / 5 missing: []
+CTS Ø40 exhaust (was (515, 778)) -> (578.0, 160.0): 18.0 mm to the nearest member face (ymem_500) (80 x 40 box, conservative for Ø40; R09 >= 15)
+harness slot west of the coater, best member gaps: [(390, 310, 50.0), (390, 305, 50.0), (390, 300, 50.0)]
+proposed CTS harness slot (400, 150): 40.0 mm to ymem_500 (R09 >= 15); nearest WIO slot (150, 100), RCK slot (125, 200)
+ARM-RCK plate C move (+125, +475): multiples of the 25 mm grid: True
+grid pitch 25.0 origin 12.5

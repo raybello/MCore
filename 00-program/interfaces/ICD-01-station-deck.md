@@ -143,6 +143,29 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 * **Enclosure walls:** stations stay ≥ 30 mm inside the enclosure inner faces (matches ARM-INT-R02 link clearance; inner faces x 30 / 970, y 30 / 820, ICD-10 §10.1). Approved deviations (2026-12-14):
   * **CTS-SPN:** bowl 5 mm from the back inner face (a Ø154 bowl cannot keep 30 mm in the 200 mm deep zone with the 40 mm band; CTS-SPN design review Q3, PR #51, [MCORE-151](https://plane.raybello.com/voltpak/browse/MCORE-151/)).
   * **CUR-HOT:** housing ≥ 4 mm from the left inner face (10 mm housing, 5 mm actuator in the design); valid because the housing outer surface stays ≤ 50 °C (30 °C at a 200 °C plate, CUR-HOT-R08; CUR-HOT design review Q2, PR #53, [MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/)).
+  Approved deviations (owner item 25, 2026-12-16, ADR-0023; they take effect with the layout-E placement, §1.7):
+  * **CTS-SPN front:** base plate **28.0 mm** from the front door inner face (y 30), behind front door R. The owner
+    accepted it on two conditions, proven in the CTS-SPN layout study §11 ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)):
+    * **(a) No dispense with a front door open.** The hardware chain is complete. Opening a front door trips SF-02,
+      which drops MAIN and with it WET PERMIT (SF-02 and SF-14 force WET PERMIT off). K3/K4 then open and the WET
+      valve rail loses power. V9 (resist) and V10 (EBR) sit on that rail and are 3/2 exhausting valves, so the
+      reservoirs vent. They are also in series with the CTS lid switch (SF-04). Sources: SAF-HAZ
+      `02-design/interlocks.md` SF-02, SF-04, SF-14; ICD-09 power diagram; ICD-07 §7.5; CTS-SPN BOM CTS-V09.
+      The SW-ORC `coat` precondition does not yet require WET PERMIT and airflow: **gap filed as
+      [MCORE-251](https://plane.raybello.com/voltpak/browse/MCORE-251/)** (silent no-dispense, not a hazard).
+    * **(b) Solvent capture holds beside the door.** Bowl-gap inflow with the lid closed is ≥ 2.45 m/s (worst case)
+      against the 0.4 m/s criterion, a **6.1×** margin, and vapour stays ≤ 20.8 % LEL at 3× the evaporation rate
+      against 25 %. The worst case is: branch suction 20 Pa, orifice not re-trimmed for the extra 0.7 m of hose,
+      WET-EXH at its 100 m³/h trip. Nominal is 4.5 m/s and 11.3 % LEL. With the door open, the FFU air leaves
+      through it at 0.03–0.08 m/s, 57× below the gap inflow (`00-program/layout/calcs/cts_spn_study/door_conditions.py`;
+      CTS-SPN calcs G2, G6, G7; WET-EXH calcs C2, D2). The coater branch is not yet in the WET-EXH calcs: **gap
+      filed as [MCORE-252](https://plane.raybello.com/voltpak/browse/MCORE-252/)** (tie-in suction, orifice sizing,
+      commissioning anemometer check).
+  * **CTS-SPN chemistry tray in the arm-base keep-out:** **82 mm** from the arm axis (480, 400), against a 100 mm
+    keep-out. Conditions:
+    * the tray parts stay ≤ 112 mm above the deck (reservoir tops) and 32 mm in plan from the riser bottom plate P02;
+    * the SW-ORC twin checks the coater as a station body on every path (the arm passes it at ≥ 25.0 mm on the CTS
+      hand-off, rule 20).
   The arm keeps its own ≥ 30 mm to the enclosure faces (ARM-INT-R02); these deviations are station-to-wall only.
 * **Heat:** no printed part within 30 mm of a > 60 °C surface (DR-06). The CUR hotplate faces (the only hotplate, ADR-0021) are ≥ 30 mm from any neighbouring printed station part.
 * **Named zone exceptions** (ARM-RCK / SW-ORC design, 2026-12-15, [MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/)):
@@ -155,6 +178,28 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 * **CTS second pass-through:** Ø40 at bench **(515, 778)** next to the CTS harness slot, for the coater solvent exhaust branch into WET-EXH (ICD-07 §7.4; CTS-SPN design §6, review Q4, PR #51). Sealed with a grommet around the hose (ICD-10 §10.3). FRM-BAS cuts it.
 * **WET:** the drain/supply lines pass through the WET pass-through at (150, 575) into the under-deck chemical cabinet (WET-EXH design §6).
 * Connector type and pin-out of the station power/data connector: ICD-07 §7.3.
+
+### 1.7 ACCEPTED: CTS-SPN front-strip layout (ADR-0023, owner item 25, 2026-12-16, [MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/))
+> **Status: accepted** by the owner (layout E and both deviations); PM decision on F3: option (a). It **takes effect
+> when the placement PR merges** (placements.yaml, CTS-SPN and ARM-RCK placements, re-taught hand-offs, SW-ORC
+> exclusions removed; spec from the PM). Until then the deck is built and simulated as in §1.3–1.6.
+
+* **CTS zone** moves from x 330–620, y 650–850 to the **front strip x 440–620, y 30–330**. The spin coater is turned
+  −90° about its spindle with the spindle and hand-off at **(528, 140)**. Its L1, L2 and 3 clamp holes land on rev B
+  grid holes (512.5, 287.5), (512.5, 87.5), (462.5, 212.5), (462.5, 62.5), (587.5, 62.5). Zone height **≤ 210 mm**
+  above the deck (lid raised 200 mm today, 205 mm with a 60 mm stroke); mass budget unchanged (≤ 5 kg). The arm
+  corridor rule (§1.5, ≤ 50 mm in x 250–620, y 0–650) no longer covers this strip.
+* **RCK zone:** ARM-RCK base plate C (slot 3 + accessory block, 175 × 124 mm) leaves the RCK zone and moves +125 x,
+  +475 y onto the grid in the former CTS zone: plate x 441–615, y 665–789; **slot 3 at (485, 675)**, plate top
+  deck z 120 as today; accessory block at x 539–611, y 724–746. Slots 1, 2, 4 and the slot-5 fork cradle
+  (§1.5 exception) are unchanged. The rest of the former CTS zone (x 330–440, y 650–850) is free.
+* **Accepted deviations** (recorded in §1.5 with the conditions the owner set):
+  | Deviation | Value | Rule | Why it is acceptable |
+  |---|---|---|---|
+  | CTS-SPN base plate to the front door inner face (y 30) | 28.0 mm | ≥ 30 (stations) | as the existing back-face deviation; the arm keeps its own 30 mm (50.4 mm on the CTS paths) |
+  | CTS-SPN chemistry tray to the arm axis (480, 400) | 82 mm | ≥ 100 keep-out | low part (reservoir tops ≤ 112 mm above the deck), 32 mm from the riser bottom plate in plan; checked as a station body by the SW-ORC twin on every path |
+* **§1.6 services:** CTS harness slot **(400, 675) → (400, 150)** (40 mm to the nearest member, FRM-BAS-R09); CTS
+  Ø40 exhaust pass-through **(515, 778) → (578, 160)** (18 mm to the x 500 member), hole-sawn at CTS install.
 
 ## 2. Verification
 | Item | Method |
@@ -174,10 +219,13 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 | 01-4 | Locating-pin COTS part number and catalogue tolerance | FRM-BAS |
 | 01-5 | CTS hotplate position: **closed** 2026-12-14 by owner decision 38 (ADR-0021): no CTS hotplate; CUR-HOT does soft bake and cure | owner |
 | 01-6 | CUR / RCK corner: **closed** 2026-12-14 (CUR-HOT design review Q1, PR #53): the corner x < 260, y > 338 goes to CUR; rack slots 4 → (355, 225), 5 → (275, 225) (§1.3); ARM-RCK confirms in its design | CUR-HOT, ARM-RCK |
+| 01-7 | CTS-SPN front-strip layout (§1.7, ADR-0023): **accepted** 2026-12-16 (owner item 25); open until the placement PR merges; deviation conditions tracked by MCORE-251 and MCORE-252 (CTS-SPN layout study ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)) | owner, PGM-REQ |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-16 | ADR-0023 accepted (owner item 25): §1.7 accepted (effective with the placement PR); §1.5 two approved deviations with their conditions (door: dispense interlock chain and solvent capture margin; tray in the arm-base keep-out); gaps MCORE-251, MCORE-252 | agent:claude-pgm-layout ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)) |
+| 2026-12-16 | CTS-SPN layout study ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)): §1.7 **proposed** (not in force) front-strip CTS zone, plate C to the former CTS zone, two named deviations, moved CTS pass-throughs; open item 01-7 | agent:claude-pgm-layout ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): WIO zone row: prealigner height note added. ARM-RCK amendment: slot positions updated to as-designed values, slot 6 dropped. §1.3: WIO prealigner corridor note added. §1.5: fork-cradle named zone exception added ([MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/)). | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §1.3: rack slot 6 (325, 395) dropped: 5 tools, the spare tool is removed (owner decision); PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/) | agent:claude-arm-rck ([MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)) |
 | 2026-12-14 | PGM-REQ catch-up #2: §1.3 WET arm-side wall x ≤ 300 → **285** (mechanism x 285–304), WET hand-off (195, 690) ([MCORE-156](https://plane.raybello.com/voltpak/browse/MCORE-156/)); RCK corner x < 260, y > 338 to CUR, slots 4 → (355, 225), 5 → (275, 225), CUR height cap 150 → **180**, 01-6 closed ([MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/)); CTS row at (535, 728); §1.5 station-to-wall deviations CTS 5 mm (back), CUR ≥ 4 mm (left); §1.6 CTS Ø40 exhaust pass-through at (515, 778) ([MCORE-151](https://plane.raybello.com/voltpak/browse/MCORE-151/)); roll-up 154.1–162.0 kg, margin 8.0 kg ([MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

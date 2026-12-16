@@ -1,0 +1,301 @@
+{
+ "layout": {
+  "title": "E: CTS-SPN to the front strip, seat (553, 165) heading -22 (coater turned -90, same approach in its own frame); ARM-RCK plate C (slot 3 + accessory block) and the parked PRS-T3D moved +120 x, +470 y into the vacated CTS zone",
+  "stations": {
+   "CTS-SPN": [
+    553,
+    165,
+    -22,
+    68
+   ]
+  },
+  "part_moves": {
+   "ARM-RCK": {
+    "patterns": [
+     "RCK-S01 base plate C*",
+     "RCK-C08 shim-ring pads C*",
+     "* s3*",
+     "RCK-C04 accessory column*",
+     "RCK-M04 accessory block",
+     "RCK-C09 purge cup*",
+     "RCK-C10 nozzle brush*",
+     "RCK-C11 scribe tip target*"
+    ],
+    "move": [
+     120,
+     470,
+     0,
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "moves": {
+   "PRS-T3D": [
+    120,
+    470,
+    0,
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "rack": {
+   "3": [
+    [
+     480,
+     670
+    ],
+    120.0,
+    -120.0
+   ]
+  },
+  "check": [
+   [
+    "CTS-SPN"
+   ]
+  ],
+  "tools": []
+ },
+ "handoffs": {
+  "place CTS-SPN": {
+   "ok": false,
+   "jm": 20.6,
+   "classes": {
+    "self": {
+     "d": 6.93,
+     "rule": 5.0,
+     "margin": 1.93,
+     "pair": "link4 / SELF : tool-fork",
+     "status": "ok",
+     "bound": true
+    },
+    "other": {
+     "d": 21.99,
+     "rule": 20.0,
+     "margin": 1.99,
+     "pair": "fork-tines / PRS-T2P : PRS-T2P envelope",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 7.4,
+     "rule": 10.0,
+     "margin": -2.6,
+     "pair": "fork-neck / CTS-SPN|CTS-SPN.lid : M07 lid",
+     "status": "amber",
+     "bound": false
+    },
+    "structure": {
+     "d": 24.42,
+     "rule": 10.0,
+     "margin": 14.42,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 75.36,
+     "rule": 30.0,
+     "margin": 45.36,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 152.08,
+     "rule": 10.0,
+     "margin": 142.08,
+     "pair": "link4 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "own",
+     "fork-neck",
+     "CTS-SPN",
+     7.4,
+     10.0,
+     "M07 lid"
+    ]
+   ],
+   "worst": -2.6,
+   "approach_q": [
+    103.8,
+    -135.1,
+    -57.7,
+    47.9,
+    -52.2,
+    -131.9
+   ],
+   "n": 1
+  },
+  "pick CTS-SPN": {
+   "ok": false,
+   "jm": 20.6,
+   "classes": {
+    "self": {
+     "d": 6.93,
+     "rule": 5.0,
+     "margin": 1.93,
+     "pair": "link4 / SELF : tool-fork",
+     "status": "ok",
+     "bound": true
+    },
+    "other": {
+     "d": 21.99,
+     "rule": 20.0,
+     "margin": 1.99,
+     "pair": "fork-tines / PRS-T2P : PRS-T2P envelope",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 24.42,
+     "rule": 10.0,
+     "margin": 14.42,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 7.4,
+     "rule": 10.0,
+     "margin": -2.6,
+     "pair": "fork-neck / CTS-SPN|CTS-SPN.lid : M07 lid",
+     "status": "amber",
+     "bound": false
+    },
+    "walls": {
+     "d": 75.36,
+     "rule": 30.0,
+     "margin": 45.36,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 152.08,
+     "rule": 10.0,
+     "margin": 142.08,
+     "pair": "link4 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "own",
+     "fork-neck",
+     "CTS-SPN",
+     7.4,
+     10.0,
+     "M07 lid"
+    ]
+   ],
+   "worst": -2.6,
+   "approach_q": [
+    105.6,
+    -135.1,
+    -58.6,
+    46.9,
+    -53.2,
+    -129.5
+   ],
+   "n": 1
+  }
+ },
+ "fit": {
+  "CTS-SPN": {
+   "wall": 53.0,
+   "units": {
+    "PRS-MFR": [
+     134.2,
+     "tray"
+    ],
+    "PRS-CXY": [
+     203.3,
+     "base_plate"
+    ],
+    "PRS-FST": [
+     267.4,
+     "FST-BAS_base-frame"
+    ],
+    "PRS-CHK": [
+     284.1,
+     "CHK-LOC-3"
+    ],
+    "PRS-OPT": [
+     304.1,
+     "OPT-BSI"
+    ],
+    "PRS-DCK": [
+     214.0,
+     "DCK-BAR"
+    ],
+    "PRS-T2P": [
+     60.0,
+     "PRS-T2P envelope"
+    ],
+    "PRS-T3D": [
+     242.0,
+     "PRS-T3D envelope"
+    ],
+    "PRS-T4N": [
+     88.0,
+     "PRS-T4N envelope"
+    ],
+    "ARM-INT": [
+     7.0,
+     "ARM-INT-P02 riser bottom plate"
+    ],
+    "ARM-RCK": [
+     9.4,
+     "RCK-S01 base plate E (s5)"
+    ],
+    "WIO-CAS": [
+     154.0,
+     "WIO-CAS-M06 WIO base plate"
+    ],
+    "WIO-PAL": [
+     161.0,
+     "WIO-PAL-M05 sub-plate"
+    ],
+    "WET-EXH": [
+     283.1,
+     "wall_arm_side"
+    ],
+    "WET-BNC": [
+     300.1,
+     "W21 base plate (HDPE)"
+    ],
+    "CUR-HOT": [
+     247.3,
+     "M01 base plate"
+    ],
+    "FDR-TAP": [
+     10.0,
+     "FDR-TAP envelope"
+    ],
+    "FDR-TRY": [
+     10.0,
+     "FDR-TRY envelope"
+    ],
+    "FDR-UPC": [
+     200.0,
+     "FDR-UPC envelope"
+    ]
+   },
+   "min_unit": [
+    7.0,
+    "ARM-INT",
+    "ARM-INT-P02 riser bottom plate"
+   ]
+  }
+ }
+}

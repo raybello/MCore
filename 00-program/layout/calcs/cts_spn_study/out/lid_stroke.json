@@ -1,0 +1,44 @@
+[
+ {
+  "stroke": 55,
+  "own_min": 7.4,
+  "own_pair": "fork-neck / CTS-SPN|CTS-SPN.lid : M07 lid",
+  "ok": false,
+  "s": "FAIL self 6.7/5, own 7.4/10, other 25.0/20, structure 24.4/10, walls 50.4/30, deck 152.8/10, jm 27.7"
+ },
+ {
+  "stroke": 58,
+  "own_min": 10.4,
+  "own_pair": "fork-neck / CTS-SPN|CTS-SPN.lid : M07 lid",
+  "ok": true,
+  "s": "PASS self 6.7/5, own 10.4/10, other 25.0/20, structure 24.4/10, walls 50.4/30, deck 152.8/10, jm 27.7"
+ },
+ {
+  "stroke": 60,
+  "own_min": 4.92,
+  "own_pair": "fork-tines / CTS-SPN : C01 BLDC motor 42BLR83-24-01 (COTS, simp",
+  "ok": true,
+  "s": "PASS self 6.7/5, own 4.9/3, other 25.0/20, structure 24.4/10, walls 50.4/30, deck 152.8/10, jm 27.7"
+ },
+ {
+  "stroke": 62,
+  "own_min": 4.92,
+  "own_pair": "fork-tines / CTS-SPN : C01 BLDC motor 42BLR83-24-01 (COTS, simp",
+  "ok": true,
+  "s": "PASS self 6.7/5, own 4.9/3, other 25.0/20, structure 24.4/10, walls 50.4/30, deck 152.8/10, jm 27.7"
+ },
+ {
+  "stroke": 65,
+  "own_min": 4.92,
+  "own_pair": "fork-tines / CTS-SPN : C01 BLDC motor 42BLR83-24-01 (COTS, simp",
+  "ok": true,
+  "s": "PASS self 6.7/5, own 4.9/3, other 25.0/20, structure 24.4/10, walls 50.4/30, deck 152.8/10, jm 27.7"
+ },
+ {
+  "stroke": 70,
+  "own_min": 4.92,
+  "own_pair": "fork-tines / CTS-SPN : C01 BLDC motor 42BLR83-24-01 (COTS, simp",
+  "ok": true,
+  "s": "PASS self 6.7/5, own 4.9/3, other 25.0/20, structure 24.4/10, walls 50.4/30, deck 152.8/10, jm 27.7"
+ }
+]

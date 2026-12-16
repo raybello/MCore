@@ -1,0 +1,110 @@
+990 cases, 568 with IK
+cases where only stations block (arm self, structure, walls, joint margin all pass): 205
+   26  ARM-RCK:s5, PRS-CXY, PRS-MFR
+   20  CUR-HOT, PRS-T4N, WET-BNC, WET-EXH
+   11  CUR-HOT, WET-BNC, WET-EXH
+    7  ARM-RCK:s5, PRS-CXY, PRS-FST, PRS-MFR
+    6  ARM-RCK, CUR-HOT, PRS-T2P, PRS-T4N, WET-BNC, WET-EXH
+    6  PRS-MFR, WET-BNC, WET-EXH
+    6  ARM-RCK:s5, FDR-UPC, PRS-CHK, PRS-CXY, PRS-DCK, PRS-FST, PRS-MFR, PRS-OPT, PRS-T1S
+    5  ARM-RCK, CUR-HOT, WET-BNC, WET-EXH
+    5  ARM-RCK, CUR-HOT, PRS-T4N, WET-BNC, WET-EXH
+    5  ARM-RCK:s5, PRS-CXY, PRS-DCK, PRS-FST, PRS-MFR
+    4  WET-BNC, WET-EXH
+    4  ARM-RCK, CUR-HOT, PRS-T2P, PRS-T4N, WET-EXH
+    4  ARM-RCK:s5, FDR-TAP, PRS-DCK, PRS-T1S
+    4  ARM-RCK:s5, PRS-CHK, PRS-CXY, PRS-DCK, PRS-FST, PRS-MFR, PRS-T1S
+    4  PRS-CXY, PRS-MFR
+    4  ARM-RCK, CUR-HOT, PRS-T2P, PRS-T3D, WET-BNC, WET-EXH, WIO-PAL
+    3  ARM-RCK, CUR-HOT, WET-EXH, WIO-CAS
+    3  ARM-RCK, CUR-HOT, WET-BNC, WET-EXH, WIO-CAS
+    3  ARM-RCK, CUR-HOT, WET-EXH, WIO-CAS, WIO-PAL
+    3  PRS-DCK, PRS-FST, PRS-MFR, WET-BNC, WET-EXH
+    3  PRS-CXY, PRS-DCK, PRS-FST, PRS-MFR
+    3  ARM-RCK, CUR-HOT, PRS-T2P, WET-EXH, WIO-CAS, WIO-PAL
+    3  ARM-RCK, CUR-HOT, PRS-T4N, WET-BNC, WET-EXH, WIO-CAS
+    3  ARM-RCK:s5, FDR-TAP, PRS-CHK, PRS-CXY, PRS-DCK, PRS-FST, PRS-MFR, PRS-T1S
+    2  ARM-RCK, CUR-HOT, PRS-T2P, PRS-T4N, WET-BNC, WET-EXH, WIO-CAS, WIO-PAL
+    2  ARM-RCK, CUR-HOT, PRS-T4N, WET-BNC, WET-EXH, WIO-CAS, WIO-PAL
+    2  CUR-HOT, PRS-MFR, PRS-T4N, WET-BNC, WET-EXH
+    2  ARM-RCK, CUR-HOT, PRS-T2P, PRS-T3D, WET-EXH, WIO-PAL
+    2  PRS-CHK, PRS-CXY, PRS-DCK, PRS-FST, PRS-MFR, PRS-OPT, PRS-T1S
+    2  ARM-RCK:s5, FDR-TAP, FDR-UPC, PRS-CHK, PRS-CXY, PRS-DCK, PRS-FST, PRS-T1S
+    2  ARM-RCK:s5, PRS-CHK, PRS-CXY, PRS-DCK, PRS-FST, PRS-MFR, PRS-OPT, PRS-T1S
+    2  ARM-RCK:s5, FDR-UPC, PRS-CHK, PRS-CXY, PRS-DCK, PRS-FST, PRS-MFR, PRS-T1S
+    2  ARM-RCK, CUR-HOT, PRS-T2P, WET-BNC, WET-EXH
+    2  ARM-RCK, FDR-TAP, PRS-T3D
+    2  ARM-RCK, CUR-HOT, PRS-T2P, PRS-T3D, WET-EXH
+    2  ARM-RCK, ARM-RCK:s5, PRS-T3D
+    2  ARM-RCK, CUR-HOT, PRS-T2P, PRS-T3D
+    2  ARM-RCK:s5, FDR-TAP, PRS-DCK
+    2  ARM-RCK:s5, FDR-TAP, FDR-UPC, PRS-DCK, PRS-T1S
+    2  ARM-RCK:s5, FDR-UPC, PRS-CXY, PRS-DCK, PRS-FST, PRS-MFR
+
+per case (only stations block, <= 2 units):
+  seat (180, 680) bearing 137.0 heading 182.0 (dh 45): ['WET-BNC', 'WET-EXH'] jm 30.3 self 1.19
+  seat (530, 130) bearing -79.5 heading -124.5 (dh -45): ['ARM-RCK:s5', 'PRS-T3D'] jm 10.9 self 0.6
+  seat (530, 130) bearing -79.5 heading -19.5 (dh 60): ['ARM-RCK', 'PRS-T3D'] jm 24.7 self 6.57
+  seat (780, 530) bearing 23.4 heading -6.6 (dh -30): ['PRS-CXY', 'PRS-MFR'] jm 19.3 self 0.61
+  seat (880, 530) bearing 18.0 heading 78.0 (dh 60): ['PRS-CXY', 'PRS-MFR'] jm 30.2 self 6.54
+  seat (130, 630) bearing 146.7 heading 191.7 (dh 45): ['WET-BNC', 'WET-EXH'] jm 31.7 self 1.1
+  seat (880, 430) bearing 4.3 heading 49.3 (dh 45): ['PRS-MFR'] jm 10.4 self 1.3
+  seat (130, 680) bearing 141.3 heading 171.3 (dh 30): ['WET-BNC', 'WET-EXH'] jm 15.2 self 0.6
+  seat (180, 630) bearing 142.5 heading 187.5 (dh 45): ['WET-BNC', 'WET-EXH'] jm 24.9 self 6.54
+  seat (780, 480) bearing 14.9 heading -15.1 (dh -30): ['PRS-CXY', 'PRS-MFR'] jm 16.4 self 0.6
+  seat (830, 580) bearing 27.2 heading -2.8 (dh -30): ['PRS-CXY', 'PRS-MFR'] jm 30.3 self 1.84
+
+== hypotheses (station blockers removed; self, structure, walls, joint margin must pass)
+A  swap CUR-HOT out of its zone (CTS seats x<=260, y 300-560): 0 of 61 cases with IK
+B  WET-EXH sub-enclosure corner open (WET-EXH ignored), CTS zone: 0 of 78 cases with IK
+B' WET-EXH and WET-BNC both ignored, CTS zone: 0 of 78 cases with IK
+C  CTS zone, slot-5 cradle moved: 0 of 78 cases with IK
+C' CTS zone, cradle moved + PRS ignored: 2 of 78 cases with IK
+     seat (380, 730) heading 151.9 (dh 45) jm 19.8 self(min incl. contact-only pairs) 6.62
+     seat (380, 730) heading 166.9 (dh 60) jm 30.0 self(min incl. contact-only pairs) 2.27
+D  FDR zone, FDR + cradle moved: 0 of 49 cases with IK
+E  front strip x 330-620, y <= 250, slot-3 tool (PRS-T3D) moved: 0 of 55 cases with IK
+E' front strip, T3D + slot-5 cradle moved: 1 of 55 cases with IK
+     seat (530, 130) heading -124.5 (dh -45) jm 10.9 self(min incl. contact-only pairs) 0.6
+
+== near misses per hypothesis (fewest residual blockers; worst residual pair)
+A  swap CUR-HOT out of its zone (CTS seats x<=260, y 300-560)
+     (130, 480) h 212.1: ['WET-BNC', 'WET-EXH']; worst fork-neck / WET-EXH wall_arm_side -1.42 vs 20.0; jm 21.9
+     (130, 530) h 129.6: ['WET-BNC', 'WET-EXH']; worst fork-tines / WET-EXH wall_front -1.42 vs 20.0; jm 18.3
+     (130, 530) h 204.6: ['WET-BNC', 'WET-EXH']; worst fork-tines / WET-EXH wall_arm_side -1.42 vs 20.0; jm 24.2
+     (130, 430) h 220.1: ['PRS-T4N', 'WET-BNC', 'WET-EXH']; worst fork-neck / WET-EXH guide_front -1.42 vs 20.0; jm 20.7
+B  WET-EXH sub-enclosure corner open (WET-EXH ignored), CTS zone
+     (580, 730) h 28.1: ['PRS-MFR', 'WET-BNC']; worst link4 / WET-BNC C03W pneumatic lock pin Ã10 -0.84 vs 20.0; jm 14.9
+     (480, 730) h 45.0: ['CUR-HOT', 'WET-BNC']; worst link4 / CUR-HOT M02 hotplate -0.87 vs 20.0; jm 15.0
+     (530, 730) h 36.4: ['CUR-HOT', 'WET-BNC']; worst link4 / CUR-HOT S01 outer wall -0.87 vs 20.0; jm 15.0
+     (380, 680) h 154.7: ['PRS-DCK', 'PRS-MFR', 'STRUCT:ARM-INT-P04']; worst tool-fork / PRS-MFR angle_-1_-1 -0.3 vs 20.0; jm 14.2
+B' WET-EXH and WET-BNC both ignored, CTS zone
+     (580, 730) h 28.1: ['PRS-MFR']; worst fork-tines / PRS-MFR angle_-1_1 10.59 vs 20.0; jm 14.9
+     (480, 730) h 45.0: ['CUR-HOT']; worst link4 / CUR-HOT M02 hotplate -0.87 vs 20.0; jm 15.0
+     (530, 730) h 36.4: ['CUR-HOT']; worst link4 / CUR-HOT S01 outer wall -0.87 vs 20.0; jm 15.0
+     (330, 680) h 73.2: ['CUR-HOT', 'PRS-T4N']; worst fork-tines / CUR-HOT S01 outer wall -0.87 vs 20.0; jm 15.1
+C  CTS zone, slot-5 cradle moved
+     (480, 680) h 135.0: ['PRS-MFR', 'STRUCT:sensor_T1_PRS_left']; worst fork-tines / PRS-MFR angle_-1_-1 -0.3 vs 20.0; jm 13.1
+     (530, 680) h 124.9: ['PRS-MFR', 'STRUCT:sensor_T1_PRS_left']; worst fork-tines / sensor_T1_PRS_left sensor_T1_PRS_left 4.87 vs 30.0; jm 13.3
+     (430, 680) h 145.1: ['PRS-DCK', 'PRS-MFR', 'STRUCT:sensor_T1_PRS_left']; worst tool-fork / PRS-MFR angle_-1_-1 -0.3 vs 20.0; jm 13.3
+     (480, 730) h 135.0: ['PRS-DCK', 'PRS-MFR', 'STRUCT:sensor_T1_PRS_left']; worst fork-tines / PRS-MFR column_-1 -0.3 vs 20.0; jm 17.7
+C' CTS zone, cradle moved + PRS ignored
+     (380, 730) h 151.9: []; worst -; jm 19.8
+     (380, 730) h 166.9: []; worst -; jm 30.0
+     (430, 680) h 145.1: ['STRUCT:sensor_T1_PRS_left']; worst fork-tines / sensor_T1_PRS_left sensor_T1_PRS_left 28.17 vs 30.0; jm 13.3
+     (430, 730) h 143.6: ['STRUCT:sensor_T1_PRS_left']; worst tool-fork / sensor_T1_PRS_left sensor_T1_PRS_left 27.8 vs 30.0; jm 18.2
+D  FDR zone, FDR + cradle moved
+     (680, 130) h -83.5: ['PRS-DCK']; worst link3 / PRS-DCK DCK-BAR -0.3 vs 20.0; jm 21.0
+     (730, 130) h -77.2: ['PRS-DCK']; worst link3 / PRS-DCK DCK-BAR -0.3 vs 20.0; jm 27.4
+     (830, 130) h -67.6: ['PRS-DCK', 'PRS-T1S']; worst link3 / PRS-DCK DCK-BAR 4.77 vs 20.0; jm 30.0
+     (780, 130) h -72.0: ['PRS-DCK', 'PRS-T1S']; worst link3 / PRS-DCK DCK-BAR 4.59 vs 20.0; jm 30.1
+E  front strip x 330-620, y <= 250, slot-3 tool (PRS-T3D) moved
+     (530, 130) h -19.5: ['ARM-RCK']; worst fork-tines / ARM-RCK RCK-M04 accessory block 19.9 vs 20.0; jm 24.7
+     (530, 130) h -124.5: ['ARM-RCK:s5']; worst link4 / ARM-RCK RCK-M02 yoke s5 -0.64 vs 20.0; jm 10.9
+     (480, 130) h -30.0: ['ARM-RCK', 'CUR-HOT']; worst link4 / CUR-HOT C05 rotary actuator 90 deg,  6.72 vs 20.0; jm 30.0
+     (430, 130) h -145.5: ['ARM-RCK', 'ARM-RCK:s5']; worst fork-tines / ARM-RCK RCK-M04 accessory block 3.47 vs 20.0; jm 10.9
+E' front strip, T3D + slot-5 cradle moved
+     (530, 130) h -124.5: []; worst -; jm 10.9
+     (530, 130) h -19.5: ['ARM-RCK']; worst fork-tines / ARM-RCK RCK-M04 accessory block 19.9 vs 20.0; jm 24.7
+     (480, 130) h -135.0: ['ARM-RCK']; worst fork-tines / ARM-RCK RCK-M04 accessory block 18.2 vs 20.0; jm 10.4
+     (430, 130) h -145.5: ['ARM-RCK']; worst fork-tines / ARM-RCK RCK-M04 accessory block 3.47 vs 20.0; jm 10.9

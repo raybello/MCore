@@ -1,0 +1,23 @@
+[
+ {
+  "station": "CTS-SPN",
+  "kind": "place",
+  "body": "fork-neck",
+  "unit": "CTS-SPN",
+  "part": "M07 lid",
+  "q": [
+   127.01,
+   -123.9,
+   -34.55,
+   2.37,
+   -59.98,
+   -91.99
+  ],
+  "d_twin": 10.4,
+  "method_note": "neck: exact spheres (ARM-INT allocation points and radii)",
+  "d_exact": 11.5,
+  "method": "BRepExtrema: STEP part vs the twin body as a solid",
+  "ms": 48,
+  "s": 8.1
+ }
+]

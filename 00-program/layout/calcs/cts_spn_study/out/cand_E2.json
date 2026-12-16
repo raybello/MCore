@@ -1,0 +1,301 @@
+{
+ "layout": {
+  "title": "E: CTS-SPN to the front strip, seat (528, 165) heading -22 (coater turned -90, same approach in its own frame); ARM-RCK plate C (slot 3 + accessory block) and the parked PRS-T3D moved +120 x, +470 y into the vacated CTS zone",
+  "stations": {
+   "CTS-SPN": [
+    528,
+    165,
+    -22,
+    68
+   ]
+  },
+  "part_moves": {
+   "ARM-RCK": {
+    "patterns": [
+     "RCK-S01 base plate C*",
+     "RCK-C08 shim-ring pads C*",
+     "* s3*",
+     "RCK-C04 accessory column*",
+     "RCK-M04 accessory block",
+     "RCK-C09 purge cup*",
+     "RCK-C10 nozzle brush*",
+     "RCK-C11 scribe tip target*"
+    ],
+    "move": [
+     120,
+     470,
+     0,
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "moves": {
+   "PRS-T3D": [
+    120,
+    470,
+    0,
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "rack": {
+   "3": [
+    [
+     480,
+     670
+    ],
+    120.0,
+    -120.0
+   ]
+  },
+  "check": [
+   [
+    "CTS-SPN"
+   ]
+  ],
+  "tools": []
+ },
+ "handoffs": {
+  "place CTS-SPN": {
+   "ok": false,
+   "jm": 27.9,
+   "classes": {
+    "self": {
+     "d": 7.09,
+     "rule": 5.0,
+     "margin": 2.09,
+     "pair": "link4 / SELF : tool-fork",
+     "status": "ok",
+     "bound": true
+    },
+    "other": {
+     "d": 21.41,
+     "rule": 20.0,
+     "margin": 1.41,
+     "pair": "link4 / CUR-HOT : C05 rotary actuator 90 deg, size 15 (COT",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 7.4,
+     "rule": 10.0,
+     "margin": -2.6,
+     "pair": "fork-neck / CTS-SPN|CTS-SPN.lid : M07 lid",
+     "status": "amber",
+     "bound": false
+    },
+    "structure": {
+     "d": 24.42,
+     "rule": 10.0,
+     "margin": 14.42,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 61.26,
+     "rule": 30.0,
+     "margin": 31.26,
+     "pair": "link4 / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 146.42,
+     "rule": 10.0,
+     "margin": 136.42,
+     "pair": "link4 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "own",
+     "fork-neck",
+     "CTS-SPN",
+     7.4,
+     10.0,
+     "M07 lid"
+    ]
+   ],
+   "worst": -2.6,
+   "approach_q": [
+    102.7,
+    -138.0,
+    -64.8,
+    53.4,
+    -51.5,
+    -133.4
+   ],
+   "n": 1
+  },
+  "pick CTS-SPN": {
+   "ok": false,
+   "jm": 27.9,
+   "classes": {
+    "self": {
+     "d": 7.1,
+     "rule": 5.0,
+     "margin": 2.1,
+     "pair": "link4 / SELF : tool-fork",
+     "status": "ok",
+     "bound": true
+    },
+    "other": {
+     "d": 21.4,
+     "rule": 20.0,
+     "margin": 1.4,
+     "pair": "link4 / CUR-HOT : C05 rotary actuator 90 deg, size 15 (COT",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 24.42,
+     "rule": 10.0,
+     "margin": 14.42,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 7.4,
+     "rule": 10.0,
+     "margin": -2.6,
+     "pair": "fork-neck / CTS-SPN|CTS-SPN.lid : M07 lid",
+     "status": "amber",
+     "bound": false
+    },
+    "walls": {
+     "d": 61.25,
+     "rule": 30.0,
+     "margin": 31.25,
+     "pair": "link4 / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 146.42,
+     "rule": 10.0,
+     "margin": 136.42,
+     "pair": "link4 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "own",
+     "fork-neck",
+     "CTS-SPN",
+     7.4,
+     10.0,
+     "M07 lid"
+    ]
+   ],
+   "worst": -2.6,
+   "approach_q": [
+    104.3,
+    -138.1,
+    -65.8,
+    52.6,
+    -52.4,
+    -131.3
+   ],
+   "n": 1
+  }
+ },
+ "fit": {
+  "CTS-SPN": {
+   "wall": 53.0,
+   "units": {
+    "PRS-MFR": [
+     136.1,
+     "tray"
+    ],
+    "PRS-CXY": [
+     216.7,
+     "base_plate"
+    ],
+    "PRS-FST": [
+     280.0,
+     "FST-BAS_base-frame"
+    ],
+    "PRS-CHK": [
+     295.9,
+     "CHK-LOC-3"
+    ],
+    "PRS-OPT": [
+     315.8,
+     "OPT-BSI"
+    ],
+    "PRS-DCK": [
+     219.0,
+     "DCK-BAR"
+    ],
+    "PRS-T2P": [
+     35.0,
+     "PRS-T2P envelope"
+    ],
+    "PRS-T3D": [
+     242.0,
+     "PRS-T3D envelope"
+    ],
+    "PRS-T4N": [
+     70.8,
+     "PRS-T4N envelope"
+    ],
+    "ARM-INT": [
+     7.0,
+     "ARM-INT-P02 riser bottom plate"
+    ],
+    "ARM-RCK": [
+     33.4,
+     "RCK-S01 base plate E (s5)"
+    ],
+    "WIO-CAS": [
+     129.0,
+     "WIO-CAS-M06 WIO base plate"
+    ],
+    "WIO-PAL": [
+     136.0,
+     "WIO-PAL-M05 sub-plate"
+    ],
+    "WET-EXH": [
+     266.9,
+     "wall_arm_side"
+    ],
+    "WET-BNC": [
+     283.8,
+     "W21 base plate (HDPE)"
+    ],
+    "CUR-HOT": [
+     222.4,
+     "M01 base plate"
+    ],
+    "FDR-TAP": [
+     35.0,
+     "FDR-TAP envelope"
+    ],
+    "FDR-TRY": [
+     35.0,
+     "FDR-TRY envelope"
+    ],
+    "FDR-UPC": [
+     225.0,
+     "FDR-UPC envelope"
+    ]
+   },
+   "min_unit": [
+    7.0,
+    "ARM-INT",
+    "ARM-INT-P02 riser bottom plate"
+   ]
+  }
+ }
+}

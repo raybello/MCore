@@ -1,0 +1,143 @@
+{
+ "cases": [
+  {
+   "dp_avail_pa": 20.0,
+   "orifice": "as today",
+   "wet_exh": "nominal 148 m3/h",
+   "q_m3h": 12.1,
+   "gap_inflow_m_s": 3.62,
+   "capture_margin": 9.1,
+   "lel_3x_pct": 14.0,
+   "lel_margin": 1.78
+  },
+  {
+   "dp_avail_pa": 20.0,
+   "orifice": "as today",
+   "wet_exh": "at trip 100 m3/h",
+   "q_m3h": 8.2,
+   "gap_inflow_m_s": 2.45,
+   "capture_margin": 6.1,
+   "lel_3x_pct": 20.8,
+   "lel_margin": 1.2
+  },
+  {
+   "dp_avail_pa": 20.0,
+   "orifice": "re-trimmed",
+   "wet_exh": "nominal 148 m3/h",
+   "q_m3h": 15.0,
+   "gap_inflow_m_s": 4.5,
+   "capture_margin": 11.2,
+   "lel_3x_pct": 11.3,
+   "lel_margin": 2.21
+  },
+  {
+   "dp_avail_pa": 20.0,
+   "orifice": "re-trimmed",
+   "wet_exh": "at trip 100 m3/h",
+   "q_m3h": 10.1,
+   "gap_inflow_m_s": 3.04,
+   "capture_margin": 7.6,
+   "lel_3x_pct": 16.7,
+   "lel_margin": 1.49
+  },
+  {
+   "dp_avail_pa": 30.0,
+   "orifice": "as today",
+   "wet_exh": "nominal 148 m3/h",
+   "q_m3h": 12.9,
+   "gap_inflow_m_s": 3.86,
+   "capture_margin": 9.6,
+   "lel_3x_pct": 13.2,
+   "lel_margin": 1.9
+  },
+  {
+   "dp_avail_pa": 30.0,
+   "orifice": "as today",
+   "wet_exh": "at trip 100 m3/h",
+   "q_m3h": 8.7,
+   "gap_inflow_m_s": 2.61,
+   "capture_margin": 6.5,
+   "lel_3x_pct": 19.5,
+   "lel_margin": 1.28
+  },
+  {
+   "dp_avail_pa": 30.0,
+   "orifice": "re-trimmed",
+   "wet_exh": "nominal 148 m3/h",
+   "q_m3h": 15.0,
+   "gap_inflow_m_s": 4.5,
+   "capture_margin": 11.2,
+   "lel_3x_pct": 11.3,
+   "lel_margin": 2.21
+  },
+  {
+   "dp_avail_pa": 30.0,
+   "orifice": "re-trimmed",
+   "wet_exh": "at trip 100 m3/h",
+   "q_m3h": 10.1,
+   "gap_inflow_m_s": 3.04,
+   "capture_margin": 7.6,
+   "lel_3x_pct": 16.7,
+   "lel_margin": 1.49
+  },
+  {
+   "dp_avail_pa": 58.9,
+   "orifice": "as today",
+   "wet_exh": "nominal 148 m3/h",
+   "q_m3h": 13.8,
+   "gap_inflow_m_s": 4.14,
+   "capture_margin": 10.3,
+   "lel_3x_pct": 12.3,
+   "lel_margin": 2.03
+  },
+  {
+   "dp_avail_pa": 58.9,
+   "orifice": "as today",
+   "wet_exh": "at trip 100 m3/h",
+   "q_m3h": 9.3,
+   "gap_inflow_m_s": 2.79,
+   "capture_margin": 7.0,
+   "lel_3x_pct": 18.2,
+   "lel_margin": 1.37
+  },
+  {
+   "dp_avail_pa": 58.9,
+   "orifice": "re-trimmed",
+   "wet_exh": "nominal 148 m3/h",
+   "q_m3h": 15.0,
+   "gap_inflow_m_s": 4.5,
+   "capture_margin": 11.2,
+   "lel_3x_pct": 11.3,
+   "lel_margin": 2.21
+  },
+  {
+   "dp_avail_pa": 58.9,
+   "orifice": "re-trimmed",
+   "wet_exh": "at trip 100 m3/h",
+   "q_m3h": 10.1,
+   "gap_inflow_m_s": 3.04,
+   "capture_margin": 7.6,
+   "lel_3x_pct": 16.7,
+   "lel_margin": 1.49
+  }
+ ],
+ "worst": {
+  "dp_avail_pa": 20.0,
+  "orifice": "as today",
+  "wet_exh": "at trip 100 m3/h",
+  "q_m3h": 8.2,
+  "gap_inflow_m_s": 2.45,
+  "capture_margin": 6.1,
+  "lel_3x_pct": 20.8,
+  "lel_margin": 1.2
+ },
+ "door_open": {
+  "door_r_area_m2": 0.341,
+  "door_outflow_m_s": [
+   0.026,
+   0.079
+  ],
+  "vs_gap_inflow_lid_closed": 57.0,
+  "vs_open_bowl_inflow": 3.2
+ }
+}

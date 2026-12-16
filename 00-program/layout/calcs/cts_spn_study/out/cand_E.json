@@ -1,0 +1,1779 @@
+{
+ "layout": {
+  "title": "E (recommended): CTS-SPN to the front strip, seat (528, 140) heading -22 (coater turned -90 on the deck grid, the same approach in its own frame); ARM-RCK plate C (slot 3 + accessory block, with the parked PRS-T3D) moved +125 x, +475 y on the deck grid into the vacated CTS zone (slot 3 at (485, 675))",
+  "stations": {
+   "CTS-SPN": [
+    528,
+    140,
+    -22,
+    68
+   ]
+  },
+  "part_moves": {
+   "ARM-RCK": {
+    "patterns": [
+     "RCK-S01 base plate C*",
+     "RCK-C08 shim-ring pads C*",
+     "* s3*",
+     "RCK-C04 accessory column*",
+     "RCK-M04 accessory block",
+     "RCK-C09 purge cup*",
+     "RCK-C10 nozzle brush*",
+     "RCK-C11 scribe tip target*"
+    ],
+    "move": [
+     125,
+     475,
+     0,
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "moves": {
+   "PRS-T3D": [
+    125,
+    475,
+    0,
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "rack": {
+   "3": [
+    [
+     485,
+     675
+    ],
+    120.0,
+    -120.0
+   ]
+  },
+  "tools": [
+   "RCK:1",
+   "RCK:2",
+   "RCK:3",
+   "RCK:4",
+   "RCK:5",
+   "PRS-DCK"
+  ]
+ },
+ "handoffs": {
+  "place CTS-SPN": {
+   "ok": false,
+   "jm": 27.7,
+   "classes": {
+    "self": {
+     "d": 6.66,
+     "rule": 5.0,
+     "margin": 1.66,
+     "pair": "link4 / SELF : tool-fork",
+     "status": "ok",
+     "bound": true
+    },
+    "own": {
+     "d": 7.4,
+     "rule": 10.0,
+     "margin": -2.6,
+     "pair": "fork-neck / CTS-SPN|CTS-SPN.lid : M07 lid",
+     "status": "amber",
+     "bound": false
+    },
+    "other": {
+     "d": 25.03,
+     "rule": 20.0,
+     "margin": 5.03,
+     "pair": "fork-tines / PRS-T2P : PRS-T2P envelope",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 48.41,
+     "rule": 30.0,
+     "margin": 18.41,
+     "pair": "fork-tines / FRM-ENC|part:door_R_frame_hinge : door_R_frame_hinge",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 50.37,
+     "rule": 30.0,
+     "margin": 20.37,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 152.75,
+     "rule": 10.0,
+     "margin": 142.75,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "own",
+     "fork-neck",
+     "CTS-SPN",
+     7.4,
+     10.0,
+     "M07 lid"
+    ]
+   ],
+   "worst": -2.6,
+   "approach_q": [
+    107.4,
+    -137.2,
+    -64.9,
+    49.1,
+    -54.2,
+    -126.9
+   ],
+   "n": 1
+  },
+  "pick CTS-SPN": {
+   "ok": false,
+   "jm": 27.7,
+   "classes": {
+    "self": {
+     "d": 6.67,
+     "rule": 5.0,
+     "margin": 1.67,
+     "pair": "link4 / SELF : tool-fork",
+     "status": "ok",
+     "bound": true
+    },
+    "other": {
+     "d": 25.03,
+     "rule": 20.0,
+     "margin": 5.03,
+     "pair": "fork-tines / PRS-T2P : PRS-T2P envelope",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 7.4,
+     "rule": 10.0,
+     "margin": -2.6,
+     "pair": "fork-neck / CTS-SPN|CTS-SPN.lid : M07 lid",
+     "status": "amber",
+     "bound": false
+    },
+    "structure": {
+     "d": 48.4,
+     "rule": 30.0,
+     "margin": 18.4,
+     "pair": "fork-tines / FRM-ENC|part:door_R_frame_hinge : door_R_frame_hinge",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 50.36,
+     "rule": 30.0,
+     "margin": 20.36,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 152.75,
+     "rule": 10.0,
+     "margin": 142.75,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "own",
+     "fork-neck",
+     "CTS-SPN",
+     7.4,
+     10.0,
+     "M07 lid"
+    ]
+   ],
+   "worst": -2.6,
+   "approach_q": [
+    108.9,
+    -137.4,
+    -66.0,
+    48.2,
+    -54.9,
+    -124.8
+   ],
+   "n": 1
+  },
+  "place CUR-HOT": {
+   "ok": true,
+   "jm": 15.9,
+   "classes": {
+    "self": {
+     "d": 1.58,
+     "rule": 0.0,
+     "margin": 1.58,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 5.94,
+     "rule": 3.0,
+     "margin": 2.94,
+     "pair": "fork-neck / CUR-HOT : S01 outer wall",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 32.56,
+     "rule": 20.0,
+     "margin": 12.56,
+     "pair": "fork-neck / PRS-T2P : PRS-T2P envelope",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 35.05,
+     "rule": 10.0,
+     "margin": 25.05,
+     "pair": "link2 / ARM-INT|part:ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+     "status": "ok",
+     "bound": true
+    },
+    "walls": {
+     "d": 52.72,
+     "rule": 30.0,
+     "margin": 22.72,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 157.34,
+     "rule": 10.0,
+     "margin": 147.34,
+     "pair": "link4 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.58,
+   "approach_q": [
+    122.8,
+    -120.6,
+    -48.0,
+    45.3,
+    55.5,
+    122.7
+   ],
+   "n": 1
+  },
+  "pick CUR-HOT": {
+   "ok": true,
+   "jm": 15.9,
+   "classes": {
+    "self": {
+     "d": 1.58,
+     "rule": 0.0,
+     "margin": 1.58,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 5.94,
+     "rule": 3.0,
+     "margin": 2.94,
+     "pair": "fork-neck / CUR-HOT : S01 outer wall",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 35.04,
+     "rule": 10.0,
+     "margin": 25.04,
+     "pair": "link2 / ARM-INT|part:ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+     "status": "ok",
+     "bound": true
+    },
+    "other": {
+     "d": 32.56,
+     "rule": 20.0,
+     "margin": 12.56,
+     "pair": "fork-neck / PRS-T2P : PRS-T2P envelope",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 52.72,
+     "rule": 30.0,
+     "margin": 22.72,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 157.34,
+     "rule": 10.0,
+     "margin": 147.34,
+     "pair": "link4 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.58,
+   "approach_q": [
+    144.5,
+    -126.5,
+    -52.9,
+    64.2,
+    41.9,
+    148.8
+   ],
+   "n": 1
+  },
+  "place WET-BNC": {
+   "ok": true,
+   "jm": 10.8,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 12.4,
+     "rule": 10.0,
+     "margin": 2.4,
+     "pair": "fork-neck / WET-BNC|WET-BNC.lid : W07 lid",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 28.12,
+     "rule": 20.0,
+     "margin": 8.12,
+     "pair": "link4 / PRS-MFR : column_-1",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 71.78,
+     "rule": 30.0,
+     "margin": 41.78,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 177.76,
+     "rule": 10.0,
+     "margin": 167.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 0.6,
+   "approach_q": [
+    -22.7,
+    -112.3,
+    -14.3,
+    -40.2,
+    -53.8,
+    -52.0
+   ],
+   "n": 1
+  },
+  "pick WET-BNC": {
+   "ok": true,
+   "jm": 10.8,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 12.4,
+     "rule": 10.0,
+     "margin": 2.4,
+     "pair": "fork-neck / WET-BNC|WET-BNC.lid : W07 lid",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 28.12,
+     "rule": 20.0,
+     "margin": 8.12,
+     "pair": "link4 / PRS-MFR : column_-1",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 71.78,
+     "rule": 30.0,
+     "margin": 41.78,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 177.76,
+     "rule": 10.0,
+     "margin": 167.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 0.6,
+   "approach_q": [
+    -22.7,
+    -112.3,
+    -14.3,
+    -40.2,
+    -53.8,
+    -52.0
+   ],
+   "n": 1
+  },
+  "place WIO-CAS 1": {
+   "ok": true,
+   "jm": 15.9,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 23.17,
+     "rule": 3.0,
+     "margin": 20.17,
+     "pair": "fork-tines / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 30.43,
+     "rule": 20.0,
+     "margin": 10.43,
+     "pair": "tool-fork / CUR-HOT|CUR-HOT.lid : S05 lid pan",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 51.28,
+     "rule": 30.0,
+     "margin": 21.28,
+     "pair": "link3 / FRM-ENC|part:hood_canopy_5052 : hood_canopy_5052",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 41.64,
+     "rule": 30.0,
+     "margin": 11.64,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 207.76,
+     "rule": 10.0,
+     "margin": 197.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 0.6,
+   "approach_q": [
+    86.6,
+    -117.1,
+    -16.1,
+    -62.5,
+    -36.5,
+    -25.3
+   ],
+   "n": 1
+  },
+  "pick WIO-CAS 1": {
+   "ok": true,
+   "jm": 15.4,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 14.9,
+     "rule": 3.0,
+     "margin": 11.9,
+     "pair": "wafer / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 30.71,
+     "rule": 20.0,
+     "margin": 10.71,
+     "pair": "tool-fork / CUR-HOT|CUR-HOT.lid : S05 lid pan",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 51.3,
+     "rule": 30.0,
+     "margin": 21.3,
+     "pair": "link3 / FRM-ENC|part:hood_canopy_5052 : hood_canopy_5052",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 39.99,
+     "rule": 30.0,
+     "margin": 9.99,
+     "pair": "wafer / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 207.76,
+     "rule": 10.0,
+     "margin": 197.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 0.6,
+   "approach_q": [
+    87.4,
+    -119.5,
+    -16.4,
+    -65.0,
+    -35.9,
+    -24.7
+   ],
+   "n": 1
+  },
+  "place WIO-CAS 3": {
+   "ok": true,
+   "jm": 15.9,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 45.08,
+     "rule": 20.0,
+     "margin": 25.08,
+     "pair": "fork-tines / ARM-RCK",
+     "status": "ok",
+     "bound": true
+    },
+    "own": {
+     "d": 23.15,
+     "rule": 3.0,
+     "margin": 20.15,
+     "pair": "fork-tines / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 41.64,
+     "rule": 30.0,
+     "margin": 11.64,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 227.76,
+     "rule": 10.0,
+     "margin": 217.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 61.74,
+     "rule": 30.0,
+     "margin": 31.74,
+     "pair": "link3 / FRM-ENC|part:hood_canopy_5052 : hood_canopy_5052",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 0.6,
+   "approach_q": [
+    86.6,
+    -108.0,
+    -15.9,
+    -53.6,
+    -36.5,
+    -25.3
+   ],
+   "n": 1
+  },
+  "pick WIO-CAS 3": {
+   "ok": true,
+   "jm": 15.4,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 45.28,
+     "rule": 20.0,
+     "margin": 25.28,
+     "pair": "tool-fork / CUR-HOT",
+     "status": "ok",
+     "bound": true
+    },
+    "own": {
+     "d": 14.9,
+     "rule": 3.0,
+     "margin": 11.9,
+     "pair": "wafer / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 39.99,
+     "rule": 30.0,
+     "margin": 9.99,
+     "pair": "wafer / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 227.76,
+     "rule": 10.0,
+     "margin": 217.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 61.54,
+     "rule": 30.0,
+     "margin": 31.54,
+     "pair": "link3 / FRM-ENC|part:hood_canopy_5052 : hood_canopy_5052",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 0.6,
+   "approach_q": [
+    87.4,
+    -110.5,
+    -16.0,
+    -56.3,
+    -35.9,
+    -24.7
+   ],
+   "n": 1
+  },
+  "place WIO-CAS 5": {
+   "ok": false,
+   "jm": 16.3,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 0.22,
+     "rule": 3.0,
+     "margin": -2.78,
+     "pair": "fork-neck / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "amber",
+     "bound": false
+    },
+    "other": {
+     "d": 45.06,
+     "rule": 20.0,
+     "margin": 25.06,
+     "pair": "tool-fork / ARM-RCK",
+     "status": "ok",
+     "bound": true
+    },
+    "walls": {
+     "d": 41.64,
+     "rule": 30.0,
+     "margin": 11.64,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 247.75,
+     "rule": 10.0,
+     "margin": 237.75,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 69.9,
+     "rule": 30.0,
+     "margin": 39.9,
+     "pair": "wafer / FRM-ENC|part:door_L_frame_hinge : door_L_frame_hinge",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "own",
+     "fork-neck",
+     "WIO-CAS",
+     0.22,
+     3.0,
+     "WIO-CAS-M04 top plate"
+    ]
+   ],
+   "worst": -2.78,
+   "approach_q": [
+    86.6,
+    -99.3,
+    -16.5,
+    -44.3,
+    -36.5,
+    -25.3
+   ],
+   "n": 1
+  },
+  "pick WIO-CAS 5": {
+   "ok": false,
+   "jm": 16.2,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 0.22,
+     "rule": 3.0,
+     "margin": -2.78,
+     "pair": "fork-neck / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "amber",
+     "bound": false
+    },
+    "other": {
+     "d": 45.09,
+     "rule": 20.0,
+     "margin": 25.09,
+     "pair": "wafer / ARM-RCK",
+     "status": "ok",
+     "bound": true
+    },
+    "walls": {
+     "d": 39.99,
+     "rule": 30.0,
+     "margin": 9.99,
+     "pair": "wafer / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 247.76,
+     "rule": 10.0,
+     "margin": 237.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 67.07,
+     "rule": 30.0,
+     "margin": 37.07,
+     "pair": "wafer / FRM-ENC|part:door_L_frame_hinge : door_L_frame_hinge",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "own",
+     "fork-neck",
+     "WIO-CAS",
+     0.22,
+     3.0,
+     "WIO-CAS-M04 top plate"
+    ]
+   ],
+   "worst": -2.78,
+   "approach_q": [
+    87.4,
+    -101.7,
+    -16.4,
+    -47.1,
+    -35.9,
+    -24.7
+   ],
+   "n": 1
+  },
+  "place WIO-PAL": {
+   "ok": true,
+   "jm": 30.7,
+   "classes": {
+    "self": {
+     "d": 2.4,
+     "rule": 0.0,
+     "margin": 2.4,
+     "pair": "link3 / SELF : link5",
+     "status": "ok",
+     "bound": true
+    },
+    "own": {
+     "d": 4.1,
+     "rule": 3.0,
+     "margin": 1.1,
+     "pair": "fork-tines / WIO-CAS : WIO-CAS-P01 nest",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 39.99,
+     "rule": 30.0,
+     "margin": 9.99,
+     "pair": "wafer / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 22.5,
+     "rule": 20.0,
+     "margin": 2.5,
+     "pair": "link6 / CUR-HOT|CUR-HOT.lid : S05 lid pan",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 34.89,
+     "rule": 30.0,
+     "margin": 4.89,
+     "pair": "link3 / FRM-ENC|part:hood_canopy_5052 : hood_canopy_5052",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 187.76,
+     "rule": 10.0,
+     "margin": 177.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.1,
+   "approach_q": [
+    100.7,
+    -115.5,
+    -37.5,
+    -19.5,
+    -54.1,
+    -53.0
+   ],
+   "n": 1
+  },
+  "pick WIO-PAL": {
+   "ok": true,
+   "jm": 30.7,
+   "classes": {
+    "self": {
+     "d": 2.35,
+     "rule": 0.0,
+     "margin": 2.35,
+     "pair": "link3 / SELF : link5",
+     "status": "ok",
+     "bound": true
+    },
+    "own": {
+     "d": 4.1,
+     "rule": 3.0,
+     "margin": 1.1,
+     "pair": "fork-tines / WIO-CAS : WIO-CAS-P01 nest",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 22.49,
+     "rule": 20.0,
+     "margin": 2.49,
+     "pair": "link6 / CUR-HOT|CUR-HOT.lid : S05 lid pan",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 34.89,
+     "rule": 30.0,
+     "margin": 4.89,
+     "pair": "link3 / FRM-ENC|part:hood_canopy_5052 : hood_canopy_5052",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 39.98,
+     "rule": 30.0,
+     "margin": 9.98,
+     "pair": "wafer / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 187.76,
+     "rule": 10.0,
+     "margin": 177.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.1,
+   "approach_q": [
+    87.1,
+    -119.0,
+    -48.8,
+    7.7,
+    -59.2,
+    -75.9
+   ],
+   "n": 1
+  },
+  "place PRS-CHK": {
+   "ok": true,
+   "jm": 21.4,
+   "classes": {
+    "self": {
+     "d": 6.72,
+     "rule": 5.0,
+     "margin": 1.72,
+     "pair": "link4 / SELF : tool-fork",
+     "status": "ok",
+     "bound": true
+    },
+    "own": {
+     "d": 3.5,
+     "rule": 2.0,
+     "margin": 1.5,
+     "pair": "fork-neck / PRS-DCK : DCK-BAR",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 35.11,
+     "rule": 10.0,
+     "margin": 25.11,
+     "pair": "link2 / ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
+     "status": "ok",
+     "bound": true
+    },
+    "other": {
+     "d": 92.54,
+     "rule": 20.0,
+     "margin": 72.54,
+     "pair": "link1 / ARM-RCK",
+     "status": "ok",
+     "bound": true
+    },
+    "walls": {
+     "d": 101.19,
+     "rule": 30.0,
+     "margin": 71.19,
+     "pair": "link3 / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 309.02,
+     "rule": 10.0,
+     "margin": 299.02,
+     "pair": "link2 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.5,
+   "approach_q": [
+    -123.3,
+    -107.4,
+    -80.1,
+    68.5,
+    -59.8,
+    -96.6
+   ],
+   "n": 1
+  },
+  "pick PRS-CHK": {
+   "ok": true,
+   "jm": 21.4,
+   "classes": {
+    "self": {
+     "d": 6.72,
+     "rule": 5.0,
+     "margin": 1.72,
+     "pair": "link4 / SELF : tool-fork",
+     "status": "ok",
+     "bound": true
+    },
+    "own": {
+     "d": 3.5,
+     "rule": 2.0,
+     "margin": 1.5,
+     "pair": "fork-neck / PRS-DCK : DCK-BAR",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 35.09,
+     "rule": 10.0,
+     "margin": 25.09,
+     "pair": "link2 / ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
+     "status": "ok",
+     "bound": true
+    },
+    "other": {
+     "d": 92.54,
+     "rule": 20.0,
+     "margin": 72.54,
+     "pair": "link1 / ARM-RCK",
+     "status": "ok",
+     "bound": true
+    },
+    "walls": {
+     "d": 101.19,
+     "rule": 30.0,
+     "margin": 71.19,
+     "pair": "link3 / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 309.02,
+     "rule": 10.0,
+     "margin": 299.02,
+     "pair": "link2 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.5,
+   "approach_q": [
+    -123.3,
+    -107.4,
+    -80.1,
+    68.5,
+    -59.8,
+    -96.6
+   ],
+   "n": 1
+  },
+  "couple RCK:1": {
+   "ok": true,
+   "jm": 43.1,
+   "classes": {
+    "self": {
+     "d": 3.4,
+     "rule": 0.0,
+     "margin": 3.4,
+     "status": "ok",
+     "pair": "link4 / SELF : link6"
+    },
+    "walls": {
+     "d": 36.7,
+     "rule": 30.0,
+     "margin": 6.7,
+     "status": "ok",
+     "pair": "link4 / walls : FRM-ENC inner faces"
+    },
+    "structure": {
+     "d": 43.39,
+     "rule": 10.0,
+     "margin": 33.39,
+     "status": "ok",
+     "pair": "link2 / ARM-INT|part:ARM-INT-C12 park cradle column link3 (COTS, saw-cut)"
+    },
+    "other": {
+     "d": 35.37,
+     "rule": 20.0,
+     "margin": 15.37,
+     "status": "ok",
+     "pair": "link4 / WIO-CAS : WIO-CAS-M04 top plate"
+    },
+    "own": {
+     "d": 33.85,
+     "rule": 10.0,
+     "margin": 23.85,
+     "status": "ok",
+     "pair": "link6 / ARM-RCK : RCK-C06 lead-in dowels s1 (COTS, simplif"
+    },
+    "deck": {
+     "d": 146.17,
+     "rule": 10.0,
+     "margin": 136.17,
+     "status": "ok",
+     "pair": "link6 / deck : deck top"
+    }
+   },
+   "worst": 3.4
+  },
+  "release RCK:1": {
+   "ok": true,
+   "jm": 43.1,
+   "classes": {
+    "self": {
+     "d": 3.4,
+     "rule": 0.0,
+     "margin": 3.4,
+     "status": "ok",
+     "pair": "link4 / SELF : link6"
+    },
+    "walls": {
+     "d": 36.7,
+     "rule": 30.0,
+     "margin": 6.7,
+     "status": "ok",
+     "pair": "link4 / walls : FRM-ENC inner faces"
+    },
+    "structure": {
+     "d": 28.0,
+     "rule": 10.0,
+     "margin": 18.0,
+     "status": "ok",
+     "pair": "tool-docking / FRM-BAS|part:deck_plate_1 : deck_plate_1"
+    },
+    "other": {
+     "d": 35.37,
+     "rule": 20.0,
+     "margin": 15.37,
+     "status": "ok",
+     "pair": "link4 / WIO-CAS : WIO-CAS-M04 top plate"
+    },
+    "own": {
+     "d": 33.85,
+     "rule": 10.0,
+     "margin": 23.85,
+     "status": "ok",
+     "pair": "link6 / ARM-RCK : RCK-C06 lead-in dowels s1 (COTS, simplif"
+    },
+    "deck": {
+     "d": 146.17,
+     "rule": 10.0,
+     "margin": 136.17,
+     "status": "ok",
+     "pair": "link6 / deck : deck top"
+    }
+   },
+   "worst": 3.4
+  },
+  "couple RCK:2": {
+   "ok": true,
+   "jm": 33.0,
+   "classes": {
+    "self": {
+     "d": 7.95,
+     "rule": 5.0,
+     "margin": 2.95,
+     "status": "ok",
+     "pair": "base_link / SELF : link3"
+    },
+    "structure": {
+     "d": 35.28,
+     "rule": 10.0,
+     "margin": 25.28,
+     "status": "ok",
+     "pair": "link2 / ARM-INT|part:ARM-INT-P08 park cradle head link3"
+    },
+    "other": {
+     "d": 45.01,
+     "rule": 20.0,
+     "margin": 25.01,
+     "status": "ok",
+     "pair": "link6 / CUR-HOT|CUR-HOT.lid"
+    },
+    "own": {
+     "d": 26.17,
+     "rule": 10.0,
+     "margin": 16.17,
+     "status": "ok",
+     "pair": "link6 / PRS-T2P : PRS-T2P envelope"
+    },
+    "walls": {
+     "d": 146.28,
+     "rule": 30.0,
+     "margin": 116.28,
+     "status": "ok",
+     "pair": "link3 / walls : FRM-ENC inner faces"
+    },
+    "deck": {
+     "d": 146.17,
+     "rule": 10.0,
+     "margin": 136.17,
+     "status": "ok",
+     "pair": "link6 / deck : deck top"
+    }
+   },
+   "worst": 2.95
+  },
+  "release RCK:2": {
+   "ok": true,
+   "jm": 33.0,
+   "classes": {
+    "self": {
+     "d": 7.95,
+     "rule": 5.0,
+     "margin": 2.95,
+     "status": "ok",
+     "pair": "base_link / SELF : link3"
+    },
+    "structure": {
+     "d": 28.0,
+     "rule": 10.0,
+     "margin": 18.0,
+     "status": "ok",
+     "pair": "tool-docking / FRM-BAS|part:deck_plate_1 : deck_plate_1"
+    },
+    "other": {
+     "d": 45.01,
+     "rule": 20.0,
+     "margin": 25.01,
+     "status": "ok",
+     "pair": "link6 / CUR-HOT|CUR-HOT.lid"
+    },
+    "own": {
+     "d": 35.1,
+     "rule": 10.0,
+     "margin": 25.1,
+     "status": "ok",
+     "pair": "link6 / ARM-RCK : RCK-C06 lead-in dowels s2 (COTS, simplif"
+    },
+    "walls": {
+     "d": 146.28,
+     "rule": 30.0,
+     "margin": 116.28,
+     "status": "ok",
+     "pair": "link3 / walls : FRM-ENC inner faces"
+    },
+    "deck": {
+     "d": 146.17,
+     "rule": 10.0,
+     "margin": 136.17,
+     "status": "ok",
+     "pair": "link6 / deck : deck top"
+    }
+   },
+   "worst": 2.95
+  },
+  "couple RCK:3": {
+   "ok": true,
+   "jm": 29.5,
+   "classes": {
+    "self": {
+     "d": 1.38,
+     "rule": 0.0,
+     "margin": 1.38,
+     "status": "ok",
+     "pair": "link4 / SELF : link6"
+    },
+    "structure": {
+     "d": 51.19,
+     "rule": 30.0,
+     "margin": 21.19,
+     "status": "ok",
+     "pair": "link4 / FRM-ENC|part:cage_back_rail_mid : cage_back_rail_mid"
+    },
+    "walls": {
+     "d": 51.87,
+     "rule": 30.0,
+     "margin": 21.87,
+     "status": "ok",
+     "pair": "link4 / walls : FRM-ENC inner faces"
+    },
+    "own": {
+     "d": 26.18,
+     "rule": 10.0,
+     "margin": 16.18,
+     "status": "ok",
+     "pair": "link6 / PRS-T3D : PRS-T3D envelope"
+    },
+    "other": {
+     "d": 94.96,
+     "rule": 20.0,
+     "margin": 74.96,
+     "status": "ok",
+     "pair": "link5 / WET-BNC"
+    },
+    "deck": {
+     "d": 146.18,
+     "rule": 10.0,
+     "margin": 136.18,
+     "status": "ok",
+     "pair": "link6 / deck : deck top"
+    }
+   },
+   "worst": 1.38
+  },
+  "release RCK:3": {
+   "ok": true,
+   "jm": 29.5,
+   "classes": {
+    "self": {
+     "d": 1.38,
+     "rule": 0.0,
+     "margin": 1.38,
+     "status": "ok",
+     "pair": "link4 / SELF : link6"
+    },
+    "structure": {
+     "d": 28.0,
+     "rule": 10.0,
+     "margin": 18.0,
+     "status": "ok",
+     "pair": "tool-docking / FRM-BAS|part:deck_plate_2 : deck_plate_2"
+    },
+    "walls": {
+     "d": 51.87,
+     "rule": 30.0,
+     "margin": 21.87,
+     "status": "ok",
+     "pair": "link4 / walls : FRM-ENC inner faces"
+    },
+    "own": {
+     "d": 35.1,
+     "rule": 10.0,
+     "margin": 25.1,
+     "status": "ok",
+     "pair": "link6 / ARM-RCK : RCK-C06 lead-in dowels s3 (COTS, simplif"
+    },
+    "other": {
+     "d": 94.96,
+     "rule": 20.0,
+     "margin": 74.96,
+     "status": "ok",
+     "pair": "link5 / WET-BNC"
+    },
+    "deck": {
+     "d": 146.18,
+     "rule": 10.0,
+     "margin": 136.18,
+     "status": "ok",
+     "pair": "link6 / deck : deck top"
+    }
+   },
+   "worst": 1.38
+  },
+  "couple RCK:4": {
+   "ok": true,
+   "jm": 20.2,
+   "classes": {
+    "self": {
+     "d": 1.11,
+     "rule": 0.0,
+     "margin": 1.11,
+     "status": "ok",
+     "pair": "link4 / SELF : link6"
+    },
+    "other": {
+     "d": 30.13,
+     "rule": 20.0,
+     "margin": 10.13,
+     "status": "ok",
+     "pair": "link4 / CUR-HOT|CUR-HOT.lid : S05 lid pan"
+    },
+    "own": {
+     "d": 26.18,
+     "rule": 10.0,
+     "margin": 16.18,
+     "status": "ok",
+     "pair": "link6 / PRS-T4N : PRS-T4N envelope"
+    },
+    "walls": {
+     "d": 142.83,
+     "rule": 30.0,
+     "margin": 112.83,
+     "status": "ok",
+     "pair": "link3 / walls : FRM-ENC inner faces"
+    },
+    "deck": {
+     "d": 146.18,
+     "rule": 10.0,
+     "margin": 136.18,
+     "status": "ok",
+     "pair": "link6 / deck : deck top"
+    },
+    "structure": {
+     "d": 50.0,
+     "rule": 30.0,
+     "margin": 20.0,
+     "status": "ok",
+     "pair": "link3 / FRM-ENC|part:hood_canopy_5052 : hood_canopy_5052"
+    }
+   },
+   "worst": 1.11
+  },
+  "release RCK:4": {
+   "ok": true,
+   "jm": 20.2,
+   "classes": {
+    "self": {
+     "d": 1.11,
+     "rule": 0.0,
+     "margin": 1.11,
+     "status": "ok",
+     "pair": "link4 / SELF : link6"
+    },
+    "other": {
+     "d": 30.13,
+     "rule": 20.0,
+     "margin": 10.13,
+     "status": "ok",
+     "pair": "link4 / CUR-HOT|CUR-HOT.lid : S05 lid pan"
+    },
+    "own": {
+     "d": 35.1,
+     "rule": 10.0,
+     "margin": 25.1,
+     "status": "ok",
+     "pair": "link6 / ARM-RCK : RCK-C06 lead-in dowels s4 (COTS, simplif"
+    },
+    "walls": {
+     "d": 142.83,
+     "rule": 30.0,
+     "margin": 112.83,
+     "status": "ok",
+     "pair": "link3 / walls : FRM-ENC inner faces"
+    },
+    "deck": {
+     "d": 146.18,
+     "rule": 10.0,
+     "margin": 136.18,
+     "status": "ok",
+     "pair": "link6 / deck : deck top"
+    },
+    "structure": {
+     "d": 28.0,
+     "rule": 10.0,
+     "margin": 18.0,
+     "status": "ok",
+     "pair": "tool-docking / FRM-BAS|part:deck_plate_1 : deck_plate_1"
+    }
+   },
+   "worst": 1.11
+  },
+  "couple RCK:5": {
+   "ok": true,
+   "jm": 38.3,
+   "classes": {
+    "self": {
+     "d": 3.41,
+     "rule": 0.0,
+     "margin": 3.41,
+     "status": "ok",
+     "pair": "link4 / SELF : link6"
+    },
+    "own": {
+     "d": 25.78,
+     "rule": 10.0,
+     "margin": 15.78,
+     "status": "ok",
+     "pair": "link6 / ARM-WEE : ref ATC-TP tool plate (ARM-ATC, with U1 "
+    },
+    "other": {
+     "d": 45.47,
+     "rule": 20.0,
+     "margin": 25.47,
+     "status": "ok",
+     "pair": "link2 / PRS-MFR"
+    },
+    "walls": {
+     "d": 110.55,
+     "rule": 30.0,
+     "margin": 80.55,
+     "status": "ok",
+     "pair": "link3 / walls : FRM-ENC inner faces"
+    },
+    "deck": {
+     "d": 226.17,
+     "rule": 10.0,
+     "margin": 216.17,
+     "status": "ok",
+     "pair": "link6 / deck : deck top"
+    }
+   },
+   "worst": 3.41
+  },
+  "release RCK:5": {
+   "ok": true,
+   "jm": 38.3,
+   "classes": {
+    "self": {
+     "d": 3.41,
+     "rule": 0.0,
+     "margin": 3.41,
+     "status": "ok",
+     "pair": "link4 / SELF : link6"
+    },
+    "other": {
+     "d": 36.7,
+     "rule": 20.0,
+     "margin": 16.7,
+     "status": "ok",
+     "pair": "fork-tines / FDR-UPC : FDR-UPC envelope"
+    },
+    "own": {
+     "d": 34.08,
+     "rule": 10.0,
+     "margin": 24.08,
+     "status": "ok",
+     "pair": "link6 / ARM-RCK : RCK-C05 tie-rod s5 (COTS, simplified)"
+    },
+    "walls": {
+     "d": 110.55,
+     "rule": 30.0,
+     "margin": 80.55,
+     "status": "ok",
+     "pair": "link3 / walls : FRM-ENC inner faces"
+    },
+    "deck": {
+     "d": 226.17,
+     "rule": 10.0,
+     "margin": 216.17,
+     "status": "ok",
+     "pair": "link6 / deck : deck top"
+    }
+   },
+   "worst": 3.41
+  },
+  "couple PRS-DCK": {
+   "ok": true,
+   "jm": 14.7,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "status": "ok",
+     "pair": "link4 / SELF : link6"
+    },
+    "own": {
+     "d": 29.68,
+     "rule": 10.0,
+     "margin": 19.68,
+     "status": "ok",
+     "pair": "link6 / PRS-T1S : T1S-ADB"
+    },
+    "other": {
+     "d": 92.54,
+     "rule": 20.0,
+     "margin": 72.54,
+     "status": "ok",
+     "pair": "link1 / ARM-RCK"
+    },
+    "walls": {
+     "d": 83.43,
+     "rule": 30.0,
+     "margin": 53.43,
+     "status": "ok",
+     "pair": "link4 / walls : FRM-ENC inner faces"
+    },
+    "deck": {
+     "d": 309.03,
+     "rule": 10.0,
+     "margin": 299.03,
+     "status": "ok",
+     "pair": "link2 / deck : deck top"
+    }
+   },
+   "worst": 0.6
+  },
+  "release PRS-DCK": {
+   "ok": true,
+   "jm": 14.7,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "status": "ok",
+     "pair": "link4 / SELF : link6"
+    },
+    "own": {
+     "d": 30.49,
+     "rule": 10.0,
+     "margin": 20.49,
+     "status": "ok",
+     "pair": "link4 / PRS-MFR : column_1"
+    },
+    "other": {
+     "d": 92.54,
+     "rule": 20.0,
+     "margin": 72.54,
+     "status": "ok",
+     "pair": "link1 / ARM-RCK"
+    },
+    "walls": {
+     "d": 83.43,
+     "rule": 30.0,
+     "margin": 53.43,
+     "status": "ok",
+     "pair": "link4 / walls : FRM-ENC inner faces"
+    },
+    "deck": {
+     "d": 309.03,
+     "rule": 10.0,
+     "margin": 299.03,
+     "status": "ok",
+     "pair": "link2 / deck : deck top"
+    }
+   },
+   "worst": 0.6
+  }
+ },
+ "fit": {
+  "CTS-SPN": {
+   "wall": 28.0,
+   "units": {
+    "PRS-MFR": [
+     160.8,
+     "tray"
+    ],
+    "PRS-CXY": [
+     237.5,
+     "base_plate"
+    ],
+    "PRS-FST": [
+     301.4,
+     "FST-BAS_base-frame"
+    ],
+    "PRS-CHK": [
+     317.7,
+     "CHK-LOC-3"
+    ],
+    "PRS-OPT": [
+     337.7,
+     "OPT-BSI"
+    ],
+    "PRS-DCK": [
+     243.3,
+     "DCK-BAR"
+    ],
+    "PRS-T2P": [
+     35.0,
+     "PRS-T2P envelope"
+    ],
+    "PRS-T3D": [
+     272.0,
+     "PRS-T3D envelope"
+    ],
+    "PRS-T4N": [
+     92.1,
+     "PRS-T4N envelope"
+    ],
+    "ARM-INT": [
+     -1.0,
+     "ARM-INT-C14 park cradle shim-ring pads ("
+    ],
+    "ARM-WEE": [
+     122.3,
+     "ref ATC-TP tool plate (ARM-ATC, with U1 "
+    ],
+    "ARM-RCK": [
+     44.6,
+     "RCK-S01 base plate E (s5)"
+    ],
+    "WIO-CAS": [
+     129.0,
+     "WIO-CAS-M06 WIO base plate"
+    ],
+    "WIO-PAL": [
+     136.0,
+     "WIO-PAL-M05 sub-plate"
+    ],
+    "WET-EXH": [
+     286.9,
+     "wall_arm_side"
+    ],
+    "WET-BNC": [
+     303.6,
+     "W21 base plate (HDPE)"
+    ],
+    "CUR-HOT": [
+     226.6,
+     "S01 outer wall"
+    ],
+    "FDR-TAP": [
+     35.0,
+     "FDR-TAP envelope"
+    ],
+    "FDR-TRY": [
+     35.0,
+     "FDR-TRY envelope"
+    ],
+    "FDR-UPC": [
+     225.0,
+     "FDR-UPC envelope"
+    ]
+   },
+   "min_unit": [
+    -1.0,
+    "ARM-INT",
+    "ARM-INT-C14 park cradle shim-ring pads ("
+   ]
+  }
+ }
+}
