@@ -25,3 +25,22 @@ jobs:
         run: |
           echo "$TITLE" | grep -Eq '^\[MCORE-[0-9]+\] ' || { echo "PR title must start with [MCORE-<n>] "; exit 1; }
           echo "$BRANCH" | grep -Eq '^MCORE-[0-9]+-' || { echo "Branch must start with MCORE-<n>-"; exit 1; }
+
+  # Software guide pages (docs/software, MCORE-57): build the Plane pages in dry-run mode and fail on broken links,
+  # missing images or stale diagram PNGs. No secret, no network: safe on pull requests from forks.
+  docs-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q PyYAML==6.0.4
+      - name: Build the Plane pages (dry run) and check links and images
+        run: python3 tools/plane_docs_sync.py --dry-run --out build/plane-docs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plane-docs-preview
+          path: build/plane-docs
+          retention-days: 7

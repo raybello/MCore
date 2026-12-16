@@ -1,0 +1,155 @@
+# Software guide pages (MCORE-57, MCORE-54): publish docs/software/*.md to Plane project pages (MCORE) with
+# tools/plane_docs_sync.py. Push to main only (and by hand): never on pull_request, because the repository is public
+# and PLANE_API_KEY must not reach forks. Pull requests run the dry-run check instead (gate-check.yml, docs-check).
+#
+# When the operator app or the orchestrator changed, the guide screenshots are taken again from the real app against
+# the SW-ORC simulator and committed to main first ("[skip ci]"), so the pages link the new images at that commit.
+name: plane-docs-sync
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/software/**"
+      - "platform/software/**"
+      - "platform/firmware/**"
+      - "tools/plane_docs_sync.py"
+      - ".github/workflows/plane-docs-sync.yml"
+  workflow_dispatch:
+    inputs:
+      screenshots:
+        description: "Take the guide screenshots again before syncing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plane-docs-sync
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      ui: ${{ steps.diff.outputs.ui }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        name: Did the operator app or the orchestrator change?
+        env:
+          BEFORE: ${{ github.event.before }}
+          FORCE: ${{ github.event.inputs.screenshots }}
+        run: |
+          if [ "$FORCE" = "true" ]; then echo "ui=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE" 2>/dev/null; then echo "ui=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -Eq '^platform/software/units/(operator-ui|orchestrator)/'; then
+            echo "ui=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ui=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  screenshots:
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    defaults:
+      run:
+        working-directory: platform/software/units/operator-ui/02-design/app
+    env:
+      ELECTRON_CACHE: ${{ github.workspace }}/.cache/electron
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright
+      MCORE_ORC_PY: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: platform/software/units/operator-ui/02-design/app/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: platform/software/units/operator-ui/02-design/app/pnpm-lock.yaml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: platform/software/units/orchestrator/02-design/orc/pyproject.toml
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache/electron
+            .cache/ms-playwright
+          key: ui-downloads-${{ runner.os }}-${{ hashFiles('platform/software/units/operator-ui/02-design/app/pnpm-lock.yaml') }}
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm electron:install
+          pnpm exec playwright install --with-deps chromium
+      - name: SW-ORC simulator
+        working-directory: platform/software/units/orchestrator/02-design/orc
+        run: python -m pip install -q -e .
+      - run: pnpm build
+      - name: Capture the guide screenshots (Electron + web) against the simulator
+        working-directory: .
+        run: xvfb-run -a docs/software/tools/capture.sh --no-sandbox
+      - name: Diagrams (mermaid.js → PNG)
+        working-directory: .
+        run: node docs/software/tools/render_mermaid.mjs
+      - id: commit
+        name: Commit the screenshots to main when they changed
+        working-directory: .
+        run: |
+          git add docs/software/img
+          if git diff --cached --quiet; then
+            echo "screenshots unchanged"
+            echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "[MCORE-57] Update software guide screenshots [skip ci]"
+          git pull --rebase -q origin main
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guide-screenshots
+          path: |
+            docs/software/img/screens
+            docs/software/measure/results/app.json
+          retention-days: 30
+
+  sync:
+    needs: [changes, screenshots]
+    if: always() && needs.changes.result == 'success' && needs.screenshots.result != 'failure' && needs.screenshots.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.screenshots.outputs.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q PyYAML==6.0.4
+      - name: Publish docs/software to Plane
+        env:
+          PLANE_API_KEY: ${{ secrets.PLANE_API_KEY }}
+        run: python3 tools/plane_docs_sync.py --commit "$(git rev-parse HEAD)"
+      - name: Page ids changed (commit docs/software/plane-pages.yaml from this artefact)
+        if: always()
+        run: git diff --exit-code -- docs/software/plane-pages.yaml || echo "::warning::plane-pages.yaml changed; see the artefact"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plane-pages
+          path: docs/software/plane-pages.yaml
+          retention-days: 30
