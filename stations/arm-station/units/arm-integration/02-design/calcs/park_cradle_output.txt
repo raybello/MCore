@@ -1,0 +1,77 @@
+ARM-INT park pose and park cradle (MCORE-240)
+  park [-147.5, -80.0, -30.0, -8.0, -8.0, -90.0] deg (was [0.0, -75.0, -10.0, 70.0, 0.0, 0.0]); arm geometry: vendor collision meshes at full resolution
+  link4 J4 housing (sag rule, counts as link3 at the link3 head): 9370 faces = 16.4 % of the link4 faces, 16.6 % of its area; t -63.4..3.4 mm along J4, r 7.0..34.9 mm; turned +-20 deg about J4 it stays within 0.335 mm of the link4 surface (limit 0.35; exact slices: 2831261 points, 671 slices, 966240 rays)
+
+A  Joint margins (URDF limits; soft limits 5 deg inside, design R02)
+  J1  -147.5  URDF  -160.4 ..  160.4   margin   12.9 deg (soft limit   7.9)
+  J2   -80.0  URDF  -179.9 ..    0.0   margin   80.0 deg (soft limit  75.0)
+  J3   -30.0  URDF  -179.9 ..    0.0   margin   30.0 deg (soft limit  25.0)
+  J4    -8.0  URDF  -107.1 ..   90.0   margin   98.0 deg (soft limit  93.0)
+  J5    -8.0  URDF   -90.0 ..   90.0   margin   82.0 deg (soft limit  77.0)
+  J6   -90.0  URDF  -179.9 ..  179.9   margin   89.9 deg (soft limit  84.9)
+  smallest 12.9 deg (J1; rule >= 10). Repeatability +-0.2 mm at 0.30 m = +-0.038 deg -> >= 12.89 deg. J1 is held constant on the final leg (I).
+
+B  Self-collision, SW-ORC twin (SW-ORC-R37: >= 5 mm, contact red)
+  tool fork     wafer False: min  20.02 mm (link3-link6) PASS
+  tool fork     wafer True : min  20.02 mm (link3-link6) PASS
+  tool none     wafer False: min  20.02 mm (link3-link6) PASS
+  tool docking  wafer False: min  20.02 mm (link3-link6) PASS
+  old park (fork): 8 pairs fail, e.g. base_link-link6 0.0, link1-link5 0.0, link1-link6 0.0, link2-link5 0.0
+
+C  Cell rules on the SW-ORC twin (ICD-03 3.4), no exclusions
+  tool fork     wafer False: ok; tightest fork-tines -> walls FRM-ENC inner faces: 49.9 mm (rule 30, +19.9)
+  tool fork     wafer True : ok; tightest fork-tines -> walls FRM-ENC inner faces: 49.9 mm (rule 30, +19.9)
+  tool none     wafer False: ok; tightest tool-none -> walls FRM-ENC inner faces: 89.9 mm (rule 30, +59.9)
+  tool docking  wafer False: ok; tightest tool-docking -> walls FRM-ENC inner faces: 54.6 mm (rule 30, +24.6)
+  -> smallest margin above the rule: +19.9 mm, set by fork-tines -> walls (FRM-ENC inner faces), tool fork
+
+D  Parked envelope (vendor meshes + tool bodies)
+  radius from the base axis 402 mm (old park 197 on the same meshes; the 140 mm of design R06 was the ARM-INT point model). Top 673 mm above the deck (old 656); FFU underside 793.8: 120.4 mm (rule >= 30)
+  extent x 380..761, y 80..470, z 179..673 (deck)
+
+E  Vee seats on the local link sections; head profile with the funnel lead-in
+  link6: pad apex (615.1, 188.8, 326.1) deck, axis heading 132.0 deg, flank contacts at y -29.7 / 30.3 mm (60.1 apart); both flanks touch within 0.07 mm
+  link3: pad apex (564.3, 265.7, 400.1) deck, axis heading -53.8 deg, flank contacts at y -27.4 / 28.8 mm (56.2 apart); both flanks touch within 0.03 mm
+  lead-in per side (tried [10.0, 7.5, 5.0, 2.5, 0.0] mm): the longest that keeps >= 1.2 mm at the seat and on the leg
+  link6 head: lead-in -y 10.0 mm, +y 10.0 mm; section y -39.4 .. 40.0 mm, z -12.2 .. 36.3 mm from the pad apex
+  link3 head: lead-in -y 0.0 mm, +y 0.0 mm; section y -28.4 .. 29.8 mm, z -12.2 .. 29.8 mm from the pad apex
+
+F  Gravity torque per joint and the cradle reaction (LP, mu 0.3); residual = unsupported joint torque
+  none     gravity  J1  +0.00 J2  -3.63 J3  +4.91 J4  +1.16 J5  +0.03 J6  -0.00 N m
+           residual J1 +0.000 J2 -0.000 J3 +0.000 J4 +0.000 J5 -0.000 J6 +0.000   flank forces 9.9, 6.5, 3.5, 1.6 N
+  fork     gravity  J1  +0.00 J2  -4.15 J3  +5.50 J4  +1.45 J5  +0.07 J6  -0.02 N m
+           residual J1 -0.000 J2 +0.000 J3 +0.000 J4 +0.000 J5 +0.000 J6 -0.000   flank forces 12.7, 7.4, 2.8, 0.3 N
+  docking  gravity  J1  +0.00 J2  -4.62 J3  +6.02 J4  +1.78 J5  +0.07 J6  +0.02 N m
+           residual J1 -0.000 J2 +0.000 J3 -0.000 J4 +0.000 J5 +0.000 J6 -0.000   flank forces 13.5, 10.9, 0.0, 0.0 N
+  -> largest residual 0.000 N m; largest flank force 13.5 N
+  worst static seat load over every equilibrium the friction allows (column check, arm_calcs L): link6: vertical 20.1 N (docking), lateral 4.4 N (fork), total 20.1 N; link3: vertical 8.3 N (none), lateral 5.5 N (fork), total 8.6 N
+
+G  Pad load, TPU stress, compression
+  patch 10.0 x 3.0 mm (conservative): 0.45 MPa vs 1.0 MPa (x 2.2); compression 0.052 mm
+
+H  Cradle to the non-contact links and tools at the seat (floor 1.0 mm, exact meshes)
+  tool fork     wafer False:  1.22 mm (link4 -> link3 head); meets 1.0; with the worst-case stack  0.66 mm
+  tool fork     wafer True :  1.22 mm (link4 -> link3 head); meets 1.0; with the worst-case stack  0.66 mm
+  tool none     wafer False:  1.22 mm (link4 -> link3 head); meets 1.0; with the worst-case stack  0.66 mm
+  tool docking  wafer False:  1.22 mm (link4 -> link3 head); meets 1.0; with the worst-case stack  0.66 mm
+  pads: link6 +0.000 mm, link3 -0.000 mm (designed contact, 0 = on the pad)
+  stack 0.56 mm: repeatability 0.2 + pad print 0.2 + pad compression 0.05 + deck placement 0.1 (3-2-1 pin, ICD-01 1.4)
+
+I  Fixed final approach leg: 15 mm, 20 mm/s at the TCP; funnel capture
+  pre-seat [-147.5, -76.172, -31.241, -4.341, -8.0, -90.0] deg: seat lift 16.3 / 13.2 mm, side drift 0.8 / 0.9 mm
+  along the leg (1 mm steps, all tool states): cradle to non-contact >= 1.22 mm (link4 -> link3 head; floor 1.0); self >= 17.7 mm, cell rules +18.2 mm
+  the approach into the pre-seat is planned by SW-ORC (after PR #77) at >= 5 mm inside the cradle approach zone (within 60 mm of the pre-seat), 10 mm elsewhere
+  the pre-seat itself: every body >= 11.69 mm from the cradle (link5 -> link3 head)
+  leg time 0.75 s at 20 mm/s; designed fit from [-147.5, -76.172, -31.241, -4.341, -8.0, -90.0] deg
+  Cat 1 stop at 20 mm/s: 50 ms detection + 2 m/s2 = 1.10 mm (arm_calcs F1). At 25 mm/s: 1.41 mm.
+  seat apexes along the leg (link6/link3, mm; FK): 15.0 mm along: lift 16.4/13.4, across 0.25/0.02; 10.0 mm along: lift 10.9/8.9, across 0.14/0.02;  5.0 mm along: lift 5.5/4.4, across 0.06/0.01;  2.0 mm along: lift 2.2/1.8, across 0.02/0.01;  1.0 mm along: lift 1.1/0.9, across 0.01/0.00;  0.0 mm along: lift 0.0/0.0, across 0.00/0.00
+  capture: the contact line may land this far out and still meet a padded face: link6 -y 9.7 mm, link6 +y 9.7 mm, link3 -y 1.0 mm, link3 +y 1.0 mm. Needed at contact: the stack 0.56 mm (the Cat 1 stop acts along the leg, the drift is 0 at the seat) -> smallest margin +0.44 mm
+
+J  Power-off sag from the seat and from points on the final leg (sliding on the pads until friction holds)
+  -> rule 2 (every pair but a seating link on its own head): smallest 2.75 mm (link4 -> link3 head); floor 1.0
+  largest J4 motion in any sag: 3.66 deg (band +-20, stop at +-10)
+  TPU under the worst hit (Winkler layer, E 26 MPa, R 30 over the head span): 3 mm layer (first estimate): indent 0.83 mm, strain 27.5 %, 7.2 MPa, 671 N; real depth 38.1 mm: indent 2.28 mm, strain 6.0 %, 1.6 MPa, 243 N
+  criterion (PM 2026-12-16): peak strain <= 12.5 % = half the ISO 815 test strain (25 %); BASF Ultrafuse TPU 95A compression set 38 % (72 h, 23 C), TDS v1.0 -> strain 6.0 % (x 2.1) meets
+  worst sag hit: 221.3 mJ on link3 +y (m_eff 1.154 kg; all the potential energy, no losses); largest normal speed 841 mm/s; at the real depth: indent 2.28 mm, peak 243 N, 1.6 MPa
+
+wrote data/park.json, data/park_sag.json

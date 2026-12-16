@@ -1,0 +1,22 @@
+{"move": [-120, -60, 20], "ok": false, "r": {"place": {"self": -0.94, "self_pair": "base_link-tool-fork", "cell": -20.0, "cell_pair": "fork-neck-PRS-T4N:PRS-T4N envelope", "jm": 6.8}, "pick": {"self": -0.94, "self_pair": "base_link-tool-fork", "cell": -20.0, "cell_pair": "fork-neck-PRS-T4N:PRS-T4N envelope", "jm": 6.8}}}
+{"move": [-120, -30, 0], "ok": false, "r": {"place": {"self": 7.22, "self_pair": "link3-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 15.4}, "pick": {"self": 7.23, "self_pair": "link3-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 15.4}}}
+{"move": [-120, 0, -20], "ok": false, "r": {"place": {"self": 7.61, "self_pair": "link3-link6", "cell": -24.8, "cell_pair": "link4-walls:FRM-ENC inner faces", "jm": 5.4}, "pick": {"self": 7.61, "self_pair": "link3-link6", "cell": -24.8, "cell_pair": "link4-walls:FRM-ENC inner faces", "jm": 5.4}}}
+{"move": [-80, -60, -40], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [-80, -60, 40], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [-80, -30, 20], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [-80, 0, 0], "ok": false, "r": {"place": {"self": -1.28, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 20.0}, "pick": {"self": -1.27, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_front", "jm": 20.0}}}
+{"move": [-40, -60, -20], "ok": false, "r": {"place": {"self": 6.35, "self_pair": "base_link-tool-fork", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 10.3}, "pick": {"self": 6.22, "self_pair": "base_link-tool-fork", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_front", "jm": 10.3}}}
+{"move": [-40, -30, -40], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [-40, -30, 40], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [-40, 0, 20], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [0, -60, 0], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [0, -30, -20], "ok": false, "r": {"place": {"self": -0.79, "self_pair": "base_link-tool-fork", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_front", "jm": 15.2}, "pick": {"self": -0.79, "self_pair": "base_link-tool-fork", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 15.2}}}
+{"move": [0, 0, -40], "ok": false, "r": {"place": {"self": 7.34, "self_pair": "link3-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:roof", "jm": 6.3}, "pick": {"self": 7.34, "self_pair": "link3-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 6.3}}}
+{"move": [0, 0, 40], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [40, -60, 20], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [40, -30, 0], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [40, 0, -20], "ok": false, "r": {"place": {"self": -0.95, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_front", "jm": 22.8}, "pick": {"self": -0.95, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_front", "jm": 22.8}}}
+{"move": [80, -60, -40], "ok": false, "r": {"place": {"self": 7.23, "self_pair": "link3-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 14.6}, "pick": {"self": 7.22, "self_pair": "link3-link6", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_front", "jm": 14.6}}}
+{"move": [80, -60, 40], "ok": false, "r": {"place": {"self": 7.72, "self_pair": "base_link-link4", "cell": -20.6, "cell_pair": "link6-ARM-RCK:RCK-M02 yoke s5", "jm": 14.1}, "pick": {"self": 7.7, "self_pair": "base_link-link4", "cell": -20.6, "cell_pair": "link6-ARM-RCK:RCK-M02 yoke s5", "jm": 14.1}}}
+{"move": [80, -30, 20], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}
+{"move": [80, 0, 0], "ok": false, "r": {"place": {"error": "no IK"}, "pick": {"error": "no IK"}}}

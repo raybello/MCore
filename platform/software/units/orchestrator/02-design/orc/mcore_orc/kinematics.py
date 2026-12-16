@@ -32,17 +32,22 @@ SOFT_MARGIN = 5 * D2R
 Q_LO = np.array([j[3][0] for j in URDF_JOINTS])
 Q_HI = np.array([j[3][1] for j in URDF_JOINTS])
 DECK_TOP_Z = 0.18618  # bench z of the deck top (placements.yaml bench.deck_top_z)
-PARK_DEG = (0.0, -75.0, -10.0, 70.0, 0.0, 0.0)  # ARM-INT-R06
-# Fixed park exit / entry leg (PM decision 2026-12-15, PR #77): a straight joint move park <-> PARK_EXIT_DEG; every
-# transit is planned from PARK_EXIT_DEG, never from park, so the planner never searches beside the riser.
-PARK_EXIT_DELTA = (0.0, 5.0, -25.0, -10.0, 0.0, 0.0)  # the PM-proposed [0, 0, -20, -20] passes 14.7 mm from PRS (rule 20)
+PARK_DEG = (-147.5, -80.0, -30.0, -8.0, -8.0, -90.0)  # ARM-INT-R06: seated on the park cradle (ARM-INT design 6.2, MCORE-240)
+# Fixed park exit / entry leg (PM decisions 2026-12-15/16): the cradle's fixed final leg, a straight joint move
+# park <-> PARK_EXIT_DEG (both seats lifted 15 mm, ARM-INT calcs/data/park.json preseat_deg), run at <= 20 mm/s; every
+# transit is planned to and from PARK_EXIT_DEG, never into the cradle (SW-ORC-R37 cradle approach zone, 5 mm).
+PARK_EXIT_DELTA = (0.0, 3.828, -1.241, 3.659, 0.0, 0.0)
 PARK_EXIT_DEG = tuple(a + b for a, b in zip(PARK_DEG, PARK_EXIT_DELTA))
+# Transit hub (ARM-INT MCORE-240): the planner's mid-point between stations and the hold pose with a wafer. It was the
+# park exit before the cradle; the cradle pre-seat is at the front right of the deck, a poor hub. Clear in every tool
+# state on the strict twin (joint margin 30 deg).
+HUB_DEG = (0.0, -70.0, -35.0, 60.0, 0.0, 0.0)
 
 
 def park_hold(wafer: bool) -> list[float]:
-    """Where an exit "to park" ends: park, or PARK_EXIT while a wafer is on the fork (the wafer is never excused on
-    the park leg: 0.7 mm into the riser tube C01 at park, PM decision 2026-12-15)."""
-    return list(PARK_EXIT_DEG if wafer else PARK_DEG)
+    """Where an exit "to park" ends: park, or the transit hub while a wafer is on the fork (the arm does not seat
+    in the cradle with a wafer on the fork; kept from PM decision 2026-12-15)."""
+    return list(HUB_DEG if wafer else PARK_DEG)
 
 
 def _rpy(r, p, y):

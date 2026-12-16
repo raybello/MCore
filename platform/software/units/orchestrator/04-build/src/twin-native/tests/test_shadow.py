@@ -38,7 +38,7 @@ def test_shadow_agrees_on_handoffs_and_keeps_refusals(shadow):
             assert r.ok
         park = list(K.PARK_DEG)
         r = t.check_path([park, list(K.PARK_EXIT_DEG)], "fork")
-        assert r.ok == (kind == "sim")  # park rest and departure: allowances in simulation only
+        assert r.ok  # the park cradle's fixed leg: designed fit of the default twin (SW-ORC-R37, MCORE-240)
     finally:
         t.set_articulation("CTS-SPN.lid", 0.0)
     assert t.shadow_log["check_path"] >= 2 and t.shadow_log["disagreements"] == []
@@ -46,9 +46,9 @@ def test_shadow_agrees_on_handoffs_and_keeps_refusals(shadow):
 
 def test_native_mode_keeps_the_strict_refusals():
     t = Twin(checker="native")
-    park = list(K.PARK_DEG)
-    r = t.check_path([park, list(K.PARK_EXIT_DEG)], "fork")
-    assert not r.ok and t._check_path([park, list(K.PARK_EXIT_DEG)], "fork").status == r.status
+    path = [list(K.HUB_DEG), [0.0, -120.0, -30.0, 30.0, 0.0, 0.0]]   # the wafer through the riser tube C01
+    r = t.check_path(path, "fork", True)
+    assert not r.ok and t._check_path(path, "fork", True).status == r.status
 
 
 def test_shadow_refuses_a_disagreement(shadow, monkeypatch):

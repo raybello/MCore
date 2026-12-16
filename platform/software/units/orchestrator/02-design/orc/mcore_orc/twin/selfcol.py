@@ -86,13 +86,12 @@ PROVISIONAL = {
     "arm-self-fold-arm-int-r06": {
         "families": [["base_link", "link1", "link2"],
                      ["link5", "link6", "tool-fork", "tool-none", "tool-docking", "fork-neck", "fork-tines", "wafer"]],
-        "reason": "the ARM-INT park [0, -75, -10, 70, 0, 0] deg (ARM-INT-R06) and the stored transits through it fold "
-                  "the wrist into the upper arm and hang the changer / fork neck into the arm's own base on the vendor "
-                  "B601-DM meshes (park: link2-link6, link1-link6, base_link-link6, link2-link5, link1-link5, "
-                  "base_link/link1 vs the changer and neck). Until ARM-INT re-teaches park and the transits are "
-                  "re-planned, the simulation accepts this fold family only (base_link, link1, link2 against link5, "
-                  "link6 and the tool bodies); every other self pair is checked (SW-ORC-R37, owner direction "
-                  "2026-12-15; SW-UI calcs/park_search.out.md)",
+        "reason": "the taught CTS-SPN hand-off (F9) folds the wrist and the changer / fork into the arm's own base on "
+                  "the vendor B601-DM meshes (base_link against link5, link6 and the fork, to -1.4 mm). The park no "
+                  "longer does (ARM-INT park cradle, MCORE-240: the cradle park is clean in every tool state). Until "
+                  "the CTS-SPN layout change (F9 study, MCORE-240), the simulation accepts this fold family only "
+                  "(base_link, link1, link2 against link5, link6 and the tool bodies); every other self pair is "
+                  "checked (SW-ORC-R37)",
     },
     "cts-handoff-link4-base": {
         "floors": {("base_link", "link4"): 0.5},

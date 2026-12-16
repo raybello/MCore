@@ -59,6 +59,15 @@ structure:                  # owner direction 2026-12-15: every part of these gr
     ELC: 20.0               # ICD-03 3.4: 20 mm to other stations
   mount_contact:            # designed mounting contact, excluded by name only
     - {bodies: [link1], parts: ["ARM-INT-P01 riser top plate"]}   # base_link (not a twin body) sits on P01; link1 turns on it
+  cradle:                   # ARM-INT park cradle (SW-ORC-R37; ARM-INT design 6.2, review.md items 24-31, MCORE-240):
+                            # floors owned by the cradle bodies, not exclusions; the real cell applies them too
+    parts: ["ARM-INT-P0[789] park cradle*", "ARM-INT-C1[2-5] park cradle*"]
+    seating:                # designed fit: the seating link rests on its own head (TPU pad faces) at park and on the
+      "ARM-INT-P08 park cradle head link3": [link3]   # fixed final leg
+      "ARM-INT-P09 park cradle head link6": [link6]
+    fit_floor: 1.0          # every other body, at park (within 0.5 deg) and on the fixed leg park <-> PARK_EXIT (15 mm)
+    zone_floor: 5.0         # cradle approach zone: the flange within zone_mm of its pre-seat (PARK_EXIT) position
+    zone_mm: 60.0           # (and J1 within 15 deg of park); everywhere else structure.rules.ARM (10 mm)
 seat_parts:                 # parts the wafer/paddle may touch at its own seat (designed fits, WET-BNC 3.1)
   WIO: ["*PEEK buttons*", "*PEEK stop pins*", "*M01 shelf*", "*M01 chuck*"]   # stops: a lifted wafer clears them by 1.0 (WIO-CAS 4.1)
   CTS-SPN: ["*M05 vacuum chuck*"]

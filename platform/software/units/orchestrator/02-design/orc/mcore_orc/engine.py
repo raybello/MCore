@@ -24,7 +24,7 @@ from .interlocks import Refusal, run_checks
 from .packml import Command, Mode, State, TransitionError
 from .record import Recorder
 
-PARK = (0.0, -75.0, -10.0, 70.0, 0.0, 0.0)  # ARM-INT-R06 park pose (kinematics.PARK_DEG)
+PARK = K.PARK_DEG  # ARM-INT-R06 park pose (seated on the cradle)
 
 RANK = {"ok": 0, "amber": 1, "red": 2}
 

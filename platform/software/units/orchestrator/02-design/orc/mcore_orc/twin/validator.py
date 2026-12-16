@@ -489,6 +489,15 @@ class Twin:
         part = sb.key.split(":", 1)[1] if ":" in sb.key else ""
         if "|mount:" in sb.key and any(body_name in mc["bodies"] and part in mc["parts"] for mc in a.get("mount_contact", [])):
             return None
+        cr = a.get("cradle")
+        if cr and self._q_now is not None and any(fnmatch.fnmatch(part, x) for x in cr["parts"]):
+            zone = self.cradle_zone(self._q_now)
+            if zone == "fit":
+                if body_name in (cr.get("seating") or {}).get(part, []):
+                    return None  # the seating link on its own head: designed fit (SW-ORC-R37)
+                return float(cr["fit_floor"])
+            if zone == "approach":
+                return float(cr["zone_floor"])
         for c in self.scoped_contacts:
             if body_name not in c["bodies"] or part not in c["parts"] or self._scoped_off:
                 continue
@@ -502,6 +511,61 @@ class Twin:
                     c["anchors"] - np.asarray(self._q_now, float)), axis=1))) <= c["near_deg"]:
                 return None  # within near_deg of an anchor pose (park, or a hand-off segment end)
         return float(a["rules"][sb.station])
+
+    def _is_cradle(self, sb) -> bool:
+        cr = (self.cfg.get("structure") or {}).get("cradle")
+        part = sb.key.split(":", 1)[1] if ":" in sb.key else ""
+        return bool(cr) and any(fnmatch.fnmatch(part, x) for x in cr["parts"])
+
+    def _vendor_distance(self, link: str, m, sb) -> tuple[float, fcl.DistanceResult]:
+        """Distance from the vendor B601-DM link mesh (selfcol, decimated, minus its deviation and the part's) to a
+        structure body: conservative and close to exact, used for the cradle floors."""
+        bvh, dev = self.selfcheck.links[link][:2]
+        r = fcl.DistanceResult()
+        d = fcl.distance(fcl.CollisionObject(bvh, _rot(m[:3, :3], m[:3, 3])), sb.obj, fcl.DistanceRequest(), r)
+        return float(d) - dev - sb.deviation, r
+
+    CRADLE_NEAR_MM = 12.0    # a moving body's box this close to a cradle part's box: the cradle rules may apply
+
+    def cradle_near(self, q_deg) -> bool:
+        """True where the cradle rules (pose-dependent floors, the vendor-mesh link distance) can change a check:
+        inside the fit or approach zone, or any moving body's box within the ARM rule + 2 mm of a cradle part's box.
+        The native checker hands such queries to this module (its rules are per pair, not per pose)."""
+        cr = (self.cfg.get("structure") or {}).get("cradle")
+        if not cr:
+            return False
+        if self.cradle_zone(q_deg) is not None:
+            return True
+        if getattr(self, "_cradle_box", None) is None:
+            boxes = [(sb.lo, sb.hi) for sb in self.static if self._is_cradle(sb)]
+            self._cradle_box = (np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)) if boxes else ()
+        if not self._cradle_box:
+            return False
+        lo, hi = self._cradle_box
+        for body, m in self.placed_moving(q_deg, "docking", False) + self.placed_moving(q_deg, "fork", True):
+            w = body.local_verts @ m[:3, :3].T + m[:3, 3]
+            gap = np.maximum(np.maximum(lo - w.max(0), w.min(0) - hi), 0.0)
+            if float(np.linalg.norm(gap)) <= self.CRADLE_NEAR_MM:
+                return True
+        return False
+
+    def cradle_zone(self, q_deg) -> str | None:
+        """'fit' at park (within 0.5 deg) and on the fixed leg park <-> PARK_EXIT; 'approach' inside the cradle
+        approach zone (flange within zone_mm of its PARK_EXIT position, J1 within 15 deg of park); else None."""
+        cr = (self.cfg.get("structure") or {}).get("cradle")
+        if not cr:
+            return None
+        q = np.asarray(q_deg, float)
+        park, exit_ = np.asarray(K.PARK_DEG, float), np.asarray(K.PARK_EXIT_DEG, float)
+        from .exclusions import on_leg
+        if float(np.max(np.abs(q - park))) <= 0.5 or on_leg(q, park, exit_, tol_deg=0.05):
+            return "fit"
+        if abs(q[0] - park[0]) > 15.0:
+            return None
+        if getattr(self, "_exit_flange", None) is None:
+            self._exit_flange = K.flange(K.rad(list(exit_)))[:3, 3] * 1000.0
+        f = K.flange(K.rad(list(q)))[:3, 3] * 1000.0
+        return "approach" if float(np.linalg.norm(f - self._exit_flange)) <= float(cr["zone_mm"]) else None
 
     PLAN_MARGIN = 0.5  # mm added to every rule in the planner's test, so planned paths pass the full check
 
@@ -556,6 +620,8 @@ class Twin:
                 if d - sb.deviation < rule and body.fine is not None:
                     d = fcl.distance(fcl.CollisionObject(body.fine, _rot(m[:3, :3], m[:3, 3])), sb.obj, req,
                                      fcl.DistanceResult())
+                if d - sb.deviation < rule and body.kind == "link" and self._is_cradle(sb):
+                    d = self._vendor_distance(body.name, m, sb)[0] + sb.deviation   # exact link mesh (R37 floor)
                 if d - sb.deviation < rule:
                     return False
         return True
@@ -629,6 +695,13 @@ class Twin:
                     part = sb.part_of_face[dres.b2] if 0 <= dres.b2 < len(sb.part_of_face) else ""
                     seat = 0 <= dres.b2 < len(sb.seat_faces) and bool(sb.seat_faces[dres.b2])
                     d_cons = d - sb.deviation - body.deviation
+                    if d_cons < rule and body.kind == "link" and self._is_cradle(sb):
+                        # the cradle floor is on exact geometry (SW-ORC-R37): the vendor link mesh, its decimation
+                        # deviation subtracted, replaces the point model against the cradle parts
+                        d_cons, vres = self._vendor_distance(body.name, m, sb)
+                        d = d_cons + sb.deviation
+                        dres = vres
+                        part = sb.part_of_face[dres.b2] if 0 <= dres.b2 < len(sb.part_of_face) else part
                     if d <= 0:
                         # In contact. Where the contact may be excused as a designed seat fit, look at every contacting
                         # triangle: the excuse holds only if all of them are seat faces (MCORE-249: with one contact,
@@ -669,6 +742,9 @@ class Twin:
                 dd = float(w[:, 2].min() - wl["deck_z"])
                 mins[(body.name, "deck")] = PairResult(body.name, "deck", "deck top", round(dd, 2), r["arm_deck"],
                                                        "ok" if dd >= r["arm_deck"] else ("red" if dd <= 0 else "amber"))
+        if self.cradle_zone(q_deg) == "fit" and float(np.max(np.abs(np.asarray(q_deg, float) -
+                                                                  np.asarray(K.PARK_DEG, float)))) <= 0.5:
+            res.messages.append("seated (designed fit)")   # SW-ORC-R37: the parked arm rests on the park cradle
         for p in self.selfcheck.check(q_deg, tool, wafer):  # arm self-collision (SW-ORC-R37): link-link, tool-link
             mins[(p.a, f"SELF:{p.b_part}")] = p
         res.min_by_pair = sorted(mins.values(), key=lambda p: p.distance_mm - (p.rule_mm if p.rule_mm > -1e9 else 0))

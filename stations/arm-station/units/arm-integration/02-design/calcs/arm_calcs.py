@@ -16,6 +16,8 @@ scene.py (bench layout and hand-off targets).
   I  riser stiffness and fasteners (R01)
   J  cable service loops (R14)
   K  transfer timing vs SYS-010 (R03, R04)
+  L  park cradle columns (MCORE-240): static deflection at the seat, power-off hit, natural frequency, column-to-plate
+     joint, base plate and its deck bolts (loads from park_cradle.py data/park.json, sections from ../cad)
 """
 import json
 import math
@@ -332,7 +334,9 @@ tau_park = gravity_torques(QPARK, MOUNT, 0.18, np.array([0, 0, 0.10]))
 row("park gravity torque J2 / J3 / J4 (fork on the arm)",
     f"{abs(tau_park[1]):.2f} / {abs(tau_park[2]):.2f} / {abs(tau_park[3]):.2f}", "N·m",
     "unpowered, J3 turns <= 10 deg to its 0 deg stop; the rest stops it within 2 mm (R12)")
-(Path(__file__).resolve().parent / "data" / "park.json").write_text(json.dumps(dict(
+# F2 is the first (point-model) park search. The park pose and the cradle now come from park_cradle.py (vendor meshes,
+# MCORE-240), which owns data/park.json; F2 keeps its rows for the record and writes data/park_f2.json only.
+(Path(__file__).resolve().parent / "data" / "park_f2.json").write_text(json.dumps(dict(
     q_deg=[round(float(v / D2R), 1) for v in QPARK], contact_r=round(r_c * 1e3, 1), contact_z=round(pl[2] * 1e3, 1),
     contact_az_deg=round(az_c, 1)), indent=1))
 
@@ -438,6 +442,148 @@ row("arm time per wafer", f"{n_xfer * t_xfer / 60:.1f}", "min", "SYS-010: <= 8 h
 t_swap = 2 * (move_time(0.5, 0.25, 2.0) + 2 * 0.06 / 0.02 + 2.0)
 row("tool swap rack -> dock (2 moves, 2 couplings at 2 s)", f"{t_swap:.0f}", "s", "")
 
+# ================================================================= L
+h("L  Park cradle columns (MCORE-240): C12 3/4 in 6061-T6 square tube on the Carvera base plate P07")
+PK = json.loads((Path(__file__).resolve().parent / "data" / "park.json").read_text())
+CAD = json.loads((Path(__file__).resolve().parent.parent / "cad" / "cad_report.json").read_text())
+PS = PK["summary"]
+SY_6061, E_6061 = 276e6, 68.9e9           # 6061-T6 yield and modulus (ASM Aerospace Specification Metals data sheet)
+RHO_AL = 2700.0
+TPU_E, TPU_R, TPU_T = 26e6, 0.030, PS.get("sag_hit_depth", 38.1) * 1e-3   # park_cradle.py J (Winkler TPU model)
+M6_AS, A2_70_SY = 20.1e-6, 450e6          # ISO 898 / ISO 3506-1 A2-70 yield 450 MPa
+F_PRE = 3000.0                            # N, M6 A2-70 tie-rod at ~5 N·m (VDI 2230 class value; UNVERIFIED)
+MU_FOOT = 0.3
+DECK_BOLT_CAP = A2_70_SY * M6_AS          # M6 A2-70 at yield, N
+STRIP = 0.5 * math.pi * 6e-3 * 6.35e-3 * 0.58 * SY_6061   # M6 thread in 6.35 mm 6061 (shear area 0.5 pi d Le)
+BASE_TOP = (1.0 + 6.35) * MM              # shim + plate, deck z of the column foot
+
+
+def col_props(b, tw):
+    I_ = (b ** 4 - (b - 2 * tw) ** 4) / 12
+    A_ = b ** 2 - (b - 2 * tw) ** 2
+    return I_, A_
+
+
+def tpu_energy_force(E, L_head):
+    """series hit: TPU Winkler cylinder (F = C d^1.5) in series with the column along the flank normal"""
+    C = 4 / 3 * TPU_E * L_head / TPU_T * math.sqrt(2 * TPU_R)
+    return C
+
+
+def col_check(name, seat, b=19.05e-3, tw=1.65e-3, t_plate=6.35e-3, spigot=0.0, report=True):
+    zbot = seat["profile"]["zbot"] * MM
+    apex_z = seat["apex_deck"][2] * MM
+    top = apex_z + zbot                                    # column top = head socket floor
+    plate_top = BASE_TOP + (t_plate - 6.35e-3)
+    L = top - plate_top
+    cz = max(c[2] for c in seat["contacts_deck"]) * MM    # contact line height (deck)
+    e = cz - top                                           # head above the column top
+    I_, A_ = col_props(b, tw)
+    EI = E_6061 * I_
+    # flexibility at the load point of a cantilever L with the force at height L + e (rigid head)
+    f_lat = L ** 3 / (3 * EI) + e * L ** 2 / EI + e ** 2 * L / EI
+    k_lat = 1 / f_lat
+    link = seat["link"]
+    ld = PS["seat_loads"][link]
+    d_static = ld["lateral"] * f_lat
+    m_col = A_ * L * RHO_AL
+    m_head = CAD[[k for k in CAD if k.startswith(("ARM-INT-P08", "ARM-INT-P09")) and k.endswith(link)][0]]["mass"] / 1000
+    k_top = 3 * EI / L ** 3
+    f1 = math.sqrt(k_top / (m_head + 0.24 * m_col)) / 2 / math.pi
+    m_arm = ld["vertical"] / g
+    f1_arm = math.sqrt(k_top / (m_head + 0.24 * m_col + m_arm)) / 2 / math.pi
+    # power-off hit on this head: energy of the worst first hit, TPU in series with the column (flank normal 45 deg:
+    # the lateral component bends the column, the axial path is rigid)
+    E = PS["sag_hit_by_head"].get(link, 0.0) * 1e-3
+    L_head = (seat["x_range"][1] - seat["x_range"][0]) * MM
+    C = tpu_energy_force(E, L_head)
+    k_n = k_lat / math.sin(math.radians(45)) ** 2
+    lo, hi = 0.0, 1e5
+    for _ in range(200):
+        F = 0.5 * (lo + hi)
+        d = (F / C) ** (2 / 3)
+        if 0.4 * C * d ** 2.5 + F ** 2 / (2 * k_n) < E:
+            lo = F
+        else:
+            hi = F
+    F_hit = lo
+    F_rigid = C * (E / (0.4 * C)) ** 0.4 ** 1 if E > 0 else 0.0
+    F_rigid = C * ((E / (0.4 * C)) ** (1 / 2.5)) ** 1.5 if E > 0 else 0.0
+    F_lat = F_hit * math.sin(math.radians(45))
+    M_root = F_lat * (L + e)
+    s_root = M_root * (b / 2) / I_
+    # column-to-plate joint: tie-rod preload holds the tube end on the plate up to M_open; above it the joint opens
+    # about a tube edge and the rod carries M / (b / 2); with a spigot the tube walls bear on it over its height
+    if spigot > 0:
+        T_rod = F_PRE
+        p_bear = M_root / spigot / (tw * b)
+        joint = f"spigot {spigot * 1e3:.0f} mm: wall bearing {p_bear / 1e6:.0f} MPa (x {SY_6061 / p_bear:.1f}); rod at preload"
+        m_joint = SY_6061 / p_bear
+    else:
+        M_open = F_PRE * b / 2
+        T_rod = F_PRE if M_root <= M_open else M_root / (b / 2)
+        joint = (f"preload {F_PRE:.0f} N holds to {M_open:.1f} N·m; " + ("closed" if M_root <= M_open else "opens") +
+                 f": rod {T_rod:.0f} N")
+        m_joint = min(A2_70_SY * M6_AS / T_rod, STRIP / T_rod)
+    slip = MU_FOOT * F_PRE / F_lat if F_lat else math.inf
+    # base plate: the root moment into the plate over an effective width 2 b; deck bolts: the moment reacted by the
+    # nearest fixing (pin or clamp bolt) of the 3-2-1 set
+    w_eff = 2 * b
+    s_plate = M_root / (w_eff * t_plate ** 2 / 6)
+    fx = CAD["cradle_fixing"]
+    foot = min(fx["feet"], key=lambda f_: math.hypot(f_[0] - seat["apex_deck"][0], f_[1] - seat["apex_deck"][1]))
+    lever = min(math.hypot(foot[0] - q_[0], foot[1] - q_[1]) for q_ in [fx["pin"]] + fx["bolts"]) * MM
+    T_bolt = M_root / lever
+    res = dict(L=L, e=e, I=I_, k_lat=k_lat, d_static=d_static, f1=f1, f1_arm=f1_arm, F_hit=F_hit, F_rigid=F_rigid,
+               M=M_root, s_root=s_root, m_root=SY_6061 / s_root, joint=joint, m_joint=m_joint, slip=slip,
+               s_plate=s_plate, m_plate=SY_6061 / s_plate, T_bolt=T_bolt, m_bolt=DECK_BOLT_CAP / T_bolt, E=E,
+               lat=ld["lateral"], tool=ld["lateral_tool"])
+    if report:
+        sec_ = f"{b * 1e3:.2f} sq x {tw * 1e3:.2f}, plate {t_plate * 1e3:.2f}" + (f", spigot {spigot * 1e3:.0f}" if spigot else "")
+        print(f"  --- {name} ({sec_}): column L {L * 1e3:.1f} mm, contact {e * 1e3:.1f} mm above its top; "
+              f"I {I_ * 1e12:.0f} mm^4, lateral stiffness at the seat {k_lat / 1e3:.1f} N/mm")
+        row("(1) static seat deflection, worst lateral load " + f"{ld['lateral']:.1f} N ({ld['lateral_tool']})",
+            f"{d_static * 1e3:.3f}", "mm", "")
+        row("(2) power-off hit, TPU in series with the column " + f"({E * 1e3:.0f} mJ)", f"{F_hit:.0f}", "N",
+            f"rigid column (TPU only): {F_rigid:.0f} N")
+        row("    root moment / bending stress", f"{M_root:.1f} / {s_root / 1e6:.0f}", "N·m/MPa",
+            f"6061-T6 yield 276 MPa: x {SY_6061 / s_root:.1f}")
+        row("    base plate bending (effective width 2b)", f"{s_plate / 1e6:.0f}", "MPa", f"x {SY_6061 / s_plate:.1f}")
+        row(f"    deck bolt tension (nearest fixing {lever * 1e3:.0f} mm)", f"{T_bolt:.0f}", "N",
+            f"M6 A2-70 {DECK_BOLT_CAP / 1e3:.1f} kN: x {DECK_BOLT_CAP / T_bolt:.1f}")
+        row("(3) first natural frequency, column + head", f"{f1:.0f}", "Hz",
+            f"with the parked arm's seat mass ({m_arm:.2f} kg, lower bound): {f1_arm:.0f} Hz")
+        row("(4) column-to-plate joint at the hit", f"x {m_joint:.1f}", "", joint +
+            f"; foot slip x {slip:.1f} (mu 0.3 x preload)")
+    return res
+
+
+SEATS_L = {s_["link"]: s_ for s_ in PK["seats"]}
+base = {k: col_check(f"column under {k} (as designed)", v) for k, v in SEATS_L.items()}
+stack, cap3 = 0.56, 1.0
+d3 = base["link3"]["d_static"] * 1e3
+row("link3 capture after the static deflection: 1.0 - (0.56 + deflection)", f"{cap3 - stack - d3:+.2f}", "mm",
+    "conservative: the deflection is a repeatable offset under the same load, taught out at park")
+f_rock = math.sqrt(k_rot / J_arm) / 2 / math.pi          # section I
+for k_, r_ in base.items():
+    row(f"(3) column under {k_} + head vs the riser rocking mode {f_rock:.0f} Hz", f"{r_['f1'] / f_rock:.2f}", "ratio",
+        "empty column while the arm works: no load on it, nothing to excite")
+row("(3) parked: coupled arm-on-column lateral mode (lower bound)",
+    f"{min(r_['f1_arm'] for r_ in base.values()):.0f}", "Hz",
+    "near a position-loop bandwidth (UNVERIFIED): drop holding torque once seated; tap test in 05")
+row("link4 -> P08 at the seat (BRep 3.41 mm) less the link3 column deflection", f"{3.41 - d3:.2f}", "mm",
+    "floor 1.0 mm (review.md item 25)")
+worst = min(min(r["m_root"], r["m_joint"], r["m_plate"], r["m_bolt"]) for r in base.values())
+row("smallest strength margin (root, joint, plate, deck bolts)", f"x {worst:.1f}", "", "target x 2")
+FIX = dict(t_plate=12.7e-3, spigot=12.0e-3)   # proposed fix if a margin is under 2: P07 1/2 in with milled spigots
+if worst < 2:
+    print("  proposed fix: P07 from 1/2 in 6061 with a 12 mm square spigot under each column (the tube slips over it;"
+          " the moment bears on the tube walls, the tie-rod only clamps):")
+    fixed = {k: col_check(f"column under {k} (fix)", v, **FIX) for k, v in SEATS_L.items()}
+    row("smallest strength margin with the fix", f"x {min(min(r['m_root'], r['m_joint'], r['m_plate'], r['m_bolt']) for r in fixed.values()):.1f}", "", "")
+(Path(__file__).resolve().parent / "data" / "cradle_columns.json").write_text(json.dumps(
+    {k: {kk: (round(vv, 6) if isinstance(vv, float) else vv) for kk, vv in r.items()} for k, r in base.items()}, indent=1))
+
 # ================================================================= poses draft
 lines = ["# DRAFT poses from calcs/arm_calcs.py (design B1/B2/F2). Joint angles in degrees, URDF zero.",
          "# Re-taught on the real cell in 04-build (R04); this file seeds config/poses.yaml.",
@@ -448,5 +594,5 @@ for nm, poses in SEQ.items():
         lines.append(f"    {k}: [{', '.join(f'{v / D2R:.1f}' for v in q)}]")
 lines.append(f"park: [{', '.join(f'{v / D2R:.1f}' for v in QPARK)}]")
 (Path(__file__).resolve().parent / "poses_draft.yaml").write_text("\n".join(lines) + "\n")
-print("\nposes_draft.yaml and data/park.json written.")
+print("\nposes_draft.yaml and data/park_f2.json written (data/park.json is park_cradle.py's).")
 print("\nDone.")

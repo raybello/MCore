@@ -105,9 +105,11 @@ def test_dry_run_reports_pairs_and_mode(twin):
             bad = dry_run(c, [{"action": "move_joints", "args": {"q_deg": [0, -160, -60, 0, 0, 0]}}])
             ms = bad["steps"][0]["motions"]
             assert bad["status"] == "red" and any(m["violations"] and m["parts"] for m in ms)
-            # off the fixed park exit leg the forearm on the park rest P04 is a hard contact (SW-ORC-R38)
-            nudge = dry_run(c, [{"action": "move_joints", "args": {"q_deg": [5, -75, -10, 70, 0, 0]}}])
-            assert nudge["status"] == "red" and any("ARM-INT-P04" in p for m in nudge["steps"][0]["motions"]
+            # off the fixed park leg the park cradle is a hard body (SW-ORC-R37 approach zone, 5 mm)
+            q = list(K.PARK_DEG)
+            q[0] += 5.0
+            nudge = dry_run(c, [{"action": "move_joints", "args": {"q_deg": q}}])
+            assert nudge["status"] == "red" and any("park cradle" in p for m in nudge["steps"][0]["motions"]
                                                     for p in m["parts"])
             ok = dry_run(c, [{"action": "move_joints", "args": {"q_deg": list(K.PARK_EXIT_DEG)}}])
             assert ok["ok"], ok

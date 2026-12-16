@@ -133,8 +133,11 @@ ALLOC = {
     ],
     "ARM-INT": [
         (["ARM-INT-C04"], 59.90, "LL-23 Seeed discharge module, PAGE $59.90"),
-        (["ARM-INT-C01", "ARM-INT-C02", "ARM-INT-C03", "ARM-INT-C08"], 50.0,
-         "90 x 90 x 3 tube cut to length + M4 rod, nuts, rivet nuts, ASSUMPTION"),
+        (["ARM-INT-C01", "ARM-INT-C02", "ARM-INT-C03"], 50.0,
+         "90 x 90 x 3 tube cut to length + M4 rod, nuts, ASSUMPTION"),
+        (["ARM-INT-P07", "ARM-INT-C12", "ARM-INT-C13", "ARM-INT-C14", "ARM-INT-C15"], 35.0,
+         "park cradle (MCORE-240): 1/4 in 6061 offcut $8, 1 m 3/4 in square tube $12, 2 m M6 rod + nuts $6, "
+         "locating pin + 2 M6 bolts $8, M3 screws $1, ASSUMPTION (CXY-M0x stock class); TPU heads print ($0)"),
         (["ARM-INT-P01", "ARM-INT-P02"], 20.0, "2 SendCutSend 3.175 plates at ELC-PWR-P03 $10"),
         (["ARM-INT-C05", "ARM-INT-C06", "ARM-INT-C07"], 45.0,
          "2 m torsion-rated 12-core robot cable ASSUMPTION $30, PU tube 4 m, straps"),

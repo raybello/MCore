@@ -18,13 +18,15 @@ def bad(results):
     return {(p.a, p.b_part): p.status for p in results if p.status != "ok"}
 
 
-def test_arm_int_park_self_collides_on_the_strict_twin(strict_twin):
-    r = bad(strict_twin.selfcheck.check(list(K.PARK_DEG), "fork", False))
+OLD_PARK = [0.0, -75.0, -10.0, 70.0, 0.0, 0.0]   # retired (ARM-INT MCORE-240): folds the wrist into the arm base
+
+
+def test_old_park_self_collides_and_the_cradle_park_is_clean(strict_twin):
+    r = bad(strict_twin.selfcheck.check(OLD_PARK, "fork", False))
     assert r[("link2", "link6")] == "red" and r[("base_link", "link6")] == "red"
-    assert r[("base_link", "tool-fork")] == "red"                     # the changer hangs into the arm base
-    c = strict_twin.check_pose(list(K.PARK_DEG), "fork", False)
-    assert c.status == "red" and any(v.b == "SELF" for v in c.violations)
-    assert not strict_twin.pose_ok(list(K.PARK_DEG), "fork", False)
+    for tool, wafer in (("fork", False), ("fork", True), (None, False), ("docking", False)):
+        assert not bad(strict_twin.selfcheck.check(list(K.PARK_DEG), tool, wafer)), (tool, wafer)
+    assert strict_twin.pose_ok(list(K.PARK_DEG), "fork", False)
 
 
 def test_proposed_park_is_clean_and_rules(strict_twin):
@@ -53,16 +55,19 @@ def test_planted_self_collision_refused_in_every_mode_and_reported(twin):
     run(go())
 
 
-def test_startup_refuses_self_colliding_park_without_the_named_exclusion():
+def test_startup_without_the_fold_allowance_refuses_stored_transits_not_the_park():
+    """The cradle park is clean (MCORE-240); the stored transits were planned in simulation with the F9 fold
+    allowance (arm-self-fold-arm-int-r06), so without it start-up refuses them, never the park."""
     async def go():
         from mcore_orc.cell import Cell
-        with pytest.raises(TaughtPoseError, match="park tool=fork"):
+        with pytest.raises(TaughtPoseError, match="stored transit") as e:
             await Cell.simulated(twin_exclusions=("cts-lid-arm-int-neck",))
+        assert "park tool=" not in str(e.value)
     run(go())
 
 
 def test_named_exclusions_are_scoped_and_logged(twin):
-    assert any("arm-self-fold-arm-int-r06" in w for w in twin.geo.warnings)
+    assert any("arm-self-fold-arm-int-r06" in w for w in twin.geo.warnings)    # F9: the CTS hand-off fold only
     assert any("cts-handoff-link4-base" in w for w in twin.geo.warnings)
     assert not bad(twin.selfcheck.check(list(K.PARK_DEG), "fork", False))   # the fold family only, in simulation
     assert frozenset(("base_link", "link3")) not in twin.selfcheck.allowed

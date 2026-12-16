@@ -24,7 +24,7 @@ The B601-DM was ordered as the Unassembled Kit (Body Motor Kit + Body Structure 
 - **Assembly guide:** follow the official Seeed reBot Arm B601-DM assembly document (shipped with the kit or available from the product page). Do not skip the torque specs on the joint fasteners.
 - **Joint zero calibration:** after assembly, run the zero-calibration procedure from `rebot_driver` (or the vendor's calibration tool) for all six joints. Record the calibration offsets in `04-build/build-log/arm-calibration.json`.
 - **Time estimate:** 4–6 hours for a first-time build.
-- **Verification:** after calibration, verify that the park pose `[0, −75, −10, 70, 0, 0]°` is reachable and that J5 ± 90° limit is correct per the URDF. Run one manual jog through each joint's full range.
+- **Verification:** after calibration, verify that the park pose `[−147.5, −80, −30, −8, −8, −90]°` (seated on the park cradle, design §6.2) is reachable and that J5 ± 90° limit is correct per the URDF. Run one manual jog through each joint's full range.
 - **Mass and joint limits check:** weigh the assembled arm; compare against the design value of 4.7 kg (ARM-INT-R16). Confirm the URDF joint limits (J1 ±160°, J2 −180…0°, J3 −180…0°, J4 −107…90°, J5 ±90°, J6 ±180°) against the delivered firmware. If limits differ, update `calcs/arm_calcs.py` and re-run the reachability study before teaching poses.
 - **Soft gripper:** not used by the cell (ATC carries the tools). Store it as a spare; do not remove any design reference to the gripper in the URDF or calcs.
 
@@ -34,7 +34,7 @@ See B1. Run calibration with the arm mounted on its riser (B3) so the gravity mo
 
 ## B3 · Riser build and mount
 
-Build and mount the riser assembly (C01 tube, P01 top plate, P02 bottom plate, C02 rods, C03 nuts) per design §4.1. Mount the park rest P04 (B4 receptacle). Cable and clip the harness.
+Build and mount the riser assembly (C01 tube, P01 top plate, P02 bottom plate, C02 rods, C03 nuts) per design §4.1. Build the park cradle (design §6.2): print P08/P09 in TPU 95A (100 % infill), mill P07, saw-cut C12, clamp the columns with C13, fit P07 on the deck grid (pin + 2 bolts), fit the heads (2 × M3 each). Cable and clip the harness.
 
 ## B4 · Discharge module receipt check and mount
 

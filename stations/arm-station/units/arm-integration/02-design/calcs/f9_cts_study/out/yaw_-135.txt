@@ -1,0 +1,2 @@
+{"yaw": -135.0, "best": [-6.41, [-120, -140, -100, -40, -60, 0], [-44, -134, -26, 37, 31, 160], {"self": -1.41, "self_pair": "base_link-link4", "cell": 0.2, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 10.3}]}
+{"yaw": 60.0, "best": [-6.1899999999999995, [-120, -60, -100, -40, 60, 0], [121, -134, -26, 37, 31, 160], {"self": -1.19, "self_pair": "base_link-link5", "cell": 0.3, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 10.3}]}
