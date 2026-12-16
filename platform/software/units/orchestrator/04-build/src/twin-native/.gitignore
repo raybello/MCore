@@ -1,0 +1,6 @@
+*.so
+*.pyd
+/build/
+*.egg-info/
+__pycache__/
+.coverage
