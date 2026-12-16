@@ -124,7 +124,12 @@ def main():
                 d = differences(ref, got)
                 if d:
                     stats["mismatched"][k] += 1
-                    stats["seat_rule_only"][k] += seat_only(ref, got)
+                    if seat_only(ref, got):
+                        stats["seat_rule_only"][k] += 1
+                    elif k == "1 thread":
+                        stats.setdefault("other", []).append(
+                            {"path": [[float(v) for v in q] for q in path], "tool": tool, "wafer": wafer, "own": own,
+                             "contact": contact, "lid": lid, "diff": d[:6]})
                     if len(stats["examples"]) < 10:
                         stats["examples"].append({"variant": k, "path": path, "tool": tool, "own": own,
                                                   "contact": contact, "diff": d[:5]})

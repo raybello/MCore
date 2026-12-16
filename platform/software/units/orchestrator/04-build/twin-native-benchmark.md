@@ -81,14 +81,18 @@ slack to a rule is within -3 to +5 mm; strict twin (the real cell) and simulatio
 | strict | 2,193 | 25,660 | 1,167 / 582 / 444 | 17 / 17 | **0** |
 | sim | 2,193 | 25,541 | 1,318 / 543 / 332 | 15 / 15 | **0** |
 
-Every difference is in the stricter direction and comes from the one deliberate difference: in contact (distance
+All 32 differences (identical on 1 and 4 threads) are in the stricter direction and come from the one deliberate
+difference; each was checked pose by pose (`seat_only` in the script classifies 28 directly; in the other 4 the path
+aggregate hides it, and per pose every differing pair is a Python-excused seat contact, rule -inf, that native
+reports red): in contact (distance
 ≤ 0) with its own station, a wafer, the tines or the neck is excused as designed seat contact only if **every**
 contacting triangle is a seat face; Python looks at the first contact FCL returns. Example (simulation twin, CTS-SPN
 hand-off perturbed by 3 deg, lid open): at sample 10 the fork tines penetrate the CTS **J01 spindle shaft** by 0.91 mm;
-Python excuses it (its one contact triangle is a seat face), native reports it red. In one call this moves only the
+Python excuses it (its one contact triangle is a seat face), native reports it red. The same at PRS-CHK: tines
+0.3 mm into a barb and a pin. In one call this moves only the
 first red pose, so the joint-margin message differs (8.5 deg against 8.9 deg) while verdict and pairs agree; the
 straight port, the pose-by-pose and the pair-by-pair variants all give that same native answer. **This is a weakness
-of the Python checker, not of the port**, raised as an intake item.
+of the Python checker, not of the port**: intake [MCORE-249](https://plane.raybello.com/voltpak/browse/MCORE-249/).
 
 ## 4. Engine flag and shadow mode
 

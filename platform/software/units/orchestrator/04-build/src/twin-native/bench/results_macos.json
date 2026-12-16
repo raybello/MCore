@@ -109,6 +109,10 @@
      "1 thread": 17,
      "4 threads": 17
     },
+    "seat_rule_only": {
+     "1 thread": 15,
+     "4 threads": 15
+    },
     "unsafe": {
      "1 thread": 0,
      "4 threads": 0
@@ -189,7 +193,82 @@
       ]
      }
     ],
-    "seconds": 293.5
+    "other": [
+     {
+      "path": [
+       [
+        26.68,
+        -135.015,
+        -11.923,
+        -51.871,
+        58.122,
+        68.18
+       ],
+       [
+        29.342,
+        -136.399,
+        -9.528,
+        -53.799,
+        55.205,
+        71.155
+       ],
+       [
+        26.0,
+        -135.263,
+        -8.384,
+        -48.57,
+        58.996,
+        67.282
+       ]
+      ],
+      "tool": "fork",
+      "wafer": false,
+      "own": "CTS-SPN",
+      "contact": "seat",
+      "lid": "CTS-SPN.lid",
+      "diff": [
+       "pair ('fork-tines', 'CTS-SPN', ''): python amber rule 3.0, native red rule 3.0"
+      ]
+     },
+     {
+      "path": [
+       [
+        -88.057,
+        -85.942,
+        -46.994,
+        8.55,
+        -47.298,
+        -38.728
+       ],
+       [
+        -89.23,
+        -86.954,
+        -46.309,
+        9.083,
+        -48.81,
+        -37.058
+       ],
+       [
+        -88.058,
+        -87.606,
+        -47.321,
+        8.548,
+        -46.735,
+        -37.359
+       ]
+      ],
+      "tool": "fork",
+      "wafer": false,
+      "own": "PRS",
+      "contact": "seat",
+      "lid": null,
+      "diff": [
+       "verdict python amber native red",
+       "pair ('fork-tines', 'PRS-CHK', ''): python amber rule 3.0, native red rule 3.0"
+      ]
+     }
+    ],
+    "seconds": 288.2
    },
    "sim": {
     "paths": 2193,
@@ -203,6 +282,10 @@
      "1 thread": 15,
      "4 threads": 15
     },
+    "seat_rule_only": {
+     "1 thread": 13,
+     "4 threads": 13
+    },
     "unsafe": {
      "1 thread": 0,
      "4 threads": 0
@@ -283,7 +366,81 @@
       ]
      }
     ],
-    "seconds": 276.8
+    "other": [
+     {
+      "path": [
+       [
+        26.688,
+        -136.46,
+        -12.228,
+        -52.993,
+        58.125,
+        68.198
+       ],
+       [
+        26.467,
+        -142.257,
+        -7.526,
+        -55.123,
+        60.364,
+        70.687
+       ],
+       [
+        27.27,
+        -135.057,
+        -10.966,
+        -53.445,
+        54.591,
+        73.181
+       ]
+      ],
+      "tool": "fork",
+      "wafer": false,
+      "own": "CTS-SPN",
+      "contact": "seat",
+      "lid": "CTS-SPN.lid",
+      "diff": [
+       "messages python ['30 samples', 'joint margin 8.5\u00b0 < 10.0\u00b0'] native ['30 samples', 'joint margin 8.9\u00b0 < 10.0\u00b0']"
+      ]
+     },
+     {
+      "path": [
+       [
+        -88.057,
+        -85.611,
+        -47.459,
+        9.344,
+        -47.298,
+        -38.726
+       ],
+       [
+        -86.873,
+        -81.926,
+        -48.724,
+        6.081,
+        -54.158,
+        -38.992
+       ],
+       [
+        -84.75,
+        -87.707,
+        -45.139,
+        13.707,
+        -50.561,
+        -45.546
+       ]
+      ],
+      "tool": "fork",
+      "wafer": false,
+      "own": "PRS",
+      "contact": "seat",
+      "lid": null,
+      "diff": [
+       "pair ('fork-tines', 'PRS-CHK', ''): python amber rule 3.0, native red rule 3.0"
+      ]
+     }
+    ],
+    "seconds": 272.0
    }
   }
  },
