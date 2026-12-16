@@ -78,7 +78,7 @@ On the four docking tools (scribe, probe, dispense, nozzle) the tool plate is ce
 dock ball-circle centre C** (ICD-02 §2.10), carried on a bracket from the tool's ball plate, so the B601-DM wrist stays
 28 mm clear of the PRS-OPT envelope at the dock (Project Manager decision on ARM-INT Q1, PR #34,
 [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)). The wafer fork (ARM-WEE) is not affected. Docking
-motion rules: ICD-02 §2.9. Side slide-in approach is also available ([MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/), PRS-DCK PR #65): descend to Fz×−34, slide +X 34 mm with 4.5 mm lift, drop 4.5 mm; corridor is stadium-shaped (semi-circles radius 50 mm at each end of the ±X travel arc).
+motion rules: ICD-02 §2.9. Side slide-in approach is also available ([MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/), PRS-DCK PR #65): descend to Fz×−34, slide +X 34 mm with 4.5 mm lift, drop 4.5 mm; corridor is stadium-shaped (semi-circles radius 32 mm — Ø64 column — at each end of the ±X travel arc; [MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/), PRS-DCK PR #65, ICD-08 §8.7).
 
 ## 5. Verification
 | Item | Method |
