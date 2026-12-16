@@ -64,7 +64,7 @@ Before/after the v1.2 rows 33–37 changes (rack corner to CUR, slots 4/5, WET w
 | CTS | 330–620 (spin coater only; spindle axis and hand-off at (535, 728), CTS-SPN design §3) | 650–850 | P | ≤ **5** (was 8 with the bake hotplate; ADR-0021 H6); CTS-SPN design 2.97 | ≤ 200 |
 | CUR (the cell's one hotplate: soft bake + cure, ADR-0021) | **0–260 for y 338–550**, plus x 0–155 for y 300–338 (the RCK corner x 155–260, y 338–435 goes to CUR, CUR-HOT design Q1) | 300–550 | P | ≤ 5; CUR-HOT design 3.27 | ≤ **180** (was 150; CUR-HOT design Q2: seat at z 160 for the arm, closed height 173 mm at the actuator top; the lid opens to 321 mm only while the arm serves CUR, CUR-HOT design §3) |
 | RCK | **155–395**, less the corner x < 260, y > 338 (to CUR) | **185–435** | P | ≤ 4, TBD-ARM-RCK | cradles **≤ 120**; ICD-04 plate tops of the parked tools at z 200 |
-| WIO | 0–330 | 0–150 | P | ≤ 5, TBD-WIO-CAS | ≤ 200 |
+| WIO | 0–330 | 0–150 | P | ≤ 5, TBD-WIO-CAS | ≤ 200 (the prealigner at x 215–315 stands ≤ 260 mm high at the east end of the zone) |
 | FDR | 620–1000 | 0–300 | P | ≤ 6, TBD-FDR-TAP | ≤ 150 |
 | Cell total | | | | ≤ 170 (SYS-024, owner decision 34, ADR-0017; was 130; FRM-BAS-R04 feet rated for it). Deck plates alone are 13.8 kg (FRM-BAS C3) | ≤ 1100 above bench (SYS-001) |
 
@@ -84,6 +84,8 @@ Before/after the v1.2 rows 33–37 changes (rack corner to CUR, slots 4/5, WET w
   the ARM-INT end-point check (CUR-HOT `cur_arm_check_output.txt`). Open item 01-6 is closed.
   **Amended 2026-12-14 (owner decision, ARM-RCK, [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)):** 5 tools, the spare tool is removed: slot 6 (325, 395) is
   dropped. The ARM-RCK design proposes new slot positions and plate heights (design Q1, Q2).
+  **Amended 2026-12-15 (ARM-RCK PR #78, [MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/)):** slot positions are updated to the ARM-RCK as-designed values: 1 (195, 305), 2 (275, 305), 3 (355, 305), 4 (355, 225), 5 (275, 225); slot plate tops at deck z 189 (tool seat z 189, z 200 is the ICD-04 plate top). ICD-01 §1.5 open corridor exception records the fork-cradle position.
+* **WIO prealigner at x 215–315 ([MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/), 2026-12-15):** the arm corridor rule (≤ 50 mm in the x 250–620 open region) does not apply to the x 250–330 band where the WIO zone extends, since the prealigner's 260 mm height is an allowed exception by its zone entry. The WIO zone runs to y ≤ 185 for x ≤ 200 mm.
 * **WET arm-side wall at x ≤ 300 and ≤ 400 mm** above the deck for y 550–850 (Q4), so the elbow clears it when the arm
   serves CTS and WET. Allocation to WET-EXH (WET-EXH-R07). The paddle opening (ICD-07 §7.4) is in that wall.
   **Tightened 2026-12-14 to x ≤ 285** (Project Manager option (a) on the WET-EXH design, PR #50,
@@ -143,6 +145,10 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
   * **CUR-HOT:** housing ≥ 4 mm from the left inner face (10 mm housing, 5 mm actuator in the design); valid because the housing outer surface stays ≤ 50 °C (30 °C at a 200 °C plate, CUR-HOT-R08; CUR-HOT design review Q2, PR #53, [MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/)).
   The arm keeps its own ≥ 30 mm to the enclosure faces (ARM-INT-R02); these deviations are station-to-wall only.
 * **Heat:** no printed part within 30 mm of a > 60 °C surface (DR-06). The CUR hotplate faces (the only hotplate, ADR-0021) are ≥ 30 mm from any neighbouring printed station part.
+* **Named zone exceptions** (ARM-RCK / SW-ORC design, 2026-12-15, [MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/)):
+  | Exception | Position (deck xy, mm) | Yaw | Height above deck | CTS clearance | WET clearance | Riser clearance | Record |
+  |---|---|---|---|---|---|---|---|
+  | Fork cradle (ARM-RCK slot 5; ARM-RCK PR #78) | (720, 410) | −120° | z 200 (plate top) | 28.0 mm | 45.0 mm | 69.8 mm | The fork cradle sits in the PRS zone because all five RCK-zone positions were checked by ARM-INT and the PRS zone corner cleared the CTS/WET wrist corridors with these margins (SW-ORC TV-1 twin). SW-ORC refuses any path that violates the margins above. |
 
 ### 1.6 Services entry per station
 * Each station gets **one** pass-through slot in the deck for its power/data harness and its utility tubing, 60 × 25 mm with a grommet. The default position is the station's rear-left corner. Exact positions are TBD-FRM-BAS and must avoid grid holes in use.
@@ -172,6 +178,7 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): WIO zone row: prealigner height note added. ARM-RCK amendment: slot positions updated to as-designed values, slot 6 dropped. §1.3: WIO prealigner corridor note added. §1.5: fork-cradle named zone exception added ([MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/)). | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §1.3: rack slot 6 (325, 395) dropped: 5 tools, the spare tool is removed (owner decision); PGM-REQ record [MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/) | agent:claude-arm-rck ([MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)) |
 | 2026-12-14 | PGM-REQ catch-up #2: §1.3 WET arm-side wall x ≤ 300 → **285** (mechanism x 285–304), WET hand-off (195, 690) ([MCORE-156](https://plane.raybello.com/voltpak/browse/MCORE-156/)); RCK corner x < 260, y > 338 to CUR, slots 4 → (355, 225), 5 → (275, 225), CUR height cap 150 → **180**, 01-6 closed ([MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/)); CTS row at (535, 728); §1.5 station-to-wall deviations CTS 5 mm (back), CUR ≥ 4 mm (left); §1.6 CTS Ø40 exhaust pass-through at (515, 778) ([MCORE-151](https://plane.raybello.com/voltpak/browse/MCORE-151/)); roll-up 154.1–162.0 kg, margin 8.0 kg ([MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | One hotplate (owner decision 38, ADR-0021): CTS zone coater only, ≤ 8 → 5 kg; CUR is the soft-bake + cure hotplate; 01-5 closed; §1.5 heat rule names one hotplate; roll-up figures | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

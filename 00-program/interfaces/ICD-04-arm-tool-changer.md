@@ -70,7 +70,7 @@ Every tool that the arm carries, the rack holds or the dock receives carries the
 
 ### 4.6 Rack interface
 Each tool plate also carries the ICD-02 ball set (docking tools) or simple vee pads (wafer fork). This
-lets it sit in its ARM-RCK cradle (ICD-02 §2.8) with the master able to couple from above. Pick-from-rack
+lets it sit in its ARM-RCK cradle (ICD-02 §2.8) — fitted with the **RCK-M05 collar**: Ø48 × 6.5 mm disc, 3 tabs with 2.0 mm vee inserts at 15°/165°/270°, collar underside at z −10.8 mm below plate top ([MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/), [MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/)) — with the master able to couple from above. Pick-from-rack
 sequence: master approaches along −Z with pins aligned, couples, latches, the vacuum and ID checks pass, then it lifts.
 
 ### 4.7 Tool plate position on docking tools
@@ -78,7 +78,7 @@ On the four docking tools (scribe, probe, dispense, nozzle) the tool plate is ce
 dock ball-circle centre C** (ICD-02 §2.10), carried on a bracket from the tool's ball plate, so the B601-DM wrist stays
 28 mm clear of the PRS-OPT envelope at the dock (Project Manager decision on ARM-INT Q1, PR #34,
 [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/)). The wafer fork (ARM-WEE) is not affected. Docking
-motion rules: ICD-02 §2.9.
+motion rules: ICD-02 §2.9. Side slide-in approach is also available ([MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/), PRS-DCK PR #65): descend to Fz×−34, slide +X 34 mm with 4.5 mm lift, drop 4.5 mm; corridor is stadium-shaped (semi-circles radius 32 mm — Ø64 column — at each end of the ±X travel arc; [MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/), PRS-DCK PR #65, ICD-08 §8.7).
 
 ## 5. Verification
 | Item | Method |
@@ -98,5 +98,6 @@ motion rules: ICD-02 §2.9.
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): §4.6 RCK-M05 collar details ([MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/), [MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/)). §4.7 side slide-in approach note added ([MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/)). | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §4.3 master ≤ Ø60 over its bottom 40 mm; §4.4 12-pin decided, ICD-02 §2.4 pin-out; §4.7 docking-tool plate 60 mm toward −Y from C (ARM-INT Q1, PR #34; [MCORE-114](https://plane.raybello.com/voltpak/browse/MCORE-114/), [MCORE-116](https://plane.raybello.com/voltpak/browse/MCORE-116/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-13 | First full draft: stack, interface T geometry, latch, pass-through | agent:claude-pgm-req (MCORE-61) |

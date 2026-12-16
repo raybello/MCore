@@ -103,7 +103,10 @@ carry an integer `id`. The device answers each `id` exactly once.
 
 * **Watchdog:** the host sends `ping` (or any request) at least every **1.0 s**. The device turns heater and valve outputs off when the host has been silent for > 2.0 s (FW-IO-R04).
 * **Units in path names:** `_c` °C, `_kpa` kPa, `_rpm`, `_v`, `_a`, `_ohm`, `_s`. Booleans are true/false.
-* **Error codes (common):** `E_BADREQ`, `E_PATH`, `E_RANGE`, `E_INTERLOCK`, `E_BUSY`, `E_OVERTEMP_HW`, `E_OVERTEMP_SW`, `E_NOVAC`, `E_WATCHDOG`, `E_SAFETY`, `E_LID` (a lid or shutter did not reach its sensed position in time).
+* **Error codes (common):** `E_BADREQ`, `E_PATH`, `E_RANGE`, `E_INTERLOCK`, `E_BUSY`, `E_OVERTEMP_HW`, `E_OVERTEMP_SW`, `E_NOVAC`, `E_WATCHDOG`, `E_SAFETY`, `E_LID` (a lid or shutter did not reach its sensed position in time), `E_SENSOR` (sensor read failed or out of range), `E_NOTCLEAN` (cleanliness check failed; [MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/)), `E_NODRAIN` (drain not confirmed within timeout; [MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/)), `E_DI_QUALITY` (DI water quality out of spec; [MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/), [MCORE-223](https://plane.raybello.com/voltpak/browse/MCORE-223/)).
+* **Fault/stop/sim operations:** `fault_clear` (acknowledge and reset faults); `e_stop` (immediate halt all axes); `sim_enable` / `sim_disable` (simulation mode toggle — exclusions are logged per run; the real cell refuses all of them per SW-ORC-R37).
+* **Stream limits:** max 16 concurrent streams, ≤ 400 lines/s total ([MCORE-223](https://plane.raybello.com/voltpak/browse/MCORE-223/)).
+* **Deferred replies:** long-running operations (lids, shutter, chuck index, tool changer, feeders) return `{"id": N, "ok": true, "deferred": true, "ref": "<uuid>"}` and complete on the stream as `{"evt": "done", "ref": "<uuid>", …}`.
 * **Schema version:** `hello` returns `schema`. The host refuses to run with an unknown major version.
 
 **IOB resource tree (ELC-IOB-R02…R06; counts per ELC-IOB, see ICD-07 for the count conflict):**
@@ -117,10 +120,17 @@ carry an integer `id`. The device answers each `id` exactly once.
 | `spin/0/lid` | run (`open`/`close`) / get `state` | CTS-SPN lid through V20 (lid **down** when de-energised); lid lock output; the lock releases only on the **hardware zero-speed AND** (tach zero AND the ESC disabled) on ELC-IOB, not on firmware alone (CTS-SPN design §6, Q6, [MCORE-151](https://plane.raybello.com/voltpak/browse/MCORE-151/)) |
 | `spin/0/index` | run / get `state` | index the chuck so the flat returns within ±15° (paddle-safe); the ±0.5° the PRS needs comes from re-prealigning at WIO-PAL (CTS-SPN Q2) |
 | `spin/0/recipe` | set / run | list of steps: rpm, ramp, time, dispense (`valve/V9` resist, `valve/V10` EBR `pulse_ms`) |
-| `wet/shutter` | run (`open`/`close`) / get `state` | WET-EXH arm shutter through V22 (ICD-07 §7.5); inputs `shutter_open`, `shutter_closed`; opened only for a hand-off (≤ 20 s, WET-EXH-R16) and refused with `E_INTERLOCK` while a dispense runs ([MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/)) |
+| `wet/shutter` | run (`open`/`close`) / get `state` | WET-EXH arm shutter through V22 (ICD-07 §7.5); inputs `shutter_open`, `shutter_closed`; opened only for a hand-off (≤ **30 s** backstop auto-close, [MCORE-227](https://plane.raybello.com/voltpak/browse/MCORE-227/)) and refused with `E_INTERLOCK` while a dispense runs ([MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/)) |
 | `wet/fan_run` | set `on` | 24 V relay for the site extraction fan's room outlet (ADR-0022; or the fan runs always on) |
 | `ain/wet_dp/pa`, `ain/cell_dp/pa` | get/stream | Sensirion SDP810 on I²C: WET-EXH plenum/sub-enclosure Δp and the FRM-ENC cell Δp for the FFU loop (FRM-ENC-R03, R18) |
-| `ffu/speed` | set (`setpoint_pa`, `high`) / get | FRM-ENC FFU closed loop on `cell_dp` (+3.5 Pa set point); `high` (0.3 m/s) during each WET hand-off (≤ 20 s, FRM-ENC-R16, [MCORE-147](https://plane.raybello.com/voltpak/browse/MCORE-147/)) |
+| `ffu/speed` | set (`setpoint_pa`, `high`) / get | FRM-ENC FFU closed loop on `cell_dp` (+3.5 Pa set point); `high` (0.3 m/s) during each WET hand-off (≤ **30 s**, [MCORE-227](https://plane.raybello.com/voltpak/browse/MCORE-227/), FRM-ENC-R16, [MCORE-147](https://plane.raybello.com/voltpak/browse/MCORE-147/)) |
+| `wet/0/drain-latch` | get/set | WET drain latch state (locked/unlocked) |
+| `dock/state` | get/stream | Dock state (open/locked/error) |
+| `dock/rails` | get/stream | Rail position (mm) |
+| `atc/state` | get/stream | ATC state (idle/docked/error) |
+| `atc/run` | run | ATC run command |
+| `env/light` | get/set | Enclosure light level |
+| `din/wio_flow`, `din/wio_resist`, `din/wio_temp` | get/stream | DI water quality streams (flow, resistivity, temperature) |
 | `valve/{0..N}/on, pulse_ms` | get/set/run | the valve map is maintained in ICD-07 §7.5 |
 | `ain/{0..M}/kpa` | get/stream | pressure/vacuum sensors |
 | `din/{name}` | get/stream | doors, leak, level, airflow, tool presence (named, not numbered) |
@@ -171,22 +181,7 @@ number), IOB is the only master. Registers: 0 = status bits, 1 = advance (write 
 2 = peel tension, 3–4 = part count (32-bit), 5 = feeder ID / pitch. The register map is TBD-FDR-TAP.
 
 ### 6.7 Orchestrator API (SW-ORC-R06)
-Base `http://<cell>:8000/api/v1`. Authentication: session login (SW-UI-R03), bearer token. FastAPI-generated
-OpenAPI at `/api/v1/openapi.json` is authoritative once SW-ORC exists; this table is the M0 contract.
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/status` | cell state, safety state, active run |
-| GET | `/stations`, `/stations/{id}` | station state, set-points, interlocks |
-| GET | `/recipes`, `/recipes/{name}/{version}` | versioned recipes (SW-ORC-R02) |
-| POST | `/runs` | start: `{recipe, version, cassette_slots:[…]}` |
-| GET | `/runs/{id}` | progress, step log |
-| POST | `/runs/{id}/pause`, `/resume`, `/abort` | SW-ORC-R04 |
-| GET | `/runs/{id}/report` | HTML/PDF report (SW-UI-R02) |
-| GET | `/alarms` | active and history |
-| POST | `/manual/jog` | manual mode only, limits enforced (SW-UI-R01) |
-| GET | `/cameras/{role}/frame` | latest PNG |
-| WS | `/ws` | events `run.progress`, `station.state`, `alarm`, `safety`, `camera.frame` (throttled) |
+The M0 device API is fully specified in **SW-ORC design §10** (`platform/software/units/orchestrator/02-design/design.md`). That section is the normative reference; this ICD records only the protocol-layer rules above. The SW-ORC FastAPI-generated OpenAPI at `/api/v1/openapi.json` is authoritative once SW-ORC exists.
 
 Run record (SYS-019): SQLite `runs.db` (run, step, setpoint, measurement, image tables) plus PNG files under
 `data/runs/<run_id>/`. The schema is owned by SW-ORC (SW-ORC-R05).
@@ -209,6 +204,7 @@ Run record (SYS-019): SQLite `runs.db` (run, step, setpoint, measurement, image 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): §6.3 error codes E_LID, E_SENSOR, E_NOTCLEAN ([MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/)), E_NODRAIN ([MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/)), E_DI_QUALITY ([MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/), [MCORE-223](https://plane.raybello.com/voltpak/browse/MCORE-223/)) added. §6.3 fault/stop/sim ops added. §6.3 stream limits: max 16 concurrent, ≤ 400 lines/s total ([MCORE-223](https://plane.raybello.com/voltpak/browse/MCORE-223/)). §6.3 deferred replies for long-running ops (lids, shutter, chuck index, ATC, feeders). §6.3 wet/shutter backstop 20→30 s ([MCORE-227](https://plane.raybello.com/voltpak/browse/MCORE-227/)), ffu/speed ≤ 20→30 s. §6.3 resource rows added: wet/0/drain-latch, dock/*, atc/*, env/light, din/wio_*. §6.7 path corrected to platform/software/units/orchestrator/02-design/design.md. | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | PGM-REQ catch-up #2: §6.2 `M101` folds the force-loop Δz into the commanded pose ([MCORE-155](https://plane.raybello.com/voltpak/browse/MCORE-155/)); §6.3 CUR-HOT lid/fans/purge and `E_LID` ([MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/)); CTS-SPN lid, lock with hardware zero-speed AND, index, recipe ([MCORE-151](https://plane.raybello.com/voltpak/browse/MCORE-151/)); WET shutter, fan relay, Δp sensors, FFU speed ([MCORE-147](https://plane.raybello.com/voltpak/browse/MCORE-147/), [MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/)); safety inputs, ARM OFF request and guard unlock ([MCORE-162](https://plane.raybello.com/voltpak/browse/MCORE-162/), [MCORE-166](https://plane.raybello.com/voltpak/browse/MCORE-166/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | One hotplate (owner decision 38, ADR-0021): §6.3 heater/0 spare (was CTS-HOT), heater/1 = CUR-HOT for soft bake and cure; examples use heater/1 | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §6.3 `led/scope/current_a` (PRS-OPT LED on an LDD-1000HS, analog DIM from IOB); §6.2 fault 50 VM sensing on ELC-MCB Rev B | agent:claude-prs-opt / agent:claude-elc-mcb ([MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/), [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/)), PM under owner delegation |

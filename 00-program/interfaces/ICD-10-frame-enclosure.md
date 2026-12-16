@@ -117,9 +117,11 @@ through the FFU: the **site requirement** room ≤ ±0.5 °C/h and no HVAC jet o
 | 10-3 | Duct spigot and grille: **closed** (§10.4) | — |
 | 10-4 | Skirt or lining: **closed** (skirt, §10.6) | — |
 | 10-5 | Roof height at the arm: **closed** (793.8 mm, §10.1; ARM-INT re-runs its scene with the as-designed faces) | ARM-INT |
+| 10-6 | Ø52 mm cabinet-branch duct must pass through the cabinet-door opening without fouling the door hinge or seal ([MCORE-241](https://plane.raybello.com/voltpak/browse/MCORE-241/)); FRM-STD to confirm clearance in build stage. | FRM-STD |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): §10.9 open item 10-6 added (Ø52 cabinet branch through door opening, [MCORE-241](https://plane.raybello.com/voltpak/browse/MCORE-241/)). | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | As-designed values (FRM-ENC PR #56, WET-EXH PR #50): §10.1 protrusions (FRM-ENC-R07, G-01 closed), inner faces 30 / 970 / 30 / 820, roof 793.8, CUR canopy keep-out, FFU; §10.2 mass 25.84 / 26.0 kg, gasket, cage bolts; §10.3 deck-underside tape, seam tape on top, CTS pass-through; §10.4 Ø112 spigot, Ø52 branch, grille, bulkheads, wet door, site-supplied fan (ADR-0022); §10.5 sub-enclosure with its own back wall, arm-side wall x ≤ 285, sealing face at x = 40, skirt opening for the cabinet; §10.6 skirt; §10.7 canopy + vent partition, T1/T2 clips, site temperature; 10-1…10-5 closed ([MCORE-147](https://plane.raybello.com/voltpak/browse/MCORE-147/), [MCORE-156](https://plane.raybello.com/voltpak/browse/MCORE-156/), [MCORE-171](https://plane.raybello.com/voltpak/browse/MCORE-171/), [MCORE-172](https://plane.raybello.com/voltpak/browse/MCORE-172/), [MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | First draft from FRM-BAS design (PR #37), intake [MCORE-76](https://plane.raybello.com/voltpak/browse/MCORE-76/), [MCORE-132](https://plane.raybello.com/voltpak/browse/MCORE-132/), [MCORE-117](https://plane.raybello.com/voltpak/browse/MCORE-117/), ARM-INT design §9 (PR #34) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

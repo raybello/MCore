@@ -51,7 +51,7 @@ EF 8DI expansion. The WET valve rail is **24 V** (was written 12 V here; every m
 | Readback | opto output also to a GPIO; firmware reports "safety stop" over ICD-06 | ELC-MCB revb_power_io §2 |
 | Connector | MCB safety I/O connector **Phoenix MC 1.5/4-STF-3.81**: 1 SAFETY-OK +, 2 SAFETY-OK 0 V, 3 FAULT collector, 4 FAULT emitter; reverse-polarity protected on the board | ELC-MCB revb_power_io §2; ELC-PWR design §8 |
 
-## 9.4 FAULT return (MCB-A, MCB-B, arm driver → ELC-IOB)
+## 9.4 FAULT return (MCB-A, MCB-B, MCB-C, arm driver → ELC-IOB)
 | Item | Value | Source |
 |---|---|---|
 | Form | opto-isolated **open collector**, **closed = healthy** (unpowered or hung board reads as fault) | ELC-MCB revb_power_io §3 |
@@ -59,6 +59,7 @@ EF 8DI expansion. The WET valve rail is **24 V** (was written 12 V here; every m
 | Consumer | one ELC-IOB 24 V isolated digital input per board (ELC-IOB-R05), with the IOB's pull-up to 24 V; **input "on" current ≤ 2 mA** (the Rev A adapter sinks ≥ 2.57 mA at end of life with 330 Ω and GPIO27 at 12 mA drive) | ELC-IOB-R05; EA design-notes §3.5 |
 | Asserted on | encoder loss/CRC, following error, over-temperature, VM undervoltage (ICD-06 fault 50), watchdog reset, PGOOD low | ELC-MCB revb_power_io §3, §6 |
 | Action | IOB reports it to SW-ORC (ICD-06 safety-state message); not a safety function by itself (the hardware chain acts on its own inputs) | SAF-HAZ interlocks §1 |
+| **4 FAULT return lines** | MCB-A (fine stage), MCB-B (coarse X/Y/θ), **MCB-C (WIO-PAL motor driver)** ([MCORE-231](https://plane.raybello.com/voltpak/browse/MCORE-231/)), arm driver (strapped to 24 V on no-fault — open collector held high through external pull-up) | §9.4 |
 
 ## 9.5 Arm power and Cat 1 stop (ADR-0019, owner decision 36)
 | Item | Value | Source |
@@ -80,7 +81,7 @@ EF 8DI expansion. The WET valve rail is **24 V** (was written 12 V here; every m
 Each of these is a potential-free status contact (or a 24 V signal) to an ELC-IOB 24 V isolated input; the IOB
 publishes them in the ICD-06 safety-state message (which relay is open, which input tripped, reset state):
 `main_ok`, `wet_permit`, `arm_power` (K5), `estop_front`, `estop_wet`, `door_L`, `door_R`, `door_wet`, `guard_lock_L/R`,
-`heat_smoke`, `key_dev_mode`, `enable_device`, `airflow`, `leak_1`, `leak_2`. Count: 16 inputs (ELC-IOB-R05 has 16;
+`smoke_B13`, `heat_B18` ([MCORE-232](https://plane.raybello.com/voltpak/browse/MCORE-232/)), `key_dev_mode`, `enable_device`, `airflow`, `leak_1`, `leak_2`. Count: 16 inputs (ELC-IOB-R05 has 16;
 with the 2 MCB faults, the arm fault and the inputs above the IOB needs ≥ 25; allocated to the ELC-IOB expansion
 board, ELC-IOB-R08, open item 09-3).
 
@@ -91,7 +92,7 @@ board, ELC-IOB-R08, open item 09-3).
 | Wiring | B13 NC → I6, B18 NC → I20 on the EF 8DI expansion: 2-channel input with discrepancy monitoring; monthly test-button proof test; PFHd 6.8e-8 → **PL d** (ELC-PWR calc I). Each status also to the IOB | ELC-PWR design §8 |
 | Arm keep-out | both detectors + 30 mm are keep-out boxes in ARM-INT `safety.py` (free jog can reach them; taught paths stay ≥ 127.6 / 165.7 mm away) | [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/) (ARM-INT) |
 | Action | MAIN opens: **all rails off** (motion, arm via the Cat 1 sequence, heaters, WET PERMIT), alarm, notify; ≤ 100 ms after the detector trips | ELC-PWR-R03; SAF-HAZ SF-13 |
-| Status | `heat_smoke` to the IOB (§9.6) | ELC-PWR-R05 |
+| Status | `smoke_B13` and `heat_B18` to the IOB (§9.6; [MCORE-232](https://plane.raybello.com/voltpak/browse/MCORE-232/)) | ELC-PWR-R05 |
 
 ## 9.8 Development (keyed maintenance) mode: key switch and enabling device (ADR-0019, SF-14)
 The key switch and the enabling device are **ELC-PWR hardware and in the ELC-PWR BOM** (Project Manager decision on
@@ -144,6 +145,7 @@ heater rail (ignition removal). Response ≤ 1 s for airflow and leak (SAF-HAZ S
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): §9.4 heading and table: MCB-C added, 4 FAULT return lines named ([MCORE-231](https://plane.raybello.com/voltpak/browse/MCORE-231/)). §9.6/§9.7: `heat_smoke` split into `smoke_B13` and `heat_B18` ([MCORE-232](https://plane.raybello.com/voltpak/browse/MCORE-232/)). | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | PGM-REQ catch-up #2, ELC-PWR as designed (PR #54, #57): §9.1 rails and PSUs, WET valve rail **24 V**, FFU tap; §9.2 connector MSTB 2.5/2, 24.5 V set point; §9.3 SAFETY-OK from K1 + K2 aux, 4 × 50 mA PTC, MC 1.5/4 connector; §9.5 K5A/K5B 403–448 ms, F20 15 A, ARM STOP tap, new **ARM OFF request** (I19), guard-lock supply and **unlock rule: K5 open and MAIN motion + heater rails off** (FRM-ENC Q2); §9.6 IOB connectors and added inputs/outputs; §9.7 two diverse detectors B13 (150, 330) + B18 (275, 485), PL d; §9.8 **Cat 1 on enabling release**, wiring; §9.9 airflow/leak contacts, 30 s on-delay; 09-1/09-4/09-5 closed, 09-3 allocated ([MCORE-162](https://plane.raybello.com/voltpak/browse/MCORE-162/), [MCORE-163](https://plane.raybello.com/voltpak/browse/MCORE-163/), [MCORE-166](https://plane.raybello.com/voltpak/browse/MCORE-166/), [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/), [MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/), [MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | One hotplate (owner decision 38, ADR-0021): §9.1 heater rail feeds the one CUR-HOT SSR | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | §9.2 Rev A row → EA rev A adapter; §9.3 load ≤ 8 mA per consumer, source ≥ 32 mA, STBY effect Rev A ≤ 100 µs / Rev B ≈ 20 µs; §9.4 consumer "on" current ≤ 2 mA (ELC-IOB-R05); open item 09-6. Rev A STBY time updated for R8 fitted (EA PRD D6). From the EA rev A design review (PR #43, [MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)) | agent:claude-elc-mcb ([MCORE-101](https://plane.raybello.com/voltpak/browse/MCORE-101/)) |
