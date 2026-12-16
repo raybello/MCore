@@ -1,0 +1,2 @@
+{"riser": 275.0, "best": [-21.4, [-120, -60, -100, -40, 60, 0], [91, -157, -35, 22, 31, 160], {"self": -1.58, "self_pair": "base_link-link3", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 15.3}]}
+{"riser": 300.0, "best": [-21.4, [-120, -60, -100, -40, 60, 0], [91, -164, -40, 20, 31, 160], {"self": -1.61, "self_pair": "base_link-link3", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 8.6}]}

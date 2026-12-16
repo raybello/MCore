@@ -332,7 +332,9 @@ tau_park = gravity_torques(QPARK, MOUNT, 0.18, np.array([0, 0, 0.10]))
 row("park gravity torque J2 / J3 / J4 (fork on the arm)",
     f"{abs(tau_park[1]):.2f} / {abs(tau_park[2]):.2f} / {abs(tau_park[3]):.2f}", "N·m",
     "unpowered, J3 turns <= 10 deg to its 0 deg stop; the rest stops it within 2 mm (R12)")
-(Path(__file__).resolve().parent / "data" / "park.json").write_text(json.dumps(dict(
+# F2 is the first (point-model) park search. The park pose and the cradle now come from park_cradle.py (vendor meshes,
+# MCORE-240), which owns data/park.json; F2 keeps its rows for the record and writes data/park_f2.json only.
+(Path(__file__).resolve().parent / "data" / "park_f2.json").write_text(json.dumps(dict(
     q_deg=[round(float(v / D2R), 1) for v in QPARK], contact_r=round(r_c * 1e3, 1), contact_z=round(pl[2] * 1e3, 1),
     contact_az_deg=round(az_c, 1)), indent=1))
 
@@ -448,5 +450,5 @@ for nm, poses in SEQ.items():
         lines.append(f"    {k}: [{', '.join(f'{v / D2R:.1f}' for v in q)}]")
 lines.append(f"park: [{', '.join(f'{v / D2R:.1f}' for v in QPARK)}]")
 (Path(__file__).resolve().parent / "poses_draft.yaml").write_text("\n".join(lines) + "\n")
-print("\nposes_draft.yaml and data/park.json written.")
+print("\nposes_draft.yaml and data/park_f2.json written (data/park.json is park_cradle.py's).")
 print("\nDone.")

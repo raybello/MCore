@@ -1,0 +1,2 @@
+{"riser": 150.0, "best": [-6.35, [-120, -60, -100, -40, 60, 0], [91, -116, -24, 52, 31, 160], {"self": -1.35, "self_pair": "base_link-link6", "cell": 1.2, "cell_pair": "wafer-CTS-SPN|CTS-SPN.lid:M07 lid", "jm": 9.4}]}
+{"riser": 175.0, "best": [-6.43, [-120, -60, -100, -40, 60, 0], [91, -125, -25, 44, 31, 160], {"self": -1.43, "self_pair": "base_link-link4", "cell": 1.2, "cell_pair": "wafer-CTS-SPN|CTS-SPN.lid:M07 lid", "jm": 9.6}]}

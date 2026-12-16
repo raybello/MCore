@@ -133,7 +133,7 @@ PRIO = {
     **{k: 5 for k in ("RCK-M01", "RCK-M02", "RCK-M05", "RCK-M04")},
     **{k: 5 for k in ("CAS-M01", "CAS-M02", "CAS-M03", "CAS-M04", "CAS-M06", "CAS-B01", "CAS-B02", "PAL-M01",
                       "PAL-M02", "PAL-M03", "PAL-M04", "PAL-M05", "PAL-M06", "PAL-M07")},
-    "ARM-INT-P05": 5, "MFR-202": 5, "MFR-203": 5, "MFR-204": 5, "MFR-205": 5,
+    "ARM-INT-P05": 5, "ARM-INT-P07": 5, "MFR-202": 5, "MFR-203": 5, "MFR-204": 5, "MFR-205": 5,
     "FST-BAS-M": 6, "FST-EEA-M": 6, "UP-BB-M": 6, "UP-EE-M": 6, "UP-MH-M": 6, "UP-MM-M": 6,
     "EXH-BLK": 7, "FRM-BAS-P05": 7,
     "BAS-J01": 0, "BAS-J02": 0, "ENC-G01": 0,

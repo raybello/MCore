@@ -1,0 +1,114 @@
+[
+ {
+  "path": "pick WIO-CAS slot 1 (wafer off)",
+  "fcl": 120.67,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick WIO-CAS slot 1 (wafer on)",
+  "fcl": 120.65,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick WIO-CAS slot 3 (wafer off)",
+  "fcl": 120.28,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick WIO-CAS slot 3 (wafer on)",
+  "fcl": 120.22,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick WIO-CAS slot 5 (wafer off)",
+  "fcl": 119.5,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick WIO-CAS slot 5 (wafer on)",
+  "fcl": 119.4,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place PRS-CHK (wafer off)",
+  "fcl": 69.56,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place PRS-CHK (wafer on)",
+  "fcl": 71.76,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick PRS-CHK (wafer off)",
+  "fcl": 69.55,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick PRS-CHK (wafer on)",
+  "fcl": 71.77,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "RCK:1 couple / release (docking tool)",
+  "fcl": 112.14,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "RCK:2 couple / release (docking tool)",
+  "fcl": 112.28,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "RCK:3 couple / release (docking tool)",
+  "fcl": 89.45,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "RCK:4 couple / release (docking tool)",
+  "fcl": 68.96,
+  "brep": 69.01,
+  "pair": "tool-docking -> FRM-BAS arm_pedestal",
+  "rule": 10.0,
+  "ok": true
+ }
+]

@@ -1,0 +1,6 @@
+{"c": [30, -60, 170, 60, 60], "r": {"place": {"self": -1.07, "self_pair": "base_link-link5", "cell": -6.5, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 6.2}}}
+{"c": [30, -60, 170, 60, -60], "r": {"place": {"self": -0.85, "self_pair": "base_link-link6", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_front", "jm": 12.3}}}
+{"c": [30, 0, 170, 60, 60], "r": {"place": {"error": "no IK"}}}
+{"c": [30, 0, 170, 60, -60], "r": {"place": {"self": -1.36, "self_pair": "base_link-link5", "cell": -21.4, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 7.0}}}
+{"c": [45, -45, 130, 60, 60], "r": {"place": {"error": "no IK"}}}
+{"c": [45, -45, 130, 60, -60], "r": {"place": {"self": -0.94, "self_pair": "base_link-tool-fork", "cell": -21.4, "cell_pair": "link4-WET-EXH:wall_front", "jm": 30.4}}}

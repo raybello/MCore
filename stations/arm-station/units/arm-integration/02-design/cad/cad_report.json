@@ -35,15 +35,6 @@
   "vol": 4.009244440681658,
   "mass": 5.091740439665706
  },
- "ARM-INT-P04_park-rest": {
-  "bbox": [
-   53.2,
-   50.0,
-   74.0
-  ],
-  "vol": 39.30114824629444,
-  "mass": 49.91245827279394
- },
  "ARM-INT-P05_teach-pin-tool": {
   "bbox": [
    60.0,
@@ -61,5 +52,137 @@
   ],
   "vol": 22.936737617349927,
   "mass": 29.12965677403441
+ },
+ "ARM-INT-P09 park cradle head link6": {
+  "bbox": [
+   64.07,
+   58.87,
+   47.12
+  ],
+  "vol": 15.544156640033549,
+  "mass": 18.96387110084093,
+  "route": "print-ad5m"
+ },
+ "ARM-INT-C12 park cradle column link6 (COTS, saw-cut)": {
+  "bbox": [
+   26.9,
+   26.9,
+   306.53
+  ],
+  "vol": 35.20179035999967,
+  "mass": 95.04483397199911,
+  "route": "cots"
+ },
+ "ARM-INT-C13 park cradle tie-rod link6 (COTS, simplified)": {
+  "bbox": [
+   6.0,
+   6.0,
+   318.88
+  ],
+  "vol": 9.016091314056567,
+  "mass": 71.22712138104689,
+  "route": "cots"
+ },
+ "ARM-INT-P08 park cradle head link3": {
+  "bbox": [
+   52.44,
+   42.46,
+   39.2
+  ],
+  "vol": 15.733671577097645,
+  "mass": 19.195079324059126,
+  "route": "print-ad5m"
+ },
+ "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)": {
+  "bbox": [
+   26.62,
+   26.62,
+   380.48
+  ],
+  "vol": 43.69443803999937,
+  "mass": 117.97498270799831,
+  "route": "cots"
+ },
+ "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)": {
+  "bbox": [
+   6.0,
+   6.0,
+   392.83
+  ],
+  "vol": 11.10703485332103,
+  "mass": 87.74557534123615,
+  "route": "cots"
+ },
+ "ARM-INT-P07 park cradle base plate": {
+  "bbox": [
+   106.81,
+   136.91,
+   6.35
+  ],
+  "vol": 67.04218698074715,
+  "mass": 181.01390484801732,
+  "route": "mill-carvera"
+ },
+ "ARM-INT-C14 park cradle shim-ring pads (COTS, simplified)": {
+  "bbox": [
+   63.0,
+   63.0,
+   1.0
+  ],
+  "vol": 0.27331856086231165,
+  "mass": 2.1592166308122622,
+  "route": "cots"
+ },
+ "cradle_fixing": {
+  "poly": [
+   [
+    530.3,
+    295.7
+   ],
+   [
+    530.3,
+    235.7
+   ],
+   [
+    581.1,
+    158.8
+   ],
+   [
+    637.1,
+    158.8
+   ],
+   [
+    637.1,
+    218.8
+   ],
+   [
+    586.3,
+    295.7
+   ]
+  ],
+  "pin": [
+   562.5,
+   212.5
+  ],
+  "bolts": [
+   [
+    587.5,
+    262.5
+   ],
+   [
+    612.5,
+    212.5
+   ]
+  ],
+  "feet": [
+   [
+    615.1,
+    188.8
+   ],
+   [
+    564.3,
+    265.7
+   ]
+  ]
  }
 }

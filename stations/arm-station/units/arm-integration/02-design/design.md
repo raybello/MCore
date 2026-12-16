@@ -70,17 +70,17 @@ Each hand-off is solved together with its approach, release and retreat poses. A
 | R03 speeds | 250 mm/s free, 20 mm/s corridor, 5 mm/s final (ICD-03). With a wafer: ≤ 1.0 m/s², ≤ 10 m/s³ (2× margin to friction-only slip at 1.96 m/s², §E). Without a wafer: 2.0 m/s² | meets by analysis |
 | R04 poses | approach / hand-off / release / retreat solved for every station (§B2); draft joint values in `calcs/poses_draft.yaml`; re-teach with the teach pin tool P05 | design done; D in 05 |
 | R05 collision | Damiao current limits + driver following-error monitor; Cat 1 stop: 50 ms detection + 2 m/s² → 28 mm at 250 mm/s, 1.1 mm at 20 mm/s (§F1); arm power in the safety chain | meets by analysis; T in 05 |
-| R06 precision interlock | park pose **[0, −75, −10, 70, 0, 0]°**, torque-held during PRS fine operations, ≥ 79 mm from everything; SW-ORC refuses a PRS fine step unless `state().parked` | meets |
+| R06 precision interlock | park pose **[−147.5, −80, −30, −8, −8, −90]°** seated on the padded park cradle (§6.2): every joint carried with no tool, the fork or the docking tool, so removing power moves nothing; self ≥ 20 mm, cell rules +19.9 mm, J1 margin 12.9°; SW-ORC refuses a PRS fine step unless `state().parked` (seated within 0.5°) | meets by analysis (MCORE-240) |
 | R07 driver | §7: `rebot_driver` over the vendor SDK (motorbridge), ICD-06 6.5 API, simulator with the same API | design; code in 04 |
 | R08 payload | 0.60 kg = 40 % of 1.5 kg. Static torque over all poses: J2 10.9 N·m = 40 % of the 27 N·m URDF effort (121 % of the 9 N·m rated, UNVERIFIED) | meets (A); continuous-torque check in 05 |
 | R09 reach | **23 of 24** hand-offs pass the full sequence (§B1/B2): WIO cassette (2 slot heights), prealigner, CTS coater, WET, CUR, PRS chuck, PRS dock, 6 rack slots, 6 feeder lanes, up-camera, 2 trays. **The CTS soft-bake hotplate has no feasible position in the CTS zone** (Q5) | **partly met: Q5** |
 | R10 capture | worst-case sum 0.78 mm, RSS 0.36 mm inside ±1.5 mm (margin 0.72 mm); 0.36° inside ±2° (§C) | meets |
 | R11 tool interfaces | interface F from the vendor STEP (§4.2); fork allocation (§4.3); master ≤ Ø60; docking-tool plate offset (§4.4, Q1) | design; Q1 open |
-| R12 stop and access | Cat 1 sequence, door lock until parked, park rest P04, keyed maintenance mode (§6) | design; T in 05 |
+| R12 stop and access | Cat 1 sequence, door lock until parked, park cradle P07–P09, keyed maintenance mode (§6) | design; T in 05 |
 | R13 power | 240 W peak (vendor 24 V / 10 A) on its own 15 A branch; motion rail worst case 500 W ≤ 600 W; stop energy 0.54 J into the discharge module (§H) | meets by analysis |
 | R14 cabling | service loops J1 376 mm, J4 164 mm, J6 233 mm; torsion-rated 12-core cable; clips P03 (§8, §J) | design |
 | R15 control interface | §7 | design |
-| R16 mass and height | arm 4.7 + riser 0.77 = 5.5 kg ≤ 5.5 (no margin: weigh on receipt); highest parked point 656 mm vs roof allocation 794 mm | meets (A), tight |
+| R16 mass and height | arm 4.7 + riser 0.77 = 5.5 kg ≤ 5.5 (no margin: weigh on receipt); highest parked point 673 mm vs the FFU underside 794 mm (120 mm margin, rule 30) | meets (A), tight on mass |
 
 ## 3. Bench layout seen from the arm (allocations to the station units)
 
@@ -105,7 +105,7 @@ The arm base is at (480, 400) (plan 3.1). J1 = 0 points to deck +Y.
 | Feeders (FDR-TAP) | 6 lanes x 650…810 (32 mm pitch), y 260, nozzle tip z 125 | nozzle vertical | pass, 23–45° | lanes ≤ x 810 |
 | Up-camera (FDR-UPC) | nozzle tip (690, 175, 90) | nozzle vertical | pass | |
 | Trays (FDR-TRY) | (790, 160, 65), (790, 220, 65) | nozzle vertical | pass | |
-| Park | joints [0, −75, −10, 70, 0, 0]° | fork on | ≥ 79 mm clear, 20° margin | park rest on the riser (§6.2) |
+| Park | joints [−147.5, −80, −30, −8, −8, −90]° | any tool state | cell +19.9 mm, J1 margin 12.9° | seated on the park cradle: two TPU vees on columns at deck (564, 266) and (615, 189) (§6.2) |
 
 Station bodies modelled (heights are the ICD-01 allocations unless a design exists):
 
@@ -127,7 +127,7 @@ Station bodies modelled (heights are the ICD-01 allocations unless a design exis
    P01 top plate 92 x 92 x 3.175 → ╞═════════════╡   z = 206.35 arm base plane
                                    │ │         │ │
    C01 tube 90 x 90 x 3, 200 long  │ │ 4 x M4  │ │   rods on the 64 mm square, inside the tube
-                                   │ │ rods    │ │   P04 park rest on the +Y face (2 x M4 rivet nuts)
+                                   │ │ rods    │ │   (the park cradle stands on the deck, §6.2)
    P02 bottom plate 100 x 100 →    ╞═════════════╡
    FRM-BAS pedestal 170 x 150 x 6.35 ═══════════════   z = 6.35
    deck 6.35 ═════════════ nyloc nuts in the Ø9 deck reliefs (FRM-BAS) ═══════
@@ -242,12 +242,20 @@ The changer comes down vertically, as PRS-DCK designs it, at ≤ 2 mm/s latched 
 * Thresholds are set in 05 from 20 transfer runs: 3× the 99.9th percentile of the residual.
 
 ### ARM-INT-R06 · Precision interlock
-* Park pose **[0, −75, −10, 70, 0, 0]°** with the fork on. It reaches ≤ 140 mm from the base axis, its top is at
-  656 mm, and it keeps ≥ 79 mm to everything (§F2).
-* Torque-held (the B601-DM has no brakes, SAF-HAZ M-03).
-* `state().parked` is true only when the joints are within 0.5° of the park pose and the speed is zero. SW-ORC-R03
-  refuses PRS fine steps otherwise.
-* Unpowered, J3 turns ≤ 10° to its 0° stop and the forearm lands on the park rest P04 (§6.2).
+* Park pose **[−147.5, −80, −30, −8, −8, −90]°** (MCORE-240, `calcs/park_cradle.py`), seated on the park cradle
+  (§6.2). The old park [0, −75, −10, 70, 0, 0]° self-collides on the vendor meshes (8 pairs) and is retired.
+* Envelope (vendor meshes + tools): radius 402 mm from the base axis, top 673 mm above the deck, 120 mm under the FFU
+  (rule 30).
+  * The 140 mm / 656 mm of the first design came from the point model; on the vendor meshes the old park measures
+    197 mm. The radius is larger because the arm lies over the cradle toward deck (600, 200).
+  * Cell rules (ICD-03 3.4, no exclusions): +19.9 mm (fork tines → FRM-ENC walls).
+  * Front door: 80 mm (the lowest parked y).
+  * J1 at −147.5°: margin 12.9° to the URDF limit, 7.9° to the soft limit; repeatability ±0.04°.
+* Held by the cradle, not by torque: every joint is carried with no tool, the fork or the docking tool.
+* `state().parked` is true only when the arm is seated: joints within 0.5° of the park pose and the speed is zero.
+  SW-ORC-R03 refuses PRS fine steps otherwise.
+* Unpowered on the seat, the arm moves ≤ 0.11°. Unpowered anywhere on the final leg, it sags onto the cradle and
+  friction holds it ≤ 2.6° off the seat (§6.2); SW-ORC re-seats it on power restore.
 
 ### ARM-INT-R07 / ARM-INT-R15 · Driver and control interface: see §7.
 
@@ -293,10 +301,10 @@ Angle: 0.2 mm across the Ø64 master pin circle = 0.36° against ±2°.
 ### ARM-INT-R14 · Cabling: §8.
 
 ### ARM-INT-R16 · Mass and height
-Arm 4.7 kg (UNVERIFIED, weigh on receipt) + riser 0.77 kg = 5.47 kg ≤ 5.5. Highest point 656 mm parked. The FRM-ENC
+Arm 4.7 kg (UNVERIFIED, weigh on receipt) + riser 0.77 kg = 5.47 kg ≤ 5.5 (the cradle stands on the deck and is not part of this budget). Highest point 673 mm parked. The FRM-ENC
 roof allocation is 794 mm.
 
-## 6. Safety: Cat 1 stop, door lock, park rest, maintenance mode (R05, R06, R12)
+## 6. Safety: Cat 1 stop, door lock, park cradle, maintenance mode (R05, R06, R12)
 
 ### 6.1 Stop sequence (owner decision 2026-12-14: arm Cat 1, everything else as SYS-016)
 ```
@@ -306,19 +314,95 @@ roof allocation is 794 mm.
    │ ≤ 50 ms  driver commands a controlled stop at 2 m/s² (1 m/s² with a wafer)
    │ ≤ 175 ms arm stopped at 250 mm/s (28 mm travel)
    │ ≤ 500 ms delayed safety output opens the arm branch even if the driver did nothing
-   ▼          arm unpowered: links settle on gravity; in park the forearm sits on P04
+   ▼          arm unpowered: links settle on gravity; in park the arm already rests on the cradle
 ```
 * Door-open request (SF-11): the operator presses the request button. SW-ORC finishes or aborts the step, the driver
   moves to park at corridor speed, and `parked` is confirmed by the joint readback. The IOB then releases the
   FRM-ENC guard lock. If the arm fails to park within 20 s, the door stays locked and an alarm is raised.
 * E-stop: Cat 1 for the arm (above), Cat 0 for everything else (SAF-HAZ SF-01 changes accordingly: OI-2).
 
-### 6.2 Park rest P04
-* A printed PETG post with a TPU-padded vee, bolted to the +Y face of the riser tube (2 × M4 rivet nuts C08).
-* The vee sits 2 mm under the lowest forearm point of the park pose: r 83 mm from the base axis, z 262 mm above the
-  deck (§F2). Its exact position comes from `calcs/data/park.json` into `cad/arm_int_cad.py`.
-* Unpowered, the arm moves ≤ 5 mm before it rests (R12).
-* The rest takes the static load only: about 2 N·m at J3, i.e. ~25 N at the contact (§F2).
+### 6.2 Park cradle P07–P09 (MCORE-240; review.md items 24–28)
+
+Plane: [MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/) (ARM-INT). Owner direction 2026-12-15: the
+arm parks resting on a fixed padded cradle, so removing power moves nothing. Calcs `calcs/park_cradle.py` (output
+`park_cradle_output.txt`, data `calcs/data/park.json`, `park_sag.json`), exact check `cad/park_cradle_brep.py`
+(output `park_cradle_brep_output.txt`), CAD `cad/arm_int_cad.py`, renders `calcs/park_cradle_renders.py`.
+
+![Park on the cradle](img/park_cradle_park.png)
+
+![Before / after](img/park_cradle_before_after.png)
+
+**What it is.**
+* **Two vees under the arm.** The P09 vee sits under link6, on its J5-side half; the flange-side half is taken by
+  the ARM-ATC master and tool envelopes. The P08 vee sits under link3, next to J4. Each head is one BASF Ultrafuse TPU 95A print
+  with every outer edge R2.
+  * P09 has 90° flanks and a 120° funnel lead-in, 10 mm long on each side. It captures ±9.7 mm.
+  * P08 is a plain 90° vee. It captures ±1.0 mm against the 0.56 mm worst-case stack. There is no room for a
+    lead-in, because the J4 housing of link4 sits 1.2 mm from its flank tips.
+* **Support.** Each head sits on a 3/4 in 6061 square column (C12), clamped by an M6 tie-rod (C13) to the Carvera
+  base plate P07. P07 is located 3-2-1 on the deck grid (ICD-01 1.4): pin (562.5, 212.5), clamp bolts (587.5, 262.5)
+  and (612.5, 212.5). There is no drilling into ordered parts, and nothing touches the riser.
+* **Fixing.** The head socket slips 6 mm over the column and is held by 2 × M3 × 8 screws into the tube wall, with
+  their heads sunk ≥ 3 mm in the TPU.
+
+![Seats](img/park_cradle_seats.png)
+
+| Check (exact geometry: full-resolution vendor meshes, the head prisms, SW-ORC tool envelopes) | Result | Rule |
+|---|---|---|
+| Support, no tool / fork / docking tool (vendor URDF masses, LP, μ 0.3) | every joint carried, residual 0.000 N·m; largest pad force 13.5 N; TPU 0.45 MPa (× 2.2 on 1.0 MPa), 0.05 mm | all joints, incl. J2 |
+| Seat and fixed final leg (15 mm, joint line, 20 mm/s), all tool states | non-contact ≥ 1.22 mm (calc), **3.41 mm** on the CAD with its R2 edges (BRep), link4 → P08; self ≥ 17.7 mm; cell +18.2 mm; the pre-seat ≥ 11.7 mm from the cradle | 1.0 mm, contact only link3/link6 on their pad faces (item 25) |
+| Capture | link6 ±9.7 mm, link3 ±1.0 mm; needed at contact: the 0.56 mm stack (drift across the vees 0 at the seat, the Cat 1 stop of 1.10 mm acts along the leg) | ≥ 0.56 mm |
+| Power-off sag, from the seat and 3–15 mm up the leg, both inertia bounds, all tool states | on the seat: ≤ 0.11° of motion. From the leg: friction-held ≤ 2.6° off the seat. Every pair outside items 26/27 ≥ **2.75 mm** (rest of link4 → P08), **5.42 mm** exact BRep on the CAD. J4 turns ≤ 3.66° | 1.0 mm (item 26); J4 ≤ ±10° (item 27) |
+| Worst sag hit | 221 mJ (all the potential energy, no losses); ≤ 841 mm/s; R30 into the TPU head with 38.1 mm of TPU to the column: 2.28 mm, 243 N, 1.6 MPa, **strain 6.0 %** | ≤ 12.5 % = half the ISO 815 test strain; BASF Ultrafuse TPU 95A compression set 38 % (72 h, 23 °C), [TDS v1.0](https://cdn.shopify.com/s/files/1/0264/8791/4555/files/Ultrafuse_TPU_95A_TDS_EN_v1.0.pdf) (item 30): × 2.1 |
+| Every other path: hand-offs, rack and dock tool paths | `park_cradle_brep_output.txt`: ≥ 68.96 mm (RCK:4, docking tool → FRM-BAS pedestal); riser at the park ≥ 111.6 mm. CTS-SPN stays F9 (below) | 10 mm |
+
+![Final leg and power-off sag](img/park_cradle_settle.gif)
+
+**Power-off rule** (review.md items 26–27). In an uncontrolled sag, link3 and link6 may touch any surface of their
+own TPU head. So may the link4 J4 housing at the link3 head: that is the link4 faces within 45 mm of the J4 axis that
+stay within 0.35 mm of the link4 surface over J4 park ±20° (measured rim runout 0.3 mm), 16.6 % of the link4 area.
+Every other pair keeps 1.0 mm.
+
+![J4 housing](img/park_cradle_j4_housing.png)
+
+**SW-ORC requirements** (notes for SW-ORC; the R37 text changes after PR #77):
+* `parked` = seated: joints within 0.5° of the park pose and the speed is zero. The twin shows the parked arm as
+  "seated (designed fit)". The designed-fit floor belongs to the cradle bodies (1.0 mm, seat and fixed final leg
+  only; item 25).
+* Re-seat on power restore: if the arm is not seated within tolerance, hold position first. Then run a slow re-seat
+  under the full collision rules (lift along the final leg to the pre-seat
+  [−147.5, −76.172, −31.241, −4.341, −8, −90]°, then seat again at 20 mm/s) before any other move.
+* The fixed final leg runs from the pre-seat to the park at ≤ 20 mm/s at the TCP (15 mm).
+* The approach into the pre-seat is planned by SW-ORC (after PR #77) with the cradle as a body: ≥ 5 mm inside the
+  **cradle approach zone** (the volume within 60 mm of the pre-seat), 10 mm everywhere else (review.md item 29). A
+  straight J2 lift above the pre-seat comes to 4.5 mm (link5 → P08), so it is a planned path, not a fixed lift.
+* Power loss away from the cradle: the B601-DM has no brakes. A power loss during motion relies on the ELC-PWR
+  delayed arm output (≤ 0.5 s) and the driver Cat 1 ramp; a free fall needs that output to fail; the cradle sag
+  analysis covers the final 15 mm only (item 31; SAF-HAZ intake
+  [MCORE-243](https://plane.raybello.com/voltpak/browse/MCORE-243/), ramp confirmation
+  [MCORE-244](https://plane.raybello.com/voltpak/browse/MCORE-244/)).
+
+**Proximity sensor (owner question).** It is worth it. A seated arm is a safety-relevant state: it releases the door
+lock (SF-11). Joint readback alone cannot tell "seated" from "held by friction 1° off the seat after a sag", and the
+B601-DM encoders are UNVERIFIED after a power cycle. Recommendation: one diffuse optical sensor in the P09 head,
+looking up at link6 through a 4 mm hole, on a spare ELC-IOB digital input, about $25 (ASSUMPTION). That input is a
+cross-unit change (ELC-IOB channel map, PGM-REQ): intake [MCORE-245](https://plane.raybello.com/voltpak/browse/MCORE-245/); not in this BOM until a channel is confirmed.
+
+**Carvera-milled parts** (AGENTS.md §3b):
+
+| Part | Stock | Setups | Critical tolerance vs what the Carvera holds | Machine time |
+|---|---|---|---|---|
+| P07 cradle base plate | 6061 1/4 in, 110 × 140 | 1 | Ø8 H7 pin hole: helical interpolation, fallback hand reamer; the rest ±0.1 | `00-program/bom/calcs/carvera_rev1.py` (priority 5, arm hand-offs) |
+
+The heads are TPU, which is soft by function (item 26), so they are printed. The columns exceed the Carvera Z.
+
+**Cost.** BOM $1,268 vs allocation $1,233 (`00-program/bom/cost-allocations.md`): +$35, the cradle stock and fixings,
+ASSUMPTION at the CXY-M0x stock class. Q9: PM accepted, reported to the owner.
+
+**F9 (CTS-SPN hand-off) stays open.** It is a SW-ORC self-collision finding: the arm comes within 5 mm of its own base
+on the CTS-SPN place and pick. The study `calcs/f9_cts_study/README.md` (branch MCORE-240-f9-cts-study) shows that
+neither a fork change nor a CTS-SPN move fixes it in this layout. The recommendation is a PGM-REQ layout study. The
+CTS teach is unchanged, and WEE-M01 and ORD-018 are unaffected.
 
 ### 6.3 Keyed maintenance mode (owner decision 2026-12-14; ADR-0014: safety stays in hardware)
 ```
@@ -408,7 +492,7 @@ roof allocation is 794 mm.
 | SAF-HAZ (OI-2) | SF-11 required; new SF-14 maintenance mode + IT-14; FMEA M-01…M-03 |
 | ELC-PWR (OI-3) | delayed (≤ 0.5 s) arm branch output; key switch + enabling device in the arm branch; 15 A arm fuse; STOP input |
 | FRM-BAS | none needed (moment 23.3 ≤ 57.6 N·m); rod length 222 mm noted |
-| FRM-ENC | roof ≥ 686 mm above the deck at the arm (656 + 30); front-door guard lock |
+| FRM-ENC | roof ≥ 703 mm above the deck at the arm (673 + 30; the FFU underside at 794 gives 120); front-door guard lock |
 | ARM-WEE, ARM-ATC, ARM-RCK, PRS-DCK | §4.3, §4.2/4.4, §4.5, §4.4 |
 
 ## 10. Open questions (Project Manager answers design questions; Q7 needs the owner)
@@ -422,6 +506,7 @@ roof allocation is 794 mm.
 | Q5 | No position in the CTS zone works for the soft-bake hotplate once the coater sits at x ≥ 510. | Use **one hotplate (CUR-HOT, already rated to 200 °C) for both soft bake and cure**, sequenced by SW-ORC; CTS-HOT is dropped. This is a scope change (one unit fewer): the owner decides. Fallback: widen the CTS zone into the PRS zone by moving the PRS axis to x ≥ 830. That breaks the +Y entry margin, so it is not recommended. |
 | Q6 | Key switch and enabling device: ARM-INT BOM or ELC-PWR BOM? | ELC-PWR owns all safety-chain hardware; ARM-INT keeps the spec (§6.3) and moves C09/C10 when ELC-PWR reaches design. |
 | Q7 | Buy the Seeed power discharge module (C04)? | Yes, with the first arm-related order after 03-review; price UNVERIFIED. This is a purchase, so it is an owner decision. |
+| Q9 | The park cradle (MCORE-240) adds $35 (stock and fixings, ASSUMPTION): ARM-INT BOM $1,268 vs allocation $1,233. | **PM accepted, reported to the owner** (review.md Q9); rolled into `cost-allocations.md`. Levers if the owner wants it back: drop the Ø8 locating pin (C14) and locate P07 on two grid bolts with a printed jig (−$5), or cut both columns from offcuts (−$12). |
 | Q8 | The B601-DM rated torque (~9 N·m J1–J3, ~3 N·m J4–J6) is UNVERIFIED and J2 reaches 10.9 N·m static in the most stretched pose. | Accept for design; measure J2 current and temperature in 05 over 20 transfer cycles; if over, move the WIO cassette 30 mm toward the arm. |
 
 ## 11. Fabrication routes and why
@@ -430,7 +515,10 @@ roof allocation is 794 mm.
 |---|---|---|
 | C01 riser tube | COTS cut to length | 200 mm exceeds the Carvera Z (130 mm); a stock tube is the lightest rigid option (0.56 kg, ADR-0017 cap 0.8) |
 | P01/P02 locating plates | SendCutSend 6061 1/8 in | flat profiles; ship with the FRM-BAS deck order |
-| P03 clips, P04 park rest, P06 DIN carrier | AD5M PETG | dry, ambient, not in a metrology loop (cost rule: print) |
+| P03 clips, P06 DIN carrier | AD5M PETG | dry, ambient, not in a metrology loop (cost rule: print) |
+| P08/P09 park cradle heads | AD5M TPU 95A | soft by function (review.md item 26): a link may hit them in a power-off sag; not machinable |
+| P07 park cradle base plate | Carvera 6061 1/4 in | flat, one setup, Ø8 H7 locating hole; fits the Carvera envelope and material list (§6.2) |
+| C12 cradle columns | COTS tube, saw-cut | 306/381 mm exceed the Carvera Z; square tube needs only square ends |
 | P05 teach pin tool | Carvera 6061 | it carries the ICD-04 plate features whose repeatability matters (the slots) |
 | C02–C10 | COTS | standard parts |
 

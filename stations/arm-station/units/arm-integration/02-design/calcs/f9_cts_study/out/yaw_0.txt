@@ -1,0 +1,2 @@
+{"yaw": 0.0, "best": null}
+{"yaw": 45.0, "best": [-6.34, [-120, -60, -100, -40, 60, 0], [136, -134, -26, 37, 31, 160], {"self": -1.34, "self_pair": "base_link-link4", "cell": 0.2, "cell_pair": "link3-WET-EXH:wall_arm_side", "jm": 10.3}]}
