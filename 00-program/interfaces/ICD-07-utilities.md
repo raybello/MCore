@@ -105,7 +105,7 @@ Station valves sit on the **under-deck manifold** (§7.5), so the block carries 
 | **V27** | WET lid actuator | WET | | | |
 | **V28–V31** | Per-stream flow pots (4×) | WET | | | |
 
-**WET spin motor enable** is interlocked with the WET PERMIT signal (SW-ORC-R37); motor does not start unless PERMIT is asserted.
+**WET spin motor enable** is interlocked with the WET PERMIT signal (WET-BNC design Q5, [MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/)); motor does not start unless PERMIT is asserted.
 
 Valve sources: CTS-SPN design §6 and review Q6 (PR #51, [MCORE-151](https://plane.raybello.com/voltpak/browse/MCORE-151/)); CUR-HOT design §8, Q6 (PR #53,
 [MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/)); WET-EXH design §13, Q6 (PR #50, [MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/)).

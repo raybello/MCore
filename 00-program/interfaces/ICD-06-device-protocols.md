@@ -103,10 +103,10 @@ carry an integer `id`. The device answers each `id` exactly once.
 
 * **Watchdog:** the host sends `ping` (or any request) at least every **1.0 s**. The device turns heater and valve outputs off when the host has been silent for > 2.0 s (FW-IO-R04).
 * **Units in path names:** `_c` °C, `_kpa` kPa, `_rpm`, `_v`, `_a`, `_ohm`, `_s`. Booleans are true/false.
-* **Error codes (common):** `E_BADREQ`, `E_PATH`, `E_RANGE`, `E_INTERLOCK`, `E_BUSY`, `E_OVERTEMP_HW`, `E_OVERTEMP_SW`, `E_NOVAC`, `E_WATCHDOG`, `E_SAFETY`, `E_LID` (a lid or shutter did not reach its sensed position in time), `E_HWMISMATCH` (hardware/firmware version mismatch), `E_OVERSPEED_HW` (hardware overspeed interlock tripped), `E_SENSOR` (sensor read failed or out of range), `E_NOTSEATED` (tool not seated — vee engagement check failed), `E_NOTPRESENT` (expected wafer/tool/cassette not present), `E_FEEDER` (feeder error — cassette empty or jammed), `E_STALL` (motor stall detected), `E_NOTCLEAN` (cleanliness check failed), `E_NODRAIN` (drain not confirmed within timeout), `E_DI_QUALITY` (DI water quality out of spec; [MCORE-228](https://plane.raybello.com/voltpak/browse/MCORE-228/), [MCORE-229](https://plane.raybello.com/voltpak/browse/MCORE-229/)).
+* **Error codes (common):** `E_BADREQ`, `E_PATH`, `E_RANGE`, `E_INTERLOCK`, `E_BUSY`, `E_OVERTEMP_HW`, `E_OVERTEMP_SW`, `E_NOVAC`, `E_WATCHDOG`, `E_SAFETY`, `E_LID` (a lid or shutter did not reach its sensed position in time), `E_HWMISMATCH` (hardware/firmware version mismatch), `E_OVERSPEED_HW` (hardware overspeed interlock tripped), `E_SENSOR` (sensor read failed or out of range), `E_NOTSEATED` (tool not seated — vee engagement check failed), `E_NOTPRESENT` (expected wafer/tool/cassette not present), `E_FEEDER` (feeder error — cassette empty or jammed), `E_STALL` (motor stall detected), `E_NOTCLEAN` (cleanliness check failed; [MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/)), `E_NODRAIN` (drain not confirmed within timeout; [MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/)), `E_DI_QUALITY` (DI water quality out of spec; [MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/), [MCORE-223](https://plane.raybello.com/voltpak/browse/MCORE-223/)).
 * **Fault/stop/sim operations:** `fault_clear` (acknowledge and reset faults); `e_stop` (immediate halt all axes); `sim_enable` / `sim_disable` (simulation mode toggle — exclusions are logged per run; the real cell refuses all of them per SW-ORC-R37).
-* **Stream limits:** max 16 concurrent streams, ≤ 400 lines/s per stream.
-* **Deferred replies:** any command that takes > 2 s returns `{"id": N, "ok": true, "deferred": true, "ref": "<uuid>"}` and completes on the stream as `{"evt": "done", "ref": "<uuid>", …}`.
+* **Stream limits:** max 16 concurrent streams, ≤ 400 lines/s total ([MCORE-223](https://plane.raybello.com/voltpak/browse/MCORE-223/)).
+* **Deferred replies:** long-running operations (lids, shutter, chuck index, tool changer, feeders) return `{"id": N, "ok": true, "deferred": true, "ref": "<uuid>"}` and complete on the stream as `{"evt": "done", "ref": "<uuid>", …}`.
 * **Schema version:** `hello` returns `schema`. The host refuses to run with an unknown major version.
 
 **IOB resource tree (ELC-IOB-R02…R06; counts per ELC-IOB, see ICD-07 for the count conflict):**
@@ -181,7 +181,7 @@ number), IOB is the only master. Registers: 0 = status bits, 1 = advance (write 
 2 = peel tension, 3–4 = part count (32-bit), 5 = feeder ID / pitch. The register map is TBD-FDR-TAP.
 
 ### 6.7 Orchestrator API (SW-ORC-R06)
-The M0 device API is fully specified in **SW-ORC design §10** (`stations/orchestrator/units/sw-orc/02-design/design.md`). That section is the normative reference; this ICD records only the protocol-layer rules above. The SW-ORC FastAPI-generated OpenAPI at `/api/v1/openapi.json` is authoritative once SW-ORC exists.
+The M0 device API is fully specified in **SW-ORC design §10** (`platform/software/units/orchestrator/02-design/design.md`). That section is the normative reference; this ICD records only the protocol-layer rules above. The SW-ORC FastAPI-generated OpenAPI at `/api/v1/openapi.json` is authoritative once SW-ORC exists.
 
 Run record (SYS-019): SQLite `runs.db` (run, step, setpoint, measurement, image tables) plus PNG files under
 `data/runs/<run_id>/`. The schema is owned by SW-ORC (SW-ORC-R05).

@@ -154,7 +154,7 @@ Primary scheme: a resistor from ID to GND in the tool, with a 10 kΩ pull-up to 
 | 3 | dispense (T3D) | 4.7 k | 1.055 |
 | 4 | nozzle (T4N) | 10 k | 1.650 |
 | 5 | wafer fork (ARM-WEE) | 22 k | 2.269 |
-| 6 | **teach pin tool (ARM-INT-P05)**: the code freed when the spare tool was removed ([MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)); owner decision 2026-12-15 on PR #71 | 47 k | 2.721 |
+| 6 | **teach pin tool (ARM-INT-P05)**: the code freed when the spare tool was removed ([MCORE-201](https://plane.raybello.com/voltpak/browse/MCORE-201/)); PM decision 2026-12-15 ([MCORE-221](https://plane.raybello.com/voltpak/browse/MCORE-221/)) | 47 k | 2.721 |
 | — | no tool | open | 3.300 |
 
 Decision windows sit at the midpoints between adjacent nominal values. A 1-Wire EEPROM (ARM-ATC-R04
@@ -181,11 +181,11 @@ From PRS-DCK design R15 and review findings P3, P7 (PR #28):
    (59 % / 44 % of the URDF effort) as a ≤ 1 s peak, so no lever is needed; above the ~9 N·m rated torque (UNVERIFIED),
    so it is tested in ARM-INT 05 before PRS-DCK drops its lever fallback (ARM-INT design 4.4, PR #34).
 7. **Changer master ≤ Ø60 mm in its bottom 40 mm** (ARM-ATC; PRS-DCK Q2).
-8. **Z retract interlock:** arm must retract ≥ 50 mm above the seat before any lateral move while a tool is seated ([MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/)).
-9. **Rock mandatory:** tool must rock ± 3° about the vee axis before any Z retract to confirm seat; SW-ORC refuses lift if rock torque < threshold ([MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/)).
+8. **Z retract interlock:** arm must retract clear above the seat before any lateral move while a tool is seated ([MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/)).
+9. **Rock mandatory:** SW-ORC must sequence the release rock (rule 6) before any Z retract; no straight lift ([MCORE-204](https://plane.raybello.com/voltpak/browse/MCORE-204/)).
 
 ### 2.10 ICD-04 tool plate position on docking tools
-The changer approach corridor is **stadium-shaped** (semi-circles radius 50 mm at each end of the ±X travel arc, per MCORE-202 / PRS-DCK PR #65).
+The changer approach corridor is **stadium-shaped** (semi-circles radius 32 mm — Ø64 column — at each end of the ±X travel arc; [MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/), PRS-DCK PR #65, ICD-08 §8.7).
 
 The ICD-04 tool plate of **every docking tool** (scribe, probe, dispense, nozzle) is centred **60 mm toward deck −Y
 from C**: Fz (0, −120), Fd (0, +60), plate top at about H_w + 49.5 (deck z 392 with the PRS at its ICD-01 position).
@@ -216,7 +216,7 @@ H_w + 250 stays free of PRS parts, as does the Ø64 corridor above C (ICD-08 8.7
 | 02-3 | Optical-axis position in Fd; nozzle offset direction: **closed** (§2.6, PRS-DCK review 2026-12-14) | — |
 | 02-4 | Probe needle force at 50 µm over-travel (UNVERIFIED 0.10 N assumption) | PRS-T2P |
 | 02-5 | Magnet: **closed** (N52 Ø12.7 × 6.35 on the dock, N52 Ø12 × 2 on the tool); O-ring AS568-001 chosen; spring-pin part chosen in PRS-DCK 04-build against the §2.4 spec | PRS-DCK |
-| 02-6 | Dock clearance of PRS-T1S: **closed** — side slide-in path adopted (PRS-DCK PR #65, [MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/)); the new approach geometry eliminates the vertical-descent interference. PRS-DCK re-runs the collision check against the real T1S STEP in build to confirm the slide-in corridor. | PRS-T1S, PRS-DCK |
+| 02-6 | Dock clearance of PRS-T1S: side slide-in adopted (PRS-DCK PR #65, [MCORE-202](https://plane.raybello.com/voltpak/browse/MCORE-202/)); the new approach geometry eliminates the vertical-descent interference. **Open: pending PRS-DCK collision re-check against the T1S STEP in build to confirm the slide-in corridor** ([MCORE-128](https://plane.raybello.com/voltpak/browse/MCORE-128/)). | PRS-T1S, PRS-DCK |
 | 02-7 | Pin 4 becomes θ_CS (standard-length pin, not a second long GND) in the PRS-DCK 12-pin PCB and the ARM-ATC pass-through | PRS-DCK, ARM-ATC, PRS-T4N |
 
 ## Change log
