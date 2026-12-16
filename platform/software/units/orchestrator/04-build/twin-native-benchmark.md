@@ -152,7 +152,9 @@ other jobs):
 ![control loop during a TV-1 dry run](img/loop_during_dry_run.png)
 
 CI runs the same test on Linux restricted to 4 cores (`taskset -c 0-3`, the N100 class) on every PR; the numbers are
-in the job summary of `code-units / twin-native (ubuntu-latest)`.
+in the job summary of `code-units / twin-native (ubuntu-latest)`. First run (GitHub `ubuntu-latest`, 4 cores, planning
+process): dry run 233.5 s, poll gap p50 / p99 / max 0.201 / 0.202 / 0.208 s, ping gap p99 / max 0.502 / 0.513 s, no
+`ORC_READBACK` or `ORC_TIMEOUT`, dry run ok.
 
 ## 6. CI
 
