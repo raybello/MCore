@@ -156,7 +156,7 @@ in the job summary of `code-units / twin-native (ubuntu-latest)`.
 
 ## 6. CI
 
-Job `code-units / twin-native` on `ubuntu-latest` and `macos-14`: build the module, ruff, the parity / safety / shadow
+Job `code-units / twin-native` on `ubuntu-latest` and `macos-latest`: build the module, ruff, the parity / safety / shadow
 tests with coverage (≥ 80 %), a shadow-mode e2e-smoke run (exits non-zero on any disagreement), and on Linux the load
 test on 4 cores.
 
