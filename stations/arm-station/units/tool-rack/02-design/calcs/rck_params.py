@@ -149,7 +149,7 @@ SLOTS_ICD = {1: (195, 305), 2: (275, 305), 3: (355, 305), 4: (355, 225), 5: (275
 SLOTS = {                               # rck_layout.py (rck_layout_output.txt): passes G, S, P and the arm path at every slot
     1: ("scribe", "D", (170.0, 280.0), -135.0),
     2: ("probe", "D", (290.0, 310.0), -90.0),
-    3: ("dispense", "D", (360.0, 200.0), -120.0),
+    3: ("dispense", "D", (485.0, 675.0), -120.0),    # layout E (ADR-0023): was (360, 200), plate C moved +125, +475
     4: ("nozzle", "D", (310.0, 440.0), -45.0),
     5: ("fork", "F", (720.0, 410.0), -120.0),
 }
@@ -157,7 +157,14 @@ SLOTS = {                               # rck_layout.py (rck_layout_output.txt):
 # whose bay takes the space of two docking cradles, to the open corridor behind the arm (design Q2b).
 SLOT_FORK_ARM_WEE = ("fork", "F", (275.0, 225.0), 90.0)
 # accessory block (R02, R18): searched like the slots (>= 10 mm to the rack, >= 20 to stations and swept paths)
-ACC = {"xy": (450.0, 260.0), "yaw": 0.0, "top": 140.0}   # free spot: 44 mm to the slots, 77 mm to the swept paths
+ACC = {"xy": (575.0, 735.0), "yaw": 0.0, "top": 140.0}   # on plate C with slot 3; layout E (ADR-0023): was (450, 260)
+# Layout E (ADR-0023, owner item 25, 2026-12-16; study 00-program/layout/cts-spn-study.md, MCORE-247; placement PR MCORE-38):
+# base plate C (slot 3 + the accessory block) is re-fixed on the deck grid +125 x, +475 y in the vacated CTS-SPN zone.
+# Same parts: the plate, its foot plates and its 3-2-1 holes are built at the position they were designed and checked at
+# (PRE_E, where the slot search and the 20 mm station clearance ran, rck_layout.py) and translated by the grid multiple,
+# so every hole stays on a deck grid hole. Slot 3 must be re-taught (grid_holes: the pin sets X/Y only).
+PLATE_C_MOVE = (125.0, 475.0)
+PRE_E = {3: (360.0, 200.0), "acc": (450.0, 260.0)}
 
 # ---------------------------------------------------------------- rules (R11, R12, R13)
 CLR_TOOL_TOOL = 5.0       # carried tool + master to another slot's parked tool envelope or cradle on the vertical pick path

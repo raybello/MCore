@@ -102,6 +102,20 @@ for xp, yp in P.GUIDE_FP[:2]:
     gx = abs(xp) * (r + P.GUIDE_D / 2) / r
     gclr.append((P.TINE_X[0] - P.DR03) - (gx + P.GUIDE_D / 2))
 check("D5 ICD-03 3.3", min(gclr) > 0, f"edge guides outside the grown tine footprint ({min(gclr):.1f} mm)")
+# root footprint: y_p <= ROOT_Y grown by DR-03 (ICD-03 3.3); MCORE-38 correction (the cut was ROOT_Y - DR03)
+check("D5b ICD-03 3.3", P.ROOT_CUT_Y >= P.ROOT_Y + P.DR03, f"root cut to y_p {P.ROOT_CUT_Y:.1f} >= root {P.ROOT_Y:.0f} + DR-03")
+rclr = []
+for xp, yp in P.GUIDE_FP[:2]:
+    r = math.hypot(xp, yp)
+    gy = yp * (r + P.GUIDE_D / 2) / r
+    rclr.append((gy - P.GUIDE_D / 2) - (P.ROOT_Y + P.DR03))
+check("D5c ICD-03 3.3", min(rclr) > 0, f"edge guides outside the grown root footprint ({min(rclr):.1f} mm)")
+hs, he = P.HEATER_Y
+y_edge = P.PLATE / 2 * math.sqrt(2) - P.HEATER_X   # plate turned 45 deg in Fp: |x_p| + |y_p| <= 75 sqrt(2)
+wall = hs - 1.0 - P.ROOT_CUT_Y                       # groove starts 1 mm before the heated length (cur_cad.py)
+check("D8", wall >= 0.5 and he <= y_edge - 10.0, f"heater groove {wall:.1f} mm past the root cut (wall >= 0.5, as "
+      f"reviewed); heated length y_p {hs:.1f}..{he:.1f} inside the plate edge {y_edge:.1f} on the heater line "
+      f"({y_edge - he:.1f} mm to the edge)")
 row("guides: contact radius / lead-in (45 deg) / capture", f"{P.GUIDE_CONTACT_R} / {P.GUIDE_H - 1.0:.1f} / >= 1.5", "mm",
     "DR-03 +-1.5 mm; flat guide on the flat chord (|x| <= 16.25)")
 # wafer sag on 3 pins vs the 0.1 mm proximity gap (Kirchhoff plate bounds, beam strips)

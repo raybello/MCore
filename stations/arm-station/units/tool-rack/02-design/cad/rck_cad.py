@@ -210,14 +210,18 @@ def rod(cls):
 
 
 # ---------------------------------------------------------------- base plates RCK-S01 (deck frame)
-def column_feet():
+def column_feet(pre_e=False):
+    """column foot centres (deck xy); pre_e: plate C feet at the position the plate was designed at (rck_params.PRE_E)."""
+    pre = getattr(P, "PRE_E", {}) if pre_e else {}
     out = []
     for k, (nm, cls, xy, yaw) in P.SLOTS.items():
+        xy = pre.get(k, xy)
         cx, cy = polar(P.COL_R, P.COL_ANG[cls] + yaw)
         out.append((k, xy[0] + cx, xy[1] + cy))
     acc = getattr(P, "ACC", None)
     if acc:
-        out.append(("acc", acc["xy"][0], acc["xy"][1]))
+        x, y = pre.get("acc", acc["xy"])
+        out.append(("acc", x, y))
     return out
 
 
@@ -283,9 +287,9 @@ def _overlap(p1, p2):
     return any(b.contains_point(q) for q in p1) or any(a.contains_point(q) for q in p2)
 
 
-def groups():
+def groups(pre_e=False):
     """feet whose foot plates overlap share one plate (convex hull of their foot plates)."""
-    feet = column_feet()
+    feet = column_feet(pre_e)
     polys = [foot_poly(f) for f in feet]
     lab = list(range(len(feet)))
     for i in range(len(feet)):
@@ -346,7 +350,7 @@ def grid_holes(poly, feet):
 def base_plates():
     """one RCK-S01 plate per group of columns; returns [(shape, outline, (l1, l2, bolts), feet)]."""
     out = []
-    for feet in groups():
+    for feet in groups(pre_e=True):
         m = 0.0
         while True:                                  # grow a small foot plate until it holds the pin and 2 bolts
             poly = base_outline(feet, m)
@@ -358,6 +362,15 @@ def base_plates():
                 pass
             m += 5.0
         assert _poly_clearance(poly) >= -0.5, "base plate within 20 mm of a station or inside the arm-base keep-out"
+        if any(f[0] in getattr(P, "PRE_E", {}) for f in feet):   # layout E: plate C re-fixed on the grid (ADR-0023)
+            dx, dy = P.PLATE_C_MOVE
+            assert dx % GRID == 0 and dy % GRID == 0, "plate C move must be a deck grid multiple"
+            poly = [(x + dx, y + dy) for x, y in poly]
+            l1, l2, bolts = (l1[0] + dx, l1[1] + dy), l2, [(x + dx, y + dy) for x, y in bolts]
+            feet = [(k, x + dx, y + dy) for k, x, y in feet]
+            now = {(str(k), round(x, 6), round(y, 6)) for k, x, y in column_feet()}
+            assert {(str(k), round(x, 6), round(y, 6)) for k, x, y in feet} <= now, \
+                "plate C feet do not land on the slot 3 / accessory columns"
         s = cq.Workplane("XY").workplane(offset=P.PAD_H).polyline(poly).close().extrude(P.BASE_T)
         s = s.cut(cyl(4.0, 0, 10, *l1))                                     # L1 Ø8 H7 (reamed)
         for bx, by in bolts:

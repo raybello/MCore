@@ -41,3 +41,19 @@ The reviewer checked the Q5 fix and accepted it (round 2, below).
 | R1-Q11 | cost $94 vs $60 | owner | **Owner: accepted for rev 1**; levers are MV-study candidates in `cost-allocations.md` (offcut 6061 −$25 to −$40, ESD PEEK offcut −$12) | 200d7e2 |
 
 **Result:** the design review passed on 2026-12-14. The Project Manager signed under owner delegation (`GATE.md` approved_by raybello; evidence: PR #66, this review.md, [MCORE-36](https://plane.raybello.com/voltpak/browse/MCORE-36/)). The unit advances to build.
+
+## Post-review change: slot 1 pick exit rises 10 mm (2026-12-16, PM-approved, [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/))
+
+With the real ARM-WEE fork in the SW-ORC twin (F3, layout E placement PR) the slot 1 pick exit (125 mm at Z_s + 2 with
+the wafer, SW-ORC F2) took the fork neck to **11.3 mm** from the closed CUR-HOT lid pan (rule 20). Seat, heading,
+entry, release depth and the 90 mm place retreat are unchanged. The pick exit from slot 1 now rises 10 mm, to the slot 2
+exit height, between 70 and 125 mm out (the wafer is out of the slot by then), then lifts 50 mm.
+
+| Pick exit, slot 1 | Fork → CUR lid (20) | Wafer → carrier (3) | Result |
+|---|---|---|---|
+| straight 90–110 mm (ICD retreat) | 16.6–20.8 | −0.8 to −0.1 (top plate on the lift) | FAIL |
+| straight 125 mm (before) | 11.3 | 14.9 | FAIL |
+| **125 mm, rising 10 mm from 70 mm (taught)** | **20.6** | **14.9** | **pass** |
+
+Slots 2–5 unchanged and pass; slot 5 now also passes (F2 came from the ARM-INT neck allocation). Intake [MCORE-255](https://plane.raybello.com/voltpak/browse/MCORE-255/)
+(WIO-CAS, ARM-WEE), closed by this PR. Render: `04-build/img/retaught_wio_cas_slot1.png`.

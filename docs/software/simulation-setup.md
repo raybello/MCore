@@ -178,12 +178,10 @@ The fixed structure (arm riser, deck, enclosure, electronics) is a hard body too
 
 ![A jog through the arm riser: 17 red pairs (riser, fork) and 2 amber (below rule) listed with body and part](img/screens/sim-08-riser-red.png)
 
-**Exclusion list.** The simulated cell applies seven named, simulation-only exclusions for known findings (park
-self-collision, the CTS-SPN hand-off in the riser, …); each is logged on every run, listed by `GET /status`
-(`twin_exclusions`) and shown by the status-bar button. **The real cell applies none and refuses those moves.** The
-list and what removes each item: [architecture §5.1](architecture.md).
-
-![The simulation exclusion list](img/screens/sim-09-exclusions.png)
+**No exclusion.** The simulated cell applies no simulation-only exclusion: since the layout-E placement PR
+([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) it checks exactly what the real cell checks, and the
+status bar shows no exclusion item. `GET /status` still reports `twin_exclusions` (empty). The former exclusions and
+what removed them: [architecture §5.1](architecture.md).
 
 ## 9. Stop
 

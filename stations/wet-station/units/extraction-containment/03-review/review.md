@@ -51,3 +51,8 @@ pre-review by agent:claude-wet-exh on 2026-12-14. Reviewed: `02-design/` on bran
 | Reviewer | Date | Decision |
 |---|---|---|
 | raybello (owner) | 2026-12-14 | **Approved.** Q3 decided by the owner (ADR-0022, prototype fan risk accepted); Q1–Q6 approved by the Project Manager under owner delegation. Gate passed; unit advances to build |
+
+## Note: WET hand-off heading 169° (2026-12-16, [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/))
+
+The real ARM-WEE fork neck passed 2.32 mm from the shutter (rule 3) at the WET-BNC heading 166°; WET-BNC re-teaches
+169° (3.57 mm). No WET-EXH hardware change (shutter, stroke and opening unchanged). See WET-BNC review; intake [MCORE-254](https://plane.raybello.com/voltpak/browse/MCORE-254/).

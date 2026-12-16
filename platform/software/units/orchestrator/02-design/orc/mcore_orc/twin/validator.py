@@ -151,6 +151,48 @@ def _spheres(P: np.ndarray) -> fcl.BVHModel:
     return _bvh(np.vstack(vs), np.vstack(fs))
 
 
+FORK_CACHE = Path(__file__).resolve().parent / "data" / "fork_cache.npz"
+
+
+def fork_parts() -> tuple[list[tuple[str, np.ndarray, np.ndarray]], float, str]:
+    """The ARM-WEE fork parts in its frame Fm: from twin/data/fork_cache.npz (the export STEP tessellated at 0.1 mm,
+    calcs/fork_cache.py) while its hash matches the STEP, else from the export GLB (with that GLB's tessellation
+    bound, 0.003 x the part diagonal). Returns (parts, deviation, source)."""
+    import hashlib
+
+    from .. import paths
+    from .geometry import load_glb, tess_deviation
+
+    if FORK_CACHE.exists():
+        z = np.load(FORK_CACHE, allow_pickle=False)
+        step = paths.repo_root() / str(z["step"])
+        if step.exists() and hashlib.sha256(step.read_bytes()).hexdigest()[:16] == str(z["hash"]):
+            parts = [(str(n), z[f"{k}::v"].astype(float), z[f"{k}::f"].astype(np.int64))
+                     for k, n in enumerate(z["names"])]
+            return parts, float(z["tol"]), "fork_cache.npz"
+        log.warning("twin fork cache is stale (ARM-WEE STEP changed): re-run calcs/fork_cache.py; using the GLB")
+    parts = load_glb(paths.fork_export())
+    return parts, max(tess_deviation(v) for _n, v, _f in parts), "ARM-WEE.glb"
+
+
+def fork_body() -> MovingBody:
+    """The fork as designed: every part of the ARM-WEE CAD export (neck M01, paddle M02, vacuum pads, film, fittings,
+    tube, screws, ATC-TP tool plate; Fm frame, MCORE-34) placed in the flange frame (kinematics.fork_fm_to_flange).
+    Finding F3, SW-ORC design Q5, PM decision 2026-12-16 option (a) (ADR-0023): it replaces the ARM-INT neck
+    allocation (r 4 mm spheres on the neck points), which passed 7.4 mm under the raised CTS lid. The body keeps the
+    name "fork-neck" (pair rules, seat fits, native checker, UI); its deviation is the tessellation bound, subtracted
+    from every distance like a static part's. The ICD-03 3.2 tine boxes (fork-tines) stay as well."""
+    parts, dev, _src = fork_parts()
+    m = K.fork_fm_to_flange()
+    vs, fs, off = [], [], 0
+    for _name, v, f in parts:
+        vs.append(v @ m[:3, :3].T + m[:3, 3])
+        fs.append(f + off)
+        off += len(v)
+    v, f = np.vstack(vs), np.vstack(fs).astype(np.int64)
+    return MovingBody("fork-neck", "tool", _bvh(v, f), v, dev, None, f)
+
+
 def _rot(R: np.ndarray, t: np.ndarray) -> fcl.Transform:
     return fcl.Transform(np.ascontiguousarray(R, float), np.ascontiguousarray(t, float))
 
@@ -386,17 +428,9 @@ class Twin:
             return c
 
         atc = K.ATC * 1000.0
-        fork = K.tool_model("fork")
         parts = {"fork": [cyl(30.0, 0.0, atc)], "none": [cyl(30.0, 0.0, atc, Rft)],
                  "docking": [cyl(30.0, 0.0, atc, Rft), cyl(20.0, atc, atc + 90.0, Rft)]}
-        neck = []
-        for p, rr in zip(fork.pts[24:] * 1000.0, np.asarray(fork.rad)[24:]):  # neck and root (ARM-INT points)
-            sph = trimesh.creation.icosphere(subdivisions=1, radius=rr * 1000.0 / 0.9)
-            sph.apply_translation(p)
-            neck.append(sph)
-        nm = trimesh.util.concatenate(neck)
-        self.neck = MovingBody("fork-neck", "tool", _bvh(np.asarray(nm.vertices), np.asarray(nm.faces)),
-                               np.asarray(nm.vertices), 0.0, None, np.asarray(nm.faces))
+        self.neck = fork_body()
         for name, meshes in parts.items():
             msh = trimesh.util.concatenate(meshes)
             self.tools[name] = MovingBody(f"tool-{name}", "tool", _bvh(np.asarray(msh.vertices),
@@ -617,6 +651,7 @@ class Twin:
                 if obj is None:
                     obj = fcl.CollisionObject(body.geom, _rot(m[:3, :3], m[:3, 3]))
                 d = fcl.distance(obj, sb.obj, req, fcl.DistanceResult())
+                d -= body.deviation   # the moving body's own tessellation bound (the ARM-WEE fork mesh; 0 for the rest)
                 if d - sb.deviation < rule and body.fine is not None:
                     d = fcl.distance(fcl.CollisionObject(body.fine, _rot(m[:3, :3], m[:3, 3])), sb.obj, req,
                                      fcl.DistanceResult())

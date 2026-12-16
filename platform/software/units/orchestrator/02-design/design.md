@@ -340,8 +340,12 @@ ARM-WEE in the rack; dock EMPTY → no PRS-T1S).
 ### 8.2 Moving bodies
 Arm links: convex hull of the ARM-INT collision points grown by the voxel radius (fast stage), refined by the union
 of circumscribed spheres at the ARM-INT points (the same point model ARM-INT and the station path checks used) when
-the hull is below its rule. Changer: Ø60 cylinder on the 5° wedge axis (ARM-ATC). Fork: ARM-INT neck/root points
-(r 4 mm, as the WET-BNC check), ICD-03 tines (x ±43…53, y −44…+28, 3 mm), the wafer as a circumscribed Ø100 prism
+the hull is below its rule. Changer: Ø60 cylinder on the 5° wedge axis (ARM-ATC). Fork: **the ARM-WEE fork as designed** (every part of its export: neck M01, paddle M02, pads, film, fittings, tube,
+screws, ATC-TP plate), tessellated from the export STEP at 0.1 mm (`calcs/fork_cache.py` → `twin/data/fork_cache.npz`,
+hash-checked against the STEP) and placed in the flange frame by `kinematics.fork_fm_to_flange()` (Fm → flange; equal
+to ARM-WEE `wee_params.fp_from_fm()` to 1e-14, `tests/test_fork_geometry.py`); its 0.1 mm bound is subtracted from
+every distance (finding F3, Q5, [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/); it replaces the ARM-INT neck/root points, r 4 mm). ICD-03 tines (x ±43…53,
+y −44…+28, 3 mm) stay as the ICD envelope; the wafer as a circumscribed Ø100 prism
 with the SEMI flat at 47.29 mm.
 
 ### 8.3 Rules and results
@@ -381,8 +385,8 @@ re-checked on load, the software equivalent of taught via points; a changed plac
 | # | Finding | Owner | Effect here |
 |---|---|---|---|
 | F1 | The ARM-RCK slot-5 fork cradle at (440, 580) lies under the wrist on the CTS and WET hand-off paths (link6 / changer in contact, red); ARM-RCK Q2b (fork cradle position) is open. **On exact geometry** (`calcs/twin_benchmark.out.md`, moving bodies): the twin's changer cylinder intersects the slot-5 cradle STEP at the worst CTS pose (BRepExtrema 0.000 mm, 3.5 mm³ common volume) and its link6 body touches it at the worst WET pose; fcl and BRepExtrema agree to 0.000 mm | ARM-RCK, ARM-INT | **Closed by ARM-RCK PM round 3 ([MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/)):** cradle moved to (720, 410); the exclusion `rck-slot5-fork-cradle` is removed and the default and simulation configs both check the cradle (CTS 28.0 mm, WET 45.0 mm to the rack); the slot 5 cradle is the fork's seat at RCK (designed fit, ARM-RCK exact lift check) |
-| F2 | WIO-CAS pick: with the wafer on the paddle the 90 mm exit leaves the wafer under the carrier top plate (−0.8 mm); 125 mm clears it | WIO-CAS, ARM-WEE | SW-ORC exits 125 mm on picks (place keeps 90 mm) |
-| F3 | The ARM-INT fork-neck allocation passes 7.4 mm under the raised CTS lid (rule 10); CTS-SPN measured 12.0 mm with the ARM-WEE fork STEP | ARM-WEE / ARM-INT (fork model for the twin) | simulation allowance `cts-lid-arm-int-neck` (7.0 mm, lid only) until the twin carries the ARM-WEE fork geometry (Q5) |
+| F2 | WIO-CAS pick: with the wafer on the paddle the 90 mm exit leaves the wafer under the carrier top plate (−0.8 mm); 125 mm clears it | WIO-CAS, ARM-WEE | SW-ORC exits 125 mm on picks (place keeps 90 mm). With the real fork ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) slot 5 passes (the 0.2 mm neck pair was the ARM-INT allocation), and from slot 1 the exit rises 10 mm between 70 and 125 mm so the fork keeps 20.6 mm from the closed CUR-HOT lid (PM-approved re-teach) |
+| F3 | The ARM-INT fork-neck allocation passes 7.4 mm under the raised CTS lid (rule 10); CTS-SPN measured 12.0 mm with the ARM-WEE fork STEP | ARM-WEE / ARM-INT (fork model for the twin) | **Closed ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)):** the twin carries the ARM-WEE fork; fork → raised CTS lid **11.2 mm** (rule 10); `cts-lid-arm-int-neck` removed. Loading it found three real pairs the allocation hid, all fixed by PM-approved re-teaches in the same PR (§8.9) |
 | F4 | The CTS hand-off needs a horizontal entry under the raised lid (140 mm at Z_s + A); a vertical descent to the approach point hits the lid | CTS-SPN, ARM-INT | entry/exit added to the CTS path |
 | F5 | At the end of the WET-BNC 143 mm exit the wafer edge is in the shutter plane (x 285–304): the shutter must not close until the arm has moved on; a straight extension of the exit cannot reach outside the band (link4 meets the PRS-MFR column) | WET-BNC, WET-EXH | the arm follows the exit transit until arm, fork and wafer are ≥ 10 mm outside the band, then the shutter closes (§7) |
 | F6 | PRS dock: with the 5° wedge, changer yaw −140° gives 14.7° joint margin along the side slide-in (ARM-ATC: ≥ 14.5°); other yaws fall below 10° | ARM-INT (teach) | dock pose uses yaw −140° |
@@ -481,6 +485,37 @@ thread so status, the stream and other clients stay served; the twin keeps one u
 no run or manual action while a dry run is in progress (409 with the reason). Further speed-up (self-check caching,
 parallel sampling) is a 04-build item. The planted riser arc (`[0, -120, -30, 30, 0, 0]` with a held
 wafer) is refused with `wafer` / "ARM-INT-C01 riser tube" named, on a pose, a joint path and a dry run (`test_structure.py`).
+
+### 8.9 Layout E: no allowance left (placement PR [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/), 2026-12-16)
+
+ADR-0023 (layout E) is placed: CTS-SPN at (528, 140) turned −90° (hand-off heading −22°, the retreat turn now stated
+in the coater frame, `poses.CTS_TURN_DEG`), ARM-RCK plate C +125/+475 (slot 3 at (485, 675), `poses.RACK[3]`), the
+CTS-SPN and RCK:3 seeds re-taught. **All four simulation allowances are removed** (`cli.SIM_EXCLUSIONS = ()`;
+`selfcol.PROVISIONAL`, `exclusions.CELL_PROVISIONAL` and `twin.yaml provisional_exclusions` empty; the CTS staging leg
+is gone, park is the only fixed leg): `cts-handoff-link4-base`, `cts-handoff-riser-arm-int`,
+`arm-self-fold-arm-int-r06` and `cts-lid-arm-int-neck`. The simulated cell is the real-cell twin.
+
+**F3 by option (a):** the fork body is the ARM-WEE fork (§8.2). CTS place / pick on the strict twin: self 6.5 / 5,
+fork → raised lid **11.2 / 10**, fork → motor C01 3.6 / 3, other 22.5 / 20, structure 48.4 / 30, walls 50.4 / 30, joint
+margin 27.7°; RCK:3 couple / release jm 29.5°, own 26.2 / 10. Loading the real fork exposed three pairs the allocation
+hid; each fixed by a PM-approved change in the same PR (intakes [MCORE-253](https://plane.raybello.com/voltpak/browse/MCORE-253/),
+[MCORE-254](https://plane.raybello.com/voltpak/browse/MCORE-254/), [MCORE-255](https://plane.raybello.com/voltpak/browse/MCORE-255/)):
+
+| Hand-off | Pair, before | Fix | After |
+|---|---|---|---|
+| CUR-HOT place / pick | paddle root 0.97 mm into M02, touching heater C01 (excused as a seat fit; only the heater showed) | CUR-HOT root cut y_p < −42.5 (ICD-03 §3.3 sign error), guides and heaters moved | fork ↔ M02 0.5, C01 2.0, guides 2.7 mm (no excuse) |
+| WET-BNC place / pick | neck → WET-EXH shutter 2.32 / 3 | heading 166 → 169° | 3.57 / 3; other 21.9 / 20; jm 14.9° |
+| WIO-CAS slot 1 pick | fork → closed CUR lid 11.3 / 20 | exit rises 10 mm from 70 mm out (`WIO_PICK_RISE_AT`) | 20.6 / 20 |
+
+**Stored transits re-planned on the strict twin** (`twin/data/transits.json`, geometry hash e1bd9539bfb72341: 33
+contexts, 53 legs; empty store, then e2e-smoke slot 1, TV-1 slots 1,2, TV-1 slot 1). **e2e-smoke (15/15 steps), TV-1
+slots 1,2 (77/77) and TV-1 slot 1 (39/39) plan ok and run to Complete with no allowance**; start-up re-checks park and
+every stored leg (SW-ORC-R37) and accepts them all (`tests/test_selfcol.py`). RRT legs take 35–230 s each with the real
+fork mesh (11 070 triangles against 960 for the old neck spheres); stored legs make later runs fast.
+
+**Native checker parity:** `pose_ok` in `04-build/src/twin-native` subtracts the moving body's deviation as the Python
+planner now does (0 for every body but the fork, 0.1 mm). CI runs shadow mode (`MCORE_ORC_TWIN_CHECKER=shadow`) over
+e2e-smoke and TV-1 (`code-units.yml`, twin-native job).
 
 ## 9. Recovery and the run record (R04, R05)
 
@@ -641,7 +676,7 @@ Carvera-milled parts. The USB-C link option of Q2 may add a ≈ $20 adapter to t
 | Q2 | USB-C link: an N100 PC is a USB host only. USB4/Thunderbolt networking needs it on both ends; else a USB-C Ethernet adapter (~$20) on the cell PC as a dedicated wired link. TLS on the LAN? | USB-C Ethernet adapter on the cell PC (works with any laptop), fixed link-local 169.254.42.1; TLS with a self-signed cell certificate pinned by the app in 04-build | Accepted: USB-C Ethernet adapter on the cell PC, fixed link-local address, program BOM line ~$20 (no order; PGM-BOM intake [MCORE-231](https://plane.raybello.com/voltpak/browse/MCORE-231/), the master BOM is generated); TLS with a pinned self-signed cell certificate in 04-build |
 | Q3 | Offer an OPC UA endpoint in rev 1? | No (§2.2); keep the OPC UA names so an `asyncua` gateway can follow without engine changes | Accepted: no OPC UA endpoint in rev 1; OPC UA names kept |
 | Q4 | MCB-C prealign call: WIO-PAL Q9 names `align/run`, `align/state` (JSON-style paths) on a G-code board | FW-MOT adds `M130` (scan, report `R DX DY FLAT`) / `M131` (state); SW-ORC already speaks it | Accepted: FW-MOT adds M130/M131 ([MCORE-230](https://plane.raybello.com/voltpak/browse/MCORE-230/)) |
-| Q5 | The twin's fork is the ARM-INT allocation (finding F3) | ARM-WEE exports the fork in the flange frame (`ARM-WEE_flange.glb`); the twin loads it and the `cts-lid-arm-int-neck` allowance is removed | Accepted: ARM-WEE exports the fork in the flange frame; `cts-lid-arm-int-neck` stays only until then and is logged on every run |
+| Q5 | The twin's fork is the ARM-INT allocation (finding F3) | ARM-WEE exports the fork in the flange frame (`ARM-WEE_flange.glb`); the twin loads it and the `cts-lid-arm-int-neck` allowance is removed | Accepted: ARM-WEE exports the fork in the flange frame; `cts-lid-arm-int-neck` stays only until then and is logged on every run. **Done ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)):** SW-ORC tessellates the ARM-WEE export STEP (Fm) itself and places it with the ARM-WEE frame definitions (no new ARM-WEE file); allowance removed |
 | Q6 | Amber (below rule, no contact) refuses the move in every mode. Allow an engineer override in Maintenance? | No: an amber move is re-taught or the rule changed by ADR; Maintenance keeps the same refusals | Accepted: no override of amber or red in any mode; re-teach or change the rule by ADR |
 | Q7 | The PRS units have no GLB export yet; the twin uses a committed tessellation cache (0.58 MB) | PRS units write `cad/export/*.glb` at their next design change (ADR-0018); the cache stays until then, checked by hash | Accepted as recommended |
 | Q8 | S2 "air low" threshold for keeping the arm out of CUR (ICD-07 gives the 5 bar supply, no threshold) | 400 kPa (4.0 bar) until FRM-BAS/ICD-07 states the S2 switching point | Accepted: 400 kPa until ICD-07 states it |

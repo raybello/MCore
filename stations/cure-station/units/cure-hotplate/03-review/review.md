@@ -36,3 +36,19 @@ approved by the Project Manager and released). Every question answered as recomm
 | Q6 | **Accepted:** PGM-REQ folds the lid/fans/purge resources, V21, fan outputs and reed inputs into ICD-06/07 with ELC-IOB | [MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/) |
 | Q7 | **Accepted:** R08 reads "housing outer surface ≤ 50 °C with the plate at 200 °C" (target unchanged) | plan.md 6.6.1 and `01-requirements/requirements.md` updated in this PR |
 | Q8 | **Accepted:** PGM-BOM roll-up updated now: "Coat + wet + cure" from the CTS-SPN, WET-EXH and CUR-HOT design BOMs ($2 435 – $2 592 incl. a WET-BNC allowance); **one cell $10 826 – $13 512** vs SYS-022 $12 000 | `00-program/bom/calcs/rollup.py`, `cost-rollup.md`, plan.md 9 updated in this PR |
+
+## Post-review correction: root cut sign error against ICD-03 §3.3 (2026-12-16, PM-approved, [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/))
+
+Found when SW-ORC loaded the real ARM-WEE fork (F3, layout E placement PR). `ROOT_CUT_Y = ROOT_Y - DR03` (−45.5)
+shrank the root footprint that ICD-03 §3.3 grows: the paddle root bar went 0.97 mm into M02 and touched heater C01 on
+the place and the pick. Project Manager decision 2026-12-16: correct the plate in the placement PR (design §4.2a).
+
+| # | Change | Before | After | Check |
+|---|---|---|---|---|
+| C1 | Root / neck cut | y_p < −45.5 | **y_p < −42.5** | D5b PASS |
+| C2 | Two lower edge guides | contact (±32.3, −38.5) | **(±35.07, −36.06)**, 2.2 mm to the grown tine and 2.1 mm to the grown root footprint | D5, D5c PASS |
+| C3 | Heater grooves (same 101.6 mm CUR-C01) | y_p −44.0…57.6 | **−41.0…60.6** | D8 PASS (0.5 mm wall as reviewed; 19.5 mm to the plate edge) |
+| C4 | Plate uniformity, R05 ±1 °C | ±0.43 (±0.59 high-loss) | **±0.48 (±0.65)** | T2a, T2b PASS |
+| C5 | Fork ↔ M02 / C01 / guides, strict twin, no excuse | contact / contact / – | **0.5 / 2.0 / 2.7 mm** | `seat_parts_check.py` |
+
+M02 is not milled yet; $0. Intake [MCORE-253](https://plane.raybello.com/voltpak/browse/MCORE-253/) (CUR-HOT, ARM-WEE), closed by this PR.

@@ -87,6 +87,17 @@ almost everything:
 * The CTS-SPN design path still passes with the WET-BNC cell-side bodies (score 0.04, unchanged) [A14].
 * ICD-03 3.3: seat 14 mm proud of the rim under the paddle root, tines 8 mm over it at release [A5, A6].
 
+### 3.0a Heading 169° with the real fork (post-review, PM-approved 2026-12-16, [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/))
+
+When the SW-ORC twin started carrying the real ARM-WEE fork (finding F3, layout E placement PR) the fork neck M01 passed
+**2.32 mm** from the WET-EXH shutter at heading 166° (own-station rule 3). The heading is now **169°**; the seat
+(195, 690, Z_s 150), A = 25, the 143 mm entry, release, 60 mm retreat and 25 mm lift are unchanged. Strict twin, no
+allowance: neck → shutter **3.57 mm** (3), other stations **21.9** (20, link4 → PRS-MFR column), joint margin
+**14.9°** (was 10.8°). Scan 162–176°: 168–170° pass; 172° fails on the PRS-MFR column (17.2), ≤ 164° on the shutter.
+ICD-03 §3.4 and placements.yaml `handoffs` carry 169°. No hardware change; $0.
+
+![WET-BNC place, heading 166° vs 169° (real ARM-WEE fork)](../04-build/img/retaught_wet_bnc_heading.png)
+
 ### 3.1 Full operating cycle, exact clearances (owner request 2026-12-14)
 `cad/bnc_cycle_gif.py` renders the whole cycle in 60 frames, using the reused lid cylinder and arm, the lock pin, and the
 ARM-WEE paddle and wafer on the checked path. The sequence:

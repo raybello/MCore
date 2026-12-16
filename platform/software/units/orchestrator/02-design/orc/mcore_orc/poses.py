@@ -20,20 +20,26 @@ from . import kinematics as K
 from . import paths
 
 DECK = 186.18
-# ARM-INT calcs/poses_draft.yaml hand-off joints, used only as IK seeds
+# ARM-INT calcs/poses_draft.yaml hand-off joints, used only as IK seeds. CTS-SPN and RCK:3 re-taught for layout E
+# (ADR-0023, MCORE-38): the CTS seed is the approach pose of the solution the layout study kept (cts-spn-study.md 4.1,
+# out/cand_E.json: self 6.7 mm, joint margin 27.7 deg); the RCK:3 seed is the slot 3 approach at (485, 675).
 SEEDS = {"WIO-CAS": [113.3, -129.8, -35.0, -63.6, -14.8, -8.8], "WIO-PAL": [110.0, -125.6, -28.1, -56.6, -40.2, -29.2],
-         "CTS-SPN": [25.4, -133.7, -20.8, -47.1, 56.8, 61.7], "WET-BNC": [17.5, -135.4, -15.4, -87.4, -21.8, -13.4],
+         "CTS-SPN": [107.4, -137.2, -64.9, 49.1, -54.2, -126.9], "WET-BNC": [17.5, -135.4, -15.4, -87.4, -21.8, -13.4],
          "CUR-HOT": [116.2, -123.6, -43.5, 21.6, 59.3, 103.5], "PRS-CHK": [-88.1, -85.6, -47.5, 9.4, -47.3, -38.7],
          "PRS-DCK": [-68.8, -104.7, -88.6, 74.0, 0.0, 51.2], "RCK:1": [108.4, -117.0, -55.4, 28.5, 0.0, 78.4],
-         "RCK:2": [114.8, -105.4, -36.6, 21.2, 0.0, 54.8], "RCK:3": [127.2, -93.5, -20.7, 17.2, 0.0, -22.8],
+         "RCK:2": [114.8, -105.4, -36.6, 21.2, 0.0, 54.8], "RCK:3": [-0.3, -115.5, -45.0, 15.1, 2.5, -150.4],
          "RCK:4": [138.5, -106.7, -38.5, 21.8, 0.0, -131.5], "RCK:5": [-60.0, -120.0, -60.0, 0.0, 0.0, 0.0]}
-# ARM-RCK design slots (placements.yaml comment, MCORE-35; slot 5 moved in ARM-RCK PM round 3, finding F1, MCORE-226): bench xy, plate-top deck z, yaw (scribe yaw: assumption)
-RACK = {1: ((170, 280), 120.0, -90.0), 2: ((290, 310), 120.0, -90.0), 3: ((360, 200), 120.0, -120.0),
+# ARM-RCK design slots (placements.yaml comment, MCORE-35; slot 5 moved in ARM-RCK PM round 3, finding F1, MCORE-226;
+# slot 3 moved with base plate C +125, +475 in layout E, ADR-0023, MCORE-38): bench xy, plate-top deck z, yaw (scribe yaw: assumption)
+RACK = {1: ((170, 280), 120.0, -90.0), 2: ((290, 310), 120.0, -90.0), 3: ((485, 675), 120.0, -120.0),
         4: ((310, 440), 120.0, -45.0), 5: ((720, 410), 200.0, -120.0)}
 # PRS dock: ICD-02 §2.10 plate 60 mm toward -Y from C at Fz (0, -120) -> bench (790, 520), plate top deck z 392
 DOCK = ((790.0, 520.0), 392.0, -140.0)  # yaw with the best joint margin (14.7°, ARM-ATC: ≥ 14.5°); lift +30 mm
 WET_ENTRY = 143.0  # mm (WET-BNC design 3). At its end the wafer edge is still in the shutter plane (x 285-304):
                    # the shutter closes only after the arm has gone back to park (finding F5)
+WIO_PICK_EXIT = 125.0  # mm along -heading at Z_s + 2 with the wafer before the 50 mm lift (finding F2)
+WIO_PICK_RISE_AT = 70.0  # mm: slot 1 exit level to here, then rising to the slot-2 exit height at WIO_PICK_EXIT
+CTS_TURN_DEG = 4.0  # CTS retreat turn, counter-clockwise seen from above, in the coater frame (rotates with the coater)
 CTS_ENTRY = 140.0  # mm: the wafer starts outside the raised CTS lid (lid half-width ~95 + wafer radius 50)
 PRS_ZS = 289.18 + 240.0 - 0.55 - DECK  # ICD-08 H_w = 240 above the granite top; seat = wafer underside (deck mm)
 
@@ -126,18 +132,25 @@ def wafer_path(station: str, kind: str, slot: int | None = None, shift_mm: float
                        (seat, "final", W), (seat + [0, 0, -3], "final", N),
                        (seat - d * back + [0, 0, -3], "corridor", N), (seat - d * back + [0, 0, 47], "corridor", N)]
             else:  # with the wafer on the paddle the exit is 125 mm so the wafer clears the carrier plates (finding F2)
+                ex = WIO_PICK_EXIT
+                # the exit ends no lower than the slot-2 exit: from the lowest slot it rises WIO_PICK_RISE over its
+                # last part, once the wafer is out of the slot, so the real fork's neck keeps 20 mm above the closed
+                # CUR-HOT lid (MCORE-38); the slot 2 path is the same and already clear
+                rise = max(0.0, float(h["z_s"][1]) - float(seat[2])) if isinstance(h["z_s"], list) else 0.0
                 pts = [(seat - d * back + [0, 0, -3], "corridor", N), (seat + [0, 0, -3], "final", N),
-                       (seat, "final", N), (seat + [0, 0, 2], "final", W),
-                       (seat - d * 125.0 + [0, 0, 2], "corridor", W), (seat - d * 125.0 + [0, 0, 52], "corridor", W)]
+                       (seat, "final", N), (seat + [0, 0, 2], "final", W)]
+                if rise > 0:
+                    pts.append((seat - d * WIO_PICK_RISE_AT + [0, 0, 2], "corridor", W))
+                pts += [(seat - d * ex + [0, 0, 2 + rise], "corridor", W), (seat - d * ex + [0, 0, 52], "corridor", W)]
         else:
             A = float(h["A"]) if not isinstance(h["A"], str) else 30.0
             retreat = {"WIO-PAL": 70.0, "CTS-SPN": 60.0, "WET-BNC": 60.0, "CUR-HOT": 90.0, "PRS-CHK": 190.0}[station]
             # PRS: out from between the bridge columns to y 450 (assumption until PRS-CXY fixes the load position)
             lift = {"WIO-PAL": 30.0, "WET-BNC": 25.0}.get(station, A)
             rd = -d
-            if station == "CTS-SPN":  # 60 mm retreat turned 4° toward deck +X
-                a = math.atan2(rd[1], rd[0])
-                a += math.radians(4) * (1 if math.cos(a + math.radians(4)) > math.cos(a) else -1)
+            if station == "CTS-SPN":  # 60 mm retreat turned 4° counter-clockwise in the coater's own frame, away from
+                a = math.atan2(rd[1], rd[0])  # its drive motor (CTS-SPN design 3; ICD-03 3.4 after ADR-0023). Same as
+                a += math.radians(CTS_TURN_DEG)  # "toward deck +X" for the coater as placed before layout E
                 rd = np.array([math.cos(a), math.sin(a), 0.0])
             appr = seat + [0, 0, A]
             low = seat + [0, 0, -3]

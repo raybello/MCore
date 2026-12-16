@@ -86,26 +86,26 @@ def test_mount_contact_and_cradle_designed_fit(twin, strict_twin):
     assert not c.ok and any("park cradle" in v.b_part for v in c.violations)
 
 
-def test_cts_and_wet_handoff_allowances_are_scoped(twin, strict_twin):
+def test_cts_handoff_needs_no_allowance_and_the_riser_stays_hard(twin, strict_twin):
+    """Layout E (ADR-0023, MCORE-38): the CTS-SPN hand-off passes the full rules on the real-cell twin; the riser
+    is a hard body everywhere (no scoped contact left), the planted move through it is still refused."""
     from mcore_orc import poses as P
-    for t in (twin, strict_twin):
-        t.set_articulation("CTS-SPN.lid", 1.0)
-    cts = P.wafer_path("CTS-SPN", "place", None)
-    approach = cts.segments[0].q
-    strict = strict_twin.check_path(approach, "fork", True, "CTS-SPN", "seat")
-    assert strict.status == "red" and {"ARM-INT-C01 riser tube", "ARM-INT-P01 riser top plate"} <= \
-        {v.b_part for v in strict.violations}                                    # the real cell refuses
-    assert twin.check_path(approach, "fork", True, "CTS-SPN", "seat").ok         # simulation: on the hand-off only
-    # the same pairs on another move away from the CTS hand-off end poses stay hard (planted riser arc)
-    assert not twin.pose_ok(THROUGH_RISER, "fork", True)
-    # only the named bodies: the wafer through the riser is refused even on the CTS hand-off
-    c = twin.check_pose(THROUGH_RISER, "fork", True, "CTS-SPN", True)
+    assert not twin.scoped_contacts and not strict_twin.scoped_contacts and not twin.exclusions
+    strict_twin.set_articulation("CTS-SPN.lid", 1.0)
+    try:
+        for kind in ("place", "pick"):
+            plan = P.wafer_path("CTS-SPN", kind, None)
+            assert plan.ok, plan.error
+            prev = None
+            for seg in plan.segments:
+                r = strict_twin.check_path(seg.q, "fork", seg.wafer, "CTS-SPN", "seat", q_start=prev)
+                prev = seg.q[-1]
+                assert r.ok, (kind, seg.label, [v.as_dict() for v in r.violations])
+    finally:
+        strict_twin.set_articulation("CTS-SPN.lid", 0.0)
+    assert not strict_twin.pose_ok(THROUGH_RISER, "fork", True)
+    c = strict_twin.check_pose(THROUGH_RISER, "fork", True, "CTS-SPN", True)
     assert ("wafer", "ARM-INT-C01 riser tube") in {(v.a, v.b_part) for v in c.violations}
-    names = {e["name"] for e in twin.scoped_contacts}
-    assert names == {"cts-handoff-riser-arm-int"}                              # F10 closed by the park cradle
-    assert not strict_twin.scoped_contacts
-    for t in (twin, strict_twin):
-        t.set_articulation("CTS-SPN.lid", 0.0)
 
 
 def test_park_leg_is_the_cradle_final_leg(strict_twin):
@@ -121,17 +121,9 @@ def test_park_leg_is_the_cradle_final_leg(strict_twin):
     assert strict_twin.cradle_zone(off) == "approach"                           # off the leg: 5 mm, not 1 mm
 
 
-def test_cts_staging_leg_is_fixed_bounded_and_keeps_the_wafer_rule(twin, strict_twin):
+def test_only_the_park_leg_is_fixed():
+    """The CTS staging leg went with layout E (MCORE-38): park is the only fixed leg."""
     from mcore_orc.cell import _leg_outer
-    from mcore_orc.twin.exclusions import CTS_STAGE_DELTA, fixed_legs
-    (approach, stage), = fixed_legs("cts-stage")
-    assert [round(s - a, 3) for a, s in zip(approach, stage)] == list(CTS_STAGE_DELTA)
-    assert _leg_outer(approach) == stage and _leg_outer(list(K.PARK_DEG)) == list(K.PARK_EXIT_DEG)
-    e = next(c for c in twin.scoped_contacts if c["name"] == "cts-handoff-riser-arm-int")
-    assert -1.0 <= e["measured_worst_mm"] < 0
-    for wafer in (True, False):
-        assert twin.check_path([stage, approach], "fork", wafer, ("CTS-SPN", "RCK")).ok
-        assert strict_twin.check_path([stage, approach], "fork", wafer, ("CTS-SPN", "RCK")).status == "red"
-    # the wafer is never in the allowance: it keeps the full rule against every ARM-INT part on the leg
-    assert "wafer" not in e["bodies"]
-    assert twin.pose_ok(stage, "fork", True, ("CTS-SPN", "RCK"))               # CTS_STAGE itself is fully clear
+    from mcore_orc.twin.exclusions import fixed_legs
+    assert fixed_legs() == [(list(K.PARK_DEG), list(K.PARK_EXIT_DEG))]
+    assert _leg_outer(list(K.PARK_DEG)) == list(K.PARK_EXIT_DEG)

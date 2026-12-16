@@ -148,6 +148,19 @@ def wedge_frame(deg: float = WEDGE_DEG):
     return a, np.column_stack([x0, np.cross(a, x0), a])
 
 
+def fork_fm_to_flange() -> np.ndarray:
+    """4x4 (mm) from the ARM-WEE fork frame Fm (ARM-ATC interface T: origin on the master axis in the tool-plate pad
+    plane, +Z toward the flange, +X = tool x of the 5 deg wedge frame; ARM-WEE wee_params.py) to the flange frame.
+    T sits ATC (35 mm) along the master axis a from the flange-face centre (ARM-ATC atc_params L_ATC). Composed with
+    the ARM-WEE paddle frame this is wee_params.fp_from_fm(); tests/test_fork_geometry.py checks it against that file."""
+    a, Rft = wedge_frame()
+    x0 = Rft[:, 0]
+    m = np.eye(4)
+    m[:3, :3] = np.column_stack([x0, np.cross(-a, x0), -a])
+    m[:3, 3] = ATC * 1000.0 * a
+    return m
+
+
 def _wedged(name: str, tcp_len: float, pts: np.ndarray, rad: float) -> Tool:
     a, Rft = wedge_frame()
     tilted = (Rft @ (pts - np.array([0, 0, ATC])).T).T + ATC * a

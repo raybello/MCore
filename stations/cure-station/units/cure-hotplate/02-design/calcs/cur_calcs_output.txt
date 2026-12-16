@@ -24,7 +24,10 @@
   CHECK D2 ICD-03 3.3: PASS  housing rim 12 mm below the seat >= 8 (root and neck pass over it)
   CHECK D3: PASS  retreat 90 mm >= 80 (tine tips at +30 pass the wafer edge before the lift)
   CHECK D4 DR-04: PASS  pins inside Ø80: r 36.5 (+1.5 DR-03) <= 40
-  CHECK D5 ICD-03 3.3: PASS  edge guides outside the grown tine footprint (5.1 mm)
+  CHECK D5 ICD-03 3.3: PASS  edge guides outside the grown tine footprint (2.2 mm)
+  CHECK D5b ICD-03 3.3: PASS  root cut to y_p -42.5 >= root -44 + DR-03
+  CHECK D5c ICD-03 3.3: PASS  edge guides outside the grown root footprint (2.1 mm)
+  CHECK D8: PASS  heater groove 0.5 mm past the root cut (wall >= 0.5, as reviewed); heated length y_p -41.0..60.6 inside the plate edge 80.1 on the heater line (19.5 mm to the edge)
   guides: contact radius / lead-in (45 deg) / capture                    50.3 / 1.5 / >= 1.5 mm     DR-03 +-1.5 mm; flat guide on the flat chord (|x| <= 16.25)
   wafer self-weight sag on 3 pins (strip bounds)                                2.2 um     
   CHECK D6: PASS  worst gap 48 um > 20 um (0.10 - 0.01 pin tol - sag - 40 um bow): no plate contact
@@ -77,7 +80,10 @@
   D2 ICD-03 3.3      PASS  housing rim 12 mm below the seat >= 8 (root and neck pass over it)
   D3                 PASS  retreat 90 mm >= 80 (tine tips at +30 pass the wafer edge before the lift)
   D4 DR-04           PASS  pins inside Ø80: r 36.5 (+1.5 DR-03) <= 40
-  D5 ICD-03 3.3      PASS  edge guides outside the grown tine footprint (5.1 mm)
+  D5 ICD-03 3.3      PASS  edge guides outside the grown tine footprint (2.2 mm)
+  D5b ICD-03 3.3     PASS  root cut to y_p -42.5 >= root -44 + DR-03
+  D5c ICD-03 3.3     PASS  edge guides outside the grown root footprint (2.1 mm)
+  D8                 PASS  heater groove 0.5 mm past the root cut (wall >= 0.5, as reviewed); heated length y_p -41.0..60.6 inside the plate edge 80.1 on the heater line (19.5 mm to the edge)
   D6                 PASS  worst gap 48 um > 20 um (0.10 - 0.01 pin tol - sag - 40 um bow): no plate contact
   D7                 PASS  guide contact moves <= 0.3 mm at 200 C (inside the 1.5 mm lead-in)
   S3                 PASS  thermal bow of the plate < 10 um
@@ -89,4 +95,4 @@
   F1 P-02            PASS  N2 purge cannot deplete the cell air
   F2 F-04            PASS  cutoff 215 C, PGMEA AIT 315 C (lowest in the cell), acetone 465, IPA 399
   I3 ICD-01          PASS  unit mass 3.27 kg <= 5 kg (margin 1.5x)
-  21/21 checks pass
+  24/24 checks pass

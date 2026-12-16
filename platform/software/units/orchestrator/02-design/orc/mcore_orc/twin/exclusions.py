@@ -6,35 +6,12 @@ names the finding, the reason (from twin.yaml or twin/selfcol.py) and what remov
 """
 from __future__ import annotations
 
-REMOVED_WHEN = {
-    "arm-self-fold-arm-int-r06": "CTS-SPN layout change (PGM-REQ, after the F9 study, MCORE-240); the park fold it "
-                                 "also covered is closed by the ARM-INT park cradle",
-    "cts-handoff-riser-arm-int": "CTS-SPN layout change (PGM-REQ, after F9 study): the deck layout study that follows "
-                                 "PR #77 (candidate: swap CTS-SPN with CUR-HOT)",
-    "cts-lid-arm-int-neck": "the twin carries the ARM-WEE fork geometry in the flange frame (SW-ORC design Q5, finding "
-                            "F3): then the CTS raised-lid pair is checked at its 10 mm rule",
-    "cts-handoff-link4-base": "ARM-INT / CTS-SPN re-teach the CTS hand-off so link4 keeps 5 mm from the arm base "
-                              "(routed with the ARM-INT park change, PM decision 2026-12-15, finding F9)",
-}
-CELL_PROVISIONAL = {
-    "cts-handoff-riser-arm-int": {
-        "bodies": ["link6", "tool-fork", "fork-neck", "link3", "link4"],   # fork-neck: the fork's own neck (5.75 mm)
-        "parts": ["ARM-INT-C01 riser tube", "ARM-INT-P01 riser top plate"],
-        "near_deg": 3.0, "anchor": "handoff", "station": "CTS-SPN", "leg": "cts-stage", "max_penetration_mm": 1.0,
-        "reason": "the taught CTS-SPN hand-off (approach q [91.2, -133.9, -26.3, 36.7, 31.2, 159.5] deg) puts link6 and "
-                  "the fork into the riser tube C01 (-0.7 mm) and top plate P01 (-0.39 mm), the fork into the park rest "
-                  "P04 (-0.32 mm), the fork neck within 5.75 mm of C01 and link3 / link4 within 1.8-5.3 mm of P04 (exact geometry, lid raised). The F9 study "
-                  "(MCORE-240) found no re-teach, fork change or local coater move that fixes it. The simulation "
-                  "accepts only these bodies (link6, the fork and its neck, link3, link4) against C01 / P01 / P04, "
-                  "only on the CTS-SPN hand-off segments, within 3 deg of their end poses, and on the fixed straight "
-                  "CTS staging leg CTS_STAGE <-> CTS approach (CTS_STAGE = approach + [-6.1, 8.0, -5.6, 1.1, 7.5, 0.6] "
-                  "deg; transits plan to and from CTS_STAGE, never into the pocket), worst penetration bounded at "
-                  "1.0 mm (checked and logged at start-up); the wafer keeps the full rule (102.4 mm from C01 on the "
-                  "leg); every other pair keeps its rule",
-    },
-}
-FINDING = {"cts-handoff-riser-arm-int": "F11", "cts-lid-arm-int-neck": "F3", "arm-self-fold-arm-int-r06": "F9",
-           "cts-handoff-link4-base": "F9"}
+# Every allowance of the PR #77 / #84 era is gone (layout E, ADR-0023, MCORE-38; finding F3 closed by the ARM-WEE fork
+# in the twin): arm-self-fold-arm-int-r06, cts-handoff-link4-base, cts-handoff-riser-arm-int (and the CTS staging
+# leg it needed), cts-lid-arm-int-neck. The mechanism stays for a future named allowance, which needs the owner.
+REMOVED_WHEN: dict[str, str] = {}
+CELL_PROVISIONAL: dict[str, dict] = {}
+FINDING: dict[str, str] = {}
 
 
 def describe(twin) -> list[dict]:
@@ -65,25 +42,16 @@ def scoped_anchor_poses(entry: dict) -> list[list[float]]:
     return out
 
 
-CTS_STAGE_DELTA = (-6.1, 8.0, -5.6, 1.1, 7.5, 0.6)   # deg, PM decision 2026-12-15 (PR #77)
 _LEGS: dict[str, list] = {}
 
 
 def fixed_legs(which: str | None = None) -> list[tuple[list[float], list[float]]]:
-    """The fixed straight joint legs (inner end, outer end): the park exit / entry leg and the CTS-SPN staging leg.
-    The arm reaches the inner end only along its leg; transits are planned to and from the outer end."""
+    """The fixed straight joint legs (inner end, outer end): the park exit / entry leg (the ARM-INT park cradle's
+    fixed final leg). The arm reaches the inner end only along its leg; transits are planned to and from the outer
+    end. (The CTS-SPN staging leg went with layout E, ADR-0023: the CTS hand-off clears the riser.)"""
     from .. import kinematics as K
-    from .. import poses as P
     if not _LEGS:
         _LEGS["park"] = [(list(K.PARK_DEG), list(K.PARK_EXIT_DEG))]
-        ends = []
-        for kind, pick_end in (("place", False), ("pick", True)):
-            plan = P.wafer_path("CTS-SPN", kind, None)
-            if plan.ok:
-                q = plan.segments[-1].q[-1] if pick_end else plan.segments[0].q[0]
-                if not any(max(abs(a - b) for a, b in zip(q, e)) < 0.05 for e in ends):
-                    ends.append(list(q))
-        _LEGS["cts-stage"] = [(e, [a + d for a, d in zip(e, CTS_STAGE_DELTA)]) for e in ends]
     if which is None:
         return [leg for v in _LEGS.values() for leg in v]
     return _LEGS[which]

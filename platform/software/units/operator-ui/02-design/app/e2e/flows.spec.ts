@@ -22,14 +22,9 @@ test("login, live stream, 3D twin loaded, take control", async ({ app }) => {
   expect(s.amber).toEqual([]);
   await takeControl(app);
   await expect(app.getByTestId("packml-mode")).toContainText("Production");
-  // the status bar lists the named simulation exclusions with reason and removal (PM review fix 2)
-  await expect(app.getByTestId("status-exclusions")).toHaveText("Twin: 4 named simulation exclusions");
-  await app.getByTestId("status-exclusions").click();
-  // F10 and the park fold closed by the ARM-INT park cradle (MCORE-240)
-  for (const n of ["cts-lid-arm-int-neck", "arm-self-fold-arm-int-r06", "cts-handoff-link4-base", "cts-handoff-riser-arm-int"])
-    await expect(app.getByTestId(`exclusion-${n}`)).toContainText("refused");
-  await app.getByTestId("exclusions-close").click();
-  await expect(app.getByTestId("exclusions-dialog")).toBeHidden();
+  // no named simulation exclusion is left (F10: ARM-INT park cradle, MCORE-240; F9, F11: layout E and F3: the ARM-WEE
+  // fork in the twin, MCORE-38): the simulated cell runs the real-cell twin, so the status bar shows no exclusion item
+  await expect(app.getByTestId("status-exclusions")).toHaveCount(0);
   // collapsible side panels: the 3D view takes the freed width
   const w0 = (await app.getByTestId("viewport").boundingBox())!.width;
   await app.getByTestId("toggle-3d-only").click();

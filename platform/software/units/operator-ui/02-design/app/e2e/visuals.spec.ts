@@ -114,7 +114,7 @@ test("visuals: main layout, guided run animation, collision, node editor, signal
   await app.screenshot({ path: shot("ui_node_editor.png") });
 });
 
-test("visuals: a jog through the arm riser is red on the riser and the fork; the named simulation exclusions", async ({ app }) => {
+test("visuals: a jog through the arm riser is red on the riser and the fork; no simulation exclusion", async ({ app }) => {
   mkdirSync(IMG, { recursive: true });
   await login(app);
   await expect(app.getByTestId("viewport")).toHaveAttribute("data-ready", "1", { timeout: 120_000 });
@@ -129,9 +129,6 @@ test("visuals: a jog through the arm riser is red on the riser and the fork; the
   await expect.poll(async () => (await viewStats(app)).red.some((n) => n.startsWith("ARM-INT/")), { timeout: 600_000 }).toBe(true);
   await app.waitForTimeout(1500);
   await app.screenshot({ path: shot("ui_riser_collision.png") });
-  // the named simulation exclusions, as the status bar lists them (PM review fix 2)
-  await app.getByTestId("status-exclusions").click();
-  await expect(app.getByTestId("exclusions-dialog")).toBeVisible();
-  await app.screenshot({ path: shot("ui_twin_exclusions.png") });
-  await app.getByTestId("exclusions-close").click();
+  // no named simulation exclusion is left (MCORE-38): the status bar has no exclusion item
+  await expect(app.getByTestId("status-exclusions")).toHaveCount(0);
 });

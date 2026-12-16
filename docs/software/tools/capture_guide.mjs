@@ -208,11 +208,7 @@ await jog([0, -110, -20, 40, 0, 0]);
 await until(async () => (await page.evaluate(() => window.__mcore.view.stats().red)).some((n) => n.startsWith("ARM-INT/")), 900_000, 2000);
 await page.waitForTimeout(1500);
 await shot(page, "sim-08-riser-red");
-await tid(page, "status-exclusions").click();
-await tid(page, "exclusions-dialog").waitFor();
-await page.waitForTimeout(600);
-await shot(page, "sim-09-exclusions");
-await tid(page, "exclusions-close").click();
+// no simulation exclusion is left (MCORE-38): no exclusions dialog to capture
 await tid(page, "release-control").click().catch(() => undefined);
 await app.close();
 

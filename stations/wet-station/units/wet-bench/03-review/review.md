@@ -62,3 +62,19 @@
 **Owner decision Q1, 2026-12-15:** about $2,000 per cell accepted for rev 1; the levers go to the MV study.
 
 **Gate:** `GATE.md` signed `raybello` under the owner delegation, 2026-12-15 (as PR #66).
+
+## Post-review change: hand-off heading 166° → 169° (2026-12-16, PM-approved, [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/))
+
+With the real ARM-WEE fork in the SW-ORC twin (F3, layout E placement PR) the fork neck M01 passed **2.32 mm** from the
+WET-EXH shutter at heading 166° (rule 3, own station). The seat (195, 690, Z_s 150), A = 25, the 143 mm entry, the
+60 mm retreat and the lift are unchanged; only the heading turns 3°, inside the 166–172° range of design §3.
+
+| Heading | Neck → shutter (3) | Other stations (20) | Joint margin (10°) | Result |
+|---|---|---|---|---|
+| 166° (before) | 2.32 | 28.1 | 10.8 | FAIL |
+| 168° | 3.19 | 23.8 | 13.6 | pass |
+| **169° (taught)** | **3.57** | **21.9** (link4 → PRS-MFR column) | **14.9** | **pass** |
+| 170° | 3.92 | 20.1 | 16.3 | pass (thin) |
+| 172° | 3.6 | 17.2 | 19.0 | FAIL |
+
+Intake [MCORE-254](https://plane.raybello.com/voltpak/browse/MCORE-254/) (WET-BNC / WET-EXH, ARM-WEE), closed by this PR. Render: `04-build/img/retaught_wet_bnc_heading.png`.

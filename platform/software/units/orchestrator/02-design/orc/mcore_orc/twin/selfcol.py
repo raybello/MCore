@@ -82,25 +82,8 @@ def _tf(m: np.ndarray) -> fcl.Transform:
 # Named provisional allowances, applied only when the engine starts with twin_exclusions=[name] (simulation), as the
 # twin.yaml provisional_exclusions; the real cell refuses. Kept here (not in twin.yaml) so the stored transit legs
 # keep their geometry hash; each stored leg is re-checked on use anyway.
-PROVISIONAL = {
-    "arm-self-fold-arm-int-r06": {
-        "families": [["base_link", "link1", "link2"],
-                     ["link5", "link6", "tool-fork", "tool-none", "tool-docking", "fork-neck", "fork-tines", "wafer"]],
-        "reason": "the taught CTS-SPN hand-off (F9) folds the wrist and the changer / fork into the arm's own base on "
-                  "the vendor B601-DM meshes (base_link against link5, link6 and the fork, to -1.4 mm). The park no "
-                  "longer does (ARM-INT park cradle, MCORE-240: the cradle park is clean in every tool state). Until "
-                  "the CTS-SPN layout change (F9 study, MCORE-240), the simulation accepts this fold family only "
-                  "(base_link, link1, link2 against link5, link6 and the tool bodies); every other self pair is "
-                  "checked (SW-ORC-R37)",
-    },
-    "cts-handoff-link4-base": {
-        "floors": {("base_link", "link4"): 0.5},
-        "reason": "the CTS-SPN hand-off paths (place and pick, CTS-SPN design 3 / ARM-INT teach) bring link4 to "
-                  "1.0 mm (conservative; about 2.5 mm on the exact vendor meshes) from the arm's own base_link, under "
-                  "the 5 mm self rule (SW-ORC-R37). Until ARM-INT / CTS-SPN re-teach the hand-off, the simulation "
-                  "accepts this pair down to 0.5 mm; contact stays red (SW-ORC finding F9)",
-    },
-}
+PROVISIONAL: dict[str, dict] = {}   # arm-self-fold-arm-int-r06 and cts-handoff-link4-base removed with layout E
+# (ADR-0023, MCORE-38): the CTS-SPN hand-off keeps the 5 mm self rule (6.5 mm on the strict twin)
 
 
 class SelfCheck:
