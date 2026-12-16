@@ -1,0 +1,23 @@
+[
+ {
+  "station": "CTS-SPN",
+  "kind": "place",
+  "body": "link4",
+  "unit": "CUR-HOT",
+  "part": "M02 hotplate",
+  "q": [
+   65.12,
+   -142.01,
+   -66.92,
+   69.78,
+   29.68,
+   160.79
+  ],
+  "d_twin": -0.87,
+  "d_exact": 0.0,
+  "method": "BRepExtrema: STEP part vs the twin body as a solid",
+  "ms": 75,
+  "overlap_mm3": 8594.6,
+  "s": 4.6
+ }
+]

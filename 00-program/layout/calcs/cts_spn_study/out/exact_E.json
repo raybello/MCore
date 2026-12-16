@@ -1,0 +1,61 @@
+[
+ {
+  "station": "CTS-SPN",
+  "kind": "place",
+  "body": "link1",
+  "unit": "ARM-INT",
+  "part": "ARM-INT-P04 park rest",
+  "q": [
+   109.17,
+   -135.49,
+   -61.16,
+   44.88,
+   -55.05,
+   -124.29
+  ],
+  "d_twin": 24.42,
+  "d_exact": 24.74,
+  "method": "BRepExtrema: STEP part vs the twin body as a solid",
+  "ms": 6,
+  "s": 3.2
+ },
+ {
+  "station": "CTS-SPN",
+  "kind": "place",
+  "body": "fork-tines",
+  "unit": "PRS-T2P",
+  "part": "PRS-T2P envelope",
+  "q": [
+   107.39,
+   -137.24,
+   -64.92,
+   49.05,
+   -54.15,
+   -126.95
+  ],
+  "d_twin": 25.03,
+  "d_exact": 25.03,
+  "method": "envelope box (no CAD): twin value is exact for a box"
+ },
+ {
+  "station": "CTS-SPN",
+  "kind": "place",
+  "body": "fork-neck",
+  "unit": "CTS-SPN",
+  "part": "M07 lid",
+  "q": [
+   127.01,
+   -123.9,
+   -34.55,
+   2.37,
+   -59.98,
+   -91.99
+  ],
+  "d_twin": 7.4,
+  "method_note": "neck: exact spheres (ARM-INT allocation points and radii)",
+  "d_exact": 8.5,
+  "method": "BRepExtrema: STEP part vs the twin body as a solid",
+  "ms": 45,
+  "s": 8.5
+ }
+]

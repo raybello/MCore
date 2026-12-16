@@ -116,6 +116,13 @@ Heights are measured from the seat top surface (the wafer underside at rest), Z_
 | CUR hotplate | 30 | heading **135°**; release, then a **straight 90 mm retreat**, then lift (CUR-HOT design §3) | seat **(140, 458)**, Z_s deck + 160; ≥ 29 mm to every other station along the path; soft bake: place and pick at 115 °C, the paddle dwells ≤ 10 s over the plate (DR-06); cure: pick only at ≤ 60 °C (CUR-HOT-R04); arm out of the CUR zone while the air supply S2 is low (the open lid can fall closed, [MCORE-161](https://plane.raybello.com/voltpak/browse/MCORE-161/)) |
 | PRS chuck | 15 | deck +Y, from the front between the bridge columns; coarse stage at mid-travel; **tool dock empty** during the hand-off (owner decision 2026-12-13 (PR #15, PRS-CHK Q5)) | under the objective: the wafer plane must be ≥ 2 + 0.55 + 5 mm below the objective front (PRS-OPT-R08). The load position of the coarse stage is TBD-PRS-CXY |
 
+**PROPOSED, not in force (ADR-0023, [MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)): CTS coater row after the layout change.** Applies only after the
+owner accepts ADR-0023; until then the CTS coater row above stands.
+
+| Station | A (mm above Z_s) | Insertion direction (deck frame) | Notes |
+|---|---|---|---|
+| CTS coater (proposed) | 20 (unchanged) | heading **−22°** (the coater is turned −90°, so in the coater's own frame the approach is the 68° of CTS-SPN design §3); 140 mm horizontal entry at Z_s + A under the raised lid; release; **60 mm retreat turned 4° counter-clockwise (away from the drive motor; "toward deck +X" today)**, then lift | seat **(528, 140)**, Z_s deck + 125; on the strict SW-ORC twin: self 6.7 mm (rule 5), other stations ≥ 25.0, structure ≥ 24.4 (24.7 exact), walls 50.4, joint margin 27.7°; fork neck to the raised lid 7.4 (rule 10) until SW-ORC carries the ARM-WEE fork (12.0, CTS-SPN D4) or the lid stroke is 58–60 mm (10.4 at 58) |
+
 All A values are proposals, set by the clearance of each station's tallest part. Final values come from
 each unit's design and are stored in `config/poses.yaml` (ARM-INT-R04). The designed seat poses are also listed in
 `00-program/layout/placements.yaml` `handoffs:` (bench frame).
@@ -147,10 +154,12 @@ gives ≥ 6 mm of free height; and (b) thin the tine to ≤ 2.0 mm in the slot-e
 | 03-1 | Cassette pitch and slot use: **closed** — 5-slot fork-compatible carrier at 10 mm pitch adopted ([MCORE-207](https://plane.raybello.com/voltpak/browse/MCORE-207/), WIO-CAS design). | WIO-CAS, ARM-WEE |
 | 03-2 | PRS load position and approach height: **closed** (mid-travel, A = 15, insertion +Y, PR #15) | PRS-CXY, PRS-CHK, ARM-INT |
 | 03-3 | Flat-length confirmation from the wafer supplier | PGM-BOM (order spec) |
+| 03-4 | CTS coater row after ADR-0023 (proposed, §3.4): owner decision Q1–Q3 of the CTS-SPN layout study ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)) | owner, PGM-REQ |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-16 | CTS-SPN layout study ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)): §3.4 **proposed** (not in force) CTS coater row for the front-strip layout (ADR-0023): seat (528, 140), heading −22°, retreat turn stated in the coater frame | agent:claude-pgm-layout ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): §3.1 diameter ±0.5 mm SEMI M1. §3.3 WIO-CAS → 5-slot 10 mm pitch ([MCORE-207](https://plane.raybello.com/voltpak/browse/MCORE-207/)), WIO-PAL position/approach (255, 120), z 160, heading −70° ([MCORE-209](https://plane.raybello.com/voltpak/browse/MCORE-209/)). §3.3 orientation chain: first pick → WIO-PAL rule added. §3.4 WIO cassette: (130, 120), z 180–220, heading −110°, retreat 90 mm; WIO prealigner: (255, 120), z 160, A 30, retreat 70 mm; WET A 40→25, heading 166°, 143 mm entry at 100 mm/s, retreat 60 mm, lid 65 mm. §3.5 item 03-1 closed. | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | PGM-REQ catch-up #2: §3.4 CTS A = 20, heading 68°, 60 mm retreat turned 4° ([MCORE-151](https://plane.raybello.com/voltpak/browse/MCORE-151/)); WET hand-off (210, 690) → (195, 690) ([MCORE-156](https://plane.raybello.com/voltpak/browse/MCORE-156/)); CUR seat (140, 458, 160), heading 135°, straight 90 mm retreat, 3 edge guides ([MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/)); WIO retreats 110 / 90 mm ([MCORE-160](https://plane.raybello.com/voltpak/browse/MCORE-160/)); path rule for every hand-off ([MCORE-150](https://plane.raybello.com/voltpak/browse/MCORE-150/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | One hotplate (owner decision 38, ADR-0021): §3.3 seat table: one hotplate seat (CUR-HOT, pins per CUR-HOT-R01), CTS-HOT row removed; §3.4 CTS hotplate row removed, CUR hotplate row covers the soft bake (place/pick at 115 °C, ≤ 10 s dwell) and the cure (pick ≤ 60 °C) | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

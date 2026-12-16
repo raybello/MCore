@@ -1,0 +1,44 @@
+[
+ {
+  "station": "CTS-SPN",
+  "kind": "place",
+  "body": "fork-neck",
+  "unit": "WET-EXH",
+  "part": "wall_arm_side",
+  "q": [
+   4.0,
+   -125.49,
+   -39.93,
+   1.16,
+   -59.95,
+   -86.2
+  ],
+  "d_twin": -1.42,
+  "d_exact": 0.0,
+  "method": "BRepExtrema: STEP part vs the twin body as a solid",
+  "ms": 19,
+  "overlap_mm3": 117.3,
+  "s": 9.0
+ },
+ {
+  "station": "CUR-HOT",
+  "kind": "place",
+  "body": "link3",
+  "unit": "WET-EXH",
+  "part": "wall_arm_side",
+  "q": [
+   39.94,
+   -121.96,
+   -47.98,
+   52.17,
+   51.74,
+   132.93
+  ],
+  "d_twin": -1.42,
+  "d_exact": 0.0,
+  "method": "BRepExtrema: STEP part vs the twin body as a solid",
+  "ms": 30,
+  "overlap_mm3": 21791.0,
+  "s": 4.1
+ }
+]

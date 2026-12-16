@@ -1,0 +1,23 @@
+[
+ {
+  "station": "CTS-SPN",
+  "kind": "place",
+  "body": "fork-tines",
+  "unit": "PRS-MFR",
+  "part": "angle_-1_-1",
+  "q": [
+   -91.66,
+   -130.15,
+   -47.41,
+   33.67,
+   -56.06,
+   -120.9
+  ],
+  "d_twin": -0.3,
+  "d_exact": 0.0,
+  "method": "BRepExtrema: STEP part vs the twin body as a solid",
+  "ms": 19,
+  "overlap_mm3": 107.9,
+  "s": 7.7
+ }
+]

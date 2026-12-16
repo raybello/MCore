@@ -1,0 +1,31 @@
+{
+ "today": {
+  "to_cts transit PRS-CHK -> CTS start (mm)": 402.0,
+  "CTS place path (s)": 19.1,
+  "CTS place end -> park exit (mm)": 112.7,
+  "park exit -> CTS pick start (mm)": 112.7,
+  "CTS pick path (s)": 19.0,
+  "to_cur_sb transit CTS end -> CUR start (mm)": 372.9,
+  "dispense tool RCK:3 <-> dock, one way (mm)": 601.1,
+  "changed moves, total (s)": 46.9
+ },
+ "E": {
+  "to_cts transit PRS-CHK -> CTS start (mm)": 514.8,
+  "CTS place path (s)": 19.0,
+  "CTS place end -> park exit (mm)": 369.5,
+  "park exit -> CTS pick start (mm)": 369.5,
+  "CTS pick path (s)": 19.0,
+  "to_cur_sb transit CTS end -> CUR start (mm)": 373.1,
+  "dispense tool RCK:3 <-> dock, one way (mm)": 437.1,
+  "changed moves, total (s)": 48.1
+ },
+ "delta E - today (s)": 1.2,
+ "exhaust": {
+  "velocity_m_s": 5.18,
+  "reynolds": 11052,
+  "friction": 0.0308,
+  "dp_per_m_pa": 15.5,
+  "extra_length_m": 0.7,
+  "extra_dp_pa": 10.9
+ }
+}

@@ -1,0 +1,406 @@
+{
+ "today": {
+  "title": "Today's layout (placements.yaml on main)",
+  "stations": {},
+  "tools": [
+   "RCK:1",
+   "RCK:2",
+   "RCK:3",
+   "RCK:4",
+   "RCK:5",
+   "PRS-DCK"
+  ]
+ },
+ "A": {
+  "title": "A: swap CTS-SPN and CUR-HOT (CTS seat (130, 480) heading 212; CUR seat (520, 715) heading 45, turned -90)",
+  "stations": {
+   "CTS-SPN": [
+    130,
+    480,
+    212.1,
+    68
+   ],
+   "CUR-HOT": [
+    520,
+    715,
+    45,
+    135
+   ]
+  },
+  "tools": []
+ },
+ "B": {
+  "title": "B: WET-EXH sub-enclosure walls, roof, collar and shutter removed (best case of a corner opening); CTS at (535, 728) heading 40",
+  "stations": {
+   "CTS-SPN": [
+    535,
+    728,
+    40,
+    68
+   ]
+  },
+  "remove": {
+   "WET-EXH": [
+    "wall_*",
+    "roof",
+    "collar_frame",
+    "guide_*",
+    "shutter*",
+    "cyl_*"
+   ]
+  },
+  "tools": []
+ },
+ "C": {
+  "title": "C: CTS-SPN in its zone at (480, 680) heading 135, slot-5 fork cradle and fork removed",
+  "stations": {
+   "CTS-SPN": [
+    480,
+    680,
+    135,
+    68
+   ]
+  },
+  "park": [
+   "ARM-WEE"
+  ],
+  "remove": {
+   "ARM-RCK": [
+    "* s5*",
+    "*(s5)*"
+   ]
+  },
+  "tools": []
+ },
+ "D": {
+  "title": "D: swap CTS-SPN and FDR (CTS seat (730, 130) heading -77), FDR envelopes and the slot-5 cradle removed",
+  "stations": {
+   "CTS-SPN": [
+    730,
+    130,
+    -77.2,
+    68
+   ]
+  },
+  "park": [
+   "FDR-TAP",
+   "FDR-TRY",
+   "FDR-UPC",
+   "ARM-WEE"
+  ],
+  "remove": {
+   "ARM-RCK": [
+    "* s5*",
+    "*(s5)*"
+   ]
+  },
+  "tools": []
+ },
+ "E1": {
+  "title": "E: CTS-SPN to the front strip, seat (528, 140) heading -22 (coater turned -90, same approach in its own frame); ARM-RCK plate C (slot 3 + accessory block) and the parked PRS-T3D moved +120 x, +470 y into the vacated CTS zone",
+  "stations": {
+   "CTS-SPN": [
+    528,
+    140,
+    -22,
+    68
+   ]
+  },
+  "part_moves": {
+   "ARM-RCK": {
+    "patterns": [
+     "RCK-S01 base plate C*",
+     "RCK-C08 shim-ring pads C*",
+     "* s3*",
+     "RCK-C04 accessory column*",
+     "RCK-M04 accessory block",
+     "RCK-C09 purge cup*",
+     "RCK-C10 nozzle brush*",
+     "RCK-C11 scribe tip target*"
+    ],
+    "move": [
+     120,
+     470,
+     0,
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "moves": {
+   "PRS-T3D": [
+    120,
+    470,
+    0,
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "rack": {
+   "3": [
+    [
+     480,
+     670
+    ],
+    120.0,
+    -120.0
+   ]
+  },
+  "check": [
+   [
+    "CTS-SPN"
+   ]
+  ],
+  "tools": []
+ },
+ "E2": {
+  "title": "E: CTS-SPN to the front strip, seat (528, 165) heading -22 (coater turned -90, same approach in its own frame); ARM-RCK plate C (slot 3 + accessory block) and the parked PRS-T3D moved +120 x, +470 y into the vacated CTS zone",
+  "stations": {
+   "CTS-SPN": [
+    528,
+    165,
+    -22,
+    68
+   ]
+  },
+  "part_moves": {
+   "ARM-RCK": {
+    "patterns": [
+     "RCK-S01 base plate C*",
+     "RCK-C08 shim-ring pads C*",
+     "* s3*",
+     "RCK-C04 accessory column*",
+     "RCK-M04 accessory block",
+     "RCK-C09 purge cup*",
+     "RCK-C10 nozzle brush*",
+     "RCK-C11 scribe tip target*"
+    ],
+    "move": [
+     120,
+     470,
+     0,
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "moves": {
+   "PRS-T3D": [
+    120,
+    470,
+    0,
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "rack": {
+   "3": [
+    [
+     480,
+     670
+    ],
+    120.0,
+    -120.0
+   ]
+  },
+  "check": [
+   [
+    "CTS-SPN"
+   ]
+  ],
+  "tools": []
+ },
+ "E3": {
+  "title": "E: CTS-SPN to the front strip, seat (553, 140) heading -22 (coater turned -90, same approach in its own frame); ARM-RCK plate C (slot 3 + accessory block) and the parked PRS-T3D moved +120 x, +470 y into the vacated CTS zone",
+  "stations": {
+   "CTS-SPN": [
+    553,
+    140,
+    -22,
+    68
+   ]
+  },
+  "part_moves": {
+   "ARM-RCK": {
+    "patterns": [
+     "RCK-S01 base plate C*",
+     "RCK-C08 shim-ring pads C*",
+     "* s3*",
+     "RCK-C04 accessory column*",
+     "RCK-M04 accessory block",
+     "RCK-C09 purge cup*",
+     "RCK-C10 nozzle brush*",
+     "RCK-C11 scribe tip target*"
+    ],
+    "move": [
+     120,
+     470,
+     0,
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "moves": {
+   "PRS-T3D": [
+    120,
+    470,
+    0,
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "rack": {
+   "3": [
+    [
+     480,
+     670
+    ],
+    120.0,
+    -120.0
+   ]
+  },
+  "check": [
+   [
+    "CTS-SPN"
+   ]
+  ],
+  "tools": []
+ },
+ "E4": {
+  "title": "E: CTS-SPN to the front strip, seat (553, 165) heading -22 (coater turned -90, same approach in its own frame); ARM-RCK plate C (slot 3 + accessory block) and the parked PRS-T3D moved +120 x, +470 y into the vacated CTS zone",
+  "stations": {
+   "CTS-SPN": [
+    553,
+    165,
+    -22,
+    68
+   ]
+  },
+  "part_moves": {
+   "ARM-RCK": {
+    "patterns": [
+     "RCK-S01 base plate C*",
+     "RCK-C08 shim-ring pads C*",
+     "* s3*",
+     "RCK-C04 accessory column*",
+     "RCK-M04 accessory block",
+     "RCK-C09 purge cup*",
+     "RCK-C10 nozzle brush*",
+     "RCK-C11 scribe tip target*"
+    ],
+    "move": [
+     120,
+     470,
+     0,
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "moves": {
+   "PRS-T3D": [
+    120,
+    470,
+    0,
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "rack": {
+   "3": [
+    [
+     480,
+     670
+    ],
+    120.0,
+    -120.0
+   ]
+  },
+  "check": [
+   [
+    "CTS-SPN"
+   ]
+  ],
+  "tools": []
+ },
+ "E": {
+  "title": "E (recommended): CTS-SPN to the front strip, seat (528, 140) heading -22 (coater turned -90 on the deck grid, the same approach in its own frame); ARM-RCK plate C (slot 3 + accessory block, with the parked PRS-T3D) moved +125 x, +475 y on the deck grid into the vacated CTS zone (slot 3 at (485, 675))",
+  "stations": {
+   "CTS-SPN": [
+    528,
+    140,
+    -22,
+    68
+   ]
+  },
+  "part_moves": {
+   "ARM-RCK": {
+    "patterns": [
+     "RCK-S01 base plate C*",
+     "RCK-C08 shim-ring pads C*",
+     "* s3*",
+     "RCK-C04 accessory column*",
+     "RCK-M04 accessory block",
+     "RCK-C09 purge cup*",
+     "RCK-C10 nozzle brush*",
+     "RCK-C11 scribe tip target*"
+    ],
+    "move": [
+     125,
+     475,
+     0,
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "moves": {
+   "PRS-T3D": [
+    125,
+    475,
+    0,
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "rack": {
+   "3": [
+    [
+     485,
+     675
+    ],
+    120.0,
+    -120.0
+   ]
+  },
+  "tools": [
+   "RCK:1",
+   "RCK:2",
+   "RCK:3",
+   "RCK:4",
+   "RCK:5",
+   "PRS-DCK"
+  ]
+ }
+}

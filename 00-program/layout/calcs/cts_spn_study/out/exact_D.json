@@ -1,0 +1,23 @@
+[
+ {
+  "station": "CTS-SPN",
+  "kind": "place",
+  "body": "link3",
+  "unit": "PRS-DCK",
+  "part": "DCK-BAR",
+  "q": [
+   -63.81,
+   -135.9,
+   -51.42,
+   55.47,
+   39.0,
+   152.13
+  ],
+  "d_twin": -0.3,
+  "d_exact": 0.0,
+  "method": "BRepExtrema: STEP part vs the twin body as a solid",
+  "ms": 87,
+  "overlap_mm3": 2256.3,
+  "s": 5.3
+ }
+]

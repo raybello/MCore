@@ -1,0 +1,1256 @@
+{
+ "layout": {
+  "title": "B: WET-EXH sub-enclosure walls, roof, collar and shutter removed (best case of a corner opening); CTS at (535, 728) heading 40",
+  "stations": {
+   "CTS-SPN": [
+    535,
+    728,
+    40,
+    68
+   ]
+  },
+  "remove": {
+   "WET-EXH": [
+    "wall_*",
+    "roof",
+    "collar_frame",
+    "guide_*",
+    "shutter*",
+    "cyl_*"
+   ]
+  },
+  "tools": []
+ },
+ "handoffs": {
+  "place CTS-SPN": {
+   "ok": false,
+   "jm": 18.6,
+   "classes": {
+    "other": {
+     "d": -0.87,
+     "rule": 20.0,
+     "margin": -20.87,
+     "pair": "link4 / CUR-HOT : M02 hotplate",
+     "status": "red",
+     "bound": false
+    },
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 23.15,
+     "rule": 10.0,
+     "margin": 13.15,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 7.41,
+     "rule": 10.0,
+     "margin": -2.59,
+     "pair": "fork-neck / CTS-SPN|CTS-SPN.lid : M07 lid",
+     "status": "amber",
+     "bound": false
+    },
+    "walls": {
+     "d": 33.4,
+     "rule": 30.0,
+     "margin": 3.4,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 122.62,
+     "rule": 10.0,
+     "margin": 112.62,
+     "pair": "link4 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "other",
+     "link4",
+     "CUR-HOT",
+     -0.87,
+     20.0,
+     "M02 hotplate"
+    ],
+    [
+     "other",
+     "link4",
+     "WET-BNC",
+     -0.84,
+     20.0,
+     "C03W pneumatic lock pin \u00c3\u009810, spring-ext"
+    ],
+    [
+     "other",
+     "link5",
+     "WET-BNC",
+     15.7,
+     20.0,
+     "R-M08 lid arm (CTS-SPN, reused)"
+    ],
+    [
+     "own",
+     "fork-neck",
+     "CTS-SPN",
+     7.41,
+     10.0,
+     "M07 lid"
+    ]
+   ],
+   "worst": -20.87,
+   "approach_q": [
+    65.1,
+    -142.0,
+    -66.9,
+    69.8,
+    29.7,
+    160.8
+   ],
+   "n": 1
+  },
+  "pick CTS-SPN": {
+   "ok": false,
+   "jm": 18.6,
+   "classes": {
+    "other": {
+     "d": -0.87,
+     "rule": 20.0,
+     "margin": -20.87,
+     "pair": "link4 / CUR-HOT : M02 hotplate",
+     "status": "red",
+     "bound": false
+    },
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 23.15,
+     "rule": 10.0,
+     "margin": 13.15,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 7.4,
+     "rule": 10.0,
+     "margin": -2.6,
+     "pair": "fork-neck / CTS-SPN|CTS-SPN.lid : M07 lid",
+     "status": "amber",
+     "bound": false
+    },
+    "walls": {
+     "d": 33.4,
+     "rule": 30.0,
+     "margin": 3.4,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 122.62,
+     "rule": 10.0,
+     "margin": 112.62,
+     "pair": "link4 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "other",
+     "link4",
+     "CUR-HOT",
+     -0.87,
+     20.0,
+     "M02 hotplate"
+    ],
+    [
+     "other",
+     "link4",
+     "WET-BNC",
+     -0.84,
+     20.0,
+     "C03W pneumatic lock pin \u00c3\u009810, spring-ext"
+    ],
+    [
+     "other",
+     "link5",
+     "WET-BNC",
+     15.7,
+     20.0,
+     "R-M08 lid arm (CTS-SPN, reused)"
+    ],
+    [
+     "own",
+     "fork-neck",
+     "CTS-SPN",
+     7.4,
+     10.0,
+     "M07 lid"
+    ]
+   ],
+   "worst": -20.87,
+   "approach_q": [
+    65.9,
+    -141.2,
+    -64.5,
+    68.4,
+    29.0,
+    161.3
+   ],
+   "n": 1
+  },
+  "place CUR-HOT": {
+   "ok": true,
+   "jm": 15.9,
+   "classes": {
+    "self": {
+     "d": 1.58,
+     "rule": 0.0,
+     "margin": 1.58,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 5.94,
+     "rule": 3.0,
+     "margin": 2.94,
+     "pair": "fork-neck / CUR-HOT : S01 outer wall",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 25.08,
+     "rule": 10.0,
+     "margin": 15.08,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 32.56,
+     "rule": 20.0,
+     "margin": 12.56,
+     "pair": "fork-neck / PRS-T2P : PRS-T2P envelope",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 52.72,
+     "rule": 30.0,
+     "margin": 22.72,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 157.34,
+     "rule": 10.0,
+     "margin": 147.34,
+     "pair": "link4 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.58,
+   "approach_q": [
+    122.8,
+    -120.6,
+    -48.0,
+    45.3,
+    55.5,
+    122.7
+   ],
+   "n": 1
+  },
+  "pick CUR-HOT": {
+   "ok": true,
+   "jm": 15.9,
+   "classes": {
+    "self": {
+     "d": 1.58,
+     "rule": 0.0,
+     "margin": 1.58,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 25.07,
+     "rule": 10.0,
+     "margin": 15.07,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 5.94,
+     "rule": 3.0,
+     "margin": 2.94,
+     "pair": "fork-neck / CUR-HOT : S01 outer wall",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 32.56,
+     "rule": 20.0,
+     "margin": 12.56,
+     "pair": "fork-neck / PRS-T2P : PRS-T2P envelope",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 52.72,
+     "rule": 30.0,
+     "margin": 22.72,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 157.34,
+     "rule": 10.0,
+     "margin": 147.34,
+     "pair": "link4 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.58,
+   "approach_q": [
+    144.5,
+    -126.5,
+    -52.9,
+    64.2,
+    41.9,
+    148.8
+   ],
+   "n": 1
+  },
+  "place WET-BNC": {
+   "ok": false,
+   "jm": 10.8,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 9.03,
+     "rule": 10.0,
+     "margin": -0.97,
+     "pair": "link3 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "amber",
+     "bound": false
+    },
+    "other": {
+     "d": 28.12,
+     "rule": 20.0,
+     "margin": 8.12,
+     "pair": "link4 / PRS-MFR : column_-1",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 12.4,
+     "rule": 10.0,
+     "margin": 2.4,
+     "pair": "fork-neck / WET-BNC|WET-BNC.lid : W07 lid",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 71.78,
+     "rule": 30.0,
+     "margin": 41.78,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 177.76,
+     "rule": 10.0,
+     "margin": 167.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "structure",
+     "link3",
+     "ARM-INT-P04 park rest",
+     9.03,
+     10.0,
+     "ARM-INT-P04 park rest"
+    ]
+   ],
+   "worst": -0.97,
+   "approach_q": [
+    -22.7,
+    -112.3,
+    -14.3,
+    -40.2,
+    -53.8,
+    -52.0
+   ],
+   "n": 1
+  },
+  "pick WET-BNC": {
+   "ok": false,
+   "jm": 10.8,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 9.04,
+     "rule": 10.0,
+     "margin": -0.96,
+     "pair": "link3 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "amber",
+     "bound": false
+    },
+    "other": {
+     "d": 28.12,
+     "rule": 20.0,
+     "margin": 8.12,
+     "pair": "link4 / PRS-MFR : column_-1",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 12.4,
+     "rule": 10.0,
+     "margin": 2.4,
+     "pair": "fork-neck / WET-BNC|WET-BNC.lid : W07 lid",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 71.78,
+     "rule": 30.0,
+     "margin": 41.78,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 177.76,
+     "rule": 10.0,
+     "margin": 167.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "structure",
+     "link3",
+     "ARM-INT-P04 park rest",
+     9.04,
+     10.0,
+     "ARM-INT-P04 park rest"
+    ]
+   ],
+   "worst": -0.96,
+   "approach_q": [
+    -22.7,
+    -112.3,
+    -14.3,
+    -40.2,
+    -53.8,
+    -52.0
+   ],
+   "n": 1
+  },
+  "place WIO-CAS 1": {
+   "ok": true,
+   "jm": 15.9,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 23.17,
+     "rule": 3.0,
+     "margin": 20.17,
+     "pair": "fork-tines / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 24.6,
+     "rule": 10.0,
+     "margin": 14.6,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 30.43,
+     "rule": 20.0,
+     "margin": 10.43,
+     "pair": "tool-fork / CUR-HOT|CUR-HOT.lid : S05 lid pan",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 41.64,
+     "rule": 30.0,
+     "margin": 11.64,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 207.76,
+     "rule": 10.0,
+     "margin": 197.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 0.6,
+   "approach_q": [
+    86.6,
+    -117.1,
+    -16.1,
+    -62.5,
+    -36.5,
+    -25.3
+   ],
+   "n": 1
+  },
+  "pick WIO-CAS 1": {
+   "ok": true,
+   "jm": 15.4,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 14.9,
+     "rule": 3.0,
+     "margin": 11.9,
+     "pair": "wafer / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 24.53,
+     "rule": 10.0,
+     "margin": 14.53,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 30.71,
+     "rule": 20.0,
+     "margin": 10.71,
+     "pair": "tool-fork / CUR-HOT|CUR-HOT.lid : S05 lid pan",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 39.99,
+     "rule": 30.0,
+     "margin": 9.99,
+     "pair": "wafer / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 207.76,
+     "rule": 10.0,
+     "margin": 197.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 0.6,
+   "approach_q": [
+    87.4,
+    -119.5,
+    -16.4,
+    -65.0,
+    -35.9,
+    -24.7
+   ],
+   "n": 1
+  },
+  "place WIO-CAS 3": {
+   "ok": true,
+   "jm": 15.9,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 24.6,
+     "rule": 10.0,
+     "margin": 14.6,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 45.13,
+     "rule": 20.0,
+     "margin": 25.13,
+     "pair": "fork-neck / CUR-HOT|CUR-HOT.lid",
+     "status": "ok",
+     "bound": true
+    },
+    "own": {
+     "d": 23.15,
+     "rule": 3.0,
+     "margin": 20.15,
+     "pair": "fork-tines / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 41.64,
+     "rule": 30.0,
+     "margin": 11.64,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 227.76,
+     "rule": 10.0,
+     "margin": 217.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 0.6,
+   "approach_q": [
+    86.6,
+    -108.0,
+    -15.9,
+    -53.6,
+    -36.5,
+    -25.3
+   ],
+   "n": 1
+  },
+  "pick WIO-CAS 3": {
+   "ok": true,
+   "jm": 15.4,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 24.53,
+     "rule": 10.0,
+     "margin": 14.53,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 45.28,
+     "rule": 20.0,
+     "margin": 25.28,
+     "pair": "tool-fork / CUR-HOT",
+     "status": "ok",
+     "bound": true
+    },
+    "own": {
+     "d": 14.9,
+     "rule": 3.0,
+     "margin": 11.9,
+     "pair": "wafer / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 39.99,
+     "rule": 30.0,
+     "margin": 9.99,
+     "pair": "wafer / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 227.76,
+     "rule": 10.0,
+     "margin": 217.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 0.6,
+   "approach_q": [
+    87.4,
+    -110.5,
+    -16.0,
+    -56.3,
+    -35.9,
+    -24.7
+   ],
+   "n": 1
+  },
+  "place WIO-CAS 5": {
+   "ok": false,
+   "jm": 16.3,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 0.22,
+     "rule": 3.0,
+     "margin": -2.78,
+     "pair": "fork-neck / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "amber",
+     "bound": false
+    },
+    "structure": {
+     "d": 24.6,
+     "rule": 10.0,
+     "margin": 14.6,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 45.06,
+     "rule": 20.0,
+     "margin": 25.06,
+     "pair": "tool-fork / ARM-RCK",
+     "status": "ok",
+     "bound": true
+    },
+    "walls": {
+     "d": 41.64,
+     "rule": 30.0,
+     "margin": 11.64,
+     "pair": "fork-tines / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 247.75,
+     "rule": 10.0,
+     "margin": 237.75,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "own",
+     "fork-neck",
+     "WIO-CAS",
+     0.22,
+     3.0,
+     "WIO-CAS-M04 top plate"
+    ]
+   ],
+   "worst": -2.78,
+   "approach_q": [
+    86.6,
+    -99.3,
+    -16.5,
+    -44.3,
+    -36.5,
+    -25.3
+   ],
+   "n": 1
+  },
+  "pick WIO-CAS 5": {
+   "ok": false,
+   "jm": 16.2,
+   "classes": {
+    "self": {
+     "d": 0.6,
+     "rule": 0.0,
+     "margin": 0.6,
+     "pair": "link4 / SELF : link6",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 24.53,
+     "rule": 10.0,
+     "margin": 14.53,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 0.22,
+     "rule": 3.0,
+     "margin": -2.78,
+     "pair": "fork-neck / WIO-CAS : WIO-CAS-M04 top plate",
+     "status": "amber",
+     "bound": false
+    },
+    "other": {
+     "d": 45.14,
+     "rule": 20.0,
+     "margin": 25.14,
+     "pair": "fork-neck / CUR-HOT",
+     "status": "ok",
+     "bound": true
+    },
+    "walls": {
+     "d": 39.99,
+     "rule": 30.0,
+     "margin": 9.99,
+     "pair": "wafer / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 247.76,
+     "rule": 10.0,
+     "margin": 237.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [
+    [
+     "own",
+     "fork-neck",
+     "WIO-CAS",
+     0.22,
+     3.0,
+     "WIO-CAS-M04 top plate"
+    ]
+   ],
+   "worst": -2.78,
+   "approach_q": [
+    87.4,
+    -101.7,
+    -16.4,
+    -47.1,
+    -35.9,
+    -24.7
+   ],
+   "n": 1
+  },
+  "place WIO-PAL": {
+   "ok": true,
+   "jm": 30.7,
+   "classes": {
+    "self": {
+     "d": 2.4,
+     "rule": 0.0,
+     "margin": 2.4,
+     "pair": "link3 / SELF : link5",
+     "status": "ok",
+     "bound": true
+    },
+    "own": {
+     "d": 4.1,
+     "rule": 3.0,
+     "margin": 1.1,
+     "pair": "fork-tines / WIO-CAS : WIO-CAS-P01 nest",
+     "status": "ok",
+     "bound": false
+    },
+    "structure": {
+     "d": 34.89,
+     "rule": 30.0,
+     "margin": 4.89,
+     "pair": "link3 / FRM-ENC|part:hood_canopy_5052 : hood_canopy_5052",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 39.99,
+     "rule": 30.0,
+     "margin": 9.99,
+     "pair": "wafer / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 22.5,
+     "rule": 20.0,
+     "margin": 2.5,
+     "pair": "link6 / CUR-HOT|CUR-HOT.lid : S05 lid pan",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 187.76,
+     "rule": 10.0,
+     "margin": 177.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.1,
+   "approach_q": [
+    100.7,
+    -115.5,
+    -37.5,
+    -19.5,
+    -54.1,
+    -53.0
+   ],
+   "n": 1
+  },
+  "pick WIO-PAL": {
+   "ok": true,
+   "jm": 30.7,
+   "classes": {
+    "self": {
+     "d": 2.35,
+     "rule": 0.0,
+     "margin": 2.35,
+     "pair": "link3 / SELF : link5",
+     "status": "ok",
+     "bound": true
+    },
+    "structure": {
+     "d": 34.89,
+     "rule": 30.0,
+     "margin": 4.89,
+     "pair": "link3 / FRM-ENC|part:hood_canopy_5052 : hood_canopy_5052",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 4.1,
+     "rule": 3.0,
+     "margin": 1.1,
+     "pair": "fork-tines / WIO-CAS : WIO-CAS-P01 nest",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 22.49,
+     "rule": 20.0,
+     "margin": 2.49,
+     "pair": "link6 / CUR-HOT|CUR-HOT.lid : S05 lid pan",
+     "status": "ok",
+     "bound": false
+    },
+    "walls": {
+     "d": 39.98,
+     "rule": 30.0,
+     "margin": 9.98,
+     "pair": "wafer / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 187.76,
+     "rule": 10.0,
+     "margin": 177.76,
+     "pair": "link6 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.1,
+   "approach_q": [
+    87.1,
+    -119.0,
+    -48.8,
+    7.7,
+    -59.2,
+    -75.9
+   ],
+   "n": 1
+  },
+  "place PRS-CHK": {
+   "ok": true,
+   "jm": 21.4,
+   "classes": {
+    "self": {
+     "d": 6.72,
+     "rule": 5.0,
+     "margin": 1.72,
+     "pair": "link4 / SELF : tool-fork",
+     "status": "ok",
+     "bound": true
+    },
+    "structure": {
+     "d": 24.42,
+     "rule": 10.0,
+     "margin": 14.42,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 3.5,
+     "rule": 2.0,
+     "margin": 1.5,
+     "pair": "fork-neck / PRS-DCK : DCK-BAR",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 92.54,
+     "rule": 20.0,
+     "margin": 72.54,
+     "pair": "link1 / ARM-RCK",
+     "status": "ok",
+     "bound": true
+    },
+    "walls": {
+     "d": 101.19,
+     "rule": 30.0,
+     "margin": 71.19,
+     "pair": "link3 / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 309.02,
+     "rule": 10.0,
+     "margin": 299.02,
+     "pair": "link2 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.5,
+   "approach_q": [
+    -123.3,
+    -107.4,
+    -80.1,
+    68.5,
+    -59.8,
+    -96.6
+   ],
+   "n": 1
+  },
+  "pick PRS-CHK": {
+   "ok": true,
+   "jm": 21.4,
+   "classes": {
+    "self": {
+     "d": 6.72,
+     "rule": 5.0,
+     "margin": 1.72,
+     "pair": "link4 / SELF : tool-fork",
+     "status": "ok",
+     "bound": true
+    },
+    "structure": {
+     "d": 24.42,
+     "rule": 10.0,
+     "margin": 14.42,
+     "pair": "link1 / ARM-INT|part:ARM-INT-P04 park rest : ARM-INT-P04 park rest",
+     "status": "ok",
+     "bound": false
+    },
+    "own": {
+     "d": 3.5,
+     "rule": 2.0,
+     "margin": 1.5,
+     "pair": "fork-neck / PRS-DCK : DCK-BAR",
+     "status": "ok",
+     "bound": false
+    },
+    "other": {
+     "d": 92.54,
+     "rule": 20.0,
+     "margin": 72.54,
+     "pair": "link1 / ARM-RCK",
+     "status": "ok",
+     "bound": true
+    },
+    "walls": {
+     "d": 101.19,
+     "rule": 30.0,
+     "margin": 71.19,
+     "pair": "link3 / walls : FRM-ENC inner faces",
+     "status": "ok",
+     "bound": false
+    },
+    "deck": {
+     "d": 309.02,
+     "rule": 10.0,
+     "margin": 299.02,
+     "pair": "link2 / deck : deck top",
+     "status": "ok",
+     "bound": false
+    }
+   },
+   "viol": [],
+   "worst": 1.5,
+   "approach_q": [
+    -123.3,
+    -107.4,
+    -80.1,
+    68.5,
+    -59.8,
+    -96.6
+   ],
+   "n": 1
+  }
+ },
+ "fit": {
+  "CTS-SPN": {
+   "wall": -59.6,
+   "units": {
+    "PRS-MFR": [
+     -1.0,
+     "tray"
+    ],
+    "PRS-CXY": [
+     82.5,
+     "cross_plate"
+    ],
+    "PRS-FST": [
+     114.5,
+     "FST-BAS_base-frame"
+    ],
+    "PRS-CHK": [
+     134.3,
+     "CHK-BOD"
+    ],
+    "PRS-OPT": [
+     126.0,
+     "OPT-BP"
+    ],
+    "PRS-DCK": [
+     93.5,
+     "DCK-BAR"
+    ],
+    "PRS-T2P": [
+     312.6,
+     "PRS-T2P envelope"
+    ],
+    "PRS-T3D": [
+     395.7,
+     "PRS-T3D envelope"
+    ],
+    "PRS-T4N": [
+     149.0,
+     "PRS-T4N envelope"
+    ],
+    "ARM-INT": [
+     138.6,
+     "ARM-INT-P04 park rest"
+    ],
+    "ARM-RCK": [
+     204.6,
+     "RCK-M02 yoke s5"
+    ],
+    "WIO-CAS": [
+     523.8,
+     "WIO-CAS-M06 WIO base plate"
+    ],
+    "WIO-PAL": [
+     528.9,
+     "WIO-PAL-M05 sub-plate"
+    ],
+    "WET-EXH": [
+     64.7,
+     "floor_tray"
+    ],
+    "WET-BNC": [
+     16.5,
+     "C22 station connector box, cell side (CO"
+    ],
+    "CUR-HOT": [
+     225.2,
+     "S01 outer wall"
+    ],
+    "FDR-TAP": [
+     476.5,
+     "FDR-TAP envelope"
+    ],
+    "FDR-TRY": [
+     333.7,
+     "FDR-TRY envelope"
+    ],
+    "FDR-UPC": [
+     428.5,
+     "FDR-UPC envelope"
+    ]
+   },
+   "min_unit": [
+    -1.0,
+    "PRS-MFR",
+    "tray"
+   ]
+  }
+ }
+}
