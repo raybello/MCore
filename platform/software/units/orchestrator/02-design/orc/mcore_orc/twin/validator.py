@@ -16,6 +16,7 @@ import fnmatch
 import itertools
 import logging
 import math
+import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -30,6 +31,13 @@ from .geometry import CellGeometry, load_cell
 log = logging.getLogger(__name__)
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "twin.yaml"
+
+# Which checker answers check_path and the transit planner (MCORE-54, MCORE-248). "python" (default): this module,
+# the authoritative safety checker. "shadow": this module answers and the native C++/Coal checker
+# (04-build/src/twin-native) runs on the same call; any disagreement is logged and the call is refused (red).
+# "native": the native checker answers. Switching the engine to "native" needs its own owner review (PR #82).
+CHECKER_ENV = "MCORE_ORC_TWIN_CHECKER"
+CHECKERS = ("python", "shadow", "native")
 
 
 def load_config() -> dict:
@@ -152,7 +160,12 @@ _REACH: list = []
 
 class Twin:
     def __init__(self, geo: CellGeometry | None = None, config: dict | None = None,
-                 exclusions: tuple[str, ...] = ()):
+                 exclusions: tuple[str, ...] = (), checker: str | None = None):
+        self.checker = checker or os.environ.get(CHECKER_ENV, "python") or "python"
+        if self.checker not in CHECKERS:
+            raise ValueError(f"{CHECKER_ENV}={self.checker!r}: one of {', '.join(CHECKERS)}")
+        self._native = None
+        self.shadow_log: dict = {"check_path": 0, "rrt_connect": 0, "disagreements": []}
         self.cfg = config or load_config()
         self.geo = geo or load_cell()
         self.exclusions = []
@@ -198,6 +211,19 @@ class Twin:
         for e in self.scoped_contacts:
             if e.get("leg"):
                 self._bound_leg(e)
+        if self.checker != "python":
+            self.native()  # fail at start-up, not on the first motion, if the native module is missing
+
+    def native(self):
+        """The native checker on this twin (built once; it reads the live scene on every call)."""
+        if self._native is None:
+            from mcore_twin_native import NativeTwin
+            self._native = NativeTwin(self, threads=int(os.environ.get("MCORE_ORC_TWIN_THREADS", "0")) or None)
+        return self._native
+
+    def shadow_disagree(self, what: str, detail: str) -> None:
+        self.shadow_log["disagreements"].append({"call": what, "detail": detail[:2000]})
+        log.error("twin shadow: native and Python %s disagree: %s", what, detail[:2000])
 
     # ------------------------------------------------------------------ static scene
     def _station(self, unit: str) -> str:
@@ -649,6 +675,28 @@ class Twin:
     def check_path(self, path_deg: list[list[float]], tool: str | None = None, wafer: bool = False,
                    own_station: str | None = None, contact_ok: bool = False, step_mm: float = 4.0,
                    q_start: list[float] | None = None) -> CheckResult:
+        """`_check_path` (Python) or the native checker, per `self.checker` (CHECKER_ENV)."""
+        if self.checker == "python":
+            return self._check_path(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
+        got = self.native().check_path(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
+        if self.checker == "native":
+            return got
+        ref = self._check_path(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
+        self.shadow_log["check_path"] += 1
+        from mcore_twin_native import differences
+        diff = differences(ref, got)
+        if diff:
+            self.shadow_disagree("check_path", f"tool={tool} wafer={wafer} own={own_station} contact={contact_ok} "
+                                 f"path={[[round(v, 3) for v in q] for q in ([q_start] if q_start else []) + list(path_deg)]}: "
+                                 + "; ".join(diff))
+            out = CheckResult(False, "red", list(ref.min_by_pair), list(ref.violations), ref.joint_margin_deg,
+                              list(ref.messages) + ["twin shadow: native and Python checkers disagree (refused)"])
+            return out
+        return ref
+
+    def _check_path(self, path_deg: list[list[float]], tool: str | None = None, wafer: bool = False,
+                    own_station: str | None = None, contact_ok: bool = False, step_mm: float = 4.0,
+                    q_start: list[float] | None = None) -> CheckResult:
         """Whole-path check (ICD-03 path rule): straight joint-space segments split so the TCP moves ≤ step_mm and
         no joint more than 1° between samples; every sample checked. Returns the worst result over the path."""
         samples = sample_path(([q_start] if q_start else []) + list(path_deg), tool, step_mm)

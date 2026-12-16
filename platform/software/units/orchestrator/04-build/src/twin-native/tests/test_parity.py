@@ -8,7 +8,7 @@ from conftest import random_poses
 from mcore_orc.twin.planner import rrt_connect
 from mcore_orc.twin.validator import sample_path
 
-from mcore_twin_native import NativeTwin
+from mcore_twin_native import NativeTwin, differences, never_less
 
 CASES = [("fork", False, None, False), ("fork", True, "CTS-SPN", "seat"), ("none", False, "WET-BNC", False),
          ("docking", False, "CUR-HOT", "tool"), (None, False, None, False)]
@@ -49,16 +49,36 @@ def test_single_poses(pair):
     assert seen == {"ok", "amber", "red"}  # the poses exercise every verdict
 
 
-@pytest.mark.parametrize("prune,threads", [(False, 1), (True, 1), (True, 2)])
-def test_paths(pair, prune, threads):
+VARIANTS = {"straight port": {"prune": False}, "pose by pose": {"by_pose": True}, "pairs": {"memo": False},
+            "pairs + memo, 1 thread": {}, "pairs + memo, 3 threads": {"threads": 3}}
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_paths(pair, variant):
     twin, _ = pair
-    native = NativeTwin(twin, prune=prune, threads=threads)
+    native = NativeTwin(twin, **VARIANTS[variant])
     park = list(K.PARK_DEG)
     poses = list(random_poses(12, seed=11))
-    for i in range(0, 12, 2):
-        tool, wafer, own, contact = CASES[(i // 2) % len(CASES)]
-        path = [park, poses[i], poses[i + 1]]
-        assert_same(twin.check_path(path, tool, wafer, own, contact), native.check_path(path, tool, wafer, own, contact))
+    for _ in range(2):  # the second time from the memo
+        for i in range(0, 12, 2):
+            tool, wafer, own, contact = CASES[(i // 2) % len(CASES)]
+            path = [park, poses[i], poses[i + 1]]
+            ref = twin.check_path(path, tool, wafer, own, contact)
+            got = native.check_path(path, tool, wafer, own, contact)
+            assert_same(ref, got)
+            assert differences(ref, got) == [] and never_less(ref, got)
+
+
+def test_insertion_order_is_pythons(pair):
+    """Violations and pairs come out in the Python checker's order (the dry run shows the first 20)."""
+    twin, _ = pair
+    native = NativeTwin(twin, threads=3)
+    for i, q in enumerate(random_poses(16, seed=21)):
+        tool, wafer, own, contact = CASES[i % len(CASES)]
+        path = [list(K.PARK_DEG), q]
+        ref, got = twin.check_path(path, tool, wafer, own, contact), native.check_path(path, tool, wafer, own, contact)
+        assert [key(p) for p in got.violations] == [key(p) for p in ref.violations]
+        assert [(key(p), p.status) for p in got.min_by_pair] == [(key(p), p.status) for p in ref.min_by_pair]
 
 
 def test_moved_lid_and_absent_tool_are_seen(pair):

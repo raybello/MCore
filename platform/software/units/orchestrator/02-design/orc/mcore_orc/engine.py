@@ -307,6 +307,8 @@ class Engine:
         try:
             if c.packml.mode not in a.modes:
                 raise StepError("ORC_MODE", f"{s['action']} not allowed in {c.packml.mode.value}")
+            if getattr(c, "planner", None) is not None:  # twin checks and transit planning for this step off the loop (MCORE-248)
+                await c.planner.prefetch(c, s)
             sp = a.plan(PlanCtx(c, shadow(c.model), c.packml.mode, c.run_flags.get("lot_d_mm", 100.0)), s["args"])
             if sp.errors:
                 raise StepError("ORC_PLAN", "; ".join(sp.errors))

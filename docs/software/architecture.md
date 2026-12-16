@@ -243,24 +243,27 @@ sequenceDiagram
   autonumber
   participant UI as SW-UI
   participant API as api.py
-  participant TH as worker thread
-  participant TW as twin
+  participant PP as planning process
+  participant TW as its twin
   UI->>API: POST /plan {recipe, cassette_slots, wafer_d_mm} or {steps}
   alt a run is executing or another dry run holds the twin
     API-->>UI: 409 with the reason
   else twin free
-    API->>TH: asyncio.to_thread(dry_run) on a shadow cell model
+    API->>PP: dry_run job: snapshot of model, mode, arm pose, stored transits
     loop every step and motion
-      TH->>TW: check_path: every pose, 4 mm TCP / 1° steps
-      TW-->>TH: violations (pair, part, distance, rule, red/amber)
+      PP->>TW: check_path: every pose, 4 mm TCP / 1° steps
+      TW-->>PP: violations (pair, part, distance, rule, red/amber)
     end
-    TH-->>API: per step status ok/amber/red, errors, motions[], parts[], est_s
+    PP-->>API: per step status, errors, motions[], parts[], est_s + the twin checks computed
     API-->>UI: plan JSON, the app colours steps and parts
   end
 ```
 
-Nothing moves during a dry run (SW-ORC-R29). It runs in a worker thread so `/status`, the streams and other clients
-stay served; the twin has one user at a time, so a dry run is refused while a run executes and a run or manual action
+Nothing moves during a dry run (SW-ORC-R29). It runs in a separate planning process with its own twin
+([`planproc.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/planproc.py),
+[MCORE-248](https://plane.raybello.com/voltpak/browse/MCORE-248/)), so `/status`, the streams, the station poll and
+the FW-IO heartbeat never wait for it; the twin checks it computed are merged into the live cell, and during a run
+each step's checks are computed there before the step runs; the twin has one user at a time, so a dry run is refused while a run executes and a run or manual action
 is refused while a dry run is in progress (`twin_busy` lock in [`api.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/api.py);
 [design §8.8 "Cost"](../../platform/software/units/orchestrator/02-design/design.md)). The app only colours what the
 plan returns: red = contact, amber = below a rule ([`lib/plan.ts`](../../platform/software/units/operator-ui/02-design/app/src/lib/plan.ts)).

@@ -22,11 +22,14 @@
 #include <cstdio>
 #include <cstdlib>
 #include <limits>
+#include <atomic>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <thread>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -43,8 +46,18 @@ static const double D2R = PI / 180;
 static const double INF = std::numeric_limits<double>::infinity();
 
 // Python round(x, n): correctly rounded on the exact binary value (glibc and Apple libc print the same way).
+// Fast path: away from a decimal tie, round(x * 10^n) / 10^n is that same double (IEEE division is correctly
+// rounded, and x * 10^n is within 1e-7 of its exact value for |x| < 1e9); near a tie, the exact decimal route.
 static double pyround(double x, int n) {
   if (!std::isfinite(x)) return x;
+  static const double P[] = {1.0, 10.0, 100.0, 1000.0, 10000.0};
+  if (n >= 0 && n <= 4 && std::abs(x) < 1e9) {
+    double y = x * P[n], f = y - std::floor(y);
+    if (std::abs(f - 0.5) > 1e-6) {
+      double r = std::floor(y + 0.5);
+      return r == 0.0 ? std::copysign(0.0, x) : r / P[n];
+    }
+  }
   char buf[64];
   std::snprintf(buf, sizeof buf, "%.*f", n, x);
   return std::strtod(buf, nullptr);
@@ -511,6 +524,430 @@ static PathAgg check_path(const Model &M, const Ctx &c, const std::vector<Q> &sa
   return out;
 }
 
+// ---------------------------------------------------------------- check_path, pair by pair (the default)
+//
+// The same rows as check_pose() over every sample merged by PathAgg, computed one pair at a time over the whole path
+// (each pair's early-exit bound is its own minimum so far, exactly as above), so pairs can run on several threads
+// with no loss of early exit. Every distance query goes through an Oracle, which answers from the memo when the same
+// query (pair, stage, articulation, sample pose) was asked in an earlier call: an exact distance, or a lower bound
+// ("not below this limit") that answers only a query whose limit is at or below it, i.e. one Coal would also have
+// answered "not below the limit". Every exact distance comes from Coal. Results are therefore identical.
+// (A motion bound, distance at the last sample minus the largest rigid displacement since, was measured and dropped:
+// it answered 10,285 of 585,000 queries, all cheap ones, and saved 0.1 s of 22 s on the corpus.)
+
+struct QKey {  // a sample pose in integer millidegrees (samples are rounded to 0.001 deg; other poses are not memoised)
+  std::array<std::int32_t, 6> k;
+  bool operator==(const QKey &o) const { return k == o.k; }
+};
+struct QKeyHash {
+  size_t operator()(const QKey &q) const {
+    std::uint64_t h = 1469598103934665603ULL;
+    for (std::int32_t v : q.k) h = (h ^ static_cast<std::uint32_t>(v)) * 1099511628211ULL;
+    return static_cast<size_t>(h);
+  }
+};
+static bool qkey(const Q &q, QKey &out) {
+  for (int i = 0; i < 6; ++i) {
+    double r = std::nearbyint(q[i] * 1000.0);
+    if (std::abs(r) > 2e9 || r / 1000.0 != q[i]) return false;
+    out.k[i] = static_cast<std::int32_t>(r);
+  }
+  return true;
+}
+
+struct MemoVal {
+  double v;  // exact distance, or a lower bound when !exact
+  int b2;
+  bool exact;
+};
+using PoseMap = std::unordered_map<QKey, MemoVal, QKeyHash>;
+struct PairCode {  // one query stream: pair, stage, and the static body's articulation transform
+  int kind, a, b, stage;
+  std::uint64_t tf;
+  bool operator==(const PairCode &o) const {
+    return kind == o.kind && a == o.a && b == o.b && stage == o.stage && tf == o.tf;
+  }
+};
+struct PairCodeHash {
+  size_t operator()(const PairCode &c) const {
+    std::uint64_t h = static_cast<std::uint64_t>(c.kind) * 0x9E3779B97F4A7C15ULL ^ (static_cast<std::uint64_t>(c.a) << 40) ^
+                      (static_cast<std::uint64_t>(c.b) << 20) ^ static_cast<std::uint64_t>(c.stage) ^ c.tf;
+    h ^= h >> 31;
+    return static_cast<size_t>(h * 0xBF58476D1CE4E5B9ULL);
+  }
+};
+
+struct Stats {
+  std::atomic<std::uint64_t> coal{0}, memo_exact{0}, memo_bound{0};
+};
+
+struct Memo {
+  std::mutex call;  // one check_path at a time per memo (calls may come from several Python threads, GIL released)
+  std::mutex m;
+  std::unordered_map<PairCode, std::unique_ptr<PoseMap>, PairCodeHash> maps;
+  std::atomic<size_t> entries{0};
+  size_t cap = 3000000;  // about 200 MB; then it starts again empty (as the Python pose cache does at 50,000 poses)
+  bool enabled = true;
+  Stats stats;
+  PoseMap *get(const PairCode &c) {
+    std::lock_guard<std::mutex> g(m);
+    auto &p = maps[c];
+    if (!p) p = std::make_unique<PoseMap>();
+    return p.get();
+  }
+  void trim() {
+    if (entries.load() <= cap) return;
+    std::lock_guard<std::mutex> g(m);
+    maps.clear();
+    entries = 0;
+  }
+  void clear() {
+    std::lock_guard<std::mutex> g(m);
+    maps.clear();
+    entries = 0;
+  }
+};
+
+struct Oracle {
+  PoseMap *memo = nullptr;
+  // Distance from mesh a to mesh b, Coal semantics: a value below `limit` is exact; otherwise the true distance is at
+  // least that value and at least `limit`.
+  double query(const QKey *qk, const Mesh *a, const coal::Transform3s &ta, const Mesh *b, const coal::Transform3s &tb,
+               double limit, int &b2, Stats &st, std::atomic<size_t> &entries) {
+    double lb = -INF;
+    PoseMap::iterator it;
+    bool found = false;
+    if (memo && qk) {
+      it = memo->find(*qk);
+      if (it != memo->end()) {
+        found = true;
+        if (it->second.exact) {
+          ++st.memo_exact;
+          b2 = it->second.b2;
+          return it->second.v;
+        }
+        lb = it->second.v;
+      }
+    }
+    if (lb >= limit) {
+      ++st.memo_bound;
+      return lb;
+    }
+    ++st.coal;
+    coal::DistanceResult res;
+    double d = mesh_distance(a, ta, b, tb, res, limit);
+    b2 = res.b2;
+    bool exact = d < limit;
+    if (memo && qk) {
+      if (!found) {
+        memo->emplace(*qk, MemoVal{exact ? d : limit, exact ? b2 : -1, exact});
+        ++entries;
+      } else if (exact) {
+        it->second = MemoVal{d, b2, true};
+      } else {
+        it->second.v = std::max(it->second.v, limit);
+      }
+    }
+    return d;
+  }
+};
+
+// The final row of one pair over the path (PathAgg::add for one key), and where it was first reported.
+struct PairOut {
+  bool have = false;
+  Pair row{};
+  double best = INF;  // smallest reported distance (the early-exit bound)
+  int first_s = -1, ordinal = 0;
+  double first_slack = 0;
+  void add(const Pair &p, int s, std::vector<std::uint8_t> &status_at) {
+    best = std::min(best, p.dist);
+    status_at[s] = std::max(status_at[s], static_cast<std::uint8_t>(p.status));
+    if (!have) {
+      have = true, row = p, first_s = s;
+      first_slack = p.dist - (p.rule > -1e9 ? p.rule : 0);
+      return;
+    }
+    if (p.status > row.status || (p.status == row.status && p.dist < row.dist)) row = p;
+  }
+};
+
+struct Sample {
+  Q q;
+  QKey key;
+  bool keyed;
+  double jm;
+  std::vector<Placed> placed;
+  std::vector<Vec3> lo, hi;                 // world box of each placed moving body
+  std::array<Mat4, N_SELF> sm;              // self-check bodies: links, then tool slots
+  std::array<Vec3, N_SELF> slo, shi;
+};
+
+enum Stage { GEOM = 0, FINE = 1, HULL = 2, COARSE = 3, EXACT = 4 };
+
+static std::uint64_t mat_hash(const Mat4 &m) {
+  std::uint64_t h = 1469598103934665603ULL;
+  const unsigned char *p = reinterpret_cast<const unsigned char *>(m.data());
+  for (size_t i = 0; i < sizeof(double) * 16; ++i) h = (h ^ p[i]) * 1099511628211ULL;
+  return h;
+}
+
+template <class F>
+static void parallel_for(int n, int threads, F &&f) {  // dynamic: each thread takes the next index; f(index, thread)
+  std::atomic<int> next{0};
+  auto run = [&](int tid) {
+    for (int i = next++; i < n; i = next++) f(i, tid);
+  };
+  std::vector<std::thread> pool;
+  for (int k = 1; k < threads; ++k) pool.emplace_back(run, k);
+  run(0);
+  for (auto &th : pool) th.join();
+}
+
+struct PathOut {
+  std::vector<Pair> pairs;  // in Python's insertion order
+  double jm = 180, worst_jm = 180;
+};
+
+static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<Q> &qs, int threads, Memo *memo) {
+  const int n = static_cast<int>(qs.size()), ns = static_cast<int>(M.statics.size());
+  const bool use_memo = memo && memo->enabled;
+  Stats local_stats;
+  Stats &st = memo ? memo->stats : local_stats;
+  std::atomic<size_t> no_entries{0};
+  std::atomic<size_t> &entries = memo ? memo->entries : no_entries;
+  threads = std::max(1, std::min(threads, n / 8 + 1));
+
+  // per sample: forward kinematics, placed bodies and their world boxes (the self-check bodies too)
+  std::vector<Sample> S(n);
+  parallel_for((n + 63) / 64, threads, [&](int blk, int) {
+    Mat4 off = Mat4::Identity();
+    off(2, 3) = M.deck_z_m;
+    for (int s = blk * 64; s < std::min(n, blk * 64 + 64); ++s) {
+      Sample &x = S[s];
+      x.q = qs[s];
+      x.keyed = use_memo && qkey(x.q, x.key);
+      x.jm = joint_margin(M, x.q);
+      std::array<Mat4, 7> fr = fk(M, to_rad(x.q));
+      x.placed = placed_moving(M, fr, c.tool, c.wafer);
+      for (const Placed &p : x.placed) {
+        World w = world(M.moving[p.body].local, p.m);
+        x.lo.push_back(w.lo), x.hi.push_back(w.hi);
+      }
+      for (int i = 0; i < N_LINKS; ++i) {
+        Mat4 m = off * fr[i];
+        m.block<3, 1>(0, 3) *= 1000.0;
+        World w = world(M.links[i].hullv, m);
+        x.sm[i] = m, x.slo[i] = w.lo, x.shi[i] = w.hi;
+      }
+      for (size_t k = 0; k < x.placed.size(); ++k)
+        if (x.placed[k].body >= 6) {
+          int t = N_LINKS + x.placed[k].body - 6;
+          x.sm[t] = x.placed[k].m, x.slo[t] = x.lo[k], x.shi[t] = x.hi[k];
+        }
+    }
+  });
+  const std::vector<Placed> &P0 = S[0].placed;  // the same bodies at every sample (tool and wafer are per path)
+  const int np = static_cast<int>(P0.size());
+  std::array<bool, N_SELF> present{};
+  for (int i = 0; i < N_LINKS; ++i) present[i] = true;
+  for (const Placed &p : P0)
+    if (p.body >= 6) present[N_LINKS + p.body - 6] = true;
+
+  // the pairs, with their position in check_pose's emission order
+  struct Job {
+    int kind, p, i;  // STATIC: placed index p, static i; WALLS / DECK: placed p; SELF: a = p, b = i
+    int ordinal;
+  };
+  std::vector<Job> jobs;
+  const int per_body = ns + 2;
+  for (int p = 0; p < np; ++p) {
+    int body = P0[p].body;
+    for (int i = 0; i < ns; ++i)
+      if (!c.absent[i] && !std::isnan(c.rule[body][i])) jobs.push_back({STATIC, p, i, p * per_body + i});
+    jobs.push_back({WALLS, p, 0, p * per_body + ns});
+    if (M.moving[body].kind == LINK && body != 0) jobs.push_back({DECK, p, 0, p * per_body + ns + 1});
+  }
+  int ord = np * per_body;
+  std::vector<Job> self_jobs;
+  for (int a = 0; a < N_LINKS; ++a)
+    for (int b = a + 2; b < N_LINKS; ++b) self_jobs.push_back({SELF, a, b, ord++});
+  for (int t = N_LINKS; t < N_SELF; ++t) {
+    if (!present[t]) continue;
+    for (int ln = 0; ln < N_LINKS; ++ln) {
+      if (t < N_LINKS + 3 && ln == 6) continue;
+      self_jobs.push_back({SELF, ln, t, ord++});
+    }
+  }
+  // the expensive pairs first, so the dynamic schedule ends evenly
+  jobs.insert(jobs.begin(), self_jobs.begin(), self_jobs.end());
+
+  std::vector<std::uint64_t> tfh(ns);
+  for (int i = 0; i < ns; ++i) tfh[i] = mat_hash(c.tf[i]);
+  std::vector<PairOut> outs(jobs.size());
+  std::vector<std::vector<std::uint8_t>> status_parts(threads, std::vector<std::uint8_t>(n, 0));
+
+  parallel_for(static_cast<int>(jobs.size()), threads, [&](int j, int tid) {
+    std::vector<std::uint8_t> &status_at = status_parts[tid];
+    const Job &J = jobs[j];
+    PairOut &O = outs[j];
+    O.ordinal = J.ordinal;
+    if (J.kind == WALLS || J.kind == DECK) {
+      int body = P0[J.p].body;
+      for (int s = 0; s < n; ++s) {
+        const Vec3 &lo = S[s].lo[J.p], &hi = S[s].hi[J.p];
+        if (J.kind == WALLS) {
+          double dw = std::min({lo[0] - c.wx0, c.wx1 - hi[0], lo[1] - c.wy0, c.wy1 - hi[1], c.roof_z - hi[2]});
+          O.add({body, WALLS, 0, -1, pyround(dw, 2), c.arm_walls, dw >= c.arm_walls ? OK : (dw <= 0 ? RED : AMBER),
+                 false}, s, status_at);
+        } else {
+          double dd = lo[2] - c.deck_z;
+          O.add({body, DECK, 0, -1, pyround(dd, 2), c.arm_deck, dd >= c.arm_deck ? OK : (dd <= 0 ? RED : AMBER),
+                 false}, s, status_at);
+        }
+      }
+      return;
+    }
+    if (J.kind == STATIC) {
+      const int body = P0[J.p].body, i = J.i;
+      const Moving &mb = M.moving[body];
+      const Static &sb = M.statics[i];
+      const double rule0 = c.rule[body][i];
+      const std::vector<int> &scoped = c.scoped[body][i];
+      const coal::Transform3s stf = tf_of(c.tf[i]);
+      const bool seat_body = body == 11 || body == 10 || body == 9, in_tool = body == 7 || body == 8;
+      const bool excusable = c.own[i] && c.contact_ok && mb.kind != LINK && (seat_body || (c.contact_ok == 2 && in_tool));
+      const int nf = static_cast<int>(sb.seat.size());
+      Oracle og, ofi;
+      if (use_memo) {
+        og.memo = memo->get({STATIC, body, i, GEOM, tfh[i]});
+        if (mb.fine) ofi.memo = memo->get({STATIC, body, i, FINE, tfh[i]});
+      }
+      for (int s = 0; s < n; ++s) {
+        const Sample &x = S[s];
+        const Vec3 &lo = x.lo[J.p], &hi = x.hi[J.p];
+        double gap = box_gap(lo, hi, c.lo[i], c.hi[i]);
+        if (c.structure[i] && gap > c.near_limit + 25.0) continue;
+        double rule = rule0;
+        if (!scoped.empty() && excused(c, scoped, x.q)) continue;
+        if (gap > rule + 25.0) {
+          O.add({body, STATIC, i, -1, pyround(gap, 2), rule, OK, true}, s, status_at);
+          continue;
+        }
+        const Mat4 &m = x.placed[J.p].m;
+        double u = excusable || !O.have ? INF : O.best + 0.005 + sb.dev + mb.dev;
+        double first = mb.fine ? std::max(u, rule + sb.dev) : u;
+        if (gap >= first) continue;
+        coal::Transform3s tf = tf_of(m);
+        const QKey *qk = x.keyed ? &x.key : nullptr;
+        int b2 = -1;
+        double d = og.query(qk, mb.geom.get(), tf, sb.geom.get(), stf, first, b2, st, entries);
+        if (mb.fine && d - sb.dev < rule) d = ofi.query(qk, mb.fine.get(), tf, sb.geom.get(), stf, u, b2, st, entries);
+        if (d >= u) continue;
+        int face = b2 >= 0 && b2 < nf ? b2 : -1;
+        bool seat = face >= 0 && sb.seat[face];
+        double dc = d - sb.dev - mb.dev;
+        if (d <= 0) {
+          dc = std::min(dc, 0.0);
+          if (!excusable && O.have && O.best <= pyround(dc, 2)) continue;  // already recorded this deep
+          seat = all_contacts_are_seat(mb.fine ? mb.fine.get() : mb.geom.get(), tf, sb, stf, face, excusable);
+        }
+        if (excusable && ((seat && seat_body) || (c.contact_ok == 2 && in_tool))) rule = -INF;
+        int status = dc <= 0 && rule > -1e8 ? RED : (dc < rule ? AMBER : OK);
+        O.add({body, STATIC, i, face, pyround(dc, 2), rule, status, false}, s, status_at);
+      }
+      return;
+    }
+    // SELF: selfcol.SelfCheck._check for one pair (a, b), the path version of self_check() above
+    const int a = J.p, b = J.i;
+    const bool near = a < N_LINKS && b < N_LINKS && b - a == 2;
+    const double base = near ? 0.0 : 5.0, rule = base;  // margin 0 on a path
+    struct Geo {
+      const Mesh *geom, *hull, *coarse;
+      double dev, cdev;
+    };
+    auto geo = [&](int k) -> Geo {
+      if (k < N_LINKS) {
+        const SelfBody &sb = M.links[k];
+        return {sb.geom.get(), sb.hull.get(), sb.coarse.get(), sb.dev, sb.cdev};
+      }
+      const Moving &mb = M.moving[k - N_LINKS + 6];
+      return {mb.geom.get(), mb.geom.get(), nullptr, mb.dev, 0.0};
+    };
+    const Geo A = geo(a), B = geo(b);
+    const bool allowed = std::find(c.allowed.begin(), c.allowed.end(), std::make_pair(a, b)) != c.allowed.end();
+    auto fl = c.floors.find({a, b});
+    Oracle oh, oc, oe;
+    if (use_memo) {
+      oh.memo = memo->get({SELF, a, b, HULL, 0});
+      if (A.coarse || B.coarse) oc.memo = memo->get({SELF, a, b, COARSE, 0});
+      oe.memo = memo->get({SELF, a, b, EXACT, 0});
+    }
+    for (int s = 0; s < n; ++s) {
+      const Sample &x = S[s];
+      auto emit = [&](double d, int status, bool bound) { O.add({a, SELF, b, -1, pyround(d, 2), base, status, bound}, s, status_at); };
+      double gd = box_gap(x.slo[a], x.shi[a], x.slo[b], x.shi[b]);
+      if (gd > rule + A.dev + B.dev + 1.0 || allowed) {
+        emit(gd, OK, true);
+        continue;
+      }
+      double u = O.have ? O.best + 0.005 : INF;
+      bool cut = c.prune;
+      auto stage = [&](double devs) { return cut ? std::max(u + devs, rule + devs + 1e-9) : INF; };
+      const Mat4 &ma = x.sm[a], &mbm = x.sm[b];
+      coal::Transform3s ta = tf_of(ma), tb = tf_of(mbm);
+      const QKey *qk = x.keyed ? &x.key : nullptr;
+      int b2 = -1;
+      double limit = stage(A.dev + B.dev);
+      double hd = oh.query(qk, A.hull, ta, B.hull, tb, limit, b2, st, entries);
+      if (limit < INF && hd >= limit) continue;
+      if (hd > rule + A.dev + B.dev) {
+        emit(hd, OK, true);
+        continue;
+      }
+      if (A.coarse || B.coarse) {
+        double cda = A.coarse ? A.cdev : A.dev, cdb = B.coarse ? B.cdev : B.dev;
+        limit = stage(cda + cdb);
+        double cd = oc.query(qk, A.coarse ? A.coarse : A.geom, ta, B.coarse ? B.coarse : B.geom, tb, limit, b2, st,
+                             entries);
+        if (limit < INF && cd >= limit) continue;
+        if (cd - cda - cdb > rule) {
+          emit(cd - cda - cdb, OK, true);
+          continue;
+        }
+      }
+      double exact = u + A.dev + B.dev;
+      if (gd >= exact) continue;
+      double d = oe.query(qk, A.geom, ta, B.geom, tb, exact, b2, st, entries);
+      if (d >= exact) continue;
+      double dc = d <= 0 ? std::min(d, 0.0) : d - A.dev - B.dev;
+      int status = dc <= 0 ? RED : (dc < rule ? AMBER : OK);
+      if (near && dc > 0) status = OK;
+      if (fl != c.floors.end() && status == AMBER && dc >= fl->second) status = OK;
+      emit(dc, status, false);
+    }
+  });
+
+  // merge: per-sample verdicts (pairs and the joint margin), then the rows in Python's insertion order
+  PathOut out;
+  int worst = -1;
+  for (int s = 0; s < n; ++s) {
+    int stt = S[s].jm < c.joint_margin ? AMBER : OK;
+    for (auto &part : status_parts) stt = std::max(stt, static_cast<int>(part[s]));
+    out.jm = std::min(out.jm, S[s].jm);
+    if (stt > worst) worst = stt, out.worst_jm = S[s].jm;
+  }
+  std::vector<const PairOut *> rows;
+  for (const PairOut &o : outs)
+    if (o.have) rows.push_back(&o);
+  std::sort(rows.begin(), rows.end(), [](const PairOut *x, const PairOut *y) {
+    if (x->first_s != y->first_s) return x->first_s < y->first_s;
+    if (x->first_slack != y->first_slack) return x->first_slack < y->first_slack;
+    return x->ordinal < y->ordinal;
+  });
+  for (const PairOut *o : rows) out.pairs.push_back(o->row);
+  return out;
+}
+
 // ---------------------------------------------------------------- planner (pose_ok, edge check, RRT-Connect)
 static bool closer_than(const Mesh *a, const coal::Transform3s &ta, const Mesh *b, const coal::Transform3s &tb,
                         double limit, bool prune) {
@@ -750,12 +1187,62 @@ PYBIND11_MODULE(_core, mod) {
     for (const Pair &p : ps) out.append(py::make_tuple(p.a, p.kind, p.b, p.face, p.dist, p.rule, p.status, p.bound));
     return out;
   };
+  py::class_<Memo, std::shared_ptr<Memo>>(mod, "Memo")
+      .def(py::init([](size_t cap, bool enabled) {
+        auto m = std::make_shared<Memo>();
+        m->cap = cap, m->enabled = enabled;
+        return m;
+      }), py::arg("cap") = 3000000, py::arg("enabled") = true)
+      .def("clear", [](Memo &m) {
+        std::lock_guard<std::mutex> g(m.call);
+        m.clear();
+      })
+      .def_property_readonly("entries", [](const Memo &m) { return m.entries.load(); })
+      .def("stats", [](const Memo &m) {
+        py::dict d;
+        d["coal"] = m.stats.coal.load(), d["memo_exact"] = m.stats.memo_exact.load();
+        d["memo_bound"] = m.stats.memo_bound.load();
+        d["entries"] = m.entries.load();
+        return d;
+      });
+
   mod.def("sample_path", &sample_path);
   mod.def("check_pose", [rows](const Model &M, const Ctx &c, const Q &q) {
-    Pose p = check_pose(M, c, q);
+    Pose p;
+    {
+      py::gil_scoped_release release;
+      p = check_pose(M, c, q);
+    }
     return py::make_tuple(rows(p.pairs), p.jm);
   });
-  mod.def("check_path", [rows](const Model &M, const Ctx &c, const std::vector<Q> &path, double step, int threads) {
+  // prune=False: the straight port, pose by pose. prune=True: pair by pair (check_path_pairs) on `threads` threads,
+  // with the memo (None: none).
+  mod.def("check_path", [rows](const Model &M, const Ctx &c, const std::vector<Q> &path, double step, int threads,
+                               std::shared_ptr<Memo> memo) {
+    std::vector<Pair> pairs;
+    double jm, worst_jm;
+    size_t n;
+    {
+      py::gil_scoped_release release;
+      std::unique_lock<std::mutex> one;
+      if (memo) one = std::unique_lock<std::mutex>(memo->call);
+      std::vector<Q> s = sample_path(M, path, c.tool, step);
+      n = s.size();
+      if (c.prune) {
+        PathOut o = check_path_pairs(M, c, s, threads, memo.get());
+        pairs = std::move(o.pairs), jm = o.jm, worst_jm = o.worst_jm;
+        if (memo) memo->trim();
+      } else {
+        PathAgg a = check_path(M, c, s, threads, false);
+        pairs = std::move(a.pairs), jm = a.jm, worst_jm = a.worst_jm;
+      }
+    }
+    return py::make_tuple(rows(pairs), jm, worst_jm, n);
+  }, py::arg("model"), py::arg("ctx"), py::arg("path"), py::arg("step"), py::arg("threads"),
+     py::arg("memo").none(true) = nullptr);
+  // the pose-by-pose path check with early exit (PR #82 as first measured), for the benchmark and the tests
+  mod.def("check_path_by_pose", [rows](const Model &M, const Ctx &c, const std::vector<Q> &path, double step,
+                                       int threads) {
     PathAgg a;
     size_t n;
     {
@@ -772,8 +1259,8 @@ PYBIND11_MODULE(_core, mod) {
     coal::DistanceResult res;
     return mesh_distance(a.get(), tf_of(ta), b.get(), tf_of(tb), res);
   });
-  mod.def("pose_ok", &pose_ok);
-  mod.def("edge_ok", &edge_ok);
+  mod.def("pose_ok", &pose_ok, py::call_guard<py::gil_scoped_release>());
+  mod.def("edge_ok", &edge_ok, py::call_guard<py::gil_scoped_release>());
   mod.def("rrt_connect", [](const Model &M, const Ctx &c, const Q &a, const Q &b,
                             const std::array<std::uint32_t, 624> &state, int index, int iters, double step) {
     py::gil_scoped_release release;

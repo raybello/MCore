@@ -142,6 +142,7 @@ class Cell:
     alarm_listeners: list = field(default_factory=list)
     transit_store_dirty: bool = False
     events: list = field(default_factory=list)  # (t, kind, data) for the stream and the record
+    planner: object = None  # planproc.PlanProcess: dry runs and step planning in their own process (MCORE-248)
 
     # ------------------------------------------------------------------ construction
     @classmethod

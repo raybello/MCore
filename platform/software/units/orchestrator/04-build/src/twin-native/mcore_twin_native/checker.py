@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ctypes
 import math
+import os
 import random
 import sys
 import sysconfig
@@ -35,6 +36,56 @@ from mcore_orc.twin.validator import CheckResult, PairResult, Twin, _owns
 from . import _core
 
 TOOL_INDEX = {"fork": 0, None: 1, "none": 1}
+RANK = {"ok": 0, "amber": 1, "red": 2}
+
+
+def _key(p) -> tuple:
+    return p.a, p.b, p.b_part if p.b == "SELF" else ""
+
+
+def differences(ref: CheckResult, got: CheckResult, tol_mm: float = 0.021) -> list[str]:
+    """What differs between the Python result `ref` and the native result `got`; empty = they agree.
+
+    Compared: verdict, status and messages; per pair the status, the rule and any positive distance (tol_mm, the
+    0.01 mm rounding of both); the violation keys. Penetration depth (distance <= 0) and the triangle named in a
+    penetration are not compared: neither engine defines them. Any difference refuses the call in shadow mode."""
+    out = []
+    if (got.ok, got.status) != (ref.ok, ref.status):
+        out.append(f"verdict python {ref.status} native {got.status}")
+    if got.messages != ref.messages:
+        out.append(f"messages python {ref.messages} native {got.messages}")
+    a, b = {_key(p): p for p in ref.min_by_pair}, {_key(p): p for p in got.min_by_pair}
+    for k in sorted(a.keys() ^ b.keys()):
+        out.append(f"pair {k} only in {'python' if k in a else 'native'}")
+    for k in sorted(a.keys() & b.keys()):
+        x, y = a[k], b[k]
+        if (x.status, x.rule_mm) != (y.status, y.rule_mm):
+            out.append(f"pair {k}: python {x.status} rule {x.rule_mm}, native {y.status} rule {y.rule_mm}")
+        elif x.distance_mm > 0 and abs(x.distance_mm - y.distance_mm) > tol_mm:
+            out.append(f"pair {k}: python {x.distance_mm} mm, native {y.distance_mm} mm")
+    va, vb = sorted(map(_key, ref.violations)), sorted(map(_key, got.violations))
+    if va != vb:
+        out.append(f"violations python {va} native {vb}")
+    return out
+
+
+def never_less(ref: CheckResult, got: CheckResult) -> bool:
+    """The safety direction: native's verdict is no better than Python's and it reports every Python violation."""
+    return RANK[got.status] >= RANK[ref.status] and got.ok <= ref.ok and \
+        set(map(_key, ref.violations)) <= set(map(_key, got.violations))
+
+
+def default_threads() -> int:
+    """Threads for one path: the cores this process may use (affinity on Linux, so `taskset` is honoured), at most
+    MAX_THREADS; the planner child and the control loop keep the rest."""
+    try:
+        n = len(os.sched_getaffinity(0))
+    except AttributeError:  # macOS: no affinity API
+        n = os.cpu_count() or 1
+    return max(1, min(n - 1, MAX_THREADS))
+
+
+MAX_THREADS = 4
 SELF_NAMES = selfcol.LINKS + list(selfcol.TOOL_BODIES)
 STATUS = ("ok", "amber", "red")
 
@@ -57,13 +108,30 @@ def point_model(points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 class NativeTwin:
-    def __init__(self, twin: Twin, threads: int = 1, prune: bool = True):
+    """`prune=False`: the straight port (every query to the end, pose by pose). Default: pair by pair over the path
+    with early exit and the query memo (`memo`), on `threads` threads (None: sized to
+    the cores, `default_threads()`). `by_pose=True`: the pose-by-pose early-exit version first measured in PR #82.
+    Every variant gives the same results (tests/test_parity.py, bench/compare.py)."""
+
+    def __init__(self, twin: Twin, threads: int | None = 1, prune: bool = True, memo: bool = True,
+                 by_pose: bool = False, memo_cap: int = 3_000_000):
         self.twin = twin
         self.prune = prune  # False: every distance query runs to the end, as in Python (same results, slower)
-        self.threads = threads
+        self.threads = threads or default_threads()
+        self.by_pose = by_pose
+        self.memo = _core.Memo(memo_cap, True) if memo else None
+        self._ctx: dict = {}
         self.bodies = twin.links + [twin.tools[n] for n in ("fork", "none", "docking")] + \
             [twin.neck, twin.tines, twin.wafer]
         self.model = self._build_model()
+
+    def clear_cache(self) -> None:
+        if self.memo is not None:
+            self.memo.clear()
+        self._ctx.clear()
+
+    def stats(self) -> dict:
+        return self.memo.stats() if self.memo is not None else {}
 
     # ------------------------------------------------------------------ one-off geometry
     def _build_model(self):
@@ -105,6 +173,20 @@ class NativeTwin:
 
     # ------------------------------------------------------------------ per-call scene
     def context(self, tool, wafer: bool, own_station=None, contact_ok=False, handoff: str | None = None):
+        """The per-call constants, built once per scene: the same key as the Python pose memo (tool, wafer, own,
+        contact, absent tools, articulation values, allowances off), plus the hand-off station."""
+        t = self.twin
+        own = tuple(own_station) if isinstance(own_station, (list, tuple)) else own_station
+        key = (tool, bool(wafer), own, contact_ok, handoff, frozenset(t.absent),
+               tuple(sorted(t.articulation_values.items())), bool(getattr(t, "_scoped_off", False)), self.prune)
+        c = self._ctx.get(key)
+        if c is None:
+            if len(self._ctx) > 2000:
+                self._ctx.clear()
+            c = self._ctx[key] = self._context(tool, wafer, own_station, contact_ok, handoff)
+        return c
+
+    def _context(self, tool, wafer: bool, own_station=None, contact_ok=False, handoff: str | None = None):
         t = self.twin
         r, st = t.rules, (t.cfg.get("structure") or {})
         srules = st.get("rules", {})
@@ -124,7 +206,7 @@ class NativeTwin:
         c.lo, c.hi = [s.lo for s in t.static], [s.hi for s in t.static]
 
         contacts = []
-        for e in t.scoped_contacts:
+        for e in ([] if getattr(t, "_scoped_off", False) else t.scoped_contacts):
             legs = [(list(a), list(b)) for a, b in e["legs"]] if e.get("leg") else []
             contacts.append(_core.Contact(legs, np.asarray(e["anchors"], float).reshape(-1, 6).tolist(),
                                           float(e.get("near_deg", 0.0)), e.get("anchor") == "leg",
@@ -153,7 +235,8 @@ class NativeTwin:
                                                          for mc in st.get("mount_contact", []))
                     rule = math.nan if mounted else float(srules[s.station])
                     ids = [i for i, e in enumerate(t.scoped_contacts)
-                           if body.name in e["bodies"] and part in e["parts"]]
+                           if body.name in e["bodies"] and part in e["parts"]] if contacts or not t.scoped_contacts \
+                        else []  # allowances off (Twin._scoped_off): nothing is excused
                 row.append(float(rule))
                 sc.append(ids)
             rules.append(row)
@@ -213,8 +296,11 @@ class NativeTwin:
         handoff = own_station if contact_ok and isinstance(own_station, str) else None
         c = self.context(tool, wafer, own_station, contact_ok, handoff)
         path = ([q_start] if q_start else []) + list(path_deg)
-        rows, jm, worst_jm, n = _core.check_path(self.model, c, [list(map(float, q)) for q in path], step_mm,
-                                                 self.threads)
+        qs = [list(map(float, q)) for q in path]
+        if self.by_pose and self.prune:
+            rows, jm, worst_jm, n = _core.check_path_by_pose(self.model, c, qs, step_mm, self.threads)
+        else:
+            rows, jm, worst_jm, n = _core.check_path(self.model, c, qs, step_mm, self.threads, self.memo)
         pairs = [self._pair(x) for x in rows]
         violations, status = self._result(pairs, jm)
         out = CheckResult(status == "ok", status, sorted(pairs, key=lambda p: p.distance_mm), violations, jm)

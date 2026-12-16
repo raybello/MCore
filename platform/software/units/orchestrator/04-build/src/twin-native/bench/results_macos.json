@@ -1,0 +1,390 @@
+{
+ "machine": {
+  "cpu": "Apple M1 Pro",
+  "system": "Darwin",
+  "arch": "arm64",
+  "python": "3.12.16"
+ },
+ "check_path": [
+  {
+   "variant": "C++ + Coal, straight port",
+   "native_s": 157.88,
+   "python_s": 222.93,
+   "ratio": 1.41,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {
+    "coal": 0,
+    "memo_exact": 0,
+    "memo_bound": 0,
+    "motion_bound": 0,
+    "entries": 0
+   }
+  },
+  {
+   "variant": "pose by pose, early exit (PR #82)",
+   "native_s": 51.54,
+   "python_s": 222.93,
+   "ratio": 4.33,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {
+    "coal": 0,
+    "memo_exact": 0,
+    "memo_bound": 0,
+    "motion_bound": 0,
+    "entries": 0
+   }
+  },
+  {
+   "variant": "pair by pair, early exit",
+   "native_s": 42.2,
+   "python_s": 222.93,
+   "ratio": 5.28,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {}
+  },
+  {
+   "variant": "pair by pair + query memo",
+   "native_s": 22.22,
+   "python_s": 222.93,
+   "ratio": 10.03,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {
+    "coal": 263790,
+    "memo_exact": 137436,
+    "memo_bound": 184185,
+    "motion_bound": 0,
+    "entries": 254703
+   }
+  },
+  {
+   "variant": "pair by pair + memo, 2 threads",
+   "native_s": 12.87,
+   "python_s": 222.93,
+   "ratio": 17.32,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {
+    "coal": 263790,
+    "memo_exact": 137436,
+    "memo_bound": 184185,
+    "entries": 254703
+   }
+  },
+  {
+   "variant": "pair by pair + memo, 3 threads",
+   "native_s": 10.73,
+   "python_s": 222.93,
+   "ratio": 20.79,
+   "calls": 531,
+   "mismatched": 0,
+   "unsafe": 0,
+   "stats": {
+    "coal": 263790,
+    "memo_exact": 137436,
+    "memo_bound": 184185,
+    "entries": 254703
+   }
+  }
+ ],
+ "near_contacts": {
+  "twins": {
+   "strict": {
+    "paths": 2193,
+    "samples": 25660,
+    "verdicts": {
+     "ok": 1167,
+     "amber": 582,
+     "red": 444
+    },
+    "mismatched": {
+     "1 thread": 17,
+     "4 threads": 17
+    },
+    "unsafe": {
+     "1 thread": 0,
+     "4 threads": 0
+    },
+    "examples": [
+     {
+      "variant": "1 thread",
+      "path": [
+       [
+        107.499,
+        -121.645,
+        -25.099,
+        -64.544,
+        -19.355,
+        -11.701
+       ],
+       [
+        107.149,
+        -122.099,
+        -26.435,
+        -64.023,
+        -19.685,
+        -12.624
+       ],
+       [
+        105.894,
+        -121.526,
+        -25.527,
+        -64.071,
+        -18.87,
+        -12.33
+       ]
+      ],
+      "tool": "fork",
+      "own": "WIO",
+      "contact": "seat",
+      "diff": [
+       "verdict python amber native red",
+       "pair ('wafer', 'WIO-CAS', ''): python ok rule -inf, native red rule 3.0",
+       "violations python [('fork-tines', 'walls', '')] native [('fork-tines', 'walls', ''), ('wafer', 'WIO-CAS', '')]"
+      ]
+     },
+     {
+      "variant": "4 threads",
+      "path": [
+       [
+        107.499,
+        -121.645,
+        -25.099,
+        -64.544,
+        -19.355,
+        -11.701
+       ],
+       [
+        107.149,
+        -122.099,
+        -26.435,
+        -64.023,
+        -19.685,
+        -12.624
+       ],
+       [
+        105.894,
+        -121.526,
+        -25.527,
+        -64.071,
+        -18.87,
+        -12.33
+       ]
+      ],
+      "tool": "fork",
+      "own": "WIO",
+      "contact": "seat",
+      "diff": [
+       "verdict python amber native red",
+       "pair ('wafer', 'WIO-CAS', ''): python ok rule -inf, native red rule 3.0",
+       "violations python [('fork-tines', 'walls', '')] native [('fork-tines', 'walls', ''), ('wafer', 'WIO-CAS', '')]"
+      ]
+     }
+    ],
+    "seconds": 293.5
+   },
+   "sim": {
+    "paths": 2193,
+    "samples": 25541,
+    "verdicts": {
+     "ok": 1318,
+     "amber": 543,
+     "red": 332
+    },
+    "mismatched": {
+     "1 thread": 15,
+     "4 threads": 15
+    },
+    "unsafe": {
+     "1 thread": 0,
+     "4 threads": 0
+    },
+    "examples": [
+     {
+      "variant": "1 thread",
+      "path": [
+       [
+        100.675,
+        -121.87,
+        -37.501,
+        -25.814,
+        -54.121,
+        -52.958
+       ],
+       [
+        100.262,
+        -122.018,
+        -36.119,
+        -24.984,
+        -52.794,
+        -53.59
+       ],
+       [
+        99.446,
+        -120.784,
+        -36.686,
+        -26.935,
+        -54.417,
+        -53.266
+       ]
+      ],
+      "tool": "fork",
+      "own": "WIO",
+      "contact": "seat",
+      "diff": [
+       "verdict python ok native red",
+       "pair ('wafer', 'WIO-PAL', ''): python ok rule -inf, native red rule 3.0",
+       "violations python [] native [('wafer', 'WIO-PAL', '')]"
+      ]
+     },
+     {
+      "variant": "4 threads",
+      "path": [
+       [
+        100.675,
+        -121.87,
+        -37.501,
+        -25.814,
+        -54.121,
+        -52.958
+       ],
+       [
+        100.262,
+        -122.018,
+        -36.119,
+        -24.984,
+        -52.794,
+        -53.59
+       ],
+       [
+        99.446,
+        -120.784,
+        -36.686,
+        -26.935,
+        -54.417,
+        -53.266
+       ]
+      ],
+      "tool": "fork",
+      "own": "WIO",
+      "contact": "seat",
+      "diff": [
+       "verdict python ok native red",
+       "pair ('wafer', 'WIO-PAL', ''): python ok rule -inf, native red rule 3.0",
+       "violations python [] native [('wafer', 'WIO-PAL', '')]"
+      ]
+     }
+    ],
+    "seconds": 276.8
+   }
+  }
+ },
+ "shadow_runs": [
+  {
+   "recipe": "e2e-smoke",
+   "checker": "shadow",
+   "state": "Complete",
+   "steps": "15/15",
+   "plan_status": "ok",
+   "check_path_compared": 136,
+   "rrt_compared": 0,
+   "disagreements": [],
+   "wall_s": 113.4
+  },
+  {
+   "recipe": "tv1",
+   "checker": "shadow",
+   "state": "Complete",
+   "steps": "39/39",
+   "plan_status": "ok",
+   "check_path_compared": 531,
+   "rrt_compared": 0,
+   "disagreements": [],
+   "wall_s": 253.0
+  }
+ ],
+ "load_test": [
+  {
+   "mode": "process",
+   "planner": "process",
+   "dry_run_s": 184.0,
+   "plan_status": "ok",
+   "cores": 10,
+   "burners": 0,
+   "loop": {
+    "poll": {
+     "n": 923,
+     "p50_s": 0.2027,
+     "p99_s": 0.2032,
+     "max_s": 0.2072
+    },
+    "ping": {
+     "n": 372,
+     "p50_s": 0.5022,
+     "p99_s": 0.5023,
+     "max_s": 0.5023
+    }
+   },
+   "loop_before": {
+    "poll": {
+     "n": 15,
+     "p50_s": 0.2027,
+     "p99_s": 0.207,
+     "max_s": 0.207
+    },
+    "ping": {
+     "n": 6,
+     "p50_s": 0.5022,
+     "p99_s": 0.5022,
+     "max_s": 0.5022
+    }
+   },
+   "alarms": []
+  },
+  {
+   "mode": "thread",
+   "planner": "thread",
+   "dry_run_s": 182.6,
+   "plan_status": "ok",
+   "cores": 10,
+   "burners": 0,
+   "loop": {
+    "poll": {
+     "n": 658,
+     "p50_s": 0.2523,
+     "p99_s": 0.5523,
+     "max_s": 0.7598
+    },
+    "ping": {
+     "n": 353,
+     "p50_s": 0.5122,
+     "p99_s": 0.8281,
+     "max_s": 1.041
+    }
+   },
+   "loop_before": {
+    "poll": {
+     "n": 15,
+     "p50_s": 0.2027,
+     "p99_s": 0.2042,
+     "max_s": 0.2042
+    },
+    "ping": {
+     "n": 6,
+     "p50_s": 0.5022,
+     "p99_s": 0.5022,
+     "max_s": 0.5022
+    }
+   },
+   "alarms": []
+  }
+ ]
+}

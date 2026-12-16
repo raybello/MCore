@@ -3,3 +3,4 @@
 | Date | Who | What | Deviation from design | Evidence |
 |---|---|---|---|---|
 | 2026-12-16 | agent | Built `src/twin-native/` (C++ / Coal port of the twin checker and planner), opt-in, engine unchanged | Skeleton design keeps the checker in Python; native copy added beside it | `twin-native-benchmark.md`, `src/twin-native/tests/` (30 passed) |
+| 2026-12-16 | agent | PR #82 review on macOS (M1 Pro): built, 0 of 531 calls differ, 0 unsafe; native path check rewritten pair by pair with a query memo and threads (10.0x on 1 thread, 20.8x on 3); `MCORE_ORC_TWIN_CHECKER` flag (python default, shadow, native); MCORE-248 dry run and step planning in a separate process, FW-IO heartbeat, load test | Planning moves out of the API process (design §8.8 had a worker thread) | `twin-native-benchmark.md`, `src/twin-native/bench/results_macos.json`, `02-design/orc/tests/test_planproc.py`, `test_loop_load.py` |
