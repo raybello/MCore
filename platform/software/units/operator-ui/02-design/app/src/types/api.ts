@@ -29,6 +29,17 @@ export interface CellStatus {
   run: { id: string; index: number; steps: number; state: string; error: unknown } | null;
   alarms: string[];
   twin_warnings: string[];
+  /** named simulation exclusions in force (SW-ORC twin/exclusions.py) */
+  twin_exclusions?: TwinExclusion[];
+}
+
+export interface TwinExclusion {
+  name: string;
+  finding: string;
+  reason: string;
+  removed_when: string;
+  simulation_only: boolean;
+  real_cell: string;
 }
 
 export interface ControlState {

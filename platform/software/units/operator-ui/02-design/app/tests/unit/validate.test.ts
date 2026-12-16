@@ -8,36 +8,8 @@ import type { ActionInfo } from "@/types/api";
 const SCHEMAS = resolve(__dirname, "../../../../../orchestrator/02-design/orc/mcore_orc/schemas");
 const load = (n: string) => JSON.parse(readFileSync(resolve(SCHEMAS, `${n}.schema.json`), "utf8")) as Record<string, unknown>;
 
-const ACTIONS: ActionInfo[] = [
-  {
-    name: "transfer",
-    summary: "",
-    category: "arm",
-    modes: ["Production", "Manual", "Maintenance"],
-    schema: {
-      type: "object",
-      properties: {
-        from: { type: "string", enum: ["WIO-CAS", "WIO-PAL", "CTS-SPN"] },
-        to: { type: "string", enum: ["WIO-CAS", "WIO-PAL", "CTS-SPN"] },
-        slot: { type: "integer", minimum: 1, maximum: 5 },
-      },
-      required: ["from", "to"],
-      additionalProperties: false,
-    },
-  },
-  {
-    name: "move_joints",
-    summary: "",
-    category: "arm",
-    modes: ["Manual", "Maintenance"],
-    schema: {
-      type: "object",
-      properties: { q_deg: { type: "array", items: { type: "number", minimum: -180, maximum: 180 }, minItems: 6, maxItems: 6 } },
-      required: ["q_deg"],
-      additionalProperties: false,
-    },
-  },
-];
+// the real SW-ORC action catalogue the validators were precompiled from (scripts/gen-validators.ts)
+const ACTIONS = JSON.parse(readFileSync(resolve(__dirname, "../../src/generated/actions.json"), "utf8")) as ActionInfo[];
 
 function validator(): SchemaValidator {
   const v = new SchemaValidator();
@@ -89,9 +61,27 @@ describe("SchemaValidator", () => {
     expect(new SchemaValidator().validateDocument("sequence", {})[0]?.reason).toContain("not loaded");
   });
   it("lists the catalogue", () => {
-    expect(v.actionNames()).toEqual(["move_joints", "transfer"]);
+    expect(v.actionNames()).toContain("move_joints");
+    expect(v.actionNames()).toHaveLength(ACTIONS.length);
     expect(v.action("transfer")?.category).toBe("arm");
     expect(v.hasDocument("graph")).toBe(true);
+  });
+  it("a schema that differs from the precompiled one is drift: SW-ORC validates it, the app reports it", () => {
+    const d = validator();
+    d.addDocumentSchema("sequence", { ...load("sequence"), title: "changed on the cell" });
+    const changed = ACTIONS.map((a) => (a.name === "transfer" ? { ...a, schema: { ...a.schema, required: ["from"] } } : a));
+    d.setActions(changed);
+    expect(d.drift()).toEqual(["action:transfer", "doc:sequence"]);
+    expect(d.validateDocument("sequence", { nonsense: true })).toEqual([]);
+    expect(d.validateArgs("transfer", { from: "NOWHERE" })).toEqual([]);
+    expect(d.validateArgs("move_joints", { q_deg: [0] })[0]?.path).toBe("$.args.q_deg"); // unchanged ones still checked
+    d.setActions(ACTIONS);
+    d.addDocumentSchema("sequence", load("sequence"));
+    expect(d.drift()).toEqual([]);
+  });
+  it("no runtime code generation in the app (PM review Q3)", () => {
+    const src = readFileSync(resolve(__dirname, "../../src/lib/validate.ts"), "utf8");
+    expect(src).not.toMatch(/from "ajv\/dist\/2020"|new Ajv|\.compile\(/);
   });
   it("can load the same schema twice (reconnect)", () => {
     v.addDocumentSchema("sequence", load("sequence"));

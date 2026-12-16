@@ -74,7 +74,7 @@ hardware blocks HB1–HB8 are never overridable from software (ADR-0014, ADR-001
 | C4 | R03 "served as a web app from the cell PC": SW-ORC serves no static files | R03; SW-ORC design §10.1 | added in this PR: `mcore-orc serve --ui-dir <dist>` mounts the web build at `/` after the API routes |
 | C5 | R21 breakpoints: SW-ORC has no server-side breakpoint; the app sends Hold when the step before the breakpoint starts. At simulation speeds > 1 a short step can finish before Hold arrives (events are pumped every 0.2 s) | R21; SW-ORC design §2.4 | rev 1 client-side as designed (documented limitation, the overshoot is shown); intake to SW-ORC for `POST /runs/{id}/breakpoints {step_ids}` checked by the engine before each step |
 | C6 | R09 "tool path": no tool paths are available through the API yet (SW-CAM job files are not exposed) | R09; SW-ORC design §10 | the panel shows step information (action, arguments, checks, motions, estimated time, the twin result); tool paths join when SW-ORC exposes the SW-CAM jobs (intake) |
-| C7 | R11 "validated in the app (ajv)" needs runtime code generation (`new Function`), which a strict CSP (R24) forbids | R11, R24 | rev 1 allows `'unsafe-eval'` for the renderer only, no remote scripts; 04-build precompiles the schema validators at build time (ajv standalone) from the SW-ORC schemas and drops `'unsafe-eval'` |
+| C7 | R11 "validated in the app (ajv)" needs runtime code generation (`new Function`), which a strict CSP (R24) forbids | R11, R24 | **Decided (PM review round 1, Q3):** no `'unsafe-eval'`; the validators are precompiled at build time with ajv standalone code from the SW-ORC schemas and action catalogue |
 | C8 | R04 Windows / macOS / Linux: distributable installers need code signing (Apple Developer Program $99/yr, a Windows code-signing certificate) | R04 | rev 1 ships unsigned development builds and the web build; signing is an owner cost decision before M5 (open question) |
 | C9 | R14 lists "take-over" in e2e; a second controlling client is needed in the same test | R14 | the e2e test opens a second session through the API (a second operator) and drives the take-over prompt in the app |
 
@@ -87,6 +87,6 @@ hardware blocks HB1–HB8 are never overridable from software (ADR-0014, ADR-001
 | Q3 | Camera stream (C2) and SW-CAM tool paths (C6)? | MJPEG endpoint and job exposure in SW-ORC 04-build, intake [MCORE-234](https://plane.raybello.com/voltpak/browse/MCORE-234/); 2 Hz poll and step information until then |
 | Q4 | Server-side breakpoints (C5)? | yes, SW-ORC intake [MCORE-233](https://plane.raybello.com/voltpak/browse/MCORE-233/) |
 | Q5 | The additive SW-ORC display endpoints (C3, C4) in this PR? | accept; SW-ORC owner reviews the diff in `orchestrator/02-design/orc/` (tests green) |
-| Q6 | `'unsafe-eval'` for ajv in rev 1 (C7)? | accept for rev 1; precompiled validators in 04-build |
+| Q6 | `'unsafe-eval'` for ajv in rev 1 (C7)? | **Decided (PM Q3): not accepted**; validators precompiled now (design §8) |
 
 Intakes filed: [MCORE-232](https://plane.raybello.com/voltpak/browse/MCORE-232/), [MCORE-233](https://plane.raybello.com/voltpak/browse/MCORE-233/), [MCORE-234](https://plane.raybello.com/voltpak/browse/MCORE-234/) (SW-ORC, 2026-12-15).

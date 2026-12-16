@@ -27,6 +27,7 @@ from .packml import Command, Mode, State, TransitionError
 from .recipes_lib import RECIPES, SCHEMAS, list_recipes, load_recipe, parse_recipe, schedule
 from .record import Recorder
 from .sequences import check_upload, compile_any
+from .twin import exclusions as twin_exclusions
 from .twin import export as twin_export
 
 API = "/api/v1"
@@ -202,7 +203,8 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                 "safety": safety, "simulated": c.clock.simulated, "t": c.clock.now(),
                 "run": None if cur is None else {"id": cur.run_id, "index": cur.index, "steps": len(cur.steps),
                                                  "state": cur.state, "error": cur.error},
-                "alarms": [a.code for a in c.alarms if a.active], "twin_warnings": c.twin.geo.warnings}
+                "alarms": [a.code for a in c.alarms if a.active], "twin_warnings": c.twin.geo.warnings,
+                "twin_exclusions": twin_exclusions.describe(c.twin)}
 
     @app.get(f"{API}/stations")
     async def stations(s: Session = Depends(session)):
@@ -299,18 +301,32 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             raise HTTPException(422, {"errors": [{"path": f"line {e.lineno}", "reason": e.msg}]}) from e
 
     # ------------------------------------------------------------------ plan / dry run (SW-ORC-R29)
+    twin_busy = asyncio.Lock()   # one twin user at a time (dry run in a thread vs runs / manual actions)
+
     @app.post(f"{API}/plan")
     async def plan(b: PlanBody, s: Session = Depends(session)):
-        c = state["cell"]
-        try:
-            if b.recipe:
-                r = _load(b.recipe, None)
-                m = _shadow_with(c, b.cassette_slots)
-                steps = schedule(r, b.cassette_slots, c, b.wafer_d_mm)
-                return dry_run(c, steps, lot_d_mm=b.wafer_d_mm, model=m)
-            return dry_run(c, b.steps or [], lot_d_mm=b.wafer_d_mm)
-        except SequenceError as e:
-            raise sequence_error(e) from e
+        """The dry run runs in a worker thread so status, the stream and the other clients stay served while it
+        checks every hand-off and transit (minutes for a full recipe). The twin has one user at a time: no dry run
+        while a run executes, and no run or manual action while a dry run is in progress (409)."""
+        c, eng = state["cell"], state["eng"]
+        if eng.task is not None and not eng.task.done():
+            raise HTTPException(409, "a run is executing; dry run after it ends")
+        if twin_busy.locked():
+            raise HTTPException(409, "a dry run is already in progress")
+
+        def work():
+            try:
+                if b.recipe:
+                    r = _load(b.recipe, None)
+                    m = _shadow_with(c, b.cassette_slots)
+                    steps = schedule(r, b.cassette_slots, c, b.wafer_d_mm)
+                    return dry_run(c, steps, lot_d_mm=b.wafer_d_mm, model=m)
+                return dry_run(c, b.steps or [], lot_d_mm=b.wafer_d_mm)
+            except SequenceError as e:
+                raise sequence_error(e) from e
+
+        async with twin_busy:
+            return await asyncio.to_thread(work)
 
     def _shadow_with(c, slots):
         from .actions import shadow
@@ -323,6 +339,8 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
     @app.post(f"{API}/runs")
     async def start_run(b: RunBody, s: Session = Depends(controller)):
         c, eng = state["cell"], state["eng"]
+        if twin_busy.locked():
+            raise HTTPException(409, "a dry run is in progress")
         try:
             if b.recipe:
                 if c.packml.mode is not Mode.PRODUCTION:
@@ -427,6 +445,8 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
     @app.post(f"{API}/manual/action")
     async def manual_action(b: ActionBody, s: Session = Depends(controller)):
         c, eng = state["cell"], state["eng"]
+        if twin_busy.locked():
+            raise HTTPException(409, "a dry run is in progress")
         if c.packml.mode is Mode.PRODUCTION:
             raise HTTPException(409, "manual actions need Manual or Maintenance mode")
         try:

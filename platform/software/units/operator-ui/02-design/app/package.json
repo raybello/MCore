@@ -8,16 +8,17 @@
   "scripts": {
     "dev": "next dev",
     "gen:types": "node scripts/gen-types.ts",
-    "build:web": "next build && node scripts/csp.ts",
+    "build:web": "pnpm gen:validators && next build && node scripts/csp.ts",
     "build:electron": "node scripts/build-electron.ts",
     "build": "pnpm build:web && pnpm build:electron",
     "electron": "electron .",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "typecheck": "pnpm gen:validators && tsc --noEmit",
+    "lint": "pnpm gen:validators && eslint .",
+    "test": "pnpm gen:validators && vitest run",
+    "test:coverage": "pnpm gen:validators && vitest run --coverage",
     "e2e": "playwright test",
-    "electron:install": "node node_modules/electron/install.js"
+    "electron:install": "node node_modules/electron/install.js",
+    "gen:validators": "node scripts/gen-validators.ts"
   },
   "dependencies": {
     "@xyflow/react": "^13.1.0",

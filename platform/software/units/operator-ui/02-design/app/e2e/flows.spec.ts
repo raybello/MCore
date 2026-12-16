@@ -22,6 +22,14 @@ test("login, live stream, 3D twin loaded, take control", async ({ app }) => {
   expect(s.amber).toEqual([]);
   await takeControl(app);
   await expect(app.getByTestId("packml-mode")).toContainText("Production");
+  // the status bar lists the named simulation exclusions with reason and removal (PM review fix 2)
+  await expect(app.getByTestId("status-exclusions")).toHaveText("Twin: 7 named simulation exclusions");
+  await app.getByTestId("status-exclusions").click();
+  for (const n of ["cts-lid-arm-int-neck", "arm-self-fold-arm-int-r06", "cts-handoff-link4-base",
+    "park-rest-p04-arm-int-r06", "cts-handoff-riser-arm-int", "wet-handoff-link3-p04", "park-departure-arm-int"])
+    await expect(app.getByTestId(`exclusion-${n}`)).toContainText("refused");
+  await app.getByTestId("exclusions-close").click();
+  await expect(app.getByTestId("exclusions-dialog")).toBeHidden();
   // collapsible side panels: the 3D view takes the freed width
   const w0 = (await app.getByTestId("viewport").boundingBox())!.width;
   await app.getByTestId("toggle-3d-only").click();
@@ -39,8 +47,12 @@ test("guided: dry run e2e-smoke, step-through with operator confirmation, then r
   await app.getByTestId("tab-guided").click();
   await app.getByTestId("recipe-select").selectOption("e2e-smoke");
   await app.getByTestId("guided-dryrun").click();
-  await expect(app.getByTestId("plan-status")).toHaveAttribute("data-status", "ok", { timeout: 180_000 });
+  await expect(app.getByTestId("plan-status")).toHaveAttribute("data-status", "ok", { timeout: 900_000 });
   await expect(app.getByTestId("tree-step-14")).toBeVisible();
+  // the whole recipe, the held wafer included, clears the arm riser, pedestal, enclosure and deck: nothing highlighted
+  const clean = await viewStats(app);
+  expect(clean.red.filter((k) => /^(ARM-INT|FRM-BAS|FRM-ENC|ELC-)/.test(k))).toEqual([]);
+  expect(clean.amber).toEqual([]);
   await app.getByTestId("cmd-Reset").click();
   await waitState(app, "Idle");
   await app.getByTestId("sim-speed").selectOption("50");
@@ -69,6 +81,18 @@ test("advanced: dry run of a planted collision shows the step and the parts red"
   await app.getByTestId("tab-advanced").click();
   await app.getByTestId("mode-Manual").click();
   await expect(app.getByTestId("packml-mode")).toContainText("Manual");
+  // Maintenance (development mode) is hardware-keyed: disabled with the reason while SW-ORC reads no key switch,
+  // and SW-ORC itself refuses the request; the app keeps showing the mode SW-ORC reports (PM review fix 3)
+  await expect(app.getByTestId("mode-Maintenance")).toBeDisabled();
+  await expect(app.getByTestId("mode-Maintenance-wrap")).toHaveAttribute("title", /key switch in MAINT/);
+  const refused = await app.evaluate(async () => {
+    const st = (window.__mcore!.store as { getState(): { token: string } }).getState();
+    const r = await fetch("/api/v1/mode", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${st.token}` }, body: JSON.stringify({ mode: "Maintenance" }) });
+    return { status: r.status, body: await r.text() };
+  });
+  expect(refused.status).toBe(409);
+  expect(refused.body).toContain("key switch");
+  await expect(app.getByTestId("packml-mode")).toContainText("Manual");
   // the arm at rest: a dry run of a move to the current (park) pose is clean, self-collision included (SW-ORC-R37)
   // targets initialised from the live joints (the arm rests where the guided run left it)
   const j2 = Number((await app.getByTestId("joint-2").textContent())?.replace(" deg", ""));
@@ -88,6 +112,14 @@ test("advanced: dry run of a planted collision shows the step and the parts red"
   expect(s.red.some((k) => k.includes("/"))).toBe(true); // a cell part ("UNIT/part") is red
   expect(s.red).toContain("fork-tines"); // and the moving body that hits it
   await expect(app.getByTestId("sequence-start")).toBeDisabled(); // a refused sequence cannot start
+  // a planted move through the arm riser: the riser part and the held tool on the flange are both red (owner report)
+  const qr = [0, -110, -20, 40, 0, 0];
+  for (let i = 0; i < 6; i++) await app.getByTestId(`jog-${i + 1}`).fill(String(qr[i]));
+  await app.getByTestId("jog-dryrun").click();
+  await expect.poll(async () => (await viewStats(app)).red.some((k) => k.startsWith("ARM-INT/"))).toBe(true);
+  const riser = await viewStats(app);
+  expect(riser.red).toContain("tool-fork");
+  expect(riser.red.filter((k) => k.startsWith("ARM-INT/")).length).toBeGreaterThan(0);
 });
 
 test("sequence editor: build a node graph, dry run it, export JSON and MSL", async ({ app, downloads, cell }) => {
@@ -96,7 +128,7 @@ test("sequence editor: build a node graph, dry run it, export JSON and MSL", asy
   await app.getByTestId("node-args").fill('{"q_deg": [0, 40, 60, 0, 0, 0], "speed": "corridor"}');
   await app.getByTestId("node-apply").click();
   await app.getByTestId("editor-dryrun").click();
-  await expect(app.locator('[data-testid="fnode-move_joints"]')).toHaveAttribute("data-status", "red", { timeout: 180_000 });
+  await expect(app.locator('[data-testid="fnode-move_joints"]')).toHaveAttribute("data-status", "red", { timeout: 900_000 });
   await app.getByTestId("export-json").click();
   await app.getByTestId("export-msl").click();
   const last = await app.evaluate(() => window.__mcore?.lastExport as { file: string; text: string });

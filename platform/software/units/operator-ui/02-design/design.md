@@ -234,6 +234,28 @@ engine holds at the boundary (C5; server-side breakpoints asked in [MCORE-233](h
 
 ![Signals monitoring with a watch list](img/ui_signals_panel.png)
 
+**Time readout (PM review fix 1).** One pair on the cell clock: the current program's run elapsed (from its first
+step event to Complete / Stopped / Aborted) against the same program's dry-run estimate; without a run the elapsed side
+is blank, never the cell's uptime (`src/lib/timeline.ts`).
+
+**Twin exclusions (PM review fix 2).** The status bar count opens the list SW-ORC reports in `/status twin_exclusions`
+(name, finding, reason, what removes it; simulation only, the real cell refuses). Seven are in force (03-review
+table): F3, two for F9, `park-rest-p04-arm-int-r06`, `park-departure-arm-int` and `wet-handoff-link3-p04` (F10),
+`cts-handoff-riser-arm-int` (F11).
+
+**Fixed structure (owner report 2026-12-15: a held object passed through the arm riser).** SW-ORC now checks every
+ARM-INT, FRM-BAS, FRM-ENC and in-reach ELC part as a hard body by part name (SW-ORC-R38, SW-ORC design 8.8); the app
+animates exactly the validated stream and highlights the named part. e2e: a dry run with a held wafer shows no
+structure highlight; a planted jog through the riser is red on the riser part and on the fork.
+
+**Polling and long dry runs.** The 1 Hz status poll and the 2 Hz camera poll never stack requests (one in flight at a
+time): during a long dry run Chromium had run out of sockets. Side panels collapse without a CSS transition (a busy
+renderer stalled it and left the 3D view narrow).
+
+**Development mode (PM review fix 3).** Maintenance is hardware-keyed (ARM-INT 6.3, ADR-0014): its button only sends
+`POST /mode` and is disabled, with the reason as tooltip, unless SW-ORC reports the key switch in MAINT; the mode shown
+is always SW-ORC's.
+
 **Player and replay, R22.** Live: Play = Start (or Unhold when Held), Pause = Hold, Stop = Stop, Step = single step
 (Unhold, then Hold when the next step starts), each enabled only when SW-ORC allows it. Replay: the scrubber covers the
 buffered frames (10 min at 30 Hz); play at 0.25–4×, frame step, Live returns to the stream; nothing is sent to the
@@ -304,7 +326,7 @@ simulation runs with two named, logged exclusions (SW-ORC finding F9).
   IOB key-switch input and requested through `POST /mode Maintenance`, which SW-ORC refuses without the key.
 * **Electron (R24, [U3]):** `contextIsolation`, `sandbox`, no `nodeIntegration`, `webSecurity`; the renderer is
   served from `app://mcore` with a CSP (`script-src 'self'` + the SHA-256 of each inline bootstrap script of the
-  export, computed by `scripts/csp.ts`, + `'unsafe-eval'` for ajv only, C7; `connect-src` = the app and the connected
+  export, computed by `scripts/csp.ts`; **no `'unsafe-eval'`** (PM review Q3: the validators are precompiled at build time by `scripts/gen-validators.ts`, ajv standalone code from the SW-ORC schemas and action catalogue; a schema SW-ORC publishes that differs from the compiled one is reported as drift and left to SW-ORC); `connect-src` = the app and the connected
   cell; `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`); navigation outside `app://mcore` and new
   windows are refused; permission requests denied; `<webview>` blocked; static files only inside the export (no `..`,
   no NUL, no backslash; unit tested); the preload exposes five typed calls (cell get / set / discover, save text,
@@ -330,6 +352,7 @@ ruff clean; new `tests/test_api_ui.py`):**
 | `arm.bodies` in every `/ws/state` frame (cached per joint vector) | `api.py` | the engine's poses; the app needs no kinematics |
 | `GET /twin/mesh/{UNIT}.glb` | `api.py`, `twin/export.py` | every unit's current export per unit (incl. STEP-cache and envelope units; the PRS units have no GLB), without the simulation exclusions, with materials.yaml PBR colours |
 | self-collision (SW-ORC-R37): `twin/selfcol.py`, `data/b601dm_collision.npz`, `calcs/arm_selfcol_cache.py`, `TaughtPoseError` at start-up, `check_path` keys self pairs per body pair, sim exclusions `arm-self-fold-arm-int-r06`, `cts-handoff-link4-base` | `twin/`, `cell.py`, `cli.py`, `tests/test_selfcol.py` | owner direction 2026-12-15 (the arm at rest collided with itself) |
+| fixed structure as hard bodies (SW-ORC-R38): `config/twin.yaml` `structure`, `twin/exclusions.py`, per-part static bodies, reach test, `/status twin_exclusions`, transits re-planned | `config/twin.yaml`, `twin/validator.py`, `twin/exclusions.py`, `api.py`, `cli.py`, `twin/data/transits.json`, `tests/test_structure.py` | owner direction 2026-12-15 (a held object passed through the riser) |
 | `tool_mounts`, `rigid_followers` in `/twin/scene` | `api.py`, `twin/export.py` | tool models on the flange while coupled; B601-DM links and the ARM-ATC changer follow their bodies |
 | `seats`, `articulations_resolved` in `/twin/scene` | `api.py`, `twin/export.py` | wafer positions; lids and shutter without pattern matching in the app |
 | `mcore-orc serve --ui-dir <dist>` (static mount after the API routes) | `api.py`, `cli.py` | R03: the web app served from the cell PC |
@@ -423,7 +446,7 @@ code-signing for distributable desktop installers (Q1); not needed for rev 1.
 |---|---|---|
 | Q1 | Code signing (Apple Developer Program $99/yr; a Windows code-signing certificate) for desktop installers? | not in rev 1: unsigned internal builds and the web build; decide before shipping to customers |
 | Q2 | Accept the additive SW-ORC display endpoints of §9 in this PR? | accept; the SW-ORC owner reviews `orchestrator/02-design/orc/` (tests green) |
-| Q3 | `'unsafe-eval'` for ajv in the desktop CSP (C7)? | accept for rev 1; precompile the validators at build time in 04-build and drop it |
+| Q3 | `'unsafe-eval'` for ajv in the desktop CSP (C7)? | **PM: not accepted.** Done in this PR: precompiled validators, no `'unsafe-eval'` |
 | Q4 | Operator confirmations inside recipes: rev 1 offers step-through (confirm every step). Should recipes carry explicit `confirm` steps? | yes, a PRC-RCP / SW-ORC change: an action `confirm {prompt}` that holds until the operator acknowledges, shown as a dialog in guided mode |
 | Q5 | Fixed link-local address for the USB-C link: the app probes `169.254.42.1:8000` and `mcore-cell.local:8000` | SW-ORC 04-build fixes the address and the mDNS name; the app takes them from there |
 | Q6 | Web build from another host than the cell would need CORS on SW-ORC | not needed: serve the web build from the cell (`--ui-dir`) |
@@ -432,6 +455,6 @@ code-signing for distributable desktop installers (Q1); not needed for rev 1.
 ## 15. Build stage plan (04-build, after 03-review)
 
 Move `02-design/app/` to `04-build/src/app/`; packaging (electron-builder) for Windows / macOS / Linux; precompiled
-validators and a CSP without `'unsafe-eval'`; camera stream, valves, breakpoints and SW-CAM tool paths as the SW-ORC
+camera stream, valves, breakpoints and SW-CAM tool paths as the SW-ORC
 intakes land; measure R26 on the N100 cell PC; report export checks with
 real run images.

@@ -280,7 +280,7 @@ class Cell:
                 except P.PoseError:
                     continue
                 yield path + out + down[1:]
-                yield path + [list(K.PARK_DEG)] + out + down[1:]
+                yield path + [list(K.PARK_EXIT_DEG)] + out + down[1:]
 
     def plan_transit(self, q_from: list[float], q_to: list[float], tool: str | None, wafer: bool,
                      locs: dict | None = None, own: tuple = (), lids: dict | None = None,
@@ -295,7 +295,19 @@ class Cell:
         if key in self._motion_cache:
             return self._motion_cache[key]
         self._set_scene(locs, lids)
-        park = list(K.PARK_DEG)
+        hub = list(K.PARK_EXIT_DEG)
+        oa, ob = _leg_outer(q_from), _leg_outer(q_to)
+        if (oa is not None or ob is not None) and not np.allclose(q_from, q_to, atol=0.05):
+            # fixed straight legs (PM decisions 2026-12-15): the arm reaches park and the CTS-SPN approach only along
+            # their leg; the transit itself is planned between the outer ends, never inside the pocket
+            a, b = (oa if oa is not None else q_from), (ob if ob is not None else q_to)
+            mid = self.plan_transit(a, b, tool, wafer, locs, own, lids, from_station, to_station)[0] \
+                if not np.allclose(a, b, atol=0.05) else []
+            path = ([oa] if oa is not None else []) + mid + ([list(q_to)] if ob is not None else [])
+            whole = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own + ("RCK",))
+            self._set_scene(locs, lids)
+            self._motion_cache[key] = (path, whole)
+            return path, whole
         direct = self.twin.check_path([q_from, q_to], tool=tool, wafer=wafer, own_station=own)
         if direct.ok or np.allclose(q_from, q_to, atol=0.05):
             best = ([q_to], direct)
@@ -303,7 +315,7 @@ class Cell:
             legs = []
             fs = from_station or (own[0] if own else "RCK")
             ts = to_station or (own[-1] if own else "RCK")
-            for a, b, st in ((q_from, park, fs), (park, q_to, ts)):
+            for a, b, st in ((q_from, hub, fs), (hub, q_to, ts)):
                 if np.allclose(a, b, atol=0.05):
                     continue
                 legs.append(self._plan_leg(a, b, tool, wafer, locs, tuple(sorted({st, "RCK"})), lids))
@@ -329,6 +341,12 @@ class Cell:
                 r = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own)
                 if r.ok:
                     return path, r
+            if max(abs(a - b) for a, b in zip(qb + qa, list(q_from) + list(q_to))) <= 0.5:
+                back = ([qa] + path[:-1])[::-1]  # the same joint path driven the other way, ending at q_to
+                back[-1] = list(q_to)
+                r = self.twin.check_path([q_from] + back, tool=tool, wafer=wafer, own_station=own)
+                if r.ok:
+                    return back, r
         for path in self._transit_candidates(q_from, q_to, tool):
             r = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own)
             if best is None or rank[r.status] < rank[best[1].status]:
@@ -471,6 +489,15 @@ class Cell:
                 self.event("process", rec)
                 return out
         self.station_tasks[station] = asyncio.get_running_loop().create_task(wrapped())
+
+
+def _leg_outer(q) -> list[float] | None:
+    """The outer end of the fixed leg whose inner end is q (park, the CTS-SPN approach), else None."""
+    from .twin.exclusions import fixed_legs
+    for inner, outer in fixed_legs():
+        if np.allclose(q, inner, atol=0.05):
+            return list(outer)
+    return None
 
 
 def park_deg() -> list[float]:

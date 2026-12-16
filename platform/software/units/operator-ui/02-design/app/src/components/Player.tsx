@@ -1,7 +1,7 @@
 "use client";
 import { ChevronFirst, ChevronLast, Pause, Play, Radio, Square, StepBack, StepForward, Gauge } from "lucide-react";
 import { useEffect, useState } from "react";
-import { clock } from "@/lib/format";
+import { timelinePair } from "@/lib/timeline";
 import { commandGate, startGate } from "@/lib/packml";
 import { REPLAY_SPEEDS } from "@/lib/replay";
 import { useActions, useApp } from "./context";
@@ -23,6 +23,7 @@ export function Player() {
   const program = useApp((s) => s.program);
   const runSteps = useApp((s) => s.runSteps);
   const runParams = useApp((s) => s.runParams);
+  const runClock = useApp((s) => s.runClock);
   const [, force] = useState(0);
   useEffect(() => {
     const t = setInterval(() => force((x) => x + 1), 100);
@@ -146,10 +147,14 @@ export function Player() {
         <span className={`txt ${live ? "tone-ok" : "tone-info"}`} data-testid="player-mode">
           <Radio /> {live ? "Live" : "Replay"}
         </span>
-        <span className="mono" data-testid="player-time" title="Cell clock">
-          {clock(cur?.t ?? 0)}
-        </span>
-        {plan && <span className="muted mono" title="Dry-run estimate">/ {clock(plan.est_total_s)}</span>}
+        {(() => {
+          const tp = timelinePair(cur?.t, runClock, plan?.est_total_s ?? null);
+          return (
+            <span className="mono" data-testid="player-time" title="Run elapsed / dry-run estimate of the same program (cell clock)">
+              {tp.elapsed} <span className="muted">/ {tp.total}</span>
+            </span>
+          );
+        })()}
       </div>
       <div className="group">
         {!live && (

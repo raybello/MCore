@@ -129,7 +129,8 @@ describe("Electron app:// protocol helpers (SW-UI-R24, R33)", () => {
   });
   it("CSP: hashed inline scripts, connections only to the cell, no objects or framing", () => {
     const csp = contentSecurityPolicy(["abc="], "http://10.0.0.5:8000");
-    expect(csp).toContain("script-src 'self' 'sha256-abc=' 'unsafe-eval'");
+    expect(csp).toContain("script-src 'self' 'sha256-abc=';");
+    expect(csp).not.toContain("unsafe-eval"); // PM review Q3: validators are precompiled
     expect(csp).toContain("connect-src 'self' http://10.0.0.5:8000 ws://10.0.0.5:8000");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");

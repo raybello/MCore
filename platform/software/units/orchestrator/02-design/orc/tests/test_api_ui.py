@@ -90,3 +90,13 @@ def test_display_geometry_materials_and_tool_mounts(ui_client, twin):
     rf = sc["rigid_followers"]
     assert [f["body"] for f in rf["follow"]] == ["link1", "link2", "link3", "link4", "link5", "link6", "flange"]
     assert rf["hidden"][0]["parts"] == ["ARM-ATC master (ref envelope)"]
+
+
+def test_status_lists_the_named_simulation_exclusions(ui_client, strict_twin):
+    h, _ = login(ui_client, "view", "pw-view")
+    ex = ui_client.get("/api/v1/status", headers=h).json()["twin_exclusions"]
+    from mcore_orc.cli import SIM_EXCLUSIONS
+    assert sorted(e["name"] for e in ex) == sorted(SIM_EXCLUSIONS) and len(ex) == 7
+    assert all(e["simulation_only"] and e["reason"] and e["removed_when"] and e["finding"] for e in ex)
+    from mcore_orc.twin import exclusions
+    assert exclusions.describe(strict_twin) == []            # the default (real-cell) twin applies none

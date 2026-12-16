@@ -7,6 +7,7 @@ import { buildActivities, recipeSteps, type ActivityNode, type StepLike } from "
 import { refuseCountdown } from "@/lib/control";
 import { planHighlights, stepsKey, type Highlights } from "@/lib/plan";
 import { FrameBuffer, ReplayCursor } from "@/lib/replay";
+import { NO_RUN, runEnded, type RunClock } from "@/lib/timeline";
 import { breakpointHit, type WatchList } from "@/lib/signals";
 import { ReconnectingSocket, wsUrl, type LinkState, type SocketFactory } from "@/lib/socket";
 import { SchemaValidator } from "@/lib/validate";
@@ -85,6 +86,8 @@ export interface AppState {
   stepThrough: boolean;
   /** side panels shown (collapsible for a full 3D view while a device or simulation runs) */
   panels: { left: boolean; right: boolean };
+  /** cell-clock start / end of the current program's run (player readout, PM review fix 1) */
+  runClock: RunClock;
 }
 
 export interface Deps {
@@ -143,6 +146,7 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
     singleStep: false,
     stepThrough: false,
     panels: { left: true, right: true },
+    runClock: NO_RUN,
   }));
 
   const api = new OrcApi({ base: deps.restBase, fetch: deps.fetch, onUnauthorized: () => void actions.logout("session expired or revoked (401)") });
@@ -179,6 +183,7 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
       const d = ev.data as { index?: number; state?: string; id?: string };
       if (typeof d.index !== "number") return;
       const st: StepRunState = d.state === "done" ? "done" : d.state === "refused" ? "refused" : "running";
+      if (st === "running" && d.index === 0) set({ runClock: { startT: ev.t ?? frames.last()?.t ?? null, endT: null } });
       set({ runSteps: { ...get().runSteps, [d.index]: st }, currentStep: d.index });
       if (st === "running") {
         const ids = (get().program?.steps ?? []).map((s) => s.id ?? "");
@@ -251,10 +256,14 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
       eventSock.onMessage(onEvent);
       eventSock.onState((s) => set({ eventsLink: s }));
       eventSock.start();
+      let polling = false; // never stack polls on a slow or busy cell (Chromium ran out of sockets during a long dry run)
       poll = setInterval(() => {
-        void actions.refreshStatus();
-        void actions.refreshControl();
         set({ frameTick: get().frameTick + 1, rx: { hz: rxWindow.length, latencyMs: null } });
+        if (polling) return;
+        polling = true;
+        void Promise.allSettled([actions.refreshStatus(), actions.refreshControl()]).finally(() => {
+          polling = false;
+        });
       }, 1000);
     },
 
@@ -269,7 +278,11 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
 
     async refreshStatus(): Promise<void> {
       try {
-        set({ status: await api.status() });
+        const status = await api.status();
+        const rc = get().runClock;
+        if (rc.startT !== null && rc.endT === null && runEnded(status.packml.state) && status.t >= rc.startT)
+          set({ runClock: { startT: rc.startT, endT: frames.last()?.t ?? status.t } });
+        set({ status });
       } catch (e) {
         if (!(e instanceof ApiError && e.status === 401)) set({ status: get().status });
       }
@@ -358,7 +371,7 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
     },
 
     setProgram(p: Program | null): void {
-      set({ program: p, plan: null, planKey: null, highlights: { parts: new Map(), bodies: new Map() }, selectedStep: null, runSteps: {}, currentStep: null });
+      set({ program: p, plan: null, planKey: null, highlights: { parts: new Map(), bodies: new Map() }, selectedStep: null, runSteps: {}, currentStep: null, runClock: NO_RUN });
       rebuildTree();
     },
 

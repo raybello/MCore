@@ -8,6 +8,7 @@ import type { SocketLike } from "@/lib/socket";
 import type { PlanResult } from "@/types/api";
 
 const SCHEMAS = resolve(__dirname, "../../../../../orchestrator/02-design/orc/mcore_orc/schemas");
+const ACTIONS = JSON.parse(readFileSync(resolve(__dirname, "../../src/generated/actions.json"), "utf8")) as unknown[];
 const schema = (n: string) => JSON.parse(readFileSync(resolve(SCHEMAS, `${n}.schema.json`), "utf8")) as unknown;
 
 type Handler = (body: unknown, init: RequestInit) => [number, unknown];
@@ -54,7 +55,7 @@ function routes(extra: Record<string, Handler> = {}): Record<string, Handler> {
     "POST /auth/logout": () => [200, { ok: true }],
     "GET /recipes": () => [200, { recipes: [{ name: "e2e-smoke", version: "0.1.0" }] }],
     "GET /recipes/e2e-smoke": () => [200, { name: "e2e-smoke", version: "0.1.0", sha256: "x", recipe: { name: "e2e-smoke", version: "0.1.0", flow: [{ id: "load", action: "transfer", args: {} }] } }],
-    "GET /actions": () => [200, { actions: [{ name: "move_joints", summary: "", category: "arm", modes: ["Manual"], schema: { type: "object", properties: { q_deg: { type: "array", minItems: 6, maxItems: 6 } }, required: ["q_deg"], additionalProperties: false } }] }],
+    "GET /actions": () => [200, { actions: ACTIONS }],
     "GET /schemas": () => [200, { schemas: ["sequence", "graph"] }],
     "GET /schemas/sequence": () => [200, schema("sequence")],
     "GET /schemas/graph": () => [200, schema("graph")],
@@ -209,6 +210,7 @@ describe("app store", () => {
     sockets[1]!.onmessage?.({ data: JSON.stringify({ type: "step", data: { index: 0, id: "a", state: "start" } }) });
     await vi.waitFor(() => expect(calls.some((c) => c.path.endsWith("/command") && (c.body as { command: string }).command === "Hold")).toBe(true));
     expect(s.getState().runSteps[0]).toBe("running");
+    expect(s.getState().runClock).toEqual({ startT: 1, endT: null }); // run start on the cell clock (fix 1)
     sockets[1]!.onmessage?.({ data: JSON.stringify({ type: "step", data: { index: 0, id: "a", state: "done" } }) });
     sockets[1]!.onmessage?.({ data: JSON.stringify({ type: "step", data: { index: 1, id: "b", state: "refused" } }) });
     expect(s.getState().runSteps).toMatchObject({ 0: "done", 1: "refused" });

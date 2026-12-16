@@ -1,7 +1,19 @@
 // In-app validation against the SW-ORC published JSON Schemas (SW-UI-R11, R23). It gives the operator fast feedback
 // with the field path; SW-ORC validates everything again and stays authoritative (SW-ORC-R35).
-import Ajv2020, { type ErrorObject, type ValidateFunction } from "ajv/dist/2020";
+import type { ErrorObject } from "ajv";
+import * as V from "@/generated/validators";
 import type { ActionInfo, FieldError, SequenceStep } from "@/types/api";
+import { canonical } from "./canonical";
+
+/** A precompiled ajv validator (scripts/gen-validators.ts: ajv standalone code, made at build time; no eval). */
+type Compiled = ((data: unknown) => boolean) & { errors?: ErrorObject[] | null };
+
+const PRECOMPILED = V as unknown as Record<string, Compiled | undefined>;
+const COMPILED_SCHEMAS = (V as unknown as { COMPILED_SCHEMAS: Record<string, string> }).COMPILED_SCHEMAS;
+
+function precompiled(kind: "doc" | "action", name: string): Compiled | undefined {
+  return PRECOMPILED[`${kind}_${name.replace(/[^A-Za-z0-9_]/g, "_")}`];
+}
 
 export const MAX_UPLOAD_BYTES = 1 << 20; // 1 MiB, SW-ORC-R35
 export const UPLOAD_EXTENSIONS = [".json", ".msl", ".yaml", ".yml"] as const;
@@ -38,20 +50,41 @@ export function ajvErrors(errors: ErrorObject[] | null | undefined, prefix = "$"
   });
 }
 
+/**
+ * Validation against the SW-ORC schemas with validators precompiled at build time (SW-UI-R11; PM review Q3: no
+ * 'unsafe-eval'). The schemas SW-ORC publishes at runtime are compared with the compiled ones; a schema that differs
+ * (the cell runs a newer SW-ORC) is reported as drift and left to SW-ORC, which validates everything again anyway.
+ */
 export class SchemaValidator {
-  private readonly ajv = new Ajv2020({ allErrors: true, strict: false });
-  private readonly docs = new Map<string, ValidateFunction>();
-  private readonly actions = new Map<string, { info: ActionInfo; validate: ValidateFunction }>();
+  private readonly docs = new Map<string, Compiled>();
+  private readonly actions = new Map<string, { info: ActionInfo; validate: Compiled | null }>();
+  private readonly drifted = new Set<string>();
 
   addDocumentSchema(name: string, schema: Record<string, unknown>): void {
-    const s = { ...schema };
-    delete s.$id; // the same schema may be registered again after a reconnect
-    this.docs.set(name, this.ajv.compile(s));
+    const v = precompiled("doc", name);
+    if (v && COMPILED_SCHEMAS[`doc:${name}`] === canonical(schema)) {
+      this.docs.set(name, v);
+      this.drifted.delete(`doc:${name}`);
+    } else {
+      this.docs.delete(name);
+      this.drifted.add(`doc:${name}`);
+    }
   }
 
   setActions(list: ActionInfo[]): void {
     this.actions.clear();
-    for (const a of list) this.actions.set(a.name, { info: a, validate: this.ajv.compile(a.schema) });
+    for (const key of [...this.drifted]) if (key.startsWith("action:")) this.drifted.delete(key);
+    for (const a of list) {
+      const v = precompiled("action", a.name);
+      const same = v !== undefined && COMPILED_SCHEMAS[`action:${a.name}`] === canonical(a.schema);
+      if (!same) this.drifted.add(`action:${a.name}`);
+      this.actions.set(a.name, { info: a, validate: same ? v : null });
+    }
+  }
+
+  /** Schemas SW-ORC publishes that differ from the precompiled ones (validated by SW-ORC only). */
+  drift(): string[] {
+    return [...this.drifted].sort();
   }
 
   hasDocument(name: string): boolean {
@@ -67,6 +100,7 @@ export class SchemaValidator {
   }
 
   validateDocument(name: string, data: unknown): FieldError[] {
+    if (this.drifted.has(`doc:${name}`)) return [];
     const v = this.docs.get(name);
     if (!v) return [{ path: "$", reason: `schema '${name}' not loaded from the cell` }];
     return v(data) ? [] : ajvErrors(v.errors);
@@ -75,6 +109,7 @@ export class SchemaValidator {
   validateArgs(action: string, args: unknown, prefix = "$.args"): FieldError[] {
     const a = this.actions.get(action);
     if (!a) return [{ path: prefix.replace(/\.args$/, ".action"), reason: `unknown action '${action}'` }];
+    if (!a.validate) return [];
     return a.validate(args ?? {}) ? [] : ajvErrors(a.validate.errors, prefix);
   }
 
@@ -82,7 +117,7 @@ export class SchemaValidator {
   validateSequence(doc: unknown): FieldError[] {
     const errs = this.validateDocument("sequence", doc);
     if (errs.length) return errs;
-    const steps = (doc as { steps: SequenceStep[] }).steps;
+    const steps = (doc as { steps?: SequenceStep[] }).steps ?? [];
     return steps.flatMap((s, i) => this.validateArgs(s.action, s.args ?? {}, `$.steps[${i}].args`));
   }
 }

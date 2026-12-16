@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import fnmatch
 import itertools
+import logging
 import math
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -23,7 +24,10 @@ import numpy as np
 import yaml
 
 from .. import kinematics as K
+from .exclusions import fixed_legs, on_leg
 from .geometry import CellGeometry, load_cell
+
+log = logging.getLogger(__name__)
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "twin.yaml"
 
@@ -143,6 +147,9 @@ def _rot(R: np.ndarray, t: np.ndarray) -> fcl.Transform:
     return fcl.Transform(np.ascontiguousarray(R, float), np.ascontiguousarray(t, float))
 
 
+_REACH: list = []
+
+
 class Twin:
     def __init__(self, geo: CellGeometry | None = None, config: dict | None = None,
                  exclusions: tuple[str, ...] = ()):
@@ -150,9 +157,22 @@ class Twin:
         self.geo = geo or load_cell()
         self.exclusions = []
         self.self_exclusions: list[str] = []  # provisional self-collision allowances (kept out of transit contexts)
+        self.scoped_contacts: list[dict] = []  # named provisional structure allowances (simulation only, logged)
+        self._q_now = None
+        self._scoped_off = False   # True while measuring the raw distances the allowances excuse
+        self._handoff_now = None   # station whose taught hand-off segment is being checked (contact_ok and own)
         extra_rules = []
+        from .exclusions import CELL_PROVISIONAL
         from .selfcol import PROVISIONAL as SELF_PROVISIONAL
         for name in exclusions:
+            if name in CELL_PROVISIONAL:
+                self.exclusions.append(name)
+                from .exclusions import scoped_anchor_poses
+                e = dict(CELL_PROVISIONAL[name], name=name)
+                e["anchors"] = np.asarray(scoped_anchor_poses(e), float)
+                self.scoped_contacts.append(e)
+                self.geo.warnings.append(f"twin exclusion '{name}': {CELL_PROVISIONAL[name]['reason']}")
+                continue
             if name in SELF_PROVISIONAL:
                 self.self_exclusions.append(name)
                 self.geo.warnings.append(f"twin exclusion '{name}': {SELF_PROVISIONAL[name]['reason']}")
@@ -171,23 +191,78 @@ class Twin:
         self.absent: set[str] = set()  # units not in the scene now (a parked tool that is on the flange)
         self.pair_rules = {(p["body"], p["unit"]): p["rule"] for p in self.cfg.get("pair_rules", []) + self._extra_rules}
         self.static: list[StaticBody] = []
+        self._build_moving()   # first: the structure reach test uses the moving bodies
         self._build_static()
-        self._build_moving()
         from .selfcol import SelfCheck
         self.selfcheck = SelfCheck(self, self.self_exclusions)
+        for e in self.scoped_contacts:
+            if e.get("leg"):
+                self._bound_leg(e)
 
     # ------------------------------------------------------------------ static scene
     def _station(self, unit: str) -> str:
         return self.cfg["stations"].get(unit, unit)
 
+    def part_station(self, unit: str, name: str) -> str:
+        for pat, station in (self.cfg.get("part_stations", {}).get(unit) or {}).items():
+            if fnmatch.fnmatch(name, pat):
+                return station
+        return self._station(unit)
+
+    def in_reach(self, verts: np.ndarray) -> bool:
+        """Reach test (owner direction 2026-12-15): a structure part is checked unless it lies entirely below the deck
+        top (shielded by the deck plates, which are checked) or entirely outside the reach cylinder of every moving
+        body (radius about the J1 axis and height range over 4000 random joint vectors with the fork, wafer and
+        docking tool) grown by `structure.reach_margin`."""
+        deck = float(self.cfg["walls"]["deck_z"])
+        if float(verts[:, 2].max()) < deck - 1.0:  # under the deck plates (which are checked)
+            return False
+        r_max, z_lo, z_hi = self.reach()
+        m = float((self.cfg.get("structure") or {}).get("reach_margin", 30.0))
+        cx, cy = K.MOUNT.x * 1000.0, K.MOUNT.y * 1000.0
+        lo, hi = verts.min(0), verts.max(0)
+        dx = max(lo[0] - cx, 0.0, cx - hi[0])
+        dy = max(lo[1] - cy, 0.0, cy - hi[1])
+        if (dx * dx + dy * dy) ** 0.5 > r_max + m:
+            return False
+        return not (lo[2] > z_hi + m or hi[2] < z_lo - m)
+
+    def reach(self) -> tuple[float, float, float]:
+        if getattr(self, "_reach", None) is None and _REACH:
+            self._reach = _REACH[0]
+        if getattr(self, "_reach", None) is None:
+            rng = np.random.default_rng(0)
+            lo, hi = np.degrees(K.Q_LO), np.degrees(K.Q_HI)
+            cx, cy = K.MOUNT.x * 1000.0, K.MOUNT.y * 1000.0
+            r_max, z_lo, z_hi = 0.0, 1e9, -1e9
+            for _ in range(4000):
+                q = list(rng.uniform(lo, hi))
+                for tool, wafer in (("fork", True), ("docking", False)):
+                    for body, m in self.placed_moving(q, tool, wafer):
+                        w = body.local_verts @ m[:3, :3].T + m[:3, 3]
+                        r_max = max(r_max, float(np.max(np.hypot(w[:, 0] - cx, w[:, 1] - cy))))
+                        z_lo, z_hi = min(z_lo, float(w[:, 2].min())), max(z_hi, float(w[:, 2].max()))
+            self._reach = (r_max, z_lo, z_hi)
+            _REACH.append(self._reach)  # the moving bodies are the same for every twin in the process
+        return self._reach
+
     def _build_static(self) -> None:
         ignore = set(self.cfg.get("ignore", []))
+        ign_parts = self.cfg.get("ignore_parts", {})
+        st = self.cfg.get("structure") or {}
+        mount = {pt for mc in st.get("mount_contact", []) for pt in mc["parts"]}
         arts = self.cfg.get("articulations", {})
         groups: dict[str, list] = {}
+        self.out_of_reach: list[str] = []
         for p in self.geo.parts:
-            if p.unit in ignore:
+            if p.unit in ignore or any(fnmatch.fnmatch(p.name, x) for x in ign_parts.get(p.unit, [])):
                 continue
             key = p.unit
+            if self.part_station(p.unit, p.name) in st.get("rules", {}):
+                if not self.in_reach(p.verts):
+                    self.out_of_reach.append(f"{p.unit}/{p.name}")
+                    continue
+                key = f"{p.unit}|{'mount' if p.name in mount else 'part'}:{p.name}"  # structure: one body per part
             for ak, a in arts.items():
                 if a["unit"] == p.unit and any(fnmatch.fnmatch(p.name, x) for x in a["parts"]):
                     key = f"{p.unit}|{ak}"
@@ -206,7 +281,7 @@ class Twin:
                 seat += [any(fnmatch.fnmatch(p.name, x) for x in seat_pats)] * len(p.faces)
             v, f = np.vstack(vs), np.vstack(fs)
             obj = fcl.CollisionObject(_bvh(v, f), fcl.Transform())
-            self.static.append(StaticBody(key, unit, self._station(unit), v, f, names,
+            self.static.append(StaticBody(key, unit, self.part_station(unit, parts[0].name), v, f, names,
                                           max(p.deviation for p in parts), obj, v.min(0), v.max(0),
                                           np.array(seat, bool), key.split("|")[1] if "|" in key else None))
 
@@ -340,7 +415,68 @@ class Twin:
                 out.append((self.wafer, mp))
         return out
 
+    def _bound_leg(self, e: dict) -> None:
+        """PM decisions 2026-12-15: along a named fixed leg the excused pairs penetrate at most `max_penetration_mm`;
+        measured here for every tool state (and with the wafer, which is never excused) and logged; a larger
+        penetration refuses to start."""
+        e["legs"] = fixed_legs(e["leg"])
+        states = ((None, False), ("fork", False), ("docking", False)) if e["leg"] == "park" else \
+            (("fork", True), ("fork", False))
+        worst, where = 1e9, None
+        self._scoped_off = True
+        try:
+            for inner, outer in e["legs"]:
+                for tool, wafer in states:
+                    for qd in sample_path([inner, outer], tool):
+                        for v in self.check_pose(qd, tool, wafer).violations:
+                            if v.a in e["bodies"] and v.b_part in e["parts"] and v.distance_mm < worst:
+                                worst, where = v.distance_mm, (tool, v.a, v.b_part, [round(x, 1) for x in qd])
+        finally:
+            self._scoped_off = False
+        e["measured_worst_mm"] = round(worst, 2)
+        msg = (f"twin exclusion '{e['name']}': worst on the {e['leg']} leg {worst:.2f} mm "
+               f"(bound -{e['max_penetration_mm']} mm) at {where}")
+        self.geo.warnings.append(msg)
+        log.info(msg)
+        if worst < -e["max_penetration_mm"]:
+            raise ValueError(msg + ": penetration beyond the bound; the allowance does not excuse it")
+
+    def _near_structure(self, blo: np.ndarray, bhi: np.ndarray, extra: float) -> set[int]:
+        """Indices (into self.static) of structure bodies whose AABB is within the largest structure rule + extra of
+        the moving body's AABB; the others cannot violate any structure rule (one vectorized test, no rule lookup)."""
+        st = self.cfg.get("structure") or {}
+        idx = [i for i, sb in enumerate(self.static) if sb.station in st.get("rules", {})]
+        if not idx:
+            return set()
+        lo = np.array([self.static[i].lo for i in idx])
+        hi = np.array([self.static[i].hi for i in idx])
+        gap = np.linalg.norm(np.maximum(np.maximum(lo - bhi, blo - hi), 0.0), axis=1)
+        lim = max(st["rules"].values()) + extra
+        return {i for i, g in zip(idx, gap) if g <= lim}
+
     # ------------------------------------------------------------------ checks
+    def _structure_rule(self, body_name: str, sb) -> float | None:
+        """Rule for a moving body against a structure part (arm riser and pedestal 10 mm, enclosure 30 mm, deck 10 mm,
+        electronics 20 mm; `structure.rules`); None = the named designed mount contact or a named provisional
+        allowance (not checked)."""
+        a = self.cfg.get("structure") or {}
+        part = sb.key.split(":", 1)[1] if ":" in sb.key else ""
+        if "|mount:" in sb.key and any(body_name in mc["bodies"] and part in mc["parts"] for mc in a.get("mount_contact", [])):
+            return None
+        for c in self.scoped_contacts:
+            if body_name not in c["bodies"] or part not in c["parts"] or self._scoped_off:
+                continue
+            if c.get("leg") and self._q_now is not None and any(on_leg(self._q_now, a, b) for a, b in c["legs"]):
+                return None  # on the named fixed leg (park exit / CTS staging; bounded, simulation only, logged)
+            if c.get("anchor") == "leg":
+                continue
+            if c.get("station") and self._handoff_now == c["station"]:
+                return None  # on the station's taught hand-off segment (named, simulation only, logged)
+            if self._q_now is not None and len(c["anchors"]) and float(np.min(np.max(np.abs(
+                    c["anchors"] - np.asarray(self._q_now, float)), axis=1))) <= c["near_deg"]:
+                return None  # within near_deg of an anchor pose (park, or a hand-off segment end)
+        return float(a["rules"][sb.station])
+
     PLAN_MARGIN = 0.5  # mm added to every rule in the planner's test, so planned paths pass the full check
 
     def pose_ok(self, q_deg, tool: str | None = None, wafer: bool = False, own_station=None) -> bool:
@@ -349,6 +485,8 @@ class Twin:
             return False
         if not self.selfcheck.ok(q_deg, tool, wafer, margin=self.PLAN_MARGIN):  # arm self-collision (R37)
             return False
+        self._q_now = q_deg
+        self._handoff_now = None   # the planner never plans a hand-off segment
         r = self.rules
         req = fcl.DistanceRequest()
         wl = self.cfg["walls"]
@@ -362,8 +500,10 @@ class Twin:
                     float(w[:, 2].min() - wl["deck_z"]) < r["arm_deck"] + self.PLAN_MARGIN:
                 return False
             obj = None
-            for sb in self.static:
-                if sb.unit in self.absent:
+            near = self._near_structure(blo, bhi, self.PLAN_MARGIN + 1.0)
+            structure = (self.cfg.get("structure") or {}).get("rules", {})
+            for i, sb in enumerate(self.static):
+                if sb.unit in self.absent or (sb.station in structure and i not in near):
                     continue
                 own = sb.station in _owns(own_station)
                 if body.kind == "link":
@@ -375,6 +515,11 @@ class Twin:
                 else:
                     rule = r["tool_other_station"]
                 rule = self.pair_rules.get((body.name, sb.key), self.pair_rules.get((body.name, sb.unit), rule))
+                if sb.station in (self.cfg.get("structure") or {}).get("rules", {}):
+                    ar = self._structure_rule(body.name, sb)
+                    if ar is None:
+                        continue
+                    rule = ar
                 rule += self.PLAN_MARGIN
                 gap = np.maximum(np.maximum(sb.lo - bhi, blo - sb.hi), 0.0)
                 if float(np.linalg.norm(gap)) > rule + 1.0:
@@ -389,10 +534,33 @@ class Twin:
                     return False
         return True
 
+    POSE_CACHE_MAX = 50_000
+
     def check_pose(self, q_deg, tool: str | None = None, wafer: bool = False, own_station: str | None = None,
                    contact_ok: bool = False) -> CheckResult:
+        """`_check_pose`, memoized on everything its result depends on: the pose and its arguments, the tools absent
+        from the scene and the articulation values. A dry run checks the same samples several times (a stored leg,
+        the whole transit, the fixed-leg wrapper); the result is identical, so it is computed once."""
+        own = tuple(own_station) if isinstance(own_station, (list, tuple)) else own_station
+        key = (tuple(float(v) for v in q_deg), tool, bool(wafer), own, contact_ok, frozenset(self.absent),
+               tuple(sorted(self.articulation_values.items())), self._scoped_off)
+        cache = self.__dict__.setdefault("_pose_cache", {})
+        hit = cache.get(key)
+        if hit is None:
+            hit = self._check_pose(q_deg, tool, wafer, own_station, contact_ok)
+            if len(cache) >= self.POSE_CACHE_MAX:
+                cache.clear()
+            cache[key] = hit
+        return CheckResult(ok=hit.ok, status=hit.status, min_by_pair=list(hit.min_by_pair),
+                           violations=list(hit.violations), joint_margin_deg=hit.joint_margin_deg,
+                           messages=list(hit.messages))
+
+    def _check_pose(self, q_deg, tool: str | None = None, wafer: bool = False, own_station: str | None = None,
+                    contact_ok: bool = False) -> CheckResult:
         """All pair rules at one pose. `own_station` = the station this move serves (its 10 mm / 3 mm rules);
         `contact_ok` = designed contact at the seat (wafer/paddle with the seat parts, tool with the cradle)."""
+        self._q_now = q_deg
+        self._handoff_now = own_station if contact_ok and isinstance(own_station, str) else None
         r = self.rules
         res = CheckResult(True, "ok", joint_margin_deg=K.joint_margin_deg(K.rad(q_deg)))
         mins: dict[tuple[str, str], PairResult] = {}
@@ -401,8 +569,10 @@ class Twin:
             w = body.local_verts @ m[:3, :3].T + m[:3, 3]
             blo, bhi = w.min(0), w.max(0)
             obj = fcl.CollisionObject(body.geom, _rot(m[:3, :3], m[:3, 3]))
-            for sb in self.static:
-                if sb.unit in self.absent:
+            near = self._near_structure(blo, bhi, 25.0)
+            structure = (self.cfg.get("structure") or {}).get("rules", {})
+            for i, sb in enumerate(self.static):
+                if sb.unit in self.absent or (sb.station in structure and i not in near):
                     continue
                 own = sb.station in _owns(own_station)
                 if body.kind == "link":
@@ -414,6 +584,11 @@ class Twin:
                 else:
                     rule = r["tool_other_station"]
                 rule = self.pair_rules.get((body.name, sb.key), self.pair_rules.get((body.name, sb.unit), rule))
+                if sb.station in (self.cfg.get("structure") or {}).get("rules", {}):
+                    ar = self._structure_rule(body.name, sb)
+                    if ar is None:
+                        continue
+                    rule = ar
                 gap = np.maximum(np.maximum(sb.lo - bhi, blo - sb.hi), 0.0)
                 gap_d = float(np.linalg.norm(gap))
                 key = (body.name, sb.key)

@@ -72,7 +72,7 @@ export function contentSecurityPolicy(scriptHashes: string[], cellOrigin: string
   const hashes = scriptHashes.map((h) => `'sha256-${h}'`).join(" ");
   return [
     "default-src 'self'",
-    `script-src 'self' ${hashes} 'unsafe-eval'`.replace(/\s+/g, " "),
+    `script-src 'self' ${hashes}`.replace(/\s+/g, " ").trim(),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",

@@ -161,7 +161,10 @@ function CameraInset() {
     if (!open) return;
     let alive = true;
     let url: string | null = null;
+    let busy = false; // one frame request at a time
     const tick = async () => {
+      if (busy) return;
+      busy = true;
       try {
         const buf = await a.api.binary(`/api/v1/cameras/${role}/frame`);
         if (!alive) return;
@@ -172,6 +175,8 @@ function CameraInset() {
         setErr(null);
       } catch (e) {
         if (alive) setErr(e instanceof Error ? e.message : String(e));
+      } finally {
+        busy = false;
       }
     };
     void tick();

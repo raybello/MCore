@@ -44,11 +44,23 @@ export function AdvancedPanel() {
           <div className="row wrap" role="group" aria-label="Unit mode">
             {(["Manual", "Maintenance", "Production"] as PackMLMode[]).map((m) => {
               const g = modeGate(m, status, sv, online);
+              // a mode button only sends a request (POST /mode); the mode shown is the one SW-ORC reports. Maintenance
+              // (development mode) is hardware-keyed (ARM-INT 6.3, ADR-0014): disabled unless SW-ORC reads the key in MAINT
+              const tip =
+                m === "Maintenance"
+                  ? g.enabled
+                    ? "Request development mode: SW-ORC checks the key switch and the enabling device"
+                    : g.reason === "mode"
+                      ? "Development mode needs the hardware key switch in MAINT (SW-ORC reads it from the IOB)"
+                      : g.hint
+                  : g.hint || `Request unit mode ${m}`;
               return (
-                <button key={m} className={`btn ${mode === m ? "active" : ""}`} data-testid={`mode-${m}`} disabled={mode === m || !g.enabled} title={g.hint || `Unit mode ${m}`} onClick={() => void a.setMode(m)}>
-                  {m === "Maintenance" && <KeyRound />}
-                  {m}
-                </button>
+                <span key={m} title={tip} data-testid={`mode-${m}-wrap`}>
+                  <button className={`btn ${mode === m ? "active" : ""}`} data-testid={`mode-${m}`} disabled={mode === m || !g.enabled} aria-label={`${m}: ${tip}`} onClick={() => void a.setMode(m)}>
+                    {m === "Maintenance" && <KeyRound />}
+                    {m}
+                  </button>
+                </span>
               );
             })}
           </div>

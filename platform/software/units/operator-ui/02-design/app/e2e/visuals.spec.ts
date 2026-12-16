@@ -24,7 +24,7 @@ test("visuals: main layout, guided run animation, collision, node editor, signal
   await takeControl(app);
   await app.getByTestId("recipe-select").selectOption("e2e-smoke");
   await app.getByTestId("guided-dryrun").click();
-  await expect(app.getByTestId("plan-status")).toHaveAttribute("data-status", "ok", { timeout: 180_000 });
+  await expect(app.getByTestId("plan-status")).toHaveAttribute("data-status", "ok", { timeout: 900_000 });
   await app.getByTestId("tree-step-3").click();
   await app.waitForTimeout(1500);
   await app.screenshot({ path: shot("ui_main_light.png") });
@@ -109,7 +109,7 @@ test("visuals: main layout, guided run animation, collision, node editor, signal
   await app.getByTestId("node-args").fill('{"q_deg": [0, 40, 60, 0, 0, 0], "speed": "corridor"}');
   await app.getByTestId("node-apply").click();
   await app.getByTestId("editor-dryrun").click();
-  await expect(app.locator('[data-testid="fnode-move_joints"]')).toHaveAttribute("data-status", "red", { timeout: 180_000 });
+  await expect(app.locator('[data-testid="fnode-move_joints"]')).toHaveAttribute("data-status", "red", { timeout: 900_000 });
   await app.waitForTimeout(800);
   await app.screenshot({ path: shot("ui_node_editor.png") });
 });

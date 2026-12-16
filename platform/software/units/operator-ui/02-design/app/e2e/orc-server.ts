@@ -53,7 +53,7 @@ export async function startCell(project: keyof typeof PORTS): Promise<ChildProce
   p.stderr?.on("data", (d: Buffer) => (log += d.toString()));
   const url = cellUrl(project);
   const t0 = Date.now();
-  while (Date.now() - t0 < 120_000) {
+  while (Date.now() - t0 < 300_000) { // twin build + start-up validation; slow on a loaded workstation
     if (p.exitCode !== null) throw new Error(`SW-ORC exited (${p.exitCode}):\n${log}`);
     try {
       const r = await fetch(`${url}/api/v1/health`);
@@ -63,6 +63,17 @@ export async function startCell(project: keyof typeof PORTS): Promise<ChildProce
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  p.kill();
+  await stopCell(p);
   throw new Error(`SW-ORC did not start on ${url}:\n${log}`);
+}
+
+/** Stop a simulator: SIGTERM, then SIGKILL after 5 s (uvicorn with open WebSocket streams can ignore SIGTERM, which
+ * left orphan servers behind after earlier runs). */
+export async function stopCell(p: ChildProcess): Promise<void> {
+  if (p.exitCode !== null || p.signalCode !== null) return;
+  const done = new Promise<void>((r) => p.once("exit", () => r()));
+  p.kill("SIGTERM");
+  const t = setTimeout(() => p.kill("SIGKILL"), 5_000);
+  await done;
+  clearTimeout(t);
 }

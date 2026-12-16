@@ -14,11 +14,12 @@ import {
   Unplug,
   Wifi,
   Workflow,
+  X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { lockLabel, lockView } from "@/lib/control";
 import { MODE_LABEL, stateTone } from "@/lib/packml";
-import type { StateFrameData } from "@/types/api";
+import type { StateFrameData, TwinExclusion } from "@/types/api";
 import type { Workspace } from "@/state/store";
 import { programTitle } from "@/state/store";
 import { useActions, useApp, useAppStore } from "./context";
@@ -186,6 +187,53 @@ function TopBar() {
   );
 }
 
+function ExclusionsDialog({ exclusions, warnings, onClose }: { exclusions: TwinExclusion[]; warnings: string[]; onClose: () => void }) {
+  return (
+    <div className="modal-bg" role="dialog" aria-modal="true" aria-label="Named simulation exclusions" data-testid="exclusions-dialog" onClick={onClose}>
+      <div className="modal wide" onClick={(e) => e.stopPropagation()}>
+        <div className="panel-h">
+          Named simulation exclusions (SW-ORC twin)
+          <span className="actions">
+            <button className="btn ghost icon" aria-label="Close" data-testid="exclusions-close" onClick={onClose}>
+              <X />
+            </button>
+          </span>
+        </div>
+        <div className="panel-b col">
+          <p className="muted">
+            Applied only by the simulated cell; the real cell applies none and refuses these moves. Each is logged on every run.
+          </p>
+          <table className="grid">
+            <thead>
+              <tr>
+                <th>Exclusion</th>
+                <th>Finding</th>
+                <th>Reason</th>
+                <th>Removed when</th>
+                <th>Real cell</th>
+              </tr>
+            </thead>
+            <tbody>
+              {exclusions.map((e) => (
+                <tr key={e.name} data-testid={`exclusion-${e.name}`}>
+                  <td className="mono" style={{ whiteSpace: "normal" }}>{e.name}</td>
+                  <td>{e.finding}</td>
+                  <td style={{ whiteSpace: "normal" }}>{e.reason}</td>
+                  <td style={{ whiteSpace: "normal" }}>{e.removed_when}</td>
+                  <td style={{ whiteSpace: "normal" }}>{e.simulation_only ? e.real_cell : "applies"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {warnings.filter((w) => !w.startsWith("twin exclusion")).length > 0 && (
+            <p className="txt-amber">{warnings.filter((w) => !w.startsWith("twin exclusion")).join(" · ")}</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StatusBar() {
   const status = useApp((s) => s.status);
   const control = useApp((s) => s.control);
@@ -197,6 +245,8 @@ function StatusBar() {
   const origin = useAppStore().getState().cellOrigin;
   const lv = lockView(control, requested);
   const warnings = status?.twin_warnings ?? [];
+  const exclusions = status?.twin_exclusions ?? [];
+  const [showEx, setShowEx] = useState(false);
   const linkTone = link === "live" ? "tone-ok" : link === "stale" || link === "connecting" ? "tone-warn" : "tone-error";
   return (
     <footer className="statusbar">
@@ -218,11 +268,12 @@ function StatusBar() {
       <span className="item">
         <span className="k">Safety</span> <span className={status?.safety.state === "ok" ? "v" : "tone-red"}>{status?.safety.state ?? "-"}</span>
       </span>
-      {warnings.length > 0 && (
-        <span className="item tone-amber" title={warnings.join("\n")}>
-          Twin: {warnings.length} named simulation exclusion{warnings.length > 1 ? "s" : ""}
-        </span>
+      {exclusions.length > 0 && (
+        <button className="item tone-amber linkish" data-testid="status-exclusions" onClick={() => setShowEx(true)} title="List the named simulation exclusions">
+          Twin: {exclusions.length} named simulation exclusion{exclusions.length > 1 ? "s" : ""}
+        </button>
       )}
+      {showEx && <ExclusionsDialog exclusions={exclusions} warnings={warnings} onClose={() => setShowEx(false)} />}
       <span className="grow" />
       <span className="item">Bench frame, mm, Z up</span>
     </footer>

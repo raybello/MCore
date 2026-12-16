@@ -7,7 +7,7 @@ export default defineConfig({
   globalSetup: "./e2e/global-setup.ts",
   fullyParallel: false,
   workers: 2,
-  timeout: 420_000,
+  timeout: 1_500_000, // a dry run checks every hand-off and transit against the fixed structure too (SW-ORC-R38): ~270 s for e2e-smoke on a loaded workstation
   expect: { timeout: 60_000 }, // dry runs plan transits cold on the simulator (self-collision included, SW-ORC-R37)
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
