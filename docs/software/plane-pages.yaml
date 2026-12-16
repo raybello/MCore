@@ -1,0 +1,28 @@
+# Plane pages for docs/software/*.md, maintained by tools/plane_docs_sync.py (CI: .github/workflows/plane-docs-sync.yml).
+# page_id is filled in by the tool; keep it committed so runs are idempotent by id (the tool also finds a page by
+# its exact name). Pages stay top-level (AGENTS.md 6b); the parent page links them in its "Software guides" section.
+base: https://plane.raybello.com
+workspace: voltpak
+project: 0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c
+index_page_id: 6ac639e0-15bb-46ad-b293-4c66f5af20f7
+parent_page_id: 6aef1a22-d5f1-46b0-9d89-671032056b11
+title_prefix: 'MCore · Software · '
+pages:
+  architecture.md:
+    title: Architecture
+    summary: components, deployment, network, data flow, collision twin, safety boundary,
+      security
+    page_id: 0dab5f08-7ddb-4e76-ae34-023901e5eefa
+  simulation-setup.md:
+    title: Simulation setup
+    summary: from a clean machine to a running simulated cell, desktop and web app
+    page_id: 5ba51db6-cc69-49e2-8eef-4e0f3f91798e
+  cell-pc-setup.md:
+    title: Cell PC setup
+    summary: provisioning the cell PC, SW-ORC service, network, firmware for every
+      board, updates
+    page_id: 62c11d58-29eb-4cf7-934d-41be022d0feb
+  system-requirements.md:
+    title: System requirements
+    summary: measured minimum and recommended specs for the cell PC and operator machines
+    page_id: 50cb0f34-b326-403f-a2a5-20f64f4ed757
