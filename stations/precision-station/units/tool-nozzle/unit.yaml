@@ -3,7 +3,7 @@ name: Placement nozzle tool (vacuum + theta)
 plane: MCORE-31
 kind: hardware
 gate: M4
-stage: review
+stage: build
 owner: agent:gemini-prs-t4n
 depends_on:
 - PRS-DCK

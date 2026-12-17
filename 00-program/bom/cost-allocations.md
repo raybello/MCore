@@ -11,7 +11,7 @@
 | PRS-T1S | [MCORE-28](https://plane.raybello.com/voltpak/browse/MCORE-28/) | build | designed, 21 unpriced lines | 0 | 80 | **80** | 0 | 42 | `stations/precision-station/units/tool-scribe/02-design/bom.csv` |
 | PRS-T2P | [MCORE-29](https://plane.raybello.com/voltpak/browse/MCORE-29/) | build | designed, BOM priced | 250 | 0 | **250** | 0 | 131 | `stations/precision-station/units/tool-probe/02-design/bom.csv` |
 | PRS-T3D | [MCORE-30](https://plane.raybello.com/voltpak/browse/MCORE-30/) | build | designed, BOM priced | 90 | 0 | **90** | 0 | 47 | `stations/precision-station/units/tool-dispense/02-design/bom.csv` |
-| PRS-T4N | [MCORE-31](https://plane.raybello.com/voltpak/browse/MCORE-31/) | review | designed, BOM priced | 175 | 0 | **175** | 0 | 91 | `stations/precision-station/units/tool-nozzle/02-design/bom.csv` |
+| PRS-T4N | [MCORE-31](https://plane.raybello.com/voltpak/browse/MCORE-31/) | build | designed, BOM priced | 175 | 0 | **175** | 0 | 91 | `stations/precision-station/units/tool-nozzle/02-design/bom.csv` |
 | ARM-INT | [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) | build | designed, 17 unpriced lines | 1,058 | 210 | **1,268** | 1,058 | 110 | `stations/arm-station/units/arm-integration/02-design/bom.csv` |
 | ARM-ATC | [MCORE-33](https://plane.raybello.com/voltpak/browse/MCORE-33/) | build | designed, 7 unpriced lines | 114 | 0 | **114** | 0 | 59 | `stations/arm-station/units/tool-changer/02-design/bom.csv` |
 | ARM-WEE | [MCORE-34](https://plane.raybello.com/voltpak/browse/MCORE-34/) | build | designed, 3 unpriced lines | 186 | 0 | **186** | 0 | 97 | `stations/arm-station/units/wafer-end-effector/02-design/bom.csv` |
