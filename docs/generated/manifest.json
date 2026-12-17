@@ -1,8 +1,8 @@
 {
-  "commit": "e95eb088cf40",
+  "commit": "b06957a6ee6d",
   "inputs": {
-    "placements_yaml": "b85cc15c29147d0c",
-    "materials_yaml": "a660809c8709ffb2",
+    "placements_yaml": "7a42ec0909fbed46",
+    "materials_yaml": "4c012d2c74a58e10",
     "units_yaml": "80f1d3034986731c",
     "recipes": {
       "e2e-smoke.yaml": "853a104b0abe95bf",
