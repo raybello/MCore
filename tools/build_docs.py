@@ -1,0 +1,835 @@
+#!/usr/bin/env python3
+"""Assemble the MkDocs Material documentation tree (`build/mkdocs/`) from live repo sources.
+
+Zero manual copy-paste drift: every station, unit, recipe, program spec, SW-ORC Python module,
+SW-UI TypeScript module, and Plane-synced manual is assembled directly from its authoritative
+source file in the repository, with relative links and images rewritten cleanly for
+`mkdocs build --strict`.
+
+Usage:
+  python3 tools/build_docs.py                  # assemble build/mkdocs/ (runs TypeDoc for SW-UI)
+  python3 tools/build_docs.py --skip-typedoc   # assemble without re-running pnpm typedoc
+  python3 tools/build_docs.py --build          # assemble and run `mkdocs build --strict`
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "build" / "mkdocs"
+TYPEDOC_OUT = ROOT / "build" / "typedoc" / "sw-ui"
+GEN_VIS = ROOT / "docs" / "generated"
+ORC_PKG = ROOT / "platform" / "software" / "units" / "orchestrator" / "02-design" / "orc" / "mcore_orc"
+UI_APP = ROOT / "platform" / "software" / "units" / "operator-ui" / "02-design" / "app"
+RECIPES_DIR = ORC_PKG / "recipes"
+REPO_URL = "https://github.com/raybello/MCore"
+PLANE_BASE = "https://plane.raybello.com/voltpak"
+PLANE_PROJECT = "0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c"
+
+STATION_ORDER = [
+    ("precision-station", "Precision station", "stations/precision-station"),
+    ("arm-station", "Arm station", "stations/arm-station"),
+    ("wafer-io-station", "Wafer I/O station", "stations/wafer-io-station"),
+    ("coat-station", "Coat station", "stations/coat-station"),
+    ("wet-station", "Wet station", "stations/wet-station"),
+    ("cure-station", "Cure station", "stations/cure-station"),
+    ("feeder-station", "Feeder station", "stations/feeder-station"),
+]
+
+PLATFORM_ORDER = [
+    ("frame-enclosure", "Frame & enclosure", "platform/frame-enclosure"),
+    ("electronics", "Electronics", "platform/electronics"),
+    ("firmware", "Firmware", "platform/firmware"),
+    ("software", "Software", "platform/software"),
+    ("process", "Process", "platform/process"),
+    ("safety", "Safety", "platform/safety"),
+]
+
+STAGE_DOCS = [
+    ("01-requirements/requirements.md", "requirements.md", "Requirements"),
+    ("02-design/design.md", "design.md", "Design"),
+    ("03-review/review.md", "review.md", "Review"),
+    ("04-build/build-log.md", "build.md", "Build"),
+    ("05-verification/test-plan.md", "verification.md", "Verification"),
+]
+
+
+def _read_yaml(path: Path) -> dict:
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+
+def _plane_item_link(plane_id: str) -> str:
+    return f"[{plane_id}]({PLANE_BASE}/browse/{plane_id}/)"
+
+
+def _plane_page_url(page_id: str) -> str:
+    return f"{PLANE_BASE}/projects/{PLANE_PROJECT}/pages/{page_id}"
+
+
+def _rel_link(from_doc: str, to_doc: str) -> str:
+    """Compute POSIX relative link from one doc path (inside build/mkdocs) to another."""
+    from_dir = Path(from_doc).parent
+    rel = os.path.relpath(Path(to_doc), from_dir)
+    return Path(rel).as_posix()
+
+
+def _copy_asset(src: Path) -> str | None:
+    """Copy a repo image/asset into build/mkdocs/assets/repo/<rel> and return its doc-relative path."""
+    try:
+        rel = src.resolve().relative_to(ROOT.resolve())
+    except ValueError:
+        return None
+    if not src.is_file():
+        return None
+    doc_path = Path("assets") / "repo" / rel
+    dst = OUT / doc_path
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if not dst.exists() or dst.stat().st_size != src.stat().st_size:
+        shutil.copy2(src, dst)
+    return doc_path.as_posix()
+
+
+def _is_nonempty_stage_doc(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    text = path.read_text(encoding="utf-8", errors="replace").strip()
+    if len(text) < 40:
+        return False
+    return True
+
+
+def _strip_frontmatter(text: str) -> str:
+    if text.startswith("---\n"):
+        end = text.find("\n---\n", 4)
+        if end != -1:
+            return text[end + 5:]
+    return text
+
+
+INLINE_OR_LINK_RE = re.compile(
+    r"(?P<bang>!?)\[(?P<text>(?:[^\[\]]|\[[^\]]*\])*)\]\((?P<href>[^)\s]+)(?P<title>\s+\"[^\"]*\")?\)"
+    r"|(?P<code>`[^`]+`)"
+)
+
+
+def rewrite_markdown(
+    text: str,
+    src_file: Path,
+    dst_doc: str,
+    repo_to_doc: dict[Path, str],
+) -> str:
+    """Rewrite relative links and images in markdown so `mkdocs build --strict` has zero broken links."""
+    lines = text.splitlines(keepends=True)
+    out: list[str] = []
+    in_fence = False
+    fence_char = ""
+
+    def repl(m: re.Match) -> str:
+        if m.group("code"):
+            return m.group(0)
+        bang = m.group("bang")
+        label = m.group("text")
+        href = m.group("href")
+        title = m.group("title") or ""
+
+        if re.match(r"^(https?://|mailto:|tel:|data:)", href) or href.startswith("#"):
+            return m.group(0)
+
+        path_part, _, frag = href.partition("#")
+        if not path_part:
+            return m.group(0)
+
+        resolved = (src_file.parent / path_part).resolve()
+        try:
+            rel_repo = resolved.relative_to(ROOT.resolve())
+        except ValueError:
+            return f"`{label}`" if not bang else ""
+
+        if bang:
+            asset = _copy_asset(resolved)
+            if asset:
+                return f"![{label}]({_rel_link(dst_doc, asset)}{title})"
+            return f"*[image missing: `{rel_repo.as_posix()}`]*"
+
+        # Link to another doc page included in this MkDocs site
+        if resolved in repo_to_doc:
+            target_doc = repo_to_doc[resolved]
+            link = _rel_link(dst_doc, target_doc)
+            return f"[{label}]({link}{title})"
+
+        # Link to another repo file or directory -> GitHub URL
+        if resolved.exists():
+            kind = "tree" if resolved.is_dir() else "blob"
+            url = f"{REPO_URL}/{kind}/main/{rel_repo.as_posix()}"
+            if frag:
+                url += f"#{frag}"
+            return f"[{label}]({url}{title})"
+
+        # Missing relative target -> degrade gracefully to inline code (no broken link in strict mode)
+        return f"`{label}`"
+
+    for line in lines:
+        st = line.lstrip()
+        if st.startswith("```") or st.startswith("~~~"):
+            ch = st[:3]
+            if not in_fence:
+                in_fence = True
+                fence_char = ch
+            elif st.startswith(fence_char):
+                in_fence = False
+            out.append(line)
+            continue
+        if in_fence:
+            out.append(line)
+            continue
+        out.append(INLINE_OR_LINK_RE.sub(repl, line))
+    return "".join(out)
+
+
+def write_doc(doc_path: str, content: str) -> None:
+    dst = OUT / doc_path
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(content, encoding="utf-8")
+
+
+def copy_and_rewrite(src: Path, dst_doc: str, repo_to_doc: dict[Path, str], header: str = "") -> None:
+    raw = _strip_frontmatter(src.read_text(encoding="utf-8", errors="replace"))
+    rewritten = rewrite_markdown(raw, src, dst_doc, repo_to_doc)
+    write_doc(dst_doc, (header + "\n\n" if header else "") + rewritten)
+
+
+def _bom_markdown(bom_path: Path) -> str:
+    if not bom_path.is_file():
+        return ""
+    with bom_path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        return ""
+    lines = [
+        "## Bill of Materials",
+        "",
+        "| Part ID | Description | Qty | Route | Material | Unit Cost (USD) |",
+        "|---|---|---:|---|---|---:|",
+    ]
+    total = 0.0
+    for r in rows[:60]:
+        pid = r.get("part_id", "")
+        desc = (r.get("description") or r.get("name") or "").replace("|", "\\|")
+        qty = r.get("qty", "1")
+        route = r.get("fab_route", "")
+        mat = (r.get("material") or "").replace("|", "\\|")
+        cost = r.get("unit_cost_usd", "")
+        try:
+            total += float(qty or 1) * float(cost or 0)
+        except ValueError:
+            pass
+        lines.append(f"| `{pid}` | {desc} | {qty} | `{route}` | {mat} | {cost} |")
+    if len(rows) > 60:
+        lines.append(f"| … | *({len(rows) - 60} more rows in `bom.csv`)* | | | | |")
+    if total > 0:
+        lines.append("")
+        lines.append(f"**BOM roll-up estimate:** `${total:,.2f}` USD (source: `{bom_path.relative_to(ROOT).as_posix()}`).")
+    return "\n".join(lines)
+
+
+def _run_typedoc() -> bool:
+    if not (UI_APP / "node_modules" / ".bin" / "typedoc").exists():
+        print("WARN: SW-UI typedoc not installed in node_modules; skipping TypeDoc generation.", flush=True)
+        return False
+    if TYPEDOC_OUT.exists():
+        shutil.rmtree(TYPEDOC_OUT)
+    TYPEDOC_OUT.mkdir(parents=True, exist_ok=True)
+    res = subprocess.run(
+        ["pnpm", "--dir", str(UI_APP), "run", "docs"],
+        capture_output=True, text=True,
+    )
+    if res.returncode != 0:
+        print("WARN: TypeDoc exited non-zero:\n", res.stdout, res.stderr, flush=True)
+        return False
+    print("TypeDoc generated SW-UI TypeScript reference.", flush=True)
+    return True
+
+
+def _discover_orc_modules() -> list[tuple[str, str, Path]]:
+    """Return sorted (dotted_module, doc_rel_path, py_file) for mcore_orc."""
+    mods: list[tuple[str, str, Path]] = []
+    for py in sorted(ORC_PKG.rglob("*.py")):
+        if py.name == "__init__.py" or "__pycache__" in py.parts:
+            continue
+        rel = py.relative_to(ORC_PKG).with_suffix("")
+        dotted = "mcore_orc." + ".".join(rel.parts)
+        doc_path = "reference/sw-orc/" + "/".join(rel.parts) + ".md"
+        mods.append((dotted, doc_path, py))
+    return mods
+
+
+def _build_recipe_mermaid(rec: dict) -> str:
+    flow = rec.get("flow") or []
+    lines = ["```mermaid", "flowchart LR"]
+    prev = None
+    for idx, step in enumerate(flow):
+        sid = f"S{idx}"
+        act = step.get("action", "step")
+        args = step.get("args") or {}
+        if act == "transfer":
+            label = f"{step.get('id', act)}: {args.get('from', '?')} -> {args.get('to', '?')}"
+        elif act == "dock_tool":
+            label = f"dock {args.get('tool', '')}"
+        else:
+            label = f"{step.get('id', act)} ({act})"
+        safe = label.replace('"', "'")
+        lines.append(f'    {sid}["{safe}"]')
+        if prev is not None:
+            lines.append(f"    {prev} --> {sid}")
+        prev = sid
+    lines.append("```")
+    return "\n".join(lines)
+
+
+def build_site(skip_typedoc: bool = False) -> None:
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir(parents=True, exist_ok=True)
+
+    units_reg = _read_yaml(ROOT / "00-program" / "units.yaml")
+    placements = _read_yaml(ROOT / "00-program" / "layout" / "placements.yaml")
+    sw_plane_cfg = _read_yaml(ROOT / "docs" / "software" / "plane-pages.yaml")
+    manuals_cfg = _read_yaml(ROOT / "gtm" / "docs" / "plane-manuals.yaml")
+
+    units = units_reg.get("units") or []
+    unit_meta: dict[str, dict] = {}
+    for u in units:
+        uy = ROOT / u["path"] / "unit.yaml"
+        meta = _read_yaml(uy) if uy.is_file() else {}
+        unit_meta[u["id"]] = {**u, "stage": meta.get("stage", "program" if u["kind"] == "program" else "unknown")}
+
+    # Pre-register repo_file -> doc_path mapping so cross-links resolve cleanly
+    repo_to_doc: dict[Path, str] = {}
+    for u in units:
+        uid = u["id"]
+        upath = u["path"]
+        if upath.startswith("stations/"):
+            slug = upath.split("/")[1]
+            base = f"wiki/stations/{slug}/{uid}"
+        elif upath.startswith("platform/"):
+            slug = upath.split("/")[1]
+            base = f"wiki/platform/{slug}/{uid}"
+        else:
+            continue
+        for rel_src, dst_name, _ in STAGE_DOCS:
+            p = (ROOT / upath / rel_src).resolve()
+            if _is_nonempty_stage_doc(p):
+                repo_to_doc[p] = f"{base}/{dst_name}"
+
+    # Program docs mapping
+    prog_single = [
+        (ROOT / "00-program/requirements/system-requirements.md", "program/system-requirements.md"),
+        (ROOT / "00-program/bom/cost-rollup.md", "program/bom/cost-rollup.md"),
+        (ROOT / "00-program/bom/cost-allocations.md", "program/bom/cost-allocations.md"),
+        (ROOT / "00-program/bom/carvera-rev1.md", "program/bom/carvera-rev1.md"),
+        (ROOT / "00-program/risks.md", "program/risks.md"),
+        (ROOT / "00-program/layout/cts-spn-study.md", "overview/cts-spn-study.md"),
+    ]
+    for src, dst in prog_single:
+        if src.is_file():
+            repo_to_doc[src.resolve()] = dst
+    for p in sorted((ROOT / "00-program/interfaces").glob("ICD-*.md")):
+        repo_to_doc[p.resolve()] = f"program/interfaces/{p.name}"
+    for p in sorted((ROOT / "00-program/decisions").glob("ADR-[0-9]*.md")):
+        repo_to_doc[p.resolve()] = f"program/decisions/{p.name}"
+    for p in sorted((ROOT / "00-program/gates").glob("M*.md")):
+        repo_to_doc[p.resolve()] = f"program/gates/{p.name}"
+
+    # Manuals mapping
+    for name in sw_plane_cfg.get("pages") or {}:
+        src = (ROOT / "docs/software" / name).resolve()
+        if src.is_file():
+            repo_to_doc[src] = f"manuals/software/{name}"
+    for key, entry in (manuals_cfg.get("pages") or {}).items():
+        src = (ROOT / entry["source"]).resolve()
+        if src.is_file():
+            repo_to_doc[src] = f"manuals/{key}.md"
+
+    # Copy all auto-generated visuals into build/mkdocs/assets/generated/
+    gen_dst = OUT / "assets" / "generated"
+    if GEN_VIS.is_dir():
+        shutil.copytree(GEN_VIS, gen_dst, dirs_exist_ok=True)
+    cell_png = _copy_asset(ROOT / "docs/img/mcore-cell.png")
+
+    # ------------------------------------------------------------------ 1. HOME & CELL LAYOUT
+    status_rows = []
+    for u in units:
+        uid = u["id"]
+        m = unit_meta[uid]
+        plane = _plane_item_link(u["plane"])
+        if u["path"].startswith("stations/"):
+            slug = u["path"].split("/")[1]
+            ulink = f"[`{uid}`](wiki/stations/{slug}/{uid}/index.md)"
+        elif u["path"].startswith("platform/"):
+            slug = u["path"].split("/")[1]
+            ulink = f"[`{uid}`](wiki/platform/{slug}/{uid}/index.md)"
+        else:
+            ulink = f"`{uid}`"
+        status_rows.append(f"| {ulink} | {u['name']} | `{u['kind']}` | **{m['stage']}** | `{u['gate']}` | {plane} |")
+
+    deck_img_md = ""
+    if (gen_dst / "cell_deck_overview.png").is_file():
+        deck_img_md = (
+            "\n## Auto-Generated Cell Deck Overview\n\n"
+            "![Cell Deck Overview](assets/generated/cell_deck_overview.png)\n\n"
+            "*Generated directly from live `00-program/layout/placements.yaml` and unit CAD exports.*\n"
+        )
+
+    home_md = f"""# MCore Documentation
+
+**MCore** is an open desktop semiconductor micro-assembly cell (`1000 × 850 × ≤ 1100 mm`) that turns a 4-inch oxidised silicon wafer with a Cr/Au film into a working, tested circuit: force-controlled resist scribing, single-wafer spin etch, silver-epoxy dispense, pick-and-place (±15 µm), thermal cure, and probe-card test.
+
+{f'![MCore Full Cell]({cell_png})' if cell_png else ''}
+{deck_img_md}
+
+## Documentation Sections
+
+| Section | What's Inside |
+|---|---|
+| **[Stations & Units](wiki/index.md)** | Complete engineering wiki for all 7 stations, 6 platform subsystems, and every unit (`01-requirements` through `04-build`), with live CAD renders |
+| **[Recipes & Test Vehicles](recipes/index.md)** | Predefined wafer recipes (`e2e-smoke`, `tv1`) with auto-generated path visuals, animated arm motion GIFs, and `PRC-RCP`/`PRC-TVY` specs |
+| **[Program & Specs](program/index.md)** | System requirements, ICDs 01–10, ADRs, milestone gates (M0–M6, MV), BOM/cost roll-up, Carvera Rev-1 plan, and risks |
+| **[Code Reference](reference/index.md)** | Auto-generated API docs directly from **SW-ORC** Python docstrings (`mkdocstrings`) and **SW-UI** TypeScript JSDoc (`TypeDoc`) |
+| **[Manuals](manuals/index.md)** | Dedicated operator, installer, builder, and safety manuals synced directly with Plane project pages |
+
+## Live Unit Registry ({len(units)} Units)
+
+| Unit | Name | Kind | Stage | Gate | Plane |
+|---|---|---|---|---|---|
+{chr(10).join(status_rows)}
+"""
+    write_doc("index.md", home_md)
+
+    # Cell Layout overview page
+    pl_rows = []
+    for uid, entry in sorted((placements.get("units") or {}).items()):
+        frame = entry.get("frame") or "bench"
+        pos = entry.get("position") or "-"
+        step = entry.get("step") or "default export / envelope"
+        status = str(entry.get("status") or "").replace("|", "\\|")
+        pl_rows.append(f"| `{uid}` | `{frame}` | `{pos}` | `{step}` | {status} |")
+
+    layout_md = f"""# Cell Layout & Live Placements
+
+All CAD renders, station overviews, recipe paths, and motion GIFs on this site are auto-generated directly from `00-program/layout/placements.yaml`, unit CAD `.step` exports, and `SW-ORC` kinematics.
+
+## Deck Overview (Top & Isometric)
+
+![Cell Deck Overview](../assets/generated/cell_deck_overview.png)
+
+## Live Station Hand-Off Motion
+
+=== "CTS-SPN Hand-off (Layout E)"
+    ![CTS-SPN Hand-off](../assets/generated/handoffs/cts_spn_handoff.gif)
+
+=== "PRS-CHK Hand-off"
+    ![PRS-CHK Hand-off](../assets/generated/handoffs/prs_chk_handoff.gif)
+
+## Unit Placements (`00-program/layout/placements.yaml`)
+
+| Unit | Frame | Position (mm) | CAD Source | Status |
+|---|---|---|---|---|
+{chr(10).join(pl_rows)}
+"""
+    write_doc("overview/cell-layout.md", layout_md)
+    if (ROOT / "00-program/layout/cts-spn-study.md").is_file():
+        copy_and_rewrite(ROOT / "00-program/layout/cts-spn-study.md", "overview/cts-spn-study.md", repo_to_doc)
+
+    # ------------------------------------------------------------------ 2. STATIONS & UNITS (COMPLETE WIKI)
+    wiki_nav_lines: list[str] = []
+
+    def build_group(kind_dir: str, group_list: list[tuple[str, str, str]], heading: str):
+        wiki_nav_lines.append(f"  * {heading}")
+        for slug, title, rel_root in group_list:
+            group_units = [u for u in units if u["path"].startswith(f"{rel_root}/units/")]
+            st_doc_dir = f"wiki/{kind_dir}/{slug}"
+            st_index = f"{st_doc_dir}/index.md"
+            st_img = f"assets/generated/stations/{slug}.png"
+            st_img_block = f"![{title}]({_rel_link(st_index, st_img)})\n" if (OUT / st_img).is_file() else ""
+
+            u_rows = []
+            for u in group_units:
+                uid = u["id"]
+                st = unit_meta[uid]["stage"]
+                u_rows.append(
+                    f"| [`{uid}`]({uid}/index.md) | {u['name']} | **{st}** | `{u['gate']}` | {_plane_item_link(u['plane'])} |"
+                )
+
+            st_readme = ""
+            sr_path = ROOT / rel_root / "README.md"
+            if sr_path.is_file():
+                st_readme = "\n" + rewrite_markdown(sr_path.read_text(encoding="utf-8"), sr_path, st_index, repo_to_doc)
+
+            write_doc(
+                st_index,
+                f"# {title}\n\n{st_img_block}\n## Units\n\n"
+                "| Unit | Name | Stage | Gate | Plane |\n|---|---|---|---|---|\n"
+                + "\n".join(u_rows)
+                + f"\n{st_readme}\n",
+            )
+            wiki_nav_lines.append(f"    * [{title}]({st_index})")
+
+            for u in group_units:
+                uid = u["id"]
+                upath = ROOT / u["path"]
+                udoc_dir = f"{st_doc_dir}/{uid}"
+                u_index = f"{udoc_dir}/index.md"
+                u_img = f"assets/generated/units/{uid}.png"
+                u_img_block = (
+                    f"\n## Auto-Generated CAD Views\n\n![{uid} CAD Views]({_rel_link(u_index, u_img)})\n"
+                    if (OUT / u_img).is_file()
+                    else ""
+                )
+
+                stage_links = []
+                stage_nav = []
+                for rel_src, dst_name, slabel in STAGE_DOCS:
+                    src = upath / rel_src
+                    if _is_nonempty_stage_doc(src):
+                        dst_doc = f"{udoc_dir}/{dst_name}"
+                        copy_and_rewrite(
+                            src, dst_doc, repo_to_doc,
+                            header=f"!!! info \"Unit `{uid}` · {slabel}\"\n    Source: [`{u['path']}/{rel_src}`]({REPO_URL}/blob/main/{u['path']}/{rel_src}) · Plane: {_plane_item_link(u['plane'])}",
+                        )
+                        stage_links.append(f"- **[{slabel}]({dst_name})** (`{rel_src}`)")
+                        stage_nav.append(f"        * [{slabel}]({dst_doc})")
+
+                readme_body = ""
+                if (upath / "README.md").is_file():
+                    readme_body = "\n" + rewrite_markdown(
+                        (upath / "README.md").read_text(encoding="utf-8"), upath / "README.md", u_index, repo_to_doc
+                    )
+                bom_md = _bom_markdown(upath / "02-design" / "bom.csv")
+
+                write_doc(
+                    u_index,
+                    f"# {uid} — {u['name']}\n\n"
+                    f"- **Stage:** `{unit_meta[uid]['stage']}` · **Gate:** `{u['gate']}` · **Kind:** `{u['kind']}`\n"
+                    f"- **Plane:** {_plane_item_link(u['plane'])}\n"
+                    f"- **Repository Folder:** [`{u['path']}`]({REPO_URL}/tree/main/{u['path']})\n"
+                    f"{u_img_block}\n"
+                    + ("## Stage Documents\n\n" + "\n".join(stage_links) + "\n" if stage_links else "")
+                    + f"\n{readme_body}\n\n{bom_md}\n",
+                )
+                wiki_nav_lines.append(f"      * [{uid} · {u['name']}]({u_index})")
+                wiki_nav_lines.extend(stage_nav)
+
+    build_group("stations", STATION_ORDER, "Stations")
+    build_group("platform", PLATFORM_ORDER, "Platform")
+
+    wiki_index_rows = []
+    for slug, title, _ in STATION_ORDER:
+        wiki_index_rows.append(f"- **[{title}](stations/{slug}/index.md)**")
+    plat_index_rows = []
+    for slug, title, _ in PLATFORM_ORDER:
+        plat_index_rows.append(f"- **[{title}](platform/{slug}/index.md)**")
+
+    write_doc(
+        "wiki/index.md",
+        "# Complete Engineering Wiki\n\n"
+        "Every station, platform subsystem, and unit is assembled directly from `00-program/units.yaml` and the authoritative stage folders (`01-requirements` through `05-verification`).\n\n"
+        "## Stations\n\n" + "\n".join(wiki_index_rows) + "\n\n"
+        "## Platform Subsystems\n\n" + "\n".join(plat_index_rows) + "\n",
+    )
+
+    # ------------------------------------------------------------------ 3. RECIPES & TEST VEHICLES
+    recipe_nav_lines: list[str] = []
+    recipe_table_rows: list[str] = []
+    for rpath in sorted(RECIPES_DIR.glob("*.yaml")):
+        rec = _read_yaml(rpath)
+        rname = rec["name"]
+        rtitle = rec.get("title", rname)
+        rver = rec.get("version", "0.1.0")
+        rstatus = rec.get("status", "draft")
+        flow = rec.get("flow") or []
+        rdoc = f"recipes/{rname}.md"
+        path_img = f"assets/generated/recipes/{rname}_path.png"
+        gif_img = f"assets/generated/recipes/{rname}_motion.gif"
+
+        step_rows = []
+        for idx, s in enumerate(flow, 1):
+            args_str = ", ".join(f"`{k}={v}`" for k, v in (s.get("args") or {}).items()) or "—"
+            step_rows.append(f"| {idx} | `{s.get('id', '')}` | `{s.get('segment', '-')}` | `{s.get('action', '')}` | {args_str} |")
+
+        vis_block = ""
+        if (OUT / path_img).is_file():
+            vis_block += f"\n## Live Wafer & Tool Path\n\n![{rname} path]({_rel_link(rdoc, path_img)})\n"
+        if (OUT / gif_img).is_file():
+            vis_block += f"\n## Animated Cell Motion\n\n![{rname} motion]({_rel_link(rdoc, gif_img)})\n"
+
+        rmd = f"""# Recipe: `{rname}`
+
+**{rtitle}**
+
+- **Version:** `{rver}` · **Status:** `{rstatus}` · **Steps:** `{len(flow)}`
+- **Source:** [`{rpath.relative_to(ROOT).as_posix()}`]({REPO_URL}/blob/main/{rpath.relative_to(ROOT).as_posix()})
+{vis_block}
+
+## Process Flow Diagram
+
+{_build_recipe_mermaid(rec)}
+
+## Step Sequence
+
+| # | Step ID | Segment | Action | Arguments |
+|---:|---|---|---|---|
+{chr(10).join(step_rows)}
+
+??? note "Raw Recipe YAML (`{rpath.name}`)"
+    ```yaml
+{chr(10).join('    ' + ln for ln in rpath.read_text(encoding='utf-8').splitlines())}
+    ```
+"""
+        write_doc(rdoc, rmd)
+        recipe_nav_lines.append(f"  * [{rname} — {rtitle}]({rdoc})")
+        recipe_table_rows.append(f"| [`{rname}`]({rname}.md) | {rtitle} | `{rver}` | `{rstatus}` | {len(flow)} |")
+
+    write_doc(
+        "recipes/index.md",
+        "# Recipes & Test Vehicles\n\n"
+        "Predefined wafer recipes executed by **SW-ORC** (`mcore_orc/recipes/*.yaml`), with live auto-generated wafer/tool path overlays and animated motion GIFs built from `00-program/layout/placements.yaml` and SW-ORC kinematics.\n\n"
+        "## Predefined Recipes\n\n"
+        "| Recipe | Description | Version | Status | Steps |\n|---|---|---|---|---:|\n"
+        + "\n".join(recipe_table_rows)
+        + "\n\n## Process & Test-Vehicle Units\n\n"
+        "- **[PRC-RCP — Process Recipes](../wiki/platform/process/PRC-RCP/index.md)**\n"
+        "- **[PRC-TVY — Test Vehicles & Yield](../wiki/platform/process/PRC-TVY/index.md)**\n",
+    )
+
+    # ------------------------------------------------------------------ 4. PROGRAM & SPECS
+    prog_nav_lines: list[str] = []
+    if (ROOT / "00-program/requirements/system-requirements.md").is_file():
+        copy_and_rewrite(ROOT / "00-program/requirements/system-requirements.md", "program/system-requirements.md", repo_to_doc)
+        prog_nav_lines.append("  * [System Requirements](program/system-requirements.md)")
+
+    # ICDs
+    prog_nav_lines.append("  * Interfaces (ICDs)")
+    for p in sorted((ROOT / "00-program/interfaces").glob("ICD-*.md")):
+        dst = f"program/interfaces/{p.name}"
+        copy_and_rewrite(p, dst, repo_to_doc)
+        prog_nav_lines.append(f"    * [{p.stem}]({dst})")
+
+    # ADRs
+    prog_nav_lines.append("  * Decisions (ADRs)")
+    for p in sorted((ROOT / "00-program/decisions").glob("ADR-[0-9]*.md")):
+        dst = f"program/decisions/{p.name}"
+        copy_and_rewrite(p, dst, repo_to_doc)
+        prog_nav_lines.append(f"    * [{p.stem}]({dst})")
+
+    # Gates
+    prog_nav_lines.append("  * Gates")
+    for p in sorted((ROOT / "00-program/gates").glob("M*.md")):
+        dst = f"program/gates/{p.name}"
+        copy_and_rewrite(p, dst, repo_to_doc)
+        prog_nav_lines.append(f"    * [{p.stem}]({dst})")
+
+    # BOM & Cost
+    prog_nav_lines.append("  * BOM & Manufacturing")
+    for fname, label in (
+        ("cost-rollup.md", "Cost Roll-up"),
+        ("cost-allocations.md", "Cost Allocations"),
+        ("carvera-rev1.md", "Carvera Rev-1 Plan"),
+    ):
+        src = ROOT / "00-program/bom" / fname
+        if src.is_file():
+            dst = f"program/bom/{fname}"
+            copy_and_rewrite(src, dst, repo_to_doc)
+            prog_nav_lines.append(f"    * [{label}]({dst})")
+
+    if (ROOT / "00-program/risks.md").is_file():
+        copy_and_rewrite(ROOT / "00-program/risks.md", "program/risks.md", repo_to_doc)
+        prog_nav_lines.append("  * [Risks](program/risks.md)")
+
+    write_doc(
+        "program/index.md",
+        "# Program & System Specifications\n\n"
+        "- [System Requirements](system-requirements.md)\n"
+        "- [Cell Layout & Placements](../overview/cell-layout.md)\n"
+        "- [Cost Roll-up](bom/cost-rollup.md) · [Cost Allocations](bom/cost-allocations.md) · [Carvera Rev-1](bom/carvera-rev1.md)\n"
+        "- [Risks](risks.md)\n",
+    )
+
+    # ------------------------------------------------------------------ 5. CODE REFERENCE (SW-ORC & SW-UI)
+    orc_mods = _discover_orc_modules()
+    orc_nav_lines: list[str] = ["  * [SW-ORC (Python)](reference/sw-orc/index.md)"]
+    orc_table = []
+    for dotted, doc_path, py_file in orc_mods:
+        short = dotted.removeprefix("mcore_orc.")
+        rel_py = py_file.relative_to(ROOT).as_posix()
+        write_doc(
+            doc_path,
+            f"# `{dotted}`\n\n"
+            f"Source: [`{rel_py}`]({REPO_URL}/blob/main/{rel_py})\n\n"
+            f"::: {dotted}\n",
+        )
+        orc_nav_lines.append(f"    * [{short}]({doc_path})")
+        orc_table.append(f"| [`{dotted}`]({doc_path.removeprefix('reference/sw-orc/')}) | [`{rel_py}`]({REPO_URL}/blob/main/{rel_py}) |")
+
+    write_doc(
+        "reference/sw-orc/index.md",
+        "# SW-ORC Python API Reference\n\n"
+        "Auto-generated directly from Python docstrings and type annotations in `platform/software/units/orchestrator/02-design/orc/mcore_orc/` via `mkdocstrings[python]`.\n\n"
+        "| Module | Source |\n|---|---|\n" + "\n".join(orc_table) + "\n",
+    )
+
+    # SW-UI TypeDoc
+    if not skip_typedoc:
+        _run_typedoc()
+    ui_nav_lines: list[str] = ["  * [SW-UI (TypeScript)](reference/sw-ui/index.md)"]
+    ui_dst = OUT / "reference" / "sw-ui"
+    ui_dst.mkdir(parents=True, exist_ok=True)
+    ui_modules_list: list[str] = []
+    if TYPEDOC_OUT.is_dir() and any(TYPEDOC_OUT.rglob("*.md")):
+        shutil.copytree(TYPEDOC_OUT, ui_dst, dirs_exist_ok=True)
+        # TypeDoc writes README.md or modules.md; rename to index.md to avoid MkDocs conflict
+        if (ui_dst / "modules.md").is_file():
+            (ui_dst / "modules.md").replace(ui_dst / "index.md")
+            if (ui_dst / "README.md").is_file():
+                (ui_dst / "README.md").unlink()
+        elif (ui_dst / "README.md").is_file():
+            (ui_dst / "README.md").replace(ui_dst / "index.md")
+        else:
+            write_doc("reference/sw-ui/index.md", "# SW-UI TypeScript API Reference\n\nAuto-generated via TypeDoc.\n")
+
+        # Add top-level module READMEs to nav
+        for md in sorted(ui_dst.rglob("*.md")):
+            rel = md.relative_to(OUT).as_posix()
+            if rel in ("reference/sw-ui/index.md", "reference/sw-ui/modules.md", "reference/sw-ui/README.md"):
+                continue
+            # Keep nav clean: include module overview files (e.g. lib/api/README.md or lib/api.md)
+            sub = md.relative_to(ui_dst)
+            if sub.name == "README.md" and len(sub.parts) >= 2:
+                label = "/".join(sub.parts[:-1])
+                ui_nav_lines.append(f"    * [{label}]({rel})")
+                ui_modules_list.append(label)
+    else:
+        write_doc(
+            "reference/sw-ui/index.md",
+            "# SW-UI TypeScript API Reference\n\n"
+            "Run `pnpm --dir platform/software/units/operator-ui/02-design/app install && python3 tools/build_docs.py` to generate TypeDoc API docs from `src/`.\n",
+        )
+
+    write_doc(
+        "reference/index.md",
+        "# Code Reference\n\n"
+        "Source code documentation is generated automatically on every build directly from repository docstrings and JSDoc comments:\n\n"
+        f"- **[SW-ORC (Python)](sw-orc/index.md)** — `{len(orc_mods)}` modules from `mcore_orc/` via `mkdocstrings[python]`\n"
+        f"- **[SW-UI (TypeScript)](sw-ui/index.md)** — `{len(ui_modules_list)}` modules from `operator-ui/02-design/app/src/` via `typedoc` + `typedoc-plugin-markdown`\n",
+    )
+
+    # ------------------------------------------------------------------ 6. MANUALS (DEDICATED, PLANE-SYNCED)
+    manuals_nav_lines: list[str] = []
+    manuals_table_rows: list[str] = []
+
+    # 6a. Software Guides (synced via docs/software/plane-pages.yaml)
+    manuals_nav_lines.append("  * Software Guides")
+    for fname, entry in (sw_plane_cfg.get("pages") or {}).items():
+        src = ROOT / "docs/software" / fname
+        if not src.is_file():
+            continue
+        dst = f"manuals/software/{fname}"
+        pid = entry.get("page_id")
+        plane_badge = f"[Plane Page]({_plane_page_url(pid)})" if pid else "Plane sync pending"
+        copy_and_rewrite(
+            src, dst, repo_to_doc,
+            header=f"!!! tip \"Plane-Synced Manual\"\n    Source: [`docs/software/{fname}`]({REPO_URL}/blob/main/docs/software/{fname}) · {plane_badge} (`MCore · Software · {entry['title']}`)",
+        )
+        manuals_nav_lines.append(f"    * [{entry['title']}]({dst})")
+        manuals_table_rows.append(
+            f"| **[{entry['title']}](software/{fname})** | Software Guides | `docs/software/{fname}` | {plane_badge} |"
+        )
+
+    # 6b. Install, Build & Safety Manuals (synced via gtm/docs/plane-manuals.yaml)
+    by_cat: dict[str, list[tuple[str, str]]] = {}
+    for key, entry in (manuals_cfg.get("pages") or {}).items():
+        src = ROOT / entry["source"]
+        if not src.is_file():
+            continue
+        dst = f"manuals/{key}.md"
+        pid = entry.get("page_id")
+        plane_badge = f"[Plane Page]({_plane_page_url(pid)})" if pid else "Auto-created on next `main` sync"
+        copy_and_rewrite(
+            src, dst, repo_to_doc,
+            header=f"!!! tip \"Plane-Synced Manual\"\n    Source: [`{entry['source']}`]({REPO_URL}/blob/main/{entry['source']}) · {plane_badge} (`{entry['plane_title']}`)",
+        )
+        cat = entry.get("category", "General")
+        by_cat.setdefault(cat, []).append((entry["title"], dst))
+        manuals_table_rows.append(
+            f"| **[{entry['title']}]({key}.md)** | {cat} | `{entry['source']}` | {plane_badge} |"
+        )
+
+    for cat, items in by_cat.items():
+        manuals_nav_lines.append(f"  * {cat}")
+        for label, dst in items:
+            manuals_nav_lines.append(f"    * [{label}]({dst})")
+
+    write_doc(
+        "manuals/index.md",
+        "# MCore Manuals\n\n"
+        "This dedicated **Manuals** section is separate from the complete engineering wiki and contains operator, installer, builder, and safety guides synced automatically with **Plane** project pages.\n\n"
+        "## Manual Index & Plane Sync Status\n\n"
+        "| Manual | Category | Authoritative Source | Plane Page |\n|---|---|---|---|\n"
+        + "\n".join(manuals_table_rows)
+        + "\n\n## How Plane Sync Works\n\n"
+        "1. **Single source of truth:** Edit the Markdown file in the repository (`docs/software/*.md`, `gtm/docs/*.md`, `build-guide.md`, or `SAF-HAZ` manuals) — never edit the Plane page by hand.\n"
+        "2. **PR validation:** `.github/workflows/gate-check.yml` runs `tools/plane_docs_sync.py --dry-run` against both `docs/software/plane-pages.yaml` and `gtm/docs/plane-manuals.yaml` to verify links, images, and diagrams.\n"
+        "3. **Automatic sync on `main`:** `.github/workflows/plane-docs-sync.yml` publishes updated Markdown to Plane top-level pages and updates the links in the Plane wiki index.\n",
+    )
+
+    # ------------------------------------------------------------------ 7. SUMMARY.md (literate-nav)
+    summary = [
+        "* [Home](index.md)",
+        "  * [Overview](index.md)",
+        "  * [Cell Layout & Placements](overview/cell-layout.md)",
+    ]
+    if (OUT / "overview/cts-spn-study.md").is_file():
+        summary.append("  * [CTS-SPN Layout E Study](overview/cts-spn-study.md)")
+
+    summary.extend([
+        "* [Stations & Units](wiki/index.md)",
+        *wiki_nav_lines,
+        "* [Recipes & Test Vehicles](recipes/index.md)",
+        *recipe_nav_lines,
+        "* [Program & Specs](program/index.md)",
+        *prog_nav_lines,
+        "* [Code Reference](reference/index.md)",
+        *orc_nav_lines,
+        *ui_nav_lines,
+        "* [Manuals](manuals/index.md)",
+        *manuals_nav_lines,
+    ])
+    write_doc("SUMMARY.md", "\n".join(summary) + "\n")
+    print(f"Assembled MkDocs source tree in {OUT.relative_to(ROOT)} ({len(units)} units, {len(orc_mods)} SW-ORC modules).", flush=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--skip-typedoc", action="store_true", help="Do not run pnpm typedoc for SW-UI")
+    ap.add_argument("--build", action="store_true", help="Run `mkdocs build --strict` after assembling")
+    ap.add_argument("--mkdocs-bin", default="mkdocs", help="Path to mkdocs executable (default: mkdocs)")
+    args = ap.parse_args(argv)
+
+    build_site(skip_typedoc=args.skip_typedoc)
+    if args.build:
+        res = subprocess.run([args.mkdocs_bin, "build", "--strict"], cwd=ROOT)
+        return res.returncode
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

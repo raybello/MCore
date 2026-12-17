@@ -32,6 +32,8 @@ jobs:
       - run: pip install -r tools/requirements.txt
       - name: Assemble and render the cell
         run: python3 tools/assemble_cell.py
+      - name: Regenerate documentation visuals from live placements, CAD, and recipes
+        run: python3 tools/generate_doc_visuals.py
       - name: Report
         if: always()
         run: test -f build/cell_report.md && cat build/cell_report.md >> "$GITHUB_STEP_SUMMARY" || true
@@ -47,15 +49,15 @@ jobs:
       - name: Commit the render to main when it changed
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          if git diff --quiet -- docs/img/mcore-cell.png; then
-            echo "render unchanged; nothing to commit"
+          if git diff --quiet -- docs/img/mcore-cell.png docs/generated; then
+            echo "renders unchanged; nothing to commit"
             exit 0
           fi
           python3 tools/assemble_cell.py --update-readme "$GITHUB_SHA" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/img/mcore-cell.png README.md
-          git commit -m "[MCORE-61] Update cell render [skip ci]"
+          git add docs/img/mcore-cell.png docs/generated README.md
+          git commit -m "[MCORE-61] Update cell and documentation renders [skip ci]"
           git pull --rebase -q origin main
           git push origin HEAD:main

@@ -18,7 +18,8 @@
     "test:coverage": "pnpm gen:validators && vitest run --coverage",
     "e2e": "playwright test",
     "electron:install": "node node_modules/electron/install.js",
-    "gen:validators": "node scripts/gen-validators.ts"
+    "gen:validators": "node scripts/gen-validators.ts",
+    "docs": "typedoc"
   },
   "dependencies": {
     "@xyflow/react": "^13.1.0",
@@ -44,6 +45,8 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "jiti": "^2.7.0",
     "json-schema-to-typescript": "^16.0.0",
+    "typedoc": "^0.28.4",
+    "typedoc-plugin-markdown": "^4.6.3",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"

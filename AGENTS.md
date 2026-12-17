@@ -126,6 +126,12 @@ shows it, so the owner sees what is going on without opening CAD:
   front, back, left, right, top, bottom.
 * Work with no physical form (software, firmware, docs, process text, plan edits) needs no visuals; charts stay optional.
 
+### 6c. Documentation site & keeping docs in sync (MkDocs Material, GTM-DOC [MCORE-258](https://plane.raybello.com/voltpak/browse/MCORE-258/))
+* **Single source of truth.** The MkDocs Material site (`mkdocs.yml`, built by `python3 tools/build_docs.py` and deployed by `.github/workflows/docs-site.yml`) assembles every station, unit, recipe, program spec, API reference, and manual directly from the repository. Never copy-paste unit docs into `docs/`; update the unit's own stage Markdown (`01-requirements/`, `02-design/`, `03-review/`, `04-build/`) in the same PR as your change.
+* **Keep SW-ORC & SW-UI code comments clean.** Python docstrings in `platform/software/units/orchestrator/02-design/orc/mcore_orc/` bubble straight into the **Code Reference** via `mkdocstrings[python]`; TypeScript JSDoc in `platform/software/units/operator-ui/02-design/app/src/` bubbles straight into it via `TypeDoc` (`pnpm run docs`). Whenever you add or change a public module, class, function, or exported component, keep its docstring/JSDoc accurate and valid so `mkdocs build --strict` passes.
+* **Never hard-code doc renders or motion GIFs.** All site renders (`docs/generated/cell_deck_overview.png`, `stations/*.png`, `units/*.png`, `recipes/*_path.png`, `recipes/*_motion.gif`, `handoffs/*.gif`) are generated deterministically from live `00-program/layout/placements.yaml`, unit CAD `.step` exports, and `SW-ORC` recipes/kinematics by `tools/generate_doc_visuals.py` (and refreshed in CI by `.github/workflows/cell-render.yml`). When you change `placements.yaml`, a unit STEP export, or a recipe YAML, re-run `tools/generate_doc_visuals.py` (or the relevant `--only` subset) using `/Users/raybello/.venvs/mcore-cad/bin/python`.
+* **Manuals stay synced with Plane.** The dedicated **Manuals** tab reflects `docs/software/plane-pages.yaml` and `gtm/docs/plane-manuals.yaml`. Edit the authoritative Markdown source in the repo (never the Plane page directly); CI validates links/images on PRs (`gate-check.yml`) and publishes to Plane on push to `main` (`plane-docs-sync.yml`).
+
 ## 7. Tooling
 * Python 3.12+, `pip install -r tools/requirements.txt`.
 * Enable hooks once per clone: `git config core.hooksPath .githooks`.

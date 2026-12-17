@@ -10,6 +10,9 @@ on:
     branches: [main]
     paths:
       - "docs/software/**"
+      - "gtm/docs/**"
+      - "platform/frame-enclosure/units/cell-stand/02-design/build-guide.md"
+      - "platform/safety/units/hazard-analysis/02-design/**"
       - "platform/software/**"
       - "platform/firmware/**"
       - "tools/plane_docs_sync.py"
@@ -140,16 +143,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q PyYAML==6.0.4
-      - name: Publish docs/software to Plane
+      - name: Publish docs/software and Manuals to Plane
         env:
           PLANE_API_KEY: ${{ secrets.PLANE_API_KEY }}
-        run: python3 tools/plane_docs_sync.py --commit "$(git rev-parse HEAD)"
-      - name: Page ids changed (commit docs/software/plane-pages.yaml from this artefact)
+        run: |
+          python3 tools/plane_docs_sync.py --commit "$(git rev-parse HEAD)"
+          python3 tools/plane_docs_sync.py --config gtm/docs/plane-manuals.yaml --commit "$(git rev-parse HEAD)"
+      - name: Page ids changed (commit plane-pages.yaml / plane-manuals.yaml from this artefact)
         if: always()
-        run: git diff --exit-code -- docs/software/plane-pages.yaml || echo "::warning::plane-pages.yaml changed; see the artefact"
+        run: git diff --exit-code -- docs/software/plane-pages.yaml gtm/docs/plane-manuals.yaml || echo "::warning::plane page id registry changed; see the artefact"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: plane-pages
-          path: docs/software/plane-pages.yaml
+          path: |
+            docs/software/plane-pages.yaml
+            gtm/docs/plane-manuals.yaml
           retention-days: 30
