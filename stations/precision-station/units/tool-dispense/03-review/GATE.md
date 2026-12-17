@@ -1,12 +1,17 @@
 ---
 gate: 03-review
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: open
+approved_by:
+date:
+evidence:
+  - stations/precision-station/units/tool-dispense/03-review/review.md
+  - stations/precision-station/units/tool-dispense/02-design/design.md
+  - stations/precision-station/units/tool-dispense/02-design/bom.csv
+  - stations/precision-station/units/tool-dispense/02-design/cad/export/PRS-T3D.step
+  - stations/precision-station/units/tool-dispense/02-design/cad/export/PRS-T3D.glb
 ---
 # Gate 03-review · PRS-T3D
 
-Exit criteria: see plan.md section 12.2 and this folder's README.md.
-Passing this gate: fill the front matter, open a PR titled `[MCORE-30] PRS-T3D · review: gate`, then run
-`python3 tools/unit.py advance PRS-T3D` in the same PR so `unit.yaml` moves to the next stage.
+Plane: [MCORE-30](https://plane.raybello.com/voltpak/browse/MCORE-30/) (PRS-T3D).
+
+Human / PM gate (per `AGENTS.md` §4, agents may NOT self-sign `03-review`). Ready for PM design review of Q1–Q4 in `review.md`.

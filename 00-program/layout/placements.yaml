@@ -102,9 +102,13 @@ units:
     status: "CAD (PRS-T2P design, MCORE-29): 16-needle cantilever probe card + ATC-TP + RCK-M05 collar, parked in rack slot 2 (290, 310), plate top z 120, yaw -90"
     envelope: {min: [233.5, 265.3, 256.68], max: [410.2, 354.7, 306.18]}
   PRS-T3D:
+    # Local export frame Fm (= ARM-ATC tool-plate frame, interface T at origin, +Y toward C and OA).
+    # Parked in ARM-RCK slot 3 (485, 675), plate top at deck z 120 (bench z 306.18), yaw -120 deg (Layout E, ADR-0023).
+    position: [485, 675, 306.18]
+    rotation: [0, 0, -120]
     group: RCK
-    status: "no CAD; parked in rack slot 3 (485, 675), plate top z 120, yaw -120 (ARM-RCK design; layout E, ADR-0023: was (360, 200))"
-    envelope: {min: [447, 590, 256.18], max: [599, 713, 306.18]}
+    status: "CAD (PRS-T3D design, MCORE-30): time-pressure conductive epoxy dispense tool (3 cc syringe, 32G bent needle, ATC-TP + RCK-M05 collar), parked in rack slot 3 (485, 675), plate top z 120, yaw -120 (Layout E, ADR-0023)"
+    envelope: {min: [413.75, 576.26, 256.68], max: [611.39, 741.91, 354.92]}
   PRS-T4N:
     group: RCK
     status: "no CAD; parked in rack slot 4 (310, 440), plate top z 120, yaw -45 (ARM-RCK design)"

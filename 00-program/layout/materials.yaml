@@ -105,6 +105,21 @@ parts:
   "PRS-T2P/T2P-CAP*": petg-black
   "PRS-T2P/ATC-TP*": al-black
   "PRS-T2P/*": al-clear
+  # PRS-T3D (MCORE-30)
+  "PRS-T3D/T3D-BALLS*": steel
+  "PRS-T3D/RCK-C03*": steel
+  "PRS-T3D/T3D-THUMBSCREW*": steel-black
+  "PRS-T3D/T3D-NEEDLE*": steel
+  "PRS-T3D/T3D-MAG*": magnet
+  "PRS-T3D/T3D-PAD12*": pcb
+  "PRS-T3D/T3D-SYR*": {material: "polypropylene syringe barrel (translucent amber/natural)", colour: "#DFC99B", finish: satin, roughness: 0.35}
+  "PRS-T3D/T3D-AIRCAP*": {material: "polypropylene air adapter", colour: "#2D6A9F", finish: moulded, roughness: 0.45}
+  "PRS-T3D/T3D-HUB*": {material: "polypropylene Luer hub (32G yellow/amber)", colour: "#E0A82E", finish: moulded, roughness: 0.45}
+  "PRS-T3D/T3D-ELBOW*": {material: "nickel-plated brass / PBT push-in elbow", colour: "#C4B58D", finish: satin, metallic: 0.7, roughness: 0.35}
+  "PRS-T3D/T3D-TUBE*": {material: "4 mm PU air tube (black)", colour: "#23262A", finish: satin, roughness: 0.6}
+  "PRS-T3D/T3D-CAP*": petg-black
+  "PRS-T3D/ATC-TP*": al-black
+  "PRS-T3D/*": al-clear
   # ARM-INT
   "ARM-INT/ARM-INT-P08*": {material: "TPU 95A", colour: "#E07A1F", finish: "printed, matte", roughness: 0.85}   # park cradle heads (MCORE-240)
   "ARM-INT/ARM-INT-P09*": {material: "TPU 95A", colour: "#E07A1F", finish: "printed, matte", roughness: 0.85}
