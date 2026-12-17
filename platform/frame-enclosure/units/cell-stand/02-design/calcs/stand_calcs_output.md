@@ -31,16 +31,16 @@ Height: each roll-up line (high column) at the centre height of its envelope in 
 | PRS-CHK | vacuum chuck incl. fitting | 0.09 | 520 |
 | PRS-DCK | tool dock (without tool) | 0.50 | 556 |
 | PRS-T1S/T2P/T3D/T4N | 4 process tools (in the dock, the rack or on the arm) | 0.87 | 556 |
-| ARM-INT | reBot B601-DM arm | 4.70 | 521 |
-| ARM-INT | arm riser above the FRM-BAS pedestal | 0.80 | 521 |
-| ARM-ATC | tool-changer master + adapter | 0.35 | 521 |
-| ARM-WEE | wafer end effector (a tool) | 0.25 | 521 |
-| ARM-RCK | tool rack | 4.00 | 258 |
+| ARM-INT | reBot B601-DM arm | 4.70 | 523 |
+| ARM-INT | arm riser above the FRM-BAS pedestal | 0.80 | 523 |
+| ARM-ATC | tool-changer master + adapter | 0.35 | 523 |
+| ARM-WEE | wafer end effector (a tool) | 0.25 | 523 |
+| ARM-RCK | tool rack | 4.00 | 283 |
 | WIO-CAS/WIO-PAL | cassette load port + prealigner | 5.00 | 313 |
 | CTS-SPN | spin coater (design, dry; bought parts ASSUMPTION) | 2.97 | 286 |
 | WET-BNC | wet bench: spin processor, bowl, valves, pressure pot, empty | 12.00 | 338 |
 | CUR-HOT | hotplate, soft bake + cure (design, ADR-0021) | 3.27 | 273 |
-| FDR-TAP/TRY/UPC | 6 feeders, tray holder, up-camera | 6.00 | 246 |
+| FDR-TAP/TRY/UPC | 6 feeders, tray holder, up-camera | 6.00 | 235 |
 | FRM-ENC | cage, panels and doors, H13 FFU, guard locks, CUR canopy, sk | 26.00 | 542 |
 | WET-EXH | sub-enclosure, plenum, shutter, in-cell duct, cabinet, conta | 6.13 | 293 |
 | ELC-PWR | power enclosure, 5 PSUs, inlet, safety controller + expansio | 9.50 | 490 |

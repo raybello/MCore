@@ -90,45 +90,45 @@ rail("cage_ffu_rail_R", fx + hw, fx + hw + 20, C1, YB0, zt0, zt1)
 rail("cage_ffu_rail_F", fx - hw, fx + hw, fy - hw - 20, fy - hw, zt0, zt1)
 rail("cage_ffu_rail_B", fx - hw, fx + hw, fy + hw, fy + hw + 20, zt0, zt1)
 wl, wt = E.WET_RAIL_LOW_Z, E.WET_RAIL_TOP_Z
-rail("cage_wet_rail_low", C0, C1, 552.0, 808.0, wl, wl + 20)
-rail("cage_wet_rail_top", C0, C1, 552.0, 808.0, wt, wt + 20)
-rail("cage_back_rail_mid", C1, 630.0, YB0, YB1, E.BACK_RAIL_Z, E.BACK_RAIL_Z + 20)
+rail("cage_wet_rail_low", XR0, XR1, 552.0, 808.0, wl, wl + 20)
+rail("cage_wet_rail_top", XR0, XR1, 552.0, 808.0, wt, wt + 20)
+rail("cage_back_rail_mid", 370.0, XR0, YB0, YB1, E.BACK_RAIL_Z, E.BACK_RAIL_Z + 20)
 
-# ---------------------------------------------------------------- panels (outer planes)
+# ---------------------------------------------------------------- panels (outer planes, MCORE-257 wet on RIGHT wall)
 po = E.PANEL_OUT
 zp0, zp1 = Z0, zt1                         # side/back panels from the deck top to the roof-rail top
-# left wall: front part (y 4-542) twin-wall full height; wet column: lower solid, door, upper twin above the collar
+# left wall: full-height twin-wall PC (PRS side)
+twin("panel_left_twin", box(po, po + 6, po, 850 - po, zp0, zp1), (850 - 2 * po) * (zp1 - zp0) / 1e6)
+# right wall: front part (y 4-542) twin-wall full height with ES2 notch; wet column: lower solid, door, upper twin
 es = E.ES2
-lf = box(po, po + 6, po, 542.0, zp0, zp1).cut(box(0, 20, es["y0"] - 2, es["y1"] + 2, Z0 + es["z0"] - 2, Z0 + es["z1"] + 2))
-twin("panel_left_front_twin", lf, ((542 - po) * (zp1 - zp0) - (es["y1"] - es["y0"] + 4) * (es["z1"] - es["z0"] + 4)) / 1e6)
-lower = box(po, po + E.T_SOLID, 542.0, 818.0, Z0, Z0 + 155.0)
-lower = lower.cut(cyl("x", (E.SPIGOT["y"], Z0 + E.SPIGOT["z"]), 0, 20, E.SPIGOT["d"]))
+rf = box(1000 - po - 6, 1000 - po, po, 542.0, zp0, zp1).cut(box(980, 1000, es["y0"] - 2, es["y1"] + 2, Z0 + es["z0"] - 2, Z0 + es["z1"] + 2))
+twin("panel_right_front_twin", rf, ((542 - po) * (zp1 - zp0) - (es["y1"] - es["y0"] + 4) * (es["z1"] - es["z0"] + 4)) / 1e6)
+lower = box(1000 - po - E.T_SOLID, 1000 - po, 542.0, 818.0, Z0, Z0 + 155.0)
+lower = lower.cut(cyl("x", (E.SPIGOT["y"], Z0 + E.SPIGOT["z"]), 980, 1000, E.SPIGOT["d"]))
 for b in E.BULKHEADS:
-    lower = lower.cut(cyl("x", (b["y"], Z0 + b["z"]), 0, 20, b["d"]))
+    lower = lower.cut(cyl("x", (b["y"], Z0 + b["z"]), 980, 1000, b["d"]))
 solid("panel_wet_lower_solid", lower)
 wd = E.WET_DOOR
-door = box(po, po + E.T_SOLID, wd["y0"], wd["y1"], Z0 + wd["z0"], Z0 + wd["z1"])
+door = box(1000 - po - E.T_SOLID, 1000 - po, wd["y0"], wd["y1"], Z0 + wd["z0"], Z0 + wd["z1"])
 gr = E.GRILLE
-door = door.cut(box(0, 20, gr["y0"], gr["y1"], Z0 + gr["z0"], Z0 + gr["z1"]))
+door = door.cut(box(980, 1000, gr["y0"], gr["y1"], Z0 + gr["z0"], Z0 + gr["z1"]))
 solid("wet_door_pc", door)
-add("wet_door_grille_pad_holder", box(po + E.T_SOLID, po + E.T_SOLID + 8, gr["y0"] - 8, gr["y1"] + 8,
+add("wet_door_grille_pad_holder", box(1000 - po - E.T_SOLID - 8, 1000 - po - E.T_SOLID, gr["y0"] - 8, gr["y1"] + 8,
                                       Z0 + gr["z0"] - 8, Z0 + gr["z1"] + 8),
     "perforated 5052 0.8 mm + ISO coarse pad (allowance)", 0.20)
-twin("panel_left_wet_upper_twin", box(po, po + 6, 542.0, 846.0, Z0 + 410.0, zp1), (846 - 542) * (zp1 - Z0 - 410) / 1e6)
-twin("panel_left_back_strip_twin", box(po, po + 6, 818.0, 846.0, Z0, Z0 + 410.0), (846 - 818) * 410 / 1e6)
-# wet sealing frame (HDPE 3/8 in) at x 30.47-40 with the collar aperture (WET-EXH Q4)
+twin("panel_right_wet_upper_twin", box(1000 - po - 6, 1000 - po, 542.0, 846.0, Z0 + 410.0, zp1), (846 - 542) * (zp1 - Z0 - 410) / 1e6)
+twin("panel_right_back_strip_twin", box(1000 - po - 6, 1000 - po, 818.0, 846.0, Z0, Z0 + 410.0), (846 - 818) * 410 / 1e6)
+# wet sealing frame (HDPE 3/8 in) at x 960.0-969.53 with the collar aperture (WET-EXH Q4, MCORE-257)
 ap = E.COLLAR_AP
-seal = box(E.SEAL_FACE_X - E.SEAL_T, E.SEAL_FACE_X, 532.0, 828.0, Z0, Z0 + 420.0)
-seal = seal.cut(box(20, 50, ap["y0"], ap["y1"], Z0 + ap["z0"], Z0 + ap["z1"]))
+seal = box(E.SEAL_FACE_X, E.SEAL_FACE_X + E.SEAL_T, 532.0, 828.0, Z0, Z0 + 420.0)
+seal = seal.cut(box(950, 980, ap["y0"], ap["y1"], Z0 + ap["z0"], Z0 + ap["z1"]))
 add("seal_frame_wet_hdpe", seal, "HDPE 9.53 mm, CAD volume x 950", seal.val().Volume() * 1e-9 * E.HDPE_DENSITY)
-# right wall
-twin("panel_right_twin", box(1000 - po - 6, 1000 - po, po, 850 - po, zp0, zp1), (850 - 2 * po) * (zp1 - zp0) / 1e6)
-# back wall: solid lower-left behind WET/CTS (R12), twin elsewhere
-solid("panel_back_lower_solid", box(po, E.BACK_SOLID_X1, 850 - po - E.T_SOLID, 850 - po, Z0, Z0 + 310.0))
-twin("panel_back_upper_left_twin", box(po, E.BACK_SOLID_X1, 850 - po - 6, 850 - po, Z0 + 310.0, zp1),
-     (E.BACK_SOLID_X1 - po) * (zp1 - Z0 - 310) / 1e6)
-twin("panel_back_right_twin", box(E.BACK_SOLID_X1, 1000 - po, 850 - po - 6, 850 - po, zp0, zp1),
-     (1000 - po - E.BACK_SOLID_X1) * (zp1 - zp0) / 1e6)
+# back wall: solid lower-right behind WET (R12, MCORE-257), twin elsewhere
+solid("panel_back_lower_solid", box(E.BACK_SOLID_X0, 1000 - po, 850 - po - E.T_SOLID, 850 - po, Z0, Z0 + 310.0))
+twin("panel_back_upper_right_twin", box(E.BACK_SOLID_X0, 1000 - po, 850 - po - 6, 850 - po, Z0 + 310.0, zp1),
+     (1000 - po - E.BACK_SOLID_X0) * (zp1 - Z0 - 310) / 1e6)
+twin("panel_back_left_twin", box(po, E.BACK_SOLID_X0, 850 - po - 6, 850 - po, zp0, zp1),
+     (E.BACK_SOLID_X0 - po) * (zp1 - zp0) / 1e6)
 # roof with the FFU opening and the relief vent
 roof = box(po, 1000 - po, po, 850 - po, zt1, zt1 + E.ROOF_T)
 roof = roof.cut(box(fx - hw, fx + hw, fy - hw, fy + hw, zt1 - 1, zt1 + 10))
@@ -155,11 +155,11 @@ for s, (xa, xb) in {"L": (C1, E.DOOR_SPLIT_X - 10.0), "R": (E.DOOR_SPLIT_X + 10.
     sx0, sx1 = E.SW_X[s]
     add(f"guard_lock_{s}_PSENmlock", box(sx0, sx1, E.Y_IN0, E.Y_IN0 + E.GUARD_LOCK["d"], *E.SW_Z),
         "Pilz PSENmlock mini + actuator (~0.35 kg, UNVERIFIED)", 0.35)
-# wet door hinges/switch (outside, on the left wall)
+# wet door hinges/switch (outside, on the right wall, MCORE-257)
 for k, zc in enumerate((Z0 + 200, Z0 + 370)):
-    add(f"wet_door_hinge_{k + 1}", box(0.5, po, 818.0, 838.0, zc - 20, zc + 20), "zinc hinge", 0.03)
-add("wet_door_switch_PSENmag", box(0.5, po, 515.0, 545.0, Z0 + 260, Z0 + 330), "Pilz PSEN ma1.4p-59 + actuator (~0.05 kg, UNVERIFIED)", 0.05)
-add("wet_door_handle", box(0.5, po, 560.0, 575.0, Z0 + 240, Z0 + 340), "printed PETG handle", 0.03)
+    add(f"wet_door_hinge_{k + 1}", box(1000 - po, 999.5, 818.0, 838.0, zc - 20, zc + 20), "zinc hinge", 0.03)
+add("wet_door_switch_PSENmag", box(1000 - po, 999.5, 515.0, 545.0, Z0 + 260, Z0 + 330), "Pilz PSEN ma1.4p-59 + actuator (~0.05 kg, UNVERIFIED)", 0.05)
+add("wet_door_handle", box(1000 - po, 999.5, 560.0, 575.0, Z0 + 240, Z0 + 340), "printed PETG handle", 0.03)
 
 # ---------------------------------------------------------------- FFU (filter in the roof opening, plenum + fans above)
 fz0 = E.FILTER_Z0
@@ -204,12 +204,12 @@ sk_f = box(po, 1000 - po, po, po + 6, sz0, sz1).cut(box(E.PSU_VENT["x0"], E.PSU_
 twin("skirt_front_twin", sk_f, ((1000 - 2 * po) * (sz1 - sz0) - (E.PSU_VENT["x1"] - E.PSU_VENT["x0"]) * 40) / 1e6)
 twin("skirt_back_twin", box(po, 1000 - po, 850 - po - 6, 850 - po, sz0, sz1).cut(
     box(700, 900, 830, 860, 90, 130)), ((1000 - 2 * po) * (sz1 - sz0) - 200 * 40) / 1e6)
-co = E.CAB_OPEN
-sk_l = box(po, po + 6, po + 6, 850 - po - 6, sz0, sz1).cut(box(0, 20, co["y0"], co["y1"], co["z0"], co["z1"] + 1))
-twin("skirt_left_twin", sk_l, ((850 - 2 * po - 12) * (sz1 - sz0) - (co["y1"] - co["y0"]) * (co["z1"] - sz0)) / 1e6)
 ao = E.AIR_OPEN
-sk_r = box(1000 - po - 6, 1000 - po, po + 6, 850 - po - 6, sz0, sz1).cut(box(985, 1005, ao["y0"], ao["y1"], ao["z0"], ao["z1"]))
-twin("skirt_right_twin", sk_r, ((850 - 2 * po - 12) * (sz1 - sz0) - (ao["y1"] - ao["y0"]) * 60) / 1e6)
+sk_l = box(po, po + 6, po + 6, 850 - po - 6, sz0, sz1).cut(box(-5, 15, ao["y0"], ao["y1"], ao["z0"], ao["z1"]))
+twin("skirt_left_twin", sk_l, ((850 - 2 * po - 12) * (sz1 - sz0) - (ao["y1"] - ao["y0"]) * 60) / 1e6)
+co = E.CAB_OPEN
+sk_r = box(1000 - po - 6, 1000 - po, po + 6, 850 - po - 6, sz0, sz1).cut(box(980, 1005, co["y0"], co["y1"], co["z0"], co["z1"] + 1))
+twin("skirt_right_twin", sk_r, ((850 - 2 * po - 12) * (sz1 - sz0) - (co["y1"] - co["y0"]) * (co["z1"] - sz0)) / 1e6)
 
 # small hardware not drawn: T-nuts, M6 band bolts, brackets, gaskets, film, bonding straps
 add_hw = dict(basis="38 M6 band bolts + T-nuts (0.01 kg each), 60 cast 2020 corner brackets (0.012 kg), panel clips (40 x "
@@ -246,10 +246,10 @@ assembly("FRM-ENC_cutaway", cut).save(str(HERE / "step" / "FRM-ENC_cutaway.step"
 ctx = cq.Assembly(name="context")
 ctx.add(box(0, 1000, 0, 850, Z0 - 6.35, Z0), name="ref_deck", color=cq.Color(0.72, 0.73, 0.76))
 ctx.add(box(0, 1000, 0, 850, 139.8, Z0 - 6.35), name="ref_frame_grid", color=cq.Color(0.6, 0.62, 0.65))
-ctx.add(box(42, 285, 552, 808, Z0, Z0 + 400), name="ref_WET-EXH_sub", color=cq.Color(0.93, 0.93, 0.9))
-ctx.add(box(50, 230, 368, 548, Z0, Z0 + 167), name="ref_CUR-HOT", color=cq.Color(0.8, 0.25, 0.2))
-ctx.add(box(627, 953, 477, 803, Z0, Z0 + 719), name="ref_PRS_envelope", color=cq.Color(0.3, 0.3, 0.33))
-ctx.add(box(357, 617, 651, 805, Z0, Z0 + 200), name="ref_CTS-SPN", color=cq.Color(0.9, 0.88, 0.82))
+ctx.add(box(715, 958, 552, 808, Z0, Z0 + 400), name="ref_WET-EXH_sub", color=cq.Color(0.93, 0.93, 0.9))
+ctx.add(box(770, 950, 368, 548, Z0, Z0 + 167), name="ref_CUR-HOT", color=cq.Color(0.8, 0.25, 0.2))
+ctx.add(box(47, 373, 477, 803, Z0, Z0 + 719), name="ref_PRS_envelope", color=cq.Color(0.3, 0.3, 0.33))
+ctx.add(box(451, 605, 58, 318, Z0, Z0 + 200), name="ref_CTS-SPN", color=cq.Color(0.9, 0.88, 0.82))
 ctx.save(str(HERE / "step" / "FRM-ENC_context.step"))
 scene = assembly("FRM-ENC_scene", cut)
 for ch in ctx.children:

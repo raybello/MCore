@@ -114,16 +114,16 @@ add("W05 vacuum chuck", ch, "PP")
 f0, f1 = P.BOWL_FLOOR_Z
 bowl = tube(P.BOWL_OD, P.BOWL_ID, f0, P.BOWL_RIM_Z)
 bowl = bowl.union(tube(P.BOWL_ID + 0.1, C.COLLAR_OD, f0, f1)).union(tube(C.COLLAR_OD, C.COLLAR_ID, f0, P.COLLAR_TOP))
-# exhaust hood: -X wall sector raised to HOOD_TOP_Z (outside the paddle footprint)
+# exhaust hood: +X wall sector raised to HOOD_TOP_Z (MCORE-257 top-right swap; plenum on +X)
 hood = tube(P.BOWL_OD, P.BOWL_ID, P.BOWL_RIM_Z - 1, P.HOOD_TOP_Z)
-wedge = cq.Workplane("XY").polyline([(0, 0), polar(120, 180 - P.HOOD_HALF_ANG), polar(120, 180),
-                                    polar(120, 180 + P.HOOD_HALF_ANG)]).close().extrude(200)
+wedge = cq.Workplane("XY").polyline([(0, 0), polar(120, -P.HOOD_HALF_ANG), polar(120, 0),
+                                    polar(120, P.HOOD_HALF_ANG)]).close().extrude(200)
 bowl = bowl.union(hood.intersect(wedge))
-# Ø50 exhaust stub on the -X side, axis at z EXH_PORT_Z, to the plenum face (bench x 110) + 4 mm into the socket
-x_pl = P.PLENUM_FACE_X - BX0                     # -85
-stub = cq.Workplane("YZ").workplane(offset=x_pl - 4).center(0, P.EXH_PORT_Z).circle(P.EXH_PORT_D / 2).circle(
-    P.EXH_PORT_D / 2 - 3).extrude(-x_pl + 4 - P.BOWL_ID / 2)          # ends flush with the bowl inner wall (r 73)
-bowl = bowl.union(stub).cut(cq.Workplane("YZ").workplane(offset=-P.BOWL_OD / 2 - 2).center(0, P.EXH_PORT_Z)
+# Ø50 exhaust stub on the +X side, axis at z EXH_PORT_Z, to the plenum face (bench x 890) + 4 mm into the socket
+x_pl = P.PLENUM_FACE_X - BX0                     # +85
+stub = cq.Workplane("YZ").workplane(offset=P.BOWL_ID / 2).center(0, P.EXH_PORT_Z).circle(P.EXH_PORT_D / 2).circle(
+    P.EXH_PORT_D / 2 - 3).extrude(x_pl + 4 - P.BOWL_ID / 2)          # starts flush with the bowl inner wall (r 73)
+bowl = bowl.union(stub).cut(cq.Workplane("YZ").workplane(offset=P.BOWL_OD / 2 - 6).center(0, P.EXH_PORT_Z)
                             .circle(P.EXH_PORT_D / 2 - 3).extrude(8))
 # W21 base plate (HDPE 6.35) in the tray: tray inner outline - 1 mm, cut-out round the WET-EXH pedestal
 t_ = P.TRAY
@@ -159,8 +159,8 @@ collar = tube(C.COLLAR_OD, C.COLLAR_ID, f1 - 4, P.COLLAR_TOP)          # PP-H pi
 disc = disc.cut(cyl(C.COLLAR_OD + 0.2, f1 - 4, 300))
 add("W06F bowl floor disc (PP-H plate, radial FFKM O-ring)", disc, "PP")
 add("W06C bowl collar (PP-H pipe Ø50, FFKM O-ring at the base)", collar, "PP")
-add("W06b stub orifice ring (PP)", cq.Workplane("YZ").workplane(offset=-P.BOWL_OD / 2 - 3).center(0, P.EXH_PORT_Z)
-    .circle(P.EXH_PORT_D / 2 - 3.2).circle(P.STUB_ORIFICE_D / 2).extrude(-3), "PP")
+add("W06b stub orifice ring (PP)", cq.Workplane("YZ").workplane(offset=P.BOWL_OD / 2 + 3).center(0, P.EXH_PORT_Z)
+    .circle(P.EXH_PORT_D / 2 - 3.2).circle(P.STUB_ORIFICE_D / 2).extrude(3), "PP")
 
 # ================================================================= drive pod (HDPE), round turret, trimmed drive plate
 # footprint: hull of a circle R_CENTRE round the spindle and R_MOTOR round the motor (stadium), walls POD_WALL;
@@ -201,12 +201,12 @@ parts = {"W02 drive plate (CTS-SPN M02 outline trimmed to the pod)": (w02, "6061
 # bowl standoffs on the tray floor (outside the pod)
 for i, (x, y) in enumerate(LEGS):
     add(f"C12 bowl standoff {i + 1} (COTS, simplified)", cyl(10, F0, f0 - 4, x, y))
-# conduit: pod -> back-right tray corner -> over the tray rim -> through the arm-side wall at CONDUIT_EXIT
+# conduit: pod -> back-left tray corner -> over the tray rim -> through the arm-side wall at CONDUIT_EXIT
 ex_x, ex_y, ex_z = P.CONDUIT_EXIT
-cx_w, cy_w = ex_x - BX0, ex_y - BY0               # (90, 105)
+cx_w, cy_w = ex_x - BX0, ex_y - BY0               # (-90, 105)
 cd = P.CONDUIT_ID + 4
 cond = cq.Workplane("XY")
-pts = [(30.0, 18.0, 40.0), (42.0, 60.0, 40.0), (40.0, 92.0, 72.0), (cx_w + 2, cy_w, ex_z)]
+pts = [(-30.0, 18.0, 40.0), (-42.0, 60.0, 40.0), (-40.0, 92.0, 72.0), (cx_w - 2, cy_w, ex_z)]
 seg = None
 for a, b in zip(pts[:-1], pts[1:]):
     v = cq.Vector(*b) - cq.Vector(*a)
@@ -289,11 +289,11 @@ for n, w in drain_valves():
     add(n, w)
 SX, SY = P.SUMP_XY
 add("W11 conductivity sump + cell (PP, 316 electrodes)", cyl(30, F0 + 2, F0 + 34, SX, SY), "PP")
-add("C34 bowl high-level sensor IP67 (COTS, simplified)", cyl(10, f0 - 22, f0, -45.0, 30.0))
+add("C34 bowl high-level sensor IP67 (COTS, simplified)", cyl(10, f0 - 22, f0, 45.0, 30.0))
 OUT_Y = dy + md / 2 - 5 + 24 + 4          # valve outlets (back)
 Z_OUT = m_z1 - mh + 8                     # outlet axis height
 PED_TOP = (P.PEDESTAL[0] + P.PEDESTAL[1]) / 2, (P.PEDESTAL[2] + P.PEDESTAL[3]) / 2, P.PEDESTAL[5] + 3
-ROUTE = [(66.0, OUT_Y + 4), (66.0, -58.0), (5.0, -80.0)]            # round the pod's +x side, between bridge and cylinder
+ROUTE = [(-66.0, OUT_Y + 4), (-66.0, -58.0), (-5.0, -80.0)]         # round the pod's -x side (MCORE-257 mirror)
 
 
 def polyline_tube(pts, r):
@@ -309,10 +309,10 @@ lines = None
 for i, (s_, (vx, vy)) in enumerate(DRAIN_VALVES.items()):
     r = P.DRAIN_LINE_ID / 2 + 1.0
     if s_ == "AQ":
-        pts = [(vx, OUT_Y, Z_OUT), (vx, OUT_Y + 2, Z_OUT - 2), (-72.0, OUT_Y + 2, Z_OUT - 4), (-72.0, SY + 15, F0 + 36),
+        pts = [(vx, OUT_Y, Z_OUT), (vx, OUT_Y + 2, Z_OUT - 2), (72.0, OUT_Y + 2, Z_OUT - 4), (72.0, SY + 15, F0 + 36),
                (SX, SY, F0 + 34)]
     else:
-        off = (i - 1) * 7.0
+        off = (1 - i) * 7.0
         n_ = len(ROUTE)
         zs_ = [Z_OUT - (Z_OUT - PED_TOP[2]) * (k + 1) / (n_ + 1) for k in range(n_)]
         pts = [(vx, OUT_Y, Z_OUT)] + [(x + off, y_, z_) for (x, y_), z_ in zip(ROUTE, zs_)] + \

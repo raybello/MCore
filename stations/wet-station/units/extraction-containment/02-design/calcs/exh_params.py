@@ -6,43 +6,42 @@ Every number carries its source. ALLOCATION = a value this design sets and anoth
 design.md section 11). UNVERIFIED = needs the named datasheet or measurement.
 """
 
-# ------------------------------------------------------------------ frame and zone (plan.md 3.1, ICD-01 1.3)
+# ------------------------------------------------------------------ frame and zone (plan.md 3.1, ICD-01 1.3; MCORE-257 top-right swap)
 Z_DECK = 186.18                    # placements.yaml bench.deck_top_z (FRM-BAS layout.py)
-WET_ZONE = (0.0, 330.0, 550.0, 850.0)   # x0, x1, y0, y1 (plan.md 3.1)
+WET_ZONE = (670.0, 1000.0, 550.0, 850.0)   # x0, x1, y0, y1 (MCORE-257: mirrored from 0..330 to 670..1000)
 BAND = 40.0                        # FRM-BAS-R13 perimeter band reserved for the FRM-ENC cage
 
-# ------------------------------------------------------------------ sub-enclosure (WET-EXH-R01, R07)
+# ------------------------------------------------------------------ sub-enclosure (WET-EXH-R01, R07; MCORE-257)
 T_WALL = 6.35                      # HDPE 1/4 in sheet (SendCutSend HDPE; FRM-BAS-P05 uses HDPE from the same route):
                                    # arm-side wall, front wall, collar, shutter (guides, gasket faces, handling)
 T_THIN = 3.18                      # HDPE 1/8 in sheet: back wall, roof, plenum, cabinet (calc I: low pressure, mass cap)
-X_COLLAR = 42.0                    # outer face of the left collar frame; seals on the FRM-ENC sealing face at x = 40
-                                   # (2 mm compressed EPDM gasket), placements.yaml envelope min x 42
-X_ARM_OUT = 285.0                  # arm-side wall outer face: x <= 285 (WET-EXH-R07 as changed by the PM decision of
-                                   # 2026-12-14, option (a): the CTS-SPN retreat (PR #51) needs >= 20 mm; calc M)
-X_MECH_MAX = 304.0                 # shutter mechanism (guides, shutter, cylinder) within x 285-304 (calc M)
+X_COLLAR = 958.0                   # outer face of the right collar frame; seals on the FRM-ENC right sealing face at x = 960
+                                   # (2 mm compressed EPDM gasket), placements.yaml envelope max x 958 (MCORE-257: was 42)
+X_ARM_OUT = 715.0                  # arm-side wall outer face: x >= 715 (MCORE-257 mirror of <= 285, facing -X toward arm)
+X_MECH_MIN = 696.0                 # shutter mechanism (guides, shutter, cylinder) within x 696-715 (MCORE-257 mirror of 285-304)
+X_MECH_MAX = 715.0                 # kept for compatibility; mechanism spans X_MECH_MIN..X_ARM_OUT
 Y_FRONT_OUT = 552.0                # front wall outer face (zone edge 550 + 2 mm)
 Y_BACK_OUT = 808.0                 # back wall outer face (850 - band 40 - 2 mm; placements.yaml envelope max y 808)
 H_SUB = 400.0                      # roof top, deck-relative: <= 400 (WET-EXH-R07)
 
-# arm access opening in the arm-side wall (ARM-INT design: WET hand-off wafer centre (210, 690, z 150), paddle
-# heading 163 deg, flange 170 mm behind the wafer centre and 60 mm above it -> flange at x 373 stays outside)
-HANDOFF = (195.0, 690.0, 150.0)    # PM decision 2026-12-14 option (a): moved from ARM-INT (210, 690) so the bowl stays
-                                   # <= 157 mm with the wall at 285; z deck-relative (ARM-INT scene.py)
-PADDLE_HEADING_DEG = 163.0         # ARM-INT design.md B1
-APPROACH_DZ = 40.0                 # ARM-INT scene.py T(..., 0.040): approach height above the hand-off
+# arm access opening in the arm-side wall (MCORE-257: WET hand-off wafer centre (805, 690, z 150), paddle
+# heading 15 deg (mirrored from 169 deg; 30.2 deg joint margin))
+HANDOFF = (805.0, 690.0, 150.0)    # MCORE-257 mirror of (195, 690, 150)
+PADDLE_HEADING_DEG = 11.0          # MCORE-257: mirrored heading into top-right WET-BNC (3.8 mm shutter, 30.0 deg margin)
+APPROACH_DZ = 25.0                 # WET-BNC design 3 / ICD-03 3.4: approach height 25 mm above hand-off
 WAFER_D = 100.0                    # plan.md 1.3
 OPEN_Y = (587.0, 737.0)            # 150 mm wide, centred on the paddle crossing y = 662 (calc B1)
 OPEN_Z = (135.0, 235.0)            # 100 mm high, deck-relative (calc B1)
 
-# shutter (pneumatic, outside the vapour space, on the cell side of the arm-side wall)
-SHUTTER = dict(w=190.0, h=130.0, t=6.35, x0=288.0, y0=567.0, z_closed=120.0, travel=-120.0)
+# shutter (pneumatic, outside the vapour space, on the -X cell side of the arm-side wall)
+SHUTTER = dict(w=190.0, h=130.0, t=6.35, x0=712.0 - 6.35, y0=567.0, z_closed=120.0, travel=-120.0)
 CYL_BORE = 10.0                    # mm, double-acting ISO 6432 class cylinder, stroke >= 120 (UNVERIFIED part, SMC CJ2 class)
 CYL_STROKE = 125.0
 P_SHUTTER_BAR = 2.0                # bar(g), own regulator (calc I3: pinch force)
 
-# exhaust plenum on the left side, inside (low pickup: acetone vapour is 2.0x heavier than air)
-PLENUM = dict(x0=X_COLLAR + T_WALL, x1=110.0, y0=565.0, y1=800.0, z0=10.0, z1=160.0)
-SLOT = dict(y0=580.0, y1=780.0, z0=62.0, z1=87.0)          # slot in the plenum inner face (x = 110)
+# exhaust plenum on the right (+X) side, inside (low pickup: acetone vapour is 2.0x heavier than air)
+PLENUM = dict(x0=890.0, x1=X_COLLAR - T_WALL, y0=565.0, y1=800.0, z0=10.0, z1=160.0)
+SLOT = dict(y0=580.0, y1=780.0, z0=62.0, z1=87.0)          # slot in the plenum inner face (x = 890)
 BOWL_PORT_D = 50.0                 # bowl exhaust port on the plenum inner face (ALLOCATION to WET-BNC)
 BOWL_PORT_YZ = (690.0, 120.0)
 SPIGOT_OD = 110.0                  # PP-HT drain pipe DN100, OD 110 (EN 1451 series; COTS), ID ~ 103.6
@@ -50,8 +49,8 @@ DUCT_ID = 0.1036                   # m, DN100 PP-HT pipe 110 x 3.2 (EN 1451-1 se
 SPIGOT_YZ = (730.0, 85.0)          # centre, deck-relative z
 
 # floor tray in the sub-enclosure (COTS one-piece PP)
-UP_TRAY = dict(x0=112.0, x1=277.0, y0=560.0, y1=800.0, h=60.0)   # outer; wall ~3 mm
-BOWL_D_MAX = 2 * (X_ARM_OUT - T_WALL - HANDOFF[0])                 # bowl outer diameter allowed by the wall
+UP_TRAY = dict(x0=723.0, x1=888.0, y0=560.0, y1=800.0, h=60.0)   # outer; wall ~3 mm (MCORE-257 mirror of 112..277)
+BOWL_D_MAX = 2 * (HANDOFF[0] - (X_ARM_OUT + T_WALL))             # bowl outer diameter allowed by the wall (167.3 -> <=157)
 
 # make-up grille (FRM-ENC part in the wet-side door/panel, sized here, WET-EXH-R05)
 GRILLE = dict(y0=580.0, y1=780.0, z0=200.0, z1=380.0)   # deck-relative z; 200 x 180 = 0.036 m2 gross
@@ -60,15 +59,15 @@ FILTER_DP_PER_MS = 10.0            # Pa per (m/s) face velocity, coarse ISO 1689
                                    # ASSUMED from ~25 Pa initial at 2.5 m/s (typical catalogue value), linear at low v
 FILTER_DIRTY = 2.0                 # end-of-life multiplier (replace at 2x initial)
 
-# under-deck chemical cabinet (FRM-BAS-R16 WASTE zone x 25-325, y 560-805, <= 125 high on the bench)
-CAB = dict(x0=25.0, x1=325.0, y0=560.0, y1=805.0, z0=0.0, z1=125.0)   # bench z
+# under-deck chemical cabinet (FRM-BAS-R16 WASTE zone x 675-975, y 560-805, <= 125 high on the bench; MCORE-257)
+CAB = dict(x0=675.0, x1=975.0, y0=560.0, y1=805.0, z0=0.0, z1=125.0)   # bench z
 DRAWER_W = {"OX": 66.0, "IOD": 66.0, "SOL": 79.0}  # inner widths along y (calc G)
 DRAWER_L = 280.0                   # inner length along x
 DRAWER_WALL_H = 92.0               # inner wall height
 DRAWER_T = 2.5                     # moulded PP tray wall (ASSUMED, typical 2-3 mm)
 BOTTLE_H_MAX = 95.0                # low-form bottles so bottle + cap fitting (20) fits in 118 inner (calc G)
 CAB_BRANCH_D = 50.0                # mm, cabinet exhaust branch
-CAB_PORT = (CAB["x0"], 780.0, 100.0)
+CAB_PORT = (CAB["x1"], 780.0, 100.0)
 
 # ------------------------------------------------------------------ air (FRM-ENC-R03, ICD-07 7.4)
 RHO = 1.20                         # kg/m3, air at 20 C

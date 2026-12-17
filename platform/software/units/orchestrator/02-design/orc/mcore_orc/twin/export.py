@@ -63,7 +63,8 @@ def articulations(twin) -> dict:
         if "rotate_y_deg" in a:
             v = np.vstack([b.verts for b in bodies])
             entry["rotate_y_deg"] = float(a["rotate_y_deg"])
-            entry["pivot"] = [float(v[:, 0].min()), 0.0, float(a.get("hinge_z", v[:, 2].max()))]
+            x_piv = float(v[:, 0].max()) if a.get("hinge_side") == "max" else float(v[:, 0].min())
+            entry["pivot"] = [x_piv, 0.0, float(a.get("hinge_z", v[:, 2].max()))]
         out[key] = entry
     return out
 

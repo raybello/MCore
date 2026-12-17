@@ -9,13 +9,11 @@ and housing stay square to the bench; the tine channels and the root cut run dia
 Every value is a design choice of this unit unless a source is given in the comment.
 """
 
-# ---------------------------------------------------------------- placement (design.md 3)
-STATION_XY = (140.0, 458.0)   # wafer centre in the bench frame. Housing x 50-230, y 368-548: 10 mm to the left
-                              # enclosure inner face (x 40, FRM-BAS-R13 band), 4 mm to the WET-EXH envelope (y 552);
-                              # the 150 mm plate (R01) cannot fit the CUR zone without the RCK corner (calcs A1)
+# ---------------------------------------------------------------- placement (design.md 3; MCORE-257 right-side swap)
+STATION_XY = (860.0, 458.0)   # wafer centre in the bench frame (MCORE-257 mirror of (140, 458)). Housing x 770-950,
+                              # y 368-548: 20 mm to the right enclosure inner face (x 970), 4 mm to WET-EXH (y 552)
 DECK_TOP_Z = 186.18           # placements.yaml bench.deck_top_z (FRM-BAS)
-HEADING = 135.0               # paddle insertion heading in the bench frame (cur_arm_check.py C: headings 170-200 have
-                              # no IK with the ARM-INT fork crank, 130-140 pass; 135 gives the largest clearance)
+HEADING = 75.0                # paddle insertion heading in the bench frame (MCORE-257: 27.7 deg margin, clears park cradle)
 Z_S = 160.0                   # seat top = wafer underside above the deck (ARM-INT allocation 160; cur_arm_check.py C:
                               # below 155 the arm links come within 20 mm of the rack, Q2: zone height 150 -> 180)
 A_APPROACH = 30.0             # ICD-03 3.4 approach height for the CUR hotplate
@@ -85,10 +83,9 @@ LID_T = 2.0                   # 5052 pan, 2 mm
 LID_SKIRT_BOT = Z_S - 0.1 - 3.0   # skirt reaches 3 mm below the plate top (156.9); also the hinge axis height
 LID_TOP_Z = PLATE_TOP_Z + LID_GAP + LID_T    # 166.9 above the deck: kept low for the WIO paths (cur_arm_check.py W)
 LID_L = 160.0                 # lid length from the hinge
-LID_OPEN_DEG = 85.0           # hinged on the -X edge; opens away from the arm, < 90 so it never touches the cage
-HINGE_X = -LID_HALF - 4.0     # hinge axis in Fh (x) at LID_SKIRT_BOT height, on brackets on the -X housing wall: every lid
-                              # point lies above the axis, so the lid only moves outward/up while it opens (no sweep over the plate)
-ACT_BOX = (-95.0, -45.0, -HOUSING / 2 - 30.0, -HOUSING / 2)  # rotary actuator x0, x1, y0, y1 in Fh (outside the -Y wall)
+LID_OPEN_DEG = 85.0           # hinged on the +X edge (MCORE-257); opens away from the arm toward x=970
+HINGE_X = LID_HALF + 4.0      # hinge axis in Fh (+x) at LID_SKIRT_BOT height, on brackets on the +X housing wall
+ACT_BOX = (45.0, 95.0, -HOUSING / 2 - 30.0, -HOUSING / 2)   # rotary actuator x0, x1, y0, y1 in Fh (outside -Y wall, +X side)
 PURGE_LPM = 3.0               # N2 / air purge under the lid, V19 (ICD-07), <= 1 bar(g)
 
 # ---------------------------------------------------------------- thermal targets (requirements)

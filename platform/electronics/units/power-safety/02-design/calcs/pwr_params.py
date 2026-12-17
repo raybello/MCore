@@ -199,21 +199,14 @@ DECK_TOP = 186.18                         # placements.yaml
 UNDER_DECK_CLEAR_MIN = 129.8              # FRM-BAS C2, feet fully down
 ENC = dict(x0=40.0, x1=495.0, y0=215.0, y1=545.0, z0=3.0, h=115.0, t=1.0)   # 1.0 mm (0.040 in) 5052, SendCutSend stock   # main power enclosure
 OPP = dict(x0=60.0, x1=225.0, y0=45.0, y1=115.0, z0=25.0, z1=125.0)          # operator panel box (SELV)
-ES2 = dict(x0=0.0, x1=40.0, y0=470.0, y1=530.0, z0=DECK_TOP + 300.0, z1=DECK_TOP + 370.0)  # wet-side e-stop box
-# (y 490-550 -> 470-530: clears the FRM-ENC wet-door jamb post y 532-552; PM decision Q9 on PR #56, 2026-12-14)
-# SF-13 detector: under the cell roof. Ceiling under the FFU allocation = 1100 - 186.2 - 120 above the deck
-# (ARM-INT scene.WALLS). ALLOCATION to FRM-ENC for the mounting; position chosen over the CUR hotplate/WIO side,
-# off the PRS and the FFU centre.
+ES2 = dict(x0=960.0, x1=1000.0, y0=470.0, y1=530.0, z0=DECK_TOP + 300.0, z1=DECK_TOP + 370.0)  # wet-side e-stop box (MCORE-257 right band)
+# SF-13 detectors under the roof (MCORE-257: mirrored to Right side over CUR-HOT; clears FFU at (210, 575) and CUR canopy x 780-940)
 CEIL_ABOVE_DECK = 1100.0 - 186.2 - 120.0
-DET = dict(cx=150.0, cy=330.0, d=110.0, h=55.0)          # B13: photoelectric smoke detector, 4-wire 24 V, Form C relay
-# B18 (PM decision on Q3, 2026-12-14: SF-13 must reach PLr d): a second, DIVERSE detector, fixed 57 °C + rate-of-rise
-# heat detector with a mechanical NC contact, over the CUR hotplate (the cell's largest heat source), under the roof.
-DET2 = dict(cx=275.0, cy=485.0, d=85.0, h=45.0)
-# (125, 465) -> (275, 485): (125, 465) sat inside the FRM-ENC CUR plume canopy (x 60-220, y 420-550) on its roof relief
-# vent; now 12.5 mm right of the canopy, still over the hotplate/rack area (PM decision Q10 on PR #56, 2026-12-14)
+DET = dict(cx=850.0, cy=330.0, d=110.0, h=55.0)          # B13: photoelectric smoke detector, 4-wire 24 V, Form C relay
+DET2 = dict(cx=725.0, cy=485.0, d=85.0, h=45.0)          # B18: heat detector, 12.5 mm left of CUR canopy x 780-940
 DETS = {"B13 smoke": DET, "B18 heat": DET2}
-RESERVED = {   # FRM-BAS-R16 (layout.py UNDER_DECK) + legs (layout.py LEG_XY, 40 x 40, bracket toward x = 500)
-    "WASTE": (25.0, 560.0, 325.0, 805.0), "VAC PUMP": (345.0, 600.0, 485.0, 800.0), "AIR": (800.0, 620.0, 975.0, 820.0),
+RESERVED = {   # FRM-BAS-R16 (layout.py UNDER_DECK; MCORE-257: WASTE back-right, AIR back-left) + legs
+    "WASTE": (675.0, 560.0, 975.0, 805.0), "VAC PUMP": (345.0, 600.0, 485.0, 800.0), "AIR": (25.0, 620.0, 200.0, 820.0),
     "leg FL": (230.0, 0.0, 310.0, 40.0), "leg FR": (730.0, 0.0, 810.0, 40.0),
     "leg BL": (230.0, 810.0, 310.0, 850.0), "leg BR": (730.0, 810.0, 810.0, 850.0),
     "ELC-IOB placeholder": (300.0, 60.0, 460.0, 200.0),

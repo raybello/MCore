@@ -56,64 +56,64 @@ def open_box(x0, x1, y0, y1, z0, z1, t):
 
 
 parts: dict[str, cq.Workplane] = {}
-xa_in = P.X_ARM_OUT - T
-xc_in = P.X_COLLAR + T
+xa_in = P.X_ARM_OUT + T
+xc_in = P.X_COLLAR - T
 yf_in = P.Y_FRONT_OUT + T
 yb_in = P.Y_BACK_OUT - TT
 zt = Z0 + P.H_SUB
 
-# ---- sub-enclosure walls (HDPE)
-arm = box(xa_in, P.X_ARM_OUT, P.Y_FRONT_OUT, P.Y_BACK_OUT, Z0, zt)
-arm = arm.cut(box(xa_in - 1, P.X_ARM_OUT + 1, P.OPEN_Y[0], P.OPEN_Y[1], Z0 + P.OPEN_Z[0], Z0 + P.OPEN_Z[1]))
+# ---- sub-enclosure walls (HDPE, MCORE-257 top-right corner: arm-side wall on -X, collar on +X)
+arm = box(P.X_ARM_OUT, xa_in, P.Y_FRONT_OUT, P.Y_BACK_OUT, Z0, zt)
+arm = arm.cut(box(P.X_ARM_OUT - 1, xa_in + 1, P.OPEN_Y[0], P.OPEN_Y[1], Z0 + P.OPEN_Z[0], Z0 + P.OPEN_Z[1]))
 parts["wall_arm_side"] = arm
-parts["wall_front"] = box(xc_in, xa_in, P.Y_FRONT_OUT, yf_in, Z0, zt)
-parts["wall_back"] = box(xc_in, xa_in, yb_in, P.Y_BACK_OUT, Z0, zt)
-parts["roof"] = box(xc_in, xa_in, yf_in, yb_in, zt - TT, zt)
-collar = box(P.X_COLLAR, xc_in, P.Y_FRONT_OUT, P.Y_BACK_OUT, Z0, zt)
-collar = collar.cut(box(P.X_COLLAR - 1, xc_in + 1, P.Y_FRONT_OUT + 20, P.Y_BACK_OUT - 20, Z0 + 20, zt - 20))
+parts["wall_front"] = box(xa_in, xc_in, P.Y_FRONT_OUT, yf_in, Z0, zt)
+parts["wall_back"] = box(xa_in, xc_in, yb_in, P.Y_BACK_OUT, Z0, zt)
+parts["roof"] = box(xa_in, xc_in, yf_in, yb_in, zt - TT, zt)
+collar = box(xc_in, P.X_COLLAR, P.Y_FRONT_OUT, P.Y_BACK_OUT, Z0, zt)
+collar = collar.cut(box(xc_in - 1, P.X_COLLAR + 1, P.Y_FRONT_OUT + 20, P.Y_BACK_OUT - 20, Z0 + 20, zt - 20))
 parts["collar_frame"] = collar
 
-# ---- exhaust plenum (HDPE 3.18) with low slot, bowl port and spigot hole
+# ---- exhaust plenum (HDPE 3.18) on +X side with low slot, bowl port (on -X inner face) and spigot hole (on +X outer face)
 pl = P.PLENUM
 plen = box(pl["x0"], pl["x1"], pl["y0"], pl["y1"], Z0 + pl["z0"], Z0 + pl["z1"])
 plen = plen.cut(box(pl["x0"] + TT, pl["x1"] - TT, pl["y0"] + TT, pl["y1"] - TT, Z0 + pl["z0"] + TT, Z0 + pl["z1"] - TT))
-plen = plen.cut(box(pl["x1"] - TT - 1, pl["x1"] + 1, P.SLOT["y0"], P.SLOT["y1"], Z0 + P.SLOT["z0"], Z0 + P.SLOT["z1"]))
-plen = plen.cut(cyl_x(pl["x1"] - TT - 1, pl["x1"] + 1, P.BOWL_PORT_YZ[0], Z0 + P.BOWL_PORT_YZ[1], P.BOWL_PORT_D))
-plen = plen.cut(cyl_x(pl["x0"] - 1, pl["x0"] + TT + 1, P.SPIGOT_YZ[0], Z0 + P.SPIGOT_YZ[1], P.SPIGOT_OD))
+plen = plen.cut(box(pl["x0"] - 1, pl["x0"] + TT + 1, P.SLOT["y0"], P.SLOT["y1"], Z0 + P.SLOT["z0"], Z0 + P.SLOT["z1"]))
+plen = plen.cut(cyl_x(pl["x0"] - 1, pl["x0"] + TT + 1, P.BOWL_PORT_YZ[0], Z0 + P.BOWL_PORT_YZ[1], P.BOWL_PORT_D))
+plen = plen.cut(cyl_x(pl["x1"] - TT - 1, pl["x1"] + 1, P.SPIGOT_YZ[0], Z0 + P.SPIGOT_YZ[1], P.SPIGOT_OD))
 parts["plenum"] = plen
-parts["spigot_DN100"] = cyl_x(2.0, pl["x0"] + 12, P.SPIGOT_YZ[0], Z0 + P.SPIGOT_YZ[1], P.SPIGOT_OD, P.SPIGOT_OD - 6.4)
+parts["spigot_DN100"] = cyl_x(pl["x1"] - 12, 998.0, P.SPIGOT_YZ[0], Z0 + P.SPIGOT_YZ[1], P.SPIGOT_OD, P.SPIGOT_OD - 6.4)
 
 # ---- floor tray (COTS PP)
 ut = P.UP_TRAY
 parts["floor_tray"] = open_box(ut["x0"], ut["x1"], ut["y0"], ut["y1"], Z0, Z0 + ut["h"], 3.0)
-parts["leak_sensor_L1a"] = cyl_z(ut["x1"] - 15, ut["y0"] + 15, Z0 + 3, Z0 + 33, 16)
+parts["leak_sensor_L1a"] = cyl_z(ut["x0"] + 15, ut["y0"] + 15, Z0 + 3, Z0 + 33, 16)
 
-# ---- shutter, guides, cylinder (outside the vapour space, on the cell side of the arm-side wall)
+# ---- shutter, guides, cylinder (outside the vapour space, on the -X cell side of the arm-side wall)
 sh = P.SHUTTER
 z_sh = Z0 + sh["z_closed"]
 parts["shutter"] = box(sh["x0"], sh["x0"] + sh["t"], sh["y0"], sh["y0"] + sh["w"], z_sh, z_sh + sh["h"])
 y_r = 778.0
-parts["shutter_bracket"] = box(sh["x0"], P.X_ARM_OUT + 13, sh["y0"] + sh["w"], y_r + 4, z_sh - 2, z_sh + 8)
-parts["shutter_rod"] = cyl_z(P.X_ARM_OUT + 11, y_r, z_sh + 8, z_sh + 140, 4.0)
-parts["guide_front"] = box(P.X_ARM_OUT, P.X_ARM_OUT + 2.5, sh["y0"] - 9, sh["y0"] - 1, Z0, Z0 + 262)
-parts["guide_back"] = box(P.X_ARM_OUT, P.X_ARM_OUT + 2.5, sh["y0"] + sh["w"] + 1, sh["y0"] + sh["w"] + 9, Z0, Z0 + 262)
-parts["cyl_body"] = cyl_z(P.X_ARM_OUT + 11, y_r, z_sh + 20, z_sh + 192, 16.0, 6.0)
-parts["cyl_mount"] = box(P.X_ARM_OUT, P.X_ARM_OUT + 3, y_r - 10, y_r + 10, z_sh + 150, z_sh + 192)
+parts["shutter_bracket"] = box(P.X_ARM_OUT - 13, sh["x0"] + sh["t"], sh["y0"] + sh["w"], y_r + 4, z_sh - 2, z_sh + 8)
+parts["shutter_rod"] = cyl_z(P.X_ARM_OUT - 11, y_r, z_sh + 8, z_sh + 140, 4.0)
+parts["guide_front"] = box(P.X_ARM_OUT - 2.5, P.X_ARM_OUT, sh["y0"] - 9, sh["y0"] - 1, Z0, Z0 + 262)
+parts["guide_back"] = box(P.X_ARM_OUT - 2.5, P.X_ARM_OUT, sh["y0"] + sh["w"] + 1, sh["y0"] + sh["w"] + 9, Z0, Z0 + 262)
+parts["cyl_body"] = cyl_z(P.X_ARM_OUT - 11, y_r, z_sh + 20, z_sh + 192, 16.0, 6.0)
+parts["cyl_mount"] = box(P.X_ARM_OUT - 3, P.X_ARM_OUT, y_r - 10, y_r + 10, z_sh + 150, z_sh + 192)
 
-# ---- under-deck chemical cabinet (HDPE 3.18) with drawer door and branch port
+# ---- under-deck chemical cabinet (HDPE 3.18) with drawer door on +X and branch port on +X
 c = P.CAB
 cab = box(c["x0"], c["x1"], c["y0"], c["y1"], c["z0"], c["z1"])
 cab = cab.cut(box(c["x0"] + TT, c["x1"] - TT, c["y0"] + TT, c["y1"] - TT, c["z0"] + TT, c["z1"] + 1))
-cab = cab.cut(box(c["x0"] - 1, c["x0"] + TT + 1, c["y0"] + 8, c["y1"] - 8, c["z0"] + TT, c["z1"] - 8))   # door opening
-cab = cab.cut(cyl_x(c["x0"] - 1, c["x0"] + TT + 1, P.CAB_PORT[1], P.CAB_PORT[2], P.CAB_BRANCH_D))
+cab = cab.cut(box(c["x1"] - TT - 1, c["x1"] + 1, c["y0"] + 8, c["y1"] - 8, c["z0"] + TT, c["z1"] - 8))   # door opening
+cab = cab.cut(cyl_x(c["x1"] - TT - 1, c["x1"] + 1, P.CAB_PORT[1], P.CAB_PORT[2], P.CAB_BRANCH_D))
 parts["cabinet"] = cab
 parts["cabinet_top"] = box(c["x0"], c["x1"], c["y0"], c["y1"], c["z1"] - TT, c["z1"]).cut(
-    box(140, 160, 560, 595, c["z1"] - TT - 1, c["z1"] + 1))                    # drain gland under the pass-through
-door = box(c["x0"] - TT, c["x0"], c["y0"] + 4, c["y1"] - 4, c["z0"] + 2, c["z1"] - 4)
-door = door.cut(box(c["x0"] - TT - 1, c["x0"] + 1, 600, 700, 20, 50))                                        # vent louvre 100 x 30
-door = door.cut(cyl_x(c["x0"] - TT - 1, c["x0"] + 1, P.CAB_PORT[1], P.CAB_PORT[2], P.CAB_BRANCH_D + 2))
+    box(840, 860, 560, 595, c["z1"] - TT - 1, c["z1"] + 1))                    # drain gland under the pass-through (850, 575)
+door = box(c["x1"], c["x1"] + TT, c["y0"] + 4, c["y1"] - 4, c["z0"] + 2, c["z1"] - 4)
+door = door.cut(box(c["x1"] - 1, c["x1"] + TT + 1, 600, 700, 20, 50))                                        # vent louvre 100 x 30
+door = door.cut(cyl_x(c["x1"] - 1, c["x1"] + TT + 1, P.CAB_PORT[1], P.CAB_PORT[2], P.CAB_BRANCH_D + 2))
 parts["cabinet_door"] = door
-parts["branch_DN50"] = cyl_x(2.0, c["x0"] + 10, P.CAB_PORT[1], P.CAB_PORT[2], P.CAB_BRANCH_D, P.CAB_BRANCH_D - 4)
+parts["branch_DN50"] = cyl_x(c["x1"] - 10, 998.0, P.CAB_PORT[1], P.CAB_PORT[2], P.CAB_BRANCH_D, P.CAB_BRANCH_D - 4)
 
 # drawers (COTS PP trays) and bottles
 y = c["y0"] + TT + 1.5
@@ -176,19 +176,19 @@ assembly("WET-EXH", list(parts)).save(str(HERE / "export" / "WET-EXH.step"))
 cut = [n for n in parts if n not in ("roof", "wall_front", "cabinet_top", "cabinet_door")]
 assembly("WET-EXH_cutaway", cut).save(str(HERE / "step" / "WET-EXH_cutaway.step"))
 
-# exterior duct (site side; renders only)
+# exterior duct (site side, +X right of cell; renders only)
 ext: dict[str, cq.Workplane] = {}
 ys, zs = P.SPIGOT_YZ[0], Z0 + P.SPIGOT_YZ[1]
-ext["ext_duct_out"] = cyl_x(-60, 2.0, ys, zs, P.SPIGOT_OD, P.SPIGOT_OD - 6.4)
-ext["ext_elbow"] = cyl_x(-190, -60, ys, zs, P.SPIGOT_OD, P.SPIGOT_OD - 6.4)
-ext["ext_riser"] = cyl_z(-190 + 55, ys, zs - 55, zs + 650, P.SPIGOT_OD, P.SPIGOT_OD - 6.4)
-ext["ext_orifice_holder"] = cyl_z(-190 + 55, ys, zs + 120, zs + 135, 150)    # downstream of the branch wye: total flow
-ext["ext_branch"] = cyl_x(-110, 2.0, P.CAB_PORT[1], P.CAB_PORT[2], P.CAB_BRANCH_D, P.CAB_BRANCH_D - 4)
-ext["ext_branch_riser"] = cyl_z(-135, P.CAB_PORT[1], P.CAB_PORT[2] - 25, zs + 60, P.CAB_BRANCH_D, P.CAB_BRANCH_D - 4)
-ext["ext_wye"] = box(-160, -110, P.CAB_PORT[1] - 25, ys + 40, zs + 60, zs + 90)
-ext["ext_dp_switch"] = box(-70, -10, ys + 20, ys + 90, zs + 90, zs + 170)
-ext["ext_dp_transmitter"] = box(-40, -10, ys - 120, ys - 80, zs + 90, zs + 120)   # SDP810, outside the cell (calc M)
-ext["ext_blast_gate"] = box(-205, -65, ys - 70, ys + 70, zs + 250, zs + 270)
+ext["ext_duct_out"] = cyl_x(998.0, 1060.0, ys, zs, P.SPIGOT_OD, P.SPIGOT_OD - 6.4)
+ext["ext_elbow"] = cyl_x(1060.0, 1190.0, ys, zs, P.SPIGOT_OD, P.SPIGOT_OD - 6.4)
+ext["ext_riser"] = cyl_z(1190.0 - 55, ys, zs - 55, zs + 650, P.SPIGOT_OD, P.SPIGOT_OD - 6.4)
+ext["ext_orifice_holder"] = cyl_z(1190.0 - 55, ys, zs + 120, zs + 135, 150)    # downstream of the branch wye: total flow
+ext["ext_branch"] = cyl_x(998.0, 1110.0, P.CAB_PORT[1], P.CAB_PORT[2], P.CAB_BRANCH_D, P.CAB_BRANCH_D - 4)
+ext["ext_branch_riser"] = cyl_z(1135.0, P.CAB_PORT[1], P.CAB_PORT[2] - 25, zs + 60, P.CAB_BRANCH_D, P.CAB_BRANCH_D - 4)
+ext["ext_wye"] = box(1110.0, 1160.0, P.CAB_PORT[1] - 25, ys + 40, zs + 60, zs + 90)
+ext["ext_dp_switch"] = box(1010.0, 1070.0, ys + 20, ys + 90, zs + 90, zs + 170)
+ext["ext_dp_transmitter"] = box(1010.0, 1040.0, ys - 120, ys - 80, zs + 90, zs + 120)   # SDP810, outside the cell (calc M)
+ext["ext_blast_gate"] = box(1065.0, 1205.0, ys - 70, ys + 70, zs + 250, zs + 270)
 easm = cq.Assembly(name="WET-EXH_exterior")
 for n, s_ in ext.items():
     easm.add(s_, name=n, color=cq.Color(*(COL["sensor"] if "switch" in n else COL["pipe"])))
@@ -204,8 +204,8 @@ hd = math.radians(P.PADDLE_HEADING_DEG)
 pad = (cq.Workplane("XY").box(200, 30, 5).translate((100 + 30, 0, -4)).rotate((0, 0, 0), (0, 0, 1), P.PADDLE_HEADING_DEG + 180)
        .translate((hx, hy, Z0 + hz)))
 ctx.add(pad, name="ref_ARM-WEE_paddle", color=cq.Color(0.2, 0.2, 0.22))
-ctx.add(box(0, 340, 545, 850, Z0 - 6.35, Z0), name="ref_deck", color=cq.Color(0.72, 0.73, 0.76))
-ctx.add(box(0, 6, 545, 850, Z0, Z0 + 700), name="ref_left_panel_PC", color=cq.Color(0.85, 0.9, 0.95, 0.25))
+ctx.add(box(660, 1000, 545, 850, Z0 - 6.35, Z0), name="ref_deck", color=cq.Color(0.72, 0.73, 0.76))
+ctx.add(box(994, 1000, 545, 850, Z0, Z0 + 700), name="ref_right_panel_PC", color=cq.Color(0.85, 0.9, 0.95, 0.25))
 ctx.save(str(HERE / "step" / "WET-EXH_context.step"))
 
 # one scene for renders: cutaway + context + exterior duct
@@ -236,8 +236,8 @@ for n, s_ in parts.items():
                  f"{vol:.1f}, {m:.0f}")
 lines += ["", f"assembly bbox min ({lo[0]:.1f}, {lo[1]:.1f}, {lo[2]:.1f}) max ({hi[0]:.1f}, {hi[1]:.1f}, {hi[2]:.1f})",
           f"made HDPE/PP sheet and pipe parts (solid models, no fasteners): {tot/1000:.2f} kg (calc J books 6.13 kg incl. COTS)",
-          f"checks: arm-side wall outer face x {P.X_ARM_OUT:.1f} <= 285; roof top {zt - Z0:.1f} above deck <= 400; "
-          f"shutter mechanism max x {max(parts[n].val().BoundingBox().xmax for n in parts if n.startswith(("shutter", "guide", "cyl_"))):.1f} <= {P.X_MECH_MAX:.0f}; all parts inside x 0..1000, y 0..850: "
-          f"{'OK' if lo[0] >= 0 and hi[1] <= 850 else 'NO'}"]
+          f"checks: arm-side wall outer face x {P.X_ARM_OUT:.1f} >= 715; roof top {zt - Z0:.1f} above deck <= 400; "
+          f"shutter mechanism min x {min(parts[n].val().BoundingBox().xmin for n in parts if n.startswith(('shutter', 'guide', 'cyl_'))):.1f} >= {P.X_MECH_MIN:.0f}; all parts inside x 0..1000, y 0..850: "
+          f"{'OK' if lo[0] >= 0 and hi[0] <= 1000 and hi[1] <= 850 else 'NO'}"]
 (HERE / "exh_cad_output.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines[-3:]))

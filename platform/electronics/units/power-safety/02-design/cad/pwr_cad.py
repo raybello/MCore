@@ -138,11 +138,11 @@ parts.append(("op_X10_M12_enable_socket", s, "other"))
 box("op_cradle_enable", 22.0, 58.0, 50.0, 210.0, 35.0, 45.0, "other")
 box("op_S11_enabling_device", 24.0, 56.0, 60.0, 200.0, 45.0, 88.0, "other")
 
-# ------------------------------------------------------------------ wet-side e-stop (FRM-ENC mounts it in the left band)
+# ------------------------------------------------------------------ wet-side e-stop (FRM-ENC mounts it in the right band, MCORE-257)
 e2 = P.ES2
-box("es2_box", e2["x0"] + 2.0, e2["x1"], e2["y0"], e2["y1"], e2["z0"], e2["z1"], "other")
-# head toward -Y (the operator stands at the left side / front-left corner): stays inside x 0-40, no protrusion
-cyl("es2_S2_estop_head", (e2["x0"] + e2["x1"]) / 2 + 1.0, (e2["z0"] + e2["z1"]) / 2, e2["y0"], 38.0, 34.0, "other",
+box("es2_box", e2["x0"], e2["x1"] - 2.0, e2["y0"], e2["y1"], e2["z0"], e2["z1"], "other")
+# head toward -Y (the operator stands at the right side / front-right corner): stays inside x 960-1000, no protrusion
+cyl("es2_S2_estop_head", (e2["x0"] + e2["x1"]) / 2 - 1.0, (e2["z0"] + e2["z1"]) / 2, e2["y0"], 38.0, 34.0, "other",
     axis="-Y")
 
 # ------------------------------------------------------------------ SF-13 detector under the roof

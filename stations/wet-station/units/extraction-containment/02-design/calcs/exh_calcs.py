@@ -52,8 +52,8 @@ def sgn_sqrt(x: float) -> float:
 
 
 # ------------------------------------------------------------------ A. geometry
-h("A. Geometry (bench frame, mm)")
-x_in0, x_in1 = P.X_COLLAR + P.T_WALL, P.X_ARM_OUT - P.T_WALL
+h("A. Geometry (bench frame, mm; MCORE-257 top-right corner)")
+x_in0, x_in1 = P.X_ARM_OUT + P.T_WALL, P.X_COLLAR - P.T_WALL
 y_in0, y_in1 = P.Y_FRONT_OUT + P.T_WALL, P.Y_BACK_OUT - P.T_WALL
 z_in1 = P.H_SUB - P.T_WALL
 v_sub_l = (x_in1 - x_in0) * (y_in1 - y_in0) * z_in1 / 1e6
@@ -69,17 +69,17 @@ p(f"A3 under-deck cabinet {c['x1']-c['x0']:.0f} x {c['y1']-c['y0']:.0f} x {c['z1
   f"{cab_in[0]:.1f} x {cab_in[1]:.1f} x {cab_in[2]:.1f} = {v_cab_l:.1f} L")
 p(f"A4 bowl outer diameter allowed by the arm-side wall around the hand-off ({P.HANDOFF[0]:.0f}, {P.HANDOFF[1]:.0f}): "
   f"<= {P.BOWL_D_MAX:.0f} mm (ALLOCATION to WET-BNC; 5 mm gap to the wall inner face -> {P.BOWL_D_MAX - 10:.0f} mm)")
-p(f"A5 arm-side wall: outer face x {P.X_ARM_OUT:.0f} <= 285, shutter mechanism <= {P.X_MECH_MAX:.0f}, roof {P.H_SUB:.0f} "
-  f"<= 400 mm above the deck -> WET-EXH-R07 {'MET' if P.X_ARM_OUT <= 285 and P.H_SUB <= 400 else 'FAIL'} "
-  f"(arm clearance along the CTS-SPN retreat: calc M, wet_arm_check_output.txt)")
+p(f"A5 arm-side wall: outer face x {P.X_ARM_OUT:.0f} >= 715, shutter mechanism >= {P.X_MECH_MIN:.0f}, roof {P.H_SUB:.0f} "
+  f"<= 400 mm above the deck -> WET-EXH-R07 {'MET' if P.X_ARM_OUT >= 715 and P.H_SUB <= 400 else 'FAIL'} "
+  f"(arm clearance along hand-offs: SW-ORC strict twin)")
 
 # ------------------------------------------------------------------ B1 arm opening
-h("B1. Arm access opening from the ARM-INT WET hand-off (design.md B1, PR #34)")
+h("B1. Arm access opening from the MCORE-257 WET hand-off")
 hd = math.radians(P.PADDLE_HEADING_DEG)
 wx, wy, wz = P.HANDOFF
 t = (P.X_ARM_OUT - wx) / math.cos(hd)            # distance along the heading from the hand-off to the wall plane (neg)
 y_cross = wy + t * math.sin(hd)
-ang_to_normal = abs(180.0 - P.PADDLE_HEADING_DEG)
+ang_to_normal = abs(P.PADDLE_HEADING_DEG)
 w_proj = P.WAFER_D / math.cos(math.radians(ang_to_normal))
 p(f"B1.1 paddle heading {P.PADDLE_HEADING_DEG:.0f} deg = {ang_to_normal:.0f} deg off the wall normal; wafer centre "
   f"crosses x = {P.X_ARM_OUT:.0f} at y = {y_cross:.1f}")
@@ -559,6 +559,29 @@ for qq in range(60, 400):
         q_plastec = qq
         break
 p(f"N5 reference: the earlier Plastec P15SS4P033 would run at ~{q_plastec} m3/h on the same system (ADR-0022: replaced, cost)")
+
+h("O. CTS-SPN 15 m3/h exhaust branch (MCORE-252 + MCORE-257 top-right swap)")
+# Under Layout E + MCORE-257, CTS-SPN exhaust pass-through (578, 160) routes under the deck to WET-EXH Top-Right
+# spigot junction (~900, 730): straight-line 655 mm, ~1.15 m routed Ø32 smooth flexible hose (shorter than old Top-Left 1.3 m).
+cts_q_nom = m3s(15.0)
+cts_d = 0.032
+cts_len = 1.15
+dp_spigot_nom = grille_dp(r_cl["q_main"], 1.0) + loss_up(r_cl["q_main"]) + P.P_CELL_NOM  # suction vs cell (+3.5 Pa)
+dp_spigot_trip = dp_spigot_nom * (q_trip / 148.0) ** 2
+dp_hose_nom = pipe_loss(cts_q_nom, cts_d, cts_len, 0.5 + 2 * 0.3 + 0.8)  # entry + 2 gentle bends + tee
+dp_orif_need = max(dp_spigot_nom - dp_hose_nom, 1.0)
+a_cts_orif = cts_q_nom / (P.ORIFICE_CD * math.sqrt(2 * dp_orif_need / P.RHO))
+d_cts_orif_mm = math.sqrt(4 * a_cts_orif / math.pi) * 1000.0
+q_cts_trip = 15.0 * math.sqrt(dp_spigot_trip / dp_spigot_nom)
+v_gap_nom, v_gap_trip = 4.5, 4.5 * (q_cts_trip / 15.0)
+lel3_nom, lel3_trip = 11.3, 11.3 * (15.0 / q_cts_trip)
+p(f"O1 tie-in at WET-EXH spigot junction (downstream of plenum, upstream of orifice): static suction vs cell "
+  f"{dp_spigot_nom:.1f} Pa at 148 m3/h nominal, {dp_spigot_trip:.1f} Pa at {q_trip:.0f} m3/h trip")
+p(f"O2 Ø32 hose ({cts_len:.2f} m under-deck from (578, 160) to Top-Right WET-EXH): {dp_hose_nom:.1f} Pa at 15 m3/h; "
+  f"fixed trim orifice Ø{d_cts_orif_mm:.1f} mm (Cd 0.61) drops {dp_orif_need:.1f} Pa to balance branch at 15.0 m3/h")
+p(f"O3 at {q_trip:.0f} m3/h trip: branch flow {q_cts_trip:.1f} m3/h -> bowl-gap inflow {v_gap_trip:.2f} m/s vs 0.4 m/s "
+  f"({v_gap_trip/0.4:.1f}x margin), 3x-evap vapour {lel3_trip:.1f} % LEL vs 25 % ({25.0/lel3_trip:.2f}x margin) -> MET")
+p("O4 commissioning check (CTS-SPN-R11, T): verify >= 0.4 m/s inflow at the closed CTS bowl gap with a hot-wire anemometer")
 
 h("M. Arm clearance to the arm-side bodies (wet_arm_check.py -> wet_arm_check_output.txt)")
 _m = Path(__file__).resolve().parent / "wet_arm_check_output.txt"

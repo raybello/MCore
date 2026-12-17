@@ -90,10 +90,10 @@ tool_units:                 # parked tools drawn only while the cell model has t
 articulations:              # moving station parts; value 0 = as exported (closed), 1 = fully open
   CTS-SPN.lid: {unit: CTS-SPN, parts: ["*M07 lid*", "*M08 lid arm*", "*C15 *", "*C02b*"], translate: [0, 0, 55], overhead: true}  # CTS-SPN design: lid raises 55 mm over the path
   WET-BNC.lid: {unit: WET-BNC, parts: ["*W07 lid*", "*R-M08*", "*W08 *", "*C31 *", "*C30 *", "*C02b*"], translate: [0, 0, 65], overhead: true}  # WET-BNC Q6: 65 mm stroke
-  CUR-HOT.lid: {unit: CUR-HOT, parts: ["*S05 lid pan*", "*C09 purge*"], rotate_y_deg: -85, hinge_z: 343.08}  # 85° about the -X edge, hinge at deck z 156.9 (CUR-HOT design 4), bench 343.08
+  CUR-HOT.lid: {unit: CUR-HOT, parts: ["*S05 lid pan*", "*C09 purge*"], rotate_y_deg: 85, hinge_z: 343.08, hinge_side: max}  # +85° about the +X edge (MCORE-257), hinge at deck z 156.9, bench 343.08
   WET-EXH.shutter: {unit: WET-EXH, parts: ["*shutter*"], translate: [0, 0, 90]}   # WET-EXH arm shutter (stroke: UNVERIFIED)
-shutter_band:               # PM review round 1 (Q11): no arm, fork or wafer within x 285-304 + 10 mm while the shutter is
-  x: [285.0, 304.0]         # closed or closing (WET-EXH design: shutter mechanism x 285-304); y and z span the closed
+shutter_band:               # PM review round 1 (Q11) + MCORE-257: no arm, fork or wafer within x 696-715 + 10 mm while shutter closed/closing
+  x: [696.0, 715.0]         # (WET-EXH mirrored to Top-Right: shutter mechanism x 696-715); y and z span the closed
   clearance: 10.0           # shutter part + 10 mm
 provisional_exclusions: {} # applied only when the engine is started with twin_exclusions=[name] (simulation runs);
                             # the default (real cell) config refuses these moves until the owning unit resolves them.

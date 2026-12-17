@@ -49,7 +49,7 @@ def test_unit_meshes_seats_and_articulations(ui_client, twin):
     assert sc["seats"]["CTS-SPN"]["xyz"][:2] == [528.0, 140.0]   # layout E (ADR-0023)
     art = sc["articulations_resolved"]
     assert art["CTS-SPN.lid"]["translate"] == [0.0, 0.0, 55.0] and art["CTS-SPN.lid"]["parts"]
-    assert art["CUR-HOT.lid"]["rotate_y_deg"] == -85.0 and len(art["CUR-HOT.lid"]["pivot"]) == 3
+    assert art["CUR-HOT.lid"]["rotate_y_deg"] == 85.0 and len(art["CUR-HOT.lid"]["pivot"]) == 3
 
 
 def test_web_build_served_at_root(ui_client):

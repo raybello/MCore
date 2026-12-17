@@ -1,17 +1,17 @@
 # WET-EXH calcs output (python3 exh_calcs.py)
 
-## A. Geometry (bench frame, mm)
-A1 sub-enclosure inner x 48.35-278.65, y 558.35-801.65, z 0-393.65 (deck-relative)
+## A. Geometry (bench frame, mm; MCORE-257 top-right corner)
+A1 sub-enclosure inner x 721.35-951.65, y 558.35-801.65, z 0-393.65 (deck-relative)
 A2 inner volume 22.1 L, minus plenum 2.2 L -> swept volume 19.9 L
 A3 under-deck cabinet 300 x 245 x 125 outer, inner 293.6 x 238.6 x 118.6 = 8.3 L
-A4 bowl outer diameter allowed by the arm-side wall around the hand-off (195, 690): <= 167 mm (ALLOCATION to WET-BNC; 5 mm gap to the wall inner face -> 157 mm)
-A5 arm-side wall: outer face x 285 <= 285, shutter mechanism <= 304, roof 400 <= 400 mm above the deck -> WET-EXH-R07 MET (arm clearance along the CTS-SPN retreat: calc M, wet_arm_check_output.txt)
+A4 bowl outer diameter allowed by the arm-side wall around the hand-off (805, 690): <= 167 mm (ALLOCATION to WET-BNC; 5 mm gap to the wall inner face -> 157 mm)
+A5 arm-side wall: outer face x 715 >= 715, shutter mechanism >= 696, roof 400 <= 400 mm above the deck -> WET-EXH-R07 MET (arm clearance along hand-offs: SW-ORC strict twin)
 
-## B1. Arm access opening from the ARM-INT WET hand-off (design.md B1, PR #34)
-B1.1 paddle heading 163 deg = 17 deg off the wall normal; wafer centre crosses x = 285 at y = 662.5
-B1.2 wafer swept width projected on the wall: 104.6 mm; + 2 x 10 mm arm path (ARM-INT taught poses, +-0.2 mm repeat, plan 1.2) + 2 x 12.5 mm air gap -> 150 -> opening width 150 mm, y 587-737 (centre 662)
-B1.3 flange centre 170 mm behind the wafer (ARM-INT 4.3): x = 358 > 285: only the paddle and wafer pass the opening; paddle at the wall between z 150 and 183 (level paddle, flange 60 above) plus approach +40
-B1.4 vertical band needed: 135 (paddle underside - 15) to 235 (approach + crank rise + gap) -> opening z 135-235 deck-relative
+## B1. Arm access opening from the MCORE-257 WET hand-off
+B1.1 paddle heading 11 deg = 11 deg off the wall normal; wafer centre crosses x = 715 at y = 672.5
+B1.2 wafer swept width projected on the wall: 101.9 mm; + 2 x 10 mm arm path (ARM-INT taught poses, +-0.2 mm repeat, plan 1.2) + 2 x 12.5 mm air gap -> 147 -> opening width 150 mm, y 587-737 (centre 662)
+B1.3 flange centre 170 mm behind the wafer (ARM-INT 4.3): x = 638 > 715: only the paddle and wafer pass the opening; paddle at the wall between z 150 and 182 (level paddle, flange 60 above) plus approach +25
+B1.4 vertical band needed: 135 (paddle underside - 15) to 220 (approach + crank rise + gap) -> opening z 135-235 deck-relative
 B1.5 opening area 0.0150 m2
 
 ## B2. Air network: fan, duct, grille, opening, cell (FFU) -- solved for every state
@@ -166,6 +166,12 @@ N2 INTERFACE SPEC: >= 148 m3/h with >= 95 Pa suction at the cell outlet flange (
 N3 the site fan must be brushless or induction (no brushes/commutator), motor sealed (IP54 or better for the product; prototype IP44 accepted by the owner), wetted parts resistant to acetone, IPA, PGMEA and iodine/NOx traces, located at the discharge end or with the duct downstream of it sealed, duct metal parts bonded to protective earth; the airflow switch, the 30 s purge and WET PERMIT stay in the cell (calc D, F) and trip at 100 m3/h whatever fan is used
 N4 vapour at the fan: <= 22.4 % LEL worst case (SAF-HAZ basis at the trip flow, calc E)
 N5 reference: the earlier Plastec P15SS4P033 would run at ~147 m3/h on the same system (ADR-0022: replaced, cost)
+
+## O. CTS-SPN 15 m3/h exhaust branch (MCORE-252 + MCORE-257 top-right swap)
+O1 tie-in at WET-EXH spigot junction (downstream of plenum, upstream of orifice): static suction vs cell 58.9 Pa at 148 m3/h nominal, 26.9 Pa at 100 m3/h trip
+O2 Ø32 hose (1.15 m under-deck from (578, 160) to Top-Right WET-EXH): 48.3 Pa at 15 m3/h; fixed trim orifice Ø45.5 mm (Cd 0.61) drops 10.6 Pa to balance branch at 15.0 m3/h
+O3 at 100 m3/h trip: branch flow 10.1 m3/h -> bowl-gap inflow 3.04 m/s vs 0.4 m/s (7.6x margin), 3x-evap vapour 16.7 % LEL vs 25 % (1.49x margin) -> MET
+O4 commissioning check (CTS-SPN-R11, T): verify >= 0.4 m/s inflow at the closed CTS bowl gap with a hot-wire anemometer
 
 ## M. Arm clearance to the arm-side bodies (wet_arm_check.py -> wet_arm_check_output.txt)
 M before: wall 300 + mechanism 300-319 (PR #50 first version): min 7.5 mm -> FAIL (rule 20 mm) | WET sub-enclosure 20.5 mm at retreat 54 mm; WET shutter mechanism 7.5 mm at retreat 30 mm | path score -0.62
