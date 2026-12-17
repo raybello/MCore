@@ -1,0 +1,106 @@
+
+==============================================================================
+[A] Footprint, ICD-01 Type P Deck Mounting & Clearances
+==============================================================================
+Bench origin Fu         : (712.5, 230.0, 186.18) mm
+Deck footprint X        : 625.0 .. 800.0 mm  (width = 175.0 mm <= 300 mm Carvera X)
+Deck footprint Y        : 165.0 .. 295.0 mm  (depth = 130.0 mm <= 200 mm Carvera Y)
+Height above deck Z     : 0.0 .. 15.5 mm  (bench z = 186.18 .. 201.68 mm)
+Height margin to 150 mm : 134.5 mm  (PASS)
+
+Station & enclosure clearances:
+  vs CTS-SPN (max x=605)        :  20.0 mm  (req >= 20.0 mm -> PASS)
+  vs FDR-TAP (max y=150)        :  15.0 mm  (req >= 10.0 mm -> PASS)
+  vs FDR-UPC (min x=830)        :  30.0 mm  (req >= 20.0 mm -> PASS)
+  vs ARM-WEE parked (min y=310) :  15.0 mm  (req >= 15.0 mm -> PASS)
+  vs FRM-ENC front (y=30)       : 135.0 mm  (req >= 30.0 mm -> PASS)
+  vs FRM-ENC right (x=970)      : 170.0 mm  (req >= 30.0 mm -> PASS)
+
+ICD-01 1.4 Type P deck mounting:
+  L1 (Ø8 H7 hole)   : D=(637.5, 187.5) G(25,7) grid=OK edge=(12.5, 22.5) mm wall=8.0 mm
+  L2 (Ø8 H7 slot)   : D=(787.5, 262.5) G(31,10) grid=OK edge=(12.5, 32.5) mm wall=8.0 mm
+  Clamp M6 #1       : D=(637.5, 262.5) G(25,10) grid=OK edge=(12.5, 32.5) mm wall=6.5 mm
+  Clamp M6 #2       : D=(712.5, 262.5) G(28,10) grid=OK edge=(87.5, 32.5) mm wall=5.9 mm
+  Clamp M6 #3       : D=(737.5, 187.5) G(29,7) grid=OK edge=(62.5, 22.5) mm wall=27.7 mm
+  Clamp M6 #4       : D=(787.5, 187.5) G(31,7) grid=OK edge=(12.5, 22.5) mm wall=43.5 mm
+  L1-L2 pin span    : 167.71 mm at 26.57 deg (req >= 150.0 mm -> PASS)
+
+3-bay layout in Fu and deck frames:
+  BAY1: Fu X=[-63.0, -11.4] Y=[ +5.0, +56.6] | deck ctr=(675.3, 260.8) | floor z=9.0, pick z=11.0 mm
+  BAY2: Fu X=[+11.4, +63.0] Y=[ +5.0, +56.6] | deck ctr=(749.7, 260.8) | floor z=9.0, pick z=11.0 mm
+  BAY3: Fu X=[-63.0,  -8.2] Y=[-58.8,  -4.0] | deck ctr=(676.9, 198.6) | floor z=7.5, pick z=11.5 mm
+
+==============================================================================
+[B] Pocket Datum Repeatability RSS & Vision Fiducial Registration
+==============================================================================
+Pocket datum repeatability (3-sigma, per axis):
+  Carvera datum wall accuracy           : +-0.015 mm
+  Tray edge seating vs datum stop       : +-0.050 mm
+  Thermal delta (5 C over 51 mm)        : +-0.011 mm
+  ICD-01 Type P Ø8 H7/g6 deck re-seat   : +-0.015 mm
+  RSS single-axis repeatability         : +-0.055 mm  (req <= +-0.100 mm -> PASS)
+  RSS 2D radial repeatability           : +-0.078 mm  (well inside +-0.15 mm die pick window -> PASS)
+
+Vision fiducial registration (SW-VIS):
+  F1: Fu=( -75.0,  +53.0) mm | deck=(637.5, 283.0) mm | Ø1.50 in Ø4.0 ring
+  F2: Fu=( +68.0,  -20.0) mm | deck=(780.5, 210.0) mm | Ø1.50 in Ø4.0 ring
+  Fiducial baseline F1-F2               : 160.56 mm  (req >= 110.0 mm -> PASS)
+  Angular error from +-0.015 mm vision  : 0.132 mrad -> +-0.011 mm at 85 mm lever
+  Total fiducial registration RSS (3s)  : +-0.019 mm  (req <= +-0.030 mm -> PASS)
+
+==============================================================================
+[C] Compliant ESD-PETG-CF Spring Clip Retention & Nozzle Clearance
+==============================================================================
+Clip geometry           : L=18.0 mm, b=6.0 mm, h=1.6 mm (ESD-PETG-CF, E=4500 MPa)
+Spring stiffness k      : 4.74 N/mm
+Nominal preload (0.8mm) : F_diag = 3.79 N  (F_x = 2.68 N, F_y = 2.68 N into corner datum)
+Retention SF vs drag    : 12.6x  (vs 0.30 N PRS-T4N drag -> PASS)
+Retention SF vs peel    : 7.6x  (vs 0.50 N Gel-Pak peel, req >= 5.0x -> PASS)
+Bending stress (nom)    : 26.7 MPa  (yield 55 MPa -> SF = 2.06x -> PASS)
+Bending stress (swap)   : 46.7 MPa  (1.4 mm push-back -> SF = 1.18x -> PASS)
+Clip top Z              : 15.5 mm above deck (+2.5 mm over waffle 13.0, +0.4 mm over Gel-Pak 15.1; req <= +3.5 mm -> PASS)
+
+==============================================================================
+[D] ARM-INT + PRS-T4N Reachability & Clearance (All 12 Corners + 3 Centres + 2 Fiducials)
+==============================================================================
+  BAY1-CTR   (675.3, 260.8, z=11.0): PASS yaw= -15 deg | wall_clr=171.2 mm | j_margin=31.3 deg
+  BAY1-FL    (654.9, 240.4, z=11.0): PASS yaw= -30 deg | wall_clr=167.8 mm | j_margin=31.3 deg
+  BAY1-FR    (695.7, 240.4, z=11.0): PASS yaw=   0 deg | wall_clr=175.9 mm | j_margin=31.3 deg
+  BAY1-BL    (654.9, 281.2, z=11.0): PASS yaw= -30 deg | wall_clr=168.4 mm | j_margin=31.3 deg
+  BAY1-BR    (695.7, 281.2, z=11.0): PASS yaw= -15 deg | wall_clr=151.8 mm | j_margin=31.3 deg
+  BAY2-CTR   (749.7, 260.8, z=11.0): PASS yaw=  30 deg | wall_clr=170.9 mm | j_margin=31.3 deg
+  BAY2-FL    (729.3, 240.4, z=11.0): PASS yaw=  15 deg | wall_clr=167.7 mm | j_margin=31.3 deg
+  BAY2-FR    (770.1, 240.4, z=11.0): PASS yaw=  60 deg | wall_clr=187.4 mm | j_margin=31.3 deg
+  BAY2-BL    (729.3, 281.2, z=11.0): PASS yaw=  15 deg | wall_clr=168.8 mm | j_margin=31.3 deg
+  BAY2-BR    (770.1, 281.2, z=11.0): PASS yaw=  45 deg | wall_clr=170.9 mm | j_margin=31.3 deg
+  BAY3-CTR   (676.9, 198.6, z=11.5): PASS yaw=   0 deg | wall_clr=192.0 mm | j_margin=31.5 deg
+  BAY3-FL    (654.9, 176.6, z=11.5): PASS yaw= -15 deg | wall_clr=164.5 mm | j_margin=31.4 deg
+  BAY3-FR    (698.9, 176.6, z=11.5): PASS yaw=  15 deg | wall_clr=163.6 mm | j_margin=31.5 deg
+  BAY3-BL    (654.9, 220.6, z=11.5): PASS yaw= -30 deg | wall_clr=168.4 mm | j_margin=31.4 deg
+  BAY3-BR    (698.9, 220.6, z=11.5): PASS yaw=   0 deg | wall_clr=173.0 mm | j_margin=31.5 deg
+  FID-F1     (637.5, 283.0, z=12.0): PASS yaw= -45 deg | wall_clr=165.0 mm | j_margin=31.6 deg
+  FID-F2     (780.5, 210.0, z=12.0): PASS yaw=  60 deg | wall_clr=151.8 mm | j_margin=31.2 deg
+Worst-case across all 17 targets: wall_clr = 151.8 mm (>= 30 mm), j_margin = 31.2 deg (>= 15 deg)
+
+==============================================================================
+[E] ESD / PE Ground Bonding Resistance (IEC 61010-1 cl. 6.5.2)
+==============================================================================
+Plate bulk resistance (6061-T6) : 0.0072 mOhm
+3x Type P bolted pad contact    : 1.67 mOhm
+Deck-to-PE stud path (FRM-BAS)  : 20.00 mOhm
+Total tray-holder-to-PE R       : 0.0217 Ohm  (req <= 0.100 Ohm -> 4.6x margin -> PASS)
+Clips & L-shim                  : ESD-dissipative PETG-CF (10^6-10^9 Ohm/sq, ANSI/ESD S20.20 safe)
+
+==============================================================================
+[F] BOM Cost vs $15 Allocation
+==============================================================================
+  TRY-PLT    qty= 1  mill-carvera  $  0.00  (3-bay kinematic die-tray & Gel-Pak base plate: 2)
+  TRY-CLP    qty= 3  print-ad5m    $  0.90  (Low-profile compliant ESD-PETG-CF corner-seating)
+  TRY-SHM    qty= 1  print-ad5m    $  0.50  (Removable 1.6 mm ESD-PETG-CF L-shim converting B)
+  TRY-STK    qty= 1  cots          $  8.00  (6061-T6 plate offcut stock (180 x 135 x 12.7 mm))
+  TRY-HDW    qty= 1  cots          $  5.00  (Hardware kit: 2x ICD-01 Ø8 g6 M6 locating pins, )
+
+Total rev-1 BOM cost : $14.40  vs allocation $15.00 (margin = $+0.60 -> PASS)
+MV cost-down target  : $8.00 (ORD-017 deck remnant -$8.00 + shared fastener pack -$2.00 -> $4.40)
+
+ALL FDR-TRY CALCULATIONS PASSED.

@@ -1,0 +1,21 @@
+Building FDR-TRY 3-bay die-tray & Gel-Pak holder CAD...
+
+[CAD] Bounding box (local Fu, mm):
+  X = [-87.50, 87.50]  (size = 175.00 mm)
+  Y = [-65.00, 65.00]  (size = 130.00 mm)
+  Z = [0.00, 15.45]  (size = 15.45 mm)
+[CAD] Bounding box (bench frame, mm):
+  X = [625.00, 800.00]
+  Y = [165.00, 295.00]
+  Z = [186.18, 201.63]
+
+[CAD] Mass roll-up:
+  TRY-PLT (6061-T6 milled plate)   :  584.6 g  (216.5 cm^3)
+  TRY-CLP (3x ESD-PETG-CF clips)   :    1.2 g
+  TRY-SHM (1x ESD-PETG-CF L-shim)  :    0.9 g
+  TRY-HDW (pins, bolts, fiducials) :   39.8 g
+  Total holder mass (unloaded)     :  626.4 g  (0.626 kg <= 0.800 kg -> PASS)
+  Total mass (with 3 trays loaded) :  676.4 g  (0.676 kg <= 0.800 kg -> PASS)
+
+[CAD] BRep pairwise interference hits : 0  (PASS)
+[CAD] Exported: /Users/raybello/orca/workspaces/MCore/fdr-try-design/stations/feeder-station/units/die-tray-holder/02-design/cad/export/FDR-TRY.step (1077.0 KB)
