@@ -1,12 +1,17 @@
 ---
 gate: 01-requirements
-status: open          # open | passed
-approved_by:          # agent:<name> for agent gates; a human id from 00-program/people.yaml for review/release
-date:                 # YYYY-MM-DD
-evidence: []          # repo paths or URLs proving each exit criterion
+status: passed
+approved_by: agent:gemini-prs-t2p
+date: 2026-12-17
+evidence:
+  - stations/precision-station/units/tool-probe/01-requirements/requirements.md
 ---
 # Gate 01-requirements · PRS-T2P
 
-Exit criteria: see plan.md section 12.2 and this folder's README.md.
-Passing this gate: fill the front matter, open a PR titled `[MCORE-29] PRS-T2P · requirements: gate`, then run
-`python3 tools/unit.py advance PRS-T2P` in the same PR so `unit.yaml` moves to the next stage.
+Plane: [MCORE-29](https://plane.raybello.com/voltpak/browse/MCORE-29/) (PRS-T2P).
+
+Exit criteria checked:
+- Every requirement (`PRS-T2P-R01`…`PRS-T2P-R12`) has a stable ID, measurable target, trace, and verification method (`T`/`A`/`I`/`D`).
+- All `plan.md` §6.1.8 targets (`R01`–`R06`) preserved without weakening.
+- Interfaces traced to `ICD-01`, `ICD-02`, `ICD-04`, `ICD-05`, `ICD-08`, `PRS-DCK` rev B, `PRS-T1S` rev B, `ARM-ATC`, `ARM-RCK` slot 2, `ELC-TMB`, and IEC/UL 61010-1.
+- Open items (`ICD-02` 02-4, `ICD-05` 05-1/05-2/05-3) logged for resolution in `02-design`.

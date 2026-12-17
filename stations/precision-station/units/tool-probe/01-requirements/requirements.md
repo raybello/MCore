@@ -1,22 +1,44 @@
 # PRS-T2P · Probe tool (16-needle probe card) — Requirements
 
-Seeded from plan.md on scaffold. This file is now the controlled copy for this unit.
+Plane: [MCORE-29](https://plane.raybello.com/voltpak/browse/MCORE-29/) (PRS-T2P). Gate: M4 (design pulled forward to MV per plan.md v1.2 change log row 10).
+Seeded from `plan.md` §6.1.8 and refined against `00-program/interfaces/` (`ICD-01`, `ICD-02`, `ICD-04`, `ICD-05`, `ICD-08`), `PRS-DCK` rev B, `PRS-T1S` rev B, `ARM-ATC`, `ARM-RCK` slot 2, `ELC-TMB`, and IEC/UL 61010-1 safety/ESD rules.
 
-#### 6.1.8 PRS-T2P · Probe tool (probe card) — MCORE-29
-Because the tool is fixed and the wafer moves, independent "flying" probes are not possible. Every
-design therefore routes its nets to a **standard DFT pad array** (ICD-05: 2 × 8 pads, 300 µm pitch,
-150 × 150 µm), and the probe tool carries a matching **16-needle cantilever probe card** (JLCPCB PCB,
-tungsten needles Ø 0.25 mm tapered to ≤ 10 µm tip). A single extra roaming needle is optional (v1.1).
+Because the tool is fixed in the PRS kinematic dock and the wafer moves on `PRS-CXY` + `PRS-FST`, independent flying probes are not possible. Every wafer design routes its test nets to a **standard DFT pad array** (`ICD-05`: 2 × 8 pads, 300 µm pitch, 150 × 150 µm Au pads), and `PRS-T2P` carries a matching **16-needle cantilever probe card** (`jlcpcb` FR4 PCB + Ø 0.25 mm tapered tungsten needles) wired through the dock's dedicated 20-pin probe connector (`ICD-02` §2.4) to the `ELC-TMB` relay matrix. A single extra roaming needle is optional (roadmap v1.1).
 
-| ID | Requirement | Target | Ver. |
-|---|---|---|---|
-| PRS-T2P-R01 | Needles | 16 needles, 2 × 8 at 300 µm pitch, tip radius ≤ 10 µm | I |
-| PRS-T2P-R02 | Planarity / alignment | all tips within ±10 µm Z and ±10 µm XY of nominal | T |
-| PRS-T2P-R03 | Contact | 50 µm over-travel gives < 1 Ω contact on Au over 100 touchdowns, 100 % first-touch | T |
-| PRS-T2P-R04 | Wiring | 16 lines to the dock connector + via TMB relay matrix; guard on 2 lines for > 1 GΩ tests | T |
-| PRS-T2P-R05 | Visibility | needle tips within the microscope FOV edge for alignment (card at 10–15° tilt) | I |
-| PRS-T2P-R06 | Wear | ≥ 5 000 touchdowns before re-tipping | T |
+## Requirements table
+
+Verification methods: **T** test, **A** analysis, **I** inspection, **D** demonstration.
+
+| ID | Requirement | Target | Source / Trace | Ver. |
+|---|---|---|---|---|
+| PRS-T2P-R01 | Needles | 16 tungsten needles, 2 × 8 array at 300 µm X pitch and 300 µm Y row pitch (closing `ICD-05` 05-1), Ø 0.25 mm shank tapered to tip radius ≤ 10 µm | `plan.md` 6.1.8, `ICD-05` §5.1 | I |
+| PRS-T2P-R02 | Planarity / alignment | All 16 needle tips within ±10 µm Z (coplanarity) and ±10 µm XY of nominal 2 × 8 array positions | `plan.md` 6.1.8, `SYS-008`, `ICD-05` §5.6 | T |
+| PRS-T2P-R03 | Contact & scrub | 50 µm vertical over-travel gives < 1 Ω contact resistance on Au over 100 touchdowns, 100 % first-touch contact on 150 × 150 µm DFT pads; lateral scrub ≤ 40 µm at 50 µm over-travel (≥ 10 µm pad margin, closing `ICD-05` 05-2) | `plan.md` 6.1.8, `SYS-008`, `ICD-05` §5.6 | T |
+| PRS-T2P-R04 | Wiring & guarding | 16 needle lines + 2 active guard lines + 2 GND/shield lines routed through the dock's separate 20-pin spring-pin probe connector (`ICD-02` §2.4, tool pads protruding 1.20 mm below ball-plate underside) to `ELC-TMB` relay matrix; active guard rings on column 8 (pads 8 and 16, `ICD-05` §5.3 R5) keep probe-card + connector leakage ≤ 0.2 nA at 10 V (inside the 0.5 nA budget for ≥ 1 GΩ ±10 % isolation tests) | `plan.md` 6.1.8, `SYS-009`, `ICD-02` §2.4, `ICD-05` §5.3, `ELC-TMB-R02`/`R03` | T |
+| PRS-T2P-R05 | Visibility & optical clearance | Needle-array centroid within 0.3 mm radially of the optical axis OA at the focal plane; needle tips visible within the microscope FOV edge for alignment with card tilted 10–15°; all tool parts under the objective stay between wafer + 1.0 mm and objective front − 2.0 mm (`z` 1.0–32.0 mm docked, and `z ≤ 27.5 mm` under the Ø34 objective barrel to maintain ≥ 2.0 mm clearance during the +4.5 mm `PRS-DCK` rev B slide-in lift) | `plan.md` 6.1.8, `PRS-OPT-R01`/`R08`, `ICD-02` §2.3/2.6 | I |
+| PRS-T2P-R06 | Wear & serviceability | ≥ 5 000 touchdowns before re-tipping; probe-card sub-assembly replaceable in ≤ 5 min using metric fasteners (`DR-09`) with camera WP re-calibration | `plan.md` 6.1.8, `DR-09` | T |
+| PRS-T2P-R07 | Dock interface (PRS-DCK rev B) | Standard 56 × 56 × ≥ 6 mm 6061-T6 ball plate centred at `C = Fz (0, -60)`, 3 × Ø6.000 mm G10 balls on Ø40 mm at 270°/30°/150° (`z = 40.000`), N52 Ø12 × 2 mm preload target (S face down, flush with underside), 12-pin pad PCB at `rel (-18, -3)` with 2.2 kΩ 1 % ID resistor (code 2, `V_ID = 0.595 V`, pin 2 long GND, pin 5 ID, all other 12-pin pads NC), 20-pin pad PCB at `rel (+12, -12)` protruding 1.20 mm below ball-plate underside, flat seal areas (≥ 0.8 µm Ra) at U1 `rel (21, -3)` and U2 `rel (21, -11)`; zero collision with `PRS-DCK` rev B (dock pad back edge `y = -41.5`) when seated and along the side slide-in path (4.5 mm lift) | `ICD-02` §2.1–2.7, `PRS-DCK-R01`/`R03`/`R04`/`R07`, `DR-01`, `DR-02` | I, A |
+| PRS-T2P-R08 | Arm changer & rack interface | Carries `ATC-TP` tool plate centred 60 mm toward −Y from C (`Fz (0, -120)`, interface T at `H_w + 49.5`) and Class-D `RCK-M05` rack collar + Ø10 × 2 mm steel target (`ARM-RCK` R05); parks in `ARM-RCK` slot 2 `(290, 310)`, plate top deck `z = 120`, yaw `-90°` with zero collision against `ARM-RCK` cradle, neighbors, or stations on vertical pick/place; B601-DM wrist clears `PRS-OPT` by ≥ 28 mm when docked | `ICD-01` §1.3, `ICD-02` §2.8/2.10, `ICD-04` §4.3/4.6/4.7, `ARM-ATC`, `ARM-RCK-R01`/`R04` | I, A |
+| PRS-T2P-R09 | Mass & CG | Total tool mass ≤ 250 g including `ATC-TP` tool plate, 60 mm adapter bracket, and `RCK-M05` rack collar (excluding removable handling cap); CG within `Fm y = 45..65 mm` (`ARM-RCK` R08 docking-tool envelope) and combined mass with `ARM-ATC` master ≤ 600 g | `ICD-02` §2.3, `PRS-DCK-R07`, `ARM-INT-R08`, `ARM-RCK` R08 | I, A |
+| PRS-T2P-R10 | Touchdown force & structural stiffness | Total 16-needle vertical touchdown force at 50 µm over-travel ≤ 1.60 N (≤ 0.10 N/needle; closing `ICD-02` 02-4) so `PRS-DCK` magnet preload (25.6 ± 1.5 N minus 11.2 N constant spring/seal forces) keeps ≥ 3.0× unloading margin (`PRS-DCK-R03`) and stays within `PRS-FST` Z actuator capacity; tool body vertical deflection under full 16-needle load ≤ 5 µm (≤ 10 % of over-travel) and lateral deflection ≤ 2 µm | `PRS-DCK-R03`, `ICD-02` §2.2/02-4, `PRS-FST-R05` | A, T |
+| PRS-T2P-R11 | Wafer component keep-out | Probe-card PCB, needle-holder block, and fasteners at 10–15° tilt stay ≥ 1.0 mm above wafer surface outside the needle tips and clear placed components (up to 1.5 mm tall: 0402/0603/SOT-23/SOIC-8) outside the `ICD-05` §5.4 keep-out (≥ 3.0 mm on needle-entry side −Y, ≥ 1.0 mm elsewhere; closing `ICD-05` 05-3) | `ICD-05` §5.4/05-3, `plan.md` 1.3 | A, I |
+| PRS-T2P-R12 | Safety, ESD & design rules | All probe signals ≤ ±10 V (`ELC-TMB-R01`, SELV per `DR-10` and IEC/UL 61010-1); tool chassis bonded to 20-pin GND/shield pins (no floating metal above thin-film Au DUTs, ESD-safe); removable printed PETG needle guard cap (`T2P-CAP`, `print-ad5m`) covers all 16 sharp tungsten needle tips during manual handling (sharps protection per IEC 61010-1, matching `PRS-T1S-R15`); metrology-loop structure in milled 6061-T6 (`DR-01`, `mill-carvera`), probe-card PCB on `jlcpcb` (zero FR4/fiberglass on Carvera), metric A2 fasteners (`DR-09`), no light emission (`DR-11`) | `DR-01`, `DR-08`, `DR-09`, `DR-10`, `DR-11`, `SAF-HAZ-R04`, IEC/UL 61010-1 | I |
 
 ## Dependencies
 
-## Open questions
+| Unit / ICD | Dependency | Status |
+|---|---|---|
+| `PRS-DCK` ([MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/)) / `ICD-02` | Rev B side slide-in dock geometry (`DCK-BAR` back edge `y = -41.5`, 4.5 mm lift), 20-pin spring-pin strip at `rel (+12, -12)` (free tip `z = 38.96`), 12-pin at `rel (-18, -3)`, N52 Ø12 × 2 preload target, tool ID code 2 (2.2 kΩ) | Design complete (`04-build` rev B) |
+| `PRS-OPT` ([MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/)) / `ICD-08` | Objective barrel Ø34 mm, front face at `z = 34.0 mm` above focal plane (`WD = 34.0 mm`), FOV `0.85 × 0.70 mm` | Design complete (`04-build`) |
+| `PRS-FST` ([MCORE-24](https://plane.raybello.com/voltpak/browse/MCORE-24/)) | Fine stage Z travel ≥ 6 mm (focus + 50 µm over-travel + 3 mm retract) and vertical load capacity for 16-needle touchdown | Design complete (`04-build`) |
+| `ARM-ATC` ([MCORE-33](https://plane.raybello.com/voltpak/browse/MCORE-33/)) / `ICD-04` | `ATC-TP` tool plate (Ø50 × 4 mm + 3 bayonet lugs, interface T at `H_w + 49.5`, offset 60 mm toward −Y from C) | Design complete (`04-build`) |
+| `ARM-RCK` ([MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)) / `ICD-01` | Class-D rack collar `RCK-M05` + Ø10 × 2 mm steel target; slot 2 at `(290, 310)`, plate top deck `z = 120`, yaw `-90°` | Design complete (`04-build`) |
+| `ELC-TMB` ([MCORE-51](https://plane.raybello.com/voltpak/browse/MCORE-51/)) / `ICD-05` | 20-pin guarded interconnect to 16 × 4 reed-relay matrix, ±10 V SMU, ≤ 0.5 nA system leakage budget | Requirements stage (M4) |
+| `SW-VIS` ([MCORE-55](https://plane.raybello.com/voltpak/browse/MCORE-55/)) / `SW-ORC` ([MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/)) | Local fiducials F1/F2 alignment (`ICD-05` §5.2) and post-docking needle-centroid WP check (`ICD-02` §2.9) | Design complete |
+
+## Open questions (carried into 02-design)
+
+1. **Needle force vs. over-travel (`ICD-02` 02-4):** Confirm tungsten needle cantilever geometry (free length, bend angle, taper) so 16 needles at 50 µm over-travel stay well below 1.60 N total while achieving > 20 mN/needle for reliable < 1 Ω Au contact.
+2. **Row pitch & scrub (`ICD-05` 05-1, 05-2):** Confirm 300 µm Y row pitch works cleanly with two staggered rows of Ø 0.25 mm tapered tungsten needles and verify scrub length ≤ 40 µm at 50 µm over-travel.
+3. **Component keep-out (`ICD-05` 05-3):** Compute exact Z clearance of the tilted probe-card PCB and epoxy/clamp ring above placed components around the DFT array.
+4. **20-pin interconnect routing:** Confirm whether the 20-pin pad PCB on the ball plate connects to the tilted probe-card PCB via a short FFC/FPC jumper or soldered micro-coax/ribbon harness while keeping guard-line leakage ≤ 0.2 nA.

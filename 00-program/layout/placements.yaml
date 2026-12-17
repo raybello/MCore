@@ -94,9 +94,13 @@ units:
   # 4 (310, 440) nozzle, 5 (720, 410) fork (PM round 3, MCORE-226). Envelope here = the plan box of the ICD-02 80 x 80 body at C (60 mm toward
   # Fm +Y) + the plate, from the plate top down 50 mm (rck_params docking-tool envelope); the scribe is shown docked.
   PRS-T2P:
+    # Local export frame Fm (= ARM-ATC tool-plate frame, interface T at origin, +Y toward C and OA).
+    # Parked in ARM-RCK slot 2 (290, 310), plate top at deck z 120 (bench z 306.18), yaw -90 deg.
+    position: [290, 310, 306.18]
+    rotation: [0, 0, -90]
     group: RCK
-    status: "no CAD; parked in rack slot 2 (290, 310), plate top z 120, yaw -90 (ARM-RCK design)"
-    envelope: {min: [262, 270, 256.18], max: [416, 350, 306.18]}
+    status: "CAD (PRS-T2P design, MCORE-29): 16-needle cantilever probe card + ATC-TP + RCK-M05 collar, parked in rack slot 2 (290, 310), plate top z 120, yaw -90"
+    envelope: {min: [233.5, 265.3, 256.68], max: [410.2, 354.7, 306.18]}
   PRS-T3D:
     group: RCK
     status: "no CAD; parked in rack slot 3 (485, 675), plate top z 120, yaw -120 (ARM-RCK design; layout E, ADR-0023: was (360, 200))"

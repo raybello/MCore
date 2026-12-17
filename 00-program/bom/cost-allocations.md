@@ -9,7 +9,7 @@
 | PRS-OPT | [MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/) | build | designed, BOM priced | 2,322 | 0 | **2,322** | 1,791 | 278 | `stations/precision-station/units/microscope/02-design/bom.csv` |
 | PRS-DCK | [MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/) | build | designed, 15 unpriced lines | 120 | 103 | **223** | 0 | 117 | `stations/precision-station/units/tool-dock/02-design/bom.csv` |
 | PRS-T1S | [MCORE-28](https://plane.raybello.com/voltpak/browse/MCORE-28/) | build | designed, 21 unpriced lines | 0 | 80 | **80** | 0 | 42 | `stations/precision-station/units/tool-scribe/02-design/bom.csv` |
-| PRS-T2P | [MCORE-29](https://plane.raybello.com/voltpak/browse/MCORE-29/) | requirements | not designed | 0 | 250 | **250** | 0 | 131 | 16 tungsten needles Ø0.25: 2 x FST 10130-10 $97.50/10 (finescience.com LISTING) = $195; probe-card PCB + tool body + 20-pin harness $55 (A-PCB / CXY stock class, ASSUMPTION) |
+| PRS-T2P | [MCORE-29](https://plane.raybello.com/voltpak/browse/MCORE-29/) | review | designed, BOM priced | 250 | 0 | **250** | 0 | 131 | `stations/precision-station/units/tool-probe/02-design/bom.csv` |
 | PRS-T3D | [MCORE-30](https://plane.raybello.com/voltpak/browse/MCORE-30/) | requirements | not designed | 0 | 90 | **90** | 0 | 47 | 2 x 3/2 valves at CTS-V09 $20, tool body + balls/magnet $30 (T1S class), harness $20; precision regulator already in utilities A11 (IR1000); syringes/needles = consumables |
 | PRS-T4N | [MCORE-31](https://plane.raybello.com/voltpak/browse/MCORE-31/) | requirements | not designed | 0 | 175 | **175** | 0 | 92 | hollow-shaft NEMA 8 $45.99 (oyostepper.com LISTING), MT6835 $21 (A6), 3 Juki 50x nozzles ~$12.69 each (eBay LISTING) $38, vacuum sensor + Hall $20, body stock + balls $50 |
 | ARM-INT | [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) | build | designed, 17 unpriced lines | 1,058 | 210 | **1,268** | 1,058 | 110 | `stations/arm-station/units/arm-integration/02-design/bom.csv` |
@@ -212,18 +212,18 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 
 | Block | USD |
 |---|---|
-| Designed units (23): priced lines + allocations for their unpriced lines | 19,039 |
-| Not-designed units (7): allocations | 1,145 |
+| Designed units (24): priced lines + allocations for their unpriced lines | 19,289 |
+| Not-designed units (6): allocations | 895 |
 | Cell-level allowances | 653 |
-| **Projected one shipped cell (SYS-022 basis)** | **20,837** |
+| **Projected one shipped cell (SYS-022 basis)** | **20,836** |
 | Target SYS-022 | 12,000 |
-| **Gap to recover** | **8,837** (74% over) |
+| **Gap to recover** | **8,836** (74% over) |
 | Committed (approved/ordered long-lead lines in unit BOMs) | 3,966 |
-| Not committed | 16,871 |
+| Not committed | 16,870 |
 | Pro-rata cut needed on the uncommitted cost | 52% |
 | Program equipment (not per cell) | 3,365 |
 
-Designed units alone: $19,039 = $7,039 over the target before any not-designed unit.
+Designed units alone: $19,289 = $7,289 over the target before any not-designed unit.
 
 ## Top 8 cost-down candidates for the MV study (design savings, not reclassification)
 
@@ -237,7 +237,7 @@ Designed units alone: $19,039 = $7,039 over the target before any not-designed u
 | 6 | WIO-PAL | 192 | 35 | owner decision Q11 on PR #66 (MCORE-206): +$52 accepted for rev 1, levers to this study: S6 into the ELC-IOB sensor budget (-$18), 6061 from offcuts (-$25); MCB-C to ELC-MCB moves $32 (not a cell saving); estimate $35 |
 | 7 | ELC-IOB | 300 | 120 | owner decision Q11 on PR #70 (MCORE-220): $300 accepted for rev 1; levers to this study: 5-set PCBA build (-$86), JLC basic parts (-$25 to -$30), one board at the MV respin (-$40), overlapping; estimate $120 |
 | 8 | PRS-OPT | 2,322 | 250 | illumination: OPT-LED Thorlabs M590L4 ($254) + SM1 tubes ($110) -> a 590 nm LED on a heat-sink board and bores in the milled body; estimate $250 (ASSUMPTION, must keep PRS-OPT-R04/R13) |
-| | **Total** | | **2,470** | leaves **$6,367** of the gap open |
+| | **Total** | | **2,470** | leaves **$6,366** of the gap open |
 
 ## Unit overruns carried into the MV study (accepted at design review)
 
