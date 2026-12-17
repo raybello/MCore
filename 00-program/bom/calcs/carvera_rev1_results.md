@@ -29,7 +29,7 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | PRS-FST (build) | PCB-BAD Ball alignment disc PCB (rod length press tool) | 1 | jlcpcb | FR4 |  x  x  | TBD / 10 d | ? | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | PRS-OPT (build) | OPT-BSI Beamsplitter insert with beam dump | 1 | print-ad5m | PETG | 42.5 x 46 x 46 | $0.50 / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | PRS-OPT (build) | OPT-NKA Inspection-objective adapter Nikon CFI60 20x (fe | 1 | print-ad5m | PLA | 33.9 x 33.9 x 40 | $0.60 / 1 d | yes | no | **C** | Printed adapter for inspection only (owner request MCORE-79), not in the metrology loop; the M25 x 0.75 thread is not milled with a 1/8 in tool without a single-point thread mill. |
-| PRS-DCK (build) | DCK-BAR Dock bar: central pad with 3 vee groove pairs, m | 1 | jlcpcb | 6061-T6 | 260 x 75 x 32.5 | $120 / 15 d | yes | yes | **C** | Owner decision 2026-12-14 (ORD-018): moved from mill-carvera to JLCPCB CNC by the unit's 04-build/bom-changes.csv; one Carvera cannot carry the M1 batch (section C). |
+| PRS-DCK (build) | DCK-BAR Dock bar rev B (side slide-in): central pad with | 1 | jlcpcb | 6061-T6 | 260 x 58.5 x 29.5 | $120 / 15 d | yes | yes | **C** | Owner decision 2026-12-14 (ORD-018): moved from mill-carvera to JLCPCB CNC by the unit's 04-build/bom-changes.csv; one Carvera cannot carry the M1 batch (section C). |
 | PRS-DCK (build) | DCK-PCB-12 Dock tool-connector PCB: 2 x 6 spring-pin strip, | 1 | jlcpcb | FR4 | 30 x 12 x 1.6 | TBD / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | PRS-DCK (build) | DCK-PCB-20 Dock probe-connector PCB: 2 x 10 spring-pin stri | 1 | jlcpcb | FR4 | 12 x 34 x 1.6 | TBD / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | PRS-DCK (build) | DCK-PCB-HAL Hall sensor PCB 6 x 4: TMAG5273A2 + 100 nF | 1 | jlcpcb | FR4 | 6 x 4 x 0.8 | TBD / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
@@ -57,7 +57,7 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | WIO-CAS (build) | CAS-P03 Retaining-bar knob Ø16 x 12 with a Ø4 x 4 magnet | 1 | print-ad5m | PETG | 16 x 16 x 12 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | WIO-CAS (build) | CAS-P04 Bar parking boss Ø16 x 20 with the reed switch s | 1 | print-ad5m | PETG | 16 x 16 x 20 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | WIO-PAL (build) | PAL-P01 LED head: printed PETG holder for the 850 nm LED | 1 | print-ad5m | PETG | 14 x 12 x 12 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
-| WIO-PAL (build) | PAL-C01 Spindle shaft Ø10 g6 x 56, 303 stainless, Ø3 axi | 1 | jlcpcb | 303 stainless | 10 x 10 x 56 | $15.00 / 12 d | yes | no | **C** | not reviewed |
+| WIO-PAL (build) | PAL-C01 Spindle shaft Ø10 g6 x 56, 303 stainless, Ø3 axi | 1 | jlcpcb | 303 stainless | 10 x 10 x 56 | $15.00 / 12 d | yes | no | **C** | 303 stainless is not a Carvera material and the Ø10 g6 spindle shaft is a turned part (as CTS-J01); stays on JLCPCB CNC turning. |
 | WIO-PAL (build) | PAL-C04 MT6835 encoder PCB + diametric magnet Ø6 x 2.5 ( | 1 | jlcpcb | FR4 | 30 x 30 x 1.6 | $5.00 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | WIO-PAL (build) | PAL-E01 MCB-C: a third ELC-MCB v4 board (one of the 3 ba | 1 | jlcpcb | FR4 | 64 x 85 x 1.6 | $32.00 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | CTS-SPN (build) | CTS-J01 Spindle shaft 316: Ø10 g6 bearing seats, Ø4 thro | 1 | jlcpcb | 316SS | 24 x 24 x 104 | $45.00 / 12 d | yes | no | **C** | 316 SS is not a Carvera material and the shaft is a turned part (g6 seats, Ra 0.4 seal zone); no lathe route. Order early (CTS-SPN bom: by 2027-01-20, China lead). |
@@ -65,17 +65,17 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | CTS-SPN (build) | CTS-S03 Lock and switch bracket (flat pattern before ben | 1 | sendcutsend | 5052 | 24 x 145 x 1.5 | $8.00 / 7 d | yes | yes | **C** | Bent bracket; same SendCutSend order as S02. |
 | CTS-SPN (build) | CTS-S04 Reservoir holder: HDPE sheet plate with Ø25 / Ø4 | 2 | sendcutsend | HDPE | 148 x 53 x 3 | $6.00 / 7 d | yes | yes | **C** | Fits (148 x 53 x 3 HDPE), but ships in the CTS SendCutSend order with S02/S03, which is needed for the bent parts anyway; no test waits for it. |
 | WET-BNC (build) | WET-R03 Bearing housing (CTS-SPN M03, unchanged) | 1 | jlcpcb | 6061-T6 | 60 x 60 x 60 | $120 / 15 d | yes | yes | **C** | Owner decision 2026-12-15 (PM item 25, ORD-018): moved from mill-carvera to JLCPCB CNC by the unit's 04-build/bom-changes.csv so the M3 batch fits the Carvera (section C, split B). |
-| WET-BNC (build) | WET-J01 Spindle shaft 316 (CTS-SPN J01 drawing, unchange | 1 | jlcpcb | 316SS | 24 x 24 x 104 | $45.00 / 12 d | yes | no | **C** | not reviewed |
-| WET-BNC (build) | WET-S02 Belt guard (CTS-SPN S02, unchanged flat pattern) | 1 | sendcutsend | 5052 | 330 x 20 x 0.8 | $12.00 / 7 d | no | yes | **C** | not reviewed |
-| WET-BNC (build) | WET-W21 Base plate HDPE 6.35: tray inner outline - 1 mm  | 1 | sendcutsend | HDPE | 157 x 232 x 6.35 | $25.00 / 7 d | yes | yes | **C** | not reviewed |
-| WET-EXH (build) | EXH-WAL-A Arm-side wall with 150 x 100 arm opening, guide  | 1 | sendcutsend | HDPE | 400 x 256 x 6.35 | TBD / 7 d | no | yes | **C** | not reviewed |
-| WET-EXH (build) | EXH-WAL-F Front wall | 1 | sendcutsend | HDPE | 400 x 245.3 x 6.35 | TBD / 7 d | no | yes | **C** | not reviewed |
-| WET-EXH (build) | EXH-COL Left collar frame with 216 x 360 aperture, EPDM  | 1 | sendcutsend | HDPE | 400 x 256 x 6.35 | TBD / 7 d | no | yes | **C** | not reviewed |
+| WET-BNC (build) | WET-J01 Spindle shaft 316 (CTS-SPN J01 drawing, unchange | 1 | jlcpcb | 316SS | 24 x 24 x 104 | $45.00 / 12 d | yes | no | **C** | 316 SS is not a Carvera material and the shaft is a turned part (CTS-SPN J01 drawing, g6 seats, Ra 0.4 seal zone); order with CTS-J01. |
+| WET-BNC (build) | WET-S02 Belt guard (CTS-SPN S02, unchanged flat pattern) | 1 | sendcutsend | 5052 | 330 x 20 x 0.8 | $12.00 / 7 d | no | yes | **C** | Bent 0.8 mm 5052 belt guard (CTS-SPN S02 flat pattern, 330 mm > 300 mm X axis); same SendCutSend order as CTS-S02. |
+| WET-BNC (build) | WET-W21 Base plate HDPE 6.35: tray inner outline - 1 mm  | 1 | sendcutsend | HDPE | 157 x 232 x 6.35 | $25.00 / 7 d | yes | yes | **C** | Fits (157 x 232 x 6.35 HDPE), but flat 2D sheet ships in the WET-EXH 6.35 mm HDPE SendCutSend order needed for the 400 mm walls anyway; saves ~1.5 h of tight M3 Carvera capacity (optional in-house fallback if that order slips). |
+| WET-EXH (build) | EXH-WAL-A Arm-side wall with 150 x 100 arm opening, guide  | 1 | sendcutsend | HDPE | 400 x 256 x 6.35 | TBD / 7 d | no | yes | **C** | 400 x 256 HDPE wall: larger than the 300 x 200 Carvera envelope. |
+| WET-EXH (build) | EXH-WAL-F Front wall | 1 | sendcutsend | HDPE | 400 x 245.3 x 6.35 | TBD / 7 d | no | yes | **C** | 400 x 245.3 HDPE wall: larger than the 300 x 200 Carvera envelope. |
+| WET-EXH (build) | EXH-COL Left collar frame with 216 x 360 aperture, EPDM  | 1 | sendcutsend | HDPE | 400 x 256 x 6.35 | TBD / 7 d | no | yes | **C** | 400 x 256 HDPE collar frame: larger than the 300 x 200 Carvera envelope. |
 | WET-EXH (build) | EXH-SHT Arm shutter plate | 1 | sendcutsend | HDPE | 190 x 130 x 6.35 | TBD / 7 d | yes | yes | **C** | Fits (190 x 130 x 6.35 HDPE), but the WET-EXH SendCutSend HDPE order is needed for the 400 mm walls anyway; no control test waits for it. |
-| WET-EXH (build) | EXH-WAL-B Back wall | 1 | sendcutsend | HDPE | 400 x 245.3 x 3.18 | TBD / 7 d | no | yes | **C** | not reviewed |
-| WET-EXH (build) | EXH-ROOF Roof | 1 | sendcutsend | HDPE | 245.3 x 243.3 x 3.18 | TBD / 7 d | no | yes | **C** | not reviewed |
-| WET-EXH (build) | EXH-PLN Exhaust plenum panel set (2 x 235 x 150, 2 x 70  | 1 | sendcutsend | HDPE | 235 x 150 x 3.18 | TBD / 7 d | yes | yes | **C** | not reviewed |
-| WET-EXH (build) | EXH-CAB Chemical cabinet panel set (2 x 300 x 245, 2 x 3 | 1 | sendcutsend | HDPE | 300 x 245 x 3.18 | TBD / 7 d | no | yes | **C** | not reviewed |
+| WET-EXH (build) | EXH-WAL-B Back wall | 1 | sendcutsend | HDPE | 400 x 245.3 x 3.18 | TBD / 7 d | no | yes | **C** | 400 x 245.3 HDPE wall: larger than the 300 x 200 Carvera envelope. |
+| WET-EXH (build) | EXH-ROOF Roof | 1 | sendcutsend | HDPE | 245.3 x 243.3 x 3.18 | TBD / 7 d | no | yes | **C** | 245.3 x 243.3 HDPE roof: 243.3 mm > 200 mm Y axis. |
+| WET-EXH (build) | EXH-PLN Exhaust plenum panel set (2 x 235 x 150, 2 x 70  | 1 | sendcutsend | HDPE | 235 x 150 x 3.18 | TBD / 7 d | yes | yes | **C** | Fits (235 x 150 x 3.18 HDPE), but ships in the WET-EXH SendCutSend HDPE order needed for the 400 mm walls anyway; no control test waits for it. |
+| WET-EXH (build) | EXH-CAB Chemical cabinet panel set (2 x 300 x 245, 2 x 3 | 1 | sendcutsend | HDPE | 300 x 245 x 3.18 | TBD / 7 d | no | yes | **C** | 300 x 245 HDPE cabinet panel set: 245 mm > 200 mm Y axis. |
 | WET-EXH (build) | EXH-CDR Cabinet drawer door with 100 x 30 vent louvre | 1 | sendcutsend | HDPE | 237 x 119 x 3.18 | TBD / 7 d | yes | yes | **C** | Fits (237 x 119 x 3.18); same reason as EXH-SHT. |
 | WET-EXH (build) | EXH-GDE Shutter guide strips | 2 | sendcutsend | HDPE | 262 x 8 x 3.18 | TBD / 7 d | yes | yes | **C** | Fits (262 x 8 x 3.18); same reason as EXH-SHT. |
 | WET-EXH (build) | EXH-ORF Orifice plate Ø150 with Ø80.0 sharp-edged bore ( | 1 | sendcutsend | HDPE | 150 x 150 x 3.18 | TBD / 7 d | yes | yes | **C** | Fits (Ø150 x 3.18); same order. Note: if the laser/router edge of the Ø80.0 bore is not square, the Carvera can re-cut the bore (ISO 5167-2 edge, WET-EXH bom note). |
@@ -89,18 +89,17 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | FRM-BAS (build) | FRM-BAS-P02 Deck plate 2 (X 500-1000) | 1 | sendcutsend | 6061 | 500 x 850 x 6.35 | TBD / 6 d | no | yes | **C** | As P01. |
 | FRM-BAS (build) | FRM-BAS-P03 Arm pedestal (B601-DM base to frame) | 1 | sendcutsend | 6061 | 170 x 150 x 6.35 | TBD / 6 d | yes | yes | **C** | Fits (170 x 150 x 6.35, 6061), but FRM-BAS design.md: same SendCutSend order as the decks, laser holes, 'milling would need 12.7 mm stock and an hour of owner time for no functional gain'. |
 | FRM-BAS (build) | FRM-BAS-P04 Leg foot bracket (bent 90 deg) | 4 | sendcutsend | 5052 | 40 x 115.17 x 4.83 | TBD / 7 d | yes | yes | **C** | Bent 90 deg sheet bracket (SendCutSend bending). |
-| FRM-BAS (build) | FRM-BAS-P05 WET pass-through cover plate | 1 | sendcutsend | HDPE | 100 x 60 x 3.18 | TBD / 6 d | yes | yes | **A** | 100 x 60 x 3.18 HDPE fits; its holes wait for WET-EXH and ORD-017 says 'drop it from this order if that is not done by the place-by date'. Milling it in house from an HDPE offcut removes that coupling: the deck order goes without it and the cover is cut when the holes are known. |
 | FRM-BAS (build) | FRM-BAS-P06 Pass-through grommet (dry zones) | 7 | print-ad5m | TPU | 96 x 56 x 10 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | FRM-BAS (build) | FRM-BAS-P07 Corner / hold-down bracket (bent 90 deg, 40x40 l | 76 | sendcutsend | 5052 | 36 x 76.825 x 3.175 | TBD / 7 d | yes | yes | **C** | 76 bent sheet brackets: bending, quantity. |
-| FRM-ENC (build) | FRM-ENC-P01 Front door panel 4.5 mm polycarbonate (left) | 1 | sendcutsend | polycarbonate | 767 x 472 x 4.5 | $48.00 / 6 d | no | yes | **C** | not reviewed |
-| FRM-ENC (build) | FRM-ENC-P02 Front door panel 4.5 mm polycarbonate (right) | 1 | sendcutsend | polycarbonate | 767 x 472 x 4.5 | $48.00 / 6 d | no | yes | **C** | not reviewed |
-| FRM-ENC (build) | FRM-ENC-P03 Wet-side door 4.5 mm PC with the 200 x 180 grill | 1 | sendcutsend | polycarbonate | 276 x 255 x 4.5 | $14.00 / 6 d | no | yes | **C** | not reviewed |
-| FRM-ENC (build) | FRM-ENC-P04 Wet lower fixed panel 4.5 mm PC, Ø112 spigot + 2 | 1 | sendcutsend | polycarbonate | 276 x 155 x 4.5 | $10.00 / 6 d | yes | yes | **C** | not reviewed |
-| FRM-ENC (build) | FRM-ENC-P05 Back lower panel 4.5 mm PC behind WET/CTS (x 4-6 | 1 | sendcutsend | polycarbonate | 636 x 310 x 4.5 | $22.00 / 6 d | no | yes | **C** | not reviewed |
-| FRM-ENC (build) | FRM-ENC-P06 Wet sealing frame HDPE 3/8 in with the collar ap | 1 | sendcutsend | HDPE | 420 x 296 x 9.53 | $32.00 / 6 d | no | yes | **C** | not reviewed |
-| FRM-ENC (build) | FRM-ENC-P07 FFU plenum 5052 1 mm, bent box 325 x 325 x 50, 2 | 1 | sendcutsend | 5052 | 425 x 425 x 1.0 | $30.00 / 6 d | no | yes | **C** | not reviewed |
-| FRM-ENC (build) | FRM-ENC-P08 CUR plume canopy 5052 1 mm, open box 160 x 130 x | 1 | sendcutsend | 5052 | 450 x 300 x 1.0 | $22.00 / 6 d | no | yes | **C** | not reviewed |
-| FRM-ENC (build) | FRM-ENC-P09 Wet door grille pad holder, perforated 5052 0.8  | 1 | sendcutsend | 5052 | 216 x 196 x 0.8 | $12.00 / 6 d | yes | yes | **C** | not reviewed |
+| FRM-ENC (build) | FRM-ENC-P01 Front door panel 4.5 mm polycarbonate (left) | 1 | sendcutsend | polycarbonate | 767 x 472 x 4.5 | $48.00 / 6 d | no | yes | **C** | 767 x 472 polycarbonate door panel: larger than the 300 x 200 envelope. |
+| FRM-ENC (build) | FRM-ENC-P02 Front door panel 4.5 mm polycarbonate (right) | 1 | sendcutsend | polycarbonate | 767 x 472 x 4.5 | $48.00 / 6 d | no | yes | **C** | 767 x 472 polycarbonate door panel: larger than the 300 x 200 envelope. |
+| FRM-ENC (build) | FRM-ENC-P03 Wet-side door 4.5 mm PC with the 200 x 180 grill | 1 | sendcutsend | polycarbonate | 276 x 255 x 4.5 | $14.00 / 6 d | no | yes | **C** | 276 x 255 polycarbonate wet-side door: 255 mm > 200 mm Y axis. |
+| FRM-ENC (build) | FRM-ENC-P04 Wet lower fixed panel 4.5 mm PC, Ø112 spigot + 2 | 1 | sendcutsend | polycarbonate | 276 x 155 x 4.5 | $10.00 / 6 d | yes | yes | **C** | Fits (276 x 155 x 4.5 polycarbonate), but ships in the FRM-ENC SendCutSend PC order (ORD-017) needed for the larger panels anyway; no control test waits for it. |
+| FRM-ENC (build) | FRM-ENC-P05 Back lower panel 4.5 mm PC behind WET/CTS (x 4-6 | 1 | sendcutsend | polycarbonate | 636 x 310 x 4.5 | $22.00 / 6 d | no | yes | **C** | 636 x 310 polycarbonate back panel: larger than the 300 x 200 envelope. |
+| FRM-ENC (build) | FRM-ENC-P06 Wet sealing frame HDPE 3/8 in with the collar ap | 1 | sendcutsend | HDPE | 420 x 296 x 9.53 | $32.00 / 6 d | no | yes | **C** | 420 x 296 HDPE wet sealing frame: larger than the 300 x 200 envelope. |
+| FRM-ENC (build) | FRM-ENC-P07 FFU plenum 5052 1 mm, bent box 325 x 325 x 50, 2 | 1 | sendcutsend | 5052 | 425 x 425 x 1.0 | $30.00 / 6 d | no | yes | **C** | 425 x 425 bent 5052 FFU plenum: larger than 300 x 200 and bent. |
+| FRM-ENC (build) | FRM-ENC-P08 CUR plume canopy 5052 1 mm, open box 160 x 130 x | 1 | sendcutsend | 5052 | 450 x 300 x 1.0 | $22.00 / 6 d | no | yes | **C** | 450 x 300 bent 5052 CUR plume canopy: larger than 300 x 200 and bent. |
+| FRM-ENC (build) | FRM-ENC-P09 Wet door grille pad holder, perforated 5052 0.8  | 1 | sendcutsend | 5052 | 216 x 196 x 0.8 | $12.00 / 6 d | yes | yes | **C** | Fits (216 x 196 x 0.8 perforated 5052), but perforated 0.8 mm sheet is a laser job riding the FRM-ENC SendCutSend order with P07/P08; poor to fixture on the Carvera. |
 | FRM-ENC (build) | FRM-ENC-P10 Printed parts: door handles (3), panel clips (40 | 1 | print-ad5m | PETG | 140 x 40 x 30 | $6.00 / 2 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | ELC-PWR (build) | ELC-PWR-P01 Power enclosure tray: floor + 4 walls bent from  | 1 | sendcutsend | 5052 | 685 x 560 x 1.0 | $55.00 / 7 d | no | yes | **C** | 685 x 560 bent tray: envelope, bending. |
 | ELC-PWR (build) | ELC-PWR-P02 Power enclosure lid, 1.0 mm, 4 x M4 captive stud | 1 | sendcutsend | 5052 | 455 x 330 x 1.0 | $20.00 / 7 d | no | yes | **C** | 455 x 330 lid: envelope. |
@@ -120,7 +119,7 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | ELC-IOB (build) | IOB-X-PCBA IOB-X SMT assembly incl. parts (8 TLP291-4, 4 TP | 1 | jlcpcb | FR4 | 260 x 170 x 1.6 | $67.50 / 12 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | ELC-IOB (build) | IOB-S01 Cover plate, 5052 1.5 mm, 282 x 190, 4 x M3 hole | 1 | sendcutsend | 5052 | 282 x 190 x 1.5 | $18.00 / 7 d | yes | yes | **C** | 282 x 190 flat 1.5 mm 5052 cover with ~60 louvre slots (ELC-IOB, MCORE-50): fits the Carvera, but the laser cuts the slot pattern in minutes and it rides the next SendCutSend order; no test waits for it (the boards are brought up uncovered on the base plate). |
 
-Survey counts: A 1, B 0, C 110 (PCBA components not listed).
+Survey counts: A 0, B 0, C 110 (PCBA components not listed).
 
 ## Q · Milling queue (priority by the test each part unblocks)
 
@@ -181,7 +180,7 @@ Survey counts: A 1, B 0, C 110 (PCBA components not listed).
 | 53 | P5 | ARM-ATC | ATC-M05 Crank arm e = 5.2 mm with Ø3 pin, D-bore to  | 1 | 6061-T6 | 8.6 x 12.8 x 4.9 | 0.1 / 0.5 | 1 | 0.52 | STEP |
 | 54 | P5 | ARM-ATC | ATC-M06 Housing lower cup: Ø60 x 11, bottom wall 2 m | 1 | 6061-T6 | 63.0 x 63.0 x 12.5 | 9.0 / 40.6 | 1 | 2.70 | STEP |
 | 55 | P5 | ARM-ATC | ATC-TP Tool plate (one per tool): Ø50 disc + 3 lugs | 5 | 6061-T6 | 56.3 x 55.9 x 5.8 | 7.5 / 10.7 | 1 | 3.47 | STEP, 5 per fixture |
-| 56 | P5 | ARM-INT | ARM-INT-P07 Park cradle base plate 6061 1/4 in, 3-2-1 on | 1 | 6061 | 109.8 x 139.9 x 7.8 | 67.0 / 53.6 | 1 | 3.46 | STEP |
+| 56 | P5 | ARM-INT | ARM-INT-P07 Park cradle base plate 6061 1/4 in, 3-2-1 on | 1 | 6061 | 110.0 x 140.0 x 6.3 | 67.0 / 30.7 | 1 | 2.13 | STEP, stock from bom note |
 | 57 | P5 | ARM-RCK | RCK-M01 Yoke class D, finished: 3 reamed Ø2.90 ball  | 4 | 6061 | 108.0 x 81.0 x 6.3 | 22.3 / 1.1 | 2 | 2.19 | STEP, near-net stock, 4 per fixture |
 | 58 | P5 | ARM-RCK | RCK-M02 Yoke class F (fork, ARM-WEE vees 40/140/230) | 1 | 6061 | 108.0 x 95.0 x 6.3 | 23.9 / 1.2 | 2 | 1.05 | STEP, near-net stock |
 | 59 | P5 | ARM-RCK | RCK-M04 Accessory block: purge-cup pocket Ø16.2, bru | 1 | 6061 | 75.0 x 25.0 x 12.7 | 15.7 / 8.1 | 2 | 1.34 | STEP, stock from bom note |
@@ -238,11 +237,11 @@ Survey counts: A 1, B 0, C 110 (PCBA components not listed).
 | P2 | P2 Coarse XY: FW-MOT homing, hard stops, encoder read-out on the bench (stages LL-02 gate this) | 24.0 |
 | P3 | P3 Hotplate: heater PID, independent over-temperature cutoff (DR-10), cooling jets, lid (CUR-HOT) | 22.6 |
 | P4 | P4 Spin coater: BLDC speed loop + tach, chuck vacuum, lid interlock (CTS-SPN; shaft CTS-J01 from JLCPCB gates it) | 77.2 |
-| P5 | P5 Arm hand-offs: tool changer + 5 tool plates (ARM-ATC), teach pin (ARM-INT R04), station kinematic deck seats (PRS-MFR ICD-01) | 76.1 |
+| P5 | P5 Arm hand-offs: tool changer + 5 tool plates (ARM-ATC), wafer fork (ARM-WEE), tool rack (ARM-RCK), cassette + prealigner (WIO-CAS/WIO-PAL), park cradle + teach pin (ARM-INT), station kinematic deck seats (PRS-MFR ICD-01) | 74.8 |
 | P6 | P6 Fine stage v1.0 metal parts (after the printed MVP works, PRS-FST-R08) | 20.8 |
 | P7 | P7 No control-system dependency (containment, covers) | 7.6 |
 | P8 | P8 Wet processor: dispense timing, drain segregation logic and latches, conductivity end-point, pod purge (WET-BNC, MCORE-40; its drive is the CTS-SPN drive proven in P4) | 58.4 |
-| | **Total (options excluded)** | **351.3** |
+| | **Total (options excluded)** | **350.0** |
 
 Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
@@ -250,7 +249,7 @@ Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
 | Material | Pieces | Stock volume [cm³] | Mass [kg] |
 |---|---|---|---|
-| 6061 aluminium | 131 | 10313 | 27.85 |
+| 6061 aluminium | 131 | 10291 | 27.78 |
 | HDPE | 19 | 1287 | 1.22 |
 | PEEK | 49 | 127 | 0.17 |
 | PP | 16 | 6399 | 5.82 |
@@ -263,10 +262,10 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 
 | Gate | Date | Batch hours | Cumulative | Carvera capacity to the gate | Carvera finishes | Result |
 |---|---|---|---|---|---|---|
-| M1 | 2027-01-24 | 247.0 | 247.0 | 120 | 2027-02-23 | **late 30 d** (short 127 h) |
-| M2 | 2027-02-21 | 105.9 | 353.0 | 240 | 2027-03-18 | **late 25 d** (short 113 h) |
-| MV | 2027-03-07 | 0.0 | 353.0 | 300 | 2027-03-18 | **late 11 d** (short 53 h) |
-| M3 | 2027-03-21 | 191.8 | 544.8 | 360 | 2027-05-03 | **late 43 d** (short 185 h) |
+| M1 | 2027-01-24 | 247.7 | 247.7 | 120 | 2027-02-23 | **late 30 d** (short 128 h) |
+| M2 | 2027-02-21 | 105.9 | 353.6 | 240 | 2027-03-18 | **late 25 d** (short 114 h) |
+| MV | 2027-03-07 | 0.0 | 353.6 | 300 | 2027-03-18 | **late 11 d** (short 54 h) |
+| M3 | 2027-03-21 | 190.5 | 544.2 | 360 | 2027-05-03 | **late 43 d** (short 184 h) |
 
 **A2. After the owner's route changes of 2026-12-14 (M1) and 2026-12-15 (M3) (build-stage bom-changes.csv: ARM-INT-P05, DCK-BAR, FST-BAS-M, MFR-108, RCK-M05, WEE-M01, WET-R03 on JLCPCB CNC, ORD-018; WEE-FIX not made while WEE-M01 is at JLCPCB)**
 
@@ -275,7 +274,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M1 | 2027-01-24 | 109.4 | 109.4 | 120 | 2027-01-21 | on time |
 | M2 | 2027-02-21 | 105.9 | 215.4 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.4 | 300 | 2027-02-15 | on time |
-| M3 | 2027-03-21 | 136.0 | 351.3 | 360 | 2027-03-18 | on time |
+| M3 | 2027-03-21 | 134.6 | 350.0 | 360 | 2027-03-18 | on time |
 
 **B. Split: the parts below go to JLCPCB CNC (route changed = already done; others = further parts the script would move)**
 
@@ -284,18 +283,18 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M1 | 2027-01-24 | 109.4 | 109.4 | 120 | 2027-01-21 | on time |
 | M2 | 2027-02-21 | 105.9 | 215.4 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.4 | 300 | 2027-02-15 | on time |
-| M3 | 2027-03-21 | 136.0 | 351.3 | 360 | 2027-03-18 | on time |
+| M3 | 2027-03-21 | 134.6 | 350.0 | 360 | 2027-03-18 | on time |
 
 | Part | Unit | Qty | Gate | Carvera hours saved | JLCPCB price ESTIMATE | Order by | Arrives (15 d) | CNY rule (order by 2027-01-15) |
 |---|---|---|---|---|---|---|---|---|
 | FST-BAS-M (route changed) | PRS-FST | 1 | M1 | 78.4 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
-| DCK-BAR (route changed) | PRS-DCK | 1 | M1 | 37.8 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
+| DCK-BAR (route changed) | PRS-DCK | 1 | M1 | 38.5 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
 | WEE-M01 (route changed) | ARM-WEE | 1 | M3 | 23.0 | $120 | 2026-12-18 | 2027-01-02 (before M3) | met |
 | MFR-108 (route changed) | PRS-MFR | 1 | M1 | 21.4 | $120 | 2026-12-18 | 2027-01-02 (before M1) | met |
 | RCK-M05 (route changed) | ARM-RCK | 4 | M3 | 12.1 | $180 | 2026-12-18 | 2027-01-02 (before M3) | met |
 | WET-R03 (route changed) | WET-BNC | 1 | M3 | 10.6 | $120 | 2026-12-18 | 2027-01-02 (before M3) | met |
 | ARM-INT-P05 (route changed) | ARM-INT | 1 | M3 | 10.2 | $45 | 2026-12-18 | 2027-01-02 (before M3) | met |
-| **Total** | | | | **193.5** | **$825** | | | |
+| **Total** | | | | **194.1** | **$825** | | | |
 
-Carvera hours left: 351.3 of 544.8.
+Carvera hours left: 350.0 of 544.2.
 
