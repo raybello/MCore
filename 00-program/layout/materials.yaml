@@ -92,6 +92,19 @@ parts:
   "PRS-T1S/T1S-CAP*": petg-black
   "PRS-T1S/ICD-04*": al-black
   "PRS-T1S/*": al-clear
+  # PRS-T2P (MCORE-29)
+  "PRS-T2P/T2P-BALLS*": steel
+  "PRS-T2P/RCK-C03*": steel
+  "PRS-T2P/T2P-MAG*": magnet
+  "PRS-T2P/T2P-PCB*": pcb
+  "PRS-T2P/T2P-PAD*": pcb
+  "PRS-T2P/T2P-NEEDLES*": {material: "tungsten needle", colour: "#6E737B", finish: "polished W", metallic: 0.95, roughness: 0.2}
+  "PRS-T2P/T2P-EPX*": {material: "high-resistivity epoxy", colour: "#D8A657", finish: "cured resin", roughness: 0.4}
+  "PRS-T2P/T2P-ZIF*": connector
+  "PRS-T2P/T2P-FFC*": {material: "polyimide FFC", colour: "#C88A2E", finish: satin, roughness: 0.5}
+  "PRS-T2P/T2P-CAP*": petg-black
+  "PRS-T2P/ATC-TP*": al-black
+  "PRS-T2P/*": al-clear
   # ARM-INT
   "ARM-INT/ARM-INT-P08*": {material: "TPU 95A", colour: "#E07A1F", finish: "printed, matte", roughness: 0.85}   # park cradle heads (MCORE-240)
   "ARM-INT/ARM-INT-P09*": {material: "TPU 95A", colour: "#E07A1F", finish: "printed, matte", roughness: 0.85}
