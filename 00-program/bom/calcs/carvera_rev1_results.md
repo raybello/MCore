@@ -42,6 +42,9 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | PRS-T2P (build) | T2P-PAD12 12-pin ID contact pad PCB 18 x 8 x 1.6: 2-layer  | 1 | jlcpcb | FR4 | 18 x 8 x 1.6 | $4.00 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | PRS-T3D (build) | T3D-CAP Removable needle guard cap (tip & anti-drying pr | 2 | print-ad5m | PETG | 10 x 19 x 11.5 | $0.40 / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
 | PRS-T3D (build) | T3D-PAD12 12-pin ID contact pad PCB 18 x 8 x 1.6: 2-layer  | 1 | jlcpcb | FR4 | 18 x 8 x 1.6 | $4.00 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
+| PRS-T4N (review) | T4N-CAP Removable Juki nozzle tip guard cap (tip protect | 2 | print-ad5m | PETG | 12 x 12 x 12 | $0.40 / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
+| PRS-T4N (review) | T4N-PAD12 12-pin contact pad PCB 18 x 8 x 1.6: 2-layer FR4 | 1 | jlcpcb | FR4 | 18 x 8 x 1.6 | $4.00 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
+| PRS-T4N (review) | T4N-ENC Encoder & Z-contact PCB 25 x 18 x 1.6: 2-layer F | 1 | jlcpcb | FR4 | 25 x 18 x 1.6 | $14.50 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | ARM-INT (build) | ARM-INT-C01 Riser tube 6061-T6 square 90 x 90 x 3, cut to 19 | 1 | cots | 6061-T6 | 90 x 90 x 193.65 | TBD / 7 d | yes | yes | **C** | COTS tube cut to 193.65 mm with square ends: the end faces need Z > 130 mm (ARM-INT design). |
 | ARM-INT (build) | ARM-INT-P01 Riser top locating plate 92 x 92 x 3.175, 4 x Ø4 | 1 | sendcutsend | 6061 | 92 x 92 x 3.175 | TBD / 5 d | yes | yes | **C** | Flat 1/8 in plate; ships in the SendCutSend deck order (ORD-017) that is needed anyway (ARM-INT design: 'ship with the FRM-BAS deck order'); arm LL-01 (21 d) gates hand-offs, not it. |
 | ARM-INT (build) | ARM-INT-P02 Riser bottom locating plate 100 x 100 x 3.175, 4 | 1 | sendcutsend | 6061 | 100 x 100 x 3.175 | TBD / 5 d | yes | yes | **C** | As ARM-INT-P01. |
@@ -125,7 +128,7 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | ELC-IOB (build) | IOB-X-PCBA IOB-X SMT assembly incl. parts (8 TLP291-4, 4 TP | 1 | jlcpcb | FR4 | 260 x 170 x 1.6 | $67.50 / 12 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | ELC-IOB (build) | IOB-S01 Cover plate, 5052 1.5 mm, 282 x 190, 4 x M3 hole | 1 | sendcutsend | 5052 | 282 x 190 x 1.5 | $18.00 / 7 d | yes | yes | **C** | 282 x 190 flat 1.5 mm 5052 cover with ~60 louvre slots (ELC-IOB, MCORE-50): fits the Carvera, but the laser cuts the slot pattern in minutes and it rides the next SendCutSend order; no test waits for it (the boards are brought up uncovered on the base plate). |
 
-Survey counts: A 0, B 0, C 116 (PCBA components not listed).
+Survey counts: A 0, B 0, C 119 (PCBA components not listed).
 
 ## Q · Milling queue (priority by the test each part unblocks)
 
@@ -242,6 +245,10 @@ Survey counts: A 0, B 0, C 116 (PCBA components not listed).
 | 109 | P10 | PRS-T3D | T3D-ARM Syringe cradle & needle support arm: twin ch | 1 | 6061 | 32.0 x 42.1 x 43.7 | 6.5 / 52.4 | 2 | 3.72 | STEP |
 | 110 | P10 | PRS-T3D | T3D-BPL Ball plate: 3 x Ø6 ball pockets, N52 magnet  | 1 | 6061 | 59.0 x 59.0 x 7.5 | 15.4 / 10.8 | 2 | 1.45 | STEP |
 | 111 | P10 | PRS-T3D | T3D-CLM Quick-release syringe C-clamp bridge (1 x M3 | 1 | 6061 | 28.0 x 14.5 x 13.9 | 1.4 / 4.2 | 1 | 0.68 | STEP |
+| 112 | P11 | PRS-T4N | T4N-ADB ICD-04 / RCK-M05 adapter bracket: lower pad  | 1 | 6061 | 51.0 x 60.0 x 12.0 | 6.9 / 29.8 | 2 | 2.41 | STEP |
+| 113 | P11 | PRS-T4N | T4N-ARM Nozzle spindle housing & 1:1 GT2 belt bridge | 1 | 6061 | 32.0 x 27.0 x 29.0 | 4.1 / 20.9 | 2 | 1.89 | STEP |
+| 114 | P11 | PRS-T4N | T4N-BPL Ball plate: 3 x Ø6 ball pockets, N52 magnet  | 1 | 6061 | 59.0 x 59.0 x 7.5 | 13.6 / 12.5 | 2 | 1.52 | STEP |
+| 115 | P11 | PRS-T4N | T4N-MNT Hollow-shaft NEMA 8 motor mount & MT6835 enc | 1 | 6061 | 29.0 x 24.5 x 33.5 | 1.9 / 21.9 | 2 | 1.95 | STEP |
 
 | Priority | Unblocks | Hours |
 |---|---|---|
@@ -256,7 +263,8 @@ Survey counts: A 0, B 0, C 116 (PCBA components not listed).
 | P8 | P8 Wet processor: dispense timing, drain segregation logic and latches, conductivity end-point, pod purge (WET-BNC, MCORE-40; its drive is the CTS-SPN drive proven in P4) | 58.4 |
 | P9 | P9 M4 electrical test: 16-needle probe tool (PRS-T2P, MCORE-29; unblocks DFT pad probing with ELC-TMB) | 5.7 |
 | P10 | P10 M4 epoxy dispense: time-pressure conductive epoxy tool (PRS-T3D, MCORE-30; unblocks TV-1 silver-epoxy dot dispense) | 8.3 |
-| | **Total (options excluded)** | **363.9** |
+| P11 | P11 M4 placement nozzle: vacuum + theta nozzle tool (PRS-T4N, MCORE-31; unblocks TV-1 component pick & place) | 7.8 |
+| | **Total (options excluded)** | **371.7** |
 
 Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
@@ -264,7 +272,7 @@ Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
 | Material | Pieces | Stock volume [cm³] | Mass [kg] |
 |---|---|---|---|
-| 6061 aluminium | 138 | 10507 | 28.37 |
+| 6061 aluminium | 142 | 10619 | 28.67 |
 | HDPE | 19 | 1287 | 1.22 |
 | PEEK | 49 | 127 | 0.17 |
 | PP | 16 | 6399 | 5.82 |
@@ -281,7 +289,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M2 | 2027-02-21 | 105.9 | 353.6 | 240 | 2027-03-18 | **late 25 d** (short 114 h) |
 | MV | 2027-03-07 | 0.0 | 353.6 | 300 | 2027-03-18 | **late 11 d** (short 54 h) |
 | M3 | 2027-03-21 | 190.5 | 544.2 | 360 | 2027-05-03 | **late 43 d** (short 184 h) |
-| M4 | 2027-04-18 | 13.9 | 558.1 | 480 | 2027-05-06 | **late 18 d** (short 78 h) |
+| M4 | 2027-04-18 | 21.7 | 565.8 | 480 | 2027-05-07 | **late 19 d** (short 86 h) |
 
 **A2. After the owner's route changes of 2026-12-14 (M1) and 2026-12-15 (M3) (build-stage bom-changes.csv: ARM-INT-P05, DCK-BAR, FST-BAS-M, MFR-108, RCK-M05, WEE-M01, WET-R03 on JLCPCB CNC, ORD-018; WEE-FIX not made while WEE-M01 is at JLCPCB)**
 
@@ -291,7 +299,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M2 | 2027-02-21 | 105.9 | 215.4 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.4 | 300 | 2027-02-15 | on time |
 | M3 | 2027-03-21 | 134.6 | 350.0 | 360 | 2027-03-18 | on time |
-| M4 | 2027-04-18 | 13.9 | 363.9 | 480 | 2027-03-22 | on time |
+| M4 | 2027-04-18 | 21.7 | 371.7 | 480 | 2027-03-23 | on time |
 
 **B. Split: the parts below go to JLCPCB CNC (route changed = already done; others = further parts the script would move)**
 
@@ -301,7 +309,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M2 | 2027-02-21 | 105.9 | 215.4 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.4 | 300 | 2027-02-15 | on time |
 | M3 | 2027-03-21 | 134.6 | 350.0 | 360 | 2027-03-18 | on time |
-| M4 | 2027-04-18 | 13.9 | 363.9 | 480 | 2027-03-22 | on time |
+| M4 | 2027-04-18 | 21.7 | 371.7 | 480 | 2027-03-23 | on time |
 
 | Part | Unit | Qty | Gate | Carvera hours saved | JLCPCB price ESTIMATE | Order by | Arrives (15 d) | CNY rule (order by 2027-01-15) |
 |---|---|---|---|---|---|---|---|---|
@@ -314,5 +322,5 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | ARM-INT-P05 (route changed) | ARM-INT | 1 | M3 | 10.2 | $45 | 2026-12-18 | 2027-01-02 (before M3) | met |
 | **Total** | | | | **194.1** | **$825** | | | |
 
-Carvera hours left: 363.9 of 558.1.
+Carvera hours left: 371.7 of 565.8.
 
