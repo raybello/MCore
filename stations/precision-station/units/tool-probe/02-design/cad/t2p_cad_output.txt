@@ -10,7 +10,7 @@ RCK-C03_target       steel       10.0 x   10.0 x    2.0           157.1     1.23
 T2P-PCB              FR4         28.0 x   25.7 x    7.4          1136.4     2.10
 T2P-ZIF              PETG        14.0 x    5.3 x    3.1           140.0     0.18
 T2P-EPX              epoxy       12.0 x    3.3 x    1.5            30.7     0.04
-T2P-NEEDLES          tungsten     9.6 x   12.2 x    4.0             4.2     0.08
+T2P-NEEDLES          tungsten     9.6 x   12.3 x    4.0             5.3     0.10
 T2P-PAD12            FR4         18.0 x    8.0 x    1.6           230.4     0.43
 T2P-PAD20            FR4          7.6 x   28.0 x    1.6           340.5     0.63
 T2P-FFC              PETG        18.5 x   21.6 x   31.9            64.2     0.08
@@ -18,9 +18,9 @@ T2P-MAG              NdFeB       12.0 x   12.0 x    2.0           226.2     1.70
 T2P-BALLS            steel       40.6 x   36.0 x    6.0           339.3     2.66
 Fasteners/dowels     A2 SS     (allowance)                         -     6.00
 ------------------------------------------------------------------------------
-TOTAL operational mass (excl. T2P-CAP): 150.77 g  (<= 250 g -> MET)
+TOTAL operational mass (excl. T2P-CAP): 150.79 g  (<= 250 g -> MET)
 T2P-CAP mass (removed before docking):  1.70 g  (bbox 20.0 x 14.0 x 9.0 mm)
-Operational CG in Fm:                   (+0.08, +34.49, -10.80) mm  (y_Fm <= 65 -> MET)
+Operational CG in Fm:                   (+0.08, +34.50, -10.80) mm  (y_Fm <= 65 -> MET)
 Assembly Fm bbox:  x[-44.64, 44.64] y[-56.50, 120.20] z[-49.50, 0.00]
 Rack slot 2 bench envelope: min=[233.50, 265.36, 256.68], max=[410.20, 354.64, 306.18]
 
@@ -35,4 +35,4 @@ BRep Collision Checks (OpenCascade boolean):
   ARM-RCK slot 2 [lift +5 mm]: 0 hits (PASS)
   ARM-RCK slot 2 [lift +30 mm]: 0 hits (PASS)
 
-Exported: stations/precision-station/units/tool-probe/02-design/cad/export/PRS-T2P.step (996.6 KB)
+Exported: stations/precision-station/units/tool-probe/02-design/cad/export/PRS-T2P.step (1406.5 KB)

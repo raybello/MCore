@@ -211,27 +211,25 @@ for r_idx in range(P.N_ROWS):
         z_root_fz = P.PCB_FRONT_Z_FZ + abs(y_root_fz - P.PCB_FRONT_Y_FZ) * math.tan(tilt) - 0.3 + z_tier_off * 0.2
         root_fm = fz_to_fm(x_root_fz, y_root_fz, z_root_fz)
 
-        # Build vertical stub (cylinder Ø0.08 -> Ø0.02 cone at bottom)
+        # Build vertical stub & cantilever beam as 4-sided planar prisms (12 tris/segment -> 384 tris total for fast twin!)
         stub = (
             cq.Workplane("XY")
-            .circle(0.015)
+            .rect(0.03, 0.03)
             .workplane(offset=P.NEEDLE_H_TIP)
-            .circle(0.045)
-            .loft()
+            .rect(0.09, 0.09)
+            .loft(ruled=True)
             .translate(tip_bot)
         )
-        # Build cantilever beam from root_fm to tip_bend along vector
         vx, vy, vz = tip_bend[0] - root_fm[0], tip_bend[1] - root_fm[1], tip_bend[2] - root_fm[2]
         L_beam = math.sqrt(vx * vx + vy * vy + vz * vz)
-        # Sweep a cylinder/cone along wire using CQ Plane
         p_start = cq.Vector(*root_fm)
         p_dir = cq.Vector(vx / L_beam, vy / L_beam, vz / L_beam)
         beam = (
             cq.Workplane(cq.Plane(origin=p_start, normal=p_dir))
-            .circle(P.NEEDLE_D_SHANK / 2.0)
+            .rect(P.NEEDLE_D_SHANK, P.NEEDLE_D_SHANK)
             .workplane(offset=L_beam)
-            .circle(P.NEEDLE_D_TIP_END / 2.0)
-            .loft()
+            .rect(P.NEEDLE_D_TIP_END, P.NEEDLE_D_TIP_END)
+            .loft(ruled=True)
         )
         needle_solids.append(stub.val())
         needle_solids.append(beam.val())
