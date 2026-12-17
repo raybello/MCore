@@ -3,7 +3,17 @@ name: Tape feeders
 plane: MCORE-43
 kind: hardware
 gate: M4
-stage: requirements
-owner: null
-depends_on: []
-fab_routes: []
+stage: build
+owner: agent:gemini-fdr-tap
+depends_on:
+- FRM-BAS
+- FRM-ENC
+- ELC-IOB
+- ELC-PWR
+- ARM-INT
+- PRS-T4N
+fab_routes:
+- mill-carvera
+- print-ad5m
+- jlcpcb
+- cots

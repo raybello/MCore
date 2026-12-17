@@ -1,0 +1,27 @@
+Building FDR-TAP 6-lane modular tape feeder CAD...
+
+[CAD] Exact Part Volumes & Mass Breakdown:
+  TAP-RAIL (6061, x1)     : 215.63 cm3 ->  582.2 g
+  TAP-SPR  (POM,  x6)     :  15.74 cm3 ->   22.2 g
+  TAP-PEEL (6061, x6)     :   5.18 cm3 ->   14.0 g
+  TAP-HSG  (PETG-CF 40%)  : 1013.33 cm3 ->  522.9 g
+  TAP-SPOOL (PETG, x6)    :  23.26 cm3 ->   29.5 g
+  TAP-MOT  (N20,  x6)     :  COTS      ->   63.0 g
+  TAP-BUS + TAP-PCB (x6)  :  FR4+SMT   ->   53.7 g
+  Hardware + harness      :  COTS      ->  110.0 g
+  TOTAL FDR-TAP MASS      : 1397.5 g (1.398 kg <= 2.50 kg -> PASS)
+
+[CAD] Assembly Bounding Box:
+  Local Fu  : X=[-140.00,  140.00], Y=[ -45.00,   45.00], Z=[  0.00,  97.00] mm
+  Bench     : X=[ 645.00,  925.00], Y=[  60.00,  150.00], Z=[186.18, 283.18] mm
+
+[CAD] BRep-Verified Envelope Clearances:
+  CTS-SPN (max x=605)     : 40.00 mm  (PASS)
+  FRM-ENC front (y=30)    : 30.00 mm  (PASS)
+  FRM-ENC right (x=970)   : 45.00 mm  (PASS)
+  FDR-TRY (min y=165)     : 15.00 mm  (PASS)
+  FDR-UPC (min y=180)     : 30.00 mm  (PASS)
+  FDR height cap (z=150)  : 53.00 mm  (PASS)
+  Inter-lane BRep hits    : 0  (PASS)
+
+Exported: feeder-station/units/tape-feeders/02-design/cad/export/FDR-TAP.step

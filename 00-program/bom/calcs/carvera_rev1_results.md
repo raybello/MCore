@@ -94,6 +94,11 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | CUR-HOT (build) | CUR-S04 Plenum floor + skirt: 158 x 158 tray, 15 mm flan | 1 | sendcutsend | 5052 | 188 x 188 x 1.5 | $20 / 10 d | yes | yes | **C** | Bent tray. |
 | CUR-HOT (build) | CUR-S05 Lid pan 160 x 160 x 14.9, 2 mm, hinge knuckles,  | 1 | sendcutsend | 5052 | 194 x 194 x 2 | $30 / 10 d | yes | yes | **C** | Bent lid pan. |
 | CUR-HOT (build) | CUR-P01 Blower duct, blower outlet to plenum floor (cold | 2 | print-ad5m | PETG | 30 x 20 x 66 | TBD / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
+| FDR-TAP (build) | TAP-HSG8 8 mm modular SMD tape feeder housing (0402/0603/ | 4 | print-ad5m | PETG-CF | 26 x 88 x 88 | $1.50 / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
+| FDR-TAP (build) | TAP-HSG12 12 mm modular SMD tape feeder housing (SOIC-8) w | 2 | print-ad5m | PETG-CF | 30 x 88 x 88 | $1.80 / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
+| FDR-TAP (build) | TAP-SPOOL Cover-tape take-up spool & felt slip-clutch hub  | 6 | print-ad5m | PETG | 32 x 32 x 14 | $0.40 / 1 d | yes | no | **C** | Printed part that meets its requirement; plan.md 5.1 cost rule: print unless metrology loop, hot or wetted. Printing is also faster (1 d) than milling. |
+| FDR-TAP (build) | TAP-BUS Rail backplane PCB 270 x 22 x 1.6: 2-layer FR4 E | 1 | jlcpcb | FR4 | 270 x 22 x 1.6 | $14.00 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
+| FDR-TAP (build) | TAP-PCB Per-lane feeder controller PCBA 48 x 20 x 1.6: 2 | 6 | jlcpcb | FR4 | 48 x 20 x 1.6 | $5.50 / 10 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | FRM-BAS (build) | FRM-BAS-P01 Deck plate 1 (X 0-500; datum corner) | 1 | sendcutsend | 6061 | 500 x 850 x 6.35 | TBD / 6 d | no | yes | **C** | 500 x 850 deck: larger than the envelope (FRM-BAS-R02). |
 | FRM-BAS (build) | FRM-BAS-P02 Deck plate 2 (X 500-1000) | 1 | sendcutsend | 6061 | 500 x 850 x 6.35 | TBD / 6 d | no | yes | **C** | As P01. |
 | FRM-BAS (build) | FRM-BAS-P03 Arm pedestal (B601-DM base to frame) | 1 | sendcutsend | 6061 | 170 x 150 x 6.35 | TBD / 6 d | yes | yes | **C** | Fits (170 x 150 x 6.35, 6061), but FRM-BAS design.md: same SendCutSend order as the decks, laser holes, 'milling would need 12.7 mm stock and an hour of owner time for no functional gain'. |
@@ -128,7 +133,7 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | ELC-IOB (build) | IOB-X-PCBA IOB-X SMT assembly incl. parts (8 TLP291-4, 4 TP | 1 | jlcpcb | FR4 | 260 x 170 x 1.6 | $67.50 / 12 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | ELC-IOB (build) | IOB-S01 Cover plate, 5052 1.5 mm, 282 x 190, 4 x M3 hole | 1 | sendcutsend | 5052 | 282 x 190 x 1.5 | $18.00 / 7 d | yes | yes | **C** | 282 x 190 flat 1.5 mm 5052 cover with ~60 louvre slots (ELC-IOB, MCORE-50): fits the Carvera, but the laser cuts the slot pattern in minutes and it rides the next SendCutSend order; no test waits for it (the boards are brought up uncovered on the base plate). |
 
-Survey counts: A 0, B 0, C 119 (PCBA components not listed).
+Survey counts: A 0, B 0, C 124 (PCBA components not listed).
 
 ## Q · Milling queue (priority by the test each part unblocks)
 
@@ -249,6 +254,9 @@ Survey counts: A 0, B 0, C 119 (PCBA components not listed).
 | 113 | P11 | PRS-T4N | T4N-ARM Nozzle spindle housing & 1:1 GT2 belt bridge | 1 | 6061 | 32.0 x 27.0 x 29.0 | 4.1 / 20.9 | 2 | 1.89 | STEP |
 | 114 | P11 | PRS-T4N | T4N-BPL Ball plate: 3 x Ø6 ball pockets, N52 magnet  | 1 | 6061 | 59.0 x 59.0 x 7.5 | 13.6 / 12.5 | 2 | 1.52 | STEP |
 | 115 | P11 | PRS-T4N | T4N-MNT Hollow-shaft NEMA 8 motor mount & MT6835 enc | 1 | 6061 | 29.0 x 24.5 x 33.5 | 1.9 / 21.9 | 2 | 1.95 | STEP |
+| 116 | P12 | FDR-TAP | TAP-PEEL Cover-tape 180-deg peel-guide blade (R0.5 po | 6 | 6061 | 27.0 x 15.0 x 4.5 | 0.9 / 1.0 | 1 | 1.57 | STEP, 6 per fixture |
+| 117 | P12 | FDR-TAP | TAP-RAIL 6-lane modular base rail: ICD-01 Type P pads | 1 | 6061 | 283.0 x 93.0 x 11.5 | 215.6 / 87.0 | 2 | 5.74 | STEP |
+| 118 | P12 | FDR-TAP | TAP-SPR 16-tooth EIA-481 drive sprocket (pitch dia 2 | 6 | POM | 12.0 x 26.0 x 24.5 | 2.6 / 5.0 | 1 | 1.75 | STEP, 6 per fixture |
 
 | Priority | Unblocks | Hours |
 |---|---|---|
@@ -264,7 +272,8 @@ Survey counts: A 0, B 0, C 119 (PCBA components not listed).
 | P9 | P9 M4 electrical test: 16-needle probe tool (PRS-T2P, MCORE-29; unblocks DFT pad probing with ELC-TMB) | 5.7 |
 | P10 | P10 M4 epoxy dispense: time-pressure conductive epoxy tool (PRS-T3D, MCORE-30; unblocks TV-1 silver-epoxy dot dispense) | 8.3 |
 | P11 | P11 M4 placement nozzle: vacuum + theta nozzle tool (PRS-T4N, MCORE-31; unblocks TV-1 component pick & place) | 7.8 |
-| | **Total (options excluded)** | **371.7** |
+| P12 | P12 M4 tape feeders: 6-lane modular SMD tape feeder bank (FDR-TAP, MCORE-43; unblocks TV-1 0402/SOIC-8 feeding) | 9.1 |
+| | **Total (options excluded)** | **380.8** |
 
 Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
@@ -272,7 +281,7 @@ Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
 | Material | Pieces | Stock volume [cm³] | Mass [kg] |
 |---|---|---|---|
-| 6061 aluminium | 142 | 10619 | 28.67 |
+| 6061 aluminium | 155 | 10978 | 29.64 |
 | HDPE | 19 | 1287 | 1.22 |
 | PEEK | 49 | 127 | 0.17 |
 | PP | 16 | 6399 | 5.82 |
@@ -289,7 +298,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M2 | 2027-02-21 | 105.9 | 353.6 | 240 | 2027-03-18 | **late 25 d** (short 114 h) |
 | MV | 2027-03-07 | 0.0 | 353.6 | 300 | 2027-03-18 | **late 11 d** (short 54 h) |
 | M3 | 2027-03-21 | 190.5 | 544.2 | 360 | 2027-05-03 | **late 43 d** (short 184 h) |
-| M4 | 2027-04-18 | 21.7 | 565.8 | 480 | 2027-05-07 | **late 19 d** (short 86 h) |
+| M4 | 2027-04-18 | 30.7 | 574.9 | 480 | 2027-05-10 | **late 22 d** (short 95 h) |
 
 **A2. After the owner's route changes of 2026-12-14 (M1) and 2026-12-15 (M3) (build-stage bom-changes.csv: ARM-INT-P05, DCK-BAR, FST-BAS-M, MFR-108, RCK-M05, WEE-M01, WET-R03 on JLCPCB CNC, ORD-018; WEE-FIX not made while WEE-M01 is at JLCPCB)**
 
@@ -299,7 +308,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M2 | 2027-02-21 | 105.9 | 215.4 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.4 | 300 | 2027-02-15 | on time |
 | M3 | 2027-03-21 | 134.6 | 350.0 | 360 | 2027-03-18 | on time |
-| M4 | 2027-04-18 | 21.7 | 371.7 | 480 | 2027-03-23 | on time |
+| M4 | 2027-04-18 | 30.7 | 380.8 | 480 | 2027-03-25 | on time |
 
 **B. Split: the parts below go to JLCPCB CNC (route changed = already done; others = further parts the script would move)**
 
@@ -309,7 +318,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M2 | 2027-02-21 | 105.9 | 215.4 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.4 | 300 | 2027-02-15 | on time |
 | M3 | 2027-03-21 | 134.6 | 350.0 | 360 | 2027-03-18 | on time |
-| M4 | 2027-04-18 | 21.7 | 371.7 | 480 | 2027-03-23 | on time |
+| M4 | 2027-04-18 | 30.7 | 380.8 | 480 | 2027-03-25 | on time |
 
 | Part | Unit | Qty | Gate | Carvera hours saved | JLCPCB price ESTIMATE | Order by | Arrives (15 d) | CNY rule (order by 2027-01-15) |
 |---|---|---|---|---|---|---|---|---|
@@ -322,5 +331,5 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | ARM-INT-P05 (route changed) | ARM-INT | 1 | M3 | 10.2 | $45 | 2026-12-18 | 2027-01-02 (before M3) | met |
 | **Total** | | | | **194.1** | **$825** | | | |
 
-Carvera hours left: 371.7 of 565.8.
+Carvera hours left: 380.8 of 574.9.
 

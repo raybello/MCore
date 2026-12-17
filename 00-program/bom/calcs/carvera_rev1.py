@@ -111,6 +111,7 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "T2P-BPL": 2, "T2P-ADB": 2, "T2P-ARM": 2,
     "T3D-BPL": 2, "T3D-ADB": 2, "T3D-ARM": 2, "T3D-CLM": 1,
     "T4N-BPL": 2, "T4N-ADB": 2, "T4N-ARM": 2, "T4N-MNT": 2,
+    "TAP-RAIL": 2, "TAP-SPR": 1, "TAP-PEEL": 1,
 }
 # ---------------------------------------------------------------- queue priority (what each part unblocks)
 TESTS = {
@@ -130,6 +131,7 @@ TESTS = {
     9: "P9 M4 electrical test: 16-needle probe tool (PRS-T2P, MCORE-29; unblocks DFT pad probing with ELC-TMB)",
     10: "P10 M4 epoxy dispense: time-pressure conductive epoxy tool (PRS-T3D, MCORE-30; unblocks TV-1 silver-epoxy dot dispense)",
     11: "P11 M4 placement nozzle: vacuum + theta nozzle tool (PRS-T4N, MCORE-31; unblocks TV-1 component pick & place)",
+    12: "P12 M4 tape feeders: 6-lane modular SMD tape feeder bank (FDR-TAP, MCORE-43; unblocks TV-1 0402/SOIC-8 feeding)",
 }
 PRIO = {
     **{k: 1 for k in ("RIG-BAS", "RIG-COL", "MFR-102", "MFR-108", "FST-TOP", "CHK-BOD", "CHK-LOC", "OPT-BODY",
@@ -152,6 +154,7 @@ PRIO = {
     "T2P-BPL": 9, "T2P-ADB": 9, "T2P-ARM": 9,
     "T3D-BPL": 10, "T3D-ADB": 10, "T3D-ARM": 10, "T3D-CLM": 10,
     "T4N-BPL": 11, "T4N-ADB": 11, "T4N-ARM": 11, "T4N-MNT": 11,
+    "TAP-RAIL": 12, "TAP-SPR": 12, "TAP-PEEL": 12,
 }
 OPTIONAL = {"CXY-M09", "CXY-M10"}        # PRS-CXY MGN add-on, only if the PBC call says no guide (MCORE-83)
 
@@ -454,7 +457,7 @@ H_PER_DAY, START = 6.0, _dt.date(2026, 12, 22)
 HOLIDAYS = {_dt.date(2026, 12, 24), _dt.date(2026, 12, 25), _dt.date(2026, 12, 31), _dt.date(2027, 1, 1)}
 GATES = {"M1": _dt.date(2027, 1, 24), "M2": _dt.date(2027, 2, 21), "MV": _dt.date(2027, 3, 7),
          "M3": _dt.date(2027, 3, 21), "M4": _dt.date(2027, 4, 18)}
-GATE_OF_PRIO = {0: "M1", 1: "M1", 2: "M1", 6: "M1", 3: "M2", 4: "M2", 5: "M3", 8: "M3", 9: "M4", 10: "M4", 11: "M4"}
+GATE_OF_PRIO = {0: "M1", 1: "M1", 2: "M1", 6: "M1", 3: "M2", 4: "M2", 5: "M3", 8: "M3", 9: "M4", 10: "M4", 11: "M4", 12: "M4"}
 GATE_OF_PART = {"EXH-BLK": "M2", "FRM-BAS-P05": "M3", "IOB-M01": "M3"}   # P7: the owning unit's gate (units.yaml: WET-EXH M2, FRM-BAS M3, ELC-IOB M3)
 # JLCPCB CNC (route jlcpcb, fab-routes.yaml materials: 6061, aluminium, nylon-PA12, resin; no PP/PEEK/HDPE):
 JLC_ORDER = _dt.date(2026, 12, 18)    # ASSUMPTION: STEP + drawing per part sent within 3 working days
