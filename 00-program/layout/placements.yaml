@@ -210,9 +210,15 @@ units:
 
   # ---------------- Feeder ----------------
   FDR-TAP:
+    # Local export frame Fu: origin at rail centre on deck top [785.0, 105.0, 186.18], +X right, +Y back (tape feed), +Z up.
+    # 6-lane modular bank (4 x 8 mm + 2 x 12 mm SOIC-8, 42 mm uniform bay pitch) on Carvera-milled 280 x 90 x 10 mm 6061 rail
+    # with ICD-01 Type P kinematic mount (L1 (662.5, 112.5), L2 (912.5, 112.5), 4 x M6). Clears CTS-SPN by 40 mm, FRM-ENC
+    # front by 30 mm / right by 45 mm (zero wall deviations), FDR-TRY by 15 mm, FDR-UPC by 30 mm.
+    position: [785.0, 105.0, 186.18]
+    rotation: [0, 0, 0]
     group: FDR
-    status: "no CAD; FDR zone x 620-1000, y 0-300 (plan 3.1)"
-    envelope: {min: [640, 42, 186.18], max: [958, 150, 306.18]}
+    status: "CAD (FDR-TAP design, MCORE-43): 6-lane modular tape feeders (4x 8mm + 2x 12mm SOIC-8, N20 + POM 16T sprocket + 940nm optical + RS-485) on Carvera 6061 Type P rail"
+    envelope: {min: [645.0, 60.0, 186.18], max: [925.0, 150.0, 283.18]}
   FDR-TRY:
     group: FDR
     status: "no CAD"

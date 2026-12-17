@@ -1,0 +1,99 @@
+
+==============================================================================
+[A] Footprint, ICD-01 Type P Deck Mounting & Clearances
+==============================================================================
+Bench origin Fu         : (785.0, 105.0, 186.18) mm
+Deck footprint X        : 645.0 .. 925.0 mm  (width = 280.0 mm <= 300 mm Carvera X)
+Deck footprint Y        : 60.0 .. 150.0 mm  (depth = 90.0 mm <= 200 mm Carvera Y)
+Height above deck Z     : 0.0 .. 98.0 mm  (bench z = 186.18 .. 284.18 mm)
+Height margin to 150 mm : 52.0 mm  (PASS)
+
+Station & enclosure clearances:
+  vs CTS-SPN (max x=605)        :  40.0 mm  (req >= 20.0 mm -> PASS)
+  vs FRM-ENC front (y=30)       :  30.0 mm  (req >= 30.0 mm -> PASS)
+  vs FRM-ENC right (x=970)      :  45.0 mm  (req >= 30.0 mm -> PASS)
+  vs FDR-TRY (min y=165)        :  15.0 mm  (req >= 10.0 mm -> PASS)
+  vs FDR-UPC (min y=180)        :  30.0 mm  (req >= 20.0 mm -> PASS)
+
+ICD-01 1.4 Type P deck mounting:
+  L1 (Ø8 H7 hole)   : D=(662.5, 112.5) G(26,4) grid=OK edge=(17.5, 37.5) mm
+  L2 (Ø8 H7 slot)   : D=(912.5, 112.5) G(36,4) grid=OK edge=(12.5, 37.5) mm
+  Clamp M6 #1       : D=(662.5,  87.5) G(26,3) grid=OK edge=(17.5, 27.5) mm
+  Clamp M6 #2       : D=(912.5,  87.5) G(36,3) grid=OK edge=(12.5, 27.5) mm
+  Clamp M6 #3       : D=(662.5, 137.5) G(26,5) grid=OK edge=(17.5, 12.5) mm
+  Clamp M6 #4       : D=(912.5, 137.5) G(36,5) grid=OK edge=(12.5, 12.5) mm
+  L1-L2 pin span    : 250.0 mm  (req >= 150.0 mm -> PASS)
+
+6-lane modular layout (uniform 42.0 mm bay pitch):
+  Lane 1: x_D=680.0 mm (x_Fu=-105.0), pick=(680.0, 122.0, 82.0) mm | body=26 mm | L1: 8mm 0402 (2mm)
+  Lane 2: x_D=722.0 mm (x_Fu= -63.0), pick=(722.0, 122.0, 82.0) mm | body=26 mm | L2: 8mm 0402 (2mm)
+  Lane 3: x_D=764.0 mm (x_Fu= -21.0), pick=(764.0, 122.0, 82.0) mm | body=26 mm | L3: 8mm 0603 (4mm)
+  Lane 4: x_D=806.0 mm (x_Fu= +21.0), pick=(806.0, 122.0, 82.0) mm | body=26 mm | L4: 8mm SOT-23 (4mm)
+  Lane 5: x_D=848.0 mm (x_Fu= +63.0), pick=(848.0, 122.0, 82.0) mm | body=30 mm | L5: 12mm SOIC-8 (8mm)
+  Lane 6: x_D=890.0 mm (x_Fu=+105.0), pick=(890.0, 122.0, 82.0) mm | body=30 mm | L6: 12mm SOIC-8 (8mm)
+  Minimum inter-lane finger gap : 12.0 mm  (PASS)
+
+==============================================================================
+[B] EIA-481 Sprocket Kinematics & Pick-Pocket Repeatability RSS
+==============================================================================
+Drive sprocket          : 16T POM (Carvera), pitch dia = 20.372 mm
+Linear travel / rev     : 64.00 mm (16 x 4.00 mm)
+Optical index ring      : 32 slots -> 2.00 mm/slot (exact 2.00 mm 0402 half-pitch)
+
+Pick-pocket position error budget (3-sigma):
+  Sprocket pin-to-hole play (tensioned) : ±0.050 mm
+  Optical interrupter edge repeat       : ±0.025 mm
+  Active-braked approach overshoot      : ±0.032 mm (at 32.0 mm/s approach)
+  Cartridge-to-rail Ø4 H7/g6 dowels     : ±0.012 mm
+  EIA-481 hole-to-pocket tolerance      : ±0.050 mm
+  RSS feed-axis (Y) repeatability       : ±0.082 mm  (req <= ±0.100 mm -> PASS)
+  RSS cross-axis (X) repeatability      : ±0.072 mm  (req <= ±0.100 mm -> PASS)
+  Combined 2D radial repeatability      : ±0.109 mm  (vs ±0.150 mm 0402 pick window -> PASS)
+
+==============================================================================
+[C] Cover-Tape Peel Force, N20 Torque Safety Factor & Feed Cycle Time
+==============================================================================
+EIA-481 peel force (spec / worst) : 0.70 N / 1.00 N (180-deg factor 1.5x)
+Total tape load (spec / worst)    : 1.85 N / 2.30 N (incl. 0.35 N guide + 0.45 N clutch)
+Required sprocket torque (worst)  : 23.43 mN*m  (at r_p = 10.19 mm)
+N20 12V 1:298 rated / stall       : 150.0 / 450.0 mN*m
+Torque SF (rated / stall, worst)  : 6.40x / 19.21x  (req >= 3.0x -> PASS)
+
+Feed cycle time (cruise 44.8 mm/s, approach 32.0 mm/s, overhead 25 ms):
+  2 mm pitch :  74.1 ms  (0.074 s; req <= 0.500 s -> PASS)
+  4 mm pitch : 118.8 ms  (0.119 s; req <= 0.500 s -> PASS)
+  8 mm pitch : 208.0 ms  (0.208 s; req <= 0.500 s -> PASS)
+
+==============================================================================
+[D] ARM-INT + PRS-T4N Reachability & Enclosure Clearance (All 6 Lanes)
+==============================================================================
+Pick pocket Z = 82.0 mm above deck (approach = +30.0 mm -> 112.0 mm)
+  Lane 1 (x=680.0, y=122.0, z=82.0): PASS yaw= -45 deg | wall_clr= 79.7 mm | j_margin=27.7 deg | q=[-127.8, -134.9, -65.7,  20.8,  -0.0,   7.2]
+  Lane 2 (x=722.0, y=122.0, z=82.0): PASS yaw= -30 deg | wall_clr= 99.3 mm | j_margin=31.9 deg | q=[-123.6, -136.0, -68.2,  22.2,  -0.0,  -3.6]
+  Lane 3 (x=764.0, y=122.0, z=82.0): PASS yaw= -15 deg | wall_clr= 84.7 mm | j_margin=34.8 deg | q=[-120.6, -137.3, -71.3,  24.0,  -0.0, -15.6]
+  Lane 4 (x=806.0, y=122.0, z=82.0): PASS yaw=   0 deg | wall_clr= 67.6 mm | j_margin=35.9 deg | q=[-118.9, -139.0, -75.2,  26.2,  -0.0, -28.9]
+  Lane 5 (x=848.0, y=122.0, z=82.0): PASS yaw=  30 deg | wall_clr= 75.3 mm | j_margin=34.2 deg | q=[-121.2, -139.1, -75.3,  26.3,  -0.0, -61.2]
+  Lane 6 (x=890.0, y=122.0, z=82.0): PASS yaw=  45 deg | wall_clr= 53.7 mm | j_margin=32.0 deg | q=[-121.5, -142.9, -83.9,  31.0,  -0.0, -76.5]
+Worst-case across 6 lanes : wall_clr = 53.7 mm (>= 30 mm), j_margin = 27.7 deg (>= 15 deg)
+
+==============================================================================
+[E] Electrical Power Budget (12 V SELV), RS-485 Timing & ESD/PE Bonding
+==============================================================================
+Supply rail             : 12.0 V DC SELV (ELC-PWR 12 V / 100 W rail, DR-10, IEC 61010-1)
+Idle (6 lanes)          : 0.090 A (1.08 W)
+Active (1 lane feeding) : 0.210 A (2.52 W)
+Worst-case (1 stall)    : 0.540 A (6.48 W; vs 2.0 A PTC fuse -> 3.7x headroom)
+
+RS-485 Modbus RTU (115200 Bd 8N1, ELC-IOB M-J14.1..4):
+  8B req (0.69 ms) + turnaround (1.50 ms) + 8B resp (0.69 ms) = 2.89 ms
+  Margin to FW-IO timeout (20 ms) : 17.11 ms (6.9x -> PASS)
+  ESD/PE grounding        : 6061-T6 rail bolted to PE-bonded deck (<= 0.1 Ohm, IEC 61010-1 6.5.2);
+                            ESD-PETG-CF housings + SM712 TVS on RS-485 A/B.
+
+==============================================================================
+[F] Mass Roll-Up & BOM Cost vs $130 Allocation
+==============================================================================
+Estimated bank mass     : 1061 g (1.06 kg <= 2.50 kg req, <= 6.0 kg FDR zone -> PASS)
+BOM cost target         : $127.00 vs $130.00 allocation ($3.00 under; MV lever -> ~$72.20 vs $68 target-scaled)
+
+ALL FDR-TAP DESIGN CHECKS PASSED.

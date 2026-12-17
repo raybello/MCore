@@ -398,3 +398,15 @@ parts:
   "WIO-PAL/ref ARM-WEE WEE-P0*": {material: "static-dissipative PEEK", colour: "#2B2B2B", finish: machined, roughness: 0.5}
   "WIO-PAL/ref ARM-WEE*": {material: "6061-T6 aluminium (ARM-WEE fork, reference)", colour: "#8FA6BF", finish: "mill", metallic: 0.6, roughness: 0.45}
   "WIO-PAL/*": al-mill
+  # FDR-TAP (6-lane modular SMD tape feeders, MCORE-43): Carvera 6061 rail/peel blades, POM sprockets, ESD PETG-CF housings
+  "FDR-TAP/TAP-RAIL*": al-mill
+  "FDR-TAP/TAP-PEEL*": al-clear
+  "FDR-TAP/TAP-SPR*": {material: "POM (Delrin, Carvera milled)", colour: "#EAE6DC", finish: machined, roughness: 0.45}
+  "FDR-TAP/TAP-DOWEL*": steel
+  "FDR-TAP/TAP-HSG8*": petg-black
+  "FDR-TAP/TAP-HSG12*": {material: "ESD PETG-CF (12 mm SOIC-8 lane)", colour: "#30353D", finish: "printed, matte", roughness: 0.75}
+  "FDR-TAP/TAP-SPOOL*": petg-grey
+  "FDR-TAP/TAP-MOT*": {material: "N20 gear motor (COTS)", colour: "#C9A227", finish: "brass gearbox, steel can", metallic: 0.8, roughness: 0.35}
+  "FDR-TAP/TAP-BUS*": pcb
+  "FDR-TAP/TAP-PCB*": pcb
+  "FDR-TAP/*": petg-black
