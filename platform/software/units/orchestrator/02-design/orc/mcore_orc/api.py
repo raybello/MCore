@@ -55,6 +55,7 @@ class PlanBody(BaseModel):
     recipe: str | None = None
     cassette_slots: list[int] = Field(default_factory=lambda: [1], max_length=5)
     wafer_d_mm: float = Field(100.0, ge=99.5, le=100.5)
+    force_recompute: bool = False
 
 
 class CompileBody(BaseModel):
@@ -140,13 +141,17 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI):
         cell = await cell_factory()
+        from .plan_cache import PlanCache
+        plan_cache_dir = data_dir / "plan_cache"
+        cell.plan_cache = PlanCache(plan_cache_dir)
         rec = Recorder(data_dir)
         eng = Engine(cell, rec)
         state.update(cell=cell, rec=rec, eng=eng, auth=auth or Auth.from_file(users_file or data_dir / "users.yaml"),
                      health=loop_health)
         n_events = [len(cell.events)]
         if plan_process if plan_process is not None else planproc.enabled():
-            cell.planner = planproc.PlanProcess(tuple(cell.twin.exclusions) + tuple(cell.twin.self_exclusions))
+            cell.planner = planproc.PlanProcess(tuple(cell.twin.exclusions) + tuple(cell.twin.self_exclusions),
+                                                cache_dir=plan_cache_dir)
             state["planner_start"] = asyncio.get_running_loop().create_task(cell.planner.start())
 
         async def pump():  # cell events -> WS clients; station state poll for the live stream (observer, wall clock)
@@ -370,7 +375,7 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             async with twin_busy:
                 try:
                     return await c.planner.plan(c, recipe=r, slots=b.cassette_slots, steps=b.steps,
-                                                d_mm=b.wafer_d_mm)
+                                                d_mm=b.wafer_d_mm, force_recompute=b.force_recompute)
                 except SequenceError as e:
                     raise sequence_error(e) from e
 
@@ -380,8 +385,11 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                     r = _load(b.recipe, None)
                     m = _shadow_with(c, b.cassette_slots)
                     steps = schedule(r, b.cassette_slots, c, b.wafer_d_mm)
-                    return dry_run(c, steps, lot_d_mm=b.wafer_d_mm, model=m)
-                return dry_run(c, b.steps or [], lot_d_mm=b.wafer_d_mm)
+                    rmeta = {"name": r.name, "version": r.version, "sha256": r.sha256,
+                             "slots": list(b.cassette_slots)}
+                    return dry_run(c, steps, lot_d_mm=b.wafer_d_mm, model=m,
+                                   force_recompute=b.force_recompute, recipe_meta=rmeta)
+                return dry_run(c, b.steps or [], lot_d_mm=b.wafer_d_mm, force_recompute=b.force_recompute)
             except SequenceError as e:
                 raise sequence_error(e) from e
 

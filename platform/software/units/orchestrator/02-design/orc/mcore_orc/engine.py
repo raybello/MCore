@@ -71,77 +71,125 @@ def _twin_station(st: str) -> str:
     return twin_station(st)
 
 
-def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float = 100.0, model=None) -> dict:
+def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float = 100.0, model=None,
+            use_cache: bool = True, force_recompute: bool = False, recipe_meta: dict | None = None) -> dict:
     """Plan every step without moving anything; returns per-step status, failing pairs, parts and refusals."""
+    from . import plan_cache as pc
+
     steps = validate_steps(steps)
     mode = mode or cell.packml.mode
     m = shadow(model or cell.model)
+    checker = getattr(cell.twin, "checker", "python")
+    caching_active = pc.enabled() and use_cache and checker != "shadow"
+    cache_key: str | None = None
+    env_fp: str | None = None
+    if caching_active or force_recompute:
+        cache_key, env_fp = pc.plan_cache_key(cell, steps, mode, lot_d_mm, m, recipe_meta)
+    if caching_active and not force_recompute and cache_key is not None and env_fp is not None:
+        hit, source = cell.get_plan_cache().get(cache_key, env_fp)
+        if hit is not None:
+            cell._motion_cache.update(hit.get("motion_cache", {}))
+            for ctx_k, legs in hit.get("transit_legs", {}).items():
+                have = cell.transit_store.setdefault(ctx_k, [])
+                have.extend(leg for leg in legs if leg not in have)
+            res_hit = dict(hit["result"])
+            res_hit["cache"] = {
+                "hit": True,
+                "key": cache_key[:16],
+                "source": source,
+                "fingerprint": env_fp[:16],
+            }
+            return res_hit
+
+    known_mc = set(cell._motion_cache) if caching_active else set()
+    known_legs = {k: len(v) for k, v in cell.transit_store.items()} if caching_active else {}
+    saved_arts = dict(cell.twin.articulation_values)
+    saved_absent = set(cell.twin.absent)
     out, t = [], 0.0
     worst = "ok"
     q_cur = cell.arm.state().q_deg
     last = cell.last_station
-    for i, s in enumerate(steps):
-        a = ACTIONS[s["action"]]
-        res = {"index": i, "id": s["id"], "action": s["action"], "status": "ok", "errors": [], "motions": [],
-               "checks": [], "start_s": round(t, 1)}
-        if mode not in a.modes:
-            res["errors"].append(f"'{s['action']}' is not allowed in {mode.value} mode")
-        ctx = PlanCtx(cell, m, mode, lot_d_mm)
-        try:
-            sp = a.plan(ctx, s["args"])
-        except Exception as e:  # noqa: BLE001 - a planner bug must show as a red step, never pass silently
-            res["errors"].append(f"plan failed: {e}")
-            sp = None
-        if sp is not None:
-            res["errors"] += sp.errors
-            res["checks"] = sorted(set(sp.checks + s["pre"]))
-            for mo in sp.motions:
-                c = cell.validate_plan(mo.plan, mo.lids, model=m, tool=mo.tool, locs=mo.locs)
-                if mo.plan.ok and mo.plan.segments and not mo.plan.segments[0].cartesian:
-                    locs = mo.locs or {n: tt.location for n, tt in m.tools.items()}
-                    tool = next((n for n, at in locs.items() if at == "FLANGE"), None) if mo.tool == "auto" else mo.tool
-                    _, ct = cell.plan_transit(q_cur, mo.plan.segments[0].q[0], tool, mo.plan.segments[0].wafer,
-                                              locs=locs, own=tuple(sorted({last, _twin_station(mo.plan.station)})),
-                                              lids=mo.lids, from_station=last,
-                                              to_station=_twin_station(mo.plan.station))
-                    res["motions"].append({"path": f"transit to {mo.plan.name}", "status": ct.status,
-                                           "joint_margin_deg": round(ct.joint_margin_deg, 1),
-                                           "violations": [v.as_dict() for v in ct.violations][:20],
-                                           "parts": sorted({f"{v.b}/{v.b_part}" for v in ct.violations if v.b_part})})
-                    if RANK[ct.status] > RANK[res["status"]]:
-                        res["status"] = ct.status
-                if mo.plan.ok and mo.plan.segments:
-                    q_cur = mo.plan.segments[-1].q[-1]
-                    last = _twin_station(mo.plan.station)
-                    if mo.plan.station == "WET-BNC":  # the run parks with the shutter open, then closes it (F5)
+    try:
+        for i, s in enumerate(steps):
+            a = ACTIONS[s["action"]]
+            res = {"index": i, "id": s["id"], "action": s["action"], "status": "ok", "errors": [], "motions": [],
+                   "checks": [], "start_s": round(t, 1)}
+            if mode not in a.modes:
+                res["errors"].append(f"'{s['action']}' is not allowed in {mode.value} mode")
+            ctx = PlanCtx(cell, m, mode, lot_d_mm)
+            try:
+                sp = a.plan(ctx, s["args"])
+            except Exception as e:  # noqa: BLE001 - a planner bug must show as a red step, never pass silently
+                res["errors"].append(f"plan failed: {e}")
+                sp = None
+            if sp is not None:
+                res["errors"] += sp.errors
+                res["checks"] = sorted(set(sp.checks + s["pre"]))
+                for mo in sp.motions:
+                    c = cell.validate_plan(mo.plan, mo.lids, model=m, tool=mo.tool, locs=mo.locs)
+                    if mo.plan.ok and mo.plan.segments and not mo.plan.segments[0].cartesian:
                         locs = mo.locs or {n: tt.location for n, tt in m.tools.items()}
-                        tool = next((n for n, at in locs.items() if at == "FLANGE"), None)
-                        hold = K.park_hold(mo.plan.segments[-1].wafer)
-                        _, cp = cell.plan_transit(q_cur, hold, tool, mo.plan.segments[-1].wafer,
-                                                  locs=locs, own=("RCK", "WET-BNC"), lids=mo.lids,
-                                                  from_station="WET-BNC", to_station="RCK")
-                        res["motions"].append({"path": "WET exit to park (shutter open)", "status": cp.status,
-                                               "joint_margin_deg": round(cp.joint_margin_deg, 1),
-                                               "violations": [v.as_dict() for v in cp.violations][:20],
-                                               "parts": sorted({f"{v.b}/{v.b_part}" for v in cp.violations
-                                                                if v.b_part})})
-                        if RANK[cp.status] > RANK[res["status"]]:
-                            res["status"] = cp.status
-                        q_cur, last = hold, "RCK"
-                res["motions"].append({"path": mo.plan.name, "status": c.status,
-                                       "joint_margin_deg": round(c.joint_margin_deg, 1),
-                                       "violations": [v.as_dict() for v in c.violations][:20],
-                                       "parts": sorted({f"{v.b}/{v.b_part}" for v in c.violations if v.b_part})})
-                if RANK[c.status] > RANK[res["status"]]:
-                    res["status"] = c.status
-            t += sp.est_s
-            res["est_s"] = round(sp.est_s, 1)
-        if res["errors"]:
-            res["status"] = "red"
-        if RANK[res["status"]] > RANK[worst]:
-            worst = res["status"]
-        out.append(res)
-    return {"ok": worst == "ok", "status": worst, "steps": out, "est_total_s": round(t, 1)}
+                        tool = next((n for n, at in locs.items() if at == "FLANGE"), None) if mo.tool == "auto" else mo.tool
+                        _, ct = cell.plan_transit(q_cur, mo.plan.segments[0].q[0], tool, mo.plan.segments[0].wafer,
+                                                  locs=locs, own=tuple(sorted({last, _twin_station(mo.plan.station)})),
+                                                  lids=mo.lids, from_station=last,
+                                                  to_station=_twin_station(mo.plan.station))
+                        res["motions"].append({"path": f"transit to {mo.plan.name}", "status": ct.status,
+                                               "joint_margin_deg": round(ct.joint_margin_deg, 1),
+                                               "violations": [v.as_dict() for v in ct.violations][:20],
+                                               "parts": sorted({f"{v.b}/{v.b_part}" for v in ct.violations if v.b_part})})
+                        if RANK[ct.status] > RANK[res["status"]]:
+                            res["status"] = ct.status
+                    if mo.plan.ok and mo.plan.segments:
+                        q_cur = mo.plan.segments[-1].q[-1]
+                        last = _twin_station(mo.plan.station)
+                        if mo.plan.station == "WET-BNC":  # the run parks with the shutter open, then closes it (F5)
+                            locs = mo.locs or {n: tt.location for n, tt in m.tools.items()}
+                            tool = next((n for n, at in locs.items() if at == "FLANGE"), None)
+                            hold = K.park_hold(mo.plan.segments[-1].wafer)
+                            _, cp = cell.plan_transit(q_cur, hold, tool, mo.plan.segments[-1].wafer,
+                                                      locs=locs, own=("RCK", "WET-BNC"), lids=mo.lids,
+                                                      from_station="WET-BNC", to_station="RCK")
+                            res["motions"].append({"path": "WET exit to park (shutter open)", "status": cp.status,
+                                                   "joint_margin_deg": round(cp.joint_margin_deg, 1),
+                                                   "violations": [v.as_dict() for v in cp.violations][:20],
+                                                   "parts": sorted({f"{v.b}/{v.b_part}" for v in cp.violations
+                                                                    if v.b_part})})
+                            if RANK[cp.status] > RANK[res["status"]]:
+                                res["status"] = cp.status
+                            q_cur, last = hold, "RCK"
+                    res["motions"].append({"path": mo.plan.name, "status": c.status,
+                                           "joint_margin_deg": round(c.joint_margin_deg, 1),
+                                           "violations": [v.as_dict() for v in c.violations][:20],
+                                           "parts": sorted({f"{v.b}/{v.b_part}" for v in c.violations if v.b_part})})
+                    if RANK[c.status] > RANK[res["status"]]:
+                        res["status"] = c.status
+                t += sp.est_s
+                res["est_s"] = round(sp.est_s, 1)
+            if res["errors"]:
+                res["status"] = "red"
+            if RANK[res["status"]] > RANK[worst]:
+                worst = res["status"]
+            out.append(res)
+    finally:
+        for ak, av in saved_arts.items():
+            if cell.twin.articulation_values.get(ak) != av:
+                cell.twin.set_articulation(ak, av)
+        cell.twin.absent = saved_absent
+    base_result = {"ok": worst == "ok", "status": worst, "steps": out, "est_total_s": round(t, 1)}
+    if caching_active and cache_key is not None and env_fp is not None:
+        delta_mc = {k: v for k, v in cell._motion_cache.items() if k not in known_mc}
+        delta_legs = {k: v[known_legs.get(k, 0):] for k, v in cell.transit_store.items()
+                      if len(v) > known_legs.get(k, 0)}
+        cell.get_plan_cache().put(cache_key, env_fp, base_result, delta_mc, delta_legs)
+    result = dict(base_result)
+    result["cache"] = {
+        "hit": False,
+        "key": cache_key[:16] if cache_key else "",
+        "source": "computed" if caching_active else "bypassed",
+        "fingerprint": env_fp[:16] if env_fp else "",
+    }
+    return result
 
 
 @dataclass

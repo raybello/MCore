@@ -146,9 +146,11 @@ class NativeTwin:
         moving = []
         for i, b in enumerate(self.bodies):
             fine = _mesh(*point_model(pts[K.LINK_NAMES[i + 1]])) if b.fine is not None else None
+            hull = _mesh(b.hull_verts, b.hull_faces) if getattr(b, "hull_verts", None) is not None else None
+            av = b.aabb_verts if getattr(b, "aabb_verts", None) is not None else b.local_verts
             kind = {"link": 0, "tool": 1, "wafer": 2}[b.kind]
             moving.append(_core.Moving(kind, _mesh(b.local_verts, b.local_faces), fine,
-                                       np.ascontiguousarray(b.local_verts, float), b.deviation))
+                                       np.ascontiguousarray(av, float), b.deviation, hull))
         m.moving = moving
         m.statics = [_core.Static(_mesh(s.verts, s.faces), s.seat_faces.astype(np.uint8).tolist(), s.deviation)
                      for s in self.twin.static]
@@ -197,6 +199,24 @@ class NativeTwin:
         c.absent = [s.unit in t.absent for s in t.static]
         c.own = [s.station in owns for s in t.static]
         c.structure = [s.station in srules for s in t.static]
+        cr = st.get("cradle")
+        c.has_cradle = bool(cr)
+        c.cradle = [t._is_cradle(s) for s in t.static] if cr else [False] * len(t.static)
+        if cr:
+            seating = cr.get("seating") or {}
+            c.park = list(K.PARK_DEG)
+            c.park_exit = list(K.PARK_EXIT_DEG)
+            c.exit_flange = np.asarray(K.flange(K.rad(list(K.PARK_EXIT_DEG)))[:3, 3] * 1000.0, float)
+            c.cradle_zone_mm = float(cr["zone_mm"])
+            c.cradle_fit_floor = float(cr["fit_floor"])
+            c.cradle_zone_floor = float(cr["zone_floor"])
+            c.cradle_seating = [
+                [bool(c.cradle[si] and body.name in seating.get(s.key.split(":", 1)[1] if ":" in s.key else "", []))
+                 for si, s in enumerate(t.static)]
+                for body in self.bodies
+            ]
+        else:
+            c.cradle_seating = [[False] * len(t.static) for _ in self.bodies]
         tfs = []
         for s in t.static:
             a = s.articulation
@@ -280,21 +300,15 @@ class NativeTwin:
     def sample_path(self, path_deg, tool, step_mm: float = 4.0) -> list[list[float]]:
         return _core.sample_path(self.model, [list(map(float, q)) for q in path_deg], TOOL_INDEX.get(tool, 2), step_mm)
 
-    def _cradle(self, qs) -> bool:
-        """The park cradle rules (SW-ORC-R37, MCORE-240) depend on the pose; queries near the cradle are answered by
-        the Python reference (Twin.cradle_near), so both checkers agree exactly there."""
-        near = getattr(self.twin, "cradle_near", None)
-        return near is not None and any(near(q) for q in qs)
-
     def check_pose(self, q_deg, tool=None, wafer=False, own_station=None, contact_ok=False) -> CheckResult:
-        if self._cradle([q_deg]):
-            return self.twin.check_pose(q_deg, tool, wafer, own_station, contact_ok)
         handoff = own_station if contact_ok and isinstance(own_station, str) else None
         c = self.context(tool, wafer, own_station, contact_ok, handoff)
-        rows, jm = _core.check_pose(self.model, c, list(map(float, q_deg)))
+        rows, jm, seated = _core.check_pose(self.model, c, list(map(float, q_deg)))
         pairs = [self._pair(x) for x in rows]
         violations, status = self._result(pairs, jm)
         res = CheckResult(status == "ok", status, pairs, violations, jm)
+        if seated:
+            res.messages.append("seated (designed fit)")
         if jm < self.twin.rules["joint_margin_deg"]:
             res.messages.append(f"joint margin {jm:.1f}° < {self.twin.rules['joint_margin_deg']}°")
         return res
@@ -305,16 +319,16 @@ class NativeTwin:
         c = self.context(tool, wafer, own_station, contact_ok, handoff)
         path = ([q_start] if q_start else []) + list(path_deg)
         qs = [list(map(float, q)) for q in path]
-        if self._cradle(self.sample_path(qs, tool, step_mm)):
-            return self.twin._check_path(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
         if self.by_pose and self.prune:
-            rows, jm, worst_jm, n = _core.check_path_by_pose(self.model, c, qs, step_mm, self.threads)
+            rows, jm, worst_jm, n, seated = _core.check_path_by_pose(self.model, c, qs, step_mm, self.threads)
         else:
-            rows, jm, worst_jm, n = _core.check_path(self.model, c, qs, step_mm, self.threads, self.memo)
+            rows, jm, worst_jm, n, seated = _core.check_path(self.model, c, qs, step_mm, self.threads, self.memo)
         pairs = [self._pair(x) for x in rows]
         violations, status = self._result(pairs, jm)
         out = CheckResult(status == "ok", status, sorted(pairs, key=lambda p: p.distance_mm), violations, jm)
         out.messages = [f"{n} samples"]
+        if seated:
+            out.messages.append("seated (designed fit)")
         limit = self.twin.rules["joint_margin_deg"]
         if worst_jm < limit:
             out.messages.append(f"joint margin {worst_jm:.1f}° < {limit}°")
@@ -322,21 +336,13 @@ class NativeTwin:
 
     # ------------------------------------------------------------------ planner
     def pose_ok(self, q_deg, tool=None, wafer=False, own_station=None) -> bool:
-        if self._cradle([q_deg]):
-            return self.twin.pose_ok(q_deg, tool, wafer, own_station)
         return _core.pose_ok(self.model, self.context(tool, wafer, own_station), list(map(float, q_deg)))
 
     def edge_ok(self, a, b, tool=None, wafer=False, own=None) -> bool:
-        samples = self.sample_path([list(map(float, a)), list(map(float, b))], tool)
-        if self._cradle(samples):
-            return all(self.twin.pose_ok(q, tool, wafer, own) for q in samples)
         return _core.edge_ok(self.model, self.context(tool, wafer, own), list(map(float, a)), list(map(float, b)))
 
     def rrt_connect(self, q_start, q_goal, tool, wafer, own=None, iters: int = 1500, step: float = 12.0,
                     seed: int = 7):
-        if self._cradle([q_start, q_goal]):
-            from mcore_orc.twin.planner import _rrt_connect
-            return _rrt_connect(self.twin, q_start, q_goal, tool, wafer, own, iters, step, seed)
         state = random.Random(seed).getstate()[1]
         return _core.rrt_connect(self.model, self.context(tool, wafer, own), list(map(float, q_start)),
                                  list(map(float, q_goal)), list(state[:624]), state[624], iters, step)

@@ -79,11 +79,11 @@ export function GuidedPanel() {
             className="btn"
             data-testid="guided-dryrun"
             disabled={!sel || !slotsOk || planBusy}
-            onClick={() => {
+            onClick={(e) => {
               a.setRunParams(slots, waferD);
-              void a.openRecipe(sel, slots, waferD);
+              void a.openRecipe(sel, slots, waferD, e.shiftKey);
             }}
-            title="POST /plan: every step checked on the twin and the interlocks, nothing moves"
+            title="POST /plan: every step checked on the twin and the interlocks, nothing moves (Shift+click to force recompute)"
           >
             <FlaskConical /> {planBusy ? "Dry run..." : "Dry run"}
           </button>
@@ -132,9 +132,14 @@ export function PlanChip() {
   if (!plan) return null;
   const s = planSummary(plan);
   return (
-    <span className={`txt tone-${plan.status === "ok" ? "ok" : plan.status}`} data-testid="plan-status" data-status={plan.status}>
+    <span
+      className={`txt tone-${plan.status === "ok" ? "ok" : plan.status}`}
+      data-testid="plan-status"
+      data-status={plan.status}
+      data-cache={plan.cache?.hit ? "hit" : "miss"}
+    >
       Dry run {plan.status.toUpperCase()} · {s.ok} ok {s.amber ? `· ${s.amber} amber ` : ""}
-      {s.red ? `· ${s.red} red ` : ""}· {s.minutes} min
+      {s.red ? `· ${s.red} red ` : ""}· {s.minutes} min{plan.cache?.hit ? " · cached" : ""}
     </span>
   );
 }

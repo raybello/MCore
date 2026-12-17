@@ -144,6 +144,13 @@ class Cell:
     transit_store_dirty: bool = False
     events: list = field(default_factory=list)  # (t, kind, data) for the stream and the record
     planner: object = None  # planproc.PlanProcess: dry runs and step planning in their own process (MCORE-248)
+    plan_cache: object = None  # plan_cache.PlanCache: safe dry-run cache (MCORE-256)
+
+    def get_plan_cache(self):
+        if self.plan_cache is None:
+            from .plan_cache import PlanCache, default_cache_dir
+            self.plan_cache = PlanCache(default_cache_dir())
+        return self.plan_cache
 
     # ------------------------------------------------------------------ construction
     @classmethod
@@ -310,7 +317,22 @@ class Cell:
             self._set_scene(locs, lids)
             self._motion_cache[key] = (path, whole)
             return path, whole
-        direct = self.twin.check_path([q_from, q_to], tool=tool, wafer=wafer, own_station=own)
+        if np.allclose(q_from, q_to, atol=0.05):
+            direct = self.twin.check_path([q_from, q_to], tool=tool, wafer=wafer, own_station=own)
+        else:
+            from .twin.validator import sample_path
+            samples = sample_path([q_from, q_to], tool)
+            direct = None
+            if len(samples) >= 8:
+                # Exact early-rejection probe: if the midpoint or quarter-points fail the full check_path
+                # rules, the direct path cannot pass (and its CheckResult is discarded when not ok).
+                for idx in (len(samples) // 2, len(samples) // 4, (3 * len(samples)) // 4):
+                    probe = self.twin.check_path([samples[idx]], tool=tool, wafer=wafer, own_station=own)
+                    if not probe.ok:
+                        direct = probe
+                        break
+            if direct is None:
+                direct = self.twin.check_path([q_from, q_to], tool=tool, wafer=wafer, own_station=own)
         if direct.ok or np.allclose(q_from, q_to, atol=0.05):
             best = ([q_to], direct)
         else:

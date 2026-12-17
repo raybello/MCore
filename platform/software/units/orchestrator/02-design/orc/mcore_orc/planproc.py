@@ -56,18 +56,22 @@ class _Arm:
         return SimpleNamespace(q_deg=list(self.q))
 
 
-def _init(exclusions: tuple[str, ...], nice: int) -> None:
+def _init(exclusions: tuple[str, ...], nice: int, cache_dir: str | None = None) -> None:
     global _CELL
     if nice:
         try:
             os.nice(nice)
         except OSError:  # pragma: no cover - not permitted: run at the parent's priority
             pass
+    from pathlib import Path
+
     from .cell import Cell
+    from .plan_cache import PlanCache, default_cache_dir
     from .twin.validator import Twin
 
+    cdir = Path(cache_dir) if cache_dir else default_cache_dir()
     _CELL = Cell(clock=None, iob=None, mcb_a=None, mcb_b=None, mcb_c=None, tmb=None, arm=_Arm(),
-                 twin=Twin(exclusions=exclusions))
+                 twin=Twin(exclusions=exclusions), plan_cache=PlanCache(cdir))
 
 
 @dataclass
@@ -102,14 +106,20 @@ def _job(kind: str, snap: Snapshot, payload: dict):
         if kind == "plan":
             steps = payload.get("steps") or []
             model = None
+            recipe_meta = None
             if payload.get("recipe") is not None:
                 from .actions import shadow
                 from .recipes_lib import schedule
+                rec = payload["recipe"]
                 model = shadow(cell.model)
                 if not model.wafers:
                     model.load_cassette(payload["slots"])
-                steps = schedule(payload["recipe"], payload["slots"], cell, payload["d_mm"])
-            out["result"] = dry_run(cell, steps, mode=snap.mode, lot_d_mm=payload["d_mm"], model=model)
+                steps = schedule(rec, payload["slots"], cell, payload["d_mm"])
+                recipe_meta = {"name": rec.name, "version": rec.version, "sha256": rec.sha256,
+                               "slots": list(payload["slots"])}
+            out["result"] = dry_run(cell, steps, mode=snap.mode, lot_d_mm=payload["d_mm"], model=model,
+                                    force_recompute=bool(payload.get("force_recompute", False)),
+                                    recipe_meta=recipe_meta)
         elif kind == "prefetch":
             dry_run(cell, [payload["step"]], mode=snap.mode, lot_d_mm=payload["d_mm"])
     except SequenceError as e:  # its constructor takes the error list: send the list, not the exception
@@ -124,9 +134,10 @@ def _job(kind: str, snap: Snapshot, payload: dict):
 class PlanProcess:
     """One planning child per cell. Jobs run one at a time (the twin has one user)."""
 
-    def __init__(self, exclusions: tuple[str, ...], nice: int = NICE):
+    def __init__(self, exclusions: tuple[str, ...], nice: int = NICE, cache_dir: Any = None):
         self.exclusions = tuple(exclusions)
         self.nice = nice
+        self.cache_dir = str(cache_dir) if cache_dir is not None else None
         self.pool: ProcessPoolExecutor | None = None
         self.lock = asyncio.Lock()
         self.info: dict = {}
@@ -135,7 +146,7 @@ class PlanProcess:
     def _pool(self) -> ProcessPoolExecutor:
         if self.pool is None:
             self.pool = ProcessPoolExecutor(1, mp_context=mp.get_context("spawn"), initializer=_init,
-                                            initargs=(self.exclusions, self.nice))
+                                            initargs=(self.exclusions, self.nice, self.cache_dir))
         return self.pool
 
     async def start(self) -> dict:
@@ -168,9 +179,11 @@ class PlanProcess:
             raise SequenceError(out["sequence_errors"])
         return out
 
-    async def plan(self, cell, recipe=None, slots=None, steps=None, d_mm: float = 100.0) -> dict:
+    async def plan(self, cell, recipe=None, slots=None, steps=None, d_mm: float = 100.0,
+                   force_recompute: bool = False) -> dict:
         """`dry_run` of a recipe (scheduled on a shadow model with the cassette loaded) or of a step list."""
-        out = await self._run(cell, "plan", {"recipe": recipe, "slots": slots or [], "steps": steps, "d_mm": d_mm})
+        out = await self._run(cell, "plan", {"recipe": recipe, "slots": slots or [], "steps": steps, "d_mm": d_mm,
+                                             "force_recompute": force_recompute})
         return out["result"]
 
     async def prefetch(self, cell, step: dict) -> None:
