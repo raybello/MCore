@@ -61,7 +61,7 @@ Before/after the v1.2 rows 33–37 changes (rack corner to CUR, slots 4/5, WET w
 | PRS (optical axis at deck **(790, 640)**, §1.4) | 620–1000 | 300–850 | K (kinematic, PRS-MFR-R07) | PRS-MFR unit ≤ 30 (PRS-MFR-R07, owner decision 23); **loaded station ≤ 35** (PRS-MFR + CXY + FST + CHK + OPT + DCK + docked tool; under the FRM-BAS C4b limit of 35.1; PRS-MFR design rev. B: 34.74) | ≤ 720 (PRS-OPT camera top + cable bend, 719 in PRS-MFR rev. B; bridge plate top ≤ 563) |
 | ARM riser | centre (480, 400) | | R (rigid, ARM-INT-R01) | arm ≈ 4.7 (UNVERIFIED: B601-DM product page) + riser ≤ 0.8 (ADR-0017 cap), TBD-ARM-INT | riser TBD-ARM-INT |
 | WET | 0–330 (arm-side wall at **x ≤ 285**, shutter mechanism x 285–304 and ≤ 312 above the deck; WET-EXH-R07) | 550–850 | P | WET-EXH ≤ 7 (ADR-0017 cap; design 6.13) + WET-BNC ≤ 5, TBD-WET-BNC (zone ≤ 12) | ≤ 400 inside the sub-enclosure; the sub-enclosure's **arm-side wall ≤ 400** above the deck (WET-EXH-R07) |
-| CTS | 330–620 (spin coater only; spindle axis and hand-off at (535, 728), CTS-SPN design §3) | 650–850 | P | ≤ **5** (was 8 with the bake hotplate; ADR-0021 H6); CTS-SPN design 2.97 | ≤ 200 |
+| CTS | **440–620 (front strip, §1.7, in effect)**; spin coater only, spindle axis and hand-off at **(528, 140)**, turned −90° (was 330–620 / 650–850 at (535, 728)) | **30–330** | P | ≤ **5** (was 8 with the bake hotplate; ADR-0021 H6); CTS-SPN design 2.97 | ≤ 200 |
 | CUR (the cell's one hotplate: soft bake + cure, ADR-0021) | **0–260 for y 338–550**, plus x 0–155 for y 300–338 (the RCK corner x 155–260, y 338–435 goes to CUR, CUR-HOT design Q1) | 300–550 | P | ≤ 5; CUR-HOT design 3.27 | ≤ **180** (was 150; CUR-HOT design Q2: seat at z 160 for the arm, closed height 173 mm at the actuator top; the lid opens to 321 mm only while the arm serves CUR, CUR-HOT design §3) |
 | RCK | **155–395**, less the corner x < 260, y > 338 (to CUR) | **185–435** | P | ≤ 4, TBD-ARM-RCK | cradles **≤ 120**; ICD-04 plate tops of the parked tools at z 200 |
 | WIO | 0–330 | 0–150 | P | ≤ 5, TBD-WIO-CAS | ≤ 200 (the prealigner at x 215–315 stands ≤ 260 mm high at the east end of the zone) |
@@ -143,7 +143,7 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 * **Enclosure walls:** stations stay ≥ 30 mm inside the enclosure inner faces (matches ARM-INT-R02 link clearance; inner faces x 30 / 970, y 30 / 820, ICD-10 §10.1). Approved deviations (2026-12-14):
   * **CTS-SPN:** bowl 5 mm from the back inner face (a Ø154 bowl cannot keep 30 mm in the 200 mm deep zone with the 40 mm band; CTS-SPN design review Q3, PR #51, [MCORE-151](https://plane.raybello.com/voltpak/browse/MCORE-151/)).
   * **CUR-HOT:** housing ≥ 4 mm from the left inner face (10 mm housing, 5 mm actuator in the design); valid because the housing outer surface stays ≤ 50 °C (30 °C at a 200 °C plate, CUR-HOT-R08; CUR-HOT design review Q2, PR #53, [MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/)).
-  Approved deviations (owner item 25, 2026-12-16, ADR-0023; they take effect with the layout-E placement, §1.7):
+  Approved deviations (owner item 25, 2026-12-16, ADR-0023; **in effect** with the layout-E placement, §1.7, [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)):
   * **CTS-SPN front:** base plate **28.0 mm** from the front door inner face (y 30), behind front door R. The owner
     accepted it on two conditions, proven in the CTS-SPN layout study §11 ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)):
     * **(a) No dispense with a front door open.** The hardware chain is complete. Opening a front door trips SF-02,
@@ -179,10 +179,11 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 * **WET:** the drain/supply lines pass through the WET pass-through at (150, 575) into the under-deck chemical cabinet (WET-EXH design §6).
 * Connector type and pin-out of the station power/data connector: ICD-07 §7.3.
 
-### 1.7 ACCEPTED: CTS-SPN front-strip layout (ADR-0023, owner item 25, 2026-12-16, [MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/))
-> **Status: accepted** by the owner (layout E and both deviations); PM decision on F3: option (a). It **takes effect
-> when the placement PR merges** (placements.yaml, CTS-SPN and ARM-RCK placements, re-taught hand-offs, SW-ORC
-> exclusions removed; spec from the PM). Until then the deck is built and simulated as in §1.3–1.6.
+### 1.7 IN EFFECT: CTS-SPN front-strip layout (ADR-0023, owner item 25, 2026-12-16, [MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/))
+> **Status: in effect** since the placement PR ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/), branch `MCORE-38-layout-e`): placements.yaml, the CTS-SPN and
+> ARM-RCK placements and the ARM-RCK export, the re-taught CTS and RCK slot 3 hand-offs, the SW-ORC allowances removed
+> and the ARM-WEE fork in the twin (F3 option a: 11.2 mm to the raised lid, rule 10). Accepted by the owner (layout E
+> and both deviations) on 2026-12-16. Where §1.3–1.6 still give the old CTS or slot 3 numbers, this section rules.
 
 * **CTS zone** moves from x 330–620, y 650–850 to the **front strip x 440–620, y 30–330**. The spin coater is turned
   −90° about its spindle with the spindle and hand-off at **(528, 140)**. Its L1, L2 and 3 clamp holes land on rev B
@@ -219,11 +220,12 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 | 01-4 | Locating-pin COTS part number and catalogue tolerance | FRM-BAS |
 | 01-5 | CTS hotplate position: **closed** 2026-12-14 by owner decision 38 (ADR-0021): no CTS hotplate; CUR-HOT does soft bake and cure | owner |
 | 01-6 | CUR / RCK corner: **closed** 2026-12-14 (CUR-HOT design review Q1, PR #53): the corner x < 260, y > 338 goes to CUR; rack slots 4 → (355, 225), 5 → (275, 225) (§1.3); ARM-RCK confirms in its design | CUR-HOT, ARM-RCK |
-| 01-7 | CTS-SPN front-strip layout (§1.7, ADR-0023): **accepted** 2026-12-16 (owner item 25); open until the placement PR merges; deviation conditions tracked by MCORE-251 and MCORE-252 (CTS-SPN layout study ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)) | owner, PGM-REQ |
+| 01-7 | CTS-SPN front-strip layout (§1.7, ADR-0023): **closed** 2026-12-16, in effect with the placement PR ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)); deviation conditions still tracked by [MCORE-251](https://plane.raybello.com/voltpak/browse/MCORE-251/) and [MCORE-252](https://plane.raybello.com/voltpak/browse/MCORE-252/); FRM-BAS moves the CTS harness slot in `deck_rev_b.py` before ORD-017 | owner, PGM-REQ, FRM-BAS |
 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-16 | Placement PR ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)): §1.7 **in effect** (CTS-SPN at (528, 140) turned −90°; ARM-RCK plate C +125/+475, slot 3 at (485, 675), pin (462.5, 737.5), clamp bolts (512.5, 762.5), (587.5, 687.5)); §1.3 CTS row; §1.5 deviations in effect; 01-7 closed | agent:claude-cts-layout ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) |
 | 2026-12-16 | ADR-0023 accepted (owner item 25): §1.7 accepted (effective with the placement PR); §1.5 two approved deviations with their conditions (door: dispense interlock chain and solvent capture margin; tray in the arm-base keep-out); gaps MCORE-251, MCORE-252 | agent:claude-pgm-layout ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)) |
 | 2026-12-16 | CTS-SPN layout study ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)): §1.7 **proposed** (not in force) front-strip CTS zone, plate C to the former CTS zone, two named deviations, moved CTS pass-throughs; open item 01-7 | agent:claude-pgm-layout ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): WIO zone row: prealigner height note added. ARM-RCK amendment: slot positions updated to as-designed values, slot 6 dropped. §1.3: WIO prealigner corridor note added. §1.5: fork-cradle named zone exception added ([MCORE-226](https://plane.raybello.com/voltpak/browse/MCORE-226/)). | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

@@ -1,8 +1,11 @@
 # ADR-0023 · CTS-SPN to the front strip; ARM-RCK plate C to the vacated CTS zone
 
 * Status: **accepted** (owner item 25, 2026-12-16: layout E and both deviations; PM decision on F3: option (a)).
-  Takes effect when the placement PR merges (placements.yaml, CTS-SPN and ARM-RCK placements, re-taught hand-offs,
-  SW-ORC exclusions removed); this PR records the decision only.
+  **In effect** with the placement PR ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/), 2026-12-16):
+  placements.yaml, CTS-SPN and ARM-RCK placements and export, re-taught hand-offs, all four SW-ORC allowances removed,
+  the ARM-WEE fork in the twin (F3: 11.2 mm to the raised lid, rule 10; no lid-stroke change). Loading the real fork
+  also needed three PM-approved re-teaches outside CTS (WET heading 169°, WIO-CAS slot 1 raised exit) and a CUR-HOT
+  plate correction (root cut sign error against ICD-03 §3.3); see the placement PR.
 * Date: 2026-12-16
 * Plane: [MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/) (PGM-REQ), parent
   [MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/) (PGM-REQ); [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/) (CTS-SPN),

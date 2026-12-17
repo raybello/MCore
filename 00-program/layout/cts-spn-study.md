@@ -47,8 +47,16 @@ front-door deviation are proven in §11: two gaps were found and filed as
 
 ![Layout E: CTS-SPN place and pick on the strict twin (worst margin and self distance per frame)](img/cts_spn_E_handoff.gif)
 
-*Renders and GIF were made on main before PR #84, so they still show the old park rest P04 next to the riser. The
-CTS path and its governing pairs are the same on main after PR #84 (§4.1).*
+*Refreshed in the placement PR ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/), `placement_renders.py`):
+the E render and GIF are now the cell as placed, after PR #84 (park cradle, no P04) and with the real ARM-WEE fork as
+the twin's fork body. The renders of the rejected candidates A–D below are the study's, made before PR #84 (they still
+show the old park rest P04).*
+
+**Placement PR result** (`placement_check.py`, `out/placement_E.json`): every hand-off and tool change passes on the
+strict twin with no exclusion. CTS place / pick: self 6.5 / 5, fork → raised lid **11.2 / 10 (F3 closed, option a; no
+lid-stroke change)**, fork → motor C01 3.6 / 3, other 22.5 / 20, structure 48.4 / 30, joint margin 27.7°; RCK:3 jm 29.5°.
+Loading the real fork found three non-CTS pairs, fixed by PM-approved re-teaches in the same PR: WET-BNC heading
+169°, WIO-CAS slot 1 raised pick exit, CUR-HOT root cut corrected (ICD-03 §3.3 sign error).
 
 ## 1. Method
 

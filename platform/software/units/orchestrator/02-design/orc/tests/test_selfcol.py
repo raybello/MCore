@@ -1,9 +1,7 @@
 # Arm self-collision (SW-ORC-R37, owner direction 2026-12-15): vendor B601-DM meshes posed by the twin kinematics;
 # red on contact, amber below 5 mm, adjacent pairs excluded, links one apart contact-only; start-up validation.
-import pytest
 
 from mcore_orc import kinematics as K
-from mcore_orc.cell import TaughtPoseError
 from mcore_orc.engine import dry_run
 from mcore_orc.packml import Mode
 from mcore_orc.twin.selfcol import LINKS, SELF_RULE_MM, SelfCheck
@@ -55,19 +53,26 @@ def test_planted_self_collision_refused_in_every_mode_and_reported(twin):
     run(go())
 
 
-def test_startup_without_the_fold_allowance_refuses_stored_transits_not_the_park():
-    """The cradle park is clean (MCORE-240); the stored transits were planned in simulation with the F9 fold
-    allowance (arm-self-fold-arm-int-r06), so without it start-up refuses them, never the park."""
+def test_startup_with_no_allowance_accepts_every_stored_leg():
+    """Layout E (MCORE-38): the simulated cell runs the strict twin; start-up re-checks park and every stored transit
+    leg (SW-ORC-R37) and accepts them all."""
     async def go():
         from mcore_orc.cell import Cell
-        with pytest.raises(TaughtPoseError, match="stored transit") as e:
-            await Cell.simulated(twin_exclusions=("cts-lid-arm-int-neck",))
-        assert "park tool=" not in str(e.value)
+        c = await Cell.simulated()
+        try:
+            assert c.twin.exclusions == [] and c.twin.self_exclusions == []
+            assert c.transit_store and c.validate_taught() == []
+        finally:
+            await c.close()
     run(go())
 
 
-def test_named_exclusions_are_scoped_and_logged(twin):
-    assert any("arm-self-fold-arm-int-r06" in w for w in twin.geo.warnings)    # F9: the CTS hand-off fold only
-    assert any("cts-handoff-link4-base" in w for w in twin.geo.warnings)
-    assert not bad(twin.selfcheck.check(list(K.PARK_DEG), "fork", False))   # the fold family only, in simulation
-    assert frozenset(("base_link", "link3")) not in twin.selfcheck.allowed
+def test_no_self_allowance_and_the_cts_handoff_keeps_5_mm(strict_twin):
+    from mcore_orc import poses as P
+    from mcore_orc.twin.selfcol import PROVISIONAL
+    assert PROVISIONAL == {} and not strict_twin.selfcheck.allowed and not strict_twin.selfcheck.floors
+    worst = min(p.distance_mm for kind in ("place", "pick") for seg in P.wafer_path("CTS-SPN", kind, None).segments
+                for q in seg.q[:: max(1, len(seg.q) // 6)] for p in strict_twin.selfcheck.check(q, "fork", seg.wafer)
+                if p.rule_mm == SELF_RULE_MM)
+    assert worst >= SELF_RULE_MM
+    assert not bad(strict_twin.selfcheck.check(list(K.PARK_DEG), "fork", False))

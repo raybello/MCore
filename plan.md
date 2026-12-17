@@ -200,10 +200,10 @@ whole cell from it (`docs/img/mcore-cell.png`).
 
 ```
 Y=850 ┌──────────────────────────┬──────────────────┬────────────────────────────┐
-      │ WET  spin-etch processor │ CTS  spin coater │                            │
-      │  x 0–330, y 550–850      │                  │  PRS  PRECISION STATION    │
-      │  (own extraction, -ΔP;   │  x 330–620       │  x 620–1000, y 300–850     │
-      │  arm-side wall x ≤ 285,  │  y 650–850       │  optical axis (790, 640)   │
+      │ WET  spin-etch processor │ RCK plate C:     │                            │
+      │  x 0–330, y 550–850      │ slot 3 + access. │  PRS  PRECISION STATION    │
+      │  (own extraction, -ΔP;   │  x 441–615       │  x 620–1000, y 300–850     │
+      │  arm-side wall x ≤ 285,  │  y 665–789       │  optical axis (790, 640)   │
 Y=550 ├──≤ 400 high)┬────────────┴──────────────────┤  granite 300×300 + bridge  │
       │ CUR hotplate│                               │  coarse XY + fine stage    │
       │ soft bake + │          ( ARM )              │  microscope + tool dock    │
@@ -212,9 +212,9 @@ Y=338 │ y 338–550   │  └RCK tool rack work radius    │                
 Y=300 ├ (x 0–155)   │ x 155–395    │ ≤ 480 mm       ├────────────────────────────┤
       │             │ y 185–435    │                │ FDR  feeders + die trays   │
 Y=185 │             └──────────────┘                │      + up-camera           │
-Y=150 ├───────────────────┐                         │  x 620–1000, y 0–300       │
-      │ WIO cassette +    │                         │                            │
-      │ prealigner (front)│                         │                            │
+Y=150 ├───────────────────┐   CTS spin coater       │  x 620–1000, y 0–300       │
+      │ WIO cassette +    │   x 440–620, y 30–330   │                            │
+      │ prealigner (front)│   hand-off (528, 140)   │                            │
 Y=0   └───────────────────┴─────────────────────────┴────────────────────────────┘
        X=0                                                                 X=1000
        Front doors (operator loads cassette, feeders, chemicals at the front / wet side panel)
@@ -223,6 +223,10 @@ PRS optical axis, RCK zone and WET arm-side wall: v1.2 change log rows 17–19 (
 `00-program/requirements/img/cell_layout_arm_decisions_diff.png`). There is one hotplate, CUR-HOT, for soft bake and cure (row 31, ADR-0021); the CTS zone holds the spin coater only.
 Rows 34–35: the RCK corner x < 260, y > 338 belongs to CUR (rack slots 4/5 moved) and the WET arm-side wall is at
 x ≤ 285 with the hand-off at (195, 690) (`00-program/requirements/img/cell_catchup2_plan_diff.png`).
+**Layout E (ADR-0023, owner item 25, 2026-12-16; in effect with the placement PR,
+[MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)):** the spin coater sits in the front strip
+x 440–620, y 30–330 (turned −90°, hand-off (528, 140), heading −22°); ARM-RCK base plate C (rack slot 3 at (485, 675)
+and the accessory block) moved into the former CTS zone; x 330–440, y 650–850 is free (ICD-01 §1.7, `docs/img/mcore-cell.png`).
 WIO spans x 0–330 (assumed by FRM-BAS, PR #9). The two deck plates meet at a seam at **x = 500**
 (FRM-BAS-R02); stations that straddle it bolt to both plates.
 All station footprints bolt to the deck on the **M6 / 25 mm grid** (ICD-01). Under the deck: power,

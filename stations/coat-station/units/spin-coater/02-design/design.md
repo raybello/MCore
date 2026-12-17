@@ -92,6 +92,42 @@ Placement: Fc origin at bench **(535, 728, 186.18)** (`00-program/layout/placeme
 
 ![Clearance vs time for every pair group over the hand-off cycle, with the rule lines](img/handoff_clearance.png)
 
+## 3a. Layout E: the coater in the front strip (ADR-0023, in effect; placement PR [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/))
+
+The owner accepted layout E on 2026-12-16 (ADR-0023, study `00-program/layout/cts-spn-study.md`,
+[MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)). §3 above is the design as reviewed at (535, 728);
+the placement now is:
+
+* **Spindle and hand-off (528, 140), Z_s 125, the coater turned −90° on the deck grid, paddle heading −22°.** In the
+  coater's own frame the approach, the 140 mm entry under the raised lid, the release and the 60 mm retreat turned 4°
+  away from the drive motor are those of §3. Base plate x 451–605, y 58–318; L1 (512.5, 287.5), L2 (512.5, 87.5) and
+  the 3 × M6 clamps (462.5, 212.5), (462.5, 62.5), (587.5, 62.5) are rev B grid holes. **No part changes.**
+* **Strict SW-ORC twin, real ARM-WEE fork, no allowance** (`00-program/layout/calcs/cts_spn_study/placement_check.py`):
+
+  | Pair class | Clearance / rule (mm) | Pair |
+  |---|---|---|
+  | arm self | **6.5 / 5** | link5 / fork |
+  | own station, raised lid (F3) | **11.2 / 10** | fork → M07 lid |
+  | own station | **3.6 / 3** | fork → C01 motor |
+  | other stations | **22.5 / 20** | fork → PRS-T2P envelope |
+  | structure | **48.4 / 30** | tines → door R hinge frame |
+  | walls / joint margin | 50.4 / 30; 27.7° / 10° | |
+
+  The F3 lid pair passes with the real fork, so the lid stroke stays 55 mm (the 58–60 mm fallback is not used).
+* **Deviations (owner-accepted, ICD-01 §1.5):** base plate 28.0 mm to the front door inner face (30); chemistry tray
+  82 mm to the arm axis (100). Conditions: SF-02 → WET PERMIT → V9/V10 chain; capture margin ≥ 6.1× (study §11);
+  gaps [MCORE-251](https://plane.raybello.com/voltpak/browse/MCORE-251/) (SW-ORC) and
+  [MCORE-252](https://plane.raybello.com/voltpak/browse/MCORE-252/) (WET-EXH).
+* **Exhaust and harness:** deck Ø40 at (578, 160), hole-sawn at install; harness slot (400, 150) (FRM-BAS, before
+  ORD-017); hose CTS-C13 0.6 → 1.3 m (`04-build/bom-changes.csv`).
+* **Cost:** BOM $863 → **$868 (+$5, hose)**; CTS-SPN has no separate allocation line (designed unit in the "coat + wet +
+  cure" line, `cost-allocations.md`); projected cell $20,832 → $20,837.
+* **Carvera-milled parts:** unchanged (same parts, same stock, setups and machine time; `00-program/bom/carvera-rev1.md`).
+
+![Deck before / after (top, iso)](../04-build/img/layout_E_deck.png)
+![CTS place and pick poses, RCK slot 3](../04-build/img/layout_E_handoff_poses.png)
+![CTS place and pick on the strict twin](../04-build/img/cts_spn_E_handoff.gif)
+
 ## 4. Chosen design
 
 | Part | Description | Route |

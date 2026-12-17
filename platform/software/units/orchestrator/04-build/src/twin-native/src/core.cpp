@@ -983,7 +983,8 @@ static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
       if (gap > rule + 1.0) continue;
       const Static &sb = M.statics[i];
       coal::Transform3s stf = tf_of(c.tf[i]);
-      if (!closer_than(body.geom.get(), tf, sb.geom.get(), stf, rule + sb.dev, c.prune)) continue;
+      // the moving body's own tessellation bound counts too (the ARM-WEE fork mesh, finding F3; 0 for the rest)
+      if (!closer_than(body.geom.get(), tf, sb.geom.get(), stf, rule + sb.dev + body.dev, c.prune)) continue;
       if (body.fine && !closer_than(body.fine.get(), tf, sb.geom.get(), stf, rule + sb.dev, c.prune)) continue;
       return false;
     }

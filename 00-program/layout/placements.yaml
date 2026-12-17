@@ -89,7 +89,8 @@ units:
     envelope: {min: [762, 510, 529.18], max: [818, 641.2, 574.64]}
   # Tools parked in the ARM-RCK rack (ARM-RCK-R01, 5 tools: the spare was removed by the owner on 2026-12-14). Slots from
   # the ARM-RCK design (MCORE-35, calcs/rck_layout.py, design Q1/Q2; supersedes the ICD-01 1.3 list): docking tools with
-  # their plate tops at deck z 120, the fork at z 200: 1 (170, 280) scribe, 2 (290, 310) probe, 3 (360, 200) dispense,
+  # their plate tops at deck z 120, the fork at z 200: 1 (170, 280) scribe, 2 (290, 310) probe, 3 (485, 675) dispense
+  # (layout E, ADR-0023: plate C moved +125, +475 from (360, 200) into the former CTS zone, MCORE-38),
   # 4 (310, 440) nozzle, 5 (720, 410) fork (PM round 3, MCORE-226). Envelope here = the plan box of the ICD-02 80 x 80 body at C (60 mm toward
   # Fm +Y) + the plate, from the plate top down 50 mm (rck_params docking-tool envelope); the scribe is shown docked.
   PRS-T2P:
@@ -98,8 +99,8 @@ units:
     envelope: {min: [262, 270, 256.18], max: [416, 350, 306.18]}
   PRS-T3D:
     group: RCK
-    status: "no CAD; parked in rack slot 3 (360, 200), plate top z 120, yaw -120 (ARM-RCK design)"
-    envelope: {min: [322, 115, 256.18], max: [474, 238, 306.18]}
+    status: "no CAD; parked in rack slot 3 (485, 675), plate top z 120, yaw -120 (ARM-RCK design; layout E, ADR-0023: was (360, 200))"
+    envelope: {min: [447, 590, 256.18], max: [599, 713, 306.18]}
   PRS-T4N:
     group: RCK
     status: "no CAD; parked in rack slot 4 (310, 440), plate top z 120, yaw -45 (ARM-RCK design)"
@@ -137,12 +138,13 @@ units:
     # Export in the ARM-INT deck frame (bench x, y; z above the deck top), so the local origin sits on the deck datum.
     # 4 docking-tool cradles with plate tops at deck z 120 (ARM-RCK design Q1, Q2; calcs/rck_layout.py), accessory block,
     # 5 base plates; fork cradle (slot 5, RCK-M02, base plate E) at (720, 410), yaw -120, plate top z 200 (PM round 3,
-    # SW-ORC finding F1, MCORE-226). The fork itself is ARM-WEE's entry (slot 5 pose).
+    # SW-ORC finding F1, MCORE-226). The fork itself is ARM-WEE's entry (slot 5 pose). Layout E (ADR-0023, ICD-01 1.7,
+    # MCORE-38): base plate C (slot 3 + accessory block) re-fixed on the deck grid +125 x, +475 y: x 441-615, y 665-789.
     position: [0, 0, 186.18]
     rotation: [0, 0, 0]
     group: RCK
-    status: "CAD (ARM-RCK design, MCORE-35; PM round 3 MCORE-226): 4 docking cradles (plates at z 120) + fork cradle at (720, 410) z 200 + accessory block + 5 base plates"
-    envelope: {min: [116, 146, 186.18], max: [773, 489, 380.18]}
+    status: "CAD (ARM-RCK design, MCORE-35; PM round 3 MCORE-226; layout E MCORE-38): 4 docking cradles (plates at z 120) + fork cradle at (720, 410) z 200 + accessory block + 5 base plates; plate C (slot 3 + accessory block) at x 441-615, y 665-789 (ADR-0023)"
+    envelope: {min: [116, 241, 186.18], max: [773, 790, 380.18]}
 
   # ---------------- Wafer I/O ----------------
   WIO-CAS:
@@ -165,10 +167,14 @@ units:
 
   # ---------------- Coat ----------------
   CTS-SPN:
-    position: [535, 728, 186.18]       # local origin = spindle axis at the deck top (CTS-SPN design 3; PM review Q1: >= 20 mm arm path)
+    # Layout E (ADR-0023, owner item 25, 2026-12-16; ICD-01 1.7; study 00-program/layout/cts-spn-study.md, MCORE-247):
+    # front strip between WIO and FDR, turned -90 deg about the spindle, so the paddle approaches exactly as before in
+    # the coater's own frame (heading 68 -> -22). Was (535, 728), rotation 0. Base plate on rev B grid holes (study 4.2).
+    position: [528, 140, 186.18]       # local origin = spindle axis at the deck top (CTS-SPN design 3)
+    rotation: [0, 0, -90]
     group: CTS
-    status: "CAD (CTS-SPN design, MCORE-38): spin coater, lid closed; lid raises 55 mm to z 200 above the deck"
-    envelope: {min: [357, 651, 186.18], max: [617, 805, 386.18]}
+    status: "CAD (CTS-SPN design, MCORE-38): spin coater, lid closed; lid raises 55 mm to z 200 above the deck; layout E (ADR-0023, MCORE-38): spindle (528, 140), turned -90"
+    envelope: {min: [451, 58, 186.18], max: [605, 318, 386.18]}
   # CTS-HOT dropped 2026-12-14 (owner decision 38, ADR-0021): CUR-HOT does the soft bake and the cure.
 
   # ---------------- Wet ----------------
@@ -249,7 +255,7 @@ units:
 handoffs:
   WIO-CAS:  {xy: [130, 120], z_s: [180, 190, 200, 210, 220], heading: -110, A: "slot: horizontal entry at Z_s + 2", retreat: "90 mm at Z_s - 3, then lift 50", source: "WIO-CAS design 3 (MCORE-36); ARM-WEE Q5 (MCORE-188); was 110 mm at z 160 (MCORE-160)"}
   WIO-PAL:  {xy: [255, 120], z_s: 160, heading: -70, A: 30, retreat: "70 mm at Z_s - 3, then lift 30", source: "WIO-PAL design 3 (MCORE-37); ARM-WEE Q5 proposed (240, 120) heading -75; was 90 mm (MCORE-160)"}
-  CTS-SPN:  {xy: [535, 728], z_s: 125, heading: 68, A: 20, retreat: "60 mm turned 4 deg toward +X, then lift", source: "CTS-SPN design 3, review Q1/Q7 (PR #51, MCORE-151)"}
-  WET-BNC:  {xy: [195, 690], z_s: 150, heading: 166, A: 25, retreat: "143 mm straight entry through the WET-EXH shutter opening at Z_s + 25; release; 60 mm at Z_s - 3 along -heading, then lift 25", source: "WET-BNC design 3 (MCORE-40): whole path incl. the entry checked (score 0.08); 65 mm lid stroke; was A 40 (ICD-03 proposal)"}
+  CTS-SPN:  {xy: [528, 140], z_s: 125, heading: -22, A: 20, retreat: "60 mm turned 4 deg counter-clockwise in the coater frame (away from its drive motor), then lift", source: "ICD-03 3.4 after ADR-0023 (layout E, MCORE-38; was (535, 728) heading 68); CTS-SPN design 3, review Q1/Q7 (PR #51, MCORE-151)"}
+  WET-BNC:  {xy: [195, 690], z_s: 150, heading: 169, A: 25, retreat: "143 mm straight entry through the WET-EXH shutter opening at Z_s + 25; release; 60 mm at Z_s - 3 along -heading, then lift 25", source: "WET-BNC design 3 (MCORE-40): whole path incl. the entry checked (score 0.08); 65 mm lid stroke; was A 40 (ICD-03 proposal); heading 166 -> 169 (MCORE-38: the real ARM-WEE neck kept 2.3 mm from the WET-EXH shutter at 166, rule 3; 3.6 at 169)"}
   CUR-HOT:  {xy: [140, 458], z_s: 160, heading: 135, A: 30, retreat: "straight 90 mm, then lift", source: "CUR-HOT design 3 (PR #53, MCORE-159)"}
   PRS-CHK:  {xy: [790, 640], z_s: TBD, heading: 90, A: 15, retreat: "-Y between the bridge columns", source: "ICD-03 3.4, ICD-01 1.3 (paddle enters along deck +Y)"}

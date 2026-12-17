@@ -36,6 +36,8 @@ def _patch_cts_turn() -> None:
     """The CTS-SPN retreat is turned 4 deg away from the coater's drive motor (CTS-SPN design 3). poses.py writes it
     as 'toward deck +X', which is +4 deg (counter-clockwise) for the coater as placed today; on a turned coater the
     turn must turn with it, so the study uses +4 deg CCW in every layout (identical result for today's layout)."""
+    if hasattr(P, "CTS_TURN_DEG"):
+        return  # poses.py states the turn in the coater frame since the placement PR (MCORE-38)
     import inspect
     src = inspect.getsource(P)
     old = "a += math.radians(4) * (1 if math.cos(a + math.radians(4)) > math.cos(a) else -1)"

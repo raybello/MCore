@@ -34,7 +34,7 @@ jobs:
     needs: discover
     if: needs.discover.outputs.packages != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60   # SW-ORC runs e2e-smoke + TV-1 on the real ARM-WEE fork mesh under pytest --cov (~35-40 min)
     strategy:
       fail-fast: false
       matrix:
@@ -57,7 +57,7 @@ jobs:
             --cov-fail-under=80
 
   # SW-ORC native twin checker (MCORE-54, PR #82) and the control loop under a dry run (MCORE-248): build the C++ /
-  # Coal module on Linux and macOS, run its parity, safety and shadow-mode tests, a shadow-mode e2e-smoke run (every
+  # Coal module on Linux and macOS, run its parity, safety and shadow-mode tests, shadow-mode e2e-smoke and TV-1 runs (every
   # twin check done by both checkers, any disagreement refuses the motion), and on Linux the load test: a TV-1 dry run
   # through the API on 4 cores (the N100 class, taskset) with the station poll and FW-IO ping deadlines asserted.
   twin-native:
@@ -91,9 +91,12 @@ jobs:
         run: |
           python -m pytest --cov --cov-report=term-missing --cov-report=markdown-append:"$GITHUB_STEP_SUMMARY" \
             --cov-fail-under=80
-      - name: Shadow mode over the e2e-smoke run
+      - name: Shadow mode over the e2e-smoke and TV-1 runs (strict twin, no allowance; MCORE-38)
         working-directory: ${{ env.NATIVE }}
-        run: python bench/shadow_runs.py e2e-smoke
+        run: |
+          python bench/shadow_runs.py e2e-smoke tv1 --json "${{ runner.temp }}/shadow.json"
+          { echo '### Shadow mode: e2e-smoke and TV-1'; echo '```json'; cat "${{ runner.temp }}/shadow.json"; echo '```'; } \
+            >> "$GITHUB_STEP_SUMMARY"
       - name: Load test, TV-1 dry run on 4 cores (station poll and FW-IO ping deadlines)
         if: runner.os == 'Linux'
         working-directory: ${{ env.ORC }}

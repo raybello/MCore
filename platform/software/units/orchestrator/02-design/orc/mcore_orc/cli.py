@@ -16,9 +16,8 @@ import math
 import sys
 from pathlib import Path
 
-SIM_EXCLUSIONS = ("cts-lid-arm-int-neck", "arm-self-fold-arm-int-r06", "cts-handoff-link4-base",
-                  "cts-handoff-riser-arm-int")  # F3, F9, F11; named, logged; real cell: none. F10 closed by the
-# ARM-INT park cradle (MCORE-240): park-rest-p04-arm-int-r06, park-departure-arm-int and wet-handoff-link3-p04 removed
+SIM_EXCLUSIONS: tuple[str, ...] = ()  # none: the simulated cell runs the strict (real-cell) twin. F10 closed by the
+# ARM-INT park cradle (MCORE-240); F9, F11 by layout E (ADR-0023, MCORE-38); F3 by the ARM-WEE fork in the twin
 
 
 async def _sim_cell(speed: float = math.inf, exclusions=SIM_EXCLUSIONS):

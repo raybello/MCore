@@ -1,0 +1,182 @@
+{
+ "place CUR-HOT -> CUR-HOT M02 hotplate": {
+  "tool-fork": [
+   46.46,
+   "final [140.0, 458.0, 157.0]"
+  ],
+  "fork-neck": [
+   0.51,
+   "corridor [203.6, 394.4, 157.0]"
+  ],
+  "fork-tines": [
+   0.61,
+   "corridor [203.6, 394.4, 157.0]"
+  ],
+  "wafer": [
+   -0.77,
+   "final [140.0, 458.0, 160.0]"
+  ]
+ },
+ "pick CUR-HOT -> CUR-HOT M02 hotplate": {
+  "tool-fork": [
+   46.46,
+   "corridor [140.0, 458.0, 157.0]"
+  ],
+  "fork-neck": [
+   0.5,
+   "corridor [140.0, 458.0, 157.0]"
+  ],
+  "fork-tines": [
+   0.6,
+   "corridor [140.0, 458.0, 157.0]"
+  ],
+  "wafer": [
+   -0.78,
+   "final [140.0, 458.0, 162.0]"
+  ]
+ },
+ "place CUR-HOT -> CUR-HOT C01 cartridge heater*": {
+  "tool-fork": [
+   98.77,
+   "corridor [203.6, 394.4, 157.0]"
+  ],
+  "fork-neck": [
+   2.03,
+   "corridor [203.6, 394.4, 157.0]"
+  ],
+  "fork-tines": [
+   13.17,
+   "corridor [203.6, 394.4, 157.0]"
+  ],
+  "wafer": [
+   4.8,
+   "final [140.0, 458.0, 160.0]"
+  ]
+ },
+ "pick CUR-HOT -> CUR-HOT C01 cartridge heater*": {
+  "tool-fork": [
+   98.76,
+   "corridor [140.0, 458.0, 157.0]"
+  ],
+  "fork-neck": [
+   2.03,
+   "final [140.0, 458.0, 160.0]"
+  ],
+  "fork-tines": [
+   13.16,
+   "corridor [140.0, 458.0, 157.0]"
+  ],
+  "wafer": [
+   4.8,
+   "final [140.0, 458.0, 162.0]"
+  ]
+ },
+ "place CUR-HOT -> CUR-HOT M06 PEEK edge guide*": {
+  "tool-fork": [
+   98.76,
+   "final [140.0, 458.0, 157.0]"
+  ],
+  "fork-neck": [
+   2.68,
+   "corridor [140.0, 458.0, 162.0]"
+  ],
+  "fork-tines": [
+   2.81,
+   "corridor [140.0, 458.0, 162.0]"
+  ],
+  "wafer": [
+   -0.6,
+   "final [140.0, 458.0, 160.0]"
+  ]
+ },
+ "pick CUR-HOT -> CUR-HOT M06 PEEK edge guide*": {
+  "tool-fork": [
+   98.76,
+   "corridor [140.0, 458.0, 157.0]"
+  ],
+  "fork-neck": [
+   2.68,
+   "final [140.0, 458.0, 162.0]"
+  ],
+  "fork-tines": [
+   2.81,
+   "corridor [140.0, 458.0, 190.0]"
+  ],
+  "wafer": [
+   -0.6,
+   "final [140.0, 458.0, 162.0]"
+  ]
+ },
+ "place WET-BNC -> WET-EXH.shutter *shutter*": {
+  "tool-fork": [
+   21.06,
+   "corridor [195.0, 690.0, 152.0]"
+  ],
+  "fork-neck": [
+   3.57,
+   "corridor [195.0, 690.0, 152.0]"
+  ],
+  "fork-tines": [
+   34.3,
+   "opening [195.0, 690.0, 175.0]"
+  ],
+  "wafer": [
+   33.7,
+   "opening [195.0, 690.0, 175.0]"
+  ]
+ },
+ "pick WET-BNC -> WET-EXH.shutter *shutter*": {
+  "tool-fork": [
+   21.06,
+   "corridor [195.0, 690.0, 175.0]"
+  ],
+  "fork-neck": [
+   3.57,
+   "final [195.0, 690.0, 152.0]"
+  ],
+  "fork-tines": [
+   34.3,
+   "opening [253.9, 678.6, 175.0]"
+  ],
+  "wafer": [
+   33.71,
+   "opening [335.4, 662.7, 175.0]"
+  ]
+ },
+ "place WIO-CAS 1 -> CUR-HOT.lid *": {
+  "tool-fork": [
+   30.43,
+   "corridor [161.8, 207.4, 177.0]"
+  ],
+  "fork-neck": [
+   20.17,
+   "corridor [161.8, 207.4, 177.0]"
+  ],
+  "fork-tines": [
+   110.68,
+   "corridor [161.8, 207.4, 227.0]"
+  ],
+  "wafer": [
+   120.86,
+   "approach"
+  ]
+ },
+ "pick WIO-CAS 1 -> CUR-HOT.lid *": {
+  "tool-fork": [
+   31.82,
+   "final [130.0, 120.0, 177.0]"
+  ],
+  "fork-neck": [
+   20.59,
+   "corridor [172.8, 237.5, 192.0]"
+  ],
+  "fork-tines": [
+   83.34,
+   "corridor [172.8, 237.5, 192.0]"
+  ],
+  "wafer": [
+   93.26,
+   "corridor [172.8, 237.5, 192.0]"
+  ]
+ }
+}

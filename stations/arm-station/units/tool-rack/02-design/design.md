@@ -228,6 +228,30 @@ this PR. `rck_cad.py` keeps base plates out of the PRS zone from y 465 (the fram
 A self-collision finding on that park (SW-UI, vendor meshes) will change it in a separate ARM-INT PR; the transits
 through park and the slot 5 pick are re-checked there.
 
+## 5b. Layout E: base plate C to the former CTS zone (ADR-0023, in effect; placement PR [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/))
+
+The owner accepted layout E on 2026-12-16 (ADR-0023). Base plate C (slot 3 + the accessory block) is re-fixed on the
+deck grid **+125 x, +475 y**: `rck_params.PLATE_C_MOVE`; `rck_cad.base_plates()` builds the plate where it was designed
+and checked (`PRE_E`) and translates it by the grid multiple, so it is the same part with its holes on grid holes.
+
+| Item | Before | After |
+|---|---|---|
+| Slot 3 (dispense, class D) | (360, 200), yaw −120, plate top z 120 | **(485, 675)**, yaw −120, z 120 |
+| Plate C (175 × 124) | x 316–490, y 190–314 | **x 441–615, y 665–789** (31 mm to the back inner face) |
+| 3-2-1 fixing | pin (337.5, 262.5), bolts (387.5, 287.5), (462.5, 212.5) | **pin (462.5, 737.5), bolts (512.5, 762.5), (587.5, 687.5)** |
+| Accessory block | x 414–486, y 249–271 | **x 539–611, y 724–746** |
+| Slot 3 couple / release, strict twin | joint margin 11.4° | **jm 29.5°, own 26.2 / 10, other 95.0 / 20, structure 28.0 / 10, self 1.4 / 0 (one-apart pair)** |
+
+* Every other slot and the fork cradle (slot 5) are unchanged and pass (placement_check.py).
+* **Carvera route:** RCK-M04 (accessory block) and the yokes are the same parts with the same stock and toolpaths;
+  only their deck position changes. Plate C stays SendCutSend (RCK-S01). No change to `carvera_rev1.py`.
+* **Cost: BOM $408 vs allocation $90 (cost-allocations.md), unchanged** (+$0: same parts and quantities); the overrun
+  stays as accepted by the owner (Q7).
+* Slot 3 is re-taught on the cell (the pin sets X/Y; SW-ORC seed `poses.SEEDS["RCK:3"]`).
+
+![Deck before / after](../04-build/img/layout_E_deck.png)
+![RCK slot 3 dock and undock on the strict twin](../04-build/img/layout_E_rck3_dock.gif)
+
 ## 6. Arm reach and clearance (R11, R18; `calcs/rck_arm_check.py`)
 
 **Model.** The ARM-INT model unchanged (URDF, collision points, 200 mm riser, study rules), the FRM-ENC scene with

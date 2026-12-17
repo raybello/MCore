@@ -59,9 +59,11 @@ def test_finding_f1_closed_cts_and_wet_clear_the_rack(strict_twin):
 # MCORE-249 (https://plane.raybello.com/voltpak/browse/MCORE-249/): a CTS hand-off waypoint perturbed by 3 deg (found
 # by the native-checker near-contact study, PR #82). At sample 10 the fork tines touch a seat face AND penetrate the
 # CTS J01 spindle shaft by 0.91 mm; checking one contact triangle excused it as a designed seat fit.
-TINES_INTO_SPINDLE = [[26.688, -136.46, -12.228, -52.993, 58.125, 68.198],
-                      [26.467, -142.257, -7.526, -55.123, 60.364, 70.687],
-                      [27.27, -135.057, -10.966, -53.445, 54.591, 73.181]]
+# Layout E (MCORE-38): the same paddle poses carried into the coater's new pose ((535, 728) -> (528, 140), turned
+# -90 deg about the spindle; TCP and flange orientation mapped, IK from the CTS seed); sample 10 is again -0.91 mm.
+TINES_INTO_SPINDLE = [[132.685, -130.013, -29.669, -18.398, -59.67, -80.69],
+                      [130.533, -131.687, -35.714, -20.356, -59.861, -80.883],
+                      [132.076, -128.63, -31.836, -9.165, -56.83, -80.673]]
 
 
 @pytest.mark.parametrize("which", ["twin", "strict_twin"])

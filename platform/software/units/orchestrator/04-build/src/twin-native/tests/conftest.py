@@ -15,7 +15,7 @@ from mcore_twin_native import NativeTwin
 TOOL_LOCATIONS = {"fork": "FLANGE", "scribe": "RCK:1", "probe": "RCK:2", "dispense": "RCK:3", "nozzle": "RCK:4"}
 
 
-@pytest.fixture(scope="session", params=["strict", "sim"])
+@pytest.fixture(scope="session", params=["strict", "sim"] if SIM_EXCLUSIONS else ["strict"])
 def pair(request):
     twin = Twin(exclusions=SIM_EXCLUSIONS if request.param == "sim" else ())
     twin.sync_tools(TOOL_LOCATIONS)

@@ -27,3 +27,10 @@ exclusion.
 | `renders.py` | before/after deck renders per candidate; GIF of the layout-E hand-off (`tools/render.py`) | `../../img/cts_spn_*.png`, `cts_spn_E_handoff.gif` |
 | `footprint.py`, `list_parts.py` | plan-view footprints; part bounding boxes | – |
 | `report_tables.py` | markdown tables from the JSON outputs | `out/tables.md` |
+| `placement_check.py` | **placement PR (MCORE-38)**: every hand-off and tool change on the strict twin as placed (layout E in placements.yaml, ARM-RCK export re-made, ARM-WEE fork as the fork body, no exclusion, taught seeds only); per-pair detail for CTS and RCK:3; the F3 lid pair | `out/placement_E.json` |
+| `seat_parts_check.py` | placement PR: the fork bodies against the seat parts the twin excuses (CUR-HOT M02 / C01 / guides) and the re-taught WET shutter and WIO-CAS / CUR-lid pairs, 1 mm steps, no excuse | `out/seat_parts_E.json` |
+| `retaught_sweep.py` | placement PR: WIO-CAS exit and WET-BNC heading sweeps behind the PM-approved re-teaches | stdout (numbers in the unit review.md) |
+| `placement_renders.py` | placement PR visuals: deck before/after, hand-off poses, CTS and RCK:3 GIFs, refreshed `cts_spn_E.png` and `cts_spn_E_handoff.gif`, re-taught hand-offs | `../../img/layout_E_*`, unit `04-build/img/` |
+
+Since the placement PR, `lib.H0` (placements.yaml `handoffs`) is layout E, so `layouts.json` (moves relative to the
+layout on main before it) and `candidates.py` reproduce the study only on the study's commit (f48d5a1).

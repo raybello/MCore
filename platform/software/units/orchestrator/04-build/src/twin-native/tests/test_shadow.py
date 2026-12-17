@@ -1,5 +1,5 @@
 """The engine flag (MCORE_ORC_TWIN_CHECKER): python by default; shadow runs both and refuses any disagreement; native
-answers alone. The simulation-only allowances and the strict (real cell) refusals are the same on every path."""
+answers alone. Hand-offs pass and strict (real cell) refusals stay identical across both checkers."""
 import mcore_orc.kinematics as K
 import pytest
 from mcore_orc import poses as P
@@ -19,7 +19,7 @@ def test_default_is_python(monkeypatch):
         Twin()
 
 
-@pytest.fixture(scope="module", params=["strict", "sim"])
+@pytest.fixture(scope="module", params=["strict", "sim"] if SIM_EXCLUSIONS else ["strict"])
 def shadow(request):
     t = Twin(exclusions=SIM_EXCLUSIONS if request.param == "sim" else (), checker="shadow")
     t.sync_tools({"fork": "FLANGE", "scribe": "RCK:1", "probe": "RCK:2", "dispense": "RCK:3", "nozzle": "RCK:4"})
@@ -27,21 +27,21 @@ def shadow(request):
 
 
 def test_shadow_agrees_on_handoffs_and_keeps_refusals(shadow):
-    kind, t = shadow
+    _, t = shadow
     t.set_articulation("CTS-SPN.lid", 1.0)
     try:
         approach = P.wafer_path("CTS-SPN", "place", None).segments[0].q
         r = t.check_path(approach, "fork", True, "CTS-SPN", "seat")
-        if kind == "strict":  # the real cell refuses the CTS hand-off past the riser (simulation-only allowance)
-            assert r.status == "red" and {"ARM-INT-C01 riser tube"} <= {v.b_part for v in r.violations}
-        else:
-            assert r.ok
+        assert r.ok  # layout E (ADR-0023, MCORE-38): CTS hand-off passes on the strict twin with no allowance
         park = list(K.PARK_DEG)
         r = t.check_path([park, list(K.PARK_EXIT_DEG)], "fork")
         assert r.ok  # the park cradle's fixed leg: designed fit of the default twin (SW-ORC-R37, MCORE-240)
+        riser_hit = [list(K.HUB_DEG), [0.0, -120.0, -30.0, 30.0, 0.0, 0.0]]  # wafer through the riser tube C01
+        r = t.check_path(riser_hit, "fork", True)
+        assert r.status == "red" and {"ARM-INT-C01 riser tube"} <= {v.b_part for v in r.violations}
     finally:
         t.set_articulation("CTS-SPN.lid", 0.0)
-    assert t.shadow_log["check_path"] >= 2 and t.shadow_log["disagreements"] == []
+    assert t.shadow_log["check_path"] >= 3 and t.shadow_log["disagreements"] == []
 
 
 def test_native_mode_keeps_the_strict_refusals():

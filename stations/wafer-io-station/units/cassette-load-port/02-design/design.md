@@ -68,6 +68,18 @@ The front door opening is 2 × 456 × 747 mm (FRM-ENC §12a). The carrier sits 6
 and the operator reaches it without going past the arm envelope (R04). The front doors stay guard-locked until the
 arm is parked and its power is off (ADR-0019, FRM-ENC-R02/R15). The operator therefore never meets a moving arm.
 
+### 3.1 Pick exit from slot 1 with the real fork (post-review, PM-approved 2026-12-16, [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/))
+
+With the real ARM-WEE fork in the SW-ORC twin (finding F3, layout E placement PR) the slot 1 pick exit (125 mm at
+Z_s + 2 with the wafer, SW-ORC F2) brought the fork neck to **11.3 mm** from the closed CUR-HOT lid pan (rule 20).
+Seat, heading −110°, entry, release depth and the 90 mm place retreat are unchanged. From slot 1 the pick exit now
+**rises 10 mm** (to the slot 2 exit height) between 70 and 125 mm out, then lifts 50 mm: fork → CUR lid **20.6 mm**,
+wafer → carrier **14.9 mm** (3). A straight exit cannot do it: ≤ 110 mm puts the wafer into the carrier top plate on
+the lift (−0.8 mm), ≥ 115 mm brings the fork under 20 mm to the lid. Slots 2–5 unchanged; slot 5 now also passes
+(F2 was an artifact of the ARM-INT neck allocation). SW-ORC `poses.WIO_PICK_RISE_AT`; ICD-03 §3.4. No hardware change.
+
+![WIO-CAS slot 1 pick: straight 125 mm exit vs the raised exit](../04-build/img/retaught_wio_cas_slot1.png)
+
 ## 4. The carrier and the nest
 
 ### 4.1 Carrier (Fc = the paddle frame of slot 1)

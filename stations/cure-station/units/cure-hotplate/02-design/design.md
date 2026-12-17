@@ -32,7 +32,7 @@ Fh turned 45° (paddle heading 135°): tine channels, root cut and heaters run d
 | Position | ARM-INT allocation (110, 470); inside the L only (impossible, [A1]); into the WET zone (heater inside the WET sub-enclosure: SAF-HAZ-R05 forbids) | **Wafer centre (140, 458), housing x 50–230, y 368–548**: 10 mm from the cage, 4 mm from the WET-EXH envelope, using the RCK corner x < 260, y > 338. Rack slots 4 and 5 move to (355, 225) and (275, 225), both pass the ARM-INT check [ARM S] (Q1) |
 | Seat height / heading | Z_s 105–165, heading 125–180 (scan [ARM C]) | **Z_s 160, heading 135°**, A 30, straight 90 mm retreat: score 0.45, ≥ 29.0 mm to every other station, joint margin ≥ 15.9° along the whole path |
 | Paddle access to a flat plate | Ø80 pedestal (wafer edge 10 mm off the plate: ±1 °C impossible); lift pins (DR-04 forbids) | **Two tine channels 13 × 8.1 mm and a root/neck cut milled into the plate** along the paddle heading: ICD-03's ≥ 8 mm under the paddle footprint, the wafer stays on a full plate except two edge strips [D1, T2] |
-| Wafer support | flat contact; proximity pins | **3 ZrO₂ pins at r 35, 0.10 mm proud** (R01, DR-04), **3 PEEK edge guides** (contact r 50.3, 45° lead-in, one on the flat) for the DR-03 capture; guides 5.1 mm outside the grown tine footprint [D4, D5] |
+| Wafer support | flat contact; proximity pins | **3 ZrO₂ pins at r 35, 0.10 mm proud** (R01, DR-04), **3 PEEK edge guides** (contact r 50.3, 45° lead-in, one on the flat) for the DR-03 capture; guides 2.2 mm outside the grown tine and 2.1 mm outside the grown root footprint [D4, D5, D5c; §4.2a] |
 | Heaters | silicone pad (≤ 200 °C rating, no margin); 4 × printer cartridges | **2 × 24 V 125 W Ø6.35 × 101.6 cartridges** (R06) in underside grooves with BN paste and clamp strips, at \|x_p\| 26 inside the island; position and span from a scan [T2]. Grooves instead of bores: a 100 mm deep Ø6.35 bore breaks DR-08 on the Carvera |
 | Cooling (R04) | natural (28 min); fan across the top; jets on the underside | **Impinging jet array**: 2 radial blowers → plenum → 1 mm 304 plate with 49 × Ø4 jets 20 mm under the plate: h 102 W/m²K [T4] → 150 → 60 °C in **5.4 min** (R04 ≤ 10) |
 | Lid (R03, R09) | lift lid (needs head room the arm uses, [ARM W]); slide (no room) | **5052 pan hinged on the −X edge, opened 85° by a pneumatic rotary actuator**: every lid point lies above the hinge axis, so it never sweeps over the plate; 0 interference frames over the travel; top z 166.9 closed |
@@ -78,7 +78,7 @@ Fh turned 45° (paddle heading 135°): tine channels, root cut and heaters run d
 | Part | Description | Route |
 |---|---|---|
 | M01 base plate | 6061 180 × 180 × 6 + 3 pads; L1 Ø8 H7 at Fh (−77.5, −70.5), L2 slot at (72.5, −70.5) (grid holes, 150 apart), 3 × M6 clamps, 2 blower inlet grilles, 60 × 25 pass-through | Carvera |
-| M02 hotplate | 6061 150 × 150 × 12, top at z 159.9; tine channels \|x_p\| 41.5–54.5 and root/neck cut y_p < −45.5, both 8.1 deep; 2 heater grooves from below; 3 radial slots; flat ≤ 0.02 mm over Ø100, bead blast | Carvera, 2 setups on dowels |
+| M02 hotplate | 6061 150 × 150 × 12, top at z 159.9; tine channels \|x_p\| 41.5–54.5 and root/neck cut y_p < **−42.5** (corrected 2026-12-16, §4.2a; was −45.5), both 8.1 deep; 2 heater grooves from below (heated length y_p −41.0…60.6); 3 radial slots; flat ≤ 0.02 mm over Ø100, bead blast | Carvera, 2 setups on dowels |
 | M03, C01, C11 | 2 clamp strips; 2 × 24 V 125 W cartridges, 6.2 W/cm² [T9]; boron nitride paste | Carvera / COTS |
 | M04, M05 | 3 PEEK standoffs Ø12 with Ø4 pins in the radial slots on 3 6061 posts from the base plate | Carvera |
 | C07, M06 | 3 ZrO₂ Ø3 pins lapped to 0.10 ± 0.01 mm proud at r 35; 3 PEEK edge guides | COTS / Carvera |
@@ -102,6 +102,32 @@ Mass: made parts 2.34 kg (CAD) + bought ≈ 0.93 kg = **3.27 kg** ≤ 5 kg [I3].
 The unit in the cell (`tools/assemble_cell.py`):
 
 ![Cell context](img/cell_context.png)
+
+### 4.2a Post-review correction: root cut, edge guides and heaters (ICD-03 §3.3 sign error; PM-approved 2026-12-16)
+
+Found when the SW-ORC twin started carrying the real ARM-WEE fork (finding F3, layout E placement PR, [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)). ICD-03 §3.3
+grows the paddle footprint by the DR-03 ±1.5 mm; `cur_params.ROOT_CUT_Y` was `ROOT_Y - DR03` = −45.5, which **shrank** the
+root footprint. The real root bar (front edge y_p −44, ARM-WEE `ROOT_Y`) then had 1.5 mm of plate top under it: the
+paddle went **0.97 mm into M02** and touched heater **C01** from the hover (Z_s + 2) down to the release depth, on the
+place and the pick. The twin had excused it as a seat-part fit; only the heater contact showed. The two lower edge
+guides (axis y_p −40.4, Ø5) also reached 0.4 mm into the corrected footprint. Moving the paddle instead would put the
+wafer 2.5 mm off the seat, beyond the 1.5 mm capture, so the plate was corrected (Project Manager, 2026-12-16):
+
+| Item | Before | After | Check |
+|---|---|---|---|
+| Root / neck cut | y_p < −45.5 | **y_p < −42.5** (`ROOT_Y + DR03`) | D5b ICD-03 3.3 [calcs] |
+| Lower edge guides (contact points, Fp) | (±32.3, −38.5) | **(±35.07, −36.06)**, same contact r 50.3, mid-way between the grown tine and root footprints | D5 2.2 mm, D5c 2.1 mm [calcs] |
+| Heaters (same 101.6 mm CUR-C01 cartridges, grooves shifted) | y_p −44.0…57.6 | **−41.0…60.6** | D8: groove wall 0.5 mm to the cut (as reviewed), 19.5 mm to the plate edge [calcs]; PT100 (0, 0) and cutoff (−60, 10) unchanged, not on the heater lines |
+| Plate uniformity over Ø100 at 115 °C (R05 ±1 °C) | ±0.43 °C (high-loss ±0.59) | **±0.48 °C** (±0.65) | T2a, T2b PASS [T2] |
+| Wafer range over Ø100 / Ø94 | 1.27 / 1.23 K | 1.44 / 1.39 K | reported (Q5) |
+| Plate (M02) mass | 563 g | 558 g | [CAD] |
+| Fork ↔ M02 / heater C01 / guides on the hand-off (strict twin, no excuse, 1 mm steps) | −0.97 (contact) / contact / – | **0.5 / 2.0 / 2.7 mm** (no contact; 1.5 mm nominal to the cut, the DR-03 margin) | `00-program/layout/calcs/cts_spn_study/seat_parts_check.py` |
+
+M02 is not yet milled (`04-build/mill/` empty), so nothing is remade. Carvera route unchanged (machine time 6.30 → 6.40 h, `00-program/bom/calcs/carvera_rev1_results.md`): the cut is the same
+8.1 mm pocket 3 mm longer, same tools, same 2 setups (00-program/bom/carvera-rev1.md).
+
+![Hand-off: CUR-HOT pick, main plate vs corrected plate (real ARM-WEE fork)](../04-build/img/retaught_cur_hot_pick.png)
+![M02 before / after](../04-build/img/m02_root_cut_diff.png)
 
 ### 4.1 Control and interlocks (R02, R06; SF-08, DR-10, ICD-09)
 ```
@@ -133,8 +159,8 @@ The unit in the cell (`tools/assemble_cell.py`):
 
 | Item | Result | Requirement |
 |---|---|---|
-| Plate uniformity over Ø100 at 115 °C, lid closed + purge (design) | **±0.43 °C**; high-loss case ±0.59; lid raised ±0.79 [T2] | R05 ±1 °C |
-| Wafer on the pins (proximity 0.1 mm) | range 1.27 K over Ø100, 1.23 over Ø94; mean 2.1 K below the plate setpoint (calibrated offset); the strips over the tine channels are coldest [T2] | report (Q5) |
+| Plate uniformity over Ø100 at 115 °C, lid closed + purge (design) | **±0.48 °C**; high-loss case ±0.65; lid raised ±0.87 [T2] (±0.43 / ±0.59 / ±0.79 before the §4.2a correction) | R05 ±1 °C |
+| Wafer on the pins (proximity 0.1 mm) | range 1.44 K over Ø100, 1.39 over Ø94 (1.27 / 1.23 before §4.2a); mean 2.2 K below the plate setpoint (calibrated offset); the strips over the tine channels are coldest [T2] | report (Q5) |
 | Wafer heat-up on the pins | τ 2.6 s, within 1 K after 12 s; plate dip 0.99 K when a cold wafer lands [T5] | R02 ±2 °C |
 | Heat-up 25 → 115 / 25 → 150 / 115 → 150 / 150 → 200 | **3.9** / 5.5 / 1.6 / 2.5 min at 250 W [T3] | R07 ≤ 8 min |
 | Tracking on a 10 °C/min ramp; soak | 1.4 K; 0.12 K at the 150 °C soak [T6] | R02 ±2 °C, R05 ±0.5 °C |
@@ -176,7 +202,7 @@ assumptions (emissivities, FFU downflow, blower curve, heater contact conductanc
 | CUR-HOT-R02 profiles | PI on the PT100, 250 W; ramp tracking 1.4 K, soak 0.12 K, wafer-landing dip 0.99 K; ICD-06 `heater/1/profile` steps | [T5], [T6]; T in 05 |
 | CUR-HOT-R03 atmosphere | hinged lid; purge diffuser on V19; soft bake runs lid closed + purge 1 l/min (3 % LEL without purge, ADR-0021 H7) | [CAD], [F3]; I |
 | CUR-HOT-R04 cool-down | jet array 102 W/m²K: 150 → 60 °C 5.4 min; 150 → 115 °C settled 2.4 min | [T4]; T in 05 |
-| CUR-HOT-R05 range/stability/uniformity | ambient + 10 → 200 °C; ±0.43 °C over Ø100 (design), ±0.59 high-loss; stability ±0.12 K soak | [T2], [T6]; T (thermocouple wafer) |
+| CUR-HOT-R05 range/stability/uniformity | ambient + 10 → 200 °C; ±0.48 °C over Ø100 (design), ±0.65 high-loss (§4.2a); stability ±0.12 K soak | [T2], [T6]; T (thermocouple wafer) |
 | CUR-HOT-R06 heaters | 2 × 24 V 125 W cartridges, PT100, independent cutoff (SF-08 + bimetals); sheath 240 °C at the cutoff | [T8], [T9]; T |
 | CUR-HOT-R07 heat-up | 3.9 min ≤ 8 | [T3]; T |
 | CUR-HOT-R08 insulation | 5052 double wall, chimney: outer 30 °C at 200 °C; printed ducts only on the cold side (Q7: wording "printed housing") | [T7]; T |

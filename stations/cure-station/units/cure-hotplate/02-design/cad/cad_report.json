@@ -153,8 +153,8 @@
    ],
    "zmin": 147.9,
    "zmax": 159.9,
-   "volume_mm3": 208543.6,
-   "mass_g": 563.1
+   "volume_mm3": 206753.0,
+   "mass_g": 558.2
   },
   "M03 heater clamp strip 1": {
    "material": "6061",
@@ -487,5 +487,5 @@
   "jets": 49,
   "jet_pitch_mm": 20.47
  },
- "made_parts_mass_g": 2339.6
+ "made_parts_mass_g": 2334.7
 }

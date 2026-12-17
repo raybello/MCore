@@ -46,7 +46,7 @@ def test_unit_meshes_seats_and_articulations(ui_client, twin):
     assert ui_client.get(prs["mesh"], headers=h).content[:4] == b"glTF"
     assert ui_client.get("/api/v1/twin/mesh/NOPE.glb", headers=h).status_code == 404
     assert {"WIO-CAS:1", "WIO-CAS:5", "WIO-PAL", "CTS-SPN", "CUR-HOT", "WET-BNC", "PRS-CHK"} <= set(sc["seats"])
-    assert sc["seats"]["CTS-SPN"]["xyz"][:2] == [535.0, 728.0]
+    assert sc["seats"]["CTS-SPN"]["xyz"][:2] == [528.0, 140.0]   # layout E (ADR-0023)
     art = sc["articulations_resolved"]
     assert art["CTS-SPN.lid"]["translate"] == [0.0, 0.0, 55.0] and art["CTS-SPN.lid"]["parts"]
     assert art["CUR-HOT.lid"]["rotate_y_deg"] == -85.0 and len(art["CUR-HOT.lid"]["pivot"]) == 3
@@ -92,11 +92,10 @@ def test_display_geometry_materials_and_tool_mounts(ui_client, twin):
     assert rf["hidden"][0]["parts"] == ["ARM-ATC master (ref envelope)"]
 
 
-def test_status_lists_the_named_simulation_exclusions(ui_client, strict_twin):
+def test_status_lists_no_simulation_exclusion(ui_client, strict_twin):
     h, _ = login(ui_client, "view", "pw-view")
     ex = ui_client.get("/api/v1/status", headers=h).json()["twin_exclusions"]
     from mcore_orc.cli import SIM_EXCLUSIONS
-    assert sorted(e["name"] for e in ex) == sorted(SIM_EXCLUSIONS) and len(ex) == 4   # F10 closed by the park cradle
-    assert all(e["simulation_only"] and e["reason"] and e["removed_when"] and e["finding"] for e in ex)
+    assert SIM_EXCLUSIONS == () and ex == []   # F10 (park cradle), F9 / F11 (layout E), F3 (ARM-WEE fork): none left
     from mcore_orc.twin import exclusions
     assert exclusions.describe(strict_twin) == []            # the default (real-cell) twin applies none

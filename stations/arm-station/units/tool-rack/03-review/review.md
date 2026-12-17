@@ -172,3 +172,18 @@ contact, amber below rule), `f1_cradle_diff.png`. **Not re-signed by the author:
 **Result:** the design review passed on 2026-12-15. The Project Manager signed under owner delegation (`GATE.md`
 approved_by raybello; evidence: [PR #68](https://github.com/raybello/MCore/pull/68), this review.md,
 [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/)). The unit advances to build.
+
+## Post-review change: layout E, base plate C moved (2026-12-16, [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/))
+
+ADR-0023 (owner item 25, study [MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)): base plate C (slot 3 + accessory block) is re-fixed on the deck grid in the former
+CTS zone. Same parts; `rck_params.PLATE_C_MOVE` translates the plate as designed (PRE_E) by a grid multiple.
+
+| # | Change | Before | After | Evidence |
+|---|---|---|---|---|
+| E1 | Slot 3 (dispense) | (360, 200), yaw −120, plate top z 120 | **(485, 675)**, yaw −120, z 120 | `calcs/rck_params.py`, `cad/rck_cad_output.txt` |
+| E2 | Plate C 3-2-1 holes (deck grid) | pin (337.5, 262.5), bolts (387.5, 287.5), (462.5, 212.5) | **pin (462.5, 737.5), bolts (512.5, 762.5), (587.5, 687.5)**; plate x 441–615, y 665–789 | `cad/cad_report.json` |
+| E3 | Accessory block | x 414–486, y 249–271 | **x 539–611, y 724–746** | same |
+| E4 | Slot 3 couple / release on the strict twin | joint margin 11.4° | **pass: jm 29.5°, own 26.2 / 10, other 95.0 / 20, structure 28.0 / 10** | `00-program/layout/calcs/cts_spn_study/out/placement_E.json` |
+| E5 | Carvera route | RCK-M04 accessory block on the rev-1 queue | unchanged (same part, same stock and toolpath; only its deck position moves); plate C is SendCutSend RCK-S01, unchanged | `00-program/bom/carvera-rev1.md` |
+
+Cost: $0 (same parts). Slot 3 is re-taught on the cell (the pin sets X/Y only).

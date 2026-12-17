@@ -301,7 +301,7 @@ it places the vendor meshes with the link poses SW-ORC sends.
 |---|---|---|
 | Geometry | the same inputs as `tools/assemble_cell.py`: `00-program/units.yaml`, `00-program/layout/placements.yaml`, each unit's `02-design/cad/export/<UNIT>.glb` (ADR-0018); PRS units from a committed STEP tessellation cache `twin/data/step_cache.npz`; units without CAD as envelope boxes | [`twin/geometry.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/geometry.py), [design §8.1](../../platform/software/units/orchestrator/02-design/design.md) |
 | Distance engine | **python-fcl** (FCL 0.7, OBB-RSS BVH) exact distances on the tessellated meshes, made conservative by subtracting the tessellation deviation; benchmarked against OpenCascade BRepExtrema: conservative in 17/17 pairs, ~60× faster | [`twin/validator.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/validator.py), [`calcs/twin_benchmark.out.md`](../../platform/software/units/orchestrator/02-design/calcs/twin_benchmark.out.md), SW-ORC-R28 |
-| Moving bodies | arm link hulls (ARM-INT points), ATC changer Ø60, fork neck, tines, wafer prism | [design §8.2](../../platform/software/units/orchestrator/02-design/design.md) |
+| Moving bodies | arm link hulls (ARM-INT points), ATC changer Ø60, the ARM-WEE fork (export STEP tessellated at 0.1 mm, `twin/data/fork_cache.npz`, in the flange frame), ICD-03 tines, wafer prism | [design §8.2](../../platform/software/units/orchestrator/02-design/design.md) |
 | Rules | arm/tool 20 mm to other stations, 10 mm to their own, 30 mm to the enclosure, 10 mm to the deck, ≥ 10° joint margin, fork/wafer ≥ 3 mm to the station served; contact = **red**, below rule = **amber**; both refuse in every mode (PM Q6: no override) | [`config/twin.yaml`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml), SW-ORC-R27, [design §8.3](../../platform/software/units/orchestrator/02-design/design.md) |
 | Self-collision | vendor collision meshes of the B601-DM (16 000 triangles per link), non-adjacent link pairs and tool bodies; contact red, < 5 mm amber; park and every stored transit checked at start-up, `TaughtPoseError` stops the engine | [`twin/selfcol.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py), SW-ORC-R37 |
 | Fixed structure | every part of ARM-INT (riser, plates, park rest), FRM-BAS (pedestal, deck plates), FRM-ENC (panels, posts, doors, FFU, canopy) and ELC parts within reach is a hard body, loaded by part name; parts out of reach skipped by a stated reach test | `structure` in [`config/twin.yaml`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml), SW-ORC-R38, [design §8.8](../../platform/software/units/orchestrator/02-design/design.md) |
@@ -309,25 +309,21 @@ it places the vendor meshes with the link poses SW-ORC sends.
 | Free transits | direct joint move, else through park (via `PARK_EXIT`), legs by candidates or seeded RRT-Connect, stored in `twin/data/transits.json` keyed by a geometry hash and re-checked on load | [`twin/planner.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/planner.py), [`cell.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/cell.py) `geometry_hash`, [design §8.5](../../platform/software/units/orchestrator/02-design/design.md) |
 | Display | the app draws the CAD exports (`/twin/mesh/{UNIT}.glb`, **without** any exclusion) and shows the twin's collision bodies (`/twin/arm`) with a toggle and whenever the dry run flags them | [SW-UI design §7](../../platform/software/units/operator-ui/02-design/design.md) |
 
-### 5.1 Simulation-only exclusions (the real cell refuses them)
+### 5.1 Simulation-only exclusions: none left
 
-`mcore-orc serve --sim` and `run` / `plan` build the simulated cell with seven named exclusions
-(`SIM_EXCLUSIONS` in [`cli.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/cli.py)). Each is logged on
-every run and listed in `GET /status` as `twin_exclusions` ([`twin/exclusions.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/exclusions.py));
-the SW-UI status bar opens them in a dialog. The default twin, and therefore the real cell, applies none of them.
+`mcore-orc serve --sim` and `run` / `plan` build the simulated cell with **no** exclusion: `SIM_EXCLUSIONS = ()` in
+[`cli.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/cli.py), so the simulated cell checks
+exactly what the real cell checks. The mechanism stays (`twin/exclusions.py`, `GET /status` `twin_exclusions`, the SW-UI
+status bar item, shown only when one is in force) for a future named allowance, which needs the owner.
 
-| Exclusion | Finding | Removed by |
+| Former exclusion | Finding | Removed by |
 |---|---|---|
-| `cts-lid-arm-int-neck` | F3: the ARM-INT fork-neck allocation passes 7.4 mm under the raised CTS lid (rule 10) | ARM-WEE fork export in the flange frame (SW-ORC Q5) |
-| `arm-self-fold-arm-int-r06` | F9: the ARM-INT park self-collides on the vendor meshes | new park pose (ARM-INT) |
-| `cts-handoff-link4-base` | F9: CTS-SPN hand-off brings link4 to 1.0 mm from base_link | CTS hand-off re-teach with the park task |
-| `park-rest-p04-arm-int-r06` | F10: at park link4 rests on P04 by design | park cradle PR |
-| `cts-handoff-riser-arm-int` | F11: the CTS-SPN hand-off enters the riser C01 / P01 / P04 (worst −0.70 mm, bounded 1.0 mm) | CTS-SPN layout change ([MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/)) |
-| `wet-handoff-link3-p04` | F10: WET-BNC hand-off, link3 9.04 mm from P04 | park cradle PR |
-| `park-departure-arm-int` | F10: the park ↔ PARK_EXIT leg passes beside C01 / P01 / P04 (worst −0.70 mm, bounded 1.0 mm) | park cradle PR |
+| `park-rest-p04-arm-int-r06`, `wet-handoff-link3-p04`, `park-departure-arm-int` | F10: park rest P04 | ARM-INT park cradle ([MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/)) |
+| `arm-self-fold-arm-int-r06`, `cts-handoff-link4-base` | F9: the CTS hand-off folds the wrist into the arm base | CTS-SPN layout E, ADR-0023 ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) |
+| `cts-handoff-riser-arm-int` (and the CTS staging leg) | F11: the CTS hand-off enters the riser | CTS-SPN layout E ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) |
+| `cts-lid-arm-int-neck` | F3: the ARM-INT neck allocation under the raised CTS lid | the ARM-WEE fork as the twin's fork body, 11.2 mm to the lid ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) |
 
-Table from [SW-ORC design §8.7, §8.8](../../platform/software/units/orchestrator/02-design/design.md) and ICD-06 §6.3
-("the real cell refuses all of them per SW-ORC-R37").
+From [SW-ORC design §8.9](../../platform/software/units/orchestrator/02-design/design.md).
 
 ## 6. The safety boundary
 

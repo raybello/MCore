@@ -32,6 +32,11 @@ def arm_points() -> Path:
     return (repo_root() / "stations/arm-station/units/arm-integration/02-design/calcs/data/b601dm_collision_points.csv")
 
 
+def fork_export() -> Path:
+    """ARM-WEE fork as designed (ADR-0018 export in its own frame Fm; MCORE-34): the twin's fork body (finding F3)."""
+    return repo_root() / "stations/arm-station/units/wafer-end-effector/02-design/cad/export/ARM-WEE.glb"
+
+
 def iob_sim_dir() -> Path:
     """FW-IO host simulator package (PR #74): the IOB driver contract."""
     return repo_root() / "platform/firmware/units/io-firmware/02-design/sim"

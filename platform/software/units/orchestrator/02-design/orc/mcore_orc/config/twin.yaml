@@ -95,10 +95,8 @@ articulations:              # moving station parts; value 0 = as exported (close
 shutter_band:               # PM review round 1 (Q11): no arm, fork or wafer within x 285-304 + 10 mm while the shutter is
   x: [285.0, 304.0]         # closed or closing (WET-EXH design: shutter mechanism x 285-304); y and z span the closed
   clearance: 10.0           # shutter part + 10 mm
-provisional_exclusions:     # applied only when the engine is started with twin_exclusions=[name] (simulation runs);
+provisional_exclusions: {} # applied only when the engine is started with twin_exclusions=[name] (simulation runs);
                             # the default (real cell) config refuses these moves until the owning unit resolves them.
-                            # rck-slot5-fork-cradle (finding F1) removed: ARM-RCK PM round 3 moved the cradle to (720, 410)
-                            # (MCORE-226); the default and simulation configs now both check it
-  cts-lid-arm-int-neck:
-    pair_rule: {body: fork-neck, unit: "CTS-SPN|CTS-SPN.lid", rule: 7.0}
-    reason: "the ARM-INT fork-neck allocation passes 7.4 mm under the raised CTS lid (rule 10); CTS-SPN design 3 measured 12.0 mm with the ARM-WEE fork STEP. Until the twin carries the ARM-WEE fork geometry (design Q5) the simulation accepts 7.0 mm here (SW-ORC finding F3)"
+                            # rck-slot5-fork-cradle (F1) removed by ARM-RCK PM round 3 (MCORE-226); cts-lid-arm-int-neck
+                            # (F3) removed: the fork body is the ARM-WEE fork (twin/data/fork_cache.npz, design Q5;
+                            # PM decision 2026-12-16 option (a), MCORE-38). None is in force: simulation = real cell.

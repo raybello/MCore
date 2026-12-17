@@ -44,15 +44,21 @@ GAP_PIN = 0.10                # CUR-HOT-R01 proximity gap
 PLATE_TOP_Z = Z_S - GAP_PIN   # plate top under the wafer
 GROOVE_X = (TINE_X[0] - DR03, TINE_X[1] + DR03)   # tine channels |x_p| 41.5-54.5 (ICD-03 3.3 footprint + DR-03)
 GROOVE_D = 8.1                # channel depth below the plate top: tine bottom Z_s - 6 + 2 mm margin (ICD-03 3.3)
-ROOT_CUT_Y = ROOT_Y - DR03    # y_p < -45.5 inside |x_p| <= 54.5 milled down GROOVE_D (root and neck footprint)
+ROOT_CUT_Y = ROOT_Y + DR03    # y_p < -42.5 inside |x_p| <= 54.5 milled down GROOVE_D (root and neck footprint grown by
+                              # DR-03, ICD-03 3.3). Post-review correction (PM-approved 2026-12-16, MCORE-38): was
+                              # ROOT_Y - DR03 = -45.5, a sign error that left 1.5 mm of plate under the paddle root bar
 PIN_D, PIN_R = 3.0, 35.0      # 3 ZrO2 proximity pins Ø3 on r 35 (inside Ø80, DR-04), at Fp angles below
 PIN_ANG = (90.0, 210.0, 330.0)
 GUIDE_D = 5.0                 # 3 PEEK edge guides, contact radius 50.3 (wafer + 0.3), 45 deg chamfer, outside the footprint
 GUIDE_CONTACT_R = 50.3
-GUIDE_FP = ((-32.3, -38.5), (32.3, -38.5), (0.0, FLAT_DIST + 0.3))   # Fp positions of the contact points (third on the flat)
+GUIDE_FP = ((-35.07, -36.06), (35.07, -36.06), (0.0, FLAT_DIST + 0.3))   # Fp contact points (third on the flat). The two
+# lower guides sit at -45.8 deg on the contact circle, mid-way between the grown tine footprint (|x_p| >= 41.5) and the
+# grown root footprint (y_p <= -42.5): 2.2 mm to each (MCORE-38 correction; were (+-32.3, -38.5), 0.4 mm inside the
+# corrected root footprint)
 GUIDE_H = 2.5                 # guide top above the plate top
 HEATER_X = 26.0               # cartridge heaters at |x_p| = 26 (inside the channels, cur_thermal.py U-scan)
-HEATER_Y = (-44.0, 57.6)      # 101.6 mm (4 in) heated length along y_p, 1.5 mm from the root cut; leads exit at the tip
+HEATER_Y = (-41.0, 60.6)      # 101.6 mm (4 in) heated length along y_p, 1.5 mm from the root cut; leads exit at the tip
+                              # (shifted +3 mm with the root cut correction, MCORE-38; was -44.0 .. 57.6)
                               # end (toward the wall, away from the arm). Span scan in cur_thermal.py T2
 HEATER_D = 6.35               # 1/4 in cartridge, 24 V 125 W each (R06; OI-1 part)
 PT100_FP = (0.0, 0.0)         # control PT100 under the wafer centre, in a Ø4 blind hole from below, 3 mm under the top

@@ -48,9 +48,10 @@ def geometry_hash() -> str:
     h = hashlib.sha256(PLANNER_VERSION.encode())
     for p in (paths.placements(), Path(__file__).resolve().parent / "config" / "twin.yaml"):
         h.update(p.read_bytes())
-    cache = Path(__file__).resolve().parent / "twin" / "data" / "step_cache.npz"
-    if cache.exists():
-        h.update(cache.read_bytes())
+    for cache in ("step_cache.npz", "fork_cache.npz"):
+        c = Path(__file__).resolve().parent / "twin" / "data" / cache
+        if c.exists():
+            h.update(c.read_bytes())
     return h.hexdigest()[:16]
 
 
@@ -299,8 +300,8 @@ class Cell:
         hub = list(K.HUB_DEG)
         oa, ob = _leg_outer(q_from), _leg_outer(q_to)
         if (oa is not None or ob is not None) and not np.allclose(q_from, q_to, atol=0.05):
-            # fixed straight legs (PM decisions 2026-12-15): the arm reaches park and the CTS-SPN approach only along
-            # their leg; the transit itself is planned between the outer ends, never inside the pocket
+            # fixed straight legs (PM decisions 2026-12-15): the arm reaches park only along its leg (the cradle's
+            # final leg); the transit itself is planned between the outer ends
             a, b = (oa if oa is not None else q_from), (ob if ob is not None else q_to)
             mid = self.plan_transit(a, b, tool, wafer, locs, own, lids, from_station, to_station)[0] \
                 if not np.allclose(a, b, atol=0.05) else []
@@ -493,7 +494,7 @@ class Cell:
 
 
 def _leg_outer(q) -> list[float] | None:
-    """The outer end of the fixed leg whose inner end is q (park, the CTS-SPN approach), else None."""
+    """The outer end of the fixed leg whose inner end is q (park), else None."""
     from .twin.exclusions import fixed_legs
     for inner, outer in fixed_legs():
         if np.allclose(q, inner, atol=0.05):
