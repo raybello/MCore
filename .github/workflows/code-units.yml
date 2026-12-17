@@ -34,7 +34,7 @@ jobs:
     needs: discover
     if: needs.discover.outputs.packages != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60   # SW-ORC runs e2e-smoke + TV-1 on the real ARM-WEE fork mesh under pytest --cov (~35-40 min)
     strategy:
       fail-fast: false
       matrix:
