@@ -110,9 +110,13 @@ units:
     status: "CAD (PRS-T3D design, MCORE-30): time-pressure conductive epoxy dispense tool (3 cc syringe, 32G bent needle, ATC-TP + RCK-M05 collar), parked in rack slot 3 (485, 675), plate top z 120, yaw -120 (Layout E, ADR-0023)"
     envelope: {min: [413.75, 576.26, 256.68], max: [611.39, 741.91, 354.92]}
   PRS-T4N:
+    # Local export frame Fm (= ARM-ATC tool-plate frame, interface T at origin, +Y toward C and OA).
+    # Parked in ARM-RCK slot 4 (310, 440), plate top at deck z 120 (bench z 306.18), yaw -45 deg.
+    position: [310, 440, 306.18]
+    rotation: [0, 0, -45]
     group: RCK
-    status: "no CAD; parked in rack slot 4 (310, 440), plate top z 120, yaw -45 (ARM-RCK design)"
-    envelope: {min: [270, 400, 256.18], max: [409, 539, 306.18]}
+    status: "CAD (PRS-T4N design, MCORE-31): placement nozzle tool (hollow-shaft NEMA 8 + MT6835 + 1:1 GT2 + Juki 50x + Hall Z-sense + ATC-TP + RCK-M05 collar), parked in rack slot 4 (310, 440), plate top z 120, yaw -45"
+    envelope: {min: [238.49, 368.49, 256.68], max: [416.16, 546.16, 335.74]}
 
   # ---------------- Arm station ----------------
   ARM-INT:

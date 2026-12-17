@@ -120,6 +120,22 @@ parts:
   "PRS-T3D/T3D-CAP*": petg-black
   "PRS-T3D/ATC-TP*": al-black
   "PRS-T3D/*": al-clear
+  # PRS-T4N (MCORE-31)
+  "PRS-T4N/T4N-BALLS*": steel
+  "PRS-T4N/RCK-C03*": steel
+  "PRS-T4N/T4N-SHAFT*": steel
+  "PRS-T4N/T4N-NOZZLE*": {material: "Juki 50x nozzle (hardened steel / ESD ceramic tip)", colour: "#5C636E", finish: "satin steel", metallic: 0.85, roughness: 0.25}
+  "PRS-T4N/T4N-MOTOR*": {material: "NEMA 8 hollow-shaft stepper (black anodised / steel)", colour: "#2B2F36", finish: "anodised / matte", metallic: 0.4, roughness: 0.5}
+  "PRS-T4N/T4N-MAG*": magnet
+  "PRS-T4N/T4N-ENCMAG*": magnet
+  "PRS-T4N/T4N-PAD12*": pcb
+  "PRS-T4N/T4N-ENC*": pcb
+  "PRS-T4N/T4N-HALL*": pcb
+  "PRS-T4N/T4N-BELT*": {material: "GT2 fiberglass-core timing belt (neoprene)", colour: "#1F2226", finish: matte, roughness: 0.85}
+  "PRS-T4N/T4N-PNEU*": {material: "vacuum PU tubing & micro check valves (blue)", colour: "#2B6CB0", finish: satin, roughness: 0.45}
+  "PRS-T4N/T4N-CAP*": petg-black
+  "PRS-T4N/ATC-TP*": al-black
+  "PRS-T4N/*": al-clear
   # ARM-INT
   "ARM-INT/ARM-INT-P08*": {material: "TPU 95A", colour: "#E07A1F", finish: "printed, matte", roughness: 0.85}   # park cradle heads (MCORE-240)
   "ARM-INT/ARM-INT-P09*": {material: "TPU 95A", colour: "#E07A1F", finish: "printed, matte", roughness: 0.85}
