@@ -55,6 +55,8 @@ UNITS = {u["id"]: u for u in yaml.safe_load((ROOT / "00-program/units.yaml").rea
 RIG = ROOT / "00-program/bom/test-rig/cad/step"
 STEP = {  # part_id -> STEP path relative to the unit's 02-design (BOM part_number where it is a cad/ path)
     "T1S-CLF": "cad/T1S-CLP.step", "T1S-CLM": "cad/T1S-CLP.step",
+    # PRS-DCK rev B (build stage, side slide-in dock 2026-12-14, PR #65): 04-build/jlcpcb STEP
+    "DCK-BAR": "../04-build/jlcpcb/DCK-BAR.step",
     # PRS-T1S rev B (build stage, side slide-in dock 2026-12-14): 04-build/mill STEPs
     "T1S-BPL": "../04-build/mill/T1S-BPL.step", "T1S-FRM": "../04-build/mill/T1S-FRM.step",
     "T1S-SBK": "../04-build/mill/T1S-SBK.step", "T1S-ADB": "../04-build/mill/T1S-ADB.step",
@@ -87,6 +89,8 @@ STOCK_GIVEN = {
     "CAS-M06": (266.0, 106.0, 9.5), "CAS-M02": (13.0, 13.0, 9.5),
     "PAL-M01": (65.0, 65.0, 12.0), "PAL-M02": (45.0, 45.0, 36.0), "PAL-M05": (106.0, 96.0, 9.5),
     "PAL-M06": (130.0, 12.7, 12.7), "PAL-M07": (170.0, 12.0, 12.0), "PAL-M03": (200.0, 140.0, 6.35),
+    # ARM-INT park cradle base plate (MCORE-240, PR #84): cut from 1/4 in (6.35 mm) 6061 offcut, 1 setup, no Z facing
+    "ARM-INT-P07": (110.0, 140.0, 6.35),
 }
 SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; default 1
     "CTS-M01": 2, "CTS-M02": 2, "CTS-M03": 2, "CTS-M05": 2, "CTS-M06": 2, "CTS-M07": 2, "CTS-M10": 1,
@@ -96,7 +100,7 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "MFR-102": 2, "MFR-108": 2, "MFR-202": 1, "MFR-203": 2, "MFR-204": 2, "MFR-205": 2,
     "OPT-BODY": 3, "OPT-BP": 2, "DCK-BAR": 3, "DCK-CUP": 2, "T1S-BPL": 2, "T1S-FRM": 2, "T1S-MOV": 2,
     "ATC-M01": 2, "ATC-M02": 2, "ATC-M03": 2, "ATC-M04": 1, "ATC-M05": 1, "ATC-M06": 1, "ATC-TP": 1,
-    "T1S-CRT": 2, "CHK-BOD": 2, "CHK-LOC": 2, "ARM-INT-P05": 2, "RIG-COL": 2, "RIG-BAS": 1, "EXH-BLK": 2,
+    "T1S-CRT": 2, "CHK-BOD": 2, "CHK-LOC": 2, "ARM-INT-P05": 2, "ARM-INT-P07": 1, "RIG-COL": 2, "RIG-BAS": 1, "EXH-BLK": 2,
     "FRM-BAS-P05": 1, "WEE-M01": 3, "WEE-M02": 2, "WEE-P01": 1, "WEE-FIX": 1, "BAS-J01": 2, "BAS-J02": 1, "ENC-G01": 1,
     "RCK-M01": 2, "RCK-M02": 2, "RCK-M05": 2, "RCK-M04": 2,
     "CAS-M01": 1, "CAS-M02": 1, "CAS-M03": 2, "CAS-M04": 2, "CAS-M06": 2, "CAS-B01": 1, "CAS-B02": 1,
@@ -114,8 +118,8 @@ TESTS = {
     2: "P2 Coarse XY: FW-MOT homing, hard stops, encoder read-out on the bench (stages LL-02 gate this)",
     3: "P3 Hotplate: heater PID, independent over-temperature cutoff (DR-10), cooling jets, lid (CUR-HOT)",
     4: "P4 Spin coater: BLDC speed loop + tach, chuck vacuum, lid interlock (CTS-SPN; shaft CTS-J01 from JLCPCB gates it)",
-    5: "P5 Arm hand-offs: tool changer + 5 tool plates (ARM-ATC), teach pin (ARM-INT R04), station kinematic deck "
-       "seats (PRS-MFR ICD-01)",
+    5: "P5 Arm hand-offs: tool changer + 5 tool plates (ARM-ATC), wafer fork (ARM-WEE), tool rack (ARM-RCK), "
+       "cassette + prealigner (WIO-CAS/WIO-PAL), park cradle + teach pin (ARM-INT), station kinematic deck seats (PRS-MFR ICD-01)",
     6: "P6 Fine stage v1.0 metal parts (after the printed MVP works, PRS-FST-R08)",
     7: "P7 No control-system dependency (containment, covers)",
     8: "P8 Wet processor: dispense timing, drain segregation logic and latches, conductivity end-point, pod purge "
@@ -135,7 +139,7 @@ PRIO = {
                       "PAL-M02", "PAL-M03", "PAL-M04", "PAL-M05", "PAL-M06", "PAL-M07")},
     "ARM-INT-P05": 5, "ARM-INT-P07": 5, "MFR-202": 5, "MFR-203": 5, "MFR-204": 5, "MFR-205": 5,
     "FST-BAS-M": 6, "FST-EEA-M": 6, "UP-BB-M": 6, "UP-EE-M": 6, "UP-MH-M": 6, "UP-MM-M": 6,
-    "EXH-BLK": 7, "FRM-BAS-P05": 7,
+    "EXH-BLK": 7, "FRM-BAS-P05": 7, "IOB-M01": 7,
     "BAS-J01": 0, "BAS-J02": 0, "ENC-G01": 0,
     **{k: 8 for k in ("WET-W02", "WET-R03", "WET-R04", "WET-R08", "WET-R09", "WET-W05", "WET-W06", "WET-W06F", "WET-W06C", "WET-W06B",
                       "WET-W07", "WET-W08", "WET-W09", "WET-W10", "WET-W11", "WET-W20", "WET-W22")},
@@ -200,6 +204,26 @@ REVIEW = {
     "RCK-S02": ("C", "Near-net laser blank for RCK-M01: the Carvera only finishes it (holes, pockets, reliefs: about "
                      "40 min each instead of ~4 h from 1/2 in plate)."),
     "RCK-S03": ("C", "As RCK-S02, for RCK-M02."),
+    "PAL-C01": ("C", "303 stainless is not a Carvera material and the Ø10 g6 spindle shaft is a turned part (as CTS-J01); stays on JLCPCB CNC turning."),
+    "WET-J01": ("C", "316 SS is not a Carvera material and the shaft is a turned part (CTS-SPN J01 drawing, g6 seats, Ra 0.4 seal zone); order with CTS-J01."),
+    "WET-S02": ("C", "Bent 0.8 mm 5052 belt guard (CTS-SPN S02 flat pattern, 330 mm > 300 mm X axis); same SendCutSend order as CTS-S02."),
+    "WET-W21": ("C", "Fits (157 x 232 x 6.35 HDPE), but flat 2D sheet ships in the WET-EXH 6.35 mm HDPE SendCutSend order needed for the 400 mm walls anyway; saves ~1.5 h of tight M3 Carvera capacity (optional in-house fallback if that order slips)."),
+    "EXH-WAL-A": ("C", "400 x 256 HDPE wall: larger than the 300 x 200 Carvera envelope."),
+    "EXH-WAL-F": ("C", "400 x 245.3 HDPE wall: larger than the 300 x 200 Carvera envelope."),
+    "EXH-COL": ("C", "400 x 256 HDPE collar frame: larger than the 300 x 200 Carvera envelope."),
+    "EXH-WAL-B": ("C", "400 x 245.3 HDPE wall: larger than the 300 x 200 Carvera envelope."),
+    "EXH-ROOF": ("C", "245.3 x 243.3 HDPE roof: 243.3 mm > 200 mm Y axis."),
+    "EXH-PLN": ("C", "Fits (235 x 150 x 3.18 HDPE), but ships in the WET-EXH SendCutSend HDPE order needed for the 400 mm walls anyway; no control test waits for it."),
+    "EXH-CAB": ("C", "300 x 245 HDPE cabinet panel set: 245 mm > 200 mm Y axis."),
+    "FRM-ENC-P01": ("C", "767 x 472 polycarbonate door panel: larger than the 300 x 200 envelope."),
+    "FRM-ENC-P02": ("C", "767 x 472 polycarbonate door panel: larger than the 300 x 200 envelope."),
+    "FRM-ENC-P03": ("C", "276 x 255 polycarbonate wet-side door: 255 mm > 200 mm Y axis."),
+    "FRM-ENC-P04": ("C", "Fits (276 x 155 x 4.5 polycarbonate), but ships in the FRM-ENC SendCutSend PC order (ORD-017) needed for the larger panels anyway; no control test waits for it."),
+    "FRM-ENC-P05": ("C", "636 x 310 polycarbonate back panel: larger than the 300 x 200 envelope."),
+    "FRM-ENC-P06": ("C", "420 x 296 HDPE wet sealing frame: larger than the 300 x 200 envelope."),
+    "FRM-ENC-P07": ("C", "425 x 425 bent 5052 FFU plenum: larger than 300 x 200 and bent."),
+    "FRM-ENC-P08": ("C", "450 x 300 bent 5052 CUR plume canopy: larger than 300 x 200 and bent."),
+    "FRM-ENC-P09": ("C", "Fits (216 x 196 x 0.8 perforated 5052), but perforated 0.8 mm sheet is a laser job riding the FRM-ENC SendCutSend order with P07/P08; poor to fixture on the Carvera."),
 }
 EXCLUDE_ROUTES = {"cots"}
 MACHINED_COTS = {"ARM-INT-C01"}          # COTS lines that are machined stock (survey includes them)
