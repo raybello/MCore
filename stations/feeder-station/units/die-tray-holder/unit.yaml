@@ -3,7 +3,16 @@ name: Die / waffle tray holder
 plane: MCORE-44
 kind: hardware
 gate: M4
-stage: review
+stage: build
 owner: null
-depends_on: [FRM-BAS, FRM-ENC, ARM-INT, PRS-T4N, FDR-TAP, SW-VIS]
-fab_routes: [mill-carvera, print-ad5m, cots]
+depends_on:
+- FRM-BAS
+- FRM-ENC
+- ARM-INT
+- PRS-T4N
+- FDR-TAP
+- SW-VIS
+fab_routes:
+- mill-carvera
+- print-ad5m
+- cots
