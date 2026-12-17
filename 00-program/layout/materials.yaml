@@ -420,3 +420,14 @@ parts:
   "FDR-TRY/TRY-GELPAK*": {material: "2-in Gel-Pak GP-2 carrier base (reference)", colour: "#2D3138", finish: "moulded, satin", roughness: 0.55}
   "FDR-TRY/TRY-GELPAD*": {material: "Gel-Pak elastomer gel membrane (reference)", colour: "#4FA3D1", finish: "translucent gel", opacity: 0.75, roughness: 0.25}
   "FDR-TRY/*": al-mill
+  # FDR-UPC (Up-looking part-alignment camera, MCORE-45): Carvera 6061 base & housing, ESD PETG-CF hood/bezel, amber LED PCB, AR cover glass
+  "FDR-UPC/UPC-BAS*": al-mill
+  "FDR-UPC/UPC-HSG*": al-black
+  "FDR-UPC/UPC-CAM*": camera
+  "FDR-UPC/UPC-EXT*": optic
+  "FDR-UPC/UPC-LNS*": optic
+  "FDR-UPC/UPC-HOD*": petg-black
+  "FDR-UPC/UPC-BEZ*": {material: "ESD PETG-CF quick-swap cover-glass bezel", colour: "#30353D", finish: "printed, matte", roughness: 0.75}
+  "FDR-UPC/UPC-LED*": {material: "FR-4 PCB with 590 nm amber LED ring", colour: "#E69500", finish: "amber LED emitter ring", roughness: 0.35}
+  "FDR-UPC/UPC-GLS*": {material: "B270 AR-coated optical cover glass", colour: "#A8D8EA", finish: "AR optical glass", opacity: 0.35, roughness: 0.05}
+  "FDR-UPC/*": al-mill
