@@ -3,7 +3,7 @@ name: Dispense tool (time-pressure, conductive epoxy)
 plane: MCORE-30
 kind: hardware
 gate: M4
-stage: requirements
+stage: build
 owner: null
 depends_on: []
 fab_routes: []

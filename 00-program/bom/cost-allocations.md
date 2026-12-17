@@ -10,7 +10,7 @@
 | PRS-DCK | [MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/) | build | designed, 15 unpriced lines | 120 | 103 | **223** | 0 | 117 | `stations/precision-station/units/tool-dock/02-design/bom.csv` |
 | PRS-T1S | [MCORE-28](https://plane.raybello.com/voltpak/browse/MCORE-28/) | build | designed, 21 unpriced lines | 0 | 80 | **80** | 0 | 42 | `stations/precision-station/units/tool-scribe/02-design/bom.csv` |
 | PRS-T2P | [MCORE-29](https://plane.raybello.com/voltpak/browse/MCORE-29/) | build | designed, BOM priced | 250 | 0 | **250** | 0 | 131 | `stations/precision-station/units/tool-probe/02-design/bom.csv` |
-| PRS-T3D | [MCORE-30](https://plane.raybello.com/voltpak/browse/MCORE-30/) | requirements | not designed | 0 | 90 | **90** | 0 | 47 | 2 x 3/2 valves at CTS-V09 $20, tool body + balls/magnet $30 (T1S class), harness $20; precision regulator already in utilities A11 (IR1000); syringes/needles = consumables |
+| PRS-T3D | [MCORE-30](https://plane.raybello.com/voltpak/browse/MCORE-30/) | build | designed, BOM priced | 90 | 0 | **90** | 0 | 47 | `stations/precision-station/units/tool-dispense/02-design/bom.csv` |
 | PRS-T4N | [MCORE-31](https://plane.raybello.com/voltpak/browse/MCORE-31/) | requirements | not designed | 0 | 175 | **175** | 0 | 92 | hollow-shaft NEMA 8 $45.99 (oyostepper.com LISTING), MT6835 $21 (A6), 3 Juki 50x nozzles ~$12.69 each (eBay LISTING) $38, vacuum sensor + Hall $20, body stock + balls $50 |
 | ARM-INT | [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) | build | designed, 17 unpriced lines | 1,058 | 210 | **1,268** | 1,058 | 110 | `stations/arm-station/units/arm-integration/02-design/bom.csv` |
 | ARM-ATC | [MCORE-33](https://plane.raybello.com/voltpak/browse/MCORE-33/) | build | designed, 7 unpriced lines | 114 | 0 | **114** | 0 | 59 | `stations/arm-station/units/tool-changer/02-design/bom.csv` |
@@ -212,8 +212,8 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 
 | Block | USD |
 |---|---|
-| Designed units (24): priced lines + allocations for their unpriced lines | 19,289 |
-| Not-designed units (6): allocations | 895 |
+| Designed units (25): priced lines + allocations for their unpriced lines | 19,379 |
+| Not-designed units (5): allocations | 805 |
 | Cell-level allowances | 653 |
 | **Projected one shipped cell (SYS-022 basis)** | **20,836** |
 | Target SYS-022 | 12,000 |
@@ -223,7 +223,7 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 | Pro-rata cut needed on the uncommitted cost | 52% |
 | Program equipment (not per cell) | 3,365 |
 
-Designed units alone: $19,289 = $7,289 over the target before any not-designed unit.
+Designed units alone: $19,379 = $7,379 over the target before any not-designed unit.
 
 ## Top 8 cost-down candidates for the MV study (design savings, not reclassification)
 
