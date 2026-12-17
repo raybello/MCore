@@ -23,7 +23,7 @@
 | WET-EXH | [MCORE-41](https://plane.raybello.com/voltpak/browse/MCORE-41/) | build | designed, 12 unpriced lines | 844 | 310 | **1,154** | 0 | 604 | `stations/wet-station/units/extraction-containment/02-design/bom.csv` |
 | CUR-HOT | [MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/) | build | designed, 8 unpriced lines | 496 | 0 | **496** | 0 | 260 | `stations/cure-station/units/cure-hotplate/02-design/bom.csv` |
 | FDR-TAP | [MCORE-43](https://plane.raybello.com/voltpak/browse/MCORE-43/) | build | designed, BOM priced | 127 | 0 | **127** | 0 | 67 | `stations/feeder-station/units/tape-feeders/02-design/bom.csv` |
-| FDR-TRY | [MCORE-44](https://plane.raybello.com/voltpak/browse/MCORE-44/) | requirements | not designed | 0 | 15 | **15** | 0 | 8 | milled/printed plate with 2 fiducials, offcut stock |
+| FDR-TRY | [MCORE-44](https://plane.raybello.com/voltpak/browse/MCORE-44/) | review | designed, BOM priced | 14 | 0 | **14** | 0 | 8 | `stations/feeder-station/units/die-tray-holder/02-design/bom.csv` |
 | FDR-UPC | [MCORE-45](https://plane.raybello.com/voltpak/browse/MCORE-45/) | requirements | not designed | 0 | 285 | **285** | 0 | 149 | Arducam 1.58 MP IMX296 mono global-shutter USB3 $199.99 (arducam.com PAGE; 1456 px x 3.45 um = 5.0 mm FOV at 1x), 1x fixed-focus lens ASSUMPTION $60, amber ring light $20, cover glass $5 |
 | FRM-BAS | [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) | build | designed, 22 unpriced lines | 0 | 1,563 | **1,563** | 0 | 819 | `platform/frame-enclosure/units/base-frame/02-design/bom.csv` |
 | FRM-ENC | [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/) | build | designed, BOM priced | 1,958 | 0 | **1,958** | 0 | 1,026 | `platform/frame-enclosure/units/enclosure/02-design/bom.csv` |
@@ -212,18 +212,18 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 
 | Block | USD |
 |---|---|
-| Designed units (27): priced lines + allocations for their unpriced lines | 19,680 |
-| Not-designed units (3): allocations | 500 |
+| Designed units (28): priced lines + allocations for their unpriced lines | 19,694 |
+| Not-designed units (2): allocations | 485 |
 | Cell-level allowances | 653 |
-| **Projected one shipped cell (SYS-022 basis)** | **20,833** |
+| **Projected one shipped cell (SYS-022 basis)** | **20,832** |
 | Target SYS-022 | 12,000 |
-| **Gap to recover** | **8,833** (74% over) |
+| **Gap to recover** | **8,832** (74% over) |
 | Committed (approved/ordered long-lead lines in unit BOMs) | 3,966 |
-| Not committed | 16,867 |
+| Not committed | 16,866 |
 | Pro-rata cut needed on the uncommitted cost | 52% |
 | Program equipment (not per cell) | 3,365 |
 
-Designed units alone: $19,680 = $7,680 over the target before any not-designed unit.
+Designed units alone: $19,694 = $7,694 over the target before any not-designed unit.
 
 ## Top 8 cost-down candidates for the MV study (design savings, not reclassification)
 
@@ -237,7 +237,7 @@ Designed units alone: $19,680 = $7,680 over the target before any not-designed u
 | 6 | WIO-PAL | 192 | 35 | owner decision Q11 on PR #66 (MCORE-206): +$52 accepted for rev 1, levers to this study: S6 into the ELC-IOB sensor budget (-$18), 6061 from offcuts (-$25); MCB-C to ELC-MCB moves $32 (not a cell saving); estimate $35 |
 | 7 | ELC-IOB | 300 | 120 | owner decision Q11 on PR #70 (MCORE-220): $300 accepted for rev 1; levers to this study: 5-set PCBA build (-$86), JLC basic parts (-$25 to -$30), one board at the MV respin (-$40), overlapping; estimate $120 |
 | 8 | PRS-OPT | 2,322 | 250 | illumination: OPT-LED Thorlabs M590L4 ($254) + SM1 tubes ($110) -> a 590 nm LED on a heat-sink board and bores in the milled body; estimate $250 (ASSUMPTION, must keep PRS-OPT-R04/R13) |
-| | **Total** | | **2,470** | leaves **$6,363** of the gap open |
+| | **Total** | | **2,470** | leaves **$6,362** of the gap open |
 
 ## Unit overruns carried into the MV study (accepted at design review)
 

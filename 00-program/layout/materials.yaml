@@ -410,3 +410,13 @@ parts:
   "FDR-TAP/TAP-BUS*": pcb
   "FDR-TAP/TAP-PCB*": pcb
   "FDR-TAP/*": petg-black
+  # FDR-TRY (3-bay kinematic die-tray & Gel-Pak holder, MCORE-44): Carvera 6061 plate, ESD PETG-CF clips, fiducials, seated trays
+  "FDR-TRY/TRY-PLT*": al-mill
+  "FDR-TRY/TRY-CLP*": {material: "ESD PETG-CF compliant spring clip", colour: "#D96B27", finish: "printed, matte", roughness: 0.7}
+  "FDR-TRY/TRY-SHM*": petg-grey
+  "FDR-TRY/TRY-FID*": steel-black
+  "FDR-TRY/TRY-BOLTS*": steel
+  "FDR-TRY/TRY-WAFFLE*": {material: "2-in ESD conductive waffle pack (reference)", colour: "#24272B", finish: "moulded, matte", roughness: 0.65}
+  "FDR-TRY/TRY-GELPAK*": {material: "2-in Gel-Pak GP-2 carrier base (reference)", colour: "#2D3138", finish: "moulded, satin", roughness: 0.55}
+  "FDR-TRY/TRY-GELPAD*": {material: "Gel-Pak elastomer gel membrane (reference)", colour: "#4FA3D1", finish: "translucent gel", opacity: 0.75, roughness: 0.25}
+  "FDR-TRY/*": al-mill

@@ -15,7 +15,7 @@ def test_geometry_sources(twin):
     src = twin.geo.sources
     assert src["CTS-SPN"] == "glb" and src["WET-BNC"] == "glb" and src["CUR-HOT"] == "glb"
     assert src["PRS-CHK"] == "step-cache" and src["PRS-OPT"] == "step-cache"
-    assert src["FDR-TAP"] == "glb" and src["FDR-TRY"] == "envelope"
+    assert src["FDR-TAP"] == "glb" and src["FDR-TRY"] == "glb" and src["FDR-UPC"] == "envelope"
     assert not [w for w in twin.geo.warnings if "stale" in w]   # committed cache matches the STEP files
 
 

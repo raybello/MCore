@@ -220,9 +220,16 @@ units:
     status: "CAD (FDR-TAP design, MCORE-43): 6-lane modular tape feeders (4x 8mm + 2x 12mm SOIC-8, N20 + POM 16T sprocket + 940nm optical + RS-485) on Carvera 6061 Type P rail"
     envelope: {min: [645.0, 60.0, 186.18], max: [925.0, 150.0, 283.18]}
   FDR-TRY:
+    # Local export frame Fu: origin at plate centre on deck top [712.5, 230.0, 186.18], +X right, +Y back, +Z up.
+    # 3-bay kinematic holder (2x 50.8 mm waffle packs + 1x 54.0 mm Gel-Pak GP-2/AD-2 with removable 1.6 mm L-shim)
+    # on Carvera-milled 175 x 130 x 12 mm 6061-T6 plate with ICD-01 Type P mount (L1 (637.5, 187.5), L2 (787.5, 262.5),
+    # 4x M6) + 2x Ø1.50 mm vision fiducials. Clears CTS-SPN by 20 mm, FDR-TAP by 15 mm, FDR-UPC by 30 mm, ARM-WEE by 15 mm,
+    # FRM-ENC front by 135 mm / right by 170 mm (zero wall deviations).
+    position: [712.5, 230.0, 186.18]
+    rotation: [0, 0, 0]
     group: FDR
-    status: "no CAD"
-    envelope: {min: [640, 165, 186.18], max: [800, 295, 226.18]}
+    status: "CAD (FDR-TRY design, MCORE-44): 3-bay kinematic die-tray & Gel-Pak holder (2x 2-in waffle + 1x Gel-Pak, 2x fiducials, ESD-PETG-CF clips) on Carvera 6061 Type P plate"
+    envelope: {min: [625.0, 165.0, 186.18], max: [800.0, 295.0, 201.63]}
   FDR-UPC:
     group: FDR
     status: "no CAD"
