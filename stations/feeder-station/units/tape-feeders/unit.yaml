@@ -3,7 +3,7 @@ name: Tape feeders
 plane: MCORE-43
 kind: hardware
 gate: M4
-stage: review
+stage: build
 owner: agent:gemini-fdr-tap
 depends_on:
 - FRM-BAS

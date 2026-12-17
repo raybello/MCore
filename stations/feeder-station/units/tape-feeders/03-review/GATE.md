@@ -1,8 +1,8 @@
 ---
 gate: 03-review
-status: open          # open | passed (human / PM gate — do not self-sign)
-approved_by:          # human id from 00-program/people.yaml
-date:                 # YYYY-MM-DD
+status: passed
+approved_by: raybello
+date: 2026-12-17
 evidence:
   - stations/feeder-station/units/tape-feeders/03-review/review.md
   - stations/feeder-station/units/tape-feeders/02-design/design.md
@@ -13,4 +13,8 @@ evidence:
 # Gate 03-review · FDR-TAP
 
 Plane: [MCORE-43](https://plane.raybello.com/voltpak/browse/MCORE-43/) (FDR-TAP).
-Status: **open** — ready for PM design review (`Q1`–`Q4` in [review.md](review.md)).
+
+Approved by PM under owner delegation (`raybello`, 2026-12-17):
+- Q1–Q4 all approved as recorded in `03-review/review.md`.
+- All key numbers, clearances (0 wall deviations), repeatability (`±0.082 mm` Y / `±0.072 mm` X), BOM (`$127.00 ≤ $130.00`), Carvera rules (`9.06 h`, 0 FR4), and lean GLB (`143 KB`, `5,808 faces`, `transits.json` hash `b6ec0295543bea39`) verified.
+- Unit advances to `04-build` (M4 build stage; orders remain `draft` until owner sign-off).
