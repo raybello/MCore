@@ -3,7 +3,7 @@
 // a command (SW-UI-R19, R20).
 import { createStore } from "zustand/vanilla";
 import { ApiError, OrcApi, type FetchLike } from "@/lib/api";
-import { buildActivities, recipeSteps, type ActivityNode, type StepLike } from "@/lib/activities";
+import { buildActivities, type ActivityNode, type StepLike } from "@/lib/activities";
 import { refuseCountdown } from "@/lib/control";
 import { planHighlights, stepsKey, type Highlights } from "@/lib/plan";
 import { FrameBuffer, ReplayCursor } from "@/lib/replay";
@@ -375,27 +375,48 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
       rebuildTree();
     },
 
-    async openRecipe(name: string, slots: number[], waferD: number): Promise<void> {
+    async openRecipe(name: string, slots: number[], waferD: number, forceRecompute = false): Promise<void> {
       try {
-        const doc = await api.recipe(name);
-        actions.setProgram({ kind: "recipe", name: doc.name, version: doc.version, steps: recipeSteps(doc.recipe) });
-        await actions.dryRunRecipe(slots, waferD);
+        const cur = get().program;
+        if (cur?.kind === "recipe" && cur.name === name) {
+          await actions.dryRunRecipe(slots, waferD, forceRecompute);
+          return;
+        }
+        set({ planBusy: true });
+        const [doc, plan] = await Promise.all([api.recipe(name), api.planRecipe(name, slots, waferD, forceRecompute)]);
+        const steps: StepLike[] = plan.steps.map((s) => ({ id: s.id, action: s.action, args: {}, wafer: s.id.includes(".") ? s.id.split(".")[0] : null }));
+        set({
+          program: { kind: "recipe", name: doc.name, version: doc.version, steps },
+          plan,
+          planKey: stepsKey({ recipe: doc.name, slots, waferD }),
+          highlights: planHighlights(plan, null),
+          selectedStep: null,
+          runSteps: {},
+          currentStep: null,
+          runClock: NO_RUN,
+        });
+        rebuildTree();
+        const tag = plan.cache?.hit ? " (cached)" : "";
+        say(plan.ok ? "ok" : "warn", `Dry run ${plan.status.toUpperCase()}${tag}: ${plan.steps.length} steps, ${Math.round(plan.est_total_s / 60)} min`);
       } catch (e) {
         fail(e, `Open recipe ${name}`);
+      } finally {
+        set({ planBusy: false });
       }
     },
 
-    async dryRunRecipe(slots: number[], waferD: number): Promise<PlanResult | null> {
+    async dryRunRecipe(slots: number[], waferD: number, forceRecompute = false): Promise<PlanResult | null> {
       const p = get().program;
       if (!p || p.kind !== "recipe") return null;
       set({ planBusy: true });
       try {
-        const plan = await api.planRecipe(p.name, slots, waferD);
+        const plan = await api.planRecipe(p.name, slots, waferD, forceRecompute);
         // the scheduled list (per wafer ids W01.load ...) replaces the recipe outline
         const steps: StepLike[] = plan.steps.map((s) => ({ id: s.id, action: s.action, args: {}, wafer: s.id.includes(".") ? s.id.split(".")[0] : null }));
         set({ program: { ...p, steps }, plan, planKey: stepsKey({ recipe: p.name, slots, waferD }), highlights: planHighlights(plan, null) });
         rebuildTree();
-        say(plan.ok ? "ok" : "warn", `Dry run ${plan.status.toUpperCase()}: ${plan.steps.length} steps, ${Math.round(plan.est_total_s / 60)} min`);
+        const tag = plan.cache?.hit ? " (cached)" : "";
+        say(plan.ok ? "ok" : "warn", `Dry run ${plan.status.toUpperCase()}${tag}: ${plan.steps.length} steps, ${Math.round(plan.est_total_s / 60)} min`);
         return plan;
       } catch (e) {
         fail(e, "Dry run");

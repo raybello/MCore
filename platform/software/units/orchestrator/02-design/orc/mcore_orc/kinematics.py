@@ -87,6 +87,9 @@ class Mount:
 
 
 MOUNT = Mount()
+_MOUNT_T = MOUNT.T()
+_JOINT_Z_SIGN = tuple(int(j[2][2]) for j in URDF_JOINTS)  # every URDF joint axis is (0, 0, +1) or (0, 0, -1)
+_FLANGE_T = _T(np.eye(3), np.array([0.0, 0.0, FLANGE_Z6]))
 ATC, ATC_R = 0.035, 0.030
 FORK_PITCH, FORK_CRANK, FORK_LH, FORK_V = 30 * D2R, -30 * D2R, 0.170, 0.060
 NOZZLE_L = 0.100
@@ -184,22 +187,40 @@ def tool_model(name: str | None) -> Tool:
 
 
 def fk_frames(q, mount: Mount = MOUNT) -> list[np.ndarray]:
-    m = mount.T()
+    m = _MOUNT_T if mount is MOUNT else mount.T()
     fr = [m.copy()]
-    for jf, j, qi in zip(JOINT_FIXED, URDF_JOINTS, q):
-        m = m @ jf @ _T(_axang(j[2], qi), np.zeros(3))
-        fr.append(m.copy())
+    for jf, sgn, qi in zip(JOINT_FIXED, _JOINT_Z_SIGN, q):
+        c = math.cos(qi)
+        s = sgn * math.sin(qi)
+        # m = m @ jf @ Rz(sgn * qi): rotate columns 0 and 1 of (m @ jf) in-place
+        mf = m @ jf
+        c0 = mf[:3, 0].copy()
+        c1 = mf[:3, 1].copy()
+        mf[:3, 0] = c0 * c + c1 * s
+        mf[:3, 1] = -c0 * s + c1 * c
+        m = mf
+        fr.append(m)
     return fr
 
 
+def flange_from_frames(fr: list[np.ndarray]) -> np.ndarray:
+    f = fr[-1].copy()
+    f[:3, 3] = f[:3, 3] + f[:3, 2] * FLANGE_Z6
+    return f
+
+
+def tcp_from_flange(f: np.ndarray, tool: Tool):
+    R = f[:3, :3]
+    return R @ tool.t_tcp + f[:3, 3], R
+
+
 def flange(q, mount: Mount = MOUNT) -> np.ndarray:
-    return fk_frames(q, mount)[-1] @ _T(np.eye(3), np.array([0, 0, FLANGE_Z6]))
+    return flange_from_frames(fk_frames(q, mount))
 
 
 def tcp(q, tool: Tool, mount: Mount = MOUNT):
     """TCP position and the FLANGE rotation (the tool frame is flange R @ tool.R)."""
-    f = flange(q, mount)
-    return f[:3, :3] @ tool.t_tcp + f[:3, 3], f[:3, :3]
+    return tcp_from_flange(flange(q, mount), tool)
 
 
 def tool_R(tool: Tool) -> np.ndarray:

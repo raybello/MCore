@@ -116,11 +116,19 @@ export interface PlanStep {
   est_s?: number;
 }
 
+export interface PlanCacheInfo {
+  hit: boolean;
+  key: string;
+  source: string;
+  fingerprint: string;
+}
+
 export interface PlanResult {
   ok: boolean;
   status: Status3;
   steps: PlanStep[];
   est_total_s: number;
+  cache?: PlanCacheInfo;
 }
 
 export interface StateFrameData {

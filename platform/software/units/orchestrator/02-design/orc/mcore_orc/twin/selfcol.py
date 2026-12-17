@@ -18,6 +18,7 @@ at the 270 mm reach (DM4310 ≤ 0.3°), the same order as the ICD-03 3 mm fork-t
 from __future__ import annotations
 
 import itertools
+import math
 from functools import lru_cache
 from pathlib import Path
 
@@ -108,23 +109,46 @@ class SelfCheck:
                 out += [(ln, t) for ln in LINKS if MOUNTED_ON.get(t) != ln]
         return out
 
-    def _objects(self, q_deg, tool, wafer):
-        poses = link_poses_mm(q_deg)
+    def _objects(self, q_deg, tool, wafer, precomputed=None):
+        if precomputed is not None:
+            fr, placed = precomputed
+            dz = K.DECK_TOP_Z * 1000.0
+            poses = {}
+            for name, m in zip(LINKS, fr):
+                mm = m.copy()
+                mm[:3, 3] *= 1000.0
+                mm[2, 3] += dz
+                poses[name] = mm
+        else:
+            fr, placed = self.twin._placed_with_frames(q_deg, tool, wafer)
+            dz = K.DECK_TOP_Z * 1000.0
+            poses = {}
+            for name, m in zip(LINKS, fr):
+                mm = m.copy()
+                mm[:3, 3] *= 1000.0
+                mm[2, 3] += dz
+                poses[name] = mm
         objs = {}
         for ln in LINKS:
             bvh, dev, hv, hull, coarse = self.links[ln]
-            tf = _tf(poses[ln])
-            objs[ln] = (fcl.CollisionObject(bvh, tf), dev, hv @ poses[ln][:3, :3].T + poses[ln][:3, 3],
+            pm = poses[ln]
+            tf = _tf(pm)
+            w = hv @ pm[:3, :3].T + pm[:3, 3]
+            objs[ln] = (fcl.CollisionObject(bvh, tf), dev, w.min(0), w.max(0),
                         fcl.CollisionObject(hull, tf),
                         (fcl.CollisionObject(coarse[0], tf), coarse[1]) if coarse else None)
-        for body, m in self.twin.placed_moving(q_deg, tool, wafer):
+        for body, m in placed:
             if body.name in TOOL_BODIES:
-                o = fcl.CollisionObject(body.geom, _tf(m))
-                objs[body.name] = (o, body.deviation, body.local_verts @ m[:3, :3].T + m[:3, 3], o, None)
+                tf = _tf(m)
+                o = fcl.CollisionObject(body.geom, tf)
+                h = fcl.CollisionObject(body.hull_geom, tf) if body.hull_geom is not None else o
+                av = body.aabb_verts if body.aabb_verts is not None else body.local_verts
+                w = av @ m[:3, :3].T + m[:3, 3]
+                objs[body.name] = (o, body.deviation, w.min(0), w.max(0), h, None)
         return objs
 
     def check(self, q_deg, tool=None, wafer=False, margin: float = 0.0, first_failure: bool = False,
-              report_allowed: bool = False):
+              report_allowed: bool = False, precomputed=None):
         """Pair results (a, "SELF", b, distance, rule, status); with first_failure, stop at the first failing pair."""
         key = (tuple(round(float(v), 3) for v in q_deg), tool, bool(wafer), margin, first_failure, report_allowed)
         hit = self._cache.get(key)
@@ -132,24 +156,26 @@ class SelfCheck:
             return hit
         if len(self._cache) > 50_000:
             self._cache.clear()
-        out = self._check(q_deg, tool, wafer, margin, first_failure, report_allowed)
+        out = self._check(q_deg, tool, wafer, margin, first_failure, report_allowed, precomputed=precomputed)
         self._cache[key] = out
         return out
 
-    def _check(self, q_deg, tool, wafer, margin, first_failure, report_allowed):
+    def _check(self, q_deg, tool, wafer, margin, first_failure, report_allowed, precomputed=None):
         from .validator import PairResult
 
-        objs = self._objects(q_deg, tool, wafer)
+        objs = self._objects(q_deg, tool, wafer, precomputed=precomputed)
         req = fcl.DistanceRequest()
         out = []
         for a, b in self.pairs(objs):
-            oa, da, wa, ha, ca = objs[a]
-            ob, db, wb, hb, cb = objs[b]
+            oa, da, alo, ahi, ha, ca = objs[a]
+            ob, db, blo, bhi, hb, cb = objs[b]
             near = a in LINKS and b in LINKS and LINKS.index(b) - LINKS.index(a) == 2
             base_rule = NEAR_RULE_MM if near else SELF_RULE_MM
             rule = base_rule + margin
-            gap = np.maximum(np.maximum(wb.min(0) - wa.max(0), wa.min(0) - wb.max(0)), 0.0)
-            gd = float(np.linalg.norm(gap))
+            gx = max(blo[0] - ahi[0], alo[0] - bhi[0], 0.0)
+            gy = max(blo[1] - ahi[1], alo[1] - bhi[1], 0.0)
+            gz = max(blo[2] - ahi[2], alo[2] - bhi[2], 0.0)
+            gd = math.sqrt(gx * gx + gy * gy + gz * gz)
             if gd > rule + da + db + 1.0:
                 out.append(PairResult(a, "SELF", b, round(gd, 2), base_rule, "ok", True))
                 continue
@@ -183,5 +209,6 @@ class SelfCheck:
                 return out
         return out
 
-    def ok(self, q_deg, tool=None, wafer=False, margin: float = 0.0) -> bool:
-        return all(p.status == "ok" for p in self.check(q_deg, tool, wafer, margin, first_failure=True))
+    def ok(self, q_deg, tool=None, wafer=False, margin: float = 0.0, precomputed=None) -> bool:
+        return all(p.status == "ok" for p in self.check(q_deg, tool, wafer, margin, first_failure=True,
+                                                        precomputed=precomputed))

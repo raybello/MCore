@@ -174,11 +174,15 @@ export class OrcApi {
     fd.append("file", new Blob([text], { type: "text/plain" }), name);
     return this.request<{ kind: string; steps: SequenceStep[] }>("POST", "/sequences/upload", fd);
   }
-  planSteps(steps: SequenceStep[]) {
-    return this.request<PlanResult>("POST", "/plan", { steps });
+  planSteps(steps: SequenceStep[], forceRecompute = false) {
+    return this.request<PlanResult>("POST", "/plan", forceRecompute ? { steps, force_recompute: true } : { steps });
   }
-  planRecipe(recipe: string, cassette_slots: number[], wafer_d_mm: number) {
-    return this.request<PlanResult>("POST", "/plan", { recipe, cassette_slots, wafer_d_mm });
+  planRecipe(recipe: string, cassette_slots: number[], wafer_d_mm: number, forceRecompute = false) {
+    return this.request<PlanResult>(
+      "POST",
+      "/plan",
+      forceRecompute ? { recipe, cassette_slots, wafer_d_mm, force_recompute: true } : { recipe, cassette_slots, wafer_d_mm },
+    );
   }
   startRecipe(recipe: string, version: string | undefined, cassette_slots: number[], wafer_d_mm: number) {
     return this.request<{ run_id: string; steps: number }>("POST", "/runs", { recipe, version, cassette_slots, wafer_d_mm });

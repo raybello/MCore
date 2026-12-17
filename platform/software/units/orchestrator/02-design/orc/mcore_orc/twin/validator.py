@@ -37,7 +37,21 @@ CONFIG = Path(__file__).resolve().parents[1] / "config" / "twin.yaml"
 # (04-build/src/twin-native) runs on the same call; any disagreement is logged and the call is refused (red).
 # "native": the native checker answers. Switching the engine to "native" needs its own owner review (PR #82).
 CHECKER_ENV = "MCORE_ORC_TWIN_CHECKER"
-CHECKERS = ("python", "shadow", "native")
+CHECKERS = ("python", "shadow", "native", "auto")
+
+
+def resolve_checker(checker: str | None = None) -> str:
+    """Resolve the twin checker mode: 'auto' uses 'native' when mcore_twin_native is importable, else 'python'."""
+    mode = checker or os.environ.get(CHECKER_ENV, "python") or "python"
+    if mode not in CHECKERS:
+        raise ValueError(f"{CHECKER_ENV}={mode!r}: one of {', '.join(CHECKERS)}")
+    if mode == "auto":
+        try:
+            import mcore_twin_native  # noqa: F401
+            return "native"
+        except ImportError:
+            return "python"
+    return mode
 
 
 def load_config() -> dict:
@@ -77,6 +91,10 @@ class MovingBody:
     deviation: float
     fine: fcl.CollisionGeometry | None = None  # ARM-INT point model (spheres of r_vox), checked when the hull fails
     local_faces: np.ndarray | None = None  # triangles of local_verts, for the app's 3D view (GET /twin/arm)
+    aabb_verts: np.ndarray | None = None   # convex hull vertices (exact same AABB under any rigid transform)
+    hull_geom: fcl.CollisionGeometry | None = None  # convex hull BVH for fast conservative broadphase
+    hull_verts: np.ndarray | None = None
+    hull_faces: np.ndarray | None = None
 
 
 @dataclass
@@ -190,7 +208,9 @@ def fork_body() -> MovingBody:
         fs.append(f + off)
         off += len(v)
     v, f = np.vstack(vs), np.vstack(fs).astype(np.int64)
-    return MovingBody("fork-neck", "tool", _bvh(v, f), v, dev, None, f)
+    hv, hf = _hull(v)
+    return MovingBody("fork-neck", "tool", _bvh(v, f), v, dev, None, f,
+                      aabb_verts=hv, hull_geom=_bvh(hv, hf), hull_verts=hv, hull_faces=hf)
 
 
 def _rot(R: np.ndarray, t: np.ndarray) -> fcl.Transform:
@@ -203,9 +223,7 @@ _REACH: list = []
 class Twin:
     def __init__(self, geo: CellGeometry | None = None, config: dict | None = None,
                  exclusions: tuple[str, ...] = (), checker: str | None = None):
-        self.checker = checker or os.environ.get(CHECKER_ENV, "python") or "python"
-        if self.checker not in CHECKERS:
-            raise ValueError(f"{CHECKER_ENV}={self.checker!r}: one of {', '.join(CHECKERS)}")
+        self.checker = resolve_checker(checker)
         self._native = None
         self.shadow_log: dict = {"check_path": 0, "rrt_connect": 0, "disagreements": []}
         self.cfg = config or load_config()
@@ -307,7 +325,8 @@ class Twin:
                 q = list(rng.uniform(lo, hi))
                 for tool, wafer in (("fork", True), ("docking", False)):
                     for body, m in self.placed_moving(q, tool, wafer):
-                        w = body.local_verts @ m[:3, :3].T + m[:3, 3]
+                        av = body.aabb_verts if body.aabb_verts is not None else body.local_verts
+                        w = av @ m[:3, :3].T + m[:3, 3]
                         r_max = max(r_max, float(np.max(np.hypot(w[:, 0] - cx, w[:, 1] - cy))))
                         z_lo, z_hi = min(z_lo, float(w[:, 2].min())), max(z_hi, float(w[:, 2].max()))
             self._reach = (r_max, z_lo, z_hi)
@@ -352,6 +371,24 @@ class Twin:
             self.static.append(StaticBody(key, unit, self.part_station(unit, parts[0].name), v, f, names,
                                           max(p.deviation for p in parts), obj, v.min(0), v.max(0),
                                           np.array(seat, bool), key.split("|")[1] if "|" in key else None))
+        # Precompute vectorized AABB tables and per-body flags for fast pose/path checks.
+        srules = st.get("rules", {})
+        self._srules = srules
+        self._struct_max_rule = float(max(srules.values())) if srules else 0.0
+        self._static_lo = np.array([sb.lo for sb in self.static], float) if self.static else np.zeros((0, 3))
+        self._static_hi = np.array([sb.hi for sb in self.static], float) if self.static else np.zeros((0, 3))
+        self._is_structure = [sb.station in srules for sb in self.static]
+        self._struct_idx = [i for i, flag in enumerate(self._is_structure) if flag]
+        self._static_art_idx: dict[str, list[int]] = {}
+        for i, sb in enumerate(self.static):
+            if sb.articulation is not None:
+                self._static_art_idx.setdefault(sb.articulation, []).append(i)
+        self._is_cradle_arr = [self._is_cradle(sb) for sb in self.static]
+        self._is_mount_arr = ["|mount:" in sb.key for sb in self.static]
+        self._static_part = [sb.key.split(":", 1)[1] if ":" in sb.key else "" for sb in self.static]
+        self._mount_contact_set = {(b, pt) for mc in st.get("mount_contact", [])
+                                   for b in mc["bodies"] for pt in mc["parts"]}
+        self._overhead_art = [bool(arts.get(sb.articulation or "", {}).get("overhead")) for sb in self.static]
 
     def articulation_matrix(self, key: str, value: float, body: StaticBody) -> np.ndarray:
         a = self.cfg["articulations"][key]
@@ -394,12 +431,14 @@ class Twin:
     def set_articulation(self, key: str, value: float) -> None:
         """0 = closed (as exported), 1 = open. Lids follow the live lid read-back (SW-ORC-R30)."""
         self.articulation_values[key] = float(value)
-        for b in self.static:
-            if b.articulation == key:
-                m = self.articulation_matrix(key, value, b)
-                b.obj.setTransform(_rot(m[:3, :3], m[:3, 3]))
-                w = b.verts @ m[:3, :3].T + m[:3, 3]
-                b.lo, b.hi = w.min(0), w.max(0)
+        for idx in self._static_art_idx.get(key, ()):
+            b = self.static[idx]
+            m = self.articulation_matrix(key, value, b)
+            b.obj.setTransform(_rot(m[:3, :3], m[:3, 3]))
+            w = b.verts @ m[:3, :3].T + m[:3, 3]
+            b.lo, b.hi = w.min(0), w.max(0)
+            self._static_lo[idx] = b.lo
+            self._static_hi[idx] = b.hi
 
     # ------------------------------------------------------------------ moving bodies
     def _build_moving(self) -> None:
@@ -444,36 +483,43 @@ class Twin:
         v, f = wafer_prism()
         self.wafer = MovingBody("wafer", "wafer", _bvh(v, f), v, 0.0, None, f)
 
-    def placed_moving(self, q_deg, tool: str | None, wafer: bool) -> list[tuple[MovingBody, np.ndarray]]:
-        """Moving bodies with their 4x4 bench-frame transforms for joint angles q (degrees)."""
+    def _placed_with_frames(self, q_deg, tool: str | None, wafer: bool) -> tuple[list[np.ndarray], list[tuple[MovingBody, np.ndarray]]]:
+        """Compute FK frames once and return (fr, placed_moving) for joint angles q (degrees)."""
         q = K.rad(q_deg)
         fr = K.fk_frames(q)
-        off = np.eye(4)
-        off[2, 3] = K.DECK_TOP_Z
+        dz = K.DECK_TOP_Z * 1000.0
         out = []
         for i, body in enumerate(self.links, start=1):
-            m = off @ fr[i]
+            m = fr[i].copy()
             m[:3, 3] *= 1000.0
+            m[2, 3] += dz
             out.append((body, m))
-        fl = off @ K.flange(q)
+        f = K.flange_from_frames(fr)
+        fl = f.copy()
         fl[:3, 3] *= 1000.0
+        fl[2, 3] += dz
         tname = "fork" if tool == "fork" else ("none" if tool in (None, "none") else "docking")
         out.append((self.tools[tname], fl))
         if tool == "fork":
             out.append((self.neck, fl))
-            tcp, R = K.tcp(q, K.tool_model("fork"))
+            tcp, R = K.tcp_from_flange(f, K.TOOLS["fork"])
             zf = R[:, 2]
             heading = math.atan2(zf[1], zf[0]) - K.FORK_CRANK
-            yp = np.array([math.cos(heading), math.sin(heading), 0.0])
-            zp = np.array([0, 0, 1.0])
-            Rp = np.column_stack([np.cross(yp, zp), yp, zp])
+            ch, sh = math.cos(heading), math.sin(heading)
             mp = np.eye(4)
-            mp[:3, :3] = Rp
-            mp[:3, 3] = K.to_bench(tcp)
+            mp[0, 0], mp[1, 0] = sh, -ch
+            mp[0, 1], mp[1, 1] = ch, sh
+            mp[0, 3] = tcp[0] * 1000.0
+            mp[1, 3] = tcp[1] * 1000.0
+            mp[2, 3] = tcp[2] * 1000.0 + dz
             out.append((self.tines, mp))
             if wafer:
                 out.append((self.wafer, mp))
-        return out
+        return fr, out
+
+    def placed_moving(self, q_deg, tool: str | None, wafer: bool) -> list[tuple[MovingBody, np.ndarray]]:
+        """Moving bodies with their 4x4 bench-frame transforms for joint angles q (degrees)."""
+        return self._placed_with_frames(q_deg, tool, wafer)[1]
 
     def _bound_leg(self, e: dict) -> None:
         """PM decisions 2026-12-15: along a named fixed leg the excused pairs penetrate at most `max_penetration_mm`;
@@ -504,14 +550,12 @@ class Twin:
     def _near_structure(self, blo: np.ndarray, bhi: np.ndarray, extra: float) -> set[int]:
         """Indices (into self.static) of structure bodies whose AABB is within the largest structure rule + extra of
         the moving body's AABB; the others cannot violate any structure rule (one vectorized test, no rule lookup)."""
-        st = self.cfg.get("structure") or {}
-        idx = [i for i, sb in enumerate(self.static) if sb.station in st.get("rules", {})]
-        if not idx:
+        if not self._struct_idx:
             return set()
-        lo = np.array([self.static[i].lo for i in idx])
-        hi = np.array([self.static[i].hi for i in idx])
-        gap = np.linalg.norm(np.maximum(np.maximum(lo - bhi, blo - hi), 0.0), axis=1)
-        lim = max(st["rules"].values()) + extra
+        idx = self._struct_idx
+        diff = np.maximum(np.maximum(self._static_lo[idx] - bhi, blo - self._static_hi[idx]), 0.0)
+        gap = np.sqrt((diff * diff).sum(axis=1))
+        lim = self._struct_max_rule + extra
         return {i for i, g in zip(idx, gap) if g <= lim}
 
     # ------------------------------------------------------------------ checks
@@ -576,10 +620,17 @@ class Twin:
         if not self._cradle_box:
             return False
         lo, hi = self._cradle_box
-        for body, m in self.placed_moving(q_deg, "docking", False) + self.placed_moving(q_deg, "fork", True):
-            w = body.local_verts @ m[:3, :3].T + m[:3, 3]
-            gap = np.maximum(np.maximum(lo - w.max(0), w.min(0) - hi), 0.0)
-            if float(np.linalg.norm(gap)) <= self.CRADLE_NEAR_MM:
+        _fr, placed = self._placed_with_frames(q_deg, "fork", True)
+        # Also include the docking tool body at the same flange frame (placed[6][1]).
+        fl = placed[6][1]
+        for body, m in (*placed, (self.tools["docking"], fl)):
+            av = body.aabb_verts if body.aabb_verts is not None else body.local_verts
+            w = av @ m[:3, :3].T + m[:3, 3]
+            wlo, whi = w.min(0), w.max(0)
+            gx = max(lo[0] - whi[0], wlo[0] - hi[0], 0.0)
+            gy = max(lo[1] - whi[1], wlo[1] - hi[1], 0.0)
+            gz = max(lo[2] - whi[2], wlo[2] - hi[2], 0.0)
+            if gx * gx + gy * gy + gz * gz <= self.CRADLE_NEAR_MM * self.CRADLE_NEAR_MM:
                 return True
         return False
 
@@ -607,55 +658,77 @@ class Twin:
         """Fast yes/no for the planner: every pair rule + PLAN_MARGIN met (early exit on the first failure)."""
         if K.joint_margin_deg(K.rad(q_deg)) < self.rules["joint_margin_deg"]:
             return False
-        if not self.selfcheck.ok(q_deg, tool, wafer, margin=self.PLAN_MARGIN):  # arm self-collision (R37)
+        fr, placed = self._placed_with_frames(q_deg, tool, wafer)
+        if not self.selfcheck.ok(q_deg, tool, wafer, margin=self.PLAN_MARGIN, precomputed=(fr, placed)):
             return False
         self._q_now = q_deg
         self._handoff_now = None   # the planner never plans a hand-off segment
         r = self.rules
         req = fcl.DistanceRequest()
         wl = self.cfg["walls"]
-        for body, m in self.placed_moving(q_deg, tool, wafer):
-            w = body.local_verts @ m[:3, :3].T + m[:3, 3]
+        owns_set = set(_owns(own_station))
+        near_lim = self._struct_max_rule + self.PLAN_MARGIN + 1.0
+        static_lo, static_hi = self._static_lo, self._static_hi
+        is_struct = self._is_structure
+        is_cradle_arr = self._is_cradle_arr
+        overhead_art = self._overhead_art
+        absent = self.absent
+        art_vals = self.articulation_values
+        pair_rules = self.pair_rules
+        for body, m in placed:
+            av = body.aabb_verts if body.aabb_verts is not None else body.local_verts
+            w = av @ m[:3, :3].T + m[:3, 3]
             blo, bhi = w.min(0), w.max(0)
             if min(blo[0] - wl["x"][0], wl["x"][1] - bhi[0], blo[1] - wl["y"][0], wl["y"][1] - bhi[1],
                    wl["roof_z"] - bhi[2]) < r["arm_walls"] + self.PLAN_MARGIN:
                 return False
             if body.kind == "link" and body.name != "link1" and \
-                    float(w[:, 2].min() - wl["deck_z"]) < r["arm_deck"] + self.PLAN_MARGIN:
+                    float(blo[2] - wl["deck_z"]) < r["arm_deck"] + self.PLAN_MARGIN:
                 return False
             obj = None
-            near = self._near_structure(blo, bhi, self.PLAN_MARGIN + 1.0)
-            structure = (self.cfg.get("structure") or {}).get("rules", {})
+            hull_obj = None
+            tf = None
+            diff = np.maximum(np.maximum(static_lo - bhi, blo - static_hi), 0.0)
+            gaps = np.sqrt((diff * diff).sum(axis=1))
             for i, sb in enumerate(self.static):
-                if sb.unit in self.absent or (sb.station in structure and i not in near):
+                if sb.unit in absent:
                     continue
-                own = sb.station in _owns(own_station)
+                gap_d = float(gaps[i])
+                if is_struct[i] and gap_d > near_lim:
+                    continue
+                own = sb.station in owns_set
                 if body.kind == "link":
                     rule = r["arm_own_station"] if own else r["arm_other_station"]
                 elif own:
-                    art = self.cfg["articulations"].get(sb.articulation or "", {})
-                    lid = art.get("overhead") and self.articulation_values.get(sb.articulation, 0) > 0.5
+                    lid = overhead_art[i] and art_vals.get(sb.articulation, 0) > 0.5
                     rule = r["tool_raised_lid"] if lid else r["tool_own_station"]
                 else:
                     rule = r["tool_other_station"]
-                rule = self.pair_rules.get((body.name, sb.key), self.pair_rules.get((body.name, sb.unit), rule))
-                if sb.station in (self.cfg.get("structure") or {}).get("rules", {}):
+                rule = pair_rules.get((body.name, sb.key), pair_rules.get((body.name, sb.unit), rule))
+                if is_struct[i]:
                     ar = self._structure_rule(body.name, sb)
                     if ar is None:
                         continue
                     rule = ar
                 rule += self.PLAN_MARGIN
-                gap = np.maximum(np.maximum(sb.lo - bhi, blo - sb.hi), 0.0)
-                if float(np.linalg.norm(gap)) > rule + 1.0:
+                if gap_d > rule + 1.0:
                     continue
+                if tf is None:
+                    tf = _rot(m[:3, :3], m[:3, 3])
+                if body.hull_geom is not None:
+                    if hull_obj is None:
+                        hull_obj = fcl.CollisionObject(body.hull_geom, tf)
+                    dh = fcl.distance(hull_obj, sb.obj, req, fcl.DistanceResult())
+                    if dh - body.deviation - sb.deviation >= rule:
+                        continue
                 if obj is None:
-                    obj = fcl.CollisionObject(body.geom, _rot(m[:3, :3], m[:3, 3]))
+                    obj = fcl.CollisionObject(body.geom, tf)
                 d = fcl.distance(obj, sb.obj, req, fcl.DistanceResult())
                 d -= body.deviation   # the moving body's own tessellation bound (the ARM-WEE fork mesh; 0 for the rest)
                 if d - sb.deviation < rule and body.fine is not None:
-                    d = fcl.distance(fcl.CollisionObject(body.fine, _rot(m[:3, :3], m[:3, 3])), sb.obj, req,
+                    d = fcl.distance(fcl.CollisionObject(body.fine, tf), sb.obj, req,
                                      fcl.DistanceResult())
-                if d - sb.deviation < rule and body.kind == "link" and self._is_cradle(sb):
+                if d - sb.deviation < rule and body.kind == "link" and is_cradle_arr[i]:
                     d = self._vendor_distance(body.name, m, sb)[0] + sb.deviation   # exact link mesh (R37 floor)
                 if d - sb.deviation < rule:
                     return False
@@ -683,70 +756,139 @@ class Twin:
                            messages=list(hit.messages))
 
     def _check_pose(self, q_deg, tool: str | None = None, wafer: bool = False, own_station: str | None = None,
-                    contact_ok: bool = False) -> CheckResult:
+                    contact_ok: bool = False, best: dict[tuple[str, str], float] | None = None) -> CheckResult:
         """All pair rules at one pose. `own_station` = the station this move serves (its 10 mm / 3 mm rules);
-        `contact_ok` = designed contact at the seat (wafer/paddle with the seat parts, tool with the cradle)."""
+        `contact_ok` = designed contact at the seat (wafer/paddle with the seat parts, tool with the cradle).
+        When `best` is supplied by `_check_path`, pairs whose lower bound cannot beat the path minimum so far
+        are skipped (exact same path result; non-excusable, non-cradle pairs only)."""
         self._q_now = q_deg
         self._handoff_now = own_station if contact_ok and isinstance(own_station, str) else None
         r = self.rules
         res = CheckResult(True, "ok", joint_margin_deg=K.joint_margin_deg(K.rad(q_deg)))
         mins: dict[tuple[str, str], PairResult] = {}
         req = fcl.DistanceRequest(enable_nearest_points=False)
-        for body, m in self.placed_moving(q_deg, tool, wafer):
-            w = body.local_verts @ m[:3, :3].T + m[:3, 3]
+        owns_set = set(_owns(own_station))
+        wl = self.cfg["walls"]
+        near_lim = self._struct_max_rule + 25.0
+        static_lo, static_hi = self._static_lo, self._static_hi
+        is_struct = self._is_structure
+        is_cradle_arr = self._is_cradle_arr
+        overhead_art = self._overhead_art
+        absent = self.absent
+        art_vals = self.articulation_values
+        pair_rules = self.pair_rules
+        has_scoped = bool(self.scoped_contacts)
+        dist_memo = self.__dict__.setdefault("_dist_memo", {})
+        if len(dist_memo) >= 500_000:
+            dist_memo.clear()
+        q_key = tuple(round(float(v), 3) for v in q_deg)
+        use_memo = all(abs(float(v) - r) < 1e-9 for v, r in zip(q_deg, q_key))
+        fr, placed = self._placed_with_frames(q_deg, tool, wafer)
+        for body, m in placed:
+            av = body.aabb_verts if body.aabb_verts is not None else body.local_verts
+            w = av @ m[:3, :3].T + m[:3, 3]
             blo, bhi = w.min(0), w.max(0)
-            obj = fcl.CollisionObject(body.geom, _rot(m[:3, :3], m[:3, 3]))
-            near = self._near_structure(blo, bhi, 25.0)
-            structure = (self.cfg.get("structure") or {}).get("rules", {})
+            tf = None
+            obj = None
+            hull_obj = None
+            diff = np.maximum(np.maximum(static_lo - bhi, blo - static_hi), 0.0)
+            gaps = np.sqrt((diff * diff).sum(axis=1))
             for i, sb in enumerate(self.static):
-                if sb.unit in self.absent or (sb.station in structure and i not in near):
+                if sb.unit in absent:
                     continue
-                own = sb.station in _owns(own_station)
+                gap_d = float(gaps[i])
+                if is_struct[i] and gap_d > near_lim:
+                    continue
+                own = sb.station in owns_set
                 if body.kind == "link":
                     rule = r["arm_own_station"] if own else r["arm_other_station"]
                 elif own:
-                    art = self.cfg["articulations"].get(sb.articulation or "", {})
-                    lid = art.get("overhead") and self.articulation_values.get(sb.articulation, 0) > 0.5
+                    lid = overhead_art[i] and art_vals.get(sb.articulation, 0) > 0.5
                     rule = r["tool_raised_lid"] if lid else r["tool_own_station"]
                 else:
                     rule = r["tool_other_station"]
-                rule = self.pair_rules.get((body.name, sb.key), self.pair_rules.get((body.name, sb.unit), rule))
-                if sb.station in (self.cfg.get("structure") or {}).get("rules", {}):
+                rule = pair_rules.get((body.name, sb.key), pair_rules.get((body.name, sb.unit), rule))
+                if is_struct[i]:
                     ar = self._structure_rule(body.name, sb)
                     if ar is None:
                         continue
                     rule = ar
-                gap = np.maximum(np.maximum(sb.lo - bhi, blo - sb.hi), 0.0)
-                gap_d = float(np.linalg.norm(gap))
                 key = (body.name, sb.key)
                 if gap_d > rule + 25.0:
                     pr = PairResult(body.name, sb.key, "", round(gap_d, 2), rule, "ok", True)
                 else:
-                    dres = fcl.DistanceResult()
-                    d = fcl.distance(obj, sb.obj, req, dres)
-                    if body.fine is not None and d - sb.deviation < rule:  # refine with the point model
+                    excusable = own and contact_ok and body.kind != "link" and (
+                        body.name in ("wafer", "fork-tines", "fork-neck") or
+                        (contact_ok == "tool" and body.name.startswith("tool-") and body.name != "tool-fork"))
+                    art_v = art_vals.get(sb.articulation, 0.0) if sb.articulation else None
+                    if best is not None and not excusable and not is_cradle_arr[i] and not has_scoped:
+                        bval = best.get(key)
+                        if bval is not None:
+                            u = bval + 0.005 + sb.deviation + body.deviation
+                            first = max(u, rule + sb.deviation) if body.fine is not None else u
+                            if gap_d >= first:
+                                continue
+                            if body.hull_geom is not None:
+                                hkey = (q_key, body.name, i, art_v, 2) if use_memo else None
+                                dh = dist_memo.get(hkey) if hkey is not None else None
+                                if dh is None:
+                                    if tf is None:
+                                        tf = _rot(m[:3, :3], m[:3, 3])
+                                    if hull_obj is None:
+                                        hull_obj = fcl.CollisionObject(body.hull_geom, tf)
+                                    dh = float(fcl.distance(hull_obj, sb.obj, req, fcl.DistanceResult()))
+                                    if hkey is not None:
+                                        dist_memo[hkey] = dh
+                                if dh >= first:
+                                    continue
+                    gkey = (q_key, body.name, i, art_v, 0) if use_memo else None
+                    hit = dist_memo.get(gkey) if gkey is not None else None
+                    if hit is not None:
+                        d, b2 = hit
+                    else:
+                        if tf is None:
+                            tf = _rot(m[:3, :3], m[:3, 3])
+                        if obj is None:
+                            obj = fcl.CollisionObject(body.geom, tf)
                         dres = fcl.DistanceResult()
-                        d = fcl.distance(fcl.CollisionObject(body.fine, _rot(m[:3, :3], m[:3, 3])), sb.obj, req, dres)
-                    part = sb.part_of_face[dres.b2] if 0 <= dres.b2 < len(sb.part_of_face) else ""
-                    seat = 0 <= dres.b2 < len(sb.seat_faces) and bool(sb.seat_faces[dres.b2])
+                        d = float(fcl.distance(obj, sb.obj, req, dres))
+                        b2 = dres.b2
+                        if gkey is not None:
+                            dist_memo[gkey] = (d, b2)
+                    if body.fine is not None and d - sb.deviation < rule:  # refine with the point model
+                        fkey = (q_key, body.name, i, art_v, 1) if use_memo else None
+                        fhit = dist_memo.get(fkey) if fkey is not None else None
+                        if fhit is not None:
+                            d, b2 = fhit
+                        else:
+                            if tf is None:
+                                tf = _rot(m[:3, :3], m[:3, 3])
+                            dres = fcl.DistanceResult()
+                            d = float(fcl.distance(fcl.CollisionObject(body.fine, tf), sb.obj, req, dres))
+                            b2 = dres.b2
+                            if fkey is not None:
+                                dist_memo[fkey] = (d, b2)
+                    part = sb.part_of_face[b2] if 0 <= b2 < len(sb.part_of_face) else ""
+                    seat = 0 <= b2 < len(sb.seat_faces) and bool(sb.seat_faces[b2])
                     d_cons = d - sb.deviation - body.deviation
-                    if d_cons < rule and body.kind == "link" and self._is_cradle(sb):
+                    if d_cons < rule and body.kind == "link" and is_cradle_arr[i]:
                         # the cradle floor is on exact geometry (SW-ORC-R37): the vendor link mesh, its decimation
                         # deviation subtracted, replaces the point model against the cradle parts
                         d_cons, vres = self._vendor_distance(body.name, m, sb)
                         d = d_cons + sb.deviation
-                        dres = vres
-                        part = sb.part_of_face[dres.b2] if 0 <= dres.b2 < len(sb.part_of_face) else part
+                        b2 = vres.b2
+                        part = sb.part_of_face[b2] if 0 <= b2 < len(sb.part_of_face) else part
                     if d <= 0:
                         # In contact. Where the contact may be excused as a designed seat fit, look at every contacting
                         # triangle: the excuse holds only if all of them are seat faces (MCORE-249: with one contact,
                         # a seat triangle could hide the tines 0.91 mm into the CTS spindle shaft). The part named is
                         # the first non-seat triangle, else the first contact.
-                        excusable = own and contact_ok and body.kind != "link" and (
-                            body.name in ("wafer", "fork-tines", "fork-neck") or
-                            (contact_ok == "tool" and body.name.startswith("tool-") and body.name != "tool-fork"))
+                        if tf is None:
+                            tf = _rot(m[:3, :3], m[:3, 3])
+                        if obj is None and body.fine is None:
+                            obj = fcl.CollisionObject(body.geom, tf)
                         cres = fcl.CollisionResult()
-                        fcl.collide(fcl.CollisionObject(body.fine, obj.getTransform()) if body.fine is not None
+                        fcl.collide(fcl.CollisionObject(body.fine, tf) if body.fine is not None
                                     else obj, sb.obj, fcl.CollisionRequest(
                                         num_max_contacts=len(sb.seat_faces) if excusable else 1, enable_contact=True),
                                     cres)
@@ -767,20 +909,19 @@ class Twin:
                 if key not in mins or pr.distance_mm < mins[key].distance_mm:
                     mins[key] = pr
             # walls and deck (planes)
-            wl = self.cfg["walls"]
             dw = min(blo[0] - wl["x"][0], wl["x"][1] - bhi[0], blo[1] - wl["y"][0], wl["y"][1] - bhi[1],
                      wl["roof_z"] - bhi[2])
             pr = PairResult(body.name, "walls", "FRM-ENC inner faces", round(float(dw), 2), r["arm_walls"],
                             "ok" if dw >= r["arm_walls"] else ("red" if dw <= 0 else "amber"))
             mins[(body.name, "walls")] = pr
             if body.kind == "link" and body.name != "link1":
-                dd = float(w[:, 2].min() - wl["deck_z"])
+                dd = float(blo[2] - wl["deck_z"])
                 mins[(body.name, "deck")] = PairResult(body.name, "deck", "deck top", round(dd, 2), r["arm_deck"],
                                                        "ok" if dd >= r["arm_deck"] else ("red" if dd <= 0 else "amber"))
         if self.cradle_zone(q_deg) == "fit" and float(np.max(np.abs(np.asarray(q_deg, float) -
                                                                   np.asarray(K.PARK_DEG, float)))) <= 0.5:
             res.messages.append("seated (designed fit)")   # SW-ORC-R37: the parked arm rests on the park cradle
-        for p in self.selfcheck.check(q_deg, tool, wafer):  # arm self-collision (SW-ORC-R37): link-link, tool-link
+        for p in self.selfcheck.check(q_deg, tool, wafer, precomputed=(fr, placed)):  # arm self-collision (SW-ORC-R37)
             mins[(p.a, f"SELF:{p.b_part}")] = p
         res.min_by_pair = sorted(mins.values(), key=lambda p: p.distance_mm - (p.rule_mm if p.rule_mm > -1e9 else 0))
         res.violations = [p for p in mins.values() if p.status != "ok"]
@@ -823,16 +964,33 @@ class Twin:
         no joint more than 1° between samples; every sample checked. Returns the worst result over the path."""
         samples = sample_path(([q_start] if q_start else []) + list(path_deg), tool, step_mm)
         worst: CheckResult | None = None
-        allv: dict[tuple[str, str], PairResult] = {}
+        allv: dict[tuple[str, ...], PairResult] = {}
+        best: dict[tuple[str, str], float] = {}
         jm = 180.0
+        rank = {"ok": 0, "amber": 1, "red": 2}
+        own = tuple(own_station) if isinstance(own_station, (list, tuple)) else own_station
+        scene_key = (tool, bool(wafer), own, contact_ok, frozenset(self.absent),
+                     tuple(sorted(self.articulation_values.items())), self._scoped_off)
+        cache = self.__dict__.setdefault("_pose_cache", {})
         for qd in samples:
-            c = self.check_pose(qd, tool, wafer, own_station, contact_ok)
+            pkey = (tuple(float(v) for v in qd), *scene_key)
+            c = cache.get(pkey)
+            if c is None:
+                c = self._check_pose(qd, tool, wafer, own_station, contact_ok, best=best if best else None)
+                if not best:  # first sample is unpruned: safe to memoize
+                    if len(cache) >= self.POSE_CACHE_MAX:
+                        cache.clear()
+                    cache[pkey] = c
             jm = min(jm, c.joint_margin_deg)
-            rank = {"ok": 0, "amber": 1, "red": 2}
             for p in c.min_by_pair:
                 k = (p.a, p.b, p.b_part) if p.b == "SELF" else (p.a, p.b)  # self pairs: one entry per body pair
                 if k not in allv or (rank[p.status], -p.distance_mm) > (rank[allv[k].status], -allv[k].distance_mm):
                     allv[k] = p
+                if p.b not in ("SELF", "walls", "deck"):
+                    bk = (p.a, p.b)
+                    prev_b = best.get(bk)
+                    if prev_b is None or p.distance_mm < prev_b:
+                        best[bk] = p.distance_mm
             if worst is None or rank[c.status] > rank[worst.status]:
                 worst = c
         out = CheckResult(worst.ok if worst else True, worst.status if worst else "ok", joint_margin_deg=jm)

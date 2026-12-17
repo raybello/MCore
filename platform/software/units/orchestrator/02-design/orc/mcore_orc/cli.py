@@ -70,6 +70,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--wafer-d", type=float, default=100.0)
         p.add_argument("--data", default="data")
         p.add_argument("--gantt", default="")
+        p.add_argument("--no-cache", action="store_true", help="force dry-run recomputation (bypass plan cache)")
     u = sub.add_parser("add-user")
     u.add_argument("name")
     u.add_argument("role", choices=["viewer", "operator", "engineer"])
@@ -92,18 +93,24 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "plan":
         async def go():
             from .engine import dry_run
+            from .plan_cache import PlanCache
             from .recipes_lib import load_recipe, schedule
             cell = await _sim_cell()
+            cell.plan_cache = PlanCache(Path(a.data) / "plan_cache")
             try:
+                r = load_recipe(a.recipe)
                 cell.model.load_cassette(slots)
-                steps = schedule(load_recipe(a.recipe), slots, cell, a.wafer_d)
-                return dry_run(cell, steps, lot_d_mm=a.wafer_d)
+                steps = schedule(r, slots, cell, a.wafer_d)
+                rmeta = {"name": r.name, "version": r.version, "sha256": r.sha256, "slots": list(slots)}
+                return dry_run(cell, steps, lot_d_mm=a.wafer_d, force_recompute=a.no_cache, recipe_meta=rmeta)
             finally:
                 await cell.close()
         d = asyncio.run(go())
         for st in d["steps"]:
             print(f"{st['index']:3d} {st['id']:28s} {st['status']:5s} {st.get('est_s', 0):7.1f} s  {'; '.join(st['errors'])}")
-        print(f"status {d['status']}, estimated {d['est_total_s'] / 60:.1f} min")
+        cinfo = d.get("cache") or {}
+        ctag = f" (cache {cinfo.get('source', 'miss')})" if cinfo else ""
+        print(f"status {d['status']}, estimated {d['est_total_s'] / 60:.1f} min{ctag}")
         return 0 if d["ok"] else 1
     out = asyncio.run(simulate(a.recipe, slots, Path(a.data), a.wafer_d, save_transits=a.cmd == "plan-transits"))
     print(json.dumps({k: v for k, v in out.items() if k != "alarms"}, indent=1, default=str))

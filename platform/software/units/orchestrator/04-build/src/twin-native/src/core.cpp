@@ -71,7 +71,7 @@ enum { N_LINKS = 7, N_SELF = 13 };
 
 struct Moving {
   int kind;
-  std::shared_ptr<Mesh> geom, fine;
+  std::shared_ptr<Mesh> geom, fine, hull;
   Verts local;
   double dev;
 };
@@ -109,7 +109,12 @@ struct Ctx {  // everything that is constant along one path
   int tool = 1;  // 0 fork, 1 none, 2 docking
   bool wafer = false;
   int contact_ok = 0;  // 0 none, 1 seat, 2 tool
-  std::vector<std::uint8_t> absent, own, structure;
+  std::vector<std::uint8_t> absent, own, structure, cradle;
+  std::vector<std::vector<std::uint8_t>> cradle_seating;  // [moving][static]: designed fit at park
+  bool has_cradle = false;
+  Q park{}, park_exit{};
+  Vec3 exit_flange = Vec3::Zero();
+  double cradle_zone_mm = 0, cradle_fit_floor = 0, cradle_zone_floor = 0;
   std::vector<Mat4> tf;
   std::vector<Vec3> lo, hi;
   std::vector<std::vector<double>> rule;               // [moving][static]; NaN = pair not checked
@@ -261,6 +266,23 @@ static bool on_leg(const Q &q, const Q &inner, const Q &outer, double tol = 0.05
   return worst <= tol;
 }
 
+enum CradleZone { CZ_NONE = 0, CZ_APPROACH = 1, CZ_FIT = 2 };
+
+static int cradle_zone_of(const Model &M, const Ctx &c, const Q &q, const std::array<Mat4, 7> &fr, bool &at_park) {
+  at_park = false;
+  if (!c.has_cradle) return CZ_NONE;
+  double md = 0;
+  for (int i = 0; i < 6; ++i) md = std::max(md, std::abs(q[i] - c.park[i]));
+  if (md <= 0.5) {
+    at_park = true;
+    return CZ_FIT;
+  }
+  if (on_leg(q, c.park, c.park_exit, 0.05)) return CZ_FIT;
+  if (std::abs(q[0] - c.park[0]) > 15.0) return CZ_NONE;
+  Vec3 fl_mm = flange_of(M, fr).block<3, 1>(0, 3) * 1000.0;
+  return (fl_mm - c.exit_flange).norm() <= c.cradle_zone_mm ? CZ_APPROACH : CZ_NONE;
+}
+
 static bool excused(const Ctx &c, const std::vector<int> &ids, const Q &q) {
   for (int id : ids) {
     const Contact &k = c.contacts[id];
@@ -321,7 +343,7 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     if (p.body < 6) continue;
     const Moving &b = M.moving[p.body];
     World w = world(b.local, p.m);
-    o[N_LINKS + p.body - 6] = {b.geom.get(), b.geom.get(), nullptr, tf_of(p.m), w.lo, w.hi, b.dev, 0};
+    o[N_LINKS + p.body - 6] = {b.geom.get(), b.hull ? b.hull.get() : b.geom.get(), nullptr, tf_of(p.m), w.lo, w.hi, b.dev, 0};
   }
   bool all_ok = true;
   coal::DistanceResult res;
@@ -387,6 +409,7 @@ struct Pose {
   std::vector<Pair> pairs;  // in the Python insertion order, then sorted like res.min_by_pair
   int status = OK;
   double jm = 180;
+  bool seated = false;
 };
 
 static bool all_contacts_are_seat(const Mesh *a, const coal::Transform3s &ta, const Static &sb,
@@ -410,6 +433,9 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
   Pose res;
   res.jm = joint_margin(M, q);
   std::array<Mat4, 7> fr = fk(M, to_rad(q));
+  bool at_park = false;
+  int czone = cradle_zone_of(M, c, q, fr, at_park);
+  res.seated = (czone == CZ_FIT && at_park);
   std::vector<Placed> placed = placed_moving(M, fr, c.tool, c.wafer);
   const int ns = static_cast<int>(M.statics.size());
   coal::DistanceResult dres;
@@ -423,6 +449,15 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
       if (c.structure[i] && gap > c.near_limit + 25.0) continue;
       double rule = c.rule[p.body][i];
       if (std::isnan(rule)) continue;
+      bool is_cradle = c.has_cradle && c.cradle[i];
+      if (is_cradle) {
+        if (czone == CZ_FIT) {
+          if (c.cradle_seating[p.body][i]) continue;
+          rule = c.cradle_fit_floor;
+        } else if (czone == CZ_APPROACH) {
+          rule = c.cradle_zone_floor;
+        }
+      }
       if (!c.scoped[p.body][i].empty() && excused(c, c.scoped[p.body][i], q)) continue;
       if (gap > rule + 25.0) {
         res.pairs.push_back({p.body, STATIC, i, -1, pyround(gap, 2), rule, OK, true});
@@ -434,7 +469,7 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
       bool in_tool = p.body == 7 || p.body == 8;                     // tool-none, tool-docking
       // A designed-seat excuse depends on which triangle is closest, not only on the distance: never prune those.
       bool excusable = c.own[i] && c.contact_ok && body.kind != LINK && (seat_body || (c.contact_ok == 2 && in_tool));
-      double u = excusable ? INF : upper(best, p.body, STATIC, i, sb.dev + body.dev);
+      double u = (excusable || is_cradle) ? INF : upper(best, p.body, STATIC, i, sb.dev + body.dev);
       // For a link the hull value is also what decides whether the point model is used, so keep that exact too.
       double first = body.fine ? std::max(u, rule + sb.dev) : u;
       if (gap >= first) continue;
@@ -445,6 +480,14 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
       int face = dres.b2 >= 0 && dres.b2 < nf ? dres.b2 : -1;
       bool seat = face >= 0 && sb.seat[face];
       double dc = d - sb.dev - body.dev;
+      if (dc < rule && body.kind == LINK && is_cradle) {
+        const SelfBody &vb = M.links[p.body + 1];
+        coal::DistanceResult vres;
+        double vd = mesh_distance(vb.geom.get(), tf, sb.geom.get(), stf, vres, INF);
+        dc = vd - vb.dev - sb.dev;
+        d = dc + sb.dev;
+        if (vres.b2 >= 0 && vres.b2 < nf) face = vres.b2;
+      }
       if (d <= 0) {
         dc = std::min(dc, 0.0);
         // already recorded this deep: naming the triangle again cannot change the path result
@@ -483,7 +526,8 @@ struct PathAgg {
   std::map<std::array<int, 4>, size_t> index;
   Best best;
   double jm = 180, worst_jm = 180;
-  int worst = -1;
+  int worst = -1, worst_idx = -1;
+  bool worst_seated = false;
   void add(const Pair &p) {
     auto [b, fresh] = best.try_emplace({p.a, p.kind, p.kind == STATIC || p.kind == SELF ? p.b : 0}, p.dist);
     if (!fresh) b->second = std::min(b->second, p.dist);
@@ -497,10 +541,10 @@ struct PathAgg {
     Pair &old = pairs[it->second];
     if (p.status > old.status || (p.status == old.status && p.dist < old.dist)) old = p;
   }
-  void pose(const Pose &c) {
+  void pose(const Pose &c, int idx = -1) {
     jm = std::min(jm, c.jm);
     for (const Pair &p : c.pairs) add(p);
-    if (c.status > worst) worst = c.status, worst_jm = c.jm;
+    if (c.status > worst) worst = c.status, worst_jm = c.jm, worst_idx = idx, worst_seated = c.seated;
   }
 };
 
@@ -509,7 +553,7 @@ static PathAgg check_path(const Model &M, const Ctx &c, const std::vector<Q> &sa
   int t = std::max(1, std::min(threads, n));
   std::vector<PathAgg> parts(t);
   auto run = [&](int k) {  // contiguous chunks, merged in order: same result as one thread
-    for (int i = n * k / t; i < n * (k + 1) / t; ++i) parts[k].pose(check_pose(M, c, samples[i], prune ? &parts[k].best : nullptr));
+    for (int i = n * k / t; i < n * (k + 1) / t; ++i) parts[k].pose(check_pose(M, c, samples[i], prune ? &parts[k].best : nullptr), i);
   };
   std::vector<std::thread> pool;
   for (int k = 1; k < t; ++k) pool.emplace_back(run, k);
@@ -519,7 +563,9 @@ static PathAgg check_path(const Model &M, const Ctx &c, const std::vector<Q> &sa
   for (int k = 1; k < t; ++k) {
     out.jm = std::min(out.jm, parts[k].jm);
     for (const Pair &p : parts[k].pairs) out.add(p);
-    if (parts[k].worst > out.worst) out.worst = parts[k].worst, out.worst_jm = parts[k].worst_jm;
+    if (parts[k].worst > out.worst)
+      out.worst = parts[k].worst, out.worst_jm = parts[k].worst_jm, out.worst_idx = parts[k].worst_idx,
+      out.worst_seated = parts[k].worst_seated;
   }
   return out;
 }
@@ -676,13 +722,15 @@ struct Sample {
   QKey key;
   bool keyed;
   double jm;
+  int czone = CZ_NONE;
+  bool seated = false;
   std::vector<Placed> placed;
   std::vector<Vec3> lo, hi;                 // world box of each placed moving body
   std::array<Mat4, N_SELF> sm;              // self-check bodies: links, then tool slots
   std::array<Vec3, N_SELF> slo, shi;
 };
 
-enum Stage { GEOM = 0, FINE = 1, HULL = 2, COARSE = 3, EXACT = 4 };
+enum Stage { GEOM = 0, FINE = 1, HULL = 2, COARSE = 3, EXACT = 4, VENDOR = 5 };
 
 static std::uint64_t mat_hash(const Mat4 &m) {
   std::uint64_t h = 1469598103934665603ULL;
@@ -706,6 +754,8 @@ static void parallel_for(int n, int threads, F &&f) {  // dynamic: each thread t
 struct PathOut {
   std::vector<Pair> pairs;  // in Python's insertion order
   double jm = 180, worst_jm = 180;
+  int worst = 0, worst_idx = -1;
+  bool worst_seated = false;
 };
 
 static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<Q> &qs, int threads, Memo *memo) {
@@ -728,6 +778,9 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
       x.keyed = use_memo && qkey(x.q, x.key);
       x.jm = joint_margin(M, x.q);
       std::array<Mat4, 7> fr = fk(M, to_rad(x.q));
+      bool at_park = false;
+      x.czone = cradle_zone_of(M, c, x.q, fr, at_park);
+      x.seated = (x.czone == CZ_FIT && at_park);
       x.placed = placed_moving(M, fr, c.tool, c.wafer);
       for (const Placed &p : x.placed) {
         World w = world(M.moving[p.body].local, p.m);
@@ -816,11 +869,15 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
       const coal::Transform3s stf = tf_of(c.tf[i]);
       const bool seat_body = body == 11 || body == 10 || body == 9, in_tool = body == 7 || body == 8;
       const bool excusable = c.own[i] && c.contact_ok && mb.kind != LINK && (seat_body || (c.contact_ok == 2 && in_tool));
+      const bool is_cradle = c.has_cradle && c.cradle[i];
+      const bool is_seating = is_cradle && c.cradle_seating[body][i];
       const int nf = static_cast<int>(sb.seat.size());
-      Oracle og, ofi;
+      Oracle og, ofi, ohu, ove;
       if (use_memo) {
         og.memo = memo->get({STATIC, body, i, GEOM, tfh[i]});
         if (mb.fine) ofi.memo = memo->get({STATIC, body, i, FINE, tfh[i]});
+        if (mb.hull) ohu.memo = memo->get({STATIC, body, i, HULL, tfh[i]});
+        if (is_cradle && mb.kind == LINK) ove.memo = memo->get({STATIC, body, i, VENDOR, tfh[i]});
       }
       for (int s = 0; s < n; ++s) {
         const Sample &x = S[s];
@@ -828,24 +885,44 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
         double gap = box_gap(lo, hi, c.lo[i], c.hi[i]);
         if (c.structure[i] && gap > c.near_limit + 25.0) continue;
         double rule = rule0;
+        if (is_cradle) {
+          if (x.czone == CZ_FIT) {
+            if (is_seating) continue;
+            rule = c.cradle_fit_floor;
+          } else if (x.czone == CZ_APPROACH) {
+            rule = c.cradle_zone_floor;
+          }
+        }
         if (!scoped.empty() && excused(c, scoped, x.q)) continue;
         if (gap > rule + 25.0) {
           O.add({body, STATIC, i, -1, pyround(gap, 2), rule, OK, true}, s, status_at);
           continue;
         }
         const Mat4 &m = x.placed[J.p].m;
-        double u = excusable || !O.have ? INF : O.best + 0.005 + sb.dev + mb.dev;
+        double u = (excusable || is_cradle || !O.have) ? INF : O.best + 0.005 + sb.dev + mb.dev;
         double first = mb.fine ? std::max(u, rule + sb.dev) : u;
         if (gap >= first) continue;
         coal::Transform3s tf = tf_of(m);
         const QKey *qk = x.keyed ? &x.key : nullptr;
         int b2 = -1;
+        if (mb.hull && first < INF) {
+          double dh = ohu.query(qk, mb.hull.get(), tf, sb.geom.get(), stf, first, b2, st, entries);
+          if (dh >= first) continue;
+        }
         double d = og.query(qk, mb.geom.get(), tf, sb.geom.get(), stf, first, b2, st, entries);
         if (mb.fine && d - sb.dev < rule) d = ofi.query(qk, mb.fine.get(), tf, sb.geom.get(), stf, u, b2, st, entries);
         if (d >= u) continue;
         int face = b2 >= 0 && b2 < nf ? b2 : -1;
         bool seat = face >= 0 && sb.seat[face];
         double dc = d - sb.dev - mb.dev;
+        if (dc < rule && mb.kind == LINK && is_cradle) {
+          const SelfBody &vb = M.links[body + 1];
+          int vb2 = -1;
+          double vd = ove.query(qk, vb.geom.get(), tf, sb.geom.get(), stf, INF, vb2, st, entries);
+          dc = vd - vb.dev - sb.dev;
+          d = dc + sb.dev;
+          if (vb2 >= 0 && vb2 < nf) face = vb2;
+        }
         if (d <= 0) {
           dc = std::min(dc, 0.0);
           if (!excusable && O.have && O.best <= pyround(dc, 2)) continue;  // already recorded this deep
@@ -871,7 +948,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
         return {sb.geom.get(), sb.hull.get(), sb.coarse.get(), sb.dev, sb.cdev};
       }
       const Moving &mb = M.moving[k - N_LINKS + 6];
-      return {mb.geom.get(), mb.geom.get(), nullptr, mb.dev, 0.0};
+      return {mb.geom.get(), mb.hull ? mb.hull.get() : mb.geom.get(), nullptr, mb.dev, 0.0};
     };
     const Geo A = geo(a), B = geo(b);
     const bool allowed = std::find(c.allowed.begin(), c.allowed.end(), std::make_pair(a, b)) != c.allowed.end();
@@ -934,7 +1011,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
     int stt = S[s].jm < c.joint_margin ? AMBER : OK;
     for (auto &part : status_parts) stt = std::max(stt, static_cast<int>(part[s]));
     out.jm = std::min(out.jm, S[s].jm);
-    if (stt > worst) worst = stt, out.worst_jm = S[s].jm;
+    if (stt > worst) worst = stt, out.worst = stt, out.worst_jm = S[s].jm, out.worst_idx = s, out.worst_seated = S[s].seated;
   }
   std::vector<const PairOut *> rows;
   for (const PairOut &o : outs)
@@ -961,6 +1038,8 @@ static const double PLAN_MARGIN = 0.5;
 static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
   if (joint_margin(M, q) < c.joint_margin) return false;
   std::array<Mat4, 7> fr = fk(M, to_rad(q));
+  bool at_park = false;
+  int czone = cradle_zone_of(M, c, q, fr, at_park);
   std::vector<Placed> placed = placed_moving(M, fr, c.tool, c.wafer);
   if (!self_check(M, c, q, fr, placed, PLAN_MARGIN, true, nullptr)) return false;
   const int ns = static_cast<int>(M.statics.size());
@@ -978,14 +1057,29 @@ static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
       if (c.structure[i] && gap > c.near_limit + PLAN_MARGIN + 1.0) continue;
       double rule = c.rule[p.body][i];
       if (std::isnan(rule)) continue;
+      bool is_cradle = c.has_cradle && c.cradle[i];
+      if (is_cradle) {
+        if (czone == CZ_FIT) {
+          if (c.cradle_seating[p.body][i]) continue;
+          rule = c.cradle_fit_floor;
+        } else if (czone == CZ_APPROACH) {
+          rule = c.cradle_zone_floor;
+        }
+      }
       if (!c.scoped[p.body][i].empty() && excused(c, c.scoped[p.body][i], q)) continue;
       rule += PLAN_MARGIN;
       if (gap > rule + 1.0) continue;
       const Static &sb = M.statics[i];
       coal::Transform3s stf = tf_of(c.tf[i]);
       // the moving body's own tessellation bound counts too (the ARM-WEE fork mesh, finding F3; 0 for the rest)
-      if (!closer_than(body.geom.get(), tf, sb.geom.get(), stf, rule + sb.dev + body.dev, c.prune)) continue;
+      double lim = rule + sb.dev + body.dev;
+      if (body.hull && !closer_than(body.hull.get(), tf, sb.geom.get(), stf, lim, c.prune)) continue;
+      if (!closer_than(body.geom.get(), tf, sb.geom.get(), stf, lim, c.prune)) continue;
       if (body.fine && !closer_than(body.fine.get(), tf, sb.geom.get(), stf, rule + sb.dev, c.prune)) continue;
+      if (body.kind == LINK && is_cradle) {
+        const SelfBody &vb = M.links[p.body + 1];
+        if (!closer_than(vb.geom.get(), tf, sb.geom.get(), stf, rule + sb.dev + vb.dev, c.prune)) continue;
+      }
       return false;
     }
   }
@@ -1150,9 +1244,11 @@ PYBIND11_MODULE(_core, mod) {
   mod.def("mesh", &make_mesh);
 
   py::class_<Moving>(mod, "Moving")
-      .def(py::init([](int kind, std::shared_ptr<Mesh> g, std::shared_ptr<Mesh> fine, const Verts &local, double dev) {
-        return Moving{kind, g, fine, local, dev};
-      }), py::arg("kind"), py::arg("geom"), py::arg("fine").none(true), py::arg("local"), py::arg("dev"));
+      .def(py::init([](int kind, std::shared_ptr<Mesh> g, std::shared_ptr<Mesh> fine, const Verts &local, double dev,
+                       std::shared_ptr<Mesh> hull) {
+        return Moving{kind, g, fine, hull, local, dev};
+      }), py::arg("kind"), py::arg("geom"), py::arg("fine").none(true), py::arg("local"), py::arg("dev"),
+           py::arg("hull").none(true) = nullptr);
   py::class_<Static>(mod, "Static")
       .def(py::init([](std::shared_ptr<Mesh> g, std::vector<std::uint8_t> seat, double dev) {
         return Static{g, std::move(seat), dev};
@@ -1178,9 +1274,10 @@ PYBIND11_MODULE(_core, mod) {
   py::class_<Ctx>(mod, "Ctx")
       .def(py::init<>())
 #define F(n) .def_readwrite(#n, &Ctx::n)
-      F(tool) F(wafer) F(contact_ok) F(absent) F(own) F(structure) F(tf) F(lo) F(hi) F(rule) F(scoped) F(contacts)
-      F(near_limit) F(wx0) F(wx1) F(wy0) F(wy1) F(roof_z) F(deck_z) F(arm_walls) F(arm_deck) F(joint_margin)
-      F(allowed) F(floors) F(prune);
+      F(tool) F(wafer) F(contact_ok) F(absent) F(own) F(structure) F(cradle) F(cradle_seating) F(has_cradle) F(park)
+      F(park_exit) F(exit_flange) F(cradle_zone_mm) F(cradle_fit_floor) F(cradle_zone_floor) F(tf) F(lo) F(hi) F(rule)
+      F(scoped) F(contacts) F(near_limit) F(wx0) F(wx1) F(wy0) F(wy1) F(roof_z) F(deck_z) F(arm_walls) F(arm_deck)
+      F(joint_margin) F(allowed) F(floors) F(prune);
 #undef F
 
   auto rows = [](const std::vector<Pair> &ps) {
@@ -1214,7 +1311,7 @@ PYBIND11_MODULE(_core, mod) {
       py::gil_scoped_release release;
       p = check_pose(M, c, q);
     }
-    return py::make_tuple(rows(p.pairs), p.jm);
+    return py::make_tuple(rows(p.pairs), p.jm, p.seated);
   });
   // prune=False: the straight port, pose by pose. prune=True: pair by pair (check_path_pairs) on `threads` threads,
   // with the memo (None: none).
@@ -1222,6 +1319,7 @@ PYBIND11_MODULE(_core, mod) {
                                std::shared_ptr<Memo> memo) {
     std::vector<Pair> pairs;
     double jm, worst_jm;
+    bool worst_seated = false;
     size_t n;
     {
       py::gil_scoped_release release;
@@ -1231,14 +1329,14 @@ PYBIND11_MODULE(_core, mod) {
       n = s.size();
       if (c.prune) {
         PathOut o = check_path_pairs(M, c, s, threads, memo.get());
-        pairs = std::move(o.pairs), jm = o.jm, worst_jm = o.worst_jm;
+        pairs = std::move(o.pairs), jm = o.jm, worst_jm = o.worst_jm, worst_seated = o.worst_seated;
         if (memo) memo->trim();
       } else {
         PathAgg a = check_path(M, c, s, threads, false);
-        pairs = std::move(a.pairs), jm = a.jm, worst_jm = a.worst_jm;
+        pairs = std::move(a.pairs), jm = a.jm, worst_jm = a.worst_jm, worst_seated = a.worst_seated;
       }
     }
-    return py::make_tuple(rows(pairs), jm, worst_jm, n);
+    return py::make_tuple(rows(pairs), jm, worst_jm, n, worst_seated);
   }, py::arg("model"), py::arg("ctx"), py::arg("path"), py::arg("step"), py::arg("threads"),
      py::arg("memo").none(true) = nullptr);
   // the pose-by-pose path check with early exit (PR #82 as first measured), for the benchmark and the tests
@@ -1252,7 +1350,72 @@ PYBIND11_MODULE(_core, mod) {
       n = s.size();
       a = check_path(M, c, s, threads, c.prune);
     }
-    return py::make_tuple(rows(a.pairs), a.jm, a.worst_jm, n);
+    return py::make_tuple(rows(a.pairs), a.jm, a.worst_jm, n, a.worst_seated);
+  });
+  mod.def("cradle_mask", [](const Model &M, const std::vector<Q> &samples, bool has_box, const Vec3 &lo, const Vec3 &hi,
+                            double near_mm, const Q &park, const Q &park_exit, const Vec3 &exit_flange, double zone_mm) {
+    std::vector<bool> out(samples.size(), false);
+    {
+      py::gil_scoped_release release;
+      for (size_t s = 0; s < samples.size(); ++s) {
+        const Q &q = samples[s];
+        double md = 0;
+        for (int i = 0; i < 6; ++i) md = std::max(md, std::abs(q[i] - park[i]));
+        if (md <= 0.5 || on_leg(q, park, park_exit, 0.05)) {
+          out[s] = true;
+          continue;
+        }
+        std::array<Mat4, 7> fr = fk(M, to_rad(q));
+        if (std::abs(q[0] - park[0]) <= 15.0) {
+          Vec3 fl_mm = flange_of(M, fr).block<3, 1>(0, 3) * 1000.0;
+          if ((fl_mm - exit_flange).norm() <= zone_mm) {
+            out[s] = true;
+            continue;
+          }
+        }
+        if (!has_box) continue;
+        std::vector<Placed> placed = placed_moving(M, fr, 0, true);
+        // Also check docking tool (body 8) at flange frame (placed[6].m)
+        placed.push_back({8, placed[6].m});
+        for (const Placed &p : placed) {
+          World w = world(M.moving[p.body].local, p.m);
+          if (box_gap(w.lo, w.hi, lo, hi) <= near_mm) {
+            out[s] = true;
+            break;
+          }
+        }
+      }
+    }
+    return out;
+  });
+  mod.def("check_samples", [rows](const Model &M, const Ctx &c, const std::vector<Q> &s, int threads,
+                                  std::shared_ptr<Memo> memo) {
+    std::vector<Pair> pairs;
+    double jm = 180.0, worst_jm = 180.0;
+    int worst_status = 0, worst_idx = -1;
+    if (!s.empty()) {
+      py::gil_scoped_release release;
+      std::unique_lock<std::mutex> one;
+      if (memo) one = std::unique_lock<std::mutex>(memo->call);
+      if (c.prune) {
+        PathOut o = check_path_pairs(M, c, s, threads, memo.get());
+        pairs = std::move(o.pairs), jm = o.jm, worst_jm = o.worst_jm, worst_status = o.worst, worst_idx = o.worst_idx;
+        if (memo) memo->trim();
+      } else {
+        PathAgg a = check_path(M, c, s, threads, false);
+        pairs = std::move(a.pairs), jm = a.jm, worst_jm = a.worst_jm, worst_status = a.worst, worst_idx = a.worst_idx;
+      }
+    }
+    return py::make_tuple(rows(pairs), jm, worst_jm, worst_status, worst_idx);
+  }, py::arg("model"), py::arg("ctx"), py::arg("samples"), py::arg("threads"),
+     py::arg("memo").none(true) = nullptr);
+  mod.def("check_samples_by_pose", [rows](const Model &M, const Ctx &c, const std::vector<Q> &s, int threads) {
+    PathAgg a;
+    if (!s.empty()) {
+      py::gil_scoped_release release;
+      a = check_path(M, c, s, threads, c.prune);
+    }
+    return py::make_tuple(rows(a.pairs), a.jm, a.worst_jm, a.worst, a.worst_idx);
   });
   // one plain Coal distance query, for the engine-only benchmark against python-fcl
   mod.def("distance", [](const std::shared_ptr<Mesh> &a, const Mat4 &ta, const std::shared_ptr<Mesh> &b,
