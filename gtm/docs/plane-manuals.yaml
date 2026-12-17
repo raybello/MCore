@@ -1,0 +1,51 @@
+# Plane-synced Manuals registry (GTM-DOC, MCORE-258 / MCORE-64).
+# Source of truth: the Markdown files listed under `pages:` below.
+# Synced to Plane top-level pages via `tools/plane_docs_sync.py --config gtm/docs/plane-manuals.yaml`
+# and assembled into the dedicated Manuals tab of the MkDocs Material site by `tools/build_docs.py`.
+#
+# Note: Software guides (`docs/software/*.md`) remain in `docs/software/plane-pages.yaml` and are
+# also rendered inside the MkDocs Manuals section so all operator/installer/builder manuals live
+# together in one dedicated tab.
+base: https://plane.raybello.com
+workspace: voltpak
+project: 0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c
+index_page_id: 6ac639e0-15bb-46ad-b293-4c66f5af20f7
+parent_page_id: 6ac639e0-15bb-46ad-b293-4c66f5af20f7
+guides_heading: Manuals
+title_prefix: ''
+pages:
+  site-requirements:
+    source: gtm/docs/site-requirements.md
+    plane_title: 'MCore · Manual · Site requirements'
+    title: Site requirements
+    category: Install & Site
+    summary: room space, bench, climate, mains, compressed air, wet extraction, chemicals, PPE, and commissioning checklist
+    page_id: null
+  cell-stand-build-guide:
+    source: platform/frame-enclosure/units/cell-stand/02-design/build-guide.md
+    plane_title: 'MCore · Build guide · Cell stand'
+    title: Build guide · Cell stand
+    category: Build Guides
+    summary: step-by-step owner build guide for the 1400 × 840 mm mobile wood cell stand (FRM-STD, MCORE-236)
+    page_id: 9232f044-e361-4fbd-bddd-e72b755d52d9
+  safety-sops:
+    source: platform/safety/units/hazard-analysis/02-design/sops.md
+    plane_title: 'MCore · Manual · Safety SOPs'
+    title: Safety SOPs
+    category: Safety & Compliance
+    summary: standard operating procedures for chemical handling, wet processing, lockout/tagout, and spill response (SAF-HAZ)
+    page_id: null
+  safety-ppe:
+    source: platform/safety/units/hazard-analysis/02-design/ppe.md
+    plane_title: 'MCore · Manual · PPE & safety kit'
+    title: PPE & safety kit
+    category: Safety & Compliance
+    summary: operator protective equipment matrix and cell-supplied safety kit (SAF-HAZ)
+    page_id: null
+  safety-interlocks:
+    source: platform/safety/units/hazard-analysis/02-design/interlocks.md
+    plane_title: 'MCore · Manual · Hardware interlocks'
+    title: Hardware interlocks
+    category: Safety & Compliance
+    summary: safety chain, E-stop, door guard locking, wet extraction airflow permit, and commissioning verification (SAF-HAZ)
+    page_id: null

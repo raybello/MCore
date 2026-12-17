@@ -258,12 +258,19 @@ def page_url(cfg: dict, page_id: str) -> str:
 
 
 class Builder:
-    def __init__(self, cfg: dict, commit: str, date: str):
+    def __init__(self, cfg: dict, commit: str, date: str, docs_root: Path = DOCS):
         self.cfg = cfg
         self.commit = commit
         self.date = date
+        self.docs_root = docs_root
         self.errors: list[str] = []
-        self.doc_files = {DOCS / name for name in cfg["pages"]}
+        self.source_of: dict[str, Path] = {}
+        self.doc_key_by_path: dict[Path, str] = {}
+        for name, entry in cfg["pages"].items():
+            p = (ROOT / entry["source"]).resolve() if entry.get("source") else (docs_root / name).resolve()
+            self.source_of[name] = p
+            self.doc_key_by_path[p] = name
+        self.doc_files = set(self.doc_key_by_path)
 
     # links -------------------------------------------------------------------------------------------
     def _repo_path(self, src: Path, target: str) -> Path:
@@ -286,8 +293,8 @@ class Builder:
         if not p.exists():
             self.errors.append(f"{src.name}: broken link {href} ({rel} does not exist)")
             return href
-        if p in self.doc_files:
-            pid = self.cfg["pages"][p.name].get("page_id")
+        if p in self.doc_key_by_path:
+            pid = self.cfg["pages"][self.doc_key_by_path[p]].get("page_id")
             if pid:
                 return page_url(self.cfg, pid) + (f"#{frag}" if frag else "")
         kind = "tree" if p.is_dir() else "blob"
@@ -326,7 +333,7 @@ class Builder:
 
     # one page ----------------------------------------------------------------------------------------
     def build(self, name: str) -> tuple[str, str]:
-        src = DOCS / name
+        src = self.source_of[name]
         text = src.read_text()
         text = self.check_diagrams(name, text)
         title_m = re.match(r"#\s+(.*)\n", text)
@@ -393,22 +400,23 @@ class Plane:
         self.call("POST", f"/pages/{pid}/archive/")
 
 
-def guides_section(cfg: dict, built: dict[str, str], commit: str, date: str) -> str:
+def guides_section(cfg: dict, built: dict[str, str], commit: str, date: str, config_rel: str = "docs/software/") -> str:
+    heading = cfg.get("guides_heading", GUIDES_HEADING)
     items = "".join(
         f'<li><p><a href="{page_url(cfg, built[n])}">{html.escape(cfg["pages"][n]["title"])}</a>: '
         f'{html.escape(cfg["pages"][n].get("summary", ""))}</p></li>' for n in cfg["pages"] if n in built)
-    return (f"<h1>{GUIDES_HEADING}</h1><p><em>Synced by CI from <code>docs/software/</code> at "
+    return (f"<h1>{html.escape(heading)}</h1><p><em>Synced by CI from <code>{html.escape(config_rel)}</code> at "
             f'<a href="https://github.com/{REPO}/commit/{commit}">{commit[:7]}</a>, {date}. A stale commit here means '
             f"the plane-docs-sync workflow failed (AGENTS.md 6b).</em></p><ul>{items}</ul>")
 
 
-def splice_guides(parent_html: str, section: str) -> str:
-    """Replace the Software guides section (its h1 up to the next h1) or insert it before the first h1 after the
+def splice_guides(parent_html: str, section: str, heading: str = GUIDES_HEADING) -> str:
+    """Replace the guides/manuals section (its h1 up to the next h1) or insert it before the first h1 after the
     page title."""
     h1 = re.compile(r"<h1[^>]*>(.*?)</h1>", re.DOTALL)
     heads = list(h1.finditer(parent_html))
     for k, m in enumerate(heads):
-        if re.sub("<[^>]+>", "", m.group(1)).strip() == GUIDES_HEADING:
+        if re.sub("<[^>]+>", "", m.group(1)).strip() == heading:
             end = heads[k + 1].start() if k + 1 < len(heads) else len(parent_html)
             return parent_html[:m.start()] + section + parent_html[end:]
     if len(heads) >= 2:
@@ -419,26 +427,31 @@ def splice_guides(parent_html: str, section: str) -> str:
 # --------------------------------------------------------------------------------------------- main
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", default=str(CONFIG), help="YAML page registry (default: docs/software/plane-pages.yaml)")
     ap.add_argument("--dry-run", action="store_true", help="build and check only; no network, no key needed")
     ap.add_argument("--commit", default="", help="commit the pages are built from (default: HEAD)")
     ap.add_argument("--out", default="", help="write the built HTML pages here (dry run artefact)")
     a = ap.parse_args(argv)
 
-    cfg = yaml.safe_load(CONFIG.read_text())
+    cfg_path = Path(a.config).resolve()
+    cfg = yaml.safe_load(cfg_path.read_text())
+    is_default_sw = cfg_path == CONFIG.resolve()
     commit = a.commit or git("rev-parse", "HEAD")
     date = dt.datetime.fromtimestamp(int(git("show", "-s", "--format=%ct", commit)), dt.UTC).strftime("%Y-%m-%d")
-    b = Builder(cfg, commit, date)
-    missing = [n for n in cfg["pages"] if not (DOCS / n).is_file()]
-    b.errors += [f"plane-pages.yaml lists docs/software/{n}, which does not exist" for n in missing]
+    b = Builder(cfg, commit, date, docs_root=cfg_path.parent)
+    missing = [n for n, p in b.source_of.items() if not p.is_file()]
+    b.errors += [f"{cfg_path.name} lists {n} ({b.source_of[n].relative_to(ROOT)}), which does not exist" for n in missing]
     pages = {name: b.build(name) for name in cfg["pages"] if name not in missing}
-    unlisted = sorted(p.name for p in DOCS.glob("*.md") if p.name not in cfg["pages"] and p.name != "README.md")
-    if unlisted:
-        b.errors.append(f"docs/software/*.md not in plane-pages.yaml: {', '.join(unlisted)}")
+    if is_default_sw:
+        unlisted = sorted(p.name for p in DOCS.glob("*.md") if p.name not in cfg["pages"] and p.name != "README.md")
+        if unlisted:
+            b.errors.append(f"docs/software/*.md not in plane-pages.yaml: {', '.join(unlisted)}")
     if a.out:
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
         for name, (title, body) in pages.items():
-            (out / name.replace(".md", ".html")).write_text(
+            fname = name if name.endswith(".html") else (name.replace(".md", ".html") if name.endswith(".md") else f"{name}.html")
+            (out / fname).write_text(
                 f"<!doctype html><meta charset=utf-8><title>{html.escape(title)}</title><h1>{html.escape(title)}</h1>"
                 + body)
     if b.errors:
@@ -446,7 +459,7 @@ def main(argv: list[str] | None = None) -> int:
         for e in b.errors:
             print("  -", e)
         return 1
-    print(f"docs check ok: {len(pages)} pages built from {commit[:7]} ({date})")
+    print(f"docs check ok: {len(pages)} pages built from {commit[:7]} ({date}) [{cfg_path.relative_to(ROOT)}]")
     if a.dry_run:
         return 0
 
@@ -462,7 +475,7 @@ def main(argv: list[str] | None = None) -> int:
     # first pass: make sure every page exists, so cross-links can use the final ids
     for name in cfg["pages"]:
         entry = cfg["pages"][name]
-        full = f"{cfg['title_prefix']}{entry['title']}"
+        full = entry.get("plane_title") or f"{cfg.get('title_prefix', '')}{entry['title']}"
         pid = entry.get("page_id")
         if pid:
             try:
@@ -482,10 +495,10 @@ def main(argv: list[str] | None = None) -> int:
             entry["page_id"] = pid
             changed = True
         ids[name] = pid
-    b = Builder(cfg, commit, date)  # rebuild with the final ids for cross-page links
+    b = Builder(cfg, commit, date, docs_root=cfg_path.parent)  # rebuild with the final ids for cross-page links
     for name in cfg["pages"]:
         entry = cfg["pages"][name]
-        full = f"{cfg['title_prefix']}{entry['title']}"
+        full = entry.get("plane_title") or f"{cfg.get('title_prefix', '')}{entry['title']}"
         _, body = b.build(name)
         pid = ids[name]
         try:
@@ -502,11 +515,12 @@ def main(argv: list[str] | None = None) -> int:
             ids[name] = entry["page_id"] = new
             changed = True
             print(f"  503 on {full}: superseded {pid} by {new}: {page_url(cfg, new)}")
+    heading = cfg.get("guides_heading", GUIDES_HEADING)
     parent = plane.get(cfg["parent_page_id"])
     phtml = parent.get("description_html") or ""
     for old, new in superseded.items():
         phtml = phtml.replace(old, new)
-    phtml = splice_guides(phtml, guides_section(cfg, ids, commit, date))
+    phtml = splice_guides(phtml, guides_section(cfg, ids, commit, date, str(cfg_path.relative_to(ROOT))), heading=heading)
     plane.update(cfg["parent_page_id"], description_html=phtml)
     print(f"  parent page linked: {page_url(cfg, cfg['parent_page_id'])}")
     if superseded:
@@ -518,9 +532,9 @@ def main(argv: list[str] | None = None) -> int:
             plane.update(cfg["index_page_id"], description_html=ih)
             print("  index repointed")
     if changed:
-        header = "".join(ln + "\n" for ln in CONFIG.read_text().splitlines() if ln.startswith("#"))
-        CONFIG.write_text(header + yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))
-        print(f"  page ids changed: {CONFIG.relative_to(ROOT)} rewritten (commit it)")
+        header = "".join(ln + "\n" for ln in cfg_path.read_text().splitlines() if ln.startswith("#"))
+        cfg_path.write_text(header + yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))
+        print(f"  page ids changed: {cfg_path.relative_to(ROOT)} rewritten (commit it)")
     return 0
 
 

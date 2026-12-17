@@ -1,0 +1,5 @@
+# MkDocs Material documentation site (GTM-DOC, MCORE-258)
+mkdocs-material>=9.6,<10
+mkdocstrings[python]>=0.29
+mkdocs-literate-nav>=0.6.1
+PyYAML==6.0.4

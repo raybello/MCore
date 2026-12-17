@@ -37,7 +37,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -q PyYAML==6.0.4
       - name: Build the Plane pages (dry run) and check links and images
-        run: python3 tools/plane_docs_sync.py --dry-run --out build/plane-docs
+        run: |
+          python3 tools/plane_docs_sync.py --dry-run --out build/plane-docs
+          python3 tools/plane_docs_sync.py --dry-run --config gtm/docs/plane-manuals.yaml --out build/plane-manuals
       - uses: actions/upload-artifact@v4
         if: always()
         with:
