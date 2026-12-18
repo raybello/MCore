@@ -3,7 +3,7 @@ name: Up-looking camera
 plane: MCORE-45
 kind: hardware
 gate: M4
-stage: review
+stage: build
 owner: null
 depends_on:
 - FRM-BAS

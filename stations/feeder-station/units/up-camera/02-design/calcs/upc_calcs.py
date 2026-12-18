@@ -53,16 +53,19 @@ def section_a() -> None:
     clr_try = x_min - P.FDR_TRY_MAX_X
     clr_tap = y_min - P.FDR_TAP_MAX_Y
     clr_right = P.ENC_X_MAX - x_max
-    clr_wee = P.ARM_WEE_MIN_Y - y_max
+    clr_cur = P.CUR_HOT_MIN_Y - y_max
+    clr_wee_y = P.ARM_WEE_MIN_Y - y_max
+    clr_wee_x = x_min - P.ARM_WEE_MAX_X
     clr_front = y_min - P.ENC_Y_MIN
 
-    print("\nStation & enclosure clearances:")
-    print(f"  vs FDR-TRY (max x=800)        : {clr_try:5.1f} mm  (req >= 30.0 mm -> {'PASS' if clr_try >= 30 else 'FAIL'})")
-    print(f"  vs FDR-TAP (max y=150)        : {clr_tap:5.1f} mm  (req >= 30.0 mm -> {'PASS' if clr_tap >= 30 else 'FAIL'})")
-    print(f"  vs FRM-ENC right (x=970)      : {clr_right:5.1f} mm  (req >= 30.0 mm -> {'PASS' if clr_right >= 30 else 'FAIL'})")
-    print(f"  vs ARM-WEE parked (min y=310) : {clr_wee:5.1f} mm  (req >= 30.0 mm -> {'PASS' if clr_wee >= 30 else 'FAIL'})")
-    print(f"  vs FRM-ENC front (y=30)       : {clr_front:5.1f} mm  (req >= 30.0 mm -> {'PASS' if clr_front >= 30 else 'FAIL'})")
-    assert clr_try >= 30.0 and clr_tap >= 30.0 and clr_right >= 30.0 and clr_wee >= 30.0 and clr_front >= 30.0
+    print("\nStation & enclosure clearances (post-MCORE-257 / ADR-0024):")
+    print(f"  vs FDR-TRY (max x=800)                : {clr_try:5.1f} mm  (req >= 30.0 mm -> {'PASS' if clr_try >= 30 else 'FAIL'})")
+    print(f"  vs FDR-TAP (max y=150)                : {clr_tap:5.1f} mm  (req >= 30.0 mm -> {'PASS' if clr_tap >= 30 else 'FAIL'})")
+    print(f"  vs FRM-ENC right (x=970)              : {clr_right:5.1f} mm  (req >= 30.0 mm -> {'PASS' if clr_right >= 30 else 'FAIL'})")
+    print(f"  vs CUR-HOT actuator (min y=338)       : {clr_cur:5.1f} mm  (req >= 30.0 mm -> {'PASS' if clr_cur >= 30 else 'FAIL'})")
+    print(f"  vs ARM-WEE slot 5 (650,450) Y / X gap : {clr_wee_y:5.1f} / {clr_wee_x:5.1f} mm  (req >= 30.0 mm -> {'PASS' if clr_wee_y >= 30 else 'FAIL'})")
+    print(f"  vs FRM-ENC front (y=30)               : {clr_front:5.1f} mm  (req >= 30.0 mm -> {'PASS' if clr_front >= 30 else 'FAIL'})")
+    assert clr_try >= 30.0 and clr_tap >= 30.0 and clr_right >= 30.0 and clr_cur >= 30.0 and clr_wee_y >= 30.0 and clr_front >= 30.0
 
     # Check hood OD stays inside base plate X/Y and >= 30 mm from neighbours
     hood_xmin = P.ORIGIN_D[0] - P.HOD_OD / 2.0

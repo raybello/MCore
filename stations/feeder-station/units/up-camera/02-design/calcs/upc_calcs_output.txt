@@ -8,12 +8,13 @@ Deck footprint Y        : 195.0 .. 280.0 mm  (depth = 85.0 mm <= 200 mm Carvera 
 Height above deck Z     : 0.0 .. 98.0 mm  (bench z = 186.18 .. 284.18 mm)
 Height margin to 150 mm : 52.0 mm  (<= 100 mm placeholder -> PASS)
 
-Station & enclosure clearances:
-  vs FDR-TRY (max x=800)        :  37.5 mm  (req >= 30.0 mm -> PASS)
-  vs FDR-TAP (max y=150)        :  45.0 mm  (req >= 30.0 mm -> PASS)
-  vs FRM-ENC right (x=970)      :  32.5 mm  (req >= 30.0 mm -> PASS)
-  vs ARM-WEE parked (min y=310) :  30.0 mm  (req >= 30.0 mm -> PASS)
-  vs FRM-ENC front (y=30)       : 165.0 mm  (req >= 30.0 mm -> PASS)
+Station & enclosure clearances (post-MCORE-257 / ADR-0024):
+  vs FDR-TRY (max x=800)                :  37.5 mm  (req >= 30.0 mm -> PASS)
+  vs FDR-TAP (max y=150)                :  45.0 mm  (req >= 30.0 mm -> PASS)
+  vs FRM-ENC right (x=970)              :  32.5 mm  (req >= 30.0 mm -> PASS)
+  vs CUR-HOT actuator (min y=338)       :  58.0 mm  (req >= 30.0 mm -> PASS)
+  vs ARM-WEE slot 5 (650,450) Y / X gap :  40.0 / 132.5 mm  (req >= 30.0 mm -> PASS)
+  vs FRM-ENC front (y=30)               : 165.0 mm  (req >= 30.0 mm -> PASS)
   Hood Ø78 mm envelope      : X=[848.5, 926.5], Y=[198.5, 276.5] (inside base plate -> PASS)
 
 Compact Type P deck mounting (25 mm grid):

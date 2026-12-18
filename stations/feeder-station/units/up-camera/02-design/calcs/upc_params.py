@@ -16,10 +16,12 @@ DECK_TOP_Z_BENCH = 186.18
 ORIGIN_D = (887.5, 237.5)       # Optical axis in deck XY (exact G(35, 9))
 FDR_ZONE_Z_MAX = 150.0          # ICD-01 §1.3 FDR zone height cap above deck
 
-# Neighbouring unit & enclosure envelopes in deck coordinates (placements.yaml)
+# Neighbouring unit & enclosure envelopes in deck coordinates (placements.yaml, post-MCORE-257 / ADR-0024)
 FDR_TRY_MAX_X = 800.0           # FDR-TRY max x
 FDR_TAP_MAX_Y = 150.0           # FDR-TAP max y
-ARM_WEE_MIN_Y = 310.0           # ARM-WEE parked in slot 5 min y
+CUR_HOT_MIN_Y = 338.0           # CUR-HOT actuator min y (body y = 368..548, relocated Right-Middle)
+ARM_WEE_MIN_Y = 320.0           # ARM-WEE parked in ARM-RCK slot 5 (650, 450) min y
+ARM_WEE_MAX_X = 705.0           # ARM-WEE parked in ARM-RCK slot 5 (650, 450) max x
 ENC_X_MAX = 970.0               # FRM-ENC right inner wall
 ENC_Y_MIN = 30.0                # FRM-ENC front door inner face
 
