@@ -1,0 +1,42 @@
+# MCore SW-ORC Isaac Sim / Isaac Lab RL workspace (MCORE-262)
+# Never commit heavy model weights, USD caches, logs, or virtual environments.
+
+# Model checkpoints & exported weights
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.onnx.data
+*.safetensors
+*.npz
+
+# USD / Omniverse / PhysX caches & generated scenes
+*.usd
+*.usda
+*.usdc
+*.usdz
+*.mdl
+*.rtx
+shadercache/
+ov_cache/
+
+# Training logs, experiment runs & scratch directories
+logs/
+outputs/
+runs/
+wandb/
+.work/
+tmp/
+
+# Python / build / test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/

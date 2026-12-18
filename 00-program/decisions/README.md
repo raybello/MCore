@@ -30,6 +30,7 @@ An ADR is changed only by a superseding ADR once accepted. Gate M0 requires ADR-
 | 0022 | Wet extraction is site-supplied to an MCore interface spec (WET-EXH-R02 relaxed); low-cost prototype fan with owner-accepted risk | accepted (owner decision 2026-12-14, WET-EXH review Q3, PR #50) |
 | 0023 | CTS-SPN to the front strip (seat (528, 140), heading −22°); ARM-RCK plate C (slot 3 + accessory block) to the vacated CTS zone, so the CTS hand-off passes the strict SW-ORC twin (F9 / F11) | accepted (owner item 25, 2026-12-16; F3 by PM decision (a); [MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)) |
 | 0024 | Swap WET-EXH, WET-BNC, and CUR-HOT (plus enclosure wet vents/exhaust) from left to top-right/right, and move PRS rigidly (rot +90°) to top-left for direct right-side room venting | accepted (owner request 2026-12-17, [MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)) |
+| 0025 | Adopt NVIDIA Isaac Sim 5.x + Isaac Lab on RBPC (RTX 5070 Ti) for PhysX 5 wafer-on-fork physics, RTX camera simulation, and CMDP RL arm motion control behind the authoritative `mcore_twin_native` safety shield | proposed (Phase 0 RBPC baseline verified 2026-12-18; owner to accept, [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/)) |
 
 Decisions deliberately **not** recorded here because another unit owns them: pricing (plan 11 → GTM-BIZ ADR). The
 compliance path (SAF-HAZ-R04) is ADR-0020, filed from the SAF-HAZ analysis.

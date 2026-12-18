@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "plane_item": "MCORE-262",
+  "timestamp_utc": "2026-12-18T08:36:09Z",
+  "host": {
+    "hostname": "RBPC",
+    "os": "Windows 10 (10.0.26300)",
+    "architecture": "AMD64",
+    "python": "3.11.9",
+    "cuda_visible_devices": "0",
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti",
+    "gpu_compute_capability": "sm_120",
+    "gpu_total_vram_gib": 15.894
+  },
+  "software": {
+    "torch": "2.7.0+cu128",
+    "torch_cuda": "12.8",
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "0.54.2",
+    "isaaclab_tasks": "0.11.12",
+    "rsl_rl_lib": "3.1.2",
+    "warp_lang": "1.20.1",
+    "numpy": "1.26.0"
+  },
+  "benchmark": {
+    "task": "Isaac-Reach-Franka-v0",
+    "num_envs": 1024,
+    "headless": true,
+    "seed": 42,
+    "app_boot_s": 11.528,
+    "env_init_s": 22.309,
+    "raw_sim": {
+      "steps": 100,
+      "total_env_steps": 102400,
+      "wall_clock_s": 4.939,
+      "env_steps_per_sec": 20731.4
+    },
+    "rsl_rl_ppo": {
+      "iterations": 60,
+      "steps_per_env_per_iter": 24,
+      "total_env_steps": 1474560,
+      "wall_clock_s": 97.826,
+      "env_steps_per_sec": 15073.3,
+      "post_train_eval_mean_step_reward": -0.0028
+    },
+    "vram": {
+      "torch_peak_allocated_mib": 42.7,
+      "torch_peak_allocated_gib": 0.042,
+      "torch_peak_reserved_mib": 52.0,
+      "torch_peak_reserved_gib": 0.051,
+      "nvidia_smi_peak_used_mib": 3801.0,
+      "nvidia_smi_peak_used_gib": 3.712,
+      "target_max_gib": 13.0,
+      "within_vram_target": true
+    },
+    "gpu_telemetry": {
+      "samples": 211,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti",
+      "driver_version": "621.24",
+      "memory_total_mib": 16303.0,
+      "peak_memory_used_mib": 3801.0,
+      "peak_memory_used_gib": 3.712,
+      "mean_memory_used_mib": 3743.4,
+      "peak_temperature_c": 54.98,
+      "mean_temperature_c": 53.6,
+      "peak_power_w": 57.0,
+      "mean_power_w": 46.2,
+      "peak_utilization_pct": 42.0,
+      "mean_utilization_pct": 6.7
+    },
+    "nan_count": 0,
+    "crashes": 0,
+    "passed": true
+  }
+}
