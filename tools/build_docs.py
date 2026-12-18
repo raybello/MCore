@@ -868,7 +868,11 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
     ])
     validate_summary(summary)
     write_doc("SUMMARY.md", "\n".join(summary) + "\n")
-    print(f"Assembled MkDocs source tree in {OUT.relative_to(ROOT)} ({len(units)} units, {len(orc_mods)} SW-ORC modules).", flush=True)
+    try:
+        out_label = OUT.relative_to(ROOT)
+    except ValueError:
+        out_label = OUT
+    print(f"Assembled MkDocs source tree in {out_label} ({len(units)} units, {len(orc_mods)} SW-ORC modules).", flush=True)
 
 
 def main(argv: list[str] | None = None) -> int:
