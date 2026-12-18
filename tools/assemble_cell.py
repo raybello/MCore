@@ -10,7 +10,7 @@ Reads 00-program/units.yaml (hardware and electronics units), 00-program/layout/
   build/cell.step        one assembly, a sub-assembly per unit at its placement, part colours
   build/cell.glb         Blender-ready (glTF 2.0 PBR materials; metres, Y up per glTF; Blender imports Z up)
   build/cell_report.md   per-unit source, part count, bounding box, materials coverage, warnings
-  docs/img/mcore-cell.png  fixed isometric camera, part colours
+  docs/img/mcore-cell.png  fixed isometric camera (MAIN_VIEW, from the front-left corner), part colours
 
 A unit without CAD is drawn as a labelled translucent envelope box (placements.yaml `envelope:`), so the image shows
 the whole cell from day one. Placement problems (unit outside the bench envelope, bounding-box overlap between
@@ -28,6 +28,10 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render as R  # noqa: E402
+
+# Camera of the main cell render (docs/img/mcore-cell.png): a tools/render.py VIEWS name. "iso-left" puts the eye
+# above the front-left corner, so the front of the cell (doors, operator panel) is on the right of the picture.
+MAIN_VIEW = "iso-left"
 
 ROOT = R.ROOT
 LAYOUT = ROOT / "00-program" / "layout"
@@ -159,7 +163,7 @@ def main(argv=None) -> int:
     if not a.no_glb:
         R.write_glb(meshes, out_dir / "cell.glb")
     if a.png:
-        cam = R.Camera.named("iso", (np.zeros(3), np.array(bench, float)))
+        cam = R.Camera.named(MAIN_VIEW, (np.zeros(3), np.array(bench, float)))
         cam.margin = 0.03
         im = R.render(meshes, cam, size=tuple(a.size), title="MCore cell",
                       caption=f"{n_cad} of {len(hw)} hardware units from CAD · blue boxes: envelopes of units without "
