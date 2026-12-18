@@ -220,9 +220,17 @@ units:
     status: "CAD (FDR-TRY design, MCORE-44): 3-bay kinematic die-tray & Gel-Pak holder (2x 2-in waffle + 1x Gel-Pak, 2x fiducials, ESD-PETG-CF clips) on Carvera 6061 Type P plate"
     envelope: {min: [625.0, 165.0, 186.18], max: [800.0, 295.0, 201.63]}
   FDR-UPC:
+    # Local export frame Fu: origin on the optical axis at the deck top [887.5, 237.5, 186.18] (exact grid G(35,9)),
+    # +X right, +Y back, +Z up. Arducam 1.58 MP IMX296 mono global-shutter USB3 camera + 25 mm 5 MP C-mount lens
+    # + 17.5 mm extension (M = 0.70x, 4.93 um/px, 7.18 x 5.36 mm FOV) + dual-zone 590 nm amber LED ring PCB (JLCPCB)
+    # + replaceable Ø50 AR cover glass in ESD-PETG-CF hood/bezel on Carvera-milled 6061-T6 base/housing (compact Type P
+    # L1 (862.5, 212.5), L2 (912.5, 262.5), 2x M6). Clears FDR-TRY by 37.5 mm, FDR-TAP by 45.0 mm, FRM-ENC right by
+    # 32.5 mm (zero wall deviations), ARM-WEE by 30.0 mm. Inspection focal plane at z_deck = 140.0 mm (bench z = 326.18).
+    position: [887.5, 237.5, 186.18]
+    rotation: [0, 0, 0]
     group: FDR
-    status: "no CAD"
-    envelope: {min: [830, 180, 186.18], max: [930, 280, 286.18]}
+    status: "CAD (FDR-UPC design, MCORE-45): IMX296 mono global-shutter USB3 + 25 mm C-mount (0.70x, 4.93 um/px) + dual-zone 590 nm amber LED ring + replaceable AR cover glass on Carvera 6061 base/housing"
+    envelope: {min: [837.5, 195.0, 186.18], max: [937.5, 280.0, 284.33]}
 
   # ---------------- Frame and enclosure ----------------
   FRM-BAS:

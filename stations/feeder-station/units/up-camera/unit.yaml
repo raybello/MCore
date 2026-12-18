@@ -3,7 +3,19 @@ name: Up-looking camera
 plane: MCORE-45
 kind: hardware
 gate: M4
-stage: requirements
+stage: build
 owner: null
-depends_on: []
-fab_routes: []
+depends_on:
+- FRM-BAS
+- FRM-ENC
+- FDR-TAP
+- FDR-TRY
+- ARM-INT
+- PRS-T4N
+- ELC-IOB
+- SW-VIS
+fab_routes:
+- mill-carvera
+- print-ad5m
+- jlcpcb
+- cots

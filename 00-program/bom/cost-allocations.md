@@ -24,7 +24,7 @@
 | CUR-HOT | [MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/) | build | designed, 8 unpriced lines | 496 | 0 | **496** | 0 | 260 | `stations/cure-station/units/cure-hotplate/02-design/bom.csv` |
 | FDR-TAP | [MCORE-43](https://plane.raybello.com/voltpak/browse/MCORE-43/) | build | designed, BOM priced | 127 | 0 | **127** | 0 | 67 | `stations/feeder-station/units/tape-feeders/02-design/bom.csv` |
 | FDR-TRY | [MCORE-44](https://plane.raybello.com/voltpak/browse/MCORE-44/) | build | designed, BOM priced | 14 | 0 | **14** | 0 | 8 | `stations/feeder-station/units/die-tray-holder/02-design/bom.csv` |
-| FDR-UPC | [MCORE-45](https://plane.raybello.com/voltpak/browse/MCORE-45/) | requirements | not designed | 0 | 285 | **285** | 0 | 149 | Arducam 1.58 MP IMX296 mono global-shutter USB3 $199.99 (arducam.com PAGE; 1456 px x 3.45 um = 5.0 mm FOV at 1x), 1x fixed-focus lens ASSUMPTION $60, amber ring light $20, cover glass $5 |
+| FDR-UPC | [MCORE-45](https://plane.raybello.com/voltpak/browse/MCORE-45/) | build | designed, BOM priced | 285 | 0 | **285** | 0 | 149 | `stations/feeder-station/units/up-camera/02-design/bom.csv` |
 | FRM-BAS | [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) | build | designed, 22 unpriced lines | 0 | 1,563 | **1,563** | 0 | 819 | `platform/frame-enclosure/units/base-frame/02-design/bom.csv` |
 | FRM-ENC | [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/) | build | designed, BOM priced | 1,958 | 0 | **1,958** | 0 | 1,026 | `platform/frame-enclosure/units/enclosure/02-design/bom.csv` |
 | FRM-STD | [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) | build | designed, BOM priced | 0 | 0 | **0** | 0 | 0 | `platform/frame-enclosure/units/cell-stand/02-design/bom.csv` |
@@ -212,8 +212,8 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 
 | Block | USD |
 |---|---|
-| Designed units (28): priced lines + allocations for their unpriced lines | 19,694 |
-| Not-designed units (2): allocations | 485 |
+| Designed units (29): priced lines + allocations for their unpriced lines | 19,979 |
+| Not-designed units (1): allocations | 200 |
 | Cell-level allowances | 653 |
 | **Projected one shipped cell (SYS-022 basis)** | **20,832** |
 | Target SYS-022 | 12,000 |
@@ -223,7 +223,7 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 | Pro-rata cut needed on the uncommitted cost | 52% |
 | Program equipment (not per cell) | 3,365 |
 
-Designed units alone: $19,694 = $7,694 over the target before any not-designed unit.
+Designed units alone: $19,979 = $7,979 over the target before any not-designed unit.
 
 ## Top 8 cost-down candidates for the MV study (design savings, not reclassification)
 

@@ -1,0 +1,109 @@
+
+==============================================================================
+[A] Footprint, Compact Type P Deck Mounting & Clearances
+==============================================================================
+Bench origin Fu (OA)    : (887.5, 237.5, 186.18) mm  [G(35,9)]
+Deck footprint X        : 837.5 .. 937.5 mm  (width = 100.0 mm <= 300 mm Carvera X)
+Deck footprint Y        : 195.0 .. 280.0 mm  (depth = 85.0 mm <= 200 mm Carvera Y)
+Height above deck Z     : 0.0 .. 98.0 mm  (bench z = 186.18 .. 284.18 mm)
+Height margin to 150 mm : 52.0 mm  (<= 100 mm placeholder -> PASS)
+
+Station & enclosure clearances (post-MCORE-257 / ADR-0024):
+  vs FDR-TRY (max x=800)                :  37.5 mm  (req >= 30.0 mm -> PASS)
+  vs FDR-TAP (max y=150)                :  45.0 mm  (req >= 30.0 mm -> PASS)
+  vs FRM-ENC right (x=970)              :  32.5 mm  (req >= 30.0 mm -> PASS)
+  vs CUR-HOT actuator (min y=338)       :  58.0 mm  (req >= 30.0 mm -> PASS)
+  vs ARM-WEE slot 5 (650,450) Y / X gap :  40.0 / 132.5 mm  (req >= 30.0 mm -> PASS)
+  vs FRM-ENC front (y=30)               : 165.0 mm  (req >= 30.0 mm -> PASS)
+  Hood Ø78 mm envelope      : X=[848.5, 926.5], Y=[198.5, 276.5] (inside base plate -> PASS)
+
+Compact Type P deck mounting (25 mm grid):
+  L1 (Ø8 H7 hole)   : D=(862.5, 212.5) G(34,8) Fu=(-25.0,-25.0) r=35.4 mm edge=(25.0, 17.5) mm grid=OK
+  L2 (Ø8 H7 slot)   : D=(912.5, 262.5) G(36,10) Fu=(+25.0,+25.0) r=35.4 mm edge=(25.0, 17.5) mm grid=OK
+  Clamp M6 #1       : D=(912.5, 212.5) G(36,8) Fu=(+25.0,-25.0) r=35.4 mm edge=(25.0, 17.5) mm grid=OK
+  Clamp M6 #2       : D=(862.5, 262.5) G(34,10) Fu=(-25.0,+25.0) r=35.4 mm edge=(25.0, 17.5) mm grid=OK
+  L1-L2 pin span    : 70.71 mm at 45.0 deg (swap repeat +-0.0235 deg; Q1 compact Type P)
+
+==============================================================================
+[B] Optical Stack, FOV, Pixel Scale, DOF & Sub-Pixel Pose Accuracy RSS
+==============================================================================
+Sensor (Sony IMX296LLR) : 1456 x 1088 (1.584 MP), 3.45 um pitch, 5.023 x 3.754 mm
+Lens + extension        : f = 25.0 mm + 17.5 mm ext -> M = 0.700x
+Object pixel scale      : 4.929 um/px  (req <= 5.000 um/px -> PASS)
+Field of view (FOV)     : 7.176 x 5.362 mm  (req >= 5.0 x 4.0 mm -> PASS)
+Working distance        : 42.0 mm above cover glass (s_o = 60.7 mm principal)
+Inspection focal plane  : z_deck = 140.0 mm (bench z = 326.18 mm)
+Aperture & diffraction  : f/8.0 (N_eff = 13.60), Airy r = 9.79 um sensor / 13.98 um obj
+Depth of field (2 px)   : 0.383 mm (+-0.192 mm vs +-0.073 mm Z-RSS -> 2.61x margin -> PASS)
+
+Package coverage inside FOV:
+  0402 passive          : 1.00x0.50 mm (   203x 101 px) | margin X=+3.088 mm, Y=+2.431 mm -> PASS
+  0603 passive          : 1.60x0.80 mm (   325x 162 px) | margin X=+2.788 mm, Y=+2.281 mm -> PASS
+  SOT-23 IC             : 2.90x2.40 mm (   588x 487 px) | margin X=+2.138 mm, Y=+1.481 mm -> PASS
+  SOIC-8 (lead-to-lead) : 6.00x4.90 mm (  1217x 994 px) | margin X=+0.588 mm, Y=+0.231 mm -> PASS
+  Bare Si die (4x4 mm)  : 4.00x4.00 mm (   812x 812 px) | margin X=+1.588 mm, Y=+0.681 mm -> PASS
+
+Part-pose accuracy RSS (3-sigma, relative to calibrated nozzle axis):
+  Sub-pixel centroid noise (0.15 px) : +-0.74 um
+  Calibrated distortion residual     : +-0.74 um
+  Perspective shift (0.3mm x 50um Z) : +-0.25 um
+  3-theta nozzle-axis calibration    : +-0.90 um
+  Thermal drift (deltaT = 5 C)       : +-0.50 um
+  TOTAL XY RSS (3-sigma)             : +-1.49 um  (req <= +-3.00 um -> 2.02x margin -> PASS)
+  TOTAL theta RSS (0402, 1.0 mm)     : +-0.0265 deg  (req <= +-0.050 deg -> 1.89x margin -> PASS)
+  TOTAL theta RSS (SOIC-8, 6.0 mm)   : +-0.0167 deg  (req <= +-0.050 deg -> 2.99x margin -> PASS)
+
+==============================================================================
+[C] Dual-Zone 590 nm Amber Illumination (DR-11), Exposure & Thermal Budget
+==============================================================================
+Wavelength (DR-11)      : 590 nm amber (FWHM ~15 nm, zero < 500 nm emission; S1813 safe)
+Zone 1 (Brightfield 60d): 20x SMD 2835 (2x 10S + 68 Ohm 0.5W, P_R=0.18 W) -> 102.9 mA @ 24V = 2.47 W (ELC-IOB X.DOLS.20)
+Zone 2 (Darkfield 20d)  : 20x SMD 2835 (2x 10S + 68 Ohm 0.5W, P_R=0.18 W) -> 102.9 mA @ 24V = 2.47 W (ELC-IOB X.DOLS.21)
+Total LED power         : 2.47 W/zone (4.94 W both 100%, 205.9 mA << 3.15 A fuse), 0.74 W avg (15% duty)
+Inspection irradiance   : 725.6 W/m^2 (1 zone) -> sensor 0.245 W/m^2
+Global shutter exposure : 1.31 ms (65% full-well; req <= 2.00 ms -> PASS)
+Motion blur (@ 0.3 mm/s): 0.39 um  (< 0.50 um -> PASS)
+Thermal (30 C ambient)  : 2.54 W avg -> 35.6 C | 4.27 W 1-zone cont. -> 39.4 C (req <= 45 C, DR-06 -> PASS)
+
+==============================================================================
+[D] ARM-INT + PRS-T4N Overhead Inspection Reachability & Wall/Joint Margins
+==============================================================================
+  OA-NOM   (887.5, 237.5, z=140.0): PASS yaw=  50 deg | wall_clr= 59.2 mm | j_margin=47.0 deg
+  CAL-XM   (882.5, 237.5, z=140.0): PASS yaw=  50 deg | wall_clr= 64.2 mm | j_margin=47.6 deg
+  CAL-XP   (892.5, 237.5, z=140.0): PASS yaw=  50 deg | wall_clr= 54.2 mm | j_margin=46.4 deg
+  CAL-YM   (887.5, 232.5, z=140.0): PASS yaw=  50 deg | wall_clr= 59.2 mm | j_margin=46.8 deg
+  CAL-YP   (887.5, 242.5, z=140.0): PASS yaw=  50 deg | wall_clr= 59.2 mm | j_margin=47.2 deg
+  FOC-LO   (887.5, 237.5, z=135.0): PASS yaw=  50 deg | wall_clr= 59.2 mm | j_margin=48.0 deg
+  FOC-HI   (887.5, 237.5, z=145.0): PASS yaw=  60 deg | wall_clr= 69.2 mm | j_margin=46.1 deg
+Worst-case across 7 inspection poses: wall_clr = 54.2 mm (>= 30 mm), j_margin = 46.1 deg (>= 15 deg)
+Nozzle-to-cover-glass working clearance : 42.0 mm (req >= 25.0 mm -> PASS)
+Note: 3-theta nozzle calibration rotates PRS-T4N's internal hollow-shaft NEMA 8 theta axis at fixed arm yaw.
+
+==============================================================================
+[E] ESD / PE Ground Bonding Resistance (IEC 61010-1 cl. 6.5.2)
+==============================================================================
+UPC-HSG + UPC-BAS 6061 bulk R   : 0.0063 mOhm
+4x M4 HSG-to-BAS bolted joint   : 5.00 mOhm
+3x Type P bolted pad contact    : 6.67 mOhm
+Deck-to-PE stud path (FRM-BAS)  : 15.00 mOhm
+Total camera-housing-to-PE R    : 0.0267 Ohm  (req <= 0.100 Ohm -> 3.7x margin -> PASS)
+Hood & bezel (UPC-HOD/UPC-BEZ)  : ESD-dissipative matte-black PETG-CF (10^6-10^9 Ohm/sq, ANSI/ESD S20.20 safe)
+
+==============================================================================
+[F] BOM Cost vs $285.00 Allocation & MV Cost-Down Levers
+==============================================================================
+  UPC-BAS    qty= 1  mill-carvera  $  0.00  (Carvera-milled 6061-T6 base plate (100 x 85 x 12)
+  UPC-HSG    qty= 1  mill-carvera  $  0.00  (Carvera-milled 6061-T6 camera cradle & thermal h)
+  UPC-HOD    qty= 1  print-ad5m    $  1.20  (AD5M-printed matte-black ESD-PETG-CF stray-light)
+  UPC-BEZ    qty= 1  print-ad5m    $  0.60  (AD5M-printed matte-black ESD-PETG-CF quick-swap )
+  UPC-LED    qty= 1  jlcpcb        $ 12.00  (Dual-zone 590 nm amber LED ring PCBA (2-layer FR)
+  UPC-CAM    qty= 1  cots          $199.99  (Arducam 1.58 MP IMX296 monochrome global-shutter)
+  UPC-LNS    qty= 1  cots          $ 52.00  (25 mm f/2.8-f/16 5 MP 2/3-in low-distortion C-mo)
+  UPC-GLS    qty= 1  cots          $  5.00  (Replaceable Ø50 x 2.0 mm B270 broadband AR-coate)
+  UPC-STK    qty= 1  cots          $  7.50  (6061-T6 raw stock pack (105 x 90 x 12.7 mm plate)
+  UPC-HDW    qty= 1  cots          $  6.50  (Hardware & cable kit: 2x Ø8 g6 M6 Type P pins, 2)
+
+Total rev-1 BOM cost : $284.79  vs allocation $285.00 (margin = $+0.21 -> PASS)
+MV cost-down target  : $149.00 (OEM IMX296 module -$100, volume 25 mm lens -$17, ORD-017 remnant + shared hdw -$10, panelised LED PCB -$5 -> $152.79)
+
+ALL FDR-UPC CALCULATIONS PASSED.

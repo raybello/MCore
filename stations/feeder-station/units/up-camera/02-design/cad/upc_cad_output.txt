@@ -1,0 +1,21 @@
+Building FDR-UPC Up-looking camera parametric CAD...
+Exported assembly STEP: stations/feeder-station/units/up-camera/02-design/cad/export/FDR-UPC.step
+
+Assembly BBox (local Fu): X=[-50.00, 50.00], Y=[-42.50, 42.50], Z=[0.00, 98.15] mm
+Assembly BBox (bench)   : X=[837.50, 937.50], Y=[195.00, 280.00], Z=[186.18, 284.33] mm
+
+Pairwise BRep interference check: 0 hits
+
+Exact CAD Volumes & Mass Budget:
+  UPC-BAS (6061-T6)     :  89.77 cm^3 ->  242.4 g
+  UPC-HSG (6061-T6)     :  46.39 cm^3 ->  125.3 g
+  UPC-HOD (ESD-PETG-CF) :  91.06 cm^3 ->  118.4 g
+  UPC-BEZ (ESD-PETG-CF) :  24.69 cm^3 ->   32.1 g
+  UPC-LED (FR4 PCBA)    :   4.00 cm^3 ->   11.4 g
+  UPC-GLS (B270 AR)     :   3.93 cm^3 ->   10.0 g
+  UPC-CAM (IMX296 USB3) : COTS         ->   85.0 g
+  UPC-LNS (25mm + ext)  : COTS         ->   68.0 g
+  UPC-HDW (pins/screws) : COTS         ->   45.0 g
+  TOTAL FDR-UPC MASS    :  737.5 g (0.738 kg <= 0.800 kg -> PASS)
+
+FDR-UPC CAD & BREP CHECKS PASSED.
