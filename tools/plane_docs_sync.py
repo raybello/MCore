@@ -385,7 +385,22 @@ class Plane:
         raise AssertionError("unreachable")
 
     def pages(self) -> list[dict]:
-        return self.call("GET", "/pages/?per_page=100").get("results", [])
+        all_pages: list[dict] = []
+        cursor: str | None = None
+        seen_cursors: set[str] = set()
+        for _ in range(20):
+            qs = f"/pages/?per_page=100{f'&cursor={cursor}' if cursor else ''}"
+            res = self.call("GET", qs)
+            if isinstance(res, list):
+                all_pages.extend(res)
+                break
+            all_pages.extend(res.get("results", []))
+            nxt = res.get("next_cursor") if res.get("next_page_results") else None
+            if not nxt or nxt in seen_cursors:
+                break
+            seen_cursors.add(nxt)
+            cursor = nxt
+        return all_pages
 
     def get(self, pid: str) -> dict:
         return self.call("GET", f"/pages/{pid}/")
@@ -398,6 +413,24 @@ class Plane:
 
     def archive(self, pid: str) -> None:
         self.call("POST", f"/pages/{pid}/archive/")
+
+
+def _update_link_page(plane: Plane, pid: str, body_html: str, label: str, backoff: tuple[float, ...] = (5.0, 15.0)) -> bool:
+    """Update a shared parent/index page, retrying transient HTTP 503 without superseding the root wiki page."""
+    for attempt in range(len(backoff) + 1):
+        try:
+            plane.update(pid, description_html=body_html)
+            return True
+        except PlaneError as e:
+            if e.status != 503:
+                raise
+            if attempt < len(backoff):
+                print(f"  {label} ({pid}): HTTP 503, retry in {backoff[attempt]:.0f} s", flush=True)
+                time.sleep(backoff[attempt])
+                continue
+            print(f"::warning::{label} ({pid}) returned HTTP 503 after retries; child pages were still synced", flush=True)
+            return False
+    return False
 
 
 def guides_section(cfg: dict, built: dict[str, str], commit: str, date: str, config_rel: str = "docs/software/") -> str:
@@ -434,6 +467,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
 
     cfg_path = Path(a.config).resolve()
+    cfg_label = str(cfg_path.relative_to(ROOT)) if cfg_path.is_relative_to(ROOT) else cfg_path.name
     cfg = yaml.safe_load(cfg_path.read_text())
     is_default_sw = cfg_path == CONFIG.resolve()
     commit = a.commit or git("rev-parse", "HEAD")
@@ -459,7 +493,7 @@ def main(argv: list[str] | None = None) -> int:
         for e in b.errors:
             print("  -", e)
         return 1
-    print(f"docs check ok: {len(pages)} pages built from {commit[:7]} ({date}) [{cfg_path.relative_to(ROOT)}]")
+    print(f"docs check ok: {len(pages)} pages built from {commit[:7]} ({date}) [{cfg_label}]")
     if a.dry_run:
         return 0
 
@@ -509,7 +543,11 @@ def main(argv: list[str] | None = None) -> int:
                 raise
             # AGENTS.md 6b workaround: new page, old one renamed "(superseded)" and archived, links repointed
             new = plane.create(full, body)["id"]
-            plane.update(pid, name=f"{full} (superseded)")
+            try:
+                plane.update(pid, name=f"{full} (superseded)")
+            except PlaneError as rename_err:
+                if rename_err.status != 503:
+                    raise
             plane.archive(pid)
             superseded[pid] = new
             ids[name] = entry["page_id"] = new
@@ -520,21 +558,21 @@ def main(argv: list[str] | None = None) -> int:
     phtml = parent.get("description_html") or ""
     for old, new in superseded.items():
         phtml = phtml.replace(old, new)
-    phtml = splice_guides(phtml, guides_section(cfg, ids, commit, date, str(cfg_path.relative_to(ROOT))), heading=heading)
-    plane.update(cfg["parent_page_id"], description_html=phtml)
-    print(f"  parent page linked: {page_url(cfg, cfg['parent_page_id'])}")
+    phtml = splice_guides(phtml, guides_section(cfg, ids, commit, date, cfg_label), heading=heading)
+    if _update_link_page(plane, cfg["parent_page_id"], phtml, "parent page"):
+        print(f"  parent page linked: {page_url(cfg, cfg['parent_page_id'])}")
     if superseded:
         index = plane.get(cfg["index_page_id"])
         ih = index.get("description_html") or ""
         if any(old in ih for old in superseded):
             for old, new in superseded.items():
                 ih = ih.replace(old, new)
-            plane.update(cfg["index_page_id"], description_html=ih)
-            print("  index repointed")
+            if _update_link_page(plane, cfg["index_page_id"], ih, "index page"):
+                print("  index repointed")
     if changed:
         header = "".join(ln + "\n" for ln in cfg_path.read_text().splitlines() if ln.startswith("#"))
         cfg_path.write_text(header + yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))
-        print(f"  page ids changed: {cfg_path.relative_to(ROOT)} rewritten (commit it)")
+        print(f"  page ids changed: {cfg_label} rewritten (commit it)")
     return 0
 
 
