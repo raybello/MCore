@@ -1,7 +1,7 @@
 [project]
 name = "mcore-isaac-rl"
-version = "0.2.0"
-description = "SW-ORC (MCORE-262 / MCORE-263): NVIDIA Isaac Sim 5.x + Isaac Lab CAD-to-USD pipeline specs, reference kinematics, manifests, and parity validators"
+version = "0.3.0"
+description = "SW-ORC (MCORE-262 / MCORE-263 / MCORE-264): NVIDIA Isaac Sim 5.x + Isaac Lab CAD-to-USD pipeline, PhysX 5 wafer-on-fork contact physics, vacuum retention, B601-DM actuator dynamics, and parity validators"
 requires-python = ">=3.11"
 # Intentionally zero GPU/Isaac Sim runtime dependencies so Linux/macOS CI
 # (code-units.yml) validates configs, manifests, CAD specs, kinematics parity,
