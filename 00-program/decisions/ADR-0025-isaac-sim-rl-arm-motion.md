@@ -38,15 +38,15 @@ Tracked under Epic [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-2
 | Phase | Plane | Scope |
 |---|---|---|
 | **Epic** | [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) | Isaac Sim & Isaac Lab Migration — Physics Digital Twin, RTX Cameras & RL Arm Motion Control |
-| **Phase 0** | [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) | RBPC native Windows 11 provisioning (`isaacsim 5.1.0`, Isaac Lab `v2.3.2`, PyTorch `cu128`), compatibility check, 1,024-env headless smoke benchmark, ADR-0025, `src/isaac-rl/` scaffold |
-| **Phase 1** | [MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) | Automated CAD-to-USD cell pipeline from ADR-0018 STEP/GLB exports & `placements.yaml` (Layout ADR-0024) + `reBot B601-DM` articulated URDF/USD |
-| **Phase 2** | [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) | PhysX 5 wafer-on-fork slip/tilt/vacuum contact model, station lids/shutter articulation, and kinematic/collision parity validation against `mcore_twin_native` |
-| **Phase 3** | [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) | Realtime RTX camera rigs (`PRS-OPT`, `FDR-UPC`, `cam-spare`) and `SW-VIS` synthetic calibration/fiducial/part-pose bridge |
-| **Phase 4** | [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) | Gen 0–1 CMDP RL arm motion environments in Isaac Lab (reach + obstacle-avoiding cell transits under clearance constraints) |
-| **Phase 5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | Gen 2–3 CMDP RL wafer-carrying transits, precision station hand-offs, and `PRS-DCK` tool-change policies with full domain randomization |
-| **Phase 6** | [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) | `SW-ORC` ONNX runtime policy server + deterministic `mcore_twin_native` safety shield wrapper & fallback controller |
-| **Phase 7** | [MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/) | Gen 4 vision-in-the-loop & closed-loop sim-to-real system identification on physical `reBot B601-DM` in development mode |
-| **Phase 8** | [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) | End-to-end TV-1 regression benchmark (RL + shield vs deterministic RRT), safety sign-off evidence, and release integration |
+| **Phase 0** | [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) | P0 Provisioning & ADR-0025 (Done) |
+| **Phase 1** | [MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) | P1 CAD-to-USD pipeline & articulated 30-unit cell |
+| **Phase 2** | [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) | P2 PhysX 5 wafer-on-fork slip/tilt, vacuum & B601-DM dynamics |
+| **Phase 2b** | [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) | P2b Realtime RTX camera simulation (`PRS-OPT`, `FDR-UPC`, `cam-spare`) & `SW-ORC`/`SW-VIS` bridge |
+| **Phase 3** | [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) | P3 Hard safety constraints, GPU clearance engine & CMDP |
+| **Phase 4** | [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) | P4 Isaac Lab training harness, Gen 0–4 curriculum & full DR |
+| **Phase 5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | P5 Model registry, generation versioning & reproducibility manifests |
+| **Phase 6** | [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) | P6 Independent validation harness, 10k MC stress & C++ twin parity |
+| **Phase 7** | [MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/) | P7 Runtime safety shield, `SW-ORC`/`SW-UI` ONNX integration & sim-to-real calibration |
 
 ## Phase 0 Verification Evidence (RBPC Baseline)
 

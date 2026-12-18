@@ -1,6 +1,7 @@
 """GPU-free CI unit tests for mcore_isaac_rl config, manifest, lockfile, and Phase 0 telemetry.
 
-Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) (SW-ORC)
+Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/),
+[MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) (SW-ORC)
 """
 
 from __future__ import annotations
@@ -59,8 +60,18 @@ def test_rbpc_runtime_config_validation() -> None:
 def test_phase_roadmap_covers_mcore_261_to_270() -> None:
     assert EPIC_PLANE_ID == "MCORE-261"
     assert plane_browse_url(EPIC_PLANE_ID) == "https://plane.raybello.com/voltpak/browse/MCORE-261/"
-    assert [p.phase for p in PHASE_ROADMAP] == list(range(9))
-    assert [p.plane_id for p in PHASE_ROADMAP] == [f"MCORE-{n}" for n in range(262, 271)]
+    assert [p.phase for p in PHASE_ROADMAP] == ["P0", "P1", "P2", "P2b", "P3", "P4", "P5", "P6", "P7"]
+    assert [p.plane_id for p in PHASE_ROADMAP] == [
+        "MCORE-262",
+        "MCORE-263",
+        "MCORE-264",
+        "MCORE-270",
+        "MCORE-265",
+        "MCORE-266",
+        "MCORE-267",
+        "MCORE-268",
+        "MCORE-269",
+    ]
     for spec in PHASE_ROADMAP:
         assert spec.plane_url == f"https://plane.raybello.com/voltpak/browse/{spec.plane_id}/"
 

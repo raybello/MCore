@@ -1,0 +1,704 @@
+{
+  "schema_version": "1.0",
+  "plane_item": "MCORE-263",
+  "timestamp_utc": "2026-12-18T09:22:09Z",
+  "mcore_git_sha": "25cd4a9e7a0e77702ea60945f5fec9574edcb95e",
+  "transits_geometry_sha256": "aab1dd43ebfb2bd8406b6082ed207b49d8af246aca3490c48d0dc501da82876f",
+  "transits_geometry_hash16": "aab1dd43ebfb2bd8",
+  "build_wall_clock_s": 15.45,
+  "stage": {
+    "meters_per_unit": 1.0,
+    "up_axis": "Z",
+    "coordinate_frame": "D (deck origin, Z=0 deck top, bench Z = deck Z + 0.18618 m)",
+    "deck_top_z_m": 0.18618,
+    "enclosure_walls_bench_mm": {
+      "x": [
+        30.0,
+        970.0
+      ],
+      "y": [
+        30.0,
+        820.0
+      ],
+      "roof_z": 980.0,
+      "deck_z": 186.18
+    }
+  },
+  "units_summary": {
+    "total_units": 30,
+    "cad_units": 30,
+    "envelope_units": 0,
+    "by_source_kind": {
+      "glb": 22,
+      "step_cache": 7,
+      "stl": 1
+    }
+  },
+  "assets": {
+    "wafer_100mm.usd": {
+      "file": "wafer_100mm.usd",
+      "default_prim": "/Wafer_100mm",
+      "diameter_m": 0.1,
+      "thickness_m": 0.000525,
+      "mass_kg": 0.0098,
+      "inertia_diag_kg_m2": [
+        6.125e-06,
+        6.125e-06,
+        1.225e-05
+      ],
+      "collider": "convexHull",
+      "vertices": 118,
+      "triangles": 232
+    },
+    "arm_wee_fork.usd": {
+      "file": "arm_wee_fork.usd",
+      "default_prim": "/ARM_WEE",
+      "source": "fork_cache.npz",
+      "mass_kg": 0.159,
+      "cg_fm_m": [
+        -0.0101,
+        0.0105,
+        -0.0366
+      ],
+      "parts": 13,
+      "esd_peek_pads": 3,
+      "triangles": 11070,
+      "pad_center_prim": "/ARM_WEE/pad_center"
+    },
+    "arm_b601dm.usd": {
+      "file": "arm_b601dm.usd",
+      "default_prim": "/reBot_B601_DM",
+      "dof": 6,
+      "flange_z6_m": 0.053,
+      "mount_deck_pos_m": [
+        0.48,
+        0.4,
+        0.20635
+      ],
+      "mount_yaw_deg": 90.0,
+      "joints": [
+        {
+          "name": "joint1",
+          "parent": "base_link",
+          "child": "link1",
+          "axis_urdf": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "limits_rad": [
+            -2.8,
+            2.8
+          ],
+          "soft_limits_rad": [
+            -2.712734,
+            2.712734
+          ],
+          "effort_nm": 27.0,
+          "velocity_rad_s": 50.0
+        },
+        {
+          "name": "joint2",
+          "parent": "link1",
+          "child": "link2",
+          "axis_urdf": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "limits_rad": [
+            -3.14,
+            0.0
+          ],
+          "soft_limits_rad": [
+            -3.052734,
+            -0.087266
+          ],
+          "effort_nm": 27.0,
+          "velocity_rad_s": 50.0
+        },
+        {
+          "name": "joint3",
+          "parent": "link2",
+          "child": "link3",
+          "axis_urdf": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "limits_rad": [
+            -3.14,
+            0.0
+          ],
+          "soft_limits_rad": [
+            -3.052734,
+            -0.087266
+          ],
+          "effort_nm": 27.0,
+          "velocity_rad_s": 50.0
+        },
+        {
+          "name": "joint4",
+          "parent": "link3",
+          "child": "link4",
+          "axis_urdf": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "limits_rad": [
+            -1.87,
+            1.57
+          ],
+          "soft_limits_rad": [
+            -1.782734,
+            1.482734
+          ],
+          "effort_nm": 7.0,
+          "velocity_rad_s": 200.0
+        },
+        {
+          "name": "joint5",
+          "parent": "link4",
+          "child": "link5",
+          "axis_urdf": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "limits_rad": [
+            -1.57,
+            1.57
+          ],
+          "soft_limits_rad": [
+            -1.482734,
+            1.482734
+          ],
+          "effort_nm": 7.0,
+          "velocity_rad_s": 200.0
+        },
+        {
+          "name": "joint6",
+          "parent": "link5",
+          "child": "link6",
+          "axis_urdf": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "limits_rad": [
+            -3.14,
+            3.14
+          ],
+          "soft_limits_rad": [
+            -3.052734,
+            3.052734
+          ],
+          "effort_nm": 7.0,
+          "velocity_rad_s": 200.0
+        }
+      ],
+      "link_collision_triangles": {
+        "base_link": 5110,
+        "link1": 1500,
+        "link2": 8272,
+        "link3": 3262,
+        "link4": 1500,
+        "link5": 1500,
+        "link6": 1500
+      },
+      "atc_master_parts": 18,
+      "attached_end_effector": "arm_wee_fork.usd"
+    },
+    "prs_tools.usd": {
+      "file": "prs_tools.usd",
+      "default_prim": "/PRS_Tools",
+      "tools": {
+        "PRS-T1S": {
+          "prim_path": "/PRS_Tools/PRS_T1S",
+          "role": "scribe",
+          "default_slot": "DOCK",
+          "mass_kg": 0.1001,
+          "cg_local_m": [
+            0.0,
+            0.0,
+            0.02
+          ],
+          "parts": 20,
+          "triangles": 9804,
+          "collider": "convexDecomposition",
+          "source": "PRS-T1S-R09 (design.md: 100.1 g incl. plate/balls/screws)"
+        },
+        "PRS-T2P": {
+          "prim_path": "/PRS_Tools/PRS_T2P",
+          "role": "probe",
+          "default_slot": "RCK:2",
+          "mass_kg": 0.15077,
+          "cg_local_m": [
+            8e-05,
+            0.03449,
+            -0.0108
+          ],
+          "parts": 15,
+          "triangles": 9576,
+          "collider": "convexDecomposition",
+          "source": "PRS-T2P-R09 (design.md: 150.77 g, CG in Fm (+0.08, +34.49, -10.80) mm)"
+        },
+        "PRS-T3D": {
+          "prim_path": "/PRS_Tools/PRS_T3D",
+          "role": "dispense",
+          "default_slot": "RCK:3",
+          "mass_kg": 0.16633,
+          "cg_local_m": [
+            0.00093,
+            0.03738,
+            -0.00702
+          ],
+          "parts": 17,
+          "triangles": 9664,
+          "collider": "convexDecomposition",
+          "source": "PRS-T3D-R08 (design.md: 166.33 g, CG in Fm (+0.93, +37.38, -7.02) mm)"
+        },
+        "PRS-T4N": {
+          "prim_path": "/PRS_Tools/PRS_T4N",
+          "role": "nozzle",
+          "default_slot": "RCK:4",
+          "mass_kg": 0.23851,
+          "cg_local_m": [
+            0.00095,
+            0.05297,
+            -0.00451
+          ],
+          "parts": 19,
+          "triangles": 11852,
+          "collider": "convexDecomposition",
+          "source": "PRS-T4N-R05 (design.md: 238.51 g, CG in Fm (+0.95, +52.97, -4.51) mm)"
+        }
+      }
+    },
+    "mcore_cell.usd": {
+      "file": "mcore_cell.usd",
+      "default_prim": "/World",
+      "units_placed": 30,
+      "articulations_count": 4
+    }
+  },
+  "articulations": {
+    "CTS-SPN.lid": {
+      "unit_id": "CTS-SPN",
+      "articulation_root": "/World/Units/CTS_SPN/CTS_SPN_lid",
+      "mover_prim": "/World/Units/CTS_SPN/CTS_SPN_lid/mover",
+      "joint_prim": "/World/Units/CTS_SPN/CTS_SPN_lid/joint",
+      "pivot_deck_m": [
+        0.532831,
+        0.170053,
+        0.132184
+      ],
+      "static_parts": 41,
+      "moving_parts": [
+        "C02b cylinder rods (COTS, simplified)",
+        "M08 lid arm",
+        "C15 PFA nozzle tubes 1/8 in (COTS, simplified)",
+        "M07 lid"
+      ],
+      "type": "prismatic",
+      "axis": "+Z",
+      "range_m": [
+        0.0,
+        0.055
+      ]
+    },
+    "WET-BNC.lid": {
+      "unit_id": "WET-BNC",
+      "articulation_root": "/World/Units/WET_BNC/WET_BNC_lid",
+      "mover_prim": "/World/Units/WET_BNC/WET_BNC_lid/mover",
+      "joint_prim": "/World/Units/WET_BNC/WET_BNC_lid/joint",
+      "pivot_deck_m": [
+        0.800259,
+        0.68138,
+        0.16113
+      ],
+      "static_parts": 46,
+      "moving_parts": [
+        "C02b cylinder rods (COTS, simplified)",
+        "R-M08 lid arm (CTS-SPN, reused)",
+        "C31 nozzles PFA/PTFE (COTS, simplified)",
+        "C30 air-operated PTFE diaphragm valves x5 (COTS, simplified)",
+        "W08 lid valve manifold block",
+        "W07 lid"
+      ],
+      "type": "prismatic",
+      "axis": "+Z",
+      "range_m": [
+        0.0,
+        0.065
+      ]
+    },
+    "WET-EXH.shutter": {
+      "unit_id": "WET-EXH",
+      "articulation_root": "/World/Units/WET_EXH/WET_EXH_shutter",
+      "mover_prim": "/World/Units/WET_EXH/WET_EXH_shutter/mover",
+      "joint_prim": "/World/Units/WET_EXH/WET_EXH_shutter/joint",
+      "pivot_deck_m": [
+        0.704989,
+        0.762598,
+        0.184103
+      ],
+      "static_parts": 40,
+      "moving_parts": [
+        "shutter_rod",
+        "shutter_bracket",
+        "shutter"
+      ],
+      "type": "prismatic",
+      "axis": "+Z",
+      "range_m": [
+        0.0,
+        0.09
+      ]
+    },
+    "CUR-HOT.lid": {
+      "unit_id": "CUR-HOT",
+      "articulation_root": "/World/Units/CUR_HOT/CUR_HOT_lid",
+      "mover_prim": "/World/Units/CUR_HOT/CUR_HOT_lid/mover",
+      "joint_prim": "/World/Units/CUR_HOT/CUR_HOT_lid/joint",
+      "pivot_deck_m": [
+        0.94,
+        0.458,
+        0.1569
+      ],
+      "static_parts": 35,
+      "moving_parts": [
+        "C09 purge diffuser + fitting (COTS, simplified)",
+        "S05 lid pan"
+      ],
+      "type": "revolute",
+      "axis": "+Y (hinge along +X edge)",
+      "range_deg": [
+        0.0,
+        85.0
+      ],
+      "hinge_z_bench_mm": 343.08
+    }
+  },
+  "units": {
+    "PRS-MFR": {
+      "source_kind": "step_cache",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/PRS_MFR",
+      "parts": 19,
+      "triangles": 23212,
+      "deck_pos_m": [
+        0.21,
+        0.65,
+        0.103
+      ]
+    },
+    "PRS-CXY": {
+      "source_kind": "step_cache",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/PRS_CXY",
+      "parts": 14,
+      "triangles": 23848,
+      "deck_pos_m": [
+        0.21,
+        0.65,
+        0.103
+      ]
+    },
+    "PRS-FST": {
+      "source_kind": "step_cache",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/PRS_FST",
+      "parts": 7,
+      "triangles": 11055,
+      "deck_pos_m": [
+        0.21,
+        0.65,
+        0.29186
+      ]
+    },
+    "PRS-CHK": {
+      "source_kind": "step_cache",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/PRS_CHK",
+      "parts": 14,
+      "triangles": 5388,
+      "deck_pos_m": [
+        0.21,
+        0.65,
+        0.3304
+      ]
+    },
+    "PRS-OPT": {
+      "source_kind": "step_cache",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/PRS_OPT",
+      "parts": 7,
+      "triangles": 6258,
+      "deck_pos_m": [
+        0.21,
+        0.65,
+        0.343
+      ]
+    },
+    "PRS-DCK": {
+      "source_kind": "step_cache",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/PRS_DCK",
+      "parts": 7,
+      "triangles": 6062,
+      "deck_pos_m": [
+        0.21,
+        0.65,
+        0.343
+      ]
+    },
+    "PRS-T1S": {
+      "source_kind": "step_cache",
+      "placement_mode": "referenced_prs_tool",
+      "prim_path": "/World/Units/PRS_T1S",
+      "deck_pos_m": [
+        0.21,
+        0.65,
+        0.343
+      ]
+    },
+    "PRS-T2P": {
+      "source_kind": "glb",
+      "placement_mode": "referenced_prs_tool",
+      "prim_path": "/World/Units/PRS_T2P",
+      "deck_pos_m": [
+        0.29,
+        0.31,
+        0.12
+      ]
+    },
+    "PRS-T3D": {
+      "source_kind": "glb",
+      "placement_mode": "referenced_prs_tool",
+      "prim_path": "/World/Units/PRS_T3D",
+      "deck_pos_m": [
+        0.435,
+        0.675,
+        0.12
+      ]
+    },
+    "PRS-T4N": {
+      "source_kind": "glb",
+      "placement_mode": "referenced_prs_tool",
+      "prim_path": "/World/Units/PRS_T4N",
+      "deck_pos_m": [
+        0.17,
+        0.385,
+        0.12
+      ]
+    },
+    "ARM-INT": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/ARM_INT",
+      "parts": 11,
+      "triangles": 9397,
+      "deck_pos_m": [
+        0.48,
+        0.4,
+        0.00635
+      ]
+    },
+    "ARM-ATC": {
+      "source_kind": "glb",
+      "placement_mode": "mounted_on_arm_flange",
+      "prim_path": "/World/Arm/link6/flange/arm_atc_master"
+    },
+    "ARM-WEE": {
+      "source_kind": "glb",
+      "placement_mode": "mounted_on_arm_flange_ref",
+      "prim_path": "/World/Arm/arm_wee_fork"
+    },
+    "ARM-RCK": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/ARM_RCK",
+      "parts": 47,
+      "triangles": 36672,
+      "deck_pos_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "WIO-CAS": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/WIO_CAS",
+      "parts": 46,
+      "triangles": 40214,
+      "deck_pos_m": [
+        0.13,
+        0.12,
+        0.0
+      ]
+    },
+    "WIO-PAL": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/WIO_PAL",
+      "parts": 13,
+      "triangles": 3966,
+      "deck_pos_m": [
+        0.255,
+        0.12,
+        0.0
+      ]
+    },
+    "CTS-SPN": {
+      "source_kind": "glb",
+      "placement_mode": "articulated_station",
+      "prim_path": "/World/Units/CTS_SPN",
+      "parts": 45,
+      "articulation_key": "CTS-SPN.lid"
+    },
+    "WET-BNC": {
+      "source_kind": "glb",
+      "placement_mode": "articulated_station",
+      "prim_path": "/World/Units/WET_BNC",
+      "parts": 52,
+      "articulation_key": "WET-BNC.lid"
+    },
+    "WET-EXH": {
+      "source_kind": "glb",
+      "placement_mode": "articulated_station",
+      "prim_path": "/World/Units/WET_EXH",
+      "parts": 43,
+      "articulation_key": "WET-EXH.shutter"
+    },
+    "CUR-HOT": {
+      "source_kind": "glb",
+      "placement_mode": "articulated_station",
+      "prim_path": "/World/Units/CUR_HOT",
+      "parts": 37,
+      "articulation_key": "CUR-HOT.lid"
+    },
+    "FDR-TAP": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/FDR_TAP",
+      "parts": 39,
+      "triangles": 5808,
+      "deck_pos_m": [
+        0.785,
+        0.105,
+        0.0
+      ]
+    },
+    "FDR-TRY": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/FDR_TRY",
+      "parts": 11,
+      "triangles": 4468,
+      "deck_pos_m": [
+        0.7125,
+        0.23,
+        0.0
+      ]
+    },
+    "FDR-UPC": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/FDR_UPC",
+      "parts": 9,
+      "triangles": 4896,
+      "deck_pos_m": [
+        0.8875,
+        0.2375,
+        0.0
+      ]
+    },
+    "FRM-BAS": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/FRM_BAS",
+      "parts": 29,
+      "triangles": 166936,
+      "deck_pos_m": [
+        0.0,
+        0.0,
+        -0.18618
+      ]
+    },
+    "FRM-ENC": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/FRM_ENC",
+      "parts": 75,
+      "triangles": 2256,
+      "deck_pos_m": [
+        0.0,
+        0.0,
+        -0.18618
+      ]
+    },
+    "FRM-STD": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/FRM_STD",
+      "parts": 124,
+      "triangles": 42326,
+      "deck_pos_m": [
+        -0.294,
+        0.006,
+        -0.94818
+      ]
+    },
+    "ELC-PWR": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/ELC_PWR",
+      "parts": 68,
+      "triangles": 4148,
+      "deck_pos_m": [
+        0.0,
+        0.0,
+        -0.18618
+      ]
+    },
+    "ELC-MCB": {
+      "source_kind": "stl",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/ELC_MCB",
+      "parts": 1,
+      "triangles": 15240,
+      "deck_pos_m": [
+        0.85,
+        0.15,
+        -0.18618
+      ]
+    },
+    "ELC-IOB": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/ELC_IOB",
+      "parts": 346,
+      "triangles": 5688,
+      "deck_pos_m": [
+        0.255,
+        0.015,
+        -0.18618
+      ]
+    },
+    "ELC-TMB": {
+      "source_kind": "glb",
+      "placement_mode": "static_station",
+      "prim_path": "/World/Units/ELC_TMB",
+      "parts": 13,
+      "triangles": 2552,
+      "deck_pos_m": [
+        0.555,
+        0.055,
+        -0.18618
+      ]
+    }
+  }
+}
