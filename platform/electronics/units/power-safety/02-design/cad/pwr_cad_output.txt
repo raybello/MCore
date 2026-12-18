@@ -2,10 +2,6 @@ ELC-PWR CAD report (pwr_cad.py); bench frame, mm
 
 part                           class                x               y               z  vol cm3
 pwr_enc_tray                   pe        40.0-  495.0   215.0-  545.0     3.0-  117.0    318.0
-pwr_enc_lid                    pe        40.0-  495.0   215.0-  545.ELC-PWR CAD report (pwr_cad.py); bench frame, mm
-
-part                           class                x               y               z  vol cm3
-pwr_enc_tray                   pe        40.0-  495.0   215.0-  545.0     3.0-  117.0    318.0
 pwr_enc_lid                    pe        40.0-  495.0   215.0-  545.0   117.0-  118.0    150.2
 pwr_enc_barrier                pe       136.0-  137.0   216.0-  544.0     4.0-  117.0     37.1
 pwr_foot_0                     other     50.0-   70.0   225.0-  245.0     0.0-    3.0      0.9
@@ -69,10 +65,10 @@ op_S5_door_request             other    201.0-  223.0    33.0-   45.0    67.0-  
 op_X10_M12_enable_socket       other    225.0-  243.0    81.0-   99.0    61.0-   79.0      4.6
 op_cradle_enable               other     22.0-   58.0    50.0-  210.0    35.0-   45.0     57.6
 op_S11_enabling_device         other     24.0-   56.0    60.0-  200.0    45.0-   88.0    192.6
-es2_box                        other      2.0-   40.0   470.0-  530.0   486.2-  556.2    159.6
-es2_S2_estop_head              other      2.0-   40.0   436.0-  470.0   502.2-  540.2     38.6
-det_SF13_B13_smoke             other     95.0-  205.0   275.0-  385.0   925.0-  980.0    522.7
-det_SF13_B18_heat              other    232.5-  317.5   442.5-  527.5   935.0-  980.0    255.4
+es2_box                        other    960.0-  998.0   470.0-  530.0   486.2-  556.2    159.6
+es2_S2_estop_head              other    960.0-  998.0   436.0-  470.0   502.2-  540.2     38.6
+det_SF13_B13_smoke             other    795.0-  905.0   275.0-  385.0   925.0-  980.0    522.7
+det_SF13_B18_heat              other    682.5-  767.5   442.5-  527.5   935.0-  980.0    255.4
 
 Interference check (mm³ > 1 between distinct parts; rails and the parts on them, the tray and parts in its
 walls, and the panel box and its devices are mounted contacts, not interference):
@@ -95,4 +91,4 @@ wall cut-outs (their spacing to that wall is their IEC 60320 approval).
   -> 0 spacing violations; minimum required by 61010-1 (pwr_calcs G): clearance 1.5/3.0 mm, creepage 3.2/6.4 mm (basic/reinforced)
 
 Power enclosure outer: x 40.0-495.0, y 215.0-545.0, z 0-118.0 (feet 3 mm); clear to the deck grid 11.8 mm with the feet fully down
-Whole unit bounding box: x 2.0-495.0, y 8.0-560.0, z 0.0-980.0
+Whole unit bounding box: x 22.0-998.0, y 8.0-560.0, z 0.0-980.0

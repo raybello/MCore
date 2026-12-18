@@ -81,8 +81,10 @@ def test_every_handoff_passes_the_strict_twin(strict_twin, st, kind, slot):
 def test_retaught_handoffs_stay_inside_icd_03():
     h = P.handoffs()
     assert h["CTS-SPN"]["xy"] == [528, 140] and h["CTS-SPN"]["heading"] == -22      # ADR-0023
-    assert h["WET-BNC"]["xy"] == [195, 690] and h["WET-BNC"]["heading"] == 169      # seat unchanged, 166 -> 169
-    assert P.RACK[3] == ((485, 675), 120.0, -120.0)
+    assert h["WET-BNC"]["xy"] == [805, 690] and h["WET-BNC"]["heading"] == 11       # ADR-0024 (MCORE-257, mirrored)
+    assert h["CUR-HOT"]["xy"] == [860, 458] and h["CUR-HOT"]["heading"] == 75       # ADR-0024 (MCORE-257, mirrored)
+    assert h["PRS-CHK"]["xy"] == [210, 650] and h["PRS-CHK"]["heading"] == 180      # ADR-0024 (MCORE-257, +90 deg)
+    assert P.RACK[3] == ((435, 675), 120.0, -120.0)                                 # ADR-0024 (MCORE-257)
     pick = P.wafer_path("WIO-CAS", "pick", 1)
     z = [round(K.to_bench(K.tcp(K.rad(q), K.tool_model("fork"))[0])[2] - P.DECK, 1) for q in pick.all_q()]
     assert max(z) == pytest.approx(180 + 52, abs=0.2) and pick.segments[-2].label.startswith("corridor")

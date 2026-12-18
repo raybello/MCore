@@ -1,4 +1,4 @@
-FRM-ENC CAD: 75 parts; bounding box x 0.5-996.0, y 0.5-846.0, z 3.0-1082.0 (bench)
+FRM-ENC CAD: 75 parts; bounding box x 4.0-999.5, y 0.5-846.0, z 3.0-1082.0 (bench)
   footprint inside 0-1000 x 0-850: True
   top 1082.0; with the feet fully up 1092.0 <= 1100 (margin 8.0 mm)
   height stack: deck 186.18 | bottom rail 189.18-209.18 | top rail 960-980 | roof panel 980-986 | filter 960-1029 | plenum to 1079 | guard to 1082
@@ -17,27 +17,27 @@ FRM-ENC CAD: 75 parts; bounding box x 0.5-996.0, y 0.5-846.0, z 3.0-1082.0 (benc
   cage_post_BL                     x    10.0-   30.0 y   820.0-  840.0 z   209.2-  960.0  0.375 kg
   cage_post_BR                     x   970.0-  990.0 y   820.0-  840.0 z   209.2-  960.0  0.375 kg
   cage_post_F_mid                  x   490.0-  510.0 y    10.0-   30.0 z   209.2-  960.0  0.375 kg
-  cage_post_B_mid                  x   630.0-  650.0 y   820.0-  840.0 z   209.2-  960.0  0.375 kg
-  cage_post_L_wet_f                x    10.0-   30.0 y   532.0-  552.0 z   209.2-  960.0  0.375 kg
-  cage_post_L_wet_b                x    10.0-   30.0 y   808.0-  828.0 z   209.2-  960.0  0.375 kg
-  cage_ffu_rail_L                  x   617.5-  637.5 y    30.0-  820.0 z   960.0-  980.0  0.395 kg
-  cage_ffu_rail_R                  x   942.5-  962.5 y    30.0-  820.0 z   960.0-  980.0  0.395 kg
-  cage_ffu_rail_F                  x   637.5-  942.5 y   402.5-  422.5 z   960.0-  980.0  0.152 kg
-  cage_ffu_rail_B                  x   637.5-  942.5 y   727.5-  747.5 z   960.0-  980.0  0.152 kg
-  cage_wet_rail_low                x    10.0-   30.0 y   552.0-  808.0 z   331.2-  351.2  0.128 kg
-  cage_wet_rail_top                x    10.0-   30.0 y   552.0-  808.0 z   586.2-  606.2  0.128 kg
-  cage_back_rail_mid               x    30.0-  630.0 y   820.0-  840.0 z   486.2-  506.2  0.300 kg
-  panel_left_front_twin            x     4.0-   10.0 y     4.0-  542.0 z   186.2-  980.0  0.549 kg
-  panel_wet_lower_solid            x     4.0-    8.5 y   542.0-  818.0 z   186.2-  341.2  0.174 kg
-  wet_door_pc                      x     4.0-    8.5 y   542.0-  818.0 z   341.2-  596.2  0.186 kg
-  wet_door_grille_pad_holder       x     8.5-   16.5 y   572.0-  788.0 z   378.2-  574.2  0.200 kg
-  panel_left_wet_upper_twin        x     4.0-   10.0 y   542.0-  846.0 z   596.2-  980.0  0.152 kg
-  panel_left_back_strip_twin       x     4.0-   10.0 y   818.0-  846.0 z   186.2-  596.2  0.015 kg
-  seal_frame_wet_hdpe              x    30.5-   40.0 y   532.0-  828.0 z   186.2-  606.2  0.421 kg
-  panel_right_twin                 x   990.0-  996.0 y     4.0-  846.0 z   186.2-  980.0  0.869 kg
-  panel_back_lower_solid           x     4.0-  640.0 y   841.5-  846.0 z   186.2-  496.2  1.065 kg
-  panel_back_upper_left_twin       x     4.0-  640.0 y   840.0-  846.0 z   496.2-  980.0  0.400 kg
-  panel_back_right_twin            x   640.0-  996.0 y   840.0-  846.0 z   186.2-  980.0  0.367 kg
+  cage_post_B_mid                  x   350.0-  370.0 y   820.0-  840.0 z   209.2-  960.0  0.375 kg
+  cage_post_R_wet_f                x   970.0-  990.0 y   532.0-  552.0 z   209.2-  960.0  0.375 kg
+  cage_post_R_wet_b                x   970.0-  990.0 y   808.0-  828.0 z   209.2-  960.0  0.375 kg
+  cage_ffu_rail_L                  x    37.5-   57.5 y    30.0-  820.0 z   960.0-  980.0  0.395 kg
+  cage_ffu_rail_R                  x   362.5-  382.5 y    30.0-  820.0 z   960.0-  980.0  0.395 kg
+  cage_ffu_rail_F                  x    57.5-  362.5 y   402.5-  422.5 z   960.0-  980.0  0.152 kg
+  cage_ffu_rail_B                  x    57.5-  362.5 y   727.5-  747.5 z   960.0-  980.0  0.152 kg
+  cage_wet_rail_low                x   970.0-  990.0 y   552.0-  808.0 z   331.2-  351.2  0.128 kg
+  cage_wet_rail_top                x   970.0-  990.0 y   552.0-  808.0 z   586.2-  606.2  0.128 kg
+  cage_back_rail_mid               x   370.0-  970.0 y   820.0-  840.0 z   486.2-  506.2  0.300 kg
+  panel_left_twin                  x     4.0-   10.0 y     4.0-  846.0 z   186.2-  980.0  0.869 kg
+  panel_right_front_twin           x   990.0-  996.0 y     4.0-  542.0 z   186.2-  980.0  0.549 kg
+  panel_wet_lower_solid            x   991.5-  996.0 y   542.0-  818.0 z   186.2-  341.2  0.174 kg
+  wet_door_pc                      x   991.5-  996.0 y   542.0-  818.0 z   341.2-  596.2  0.186 kg
+  wet_door_grille_pad_holder       x   983.5-  991.5 y   572.0-  788.0 z   378.2-  574.2  0.200 kg
+  panel_right_wet_upper_twin       x   990.0-  996.0 y   542.0-  846.0 z   596.2-  980.0  0.152 kg
+  panel_right_back_strip_twin      x   990.0-  996.0 y   818.0-  846.0 z   186.2-  596.2  0.015 kg
+  seal_frame_wet_hdpe              x   960.0-  969.5 y   532.0-  828.0 z   186.2-  606.2  0.421 kg
+  panel_back_lower_solid           x   360.0-  996.0 y   841.5-  846.0 z   186.2-  496.2  1.065 kg
+  panel_back_upper_right_twin      x   360.0-  996.0 y   840.0-  846.0 z   496.2-  980.0  0.400 kg
+  panel_back_left_twin             x     4.0-  360.0 y   840.0-  846.0 z   186.2-  980.0  0.367 kg
   panel_roof_twin                  x     4.0-  996.0 y     4.0-  846.0 z   980.0-  986.0  0.955 kg
   door_L_frame_bottom              x    32.0-  488.0 y    10.0-   30.0 z   211.2-  231.2  0.137 kg
   door_L_frame_top                 x    32.0-  488.0 y    10.0-   30.0 z   938.0-  958.0  0.137 kg
@@ -57,25 +57,25 @@ FRM-ENC CAD: 75 parts; bounding box x 0.5-996.0, y 0.5-846.0, z 3.0-1082.0 (benc
   door_R_hinge_2                   x   968.0-  988.0 y     0.5-    5.5 z   808.0-  868.0  0.050 kg
   door_R_handle                    x   532.0-  552.0 y     0.5-    5.5 z   566.2-  686.2  0.040 kg
   guard_lock_R_PSENmlock           x   515.5-  635.0 y    30.0-   50.0 z   920.0-  960.0  0.350 kg
-  wet_door_hinge_1                 x     0.5-    4.0 y   818.0-  838.0 z   366.2-  406.2  0.030 kg
-  wet_door_hinge_2                 x     0.5-    4.0 y   818.0-  838.0 z   536.2-  576.2  0.030 kg
-  wet_door_switch_PSENmag          x     0.5-    4.0 y   515.0-  545.0 z   446.2-  516.2  0.050 kg
-  wet_door_handle                  x     0.5-    4.0 y   560.0-  575.0 z   426.2-  526.2  0.030 kg
-  ffu_filter_H13                   x   637.5-  942.5 y   422.5-  727.5 z   960.0- 1029.0  1.200 kg
-  ffu_plenum_5052                  x   627.5-  952.5 y   412.5-  737.5 z  1029.0- 1079.0  0.397 kg
-  ffu_fan_1                        x   650.0-  770.0 y   515.0-  635.0 z  1040.0- 1078.0  0.300 kg
-  ffu_fan_2                        x   810.0-  930.0 y   515.0-  635.0 z  1040.0- 1078.0  0.300 kg
-  ffu_guard_prefilter              x   627.5-  952.5 y   412.5-  737.5 z  1079.0- 1082.0  0.150 kg
-  ffu_dp_sensor_SDP810             x   962.5-  992.5 y   560.0-  590.0 z   986.0-  998.0  0.020 kg
-  hood_canopy_5052                 x    60.0-  220.0 y   420.0-  550.0 z   826.2-  980.0  0.237 kg
-  vent_flap_housing                x    85.0-  195.0 y   430.0-  540.0 z   986.0- 1026.0  0.100 kg
-  sensor_T1_PRS_left               x   620.0-  636.0 y   628.0-  652.0 z   292.2-  300.2  0.010 kg
-  sensor_T2_PRS_right              x   944.0-  960.0 y   628.0-  652.0 z   292.2-  300.2  0.010 kg
-  sensor_T3_room_ref               x   932.0-  948.0 y   563.0-  587.0 z   996.0- 1004.0  0.010 kg
+  wet_door_hinge_1                 x   996.0-  999.5 y   818.0-  838.0 z   366.2-  406.2  0.030 kg
+  wet_door_hinge_2                 x   996.0-  999.5 y   818.0-  838.0 z   536.2-  576.2  0.030 kg
+  wet_door_switch_PSENmag          x   996.0-  999.5 y   515.0-  545.0 z   446.2-  516.2  0.050 kg
+  wet_door_handle                  x   996.0-  999.5 y   560.0-  575.0 z   426.2-  526.2  0.030 kg
+  ffu_filter_H13                   x    57.5-  362.5 y   422.5-  727.5 z   960.0- 1029.0  1.200 kg
+  ffu_plenum_5052                  x    47.5-  372.5 y   412.5-  737.5 z  1029.0- 1079.0  0.397 kg
+  ffu_fan_1                        x    70.0-  190.0 y   515.0-  635.0 z  1040.0- 1078.0  0.300 kg
+  ffu_fan_2                        x   230.0-  350.0 y   515.0-  635.0 z  1040.0- 1078.0  0.300 kg
+  ffu_guard_prefilter              x    47.5-  372.5 y   412.5-  737.5 z  1079.0- 1082.0  0.150 kg
+  ffu_dp_sensor_SDP810             x   382.5-  412.5 y   560.0-  590.0 z   986.0-  998.0  0.020 kg
+  hood_canopy_5052                 x   780.0-  940.0 y   420.0-  550.0 z   826.2-  980.0  0.237 kg
+  vent_flap_housing                x   805.0-  915.0 y   430.0-  540.0 z   986.0- 1026.0  0.100 kg
+  sensor_T1_PRS_left               x    40.0-   56.0 y   638.0-  662.0 z   292.2-  300.2  0.010 kg
+  sensor_T2_PRS_right              x   202.0-  218.0 y   476.0-  500.0 z   292.2-  300.2  0.010 kg
+  sensor_T3_room_ref               x   352.0-  368.0 y   563.0-  587.0 z   996.0- 1004.0  0.010 kg
   sensor_RH_T_cell                 x   492.0-  508.0 y   788.0-  812.0 z   936.0-  944.0  0.010 kg
   led_front                        x    30.0-  970.0 y    30.0-   42.0 z   955.0-  960.0  0.094 kg
   led_back                         x    30.0-  970.0 y   808.0-  820.0 z   955.0-  960.0  0.094 kg
   skirt_front_twin                 x     4.0-  996.0 y     4.0-   10.0 z     3.0-  139.8  0.168 kg
   skirt_back_twin                  x     4.0-  996.0 y   840.0-  846.0 z     3.0-  139.8  0.166 kg
-  skirt_left_twin                  x     4.0-   10.0 y    10.0-  840.0 z     3.0-  139.8  0.111 kg
-  skirt_right_twin                 x   990.0-  996.0 y    10.0-  840.0 z     3.0-  139.8  0.141 kg
+  skirt_left_twin                  x     4.0-   10.0 y    10.0-  840.0 z     3.0-  139.8  0.141 kg
+  skirt_right_twin                 x   990.0-  996.0 y    10.0-  840.0 z     3.0-  139.8  0.111 kg

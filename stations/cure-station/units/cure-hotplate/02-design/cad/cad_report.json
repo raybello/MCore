@@ -153,14 +153,14 @@
    ],
    "zmin": 147.9,
    "zmax": 159.9,
-   "volume_mm3": 206753.0,
-   "mass_g": 558.2
+   "volume_mm3": 204036.5,
+   "mass_g": 550.9
   },
   "M03 heater clamp strip 1": {
    "material": "6061",
    "bbox": [
-    85.28,
-    85.28,
+    41.11,
+    106.59,
     3.0
    ],
    "zmin": 144.9,
@@ -171,8 +171,8 @@
   "C01 cartridge heater 24 V 125 W 1 (COTS, simplified)": {
    "material": null,
    "bbox": [
-    81.99,
-    81.99,
+    34.5,
+    107.51,
     6.35
    ],
    "zmin": 147.97,
@@ -183,8 +183,8 @@
   "M03 heater clamp strip 2": {
    "material": "6061",
    "bbox": [
-    85.28,
-    85.28,
+    41.11,
+    106.59,
     3.0
    ],
    "zmin": 144.9,
@@ -195,8 +195,8 @@
   "C01 cartridge heater 24 V 125 W 2 (COTS, simplified)": {
    "material": null,
    "bbox": [
-    81.99,
-    81.99,
+    34.5,
+    107.51,
     6.35
    ],
    "zmin": 147.97,
@@ -387,8 +387,8 @@
   "C09 purge diffuser + fitting (COTS, simplified)": {
    "material": null,
    "bbox": [
-    65.05,
-    65.05,
+    80.38,
+    32.3,
     6.0
    ],
    "zmin": 166.9,
@@ -447,31 +447,31 @@
  },
  "assembly": {
   "bbox_min": [
-   -95.0,
+   -90.0,
    -120.0,
    0.0
   ],
   "bbox_max": [
-   90.0,
+   95.0,
    90.0,
    173.0
   ],
   "lid_open_bbox_max": [
-   90.0,
+   96.1,
    90.0,
    321.1
   ],
   "lid_open_bbox_min": [
-   -95.5,
+   -90.0,
    -120.0,
    0.0
   ],
   "bench_min": [
-   45.0,
+   770.0,
    338.0
   ],
   "bench_max": [
-   230.0,
+   955.0,
    548.0
   ],
   "z_levels": {
@@ -487,5 +487,5 @@
   "jets": 49,
   "jet_pitch_mm": 20.47
  },
- "made_parts_mass_g": 2334.7
+ "made_parts_mass_g": 2327.4
 }

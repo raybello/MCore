@@ -32,9 +32,9 @@ Z_TOP0 = Z_ROOF - P        # top-rail underside (960): roof inner face near the 
 POSTS = {
     "post_FL": (C0, C0), "post_FR": (FOOT_X - C1, C0), "post_BL": (C0, FOOT_Y - C1), "post_BR": (FOOT_X - C1, FOOT_Y - C1),
     "post_F_mid": (490.0, C0),                 # front centre post (door split x 500)
-    "post_B_mid": (630.0, FOOT_Y - C1),        # back: solid lower panel x 4-640 behind CTS/WET (R12)
-    "post_L_wet_f": (C0, 532.0),               # wet door jambs (collar y 552-808, WET-EXH design 2)
-    "post_L_wet_b": (C0, 808.0),
+    "post_B_mid": (350.0, FOOT_Y - C1),        # back: solid lower panel x 360-996 behind WET (MCORE-257 mirror of 630)
+    "post_R_wet_f": (FOOT_X - C1, 532.0),      # right-wall wet door jambs (collar y 552-808, MCORE-257)
+    "post_R_wet_b": (FOOT_X - C1, 808.0),
 }
 # horizontal intermediate rails (name: axis, fixed coords, span, z0)
 WET_RAIL_LOW_Z = DECK_Z + 145.0                # between the fixed lower wet panel and the wet door
@@ -59,19 +59,20 @@ DOOR_GAP = 2.0
 DOOR_OPEN_DEG = 105.0      # swing used for the GIF and the declared swept area (R07)
 HINGE_AXIS = {"L": (C0, 4.0), "R": (FOOT_X - C0, 4.0)}   # pin axis on the post outer edge, knuckle Ø8 stays at y >= 0 (door GIF: 0 collisions)
 
-# wet side (x = 0): fixed lower panel, door with the make-up grille, sealing frame at x = 40
+# wet side (x = 1000, MCORE-257 top-right swap): fixed lower panel, door with make-up grille, sealing frame at x = 960
 WET_Y0, WET_Y1 = 552.0, 808.0                  # collar outer extent (WET-EXH design 2)
 COLLAR_AP = dict(y0=572.0, y1=788.0, z0=20.0, z1=380.0)   # collar aperture, deck-relative (WET-EXH design 2)
-SEAL_FACE_X = 40.0         # WET-EXH Q4 / R16
-SEAL_T = 9.53              # HDPE 3/8 in (SendCutSend), x 30.47-40
+SEAL_FACE_X = 960.0        # WET-EXH Q4 / R16 (MCORE-257 mirror of 40)
+SEAL_T = 9.53              # HDPE 3/8 in (SendCutSend), x 960.0-969.53
 GRILLE = dict(y0=580.0, y1=780.0, z0=200.0, z1=380.0)     # WET-EXH design 2 / exh_params GRILLE (deck-relative)
 SPIGOT = dict(y=730.0, z=85.0, d=112.0)                   # Ø112 hole for the Ø110 spigot (deck-relative z)
 BULKHEADS = [dict(y=600.0, z=40.0, d=22.0), dict(y=630.0, z=40.0, d=22.0)]   # WET-EXH-R17
 WET_DOOR = dict(y0=WET_Y0 - 10.0, y1=WET_Y1 + 10.0, z0=145.0 + 10.0, z1=400.0 + 10.0)   # deck-relative, PC overlaps rails
-BACK_SOLID_X1 = 640.0      # solid 4.5 mm lower back panel x 4-640, deck to deck + 310 (behind WET and CTS, R12)
+BACK_SOLID_X0 = 360.0      # solid 4.5 mm lower back panel x 360-996, deck to deck + 310 (behind WET, MCORE-257)
+BACK_SOLID_X1 = 640.0      # legacy alias kept for calcs compatibility
 
 # ------------------------------------------------------------------ FFU (R03), roof opening framed by cross rails
-FFU_C = (790.0, 575.0)     # over the PRS (supply air reaches the PRS first; hotplate downstream, risk R16)
+FFU_C = (210.0, 575.0)     # over the PRS in Top-Left (MCORE-257 mirror of (790, 575))
 FILTER = dict(w=305.0, d=305.0, h=69.0)        # H13 mini-pleat panel 305 x 305 x 69 (Interfilter / Ulpatek catalogues)
 FILTER_Z0 = Z_TOP0         # filter underside flush with the rail underside (z 960)
 PLENUM = dict(w=325.0, d=325.0, h=50.0, t=1.0)   # 5052 1 mm bent box, SendCutSend
@@ -80,11 +81,10 @@ GUARD_H = 3.0              # wire guard + G4 pre-filter pad on the plenum top
 FFU_KG = dict(filter=1.20, plenum=0.70, fans=0.60, guard_prefilter=0.15, gasket_wiring=0.15)   # ASSUMPTION: filter
 #   alu frame 305x305x69 ~1.2 kg (vendor typical); plenum from CAD (calc M1); fans 0.3 kg each (San Ace 120x38 class)
 
-# ------------------------------------------------------------------ CUR plume hood + relief vent (R08, R18)
-HOOD = dict(x0=60.0, x1=220.0, y0=420.0, y1=550.0, t=1.0)   # 5052 1 mm ceiling canopy over the CUR plate (x 65-215,
-#   y 383-533); footprint and height from enc_arm_check.py H (a full-housing duct at <= 600 hits the WIO/RCK paths)
-HOOD_Z_BOTTOM_DECK = 640.0   # canopy skirt bottom above the deck (bench 826.2): set by the arm check (enc_arm_check.py H)
-VENT_C = (140.0, 485.0)    # roof relief vent centre, inside the canopy over the plate
+# ------------------------------------------------------------------ CUR plume hood + relief vent (R08, R18; MCORE-257)
+HOOD = dict(x0=780.0, x1=940.0, y0=420.0, y1=550.0, t=1.0)   # 5052 1 mm ceiling canopy over Right-Middle CUR plate
+HOOD_Z_BOTTOM_DECK = 640.0   # canopy skirt bottom above the deck (bench 826.2)
+VENT_C = (860.0, 485.0)    # roof relief vent centre, inside the canopy over the plate (MCORE-257 mirror of (140, 485))
 VENT_D = 100.0             # roof relief vent Ø100 with a gravity backdraft flap (calc A sizes the free area)
 VENT_FLAP_OPEN_PA = 0.5    # ASSUMPTION: light PP flap starts to open at ~0.5 Pa (to verify in 05)
 
@@ -98,15 +98,13 @@ SW_Z = (Z_TOP0 - 40.0, Z_TOP0)
 # ------------------------------------------------------------------ ELC-PWR parts mounted by FRM-ENC (ELC-PWR design, PR #54)
 # wet-side e-stop box S2: ELC-PWR pwr_params.ES2 x 0-40, y 490-550, deck + 300...370; proposed here y 470-530 so it
 # clears the wet-door jamb post (y 532-552) (question Q9); the left panel gets a notch for it
-ES2 = dict(x0=0.0, x1=40.0, y0=470.0, y1=530.0, z0=300.0, z1=370.0)    # deck-relative z
-# SF-13 detectors under the roof (ELC-PWR pwr_params.DET / DET2): B13 smoke Ø110 x 55 at (150, 330); B18 heat Ø85 x 45
-# at (125, 465) sits inside the CUR canopy over the relief vent -> proposed (275, 485), 12.5 mm right of the canopy (Q10)
-DETS = {"B13 smoke": dict(cx=150.0, cy=330.0, d=110.0, h=55.0), "B18 heat": dict(cx=275.0, cy=485.0, d=85.0, h=45.0)}
+ES2 = dict(x0=960.0, x1=1000.0, y0=470.0, y1=530.0, z0=300.0, z1=370.0)    # right cage band (MCORE-257 mirror)
+DETS = {"B13 smoke": dict(cx=850.0, cy=330.0, d=110.0, h=55.0), "B18 heat": dict(cx=725.0, cy=485.0, d=85.0, h=45.0)}
 
-# ------------------------------------------------------------------ sensors and lights (R04, R05)
+# ------------------------------------------------------------------ sensors and lights (R04, R05; MCORE-257)
 SENSORS = {   # name: (x, y, z bench, size) small boxes; TMP117 / SHT45 boards in printed clips
-    "T1_PRS_left": (628.0, 640.0, DECK_Z + 110.0),     # on the PRS-MFR tray left edge (ALLOCATION: clip on PRS-MFR)
-    "T2_PRS_right": (952.0, 640.0, DECK_Z + 110.0),    # tray right edge
+    "T1_PRS_left": (48.0, 650.0, DECK_Z + 110.0),      # on the PRS-MFR tray -X edge (MCORE-257)
+    "T2_PRS_right": (210.0, 488.0, DECK_Z + 110.0),    # on the PRS-MFR tray -Y edge (MCORE-257; clears RCK:3 at (435, 675))
     "T3_room_ref": (FFU_C[0] + 150.0, FFU_C[1], Z_ROOF + 20.0),   # FFU intake (room reference), outside
     "RH_T_cell": (500.0, 800.0, Z_TOP0 - 20.0),        # SHT45 on the back top rail, cell air
 }

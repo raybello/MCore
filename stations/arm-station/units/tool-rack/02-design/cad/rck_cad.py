@@ -232,18 +232,18 @@ _STATIONS = None
 
 
 def _station_rects():
-    """plan rectangles (mm) of every other station body and zone from the FRM-ENC scene (rck_model)."""
+    """plan rectangles (mm) of every other station envelope from 00-program/layout/placements.yaml (MCORE-257)."""
     global _STATIONS
     if _STATIONS is None:
-        import rck_model as M
-        M.use_scene(False)
-        _STATIONS = [(20.0, (b.lo[0] * 1e3, b.lo[1] * 1e3, b.hi[0] * 1e3, b.hi[1] * 1e3)) for b in M.station_boxes()
-                     if b.station not in ("ENC",)]
-        # other stations' zones (ICD-01 1.3): stay out (0 mm); bodies keep 20 mm
-        # PRS zone from y 465 (PRS-MFR frame front): the empty front strip x 620-1000, y 300-465 holds the slot 5 fork
-        # cradle (ICD-01 1.3/1.5 zone exception, PM round 3, SW-ORC finding F1, MCORE-226); PRS bodies keep 20 mm
-        _STATIONS += [(0.0, r) for r in ((330, 650, 620, 850), (620, 465, 1000, 850), (0, 550, 330, 850),
-                                         (620, 0, 1000, 300), (0, 0, 330, 150), (0, 150, 200, 185))]  # WIO + PR #66
+        import yaml
+        pl = yaml.safe_load((P.REPO / "00-program/layout/placements.yaml").read_text())["units"]
+        _STATIONS = []
+        for uid, e in pl.items():
+            grp = e.get("group", "")
+            if grp in ("RCK", "ARM", "ELC", "container") or not e.get("envelope"):
+                continue
+            lo, hi = e["envelope"]["min"], e["envelope"]["max"]
+            _STATIONS.append((20.0, (float(lo[0]), float(lo[1]), float(hi[0]), float(hi[1]))))
     return _STATIONS
 
 
@@ -362,15 +362,17 @@ def base_plates():
                 pass
             m += 5.0
         assert _poly_clearance(poly) >= -0.5, "base plate within 20 mm of a station or inside the arm-base keep-out"
-        if any(f[0] in getattr(P, "PRE_E", {}) for f in feet):   # layout E: plate C re-fixed on the grid (ADR-0023)
-            dx, dy = P.PLATE_C_MOVE
-            assert dx % GRID == 0 and dy % GRID == 0, "plate C move must be a deck grid multiple"
+        moves = getattr(P, "PLATE_MOVES", {})
+        moved_keys = [f[0] for f in feet if f[0] in moves]
+        if moved_keys:   # layout E (ADR-0023) + MCORE-257: plates C, D, E re-fixed on the deck grid
+            dx, dy = moves[moved_keys[0]]
+            assert dx % GRID == 0 and dy % GRID == 0, "plate move must be a deck grid multiple"
             poly = [(x + dx, y + dy) for x, y in poly]
             l1, l2, bolts = (l1[0] + dx, l1[1] + dy), l2, [(x + dx, y + dy) for x, y in bolts]
             feet = [(k, x + dx, y + dy) for k, x, y in feet]
             now = {(str(k), round(x, 6), round(y, 6)) for k, x, y in column_feet()}
             assert {(str(k), round(x, 6), round(y, 6)) for k, x, y in feet} <= now, \
-                "plate C feet do not land on the slot 3 / accessory columns"
+                f"moved plate feet {feet} do not land on the slot columns {now}"
         s = cq.Workplane("XY").workplane(offset=P.PAD_H).polyline(poly).close().extrude(P.BASE_T)
         s = s.cut(cyl(4.0, 0, 10, *l1))                                     # L1 Ø8 H7 (reamed)
         for bx, by in bolts:

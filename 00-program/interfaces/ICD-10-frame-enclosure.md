@@ -17,8 +17,8 @@ Bench frame of plan.md 3.1 (ADR-0018): origin front-left on the bench top, X rig
 | Protrusions | nothing beyond the 1000 × 850 outline or above 1100 mm (nominal deck and feet fully up) except the declared items: the WET-EXH Ø110 exhaust spigot and duct and its Ø50 cabinet branch (§10.4), the WET-EXH-R17 aqueous lines, the mains/air/data entries on the right side. Door swing is declared for the install guide. As designed: bounding box x 0.5–996, y 0.5–846, z ≤ 1082 (1092 feet up) | **FRM-ENC-R07** (gap G-01 closed); FRM-ENC design §2, calc G |
 | Inner faces | **as designed: x 30 / 970, y 30 / 820**; stations stay ≥ 30 mm inside them (ICD-01 §1.5, with the CTS and CUR deviations listed there). These replace the ARM-INT allocation 40 / 960 / 40 / 810 | FRM-ENC design §2; ICD-01 §1.5 |
 | Roof at the arm | roof inner face **793.8 mm above the deck** (panel underside z 980 bench), replacing the ARM-INT allocation of 794 (0.2 mm under it, covered by the 30 mm rule: arm ≥ 48.4 mm from wall/roof in FRM-ENC calc R); ≥ 686 needed (656 highest arm point + 30) | FRM-ENC design §2, §12, calc R; ARM-INT design §9 |
-| CUR canopy keep-out | 5052 canopy **x 60–220, y 420–550, from deck + 640** to the roof, Ø100 relief vent + backdraft flap at (140, 485); arm transit moves keep ≥ 20 mm from it (nearest 49.0 mm in calc R) | FRM-ENC design §2, §6 |
-| FFU | own-build H13 305 × 305 × 69 over the PRS (filter x 637.5–942.5, y 422.5–727.5), 2 × 120 mm 24 V fans, closed loop on an SDP810 cell Δp at +3.5 Pa; top at z 1082 | FRM-ENC design §2, §4 |
+| CUR canopy keep-out | 5052 canopy **x 780–940, y 420–550, from deck + 640** to the roof, Ø100 relief vent + backdraft flap at (860, 485) (ADR-0024, [MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/); mirrored from x 60–220) | FRM-ENC design §2, §6; ADR-0024 |
+| FFU | own-build H13 305 × 305 × 69 over Top-Left PRS (filter x 57.5–362.5, y 422.5–727.5, centre (210, 575); ADR-0024, [MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)), 2 × 120 mm 24 V fans, closed loop on an SDP810 cell Δp at +3.5 Pa; top at z 1082 | FRM-ENC design §2, §4; ADR-0024 |
 | PRS height | camera top + cable ≈ 720 mm above the deck (ICD-01 §1.3), 906 bench, under the FFU | ICD-01 §1.3; ICD-08 8.9-5 |
 
 ## 10.2 Cage attachment: the perimeter band (FRM-BAS-R13)
@@ -48,33 +48,31 @@ WET-EXH-R05). The deck is the floor of the pressurised volume, so every opening 
 * **Doors**: compressible gasket on the frames; guard-locking switches on the front doors (FRM-ENC-R02, ADR-0019).
 
 ## 10.4 Exhaust route — answer to MCORE-76 Q2
-* **Decided (WET-EXH and FRM-ENC designs):** the wet exhaust (WET-EXH-R02) leaves **through the wet-side (left, x = 0) enclosure panel above the deck**,
+* **Decided (WET-EXH and FRM-ENC designs; mirrored to Right wall by ADR-0024, [MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)):** the wet exhaust (WET-EXH-R02) leaves **through the wet-side (right, x = 1000) enclosure panel above the deck** directly toward the room window,
   not through the deck. Reasons: no electronics and no ignition source under the WET zone (SAF-HAZ FMEA E-04, FRM-BAS
-  R16: the WET under-deck zone is waste containment only); the duct stays in the negative-pressure wet volume up to the
+  R16: the WET under-deck zone `x 675–975, y 560–805` is waste containment only); the duct stays in the negative-pressure wet volume up to the
   wall, so a duct leak draws air in rather than pushing vapour out; the deck stays one flat sealed floor (§10.3).
-* **As designed** (WET-EXH design §2, §13; FRM-ENC design §2, §3.3; FRM-ENC-R16):
-  * DN110 spigot through a **Ø112 hole at (y 730, bench z 271.2)** in the fixed lower wet panel; cabinet branch through
-    a **Ø52 hole at (y 780, bench z 100)** in the left skirt. Both protrude (declared, FRM-ENC-R07). The Ø80 orifice
-    and the airflow switch (SAF-HAZ SF-05) sit outside the panel at the cell outlet flange; downstream of it the duct
+* **As designed** (WET-EXH design §2, §13; FRM-ENC design §2, §3.3; FRM-ENC-R16; ADR-0024):
+  * DN110 spigot through a **Ø112 hole at (y 730, bench z 271.2)** in the fixed lower right wet panel; cabinet branch through
+    a **Ø52 hole at (y 780, bench z 100)** in the right skirt. Both protrude (declared, FRM-ENC-R07). The Ø80 orifice
+    and the airflow switch (SAF-HAZ SF-05) sit outside the right panel at the cell outlet flange; downstream of it the duct
     and fan are **site-supplied** (ADR-0022, ICD-07 §7.1).
-  * **Make-up grille** in the wet-side door: y 580–780, deck + 200…380 (200 × 180 gross, ≥ 50 % free), holder for an
+  * **Make-up grille** in the right wet-side door: y 580–780, deck + 200…380 (200 × 180 gross, ≥ 50 % free), holder for an
     ISO coarse pad (WET-EXH-R05).
-  * 2 × Ø22 bulkhead holes at (y 600 / 630, deck + 40) for the aqueous lines to the bench-side tray (WET-EXH-R17).
-  * Wet-side door 4.5 mm PC y 542–818, deck + 155…410, hinged at y 820; coded magnetic safety switch Pilz PSEN ma1.4p
-    (no lock, SF-03; FRM-ENC Q4). Wet-side e-stop box (ELC-PWR) in the left cage band x 0–40, y 470–530.
+  * 2 × Ø22 bulkhead holes at (y 600 / 630, deck + 40) in the right panel for the aqueous lines to the bench-side tray (WET-EXH-R17).
+  * Wet-side door 4.5 mm PC on the right wall y 542–818, deck + 155…410, hinged at y 820; coded magnetic safety switch Pilz PSEN ma1.4p
+    (no lock, SF-03; FRM-ENC Q4). Wet-side e-stop box (ELC-PWR) in the **right cage band x 960–1000, y 470–530**.
   * Extraction fan off the cell: noise allocation for the site fan ≤ 45 dBA at 1 m (FRM-ENC-R09); −60 W on the cell
     power budget (ICD-07 §7.6).
 
 ## 10.5 Wet sub-enclosure ↔ cell enclosure
-* WET-EXH builds the sub-enclosure inside the WET zone: **as designed x 42–285, y 552–808, roof 400 above the deck,
-  with its own back wall** (not the cell panels, as first assumed here). Its **arm-side wall is at x ≤ 285** and
-  ≤ 400 mm above the deck, with the arm access opening and its **shutter** (mechanism x 285–304, ≤ 312 above the deck)
-  (ICD-01 §1.3, WET-EXH-R07, R16; Project Manager option (a), [MCORE-156](https://plane.raybello.com/voltpak/browse/MCORE-156/)).
-* Its left **collar** is sealed by a gasket to a **flat sealing face at x = 40** that FRM-ENC provides: HDPE 9.53 mm
-  sealing frame x 30.5–40.0, y 532–828, deck…deck + 420, aperture y 572–788, deck + 20…380 (around the WET-EXH
-  collar y 552–808, deck…deck + 400; WET-EXH Q4, FRM-ENC-R16).
-* Under the deck, the **skirt opening** for the extracted chemical-cabinet drawer door is at x = 25, y 564–801, bench
-  z 2–121 (cabinet x 25–325, y 560–805, z 0–125 in the FRM-BAS WASTE zone).
+* WET-EXH builds the sub-enclosure inside the Top-Right WET zone (ADR-0024, [MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)): **x 715–958, y 552–808, roof 400 above the deck,
+  with its own back wall**. Its **arm-side wall is at x ≥ 715** and
+  ≤ 400 mm above the deck, with the arm access opening and its **shutter** (mechanism x 696–715, ≤ 312 above the deck).
+* Its right **collar** is sealed by a gasket to a **flat sealing face at x = 960** that FRM-ENC provides: HDPE 9.53 mm
+  sealing frame x 960.0–969.53, y 532–828, deck…deck + 420, aperture y 572–788, deck + 20…380.
+* Under the deck, the **right skirt opening** for the extracted chemical-cabinet drawer door is at x = 996, y 564–801, bench
+  z 2–121 (cabinet x 675–975, y 560–805, z 0–125 in the FRM-BAS WASTE zone); air/mains/data moves to the **left skirt** (`y 680–760`).
 * The sub-enclosure stays ≥ 5 Pa below the cell (WET-EXH-R01; ≥ 12.7 Pa as designed with the shutter closed). The FFU
   goes to high during each WET hand-off (ICD-07 §7.4).
 
@@ -122,6 +120,7 @@ through the FFU: the **site requirement** room ≤ ±0.5 °C/h and no HVAC jet o
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-17 | ADR-0024 ([MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)): wet side, spigot, bulkheads, door, sealing frame, cabinet skirt opening, CUR canopy/vent, and ES2 mirrored to right wall (`x = 1000`); FFU mirrored to `(210, 575)` over Top-Left PRS; air/mains skirt opening to left wall (`x = 0`); enclosure mass unchanged (`25.84 kg`) | agent:gemini-mcore-257 ([MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)) |
 | 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): §10.9 open item 10-6 added (Ø52 cabinet branch through door opening, [MCORE-241](https://plane.raybello.com/voltpak/browse/MCORE-241/)). | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | As-designed values (FRM-ENC PR #56, WET-EXH PR #50): §10.1 protrusions (FRM-ENC-R07, G-01 closed), inner faces 30 / 970 / 30 / 820, roof 793.8, CUR canopy keep-out, FFU; §10.2 mass 25.84 / 26.0 kg, gasket, cage bolts; §10.3 deck-underside tape, seam tape on top, CTS pass-through; §10.4 Ø112 spigot, Ø52 branch, grille, bulkheads, wet door, site-supplied fan (ADR-0022); §10.5 sub-enclosure with its own back wall, arm-side wall x ≤ 285, sealing face at x = 40, skirt opening for the cabinet; §10.6 skirt; §10.7 canopy + vent partition, T1/T2 clips, site temperature; 10-1…10-5 closed ([MCORE-147](https://plane.raybello.com/voltpak/browse/MCORE-147/), [MCORE-156](https://plane.raybello.com/voltpak/browse/MCORE-156/), [MCORE-171](https://plane.raybello.com/voltpak/browse/MCORE-171/), [MCORE-172](https://plane.raybello.com/voltpak/browse/MCORE-172/), [MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | First draft from FRM-BAS design (PR #37), intake [MCORE-76](https://plane.raybello.com/voltpak/browse/MCORE-76/), [MCORE-132](https://plane.raybello.com/voltpak/browse/MCORE-132/), [MCORE-117](https://plane.raybello.com/voltpak/browse/MCORE-117/), ARM-INT design §9 (PR #34) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

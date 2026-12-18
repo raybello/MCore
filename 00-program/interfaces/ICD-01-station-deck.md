@@ -202,6 +202,15 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 * **§1.6 services:** CTS harness slot **(400, 675) → (400, 150)** (40 mm to the nearest member, FRM-BAS-R09); CTS
   Ø40 exhaust pass-through **(515, 778) → (578, 160)** (18 mm to the x 500 member), hole-sawn at CTS install.
 
+### 1.8 IN EFFECT: WET/CUR ↔ PRS corner swap (ADR-0024, owner request 2026-12-17, [MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/))
+> **Status: in effect** ([MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/), ADR-0024). Where §1.3–1.7 still list left-side WET/CUR or right-side PRS coordinates, this section rules.
+
+* **PRS zone (Top-Left):** `x 0–385, y 470–850`. Rigid assembly placed at `frames.PRS = [210, 650, 289.18], rotation [0, 0, 90]` (bridge opening and `PRS-DCK` at `(330, 650)` facing `+X` toward the arm; Type K pucks at `(330, 520)` cone, `(330, 780)` vee, `(70, 650)` flat; 0 drift on all `ORD-018` PRS parts). `FRM-BAS` extra 4040 support beam mirrors from `ymem_865` to `ymem_135`.
+* **WET zone (Top-Right):** `x 670–1000, y 550–850`. `WET-EXH` arm-side wall at `x ≥ 715` (`≤ 400 mm` high), shutter mechanism `x 696–715`, collar at `x = 958` sealing to `FRM-ENC` right sealing face `x = 960`, DN100 spigot exiting `+X` at `x = 998` directly toward the room window. `WET-BNC` spindle at `(805, 690)`, heading `11°`, `A = 25 mm`. Under-deck `WASTE` cabinet moves to `x 675–975, y 560–805`; under-deck `AIR` moves to `x 25–200, y 620–820`.
+* **CUR zone (Right-Middle):** `x 740–1000, y 300–550`. `CUR-HOT` wafer centre `(860, 458)`, housing `x 770–950, y 368–548`, actuator `x 905–955, y 338–368` (15 mm to right inner face `x = 970`, 4 mm to `WET-EXH`, 43 mm to `FDR-TRY`, 58 mm to `FDR-UPC`), lid hinged on `+X` opening `+85°`, heading `75°`.
+* **RCK slots:** Slot 1 `(170, 280)` and Slot 2 `(290, 310)` unchanged; Slot 3 (`PRS-T3D`) `(485, 675) → (435, 675)` yaw `−120°`; Slot 4 (`PRS-T4N`) `(310, 440) → (170, 385)` yaw `−45°`; Slot 5 (`ARM-WEE` fork) `(720, 410) yaw −120° → (650, 450) yaw 180°`.
+* **§1.6 pass-throughs:** WET `(850, 575)`, PRS `(320, 500)`, CUR `(875, 325)`, CTS `(400, 150)` + Ø40 `(578, 160)`, RCK `(325, 200)`, WIO `(325, 100)`, FDR `(680, 250)`.
+
 ## 2. Verification
 | Item | Method |
 |---|---|
@@ -225,6 +234,7 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-17 | ADR-0024 ([MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)): §1.8 in effect — WET-EXH/WET-BNC to Top-Right, CUR-HOT to Right-Middle, PRS rigidly (rot +90°) to Top-Left (210, 650), ARM-RCK slots 3/4/5 updated, FRM-BAS `ymem_135` & pass-throughs updated | agent:gemini-mcore-257 ([MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)) |
 | 2026-12-16 | Placement PR ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)): §1.7 **in effect** (CTS-SPN at (528, 140) turned −90°; ARM-RCK plate C +125/+475, slot 3 at (485, 675), pin (462.5, 737.5), clamp bolts (512.5, 762.5), (587.5, 687.5)); §1.3 CTS row; §1.5 deviations in effect; 01-7 closed | agent:claude-cts-layout ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) |
 | 2026-12-16 | ADR-0023 accepted (owner item 25): §1.7 accepted (effective with the placement PR); §1.5 two approved deviations with their conditions (door: dispense interlock chain and solvent capture margin; tray in the arm-base keep-out); gaps MCORE-251, MCORE-252 | agent:claude-pgm-layout ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)) |
 | 2026-12-16 | CTS-SPN layout study ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)): §1.7 **proposed** (not in force) front-strip CTS zone, plate C to the former CTS zone, two named deviations, moved CTS pass-throughs; open item 01-7 | agent:claude-pgm-layout ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

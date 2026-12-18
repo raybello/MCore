@@ -61,14 +61,14 @@ TOP_MEMBERS = [
     ("rail_back",  "x", CELL_Y - H,  0.0,        CELL_X),
     ("side_left",  "y", H,           P,          CELL_Y - P),
     ("side_right", "y", CELL_X - H,  P,          CELL_Y - P),
+    ("ymem_135",   "y", 135.0,       P,          CELL_Y - P),   # extra support under Top-Left PRS (MCORE-257 mirror of ymem_865)
     ("ymem_250",   "y", 250.0,       P,          CELL_Y - P),
     ("ymem_500",   "y", 500.0,       P,          CELL_Y - P),   # under the plate seam
     ("ymem_750",   "y", 750.0,       P,          CELL_Y - P),
-    ("ymem_865",   "y", 865.0,       P,          CELL_Y - P),   # extra support under the PRS (C4, R10)
     ("arm_left",   "x", 400.0,       250.0 + H,  500.0 - H),     # R06: '+' under the arm
     ("arm_right",  "x", 400.0,       500.0 + H,  750.0 - H),
 ]
-DECK_SUPPORT_X = [H, 250.0, 500.0, 750.0, 865.0, CELL_X - H]  # R01: spacing check
+DECK_SUPPORT_X = [H, 135.0, 250.0, 500.0, 750.0, CELL_X - H]  # R01: spacing check (MCORE-257)
 
 # Legs and feet (R04, R05). Legs sit under the front/back rails where the Y members join,
 # inset from the ends to cut the rail span (see calcs).
@@ -106,37 +106,34 @@ Z_DECK_TOP = Z_GRID_TOP + T_DECK
 # --------------------------------------------------------------------------------------------
 # Each zone is a list of rectangles (x0, y0, x1, y1); zones do not overlap.
 ZONES = {
-    "WET": [(0, 550, 330, 850)],
-    "CTS": [(330, 650, 620, 850)],
-    "PRS": [(620, 300, 1000, 850)],
-    "CUR": [(0, 300, 250, 550)],
-    "RCK": [(0, 150, 250, 300)],
+    "WET": [(670, 550, 1000, 850)],
+    "CTS": [(440, 30, 620, 330)],
+    "PRS": [(0, 460, 380, 850)],
+    "CUR": [(740, 300, 1000, 550)],
+    "RCK": [(0, 150, 380, 460)],
     "WIO": [(0, 0, 330, 150)],
     "FDR": [(620, 0, 1000, 300)],
-    "ARM": [(330, 0, 620, 150), (250, 150, 620, 550), (330, 550, 620, 650)],  # remainder around the arm
+    "ARM": [(330, 0, 440, 150), (380, 150, 620, 550), (380, 550, 670, 850)],
 }
 ARM_C = (480.0, 400.0)         # plan.md 3.1
 
-# Under-deck reservations on the bench (R05, R15, R16; 03-review 2026-12-14). (name, x0, y0, x1, y1, z_max, use).
-# z_max <= 125 keeps 4.8 mm under the grid with the feet screwed fully down (129.8, C2). Clear of the 4 legs, the
-# ELC placeholders in 00-program/layout/placements.yaml and of each other; the wet zone footprint stays free of
-# electronics (SAF-HAZ FMEA E-04).
+# Under-deck reservations on the bench (R05, R15, R16; MCORE-257: WASTE back-right, AIR back-left)
 UNDER_DECK = [
-    ("WASTE", 25.0, 560.0, 325.0, 805.0, 125.0, "waste bottles in segregated containment (WET-EXH); no electronics"),
+    ("WASTE", 675.0, 560.0, 975.0, 805.0, 125.0, "waste bottles in segregated containment (WET-EXH); no electronics"),
     ("VAC PUMP", 345.0, 600.0, 485.0, 800.0, 125.0, "vacuum pump on isolation mounts, standing on the bench (R15)"),
-    ("AIR", 800.0, 620.0, 975.0, 820.0, 125.0,
+    ("AIR", 25.0, 620.0, 200.0, 820.0, 125.0,
      "air inlet push-in fitting, lockout (shut-off) valve, 5 um filter, S2 sensor, precision regulator (ICD-07 7.5)"),
 ]
 
-# Pass-throughs: obround slots, (zone, cx, cy, length X, width Y). R09: >= 80 x 40, clear of members.
+# Pass-throughs: obround slots, (zone, cx, cy, length X, width Y). R09: >= 80 x 40, clear of members (MCORE-257).
 PT_L, PT_W = 80.0, 40.0
 PASS_THROUGHS = [
-    ("WET", 150.0, 575.0),
-    ("CTS", 400.0, 675.0),
-    ("PRS", 680.0, 500.0),
-    ("CUR", 125.0, 325.0),
-    ("RCK", 125.0, 200.0),
-    ("WIO", 150.0, 100.0),
+    ("WET", 850.0, 575.0),
+    ("CTS", 400.0, 150.0),
+    ("PRS", 320.0, 500.0),
+    ("CUR", 875.0, 325.0),
+    ("RCK", 325.0, 200.0),
+    ("WIO", 325.0, 100.0),
     ("FDR", 680.0, 250.0),
     ("ARM", 350.0, 580.0),
 ]

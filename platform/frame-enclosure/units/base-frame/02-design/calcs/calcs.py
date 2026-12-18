@@ -39,13 +39,13 @@ def verdict(ok: bool) -> str:
 # ---------------------------------------------------------------------------------------------
 # name: (mass kg, centroid x, centroid y, source)
 STATION_LOADS = {
-    "PRS": (30.0, 810.0, 575.0, "granite 300x300x50 at 2.65 g/cc = 11.9 kg (calc) + stages, bridge, optics ~18 kg UNVERIFIED"),
-    "WET": (12.0, 165.0, 700.0, "UNVERIFIED allocation (spin processor + bowl + liquids)"),
-    "CTS": (8.0, 475.0, 750.0, "UNVERIFIED allocation (spin coater + hotplate)"),
+    "PRS": (30.0, 210.0, 650.0, "MCORE-257 Top-Left PRS (granite 300x300x50 + stages, bridge, optics)"),
+    "WET": (12.0, 835.0, 700.0, "MCORE-257 Top-Right WET (spin processor + bowl + liquids)"),
+    "CTS": (5.0, 528.0, 140.0, "Layout E ADR-0023 front-strip CTS spin coater (one hotplate ADR-0021)"),
     "FDR": (6.0, 810.0, 150.0, "UNVERIFIED allocation"),
     "WIO": (5.0, 165.0, 75.0, "UNVERIFIED allocation"),
-    "CUR": (4.0, 125.0, 425.0, "UNVERIFIED allocation"),
-    "RCK": (3.0, 125.0, 225.0, "UNVERIFIED allocation"),
+    "CUR": (5.0, 860.0, 458.0, "MCORE-257 Right-Middle CUR hotplate"),
+    "RCK": (3.0, 350.0, 420.0, "MCORE-257 ARM-RCK slots 1-5"),
     "ARM": (4.7, LY.ARM_C[0], LY.ARM_C[1], "Seeed product page: about 4.7 kg"),
 }
 ENCLOSURE_KG = 15.0      # UNVERIFIED allocation for FRM-ENC cage + panels + FFU, on the perimeter band

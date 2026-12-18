@@ -24,20 +24,19 @@ DECK = 186.18
 # (ADR-0023, MCORE-38): the CTS seed is the approach pose of the solution the layout study kept (cts-spn-study.md 4.1,
 # out/cand_E.json: self 6.7 mm, joint margin 27.7 deg); the RCK:3 seed is the slot 3 approach at (485, 675).
 SEEDS = {"WIO-CAS": [113.3, -129.8, -35.0, -63.6, -14.8, -8.8], "WIO-PAL": [110.0, -125.6, -28.1, -56.6, -40.2, -29.2],
-         "CTS-SPN": [107.4, -137.2, -64.9, 49.1, -54.2, -126.9], "WET-BNC": [17.5, -135.4, -15.4, -87.4, -21.8, -13.4],
-         "CUR-HOT": [116.2, -123.6, -43.5, 21.6, 59.3, 103.5], "PRS-CHK": [-88.1, -85.6, -47.5, 9.4, -47.3, -38.7],
-         "PRS-DCK": [-68.8, -104.7, -88.6, 74.0, 0.0, 51.2], "RCK:1": [108.4, -117.0, -55.4, 28.5, 0.0, 78.4],
+         "CTS-SPN": [107.4, -137.2, -64.9, 49.1, -54.2, -126.9], "WET-BNC": [11.2, -125.8, -48.7, 50.3, 51.0, 134.6],
+         "CUR-HOT": [-119.0, -120.0, -45.0, -15.0, -52.0, -50.0], "PRS-CHK": [-36.3, -93.2, -62.9, 70.5, -59.4, -102.5],
+         "PRS-DCK": [60.0, -100.0, -70.0, 50.0, 0.0, 0.0], "RCK:1": [108.4, -117.0, -55.4, 28.5, 0.0, 78.4],
          "RCK:2": [114.8, -105.4, -36.6, 21.2, 0.0, 54.8], "RCK:3": [-0.3, -115.5, -45.0, 15.1, 2.5, -150.4],
-         "RCK:4": [138.5, -106.7, -38.5, 21.8, 0.0, -131.5], "RCK:5": [-60.0, -120.0, -60.0, 0.0, 0.0, 0.0]}
-# ARM-RCK design slots (placements.yaml comment, MCORE-35; slot 5 moved in ARM-RCK PM round 3, finding F1, MCORE-226;
-# slot 3 moved with base plate C +125, +475 in layout E, ADR-0023, MCORE-38): bench xy, plate-top deck z, yaw (scribe yaw: assumption)
-RACK = {1: ((170, 280), 120.0, -90.0), 2: ((290, 310), 120.0, -90.0), 3: ((485, 675), 120.0, -120.0),
-        4: ((310, 440), 120.0, -45.0), 5: ((720, 410), 200.0, -120.0)}
-# PRS dock: ICD-02 §2.10 plate 60 mm toward -Y from C at Fz (0, -120) -> bench (790, 520), plate top deck z 392
-DOCK = ((790.0, 520.0), 392.0, -140.0)  # yaw with the best joint margin (14.7°, ARM-ATC: ≥ 14.5°); lift +30 mm
-WET_ENTRY = 143.0  # mm (WET-BNC design 3). At its end the wafer edge is still in the shutter plane (x 285-304):
+         "RCK:4": [92.7, -122.1, -57.5, 22.0, 3.7, -132.4], "RCK:5": [-72.9, -79.0, -28.8, 35.0, 1.5, -163.0]}
+# ARM-RCK design slots (MCORE-35, ADR-0023 slot 3, MCORE-257 slots 3, 4, 5)
+RACK = {1: ((170, 280), 120.0, -90.0), 2: ((290, 310), 120.0, -90.0), 3: ((435, 675), 120.0, -120.0),
+        4: ((170, 385), 120.0, -45.0), 5: ((650, 450), 200.0, 180.0)}
+# PRS dock: MCORE-257 PRS at (210, 650) rot +90 -> local (0, -120) maps to bench (330, 650), plate top deck z 392
+DOCK = ((330.0, 650.0), 392.0, -105.0)  # yaw with 14.2 deg joint margin; lift +30 mm
+WET_ENTRY = 143.0  # mm (WET-BNC design 3). At its end the wafer edge is still in the shutter plane (x 696-715):
                    # the shutter closes only after the arm has gone back to park (finding F5)
-WIO_PICK_EXIT = 125.0  # mm along -heading at Z_s + 2 with the wafer before the 50 mm lift (finding F2)
+WIO_PICK_EXIT = 115.0  # mm along -heading at Z_s + 2 with the wafer before the 50 mm lift (MCORE-257: clears carrier & PRS col)
 WIO_PICK_RISE_AT = 70.0  # mm: slot 1 exit level to here, then rising to the slot-2 exit height at WIO_PICK_EXIT
 CTS_TURN_DEG = 4.0  # CTS retreat turn, counter-clockwise seen from above, in the coater frame (rotates with the coater)
 CTS_ENTRY = 140.0  # mm: the wafer starts outside the raised CTS lid (lid half-width ~95 + wafer radius 50)
@@ -144,7 +143,7 @@ def wafer_path(station: str, kind: str, slot: int | None = None, shift_mm: float
                 pts += [(seat - d * ex + [0, 0, 2 + rise], "corridor", W), (seat - d * ex + [0, 0, 52], "corridor", W)]
         else:
             A = float(h["A"]) if not isinstance(h["A"], str) else 30.0
-            retreat = {"WIO-PAL": 70.0, "CTS-SPN": 60.0, "WET-BNC": 60.0, "CUR-HOT": 90.0, "PRS-CHK": 190.0}[station]
+            retreat = {"WIO-PAL": 70.0, "CTS-SPN": 60.0, "WET-BNC": 60.0, "CUR-HOT": 90.0, "PRS-CHK": 180.0}[station]
             # PRS: out from between the bridge columns to y 450 (assumption until PRS-CXY fixes the load position)
             lift = {"WIO-PAL": 30.0, "WET-BNC": 25.0}.get(station, A)
             rd = -d
@@ -213,9 +212,9 @@ def tool_path(where: str, kind: str) -> PathPlan:
     plan = PathPlan(f"{kind} {where}", where, "none")
     try:
         seed = SEEDS[where]
-        if where == "PRS-DCK":  # in from the front (-Y) at +30, then the side slide-in (MCORE-202)
-            side = top + [-34.0, 0, 0]
-            pts = [(side + [0, -100.0, 30], "free"), (side + [0, 0, 30], "corridor"), (side + [0, 0, 4.5], "corridor"),
+        if where == "PRS-DCK":  # MCORE-257 PRS rot +90: in from +X (front of PRS) at +30, side slide-in from -Y (local -X)
+            side = top + [0.0, -34.0, 0.0]
+            pts = [(side + [100.0, 0.0, 30], "free"), (side + [0, 0, 30], "corridor"), (side + [0, 0, 4.5], "corridor"),
                    (top + [0, 0, 4.5], "corridor"), (top + [0, 0, 2.0], "final"), (top, "dock")]
         else:
             pts = [(top + [0, 0, 60], "free"), (top + [0, 0, 2.0], "corridor"), (top, "dock")]
@@ -229,8 +228,8 @@ def tool_path(where: str, kind: str) -> PathPlan:
             q = seg[-1]
         out = _line(top, top + [0, 0, 30 if where == "PRS-DCK" else 60], R, tool, q)
         plan.segments.append(Segment(out, "corridor", "lift ≥ 30 mm vertical"))
-        if where == "PRS-DCK":  # out to the front again
-            back = _line(top + [0, 0, 30], top + [0, -100.0, 30], R, tool, out[-1])
+        if where == "PRS-DCK":  # out to the front (+X) again
+            back = _line(top + [0, 0, 30], top + [100.0, 0.0, 30], R, tool, out[-1])
             plan.segments.append(Segment(back, "corridor", "lift out to the front"))
     except PoseError as e:
         plan.ok, plan.error = False, str(e)

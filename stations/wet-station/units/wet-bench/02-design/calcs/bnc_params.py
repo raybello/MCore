@@ -31,15 +31,15 @@ DECK_TOP_Z = X.Z_DECK         # 186.18
 Z_S = X.HANDOFF[2]            # 150.0 seat top above the deck (WET-EXH / ARM-INT scene; placements.yaml handoffs)
 DZ = Z_S - C.Z_S              # +25: every reused CTS part sits 25 mm higher than in the coater
 BOWL_OD_MAX = 157.0           # WET-BNC-R09 / WET-EXH calc A4
-WALL_IN_X = X.X_ARM_OUT - X.T_WALL      # 278.65 arm-side wall inner face (bench)
-PLENUM_FACE_X = X.PLENUM["x1"]          # 110.0 plenum inner face (bench), bowl port on it
-TRAY = X.UP_TRAY              # WET-EXH floor tray x 112-277, y 560-800, 60 high, wall ~3 (exh_cad.py)
+WALL_IN_X = X.X_ARM_OUT + X.T_WALL      # 721.35 arm-side wall inner face (bench, MCORE-257 top-right swap)
+PLENUM_FACE_X = X.PLENUM["x0"]          # 890.0 plenum inner face (bench, +X side), bowl port on it
+TRAY = X.UP_TRAY              # WET-EXH floor tray x 723-888, y 560-800, 60 high, wall ~3 (exh_cad.py)
 TRAY_WALL = 3.0
 TRAY_FLOOR = 3.0              # ASSUMED moulded floor thickness (EXH-TRAY-F is a COTS tray, 04-build)
-PASS_THROUGH = (110.0, 190.0, 555.0, 595.0)   # FRM-BAS-R09 WET pass-through 80 x 40 at (150, 575)
+PASS_THROUGH = (810.0, 890.0, 555.0, 595.0)   # FRM-BAS-R09 WET pass-through 80 x 40 at (850, 575) (MCORE-257)
 
-# ---------------------------------------------------------------- arm hand-off (ICD-03 3.4, ARM-WEE design 5, Q3)
-HEADING = 166.0               # paddle insertion heading (ARM-WEE wee_arm_check W: passes; 163 fails on joint margin)
+# ---------------------------------------------------------------- arm hand-off (ICD-03 3.4, MCORE-257)
+HEADING = 11.0                # paddle insertion heading into top-right WET-BNC (MCORE-257: 3.8 mm shutter, 30.0 deg margin)
 A_APPROACH = 25.0             # approach height above Z_s (ICD-03 proposal 40). The straight 143 mm entry through the
                               # shutter opening at A = 20 passes 19.2 mm from the closed CTS lid (rule 20); at A = 25 it
                               # passes 42.1 mm (bnc_arm_check, owner full-cycle check 2026-12-14). A = 25 needs the 65 mm
@@ -52,12 +52,10 @@ DR03 = 1.5                    # DR-03 capture (mm)
 
 # ---------------------------------------------------------------- reused CTS stack (+DZ), turned about the axis
 MOTOR_R = math.hypot(*C.MOTOR_XY)                         # 107.7: belt centre distance fixed by the 280 mm belt
-MOTOR_ANG = -118.0            # deg, motor axis direction in Fw: outside the paddle footprint (calcs A9); the round motor
-                              # turret (R 25.7) then keeps 3.7 mm to the tray side wall and 6.2 mm to the tray front wall
+MOTOR_ANG = -62.0             # deg, motor axis direction in Fw (MCORE-257 mirror of -118 deg)
 DRIVE_ROT = MOTOR_ANG - math.degrees(math.atan2(C.MOTOR_XY[1], C.MOTOR_XY[0]))   # rotation applied to the CTS drive parts
 CYL_R = math.hypot(*C.CYL_XY)                             # 109.7: lid arm geometry unchanged
-CYL_ANG = -65.0               # deg, lid cylinder axis direction in Fw: inside the tray front wall and outside the paddle
-                              # footprint (calcs A10)
+CYL_ANG = -115.0              # deg, lid cylinder axis direction in Fw (MCORE-257 mirror of -65 deg)
 LID_ROT = CYL_ANG - math.degrees(math.atan2(C.CYL_XY[1], C.CYL_XY[0]))           # rotation applied to the CTS lid group
 LID_STROKE = 65.0             # CTS-SPN C02 is the 55 mm stroke; same twin-rod cylinder family in the 65 mm stroke
                               # (TN10x65 class) so the raised skirt clears the wafer at A = 25; body 10 mm longer, riser 10 mm lower
@@ -95,11 +93,10 @@ RPM_SOLVENT_FW = 100.0        # firmware rpm limit whenever solvent can be in th
 RPM_SOLVENT_HW = 120.0        # hardware overspeed trip on the spindle tach in the same condition (drops the driver enable)
 DISPENSE_LIMIT_S = 4.5        # hardware monostable: longest solvent pilot + pot pulse (acetone 0.95 ml/s -> <= 4.3 ml)
 ROOM_T_MAX_C = 30.0           # LEL calcs at a 30 C room (vapour pressure basis)
-DRAIN_XY = (-28.0, 54.0)      # bowl floor low point (back-left quadrant, outside the drive pod R 40, boss inside the
-                              # floor disc r <= 70 so it belongs to W06F, PM decision Q7 option B)
-LEG_ANGS = (70.0, 180.0, 300.0)   # bowl standoffs on the base plate, clear of the pod belt bridge
+DRAIN_XY = (28.0, 54.0)       # bowl floor low point (back-right quadrant, MCORE-257 mirror of (-28, 54))
+LEG_ANGS = (110.0, 0.0, 240.0)   # bowl standoffs on the base plate (MCORE-257 mirror of (70, 180, 300))
 LEG_R = 50.0                  # standoff radius: inside the W06 ring lip (r 62-73)
-SUMP_XY = (-62.0, 25.0)       # conductivity sump on the AQ drain line
+SUMP_XY = (62.0, 25.0)        # conductivity sump on the AQ drain line (MCORE-257 mirror of (-62, 25))
 DRAIN_D = 10.0
 BOWL_SPLIT = dict(disc_d=145.8, lip_r=(62.0, 73.0), lip_z=(81.0, 85.0), screws=6, oring="FFKM 2.0 cord, radial on the disc edge")
                               # Q7 option B (PM decision 2026-12-15): W06 wall ring (lip, wall, hood, stub) from PP-H pipe Ø160 x 14.6
@@ -168,14 +165,13 @@ POD_R_MOTOR = 25.7            # outer radius of the pod round the motor (Ø42 ro
 BASE_T = 6.35                 # W21 HDPE base plate on the tray floor carries the pod, standoffs, riser and sump (no holes in the
                               # tray: located by the tray walls + 2 wedges, held by 2 PP rim clamps; calcs N)
 POD_Z = (TRAY_FLOOR + BASE_T, 80.0)   # pod floor on the base plate; pod cover top at z 80 under the bowl floor (85)
-PEDESTAL = (-25.0, -5.0, -127.0, -95.0, TRAY_FLOOR, TRAY_FLOOR + 30.0)   # WET-EXH bulkhead pedestal (Q3) in Fw: the
-                              # strip of the deck pass-through (bench x 110-190, y 555-595) left free by the motor turret
+PEDESTAL = (5.0, 25.0, -127.0, -95.0, TRAY_FLOOR, TRAY_FLOOR + 30.0)   # WET-EXH bulkhead pedestal (MCORE-257 mirror)
 TURRET_TOP = 160.0            # motor turret top z (motor top 151)
 POD_VENT_D = 7.0              # mm, calibrated orifice pod -> bowl exhaust stub (purge flow, calcs I)
 CONDUIT_ID = 22.0             # mm, PP/PE conduit pod -> arm-side wall (cell air in, harness and pilot tubes out)
 CONDUIT_L = 0.45              # m
-CONDUIT_EXIT = (285.0, 795.0, 80.0)   # bench x, y and deck-relative z: arm-side wall, behind the shutter mechanism
-STATION_BOX = (288.0, 345.0, 785.0, 808.0, 0.0, 60.0)   # bench: connector box on the deck, harness grommet at (340, 797)
+CONDUIT_EXIT = (715.0, 795.0, 80.0)   # bench x, y and deck-relative z: arm-side wall, behind the shutter mechanism (MCORE-257)
+STATION_BOX = (655.0, 712.0, 785.0, 808.0, 0.0, 60.0)   # bench: connector box on the deck, cell side (MCORE-257)
 POD_VOL_L = None              # from the CAD (cad_report.json)
 
 # ---------------------------------------------------------------- safety

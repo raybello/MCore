@@ -25,12 +25,10 @@ bench:
 
 frames:
   # PRS station frame = ICD-08 8.1: origin on the optical axis at the granite top, X right, Y back, Z up.
-  # XY: optical axis at deck (790, 640) (ICD-01 1.3, Project Manager decision on ARM-INT Q2, PR #34, MCORE-32: the
-  #     arm's +Y paddle entry stays within J5 reach and the PRS-MFR tray and seats stay in the PRS zone). Was the
-  #     provisional zone centre (810, 575).
-  # Z:  deck top 186.18 + 103.0 (PRS-MFR assembly: deck-seat underside at z = -103.0 below the granite top,
-  #     PRS-MFR 02-design/cad/step/PRS-MFR_assembly_h272p5.step bounding box) = 289.18.
-  PRS: {position: [790, 640, 289.18], rotation: [0, 0, 0]}
+  # MCORE-257 (ADR-0024): moved from Top-Right (790, 640) rot 0 to Top-Left (210, 640) rot +90 so the bridge opening
+  # and tool dock face +X straight toward the arm (heading 180 deg, 19.4 deg CHK / 13.7 deg DCK joint margin; 0 drift
+  # on all PRS parts including ORD-018 FST-BAS-M, DCK-BAR, MFR-108).
+  PRS: {position: [210, 650, 289.18], rotation: [0, 0, 90]}
   # Focal plane of the PRS: H_w = 240.0 above the granite top (ICD-08 8.2).
   PRS-HW: {frame: PRS, position: [0, 0, 240.0], rotation: [0, 0, 0]}
 
@@ -42,21 +40,21 @@ units:
     step: stations/precision-station/units/metrology-frame/02-design/cad/step/PRS-MFR_assembly_h272p5.step
     group: PRS
     status: "CAD (PRS-MFR design, PR #30); STEP frame = ICD-08 station frame"
-    envelope: {min: [620, 465, 186.18], max: [960, 815, 740]}
+    envelope: {min: [35, 480, 186.18], max: [385, 820, 740]}
   PRS-CXY:
     frame: PRS
     position: [0, 0, 0]
     step: stations/precision-station/units/coarse-xy-stage/02-design/cad/step/cxy_assembly.step
     group: PRS
     status: "CAD; README frame: optical axis at the granite top, both axes at mid-travel"
-    envelope: {min: [695, 520, 289.18], max: [885, 750, 359.18]}
+    envelope: {min: [100, 545, 289.18], max: [330, 735, 359.18]}
   PRS-FST:
     frame: PRS
     position: [0, 0, 188.86]          # seat plane 227.4 (ICD-08 8.2) - seat plane 38.54 in the stage frame (fst_cad_output.txt)
     step: stations/precision-station/units/fine-stage/02-design/cad/PRS-FST_mcore-parts_assembly.step
     group: PRS
     status: "CAD (MCore parts only; upstream v4 parts not in the STEP); frame = EE centre at neutral"
-    envelope: {min: [705, 555, 359.18], max: [875, 725, 516.58]}
+    envelope: {min: [125, 555, 359.18], max: [295, 725, 516.58]}
   PRS-CHK:
     frame: PRS
     position: [0, 0, 227.4]           # chuck frame origin = seat plane (CAD README, ICD-08 8.2)
@@ -64,7 +62,7 @@ units:
     exclude: ["FST-*"]                # FST-TOP and its balls are PRS-FST reference copies
     group: PRS
     status: "CAD; wafer drawn on the chuck"
-    envelope: {min: [740, 590, 507.78], max: [840, 690, 532.18]}
+    envelope: {min: [160, 590, 507.78], max: [260, 690, 532.18]}
   PRS-OPT:
     frame: PRS-HW
     position: [0, 0, 0]               # OPT frame origin = focal plane on the optical axis (CAD README)
@@ -72,21 +70,21 @@ units:
     exclude: ["wafer*"]               # reference wafer; PRS-CHK draws the real one
     group: PRS
     status: "CAD; focal plane at H_w"
-    envelope: {min: [740, 590, 529.18], max: [890, 690, 875.38]}
+    envelope: {min: [160, 590, 529.18], max: [260, 740, 875.38]}
   PRS-DCK:
     frame: PRS-HW
     position: [0, 0, 0]               # dock frame: station X/Y, z above the focal plane (CAD README)
     step: stations/precision-station/units/tool-dock/04-build/cad/PRS-DCK_revB_assembly.step   # rev B side slide-in
     group: PRS
     status: "CAD rev B (build stage, DCK-BAR = ORD-018 STEP, 2026-12-14)"
-    envelope: {min: [660, 540, 541.18], max: [920, 598.5, 570.68]}
+    envelope: {min: [251.5, 510, 541.18], max: [310, 770, 570.68]}
   PRS-T1S:
     frame: PRS-HW
     position: [0, 0, 0]               # docked: tool frame Tt = dock frame (balls coincide, t1s_cad_output.txt)
     step: stations/precision-station/units/tool-scribe/04-build/mill/PRS-T1S_revB_assembly.step   # rev B
     group: PRS
     status: "CAD rev B (build stage, side slide-in dock 2026-12-14); shown docked in PRS-DCK"
-    envelope: {min: [762, 510, 529.18], max: [818, 641.2, 574.64]}
+    envelope: {min: [208.8, 612, 529.18], max: [340, 668, 574.64]}
   # Tools parked in the ARM-RCK rack (ARM-RCK-R01, 5 tools: the spare was removed by the owner on 2026-12-14). Slots from
   # the ARM-RCK design (MCORE-35, calcs/rck_layout.py, design Q1/Q2; supersedes the ICD-01 1.3 list): docking tools with
   # their plate tops at deck z 120, the fork at z 200: 1 (170, 280) scribe, 2 (290, 310) probe, 3 (485, 675) dispense
@@ -103,20 +101,20 @@ units:
     envelope: {min: [233.5, 265.3, 256.68], max: [410.2, 354.7, 306.18]}
   PRS-T3D:
     # Local export frame Fm (= ARM-ATC tool-plate frame, interface T at origin, +Y toward C and OA).
-    # Parked in ARM-RCK slot 3 (485, 675), plate top at deck z 120 (bench z 306.18), yaw -120 deg (Layout E, ADR-0023).
-    position: [485, 675, 306.18]
+    # Parked in ARM-RCK slot 3 (435, 675), plate top at deck z 120 (bench z 306.18), yaw -120 deg (MCORE-257: -50 x from Layout E).
+    position: [435, 675, 306.18]
     rotation: [0, 0, -120]
     group: RCK
-    status: "CAD (PRS-T3D design, MCORE-30): time-pressure conductive epoxy dispense tool (3 cc syringe, 32G bent needle, ATC-TP + RCK-M05 collar), parked in rack slot 3 (485, 675), plate top z 120, yaw -120 (Layout E, ADR-0023)"
-    envelope: {min: [413.75, 576.26, 256.68], max: [611.39, 741.91, 354.92]}
+    status: "CAD (PRS-T3D design, MCORE-30; MCORE-257): dispense tool parked in rack slot 3 (435, 675), plate top z 120, yaw -120"
+    envelope: {min: [363.75, 576.26, 256.68], max: [561.39, 741.91, 354.92]}
   PRS-T4N:
     # Local export frame Fm (= ARM-ATC tool-plate frame, interface T at origin, +Y toward C and OA).
-    # Parked in ARM-RCK slot 4 (310, 440), plate top at deck z 120 (bench z 306.18), yaw -45 deg.
-    position: [310, 440, 306.18]
+    # Parked in ARM-RCK slot 4 (170, 385), plate top at deck z 120 (bench z 306.18), yaw -45 deg (MCORE-257).
+    position: [170, 385, 306.18]
     rotation: [0, 0, -45]
     group: RCK
-    status: "CAD (PRS-T4N design, MCORE-31): placement nozzle tool (hollow-shaft NEMA 8 + MT6835 + 1:1 GT2 + Juki 50x + Hall Z-sense + ATC-TP + RCK-M05 collar), parked in rack slot 4 (310, 440), plate top z 120, yaw -45"
-    envelope: {min: [238.49, 368.49, 256.68], max: [416.16, 546.16, 335.74]}
+    status: "CAD (PRS-T4N design, MCORE-31; MCORE-257): placement nozzle tool parked in rack slot 4 (170, 385), plate top z 120, yaw -45"
+    envelope: {min: [98.49, 313.49, 256.68], max: [276.16, 491.16, 335.74]}
 
   # ---------------- Arm station ----------------
   ARM-INT:
@@ -135,28 +133,19 @@ units:
     status: "CAD (ARM-ATC design, MCORE-33): master (5 deg wedge) + coupled tool plate, LOCKED, on the parked arm flange"
     envelope: {min: [450, 339, 430], max: [510, 410, 506]}
   ARM-WEE:
-    # Local origin = interface T of the fork's ATC-TP tool plate (ARM-ATC frame Fm, +Z up toward the master), so the
-    # fork sits on its rack cradle with the plate top at deck z 200 (ICD-04 4.6). Parked in rack slot 5 as moved by the
-    # ARM-RCK design (MCORE-35, design Q2b; the ARM-WEE pose (275, 225) yaw 90 left no room for the docking cradles,
-    # MCORE-187). Moved again in ARM-RCK PM round 3 (SW-ORC finding F1, MCORE-226): the cradle at (440, 580) lay under the
-    # wrist on the CTS-SPN and WET-BNC hand-off paths. Plate centre (720, 410), yaw -120, in the empty front strip of the
-    # PRS zone (ICD-01 1.3/1.5 exception); the paddle hangs toward deck heading -30.
-    position: [720, 410, 386.18]
-    rotation: [0, 0, -120]
+    # Local origin = interface T of the fork's ATC-TP tool plate (ARM-ATC frame Fm, +Z up toward the master).
+    # Parked in rack slot 5 (650, 450), yaw 180, plate top z 200 (MCORE-257: Right-Middle corridor, 16.9 deg margin, 24.0 mm to CTS).
+    position: [650, 450, 386.18]
+    rotation: [0, 0, 180]
     group: RCK
-    status: "CAD (ARM-WEE design, MCORE-34): fork + its ATC-TP plate, hanging in rack slot 5 (ARM-RCK PM round 3, MCORE-226: (720, 410), yaw -120)"
-    envelope: {min: [675, 310, 216], max: [845, 460, 387]}
+    status: "CAD (ARM-WEE design, MCORE-34; MCORE-257): fork + ATC-TP plate hanging in rack slot 5 (650, 450), yaw 180"
+    envelope: {min: [595, 320, 216], max: [705, 505, 387]}
   ARM-RCK:
-    # Export in the ARM-INT deck frame (bench x, y; z above the deck top), so the local origin sits on the deck datum.
-    # 4 docking-tool cradles with plate tops at deck z 120 (ARM-RCK design Q1, Q2; calcs/rck_layout.py), accessory block,
-    # 5 base plates; fork cradle (slot 5, RCK-M02, base plate E) at (720, 410), yaw -120, plate top z 200 (PM round 3,
-    # SW-ORC finding F1, MCORE-226). The fork itself is ARM-WEE's entry (slot 5 pose). Layout E (ADR-0023, ICD-01 1.7,
-    # MCORE-38): base plate C (slot 3 + accessory block) re-fixed on the deck grid +125 x, +475 y: x 441-615, y 665-789.
     position: [0, 0, 186.18]
     rotation: [0, 0, 0]
     group: RCK
-    status: "CAD (ARM-RCK design, MCORE-35; PM round 3 MCORE-226; layout E MCORE-38): 4 docking cradles (plates at z 120) + fork cradle at (720, 410) z 200 + accessory block + 5 base plates; plate C (slot 3 + accessory block) at x 441-615, y 665-789 (ADR-0023)"
-    envelope: {min: [116, 241, 186.18], max: [773, 790, 380.18]}
+    status: "CAD (ARM-RCK design, MCORE-35; MCORE-257): 4 docking cradles (z 120; slot 3 (435,675), slot 4 (170,385)) + fork cradle slot 5 (650,450) z 200 yaw 180 + accessory block + base plates"
+    envelope: {min: [116, 241, 186.18], max: [715, 790, 380.18]}
 
   # ---------------- Wafer I/O ----------------
   WIO-CAS:
@@ -189,24 +178,24 @@ units:
     envelope: {min: [451, 58, 186.18], max: [605, 318, 386.18]}
   # CTS-HOT dropped 2026-12-14 (owner decision 38, ADR-0021): CUR-HOT does the soft bake and the cure.
 
-  # ---------------- Wet ----------------
+  # ---------------- Wet (MCORE-257: Top-Right corner) ----------------
   WET-EXH:
     position: [0, 0, 0]               # unit frame = bench frame (exh_cad.py)
     group: WET
-    status: "CAD (WET-EXH design, MCORE-41): sub-enclosure x 42-285, y 552-808, roof 400 above the deck; arm shutter and cylinder x 285-304 (cell side; PM option (a), CTS-SPN path >= 20 mm); under-deck chemical cabinet x 25-325, y 560-805, z 0-125 on the bench (FRM-BAS-R16 WASTE zone); duct stubs to x 2 (exterior duct is a site part)"
-    envelope: {min: [2, 552, 0], max: [325, 808, 586.18]}
+    status: "CAD (WET-EXH design, MCORE-41; MCORE-257 top-right swap): sub-enclosure x 715-958, y 552-808, roof 400 above deck; arm shutter and cylinder x 696-715 (cell side); under-deck chemical cabinet x 675-975, y 560-805, z 0-125 (FRM-BAS-R16 WASTE zone); duct stubs to x 998"
+    envelope: {min: [675, 552, 0], max: [998, 808, 586.18]}
   WET-BNC:
-    position: [195, 690, 186.18]       # local origin = spindle axis at the deck top (WET-BNC design 3, MCORE-40)
+    position: [805, 690, 186.18]       # local origin = spindle axis at the deck top (WET-BNC design 3, MCORE-40; MCORE-257)
     group: WET
-    status: "CAD (WET-BNC design, MCORE-40): spin-etch processor in the WET-EXH sub-enclosure and floor tray, lid closed (lid raises 65 mm to z 304 above the deck); bowl Ø154 at the hand-off (195, 690), Ø50 stub into the plenum port; drive in a sealed pod at cell pressure; harness/purge conduit and connector box on the cell side of the arm-side wall to x 345"
-    envelope: {min: [106, 565, 186.18], max: [345, 808, 490.18]}
+    status: "CAD (WET-BNC design, MCORE-40; MCORE-257 top-right swap): spin-etch processor in WET-EXH sub-enclosure, lid closed (raises 65 mm to z 304 above deck); bowl Ø154 at (805, 690), Ø50 stub into +X plenum port; conduit and connector box on -X cell side to x 655"
+    envelope: {min: [655, 564, 186.18], max: [894, 808, 490.18]}
 
-  # ---------------- Cure ----------------
+  # ---------------- Cure (MCORE-257: Right-Middle) ----------------
   CUR-HOT:
-    position: [140, 458, 186.18]       # local origin = wafer centre at the deck top (CUR-HOT design 3, MCORE-42); paddle heading 135 deg
+    position: [860, 458, 186.18]       # local origin = wafer centre at deck top (CUR-HOT design 3, MCORE-42; MCORE-257); heading 45 deg
     group: CUR
-    status: "CAD (CUR-HOT design, MCORE-42): one hotplate, soft bake + cure (ADR-0021), lid closed; lid opens 85 deg about its -X edge to z 328 above the deck. RCK corner x < 260, y > 338 and rack slots 4/5 moved (CUR-HOT design Q1, ICD-01 1.3, v1.2 row 34)"
-    envelope: {min: [45, 338, 186.18], max: [230, 548, 359.18]}
+    status: "CAD (CUR-HOT design, MCORE-42; MCORE-257 right-side swap): one hotplate, soft bake + cure (ADR-0021), lid closed; lid opens +85 deg about its +X edge toward x=970 to z 321 above deck"
+    envelope: {min: [770, 338, 186.18], max: [955, 548, 359.18]}
 
   # ---------------- Feeder ----------------
   FDR-TAP:
@@ -244,17 +233,15 @@ units:
   FRM-ENC:
     position: [0, 0, 0]               # unit frame = bench frame (enc_cad.py); default path cad/export/FRM-ENC.step
     group: container
-    status: "CAD (FRM-ENC design, MCORE-47): 2020 cage on the 40 mm band, PC panels (4.5 mm solid doors/wet side/back-lower, 6 mm two-wall elsewhere), H13 FFU over the PRS (top 1082), CUR plume canopy + roof relief vent, under-deck skirt; inner faces x 30/970, y 30/820, roof 980"
-    envelope: {min: [0.5, 0.5, 3.0], max: [996, 846, 1082]}
+    status: "CAD (FRM-ENC design, MCORE-47; MCORE-257): 2020 cage on 40 mm band, PC panels (wet door/spigot/bulkheads on RIGHT wall x=1000), H13 FFU over Top-Left PRS (210, 575), CUR plume canopy + roof relief vent over Right CUR (860, 485), under-deck skirt; inner faces x 30/970, y 30/820, roof 980"
+    envelope: {min: [0.5, 0.5, 3.0], max: [999.5, 846, 1082]}
 
   # ---------------- Electronics (on the bench under the deck grid, below z 139.8 = FRM-BAS grid underside) ----------------
   ELC-PWR:
     position: [0, 0, 0]               # unit frame = bench frame (pwr_cad.py)
-    group: container                  # unit spans bench -> roof (under-deck enclosure + roof detector + cage-band e-stop): its
-                                      # bounding box covers half the cell, so the box check is meaningless; the parts are
-                                      # checked by pwr_cad.py (interference, spacing) and pwr_arm_check.py (arm >= 20 mm)
-    status: "CAD (ELC-PWR design, MCORE-48): power enclosure x 40-495, y 215-545, z 0-118 on the bench under the deck (mains + PSUs + safety controller + contactors); operator panel x 60-225, y 45-115 (e-stop head to y 8); wet-side e-stop in the left cage band x 0-40, y 470-530 (FRM-ENC mounting, FRM-ENC Q9); SF-13 detectors under the roof at (150, 330) and (275, 485) (FRM-ENC mounting, Q10)"
-    envelope: {min: [0, 8, 0], max: [495, 560, 980]}
+    group: container
+    status: "CAD (ELC-PWR design, MCORE-48; MCORE-257): power enclosure x 40-495, y 215-545, z 0-118 under deck; operator panel x 60-225, y 45-115; wet-side e-stop in RIGHT cage band x 960-1000, y 470-530; SF-13 detectors under roof at (850, 330) and (725, 485)"
+    envelope: {min: [22, 8, 0], max: [998, 560, 980]}
   ELC-MCB:
     position: [850, 150, 0]
     rotation: [0, 0, 0]
@@ -281,6 +268,6 @@ handoffs:
   WIO-CAS:  {xy: [130, 120], z_s: [180, 190, 200, 210, 220], heading: -110, A: "slot: horizontal entry at Z_s + 2", retreat: "90 mm at Z_s - 3, then lift 50", source: "WIO-CAS design 3 (MCORE-36); ARM-WEE Q5 (MCORE-188); was 110 mm at z 160 (MCORE-160)"}
   WIO-PAL:  {xy: [255, 120], z_s: 160, heading: -70, A: 30, retreat: "70 mm at Z_s - 3, then lift 30", source: "WIO-PAL design 3 (MCORE-37); ARM-WEE Q5 proposed (240, 120) heading -75; was 90 mm (MCORE-160)"}
   CTS-SPN:  {xy: [528, 140], z_s: 125, heading: -22, A: 20, retreat: "60 mm turned 4 deg counter-clockwise in the coater frame (away from its drive motor), then lift", source: "ICD-03 3.4 after ADR-0023 (layout E, MCORE-38; was (535, 728) heading 68); CTS-SPN design 3, review Q1/Q7 (PR #51, MCORE-151)"}
-  WET-BNC:  {xy: [195, 690], z_s: 150, heading: 169, A: 25, retreat: "143 mm straight entry through the WET-EXH shutter opening at Z_s + 25; release; 60 mm at Z_s - 3 along -heading, then lift 25", source: "WET-BNC design 3 (MCORE-40): whole path incl. the entry checked (score 0.08); 65 mm lid stroke; was A 40 (ICD-03 proposal); heading 166 -> 169 (MCORE-38: the real ARM-WEE neck kept 2.3 mm from the WET-EXH shutter at 166, rule 3; 3.6 at 169)"}
-  CUR-HOT:  {xy: [140, 458], z_s: 160, heading: 135, A: 30, retreat: "straight 90 mm, then lift", source: "CUR-HOT design 3 (PR #53, MCORE-159)"}
-  PRS-CHK:  {xy: [790, 640], z_s: TBD, heading: 90, A: 15, retreat: "-Y between the bridge columns", source: "ICD-03 3.4, ICD-01 1.3 (paddle enters along deck +Y)"}
+  WET-BNC:  {xy: [805, 690], z_s: 150, heading: 11, A: 25, retreat: "143 mm straight entry through the WET-EXH shutter opening at Z_s + 25; release; 60 mm at Z_s - 3 along -heading, then lift 25", source: "MCORE-257 (ADR-0024): mirrored to Top-Right (805, 690), heading 11 deg (shutter 3.8 mm, 30.0 deg joint margin)"}
+  CUR-HOT:  {xy: [860, 458], z_s: 160, heading: 75, A: 30, retreat: "straight 90 mm, then lift", source: "MCORE-257 (ADR-0024): mirrored to Right-Middle (860, 458), heading 75 deg (27.7 deg margin, clears park cradle)"}
+  PRS-CHK:  {xy: [210, 650], z_s: TBD, heading: 180, A: 15, retreat: "+X between the bridge columns (180 mm)", source: "MCORE-257 (ADR-0024): moved to Top-Left (210, 650) rot +90 deg (paddle enters along deck -X = PRS local +Y)"}

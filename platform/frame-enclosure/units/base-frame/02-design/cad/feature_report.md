@@ -3,25 +3,25 @@
 Grid and hold-down holes: Ø5.0 mm (M6 tap drill, cut only; tapped by hand per station); `deck_plate_N_tapped.dxf` is the Ø5.16 SendCutSend-tapping variant for the quote.
 
 ## deck_plate_1.dxf
-* grid d5.0: 479
+* grid d5.0: 489
 * head_relief d9.0: 2
-* hold d5.0: 14
+* hold d5.0: 13
 * mark d4.0: 1
-* pass-through slot: 6
+* pass-through slot: 5
 * ped_bolt d6.6: 1
 * perim d6.6: 19
 
 ## deck_plate_2.dxf
-* grid d5.0: 528
+* grid d5.0: 518
 * head_relief d9.0: 2
-* hold d5.0: 22
+* hold d5.0: 21
 * mark d4.0: 1
-* pass-through slot: 2
+* pass-through slot: 3
 * ped_bolt d6.6: 1
 * perim d6.6: 19
 
 ## Checks
-* Total M6 holes, grid + hold-down (both plates): 1043
+* Total M6 holes, grid + hold-down (both plates): 1041
 * Minimum web between two holes: 7.50 mm (hold at (825.0, 112.5) / grid at (825.0, 100.0))
 * Minimum hole edge to plate edge or seam: 7.50 mm
 * Grid positions removed for clearance (pedestal, pass-throughs, other holes): 109

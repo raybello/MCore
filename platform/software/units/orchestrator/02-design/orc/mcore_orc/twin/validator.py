@@ -398,7 +398,8 @@ class Twin:
         if "rotate_y_deg" in a:
             ang = math.radians(a["rotate_y_deg"] * value)
             c, s = math.cos(ang), math.sin(ang)
-            piv = np.array([body.verts[:, 0].min(), 0.0, float(a.get("hinge_z", body.verts[:, 2].max()))])
+            x_piv = body.verts[:, 0].max() if a.get("hinge_side") == "max" else body.verts[:, 0].min()
+            piv = np.array([x_piv, 0.0, float(a.get("hinge_z", body.verts[:, 2].max()))])
             R = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
             m[:3, :3] = R
             m[:3, 3] = piv - R @ piv

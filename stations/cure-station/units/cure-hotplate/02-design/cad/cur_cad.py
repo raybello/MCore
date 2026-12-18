@@ -64,8 +64,8 @@ Z_BASE = P.PAD_T + P.BASE_T                 # 7.0
 base = box(-H, H, -H, H, P.PAD_T, Z_BASE)
 for (x, y) in ((-75, -75), (75, -75), (0, 78)):
     base = base.union(cyl(14, 0, P.PAD_T, x, y))
-L1, L2 = (-77.5, -70.5), (72.5, -70.5)      # grid holes bench (62.5, 387.5) and (212.5, 387.5), 150 apart (ICD-01 1.4)
-CLAMPS = ((-77.5, 79.5), (72.5, 79.5), (-2.5, -70.5))   # grid holes, reachable from above before the walls go on
+L1, L2 = (77.5, -70.5), (-72.5, -70.5)      # grid holes bench (937.5, 387.5) and (787.5, 387.5), 150 apart (MCORE-257)
+CLAMPS = ((77.5, 79.5), (-72.5, 79.5), (2.5, -70.5))    # grid holes, reachable from above before the walls go on
 base = base.cut(cyl(8, 0, 10, *L1)).cut(box(L2[0] - 6, L2[0] + 6, L2[1] - 4, L2[1] + 4, 0, 10))
 for c in CLAMPS:
     base = base.cut(cyl(6.6, 0, 10, *c))
@@ -95,7 +95,7 @@ for i in range(n):
         y = (j - (n - 1) / 2) * pitch
         holes.append((x, y))
 jet = jet.cut(cq.Workplane("XY").workplane(offset=Z_JET - 2).pushPoints(holes).circle(P.JET_D / 2).extrude(4))
-POSTS = ((-60.0, 60.0), (62.0, 40.0), (-40.0, -62.0))      # plate supports: outside the channels/root cut, enclose the CG
+POSTS = ((60.0, 60.0), (-62.0, 40.0), (40.0, -62.0))      # plate supports: mirrored in X for HEADING=45 (MCORE-257)
 for (x, y) in POSTS:
     jet = jet.cut(cyl(14, Z_JET - 2, Z_JET + 2, x, y))
 add("S03 jet plate", jet, "304")
@@ -180,14 +180,14 @@ def lid_parts(angle=0.0):
     diff = box(-40, 40, -6, 6, LZ1, LZ1 + 6).rotate((0, 0, 0), (0, 0, 1), ROT)
     out = [("S05 lid pan", pan, "5052"), ("C09 purge diffuser + fitting (COTS, simplified)", diff, None)]
     if angle:
-        out = [(n, w.rotate((P.HINGE_X, 0, SKIRT_BOT), (P.HINGE_X, 1, SKIRT_BOT), -angle), m) for n, w, m in out]
+        out = [(n, w.rotate((P.HINGE_X, 0, SKIRT_BOT), (P.HINGE_X, 1, SKIRT_BOT), angle), m) for n, w, m in out]
     return out
 
 
 for nm, w, m in lid_parts():
     add(nm, w, m)
 for i, y in enumerate((-85.0, 85.0)):                 # outside the lid (+-80): the knuckles sit on the pin between them
-    add(f"M07 hinge bracket {i + 1}", box(-H, P.HINGE_X + 2.5, y - 5, y + 5, P.RIM_Z - 20, SKIRT_BOT + 4), "6061")
+    add(f"M07 hinge bracket {i + 1}", box(P.HINGE_X - 2.5, H, y - 5, y + 5, P.RIM_Z - 20, SKIRT_BOT + 4), "6061")
 add("C10 hinge pin Ø4 (COTS, simplified)",
     cq.Workplane("XZ").workplane(offset=90).center(P.HINGE_X, SKIRT_BOT).circle(2).extrude(-180))
 ax0, ax1, ay0, ay1 = P.ACT_BOX
