@@ -26,8 +26,9 @@ jobs:
           echo "$TITLE" | grep -Eq '^\[MCORE-[0-9]+\] ' || { echo "PR title must start with [MCORE-<n>] "; exit 1; }
           echo "$BRANCH" | grep -Eq '^MCORE-[0-9]+-' || { echo "Branch must start with MCORE-<n>-"; exit 1; }
 
-  # Software guide pages (docs/software, MCORE-57): build the Plane pages in dry-run mode and fail on broken links,
-  # missing images or stale diagram PNGs. No secret, no network: safe on pull requests from forks.
+  # Software guide pages (docs/software, MCORE-57) and Plane docs sync regression tests (MCORE-259):
+  # build the Plane pages in dry-run mode and fail on broken links, missing images, stale diagram PNGs, or
+  # regressions in capture.sh / capture_guide.mjs / plane_docs_sync.py. No secret, no network: safe on PRs from forks.
   docs-check:
     runs-on: ubuntu-latest
     steps:
@@ -35,11 +36,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q PyYAML==6.0.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: pip install -q PyYAML==6.0.4 pytest>=8
       - name: Build the Plane pages (dry run) and check links and images
         run: |
           python3 tools/plane_docs_sync.py --dry-run --out build/plane-docs
           python3 tools/plane_docs_sync.py --dry-run --config gtm/docs/plane-manuals.yaml --out build/plane-manuals
+      - name: Plane docs sync & capture script regression tests
+        run: |
+          bash -n docs/software/tools/capture.sh
+          python3 -m pytest -q tools/tests/test_plane_docs_sync.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

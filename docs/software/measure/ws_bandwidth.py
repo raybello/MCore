@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import time
 import urllib.request
 
@@ -52,14 +53,17 @@ async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cell", default="http://127.0.0.1:8000")
     ap.add_argument("--user", required=True)
-    ap.add_argument("--password", required=True)
+    ap.add_argument("--password", default="")
     ap.add_argument("--hz", type=int, nargs="+", default=[30, 60])
     ap.add_argument("--seconds", type=float, default=20)
     ap.add_argument("--start-recipe", default="")
     ap.add_argument("--speed", type=float, default=1)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    tok = api(a.cell, "/auth/login", body={"username": a.user, "password": a.password, "client": "ws_bandwidth"})["token"]
+    password = a.password or os.environ.get("MCORE_WS_PASSWORD", "")
+    if not password:
+        ap.error("password is required via --password or MCORE_WS_PASSWORD")
+    tok = api(a.cell, "/auth/login", body={"username": a.user, "password": password, "client": "ws_bandwidth"})["token"]
     if a.start_recipe:
         api(a.cell, "/control/acquire", tok, {"force": False})
         api(a.cell, f"/sim/speed?speed={a.speed}", tok)
