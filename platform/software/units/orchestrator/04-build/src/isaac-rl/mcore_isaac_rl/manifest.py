@@ -1,6 +1,7 @@
 """Canonical Isaac Sim & Isaac Lab migration roadmap (MCORE-261..MCORE-270) and report helpers.
 
-Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) (SW-ORC)
+Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/),
+[MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) (SW-ORC)
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ EPIC_PLANE_ID = "MCORE-261"
 class PhaseSpec:
     """Single migration phase tracked in Plane under Epic MCORE-261."""
 
-    phase: int
+    phase: str
     plane_id: str
     title: str
     rl_generation: str | None = None
@@ -37,21 +38,21 @@ def plane_browse_url(plane_id: str) -> str:
     return f"{PLANE_BROWSE_PREFIX}{plane_id}/"
 
 
+# Ordered in execution sequence matching Plane Epic MCORE-261 and ADR-0025 verbatim.
 PHASE_ROADMAP: tuple[PhaseSpec, ...] = (
-    PhaseSpec(0, "MCORE-262", "RBPC native Windows 11 provisioning, compatibility check, 1024-env baseline & ADR-0025"),
-    PhaseSpec(1, "MCORE-263", "Automated ADR-0018 CAD-to-USD cell pipeline & reBot B601-DM articulated USD"),
-    PhaseSpec(2, "MCORE-264", "PhysX 5 wafer-on-fork slip/tilt/vacuum physics & mcore_twin_native parity"),
-    PhaseSpec(3, "MCORE-265", "Realtime RTX camera rigs (PRS-OPT, FDR-UPC, cam-spare) & SW-VIS bridge"),
-    PhaseSpec(4, "MCORE-266", "Gen 0-1 CMDP RL arm reach & obstacle-avoiding cell transit environments", "Gen 0-1"),
+    PhaseSpec("P0", "MCORE-262", "Provisioning & ADR-0025 (RBPC native Windows 11, 1024-env smoke baseline)"),
+    PhaseSpec("P1", "MCORE-263", "CAD-to-USD pipeline & articulated 30-unit cell"),
+    PhaseSpec("P2", "MCORE-264", "PhysX 5 wafer-on-fork slip/tilt, vacuum & B601-DM dynamics"),
     PhaseSpec(
-        5,
-        "MCORE-267",
-        "Gen 2-3 CMDP RL wafer-carrying transits, hand-offs & PRS-DCK docking with DR",
-        "Gen 2-3",
+        "P2b",
+        "MCORE-270",
+        "Realtime RTX camera simulation (PRS-OPT, FDR-UPC, cam-spare) & SW-ORC/SW-VIS bridge",
     ),
-    PhaseSpec(6, "MCORE-268", "SW-ORC ONNX policy server + deterministic mcore_twin_native safety shield"),
-    PhaseSpec(7, "MCORE-269", "Gen 4 vision-in-the-loop & closed-loop sim-to-real SysID on B601-DM", "Gen 4"),
-    PhaseSpec(8, "MCORE-270", "End-to-end TV-1 RL+shield regression benchmark & release evidence"),
+    PhaseSpec("P3", "MCORE-265", "Hard safety constraints, GPU clearance engine & CMDP"),
+    PhaseSpec("P4", "MCORE-266", "Isaac Lab training harness, Gen 0-4 curriculum & full DR", "Gen 0-4"),
+    PhaseSpec("P5", "MCORE-267", "Model registry, generation versioning & reproducibility manifests"),
+    PhaseSpec("P6", "MCORE-268", "Independent validation harness, 10k MC stress & C++ twin parity"),
+    PhaseSpec("P7", "MCORE-269", "Runtime safety shield, SW-ORC/SW-UI ONNX integration & sim-to-real calibration"),
 )
 
 
