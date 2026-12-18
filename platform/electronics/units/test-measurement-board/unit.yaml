@@ -3,7 +3,7 @@ name: Test and measurement board
 plane: MCORE-51
 kind: electronics
 gate: M4
-stage: review
+stage: build
 owner: null
 depends_on: []
 fab_routes: []

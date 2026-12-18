@@ -2,7 +2,7 @@
 
 Plane: [MCORE-51](https://plane.raybello.com/voltpak/browse/MCORE-51/) (ELC-TMB). Gate: M4 (visual mock-up freeze MV).
 Package prepared by: `agent:gemini-elc-tmb`, 2026-12-17.
-Reviewer: **Pending PM / Owner review** (`03-review/GATE.md` remains `status: open`).
+Reviewer: **Project Manager (under owner delegation)**, 2026-12-17 (`03-review/GATE.md` passed).
 
 ## 1. Summary of reviewed design package
 
@@ -26,10 +26,10 @@ Reviewer: **Pending PM / Owner review** (`03-review/GATE.md` remains `status: op
 
 | # | Topic | Question / Trade-off | Recommendation | PM Decision |
 |---|---|---|---|---|
-| **Q1** | Cost vs `$200` allocation (`+$34.50`) & reed-relay sourcing | 70 × DigiKey `HE3621A0510` (`$1.45/ea = $101.50`) puts BOM at `$234.50` vs `$200.00` allocation (`$105.00` target-scaled). | Approve rev-1 baseline at `$234.50`; qualify bulk LCSC/Standex `1 TΩ` SIP-4 reed relays (`$0.75–$0.95/ea`, saving `$35–$49` → `$185.50–$199.50`) in `04-build`; defer 32-relay Row-A/Row-B matrix reduction (`~$128`) to rev-2 MV cost-down. | _Pending_ |
-| **Q2** | `ELC-PWR` `24 V` power feed tap (`PS3`) | `ELC-TMB` draws `2.31 W` nom / `4.06 W` max (`0.20 A`) from unswitched `24 V` `PS3` (`60 W` headroom), but `pwr_params.py` has no dedicated TMB fuse yet. | Assign dedicated `2 A ATO` fuse `F49` on `ELC-PWR` `PS3` (or share `F42` spare terminal; `ELC-TMB` has its own on-board `1.0 A T` limited-energy fuse); log `PGM-REQ` / `ELC-PWR` intake. | _Pending_ |
-| **Q3** | `1.5 m` shielded probe harness (`ELC-TMB` ↔ `PRS-DCK`) | 20-core shielded PTFE/FEP twisted-pair bundle with flanking `GUARD_A`/`GUARD_B` (`~$12`, `≤ 20 pA` guarded leakage) vs 20× micro-coax (`~$60`, bulky). | Keep 20-core shielded PTFE/FEP harness with active-guard flanking pairs; verify `< 0.50 nA` system leakage at `10 V` on first article in `05-verification`. | _Pending_ |
-| **Q4** | Faraday cover route (`TMB-COV`) | `sendcutsend` 1.5 mm `5052-H32` bent U-cover (`$16`) gives solid continuous metal shielding & easy `≤ 0.1 Ω` PE bonding vs `print-ad5m` ESD-PETG-CF + copper tape (`$4`). | Keep `5052-H32` `sendcutsend` U-cover for rev-1 EMI immunity next to `ELC-PWR`/`ELC-IOB` (board brings up uncovered on `TMB-BAS`). | _Pending_ |
+| **Q1** | Cost vs `$200` allocation (`+$34.50`) & reed-relay sourcing | 70 × DigiKey `HE3621A0510` (`$1.45/ea = $101.50`) puts BOM at `$234.50` vs `$200.00` allocation (`$105.00` target-scaled). | Approve rev-1 baseline at `$234.50`; qualify bulk LCSC/Standex `1 TΩ` SIP-4 reed relays (`$0.75–$0.95/ea`, saving `$35–$49` → `$185.50–$199.50`) in `04-build`; defer 32-relay Row-A/Row-B matrix reduction (`~$128`) to rev-2 MV cost-down. | **Approved (2026-12-17, PM under owner cost delegation):** rev-1 baseline approved at `$234.50` (`+$34.50`); carry bulk LCSC/Standex reed relays (`$185.50–$199.50`) and rev-2 32-relay matrix (`~$128`) into MV cost-down study. |
+| **Q2** | `ELC-PWR` `24 V` power feed tap (`PS3`) | `ELC-TMB` draws `2.31 W` nom / `4.06 W` max (`0.20 A`) from unswitched `24 V` `PS3` (`60 W` headroom), but `pwr_params.py` has no dedicated TMB fuse yet. | Assign dedicated `2 A ATO` fuse `F49` on `ELC-PWR` `PS3` (or share `F42` spare terminal; `ELC-TMB` has its own on-board `1.0 A T` limited-energy fuse); log `PGM-REQ` / `ELC-PWR` intake. | **Approved (2026-12-17, PM):** assign dedicated `2 A ATO` fuse `F49` on `ELC-PWR` `PS3` (with `ELC-TMB` on-board `1.0 A T` limited-energy fuse; note for `ELC-PWR`/`PGM-REQ`). |
+| **Q3** | `1.5 m` shielded probe harness (`ELC-TMB` ↔ `PRS-DCK`) | 20-core shielded PTFE/FEP twisted-pair bundle with flanking `GUARD_A`/`GUARD_B` (`~$12`, `≤ 20 pA` guarded leakage) vs 20× micro-coax (`~$60`, bulky). | Keep 20-core shielded PTFE/FEP harness with active-guard flanking pairs; verify `< 0.50 nA` system leakage at `10 V` on first article in `05-verification`. | **Approved (2026-12-17, PM):** keep 20-core shielded PTFE/FEP harness with flanking `GUARD_A`/`GUARD_B` pairs; verify `< 0.50 nA` system leakage @ `10 V` in `05-verification`. |
+| **Q4** | Faraday cover route (`TMB-COV`) | `sendcutsend` 1.5 mm `5052-H32` bent U-cover (`$16`) gives solid continuous metal shielding & easy `≤ 0.1 Ω` PE bonding vs `print-ad5m` ESD-PETG-CF + copper tape (`$4`). | Keep `5052-H32` `sendcutsend` U-cover for rev-1 EMI immunity next to `ELC-PWR`/`ELC-IOB` (board brings up uncovered on `TMB-BAS`). | **Approved (2026-12-17, PM):** keep `1.5 mm` `5052-H32` `TMB-COV` (`$16`) for EMI immunity and `≤ 0.1 Ω` PE bonding next to `ELC-PWR`/`ELC-IOB`. |
 
 ## 3. Agent pre-review checklist
 
@@ -41,4 +41,4 @@ Reviewer: **Pending PM / Owner review** (`03-review/GATE.md` remains `status: op
 | `SW-ORC` `pytest tests/test_twin.py` | PASS (`10/10`) |
 | `tools/build_docs.py` (`mkdocs build --strict`) | PASS |
 | Zero fiberglass/FR4 on Carvera (`AGENTS.md §3b`) | PASS (`TMB-PCB`/`TMB-PCBA` strictly `jlcpcb`) |
-| `03-review/GATE.md` left `status: open` for PM | PASS |
+| `03-review/GATE.md` signed by `raybello` (PM under owner delegation) | PASS (2026-12-17) |

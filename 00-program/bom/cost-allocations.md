@@ -31,7 +31,7 @@
 | ELC-PWR | [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/) | build | designed, BOM priced | 2,927 | 0 | **2,927** | 0 | 1,536 | `platform/electronics/units/power-safety/02-design/bom.csv` |
 | ELC-MCB | [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/) | build | designed, BOM priced | 113 | 0 | **113** | 0 | 59 | `platform/electronics/units/motion-controllers/02-design/bom.csv` |
 | ELC-IOB | [MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/) | build | designed, BOM priced | 300 | 0 | **300** | 0 | 157 | `platform/electronics/units/station-io-board/02-design/bom.csv` |
-| ELC-TMB | [MCORE-51](https://plane.raybello.com/voltpak/browse/MCORE-51/) | review | designed, BOM priced | 234 | 0 | **234** | 0 | 123 | `platform/electronics/units/test-measurement-board/02-design/bom.csv` |
+| ELC-TMB | [MCORE-51](https://plane.raybello.com/voltpak/browse/MCORE-51/) | build | designed, BOM priced | 234 | 0 | **234** | 0 | 123 | `platform/electronics/units/test-measurement-board/02-design/bom.csv` |
 | FW-MOT | [MCORE-52](https://plane.raybello.com/voltpak/browse/MCORE-52/) | build | no hardware | 0 | 0 | **0** | 0 | 0 |  |
 | FW-IO | [MCORE-53](https://plane.raybello.com/voltpak/browse/MCORE-53/) | build | designed, no hardware (empty BOM) | 0 | 0 | **0** | 0 | 0 |  |
 | SW-ORC | [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/) | build | no hardware | 0 | 0 | **0** | 0 | 0 |  |
