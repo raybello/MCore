@@ -296,6 +296,53 @@ def _build_recipe_mermaid(rec: dict) -> str:
     return "\n".join(lines)
 
 
+EXPECTED_TOP_NAV = [
+    "Home",
+    "Stations & Units",
+    "Recipes",
+    "Program",
+    "Code",
+    "Manuals",
+]
+
+_SUMMARY_BULLET_RE = re.compile(r"^(?P<indent> *)\* (?:\[(?P<label>[^\]]+)\]\((?P<href>[^)]+)\)|(?P<heading>.+))$")
+
+
+def validate_summary(summary_lines: list[str]) -> None:
+    """Validate SUMMARY.md structure for mkdocs-literate-nav (4-space nesting, 6 top-level tabs, single Home)."""
+    top_level: list[str] = []
+    home_links = 0
+    index_md_refs = 0
+
+    for lineno, line in enumerate(summary_lines, 1):
+        if not line.strip():
+            continue
+        m = _SUMMARY_BULLET_RE.match(line)
+        if not m:
+            raise ValueError(f"SUMMARY.md line {lineno}: invalid nav bullet: {line!r}")
+        indent = len(m.group("indent"))
+        if indent % 4 != 0:
+            raise ValueError(
+                f"SUMMARY.md line {lineno}: indentation must be a multiple of 4 spaces for Python-Markdown "
+                f"(got {indent} spaces): {line!r}"
+            )
+        label = (m.group("label") or m.group("heading") or "").strip()
+        href = (m.group("href") or "").strip()
+        if indent == 0:
+            top_level.append(label)
+        if label == "Home":
+            home_links += 1
+        if href == "index.md":
+            index_md_refs += 1
+
+    if top_level != EXPECTED_TOP_NAV:
+        raise ValueError(f"SUMMARY.md top-level nav mismatch: got {top_level!r}, expected {EXPECTED_TOP_NAV!r}")
+    if home_links != 1:
+        raise ValueError(f"SUMMARY.md must contain exactly 1 'Home' entry, found {home_links}")
+    if index_md_refs != 1:
+        raise ValueError(f"SUMMARY.md must reference 'index.md' exactly once, found {index_md_refs}")
+
+
 def build_site(skip_typedoc: bool = False) -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -454,7 +501,7 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
     wiki_nav_lines: list[str] = []
 
     def build_group(kind_dir: str, group_list: list[tuple[str, str, str]], heading: str):
-        wiki_nav_lines.append(f"  * {heading}")
+        wiki_nav_lines.append(f"    * {heading}")
         for slug, title, rel_root in group_list:
             group_units = [u for u in units if u["path"].startswith(f"{rel_root}/units/")]
             st_doc_dir = f"wiki/{kind_dir}/{slug}"
@@ -482,7 +529,7 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
                 + "\n".join(u_rows)
                 + f"\n{st_readme}\n",
             )
-            wiki_nav_lines.append(f"    * [{title}]({st_index})")
+            wiki_nav_lines.append(f"        * [{title}]({st_index})")
 
             for u in group_units:
                 uid = u["id"]
@@ -507,7 +554,7 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
                             header=f"!!! info \"Unit `{uid}` · {slabel}\"\n    Source: [`{u['path']}/{rel_src}`]({REPO_URL}/blob/main/{u['path']}/{rel_src}) · Plane: {_plane_item_link(u['plane'])}",
                         )
                         stage_links.append(f"- **[{slabel}]({dst_name})** (`{rel_src}`)")
-                        stage_nav.append(f"        * [{slabel}]({dst_doc})")
+                        stage_nav.append(f"                * [{slabel}]({dst_doc})")
 
                 readme_body = ""
                 if (upath / "README.md").is_file():
@@ -526,7 +573,7 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
                     + ("## Stage Documents\n\n" + "\n".join(stage_links) + "\n" if stage_links else "")
                     + f"\n{readme_body}\n\n{bom_md}\n",
                 )
-                wiki_nav_lines.append(f"      * [{uid} · {u['name']}]({u_index})")
+                wiki_nav_lines.append(f"            * [{uid} · {u['name']}]({u_index})")
                 wiki_nav_lines.extend(stage_nav)
 
     build_group("stations", STATION_ORDER, "Stations")
@@ -596,7 +643,7 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
     ```
 """
         write_doc(rdoc, rmd)
-        recipe_nav_lines.append(f"  * [{rname} — {rtitle}]({rdoc})")
+        recipe_nav_lines.append(f"    * [{rname} — {rtitle}]({rdoc})")
         recipe_table_rows.append(f"| [`{rname}`]({rname}.md) | {rtitle} | `{rver}` | `{rstatus}` | {len(flow)} |")
 
     write_doc(
@@ -615,31 +662,31 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
     prog_nav_lines: list[str] = []
     if (ROOT / "00-program/requirements/system-requirements.md").is_file():
         copy_and_rewrite(ROOT / "00-program/requirements/system-requirements.md", "program/system-requirements.md", repo_to_doc)
-        prog_nav_lines.append("  * [System Requirements](program/system-requirements.md)")
+        prog_nav_lines.append("    * [System Requirements](program/system-requirements.md)")
 
     # ICDs
-    prog_nav_lines.append("  * Interfaces (ICDs)")
+    prog_nav_lines.append("    * Interfaces (ICDs)")
     for p in sorted((ROOT / "00-program/interfaces").glob("ICD-*.md")):
         dst = f"program/interfaces/{p.name}"
         copy_and_rewrite(p, dst, repo_to_doc)
-        prog_nav_lines.append(f"    * [{p.stem}]({dst})")
+        prog_nav_lines.append(f"        * [{p.stem}]({dst})")
 
     # ADRs
-    prog_nav_lines.append("  * Decisions (ADRs)")
+    prog_nav_lines.append("    * Decisions (ADRs)")
     for p in sorted((ROOT / "00-program/decisions").glob("ADR-[0-9]*.md")):
         dst = f"program/decisions/{p.name}"
         copy_and_rewrite(p, dst, repo_to_doc)
-        prog_nav_lines.append(f"    * [{p.stem}]({dst})")
+        prog_nav_lines.append(f"        * [{p.stem}]({dst})")
 
     # Gates
-    prog_nav_lines.append("  * Gates")
+    prog_nav_lines.append("    * Gates")
     for p in sorted((ROOT / "00-program/gates").glob("M*.md")):
         dst = f"program/gates/{p.name}"
         copy_and_rewrite(p, dst, repo_to_doc)
-        prog_nav_lines.append(f"    * [{p.stem}]({dst})")
+        prog_nav_lines.append(f"        * [{p.stem}]({dst})")
 
     # BOM & Cost
-    prog_nav_lines.append("  * BOM & Manufacturing")
+    prog_nav_lines.append("    * BOM & Manufacturing")
     for fname, label in (
         ("cost-rollup.md", "Cost Roll-up"),
         ("cost-allocations.md", "Cost Allocations"),
@@ -649,11 +696,11 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
         if src.is_file():
             dst = f"program/bom/{fname}"
             copy_and_rewrite(src, dst, repo_to_doc)
-            prog_nav_lines.append(f"    * [{label}]({dst})")
+            prog_nav_lines.append(f"        * [{label}]({dst})")
 
     if (ROOT / "00-program/risks.md").is_file():
         copy_and_rewrite(ROOT / "00-program/risks.md", "program/risks.md", repo_to_doc)
-        prog_nav_lines.append("  * [Risks](program/risks.md)")
+        prog_nav_lines.append("    * [Risks](program/risks.md)")
 
     write_doc(
         "program/index.md",
@@ -666,7 +713,7 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
 
     # ------------------------------------------------------------------ 5. CODE REFERENCE (SW-ORC & SW-UI)
     orc_mods = _discover_orc_modules()
-    orc_nav_lines: list[str] = ["  * [SW-ORC (Python)](reference/sw-orc/index.md)"]
+    orc_nav_lines: list[str] = ["    * [SW-ORC (Python)](reference/sw-orc/index.md)"]
     orc_table = []
     for dotted, doc_path, py_file in orc_mods:
         short = dotted.removeprefix("mcore_orc.")
@@ -677,7 +724,7 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
             f"Source: [`{rel_py}`]({REPO_URL}/blob/main/{rel_py})\n\n"
             f"::: {dotted}\n",
         )
-        orc_nav_lines.append(f"    * [{short}]({doc_path})")
+        orc_nav_lines.append(f"        * [{short}]({doc_path})")
         orc_table.append(f"| [`{dotted}`]({doc_path.removeprefix('reference/sw-orc/')}) | [`{rel_py}`]({REPO_URL}/blob/main/{rel_py}) |")
 
     write_doc(
@@ -690,7 +737,7 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
     # SW-UI TypeDoc
     if not skip_typedoc:
         _run_typedoc()
-    ui_nav_lines: list[str] = ["  * [SW-UI (TypeScript)](reference/sw-ui/index.md)"]
+    ui_nav_lines: list[str] = ["    * [SW-UI (TypeScript)](reference/sw-ui/index.md)"]
     ui_dst = OUT / "reference" / "sw-ui"
     ui_dst.mkdir(parents=True, exist_ok=True)
     ui_modules_list: list[str] = []
@@ -715,7 +762,7 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
             sub = md.relative_to(ui_dst)
             if sub.name == "README.md" and len(sub.parts) >= 2:
                 label = "/".join(sub.parts[:-1])
-                ui_nav_lines.append(f"    * [{label}]({rel})")
+                ui_nav_lines.append(f"        * [{label}]({rel})")
                 ui_modules_list.append(label)
     else:
         write_doc(
@@ -737,7 +784,7 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
     manuals_table_rows: list[str] = []
 
     # 6a. Software Guides (synced via docs/software/plane-pages.yaml)
-    manuals_nav_lines.append("  * Software Guides")
+    manuals_nav_lines.append("    * Software Guides")
     for fname, entry in (sw_plane_cfg.get("pages") or {}).items():
         src = ROOT / "docs/software" / fname
         if not src.is_file():
@@ -749,7 +796,7 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
             src, dst, repo_to_doc,
             header=f"!!! tip \"Plane-Synced Manual\"\n    Source: [`docs/software/{fname}`]({REPO_URL}/blob/main/docs/software/{fname}) · {plane_badge} (`MCore · Software · {entry['title']}`)",
         )
-        manuals_nav_lines.append(f"    * [{entry['title']}]({dst})")
+        manuals_nav_lines.append(f"        * [{entry['title']}]({dst})")
         manuals_table_rows.append(
             f"| **[{entry['title']}](software/{fname})** | Software Guides | `docs/software/{fname}` | {plane_badge} |"
         )
@@ -774,9 +821,9 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
         )
 
     for cat, items in by_cat.items():
-        manuals_nav_lines.append(f"  * {cat}")
+        manuals_nav_lines.append(f"    * {cat}")
         for label, dst in items:
-            manuals_nav_lines.append(f"    * [{label}]({dst})")
+            manuals_nav_lines.append(f"        * [{label}]({dst})")
 
     write_doc(
         "manuals/index.md",
@@ -792,27 +839,34 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
     )
 
     # ------------------------------------------------------------------ 7. SUMMARY.md (literate-nav)
+    # Python-Markdown requires 4-space indentation for nested lists; 2 spaces flattens sub-items into top-level tabs.
     summary = [
         "* [Home](index.md)",
-        "  * [Overview](index.md)",
-        "  * [Cell Layout & Placements](overview/cell-layout.md)",
+        "    * Overview",
+        "        * [Cell Layout & Placements](overview/cell-layout.md)",
     ]
     if (OUT / "overview/cts-spn-study.md").is_file():
-        summary.append("  * [CTS-SPN Layout E Study](overview/cts-spn-study.md)")
+        summary.append("        * [CTS-SPN Layout E Study](overview/cts-spn-study.md)")
 
     summary.extend([
+        "    * [Stations & Units](wiki/index.md)",
+        "    * [Recipes](recipes/index.md)",
+        "    * [Program](program/index.md)",
+        "    * [Code](reference/index.md)",
+        "    * [Manuals](manuals/index.md)",
         "* [Stations & Units](wiki/index.md)",
         *wiki_nav_lines,
-        "* [Recipes & Test Vehicles](recipes/index.md)",
+        "* [Recipes](recipes/index.md)",
         *recipe_nav_lines,
-        "* [Program & Specs](program/index.md)",
+        "* [Program](program/index.md)",
         *prog_nav_lines,
-        "* [Code Reference](reference/index.md)",
+        "* [Code](reference/index.md)",
         *orc_nav_lines,
         *ui_nav_lines,
         "* [Manuals](manuals/index.md)",
         *manuals_nav_lines,
     ])
+    validate_summary(summary)
     write_doc("SUMMARY.md", "\n".join(summary) + "\n")
     print(f"Assembled MkDocs source tree in {OUT.relative_to(ROOT)} ({len(units)} units, {len(orc_mods)} SW-ORC modules).", flush=True)
 

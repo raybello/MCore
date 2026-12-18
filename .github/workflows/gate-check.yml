@@ -44,10 +44,10 @@ jobs:
         run: |
           python3 tools/plane_docs_sync.py --dry-run --out build/plane-docs
           python3 tools/plane_docs_sync.py --dry-run --config gtm/docs/plane-manuals.yaml --out build/plane-manuals
-      - name: Plane docs sync & capture script regression tests
+      - name: Plane docs sync, capture script & MkDocs nav regression tests
         run: |
           bash -n docs/software/tools/capture.sh
-          python3 -m pytest -q tools/tests/test_plane_docs_sync.py
+          python3 -m pytest -q tools/tests/test_plane_docs_sync.py tools/tests/test_build_docs_nav.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
