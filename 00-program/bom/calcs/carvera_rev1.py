@@ -74,6 +74,7 @@ STOCK = {
     "RCK-M01": (108.0, 81.0, 6.35),       # SendCutSend laser blank RCK-S02 (ARM-RCK bom): holes, pockets, reliefs only
     "RCK-M02": (108.0, 95.0, 6.35),       # SendCutSend laser blank RCK-S03
     "IOB-M01": (282.0, 190.0, 6.35),      # ELC-IOB base plate (MCORE-50): 1/4 in plate cut to size, holes/slots/chamfers only
+    "TMB-BAS": (184.0, 140.0, 6.35),      # ELC-TMB base plate (MCORE-51): 1/4 in 6061-T6 plate cut to size, holes/taps only
 }
 # Stock named in the unit BOM notes (not near-net: pockets and profiles are cut from it)
 STOCK_GIVEN = {
@@ -114,6 +115,7 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "TAP-RAIL": 2, "TAP-SPR": 1, "TAP-PEEL": 1,
     "TRY-PLT": 2,
     "UPC-BAS": 2, "UPC-HSG": 2,
+    "TMB-BAS": 1,
 }
 # ---------------------------------------------------------------- queue priority (what each part unblocks)
 TESTS = {
@@ -155,7 +157,7 @@ PRIO = {
     "BAS-J01": 0, "BAS-J02": 0, "ENC-G01": 0,
     **{k: 8 for k in ("WET-W02", "WET-R03", "WET-R04", "WET-R08", "WET-R09", "WET-W05", "WET-W06", "WET-W06F", "WET-W06C", "WET-W06B",
                       "WET-W07", "WET-W08", "WET-W09", "WET-W10", "WET-W11", "WET-W20", "WET-W22")},
-    "T2P-BPL": 9, "T2P-ADB": 9, "T2P-ARM": 9,
+    "T2P-BPL": 9, "T2P-ADB": 9, "T2P-ARM": 9, "TMB-BAS": 9,
     "T3D-BPL": 10, "T3D-ADB": 10, "T3D-ARM": 10, "T3D-CLM": 10,
     "T4N-BPL": 11, "T4N-ADB": 11, "T4N-ARM": 11, "T4N-MNT": 11,
     "TAP-RAIL": 12, "TAP-SPR": 12, "TAP-PEEL": 12,
@@ -184,6 +186,8 @@ REVIEW = {
     "IOB-S01": ("C", "282 x 190 flat 1.5 mm 5052 cover with ~60 louvre slots (ELC-IOB, MCORE-50): fits the Carvera, but the "
                      "laser cuts the slot pattern in minutes and it rides the next SendCutSend order; no test waits for "
                      "it (the boards are brought up uncovered on the base plate)."),
+    "TMB-COV": ("C", "184 x 140 x 38 mm bent 1.5 mm 5052-H32 Faraday U-cover (ELC-TMB, MCORE-51): requires two 90 deg sheet "
+                     "bends (SendCutSend bending); board bring-up runs uncovered on TMB-BAS."),
     "FRM-BAS-P05": ("A", "100 x 60 x 3.18 HDPE fits; its holes wait for WET-EXH and ORD-017 says 'drop it from this order "
                          "if that is not done by the place-by date'. Milling it in house from an HDPE offcut removes "
                          "that coupling: the deck order goes without it and the cover is cut when the holes are known."),

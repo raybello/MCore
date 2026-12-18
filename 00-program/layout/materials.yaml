@@ -431,3 +431,18 @@ parts:
   "FDR-UPC/UPC-LED*": {material: "FR-4 PCB with 590 nm amber LED ring", colour: "#E69500", finish: "amber LED emitter ring", roughness: 0.35}
   "FDR-UPC/UPC-GLS*": {material: "B270 AR-coated optical cover glass", colour: "#A8D8EA", finish: "AR optical glass", opacity: 0.35, roughness: 0.05}
   "FDR-UPC/*": al-mill
+  # ELC-TMB (Test and measurement board, MCORE-51): Carvera 6061 base, 4-layer FR4 ENIG PCB, 16x4 reed relays, SMU shield, 5052 Faraday cover
+  "ELC-TMB/TMB-BAS*": al-mill
+  "ELC-TMB/TMB-COV*": galvanised
+  "ELC-TMB/TMB-PCB*": pcb
+  "ELC-TMB/TMB-RLY-MATRIX*": {material: "SIP-4 reed relay (64x 16x4 matrix)", colour: "#2A3038", finish: "moulded epoxy", roughness: 0.55}
+  "ELC-TMB/TMB-RLY-AUX*": {material: "SIP-4 reed relay (self-test & guard)", colour: "#3B5998", finish: "moulded epoxy", roughness: 0.55}
+  "ELC-TMB/TMB-SMU-SHIELD*": {material: "tin-plated brass RF/guard shield can", colour: "#D4D8DD", finish: "tin plated", metallic: 0.9, roughness: 0.25}
+  "ELC-TMB/TMB-MCU-SMU*": {material: "IC / heatsink (RP2350B, USB isolator, SMU pass stage)", colour: "#1F2227", finish: matte, roughness: 0.65}
+  "ELC-TMB/TMB-PSU-ISO*": {material: "isolated DC-DC module (+/-15V, 5V)", colour: "#1A3A6E", finish: matte, roughness: 0.6}
+  "ELC-TMB/TMB-CONN-PROBE*": {material: "20-pin shielded probe receptacle", colour: "#B9BDC2", finish: "nickel shell", metallic: 0.8, roughness: 0.3}
+  "ELC-TMB/TMB-CONN-PWR*": {material: "2-pin 24V pluggable terminal", colour: "#1F7A3E", finish: matte, roughness: 0.7}
+  "ELC-TMB/TMB-CONN-USB*": connector
+  "ELC-TMB/TMB-PE-STUD*": {material: "M4 brass/SS PE ground stud", colour: "#C9A227", finish: "brass", metallic: 0.85, roughness: 0.3}
+  "ELC-TMB/TMB-STDOFF*": steel
+  "ELC-TMB/*": al-clear

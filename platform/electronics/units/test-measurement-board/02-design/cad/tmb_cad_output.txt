@@ -1,0 +1,12 @@
+ELC-TMB Parametric CAD Build & Verification
+Plane: https://plane.raybello.com/voltpak/browse/MCORE-51/ (ELC-TMB)
+  Local bbox: X=[0.00, 184.00], Y=[0.00, 140.00], Z=[0.00, 44.35] mm
+  Bench bbox: X=[555.00, 739.00], Y=[55.00, 195.00], Z=[0.00, 44.35] mm
+  TMB-BAS (6061-T6): 163.01 cm3 -> 440.1 g
+  TMB-COV (5052-H32): 53.97 cm3 -> 144.6 g
+  TMB-PCBA + 70 relays + hdw (est): 233.4 g
+  Total ELC-TMB mass: 818.2 g (0.818 kg)
+  Internal BRep cover-vs-electronics intersection volume: 0.000000 mm3
+  Internal BRep PE-stud-vs-PCB intersection volume:       0.000000 mm3
+  Exports written: export/ELC-TMB.step, export/TMB-BAS.step, export/TMB-COV.step
+  RESULT: PASS

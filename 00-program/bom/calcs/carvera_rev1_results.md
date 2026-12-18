@@ -137,8 +137,11 @@ Carvera route: envelope [300, 200, 130], materials 6061, 7075, aluminium, brass,
 | ELC-IOB (build) | IOB-X-PCB IOB-X expansion PCB, 4 layers 1.6 mm, 260 x 170, | 1 | jlcpcb | FR4 | 260 x 170 x 1.6 | $10.40 / 7 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | ELC-IOB (build) | IOB-X-PCBA IOB-X SMT assembly incl. parts (8 TLP291-4, 4 TP | 1 | jlcpcb | FR4 | 260 x 170 x 1.6 | $67.50 / 12 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
 | ELC-IOB (build) | IOB-S01 Cover plate, 5052 1.5 mm, 282 x 190, 4 x M3 hole | 1 | sendcutsend | 5052 | 282 x 190 x 1.5 | $18.00 / 7 d | yes | yes | **C** | 282 x 190 flat 1.5 mm 5052 cover with ~60 louvre slots (ELC-IOB, MCORE-50): fits the Carvera, but the laser cuts the slot pattern in minutes and it rides the next SendCutSend order; no test waits for it (the boards are brought up uncovered on the base plate). |
+| ELC-TMB (review) | TMB-PCB TMB main board PCB, 4-layer 1.6 mm 1 oz ENIG, 17 | 1 | jlcpcb | FR4 | 170 x 124 x 1.6 | $8.50 / 7 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
+| ELC-TMB (review) | TMB-PCBA TMB SMT assembly incl. SMT parts (RP2350B, AD712 | 1 | jlcpcb | FR4 | 170 x 124 x 1.6 | $68.00 / 12 d | yes | no | **C** | Fiberglass PCB/FR4: excluded from the Carvera by the owner rule of 2026-12-14 (no FR4/G10/GFRP). |
+| ELC-TMB (review) | TMB-COV Faraday U-cover: 5052-H32 1.5 mm laser-cut + ben | 1 | sendcutsend | 5052 | 257 x 140 x 1.5 | $16.00 / 7 d | yes | yes | **C** | 184 x 140 x 38 mm bent 1.5 mm 5052-H32 Faraday U-cover (ELC-TMB, MCORE-51): requires two 90 deg sheet bends (SendCutSend bending); board bring-up runs uncovered on TMB-BAS. |
 
-Survey counts: A 0, B 0, C 129 (PCBA components not listed).
+Survey counts: A 0, B 0, C 132 (PCBA components not listed).
 
 ## Q · Milling queue (priority by the test each part unblocks)
 
@@ -248,23 +251,24 @@ Survey counts: A 0, B 0, C 129 (PCBA components not listed).
 | 102 | P8 | WET-BNC | WET-W11 Conductivity sump + cell body PP Ø30 x 32 (1 | 1 | PP | 33.0 x 33.0 x 33.5 | 22.6 / 13.9 | 2 | 1.19 | STEP |
 | 103 | P8 | WET-BNC | WET-W20 Drive pod HDPE in two shells (lower 173 x 80 | 1 | HDPE | 177.0 x 84.0 x 40.5 | 186.6 / 415.6 | 4 | 9.41 | STEP |
 | 104 | P8 | WET-BNC | WET-W22 Rim clamp, PP C-clamp over the back tray rim | 2 | PP | 19.0 x 11.0 x 56.1 | 3.4 / 8.3 | 2 | 1.56 | STEP, 2 per fixture |
-| 105 | P9 | PRS-T2P | T2P-ADB ICD-04 / RCK-M05 adapter bracket: lower pad  | 1 | 6061 | 51.0 x 60.0 x 12.0 | 6.9 / 29.8 | 2 | 2.41 | STEP |
-| 106 | P9 | PRS-T2P | T2P-ARM Carrier arm: rear column behind DCK-BAR + sp | 1 | 6061 | 31.0 x 25.2 x 34.1 | 6.9 / 19.7 | 2 | 1.82 | STEP |
-| 107 | P9 | PRS-T2P | T2P-BPL Ball plate: 3 x Ø6 ball pockets, N52 magnet  | 1 | 6061 | 59.0 x 59.0 x 7.5 | 15.9 / 10.2 | 2 | 1.42 | STEP |
-| 108 | P10 | PRS-T3D | T3D-ADB ICD-04 / RCK-M05 adapter bracket: lower pad  | 1 | 6061 | 51.0 x 60.0 x 12.0 | 6.9 / 29.8 | 2 | 2.41 | STEP |
-| 109 | P10 | PRS-T3D | T3D-ARM Syringe cradle & needle support arm: twin ch | 1 | 6061 | 32.0 x 42.1 x 43.7 | 6.5 / 52.4 | 2 | 3.72 | STEP |
-| 110 | P10 | PRS-T3D | T3D-BPL Ball plate: 3 x Ø6 ball pockets, N52 magnet  | 1 | 6061 | 59.0 x 59.0 x 7.5 | 15.4 / 10.8 | 2 | 1.45 | STEP |
-| 111 | P10 | PRS-T3D | T3D-CLM Quick-release syringe C-clamp bridge (1 x M3 | 1 | 6061 | 28.0 x 14.5 x 13.9 | 1.4 / 4.2 | 1 | 0.68 | STEP |
-| 112 | P11 | PRS-T4N | T4N-ADB ICD-04 / RCK-M05 adapter bracket: lower pad  | 1 | 6061 | 51.0 x 60.0 x 12.0 | 6.9 / 29.8 | 2 | 2.41 | STEP |
-| 113 | P11 | PRS-T4N | T4N-ARM Nozzle spindle housing & 1:1 GT2 belt bridge | 1 | 6061 | 32.0 x 27.0 x 29.0 | 4.1 / 20.9 | 2 | 1.89 | STEP |
-| 114 | P11 | PRS-T4N | T4N-BPL Ball plate: 3 x Ø6 ball pockets, N52 magnet  | 1 | 6061 | 59.0 x 59.0 x 7.5 | 13.6 / 12.5 | 2 | 1.52 | STEP |
-| 115 | P11 | PRS-T4N | T4N-MNT Hollow-shaft NEMA 8 motor mount & MT6835 enc | 1 | 6061 | 29.0 x 24.5 x 33.5 | 1.9 / 21.9 | 2 | 1.95 | STEP |
-| 116 | P12 | FDR-TAP | TAP-PEEL Cover-tape 180-deg peel-guide blade (R0.5 po | 6 | 6061 | 27.0 x 15.0 x 4.5 | 0.9 / 1.0 | 1 | 1.57 | STEP, 6 per fixture |
-| 117 | P12 | FDR-TAP | TAP-RAIL 6-lane modular base rail: ICD-01 Type P pads | 1 | 6061 | 283.0 x 93.0 x 11.5 | 215.6 / 87.0 | 2 | 5.74 | STEP |
-| 118 | P12 | FDR-TAP | TAP-SPR 16-tooth EIA-481 drive sprocket (pitch dia 2 | 6 | POM | 12.0 x 26.0 x 24.5 | 2.6 / 5.0 | 1 | 1.75 | STEP, 6 per fixture |
-| 119 | P13 | FDR-TRY | TRY-PLT 3-bay kinematic die-tray & Gel-Pak base plat | 1 | 6061 | 178.0 x 133.0 x 13.5 | 216.5 / 103.1 | 2 | 6.68 | STEP |
-| 120 | P14 | FDR-UPC | UPC-BAS Carvera-milled 6061-T6 base plate (100 x 85  | 1 | 6061 | 103.0 x 88.0 x 13.5 | 89.8 / 32.6 | 2 | 2.57 | STEP |
-| 121 | P14 | FDR-UPC | UPC-HSG Carvera-milled 6061-T6 camera cradle & therm | 1 | 6061 | 55.0 x 55.0 x 45.5 | 46.4 / 91.2 | 2 | 5.99 | STEP |
+| 105 | P9 | ELC-TMB | TMB-BAS Base plate: 6061-T6 1/4 in, 184 x 140 x 6.35 | 1 | 6061 | 184.0 x 140.0 x 6.3 | 163.0 / 0.6 | 1 | 0.52 | STEP, near-net stock |
+| 106 | P9 | PRS-T2P | T2P-ADB ICD-04 / RCK-M05 adapter bracket: lower pad  | 1 | 6061 | 51.0 x 60.0 x 12.0 | 6.9 / 29.8 | 2 | 2.41 | STEP |
+| 107 | P9 | PRS-T2P | T2P-ARM Carrier arm: rear column behind DCK-BAR + sp | 1 | 6061 | 31.0 x 25.2 x 34.1 | 6.9 / 19.7 | 2 | 1.82 | STEP |
+| 108 | P9 | PRS-T2P | T2P-BPL Ball plate: 3 x Ø6 ball pockets, N52 magnet  | 1 | 6061 | 59.0 x 59.0 x 7.5 | 15.9 / 10.2 | 2 | 1.42 | STEP |
+| 109 | P10 | PRS-T3D | T3D-ADB ICD-04 / RCK-M05 adapter bracket: lower pad  | 1 | 6061 | 51.0 x 60.0 x 12.0 | 6.9 / 29.8 | 2 | 2.41 | STEP |
+| 110 | P10 | PRS-T3D | T3D-ARM Syringe cradle & needle support arm: twin ch | 1 | 6061 | 32.0 x 42.1 x 43.7 | 6.5 / 52.4 | 2 | 3.72 | STEP |
+| 111 | P10 | PRS-T3D | T3D-BPL Ball plate: 3 x Ø6 ball pockets, N52 magnet  | 1 | 6061 | 59.0 x 59.0 x 7.5 | 15.4 / 10.8 | 2 | 1.45 | STEP |
+| 112 | P10 | PRS-T3D | T3D-CLM Quick-release syringe C-clamp bridge (1 x M3 | 1 | 6061 | 28.0 x 14.5 x 13.9 | 1.4 / 4.2 | 1 | 0.68 | STEP |
+| 113 | P11 | PRS-T4N | T4N-ADB ICD-04 / RCK-M05 adapter bracket: lower pad  | 1 | 6061 | 51.0 x 60.0 x 12.0 | 6.9 / 29.8 | 2 | 2.41 | STEP |
+| 114 | P11 | PRS-T4N | T4N-ARM Nozzle spindle housing & 1:1 GT2 belt bridge | 1 | 6061 | 32.0 x 27.0 x 29.0 | 4.1 / 20.9 | 2 | 1.89 | STEP |
+| 115 | P11 | PRS-T4N | T4N-BPL Ball plate: 3 x Ø6 ball pockets, N52 magnet  | 1 | 6061 | 59.0 x 59.0 x 7.5 | 13.6 / 12.5 | 2 | 1.52 | STEP |
+| 116 | P11 | PRS-T4N | T4N-MNT Hollow-shaft NEMA 8 motor mount & MT6835 enc | 1 | 6061 | 29.0 x 24.5 x 33.5 | 1.9 / 21.9 | 2 | 1.95 | STEP |
+| 117 | P12 | FDR-TAP | TAP-PEEL Cover-tape 180-deg peel-guide blade (R0.5 po | 6 | 6061 | 27.0 x 15.0 x 4.5 | 0.9 / 1.0 | 1 | 1.57 | STEP, 6 per fixture |
+| 118 | P12 | FDR-TAP | TAP-RAIL 6-lane modular base rail: ICD-01 Type P pads | 1 | 6061 | 283.0 x 93.0 x 11.5 | 215.6 / 87.0 | 2 | 5.74 | STEP |
+| 119 | P12 | FDR-TAP | TAP-SPR 16-tooth EIA-481 drive sprocket (pitch dia 2 | 6 | POM | 12.0 x 26.0 x 24.5 | 2.6 / 5.0 | 1 | 1.75 | STEP, 6 per fixture |
+| 120 | P13 | FDR-TRY | TRY-PLT 3-bay kinematic die-tray & Gel-Pak base plat | 1 | 6061 | 178.0 x 133.0 x 13.5 | 216.5 / 103.1 | 2 | 6.68 | STEP |
+| 121 | P14 | FDR-UPC | UPC-BAS Carvera-milled 6061-T6 base plate (100 x 85  | 1 | 6061 | 103.0 x 88.0 x 13.5 | 89.8 / 32.6 | 2 | 2.57 | STEP |
+| 122 | P14 | FDR-UPC | UPC-HSG Carvera-milled 6061-T6 camera cradle & therm | 1 | 6061 | 55.0 x 55.0 x 45.5 | 46.4 / 91.2 | 2 | 5.99 | STEP |
 
 | Priority | Unblocks | Hours |
 |---|---|---|
@@ -277,13 +281,13 @@ Survey counts: A 0, B 0, C 129 (PCBA components not listed).
 | P6 | P6 Fine stage v1.0 metal parts (after the printed MVP works, PRS-FST-R08) | 20.8 |
 | P7 | P7 No control-system dependency (containment, covers) | 7.6 |
 | P8 | P8 Wet processor: dispense timing, drain segregation logic and latches, conductivity end-point, pod purge (WET-BNC, MCORE-40; its drive is the CTS-SPN drive proven in P4) | 57.9 |
-| P9 | P9 M4 electrical test: 16-needle probe tool (PRS-T2P, MCORE-29; unblocks DFT pad probing with ELC-TMB) | 5.7 |
+| P9 | P9 M4 electrical test: 16-needle probe tool (PRS-T2P, MCORE-29; unblocks DFT pad probing with ELC-TMB) | 6.2 |
 | P10 | P10 M4 epoxy dispense: time-pressure conductive epoxy tool (PRS-T3D, MCORE-30; unblocks TV-1 silver-epoxy dot dispense) | 8.3 |
 | P11 | P11 M4 placement nozzle: vacuum + theta nozzle tool (PRS-T4N, MCORE-31; unblocks TV-1 component pick & place) | 7.8 |
 | P12 | P12 M4 tape feeders: 6-lane modular SMD tape feeder bank (FDR-TAP, MCORE-43; unblocks TV-1 0402/SOIC-8 feeding) | 9.1 |
 | P13 | P13 M4 die / waffle tray holder: 3-bay kinematic plate (FDR-TRY, MCORE-44; unblocks bare-die pick & SW-VIS tray registration) | 6.7 |
 | P14 | P14 M4 up-looking camera: 6061 base plate & thermal camera housing (FDR-UPC, MCORE-45; unblocks SW-VIS part-pose alignment) | 8.6 |
-| | **Total (options excluded)** | **395.6** |
+| | **Total (options excluded)** | **396.1** |
 
 Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
@@ -291,7 +295,7 @@ Optional MGN add-on parts (CXY-M09/M10): 3.4 h more.
 
 | Material | Pieces | Stock volume [cm³] | Mass [kg] |
 |---|---|---|---|
-| 6061 aluminium | 158 | 11553 | 31.19 |
+| 6061 aluminium | 159 | 11716 | 31.63 |
 | HDPE | 19 | 1287 | 1.22 |
 | PEEK | 49 | 127 | 0.17 |
 | PP | 16 | 6383 | 5.81 |
@@ -308,7 +312,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M2 | 2027-02-21 | 106.1 | 353.8 | 240 | 2027-03-18 | **late 25 d** (short 114 h) |
 | MV | 2027-03-07 | 0.0 | 353.8 | 300 | 2027-03-18 | **late 11 d** (short 54 h) |
 | M3 | 2027-03-21 | 190.0 | 543.8 | 360 | 2027-05-03 | **late 43 d** (short 184 h) |
-| M4 | 2027-04-18 | 46.0 | 589.8 | 480 | 2027-05-13 | **late 25 d** (short 110 h) |
+| M4 | 2027-04-18 | 46.5 | 590.3 | 480 | 2027-05-13 | **late 25 d** (short 110 h) |
 
 **A2. After the owner's route changes of 2026-12-14 (M1) and 2026-12-15 (M3) (build-stage bom-changes.csv: ARM-INT-P05, DCK-BAR, FST-BAS-M, MFR-108, RCK-M05, WEE-M01, WET-R03 on JLCPCB CNC, ORD-018; WEE-FIX not made while WEE-M01 is at JLCPCB)**
 
@@ -318,7 +322,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M2 | 2027-02-21 | 106.1 | 215.5 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.5 | 300 | 2027-02-15 | on time |
 | M3 | 2027-03-21 | 134.1 | 349.6 | 360 | 2027-03-18 | on time |
-| M4 | 2027-04-18 | 46.0 | 395.6 | 480 | 2027-03-29 | on time |
+| M4 | 2027-04-18 | 46.5 | 396.1 | 480 | 2027-03-30 | on time |
 
 **B. Split: the parts below go to JLCPCB CNC (route changed = already done; others = further parts the script would move)**
 
@@ -328,7 +332,7 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | M2 | 2027-02-21 | 106.1 | 215.5 | 240 | 2027-02-15 | on time |
 | MV | 2027-03-07 | 0.0 | 215.5 | 300 | 2027-02-15 | on time |
 | M3 | 2027-03-21 | 134.1 | 349.6 | 360 | 2027-03-18 | on time |
-| M4 | 2027-04-18 | 46.0 | 395.6 | 480 | 2027-03-29 | on time |
+| M4 | 2027-04-18 | 46.5 | 396.1 | 480 | 2027-03-30 | on time |
 
 | Part | Unit | Qty | Gate | Carvera hours saved | JLCPCB price ESTIMATE | Order by | Arrives (15 d) | CNY rule (order by 2027-01-15) |
 |---|---|---|---|---|---|---|---|---|
@@ -341,5 +345,5 @@ Assumptions: owner runs the Carvera **6 h/day, 5 days/week**; start 2026-12-22 (
 | ARM-INT-P05 (route changed) | ARM-INT | 1 | M3 | 10.2 | $45 | 2026-12-18 | 2027-01-02 (before M3) | met |
 | **Total** | | | | **194.1** | **$825** | | | |
 
-Carvera hours left: 395.6 of 589.8.
+Carvera hours left: 396.1 of 590.3.
 
