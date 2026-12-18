@@ -16,36 +16,40 @@ title_prefix: ''
 pages:
   site-requirements:
     source: gtm/docs/site-requirements.md
-    plane_title: 'MCore · Manual · Site requirements'
+    plane_title: MCore · Manual · Site requirements
     title: Site requirements
     category: Install & Site
-    summary: room space, bench, climate, mains, compressed air, wet extraction, chemicals, PPE, and commissioning checklist
-    page_id: null
+    summary: room space, bench, climate, mains, compressed air, wet extraction, chemicals,
+      PPE, and commissioning checklist
+    page_id: bd201524-e22e-4a23-ace8-63c1b01fd5a6
   cell-stand-build-guide:
     source: platform/frame-enclosure/units/cell-stand/02-design/build-guide.md
-    plane_title: 'MCore · Build guide · Cell stand'
+    plane_title: MCore · Build guide · Cell stand
     title: Build guide · Cell stand
     category: Build Guides
-    summary: step-by-step owner build guide for the 1400 × 840 mm mobile wood cell stand (FRM-STD, MCORE-236)
+    summary: step-by-step owner build guide for the 1400 × 840 mm mobile wood cell
+      stand (FRM-STD, MCORE-236)
     page_id: 9232f044-e361-4fbd-bddd-e72b755d52d9
   safety-sops:
     source: platform/safety/units/hazard-analysis/02-design/sops.md
-    plane_title: 'MCore · Manual · Safety SOPs'
+    plane_title: MCore · Manual · Safety SOPs
     title: Safety SOPs
     category: Safety & Compliance
-    summary: standard operating procedures for chemical handling, wet processing, lockout/tagout, and spill response (SAF-HAZ)
-    page_id: null
+    summary: standard operating procedures for chemical handling, wet processing,
+      lockout/tagout, and spill response (SAF-HAZ)
+    page_id: 762318f4-cc0b-43b1-980f-ec1e9e1f5ae7
   safety-ppe:
     source: platform/safety/units/hazard-analysis/02-design/ppe.md
-    plane_title: 'MCore · Manual · PPE & safety kit'
+    plane_title: MCore · Manual · PPE & safety kit
     title: PPE & safety kit
     category: Safety & Compliance
     summary: operator protective equipment matrix and cell-supplied safety kit (SAF-HAZ)
-    page_id: null
+    page_id: f96ee581-cb20-4912-98f5-b2eeb556d6f0
   safety-interlocks:
     source: platform/safety/units/hazard-analysis/02-design/interlocks.md
-    plane_title: 'MCore · Manual · Hardware interlocks'
+    plane_title: MCore · Manual · Hardware interlocks
     title: Hardware interlocks
     category: Safety & Compliance
-    summary: safety chain, E-stop, door guard locking, wet extraction airflow permit, and commissioning verification (SAF-HAZ)
-    page_id: null
+    summary: safety chain, E-stop, door guard locking, wet extraction airflow permit,
+      and commissioning verification (SAF-HAZ)
+    page_id: 5edd4b45-f548-48fb-b5ad-f0fd62e49ace
