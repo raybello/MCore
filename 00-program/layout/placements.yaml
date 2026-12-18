@@ -264,9 +264,15 @@ units:
     status: "CAD (ELC-IOB design, MCORE-50): placement study, IOB-M + IOB-X stacked on a Carvera-milled 282 x 190 base plate, cover at z 71; on the bench under the deck, front of the ELC-PWR enclosure (y 215) and right of the operator panel (x 225)"
     envelope: {min: [255, 15, 0], max: [537, 205, 71.1]}
   ELC-TMB:
+    # Local export frame: front-left-bottom corner of Carvera-milled 6061-T6 base plate TMB-BAS (184 x 140 x 6.35 mm),
+    # +X right, +Y back, +Z up; 4-layer FR4 ENIG PCB (170 x 130 mm) with 16x4 reed-relay matrix + SMU-lite + AD7124-8
+    # inside a 5052-H32 bent Faraday cover (total height 44.35 mm). Clears ELC-IOB by 18 mm, ELC-MCB by 33 mm,
+    # FRM-BAS front-right leg/bracket by 15 mm, ELC-PWR by 63 mm, FRM-ENC front skirt by 45 mm, WET-EXH waste by 365 mm.
+    position: [555.0, 55.0, 0.0]
+    rotation: [0, 0, 0]
     group: ELC
-    status: "no CAD; placeholder"
-    envelope: {min: [540, 60, 0], max: [700, 200, 40]}
+    status: "CAD (ELC-TMB design, MCORE-51): SMU-lite (+/-10 V, 1 uA-100 mA) + 16x4 reed-relay matrix + AD7124-8 + active guard on Carvera 6061 base in 5052 Faraday cover"
+    envelope: {min: [555.0, 55.0, 0.0], max: [739.0, 195.0, 44.35]}
 
 # Wafer hand-off seat poses (ICD-03 3.4), bench frame: [x, y] on the deck and Z_s above the deck top (mm), paddle
 # insertion heading (deg, deck frame), approach height A (mm above Z_s), retreat after release. Not drawn by
