@@ -265,9 +265,24 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=500)
     ap.add_argument("--seed", type=int, default=265)
     ap.add_argument("--out", type=Path, default=PKG / "outputs" / "p3" / "parity_states.json")
+    ap.add_argument("--reanswer", type=Path, default=None,
+                    help="keep the states of this file and record the current native twin's answers (MCORE-271)")
     args = ap.parse_args()
     t0 = time.time()
     S = Sampler(args.seed)
+    if args.reanswer:
+        old = json.loads(args.reanswer.read_text())
+        out = []
+        t1 = time.time()
+        for st in old["states"]:
+            st = {k: v for k, v in st.items() if k != "native"}
+            out.append(dict(st, native=S.check(st)))
+        t_native = time.time() - t1
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(dict(old, n=len(out), native_s=round(t_native, 2),
+                                            native_states_per_s=round(len(out) / t_native, 1), states=out)))
+        print(f"re-answered {len(out)} states from {args.reanswer}: native {len(out) / t_native:.1f} states/s")
+        return
     rng = S.rng
     if args.n < 500:   # smaller runs (smoke tests) keep the class mix
         for k in QUOTA:

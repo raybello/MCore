@@ -7,20 +7,20 @@
  "runs": [
   {
    "envs": 256,
-   "init_s": 6.0,
-   "s_per_step": 0.3361,
-   "env_steps_per_s": 761.8,
-   "nvidia_smi_peak_mib": 3924.0,
+   "init_s": 5.8,
+   "s_per_step": 0.3673,
+   "env_steps_per_s": 697.0,
+   "nvidia_smi_peak_mib": 3899.0,
    "nan_steps": 0,
    "terminations": {
-    "collision": 299,
+    "collision": 326,
     "slip": 0,
     "drop": 0,
     "interlock": 0
    },
    "mean_cost_per_step": {
-    "violation": 0.1002,
-    "speed": 0.0008,
+    "violation": 0.1143,
+    "speed": 0.002,
     "friction": 0.0,
     "kinetic_energy": 0.0
    },
@@ -37,20 +37,20 @@
   },
   {
    "envs": 1024,
-   "init_s": 8.1,
-   "s_per_step": 0.6421,
-   "env_steps_per_s": 1594.7,
-   "nvidia_smi_peak_mib": 4984.0,
+   "init_s": 9.3,
+   "s_per_step": 0.6781,
+   "env_steps_per_s": 1510.2,
+   "nvidia_smi_peak_mib": 5007.0,
    "nan_steps": 0,
    "terminations": {
-    "collision": 1122,
+    "collision": 1207,
     "slip": 0,
     "drop": 0,
     "interlock": 0
    },
    "mean_cost_per_step": {
-    "violation": 0.0976,
-    "speed": 0.0008,
+    "violation": 0.1164,
+    "speed": 0.002,
     "friction": 0.0,
     "kinetic_energy": 0.0
    },

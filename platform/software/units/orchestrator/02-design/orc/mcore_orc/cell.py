@@ -32,7 +32,7 @@ from .twin.validator import CheckResult, Twin
 log = logging.getLogger("mcore_orc.transit")
 LIDS = {"CTS-SPN": "CTS-SPN.lid", "WET-BNC": "WET-BNC.lid", "CUR-HOT": "CUR-HOT.lid"}
 TRANSITS = Path(__file__).resolve().parent / "twin" / "data" / "transits.json"
-PLANNER_VERSION = "1"
+PLANNER_VERSION = "2"   # 2: link check hull + vendor mesh on every link pair (MCORE-271)
 
 
 _TAUGHT_OK: dict = {}
@@ -48,7 +48,7 @@ def geometry_hash() -> str:
     h = hashlib.sha256(PLANNER_VERSION.encode())
     for p in (paths.placements(), Path(__file__).resolve().parent / "config" / "twin.yaml"):
         h.update(paths.text_bytes(p))   # LF on every OS (Windows checkouts have CRLF)
-    for cache in ("step_cache.npz", "fork_cache.npz"):
+    for cache in ("step_cache.npz", "fork_cache.npz", "link_model.npz"):
         c = Path(__file__).resolve().parent / "twin" / "data" / cache
         if c.exists():
             h.update(c.read_bytes())

@@ -172,6 +172,26 @@ in the job summary of `code-units / twin-native (ubuntu-latest)`. First run (Git
 process): dry run 233.5 s, poll gap p50 / p99 / max 0.201 / 0.202 / 0.208 s, ping gap p99 / max 0.502 / 0.513 s, no
 `ORC_READBACK` or `ORC_TIMEOUT`, dry run ok.
 
+## 5b. MCORE-271: the link check model (vendor mesh on every link pair)
+
+The twin's link check changed in both checkers ([MCORE-271](https://plane.raybello.com/voltpak/browse/MCORE-271/),
+design §8.3): an enclosing check hull (point-model icospheres + vendor vertices), then the point model and the vendor
+mesh where that hull is under the rule. Same 617-call TV-1 corpus and the same 12 stored legs, before and after
+(`bench/results_mcore271.json`, RBPC WSL2, one thread):
+
+| | before | after |
+|---|---:|---:|
+| corpus check_path, Python | 188.18 s | 184.07 s |
+| corpus check_path, native | 41.37 s | 40.32 s |
+| corpus Python / native mismatches | 0 | 0 |
+| RRT-Connect, 12 legs, native | 48.95 s | 53.0 s |
+| RRT-Connect, 12 legs, Python | 310.38 s | 319.34 s |
+| legs solved (native = Python path) | 9 / 12 | 9 / 12 |
+
+check_path is no slower: the enclosing hull prunes at least as well as the old radially grown hull, and the vendor
+mesh is measured only where the hull is under the rule. The planner pays about 8 % (native) for the extra vendor query
+near obstacles.
+
 ## 6. CI
 
 Job `code-units / twin-native` on `ubuntu-latest` and `macos-latest`: build the module, ruff, the parity / safety / shadow

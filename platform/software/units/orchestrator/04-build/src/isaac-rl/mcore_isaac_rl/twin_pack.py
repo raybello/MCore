@@ -13,6 +13,9 @@ Moving-body models (``MovingModel``), each a grouped point set with covering rad
   checked against the cradle parts only (the twin's exact link-mesh floor, SW-ORC-R37) and, with ``base_link~v``, in
   the self check; mesh-to-mesh pairs are queried in both directions (the evaluator adds edge samples of the cradle
   parts), which bounds the polyhedral distance from below;
+* ``link1~f..link6~f`` (vendorface): face samples of the vendor meshes (radius <= 0.75 mm) against every other static
+  body: the twin measures the vendor mesh on every link pair whose check hull is under the rule and takes the
+  smaller of the point model and the vendor mesh (MCORE-271), so the evaluator does too;
 * ``tool-fork``, ``tool-none``, ``tool-docking``, ``fork-neck`` (the ARM-WEE fork mesh), ``fork-tines`` (ICD-03 3.2
   boxes) and ``wafer`` (the true wafer, ``wee_params.WAFER_T_MAX`` = 0.550 mm, not the twin's 0.6 mm prism and not the
   1.0 mm PhysX contact hull).
@@ -36,6 +39,7 @@ from .twin_rules import TWIN_YAML_REL, TwinRules
 DEFAULT_PACK_REL = "platform/software/units/orchestrator/04-build/src/isaac-rl/outputs/twin_pack/twin_pack.npz"
 SAMPLE_RADIUS_MM = 0.5      # covering radius of the face samples of tool meshes (largest under-estimate per sample)
 EDGE_SPACING_MM = 0.5       # vertex + edge samples of mesh-to-mesh pairs (vendor links, cradle): radius <= 0.25 mm
+VENDOR_FACE_RADIUS_MM = 0.75  # face samples of the vendor links against every other static body (MCORE-271)
 GROUP_CELL_MM = 8.0         # mesh sample groups
 SPHERE_GROUP_CELL_MM = 15.0
 
@@ -118,6 +122,10 @@ def build_models(z: Any, rules: TwinRules, radius: float = SAMPLE_RADIUS_MM) -> 
         p, r = sample_edges(v, f, EDGE_SPACING_MM)
         out.append(MovingModel(f"{ln}~v", ln, "link", "vendor", f"fr{i}", dev, group_points(p, r, GROUP_CELL_MM),
                                None, None))
+        if ln != "base_link":   # MCORE-271: the twin measures the vendor mesh against every static body
+            p, r = sample_mesh(v, f, VENDOR_FACE_RADIUS_MM)
+            out.append(MovingModel(f"{ln}~f", ln, "link", "vendorface", f"fr{i}", dev,
+                                   group_points(p, r, GROUP_CELL_MM), None, None))
     return out, vendor
 
 
@@ -134,7 +142,8 @@ def load_twin_pack(path: Path | None = None, rules: TwinRules | None = None, rep
     if check:
         check_pack(meta, root)
     static_meta = json.loads(str(z["static_meta"]))
-    tag = hashlib.sha256(f"v2{meta}{radius}{EDGE_SPACING_MM}{rules.wafer_t_max.value}".encode()).hexdigest()[:12]
+    key = f"v3{VENDOR_FACE_RADIUS_MM}{meta}{radius}{EDGE_SPACING_MM}{rules.wafer_t_max.value}"
+    tag = hashlib.sha256(key.encode()).hexdigest()[:12]
     cache_path = path.with_name(f"samples_{tag}.npz")
     moving, vendor = None, None
     if cache and cache_path.exists():

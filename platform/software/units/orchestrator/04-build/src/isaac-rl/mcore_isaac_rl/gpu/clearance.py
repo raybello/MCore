@@ -412,12 +412,13 @@ class GpuClearanceEvaluator:
             pr = present[:, mi]
             w = _apply(model_xf[:, mi], self.aabb[j])
             lo_, hi_ = w.amin(1), w.amax(1)
+            vdev = float(self.pack.vendor[self.models[mi].report][2]) if self.models[mi].kind == "link" else 0.0
             dw = torch.stack([lo_[:, 0] - x0, x1 - hi_[:, 0], lo_[:, 1] - y0, y1 - hi_[:, 1], roof - hi_[:, 2]],
-                             1).amin(1)
+                             1).amin(1) - vdev   # MCORE-271: true link surface, as the twin
             walls_d[:, j] = torch.where(pr, dw, math.inf)
             m = self.models[mi]
             if m.kind == "link" and m.report != "link1":
-                deck_d[:, int(m.report[-1]) - 1] = lo_[:, 2] - deck
+                deck_d[:, int(m.report[-1]) - 1] = lo_[:, 2] - deck - vdev
             bw = _apply(model_xf[:, mi], self.band[j])
             inside = ((bw >= self.band_lo) & (bw <= self.band_hi)).all(-1).any(-1)
             in_band |= inside & pr
@@ -560,7 +561,10 @@ class GpuClearanceEvaluator:
         chk = res.static_rule[e] > -math.inf
         for m, s in chk.nonzero().tolist():
             key = (self.models[m].report, self.tables_np.static_keys[s])
-            out[key] = {"d": float(res.static_d[e, m, s]), "rule": float(res.static_rule[e, m, s]),
+            d = float(res.static_d[e, m, s])
+            if key in out and out[key]["d"] <= d:     # link: spheres and vendor mesh, the smaller (as the twin)
+                continue
+            out[key] = {"d": d, "rule": float(res.static_rule[e, m, s]),
                         "cls": int(res.static_cls[e, m, s]), "bound": bool(res.static_bound[e, m, s])}
         for p in res.self_present[e].nonzero().flatten().tolist():
             a, b = self.self_keys[p]

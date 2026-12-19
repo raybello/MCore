@@ -370,14 +370,38 @@ have CRLF line ends, so the raw-byte hashes missed: the twin silently fell back 
 transits looked stale. `paths.text_bytes` hashes text inputs with LF line ends (`twin/validator.py` fork cache,
 `cell.geometry_hash`); `tests/test_text_hash.py`. No change on Linux or macOS.
 
-**Open finding (MCORE-265, Intake): the link point model does not enclose the vendor link meshes.** Vendor-mesh
-vertices of link2–link5 lie up to 6.3 mm outside every ARM-INT point sphere (0.1–0.9 % of the vertices). The twin uses
-the vendor mesh only against the park-cradle parts and only after the sphere distance is under the rule, so a pose
-whose spheres read just above the rule can hide a vendor-mesh contact: on the 500 Phase 3 parity states the twin
-passes 25 pairs (24 states) where the vendor mesh is below the rule, 3 at or below 0 mm (Python twin, first state set: link2 to the C13
-tie rod, spheres 10.88 mm, vendor −3.67 mm). Proposed fix (needs its own review): vendor mesh for every
-link-to-structure pair within rule + the point-model gap, or an ARM-INT point model that encloses the vendor meshes.
-Numbers: `isaac-rl/benchmarks/p3_twin_vendor_gap.json`.
+**Link check model: the vendor mesh on every link pair ([MCORE-271](https://plane.raybello.com/voltpak/browse/MCORE-271/), found in MCORE-265).**
+The ARM-INT point model does not enclose the B601-DM vendor collision meshes: vendor vertices of link2–link5 lie up to
+6.3 mm outside every point sphere, and over the whole surface up to 28.8 mm (link2: the spheres sit at the two joint
+ends, the vendor mesh is a full box between them; `calcs/link_model_render.py`, `04-build/img/twin_link_model_link2.png`).
+The twin's first link check was a hull grown radially from the centroid, which enclosed neither model, and the vendor
+mesh was measured only at the park cradle once the spheres were already under the rule. On the 500 Phase 3 parity
+states the twin passed 15 link pairs whose exact vendor mesh was under the rule, worst 13.7 mm under (link2 to the
+C13 tie rod: spheres 10.88 mm, vendor −3.67 mm).
+
+Now, for every link and static body, in `twin/validator.py` (`_link_pair`, `link_value`, `pose_ok`) and the native
+checker alike:
+1. **Check hull** (`twin/linkmodel.py`, cached in `twin/data/link_model.npz` with a hash of its inputs): the convex hull
+   of the point model's icospheres and the vendor-mesh vertices. Its distance minus the vendor decimation deviation is
+   a lower bound of both models; where it clears the rule, that value is the result (the old pre-check's speed).
+2. Otherwise the **point model and the vendor mesh are both measured** (vendor minus its decimation deviation and the
+   part's tessellation bound) and the smaller is the result; at the park cradle the vendor mesh alone decides (the
+   SW-ORC-R37 exact floor, as before, but now also when the spheres pass). A link's wall and deck distances subtract
+   the vendor deviation too.
+
+Options weighed: (1) regenerate the ARM-INT point model to enclose the vendor mesh: an ARM-INT data change, and
+spheres covering a 28.8 mm surface gap inflate the link by up to a sphere radius everywhere (refusals, not accuracy);
+(2) query the vendor mesh only where the spheres are within rule + the measured gap: the surface gap (14–32 mm per
+link) puts nearly every hull failure inside the band, so it saves nothing; (3, chosen) the enclosing check hull +
+both models: exact to the vendor mesh where it matters, no new model to maintain, and the same speed (below).
+Result: 0 of 4,271 passed link pairs on the 500 parity states have the vendor mesh under the rule (tightest +0.019 mm,
+`isaac-rl/benchmarks/p3_vendor_exact.json`); Python and native agree on every call (617-call TV-1 corpus, 0
+mismatches; native parity, safety and shadow tests). Timing (RBPC WSL2, one thread): TV-1 corpus `check_path` Python
+188.2 → 184.1 s, native 41.4 → 40.3 s; RRT-Connect on 12 stored legs (same seeds, same paths) native 49.0 → 53.0 s
+(+8 %), Python 310 → 319 s (+3 %). Stored transits re-planned (`PLANNER_VERSION` 2, geometry 87b42ae1a08aacc7 →
+d2d25f07ba6c1e75; empty store, then e2e-smoke slot 1, TV-1 slots 1,2, TV-1 slot 1: all Complete; 39 contexts, 62 legs,
+all passing Python and native). Of the 54 old legs one now fails (fork leg to the park cradle: link6 to P09 at 4.77 mm,
+approach-zone floor 5 mm); the planner re-planned it.
 
 ### 8.4 Why python-fcl, and the benchmark (R28)
 * **BRepExtrema (OCP)** is exact on the B-rep and is what the merged unit checks used, but takes 7–306 ms per pair
@@ -698,8 +722,9 @@ Carvera-milled parts. The USB-C link option of Q2 may add a ≈ $20 adapter to t
 * WIO-CAS / ARM-WEE: F2; ARM-WEE: F3 (fork STEP for the twin); CTS-SPN: F4; WET-BNC / WET-EXH: F5.
 * PRS units (PRS-MFR, CXY, FST, CHK, OPT, DCK, T1S): write `cad/export/<UNIT>.glb` per ADR-0018 so the twin's STEP
   cache can go (Q7).
-* ARM-INT / SW-ORC ([MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/)): the link point model does not
-  enclose the vendor link meshes (§8.3 open finding); ARM-INT owns the point model, SW-ORC the vendor fallback.
+* ARM-INT (for information, [MCORE-271](https://plane.raybello.com/voltpak/browse/MCORE-271/)): the link point model
+  (`calcs/data/b601dm_collision_points.csv`) does not enclose the vendor link meshes (up to 28.8 mm on link2). The twin
+  no longer relies on it alone (§8.3); ARM-INT's own checks that use it should know.
 * ARM-INT / CTS-SPN / PGM-REQ ([MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) Step 0): the park
   cradle P07–P09 sits inside the ICD-01 §1.7 CTS zone and overlaps the coater (base plates 45,785 mm³, lid arm M08 on
   the link3 column); ICD-01 has no cradle allocation. Options with the owner (PM, 2026-12-19).

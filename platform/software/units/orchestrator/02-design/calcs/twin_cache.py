@@ -33,7 +33,7 @@ def main() -> int:
     h = hashlib.sha256()
     for u in sorted(entries):
         h.update(u.encode())
-        h.update((ROOT / entries[u]).read_bytes())
+        h.update((ROOT / entries[u]).read_bytes().replace(b"\r\n", b"\n"))   # as geometry.step_sources_hash
     data: dict[str, np.ndarray] = {"hash": np.array(h.hexdigest()[:16]), "tol": np.array(TOL)}
     total = 0
     for u, step in sorted(entries.items()):

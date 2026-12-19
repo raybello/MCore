@@ -108,30 +108,37 @@ def main() -> None:
     for r in par.get("plane_vs_source", []):
         w(f"| `{r['rule']}` | {r['plane'] if r['plane'] is not None else '–'} | {r['source']} (`{r['ref']}`) | "
           f"{r['status']} |")
-    w("\n## 4. Finding: the twin's link point model does not enclose the vendor link meshes\n")
+    ex, exb = _j("p3_vendor_exact.json"), _j("p3_vendor_exact_before_mcore271.json")
+    w("\n## 4. Twin link model vs the vendor link meshes: found in MCORE-265, fixed in MCORE-271\n")
+    w("The ARM-INT point model does not enclose the B601-DM vendor collision meshes, and the twin measured the vendor "
+      "mesh only at the park cradle once the spheres were under the rule; its first check was a hull grown radially "
+      "from the centroid, which enclosed neither. **Fixed in [MCORE-271](https://plane.raybello.com/voltpak/browse/"
+      "MCORE-271/):** the link's check hull is the convex hull of the point-model icospheres and the vendor vertices "
+      "(minus the vendor decimation deviation, a lower bound of both models); wherever it is under the rule the twin "
+      "measures the point model and the vendor mesh and takes the smaller (the vendor mesh alone at the cradle), in "
+      "`mcore_orc.twin` and `mcore_twin_native` alike (SW-ORC design 8.3).\n")
+    if ex and exb:
+        w("| Exact vendor-mesh check of every link pair the native twin passes, 500 parity states | before | after |")
+        w("|---|---:|---:|")
+        w(f"| link pairs passed and checked | {exb['twin_ok_link_pairs_checked']} | "
+          f"{ex['twin_ok_link_pairs_checked']} |")
+        w(f"| **passed with the vendor mesh under the rule** | {exb['vendor_below_rule']} | "
+          f"**{ex['vendor_below_rule']}** |")
+        tb, ta = exb["tightest"], ex["tightest"]
+        w(f"| tightest margin [mm] | {tb['margin_mm']} ({tb['pair'][0]} → `{tb['pair'][1]}`) | "
+          f"{ta['margin_mm']} ({ta['pair'][0]} → `{ta['pair'][1]}`) |\n")
     if gap:
+        w("Point-model coverage of the vendor meshes (vertices; `p3_twin_vendor_gap.json`):\n")
         w("| Link | vendor vertices | outside every point sphere | worst [mm] | vendor decimation dev [mm] |")
         w("|---|---:|---:|---:|---:|")
         for ln, v in gap["point_model_coverage"].items():
             w(f"| {ln} | {v['vendor_vertices']} | {v['outside']} ({v['outside_pct']} %) | {v['worst_mm']} | "
               f"{v['vendor_decimation_dev_mm']} |")
-        w(f"\nOn the {gap['n_states']} parity states the native twin passes **{gap['pairs_twin_ok_vendor_below_rule']}"
-          f"** pairs ({gap['states_affected']} states) where the vendor mesh of the same link is below the rule, "
-          f"**{gap['of_which_vendor_at_or_below_0mm']}** of them at or below 0 mm; by class "
-          + ", ".join(f"{k} {v}" for k, v in gap["by_class"].items()) + ". The twin falls back to the vendor mesh "
-          "only against the park-cradle parts and only after the sphere distance is under the rule, so a sphere "
-          "distance just above the rule hides a vendor-mesh contact. Worst cases:\n")
-        w("| state | pair | twin [mm] | vendor lower bound [mm] | rule [mm] | class |")
-        w("|---:|---|---:|---:|---:|---|")
-        for c in gap["cases"][:8]:
-            w(f"| {c['state']} | {c['pair'][0]} → `{c['pair'][1]}` | {c['twin_mm']} | {c['vendor_lb_mm']} | "
-              f"{c['rule_mm']} | {c['class']} |")
-        w("\nThe Python twin confirms state 54 directly: link2 to the C13 tie rod, hull −1.18 mm, point model "
-          "10.88 mm, vendor mesh −3.67 mm (deviations subtracted), reported 10.88 mm ok. Not changed here (the "
-          "shield changes only with its own owner review, ADR-0025); reported for Intake with a proposed fix: use "
-          "the vendor mesh for every link-to-structure pair within rule + the point-model gap (6.3 mm + vendor "
-          "deviation), or regenerate the ARM-INT point model so it encloses the vendor meshes. The evaluator "
-          "already uses the vendor mesh at the cradle, so it is stricter than the twin there.\n")
+        w(f"\nOver the whole vendor surface the gap is larger (link2 up to 28.8 mm between its joint-end spheres, "
+          f"`mcore_orc/twin/data/link_model.npz`), which is why a 'vendor mesh only within rule + gap' filter was "
+          f"rejected. GPU screen after the fix: {gap['pairs_twin_ok_vendor_below_rule']} pairs where the evaluator's "
+          f"vendor lower bound is under the rule while the twin passes, {gap['of_which_vendor_at_or_below_0mm']} at or "
+          "below 0 mm; the exact check above clears all of them (lower-bound slack).\n")
     w("## 5. CMDP\n")
     w(f"Asymmetric actor-critic: actor {core.get('obs_dims', {}).get('actor')} / critic "
       f"{core.get('obs_dims', {}).get('critic')} observations, 6 actions (bounded delta-joint at the SW-ORC 60 deg/s "

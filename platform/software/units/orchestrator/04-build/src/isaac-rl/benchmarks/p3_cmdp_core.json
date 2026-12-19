@@ -10,15 +10,15 @@
  "throughput": [
   {
    "envs": 256,
-   "s_per_step": 0.1497,
-   "env_steps_per_s": 1710.1,
-   "torch_peak_mib": 194.0
+   "s_per_step": 0.1566,
+   "env_steps_per_s": 1635.2,
+   "torch_peak_mib": 207.8
   },
   {
    "envs": 1024,
-   "s_per_step": 0.2963,
-   "env_steps_per_s": 3456.3,
-   "torch_peak_mib": 740.6
+   "s_per_step": 0.3081,
+   "env_steps_per_s": 3323.3,
+   "torch_peak_mib": 788.4
   }
  ],
  "note": "states from the stored transits (fork + wafer), random actions; kinematic joint integration (no PhysX); includes the full twin-rule evaluation every step"

@@ -25,6 +25,7 @@ import numpy as np
 import yaml
 
 from .. import kinematics as K
+from . import linkmodel
 from .exclusions import fixed_legs, on_leg
 from .geometry import CellGeometry, load_cell
 
@@ -452,16 +453,16 @@ class Twin:
     # ------------------------------------------------------------------ moving bodies
     def _build_moving(self) -> None:
         pts = K.link_points()
+        lm = linkmodel.load()
         self.links: list[MovingBody] = []
         for i in range(1, 7):
-            P = pts[K.LINK_NAMES[i]]
-            grow = float(P[:, 3].max()) * 1000.0
-            v, f = _hull(P[:, :3] * 1000.0)
-            c = v.mean(0)
-            d = v - c
-            n = np.linalg.norm(d, axis=1, keepdims=True)
-            v = v + d / np.maximum(n, 1e-9) * grow  # grow outward by the voxel radius (conservative)
-            self.links.append(MovingBody(K.LINK_NAMES[i], "link", _bvh(v, f), v, 0.0, _spheres(P), f))
+            ln = K.LINK_NAMES[i]
+            P = pts[ln]
+            # check hull (MCORE-271): convex hull of the point model's icospheres and the vendor mesh vertices, so a
+            # hull distance minus the vendor deviation bounds both models from below (linkmodel.py). It replaced a
+            # hull grown radially from the centroid, which enclosed neither.
+            v, f = lm[f"{ln}::hull_v"].astype(float), lm[f"{ln}::hull_f"].astype(np.int64)
+            self.links.append(MovingBody(ln, "link", _bvh(v, f), v, 0.0, _spheres(P), f))
         self.tools: dict[str, MovingBody] = {}
         import trimesh
         _a, Rft = K.wedge_frame()
@@ -604,6 +605,24 @@ class Twin:
         part = sb.key.split(":", 1)[1] if ":" in sb.key else ""
         return bool(cr) and any(fnmatch.fnmatch(part, x) for x in cr["parts"])
 
+    def vendor_dev(self, body) -> float:
+        """Decimation deviation of a link's vendor mesh (selfcol), 0 for tools and the wafer: subtracted from the
+        link's check-hull, wall and deck distances (the true link surface lies within it, MCORE-271)."""
+        return float(self.selfcheck.links[body.name][1]) if body.kind == "link" else 0.0
+
+    def link_value(self, body, m, sb, tf, dh: float, is_cradle: bool, memo=None):
+        """The twin's distance for a link and a static body (MCORE-271), after the check-hull distance ``dh`` (raw)
+        failed its rule: the point model (spheres) and the vendor mesh are both measured; at the park cradle the
+        vendor mesh alone decides (SW-ORC-R37 exact floor), elsewhere the smaller of the two. Returns
+        (distance minus deviations, fcl result of the deciding model)."""
+        req = fcl.DistanceRequest()
+        rs = fcl.DistanceResult()
+        ds = float(fcl.distance(fcl.CollisionObject(body.fine, tf), sb.obj, req, rs)) - sb.deviation
+        dv, rv = self._vendor_distance(body.name, m, sb)
+        if is_cradle or dv <= ds:
+            return dv, rv
+        return ds, rs
+
     def _vendor_distance(self, link: str, m, sb) -> tuple[float, fcl.DistanceResult]:
         """Distance from the vendor B601-DM link mesh (selfcol, decimated, minus its deviation and the part's) to a
         structure body: conservative and close to exact, used for the cradle floors."""
@@ -688,11 +707,12 @@ class Twin:
             av = body.aabb_verts if body.aabb_verts is not None else body.local_verts
             w = av @ m[:3, :3].T + m[:3, 3]
             blo, bhi = w.min(0), w.max(0)
+            vdev = self.vendor_dev(body)
             if min(blo[0] - wl["x"][0], wl["x"][1] - bhi[0], blo[1] - wl["y"][0], wl["y"][1] - bhi[1],
-                   wl["roof_z"] - bhi[2]) < r["arm_walls"] + self.PLAN_MARGIN:
+                   wl["roof_z"] - bhi[2]) - vdev < r["arm_walls"] + self.PLAN_MARGIN:
                 return False
             if body.kind == "link" and body.name != "link1" and \
-                    float(blo[2] - wl["deck_z"]) < r["arm_deck"] + self.PLAN_MARGIN:
+                    float(blo[2] - wl["deck_z"]) - vdev < r["arm_deck"] + self.PLAN_MARGIN:
                 return False
             obj = None
             hull_obj = None
@@ -720,10 +740,19 @@ class Twin:
                         continue
                     rule = ar
                 rule += self.PLAN_MARGIN
-                if gap_d > rule + 1.0:
+                if gap_d > rule + 1.0 + vdev:
                     continue
                 if tf is None:
                     tf = _rot(m[:3, :3], m[:3, 3])
+                if body.kind == "link":   # check hull, then the point model and the vendor mesh (MCORE-271)
+                    if obj is None:
+                        obj = fcl.CollisionObject(body.geom, tf)
+                    dh = float(fcl.distance(obj, sb.obj, req, fcl.DistanceResult()))
+                    if dh - sb.deviation - vdev >= rule:
+                        continue
+                    if self.link_value(body, m, sb, tf, dh, is_cradle_arr[i])[0] < rule:
+                        return False
+                    continue
                 if body.hull_geom is not None:
                     if hull_obj is None:
                         hull_obj = fcl.CollisionObject(body.hull_geom, tf)
@@ -825,6 +854,12 @@ class Twin:
                 key = (body.name, sb.key)
                 if gap_d > rule + 25.0:
                     pr = PairResult(body.name, sb.key, "", round(gap_d, 2), rule, "ok", True)
+                elif body.kind == "link":
+                    bval = best.get(key) if best is not None and not is_cradle_arr[i] and not has_scoped else None
+                    pr = self._link_pair(body, m, sb, i, rule, gap_d, bval, q_key if use_memo else None,
+                                         art_vals.get(sb.articulation, 0.0) if sb.articulation else None, dist_memo)
+                    if pr is None:
+                        continue
                 else:
                     excusable = own and contact_ok and body.kind != "link" and (
                         body.name in ("wafer", "fork-tines", "fork-neck") or
@@ -917,14 +952,15 @@ class Twin:
                     pr = PairResult(body.name, sb.key, part, round(float(d_cons), 2), rule, status)
                 if key not in mins or pr.distance_mm < mins[key].distance_mm:
                     mins[key] = pr
-            # walls and deck (planes)
+            # walls and deck (planes); a link's box is its check hull's, the vendor deviation subtracted (MCORE-271)
+            vdev = self.vendor_dev(body)
             dw = min(blo[0] - wl["x"][0], wl["x"][1] - bhi[0], blo[1] - wl["y"][0], wl["y"][1] - bhi[1],
-                     wl["roof_z"] - bhi[2])
+                     wl["roof_z"] - bhi[2]) - vdev
             pr = PairResult(body.name, "walls", "FRM-ENC inner faces", round(float(dw), 2), r["arm_walls"],
                             "ok" if dw >= r["arm_walls"] else ("red" if dw <= 0 else "amber"))
             mins[(body.name, "walls")] = pr
             if body.kind == "link" and body.name != "link1":
-                dd = float(blo[2] - wl["deck_z"])
+                dd = float(blo[2] - wl["deck_z"]) - vdev
                 mins[(body.name, "deck")] = PairResult(body.name, "deck", "deck top", round(dd, 2), r["arm_deck"],
                                                        "ok" if dd >= r["arm_deck"] else ("red" if dd <= 0 else "amber"))
         if self.cradle_zone(q_deg) == "fit" and float(np.max(np.abs(np.asarray(q_deg, float) -
@@ -943,6 +979,51 @@ class Twin:
         elif res.violations:
             res.status, res.ok = "amber", False
         return res
+
+    def _link_pair(self, body, m, sb, i: int, rule: float, gap_d: float, bval: float | None, q_key, art_v,
+                   dist_memo: dict) -> PairResult | None:
+        """One link against one static body (MCORE-271). The check hull (point-model icospheres and vendor-mesh
+        vertices) minus the vendor deviation bounds both link models from below: where it clears the rule its value
+        is the result. Otherwise the point model and the vendor mesh are both measured (``link_value``). ``bval``:
+        the path minimum of this pair so far (a sample that cannot go below it is skipped, as the native checker
+        does); None = no pruning. Returns None for a skipped sample."""
+        vdev = self.vendor_dev(body)
+        u = bval + 0.005 if bval is not None else math.inf
+        if u < math.inf and gap_d - sb.deviation - vdev >= max(u, rule):
+            return None
+        tf = _rot(m[:3, :3], m[:3, 3])
+        gkey = (q_key, body.name, i, art_v, 0) if q_key is not None else None
+        hit = dist_memo.get(gkey) if gkey is not None else None
+        if hit is None:
+            res = fcl.DistanceResult()
+            hit = (float(fcl.distance(fcl.CollisionObject(body.geom, tf), sb.obj,
+                                      fcl.DistanceRequest(enable_nearest_points=False), res)), res.b2)
+            if gkey is not None:
+                dist_memo[gkey] = hit
+        dh, b2 = hit
+        dc = dh - sb.deviation - vdev
+        if dc < rule:
+            vkey = (q_key, body.name, i, art_v, 3) if q_key is not None else None
+            vhit = dist_memo.get(vkey) if vkey is not None else None
+            if vhit is None:
+                d_, r_ = self.link_value(body, m, sb, tf, dh, self._is_cradle_arr[i])
+                vhit = (d_, r_.b2)
+                if vkey is not None:
+                    dist_memo[vkey] = vhit
+            dc, b2 = vhit
+        if dc >= u:
+            return None
+        part = sb.part_of_face[b2] if 0 <= b2 < len(sb.part_of_face) else ""
+        if dc <= 0:
+            cres = fcl.CollisionResult()
+            fcl.collide(fcl.CollisionObject(body.fine, tf), sb.obj,
+                        fcl.CollisionRequest(num_max_contacts=1, enable_contact=True), cres)
+            if cres.contacts:
+                f = cres.contacts[0].b2
+                part = sb.part_of_face[f] if 0 <= f < len(sb.part_of_face) else part
+            dc = min(dc, 0.0)
+        status = "red" if dc <= 0 and rule > -1e8 else ("amber" if dc < rule else "ok")
+        return PairResult(body.name, sb.key, part, round(float(dc), 2), rule, status)
 
     def check_path(self, path_deg: list[list[float]], tool: str | None = None, wafer: bool = False,
                    own_station: str | None = None, contact_ok: bool = False, step_mm: float = 4.0,

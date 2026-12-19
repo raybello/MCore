@@ -1,0 +1,19 @@
+{
+ "plane_item": "MCORE-271",
+ "states": 500,
+ "twin_ok_link_pairs_checked": 4271,
+ "vendor_below_rule": 0,
+ "cases": [],
+ "tightest": {
+  "margin_mm": 0.019,
+  "state": 136,
+  "pair": [
+   "link4",
+   "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+  ],
+  "vendor_mm": 5.019,
+  "rule_mm": 5.0,
+  "twin_mm": 5.02
+ },
+ "seconds": 5.8
+}
