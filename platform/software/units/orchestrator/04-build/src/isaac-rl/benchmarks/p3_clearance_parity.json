@@ -1,0 +1,1281 @@
+{
+ "plane_item": "MCORE-265",
+ "timestamp_utc": "2026-12-19T09:44:48Z",
+ "mcore_git_sha": "b447a9ad47de739c5de42efac870c0b3f4207278",
+ "pack": {
+  "version": 1,
+  "twin_yaml_sha16": "5448765c9de45be9",
+  "geometry_hash16": "87b42ae1a08aacc7",
+  "mcore_git_sha": "unknown",
+  "created_utc": "2026-12-19T07:59:07Z",
+  "n_static": 114,
+  "build_s": 10.0
+ },
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "n_states": 500,
+ "state_kinds": {
+  "boundary:ARM_OTHER_STATION": 30,
+  "boundary:ARM_OWN_STATION": 25,
+  "boundary:CRADLE_FIT": 15,
+  "boundary:CRADLE_ZONE": 15,
+  "boundary:DECK": 2,
+  "boundary:JOINT_MARGIN": 15,
+  "boundary:PAIR_RULE": 20,
+  "boundary:SELF": 8,
+  "boundary:SELF_NEAR": 2,
+  "boundary:SHUTTER_BAND": 15,
+  "boundary:SIGMA_MIN": 15,
+  "boundary:STRUCT_ARM": 25,
+  "boundary:STRUCT_DECK": 10,
+  "boundary:STRUCT_ELC": 10,
+  "boundary:STRUCT_ENC": 20,
+  "boundary:TOOL_OTHER_STATION": 25,
+  "boundary:TOOL_OWN_STATION": 25,
+  "boundary:TOOL_RAISED_LID": 20,
+  "boundary:WALLS": 20,
+  "random": 183
+ },
+ "native": {
+  "states_per_s": 46.1,
+  "threads": 1,
+  "platform": "WSL2 Ubuntu (Ryzen 5 2600X), mcore_twin_native check_path, one pose per call"
+ },
+ "sampling": {
+  "face_radius_mm": 0.5,
+  "edge_spacing_mm": 0.5,
+  "wafer_t_mm": 0.55,
+  "refine_margin_mm": 5.0
+ },
+ "false_negatives": 0,
+ "pass": true,
+ "per_class": {
+  "ARM_OTHER_STATION": {
+   "TP": 341,
+   "FP": 2,
+   "FN": 0,
+   "TN": 61685
+  },
+  "ARM_OWN_STATION": {
+   "TP": 63,
+   "FP": 1,
+   "FN": 0,
+   "TN": 9824
+  },
+  "TOOL_OTHER_STATION": {
+   "TP": 182,
+   "FP": 5,
+   "FN": 0,
+   "TN": 24441
+  },
+  "TOOL_OWN_STATION": {
+   "TP": 186,
+   "FP": 6,
+   "FN": 0,
+   "TN": 3347
+  },
+  "TOOL_RAISED_LID": {
+   "TP": 40,
+   "FP": 4,
+   "FN": 0,
+   "TN": 315
+  },
+  "PAIR_RULE": {
+   "TP": 26,
+   "FP": 5,
+   "FN": 0,
+   "TN": 1080
+  },
+  "STRUCT_ARM": {
+   "TP": 469,
+   "FP": 13,
+   "FN": 0,
+   "TN": 2217
+  },
+  "STRUCT_ENC": {
+   "TP": 1084,
+   "FP": 11,
+   "FN": 0,
+   "TN": 1265
+  },
+  "STRUCT_DECK": {
+   "TP": 51,
+   "FP": 0,
+   "FN": 0,
+   "TN": 54
+  },
+  "STRUCT_ELC": {
+   "TP": 42,
+   "FP": 0,
+   "FN": 0,
+   "TN": 87
+  },
+  "CRADLE_FIT": {
+   "TP": 1,
+   "FP": 2,
+   "FN": 0,
+   "TN": 333
+  },
+  "CRADLE_ZONE": {
+   "TP": 166,
+   "FP": 11,
+   "FN": 0,
+   "TN": 835
+  },
+  "WALLS": {
+   "TP": 641,
+   "FP": 0,
+   "FN": 0,
+   "TN": 3606
+  },
+  "DECK": {
+   "TP": 14,
+   "FP": 0,
+   "FN": 0,
+   "TN": 2486
+  },
+  "SELF": {
+   "TP": 101,
+   "FP": 1,
+   "FN": 0,
+   "TN": 13127
+  },
+  "SELF_NEAR": {
+   "TP": 3,
+   "FP": 1,
+   "FN": 0,
+   "TN": 2496
+  },
+  "JOINT_MARGIN": {
+   "TP": 110,
+   "FP": 0,
+   "FN": 0,
+   "TN": 390
+  },
+  "SHUTTER_BAND": {
+   "TP": 48,
+   "FP": 0,
+   "FN": 0,
+   "TN": 452
+  },
+  "SIGMA_MIN": {
+   "TP": 42,
+   "FP": 0,
+   "FN": 0,
+   "TN": 458
+  }
+ },
+ "state_level": {
+  "TP": 378,
+  "FP": 4,
+  "FN": 0,
+  "TN": 118
+ },
+ "rule_mismatches": [],
+ "n_rule_mismatches": 0,
+ "missing_pairs": [],
+ "n_missing_pairs": 0,
+ "gpu_only_violations": 0,
+ "worst_distance_mm": {
+  "STRUCT_ARM": {
+   "all": {
+    "n": 264,
+    "max_abs": 19.933865838193455,
+    "at": [
+     "link2",
+     "ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)"
+    ],
+    "state": 220,
+    "max_gpu_above_twin": 4.324694194648323,
+    "mean": -0.2782881472821594,
+    "p05": -0.5022888443768975,
+    "p95": 2.3099099698338206
+   },
+   "twin_below_rule": {
+    "n": 152,
+    "max_abs": 0.5000557511760437,
+    "at": [
+     "tool-none",
+     "ARM-INT|part:ARM-INT-C12 park cradle column link6 (COTS, saw-cut)"
+    ],
+    "state": 311,
+    "max_gpu_above_twin": -0.007066196066677577,
+    "mean": -0.29312106510685937,
+    "p05": -0.49576373833960824,
+    "p95": -0.23967637344831552
+   },
+   "twin_at_or_above_rule": {
+    "n": 112,
+    "max_abs": 19.933865838193455,
+    "at": [
+     "link2",
+     "ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)"
+    ],
+    "state": 220,
+    "max_gpu_above_twin": 4.324694194648323,
+    "mean": -0.2581577588057808,
+    "p05": -6.368870893382588,
+    "p95": 3.9189787878743703
+   }
+  },
+  "TOOL_OTHER_STATION": {
+   "all": {
+    "n": 139,
+    "max_abs": 0.5023960830542151,
+    "at": [
+     "fork-neck",
+     "PRS-T3D"
+    ],
+    "state": 222,
+    "max_gpu_above_twin": -0.3821899222032741,
+    "mean": -0.4777600364701537,
+    "p05": -0.5009046629564485,
+    "p95": -0.4341139398748563
+   },
+   "twin_below_rule": {
+    "n": 91,
+    "max_abs": 0.5023960830542151,
+    "at": [
+     "fork-neck",
+     "PRS-T3D"
+    ],
+    "state": 222,
+    "max_gpu_above_twin": -0.3821899222032741,
+    "mean": -0.47708187430750965,
+    "p05": -0.5011353548346706,
+    "p95": -0.43110671767456843
+   },
+   "twin_at_or_above_rule": {
+    "n": 48,
+    "max_abs": 0.5011359899501997,
+    "at": [
+     "tool-fork",
+     "ARM-RCK"
+    ],
+    "state": 159,
+    "max_gpu_above_twin": -0.41862866573144686,
+    "mean": -0.47904571890349973,
+    "p05": -0.4997831678384143,
+    "p95": -0.43951452824820336
+   }
+  },
+  "SELF": {
+   "all": {
+    "n": 25,
+    "max_abs": 0.5025274610519403,
+    "at": [
+     "base_link",
+     "SELF:fork-neck"
+    ],
+    "state": 310,
+    "max_gpu_above_twin": -0.23444099068641666,
+    "mean": -0.33431495885849005,
+    "p05": -0.5022951517105104,
+    "p95": -0.2419402804374695
+   },
+   "twin_below_rule": {
+    "n": 14,
+    "max_abs": 0.501866250038147,
+    "at": [
+     "base_link",
+     "SELF:tool-fork"
+    ],
+    "state": 408,
+    "max_gpu_above_twin": -0.23444099068641666,
+    "mean": -0.33254844112055654,
+    "p05": -0.4987720217704776,
+    "p95": -0.23906000781059264
+   },
+   "twin_at_or_above_rule": {
+    "n": 11,
+    "max_abs": 0.5025274610519403,
+    "at": [
+     "base_link",
+     "SELF:fork-neck"
+    ],
+    "state": 310,
+    "max_gpu_above_twin": -0.243512718677521,
+    "mean": -0.3365632541613145,
+    "p05": -0.5024649190902708,
+    "p95": -0.24445606648921991
+   }
+  },
+  "DECK": {
+   "all": {
+    "n": 2490,
+    "max_abs": 0.004995157516248128,
+    "at": [
+     "link3",
+     "deck"
+    ],
+    "state": 13,
+    "max_gpu_above_twin": 0.004995157516248128,
+    "mean": 7.94621892958942e-05,
+    "p05": -0.004418560039471231,
+    "p95": 0.004540837041605528
+   },
+   "twin_below_rule": {
+    "n": 4,
+    "max_abs": 0.004514613370942833,
+    "at": [
+     "link5",
+     "deck"
+    ],
+    "state": 343,
+    "max_gpu_above_twin": 0.004514613370942833,
+    "mean": 0.001269813267380293,
+    "p05": -0.0023856662014111853,
+    "p95": 0.004311563585525978
+   },
+   "twin_at_or_above_rule": {
+    "n": 2486,
+    "max_abs": 0.004995157516248128,
+    "at": [
+     "link3",
+     "deck"
+    ],
+    "state": 13,
+    "max_gpu_above_twin": 0.004995157516248128,
+    "mean": 7.754690196188873e-05,
+    "p05": -0.004419581528395611,
+    "p95": 0.004540929029559493
+   }
+  },
+  "WALLS": {
+   "all": {
+    "n": 3739,
+    "max_abs": 0.053754895527127644,
+    "at": [
+     "wafer",
+     "walls"
+    ],
+    "state": 164,
+    "max_gpu_above_twin": 0.053754895527127644,
+    "mean": 8.318003340656719e-05,
+    "p05": -0.004497579733521206,
+    "p95": 0.004552941215399642
+   },
+   "twin_below_rule": {
+    "n": 133,
+    "max_abs": 0.053754895527127644,
+    "at": [
+     "wafer",
+     "walls"
+    ],
+    "state": 164,
+    "max_gpu_above_twin": 0.053754895527127644,
+    "mean": 0.0012877360535373166,
+    "p05": -0.004603922228703006,
+    "p95": 0.004798733740588544
+   },
+   "twin_at_or_above_rule": {
+    "n": 3606,
+    "max_abs": 0.050575325129557314,
+    "at": [
+     "wafer",
+     "walls"
+    ],
+    "state": 347,
+    "max_gpu_above_twin": 0.050575325129557314,
+    "mean": 3.8752426452216216e-05,
+    "p05": -0.004494428613472934,
+    "p95": 0.004540798888253761
+   }
+  },
+  "JOINT_MARGIN": {
+   "all": {
+    "n": 500,
+    "max_abs": 2.3092638912203256e-14,
+    "at": [
+     "joints",
+     "limits"
+    ],
+    "state": 319,
+    "max_gpu_above_twin": 4.440892098500626e-15,
+    "mean": -5.656586310465173e-15,
+    "p05": -1.7763568394002505e-14,
+    "p95": 0.0
+   },
+   "twin_below_rule": {
+    "n": 110,
+    "max_abs": 2.1316282072803006e-14,
+    "at": [
+     "joints",
+     "limits"
+    ],
+    "state": 49,
+    "max_gpu_above_twin": 4.440892098500626e-15,
+    "mean": -6.091087230557109e-15,
+    "p05": -1.687538997430238e-14,
+    "p95": 8.881784197001252e-16
+   },
+   "twin_at_or_above_rule": {
+    "n": 390,
+    "max_abs": 2.3092638912203256e-14,
+    "at": [
+     "joints",
+     "limits"
+    ],
+    "state": 319,
+    "max_gpu_above_twin": 3.552713678800501e-15,
+    "mean": -5.53403476890078e-15,
+    "p05": -1.7763568394002505e-14,
+    "p95": 0.0
+   }
+  },
+  "SIGMA_MIN": {
+   "all": {
+    "n": 500,
+    "max_abs": 4.996003610813204e-16,
+    "at": [
+     "sigma",
+     "min"
+    ],
+    "state": 437,
+    "max_gpu_above_twin": 4.996003610813204e-16,
+    "mean": -3.2959746043559333e-18,
+    "p05": -2.498001805406602e-16,
+    "p95": 2.220446049250313e-16
+   },
+   "twin_below_rule": {
+    "n": 42,
+    "max_abs": 1.6653345369377348e-16,
+    "at": [
+     "sigma",
+     "min"
+    ],
+    "state": 455,
+    "max_gpu_above_twin": 1.249000902703301e-16,
+    "mean": -9.830099697201907e-18,
+    "p05": -1.1032841307212492e-16,
+    "p95": 8.326672684688674e-17
+   },
+   "twin_at_or_above_rule": {
+    "n": 458,
+    "max_abs": 4.996003610813204e-16,
+    "at": [
+     "sigma",
+     "min"
+    ],
+    "state": 437,
+    "max_gpu_above_twin": 4.996003610813204e-16,
+    "mean": -2.6967753600338138e-18,
+    "p05": -2.498001805406602e-16,
+    "p95": 2.220446049250313e-16
+   }
+  },
+  "TOOL_RAISED_LID": {
+   "all": {
+    "n": 82,
+    "max_abs": 0.503899332029512,
+    "at": [
+     "fork-neck",
+     "CTS-SPN|CTS-SPN.lid"
+    ],
+    "state": 83,
+    "max_gpu_above_twin": -0.40324469183175893,
+    "mean": -0.4707862890072025,
+    "p05": -0.494984241230181,
+    "p95": -0.441557581773423
+   },
+   "twin_below_rule": {
+    "n": 37,
+    "max_abs": 0.49501885507791354,
+    "at": [
+     "fork-neck",
+     "CTS-SPN|CTS-SPN.lid"
+    ],
+    "state": 389,
+    "max_gpu_above_twin": -0.4287195834943569,
+    "mean": -0.4708317629756229,
+    "p05": -0.49404243573089046,
+    "p95": -0.4436063403913286
+   },
+   "twin_at_or_above_rule": {
+    "n": 45,
+    "max_abs": 0.503899332029512,
+    "at": [
+     "fork-neck",
+     "CTS-SPN|CTS-SPN.lid"
+    ],
+    "state": 83,
+    "max_gpu_above_twin": -0.40324469183175893,
+    "mean": -0.47074889929983466,
+    "p05": -0.5014538822004102,
+    "p95": -0.44174437223973156
+   }
+  },
+  "STRUCT_ENC": {
+   "all": {
+    "n": 733,
+    "max_abs": 5.456174545288086,
+    "at": [
+     "wafer",
+     "FRM-ENC|part:panel_roof_twin"
+    ],
+    "state": 155,
+    "max_gpu_above_twin": 4.400490722656251,
+    "mean": -0.24214754454851534,
+    "p05": -0.5008584594726562,
+    "p95": -0.007737197875976454
+   },
+   "twin_below_rule": {
+    "n": 590,
+    "max_abs": 5.456174545288086,
+    "at": [
+     "wafer",
+     "FRM-ENC|part:panel_roof_twin"
+    ],
+    "state": 155,
+    "max_gpu_above_twin": 0.004502029418944176,
+    "mean": -0.3037775766376714,
+    "p05": -0.5002016660728719,
+    "p95": -0.014484081462886447
+   },
+   "twin_at_or_above_rule": {
+    "n": 143,
+    "max_abs": 5.076846008300784,
+    "at": [
+     "link3",
+     "FRM-ENC|part:cage_post_F_mid"
+    ],
+    "state": 320,
+    "max_gpu_above_twin": 4.400490722656251,
+    "mean": 0.012130210224925572,
+    "p05": -0.501386394400571,
+    "p95": 2.9205499158950845
+   }
+  },
+  "ARM_OTHER_STATION": {
+   "all": {
+    "n": 174,
+    "max_abs": 4.460209350585938,
+    "at": [
+     "link3",
+     "PRS-MFR"
+    ],
+    "state": 167,
+    "max_gpu_above_twin": 3.3150957757968733,
+    "mean": -0.1480506583303588,
+    "p05": -0.43224168799054463,
+    "p95": -0.00496309864931899
+   },
+   "twin_below_rule": {
+    "n": 129,
+    "max_abs": 0.4624012374877928,
+    "at": [
+     "link4",
+     "PRS-OPT"
+    ],
+    "state": 157,
+    "max_gpu_above_twin": 0.0031475067138657664,
+    "mean": -0.14978143426146015,
+    "p05": -0.3364821243286146,
+    "p95": -0.014399716648059212
+   },
+   "twin_at_or_above_rule": {
+    "n": 45,
+    "max_abs": 4.460209350585938,
+    "at": [
+     "link3",
+     "PRS-MFR"
+    ],
+    "state": 167,
+    "max_gpu_above_twin": 3.3150957757968733,
+    "mean": -0.14308910066120173,
+    "p05": -2.205868683191604,
+    "p95": 2.351053634643554
+   }
+  },
+  "CRADLE_ZONE": {
+   "all": {
+    "n": 135,
+    "max_abs": 5.89516638307783,
+    "at": [
+     "link3",
+     "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+    ],
+    "state": 370,
+    "max_gpu_above_twin": 4.161896703806155,
+    "mean": -0.20074684678331348,
+    "p05": -0.8014365483789688,
+    "p95": 1.9207122754143033
+   },
+   "twin_below_rule": {
+    "n": 59,
+    "max_abs": 0.5027247573398981,
+    "at": [
+     "tool-none",
+     "ARM-INT|part:ARM-INT-P09 park cradle head link6"
+    ],
+    "state": 372,
+    "max_gpu_above_twin": -0.2345572331449688,
+    "mean": -0.29234308343959964,
+    "p05": -0.49527379354969986,
+    "p95": -0.2408163404869259
+   },
+   "twin_at_or_above_rule": {
+    "n": 76,
+    "max_abs": 5.89516638307783,
+    "at": [
+     "link3",
+     "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+    ],
+    "state": 370,
+    "max_gpu_above_twin": 4.161896703806155,
+    "mean": -0.12963924201067029,
+    "p05": -5.401951304586341,
+    "p95": 2.6601780149438685
+   }
+  },
+  "TOOL_OWN_STATION": {
+   "all": {
+    "n": 160,
+    "max_abs": 0.5041261105537415,
+    "at": [
+     "fork-neck",
+     "CUR-HOT"
+    ],
+    "state": 475,
+    "max_gpu_above_twin": -0.38085353660583476,
+    "mean": -0.46893569457502304,
+    "p05": -0.5010435282576149,
+    "p95": -0.42233967585328924
+   },
+   "twin_below_rule": {
+    "n": 58,
+    "max_abs": 0.5041261105537415,
+    "at": [
+     "fork-neck",
+     "CUR-HOT"
+    ],
+    "state": 475,
+    "max_gpu_above_twin": -0.38085353660583476,
+    "mean": -0.47136239817014386,
+    "p05": -0.5008550218633695,
+    "p95": -0.4179880356669426
+   },
+   "twin_at_or_above_rule": {
+    "n": 102,
+    "max_abs": 0.503625569182816,
+    "at": [
+     "fork-neck",
+     "WET-EXH"
+    ],
+    "state": 59,
+    "max_gpu_above_twin": -0.3813266250166101,
+    "mean": -0.4675558042954444,
+    "p05": -0.5009629637222074,
+    "p95": -0.42453657173306697
+   }
+  },
+  "SELF_NEAR": {
+   "all": {
+    "n": 124,
+    "max_abs": 0.2549413287639618,
+    "at": [
+     "link4",
+     "SELF:link6"
+    ],
+    "state": 15,
+    "max_gpu_above_twin": -0.2368364894390106,
+    "mean": -0.24937506377696994,
+    "p05": -0.2544022278785705,
+    "p95": -0.24387014937400814
+   },
+   "twin_at_or_above_rule": {
+    "n": 124,
+    "max_abs": 0.2549413287639618,
+    "at": [
+     "link4",
+     "SELF:link6"
+    ],
+    "state": 15,
+    "max_gpu_above_twin": -0.2368364894390106,
+    "mean": -0.24937506377696994,
+    "p05": -0.2544022278785705,
+    "p95": -0.24387014937400814
+   }
+  },
+  "STRUCT_ELC": {
+   "all": {
+    "n": 31,
+    "max_abs": 3.3688550533203525,
+    "at": [
+     "link4",
+     "ELC-PWR|part:det_SF13_B18_heat"
+    ],
+    "state": 191,
+    "max_gpu_above_twin": 3.3688550533203525,
+    "mean": -0.09071683236624457,
+    "p05": -0.49388877391815217,
+    "p95": 0.4136159133911139
+   },
+   "twin_below_rule": {
+    "n": 23,
+    "max_abs": 0.4945845066161709,
+    "at": [
+     "fork-neck",
+     "ELC-PWR|part:det_SF13_B18_heat"
+    ],
+    "state": 352,
+    "max_gpu_above_twin": 0.0036018371582038355,
+    "mean": -0.2624971205531126,
+    "p05": -0.494086134910584,
+    "p95": -0.004127075539545919
+   },
+   "twin_at_or_above_rule": {
+    "n": 8,
+    "max_abs": 3.3688550533203525,
+    "at": [
+     "link4",
+     "ELC-PWR|part:det_SF13_B18_heat"
+    ],
+    "state": 191,
+    "max_gpu_above_twin": 3.3688550533203525,
+    "mean": 0.403151496171001,
+    "p05": -0.3954308734984943,
+    "p95": 2.478026281026636
+   }
+  },
+  "PAIR_RULE": {
+   "all": {
+    "n": 50,
+    "max_abs": 0.49851711750030514,
+    "at": [
+     "fork-neck",
+     "PRS-DCK"
+    ],
+    "state": 272,
+    "max_gpu_above_twin": -0.4226362466812134,
+    "mean": -0.46453170068264,
+    "p05": -0.48909469604492134,
+    "p95": -0.43219443202018754
+   },
+   "twin_below_rule": {
+    "n": 21,
+    "max_abs": 0.49717242240905746,
+    "at": [
+     "fork-neck",
+     "PRS-DCK"
+    ],
+    "state": 280,
+    "max_gpu_above_twin": -0.4226362466812134,
+    "mean": -0.463633565391813,
+    "p05": -0.4875986051559449,
+    "p95": -0.42850050449371335
+   },
+   "twin_at_or_above_rule": {
+    "n": 29,
+    "max_abs": 0.49851711750030514,
+    "at": [
+     "fork-neck",
+     "PRS-DCK"
+    ],
+    "state": 272,
+    "max_gpu_above_twin": -0.4278212547302247,
+    "mean": -0.46518207451392857,
+    "p05": -0.48910570144653265,
+    "p95": -0.439424041748047
+   }
+  },
+  "ARM_OWN_STATION": {
+   "all": {
+    "n": 49,
+    "max_abs": 2.558005599975587,
+    "at": [
+     "link3",
+     "PRS-MFR"
+    ],
+    "state": 180,
+    "max_gpu_above_twin": 1.3541146087646485,
+    "mean": -0.1500063637301337,
+    "p05": -0.43156980133056655,
+    "p95": 0.279026775360104
+   },
+   "twin_below_rule": {
+    "n": 32,
+    "max_abs": 0.42826007843017555,
+    "at": [
+     "link5",
+     "PRS-MFR"
+    ],
+    "state": 186,
+    "max_gpu_above_twin": 0.0028614711761476563,
+    "mean": -0.17291040569137445,
+    "p05": -0.4119394625009924,
+    "p95": -0.009987171173096289
+   },
+   "twin_at_or_above_rule": {
+    "n": 17,
+    "max_abs": 2.558005599975587,
+    "at": [
+     "link3",
+     "PRS-MFR"
+    ],
+    "state": 180,
+    "max_gpu_above_twin": 1.3541146087646485,
+    "mean": -0.10689287297956294,
+    "p05": -0.9410544891357431,
+    "p95": 1.084868515014648
+   }
+  },
+  "STRUCT_DECK": {
+   "all": {
+    "n": 28,
+    "max_abs": 0.5045540618896478,
+    "at": [
+     "wafer",
+     "FRM-BAS|part:deck_plate_1"
+    ],
+    "state": 343,
+    "max_gpu_above_twin": -0.022933197021484553,
+    "mean": -0.41064286231994623,
+    "p05": -0.5023277320861814,
+    "p95": -0.03273773956298821
+   },
+   "twin_below_rule": {
+    "n": 17,
+    "max_abs": 0.5024881362915039,
+    "at": [
+     "tool-fork",
+     "FRM-BAS|part:deck_plate_2"
+    ],
+    "state": 75,
+    "max_gpu_above_twin": -0.022933197021484553,
+    "mean": -0.4083189392089843,
+    "p05": -0.5021214981079097,
+    "p95": -0.036056732177734765
+   },
+   "twin_at_or_above_rule": {
+    "n": 11,
+    "max_abs": 0.5045540618896478,
+    "at": [
+     "wafer",
+     "FRM-BAS|part:deck_plate_1"
+    ],
+    "state": 343,
+    "max_gpu_above_twin": -0.029183959960937145,
+    "mean": -0.4142343798550692,
+    "p05": -0.5002346038818359,
+    "p95": -0.08341310501098587
+   }
+  },
+  "CRADLE_FIT": {
+   "all": {
+    "n": 9,
+    "max_abs": 3.760107302377492,
+    "at": [
+     "link4",
+     "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+    ],
+    "state": 364,
+    "max_gpu_above_twin": 3.760107302377492,
+    "mean": 0.8497230585183071,
+    "p05": -0.2509962981245219,
+    "p95": 3.0138621127107434
+   },
+   "twin_below_rule": {
+    "n": 1,
+    "max_abs": 0.24459927587720753,
+    "at": [
+     "link4",
+     "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+    ],
+    "state": 369,
+    "max_gpu_above_twin": -0.24459927587720753,
+    "mean": -0.24459927587720753,
+    "p05": -0.24459927587720753,
+    "p95": -0.24459927587720753
+   },
+   "twin_at_or_above_rule": {
+    "n": 8,
+    "max_abs": 3.760107302377492,
+    "at": [
+     "link4",
+     "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+    ],
+    "state": 364,
+    "max_gpu_above_twin": 3.760107302377492,
+    "mean": 0.9865133503177463,
+    "p05": -0.2512352753183543,
+    "p95": 3.1071427614190865
+   }
+  }
+ },
+ "fn_cases": [],
+ "n_fp": 62,
+ "throughput": [
+  {
+   "envs": 256,
+   "s_per_eval": 0.36187,
+   "states_per_s": 707.4,
+   "queries_per_eval": 7723,
+   "torch_peak_mib": 346.7
+  },
+  {
+   "envs": 1024,
+   "s_per_eval": 1.09313,
+   "states_per_s": 936.8,
+   "queries_per_eval": 30857,
+   "torch_peak_mib": 764.5
+  }
+ ],
+ "nvidia_smi_used_mib_after": 2851.0,
+ "init_s": 2.2,
+ "rules_source_table": [
+  {
+   "rule": "rules.arm_other_station",
+   "value": 20.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:5"
+  },
+  {
+   "rule": "rules.arm_own_station",
+   "value": 10.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:6"
+  },
+  {
+   "rule": "rules.arm_walls",
+   "value": 30.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:7"
+  },
+  {
+   "rule": "rules.arm_deck",
+   "value": 10.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:8"
+  },
+  {
+   "rule": "rules.tool_other_station",
+   "value": 20.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:9"
+  },
+  {
+   "rule": "rules.tool_own_station",
+   "value": 3.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:10"
+  },
+  {
+   "rule": "rules.tool_raised_lid",
+   "value": 10.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:11"
+  },
+  {
+   "rule": "rules.joint_margin_deg",
+   "value": 10.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:12"
+  },
+  {
+   "rule": "structure.rules.ARM",
+   "value": 10.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:56"
+  },
+  {
+   "rule": "structure.rules.ENC",
+   "value": 30.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:57"
+  },
+  {
+   "rule": "structure.rules.DECK",
+   "value": 10.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:58"
+  },
+  {
+   "rule": "structure.rules.ELC",
+   "value": 20.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:59"
+  },
+  {
+   "rule": "structure.cradle.fit_floor",
+   "value": 1.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:68"
+  },
+  {
+   "rule": "structure.cradle.zone_floor",
+   "value": 5.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:69"
+  },
+  {
+   "rule": "structure.cradle.zone_mm",
+   "value": 60.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:70"
+  },
+  {
+   "rule": "structure.cradle.parts",
+   "value": [
+    "ARM-INT-P0[789] park cradle*",
+    "ARM-INT-C1[2-5] park cradle*"
+   ],
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:64"
+  },
+  {
+   "rule": "structure.cradle.seating",
+   "value": {
+    "ARM-INT-P08 park cradle head link3": [
+     "link3"
+    ],
+    "ARM-INT-P09 park cradle head link6": [
+     "link6"
+    ]
+   },
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:65"
+  },
+  {
+   "rule": "shutter_band.x",
+   "value": [
+    696.0,
+    715.0
+   ],
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:96"
+  },
+  {
+   "rule": "shutter_band.clearance",
+   "value": 10.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:97"
+  },
+  {
+   "rule": "walls.x",
+   "value": [
+    30.0,
+    970.0
+   ],
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:15"
+  },
+  {
+   "rule": "walls.y",
+   "value": [
+    30.0,
+    820.0
+   ],
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:16"
+  },
+  {
+   "rule": "walls.roof_z",
+   "value": 980.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:17"
+  },
+  {
+   "rule": "walls.deck_z",
+   "value": 186.18,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:18"
+  },
+  {
+   "rule": "pair_rules[tool-fork x PRS-DCK]",
+   "value": 2.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:79"
+  },
+  {
+   "rule": "pair_rules[fork-tines x PRS-DCK]",
+   "value": 2.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:80"
+  },
+  {
+   "rule": "pair_rules[wafer x PRS-DCK]",
+   "value": 2.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:81"
+  },
+  {
+   "rule": "pair_rules[fork-neck x PRS-DCK]",
+   "value": 2.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:82"
+  },
+  {
+   "rule": "pair_rules[tool-docking x PRS-DCK]",
+   "value": -1000000000.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:83"
+  },
+  {
+   "rule": "self_rule_mm",
+   "value": 5.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:32"
+  },
+  {
+   "rule": "self_near_rule_mm",
+   "value": 0.0,
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:33"
+  },
+  {
+   "rule": "sigma_min_m_rad",
+   "value": 0.1,
+   "source": "stations/arm-station/units/arm-integration/02-design/calcs/study.py:15"
+  },
+  {
+   "rule": "wafer_t_mm",
+   "value": 0.525,
+   "source": "stations/arm-station/units/wafer-end-effector/02-design/calcs/wee_params.py:40"
+  },
+  {
+   "rule": "wafer_t_max_mm",
+   "value": 0.55,
+   "source": "stations/arm-station/units/wafer-end-effector/02-design/calcs/wee_params.py:41"
+  }
+ ],
+ "plane_vs_source": [
+  {
+   "rule": "arm_other_station",
+   "plane": 20.0,
+   "source": 20.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:5",
+   "status": "same"
+  },
+  {
+   "rule": "arm_own_station",
+   "plane": 10.0,
+   "source": 10.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:6",
+   "status": "same"
+  },
+  {
+   "rule": "arm_walls",
+   "plane": 30.0,
+   "source": 30.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:7",
+   "status": "same"
+  },
+  {
+   "rule": "arm_deck",
+   "plane": 10.0,
+   "source": 10.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:8",
+   "status": "same"
+  },
+  {
+   "rule": "tool_other_station",
+   "plane": 20.0,
+   "source": 20.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:9",
+   "status": "same"
+  },
+  {
+   "rule": "tool_own_station",
+   "plane": 3.0,
+   "source": 3.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:10",
+   "status": "same"
+  },
+  {
+   "rule": "tool_raised_lid",
+   "plane": 10.0,
+   "source": 10.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:11",
+   "status": "same"
+  },
+  {
+   "rule": "prs_dck_pair",
+   "plane": 2.0,
+   "source": 2.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:79",
+   "status": "same"
+  },
+  {
+   "rule": "shutter_band_x0",
+   "plane": 696.0,
+   "source": 696.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:96",
+   "status": "same"
+  },
+  {
+   "rule": "shutter_band_x1",
+   "plane": 715.0,
+   "source": 715.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:96",
+   "status": "same"
+  },
+  {
+   "rule": "shutter_band_clearance",
+   "plane": 10.0,
+   "source": 10.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:97",
+   "status": "same"
+  },
+  {
+   "rule": "cradle_fit_floor",
+   "plane": 1.0,
+   "source": 1.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:68",
+   "status": "same"
+  },
+  {
+   "rule": "cradle_zone_floor",
+   "plane": 5.0,
+   "source": 5.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:69",
+   "status": "same"
+  },
+  {
+   "rule": "joint_margin_deg",
+   "plane": 10.0,
+   "source": 10.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:12",
+   "status": "same"
+  },
+  {
+   "rule": "sigma_min_m_rad",
+   "plane": 0.1,
+   "source": 0.1,
+   "ref": "stations/arm-station/units/arm-integration/02-design/calcs/study.py:15",
+   "status": "same"
+  },
+  {
+   "rule": "structure.rules.ARM",
+   "plane": null,
+   "source": 10.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:56",
+   "status": "not in the Plane list (added)"
+  },
+  {
+   "rule": "structure.rules.ENC",
+   "plane": null,
+   "source": 30.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:57",
+   "status": "not in the Plane list (added)"
+  },
+  {
+   "rule": "structure.rules.DECK",
+   "plane": null,
+   "source": 10.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:58",
+   "status": "not in the Plane list (added)"
+  },
+  {
+   "rule": "structure.rules.ELC",
+   "plane": null,
+   "source": 20.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:59",
+   "status": "not in the Plane list (added)"
+  },
+  {
+   "rule": "structure.cradle.zone_mm",
+   "plane": null,
+   "source": 60.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:70",
+   "status": "not in the Plane list (added)"
+  },
+  {
+   "rule": "selfcol.SELF_RULE_MM",
+   "plane": null,
+   "source": 5.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:32",
+   "status": "not in the Plane list (added)"
+  },
+  {
+   "rule": "selfcol.NEAR_RULE_MM",
+   "plane": null,
+   "source": 0.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:33",
+   "status": "not in the Plane list (added)"
+  },
+  {
+   "rule": "pair_rules[tool-docking x PRS-DCK]",
+   "plane": null,
+   "source": -1000000000.0,
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:83",
+   "status": "not in the Plane list (added)"
+  },
+  {
+   "rule": "sigma_min source",
+   "plane": null,
+   "source": 0.1,
+   "ref": "stations/arm-station/units/arm-integration/02-design/calcs/study.py:15",
+   "status": "ARM-INT pose acceptance, not a twin.yaml rule"
+  }
+ ]
+}

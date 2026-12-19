@@ -3,7 +3,8 @@
 Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) (Phase 0),
 [MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) (Phase 1),
 [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) (Phase 2),
-[MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (Phase 2b) ·
+[MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (Phase 2b),
+[MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (Phase 3) ·
 Epic: [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) ·
 Decision: [ADR-0025](../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md)
 
@@ -41,7 +42,7 @@ ADR-0014, ADR-0019) are strictly independent of both SW-ORC and any RL policy.
 | **Phase 1** | [MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) | PR #100 | Deterministic CAD-to-USD pipeline, articulated 30-unit cell, 100-pose FK parity |
 | **Phase 2** | [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) | PR #101 | PhysX 5 TGS wafer-on-fork slip/tilt, dual-regime vacuum retention, B601-DM dynamics |
 | **Phase 2b** | [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) | PR #105 | Step 0 lid/dock/gate_check fixes; realtime RTX cameras (`PRS-OPT`, `FDR-UPC`, `cam-spare`), SW-VIS on rendered frames, live SW-ORC/SW-UI bridge |
-| **Phase 3** | [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) | — | Hard safety constraints, GPU clearance engine & CMDP |
+| **Phase 3** | [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) | PR open | GPU twin-rule evaluator (0 false negatives vs `mcore_twin_native`), SAF-HAZ / ICD-09 invariants, CMDP core and Isaac Lab env; Step 0 (CTS lid vs park cradle) with the owner |
 | **Phase 4** | [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) | — | Isaac Lab training harness, Gen 0–4 curriculum & full DR |
 | **Phase 5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | — | Model registry, generation versioning & reproducibility manifests |
 | **Phase 6** | [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) | — | Independent validation harness, 10k MC stress & C++ twin parity |
@@ -59,7 +60,8 @@ ADR-0014, ADR-0019) are strictly independent of both SW-ORC and any RL policy.
 | [`benchmarks/p2_physics_validation.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2_physics_validation.md) | Phase 2 PhysX 5 wafer contact validation report |
 | [`benchmarks/p2b_mechanism_stroke.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2b_mechanism_stroke.md) | Phase 2b Step 0: lids and shutter stroked with colliders and gravity on |
 | [`benchmarks/p2b_cameras.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2b_cameras.md) | Phase 2b cameras: SW-VIS on rendered frames, cam-up parts, live stream, sources |
-| [`mcore_isaac_rl/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/mcore_isaac_rl/) | Pure-Python config/manifest package (GPU-free; tested in core CI) |
+| [`benchmarks/p3_clearance_parity.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p3_clearance_parity.md) | Phase 3: evaluator parity per rule class, throughput, rule and safety source tables, twin point-model finding |
+| [`mcore_isaac_rl/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/mcore_isaac_rl/) | Pure-Python package (GPU-free parts tested in core CI; `gpu/` runs on RBPC only) |
 | [`scripts/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/scripts/) | Reproducible RBPC scripts: USD export, FK verify, physics validate, renders |
 | [`tests/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/tests/) | GPU-free CI tests run in `code-units.yml` |
 
@@ -185,8 +187,60 @@ Full tables, sources and limits: [`benchmarks/p2b_cameras.md`](../../platform/so
 * Material reflectances other than Au (0.9, PRS-OPT photon budget) have no source in the repo yet; nor has the
   light output of the FRM-ENC strips (specified as 9 W electrical).
 * cam-spare is a placeholder camera until a unit owns it.
-* The CTS-SPN lid cannot stroke in the physics cell: its lid arm overlaps the ARM-INT park-cradle column in the CAD
-  (open cross-unit item).
+* The CTS-SPN lid cannot stroke in the physics cell: the ARM-INT park cradle overlaps the coater in the CAD (Phase 3
+  Step 0: an ICD-01 allocation question, with the owner).
+
+---
+
+## Phase 3 · GPU clearance evaluator, safety invariants and CMDP
+
+**What it is.** The SW-ORC twin rules (`twin.yaml`, `selfcol.py`) and the ARM-INT singularity floor, evaluated for
+thousands of simulated cell states at once on the RBPC GPU, plus the SAF-HAZ / ICD-09 safety invariants and the
+constrained MDP (CMDP) that Phase 4 trains on. Every rule and safety number is read from its source file at run
+time and reported with `file:line`; the kinetic-energy cap has no source and is marked UNVERIFIED (its cost is off).
+
+**It is a training aid, not a shield.** The authoritative check stays `mcore_orc.twin` / `mcore_twin_native`
+(ADR-0025). Nothing in `isaac-rl` sends anything to the arm; a policy's targets go through the twin, and the
+hardware chain (ELC-PWR / SAF-HAZ) is independent of both. The evaluator refuses a `twin.yaml` with provisional
+exclusions and returns lower bounds of every distance, so it is stricter than the twin, never laxer.
+
+### What runs where
+
+| Step | Where | Why |
+|---|---|---|
+| `export_twin_pack.py`, `p3_parity_states.py` | WSL2 Ubuntu on RBPC (`~/venvs/mcore-twin`) | `mcore_twin_native` needs Coal, which has Linux and macOS wheels only |
+| `verify_p3_clearance.py`, `p3_vendor_gap.py`, `p3_cmdp_episode.py`, `render_p3_visuals.py` | RBPC, `C:\venvs\mcore-isaac`, GPU 0 | torch + NVIDIA Warp |
+| `p3_isaaclab_smoke.py` | RBPC, Isaac Sim / Isaac Lab | PhysX B601-DM articulation in a `DirectRLEnv` |
+
+Commands: [isaac-rl README, Phase 3](../../platform/software/units/orchestrator/04-build/src/isaac-rl/README.md).
+
+### Measured on RBPC (RTX 5070 Ti)
+
+* **Parity, 500 states weighted toward the rule boundaries: 0 false negatives in every rule class**, 0 rule-selection
+  mismatches, 0 twin pairs unchecked. State level: 378 true positives, 4 false positives, 0 false negatives, 118 true
+  negatives. Where the twin is under its rule the two distances agree within 0.54 mm (evaluator never more than
+  0.06 mm above the twin), except the enclosure roof panel with the FFU opening (evaluator up to 5.5 mm stricter).
+* **Throughput:** evaluator 707 / 937 states/s at 256 / 1024 envs on boundary-heavy states (765 MiB); CMDP core
+  1 710 / 3 456 env-steps/s; Isaac Lab env with the PhysX arm 762 / 1 595 env-steps/s (under 5 GB of GPU 0). The native twin
+  checks 46 states/s (one pose per call, one thread).
+* **True wafer** 0.550 mm (`wee_params.WAFER_T_MAX`) for clearance, not the 1.0 mm PhysX contact hull.
+
+![Parity](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_parity.png)
+
+![Clearance field](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_clearance_heatmap.png)
+
+![CMDP sample episode with barrier potentials](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_episode_barrier.gif)
+
+### Findings to keep in mind
+
+* **The twin's link point model does not enclose the vendor link meshes** (link2–link5, up to 6.3 mm). The twin falls
+  back to the vendor mesh only at the park cradle and only once the spheres are under the rule; on the parity states
+  it passes 25 pairs whose vendor mesh is below the rule, 3 at or below 0 mm. Reported for Intake; the shield is not
+  changed in this phase.
+* **CRLF hashes on Windows checkouts** sent the twin to the coarser GLB fork and made the stored transits look stale;
+  fixed in SW-ORC (`paths.text_bytes`).
+* **CTS-SPN lid (Step 0) still cannot stroke**: the ARM-INT park cradle sits inside the ICD-01 §1.7 CTS zone and
+  overlaps the coater; ICD-01 has no cradle allocation. Options are with the owner.
 
 ---
 

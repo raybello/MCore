@@ -1,0 +1,335 @@
+{
+ "plane_item": "MCORE-265",
+ "point_model_coverage": {
+  "link1": {
+   "vendor_vertices": 3303,
+   "outside": 0,
+   "outside_pct": 0.0,
+   "worst_mm": -0.02,
+   "vendor_decimation_dev_mm": 0.48
+  },
+  "link2": {
+   "vendor_vertices": 7814,
+   "outside": 60,
+   "outside_pct": 0.77,
+   "worst_mm": 6.26,
+   "vendor_decimation_dev_mm": 2.49
+  },
+  "link3": {
+   "vendor_vertices": 7780,
+   "outside": 69,
+   "outside_pct": 0.89,
+   "worst_mm": 6.28,
+   "vendor_decimation_dev_mm": 0.82
+  },
+  "link4": {
+   "vendor_vertices": 7948,
+   "outside": 32,
+   "outside_pct": 0.4,
+   "worst_mm": 5.48,
+   "vendor_decimation_dev_mm": 0.52
+  },
+  "link5": {
+   "vendor_vertices": 7954,
+   "outside": 8,
+   "outside_pct": 0.1,
+   "worst_mm": 3.64,
+   "vendor_decimation_dev_mm": 0.44
+  },
+  "link6": {
+   "vendor_vertices": 7932,
+   "outside": 4,
+   "outside_pct": 0.05,
+   "worst_mm": 0.53,
+   "vendor_decimation_dev_mm": 0.39
+  }
+ },
+ "n_states": 500,
+ "pairs_twin_ok_vendor_below_rule": 25,
+ "of_which_vendor_at_or_below_0mm": 3,
+ "states_affected": 24,
+ "by_class": {
+  "STRUCT_ARM": 11,
+  "CRADLE_FIT": 2,
+  "CRADLE_ZONE": 10,
+  "ARM_OTHER_STATION": 2
+ },
+ "cases": [
+  {
+   "state": 220,
+   "pair": [
+    "link2",
+    "ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)"
+   ],
+   "twin_mm": 11.12,
+   "vendor_lb_mm": -8.81,
+   "rule_mm": 10.0,
+   "class": "STRUCT_ARM"
+  },
+  {
+   "state": 54,
+   "pair": [
+    "link2",
+    "ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)"
+   ],
+   "twin_mm": 10.88,
+   "vendor_lb_mm": -7.88,
+   "rule_mm": 10.0,
+   "class": "STRUCT_ARM"
+  },
+  {
+   "state": 171,
+   "pair": [
+    "link2",
+    "ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)"
+   ],
+   "twin_mm": 11.21,
+   "vendor_lb_mm": -7.79,
+   "rule_mm": 10.0,
+   "class": "STRUCT_ARM"
+  },
+  {
+   "state": 365,
+   "pair": [
+    "link4",
+    "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+   ],
+   "twin_mm": 1.09,
+   "vendor_lb_mm": 0.84,
+   "rule_mm": 1.0,
+   "class": "CRADLE_FIT"
+  },
+  {
+   "state": 363,
+   "pair": [
+    "link4",
+    "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+   ],
+   "twin_mm": 1.13,
+   "vendor_lb_mm": 0.88,
+   "rule_mm": 1.0,
+   "class": "CRADLE_FIT"
+  },
+  {
+   "state": 374,
+   "pair": [
+    "link6",
+    "ARM-INT|part:ARM-INT-C13 park cradle tie-rod link6 (COTS, simplified)"
+   ],
+   "twin_mm": 6.71,
+   "vendor_lb_mm": 0.97,
+   "rule_mm": 5.0,
+   "class": "CRADLE_ZONE"
+  },
+  {
+   "state": 370,
+   "pair": [
+    "link3",
+    "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+   ],
+   "twin_mm": 8.45,
+   "vendor_lb_mm": 2.55,
+   "rule_mm": 5.0,
+   "class": "CRADLE_ZONE"
+  },
+  {
+   "state": 290,
+   "pair": [
+    "link6",
+    "ARM-INT|part:ARM-INT-C13 park cradle tie-rod link6 (COTS, simplified)"
+   ],
+   "twin_mm": 8.12,
+   "vendor_lb_mm": 2.74,
+   "rule_mm": 5.0,
+   "class": "CRADLE_ZONE"
+  },
+  {
+   "state": 106,
+   "pair": [
+    "link6",
+    "ARM-INT|part:ARM-INT-P09 park cradle head link6"
+   ],
+   "twin_mm": 8.54,
+   "vendor_lb_mm": 3.08,
+   "rule_mm": 5.0,
+   "class": "CRADLE_ZONE"
+  },
+  {
+   "state": 384,
+   "pair": [
+    "link3",
+    "ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)"
+   ],
+   "twin_mm": 11.2,
+   "vendor_lb_mm": 3.56,
+   "rule_mm": 10.0,
+   "class": "STRUCT_ARM"
+  },
+  {
+   "state": 58,
+   "pair": [
+    "link6",
+    "ARM-INT|part:ARM-INT-C13 park cradle tie-rod link6 (COTS, simplified)"
+   ],
+   "twin_mm": 6.2,
+   "vendor_lb_mm": 4.23,
+   "rule_mm": 5.0,
+   "class": "CRADLE_ZONE"
+  },
+  {
+   "state": 28,
+   "pair": [
+    "link3",
+    "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+   ],
+   "twin_mm": 12.2,
+   "vendor_lb_mm": 4.44,
+   "rule_mm": 10.0,
+   "class": "STRUCT_ARM"
+  },
+  {
+   "state": 136,
+   "pair": [
+    "link4",
+    "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+   ],
+   "twin_mm": 5.02,
+   "vendor_lb_mm": 4.77,
+   "rule_mm": 5.0,
+   "class": "CRADLE_ZONE"
+  },
+  {
+   "state": 380,
+   "pair": [
+    "link6",
+    "ARM-INT|part:ARM-INT-C12 park cradle column link6 (COTS, saw-cut)"
+   ],
+   "twin_mm": 5.05,
+   "vendor_lb_mm": 4.81,
+   "rule_mm": 5.0,
+   "class": "CRADLE_ZONE"
+  },
+  {
+   "state": 109,
+   "pair": [
+    "link3",
+    "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+   ],
+   "twin_mm": 5.24,
+   "vendor_lb_mm": 4.99,
+   "rule_mm": 5.0,
+   "class": "CRADLE_ZONE"
+  },
+  {
+   "state": 371,
+   "pair": [
+    "link5",
+    "ARM-INT|part:ARM-INT-P09 park cradle head link6"
+   ],
+   "twin_mm": 5.24,
+   "vendor_lb_mm": 4.99,
+   "rule_mm": 5.0,
+   "class": "CRADLE_ZONE"
+  },
+  {
+   "state": 373,
+   "pair": [
+    "link4",
+    "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+   ],
+   "twin_mm": 5.25,
+   "vendor_lb_mm": 5.0,
+   "rule_mm": 5.0,
+   "class": "CRADLE_ZONE"
+  },
+  {
+   "state": 21,
+   "pair": [
+    "link2",
+    "ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)"
+   ],
+   "twin_mm": 12.04,
+   "vendor_lb_mm": 6.72,
+   "rule_mm": 10.0,
+   "class": "STRUCT_ARM"
+  },
+  {
+   "state": 309,
+   "pair": [
+    "link3",
+    "ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)"
+   ],
+   "twin_mm": 10.55,
+   "vendor_lb_mm": 8.61,
+   "rule_mm": 10.0,
+   "class": "STRUCT_ARM"
+  },
+  {
+   "state": 21,
+   "pair": [
+    "link2",
+    "ARM-INT|part:ARM-INT-C12 park cradle column link3 (COTS, saw-cut)"
+   ],
+   "twin_mm": 10.7,
+   "vendor_lb_mm": 9.13,
+   "rule_mm": 10.0,
+   "class": "STRUCT_ARM"
+  },
+  {
+   "state": 302,
+   "pair": [
+    "link3",
+    "ARM-INT|part:ARM-INT-C12 park cradle column link3 (COTS, saw-cut)"
+   ],
+   "twin_mm": 10.1,
+   "vendor_lb_mm": 9.85,
+   "rule_mm": 10.0,
+   "class": "STRUCT_ARM"
+  },
+  {
+   "state": 314,
+   "pair": [
+    "link4",
+    "ARM-INT|part:ARM-INT-C12 park cradle column link3 (COTS, saw-cut)"
+   ],
+   "twin_mm": 10.11,
+   "vendor_lb_mm": 9.85,
+   "rule_mm": 10.0,
+   "class": "STRUCT_ARM"
+  },
+  {
+   "state": 82,
+   "pair": [
+    "link4",
+    "ARM-INT|part:ARM-INT-C12 park cradle column link3 (COTS, saw-cut)"
+   ],
+   "twin_mm": 10.13,
+   "vendor_lb_mm": 9.89,
+   "rule_mm": 10.0,
+   "class": "STRUCT_ARM"
+  },
+  {
+   "state": 63,
+   "pair": [
+    "link3",
+    "PRS-OPT"
+   ],
+   "twin_mm": 21.43,
+   "vendor_lb_mm": 12.35,
+   "rule_mm": 20.0,
+   "class": "ARM_OTHER_STATION"
+  },
+  {
+   "state": 151,
+   "pair": [
+    "link3",
+    "PRS-T1S"
+   ],
+   "twin_mm": 21.14,
+   "vendor_lb_mm": 15.0,
+   "rule_mm": 20.0,
+   "class": "ARM_OTHER_STATION"
+  }
+ ],
+ "note": "vendor_lb_mm is the GPU lower bound (vertex + edge samples, both directions only at the cradle; one direction elsewhere) minus the vendor decimation and static tessellation deviations, as the twin's own _vendor_distance subtracts them"
+}

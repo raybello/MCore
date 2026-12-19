@@ -3,7 +3,8 @@
 Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) (Phase 0),
 [MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) (Phase 1),
 [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) (Phase 2),
-[MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (Phase 2b) ·
+[MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (Phase 2b),
+[MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (Phase 3) ·
 Epic: [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) ·
 Decision: [ADR-0025](../../../../../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md)
 
@@ -12,7 +13,8 @@ deterministic CAD-to-USD pipeline (`mcore_cell.usd`, `arm_b601dm.usd`, `arm_wee_
 `wafer_100mm.usd`, `prs_tools.usd`), 100-pose FK & articulated mechanism parity verification,
 Phase 2 PhysX 5 TGS wafer-on-fork slip/tilt physics, dual-regime vacuum retention, and `reBot B601-DM`
 actuator dynamics, Phase 2b RTX cameras (`cam-scope` PRS-OPT, `cam-up` FDR-UPC, `cam-spare`) with SW-VIS on
-rendered frames and a live camera bridge into SW-ORC and SW-UI, plus (in Phases 3–7) CMDP RL arm motion training.
+rendered frames and a live camera bridge into SW-ORC and SW-UI, Phase 3 GPU twin-rule evaluator, safety invariants
+and the CMDP arm-motion environment, plus (in Phases 4–7) CMDP RL arm motion training.
 
 ## Hard Safety Invariant (ADR-0025)
 
@@ -224,6 +226,103 @@ host; a browser without GPU (headless shell, software WebGL for the 3D twin) can
 Training uses μ_d = μ_s (Phase 2). The **Phase 6 validation plan must include the worst case μ_d = 0.85 μ_s**
 (earliest slip in PhysX, ADR-0025 "Phase 6 carry-forward").
 
+## Phase 3 · GPU clearance evaluator, safety invariants and the CMDP (`MCORE-265`)
+
+Report: [`benchmarks/p3_clearance_parity.md`](benchmarks/p3_clearance_parity.md) (generated). **Exit criterion met:
+0 false negatives against `mcore_twin_native` on 500 boundary-weighted states**, 0 rule-selection mismatches, 0 twin
+pairs left unchecked.
+
+> **Training aid only.** The evaluator and the CMDP environment shape and constrain *training*. The authoritative
+> shield stays `mcore_orc.twin` / `mcore_twin_native` (ADR-0025): no code in this package sends anything to the arm,
+> and a deployed policy's targets go through the twin first. The hardware chain (ELC-PWR / SAF-HAZ) is independent of
+> both. `twin_rules.load_twin_rules` refuses a twin.yaml with provisional exclusions, so the evaluator can never be
+> configured laxer than the real-cell twin.
+
+### How to run (RBPC)
+
+The native twin has no Windows build (its Coal wheel exists for Linux and macOS only), so the twin side runs in WSL2
+Ubuntu on the same machine (`~/venvs/mcore-twin`: mcore-orc's dependencies + `pip install` of `src/twin-native`);
+the GPU side runs natively (`C:\venvs\mcore-isaac`, `CUDA_VISIBLE_DEVICES=0`).
+
+```powershell
+# WSL: geometry of the live twin -> outputs/twin_pack/twin_pack.npz (refused later if twin.yaml or the geometry changes)
+wsl ~/venvs/mcore-twin/bin/python scripts/export_twin_pack.py
+# WSL: 500 states weighted toward the rule boundaries + the native twin's answers -> outputs/p3/parity_states.json
+wsl ~/venvs/mcore-twin/bin/python scripts/p3_parity_states.py --n 500
+# RBPC GPU: parity per rule class, distance disagreement, throughput -> benchmarks/p3_clearance_parity.json
+C:\venvs\mcore-isaac\Scripts\python.exe scripts\verify_p3_clearance.py
+C:\venvs\mcore-isaac\Scripts\python.exe scripts\p3_vendor_gap.py          # finding: point model vs vendor meshes
+C:\venvs\mcore-isaac\Scripts\python.exe scripts\p3_cmdp_episode.py        # sample episode + CMDP core throughput
+C:\venvs\mcore-isaac\Scripts\python.exe scripts\p3_isaaclab_smoke.py --num_envs 256
+C:\venvs\mcore-isaac\Scripts\python.exe scripts\p3_isaaclab_smoke.py --num_envs 1024 --append
+C:\venvs\mcore-isaac\Scripts\python.exe scripts\render_p3_visuals.py      # img/p3_*.png, img/p3_episode_barrier.gif
+python scripts\write_p3_report.py                                             # benchmarks/p3_clearance_parity.md
+```
+
+### What it encodes, and where the numbers come from
+
+* **Twin rules** (`twin_rules.py`): every `twin.yaml` rule (pair rules, structure ARM/ENC/DECK/ELC, park-cradle fit
+  and approach floors, PRS-DCK pair overrides, walls, deck, joint margin, shutter band), the self rule and the
+  contact-only rule of `selfcol.py`, the ARM-INT singularity floor σ_min ≥ 0.10 m/rad (`calcs/study.py`), each with
+  `file:line`. The rule **selection** is a copy of `Twin._check_pose` / `_structure_rule` written once for numpy (CI)
+  and torch (GPU). Where the MCORE-265 list and the source differ, the source wins and the report lists the rules the
+  Plane list leaves out (structure rules, cradle zone 60 mm, self rules, the disabled docking-tool pair).
+* **Geometry** (`twin_pack.py`, `surface_samples.py`): from the live twin. Link point spheres with the twin's icosphere
+  radius; vendor link meshes (vertex + edge samples, 0.25 mm) against the park cradle in both directions; tool meshes
+  (face samples, covering radius ≤ 0.5 mm); the **true wafer, 0.550 mm** (`wee_params.WAFER_T_MAX`), not the twin's
+  0.6 mm prism nor the 1.0 mm PhysX contact hull. Every reported distance is a lower bound (signed distance is
+  1-Lipschitz; each sample carries its covering radius), so the evaluator is stricter than the twin, never laxer.
+* **GPU** (`gpu/clearance.py`, `gpu/warp_query.py`): torch FK (copy of `mcore_orc.kinematics`), Warp BVH closest
+  point with winding-number sign, three levels (8 mm groups, 2 mm subgroups, points) refined only below the rule +
+  margin, in chunks (VRAM < 1 GiB at 1024 envs).
+* **Safety invariants** (`safety_spec.py`): TCP ≤ 250 mm/s (SW-ORC `SPEED_MM_S`, ADR-0019:32), corridor 20 mm/s; door
+  open with the arm powered → Cat 1 stop at 2 m/s² (1 m/s² with a wafer), K5 open ≤ 0.5 s, ARM STOP ≤ 20 ms
+  (ICD-09:68–69, 106); SF-02 / SF-11 / SF-14 behaviour (SAF-HAZ `interlocks.md`); shutter-closed keep-out (twin.yaml);
+  wafer slip limit 0.5 mm (ICD-03:148). **Kinetic-energy cap: UNVERIFIED** (no source; the cost is off; the report
+  shows a derived reference, 0.134 J = ½ × 4.3 kg × (0.25 m/s)², not a requirement). ISO 10218-1 clause UNVERIFIED.
+* **CMDP** (`cmdp_spec.py`, `gpu/cmdp_core.py`, `gpu/isaaclab_env.py`): actor 34 observations (what the real cell
+  gives), critic 63 (adds per-class margins, wafer slip and friction-cone use, tilt margin, DR parameters); 6 actions,
+  bounded delta-joint at the SW-ORC 60°/s cap, first-order velocity filter, TCP cap, Cat 1 stop override; reward =
+  progress + time + minimum jerk + torque rate + log-barrier clearance potentials (w = 10 mm) + tilt and
+  friction-cone margins; costs (violation, speed, friction, kinetic energy); hard terminations on twin contact, slip
+  > 0.5 mm, drop, interlock breach. The Isaac Lab `DirectRLEnv` runs the PhysX B601-DM articulation on the core's
+  joint targets and evaluates the state PhysX reached. Reward weights are training design parameters, not safety
+  numbers.
+
+### Results (RTX 5070 Ti)
+
+| | 256 envs | 1024 envs |
+|---|---:|---:|
+| Evaluator alone (boundary-heavy parity states) | 707 states/s | 937 states/s, 765 MiB |
+| CMDP core step (kinematic, transit states) | 1 710 env-steps/s | 3 456 env-steps/s, 741 MiB |
+| Isaac Lab `DirectRLEnv` (PhysX arm + core) | 762 env-steps/s | 1 595 env-steps/s, 4.98 GB GPU 0 |
+| `mcore_twin_native` (WSL2, one pose per call) | 46 states/s | |
+
+Per rule class (TP / FP / FN): all **0 FN**; worst distance disagreement where the twin is under its rule ≤ 0.54 mm
+except the enclosure roof panel (5.5 mm stricter, FFU opening); the evaluator is never more than 0.06 mm above the
+twin there (the 0.05 mm thinner true wafer at the roof).
+
+![Parity](img/p3_parity.png)
+
+![Clearance field](img/p3_clearance_heatmap.png)
+
+![Sample episode: barrier potentials](img/p3_episode_barrier.gif)
+
+### Findings
+
+* **Twin point model vs vendor link meshes (for Intake).** Vendor-mesh vertices of link2–link5 lie up to 6.3 mm
+  outside every ARM-INT point sphere; the twin uses the vendor mesh only at the cradle and only once the spheres are
+  under the rule, so it passes 25 pairs (24 of the 500 states) where the vendor mesh is below the rule, 3 at or below
+  0 mm (`benchmarks/p3_twin_vendor_gap.json`). The authoritative twin is not changed here.
+* **CRLF hashes (fixed).** On this Windows checkout the twin fell back to the GLB fork and the stored transits looked
+  stale (raw-byte hashes of CRLF text); SW-ORC now hashes text with LF line ends (`paths.text_bytes`).
+* **Step 0 (CTS-SPN lid, open).** The CTS lid still cannot stroke: the ARM-INT park cradle sits inside the ICD-01 §1.7
+  CTS zone and overlaps the coater (base plates 45,785 mm³, lid arm M08 21.4 mm³ on the link3 column, cylinder,
+  lock, tray, EBR bottle). ICD-01 has no cradle allocation; the options are with the owner (ADR-0025).
+
+  ![Step 0: CTS-SPN vs park cradle](img/p3_step0_cts_cradle_overlap.png)
+* Inside Kit the bundled Warp 1.8.2 is loaded, not the venv's 1.20.1; the kernels use only APIs both have.
+
 ## Reproducing the RBPC Environment (Native Windows 11 Pro)
 
 > **Native Windows 11 ONLY (not WSL2):** NVIDIA does not support full RTX/Vulkan/D3D12 Isaac Sim in WSL2.
@@ -284,7 +383,17 @@ isaac-rl/
 │   ├── camera_spec.py                   # P2b ICD-06 cameras: every optical number from its source, poses, Plane check
 │   ├── sensor_model.py                  # P2b optics blur, distortion, exposure, shot/read noise, ADC (numpy + torch)
 │   ├── cam_targets.py                   # P2b fiducial/part targets, registration truth, cam-up part measurement
-│   └── frame_wire.py                    # P2b camera frame wire format shared with SW-ORC
+│   ├── frame_wire.py                    # P2b camera frame wire format shared with SW-ORC
+│   ├── twin_rules.py                    # P3 twin.yaml rules with file:line, rule selection (numpy / torch)
+│   ├── surface_samples.py               # P3 point models with covering radii (lower-bound guarantee)
+│   ├── twin_pack.py                     # P3 twin pack loader (stale check) and moving-body models
+│   ├── safety_spec.py                   # P3 SAF-HAZ / ICD-09 / ADR-0019 invariants with file:line (KE cap UNVERIFIED)
+│   ├── cmdp_spec.py                     # P3 CMDP spaces, rewards, barriers, costs, terminations (numpy / torch)
+│   └── gpu/                             # P3 torch + Warp, RBPC only (not imported in CI, omitted from coverage)
+│       ├── clearance.py                 #   GPU twin-rule evaluator
+│       ├── warp_query.py                #   Warp BVH lower-bound kernels
+│       ├── cmdp_core.py                 #   vectorised CMDP core (actions, wafer model, interlocks, reward, costs)
+│       └── isaaclab_env.py              #   Isaac Lab DirectRLEnv (PhysX B601-DM + core)
 ├── scripts/
 │   ├── setup_rbpc.ps1                   # Idempotent native Windows 11 RBPC provisioning script
 │   ├── smoke_bench.py                   # Phase 0 headless 1,024-env Isaac Lab + RSL-RL benchmark
@@ -298,6 +407,14 @@ isaac-rl/
 │   ├── camera_rig.py                    # P2b RTX camera prims, targets, SW-VIS IsaacCamera / IsaacStage adapters
 │   ├── verify_p2b_cameras.py            # P2b SW-VIS registration + autofocus, cam-up parts, sample frames, report
 │   ├── camera_bridge.py                 # P2b realtime 3-camera stream to the SW-ORC frame hub (GPU sensor model)
+│   ├── export_twin_pack.py              # P3 twin geometry for the GPU evaluator (runs with mcore_orc, WSL)
+│   ├── p3_parity_states.py              # P3 500 boundary-weighted states + native twin answers (WSL)
+│   ├── verify_p3_clearance.py           # P3 parity per rule class, disagreement, throughput (GPU)
+│   ├── p3_vendor_gap.py                 # P3 finding: point model vs vendor link meshes (GPU)
+│   ├── p3_cmdp_episode.py               # P3 sample episode with barrier potentials + core throughput (GPU)
+│   ├── p3_isaaclab_smoke.py             # P3 Isaac Lab DirectRLEnv run, env-steps/s and VRAM (Isaac Sim)
+│   ├── render_p3_visuals.py             # P3 parity plot, clearance heat map, episode GIF
+│   ├── write_p3_report.py               # P3 benchmarks/p3_clearance_parity.md from the JSON results
 │   └── bench_tiled_camera.py            # P2b Isaac Lab TiledCamera 128 x 128 throughput at 64-256 envs
 ├── benchmarks/
 │   ├── p0_rbpc_baseline.{json,md}       # Phase 0 RBPC telemetry & compatibility baseline
