@@ -160,7 +160,7 @@ def test_kinematics_ref_wafer_fork_and_prs_tools_specs() -> None:
     # Exact thin-disk wafer inertia: Ixx=Iyy=(1/4)mR^2, Izz=(1/2)mR^2
     assert WAFER_100MM.diameter_m == pytest.approx(0.100)
     assert WAFER_100MM.thickness_m == pytest.approx(0.000525)
-    assert WAFER_100MM.mass_kg == pytest.approx(0.0098)
+    assert WAFER_100MM.mass_kg == pytest.approx(0.0096)
     expected_ixx = 0.25 * WAFER_100MM.mass_kg * (WAFER_100MM.radius_m**2)
     expected_izz = 0.50 * WAFER_100MM.mass_kg * (WAFER_100MM.radius_m**2)
     assert WAFER_100MM.inertia_diag_kg_m2 == pytest.approx((expected_ixx, expected_ixx, expected_izz), rel=1e-9)

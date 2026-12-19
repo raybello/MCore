@@ -8,7 +8,8 @@ Converts MCore's authoritative layout (00-program/layout/placements.yaml,
 unit CAD exports, reBot B601-DM URDF/meshes, and SW-ORC twin.yaml) into layered
 OpenUSD assets (metersPerUnit=1.0, upAxis="Z", Deck Frame D):
 
-  1. wafer_100mm.usd   - 100.0 x 0.525 mm, 9.8 g Si wafer with thin-disk inertia
+  1. wafer_100mm.usd   - 100.0 x 0.525 mm, 9.6 g Si wafer with thin-disk inertia (visual 0.525 mm,
+                         collision hull 1.0 mm grown upward from the underside, see physics_spec)
   2. arm_wee_fork.usd  - ARM-WEE paddle, neck, 3 ESD-PEEK pads, pad_center (Fp)
   3. arm_b601dm.usd    - Articulated 6-DOF reBot B601-DM + ARM-ATC + ARM-WEE
   4. prs_tools.usd     - PRS-T1S, PRS-T2P, PRS-T3D, PRS-T4N with CAD & masses
@@ -76,6 +77,7 @@ from mcore_isaac_rl.kinematics_ref import (  # noqa: E402
     rot_to_quat_wxyz,
     rpy_to_rot,
 )
+from mcore_isaac_rl.physics_spec import WAFER_COLLISION_THICKNESS_M  # noqa: E402
 
 # glTF (metres, Y-up) -> MCore local frame (metres, Z-up): exact match to mcore_orc.twin.geometry
 GLTF_TO_M_ZUP = np.array(
@@ -173,11 +175,11 @@ def _load_unit_parts_local_m(
     return filtered
 
 
-def _wafer_prism_m(n: int = 64) -> tuple[np.ndarray, np.ndarray]:
-    """Build exact 100 mm Si wafer prism with SEMI flat at +Y = 47.29 mm, z in [0, 0.525] mm."""
+def _wafer_prism_m(n: int = 64, thickness_m: float | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Build the 100 mm wafer prism with SEMI flat at +Y = 47.29 mm, z in [0, thickness] (default 0.525 mm)."""
     r = WAFER_100MM.radius_m / math.cos(math.pi / n)
     flat_y = WAFER_100MM.flat_dist_m
-    t = WAFER_100MM.thickness_m
+    t = WAFER_100MM.thickness_m if thickness_m is None else thickness_m
     ring = [(r * math.cos(a), r * math.sin(a)) for a in np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)]
     poly: list[tuple[float, float]] = []
     for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
@@ -340,7 +342,7 @@ def _apply_mass(
 
 # ------------------------------------------------------------------ Asset 1: wafer_100mm.usd
 def export_wafer_usd(out_dir: Path, spec: CellSpec) -> dict[str, Any]:
-    from pxr import UsdPhysics
+    from pxr import UsdGeom, UsdPhysics
 
     usd_path = out_dir / "wafer_100mm.usd"
     stage, root = _init_stage(usd_path, "Wafer_100mm", spec)
@@ -363,11 +365,27 @@ def export_wafer_usd(out_dir: Path, spec: CellSpec) -> dict[str, Any]:
         faces,
         mat_cache,
         mat_spec=wafer_mat,
-        collision="convex_hull",
+        collision=None,
         unit_id="WAFER-100MM",
         part_name="Si_wafer_100mm_oxidized",
         mat_scope="/Wafer_100mm/Materials",
     )
+    # Collision hull: PhysX convex cooking flattens hulls thinner than 0.7 mm (they fall through the pads), so the
+    # collider is WAFER_COLLISION_THICKNESS_M thick with its bottom face at the real underside (contact dynamics only).
+    c_verts, c_faces = _wafer_prism_m(n=64, thickness_m=WAFER_COLLISION_THICKNESS_M)
+    col = _write_mesh_prim(
+        stage,
+        "/Wafer_100mm/wafer_collider",
+        c_verts,
+        c_faces,
+        mat_cache,
+        mat_spec=None,
+        collision="convex_hull",
+        unit_id="WAFER-100MM",
+        part_name="Si_wafer_100mm_collision_hull",
+        mat_scope="/Wafer_100mm/Materials",
+    )
+    UsdGeom.Imageable(col.GetPrim()).CreatePurposeAttr(UsdGeom.Tokens.guide)
     stage.GetRootLayer().Save()
     return {
         "file": usd_path.name,
@@ -377,6 +395,7 @@ def export_wafer_usd(out_dir: Path, spec: CellSpec) -> dict[str, Any]:
         "mass_kg": WAFER_100MM.mass_kg,
         "inertia_diag_kg_m2": list(WAFER_100MM.inertia_diag_kg_m2),
         "collider": "convexHull",
+        "collision_thickness_m": WAFER_COLLISION_THICKNESS_M,
         "vertices": int(len(verts)),
         "triangles": int(len(faces)),
     }
