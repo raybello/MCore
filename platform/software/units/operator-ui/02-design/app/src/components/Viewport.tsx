@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CellView } from "@/twin/CellView";
 import type { ViewName } from "@/twin/math";
 import { useActions, useApp, useAppStore } from "./context";
-import { StreamMeter, grayToRgba, parseCameraFrame } from "@/lib/camstream";
+import { StreamMeter, frameToRgba, parseCameraFrame } from "@/lib/camstream";
 import { wsUrl } from "@/lib/socket";
 
 const VIEWS: Array<{ v: ViewName; label: string }> = [
@@ -182,7 +182,7 @@ function CameraInset() {
           c.width = f.header.w;
           c.height = f.header.h;
         }
-        rgba = grayToRgba(f.pixels, rgba);
+        rgba = frameToRgba(f, rgba);
         c.getContext("2d")?.putImageData(new ImageData(rgba as Uint8ClampedArray<ArrayBuffer>, f.header.w, f.header.h), 0, 0);
         meter.add(Date.now(), f.header.t_glass_ns);
         if (!got) {
@@ -241,7 +241,7 @@ function CameraInset() {
           ))}
         </select>
         {live && stat.label && (
-          <span className="muted" style={{ fontSize: 11, marginLeft: 6 }} data-testid="camera-rate">
+          <span className="muted" style={{ fontSize: 10, marginLeft: 6, whiteSpace: "nowrap" }} data-testid="camera-rate">
             {stat.label}
           </span>
         )}

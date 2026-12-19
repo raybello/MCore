@@ -1,6 +1,7 @@
 // Live camera stream from SW-ORC `/ws/camera/{role}` (MCORE-270): Isaac Sim RTX frames bridged from RBPC, or the
 // synthetic CameraSim frame at 2 Hz without the bridge. One binary message per frame:
-//   uint32 big-endian header length N | N bytes UTF-8 JSON header | gray8 pixels (w x h)
+//   uint32 big-endian header length N | N bytes UTF-8 JSON header | pixels: gray8 (w x h) for the mono measurement
+//   cameras (cam-scope, cam-up) or rgb8 (w x h x 3) for the colour overview camera (cam-spare)
 // The header carries `t_glass_ns` (bridge wall clock when the renderer delivered the frame), `t_orc_ns` (SW-ORC
 // receipt) and `t_send_ns`. With bridge, SW-ORC and the browser on one host the clocks agree, so the glass-to-UI
 // latency of a frame is Date.now() - t_glass_ns / 1e6 at the moment it is drawn.
@@ -24,14 +25,18 @@ export interface CameraFrame {
   pixels: Uint8Array;
 }
 
+/** Bytes per pixel of each wire encoding. */
+export const CHANNELS: Record<string, number> = { gray8: 1, rgb8: 3 };
+
 /** Parse one `/ws/camera` binary message; throws on a malformed or truncated message. */
 export function parseCameraFrame(buf: ArrayBuffer): CameraFrame {
   if (buf.byteLength < 4) throw new Error("camera frame shorter than its length prefix");
   const n = new DataView(buf).getUint32(0, false);
   if (4 + n > buf.byteLength) throw new Error("camera frame header truncated");
   const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))) as CameraFrameHeader;
-  if (header.encoding !== "gray8") throw new Error(`unsupported camera encoding ${header.encoding}`);
-  const size = header.w * header.h;
+  const channels = CHANNELS[header.encoding];
+  if (!channels) throw new Error(`unsupported camera encoding ${header.encoding}`);
+  const size = header.w * header.h * channels;
   if (4 + n + size > buf.byteLength) throw new Error("camera frame pixels truncated");
   return { header, pixels: new Uint8Array(buf, 4 + n, size) };
 }
@@ -47,6 +52,24 @@ export function grayToRgba(pixels: Uint8Array, out?: Uint8ClampedArray): Uint8Cl
     rgba[j + 3] = 255;
   }
   return rgba;
+}
+
+/** rgb8 -> RGBA (`out` is reused when its size matches). */
+export function rgbToRgba(pixels: Uint8Array, out?: Uint8ClampedArray): Uint8ClampedArray {
+  const n = pixels.length / 3;
+  const rgba = out && out.length === n * 4 ? out : new Uint8ClampedArray(n * 4);
+  for (let i = 0, j = 0; i < pixels.length; i += 3, j += 4) {
+    rgba[j] = pixels[i]!;
+    rgba[j + 1] = pixels[i + 1]!;
+    rgba[j + 2] = pixels[i + 2]!;
+    rgba[j + 3] = 255;
+  }
+  return rgba;
+}
+
+/** A frame's pixels as RGBA for a canvas, whatever its encoding. */
+export function frameToRgba(f: CameraFrame, out?: Uint8ClampedArray): Uint8ClampedArray {
+  return f.header.encoding === "rgb8" ? rgbToRgba(f.pixels, out) : grayToRgba(f.pixels, out);
 }
 
 /** Rolling frame rate and glass-to-UI latency over the last `window` frames. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { StreamMeter, grayToRgba, parseCameraFrame } from "@/lib/camstream";
+import { StreamMeter, frameToRgba, grayToRgba, parseCameraFrame, rgbToRgba } from "@/lib/camstream";
 
 function message(header: object, pixels: Uint8Array): ArrayBuffer {
   const h = new TextEncoder().encode(JSON.stringify(header));
@@ -22,7 +22,7 @@ describe("camera stream (MCORE-270)", () => {
     expect(() => parseCameraFrame(new ArrayBuffer(2))).toThrow(/length prefix/);
     const ok = message({ role: "r", frame_id: 1, t_glass_ns: 0, w: 4, h: 4, encoding: "gray8" }, new Uint8Array(3));
     expect(() => parseCameraFrame(ok)).toThrow(/pixels truncated/);
-    const rgb = message({ role: "r", frame_id: 1, t_glass_ns: 0, w: 1, h: 1, encoding: "rgb8" }, new Uint8Array(3));
+    const rgb = message({ role: "r", frame_id: 1, t_glass_ns: 0, w: 1, h: 1, encoding: "bgr16" }, new Uint8Array(3));
     expect(() => parseCameraFrame(rgb)).toThrow(/unsupported/);
     const bad = new ArrayBuffer(8);
     new DataView(bad).setUint32(0, 100, false);
@@ -34,6 +34,16 @@ describe("camera stream (MCORE-270)", () => {
     expect(Array.from(out)).toEqual([10, 10, 10, 255, 200, 200, 200, 255]);
     expect(grayToRgba(new Uint8Array([1, 2]), out)).toBe(out);
     expect(grayToRgba(new Uint8Array([1]), out)).not.toBe(out);
+  });
+
+  it("parses and expands rgb8 frames (cam-spare)", () => {
+    const px = new Uint8Array([1, 2, 3, 4, 5, 6]);
+    const f = parseCameraFrame(message({ role: "cam-spare", frame_id: 1, t_glass_ns: 0, w: 2, h: 1, encoding: "rgb8" }, px));
+    expect(Array.from(frameToRgba(f))).toEqual([1, 2, 3, 255, 4, 5, 6, 255]);
+    const out = rgbToRgba(px);
+    expect(rgbToRgba(px, out)).toBe(out);
+    const g = parseCameraFrame(message({ role: "cam-up", frame_id: 1, t_glass_ns: 0, w: 1, h: 1, encoding: "gray8" }, new Uint8Array([9])));
+    expect(Array.from(frameToRgba(g))).toEqual([9, 9, 9, 255]);
   });
 
   it("measures frame rate and glass-to-UI latency", () => {

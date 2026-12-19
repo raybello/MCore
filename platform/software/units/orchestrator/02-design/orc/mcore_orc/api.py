@@ -679,8 +679,8 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
 
     @app.websocket(f"{API}/ws/camera/{{role}}")
     async def ws_camera(ws: WebSocket, role: str, token: str | None = None):
-        """Every new frame of one camera as a binary message: uint32 BE header length | JSON header | gray8 pixels
-        (devices.isaac_camera wire format, header carries t_glass_ns and t_orc_ns). Without the Isaac Sim bridge
+        """Every new frame of one camera as a binary message: uint32 BE header length | JSON header | pixels, gray8
+        or rgb8 per the header `encoding` (devices.isaac_camera wire format, header carries t_glass_ns and t_orc_ns). Without the Isaac Sim bridge
         the synthetic CameraSim frame is sent at 2 Hz in the same format."""
         if _ws_session(token) is None:
             await ws.close(code=4401)

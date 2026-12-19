@@ -83,6 +83,21 @@ def test_isaac_camera_falls_back_until_frames_arrive():
     assert set(isaac_cameras(hub)) == {"cam-scope", "cam-up", "cam-spare"}
 
 
+def test_rgb8_frames_and_colour_png():
+    a, b = socket.socketpair()
+    with a, b:
+        hdr = {"role": "cam-spare", "frame_id": 2, "t_glass_ns": 0, "w": 4, "h": 2, "encoding": "rgb8"}
+        a.sendall(encode_frame(hdr, bytes(range(24))))
+        h2, p2 = read_frame(b)
+    hub = FrameHub(port=0)
+    hub.put(h2, p2)
+    cam = IsaacCamera("cam-spare", hub)
+    f = cam.frame()
+    assert f.shape == (2, 4, 3) and f[0, 1].tolist() == [3, 4, 5]
+    png = cam.png()
+    assert png.startswith(b"\x89PNG") and png[25] == 2  # IHDR colour type 2 = RGB
+
+
 def test_parse_endpoint():
     assert parse_endpoint("5571") == ("127.0.0.1", 5571)
     assert parse_endpoint("0.0.0.0:6000") == ("0.0.0.0", 6000)

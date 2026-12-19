@@ -109,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         import warp as wp
         from isaacsim.core.prims import SingleArticulation
 
-        from mcore_isaac_rl.sensor_model import SensorModel, luminance, to_display_u8
+        from mcore_isaac_rl.sensor_model import SensorModel, apply_rgb, luminance, to_display_u8
 
         st, sim = V._open_cell(args.usd)
         specs, poses = load_camera_specs(), camera_poses()
@@ -124,6 +124,8 @@ def main(argv: list[str] | None = None) -> int:
         pt = R.up_inspect_point()
         soic_path = R.build_up_target(st, part_specs()["soic8"], pt)
         R.build_up_ring_light(st)
+        R.build_enclosure_lights(st)  # FRM-ENC amber strips: the light inside the closed cell (cam-spare)
+        R.open_enclosure_glazing(st)  # room light through the glazing (not transmitted by RTX real-time)
         arm = SingleArticulation(prim_path="/World/Arm", name="bridge_arm")
         sim.reset()
         arm.initialize()
@@ -136,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
             rc = R.define_camera(st, specs[role], poses[role])
             w, h = int(specs[role].width_px.value) // f * ss, int(specs[role].height_px.value) // f * ss
             rc.resolution = (w, h)
-            R.attach(rc, "cuda", depth=False)
+            R.attach(rc, "cuda", depth=False, hdr=specs[role].channels == 1)  # cam-spare: tone-mapped RGB
             cams[role] = (rc, SensorModel(specs[role], supersample=ss, output_scale_px=float(f)))
         link = HubLink(None if args.no_send else args.hub)
         gif: dict[str, list[np.ndarray]] = {r: [] for r in cams}
@@ -145,9 +147,12 @@ def main(argv: list[str] | None = None) -> int:
         for _ in range(4):
             sim.render()
         for role, (rc, model) in cams.items():  # exposure from the first frame (see verify_p2b_cameras)
+            if model.spec.channels == 3:
+                continue  # RGB overview: RTX auto exposure
             lum = luminance(wp.to_torch(rc.rgb.get_data()), torch)
             # cam-scope: bare Au at fill; others: brightest 0.5 % at fill (auto exposure, UNVERIFIED target)
-            ref = lum.median() if role == "cam-scope" else torch.quantile(lum.flatten()[::16], 0.995)
+            ref = {"cam-scope": lum.median(), "cam-spare": 4.0 * lum.median()}.get(
+                role, torch.quantile(lum.flatten()[::16], 0.995))
             model.white_level = float(ref)
         frame_id = 0
         t_start = time.perf_counter()
@@ -183,13 +188,18 @@ def main(argv: list[str] | None = None) -> int:
             frame_id += 1
             t_glass = time.time_ns()
             for role, (rc, model) in cams.items():
-                lum = luminance(wp.to_torch(rc.rgb.get_data()), torch)
-                defocus = stage.true_position()[2] if role == "cam-scope" else 0.0
-                dn = model.apply(lum, defocus, xp=torch)
-                u8 = to_display_u8(dn, model.spec.bits, torch).contiguous().cpu().numpy()
-                h, w = u8.shape
+                if model.spec.channels == 3:
+                    u8 = apply_rgb(model, wp.to_torch(rc.rgb.get_data()), xp=torch).contiguous().cpu().numpy()
+                    enc = "rgb8"
+                else:
+                    lum = luminance(wp.to_torch(rc.rgb.get_data()), torch)
+                    defocus = stage.true_position()[2] if role == "cam-scope" else 0.0
+                    dn = model.apply(lum, defocus, xp=torch)
+                    u8 = to_display_u8(dn, model.spec.bits, torch).contiguous().cpu().numpy()
+                    enc = "gray8"
+                h, w = u8.shape[:2]
                 msgs.append(encode_frame({"role": role, "frame_id": frame_id, "t_glass_ns": t_glass, "w": w, "h": h,
-                                          "encoding": "gray8", "source": "isaac-sim-rtx"}, u8.tobytes()))
+                                          "encoding": enc, "source": "isaac-sim-rtx"}, u8.tobytes()))
                 if args.record_gif and measuring and frame_id % 4 == 0 and len(gif[role]) < 36:
                     gif[role].append(u8)
             t2 = time.perf_counter()
@@ -227,8 +237,8 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 wd = min(360, frames[0].shape[1])
                 ht = round(frames[0].shape[0] * wd / frames[0].shape[1])
-                ims = [Image.fromarray((f // 8) * 8).resize((wd, ht)).convert("P", palette=Image.ADAPTIVE, colors=32)
-                       for f in frames]
+                ims = [Image.fromarray((f // 8) * 8).convert("RGB").resize((wd, ht))
+                       .convert("P", palette=Image.ADAPTIVE, colors=64 if f.ndim == 3 else 32) for f in frames]
                 path = PACKAGE_ROOT / "img" / f"p2b_{role.replace('-', '_')}_live.gif"
                 ims[0].save(path, save_all=True, append_images=ims[1:], duration=133, loop=0, optimize=True)
                 print(f"[bridge] {path.name} {path.stat().st_size / 1024:.0f} KB", flush=True)

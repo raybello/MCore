@@ -271,7 +271,7 @@ def phase_up(args) -> dict[str, Any]:
 def _save_frame(img_u8: np.ndarray, path: Path, caption: str, max_px: int = 1600) -> int:
     from PIL import Image, ImageDraw, ImageFont
 
-    im = Image.fromarray(img_u8).convert("RGB")
+    im = Image.fromarray(img_u8).convert("RGB")  # gray (h, w) or colour (h, w, 3)
     if im.width > max_px:
         im = im.resize((max_px, round(im.height * max_px / im.width)), Image.LANCZOS)
     bar = 30
@@ -291,7 +291,7 @@ def phase_frames(args) -> dict[str, Any]:
     if True:
         import camera_rig as R
 
-        from mcore_isaac_rl.sensor_model import SensorModel, to_display_u8
+        from mcore_isaac_rl.sensor_model import SensorModel, apply_rgb, to_display_u8
 
         st, sim = _open_cell(args.usd)
         specs = load_camera_specs()
@@ -309,10 +309,14 @@ def phase_frames(args) -> dict[str, Any]:
         soic = part_specs()["soic8"]
         R.build_up_target(st, soic, pt)
         R.build_up_ring_light(st)
+        R.build_enclosure_lights(st)  # FRM-ENC amber strips: the light inside the closed cell (cam-spare)
+        R.open_enclosure_glazing(st)  # room light through the glazing (not transmitted by RTX real-time)
         out = {}
         for role in ("cam-scope", "cam-up", "cam-spare"):
             spec = specs[role]
-            rc = R.attach(R.define_camera(st, spec, poses[role], supersample=1), "cpu", depth=role != "cam-spare")
+            rgb = spec.channels == 3  # cam-spare: tone-mapped colour overview, 2x supersampled
+            rc = R.attach(R.define_camera(st, spec, poses[role], supersample=2 if rgb else 1), "cpu",
+                          depth=not rgb, hdr=not rgb)
             model = SensorModel(spec, noise=True)
             focal = abs(poses[role].eye_deck_m[2] - poses[role].target_deck_m[2])
             cam = R.IsaacCamera(rc, model, sim.render, focal_distance_m=focal, seed=3)
@@ -320,19 +324,28 @@ def phase_frames(args) -> dict[str, Any]:
                 stage.move_to(s0[0] + 1000.0, s0[1] + 1000.0, 0.0)
                 model.white_level = float(np.median(cam.render_lum()))
                 stage.move_to(s0[0] + 120.0, s0[1] - 80.0, 0.0)  # fiducial off-centre in the full field
-            else:
+            elif not rgb:
                 model.white_level = float(np.percentile(cam.render_lum(), 99.5))
-            fr = cam.grab(1)[0]
-            u8 = to_display_u8(fr.data, spec.bits)
+            if rgb:
+                model.supersample = 2
+                for _ in range(30):  # let RTX auto exposure settle
+                    sim.render()
+                u8 = apply_rgb(model, np.asarray(rc.rgb.get_data()), np.random.default_rng(3))
+                shape = list(u8.shape)
+            else:
+                fr = cam.grab(1)[0]
+                u8 = to_display_u8(fr.data, spec.bits)
+                shape = list(fr.data.shape)
             name = {"cam-scope": "p2b_cam_scope_frame.png", "cam-up": "p2b_cam_up_soic8.png",
                     "cam-spare": "p2b_cam_spare_frame.png"}[role]
             cap = {"cam-scope": f"cam-scope (PRS-OPT) RTX | {spec.width_px.value:g}x{spec.height_px.value:g} "
                                 f"| {spec.um_per_px:.3f} um/px | ICD-05 200 um global cross on Au, Mono12",
                    "cam-up": f"cam-up (FDR-UPC) RTX | {spec.width_px.value:g}x{spec.height_px.value:g} | "
                              f"{spec.um_per_px:.3f} um/px | SOIC-8 on the BF LED ring, Mono12",
-                   "cam-spare": "cam-spare RTX | 1280x720 | cell overview (UNVERIFIED camera)"}[role]
+                   "cam-spare": "cam-spare RTX | 1280x720 RGB | cell overview, RTX tone mapper + sensor noise "
+                                "(UNVERIFIED camera)"}[role]
             size = _save_frame(u8, IMG / name, cap)
-            out[role] = {"file": f"img/{name}", "bytes": size, "shape": list(fr.data.shape)}
+            out[role] = {"file": f"img/{name}", "bytes": size, "shape": shape}
             print(f"[frames] {role}: {name} {size / 1024:.0f} KB", flush=True)
             rc.rgb.detach()
             if rc.depth is not None:
@@ -414,10 +427,39 @@ def write_report() -> None:
     L += ["", "## 5. Camera poses (deck frame D, m)", ""]
     L += [f"- `{k}`: eye `{tuple(round(v, 5) for v in p['eye_deck_m'])}` → target "
           f"`{tuple(round(v, 5) for v in p['target_deck_m'])}` ({p['source']})" for k, p in d["poses"].items()]
-    st = d.get("stream")
-    if st:
-        L += ["", "## 6. Live stream (camera_bridge.py -> SW-ORC -> SW-UI)", ""]
-        L += [f"- {k}: `{v}`" for k, v in st.items()]
+    bench = PACKAGE_ROOT / "benchmarks"
+    br = json.loads((bench / "p2b_stream.json").read_text()) if (bench / "p2b_stream.json").exists() else None
+    ui = json.loads((bench / "p2b_stream_ui.json").read_text()) if (bench / "p2b_stream_ui.json").exists() else None
+    if br or ui:
+        L += ["", "## 6. Live stream: Isaac Sim -> SW-ORC -> SW-UI (exit: >= 30 fps, < 50 ms glass-to-UI)", ""]
+    if br:
+        L += [f"`camera_bridge.py` on RBPC (RTX 5070 Ti, Ryzen 5 2600X): all three cameras rendered every loop "
+              f"(cam-scope at 2x its 612 x 512 stream resolution, cam-up and cam-spare at native), sensor model on the "
+              f"GPU, gray8 frames to the SW-ORC hub. **{br['fps_per_stream']} fps per stream** over "
+              f"{br['seconds']} s ({br['loops']} loops); loop p50 `{br['ms_p50']['loop']}` ms / p95 "
+              f"`{br['ms_p95']['loop']}` ms (render `{br['ms_p50']['render']}`, sensor model + copy "
+              f"`{br['ms_p50']['process']}`, send `{br['ms_p50']['send']}` ms p50); VRAM `{br['vram_mib']}` MiB.", ""]
+    if ui:
+        L += [f"Measured in the real SW-UI (web build served by `mcore-orc serve --sim --isaac-cameras`, Chromium with "
+              f"GPU: {ui.get('webgl_renderer', '?')}), from the camera inset's own counters "
+              "(`src/lib/camstream.ts`: latency = draw time - glass time, same host clock), "
+              f"{ui['seconds_per_role']} s per role:", "",
+              "| Stream | fps p50 (min) | Glass-to-UI p50 / p95 / max [ms] | ≥ 30 fps | < 50 ms |",
+              "|---|---:|---:|---|---|"]
+        for role, r in ui["roles"].items():
+            L.append(f"| {role} | `{r['fps_p50']:.1f}` (`{r['fps_min']:.1f}`) | `{r['latency_ms_p50']:.1f}` / "
+                     f"`{r['latency_ms_p95']:.1f}` / `{r['latency_ms_max']:.1f}` | "
+                     f"**{'PASS' if r['fps_p50'] >= 30 else 'FAIL'}** | "
+                     f"**{'PASS' if r['latency_ms_p95'] < 50 else 'FAIL'}** |")
+        L += ["", "SW-ORC runs uvicorn without WebSocket per-message deflate: with it, deflating the noisy frames cost "
+              "~40 ms per cam-up frame (60.7 ms p50 glass-to-client measured, 16.9 ms without)."]
+    tc = bench / "p2b_tiled_camera.json"
+    if tc.exists():
+        t = json.loads(tc.read_text())
+        L += ["", "## 7. Isaac Lab TiledCamera mode (vision-in-the-loop RL)", "",
+              "| Envs | Resolution | Step [ms] | Env-frames/s | VRAM [MiB] |", "|---:|---|---:|---:|---:|"]
+        L += [f"| {r['num_envs']} | {r['resolution'][0]} x {r['resolution'][1]} RGB + depth | `{r['step_ms']}` | "
+              f"`{r['env_frames_per_s']}` | `{r['vram_mib']}` |" for r in t["results"]]
     L.append("")
     OUT_MD.write_text("\n".join(L), encoding="utf-8")
     print(f"[report] wrote {OUT_MD}", flush=True)

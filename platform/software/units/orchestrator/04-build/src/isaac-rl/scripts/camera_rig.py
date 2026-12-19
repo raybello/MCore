@@ -58,12 +58,13 @@ SCOPE_LIGHT_HEIGHT_M = 0.0335
 
 def configure_rtx(settings) -> None:
     """Deterministic, alias-free frames: no temporal AA / DLSS (a temporal filter moves sub-pixel edges between
-    frames); pixel integration is done by supersampling in ``sensor_model``. No frame-rate limiter."""
+    frames); pixel integration is done by supersampling in ``sensor_model``. No frame-rate limiter. The measurement
+    cameras read linear ``HdrColor`` (before the tone mapper); the RGB overview camera reads the tone-mapped ``rgb``
+    with RTX's default tone mapper and auto exposure, like the Phase 1 renders."""
     settings.set("/rtx/post/aa/op", 0)
     settings.set("/rtx/post/dlss/execMode", 0)
     settings.set("/rtx/post/motionblur/enabled", False)
     settings.set("/rtx/post/lensFlares/enabled", False)
-    settings.set("/rtx/post/tonemap/op", 0)  # linear tone curve (sensor model applies the exposure)
     settings.set("/app/runLoops/main/rateLimitEnabled", False)
 
 
@@ -414,3 +415,48 @@ def up_inspect_point(root: Path | None = None) -> tuple[float, float, float]:
     ax = spec.extra["axis_xy_deck_mm"].value
     z = float(spec.extra["hood_top_z_deck_mm"].value) + float(spec.extra["wd_cover_glass_mm"].value)
     return (ax[0] * 1e-3, ax[1] * 1e-3, z * 1e-3)
+
+
+# Amber 590 nm as sRGB (approximate, display only) and an emitter intensity tuned for the overview camera: the strips
+# are specified electrically (9 W, enc_calcs L2), not photometrically, so the intensity is UNVERIFIED.
+AMBER_RGB = (1.0, 0.62, 0.05)
+STRIP_INTENSITY = 6.0e4
+
+
+def build_enclosure_lights(stage, root: Path | None = None) -> list[str]:
+    """FRM-ENC-R05 cell light (``camera_spec.enclosure_lights``) as two rect lights facing down. With the
+    enclosure closed they are the light inside the cell, so the overview camera needs them."""
+    from pxr import Gf, UsdGeom, UsdLux
+
+    from mcore_isaac_rl.camera_spec import enclosure_lights
+
+    paths = []
+    UsdGeom.Scope.Define(stage, "/World/EnclosureLights")
+    for s in enclosure_lights(root or REPO):
+        p = f"/World/EnclosureLights/{s.name}"
+        lt = UsdLux.RectLight.Define(stage, p)
+        lt.CreateWidthAttr(s.length_m)
+        lt.CreateHeightAttr(s.width_m)
+        lt.CreateIntensityAttr(STRIP_INTENSITY)
+        lt.CreateColorAttr(Gf.Vec3f(*AMBER_RGB))
+        UsdGeom.Xformable(lt.GetPrim()).AddTranslateOp(UsdGeom.XformOp.PrecisionDouble).Set(Gf.Vec3d(*s.centre_deck_m))
+        paths.append(p)
+    return paths
+
+
+def open_enclosure_glazing(stage) -> int:
+    """Let room light into the closed cell: FRM-ENC panels pass room light through their amber film (FRM-ENC design
+    7), but RTX real-time does not transmit light through the glazing, so the panel and door bodies (and their
+    opaque twin duplicates) are hidden, as in the Phase 1 renders (render_p1_views.py). Returns the count hidden."""
+    from pxr import UsdGeom
+
+    enc = stage.GetPrimAtPath("/World/Units/FRM_ENC")
+    n = 0
+    if enc:
+        for child in enc.GetChildren():
+            attr = child.GetAttribute("mcore:partName")
+            pname = (attr.Get() if attr else "") or child.GetName()
+            if any(tok in pname.lower() for tok in ("_solid", "_twin", "_pc", "door_")):
+                UsdGeom.Imageable(child).MakeInvisible()
+                n += 1
+    return n

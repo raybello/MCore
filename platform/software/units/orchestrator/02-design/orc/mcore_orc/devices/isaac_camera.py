@@ -5,9 +5,10 @@ frame over TCP to this hub. The hub keeps the latest frame per ICD-06 role; `Isa
 `frame()` / `png()` calls as `CameraSim`, so the run record and `GET /cameras/{role}/frame` need no change, and
 `GET /ws/camera/{role}` streams each new frame to SW-UI as it arrives.
 
-Wire format (one message per frame, both directions little ceremony, no dependency):
+Wire format (one message per frame, no dependency):
     uint32 big-endian header length N | N bytes UTF-8 JSON header | payload
     header: {"role": "cam-scope", "frame_id": 12, "t_glass_ns": 1765..., "w": 640, "h": 535, "encoding": "gray8"}
+    payload: gray8 = w x h bytes (cam-scope, cam-up: mono measurement cameras); rgb8 = w x h x 3 (cam-spare overview)
 `t_glass_ns` is the wall clock (time.time_ns) on the bridge host when the renderer delivered the frame; the hub adds
 `t_orc_ns` on receipt. With bridge, SW-ORC and SW-UI on one host (RBPC) the clocks are the same, so SW-UI computes
 glass-to-UI latency as Date.now() - t_glass_ns / 1e6.
@@ -28,6 +29,7 @@ from .camera import CameraSim, png_bytes
 ROLES = ("cam-scope", "cam-up", "cam-spare")
 MAX_HEADER = 4096
 MAX_PAYLOAD = 64 * 1024 * 1024
+CHANNELS = {"gray8": 1, "rgb8": 3}
 
 
 def encode_frame(header: dict, payload: bytes) -> bytes:
@@ -51,8 +53,8 @@ def read_frame(sock: socket.socket) -> tuple[dict, bytes]:
     if n > MAX_HEADER:
         raise ValueError(f"header of {n} bytes")
     header = json.loads(_recv_exact(sock, n))
-    size = int(header["w"]) * int(header["h"])
-    if header.get("encoding", "gray8") != "gray8" or size > MAX_PAYLOAD:
+    size = int(header["w"]) * int(header["h"]) * CHANNELS.get(header.get("encoding", "gray8"), 0)
+    if size == 0 or size > MAX_PAYLOAD:
         raise ValueError(f"unsupported frame {header}")
     return header, _recv_exact(sock, size)
 
@@ -60,7 +62,7 @@ def read_frame(sock: socket.socket) -> tuple[dict, bytes]:
 @dataclass
 class Latest:
     header: dict
-    pixels: np.ndarray  # uint8 (h, w)
+    pixels: np.ndarray  # uint8 (h, w) gray8 or (h, w, 3) rgb8
 
 
 @dataclass
@@ -117,7 +119,10 @@ class FrameHub:
     def put(self, header: dict, payload: bytes) -> None:
         role = str(header["role"])
         header = dict(header, t_orc_ns=time.time_ns())
-        px = np.frombuffer(payload, np.uint8).reshape(int(header["h"]), int(header["w"]))
+        shape = (int(header["h"]), int(header["w"]))
+        if header.get("encoding", "gray8") == "rgb8":
+            shape += (3,)
+        px = np.frombuffer(payload, np.uint8).reshape(shape)
         with self._cv:
             prev = self.stats.get(role)
             now = time.monotonic()

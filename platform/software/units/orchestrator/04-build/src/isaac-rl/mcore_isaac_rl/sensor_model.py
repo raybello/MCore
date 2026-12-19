@@ -157,6 +157,32 @@ class SensorModel:
         return self.digitise(self.electrons(lum, defocus_um, xp), rng, xp)
 
 
+def apply_rgb(model: SensorModel, rgb, rng: Any = None, xp: Any = np):
+    """RGB overview camera (cam-spare): the tone-mapped 8-bit RTX colour frame (RTX auto exposure) as the signal,
+    box-integrated by ``model.supersample``, with shot and read noise per channel at the camera's full well and
+    8-bit quantisation. No lens blur: the wide-angle PSF is well below one pixel. Returns (h, w, 3) uint8."""
+    c = rgb[..., :3]
+    c = c.astype(np.float64) / 255.0 if xp is np else c.float() / 255.0
+    f = model.supersample
+    if f > 1:
+        h, w = c.shape[0] // f, c.shape[1] // f
+        v = c[: h * f, : w * f].reshape(h, f, w, f, 3)
+        c = v.mean(3).mean(1)
+    fw = float(model.spec.full_well_e.value)
+    read = float(model.spec.read_noise_e.value)
+    e = c * fw
+    if model.noise:
+        if xp is np:
+            rng = rng if rng is not None else np.random.default_rng()
+            e = e + rng.normal(size=e.shape) * np.sqrt(e + read * read)
+        else:
+            e = e + xp.randn_like(e) * xp.sqrt(e + read * read)
+    dn = e / fw * 255.0
+    if xp is np:
+        return np.clip(np.rint(dn), 0, 255).astype(np.uint8)
+    return dn.round().clamp(0, 255).to(xp.uint8)
+
+
 def luminance(rgb, xp: Any = np):
     """Mono response of an RGB(A) render (equal weights: the scene is lit by one narrow-band source and the material
     albedos are set to their reflectance at that wavelength, so the three channels carry the same value)."""

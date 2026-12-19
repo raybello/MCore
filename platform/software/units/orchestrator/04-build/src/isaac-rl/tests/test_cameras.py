@@ -217,3 +217,39 @@ def test_frame_wire_roundtrip():
     assert h["frame_id"] == 3 and p == bytes(range(6))
     with pytest.raises(ValueError):
         decode_frame(msg[:-1])
+
+
+def test_rgb_overview_camera(specs):
+    from mcore_isaac_rl.sensor_model import apply_rgb
+
+    sp = specs["cam-spare"]
+    assert sp.channels == 3 and specs["cam-scope"].channels == 1
+    m = SensorModel(sp, supersample=2, noise=False)
+    rgba = np.zeros((4, 6, 4), np.uint8)
+    rgba[..., 0], rgba[..., 1], rgba[..., 2] = 200, 100, 10
+    out = apply_rgb(m, rgba)
+    assert out.shape == (2, 3, 3) and out.dtype == np.uint8 and out[0, 0].tolist() == [200, 100, 10]
+    m.noise = True
+    assert apply_rgb(m, rgba, np.random.default_rng(0)).std() > 0
+    m1 = SensorModel(sp, supersample=1, noise=False)
+    assert apply_rgb(m1, rgba).shape == (4, 6, 3)
+
+
+def test_rgb8_wire():
+    msg = encode_frame({"role": "cam-spare", "frame_id": 1, "t_glass_ns": 0, "w": 2, "h": 1, "encoding": "rgb8"},
+                       bytes(range(6)))
+    h, p = decode_frame(msg)
+    assert h["encoding"] == "rgb8" and len(p) == 6
+    with pytest.raises(ValueError):
+        decode_frame(encode_frame({"role": "x", "frame_id": 1, "t_glass_ns": 0, "w": 1, "h": 1, "encoding": "yuv"},
+                                  b"\0"))
+
+
+def test_enclosure_strip_lights():
+    from mcore_isaac_rl.camera_spec import enclosure_lights
+
+    front, back = enclosure_lights()
+    assert front.length_m == pytest.approx(0.94) and front.width_m == pytest.approx(0.012)
+    assert front.centre_deck_m[1] == pytest.approx(0.036) and back.centre_deck_m[1] == pytest.approx(0.814)
+    assert front.centre_deck_m[2] == pytest.approx((980.0 - 20.0 - 5.0 - 186.18) * 1e-3)
+    assert "design.md:" in front.source and "enc_params.py:" in front.source

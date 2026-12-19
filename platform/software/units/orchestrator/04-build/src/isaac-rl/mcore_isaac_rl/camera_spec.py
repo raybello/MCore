@@ -71,6 +71,7 @@ class CameraSpec:
     dof_um: SourcedValue | None = None  # quoted full depth of field
     distortion_pct: SourcedValue | None = None
     extra: dict[str, SourcedValue] = field(default_factory=dict)
+    channels: int = 1  # 1 = mono measurement camera (linear HDR + sensor model), 3 = RGB overview (tone-mapped)
 
     @property
     def um_per_px(self) -> float:
@@ -227,6 +228,7 @@ def cam_spare_spec() -> CameraSpec:
         read_noise_e=_unverified("read_noise_e", 3.0, why),
         fill=_unverified("fill", 0.5, why),
         focal_mm=_unverified("focal_mm", 2.8, why + " (wide angle, about 100 deg horizontal on a 1/2.7 in sensor)"),
+        channels=3,  # RGB overview camera (MCORE-270 scope text)
     )
 
 
@@ -343,3 +345,43 @@ def _num_eq(a: str, b: str) -> bool:
         return abs(float(a.replace("+-", "")) - float(b.split(" ")[0])) <= 1e-3 * max(1.0, abs(float(b.split(" ")[0])))
     except ValueError:
         return False
+
+
+ENC_PARAMS_REL = "platform/frame-enclosure/units/enclosure/02-design/calcs/enc_params.py"
+ENC_DESIGN_REL = "platform/frame-enclosure/units/enclosure/02-design/design.md"
+
+
+@dataclass(frozen=True)
+class StripLight:
+    """One FRM-ENC amber LED strip (deck frame D, m): centre, length along x, width along y, emitting down."""
+
+    name: str
+    centre_deck_m: tuple[float, float, float]
+    length_m: float
+    width_m: float
+    source: str
+
+
+def enclosure_lights(root: Path | None = None) -> list[StripLight]:
+    """FRM-ENC-R05 cell light: 2 x 0.94 m amber 590 nm strips on the front and back top rails (FRM-ENC design 7).
+
+    Footprint from enc_params.py: x X_IN0..X_IN1 (the twin.yaml inner walls 30..970), 12.0 mm wide against the front
+    (Y_IN0) and back (Y_IN1) inner faces, emitting face at the top-rail underside Z_TOP0 - 5 = Z_ROOF - P - 5."""
+    root = root or find_repo_root()
+    pl = _placements(root)
+    deck = _deck_top_mm(pl)
+    twin = yaml.safe_load((root / "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml")
+                          .read_text(encoding="utf-8"))
+    x0, x1 = (float(v) for v in twin["walls"]["x"])
+    y0, y1 = (float(v) for v in twin["walls"]["y"])
+    z_roof = float(repo_constant(ENC_PARAMS_REL, "Z_ROOF", root).value)
+    prof = float(repo_constant(ENC_PARAMS_REL, "P", root).value)
+    width = text_value(ENC_PARAMS_REL, r"Y_IN0 \+ ([\d.]+)\)", root)
+    dz = text_value(ENC_PARAMS_REL, r"LED_Z = \(Z_TOP0 - ([\d.]+)", root)
+    z = (z_roof - prof - float(dz.value) - deck) * 1e-3
+    w = float(width.value)
+    design = text_value(ENC_DESIGN_REL, r"(\d+) × 0.94 m amber", root)
+    src = f"{design.ref}; {width.ref}; {dz.ref}; twin.yaml walls"
+    xc, length = 0.5 * (x0 + x1) * 1e-3, (x1 - x0) * 1e-3
+    return [StripLight("led_front", (xc, (y0 + w / 2) * 1e-3, z), length, w * 1e-3, src),
+            StripLight("led_back", (xc, (y1 - w / 2) * 1e-3, z), length, w * 1e-3, src)]
