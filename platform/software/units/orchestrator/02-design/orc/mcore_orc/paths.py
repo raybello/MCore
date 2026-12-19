@@ -19,6 +19,12 @@ def repo_root() -> Path:
     raise FileNotFoundError("MCore repository root not found; set MCORE_ROOT")
 
 
+def text_bytes(path: Path) -> bytes:
+    """A text file's bytes with CRLF line ends as LF, so a hash is the same on a Windows checkout (git
+    core.autocrlf=true) as on Linux and macOS (RBPC, MCORE-265: the raw hash sent the twin to the GLB fork)."""
+    return Path(path).read_bytes().replace(b"\r\n", b"\n")
+
+
 def placements() -> Path:
     return repo_root() / "00-program" / "layout" / "placements.yaml"
 

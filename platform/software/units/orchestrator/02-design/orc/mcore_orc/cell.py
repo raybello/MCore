@@ -47,7 +47,7 @@ def geometry_hash() -> str:
     from . import paths
     h = hashlib.sha256(PLANNER_VERSION.encode())
     for p in (paths.placements(), Path(__file__).resolve().parent / "config" / "twin.yaml"):
-        h.update(p.read_bytes())
+        h.update(paths.text_bytes(p))   # LF on every OS (Windows checkouts have CRLF)
     for cache in ("step_cache.npz", "fork_cache.npz"):
         c = Path(__file__).resolve().parent / "twin" / "data" / cache
         if c.exists():

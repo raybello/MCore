@@ -193,7 +193,7 @@ def fork_parts() -> tuple[list[tuple[str, np.ndarray, np.ndarray]], float, str]:
     if FORK_CACHE.exists():
         z = np.load(FORK_CACHE, allow_pickle=False)
         step = paths.repo_root() / str(z["step"])
-        if step.exists() and hashlib.sha256(step.read_bytes()).hexdigest()[:16] == str(z["hash"]):
+        if step.exists() and hashlib.sha256(paths.text_bytes(step)).hexdigest()[:16] == str(z["hash"]):
             parts = [(str(n), z[f"{k}::v"].astype(float), z[f"{k}::f"].astype(np.int64))
                      for k, n in enumerate(z["names"])]
             return parts, float(z["tol"]), "fork_cache.npz"
