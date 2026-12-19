@@ -1,9 +1,9 @@
 # Phase 1 · 100-Pose FK & Articulated Mechanism Parity Report
 
 - **Plane:** [MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) (SW-ORC)
-- **Timestamp (UTC):** `2026-12-18T09:22:23Z`
-- **Git SHA:** `25cd4a9e7a0e77702ea60945f5fec9574edcb95e`
-- **Transits Geometry Hash:** `aab1dd43ebfb2bd8` (`aab1dd43ebfb2bd8406b6082ed207b49d8af246aca3490c48d0dc501da82876f`)
+- **Timestamp (UTC):** `2026-12-19T03:48:38Z`
+- **Git SHA:** `a1c7ac55a15e1ae21c248dbe8f30e805244bd2d4`
+- **Transits Geometry Hash:** `87b42ae1a08aacc7` (`87b42ae1a08aacc78ce0f1d908d392893e6dd9f0a56b9e3a302a8f97bdeec901`)
 - **Overall Result:** **PASS**
 
 ## 1. 100-Pose reBot B601-DM + ARM-WEE Forward Kinematics Parity
@@ -30,12 +30,12 @@ Compared **100 random valid joint configurations** (seed `263`, within soft limi
 ## 2. Articulated Station Mechanisms (`twin.yaml` 0.0 -> 0.5 -> 1.0 Parity)
 
 - **Mechanisms Passed:** **4/4**
-- **Max Position Error:** **`0.000498 mm`**
-- **Max Orientation Error:** **`0.000008 deg`**
+- **Max Position Error:** **`0.000483 mm`**
+- **Max Orientation Error:** **`0.000015 deg`**
 
 | Mechanism | Type | Target Stroke | Max Pos Err (mm) | Max Ori Err (deg) | Status |
 |---|---|---|---:|---:|---|
-| `CTS-SPN.lid` | prismatic | +55.0 mm (+Z) | `0.000498` | `0.000004` | **PASS** |
-| `WET-BNC.lid` | prismatic | +65.0 mm (+Z) | `0.000376` | `0.000004` | **PASS** |
-| `CUR-HOT.lid` | revolute | +85.0 deg (+Y @ +X edge) | `0.000006` | `0.000008` | **PASS** |
-| `WET-EXH.shutter` | prismatic | +90.0 mm (+Z) | `0.000362` | `0.000005` | **PASS** |
+| `CTS-SPN.lid` | prismatic | +55.0 mm (+Z) | `0.000483` | `0.000005` | **PASS** |
+| `WET-BNC.lid` | prismatic | +65.0 mm (+Z) | `0.000399` | `0.000003` | **PASS** |
+| `CUR-HOT.lid` | revolute | +85.0 deg (+Y @ +X edge) | `0.000035` | `0.000015` | **PASS** |
+| `WET-EXH.shutter` | prismatic | +90.0 mm (+Z) | `0.000367` | `0.000006` | **PASS** |

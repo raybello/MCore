@@ -134,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
         for role in ("cam-scope", "cam-up", "cam-spare"):
             # render at 2x the stream resolution (pixel integration by a 2 x 2 box), same field of view
             f = STREAM_FACTOR[role]
-            ss = min(2, f)
+            ss = 1 if specs[role].channels == 3 else min(2, f)  # RGB overview at stream size: frame-rate headroom
             rc = R.define_camera(st, specs[role], poses[role])
             w, h = int(specs[role].width_px.value) // f * ss, int(specs[role].height_px.value) // f * ss
             rc.resolution = (w, h)

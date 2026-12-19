@@ -434,8 +434,9 @@ def write_report() -> None:
         L += ["", "## 6. Live stream: Isaac Sim -> SW-ORC -> SW-UI (exit: >= 30 fps, < 50 ms glass-to-UI)", ""]
     if br:
         L += [f"`camera_bridge.py` on RBPC (RTX 5070 Ti, Ryzen 5 2600X): all three cameras rendered every loop "
-              f"(cam-scope at 2x its 612 x 512 stream resolution, cam-up and cam-spare at native), sensor model on the "
-              f"GPU, gray8 frames to the SW-ORC hub. **{br['fps_per_stream']} fps per stream** over "
+              f"(cam-scope at 2x its 612 x 512 stream, cam-up at 2x its 728 x 544 stream = native, cam-spare RGB at "
+              f"its 640 x 360 stream), sensor model on the GPU, gray8 (mono) and rgb8 (cam-spare) frames to the SW-ORC "
+              f"hub. **{br['fps_per_stream']} fps per stream** over "
               f"{br['seconds']} s ({br['loops']} loops); loop p50 `{br['ms_p50']['loop']}` ms / p95 "
               f"`{br['ms_p95']['loop']}` ms (render `{br['ms_p50']['render']}`, sensor model + copy "
               f"`{br['ms_p50']['process']}`, send `{br['ms_p50']['send']}` ms p50); VRAM `{br['vram_mib']}` MiB.", ""]

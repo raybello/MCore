@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0",
+  "plane_item": "MCORE-270",
+  "timestamp_utc": "2026-12-19T03:48:03Z",
+  "mcore_git_sha": "a1c7ac55a15e1ae21c248dbe8f30e805244bd2d4",
+  "transits_geometry_hash16": "87b42ae1a08aacc7",
+  "physics_dt_s": 0.0020833333333333333,
+  "deactivated_prims": [],
+  "wall_clock_s": 25.89,
+  "drives": {
+    "CTS-SPN.lid": {
+      "key": "CTS-SPN.lid",
+      "joint_type": "prismatic",
+      "mass_kg": 0.167,
+      "mass_source": "stations/coat-station/units/spin-coater/02-design/calcs/cts_calcs_output.txt:91",
+      "actuator_max": 23.5383,
+      "actuator_unit": "N",
+      "actuator_source": "stations/coat-station/units/spin-coater/02-design/calcs/cts_calcs_output.txt:91 (net lift + lid weight)",
+      "stroke_speed": 0.05,
+      "speed_unit": "m/s",
+      "speed_source": "stations/coat-station/units/spin-coater/02-design/calcs/cts_calcs_output.txt:93",
+      "stiffness": 1176913.5,
+      "damping": 886.6669,
+      "predicted_sag_mm": 0.001392
+    },
+    "WET-BNC.lid": {
+      "key": "WET-BNC.lid",
+      "joint_type": "prismatic",
+      "mass_kg": 0.733945,
+      "mass_source": "stations/wet-station/units/wet-bench/02-design/calcs/bnc_calcs_output.txt:86 (7.2 N lid weight / g)",
+      "actuator_max": 21.0,
+      "actuator_unit": "N",
+      "actuator_source": "stations/wet-station/units/wet-bench/02-design/calcs/bnc_calcs_output.txt:86",
+      "stroke_speed": 0.05,
+      "speed_unit": "m/s",
+      "speed_source": "stations/coat-station/units/spin-coater/02-design/calcs/cts_calcs_output.txt:93 (same CTS-SPN cylinder family, bnc_params.py reuse rule)",
+      "stiffness": 1050000.0,
+      "damping": 1755.7246,
+      "predicted_sag_mm": 0.006857
+    },
+    "CUR-HOT.lid": {
+      "key": "CUR-HOT.lid",
+      "joint_type": "revolute",
+      "mass_kg": 0.164,
+      "mass_source": "stations/cure-station/units/cure-hotplate/02-design/calcs/cur_calcs_output.txt:45",
+      "actuator_max": 0.3,
+      "actuator_unit": "N m",
+      "actuator_source": "stations/cure-station/units/cure-hotplate/02-design/design.md:249 (UNVERIFIED: assumed in the CUR-HOT design, OI-4)",
+      "stroke_speed": 1.48353,
+      "speed_unit": "rad/s",
+      "speed_source": "UNVERIFIED: no lid opening time in the CUR-HOT design; 85 deg in 1.0 s",
+      "stiffness": 2400.0,
+      "damping": 3.6654,
+      "predicted_sag_mm": 0.00858
+    },
+    "WET-EXH.shutter": {
+      "key": "WET-EXH.shutter",
+      "joint_type": "prismatic",
+      "mass_kg": 0.149,
+      "mass_source": "stations/wet-station/units/extraction-containment/02-design/calcs/exh_calcs_output.txt:128",
+      "actuator_max": 15.7,
+      "actuator_unit": "N",
+      "actuator_source": "stations/wet-station/units/extraction-containment/02-design/calcs/exh_calcs_output.txt:128",
+      "stroke_speed": 0.05,
+      "speed_unit": "m/s",
+      "speed_source": "stations/coat-station/units/spin-coater/02-design/calcs/cts_calcs_output.txt:93 (UNVERIFIED for WET-EXH: CTS-SPN meter-out speed used)",
+      "stiffness": 785000.0,
+      "damping": 684.0029,
+      "predicted_sag_mm": 0.001862
+    }
+  },
+  "results": {
+    "CTS-SPN.lid": {
+      "key": "CTS-SPN.lid",
+      "reached_open": 0.0,
+      "hold_err_open_mm": 54.999997,
+      "hold_err_closed_mm": 8e-06,
+      "max_track_err_mm": 54.999997,
+      "max_penetration_mm": 1.980932,
+      "worst_contact": "ARM_INT_C12_park_cradle_column_link3_COTS_saw_cut @ settle 0.0000",
+      "finite": true,
+      "checks": {
+        "finite": true,
+        "full_stroke": false,
+        "hold_open": false,
+        "hold_closed": true,
+        "no_interpenetration": false
+      },
+      "passed": false
+    },
+    "WET-BNC.lid": {
+      "key": "WET-BNC.lid",
+      "reached_open": 0.999931,
+      "hold_err_open_mm": 0.004488,
+      "hold_err_closed_mm": 6e-06,
+      "max_track_err_mm": 0.043184,
+      "max_penetration_mm": 0.0,
+      "worst_contact": "W06_bowl_wall_ring_PP_H_from_pipe @ settle 0.0000",
+      "finite": true,
+      "checks": {
+        "finite": true,
+        "full_stroke": true,
+        "hold_open": true,
+        "hold_closed": true,
+        "no_interpenetration": true
+      },
+      "passed": true
+    },
+    "CUR-HOT.lid": {
+      "key": "CUR-HOT.lid",
+      "reached_open": 1.0,
+      "hold_err_open_mm": 1e-05,
+      "hold_err_closed_mm": 0.0,
+      "max_track_err_mm": 1.486806,
+      "max_penetration_mm": 0.0,
+      "worst_contact": "",
+      "finite": true,
+      "checks": {
+        "finite": true,
+        "full_stroke": true,
+        "hold_open": true,
+        "hold_closed": true,
+        "no_interpenetration": true
+      },
+      "passed": true
+    },
+    "WET-EXH.shutter": {
+      "key": "WET-EXH.shutter",
+      "reached_open": 0.999994,
+      "hold_err_open_mm": 0.000525,
+      "hold_err_closed_mm": 0.0,
+      "max_track_err_mm": 0.008169,
+      "max_penetration_mm": 0.0,
+      "worst_contact": "",
+      "finite": true,
+      "checks": {
+        "finite": true,
+        "full_stroke": true,
+        "hold_open": true,
+        "hold_closed": true,
+        "no_interpenetration": true
+      },
+      "passed": true
+    }
+  },
+  "passed": false
+}

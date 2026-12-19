@@ -1,0 +1,34 @@
+{
+  "base": "http://localhost:8000",
+  "seconds_per_role": 20,
+  "webgl_renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "roles": {
+    "cam-scope": {
+      "samples": 39,
+      "fps_p50": 32.03,
+      "fps_min": 28.19,
+      "latency_ms_p50": 15.4,
+      "latency_ms_p95": 17.1,
+      "latency_ms_max": 26.9,
+      "label": "32.2 fps · 15 ms"
+    },
+    "cam-up": {
+      "samples": 39,
+      "fps_p50": 31.98,
+      "fps_min": 30.94,
+      "latency_ms_p50": 16,
+      "latency_ms_p95": 17.5,
+      "latency_ms_max": 18.5,
+      "label": "31.1 fps · 17 ms"
+    },
+    "cam-spare": {
+      "samples": 39,
+      "fps_p50": 30.81,
+      "fps_min": 29.44,
+      "latency_ms_p50": 24.8,
+      "latency_ms_p95": 27.7,
+      "latency_ms_max": 27.9,
+      "label": "28.9 fps · 28 ms"
+    }
+  }
+}

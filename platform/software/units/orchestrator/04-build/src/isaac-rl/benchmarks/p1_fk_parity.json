@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "plane_item": "MCORE-263",
-  "timestamp_utc": "2026-12-18T09:22:23Z",
-  "mcore_git_sha": "25cd4a9e7a0e77702ea60945f5fec9574edcb95e",
-  "transits_geometry_sha256": "aab1dd43ebfb2bd8406b6082ed207b49d8af246aca3490c48d0dc501da82876f",
-  "transits_geometry_hash16": "aab1dd43ebfb2bd8",
-  "wall_clock_s": 13.273,
+  "timestamp_utc": "2026-12-19T03:48:38Z",
+  "mcore_git_sha": "a1c7ac55a15e1ae21c248dbe8f30e805244bd2d4",
+  "transits_geometry_sha256": "87b42ae1a08aacc78ce0f1d908d392893e6dd9f0a56b9e3a302a8f97bdeec901",
+  "transits_geometry_hash16": "87b42ae1a08aacc7",
+  "wall_clock_s": 14.901,
   "passed": true,
   "fk_parity": {
     "seed": 263,
@@ -76,8 +76,8 @@
   "mechanisms_parity": {
     "checked": 4,
     "passed": 4,
-    "max_pos_err_mm": 0.000498,
-    "max_ori_err_deg": 8e-06,
+    "max_pos_err_mm": 0.000483,
+    "max_ori_err_deg": 1.5e-05,
     "details": {
       "CTS-SPN.lid": {
         "unit_id": "CTS-SPN",
@@ -88,26 +88,26 @@
           0.170053,
           0.132184
         ],
-        "max_pos_err_mm": 0.000498,
-        "max_ori_err_deg": 4e-06,
+        "max_pos_err_mm": 0.000483,
+        "max_ori_err_deg": 5e-06,
         "samples": [
           {
             "value": 0.0,
             "joint_cmd": 0.0,
-            "pos_err_mm": 0.000498,
-            "ori_err_deg": 4e-06
+            "pos_err_mm": 0.000481,
+            "ori_err_deg": 5e-06
           },
           {
             "value": 0.5,
             "joint_cmd": 0.0275,
             "pos_err_mm": 0.000483,
-            "ori_err_deg": 4e-06
+            "ori_err_deg": 5e-06
           },
           {
             "value": 1.0,
             "joint_cmd": 0.055,
-            "pos_err_mm": 0.000481,
-            "ori_err_deg": 4e-06
+            "pos_err_mm": 0.000466,
+            "ori_err_deg": 5e-06
           }
         ],
         "passed": true
@@ -121,26 +121,26 @@
           0.68138,
           0.16113
         ],
-        "max_pos_err_mm": 0.000376,
-        "max_ori_err_deg": 4e-06,
+        "max_pos_err_mm": 0.000399,
+        "max_ori_err_deg": 3e-06,
         "samples": [
           {
             "value": 0.0,
             "joint_cmd": 0.0,
-            "pos_err_mm": 0.000325,
-            "ori_err_deg": 4e-06
+            "pos_err_mm": 0.000398,
+            "ori_err_deg": 3e-06
           },
           {
             "value": 0.5,
             "joint_cmd": 0.0325,
-            "pos_err_mm": 0.000376,
-            "ori_err_deg": 4e-06
+            "pos_err_mm": 0.000399,
+            "ori_err_deg": 3e-06
           },
           {
             "value": 1.0,
             "joint_cmd": 0.065,
-            "pos_err_mm": 0.000326,
-            "ori_err_deg": 4e-06
+            "pos_err_mm": 0.000392,
+            "ori_err_deg": 3e-06
           }
         ],
         "passed": true
@@ -150,30 +150,30 @@
         "type": "revolute",
         "target_stroke": "+85.0 deg (+Y @ +X edge)",
         "pivot_deck_m": [
-          0.94,
+          0.944,
           0.458,
           0.1569
         ],
-        "max_pos_err_mm": 6e-06,
-        "max_ori_err_deg": 8e-06,
+        "max_pos_err_mm": 3.5e-05,
+        "max_ori_err_deg": 1.5e-05,
         "samples": [
           {
             "value": 0.0,
             "joint_cmd": 0.0,
-            "pos_err_mm": 6e-06,
-            "ori_err_deg": 0.0
+            "pos_err_mm": 3.5e-05,
+            "ori_err_deg": 3e-06
           },
           {
             "value": 0.5,
             "joint_cmd": 0.741765,
-            "pos_err_mm": 6e-06,
-            "ori_err_deg": 2e-06
+            "pos_err_mm": 1.3e-05,
+            "ori_err_deg": 9e-06
           },
           {
             "value": 1.0,
             "joint_cmd": 1.48353,
-            "pos_err_mm": 6e-06,
-            "ori_err_deg": 8e-06
+            "pos_err_mm": 2e-05,
+            "ori_err_deg": 1.5e-05
           }
         ],
         "passed": true
@@ -187,26 +187,26 @@
           0.762598,
           0.184103
         ],
-        "max_pos_err_mm": 0.000362,
-        "max_ori_err_deg": 5e-06,
+        "max_pos_err_mm": 0.000367,
+        "max_ori_err_deg": 6e-06,
         "samples": [
           {
             "value": 0.0,
             "joint_cmd": 0.0,
             "pos_err_mm": 0.000362,
-            "ori_err_deg": 5e-06
+            "ori_err_deg": 6e-06
           },
           {
             "value": 0.5,
             "joint_cmd": 0.045,
-            "pos_err_mm": 0.000362,
-            "ori_err_deg": 5e-06
+            "pos_err_mm": 0.000366,
+            "ori_err_deg": 6e-06
           },
           {
             "value": 1.0,
             "joint_cmd": 0.09,
-            "pos_err_mm": 0.000312,
-            "ori_err_deg": 5e-06
+            "pos_err_mm": 0.000367,
+            "ori_err_deg": 6e-06
           }
         ],
         "passed": true

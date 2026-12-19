@@ -26,3 +26,6 @@ pages:
     title: System requirements
     summary: measured minimum and recommended specs for the cell PC and operator machines
     page_id: 50cb0f34-b326-403f-a2a5-20f64f4ed757
+  isaac-sim.md:
+    title: Isaac Sim
+    summary: Isaac Sim on RBPC, the physics cell, RTX cameras and the live camera bridge into SW-ORC and SW-UI

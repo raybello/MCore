@@ -88,6 +88,55 @@ Evidence: `platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks
   model parameter (8 ms from `wee_calcs`), not a simulated result. A true 3-pad variant is the default, so P6
   validation needs no separate model.
 
+## Phase 2b Step 0: Phase 1 defects ([MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/))
+
+Evidence: `platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2b_mechanism_stroke.md`
+(`scripts/verify_mechanisms.py`: every mechanism stroked in PhysX with colliders and gravity on).
+
+- **CUR-HOT hinge on its pin.** The twin and the USD turned the lid about the pan edge; the CAD axis is the C10 pin
+  4.0 mm outboard (`cur_params.py` `HINGE_X`). `twin.yaml` gained `hinge_offset`, read by the SW-ORC validator, the
+  SW-UI scene export and the USD exporter, so one number drives all three; SW-ORC transits were re-planned
+  (geometry `87b42ae1a08aacc7`, 54 legs). The lid now strokes 0–85° with no contact on the pin.
+- **Mechanism drives from the units' calcs.** Lid and shutter masses and actuator forces are read with `file:line`
+  (`mechanism_spec.py`); a stiff, force-limited drive holds within 0.01 mm. Designed sliding fits (rods in their
+  cylinders, a retracted lock pin, the CUR-HOT pan on its bracket faces) are filtered pairs; nothing else is.
+- **PRS-T1S pose is the design pose.** Docked, its stylus tip is on the focal plane (placements.yaml, T1S CAD). The
+  cell therefore carries a `dockState` variant (`empty` default for hand-offs, PRS-DCK-R15; `docked` for tool work).
+- **Open (cross-unit):** the CTS-SPN lid arm M08 and the ARM-INT park-cradle column link3 overlap in the CAD
+  (21.4 mm³, 0.87 mm deep) at every lid height, so the CTS lid cannot stroke in PhysX. Reported for Intake.
+
+## Phase 2b: RTX cameras and the SW-ORC / SW-VIS / SW-UI bridge ([MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/))
+
+Evidence: `platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2b_cameras.md`.
+
+- **Numbers from the units.** cam-scope (PRS-OPT), cam-up (FDR-UPC) optics, photon budget and poses are read from
+  their design and calcs files (`camera_spec.py`, source table in the report). **cam-spare has no source in the
+  repo; all its numbers are UNVERIFIED.** ICD-06 §6.4 still lists `cam-up pixel_size_um: TBD-FDR-UPC` (PGM-REQ).
+- **Camera models.** cam-scope orthographic (object-side telecentric objective) lit by a disk emitter of its entrance
+  pupil (coaxial bright field); cam-up a pinhole at the lens front principal plane with the FDR-UPC LED ring; a shared
+  sensor model (pixel integration, Airy-core + thin-lens defocus blur from rendered depth, distortion, exposure,
+  shot/read noise, 12 bits) that matches SW-VIS `synth`. RTX contributes geometry, materials and lighting; the PSF
+  and depth of field are the model's Gaussian, not the lens' real PSF.
+- **SW-VIS unmodified on rendered frames** through its `Camera`/`Stage` protocols: global-fiducial registration
+  error ≤ 0.21 µm (limit 1.0 µm), autofocus 3σ 0.53 µm over 30 runs (limit 1 µm). cam-up resolves 0402, SOIC-8 and a
+  4 × 4 mm die at 4.929 µm/px with ≤ 0.83 px dimension error on the SOIC-8 and die.
+- **Live bridge.** `camera_bridge.py` renders all three cameras every loop, keeps frames on the GPU, and pushes gray8
+  frames with their glass time to a SW-ORC frame hub (`mcore-orc serve --sim --isaac-cameras`), which serves PNG,
+  `/ws/camera/{role}` and `/cameras/stats`; SW-UI draws the stream and measures fps and glass-to-UI latency. SW-ORC
+  runs without WebSocket per-message deflate (deflating noisy frames cost ~40 ms each). Measured in the real SW-UI
+  with all three streams live: cam-scope 32.0 fps / 15.4 ms, cam-up 32.0 fps / 16.0 ms, cam-spare (RGB) 30.8 fps /
+  24.8 ms glass-to-UI (p50; p95 ≤ 27.7 ms) against ≥ 30 fps and < 50 ms. cam-spare is a colour overview camera lit by
+  the FRM-ENC amber strips (FRM-ENC design §7).
+- **TiledCamera mode** (128 × 128, 64–256 envs) is benchmarked for optional vision-in-the-loop RL (report section 7).
+
+## Phase 6 carry-forward
+
+- **Worst-case friction:** training uses μ_d = μ_s (Phase 2), and PhysX's slip onset follows μ_d. The Phase 6
+  validation harness ([MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/)) must also run
+  **μ_d = 0.85 μ_s** (the lower end of the training randomisation: earliest slip, tan θ ≈ 0.87 μ_s) on every
+  wafer-carrying policy and report the slip margin there, not only at μ_d = μ_s.
+- The CTS-SPN / ARM-INT clash above must be resolved before Phase 6 strokes the CTS lid in the loop.
+
 ## Consequences
 
 - **Positive:** Unlocks GPU-parallel wafer contact physics, RTX camera simulation for `SW-VIS`, and >15k env-steps/sec RL policy training on existing local hardware (RBPC) with zero cloud GPU cost and zero impact on cell PC (`N100`) runtime dependencies (only lightweight ONNX inference + existing `mcore_twin_native` shield will deploy to the cell PC in Phase 6).

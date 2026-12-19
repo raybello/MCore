@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "plane_item": "MCORE-263",
-  "timestamp_utc": "2026-12-19T02:51:18Z",
-  "mcore_git_sha": "2ff4d8d900b145134a3306b0421dd2bd135d74d1",
-  "transits_geometry_sha256": "aab1dd43ebfb2bd8406b6082ed207b49d8af246aca3490c48d0dc501da82876f",
-  "transits_geometry_hash16": "aab1dd43ebfb2bd8",
-  "build_wall_clock_s": 14.89,
+  "timestamp_utc": "2026-12-19T03:47:36Z",
+  "mcore_git_sha": "a1c7ac55a15e1ae21c248dbe8f30e805244bd2d4",
+  "transits_geometry_sha256": "87b42ae1a08aacc78ce0f1d908d392893e6dd9f0a56b9e3a302a8f97bdeec901",
+  "transits_geometry_hash16": "87b42ae1a08aacc7",
+  "build_wall_clock_s": 15.572,
   "stage": {
     "meters_per_unit": 1.0,
     "up_axis": "Z",
@@ -295,6 +295,25 @@
         0.170053,
         0.132184
       ],
+      "drive": {
+        "key": "CTS-SPN.lid",
+        "joint_type": "prismatic",
+        "mass_kg": 0.167,
+        "mass_source": "stations/coat-station/units/spin-coater/02-design/calcs/cts_calcs_output.txt:91",
+        "actuator_max": 23.5383,
+        "actuator_unit": "N",
+        "actuator_source": "stations/coat-station/units/spin-coater/02-design/calcs/cts_calcs_output.txt:91 (net lift + lid weight)",
+        "stroke_speed": 0.05,
+        "speed_unit": "m/s",
+        "speed_source": "stations/coat-station/units/spin-coater/02-design/calcs/cts_calcs_output.txt:93",
+        "stiffness": 1176913.5,
+        "damping": 886.6669,
+        "predicted_sag_mm": 0.001392
+      },
+      "filtered_designed_fits": [
+        "/World/Units/CTS_SPN/static/C03_solenoid_lock_24_V_fail_locked_COTS_simplified",
+        "/World/Units/CTS_SPN/static/C02_guided_cylinder_2x_10_x_55_COTS_simplified"
+      ],
       "static_parts": 41,
       "moving_parts": [
         "C02b cylinder rods (COTS, simplified)",
@@ -318,6 +337,25 @@
         0.800259,
         0.68138,
         0.16113
+      ],
+      "drive": {
+        "key": "WET-BNC.lid",
+        "joint_type": "prismatic",
+        "mass_kg": 0.733945,
+        "mass_source": "stations/wet-station/units/wet-bench/02-design/calcs/bnc_calcs_output.txt:86 (7.2 N lid weight / g)",
+        "actuator_max": 21.0,
+        "actuator_unit": "N",
+        "actuator_source": "stations/wet-station/units/wet-bench/02-design/calcs/bnc_calcs_output.txt:86",
+        "stroke_speed": 0.05,
+        "speed_unit": "m/s",
+        "speed_source": "stations/coat-station/units/spin-coater/02-design/calcs/cts_calcs_output.txt:93 (same CTS-SPN cylinder family, bnc_params.py reuse rule)",
+        "stiffness": 1050000.0,
+        "damping": 1755.7246,
+        "predicted_sag_mm": 0.006857
+      },
+      "filtered_designed_fits": [
+        "/World/Units/WET_BNC/static/C03W_pneumatic_lock_pin_10_spring_extended_air_retract_COTS_simplified",
+        "/World/Units/WET_BNC/static/C02_guided_cylinder_2x_10_x_65_CTS_SPN_C02_family_COTS_simplified"
       ],
       "static_parts": 46,
       "moving_parts": [
@@ -345,6 +383,24 @@
         0.762598,
         0.184103
       ],
+      "drive": {
+        "key": "WET-EXH.shutter",
+        "joint_type": "prismatic",
+        "mass_kg": 0.149,
+        "mass_source": "stations/wet-station/units/extraction-containment/02-design/calcs/exh_calcs_output.txt:128",
+        "actuator_max": 15.7,
+        "actuator_unit": "N",
+        "actuator_source": "stations/wet-station/units/extraction-containment/02-design/calcs/exh_calcs_output.txt:128",
+        "stroke_speed": 0.05,
+        "speed_unit": "m/s",
+        "speed_source": "stations/coat-station/units/spin-coater/02-design/calcs/cts_calcs_output.txt:93 (UNVERIFIED for WET-EXH: CTS-SPN meter-out speed used)",
+        "stiffness": 785000.0,
+        "damping": 684.0029,
+        "predicted_sag_mm": 0.001862
+      },
+      "filtered_designed_fits": [
+        "/World/Units/WET_EXH/static/cyl_body"
+      ],
       "static_parts": 40,
       "moving_parts": [
         "shutter_rod",
@@ -364,9 +420,28 @@
       "mover_prim": "/World/Units/CUR_HOT/CUR_HOT_lid/mover",
       "joint_prim": "/World/Units/CUR_HOT/CUR_HOT_lid/joint",
       "pivot_deck_m": [
-        0.94,
+        0.944,
         0.458,
         0.1569
+      ],
+      "drive": {
+        "key": "CUR-HOT.lid",
+        "joint_type": "revolute",
+        "mass_kg": 0.164,
+        "mass_source": "stations/cure-station/units/cure-hotplate/02-design/calcs/cur_calcs_output.txt:45",
+        "actuator_max": 0.3,
+        "actuator_unit": "N m",
+        "actuator_source": "stations/cure-station/units/cure-hotplate/02-design/design.md:249 (UNVERIFIED: assumed in the CUR-HOT design, OI-4)",
+        "stroke_speed": 1.48353,
+        "speed_unit": "rad/s",
+        "speed_source": "UNVERIFIED: no lid opening time in the CUR-HOT design; 85 deg in 1.0 s",
+        "stiffness": 2400.0,
+        "damping": 3.6654,
+        "predicted_sag_mm": 0.00858
+      },
+      "filtered_designed_fits": [
+        "/World/Units/CUR_HOT/static/M07_hinge_bracket_2",
+        "/World/Units/CUR_HOT/static/M07_hinge_bracket_1"
       ],
       "static_parts": 35,
       "moving_parts": [
@@ -457,12 +532,17 @@
     },
     "PRS-T1S": {
       "source_kind": "step_cache",
-      "placement_mode": "referenced_prs_tool",
+      "placement_mode": "referenced_prs_tool_dock_variant",
       "prim_path": "/World/Units/PRS_T1S",
       "deck_pos_m": [
         0.21,
         0.65,
         0.343
+      ],
+      "dock_state_default": "empty",
+      "dock_state_variants": [
+        "empty",
+        "docked"
       ]
     },
     "PRS-T2P": {
