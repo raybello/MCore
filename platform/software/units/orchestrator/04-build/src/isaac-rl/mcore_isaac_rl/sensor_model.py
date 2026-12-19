@@ -43,12 +43,25 @@ def gaussian_kernel(sigma_px: float) -> np.ndarray:
     return k / k.sum()
 
 
+def _blur_torch(img, k: np.ndarray, xp: Any):
+    """Same separable blur as ``blur`` as two ``conv2d`` passes with replicate padding (one kernel each, GPU)."""
+    f = xp.nn.functional
+    r = len(k) // 2
+    w = xp.as_tensor(k, dtype=img.dtype, device=img.device)
+    x = img[None, None]
+    x = f.conv2d(f.pad(x, (r, r, 0, 0), mode="replicate"), w.view(1, 1, 1, -1))
+    x = f.conv2d(f.pad(x, (0, 0, r, r), mode="replicate"), w.view(1, 1, -1, 1))
+    return x[0, 0]
+
+
 def blur(img, sigma_px: float, xp: Any = np):
-    """Separable Gaussian blur with edge replication (shift-and-add, works for numpy and torch)."""
+    """Separable Gaussian blur with edge replication (numpy: shift-and-add; torch: two conv2d passes)."""
     k = gaussian_kernel(sigma_px)
     r = len(k) // 2
     if r == 0:
         return img
+    if xp is not np and hasattr(xp, "nn"):
+        return _blur_torch(img, k, xp)
     out = img
     for axis in (0, 1):
         n = out.shape[axis]

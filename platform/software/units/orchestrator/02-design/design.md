@@ -587,6 +587,8 @@ transition, alarm, station process (start/end) and safe-state action. `GET /runs
   `frame_id`, `w`, `h`, `t_glass_ns` (when the renderer or camera delivered the frame), `t_orc_ns`, `t_send_ns`. Live
   frames come from the Isaac Sim bridge (`serve --sim --isaac-cameras HOST:PORT`, `devices/isaac_camera.py`); without
   it the synthetic `CameraSim` frame is sent at 2 Hz in the same format (`synthetic: true`). `tests/test_isaac_camera.py`.
+  `serve` runs uvicorn without WebSocket per-message deflate: compressing the noisy camera frames cost ~40 ms per
+  frame (measured, MCORE-270), more than the < 50 ms glass-to-UI budget allows.
 
 ### 10.4 What the app needs that it gets here
 Guided mode = `POST /runs {recipe}` in Production and the step/packml events; advanced mode = Manual + `/plan` +

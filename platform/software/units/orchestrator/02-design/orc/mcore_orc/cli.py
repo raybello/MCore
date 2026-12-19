@@ -92,7 +92,10 @@ def main(argv: list[str] | None = None) -> int:
         app = create_app(lambda: _sim_cell(a.speed, cameras=isaac_cameras(hub) if hub else None), Path(a.data),
                          ui_dir=Path(a.ui_dir) if a.ui_dir else None, camera_hub=hub)
         try:
-            uvicorn.run(app, host=a.host, port=a.port)
+            # No per-message deflate: camera frames (/ws/camera) are noisy and do not compress; deflating a 0.4 MB
+            # frame cost ~40 ms per frame and broke the < 50 ms glass-to-UI budget (MCORE-270). State frames are a
+            # few kB at 30-60 Hz, so the cell LAN does not need compression either.
+            uvicorn.run(app, host=a.host, port=a.port, ws_per_message_deflate=False)
         finally:
             if hub is not None:
                 hub.close()

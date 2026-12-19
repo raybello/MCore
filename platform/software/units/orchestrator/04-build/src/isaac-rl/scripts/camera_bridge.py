@@ -130,9 +130,14 @@ def main(argv: list[str] | None = None) -> int:
 
         cams = {}
         for role in ("cam-scope", "cam-up", "cam-spare"):
-            rc = R.attach(R.define_camera(st, specs[role], poses[role]), "cuda", depth=False)
+            # render at 2x the stream resolution (pixel integration by a 2 x 2 box), same field of view
             f = STREAM_FACTOR[role]
-            cams[role] = (rc, SensorModel(specs[role], supersample=f, output_scale_px=float(f)))
+            ss = min(2, f)
+            rc = R.define_camera(st, specs[role], poses[role])
+            w, h = int(specs[role].width_px.value) // f * ss, int(specs[role].height_px.value) // f * ss
+            rc.resolution = (w, h)
+            R.attach(rc, "cuda", depth=False)
+            cams[role] = (rc, SensorModel(specs[role], supersample=ss, output_scale_px=float(f)))
         link = HubLink(None if args.no_send else args.hub)
         gif: dict[str, list[np.ndarray]] = {r: [] for r in cams}
         t_ms: dict[str, list[float]] = {"render": [], "process": [], "send": [], "loop": []}
@@ -185,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
                 h, w = u8.shape
                 msgs.append(encode_frame({"role": role, "frame_id": frame_id, "t_glass_ns": t_glass, "w": w, "h": h,
                                           "encoding": "gray8", "source": "isaac-sim-rtx"}, u8.tobytes()))
-                if args.record_gif and measuring and frame_id % 3 == 0 and len(gif[role]) < 60:
+                if args.record_gif and measuring and frame_id % 4 == 0 and len(gif[role]) < 36:
                     gif[role].append(u8)
             t2 = time.perf_counter()
             for m in msgs:
@@ -220,10 +225,12 @@ def main(argv: list[str] | None = None) -> int:
             for role, frames in gif.items():
                 if not frames:
                     continue
-                ims = [Image.fromarray(f).resize((min(480, f.shape[1]), round(f.shape[0] * min(480, f.shape[1]) /
-                                                                               f.shape[1]))) for f in frames]
+                wd = min(360, frames[0].shape[1])
+                ht = round(frames[0].shape[0] * wd / frames[0].shape[1])
+                ims = [Image.fromarray((f // 8) * 8).resize((wd, ht)).convert("P", palette=Image.ADAPTIVE, colors=32)
+                       for f in frames]
                 path = PACKAGE_ROOT / "img" / f"p2b_{role.replace('-', '_')}_live.gif"
-                ims[0].save(path, save_all=True, append_images=ims[1:], duration=100, loop=0, optimize=True)
+                ims[0].save(path, save_all=True, append_images=ims[1:], duration=133, loop=0, optimize=True)
                 print(f"[bridge] {path.name} {path.stat().st_size / 1024:.0f} KB", flush=True)
         return 0
     except Exception:
