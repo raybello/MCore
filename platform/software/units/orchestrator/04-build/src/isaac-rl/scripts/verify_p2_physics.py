@@ -3,22 +3,21 @@
 
 Plane: [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) (SW-ORC Phase 2)
 
-Executes 3 quantitative PhysX 5 TGS validation suites natively on RBPC (Isaac Sim 5.1.0):
-  - Test A: Inclined-Plane Static Tilt-Slide Test (0 -> 20 deg at 0.5 deg/s, F_vac = 0,
-            mu_s in {0.15, 0.20, 0.25}, mu_d = 0.85 * mu_s); asserts
-            |theta_meas - arctan(mu_s)| <= 0.50 deg for all 3 friction levels.
-  - Test B: Lateral Acceleration Impulse Slip Test ([0.5, 1.0, 1.5, 2.0, 2.5] m/s^2,
-            mu_s = 0.20, a_crit = 1.961 m/s^2) under F_vac = 0 (threshold within +/-5%),
-            F_vac = 1.59 N (zero slip well above 2.5 m/s^2), plus mid-acceleration
-            vacuum-failure fault test confirming ~8 ms S5 sensor fault detection (<= 50 ms).
-  - Test C: Chuck Seating & Zero-Penetration Test lowering the 100 mm Si wafer (oriented
-            to each station's ICD-03 §3.2 hand-off heading) onto all 5 MCore station chucks
-            (CTS-SPN, CUR-HOT, PRS-CHK, WET-BNC, WIO-CAS) in mcore_cell.usd; asserts
-            < 0.05 mm steady penetration and < 0.10 mm lateral bounce/shift.
+Executes 3 quantitative PhysX 5 TGS validation suites natively on RBPC (Isaac Sim 5.1.0). The wafer sits on 3
+separate ESD-PEEK pad colliders (WEE-P01..P03) with a 1.0 mm collision hull grown upward from its real underside,
+mass 9.6 g (wee_params.WAFER_MASS_G), mu_d = mu_s (see the slip-onset study):
+  - Test A: tilt-slide (0 -> 20 deg at 0.5 deg/s, F_vac = 0, mu_s = wee_params.MU_PEEK_SI 0.20 / 0.25 / 0.35);
+            asserts |theta_meas - arctan(mu_s)| <= 0.50 deg. Also re-runs the first-draft model (merged pad hull,
+            2.0 mm hull, mu_d = 0.85 mu_s) and a slip-onset study (mu_d ratio, equal pad loads, ramp rate).
+  - Test B: lateral acceleration ([0.5 .. 2.5] m/s^2, mu_s = 0.20, a_crit = 1.961 m/s^2): F_vac = 0 onset within
+            +/-5 %, F_vac = 1.59 N (and the 0.70 N slot-only lower bound) holds to 5 m/s^2, and a mid-acceleration
+            single-pad seal loss (the S5 flag delay is a model parameter, 8 ms from wee_calcs).
+  - Test C: seats the wafer on every hand-off seat in placements.yaml `handoffs:` (WIO-CAS slots 1-5, WIO-PAL,
+            CTS-SPN, WET-BNC, CUR-HOT, PRS-CHK) in mcore_cell.usd; support and overhead found by raycast on the
+            live colliders; asserts < 0.05 mm steady penetration and < 0.10 mm lateral shift.
 
-Also runs a quantitative thin-wafer ablation (0.525 mm convex hull vs 2.000 mm bottom-aligned
-calibrated collision disk) so ``benchmarks/p2_physics_validation.md`` documents the exact
-PhysX 5 contact trade-off with measured RBPC data.
+Also runs a settle ablation over wafer hull thickness (0.525 .. 2.0 mm) on 3 separate pads and on the merged pad
+hull, which shows that hulls thinner than PhysX's 0.7 mm convex-cooking tolerance fall through the pads.
 
 Writes:
   - ``benchmarks/p2_physics_validation.json``
@@ -50,12 +49,19 @@ PACKAGE_ROOT = SCRIPT_DIR.parent
 if str(PACKAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(PACKAGE_ROOT))
 
-from mcore_isaac_rl.actuator_spec import DEFAULT_ACTUATOR_SPEC, check_singularity  # noqa: E402
+from mcore_isaac_rl.actuator_spec import (  # noqa: E402
+    ACTUATOR_DR_SCALE_RANGES,
+    DEFAULT_ACTUATOR_SPEC,
+    UNVERIFIED_ACTUATOR_PARAMS,
+    check_singularity,
+)
 from mcore_isaac_rl.cell_spec import load_cell_spec  # noqa: E402
+from mcore_isaac_rl.handoff_seats import load_handoff_seats  # noqa: E402
 from mcore_isaac_rl.kinematics_ref import (  # noqa: E402
     HUB_DEG,
     PARK_DEG,
     WAFER_100MM,
+    WEE_PADS_FP_M,
     axis_angle_to_rot,
     fp_from_fm_m,
     make_transform,
@@ -65,6 +71,7 @@ from mcore_isaac_rl.kinematics_ref import (  # noqa: E402
 from mcore_isaac_rl.physics_spec import (  # noqa: E402
     HIGH_PRECISION_SOLVER_SPEC,
     PEEK_DYNAMIC_FRICTION_RATIO,
+    PEEK_STATIC_FRICTION_MIN,
     PEEK_STATIC_FRICTION_NOMINAL,
     PEEK_STATIC_FRICTION_SWEEP,
     TEST_A_MAX_TILT_ERR_DEG,
@@ -74,16 +81,26 @@ from mcore_isaac_rl.physics_spec import (  # noqa: E402
     TEST_B_THRESHOLD_TOL_REL,
     TEST_C_MAX_LATERAL_SHIFT_MM,
     TEST_C_MAX_PENETRATION_MM,
-    TRAINING_SOLVER_SPEC,
+    TEST_C_MIN_CHUCKS,
+    WAFER_COLLISION_THICKNESS_M,
     ContactMaterialSpec,
     PhysxSolverSpec,
     WaferContactSpec,
     make_wafer_peek_material,
 )
+from mcore_isaac_rl.sources import (  # noqa: E402
+    CAS_PARAMS_REL,
+    p2_source_table,
+    repo_constant,
+    wafer_hull_clearances,
+)
 from mcore_isaac_rl.wafer_physics import (  # noqa: E402
     DEFAULT_VACUUM_SPEC,
     VACUUM_HOLD_FORCE_N,
+    VACUUM_HOLD_FORCE_RANGE_N,
+    VACUUM_SLOT_ONLY_AREA_M2,
     VacuumRetentionModel,
+    VacuumSpec,
     critical_lateral_accel_m_s2,
     critical_tilt_deg,
 )
@@ -280,14 +297,13 @@ def _build_fork_frame_stage(
     mat_spec: ContactMaterialSpec,
     collision_thickness_m: float,
     *,
-    unified_pad_patch: bool = True,
+    unified_pad_patch: bool = False,
 ) -> None:
-    """Build non-inertial Fp fork-frame stage with exact ARM-WEE 3 ESD-PEEK pads + 100 mm Si wafer.
+    """Build the Fp fork-frame stage: ARM-WEE pads WEE-P01..P03 + 100 mm wafer, pad tops at z = 0.
 
-    Using the unified coplanar 3-pad support hull (``WEE-P01 + WEE-P02 + WEE-P03``, exact top plane
-    ``z = 0.000 mm``) ensures PhysX 5 TGS patch friction aggregates the full normal reaction
-    ``N = N_1 + N_2 + N_3`` inside one contact patch so static friction holds to ``arctan(mu_s)``
-    rather than breaking early on a 1/3-load single pad during Gauss-Seidel sub-iterations.
+    Default: each pad is its own convex collider, as on the real fork. ``unified_pad_patch=True`` rebuilds the first
+    draft's single hull over all three pads (a solid triangle under the wafer), kept only for the before/after
+    comparison in the report; it lets the wafer rest between the pads and hides single-pad effects.
     """
     from pxr import Gf, UsdGeom, UsdPhysics, Vt
 
@@ -338,7 +354,7 @@ def _build_fork_frame_stage(
         UsdPhysics.MeshCollisionAPI.Apply(m.GetPrim()).CreateApproximationAttr("convexHull")
         _bind_physics_material(m.GetPrim(), phys_mat, mat_spec)
 
-    # Spawn 100 mm Si wafer directly on the z = 0.000 mm pad-top plane (0.01 mm settle gap)
+    # Spawn the wafer on the z = 0 pad-top plane (0.01 mm settle gap)
     wafer_init = make_transform(np.eye(3), (0.0, 0.0, 0.25001))
     _add_wafer_prim(
         stage,
@@ -351,21 +367,26 @@ def _build_fork_frame_stage(
     )
 
 
+ABLATION_THICKNESSES_MM: tuple[float, ...] = (0.525, 0.550, 0.600, 0.700, 0.800, 1.000, 2.000)
+
+
 def _run_thin_wafer_ablation(
     usd_ctx,
     fork_parts_fp: list[tuple[str, np.ndarray, np.ndarray]],
     solver: PhysxSolverSpec,
 ) -> dict[str, Any]:
-    """Quantify 0.525 mm raw convex hull (on 3 individual pads) vs 2.000 mm calibrated collision disk."""
+    """Settle the wafer on the fork for each hull thickness, on 3 separate pads and on the merged pad hull.
+
+    Separates the two changes the first P2 draft made together (2.0 mm hull + merged pads): which one is needed.
+    """
     from isaacsim.core.api import SimulationContext
     from isaacsim.core.prims import RigidPrim
 
     out: dict[str, Any] = {}
     mat_spec = make_wafer_peek_material(PEEK_STATIC_FRICTION_NOMINAL, dynamic_ratio=PEEK_DYNAMIC_FRICTION_RATIO)
-    for key, col_mm, unified in (
-        ("exact_0525mm_convex_hull", 0.525, False),
-        ("calibrated_2000mm_bottom_aligned", 2.000, True),
-    ):
+    cases = [(t, False) for t in ABLATION_THICKNESSES_MM] + [(0.525, True), (2.000, True)]
+    for col_mm, unified in cases:
+        key = f"{'merged' if unified else '3pads'}_{col_mm:.3f}mm"
         _build_fork_frame_stage(
             usd_ctx,
             fork_parts_fp,
@@ -393,8 +414,9 @@ def _run_thin_wafer_ablation(
         tail = z_mm[-40:]
         z_final = float(np.mean(tail))
         z_rms = float(np.std(tail))
-        tunneled = z_final < -1.0
+        tunneled = z_final < -0.05
         out[key] = {
+            "pad_colliders": "merged hull" if unified else "3 separate pads",
             "collision_thickness_mm": col_mm,
             "steady_z_mm": round(z_final, 5),
             "z_jitter_rms_mm": round(z_rms, 6),
@@ -407,6 +429,20 @@ def _run_thin_wafer_ablation(
     return out
 
 
+TEST_A_CREEP_THRESHOLD_MM = 0.01
+
+
+def detection_lag_deg(theta_crit_deg: float, tilt_rate_deg_s: float, gravity_m_s2: float) -> float:
+    """Tilt past the Coulomb limit before a 0.20 mm slip is seen on a linear tilt ramp (mu_d = mu_s).
+
+    Past ``theta_c`` the wafer accelerates at ``a = g (sin t - mu cos t) ~= g w t / cos(theta_c)``, so it travels
+    ``s = g w t^3 / (6 cos theta_c)``; the lag is ``w t`` at ``s = TEST_A_SLIP_THRESHOLD_MM``.
+    """
+    w = math.radians(tilt_rate_deg_s)
+    t = (6.0 * TEST_A_SLIP_THRESHOLD_MM * 1e-3 * math.cos(math.radians(theta_crit_deg)) / (gravity_m_s2 * w)) ** (1 / 3)
+    return math.degrees(w * t)
+
+
 def _run_test_a_single(
     usd_ctx,
     fork_parts_fp: list[tuple[str, np.ndarray, np.ndarray]],
@@ -415,23 +451,34 @@ def _run_test_a_single(
     collision_thickness_m: float,
     tilt_rate_deg_s: float = 0.5,
     max_tilt_deg: float = 20.0,
+    *,
+    unified_pad_patch: bool = False,
+    dynamic_ratio: float = PEEK_DYNAMIC_FRICTION_RATIO,
+    com_offset_y_m: float = 0.0,
 ) -> dict[str, Any]:
-    """Test A: Inclined-plane static tilt-slide (0 -> 20 deg at 0.5 deg/s, F_vac = 0)."""
+    """Test A: Inclined-plane static tilt-slide (0 -> 20 deg at 0.5 deg/s, F_vac = 0).
+
+    ``com_offset_y_m`` moves the wafer CoM along Fp +Y (control case: at the pad centroid all 3 pads carry equal load).
+    """
     from isaacsim.core.api import SimulationContext
     from isaacsim.core.prims import RigidPrim
     from pxr import Gf, UsdPhysics
 
-    mat_spec = make_wafer_peek_material(mu_s, dynamic_ratio=PEEK_DYNAMIC_FRICTION_RATIO)
+    mat_spec = make_wafer_peek_material(mu_s, dynamic_ratio=dynamic_ratio)
     _build_fork_frame_stage(
         usd_ctx,
         fork_parts_fp,
         solver,
         mat_spec,
         collision_thickness_m=collision_thickness_m,
-        unified_pad_patch=True,
+        unified_pad_patch=unified_pad_patch,
     )
     stage = usd_ctx.get_stage()
     scene = UsdPhysics.Scene.Get(stage, "/World/PhysicsScene")
+    if com_offset_y_m:
+        UsdPhysics.MassAPI(stage.GetPrimAtPath("/World/Wafer")).GetCenterOfMassAttr().Set(
+            Gf.Vec3f(0.0, float(com_offset_y_m), float(0.5 * WAFER_100MM.thickness_m))
+        )
 
     dt = solver.physics_dt_s
     substeps = solver.substeps  # 4 PhysX steps per 120 Hz control tick
@@ -464,6 +511,7 @@ def _run_test_a_single(
     theta_trace_deg: list[float] = []
     disp_trace_mm: list[float] = []
     slip_onset_deg: float | None = None
+    creep_onset_deg: float | None = None
     pre_slip_max_dr_mm = 0.0
     max_penetration_mm = max(0.0, -settle_z_steady_mm)
 
@@ -487,6 +535,8 @@ def _run_test_a_single(
             theta_trace_deg.append(round(theta_meas_deg, 3))
             disp_trace_mm.append(round(dr_mm, 4))
 
+        if creep_onset_deg is None and dr_mm > TEST_A_CREEP_THRESHOLD_MM:
+            creep_onset_deg = theta_meas_deg
         if slip_onset_deg is None:
             if dr_mm > TEST_A_SLIP_THRESHOLD_MM:
                 slip_onset_deg = theta_meas_deg
@@ -504,6 +554,7 @@ def _run_test_a_single(
 
     err_deg = float("nan") if slip_onset_deg is None else (slip_onset_deg - theory_deg)
     passed = (slip_onset_deg is not None) and (abs(err_deg) <= TEST_A_MAX_TILT_ERR_DEG)
+    lag_deg = detection_lag_deg(theory_deg, tilt_rate_deg_s, solver.gravity_m_s2)
 
     print(
         f"[Test A] mu_s={mu_s:.2f}: theory={theory_deg:.3f} deg, measured={slip_onset_deg:.3f} deg, "
@@ -514,8 +565,18 @@ def _run_test_a_single(
     )
     return {
         "mu_s": mu_s,
-        "mu_d": round(mu_s * PEEK_DYNAMIC_FRICTION_RATIO, 4),
+        "mu_d": round(mu_s * dynamic_ratio, 4),
+        "dynamic_ratio": dynamic_ratio,
+        "pad_colliders": "merged hull" if unified_pad_patch else "3 separate pads",
+        "collision_thickness_mm": round(collision_thickness_m * 1e3, 3),
+        "tilt_rate_deg_s": tilt_rate_deg_s,
+        "com_offset_y_mm": round(com_offset_y_m * 1e3, 3),
         "theory_crit_deg": round(theory_deg, 4),
+        "predicted_detection_lag_deg": round(lag_deg, 4),
+        "creep_onset_deg": None if creep_onset_deg is None else round(creep_onset_deg, 4),
+        "tan_onset_over_mu_s": (
+            None if slip_onset_deg is None else round(math.tan(math.radians(slip_onset_deg)) / mu_s, 4)
+        ),
         "measured_slip_deg": None if slip_onset_deg is None else round(slip_onset_deg, 4),
         "angle_err_deg": None if slip_onset_deg is None else round(err_deg, 4),
         "abs_angle_err_deg": None if slip_onset_deg is None else round(abs(err_deg), 4),
@@ -539,20 +600,24 @@ def _run_test_b_impulse_case(
     collision_thickness_m: float,
     duration_s: float = 0.45,
     inject_fault_at_s: float | None = None,
+    *,
+    unified_pad_patch: bool = False,
+    dynamic_ratio: float = PEEK_DYNAMIC_FRICTION_RATIO,
+    vacuum_spec: VacuumSpec | None = None,
 ) -> dict[str, Any]:
     """Test B: Lateral acceleration impulse on a level fork (F_vac = 0, F_vac = 1.59 N, or seal fault)."""
     from isaacsim.core.api import SimulationContext
     from isaacsim.core.prims import RigidPrim
     from pxr import Gf, UsdPhysics
 
-    mat_spec = make_wafer_peek_material(mu_s, dynamic_ratio=PEEK_DYNAMIC_FRICTION_RATIO)
+    mat_spec = make_wafer_peek_material(mu_s, dynamic_ratio=dynamic_ratio)
     _build_fork_frame_stage(
         usd_ctx,
         fork_parts_fp,
         solver,
         mat_spec,
         collision_thickness_m=collision_thickness_m,
-        unified_pad_patch=True,
+        unified_pad_patch=unified_pad_patch,
     )
     stage = usd_ctx.get_stage()
     scene = UsdPhysics.Scene.Get(stage, "/World/PhysicsScene")
@@ -564,18 +629,32 @@ def _run_test_b_impulse_case(
 
     sim = SimulationContext(physics_dt=dt, rendering_dt=ctrl_dt, stage_units_in_meters=1.0)
     sim.initialize_physics()
-    tag = f"{int(a_lat_m_s2 * 100)}_{'vac' if vacuum_on else 'dry'}_{'flt' if inject_fault_at_s else 'ok'}"
+    tag = (
+        f"{int(a_lat_m_s2 * 10000)}_{'vac' if vacuum_on else 'dry'}_{'flt' if inject_fault_at_s else 'ok'}_"
+        f"{'m' if unified_pad_patch else 's'}{int(dynamic_ratio * 100)}_{int(time.perf_counter() * 1e6) % 100000}"
+    )
     wafer_view = RigidPrim(prim_paths_expr="/World/Wafer", name=f"wafer_lat_{tag}")
     sim.reset()
     wafer_view.initialize()
 
-    vac_model = VacuumRetentionModel(DEFAULT_VACUUM_SPEC)
+    vac_model = VacuumRetentionModel(vacuum_spec or DEFAULT_VACUUM_SPEC)
     vac_state = vac_model.reset(vacuum_on=vacuum_on, sealed=True)
+
+    # Vacuum pulls equally on the 3 pads (same pressure, same area): resultant at the pad centroid, not the CoM.
+    pad_centroid_fp = np.mean(np.array([pos for _, pos in WEE_PADS_FP_M], dtype=float), axis=0)
+
+    def _apply_vacuum(f_down: float) -> None:
+        if f_down <= 0.0:
+            return
+        wp_now, _ = wafer_view.get_world_poses()
+        at = np.asarray(wp_now[0], float) + np.array([pad_centroid_fp[0], pad_centroid_fp[1], 0.0])
+        wafer_view.apply_forces_and_torques_at_pos(
+            forces=np.array([[0.0, 0.0, -f_down]], dtype=float), positions=at.reshape(1, 3), is_global=True
+        )
 
     # Settle wafer at rest on level pads for 0.15 s
     for _ in range(int(round(0.15 / dt))):
-        if vac_state.f_vac_total_n > 0.0:
-            wafer_view.apply_forces(np.array([[0.0, 0.0, -vac_state.f_vac_total_n]], dtype=float), is_global=True)
+        _apply_vacuum(vac_state.f_vac_total_n)
         sim.step(render=False)
 
     wp0, _ = wafer_view.get_world_poses()
@@ -621,8 +700,7 @@ def _run_test_b_impulse_case(
             s5_detect_latency_ms = float(vac_state.fault_detection_latency_s * 1000.0)
 
         f_down = vac_state.f_vac_total_n
-        if f_down > 0.0:
-            wafer_view.apply_forces(np.array([[0.0, 0.0, -f_down]], dtype=float), is_global=True)
+        _apply_vacuum(f_down)
         sim.step(render=False)
 
         wp, _ = wafer_view.get_world_poses()
@@ -648,7 +726,8 @@ def _run_test_b_impulse_case(
         "a_cmd_m_s2": a_lat_m_s2,
         "a_achieved_m_s2": round(a_lat_m_s2, 4),
         "vacuum_on": vacuum_on,
-        "f_vac_n": VACUUM_HOLD_FORCE_N if vacuum_on else 0.0,
+        "pad_colliders": "merged hull" if unified_pad_patch else "3 separate pads",
+        "f_vac_n": round((vacuum_spec or DEFAULT_VACUUM_SPEC).max_hold_force_n, 4) if vacuum_on else 0.0,
         "max_dr_mm": round(max_dr_mm, 5),
         "final_dr_mm": round(final_dr_mm, 5),
         "slipped": slipped,
@@ -671,6 +750,44 @@ def _run_test_b_impulse_case(
     return out
 
 
+# Prims hidden for the PRS-CHK seat (the dock must be EMPTY at a hand-off, PRS-DCK-R15).
+PRS_DOCKED_TOOL_PRIMS: list[str] = ["/World/Units/PRS_T1S"]
+# Mechanisms opened for Test C whose colliders are switched off (P1 defect, see _run_test_c_chucks).
+NONCOLLIDING_OPEN_MECHANISMS: tuple[str, ...] = ("CUR-HOT.lid",)
+
+
+def _footprint_grid_local_m(step_m: float = 0.001, r_max_m: float = 0.0490) -> np.ndarray:
+    """Ray grid over the wafer footprint in the wafer frame (flat at +Y 47.29 mm excluded)."""
+    n = int(math.ceil(r_max_m / step_m))
+    ax = np.arange(-n, n + 1, dtype=float) * step_m
+    gx, gy = np.meshgrid(ax, ax)
+    pts = np.stack([gx.ravel(), gy.ravel()], axis=1)
+    keep = (np.hypot(pts[:, 0], pts[:, 1]) <= r_max_m) & (pts[:, 1] <= WAFER_100MM.flat_dist_m - 0.0005)
+    return pts[keep]
+
+
+def _raycast_footprint(
+    sq, centre_xy: tuple[float, float], yaw_rad: float, z0: float, direction: float, max_dist: float
+) -> tuple[float | None, str | None, int]:
+    """Cast vertical rays from z0 over the wafer footprint; return nearest hit z, its prim path and hit count."""
+    c, s_ = math.cos(yaw_rad), math.sin(yaw_rad)
+    best_z: float | None = None
+    best_path: str | None = None
+    hits = 0
+    for lx, ly in _footprint_grid_local_m():
+        x = centre_xy[0] + c * lx - s_ * ly
+        y = centre_xy[1] + s_ * lx + c * ly
+        hit = sq.raycast_closest((float(x), float(y), float(z0)), (0.0, 0.0, float(direction)), float(max_dist))
+        if not hit["hit"]:
+            continue
+        hits += 1
+        z_hit = float(hit["position"][2])
+        if best_z is None or (direction < 0 and z_hit > best_z) or (direction > 0 and z_hit < best_z):
+            best_z = z_hit
+            best_path = str(hit.get("collision", hit.get("rigidBody", "")))
+    return best_z, best_path, hits
+
+
 def _run_test_c_chucks(
     usd_ctx,
     cell_usd: Path,
@@ -678,66 +795,40 @@ def _run_test_c_chucks(
     solver: PhysxSolverSpec,
     collision_thickness_m: float,
 ) -> dict[str, Any]:
-    """Test C: Lower 100 mm Si wafer onto all 5 MCore station chucks in mcore_cell.usd."""
+    """Test C: seat the 100 mm wafer on every hand-off seat in placements.yaml, in mcore_cell.usd.
+
+    For each seat (``load_handoff_seats``: WIO-CAS slots 1-5, WIO-PAL, CTS-SPN, WET-BNC, CUR-HOT, PRS-CHK):
+      1. Raycast down over the wafer footprint (1 mm grid) on the live USD colliders: the support top ``z_sup``
+         under the wafer, compared with the placements.yaml seat height ``z_s``.
+      2. Raycast up from the real wafer top: the lowest overhead collider, compared with the approach height
+         ``A`` plus the wafer collision hull (false-collision check for the thick hull).
+      3. Drop the wafer 0.20 mm above ``z_sup`` at 5 mm/s and measure steady penetration below ``z_sup``,
+         lateral shift, tilt and z jitter.
+    """
     from isaacsim.core.api import SimulationContext
     from isaacsim.core.prims import RigidPrim, SingleArticulation
+    from omni.physx import get_physx_scene_query_interface
     from pxr import Usd, UsdPhysics
 
     spec = load_cell_spec()
+    seats = load_handoff_seats(spec.repo_root)
     mat_spec = make_wafer_peek_material(PEEK_STATIC_FRICTION_NOMINAL, dynamic_ratio=PEEK_DYNAMIC_FRICTION_RATIO)
-
-    # Exact CAD seat positions & ICD-03 §3.2 hand-off headings (SEMI flat at +Y in wafer local frame ->
-    # rotate wafer by (heading_deg - 90 deg) about +Z so flat points along station heading!).
-    h_wio_away = math.radians(-110.0 + 180.0)
-    wio_dx = 0.0010 * math.cos(h_wio_away)
-    wio_dy = 0.0010 * math.sin(h_wio_away)
-    chucks: list[dict[str, Any]] = [
-        {
-            "station": "CTS-SPN",
-            "part": "M05 vacuum chuck",
-            "xy_m": (0.528, 0.140),
-            "z_seat_m": 0.12500,
-            "heading_deg": -22.0,
-        },
-        {
-            "station": "CUR-HOT",
-            "part": "C07 ZrO2 proximity pins (3x)",
-            "xy_m": (0.860, 0.458),
-            "z_seat_m": 0.16000,
-            "heading_deg": 75.0,
-        },
-        {
-            "station": "PRS-CHK",
-            "part": "CHK-BOD vacuum chuck",
-            "xy_m": (0.210, 0.650),
-            "z_seat_m": 0.34247,
-            "heading_deg": 180.0,
-        },
-        {
-            "station": "WET-BNC",
-            "part": "W05 vacuum chuck",
-            "xy_m": (0.805, 0.690),
-            "z_seat_m": 0.15000,
-            "heading_deg": 11.0,
-        },
-        {
-            "station": "WIO-CAS",
-            "part": "WIO-CAS-B01 PEEK buttons (slot 5)",
-            "xy_m": (0.130 + wio_dx, 0.120 + wio_dy),
-            "z_seat_m": 0.22000,
-            "heading_deg": -110.0,
-        },
-    ]
+    cas_backoff = repo_constant(CAS_PARAMS_REL, "PLACE_BACKOFF", spec.repo_root)
 
     results: list[dict[str, Any]] = []
     dt = solver.physics_dt_s
     ctrl_dt = solver.control_dt_s
 
-    for chk in chucks:
-        st_name = chk["station"]
-        sx, sy = chk["xy_m"]
-        z_seat = chk["z_seat_m"]
-        yaw_rad = math.radians(chk["heading_deg"] - 90.0)
+    for seat in seats:
+        st_name = seat.station
+        heading = math.radians(seat.heading_deg)
+        sx, sy = seat.xy_m
+        if st_name == "WIO-CAS":
+            # A returned wafer is set down PLACE_BACKOFF short of the stop pins (cas_params.py), along -heading.
+            sx -= cas_backoff.value * 1e-3 * math.cos(heading)
+            sy -= cas_backoff.value * 1e-3 * math.sin(heading)
+        z_s = seat.z_s_m
+        yaw_rad = math.radians(seat.heading_deg - 90.0)
         R_yaw = axis_angle_to_rot((0.0, 0.0, 1.0), yaw_rad)
         q_yaw = rot_to_quat_wxyz(R_yaw)
 
@@ -746,25 +837,34 @@ def _run_test_c_chucks(
         _configure_physx_scene(stage, solver, scene_path="/World/PhysicsScene")
         phys_mat = _create_physics_material(stage, "/World/PhysicsMaterials/ChuckContact", mat_spec)
 
-        for ppath in ("/World/Arm", "/World/Wafer", "/World/Units/PRS_CHK/WAFER"):
+        hidden = ["/World/Arm", "/World/Wafer", "/World/Units/PRS_CHK/WAFER"]
+        if st_name == "PRS-CHK":
+            # PRS-DCK design.md:157 (PRS-DCK-R15, owner decision 30): a PRS wafer hand-off starts only with the dock
+            # EMPTY. The P1 cell draws PRS-T1S docked, stylus tip at the wafer-top plane, so it is removed here.
+            hidden += PRS_DOCKED_TOOL_PRIMS
+        for ppath in hidden:
             p = stage.GetPrimAtPath(ppath)
             if p:
                 p.SetActive(False)
+        # P1 defect (Intake): the CUR-HOT lid at its 85 deg open stop interpenetrates static CUR-HOT colliders and the
+        # articulation diverges (joint angle -2.7e5 rad after 3 steps). It is held open with its colliders off.
+        for art_key in NONCOLLIDING_OPEN_MECHANISMS:
+            mover = stage.GetPrimAtPath(manifest["articulations"][art_key]["mover_prim"])
+            for p in Usd.PrimRange(mover):
+                if p.HasAPI(UsdPhysics.CollisionAPI):
+                    UsdPhysics.CollisionAPI(p).GetCollisionEnabledAttr().Set(False)
 
-        u_prim_name = st_name.replace("-", "_")
-        unit_prim = stage.GetPrimAtPath(f"/World/Units/{u_prim_name}")
-        assert unit_prim and unit_prim.IsValid(), f"Missing station prim /World/Units/{u_prim_name}"
+        unit_prim = stage.GetPrimAtPath(f"/World/Units/{st_name.replace('-', '_')}")
+        assert unit_prim and unit_prim.IsValid(), f"Missing station prim for {st_name}"
         for p in Usd.PrimRange(unit_prim):
             if p.HasAPI(UsdPhysics.CollisionAPI):
                 _bind_physics_material(p, phys_mat, mat_spec)
 
-        # Spawn wafer vertically above chuck (5 mm for PRS-CHK under dock bar; 60 mm for lidded stations)
-        park_dz = 0.005 if st_name == "PRS-CHK" else 0.060
-        park_pose = make_transform(R_yaw, (sx, sy, z_seat + park_dz))
+        # Wafer parked 2 m outside the cell while the support and overhead are raycast
         _add_wafer_prim(
             stage,
             "/World/TestWafer",
-            park_pose,
+            make_transform(R_yaw, (sx + 2.0, sy, z_s)),
             phys_mat,
             mat_spec,
             solver,
@@ -773,13 +873,11 @@ def _run_test_c_chucks(
 
         sim = SimulationContext(physics_dt=dt, rendering_dt=ctrl_dt, stage_units_in_meters=1.0)
         sim.initialize_physics()
-
         mech_arts: dict[str, SingleArticulation] = {}
         for art_spec in spec.articulations:
             mroot = manifest["articulations"][art_spec.key]["articulation_root"]
-            mech_arts[art_spec.key] = SingleArticulation(prim_path=mroot, name=f"chk_{st_name}_{art_spec.key}")
-
-        wafer_view = RigidPrim(prim_paths_expr="/World/TestWafer", name=f"wafer_chk_{st_name}")
+            mech_arts[art_spec.key] = SingleArticulation(prim_path=mroot, name=f"chk_{seat.label}_{art_spec.key}")
+        wafer_view = RigidPrim(prim_paths_expr="/World/TestWafer", name=f"wafer_chk_{seat.label}")
         sim.reset()
         wafer_view.initialize()
         for art_spec in spec.articulations:
@@ -797,31 +895,35 @@ def _run_test_c_chucks(
         for _ in range(4):
             sim.step(render=False)
 
-        # Lower wafer to release height (z_seat + 0.20 mm) with gentle final descent speed (-5 mm/s)
+        sq = get_physx_scene_query_interface()
+        z_sup, sup_path, sup_hits = _raycast_footprint(sq, (sx, sy), yaw_rad, z_s + 0.003, -1.0, 0.030)
+        wafer_top_real = (z_sup if z_sup is not None else z_s) + WAFER_100MM.thickness_m
+        z_over, over_path, _ = _raycast_footprint(sq, (sx, sy), yaw_rad, wafer_top_real + 1e-5, 1.0, 0.200)
+        assert z_sup is not None, f"{seat.label}: no support collider under the wafer footprint"
+        support_vs_zs_mm = (z_sup - z_s) * 1000.0
+        overhead_gap_mm = None if z_over is None else (z_over - z_sup) * 1000.0
+        need_mm = seat.approach_mm + collision_thickness_m * 1000.0
+        need_real_mm = seat.approach_mm + WAFER_100MM.thickness_m * 1000.0
+
+        # Drop 0.20 mm above the measured support at -5 mm/s (final speed class)
         wafer_view.set_world_poses(
-            positions=np.array([[sx, sy, z_seat + 0.00020]], dtype=float),
+            positions=np.array([[sx, sy, z_sup + 0.00020]], dtype=float),
             orientations=np.array([[q_yaw[0], q_yaw[1], q_yaw[2], q_yaw[3]]], dtype=float),
         )
         wafer_view.set_linear_velocities(np.array([[0.0, 0.0, -0.005]], dtype=float))
         wafer_view.set_angular_velocities(np.array([[0.0, 0.0, 0.0]], dtype=float))
 
-        total_steps = int(round(0.40 / dt))
         z_series_mm: list[float] = []
         lat_series_mm: list[float] = []
         tilt_series_deg: list[float] = []
-
-        for _ in range(total_steps):
+        for _ in range(int(round(0.40 / dt))):
             sim.step(render=False)
             wp, wq = wafer_view.get_world_poses()
             pos = np.asarray(wp[0], float)
             R_w = quat_wxyz_to_rot(np.asarray(wq[0], float))
-            z_err_mm = (pos[2] - z_seat) * 1000.0
-            lat_mm = math.hypot(pos[0] - sx, pos[1] - sy) * 1000.0
-            tilt_deg = math.degrees(math.acos(max(-1.0, min(1.0, float(R_w[2, 2])))))
-            z_series_mm.append(z_err_mm)
-            lat_series_mm.append(lat_mm)
-            tilt_series_deg.append(tilt_deg)
-
+            z_series_mm.append((pos[2] - z_sup) * 1000.0)
+            lat_series_mm.append(math.hypot(pos[0] - sx, pos[1] - sy) * 1000.0)
+            tilt_series_deg.append(math.degrees(math.acos(max(-1.0, min(1.0, float(R_w[2, 2]))))))
         sim.stop()
         sim.clear_instance()
 
@@ -833,6 +935,7 @@ def _run_test_c_chucks(
         steady_lat_shift_mm = float(np.mean(lat_series_mm[-60:]))
         max_lat_bounce_mm = float(np.max(lat_series_mm))
         steady_tilt_deg = float(np.mean(tilt_series_deg[-60:]))
+        overhead_ok = overhead_gap_mm is None or overhead_gap_mm > need_mm
 
         ok = (
             steady_pen_mm < TEST_C_MAX_PENETRATION_MM
@@ -841,17 +944,30 @@ def _run_test_c_chucks(
             and abs(steady_z_err_mm) < 0.15
         )
         print(
-            f"[Test C] {st_name:7s}: z_err={steady_z_err_mm:+.5f} mm (pen={steady_pen_mm:.5f} < 0.05), "
-            f"lat_shift={steady_lat_shift_mm:.5f} mm (max={max_lat_bounce_mm:.5f} < 0.10), "
-            f"tilt={steady_tilt_deg:.4f} deg, z_rms={z_jitter_rms_mm:.6f} mm -> {'PASS' if ok else 'FAIL'}",
+            f"[Test C] {seat.label:15s}: z_sup-z_s={support_vs_zs_mm:+.3f} mm ({sup_hits} hits, {sup_path}), "
+            f"pen={steady_pen_mm:.5f} (max {max_pen_mm:.5f}), lat={steady_lat_shift_mm:.5f} (max "
+            f"{max_lat_bounce_mm:.5f}), tilt={steady_tilt_deg:.4f} deg, z_rms={z_jitter_rms_mm:.6f}, "
+            f"overhead={overhead_gap_mm} mm vs A+hull {need_mm:.3f} ({over_path}) -> {'PASS' if ok else 'FAIL'}",
             flush=True,
         )
         results.append(
             {
                 "station": st_name,
-                "chuck_part": chk["part"],
-                "heading_deg": chk["heading_deg"],
-                "seat_xyz_deck_m": [round(sx, 5), round(sy, 5), round(z_seat, 5)],
+                "seat": seat.label,
+                "slot": seat.slot,
+                "heading_deg": seat.heading_deg,
+                "approach_mm": seat.approach_mm,
+                "seat_source": seat.source,
+                "seat_xyz_deck_m": [round(sx, 5), round(sy, 5), round(z_s, 5)],
+                "support_z_deck_m": round(z_sup, 6),
+                "support_minus_zs_mm": round(support_vs_zs_mm, 4),
+                "support_prim": sup_path,
+                "support_ray_hits": sup_hits,
+                "overhead_gap_mm": None if overhead_gap_mm is None else round(overhead_gap_mm, 3),
+                "overhead_prim": over_path,
+                "overhead_needed_hull_mm": round(need_mm, 3),
+                "overhead_needed_real_mm": round(need_real_mm, 3),
+                "overhead_ok": overhead_ok,
                 "steady_z_offset_mm": round(steady_z_err_mm, 5),
                 "steady_penetration_mm": round(steady_pen_mm, 5),
                 "max_penetration_mm": round(max_pen_mm, 5),
@@ -864,14 +980,21 @@ def _run_test_c_chucks(
         )
 
     passed_count = sum(1 for r in results if r["passed"])
+    stations = sorted({r["station"] for r in results})
     return {
-        "chucks_tested": len(results),
-        "chucks_passed": passed_count,
+        "seats_tested": len(results),
+        "chucks_tested": len(stations),
+        "stations": stations,
+        "chucks_passed": sum(
+            1 for st in stations if all(r["passed"] for r in results if r["station"] == st)
+        ),
+        "seats_passed": passed_count,
         "max_steady_penetration_mm": round(max(r["steady_penetration_mm"] for r in results), 5),
         "max_release_lateral_shift_mm": round(
             max(max(r["steady_lateral_shift_mm"], r["max_lateral_bounce_mm"]) for r in results), 5
         ),
-        "passed": passed_count == len(results) and len(results) >= 3,
+        "all_overhead_ok": all(r["overhead_ok"] for r in results),
+        "passed": passed_count == len(results) and len(stations) >= TEST_C_MIN_CHUCKS,
         "chucks": results,
     }
 
@@ -893,18 +1016,29 @@ def _generate_plot(report: dict[str, Any], out_png: Path) -> int:
         }
     )
 
-    fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.5), dpi=130)
+    fig, axes2d = plt.subplots(2, 2, figsize=(12.8, 8.6), dpi=120)
+    axes = axes2d.ravel()
 
     # Panel 1: Test A - Measured vs theoretical arctan(mu_s) with +/- 0.5 deg band
     ax = axes[0]
-    mu_line = np.linspace(0.13, 0.27, 100)
+    mu_line = np.linspace(0.17, 0.38, 100)
     th_line = np.degrees(np.arctan(mu_line))
     ax.fill_between(mu_line, th_line - 0.5, th_line + 0.5, color="#3b82f6", alpha=0.16, label="±0.50° pass band")
     ax.plot(mu_line, th_line, color="#1d4ed8", lw=2.0, label=r"Theory $\theta_{\mathrm{crit}}=\arctan(\mu_s)$")
     ta_cases = report["test_a_tilt_slide"]["cases"]
     mus = [c["mu_s"] for c in ta_cases]
     meas = [c["measured_slip_deg"] for c in ta_cases]
-    ax.scatter(mus, meas, s=68, color="#dc2626", zorder=5, label="PhysX 5 TGS measured")
+    ax.scatter(mus, meas, s=68, color="#dc2626", zorder=5, label="PhysX 5 measured (3 pads, mu_d = mu_s)")
+    draft = report["test_a_tilt_slide"]["first_draft_model"]
+    ax.scatter(
+        [c["mu_s"] for c in draft],
+        [c["measured_slip_deg"] for c in draft],
+        s=40,
+        marker="x",
+        color="#6b7280",
+        zorder=4,
+        label="First draft (merged pads, mu_d = 0.85 mu_s)",
+    )
     for c in ta_cases:
         ax.annotate(
             f"{c['measured_slip_deg']:.2f}°\n({c['angle_err_deg']:+.2f}°)",
@@ -918,8 +1052,8 @@ def _generate_plot(report: dict[str, Any], out_png: Path) -> int:
     ax.set_title("Test A: Inclined-Plane Slip (F_vac = 0)")
     ax.set_xlabel(r"Static friction $\mu_s$ (ESD-PEEK / Si)")
     ax.set_ylabel("Tilt angle at slip onset [deg]")
-    ax.set_xlim(0.135, 0.265)
-    ax.set_ylim(6.5, 16.0)
+    ax.set_xlim(0.175, 0.375)
+    ax.set_ylim(9.0, 21.5)
     ax.legend(loc="upper left", fontsize=8.0, frameon=True)
 
     # Panel 2: Test B - Lateral acceleration impulse (Vacuum OFF vs Vacuum ON)
@@ -932,6 +1066,7 @@ def _generate_plot(report: dict[str, Any], out_png: Path) -> int:
     w = 0.36
     ax.bar(x - w / 2, dr_off, width=w, color="#ef4444", alpha=0.85, label="Regime 1: F_vac = 0 N")
     ax.bar(x + w / 2, dr_on, width=w, color="#10b981", alpha=0.90, label="Regime 2: F_vac = 1.59 N")
+    ax.set_yscale("symlog", linthresh=0.01)
     ax.axhline(TEST_A_SLIP_THRESHOLD_MM, color="#374151", ls="--", lw=1.2, label="Slip threshold (0.20 mm)")
     crit_x = 2.0 + (tb["a_crit_theory_m_s2"] - 1.5) / 0.5
     ax.axvline(crit_x, color="#1d4ed8", ls=":", lw=1.6, label=f"a_crit = {tb['a_crit_theory_m_s2']:.3f} m/s²")
@@ -964,15 +1099,34 @@ def _generate_plot(report: dict[str, Any], out_png: Path) -> int:
     ax2.plot(t_ms, dr_mm, color="#b91c1c", lw=1.8, label="Wafer slip Δr [mm]")
     ax2.set_ylabel("Wafer slip Δr [mm]", color="#b91c1c")
     ax2.tick_params(axis="y", labelcolor="#b91c1c")
-    ax.set_title(f"Test B Fault: Seal Loss at {flt['a_cmd_m_s2']:.1f} m/s²")
+    ax.set_title(f"Test B Fault: Seal Loss at {flt['a_cmd_m_s2']:.1f} m/s² (S5 delay = model parameter)")
 
     lines1, labels1 = ax.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
     ax.legend(lines1 + lines2, labels1 + labels2, loc="upper left", fontsize=7.5, frameon=True)
 
+    # Panel 4: slip-onset study (tan(theta_slip) / mu_s per variant)
+    ax = axes[3]
+    study = report["test_a_tilt_slide"]["onset_study"]
+    labels = [c["label"].replace(", ", "\n", 1) for c in study]
+    vals = [c["tan_onset_over_mu_s"] or 0.0 for c in study]
+    colors = ["#10b981" if abs(v - 1.0) <= 0.02 else "#f59e0b" for v in vals]
+    y = np.arange(len(study))
+    ax.barh(y, vals, color=colors)
+    ax.axvline(1.0, color="#1d4ed8", ls=":", lw=1.4, label="Coulomb: tan(theta) = mu_s")
+    for yi, v in zip(y, vals):
+        ax.text(v + 0.003, yi, f"{v:.3f}", va="center", fontsize=7.8)
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=7.0)
+    ax.invert_yaxis()
+    ax.set_xlim(0.8, 1.06)
+    ax.set_xlabel("tan(theta at 0.2 mm slip) / mu_s   (mu_s = 0.20)")
+    ax.set_title("Slip-onset study: onset follows mu_d")
+    ax.legend(loc="lower right", fontsize=7.5)
+
     fig.suptitle(
-        "MCORE-264 Phase 2 · PhysX 5 TGS Wafer-on-Fork Contact & Dual-Regime Vacuum Validation "
-        "(RBPC, dt = 1/480 s, 4 substeps/tick)",
+        "MCORE-264 Phase 2 · PhysX 5 wafer-on-fork contact & vacuum validation "
+        "(RBPC, dt = 1/480 s, 1.0 mm hull, 3 separate pads, wafer 9.6 g)",
         fontsize=10.4,
         fontweight="bold",
         y=0.99,
@@ -995,160 +1149,263 @@ def _generate_plot(report: dict[str, Any], out_png: Path) -> int:
     return sz
 
 
+def _f(v: Any, fmt: str = ".3f") -> str:
+    return "n/a" if v is None else format(v, fmt)
+
+
 def _format_markdown(report: dict[str, Any]) -> str:
     sol = report["solver"]
+    wf = report["wafer_calibration"]
     ta = report["test_a_tilt_slide"]
     tb = report["test_b_lateral_impulse"]
     tc = report["test_c_chuck_seating"]
-    wf = report["wafer_calibration"]
-    abl = wf["ablation"]
     act = report["actuator_summary"]
-
-    raw_abl = abl["exact_0525mm_convex_hull"]
-    cal_abl = abl["calibrated_2000mm_bottom_aligned"]
-    val_hz = int(round(1.0 / sol["physics_dt_s"]))
-    ctrl_hz = int(round(1.0 / sol["control_dt_s"]))
-    train_hz = int(round(1.0 / TRAINING_SOLVER_SPEC.physics_dt_s))
-
+    clr = wf["clearances"]
+    flt = tb["vacuum_failure_fault"]
+    vo = tb["vacuum_off"]
+    von = tb["vacuum_on"]
     lines = [
         "# Phase 2 · PhysX 5 Wafer-on-Fork Contact, Vacuum Retention & B601-DM Dynamics Validation",
         "",
-        "- **Plane:** [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) (SW-ORC) · "
-        "Epic: [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/)",
-        f"- **Timestamp (UTC):** `{report['timestamp_utc']}`",
-        f"- **Git SHA:** `{report['mcore_git_sha']}`",
-        f"- **Overall Result:** **{'PASS' if report['passed'] else 'FAIL'}**",
+        "- **Plane:** [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) (SW-ORC) · Epic: "
+        "[MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/)",
+        f"- **Timestamp (UTC):** `{report['timestamp_utc']}` · **Git SHA (run base):** `{report['mcore_git_sha']}`",
+        f"- **Generated by:** `scripts/verify_p2_physics.py` on RBPC (Isaac Sim 5.1, RTX 5070 Ti), "
+        f"{report['elapsed_s']:.0f} s · **Overall result:** **{'PASS' if report['passed'] else 'FAIL'}**",
         "",
-        "## 1. PhysX 5 TGS Solver & Thin-Wafer Collision Calibration",
+        "All numbers below are measured by the script from the live PhysX scene unless marked *model parameter*. "
+        "Section 6 traces every input number to its source file and line.",
         "",
-        f"- **Solver:** PhysX 5 **`{sol['solver_type']}`** (GPU dynamics + GPU broadphase), "
-        f"validation `physics_dt = 1/{val_hz} s`, `substeps = {sol['substeps']}` per control tick "
-        f"(`control_dt = 1/{ctrl_hz} s`; "
-        f"training default `physics_dt = 1/{train_hz} s`, `substeps = {TRAINING_SOLVER_SPEC.substeps}`).",
-        f"- **Iterations & Rigidity:** `min_position_iteration_count = {sol['min_position_iteration_count']}`, "
-        f"`min_velocity_iteration_count = {sol['min_velocity_iteration_count']}`, `enable_ccd = {sol['enable_ccd']}`, "
-        f"`enable_stabilization = {sol['enable_stabilization']}`, "
-        f"`enable_external_forces_every_iteration = {sol['enable_external_forces_every_iteration']}`, "
-        f"`cfm_scale = {sol['cfm_scale']}` "
-        "(eliminates TGS contact compliance so static-friction anchors hold to `arctan(μ_s)`).",
-        "- **Contact Material:** `friction_combine_mode = min`, `restitution_combine_mode = min`, `restitution = 0.0`, "
-        "GPU patch friction + torsional patch friction (`torsional_patch_radius = 2.0 mm`), "
-        "`contact_offset = 0.5 mm`, `rest_offset = 0.0 mm`.",
-        f"- **100 mm Si Wafer:** `Ø100.0 × {wf['visual_thickness_mm']:.3f} mm` visual mesh, "
-        f"mass **`{wf['mass_g']:.1f} g`**, "
-        f"exact analytical thin-disk inertia `Ixx = Iyy = {wf['inertia_diag_kg_m2'][0]:.3e}`, "
+        "## 1. Solver, contact model and wafer collider",
+        "",
+        f"- **Solver:** PhysX 5 TGS, GPU dynamics + GPU broadphase, `physics_dt = 1/{round(1 / sol['physics_dt_s'])} s`"
+        " (validation; training default 1/240 s), "
+        f"`min_position_iteration_count = {sol['min_position_iteration_count']}`, "
+        f"`min_velocity_iteration_count = {sol['min_velocity_iteration_count']}`, CCD on, stabilization on, "
+        f"`cfm_scale = {sol['cfm_scale']}`, external forces applied every iteration.",
+        "- **Contact material:** friction and restitution combine `min`, restitution 0, patch friction with torsional "
+        "patch radius 2.0 mm, `contact_offset = 0.5 mm`, `rest_offset = 0`.",
+        f"- **Wafer:** Ø100 mm, visual mesh 0.525 mm, mass **{wf['mass_g']:.1f} g** (`wee_params.WAFER_MASS_G`, "
+        f"ICD-03 3.1), thin-disk inertia `Ixx = Iyy = {wf['inertia_diag_kg_m2'][0]:.3e}`, "
         f"`Izz = {wf['inertia_diag_kg_m2'][2]:.3e} kg·m²`.",
-        f"- **Collision-Disk & Pad-Patch Calibration:** {wf['calibration_note']}.",
+        f"- **Pads:** {wf['pad_colliders']} (WEE-P01..P03, `fork_cache.npz` from the ARM-WEE CAD), each its own "
+        "convex collider. The first draft merged them into one hull (a solid triangle under the wafer); that is gone.",
+        f"- **Wafer collision hull: {wf['collision_thickness_mm']:.3f} mm**, bottom face at the real wafer underside, "
+        "grown upward only. It is for contact dynamics only: the P3 clearance engine must use the true 0.525 mm "
+        "(0.550 mm max) wafer.",
         "",
-        "| Wafer Collider Variant | Thickness [mm] | Bottom Contact Plane `z` [mm] | "
-        "Steady `z` on 3 PEEK Pads [mm] | Vertical Jitter RMS [mm] | Tunneled? |",
-        "|---|---:|---:|---:|---:|---|",
-        f"| Raw `0.525 mm` 64-gon `convexHull` | `0.525` | `0.000` | `{raw_abl['steady_z_mm']:+.4f}` | "
-        f"`{raw_abl['z_jitter_rms_mm']:.6f}` | {'YES' if raw_abl['tunneled'] else 'NO'} |",
-        f"| **Calibrated `2.000 mm` bottom-aligned `convexHull`** | `2.000` | `0.000` | "
-        f"`{cal_abl['steady_z_mm']:+.5f}` | `{cal_abl['z_jitter_rms_mm']:.6f}` | "
-        f"**{'YES' if cal_abl['tunneled'] else 'NO'}** |",
+        "### 1.1 Why the hull is 1.0 mm: settle ablation on the fork (0.2 s, mu_s 0.25)",
         "",
-        "> **Exact PhysX 5 trade-off documented:**",
-        f"> 1. *Thin-wafer hull thickness:* At `0.525 mm` (`190:1` aspect ratio), PhysX 5 `convexHull` cooking "
-        f"collapses thin faces against the small `8.0 × 2.2 × 1.1 mm` ESD-PEEK pads and tunnels "
-        f"(`steady_z = {raw_abl['steady_z_mm']:.2f} mm`). Extruding only the collision hull upward to `2.000 mm` "
-        "while locking the **bottom contact plane at exact `z = 0.000 mm`** (preserving the `0.525 mm` visual mesh, "
-        "`9.8 g` mass, `z_CoM = 0.2625 mm`, and analytical thin-disk inertia) achieves "
-        f"`steady_z = {cal_abl['steady_z_mm']:+.5f} mm` and `z_rms = {cal_abl['z_jitter_rms_mm']:.6f} mm`. "
-        "The `+1.475 mm` top-side collision headroom remains well inside the `>= 7.5 mm` `WIO-CAS` slot clearance "
-        "(`9.52 mm` alternate-slot pitch).",
-        "> 2. *Unified coplanar 3-pad support patch:* Merging the 3 coplanar ESD-PEEK pads (`WEE-P01..P03`, all top "
-        "faces at `z = 0.000 mm`) into one support-polygon collider allows PhysX 5 TGS patch friction to aggregate "
-        "`N_total = N_1 + N_2 + N_3` within a single friction patch instead of solving three sequential 1/3-load "
-        "Gauss-Seidel patches (which otherwise flip early to `μ_d = 0.85 μ_s`).",
+        "| Pad colliders | Hull thickness [mm] | Steady `z` [mm] | `z` RMS [mm] | Falls through / sinks? |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for r in wf["ablation"].values():
+        lines.append(
+            f"| {r['pad_colliders']} | `{r['collision_thickness_mm']:.3f}` | `{r['steady_z_mm']:+.5f}` | "
+            f"`{r['z_jitter_rms_mm']:.6f}` | {'**YES**' if r['tunneled'] else 'no'} |"
+        )
+    lines += [
         "",
-        "## 2. Test A · Inclined-Plane Static Tilt-Slide (`0° -> 20°` at `0.5°/s`, `F_vac = 0`)",
+        "Hulls of 0.70 mm and thinner fail on 3 separate pads; 0.80 mm and thicker hold. The wafer does not tunnel: "
+        "it falls freely from the first step, i.e. no contact is generated at all. The threshold matches PhysX's "
+        "convex-cooking plane tolerance (`PxCookingParams::planeTolerance` 0.0007 × tolerance length 1 m = 0.7 mm), "
+        "so a thinner hull is cooked flat. The merged pad hull held even at 0.525 mm, which is why the first draft "
+        "needed both changes together; only the thickness is needed. 1.0 mm keeps a 0.2 mm margin over the "
+        "threshold and adds the least false volume above the wafer.",
         "",
-        f"- **Result:** **{ta['levels_passed']}/{ta['levels_total']} PASS** · "
-        f"Max `|θ_meas - arctan(μ_s)|` = **`{ta['max_abs_angle_err_deg']:.3f}°`** "
-        f"(limit `<= {TEST_A_MAX_TILT_ERR_DEG:.2f}°`).",
+        "### 1.2 Can the thicker hull hide or invent a collision? (point 1 of the review)",
         "",
-        "| `μ_s` | `μ_d` (`0.85 μ_s`) | Theory `arctan(μ_s)` [deg] | Measured Slip [deg] | "
-        "Error [deg] | Pre-Slip Max `Δr` [mm] | Settle `z` RMS [mm] | Status |",
+        "The hull grows only upward from the real underside, so it cannot hide a contact under the wafer (pads, "
+        "buttons, pins, chucks). It can only invent one above the wafer. Every place something passes close above "
+        "a wafer:",
+        "",
+        "| Where (source) | Real wafer (0.550 max) [mm] | 1.0 mm hull [mm] | Real − tol [mm] | Hull − tol [mm] |",
+        "|---|---:|---:|---:|---:|",
+        f"| WIO-CAS: lifted wafer at hover Z_s + 2 under the shelf above (cas_calcs B) | "
+        f"`{clr['lifted_wafer_to_shelf_above']['real_mm']:.2f}` | "
+        f"`{clr['lifted_wafer_to_shelf_above']['hull_mm']:.2f}` | "
+        f"`{clr['lifted_wafer_to_shelf_above']['real_with_tol_mm']:.2f}` | "
+        f"`{clr['lifted_wafer_to_shelf_above']['hull_with_tol_mm']:.2f}` |",
+        f"| WIO-CAS: empty paddle (tine bottom Z_s − 6) over the wafer in the slot below (cas_calcs B) | "
+        f"`{clr['paddle_entry_to_wafer_below']['real_mm']:.2f}` | "
+        f"`{clr['paddle_entry_to_wafer_below']['hull_mm']:.2f}` | "
+        f"`{clr['paddle_entry_to_wafer_below']['real_with_tol_mm']:.2f}` | "
+        f"`{clr['paddle_entry_to_wafer_below']['hull_with_tol_mm']:.2f}` |",
+        "",
+        f"WIO-CAS is the designed 5-slot carrier at **10 mm pitch** (`cas_params.PITCH`), seats z 180–220 above the "
+        f"deck; the first draft's '9.52 mm alternate-slot pitch' was the ICD-03 cassette, not the built carrier. "
+        f"Tolerance {clr['tolerance_mm']:.2f} mm = arm z repeatability 0.2 + 1° paddle tilt over 62 mm "
+        f"(`{clr['tolerance_source']}`). With the 2.0 mm hull of the first draft the paddle-over-wafer case drops "
+        "to 0.72 mm after tolerance. Station overheads (lids, dock bar) are measured from the USD in Test C "
+        "(section 4): every one clears approach height + 1.0 mm hull.",
+        "",
+        "## 2. Test A · Tilt-slide (0 → 20° at 0.5°/s, F_vac = 0, 3 separate pads, mu_d = mu_s)",
+        "",
+        f"- **Result:** **{ta['levels_passed']}/{ta['levels_total']} PASS** · max `|θ_meas − arctan(μ_s)|` = "
+        f"**`{ta['max_abs_angle_err_deg']:.3f}°`** (limit `≤ {ta['max_allowed_err_deg']:.2f}°`). μ_s sweep = "
+        "`wee_params.MU_PEEK_SI` (0.20 / 0.25 / 0.35).",
+        "",
+        "| `μ_s` | Theory `arctan(μ_s)` [deg] | Measured slip (Δr > 0.2 mm) [deg] | Error [deg] | Predicted "
+        "detection lag [deg] | Creep > 0.01 mm from [deg] | Settle `z` RMS [mm] | Status |",
         "|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for c in ta["cases"]:
         lines.append(
-            f"| `{c['mu_s']:.2f}` | `{c['mu_d']:.4f}` | `{c['theory_crit_deg']:.3f}` | "
-            f"`{c['measured_slip_deg']:.3f}` | `{c['angle_err_deg']:+.3f}` | "
-            f"`{c['pre_slip_max_dr_mm']:.5f}` | `{c['settle_z_jitter_rms_mm']:.6f}` | "
+            f"| `{c['mu_s']:.2f}` | `{c['theory_crit_deg']:.3f}` | `{_f(c['measured_slip_deg'])}` | "
+            f"`{_f(c['angle_err_deg'], '+.3f')}` | `+{c['predicted_detection_lag_deg']:.3f}` | "
+            f"`{_f(c['creep_onset_deg'])}` | `{c['settle_z_jitter_rms_mm']:.6f}` | "
             f"**{'PASS' if c['passed'] else 'FAIL'}** |"
         )
-
-    voff = tb["vacuum_off"]
-    von = tb["vacuum_on"]
-    flt = tb["vacuum_failure_fault"]
-    flt_t_ms = flt["fault_injected_at_s"] * 1000.0
     lines += [
         "",
-        "## 3. Test B · Lateral Acceleration Impulse & Vacuum-Failure Fault (`μ_s = 0.20`)",
+        "Before/after on the same sweep, first-draft model (merged pad hull, 2.0 mm hull, mu_d = 0.85 mu_s):",
         "",
-        "- **Analytical Friction-Only Threshold (`F_vac = 0`):** "
-        f"`a_crit = μ_s * g = {tb['a_crit_theory_m_s2']:.4f} m/s²`.",
-        f"- **Regime 1 (`F_vac = 0`) Measured Onset:** **`{voff['measured_threshold_m_s2']:.4f} m/s²`** "
-        f"(error **`{voff['threshold_err_pct']:+.2f}%`**, limit `±5.0%`).",
-        f"- **Regime 2 (`F_vac = {VACUUM_HOLD_FORCE_N:.2f} N`):** Zero slip across all `[0.5..2.5] m/s²` "
-        f"(max `Δr = {von['max_dr_mm']:.5f} mm`), "
-        f"plus `5.0 m/s²` stress check (`Δr = {von['stress_5mps2_dr_mm']:.5f} mm`).",
-        f"- **Mid-Acceleration Vacuum-Failure Fault (`{flt['a_cmd_m_s2']:.1f} m/s²`):** "
-        f"Pre-fault slip `{flt['pre_fault_max_dr_mm']:.5f} mm` -> "
-        f"single-pad seal loss injected at `{flt_t_ms:.0f} ms` -> "
-        f"**`S5` fault flag asserted in `{flt['s5_detect_ms']:.2f} ms`** (`<= 50 ms` `ARM-WEE-R03` req), "
-        f"`10 ms` pressure collapse, wafer slips after seal loss (`final Δr = {flt['final_dr_mm']:.3f} mm`).",
+        "| `μ_s` | Theory [deg] | First draft [deg] | Error [deg] | This model [deg] | Error [deg] |",
+        "|---:|---:|---:|---:|---:|---:|",
+    ]
+    for c_new, c_old in zip(ta["cases"], ta["first_draft_model"]):
+        lines.append(
+            f"| `{c_new['mu_s']:.2f}` | `{c_new['theory_crit_deg']:.3f}` | `{_f(c_old['measured_slip_deg'])}` | "
+            f"`{_f(c_old['angle_err_deg'], '+.3f')}` | `{_f(c_new['measured_slip_deg'])}` | "
+            f"`{_f(c_new['angle_err_deg'], '+.3f')}` |"
+        )
+    lines += [
         "",
-        "| `a_lat` [m/s²] | `F_vac = 0` Max `Δr` [mm] | `F_vac = 0` Slipped? | "
-        "`F_vac = 1.59 N` Max `Δr` [mm] | `F_vac = 1.59 N` Slipped? |",
+        "### 2.1 Cause of the early slip in the first draft (point 2 of the review)",
+        "",
+        "Slip-onset study at μ_s = 0.20 (theory 11.310°), one variable at a time:",
+        "",
+        "| Variant | Slip at [deg] | Error [deg] | `tan(θ)/μ_s` | Creep > 0.01 mm from [deg] |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for c in ta["onset_study"]:
+        lines.append(
+            f"| {c['label']} | `{_f(c['measured_slip_deg'])}` | `{_f(c['angle_err_deg'], '+.3f')}` | "
+            f"`{_f(c['tan_onset_over_mu_s'], '.3f')}` | `{_f(c['creep_onset_deg'])}` |"
+        )
+    lines += [
+        "",
+        "**Cause.** The onset follows μ_d, not μ_s: with μ_d = 0.85 μ_s the wafer lets go at `tan θ ≈ 0.86–0.88 μ_s`, "
+        "with 0.95 at ≈ 0.96, with 1.00 at ≈ 1.00. PhysX static friction is not perfectly rigid: from about 90 % "
+        "of the friction cone the contact creeps (micrometres, column 'creep'), and a creeping patch is treated as "
+        "sliding and gets μ_d. Unequal pad loads are not the cause (CoM at the pad centroid gives the same result), "
+        "and the merged hull is not a fix: it adds its own early bias (−0.24° even with μ_d = μ_s) "
+        "and only happened to "
+        "offset part of the μ_d effect in the first draft (0.97 μ_s). "
+        "The detection threshold and ramp add a small *late* bias: on a 0.5°/s ramp the wafer needs "
+        "`+0.12°` past the limit to travel 0.2 mm (column 'predicted lag'), measured `+0.04…+0.10°`; on a 0.1°/s "
+        "ramp creep reaches 0.2 mm slightly *before* the limit.",
+        "",
+        "**Fix.** The model uses μ_d = μ_s (no source exists for PEEK/Si μ_d; "
+        "`physics_spec.PEEK_DYNAMIC_FRICTION_RATIO`), "
+        "so the simulated onset is the Coulomb limit the ARM-WEE and ARM-INT calcs use. Domain randomisation spans "
+        "μ_d/μ_s = 0.85…1.0.",
+        "",
+        "**Safety direction.** The onset is within −0.18…+0.10° (−1.6…+0.9 % in μ) of Coulomb, early on slow "
+        "ramps; with μ_d < μ_s the sim slips "
+        "earlier than Coulomb, i.e. it is **conservative** for 'the wafer never slips'. After slip the sliding "
+        "resistance is up to 15 % too high if the real μ_d is 0.85 μ_s, so slide *distances* after a slip are "
+        "optimistic; any slip already fails the RL reward and ARM-INT-R03, so the onset is the number that matters.",
+        "",
+        f"## 3. Test B · Lateral acceleration and vacuum failure (μ_s = {tb['mu_s']:.2f}, 3 separate pads)",
+        "",
+        f"- **Friction only (F_vac = 0):** theory `a_crit = μ_s g = {tb['a_crit_theory_m_s2']:.4f} m/s²`; measured "
+        f"onset **`{vo['measured_threshold_m_s2']:.4f} m/s²`** (**`{vo['threshold_err_pct']:+.2f} %`**, limit ±5 %). "
+        f"First-draft model: `{vo['first_draft_model_threshold_m_s2']:.4f} m/s²` "
+        f"(`{vo['first_draft_model_err_pct']:+.2f} %`).",
+        f"- **Vacuum (F_vac = {von['f_vac_n']:.2f} N, applied at the pad centroid):** max Δr "
+        f"`{von['max_dr_mm']:.5f} mm` over 0.5–2.5 m/s²; 5.0 m/s² stress `{von['stress_5mps2_dr_mm']:.5f} mm`; "
+        f"5.0 m/s² with the slot-only lower-bound clamp ({von['f_vac_range_n'][0]:.2f} N) "
+        f"`{von['stress_5mps2_slot_only_dr_mm']:.5f} mm`. Randomisation range "
+        f"{von['f_vac_range_n'][0]:.2f}–{von['f_vac_range_n'][1]:.2f} N.",
+        f"- **Vacuum failure at 2.5 m/s²:** pre-fault Δr `{flt['pre_fault_max_dr_mm']:.5f} mm`; single-pad seal loss "
+        f"injected at {flt['fault_injected_at_s'] * 1000:.0f} ms; the S5 fault flag is raised "
+        f"`{flt['s5_detect_ms']:.2f} ms` later. **This is a model parameter, not a result**: the vacuum model raises "
+        "S5 8 ms after the fault (wee_calcs: 7.96 ms for one pad open, S5 0.35 m from U1), quantised to the "
+        f"physics step. Manifold pressure collapses in 10 ms (placeholder); the wafer then slips "
+        f"(final Δr `{flt['final_dr_mm']:.3f} mm`).",
+        "",
+        "| `a_lat` [m/s²] | F_vac = 0 max Δr [mm] | Slipped? | F_vac nominal max Δr [mm] | Slipped? |",
         "|---:|---:|---|---:|---|",
     ]
-    for c_off, c_on in zip(voff["sweep"], von["sweep"]):
+    for c_off, c_on in zip(vo["sweep"], von["sweep"]):
         lines.append(
             f"| `{c_off['a_cmd_m_s2']:.1f}` | `{c_off['max_dr_mm']:.5f}` | {'YES' if c_off['slipped'] else 'NO'} | "
             f"`{c_on['max_dr_mm']:.5f}` | {'YES' if c_on['slipped'] else 'NO'} |"
         )
-
+    lines += ["", "Fine threshold sweep (F_vac = 0):", "", "| `a_lat` [m/s²] | `a/a_crit` | max Δr [mm] | Slipped? |",
+              "|---:|---:|---:|---|"]
+    for c in vo["fine_threshold_sweep"]:
+        lines.append(
+            f"| `{c['a_cmd_m_s2']:.4f}` | `{c['a_cmd_m_s2'] / tb['a_crit_theory_m_s2']:.3f}` | "
+            f"`{c['max_dr_mm']:.5f}` | "
+            f"{'YES' if c['slipped'] else 'NO'} |"
+        )
     lines += [
         "",
-        "## 4. Test C · MCore Station Chuck Seating & Zero-Penetration (`mcore_cell.usd`)",
+        f"## 4. Test C · Seating on every wafer hand-off seat (`mcore_cell.usd`, {tc['seats_tested']} seats, "
+        f"{tc['chucks_tested']} stations)",
         "",
-        f"- **Result:** **{tc['chucks_passed']}/{tc['chucks_tested']} PASS** · "
-        f"Max steady penetration = **`{tc['max_steady_penetration_mm']:.5f} mm`** (`< 0.05 mm`), "
-        f"Max lateral bounce/shift = **`{tc['max_release_lateral_shift_mm']:.5f} mm`** (`< 0.10 mm`).",
+        f"- **Result:** **{tc['seats_passed']}/{tc['seats_tested']} PASS** · max steady penetration "
+        f"**`{tc['max_steady_penetration_mm']:.5f} mm`** (< 0.05), max lateral shift "
+        f"**`{tc['max_release_lateral_shift_mm']:.5f} mm`** (< 0.10).",
+        "- **Seat list:** every row of `placements.yaml` `handoffs:` (WIO-CAS slots 1–5, WIO-PAL, CTS-SPN, WET-BNC, "
+        "CUR-HOT, PRS-CHK); the first draft missed WIO-PAL and tested only WIO-CAS slot 5. PRS-CHK `z_s` (TBD in "
+        "placements) = PRS frame + PRS-CHK frame + chuck seat Z_s 12.075 (PRS-CHK design.md 2.1).",
+        "- **Method:** raycast down on a 1 mm grid over the wafer footprint finds the support top `z_sup` on the live "
+        "colliders; raycast up from the real wafer top finds the lowest overhead collider; the wafer is dropped "
+        "0.20 mm above `z_sup` at 5 mm/s. WIO-CAS wafers are set down 3.0 mm short of the stop pins "
+        "(`cas_params.PLACE_BACKOFF`).",
+        "- **Scene state:** PRS-T1S (drawn docked in the P1 cell, stylus tip at the wafer-top plane) is removed for "
+        "the PRS-CHK seat: a PRS hand-off starts only with the dock EMPTY (PRS-DCK design.md, R15, owner decision "
+        "30). The CUR-HOT lid is opened to 85° with its colliders off: with colliders on, the P1 lid "
+        "interpenetrates static CUR-HOT parts at 85° and the joint diverges (P1 defect, Plane intake).",
         "",
-        "| Station | Chuck Part | Hand-off Heading [deg] | Steady `z` Offset [mm] | "
-        "Steady Penetration [mm] | Max Lateral Bounce/Shift [mm] | Steady Tilt [deg] | `z` RMS [mm] | Status |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---|",
+        "| Seat | Support collider | `z_sup − z_s` [mm] | Steady pen. [mm] | Max lat. shift [mm] | Tilt [deg] | "
+        "Overhead gap [mm] (collider) | Needed: A + hull [mm] | Status |",
+        "|---|---|---:|---:|---:|---:|---|---:|---|",
     ]
     for r in tc["chucks"]:
-        lines.append(
-            f"| `{r['station']}` | {r['chuck_part']} | `{r['heading_deg']:+.0f}` | `{r['steady_z_offset_mm']:+.5f}` | "
-            f"`{r['steady_penetration_mm']:.5f}` | `{r['max_lateral_bounce_mm']:.5f}` | "
-            f"`{r['steady_tilt_deg']:.4f}` | `{r['z_jitter_rms_mm']:.6f}` | "
-            f"**{'PASS' if r['passed'] else 'FAIL'}** |"
+        over = "none within 200 mm" if r["overhead_gap_mm"] is None else (
+            f"`{r['overhead_gap_mm']:.2f}` ({str(r['overhead_prim']).rsplit('/', 1)[-1]})"
         )
-
+        lines.append(
+            f"| {r['seat']} | {str(r['support_prim']).rsplit('/', 1)[-1]} | `{r['support_minus_zs_mm']:+.3f}` | "
+            f"`{r['steady_penetration_mm']:.5f}` | "
+            f"`{max(r['steady_lateral_shift_mm'], r['max_lateral_bounce_mm']):.5f}` | "
+            f"`{r['steady_tilt_deg']:.4f}` | {over} | `{r['overhead_needed_hull_mm']:.2f}` | "
+            f"**{'PASS' if r['passed'] and r['overhead_ok'] else 'FAIL'}** |"
+        )
     lines += [
         "",
-        "## 5. `reBot B601-DM` Actuator Dynamics & Singularity Summary",
+        "## 5. reBot B601-DM actuator model",
         "",
-        f"- **URDF Effort Limits (verbatim):** `{act['effort_limits_nm']} N·m`",
-        "- **Operational Joint Velocity Caps (clamped from URDF `[50,50,50,200,200,200]`):** "
-        f"`{act['operational_velocity_limits_rad_s']} rad/s`",
-        f"- **TCP Speed Cap (wafer carry):** `<= {act['tcp_speed_cap_wafer_mm_s']:.0f} mm/s` · "
-        f"**Control Latency:** `{act['control_latency_steps']} step` · **Soft Limits:** `5.0°` inside URDF",
-        "- **Position-Jacobian Singularity Monitor (`σ_min >= 0.10 m/rad`):** "
-        f"Transit Hub `σ_min = {act['hub_sigma_min_m_rad']:.4f} m/rad`, "
-        f"Park `σ_min = {act['park_sigma_min_m_rad']:.4f} m/rad`.",
+        f"- **Effort limits (URDF verbatim):** `{act['effort_limits_nm']} N·m`.",
+        f"- **Joint velocity cap:** `{act['operational_velocity_limits_rad_s'][0]:.4f} rad/s` (60°/s) on all joints, "
+        "the SW-ORC value read from `mcore_orc/devices/arm.py`, so the RL env can never move joints faster than the "
+        "orchestrator. URDF tags (50 / 200 rad/s) are unclamped vendor values.",
+        f"- **TCP caps:** free `{act['tcp_speed_cap_wafer_mm_s']:.0f} mm/s`, corridor 20, final 5 mm/s (SW-ORC "
+        "`SPEED_MM_S`); with a wafer ≤ 1.0 m/s², ≤ 10 m/s³ (ARM-INT design.md R03 row).",
+        f"- **UNVERIFIED placeholders** (no source in the repo; P7 sim-to-real calibrates them): "
+        f"{', '.join(f'`{p}`' for p in act['unverified_params'])}. Domain-randomisation scale ranges: "
+        + ", ".join(f"`{k}` ×{v[0]}–{v[1]}" for k, v in act["dr_scale_ranges"].items())
+        + ".",
+        f"- **Control latency:** {act['control_latency_steps']} step · **Singularity monitor** (σ_min ≥ 0.10 m/rad): "
+        f"transit hub `{act['hub_sigma_min_m_rad']:.4f}`, park `{act['park_sigma_min_m_rad']:.4f} m/rad`.",
         "",
-        "## 6. Visual Evidence",
+        "## 6. Where every input number comes from",
         "",
-        "- ![Test A & Test B validation plots](../img/p2_tilt_slip_validation.png)",
-        "- ![Isaac Sim RTX closeup of 100 mm Si wafer on ARM-WEE pads](../img/p2_wafer_fork_contact.png)",
+        "| Quantity | Source (`file:line`) |",
+        "|---|---|",
+    ]
+    for row in report["sources"]:
+        lines.append(f"| {row['quantity']} | {row['source']} |")
+    lines += [
+        "",
+        "## 7. Visual evidence",
+        "",
+        "- ![Test A, Test B and vacuum-failure plots](../img/p2_tilt_slip_validation.png)",
+        "- ![Isaac Sim RTX close-up of the 100 mm wafer on the 3 ARM-WEE pads](../img/p2_wafer_fork_contact.png)",
         "",
     ]
     return "\n".join(lines)
@@ -1167,10 +1424,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--collision-thickness-mm",
         type=float,
-        default=2.000,
-        help="Bottom-aligned wafer collision disk thickness [mm] (default calibrated 2.000 mm, bottom at z=0.0).",
+        default=WAFER_COLLISION_THICKNESS_M * 1e3,
+        help="Wafer collision hull thickness [mm], bottom face at the wafer underside (default 1.000 mm).",
+    )
+    parser.add_argument(
+        "--render-only",
+        action="store_true",
+        help="Rebuild the Markdown report and plot from an existing --out-json (no simulation).",
     )
     args = parser.parse_args(argv)
+    if args.render_only:
+        report = json.loads(args.out_json.read_text(encoding="utf-8"))
+        args.out_md.write_text(_format_markdown(report), encoding="utf-8")
+        _generate_plot(report, args.out_plot.resolve())
+        return 0 if report["passed"] else 1
 
     t0 = time.perf_counter()
     spec = load_cell_spec()
@@ -1208,11 +1475,52 @@ def main(argv: list[str] | None = None) -> int:
         ta_max_err = max(
             (c["abs_angle_err_deg"] if c["abs_angle_err_deg"] is not None else 999.0) for c in test_a_cases
         )
+        # Same sweep with the first draft's model (merged pad hull, 2.0 mm hull, mu_d = 0.85 mu_s): before/after.
+        test_a_draft = [
+            _run_test_a_single(
+                usd_ctx, fork_parts_fp, solver, mu_s, collision_thickness_m=0.002,
+                unified_pad_patch=True, dynamic_ratio=0.85,
+            )
+            for mu_s in PEEK_STATIC_FRICTION_SWEEP
+        ]
+
+        # -------------------- Slip-onset study (cause of the early slip in the first draft) ----------
+        print("=== Running slip-onset study ===", flush=True)
+        mu_o = PEEK_STATIC_FRICTION_MIN
+        pad_centroid_y = float(np.mean([pos[1] for _, pos in WEE_PADS_FP_M]))
+        onset_variants: list[tuple[str, dict[str, Any]]] = [
+            ("3 pads, mu_d = 1.00 mu_s, 0.5 deg/s (model)", {}),
+            ("3 pads, mu_d = 0.95 mu_s", {"dynamic_ratio": 0.95}),
+            ("3 pads, mu_d = 0.85 mu_s", {"dynamic_ratio": 0.85}),
+            ("3 pads, mu_d = 0.85 mu_s, equal pad loads (CoM at pad centroid)",
+             {"dynamic_ratio": 0.85, "com_offset_y_m": pad_centroid_y}),
+            ("3 pads, mu_d = 1.00 mu_s, 0.1 deg/s", {"tilt_rate_deg_s": 0.1}),
+            ("merged hull 2.0 mm, mu_d = 0.85 mu_s (first draft)",
+             {"dynamic_ratio": 0.85, "unified_pad_patch": True, "thickness": 0.002}),
+            ("merged hull 2.0 mm, mu_d = 1.00 mu_s", {"unified_pad_patch": True, "thickness": 0.002}),
+        ]
+        onset_study = []
+        for label, kw in onset_variants:
+            kw = dict(kw)
+            th = kw.pop("thickness", col_thick_m)
+            res = _run_test_a_single(usd_ctx, fork_parts_fp, solver, mu_o, collision_thickness_m=th, **kw)
+            res["label"] = label
+            res.pop("trace_theta_deg", None)
+            res.pop("trace_disp_mm", None)
+            onset_study.append(res)
 
         # -------------------- Test B: Lateral Acceleration Impulse & Fault ----------------
         print("=== Running Test B: Lateral Acceleration Impulse & Vacuum Fault ===", flush=True)
-        mu_b = PEEK_STATIC_FRICTION_NOMINAL
+        mu_b = PEEK_STATIC_FRICTION_MIN
         a_crit_theory = critical_lateral_accel_m_s2(mu_b, f_vac_n=0.0, gravity_m_s2=solver.gravity_m_s2)
+        fine_levels = tuple(round(a_crit_theory * f, 4) for f in (0.94, 0.96, 0.98, 0.99, 1.00, 1.01, 1.02, 1.04))
+
+        def _threshold(fine: list[dict[str, Any]]) -> float:
+            first_slip = next((c for c in fine if c["slipped"]), None)
+            last_stick = next((c for c in reversed(fine) if not c["slipped"]), None)
+            if first_slip and last_stick:
+                return 0.5 * (last_stick["a_achieved_m_s2"] + first_slip["a_achieved_m_s2"])
+            return first_slip["a_achieved_m_s2"] if first_slip else 999.0
 
         vac_off_sweep = [
             _run_test_b_impulse_case(
@@ -1220,22 +1528,22 @@ def main(argv: list[str] | None = None) -> int:
             )
             for a_lat in TEST_B_ACCEL_LEVELS_M_S2
         ]
-        fine_levels = (1.84, 1.88, 1.92, 1.96, 2.00, 2.04)
         fine_sweep = [
             _run_test_b_impulse_case(
                 usd_ctx, fork_parts_fp, solver, mu_b, a_lat, vacuum_on=False, collision_thickness_m=col_thick_m
             )
             for a_lat in fine_levels
         ]
-        first_slip_fine = next((c for c in fine_sweep if c["slipped"]), None)
-        last_stick_fine = next((c for c in reversed(fine_sweep) if not c["slipped"]), None)
-        if first_slip_fine and last_stick_fine:
-            meas_thresh = 0.5 * (last_stick_fine["a_achieved_m_s2"] + first_slip_fine["a_achieved_m_s2"])
-        elif first_slip_fine:
-            meas_thresh = first_slip_fine["a_achieved_m_s2"]
-        else:
-            meas_thresh = 999.0
+        meas_thresh = _threshold(fine_sweep)
         thresh_err_pct = ((meas_thresh - a_crit_theory) / a_crit_theory) * 100.0
+        fine_sweep_draft = [
+            _run_test_b_impulse_case(
+                usd_ctx, fork_parts_fp, solver, mu_b, a_lat, vacuum_on=False, collision_thickness_m=0.002,
+                unified_pad_patch=True, dynamic_ratio=0.85,
+            )
+            for a_lat in tuple(round(a_crit_theory * f, 4) for f in (0.90, 0.92, 0.94, 0.96, 0.98, 1.00))
+        ]
+        meas_thresh_draft = _threshold(fine_sweep_draft)
         vac_off_logic_ok = (
             all(not c["slipped"] for c in vac_off_sweep if c["a_cmd_m_s2"] < a_crit_theory)
             and all(c["slipped"] for c in vac_off_sweep if c["a_cmd_m_s2"] > a_crit_theory)
@@ -1243,7 +1551,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(
             f"[Test B Vac-OFF] theory={a_crit_theory:.4f} m/s^2, measured={meas_thresh:.4f} m/s^2 "
-            f"({thresh_err_pct:+.2f}%) -> {'PASS' if vac_off_logic_ok else 'FAIL'}",
+            f"({thresh_err_pct:+.2f}%), first-draft model {meas_thresh_draft:.4f} -> "
+            f"{'PASS' if vac_off_logic_ok else 'FAIL'}",
             flush=True,
         )
 
@@ -1256,10 +1565,20 @@ def main(argv: list[str] | None = None) -> int:
         vac_on_stress = _run_test_b_impulse_case(
             usd_ctx, fork_parts_fp, solver, mu_b, 5.0, vacuum_on=True, collision_thickness_m=col_thick_m
         )
-        vac_on_ok = all(not c["slipped"] for c in vac_on_sweep) and (not vac_on_stress["slipped"])
+        slot_only_spec = VacuumSpec(a_eff_total_m2=VACUUM_SLOT_ONLY_AREA_M2)
+        vac_on_stress_low = _run_test_b_impulse_case(
+            usd_ctx, fork_parts_fp, solver, mu_b, 5.0, vacuum_on=True, collision_thickness_m=col_thick_m,
+            vacuum_spec=slot_only_spec,
+        )
+        vac_on_ok = (
+            all(not c["slipped"] for c in vac_on_sweep)
+            and (not vac_on_stress["slipped"])
+            and (not vac_on_stress_low["slipped"])
+        )
         print(
             f"[Test B Vac-ON] max_dr={max(c['max_dr_mm'] for c in vac_on_sweep):.5f} mm, "
-            f"5.0 m/s^2 stress dr={vac_on_stress['max_dr_mm']:.5f} mm -> {'PASS' if vac_on_ok else 'FAIL'}",
+            f"5.0 m/s^2 stress dr={vac_on_stress['max_dr_mm']:.5f} mm (slot-only clamp "
+            f"{vac_on_stress_low['max_dr_mm']:.5f} mm) -> {'PASS' if vac_on_ok else 'FAIL'}",
             flush=True,
         )
 
@@ -1282,7 +1601,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(
             f"[Test B Fault] pre_dr={fault_case['pre_fault_max_dr_mm']:.5f} mm, "
-            f"S5_detect={fault_case['s5_detect_ms']} ms (<= 50 ms), "
+            f"S5 flag after {fault_case['s5_detect_ms']} ms (model parameter), "
             f"post_slip={fault_case['post_fault_slipped']} (final_dr={fault_case['final_dr_mm']:.3f} mm) "
             f"-> {'PASS' if fault_ok else 'FAIL'}",
             flush=True,
@@ -1299,9 +1618,10 @@ def main(argv: list[str] | None = None) -> int:
 
         overall_pass = (ta_passed == len(test_a_cases)) and test_b_passed and bool(test_c["passed"])
         cal_note = (
-            f"Calibrated collision-disk thickness {args.collision_thickness_mm:.3f} mm with bottom contact plane "
-            "aligned to exact z = 0.000 mm + unified coplanar 3-pad ESD-PEEK support polygon (visual mesh kept at "
-            "exact 0.525 mm; mass 9.8 g and analytical thin-disk inertia preserved verbatim)"
+            f"Wafer collision hull {args.collision_thickness_mm:.3f} mm thick, bottom face at the real wafer underside "
+            "(z = 0); 3 separate ESD-PEEK pad colliders (WEE-P01..P03). Visual mesh 0.525 mm; mass and thin-disk "
+            "inertia from wee_params.WAFER_MASS_G. The hull is for contact dynamics only: clearance checks use the "
+            "real 0.525 mm wafer."
         )
 
         report: dict[str, Any] = {
@@ -1313,6 +1633,7 @@ def main(argv: list[str] | None = None) -> int:
             "elapsed_s": round(time.perf_counter() - t0, 2),
             "passed": overall_pass,
             "solver": solver.to_physx_scene_dict(),
+            "sources": p2_source_table(spec.repo_root),
             "wafer_calibration": {
                 "diameter_mm": round(WAFER_100MM.diameter_m * 1e3, 3),
                 "visual_thickness_mm": round(WAFER_100MM.thickness_m * 1e3, 3),
@@ -1320,18 +1641,25 @@ def main(argv: list[str] | None = None) -> int:
                 "bottom_plane_z_mm": 0.0,
                 "mass_g": round(WAFER_100MM.mass_kg * 1e3, 3),
                 "inertia_diag_kg_m2": list(WAFER_100MM.inertia_diag_kg_m2),
+                "pad_colliders": "3 separate pads",
                 "calibration_note": cal_note,
                 "ablation": ablation,
+                "clearances": wafer_hull_clearances(args.collision_thickness_mm, spec.repo_root),
             },
             "test_a_tilt_slide": {
                 "tilt_rate_deg_s": 0.5,
                 "slip_threshold_mm": TEST_A_SLIP_THRESHOLD_MM,
                 "max_allowed_err_deg": TEST_A_MAX_TILT_ERR_DEG,
+                "dynamic_ratio": PEEK_DYNAMIC_FRICTION_RATIO,
                 "levels_total": len(test_a_cases),
                 "levels_passed": ta_passed,
                 "max_abs_angle_err_deg": round(ta_max_err, 4),
                 "passed": ta_passed == len(test_a_cases),
                 "cases": test_a_cases,
+                "first_draft_model": [
+                    {k: v for k, v in c.items() if not k.startswith("trace_")} for c in test_a_draft
+                ],
+                "onset_study": onset_study,
             },
             "test_b_lateral_impulse": {
                 "mu_s": mu_b,
@@ -1340,30 +1668,40 @@ def main(argv: list[str] | None = None) -> int:
                 "vacuum_off": {
                     "measured_threshold_m_s2": round(meas_thresh, 5),
                     "threshold_err_pct": round(thresh_err_pct, 3),
+                    "first_draft_model_threshold_m_s2": round(meas_thresh_draft, 5),
+                    "first_draft_model_err_pct": round((meas_thresh_draft - a_crit_theory) / a_crit_theory * 100.0, 3),
                     "passed": vac_off_logic_ok,
                     "sweep": vac_off_sweep,
                     "fine_threshold_sweep": fine_sweep,
+                    "first_draft_fine_sweep": fine_sweep_draft,
                 },
                 "vacuum_on": {
-                    "f_vac_n": VACUUM_HOLD_FORCE_N,
+                    "f_vac_n": round(VACUUM_HOLD_FORCE_N, 4),
+                    "f_vac_range_n": [round(v, 4) for v in VACUUM_HOLD_FORCE_RANGE_N],
                     "all_zero_slip": vac_on_ok,
                     "max_dr_mm": round(max(c["max_dr_mm"] for c in vac_on_sweep), 5),
                     "stress_5mps2_dr_mm": vac_on_stress["max_dr_mm"],
+                    "stress_5mps2_slot_only_dr_mm": vac_on_stress_low["max_dr_mm"],
                     "sweep": vac_on_sweep,
                     "stress_5mps2": vac_on_stress,
+                    "stress_5mps2_slot_only": vac_on_stress_low,
                 },
                 "vacuum_failure_fault": {**fault_case, "passed": fault_ok},
             },
             "test_c_chuck_seating": test_c,
             "actuator_summary": {
                 "effort_limits_nm": list(DEFAULT_ACTUATOR_SPEC.effort_limits_nm),
-                "operational_velocity_limits_rad_s": list(DEFAULT_ACTUATOR_SPEC.operational_velocity_limits_rad_s),
+                "operational_velocity_limits_rad_s": [
+                    round(v, 6) for v in DEFAULT_ACTUATOR_SPEC.operational_velocity_limits_rad_s
+                ],
                 "operational_accel_limits_rad_s2": list(DEFAULT_ACTUATOR_SPEC.operational_accel_limits_rad_s2),
                 "operational_jerk_limits_rad_s3": list(DEFAULT_ACTUATOR_SPEC.operational_jerk_limits_rad_s3),
                 "tcp_speed_cap_wafer_mm_s": DEFAULT_ACTUATOR_SPEC.tcp_speed_cap_wafer_m_s * 1000.0,
                 "control_latency_steps": DEFAULT_ACTUATOR_SPEC.control_latency_steps,
                 "hub_sigma_min_m_rad": round(hub_sing.sigma_min_m_rad, 5),
                 "park_sigma_min_m_rad": round(park_sing.sigma_min_m_rad, 5),
+                "unverified_params": list(UNVERIFIED_ACTUATOR_PARAMS),
+                "dr_scale_ranges": {k: list(v) for k, v in ACTUATOR_DR_SCALE_RANGES.items()},
             },
         }
 

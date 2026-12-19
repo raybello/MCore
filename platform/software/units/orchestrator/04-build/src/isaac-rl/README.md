@@ -53,25 +53,64 @@ Phase 1 verification evidence:
 
 ## Phase 2 · PhysX 5 Wafer-on-Fork Contact, Vacuum Retention & B601-DM Dynamics (`MCORE-264`)
 
-Configures PhysX 5 TGS contact fidelity (`physics_dt = 1/240 s` training / `1/480 s` validation, `substeps = 4`,
-`min_position_iteration_count >= 16`, `min_velocity_iteration_count >= 4`, CCD + stabilization, GPU patch +
-2 mm torsional patch friction, `restitution = 0.0`, `cfm_scale = 0.0`), dual-regime wafer retention
-(friction-only vs `ARM-WEE-R03` `1.59 N` vacuum with `30 ms` `V6` vent, `10 ms` seal collapse, and `8 ms` `S5`
-fault detection), and `reBot B601-DM` actuator dynamics (verbatim `[27,27,27,7,7,7] N·m` effort limits, clamped
-operational vel/acc/jerk & `<= 250 mm/s` TCP caps, 1-step latency, `5°` soft limits, Jacobian singularity monitor):
+### How to run (RBPC)
 
 ```powershell
 $env:CUDA_VISIBLE_DEVICES = "0"
 $env:OMNI_KIT_ACCEPT_EULA = "YES"
 
-# 1. Run PhysX 5 Tests A (tilt-slide), B (lateral impulse + vacuum fault), and C (5-chuck seating)
+# 0. (Re)build the USD assets first if mcore_cell.usd / wafer_100mm.usd are missing or stale (Phase 1 step 1)
+
+# 1. Tests A (tilt-slide), B (lateral acceleration + vacuum fault), C (every wafer hand-off seat), the hull
+#    ablation and the slip-onset study; writes benchmarks/p2_physics_validation.{json,md} and
+#    img/p2_tilt_slip_validation.png (about 3 min on the RTX 5070 Ti)
 C:\venvs\mcore-isaac\Scripts\python.exe `
   platform\software\units\orchestrator\04-build\src\isaac-rl\scripts\verify_p2_physics.py
 
-# 2. Render Isaac Sim RTX closeup of 100 mm Si wafer seated on ARM-WEE ESD-PEEK pads
+#    Rebuild only the Markdown report and the plot from an existing JSON (no simulation):
+C:\venvs\mcore-isaac\Scripts\python.exe `
+  platform\software\units\orchestrator\04-build\src\isaac-rl\scripts\verify_p2_physics.py --render-only
+
+# 2. RTX close-up: drops wafer_100mm.usd onto arm_wee_fork.usd, lets PhysX settle it, renders the settled pose
 C:\venvs\mcore-isaac\Scripts\python.exe `
   platform\software\units\orchestrator\04-build\src\isaac-rl\scripts\render_p2_contact.py
 ```
+
+### Model and why
+
+* **Solver:** PhysX 5 TGS, GPU dynamics, `physics_dt = 1/480 s` for validation (`1/240 s` training default),
+  32 / 4 position / velocity iterations, CCD and stabilization on, `cfm_scale = 0`. Contact material: friction and
+  restitution combine `min`, restitution 0, patch friction with 2 mm torsional radius, contact offset 0.5 mm.
+* **Pads:** the three ESD-PEEK pads WEE-P01..P03 are **three separate convex colliders**, as on the real fork
+  (geometry from the ARM-WEE CAD via `fork_cache.npz`). A merged pad hull is kept only as the first-draft
+  comparison in the report; it lets the wafer rest between the pads and hides single-pad effects.
+* **Wafer collider: 1.0 mm hull, bottom face at the real underside, grown upward.** PhysX convex cooking flattens
+  hulls thinner than its 0.7 mm plane tolerance, so the real 0.525 mm hull gets no contact and falls through the
+  pads (measured: ≤ 0.70 mm fails, ≥ 0.80 mm holds). Visual mesh, mass and inertia stay those of the real wafer.
+  **Limits:** the hull is for contact dynamics only. It cannot hide a contact under the wafer, but adds 0.475 mm of
+  false volume above it; the WIO-CAS stack and every station overhead still clear it (report section 1.2 and
+  Test C). **The P3 clearance engine must use the true 0.525 mm (0.550 max) wafer, never this hull.**
+* **Friction:** μ_s from `wee_params.MU_PEEK_SI` (0.20 / 0.25 / 0.35, UNVERIFIED there until the ARM-WEE coupon
+  test). **μ_d = μ_s** in the model: PhysX switches a creeping contact to μ_d before the wafer really slips, so
+  with μ_d < μ_s the simulated onset follows μ_d (measured in the report's slip-onset study). Training randomises
+  μ_d/μ_s over 0.85–1.0 (lower end = earlier, conservative slip).
+* **Vacuum:** clamp ΔP × A_eff = 50 kPa × 31.8 mm² = 1.59 N (ARM-WEE-R03, `wee_calcs`), applied at the pad
+  centroid; randomisation 0.70 N (slot-only area, 50 kPa) to 2.07 N (65 kPa). The S5 fault delay (8 ms) is a
+  **model parameter** taken from `wee_calcs` (7.96 ms), not a simulated result. Seal-gap threshold 0.15 mm and the
+  10 ms manifold collapse have **no source** yet (placeholders until the P6 bench test).
+* **Arm:** effort limits verbatim from the URDF; joint velocity cap **60°/s read from SW-ORC
+  `mcore_orc/devices/arm.py`** (one shared value, so the RL env never moves faster than the orchestrator); TCP
+  classes 250 / 20 / 5 mm/s from SW-ORC `SPEED_MM_S`; with a wafer ≤ 1.0 m/s², ≤ 10 m/s³ (ARM-INT design.md R03
+  row). Joint accel/jerk caps, armature, damping, Coulomb friction and PD gains are **UNVERIFIED placeholders**
+  with domain-randomisation ranges (`ACTUATOR_DR_SCALE_RANGES`); P7 sim-to-real calibrates them.
+* **Where numbers come from:** design numbers owned by other units (wafer mass, thickness, pad friction, pad and
+  slot sizes, SW-ORC caps, hand-off seats) are read from their source files at run time by
+  `mcore_isaac_rl/sources.py` and `handoff_seats.py`, not copied. The report's section 6 lists every input with its
+  `file:line` and says `NO SOURCE` where the repo has none.
+* **Test C seats** come from `00-program/layout/placements.yaml` `handoffs:` (WIO-CAS slots 1–5, WIO-PAL, CTS-SPN,
+  WET-BNC, CUR-HOT, PRS-CHK), so a new hand-off station is tested without editing the script. For the PRS-CHK seat
+  the docked PRS-T1S is removed (a PRS hand-off starts only with the dock EMPTY, PRS-DCK-R15); the CUR-HOT lid is
+  held open with its colliders off because the P1 lid diverges at its 85° stop (P1 defect, Plane intake).
 
 Phase 2 verification evidence:
 - [benchmarks/p2_physics_validation.md](benchmarks/p2_physics_validation.md) & [benchmarks/p2_physics_validation.json](benchmarks/p2_physics_validation.json)
@@ -129,7 +168,9 @@ isaac-rl/
 │   ├── kinematics_ref.py                # reBot B601-DM, ARM-WEE, 100 mm wafer & PRS tool specs/FK
 │   ├── manifest.py                      # Epic MCORE-261 roadmap & P0 baseline loader
 │   ├── parity.py                        # P1 USD manifest & 100-pose FK parity report validators
-│   ├── physics_spec.py                  # P2 PhysX 5 TGS solver, contact material & validation validator
+│   ├── handoff_seats.py                 # P2 Test C seat list from placements.yaml `handoffs:`
+│   ├── physics_spec.py                  # P2 PhysX 5 TGS solver, contact material, wafer hull & validator
+│   ├── sources.py                       # Reads design numbers from their source files with file:line refs
 │   └── wafer_physics.py                 # Dual-regime vacuum retention & non-inertial friction-cone model
 ├── scripts/
 │   ├── setup_rbpc.ps1                   # Idempotent native Windows 11 RBPC provisioning script
@@ -153,5 +194,6 @@ isaac-rl/
 └── tests/
     ├── test_manifest_and_config.py      # GPU-free CI tests for config, roadmap & P0 telemetry
     ├── test_cell_spec_and_parity.py     # GPU-free CI tests for 30-unit spec, FK ref & P1 parity
-    └── test_physics_and_wafer.py        # GPU-free CI tests for P2 PhysX spec, wafer & actuator models
+    ├── test_physics_and_wafer.py        # GPU-free CI tests for P2 PhysX spec, wafer & actuator models
+    └── test_sources_and_seats.py        # GPU-free CI tests for source tracing, hand-off seats & hull clearances
 ```

@@ -4,14 +4,17 @@ Plane: [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) (SW-ORC
 Sources:
 - ``stations/arm-station/units/arm-integration/02-design/calcs/arm_model.py`` (URDF @ 99255f66)
 - ``stations/arm-station/units/arm-integration/02-design/design.md`` (ARM-INT-R02, R03, R08)
+- ``platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py`` (SW-ORC joint and TCP caps)
 - ``00-program/decisions/ADR-0019`` (<= 250 mm/s safe operational / dev-mode TCP speed cap)
 
 Provides:
-1. Verbatim URDF effort limits ``[27, 27, 27, 7, 7, 7] N·m``.
-2. Operational joint velocity, acceleration, and jerk caps clamping the vendor's unclamped
-   URDF velocity tags (``[50, 50, 50, 200, 200, 200] rad/s``) to safe IEC 61010-1 / ISO 10218
-   envelopes, plus configurable TCP speed cap (``<= 250 mm/s`` in wafer-carry mode).
-3. Rotor armature, viscous damping, Coulomb friction, 1-step control latency buffer,
+1. Verbatim URDF effort limits ``[27, 27, 27, 7, 7, 7] N·m`` (arm_model.py:25-30, ReBot_Arm_DM.urdf).
+2. Joint velocity cap shared with SW-ORC (``arm.JOINT_SPEED_DEG_S`` = 60 deg/s, read from the file, UNVERIFIED there
+   for the real arm), which clamps the vendor's unclamped URDF velocity tags (``[50, 50, 50, 200, 200, 200] rad/s``);
+   TCP speed classes from SW-ORC ``arm.SPEED_MM_S`` (250 / 20 / 5 mm/s, ICD-03 3.4); TCP accel / jerk with a wafer
+   from ARM-INT design.md (R03 row: <= 1.0 m/s^2, <= 10 m/s^3). Joint accel / jerk caps are UNVERIFIED placeholders.
+3. Rotor armature, viscous damping, Coulomb friction, PD gains (all UNVERIFIED placeholders with domain-randomisation
+   ranges; P7 sim-to-real calibrates them), 1-step control latency buffer,
    soft joint limits (``5 deg`` inside URDF), and position-Jacobian singularity monitor
    (``sigma_min >= 0.10 m/rad``).
 """
@@ -36,28 +39,56 @@ from .kinematics_ref import (
     VELOCITY_LIMITS_RAD_S,
     fk_frames_deck,
 )
+from .sources import sw_orc_joint_speed_rad_s, sw_orc_tcp_speeds_m_s
 
 NUM_JOINTS = 6
 
-# Safe IEC 61010-1 / ISO 10218 operational joint caps (clamping unclamped URDF [50,50,50,200,200,200])
-OPERATIONAL_VELOCITY_LIMITS_RAD_S: tuple[float, ...] = (1.5, 1.5, 1.8, 2.5, 2.5, 3.0)
+# Joint velocity cap: one value shared with SW-ORC (devices/arm.py JOINT_SPEED_DEG_S = 60 deg/s, UNVERIFIED there for
+# the real arm), so the RL env never allows faster joints than the orchestrator.
+_SW_ORC_JOINT_SPEED = sw_orc_joint_speed_rad_s()
+SW_ORC_JOINT_SPEED_SOURCE = _SW_ORC_JOINT_SPEED.ref
+OPERATIONAL_VELOCITY_LIMITS_RAD_S: tuple[float, ...] = (float(_SW_ORC_JOINT_SPEED.value),) * 6
+# UNVERIFIED placeholders (no ARM-INT or vendor source): joint acceleration / jerk caps. The binding limits are the
+# TCP caps below; P7 sim-to-real replaces these with measured values.
 OPERATIONAL_ACCEL_LIMITS_RAD_S2: tuple[float, ...] = (4.0, 4.0, 5.0, 8.0, 8.0, 10.0)
 OPERATIONAL_JERK_LIMITS_RAD_S3: tuple[float, ...] = (30.0, 30.0, 40.0, 60.0, 60.0, 80.0)
 
-# ARM-INT-R03 / ICD-03 §3.4 / ADR-0019 TCP speed & motion caps
-TCP_SPEED_CAP_WAFER_M_S = 0.250       # <= 250 mm/s wafer-carry / free operational cap
-TCP_SPEED_CAP_CORRIDOR_M_S = 0.020    # 20 mm/s station corridor
-TCP_SPEED_CAP_FINAL_M_S = 0.005       # 5 mm/s final hand-off descent/lift
-TCP_ACCEL_CAP_WAFER_M_S2 = 1.0        # ARM-INT-R03 <= 1.0 m/s^2 with wafer
-TCP_JERK_CAP_WAFER_M_S3 = 10.0        # ARM-INT-R03 <= 10.0 m/s^3 with wafer
+# TCP speed classes from SW-ORC devices/arm.py SPEED_MM_S (ICD-03 3.4, ARM-INT-R03): free 250, corridor 20, final 5.
+_SW_ORC_TCP = sw_orc_tcp_speeds_m_s()
+SW_ORC_TCP_SPEED_SOURCE = _SW_ORC_TCP.ref
+TCP_SPEED_CAP_WAFER_M_S = float(_SW_ORC_TCP.value["free"])          # 250 mm/s
+TCP_SPEED_CAP_CORRIDOR_M_S = float(_SW_ORC_TCP.value["corridor"])   # 20 mm/s
+TCP_SPEED_CAP_FINAL_M_S = float(_SW_ORC_TCP.value["final"])         # 5 mm/s
+# ARM-INT design.md R03 row ("With a wafer: <= 1.0 m/s^2, <= 10 m/s^3"); ARM-INT-R03 itself only says "acceleration
+# limits set so a wafer never slips". Also wee_params.A_TRANSFER = 1.0.
+TCP_ACCEL_CAP_WAFER_M_S2 = 1.0
+TCP_JERK_CAP_WAFER_M_S3 = 10.0
+TCP_ACCEL_JERK_SOURCE = "stations/arm-station/units/arm-integration/02-design/design.md:70"
 
-# Reflected rotor inertia (armature), viscous damping, Coulomb friction & PD gains
-# Sized for Damiao J4340 (J1-J3, 27 Nm) and J4310 (J4-J6, 7 Nm) planetary actuators
+# UNVERIFIED placeholders (no measured or vendor data in the repo): reflected rotor inertia (armature), viscous
+# damping, Coulomb friction and PD gains, picked for the Damiao J4340 (J1-J3, 27 Nm) / J4310 (J4-J6, 7 Nm) class.
+# RL training randomises each by the multiplicative range in ACTUATOR_DR_SCALE_RANGES; P7 sim-to-real calibrates them.
 DEFAULT_ARMATURE_KG_M2: tuple[float, ...] = (0.020, 0.025, 0.018, 0.006, 0.005, 0.004)
 DEFAULT_JOINT_DAMPING_NM_S_RAD: tuple[float, ...] = (1.20, 1.20, 1.00, 0.35, 0.30, 0.25)
 DEFAULT_COULOMB_FRICTION_NM: tuple[float, ...] = (0.35, 0.35, 0.30, 0.12, 0.10, 0.08)
 DEFAULT_KP_NM_RAD: tuple[float, ...] = (180.0, 180.0, 140.0, 60.0, 50.0, 40.0)
 DEFAULT_KD_NM_S_RAD: tuple[float, ...] = (18.0, 18.0, 14.0, 6.0, 5.0, 4.0)
+ACTUATOR_DR_SCALE_RANGES: dict[str, tuple[float, float]] = {
+    "armature_kg_m2": (0.5, 2.0),
+    "joint_damping_nm_s_rad": (0.5, 2.0),
+    "coulomb_friction_nm": (0.5, 2.0),
+    "kp_nm_rad": (0.7, 1.3),
+    "kd_nm_s_rad": (0.7, 1.3),
+}
+UNVERIFIED_ACTUATOR_PARAMS: tuple[str, ...] = (
+    "operational_accel_limits_rad_s2",
+    "operational_jerk_limits_rad_s3",
+    "armature_kg_m2",
+    "joint_damping_nm_s_rad",
+    "coulomb_friction_nm",
+    "kp_nm_rad",
+    "kd_nm_s_rad",
+)
 
 DEFAULT_CONTROL_LATENCY_STEPS = 1
 MIN_SINGULARITY_SIGMA_M_RAD = 0.10

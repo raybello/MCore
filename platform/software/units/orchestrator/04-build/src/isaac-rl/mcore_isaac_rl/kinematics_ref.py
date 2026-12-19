@@ -19,6 +19,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .sources import thin_disk_inertia_kg_m2, wafer_mass_kg, wafer_thickness_m
+
 D2R = math.pi / 180.0
 R2D = 180.0 / math.pi
 
@@ -124,16 +126,25 @@ WEE_PADS_FP_M: tuple[tuple[str, tuple[float, float, float]], ...] = (
 
 
 # ------------------------------------------------------------------ 100 mm Si wafer spec
+# Mass and thickness are read from the ARM-WEE source (wee_params.py, ICD-03 3.1 C5), not copied here.
+_WAFER_MASS = wafer_mass_kg()
+_WAFER_T = wafer_thickness_m()
+
+
 @dataclass(frozen=True)
 class WaferSpec:
-    """Physical parameters for the 100 mm oxidized silicon wafer (ICD-03 §3.1, MCORE-263)."""
+    """Physical parameters for the 100 mm oxidized silicon wafer (ICD-03 §3.1, MCORE-263).
+
+    ``mass_kg`` (9.6 g) and ``thickness_m`` (0.525 mm) come from ``wee_params.WAFER_MASS_G`` / ``WAFER_T``
+    (see :mod:`mcore_isaac_rl.sources`); the inertia is the thin-disk value for that mass.
+    """
 
     diameter_m: float = 0.100
-    thickness_m: float = 0.000525
+    thickness_m: float = _WAFER_T.value
     flat_dist_m: float = 0.04729
-    mass_kg: float = 0.0098
-    # Exact thin-disk principal moments about CoM: Ixx=Iyy=(1/4)mR^2, Izz=(1/2)mR^2
-    inertia_diag_kg_m2: tuple[float, float, float] = (6.125e-6, 6.125e-6, 1.225e-5)
+    mass_kg: float = _WAFER_MASS.value
+    # Thin-disk principal moments about CoM: Ixx=Iyy=(1/4)mR^2, Izz=(1/2)mR^2
+    inertia_diag_kg_m2: tuple[float, float, float] = thin_disk_inertia_kg_m2(_WAFER_MASS.value, 0.050)
 
     @property
     def radius_m(self) -> float:

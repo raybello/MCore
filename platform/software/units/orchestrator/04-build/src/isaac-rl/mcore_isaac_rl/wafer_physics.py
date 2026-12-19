@@ -26,16 +26,39 @@ import numpy as np
 
 from .kinematics_ref import WAFER_100MM, WEE_PADS_FP_M
 from .physics_spec import STANDARD_GRAVITY_M_S2
+from .sources import wee_pad_vacuum_areas_m2
 
-WAFER_MASS_KG = WAFER_100MM.mass_kg
+WAFER_MASS_KG = WAFER_100MM.mass_kg  # 9.6 g, wee_params.WAFER_MASS_G (ICD-03 3.1)
+
+_PAD_AREAS = wee_pad_vacuum_areas_m2()
+N_PADS = 3
+# ARM-WEE-R03 (01-requirements/requirements.md:20): vacuum >= 50 kPa. Design point of wee_calcs.py:109.
 VACUUM_DELTA_P_PA = 50_000.0
-VACUUM_EFFECTIVE_AREA_M2 = 31.8e-6
-VACUUM_HOLD_FORCE_N = VACUUM_DELTA_P_PA * VACUUM_EFFECTIVE_AREA_M2  # 1.59 N exact
-PAD_SEAL_GAP_THRESHOLD_M = 0.00015  # 0.15 mm
-V6_RELEASE_RAMP_S = 0.030           # 30 ms V6 3/2 valve exhaust ramp (wee_calcs.py: 29.74 ms)
-SEAL_LOSS_COLLAPSE_S = 0.010        # 10 ms single-pad seal loss pressure collapse
-S5_FAULT_DETECTION_S = 0.008        # 8 ms S5 sensor fault detection (wee_calcs.py: 7.96 ms)
-S5_FAULT_REQ_MAX_S = 0.050          # ARM-WEE-R03 <= 50 ms requirement
+# wee_calcs.py:102 second design case (65 kPa); upper end of the domain-randomisation range.
+VACUUM_DELTA_P_HIGH_PA = 65_000.0
+# 3 pads x (slot + half land) = 3 x 10.61 mm^2 = 31.8 mm^2 (wee_calcs.py:96, output line 34), from wee_params sizes.
+VACUUM_EFFECTIVE_AREA_M2 = N_PADS * _PAD_AREAS["effective_m2"]
+# 3 pads x slot only = 3 x 4.663 mm^2 = 14.0 mm^2 (lower bound, wee_calcs_output.txt:38).
+VACUUM_SLOT_ONLY_AREA_M2 = N_PADS * _PAD_AREAS["slot_m2"]
+VACUUM_HOLD_FORCE_N = VACUUM_DELTA_P_PA * VACUUM_EFFECTIVE_AREA_M2  # 1.59 N (wee_calcs_output.txt:36)
+# Domain-randomisation range of the clamp force: slot-only at 50 kPa (0.70 N, wee_calcs_output.txt:38) to
+# effective area at 65 kPa (2.07 N, wee_calcs_output.txt:40).
+VACUUM_HOLD_FORCE_RANGE_N: tuple[float, float] = (
+    VACUUM_DELTA_P_PA * VACUUM_SLOT_ONLY_AREA_M2,
+    VACUUM_DELTA_P_HIGH_PA * VACUUM_EFFECTIVE_AREA_M2,
+)
+# UNSOURCED model parameter: gap above which a pad counts as unsealed. No ARM-WEE number exists; 0.15 mm equals
+# the slot depth (wee_params.SLOT_D) and is used only as a placeholder until the P6 bench test measures it.
+PAD_SEAL_GAP_THRESHOLD_M = 0.00015
+# V6 vent: pads above -5 kPa(g) 29.74 ms after V6 vents, tee at 0.35 m (wee_calcs_output.txt:60; R15 <= 300 ms).
+V6_RELEASE_RAMP_S = 0.030
+# UNSOURCED model parameter: pad-manifold pressure collapse time after one pad opens. wee_calcs does not compute it;
+# 10 ms is a placeholder (it only has to be shorter than the S5 detection time below).
+SEAL_LOSS_COLLAPSE_S = 0.010
+# S5 detection is a MODEL PARAMETER set from the wee_calcs result (one pad open, S5 0.35 m from U1: 7.96 ms,
+# wee_calcs_output.txt:57), not a simulated result. The sim reports it quantised to the physics step.
+S5_FAULT_DETECTION_S = 0.008
+S5_FAULT_REQ_MAX_S = 0.050          # ARM-WEE-R03 <= 50 ms (01-requirements/requirements.md:20)
 
 
 @dataclass(frozen=True)

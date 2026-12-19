@@ -122,7 +122,7 @@ def test_contact_material_and_wafer_spec() -> None:
     assert DEFAULT_WAFER_CONTACT_SPEC.radius_m == pytest.approx(0.050)
     assert DEFAULT_WAFER_CONTACT_SPEC.com_local_m == pytest.approx((0.0, 0.0, 0.0002625))
     assert DEFAULT_WAFER_CONTACT_SPEC.analytical_thin_disk_inertia_kg_m2 == pytest.approx(
-        (6.125e-6, 6.125e-6, 1.225e-5), rel=1e-9
+        (6.0e-6, 6.0e-6, 1.2e-5), rel=1e-9
     )
 
     with pytest.raises(ValueError, match="mass"):
@@ -131,10 +131,14 @@ def test_contact_material_and_wafer_spec() -> None:
         WaferContactSpec(visual_thickness_m=0.001).validate()
     with pytest.raises(ValueError, match="collision_thickness_m"):
         WaferContactSpec(collision_thickness_m=0.0002).validate()
+    with pytest.raises(ValueError, match="cookable"):
+        WaferContactSpec(collision_thickness_m=0.0006).validate()
+    assert DEFAULT_WAFER_CONTACT_SPEC.collision_thickness_m == pytest.approx(0.0010)
+    assert DEFAULT_WAFER_CONTACT_SPEC.mass_kg == pytest.approx(0.0096)
     with pytest.raises(ValueError, match="Bottom contact plane"):
         WaferContactSpec(bottom_contact_z_m=0.001).validate()
     with pytest.raises(ValueError, match="Ixx"):
-        WaferContactSpec(inertia_diag_kg_m2=(1e-5, 6.125e-6, 1.225e-5)).validate()
+        WaferContactSpec(inertia_diag_kg_m2=(1e-5, 6.0e-6, 1.2e-5)).validate()
 
 
 # ------------------------------------------------------------------ 2. Non-Inertial Friction Cone & Vacuum Model
@@ -161,7 +165,7 @@ def test_friction_cone_static_tilt_and_lateral_accel() -> None:
     assert res_slip.will_slip is True and res_slip.eta_fric > 1.0
 
     # Regime 2 (F_vac = 1.59 N): holds easily at 2.5 m/s^2 and even inverted
-    assert VACUUM_HOLD_FORCE_N == pytest.approx(1.59, abs=1e-9)
+    assert VACUUM_HOLD_FORCE_N == pytest.approx(1.59, abs=0.005)
     assert critical_tilt_deg(0.20, f_vac_n=VACUUM_HOLD_FORCE_N) == pytest.approx(180.0)
     assert critical_lateral_accel_m_s2(0.20, f_vac_n=VACUUM_HOLD_FORCE_N) > 30.0
     res_vac = evaluate_friction_cone(
@@ -191,10 +195,10 @@ def test_friction_cone_static_tilt_and_lateral_accel() -> None:
     assert math.isinf(res_lift.eta_fric)
 
     # 3-pad static equilibrium sums to total normal force with all positive reactions
-    n1, n2, n3 = pad_normal_reactions_n(1.59 + 0.0098 * STANDARD_GRAVITY_M_S2)
+    n1, n2, n3 = pad_normal_reactions_n(VACUUM_HOLD_FORCE_N + 0.0096 * STANDARD_GRAVITY_M_S2)
     assert n1 > 0.0 and n2 > 0.0 and n3 > 0.0
     assert n1 == pytest.approx(n2, rel=1e-9)
-    assert (n1 + n2 + n3) == pytest.approx(1.59 + 0.0098 * STANDARD_GRAVITY_M_S2, rel=1e-9)
+    assert (n1 + n2 + n3) == pytest.approx(VACUUM_HOLD_FORCE_N + 0.0096 * STANDARD_GRAVITY_M_S2, rel=1e-9)
 
     with pytest.raises(ValueError, match="mu_s"):
         evaluate_friction_cone((0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 1), mu_s=0.0)
@@ -204,17 +208,17 @@ def test_friction_cone_static_tilt_and_lateral_accel() -> None:
 
 def test_dual_regime_vacuum_release_and_fault_detection() -> None:
     DEFAULT_VACUUM_SPEC.validate()
-    assert DEFAULT_VACUUM_SPEC.max_hold_force_n == pytest.approx(1.59, abs=1e-9)
-    assert DEFAULT_VACUUM_SPEC.per_pad_force_n == pytest.approx(0.53, abs=1e-9)
+    assert DEFAULT_VACUUM_SPEC.max_hold_force_n == pytest.approx(VACUUM_HOLD_FORCE_N, abs=1e-12)
+    assert DEFAULT_VACUUM_SPEC.per_pad_force_n == pytest.approx(VACUUM_HOLD_FORCE_N / 3.0, abs=1e-12)
 
     # Test 1: V6 30 ms linear release ramp (no false S5 fault on commanded vent)
     model = VacuumRetentionModel(DEFAULT_VACUUM_SPEC)
     st = model.reset(vacuum_on=True, sealed=True)
-    assert st.f_vac_total_n == pytest.approx(1.59)
+    assert st.f_vac_total_n == pytest.approx(VACUUM_HOLD_FORCE_N)
     model.command_vacuum(False)
     for _ in range(15):
         st = model.step(0.001, (0.0, 0.0, 0.0))
-    assert st.f_vac_total_n == pytest.approx(1.59 * 0.5, rel=1e-3)
+    assert st.f_vac_total_n == pytest.approx(VACUUM_HOLD_FORCE_N * 0.5, rel=1e-3)
     assert st.s5_fault_detected is False
     for _ in range(15):
         st = model.step(0.001, (0.0, 0.0, 0.0))
@@ -226,7 +230,7 @@ def test_dual_regime_vacuum_release_and_fault_detection() -> None:
     exp_model.reset(vacuum_on=True, sealed=True)
     exp_model.command_vacuum(False)
     st_mid = exp_model.step(0.010, (0.0, 0.0, 0.0))
-    assert st_mid.f_vac_total_n == pytest.approx(1.59 * math.exp(-1.0), rel=1e-3)
+    assert st_mid.f_vac_total_n == pytest.approx(VACUUM_HOLD_FORCE_N * math.exp(-1.0), rel=1e-3)
     st_end = exp_model.step(0.020, (0.0, 0.0, 0.0))
     assert st_end.f_vac_total_n == pytest.approx(0.0, abs=1e-9)
 
@@ -239,7 +243,7 @@ def test_dual_regime_vacuum_release_and_fault_detection() -> None:
         if st.s5_fault_detected and detect_ms is None:
             detect_ms = step_i
         if step_i == 5:
-            assert st.f_vac_total_n == pytest.approx(1.59 * 0.5, rel=1e-3)
+            assert st.f_vac_total_n == pytest.approx(VACUUM_HOLD_FORCE_N * 0.5, rel=1e-3)
         if step_i == 10:
             assert st.f_vac_total_n == pytest.approx(0.0, abs=1e-9)
     assert detect_ms == 8
@@ -253,7 +257,7 @@ def test_dual_regime_vacuum_release_and_fault_detection() -> None:
     assert st.s5_fault_detected is True
     model.clear_seal_fault()
     st = model.step(0.001, (0.0, 0.0, 0.0))
-    assert st.all_pads_sealed is True and st.f_vac_total_n == pytest.approx(1.59)
+    assert st.all_pads_sealed is True and st.f_vac_total_n == pytest.approx(VACUUM_HOLD_FORCE_N)
 
     with pytest.raises(ValueError, match="pad_index"):
         model.inject_seal_fault(pad_index=3)
@@ -356,7 +360,7 @@ def test_p2_physics_validation_report_passes_all_gates() -> None:
     assert abs(summary.test_b_vac_off_threshold_err_pct) <= 5.0
     assert summary.test_b_vac_on_zero_slip is True
     assert 0.0 < summary.test_b_s5_detect_ms <= 50.0
-    assert summary.test_c_chucks_tested >= 3
+    assert summary.test_c_chucks_tested >= 6
     assert summary.test_c_chucks_passed == summary.test_c_chucks_tested
     assert summary.test_c_max_penetration_mm < 0.05
     assert summary.test_c_max_lateral_shift_mm < 0.10

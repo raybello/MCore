@@ -4,9 +4,10 @@
 Plane: [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) (SW-ORC Phase 2)
 
 Produces a lightweight (< 500 KB) PNG render at ``img/p2_wafer_fork_contact.png`` using
-D3D12 on RBPC (RTX 5070 Ti), showing the 100 mm oxidized silicon wafer resting directly
-on the 3 ESD-PEEK stadium vacuum pads (WEE-P01, WEE-P02, WEE-P03) of the ARM-WEE paddle
-mounted on the reBot B601-DM wrist / ARM-ATC master.
+D3D12 on RBPC (RTX 5070 Ti). Nothing is placed by hand: the exported ``wafer_100mm.usd`` (9.6 g, 1.0 mm collision
+hull) is dropped as a dynamic body onto the exported ``arm_wee_fork.usd`` (kinematic, one convex collider per
+ESD-PEEK pad WEE-P01..P03) with the P2 validation solver (TGS, 1/480 s), settled under gravity, and rendered at
+the pose PhysX gives it. The caption reports the settled height and tilt.
 
 Usage (RBPC):
   set CUDA_VISIBLE_DEVICES=0
@@ -31,8 +32,10 @@ if str(PACKAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(PACKAGE_ROOT))
 
 from mcore_isaac_rl.kinematics_ref import (  # noqa: E402
+    WAFER_100MM,
     fp_from_fm_m,
     make_transform,
+    quat_wxyz_to_rot,
     rot_to_quat_wxyz,
     rpy_to_rot,
 )
@@ -125,9 +128,11 @@ def main(argv: list[str] | None = None) -> int:
         world = UsdGeom.Xform.Define(stage, "/World")
         stage.SetDefaultPrim(world.GetPrim())
 
-        scene = UsdPhysics.Scene.Define(stage, "/World/PhysicsScene")
-        scene.CreateGravityDirectionAttr(Gf.Vec3f(0.0, 0.0, -1.0))
-        scene.CreateGravityMagnitudeAttr(0.0)
+        from verify_p2_physics import _configure_physx_scene
+
+        from mcore_isaac_rl.physics_spec import HIGH_PRECISION_SOLVER_SPEC
+
+        _configure_physx_scene(stage, HIGH_PRECISION_SOLVER_SPEC)
 
         # Clean studio backdrop floor well below the fork for crisp contact silhouette
         floor = UsdGeom.Cube.Define(stage, "/World/Backdrop")
@@ -174,12 +179,11 @@ def main(argv: list[str] | None = None) -> int:
         if fork_prim.HasAPI(UsdPhysics.RigidBodyAPI):
             UsdPhysics.RigidBodyAPI(fork_prim).CreateKinematicEnabledAttr(True)
 
-        # Place 100 mm Si wafer seated directly on z = 0.000 mm pad-top plane (exact contact)
+        # Drop the 100 mm wafer (dynamic) 0.01 mm above the pad-top plane; PhysX settles it on the 3 pads
         wafer_prim = stage.DefinePrim("/World/Wafer", "Xform")
         wafer_prim.GetReferences().AddReference(str(wafer_usd))
-        _set_xform(wafer_prim, make_transform(np.eye(3), (0.0, 0.0, 0.0)))
-        if wafer_prim.HasAPI(UsdPhysics.RigidBodyAPI):
-            UsdPhysics.RigidBodyAPI(wafer_prim).CreateKinematicEnabledAttr(True)
+        _set_xform(wafer_prim, make_transform(np.eye(3), (0.0, 0.0, 1e-5)))
+        assert wafer_prim.HasAPI(UsdPhysics.RigidBodyAPI), "wafer_100mm.usd must be a rigid body"
 
         # Side-by-side composite:
         # Left shot: Oblique isometric close-up of wafer seated on 3 ESD-PEEK pads + paddle/neck
@@ -189,9 +193,24 @@ def main(argv: list[str] | None = None) -> int:
         cam.CreateHorizontalApertureAttr(36.0)
         cam.CreateClippingRangeAttr(Gf.Vec2f(0.005, 20.0))
 
-        sim = SimulationContext(physics_dt=1.0 / 120.0, rendering_dt=1.0 / 60.0, stage_units_in_meters=1.0)
+        from isaacsim.core.prims import RigidPrim
+
+        dt = HIGH_PRECISION_SOLVER_SPEC.physics_dt_s
+        sim = SimulationContext(physics_dt=dt, rendering_dt=1.0 / 60.0, stage_units_in_meters=1.0)
         sim.initialize_physics()
+        wafer_view = RigidPrim(prim_paths_expr="/World/Wafer", name="wafer_render")
         sim.reset()
+        wafer_view.initialize()
+        z_hist: list[float] = []
+        for _ in range(int(round(0.5 / dt))):
+            sim.step(render=False)
+            wp, _ = wafer_view.get_world_poses()
+            z_hist.append(float(wp[0][2]) * 1000.0)
+        wp, wq = wafer_view.get_world_poses()
+        settle_z_mm = float(np.mean(z_hist[-40:]))
+        settle_tilt_deg = math.degrees(math.acos(min(1.0, float(quat_wxyz_to_rot(np.asarray(wq[0], float))[2, 2]))))
+        assert abs(settle_z_mm) < 0.05, f"wafer did not settle on the pads: z = {settle_z_mm:.4f} mm"
+        sim.pause()
 
         half_w = args.width // 2
         rp = rep.create.render_product(cam_path, (half_w, args.height))
@@ -227,8 +246,8 @@ def main(argv: list[str] | None = None) -> int:
 
         out_path = args.out.resolve()
         caption = (
-            "MCORE-264 Isaac Sim 5.1 RTX | 100 x 0.525 mm Si Wafer (9.8 g) on 3 ESD-PEEK Pads "
-            "(r = 48.5 mm, z = 0.00 mm) | Left: Fork  Right: WEE-P01 Macro"
+            f"MCORE-264 Isaac Sim 5.1 RTX | 100 mm wafer ({WAFER_100MM.mass_kg * 1e3:.1f} g) settled by PhysX on "
+            f"3 ESD-PEEK pads: z {settle_z_mm:+.4f} mm, tilt {settle_tilt_deg:.4f} deg | Left: fork  Right: WEE-P01"
         )
         sz = _save_png_under_limit(composite, out_path, caption)
         print(f"[render_p2_contact] Saved {out_path} ({sz / 1024:.1f} KB, shape={composite.shape})", flush=True)

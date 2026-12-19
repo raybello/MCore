@@ -16,15 +16,36 @@ from pathlib import Path
 from typing import Any
 
 from .kinematics_ref import WAFER_100MM, WEE_PADS_FP_M
+from .sources import pad_friction_mu
 
 STANDARD_GRAVITY_M_S2 = 9.80665
 
-# ESD-PEEK pad to oxidized Si wafer backside friction envelope (MCORE-264 / ARM-WEE)
-PEEK_STATIC_FRICTION_MIN = 0.15
-PEEK_STATIC_FRICTION_NOMINAL = 0.20
-PEEK_STATIC_FRICTION_MAX = 0.25
-PEEK_STATIC_FRICTION_SWEEP: tuple[float, float, float] = (0.15, 0.20, 0.25)
-PEEK_DYNAMIC_FRICTION_RATIO = 0.85
+# ESD-PEEK pad to Si wafer backside static friction (min, nominal, max) = wee_params.MU_PEEK_SI (UNVERIFIED there:
+# coupon test in ARM-WEE 05-verification). Read from the source file, not copied.
+_MU = pad_friction_mu()
+PEEK_STATIC_FRICTION_SOURCE = _MU.ref
+PEEK_STATIC_FRICTION_MIN = float(_MU.value[0])
+PEEK_STATIC_FRICTION_NOMINAL = float(_MU.value[1])
+PEEK_STATIC_FRICTION_MAX = float(_MU.value[2])
+PEEK_STATIC_FRICTION_SWEEP: tuple[float, float, float] = (
+    PEEK_STATIC_FRICTION_MIN,
+    PEEK_STATIC_FRICTION_NOMINAL,
+    PEEK_STATIC_FRICTION_MAX,
+)
+# mu_d / mu_s: NO SOURCE exists for PEEK/Si sliding friction. PhysX 5 switches a contact patch to mu_d as soon as
+# it creeps, so the simulated slip onset tracks mu_d, not mu_s (measured in benchmarks/p2_physics_validation.md
+# section 2: ratio 0.85 -> onset at tan(theta) = 0.86-0.89 mu_s; ratio 1.0 -> onset at arctan(mu_s) -0.18..+0.10 deg).
+# The model default is therefore mu_d = mu_s, so the onset matches the Coulomb limit the ARM-WEE / ARM-INT calcs use.
+# Domain randomisation spans PEEK_DYNAMIC_FRICTION_RATIO_RANGE (lower end = earlier, conservative slip).
+PEEK_DYNAMIC_FRICTION_RATIO = 1.0
+PEEK_DYNAMIC_FRICTION_RATIO_RANGE: tuple[float, float] = (0.85, 1.0)
+
+# Wafer collision hull (contact dynamics only; the P3 clearance engine must use the true 0.525 mm wafer).
+# PhysX convex cooking drops hulls thinner than its plane tolerance (PxCookingParams::planeTolerance 0.0007 x
+# tolerance length 1 m = 0.7 mm): measured on 3 separate pads, 0.525 / 0.55 / 0.60 mm fall through, 0.70 mm sinks
+# 0.56 mm, 0.80 mm and thicker hold. 1.0 mm keeps 0.2 mm margin; bottom face stays at the real underside (z = 0).
+WAFER_COLLISION_THICKNESS_M = 0.0010
+WAFER_MIN_COOKABLE_HULL_M = 0.0008
 
 # Phase 2 quantitative acceptance gates (MCORE-264)
 TEST_A_MAX_TILT_ERR_DEG = 0.50
@@ -35,7 +56,9 @@ TEST_B_S5_DETECT_MAX_MS = 50.0
 TEST_B_S5_NOMINAL_MS = 8.0
 TEST_C_MAX_PENETRATION_MM = 0.05
 TEST_C_MAX_LATERAL_SHIFT_MM = 0.10
-TEST_C_MIN_CHUCKS = 3
+# Wafer hand-off stations in 00-program/layout/placements.yaml `handoffs:` (WIO-CAS, WIO-PAL, CTS-SPN, WET-BNC,
+# CUR-HOT, PRS-CHK): every one is tested.
+TEST_C_MIN_CHUCKS = 6
 
 
 @dataclass(frozen=True)
@@ -227,7 +250,7 @@ class WaferContactSpec:
 
     diameter_m: float = WAFER_100MM.diameter_m
     visual_thickness_m: float = WAFER_100MM.thickness_m
-    collision_thickness_m: float = WAFER_100MM.thickness_m
+    collision_thickness_m: float = WAFER_COLLISION_THICKNESS_M
     bottom_contact_z_m: float = 0.0
     mass_kg: float = WAFER_100MM.mass_kg
     inertia_diag_kg_m2: tuple[float, float, float] = WAFER_100MM.inertia_diag_kg_m2
@@ -255,12 +278,21 @@ class WaferContactSpec:
 
     def validate(self, rel_tol: float = 1e-6) -> None:
         """Verify mass, analytical thin-disk inertia, pad radius, and bottom-plane alignment."""
-        if abs(self.mass_kg - 0.0098) > 1e-9:
-            raise ValueError(f"100 mm Si wafer mass must be 9.8 g (0.0098 kg), got {self.mass_kg}")
-        if abs(self.visual_thickness_m - 0.000525) > 1e-9:
-            raise ValueError(f"Wafer visual thickness must be 0.525 mm, got {self.visual_thickness_m}")
+        if abs(self.mass_kg - WAFER_100MM.mass_kg) > 1e-9:
+            raise ValueError(
+                f"Wafer mass must equal the ICD-03 / wee_params value {WAFER_100MM.mass_kg} kg, got {self.mass_kg}"
+            )
+        if abs(self.visual_thickness_m - WAFER_100MM.thickness_m) > 1e-9:
+            raise ValueError(
+                f"Wafer visual thickness must be {WAFER_100MM.thickness_m} m, got {self.visual_thickness_m}"
+            )
         if self.collision_thickness_m < self.visual_thickness_m - 1e-12:
             raise ValueError("collision_thickness_m cannot be thinner than visual_thickness_m")
+        if self.collision_thickness_m < WAFER_MIN_COOKABLE_HULL_M - 1e-12:
+            raise ValueError(
+                f"collision_thickness_m {self.collision_thickness_m} is below the PhysX cookable hull "
+                f"{WAFER_MIN_COOKABLE_HULL_M} m (thinner hulls fall through the pads)"
+            )
         if abs(self.bottom_contact_z_m) > 1e-12:
             raise ValueError(f"Bottom contact plane must stay at z=0.0 m, got {self.bottom_contact_z_m}")
         expected = self.analytical_thin_disk_inertia_kg_m2

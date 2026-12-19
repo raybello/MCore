@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "plane_item": "MCORE-263",
-  "timestamp_utc": "2026-12-18T09:22:09Z",
-  "mcore_git_sha": "25cd4a9e7a0e77702ea60945f5fec9574edcb95e",
+  "timestamp_utc": "2026-12-19T02:51:18Z",
+  "mcore_git_sha": "2ff4d8d900b145134a3306b0421dd2bd135d74d1",
   "transits_geometry_sha256": "aab1dd43ebfb2bd8406b6082ed207b49d8af246aca3490c48d0dc501da82876f",
   "transits_geometry_hash16": "aab1dd43ebfb2bd8",
-  "build_wall_clock_s": 15.45,
+  "build_wall_clock_s": 14.89,
   "stage": {
     "meters_per_unit": 1.0,
     "up_axis": "Z",
@@ -40,13 +40,14 @@
       "default_prim": "/Wafer_100mm",
       "diameter_m": 0.1,
       "thickness_m": 0.000525,
-      "mass_kg": 0.0098,
+      "mass_kg": 0.0096,
       "inertia_diag_kg_m2": [
-        6.125e-06,
-        6.125e-06,
-        1.225e-05
+        6e-06,
+        6e-06,
+        1.2e-05
       ],
       "collider": "convexHull",
+      "collision_thickness_m": 0.001,
       "vertices": 118,
       "triangles": 232
     },

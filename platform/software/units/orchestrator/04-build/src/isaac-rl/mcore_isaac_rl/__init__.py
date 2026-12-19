@@ -8,11 +8,14 @@ ADR: ``00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md``
 Pure-Python metadata, runtime configuration, hard safety-shield invariants,
 authoritative 30-unit CAD placement/material/articulation specs, reference kinematics,
 PhysX 5 TGS contact specs, dual-regime wafer retention physics, B601-DM actuator dynamics,
-and Phase 0 / Phase 1 / Phase 2 report validators. Intentionally requires no GPU or
+and Phase 0 / Phase 1 / Phase 2 report validators. Design numbers owned by other units (wafer mass, pad
+friction, vacuum areas, SW-ORC speed caps, hand-off seats) are read from their source files (``sources``).
+Intentionally requires no GPU or
 Omniverse runtime so Linux/macOS CI executes full unit tests cleanly.
 """
 
 from .actuator_spec import (
+    ACTUATOR_DR_SCALE_RANGES,
     DEFAULT_ACTUATOR_SPEC,
     DEFAULT_ARMATURE_KG_M2,
     DEFAULT_CONTROL_LATENCY_STEPS,
@@ -29,6 +32,7 @@ from .actuator_spec import (
     TCP_SPEED_CAP_CORRIDOR_M_S,
     TCP_SPEED_CAP_FINAL_M_S,
     TCP_SPEED_CAP_WAFER_M_S,
+    UNVERIFIED_ACTUATOR_PARAMS,
     B601DmActuatorModel,
     B601DmActuatorSpec,
     ControlLatencyBuffer,
@@ -59,6 +63,7 @@ from .config import (
     RbpcRuntimeConfig,
     SafetyShieldInvariant,
 )
+from .handoff_seats import HandoffSeat, load_handoff_seats
 from .kinematics_ref import (
     ATC_LENGTH_M,
     ATC_MASTER_MASS_KG,
@@ -135,6 +140,7 @@ from .physics_spec import (
     DEFAULT_WAFER_PEEK_MATERIAL,
     HIGH_PRECISION_SOLVER_SPEC,
     PEEK_DYNAMIC_FRICTION_RATIO,
+    PEEK_DYNAMIC_FRICTION_RATIO_RANGE,
     PEEK_STATIC_FRICTION_MAX,
     PEEK_STATIC_FRICTION_MIN,
     PEEK_STATIC_FRICTION_NOMINAL,
@@ -150,6 +156,8 @@ from .physics_spec import (
     TEST_C_MAX_PENETRATION_MM,
     TEST_C_MIN_CHUCKS,
     TRAINING_SOLVER_SPEC,
+    WAFER_COLLISION_THICKNESS_M,
+    WAFER_MIN_COOKABLE_HULL_M,
     ContactMaterialSpec,
     P2PhysicsValidationSummary,
     PhysxSolverSpec,
@@ -159,6 +167,7 @@ from .physics_spec import (
     make_wafer_peek_material,
     validate_p2_validation_report,
 )
+from .sources import SourcedValue, p2_source_table, repo_constant, wafer_hull_clearances
 from .wafer_physics import (
     DEFAULT_VACUUM_SPEC,
     PAD_SEAL_GAP_THRESHOLD_M,
@@ -169,6 +178,8 @@ from .wafer_physics import (
     VACUUM_DELTA_P_PA,
     VACUUM_EFFECTIVE_AREA_M2,
     VACUUM_HOLD_FORCE_N,
+    VACUUM_HOLD_FORCE_RANGE_N,
+    VACUUM_SLOT_ONLY_AREA_M2,
     FrictionConeResult,
     VacuumRetentionModel,
     VacuumSpec,
@@ -180,6 +191,19 @@ from .wafer_physics import (
 )
 
 __all__ = [
+    "ACTUATOR_DR_SCALE_RANGES",
+    "UNVERIFIED_ACTUATOR_PARAMS",
+    "PEEK_DYNAMIC_FRICTION_RATIO_RANGE",
+    "WAFER_COLLISION_THICKNESS_M",
+    "WAFER_MIN_COOKABLE_HULL_M",
+    "VACUUM_HOLD_FORCE_RANGE_N",
+    "VACUUM_SLOT_ONLY_AREA_M2",
+    "HandoffSeat",
+    "load_handoff_seats",
+    "SourcedValue",
+    "p2_source_table",
+    "repo_constant",
+    "wafer_hull_clearances",
     "ATC_LENGTH_M",
     "ATC_MASTER_MASS_KG",
     "ATC_WEDGE_DEG",
