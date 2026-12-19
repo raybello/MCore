@@ -26,6 +26,8 @@ pages:
     title: System requirements
     summary: measured minimum and recommended specs for the cell PC and operator machines
     page_id: 50cb0f34-b326-403f-a2a5-20f64f4ed757
-  isaac-sim.md:
-    title: Isaac Sim
-    summary: Isaac Sim on RBPC, the physics cell, RTX cameras and the live camera bridge into SW-ORC and SW-UI
+  isaac-sim-rl.md:
+    title: Isaac Sim & Isaac Lab RL arm motion
+    summary: NVIDIA Isaac Sim + Isaac Lab pipeline for PhysX 5 wafer physics, RTX
+      cameras and CMDP RL arm motion (Phases 0–2 merged; Phases 3–7 planned)
+    page_id: e4073278-1b7f-442a-b38a-49c631be4a2d

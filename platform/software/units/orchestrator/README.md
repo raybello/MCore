@@ -22,4 +22,4 @@ C:\venvs\mcore-isaac\Scripts\python.exe platform\software\units\orchestrator\04-
 `devices/isaac_camera.py` keeps the latest frame per ICD-06 role; `GET /cameras/{role}/frame` serves it as PNG,
 `/ws/camera/{role}` streams every frame with its glass time, `GET /cameras/stats` reports rate and latency
 (design §10.2, §10.3). Without `--isaac-cameras` nothing changes. Isaac Sim setup, camera models and measured
-numbers: `platform/software/units/orchestrator/04-build/src/isaac-rl/README.md` and `docs/software/isaac-sim.md`.
+numbers: `platform/software/units/orchestrator/04-build/src/isaac-rl/README.md` and `docs/software/isaac-sim-rl.md`.

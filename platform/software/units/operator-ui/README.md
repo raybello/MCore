@@ -15,4 +15,4 @@ The camera inset (`src/components/Viewport.tsx`) opens SW-ORC `/ws/camera/{role}
 (`src/lib/camstream.ts`: wire format, gray-to-RGBA, rolling fps and glass-to-UI latency). The inset shows
 `<fps> fps · <latency> ms` and exposes `data-live`, `data-fps` and `data-latency-ms` for tests. If the socket gives
 no frame it falls back to polling `GET /cameras/{role}/frame` at 2 Hz as before. With the Isaac Sim bridge running
-(`docs/software/isaac-sim.md`) the frames are rendered RTX images of cam-scope, cam-up and cam-spare.
+(`docs/software/isaac-sim-rl.md`) the frames are rendered RTX images of cam-scope, cam-up and cam-spare.

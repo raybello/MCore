@@ -1,0 +1,197 @@
+# Isaac Sim & Isaac Lab RL arm motion (`isaac-rl`)
+
+Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) (Phase 0),
+[MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) (Phase 1),
+[MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) (Phase 2),
+[MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (Phase 2b) ·
+Epic: [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) ·
+Decision: [ADR-0025](../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md)
+
+This page is an index for the NVIDIA Isaac Sim + Isaac Lab RL arm-motion pipeline that ships in
+`platform/software/units/orchestrator/04-build/src/isaac-rl/`
+([README](../../platform/software/units/orchestrator/04-build/src/isaac-rl/README.md)).
+Full technical detail lives there; this page links the key artefacts and summarises the
+current status of each phase.
+
+---
+
+## Purpose and safety invariant
+
+Isaac Sim + Isaac Lab add three capabilities that the deterministic geometric twin alone cannot
+provide:
+
+1. **PhysX 5 wafer-on-fork contact physics** — slip, tilt, vacuum retention/release, seat-pin capture.
+2. **RTX camera simulation** — physically based `PRS-OPT`, `FDR-UPC`, and `cam-spare` sensors
+   synchronised with the USD cell scene.
+3. **CMDP RL arm-motion policies** — vectorised PPO / Lagrangian CMDP training with progressive
+   curriculum (Phases 3–7).
+
+**Hard safety invariant (ADR-0025):** No RL policy output ever reaches the `reBot B601-DM` without
+passing through the authoritative `mcore_orc.twin` / C++ `mcore_twin_native` collision/clearance
+shield (`SIM_EXCLUSIONS = ()`, `SW-ORC-R37`, `SW-ORC-R38`). Hardware interlocks (`ELC-PWR`, `SAF-HAZ`,
+ADR-0014, ADR-0019) are strictly independent of both SW-ORC and any RL policy.
+
+---
+
+## Phase status
+
+| Phase | Plane | Merged | Scope |
+|---|---|---|---|
+| **Phase 0** | [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) | PR #99 | RBPC provisioning & ADR-0025 baseline |
+| **Phase 1** | [MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) | PR #100 | Deterministic CAD-to-USD pipeline, articulated 30-unit cell, 100-pose FK parity |
+| **Phase 2** | [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) | PR #101 | PhysX 5 TGS wafer-on-fork slip/tilt, dual-regime vacuum retention, B601-DM dynamics |
+| **Phase 2b** | [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) | PR #105 | Step 0 lid/dock/gate_check fixes; realtime RTX cameras (`PRS-OPT`, `FDR-UPC`, `cam-spare`), SW-VIS on rendered frames, live SW-ORC/SW-UI bridge |
+| **Phase 3** | [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) | — | Hard safety constraints, GPU clearance engine & CMDP |
+| **Phase 4** | [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) | — | Isaac Lab training harness, Gen 0–4 curriculum & full DR |
+| **Phase 5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | — | Model registry, generation versioning & reproducibility manifests |
+| **Phase 6** | [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) | — | Independent validation harness, 10k MC stress & C++ twin parity |
+| **Phase 7** | [MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/) | — | Runtime safety shield, SW-ORC/SW-UI ONNX integration & sim-to-real calibration |
+
+---
+
+## Key files
+
+| File | What it is |
+|---|---|
+| [`README.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/README.md) | Full technical documentation for all merged phases |
+| [`benchmarks/p0_rbpc_baseline.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p0_rbpc_baseline.md) | Phase 0 RBPC provisioning & benchmark report |
+| [`benchmarks/p1_fk_parity.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p1_fk_parity.md) | Phase 1 FK parity: 100/100 poses, 4/4 articulated mechanisms |
+| [`benchmarks/p2_physics_validation.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2_physics_validation.md) | Phase 2 PhysX 5 wafer contact validation report |
+| [`benchmarks/p2b_mechanism_stroke.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2b_mechanism_stroke.md) | Phase 2b Step 0: lids and shutter stroked with colliders and gravity on |
+| [`benchmarks/p2b_cameras.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2b_cameras.md) | Phase 2b cameras: SW-VIS on rendered frames, cam-up parts, live stream, sources |
+| [`mcore_isaac_rl/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/mcore_isaac_rl/) | Pure-Python config/manifest package (GPU-free; tested in core CI) |
+| [`scripts/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/scripts/) | Reproducible RBPC scripts: USD export, FK verify, physics validate, renders |
+| [`tests/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/tests/) | GPU-free CI tests run in `code-units.yml` |
+
+---
+
+## Phase 1 renders
+
+Phase 1 rendered on RBPC with Isaac Sim 5.1.0 RTX:
+
+![Cell ISO closed](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p1_cell_iso_closed.png)
+*30-unit cell, all lids closed.*
+
+![Cell ISO open lids](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p1_cell_iso_open_lids.png)
+*Cell with station lids open.*
+
+![ARM-WEE fork close-up](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p1_arm_wee_closeup.png)
+*`ARM-WEE` vacuum fork in the articulated USD assembly.*
+
+---
+
+## Phase 2 renders
+
+![P2 tilt-slip validation](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p2_tilt_slip_validation.png)
+*PhysX 5 wafer slip/tilt onset vs. analytical prediction (Test A, B).*
+
+![P2 wafer-fork contact](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p2_wafer_fork_contact.png)
+*Wafer settled on three separate ESD-PEEK pad colliders (WEE-P01..P03).*
+
+---
+
+## Phase 2b · RTX cameras and the live camera bridge
+
+![Step 0: CUR-HOT hinge and mechanism strokes, before / after](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p2b_step0_lids_before_after.png)
+*Step 0: the CUR-HOT lid now turns about its hinge pin; WET-BNC and WET-EXH hold under gravity. The CTS-SPN lid
+is blocked by an ARM-INT park-cradle column in the CAD (open cross-unit item).*
+
+### What runs where
+
+```text
+ RBPC (Windows 11, RTX 5070 Ti)                    SW-ORC host (Linux / WSL / cell PC)          operator browser
+ ┌──────────────────────────────────┐   TCP 5571   ┌─────────────────────────────────┐  HTTP/WS  ┌──────────────┐
+ │ Isaac Sim: mcore_cell.usd        │ ──────────▶ │ mcore-orc serve --sim           │ ────────▶ │ SW-UI camera │
+ │  cam-scope  cam-up  cam-spare    │ gray8 frames │   --isaac-cameras 0.0.0.0:5571  │ /ws/camera│ inset: fps,  │
+ │  RTX render -> sensor model (GPU)│ + glass time │ frame hub -> PNG, /ws/camera,   │  /{role}  │ latency      │
+ │  camera_bridge.py                │              │ /cameras/stats                  │           │              │
+ └──────────────────────────────────┘              └─────────────────────────────────┘           └──────────────┘
+```
+
+Without the bridge SW-ORC keeps its synthetic camera frames; nothing else changes.
+
+### Setup
+
+1. Provision RBPC once: `isaac-rl/scripts/setup_rbpc.ps1` (Isaac Sim, Isaac Lab and PyTorch in `C:\venvs\mcore-isaac`,
+   outside the repository).
+2. Build the USD cell from the CAD: `isaac-rl/scripts/export_isaac_usd.py` (writes the git-ignored `outputs/usd/`).
+3. Check the cell: `verify_fk_parity.py` (arm and mechanism kinematics), `verify_mechanisms.py` (lids and shutter
+   stroked with collisions and gravity on), `verify_p2_physics.py` (wafer on the fork, every hand-off seat).
+
+### Cameras
+
+| Role | Unit | Model in Isaac Sim | Key numbers (read from the unit's files) |
+|---|---|---|---|
+| `cam-scope` | PRS-OPT | orthographic (telecentric 10× objective), pupil light | 2448 × 2048, 0.345 µm/px, FOV 0.845 × 0.707 mm, NA 0.28, 590 nm |
+| `cam-up` | FDR-UPC | pinhole at the lens principal plane, LED ring | 1456 × 1088, 4.929 µm/px, FOV 7.18 × 5.36 mm, f/8, WD 42 mm |
+| `cam-spare` | none | wide-angle RGB pinhole, RTX tone mapper, lit by the FRM-ENC amber strips | **UNVERIFIED** (no part in the repo): 1280 × 720, 30 fps |
+
+Every cam-scope and cam-up frame passes the same sensor model as SW-VIS's simulator: pixel area, diffraction and
+defocus blur (defocus from the rendered depth), distortion, exposure, shot and read noise, 12 bits. cam-spare is a
+colour camera: RTX's tone-mapped image with sensor noise per channel.
+
+### Run the cameras and the bridge
+
+```powershell
+$env:CUDA_VISIBLE_DEVICES = "0"; $env:OMNI_KIT_ACCEPT_EULA = "YES"
+$I = "platform\software\units\orchestrator\04-build\src\isaac-rl\scripts"
+C:\venvs\mcore-isaac\Scripts\python.exe $I\verify_p2b_cameras.py --phase scope   # SW-VIS on rendered frames
+C:\venvs\mcore-isaac\Scripts\python.exe $I\verify_p2b_cameras.py --phase up      # cam-up parts
+C:\venvs\mcore-isaac\Scripts\python.exe $I\verify_p2b_cameras.py --phase frames  # sample frames into img/
+```
+
+Live stream into the operator UI:
+
+```sh
+# SW-ORC host (needs the FW-IO simulator, so Linux: WSL on RBPC works)
+mcore-orc serve --sim --host 0.0.0.0 --isaac-cameras 0.0.0.0:5571 --ui-dir platform/software/units/operator-ui/02-design/app/out
+```
+
+```powershell
+# RBPC
+C:\venvs\mcore-isaac\Scripts\python.exe $I\camera_bridge.py --hub 127.0.0.1:5571 --seconds 600
+```
+
+Open the SW-UI, log in, and pick a camera in the inset: it shows `<fps> fps · <latency> ms`, measured per frame from
+the frame's glass time to the moment it is drawn. `GET /api/v1/cameras/stats` gives the rates on the SW-ORC side.
+Keep the bridge, SW-ORC and the browser on one host when you read the latency (one clock).
+
+### Measured on RBPC
+
+Full tables, sources and limits: [`benchmarks/p2b_cameras.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2b_cameras.md).
+
+* SW-VIS registration on rendered cam-scope frames: largest fiducial error **0.21 µm** (limit 1.0 µm).
+* SW-VIS autofocus on rendered frames: **0.53 µm** 3σ over 30 runs (limit 1 µm).
+* cam-up resolves an 0402, an SOIC-8 (8 of 8 leads, pitch within 0.6 px) and a 4 × 4 mm die (edge within 0.3 px).
+* Live streams in the real SW-UI, all three at once: cam-scope **32.0 fps, 15 ms**, cam-up **32.0 fps, 16 ms**,
+  cam-spare **30.8 fps, 25 ms** glass-to-UI (p50; p95 ≤ 28 ms). Targets: ≥ 30 fps, < 50 ms.
+
+![cam-scope: ICD-05 global cross on Au](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p2b_cam_scope_frame.png)
+
+![cam-up: SOIC-8 on the bright-field ring](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p2b_cam_up_soic8.png)
+
+![cam-spare: cell overview](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p2b_cam_spare_frame.png)
+
+![SW-UI with the live cam-scope stream](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p2b_sw_ui_live_cam_scope.png)
+
+![SW-UI with the live cam-spare stream](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p2b_sw_ui_live_cam_spare.png)
+
+### Limits to keep in mind
+
+* RTX renders geometric optics. Diffraction and depth of field come from the sensor model's Gaussian, so autofocus
+  tests SW-VIS's sweep, not the real lens.
+* Material reflectances other than Au (0.9, PRS-OPT photon budget) have no source in the repo yet; nor has the
+  light output of the FRM-ENC strips (specified as 9 W electrical).
+* cam-spare is a placeholder camera until a unit owns it.
+* The CTS-SPN lid cannot stroke in the physics cell: its lid arm overlaps the ARM-INT park-cradle column in the CAD
+  (open cross-unit item).
+
+---
+
+## CI and RBPC split
+
+Core CI (`code-units.yml`) is GPU-free and Isaac-free: it runs `mcore_isaac_rl` unit tests
+from `tests/` on Linux/macOS. GPU simulation and RL training run on the RBPC workstation
+(Windows 11 Pro, RTX 5070 Ti, `C:\venvs\mcore-isaac`), driven by the scripts in `scripts/`.
+See the [README](../../platform/software/units/orchestrator/04-build/src/isaac-rl/README.md) for
+exact run commands.

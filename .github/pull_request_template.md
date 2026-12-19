@@ -12,6 +12,9 @@ Plane: [MCORE-n](https://plane.raybello.com/voltpak/browse/MCORE-n/) (UNIT) -->
 design changes), GIF/MP4 for anything that moves. Embed from raw.githubusercontent.com at the commit sha.
 Software/docs-only PRs: write "n/a (no physical change)". -->
 
+## Docs
+- [ ] Docs updated in this PR: READMEs, AGENTS.md, runbooks, MkDocs pages (`docs/software/*.md`), and Plane wiki pages reflect the changes made — or write "n/a (no process, tooling or design change)"
+
 ## Gate
 - [ ] `python3 tools/gate_check.py` passes
 - [ ] If a gate was passed: `GATE.md` filled and `tools/unit.py advance` run in this PR

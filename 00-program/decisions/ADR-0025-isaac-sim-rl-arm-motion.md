@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **proposed** (Phase 0 baseline verified on RBPC 2026-12-18; owner to accept) |
+| Status | **accepted** 2026-12-18 (PM under owner delegation; Phases 0–2 merged in PRs #99–#101) |
 | Date | 2026-12-18 |
 | Plane | [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) (SW-ORC Phase 0), epic [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) (roadmap [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/)–[MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/)); related: [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/) (SW-ORC), [MCORE-55](https://plane.raybello.com/voltpak/browse/MCORE-55/) (SW-VIS), [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) (ARM-INT) |
 | Implementation | `platform/software/units/orchestrator/04-build/src/isaac-rl/` |
