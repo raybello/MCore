@@ -1,0 +1,36 @@
+{
+ "plane_item": "MCORE-271",
+ "host": "RBPC, WSL2 Ubuntu, Ryzen 5 2600X, one thread, Python 3.12",
+ "corpus": {
+  "before": {
+   "calls": 617,
+   "python_s": 188.18,
+   "native_s": 41.37,
+   "ratio": 4.55,
+   "mismatched": [],
+   "unsafe": []
+  },
+  "after": {
+   "calls": 617,
+   "python_s": 184.07,
+   "native_s": 40.32,
+   "ratio": 4.57,
+   "mismatched": [],
+   "unsafe": []
+  }
+ },
+ "planner_12_stored_legs_same_seeds": {
+  "before": {
+   "native_rrt_total_s": 48.95,
+   "python_rrt_total_s": 310.38,
+   "found": 9,
+   "native_equals_python": true
+  },
+  "after": {
+   "native_rrt_total_s": 53.0,
+   "python_rrt_total_s": 319.34,
+   "found": 9,
+   "native_equals_python": true
+  }
+ }
+}

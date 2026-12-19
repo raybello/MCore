@@ -31,3 +31,12 @@ Isaac Sim Phase 3 evaluates the twin rules of design §8.3 on the RBPC GPU for R
 run time; geometry comes from this twin (`isaac-rl/scripts/export_twin_pack.py`, run where `mcore_orc` runs). It is a
 **training aid**: the twin here (and `mcore_twin_native`) stays the only check between any policy and the arm
 (ADR-0025). Parity, throughput and the open point-model finding: `isaac-rl/benchmarks/p3_clearance_parity.md`.
+
+## Link check model: vendor mesh on every link pair ([MCORE-271](https://plane.raybello.com/voltpak/browse/MCORE-271/))
+
+The twin (`mcore_orc.twin` and `mcore_twin_native`) measures a link with a check hull that encloses both the ARM-INT
+point model and the B601-DM vendor mesh, and wherever that hull is under a rule it measures both models and takes the
+smaller. So no pair passes whose vendor mesh is under its rule (0 of 4,271 on the Phase 3 parity states, 15 before).
+The hull and the measured gaps are cached in `twin/data/link_model.npz`; refresh with
+`python -m mcore_orc.twin.linkmodel` when the point model or the vendor meshes change (a stale cache is rebuilt in
+memory). Stored transits were re-planned (`PLANNER_VERSION` 2). Design §8.3.

@@ -429,6 +429,23 @@ static bool all_contacts_are_seat(const Mesh *a, const coal::Transform3s &ta, co
   return all;
 }
 
+// MCORE-271: a link's distance to a static body once its check hull (point-model icospheres + vendor-mesh vertices,
+// mcore_orc/twin/linkmodel.py) failed the rule: the point model and the vendor mesh are both measured; at the park
+// cradle the vendor mesh alone decides (SW-ORC-R37 exact floor), elsewhere the smaller of the two. Returns the
+// distance minus deviations; `face` = the static triangle of the deciding model. Same as Twin.link_value.
+static double link_value(const Moving &body, const SelfBody &vb, const coal::Transform3s &tf, const Static &sb,
+                         const coal::Transform3s &stf, bool is_cradle, int &face) {
+  coal::DistanceResult rs, rv;
+  double ds = mesh_distance(body.fine.get(), tf, sb.geom.get(), stf, rs, INF) - sb.dev;
+  double dv = mesh_distance(vb.geom.get(), tf, sb.geom.get(), stf, rv, INF) - vb.dev - sb.dev;
+  if (is_cradle || dv <= ds) {
+    face = rv.b2;
+    return dv;
+  }
+  face = rs.b2;
+  return ds;
+}
+
 static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *best = nullptr) {
   Pose res;
   res.jm = joint_margin(M, q);
@@ -465,6 +482,33 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
       }
       const Static &sb = M.statics[i];
       coal::Transform3s stf = tf_of(c.tf[i]);
+      if (body.kind == LINK) {  // MCORE-271: check hull, then point model and vendor mesh (Twin._link_pair)
+        const SelfBody &vb = M.links[p.body + 1];
+        double U = is_cradle ? INF : upper(best, p.body, STATIC, i, 0.0);
+        double lim = std::max(U, rule) + sb.dev + vb.dev;
+        if (U < INF && gap >= lim) continue;
+        int nf = static_cast<int>(sb.seat.size());
+        double dh = mesh_distance(body.geom.get(), tf, sb.geom.get(), stf, dres, lim);
+        double dc = dh - sb.dev - vb.dev;
+        int face = dres.b2 >= 0 && dres.b2 < nf ? dres.b2 : -1;
+        if (dc < rule) {
+          int f2 = -1;
+          dc = link_value(body, vb, tf, sb, stf, is_cradle, f2);
+          face = f2 >= 0 && f2 < nf ? f2 : -1;
+        }
+        if (dc >= U) continue;
+        if (dc <= 0) {
+          dc = std::min(dc, 0.0);
+          if (best) {
+            auto it = best->find({p.body, STATIC, i});
+            if (it != best->end() && it->second <= pyround(dc, 2)) continue;
+          }
+          all_contacts_are_seat(body.fine.get(), tf, sb, stf, face, false);
+        }
+        int status = dc <= 0 && rule > -1e8 ? RED : (dc < rule ? AMBER : OK);
+        res.pairs.push_back({p.body, STATIC, i, face, pyround(dc, 2), rule, status, false});
+        continue;
+      }
       bool seat_body = p.body == 11 || p.body == 10 || p.body == 9;  // wafer, fork-tines, fork-neck
       bool in_tool = p.body == 7 || p.body == 8;                     // tool-none, tool-docking
       // A designed-seat excuse depends on which triangle is closest, not only on the distance: never prune those.
@@ -502,11 +546,12 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
       int status = dc <= 0 && rule > -1e8 ? RED : (dc < rule ? AMBER : OK);
       res.pairs.push_back({p.body, STATIC, i, face, pyround(dc, 2), rule, status, false});
     }
-    double dw = std::min({w.lo[0] - c.wx0, c.wx1 - w.hi[0], w.lo[1] - c.wy0, c.wy1 - w.hi[1], c.roof_z - w.hi[2]});
+    const double vdev = body.kind == LINK ? M.links[p.body + 1].dev : 0.0;  // MCORE-271: true link surface
+    double dw = std::min({w.lo[0] - c.wx0, c.wx1 - w.hi[0], w.lo[1] - c.wy0, c.wy1 - w.hi[1], c.roof_z - w.hi[2]}) - vdev;
     res.pairs.push_back({p.body, WALLS, 0, -1, pyround(dw, 2), c.arm_walls,
                          dw >= c.arm_walls ? OK : (dw <= 0 ? RED : AMBER), false});
     if (body.kind == LINK && p.body != 0) {
-      double dd = w.lo[2] - c.deck_z;
+      double dd = w.lo[2] - c.deck_z - vdev;
       res.pairs.push_back({p.body, DECK, 0, -1, pyround(dd, 2), c.arm_deck,
                            dd >= c.arm_deck ? OK : (dd <= 0 ? RED : AMBER), false});
     }
@@ -846,14 +891,15 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
     O.ordinal = J.ordinal;
     if (J.kind == WALLS || J.kind == DECK) {
       int body = P0[J.p].body;
+      const double vdev = M.moving[body].kind == LINK ? M.links[body + 1].dev : 0.0;  // MCORE-271
       for (int s = 0; s < n; ++s) {
         const Vec3 &lo = S[s].lo[J.p], &hi = S[s].hi[J.p];
         if (J.kind == WALLS) {
-          double dw = std::min({lo[0] - c.wx0, c.wx1 - hi[0], lo[1] - c.wy0, c.wy1 - hi[1], c.roof_z - hi[2]});
+          double dw = std::min({lo[0] - c.wx0, c.wx1 - hi[0], lo[1] - c.wy0, c.wy1 - hi[1], c.roof_z - hi[2]}) - vdev;
           O.add({body, WALLS, 0, -1, pyround(dw, 2), c.arm_walls, dw >= c.arm_walls ? OK : (dw <= 0 ? RED : AMBER),
                  false}, s, status_at);
         } else {
-          double dd = lo[2] - c.deck_z;
+          double dd = lo[2] - c.deck_z - vdev;
           O.add({body, DECK, 0, -1, pyround(dd, 2), c.arm_deck, dd >= c.arm_deck ? OK : (dd <= 0 ? RED : AMBER),
                  false}, s, status_at);
         }
@@ -877,7 +923,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
         og.memo = memo->get({STATIC, body, i, GEOM, tfh[i]});
         if (mb.fine) ofi.memo = memo->get({STATIC, body, i, FINE, tfh[i]});
         if (mb.hull) ohu.memo = memo->get({STATIC, body, i, HULL, tfh[i]});
-        if (is_cradle && mb.kind == LINK) ove.memo = memo->get({STATIC, body, i, VENDOR, tfh[i]});
+        if (mb.kind == LINK) ove.memo = memo->get({STATIC, body, i, VENDOR, tfh[i]});
       }
       for (int s = 0; s < n; ++s) {
         const Sample &x = S[s];
@@ -899,6 +945,39 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
           continue;
         }
         const Mat4 &m = x.placed[J.p].m;
+        if (mb.kind == LINK) {  // MCORE-271: check hull, then point model and vendor mesh (Twin._link_pair)
+          const SelfBody &vb = M.links[body + 1];
+          const double U = (is_cradle || !O.have) ? INF : O.best + 0.005;
+          const double lim = std::max(U, rule) + sb.dev + vb.dev;
+          if (U < INF && gap >= lim) continue;
+          coal::Transform3s tf = tf_of(m);
+          const QKey *qk = x.keyed ? &x.key : nullptr;
+          int b2 = -1;
+          double dh = og.query(qk, mb.geom.get(), tf, sb.geom.get(), stf, lim, b2, st, entries);
+          double dc = dh - sb.dev - vb.dev;
+          int face = b2 >= 0 && b2 < nf ? b2 : -1;
+          if (dc < rule) {
+            int fb = -1, vb2 = -1;
+            double ds = ofi.query(qk, mb.fine.get(), tf, sb.geom.get(), stf, INF, fb, st, entries) - sb.dev;
+            double dv = ove.query(qk, vb.geom.get(), tf, sb.geom.get(), stf, INF, vb2, st, entries) - vb.dev - sb.dev;
+            if (is_cradle || dv <= ds) {
+              dc = dv;
+              face = vb2 >= 0 && vb2 < nf ? vb2 : -1;
+            } else {
+              dc = ds;
+              face = fb >= 0 && fb < nf ? fb : -1;
+            }
+          }
+          if (dc >= U) continue;
+          if (dc <= 0) {
+            dc = std::min(dc, 0.0);
+            if (O.have && O.best <= pyround(dc, 2)) continue;  // already recorded this deep
+            all_contacts_are_seat(mb.fine.get(), tf, sb, stf, face, false);
+          }
+          int status = dc <= 0 && rule > -1e8 ? RED : (dc < rule ? AMBER : OK);
+          O.add({body, STATIC, i, face, pyround(dc, 2), rule, status, false}, s, status_at);
+          continue;
+        }
         double u = (excusable || is_cradle || !O.have) ? INF : O.best + 0.005 + sb.dev + mb.dev;
         double first = mb.fine ? std::max(u, rule + sb.dev) : u;
         if (gap >= first) continue;
@@ -1046,10 +1125,11 @@ static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
   for (const Placed &p : placed) {
     const Moving &body = M.moving[p.body];
     World w = world(body.local, p.m);
-    if (std::min({w.lo[0] - c.wx0, c.wx1 - w.hi[0], w.lo[1] - c.wy0, c.wy1 - w.hi[1], c.roof_z - w.hi[2]}) <
+    const double vdev = body.kind == LINK ? M.links[p.body + 1].dev : 0.0;  // MCORE-271: true link surface
+    if (std::min({w.lo[0] - c.wx0, c.wx1 - w.hi[0], w.lo[1] - c.wy0, c.wy1 - w.hi[1], c.roof_z - w.hi[2]}) - vdev <
         c.arm_walls + PLAN_MARGIN)
       return false;
-    if (body.kind == LINK && p.body != 0 && w.lo[2] - c.deck_z < c.arm_deck + PLAN_MARGIN) return false;
+    if (body.kind == LINK && p.body != 0 && w.lo[2] - c.deck_z - vdev < c.arm_deck + PLAN_MARGIN) return false;
     coal::Transform3s tf = tf_of(p.m);
     for (int i = 0; i < ns; ++i) {
       if (c.absent[i]) continue;
@@ -1068,9 +1148,16 @@ static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
       }
       if (!c.scoped[p.body][i].empty() && excused(c, c.scoped[p.body][i], q)) continue;
       rule += PLAN_MARGIN;
-      if (gap > rule + 1.0) continue;
+      if (gap > rule + 1.0 + vdev) continue;
       const Static &sb = M.statics[i];
       coal::Transform3s stf = tf_of(c.tf[i]);
+      if (body.kind == LINK) {  // MCORE-271: check hull, then point model and vendor mesh (Twin.pose_ok)
+        const SelfBody &vb = M.links[p.body + 1];
+        if (!closer_than(body.geom.get(), tf, sb.geom.get(), stf, rule + sb.dev + vb.dev, c.prune)) continue;
+        int f = -1;
+        if (link_value(body, vb, tf, sb, stf, is_cradle, f) < rule) return false;
+        continue;
+      }
       // the moving body's own tessellation bound counts too (the ARM-WEE fork mesh, finding F3; 0 for the rest)
       double lim = rule + sb.dev + body.dev;
       if (body.hull && !closer_than(body.hull.get(), tf, sb.geom.get(), stf, lim, c.prune)) continue;

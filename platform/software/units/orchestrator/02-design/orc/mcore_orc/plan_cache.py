@@ -62,6 +62,7 @@ _DATA_FILES = (
     "twin/data/fork_cache.npz",
     "twin/data/step_cache.npz",
     "twin/data/b601dm_collision.npz",
+    "twin/data/link_model.npz",
     "twin/data/transits.json",
 )
 

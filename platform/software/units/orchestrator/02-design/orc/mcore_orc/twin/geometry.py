@@ -100,7 +100,7 @@ def step_sources_hash(entries: dict) -> str:
     for u in sorted(entries):
         p = paths.repo_root() / entries[u]
         h.update(u.encode())
-        h.update(p.read_bytes() if p.exists() else b"missing")
+        h.update(paths.text_bytes(p) if p.exists() else b"missing")   # LF on every OS (MCORE-271)
     return h.hexdigest()[:16]
 
 
