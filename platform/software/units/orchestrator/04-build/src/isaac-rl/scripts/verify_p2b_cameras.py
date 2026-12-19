@@ -458,9 +458,13 @@ def write_report() -> None:
     if tc.exists():
         t = json.loads(tc.read_text())
         L += ["", "## 7. Isaac Lab TiledCamera mode (vision-in-the-loop RL)", "",
-              "| Envs | Resolution | Step [ms] | Env-frames/s | VRAM [MiB] |", "|---:|---|---:|---:|---:|"]
+              "`bench_tiled_camera.py`: per env a 100 mm wafer on a fork plate under one TiledCamera (RGB + depth), "
+              "PhysX at 1/240 s, one render per step, 200 steps after 10 warm-up steps. VRAM = whole GPU 0 from "
+              "nvidia-smi (about 1 GiB of it is the idle desktop). Limit: < 10 GiB.", "",
+              "| Envs | Resolution | Step [ms] | Steps/s | Env-frames/s | VRAM [MiB] |",
+              "|---:|---|---:|---:|---:|---:|"]
         L += [f"| {r['num_envs']} | {r['resolution'][0]} x {r['resolution'][1]} RGB + depth | `{r['step_ms']}` | "
-              f"`{r['env_frames_per_s']}` | `{r['vram_mib']}` |" for r in t["results"]]
+              f"`{1000.0 / r['step_ms']:.1f}` | `{r['env_frames_per_s']}` | `{r['vram_mib']}` |" for r in t["results"]]
     L.append("")
     OUT_MD.write_text("\n".join(L), encoding="utf-8")
     print(f"[report] wrote {OUT_MD}", flush=True)

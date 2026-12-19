@@ -207,6 +207,7 @@ def cam_up_spec(root: Path | None = None) -> CameraSpec:
             "soic8_lead_span_y_mm": tv(UPC_DESIGN_REL, r"lead-to-lead \(`[\d.]+ × ([\d.]+) mm`"),
             "die_mm": tv(UPC_DESIGN_REL, r"bare Si die up to `(\d+) × \d+ mm`"),
             "icd06_object_um_per_px_max": tv(ICD06_REL, r'object_um_per_px: "≤ (\d+)"'),
+            "icd06_pixel_size_um": tv(ICD06_REL, r"cam-up:\s+\{pixel_size_um: ([\d.]+)"),
         },
     )
 
@@ -330,7 +331,8 @@ def plane_mismatches(specs: dict[str, CameraSpec]) -> list[dict[str, str]]:
         ("cam-up", "WD mm", "42.0", f"{up.extra['wd_cover_glass_mm'].value:g}", _ref(up.extra["wd_cover_glass_mm"])),
         ("cam-up", "DOF mm", "+-0.192", f"{up.dof_um.value / 2e3:.4f}" if up.dof_um else "-",
          _ref(up.dof_um) if up.dof_um else "-"),
-        ("cam-up", "ICD-06 pixel_size_um", "3.45", "TBD-FDR-UPC (ICD-06 not updated)", ICD06_REL),
+        ("cam-up", "ICD-06 pixel_size_um", "3.45", f"{up.extra['icd06_pixel_size_um'].value:g}",
+         _ref(up.extra["icd06_pixel_size_um"])),
     ]
     out = []
     for role, qty, p, r, src in plane:

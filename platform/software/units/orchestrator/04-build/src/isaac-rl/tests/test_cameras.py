@@ -84,7 +84,7 @@ def test_plane_vs_repo_table(specs):
     m = {(r["role"], r["quantity"]): r["status"] for r in plane_mismatches(specs)}
     assert m[("cam-scope", "um/px")] == "match" and m[("cam-up", "um/px")] == "match"
     assert m[("cam-up", "WD mm")] == "match" and m[("cam-up", "DOF mm")] == "match"
-    assert m[("cam-up", "ICD-06 pixel_size_um")] == "MISMATCH"
+    assert m[("cam-up", "ICD-06 pixel_size_um")] == "match"  # ICD-06 6.4 set to 3.45 (FDR-UPC-R01), MCORE-270
     assert m[("cam-scope", "ICD-06 fps")] == "info"
 
 

@@ -1,7 +1,7 @@
 # Phase 2b · RTX cameras: SW-VIS on rendered frames, cam-up resolution, sources
 
 - **Plane:** [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (SW-ORC)
-- **Timestamp (UTC):** `2026-12-19T05:58:41Z` · **Git SHA:** `1f8b57bd36590b61b9e9175769b956b404d7ed90`
+- **Timestamp (UTC):** `2026-12-19T07:00:45Z` · **Git SHA:** `852c5bb48508dab8687b414452d45a5fe4fac57a`
 
 ## 1. cam-scope (PRS-OPT): SW-VIS registration and autofocus on RTX frames
 
@@ -88,6 +88,7 @@ Pinhole at the lens front principal plane, full sensor 1456 x 1088 rendered 2x s
 | cam-up | soic8_lead_span_y_mm | `4.9` | stations/feeder-station/units/up-camera/02-design/design.md:30 |
 | cam-up | die_mm | `4` | stations/feeder-station/units/up-camera/02-design/design.md:30 |
 | cam-up | icd06_object_um_per_px_max | `5` | 00-program/interfaces/ICD-06-device-protocols.md:169 |
+| cam-up | icd06_pixel_size_um | `3.45` | 00-program/interfaces/ICD-06-device-protocols.md:169 |
 | cam-up | um_per_px (derived) | `4.9286` | pixel_um / magnification |
 | cam-spare | width_px | `1280` | UNVERIFIED: no cam-spare part number, mount or optics in the repo (MCORE-270 scope text only) |
 | cam-spare | height_px | `720` | UNVERIFIED: no cam-spare part number, mount or optics in the repo (MCORE-270 scope text only) |
@@ -119,7 +120,7 @@ Pinhole at the lens front principal plane, full sensor 1456 x 1088 rendered 2x s
 | cam-up | FOV mm | `7.176x5.362` | `7.176x5.362` | derived | **match** |
 | cam-up | WD mm | `42.0` | `42` | stations/feeder-station/units/up-camera/02-design/calcs/upc_params.py:102 | **match** |
 | cam-up | DOF mm | `+-0.192` | `0.1915` | stations/feeder-station/units/up-camera/02-design/design.md:31 | **match** |
-| cam-up | ICD-06 pixel_size_um | `3.45` | `TBD-FDR-UPC (ICD-06 not updated)` | 00-program/interfaces/ICD-06-device-protocols.md | **MISMATCH** |
+| cam-up | ICD-06 pixel_size_um | `3.45` | `3.45` | 00-program/interfaces/ICD-06-device-protocols.md:169 | **match** |
 
 ## 5. Camera poses (deck frame D, m)
 
@@ -140,3 +141,12 @@ Measured in the real SW-UI (web build served by `mcore-orc serve --sim --isaac-c
 | cam-spare | `30.8` (`29.4`) | `24.8` / `27.7` / `27.9` | **PASS** | **PASS** |
 
 SW-ORC runs uvicorn without WebSocket per-message deflate: with it, deflating the noisy frames cost ~40 ms per cam-up frame (60.7 ms p50 glass-to-client measured, 16.9 ms without).
+
+## 7. Isaac Lab TiledCamera mode (vision-in-the-loop RL)
+
+`bench_tiled_camera.py`: per env a 100 mm wafer on a fork plate under one TiledCamera (RGB + depth), PhysX at 1/240 s, one render per step, 200 steps after 10 warm-up steps. VRAM = whole GPU 0 from nvidia-smi (about 1 GiB of it is the idle desktop). Limit: < 10 GiB.
+
+| Envs | Resolution | Step [ms] | Steps/s | Env-frames/s | VRAM [MiB] |
+|---:|---|---:|---:|---:|---:|
+| 64 | 128 x 128 RGB + depth | `19.76` | `50.6` | `3238.9` | `6355` |
+| 256 | 128 x 128 RGB + depth | `28.1` | `35.6` | `9110.0` | `7302` |

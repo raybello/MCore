@@ -38,7 +38,7 @@ def _vram_mib() -> int:
         return -1
 
 
-def run_one(num_envs: int, steps: int, res: int) -> dict:
+def run_one(num_envs: int, steps: int, res: int) -> None:
     from isaaclab.app import AppLauncher
 
     app = AppLauncher({"headless": True, "enable_cameras": True, "kit_args": "--/app/vulkan=false"}).app
@@ -113,7 +113,11 @@ def run_one(num_envs: int, steps: int, res: int) -> dict:
             "vram_mib": _vram_mib(),
         }
         print(f"[tiled] {json.dumps(out)}", flush=True)
-        return out
+        # Write the result and leave without app.close(): measured on RBPC, Kit's shutdown of a TiledCamera scene
+        # hung for > 10 min after the 64-env run, which blocked the next env count.
+        Path(os.environ["MCORE_TILED_OUT"]).write_text(json.dumps(out), encoding="utf-8")
+        sys.stdout.flush()
+        os._exit(0)
     finally:
         app.close()
 
@@ -129,9 +133,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.child:
         try:
-            res = run_one(args.child, args.steps, args.res)
-            Path(os.environ["MCORE_TILED_OUT"]).write_text(json.dumps(res), encoding="utf-8")
-            return 0
+            run_one(args.child, args.steps, args.res)  # writes MCORE_TILED_OUT and exits
+            return 1
         except Exception:
             import traceback
 

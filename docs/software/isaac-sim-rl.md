@@ -165,6 +165,8 @@ Full tables, sources and limits: [`benchmarks/p2b_cameras.md`](../../platform/so
 * cam-up resolves an 0402, an SOIC-8 (8 of 8 leads, pitch within 0.6 px) and a 4 × 4 mm die (edge within 0.3 px).
 * Live streams in the real SW-UI, all three at once: cam-scope **32.0 fps, 15 ms**, cam-up **32.0 fps, 16 ms**,
   cam-spare **30.8 fps, 25 ms** glass-to-UI (p50; p95 ≤ 28 ms). Targets: ≥ 30 fps, < 50 ms.
+* Isaac Lab TiledCamera mode (128 × 128 RGB + depth per env, for vision-in-the-loop RL): 64 envs 3 239 env-frames/s
+  at 6.2 GiB, 256 envs **9 110 env-frames/s** (35.6 steps/s) at 7.1 GiB VRAM.
 
 ![cam-scope: ICD-05 global cross on Au](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p2b_cam_scope_frame.png)
 

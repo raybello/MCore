@@ -111,7 +111,7 @@ Evidence: `platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks
 
 - **Numbers from the units.** cam-scope (PRS-OPT), cam-up (FDR-UPC) optics, photon budget and poses are read from
   their design and calcs files (`camera_spec.py`, source table in the report). **cam-spare has no source in the
-  repo; all its numbers are UNVERIFIED.** ICD-06 §6.4 still lists `cam-up pixel_size_um: TBD-FDR-UPC` (PGM-REQ).
+  repo; all its numbers are UNVERIFIED.** ICD-06 §6.4 `cam-up pixel_size_um` was TBD and is now 3.45 µm (FDR-UPC-R01, set in this phase).
 - **Camera models.** cam-scope orthographic (object-side telecentric objective) lit by a disk emitter of its entrance
   pupil (coaxial bright field); cam-up a pinhole at the lens front principal plane with the FDR-UPC LED ring; a shared
   sensor model (pixel integration, Airy-core + thin-lens defocus blur from rendered depth, distortion, exposure,
@@ -127,7 +127,8 @@ Evidence: `platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks
   with all three streams live: cam-scope 32.0 fps / 15.4 ms, cam-up 32.0 fps / 16.0 ms, cam-spare (RGB) 30.8 fps /
   24.8 ms glass-to-UI (p50; p95 ≤ 27.7 ms) against ≥ 30 fps and < 50 ms. cam-spare is a colour overview camera lit by
   the FRM-ENC amber strips (FRM-ENC design §7).
-- **TiledCamera mode** (128 × 128, 64–256 envs) is benchmarked for optional vision-in-the-loop RL (report section 7).
+- **TiledCamera mode** for optional vision-in-the-loop RL: 128 × 128 RGB + depth per env, 9 110 env-frames/s at
+  256 envs (35.6 steps/s, 7.1 GiB VRAM) and 3 239 at 64 envs (report section 7).
 
 ## Phase 6 carry-forward
 

@@ -368,8 +368,8 @@
   },
   "schema_version": "1.0",
   "plane_item": "MCORE-270",
-  "timestamp_utc": "2026-12-19T05:58:41Z",
-  "mcore_git_sha": "1f8b57bd36590b61b9e9175769b956b404d7ed90",
+  "timestamp_utc": "2026-12-19T07:00:45Z",
+  "mcore_git_sha": "852c5bb48508dab8687b414452d45a5fe4fac57a",
   "sources": [
     {
       "role": "cam-scope",
@@ -673,6 +673,12 @@
     },
     {
       "role": "cam-up",
+      "quantity": "icd06_pixel_size_um",
+      "value": "3.45",
+      "source": "00-program/interfaces/ICD-06-device-protocols.md:169"
+    },
+    {
+      "role": "cam-up",
       "quantity": "um_per_px (derived)",
       "value": "4.9286",
       "source": "pixel_um / magnification"
@@ -861,9 +867,9 @@
       "role": "cam-up",
       "quantity": "ICD-06 pixel_size_um",
       "plane": "3.45",
-      "repo": "TBD-FDR-UPC (ICD-06 not updated)",
-      "source": "00-program/interfaces/ICD-06-device-protocols.md",
-      "status": "MISMATCH"
+      "repo": "3.45",
+      "source": "00-program/interfaces/ICD-06-device-protocols.md:169",
+      "status": "match"
     }
   ],
   "poses": {

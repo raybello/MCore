@@ -173,8 +173,8 @@ C:\venvs\mcore-isaac\Scripts\python.exe $I\bench_tiled_camera.py --num_envs 64 1
   cam-up: FDR-UPC `upc_params.py` and design.md (IMX296 1456 × 1088, M 0.700 → 4.929 µm/px, f/8, WD 42.0, DOF ±0.19
   mm, < 0.1 % distortion, 590 nm ring). **cam-spare has no part number, mount or optics in the repo: every number is
   UNVERIFIED** (1280 × 720, 30 fps, wide-angle pinhole in the front-right top corner of FRM-ENC). The Plane scope
-  numbers all match the repo; ICD-06 §6.4 still says `cam-up pixel_size_um: TBD-FDR-UPC` (FDR-UPC fixed 3.45 µm):
-  PGM-REQ item.
+  numbers all match the repo; ICD-06 §6.4 `cam-up pixel_size_um` (was TBD) is now 3.45 µm from FDR-UPC-R01
+  (ICD-06 change log 2026-12-19).
 * **cam-scope is orthographic** (the Mitutoyo 10× is object-side telecentric), its light is a disk emitter of the
   objective's entrance pupil facing the wafer (coaxial Köhler bright field: the specular Au reflects the pupil into the
   camera; an overhead light is shadowed by the objective and gives a black frame). **cam-up is a pinhole** at the
@@ -202,6 +202,7 @@ C:\venvs\mcore-isaac\Scripts\python.exe $I\bench_tiled_camera.py --num_envs 64 1
 | SW-VIS fiducial registration on rendered cam-scope frames | per fiducial 0.014 / 0.207 / 0.061 / 0.055 µm, **max 0.207 µm**; fit dθ −0.12 µrad, residual 0.083 µm rms | ≤ 1.0 µm | PASS |
 | SW-VIS autofocus on rendered frames (30 runs, ±30 µm starts) | mean −0.097 µm, **3σ 0.528 µm** | ≤ 1 µm (SW-VIS-R04) | PASS (time not representative: render-bound) |
 | cam-up resolves 0402 / SOIC-8 / 4 × 4 mm die at 4.929 µm/px | die edge 3.9988 mm (−0.24 px); SOIC-8 8/8 leads, pitch 1.2673 (−0.55 px), span 5.9959 (−0.83 px); 0402 length 1.0008 (+0.16 px); all with Rayleigh dip ≥ 0.63 | resolved | PASS |
+| Isaac Lab TiledCamera mode, 128 × 128 RGB + depth | 64 envs: 19.76 ms/step (50.6 steps/s), 3 239 env-frames/s, 6 355 MiB; 256 envs: 28.1 ms/step (35.6 steps/s), 9 110 env-frames/s, 7 302 MiB | < 10 GiB VRAM | runs (throughput mode) |
 | Live streams ≥ 30 fps, < 50 ms glass-to-UI, in the real SW-UI (GPU Chromium) | cam-scope **32.0 fps, 15.4 / 17.1 ms** (p50 / p95); cam-up **32.0 fps, 16.0 / 17.5 ms**; cam-spare (RGB) **30.8 fps, 24.8 / 27.7 ms**; bridge 33.4 fps per stream, all three at once | ≥ 30 fps, < 50 ms | PASS |
 
 Images (generated from the sim):
