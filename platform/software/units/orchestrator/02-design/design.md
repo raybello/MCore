@@ -570,6 +570,7 @@ transition, alarm, station process (start/end) and safe-state action. `GET /runs
 | POST | `/manual/action {action, args}`, `/manual/jog` | one validated, interlocked action (Manual/Maintenance) | operator + lock |
 | GET, POST | `/alarms`, `/alarms/ack` | active and history | viewer / operator |
 | GET | `/cameras/{role}/frame` | latest PNG | viewer |
+| GET | `/cameras/stats` | `{source: isaac\|synthetic, roles: {role: {frames, fps, bridge_to_orc_ms_p50}}}` while the Isaac Sim camera bridge runs ([MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/)) | viewer |
 | GET | **`/twin/scene`**, `/twin/assets/{UNIT}.glb` | the app's 3D scene: per unit the 4×4 placement, GLB URL (same files as assemble_cell), envelope, articulations, tool units, rules | viewer |
 | POST | `/sim/speed?speed=` | simulated cells only: clock speed factor | operator + lock |
 
@@ -581,6 +582,11 @@ transition, alarm, station process (start/end) and safe-state action. `GET /runs
   client drops frames. The test asserts > 25 Hz delivered with 60 Hz requested over 30 frames.
 * **`/ws`** events: `step` (start/done/refused with index, id, action, wafer, t0, t1), `process` (station, name,
   wafer, t0, t1), `packml`, `alarm`, `control`, `wafer`, `tool`, `safe_state`.
+* **`/ws/camera/{role}`** ([MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/)): every new frame of one
+  ICD-06 camera as one binary message, `uint32 BE header length | JSON header | gray8 pixels`; the header carries
+  `frame_id`, `w`, `h`, `t_glass_ns` (when the renderer or camera delivered the frame), `t_orc_ns`, `t_send_ns`. Live
+  frames come from the Isaac Sim bridge (`serve --sim --isaac-cameras HOST:PORT`, `devices/isaac_camera.py`); without
+  it the synthetic `CameraSim` frame is sent at 2 Hz in the same format (`synthetic: true`). `tests/test_isaac_camera.py`.
 
 ### 10.4 What the app needs that it gets here
 Guided mode = `POST /runs {recipe}` in Production and the step/packml events; advanced mode = Manual + `/plan` +

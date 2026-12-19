@@ -131,9 +131,11 @@ class Hub:
 
 
 def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, auth: Auth | None = None,
-               ui_dir: Path | None = None, plan_process: bool | None = None) -> FastAPI:
+               ui_dir: Path | None = None, plan_process: bool | None = None, camera_hub=None) -> FastAPI:
     """`ui_dir`: the SW-UI web build to serve at `/` (SW-UI-R03: the same app served as a web app from the cell PC).
-    `plan_process`: dry runs and step planning in a separate process (MCORE-248); None = `planproc.enabled()`."""
+    `plan_process`: dry runs and step planning in a separate process (MCORE-248); None = `planproc.enabled()`.
+    `camera_hub`: the Isaac Sim frame hub (`devices.isaac_camera.FrameHub`) when live RTX frames are bridged
+    (MCORE-270); `GET /cameras/stats` reports it."""
     state: dict = {}
     hub = Hub()
     loop_health = LoopHealth()
@@ -550,6 +552,12 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             raise HTTPException(404, "unknown camera role")
         return Response(cam.png(), media_type="image/png")
 
+    @app.get(f"{API}/cameras/stats")
+    def camera_stats(s: Session = Depends(session)):
+        """Frames, rate and bridge-to-SW-ORC latency per role while the Isaac Sim bridge runs (MCORE-270)."""
+        return {"source": "isaac" if camera_hub is not None else "synthetic",
+                "roles": camera_hub.summary() if camera_hub is not None else {}}
+
     # ------------------------------------------------------------------ twin scene for the 3D app (SW-ORC-R27, R30)
     @app.get(f"{API}/twin/scene")
     def scene(s: Session = Depends(session)):
@@ -668,6 +676,42 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             return
         finally:
             hub.queues.discard(q)
+
+    @app.websocket(f"{API}/ws/camera/{{role}}")
+    async def ws_camera(ws: WebSocket, role: str, token: str | None = None):
+        """Every new frame of one camera as a binary message: uint32 BE header length | JSON header | gray8 pixels
+        (devices.isaac_camera wire format, header carries t_glass_ns and t_orc_ns). Without the Isaac Sim bridge
+        the synthetic CameraSim frame is sent at 2 Hz in the same format."""
+        if _ws_session(token) is None:
+            await ws.close(code=4401)
+            return
+        cam = state["cell"].cameras.get(role) if "cell" in state else None
+        if cam is None:
+            await ws.close(code=4404)
+            return
+        await ws.accept()
+        from .devices.isaac_camera import encode_frame
+        last = -1
+        seq = 0
+        try:
+            while True:
+                hub_ = getattr(cam, "hub", None)
+                if hub_ is not None:
+                    cur = await asyncio.to_thread(hub_.wait_new, role, last, 1.0)
+                    if cur is None:
+                        continue
+                    last = int(cur.header["frame_id"])
+                    hdr = dict(cur.header, t_send_ns=time.time_ns())
+                    await ws.send_bytes(encode_frame(hdr, cur.pixels.tobytes()))
+                else:
+                    img = cam.frame()
+                    seq += 1
+                    hdr = {"role": role, "frame_id": seq, "t_glass_ns": time.time_ns(), "w": int(img.shape[1]),
+                           "h": int(img.shape[0]), "encoding": "gray8", "synthetic": True}
+                    await ws.send_bytes(encode_frame(hdr, img.astype("uint8").tobytes()))
+                    await asyncio.sleep(0.5)
+        except (WebSocketDisconnect, RuntimeError):
+            return
 
     if ui_dir is not None and Path(ui_dir).is_dir():  # last, so /api/v1 routes take precedence
         from fastapi.staticfiles import StaticFiles

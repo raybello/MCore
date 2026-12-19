@@ -155,7 +155,9 @@ class Cell:
     # ------------------------------------------------------------------ construction
     @classmethod
     async def simulated(cls, speed: float = math.inf, twin_exclusions: tuple[str, ...] = (),
-                        readback_valid: bool = True, twin: Twin | None = None) -> Cell:
+                        readback_valid: bool = True, twin: Twin | None = None, cameras: dict | None = None) -> Cell:
+        """Simulated cell. `cameras` replaces the synthetic `CameraSim`s (e.g. live Isaac Sim frames from
+        `devices.isaac_camera.isaac_cameras`, MCORE-270)."""
         clock = SimClock(speed=speed)
         siob = SimIob(clock, readback_valid=readback_valid)
         iob = await siob.start()
@@ -169,7 +171,7 @@ class Cell:
                    mcb_b=GcodeClient(LoopbackLines(sims["mcb-b"]), clock, "mcb-b"),
                    mcb_c=GcodeClient(LoopbackLines(sims["mcb-c"]), clock, "mcb-c"),
                    tmb=TmbDriver(LoopbackJsonTransport(sims["tmb"], "tmb")), arm=arm, twin=tw, sims=sims,
-                   cameras={r: CameraSim(r) for r in ("cam-scope", "cam-up", "cam-spare")})
+                   cameras=cameras or {r: CameraSim(r) for r in ("cam-scope", "cam-up", "cam-spare")})
         cell.sensors = SimSensors(cell)
         cell.model.tools["fork"].location = "FLANGE"
         cell.load_transits()
