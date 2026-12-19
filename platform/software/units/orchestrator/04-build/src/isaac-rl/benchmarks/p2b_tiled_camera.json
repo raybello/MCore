@@ -1,0 +1,41 @@
+{
+  "plane_item": "MCORE-270",
+  "results": [
+    {
+      "num_envs": 64,
+      "resolution": [
+        128,
+        128
+      ],
+      "steps": 200,
+      "step_ms": 19.76,
+      "env_frames_per_s": 3238.9,
+      "rgb_shape": [
+        64,
+        128,
+        128,
+        3
+      ],
+      "rgb_mean": 94.11,
+      "vram_mib": 6355
+    },
+    {
+      "num_envs": 256,
+      "resolution": [
+        128,
+        128
+      ],
+      "steps": 200,
+      "step_ms": 28.1,
+      "env_frames_per_s": 9110.0,
+      "rgb_shape": [
+        256,
+        128,
+        128,
+        3
+      ],
+      "rgb_mean": 93.73,
+      "vram_mib": 7302
+    }
+  ]
+}

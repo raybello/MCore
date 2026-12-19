@@ -16,8 +16,9 @@ import numpy as np
 
 
 def png_bytes(img: np.ndarray) -> bytes:
-    """Minimal grayscale PNG encoder (no Pillow dependency on the cell PC)."""
-    h, w = img.shape
+    """Minimal grayscale (h, w) or RGB (h, w, 3) PNG encoder (no Pillow dependency on the cell PC)."""
+    h, w = img.shape[:2]
+    color_type = 2 if img.ndim == 3 else 0
     raw = b"".join(b"\x00" + img[r].astype(np.uint8).tobytes() for r in range(h))
 
     def chunk(t, d):
@@ -25,7 +26,7 @@ def png_bytes(img: np.ndarray) -> bytes:
         return c + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
     out = io.BytesIO()
     out.write(b"\x89PNG\r\n\x1a\n")
-    out.write(chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)))
+    out.write(chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, color_type, 0, 0, 0)))
     out.write(chunk(b"IDAT", zlib.compress(raw, 6)))
     out.write(chunk(b"IEND", b""))
     return out.getvalue()

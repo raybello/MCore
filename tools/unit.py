@@ -73,15 +73,15 @@ def cmd_advance(uid: str) -> int:
             continue
         dst = folder / src.name
         if not dst.exists():
-            text = src.read_text()
+            text = src.read_text(encoding="utf-8")
             for key in ("id", "name", "plane"):
                 text = text.replace("{" + key + "}", str(unit[key]))
-            dst.write_text(text)
+            dst.write_text(text, encoding="utf-8")
     for sub in WORK_DIRS.get(nxt, []):
         (folder / sub).mkdir(parents=True, exist_ok=True)
         (folder / sub / ".gitkeep").touch()
     meta["stage"] = nxt
-    meta_path.write_text(yaml.safe_dump(meta, sort_keys=False))
+    meta_path.write_text(yaml.safe_dump(meta, sort_keys=False), encoding="utf-8")
     print(f"{uid}: {stage} -> {nxt}. Now set Plane {unit['plane']} to state '{PLANE_STATE[nxt]}'.")
     return 0
 

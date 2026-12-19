@@ -38,7 +38,7 @@ FRONT_MATTER = re.compile(r"^---\n(.*?)\n---\n", re.S)
 
 
 def load_yaml(path: Path):
-    with path.open() as fh:
+    with path.open(encoding="utf-8") as fh:
         return yaml.safe_load(fh)
 
 
@@ -62,7 +62,7 @@ def staged_units() -> list[dict]:
 def read_gate(path: Path) -> dict:
     if not path.exists():
         return {}
-    match = FRONT_MATTER.match(path.read_text())
+    match = FRONT_MATTER.match(path.read_text(encoding="utf-8"))
     if not match:
         return {}
     return yaml.safe_load(match.group(1)) or {}
@@ -73,7 +73,7 @@ def req_ids(unit_id: str, text: str) -> list[str]:
 
 
 def read_bom(path: Path) -> tuple[list[str], list[dict]]:
-    with path.open(newline="") as fh:
+    with path.open(newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
         return list(reader.fieldnames or []), list(reader)
 

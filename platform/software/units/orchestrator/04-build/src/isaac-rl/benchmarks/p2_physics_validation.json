@@ -1,10 +1,10 @@
 {
   "plane_item": "MCORE-264",
   "epic_plane_item": "MCORE-261",
-  "timestamp_utc": "2026-12-19T02:55:15+00:00",
-  "mcore_git_sha": "2ff4d8d900b145134a3306b0421dd2bd135d74d1",
-  "transits_geometry_hash16": "aab1dd43ebfb2bd8",
-  "elapsed_s": 150.31,
+  "timestamp_utc": "2026-12-19T03:51:12+00:00",
+  "mcore_git_sha": "a1c7ac55a15e1ae21c248dbe8f30e805244bd2d4",
+  "transits_geometry_hash16": "87b42ae1a08aacc7",
+  "elapsed_s": 153.03,
   "passed": true,
   "solver": {
     "solver_type": "TGS",
@@ -3154,7 +3154,7 @@
         "support_minus_zs_mm": 0.0,
         "support_prim": "/World/Units/WET_BNC/static/W05_vacuum_chuck",
         "support_ray_hits": 2792,
-        "overhead_gap_mm": 72.325,
+        "overhead_gap_mm": 72.493,
         "overhead_prim": "/World/Units/WET_BNC/WET_BNC_lid/mover/C31_nozzles_PFA_PTFE_COTS_simplified",
         "overhead_needed_hull_mm": 26.0,
         "overhead_needed_real_mm": 25.525,

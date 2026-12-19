@@ -166,7 +166,7 @@ cam-scope:
   roi: [0, 0, 2448, 2048]  # full frame for a 5 MP 3.45 µm sensor (UNVERIFIED: depends on the sensor chosen)
   trigger: free-run        # or hardware, TBD-SW-VIS
   calibration: calib/cam-scope.yaml   # px scale, rotation, distortion (SW-VIS-R01)
-cam-up:   {pixel_size_um: TBD-FDR-UPC, object_um_per_px: "≤ 5", fps: 30, ...}   # FDR-UPC-R01
+cam-up:   {pixel_size_um: 3.45, object_um_per_px: "≤ 5", fps: 30, ...}   # FDR-UPC-R01: Sony IMX296, 3.45 µm (FDR-UPC requirements.md:14)
 ```
 
 ### 6.5 Arm driver API (ARM-INT-R07, Python, used by SW-ORC)
@@ -204,6 +204,7 @@ Run record (SYS-019): SQLite `runs.db` (run, step, setpoint, measurement, image 
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-19 | §6.4 `cam-up` `pixel_size_um` TBD-FDR-UPC → **3.45** (Sony IMX296, FDR-UPC-R01, `stations/feeder-station/units/up-camera/01-requirements/requirements.md:14`); found by the Isaac Sim camera source check ([MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/)) | agent:claude-isaac-p2b ([MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/)) |
 | 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): §6.3 error codes E_LID, E_SENSOR, E_NOTCLEAN ([MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/)), E_NODRAIN ([MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/)), E_DI_QUALITY ([MCORE-213](https://plane.raybello.com/voltpak/browse/MCORE-213/), [MCORE-223](https://plane.raybello.com/voltpak/browse/MCORE-223/)) added. §6.3 fault/stop/sim ops added. §6.3 stream limits: max 16 concurrent, ≤ 400 lines/s total ([MCORE-223](https://plane.raybello.com/voltpak/browse/MCORE-223/)). §6.3 deferred replies for long-running ops (lids, shutter, chuck index, ATC, feeders). §6.3 wet/shutter backstop 20→30 s ([MCORE-227](https://plane.raybello.com/voltpak/browse/MCORE-227/)), ffu/speed ≤ 20→30 s. §6.3 resource rows added: wet/0/drain-latch, dock/*, atc/*, env/light, din/wio_*. §6.7 path corrected to platform/software/units/orchestrator/02-design/design.md. | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | PGM-REQ catch-up #2: §6.2 `M101` folds the force-loop Δz into the commanded pose ([MCORE-155](https://plane.raybello.com/voltpak/browse/MCORE-155/)); §6.3 CUR-HOT lid/fans/purge and `E_LID` ([MCORE-159](https://plane.raybello.com/voltpak/browse/MCORE-159/)); CTS-SPN lid, lock with hardware zero-speed AND, index, recipe ([MCORE-151](https://plane.raybello.com/voltpak/browse/MCORE-151/)); WET shutter, fan relay, Δp sensors, FFU speed ([MCORE-147](https://plane.raybello.com/voltpak/browse/MCORE-147/), [MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/)); safety inputs, ARM OFF request and guard unlock ([MCORE-162](https://plane.raybello.com/voltpak/browse/MCORE-162/), [MCORE-166](https://plane.raybello.com/voltpak/browse/MCORE-166/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | One hotplate (owner decision 38, ADR-0021): §6.3 heater/0 spare (was CTS-HOT), heater/1 = CUR-HOT for soft bake and cure; examples use heater/1 | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

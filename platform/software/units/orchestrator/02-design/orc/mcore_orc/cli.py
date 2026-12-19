@@ -20,9 +20,9 @@ SIM_EXCLUSIONS: tuple[str, ...] = ()  # none: the simulated cell runs the strict
 # ARM-INT park cradle (MCORE-240); F9, F11 by layout E (ADR-0023, MCORE-38); F3 by the ARM-WEE fork in the twin
 
 
-async def _sim_cell(speed: float = math.inf, exclusions=SIM_EXCLUSIONS):
+async def _sim_cell(speed: float = math.inf, exclusions=SIM_EXCLUSIONS, cameras: dict | None = None):
     from .cell import Cell
-    return await Cell.simulated(speed=speed, twin_exclusions=tuple(exclusions))
+    return await Cell.simulated(speed=speed, twin_exclusions=tuple(exclusions), cameras=cameras)
 
 
 async def simulate(recipe: str, slots: list[int], data: Path, d_mm: float = 100.0, speed: float = math.inf,
@@ -63,6 +63,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--speed", type=float, default=1.0)
     s.add_argument("--data", default="data")
     s.add_argument("--ui-dir", default="", help="serve the SW-UI web build (operator-ui app dist/) at /")
+    s.add_argument("--isaac-cameras", default="", metavar="HOST:PORT",
+                   help="live cam-scope/cam-up/cam-spare frames from the Isaac Sim bridge (isaac-rl camera_bridge.py) "
+                        "on this TCP endpoint instead of the synthetic CameraSim (MCORE-270)")
     for name in ("run", "plan", "plan-transits"):
         p = sub.add_parser(name)
         p.add_argument("--recipe", default="e2e-smoke")
@@ -80,8 +83,22 @@ def main(argv: list[str] | None = None) -> int:
         import uvicorn
 
         from .api import create_app
-        app = create_app(lambda: _sim_cell(a.speed), Path(a.data), ui_dir=Path(a.ui_dir) if a.ui_dir else None)
-        uvicorn.run(app, host=a.host, port=a.port)
+        hub = None
+        if a.isaac_cameras:
+            from .devices.isaac_camera import FrameHub, isaac_cameras, parse_endpoint
+            host, port = parse_endpoint(a.isaac_cameras)
+            hub = FrameHub(host, port).start()
+            print(f"mcore-orc: Isaac Sim camera hub on {host}:{hub.port}", flush=True)
+        app = create_app(lambda: _sim_cell(a.speed, cameras=isaac_cameras(hub) if hub else None), Path(a.data),
+                         ui_dir=Path(a.ui_dir) if a.ui_dir else None, camera_hub=hub)
+        try:
+            # No per-message deflate: camera frames (/ws/camera) are noisy and do not compress; deflating a 0.4 MB
+            # frame cost ~40 ms per frame and broke the < 50 ms glass-to-UI budget (MCORE-270). State frames are a
+            # few kB at 30-60 Hz, so the cell LAN does not need compression either.
+            uvicorn.run(app, host=a.host, port=a.port, ws_per_message_deflate=False)
+        finally:
+            if hub is not None:
+                hub.close()
         return 0
     if a.cmd == "add-user":
         from .auth import Auth

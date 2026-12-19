@@ -1,0 +1,53 @@
+{
+  "plane_item": "MCORE-270",
+  "seconds": 120.0,
+  "loops": 4003,
+  "fps_per_stream": 33.36,
+  "streams": {
+    "cam-scope": {
+      "native": [
+        2448,
+        2048
+      ],
+      "stream": [
+        612,
+        512
+      ]
+    },
+    "cam-up": {
+      "native": [
+        1456,
+        1088
+      ],
+      "stream": [
+        728,
+        544
+      ]
+    },
+    "cam-spare": {
+      "native": [
+        1280,
+        720
+      ],
+      "stream": [
+        640,
+        360
+      ]
+    }
+  },
+  "ms_p50": {
+    "render": 20.28,
+    "process": 8.46,
+    "send": 0.61,
+    "loop": 30.02
+  },
+  "ms_p95": {
+    "render": 24.78,
+    "process": 11.03,
+    "send": 0.92,
+    "loop": 35.63
+  },
+  "sent_frames": 13623,
+  "hub": "127.0.0.1:5571",
+  "vram_mib": 3494
+}

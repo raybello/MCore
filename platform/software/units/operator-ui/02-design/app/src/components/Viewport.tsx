@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { CellView } from "@/twin/CellView";
 import type { ViewName } from "@/twin/math";
 import { useActions, useApp, useAppStore } from "./context";
+import { StreamMeter, frameToRgba, parseCameraFrame } from "@/lib/camstream";
+import { wsUrl } from "@/lib/socket";
 
 const VIEWS: Array<{ v: ViewName; label: string }> = [
   { v: "iso", label: "Iso" },
@@ -153,12 +155,54 @@ const CAMERAS = ["cam-scope", "cam-up", "cam-spare"]; // SW-ORC camera roles
 
 function CameraInset() {
   const a = useActions();
+  const token = useApp((s) => s.token);
+  const origin = useApp((s) => s.cellOrigin);
   const [role, setRole] = useState(CAMERAS[0]!);
   const [src, setSrc] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
+  const [live, setLive] = useState(false);
+  const [stat, setStat] = useState({ label: "", fps: 0, latency: Number.NaN });
+  const canvas = useRef<HTMLCanvasElement>(null);
+  // Live stream: SW-ORC /ws/camera/{role} pushes every frame (Isaac Sim bridge, MCORE-270); drawn on a canvas and
+  // timed glass-to-UI. If the socket fails before its first frame, fall back to polling the PNG at 2 Hz.
   useEffect(() => {
-    if (!open) return;
+    if (!open || !token || typeof WebSocket === "undefined") return;
+    const meter = new StreamMeter(60);
+    let rgba: Uint8ClampedArray | undefined;
+    let got = false;
+    const ws = new WebSocket(wsUrl(origin, `/ws/camera/${role}`, token));
+    ws.binaryType = "arraybuffer";
+    ws.onmessage = (ev) => {
+      try {
+        const f = parseCameraFrame(ev.data as ArrayBuffer);
+        const c = canvas.current;
+        if (!c) return;
+        if (c.width !== f.header.w || c.height !== f.header.h) {
+          c.width = f.header.w;
+          c.height = f.header.h;
+        }
+        rgba = frameToRgba(f, rgba);
+        c.getContext("2d")?.putImageData(new ImageData(rgba as Uint8ClampedArray<ArrayBuffer>, f.header.w, f.header.h), 0, 0);
+        meter.add(Date.now(), f.header.t_glass_ns);
+        if (!got) {
+          got = true;
+          setLive(true);
+          setErr(null);
+        }
+        if (meter.frames % 10 === 0) setStat({ label: f.header.synthetic ? "synthetic" : meter.label(), fps: meter.fps(), latency: meter.latencyMs(50) });
+      } catch (e) {
+        setErr(e instanceof Error ? e.message : String(e));
+      }
+    };
+    ws.onerror = () => {
+      if (!got) setLive(false);
+    };
+    ws.onclose = () => setLive(false);
+    return () => ws.close();
+  }, [token, origin, role, open]);
+  useEffect(() => {
+    if (!open || live) return;
     let alive = true;
     let url: string | null = null;
     let busy = false; // one frame request at a time
@@ -180,15 +224,15 @@ function CameraInset() {
       }
     };
     void tick();
-    const t = setInterval(() => void tick(), 500); // 2 Hz poll until SW-ORC streams (C2, MCORE-234)
+    const t = setInterval(() => void tick(), 500); // 2 Hz poll while no stream is open
     return () => {
       alive = false;
       clearInterval(t);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [a, role, open]);
+  }, [a, role, open, live]);
   return (
-    <div className="inset" data-testid="camera-inset">
+    <div className="inset" data-testid="camera-inset" data-live={live ? "1" : "0"} data-fps={stat.fps.toFixed(2)} data-latency-ms={Number.isNaN(stat.latency) ? "" : stat.latency.toFixed(1)}>
       <div className="panel-h">
         <Camera aria-hidden /> Camera
         <select className="field" style={{ width: 110, minHeight: 20, padding: "0 4px", marginLeft: 6 }} value={role} onChange={(e) => setRole(e.target.value)} aria-label="Camera">
@@ -196,13 +240,19 @@ function CameraInset() {
             <option key={c}>{c}</option>
           ))}
         </select>
+        {live && stat.label && (
+          <span className="muted" style={{ fontSize: 10, marginLeft: 6, whiteSpace: "nowrap" }} data-testid="camera-rate">
+            {stat.label}
+          </span>
+        )}
         <div className="actions">
           <button className="btn ghost icon" style={{ minHeight: 20, minWidth: 20 }} aria-label={open ? "Hide camera" : "Show camera"} onClick={() => setOpen(!open)}>
             {open ? <EyeOff /> : <Eye />}
           </button>
         </div>
       </div>
-      {open && (src && !err ? <img src={src} alt={`Latest ${role} frame`} /> : <div className="muted" style={{ padding: 8, fontSize: 12 }}>{err ?? "waiting for a frame"}</div>)}
+      {open && <canvas ref={canvas} aria-label={`Live ${role} stream`} style={{ display: live ? "block" : "none", width: "100%" }} />}
+      {open && !live && (src && !err ? <img src={src} alt={`Latest ${role} frame`} /> : <div className="muted" style={{ padding: 8, fontSize: 12 }}>{err ?? "waiting for a frame"}</div>)}
     </div>
   );
 }

@@ -77,6 +77,7 @@ from mcore_isaac_rl.kinematics_ref import (  # noqa: E402
     rot_to_quat_wxyz,
     rpy_to_rot,
 )
+from mcore_isaac_rl.mechanism_spec import DESIGNED_FITS, MechanismDrive, load_mechanism_drives  # noqa: E402
 from mcore_isaac_rl.physics_spec import WAFER_COLLISION_THICKNESS_M  # noqa: E402
 
 # glTF (metres, Y-up) -> MCore local frame (metres, Z-up): exact match to mcore_orc.twin.geometry
@@ -859,8 +860,9 @@ def _build_articulated_station(
     parts: list[tuple[str, np.ndarray, np.ndarray]],
     mat_cache: dict[str, Any],
     spec: CellSpec,
+    drive_spec: MechanismDrive,
 ) -> dict[str, Any]:
-    """Place a unit with an articulated lid/shutter (exact twin.yaml stroke & hinge)."""
+    """Place a unit with an articulated lid/shutter (exact twin.yaml stroke & hinge, sourced mass and actuator)."""
     from pxr import Gf, PhysxSchema, Sdf, UsdGeom, UsdPhysics
 
     M_deck = np.array(unit.deck_transform_m, dtype=float)
@@ -884,11 +886,16 @@ def _build_articulated_station(
     # Static station body (triangle mesh colliders)
     used_s: set[str] = set()
     UsdGeom.Xform.Define(stage, f"{upath}/static")
+    fit_pats = [pat for pat, _rel, _needle in DESIGNED_FITS.get(art.key, ())]
+    fit_paths: list[str] = []
     for pname, v_deck, f in static_parts:
         mat_spec = resolve_material(spec.materials_raw, unit.unit_id, pname)
+        spath = f"{upath}/static/{_sanitize_prim_name(pname, used_s)}"
+        if any(fnmatch.fnmatch(pname, pat) for pat in fit_pats):
+            fit_paths.append(spath)
         _write_mesh_prim(
             stage,
-            f"{upath}/static/{_sanitize_prim_name(pname, used_s)}",
+            spath,
             v_deck,
             f,
             mat_cache,
@@ -913,7 +920,11 @@ def _build_articulated_station(
     all_mov_v = np.vstack([v for _, v, _ in moving_parts])
     if art.joint_type == "revolute":
         assert art.hinge_z_bench_mm is not None and art.rotate_y_deg is not None
-        x_piv = float(all_mov_v[:, 0].max()) if art.hinge_side == "max" else float(all_mov_v[:, 0].min())
+        # Same rule as mcore_orc.twin.validator.hinge_x: edge on hinge_side, moved out by hinge_offset (CUR-HOT pin)
+        off_m = art.hinge_offset_mm * 1e-3
+        x_piv = (
+            float(all_mov_v[:, 0].max()) + off_m if art.hinge_side == "max" else float(all_mov_v[:, 0].min()) - off_m
+        )
         y_piv = float(0.5 * (all_mov_v[:, 1].min() + all_mov_v[:, 1].max()))
         z_piv = float(art.hinge_z_bench_mm * 1e-3 - spec.deck_top_z_m)
         pivot_deck = np.array([x_piv, y_piv, z_piv], dtype=float)
@@ -940,7 +951,16 @@ def _build_articulated_station(
     mover_xf = UsdGeom.Xform.Define(stage, mover_path)
     _set_xform_matrix(mover_xf.GetPrim(), make_transform(np.eye(3), pivot_deck))
     UsdPhysics.RigidBodyAPI.Apply(mover_xf.GetPrim())
-    _apply_mass(mover_xf.GetPrim(), mass_kg=0.35, com_m=(0.0, 0.0, 0.0))
+    # Sourced moving mass (mechanism_spec); centre of mass and inertia computed by PhysX from the colliders so the
+    # CUR-HOT lid carries its real gravity torque about the hinge.
+    _apply_mass(mover_xf.GetPrim(), mass_kg=drive_spec.mass_kg)
+
+    # Designed sliding fits (rod in its cylinder, retracted lock pin): filter exactly these pairs (mechanism_spec).
+    unmatched = [pat for pat in fit_pats if not any(fnmatch.fnmatch(n, pat) for n, _v, _f in static_parts)]
+    if unmatched:
+        raise RuntimeError(f"{art.key}: designed fits {unmatched} match no static part of {unit.unit_id}")
+    if fit_paths:
+        UsdPhysics.FilteredPairsAPI.Apply(mover_xf.GetPrim()).CreateFilteredPairsRel().SetTargets(fit_paths)
 
     used_m: set[str] = set()
     for pname, v_deck, f in moving_parts:
@@ -975,9 +995,9 @@ def _build_articulated_station(
         pj.CreateUpperLimitAttr(stroke_m)
         drv = UsdPhysics.DriveAPI.Apply(pj.GetPrim(), "linear")
         drv.CreateTypeAttr("force")
-        drv.CreateMaxForceAttr(50.0)
-        drv.CreateStiffnessAttr(1000.0)
-        drv.CreateDampingAttr(100.0)
+        drv.CreateMaxForceAttr(float(drive_spec.actuator_max))
+        drv.CreateStiffnessAttr(float(drive_spec.stiffness))
+        drv.CreateDampingAttr(float(drive_spec.damping))
         drv.CreateTargetPositionAttr(0.0)
         pj.GetPrim().CreateAttribute("mcore:articulationKey", Sdf.ValueTypeNames.String).Set(art.key)
         stroke_info = {"type": "prismatic", "axis": "+Z", "range_m": [0.0, stroke_m]}
@@ -995,9 +1015,10 @@ def _build_articulated_station(
         rj.CreateUpperLimitAttr(float(art.rotate_y_deg))
         drv = UsdPhysics.DriveAPI.Apply(rj.GetPrim(), "angular")
         drv.CreateTypeAttr("force")
-        drv.CreateMaxForceAttr(20.0)
-        drv.CreateStiffnessAttr(500.0)
-        drv.CreateDampingAttr(50.0)
+        # USD angular drive gains are per degree (UsdPhysics convention); mechanism_spec works in radians.
+        drv.CreateMaxForceAttr(float(drive_spec.actuator_max))
+        drv.CreateStiffnessAttr(float(drive_spec.stiffness) * math.pi / 180.0)
+        drv.CreateDampingAttr(float(drive_spec.damping) * math.pi / 180.0)
         drv.CreateTargetPositionAttr(0.0)
         rj.GetPrim().CreateAttribute("mcore:articulationKey", Sdf.ValueTypeNames.String).Set(art.key)
         stroke_info = {
@@ -1014,13 +1035,17 @@ def _build_articulated_station(
         "mover_prim": mover_path,
         "joint_prim": joint_path,
         "pivot_deck_m": [round(float(x), 6) for x in pivot_deck],
+        "drive": drive_spec.as_dict(),
+        "filtered_designed_fits": fit_paths,
         "static_parts": len(static_parts),
         "moving_parts": [n for n, _, _ in moving_parts],
         **stroke_info,
     }
 
 
-def export_mcore_cell_usd(out_dir: Path, spec: CellSpec, step_cache: Any) -> dict[str, Any]:
+def export_mcore_cell_usd(
+    out_dir: Path, spec: CellSpec, step_cache: Any, dock_state: str = "empty"
+) -> dict[str, Any]:
     from pxr import Gf, PhysxSchema, Sdf, UsdGeom, UsdLux, UsdPhysics
 
     usd_path = out_dir / "mcore_cell.usd"
@@ -1057,6 +1082,7 @@ def export_mcore_cell_usd(out_dir: Path, spec: CellSpec, step_cache: Any) -> dic
     # All 30/30 hardware/electronics units
     UsdGeom.Scope.Define(stage, "/World/Units")
     art_by_unit = {a.unit_id: a for a in spec.articulations}
+    mech_drives = load_mechanism_drives(spec.repo_root)
     prs_tool_ids = {t.unit_id for t in PRS_TOOLS}
 
     units_manifest: dict[str, Any] = {}
@@ -1087,24 +1113,43 @@ def export_mcore_cell_usd(out_dir: Path, spec: CellSpec, step_cache: Any) -> dic
         # PRS exchangeable tools referenced from prs_tools.usd at exact placements.yaml poses
         if uid in prs_tool_ids:
             tref = stage.DefinePrim(upath, "Xform")
-            tref.GetReferences().AddReference("./prs_tools.usd", f"/PRS_Tools/{u_prim_name}")
-            _set_xform_matrix(tref, M_deck)
-            # Keep parked tools static/kinematic in Phase 1 default cell so they rest stably in dock/rack
-            rb = UsdPhysics.RigidBodyAPI.Apply(tref)
-            rb.CreateKinematicEnabledAttr(True)
             tref.CreateAttribute("mcore:unitId", Sdf.ValueTypeNames.String).Set(uid)
-            units_manifest[uid] = {
+
+            def _place_tool(prim=tref, name=u_prim_name, M=M_deck) -> None:
+                prim.GetReferences().AddReference("./prs_tools.usd", f"/PRS_Tools/{name}")
+                _set_xform_matrix(prim, M)
+                # Parked tools are kinematic so they rest stably in the dock / rack
+                UsdPhysics.RigidBodyAPI.Apply(prim).CreateKinematicEnabledAttr(True)
+
+            entry: dict[str, Any] = {
                 "source_kind": unit.source_kind,
                 "placement_mode": "referenced_prs_tool",
                 "prim_path": upath,
                 "deck_pos_m": [round(float(x), 6) for x in M_deck[:3, 3]],
             }
+            if uid in spec.docked_tool_units:
+                # placements.yaml draws this tool docked (tool frame Tt = dock frame: stylus tip ON the focal plane,
+                # i.e. touching a wafer at focus). That is the in-use pose, not the hand-off state: PRS-DCK-R15 needs
+                # the dock EMPTY for a PRS wafer hand-off. Both states are a USD variant; the default is the selection
+                # below (SW-ORC twin: tool drawn only while its location is DOCK, twin.yaml tool_units).
+                vset = tref.GetVariantSets().AddVariantSet("dockState")
+                vset.AddVariant("empty")
+                vset.AddVariant("docked")
+                vset.SetVariantSelection("docked")
+                with vset.GetVariantEditContext():
+                    _place_tool()
+                vset.SetVariantSelection(dock_state)
+                entry.update({"placement_mode": "referenced_prs_tool_dock_variant", "dock_state_default": dock_state,
+                              "dock_state_variants": ["empty", "docked"]})
+            else:
+                _place_tool()
+            units_manifest[uid] = entry
             continue
 
         parts = _load_unit_parts_local_m(unit, spec.repo_root, step_cache)
         if uid in art_by_unit:
             art = art_by_unit[uid]
-            ainfo = _build_articulated_station(stage, unit, art, parts, mat_cache, spec)
+            ainfo = _build_articulated_station(stage, unit, art, parts, mat_cache, spec, mech_drives[art.key])
             art_manifest[art.key] = ainfo
             units_manifest[uid] = {
                 "source_kind": unit.source_kind,
@@ -1186,6 +1231,13 @@ def main(argv: list[str] | None = None) -> int:
         default=PACKAGE_ROOT / "benchmarks" / "p1_usd_manifest.json",
         help="Path to write JSON build manifest (default: benchmarks/p1_usd_manifest.json)",
     )
+    parser.add_argument(
+        "--dock-state",
+        choices=("empty", "docked"),
+        default="empty",
+        help="default dockState variant of the docked PRS tool (empty = hand-off ready, PRS-DCK-R15; docked = "
+        "placements.yaml in-use pose, stylus tip on the focal plane). Stages can switch it at run time.",
+    )
     args = parser.parse_args(argv)
 
     t0 = time.perf_counter()
@@ -1231,7 +1283,7 @@ def main(argv: list[str] | None = None) -> int:
         tools_info = export_prs_tools_usd(out_dir, spec, step_cache)
         print(f"[export_isaac_usd] Wrote {out_dir / 'prs_tools.usd'}", flush=True)
 
-        cell_info = export_mcore_cell_usd(out_dir, spec, step_cache)
+        cell_info = export_mcore_cell_usd(out_dir, spec, step_cache, dock_state=args.dock_state)
         print(f"[export_isaac_usd] Wrote {out_dir / 'mcore_cell.usd'}", flush=True)
 
         step_cache.close()
@@ -1287,6 +1339,14 @@ def main(argv: list[str] | None = None) -> int:
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         print(f"[export_isaac_usd] Wrote manifest {manifest_path}", flush=True)
         return 0
+    except Exception:
+        # Kit's close() ends the process with code 0 and drops pending output: report before closing.
+        import traceback
+
+        traceback.print_exc()
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(1)
     finally:
         sim_app.close()
 

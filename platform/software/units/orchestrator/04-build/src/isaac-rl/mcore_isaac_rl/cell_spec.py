@@ -78,6 +78,7 @@ class ArticulationSpec:
     rotate_y_deg: float | None = None
     hinge_z_bench_mm: float | None = None
     hinge_side: str | None = None
+    hinge_offset_mm: float = 0.0  # hinge axis outboard of the moving parts' edge (twin.yaml hinge_offset)
     overhead: bool = False
 
 
@@ -123,6 +124,9 @@ class CellSpec:
     transits_geometry_sha256: str
     transits_geometry_hash16: str
     mcore_git_sha: str
+    # Units drawn at the PRS dock in the as-designed state (twin.yaml tool_units ``at: DOCK``): exported with a
+    # ``dockState`` variant (docked | empty) because a PRS wafer hand-off needs the dock EMPTY (PRS-DCK-R15).
+    docked_tool_units: tuple[str, ...] = ()
 
 
 def find_repo_root(start: Path | None = None) -> Path:
@@ -417,6 +421,7 @@ def load_cell_spec(repo_root: Path | None = None) -> CellSpec:
                     rotate_y_deg=float(cfg["rotate_y_deg"]),
                     hinge_z_bench_mm=float(cfg["hinge_z"]),
                     hinge_side=str(cfg.get("hinge_side", "max")),
+                    hinge_offset_mm=float(cfg.get("hinge_offset", 0.0)),
                     overhead=bool(cfg.get("overhead", False)),
                 )
             )
@@ -445,4 +450,7 @@ def load_cell_spec(repo_root: Path | None = None) -> CellSpec:
         transits_geometry_sha256=sha_full,
         transits_geometry_hash16=sha16,
         mcore_git_sha=get_git_sha(root),
+        docked_tool_units=tuple(
+            str(tu["unit"]) for tu in (twin_cfg.get("tool_units") or {}).values() if tu.get("at") == "DOCK"
+        ),
     )

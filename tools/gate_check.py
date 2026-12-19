@@ -24,7 +24,7 @@ def check_requirements(uid: str, udir: Path, rep: Report) -> list[str]:
     if not path.exists():
         rep.err(uid, "01-requirements/requirements.md missing")
         return []
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     ids = req_ids(uid, text)
     if not ids:
         rep.err(uid, f"no requirement IDs of the form {uid}-Rnn in requirements.md")
@@ -42,7 +42,7 @@ def check_design(uid: str, kind: str, udir: Path, ids: list[str], rep: Report) -
     if not design.exists():
         rep.err(uid, "02-design/design.md missing")
     else:
-        missing = [i for i in ids if i not in design.read_text()]
+        missing = [i for i in ids if i not in design.read_text(encoding="utf-8")]
         if missing:
             rep.err(uid, f"design.md does not address: {', '.join(missing)}")
     bom = ddir / "bom.csv"
@@ -88,7 +88,7 @@ def check_verification(uid: str, udir: Path, ids: list[str], rep: Report) -> Non
     if not plan.exists():
         rep.err(uid, "05-verification/test-plan.md missing")
         return
-    missing = [i for i in ids if i not in plan.read_text()]
+    missing = [i for i in ids if i not in plan.read_text(encoding="utf-8")]
     if missing:
         rep.err(uid, f"test-plan.md does not trace: {', '.join(missing)}")
     results = vdir / "results"
@@ -98,7 +98,7 @@ def check_verification(uid: str, udir: Path, ids: list[str], rep: Report) -> Non
 
 def check_release(uid: str, udir: Path, rep: Report) -> None:
     rel = udir / "06-release" / "RELEASED.md"
-    if not rel.exists() or "version:" not in rel.read_text():
+    if not rel.exists() or "version:" not in rel.read_text(encoding="utf-8"):
         rep.err(uid, "06-release/RELEASED.md missing or lacks 'version:'")
 
 
@@ -139,9 +139,9 @@ def check_unit(unit: dict, rep: Report, people: set[str]) -> None:
         folder = udir / STAGE_DIR[later]
         if not folder.exists():
             continue
-        extra = [p.relative_to(udir) for p in stage_files(folder) if p.name not in SKELETON_FILES]
+        extra = [p.relative_to(udir).as_posix() for p in stage_files(folder) if p.name not in SKELETON_FILES]
         if extra:
-            rep.err(uid, f"content in {STAGE_DIR[later]} while unit is at '{stage}': {[str(e) for e in extra][:5]}")
+            rep.err(uid, f"content in {STAGE_DIR[later]} while unit is at '{stage}': {extra[:5]}")
         if read_gate(folder / "GATE.md").get("status") == "passed":
             rep.err(uid, f"{STAGE_DIR[later]}/GATE.md passed while unit is at '{stage}'")
 
@@ -155,7 +155,7 @@ def check_unit(unit: dict, rep: Report, people: set[str]) -> None:
     if cur >= 1:
         ids = check_requirements(uid, udir, rep)
     elif req_path.exists():
-        ids = req_ids(uid, req_path.read_text())
+        ids = req_ids(uid, req_path.read_text(encoding="utf-8"))
     if cur >= 2:
         check_design(uid, unit["kind"], udir, ids, rep)
     if cur >= 3:
@@ -206,6 +206,23 @@ def check_gates(rep: Report) -> None:
             rep.err(unit["id"], f"gate {g} is a design gate; a unit's release gate must be one of M0…M6")
 
 
+def orphan_unit_folders(root: Path, seen_paths: set[str]) -> list[str]:
+    """Unit folders (``*/**/units/*/unit.yaml``) that are not in the registry, as POSIX paths relative to ``root``.
+
+    ``units.yaml`` stores POSIX paths; comparing ``as_posix()`` keeps the result identical on Windows and Linux.
+    Tool-managed checkouts inside the repo (``.backplane/worktrees``, ``.claude/worktrees``, ``.work``) are skipped.
+    """
+    orphans = []
+    for meta in sorted(root.glob("*/**/units/*/unit.yaml")):
+        rel_path = meta.parent.relative_to(root)
+        if any(part.startswith(".") for part in rel_path.parts):
+            continue
+        rel = rel_path.as_posix()
+        if rel not in seen_paths:
+            orphans.append(rel)
+    return orphans
+
+
 def main(argv: list[str]) -> int:
     rep = Report()
     people = humans()
@@ -219,15 +236,8 @@ def main(argv: list[str]) -> int:
         check_unit(unit, rep, people)
     if not wanted:
         check_gates(rep)
-    # Orphan unit folders (a unit.yaml not in the registry).
-    for meta in ROOT.glob("*/**/units/*/unit.yaml"):
-        rel_path = meta.parent.relative_to(ROOT)
-        # Skip tool-managed checkouts inside the repo (e.g. .backplane/worktrees, .claude/worktrees).
-        if any(part.startswith(".") for part in rel_path.parts):
-            continue
-        rel = str(rel_path)
-        if rel not in seen_paths:
-            rep.err(rel, "unit folder not registered in 00-program/units.yaml")
+    for rel in orphan_unit_folders(ROOT, seen_paths):
+        rep.err(rel, "unit folder not registered in 00-program/units.yaml")
     for w in rep.warnings:
         print(f"WARN  {w}")
     for e in rep.errors:
