@@ -247,8 +247,9 @@ def build_rule_tables(rules: TwinRules, static_meta: list[dict[str, Any]],
     """Rule-selection tables for the static bodies of a twin pack and the evaluator's moving body models.
 
     ``moving`` items: ``{"name", "report", "kind" (link|tool|wafer), "model" (spheres|vendor|mesh), "deviation"}``.
-    Sphere link models check every static body but the cradle parts; vendor link models check only the cradle parts
-    (the twin's exact link-mesh floor, SW-ORC-R37)."""
+    Sphere link models and vendor face models check every static body but the cradle parts (the twin takes the
+    smaller of the two, MCORE-271); vendor edge models check only the cradle parts (the twin's exact link-mesh floor,
+    SW-ORC-R37)."""
     import numpy as np
 
     S, B = len(static_meta), len(moving)
@@ -283,6 +284,8 @@ def build_rule_tables(rules: TwinRules, static_meta: list[dict[str, Any]],
                 model_mask[b, s] = not m["cradle"]
             elif mv["model"] == "vendor":
                 model_mask[b, s] = bool(m["cradle"])
+            elif mv["model"] == "vendorface":
+                model_mask[b, s] = not m["cradle"]
             dev[b, s] = float(mv["deviation"]) + float(m["deviation"])
     values = {k: rules.value(k) for k in rules.pair}
     values.update({"fit_floor": float(rules.cradle["fit_floor"].value),

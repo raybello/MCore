@@ -268,7 +268,8 @@ python scripts\write_p3_report.py                                             # 
   and torch (GPU). Where the MCORE-265 list and the source differ, the source wins and the report lists the rules the
   Plane list leaves out (structure rules, cradle zone 60 mm, self rules, the disabled docking-tool pair).
 * **Geometry** (`twin_pack.py`, `surface_samples.py`): from the live twin. Link point spheres with the twin's icosphere
-  radius; vendor link meshes (vertex + edge samples, 0.25 mm) against the park cradle in both directions; tool meshes
+  radius; vendor link meshes (vertex + edge samples, 0.25 mm) against the park cradle in both directions and (face
+  samples, 0.75 mm) against every other static body, the smaller of the two link models as the twin (MCORE-271); tool meshes
   (face samples, covering radius ≤ 0.5 mm); the **true wafer, 0.550 mm** (`wee_params.WAFER_T_MAX`), not the twin's
   0.6 mm prism nor the 1.0 mm PhysX contact hull. Every reported distance is a lower bound (signed distance is
   1-Lipschitz; each sample carries its covering radius), so the evaluator is stricter than the twin, never laxer.
@@ -293,10 +294,10 @@ python scripts\write_p3_report.py                                             # 
 
 | | 256 envs | 1024 envs |
 |---|---:|---:|
-| Evaluator alone (boundary-heavy parity states) | 707 states/s | 937 states/s, 765 MiB |
-| CMDP core step (kinematic, transit states) | 1 710 env-steps/s | 3 456 env-steps/s, 741 MiB |
-| Isaac Lab `DirectRLEnv` (PhysX arm + core) | 762 env-steps/s | 1 595 env-steps/s, 4.98 GB GPU 0 |
-| `mcore_twin_native` (WSL2, one pose per call) | 46 states/s | |
+| Evaluator alone (boundary-heavy parity states) | 643 states/s | 828 states/s, 906 MiB |
+| CMDP core step (kinematic, transit states) | 1 635 env-steps/s | 3 323 env-steps/s, 788 MiB |
+| Isaac Lab `DirectRLEnv` (PhysX arm + core) | 697 env-steps/s | 1 510 env-steps/s, 5.0 GB GPU 0 |
+| `mcore_twin_native` (WSL2, one pose per call) | 39 states/s | |
 
 Per rule class (TP / FP / FN): all **0 FN**; worst distance disagreement where the twin is under its rule ≤ 0.54 mm
 except the enclosure roof panel (5.5 mm stricter, FFU opening); the evaluator is never more than 0.06 mm above the
@@ -310,10 +311,15 @@ twin there (the 0.05 mm thinner true wafer at the roof).
 
 ### Findings
 
-* **Twin point model vs vendor link meshes (for Intake).** Vendor-mesh vertices of link2–link5 lie up to 6.3 mm
-  outside every ARM-INT point sphere; the twin uses the vendor mesh only at the cradle and only once the spheres are
-  under the rule, so it passes 25 pairs (24 of the 500 states) where the vendor mesh is below the rule, 3 at or below
-  0 mm (`benchmarks/p3_twin_vendor_gap.json`). The authoritative twin is not changed here.
+* **Twin point model vs vendor link meshes: fixed in [MCORE-271](https://plane.raybello.com/voltpak/browse/MCORE-271/).**
+  Vendor-mesh vertices of link2–link5 lie up to 6.3 mm outside every ARM-INT point sphere (28.8 mm over the link2
+  surface); the twin measured the vendor mesh only at the cradle and only once the spheres were under the rule, and
+  passed 15 link pairs on the parity states whose vendor mesh was under the rule. The twin now checks a hull that
+  encloses both models and, where that hull is under the rule, measures the point model and the vendor mesh
+  (Python and native alike): **0 of 4,271** passed pairs have the vendor mesh under the rule
+  (`benchmarks/p3_vendor_exact.json`, before: `p3_vendor_exact_before_mcore271.json`; `scripts/p3_vendor_exact.py`).
+  The evaluator follows the twin (vendor face samples against every static body, the smaller of the two models) and
+  still has 0 false negatives.
 * **CRLF hashes (fixed).** On this Windows checkout the twin fell back to the GLB fork and the stored transits looked
   stale (raw-byte hashes of CRLF text); SW-ORC now hashes text with LF line ends (`paths.text_bytes`).
 * **Step 0 (CTS-SPN lid, open).** The CTS lid still cannot stroke: the ARM-INT park cradle sits inside the ICD-01 §1.7

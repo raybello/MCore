@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Finding (MCORE-265): the twin's link point model does not enclose the B601-DM vendor collision meshes.
+"""Finding (MCORE-265, fixed by MCORE-271): the twin's link point model does not enclose the vendor link meshes.
 
 Plane: [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (SW-ORC)
 
 1. Per link: vendor-mesh vertices outside every ARM-INT point sphere (radius ``max(r, 1)/0.93``, the twin's
    icosphere) and how far outside.
-2. On the parity states: pairs the native twin passes (status ok) while the vendor mesh of the same link, evaluated by
-   the GPU evaluator against **every** static body (the twin uses it only against the park cradle, and only once
-   the sphere distance is already under the rule), is below the rule; and how many of those are <= 0 mm.
+2. On the parity states: pairs the native twin passes (status ok) while the GPU lower bound of the vendor mesh of
+   the same link is below the rule (a lower bound: these are candidates, confirmed or cleared by the exact check
+   ``p3_vendor_exact.py``). Before MCORE-271 the twin used the vendor mesh only at the park cradle and only once the
+   spheres were under the rule; since MCORE-271 it measures it on every link pair whose check hull is under the rule.
 
-The authoritative twin is not changed here (ADR-0025: the shield changes only with its own owner review). Writes
-``benchmarks/p3_twin_vendor_gap.json``.
+Writes ``benchmarks/p3_twin_vendor_gap.json``.
 """
 from __future__ import annotations
 
@@ -52,16 +52,13 @@ def main() -> None:
     rules = load_twin_rules()
     pack = load_twin_pack(rules=rules)
     ev = GpuClearanceEvaluator(pack, rules)
-    for i, m in enumerate(ev.models):          # vendor link meshes against every static body
-        if m.model == "vendor" and m.report != "base_link":
-            ev.tables.model_mask[i] = True
     states = json.loads((PKG / "outputs" / "p3" / "parity_states.json").read_text())["states"]
     r = ev.evaluate(ev.scene(states))
     miss = []
     for e, st in enumerate(states):
         nat = {(p["a"], p["b"]): p for p in st["native"]["pairs"]}
         for mi, m in enumerate(ev.models):
-            if m.model != "vendor" or m.report == "base_link":
+            if m.model not in ("vendor", "vendorface") or m.report == "base_link":
                 continue
             for s in range(ev.S):
                 rule = float(r.static_rule[e, mi, s])

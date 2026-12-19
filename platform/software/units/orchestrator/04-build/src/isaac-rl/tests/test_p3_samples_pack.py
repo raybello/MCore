@@ -120,7 +120,8 @@ def test_twin_pack_load_check_and_cache(tmp_path):
     _mini_pack(path, rules, good)
     pk = P.load_twin_pack(path, rules=rules, repo_root=root, radius=1.0)
     names = [m.name for m in pk.moving]
-    assert names == ["link1", "tool-fork", "wafer", "base_link~v", "link1~v"]
+    assert names == ["link1", "tool-fork", "wafer", "base_link~v", "link1~v", "link1~f"]
+    assert pk.model("link1~f").model == "vendorface" and pk.model("link1~f").groups.radius.max() <= 0.75 + 1e-9
     assert pk.model("wafer").aabb_verts[:, 2].max() == pytest.approx(float(rules.wafer_t_max.value))
     assert pk.model("link1~v").model == "vendor" and pk.model("link1~v").deviation == pytest.approx(0.3)
     assert pk.model("link1").groups.radius.max() == pytest.approx(5.0 / 0.93)

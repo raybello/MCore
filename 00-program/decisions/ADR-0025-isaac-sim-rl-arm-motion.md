@@ -158,10 +158,13 @@ Evidence: `platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks
   terminations on contact, slip > 0.5 mm, drop and interlock breach. Isaac Lab `DirectRLEnv` with the PhysX arm.
 - **Windows twin build.** `mcore_twin_native` has no Windows build (Coal wheels: Linux, macOS); on RBPC it runs in WSL2.
   SW-ORC now hashes text inputs with LF line ends (a CRLF checkout sent the twin to the GLB fork).
-- **Finding for the shield (Intake, not changed here):** the ARM-INT link point model does not enclose the vendor link
-  meshes (up to 6.3 mm on link2–link5); the twin uses the vendor mesh only at the cradle and only once the spheres are
-  under the rule, and passes 25 pairs on the parity states whose vendor mesh is below the rule (3 at or below 0 mm).
-  A fix changes the shield and needs its own review.
+- **Shield fix ([MCORE-271](https://plane.raybello.com/voltpak/browse/MCORE-271/), found in Phase 3):** the ARM-INT link
+  point model does not enclose the vendor link meshes (up to 28.8 mm on link2), and the twin passed 15 link pairs on
+  the parity states whose vendor mesh was under the rule. The shield contract is now explicit: **no link pair passes
+  whose vendor mesh (minus its decimation deviation) is under the rule.** `mcore_orc.twin` and `mcore_twin_native`
+  check a hull enclosing both link models and, where it is under the rule, both models (vendor alone at the cradle);
+  0 such passes afterwards, Python and native identical, check_path speed unchanged, stored transits re-planned
+  (SW-ORC design 8.3).
 
 ### Phase 3 Step 0: CTS-SPN lid vs the ARM-INT park cradle (open, with the owner)
 

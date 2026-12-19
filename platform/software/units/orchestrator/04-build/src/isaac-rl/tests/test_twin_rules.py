@@ -82,6 +82,7 @@ MOVING = [
     dict(name="link1", report="link1", kind="link", model="spheres", deviation=0.0),
     dict(name="link3", report="link3", kind="link", model="spheres", deviation=0.0),
     dict(name="link3~v", report="link3", kind="link", model="vendor", deviation=0.8),
+    dict(name="link3~f", report="link3", kind="link", model="vendorface", deviation=0.8),
     dict(name="fork-neck", report="fork-neck", kind="tool", model="mesh", deviation=0.1),
     dict(name="tool-docking", report="tool-docking", kind="tool", model="mesh", deviation=0.0),
 ]
@@ -126,6 +127,8 @@ def test_rule_selection_matches_the_twin(rules, tables):
     assert rule[0, b["link3~v"], s["ARM-INT|part:ARM-INT-P08 park cradle head link3"]] == \
         float(rules.structure["ARM"].value)
     assert rule[0, b["link3~v"], s["CTS-SPN"]] == -math.inf                                         # vendor
+    assert rule[0, b["link3~f"], s["CTS-SPN"]] == v("arm_other_station")                          # vendor faces
+    assert rule[0, b["link3~f"], s["ARM-INT|part:ARM-INT-P08 park cradle head link3"]] == -math.inf
 
 
 def test_cradle_zones_and_seat(rules, tables):
@@ -145,8 +148,8 @@ def test_absent_units_and_bodies(tables):
     s = {m["key"]: i for i, m in enumerate(STATIC)}
     rule, _, chk = _select(tables, absent=("ARM-WEE",))
     assert not chk[0, :, s["ARM-WEE"]].any()
-    rule, _, chk = _select(tables, present=[True, True, True, False, True])
-    assert not chk[0, 3].any()
+    rule, _, chk = _select(tables, present=[True, True, True, True, False, True])
+    assert not chk[0, 4].any()
 
 
 def test_status_and_kinematic_helpers():

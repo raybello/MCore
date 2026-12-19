@@ -24,7 +24,7 @@ import yaml
 from .kinematics_ref import DECK_TOP_Z_M
 
 HW_KINDS = ("hardware", "electronics")
-PLANNER_VERSION = "1"
+PLANNER_VERSION = "2"   # mirrors mcore_orc.cell (MCORE-271)
 
 # FRM-STD (cell stand, MCORE-236) is site equipment supporting the bench from z <= 0.
 # Per platform/frame-enclosure/units/cell-stand/02-design/design.md §3:
@@ -265,7 +265,7 @@ def compute_transits_geometry_hash(repo_root: Path) -> tuple[str, str]:
         orc_root / "config" / "twin.yaml",
     ):
         h.update(text_path.read_bytes().replace(b"\r\n", b"\n"))
-    for bin_name in ("step_cache.npz", "fork_cache.npz"):
+    for bin_name in ("step_cache.npz", "fork_cache.npz", "link_model.npz"):
         bin_path = orc_root / "twin" / "data" / bin_name
         if bin_path.exists():
             h.update(bin_path.read_bytes())

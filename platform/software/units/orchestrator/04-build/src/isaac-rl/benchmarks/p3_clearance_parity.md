@@ -1,38 +1,38 @@
 # Phase 3 · GPU clearance evaluator, safety invariants and CMDP (MCORE-265)
 
 - **Plane:** [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (SW-ORC), epic [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/)
-- **Timestamp (UTC):** `2026-12-19T09:44:48Z` · **Git SHA:** `b447a9ad47de739c5de42efac870c0b3f4207278` · **GPU:** NVIDIA GeForce RTX 5070 Ti · twin pack geometry `87b42ae1a08aacc7`
+- **Timestamp (UTC):** `2026-12-19T12:18:43Z` · **Git SHA:** `2bd3e0fc33a42106a53462505426c9da71289893` · **GPU:** NVIDIA GeForce RTX 5070 Ti · twin pack geometry `d2d25f07ba6c1e75`
 - **Exit criterion (0 false negatives vs `mcore_twin_native`):** **PASS** — 0 false negatives, 0 rule-selection mismatches, 0 twin pairs the evaluator does not check.
 
 > Training aid only. The authoritative shield is `mcore_orc.twin` / `mcore_twin_native` (ADR-0025); the evaluator is never in the path from a policy to the arm.
 
 ## 1. Parity on sampled cell states
 
-500 states, weighted toward the rule boundaries (`scripts/p3_parity_states.py`, native twin in WSL2: 46.1 states/s single-pose `check_path`). State kinds: boundary:ARM_OTHER_STATION 30, boundary:ARM_OWN_STATION 25, boundary:CRADLE_FIT 15, boundary:CRADLE_ZONE 15, boundary:DECK 2, boundary:JOINT_MARGIN 15, boundary:PAIR_RULE 20, boundary:SELF 8, boundary:SELF_NEAR 2, boundary:SHUTTER_BAND 15, boundary:SIGMA_MIN 15, boundary:STRUCT_ARM 25, boundary:STRUCT_DECK 10, boundary:STRUCT_ELC 10, boundary:STRUCT_ENC 20, boundary:TOOL_OTHER_STATION 25, boundary:TOOL_OWN_STATION 25, boundary:TOOL_RAISED_LID 20, boundary:WALLS 20, random 183.
+500 states, weighted toward the rule boundaries (`scripts/p3_parity_states.py`, native twin in WSL2: 38.8 states/s single-pose `check_path`). State kinds: boundary:ARM_OTHER_STATION 30, boundary:ARM_OWN_STATION 25, boundary:CRADLE_FIT 15, boundary:CRADLE_ZONE 15, boundary:DECK 2, boundary:JOINT_MARGIN 15, boundary:PAIR_RULE 20, boundary:SELF 8, boundary:SELF_NEAR 2, boundary:SHUTTER_BAND 15, boundary:SIGMA_MIN 15, boundary:STRUCT_ARM 25, boundary:STRUCT_DECK 10, boundary:STRUCT_ELC 10, boundary:STRUCT_ENC 20, boundary:TOOL_OTHER_STATION 25, boundary:TOOL_OWN_STATION 25, boundary:TOOL_RAISED_LID 20, boundary:WALLS 20, random 183.
 Evaluator models: link point spheres (the twin's icospheres, radius max(r, 1)/0.93), vendor link meshes (vertex + edge samples, spacing 0.5 mm) against the park cradle, tool meshes (face samples, covering radius <= 0.5 mm), the true wafer (0.55 mm, `wee_params.WAFER_T_MAX`; the twin uses a 0.6 mm prism). Distances are exact (to the covering radii) below rule + 5.0 mm, lower bounds above.
 
 **State level** (any twin violation): TP 378 · FP 4 · **FN 0** · TN 118.
 
 | Rule class | TP | FP | FN | TN | worst disagreement where the twin is under its rule [mm] (n) | max evaluator above twin there [mm] |
 |---|---:|---:|---:|---:|---:|---:|
-| ARM_OTHER_STATION | 341 | 2 | **0** | 61685 | 0.462 (129) | +0.003 |
-| ARM_OWN_STATION | 63 | 1 | **0** | 9824 | 0.428 (32) | +0.003 |
+| ARM_OTHER_STATION | 344 | 1 | **0** | 61683 | 0.740 (131) | +0.003 |
+| ARM_OWN_STATION | 63 | 1 | **0** | 9824 | 0.688 (31) | -0.009 |
 | TOOL_OTHER_STATION | 182 | 5 | **0** | 24441 | 0.502 (91) | -0.382 |
 | TOOL_OWN_STATION | 186 | 6 | **0** | 3347 | 0.504 (58) | -0.381 |
 | TOOL_RAISED_LID | 40 | 4 | **0** | 315 | 0.495 (37) | -0.429 |
 | PAIR_RULE | 26 | 5 | **0** | 1080 | 0.497 (21) | -0.423 |
-| STRUCT_ARM | 469 | 13 | **0** | 2217 | 0.500 (152) | -0.007 |
-| STRUCT_ENC | 1084 | 11 | **0** | 1265 | 5.456 (590) | +0.005 |
-| STRUCT_DECK | 51 | 0 | **0** | 54 | 0.502 (17) | -0.023 |
-| STRUCT_ELC | 42 | 0 | **0** | 87 | 0.495 (23) | +0.004 |
-| CRADLE_FIT | 1 | 2 | **0** | 333 | 0.245 (1) | -0.245 |
-| CRADLE_ZONE | 166 | 11 | **0** | 835 | 0.503 (59) | -0.235 |
-| WALLS | 641 | 0 | **0** | 3606 | 0.054 (133) | +0.054 |
-| DECK | 14 | 0 | **0** | 2486 | 0.005 (4) | +0.005 |
+| STRUCT_ARM | 477 | 5 | **0** | 2082 | 0.717 (156) | -0.007 |
+| STRUCT_ENC | 1084 | 12 | **0** | 1166 | 5.456 (590) | +0.005 |
+| STRUCT_DECK | 51 | 0 | **0** | 53 | 0.502 (17) | -0.023 |
+| STRUCT_ELC | 42 | 0 | **0** | 80 | 0.644 (23) | -0.017 |
+| CRADLE_FIT | 1 | 2 | **0** | 327 | 0.245 (1) | -0.245 |
+| CRADLE_ZONE | 171 | 6 | **0** | 806 | 0.503 (64) | -0.235 |
+| WALLS | 632 | 0 | **0** | 3615 | 0.054 (135) | +0.054 |
+| DECK | 12 | 0 | **0** | 2488 | 0.004 (2) | +0.004 |
 | SELF | 101 | 1 | **0** | 13127 | 0.502 (14) | -0.234 |
 | SELF_NEAR | 3 | 1 | **0** | 2496 | – | – |
 | JOINT_MARGIN | 110 | 0 | **0** | 390 | 0.000 (110) | +0.000 |
-| SHUTTER_BAND | 48 | 0 | **0** | 452 | – | – |
+| SHUTTER_BAND | 47 | 0 | **0** | 453 | – | – |
 | SIGMA_MIN | 42 | 0 | **0** | 458 | 0.000 (42) | +0.000 |
 
 Where the twin is under its rule it has used its fine model (point spheres; the exact link mesh at the cradle), so the two answers are comparable: the evaluator is never more than 0.06 mm above the twin there (walls: the true wafer is 0.05 mm thinner than the twin's prism). Where the twin is at or above its rule it reports its grown-hull pre-check, a looser model, so the evaluator can read several mm more; both call those pairs clear. False positives come from the covering radii (<= 0.5 mm), the sphere radius rounding, and the vendor-mesh check at the cradle (section 4). The largest gap where the twin is under its rule is on the enclosure: the wafer against the roof panel, which has the FFU opening (not closed, so the winding-number sign reads points under the opening as partly inside), evaluator up to 5.5 mm lower: stricter, never laxer.
@@ -45,12 +45,12 @@ Boundary quotas not met (too few candidate pairs near the rule in the seed pool;
 
 | What | envs | time per call | states or env-steps / s | peak memory |
 |---|---:|---:|---:|---|
-| evaluator alone, parity states (boundary-heavy) | 256 | 0.36187 s | 707.4 states/s | torch 346.7 MiB |
-| evaluator alone, parity states (boundary-heavy) | 1024 | 1.09313 s | 936.8 states/s | torch 764.5 MiB |
-| CMDP core step (kinematic), transit states | 256 | 0.1497 s | 1710.1 env-steps/s | torch 194.0 MiB |
-| CMDP core step (kinematic), transit states | 1024 | 0.2963 s | 3456.3 env-steps/s | torch 740.6 MiB |
-| Isaac Lab DirectRLEnv (PhysX arm + core) | 256 | 0.3361 s | 761.8 env-steps/s | GPU 0 3924 MiB (nvidia-smi) |
-| Isaac Lab DirectRLEnv (PhysX arm + core) | 1024 | 0.6421 s | 1594.7 env-steps/s | GPU 0 4984 MiB (nvidia-smi) |
+| evaluator alone, parity states (boundary-heavy) | 256 | 0.39805 s | 643.1 states/s | torch 435.9 MiB |
+| evaluator alone, parity states (boundary-heavy) | 1024 | 1.23647 s | 828.2 states/s | torch 905.5 MiB |
+| CMDP core step (kinematic), transit states | 256 | 0.1566 s | 1635.2 env-steps/s | torch 207.8 MiB |
+| CMDP core step (kinematic), transit states | 1024 | 0.3081 s | 3323.3 env-steps/s | torch 788.4 MiB |
+| Isaac Lab DirectRLEnv (PhysX arm + core) | 256 | 0.3673 s | 697.0 env-steps/s | GPU 0 3899 MiB (nvidia-smi) |
+| Isaac Lab DirectRLEnv (PhysX arm + core) | 1024 | 0.6781 s | 1510.2 env-steps/s | GPU 0 5007 MiB (nvidia-smi) |
 
 All runs stay under the 10 GiB VRAM limit. The evaluator evaluates every twin rule every step; most of its time is the winding-number BVH queries of the pairs within the refine margin.
 
@@ -145,7 +145,17 @@ Every value is read at run time; none is retyped. `twin_rules.load_twin_rules` r
 | `pair_rules[tool-docking x PRS-DCK]` | – | -1000000000.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:83`) | not in the Plane list (added) |
 | `sigma_min source` | – | 0.1 (`stations/arm-station/units/arm-integration/02-design/calcs/study.py:15`) | ARM-INT pose acceptance, not a twin.yaml rule |
 
-## 4. Finding: the twin's link point model does not enclose the vendor link meshes
+## 4. Twin link model vs the vendor link meshes: found in MCORE-265, fixed in MCORE-271
+
+The ARM-INT point model does not enclose the B601-DM vendor collision meshes, and the twin measured the vendor mesh only at the park cradle once the spheres were under the rule; its first check was a hull grown radially from the centroid, which enclosed neither. **Fixed in [MCORE-271](https://plane.raybello.com/voltpak/browse/MCORE-271/):** the link's check hull is the convex hull of the point-model icospheres and the vendor vertices (minus the vendor decimation deviation, a lower bound of both models); wherever it is under the rule the twin measures the point model and the vendor mesh and takes the smaller (the vendor mesh alone at the cradle), in `mcore_orc.twin` and `mcore_twin_native` alike (SW-ORC design 8.3).
+
+| Exact vendor-mesh check of every link pair the native twin passes, 500 parity states | before | after |
+|---|---:|---:|
+| link pairs passed and checked | 4641 | 4271 |
+| **passed with the vendor mesh under the rule** | 15 | **0** |
+| tightest margin [mm] | -13.671 (link2 → `ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)`) | 0.019 (link4 → `ARM-INT|part:ARM-INT-P08 park cradle head link3`) |
+
+Point-model coverage of the vendor meshes (vertices; `p3_twin_vendor_gap.json`):
 
 | Link | vendor vertices | outside every point sphere | worst [mm] | vendor decimation dev [mm] |
 |---|---:|---:|---:|---:|
@@ -156,20 +166,7 @@ Every value is read at run time; none is retyped. `twin_rules.load_twin_rules` r
 | link5 | 7954 | 8 (0.1 %) | 3.64 | 0.44 |
 | link6 | 7932 | 4 (0.05 %) | 0.53 | 0.39 |
 
-On the 500 parity states the native twin passes **25** pairs (24 states) where the vendor mesh of the same link is below the rule, **3** of them at or below 0 mm; by class STRUCT_ARM 11, CRADLE_FIT 2, CRADLE_ZONE 10, ARM_OTHER_STATION 2. The twin falls back to the vendor mesh only against the park-cradle parts and only after the sphere distance is under the rule, so a sphere distance just above the rule hides a vendor-mesh contact. Worst cases:
-
-| state | pair | twin [mm] | vendor lower bound [mm] | rule [mm] | class |
-|---:|---|---:|---:|---:|---|
-| 220 | link2 → `ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)` | 11.12 | -8.81 | 10.0 | STRUCT_ARM |
-| 54 | link2 → `ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)` | 10.88 | -7.88 | 10.0 | STRUCT_ARM |
-| 171 | link2 → `ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)` | 11.21 | -7.79 | 10.0 | STRUCT_ARM |
-| 365 | link4 → `ARM-INT|part:ARM-INT-P08 park cradle head link3` | 1.09 | 0.84 | 1.0 | CRADLE_FIT |
-| 363 | link4 → `ARM-INT|part:ARM-INT-P08 park cradle head link3` | 1.13 | 0.88 | 1.0 | CRADLE_FIT |
-| 374 | link6 → `ARM-INT|part:ARM-INT-C13 park cradle tie-rod link6 (COTS, simplified)` | 6.71 | 0.97 | 5.0 | CRADLE_ZONE |
-| 370 | link3 → `ARM-INT|part:ARM-INT-P08 park cradle head link3` | 8.45 | 2.55 | 5.0 | CRADLE_ZONE |
-| 290 | link6 → `ARM-INT|part:ARM-INT-C13 park cradle tie-rod link6 (COTS, simplified)` | 8.12 | 2.74 | 5.0 | CRADLE_ZONE |
-
-The Python twin confirms state 54 directly: link2 to the C13 tie rod, hull −1.18 mm, point model 10.88 mm, vendor mesh −3.67 mm (deviations subtracted), reported 10.88 mm ok. Not changed here (the shield changes only with its own owner review, ADR-0025); reported for Intake with a proposed fix: use the vendor mesh for every link-to-structure pair within rule + the point-model gap (6.3 mm + vendor deviation), or regenerate the ARM-INT point model so it encloses the vendor meshes. The evaluator already uses the vendor mesh at the cradle, so it is stricter than the twin there.
+Over the whole vendor surface the gap is larger (link2 up to 28.8 mm between its joint-end spheres, `mcore_orc/twin/data/link_model.npz`), which is why a 'vendor mesh only within rule + gap' filter was rejected. GPU screen after the fix: 12 pairs where the evaluator's vendor lower bound is under the rule while the twin passes, 0 at or below 0 mm; the exact check above clears all of them (lower-bound slack).
 
 ## 5. CMDP
 

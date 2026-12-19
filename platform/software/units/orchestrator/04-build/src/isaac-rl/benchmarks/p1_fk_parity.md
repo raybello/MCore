@@ -1,9 +1,9 @@
 # Phase 1 · 100-Pose FK & Articulated Mechanism Parity Report
 
 - **Plane:** [MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) (SW-ORC)
-- **Timestamp (UTC):** `2026-12-19T03:48:38Z`
-- **Git SHA:** `a1c7ac55a15e1ae21c248dbe8f30e805244bd2d4`
-- **Transits Geometry Hash:** `87b42ae1a08aacc7` (`87b42ae1a08aacc78ce0f1d908d392893e6dd9f0a56b9e3a302a8f97bdeec901`)
+- **Timestamp (UTC):** `2026-12-19T12:45:45Z`
+- **Git SHA:** `2bd3e0fc33a42106a53462505426c9da71289893`
+- **Transits Geometry Hash:** `d2d25f07ba6c1e75` (`d2d25f07ba6c1e75dd5e7e906f605830249ca0d67fd57174a59bba00c68e98d0`)
 - **Overall Result:** **PASS**
 
 ## 1. 100-Pose reBot B601-DM + ARM-WEE Forward Kinematics Parity

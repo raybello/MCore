@@ -220,9 +220,9 @@ Commands: [isaac-rl README, Phase 3](../../platform/software/units/orchestrator/
   mismatches, 0 twin pairs unchecked. State level: 378 true positives, 4 false positives, 0 false negatives, 118 true
   negatives. Where the twin is under its rule the two distances agree within 0.54 mm (evaluator never more than
   0.06 mm above the twin), except the enclosure roof panel with the FFU opening (evaluator up to 5.5 mm stricter).
-* **Throughput:** evaluator 707 / 937 states/s at 256 / 1024 envs on boundary-heavy states (765 MiB); CMDP core
-  1 710 / 3 456 env-steps/s; Isaac Lab env with the PhysX arm 762 / 1 595 env-steps/s (under 5 GB of GPU 0). The native twin
-  checks 46 states/s (one pose per call, one thread).
+* **Throughput:** evaluator 643 / 828 states/s at 256 / 1024 envs on boundary-heavy states (906 MiB); CMDP core
+  1 635 / 3 323 env-steps/s; Isaac Lab env with the PhysX arm 697 / 1 510 env-steps/s (5.0 GB of GPU 0). The native twin
+  checks 39 states/s (one pose per call, one thread).
 * **True wafer** 0.550 mm (`wee_params.WAFER_T_MAX`) for clearance, not the 1.0 mm PhysX contact hull.
 
 ![Parity](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_parity.png)
@@ -233,10 +233,11 @@ Commands: [isaac-rl README, Phase 3](../../platform/software/units/orchestrator/
 
 ### Findings to keep in mind
 
-* **The twin's link point model does not enclose the vendor link meshes** (link2–link5, up to 6.3 mm). The twin falls
-  back to the vendor mesh only at the park cradle and only once the spheres are under the rule; on the parity states
-  it passes 25 pairs whose vendor mesh is below the rule, 3 at or below 0 mm. Reported for Intake; the shield is not
-  changed in this phase.
+* **Fixed in [MCORE-271](https://plane.raybello.com/voltpak/browse/MCORE-271/): the twin's link model vs the vendor
+  link meshes.** The ARM-INT point model does not enclose the vendor meshes (up to 28.8 mm on link2), and the twin
+  used to pass 15 pairs on the parity states whose vendor mesh was under the rule. The twin (Python and native) now
+  checks an enclosing hull and, where it is under the rule, both models: 0 such pairs; check_path speed unchanged,
+  planner +8 % native. The evaluator follows and keeps 0 false negatives.
 * **CRLF hashes on Windows checkouts** sent the twin to the coarser GLB fork and made the stored transits look stale;
   fixed in SW-ORC (`paths.text_bytes`).
 * **CTS-SPN lid (Step 0) still cannot stroke**: the ARM-INT park cradle sits inside the ICD-01 §1.7 CTS zone and
