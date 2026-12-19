@@ -126,7 +126,17 @@ shows it, so the owner sees what is going on without opening CAD:
   front, back, left, right, top, bottom.
 * Work with no physical form (software, firmware, docs, process text, plan edits) needs no visuals; charts stay optional.
 
-### 6c. Documentation site & keeping docs in sync (MkDocs Material, GTM-DOC [MCORE-258](https://plane.raybello.com/voltpak/browse/MCORE-258/))
+### 6c. Docs ship with the change — always in the same PR
+Every PR that adds or changes process, tooling, or design **must update the docs in the same PR**. A PR whose docs lag its change is not merged. What counts:
+
+* **READMEs and AGENTS.md** — if a workflow step changes, update the paragraph that describes it.
+* **Runbooks** — any `docs/software/*.md` guide whose setup or operation steps are affected.
+* **MkDocs site pages** — unit docs under `01-requirements/`, `02-design/`, etc.; software guides; ADR index.
+* **Plane wiki pages** — the wiki index "MCore wiki · Start here" and any page that states the thing that changed (stage, design numbers, renders, decisions). Update in the same session per §6b.
+
+The PR template has a **Docs** checkbox; leave it unchecked only with `n/a (no process, tooling or design change)` written in the section.
+
+### 6d. Documentation site & keeping docs in sync (MkDocs Material, GTM-DOC [MCORE-258](https://plane.raybello.com/voltpak/browse/MCORE-258/))
 * **Single source of truth.** The MkDocs Material site (`mkdocs.yml`, built by `python3 tools/build_docs.py` and deployed by `.github/workflows/docs-site.yml`) assembles every station, unit, recipe, program spec, API reference, and manual directly from the repository. Never copy-paste unit docs into `docs/`; update the unit's own stage Markdown (`01-requirements/`, `02-design/`, `03-review/`, `04-build/`) in the same PR as your change.
 * **Keep SW-ORC & SW-UI code comments clean.** Python docstrings in `platform/software/units/orchestrator/02-design/orc/mcore_orc/` bubble straight into the **Code Reference** via `mkdocstrings[python]`; TypeScript JSDoc in `platform/software/units/operator-ui/02-design/app/src/` bubbles straight into it via `TypeDoc` (`pnpm run docs`). Whenever you add or change a public module, class, function, or exported component, keep its docstring/JSDoc accurate and valid so `mkdocs build --strict` passes.
 * **Never hard-code doc renders or motion GIFs.** All site renders (`docs/generated/cell_deck_overview.png`, `stations/*.png`, `units/*.png`, `recipes/*_path.png`, `recipes/*_motion.gif`, `handoffs/*.gif`) are generated deterministically from live `00-program/layout/placements.yaml`, unit CAD `.step` exports, and `SW-ORC` recipes/kinematics by `tools/generate_doc_visuals.py` (and refreshed in CI by `.github/workflows/cell-render.yml`). When you change `placements.yaml`, a unit STEP export, or a recipe YAML, re-run `tools/generate_doc_visuals.py` (or the relevant `--only` subset) using `/Users/raybello/.venvs/mcore-cad/bin/python`.
@@ -137,6 +147,14 @@ shows it, so the owner sees what is going on without opening CAD:
 * Enable hooks once per clone: `git config core.hooksPath .githooks`.
 * `python3 tools/scaffold.py` after adding a unit to `00-program/units.yaml` (and its block to plan.md).
 * Never add AI attribution lines to commits or PR descriptions.
+
+### 7b. Worker agent models (updated 2026-12-18)
+Use Claude models for all worker agents on this project — one worker at a time:
+
+* **`claude-opus-5-5`** — design work, coding, verification, review, CAD, simulation, anything that requires deep reasoning or multi-file changes.
+* **`claude-sonnet-4-6`** — issue running, minor docs edits, upkeep tasks, Plane comments, quick sweeps.
+
+These replace any prior reference to Antigravity or Gemini models in runbooks or agent instructions.
 
 ### 7a. Shared workstation rules (owner's Mac; added 2026-12-14 after the disk filled up)
 * **One shared CAD/render environment.** Use the virtualenv `/Users/raybello/.venvs/mcore-cad` (CadQuery/OCP, trimesh and the render stack for `tools/render.py` and `tools/assemble_cell.py`). Create it only if it does not exist, then reuse it. **Never install CadQuery/OCP or other large packages into a session temp folder, the repo, or a new venv**: 49 private copies (~1.4 GB each) filled the disk.

@@ -5,12 +5,13 @@ Plane: [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/) (SW-ORC),
 [MCORE-55](https://plane.raybello.com/voltpak/browse/MCORE-55/) (SW-VIS),
 [MCORE-56](https://plane.raybello.com/voltpak/browse/MCORE-56/) (SW-CAM),
 [MCORE-52](https://plane.raybello.com/voltpak/browse/MCORE-52/) (FW-MOT),
-[MCORE-53](https://plane.raybello.com/voltpak/browse/MCORE-53/) (FW-IO).
+[MCORE-53](https://plane.raybello.com/voltpak/browse/MCORE-53/) (FW-IO),
+[MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) (Isaac Sim RL epic).
 
 This page describes the software as the code in this repository runs it today. Every statement links the file, the
 requirement or the ICD it comes from. Anything that is designed but not written yet is marked **planned (04-build)**
 with the unit that owns it. Companion pages: [simulation setup](simulation-setup.md), [cell PC setup](cell-pc-setup.md),
-[system requirements](system-requirements.md).
+[system requirements](system-requirements.md), [Isaac Sim & RL arm motion](isaac-sim-rl.md).
 
 ## 1. Components
 
@@ -25,6 +26,7 @@ with the unit that owns it. Companion pages: [simulation setup](simulation-setup
 | MCB-C prealigner (WIO-PAL) | [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/) (board) | G-code board with `M130`/`M131` prealign calls | ELC-MCB | simulated in SW-ORC only (`mcb_c_sim`, [`devices/gcode.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/gcode.py)) | firmware planned (04-build), [MCORE-230](https://plane.raybello.com/voltpak/browse/MCORE-230/) |
 | ELC-TMB test board | [MCORE-51](https://plane.raybello.com/voltpak/browse/MCORE-51/) | SMU + 16-needle relay matrix, JSON-lines | ELC-TMB | simulated in SW-ORC only (`TmbSim`, [`devices/tmb.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/tmb.py)) | unit in requirements; firmware planned |
 | reBot B601-DM arm | [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) (ARM-INT) | vendor SDK over USB-CAN, wrapped by the ARM-INT `rebot_driver` (ICD-06 §6.5) | Damiao drives in the arm | SW-ORC `ArmDriver` + `ArmSim` ([`devices/arm.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py)) | `rebot_driver` planned (04-build), [ARM-INT design §7](../../stations/arm-station/units/arm-integration/02-design/design.md) |
+| **isaac-rl** (SW-ORC Physics Sim) | [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) epic | NVIDIA Isaac Sim 5.1.0 + Isaac Lab v2.3.2 pipeline: CAD-to-USD, PhysX 5 wafer-on-fork physics, RTX cameras, CMDP RL arm motion; pure-Python config package (`mcore_isaac_rl`) in core CI; GPU simulation on RBPC | RBPC (Windows 11 Pro, RTX 5070 Ti); `mcore_isaac_rl` on any Python 3.11+ machine | [`04-build/src/isaac-rl/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/) | Phases 0–2 merged (PRs #99–#101, [ADR-0025](../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md)); Phases 3–7 planned; see [Isaac Sim & RL arm motion](isaac-sim-rl.md) |
 
 <!-- diagram: components -->
 ```mermaid
