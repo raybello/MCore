@@ -26,6 +26,21 @@ def twin():
     return Twin()
 
 
+@pytest.fixture(scope="module")
+def twin_220():
+    """The cell of state 220: the ARM-INT park cradle of PR #84 had a tie-rod under its link3 head. MCORE-240 Step 0
+    (option A') moved the support outboard, so the old rod (M6, axis at deck (564.29, 265.714), deck z 1 to 395.83,
+    ARM-INT CAD of PR #84) is put back as a cradle part to keep this regression on the case that found it."""
+    from mcore_orc.twin.geometry import Part, load_cell, tess_deviation
+    geo = load_cell()
+    rod = trimesh.creation.cylinder(radius=3.0, height=394.83, sections=32)
+    rod.apply_translation([564.29, 265.714, 186.18 + 1.0 + 394.83 / 2])
+    v = np.asarray(rod.vertices, float)
+    geo.parts.append(Part("ARM-INT", TIE_ROD.split(":", 1)[1], v, np.asarray(rod.faces, np.int64), tess_deviation(v),
+                          "test"))
+    return Twin(geo=geo)
+
+
 def test_cache_is_current():
     z = np.load(linkmodel.DATA)
     assert str(z["hash"]) == linkmodel.inputs_hash(), "run python -m mcore_orc.twin.linkmodel"
@@ -45,7 +60,8 @@ def test_check_hull_encloses_both_models(ln):
     assert float(lm[f"{ln}::gap"]) >= float(lm[f"{ln}::dev"])
 
 
-def test_vendor_contact_is_refused(twin):
+def test_vendor_contact_is_refused(twin_220):
+    twin = twin_220
     s = STATE_220
     twin.sync_tools(s["locations"])
     for a in twin.articulation_values:

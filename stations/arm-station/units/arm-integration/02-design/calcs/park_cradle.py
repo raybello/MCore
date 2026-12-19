@@ -68,6 +68,9 @@ HEAD_B = 8.0                      # metal below the metal apex, mm
 LEAD, LEAD_ANG, LIP_T = 10.0, 60.0, 7.0   # funnel: 10 mm long, 60 deg from vertical (120 deg included), lip depth
 LEADS = [float(v) for v in os.environ.get("LEADS", "10,7.5,5,2.5,0").split(",")]  # lead-in lengths tried per side (largest that keeps the floor wins)
 COL_W = 19.05                     # 3/4 in square column under each head
+import cradle_support as CS  # noqa: E402
+SUPPORT_SEATS = json.loads((HERE / "data" / "park.json").read_text())["seats"]
+SUPPORT = CS.support_meshes(SUPPORT_SEATS)       # deck frame, grouped by the head they carry
 MU = 0.3                          # TPU on the printed link shell (lower bound, UNVERIFIED)
 FLOOR, FLOOR_PICK = 1.0, 1.2      # owner: >= 1.0 mm exact; the lead-in choice keeps 1.2 at the seat and on the leg
 STACK = 0.56                      # worst-case stack: repeatability 0.2 + pad print 0.2 + compression 0.06 + deck 0.1
@@ -288,20 +291,18 @@ def seat_world(s):
 
 
 def head_bvh(s):
-    """fcl BVH of the head (convex prisms of the profile pieces over the head span) and the column, seat frame"""
+    """fcl BVH of the head (convex prisms of the profile pieces over the head span) and its support, seat frame"""
     V, F = [], []
     for pc in s["prof"]["pieces"]:
         pts = [(x, y, z) for x in (s["xlo"], s["xhi"]) for (y, z) in pc]
         hm = trimesh.convex.convex_hull(np.array(pts))
         F.append(np.asarray(hm.faces) + sum(len(v) for v in V))
         V.append(np.asarray(hm.vertices))
-    xc = 0.5 * (s["xlo"] + s["xhi"])
-    zb = s["prof"]["zbot"]
-    zdeck = DECK + 1.0 + 6.35 - s["apex"][2]        # top of the base plate (shim 1 + plate 1/4 in)
-    col = trimesh.creation.box(extents=[COL_W, COL_W, zb - zdeck])
-    col.apply_translation([xc, 0, 0.5 * (zb + zdeck)])
-    F.append(np.asarray(col.faces) + sum(len(v) for v in V))
-    V.append(np.asarray(col.vertices))
+    # the support under this head (MCORE-240 Step 0, option A'): its cantilever plate, column section and spigot,
+    # from calcs/cradle_support.py on the seats of data/park.json (asserted unchanged at the end of this run)
+    sv, sf = CS.support_in_seat_frame(seat_world(s), SUPPORT[s["link"]], DECK)
+    F.append(sf + sum(len(v) for v in V))
+    V.append(sv)
     V, F = np.vstack(V), np.vstack(F)
     bv = fcl.BVHModel()
     bv.beginModel(len(V), len(F))
@@ -972,5 +973,9 @@ data = dict(q_deg=PARK, preseat_deg=[round(v, 3) for v in PRE], approach_mm=APPR
                         contacts_deck=[[round(float(c[0]), 1), round(float(c[1]), 1), round(float(c[2] - DECK), 1)]
                                        for c in (s["cL"], s["cR"])]) for s in seats],
             summary=OUT)
+for s_new in data["seats"]:   # the support was built on the committed seats: they must not have moved
+    s_old = next(x for x in SUPPORT_SEATS if x["link"] == s_new["link"])
+    assert np.allclose(s_new["apex_deck"], s_old["apex_deck"], atol=0.01) and \
+        abs(s_new["axis_deg"] - s_old["axis_deg"]) < 0.01, f"{s_new['link']} seat moved: re-run with the new park.json"
 (HERE / "data" / "park.json").write_text(json.dumps(data, indent=1))
 print("\nwrote data/park.json, data/park_sag.json")

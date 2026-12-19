@@ -90,8 +90,18 @@ STOCK_GIVEN = {
     "CAS-M06": (266.0, 106.0, 9.5), "CAS-M02": (13.0, 13.0, 9.5),
     "PAL-M01": (65.0, 65.0, 12.0), "PAL-M02": (45.0, 45.0, 36.0), "PAL-M05": (106.0, 96.0, 9.5),
     "PAL-M06": (130.0, 12.7, 12.7), "PAL-M07": (170.0, 12.0, 12.0), "PAL-M03": (200.0, 140.0, 6.35),
-    # ARM-INT park cradle base plate (MCORE-240, PR #84): cut from 1/4 in (6.35 mm) 6061 offcut, 1 setup, no Z facing
-    "ARM-INT-P07": (110.0, 140.0, 6.35),
+    # ARM-INT park cradle (MCORE-240 Step 0 A-prime, outboard column): base plate from a 3/8 in 6061 offcut, 1 setup;
+    # the two cantilevers from 1 in 6061, 2 setups each (flipped on the rod hole + stock face)
+    "ARM-INT-P07": (70.0, 92.0, 9.525),
+    "ARM-INT-P10": (92.0, 120.0, 25.4), "ARM-INT-P11": (41.0, 192.0, 25.4),
+}
+# Levers recorded, NOT applied to the plan numbers (PM 2026-12-19, MCORE-240 Step 0): saw-rough the 1 in blank to the
+# outline + 3 mm before milling. Stock sizes are ASSUMPTION (no saw-cut blank measured); P10 is the one that matters
+# (the most removed stock: its beam runs about 56 deg off the column's square pocket, so bar stock does not fit).
+# Owner decision 2026-12-19 (option a): P10 / P11 stay on the Carvera; under plan A2 the M3 batch is 7 h (2 working days)
+# over and finishes 2027-03-23; M4 stays on time. No JLCPCB part is planned for them.
+LEVERS_NOT_APPLIED = {
+    "ARM-INT-P10": ("saw-roughed 1 in blank to the outline + 3 mm, ASSUMPTION about half the removed stock", (92.0, 120.0, 25.4)),
 }
 SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; default 1
     "CTS-M01": 2, "CTS-M02": 2, "CTS-M03": 2, "CTS-M05": 2, "CTS-M06": 2, "CTS-M07": 2, "CTS-M10": 1,
@@ -101,7 +111,7 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "MFR-102": 2, "MFR-108": 2, "MFR-202": 1, "MFR-203": 2, "MFR-204": 2, "MFR-205": 2,
     "OPT-BODY": 3, "OPT-BP": 2, "DCK-BAR": 3, "DCK-CUP": 2, "T1S-BPL": 2, "T1S-FRM": 2, "T1S-MOV": 2,
     "ATC-M01": 2, "ATC-M02": 2, "ATC-M03": 2, "ATC-M04": 1, "ATC-M05": 1, "ATC-M06": 1, "ATC-TP": 1,
-    "T1S-CRT": 2, "CHK-BOD": 2, "CHK-LOC": 2, "ARM-INT-P05": 2, "ARM-INT-P07": 1, "RIG-COL": 2, "RIG-BAS": 1, "EXH-BLK": 2,
+    "T1S-CRT": 2, "CHK-BOD": 2, "CHK-LOC": 2, "ARM-INT-P05": 2, "ARM-INT-P07": 1, "ARM-INT-P10": 2, "ARM-INT-P11": 2, "RIG-COL": 2, "RIG-BAS": 1, "EXH-BLK": 2,
     "FRM-BAS-P05": 1, "WEE-M01": 3, "WEE-M02": 2, "WEE-P01": 1, "WEE-FIX": 1, "BAS-J01": 2, "BAS-J02": 1, "ENC-G01": 1,
     "RCK-M01": 2, "RCK-M02": 2, "RCK-M05": 2, "RCK-M04": 2,
     "CAS-M01": 1, "CAS-M02": 1, "CAS-M03": 2, "CAS-M04": 2, "CAS-M06": 2, "CAS-B01": 1, "CAS-B02": 1,
@@ -151,7 +161,7 @@ PRIO = {
     **{k: 5 for k in ("RCK-M01", "RCK-M02", "RCK-M05", "RCK-M04")},
     **{k: 5 for k in ("CAS-M01", "CAS-M02", "CAS-M03", "CAS-M04", "CAS-M06", "CAS-B01", "CAS-B02", "PAL-M01",
                       "PAL-M02", "PAL-M03", "PAL-M04", "PAL-M05", "PAL-M06", "PAL-M07")},
-    "ARM-INT-P05": 5, "ARM-INT-P07": 5, "MFR-202": 5, "MFR-203": 5, "MFR-204": 5, "MFR-205": 5,
+    "ARM-INT-P05": 5, "ARM-INT-P07": 5, "ARM-INT-P10": 5, "ARM-INT-P11": 5, "MFR-202": 5, "MFR-203": 5, "MFR-204": 5, "MFR-205": 5,
     "FST-BAS-M": 6, "FST-EEA-M": 6, "UP-BB-M": 6, "UP-EE-M": 6, "UP-MH-M": 6, "UP-MM-M": 6,
     "EXH-BLK": 7, "FRM-BAS-P05": 7, "IOB-M01": 7,
     "BAS-J01": 0, "BAS-J02": 0, "ENC-G01": 0,

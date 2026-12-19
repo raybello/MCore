@@ -120,8 +120,8 @@ units:
   ARM-INT:
     position: [480, 400, 192.53]       # local origin = arm axis at the FRM-BAS pedestal top (deck top 186.18 + 6.35)
     group: ARM
-    status: "CAD (ARM-INT design, MCORE-32; park cradle MCORE-240): 200 mm riser + park cradle on the deck (P07-P09); B601-DM as per-link boxes in the park pose [-147.5, -80, -30, -8, -8, -90]"
-    envelope: {min: [340, 79, 186.18], max: [762, 540, 860.0]}
+    status: "CAD (ARM-INT design, MCORE-32; park cradle MCORE-240, outboard support MCORE-240 Step 0 option A'): 200 mm riser + park cradle: one column at deck (618, 346) on P07, cantilevers P10/P11 carrying the P08/P09 heads (P08 on a C15 post); B601-DM as per-link boxes in the park pose [-147.5, -80, -30, -8, -8, -90]"
+    envelope: {min: [380.0, 115.3, 186.18], max: [687.7, 470.8, 865.7]}   # export outer size (cad/export/ARM-INT.glb)
   ARM-ATC:
     # Local origin = interface T on the master axis (+Z toward the flange). On the B601-DM flange in the ARM-INT park
     # pose [0, -75, -10, 70, 0, 0] deg (calcs/data/park.json). The master axis is tilted 5 deg from the flange normal by

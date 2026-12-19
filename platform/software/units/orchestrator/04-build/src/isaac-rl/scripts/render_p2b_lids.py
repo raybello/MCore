@@ -6,7 +6,8 @@ Plane: [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (SW-ORC
 * ``--hinge``: RTX close-up of the CUR-HOT hinge with the lid at its 85 deg stop, for one USD (run it on the
   pre-fix export and on the current one, then ``--compose``).
 * ``--gif``: the current CUR-HOT lid stroking 0 -> 85 -> 0 deg under its drive with **colliders on** (PhysX), one
-  frame every 40 ms of sim time.
+  frame every 40 ms of sim time. ``--lid CTS-SPN.lid`` strokes the coater lid 0 -> 55 -> 0 mm instead, with the
+  ARM-INT park cradle in view (MCORE-265 Phase 3 Step 0, MCORE-240).
 * ``--compose``: side-by-side hinge images + stroke-trace plots (target vs measured joint, from
   ``verify_mechanisms.py --trace`` JSONs before and after) into ``img/p2b_step0_lids_before_after.png``.
 """
@@ -49,7 +50,12 @@ def _kit_render(args) -> int:
         R.configure_rtx(carb.settings.get_settings())
         carb.settings.get_settings().set("/rtx/post/aa/op", 3)  # DLSS AA for the visual only
         manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
-        ainfo = manifest["articulations"]["CUR-HOT.lid"]
+        ainfo = manifest["articulations"][args.lid]
+        from mcore_isaac_rl.cell_spec import load_cell_spec
+
+        art = next(a for a in load_cell_spec().articulations if a.key == args.lid)
+        prismatic = art.joint_type == "prismatic"
+        full = float(np.linalg.norm(art.translate_mm) * 1e-3) if prismatic else math.radians(float(art.rotate_y_deg))
         ctx = omni.usd.get_context()
         assert ctx.open_stage(str(Path(args.usd).resolve()))
         st = ctx.get_stage()
@@ -63,14 +69,16 @@ def _kit_render(args) -> int:
         cam.CreateFocalLengthAttr(42.0 if not args.gif else 30.0)
         cam.CreateHorizontalApertureAttr(36.0)
         cam.CreateClippingRangeAttr((0.01, 10.0))
-        if args.gif:
+        if args.gif and args.lid == "CTS-SPN.lid":    # front-right, the cradle column and cantilevers in view
+            eye, tgt = piv + np.array([0.36, -0.30, 0.30]), piv + np.array([0.04, 0.10, 0.10])
+        elif args.gif:
             eye, tgt = piv + np.array([0.20, -0.33, 0.20]), piv + np.array([-0.07, 0.0, 0.05])
         else:
             eye, tgt = piv + np.array([0.075, -0.115, 0.055]), piv + np.array([-0.004, -0.075, 0.010])
         R._set_matrix(cam.GetPrim(), R.look_at(eye, tgt, (0.0, 0.0, 1.0)))
         sim = SimulationContext(physics_dt=1 / 480, rendering_dt=1 / 480, stage_units_in_meters=1.0)
         sim.initialize_physics()
-        mart = SingleArticulation(prim_path=ainfo["articulation_root"], name="cur_lid")
+        mart = SingleArticulation(prim_path=ainfo["articulation_root"], name="lid")
         sim.reset()
         mart.initialize()
         rp = rep.create.render_product("/World/LidCam", (960, 600) if args.gif else (1100, 760))
@@ -86,9 +94,9 @@ def _kit_render(args) -> int:
             Image.fromarray(np.asarray(ann.get_data())[..., :3]).save(args.out)
             print(f"[lids] hinge view -> {args.out}", flush=True)
             return 0
-        drive = load_mechanism_drives()["CUR-HOT.lid"]
+        drive = load_mechanism_drives()[args.lid]
         frames = []
-        prof = stroke_profile(drive, math.radians(85.0), 1 / 480)
+        prof = stroke_profile(drive, full, 1 / 480)
         for i, (_ph, tgt_q) in enumerate(prof):
             mart._articulation_view.set_joint_position_targets(np.array([[tgt_q]]))
             sim.step(render=(i % 38 == 0))
@@ -97,7 +105,8 @@ def _kit_render(args) -> int:
                 im = Image.fromarray(np.asarray(ann.get_data())[..., :3]).resize((400, 250))
                 from PIL import ImageDraw
 
-                ImageDraw.Draw(im).text((10, 8), f"CUR-HOT lid {math.degrees(q):5.1f} deg  (colliders on, PhysX)",
+                val = f"{q * 1e3:5.1f} mm" if prismatic else f"{math.degrees(q):5.1f} deg"
+                ImageDraw.Draw(im).text((10, 8), f"{args.lid.split('.')[0]} lid {val}  (colliders on, PhysX)",
                                         fill=(255, 255, 255))
                 frames.append(im.convert("P", palette=Image.ADAPTIVE, colors=32))
         frames[0].save(args.out, save_all=True, append_images=frames[1:], duration=120, loop=0, optimize=True)
@@ -171,6 +180,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(IMG / "p2b_step0_lids_before_after.png"))
     ap.add_argument("--hinge", action="store_true")
     ap.add_argument("--gif", action="store_true")
+    ap.add_argument("--lid", default="CUR-HOT.lid", help="articulation key for --gif (CUR-HOT.lid, CTS-SPN.lid, ...)")
     ap.add_argument("--compose", action="store_true")
     ap.add_argument("--hinge-before")
     ap.add_argument("--hinge-after")

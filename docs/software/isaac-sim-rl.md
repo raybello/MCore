@@ -42,7 +42,7 @@ ADR-0014, ADR-0019) are strictly independent of both SW-ORC and any RL policy.
 | **Phase 1** | [MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) | PR #100 | Deterministic CAD-to-USD pipeline, articulated 30-unit cell, 100-pose FK parity |
 | **Phase 2** | [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) | PR #101 | PhysX 5 TGS wafer-on-fork slip/tilt, dual-regime vacuum retention, B601-DM dynamics |
 | **Phase 2b** | [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) | PR #105 | Step 0 lid/dock/gate_check fixes; realtime RTX cameras (`PRS-OPT`, `FDR-UPC`, `cam-spare`), SW-VIS on rendered frames, live SW-ORC/SW-UI bridge |
-| **Phase 3** | [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) | PR open | GPU twin-rule evaluator (0 false negatives vs `mcore_twin_native`), SAF-HAZ / ICD-09 invariants, CMDP core and Isaac Lab env; Step 0 (CTS lid vs park cradle) with the owner |
+| **Phase 3** | [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) | PR #106 | GPU twin-rule evaluator (0 false negatives vs `mcore_twin_native`), SAF-HAZ / ICD-09 invariants, CMDP core and Isaac Lab env; Step 0 (CTS lid vs park cradle) resolved by ARM-INT option A′ ([MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/)) |
 | **Phase 4** | [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) | — | Isaac Lab training harness, Gen 0–4 curriculum & full DR |
 | **Phase 5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | — | Model registry, generation versioning & reproducibility manifests |
 | **Phase 6** | [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) | — | Independent validation harness, 10k MC stress & C++ twin parity |
@@ -95,8 +95,8 @@ Phase 1 rendered on RBPC with Isaac Sim 5.1.0 RTX:
 ## Phase 2b · RTX cameras and the live camera bridge
 
 ![Step 0: CUR-HOT hinge and mechanism strokes, before / after](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p2b_step0_lids_before_after.png)
-*Step 0: the CUR-HOT lid now turns about its hinge pin; WET-BNC and WET-EXH hold under gravity. The CTS-SPN lid
-is blocked by an ARM-INT park-cradle column in the CAD (open cross-unit item).*
+*Step 0: the CUR-HOT lid now turns about its hinge pin; WET-BNC and WET-EXH hold under gravity. The CTS-SPN lid,
+blocked here by an ARM-INT park-cradle column, strokes since Phase 3 Step 0 (below).*
 
 ### What runs where
 
@@ -187,8 +187,7 @@ Full tables, sources and limits: [`benchmarks/p2b_cameras.md`](../../platform/so
 * Material reflectances other than Au (0.9, PRS-OPT photon budget) have no source in the repo yet; nor has the
   light output of the FRM-ENC strips (specified as 9 W electrical).
 * cam-spare is a placeholder camera until a unit owns it.
-* The CTS-SPN lid cannot stroke in the physics cell: the ARM-INT park cradle overlaps the coater in the CAD (Phase 3
-  Step 0: an ICD-01 allocation question, with the owner).
+* The CTS-SPN lid strokes in the physics cell since Phase 3 Step 0 (ARM-INT outboard park-cradle support).
 
 ---
 
@@ -240,8 +239,14 @@ Commands: [isaac-rl README, Phase 3](../../platform/software/units/orchestrator/
   planner +8 % native. The evaluator follows and keeps 0 false negatives.
 * **CRLF hashes on Windows checkouts** sent the twin to the coarser GLB fork and made the stored transits look stale;
   fixed in SW-ORC (`paths.text_bytes`).
-* **CTS-SPN lid (Step 0) still cannot stroke**: the ARM-INT park cradle sits inside the ICD-01 §1.7 CTS zone and
-  overlaps the coater; ICD-01 has no cradle allocation. Options are with the owner.
+* **CTS-SPN lid (Step 0): resolved.** The owner chose option A′ (2026-12-19): the ARM-INT park cradle keeps its
+  seats and stands on one outboard column at deck (618, 346) with two cantilevers above the CTS and FDR height caps
+  ([MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/); ICD-01 named exception, PGM-REQ). 0 mm³ with
+  every unit, the lid at 0–55 mm included; the CTS lid strokes **99.999 %** with colliders on
+  (`benchmarks/p2b_mechanism_stroke.md`); SW-ORC re-planned the stored transits.
+
+  ![Step 0 before / after](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_step0_before_after.png)
+  ![CTS-SPN lid stroke 0-55-0 mm, colliders on](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_step0_cts_lid_stroke.gif)
 
 ---
 

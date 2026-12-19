@@ -59,29 +59,9 @@
    58.87,
    47.12
   ],
-  "vol": 15.544156640033549,
-  "mass": 18.96387110084093,
+  "vol": 15.544156640033536,
+  "mass": 18.963871100840915,
   "route": "print-ad5m"
- },
- "ARM-INT-C12 park cradle column link6 (COTS, saw-cut)": {
-  "bbox": [
-   26.9,
-   26.9,
-   306.53
-  ],
-  "vol": 35.20179035999967,
-  "mass": 95.04483397199911,
-  "route": "cots"
- },
- "ARM-INT-C13 park cradle tie-rod link6 (COTS, simplified)": {
-  "bbox": [
-   6.0,
-   6.0,
-   318.88
-  ],
-  "vol": 9.016091314056567,
-  "mass": 71.22712138104689,
-  "route": "cots"
  },
  "ARM-INT-P08 park cradle head link3": {
   "bbox": [
@@ -89,100 +69,200 @@
    42.46,
    39.2
   ],
-  "vol": 15.733671577097645,
-  "mass": 19.195079324059126,
+  "vol": 15.733671577097649,
+  "mass": 19.195079324059133,
   "route": "print-ad5m"
  },
- "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)": {
+ "ARM-INT-P10 park cradle cantilever link3": {
+  "bbox": [
+   88.39,
+   114.96,
+   25.0
+  ],
+  "vol": 77.98101278709784,
+  "mass": 210.54873452516418,
+  "route": "mill-carvera"
+ },
+ "ARM-INT-P11 park cradle cantilever link6": {
+  "bbox": [
+   37.0,
+   188.37,
+   25.0
+  ],
+  "vol": 110.50589917984303,
+  "mass": 298.3659277855762,
+  "route": "mill-carvera"
+ },
+ "ARM-INT-C15 park cradle spigot link3 (COTS, 3/4 in square bar, cut, drilled, tapped)": {
   "bbox": [
    26.62,
    26.62,
-   380.48
+   61.0
   ],
-  "vol": 43.69443803999937,
-  "mass": 117.97498270799831,
+  "vol": 21.919968447636883,
+  "mass": 59.18391480861959,
   "route": "cots"
  },
- "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)": {
+ "ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped)": {
+  "bbox": [
+   26.9,
+   26.9,
+   18.0
+  ],
+  "vol": 6.315160947636941,
+  "mass": 17.05093455861974,
+  "route": "cots"
+ },
+ "ARM-INT-C12 park cradle column lower (COTS, 1 x 1/8 in tube)": {
+  "bbox": [
+   25.4,
+   25.4,
+   290.35
+  ],
+  "vol": 81.95459415500102,
+  "mass": 221.27740421850277,
+  "route": "cots"
+ },
+ "ARM-INT-C12 park cradle column upper (COTS, 1 x 1/8 in tube)": {
+  "bbox": [
+   25.4,
+   25.4,
+   25.95
+  ],
+  "vol": 7.325146640000089,
+  "mass": 19.77789592800024,
+  "route": "cots"
+ },
+ "ARM-INT-C13 park cradle tie-rod (COTS, simplified)": {
   "bbox": [
    6.0,
    6.0,
-   392.83
+   351.83
   ],
-  "vol": 11.10703485332103,
-  "mass": 87.74557534123615,
+  "vol": 9.94778716414639,
+  "mass": 78.5875185967565,
   "route": "cots"
  },
  "ARM-INT-P07 park cradle base plate": {
   "bbox": [
-   106.81,
-   136.91,
-   6.35
+   64.0,
+   88.0,
+   9.53
   ],
-  "vol": 67.04218698074715,
-  "mass": 181.01390484801732,
+  "vol": 45.72181071694963,
+  "mass": 123.44888893576402,
   "route": "mill-carvera"
  },
  "ARM-INT-C14 park cradle shim-ring pads (COTS, simplified)": {
   "bbox": [
    63.0,
-   63.0,
+   88.0,
    1.0
   ],
-  "vol": 0.27331856086231165,
-  "mass": 2.1592166308122622,
+  "vol": 0.2733185608623117,
+  "mass": 2.1592166308122627,
   "route": "cots"
  },
  "cradle_fixing": {
   "poly": [
    [
-    530.3,
-    295.7
+    608.0,
+    306.0
    ],
    [
-    530.3,
-    235.7
+    644.0,
+    306.0
    ],
    [
-    581.1,
-    158.8
+    644.0,
+    394.0
    ],
    [
-    637.1,
-    158.8
+    580.0,
+    394.0
    ],
    [
-    637.1,
-    218.8
+    580.0,
+    326.0
    ],
    [
-    586.3,
-    295.7
+    608.0,
+    326.0
    ]
   ],
   "pin": [
-   562.5,
-   212.5
+   637.5,
+   312.5
   ],
   "bolts": [
    [
     587.5,
-    262.5
+    337.5
    ],
    [
     612.5,
-    212.5
+    387.5
    ]
   ],
   "feet": [
    [
-    615.1,
-    188.8
-   ],
-   [
-    564.3,
-    265.7
+    618.0,
+    346.0
    ]
-  ]
+  ],
+  "column": {
+   "xy": [
+    618.0,
+    346.0
+   ],
+   "b": 25.4,
+   "t": 3.175,
+   "foot_z": 8.525,
+   "lower": [
+    8.525,
+    298.879
+   ],
+   "upper": [
+    303.879,
+    329.831
+   ],
+   "rod_top": 352.831,
+   "pocket": 10.0
+  },
+  "cantilevers": {
+   "link3": {
+    "length": 96.59506144726036,
+    "z_top": 344.831,
+    "head_z": 387.831,
+    "head_xy": [
+     564.29,
+     265.714
+    ],
+    "axis_deg": -53.7903,
+    "spigot_length": 61.0
+   },
+   "link6": {
+    "length": 157.22674708840094,
+    "z_top": 313.879,
+    "head_z": 313.879,
+    "head_xy": [
+     615.1,
+     188.8
+    ],
+    "axis_deg": 131.958,
+    "spigot_length": 18.0
+   }
+  },
+  "plate": {
+   "width": 25.0,
+   "thickness": 25.0,
+   "block": 37.0
+  },
+  "p07_t": 9.525,
+  "spigot": {
+   "b": 19.05,
+   "pocket": 12.0,
+   "length": 18.0
+  }
  }
 }

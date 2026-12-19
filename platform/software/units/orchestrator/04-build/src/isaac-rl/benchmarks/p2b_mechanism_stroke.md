@@ -1,16 +1,16 @@
 # Phase 2b Step 0 · Dynamic mechanism stroke (collisions and gravity on)
 
 - **Plane:** [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (SW-ORC)
-- **Timestamp (UTC):** `2026-12-19T03:48:03Z` · **Git SHA:** `a1c7ac55a15e1ae21c248dbe8f30e805244bd2d4`
+- **Timestamp (UTC):** `2026-12-19T16:09:48Z` · **Git SHA:** `2f4e9c45405bf1f394087aa4ef64fea9632c6a17`
 - **Solver:** PhysX 5 TGS, GPU dynamics, dt = 1/480 s
-- **Overall:** **FAIL** (3/4)
+- **Overall:** **PASS** (4/4)
 
 Pass: full stroke, hold error ≤ 0.05 mm open and closed, contact penetration ≤ 0.01 mm (PhysX noise floor; deeper = interpenetration), no divergence. Ramp tracking is reported only (stroke times partly UNVERIFIED; 0.5 mm for reference). Rotary errors are at the lid tip.
 Deactivated prims (diagnostic): none
 
 | Mechanism | Stroke reached | Hold open [mm] | Hold closed [mm] | Max tracking [mm] | Max penetration [mm] (deepest contact) | Status |
 |---|---:|---:|---:|---:|---|---|
-| `CTS-SPN.lid` | `0.000 %` | `55.0000` | `0.0000` | `55.0000` | `1.9809` (ARM_INT_C12_park_cradle_column_link3_COTS_saw_cut @ settle 0.0000) | **FAIL** |
+| `CTS-SPN.lid` | `99.999 %` | `0.0003` | `0.0000` | `0.0050` | `0.0000` (M06_bowl @ settle 0.0000) | **PASS** |
 | `WET-BNC.lid` | `99.993 %` | `0.0045` | `0.0000` | `0.0432` | `0.0000` (W06_bowl_wall_ring_PP_H_from_pipe @ settle 0.0000) | **PASS** |
 | `CUR-HOT.lid` | `100.000 %` | `0.0000` | `0.0000` | `1.4868` | `0.0000` (no contact) | **PASS** |
 | `WET-EXH.shutter` | `99.999 %` | `0.0005` | `0.0000` | `0.0082` | `0.0000` (no contact) | **PASS** |
