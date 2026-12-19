@@ -39,7 +39,7 @@ from .kinematics_ref import (
     VELOCITY_LIMITS_RAD_S,
     fk_frames_deck,
 )
-from .sources import sw_orc_joint_speed_rad_s, sw_orc_tcp_speeds_m_s
+from .sources import repo_constant, sw_orc_joint_speed_rad_s, sw_orc_tcp_speeds_m_s
 
 NUM_JOINTS = 6
 
@@ -91,7 +91,10 @@ UNVERIFIED_ACTUATOR_PARAMS: tuple[str, ...] = (
 )
 
 DEFAULT_CONTROL_LATENCY_STEPS = 1
-MIN_SINGULARITY_SIGMA_M_RAD = 0.10
+# ARM-INT pose acceptance (calcs/study.py SMIN_MIN, design section 3 / B1), read from the file (MCORE-265)
+_SMIN = repo_constant("stations/arm-station/units/arm-integration/02-design/calcs/study.py", "SMIN_MIN")
+MIN_SINGULARITY_SIGMA_M_RAD = float(_SMIN.value)
+MIN_SINGULARITY_SIGMA_SOURCE = _SMIN.ref
 
 
 @dataclass(frozen=True)
@@ -178,9 +181,10 @@ class B601DmActuatorSpec:
             )
         if np.any(self.soft_lower_rad >= self.soft_upper_rad):
             raise ValueError("Soft joint limits collapsed (lower >= upper).")
-        if self.min_singularity_sigma_m_rad < 0.10 - 1e-12:
+        if self.min_singularity_sigma_m_rad < MIN_SINGULARITY_SIGMA_M_RAD - 1e-12:
             raise ValueError(
-                f"min_singularity_sigma_m_rad must be >= 0.10 m/rad, got {self.min_singularity_sigma_m_rad}"
+                f"min_singularity_sigma_m_rad must be >= {MIN_SINGULARITY_SIGMA_M_RAD} m/rad "
+                f"({MIN_SINGULARITY_SIGMA_SOURCE}), got {self.min_singularity_sigma_m_rad}"
             )
 
     def to_physx_joint_dicts(self) -> list[dict[str, Any]]:

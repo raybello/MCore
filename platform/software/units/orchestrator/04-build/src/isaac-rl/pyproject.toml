@@ -32,3 +32,6 @@ testpaths = ["tests"]
 
 [tool.coverage.run]
 source = ["mcore_isaac_rl"]
+# torch + Warp code runs only on RBPC (no GPU or torch in CI); it is checked by scripts/verify_p3_clearance.py
+# against mcore_twin_native. The numerical rules it applies live in the GPU-free modules covered here.
+omit = ["mcore_isaac_rl/gpu/*"]
