@@ -23,3 +23,11 @@ C:\venvs\mcore-isaac\Scripts\python.exe platform\software\units\orchestrator\04-
 `/ws/camera/{role}` streams every frame with its glass time, `GET /cameras/stats` reports rate and latency
 (design §10.2, §10.3). Without `--isaac-cameras` nothing changes. Isaac Sim setup, camera models and measured
 numbers: `platform/software/units/orchestrator/04-build/src/isaac-rl/README.md` and `docs/software/isaac-sim-rl.md`.
+
+## GPU twin-rule evaluator for RL training ([MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/))
+
+Isaac Sim Phase 3 evaluates the twin rules of design §8.3 on the RBPC GPU for RL training
+(`04-build/src/isaac-rl/mcore_isaac_rl/twin_rules.py`, `gpu/clearance.py`). Rules are read from `config/twin.yaml` at
+run time; geometry comes from this twin (`isaac-rl/scripts/export_twin_pack.py`, run where `mcore_orc` runs). It is a
+**training aid**: the twin here (and `mcore_twin_native`) stays the only check between any policy and the arm
+(ADR-0025). Parity, throughput and the open point-model finding: `isaac-rl/benchmarks/p3_clearance_parity.md`.

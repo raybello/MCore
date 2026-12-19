@@ -103,7 +103,8 @@ Evidence: `platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks
 - **PRS-T1S pose is the design pose.** Docked, its stylus tip is on the focal plane (placements.yaml, T1S CAD). The
   cell therefore carries a `dockState` variant (`empty` default for hand-offs, PRS-DCK-R15; `docked` for tool work).
 - **Open (cross-unit):** the CTS-SPN lid arm M08 and the ARM-INT park-cradle column link3 overlap in the CAD
-  (21.4 mm³, 0.87 mm deep) at every lid height, so the CTS lid cannot stroke in PhysX. Reported for Intake.
+  (21.4 mm³, 0.87 mm deep) at every lid height, so the CTS lid cannot stroke in PhysX. Reported for Intake; analysed
+  in Phase 3 Step 0 (below).
 
 ## Phase 2b: RTX cameras and the SW-ORC / SW-VIS / SW-UI bridge ([MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/))
 
@@ -130,13 +131,58 @@ Evidence: `platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks
 - **TiledCamera mode** for optional vision-in-the-loop RL: 128 × 128 RGB + depth per env, 9 110 env-frames/s at
   256 envs (35.6 steps/s, 7.1 GiB VRAM) and 3 239 at 64 envs (report section 7).
 
+## Phase 3: GPU clearance evaluator, safety invariants and CMDP ([MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/))
+
+Evidence: `platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p3_clearance_parity.md` (generated).
+
+- **Training aid, not a shield.** The GPU evaluator (`mcore_isaac_rl/twin_rules.py`, `gpu/clearance.py`) and the CMDP
+  environment constrain and shape training only. The shield of Decision 3 is unchanged: `mcore_orc.twin` /
+  `mcore_twin_native` and the hardware chain. No `isaac-rl` code path reaches the arm, and the evaluator refuses a
+  twin.yaml with provisional exclusions.
+- **Rules read, not copied.** Every twin rule comes from `twin.yaml` / `selfcol.py` at run time with `file:line`; the
+  geometry from a live `Twin` (twin pack, refused when twin.yaml or the transits geometry hash changes). The MCORE-265
+  rule list is a summary; where it differs from twin.yaml, twin.yaml wins (the report lists the rules it leaves out:
+  structure ENC/DECK/ELC, cradle zone 60 mm, the self rules, the disabled docking-tool pair). σ_min ≥ 0.10 m/rad is
+  ARM-INT pose acceptance (`calcs/study.py`), not a twin rule.
+- **Lower bounds, 0 false negatives.** Point models carry their covering radii (link spheres at the twin's icosphere
+  radius, vendor meshes as vertex + edge samples in both directions at the cradle, tool face samples ≤ 0.5 mm); the
+  wafer is the true 0.550 mm part. On 500 boundary-weighted states against `mcore_twin_native`: 0 false negatives
+  in every rule class, 0 rule-selection mismatches; distances within 0.54 mm where the twin is under its rule (except
+  the FFU roof opening, up to 5.5 mm stricter).
+- **Safety invariants with sources** (`safety_spec.py`): TCP 250 mm/s (ADR-0019, SW-ORC), Cat 1 stop 2 / 1 m/s² and
+  K5 ≤ 0.5 s (ICD-09 9.5), door behaviour SF-02 / SF-11 / SF-14, shutter keep-out (twin.yaml), slip 0.5 mm (ICD-03).
+  The kinetic-energy cap and the ISO 10218-1 clause are **UNVERIFIED** (no source): the KE cost is off.
+- **CMDP.** Asymmetric actor-critic (actor 34: what the cell gives a deployed policy; critic 63: adds clearance
+  margins, wafer slip, friction-cone use, DR parameters), bounded delta-joint actions at the SW-ORC 60°/s cap with a
+  velocity filter and the TCP cap, log-barrier clearance potentials, costs for a Lagrangian learner, hard
+  terminations on contact, slip > 0.5 mm, drop and interlock breach. Isaac Lab `DirectRLEnv` with the PhysX arm.
+- **Windows twin build.** `mcore_twin_native` has no Windows build (Coal wheels: Linux, macOS); on RBPC it runs in WSL2.
+  SW-ORC now hashes text inputs with LF line ends (a CRLF checkout sent the twin to the GLB fork).
+- **Finding for the shield (Intake, not changed here):** the ARM-INT link point model does not enclose the vendor link
+  meshes (up to 6.3 mm on link2–link5); the twin uses the vendor mesh only at the cradle and only once the spheres are
+  under the rule, and passes 25 pairs on the parity states whose vendor mesh is below the rule (3 at or below 0 mm).
+  A fix changes the shield and needs its own review.
+
+### Phase 3 Step 0: CTS-SPN lid vs the ARM-INT park cradle (open, with the owner)
+
+The M08 contact is a symptom. The park cradle (PR #84, 2026-12-16 07:18) was designed while the front strip was empty;
+layout E (ADR-0023, the same day) then gave ICD-01 §1.7 CTS zone x 440–620, y 30–330 to the coater. Neither unit's CAD
+changed since. The cradle (x 530–637, y 159–296, up to 427 mm above the deck) lies inside the CTS zone (height cap
+210) and the FDR zone corner (cap 150); ICD-01 has no cradle allocation. Static overlaps measured on the exports:
+base plates M01/P07 45,785 mm³, EBR bottle 1,632, lock bracket 864, lock 746, lid cylinder 732, tray 728 + 606 + 547,
+exhaust stub 304, lid arm M08 21.4 mm³ (the only moving pair). Every fix needs an ICD-01 allocation, so the options
+(A, recommended: keep the park pose and re-route the link3 support outboard of the coater; B: move the cradle and
+re-search the park pose; C: redesign the coater's −X end; D: move CTS-SPN, not viable) went to the owner on
+2026-12-19. The twin path check, the mechanism stroke and Test C are re-run with the chosen fix.
+
 ## Phase 6 carry-forward
 
 - **Worst-case friction:** training uses μ_d = μ_s (Phase 2), and PhysX's slip onset follows μ_d. The Phase 6
   validation harness ([MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/)) must also run
   **μ_d = 0.85 μ_s** (the lower end of the training randomisation: earliest slip, tan θ ≈ 0.87 μ_s) on every
   wafer-carrying policy and report the slip margin there, not only at μ_d = μ_s.
-- The CTS-SPN / ARM-INT clash above must be resolved before Phase 6 strokes the CTS lid in the loop.
+- The CTS-SPN / ARM-INT clash above (Phase 3 Step 0) must be resolved before Phase 6 strokes the CTS lid in the loop.
+- Phase 6 parity must include the vendor-mesh gap of the twin's point model (Phase 3 finding) once its fix is decided.
 
 ## Consequences
 

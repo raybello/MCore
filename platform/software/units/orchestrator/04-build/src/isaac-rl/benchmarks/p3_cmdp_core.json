@@ -1,0 +1,25 @@
+{
+ "plane_item": "MCORE-265",
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "obs_dims": {
+  "actor": 34,
+  "critic": 63
+ },
+ "action_dim": 6,
+ "control_dt_s": 0.016666666666666666,
+ "throughput": [
+  {
+   "envs": 256,
+   "s_per_step": 0.1497,
+   "env_steps_per_s": 1710.1,
+   "torch_peak_mib": 194.0
+  },
+  {
+   "envs": 1024,
+   "s_per_step": 0.2963,
+   "env_steps_per_s": 3456.3,
+   "torch_peak_mib": 740.6
+  }
+ ],
+ "note": "states from the stored transits (fork + wafer), random actions; kinematic joint integration (no PhysX); includes the full twin-rule evaluation every step"
+}

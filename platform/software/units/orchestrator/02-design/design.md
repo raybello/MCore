@@ -356,6 +356,29 @@ fork/wafer ≥ 3 mm to the station it serves, ≥ 10 mm to a raised overhead lid
 tool in its cradle or dock). A distance below the rule is **amber**, a contact **red**; either refuses the move in
 every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1° per joint (ICD-03 path rule).
 
+**GPU copy for RL training only (Isaac Sim Phase 3, [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/), ADR-0025).**
+`04-build/src/isaac-rl/mcore_isaac_rl` evaluates these rules for thousands of simulated states at once on the RBPC GPU
+(torch + NVIDIA Warp). It reads every rule from `config/twin.yaml` (and `selfcol.py`) at run time, takes its geometry
+from a live `Twin` (`scripts/export_twin_pack.py`, refused when the geometry hash or twin.yaml changes), refuses a
+twin.yaml with provisional exclusions, and returns lower bounds of the distances, so it is stricter than the twin,
+never laxer: 0 false negatives against `mcore_twin_native` on 500 boundary-weighted states
+(`isaac-rl/benchmarks/p3_clearance_parity.md`). It is a training aid: nothing in it is on the path to the arm,
+which stays this twin (shield) and the hardware chain.
+
+**Line ends in hashes (MCORE-265).** On a Windows checkout (`core.autocrlf=true`) the ARM-WEE STEP and the YAML inputs
+have CRLF line ends, so the raw-byte hashes missed: the twin silently fell back to the coarser GLB fork and the stored
+transits looked stale. `paths.text_bytes` hashes text inputs with LF line ends (`twin/validator.py` fork cache,
+`cell.geometry_hash`); `tests/test_text_hash.py`. No change on Linux or macOS.
+
+**Open finding (MCORE-265, Intake): the link point model does not enclose the vendor link meshes.** Vendor-mesh
+vertices of link2–link5 lie up to 6.3 mm outside every ARM-INT point sphere (0.1–0.9 % of the vertices). The twin uses
+the vendor mesh only against the park-cradle parts and only after the sphere distance is under the rule, so a pose
+whose spheres read just above the rule can hide a vendor-mesh contact: on the 500 Phase 3 parity states the twin
+passes 25 pairs (24 states) where the vendor mesh is below the rule, 3 at or below 0 mm (Python twin, first state set: link2 to the C13
+tie rod, spheres 10.88 mm, vendor −3.67 mm). Proposed fix (needs its own review): vendor mesh for every
+link-to-structure pair within rule + the point-model gap, or an ARM-INT point model that encloses the vendor meshes.
+Numbers: `isaac-rl/benchmarks/p3_twin_vendor_gap.json`.
+
 ### 8.4 Why python-fcl, and the benchmark (R28)
 * **BRepExtrema (OCP)** is exact on the B-rep and is what the merged unit checks used, but takes 7–306 ms per pair
   (median 47 ms) and needs OpenCascade on the cell PC; a 500 mm path is ~125 samples × ~25 body pairs.
@@ -675,6 +698,11 @@ Carvera-milled parts. The USB-C link option of Q2 may add a ≈ $20 adapter to t
 * WIO-CAS / ARM-WEE: F2; ARM-WEE: F3 (fork STEP for the twin); CTS-SPN: F4; WET-BNC / WET-EXH: F5.
 * PRS units (PRS-MFR, CXY, FST, CHK, OPT, DCK, T1S): write `cad/export/<UNIT>.glb` per ADR-0018 so the twin's STEP
   cache can go (Q7).
+* ARM-INT / SW-ORC ([MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/)): the link point model does not
+  enclose the vendor link meshes (§8.3 open finding); ARM-INT owns the point model, SW-ORC the vendor fallback.
+* ARM-INT / CTS-SPN / PGM-REQ ([MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) Step 0): the park
+  cradle P07–P09 sits inside the ICD-01 §1.7 CTS zone and overlaps the coater (base plates 45,785 mm³, lid arm M08 on
+  the link3 column); ICD-01 has no cradle allocation. Options with the owner (PM, 2026-12-19).
 
 ## 16. Questions and PM decisions
 

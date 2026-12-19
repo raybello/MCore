@@ -1,0 +1,69 @@
+{
+ "plane_item": "MCORE-265",
+ "gpu": "NVIDIA GeForce RTX 5070 Ti",
+ "physics": "PhysX TGS 240 Hz, decimation 4 (60 Hz control)",
+ "policy": "uniform random actions",
+ "steps": 60,
+ "runs": [
+  {
+   "envs": 256,
+   "init_s": 6.0,
+   "s_per_step": 0.3361,
+   "env_steps_per_s": 761.8,
+   "nvidia_smi_peak_mib": 3924.0,
+   "nan_steps": 0,
+   "terminations": {
+    "collision": 299,
+    "slip": 0,
+    "drop": 0,
+    "interlock": 0
+   },
+   "mean_cost_per_step": {
+    "violation": 0.1002,
+    "speed": 0.0008,
+    "friction": 0.0,
+    "kinetic_energy": 0.0
+   },
+   "obs": {
+    "policy": [
+     256,
+     34
+    ],
+    "critic": [
+     256,
+     63
+    ]
+   }
+  },
+  {
+   "envs": 1024,
+   "init_s": 8.1,
+   "s_per_step": 0.6421,
+   "env_steps_per_s": 1594.7,
+   "nvidia_smi_peak_mib": 4984.0,
+   "nan_steps": 0,
+   "terminations": {
+    "collision": 1122,
+    "slip": 0,
+    "drop": 0,
+    "interlock": 0
+   },
+   "mean_cost_per_step": {
+    "violation": 0.0976,
+    "speed": 0.0008,
+    "friction": 0.0,
+    "kinetic_energy": 0.0
+   },
+   "obs": {
+    "policy": [
+     1024,
+     34
+    ],
+    "critic": [
+     1024,
+     63
+    ]
+   }
+  }
+ ]
+}
