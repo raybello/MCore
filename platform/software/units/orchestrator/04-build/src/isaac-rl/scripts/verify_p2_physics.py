@@ -750,10 +750,12 @@ def _run_test_b_impulse_case(
     return out
 
 
-# Prims hidden for the PRS-CHK seat (the dock must be EMPTY at a hand-off, PRS-DCK-R15).
+# Docked-tool prims with a ``dockState`` variant; Test C selects "empty" (a PRS hand-off needs the dock EMPTY,
+# PRS-DCK-R15). The variant replaces the Phase 2 workaround that deleted the prim.
 PRS_DOCKED_TOOL_PRIMS: list[str] = ["/World/Units/PRS_T1S"]
-# Mechanisms opened for Test C whose colliders are switched off (P1 defect, see _run_test_c_chucks).
-NONCOLLIDING_OPEN_MECHANISMS: tuple[str, ...] = ("CUR-HOT.lid",)
+# Mechanisms opened for Test C with their colliders switched off. Empty since MCORE-270 Step 0: the CUR-HOT lid
+# turns about its C10 pin (twin.yaml hinge_offset) and strokes 0..85 deg with colliders on (verify_mechanisms.py).
+NONCOLLIDING_OPEN_MECHANISMS: tuple[str, ...] = ()
 
 
 def _footprint_grid_local_m(step_m: float = 0.001, r_max_m: float = 0.0490) -> np.ndarray:
@@ -838,16 +840,20 @@ def _run_test_c_chucks(
         phys_mat = _create_physics_material(stage, "/World/PhysicsMaterials/ChuckContact", mat_spec)
 
         hidden = ["/World/Arm", "/World/Wafer", "/World/Units/PRS_CHK/WAFER"]
-        if st_name == "PRS-CHK":
-            # PRS-DCK design.md:157 (PRS-DCK-R15, owner decision 30): a PRS wafer hand-off starts only with the dock
-            # EMPTY. The P1 cell draws PRS-T1S docked, stylus tip at the wafer-top plane, so it is removed here.
-            hidden += PRS_DOCKED_TOOL_PRIMS
+        # PRS-DCK design.md:157 (PRS-DCK-R15, owner decision 30): a PRS wafer hand-off starts only with the dock
+        # EMPTY. The docked tool's in-use pose has its stylus tip on the focal plane (= a wafer top at focus).
+        for tpath in PRS_DOCKED_TOOL_PRIMS:
+            tprim = stage.GetPrimAtPath(tpath)
+            if tprim and tprim.GetVariantSets().HasVariantSet("dockState"):
+                tprim.GetVariantSets().GetVariantSet("dockState").SetVariantSelection("empty")
+            elif tprim and st_name == "PRS-CHK":
+                hidden.append(tpath)  # USD exported before MCORE-270 (no variant)
         for ppath in hidden:
             p = stage.GetPrimAtPath(ppath)
             if p:
                 p.SetActive(False)
-        # P1 defect (Intake): the CUR-HOT lid at its 85 deg open stop interpenetrates static CUR-HOT colliders and the
-        # articulation diverges (joint angle -2.7e5 rad after 3 steps). It is held open with its colliders off.
+        # Phase 1 had the CUR-HOT lid on the wrong hinge axis (it diverged at 85 deg with colliders on); fixed in
+        # MCORE-270 Step 0, so this list is empty and every lid keeps its colliders.
         for art_key in NONCOLLIDING_OPEN_MECHANISMS:
             mover = stage.GetPrimAtPath(manifest["articulations"][art_key]["mover_prim"])
             for p in Usd.PrimRange(mover):
@@ -1356,10 +1362,12 @@ def _format_markdown(report: dict[str, Any]) -> str:
         "colliders; raycast up from the real wafer top finds the lowest overhead collider; the wafer is dropped "
         "0.20 mm above `z_sup` at 5 mm/s. WIO-CAS wafers are set down 3.0 mm short of the stop pins "
         "(`cas_params.PLACE_BACKOFF`).",
-        "- **Scene state:** PRS-T1S (drawn docked in the P1 cell, stylus tip at the wafer-top plane) is removed for "
-        "the PRS-CHK seat: a PRS hand-off starts only with the dock EMPTY (PRS-DCK design.md, R15, owner decision "
-        "30). The CUR-HOT lid is opened to 85° with its colliders off: with colliders on, the P1 lid "
-        "interpenetrates static CUR-HOT parts at 85° and the joint diverges (P1 defect, Plane intake).",
+        "- **Scene state:** the PRS dock is EMPTY (PRS-T1S `dockState` variant `empty`; the `docked` in-use pose puts "
+        "the stylus tip on the focal plane) for "
+        "every seat: a PRS hand-off starts only with the dock EMPTY (PRS-DCK design.md, R15, owner decision "
+        "30). Every lid and the shutter are open at full stroke **with colliders on**; the CUR-HOT lid turns about "
+        "its C10 pin (`twin.yaml` `hinge_offset` 4.0 mm, MCORE-270 Step 0; Phase 2 had to switch its colliders off "
+        "because the Phase 1 hinge axis drove the pan into the pin).",
         "",
         "| Seat | Support collider | `z_sup − z_s` [mm] | Steady pen. [mm] | Max lat. shift [mm] | Tilt [deg] | "
         "Overhead gap [mm] (collider) | Needed: A + hull [mm] | Status |",

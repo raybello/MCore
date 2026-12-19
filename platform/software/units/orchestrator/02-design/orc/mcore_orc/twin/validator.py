@@ -66,6 +66,15 @@ def _bvh(v: np.ndarray, f: np.ndarray) -> fcl.BVHModel:
     return m
 
 
+def hinge_x(a: dict, verts: np.ndarray) -> float:
+    """Bench x of a revolute articulation's hinge axis: the moving parts' edge on `hinge_side` (max or min x),
+    moved outward by `hinge_offset` mm when the axis is not on the edge (CUR-HOT: pin 4 mm outboard, MCORE-270)."""
+    off = float(a.get("hinge_offset", 0.0))
+    if a.get("hinge_side") == "max":
+        return float(verts[:, 0].max()) + off
+    return float(verts[:, 0].min()) - off
+
+
 @dataclass
 class StaticBody:
     key: str               # "<unit>" or "<unit>|<articulation>"
@@ -398,8 +407,7 @@ class Twin:
         if "rotate_y_deg" in a:
             ang = math.radians(a["rotate_y_deg"] * value)
             c, s = math.cos(ang), math.sin(ang)
-            x_piv = body.verts[:, 0].max() if a.get("hinge_side") == "max" else body.verts[:, 0].min()
-            piv = np.array([x_piv, 0.0, float(a.get("hinge_z", body.verts[:, 2].max()))])
+            piv = np.array([hinge_x(a, body.verts), 0.0, float(a.get("hinge_z", body.verts[:, 2].max()))])
             R = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
             m[:3, :3] = R
             m[:3, 3] = piv - R @ piv

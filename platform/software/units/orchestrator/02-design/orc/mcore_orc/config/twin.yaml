@@ -90,7 +90,7 @@ tool_units:                 # parked tools drawn only while the cell model has t
 articulations:              # moving station parts; value 0 = as exported (closed), 1 = fully open
   CTS-SPN.lid: {unit: CTS-SPN, parts: ["*M07 lid*", "*M08 lid arm*", "*C15 *", "*C02b*"], translate: [0, 0, 55], overhead: true}  # CTS-SPN design: lid raises 55 mm over the path
   WET-BNC.lid: {unit: WET-BNC, parts: ["*W07 lid*", "*R-M08*", "*W08 *", "*C31 *", "*C30 *", "*C02b*"], translate: [0, 0, 65], overhead: true}  # WET-BNC Q6: 65 mm stroke
-  CUR-HOT.lid: {unit: CUR-HOT, parts: ["*S05 lid pan*", "*C09 purge*"], rotate_y_deg: 85, hinge_z: 343.08, hinge_side: max}  # +85° about the +X edge (MCORE-257), hinge at deck z 156.9, bench 343.08
+  CUR-HOT.lid: {unit: CUR-HOT, parts: ["*S05 lid pan*", "*C09 purge*"], rotate_y_deg: 85, hinge_z: 343.08, hinge_side: max, hinge_offset: 4.0}  # +85° about the +X edge (MCORE-257), hinge at deck z 156.9, bench 343.08; axis 4.0 mm outboard of the pan edge (cur_params.py:87 HINGE_X = LID_HALF + 4.0, on the C10 pin; MCORE-270)
   WET-EXH.shutter: {unit: WET-EXH, parts: ["*shutter*"], translate: [0, 0, 90]}   # WET-EXH arm shutter (stroke: UNVERIFIED)
 shutter_band:               # PM review round 1 (Q11) + MCORE-257: no arm, fork or wafer within x 696-715 + 10 mm while shutter closed/closing
   x: [696.0, 715.0]         # (WET-EXH mirrored to Top-Right: shutter mechanism x 696-715); y and z span the closed
