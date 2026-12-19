@@ -172,6 +172,40 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
   | Exception | Position (deck xy, mm) | Yaw | Height above deck | CTS clearance | WET clearance | Riser clearance | Record |
   |---|---|---|---|---|---|---|---|
   | Fork cradle (ARM-RCK slot 5; ARM-RCK PR #78) | (720, 410) | −120° | z 200 (plate top) | 28.0 mm | 45.0 mm | 69.8 mm | The fork cradle sits in the PRS zone because all five RCK-zone positions were checked by ARM-INT and the PRS zone corner cleared the CTS/WET wrist corridors with these margins (SW-ORC TV-1 twin). SW-ORC refuses any path that violates the margins above. |
+* **Named exception: ARM-INT park cradle** (MCORE-240 Step 0 option A′, owner choice 2026-12-19;
+  [MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/) (ARM-INT),
+  [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (SW-ORC); ADR-0023, ADR-0025 Phase 3 Step 0).
+  **Why.** The arm parks resting on two padded vees at a fixed park pose (ARM-INT design §6.2, owner direction
+  2026-12-15). The cradle was placed (PR #84) while the front strip was still free; layout E (ADR-0023, §1.7) then gave
+  that strip to the coater. The seats cannot move without a new park pose, and the vees lie over the CTS zone and the
+  FDR zone corner. So the support stands outside both zones on one column and carries the two heads on cantilevers
+  **above the zone height caps**. Envelope (deck frame, mm; CAD export `ARM-INT.step`, cell check of 2026-12-19):
+  | Part group | x | y | z above deck | Where it lies | Rule it is excepted from |
+  |---|---|---|---|---|---|
+  | P07 base plate + C14 shim rings (deck grid G(25,12) pin, G(23,13) and G(24,15) M6 bolts) | 580–644.5 | 305.5–394 | 0–10.5 | arm corridor, a strip of the CTS zone (x 580–620, y 306–330), the free corner x > 620 | CTS zone (strip at deck level only, ≥ 3.0 mm from every CTS-SPN part; worst case ≥ 1.29 mm, ARM-INT `calcs/cradle_stackup.py`) |
+  | C12 column (1 × 1/8 in tube) + C13 tie-rod, axis (618, 346) | 605.3–630.7 | 333.3–358.7 | 8.5–352.8 | arm corridor (x ≤ 620) and the free corner (x > 620), outside the CTS zone (y > 330) | arm corridor height (≤ 50 mm) |
+  | P11 cantilever + C15 spigot + P09 head (link6) | 582.8–646.9 | 159.2–364.5 | 288.9–361.0 | over the CTS zone (cap 210) and the FDR zone (cap 150) | none in plan; ≥ 78.9 mm above the CTS cap and ≥ 138.9 mm above the FDR cap |
+  | P10 cantilever + C15 post + P08 head (link3) | 538.6–636.5 | 244.9–364.5 | 319.8–427.0 | over the CTS zone and the arm corridor | arm corridor height; ≥ 109.8 mm above the CTS cap |
+  | **Whole cradle** | **538.6–646.9** | **159.2–394.0** | **0–427.0** | | |
+
+  Conditions: no other unit places anything in this envelope; the arm-base keep-out (r 100 about (480, 400)) is kept
+  (P07 corner 100.2 mm, the nearest cradle point); the SW-ORC twin carries every cradle part as a structure body
+  (ARM rule 10 mm, the designed fit at the seats) and refuses any path that breaks it. Cross-checks on the exports
+  (ARM-INT design §6.2): 0 mm³ overlap with every unit, CTS-SPN lid at 0–55 mm stroke included; nearest CTS-SPN
+  3.0 mm (M10 tray / P07), FDR-TRY 10.5 mm (TRY-PLT / C14), fork racked in RCK slot 5 20.1 mm, RCK slot 5 plate
+  24.4 mm, FRM-BAS arm pedestal 15 mm (P07 x ≥ 580, pedestal plate x ≤ 565); every tool
+  carried at the rack ≥ 19.2 mm (rule 10).
+  **FDR (nothing of FDR in the envelope).** Over the FDR zone the cradle starts at deck z 288.9 (P11 underside). The
+  FDR parts under it are FDR-TRY only: `TRY-PLT` x 625–800, y 165–295, z 0–12 and the tray inserts up to z 13.1
+  (FDR-TRY export); the holder is 15.45 mm tall
+  (`stations/feeder-station/units/die-tray-holder/02-design/design.md` line 75), 273 mm below the cradle. FDR-TAP
+  (`tape-feeders/02-design/design.md` line 77, 97.0 mm tall) and FDR-UPC (`up-camera/02-design/design.md` line 62,
+  98.15 mm) are ≥ 155 mm away in plan. The FDR arm targets (FDR-TRY R06 `die-tray-holder/02-design/design.md`
+  line 83, FDR-TAP line 86, FDR-UPC line 71) keep ≥ 15.6 mm above the 10 mm rule to the column, the cantilevers and
+  the post in the SW-ORC twin; the P08 head itself is unchanged from PR #84 (FDR-TRY bay 3 FL target 4.2 mm from it on
+  main and now, a finding on the park location, not on this exception).
+  **PRS.** The PRS zone is x 0–385, y 470–850 since §1.8 (ADR-0024); the cradle is ≥ 153 mm from it in x. Nothing of
+  PRS is in or near the envelope.
 
 ### 1.6 Services entry per station
 * Each station gets **one** pass-through slot in the deck for its power/data harness and its utility tubing, 60 × 25 mm with a grommet. The default position is the station's rear-left corner. Exact positions are TBD-FRM-BAS and must avoid grid holes in use.
@@ -234,6 +268,7 @@ pedestal tied to the frame. The bolt pattern is TBD-ARM-INT and is not limited t
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-19 | §1.5 named exception: ARM-INT park cradle envelope (column at (618, 346) outside the CTS zone, cantilevers and heads above the CTS and FDR height caps, P07 strip in the CTS zone at deck level; FDR and PRS cross-checked), ADR-0023 / ADR-0025 Phase 3 Step 0 option A′ ([MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/), [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/)) | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-17 | ADR-0024 ([MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)): §1.8 in effect — WET-EXH/WET-BNC to Top-Right, CUR-HOT to Right-Middle, PRS rigidly (rot +90°) to Top-Left (210, 650), ARM-RCK slots 3/4/5 updated, FRM-BAS `ymem_135` & pass-throughs updated | agent:gemini-mcore-257 ([MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)) |
 | 2026-12-16 | Placement PR ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)): §1.7 **in effect** (CTS-SPN at (528, 140) turned −90°; ARM-RCK plate C +125/+475, slot 3 at (485, 675), pin (462.5, 737.5), clamp bolts (512.5, 762.5), (587.5, 687.5)); §1.3 CTS row; §1.5 deviations in effect; 01-7 closed | agent:claude-cts-layout ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) |
 | 2026-12-16 | ADR-0023 accepted (owner item 25): §1.7 accepted (effective with the placement PR); §1.5 two approved deviations with their conditions (door: dispense interlock chain and solvent capture margin; tray in the arm-base keep-out); gaps MCORE-251, MCORE-252 | agent:claude-pgm-layout ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)) |
