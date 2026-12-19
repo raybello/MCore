@@ -15,16 +15,19 @@ Arm base plane: deck + 206.35 mm (calcs A5).
 | Cradle part | Route | Material | Bounding box x × y × z (mm) | Volume (cm³) | Mass (g) |
 |---|---|---|---|---|---|
 | ARM-INT-P09 park cradle head link6 | print-ad5m | TPU | 64.1 × 58.9 × 47.1 | 15.5 | 19 |
-| ARM-INT-C12 park cradle column link6 (COTS, saw-cut) | cots | 6061-T6 | 26.9 × 26.9 × 306.5 | 35.2 | 95 |
-| ARM-INT-C13 park cradle tie-rod link6 (COTS, simplified) | cots | A2 | 6.0 × 6.0 × 318.9 | 9.0 | 71 |
 | ARM-INT-P08 park cradle head link3 | print-ad5m | TPU | 52.4 × 42.5 × 39.2 | 15.7 | 19 |
-| ARM-INT-C12 park cradle column link3 (COTS, saw-cut) | cots | 6061-T6 | 26.6 × 26.6 × 380.5 | 43.7 | 118 |
-| ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified) | cots | A2 | 6.0 × 6.0 × 392.8 | 11.1 | 88 |
-| ARM-INT-P07 park cradle base plate | mill-carvera | 6061 | 106.8 × 136.9 × 6.3 | 67.0 | 181 |
-| ARM-INT-C14 park cradle shim-ring pads (COTS, simplified) | cots | A2 | 63.0 × 63.0 × 1.0 | 0.3 | 2 |
+| ARM-INT-P10 park cradle cantilever link3 | mill-carvera | 6061 | 88.4 × 115.0 × 25.0 | 78.0 | 211 |
+| ARM-INT-P11 park cradle cantilever link6 | mill-carvera | 6061 | 37.0 × 188.4 × 25.0 | 110.5 | 298 |
+| ARM-INT-C15 park cradle spigot link3 (COTS, 3/4 in square bar, cut, drilled, tapped) | cots | 6061-T6 | 26.6 × 26.6 × 61.0 | 21.9 | 59 |
+| ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped) | cots | 6061-T6 | 26.9 × 26.9 × 18.0 | 6.3 | 17 |
+| ARM-INT-C12 park cradle column lower (COTS, 1 x 1/8 in tube) | cots | 6061-T6 | 25.4 × 25.4 × 290.4 | 82.0 | 221 |
+| ARM-INT-C12 park cradle column upper (COTS, 1 x 1/8 in tube) | cots | 6061-T6 | 25.4 × 25.4 × 26.0 | 7.3 | 20 |
+| ARM-INT-C13 park cradle tie-rod (COTS, simplified) | cots | A2 | 6.0 × 6.0 × 351.8 | 9.9 | 79 |
+| ARM-INT-P07 park cradle base plate | mill-carvera | 6061 | 64.0 × 88.0 × 9.5 | 45.7 | 123 |
+| ARM-INT-C14 park cradle shim-ring pads (COTS, simplified) | cots | A2 | 63.0 × 88.0 × 1.0 | 0.3 | 2 |
 Head fillets (outer edges): {'link6': 2.0, 'link3': 2.0} mm
 
-Cradle base plate: 3-2-1 on the deck grid: pin (562.5, 212.5), clamp bolts [(587.5, 262.5), (612.5, 212.5)], column feet [(615.1, 188.8), (564.3, 265.7)]
-STEP files written: ARM-INT-C01_riser-tube.step, ARM-INT-P01_riser-top-plate.step, ARM-INT-P02_riser-bottom-plate.step, ARM-INT-P03_cable-clip.step, ARM-INT-P05_teach-pin-tool.step, ARM-INT-P06_din-carrier.step, ARM-INT-P07_park-cradle-base.step, ARM-INT-P08_park-cradle-head-link3.step, ARM-INT-P09_park-cradle-head-link6.step, ARM-INT_riser-assembly.step
+Cradle base plate: 3-2-1 on the deck grid: pin (637.5, 312.5), clamp bolts [(587.5, 337.5), (612.5, 387.5)], column feet [(618.0, 346.0)]
+STEP files written: ARM-INT-C01_riser-tube.step, ARM-INT-P01_riser-top-plate.step, ARM-INT-P02_riser-bottom-plate.step, ARM-INT-P03_cable-clip.step, ARM-INT-P05_teach-pin-tool.step, ARM-INT-P06_din-carrier.step, ARM-INT-P07_park-cradle-base.step, ARM-INT-P08_park-cradle-head-link3.step, ARM-INT-P09_park-cradle-head-link6.step, ARM-INT-P10_park-cradle-cantilever-link3.step, ARM-INT-P11_park-cradle-cantilever-link6.step, ARM-INT_riser-assembly.step
 
-ADR-0018 export: export/ARM-INT.step (local frame: arm axis at the pedestal top; arm in the park pose [-147.5, -80.0, -30.0, -8.0, -8.0, -90.0] deg, links as boxes; park cradle parts named 'ARM-INT-P07..P09/C12..C14 park cradle ...')
+ADR-0018 export: export/ARM-INT.step (local frame: arm axis at the pedestal top; arm in the park pose [-147.5, -80.0, -30.0, -8.0, -8.0, -90.0] deg, links as boxes; park cradle parts named 'ARM-INT-P07..P11/C12..C14 park cradle ...')

@@ -137,9 +137,8 @@ C:\venvs\mcore-isaac\Scripts\python.exe platform\software\units\orchestrator\04-
 
 Re-run results: Phase 1 FK parity 100/100 (max 0.000847 mm) and mechanism parity 4/4 (CUR-HOT 0.000035 mm against
 the corrected twin pivot); Phase 2 OVERALL PASS, Test C 10/10 seats with every lid open and colliding.
-**Still failing: CTS-SPN lid** (0 % stroke) — its M08 lid arm and the ARM-INT park-cradle column link3 overlap in the
-CAD (21.4 mm³, up to 0.87 mm deep, at every lid height). Cross-unit, reported for Intake, not changed here; with that
-column removed as a diagnostic the CTS lid strokes 99.999 % with 0.0003 mm hold error.
+**CTS-SPN lid**: failed here (0 % stroke, M08 lid arm on the ARM-INT park-cradle column link3); **fixed by Phase 3
+Step 0** (below): 99.999 % stroke, hold 0.0003 mm, no penetration.
 
 ![Before/after: CUR-HOT hinge at 85° and all four mechanism strokes](img/p2b_step0_lids_before_after.png)
 ![CUR-HOT lid stroking 0-85-0° with colliders on](img/p2b_step0_cur_hot_lid_stroke.gif)
@@ -322,11 +321,20 @@ twin there (the 0.05 mm thinner true wafer at the roof).
   still has 0 false negatives.
 * **CRLF hashes (fixed).** On this Windows checkout the twin fell back to the GLB fork and the stored transits looked
   stale (raw-byte hashes of CRLF text); SW-ORC now hashes text with LF line ends (`paths.text_bytes`).
-* **Step 0 (CTS-SPN lid, open).** The CTS lid still cannot stroke: the ARM-INT park cradle sits inside the ICD-01 §1.7
-  CTS zone and overlaps the coater (base plates 45,785 mm³, lid arm M08 21.4 mm³ on the link3 column, cylinder,
-  lock, tray, EBR bottle). ICD-01 has no cradle allocation; the options are with the owner (ADR-0025).
+* **Step 0 (CTS-SPN lid): resolved** by ARM-INT ([MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/),
+  owner choice option A′ 2026-12-19). The park cradle sat inside the ICD-01 §1.7 CTS zone and overlapped the coater
+  (57,790 mm³ over 20 pairs on the exports, lid arm M08 on the link3 column) and the FDR-TRY plate. The heads keep the
+  park seats; one column at deck (618, 346), outside the CTS zone, now carries them on two Carvera cantilevers above
+  the CTS and FDR height caps (ICD-01 named exception, PGM-REQ). After: **0 mm³** with every unit (lid at 0–55 mm),
+  nearest CTS-SPN 3.0 mm (worst-case stack 1.29 mm); **the CTS lid strokes 99.999 %** with colliders on
+  (`benchmarks/p2b_mechanism_stroke.md`); FK parity 100/100 on the new USD; SW-ORC: 32/32 plans, the stored
+  transits re-planned (62 legs, geometry `879845c513873fb6`, 62/62 native and Python). Before/after and sections: `scripts/render_p3_step0_after.py`
+  (`benchmarks/p3_step0_after.json`); lid GIF: `scripts/render_p2b_lids.py --gif --lid CTS-SPN.lid`.
 
-  ![Step 0: CTS-SPN vs park cradle](img/p3_step0_cts_cradle_overlap.png)
+  ![Step 0 before: CTS-SPN vs park cradle](img/p3_step0_cts_cradle_overlap.png)
+  ![Step 0 before / after](img/p3_step0_before_after.png)
+  ![Step 0 sections along the cantilevers](img/p3_step0_section.png)
+  ![CTS-SPN lid stroke 0-55-0 mm, colliders on](img/p3_step0_cts_lid_stroke.gif)
 * Inside Kit the bundled Warp 1.8.2 is loaded, not the venv's 1.20.1; the kernels use only APIs both have.
 
 ## Reproducing the RBPC Environment (Native Windows 11 Pro)
@@ -409,7 +417,9 @@ isaac-rl/
 │   ├── verify_p2_physics.py             # Phase 2 PhysX 5 validation suite (Tests A, B, C + plots)
 │   ├── render_p2_contact.py             # Phase 2 Isaac Sim RTX wafer-on-fork pad contact renderer
 │   ├── verify_mechanisms.py             # P2b Step 0 dynamic stroke of the 4 mechanisms (colliders + gravity on)
-│   ├── render_p2b_lids.py               # P2b Step 0 before/after lid renders, stroke plots and GIF
+│   ├── render_p2b_lids.py               # P2b Step 0 before/after lid renders, stroke plots and GIFs (--lid)
+│   ├── render_p3_step0.py               # P3 Step 0: the CTS-SPN / park cradle overlap (before)
+│   ├── render_p3_step0_after.py         # P3 Step 0: before/after plan + elevation, sections at the cantilevers
 │   ├── camera_rig.py                    # P2b RTX camera prims, targets, SW-VIS IsaacCamera / IsaacStage adapters
 │   ├── verify_p2b_cameras.py            # P2b SW-VIS registration + autofocus, cam-up parts, sample frames, report
 │   ├── camera_bridge.py                 # P2b realtime 3-camera stream to the SW-ORC frame hub (GPU sensor model)

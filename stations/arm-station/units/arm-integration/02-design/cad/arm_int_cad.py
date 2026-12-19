@@ -10,10 +10,14 @@ Parts:
   ARM-INT-P01  riser top locating plate (SendCutSend 6061 3.175): centres the arm base on the tube
   ARM-INT-P02  riser bottom locating plate (SendCutSend 6061 3.175): centres the tube on the pedestal pattern
   ARM-INT-P03  cable clip for the changer harness (AD5M PETG), x 8
-  ARM-INT-P07  park cradle base plate (Carvera 6061 1/4 in), 3-2-1 on the deck grid (MCORE-240; replaces P04)
-  ARM-INT-C12  park cradle columns: 3/4 in square 6061 tube on M6 tie-rods (COTS, cut by hand)
-  ARM-INT-P08  park cradle head, link3 vee, TPU 95A print (AD5M), R2 edges, screwed onto its column
-  ARM-INT-P09  park cradle head, link6 vee + 120 deg funnel lead-in, TPU 95A print (AD5M), R2 edges
+  ARM-INT-P07  park cradle base plate (Carvera 6061 3/8 in), 3-2-1 on the deck grid, outboard of the coater (MCORE-240)
+  ARM-INT-C12  park cradle column, lower and upper: 1 x 1/8 in square 6061-T6 tube (COTS, cut to length)
+  ARM-INT-C13  park cradle M6 A2 tie-rod through the stack, tapped into P07, nut on P10 (COTS)
+  ARM-INT-P10  park cradle cantilever link3 (Carvera 6061, 25 mm plate, 2 setups): top of the stack, carries P08
+  ARM-INT-P11  park cradle cantilever link6 (Carvera 6061, 25 mm plate, 2 setups): between the tubes, carries P09
+  ARM-INT-C15  park cradle head spigots: 3/4 in square 6061 bar, 18 long, M5 + 2 x M3 tapped (COTS, cut and drilled)
+  ARM-INT-P08  park cradle head, link3 vee, TPU 95A print (AD5M), R2 edges, screwed onto its C15 spigot on P10
+  ARM-INT-P09  park cradle head, link6 vee + 120 deg funnel lead-in, TPU 95A print (AD5M), R2 edges, on its C15 spigot on P11
   ARM-INT-P05  teach pin tool: ICD-04 tool plate blank + Ø3 hardened pin, for teaching (R04)
   ARM-INT-P06  DIN-rail carrier for the USB-CAN adapter and the power discharge module (AD5M PETG)
 The parameters below come from ../calcs (riser height; park pose and cradle seats in calcs/data/park.json, written
@@ -140,60 +144,116 @@ def placed(shape, T):
     return cq.Workplane().add(shape.val().moved(cq.Location(tr)))
 
 
+# Outboard support (MCORE-240 Step 0, option A', owner decision 2026-12-19; isaac-rl Phase 3 Step 0 / MCORE-265): the
+# first cradle stood its link3 column and base plate inside the CTS-SPN zone (ICD-01 1.7, layout E) and its plate on
+# the FDR-TRY tray plate. Both heads keep their seats. One column in the free deck corner outboard of the coater and
+# the tray carries them on two Carvera cantilever plates. Everything is stacked on one M6 tie-rod and preloaded from
+# the top: P07 - lower column - P11 - upper column - P10 - nut. P10 sits P10_DROP below the link3 head, which stands
+# on a longer C15 post, so link2 passes over the column on the FDR picks. Each plate is 25 mm thick, milled from both sides
+# (<= 12.7 mm per setup, 4 x the 1/8 in tool, fab-routes mill-carvera), with 10 mm square pockets that take the tube
+# ends. The heads sit on 3/4 in square 6061 bar spigots (C15) in 12 mm pockets at the cantilever tips; the head's two
+# M3 screws tap into the bar.
+import sys as _sys  # noqa: E402
+
+_sys.path.insert(0, str(HERE.parent / "calcs"))
+from cradle_support import (  # noqa: E402  (one source for the CAD and the clearance calc, park_cradle.py)
+    ARM_H, ARM_W, BLOCK, COL_B, COL_T, COL_XY, P07_BOLTS, P07_PIN, P07_POLY, P07_SEAT, P07_T, P10_DROP, POCKET, SPIG_L,
+    SPIG_POCKET, spigot_length,
+)
+
+
+def _cantilever(p0, p1, z_top, tip_axis_deg, pocket_top: bool):
+    """Plate (ARM_H thick, top at z_top = the head socket floor) from the column axis p0 to the head centre p1:
+    beam ARM_W wide, BLOCK x BLOCK round the column with the tube pocket(s) and the Ø6.5 rod hole, and the spigot
+    pocket at the tip turned to the head axis. pocket_top: a tube pocket from the top too (P11 carries the upper
+    column)."""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    L = math.hypot(dx, dy)
+    a = math.degrees(math.atan2(dy, dx))
+    z0 = z_top - ARM_H
+    beam = cq.Workplane("XY").box(L + ARM_W / 2, ARM_W, ARM_H, centered=(False, True, False)).translate((0, 0, z0))
+    beam = beam.edges("|Z").fillet(3.0)
+    beam = beam.rotate((0, 0, 0), (0, 0, 1), a).translate((p0[0], p0[1], 0))
+    blk = cq.Workplane("XY").rect(BLOCK, BLOCK).extrude(ARM_H).edges("|Z").fillet(3.0).translate((p0[0], p0[1], z0))
+    plate = beam.union(blk)
+    tube = COL_B + 0.2
+    plate = plate.cut(cq.Workplane("XY").rect(tube, tube).extrude(POCKET).translate((p0[0], p0[1], z0)))
+    if pocket_top:
+        plate = plate.cut(cq.Workplane("XY").rect(tube, tube).extrude(POCKET).translate((p0[0], p0[1], z_top - POCKET)))
+    plate = plate.cut(cq.Workplane("XY").circle(3.25).extrude(ARM_H + 2).translate((p0[0], p0[1], z0 - 1)))
+    sp = cq.Workplane("XY").rect(COL_W + 0.1, COL_W + 0.1).extrude(SPIG_POCKET).translate((0, 0, z_top - SPIG_POCKET)) \
+        .rotate((0, 0, 0), (0, 0, 1), tip_axis_deg).translate((p1[0], p1[1], 0))
+    plate = plate.cut(sp)
+    plate = plate.cut(cq.Workplane("XY").circle(2.75).extrude(ARM_H + 2).translate((p1[0], p1[1], z0 - 1)))  # M5 up
+    return plate, L
+
+
+def _spigot(p1, z_top, z_head, tip_axis_deg):
+    """3/4 in square 6061 bar from the pocket floor (SPIG_POCKET below the plate top z_top) to SOCKET above the head
+    socket floor z_head: M5 tapped from below, two M3 tapped across for the head's screws (head design: across the
+    socket, SOCKET/2 above its floor). link6: 18 mm spigot (z_head = z_top); link3: the post under the head."""
+    z0 = z_top - SPIG_POCKET
+    b = cq.Workplane("XY").rect(COL_W, COL_W).extrude(spigot_length(z_head - z_top)).translate((0, 0, z0))
+    b = b.cut(cq.Workplane("XY").circle(2.1).extrude(10).translate((0, 0, z0)))
+    for sg in (-1, 1):
+        b = b.cut(cq.Workplane("XZ").circle(1.25).extrude(8 if sg > 0 else -8).translate((0, 0, z_head + SOCKET / 2)))
+    return b.rotate((0, 0, 0), (0, 0, 1), tip_axis_deg).translate((p1[0], p1[1], 0))
+
+
 def cradle_parts_deck():
     """All cradle parts placed in the deck frame (name, shape, material, route)."""
     import numpy as np
     out = []
-    feet = []
+    cx, cy = COL_XY
+    heads = {}
     for seat in SEATS:
         tag = seat["link"]
-        hid = HEAD_ID[tag]
         T = seat_frame(seat)
-        out.append((f"{hid} park cradle head {tag}", placed(cradle_head(seat), T), "TPU", "print-ad5m"))
+        out.append((f"{HEAD_ID[tag]} park cradle head {tag}", placed(cradle_head(seat), T), "TPU", "print-ad5m"))
         xc = 0.5 * sum(seat["x_range"])
-        foot = T @ np.array([xc, 0, 0, 1.0])
-        ax, ay = float(foot[0]), float(foot[1])
-        top = seat["apex_deck"][2] + seat["profile"]["zbot"]
-        col = cq.Workplane("XY").rect(COL_W, COL_W).rect(COL_W - 3.3, COL_W - 3.3).extrude(top - (PAD_H + BASE_T)) \
-            .translate((ax, ay, PAD_H + BASE_T))
-        col = col.rotate((ax, ay, 0), (ax, ay, 1), seat["axis_deg"])
-        out.append((f"ARM-INT-C12 park cradle column {tag} (COTS, saw-cut)", col, "6061-T6", "cots"))
-        rod = cq.Workplane("XY").circle(3.0).extrude(top + 6 - PAD_H).translate((ax, ay, PAD_H))
-        out.append((f"ARM-INT-C13 park cradle tie-rod {tag} (COTS, simplified)", rod, "A2", "cots"))
-        feet.append((ax, ay))
-    # base plate: hull of the two column feet grown to hold the 3-2-1 fixing, kept >= 20 mm from FDR-TRY (x >= 640)
-    import itertools
-    from scipy.spatial import ConvexHull
-    pts = [(fx + dx, fy + dy) for fx, fy in feet for dx in (-34, 22) for dy in (-30, 30)]
-    hull = ConvexHull(np.array(pts))
-    poly = [tuple(map(float, np.array(pts)[i])) for i in hull.vertices]
-    from matplotlib.path import Path as Poly
-    pp = Poly(poly)
-
-    def seg_d(p, a, b):
-        a, b, p = np.array(a), np.array(b), np.array(p)
-        t = max(0, min(1, np.dot(p - a, b - a) / np.dot(b - a, b - a)))
-        return float(np.linalg.norm(p - (a + t * (b - a))))
-    cand = [(12.5 + GRID * i, 12.5 + GRID * j) for i in range(40) for j in range(34)
-            if pp.contains_point((12.5 + GRID * i, 12.5 + GRID * j))]
-    cand = [c for c in cand if min(seg_d(c, poly[k], poly[(k + 1) % len(poly)]) for k in range(len(poly))) >= 9
-            and min(math.hypot(c[0] - fx, c[1] - fy) for fx, fy in feet) >= 16]
-    tri = max(itertools.combinations(cand, 3),
-              key=lambda t: abs((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1])))
-    pin, bolts = tri[0], list(tri[1:])
-    plate = cq.Workplane("XY").workplane(offset=PAD_H).polyline(poly).close().extrude(BASE_T)
-    plate = plate.cut(cq.Workplane("XY").circle(4.0).extrude(10).translate((pin[0], pin[1], 0)))
-    for bx, by in bolts:
-        plate = plate.cut(cq.Workplane("XY").circle(3.3).extrude(10).translate((bx, by, 0)))
-    for fx, fy in feet:
-        plate = plate.cut(cq.Workplane("XY").circle(2.5).extrude(10).translate((fx, fy, 0)))
+        c = T @ np.array([xc, 0, 0, 1.0])
+        heads[tag] = ((float(c[0]), float(c[1])), seat["apex_deck"][2] + seat["profile"]["zbot"], seat["axis_deg"])
+    (h3, z3, a3), (h6, z6, a6) = heads["link3"], heads["link6"]
+    z10 = z3 - P10_DROP                              # P10 top: under the link3 head by P10_DROP (C15 post between)
+    p10, L3 = _cantilever(COL_XY, h3, z10, a3, False)
+    p11, L6 = _cantilever(COL_XY, h6, z6, a6, True)
+    out.append(("ARM-INT-P10 park cradle cantilever link3", p10, "6061", "mill-carvera"))
+    out.append(("ARM-INT-P11 park cradle cantilever link6", p11, "6061", "mill-carvera"))
+    out.append(("ARM-INT-C15 park cradle spigot link3 (COTS, 3/4 in square bar, cut, drilled, tapped)",
+                _spigot(h3, z10, z3, a3), "6061-T6", "cots"))
+    out.append(("ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped)",
+                _spigot(h6, z6, z6, a6), "6061-T6", "cots"))
+    foot = PAD_H + P07_T - P07_SEAT
+    z11_0, z10_0 = z6 - ARM_H, z10 - ARM_H
+    tube = lambda z0, z1: cq.Workplane("XY").rect(COL_B, COL_B).rect(COL_B - 2 * COL_T, COL_B - 2 * COL_T) \
+        .extrude(z1 - z0).translate((cx, cy, z0))  # noqa: E731
+    lower = (foot, z11_0 + POCKET)
+    upper = (z6 - POCKET, z10_0 + POCKET)
+    out.append(("ARM-INT-C12 park cradle column lower (COTS, 1 x 1/8 in tube)", tube(*lower), "6061-T6", "cots"))
+    out.append(("ARM-INT-C12 park cradle column upper (COTS, 1 x 1/8 in tube)", tube(*upper), "6061-T6", "cots"))
+    rod_top = z10 + 8.0
+    out.append(("ARM-INT-C13 park cradle tie-rod (COTS, simplified)",
+                cq.Workplane("XY").circle(3.0).extrude(rod_top - PAD_H).translate((cx, cy, PAD_H)), "A2", "cots"))
+    plate = cq.Workplane("XY").workplane(offset=PAD_H).polyline(P07_POLY).close().extrude(P07_T)
+    plate = plate.cut(cq.Workplane("XY").circle(4.0).extrude(12).translate((P07_PIN[0], P07_PIN[1], 0)))
+    for bx, by in P07_BOLTS:
+        plate = plate.cut(cq.Workplane("XY").circle(3.3).extrude(12).translate((bx, by, 0)))
+    plate = plate.cut(cq.Workplane("XY").rect(COL_B + 0.2, COL_B + 0.2).extrude(P07_SEAT).translate((cx, cy, foot)))
+    plate = plate.cut(cq.Workplane("XY").circle(2.5).extrude(12).translate((cx, cy, 0)))    # M6 tap drill
     out.append(("ARM-INT-P07 park cradle base plate", plate, "6061", "mill-carvera"))
     pads = None
-    for x_, y_ in [pin] + bolts:
-        r = cq.Workplane("XY").circle(7.0 if (x_, y_) == pin else 6.0).circle(4.0 if (x_, y_) == pin else 3.0).extrude(PAD_H).translate((x_, y_, 0))
+    for x_, y_ in [P07_PIN] + P07_BOLTS:
+        r = cq.Workplane("XY").circle(7.0 if (x_, y_) == P07_PIN else 6.0) \
+            .circle(4.0 if (x_, y_) == P07_PIN else 3.0).extrude(PAD_H).translate((x_, y_, 0))
         pads = r if pads is None else pads.union(r)
     out.append(("ARM-INT-C14 park cradle shim-ring pads (COTS, simplified)", pads, "A2", "cots"))
-    CRADLE_FIX.update(poly=poly, pin=pin, bolts=bolts, feet=feet)
+    CRADLE_FIX.update(poly=P07_POLY, pin=P07_PIN, bolts=P07_BOLTS, feet=[COL_XY], column=dict(
+        xy=COL_XY, b=COL_B, t=COL_T, foot_z=foot, lower=lower, upper=upper, rod_top=rod_top, pocket=POCKET),
+        cantilevers={"link3": dict(length=L3, z_top=z10, head_z=z3, head_xy=h3, axis_deg=a3,
+                                   spigot_length=spigot_length(z3 - z10)),
+                     "link6": dict(length=L6, z_top=z6, head_z=z6, head_xy=h6, axis_deg=a6,
+                                   spigot_length=spigot_length(0.0))},
+        plate=dict(width=ARM_W, thickness=ARM_H, block=BLOCK), p07_t=P07_T, spigot=dict(b=COL_W, pocket=SPIG_POCKET, length=SPIG_L))
     return out
 
 
@@ -270,6 +330,8 @@ for nm, shp, mat, route in CRADLE:
     print(f"| {nm} | {route} | {mat} | {bb.xlen:.1f} × {bb.ylen:.1f} × {bb.zlen:.1f} | {vol:.1f} | {mass:.0f} |")
     if nm.split(" ")[0] == "ARM-INT-P07":
         cq.exporters.export(shp, str(OUT / "ARM-INT-P07_park-cradle-base.step"))
+    if nm.split(" ")[0] in ("ARM-INT-P10", "ARM-INT-P11"):   # milled parts, deck frame
+        cq.exporters.export(shp, str(OUT / f"{nm.split(' ')[0]}_park-cradle-cantilever-{nm.split()[-1]}.step"))
 for seat in SEATS:            # the printed heads in their own (seat) frame
     hid = HEAD_ID[seat["link"]]
     cq.exporters.export(cradle_head(seat), str(OUT / f"{hid}_park-cradle-head-{seat['link']}.step"))
@@ -326,4 +388,4 @@ master = cq.Workplane("XY").circle(30).extrude(AM.ATC * 1000)
 ex.add(cq.Workplane().add(located(master, fl)), name="ARM-ATC master (ref envelope)")
 ex.export(str(EXPORT / "ARM-INT.step"))
 print(f"\nADR-0018 export: export/ARM-INT.step (local frame: arm axis at the pedestal top; arm in the park pose "
-      f"{PARK['q_deg']} deg, links as boxes; park cradle parts named 'ARM-INT-P07..P09/C12..C14 park cradle ...')")
+      f"{PARK['q_deg']} deg, links as boxes; park cradle parts named 'ARM-INT-P07..P11/C12..C14 park cradle ...')")

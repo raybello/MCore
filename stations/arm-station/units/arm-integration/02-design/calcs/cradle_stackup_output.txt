@@ -1,0 +1,48 @@
+ARM-INT park cradle: worst-case gaps to the nearest static parts (floor 1.0 mm, linear sum)
+
+column (618.0, 346.0), P07 pin (637.5, 312.5), clamp bolts [(587.5, 337.5), (612.5, 387.5)]
+
+P07 base plate -> CTS-SPN M01 base plate / M10 chemistry tray (deck level, x)
+  nominal 3.00 mm
+    -  0.20  deck hole position, P07 pin (ICD-01 1.2)
+    -  0.20  deck hole position, CTS-SPN L1 (ICD-01 1.2)
+    -  0.03  pin fits Ø8 H7/g6, both (ICD-01 1.4)
+    -  0.27  P07 rotation about its pin (8.9 mrad: bolt 0.3 + hole 0.2 at 56 mm)
+    -  0.15  P07 profile and pin hole on the Carvera
+    -  0.15  CTS-SPN M01 profile and L1 hole on the Carvera
+    -  0.11  CTS-SPN rotation about L1 (1.15 mrad, L2 slot over 200 mm)
+    -  0.50  M10 tray on M01, no locating features (ASSUMPTION)
+    -  0.10  thermal (HDPE tray)
+  worst case 1.29 mm  (meets 1.0)
+
+C12 lower column -> CTS-SPN M10 chemistry tray (tray top, deck z 37)
+  nominal 15.30 mm
+    -  0.20  deck hole position, P07 pin (ICD-01 1.2)
+    -  0.20  deck hole position, CTS-SPN L1 (ICD-01 1.2)
+    -  0.03  pin fits Ø8 H7/g6, both (ICD-01 1.4)
+    -  0.34  P07 rotation about its pin (8.9 mrad: bolt 0.3 + hole 0.2 at 56 mm)
+    -  0.15  P07 profile and pin hole on the Carvera
+    -  0.15  CTS-SPN M01 profile and L1 hole on the Carvera
+    -  0.12  CTS-SPN rotation about L1 (1.15 mrad, L2 slot over 200 mm)
+    -  0.50  M10 tray on M01, no locating features (ASSUMPTION)
+    -  0.10  thermal (HDPE tray)
+    -  0.20  column foot in the P07 seat pocket
+    -  0.25  column squareness +-0.5 deg over 28 mm
+  worst case 13.06 mm  (meets 1.0)
+
+P11 cantilever link6 -> CTS-SPN M08 lid arm at full stroke (deck z 289)
+  nominal 89.72 mm
+    -  0.20  deck hole position, P07 pin (ICD-01 1.2)
+    -  0.20  deck hole position, CTS-SPN L1 (ICD-01 1.2)
+    -  0.03  pin fits Ø8 H7/g6, both (ICD-01 1.4)
+    -  0.83  P07 rotation about its pin (8.9 mrad: bolt 0.3 + hole 0.2 at 56 mm)
+    -  0.15  P07 profile and pin hole on the Carvera
+    -  0.15  CTS-SPN M01 profile and L1 hole on the Carvera
+    -  0.13  CTS-SPN rotation about L1 (1.15 mrad, L2 slot over 200 mm)
+    -  0.10  thermal (HDPE tray)
+    -  0.20  column foot in the P07 seat pocket
+    -  2.45  column squareness +-0.5 deg over 280 mm
+    -  0.10  cantilever machining on the Carvera
+  worst case 85.18 mm  (meets 1.0)
+
+smallest worst-case gap 1.29 mm vs floor 1.0 mm: meets

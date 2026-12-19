@@ -38,6 +38,12 @@ Calc: `calcs/carvera_rev1.py` → `calcs/carvera_rev1_results.md` (every row, ev
     smaller `T1S-FRM`/`T1S-SBK`) already in P1.
   * `ARM-INT` park cradle (PR #84): `ARM-INT-P07` (106.8 × 136.9 × 6.35 6061 base plate from 1/4 in offcut) adds **2.15 h**
     in P5 (corrected from 3.46 h by using 6.35 mm plate stock with no Z facing); `P08`/`P09` TPU heads stay printed.
+  * `ARM-INT` park cradle outboard column (MCORE-240 Step 0 option A', 2026-12-19): the column stands at deck
+    (618, 346); `P07` is a 64 × 88 L plate from a 3/8 in offcut (**1.24 h**), plus two 1 in 6061 cantilevers in 2 setups
+    each, `P10` (**12.48 h**) and `P11` (**5.88 h**): +17.5 h in P5. Under plan A2 in `calcs/carvera_rev1_results.md`
+    the **M3 batch is 7 h short and finishes 2027-03-23 (2 working days late)**; M4 stays on time. **Owner decision
+    2026-12-19:** accept the slip (option a); no JLCPCB part is planned for P10/P11. Lever recorded, not applied:
+    saw-rough the `P10` blank (`LEVERS_NOT_APPLIED`, ASSUMPTION stock).
   * `CTS-SPN` layout E (PR #85): placement moved to (528, 140) −90°, hose `CTS-C13` +0.7 m (+$5); **zero** machined-part
     geometry changes (P4 stays 77.2 h).
   * `CUR-HOT` M02 root-cut pocket fix (PR #85): root cut −45.5 → −42.5 mm, heaters/guides shifted; `CUR-M02.step` already

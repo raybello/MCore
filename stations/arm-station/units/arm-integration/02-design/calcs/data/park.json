@@ -318,7 +318,7 @@
    ],
    "r": [
     6.999996565366849,
-    34.9067415456245
+    34.906741545624506
    ],
    "proof": {
     "points": 2831261,
@@ -328,22 +328,22 @@
    }
   },
   "joint_margin_deg": 12.93,
-  "self_min": 20.02,
+  "self_min": 19.17,
   "cell_margin": [
-   19.9,
-   "fork-tines -> walls (FRM-ENC inner faces), tool fork"
+   1.7,
+   "link4 -> ARM-INT|part:ARM-INT-P08 park cradle head link3 (ARM-INT-P08 park cradle head link3), tool fork"
   ],
-  "envelope_r": 402,
+  "envelope_r": 404,
   "top": 673,
   "ffu_margin": 120.4,
   "extent": [
    [
     380.0,
     79.9,
-    365.1
+    325.1
    ],
    [
-    761.1,
+    762.9,
     470.0,
     859.6
    ]
@@ -402,8 +402,8 @@
    "link4",
    "link3 head"
   ],
-  "leg_self": 17.7,
-  "leg_cell": 18.2,
+  "leg_self": 16.6,
+  "leg_cell": 0.2,
   "stop_mm": 1.1,
   "capture_mm": [
    [
@@ -429,8 +429,8 @@
   ],
   "capture_need_mm": 0.56,
   "sag_min_clear": [
-   2.75,
-   "link4",
+   2.5,
+   "link5",
    "link3 head"
   ],
   "sag_end_dq_max": 2.57,

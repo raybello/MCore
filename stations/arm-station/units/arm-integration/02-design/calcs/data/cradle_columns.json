@@ -1,50 +1,77 @@
 {
- "link6": {
-  "L": 0.306529,
-  "e": 0.042621,
-  "I": 0.0,
-  "k_lat": 28446.137951,
-  "d_static": 0.000154,
-  "f1": 159.511074,
-  "f1_arm": 22.575162,
-  "F_hit": 83.136979,
-  "F_rigid": 148.723245,
-  "M": 20.525384,
-  "s_root": 33437053.695112,
-  "m_root": 8.254316,
-  "joint": "preload 3000 N holds to 28.6 N\u00b7m; closed: rod 3000 N",
-  "m_joint": 3.015,
-  "slip": 15.30958,
-  "s_plate": 80162289.395997,
-  "m_plate": 3.443015,
-  "T_bolt": 860.885023,
-  "m_bolt": 10.50663,
-  "E": 0.09787,
-  "lat": 4.38,
-  "tool": "fork"
+ "model": "3D frame (calcs/cradle_frame.py): one 1 x 1/8 in column, P10/P11 cantilevers 25 x 25, C15 spigots",
+ "static": {
+  "link6": {
+   "d_struct": 0.000203,
+   "d_tpu": 0.000434,
+   "k_vert": 199043.622115,
+   "k_lat": 57370.341801
+  },
+  "link3": {
+   "d_struct": 0.000137,
+   "d_tpu": 0.000218,
+   "k_vert": 499452.508995,
+   "k_lat": 54918.498447
+  }
  },
- "link3": {
-  "L": 0.380481,
-  "e": 0.041069,
-  "I": 0.0,
-  "k_lat": 16148.167213,
-  "d_static": 0.000344,
-  "f1": 108.160019,
-  "f1_arm": 24.868648,
-  "F_hit": 105.533297,
-  "F_rigid": 261.041354,
-  "M": 31.457456,
-  "s_root": 51246040.75255,
-  "m_root": 5.385782,
-  "joint": "preload 3000 N holds to 28.6 N\u00b7m; opens: rod 3303 N",
-  "m_joint": 2.738735,
-  "slip": 12.060575,
-  "s_plate": 122857713.082699,
-  "m_plate": 2.246501,
-  "T_bolt": 1343.207799,
-  "m_bolt": 6.73388,
-  "E": 0.22135,
-  "lat": 5.55,
-  "tool": "fork"
- }
+ "hit": {
+  "link6": {
+   "E": 0.09787,
+   "F": 115.108663,
+   "k_n": 194769.836443,
+   "E_app": 0.000409,
+   "F_app": 5.013178
+  },
+  "link3": {
+   "E": 0.22135,
+   "F": 197.477375,
+   "k_n": 236849.771321,
+   "E_app": 0.00017,
+   "F_app": 3.248882
+  }
+ },
+ "cases": {
+  "both seated (static)": {
+   "margin": 144.97,
+   "where": "column lower",
+   "M_foot": 2.474,
+   "T_foot": 0.582
+  },
+  "power-off hit on link6 (98 mJ) + both seated": {
+   "margin": 16.87,
+   "where": "column lower",
+   "M_foot": 23.564,
+   "T_foot": 9.939
+  },
+  "power-off hit on link3 (221 mJ) + both seated": {
+   "margin": 7.85,
+   "where": "column lower",
+   "M_foot": 47.558,
+   "T_foot": 5.197
+  }
+ },
+ "f1_hz": 67.1,
+ "f1_arm_hz": 24.9,
+ "f_rock_hz": 177.8,
+ "tie_rod": {
+  "M_foot": 47.558,
+  "M_open": 38.1,
+  "T": 3744.7,
+  "margin": 2.42
+ },
+ "pocket_bearing_mpa": 16.3,
+ "spigot": {
+  "sigma_mpa": 10.51,
+  "bearing_mpa": 26.47
+ },
+ "deck_screw": {
+  "T": 1502.0,
+  "margin": 6.02
+ },
+ "p07_sigma_mpa": 61.91,
+ "seat_clear_remaining_mm": {
+  "link3": 2.314,
+  "link6": 6.794
+ },
+ "smallest_margin": 2.42
 }

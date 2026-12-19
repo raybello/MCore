@@ -1,113 +1,593 @@
 [
  {
-  "path": "pick WIO-CAS slot 1 (wafer off)",
-  "fcl": 120.67,
+  "path": "park seated, tool fork",
+  "fcl": 3.37,
+  "brep": 3.41,
+  "pair": "link4 -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "final leg pre-seat -> seat, tool fork",
+  "fcl": 3.37,
+  "brep": 3.41,
+  "pair": "link4 -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "park seated, tool fork + wafer",
+  "fcl": 3.37,
+  "brep": 3.41,
+  "pair": "link4 -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "final leg pre-seat -> seat, tool fork + wafer",
+  "fcl": 3.37,
+  "brep": 3.41,
+  "pair": "link4 -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "park seated, tool none",
+  "fcl": 3.37,
+  "brep": 3.41,
+  "pair": "link4 -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "final leg pre-seat -> seat, tool none",
+  "fcl": 3.37,
+  "brep": 3.41,
+  "pair": "link4 -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "park seated, tool docking",
+  "fcl": 3.37,
+  "brep": 3.41,
+  "pair": "link4 -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "final leg pre-seat -> seat, tool docking",
+  "fcl": 3.37,
+  "brep": 3.41,
+  "pair": "link4 -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 0 mm, tool none",
+  "fcl": 12.02,
+  "brep": 12.07,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 0 mm, tool fork",
+  "fcl": 12.03,
+  "brep": 12.07,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 0 mm, tool docking",
+  "fcl": 12.03,
+  "brep": 12.07,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 3 mm, tool none",
+  "fcl": 10.42,
+  "brep": 10.47,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 3 mm, tool fork",
+  "fcl": 10.51,
+  "brep": 10.55,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 3 mm, tool docking",
+  "fcl": 10.51,
+  "brep": 10.56,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 6 mm, tool none",
+  "fcl": 9.09,
+  "brep": 9.13,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 6 mm, tool fork",
+  "fcl": 9.17,
+  "brep": 9.21,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 6 mm, tool docking",
+  "fcl": 9.22,
+  "brep": 9.26,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 9 mm, tool none",
+  "fcl": 7.88,
+  "brep": 7.93,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 9 mm, tool fork",
+  "fcl": 8.08,
+  "brep": 8.13,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 9 mm, tool docking",
+  "fcl": 8.12,
+  "brep": 8.17,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 12 mm, tool none",
+  "fcl": 6.45,
+  "brep": 6.49,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 12 mm, tool fork",
+  "fcl": 6.68,
+  "brep": 6.72,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 12 mm, tool docking",
+  "fcl": 6.74,
+  "brep": 6.77,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 15 mm, tool none",
+  "fcl": 5.37,
+  "brep": 5.42,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 15 mm, tool fork",
+  "fcl": 5.57,
+  "brep": 5.61,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag inertial from 15 mm, tool docking",
+  "fcl": 5.63,
+  "brep": 5.67,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag identity from 0 mm, tool none",
+  "fcl": 12.02,
+  "brep": 12.07,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag identity from 0 mm, tool fork",
+  "fcl": 12.03,
+  "brep": 12.07,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag identity from 0 mm, tool docking",
+  "fcl": 12.03,
+  "brep": 12.07,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag identity from 3 mm, tool none",
+  "fcl": 10.19,
+  "brep": 10.24,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag identity from 3 mm, tool fork",
+  "fcl": 10.45,
+  "brep": 10.49,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag identity from 3 mm, tool docking",
+  "fcl": 10.88,
+  "brep": 10.92,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "sag identity from 6 mm, tool none",
+  "fcl": 8.74,
+  "brep": 8.79,
+  "pair": "link4-rest -> ARM-INT-P08 park cradle head link3",
+  "rule": 1.0,
+  "ok": true
+ },
+ {
+  "path": "old park -> pre-seat (via [-75.0, -82.0, -20.0, 40.0, -4.0, -45.0]), tool fork",
+  "fcl": -0.15,
+  "brep": -0.1,
+  "pair": "fork-neck -> ARM-INT-P01 riser top plate",
+  "rule": 10.0,
+  "ok": false
+ },
+ {
+  "path": "old park -> pre-seat (via [-75.0, -82.0, -20.0, 40.0, -4.0, -45.0]), tool none",
+  "fcl": -0.05,
+  "brep": 0.0,
+  "pair": "link6 -> ARM-INT-P11 park cradle cantilever link6",
+  "rule": 10.0,
+  "ok": false
+ },
+ {
+  "path": "old park -> pre-seat (via [-75.0, -82.0, -20.0, 40.0, -4.0, -45.0]), tool docking",
+  "fcl": -0.05,
+  "brep": 0.0,
+  "pair": "tool-docking -> ARM-INT-P01 riser top plate",
+  "rule": 10.0,
+  "ok": false
+ },
+ {
+  "path": "place CTS-SPN (wafer off)",
+  "fcl": 91.05,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place CTS-SPN (wafer on)",
+  "fcl": 90.69,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick CTS-SPN (wafer off)",
+  "fcl": 91.05,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick CTS-SPN (wafer on)",
+  "fcl": 90.69,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place WET-BNC (wafer off)",
+  "fcl": 89.01,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place WET-BNC (wafer on)",
+  "fcl": 89.01,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick WET-BNC (wafer off)",
+  "fcl": 89.01,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick WET-BNC (wafer on)",
+  "fcl": 89.01,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place CUR-HOT (wafer off)",
+  "fcl": 12.91,
+  "brep": 13.01,
+  "pair": "link2 -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place CUR-HOT (wafer on)",
+  "fcl": 30.02,
   "brep": null,
   "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick CUR-HOT (wafer off)",
+  "fcl": 12.91,
+  "brep": 13.01,
+  "pair": "link2 -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick CUR-HOT (wafer on)",
+  "fcl": 24.76,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place WIO-PAL (wafer off)",
+  "fcl": 100.76,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place WIO-PAL (wafer on)",
+  "fcl": 100.66,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick WIO-PAL (wafer off)",
+  "fcl": 100.76,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick WIO-PAL (wafer on)",
+  "fcl": 100.66,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place WIO-CAS slot 1 (wafer off)",
+  "fcl": 98.94,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place WIO-CAS slot 1 (wafer on)",
+  "fcl": 98.93,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place WIO-CAS slot 3 (wafer off)",
+  "fcl": 98.94,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place WIO-CAS slot 3 (wafer on)",
+  "fcl": 98.94,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place WIO-CAS slot 5 (wafer off)",
+  "fcl": 98.69,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "place WIO-CAS slot 5 (wafer on)",
+  "fcl": 98.68,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "pick WIO-CAS slot 1 (wafer off)",
+  "fcl": 98.81,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "pick WIO-CAS slot 1 (wafer on)",
-  "fcl": 120.65,
+  "fcl": 98.79,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "pick WIO-CAS slot 3 (wafer off)",
-  "fcl": 120.28,
+  "fcl": 98.8,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "pick WIO-CAS slot 3 (wafer on)",
-  "fcl": 120.22,
+  "fcl": 98.8,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "pick WIO-CAS slot 5 (wafer off)",
-  "fcl": 119.5,
+  "fcl": 98.57,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "pick WIO-CAS slot 5 (wafer on)",
-  "fcl": 119.4,
+  "fcl": 98.55,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "place PRS-CHK (wafer off)",
-  "fcl": 69.56,
+  "fcl": 85.12,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "place PRS-CHK (wafer on)",
-  "fcl": 71.76,
+  "fcl": 85.12,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "pick PRS-CHK (wafer off)",
-  "fcl": 69.55,
+  "fcl": 85.12,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "pick PRS-CHK (wafer on)",
-  "fcl": 71.77,
+  "fcl": 85.12,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "RCK:1 couple / release (docking tool)",
-  "fcl": 112.14,
+  "fcl": 97.66,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "RCK:2 couple / release (docking tool)",
-  "fcl": 112.28,
+  "fcl": 95.19,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "RCK:3 couple / release (docking tool)",
-  "fcl": 89.45,
+  "fcl": 90.11,
   "brep": null,
-  "pair": "link2 (decimated bound) -> ARM-INT-P08 park cradle head link3",
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
   "rule": 10.0,
   "ok": true
  },
  {
   "path": "RCK:4 couple / release (docking tool)",
-  "fcl": 68.96,
-  "brep": 69.01,
-  "pair": "tool-docking -> FRM-BAS arm_pedestal",
+  "fcl": 103.02,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "PRS-DCK couple / release (docking tool)",
+  "fcl": 90.03,
+  "brep": null,
+  "pair": "link2 (decimated bound) -> ARM-INT-P10 park cradle cantilever link3",
+  "rule": 10.0,
+  "ok": true
+ },
+ {
+  "path": "RCK:5 fork place / pick",
+  "fcl": 19.96,
+  "brep": 20.01,
+  "pair": "fork-neck -> ARM-INT-P07 park cradle base plate",
   "rule": 10.0,
   "ok": true
  }

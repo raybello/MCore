@@ -10,13 +10,16 @@ Python 3.12+, numpy only. Run from this folder:
 | `reach.py` | vectorised FK used for reach maps and IK seeds |
 | `scene.py` | bench model in the deck frame: PRS (PRS-MFR rev. B, PRS-DCK, PRS-OPT envelope), station bodies, enclosure walls, every hand-off target, riser height, PRS axis, dock-plate offset |
 | `study.py` | sampled joint-space map, map-seeded IK, pose scoring (acceptance limits), approach / release / retreat sequence |
-| `arm_calcs.py` | sections A–K (see its docstring); writes `poses_draft.yaml` and `data/park_f2.json` (the first, point-model park search; superseded) |
+| `arm_calcs.py` | sections A–L (see its docstring; L: the park cradle support, every margin ≥ 2); writes `poses_draft.yaml` and `data/park_f2.json` (the first, point-model park search; superseded) |
 | `arm_calcs_output.txt` | last run |
 | `poses_draft.yaml` | solved joint angles per station and pose: the seed of `config/poses.yaml` (R04) |
 | `data/b601dm_collision_points.csv` | the vendor collision meshes downsampled to 8 mm voxels (centroid + radius), per link frame |
 | `data/make_points.py` | regenerates the point-cloud CSV from the vendor meshes |
 | `park_cradle.py` | park pose and park cradle (MCORE-240): margins, self, cell, envelope, seats and head profile, support LP, pad load, seat and final-leg clearance, power-off sag table, J4 housing proof, TPU hit (sections A–J, see its docstring). Needs the SW-ORC package with `twin/selfcol.py` (PR #77) and the vendor collision meshes (`VENDOR_MESHES`, from `arm_selfcol_cache.py` in SW-ORC) |
 | `park_cradle_output.txt` | last run |
+| `cradle_support.py` | the one source of the park cradle support dimensions (MCORE-240 Step 0, option A′): column at deck (618, 346), P10/P11 cantilevers, P10 43 mm under its head on a C15 post, P07 polygon and its deck-grid pin and bolts; envelope meshes used by `park_cradle.py` (rule 2, sag) and the constants used by `../cad/arm_int_cad.py` |
+| `cradle_frame.py` | 3D Euler-Bernoulli frame (12 DOF beams, Roark J for the bars) used by `arm_calcs.py` L: static, hit, stiffness, first mode |
+| `cradle_stackup.py` | worst-case build stack-up of the cradle's gaps to the nearest static parts (P07 → CTS-SPN M10 3.0 → 1.29 mm, floor 1.0); `cradle_stackup_output.txt` |
 | `park_cradle_renders.py` | renders and GIFs of the cradle into `../img/park_cradle_*` |
 | `data/park.json` | park pose, pre-seat, seats and head profiles, summary; read by `../cad/arm_int_cad.py` and `../cad/park_cradle_brep.py` |
 | `data/park_sag.json`, `data/park_sag.jsonl` | power-off sag paths and results |

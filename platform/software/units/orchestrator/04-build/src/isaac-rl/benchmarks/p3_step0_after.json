@@ -1,0 +1,186 @@
+{
+ "plane_items": [
+  "MCORE-265",
+  "MCORE-240"
+ ],
+ "before_ref": "origin/main",
+ "column_xy": [
+  618.0,
+  346.0
+ ],
+ "before": [
+  {
+   "unit": "CTS-SPN",
+   "part": "M01 base plate",
+   "cradle_part": "ARM-INT-P07 park cradle base plate",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 45785.1
+  },
+  {
+   "unit": "FDR-TRY",
+   "part": "TRY-PLT",
+   "cradle_part": "ARM-INT-P07 park cradle base plate",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 4698.84
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "C17 EBR bottle 50 ml (COTS, simplified)",
+   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 1632.48
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "S03 lock and switch bracket",
+   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 863.68
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "C03 solenoid lock 24 V fail-locked (COTS, simplified)",
+   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 745.7
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "C02 guided cylinder 2x\u00d810 x 55 (COTS, simplified)",
+   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 731.68
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "M10 chemistry tray",
+   "cradle_part": "ARM-INT-P07 park cradle base plate",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 727.77
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "M10 chemistry tray",
+   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 606.35
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "M10 chemistry tray",
+   "cradle_part": "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 546.6
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "C02 guided cylinder 2x\u00d810 x 55 (COTS, simplified)",
+   "cradle_part": "ARM-INT-P07 park cradle base plate",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 441.01
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "C13 exhaust stub PP \u00d832 (COTS, simplified)",
+   "cradle_part": "ARM-INT-P07 park cradle base plate",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 304.45
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "S03 lock and switch bracket",
+   "cradle_part": "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 168.79
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "M01 base plate",
+   "cradle_part": "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 168.79
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "C03 solenoid lock 24 V fail-locked (COTS, simplified)",
+   "cradle_part": "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 157.7
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "S04 reservoir holder (HDPE sheet)",
+   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 71.27
+  },
+  {
+   "unit": "FDR-TRY",
+   "part": "TRY-PLT",
+   "cradle_part": "ARM-INT-C12 park cradle column link6 (COTS, saw-cut)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 52.01
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "S03 lock and switch bracket",
+   "cradle_part": "ARM-INT-P07 park cradle base plate",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 25.2
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "M08 lid arm",
+   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 21.43
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "M08 lid arm",
+   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
+   "lid_dz_mm": 55.0,
+   "volume_mm3": 21.43
+  },
+  {
+   "unit": "CTS-SPN",
+   "part": "S04 reservoir holder (HDPE sheet)",
+   "cradle_part": "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
+   "lid_dz_mm": 0.0,
+   "volume_mm3": 19.84
+  }
+ ],
+ "after_nearest_mm": [
+  {
+   "unit": "CTS-SPN",
+   "mm": 3.0,
+   "part": "M10 chemistry tray",
+   "cradle_part": "ARM-INT-P07 park cradle base plate"
+  },
+  {
+   "unit": "FDR-TRY",
+   "mm": 10.5,
+   "part": "TRY-PLT",
+   "cradle_part": "ARM-INT-C14 park cradle shim-ring pads (COTS, simplified)"
+  },
+  {
+   "unit": "FRM-BAS",
+   "mm": 15.0,
+   "part": "arm_pedestal",
+   "cradle_part": "ARM-INT-P07 park cradle base plate"
+  },
+  {
+   "unit": "ARM-WEE",
+   "mm": 20.11,
+   "part": "WEE-M02 paddle",
+   "cradle_part": "ARM-INT-P07 park cradle base plate"
+  },
+  {
+   "unit": "ARM-RCK",
+   "mm": 24.38,
+   "part": "RCK-S01 base plate C (s5)",
+   "cradle_part": "ARM-INT-P07 park cradle base plate"
+  }
+ ],
+ "after": []
+}

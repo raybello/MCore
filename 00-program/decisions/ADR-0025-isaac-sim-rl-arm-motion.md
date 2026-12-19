@@ -166,7 +166,7 @@ Evidence: `platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks
   0 such passes afterwards, Python and native identical, check_path speed unchanged, stored transits re-planned
   (SW-ORC design 8.3).
 
-### Phase 3 Step 0: CTS-SPN lid vs the ARM-INT park cradle (open, with the owner)
+### Phase 3 Step 0: CTS-SPN lid vs the ARM-INT park cradle (resolved 2026-12-19, option A′)
 
 The M08 contact is a symptom. The park cradle (PR #84, 2026-12-16 07:18) was designed while the front strip was empty;
 layout E (ADR-0023, the same day) then gave ICD-01 §1.7 CTS zone x 440–620, y 30–330 to the coater. Neither unit's CAD
@@ -178,13 +178,22 @@ exhaust stub 304, lid arm M08 21.4 mm³ (the only moving pair). Every fix needs 
 re-search the park pose; C: redesign the coater's −X end; D: move CTS-SPN, not viable) went to the owner on
 2026-12-19. The twin path check, the mechanism stroke and Test C are re-run with the chosen fix.
 
+**Resolution (owner, 2026-12-19): option A′**, one outboard column with two cantilevers (B would have changed
+FDR-TRY). ARM-INT ([MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/)) keeps the park pose and seats; a
+1 × 1/8 in 6061 tube column at deck (618, 346), outside the CTS zone, carries the heads on Carvera cantilevers above
+the CTS (210) and FDR (150) caps, P10 43 mm under the link3 head on a post so link2 clears it on the FDR picks. The
+first spot (626, 312) failed the rack check (the fork in RCK slot 5 carried within 0 mm of the column) and (600, 345)
+put the column block 2 mm under link2 on CUR-HOT. Result: 0 mm³ with every unit (CTS lid at 0–55 mm), the CTS lid
+strokes 99.999 % in PhysX, 32/32 SW-ORC plans, transits re-planned, every support margin ≥ 2 (smallest × 2.4, the
+tie-rod). ICD-01 records the envelope as a named exception (PGM-REQ). Details: ARM-INT design §6.2 "Step 0".
+
 ## Phase 6 carry-forward
 
 - **Worst-case friction:** training uses μ_d = μ_s (Phase 2), and PhysX's slip onset follows μ_d. The Phase 6
   validation harness ([MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/)) must also run
   **μ_d = 0.85 μ_s** (the lower end of the training randomisation: earliest slip, tan θ ≈ 0.87 μ_s) on every
   wafer-carrying policy and report the slip margin there, not only at μ_d = μ_s.
-- The CTS-SPN / ARM-INT clash above (Phase 3 Step 0) must be resolved before Phase 6 strokes the CTS lid in the loop.
+- The CTS-SPN / ARM-INT clash above (Phase 3 Step 0) is resolved (option A′); Phase 6 may stroke the CTS lid in the loop.
 - Phase 6 parity must include the vendor-mesh gap of the twin's point model (Phase 3 finding) once its fix is decided.
 
 ## Consequences

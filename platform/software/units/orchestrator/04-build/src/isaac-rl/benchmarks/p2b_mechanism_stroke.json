@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "plane_item": "MCORE-270",
-  "timestamp_utc": "2026-12-19T03:48:03Z",
-  "mcore_git_sha": "a1c7ac55a15e1ae21c248dbe8f30e805244bd2d4",
-  "transits_geometry_hash16": "87b42ae1a08aacc7",
+  "timestamp_utc": "2026-12-19T16:09:48Z",
+  "mcore_git_sha": "2f4e9c45405bf1f394087aa4ef64fea9632c6a17",
+  "transits_geometry_hash16": "879845c513873fb6",
   "physics_dt_s": 0.0020833333333333333,
   "deactivated_prims": [],
-  "wall_clock_s": 25.89,
+  "wall_clock_s": 25.93,
   "drives": {
     "CTS-SPN.lid": {
       "key": "CTS-SPN.lid",
@@ -72,21 +72,21 @@
   "results": {
     "CTS-SPN.lid": {
       "key": "CTS-SPN.lid",
-      "reached_open": 0.0,
-      "hold_err_open_mm": 54.999997,
-      "hold_err_closed_mm": 8e-06,
-      "max_track_err_mm": 54.999997,
-      "max_penetration_mm": 1.980932,
-      "worst_contact": "ARM_INT_C12_park_cradle_column_link3_COTS_saw_cut @ settle 0.0000",
+      "reached_open": 0.999995,
+      "hold_err_open_mm": 0.00028,
+      "hold_err_closed_mm": 0.0,
+      "max_track_err_mm": 0.004971,
+      "max_penetration_mm": 0.0,
+      "worst_contact": "M06_bowl @ settle 0.0000",
       "finite": true,
       "checks": {
         "finite": true,
-        "full_stroke": false,
-        "hold_open": false,
+        "full_stroke": true,
+        "hold_open": true,
         "hold_closed": true,
-        "no_interpenetration": false
+        "no_interpenetration": true
       },
-      "passed": false
+      "passed": true
     },
     "WET-BNC.lid": {
       "key": "WET-BNC.lid",
@@ -143,5 +143,5 @@
       "passed": true
     }
   },
-  "passed": false
+  "passed": true
 }

@@ -61,7 +61,8 @@ structure:                  # owner direction 2026-12-15: every part of these gr
     - {bodies: [link1], parts: ["ARM-INT-P01 riser top plate"]}   # base_link (not a twin body) sits on P01; link1 turns on it
   cradle:                   # ARM-INT park cradle (SW-ORC-R37; ARM-INT design 6.2, review.md items 24-31, MCORE-240):
                             # floors owned by the cradle bodies, not exclusions; the real cell applies them too
-    parts: ["ARM-INT-P0[789] park cradle*", "ARM-INT-C1[2-5] park cradle*"]
+    parts: ["ARM-INT-P0[789] park cradle*", "ARM-INT-P1[01] park cradle*", "ARM-INT-C1[2-5] park cradle*"]   # P10/P11: the
+                            # outboard cantilevers (MCORE-240 Step 0, option A')
     seating:                # designed fit: the seating link rests on its own head (TPU pad faces) at park and on the
       "ARM-INT-P08 park cradle head link3": [link3]   # fixed final leg
       "ARM-INT-P09 park cradle head link6": [link6]
