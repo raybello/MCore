@@ -580,5 +580,71 @@
     "margin_mm": 110.22
    }
   }
+ },
+ "exact_margin": {
+  "model": "strict twin (mcore_orc.twin), exact meshes",
+  "smallest": {
+   "pair": [
+    "link6",
+    "SELF:fork-neck"
+   ],
+   "distance_mm": 32.96,
+   "rule_mm": 5.0,
+   "margin_mm": 27.96,
+   "lower_bound": false
+  },
+  "exact": true,
+  "five_smallest": [
+   {
+    "pair": [
+     "link6",
+     "SELF:fork-neck"
+    ],
+    "distance_mm": 32.96,
+    "rule_mm": 5.0,
+    "margin_mm": 27.96,
+    "lower_bound": false
+   },
+   {
+    "pair": [
+     "link5",
+     "WET-EXH"
+    ],
+    "distance_mm": 49.79,
+    "rule_mm": 20.0,
+    "margin_mm": 29.79,
+    "lower_bound": true
+   },
+   {
+    "pair": [
+     "link3",
+     "SELF:link6"
+    ],
+    "distance_mm": 36.9,
+    "rule_mm": 5.0,
+    "margin_mm": 31.9,
+    "lower_bound": false
+   },
+   {
+    "pair": [
+     "wafer",
+     "PRS-CHK"
+    ],
+    "distance_mm": 54.03,
+    "rule_mm": 20.0,
+    "margin_mm": 34.03,
+    "lower_bound": true
+   },
+   {
+    "pair": [
+     "fork-neck",
+     "PRS-CHK"
+    ],
+    "distance_mm": 57.15,
+    "rule_mm": 20.0,
+    "margin_mm": 37.15,
+    "lower_bound": true
+   }
+  ]
  }
 }

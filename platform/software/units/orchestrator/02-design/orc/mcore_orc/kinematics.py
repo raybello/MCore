@@ -43,9 +43,10 @@ PARK_EXIT_DEG = tuple(a + b for a, b in zip(PARK_DEG, PARK_EXIT_DELTA))
 # state on the strict twin (joint margin 30 deg).
 HUB_DEG = (0.0, -70.0, -35.0, 60.0, 0.0, 0.0)
 # Wafer transit hub (MCORE-266 Step 0b, owner paddle tilt bound 2026-12-19): the paddle is tilted 65 deg at HUB_DEG, so
-# with a wafer on the fork transits pass and hold here instead: paddle level (tilt 0.0 deg), strict twin clear by
-# >= 14.8 mm over its rule (lower bound, link4 to the fork neck, self rule 5 mm; nearest static pair wafer to PRS-FST
-# 69.6 / 20 mm), joint margin 30.5 deg, sigma_min 0.128 m/rad
+# with a wafer on the fork transits pass and hold here instead: paddle level (tilt 0.0 deg); smallest clearance
+# margin 27.96 mm (strict twin, exact meshes: link6 to the fork neck 32.96 mm, self rule 5 mm; every pair the twin
+# reports as a lower bound lies above it; wafer_hub.json exact_margin; the GPU evaluator's 8.76 mm there is its lower
+# bound, link4 to the fork neck, not refined); joint margin 30.5 deg, sigma_min 0.128 m/rad
 # (twin-native/bench/wafer_hub.py, wafer_hub.json: the hub's TCP + (-50, +100, +100) mm, paddle heading 180 deg).
 # ARM-INT reviews the pose (PM review in the Step 0b PR).
 HUB_WAFER_DEG = (-23.921, -91.366, -41.676, 29.918, -59.447, -77.978)

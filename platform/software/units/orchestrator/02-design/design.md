@@ -621,9 +621,12 @@ setting (rule class `PADDLE_TILT`, a CMDP cost and a barrier). `tests/test_paddl
 
 Planning under the bound needed three changes in `cell.py`:
 * **Level wafer hub** `kinematics.HUB_WAFER_DEG` = [−23.921, −91.366, −41.676, 29.918, −59.447, −77.978]°
-  (`bench/wafer_hub.py`: IK search around the hub's TCP, hand-off orientation; paddle level, strict twin clear by
-  ≥ 14.8 mm over its rule (lower bound: link4 to the fork neck, self rule 5 mm; the nearest static pair, wafer →
-  PRS-FST, 69.6 / 20 mm), joint margin 30.5°, σ_min 0.128 m/rad). Wafer transits pass through it (`K.hub(wafer)`)
+  (`bench/wafer_hub.py`: IK search around the hub's TCP, hand-off orientation; paddle level; smallest
+  clearance margin **27.96 mm**, strict twin on exact meshes: link6 to the fork neck, 32.96 mm against the 5 mm self
+  rule; every pair the twin reports as a lower bound lies above it (`wafer_hub.json` `exact_margin`). The GPU
+  evaluator gives 8.76 mm there: its lower bound for link4 to the fork neck, a pair beyond its 5 mm refine band and
+  so not refined (`isaac-rl/benchmarks/p3_wafer_hub.json`); the search ranked candidates on the twin's reported values,
+  hull lower bounds included (14.82 mm here). Joint margin 30.5°, σ_min 0.128 m/rad). Wafer transits pass through it (`K.hub(wafer)`)
   and the arm holds a wafer there (`park_hold`). An ARM-INT pose: PM review in the MCORE-266 Step 0b PR; ARM-INT
   design R04.
 * **Level-paddle swing candidates** (`Cell._level_arc`): lift, retract, a swing about the arm axis with the

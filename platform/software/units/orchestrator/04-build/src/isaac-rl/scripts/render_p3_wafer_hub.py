@@ -10,7 +10,10 @@ Generated from the twin pack (geometry of the live SW-ORC twin) and the stored t
   frame labelled.
 * ``img/p3_wafer_leg.gif``: one stored wafer transit leg through the wafer hub (the longest), every sample, with the
   paddle tilt against the bound (``rules.wafer_paddle_tilt_deg``) and the smallest clearance margin over every rule
-  (GPU evaluator, stricter than the twin).
+  as the GPU evaluator gives it (a lower bound: pairs beyond rule + 5 mm are not refined).
+
+Margins: the GPU evaluator's are lower bounds (labelled so); at the wafer hub the strict twin's exact smallest margin
+is read from ``twin-native/bench/wafer_hub.json`` (``exact_margin``) and shown beside it.
 
     set CUDA_VISIBLE_DEVICES=0
     C:\\venvs\\mcore-isaac\\Scripts\\python.exe scripts\\render_p3_wafer_hub.py
@@ -123,6 +126,23 @@ def _min_margin(res, e) -> tuple[float, str]:
     return best
 
 
+WAFER_HUB_JSON = "platform/software/units/orchestrator/04-build/src/twin-native/bench/wafer_hub.json"
+
+
+def _twin_exact(q) -> dict | None:
+    """The strict twin's exact smallest margin at q, if wafer_hub.json holds it for this pose."""
+    p = find_repo_root() / WAFER_HUB_JSON
+    if not p.exists():
+        return None
+    d = json.loads(p.read_text(encoding="utf-8"))
+    em = d.get("exact_margin") or {}
+    row = d.get("hub_wafer_deg_row") or {}
+    if not em.get("smallest") or max(abs(a - b) for a, b in zip(row.get("q_deg", [1e9] * 6), q)) > 0.01:
+        return None
+    return {"margin_mm": em["smallest"]["margin_mm"], "pair": em["smallest"]["pair"], "exact": em.get("exact"),
+            "model": em.get("model")}
+
+
 def hub_png(ev, bound) -> dict:
     hub, wh = _const("HUB_DEG"), _const("HUB_WAFER_DEG")
     sc = ev.scene([{"q_deg": hub, "tool": "fork", "wafer": True, "own_station": ["RCK"]},
@@ -141,9 +161,16 @@ def hub_png(ev, bound) -> dict:
         axs[row, 0].set_title(f"{name}  q = {[round(v, 1) for v in q]}", fontsize=9, loc="left")
         axs[row, 1].set_title(f"paddle tilt {t:.1f} deg (bound {bound:.0f} deg with a wafer)"
                               f" {'REFUSED' if t > bound else 'ok'}", fontsize=10, color=col)
-        axs[row, 2].set_title(f"smallest clearance margin {m:.1f} mm ({cls})", fontsize=9)
-        out[name.split()[0]] = {"q_deg": q, "paddle_tilt_deg": round(t, 2), "min_margin_mm": round(float(m), 2),
-                                "min_margin_class": cls}
+        tx = _twin_exact(q)
+        title = f"GPU evaluator lower bound {m:.2f} mm ({cls})"
+        if tx:
+            title = f"strict twin, exact: {tx['margin_mm']:.2f} mm ({tx['pair'][0]} - {tx['pair'][1]})\n" + title
+        axs[row, 2].set_title("smallest clearance margin over its rule\n" + title, fontsize=8)
+        out[name.split()[0]] = {"q_deg": q, "paddle_tilt_deg": round(t, 2),
+                                "gpu_min_margin_mm": round(float(m), 2), "gpu_min_margin_class": cls,
+                                "gpu_model": "GPU evaluator (training aid): lower bound, pairs beyond rule + 5 mm "
+                                             "not refined",
+                                "twin_exact_margin": tx}
     for c, view in enumerate(VIEWS):
         axs[0, c].text(0.01, 0.99, {"plan": "plan", "front": "front elevation", "side": "side elevation"}[view],
                        transform=axs[0, c].transAxes, va="top", fontsize=8, color="#37474f")
@@ -213,7 +240,7 @@ def leg_gif(ev, bound) -> dict:
         ax.set_ylim(-5, 80)
         ax.set_xlabel("sample", fontsize=8)
         ax.set_ylabel("min margin to a rule [mm]", fontsize=8)
-        ax.set_title(f"smallest clearance margin {margins[e]:.1f} mm", fontsize=9)
+        ax.set_title(f"smallest clearance margin {margins[e]:.1f} mm (GPU evaluator, lower bound)", fontsize=9)
         fig.suptitle(f"MCORE-266 Step 0b · stored wafer leg through the wafer hub (stations {', '.join(k[4])}), "
                      "GPU evaluator", fontsize=10)
         fig.tight_layout()
@@ -225,7 +252,8 @@ def leg_gif(ev, bound) -> dict:
     imgs[0].save(IMG / "p3_wafer_leg.gif", save_all=True, append_images=imgs[1:], duration=110, loop=0, optimize=True)
     torch.cuda.synchronize()
     return {"stations": k[4], "samples": len(q), "tilt_max_deg": round(max(tilts), 2),
-            "min_margin_mm": round(float(min(margins)), 2)}
+            "gpu_min_margin_mm": round(float(min(margins)), 2),
+            "gpu_model": "GPU evaluator (training aid): lower bound, pairs beyond rule + 5 mm not refined"}
 
 
 def main() -> None:

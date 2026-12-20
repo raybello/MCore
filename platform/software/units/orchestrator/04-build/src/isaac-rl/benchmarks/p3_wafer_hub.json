@@ -12,8 +12,10 @@
     0.0
    ],
    "paddle_tilt_deg": 65.0,
-   "min_margin_mm": 6.08,
-   "min_margin_class": "STRUCT_ARM"
+   "gpu_min_margin_mm": 6.08,
+   "gpu_min_margin_class": "STRUCT_ARM",
+   "gpu_model": "GPU evaluator (training aid): lower bound, pairs beyond rule + 5 mm not refined",
+   "twin_exact_margin": null
   },
   "HUB_WAFER_DEG": {
    "q_deg": [
@@ -25,8 +27,18 @@
     -77.978
    ],
    "paddle_tilt_deg": 0.0,
-   "min_margin_mm": 8.76,
-   "min_margin_class": "SELF"
+   "gpu_min_margin_mm": 8.76,
+   "gpu_min_margin_class": "SELF",
+   "gpu_model": "GPU evaluator (training aid): lower bound, pairs beyond rule + 5 mm not refined",
+   "twin_exact_margin": {
+    "margin_mm": 27.96,
+    "pair": [
+     "link6",
+     "SELF:fork-neck"
+    ],
+    "exact": true,
+    "model": "strict twin (mcore_orc.twin), exact meshes"
+   }
   }
  },
  "leg": {
@@ -36,6 +48,7 @@
   ],
   "samples": 66,
   "tilt_max_deg": 27.81,
-  "min_margin_mm": 0.58
+  "gpu_min_margin_mm": 0.58,
+  "gpu_model": "GPU evaluator (training aid): lower bound, pairs beyond rule + 5 mm not refined"
  }
 }

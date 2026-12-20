@@ -50,6 +50,44 @@ def sigma_min(q) -> float:
     return float(np.linalg.svd(J, compute_uv=False)[-1])
 
 
+def exact_margin(tw: Twin, q) -> dict:
+    """The strict twin's smallest clearance margin at q (fork with a wafer, stations served RCK, lids closed), exact.
+
+    `check_pose` reports some pairs as lower bounds: a static pair beyond rule + 25 mm as its box gap, a self pair whose
+    convex hull clears the rule as the hull distance. Here every self pair is measured on the exact meshes (vendor link
+    BVH and the tool bodies, deviations subtracted, no hull pre-check); a static pair keeps the twin's value, exact
+    below rule + 25 mm. The minimum over every rule but the contact-only self rule of links one apart is exact when every
+    pair still given as a lower bound lies above it (`exact` = True)."""
+    import fcl
+
+    for k in tw.articulation_values:
+        tw.set_articulation(k, 0.0)
+    r = tw.check_pose(q, "fork", True, ("RCK",))
+    rows = []
+    for p in r.min_by_pair:
+        if p.rule_mm < -1e8 or p.b == "SELF":
+            continue
+        rows.append({"pair": [p.a, p.b], "distance_mm": p.distance_mm, "rule_mm": p.rule_mm,
+                     "margin_mm": round(p.distance_mm - p.rule_mm, 2), "lower_bound": p.bound})
+    sc = tw.selfcheck
+    objs = sc._objects(q, "fork", True)
+    req = fcl.DistanceRequest()
+    rules = {(p.a, p.b_part): p.rule_mm for p in r.min_by_pair if p.b == "SELF"}
+    for a, b in sc.pairs(objs):
+        rule = rules.get((a, b))
+        if rule is None or rule == 0.0:   # contact-only self rule (links one apart) or not reported
+            continue
+        d = float(fcl.distance(objs[a][0], objs[b][0], req, fcl.DistanceResult())) - objs[a][1] - objs[b][1]
+        rows.append({"pair": [a, f"SELF:{b}"], "distance_mm": round(d, 2), "rule_mm": rule,
+                     "margin_mm": round(d - rule, 2), "lower_bound": False})
+    rows.sort(key=lambda x: x["margin_mm"])
+    exact = [x for x in rows if not x["lower_bound"]]
+    best = exact[0] if exact else None
+    bounds_above = all(x["margin_mm"] >= best["margin_mm"] for x in rows if x["lower_bound"]) if best else False
+    return {"model": "strict twin (mcore_orc.twin), exact meshes", "smallest": best, "exact": bounds_above,
+            "five_smallest": rows[:5]}
+
+
 def hold_clearance(tw: Twin, q) -> dict:
     """At the wafer hub (the hold pose with a wafer): the nearest park-cradle part and the nearest CTS-SPN part (its
     lid at 0 and 1, the other lids closed; and every lid and the shutter open), fork with a wafer, strict twin."""
@@ -119,7 +157,8 @@ def main() -> None:
            # the pose in kinematics.HUB_WAFER_DEG: one of the best (ties broken by the joint margin, then the order)
            "hub_wafer_deg_row": next((r for r in rows if hasattr(K, "HUB_WAFER_DEG") and
                                       max(abs(a - b) for a, b in zip(r["q_deg"], K.HUB_WAFER_DEG)) < 0.01), None),
-           "hold": hold_clearance(tw, list(getattr(K, "HUB_WAFER_DEG", rows[0]["q_deg"] if rows else hub)))}
+           "hold": hold_clearance(tw, list(getattr(K, "HUB_WAFER_DEG", rows[0]["q_deg"] if rows else hub))),
+           "exact_margin": exact_margin(tw, list(getattr(K, "HUB_WAFER_DEG", rows[0]["q_deg"] if rows else hub)))}
     a.json.write_text(json.dumps(out, indent=1))
     print(json.dumps({k: v for k, v in out.items() if k != "top"}, indent=1))
     for r in rows[:8]:

@@ -241,8 +241,9 @@ The changer comes down vertically, as PRS-DCK designs it, at ≤ 2 mm/s latched 
   the hand-off orientation (`R_flange_fork`, paddle level, tilt 0.0°) at the old hub's TCP + (−50, +100, +100) mm,
   paddle heading 180°, picked by a clearance search (`platform/software/units/orchestrator/04-build/src/twin-native/
   bench/wafer_hub.py`, `wafer_hub.json`: 100 grid positions × 24 headings, strict twin with the fork and a wafer):
-  smallest clearance ≥ 14.8 mm over its rule (a lower bound: link4 to the fork neck, self rule 5 mm; the nearest static
-  pair wafer → PRS-FST 69.6 / 20 mm), joint margin 30.5° (rule 10°), σ_min
+  smallest clearance margin 27.96 mm (strict twin, exact meshes: link6 to the fork neck, 32.96 mm against the 5 mm
+  self rule; every pair the twin reports as a lower bound lies above it; `wafer_hub.json` `exact_margin`; the GPU
+  evaluator's 8.76 mm is its unrefined lower bound for link4 to the fork neck), joint margin 30.5° (rule 10°), σ_min
   0.128 m/rad (floor 0.10, `calcs/study.py`). Hold-time clearance there: the park cradle 81.1 mm (link1 → P10
   cantilever, rule 10), CTS-SPN 151.4 mm with the lid closed and 130.2 mm with it raised (rule 20; box-gap lower
   bounds). Renders: `isaac-rl/img/p3_wafer_hub.png` (both hubs, tilt labelled), `isaac-rl/img/p3_wafer_leg.gif` (a
