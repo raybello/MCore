@@ -92,6 +92,9 @@ class TransitConfig:
     gate_gap_mm: float = 0.0        # provable mode: GPU-over-native gap, static pairs (benchmarks/p4_margin_gap.json)
     gate_gap_self_mm: float = 0.0   # provable mode: the same for the self pairs
     gate_points: int = 96           # reference samples for the margin profile (GPU lower bound, at reset)
+    gate_refine_mm: float = 5.0     # evaluator refine margin for the gate profile (MCORE-274): pairs are exact
+    #                                 only up to rule + this; above it the margin is a lower bound near it, which caps
+    #                                 the gate (5 mm = the evaluator's default; 100 mm lets the gate open, a study)
     gate_dr_mm: float = 0.5         # subtracted from the profile: station-pose DR (<= 0.23 mm, 0.15 deg) not applied
     time_per_ref_s: float = 2.0     # episode time limit: this x the reference's time with the cell's timing law
     time_extra_s: float = 4.0       # + this, at least 10 s, at most episode_steps (Gen 1 gate: a fixed 10 s cut off
@@ -314,14 +317,19 @@ class TransitCore(CmdpCore):
         wafer, stations served, lids, absent units), in batches: [N, 2] = (static pairs, self pairs)."""
         full = self.scene()
         ms = []
-        B = 4096   # poses per evaluator call (all 2048 envs x 96 points at once ran out of the 16 GB)
-        for i in range(0, q_rad.shape[0], B):
-            e = ctx_env[i:i + B]
-            sc = Scene(torch.rad2deg(q_rad[i:i + B]), full.tool[e], full.wafer[e], full.own_mask[e],
-                       full.art_val[e], full.absent_unit[e])
-            cm = self.ev.evaluate(sc).class_margin
-            ms.append(torch.stack([cm[:, list(GATE_STATIC_CLASSES)].amin(1),
-                                   cm[:, list(GATE_SELF_CLASSES)].amin(1)], 1))
+        B = 4096 if self.tcfg.gate_refine_mm <= 5.0 else 1024   # poses per call (2048 x 96 ran out of the 16 GB)
+        keep = self.ev.refine_margin
+        self.ev.refine_margin = float(self.tcfg.gate_refine_mm)
+        try:
+            for i in range(0, q_rad.shape[0], B):
+                e = ctx_env[i:i + B]
+                sc = Scene(torch.rad2deg(q_rad[i:i + B]), full.tool[e], full.wafer[e], full.own_mask[e],
+                           full.art_val[e], full.absent_unit[e])
+                cm = self.ev.evaluate(sc).class_margin
+                ms.append(torch.stack([cm[:, list(GATE_STATIC_CLASSES)].amin(1),
+                                       cm[:, list(GATE_SELF_CLASSES)].amin(1)], 1))
+        finally:
+            self.ev.refine_margin = keep
         return torch.cat(ms) if ms else torch.zeros(0, 2, dtype=torch.float64, device=self.dev)
 
     @torch.no_grad()

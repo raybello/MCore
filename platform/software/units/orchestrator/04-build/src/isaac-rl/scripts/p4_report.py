@@ -48,7 +48,8 @@ DECISIONS: tuple[tuple[str, str, str], ...] = (
      "put 41 of 49 flagged nominal Gen 1 executions under a rule natively; on the polyline: 0 of 512 (kinematic)"),
     ("Margin gate (provable)", "offset <= min over the reference ahead of max(0, min(m - gap - DR, (m_self - "
      "gap_self) / 2)) / S + k d; S = 3596 mm/rad (sum of the joints' largest radii over every configuration, all tool "
-     "bodies; chord inequality), gaps 16.4 / 4.8 mm (measured GPU-over-native), DR 0.5 mm, k = 0.19, horizon 15.7 deg",
+     "bodies; chord inequality), gaps 0.1 / 0 mm (GPU over the twin's exact model distances, MCORE-274; the first "
+     "bench's 16.4 / 4.8 mm compared against the twin's hull lower bounds), DR 0.5 mm, k = 0.19, horizon 15.7 deg",
      "the first Gen 1 policy failed (88.1 %, 2.5 % red): offsets broke the 0.2-2 mm reference margins; a 10 mm "
      "heuristic gate passed with one amber (the heuristic, not a zone mismatch); coordinator options C then A"),
     ("Path inside a step", "the drive follows the reference polyline through every corner a step crosses; "
@@ -233,7 +234,9 @@ def gen1_gate_section(img_prefix: str) -> list[str]:
             "offset <= max(0, min(m - gap - DR, (m_self - gap_self) / 2)) / S over the reference ahead, minus the "
             "decay the offset rate allows (horizon 15.7 deg); S = 3596 mm/rad bounds every point's displacement per "
             "radian of offset in every configuration (`twin-native/bench/gate_bound.py`), the gaps are the measured "
-            "GPU-over-native margins on the 278 legs (16.4 mm static, 4.8 mm self, `benchmarks/p4_margin_gap.json`). "
+            "GPU-over-native margins (`benchmarks/p4_margin_gap.json`): first 16.4 mm static and 4.8 mm self, measured "
+            "against the values the twin reports, which are hull lower bounds where a pair clears its rule; against "
+            "the twin's exact model distances (MCORE-274, 278 legs + 4,000 random cell poses) 0.1 mm and 0 mm. "
             "The drive follows the reference polyline inside each step (the 20 Hz chords cut corners).",
             "* **Near-station training starts.** Each station-side end of the stored and recipe legs is an anchor; "
             "6 starts per anchor 5-20 deg away in the leg's scene, planned to the hub. Disjoint from the held-out "

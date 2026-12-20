@@ -7,7 +7,7 @@
 "ckpt": "C:\\Users\\raymo\\orca\\workspaces\\MCore\\isaac-sim-p4\\.work\\p4\\gen1\\model_148.pt",
 "seed": 9266,
 "store": [
-"C:\\Users\\raymo\\orca\\workspaces\\MCore\\isaac-sim-p4\\.work\\p4\\gen1\\eval_provable2\\heldout.jsonl"
+"C:\\Users\\raymo\\orca\\workspaces\\MCore\\isaac-sim-p4\\.work\\p4\\gen1\\eval_m274_r5\\heldout.jsonl"
 ],
 "heldout_pairs": 198,
 "episodes": 278,
@@ -18,9 +18,10 @@
 "plant_dr": null,
 "gate_mode": "provable",
 "gate_scale_mm": 10.0,
+"gate_refine_mm": 5.0,
 "gate_S_mm_per_rad": 3596.363,
-"gate_gap_mm": 16.4,
-"wall_s": 283.7
+"gate_gap_mm": 0.1,
+"wall_s": 278.2
 },
 "checker": "mcore_twin_native, strict twin, interval proof to 0.05 mm of arc",
 "summary": {
@@ -33,7 +34,7 @@
 "gpu_success": 1.0,
 "native_red": 0,
 "native_amber": 0,
-"intervals": 321696,
+"intervals": 321708,
 "bisected_intervals": 0,
 "subsamples": 0,
 "misses": 0,
@@ -95,8 +96,8 @@
 "executed_only_violation": 0,
 "commanded_min_margin_mm": 0.0,
 "margin_change_mm": {
-"min": -0.040000000000000036,
-"p05": 0.0,
+"min": -0.11,
+"p05": -0.010000000000000009,
 "median": 0.0
 }
 },
@@ -127,8 +128,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.134,
-"min_margin_mm": 1.31,
+"max_arc_mm": 1.131,
+"min_margin_mm": 1.32,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -162,7 +163,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.065,
+"max_arc_mm": 1.066,
 "min_margin_mm": 1.94,
 "collision": false,
 "violation": false,
@@ -197,8 +198,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.333,
-"min_margin_mm": 1.99,
+"max_arc_mm": 0.332,
+"min_margin_mm": 2.0,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -212,7 +213,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.99
+"cmd_min_margin_mm": 2.0
 },
 {
 "env": 3,
@@ -233,7 +234,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.033,
-"min_margin_mm": 1.18,
+"min_margin_mm": 1.19,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -247,7 +248,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.18
+"cmd_min_margin_mm": 1.19
 },
 {
 "env": 4,
@@ -267,8 +268,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.036,
-"min_margin_mm": 0.12,
+"max_arc_mm": 1.033,
+"min_margin_mm": 0.07,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -282,7 +283,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.0
+"cmd_min_margin_mm": 0.08
 },
 {
 "env": 5,
@@ -303,7 +304,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.272,
-"min_margin_mm": 0.0,
+"min_margin_mm": 0.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -337,8 +338,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.224,
-"min_margin_mm": 0.51,
+"max_arc_mm": 1.219,
+"min_margin_mm": 0.5,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -372,8 +373,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.196,
-"min_margin_mm": 0.03,
+"max_arc_mm": 1.193,
+"min_margin_mm": 0.02,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -387,7 +388,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.03
+"cmd_min_margin_mm": 0.02
 },
 {
 "env": 8,
@@ -443,7 +444,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.246,
-"min_margin_mm": 0.1,
+"min_margin_mm": 0.09,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -457,7 +458,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.1
+"cmd_min_margin_mm": 0.09
 },
 {
 "env": 10,
@@ -478,7 +479,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.004,
-"min_margin_mm": 1.44,
+"min_margin_mm": 1.48,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -512,7 +513,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.134,
+"max_arc_mm": 1.131,
 "min_margin_mm": 1.51,
 "collision": false,
 "violation": false,
@@ -547,8 +548,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.223,
-"min_margin_mm": 1.47,
+"max_arc_mm": 1.227,
+"min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -562,7 +563,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.47
+"cmd_min_margin_mm": 1.46
 },
 {
 "env": 13,
@@ -617,7 +618,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.184,
+"max_arc_mm": 1.183,
 "min_margin_mm": 0.01,
 "collision": false,
 "violation": false,
@@ -652,8 +653,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.48,
-"min_margin_mm": 1.48,
+"max_arc_mm": 1.481,
+"min_margin_mm": 1.5,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -667,7 +668,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.48
+"cmd_min_margin_mm": 1.5
 },
 {
 "env": 16,
@@ -687,7 +688,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.054,
+"max_arc_mm": 1.053,
 "min_margin_mm": 0.79,
 "collision": false,
 "violation": false,
@@ -722,7 +723,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.063,
+"max_arc_mm": 1.06,
 "min_margin_mm": 1.52,
 "collision": false,
 "violation": false,
@@ -792,8 +793,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.227,
-"min_margin_mm": 1.53,
+"max_arc_mm": 1.226,
+"min_margin_mm": 1.54,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -862,7 +863,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.238,
+"max_arc_mm": 1.233,
 "min_margin_mm": 1.47,
 "collision": false,
 "violation": false,
@@ -897,7 +898,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.339,
+"max_arc_mm": 1.34,
 "min_margin_mm": 0.01,
 "collision": false,
 "violation": false,
@@ -932,8 +933,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.18,
-"min_margin_mm": 1.49,
+"max_arc_mm": 1.176,
+"min_margin_mm": 1.48,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -947,7 +948,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.49
+"cmd_min_margin_mm": 1.48
 },
 {
 "env": 24,
@@ -967,8 +968,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.223,
-"min_margin_mm": 0.02,
+"max_arc_mm": 1.225,
+"min_margin_mm": 0.11,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -982,7 +983,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.02
+"cmd_min_margin_mm": 0.11
 },
 {
 "env": 25,
@@ -1002,7 +1003,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.101,
+"max_arc_mm": 1.099,
 "min_margin_mm": 1.53,
 "collision": false,
 "violation": false,
@@ -1037,7 +1038,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.091,
+"max_arc_mm": 1.082,
 "min_margin_mm": 1.5,
 "collision": false,
 "violation": false,
@@ -1052,7 +1053,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.49
+"cmd_min_margin_mm": 1.5
 },
 {
 "env": 27,
@@ -1072,7 +1073,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.177,
+"max_arc_mm": 1.18,
 "min_margin_mm": 0.9,
 "collision": false,
 "violation": false,
@@ -1107,7 +1108,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.127,
+"max_arc_mm": 1.124,
 "min_margin_mm": 1.54,
 "collision": false,
 "violation": false,
@@ -1177,8 +1178,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.15,
-"min_margin_mm": 0.26,
+"max_arc_mm": 1.149,
+"min_margin_mm": 0.24,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -1192,7 +1193,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.26
+"cmd_min_margin_mm": 0.24
 },
 {
 "env": 31,
@@ -1212,8 +1213,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.679,
-"min_margin_mm": 1.49,
+"max_arc_mm": 0.682,
+"min_margin_mm": 1.51,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -1227,7 +1228,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.49
+"cmd_min_margin_mm": 1.51
 },
 {
 "env": 32,
@@ -1247,7 +1248,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.081,
+"max_arc_mm": 1.082,
 "min_margin_mm": 1.53,
 "collision": false,
 "violation": false,
@@ -1282,8 +1283,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.714,
-"min_margin_mm": 1.51,
+"max_arc_mm": 0.713,
+"min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -1297,7 +1298,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.51
+"cmd_min_margin_mm": 1.47
 },
 {
 "env": 34,
@@ -1317,7 +1318,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.463,
+"max_arc_mm": 1.462,
 "min_margin_mm": 1.57,
 "collision": false,
 "violation": false,
@@ -1352,7 +1353,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.098,
+"max_arc_mm": 1.099,
 "min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
@@ -1387,8 +1388,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.182,
-"min_margin_mm": 11.11,
+"max_arc_mm": 1.183,
+"min_margin_mm": 11.12,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -1402,7 +1403,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 11.11
+"cmd_min_margin_mm": 11.12
 },
 {
 "env": 37,
@@ -1422,7 +1423,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.13,
+"max_arc_mm": 1.132,
 "min_margin_mm": 1.49,
 "collision": false,
 "violation": false,
@@ -1437,7 +1438,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.49
+"cmd_min_margin_mm": 1.48
 },
 {
 "env": 38,
@@ -1492,7 +1493,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.271,
+"max_arc_mm": 1.266,
 "min_margin_mm": 7.22,
 "collision": false,
 "violation": false,
@@ -1528,7 +1529,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.546,
-"min_margin_mm": 4.06,
+"min_margin_mm": 4.05,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -1542,7 +1543,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 4.06
+"cmd_min_margin_mm": 4.04
 },
 {
 "env": 41,
@@ -1597,7 +1598,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.539,
+"max_arc_mm": 0.54,
 "min_margin_mm": 3.0,
 "collision": false,
 "violation": false,
@@ -1633,7 +1634,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.971,
-"min_margin_mm": 4.33,
+"min_margin_mm": 4.35,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -1647,7 +1648,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 3.94
+"cmd_min_margin_mm": 4.35
 },
 {
 "env": 44,
@@ -1667,7 +1668,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.994,
+"max_arc_mm": 0.993,
 "min_margin_mm": 1.28,
 "collision": false,
 "violation": false,
@@ -1702,8 +1703,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.145,
-"min_margin_mm": 0.07,
+"max_arc_mm": 1.149,
+"min_margin_mm": 0.05,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -1717,7 +1718,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.07
+"cmd_min_margin_mm": 0.05
 },
 {
 "env": 46,
@@ -1727,17 +1728,17 @@
 "vacuum": true,
 "vac_loss": false,
 "mu_s": 0.25,
-"steps": 1200,
-"duration_s": 5.0,
+"steps": 1212,
+"duration_s": 5.05,
 "native_status": "ok",
 "native_worst": null,
-"intervals": 1200,
+"intervals": 1212,
 "bisected": 0,
 "subsamples": 0,
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.298,
+"max_arc_mm": 1.292,
 "min_margin_mm": 0.18,
 "collision": false,
 "violation": false,
@@ -1772,7 +1773,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.315,
+"max_arc_mm": 1.314,
 "min_margin_mm": 1.58,
 "collision": false,
 "violation": false,
@@ -1807,8 +1808,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.014,
-"min_margin_mm": 1.47,
+"max_arc_mm": 1.013,
+"min_margin_mm": 1.48,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -1877,7 +1878,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.214,
+"max_arc_mm": 1.209,
 "min_margin_mm": 1.48,
 "collision": false,
 "violation": false,
@@ -1912,7 +1913,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.122,
+"max_arc_mm": 1.123,
 "min_margin_mm": 0.12,
 "collision": false,
 "violation": false,
@@ -1948,7 +1949,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.192,
-"min_margin_mm": 0.89,
+"min_margin_mm": 0.88,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -1962,7 +1963,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.89
+"cmd_min_margin_mm": 0.88
 },
 {
 "env": 53,
@@ -1982,8 +1983,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.162,
-"min_margin_mm": 0.06,
+"max_arc_mm": 1.159,
+"min_margin_mm": 0.11,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -1997,7 +1998,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.07
+"cmd_min_margin_mm": 0.12
 },
 {
 "env": 54,
@@ -2017,8 +2018,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.178,
-"min_margin_mm": 1.3,
+"max_arc_mm": 1.177,
+"min_margin_mm": 1.29,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2053,7 +2054,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.198,
-"min_margin_mm": 0.07,
+"min_margin_mm": 0.13,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2067,7 +2068,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.07
+"cmd_min_margin_mm": 0.13
 },
 {
 "env": 56,
@@ -2087,8 +2088,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.199,
-"min_margin_mm": 0.01,
+"max_arc_mm": 1.202,
+"min_margin_mm": 0.02,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2102,7 +2103,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.01
+"cmd_min_margin_mm": 0.03
 },
 {
 "env": 57,
@@ -2137,7 +2138,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.21
+"cmd_min_margin_mm": 1.22
 },
 {
 "env": 58,
@@ -2157,8 +2158,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.2,
-"min_margin_mm": 0.09,
+"max_arc_mm": 1.199,
+"min_margin_mm": 0.17,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2172,7 +2173,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.1
+"cmd_min_margin_mm": 0.18
 },
 {
 "env": 59,
@@ -2192,7 +2193,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.232,
+"max_arc_mm": 1.236,
 "min_margin_mm": 0.92,
 "collision": false,
 "violation": false,
@@ -2227,8 +2228,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.705,
-"min_margin_mm": 1.56,
+"max_arc_mm": 0.709,
+"min_margin_mm": 1.58,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2242,7 +2243,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.56
+"cmd_min_margin_mm": 1.58
 },
 {
 "env": 61,
@@ -2298,7 +2299,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.199,
-"min_margin_mm": 0.25,
+"min_margin_mm": 0.26,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2312,7 +2313,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.25
+"cmd_min_margin_mm": 0.27
 },
 {
 "env": 63,
@@ -2332,8 +2333,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.241,
-"min_margin_mm": 0.27,
+"max_arc_mm": 1.239,
+"min_margin_mm": 0.05,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2347,7 +2348,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.27
+"cmd_min_margin_mm": 0.05
 },
 {
 "env": 64,
@@ -2367,7 +2368,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.267,
+"max_arc_mm": 1.266,
 "min_margin_mm": 0.21,
 "collision": false,
 "violation": false,
@@ -2402,8 +2403,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.176,
-"min_margin_mm": 0.52,
+"max_arc_mm": 1.174,
+"min_margin_mm": 0.53,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2417,7 +2418,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.52
+"cmd_min_margin_mm": 0.53
 },
 {
 "env": 66,
@@ -2438,7 +2439,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.397,
-"min_margin_mm": 25.0,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2452,7 +2453,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 67,
@@ -2472,8 +2473,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.35,
-"min_margin_mm": 25.0,
+"max_arc_mm": 0.351,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2487,7 +2488,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 68,
@@ -2507,8 +2508,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.35,
-"min_margin_mm": 25.0,
+"max_arc_mm": 0.351,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2522,7 +2523,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 69,
@@ -2542,8 +2543,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.397,
-"min_margin_mm": 25.0,
+"max_arc_mm": 0.396,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2557,7 +2558,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 70,
@@ -2612,8 +2613,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.023,
-"min_margin_mm": 1.03,
+"max_arc_mm": 1.021,
+"min_margin_mm": 1.04,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2627,7 +2628,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.03
+"cmd_min_margin_mm": 1.04
 },
 {
 "env": 72,
@@ -2647,8 +2648,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.349,
-"min_margin_mm": 25.0,
+"max_arc_mm": 0.35,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2662,7 +2663,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 73,
@@ -2682,8 +2683,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.397,
-"min_margin_mm": 25.0,
+"max_arc_mm": 0.396,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2697,7 +2698,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 74,
@@ -2717,7 +2718,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.424,
+"max_arc_mm": 0.423,
 "min_margin_mm": 25.0,
 "collision": false,
 "violation": false,
@@ -2787,8 +2788,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.97,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.981,
+"min_margin_mm": 17.61,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2802,7 +2803,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.62
 },
 {
 "env": 77,
@@ -2822,7 +2823,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.421,
+"max_arc_mm": 0.423,
 "min_margin_mm": 25.0,
 "collision": false,
 "violation": false,
@@ -2892,8 +2893,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.97,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.981,
+"min_margin_mm": 17.61,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -2907,7 +2908,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.62
 },
 {
 "env": 80,
@@ -2997,8 +2998,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.97,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.981,
+"min_margin_mm": 17.61,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3012,7 +3013,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.62
 },
 {
 "env": 83,
@@ -3032,7 +3033,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.422,
+"max_arc_mm": 0.423,
 "min_margin_mm": 25.0,
 "collision": false,
 "violation": false,
@@ -3102,8 +3103,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.97,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.981,
+"min_margin_mm": 17.61,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3117,7 +3118,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.62
 },
 {
 "env": 86,
@@ -3137,8 +3138,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.983,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.98,
+"min_margin_mm": 17.64,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3152,7 +3153,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.64
 },
 {
 "env": 87,
@@ -3172,8 +3173,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.083,
-"min_margin_mm": 0.03,
+"max_arc_mm": 1.085,
+"min_margin_mm": 0.0,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3187,7 +3188,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.03
+"cmd_min_margin_mm": 0.11
 },
 {
 "env": 88,
@@ -3208,7 +3209,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.499,
-"min_margin_mm": 21.56,
+"min_margin_mm": 21.58,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3222,7 +3223,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 21.56
+"cmd_min_margin_mm": 21.57
 },
 {
 "env": 89,
@@ -3242,7 +3243,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.299,
+"max_arc_mm": 1.298,
 "min_margin_mm": 1.45,
 "collision": false,
 "violation": false,
@@ -3257,7 +3258,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.45
+"cmd_min_margin_mm": 1.46
 },
 {
 "env": 90,
@@ -3277,7 +3278,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.121,
+"max_arc_mm": 1.123,
 "min_margin_mm": 1.05,
 "collision": false,
 "violation": false,
@@ -3312,7 +3313,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.176,
+"max_arc_mm": 1.179,
 "min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
@@ -3327,7 +3328,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.46
+"cmd_min_margin_mm": 1.47
 },
 {
 "env": 92,
@@ -3347,8 +3348,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.154,
-"min_margin_mm": 0.52,
+"max_arc_mm": 1.16,
+"min_margin_mm": 0.53,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3362,7 +3363,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.52
+"cmd_min_margin_mm": 0.53
 },
 {
 "env": 93,
@@ -3382,8 +3383,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.258,
-"min_margin_mm": 0.02,
+"max_arc_mm": 1.256,
+"min_margin_mm": 0.05,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3397,7 +3398,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.02
+"cmd_min_margin_mm": 0.05
 },
 {
 "env": 94,
@@ -3418,7 +3419,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.299,
-"min_margin_mm": 1.53,
+"min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3432,7 +3433,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.53
+"cmd_min_margin_mm": 1.46
 },
 {
 "env": 95,
@@ -3452,8 +3453,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.969,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.98,
+"min_margin_mm": 17.61,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3467,7 +3468,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.61
 },
 {
 "env": 96,
@@ -3487,8 +3488,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.98,
-"min_margin_mm": 17.66,
+"max_arc_mm": 0.983,
+"min_margin_mm": 17.63,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3502,7 +3503,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.63
 },
 {
 "env": 97,
@@ -3522,8 +3523,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.083,
-"min_margin_mm": 0.03,
+"max_arc_mm": 1.082,
+"min_margin_mm": 0.0,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3537,7 +3538,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.03
+"cmd_min_margin_mm": 0.0
 },
 {
 "env": 98,
@@ -3557,8 +3558,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.346,
-"min_margin_mm": 0.47,
+"max_arc_mm": 1.347,
+"min_margin_mm": 0.49,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3572,7 +3573,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.47
+"cmd_min_margin_mm": 0.49
 },
 {
 "env": 99,
@@ -3593,7 +3594,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.263,
-"min_margin_mm": 1.11,
+"min_margin_mm": 1.15,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3607,7 +3608,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.11
+"cmd_min_margin_mm": 1.14
 },
 {
 "env": 100,
@@ -3662,8 +3663,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.998,
-"min_margin_mm": 2.38,
+"max_arc_mm": 0.999,
+"min_margin_mm": 2.4,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3677,7 +3678,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 2.38
+"cmd_min_margin_mm": 2.4
 },
 {
 "env": 102,
@@ -3697,8 +3698,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.98,
-"min_margin_mm": 17.66,
+"max_arc_mm": 0.981,
+"min_margin_mm": 17.64,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3712,7 +3713,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.63
 },
 {
 "env": 103,
@@ -3732,8 +3733,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.969,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.98,
+"min_margin_mm": 17.61,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3747,7 +3748,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.61
 },
 {
 "env": 104,
@@ -3767,8 +3768,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.98,
-"min_margin_mm": 17.66,
+"max_arc_mm": 0.983,
+"min_margin_mm": 17.63,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3782,7 +3783,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.63
 },
 {
 "env": 105,
@@ -3802,8 +3803,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.97,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.975,
+"min_margin_mm": 17.62,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3817,7 +3818,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.62
 },
 {
 "env": 106,
@@ -3837,7 +3838,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.1,
+"max_arc_mm": 1.102,
 "min_margin_mm": 1.05,
 "collision": false,
 "violation": false,
@@ -3852,7 +3853,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.04
+"cmd_min_margin_mm": 1.05
 },
 {
 "env": 107,
@@ -3872,8 +3873,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.967,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.98,
+"min_margin_mm": 17.61,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3887,7 +3888,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.61
 },
 {
 "env": 108,
@@ -3907,8 +3908,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.98,
-"min_margin_mm": 17.66,
+"max_arc_mm": 0.983,
+"min_margin_mm": 17.63,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3922,7 +3923,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.63
 },
 {
 "env": 109,
@@ -3943,7 +3944,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.021,
-"min_margin_mm": 1.03,
+"min_margin_mm": 1.07,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3957,7 +3958,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.03
+"cmd_min_margin_mm": 1.07
 },
 {
 "env": 110,
@@ -3977,8 +3978,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.205,
-"min_margin_mm": 1.46,
+"max_arc_mm": 1.203,
+"min_margin_mm": 1.47,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -3992,7 +3993,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.46
+"cmd_min_margin_mm": 1.47
 },
 {
 "env": 111,
@@ -4013,7 +4014,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.098,
-"min_margin_mm": 0.04,
+"min_margin_mm": 0.05,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4047,8 +4048,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.183,
-"min_margin_mm": 1.48,
+"max_arc_mm": 1.18,
+"min_margin_mm": 1.47,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4062,7 +4063,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.48
+"cmd_min_margin_mm": 1.47
 },
 {
 "env": 113,
@@ -4082,8 +4083,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.969,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.98,
+"min_margin_mm": 17.61,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4097,7 +4098,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.61
 },
 {
 "env": 114,
@@ -4117,8 +4118,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.98,
-"min_margin_mm": 17.66,
+"max_arc_mm": 0.983,
+"min_margin_mm": 17.63,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4132,7 +4133,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.63
 },
 {
 "env": 115,
@@ -4152,7 +4153,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.033,
+"max_arc_mm": 1.027,
 "min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
@@ -4187,8 +4188,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.06,
-"min_margin_mm": 1.46,
+"max_arc_mm": 1.058,
+"min_margin_mm": 1.45,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4202,7 +4203,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.46
+"cmd_min_margin_mm": 1.44
 },
 {
 "env": 117,
@@ -4222,7 +4223,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.285,
+"max_arc_mm": 1.279,
 "min_margin_mm": 1.45,
 "collision": false,
 "violation": false,
@@ -4258,7 +4259,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.95,
-"min_margin_mm": 4.28,
+"min_margin_mm": 4.29,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4272,7 +4273,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 4.28
+"cmd_min_margin_mm": 4.29
 },
 {
 "env": 119,
@@ -4293,7 +4294,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.514,
-"min_margin_mm": 1.52,
+"min_margin_mm": 1.51,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4307,7 +4308,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.52
+"cmd_min_margin_mm": 1.51
 },
 {
 "env": 120,
@@ -4327,8 +4328,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.005,
-"min_margin_mm": 1.64,
+"max_arc_mm": 1.009,
+"min_margin_mm": 1.62,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4342,7 +4343,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.64
+"cmd_min_margin_mm": 1.62
 },
 {
 "env": 121,
@@ -4362,7 +4363,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.998,
+"max_arc_mm": 0.999,
 "min_margin_mm": 1.92,
 "collision": false,
 "violation": false,
@@ -4397,7 +4398,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.217,
+"max_arc_mm": 1.218,
 "min_margin_mm": 0.06,
 "collision": false,
 "violation": false,
@@ -4432,7 +4433,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.362,
+"max_arc_mm": 1.365,
 "min_margin_mm": 0.08,
 "collision": false,
 "violation": false,
@@ -4467,7 +4468,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.18,
+"max_arc_mm": 1.179,
 "min_margin_mm": 7.61,
 "collision": false,
 "violation": false,
@@ -4502,8 +4503,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.835,
-"min_margin_mm": 1.45,
+"max_arc_mm": 0.834,
+"min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4517,7 +4518,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.45
+"cmd_min_margin_mm": 1.46
 },
 {
 "env": 126,
@@ -4537,7 +4538,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.036,
+"max_arc_mm": 1.035,
 "min_margin_mm": 0.83,
 "collision": false,
 "violation": false,
@@ -4607,8 +4608,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.197,
-"min_margin_mm": 1.01,
+"max_arc_mm": 1.198,
+"min_margin_mm": 1.03,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4622,7 +4623,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.01
+"cmd_min_margin_mm": 1.04
 },
 {
 "env": 129,
@@ -4643,7 +4644,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.176,
-"min_margin_mm": 1.55,
+"min_margin_mm": 1.54,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4657,7 +4658,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.55
+"cmd_min_margin_mm": 1.54
 },
 {
 "env": 130,
@@ -4678,7 +4679,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.232,
-"min_margin_mm": 1.46,
+"min_margin_mm": 1.45,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4692,7 +4693,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.46
+"cmd_min_margin_mm": 1.45
 },
 {
 "env": 131,
@@ -4713,7 +4714,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.049,
-"min_margin_mm": 1.5,
+"min_margin_mm": 1.51,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4727,7 +4728,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.5
+"cmd_min_margin_mm": 1.51
 },
 {
 "env": 132,
@@ -4748,7 +4749,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.048,
-"min_margin_mm": 1.46,
+"min_margin_mm": 1.45,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4762,7 +4763,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.46
+"cmd_min_margin_mm": 1.45
 },
 {
 "env": 133,
@@ -4782,8 +4783,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.142,
-"min_margin_mm": 1.45,
+"max_arc_mm": 1.14,
+"min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4797,7 +4798,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.45
+"cmd_min_margin_mm": 1.46
 },
 {
 "env": 134,
@@ -4807,17 +4808,17 @@
 "vacuum": true,
 "vac_loss": false,
 "mu_s": 0.25,
-"steps": 516,
-"duration_s": 2.15,
+"steps": 504,
+"duration_s": 2.1,
 "native_status": "ok",
 "native_worst": null,
-"intervals": 516,
+"intervals": 504,
 "bisected": 0,
 "subsamples": 0,
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.033,
+"max_arc_mm": 1.032,
 "min_margin_mm": 1.45,
 "collision": false,
 "violation": false,
@@ -4832,7 +4833,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.46
+"cmd_min_margin_mm": 1.45
 },
 {
 "env": 135,
@@ -4852,8 +4853,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.0,
-"min_margin_mm": 1.23,
+"max_arc_mm": 1.001,
+"min_margin_mm": 1.24,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4957,8 +4958,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.045,
-"min_margin_mm": 1.45,
+"max_arc_mm": 1.02,
+"min_margin_mm": 1.51,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -4972,7 +4973,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.45
+"cmd_min_margin_mm": 1.51
 },
 {
 "env": 139,
@@ -4992,8 +4993,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.75,
-"min_margin_mm": 1.5,
+"max_arc_mm": 0.753,
+"min_margin_mm": 1.49,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5007,7 +5008,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.5
+"cmd_min_margin_mm": 1.49
 },
 {
 "env": 140,
@@ -5027,8 +5028,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.84,
-"min_margin_mm": 3.97,
+"max_arc_mm": 0.842,
+"min_margin_mm": 3.96,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5042,7 +5043,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 3.97
+"cmd_min_margin_mm": 3.96
 },
 {
 "env": 141,
@@ -5062,7 +5063,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.014,
+"max_arc_mm": 1.015,
 "min_margin_mm": 1.51,
 "collision": false,
 "violation": false,
@@ -5097,7 +5098,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.09,
+"max_arc_mm": 1.091,
 "min_margin_mm": 1.49,
 "collision": false,
 "violation": false,
@@ -5132,7 +5133,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.063,
+"max_arc_mm": 1.067,
 "min_margin_mm": 1.45,
 "collision": false,
 "violation": false,
@@ -5167,8 +5168,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.854,
-"min_margin_mm": 1.47,
+"max_arc_mm": 0.855,
+"min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5202,7 +5203,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.191,
+"max_arc_mm": 1.194,
 "min_margin_mm": 0.6,
 "collision": false,
 "violation": false,
@@ -5237,8 +5238,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.561,
-"min_margin_mm": 1.63,
+"max_arc_mm": 1.56,
+"min_margin_mm": 1.61,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5252,7 +5253,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.64
+"cmd_min_margin_mm": 1.61
 },
 {
 "env": 147,
@@ -5272,7 +5273,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.084,
+"max_arc_mm": 1.088,
 "min_margin_mm": 1.48,
 "collision": false,
 "violation": false,
@@ -5307,8 +5308,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.037,
-"min_margin_mm": 1.18,
+"max_arc_mm": 1.04,
+"min_margin_mm": 1.15,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5322,7 +5323,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.18
+"cmd_min_margin_mm": 1.16
 },
 {
 "env": 149,
@@ -5342,8 +5343,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.299,
-"min_margin_mm": 1.45,
+"max_arc_mm": 1.297,
+"min_margin_mm": 1.44,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5357,7 +5358,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.45
+"cmd_min_margin_mm": 1.44
 },
 {
 "env": 150,
@@ -5447,8 +5448,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.136,
-"min_margin_mm": 0.02,
+"max_arc_mm": 1.137,
+"min_margin_mm": 0.0,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5462,7 +5463,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.02
+"cmd_min_margin_mm": 0.01
 },
 {
 "env": 153,
@@ -5482,8 +5483,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.047,
-"min_margin_mm": 1.57,
+"max_arc_mm": 1.048,
+"min_margin_mm": 1.56,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5497,7 +5498,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.57
+"cmd_min_margin_mm": 1.56
 },
 {
 "env": 154,
@@ -5517,8 +5518,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.071,
-"min_margin_mm": 1.46,
+"max_arc_mm": 1.068,
+"min_margin_mm": 1.47,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5532,7 +5533,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.46
+"cmd_min_margin_mm": 1.47
 },
 {
 "env": 155,
@@ -5553,7 +5554,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.062,
-"min_margin_mm": 1.45,
+"min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5567,7 +5568,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.45
+"cmd_min_margin_mm": 1.46
 },
 {
 "env": 156,
@@ -5587,8 +5588,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.424,
-"min_margin_mm": 1.67,
+"max_arc_mm": 1.423,
+"min_margin_mm": 1.66,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5602,7 +5603,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.67
+"cmd_min_margin_mm": 1.66
 },
 {
 "env": 157,
@@ -5637,7 +5638,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.49
+"cmd_min_margin_mm": 1.48
 },
 {
 "env": 158,
@@ -5657,8 +5658,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.061,
-"min_margin_mm": 1.08,
+"max_arc_mm": 1.058,
+"min_margin_mm": 1.12,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5672,7 +5673,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.08
+"cmd_min_margin_mm": 1.11
 },
 {
 "env": 159,
@@ -5692,7 +5693,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.314,
+"max_arc_mm": 1.316,
 "min_margin_mm": 14.75,
 "collision": false,
 "violation": false,
@@ -5727,7 +5728,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.028,
+"max_arc_mm": 1.03,
 "min_margin_mm": 1.5,
 "collision": false,
 "violation": false,
@@ -5798,7 +5799,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.13,
-"min_margin_mm": 1.58,
+"min_margin_mm": 1.59,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5812,7 +5813,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.58
+"cmd_min_margin_mm": 1.59
 },
 {
 "env": 163,
@@ -5832,8 +5833,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.434,
-"min_margin_mm": 1.51,
+"max_arc_mm": 0.43,
+"min_margin_mm": 1.5,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5847,7 +5848,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.51
+"cmd_min_margin_mm": 1.5
 },
 {
 "env": 164,
@@ -5867,7 +5868,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.043,
+"max_arc_mm": 1.039,
 "min_margin_mm": 0.0,
 "collision": false,
 "violation": false,
@@ -5903,7 +5904,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.077,
-"min_margin_mm": 1.55,
+"min_margin_mm": 1.54,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5917,7 +5918,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.55
+"cmd_min_margin_mm": 1.54
 },
 {
 "env": 166,
@@ -5937,8 +5938,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.295,
-"min_margin_mm": 0.69,
+"max_arc_mm": 1.299,
+"min_margin_mm": 0.7,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -5952,7 +5953,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.69
+"cmd_min_margin_mm": 0.7
 },
 {
 "env": 167,
@@ -5972,7 +5973,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.106,
+"max_arc_mm": 1.108,
 "min_margin_mm": 1.48,
 "collision": false,
 "violation": false,
@@ -6022,7 +6023,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.52
+"cmd_min_margin_mm": 1.54
 },
 {
 "env": 169,
@@ -6042,8 +6043,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.029,
-"min_margin_mm": 1.48,
+"max_arc_mm": 1.031,
+"min_margin_mm": 1.49,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6057,7 +6058,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.48
+"cmd_min_margin_mm": 1.49
 },
 {
 "env": 170,
@@ -6077,7 +6078,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.036,
+"max_arc_mm": 1.035,
 "min_margin_mm": 1.49,
 "collision": false,
 "violation": false,
@@ -6092,7 +6093,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.48
+"cmd_min_margin_mm": 1.49
 },
 {
 "env": 171,
@@ -6113,7 +6114,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.187,
-"min_margin_mm": 1.54,
+"min_margin_mm": 1.51,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6127,7 +6128,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.54
+"cmd_min_margin_mm": 1.51
 },
 {
 "env": 172,
@@ -6147,8 +6148,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.991,
-"min_margin_mm": 1.47,
+"max_arc_mm": 0.99,
+"min_margin_mm": 1.5,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6162,7 +6163,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.47
+"cmd_min_margin_mm": 1.5
 },
 {
 "env": 173,
@@ -6197,7 +6198,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.47
+"cmd_min_margin_mm": 1.46
 },
 {
 "env": 174,
@@ -6217,8 +6218,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.091,
-"min_margin_mm": 0.12,
+"max_arc_mm": 1.096,
+"min_margin_mm": 0.11,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6252,8 +6253,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.456,
-"min_margin_mm": 13.01,
+"max_arc_mm": 1.455,
+"min_margin_mm": 13.03,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6267,7 +6268,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 13.01
+"cmd_min_margin_mm": 13.02
 },
 {
 "env": 176,
@@ -6287,8 +6288,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.139,
-"min_margin_mm": 1.54,
+"max_arc_mm": 1.143,
+"min_margin_mm": 1.53,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6302,7 +6303,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.54
+"cmd_min_margin_mm": 1.53
 },
 {
 "env": 177,
@@ -6322,8 +6323,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.597,
-"min_margin_mm": 0.65,
+"max_arc_mm": 1.601,
+"min_margin_mm": 0.64,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6357,7 +6358,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.094,
+"max_arc_mm": 1.096,
 "min_margin_mm": 0.0,
 "collision": false,
 "violation": false,
@@ -6392,8 +6393,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.07,
-"min_margin_mm": 1.5,
+"max_arc_mm": 1.074,
+"min_margin_mm": 1.49,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6427,8 +6428,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.029,
-"min_margin_mm": 2.41,
+"max_arc_mm": 1.031,
+"min_margin_mm": 2.42,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6462,7 +6463,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.922,
+"max_arc_mm": 0.923,
 "min_margin_mm": 1.67,
 "collision": false,
 "violation": false,
@@ -6497,8 +6498,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.641,
-"min_margin_mm": 1.45,
+"max_arc_mm": 0.639,
+"min_margin_mm": 1.54,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6512,7 +6513,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.45
+"cmd_min_margin_mm": 1.54
 },
 {
 "env": 183,
@@ -6532,8 +6533,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.129,
-"min_margin_mm": 1.3,
+"max_arc_mm": 1.131,
+"min_margin_mm": 1.29,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6567,7 +6568,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.135,
+"max_arc_mm": 1.137,
 "min_margin_mm": 1.45,
 "collision": false,
 "violation": false,
@@ -6602,7 +6603,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.096,
+"max_arc_mm": 1.093,
 "min_margin_mm": 1.55,
 "collision": false,
 "violation": false,
@@ -6672,8 +6673,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.595,
-"min_margin_mm": 1.51,
+"max_arc_mm": 0.593,
+"min_margin_mm": 1.49,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6687,7 +6688,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.51
+"cmd_min_margin_mm": 1.49
 },
 {
 "env": 188,
@@ -6707,8 +6708,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.134,
-"min_margin_mm": 0.53,
+"max_arc_mm": 1.135,
+"min_margin_mm": 0.55,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6722,7 +6723,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.53
+"cmd_min_margin_mm": 0.54
 },
 {
 "env": 189,
@@ -6777,8 +6778,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.074,
-"min_margin_mm": 1.46,
+"max_arc_mm": 1.075,
+"min_margin_mm": 1.47,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6792,7 +6793,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.46
+"cmd_min_margin_mm": 1.47
 },
 {
 "env": 191,
@@ -6812,7 +6813,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.61,
+"max_arc_mm": 0.608,
 "min_margin_mm": 1.59,
 "collision": false,
 "violation": false,
@@ -6847,7 +6848,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.268,
+"max_arc_mm": 1.266,
 "min_margin_mm": 1.57,
 "collision": false,
 "violation": false,
@@ -6882,8 +6883,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.142,
-"min_margin_mm": 1.5,
+"max_arc_mm": 1.141,
+"min_margin_mm": 1.49,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6918,7 +6919,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.865,
-"min_margin_mm": 1.48,
+"min_margin_mm": 1.5,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6932,7 +6933,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.49
+"cmd_min_margin_mm": 1.5
 },
 {
 "env": 195,
@@ -6952,8 +6953,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.03,
-"min_margin_mm": 25.1,
+"max_arc_mm": 1.031,
+"min_margin_mm": 25.09,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -6987,8 +6988,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.185,
-"min_margin_mm": 0.03,
+"max_arc_mm": 1.188,
+"min_margin_mm": 0.02,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7002,7 +7003,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.03
+"cmd_min_margin_mm": 0.02
 },
 {
 "env": 197,
@@ -7022,7 +7023,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.244,
+"max_arc_mm": 1.247,
 "min_margin_mm": 1.62,
 "collision": false,
 "violation": false,
@@ -7057,8 +7058,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.134,
-"min_margin_mm": 1.31,
+"max_arc_mm": 1.131,
+"min_margin_mm": 1.32,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7127,8 +7128,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.333,
-"min_margin_mm": 1.99,
+"max_arc_mm": 0.332,
+"min_margin_mm": 2.0,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7142,7 +7143,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.99
+"cmd_min_margin_mm": 2.0
 },
 {
 "env": 201,
@@ -7163,7 +7164,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.033,
-"min_margin_mm": 1.18,
+"min_margin_mm": 1.19,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7177,7 +7178,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.18
+"cmd_min_margin_mm": 1.19
 },
 {
 "env": 202,
@@ -7197,8 +7198,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.036,
-"min_margin_mm": 0.0,
+"max_arc_mm": 1.034,
+"min_margin_mm": 0.07,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7212,7 +7213,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.0
+"cmd_min_margin_mm": 0.08
 },
 {
 "env": 203,
@@ -7233,7 +7234,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.272,
-"min_margin_mm": 0.0,
+"min_margin_mm": 0.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7267,8 +7268,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.224,
-"min_margin_mm": 0.51,
+"max_arc_mm": 1.219,
+"min_margin_mm": 0.5,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7302,8 +7303,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.196,
-"min_margin_mm": 0.03,
+"max_arc_mm": 1.193,
+"min_margin_mm": 0.02,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7317,7 +7318,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.03
+"cmd_min_margin_mm": 0.02
 },
 {
 "env": 206,
@@ -7373,7 +7374,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.246,
-"min_margin_mm": 0.1,
+"min_margin_mm": 0.09,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7387,7 +7388,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.1
+"cmd_min_margin_mm": 0.09
 },
 {
 "env": 208,
@@ -7408,7 +7409,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.004,
-"min_margin_mm": 1.44,
+"min_margin_mm": 1.48,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7442,7 +7443,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.134,
+"max_arc_mm": 1.131,
 "min_margin_mm": 1.51,
 "collision": false,
 "violation": false,
@@ -7477,8 +7478,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.223,
-"min_margin_mm": 1.47,
+"max_arc_mm": 1.227,
+"min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7492,7 +7493,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.47
+"cmd_min_margin_mm": 1.46
 },
 {
 "env": 211,
@@ -7512,7 +7513,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.128,
+"max_arc_mm": 1.127,
 "min_margin_mm": 0.04,
 "collision": false,
 "violation": false,
@@ -7547,7 +7548,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.184,
+"max_arc_mm": 1.186,
 "min_margin_mm": 0.01,
 "collision": false,
 "violation": false,
@@ -7582,8 +7583,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.48,
-"min_margin_mm": 1.48,
+"max_arc_mm": 1.481,
+"min_margin_mm": 1.5,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7597,7 +7598,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.48
+"cmd_min_margin_mm": 1.5
 },
 {
 "env": 214,
@@ -7617,7 +7618,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.054,
+"max_arc_mm": 1.053,
 "min_margin_mm": 0.79,
 "collision": false,
 "violation": false,
@@ -7652,7 +7653,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.063,
+"max_arc_mm": 1.06,
 "min_margin_mm": 1.52,
 "collision": false,
 "violation": false,
@@ -7687,7 +7688,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.369,
+"max_arc_mm": 1.37,
 "min_margin_mm": 1.56,
 "collision": false,
 "violation": false,
@@ -7722,8 +7723,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.227,
-"min_margin_mm": 1.53,
+"max_arc_mm": 1.226,
+"min_margin_mm": 1.54,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7792,7 +7793,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.238,
+"max_arc_mm": 1.235,
 "min_margin_mm": 1.47,
 "collision": false,
 "violation": false,
@@ -7827,7 +7828,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.339,
+"max_arc_mm": 1.34,
 "min_margin_mm": 0.01,
 "collision": false,
 "violation": false,
@@ -7862,8 +7863,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.177,
-"min_margin_mm": 1.49,
+"max_arc_mm": 1.176,
+"min_margin_mm": 1.48,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7877,7 +7878,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.49
+"cmd_min_margin_mm": 1.48
 },
 {
 "env": 222,
@@ -7897,8 +7898,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.223,
-"min_margin_mm": 0.02,
+"max_arc_mm": 1.222,
+"min_margin_mm": 0.11,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -7912,7 +7913,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.02
+"cmd_min_margin_mm": 0.11
 },
 {
 "env": 223,
@@ -7932,7 +7933,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.103,
+"max_arc_mm": 1.099,
 "min_margin_mm": 1.53,
 "collision": false,
 "violation": false,
@@ -7967,7 +7968,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.091,
+"max_arc_mm": 1.082,
 "min_margin_mm": 1.5,
 "collision": false,
 "violation": false,
@@ -7982,7 +7983,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.49
+"cmd_min_margin_mm": 1.5
 },
 {
 "env": 225,
@@ -8037,7 +8038,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.127,
+"max_arc_mm": 1.123,
 "min_margin_mm": 1.54,
 "collision": false,
 "violation": false,
@@ -8107,8 +8108,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.15,
-"min_margin_mm": 0.26,
+"max_arc_mm": 1.149,
+"min_margin_mm": 0.24,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8122,7 +8123,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.26
+"cmd_min_margin_mm": 0.24
 },
 {
 "env": 229,
@@ -8142,8 +8143,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.681,
-"min_margin_mm": 1.49,
+"max_arc_mm": 0.682,
+"min_margin_mm": 1.51,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8157,7 +8158,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.49
+"cmd_min_margin_mm": 1.51
 },
 {
 "env": 230,
@@ -8177,7 +8178,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.081,
+"max_arc_mm": 1.082,
 "min_margin_mm": 1.53,
 "collision": false,
 "violation": false,
@@ -8212,8 +8213,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.714,
-"min_margin_mm": 1.51,
+"max_arc_mm": 0.713,
+"min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8227,7 +8228,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.51
+"cmd_min_margin_mm": 1.47
 },
 {
 "env": 232,
@@ -8247,7 +8248,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.463,
+"max_arc_mm": 1.462,
 "min_margin_mm": 1.57,
 "collision": false,
 "violation": false,
@@ -8282,7 +8283,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.096,
+"max_arc_mm": 1.099,
 "min_margin_mm": 1.46,
 "collision": false,
 "violation": false,
@@ -8317,8 +8318,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.182,
-"min_margin_mm": 11.11,
+"max_arc_mm": 1.183,
+"min_margin_mm": 11.12,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8332,7 +8333,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 11.11
+"cmd_min_margin_mm": 11.12
 },
 {
 "env": 235,
@@ -8367,7 +8368,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.49
+"cmd_min_margin_mm": 1.48
 },
 {
 "env": 236,
@@ -8422,7 +8423,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.271,
+"max_arc_mm": 1.267,
 "min_margin_mm": 7.22,
 "collision": false,
 "violation": false,
@@ -8458,7 +8459,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.546,
-"min_margin_mm": 4.06,
+"min_margin_mm": 4.05,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8472,7 +8473,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 4.06
+"cmd_min_margin_mm": 4.04
 },
 {
 "env": 239,
@@ -8527,7 +8528,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.539,
+"max_arc_mm": 0.54,
 "min_margin_mm": 3.0,
 "collision": false,
 "violation": false,
@@ -8563,7 +8564,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.971,
-"min_margin_mm": 4.33,
+"min_margin_mm": 4.35,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8577,7 +8578,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 3.94
+"cmd_min_margin_mm": 4.35
 },
 {
 "env": 242,
@@ -8597,7 +8598,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.994,
+"max_arc_mm": 0.993,
 "min_margin_mm": 1.28,
 "collision": false,
 "violation": false,
@@ -8632,8 +8633,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.145,
-"min_margin_mm": 0.07,
+"max_arc_mm": 1.149,
+"min_margin_mm": 0.05,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8647,7 +8648,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.07
+"cmd_min_margin_mm": 0.05
 },
 {
 "env": 244,
@@ -8657,17 +8658,17 @@
 "vacuum": true,
 "vac_loss": false,
 "mu_s": 0.25,
-"steps": 1200,
-"duration_s": 5.0,
+"steps": 1212,
+"duration_s": 5.05,
 "native_status": "ok",
 "native_worst": null,
-"intervals": 1200,
+"intervals": 1212,
 "bisected": 0,
 "subsamples": 0,
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.302,
+"max_arc_mm": 1.294,
 "min_margin_mm": 0.18,
 "collision": false,
 "violation": false,
@@ -8702,7 +8703,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.315,
+"max_arc_mm": 1.314,
 "min_margin_mm": 1.58,
 "collision": false,
 "violation": false,
@@ -8737,8 +8738,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.014,
-"min_margin_mm": 1.47,
+"max_arc_mm": 1.013,
+"min_margin_mm": 1.48,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8807,7 +8808,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.215,
+"max_arc_mm": 1.214,
 "min_margin_mm": 1.48,
 "collision": false,
 "violation": false,
@@ -8842,7 +8843,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.125,
+"max_arc_mm": 1.123,
 "min_margin_mm": 0.12,
 "collision": false,
 "violation": false,
@@ -8877,8 +8878,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.191,
-"min_margin_mm": 0.89,
+"max_arc_mm": 1.192,
+"min_margin_mm": 0.88,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8892,7 +8893,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.89
+"cmd_min_margin_mm": 0.88
 },
 {
 "env": 251,
@@ -8912,8 +8913,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.162,
-"min_margin_mm": 0.06,
+"max_arc_mm": 1.16,
+"min_margin_mm": 0.11,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8927,7 +8928,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.07
+"cmd_min_margin_mm": 0.12
 },
 {
 "env": 252,
@@ -8948,7 +8949,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.178,
-"min_margin_mm": 1.3,
+"min_margin_mm": 1.29,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8983,7 +8984,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.198,
-"min_margin_mm": 0.07,
+"min_margin_mm": 0.13,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -8997,7 +8998,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.07
+"cmd_min_margin_mm": 0.13
 },
 {
 "env": 254,
@@ -9018,7 +9019,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.199,
-"min_margin_mm": 0.01,
+"min_margin_mm": 0.02,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9032,7 +9033,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.01
+"cmd_min_margin_mm": 0.03
 },
 {
 "env": 255,
@@ -9067,7 +9068,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.21
+"cmd_min_margin_mm": 1.22
 },
 {
 "env": 256,
@@ -9088,7 +9089,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.2,
-"min_margin_mm": 0.09,
+"min_margin_mm": 0.17,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9102,7 +9103,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.1
+"cmd_min_margin_mm": 0.18
 },
 {
 "env": 257,
@@ -9122,7 +9123,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.232,
+"max_arc_mm": 1.236,
 "min_margin_mm": 0.92,
 "collision": false,
 "violation": false,
@@ -9157,8 +9158,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.705,
-"min_margin_mm": 1.56,
+"max_arc_mm": 0.709,
+"min_margin_mm": 1.58,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9172,7 +9173,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.56
+"cmd_min_margin_mm": 1.58
 },
 {
 "env": 259,
@@ -9228,7 +9229,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 1.199,
-"min_margin_mm": 0.25,
+"min_margin_mm": 0.26,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9242,7 +9243,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.25
+"cmd_min_margin_mm": 0.27
 },
 {
 "env": 261,
@@ -9262,8 +9263,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.241,
-"min_margin_mm": 0.27,
+"max_arc_mm": 1.239,
+"min_margin_mm": 0.05,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9277,7 +9278,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.27
+"cmd_min_margin_mm": 0.05
 },
 {
 "env": 262,
@@ -9297,7 +9298,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.268,
+"max_arc_mm": 1.266,
 "min_margin_mm": 0.21,
 "collision": false,
 "violation": false,
@@ -9332,8 +9333,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.176,
-"min_margin_mm": 0.52,
+"max_arc_mm": 1.174,
+"min_margin_mm": 0.53,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9347,7 +9348,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 0.52
+"cmd_min_margin_mm": 0.53
 },
 {
 "env": 264,
@@ -9367,8 +9368,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.397,
-"min_margin_mm": 25.0,
+"max_arc_mm": 0.396,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9382,7 +9383,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 265,
@@ -9402,8 +9403,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.35,
-"min_margin_mm": 25.0,
+"max_arc_mm": 0.351,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9417,7 +9418,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 266,
@@ -9438,7 +9439,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.349,
-"min_margin_mm": 25.0,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9452,7 +9453,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 267,
@@ -9473,7 +9474,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.397,
-"min_margin_mm": 25.0,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9487,7 +9488,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 268,
@@ -9542,8 +9543,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 1.023,
-"min_margin_mm": 1.03,
+"max_arc_mm": 1.021,
+"min_margin_mm": 1.04,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9557,7 +9558,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 1.03
+"cmd_min_margin_mm": 1.04
 },
 {
 "env": 270,
@@ -9577,8 +9578,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.35,
-"min_margin_mm": 25.0,
+"max_arc_mm": 0.349,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9592,7 +9593,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 271,
@@ -9613,7 +9614,7 @@
 "breaches": 0,
 "unresolved": 0,
 "max_arc_mm": 0.397,
-"min_margin_mm": 25.0,
+"min_margin_mm": 25.01,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9627,7 +9628,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 25.0
+"cmd_min_margin_mm": 25.01
 },
 {
 "env": 272,
@@ -9647,7 +9648,7 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.422,
+"max_arc_mm": 0.423,
 "min_margin_mm": 25.0,
 "collision": false,
 "violation": false,
@@ -9717,8 +9718,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.97,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.976,
+"min_margin_mm": 17.61,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9732,7 +9733,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.62
 },
 {
 "env": 275,
@@ -9822,8 +9823,8 @@
 "misses": 0,
 "breaches": 0,
 "unresolved": 0,
-"max_arc_mm": 0.97,
-"min_margin_mm": 17.65,
+"max_arc_mm": 0.98,
+"min_margin_mm": 17.61,
 "collision": false,
 "violation": false,
 "drop": false,
@@ -9837,7 +9838,7 @@
 "tilt_rate_at_loss": 0.0,
 "cmd_status": "ok",
 "cmd_violation": false,
-"cmd_min_margin_mm": 17.65
+"cmd_min_margin_mm": 17.62
 }
 ]
 }

@@ -284,6 +284,15 @@ the interval-proof counts are on **[Isaac Sim RL training](isaac-sim-rl-training
   never trains on them, and their references are planned fresh at each gate.
 * **Gen 4 against the planner:** per leg, the executed time against the planner path's time with the cell's timing
   law (`ArmDriver.estimate_s`), planning time stated apart.
+* **Provable margin gate and its GPU-over-native gap
+  ([MCORE-274](https://plane.raybello.com/voltpak/browse/MCORE-274/)).** The residual is bounded by the reference's
+  GPU margin ahead, divided by S = 62.8 mm per degree of offset. The GPU margin is a lower bound on the twin's model
+  distances: the largest gap is +0.028 mm static and never above 0 for self pairs, over 36,097 poses (278 references
+  plus 4,000 random cell poses). The gate subtracts 0.1 / 0 mm.
+  * The first bench's 16.3 mm compared against the hull lower bounds the twin reports where a pair clears its rule.
+  * The gate is active on 100 % of steps, so the Gen 1 residual contributes nothing (cycle 4.82 s against 4.75 s at
+    zero offset). The limits are the evaluator's 5 mm refine margin and the SELF_NEAR link pairs, not the gap.
+  * Figure: `isaac-rl/img/p4_margin_gap.png`. Details: the isaac-rl README, Phase 4.
 * **The store and the grading run in WSL** (`twin-native/bench/p4_refs.py`, `policy_eval.py`); training and the
   rollouts on the RBPC GPU (`scripts/p4_train.py`, `p4_gate.py`).
 

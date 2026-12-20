@@ -11,7 +11,7 @@ Every evaluated path is checked by `mcore_twin_native` on the strict twin and by
 | Gen | | gate | status | episodes | success | collision | violation | drop | slip > 0.25 mm | smallest margin [mm] | cycle [s] | intervals / bisected | GPU-h |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
 | 0 | kinematic reach | 95.0 % | **PASS** | 194 | 99.5 % | 0.0 % | 0.5 % | 0.0 % | 0.0 % | -1.20 | 2.19 | 23228 / 3704 | 0.60 |
-| 1 | full static cell | 97.0 % | **PASS** | 278 | 100.0 % | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.00 | 4.82 | 321696 / 0 | 0.79 |
+| 1 | full static cell | 97.0 % | **PASS** | 278 | 100.0 % | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.00 | 4.82 | 321708 / 0 | 0.79 |
 | 2 | wafer-on-fork physics | 98.0 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
 | 3 | articulated cell, tool payloads, full DR | 99.0 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
 | 4 | Pareto cycle time | 99.5 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
@@ -63,7 +63,7 @@ The policy saw how close each rule class was, not in which direction, and a viol
 
 Decision (coordinator, 2026-12-20, option C):
 
-* **Margin-gated residual with lookahead.** First a 10 mm heuristic (bound = b clamp(margin / 10 mm)): 99.64 %, one amber at the park cradle exit; the GPU and the native twin agree on the cradle zone there, the heuristic let 0.27 deg through 1.4 mm of margin. Then the provable gate (coordinator option A): offset <= max(0, min(m - gap - DR, (m_self - gap_self) / 2)) / S over the reference ahead, minus the decay the offset rate allows (horizon 15.7 deg); S = 3596 mm/rad bounds every point's displacement per radian of offset in every configuration (`twin-native/bench/gate_bound.py`), the gaps are the measured GPU-over-native margins on the 278 legs (16.4 mm static, 4.8 mm self, `benchmarks/p4_margin_gap.json`). The drive follows the reference polyline inside each step (the 20 Hz chords cut corners).
+* **Margin-gated residual with lookahead.** First a 10 mm heuristic (bound = b clamp(margin / 10 mm)): 99.64 %, one amber at the park cradle exit; the GPU and the native twin agree on the cradle zone there, the heuristic let 0.27 deg through 1.4 mm of margin. Then the provable gate (coordinator option A): offset <= max(0, min(m - gap - DR, (m_self - gap_self) / 2)) / S over the reference ahead, minus the decay the offset rate allows (horizon 15.7 deg); S = 3596 mm/rad bounds every point's displacement per radian of offset in every configuration (`twin-native/bench/gate_bound.py`), the gaps are the measured GPU-over-native margins (`benchmarks/p4_margin_gap.json`): first 16.4 mm static and 4.8 mm self, measured against the values the twin reports, which are hull lower bounds where a pair clears its rule; against the twin's exact model distances (MCORE-274, 278 legs + 4,000 random cell poses) 0.1 mm and 0 mm. The drive follows the reference polyline inside each step (the 20 Hz chords cut corners).
 * **Near-station training starts.** Each station-side end of the stored and recipe legs is an anchor; 6 starts per anchor 5-20 deg away in the leg's scene, planned to the hub. Disjoint from the held-out set: every start is >= 5 deg (largest joint) from every held-out start and goal, checked per pair (`heldout_min_deg` in the store).
 
 ## Reference store (precompute)
@@ -102,18 +102,18 @@ Store size 2.8 MB (JSON lines, `.work`, not committed); total 2.68 CPU-h. Gen 0 
 
 ![Gen 1 tracking](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_gen1_tracking.png)
 
-*Simulation (PhysX). Gen 1, 278 evaluation episodes: the executed path against the commanded polyline (cross-track), worst 0.031 mm (link or TCP), worst at a reference corner 0.029 mm; SW-ORC plan margin 0.5 mm.*
+*Simulation (PhysX). Gen 1, 278 evaluation episodes: the executed path against the commanded polyline (cross-track), worst 0.034 mm (link or TCP), worst at a reference corner 0.034 mm; SW-ORC plan margin 0.5 mm.*
 
 | body | median episode [mm] | p99 [mm] | worst [mm] | worst at a corner [mm] |
 |---|---:|---:|---:|---:|
-| tcp | 0.013 | 0.027 | 0.031 | 0.029 |
+| tcp | 0.013 | 0.029 | 0.034 | 0.034 |
 | base_link | 0.000 | 0.000 | 0.000 | 0.000 |
 | link1 | 0.001 | 0.003 | 0.003 | 0.003 |
-| link2 | 0.009 | 0.017 | 0.019 | 0.019 |
-| link3 | 0.011 | 0.021 | 0.024 | 0.023 |
-| link4 | 0.013 | 0.027 | 0.029 | 0.027 |
-| link5 | 0.010 | 0.024 | 0.026 | 0.024 |
-| link6 | 0.010 | 0.025 | 0.027 | 0.024 |
+| link2 | 0.009 | 0.017 | 0.020 | 0.018 |
+| link3 | 0.011 | 0.025 | 0.028 | 0.028 |
+| link4 | 0.012 | 0.031 | 0.034 | 0.034 |
+| link5 | 0.011 | 0.028 | 0.031 | 0.031 |
+| link6 | 0.011 | 0.029 | 0.033 | 0.033 |
 
 ![Tracking study](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_tracking_study.png)
 
@@ -175,7 +175,7 @@ Not randomised: lighting, camera intrinsics (the transit policy sees no camera (
 | Gen | paths | intervals | bisected | sub-samples | misses | breaches | unresolved |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 0 | 194 | 23228 | 3704 | 5406 | 0 | 0 | 0 |
-| 1 | 278 | 321696 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 278 | 321708 | 0 | 0 | 0 | 0 | 0 |
 
 ## Design decisions
 
@@ -184,7 +184,7 @@ Not randomised: lighting, camera intrinsics (the transit policy sees no camera (
 | Environment | Isaac Lab ManagerBasedRLEnv `MCoreArmTransit-v0`, 2048 envs, PhysX B601-DM + GPU twin rules | MCORE-266 scope (1,024-2,048 envs) |
 | Policy rate | 20 Hz (12 PhysX substeps of 1/240 s) | a transit is 2-8 s; 60 Hz tripled the evaluator cost per second of motion without a gain in path quality (the native check samples at 4 mm anyway) |
 | Action | planner-guided residual, 7 outputs: the speed along the SW-ORC planner reference (0 to the 60 deg/s joint cap, Chebyshev arc) and 6 joint offsets from the reference point, both first-order filtered (0.5); the commanded position is reference(s) + offset, so with no offset it lies on the proven polyline; each step is scaled to the joint cap and 0.95 x the TCP cap (FK of the target). After a detected vacuum loss the 6 outputs command joint velocities (Phase 3 action) to level the paddle | coordinator decision C+A (2026-12-20) after the Gen 0 stall (56 % vs 64 % for the straight line alone at 92 deg). Exact path following, not filtered joint velocities: the planner's references keep 0.15-2.2 mm to their rules, and a velocity filter rounding the corners put 41 of 49 flagged nominal Gen 1 executions under a rule natively; on the polyline: 0 of 512 (kinematic) |
-| Margin gate (provable) | offset <= min over the reference ahead of max(0, min(m - gap - DR, (m_self - gap_self) / 2)) / S + k d; S = 3596 mm/rad (sum of the joints' largest radii over every configuration, all tool bodies; chord inequality), gaps 16.4 / 4.8 mm (measured GPU-over-native), DR 0.5 mm, k = 0.19, horizon 15.7 deg | the first Gen 1 policy failed (88.1 %, 2.5 % red): offsets broke the 0.2-2 mm reference margins; a 10 mm heuristic gate passed with one amber (the heuristic, not a zone mismatch); coordinator options C then A |
+| Margin gate (provable) | offset <= min over the reference ahead of max(0, min(m - gap - DR, (m_self - gap_self) / 2)) / S + k d; S = 3596 mm/rad (sum of the joints' largest radii over every configuration, all tool bodies; chord inequality), gaps 0.1 / 0 mm (GPU over the twin's exact model distances, MCORE-274; the first bench's 16.4 / 4.8 mm compared against the twin's hull lower bounds), DR 0.5 mm, k = 0.19, horizon 15.7 deg | the first Gen 1 policy failed (88.1 %, 2.5 % red): offsets broke the 0.2-2 mm reference margins; a 10 mm heuristic gate passed with one amber (the heuristic, not a zone mismatch); coordinator options C then A |
 | Path inside a step | the drive follows the reference polyline through every corner a step crosses; evaluation records the paths at 240 Hz | the provable-gate check found the 20 Hz chords cutting reference corners (35 sub-samples in 22 episodes, offsets <= 0.0013 deg) |
 | Residual bound | 3 deg per joint about the reference point, tapering to 0 within 3 deg of arc of both ends (the start and the goal are exact) | one control step of travel at the joint speed cap (60 deg/s x 50 ms): room to cut a corner or lead / lag the point by a step; small enough that the policy stays in the reference's corridor and cannot take another route around an obstacle. The bound is not the safety argument: the twin cost terminates any violation and every executed path is graded by the native proof |
 | Drive model | as a servo drive (B601-DM MIT mode) follows a segment: the position target ramps over the 12 PhysX substeps, the velocity target is the segment's velocity, and an inverse-dynamics feedforward (gravity, Coriolis, the inertial torque of each velocity change; PhysX's model, clipped to the URDF effort limits) carries the arm; reference corners limit the joint-velocity jump to 0.10 rad/s | Gen 1 tracking study (simulation, PhysX; coordinator: the executed path must stay inside the 0.5 mm SW-ORC plan margin): a 50 ms step target left the commanded path by up to 8 mm; ramp + velocity target 5.8 mm; feedforward 0.12 mm; with the acceleration limits 0.028 mm. Gen 3 / 4 give the feedforward model errors (+-15 % masses / inertias, +-10 % payload): 5.9 mm, static (the same at 25 % speed). The real-cell interface is open (ARM-INT Q10) |

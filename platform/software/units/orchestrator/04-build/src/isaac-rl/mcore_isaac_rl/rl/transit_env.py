@@ -266,6 +266,7 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     grade_native: bool = False      # evaluation: no termination on GPU twin violations (graded natively afterwards)
     corner_dv: float | None = None  # override TransitConfig.corner_dv_rad_s (tracking studies)
     gate_scale: float | None = None  # override TransitConfig.gate_scale_mm (heuristic gate studies)
+    gate_refine: float | None = None  # override TransitConfig.gate_refine_mm (MCORE-274 study)
     gate_mode: str | None = None     # override TransitConfig.gate_mode ("provable", "heuristic", "off")
     ff_error: bool | None = None    # tracking studies: feedforward model errors on / off (None: the generation's DR)
     plant_dr: bool | None = None    # tracking studies: joint friction / damping DR on / off (None: the generation's DR)
@@ -302,6 +303,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             tcfg.gate_scale_mm = float(self.cfg.gate_scale)
         if self.cfg.gate_mode is not None:
             tcfg.gate_mode = self.cfg.gate_mode
+        if self.cfg.gate_refine is not None:
+            tcfg.gate_refine_mm = float(self.cfg.gate_refine)
         if tcfg.gate_mode == "provable":
             gc = S.gate_constants()
             tcfg.gate_S_mm_per_rad, tcfg.gate_gap_mm = gc["S_mm_per_rad"], gc["gap_mm"]

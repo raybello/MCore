@@ -27,7 +27,8 @@ RUNS = PKG / "runs" / "p4"
 VARIANTS = (("gen1_v1_failed", "policy, no gate (failed)", "#e53935"),
             ("gen1_nominal", "reference, zero offsets", "#9e9e9e"),
             ("gen1_heuristic_gate", "policy, 10 mm heuristic gate", "#90caf9"),
-            ("gen1", "policy, provable gate (final)", "#1565c0"))
+            ("gen1_gap16", "policy, provable gate, first gaps 16.4 / 4.8 mm", "#64b5f6"),
+            ("gen1", "policy, provable gate, exact gaps 0.1 / 0 mm (final, MCORE-274)", "#1565c0"))
 SOURCES = (("rnd", "random"), ("stored", "stored legs"), ("recipe", "recipe legs"))
 
 

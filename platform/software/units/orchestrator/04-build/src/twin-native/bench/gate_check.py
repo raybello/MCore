@@ -11,10 +11,15 @@ evaluation (``p4_eval.py`` records the commanded joint path, the reference posit
 * at each sub-sample, s is interpolated, the reference pose ref(s) taken from the reference polyline (Chebyshev arc),
   and the actual offset d = commanded sample - ref(s) measured (this also covers the corner-cutting of the linear
   segment between two commanded steps);
-* the native margin m of ref(s) (smallest distance - rule over the pairs, designed contacts and zero-rule self pairs
-  left out) must satisfy S |d|_inf <= m. Reported: sub-samples, violations, the smallest slack m - S |d|. A
-  violation counts below -TOL_MM (half the 0.01 mm resolution of the native distances); the raw count (below 0) is
-  reported too.
+* the native margins of ref(s) (smallest distance - rule over the static pairs, and over the self pairs; designed
+  contacts and zero-rule self pairs left out) must satisfy the gate's inequality: S |d|_inf <= m_static and
+  2 S |d|_inf <= m_self (both bodies of a self pair move). Slack = min(m_static, m_self / 2) - S |d|. A violation
+  counts below -TOL_MM (half the 0.01 mm resolution of the native distances); the raw count (below 0) is reported too.
+
+Margins (MCORE-274): first the margins ``check_pose`` reports, which are lower bounds (a pair clearing its rule on a
+screen reports the screen's value: check hull, broadphase envelope, self hull); a sub-sample that passes on them passes.
+A sub-sample that does not is re-checked on the twin's model distances (``margin_gap.exact_margins``: what the twin's
+status decides on). Violations count on the model distances; the count on reported values is given too.
 
     PYTHONPATH=<native build> python bench/gate_check.py <episodes.json> --bound <p4_gate_bound.json> --json <out>
 """
@@ -42,12 +47,25 @@ def _init(S: float) -> None:
 
 
 def _margin(nt, q, pt, wafer, own) -> float:
+    """Reported margin, min(static, self / 2) (lower bound)."""
     r = nt.check_pose(list(map(float, q)), pt, wafer, own, False)
-    m = math.inf
+    m, ms = math.inf, math.inf
     for p in r.min_by_pair:
-        if p.rule_mm > -1e8 and not (p.b == "SELF" and p.rule_mm == 0.0):
+        if p.rule_mm <= -1e8 or (p.b == "SELF" and p.rule_mm == 0.0):
+            continue
+        if p.b == "SELF":
+            ms = min(ms, p.distance_mm - p.rule_mm)
+        else:
             m = min(m, p.distance_mm - p.rule_mm)
-    return m
+    return min(m, ms / 2.0)
+
+
+def _margin_exact(rec: dict, q) -> float:
+    """Model-distance margin, min(static, self / 2) (MCORE-274)."""
+    from margin_gap import exact_margins
+    r = dict(rec, q=[list(map(float, q))])
+    m, ms = exact_margins(r)[0][:2]
+    return min(m, ms / 2.0)
 
 
 def check_episode(rec: dict) -> dict:
@@ -63,8 +81,9 @@ def check_episode(rec: dict) -> dict:
     arc = np.concatenate([[0.0], np.cumsum(np.abs(np.diff(ref, axis=0)).max(1))])     # deg
     cmd = np.asarray(rec["traj_cmd"], float)
     s_deg = np.degrees(np.asarray(rec["traj_s"], float))
-    n, viol, raw, slack = 0, 0, 0, math.inf
+    n, viol, raw, slack, rep_viol, refined = 0, 0, 0, math.inf, 0, 0
     cache: dict = {}
+    exact: dict = {}
     for k in range(len(cmd) - 1):
         seg = sample_path([cmd[k].tolist(), cmd[k + 1].tolist()], pt)
         m_ = len(seg)
@@ -81,10 +100,17 @@ def check_episode(rec: dict) -> dict:
                 continue
             n += 1
             sl = m - _S * d
+            if sl < 0:
+                rep_viol += sl < -TOL_MM
+                if key not in exact:
+                    exact[key] = _margin_exact(rec, rq)
+                    refined += 1
+                sl = exact[key] - _S * d
             slack = min(slack, sl)
             viol += sl < -TOL_MM
             raw += sl < 0
     return {"source": rec["source"], "subsamples": n, "violations": int(viol), "violations_raw": int(raw),
+            "violations_reported": int(rep_viol), "refined_poses": refined,
             "min_slack_mm": None if not math.isfinite(slack) else round(slack, 3)}
 
 
@@ -105,6 +131,9 @@ def main() -> None:
            "violations": sum(r["violations"] for r in rows),
            "violations_raw": sum(r["violations_raw"] for r in rows),
            "episodes_with_violations": sum(r["violations"] > 0 for r in rows),
+           "violations_on_reported_margins": sum(r["violations_reported"] for r in rows),
+           "refined_poses": sum(r["refined_poses"] for r in rows),
+           "margins": "model distances (MCORE-274); min(static, self / 2)",
            "min_slack_mm": min(sl) if sl else None, "per_episode": rows}
     a.json.write_text(json.dumps(res, indent=1))
     print(json.dumps({k: v for k, v in res.items() if k != "per_episode"}, indent=1))

@@ -463,14 +463,52 @@ Decision:
     2000 random poses and offsets up to 2 deg (all tool states), the worst displacement is 0.53 x S |d|_inf. The
     test `twin-native/tests/test_gate_bound.py` checks it in CI.
   * **Self pairs** get half their margin, because both bodies move.
-  * **The GPU-over-native gap (`scripts/p4_margin_gap.py`, `twin-native/bench/margin_gap.py`,
-    `benchmarks/p4_margin_gap.json`)** was measured at 32,097 poses along the 278 held-out references, at the gate's
-    spacing. The largest gap is subtracted: 16.4 mm for static pairs (5 % of poses positive, p99 1.5 mm) and 4.8 mm
-    for self pairs.
-  * **Finding:** the GPU's STRUCT_ARM margin over-states native by up to 16.3 mm. Worst case: link2 to the ARM-INT
-    park cradle head, GPU 18.4 mm against native 2.1 mm. So the GPU margin is not a lower bound there, although its
-    violation status matched native in Phase 3. This is reported to the coordinator.
-  * **Effect:** after the subtraction the residual is near zero almost everywhere. The policy keeps its speed output.
+  * **The GPU-over-native gap ([MCORE-274](https://plane.raybello.com/voltpak/browse/MCORE-274/);
+    `scripts/p4_margin_gap.py`, `twin-native/bench/margin_gap.py`, `benchmarks/p4_margin_gap.json`).**
+    * **The first bench** compared the GPU margin with the margins `check_pose` reports, at 32,097 poses along the 278
+      held-out references. It measured 16.3 mm static and 4.8 mm self, and those were subtracted. Worst case: link2
+      to the ARM-INT park cradle head, GPU 18.4 mm against native 2.1 mm.
+    * **Root cause: two lower bounds were compared, not a GPU false negative.** Where a pair clears its rule on a
+      conservative screen, the twin reports the screen's value: a link's check hull (`Twin._link_pair`), a tool's
+      broadphase envelope, or a self pair's hull or coarse mesh. The twin's status is still right, because it is amber
+      or red only when the model distance is under the rule. At the worst pose the twin reports link2-P08 at
+      12.11 mm against the 10 mm rule (margin +2.11 mm, ok), while the vendor mesh is 32.04 mm away. So the GPU's
+      18.4 mm margin (28.4 mm distance) is a valid lower bound.
+    * **The bench now uses the twin's model distances.** Every pair that can hold the pose minimum is refined:
+      - links: point model and vendor mesh, or the vendor mesh alone at the park cradle;
+      - tools: the point model;
+      - self pairs: the link meshes.
+
+      The early stop allows 5 mm for the deviations a reported value leaves out. The pose set adds 4,000 random poses
+      across the cell (a reference pose with every joint moved up to 25 deg, in its scene) to the 278 references:
+      36,097 poses in all.
+    * **Result.** Static: largest gap +0.028 mm (float rounding; p99 +0.002 mm, 1.7 % of poses above 0).
+      Self: never above 0 (worst -0.24 mm). The gate now subtracts **0.1 mm static and 0 mm self**
+      (`p4_spec.gate_constants`, rounded up to 0.1 mm). Figure: `img/p4_margin_gap.png`
+      (`scripts/p4_margin_gap_plot.py`, CI cell-render; data `benchmarks/p4_margin_gap_points.json`).
+  * **The gate is active on 100 % of steps, so the Gen 1 residual contributes nothing.** The accepted Gen 1 run
+    (16.4 / 4.8 mm gaps) gives a cycle of 4.82 s against 4.75 s for the reference at zero offset. The
+    gate bound is under half the 3 deg residual on every step. The re-gate with the exact gaps (0.1 / 0 mm, same 278
+    legs, `model_148`) gives the same result: 4.82 s, 100 % active, largest offset 0.023 deg. The gap was not the
+    limit. Two others are:
+    * **The evaluator's refine margin.** The GPU evaluator queries pairs exactly only up to rule + 5 mm
+      (`refine_margin_mm`). Above that its margin is a lower bound near the threshold, so the profile is capped:
+      most poses read 5-40 mm where native reads up to 70 mm. `TransitConfig.gate_refine_mm` (default 5,
+      `p4_eval.py --gate-refine`) evaluates the profile with a larger margin; at 100 mm the GPU static margin follows
+      native (median 35 vs 36 mm) and is still a lower bound (largest gap +0.029 mm,
+      `benchmarks/p4_margin_gap_refine100.json`).
+    * **SELF_NEAR.** The self margin includes the i / i+2 link pairs (0 mm rule), which sit 0.6-7 mm apart by
+      construction. They are bounded with the global 2 S = 126 mm/deg, so the effective margin is 0.2-3.6 mm, an
+      offset under about 0.03 deg. With refine 100 mm the rollouts barely change: median largest offset 0.016 deg
+      against 0.012 deg, cycle 4.82 s, 100 % active.
+    * **The lever, not done:** a per-pair relative bound. Only the joints between two links move them apart.
+  * **The gate inequality on the re-gate (`twin-native/bench/gate_check.py`).** The check uses the gate's own
+    inequality, S |d| <= min(m_static, m_self / 2), on the twin's model distances (MCORE-274). Reported margins are a
+    fast first pass: they are lower bounds, so a sub-sample that clears them clears.
+    * **Result:** 321,986 sub-samples, 0 violations, smallest slack +0.001 mm (`runs/p4/gen1/gate_check.json`).
+    * **Reported values alone fail 568 sub-samples,** for example at the park cradle head: reported 0.1 mm against a
+      model margin of 5.8 mm.
+    * **Runs:** the accepted run with the first gaps is kept in `runs/p4/gen1_gap16/`; `runs/p4/gen1/` is the re-gate.
 * **In-step path following (from the provable-gate check).** The check of S |d| <= the native margin at every
   interval-proof sub-sample (`twin-native/bench/gate_check.py`) found 35 violations in 22 episodes, with offsets
   <= 0.0013 deg. The straight 20 Hz chords between two commands cut the reference's corners.
