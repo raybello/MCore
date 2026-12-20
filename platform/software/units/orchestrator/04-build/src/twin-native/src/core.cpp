@@ -116,6 +116,9 @@ struct Model {
   double flange_z, deck_z_m, fork_crank;
   Eigen::Matrix3d r_fp = Eigen::Matrix3d::Identity();  // flange -> ARM-WEE paddle frame (kinematics.R_FLANGE_PADDLE)
   double tilt_cos_plan = -2.0;  // planner: cos(paddle tilt bound - plan margin) with a wafer; -2 = no bound
+  // planner margin [mm] on every rule (twin.yaml rules.plan_margin_mm, set from Twin.PLAN_MARGIN; MCORE-266 /
+  // MCORE-273): NaN until the Python side sets it, so the planner never runs on a stale built-in value
+  double plan_margin = std::numeric_limits<double>::quiet_NaN();
   Q q_lo, q_hi;                  // rad
   std::array<Vec3, 3> t_tcp;     // fork, none, docking
   std::vector<Moving> moving;    // link1..link6, tool-fork, tool-none, tool-docking, fork-neck, fork-tines, wafer
@@ -1149,10 +1152,11 @@ static bool closer_than(const Mesh *a, const coal::Transform3s &ta, const Mesh *
   return mesh_distance(a, ta, b, tb, res, prune ? limit : INF) < limit;
 }
 
-static const double PLAN_MARGIN = 0.5;
 
 // `c.rule` / `c.scoped` here are built without a hand-off segment (the planner never plans one).
 static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
+  if (std::isnan(M.plan_margin)) throw std::runtime_error("Model.plan_margin not set (twin.yaml rules.plan_margin_mm)");
+  const double PLAN_MARGIN = M.plan_margin;
   if (joint_margin(M, q) < c.joint_margin) return false;
   std::array<Mat4, 7> fr = fk(M, to_rad(q));
   if (c.wafer && c.tool == 0 && M.tilt_cos_plan > -1.5) {  // paddle tilt bound with a wafer (Twin.pose_ok, MCORE-266)
@@ -1393,7 +1397,7 @@ PYBIND11_MODULE(_core, mod) {
   py::class_<Model>(mod, "Model")
       .def(py::init<>())
 #define F(n) .def_readwrite(#n, &Model::n)
-      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
+      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(plan_margin) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
       F(links);
 #undef F
 

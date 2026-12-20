@@ -144,6 +144,7 @@ class NativeTwin:
         bound = self.twin.tilt_bound_deg() if hasattr(self.twin, "tilt_bound_deg") else None
         # the planner's paddle tilt bound with a wafer (Twin.pose_ok); check_path gets the rule from Twin.check_path
         m.tilt_cos_plan = -2.0 if bound is None else math.cos(math.radians(bound - self.twin.TILT_PLAN_MARGIN_DEG))
+        m.plan_margin = float(self.twin.PLAN_MARGIN)   # twin.yaml rules.plan_margin_mm (MCORE-273)
         m.q_lo, m.q_hi = list(K.Q_LO), list(K.Q_HI)
         m.t_tcp = [K.tool_model(n).t_tcp for n in ("fork", "none", "docking")]
         pts = K.link_points()
