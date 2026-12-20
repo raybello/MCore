@@ -9,7 +9,10 @@
 # C:\venvs\mcore-orc, WSL2 ~/venvs/mcore-twin (SW-ORC + mcore_twin_native). Windows PowerShell 5.1 (no pwsh).
 # RBPC resource rules: every step runs at BelowNormal priority (WSL: nice 10), TMPDIR in the checkout's .work, one
 # job at a time (concurrency group rbpc-gpu), and the job waits while a training run holds the GPU (first step).
-# Setup and operation: isaac-rl README "CI runner", docs/software/isaac-sim-rl.md.
+# Preset tooling only (owner rule 2026-12-20): no setup-python, pip, conda, Isaac or WSL provisioning here; the job
+# points at the environments RBPC already has (env below) and fails first if one is missing. It cleans up after
+# itself (always): its own processes, untracked outputs, the runner _work outside this checkout, _diag > 14 days.
+# Owner runbook: docs/operations/rbpc-actions-runner.md (MkDocs Manuals, Operations & Runbooks).
 name: isaac-rl-visuals
 on:
   push:
@@ -37,13 +40,35 @@ jobs:
     env:
       CUDA_VISIBLE_DEVICES: "0"
       OMNI_KIT_ACCEPT_EULA: "YES"
-      PY: C:\venvs\mcore-isaac\Scripts\python.exe
+      # the preset environments on RBPC (never installed by this workflow)
+      PY: C:\venvs\mcore-isaac\Scripts\python.exe            # Isaac Sim 5.1 + Isaac Lab 2.3.2 (training env)
+      ORC_PY: C:\venvs\mcore-orc\Scripts\python.exe          # SW-ORC on Windows (CPU renders)
+      WSL_TWIN_PY: ~/venvs/mcore-twin/bin/python             # WSL2: SW-ORC + mcore_twin_native
+      RUNNER_HOME: C:\Users\raymo\actions-runner
       RL: platform/software/units/orchestrator/04-build/src/isaac-rl
     defaults:
       run:
         shell: powershell
     steps:
-      - uses: actions/checkout@v4
+      - name: Disk and processes before the job
+        run: |
+          $free = [math]::Round((Get-PSDrive C).Free / 1GB, 1)
+          "DISK_BEFORE_GB=$free" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          (Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('python.exe', 'kit.exe') }).ProcessId -join ',' |
+            Out-File -Encoding ascii "$env:RUNNER_TEMP\pids_before.txt"
+          Write-Output "C: free before the job: $free GB"
+      - name: Verify the preset environments (no installs in this workflow)
+        run: |
+          $missing = @()
+          foreach ($p in @($env:PY, $env:ORC_PY)) { if (-not (Test-Path $p)) { $missing += $p } }
+          wsl -e bash -lc "test -x $env:WSL_TWIN_PY"; if ($LASTEXITCODE) { $missing += "WSL $env:WSL_TWIN_PY" }
+          if (-not (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) { $missing += 'nvidia-smi (NVIDIA driver)' }
+          if ($missing) {
+            Write-Output "Missing preset environment(s): $($missing -join '; '). Set them up on RBPC (isaac-rl README, docs/operations/rbpc-actions-runner.md); this workflow never installs them."
+            exit 1
+          }
+          & $env:PY -c "import sys; print(sys.executable, sys.version.split()[0])"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Write-Output "preset environments present: $env:PY, $env:ORC_PY, WSL $env:WSL_TWIN_PY"
       - name: Wait until no training run holds the GPU (RBPC resource rules)
         run: |
           $deadline = (Get-Date).AddMinutes(90)
@@ -54,6 +79,13 @@ jobs:
             Write-Output "GPU busy ($(@($busy).Count) python processes of a training run); waiting"
             Start-Sleep -Seconds 60
           }
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          clean: false     # tracked files are reset below; untracked caches next to the checkout are left alone
+      - name: Reset tracked files only
+        run: |
+          git reset --hard HEAD; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Phase 1 · USD assets (outputs/, not committed) and RTX views (img/p1_*)
         working-directory: ${{ env.RL }}
         run: |
@@ -116,7 +148,7 @@ jobs:
           (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
           $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
           & $env:PY scripts/p4_render_all.py --gifs; if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Commit the images that changed
+      - name: Commit the images that changed (to the ref that triggered the run)
         run: |
           git add "$env:RL/img" "$env:RL/benchmarks"
           git diff --cached --quiet
@@ -124,5 +156,37 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "[MCORE-266] Update isaac-rl visuals [skip ci]"
-          git pull --rebase -q origin main
-          git push origin HEAD:main
+          git pull --rebase -q origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
+      - name: Clean up after the job (always)
+        if: always()
+        run: |
+          $ws = $env:GITHUB_WORKSPACE
+          # 1. the processes this job started: python / kit started after the job began from this checkout (never a
+          #    training run: those start from the training worktree, not from the runner's _work)
+          $before = @((Get-Content "$env:RUNNER_TEMP\pids_before.txt" -ErrorAction SilentlyContinue) -split ',' | Where-Object { $_ })
+          $mine = Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('python.exe', 'kit.exe') -and
+            ($before -notcontains [string]$_.ProcessId) -and $_.CommandLine -and $_.CommandLine.Contains($ws) -and
+            $_.CommandLine -notmatch 'p4_train|train_chunks' }
+          foreach ($p in $mine) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue; Write-Output "stopped $($p.ProcessId) $($p.Name)" }
+          $wslws = '/mnt/' + $ws.Substring(0, 1).ToLower() + ($ws.Substring(2) -replace '\\', '/')
+          wsl -e bash -lc "pkill -f '$wslws' || true"
+          # 2. untracked outputs of this job (.work, TMPDIR, outputs/, renders not committed) inside the checkout
+          git clean -ffdx -q
+          # 3. the runner _work keeps only this checkout (and the runner's own _actions / _temp)
+          $work = Split-Path (Split-Path $ws -Parent) -Parent
+          $keep = @((Split-Path $ws -Parent), (Join-Path $work '_actions'), (Join-Path $work '_temp'), (Join-Path $work '_tool'))
+          Get-ChildItem $work -Directory | Where-Object { $keep -notcontains $_.FullName } | ForEach-Object {
+            Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue; Write-Output "pruned $($_.FullName)" }
+          # 4. runner diagnostics: the last 14 days
+          Get-ChildItem "$env:RUNNER_HOME\_diag" -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } | Remove-Item -Force -ErrorAction SilentlyContinue
+          # 5. report
+          $after = [math]::Round((Get-PSDrive C).Free / 1GB, 1)
+          $wsize = [math]::Round(((Get-ChildItem $work -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1MB, 1)
+          $left = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -in @('python.exe', 'kit.exe') -and $_.CommandLine -and $_.CommandLine.Contains($ws) }).Count
+          @("### RBPC cleanup", "", "| | |", "|---|---|", "| C: free before the job | $env:DISK_BEFORE_GB GB |",
+            "| C: free after the cleanup | $after GB |", "| runner _work size | $wsize MB |",
+            "| job processes left | $left |", "| processes stopped | $(@($mine).Count) |") |
+            Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          Write-Output "C: $env:DISK_BEFORE_GB GB free before, $after GB after; _work $wsize MB; job processes left: $left"

@@ -81,6 +81,10 @@ class TransitConfig:
                                     # inertial feedforward stays inside the URDF effort limits (Gen 0 tracking: an
                                     # unlimited start step clipped it and left the path by up to 1 mm)
     offset_rate_rad_s: float = 0.20  # largest rate of change of the policy's offsets (bounds their velocity jumps)
+    time_per_ref_s: float = 2.0     # episode time limit: this x the reference's time with the cell's timing law
+    time_extra_s: float = 4.0       # + this, at least 10 s, at most episode_steps (Gen 1 gate: a fixed 10 s cut off
+                                    # 16 of 278 held-out legs; recipe legs take up to 13.6 s by the cell's law and the
+                                    # policy executes 1.3-1.85 x that)
     near_scale_deg: float = 2.0    # (potential-based, keeps the optimal policy; Gen 0 diagnostics: the arm stalled
                                    # 10-20 deg short of a 0.5 deg goal tolerance without it)
     episode_steps: int = 200
@@ -123,6 +127,7 @@ class TransitCore(CmdpCore):
         self.ref_tcp = torch.zeros(E, 3, **f64)                          # TCP of the reference point [m]
         self.cmd_tcp = torch.zeros(E, 3, **f64)                          # TCP of the commanded position [m]
         self.sd = torch.zeros(E, **f64)                                  # filtered path speed [rad/s, Chebyshev]
+        self.step_limit = torch.full((E,), cfg.episode_steps, dtype=torch.long, device=dev)   # per-episode limit
         self.corner_v = torch.zeros(E, K_REF, **f64)                     # speed limit at each waypoint [rad/s]
         self.off = torch.zeros(E, 6, **f64)                              # filtered offset from the reference [rad]
         # episode statistics (filled until the env resets the env)
@@ -148,7 +153,8 @@ class TransitCore(CmdpCore):
                       wafer: torch.Tensor, lids: torch.Tensor, own: torch.Tensor, absent: torch.Tensor,
                       mu: torch.Tensor, vac: torch.Tensor, mass: torch.Tensor, lat: torch.Tensor,
                       t_loss: torch.Tensor, offset_m: torch.Tensor, q_noise_rad: torch.Tensor,
-                      dr_vec: torch.Tensor, ref: torch.Tensor | None = None) -> None:
+                      dr_vec: torch.Tensor, ref: torch.Tensor | None = None,
+                      ref_s: torch.Tensor | None = None) -> None:
         """``ref``: [n, K_REF, 6] reference waypoints [rad], padded by repeating the goal (None: the straight joint
         line q0 -> goal)."""
         self._harvest(env_ids)
@@ -182,6 +188,11 @@ class TransitCore(CmdpCore):
         self.corner_v[env_ids] = cv
         self.s[env_ids] = 0.0
         self.speed[env_ids] = 0.0
+        if ref_s is not None:   # the episode's time limit from its reference (cell timing law), in policy steps
+            t_lim = torch.clamp(self.tcfg.time_per_ref_s * ref_s.to(f64) + self.tcfg.time_extra_s, min=10.0)
+            self.step_limit[env_ids] = torch.clamp((t_lim / self.dt).ceil().long(), max=self.cfg.episode_steps)
+        else:
+            self.step_limit[env_ids] = self.cfg.episode_steps
         self.sd[env_ids] = 0.0
         self.off[env_ids] = 0.0
         self.ref_tcp[env_ids] = self._fk_tcp(ref[:, 0], tool.long(), wafer.bool())
@@ -483,7 +494,7 @@ class TransitCore(CmdpCore):
         term["success"] = success
         term["any"] = term["any"] | success | (viol if (self.tcfg.terminate_on_violation and
                                                         not self.tcfg.grade_native) else False)
-        trunc = self.step_i >= self.cfg.episode_steps
+        trunc = self.step_i >= self.step_limit
         # episode statistics
         ep = self.ep
         ep["cost"] += cost_sum
@@ -600,7 +611,7 @@ class TransitCore(CmdpCore):
                              (r_b - q_obs) / math.pi, (self.s / torch.clamp(self.ref_L, min=1e-9))[:, None],
                              ((self.ref_L - self.s) / math.pi)[:, None], self.speed[:, None]], 1)
         actor = torch.cat([actor, ref_obs], 1)
-        t_left = 1.0 - self.step_i.double() / self.cfg.episode_steps
+        t_left = 1.0 - self.step_i.double() / self.step_limit.double()
         critic = torch.cat([actor, self.slip * 1e3, m["eta"][:, None].clamp(max=10.0), m["tilt_margin"][:, None],
                             self.dr_vec, t_left[:, None]], 1)
         return {"policy": torch.nan_to_num(actor).float(), "critic": torch.nan_to_num(critic).float()}

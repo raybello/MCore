@@ -53,3 +53,10 @@ pages:
     summary: safety chain, E-stop, door guard locking, wet extraction airflow permit,
       and commissioning verification (SAF-HAZ)
     page_id: 5edd4b45-f548-48fb-b5ad-f0fd62e49ace
+  rbpc-actions-runner:
+    source: docs/operations/rbpc-actions-runner.md
+    plane_title: MCore · Manual · RBPC Actions runner
+    title: RBPC Actions runner (isaac-rl visuals)
+    category: Operations & Runbooks
+    summary: how the self-hosted GitHub Actions runner on RBPC works, how to reconfigure, update, stop or remove it,
+      security, troubleshooting (MCORE-266)

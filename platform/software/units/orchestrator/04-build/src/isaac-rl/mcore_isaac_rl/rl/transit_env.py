@@ -187,7 +187,8 @@ def term_core(env: MCoreArmTransitEnv) -> torch.Tensor:
 
 
 def term_time_out(env: MCoreArmTransitEnv) -> torch.Tensor:
-    return env.episode_length_buf >= env.max_episode_length - 1
+    """The episode's own limit (2 x its reference's time by the cell's law + 4 s, >= 10 s) or the global cap."""
+    return env.p4_update()["truncated"] | (env.episode_length_buf >= env.max_episode_length - 1)
 
 
 def rew_transit(env: MCoreArmTransitEnv) -> torch.Tensor:
@@ -395,7 +396,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
                                 torch.as_tensor(mu, **f64), torch.as_tensor(vac, device=dev),
                                 torch.as_tensor(mass, **f64), torch.as_tensor(lat, device=dev),
                                 torch.as_tensor(t_loss, **f64), torch.as_tensor(off, **f64),
-                                torch.as_tensor(noise, **f64), dr_vec, ref)
+                                torch.as_tensor(noise, **f64), dr_vec, ref,
+                                torch.as_tensor([ep.ref_s for ep in eps], **f64))
         for j, i in enumerate(env_ids.tolist()):
             self.episodes[i] = episode_record(eps[j], float(mu[j]), bool(vac[j]), float(t_loss[j]))
             self._traj[i] = [list(eps[j].q0)]

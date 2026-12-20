@@ -153,18 +153,18 @@ GENERATIONS: tuple[Generation, ...] = (
     Generation(0, "kinematic reach", "minimal", "none", False, ("fork", "none", "docking"), False, 1.0, 8.0,
                0.01, 1e-6, iterations=600,
                notes="random collision-free q0 -> random q_goal, stations absent, minimum-jerk shaping"),
-    Generation(1, "full static cell", "full", "none", False, ("fork", "none", "docking"), False, 0.3, 10.0,
+    Generation(1, "full static cell", "full", "none", False, ("fork", "none", "docking"), False, 0.3, 40.0,
                0.01, 1e-6, iterations=1500,
                notes="every unit active, full twin rules; stored SW-ORC legs between all station poses and the hubs "
                      "(70 %) and random collision-free starts to the hubs (30 %)"),
-    Generation(2, "wafer-on-fork physics", "full", "mixed", False, ("fork",), False, 0.2, 10.0, 0.01, 2e-6,
+    Generation(2, "wafer-on-fork physics", "full", "mixed", False, ("fork",), False, 0.2, 40.0, 0.01, 2e-6,
                iterations=1500,
                notes="wafer legs through HUB_WAFER_DEG, 30 deg paddle tilt bound; vacuum and gravity-only episodes "
                      "(gravity-only only on legs feasible at the sampled friction angle)"),
     Generation(3, "articulated cell, tool payloads, full DR", "full", "mixed", True,
-               ("fork", "none", "docking"), True, 0.2, 10.0, 0.01, 2e-6, iterations=2000,
+               ("fork", "none", "docking"), True, 0.2, 40.0, 0.01, 2e-6, iterations=2000,
                notes="lids and shutter states, all tools, every DR range, vacuum-loss faults (response after 50 ms)"),
-    Generation(4, "Pareto cycle time", "full", "mixed", True, ("fork", "none", "docking"), True, 0.2, 10.0,
+    Generation(4, "Pareto cycle time", "full", "mixed", True, ("fork", "none", "docking"), True, 0.2, 40.0,
                0.05, 4e-6, iterations=1500,
                notes="cost-constrained fine-tune from Gen 3: 5x time weight, 2x jerk weight; costs and limits "
                      "unchanged"),
