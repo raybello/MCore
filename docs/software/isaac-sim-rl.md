@@ -259,6 +259,12 @@ Commands: [isaac-rl README, Phase 3](../../platform/software/units/orchestrator/
 
   ![Transit hub and level wafer hub with a wafer](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_wafer_hub.png)
   ![A stored wafer leg through the wafer hub](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_wafer_leg.gif)
+* **Phase 4 evaluation exit criterion (coordinator, 2026-12-20).** Every evaluated rollout is graded by
+  `mcore_twin_native`. Its online `check_path` samples at 4 mm of TCP chord, while a link point can move up to about
+  7–8 mm per sample interval, more than the 3 mm `tool_own_station` rule. So the evaluation applies the interval proof
+  of `twin-native/bench/sampling_gap.py` to every rollout: an interval is proven contact-free when every moving-body
+  point travels less than the clearance measured at its start, else it is bisected and re-checked down to 0.05 mm of
+  arc. The report states how many intervals were bisected (or shows the evaluation equivalent to this proof).
 
 ---
 

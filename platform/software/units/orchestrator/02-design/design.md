@@ -645,10 +645,27 @@ candidates then RRT 3 × 16,000; `bench/tilt_bound.json`: the stored legs; the r
 | largest tilt on a planned leg | 28.97° | 28.97° (WIO-CAS pick via: 28.61°) | 0.32° |
 | move time per leg (ArmSim) | 0.59–5.98 s | 0.59–5.98 s; WIO-CAS pick 5.45 s via | – |
 | e2e-smoke slot 1 / TV-1 slots 1,2 / TV-1 slot 1 | – | **ok / ok / ok**: 1,175.3 / 6,965.5 / 4,142.7 s virtual (unbounded, through `HUB_DEG`: 1,199.8 / 7,035.0 / 4,181.7 s) | infeasible |
-| planning the empty store | – | 17.5 min after a 32 min failed attempt (unbounded: 8 min) | – |
+| re-planning the store (legs carried over) | – | 17.5 min after a 32 min failed attempt (unbounded: 8 min) | – |
 
 Through the level hub the 30° bound costs nothing on any leg that plans (the same paths as at 90°); the WIO-CAS pick
 leg is hard because of the hub geometry, not the bound. 6.84° is infeasible with this layout and planner.
+
+**Cold planning at 30°** (each recipe alone from an empty transit store, `mcore-orc plan-transits`, native checker,
+plan cache off; RBPC: Ryzen 5 2600X, WSL2, one process at `nice 10`; geometry 03a7f9e29e99968e; logs of every leg with
+its RRT time):
+
+| Recipe | wall time | plan | legs stored | RRT legs: total / with a wafer / slowest wafer leg | via pose used | virtual cycle |
+|---|---:|---|---:|---|---|---:|
+| e2e-smoke slot 1 | 1,003 s (16.7 min) | ok | 17 | 734 s / 707 s (10 legs) / 160.4 s | – | 1,145.9 s |
+| TV-1 slots 1,2 | 1,786 s (29.8 min) | ok | 61 | 1,305 s / 1,006 s (12) / 188.2 s | 1 leg | 6,958.9 s |
+| TV-1 slot 1 | 1,220 s (20.3 min) | ok | 53 | 849 s / 658 s (9) / 159.0 s | – | 4,156.7 s |
+
+No leg was declared unplannable. The WIO-CAS pick exit to the wafer hub planned directly (153 s, the cell's seeds at
+16,000 iterations); the via pose served one leg, the wafer hub to the WIO-CAS slot-2 place entry: the direct RRT path
+(81.1 s) failed the whole-leg check, then hub → WIO-CAS place entry took 88.3 s and the short place entry → target leg
+needed no RRT, about 170 s for the leg (the 386 s of the standalone study was other seeds). Wafer legs take 77–96 % of
+the RRT time. On a warm store (the committed one) the same recipes plan in minutes. Not measured on the Mac (no access
+from RBPC).
 
 **Sampling between path samples** (`bench/sampling_gap.py`). A path is checked at samples (4 mm of TCP chord, 1° per
 joint). An interval is proven contact-free when every moving-body point travels less than the clearance measured at
