@@ -43,6 +43,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--store", type=Path, nargs="+", required=True, help="held-out reference store (p4_refs.py)")
     ap.add_argument("--corner-dv", type=float, default=None, help="corner joint-velocity jump limit [rad/s] (study)")
+    ap.add_argument("--ff-error", choices=["on", "off"], default=None, help="feedforward model errors (study)")
+    ap.add_argument("--plant-dr", choices=["on", "off"], default=None, help="joint friction / damping DR (study)")
     ap.add_argument("--nominal", type=float, default=None,
                     help="no policy: zero offsets at this fixed speed fraction along the reference (0-1; tracking "
                          "and speed studies)")
@@ -60,6 +62,8 @@ def main() -> None:
 
         cfg = make_cfg(args.gen, args.episodes, seed=args.seed, record=True, store=args.store, split="heldout")
         cfg.corner_dv = args.corner_dv
+        cfg.ff_error = None if args.ff_error is None else args.ff_error == "on"
+        cfg.plant_dr = None if args.plant_dr is None else args.plant_dr == "on"
         env = MCoreArmTransitEnv(cfg)
         ck = torch.load(str(args.ckpt), map_location=env.device, weights_only=False)
         env.lam = float(ck.get("infos", {}).get("lam", 0.0) if isinstance(ck.get("infos"), dict) else 0.0)
@@ -92,6 +96,7 @@ def main() -> None:
                 "policy": "deterministic (actor mean)" if args.nominal is None else
                 f"nominal: zero offsets, speed {args.nominal:g} of the joint cap",
                 "corner_dv_rad_s": env.core.tcfg.corner_dv_rad_s,
+                "ff_error": cfg.ff_error, "plant_dr": cfg.plant_dr,
                 "wall_s": round(time.time() - t0, 1)}
         (args.out / "episodes.json").write_text(json.dumps({"meta": meta, "episodes": recs}))
         ok = sum(r["outcome"]["success"] > 0 for r in recs)

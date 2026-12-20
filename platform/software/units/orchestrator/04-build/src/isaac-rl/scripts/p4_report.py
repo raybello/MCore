@@ -55,9 +55,10 @@ DECISIONS: tuple[tuple[str, str, str], ...] = (
      "PhysX substeps, the velocity target is the segment's velocity, and an inverse-dynamics feedforward (gravity, "
      "Coriolis, the inertial torque of each velocity change; PhysX's model, clipped to the URDF effort limits) "
      "carries the arm; reference corners limit the joint-velocity jump to 0.10 rad/s", "Gen 1 tracking study "
-     "(coordinator: the executed path must stay inside the 0.5 mm SW-ORC plan margin): a 50 ms step target left the "
-     "commanded path by up to 8 mm; ramp + velocity target 5.8 mm; with the feedforward 0.12 mm at most (0.02 mm at "
-     "corners). Superseded: targets from the commanded position with gravity feedforward only"),
+     "(simulation, PhysX; coordinator: the executed path must stay inside the 0.5 mm SW-ORC plan margin): a 50 ms "
+     "step target left the commanded path by up to 8 mm; ramp + velocity target 5.8 mm; feedforward 0.12 mm; with "
+     "the acceleration limits 0.028 mm. Gen 3 / 4 give the feedforward model errors (+-15 % masses / inertias, "
+     "+-10 % payload): 5.9 mm, static (the same at 25 % speed). The real-cell interface is open (ARM-INT Q10)"),
     ("Command integration", "each command steps from the previous commanded position, not the measured one",
      "a position-controlled B601-DM holds its pose; stepping from the measured joints turned the PD's gravity sag "
      "(~5 deg at the shoulder, Kp 180 N m/rad) into a standing 15 deg offset (Gen 0 PhysX check)"),
@@ -207,7 +208,8 @@ def tracking_section(G: list[dict], img_prefix: str) -> list[str]:
         worst = max((v["max"] or 0.0) for v in s.values())
         corner = max((v["corner_max"] or 0.0) for v in s.values())
         L += [f"![Gen {g['gen']} tracking]({img_prefix}p4_gen{g['gen']}_tracking.png)", "",
-              f"*Gen {g['gen']}, {t['episodes']} evaluation episodes: the PhysX-executed path against the commanded "
+              f"*Simulation (PhysX). Gen {g['gen']}, {t['episodes']} evaluation episodes: the executed path against "
+              f"the commanded "
               f"polyline (cross-track), worst {worst:.3f} mm (link or TCP), worst at a reference corner "
               f"{corner:.3f} mm; SW-ORC plan margin {t['plan_margin_mm']} mm.*", "",
               "| body | median episode [mm] | p99 [mm] | worst [mm] | worst at a corner [mm] |",
@@ -217,8 +219,21 @@ def tracking_section(G: list[dict], img_prefix: str) -> list[str]:
         L.append("")
     if not L:
         return []
-    return ["## Tracking: executed against commanded", "",
-            "The planner's references keep 0.15-2.2 mm to their rules, so the arm must follow the commanded path "
+    st = _j(RUNS / "studies" / "tracking_study.json")
+    if st:
+        L += [f"![Tracking study]({img_prefix}p4_tracking_study.png)", "",
+              "*Simulation (PhysX). Left: the worst and p99 deviation per drive model (`runs/p4/studies/"
+              "tracking_study.json`, `scripts/p4_tracking_study.py`). Right: the share of planned references that "
+              "keep a margin M above every twin rule (" + ", ".join(
+                  f"{m} mm {100 * v:.0f} %" for m, v in st["references"]["share_keeping_margin_mm"].items()) +
+              "). Under the feedforward model errors the deviation is static (5.9 mm at full and at 25 % speed): "
+              "slower corners do not remove it, and a margin that covers it would re-plan almost every reference.*",
+              ""]
+    return ["## Tracking: executed against commanded (simulation)", "",
+            "**Every number in this section is a simulation result (PhysX).** The real B601-DM tracking is "
+            "unmeasured; how its targets would be streamed is an open interface item (ARM-INT design Q10, SW-ORC "
+            "design Q13). The planner's references keep 0.15-2.2 mm to their rules, so the arm must follow the "
+            "commanded path "
             "closely (coordinator, Gen 1 gate). The drive model follows a segment as a servo drive does (position "
             "ramp, velocity target, inverse-dynamics feedforward); the native check grades the executed path and the "
             "commanded one (`policy_eval.py`, `commanded` in the gate summary).", ""] + L

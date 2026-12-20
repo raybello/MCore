@@ -410,7 +410,7 @@ Decision:
     obstacle.
   * The bound is not the safety argument. The twin cost terminates any violation, and the **executed** path is
     graded by the native interval proof.
-* **Drive model and tracking (coordinator, Gen 1 gate):** the executed path must stay inside SW-ORC's 0.5 mm
+* **Drive model and tracking (coordinator, Gen 1 gate; all numbers simulation, PhysX):** the executed path must stay inside SW-ORC's 0.5 mm
   `PLAN_MARGIN`. `CoreJointAction` therefore follows each commanded segment as a servo drive does (B601-DM MIT mode).
   The position target ramps over the 12 PhysX substeps, and the velocity target is the segment's velocity. An
   inverse-dynamics feedforward (PhysX's gravity, Coriolis and mass matrix) is clipped to the URDF effort limits.
@@ -425,8 +425,14 @@ Decision:
   | + feedforward | 0.12 mm |
   | + acceleration limits | 0.028 mm (0.019 mm at corners) |
 
-  The acceleration limits cost about 16 % of nominal cycle time (4.48 s against 3.86 s). The feedforward uses PhysX's
-  own model: with the Gen 3 joint friction / damping DR, and on the real arm, the mismatch grows (measured at Gen 3).
+  The acceleration limits cost about 16 % of nominal cycle time (4.48 s against 3.86 s). From Gen 3 the feedforward
+  model is wrong on purpose (coordinator: masses / inertias ±15 %, payload ±10 %, a per-joint torque-space proxy), and
+  the deviation is 5.9 mm again. It is static: the same at 25 % speed (cycle 8.0 s), a gravity error against the
+  placeholder PD (Kp 180 N·m/rad, UNVERIFIED). Slower corners do not remove it. A planner margin covering it would
+  re-plan almost every reference: only 10 % of the 1,021 training references keep ≥ 2 mm, 2.4 % keep ≥ 6 mm. Integral
+  action (5/s) cut it to 3.5 mm but raised the exact-model case to 0.9 mm; off. `scripts/p4_tracking_study.py`,
+  `img/p4_tracking_study.png`. How the real B601-DM would get its targets streamed is an open interface item (ARM-INT
+  design Q10, SW-ORC design Q13); the bench measures the real tracking.
 * **Held out:** random pairs of another seed, every stored transit leg and every recipe transit leg (the top-level
   `plan_transit` calls of each recipe's dry run). Never trained on; references planned fresh at each gate.
 * **Lambda:** the first rule could only grow (cost limit 0, cost never negative). It is replaced by a leaky PI on the

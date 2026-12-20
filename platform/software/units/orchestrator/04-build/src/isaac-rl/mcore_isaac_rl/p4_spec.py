@@ -74,6 +74,14 @@ def dr_ranges(repo_root: Path | None = None) -> dict[str, DrRange]:
                                "design choice: encoder noise / backlash stand-in (PhysX has no backlash; decisions)"),
         "vacuum_fault_prob": DrRange("vacuum_fault_prob", 0.0, 0.10, "per episode",
                                      "MCORE-266 mid-transit vacuum drop faults; design choice: 10 % of wafer episodes"),
+        # the drive's inverse-dynamics feedforward uses a model with errors, independent of the simulated plant
+        # (coordinator 2026-12-20): link masses / inertias +-15 %, payload +-10 %. Torque-space proxy per joint (the
+        # PhysX tensor API gives the joint-space terms, not per-link Jacobians): inertial + Coriolis and gravity
+        # terms each scaled by U(0.85, 1.15) per joint, the gravity term also by a payload factor U(0.90, 1.10)
+        "ff_model_scale": DrRange("ff_model_scale", 0.85, 1.15, "-",
+                                  "coordinator 2026-12-20: feedforward model link masses / inertias +-15 %"),
+        "ff_payload_scale": DrRange("ff_payload_scale", 0.90, 1.10, "-",
+                                    "coordinator 2026-12-20: feedforward model payload +-10 %"),
     }
 
 

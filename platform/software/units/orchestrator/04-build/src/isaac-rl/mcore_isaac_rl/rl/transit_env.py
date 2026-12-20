@@ -56,6 +56,9 @@ from ..twin_pack import load_twin_pack
 from ..twin_rules import load_twin_rules
 from .tasks import K_REF, TOOLS, TaskSampler, episode_record, load_store, tool_index
 
+KI_PER_S = 0.0     # integral gain of the target-streaming loop, per Kp [1/s]. Off: tested at 5 / s (Gen 3 tracking
+                   # study): the worst deviation under feedforward model errors fell from 5.9 to 3.5 mm, but with an
+                   # exact model it rose from 0.03 to 0.86 mm (it integrates the ramp's own lag)
 PHYSICS_DT = TRAINING_SOLVER_SPEC.physics_dt_s                       # 1/240 s (Phase 2 training solver)
 DECIMATION = int(round(1.0 / (S.CONTROL_HZ * PHYSICS_DT)))           # 12 substeps -> 20 Hz policy
 
@@ -91,6 +94,11 @@ class CoreJointAction(ActionTerm):
         self._v_prev = torch.zeros(env.num_envs, 6, device=env.device)  # the previous step's commanded velocity
         self._k = 0                                                     # PhysX substep within the policy step
         self._lim = torch.as_tensor(EFFORT_LIMITS_NM, dtype=torch.float32, device=env.device)
+        # integral action on the position error, in the loop that streams the targets and the feedforward (the
+        # feedforward model is wrong by up to +-15 % in Gen 3 / 4; a static gravity error against the PD alone sagged
+        # the arm by up to 5.9 mm): Ki = KI_PER_S x Kp per joint, anti-windup at a quarter of the effort limit
+        self._ki = torch.as_tensor(DEFAULT_KP_NM_RAD, dtype=torch.float32, device=env.device) * KI_PER_S
+        self._int = torch.zeros(env.num_envs, 6, device=env.device)
 
     @property
     def action_dim(self) -> int:
@@ -127,12 +135,19 @@ class CoreJointAction(ActionTerm):
         self._asset.set_joint_velocity_target(vel, joint_ids=self._ids)
         view = self._asset.root_physx_view
         ids = self._ids
-        tau = view.get_gravity_compensation_forces()[:, ids] + \
-            view.get_coriolis_and_centrifugal_compensation_forces()[:, ids]
+        e = self._env
+        # the feedforward model (Gen 3 / 4: with model errors, independent of the plant; ff_scale_* = 1 otherwise)
+        tau = view.get_gravity_compensation_forces()[:, ids] * e.ff_scale_g + \
+            view.get_coriolis_and_centrifugal_compensation_forces()[:, ids] * e.ff_scale_m
         if self._k == 1:   # the commanded velocity changes at the step boundary: its inertial torque, M dv / dt_phys
             M = view.get_generalized_mass_matrices()[:, ids][:, :, ids]
             acc = (vel - self._v_prev) / float(self._env.physics_dt)
-            tau = tau + torch.einsum("eij,ej->ei", M, acc)
+            tau = tau + torch.einsum("eij,ej->ei", M, acc) * e.ff_scale_m
+        if KI_PER_S > 0.0:
+            err = tgt - self._asset.data.joint_pos[:, ids]
+            self._int = torch.maximum(torch.minimum(self._int + err * float(e.physics_dt),
+                                                    0.25 * self._lim / self._ki), -0.25 * self._lim / self._ki)
+            tau = tau + self._ki * self._int
         # the feedforward stays within the B601-DM joint torques (URDF effort limits); the corner speed limit keeps
         # the step-boundary impulse below them (TransitConfig.corner_dv_rad_s)
         tau = torch.maximum(torch.minimum(tau, self._lim), -self._lim)
@@ -144,10 +159,12 @@ class CoreJointAction(ActionTerm):
             self._prev[:] = q
             self._target[:] = q
             self._v_prev[:] = 0.0
+            self._int[:] = 0.0
         else:
             self._prev[env_ids] = q[env_ids]
             self._target[env_ids] = q[env_ids]
             self._v_prev[env_ids] = 0.0
+            self._int[env_ids] = 0.0
 
 
 @configclass
@@ -228,6 +245,8 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     split: str = "train"            # "heldout": evaluation on the held-out pairs, in order
     grade_native: bool = False      # evaluation: no termination on GPU twin violations (graded natively afterwards)
     corner_dv: float | None = None  # override TransitConfig.corner_dv_rad_s (tracking studies)
+    ff_error: bool | None = None    # tracking studies: feedforward model errors on / off (None: the generation's DR)
+    plant_dr: bool | None = None    # tracking studies: joint friction / damping DR on / off (None: the generation's DR)
     scene: TransitSceneCfg = TransitSceneCfg(num_envs=1024, env_spacing=1.2, replicate_physics=True)
     observations: ObservationsCfg = ObservationsCfg()
     actions: ActionsCfg = ActionsCfg()
@@ -265,6 +284,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
                                    split=self.cfg.split)
         self.rng = np.random.default_rng(self.cfg.seed + 1)
         self.dr = S.dr_ranges()
+        self.ff_scale_g = torch.ones(self.num_envs, 6, device=self.device)   # feedforward model error (Gen 3 / 4)
+        self.ff_scale_m = torch.ones(self.num_envs, 6, device=self.device)
         self.robot = self.scene["robot"]
         self._ids, _ = self.robot.find_joints(JOINTS, preserve_order=True)
         self._fric0 = self.robot.data.joint_friction_coeff[:, self._ids].clone() if hasattr(
@@ -352,6 +373,15 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             self.core.static_xf[env_ids] = self.sampler.static_offsets(
                 n, {"station_yaw": (dr["station_yaw_deg"].lo, dr["station_yaw_deg"].hi),
                     "station_xy": (dr["station_xy_mm"].lo, dr["station_xy_mm"].hi)})
+        ff_err = g.dr if self.cfg.ff_error is None else self.cfg.ff_error
+        if not (g.dr if self.cfg.plant_dr is None else self.cfg.plant_dr):
+            fr, dp = np.ones(n), np.ones(n)
+        if ff_err:   # the drive's feedforward model errors (coordinator 2026-12-20), independent of the plant
+            fm, fp = dr["ff_model_scale"], dr["ff_payload_scale"]
+            sg = self.rng.uniform(fm.lo, fm.hi, (n, 6)) * self.rng.uniform(fp.lo, fp.hi, (n, 1))
+            sm = self.rng.uniform(fm.lo, fm.hi, (n, 6))
+            self.ff_scale_g[env_ids] = torch.as_tensor(sg, dtype=torch.float32, device=dev)
+            self.ff_scale_m[env_ids] = torch.as_tensor(sm, dtype=torch.float32, device=dev)
         # PhysX: joint state, targets, damping / friction DR
         self.robot.write_joint_state_to_sim(q0.float(), torch.zeros_like(q0).float(), joint_ids=self._ids,
                                             env_ids=env_ids)

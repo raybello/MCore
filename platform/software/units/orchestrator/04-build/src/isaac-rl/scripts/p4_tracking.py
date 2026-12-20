@@ -171,8 +171,8 @@ def plot(src: Path, out: Path) -> None:
                   title=f"worst episode {w['pair']} ({w['tool']}{' + wafer' if w['wafer'] else ''}): "
                         f"max {max(w['max_mm'].values()):.2f} mm")
         ax[2].legend(fontsize=7)
-    fig.suptitle("MCORE-266 · tracking error: PhysX-executed path against the commanded polyline (cross-track, mm)",
-                 fontsize=10)
+    fig.suptitle("MCORE-266 · tracking error (SIMULATION, PhysX): executed path against the commanded polyline "
+                 "(cross-track, mm); the real B601-DM is unmeasured (ARM-INT Q10)", fontsize=10)
     fig.tight_layout()
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=100)

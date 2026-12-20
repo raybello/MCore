@@ -23,6 +23,8 @@ def test_dr_ranges_come_from_their_sources():
     assert dr["station_yaw_deg"].hi == pytest.approx(math.degrees(math.atan(0.4 / 150.0)), abs=1e-3)
     assert dr["latency_steps"].lo == 0 and dr["latency_steps"].hi == 2
     assert dr["joint_friction_scale"].lo == 0.75 and dr["joint_damping_scale"].hi == 1.25
+    assert (dr["ff_model_scale"].lo, dr["ff_model_scale"].hi) == (0.85, 1.15)
+    assert (dr["ff_payload_scale"].lo, dr["ff_payload_scale"].hi) == (0.90, 1.10)
     assert all(r.source for r in dr.values())
     assert "50 ms" in _line(S.WEE_REQ_REL, 20) and S.VACUUM_DETECT_S == 0.050
 
