@@ -354,6 +354,89 @@ twin there (the 0.05 mm thinner true wafer at the roof).
   ![A stored wafer leg through the wafer hub](img/p3_wafer_leg.gif)
 * Inside Kit the bundled Warp 1.8.2 is loaded, not the venv's 1.20.1; the kernels use only APIs both have.
 
+## Phase 4 · `MCoreArmTransit-v0`, Gen 0-4 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/))
+
+Results, curves, rollout GIFs, the DR table, the vacuum-loss envelope, the interval-proof counts and the full decision
+table are on the generated MkDocs page [`docs/software/isaac-sim-rl-training.md`](../../../../../../../docs/software/isaac-sim-rl-training.md)
+and in [`benchmarks/p4_gates.md`](benchmarks/p4_gates.md) (both from `scripts/p4_report.py`, never by hand).
+
+> **Training aid only (ADR-0025).** Nothing here moves the arm. A deployed policy's targets go through
+> `mcore_orc.twin` / `mcore_twin_native` first; the hardware chain stays independent.
+
+### Harness
+
+| piece | where | what |
+|---|---|---|
+| spec | `mcore_isaac_rl/p4_spec.py` | generations, gates, DR ranges with sources, PPO, the Lagrangian rule (CI-tested) |
+| core | `mcore_isaac_rl/gpu/transit_core.py` | reference tracking with the bounded residual, per-env DR, vacuum-loss faults, costs, episode statistics |
+| env | `mcore_isaac_rl/rl/transit_env.py` | Isaac Lab `ManagerBasedRLEnv` `MCoreArmTransit-v0` (PhysX B601-DM, gravity feedforward, manager terms) |
+| tasks | `mcore_isaac_rl/rl/tasks.py` | episodes from the reference store (train split), held-out evaluation in order |
+| store | `../twin-native/bench/p4_refs.py` (WSL) | pairs and references: native twin, `Cell.plan_transit`, interval proof; precompute report |
+| train | `scripts/p4_train.py` | RSL-RL PPO (asymmetric actor-critic), the multiplier and the curriculum per iteration, `metrics.jsonl` |
+| gate | `scripts/p4_gate.py` | held-out set planned fresh (WSL) -> `p4_eval.py` (GPU) -> `policy_eval.py` (WSL, native + interval proof) |
+| outputs | `p4_publish_run.py`, `p4_plots.py`, `p4_rollout_gif.py`, `p4_stall.py`, `p4_vacuum_envelope.py`, `p4_report.py`, `p4_render_all.py` | committed run summaries -> curves, GIFs, tables, the MkDocs page and the Plane files |
+
+### The Gen 0 stall and the planner-guided residual (coordinator decision C+A, 2026-12-20)
+
+The first Gen 0 ran PPO on random minimal-cell pairs. The nominal action was a P-term toward the goal plus the
+policy, and the actor saw the twin's per-class margins as scalars. At the curriculum distance of 92 deg it reached
+**56 % training success from iteration 20 to 50**, with **32 % twin violations**: walls 15 %, enclosure 11 %,
+interlock 7 %. The summed cost stayed flat at 5.5 and lambda rose linearly. The **straight joint line alone** did
+better: in the same minimal cell it was clean on **84 % of pairs at 30 deg, 64 % at 92 deg and 47 % at 180 deg**
+(measured at the stall with the then controller). The committed `scripts/p4_straight_baseline.py` re-measures
+86 / 74 / 61 % with the tracking controller and its exact TCP limit; the native twin with the interval proof keeps
+95 % of straight lines under 30 deg, 63 % at 90-120 deg and 54 % at 150-180 deg (`benchmarks/p4_refs_summary.json`).
+Either way, the policy was below the plain line. The policy knew how close each rule class was but not in which
+direction, and a violation ended the episode, so it never learned the detours the walls demand. I stopped it at
+iteration 50 (0.28 GPU-h; 1.0 GPU-h in the earlier attempt without a residual). Committed evidence:
+`runs/p4/gen0_stall/`, figure `img/p4_gen0_stall.png` (`scripts/p4_stall.py`).
+
+Decision:
+
+* **C, Gen 0:** reach on pairs whose straight joint line passes the native twin with the interval proof (Gen 0
+  minimal cell). The filtered share per distance bin is in the store report.
+* **A, Gen 1-4:** the policy tracks a reference from the SW-ORC planner. That is `Cell.plan_transit` with an empty
+  transit store: the direct move, the lift / retract / swing candidates, then `rrt_connect` plus shortcut, with the
+  cell's code and settings. Each reference is proven by the native interval proof before use.
+  * Action: 7 outputs. The speed of a reference point along the reference runs from 0 to the 60 deg/s joint cap,
+    and the point waits while the arm lags by more than 2 bounds. The other 6 outputs are joint offsets of the target
+    from that point. Both are filtered (0.5), and the commanded position is reference(s) + offset, so with no offset
+    it lies on the proven polyline. Each step is scaled to the joint cap and to 0.95 x the TCP cap (FK).
+  * Why exact path following: the planner's references keep only 0.15-2.2 mm to their rules. Filtering the joint
+    velocities instead rounded every corner and put 41 of 49 GPU-flagged nominal Gen 1 executions under a rule
+    natively; on the polyline 0 of 512 were (kinematic check, `nominal` test).
+  * Residual bound: **3 deg per joint**, tapering to 0 within 3 deg of arc of both ends. That is one control step of
+    travel at the joint cap: room to cut a corner or lead / lag by a step, too small to take another route around an
+    obstacle.
+  * The bound is not the safety argument. The twin cost terminates any violation, and the **executed** path is
+    graded by the native interval proof.
+* **Held out:** random pairs of another seed, every stored transit leg and every recipe transit leg (the top-level
+  `plan_transit` calls of each recipe's dry run). Never trained on; references planned fresh at each gate.
+* **Lambda:** the first rule could only grow (cost limit 0, cost never negative). It is replaced by a leaky PI on the
+  share of episodes with a cost, `lambda = 0.5 + 5 c + 0.5 I`, `I <- 0.95 I + c` (cap 10). With the reference the cost
+  should fall toward 0; a flat cost stops the run.
+* **Proof speed-up:** self pairs (link4-link6 sit 0.6 mm apart at a 0 mm rule) are bounded by their relative motion
+  instead of L_a + L_b. Before, every interval was bisected about 15 times. The sub-sample checks are unchanged, so
+  misses and breaches are the same; only the bisection count drops (`../twin-native/bench/sampling_gap.py`).
+
+### How to run (RBPC)
+
+```powershell
+# WSL (twin-native bench, ~/venvs/mcore-twin, PYTHONPATH=~/build/p4/site, nice 10, <= 3 workers):
+#   Gen 0 pairs (straight lines proven), the planned training references, the store report
+p4_refs.py gen0 --n 1800 --out .work/p4/refs/store_gen0.jsonl --workers 3
+p4_refs.py plan --split train --n 1200 --out .work/p4/refs/store_train.jsonl --workers 2
+p4_refs.py summary .work/p4/refs/store_*.jsonl --json <isaac-rl>/benchmarks/p4_refs_summary.json
+# RBPC GPU: chunks of 50 iterations, resumable (state.json), --init from the previous generation's final model
+C:\venvs\mcore-isaac\Scripts\python.exe scripts\p4_train.py --gen 1 --iterations 50 --run .work\p4\gen1 `
+    --store .work\p4\refs\store_train.jsonl --init .work\p4\gen0\model_<n>.pt
+# Gate: held-out set planned fresh, deterministic rollouts, native grading -> <out>/gate.json
+C:\venvs\mcore-isaac\Scripts\python.exe scripts\p4_gate.py --gen 1 --ckpt .work\p4\gen1\model_<n>.pt --out .work\p4\gen1\eval
+# Publish the run summary, then every visual and page (CPU; CI re-renders, never retrains)
+python scripts\p4_publish_run.py --gen 1 --run .work\p4\gen1 --eval .work\p4\gen1\eval
+python scripts\p4_render_all.py --cpu ; C:\venvs\mcore-isaac\Scripts\python.exe scripts\p4_render_all.py --gifs
+```
+
 ## Reproducing the RBPC Environment (Native Windows 11 Pro)
 
 > **Native Windows 11 ONLY (not WSL2):** NVIDIA does not support full RTX/Vulkan/D3D12 Isaac Sim in WSL2.
@@ -420,10 +503,15 @@ isaac-rl/
 │   ├── twin_pack.py                     # P3 twin pack loader (stale check) and moving-body models
 │   ├── safety_spec.py                   # P3 SAF-HAZ / ICD-09 / ADR-0019 invariants with file:line (KE cap UNVERIFIED)
 │   ├── cmdp_spec.py                     # P3 CMDP spaces, rewards, barriers, costs, terminations (numpy / torch)
+│   ├── p4_spec.py                       # P4 generations, gates, DR with sources, PPO, Lagrangian (CI-tested)
+│   ├── rl/                              # P4 Isaac Lab, RBPC only
+│   │   ├── tasks.py                     #   episodes from the reference store; held-out evaluation in order
+│   │   └── transit_env.py               #   ManagerBasedRLEnv MCoreArmTransit-v0
 │   └── gpu/                             # P3 torch + Warp, RBPC only (not imported in CI, omitted from coverage)
 │       ├── clearance.py                 #   GPU twin-rule evaluator
 │       ├── warp_query.py                #   Warp BVH lower-bound kernels
 │       ├── cmdp_core.py                 #   vectorised CMDP core (actions, wafer model, interlocks, reward, costs)
+│       ├── transit_core.py              #   P4 reference tracking, bounded residual, DR, vacuum faults, statistics
 │       └── isaaclab_env.py              #   Isaac Lab DirectRLEnv (PhysX B601-DM + core)
 ├── scripts/
 │   ├── setup_rbpc.ps1                   # Idempotent native Windows 11 RBPC provisioning script
@@ -448,7 +536,19 @@ isaac-rl/
 │   ├── p3_isaaclab_smoke.py             # P3 Isaac Lab DirectRLEnv run, env-steps/s and VRAM (Isaac Sim)
 │   ├── render_p3_visuals.py             # P3 parity plot, clearance heat map, episode GIF
 │   ├── write_p3_report.py               # P3 benchmarks/p3_clearance_parity.md from the JSON results
-│   └── bench_tiled_camera.py            # P2b Isaac Lab TiledCamera 128 x 128 throughput at 64-256 envs
+│   ├── bench_tiled_camera.py            # P2b Isaac Lab TiledCamera 128 x 128 throughput at 64-256 envs
+│   ├── p4_train.py                      # P4 RSL-RL PPO + Lagrangian, chunked and resumable, metrics.jsonl
+│   ├── p4_eval.py                       # P4 deterministic rollouts on the held-out pairs (records for the native check)
+│   ├── p4_gate.py                       # P4 gate: held-out planned fresh (WSL), rollouts (GPU), native grading (WSL)
+│   ├── p4_publish_run.py                # P4 run summary into runs/p4/gen<g>/ (metrics, eval, rollouts, manifest)
+│   ├── p4_plots.py                      # P4 training curves and diagnostics
+│   ├── p4_rollout_gif.py                # P4 rollout GIF: reference vs executed path, native verdicts
+│   ├── p4_stall.py                      # P4 Gen 0 stall figure (decision C+A)
+│   ├── p4_straight_baseline.py          # P4 straight-line baseline of the stall (GPU)
+│   ├── p4_vacuum_envelope.py            # P4 vacuum-loss physics envelope
+│   ├── p4_report.py                     # P4 gate report, MkDocs page, Plane update files
+│   └── p4_render_all.py                 # P4 CI entry point (--cpu, --gifs)
+├── runs/p4/                             # P4 committed run summaries (no checkpoints; CI re-renders from these)
 ├── benchmarks/
 │   ├── p0_rbpc_baseline.{json,md}       # Phase 0 RBPC telemetry & compatibility baseline
 │   ├── p1_usd_manifest.json             # Phase 1 USD build manifest + drift hashes
@@ -457,7 +557,11 @@ isaac-rl/
 │   ├── p2b_mechanism_stroke.{json,md}   # P2b Step 0 dynamic mechanism stroke
 │   ├── p2b_cameras.{json,md}            # P2b camera verification, sources, Plane-vs-repo, stream
 │   ├── p2b_stream{,_ui}.json            # P2b bridge loop timing and SW-UI fps / latency
-│   └── p2b_tiled_camera.json            # P2b TiledCamera throughput
+│   ├── p2b_tiled_camera.json            # P2b TiledCamera throughput
+│   ├── p4_gates.{json,md}               # P4 generation gates (generated)
+│   ├── p4_refs_summary.json             # P4 reference store precompute report
+│   ├── p4_straight_baseline.json        # P4 straight-line baseline (Gen 0 stall)
+│   └── p4_vacuum_envelope.json          # P4 vacuum-loss envelope
 ├── img/
 │   ├── p1_cell_iso_closed.png           # Isometric USD cell render (lids/shutter closed)
 │   ├── p1_cell_iso_open_lids.png        # Isometric USD cell render (all 4 mechanisms open)
@@ -470,5 +574,6 @@ isaac-rl/
     ├── test_physics_and_wafer.py        # GPU-free CI tests for P2 PhysX spec, wafer & actuator models
     ├── test_sources_and_seats.py        # GPU-free CI tests for source tracing, hand-off seats & hull clearances
     ├── test_mechanism_spec.py           # GPU-free CI tests for the P2b mechanism model and stroke evaluator
-    └── test_cameras.py                  # GPU-free CI tests for camera specs, sensor model, targets, wire format
+    ├── test_cameras.py                  # GPU-free CI tests for camera specs, sensor model, targets, wire format
+    └── test_p4_spec.py                  # GPU-free CI tests for the P4 spec (DR sources, generations, Lagrangian)
 ```

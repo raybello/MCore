@@ -1,0 +1,17 @@
+{
+ "plane_item": "MCORE-266",
+ "what": "Gen 0 v2 (scalar-margin actor, residual P-term toward the goal, random minimal-cell pairs, distance curriculum), stopped at the stall",
+ "stopped_at_iteration": 50,
+ "reason": "training success flat at 56 % from iteration 20 to 50 at curriculum D 92 deg, below the straight joint line (64 %); twin violations 32 % (WALLS 15 %, STRUCT_ENC 11 %); summed cost flat at 5.5, lambda growing linearly",
+ "decision": "coordinator decision C+A, 2026-12-20: Gen 0 on proven straight pairs, Gen 1-4 planner-guided residual",
+ "checkpoint": "not kept (no gate)",
+ "earlier_attempt": "Gen 0 v1 (no residual): 1.0 GPU-h, plateau at 1 % success; not committed",
+ "straight_line_at_stall": {
+  "what": "share of pairs reaching the goal on the straight joint line with no residual, same sampler, the then controller (P-term toward the goal, Phase 3 TCP limiter), kinematic core, 512 pairs each",
+  "by_distance": {
+   "30": 0.84,
+   "92": 0.64,
+   "180": 0.47
+  }
+ }
+}

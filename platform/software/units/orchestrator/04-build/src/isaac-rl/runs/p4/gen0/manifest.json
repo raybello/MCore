@@ -1,0 +1,83 @@
+{
+ "plane_item": "MCORE-266",
+ "gen": 0,
+ "generation": {
+  "gen": 0,
+  "name": "kinematic reach",
+  "cell": "minimal",
+  "wafer": "none",
+  "articulated": false,
+  "tools": [
+   "fork",
+   "none",
+   "docking"
+  ],
+  "dr": false,
+  "random_start_share": 1.0,
+  "episode_s": 8.0,
+  "w_time": 0.01,
+  "w_jerk": 1e-06,
+  "goal_tol_deg": 0.5,
+  "goal_tol_mm": 2.0,
+  "iterations": 600,
+  "notes": "random collision-free q0 -> random q_goal, stations absent, minimum-jerk shaping"
+ },
+ "ppo": {
+  "num_envs": 2048,
+  "num_steps_per_env": 24,
+  "learning_rate": 0.0003,
+  "schedule": "adaptive",
+  "desired_kl": 0.01,
+  "gamma": 0.99,
+  "lam": 0.95,
+  "clip_param": 0.2,
+  "entropy_coef": 0.003,
+  "num_learning_epochs": 5,
+  "num_mini_batches": 4,
+  "value_loss_coef": 1.0,
+  "max_grad_norm": 1.0,
+  "init_noise_std": 0.25,
+  "actor_hidden": [
+   256,
+   256,
+   128
+  ],
+  "critic_hidden": [
+   512,
+   256,
+   128
+  ],
+  "activation": "elu",
+  "seed": 266
+ },
+ "lagrangian": {
+  "lam": 0.5,
+  "floor": 0.5,
+  "kp": 5.0,
+  "ki": 0.5,
+  "leak": 0.05,
+  "lam_max": 10.0,
+  "integral": 0.0,
+  "limit": 0.0,
+  "history": []
+ },
+ "control_hz": 20.0,
+ "train_seed": 266,
+ "eval_seed": 9266,
+ "iterations": 100,
+ "gpu_hours": 0.597,
+ "gpu_hours_other_attempts": {
+  "gen0_v1": 1.057,
+  "gen0_stall": 0.279,
+  "gen0_preband": 0.133
+ },
+ "checkpoint": "model_99.pt",
+ "checkpoint_sha256": "d18abd2302d83842a2a810229db94bb36980be4b1a2e2e55a89c5c393178a5e6",
+ "git_commit": "25cd20078bf11b3aa422f7c4647ef3a4e984da4f",
+ "commands": [
+  "WSL: twin-native/bench/p4_refs.py gen0 --n 1800 --seed 266 --out store_gen0.jsonl --workers 3",
+  "P4_STORE=<store> P4_HELDOUT=<held-out> python .work/train_chunks.py 0 100 .work/p4/gen0",
+  "scripts/p4_gate.py --gen 0 --ckpt .work/p4/gen0/model_99.pt --out .work/p4/gen0/eval --heldout heldout_gen0.jsonl",
+  "scripts/p4_publish_run.py --gen 0 --run .work/p4/gen0 --eval .work/p4/gen0/eval"
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "plane_item": "MCORE-266",
+ "files": {
+  "heldout.jsonl": 395751
+ },
+ "store_bytes": 395751,
+ "groups": {
+  "heldout:gen0": {
+   "pairs": 300,
+   "status": {
+    "ok": 194,
+    "straight_blocked": 92,
+    "band": 14
+   },
+   "ok": 194,
+   "cpu_h": 0.371,
+   "plan_s_mean": 0.0,
+   "plan_s_p95": 0.0,
+   "intervals": 33591,
+   "bisected": 9294,
+   "min_margin_mm": 0.02,
+   "kept_by_distance": {
+    "0-30": {
+     "pairs": 9,
+     "kept": 9,
+     "kept_share": 1.0,
+     "usable": 8
+    },
+    "30-60": {
+     "pairs": 85,
+     "kept": 73,
+     "kept_share": 0.8588,
+     "usable": 72
+    },
+    "60-90": {
+     "pairs": 52,
+     "kept": 36,
+     "kept_share": 0.6923,
+     "usable": 34
+    },
+    "90-120": {
+     "pairs": 52,
+     "kept": 31,
+     "kept_share": 0.5962,
+     "usable": 30
+    },
+    "120-150": {
+     "pairs": 57,
+     "kept": 39,
+     "kept_share": 0.6842,
+     "usable": 34
+    },
+    "150-180": {
+     "pairs": 45,
+     "kept": 20,
+     "kept_share": 0.4444,
+     "usable": 16
+    }
+   },
+   "filtered_out": 106,
+   "band": 14
+  }
+ },
+ "cpu_h_total": 0.371
+}

@@ -1,0 +1,121 @@
+{
+ "plane_item": "MCORE-266",
+ "files": {
+  "store_gen0.jsonl": 2361905,
+  "heldout_gen0.jsonl": 395451
+ },
+ "store_bytes": 2757356,
+ "groups": {
+  "heldout:gen0": {
+   "pairs": 300,
+   "status": {
+    "ok": 194,
+    "straight_blocked": 92,
+    "band": 14
+   },
+   "ok": 194,
+   "cpu_h": 0.371,
+   "plan_s_mean": 0.0,
+   "plan_s_p95": 0.0,
+   "intervals": 33591,
+   "bisected": 9294,
+   "min_margin_mm": 0.02,
+   "kept_by_distance": {
+    "0-30": {
+     "pairs": 9,
+     "kept": 9,
+     "kept_share": 1.0,
+     "usable": 8
+    },
+    "30-60": {
+     "pairs": 85,
+     "kept": 73,
+     "kept_share": 0.8588,
+     "usable": 72
+    },
+    "60-90": {
+     "pairs": 52,
+     "kept": 36,
+     "kept_share": 0.6923,
+     "usable": 34
+    },
+    "90-120": {
+     "pairs": 52,
+     "kept": 31,
+     "kept_share": 0.5962,
+     "usable": 30
+    },
+    "120-150": {
+     "pairs": 57,
+     "kept": 39,
+     "kept_share": 0.6842,
+     "usable": 34
+    },
+    "150-180": {
+     "pairs": 45,
+     "kept": 20,
+     "kept_share": 0.4444,
+     "usable": 16
+    }
+   },
+   "filtered_out": 106,
+   "band": 14
+  },
+  "train:gen0": {
+   "pairs": 1800,
+   "status": {
+    "band": 123,
+    "ok": 1127,
+    "straight_blocked": 550
+   },
+   "ok": 1127,
+   "cpu_h": 2.31,
+   "plan_s_mean": 0.0,
+   "plan_s_p95": 0.0,
+   "intervals": 205141,
+   "bisected": 51849,
+   "min_margin_mm": 0.0,
+   "kept_by_distance": {
+    "0-30": {
+     "pairs": 43,
+     "kept": 41,
+     "kept_share": 0.9535,
+     "usable": 40
+    },
+    "30-60": {
+     "pairs": 472,
+     "kept": 409,
+     "kept_share": 0.8665,
+     "usable": 396
+    },
+    "60-90": {
+     "pairs": 353,
+     "kept": 257,
+     "kept_share": 0.728,
+     "usable": 227
+    },
+    "90-120": {
+     "pairs": 317,
+     "kept": 201,
+     "kept_share": 0.6341,
+     "usable": 174
+    },
+    "120-150": {
+     "pairs": 321,
+     "kept": 182,
+     "kept_share": 0.567,
+     "usable": 152
+    },
+    "150-180": {
+     "pairs": 294,
+     "kept": 160,
+     "kept_share": 0.5442,
+     "usable": 138
+    }
+   },
+   "filtered_out": 673,
+   "band": 123
+  }
+ },
+ "cpu_h_total": 2.681
+}

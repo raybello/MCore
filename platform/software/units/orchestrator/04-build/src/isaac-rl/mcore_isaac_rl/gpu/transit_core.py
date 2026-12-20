@@ -1,0 +1,579 @@
+"""Phase 4 transit core: the Phase 3 CMDP core with joint-space goals, per-env DR and vacuum-loss faults (MCORE-266).
+
+Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
+
+``TransitCore`` extends ``CmdpCore`` (Phase 3) and keeps its reward, cost and termination functions
+(``cmdp_spec``) and the GPU twin-rule evaluator (rules read from twin.yaml; the 30 deg paddle tilt bound is a rule
+class there, so a tilted wafer costs and terminates like any twin violation). It adds:
+
+* **Joint-space goals.** A transit leg ends at a taught joint pose (SW-ORC then runs the hand-off from it): success is
+  every joint within ``goal_tol_deg`` and the TCP within ``goal_tol_mm``; progress shaping on a joint + TCP distance.
+* **Per-env physics DR** (``p4_spec.dr_ranges``): static friction mu_s, vacuum on / off, wafer mass, wafer offset on
+  the pads (initial slip state), action latency 0-2 steps, joint-angle noise; station pose offsets go to the
+  evaluator (``Scene.static_xf``); joint friction / damping are set on the PhysX articulation by the env.
+* **Vacuum-loss faults.** At ``t_loss`` the vacuum drops; the policy learns of it ``VACUUM_DETECT_S`` (50 ms,
+  ARM-WEE-R03) later through the ``vacuum`` observation. From then on the task is: bring the paddle under the friction
+  angle atan(mu_s) along a twin-clean motion, then stop (coordinator decision 2026-12-20); success = tilt under
+  atan(mu_s) - 1 deg, TCP under 5 mm/s, joints under 1 deg/s, no drop, slip < 0.25 mm.
+* **Costs.** Phase 3 costs plus ``slip`` (radial slip over 0.25 mm, MCORE-266 Gen 2). **Terminations.** Phase 3 ones
+  plus any twin violation (amber or red: the shield refuses both), and success.
+* **Observations.** Actor: the Phase 3 actor terms (goal orientation error filled in) + joint goal error + vacuum
+  state (as SW-ORC reads it) + the twin's per-class margins (SW-ORC computes them from the joint read-back at run time:
+  the shield does). Critic: actor + slip, friction-cone use, tilt margin, DR parameters, time left.
+
+Training aid only (ADR-0025): no output reaches the arm except through ``mcore_orc.twin`` / ``mcore_twin_native``.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from typing import Any
+
+import torch
+
+from .. import cmdp_spec as C
+from ..p4_spec import SLIP_LIMIT_P4_MM, VACUUM_DETECT_S
+from ..physics_spec import STANDARD_GRAVITY_M_S2
+from ..twin_rules import RuleClass
+from ..wafer_physics import VACUUM_HOLD_FORCE_N, WAFER_MASS_KG
+from .clearance import ClearanceResult, Scene
+from .cmdp_core import LIDS, CmdpCore, CoreConfig
+
+N_CLASS_OBS = len(C.BARRIER_CLASSES)
+# distance classes (mm): the smallest clearance reported per episode
+DIST_CLASSES = tuple(i for i, c in enumerate(C.BARRIER_CLASSES)
+                     if c not in (RuleClass.JOINT_MARGIN, RuleClass.SIGMA_MIN, RuleClass.SHUTTER_BAND,
+                                  RuleClass.SELF_NEAR, RuleClass.PADDLE_TILT))
+
+
+N_REF_OBS = 6 + 6 + 6 + 1 + 1 + 1   # reference point, look-ahead points, progress, remaining arc, last speed
+ACTION_DIM = 7                      # 6 bounded joint offsets about the reference point + 1 speed along it
+
+
+def actor_dim() -> int:
+    return C.obs_dim(C.ACTOR_TERMS) + 6 + 1 + N_CLASS_OBS + N_REF_OBS
+
+
+def critic_dim() -> int:
+    return actor_dim() + 3 + 1 + 6 + 1
+
+
+@dataclass
+class TransitConfig:
+    goal_tol_deg: float = 0.5
+    goal_tol_mm: float = 2.0
+    w_time: float = 0.01
+    w_jerk: float = 1e-6
+    w_progress_q: float = 3.0      # weight of the joint distance [rad] in the progress distance (TCP in metres):
+                                   # the goal is a joint pose (0.3 let the TCP term dominate; Gen 0 it 100 snapshot)
+    w_near: float = 2.0            # precision shaping: w * (exp(-e/s) - exp(-e_prev/s)), e = largest joint error [deg]
+    residual_gain: float = 0.5     # (record only: the Gen 0 v2 P-term toward the goal; replaced by the reference)
+    residual_bound_deg: float = 3.0  # |target - reference point| per joint, tapering to 0 at both ends (decisions):
+                                     # one control step of travel at the joint speed cap (60 deg/s x 50 ms)
+    w_track: float = 3.0           # potential weight of the joint distance to the reference point [rad]
+    carrot_wait: float = 2.0       # the reference point waits while the arm is more than this x bound behind it
+    lookahead_deg: tuple = (6.0, 15.0)  # actor: reference points this far ahead along the arc [deg]
+    near_scale_deg: float = 2.0    # (potential-based, keeps the optimal policy; Gen 0 diagnostics: the arm stalled
+                                   # 10-20 deg short of a 0.5 deg goal tolerance without it)
+    episode_steps: int = 200
+    terminate_on_violation: bool = True
+    grade_native: bool = False     # evaluation: GPU twin violations / contact do not end the episode; the executed
+                                   # path is graded by mcore_twin_native + the interval proof (decision C+A). The GPU
+                                   # evaluator is a conservative lower bound: amber 0.05-1.8 mm under a rule on 2 %
+                                   # of native-proven Gen 0 lines (nominal tracking)
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+class TransitCore(CmdpCore):
+    def __init__(self, ev, cfg: CoreConfig, tcfg: TransitConfig):
+        cfg.reward = C.RewardSpec(w_time=tcfg.w_time, w_jerk=tcfg.w_jerk)
+        cfg.episode_steps = tcfg.episode_steps
+        super().__init__(ev, cfg)
+        self.tcfg = tcfg
+        self.link_mass = self.mass.clone()                               # link1..link6 [kg] (CmdpCore)
+        E, dev = self.q.shape[0], self.dev
+        f64 = dict(dtype=torch.float64, device=dev)
+        self.goal_q = torch.zeros(E, 6, **f64)
+        self.q_cmd = torch.zeros(E, 6, **f64)     # commanded joint position (targets integrate from it, as a drive)
+        self.goal_R = torch.eye(3, **f64).repeat(E, 1, 1)
+        self.mu = torch.full((E,), float(cfg.mu_s), **f64)
+        self.vac = torch.ones(E, dtype=torch.bool, device=dev)          # vacuum on at the start
+        self.wmass = torch.full((E,), WAFER_MASS_KG, **f64)
+        self.t = torch.zeros(E, **f64)
+        self.t_loss = torch.full((E,), math.inf, **f64)
+        self.lat = torch.zeros(E, dtype=torch.long, device=dev)
+        self.abuf = torch.zeros(3, E, ACTION_DIM, **f64)                 # actions at t, t-1, t-2 (DR latency)
+        self.q_noise = torch.zeros(E, **f64)
+        self.static_xf: torch.Tensor | None = None
+        self.dr_vec = torch.zeros(E, 6, **f64)                           # critic: mu, mass ratio, lat, fric, damp, vac
+        from ..rl.tasks import K_REF
+        self.ref = torch.zeros(E, K_REF, 6, **f64)                       # reference waypoints [rad] (padded)
+        self.ref_arc = torch.zeros(E, K_REF, **f64)                      # cumulative Chebyshev arc [rad]
+        self.ref_L = torch.zeros(E, **f64)
+        self.s = torch.zeros(E, **f64)                                   # reference point along the arc [rad]
+        self.speed = torch.zeros(E, **f64)                               # last speed command (0..1)
+        self.ref_tcp = torch.zeros(E, 3, **f64)                          # TCP of the reference point [m]
+        self.cmd_tcp = torch.zeros(E, 3, **f64)                          # TCP of the commanded position [m]
+        self.sd = torch.zeros(E, **f64)                                  # filtered path speed [rad/s, Chebyshev]
+        self.off = torch.zeros(E, 6, **f64)                              # filtered offset from the reference [rad]
+        # episode statistics (filled until the env resets the env)
+        self.ep = {k: torch.zeros(E, **f64) for k in ("cost", "steps", "min_clear", "max_slip", "max_tilt",
+                                                      "violation", "red", "drop", "success", "slip_fail",
+                                                      "best_qerr", "final_qerr", "start_qerr", "final_tcp_mm",
+                                                      "cause", "track_max_deg", "ref_progress", "c_violation",
+                                                      "c_speed", "c_friction", "c_kinetic_energy", "c_slip",
+                                                      "tilt_at_loss", "tilt_rate_at_loss")}
+        self.ep["min_clear"].fill_(math.inf)
+        self.ep["best_qerr"].fill_(math.inf)
+        self.ep["tilt_at_loss"].fill_(-1.0)
+        self.done_stats: list[dict[str, Any]] = []
+
+    # ------------------------------------------------------------------ scene
+    def scene(self) -> Scene:
+        sc = super().scene()
+        sc.static_xf = self.static_xf
+        return sc
+
+    # ------------------------------------------------------------------ reset
+    def reset_transit(self, env_ids: torch.Tensor, q0: torch.Tensor, goal_q: torch.Tensor, tool: torch.Tensor,
+                      wafer: torch.Tensor, lids: torch.Tensor, own: torch.Tensor, absent: torch.Tensor,
+                      mu: torch.Tensor, vac: torch.Tensor, mass: torch.Tensor, lat: torch.Tensor,
+                      t_loss: torch.Tensor, offset_m: torch.Tensor, q_noise_rad: torch.Tensor,
+                      dr_vec: torch.Tensor, ref: torch.Tensor | None = None) -> None:
+        """``ref``: [n, K_REF, 6] reference waypoints [rad], padded by repeating the goal (None: the straight joint
+        line q0 -> goal)."""
+        self._harvest(env_ids)
+        f64 = torch.float64
+        q0, goal_q, lids = q0.to(f64), goal_q.to(f64), lids.to(f64)
+        tool, lat = tool.long(), lat.long()
+        wafer, vac, own, absent = wafer.bool(), vac.bool(), own.bool(), absent.bool()
+        mu, mass, t_loss = mu.to(f64), mass.to(f64), t_loss.to(f64)
+        offset_m, q_noise_rad, dr_vec = offset_m.to(f64), q_noise_rad.to(f64), dr_vec.to(f64)
+        self.goal_q[env_ids] = goal_q
+        self.q_cmd[env_ids] = q0
+        if ref is None:
+            K = self.ref.shape[1]
+            ref = torch.cat([q0[:, None], goal_q[:, None].expand(-1, K - 1, -1)], 1)
+        ref = ref.to(f64)
+        arc = torch.cat([torch.zeros(len(env_ids), 1, dtype=f64, device=self.dev),
+                         torch.cumsum((ref[:, 1:] - ref[:, :-1]).abs().amax(2), 1)], 1)
+        self.ref[env_ids], self.ref_arc[env_ids], self.ref_L[env_ids] = ref, arc, arc[:, -1]
+        self.s[env_ids] = 0.0
+        self.speed[env_ids] = 0.0
+        self.sd[env_ids] = 0.0
+        self.off[env_ids] = 0.0
+        self.ref_tcp[env_ids] = self._fk_tcp(ref[:, 0], tool.long(), wafer.bool())
+        self.cmd_tcp[env_ids] = self._fk_tcp(q0, tool.long(), wafer.bool())
+        n = len(env_ids)
+        t_ = self.ev.tables_np
+        sc = Scene(torch.rad2deg(goal_q), tool, wafer,
+                   torch.zeros(n, len(t_.station_names), dtype=torch.bool, device=self.dev),
+                   torch.zeros(n, max(1, len(t_.art_names)), dtype=torch.float64, device=self.dev),
+                   torch.zeros(n, len(t_.unit_names), dtype=torch.bool, device=self.dev))
+        F = self.ev.frames(sc)
+        goal_tcp = F["_tcp"]
+        self.goal_R[env_ids] = F["_flange"][:, :3, :3]
+        self.mu[env_ids], self.vac[env_ids], self.wmass[env_ids] = mu, vac, mass
+        self.lat[env_ids], self.t_loss[env_ids], self.q_noise[env_ids] = lat, t_loss, q_noise_rad
+        self.dr_vec[env_ids] = dr_vec
+        self.t[env_ids] = 0.0
+        self.abuf[:, env_ids] = 0.0
+        self.reset(env_ids, q0, goal_tcp, tool, wafer, lids, own, absent)
+        self.slip[env_ids] = offset_m
+        for k, v in self.ep.items():
+            v[env_ids] = math.inf if k in ("min_clear", "best_qerr") else (-1.0 if k == "tilt_at_loss" else 0.0)
+        self.ep["start_qerr"][env_ids] = torch.rad2deg((q0 - goal_q).abs()).amax(1)
+
+    def reset(self, env_ids: torch.Tensor, q0_rad: torch.Tensor, goal_m: torch.Tensor, tool: torch.Tensor,
+              wafer: torch.Tensor, lids: torch.Tensor, own_mask: torch.Tensor, absent: torch.Tensor) -> None:
+        """``CmdpCore.reset`` measuring only the envs being reset (the Phase 3 reset evaluated every env)."""
+        self.q[env_ids] = q0_rad
+        self.hist[:, env_ids] = q0_rad[None]
+        self.v[env_ids] = 0.0
+        self.last_a[env_ids] = 0.0
+        self.goal[env_ids] = goal_m
+        self.tool[env_ids], self.wafer[env_ids] = tool, wafer
+        self.lids[env_ids] = lids
+        self.own_mask[env_ids], self.absent[env_ids] = own_mask, absent
+        self.door[env_ids] = False
+        self.dev_mode[env_ids] = False
+        self.step_i[env_ids] = 0
+        self.slip[env_ids] = 0.0
+        self.slip_v[env_ids] = 0.0
+        full = self.scene()
+        sub = Scene(full.q_deg[env_ids], full.tool[env_ids], full.wafer[env_ids], full.own_mask[env_ids],
+                    full.art_val[env_ids], full.absent_unit[env_ids],
+                    None if full.static_xf is None else full.static_xf[env_ids])
+        m0 = self._measure_first(sub, env_ids)
+        if not self.prev:
+            E = self.q.shape[0]
+            self.prev = {k: (torch.zeros((E, *v.shape[1:]), dtype=v.dtype, device=v.device)
+                             if isinstance(v, torch.Tensor) else v) for k, v in m0.items()}
+        for k, v in m0.items():
+            if isinstance(v, torch.Tensor) and k in self.prev and isinstance(self.prev[k], torch.Tensor):
+                self.prev[k][env_ids] = v
+
+    def _measure_first(self, scene: Scene, ids: torch.Tensor) -> dict[str, Any]:
+        """The first measurement of an episode (no velocity yet) for the envs ``ids`` only."""
+        res = self.ev.evaluate(scene)
+        kin = self._kin(scene)
+        tcp, com, pad = kin["tcp"], kin["com"], kin["paddle"]
+        z = torch.zeros(tcp.shape[0], dtype=tcp.dtype, device=self.dev)
+        n_hat = pad[:, :3, 2]
+        tilt = torch.acos(torch.clamp(n_hat[:, 2], -1.0, 1.0))
+        vac_on = self.vac[ids] & ~(self.t[ids] >= self.t_loss[ids])
+        crit = torch.where(vac_on, math.radians(90.0), torch.atan(self.mu[ids]))
+        cm = res.class_margin[:, [int(c) for c in C.BARRIER_CLASSES]]
+        barrier = C.barrier_potential(torch, cm, self.cfg.reward, self.class_scale, self.class_weight)
+        d_goal = (tcp - self.goal[ids]).norm(dim=1)
+        return {"tcp": tcp, "com": com, "pad": pad, "vel_pad": torch.zeros_like(tcp), "v_tcp": z, "ke": z,
+                "eta": z, "drop": torch.zeros_like(z, dtype=torch.bool),
+                "tilt_margin": torch.where(self.wafer[ids], crit - tilt, math.pi), "tilt": tilt, "d_goal": d_goal,
+                "barrier": barrier, "class_margin": cm, "dq_norm": z, "R": kin["R"],
+                "d_task": self.tcfg.w_progress_q * self.ref_L[ids]
+                + self.tcfg.w_track * (self.q[ids] - self.ref[ids, 0]).norm(dim=1),
+                "qerr": torch.rad2deg((self.q[ids] - self.goal_q[ids]).abs()).amax(1),
+                "d_loss": z}
+
+    def _harvest(self, env_ids: torch.Tensor) -> None:
+        """Statistics of the episodes that end now (envs that ran at least one step)."""
+        ran = env_ids[self.ep["steps"][env_ids] > 0]
+        if len(ran) == 0:
+            return
+        e = {k: v[ran].detach().cpu() for k, v in self.ep.items()}
+        e["wafer"] = self.wafer[ran].detach().cpu().double()
+        e["vac_loss"] = torch.isfinite(self.t_loss[ran]).detach().cpu().double()
+        self.done_stats.append(e)
+
+    def pop_stats(self) -> dict[str, torch.Tensor] | None:
+        if not self.done_stats:
+            return None
+        out = {k: torch.cat([d[k] for d in self.done_stats]) for k in self.done_stats[0]}
+        self.done_stats.clear()
+        return out
+
+    # ------------------------------------------------------------------ step
+    def ref_at(self, s: torch.Tensor) -> torch.Tensor:
+        """Reference joint vector [rad] at arc position ``s`` [rad] (piecewise linear in joint space, as the cell
+        samples a joint path)."""
+        s = torch.minimum(torch.clamp(s, min=0.0), self.ref_L)
+        i = torch.searchsorted(self.ref_arc, s[:, None].contiguous()).clamp(1, self.ref.shape[1] - 1)
+        s0 = self.ref_arc.gather(1, i - 1)[:, 0]
+        s1 = self.ref_arc.gather(1, i)[:, 0]
+        u = ((s - s0) / torch.clamp(s1 - s0, min=1e-12)).clamp(0.0, 1.0)
+        w0 = self.ref.gather(1, (i - 1)[:, :, None].expand(-1, 1, 6))[:, 0]
+        w1 = self.ref.gather(1, i[:, :, None].expand(-1, 1, 6))[:, 0]
+        return w0 + u[:, None] * (w1 - w0)
+
+    def _fk_tcp(self, q_rad: torch.Tensor, tool: torch.Tensor | None = None,
+                wafer: torch.Tensor | None = None) -> torch.Tensor:
+        """TCP [m, deck frame] of joint vectors (kinematics only)."""
+        n = q_rad.shape[0]
+        t_ = self.ev.tables_np
+        sc = Scene(torch.rad2deg(q_rad), self.tool if tool is None else tool,
+                   self.wafer if wafer is None else wafer,
+                   torch.zeros(n, len(t_.station_names), dtype=torch.bool, device=self.dev),
+                   torch.zeros(n, max(1, len(t_.art_names)), dtype=torch.float64, device=self.dev),
+                   torch.zeros(n, len(t_.unit_names), dtype=torch.bool, device=self.dev))
+        return self.ev.frames(sc)["_tcp"].double()
+
+    def bound_rad(self, s: torch.Tensor | None = None) -> torch.Tensor:
+        """Residual bound per env: ``residual_bound_deg``, tapering to 0 within that arc of both reference ends."""
+        s = self.s if s is None else s
+        b = math.radians(self.tcfg.residual_bound_deg)
+        return torch.clamp(torch.minimum(s, self.ref_L - s), min=0.0).clamp(max=b)
+
+    @torch.no_grad()
+    def command(self, action: torch.Tensor) -> torch.Tensor:
+        """Planner-guided residual (coordinator decision C+A, 2026-12-20), exact path following.
+
+        DR latency first: the action applied is the one ``lat`` policy steps old (0-2). Then:
+
+        * ``action[:, 6]`` commands the speed along the reference (0 .. the joint speed cap, Chebyshev arc), filtered
+          as the Phase 3 joint velocities were (``filter_alpha``); the reference point waits while the arm lags by
+          more than ``carrot_wait`` x the bound;
+        * ``action[:, :6]`` places the target within the residual bound of the reference point (filtered the same
+          way, tapering to 0 at both ends);
+        * the commanded position is reference(s) + offset: with a zero offset it lies **on** the proven polyline, as
+          the cell executes a path. (Filtering the joint velocities instead rounded every corner of the reference
+          and put 41 of 49 flagged nominal Gen 1 executions 1-5 mm under a twin rule, natively: the planner's
+          references keep 0.15-2.2 mm to their rules.)
+        * the step is scaled to the joint speed cap and to 0.95 x the TCP cap (FK of the target).
+
+        After a detected vacuum loss the reference no longer applies: ``action[:, :6]`` commands joint velocities
+        (the Phase 3 action, filtered, TCP and Cat 1 caps) to level the paddle."""
+        a = torch.clamp(action.double(), -1.0, 1.0)
+        if a.shape[1] < ACTION_DIM:
+            a = torch.cat([a, torch.ones(a.shape[0], ACTION_DIM - a.shape[1], dtype=a.dtype, device=a.device)], 1)
+        self.abuf = torch.roll(self.abuf, 1, 0)
+        self.abuf[0] = a
+        a = self.abuf.gather(0, self.lat[None, :, None].expand(1, -1, ACTION_DIM))[0]
+        det = self._detected() & self.wafer
+        alpha = self.act.filter_alpha
+        dt = self.dt
+        cap_j = self.act.joint_speed_cap_rad_s
+        # --- path mode
+        speed = (a[:, 6] + 1.0) / 2.0
+        lag = (self.q - self.ref_at(self.s)).abs().amax(1)
+        go = (lag <= self.tcfg.carrot_wait * math.radians(self.tcfg.residual_bound_deg)).double()
+        sd = alpha * speed * cap_j * go + (1.0 - alpha) * self.sd
+        s_try = torch.minimum(self.s + sd * dt, self.ref_L)
+        bnd = self.bound_rad(s_try)[:, None]
+        off = alpha * a[:, :6] * bnd + (1.0 - alpha) * self.off
+        off = torch.maximum(torch.minimum(off, bnd), -bnd)
+        q_try = self.ref_at(s_try) + off
+        dq = q_try - self.q_cmd
+        k1 = torch.clamp(cap_j * dt / torch.clamp(dq.abs().amax(1), min=1e-12), max=1.0)
+        tcp_try = self._fk_tcp(q_try)
+        lim = 0.95 * float(self.safety.tcp_speed_cap_mm_s.value) * 1e-3 * dt
+        k2 = torch.clamp(lim / torch.clamp((tcp_try - self.cmd_tcp).norm(dim=1), min=1e-12), max=1.0)
+        k = torch.minimum(k1, k2)
+        scaled = k < 1.0
+        if bool(scaled.any()):
+            # scale the step back along the path; across a corner the chord is not linear in the scale, so check the
+            # endpoint again (FK) and shrink until it meets both caps (3 passes; the last pass scales the joint step)
+            s0, off0, off1 = self.s, self.off, off
+            kk = k.clone()
+            for it in range(3):
+                s_new = s0 + (s_try - s0) * kk
+                bnd_n = self.bound_rad(s_new)[:, None]
+                off_n = torch.maximum(torch.minimum(off0 + (off1 - off0) * kk[:, None], bnd_n), -bnd_n)
+                q_new = self.ref_at(s_new) + off_n
+                if it == 2:
+                    break
+                dq_n = q_new - self.q_cmd
+                tcp_n = self._fk_tcp(q_new)
+                r = torch.minimum(cap_j * dt / torch.clamp(dq_n.abs().amax(1), min=1e-12),
+                                  lim / torch.clamp((tcp_n - self.cmd_tcp).norm(dim=1), min=1e-12))
+                if not bool((r[scaled] < 1.0).any()):
+                    break
+                kk = torch.where(scaled, kk * torch.clamp(r, max=1.0) * 0.98, kk)
+            # last resort: a joint-space step of the right size toward the path point (stays within the caps)
+            dq_n = q_new - self.q_cmd
+            tcp_n = self._fk_tcp(q_new)
+            r = torch.minimum(cap_j * dt / torch.clamp(dq_n.abs().amax(1), min=1e-12),
+                              lim / torch.clamp((tcp_n - self.cmd_tcp).norm(dim=1), min=1e-12)).clamp(max=1.0)
+            q_new = torch.where((r < 1.0)[:, None], self.q_cmd + dq_n * r[:, None] * 0.98, q_new)
+            k = torch.where(scaled, kk, k)
+            off = torch.where(scaled[:, None], off_n, off)
+            q_try = torch.where(scaled[:, None], q_new, q_try)
+            s_try = torch.where(scaled, s_new, s_try)
+            tcp_try = torch.where(scaled[:, None], self._fk_tcp(q_try), tcp_try)
+        lo, hi = torch.deg2rad(self.ev.q_lo).double(), torch.deg2rad(self.ev.q_hi).double()
+        q_path = torch.maximum(torch.minimum(q_try, hi), lo)
+        # --- vacuum-loss mode (Phase 3 action from the commanded position)
+        if bool(det.any()):
+            q_meas = self.q
+            self.q = self.q_cmd
+            try:
+                q_vac = super().command(a[:, :6]).double()
+            finally:
+                self.q = q_meas
+            v_vac = self.v
+        else:
+            q_vac, v_vac = q_path, None
+        tgt = torch.where(det[:, None], q_vac, q_path)
+        v_path = (q_path - self.q_cmd) / dt
+        self.v = v_path if v_vac is None else torch.where(det[:, None], v_vac, v_path)
+        self.last_a = a[:, :6]
+        self._stopping = self.door & ~self.dev_mode
+        self._a_stop = torch.where(self.wafer, float(self.safety.cat1_decel_wafer_m_s2.value),
+                                   float(self.safety.cat1_decel_m_s2.value))
+        self._cap = float(self.safety.tcp_speed_cap_mm_s.value) * 1e-3
+        self.s = torch.where(det, self.s, s_try)
+        self.sd = torch.where(det, 0.0, sd * torch.where(scaled, k, torch.ones_like(k)))
+        self.off = torch.where(det[:, None], self.off, off)
+        self.speed = speed
+        self.cmd_tcp = torch.where(det[:, None], self._fk_tcp(tgt), tcp_try)
+        self.q_cmd = tgt
+        return tgt
+
+    def _lost(self) -> torch.Tensor:
+        return self.t >= self.t_loss
+
+    def _detected(self) -> torch.Tensor:
+        return self.t >= self.t_loss + VACUUM_DETECT_S
+
+    @torch.no_grad()
+    def update(self, q_actual: torch.Tensor) -> dict[str, Any]:
+        dt = self.dt
+        rs = self.cfg.reward
+        p = self.prev
+        stopping, a_stop, cap = self._stopping, self._a_stop, self._cap
+        self.hist = torch.stack([self.q, self.hist[0], self.hist[1]])
+        self.q = q_actual.double()
+        self.t = self.t + dt
+        self.t_door = torch.where(self.door, self.t_door + dt, self.t_door)
+        self.step_i += 1
+        m = self._measure(self.scene(), prev=p)
+        # task distance: goal pose, or (vacuum lost and detected) paddle under the friction angle and stopped
+        det = self._detected() & self.wafer
+        crit = torch.atan(self.mu)
+        r_pt = self.ref_at(self.s)
+        track = (self.q - r_pt).norm(dim=1)
+        d_task = self.tcfg.w_progress_q * (self.ref_L - self.s) + self.tcfg.w_track * track
+        d_loss = torch.clamp(m["tilt"] - (crit - math.radians(2.0)), min=0.0) + 0.5 * m["v_tcp"]
+        d = torch.where(det, d_loss, d_task)
+        d_prev = torch.where(det, p.get("d_loss", d_loss), p.get("d_task", d_task))
+        at_goal = (torch.rad2deg((self.q - self.goal_q).abs()).amax(1) <= self.tcfg.goal_tol_deg) & \
+                  (m["d_goal"] <= self.tcfg.goal_tol_mm * 1e-3)
+        settled = (m["tilt"] < crit - math.radians(1.0)) & (m["v_tcp"] < 0.005) & \
+                  (self.v.abs().amax(1) < math.radians(1.0))
+        success = torch.where(det, settled, at_goal & ~self._lost())
+        jerk2 = C.jerk_sq(torch, self.q, self.hist[0], self.hist[1], self.hist[2], dt)
+        acc = (self.q - 2 * self.hist[0] + self.hist[1]) / dt ** 2
+        acc_prev = (self.hist[0] - 2 * self.hist[1] + self.hist[2]) / dt ** 2
+        inertia = self.link_mass.sum() * 0.1 ** 2
+        tr2 = C.torque_rate_sq(torch, inertia * acc, inertia * acc_prev, dt)
+        rew = C.reward(torch, rs, d_prev, d, p["barrier"], m["barrier"], jerk2, tr2, m["eta"], m["tilt_margin"],
+                       success.double())
+        qerr_now = torch.rad2deg((self.q - self.goal_q).abs()).amax(1)
+        sc = self.tcfg.near_scale_deg
+        near = self.tcfg.w_near * (torch.exp(-qerr_now / sc) - torch.exp(-p.get("qerr", qerr_now) / sc))
+        rew["near"] = torch.where(det, 0.0, near)
+        rew["total"] = rew["total"] + rew["near"]
+        m["qerr"] = qerr_now
+        band_breach = m["res"].in_band & (self.lids[:, LIDS.index("WET-EXH.shutter")] < 1.0)
+        env_v = torch.where(stopping, torch.clamp(self.v0_door - a_stop * self.t_door, min=0.0), math.inf)
+        env_v = torch.where(stopping & (self.t_door >= float(self.safety.k5_open_s.value)), 0.0, env_v) + 0.002
+        breach = C.interlock_breach(torch, self.door, self.dev_mode, m["v_tcp"], env_v, band_breach)
+        cost = C.costs(torch, m["res"].status, band_breach, m["v_tcp"], torch.full_like(m["v_tcp"], cap), m["eta"],
+                       m["ke"], self.cfg.cost)
+        slip_n = self.slip.norm(dim=1)
+        cost["slip"] = (self.wafer & (slip_n > SLIP_LIMIT_P4_MM * 1e-3)).double()
+        cost_sum = sum(cost.values())
+        term = C.terminations(torch, m["res"].status, slip_n, self.slip_limit_m, m["drop"], breach)
+        viol = m["res"].status > 0
+        if self.tcfg.grade_native:
+            term["any"] = term["slip"] | term["drop"] | term["interlock"]
+            term["collision"] = torch.zeros_like(term["collision"])
+        elif self.tcfg.terminate_on_violation:
+            term["violation"] = viol
+        term["success"] = success
+        term["any"] = term["any"] | success | (viol if (self.tcfg.terminate_on_violation and
+                                                        not self.tcfg.grade_native) else False)
+        trunc = self.step_i >= self.cfg.episode_steps
+        # episode statistics
+        ep = self.ep
+        ep["cost"] += cost_sum
+        for k, v in cost.items():   # which cost terms an episode met (diagnostics: cost rate per term)
+            if f"c_{k}" in ep:
+                ep[f"c_{k}"] = torch.maximum(ep[f"c_{k}"], (v > 0).double())
+        ep["steps"] += 1
+        ep["min_clear"] = torch.minimum(ep["min_clear"], m["class_margin"][:, list(DIST_CLASSES)].amin(1))
+        ep["max_slip"] = torch.maximum(ep["max_slip"], slip_n * 1e3)
+        ep["max_tilt"] = torch.maximum(ep["max_tilt"], torch.where(self.wafer | (self.tool == 0),
+                                                                   torch.rad2deg(m["tilt"]), 0.0))
+        ep["violation"] = torch.maximum(ep["violation"], viol.double())
+        ep["red"] = torch.maximum(ep["red"], (m["res"].status >= 2).double())
+        ep["drop"] = torch.maximum(ep["drop"], m["drop"].double())
+        ep["slip_fail"] = torch.maximum(ep["slip_fail"], cost["slip"])
+        ep["success"] = torch.maximum(ep["success"], success.double())
+        # diagnostics: goal error and the termination cause (0 time-out / running, 1 success, 2 slip, 3 drop,
+        # 4 interlock, 10 + i: twin violation, i = the rule class (BARRIER_CLASSES order) with the lowest margin)
+        qerr = torch.rad2deg((self.q - self.goal_q).abs()).amax(1)
+        ep["best_qerr"] = torch.minimum(ep["best_qerr"], qerr)
+        ep["final_qerr"] = qerr
+        ep["final_tcp_mm"] = m["d_goal"] * 1e3
+        # paddle tilt and tilt rate at the moment of a vacuum loss (the physics envelope classifies the episode:
+        # a response that meets the criterion exists, or a measured limit; coordinator decision 2026-12-20)
+        first_loss = self._lost() & self.wafer & (ep["tilt_at_loss"] < 0)
+        tilt_d = torch.rad2deg(m["tilt"])
+        rate_d = (tilt_d - torch.rad2deg(p["tilt"])) / dt
+        ep["tilt_at_loss"] = torch.where(first_loss, tilt_d, ep["tilt_at_loss"])
+        ep["tilt_rate_at_loss"] = torch.where(first_loss, rate_d, ep["tilt_rate_at_loss"])
+        ep["track_max_deg"] = torch.maximum(ep["track_max_deg"], torch.rad2deg((self.q - r_pt).abs().amax(1)))
+        ep["ref_progress"] = self.s / torch.clamp(self.ref_L, min=1e-9)
+        cm_norm = torch.where(torch.as_tensor([c in (RuleClass.SIGMA_MIN, RuleClass.SHUTTER_BAND)
+                                               for c in C.BARRIER_CLASSES], device=self.dev)[None],
+                              math.inf, m["class_margin"])   # only the classes that make a twin violation
+        vcls = 10.0 + cm_norm.argmin(1).double()
+        cause = torch.where(success, 1.0, torch.where(viol, vcls, torch.where(term["slip"], 2.0, torch.where(
+            term["drop"], 3.0, torch.where(term["interlock"], 4.0, 0.0)))))
+        ep["cause"] = cause
+        m["d_task"], m["d_loss"] = d_task, d_loss
+        self.prev = m
+        return {"obs": self.observations(m), "reward": rew, "cost": cost, "cost_sum": cost_sum,
+                "terminated": term, "truncated": trunc, "success": success, "metrics": m}
+
+    def _measure(self, scene: Scene, prev: dict | None = None, first: bool = False) -> dict[str, Any]:
+        """Phase 3 measurement with per-env friction, vacuum state and wafer mass (vacuum lost at ``t_loss``)."""
+        res: ClearanceResult = self.ev.evaluate(scene)
+        kin = self._kin(scene)
+        dt = self.dt
+        tcp, com, pad = kin["tcp"], kin["com"], kin["paddle"]
+        if first or prev is None:
+            v_tcp = torch.zeros(tcp.shape[0], dtype=tcp.dtype, device=self.dev)
+            vel_pad = torch.zeros_like(tcp)
+            v_com = torch.zeros_like(com)
+            acc_pad = torch.zeros_like(tcp)
+        else:
+            v_tcp = (tcp - prev["tcp"]).norm(dim=1) / dt
+            vel_pad = (pad[:, :3, 3] - prev["pad"][:, :3, 3]) / dt
+            acc_pad = (vel_pad - prev["vel_pad"]) / dt
+            v_com = (com - prev["com"]) / dt
+        ke = 0.5 * (self.link_mass[None] * (v_com * v_com).sum(-1)).sum(-1)
+        n_hat = pad[:, :3, 2]
+        g = torch.tensor([0.0, 0.0, -STANDARD_GRAVITY_M_S2], dtype=tcp.dtype, device=self.dev)
+        a_eff = acc_pad - g
+        a_perp = (a_eff * n_hat).sum(-1)
+        a_par = a_eff - a_perp[:, None] * n_hat
+        vac_on = self.vac & ~self._lost()
+        eff_n = a_perp + torch.where(vac_on, VACUUM_HOLD_FORCE_N / self.wmass, 0.0)
+        mu = self.mu
+        eta = torch.where(eff_n > 0, a_par.norm(dim=1) / (mu * torch.clamp(eff_n, min=1e-9)), math.inf)
+        eta = torch.where(self.wafer, eta, 0.0)
+        R = pad[:, :3, :3]
+        a_par_p = torch.einsum("eji,ej->ei", R, a_par)[:, :2]
+        excess = torch.clamp(a_par.norm(dim=1) - mu * torch.clamp(eff_n, min=0.0), min=0.0)
+        dirn = a_par_p / torch.clamp(a_par_p.norm(dim=1, keepdim=True), min=1e-12)
+        slipping = self.wafer & (eta > 1.0) & (not first)
+        if not first:
+            self.slip_v = torch.where(slipping[:, None], self.slip_v + dirn * excess[:, None] * dt, 0.0 * self.slip_v)
+            self.slip = self.slip + self.slip_v * dt
+        drop = self.wafer & (eff_n <= 0.0)
+        tilt = torch.acos(torch.clamp(n_hat[:, 2], -1.0, 1.0))
+        crit = torch.where(vac_on, math.radians(90.0), torch.atan(mu))
+        tilt_margin = torch.where(self.wafer, crit - tilt, math.pi)
+        d_goal = (tcp - self.goal).norm(dim=1)
+        cm = res.class_margin[:, [int(c) for c in C.BARRIER_CLASSES]]
+        barrier = C.barrier_potential(torch, cm, self.cfg.reward, self.class_scale, self.class_weight)
+        dq_norm = (self.q - self.hist[0]).norm(dim=1)
+        return {"res": res, "tcp": tcp, "com": com, "pad": pad, "vel_pad": vel_pad, "v_tcp": v_tcp, "ke": ke,
+                "eta": torch.where(torch.isinf(eta), 1e3, eta), "drop": drop, "tilt_margin": tilt_margin,
+                "tilt": tilt, "d_goal": d_goal, "barrier": barrier, "class_margin": cm, "dq_norm": dq_norm,
+                "R": kin["R"]}
+
+    # ------------------------------------------------------------------ observations
+    def observations(self, m: dict[str, Any]) -> dict[str, torch.Tensor]:
+        lo, hi = torch.deg2rad(self.ev.q_lo), torch.deg2rad(self.ev.q_hi)
+        q_obs = self.q + self.q_noise[:, None] * (2 * torch.rand_like(self.q) - 1)
+        qn = 2 * (q_obs - lo) / (hi - lo) - 1
+        tool1h = torch.nn.functional.one_hot(self.tool, 3).double()
+        R = m.get("R", self.goal_R)
+        Rerr = self.goal_R @ R.transpose(1, 2)
+        ang = torch.acos(torch.clamp((Rerr.diagonal(dim1=1, dim2=2).sum(-1) - 1) / 2, -1.0, 1.0))
+        axis = torch.stack([Rerr[:, 2, 1] - Rerr[:, 1, 2], Rerr[:, 0, 2] - Rerr[:, 2, 0],
+                            Rerr[:, 1, 0] - Rerr[:, 0, 1]], 1)
+        rot_err = axis / torch.clamp(axis.norm(dim=1, keepdim=True), min=1e-9) * ang[:, None]
+        vac_seen = (self.vac & ~self._detected()).double()
+        cm = torch.clamp(m["class_margin"] * 1e-3, -0.05, 0.1) * 10.0
+        actor = torch.cat([qn, self.v / self.act.joint_speed_cap_rad_s, self.goal - m["tcp"], rot_err, tool1h,
+                           self.wafer.double()[:, None], self.lids, torch.stack([self.door, self.dev_mode], 1).double(),
+                           self.last_a, (self.goal_q - q_obs) / math.pi, vac_seen[:, None], cm], 1)
+        bnd = math.radians(self.tcfg.residual_bound_deg)
+        r_now = self.ref_at(self.s)
+        r_a = self.ref_at(self.s + math.radians(self.tcfg.lookahead_deg[0]))
+        r_b = self.ref_at(self.s + math.radians(self.tcfg.lookahead_deg[1]))
+        ref_obs = torch.cat([torch.clamp((r_now - q_obs) / bnd, -5.0, 5.0), (r_a - q_obs) / math.pi,
+                             (r_b - q_obs) / math.pi, (self.s / torch.clamp(self.ref_L, min=1e-9))[:, None],
+                             ((self.ref_L - self.s) / math.pi)[:, None], self.speed[:, None]], 1)
+        actor = torch.cat([actor, ref_obs], 1)
+        t_left = 1.0 - self.step_i.double() / self.cfg.episode_steps
+        critic = torch.cat([actor, self.slip * 1e3, m["eta"][:, None].clamp(max=10.0), m["tilt_margin"][:, None],
+                            self.dr_vec, t_left[:, None]], 1)
+        return {"policy": torch.nan_to_num(actor).float(), "critic": torch.nan_to_num(critic).float()}
+
+
+__all__ = ["ACTION_DIM", "DIST_CLASSES", "TransitConfig", "TransitCore", "actor_dim", "critic_dim"]

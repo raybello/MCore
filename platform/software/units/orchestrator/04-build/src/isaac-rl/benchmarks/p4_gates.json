@@ -1,0 +1,130 @@
+{
+ "plane_item": "MCORE-266",
+ "gates": [
+  {
+   "gen": 0,
+   "name": "kinematic reach",
+   "status": "PASS",
+   "gate": {
+    "success": 0.95,
+    "collision": 0.0,
+    "drop": 0.0
+   },
+   "episodes": 194,
+   "success": 0.99485,
+   "collision": 0.0,
+   "violation": 0.00515,
+   "drop": 0.0,
+   "slip_fail": 0.0,
+   "min_margin_mm": -1.5,
+   "cycle_s": 2.171,
+   "intervals": 23151,
+   "bisected": 3707,
+   "misses": 0,
+   "breaches": 0,
+   "unresolved": 0,
+   "gpu_hours": 0.597,
+   "iterations": 100
+  },
+  {
+   "gen": 1,
+   "name": "full static cell",
+   "status": "pending",
+   "gate": {
+    "success": 0.97,
+    "collision": 0.0,
+    "drop": 0.0
+   },
+   "episodes": null,
+   "success": null,
+   "collision": null,
+   "violation": null,
+   "drop": null,
+   "slip_fail": null,
+   "min_margin_mm": null,
+   "cycle_s": null,
+   "intervals": null,
+   "bisected": null,
+   "misses": null,
+   "breaches": null,
+   "unresolved": null,
+   "gpu_hours": null,
+   "iterations": null
+  },
+  {
+   "gen": 2,
+   "name": "wafer-on-fork physics",
+   "status": "pending",
+   "gate": {
+    "success": 0.98,
+    "collision": 0.0,
+    "drop": 0.0
+   },
+   "episodes": null,
+   "success": null,
+   "collision": null,
+   "violation": null,
+   "drop": null,
+   "slip_fail": null,
+   "min_margin_mm": null,
+   "cycle_s": null,
+   "intervals": null,
+   "bisected": null,
+   "misses": null,
+   "breaches": null,
+   "unresolved": null,
+   "gpu_hours": null,
+   "iterations": null
+  },
+  {
+   "gen": 3,
+   "name": "articulated cell, tool payloads, full DR",
+   "status": "pending",
+   "gate": {
+    "success": 0.99,
+    "collision": 0.0,
+    "drop": 0.0
+   },
+   "episodes": null,
+   "success": null,
+   "collision": null,
+   "violation": null,
+   "drop": null,
+   "slip_fail": null,
+   "min_margin_mm": null,
+   "cycle_s": null,
+   "intervals": null,
+   "bisected": null,
+   "misses": null,
+   "breaches": null,
+   "unresolved": null,
+   "gpu_hours": null,
+   "iterations": null
+  },
+  {
+   "gen": 4,
+   "name": "Pareto cycle time",
+   "status": "pending",
+   "gate": {
+    "success": 0.995,
+    "collision": 0.0,
+    "drop": 0.0
+   },
+   "episodes": null,
+   "success": null,
+   "collision": null,
+   "violation": null,
+   "drop": null,
+   "slip_fail": null,
+   "min_margin_mm": null,
+   "cycle_s": null,
+   "intervals": null,
+   "bisected": null,
+   "misses": null,
+   "breaches": null,
+   "unresolved": null,
+   "gpu_hours": null,
+   "iterations": null
+  }
+ ]
+}
