@@ -1,0 +1,30 @@
+{
+ "plane_item": "MCORE-271",
+ "states": 500,
+ "twin_ok_link_pairs_checked": 5526,
+ "vendor_below_rule": 1,
+ "cases": [
+  {
+   "state": 313,
+   "pair": [
+    "link3",
+    "ARM-INT|part:ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped)"
+   ],
+   "twin_mm": 11.91,
+   "vendor_mm": 2.56,
+   "rule_mm": 10.0
+  }
+ ],
+ "tightest": {
+  "margin_mm": -7.44,
+  "state": 313,
+  "pair": [
+   "link3",
+   "ARM-INT|part:ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped)"
+  ],
+  "vendor_mm": 2.56,
+  "rule_mm": 10.0,
+  "twin_mm": 11.91
+ },
+ "seconds": 6.9
+}

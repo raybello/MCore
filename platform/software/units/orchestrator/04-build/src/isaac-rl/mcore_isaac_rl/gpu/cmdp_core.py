@@ -37,7 +37,8 @@ from .clearance import ClearanceResult, GpuClearanceEvaluator, Scene
 LIDS = ("CTS-SPN.lid", "WET-BNC.lid", "CUR-HOT.lid", "WET-EXH.shutter")
 # barrier scale per rule class: margins are mm, except the joint margin (deg -> 1 deg ~ 1 mm) and sigma (m/rad:
 # 0.01 m/rad ~ 10 mm); design parameters of the reward, not safety numbers
-_CLASS_SCALE = {RuleClass.JOINT_MARGIN: 1.0, RuleClass.SIGMA_MIN: 1000.0, RuleClass.SHUTTER_BAND: 1.0}
+_CLASS_SCALE = {RuleClass.JOINT_MARGIN: 1.0, RuleClass.SIGMA_MIN: 1000.0, RuleClass.SHUTTER_BAND: 1.0,
+                RuleClass.PADDLE_TILT: 1.0}   # paddle tilt margin: 1 deg ~ 1 mm (MCORE-266)
 
 
 @dataclass

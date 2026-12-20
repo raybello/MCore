@@ -40,3 +40,23 @@ smaller. So no pair passes whose vendor mesh is under its rule (0 of 4,271 on th
 The hull and the measured gaps are cached in `twin/data/link_model.npz`; refresh with
 `python -m mcore_orc.twin.linkmodel` when the point model or the vendor meshes change (a stale cache is rebuilt in
 memory). Stored transits were re-planned (`PLANNER_VERSION` 2). Design §8.3.
+
+## Tool changes, hull containment, paddle frame ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) Step 0b)
+
+Three shield fixes, in `mcore_orc.twin` and `mcore_twin_native` alike (design §8.10, `PLANNER_VERSION` 3):
+
+* **Rack and dock tool changes.** `Cell.validate_plan` checks the segments after a tool path's "dock" segment in the
+  state after the change (couple: the tool carried; release: the flange empty, the tool in its place). Before, the
+  whole plan was checked in its starting state, so a tool lifted out of the rack was never checked.
+* **Hull containment.** Where a convex hull bounds a distance from below, a static part lying wholly inside it now
+  counts as distance 0 (one vertex per connected component against the hull's half-spaces), so the exact models
+  decide. Parity state 313 (link3 vs the C15 cradle spigot): 11.91 mm passed before, 2.56 mm amber now.
+* **Paddle frame.** The wafer and the ICD-03 tine boxes sit on the ARM-WEE paddle frame, rigid on the flange
+  (`kinematics.R_FLANGE_PADDLE`), instead of level at the TCP. Two stored wafer legs were in contact with the true
+  frame and seven under the rule; they were re-planned.
+
+Studies, all re-runnable (`04-build/src/twin-native/bench/`): `sampling_gap.py` (every stored path proven contact-free
+between its samples), `paddle_frame.py` (level vs true paddle on every stored path), `carry_transits.py` (store carried
+over to the new planner version), `revalidate_stored.py` (every plan and leg, Python and native), `tilt_bound.py` (paddle
+tilt of the wafer transits and the cost of a tilt bound, owner question design §16 Q12). Regression tests:
+`tests/test_tool_change_check.py`, `tests/test_hull_containment.py`, `tests/test_paddle_frame.py`.

@@ -496,7 +496,7 @@ cell apply none and refuse these moves.
 |---|---|---|---|
 | `cts-handoff-riser-arm-int` | F11: the taught CTS-SPN hand-off puts link6 and the fork into C01 (-0.7 mm) and P01 (-0.39 mm), the fork into P04 (-0.32 mm); fork neck 5.75 mm from C01; link3 / link4 1.8-5.3 mm from P04 | link6, tool-fork, fork-neck, link3, link4 against ARM-INT C01 / P01 / P04 only: on the CTS-SPN hand-off segments, within 3 deg of their end poses, and on the **fixed straight CTS staging leg** CTS_STAGE <-> CTS approach (CTS_STAGE = approach + [-6.1, 8.0, -5.6, 1.1, 7.5, 0.6] deg; transits plan to / from CTS_STAGE); worst on the leg -0.70 mm (link6 vs C01), bounded at 1.0 mm, checked at start-up and logged; the wafer keeps the full rule (102.4 mm from C01 on the leg, place and pick) | CTS-SPN layout change (PGM-REQ, after F9 study [MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/); candidate swap with CUR-HOT) |
 
-**Park cradle (ARM-INT MCORE-240, 2026-12-16; supersedes the paragraph below).** `PARK_DEG` = [−147.5, −80, −30, −8, −8, −90]° seated on the ARM-INT park cradle; `PARK_EXIT` = the cradle pre-seat (park + [0, 3.828, −1.241, 3.659, 0, 0]°, both seats lifted 15 mm), so the park leg is the cradle's fixed final leg (≤ 20 mm/s, 1.0 mm designed fit, the seating links link3 / link6 on their own heads; `twin.yaml structure.cradle`). Station-to-station transits pass through the transit hub `HUB_DEG` = [0, −70, −35, 60, 0, 0]° (the former park exit, clear in every tool state; also the hold pose with a wafer, `park_hold`); the park is reached hub → PARK_EXIT (planned) → park (the fixed leg). Inside the cradle approach zone (flange within 60 mm of its PARK_EXIT position) the cradle floor is 5 mm, elsewhere 10 mm (SW-ORC-R37). The cradle floors measure the links with the vendor B601-DM meshes (decimation deviation subtracted) instead of the point model (`Twin._vendor_distance`).
+**Park cradle (ARM-INT MCORE-240, 2026-12-16; supersedes the paragraph below).** `PARK_DEG` = [−147.5, −80, −30, −8, −8, −90]° seated on the ARM-INT park cradle; `PARK_EXIT` = the cradle pre-seat (park + [0, 3.828, −1.241, 3.659, 0, 0]°, both seats lifted 15 mm), so the park leg is the cradle's fixed final leg (≤ 20 mm/s, 1.0 mm designed fit, the seating links link3 / link6 on their own heads; `twin.yaml structure.cradle`). Station-to-station transits pass through the transit hub `HUB_DEG` = [0, −70, −35, 60, 0, 0]° (the former park exit, clear in every tool state); with a wafer on the fork through the level wafer hub `HUB_WAFER_DEG`, also the hold pose with a wafer (`park_hold`; MCORE-266 paddle tilt bound, §8.10); the park is reached hub → PARK_EXIT (planned) → park (the fixed leg). Inside the cradle approach zone (flange within 60 mm of its PARK_EXIT position) the cradle floor is 5 mm, elsewhere 10 mm (SW-ORC-R37). The cradle floors measure the links with the vendor B601-DM meshes (decimation deviation subtracted) instead of the point model (`Twin._vendor_distance`).
 
 **Park exit leg (PM decision 2026-12-15).** The PM proposed PARK_EXIT = park + [0, 0, -20, -20, 0, 0]; on that leg the
 fork tines pass 14.7 mm from the PRS-T4N envelope (other-station rule 20 mm), so the nearest leg that violates nothing
@@ -563,6 +563,104 @@ fork mesh (11 070 triangles against 960 for the old neck spheres); stored legs m
 **Native checker parity:** `pose_ok` in `04-build/src/twin-native` subtracts the moving body's deviation as the Python
 planner now does (0 for every body but the fork, 0.1 mm). CI runs shadow mode (`MCORE_ORC_TWIN_CHECKER=shadow`) over
 e2e-smoke and TV-1 (`code-units.yml`, twin-native job).
+
+### 8.10 Tool changes, hull containment and the paddle frame ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) Step 0b, 2026-12-19)
+
+Three gaps in the shield, found by the Isaac Sim Phase 3 parity rerun at the PR #109 cradle (geometry 879845c513873fb6)
+and by the PR #109 review. Each is fixed in `mcore_orc.twin` and `mcore_twin_native` alike, with a regression test;
+`PLANNER_VERSION` 3 (geometry 03a7f9e29e99968e). Final store: 39 contexts, 62 legs (16 with a wafer); every one of
+the 22 hand-off and tool plans and the 62 legs passes in Python and native (`bench/revalidate_stored.py`).
+
+**1. The carried tool on rack and dock couple / release.** `Cell.validate_plan` checked a tool path
+(`poses.tool_path`) in its starting state throughout: a couple with the flange empty and the tool in the rack, so the
+tool lifted out of the rack was never checked (PR #109: a cradle column at (626, 312) left the carried fork at 0 mm on
+the couple lift, rule 10, and every plan passed). Now `cell.tool_change_phases` splits the plan at its "dock" segment:
+up to it the starting state, after it the state after the change (couple: the tool on the flange, its racked copy
+gone; release: the flange empty, the tool standing in its place). A couple at an empty place or with a tool already on
+the flange, and a release with nothing on the flange or onto an occupied place, are refused. The halves the engine
+runs at run time (`actions._validated_move`) keep their own state. `tests/test_tool_change_check.py`: a block only the
+carried tool can reach is invisible to the old check and red now, at RCK:5, RCK:2 and the PRS dock, Python and native.
+On main's geometry no stored plan changes verdict (the carried tools clear the rack by ≥ 19.2 mm, PR #109).
+
+**2. A part wholly inside a convex hull.** The twin's distances are surface to surface (fcl, Coal). Where a convex
+hull is used as a lower bound (a link's check hull, §8.3; a tool's broadphase hull; the self-check hulls), a small part
+lying wholly inside the hull reads a positive hull distance while the body itself may be in contact. Parity state 313:
+all 390 vertices of the ARM-INT C15 spigot under the link6 head lie inside the link3 check hull; the hull read
+12.85 mm, the twin passed the pair at 11.91 mm, the vendor link mesh was at 2.56 mm (rule 10). Now one vertex of every
+connected component of each static body (`validator.component_reps`, 627 over 117 bodies, at most 71 per body) is
+tested against the hull's half-spaces (`validator.inside_hull`, `core.cpp inside_hull`); inside means the hull is no
+bound and the exact models decide. For two hulls (self-check) one vertex of each is tested in the other.
+`tests/test_hull_containment.py` (state 313: 2.56 mm, amber, Python and native).
+
+**3. The wafer and the tine boxes on the paddle frame.** `Twin._placed_with_frames` drew the wafer prism and the
+ICD-03 tine boxes level at the fork TCP with the heading of the flange axis. That is the ARM-WEE paddle frame Fp only
+in the hand-off orientation (`R_flange_fork`: flange axis 30° below horizontal); the paddle is rigid on the flange.
+On the stored transits the paddle tilted up to 69.8° with a wafer (100.5° without) and, with the flange axis near
+vertical, the level heading was ill-conditioned (a tine point moved 126 mm in one 0.4° sample step); between the two
+models the wafer moved up to 100.1 mm and the tines 137.8 mm. Now `Fp = R_flange · kinematics.R_FLANGE_PADDLE`
+(`R_flange_fork(0)ᵀ · Rp0`; identical to the old frame at every hand-off seat, 0.0 difference).
+`tests/test_paddle_frame.py` checks it against ARM-WEE's own `wee_params.flange_in_fp` at the stored wafer-transit
+pose with the largest tilt, and native against Python there. With the true frame 9 of the 62 stored legs failed
+(`04-build/src/twin-native/bench/paddle_frame.py`, `carry_transits.json`): **two in contact** (fork with a wafer to
+CUR-HOT: wafer −0.36 mm into PRS-T3D T3D-AIRCAP, rule 3; fork with a wafer to WET-BNC: wafer −0.73 mm into the ARM-RCK
+RCK-C10 nozzle brush, rule 3) and seven under the rule (wafer to the FRM-ENC H13 filter 22.55–28.02 mm, rule 30;
+tines to the walls 28.97 / 29.82 mm, rule 30; tines to the ARM-INT C12 column 9.01 mm, rule 10). The 53 passing legs
+were carried over and the 9 re-planned (then all wafer legs again under the tilt bound, item 4). The Phase 3 GPU evaluator and the CMDP wafer physics used the same level frame and follow the fix
+(isaac-rl `benchmarks/p3_paddle_frame.json`). The stored wafer transits carry the wafer with the paddle tilted up to
+about 65° (vacuum-assisted; ARM-INT: the wafer never slips); the owner decided to bound it (item 4).
+
+**4. Paddle tilt bound with a wafer (owner decision 2026-12-19).** With the true paddle frame the stored wafer
+transits carried the wafer tilted up to 105.7° (65° at the transit hub, where the arm also holds a wafer). SW-ORC now
+bounds the paddle tilt from level while a wafer is on the fork: `rules.wafer_paddle_tilt_deg` = **30°** in
+`twin.yaml` (the owner's start value; the final number follows the cost below). The rule is a function of the joint
+angles only, so `Twin.check_path` / `check_pose` add it for the Python and the native checker alike on the same
+samples (violation `wafer → paddle-tilt`, amber; `Cell.validate_plan` refuses); the planners keep 1° below it
+(`Twin.pose_ok`, `core.cpp pose_ok`, `Twin.TILT_PLAN_MARGIN_DEG`). The Phase 3 GPU evaluator and the CMDP take the same
+setting (rule class `PADDLE_TILT`, a CMDP cost and a barrier). `tests/test_paddle_frame.py`: a wafer leg into
+`HUB_DEG` is refused, the same leg without a wafer passes, both checkers, and both planners refuse the pose.
+
+Planning under the bound needed three changes in `cell.py`:
+* **Level wafer hub** `kinematics.HUB_WAFER_DEG` = [−23.921, −91.366, −41.676, 29.918, −59.447, −77.978]°
+  (`bench/wafer_hub.py`: IK search around the hub's TCP, hand-off orientation; paddle level, strict twin clear by
+  ≥ 14.8 mm over its rule (lower bound: link4 to the fork neck, self rule 5 mm; the nearest static pair, wafer →
+  PRS-FST, 69.6 / 20 mm), joint margin 30.5°, σ_min 0.128 m/rad). Wafer transits pass through it (`K.hub(wafer)`)
+  and the arm holds a wafer there (`park_hold`). An ARM-INT pose: PM review in the MCORE-266 Step 0b PR; ARM-INT
+  design R04.
+* **Level-paddle swing candidates** (`Cell._level_arc`): lift, retract, a swing about the arm axis with the
+  orientation `R_flange_fork(heading)` at every sample, extend, lower; tried before RRT for every wafer leg.
+* **Via pose and RRT effort.** A wafer leg to or from the hub that does not plan directly is retried through the
+  nearest taught place entry within 45° (`Cell._plan_leg_via`; the WIO-CAS pick exit reaches the hub only through
+  the WIO-CAS place entry); RRT-Connect runs 16,000 iterations per seed for wafer legs (8,000 otherwise, 5 seeds).
+
+Cost (`bench/wafer_legs_<bound>.json`: the 12 wafer legs the recipes need through the wafer hub, the cell's
+candidates then RRT 3 × 16,000; `bench/tilt_bound.json`: the stored legs; the recipes from
+`mcore-orc plan-transits`):
+
+| | 90° (level hub, no bound) | **30°** | 6.84° (atan μs 0.12) |
+|---|---|---|---|
+| wafer legs planned | 11 / 12 | 11 / 12, the 12th (WIO-CAS pick) through the via pose | 2 / 12 (PRS-CHK only) |
+| largest tilt on a planned leg | 28.97° | 28.97° (WIO-CAS pick via: 28.61°) | 0.32° |
+| move time per leg (ArmSim) | 0.59–5.98 s | 0.59–5.98 s; WIO-CAS pick 5.45 s via | – |
+| e2e-smoke slot 1 / TV-1 slots 1,2 / TV-1 slot 1 | – | **ok / ok / ok**: 1,175.3 / 6,965.5 / 4,142.7 s virtual (unbounded, through `HUB_DEG`: 1,199.8 / 7,035.0 / 4,181.7 s) | infeasible |
+| planning the empty store | – | 17.5 min after a 32 min failed attempt (unbounded: 8 min) | – |
+
+Through the level hub the 30° bound costs nothing on any leg that plans (the same paths as at 90°); the WIO-CAS pick
+leg is hard because of the hub geometry, not the bound. 6.84° is infeasible with this layout and planner.
+
+**Sampling between path samples** (`bench/sampling_gap.py`). A path is checked at samples (4 mm of TCP chord, 1° per
+joint). An interval is proven contact-free when every moving-body point travels less than the clearance measured at
+its start (L = largest arc of a convex-hull vertex over 16 sub-steps × 1.02; distance is 1-Lipschitz in rigid motion,
+so by induction from a verified start neither contact nor containment can arise in a proven interval); intervals
+not proven are bisected and re-checked by the native twin down to 0.05 mm of arc. Every stored path on the final twin
+and store (195: hand-offs, tool couple / release per phase, the 62 transit legs; 16,634 intervals, 14,541 bisected,
+78,526 sub-samples): **0 contacts and 0 dips under a rule between samples, 0 unresolved, 0 paths failing at their
+samples**. Largest arc per interval: links 8.30 mm, tines 7.08 mm, wafer 7.18 mm (with the level-drawn paddle a tine
+point had moved 126 mm in one interval, item 3). The
+smallest static parts: the PRS-T2P probe needles (32, 0.09 × 0.09 × 0.9 mm), the PRS-T1S balls and magnet (2 mm), the
+T1S-MOV parts (0.71 × 1.2 × 3.0 mm), the ARM-RCK PEEK balls (3.97 mm); static parts that would fit inside a closed
+moving piece: 35 (the 0.6 mm wafer prism), 85 (a 3 × 10 × 72 mm tine box), 383 (the tool cylinders), 384 (the docking
+nose). A part inside a closed non-convex mesh is not detectable by distance; the sampling proof is what excludes it on
+the stored paths.
 
 ## 9. Recovery and the run record (R04, R05)
 
@@ -744,6 +842,7 @@ Carvera-milled parts. The USB-C link option of Q2 may add a ≈ $20 adapter to t
 | Q9 | Real-cell device factory (`Cell.real()`: serial ports by udev role, vendor SDKs) and the SF-11 door-request wiring are 04-build work | Accept: they are the build-stage tasks, the drivers and checks are done | Accepted: `Cell.real()` and SF-11 wiring are 04-build tasks |
 | Q10 | units.yaml gives SW-ORC gate M4; the dispatch said M3 (C10) | Keep M4; the M3 interlock matrix (SAF-HAZ-R03) can already run on the simulator | Accepted: keep M4 |
 | Q11 | WET hand-off ≤ 20 s vs the FW-IO 20 s shutter auto-close (F7). With the shutter opened before the transit to the 143 mm entry point (the wafer is in the shutter band there) and closed after the return to park, the simulated hand-off takes ≈ 33 s even at 100 mm/s through the opening | (a) ARM-INT teaches a **pre-entry pose outside the shutter band** (wafer edge x ≥ 307) reached by a non-straight approach: the straight extension of the WET-BNC line beyond ≈ 158 mm swings link4 within 20 mm of the PRS-MFR column (twin); the shutter then opens only for the straight in/out (≈ 10 s); (b) 100 mm/s through the opening (`opening` speed class, implemented; clearance 6.2 mm, ARM-INT stop distance ≈ 4.5 mm at 100 mm/s, confirm in 05); (c) FW-IO auto-close 30 s as a backstop. Until then the engine detects an auto-close during a hand-off and raises `ORC_SHUTTER_AUTOCLOSED` | Changed by the PM: FW-IO stays at 20 s; staging poses outside the band, 100 mm/s through the opening, window timed from the open command to the closed read-back, target ≤ 12 s, 15 s guard with retract (implemented, §7) |
+| Q12 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/)) | With the true paddle frame (§8.10) the stored wafer transits tilted the paddle up to 105.7° (65° at the hub; vacuum-assisted hold). Should SW-ORC transits with a wafer bound the paddle tilt? ARM-INT: the wafer never slips on the paddle | Bound at 30°: every recipe plans, cycle times 1–2 % shorter (§8.10 cost table); 6.84° (friction-only) is infeasible with this layout | **Owner decision 2026-12-19:** bound the paddle tilt on every transit with a wafer, `rules.wafer_paddle_tilt_deg`, start at 30°; the final number from the cost table (coordinator, before merge) |
 
 ## 17. Build stage plan (04-build, after 03-review)
 1. Move `orc/` to `04-build/src/`; `Cell.real()` with udev roles, pyserial-asyncio transports, the ARM-INT driver.

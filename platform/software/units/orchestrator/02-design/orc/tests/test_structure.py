@@ -11,7 +11,15 @@ from mcore_orc.twin.validator import Twin
 
 from .conftest import run, sim_cell
 
-THROUGH_RISER = [0.0, -120.0, -30.0, 30.0, 0.0, 0.0]   # wafer on the fork inside the riser tube C01
+# a level wafer on the fork inside the riser tube C01 (MCORE-266: the wafer sits on the true paddle frame; the old
+# pose [0, -120, -30, 30, 0, 0] holds the paddle vertical, which no longer puts the wafer in the tube)
+THROUGH_RISER = [-98.6, -128.7, -54.0, 73.5, -18.4, -168.9]
+
+
+def _only_tilt(c) -> bool:
+    """Refused by the paddle tilt rule with a wafer and nothing else (MCORE-266, owner decision 2026-12-19: the arm
+    holds a wafer at the level wafer hub, never at park)."""
+    return not c.ok and [v.b for v in c.violations] == ["paddle-tilt"]
 
 
 def parts_of(twin, station):
@@ -70,7 +78,8 @@ def test_mount_contact_and_cradle_designed_fit(twin, strict_twin):
     for t in (strict_twin, twin):
         for tool, wafer in (("fork", False), ("fork", True), (None, False), ("docking", False)):
             c = t.check_pose(park, tool, wafer)
-            assert c.ok and "seated (designed fit)" in c.messages, (tool, wafer, [v.as_dict() for v in c.violations])
+            assert (c.ok or (wafer and _only_tilt(c))) and "seated (designed fit)" in c.messages, \
+                (tool, wafer, [v.as_dict() for v in c.violations])
         for tool in ("fork", None, "docking"):
             assert t.check_path([exit_, park], tool, False).ok, tool           # the fixed final leg
     near = [x for x in strict_twin.check_pose(park, "fork", False).min_by_pair if "park cradle" in x.b]
@@ -113,7 +122,8 @@ def test_park_leg_is_the_cradle_final_leg(strict_twin):
     park, exit_ = list(K.PARK_DEG), list(K.PARK_EXIT_DEG)
     assert [round(e - p, 3) for p, e in zip(park, exit_)] == list(K.PARK_EXIT_DELTA)
     for tool, wafer in (("fork", False), ("fork", True), (None, False), ("docking", False)):
-        assert strict_twin.check_path([park, exit_], tool, wafer).ok, (tool, wafer)   # the real cell, no exclusion
+        r = strict_twin.check_path([park, exit_], tool, wafer)                       # the real cell, no exclusion
+        assert r.ok or (wafer and _only_tilt(r)), (tool, wafer)
     mid = [p + 0.5 * (x - p) for p, x in zip(park, exit_)]
     off = list(mid)
     off[0] += 3.0                                                               # near park, off the leg

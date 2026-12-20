@@ -1,0 +1,460 @@
+{
+ "plane_item": "MCORE-266",
+ "checker": "native",
+ "geometry_before": "a650bb56e95f760f",
+ "geometry_after": "03a7f9e29e99968e",
+ "legs_before": 62,
+ "legs_kept": 46,
+ "dropped": [
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"CTS-SPN\", \"RCK\"], [[\"CTS-SPN\", 1.0]]]",
+   "q_from": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "q_to": [
+    107.389,
+    -137.237,
+    -64.923,
+    49.057,
+    -54.154,
+    -126.95
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"CTS-SPN\", \"RCK\"], [[\"CUR-HOT\", 1.0]]]",
+   "q_from": [
+    107.389,
+    -137.236,
+    -64.92,
+    49.054,
+    -54.154,
+    -126.948
+   ],
+   "q_to": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    105.73,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 105.73
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"CUR-HOT\", \"RCK\"], [[\"CUR-HOT\", 1.0]]]",
+   "q_from": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "q_to": [
+    -118.535,
+    -121.808,
+    -52.018,
+    -5.941,
+    -56.151,
+    -59.409
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"CUR-HOT\", \"RCK\"], []]",
+   "q_from": [
+    -132.686,
+    -129.069,
+    -69.198,
+    26.128,
+    -59.919,
+    -85.379
+   ],
+   "q_to": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"PRS\", \"RCK\"], [[\"CTS-SPN\", 1.0]]]",
+   "q_from": [
+    -33.211,
+    -92.15,
+    -62.108,
+    65.499,
+    -59.845,
+    -96.402
+   ],
+   "q_to": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"PRS\", \"RCK\"], [[\"CUR-HOT\", 1.0]]]",
+   "q_from": [
+    -33.211,
+    -92.15,
+    -62.108,
+    65.499,
+    -59.845,
+    -96.402
+   ],
+   "q_to": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"PRS\", \"RCK\"], [[\"WET-BNC\", 1.0], [\"WET-EXH.shutter\", 1.0]]]",
+   "q_from": [
+    -33.211,
+    -92.15,
+    -62.108,
+    65.499,
+    -59.845,
+    -96.402
+   ],
+   "q_to": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"PRS\", \"RCK\"], []]",
+   "q_from": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "q_to": [
+    -33.212,
+    -92.151,
+    -62.109,
+    65.501,
+    -59.845,
+    -96.404
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"RCK\", \"WET-BNC\"], [[\"WET-BNC\", 1.0], [\"WET-EXH.shutter\", 1.0]]]",
+   "q_from": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "q_to": [
+    10.861,
+    -129.708,
+    -56.585,
+    57.651,
+    48.681,
+    138.948
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"RCK\", \"WIO\"], [[\"CTS-SPN\", 1.0]]]",
+   "q_from": [
+    87.147,
+    -119.0,
+    -48.843,
+    7.681,
+    -59.238,
+    -75.922
+   ],
+   "q_to": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"RCK\", \"WIO\"], []]",
+   "q_from": [
+    80.577,
+    -93.52,
+    -16.805,
+    -35.124,
+    -41.131,
+    -30.277
+   ],
+   "q_to": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"RCK\", \"WIO\"], []]",
+   "q_from": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "q_to": [
+    100.676,
+    -115.539,
+    -37.501,
+    -19.487,
+    -54.12,
+    -52.955
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"RCK\", \"WIO\"], []]",
+   "q_from": [
+    87.147,
+    -119.0,
+    -48.843,
+    7.681,
+    -59.238,
+    -75.922
+   ],
+   "q_to": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"RCK\", \"WIO\"], []]",
+   "q_from": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "q_to": [
+    86.584,
+    -117.074,
+    -16.065,
+    -62.532,
+    -36.528,
+    -25.317
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    69.8,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 69.8
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"RCK\", \"WIO\"], []]",
+   "q_from": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "q_to": [
+    86.584,
+    -112.539,
+    -15.912,
+    -58.15,
+    -36.528,
+    -25.317
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  },
+  {
+   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"RCK\", \"WIO\"], []]",
+   "q_from": [
+    80.577,
+    -89.662,
+    -17.593,
+    -30.478,
+    -41.131,
+    -30.277
+   ],
+   "q_to": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "status": "amber",
+   "worst": [
+    "wafer",
+    "paddle-tilt",
+    "paddle tilt from level [deg]",
+    65.0,
+    30.0
+   ],
+   "paddle_tilt_max_deg": 65.0
+  }
+ ],
+ "store": "transits_paddle_fix_unbounded.json",
+ "dry_run": true
+}

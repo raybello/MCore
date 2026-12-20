@@ -73,6 +73,7 @@ class ClearanceResult:
     joint_margin: torch.Tensor  # [E] deg
     in_band: torch.Tensor       # [E] bool
     sigma_min: torch.Tensor     # [E] m/rad
+    paddle_tilt: torch.Tensor   # [E] deg: paddle normal from vertical (fork envs; 0 otherwise), MCORE-266
     zone: torch.Tensor          # [E] CradleZone
     status: torch.Tensor        # [E] 0 ok, 1 amber, 2 red (twin rules only; band and sigma reported separately)
     class_margin: torch.Tensor  # [E, N_CLASS] min (distance - rule) per rule class (inf: none)
@@ -232,6 +233,10 @@ class GpuClearanceEvaluator:
         self.flange_z6 = float(k["flange_z6"])
         self.dz = float(k["deck_top_z"]) * 1000.0
         self.crank = float(k["fork_crank"])
+        if "r_flange_paddle" not in k:
+            raise ValueError("twin pack without r_flange_paddle (before MCORE-266 Step 0b): re-run export_twin_pack.py")
+        # flange -> ARM-WEE paddle frame, rigid (mcore_orc.kinematics.R_FLANGE_PADDLE, MCORE-266 Step 0b)
+        self.r_fp = torch.as_tensor(np.asarray(k["r_flange_paddle"], float), dtype=dt, device=dev)
         self.t_tcp = torch.as_tensor([k["t_tcp"][t] for t in TOOLS], dtype=dt, device=dev)    # [3,3] m
         self.park = torch.as_tensor(k["park_deg"], dtype=dt, device=dev)
         self.park_exit = torch.as_tensor(k["park_exit_deg"], dtype=dt, device=dev)
@@ -288,11 +293,9 @@ class GpuClearanceEvaluator:
         R = f[:, :3, :3]
         tcp = (R @ self.t_tcp[scene.tool][:, :, None])[:, :, 0] + f[:, :3, 3]
         fork_tcp = (R @ self.t_tcp[0][:, None])[:, :, 0] + f[:, :3, 3]
-        zf = R[:, :, 2]
-        heading = torch.atan2(zf[:, 1], zf[:, 0]) - self.crank
-        ch, sh = torch.cos(heading), torch.sin(heading)
+        # the paddle frame is rigid on the flange (MCORE-266 Step 0b: it was drawn level at the TCP, as the twin did)
         mp = torch.eye(4, dtype=q.dtype, device=q.device).repeat(q.shape[0], 1, 1)
-        mp[:, 0, 0], mp[:, 1, 0], mp[:, 0, 1], mp[:, 1, 1] = sh, -ch, ch, sh
+        mp[:, :3, :3] = R @ self.r_fp
         mp[:, :3, 3] = fork_tcp * 1000.0
         mp[:, 2, 3] += self.dz
         out["paddle"] = mp
@@ -432,7 +435,13 @@ class GpuClearanceEvaluator:
         wst = status_of(torch, walls_d, torch.full_like(walls_d, self.v["arm_walls"]))
         dst = status_of(torch, deck_d, torch.full_like(deck_d, self.v["arm_deck"]))
         jst = (jm < self.v["joint_margin_deg"]).long()
-        status = torch.stack([st.amax((1, 2)), sst.amax(1), wst.amax(1), dst.amax(1), jst], 1).amax(1)
+        # paddle tilt with a wafer (rules.wafer_paddle_tilt_deg, owner 2026-12-19; Twin._with_tilt): amber above it
+        pz = F["paddle"][:, 2, 2].clamp(-1.0, 1.0)
+        tilt = torch.where(scene.tool == 0, torch.rad2deg(torch.acos(pz)), 0.0)
+        tb = self.v.get("wafer_paddle_tilt_deg")
+        with_wafer = (scene.tool == 0) & scene.wafer
+        tst = ((tilt > tb) & with_wafer).long() if tb is not None else torch.zeros_like(jst)
+        status = torch.stack([st.amax((1, 2)), sst.amax(1), wst.amax(1), dst.amax(1), jst, tst], 1).amax(1)
         cm = torch.full((E, N_CLASS), math.inf, dtype=dt, device=dev)
         marg = torch.where(live, static_d - rule, math.inf)
         for c in torch.unique(cls[live]).tolist():
@@ -444,9 +453,11 @@ class GpuClearanceEvaluator:
         cm[:, int(RuleClass.DECK)] = (deck_d - self.v["arm_deck"]).amin(1)
         cm[:, int(RuleClass.JOINT_MARGIN)] = jm - self.v["joint_margin_deg"]
         cm[:, int(RuleClass.SIGMA_MIN)] = smin - self.v["sigma_min"]
+        if tb is not None:
+            cm[:, int(RuleClass.PADDLE_TILT)] = torch.where(with_wafer, tb - tilt, math.inf)
         cm[:, int(RuleClass.SHUTTER_BAND)] = torch.where(in_band, -1.0, math.inf)
         return ClearanceResult(static_d, rule, cls, bound, self_d, self.self_rule, sp_present, sbound, walls_d,
-                               deck_d, jm, in_band, smin, zone, status, cm, int(ref.sum().item()), n)
+                               deck_d, jm, in_band, smin, tilt, zone, status, cm, int(ref.sum().item()), n)
 
     CHUNK = 4_000_000   # items per launch (bounds the index tensors: VRAM stays < 10 GiB at 1024 envs)
 

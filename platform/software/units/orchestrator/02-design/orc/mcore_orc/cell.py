@@ -32,7 +32,7 @@ from .twin.validator import CheckResult, Twin
 log = logging.getLogger("mcore_orc.transit")
 LIDS = {"CTS-SPN": "CTS-SPN.lid", "WET-BNC": "WET-BNC.lid", "CUR-HOT": "CUR-HOT.lid"}
 TRANSITS = Path(__file__).resolve().parent / "twin" / "data" / "transits.json"
-PLANNER_VERSION = "2"   # 2: link check hull + vendor mesh on every link pair (MCORE-271)
+PLANNER_VERSION = "3"   # 2: link check hull + vendor mesh on every link pair (MCORE-271); 3: true paddle frame, hull containment (MCORE-266 Step 0b)
 
 
 _TAUGHT_OK: dict = {}
@@ -227,7 +227,10 @@ class Cell:
                tuple(self.twin.exclusions))
         if key in self._motion_cache:
             return self._motion_cache[key]
-        self.twin.sync_tools(locs)
+        try:
+            phases = tool_change_phases(plan, tool, locs)
+        except ValueError as e:
+            return CheckResult(False, "red", messages=[f"{plan.name}: {e}"])
         for st, k in LIDS.items():
             self.twin.set_articulation(k, (lids or {}).get(st, 0.0))
         self.twin.set_articulation("WET-EXH.shutter", (lids or {}).get("WET-EXH.shutter", 0.0))
@@ -235,14 +238,20 @@ class Cell:
         worst = CheckResult(True, "ok")
         rank = {"ok": 0, "amber": 1, "red": 2}
         prev = None
-        for seg in plan.segments:
-            r = self.twin.check_path(seg.q, tool=tool, wafer=seg.wafer, own_station=own,
+        cur = None
+        for seg, (seg_tool, seg_locs) in zip(plan.segments, phases):
+            if seg_locs is not cur:  # the tool changed hands at the dock segment: the scene follows (MCORE-266 0b)
+                self.twin.sync_tools(seg_locs)
+                cur = seg_locs
+            r = self.twin.check_path(seg.q, tool=seg_tool, wafer=seg.wafer, own_station=own,
                                      contact_ok="tool" if plan.tool == "none" else "seat", q_start=prev)
             prev = seg.q[-1]
             worst.violations += r.violations
             worst.joint_margin_deg = min(worst.joint_margin_deg, r.joint_margin_deg)
             if rank[r.status] > rank[worst.status]:
                 worst.status, worst.ok = r.status, False
+        if cur is not None and cur is not locs:
+            self.twin.sync_tools(locs)  # leave the scene in the plan's starting state, as before
         worst.messages = [f"{plan.name}: {len(plan.segments)} segments"]
         self._motion_cache[key] = worst
         return worst
@@ -253,9 +262,47 @@ class Cell:
 
     TRANSIT_Z_DECK = (330.0, 300.0, 360.0, 270.0)  # transit heights tried, deck mm (above the rack and the lids)
 
-    def _transit_candidates(self, q_from, q_to, tool):
-        """Candidate joint paths, in order: the direct PTP; lift, retract toward the arm axis, swing, extend, lower
-        (straight TCP lines sampled every 4 mm with continuous IK, PTP for the swing); the same through park."""
+    @staticmethod
+    def _fork_heading_deg(R) -> float:
+        """Heading of a level fork orientation (inverse of kinematics.R_flange_fork; the flange axis is pitched)."""
+        z = R[:, 2]
+        return math.degrees(math.atan2(z[1], z[0]) - K.FORK_CRANK)
+
+    @staticmethod
+    def _level_arc(a_mm, b_mm, ha_deg, hb_deg, tm, q_seed, base, turn: int, step=4.0, step_deg=2.0):
+        """Joint path of a level-paddle swing (MCORE-266 Step 0b, wafer tilt bound): the TCP on an arc about the arm
+        axis from a to b (radius, height and the paddle heading relative to the azimuth interpolated), orientation
+        R_flange_fork(heading) at every sample (paddle level), continuous IK; `turn` +1 / -1 picks the direction."""
+        va, vb = a_mm[:2] - base, b_mm[:2] - base
+        ra, rb = float(np.linalg.norm(va)), float(np.linalg.norm(vb))
+        aa, ab = math.atan2(va[1], va[0]), math.atan2(vb[1], vb[0])
+
+        def wrap(x):
+            return (x + math.pi) % (2 * math.pi) - math.pi
+        d = wrap(ab - aa)
+        if (turn > 0) != (d >= 0):
+            d -= math.copysign(2 * math.pi, d) if d != 0 else -turn * 2 * math.pi
+        rel_a, rel_b = wrap(math.radians(ha_deg) - aa), wrap(math.radians(hb_deg) - ab)
+        dr = wrap(rel_b - rel_a)
+        length = abs(d) * max(ra, rb) + abs(rb - ra) + abs(b_mm[2] - a_mm[2])
+        n = max(1, math.ceil(max(length / step, math.degrees(abs(d)) / step_deg, math.degrees(abs(dr)) / step_deg)))
+        out, q = [], K.rad(q_seed)
+        for i in range(1, n + 1):
+            t = i / n
+            az, r = aa + d * t, ra + (rb - ra) * t
+            p = np.array([base[0] + r * math.cos(az), base[1] + r * math.sin(az), a_mm[2] + (b_mm[2] - a_mm[2]) * t])
+            q_new, ok = K.ik(p / 1000.0, K.R_flange_fork(math.degrees(az + rel_a + dr * t)), tm, q)
+            if not ok or float(np.max(np.abs(q_new - q))) > math.radians(10.0):
+                raise P.PoseError(f"no continuous level IK at {np.round(p, 1).tolist()}")
+            q = q_new
+            out.append(K.deg(q))
+        return out
+
+    def _transit_candidates(self, q_from, q_to, tool, wafer: bool = False):
+        """Candidate joint paths, in order: the direct PTP; with a wafer on the fork, lift, retract toward the arm
+        axis, a level-paddle swing about the arm axis (both ways), extend, lower (MCORE-266: the paddle tilt bound);
+        lift, retract, swing, extend, lower (straight TCP lines sampled every 4 mm with continuous IK, PTP for the
+        swing); the same through the hub."""
         yield [q_to]
         tm = K.tool_model(tool)
         pa, Ra = K.tcp(K.rad(q_from), tm)
@@ -267,6 +314,34 @@ class Cell:
             v = p_mm[:2] - base
             n = float(np.linalg.norm(v))
             return p_mm[:2] if n <= r_in else base + v / n * r_in
+
+        if wafer and tool == "fork":
+            ha, hb = self._fork_heading_deg(Ra), self._fork_heading_deg(Rb)
+            for zt in self.TRANSIT_Z_DECK:
+                for r_in in (None, 230.0, 180.0, 280.0):
+                    for turn in (1, -1):
+                        try:
+                            a_mm, b_mm = pa * 1000, pb * 1000
+                            za, zb = max(zt, a_mm[2]), max(zt, b_mm[2])
+                            a_up = np.array([a_mm[0], a_mm[1], za])
+                            b_up = np.array([b_mm[0], b_mm[1], zb])
+                            path = P._line(a_mm, a_up, Ra, tm, q_from)[1:]
+                            qa = path[-1] if path else q_from
+                            a_in = np.array([*inward(a_mm, r_in), za]) if r_in is not None else a_up
+                            b_in = np.array([*inward(b_mm, r_in), zb]) if r_in is not None else b_up
+                            if r_in is not None:
+                                seg = P._line(a_up, a_in, Ra, tm, qa)
+                                path += seg[1:]
+                                qa = seg[-1]
+                            arc = self._level_arc(a_in, b_in, ha, hb, tm, qa, base, turn)
+                            path += arc
+                            if r_in is not None:
+                                path += P._line(b_in, b_up, Rb, tm, arc[-1])[1:]
+                            path += P._line(b_up, b_mm, Rb, tm, path[-1])[1:]
+                        except P.PoseError:
+                            continue
+                        path[-1] = list(q_to)
+                        yield path
 
         for zt in self.TRANSIT_Z_DECK:
             for r_in in (None, 230.0, 180.0, 280.0):
@@ -291,7 +366,7 @@ class Cell:
                 except P.PoseError:
                     continue
                 yield path + out + down[1:]
-                yield path + [list(K.HUB_DEG)] + out + down[1:]
+                yield path + [K.hub(wafer)] + out + down[1:]
 
     def plan_transit(self, q_from: list[float], q_to: list[float], tool: str | None, wafer: bool,
                      locs: dict | None = None, own: tuple = (), lids: dict | None = None,
@@ -306,7 +381,7 @@ class Cell:
         if key in self._motion_cache:
             return self._motion_cache[key]
         self._set_scene(locs, lids)
-        hub = list(K.HUB_DEG)
+        hub = K.hub(wafer)
         oa, ob = _leg_outer(q_from), _leg_outer(q_to)
         if (oa is not None or ob is not None) and not np.allclose(q_from, q_to, atol=0.05):
             # fixed straight legs (PM decisions 2026-12-15): the arm reaches park only along its leg (the cradle's
@@ -344,7 +419,10 @@ class Cell:
             for a, b, st in ((q_from, hub, fs), (hub, q_to, ts)):
                 if np.allclose(a, b, atol=0.05):
                     continue
-                legs.append(self._plan_leg(a, b, tool, wafer, locs, tuple(sorted({st, "RCK"})), lids))
+                leg = self._plan_leg(a, b, tool, wafer, locs, tuple(sorted({st, "RCK"})), lids)
+                if not leg[1].ok and wafer and tool == "fork":
+                    leg = self._plan_leg_via(a, b, tool, wafer, locs, tuple(sorted({st, "RCK"})), lids) or leg
+                legs.append(leg)
             path = [q for leg in legs for q in leg[0]]
             whole = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own + ("RCK",))
             best = (path, whole) if whole.ok or not direct.ok else ([q_to], direct)
@@ -356,6 +434,39 @@ class Cell:
         for st, k in LIDS.items():
             self.twin.set_articulation(k, (lids or {}).get(st, 0.0))
         self.twin.set_articulation("WET-EXH.shutter", (lids or {}).get("WET-EXH.shutter", 0.0))
+
+    VIA_MAX_DEG = 45.0   # a taught place entry within this joint distance of a leg end may serve as its via pose
+
+    def _plan_leg_via(self, q_from, q_to, tool, wafer, locs, own, lids):
+        """A wafer leg to or from the hub that cannot be planned directly, through the nearest taught hand-off place
+        entry pose (paddle level, checked with the hand-off): end -> place entry -> other end, each part planned and
+        stored as a leg (MCORE-266 Step 0b: the WIO-CAS pick exit reaches the level wafer hub only this way). None if
+        no via pose within VIA_MAX_DEG of the station end gives a path."""
+        hub = np.asarray(K.hub(True), float)
+        end = np.asarray(q_to if np.allclose(q_from, hub, atol=0.05) else q_from, float)
+        vias = []
+        for st in P.handoffs():
+            try:
+                v = P.wafer_path(st, "place").segments[0].q[0]
+            except Exception:  # noqa: BLE001, S112 - a station without that hand-off
+                continue
+            dv = float(np.max(np.abs(np.asarray(v, float) - end)))
+            if 0.05 < dv <= self.VIA_MAX_DEG:
+                vias.append((dv, list(v)))
+        for _dv, v in sorted(vias):
+            first = self._plan_leg(q_from, v, tool, wafer, locs, own, lids)
+            if not first[1].ok:
+                continue
+            second = self._plan_leg(v, q_to, tool, wafer, locs, own, lids)
+            if not second[1].ok:
+                continue
+            path = first[0] + second[0]
+            r = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own)
+            if r.ok:
+                log.info("leg %s -> %s via place entry %s: found", [round(x) for x in q_from], [round(x) for x in q_to],
+                         [round(x) for x in v])
+                return path, r
+        return None
 
     def _plan_leg(self, q_from, q_to, tool, wafer, locs, own, lids):
         rank = {"ok": 0, "amber": 1, "red": 2}
@@ -373,7 +484,7 @@ class Cell:
                 r = self.twin.check_path([q_from] + back, tool=tool, wafer=wafer, own_station=own)
                 if r.ok:
                     return back, r
-        for path in self._transit_candidates(q_from, q_to, tool):
+        for path in self._transit_candidates(q_from, q_to, tool, wafer):
             r = self.twin.check_path([q_from] + path, tool=tool, wafer=wafer, own_station=own)
             if best is None or rank[r.status] < rank[best[1].status]:
                 best = (path, r)
@@ -385,8 +496,10 @@ class Cell:
                        .hexdigest()[:6], 16)
             t0 = __import__("time").time()
             path = None
+            # wafer legs keep the paddle within the tilt bound (MCORE-266): a narrower space, twice the iterations
+            iters = 16000 if wafer and tool == "fork" else 8000
             for k in range(5):  # RRT is randomised: up to five seeds before the leg is declared unplannable
-                path = rrt_connect(self.twin, q_from, q_to, tool, wafer, own, iters=8000, step=10.0, seed=seed + 7 * k)
+                path = rrt_connect(self.twin, q_from, q_to, tool, wafer, own, iters=iters, step=10.0, seed=seed + 7 * k)
                 if path is not None:
                     break
             log.info("leg %s -> %s tool=%s wafer=%s own=%s: %s in %.1f s", [round(v) for v in q_from],
@@ -515,6 +628,48 @@ class Cell:
                 self.event("process", rec)
                 return out
         self.station_tasks[station] = asyncio.get_running_loop().create_task(wrapped())
+
+
+TOOL_CHANGE_KINDS = ("couple", "release")
+
+
+def tool_change_phases(plan: P.PathPlan, tool: str | None, locs: dict) -> list[tuple[str | None, dict]]:
+    """(flange tool, tool locations) for each segment of `plan`.
+
+    A rack or dock tool path (`poses.tool_path`, named "couple <where>" / "release <where>") changes the tool on the
+    flange at its "dock" segment: the segments up to and including it run in the starting state, the "lift" segments
+    after it in the state after the change. Couple: the tool that sits at <where> is carried on the lift (its racked
+    copy is gone). Release: the flange is empty on the lift and the released tool stands at <where>. Before MCORE-266
+    the whole plan was checked in its starting state, so a tool carried out of (or left in) the rack was never seen.
+    A plan without a dock segment followed by more segments (an ordinary plan, or one half of a tool path as the
+    engine runs it) gets the starting state for every segment. Raises ValueError for a couple at an empty place or a
+    release with nothing on the flange."""
+    start = (tool, locs)
+    kind, _, where = plan.name.partition(" ")
+    where = where.split(" ")[0]
+    idx = next((i for i, s in enumerate(plan.segments) if s.label.startswith("dock")), None)
+    if kind not in TOOL_CHANGE_KINDS or idx is None or idx == len(plan.segments) - 1:
+        return [start] * len(plan.segments)
+    at = "DOCK" if where == "PRS-DCK" else where
+    after = dict(locs)
+    if kind == "couple":
+        held = [n for n, loc in locs.items() if loc == "FLANGE"]
+        if held:
+            raise ValueError(f"couple at {where} with {held[0]} already on the flange")
+        carried = next((n for n, loc in locs.items() if loc == at), None)
+        if carried is None:
+            raise ValueError(f"couple at {where}: no tool there")
+        after[carried] = "FLANGE"
+        end = (carried, after)
+    else:
+        released = tool or next((n for n, loc in locs.items() if loc == "FLANGE"), None)
+        if released is None:
+            raise ValueError(f"release at {where} with nothing on the flange")
+        if any(loc == at for n, loc in locs.items() if n != released):
+            raise ValueError(f"release at {where}: the place is occupied")
+        after[released] = at
+        end = (None, after)
+    return [start] * (idx + 1) + [end] * (len(plan.segments) - idx - 1)
 
 
 def _leg_outer(q) -> list[float] | None:

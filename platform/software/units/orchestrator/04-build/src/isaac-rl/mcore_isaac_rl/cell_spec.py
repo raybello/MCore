@@ -24,7 +24,7 @@ import yaml
 from .kinematics_ref import DECK_TOP_Z_M
 
 HW_KINDS = ("hardware", "electronics")
-PLANNER_VERSION = "2"   # mirrors mcore_orc.cell (MCORE-271)
+PLANNER_VERSION = "3"  # mcore_orc.cell.PLANNER_VERSION (3: MCORE-266 Step 0b)
 
 # FRM-STD (cell stand, MCORE-236) is site equipment supporting the bench from z <= 0.
 # Per platform/frame-enclosure/units/cell-stand/02-design/design.md §3:

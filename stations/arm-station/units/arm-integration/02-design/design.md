@@ -233,6 +233,21 @@ The changer comes down vertically, as PRS-DCK designs it, at ≤ 2 mm/s latched 
   the Cartesian pose; the hand-off offset is computed from the tool geometry.
 * Target ≤ 10 min per station.
 * Station swaps keep poses because ICD-01 type P feet re-seat within 29 µm.
+* **Transit hubs** (SW-ORC `mcore_orc/kinematics.py`; the planner's mid-point between stations):
+  `HUB_DEG` = [0, −70, −35, 60, 0, 0]° (MCORE-240) for every tool state without a wafer; with a wafer on the fork the
+  **wafer hub** `HUB_WAFER_DEG` = [−23.921, −91.366, −41.676, 29.918, −59.447, −77.978]°, also the hold pose with a
+  wafer ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) Step 0b, owner decision 2026-12-19: SW-ORC
+  bounds the paddle tilt to 30° while a wafer is on the fork; the paddle is tilted 65° at `HUB_DEG`). The wafer hub is
+  the hand-off orientation (`R_flange_fork`, paddle level, tilt 0.0°) at the old hub's TCP + (−50, +100, +100) mm,
+  paddle heading 180°, picked by a clearance search (`platform/software/units/orchestrator/04-build/src/twin-native/
+  bench/wafer_hub.py`, `wafer_hub.json`: 100 grid positions × 24 headings, strict twin with the fork and a wafer):
+  smallest clearance ≥ 14.8 mm over its rule (a lower bound: link4 to the fork neck, self rule 5 mm; the nearest static
+  pair wafer → PRS-FST 69.6 / 20 mm), joint margin 30.5° (rule 10°), σ_min
+  0.128 m/rad (floor 0.10, `calcs/study.py`). Hold-time clearance there: the park cradle 81.1 mm (link1 → P10
+  cantilever, rule 10), CTS-SPN 151.4 mm with the lid closed and 130.2 mm with it raised (rule 20; box-gap lower
+  bounds). Renders: `isaac-rl/img/p3_wafer_hub.png` (both hubs, tilt labelled), `isaac-rl/img/p3_wafer_leg.gif` (a
+  stored wafer leg through the wafer hub). PM review of the pose in the Step 0b PR; ARM-INT re-teaches it with the
+  hand-off poses in 04-build.
 
 ### ARM-INT-R05 · Collision
 * The Damiao drives run in MIT/position mode with current limits.

@@ -1,0 +1,210 @@
+{
+ "plane_item": "MCORE-266",
+ "bound_deg": 30.0,
+ "hub_wafer_deg": [
+  -23.921,
+  -91.366,
+  -41.676,
+  29.918,
+  -59.447,
+  -77.978
+ ],
+ "rrt": {
+  "seeds": 3,
+  "iters": 16000,
+  "step_deg": 10.0
+ },
+ "legs": 12,
+ "found": 11,
+ "time_s_total_found": 40.19,
+ "tcp_mm_total_found": 7963.7,
+ "rows": [
+  {
+   "leg": "WIO-CAS pick exit -> wafer hub",
+   "own": [
+    "RCK",
+    "WIO"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": false,
+   "plan_s": 365.5
+  },
+  {
+   "leg": "wafer hub -> WIO-CAS place entry",
+   "own": [
+    "RCK",
+    "WIO"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": true,
+   "how": "RRT seed 1",
+   "tcp_mm": 795.4,
+   "joint_deg": 337.0,
+   "time_s": 4.54,
+   "tilt_max_deg": 28.92,
+   "plan_s": 229.9
+  },
+  {
+   "leg": "WIO-PAL pick exit -> wafer hub",
+   "own": [
+    "RCK",
+    "WIO"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": true,
+   "how": "RRT seed 0",
+   "tcp_mm": 1034.2,
+   "joint_deg": 290.8,
+   "time_s": 4.35,
+   "tilt_max_deg": 27.2,
+   "plan_s": 88.9
+  },
+  {
+   "leg": "wafer hub -> WIO-PAL place entry",
+   "own": [
+    "RCK",
+    "WIO"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": true,
+   "how": "RRT seed 0",
+   "tcp_mm": 1304.1,
+   "joint_deg": 385.4,
+   "time_s": 5.98,
+   "tilt_max_deg": 28.74,
+   "plan_s": 122.5
+  },
+  {
+   "leg": "CTS-SPN pick exit -> wafer hub",
+   "own": [
+    "CTS-SPN",
+    "RCK"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": true,
+   "how": "RRT seed 0",
+   "tcp_mm": 880.3,
+   "joint_deg": 335.9,
+   "time_s": 4.99,
+   "tilt_max_deg": 26.93,
+   "plan_s": 112.3
+  },
+  {
+   "leg": "wafer hub -> CTS-SPN place entry",
+   "own": [
+    "CTS-SPN",
+    "RCK"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": true,
+   "how": "RRT seed 0",
+   "tcp_mm": 789.1,
+   "joint_deg": 286.6,
+   "time_s": 3.72,
+   "tilt_max_deg": 28.78,
+   "plan_s": 108.2
+  },
+  {
+   "leg": "WET-BNC pick exit -> wafer hub",
+   "own": [
+    "RCK",
+    "WET-BNC"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": true,
+   "how": "RRT seed 0",
+   "tcp_mm": 638.4,
+   "joint_deg": 308.6,
+   "time_s": 3.93,
+   "tilt_max_deg": 27.09,
+   "plan_s": 42.5
+  },
+  {
+   "leg": "wafer hub -> WET-BNC place entry",
+   "own": [
+    "RCK",
+    "WET-BNC"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": true,
+   "how": "RRT seed 0",
+   "tcp_mm": 447.0,
+   "joint_deg": 288.2,
+   "time_s": 3.65,
+   "tilt_max_deg": 28.97,
+   "plan_s": 26.5
+  },
+  {
+   "leg": "CUR-HOT pick exit -> wafer hub",
+   "own": [
+    "CUR-HOT",
+    "RCK"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": true,
+   "how": "RRT seed 0",
+   "tcp_mm": 850.1,
+   "joint_deg": 196.8,
+   "time_s": 3.4,
+   "tilt_max_deg": 26.23,
+   "plan_s": 48.7
+  },
+  {
+   "leg": "wafer hub -> CUR-HOT place entry",
+   "own": [
+    "CUR-HOT",
+    "RCK"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": true,
+   "how": "RRT seed 0",
+   "tcp_mm": 1050.1,
+   "joint_deg": 241.7,
+   "time_s": 4.45,
+   "tilt_max_deg": 17.45,
+   "plan_s": 49.4
+  },
+  {
+   "leg": "PRS-CHK pick exit -> wafer hub",
+   "own": [
+    "PRS",
+    "RCK"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": true,
+   "how": "candidate 0",
+   "tcp_mm": 87.5,
+   "joint_deg": 45.9,
+   "time_s": 0.59,
+   "tilt_max_deg": 0.32,
+   "plan_s": 0.1
+  },
+  {
+   "leg": "wafer hub -> PRS-CHK place entry",
+   "own": [
+    "PRS",
+    "RCK"
+   ],
+   "tilt_from_deg": 0.0,
+   "tilt_to_deg": 0.0,
+   "found": true,
+   "how": "candidate 0",
+   "tcp_mm": 87.5,
+   "joint_deg": 45.9,
+   "time_s": 0.59,
+   "tilt_max_deg": 0.32,
+   "plan_s": 0.1
+  }
+ ]
+}

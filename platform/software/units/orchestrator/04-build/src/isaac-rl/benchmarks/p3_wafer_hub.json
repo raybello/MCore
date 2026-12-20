@@ -1,0 +1,41 @@
+{
+ "plane_item": "MCORE-266",
+ "bound_deg": 30.0,
+ "hubs": {
+  "HUB_DEG": {
+   "q_deg": [
+    0.0,
+    -70.0,
+    -35.0,
+    60.0,
+    0.0,
+    0.0
+   ],
+   "paddle_tilt_deg": 65.0,
+   "min_margin_mm": 6.08,
+   "min_margin_class": "STRUCT_ARM"
+  },
+  "HUB_WAFER_DEG": {
+   "q_deg": [
+    -23.921,
+    -91.366,
+    -41.676,
+    29.918,
+    -59.447,
+    -77.978
+   ],
+   "paddle_tilt_deg": 0.0,
+   "min_margin_mm": 8.76,
+   "min_margin_class": "SELF"
+  }
+ },
+ "leg": {
+  "stations": [
+   "RCK",
+   "WIO"
+  ],
+  "samples": 66,
+  "tilt_max_deg": 27.81,
+  "min_margin_mm": 0.58
+ }
+}

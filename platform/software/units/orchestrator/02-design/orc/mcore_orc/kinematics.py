@@ -42,12 +42,24 @@ PARK_EXIT_DEG = tuple(a + b for a, b in zip(PARK_DEG, PARK_EXIT_DELTA))
 # park exit before the cradle; the cradle pre-seat is at the front right of the deck, a poor hub. Clear in every tool
 # state on the strict twin (joint margin 30 deg).
 HUB_DEG = (0.0, -70.0, -35.0, 60.0, 0.0, 0.0)
+# Wafer transit hub (MCORE-266 Step 0b, owner paddle tilt bound 2026-12-19): the paddle is tilted 65 deg at HUB_DEG, so
+# with a wafer on the fork transits pass and hold here instead: paddle level (tilt 0.0 deg), strict twin clear by
+# >= 14.8 mm over its rule (lower bound, link4 to the fork neck, self rule 5 mm; nearest static pair wafer to PRS-FST
+# 69.6 / 20 mm), joint margin 30.5 deg, sigma_min 0.128 m/rad
+# (twin-native/bench/wafer_hub.py, wafer_hub.json: the hub's TCP + (-50, +100, +100) mm, paddle heading 180 deg).
+# ARM-INT reviews the pose (PM review in the Step 0b PR).
+HUB_WAFER_DEG = (-23.921, -91.366, -41.676, 29.918, -59.447, -77.978)
+
+
+def hub(wafer: bool) -> list[float]:
+    """The planner's mid-point between stations: the wafer hub (paddle level) while a wafer is on the fork."""
+    return list(HUB_WAFER_DEG if wafer else HUB_DEG)
 
 
 def park_hold(wafer: bool) -> list[float]:
-    """Where an exit "to park" ends: park, or the transit hub while a wafer is on the fork (the arm does not seat
-    in the cradle with a wafer on the fork; kept from PM decision 2026-12-15)."""
-    return list(HUB_DEG if wafer else PARK_DEG)
+    """Where an exit "to park" ends: park, or the wafer hub while a wafer is on the fork (the arm does not seat
+    in the cradle with a wafer on the fork; kept from PM decision 2026-12-15; level paddle since MCORE-266)."""
+    return list(HUB_WAFER_DEG if wafer else PARK_DEG)
 
 
 def _rpy(r, p, y):
@@ -111,10 +123,20 @@ def R_flange_fork(heading_deg, pitch=FORK_PITCH, crank=FORK_CRANK):
     return np.column_stack([x, np.cross(z, x), z])
 
 
+# ARM-WEE paddle frame Fp (pad top: x across the tines, y along them toward the root, z up off the pads) at the
+# hand-off flange orientation R_flange_fork(0), where the paddle is level at heading 0 (tests/test_fork_geometry.py).
+# The paddle is rigid on the flange, so Fp = R_flange @ R_FLANGE_PADDLE in every pose (MCORE-266 Step 0b: before, the
+# twin placed the wafer and the tine boxes level at the TCP, which is Fp only in the hand-off orientation).
+PADDLE_RP0 = np.column_stack([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
+
+
 def R_down(yaw_deg):
     x = np.array([math.cos(yaw_deg * D2R), math.sin(yaw_deg * D2R), 0.0])
     z = np.array([0, 0, -1.0])
     return np.column_stack([x, np.cross(z, x), z])
+
+
+R_FLANGE_PADDLE = R_flange_fork(0.0).T @ PADDLE_RP0
 
 
 def _cyl_pts(r, z0, z1):

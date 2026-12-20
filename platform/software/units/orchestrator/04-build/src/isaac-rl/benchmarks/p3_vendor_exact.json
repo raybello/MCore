@@ -1,7 +1,7 @@
 {
  "plane_item": "MCORE-271",
  "states": 500,
- "twin_ok_link_pairs_checked": 4271,
+ "twin_ok_link_pairs_checked": 5758,
  "vendor_below_rule": 0,
  "cases": [],
  "tightest": {
@@ -15,5 +15,5 @@
   "rule_mm": 5.0,
   "twin_mm": 5.02
  },
- "seconds": 5.8
+ "seconds": 7.1
 }

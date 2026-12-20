@@ -139,6 +139,42 @@ def main() -> None:
           f"rejected. GPU screen after the fix: {gap['pairs_twin_ok_vendor_below_rule']} pairs where the evaluator's "
           f"vendor lower bound is under the rule while the twin passes, {gap['of_which_vendor_at_or_below_0mm']} at or "
           "below 0 mm; the exact check above clears all of them (lower-bound slack).\n")
+    ex0, pf = _j("p3_vendor_exact_before_mcore266.json"), _j("p3_paddle_frame.json")
+    w("## 4b. MCORE-266 Step 0b: hull containment and the paddle frame\n")
+    w("Found by the rerun of this parity at the PR #109 cradle and fixed in [MCORE-266](https://plane.raybello.com/"
+      "voltpak/browse/MCORE-266/) Step 0b, in `mcore_orc.twin` and `mcore_twin_native` alike (SW-ORC design 8.10):\n")
+    if ex0 and ex:
+        c = ex0["cases"][0] if ex0.get("cases") else ex0["tightest"]
+        w("| Exact vendor-mesh check, 500 parity states | before Step 0b | after |")
+        w("|---|---:|---:|")
+        w(f"| link pairs passed and checked | {ex0['twin_ok_link_pairs_checked']} | "
+          f"{ex['twin_ok_link_pairs_checked']} |")
+        w(f"| **passed with the vendor mesh under the rule** | {ex0['vendor_below_rule']} | "
+          f"**{ex['vendor_below_rule']}** |")
+        w(f"| tightest margin [mm] | {ex0['tightest']['margin_mm']} | {ex['tightest']['margin_mm']} |\n")
+        w(f"Before: state {c['state']}, `{c['pair'][0]}` → `{c['pair'][1]}` passed at {c.get('twin_mm')} mm while the "
+          f"vendor mesh was at {c.get('vendor_mm')} mm (rule {c.get('rule_mm')}): the whole spigot lay inside the "
+          "link's convex check hull, and mesh distances are surface to surface. Now a static part with a vertex "
+          "inside the hull makes the hull no bound, and the exact models decide.\n")
+    w("**Paddle frame.** The twin drew the wafer prism and the tine boxes level at the fork TCP with the heading of "
+      "the flange axis; the evaluator copied it and the CMDP took its wafer tilt and friction cone from it. That is "
+      "the ARM-WEE paddle frame only in the hand-off orientation; the stored wafer transits tilted the paddle up to "
+      "105.7 deg. The paddle frame is now rigid on the flange in the twin, the native twin and the evaluator "
+      "(`export_twin_pack.py` writes `r_flange_paddle`; an older pack is refused). The owner then bounded the paddle "
+      "tilt with a wafer (`rules.wafer_paddle_tilt_deg`, 30 deg; rule class `PADDLE_TILT` above, a CMDP cost and a "
+      "barrier); the stored wafer transits were re-planned through a level wafer hub.\n")
+    if pf:
+        w("| Check (`scripts/verify_p3_paddle_frame.py`, every sample of the stored wafer transits) | value |")
+        w("|---|---:|")
+        w(f"| samples | {pf['samples']} |")
+        w(f"| paddle tilt max / mean [deg] | {pf['tilt_max_deg']} / {pf['tilt_mean_deg']} |")
+        w(f"| evaluator paddle frame vs `wee_params.flange_in_fp`: rotation / origin [mm] max error | "
+          f"{pf['paddle_rotation_max_err']:.1e} / {pf['paddle_origin_max_err_mm']:.1e} |")
+        w(f"| CMDP tilt vs the reference tilt, max error [deg] | {pf['cmdp_tilt_max_err_deg']:.1e} |")
+        w(f"| CMDP friction-cone use at rest vs g sin t / (mu_s (g cos t + F_vac / m)), max error | "
+          f"{pf['cmdp_eta_max_err']:.1e} |")
+        w(f"| largest friction-cone use at rest (mu_s {pf['mu_s']}, vacuum on) | {pf['eta_max']} |")
+        w(f"| **pass** | **{pf['pass']}** |\n")
     w("## 5. CMDP\n")
     w(f"Asymmetric actor-critic: actor {core.get('obs_dims', {}).get('actor')} / critic "
       f"{core.get('obs_dims', {}).get('critic')} observations, 6 actions (bounded delta-joint at the SW-ORC 60 deg/s "
