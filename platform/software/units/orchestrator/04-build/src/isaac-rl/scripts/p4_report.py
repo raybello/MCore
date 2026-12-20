@@ -51,9 +51,16 @@ DECISIONS: tuple[tuple[str, str, str], ...] = (
      "room to cut a corner or lead / lag the point by a step; small enough that the policy stays in the "
      "reference's corridor and cannot take another route around an obstacle. The bound is not the safety "
      "argument: the twin cost terminates any violation and every executed path is graded by the native proof"),
-    ("Drive model", "PhysX joint targets = the commanded position; gravity feedforward on the PhysX joints",
-     "a position-controlled B601-DM holds its pose; PhysX's implicit PD alone sags ~5 deg at the shoulder "
-     "(Kp 180 N m/rad) and integrating from the measured joints made it a standing 15 deg offset"),
+    ("Drive model", "as a servo drive (B601-DM MIT mode) follows a segment: the position target ramps over the 12 "
+     "PhysX substeps, the velocity target is the segment's velocity, and an inverse-dynamics feedforward (gravity, "
+     "Coriolis, the inertial torque of each velocity change; PhysX's model, clipped to the URDF effort limits) "
+     "carries the arm; reference corners limit the joint-velocity jump to 0.10 rad/s", "Gen 1 tracking study "
+     "(coordinator: the executed path must stay inside the 0.5 mm SW-ORC plan margin): a 50 ms step target left the "
+     "commanded path by up to 8 mm; ramp + velocity target 5.8 mm; with the feedforward 0.12 mm at most (0.02 mm at "
+     "corners). Superseded: targets from the commanded position with gravity feedforward only"),
+    ("Command integration", "each command steps from the previous commanded position, not the measured one",
+     "a position-controlled B601-DM holds its pose; stepping from the measured joints turned the PD's gravity sag "
+     "(~5 deg at the shoulder, Kp 180 N m/rad) into a standing 15 deg offset (Gen 0 PhysX check)"),
     ("Goal / success", "every joint within 0.5 deg and the TCP within 2 mm of the taught pose; SW-ORC runs the "
      "hand-off from it", "a transit leg ends at a taught joint pose"),
     ("Start / goal sets", "Gen 0: random minimal-cell pairs whose straight joint line passes the native twin with "
@@ -190,6 +197,33 @@ def stall_section(img_prefix: str) -> list[str]:
     return L
 
 
+def tracking_section(G: list[dict], img_prefix: str) -> list[str]:
+    L = []
+    for g in G:
+        t = _j(RUNS / f"gen{g['gen']}" / "tracking.json")
+        if not t:
+            continue
+        s = t["summary"]
+        worst = max((v["max"] or 0.0) for v in s.values())
+        corner = max((v["corner_max"] or 0.0) for v in s.values())
+        L += [f"![Gen {g['gen']} tracking]({img_prefix}p4_gen{g['gen']}_tracking.png)", "",
+              f"*Gen {g['gen']}, {t['episodes']} evaluation episodes: the PhysX-executed path against the commanded "
+              f"polyline (cross-track), worst {worst:.3f} mm (link or TCP), worst at a reference corner "
+              f"{corner:.3f} mm; SW-ORC plan margin {t['plan_margin_mm']} mm.*", "",
+              "| body | median episode [mm] | p99 [mm] | worst [mm] | worst at a corner [mm] |",
+              "|---|---:|---:|---:|---:|"]
+        for b, v in s.items():
+            L.append(f"| {b} | {fmt(v['median'])} | {fmt(v['p99'])} | {fmt(v['max'])} | {fmt(v['corner_max'])} |")
+        L.append("")
+    if not L:
+        return []
+    return ["## Tracking: executed against commanded", "",
+            "The planner's references keep 0.15-2.2 mm to their rules, so the arm must follow the commanded path "
+            "closely (coordinator, Gen 1 gate). The drive model follows a segment as a servo drive does (position "
+            "ramp, velocity target, inverse-dynamics feedforward); the native check grades the executed path and the "
+            "commanded one (`policy_eval.py`, `commanded` in the gate summary).", ""] + L
+
+
 def store_section() -> list[str]:
     s = _j(PKG / "benchmarks" / "p4_refs_summary.json")
     if not s:
@@ -265,7 +299,7 @@ def page(G: list[dict], rows: list[dict], img_prefix: str) -> list[str]:
                       f"*Gen {g['gen']} ({g['name']}): deterministic policy on the evaluation batch, native-checked; "
                       f"success {fmt(r['success'], 3, True)}, collision {fmt(r['collision'], 3, True)}, "
                       f"{fmt(r['episodes'])} episodes.*", ""]
-    L += stall_section(img_prefix) + store_section() + planner_section(rows)
+    L += stall_section(img_prefix) + store_section() + tracking_section(G, img_prefix) + planner_section(rows)
     dr = S.dr_ranges()
     L += ["## Domain randomisation (Gen 3 and Gen 4)", "", "| quantity | range | source |", "|---|---|---|"]
     for r in dr.values():

@@ -5,7 +5,7 @@ Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC
 
 * ``--cpu`` (cell-render job, ubuntu): ``img/p4_vacuum_envelope.png`` (p4_vacuum_envelope.py),
   ``img/p4_gen0_stall.png`` (p4_stall.py: the stalled run, ``benchmarks/p4_straight_baseline.json`` and
-  ``benchmarks/p4_refs_summary.json``),
+  ``benchmarks/p4_refs_summary.json``), ``img/p4_gen<g>_tracking.png`` (p4_tracking.py --plot),
   ``img/p4_training_curves.png`` and ``img/p4_training_diagnostics.png`` (p4_plots.py over ``runs/p4/gen*``), the
   gate report, the MkDocs page and the Plane update files (p4_report.py).
 * ``--gifs`` (isaac-rl-visuals job, RBPC GPU; also runs on CPU, slower): ``img/p4_gen<g>_rollouts.gif`` from each
@@ -48,6 +48,9 @@ def main() -> None:
             run("scripts/p4_stall.py")
         if gens:
             run("scripts/p4_plots.py", "--runs", *[str(p) for p in gens], "--out", "img/p4_training_curves.png")
+        for p in gens:
+            if (p / "tracking.json").exists():
+                run("scripts/p4_tracking.py", "--plot", str(p / "tracking.json"))
         run("scripts/p4_report.py")
     if a.gifs:
         for p in gens:

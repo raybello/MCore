@@ -410,6 +410,23 @@ Decision:
     obstacle.
   * The bound is not the safety argument. The twin cost terminates any violation, and the **executed** path is
     graded by the native interval proof.
+* **Drive model and tracking (coordinator, Gen 1 gate):** the executed path must stay inside SW-ORC's 0.5 mm
+  `PLAN_MARGIN`. `CoreJointAction` therefore follows each commanded segment as a servo drive does (B601-DM MIT mode).
+  The position target ramps over the 12 PhysX substeps, and the velocity target is the segment's velocity. An
+  inverse-dynamics feedforward (PhysX's gravity, Coriolis and mass matrix) is clipped to the URDF effort limits.
+  `TransitCore` limits the path acceleration to 2 rad/s², slows for corners (joint-velocity jump at most 0.10 rad/s)
+  and limits the offset rate. `scripts/p4_tracking.py` measures the result, cross-track in mm per link, on 22 Gen 1
+  held-out references at full nominal speed:
+
+  | drive model | worst deviation |
+  |---|---|
+  | position step every 50 ms | 8 mm |
+  | ramp + velocity target | 5.8 mm |
+  | + feedforward | 0.12 mm |
+  | + acceleration limits | 0.028 mm (0.019 mm at corners) |
+
+  The acceleration limits cost about 16 % of nominal cycle time (4.48 s against 3.86 s). The feedforward uses PhysX's
+  own model: with the Gen 3 joint friction / damping DR, and on the real arm, the mismatch grows (measured at Gen 3).
 * **Held out:** random pairs of another seed, every stored transit leg and every recipe transit leg (the top-level
   `plan_transit` calls of each recipe's dry run). Never trained on; references planned fresh at each gate.
 * **Lambda:** the first rule could only grow (cost limit 0, cost never negative). It is replaced by a leaky PI on the

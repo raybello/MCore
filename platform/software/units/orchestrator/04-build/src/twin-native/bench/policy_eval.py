@@ -137,6 +137,13 @@ def check_episode(rec: dict) -> dict:
            "steps": len(path) - 1, "duration_s": (len(path) - 1) * rec["dt"], "gpu": rec["outcome"],
            "ref_s": rec.get("ref_s"), "pair": rec.get("pair")}
     out.update(prove(path, tool, wafer, own, rec["source"]))
+    if rec.get("traj_cmd"):
+        # the commanded path too (reference + the policy's offset, as PhysX was asked to follow it): the executed
+        # path's margin minus the commanded one is what the tracking lag costs (coordinator, Gen 1 gate)
+        cmd = [list(map(float, q)) for q in rec["traj_cmd"]]
+        pc = prove(cmd, tool, wafer, own, rec["source"] + ":cmd")
+        out.update(cmd_status=pc["native_status"], cmd_violation=pc["violation"],
+                   cmd_min_margin_mm=pc["min_margin_mm"], cmd_bisected=pc["bisected"])
     g = rec["outcome"]
     out["vac_limit"] = bool(out["vac_loss"] and out["wafer"] and g.get("tilt_at_loss", -1.0) >= 0 and
                             vacuum_limit(rec["mu_s"], g["tilt_at_loss"], g.get("tilt_rate_at_loss", 0.0)))
@@ -182,7 +189,23 @@ def summary(rows: list[dict]) -> dict:
                               "success": rate("success", lambda r, k=k: "-" in r["source"]
                                               and r["source"].split("-")[1] == k)}
                           for k in ("rnd", "stored", "recipe", "g0")},
-            "vs_planner": vs_planner(rows)}
+            "vs_planner": vs_planner(rows), "commanded": commanded(rows)}
+
+
+def commanded(rows: list[dict]) -> dict:
+    """Native check of the commanded paths against the executed ones: violations of each, and per episode the
+    executed minimum margin minus the commanded one (negative: the tracking lag took margin)."""
+    rs = [r for r in rows if r.get("cmd_status") is not None]
+    if not rs:
+        return {"episodes": 0}
+    d = sorted(r["min_margin_mm"] - r["cmd_min_margin_mm"] for r in rs
+               if r["min_margin_mm"] is not None and r["cmd_min_margin_mm"] is not None)
+    return {"episodes": len(rs), "commanded_violation": round(sum(bool(r["cmd_violation"]) for r in rs) / len(rs), 5),
+            "executed_violation": round(sum(bool(r["violation"]) for r in rs) / len(rs), 5),
+            "executed_only_violation": sum(bool(r["violation"]) and not r["cmd_violation"] for r in rs),
+            "commanded_min_margin_mm": min((r["cmd_min_margin_mm"] for r in rs if r["cmd_min_margin_mm"] is not None),
+                                           default=None),
+            "margin_change_mm": {"min": d[0], "p05": d[len(d) // 20], "median": d[len(d) // 2]} if d else None}
 
 
 def vs_planner(rows: list[dict]) -> dict:

@@ -42,6 +42,10 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=9266)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--store", type=Path, nargs="+", required=True, help="held-out reference store (p4_refs.py)")
+    ap.add_argument("--corner-dv", type=float, default=None, help="corner joint-velocity jump limit [rad/s] (study)")
+    ap.add_argument("--nominal", type=float, default=None,
+                    help="no policy: zero offsets at this fixed speed fraction along the reference (0-1; tracking "
+                         "and speed studies)")
     args = ap.parse_args()
     from isaaclab.app import AppLauncher
 
@@ -54,14 +58,20 @@ def main() -> None:
 
         from mcore_isaac_rl.rl.transit_env import MCoreArmTransitEnv, make_cfg
 
-        env = MCoreArmTransitEnv(make_cfg(args.gen, args.episodes, seed=args.seed, record=True, store=args.store,
-                                                   split="heldout"))
+        cfg = make_cfg(args.gen, args.episodes, seed=args.seed, record=True, store=args.store, split="heldout")
+        cfg.corner_dv = args.corner_dv
+        env = MCoreArmTransitEnv(cfg)
         ck = torch.load(str(args.ckpt), map_location=env.device, weights_only=False)
         env.lam = float(ck.get("infos", {}).get("lam", 0.0) if isinstance(ck.get("infos"), dict) else 0.0)
         venv = RslRlVecEnvWrapper(env)
         runner = OnPolicyRunner(venv, train_cfg(args.seed), log_dir=None, device=str(env.device))
         runner.load(str(args.ckpt), load_optimizer=False)
         policy = runner.get_inference_policy(device=env.device)
+        if args.nominal is not None:
+            def policy(_obs, _n=env.num_envs, _v=2.0 * args.nominal - 1.0):
+                a = torch.zeros(_n, env.action_manager.total_action_dim, device=env.device)
+                a[:, 6] = _v
+                return a
         env.records.clear()
         first: dict[int, dict] = {}
         obs = venv.get_observations()
@@ -78,7 +88,10 @@ def main() -> None:
         args.out.mkdir(parents=True, exist_ok=True)
         meta = {"plane_item": "MCORE-266", "gen": args.gen, "ckpt": str(args.ckpt), "seed": args.seed,
                 "store": [str(p) for p in args.store], "heldout_pairs": len(env.sampler.rows),
-                "episodes": len(recs), "policy": "deterministic (actor mean)", "control_hz": 1.0 / env.step_dt,
+                "episodes": len(recs), "control_hz": 1.0 / env.step_dt,
+                "policy": "deterministic (actor mean)" if args.nominal is None else
+                f"nominal: zero offsets, speed {args.nominal:g} of the joint cap",
+                "corner_dv_rad_s": env.core.tcfg.corner_dv_rad_s,
                 "wall_s": round(time.time() - t0, 1)}
         (args.out / "episodes.json").write_text(json.dumps({"meta": meta, "episodes": recs}))
         ok = sum(r["outcome"]["success"] > 0 for r in recs)

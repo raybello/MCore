@@ -74,6 +74,13 @@ class TransitConfig:
     w_track: float = 3.0           # potential weight of the joint distance to the reference point [rad]
     carrot_wait: float = 2.0       # the reference point waits while the arm is more than this x bound behind it
     lookahead_deg: tuple = (6.0, 15.0)  # actor: reference points this far ahead along the arc [deg]
+    corner_dv_rad_s: float = 0.10  # largest joint-velocity jump at a reference corner (speed x direction change);
+                                   # the drive's tracking error at a corner grows with it (Gen 1 tracking study)
+    path_decel_rad_s2: float = 2.0  # path acceleration / deceleration limit [rad/s^2, Chebyshev arc]: the velocity
+                                    # change per 50 ms step (0.10 rad/s) matches corner_dv_rad_s, so the drive's
+                                    # inertial feedforward stays inside the URDF effort limits (Gen 0 tracking: an
+                                    # unlimited start step clipped it and left the path by up to 1 mm)
+    offset_rate_rad_s: float = 0.20  # largest rate of change of the policy's offsets (bounds their velocity jumps)
     near_scale_deg: float = 2.0    # (potential-based, keeps the optimal policy; Gen 0 diagnostics: the arm stalled
                                    # 10-20 deg short of a 0.5 deg goal tolerance without it)
     episode_steps: int = 200
@@ -116,6 +123,7 @@ class TransitCore(CmdpCore):
         self.ref_tcp = torch.zeros(E, 3, **f64)                          # TCP of the reference point [m]
         self.cmd_tcp = torch.zeros(E, 3, **f64)                          # TCP of the commanded position [m]
         self.sd = torch.zeros(E, **f64)                                  # filtered path speed [rad/s, Chebyshev]
+        self.corner_v = torch.zeros(E, K_REF, **f64)                     # speed limit at each waypoint [rad/s]
         self.off = torch.zeros(E, 6, **f64)                              # filtered offset from the reference [rad]
         # episode statistics (filled until the env resets the env)
         self.ep = {k: torch.zeros(E, **f64) for k in ("cost", "steps", "min_clear", "max_slip", "max_tilt",
@@ -159,6 +167,19 @@ class TransitCore(CmdpCore):
         arc = torch.cat([torch.zeros(len(env_ids), 1, dtype=f64, device=self.dev),
                          torch.cumsum((ref[:, 1:] - ref[:, :-1]).abs().amax(2), 1)], 1)
         self.ref[env_ids], self.ref_arc[env_ids], self.ref_L[env_ids] = ref, arc, arc[:, -1]
+        # corner speed limits: the joint velocity is speed x the Chebyshev-unit direction, so at waypoint k it jumps
+        # by speed x |u_k - u_(k-1)| (largest joint); limit that jump to corner_dv_rad_s. The goal is a stop.
+        seg = ref[:, 1:] - ref[:, :-1]
+        ln = seg.abs().amax(2, keepdim=True)
+        u = torch.where(ln > 1e-9, seg / torch.clamp(ln, min=1e-12), torch.zeros_like(seg))
+        # padded zero-length segments carry the last real direction (no false corner at the padding)
+        for j in range(1, u.shape[1]):
+            u[:, j] = torch.where((ln[:, j] > 1e-9), u[:, j], u[:, j - 1])
+        kink = (u[:, 1:] - u[:, :-1]).abs().amax(2)                       # at waypoints 1 .. K-2
+        cv = torch.full_like(arc, math.inf)
+        cv[:, 1:-1] = self.tcfg.corner_dv_rad_s / torch.clamp(kink, min=1e-9)
+        cv[:, -1] = 0.0
+        self.corner_v[env_ids] = cv
         self.s[env_ids] = 0.0
         self.speed[env_ids] = 0.0
         self.sd[env_ids] = 0.0
@@ -318,9 +339,18 @@ class TransitCore(CmdpCore):
         lag = (self.q - self.ref_at(self.s)).abs().amax(1)
         go = (lag <= self.tcfg.carrot_wait * math.radians(self.tcfg.residual_bound_deg)).double()
         sd = alpha * speed * cap_j * go + (1.0 - alpha) * self.sd
+        a_dt = self.tcfg.path_decel_rad_s2 * dt
+        sd = torch.minimum(torch.maximum(sd, self.sd - a_dt), self.sd + a_dt)
+        # slow down for the corners ahead: v <= sqrt(v_corner^2 + 2 a d) for every waypoint at arc distance d >= 0
+        d = self.ref_arc - self.s[:, None]
+        v_ok = torch.sqrt(self.corner_v ** 2 + 2.0 * self.tcfg.path_decel_rad_s2 * torch.clamp(d, min=0.0))
+        v_ok = torch.where(d >= -1e-9, v_ok, torch.full_like(v_ok, math.inf)).amin(1)
+        sd = torch.minimum(sd, v_ok)
         s_try = torch.minimum(self.s + sd * dt, self.ref_L)
         bnd = self.bound_rad(s_try)[:, None]
         off = alpha * a[:, :6] * bnd + (1.0 - alpha) * self.off
+        r_dt = self.tcfg.offset_rate_rad_s * dt
+        off = torch.minimum(torch.maximum(off, self.off - r_dt), self.off + r_dt)
         off = torch.maximum(torch.minimum(off, bnd), -bnd)
         q_try = self.ref_at(s_try) + off
         dq = q_try - self.q_cmd

@@ -32,7 +32,7 @@ sys.path.insert(0, str(HERE))
 ROW_KEYS = ("env", "source", "tool", "wafer", "vacuum", "vac_loss", "mu_s", "steps", "duration_s", "native_status",
             "native_worst", "intervals", "bisected", "subsamples", "misses", "breaches", "unresolved", "max_arc_mm",
             "min_margin_mm", "collision", "violation", "drop", "slip_fail", "success", "pair", "ref_s", "plan_s",
-            "vac_limit", "tilt_at_loss", "tilt_rate_at_loss")
+            "vac_limit", "tilt_at_loss", "tilt_rate_at_loss", "cmd_status", "cmd_violation", "cmd_min_margin_mm")
 
 
 def main() -> None:
@@ -59,9 +59,9 @@ def main() -> None:
                                                        "gate": S.GATES[a.gen],
                                                        "gate_passed": S.gate_passed(a.gen, nat["summary"]),
                                                        "episodes": rows}, indent=0))
-    hs = a.eval / "heldout_summary.json"
-    if hs.exists():
-        (out / "heldout_summary.json").write_text(hs.read_text())
+    for name in ("heldout_summary.json", "tracking.json"):
+        if (a.eval / name).exists():
+            (out / name).write_text((a.eval / name).read_text())
     sel = pick(eps["episodes"], nat, 8)
     keep = [eps["episodes"][i] for i in sel]
     (out / "rollouts.json").write_text(json.dumps({"meta": eps["meta"], "episodes": keep}))

@@ -9,9 +9,11 @@ Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC
    is recorded per pair (``heldout_summary.json``).
 2. **Rollouts** (Windows, GPU, ``p4_eval.py``): the deterministic policy, one held-out pair per env, the
    generation's DR, first episode of every env kept.
-3. **Grading** (WSL, ``twin-native/bench/policy_eval.py``): every *executed* path through ``check_path`` and the
-   interval proof (bisection to 0.05 mm of arc); success / collision / drop, bisected intervals, smallest margin, and
-   per leg the executed time against the planner path's time with the cell's timing law.
+3. **Tracking** (``p4_tracking.py``): the executed path against the commanded polyline, mm per link and at the TCP.
+4. **Grading** (WSL, ``twin-native/bench/policy_eval.py``): every *executed* path through ``check_path`` and the
+   interval proof (bisection to 0.05 mm of arc), and the commanded path too; success / collision / drop, bisected
+   intervals, smallest margin, and per leg the executed time against the planner path's time with the cell's timing
+   law.
 
 Steps already done in ``--out`` are skipped (resumable). The Windows side runs at BELOW_NORMAL priority, WSL at
 ``nice 10``; at most 3 native workers.
@@ -92,6 +94,11 @@ def main() -> None:
                                 creationflags=BELOW_NORMAL).returncode
         if rc != 0 or not (out / "episodes.json").exists():
             sys.exit(f"p4_eval failed ({rc}); see {log}")
+    if not (out / "tracking.json").exists():   # executed vs commanded path, mm per link (GPU FK)
+        with log.open("a") as f:
+            subprocess.run([sys.executable, str(HERE / "p4_tracking.py"), "--compute", str(out / "episodes.json"),
+                            "--gen", str(a.gen), "--out", str(out / "tracking.json")], cwd=PKG, stdout=f,
+                           stderr=subprocess.STDOUT, creationflags=BELOW_NORMAL)
     if not (out / "native.json").exists():
         wsl(f"{b}/policy_eval.py {wsl_path(out / 'episodes.json')} --json {wsl_path(out / 'native.json')} "
             f"--workers {a.workers} --store {wsl_path(held)}", log)

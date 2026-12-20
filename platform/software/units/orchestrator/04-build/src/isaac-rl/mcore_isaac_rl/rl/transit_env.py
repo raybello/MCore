@@ -46,7 +46,7 @@ from isaaclab.sim import SimulationCfg
 from isaaclab.utils import configclass
 
 from .. import p4_spec as S
-from ..actuator_spec import DEFAULT_KD_NM_S_RAD, DEFAULT_KP_NM_RAD
+from ..actuator_spec import DEFAULT_KD_NM_S_RAD, DEFAULT_KP_NM_RAD, EFFORT_LIMITS_NM
 from ..gpu.clearance import GpuClearanceEvaluator
 from ..gpu.cmdp_core import LIDS, CoreConfig
 from ..gpu.isaaclab_env import ARM_USD, JOINTS
@@ -87,6 +87,10 @@ class CoreJointAction(ActionTerm):
         self._ids, _ = self._asset.find_joints(JOINTS, preserve_order=True)
         self._raw = torch.zeros(env.num_envs, ACTION_DIM, device=env.device)
         self._target = torch.zeros(env.num_envs, 6, device=env.device)
+        self._prev = torch.zeros(env.num_envs, 6, device=env.device)   # the previous step's commanded position
+        self._v_prev = torch.zeros(env.num_envs, 6, device=env.device)  # the previous step's commanded velocity
+        self._k = 0                                                     # PhysX substep within the policy step
+        self._lim = torch.as_tensor(EFFORT_LIMITS_NM, dtype=torch.float32, device=env.device)
 
     @property
     def action_dim(self) -> int:
@@ -102,14 +106,48 @@ class CoreJointAction(ActionTerm):
 
     def process_actions(self, actions: torch.Tensor):
         self._raw[:] = actions
+        self._v_prev[:] = (self._target - self._prev) / float(self._env.step_dt)
+        self._prev[:] = self._env.core.q_cmd.float()
         self._target[:] = self._env.core.command(actions).float()
+        self._k = 0
 
     def apply_actions(self):
-        """Position targets plus a gravity feedforward: the B601-DM drive holds its pose under gravity (its servo
-        loop), which PhysX's implicit PD alone does not (Kp 180 N m/rad sags ~5 deg at the shoulder)."""
-        self._asset.set_joint_position_target(self._target, joint_ids=self._ids)
-        g = self._asset.root_physx_view.get_gravity_compensation_forces()
-        self._asset.set_joint_effort_target(g[:, self._ids], joint_ids=self._ids)
+        """The commanded segment, as a servo drive follows it (B601-DM MIT mode: position target, velocity target,
+        torque feedforward): the position target ramps linearly from the previous commanded position to this one over
+        the PhysX substeps, the velocity target is the segment's velocity, and an inverse-dynamics feedforward
+        (gravity, Coriolis and centrifugal, and at the step boundary the inertial torque M dv / dt of the velocity
+        change; PhysX's own model; clipped to the URDF effort limits) carries the arm, so the PD only corrects. Gen 1
+        tracking study (22 held-out references, nominal at full speed): a step target left the commanded path by up to
+        8 mm; the ramp + velocity target 5.8 mm; with the feedforward 0.03 mm (SW-ORC plan margin 0.5 mm)."""
+        n = max(1, self._env.cfg.decimation)
+        self._k = min(self._k + 1, n)
+        tgt = self._prev + (self._target - self._prev) * (self._k / n)
+        vel = (self._target - self._prev) / float(self._env.step_dt)
+        self._asset.set_joint_position_target(tgt, joint_ids=self._ids)
+        self._asset.set_joint_velocity_target(vel, joint_ids=self._ids)
+        view = self._asset.root_physx_view
+        ids = self._ids
+        tau = view.get_gravity_compensation_forces()[:, ids] + \
+            view.get_coriolis_and_centrifugal_compensation_forces()[:, ids]
+        if self._k == 1:   # the commanded velocity changes at the step boundary: its inertial torque, M dv / dt_phys
+            M = view.get_generalized_mass_matrices()[:, ids][:, :, ids]
+            acc = (vel - self._v_prev) / float(self._env.physics_dt)
+            tau = tau + torch.einsum("eij,ej->ei", M, acc)
+        # the feedforward stays within the B601-DM joint torques (URDF effort limits); the corner speed limit keeps
+        # the step-boundary impulse below them (TransitConfig.corner_dv_rad_s)
+        tau = torch.maximum(torch.minimum(tau, self._lim), -self._lim)
+        self._asset.set_joint_effort_target(tau, joint_ids=self._ids)
+
+    def reset(self, env_ids=None) -> None:
+        q = self._env.core.q_cmd.float()
+        if env_ids is None:
+            self._prev[:] = q
+            self._target[:] = q
+            self._v_prev[:] = 0.0
+        else:
+            self._prev[env_ids] = q[env_ids]
+            self._target[env_ids] = q[env_ids]
+            self._v_prev[env_ids] = 0.0
 
 
 @configclass
@@ -189,6 +227,7 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     store: tuple = ()               # reference store files (JSON lines of twin-native/bench/p4_refs.py)
     split: str = "train"            # "heldout": evaluation on the held-out pairs, in order
     grade_native: bool = False      # evaluation: no termination on GPU twin violations (graded natively afterwards)
+    corner_dv: float | None = None  # override TransitConfig.corner_dv_rad_s (tracking studies)
     scene: TransitSceneCfg = TransitSceneCfg(num_envs=1024, env_spacing=1.2, replicate_physics=True)
     observations: ObservationsCfg = ObservationsCfg()
     actions: ActionsCfg = ActionsCfg()
@@ -216,6 +255,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
         steps = int(round(gen.episode_s * S.CONTROL_HZ))
         tcfg = TransitConfig(goal_tol_deg=gen.goal_tol_deg, goal_tol_mm=gen.goal_tol_mm, w_time=gen.w_time,
                              w_jerk=gen.w_jerk, episode_steps=steps, grade_native=self.cfg.grade_native)
+        if self.cfg.corner_dv is not None:
+            tcfg.corner_dv_rad_s = float(self.cfg.corner_dv)
         self.core = TransitCore(self.ev, CoreConfig(num_envs=self.num_envs), tcfg)
         self.core.dt = self.step_dt
         self.core.act = type(self.core.act)(self.core.act.joint_speed_cap_rad_s, self.step_dt,
@@ -234,6 +275,7 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
         self.episodes: list[dict | None] = [None] * self.num_envs
         self.records: list[dict] = []
         self._traj: list[list] = [[] for _ in range(self.num_envs)]
+        self._traj_cmd: list[list] = [[] for _ in range(self.num_envs)]   # commanded joint position per step
         self.p4_reset(torch.arange(self.num_envs, device=self.device))
         super().load_managers()
 
@@ -245,8 +287,10 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             self._p4_step = self.common_step_counter
             if self.cfg.record:
                 qd = torch.rad2deg(q).cpu().numpy()
+                qc = torch.rad2deg(self.core.q_cmd).cpu().numpy()   # the target PhysX tracked during this step
                 for i in range(self.num_envs):
                     self._traj[i].append(qd[i].tolist())
+                    self._traj_cmd[i].append(qc[i].tolist())
         return self._p4_out
 
     # ------------------------------------------------------------------ reset
@@ -325,6 +369,7 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
         for j, i in enumerate(env_ids.tolist()):
             self.episodes[i] = episode_record(eps[j], float(mu[j]), bool(vac[j]), float(t_loss[j]))
             self._traj[i] = [list(eps[j].q0)]
+            self._traj_cmd[i] = [list(eps[j].q0)]
 
     def _close_records(self, env_ids: torch.Tensor) -> None:
         """Evaluation: store the ending episode with its joint trajectory and outcome."""
@@ -334,7 +379,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             if rec is None or ep["steps"][i] <= 0:
                 continue
             out = {k: float(v[i]) for k, v in ep.items()}
-            self.records.append(dict(rec, env=i, traj=self._traj[i], outcome=out, dt=self.step_dt))
+            self.records.append(dict(rec, env=i, traj=self._traj[i], traj_cmd=self._traj_cmd[i], outcome=out,
+                                     dt=self.step_dt))
 
 
 def make_cfg(gen: int, num_envs: int, seed: int = 266, record: bool = False,

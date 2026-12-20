@@ -10,7 +10,7 @@ Every evaluated path is checked by `mcore_twin_native` on the strict twin and by
 
 | Gen | | gate | status | episodes | success | collision | violation | drop | slip > 0.25 mm | smallest margin [mm] | cycle [s] | intervals / bisected | GPU-h |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| 0 | kinematic reach | 95.0 % | **PASS** | 194 | 99.5 % | 0.0 % | 0.5 % | 0.0 % | 0.0 % | -1.50 | 2.17 | 23151 / 3707 | 0.60 |
+| 0 | kinematic reach | 95.0 % | **PASS** | 194 | 99.5 % | 0.0 % | 0.5 % | 0.0 % | 0.0 % | -1.20 | 2.19 | 23228 / 3704 | 0.60 |
 | 1 | full static cell | 97.0 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
 | 2 | wafer-on-fork physics | 98.0 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
 | 3 | articulated cell, tool payloads, full DR | 99.0 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
@@ -66,13 +66,32 @@ Store size 2.8 MB (JSON lines, `.work`, not committed); total 2.68 CPU-h. Gen 0 
 
 *train:gen0*: 0-30 deg 95 % of 43, 30-60 deg 87 % of 472, 60-90 deg 73 % of 353, 90-120 deg 63 % of 317, 120-150 deg 57 % of 321, 150-180 deg 54 % of 294
 
+## Tracking: executed against commanded
+
+The planner's references keep 0.15-2.2 mm to their rules, so the arm must follow the commanded path closely (coordinator, Gen 1 gate). The drive model follows a segment as a servo drive does (position ramp, velocity target, inverse-dynamics feedforward); the native check grades the executed path and the commanded one (`policy_eval.py`, `commanded` in the gate summary).
+
+![Gen 0 tracking](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_gen0_tracking.png)
+
+*Gen 0, 194 evaluation episodes: the PhysX-executed path against the commanded polyline (cross-track), worst 0.031 mm (link or TCP), worst at a reference corner 0.000 mm; SW-ORC plan margin 0.5 mm.*
+
+| body | median episode [mm] | p99 [mm] | worst [mm] | worst at a corner [mm] |
+|---|---:|---:|---:|---:|
+| tcp | 0.013 | 0.026 | 0.031 | – |
+| base_link | 0.000 | 0.000 | 0.000 | – |
+| link1 | 0.001 | 0.003 | 0.003 | – |
+| link2 | 0.008 | 0.019 | 0.021 | – |
+| link3 | 0.010 | 0.023 | 0.027 | – |
+| link4 | 0.012 | 0.027 | 0.029 | – |
+| link5 | 0.011 | 0.024 | 0.026 | – |
+| link6 | 0.011 | 0.024 | 0.029 | – |
+
 ## Policy against the planner path
 
 Per successful held-out leg: the executed time against the planner reference's time with the cell's timing law (`ArmDriver.estimate_s`, free: TCP 250 mm/s, joints 60 deg/s, no acceleration limit). Planning time is not in either and is stated apart.
 
 | Gen | legs | executed [s] | planner path [s] | speed-up median (p10-p90) | legs faster | planning [s] |
 |---|---:|---:|---:|---|---:|---:|
-| 0 | 193 | 2.171 | 1.563 | 0.721 (0.625-0.796) | 0 % | 0.0 |
+| 0 | 193 | 2.19 | 1.563 | 0.716 (0.612-0.799) | 0 % | 0.0 |
 
 ## Domain randomisation (Gen 3 and Gen 4)
 
@@ -118,7 +137,7 @@ Not randomised: lighting, camera intrinsics (the transit policy sees no camera (
 
 | Gen | paths | intervals | bisected | sub-samples | misses | breaches | unresolved |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 0 | 194 | 23151 | 3707 | 5448 | 0 | 0 | 0 |
+| 0 | 194 | 23228 | 3704 | 5406 | 0 | 0 | 0 |
 
 ## Design decisions
 
@@ -128,7 +147,8 @@ Not randomised: lighting, camera intrinsics (the transit policy sees no camera (
 | Policy rate | 20 Hz (12 PhysX substeps of 1/240 s) | a transit is 2-8 s; 60 Hz tripled the evaluator cost per second of motion without a gain in path quality (the native check samples at 4 mm anyway) |
 | Action | planner-guided residual, 7 outputs: the speed along the SW-ORC planner reference (0 to the 60 deg/s joint cap, Chebyshev arc) and 6 joint offsets from the reference point, both first-order filtered (0.5); the commanded position is reference(s) + offset, so with no offset it lies on the proven polyline; each step is scaled to the joint cap and 0.95 x the TCP cap (FK of the target). After a detected vacuum loss the 6 outputs command joint velocities (Phase 3 action) to level the paddle | coordinator decision C+A (2026-12-20) after the Gen 0 stall (56 % vs 64 % for the straight line alone at 92 deg). Exact path following, not filtered joint velocities: the planner's references keep 0.15-2.2 mm to their rules, and a velocity filter rounding the corners put 41 of 49 flagged nominal Gen 1 executions under a rule natively; on the polyline: 0 of 512 (kinematic) |
 | Residual bound | 3 deg per joint about the reference point, tapering to 0 within 3 deg of arc of both ends (the start and the goal are exact) | one control step of travel at the joint speed cap (60 deg/s x 50 ms): room to cut a corner or lead / lag the point by a step; small enough that the policy stays in the reference's corridor and cannot take another route around an obstacle. The bound is not the safety argument: the twin cost terminates any violation and every executed path is graded by the native proof |
-| Drive model | PhysX joint targets = the commanded position; gravity feedforward on the PhysX joints | a position-controlled B601-DM holds its pose; PhysX's implicit PD alone sags ~5 deg at the shoulder (Kp 180 N m/rad) and integrating from the measured joints made it a standing 15 deg offset |
+| Drive model | as a servo drive (B601-DM MIT mode) follows a segment: the position target ramps over the 12 PhysX substeps, the velocity target is the segment's velocity, and an inverse-dynamics feedforward (gravity, Coriolis, the inertial torque of each velocity change; PhysX's model, clipped to the URDF effort limits) carries the arm; reference corners limit the joint-velocity jump to 0.10 rad/s | Gen 1 tracking study (coordinator: the executed path must stay inside the 0.5 mm SW-ORC plan margin): a 50 ms step target left the commanded path by up to 8 mm; ramp + velocity target 5.8 mm; with the feedforward 0.12 mm at most (0.02 mm at corners). Superseded: targets from the commanded position with gravity feedforward only |
+| Command integration | each command steps from the previous commanded position, not the measured one | a position-controlled B601-DM holds its pose; stepping from the measured joints turned the PD's gravity sag (~5 deg at the shoulder, Kp 180 N m/rad) into a standing 15 deg offset (Gen 0 PhysX check) |
 | Goal / success | every joint within 0.5 deg and the TCP within 2 mm of the taught pose; SW-ORC runs the hand-off from it | a transit leg ends at a taught joint pose |
 | Start / goal sets | Gen 0: random minimal-cell pairs whose straight joint line passes the native twin with the interval proof (distance curriculum from 30 deg). Gen 1-4: random collision-free starts to the hub with a reference from `Cell.plan_transit` (direct move, lift / retract / swing candidates, `rrt_connect` + shortcut, the cell's code and settings, empty transit store), proven by the native interval proof; both directions, 30 % starting part-way along the reference | coordinator decision C+A. Held out, never trained on: random pairs of another seed, every stored transit leg and every recipe transit leg (the top-level `plan_transit` calls of each recipe's dry run), references planned fresh at evaluation |
 | Costs | twin violation (any amber or red, incl. the 30 deg paddle tilt with a wafer), shutter band, TCP speed, friction cone, slip > 0.25 mm; KE off (cap UNVERIFIED) | Phase 3 CMDP + MCORE-266 Gen 2 slip |

@@ -73,7 +73,7 @@
  },
  "checkpoint": "model_99.pt",
  "checkpoint_sha256": "d18abd2302d83842a2a810229db94bb36980be4b1a2e2e55a89c5c393178a5e6",
- "git_commit": "25cd20078bf11b3aa422f7c4647ef3a4e984da4f",
+ "git_commit": "2902b8e2f58f14247d6bbccb5f442b58574a3877",
  "commands": [
   "WSL: twin-native/bench/p4_refs.py gen0 --n 1800 --seed 266 --out store_gen0.jsonl --workers 3",
   "P4_STORE=<store> P4_HELDOUT=<held-out> python .work/train_chunks.py 0 100 .work/p4/gen0",
