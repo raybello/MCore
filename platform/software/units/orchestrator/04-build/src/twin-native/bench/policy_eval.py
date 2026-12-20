@@ -143,7 +143,8 @@ def check_episode(rec: dict) -> dict:
     out = {"env": rec.get("env"), "source": rec["source"], "tool": rec["tool"], "wafer": wafer,
            "vacuum": rec["vacuum"], "vac_loss": rec["t_loss"] is not None, "mu_s": rec["mu_s"],
            "steps": len(path) - 1, "duration_s": (len(path) - 1) * rec["dt"], "gpu": rec["outcome"],
-           "ref_s": rec.get("ref_s"), "pair": rec.get("pair")}
+           "ref_s": rec.get("ref_s"), "pair": rec.get("pair"),
+           "gate_share": (rec["outcome"].get("gate_steps", 0.0) / max(1.0, rec["outcome"].get("steps", 1.0)))}
     out.update(prove(path, tool, wafer, own, rec["source"]))
     if rec.get("traj_cmd"):
         # the commanded path too (reference + the policy's offset, as PhysX was asked to follow it): the executed
@@ -193,11 +194,19 @@ def summary(rows: list[dict]) -> dict:
                                  "(p4_vacuum_envelope); not counted in the success rate"},
             "gravity_only": {"episodes": sum(not r["vacuum"] and r["wafer"] for r in rows),
                              "success": rate("success", lambda r: not r["vacuum"] and r["wafer"])},
-            "by_source": {k: {"episodes": sum(r["source"].split("-")[1] == k for r in rows if "-" in r["source"]),
-                              "success": rate("success", lambda r, k=k: "-" in r["source"]
-                                              and r["source"].split("-")[1] == k)}
-                          for k in ("rnd", "stored", "recipe", "g0")},
-            "vs_planner": vs_planner(rows), "commanded": commanded(rows)}
+            "by_source": {k: {"episodes": sum(_src(r) == k for r in rows),
+                              "success": rate("success", lambda r, k=k: _src(r) == k),
+                              "collision": rate("collision", lambda r, k=k: _src(r) == k),
+                              "amber": round(sum(r["native_status"] == "amber" for r in rows if _src(r) == k)
+                                             / max(1, sum(_src(r) == k for r in rows)), 5)}
+                          for k in ("rnd", "stored", "recipe", "g0") if any(_src(r) == k for r in rows)},
+            "vs_planner": vs_planner(rows), "commanded": commanded(rows),
+            "gate_active_share": round(sum(r.get("gate_share", 0.0) * r["steps"] for r in rows) /
+                                       max(1, sum(r["steps"] for r in rows)), 4)}
+
+
+def _src(r: dict) -> str:
+    return r["source"].split("-")[1] if "-" in r["source"] else r["source"]
 
 
 def commanded(rows: list[dict]) -> dict:

@@ -57,6 +57,7 @@ def summarize(st: dict | None) -> dict:
            "collision": float(st["red"].mean()), "drop": float(st["drop"].mean()),
            "slip_fail": float(st["slip_fail"].mean()), "mean_cost": float(st["cost"].mean()),
            "cost_rate": float((st["cost"] > 0).double().mean()),
+           "gate_active_share": float(st["gate_steps"].sum() / max(1.0, float(st["steps"].sum()))),
            "cost_rate_by_term": {k[2:]: round(float(st[k].mean()), 4) for k in st if k.startswith("c_")},
            "min_clear_mm": (float(st["min_clear"][st["min_clear"] < 1e9].min())
                             if (st["min_clear"] < 1e9).any() else None),

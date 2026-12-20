@@ -246,6 +246,7 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     split: str = "train"            # "heldout": evaluation on the held-out pairs, in order
     grade_native: bool = False      # evaluation: no termination on GPU twin violations (graded natively afterwards)
     corner_dv: float | None = None  # override TransitConfig.corner_dv_rad_s (tracking studies)
+    gate_scale: float | None = None  # override TransitConfig.gate_scale_mm (margin-gate studies)
     ff_error: bool | None = None    # tracking studies: feedforward model errors on / off (None: the generation's DR)
     plant_dr: bool | None = None    # tracking studies: joint friction / damping DR on / off (None: the generation's DR)
     scene: TransitSceneCfg = TransitSceneCfg(num_envs=1024, env_spacing=1.2, replicate_physics=True)
@@ -277,6 +278,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
                              w_jerk=gen.w_jerk, episode_steps=steps, grade_native=self.cfg.grade_native)
         if self.cfg.corner_dv is not None:
             tcfg.corner_dv_rad_s = float(self.cfg.corner_dv)
+        if self.cfg.gate_scale is not None:
+            tcfg.gate_scale_mm = float(self.cfg.gate_scale)
         self.core = TransitCore(self.ev, CoreConfig(num_envs=self.num_envs), tcfg)
         self.core.dt = self.step_dt
         self.core.act = type(self.core.act)(self.core.act.joint_speed_cap_rad_s, self.step_dt,
@@ -397,7 +400,7 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
                                 torch.as_tensor(mass, **f64), torch.as_tensor(lat, device=dev),
                                 torch.as_tensor(t_loss, **f64), torch.as_tensor(off, **f64),
                                 torch.as_tensor(noise, **f64), dr_vec, ref,
-                                torch.as_tensor([ep.ref_s for ep in eps], **f64))
+                                torch.as_tensor([ep.ref_s for ep in eps], **f64), [ep.gate for ep in eps])
         for j, i in enumerate(env_ids.tolist()):
             self.episodes[i] = episode_record(eps[j], float(mu[j]), bool(vac[j]), float(t_loss[j]))
             self._traj[i] = [list(eps[j].q0)]

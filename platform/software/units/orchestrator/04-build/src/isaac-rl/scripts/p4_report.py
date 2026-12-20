@@ -46,6 +46,10 @@ DECISIONS: tuple[tuple[str, str, str], ...] = (
      "the Gen 0 stall (56 % vs 64 % for the straight line alone at 92 deg). Exact path following, not filtered joint "
      "velocities: the planner's references keep 0.15-2.2 mm to their rules, and a velocity filter rounding the corners "
      "put 41 of 49 flagged nominal Gen 1 executions under a rule natively; on the polyline: 0 of 512 (kinematic)"),
+    ("Margin gate", "bound x min over the reference ahead of (g_j + k d_j / b), g = clamp(GPU lower-bound margin / "
+     "10 mm, 0, 1), k = 0.19 rad offset per rad of arc, horizon 15.7 deg", "the first Gen 1 policy failed its gate "
+     "(88.1 %, 2.5 % red): offsets broke the 0.2-2 mm margins near the cradle, rack and stations; the nominal reached "
+     "100 % (coordinator decision C)"),
     ("Residual bound", "3 deg per joint about the reference point, tapering to 0 within 3 deg of arc of both ends "
      "(the start and the goal are exact)", "one control step of travel at the joint speed cap (60 deg/s x 50 ms): "
      "room to cut a corner or lead / lag the point by a step; small enough that the policy stays in the "
@@ -204,6 +208,32 @@ def stall_section(img_prefix: str) -> list[str]:
     return L
 
 
+def gen1_gate_section(img_prefix: str) -> list[str]:
+    f, n = _j(RUNS / "gen1_v1_failed" / "eval_summary.json"), _j(RUNS / "gen1_nominal" / "eval_summary.json")
+    if not f:
+        return []
+    s, ns = f["summary"], (n or {}).get("summary", {})
+    return ["## Gen 1: the failed gate and the margin-gated residual (decision C)", "",
+            f"![Gen 1 gate]({img_prefix}p4_gen1_gate_compare.png)", "",
+            f"*The first Gen 1 policy (no gate) on the 278 held-out legs: success {fmt(s['success'], 3, True)}, "
+            f"native collision {fmt(s['collision'], 3, True)}, cycle {s['cycle_s_mean']:.2f} s. The same legs with "
+            f"zero offsets: success {fmt(ns.get('success'), 3, True)}, collision {fmt(ns.get('collision'), 3, True)}, "
+            f"cycle {ns.get('cycle_s_mean', 0):.2f} s. Every failure was already in the commanded path (tracking "
+            "<= 0.19 mm, simulation): the policy's offsets, learned on random-start-to-hub pairs in open space, broke "
+            "the 0.2-2 mm margins of the stored and recipe legs near the park cradle, the rack and the stations. "
+            "Source: `runs/p4/gen1_v1_failed/`, `runs/p4/gen1_nominal/`, `scripts/p4_gate_compare.py`.*", "",
+            "Decision (coordinator, 2026-12-20, option C):", "",
+            "* **Margin-gated residual with lookahead.** The offset bound is min over the reference points ahead of "
+            "b g_j + k (s_j - s): g_j = clamp(margin_j / 10 mm, 0, 1) from the GPU evaluator's lower-bound margin "
+            "(96 points per reference at reset, 0.5 mm taken off for the station DR), k = offset rate / joint speed "
+            "cap = 0.19. The offset can always decay to the bound by the time the arm reaches a tight point; the "
+            "horizon is b / k = 15.7 deg of arc. The scale is a parameter (`TransitConfig.gate_scale_mm`).",
+            "* **Near-station training starts.** Each station-side end of the stored and recipe legs is an anchor; "
+            "6 starts per anchor 5-20 deg away in the leg's scene, planned to the hub. Disjoint from the held-out "
+            "set: every start is >= 5 deg (largest joint) from every held-out start and goal, checked per pair "
+            "(`heldout_min_deg` in the store).", ""]
+
+
 def tracking_section(G: list[dict], img_prefix: str) -> list[str]:
     L = []
     for g in G:
@@ -320,7 +350,8 @@ def page(G: list[dict], rows: list[dict], img_prefix: str) -> list[str]:
                       f"*Gen {g['gen']} ({g['name']}): deterministic policy on the evaluation batch, native-checked; "
                       f"success {fmt(r['success'], 3, True)}, collision {fmt(r['collision'], 3, True)}, "
                       f"{fmt(r['episodes'])} episodes.*", ""]
-    L += stall_section(img_prefix) + store_section() + tracking_section(G, img_prefix) + planner_section(rows)
+    L += stall_section(img_prefix) + gen1_gate_section(img_prefix) + store_section() + \
+        tracking_section(G, img_prefix) + planner_section(rows)
     dr = S.dr_ranges()
     L += ["## Domain randomisation (Gen 3 and Gen 4)", "", "| quantity | range | source |", "|---|---|---|"]
     for r in dr.values():

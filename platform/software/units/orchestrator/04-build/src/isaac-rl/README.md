@@ -433,6 +433,18 @@ Decision:
   action (5/s) cut it to 3.5 mm but raised the exact-model case to 0.9 mm; off. `scripts/p4_tracking_study.py`,
   `img/p4_tracking_study.png`. How the real B601-DM would get its targets streamed is an open interface item (ARM-INT
   design Q10, SW-ORC design Q13); the bench measures the real tracking.
+* **Gen 1 gate failed, then the margin gate (coordinator decision C, 2026-12-20).** The first Gen 1 policy (model 348)
+  scored 88.1 % on the 278 held-out legs: random 95.1 %, stored 69.1 %, recipe 88.5 %, with 2.5 % native red (7) and
+  26 ambers. Following the same references with zero offsets scored 100 % (cycle 4.75 s against the policy's 4.34 s).
+  Every failure was already in the commanded path, so tracking was not the cause (at most 0.19 mm, simulation). The
+  offsets were learned on random-start-to-hub pairs in open space and broke the 0.2-2 mm margins near the park
+  cradle, the rack and the stations. The fix has two parts:
+  * The offset bound is gated by the reference's GPU lower-bound margin ahead, with a lookahead the offset rate
+    limit can always meet (horizon 15.7 deg of arc; scale 10 mm, a parameter).
+  * Near-station training starts: perturbations of 5-20 deg of every stored and recipe leg's station-side end,
+    planned to the hub. Each is >= 5 deg from every held-out start and goal, checked per pair.
+
+  Figure: `img/p4_gen1_gate_compare.png` (`scripts/p4_gate_compare.py`).
 * **Held out:** random pairs of another seed, every stored transit leg and every recipe transit leg (the top-level
   `plan_transit` calls of each recipe's dry run). Never trained on; references planned fresh at each gate.
 * **Lambda:** the first rule could only grow (cost limit 0, cost never negative). It is replaced by a leaky PI on the

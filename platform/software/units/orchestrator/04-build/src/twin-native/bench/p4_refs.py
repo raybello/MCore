@@ -156,6 +156,30 @@ def job_gen0(spec: dict) -> dict:
     return {"rows": rows}
 
 
+NEAR_MIN_DEG, NEAR_MAX_DEG = 5.0, 20.0   # near-station starts: this far from the anchor (largest joint)
+HELDOUT_MIN_DEG = 5.0                    # and at least this far from every held-out leg end (largest joint)
+
+
+def _near_start(spec: dict, pt, wafer: bool):
+    """A valid pose 5-20 deg (largest joint) from a taught station-side pose, >= 5 deg from every held-out leg end."""
+    tw = _CTX["tw"]
+    rng = np.random.default_rng(spec["seed"])
+    anchor = np.asarray(spec["anchor"], float)
+    avoid = np.asarray(spec["avoid"], float)
+    for _ in range(3000):
+        d = rng.uniform(-1.0, 1.0, 6)
+        q = anchor + d / max(1e-9, np.abs(d).max()) * rng.uniform(NEAR_MIN_DEG, NEAR_MAX_DEG)
+        dmin = float(np.abs(avoid - q).max(1).min()) if len(avoid) else 1e9
+        if dmin < HELDOUT_MIN_DEG:
+            continue
+        ql = [float(v) for v in q]
+        if _pose_ok(tw, ql, pt, wafer, tuple(spec["own"])):
+            spec["heldout_min_deg"] = round(dmin, 3)
+            spec["anchor_deg"] = round(float(np.abs(q - anchor).max()), 3)
+            return ql
+    return None
+
+
 def job_plan(spec: dict) -> dict:
     """One planned pair: ``Cell.plan_transit`` (empty transit store), then ``prove`` on the whole reference."""
     from policy_eval import planner_tool, prove, set_scene
@@ -165,6 +189,12 @@ def job_plan(spec: dict) -> dict:
     set_scene(tw, spec)
     q0 = spec.get("q0")
     t0, c0 = time.time(), time.process_time()
+    if q0 is None and spec.get("anchor") is not None:   # a near-station start: the anchor pose perturbed
+        q0 = _near_start(spec, pt, wafer)
+        if q0 is None:
+            return {"rows": [dict(spec, status="no_start", ref=None, plan_s=0.0, avoid=None,
+                                  cpu_s=round(time.process_time() - c0, 2), wall_s=round(time.time() - t0, 2),
+                                  proof=None)]}
     if q0 is None:      # a random start in this pair's scene
         rng = np.random.default_rng(spec["seed"])
         got = _pool(rng, pt, wafer, tuple(spec["own"]), 1)
@@ -188,6 +218,7 @@ def job_plan(spec: dict) -> dict:
     plan_cpu = time.process_time() - c1
     row = dict(spec, q0=[float(v) for v in q0], q1=[float(v) for v in q1], plan_s=round(plan_s, 3),
                plan_cpu_s=round(plan_cpu, 3), error=err)
+    row.pop("avoid", None)
     if path is None or chk is None or not chk.ok:
         row.update(status="plan_failed", ref=None, proof=None,
                    plan_status=None if chk is None else chk.status)
@@ -220,6 +251,42 @@ def plan_specs(split: str, n: int, seed: int) -> list[dict]:
         out.append({"id": f"{split}-rnd-{seed}-{k:05d}", "split": split, "kind": "random", "seed": seed * 100003 + k,
                     "tool": tool, "wafer": wafer, "loc": random_loc(tool), "own": ["RCK"], "arts": arts,
                     "absent": [], "q1": [float(v) for v in K.hub(wafer)]})
+    return out
+
+
+def near_specs(seed: int, per_anchor: int, heldout: Path) -> list[dict]:
+    """Near-station training starts (coordinator decision C, Gen 1 re-gate): the station-side end of every stored
+    transit leg and recipe transit leg (the hub ends excluded) is an anchor; each gives ``per_anchor`` starts 5-20 deg
+    away in the leg's scene (tool, wafer, tool locations, stations served, lids), planned to the hub. Disjoint from the
+    held-out set: every start is >= 5 deg (largest joint) from every start and goal of the held-out store (checked per
+    pair, recorded as ``heldout_min_deg``), and the pairs end at the hub, so no pair equals a held-out leg."""
+    from mcore_orc import kinematics as K
+    hubs = [np.asarray(K.hub(False), float), np.asarray(K.hub(True), float)]
+    rows = [json.loads(x) for x in heldout.read_text().splitlines() if x.strip()]
+    avoid = []
+    for r in rows:
+        for q in (r.get("q0"), r.get("q1")):
+            if q is not None and min(np.abs(np.asarray(q) - h).max() for h in hubs) > 0.5:
+                avoid.append([round(float(v), 4) for v in q])
+    legs = stored_specs() + recipe_specs()
+    seen, out = set(), []
+    rng = np.random.default_rng(seed)
+    for lg in legs:
+        for end in (lg["q0"], lg["q1"]):
+            e = np.asarray(end, float)
+            if min(np.abs(e - h).max() for h in hubs) <= 0.5:
+                continue
+            key = (tuple(np.round(e).astype(int)), lg["tool"], bool(lg["wafer"]))
+            if key in seen:
+                continue
+            seen.add(key)
+            wafer = bool(lg["wafer"]) and lg["tool"] == "fork"
+            for k in range(per_anchor):
+                out.append({"id": f"train-near-{seed}-{len(out):05d}", "split": "train", "kind": "near",
+                            "seed": int(rng.integers(1 << 30)), "tool": lg["tool"], "wafer": wafer,
+                            "loc": dict(lg["loc"]), "own": list(lg["own"]), "arts": dict(lg.get("arts") or {}),
+                            "absent": [], "anchor": [float(v) for v in e], "avoid": avoid,
+                            "q1": [float(v) for v in K.hub(wafer)]})
     return out
 
 
@@ -353,7 +420,9 @@ def summary(files: list[Path]) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("mode", choices=["gen0", "plan", "summary", "band"])
+    ap.add_argument("mode", choices=["gen0", "plan", "near", "summary", "band"])
+    ap.add_argument("--heldout", type=Path, default=None, help="near: the held-out store to stay away from")
+    ap.add_argument("--per-anchor", type=int, default=6)
     ap.add_argument("files", nargs="*", type=Path)
     ap.add_argument("--split", default="train", choices=["train", "heldout"])
     ap.add_argument("--n", type=int, default=100)
@@ -403,6 +472,12 @@ def main() -> None:
         for j in jobs:
             j.pop("id")
         run(jobs, job_gen0, a.out, a.workers)
+        return
+    if a.mode == "near":
+        _init()
+        jobs = near_specs(a.seed, a.per_anchor, a.heldout)
+        print(f"{len(jobs)} near-station starts from {len(jobs) // max(1, a.per_anchor)} anchors", flush=True)
+        run(jobs, job_plan, a.out, a.workers)
         return
     jobs = plan_specs(a.split, a.n, a.seed)
     if a.split == "heldout":

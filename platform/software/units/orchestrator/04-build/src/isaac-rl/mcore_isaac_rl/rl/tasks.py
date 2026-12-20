@@ -64,6 +64,7 @@ class Episode:
     absent: Any = None      # units absent in the native scene (Gen 0: the stations)
     ref_s: float = 0.0      # duration of the reference with the cell's timing law [s]
     max_tilt: float = 0.0   # largest paddle tilt along the reference [deg]
+    gate: Any = None        # (store row id, full forward reference [deg], +1 / -1, start offset along travel [deg arc])
 
 
 SUBPATH_P = 0.3       # share of episodes that start part-way along the reference (design choice, decision table)
@@ -97,7 +98,7 @@ class TaskSampler:
         if gen.gen == 0:
             rows = [r for r in store if r["kind"] == "gen0" and r["split"] == split]
         else:
-            kinds = ("random",) if split == "train" else ("random", "stored", "recipe")
+            kinds = ("random", "near") if split == "train" else ("random", "stored", "recipe")
             rows = [r for r in store if r["kind"] in kinds and r["split"] == split]
             if not gen.articulated:
                 rows = [r for r in rows if not any(v > 0 for v in (r.get("arts") or {}).values())]
@@ -143,7 +144,7 @@ class TaskSampler:
                 out.append(Episode(ref[0].copy(), ref[-1].copy(), r["tool"], bool(r["wafer"]), dict(r["loc"]),
                                    list(r["own"]), dict(r.get("arts") or {}), f"{r['id']}:fwd", True, ref,
                                    list(r.get("absent") or []), float(r.get("ref_s") or 0.0),
-                                   float(r.get("max_tilt_deg") or 0.0)))
+                                   float(r.get("max_tilt_deg") or 0.0), (r["id"], r["ref"], 1, 0.0)))
             return out
         if g.gen == 0:
             near = idx_all[self.dist <= self.max_goal_dist_deg]
@@ -156,6 +157,7 @@ class TaskSampler:
             if not fwd:
                 ref = ref[::-1].copy()
             tag = f"{r['id']}:{'fwd' if fwd else 'rev'}"
+            s0 = 0.0
             if g.gen > 0 and len(ref) > 1 and self.rng.random() < SUBPATH_P:
                 arc = cheb_arc(ref)
                 s0 = float(self.rng.uniform(0.0, 0.7)) * arc[-1]
@@ -171,7 +173,8 @@ class TaskSampler:
                 self.gravity_only_episodes += 1
             ep = Episode(ref[0].copy(), ref[-1].copy(), r["tool"], bool(r["wafer"]), dict(r["loc"]), list(r["own"]),
                          dict(r.get("arts") or {}), tag, vac, ref, list(r.get("absent") or []),
-                         float(r.get("ref_s") or 0.0), float(r.get("max_tilt_deg") or 0.0))
+                         float(r.get("ref_s") or 0.0), float(r.get("max_tilt_deg") or 0.0),
+                         (r["id"], r["ref"], 1 if fwd else -1, float(s0)))
             out.append(ep)
         return out
 
