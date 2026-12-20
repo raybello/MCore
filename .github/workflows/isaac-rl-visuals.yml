@@ -3,8 +3,13 @@
 # self-hosted runner). Push to main and workflow_dispatch only: never on pull requests (no fork code on the
 # workstation). Each step is one generator; the commit at the end lands only the images that changed.
 #
-# Runner: RBPC (RTX 5070 Ti, Windows 11), labels self-hosted, windows, rbpc, gpu; C:\venvs\mcore-isaac (Isaac Sim
-# 5.1 + Isaac Lab 2.3.2), WSL2 ~/venvs/mcore-twin (SW-ORC + mcore_twin_native). Setup: isaac-rl README "CI runner".
+# Runner: RBPC (RTX 5070 Ti, Windows 11), labels self-hosted, Windows, X64, rbpc, gpu; installed in
+# C:\Users\raymo\actions-runner, started at logon by the per-user scheduled task "MCore GitHub Actions runner", no
+# admin rights (nothing here needs elevation). C:\venvs\mcore-isaac (Isaac Sim 5.1 + Isaac Lab 2.3.2),
+# C:\venvs\mcore-orc, WSL2 ~/venvs/mcore-twin (SW-ORC + mcore_twin_native). Windows PowerShell 5.1 (no pwsh).
+# RBPC resource rules: every step runs at BelowNormal priority (WSL: nice 10), TMPDIR in the checkout's .work, one
+# job at a time (concurrency group rbpc-gpu), and the job waits while a training run holds the GPU (first step).
+# Setup and operation: isaac-rl README "CI runner", docs/software/isaac-sim-rl.md.
 name: isaac-rl-visuals
 on:
   push:
@@ -21,7 +26,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: isaac-rl-visuals
+  group: rbpc-gpu
   cancel-in-progress: false
 
 jobs:
@@ -36,52 +41,81 @@ jobs:
       RL: platform/software/units/orchestrator/04-build/src/isaac-rl
     defaults:
       run:
-        shell: pwsh
+        shell: powershell
     steps:
       - uses: actions/checkout@v4
-      - name: Phase 1 · USD assets (outputs/, not committed) and RTX views (img/p1_*)
+      - name: Wait until no training run holds the GPU (RBPC resource rules)
         run: |
-          & $env:PY "$env:RL/scripts/export_isaac_usd.py"
-          & $env:PY "$env:RL/scripts/render_p1_views.py"
+          $deadline = (Get-Date).AddMinutes(90)
+          while ($true) {
+            $busy = Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'python.exe' -and $_.CommandLine -match 'p4_train|train_chunks|p4_eval|p4_gate|p4_tracking|camera_bridge' }
+            if (-not $busy) { break }
+            if ((Get-Date) -gt $deadline) { Write-Output 'a training or evaluation run still holds the GPU after 90 min: re-run this workflow later'; exit 1 }
+            Write-Output "GPU busy ($(@($busy).Count) python processes of a training run); waiting"
+            Start-Sleep -Seconds 60
+          }
+      - name: Phase 1 · USD assets (outputs/, not committed) and RTX views (img/p1_*)
+        working-directory: ${{ env.RL }}
+        run: |
+          (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+          $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
+          & $env:PY scripts/export_isaac_usd.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/render_p1_views.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Phase 2 · wafer-on-fork contact and tilt / slip validation (img/p2_*)
         working-directory: ${{ env.RL }}
         run: |
-          & $env:PY scripts/render_p2_contact.py
-          & $env:PY scripts/verify_p2_physics.py
+          (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+          $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
+          & $env:PY scripts/render_p2_contact.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/verify_p2_physics.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Phase 2b · lid strokes and cameras (img/p2b_step0_*, img/p2b_cam_*)
         working-directory: ${{ env.RL }}
         run: |
-          & $env:PY scripts/render_p2b_lids.py
-          & $env:PY scripts/render_p2b_lids.py --gif --lid CUR-HOT.lid
-          & $env:PY scripts/verify_p2b_cameras.py
-      - name: Phase 2b · live camera streams into SW-ORC and SW-UI (img/p2b_cam_*_live.gif, img/p2b_sw_ui_live_*)
+          (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+          $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
+          & $env:PY scripts/render_p2b_lids.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/render_p2b_lids.py --gif --lid CUR-HOT.lid; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/verify_p2b_cameras.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Phase 2b · live camera clips (img/p2b_cam_*_live.gif; the SW-UI screenshots have no generator yet)
         working-directory: ${{ env.RL }}
         run: |
-          & $env:PY scripts/capture_p2b_live.py
+          (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+          $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
+          & $env:PY scripts/capture_p2b_live.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Phase 3 · twin pack (WSL, SW-ORC), CMDP episode, evaluator visuals (img/p3_parity, heatmap, episode)
         working-directory: ${{ env.RL }}
         run: |
-          wsl ~/venvs/mcore-twin/bin/python scripts/export_twin_pack.py
-          & $env:PY scripts/p3_cmdp_episode.py
-          & $env:PY scripts/render_p3_visuals.py
+          (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+          $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
+          wsl nice -n 10 ~/venvs/mcore-twin/bin/python scripts/export_twin_pack.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/p3_cmdp_episode.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/render_p3_visuals.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Phase 3 Step 0 · park cradle vs CTS-SPN (img/p3_step0_*)
         working-directory: ${{ env.RL }}
         run: |
-          & C:\venvs\mcore-orc\Scripts\python.exe scripts/render_p3_step0.py
-          & C:\venvs\mcore-orc\Scripts\python.exe scripts/render_p3_step0_after.py
-          & $env:PY scripts/render_p2b_lids.py --gif --lid CTS-SPN.lid
+          (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+          $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
+          & C:\venvs\mcore-orc\Scripts\python.exe scripts/render_p3_step0.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & C:\venvs\mcore-orc\Scripts\python.exe scripts/render_p3_step0_after.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/render_p2b_lids.py --gif --lid CTS-SPN.lid; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Step 0b · transit hub and wafer hub, a wafer leg (img/p3_wafer_hub.png, img/p3_wafer_leg.gif)
         working-directory: ${{ env.RL }}
         run: |
-          & $env:PY scripts/render_p3_wafer_hub.py
+          (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+          $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
+          & $env:PY scripts/render_p3_wafer_hub.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Phase 4 · straight-line baseline of the Gen 0 stall (benchmarks/p4_straight_baseline.json)
         working-directory: ${{ env.RL }}
         run: |
-          & $env:PY scripts/p4_straight_baseline.py
+          (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+          $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
+          & $env:PY scripts/p4_straight_baseline.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Phase 4 · rollout GIFs per generation from the committed run summaries (img/p4_gen*_rollouts.gif)
         working-directory: ${{ env.RL }}
         run: |
-          & $env:PY scripts/p4_render_all.py --gifs
+          (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+          $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
+          & $env:PY scripts/p4_render_all.py --gifs; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Commit the images that changed
         run: |
           git add "$env:RL/img" "$env:RL/benchmarks"

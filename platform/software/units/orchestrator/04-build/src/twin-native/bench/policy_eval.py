@@ -62,10 +62,18 @@ def vacuum_limit(mu_s: float, tilt_deg: float, rate_deg_s: float) -> bool:
 
 
 def _twin():
+    """The strict twin with the native checker. Study only: ``P4_PLAN_MARGIN_MM`` replaces twin.yaml
+    ``rules.plan_margin_mm`` for this process (``p4_refs.py`` margin study on a scratch store, MCORE-273)."""
     global _TW
     if _TW is None:
-        from mcore_orc.twin.validator import Twin
-        _TW = Twin(checker="native")
+        import os
+
+        from mcore_orc.twin.validator import Twin, load_config
+        cfg = None
+        if os.environ.get("P4_PLAN_MARGIN_MM"):
+            cfg = load_config()
+            cfg["rules"]["plan_margin_mm"] = float(os.environ["P4_PLAN_MARGIN_MM"])
+        _TW = Twin(config=cfg, checker="native")
     return _TW
 
 

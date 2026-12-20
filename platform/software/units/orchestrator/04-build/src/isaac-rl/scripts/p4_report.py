@@ -59,6 +59,12 @@ DECISIONS: tuple[tuple[str, str, str], ...] = (
      "step target left the commanded path by up to 8 mm; ramp + velocity target 5.8 mm; feedforward 0.12 mm; with "
      "the acceleration limits 0.028 mm. Gen 3 / 4 give the feedforward model errors (+-15 % masses / inertias, "
      "+-10 % payload): 5.9 mm, static (the same at 25 % speed). The real-cell interface is open (ARM-INT Q10)"),
+    ("Feedforward model error (Gen 3, 4)", "the drive's feedforward model is randomised independently of the plant: "
+     "masses / inertias +-15 %, payload +-10 % (per-joint torque-space proxy)", "coordinator 2026-12-20. Simulation "
+     "result: the executed path leaves the commanded one by up to 5.9 mm, statically. The policy's tracking under it "
+     "is reported but not counted toward the 0.5 mm plan margin until the bench measures the real drive (MCORE-273)"),
+    ("Planner margin", "twin.yaml rules.plan_margin_mm (0.5 mm), read by the Python and the native planner",
+     "coordinator 2026-12-20 / MCORE-273: the bench sets it from measured tracking without a code change"),
     ("Command integration", "each command steps from the previous commanded position, not the measured one",
      "a position-controlled B601-DM holds its pose; stepping from the measured joints turned the PD's gravity sag "
      "(~5 deg at the shoulder, Kp 180 N m/rad) into a standing 15 deg offset (Gen 0 PhysX check)"),

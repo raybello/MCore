@@ -363,8 +363,15 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--no-stored", action="store_true")
     ap.add_argument("--no-recipe", action="store_true")
+    ap.add_argument("--for-gen", type=int, default=None,
+                    help="plan only the pairs this generation's sampler uses (Gen 1: no wafer, lids closed; Gen 2: "
+                         "fork with a wafer, lids closed; Gen 3 / 4: all); specs are drawn as without it, then kept")
+    ap.add_argument("--plan-margin", type=float, default=None,
+                    help="study only, on a scratch store: twin.yaml rules.plan_margin_mm for this run (MCORE-273)")
     a = ap.parse_args()
     os.environ.setdefault("MCORE_ORC_TWIN_THREADS", "1")
+    if a.plan_margin is not None:
+        os.environ["P4_PLAN_MARGIN_MM"] = str(a.plan_margin)   # read by policy_eval._twin in every worker
     if a.mode == "summary":
         s = summary(a.files)
         if a.json:
@@ -404,6 +411,9 @@ def main() -> None:
         if not a.no_recipe:
             _init()
             jobs += recipe_specs()
+    if a.for_gen in (1, 2):
+        closed = [j for j in jobs if not any(v > 0 for v in (j.get("arts") or {}).values())]
+        jobs = [j for j in closed if (bool(j["wafer"]) and j["tool"] == "fork") == (a.for_gen == 2)]
     run(jobs, job_plan, a.out, a.workers)
 
 

@@ -72,13 +72,14 @@ def main() -> None:
     log = out / "gate.log"
     held = out / "heldout.jsonl"
     b = wsl_path(BENCH)
-    n = a.heldout_n or (300 if a.gen == 0 else 200)
+    # random pairs drawn before the generation filter: Gen 2 keeps only the wafer pairs (~1 in 6, lids closed)
+    n = a.heldout_n or {0: 300, 2: 900}.get(a.gen, 200)
     if a.heldout is not None and a.gen == 0 and not held.exists():
         held.write_text(a.heldout.read_text())
     if not (out / "heldout_summary.json").exists() and held.exists() and a.gen == 0:
         wsl(f"{b}/p4_refs.py summary {wsl_path(held)} --json {wsl_path(out / 'heldout_summary.json')}", log)
     if not (out / "heldout_summary.json").exists():
-        mode = (f"gen0 --split heldout --n {n}" if a.gen == 0 else f"plan --split heldout --n {n}")
+        mode = (f"gen0 --split heldout --n {n}" if a.gen == 0 else f"plan --split heldout --n {n} --for-gen {a.gen}")
         wsl(f"{b}/p4_refs.py {mode} --seed {a.seed} --out {wsl_path(held)} --workers {a.workers}", log)
         wsl(f"{b}/p4_refs.py summary {wsl_path(held)} --json {wsl_path(out / 'heldout_summary.json')}", log)
     n_held = sum(1 for x in held.read_text().splitlines() if x.strip() and json.loads(x)["status"] == "ok")
