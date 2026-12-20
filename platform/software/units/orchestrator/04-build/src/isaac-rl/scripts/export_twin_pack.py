@@ -123,6 +123,7 @@ def build_pack(tw) -> dict[str, np.ndarray]:
     out["kin::q_hi"] = np.asarray(K.Q_HI, float)
     out["kin::scalars"] = np.array(json.dumps({
         "flange_z6": K.FLANGE_Z6, "deck_top_z": K.DECK_TOP_Z, "fork_crank": K.FORK_CRANK,
+        "r_flange_paddle": np.asarray(K.R_FLANGE_PADDLE, float).tolist(),   # MCORE-266 Step 0b
         "park_deg": list(K.PARK_DEG), "park_exit_deg": list(K.PARK_EXIT_DEG), "hub_deg": list(K.HUB_DEG),
         "fork_t_tcp": [float(v) for v in K.TOOLS["fork"].t_tcp],
         "t_tcp": {n: [float(v) for v in K.TOOLS[n].t_tcp] for n in ("fork", "none", "docking")},

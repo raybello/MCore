@@ -10,6 +10,10 @@ from mcore_orc.twin.validator import CHECKER_ENV, CheckResult, Twin
 import mcore_twin_native
 from mcore_twin_native import NativeTwin
 
+# a level wafer on the fork inside the riser tube C01 (orc tests/test_structure.py; MCORE-266: the wafer sits on the
+# true paddle frame, the old pose [0, -120, -30, 30, 0, 0] holds the paddle vertical and misses the tube)
+THROUGH_RISER = [-98.6, -128.7, -54.0, 73.5, -18.4, -168.9]
+
 
 def test_default_is_python(monkeypatch):
     monkeypatch.delenv(CHECKER_ENV, raising=False)
@@ -36,7 +40,7 @@ def test_shadow_agrees_on_handoffs_and_keeps_refusals(shadow):
         park = list(K.PARK_DEG)
         r = t.check_path([park, list(K.PARK_EXIT_DEG)], "fork")
         assert r.ok  # the park cradle's fixed leg: designed fit of the default twin (SW-ORC-R37, MCORE-240)
-        riser_hit = [list(K.HUB_DEG), [0.0, -120.0, -30.0, 30.0, 0.0, 0.0]]  # wafer through the riser tube C01
+        riser_hit = [list(K.HUB_WAFER_DEG), THROUGH_RISER]  # wafer through the riser tube C01
         r = t.check_path(riser_hit, "fork", True)
         assert r.status == "red" and {"ARM-INT-C01 riser tube"} <= {v.b_part for v in r.violations}
     finally:
@@ -46,7 +50,7 @@ def test_shadow_agrees_on_handoffs_and_keeps_refusals(shadow):
 
 def test_native_mode_keeps_the_strict_refusals():
     t = Twin(checker="native")
-    path = [list(K.HUB_DEG), [0.0, -120.0, -30.0, 30.0, 0.0, 0.0]]   # the wafer through the riser tube C01
+    path = [list(K.HUB_WAFER_DEG), THROUGH_RISER]   # the wafer through the riser tube C01
     r = t.check_path(path, "fork", True)
     assert not r.ok and t._check_path(path, "fork", True).status == r.status
 

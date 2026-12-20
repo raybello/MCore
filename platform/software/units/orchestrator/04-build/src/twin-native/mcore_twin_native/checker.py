@@ -140,6 +140,10 @@ class NativeTwin:
         m.fixed = [np.ascontiguousarray(j) for j in K.JOINT_FIXED]
         m.axes = [np.array(j[2], float) for j in K.URDF_JOINTS]
         m.flange_z, m.deck_z_m, m.fork_crank = K.FLANGE_Z6, K.DECK_TOP_Z, K.FORK_CRANK
+        m.r_fp = np.ascontiguousarray(K.R_FLANGE_PADDLE, float)   # MCORE-266 Step 0b: the true paddle frame
+        bound = self.twin.tilt_bound_deg() if hasattr(self.twin, "tilt_bound_deg") else None
+        # the planner's paddle tilt bound with a wafer (Twin.pose_ok); check_path gets the rule from Twin.check_path
+        m.tilt_cos_plan = -2.0 if bound is None else math.cos(math.radians(bound - self.twin.TILT_PLAN_MARGIN_DEG))
         m.q_lo, m.q_hi = list(K.Q_LO), list(K.Q_HI)
         m.t_tcp = [K.tool_model(n).t_tcp for n in ("fork", "none", "docking")]
         pts = K.link_points()
@@ -149,16 +153,20 @@ class NativeTwin:
             hull = _mesh(b.hull_verts, b.hull_faces) if getattr(b, "hull_verts", None) is not None else None
             av = b.aabb_verts if getattr(b, "aabb_verts", None) is not None else b.local_verts
             kind = {"link": 0, "tool": 1, "wafer": 2}[b.kind]
+            planes = b.planes if b.planes is not None and (b.kind == "link" or hull is not None) else np.zeros((0, 4))
             moving.append(_core.Moving(kind, _mesh(b.local_verts, b.local_faces), fine,
-                                       np.ascontiguousarray(av, float), b.deviation, hull))
+                                       np.ascontiguousarray(av, float), b.deviation, hull,
+                                       np.ascontiguousarray(planes, float)))
         m.moving = moving
-        m.statics = [_core.Static(_mesh(s.verts, s.faces), s.seat_faces.astype(np.uint8).tolist(), s.deviation)
-                     for s in self.twin.static]
+        m.statics = [_core.Static(_mesh(s.verts, s.faces), s.seat_faces.astype(np.uint8).tolist(), s.deviation,
+                                  np.ascontiguousarray(s.reps if s.reps is not None else np.zeros((0, 3)), float))
+                     for s in self.twin.static]   # reps: hull containment (MCORE-266 Step 0b)
         m.links = self._self_bodies()
         return m
 
     def _self_bodies(self):
         import trimesh
+        from mcore_orc.twin.validator import hull_planes
 
         z = np.load(selfcol.DATA, allow_pickle=False)
         out = []
@@ -170,7 +178,7 @@ class NativeTwin:
             if f"{ln}::cv" in z.files:
                 coarse, cdev = _mesh(z[f"{ln}::cv"], z[f"{ln}::cf"]), float(z[f"{ln}::cdev"])
             out.append(_core.SelfBody(_mesh(v, z[f"{ln}::f"]), _mesh(hv, h.faces), coarse, hv,
-                                      float(z[f"{ln}::dev"]), cdev))
+                                      float(z[f"{ln}::dev"]), cdev, hull_planes(hv)))
         return out
 
     # ------------------------------------------------------------------ per-call scene
@@ -311,7 +319,13 @@ class NativeTwin:
             res.messages.append("seated (designed fit)")
         if jm < self.twin.rules["joint_margin_deg"]:
             res.messages.append(f"joint margin {jm:.1f}° < {self.twin.rules['joint_margin_deg']}°")
-        return res
+        return self._tilt(res, [list(map(float, q_deg))], tool, wafer)
+
+    def _tilt(self, res: CheckResult, samples, tool, wafer) -> CheckResult:
+        """The twin's paddle tilt rule with a wafer (Twin._with_tilt, MCORE-266 Step 0b): a function of the joint
+        angles only, applied on this checker's samples, so native and Python results stay identical."""
+        f = getattr(self.twin, "_with_tilt", None)
+        return f(res, samples, tool, wafer) if f is not None else res
 
     def check_path(self, path_deg, tool=None, wafer=False, own_station=None, contact_ok=False, step_mm: float = 4.0,
                    q_start=None) -> CheckResult:
@@ -332,7 +346,10 @@ class NativeTwin:
         limit = self.twin.rules["joint_margin_deg"]
         if worst_jm < limit:
             out.messages.append(f"joint margin {worst_jm:.1f}° < {limit}°")
-        return out
+        bound = self.twin.tilt_bound_deg() if hasattr(self.twin, "tilt_bound_deg") else None
+        if bound is None or tool != "fork" or not wafer:
+            return out
+        return self._tilt(out, _core.sample_path(self.model, qs, TOOL_INDEX.get(tool, 2), step_mm), tool, wafer)
 
     # ------------------------------------------------------------------ planner
     def pose_ok(self, q_deg, tool=None, wafer=False, own_station=None) -> bool:

@@ -335,6 +335,23 @@ twin there (the 0.05 mm thinner true wafer at the roof).
   ![Step 0 before / after](img/p3_step0_before_after.png)
   ![Step 0 sections along the cantilevers](img/p3_step0_section.png)
   ![CTS-SPN lid stroke 0-55-0 mm, colliders on](img/p3_step0_cts_lid_stroke.gif)
+* **Rerun at the PR #109 cradle, three shield fixes ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/)
+  Step 0b, SW-ORC design 8.10).** The parity rerun at geometry `879845c513873fb6` found the twin (Python and native)
+  passing link3 against the C15 cradle spigot at 11.91 mm with the vendor mesh at 2.56 mm (rule 10): the spigot lay
+  wholly inside the link's convex check hull, and mesh distances are surface to surface. Fixed by a containment test
+  on every hull bound. Its sampling study then showed the wafer and the tine boxes spinning between samples: the twin
+  drew them level at the fork TCP, which is the paddle frame only in the hand-off orientation; the evaluator copied
+  it and the CMDP took its wafer tilt and friction cone from it. Now the paddle frame is rigid on the flange in the
+  twin, the native twin and `gpu/clearance.py` (`r_flange_paddle` in the twin pack; an older pack is refused); two
+  stored wafer legs were in contact with the true frame and were re-planned. The owner then bounded the paddle tilt
+  with a wafer to 30° (`rules.wafer_paddle_tilt_deg`, rule class `PADDLE_TILT` here: a CMDP cost and a barrier) and
+  the wafer transits run through a level wafer hub. Third: SW-ORC checked rack and dock tool changes in their starting
+  state; now the carried tool is checked on the lift. Checks: `benchmarks/p3_paddle_frame.json`
+  (`scripts/verify_p3_paddle_frame.py`), `benchmarks/p3_vendor_exact.json` (before: `p3_vendor_exact_before_mcore266.json`),
+  report section 4b; visuals `scripts/render_p3_wafer_hub.py`.
+
+  ![Transit hub and level wafer hub with a wafer](img/p3_wafer_hub.png)
+  ![A stored wafer leg through the wafer hub](img/p3_wafer_leg.gif)
 * Inside Kit the bundled Warp 1.8.2 is loaded, not the venv's 1.20.1; the kernels use only APIs both have.
 
 ## Reproducing the RBPC Environment (Native Windows 11 Pro)

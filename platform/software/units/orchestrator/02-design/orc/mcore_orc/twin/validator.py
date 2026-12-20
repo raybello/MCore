@@ -90,6 +90,13 @@ class StaticBody:
     hi: np.ndarray
     seat_faces: np.ndarray  # bool per face: designed contact for the wafer/paddle at its own seat
     articulation: str | None = None
+    reps: np.ndarray | None = None   # one vertex per connected component, bench mm at value 0 (hull containment)
+    pose: np.ndarray | None = None   # current articulation transform (None = as exported)
+
+    def reps_world(self) -> np.ndarray:
+        if self.reps is None:
+            return np.zeros((0, 3))
+        return self.reps if self.pose is None else self.reps @ self.pose[:3, :3].T + self.pose[:3, 3]
 
 
 @dataclass
@@ -105,6 +112,56 @@ class MovingBody:
     hull_geom: fcl.CollisionGeometry | None = None  # convex hull BVH for fast conservative broadphase
     hull_verts: np.ndarray | None = None
     hull_faces: np.ndarray | None = None
+    planes: np.ndarray | None = None  # (F, 4) half-spaces n.x + d <= 0 of the convex hull used as a lower bound
+
+    def __post_init__(self):
+        if self.planes is None:
+            if self.kind == "link":            # geom is the convex check hull (MCORE-271)
+                self.planes = hull_planes(self.local_verts)
+            elif self.hull_verts is not None:  # hull_geom is the convex hull of the body
+                self.planes = hull_planes(self.hull_verts)
+
+
+def hull_planes(v: np.ndarray) -> np.ndarray:
+    """Half-spaces (n, d) of the convex hull of v, inside where n.x + d <= 0 (Qhull, unit normals)."""
+    from scipy.spatial import ConvexHull
+    return np.ascontiguousarray(ConvexHull(np.asarray(v, float)).equations, float)
+
+
+def component_reps(v: np.ndarray, f: np.ndarray) -> np.ndarray:
+    """One vertex of every connected component of a triangle mesh (vertices merged by position, 1e-5 mm)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    if not len(f):
+        return np.zeros((0, 3))
+    _, inv = np.unique(np.round(np.asarray(v, float), 5), axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    ff = inv[np.asarray(f, np.int64)]
+    n = int(inv.max()) + 1
+    a = np.concatenate([ff[:, 0], ff[:, 1], ff[:, 2]])
+    b = np.concatenate([ff[:, 1], ff[:, 2], ff[:, 0]])
+    _, lab = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(n, n)), directed=False)
+    first = np.full(lab.max() + 1, -1, np.int64)
+    used = np.unique(ff)
+    for vi in used[::-1]:
+        first[lab[vi]] = vi
+    first = first[first >= 0]
+    pos = np.zeros((n, 3))
+    pos[inv] = np.asarray(v, float)
+    return np.ascontiguousarray(pos[first], float)
+
+
+def inside_hull(planes: np.ndarray | None, m: np.ndarray, pts: np.ndarray) -> bool:
+    """True if any of the bench-frame points `pts` lies inside (or on) the convex hull `planes` placed at `m`.
+
+    MCORE-266 Step 0b: fcl's mesh-to-mesh distance is surface to surface. A small static part wholly inside a link's
+    convex check hull (or a tool's broadphase hull) has a positive hull distance while the link mesh itself may be
+    millimetres from it (parity state 313: link3 hull 12.9 mm, vendor mesh 2.56 mm from the C15 spigot, rule 10).
+    One vertex per connected component decides: a part that crosses the hull surface reads 0 already."""
+    if planes is None or pts is None or not len(pts):
+        return False
+    loc = (np.asarray(pts, float) - m[:3, 3]) @ m[:3, :3]
+    return bool(np.any(np.all(loc @ planes[:, :3].T + planes[:, 3] <= 1e-9, axis=1)))
 
 
 @dataclass
@@ -380,7 +437,8 @@ class Twin:
             obj = fcl.CollisionObject(_bvh(v, f), fcl.Transform())
             self.static.append(StaticBody(key, unit, self.part_station(unit, parts[0].name), v, f, names,
                                           max(p.deviation for p in parts), obj, v.min(0), v.max(0),
-                                          np.array(seat, bool), key.split("|")[1] if "|" in key else None))
+                                          np.array(seat, bool), key.split("|")[1] if "|" in key else None,
+                                          component_reps(v, f)))
         # Precompute vectorized AABB tables and per-body flags for fast pose/path checks.
         srules = st.get("rules", {})
         self._srules = srules
@@ -445,6 +503,7 @@ class Twin:
             b = self.static[idx]
             m = self.articulation_matrix(key, value, b)
             b.obj.setTransform(_rot(m[:3, :3], m[:3, 3]))
+            b.pose = m
             w = b.verts @ m[:3, :3].T + m[:3, 3]
             b.lo, b.hi = w.min(0), w.max(0)
             self._static_lo[idx] = b.lo
@@ -513,12 +572,10 @@ class Twin:
         if tool == "fork":
             out.append((self.neck, fl))
             tcp, R = K.tcp_from_flange(f, K.TOOLS["fork"])
-            zf = R[:, 2]
-            heading = math.atan2(zf[1], zf[0]) - K.FORK_CRANK
-            ch, sh = math.cos(heading), math.sin(heading)
+            # the ARM-WEE paddle frame, rigid on the flange (MCORE-266 Step 0b; it was drawn level at the TCP with
+            # the heading of the flange axis, which is Fp only in the hand-off orientation and spins near vertical)
             mp = np.eye(4)
-            mp[0, 0], mp[1, 0] = sh, -ch
-            mp[0, 1], mp[1, 1] = ch, sh
+            mp[:3, :3] = R @ K.R_FLANGE_PADDLE
             mp[0, 3] = tcp[0] * 1000.0
             mp[1, 3] = tcp[1] * 1000.0
             mp[2, 3] = tcp[2] * 1000.0 + dz
@@ -686,6 +743,10 @@ class Twin:
         """Fast yes/no for the planner: every pair rule + PLAN_MARGIN met (early exit on the first failure)."""
         if K.joint_margin_deg(K.rad(q_deg)) < self.rules["joint_margin_deg"]:
             return False
+        bound = self.tilt_bound_deg()
+        if bound is not None and wafer and tool == "fork" and \
+                self.paddle_tilt_deg(q_deg) > bound - self.TILT_PLAN_MARGIN_DEG:
+            return False
         fr, placed = self._placed_with_frames(q_deg, tool, wafer)
         if not self.selfcheck.ok(q_deg, tool, wafer, margin=self.PLAN_MARGIN, precomputed=(fr, placed)):
             return False
@@ -748,6 +809,8 @@ class Twin:
                     if obj is None:
                         obj = fcl.CollisionObject(body.geom, tf)
                     dh = float(fcl.distance(obj, sb.obj, req, fcl.DistanceResult()))
+                    if dh > 0 and inside_hull(body.planes, m, sb.reps_world()):
+                        dh = 0.0   # a part inside the check hull: the hull is no bound (MCORE-266 0b)
                     if dh - sb.deviation - vdev >= rule:
                         continue
                     if self.link_value(body, m, sb, tf, dh, is_cradle_arr[i])[0] < rule:
@@ -757,6 +820,8 @@ class Twin:
                     if hull_obj is None:
                         hull_obj = fcl.CollisionObject(body.hull_geom, tf)
                     dh = fcl.distance(hull_obj, sb.obj, req, fcl.DistanceResult())
+                    if dh > 0 and inside_hull(body.planes, m, sb.reps_world()):
+                        dh = 0.0
                     if dh - body.deviation - sb.deviation >= rule:
                         continue
                 if obj is None:
@@ -789,9 +854,9 @@ class Twin:
             if len(cache) >= self.POSE_CACHE_MAX:
                 cache.clear()
             cache[key] = hit
-        return CheckResult(ok=hit.ok, status=hit.status, min_by_pair=list(hit.min_by_pair),
-                           violations=list(hit.violations), joint_margin_deg=hit.joint_margin_deg,
-                           messages=list(hit.messages))
+        return self._with_tilt(CheckResult(ok=hit.ok, status=hit.status, min_by_pair=list(hit.min_by_pair),
+                                           violations=list(hit.violations), joint_margin_deg=hit.joint_margin_deg,
+                                           messages=list(hit.messages)), [q_deg], tool, wafer)
 
     def _check_pose(self, q_deg, tool: str | None = None, wafer: bool = False, own_station: str | None = None,
                     contact_ok: bool = False, best: dict[tuple[str, str], float] | None = None) -> CheckResult:
@@ -881,6 +946,8 @@ class Twin:
                                     if hull_obj is None:
                                         hull_obj = fcl.CollisionObject(body.hull_geom, tf)
                                     dh = float(fcl.distance(hull_obj, sb.obj, req, fcl.DistanceResult()))
+                                    if dh > 0 and inside_hull(body.planes, m, sb.reps_world()):
+                                        dh = 0.0   # MCORE-266 0b
                                     if hkey is not None:
                                         dist_memo[hkey] = dh
                                 if dh >= first:
@@ -998,6 +1065,8 @@ class Twin:
             res = fcl.DistanceResult()
             hit = (float(fcl.distance(fcl.CollisionObject(body.geom, tf), sb.obj,
                                       fcl.DistanceRequest(enable_nearest_points=False), res)), res.b2)
+            if hit[0] > 0 and inside_hull(body.planes, m, sb.reps_world()):
+                hit = (0.0, hit[1])   # a part inside the check hull: no bound, measure both models (MCORE-266 0b)
             if gkey is not None:
                 dist_memo[gkey] = hit
         dh, b2 = hit
@@ -1025,10 +1094,47 @@ class Twin:
         status = "red" if dc <= 0 and rule > -1e8 else ("amber" if dc < rule else "ok")
         return PairResult(body.name, sb.key, part, round(float(dc), 2), rule, status)
 
+    # ------------------------------------------------------------------ paddle tilt with a wafer (MCORE-266 Step 0b)
+    TILT_PLAN_MARGIN_DEG = 1.0   # the planner keeps this much below the bound (samples are <= 1 deg per joint apart)
+
+    def tilt_bound_deg(self) -> float | None:
+        """`rules.wafer_paddle_tilt_deg` of twin.yaml (owner decision 2026-12-19): the largest paddle tilt from level
+        while a wafer is on the fork; None = no bound."""
+        v = self.rules.get("wafer_paddle_tilt_deg")
+        return None if v is None else float(v)
+
+    @staticmethod
+    def paddle_tilt_deg(q_deg) -> float:
+        """Angle of the ARM-WEE paddle normal from vertical (the paddle frame is rigid on the flange)."""
+        R = K.flange_from_frames(K.fk_frames(K.rad(q_deg)))[:3, :3] @ K.R_FLANGE_PADDLE
+        return math.degrees(math.acos(max(-1.0, min(1.0, float(R[2, 2])))))
+
+    def _with_tilt(self, r: CheckResult, samples, tool, wafer) -> CheckResult:
+        """Add the paddle tilt rule to a result: a pure function of the joint angles, so the Python and the native
+        checker get it from this one place, on the same samples."""
+        bound = self.tilt_bound_deg()
+        if bound is None or tool != "fork" or not wafer or not samples:
+            return r
+        tilt = max(self.paddle_tilt_deg(q) for q in samples)
+        if tilt <= bound:
+            return r
+        r.violations = list(r.violations) + [PairResult("wafer", "paddle-tilt", "paddle tilt from level [deg]",
+                                                        round(tilt, 2), bound, "amber")]
+        r.messages = list(r.messages) + [f"paddle tilt {tilt:.1f}° > {bound}° with a wafer"]
+        if r.status == "ok":
+            r.status = "amber"
+        r.ok = False
+        return r
+
     def check_path(self, path_deg: list[list[float]], tool: str | None = None, wafer: bool = False,
                    own_station: str | None = None, contact_ok: bool = False, step_mm: float = 4.0,
                    q_start: list[float] | None = None) -> CheckResult:
-        """`_check_path` (Python) or the native checker, per `self.checker` (CHECKER_ENV)."""
+        """`_check_path` (Python) or the native checker, per `self.checker` (CHECKER_ENV). Both apply the paddle tilt
+        rule with a wafer (`tilt_bound_deg`) on their samples (`_with_tilt`)."""
+        return self._check_path_any(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
+
+    def _check_path_any(self, path_deg, tool=None, wafer=False, own_station=None, contact_ok=False, step_mm=4.0,
+                        q_start=None) -> CheckResult:
         if self.checker == "python":
             return self._check_path(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
         got = self.native().check_path(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
@@ -1094,7 +1200,7 @@ class Twin:
             out.status, out.ok = "red", False
         elif out.violations:
             out.status, out.ok = "amber", False
-        return out
+        return self._with_tilt(out, samples, tool, wafer)
 
 
 def _owns(own) -> tuple:

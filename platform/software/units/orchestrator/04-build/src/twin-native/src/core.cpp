@@ -38,6 +38,7 @@ using Mat4 = Eigen::Matrix4d;
 using Vec3 = Eigen::Vector3d;
 using Verts = Eigen::Matrix<double, Eigen::Dynamic, 3, Eigen::RowMajor>;
 using Faces = Eigen::Matrix<std::int64_t, Eigen::Dynamic, 3, Eigen::RowMajor>;
+using Planes = Eigen::Matrix<double, Eigen::Dynamic, 4, Eigen::RowMajor>;  // n.x + d <= 0 inside (Qhull)
 using Q = std::array<double, 6>;
 using Mesh = coal::BVHModel<coal::OBBRSS>;
 
@@ -74,23 +75,47 @@ struct Moving {
   std::shared_ptr<Mesh> geom, fine, hull;
   Verts local;
   double dev;
+  Planes planes;  // the convex hull used as a lower bound (a link's geom, a tool's hull); empty = none
 };
 struct Static {
   std::shared_ptr<Mesh> geom;
   std::vector<std::uint8_t> seat;
   double dev;
+  Verts reps;  // one vertex per connected component, bench mm at articulation 0
 };
 struct SelfBody {
   std::shared_ptr<Mesh> geom, hull, coarse;
   Verts hullv;
   double dev = 0, cdev = 0;
+  Planes planes;  // of hull
 };
+
+// MCORE-266 Step 0b (validator.inside_hull): Coal's mesh distance is surface to surface, so a body wholly inside a
+// convex hull reads a positive hull distance. True if any point (bench frame, after `pm` if given) lies inside the
+// hull `P` placed at `m`; the hull bound is then 0 and the exact models decide.
+static bool inside_hull(const Planes &P, const Mat4 &m, const Verts &pts, const Mat4 *pm = nullptr) {
+  if (P.rows() == 0 || pts.rows() == 0) return false;
+  const Eigen::Matrix3d Rt = m.block<3, 3>(0, 0).transpose();
+  const Vec3 t = m.block<3, 1>(0, 3);
+  for (Eigen::Index k = 0; k < pts.rows(); ++k) {
+    Vec3 w = pts.row(k).transpose();
+    if (pm) w = pm->block<3, 3>(0, 0) * w + pm->block<3, 1>(0, 3);
+    const Vec3 l = Rt * (w - t);
+    bool in = true;
+    for (Eigen::Index f = 0; f < P.rows() && in; ++f)
+      in = P(f, 0) * l[0] + P(f, 1) * l[1] + P(f, 2) * l[2] + P(f, 3) <= 1e-9;
+    if (in) return true;
+  }
+  return false;
+}
 
 struct Model {
   Mat4 mount;
   std::array<Mat4, 6> fixed;
   std::array<Vec3, 6> axes;
   double flange_z, deck_z_m, fork_crank;
+  Eigen::Matrix3d r_fp = Eigen::Matrix3d::Identity();  // flange -> ARM-WEE paddle frame (kinematics.R_FLANGE_PADDLE)
+  double tilt_cos_plan = -2.0;  // planner: cos(paddle tilt bound - plan margin) with a wafer; -2 = no bound
   Q q_lo, q_hi;                  // rad
   std::array<Vec3, 3> t_tcp;     // fork, none, docking
   std::vector<Moving> moving;    // link1..link6, tool-fork, tool-none, tool-docking, fork-neck, fork-tines, wafer
@@ -208,12 +233,9 @@ static std::vector<Placed> placed_moving(const Model &M, const std::array<Mat4, 
   if (tool == 0) {
     out.push_back({9, fl});
     Vec3 tcp = tcp_of(M, f, 0);
-    double heading = std::atan2(f(1, 2), f(0, 2)) - M.fork_crank;
-    Vec3 yp(std::cos(heading), std::sin(heading), 0.0), zp(0, 0, 1.0);
+    // the paddle frame is rigid on the flange (MCORE-266 Step 0b; it was drawn level at the TCP)
     Mat4 mp = Mat4::Identity();
-    mp.block<3, 1>(0, 0) = yp.cross(zp);
-    mp.block<3, 1>(0, 1) = yp;
-    mp.block<3, 1>(0, 2) = zp;
+    mp.block<3, 3>(0, 0) = f.block<3, 3>(0, 0) * M.r_fp;
     mp.block<3, 1>(0, 3) = tcp * 1000.0 + Vec3(0, 0, M.deck_z_m * 1000.0);
     out.push_back({10, mp});
     if (wafer) out.push_back({11, mp});
@@ -327,6 +349,9 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     coal::Transform3s tf;
     Vec3 lo, hi;
     double dev = 0, cdev = 0;
+    const Planes *planes = nullptr;
+    Mat4 m = Mat4::Identity();
+    Verts rep;
   };
   (void)q_deg;
   std::array<Obj, N_SELF> o;
@@ -337,13 +362,15 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     m.block<3, 1>(0, 3) *= 1000.0;
     const SelfBody &s = M.links[i];
     World w = world(s.hullv, m);
-    o[i] = {s.geom.get(), s.hull.get(), s.coarse.get(), tf_of(m), w.lo, w.hi, s.dev, s.cdev};
+    o[i] = {s.geom.get(), s.hull.get(), s.coarse.get(), tf_of(m), w.lo, w.hi, s.dev, s.cdev, &s.planes, m,
+            w.w.topRows(1)};
   }
   for (const Placed &p : placed) {
     if (p.body < 6) continue;
     const Moving &b = M.moving[p.body];
     World w = world(b.local, p.m);
-    o[N_LINKS + p.body - 6] = {b.geom.get(), b.hull ? b.hull.get() : b.geom.get(), nullptr, tf_of(p.m), w.lo, w.hi, b.dev, 0};
+    o[N_LINKS + p.body - 6] = {b.geom.get(), b.hull ? b.hull.get() : b.geom.get(), nullptr, tf_of(p.m), w.lo, w.hi, b.dev, 0,
+                               b.hull ? &b.planes : nullptr, p.m, w.w.topRows(1)};
   }
   bool all_ok = true;
   coal::DistanceResult res;
@@ -366,6 +393,8 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     auto stage = [&](double devs) { return cut ? std::max(out ? u + devs : -INF, rule + devs + 1e-9) : INF; };
     double limit = stage(A.dev + B.dev);
     double hd = mesh_distance(A.hull, A.tf, B.hull, B.tf, res, limit);
+    if (hd > 0 && ((A.planes && inside_hull(*A.planes, A.m, B.rep)) || (B.planes && inside_hull(*B.planes, B.m, A.rep))))
+      hd = 0.0;  // one hull inside the other: no bound (MCORE-266 0b)
     if (limit < INF && hd >= limit) return true;  // clear of the rule, and no new minimum
     if (hd > rule + A.dev + B.dev) return emit(hd, OK, true), true;
     if (A.coarse || B.coarse) {
@@ -489,6 +518,7 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
         if (U < INF && gap >= lim) continue;
         int nf = static_cast<int>(sb.seat.size());
         double dh = mesh_distance(body.geom.get(), tf, sb.geom.get(), stf, dres, lim);
+        if (dh > 0 && inside_hull(body.planes, p.m, sb.reps, &c.tf[i])) dh = 0.0;  // MCORE-266 0b
         double dc = dh - sb.dev - vb.dev;
         int face = dres.b2 >= 0 && dres.b2 < nf ? dres.b2 : -1;
         if (dc < rule) {
@@ -954,6 +984,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
           const QKey *qk = x.keyed ? &x.key : nullptr;
           int b2 = -1;
           double dh = og.query(qk, mb.geom.get(), tf, sb.geom.get(), stf, lim, b2, st, entries);
+          if (dh > 0 && inside_hull(mb.planes, m, sb.reps, &c.tf[i])) dh = 0.0;  // MCORE-266 0b
           double dc = dh - sb.dev - vb.dev;
           int face = b2 >= 0 && b2 < nf ? b2 : -1;
           if (dc < rule) {
@@ -986,7 +1017,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
         int b2 = -1;
         if (mb.hull && first < INF) {
           double dh = ohu.query(qk, mb.hull.get(), tf, sb.geom.get(), stf, first, b2, st, entries);
-          if (dh >= first) continue;
+          if (dh >= first && !inside_hull(mb.planes, m, sb.reps, &c.tf[i])) continue;
         }
         double d = og.query(qk, mb.geom.get(), tf, sb.geom.get(), stf, first, b2, st, entries);
         if (mb.fine && d - sb.dev < rule) d = ofi.query(qk, mb.fine.get(), tf, sb.geom.get(), stf, u, b2, st, entries);
@@ -1020,14 +1051,17 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
     struct Geo {
       const Mesh *geom, *hull, *coarse;
       double dev, cdev;
+      const Planes *planes;
+      Verts rep;  // one hull vertex, body frame
     };
     auto geo = [&](int k) -> Geo {
       if (k < N_LINKS) {
         const SelfBody &sb = M.links[k];
-        return {sb.geom.get(), sb.hull.get(), sb.coarse.get(), sb.dev, sb.cdev};
+        return {sb.geom.get(), sb.hull.get(), sb.coarse.get(), sb.dev, sb.cdev, &sb.planes, sb.hullv.topRows(1)};
       }
       const Moving &mb = M.moving[k - N_LINKS + 6];
-      return {mb.geom.get(), mb.hull ? mb.hull.get() : mb.geom.get(), nullptr, mb.dev, 0.0};
+      return {mb.geom.get(), mb.hull ? mb.hull.get() : mb.geom.get(), nullptr, mb.dev, 0.0,
+              mb.hull ? &mb.planes : nullptr, mb.local.topRows(1)};
     };
     const Geo A = geo(a), B = geo(b);
     const bool allowed = std::find(c.allowed.begin(), c.allowed.end(), std::make_pair(a, b)) != c.allowed.end();
@@ -1055,6 +1089,10 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
       int b2 = -1;
       double limit = stage(A.dev + B.dev);
       double hd = oh.query(qk, A.hull, ta, B.hull, tb, limit, b2, st, entries);
+      if (hd > 0) {
+        if ((A.planes && inside_hull(*A.planes, ma, B.rep, &mbm)) || (B.planes && inside_hull(*B.planes, mbm, A.rep, &ma)))
+          hd = 0.0;  // one hull inside the other: no bound (MCORE-266 0b)
+      }
       if (limit < INF && hd >= limit) continue;
       if (hd > rule + A.dev + B.dev) {
         emit(hd, OK, true);
@@ -1117,6 +1155,9 @@ static const double PLAN_MARGIN = 0.5;
 static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
   if (joint_margin(M, q) < c.joint_margin) return false;
   std::array<Mat4, 7> fr = fk(M, to_rad(q));
+  if (c.wafer && c.tool == 0 && M.tilt_cos_plan > -1.5) {  // paddle tilt bound with a wafer (Twin.pose_ok, MCORE-266)
+    if ((flange_of(M, fr).block<3, 3>(0, 0) * M.r_fp)(2, 2) < M.tilt_cos_plan) return false;
+  }
   bool at_park = false;
   int czone = cradle_zone_of(M, c, q, fr, at_park);
   std::vector<Placed> placed = placed_moving(M, fr, c.tool, c.wafer);
@@ -1153,14 +1194,16 @@ static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
       coal::Transform3s stf = tf_of(c.tf[i]);
       if (body.kind == LINK) {  // MCORE-271: check hull, then point model and vendor mesh (Twin.pose_ok)
         const SelfBody &vb = M.links[p.body + 1];
-        if (!closer_than(body.geom.get(), tf, sb.geom.get(), stf, rule + sb.dev + vb.dev, c.prune)) continue;
+        if (!closer_than(body.geom.get(), tf, sb.geom.get(), stf, rule + sb.dev + vb.dev, c.prune) &&
+            !inside_hull(body.planes, p.m, sb.reps, &c.tf[i])) continue;
         int f = -1;
         if (link_value(body, vb, tf, sb, stf, is_cradle, f) < rule) return false;
         continue;
       }
       // the moving body's own tessellation bound counts too (the ARM-WEE fork mesh, finding F3; 0 for the rest)
       double lim = rule + sb.dev + body.dev;
-      if (body.hull && !closer_than(body.hull.get(), tf, sb.geom.get(), stf, lim, c.prune)) continue;
+      if (body.hull && !closer_than(body.hull.get(), tf, sb.geom.get(), stf, lim, c.prune) &&
+          !inside_hull(body.planes, p.m, sb.reps, &c.tf[i])) continue;
       if (!closer_than(body.geom.get(), tf, sb.geom.get(), stf, lim, c.prune)) continue;
       if (body.fine && !closer_than(body.fine.get(), tf, sb.geom.get(), stf, rule + sb.dev, c.prune)) continue;
       if (body.kind == LINK && is_cradle) {
@@ -1332,25 +1375,25 @@ PYBIND11_MODULE(_core, mod) {
 
   py::class_<Moving>(mod, "Moving")
       .def(py::init([](int kind, std::shared_ptr<Mesh> g, std::shared_ptr<Mesh> fine, const Verts &local, double dev,
-                       std::shared_ptr<Mesh> hull) {
-        return Moving{kind, g, fine, hull, local, dev};
+                       std::shared_ptr<Mesh> hull, const Planes &planes) {
+        return Moving{kind, g, fine, hull, local, dev, planes};
       }), py::arg("kind"), py::arg("geom"), py::arg("fine").none(true), py::arg("local"), py::arg("dev"),
-           py::arg("hull").none(true) = nullptr);
+           py::arg("hull").none(true) = nullptr, py::arg("planes") = Planes(0, 4));
   py::class_<Static>(mod, "Static")
-      .def(py::init([](std::shared_ptr<Mesh> g, std::vector<std::uint8_t> seat, double dev) {
-        return Static{g, std::move(seat), dev};
-      }));
+      .def(py::init([](std::shared_ptr<Mesh> g, std::vector<std::uint8_t> seat, double dev, const Verts &reps) {
+        return Static{g, std::move(seat), dev, reps};
+      }), py::arg("geom"), py::arg("seat"), py::arg("dev"), py::arg("reps") = Verts(0, 3));
   py::class_<SelfBody>(mod, "SelfBody")
       .def(py::init([](std::shared_ptr<Mesh> g, std::shared_ptr<Mesh> hull, std::shared_ptr<Mesh> coarse,
-                       const Verts &hullv, double dev, double cdev) {
-        return SelfBody{g, hull, coarse, hullv, dev, cdev};
+                       const Verts &hullv, double dev, double cdev, const Planes &planes) {
+        return SelfBody{g, hull, coarse, hullv, dev, cdev, planes};
       }), py::arg("geom"), py::arg("hull"), py::arg("coarse").none(true), py::arg("hullv"), py::arg("dev"),
-           py::arg("cdev"));
+           py::arg("cdev"), py::arg("planes") = Planes(0, 4));
 
   py::class_<Model>(mod, "Model")
       .def(py::init<>())
 #define F(n) .def_readwrite(#n, &Model::n)
-      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
+      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
       F(links);
 #undef F
 

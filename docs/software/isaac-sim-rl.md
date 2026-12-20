@@ -247,6 +247,24 @@ Commands: [isaac-rl README, Phase 3](../../platform/software/units/orchestrator/
 
   ![Step 0 before / after](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_step0_before_after.png)
   ![CTS-SPN lid stroke 0-55-0 mm, colliders on](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_step0_cts_lid_stroke.gif)
+* **Step 0b of Phase 4 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/)): three shield fixes
+  before training.** The parity rerun at the PR #109 cradle found a part (the C15 spigot) wholly inside a link's
+  convex check hull passing at 11.91 mm with the link mesh at 2.56 mm; hull bounds now test containment. The twin
+  drew the wafer and tines level at the TCP, so the evaluator and the CMDP saw a level paddle everywhere; the paddle
+  frame is now rigid on the flange in the twin, the native twin and the evaluator. The owner bounded the paddle tilt
+  with a wafer to 30° (`twin.yaml rules.wafer_paddle_tilt_deg`): a twin rule for both checkers and the planners, and a
+  CMDP cost (`PADDLE_TILT`). Wafer transits run through a level wafer hub; e2e-smoke and both TV-1 recipes plan at
+  30°. SW-ORC also checks the carried tool on rack and dock tool changes now. Details: SW-ORC design 8.10 and
+  `benchmarks/p3_clearance_parity.md` section 4b.
+
+  ![Transit hub and level wafer hub with a wafer](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_wafer_hub.png)
+  ![A stored wafer leg through the wafer hub](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p3_wafer_leg.gif)
+* **Phase 4 evaluation exit criterion (coordinator, 2026-12-20).** Every evaluated rollout is graded by
+  `mcore_twin_native`. Its online `check_path` samples at 4 mm of TCP chord, while a link point can move up to about
+  7–8 mm per sample interval, more than the 3 mm `tool_own_station` rule. So the evaluation applies the interval proof
+  of `twin-native/bench/sampling_gap.py` to every rollout: an interval is proven contact-free when every moving-body
+  point travels less than the clearance measured at its start, else it is bisected and re-checked down to 0.05 mm of
+  arc. The report states how many intervals were bisected (or shows the evaluation equivalent to this proof).
 
 ---
 

@@ -64,6 +64,13 @@ def _links():
     return out
 
 
+@lru_cache(maxsize=1)
+def _link_planes() -> dict[str, np.ndarray]:
+    """Half-spaces of each vendor link's convex hull (hull containment, MCORE-266 Step 0b)."""
+    from .validator import hull_planes
+    return {ln: hull_planes(v[2]) for ln, v in _links().items()}
+
+
 def link_poses_mm(q_deg) -> dict[str, np.ndarray]:
     fr = K.fk_frames(K.rad(q_deg))
     off = np.eye(4)
@@ -136,7 +143,8 @@ class SelfCheck:
             w = hv @ pm[:3, :3].T + pm[:3, 3]
             objs[ln] = (fcl.CollisionObject(bvh, tf), dev, w.min(0), w.max(0),
                         fcl.CollisionObject(hull, tf),
-                        (fcl.CollisionObject(coarse[0], tf), coarse[1]) if coarse else None)
+                        (fcl.CollisionObject(coarse[0], tf), coarse[1]) if coarse else None,
+                        (_link_planes()[ln], pm, w[:1]))
         for body, m in placed:
             if body.name in TOOL_BODIES:
                 tf = _tf(m)
@@ -144,7 +152,8 @@ class SelfCheck:
                 h = fcl.CollisionObject(body.hull_geom, tf) if body.hull_geom is not None else o
                 av = body.aabb_verts if body.aabb_verts is not None else body.local_verts
                 w = av @ m[:3, :3].T + m[:3, 3]
-                objs[body.name] = (o, body.deviation, w.min(0), w.max(0), h, None)
+                objs[body.name] = (o, body.deviation, w.min(0), w.max(0), h, None,
+                                   (body.planes if body.hull_geom is not None else None, m, w[:1]))
         return objs
 
     def check(self, q_deg, tool=None, wafer=False, margin: float = 0.0, first_failure: bool = False,
@@ -161,14 +170,14 @@ class SelfCheck:
         return out
 
     def _check(self, q_deg, tool, wafer, margin, first_failure, report_allowed, precomputed=None):
-        from .validator import PairResult
+        from .validator import PairResult, inside_hull
 
         objs = self._objects(q_deg, tool, wafer, precomputed=precomputed)
         req = fcl.DistanceRequest()
         out = []
         for a, b in self.pairs(objs):
-            oa, da, alo, ahi, ha, ca = objs[a]
-            ob, db, blo, bhi, hb, cb = objs[b]
+            oa, da, alo, ahi, ha, ca, pa = objs[a]
+            ob, db, blo, bhi, hb, cb, pb = objs[b]
             near = a in LINKS and b in LINKS and LINKS.index(b) - LINKS.index(a) == 2
             base_rule = NEAR_RULE_MM if near else SELF_RULE_MM
             rule = base_rule + margin
@@ -183,6 +192,8 @@ class SelfCheck:
                 out.append(PairResult(a, "SELF", b, round(gd, 2), base_rule, "ok", True))
                 continue
             hd = float(fcl.distance(ha, hb, req, fcl.DistanceResult()))
+            if hd > 0 and (inside_hull(pa[0], pa[1], pb[2]) or inside_hull(pb[0], pb[1], pa[2])):
+                hd = 0.0   # one convex hull inside the other: the hull distance is no bound (MCORE-266 0b)
             if hd - ABS_ERR > rule + da + db:
                 out.append(PairResult(a, "SELF", b, round(hd - ABS_ERR, 2), base_rule, "ok", True))
                 continue

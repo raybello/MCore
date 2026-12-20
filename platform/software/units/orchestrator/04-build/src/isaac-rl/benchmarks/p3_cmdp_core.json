@@ -3,22 +3,22 @@
  "gpu": "NVIDIA GeForce RTX 5070 Ti",
  "obs_dims": {
   "actor": 34,
-  "critic": 63
+  "critic": 64
  },
  "action_dim": 6,
  "control_dt_s": 0.016666666666666666,
  "throughput": [
   {
    "envs": 256,
-   "s_per_step": 0.1566,
-   "env_steps_per_s": 1635.2,
-   "torch_peak_mib": 207.8
+   "s_per_step": 0.1615,
+   "env_steps_per_s": 1585.2,
+   "torch_peak_mib": 239.5
   },
   {
    "envs": 1024,
-   "s_per_step": 0.3081,
-   "env_steps_per_s": 3323.3,
-   "torch_peak_mib": 788.4
+   "s_per_step": 0.3388,
+   "env_steps_per_s": 3022.3,
+   "torch_peak_mib": 795.2
   }
  ],
  "note": "states from the stored transits (fork + wafer), random actions; kinematic joint integration (no PhysX); includes the full twin-rule evaluation every step"

@@ -81,7 +81,8 @@ class Sampler:
                   "d": p.distance_mm, "rule": p.rule_mm, "status": p.status, "bound": p.bound} for p in r.min_by_pair]
         return {"status": r.status, "ok": r.ok, "joint_margin_deg": r.joint_margin_deg, "pairs": pairs,
                 "in_band": bool(self.tw.in_band(st["q_deg"], tool, bool(st["wafer"]))),
-                "cradle_zone": self.tw.cradle_zone(st["q_deg"]), "sigma_min": self.sigma(st)}
+                "cradle_zone": self.tw.cradle_zone(st["q_deg"]), "sigma_min": self.sigma(st),
+                "paddle_tilt_deg": Twin.paddle_tilt_deg(st["q_deg"]) if tool == "fork" else 0.0}
 
     def sigma(self, st: dict) -> float:
         """Smallest singular value of the TCP position Jacobian [m/rad] (ARM-INT study.py; mcore_orc.kinematics)."""

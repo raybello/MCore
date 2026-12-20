@@ -97,6 +97,16 @@ def compare(ev, res, states) -> dict:
         conf["SIGMA_MIN"]["TP" if stw and sgg else "FN" if stw else "FP" if sgg else "TN"] += 1
         diffs["SIGMA_MIN"].append((float(res.sigma_min[e]) - nat["sigma_min"], nat["sigma_min"],
                                    float(res.sigma_min[e]), e, ("sigma", "min"), smin))
+        tb = ev.v.get("wafer_paddle_tilt_deg")
+        if tb is not None and "paddle_tilt_deg" in nat:   # paddle tilt with a wafer (MCORE-266 Step 0b)
+            ww = st["tool"] == "fork" and bool(st["wafer"])
+            ttw = ww and nat["paddle_tilt_deg"] > tb
+            ttg = ww and float(res.paddle_tilt[e]) > tb
+            conf["PADDLE_TILT"]["TP" if ttw and ttg else "FN" if ttw else "FP" if ttg else "TN"] += 1
+            if ww:
+                diffs["PADDLE_TILT"].append((float(res.paddle_tilt[e]) - nat["paddle_tilt_deg"],
+                                             nat["paddle_tilt_deg"], float(res.paddle_tilt[e]), e,
+                                             ("wafer", "paddle-tilt"), tb))
         twin_bad = nat["status"] != "ok"
         gpu_bad = int(res.status[e]) != 0
         state_conf["TP" if twin_bad and gpu_bad else "FN" if twin_bad else "FP" if gpu_bad else "TN"] += 1

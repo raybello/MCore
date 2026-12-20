@@ -65,7 +65,8 @@ class RuleClass(IntEnum):
     JOINT_MARGIN = 16
     SHUTTER_BAND = 17
     SIGMA_MIN = 18
-    SKIPPED = 19
+    PADDLE_TILT = 19          # rules.wafer_paddle_tilt_deg with a wafer (MCORE-266 Step 0b, owner 2026-12-19)
+    SKIPPED = 20
 
 
 STRUCT_CLASS = {"ARM": RuleClass.STRUCT_ARM, "ENC": RuleClass.STRUCT_ENC, "DECK": RuleClass.STRUCT_DECK,
@@ -154,7 +155,8 @@ def load_twin_rules(repo_root: Path | None = None, twin_yaml: Path | None = None
     cr = st.get("cradle") or {}
     pair = {k: sv("rules", k) for k in ("arm_other_station", "arm_own_station", "arm_walls", "arm_deck",
                                          "tool_other_station", "tool_own_station", "tool_raised_lid",
-                                         "joint_margin_deg")}
+                                         "joint_margin_deg", "wafer_paddle_tilt_deg")
+            if k in (cfg.get("rules") or {})}
     overrides = [dict(p, ref=f"{rel}:{lines[('pair_rules', str(i))]}") for i, p in enumerate(cfg.get("pair_rules", []))]
     return TwinRules(
         pair=pair,
@@ -205,6 +207,9 @@ def compare_with_plane(rules: TwinRules) -> list[dict[str, Any]]:
     extras += [("structure.cradle.zone_mm", float(rules.cradle["zone_mm"].value), rules.cradle["zone_mm"].ref),
                ("selfcol.SELF_RULE_MM", float(rules.self_rule.value), rules.self_rule.ref),
                ("selfcol.NEAR_RULE_MM", float(rules.self_near_rule.value), rules.self_near_rule.ref)]
+    if "wafer_paddle_tilt_deg" in rules.pair:   # owner decision 2026-12-19 (MCORE-266), not in the MCORE-265 list
+        sv_ = rules.pair["wafer_paddle_tilt_deg"]
+        extras.append(("rules.wafer_paddle_tilt_deg", float(sv_.value), sv_.ref))
     extras += [(f"pair_rules[{p['body']} x {p['unit']}]", float(p["rule"]), p["ref"]) for p in rules.pair_overrides
                if not (p["unit"] == "PRS-DCK" and p["rule"] == 2.0)]
     for name, v, ref in extras:

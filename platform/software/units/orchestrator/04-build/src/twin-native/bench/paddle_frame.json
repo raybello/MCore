@@ -1,0 +1,2067 @@
+{
+ "plane_item": "MCORE-266",
+ "paths": 125,
+ "worst_tilt_deg": {
+  "wafer": 69.8,
+  "nowafer": 100.53
+ },
+ "worst_offset_mm": {
+  "wafer": 100.13,
+  "fork-tines": 137.77
+ },
+ "verdict_differs": [
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 66.39,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.24,
+   "margin_true": -1.03,
+   "true_worst": [
+    "fork-tines",
+    "walls",
+    "FRM-ENC inner faces",
+    28.97,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 95.07,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.74
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.59,
+   "margin_true": -0.99,
+   "true_worst": [
+    "fork-tines",
+    "ARM-INT|part:ARM-INT-C12 park cradle column lower (COTS, 1 x 1/8 in tube)",
+    "ARM-INT-C12 park cradle column lower (COTS, 1 x 1/8 in tube)",
+    9.01,
+    10.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=False own=RCK,WIO",
+   "wafer": false,
+   "tilt_max_deg": 67.17,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.71
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.03,
+   "margin_true": -0.18,
+   "true_worst": [
+    "fork-tines",
+    "walls",
+    "FRM-ENC inner faces",
+    29.82,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=CTS-SPN,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.74
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.01,
+   "margin_true": -4.37,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    25.63,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=CTS-SPN,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.72
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.59,
+   "margin_true": -1.98,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    28.02,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=CUR-HOT,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.13,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "red",
+   "margin_level": 0.32,
+   "margin_true": -3.36,
+   "true_worst": [
+    "wafer",
+    "PRS-T3D",
+    "T3D-AIRCAP",
+    -0.36,
+    3.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WET-BNC",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.74
+   },
+   "level": "ok",
+   "true": "red",
+   "margin_level": 0.6,
+   "margin_true": -3.73,
+   "true_worst": [
+    "wafer",
+    "ARM-RCK",
+    "RCK-C10 nozzle brush (COTS, simplified)",
+    -0.73,
+    3.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WIO",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.73
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.35,
+   "margin_true": -3.19,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    26.81,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WIO",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.21,
+   "margin_true": -7.45,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    22.55,
+    30.0
+   ]
+  }
+ ],
+ "level_ok_true_fails": [
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 66.39,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.24,
+   "margin_true": -1.03,
+   "true_worst": [
+    "fork-tines",
+    "walls",
+    "FRM-ENC inner faces",
+    28.97,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 95.07,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.74
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.59,
+   "margin_true": -0.99,
+   "true_worst": [
+    "fork-tines",
+    "ARM-INT|part:ARM-INT-C12 park cradle column lower (COTS, 1 x 1/8 in tube)",
+    "ARM-INT-C12 park cradle column lower (COTS, 1 x 1/8 in tube)",
+    9.01,
+    10.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=False own=RCK,WIO",
+   "wafer": false,
+   "tilt_max_deg": 67.17,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.71
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.03,
+   "margin_true": -0.18,
+   "true_worst": [
+    "fork-tines",
+    "walls",
+    "FRM-ENC inner faces",
+    29.82,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=CTS-SPN,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.74
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.01,
+   "margin_true": -4.37,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    25.63,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=CTS-SPN,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.72
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.59,
+   "margin_true": -1.98,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    28.02,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=CUR-HOT,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.13,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "red",
+   "margin_level": 0.32,
+   "margin_true": -3.36,
+   "true_worst": [
+    "wafer",
+    "PRS-T3D",
+    "T3D-AIRCAP",
+    -0.36,
+    3.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WET-BNC",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.74
+   },
+   "level": "ok",
+   "true": "red",
+   "margin_level": 0.6,
+   "margin_true": -3.73,
+   "true_worst": [
+    "wafer",
+    "ARM-RCK",
+    "RCK-C10 nozzle brush (COTS, simplified)",
+    -0.73,
+    3.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WIO",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.73
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.35,
+   "margin_true": -3.19,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    26.81,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WIO",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.21,
+   "margin_true": -7.45,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    22.55,
+    30.0
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "path": "place WIO-CAS / approach",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.91,
+   "margin_true": 0.91
+  },
+  {
+   "path": "place WIO-CAS / final [131.0, 122.8, 182.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.6,
+   "margin_true": 0.6
+  },
+  {
+   "path": "place WIO-CAS / final [131.0, 122.8, 180.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.61,
+   "margin_true": 0.61
+  },
+  {
+   "path": "place WIO-CAS / final [131.0, 122.8, 177.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.61,
+   "margin_true": 0.61
+  },
+  {
+   "path": "place WIO-CAS / corridor [161.8, 207.4, 177.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.6,
+   "margin_true": 0.6
+  },
+  {
+   "path": "place WIO-CAS / corridor [161.8, 207.4, 227.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.91,
+   "margin_true": 0.91
+  },
+  {
+   "path": "pick WIO-CAS / approach",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.86,
+   "margin_true": 0.86
+  },
+  {
+   "path": "pick WIO-CAS / final [130.0, 120.0, 177.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.6,
+   "margin_true": 0.6
+  },
+  {
+   "path": "pick WIO-CAS / final [130.0, 120.0, 180.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.6,
+   "margin_true": 0.6
+  },
+  {
+   "path": "pick WIO-CAS / final [130.0, 120.0, 182.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.6,
+   "margin_true": 0.6
+  },
+  {
+   "path": "pick WIO-CAS / corridor [153.9, 185.8, 182.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.6,
+   "margin_true": 0.6
+  },
+  {
+   "path": "pick WIO-CAS / corridor [169.3, 228.1, 192.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.65,
+   "margin_true": 0.65
+  },
+  {
+   "path": "pick WIO-CAS / corridor [169.3, 228.1, 232.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.47,
+   "margin_true": 1.47
+  },
+  {
+   "path": "place WIO-PAL / approach",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 4.02,
+   "margin_true": 4.02
+  },
+  {
+   "path": "place WIO-PAL / corridor [255.0, 120.0, 162.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.89,
+   "margin_true": 3.89
+  },
+  {
+   "path": "place WIO-PAL / final [255.0, 120.0, 160.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.91,
+   "margin_true": 3.91
+  },
+  {
+   "path": "place WIO-PAL / final [255.0, 120.0, 157.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.02,
+   "margin_true": 1.02
+  },
+  {
+   "path": "place WIO-PAL / corridor [231.1, 185.8, 157.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.0,
+   "margin_true": 1.0
+  },
+  {
+   "path": "place WIO-PAL / corridor [231.1, 185.8, 190.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.02,
+   "margin_true": 1.02
+  },
+  {
+   "path": "pick WIO-PAL / approach",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 2.65,
+   "margin_true": 2.65
+  },
+  {
+   "path": "pick WIO-PAL / corridor [231.1, 185.8, 157.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.01,
+   "margin_true": 1.01
+  },
+  {
+   "path": "pick WIO-PAL / corridor [255.0, 120.0, 157.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.0,
+   "margin_true": 1.0
+  },
+  {
+   "path": "pick WIO-PAL / final [255.0, 120.0, 160.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.02,
+   "margin_true": 1.02
+  },
+  {
+   "path": "pick WIO-PAL / final [255.0, 120.0, 162.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.91,
+   "margin_true": 3.91
+  },
+  {
+   "path": "pick WIO-PAL / corridor [255.0, 120.0, 190.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.89,
+   "margin_true": 3.89
+  },
+  {
+   "path": "pick WIO-PAL / corridor [231.1, 185.8, 190.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 2.35,
+   "margin_true": 2.35
+  },
+  {
+   "path": "place CTS-SPN / approach",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 2.85,
+   "margin_true": 2.85
+  },
+  {
+   "path": "place CTS-SPN / corridor [528.0, 140.0, 145.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.24,
+   "margin_true": 1.24
+  },
+  {
+   "path": "place CTS-SPN / corridor [528.0, 140.0, 127.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.84,
+   "margin_true": 1.84
+  },
+  {
+   "path": "place CTS-SPN / final [528.0, 140.0, 125.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 2.8,
+   "margin_true": 2.8
+  },
+  {
+   "path": "place CTS-SPN / final [528.0, 140.0, 122.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 2.8,
+   "margin_true": 2.8
+  },
+  {
+   "path": "place CTS-SPN / corridor [470.9, 158.5, 122.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.58,
+   "margin_true": 0.58
+  },
+  {
+   "path": "place CTS-SPN / corridor [470.9, 158.5, 145.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.74,
+   "margin_true": 1.74
+  },
+  {
+   "path": "place CTS-SPN / corridor [394.9, 183.3, 145.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.55,
+   "margin_true": 1.55
+  },
+  {
+   "path": "pick CTS-SPN / approach",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 2.05,
+   "margin_true": 2.05
+  },
+  {
+   "path": "pick CTS-SPN / corridor [470.9, 158.5, 145.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.55,
+   "margin_true": 1.55
+  },
+  {
+   "path": "pick CTS-SPN / corridor [470.9, 158.5, 122.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.75,
+   "margin_true": 1.75
+  },
+  {
+   "path": "pick CTS-SPN / corridor [528.0, 140.0, 122.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.58,
+   "margin_true": 0.58
+  },
+  {
+   "path": "pick CTS-SPN / final [528.0, 140.0, 125.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 2.8,
+   "margin_true": 2.8
+  },
+  {
+   "path": "pick CTS-SPN / final [528.0, 140.0, 127.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 2.81,
+   "margin_true": 2.81
+  },
+  {
+   "path": "pick CTS-SPN / corridor [528.0, 140.0, 145.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.84,
+   "margin_true": 1.84
+  },
+  {
+   "path": "pick CTS-SPN / corridor [398.2, 192.4, 145.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.24,
+   "margin_true": 1.24
+  },
+  {
+   "path": "place WET-BNC / approach",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.42,
+   "margin_true": 3.42
+  },
+  {
+   "path": "place WET-BNC / opening [805.0, 690.0, 175.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.79,
+   "margin_true": 0.79
+  },
+  {
+   "path": "place WET-BNC / corridor [805.0, 690.0, 152.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.78,
+   "margin_true": 0.78
+  },
+  {
+   "path": "place WET-BNC / final [805.0, 690.0, 150.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.79,
+   "margin_true": 0.79
+  },
+  {
+   "path": "place WET-BNC / final [805.0, 690.0, 147.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.79,
+   "margin_true": 0.79
+  },
+  {
+   "path": "place WET-BNC / corridor [746.1, 678.6, 147.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.79,
+   "margin_true": 0.79
+  },
+  {
+   "path": "place WET-BNC / corridor [746.1, 678.6, 175.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.73,
+   "margin_true": 1.73
+  },
+  {
+   "path": "place WET-BNC / opening [664.6, 662.7, 175.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.01
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.74,
+   "margin_true": 1.74
+  },
+  {
+   "path": "pick WET-BNC / approach",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.42,
+   "margin_true": 3.42
+  },
+  {
+   "path": "pick WET-BNC / opening [746.1, 678.6, 175.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.74,
+   "margin_true": 1.74
+  },
+  {
+   "path": "pick WET-BNC / corridor [746.1, 678.6, 147.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.73,
+   "margin_true": 1.73
+  },
+  {
+   "path": "pick WET-BNC / corridor [805.0, 690.0, 147.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.79,
+   "margin_true": 0.79
+  },
+  {
+   "path": "pick WET-BNC / final [805.0, 690.0, 150.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.78,
+   "margin_true": 0.78
+  },
+  {
+   "path": "pick WET-BNC / final [805.0, 690.0, 152.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.78,
+   "margin_true": 0.78
+  },
+  {
+   "path": "pick WET-BNC / corridor [805.0, 690.0, 175.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.78,
+   "margin_true": 0.78
+  },
+  {
+   "path": "pick WET-BNC / opening [664.6, 662.7, 175.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.78,
+   "margin_true": 0.78
+  },
+  {
+   "path": "place CUR-HOT / approach",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.98,
+   "margin_true": 3.98
+  },
+  {
+   "path": "place CUR-HOT / corridor [860.0, 458.0, 162.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.97,
+   "margin_true": 3.97
+  },
+  {
+   "path": "place CUR-HOT / final [860.0, 458.0, 160.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.97,
+   "margin_true": 3.97
+  },
+  {
+   "path": "place CUR-HOT / final [860.0, 458.0, 157.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.98,
+   "margin_true": 3.98
+  },
+  {
+   "path": "place CUR-HOT / corridor [836.7, 371.1, 157.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.23,
+   "margin_true": 0.23
+  },
+  {
+   "path": "place CUR-HOT / corridor [836.7, 371.1, 190.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.14,
+   "margin_true": 0.14
+  },
+  {
+   "path": "pick CUR-HOT / approach",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.81,
+   "margin_true": 3.81
+  },
+  {
+   "path": "pick CUR-HOT / corridor [836.7, 371.1, 157.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.14,
+   "margin_true": 0.14
+  },
+  {
+   "path": "pick CUR-HOT / corridor [860.0, 458.0, 157.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.23,
+   "margin_true": 0.23
+  },
+  {
+   "path": "pick CUR-HOT / final [860.0, 458.0, 160.0]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.97,
+   "margin_true": 3.97
+  },
+  {
+   "path": "pick CUR-HOT / final [860.0, 458.0, 162.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.98,
+   "margin_true": 3.98
+  },
+  {
+   "path": "pick CUR-HOT / corridor [860.0, 458.0, 190.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.98,
+   "margin_true": 3.98
+  },
+  {
+   "path": "pick CUR-HOT / corridor [836.7, 371.1, 190.0]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.95,
+   "margin_true": 1.95
+  },
+  {
+   "path": "place PRS-CHK / approach",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.48,
+   "margin_true": 3.48
+  },
+  {
+   "path": "place PRS-CHK / corridor [210.0, 650.0, 357.5]",
+   "wafer": true,
+   "tilt_max_deg": 0.01,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.01
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.08,
+   "margin_true": 1.08
+  },
+  {
+   "path": "place PRS-CHK / corridor [210.0, 650.0, 344.5]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.08,
+   "margin_true": 1.08
+  },
+  {
+   "path": "place PRS-CHK / final [210.0, 650.0, 342.5]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.49,
+   "margin_true": 1.49
+  },
+  {
+   "path": "place PRS-CHK / final [210.0, 650.0, 339.5]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.49,
+   "margin_true": 1.49
+  },
+  {
+   "path": "place PRS-CHK / corridor [390.0, 650.0, 339.5]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.49,
+   "margin_true": 1.49
+  },
+  {
+   "path": "place PRS-CHK / corridor [390.0, 650.0, 357.5]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 2.84,
+   "margin_true": 2.84
+  },
+  {
+   "path": "pick PRS-CHK / approach",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 3.48,
+   "margin_true": 3.48
+  },
+  {
+   "path": "pick PRS-CHK / corridor [390.0, 650.0, 339.5]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 2.84,
+   "margin_true": 2.84
+  },
+  {
+   "path": "pick PRS-CHK / corridor [210.0, 650.0, 339.5]",
+   "wafer": false,
+   "tilt_max_deg": 0.01,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.01
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.49,
+   "margin_true": 1.49
+  },
+  {
+   "path": "pick PRS-CHK / final [210.0, 650.0, 342.5]",
+   "wafer": false,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.49,
+   "margin_true": 1.49
+  },
+  {
+   "path": "pick PRS-CHK / final [210.0, 650.0, 344.5]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.49,
+   "margin_true": 1.49
+  },
+  {
+   "path": "pick PRS-CHK / corridor [210.0, 650.0, 357.5]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.08,
+   "margin_true": 1.08
+  },
+  {
+   "path": "pick PRS-CHK / corridor [390.0, 650.0, 357.5]",
+   "wafer": true,
+   "tilt_max_deg": 0.0,
+   "offset_mm": {
+    "wafer": 0.0,
+    "fork-tines": 0.0
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 1.08,
+   "margin_true": 1.08
+  },
+  {
+   "path": "couple RCK:5 / lift \u2265 30 mm vertical",
+   "wafer": false,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.13,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.6,
+   "margin_true": 0.6
+  },
+  {
+   "path": "release RCK:5 / approach",
+   "wafer": false,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.13,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.6,
+   "margin_true": 0.6
+  },
+  {
+   "path": "release RCK:5 / corridor [650.0, 450.0, 202.0]",
+   "wafer": false,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.13,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.6,
+   "margin_true": 0.6
+  },
+  {
+   "path": "release RCK:5 / dock [650.0, 450.0, 200.0]",
+   "wafer": false,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.6,
+   "margin_true": 0.6
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 84.47,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 66.39,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.24,
+   "margin_true": -1.03,
+   "true_worst": [
+    "fork-tines",
+    "walls",
+    "FRM-ENC inner faces",
+    28.97,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 100.53,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.77
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.54,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 66.39,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.77
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.41,
+   "margin_true": 0.41
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 83.9,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.51
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 66.39,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.74
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.3,
+   "margin_true": 0.3
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 95.07,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.74
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.59,
+   "margin_true": -0.99,
+   "true_worst": [
+    "fork-tines",
+    "ARM-INT|part:ARM-INT-C12 park cradle column lower (COTS, 1 x 1/8 in tube)",
+    "ARM-INT-C12 park cradle column lower (COTS, 1 x 1/8 in tube)",
+    9.01,
+    10.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 66.39,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=False own=CUR-HOT,RCK",
+   "wafer": false,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=False own=CUR-HOT,RCK",
+   "wafer": false,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=False own=PRS,RCK",
+   "wafer": false,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=False own=RCK,WET-BNC",
+   "wafer": false,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=False own=RCK,WIO",
+   "wafer": false,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.34,
+   "margin_true": 0.34
+  },
+  {
+   "path": "transit fork wafer=False own=RCK,WIO",
+   "wafer": false,
+   "tilt_max_deg": 67.17,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.71
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.03,
+   "margin_true": -0.18,
+   "true_worst": [
+    "fork-tines",
+    "walls",
+    "FRM-ENC inner faces",
+    29.82,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=False own=RCK,WIO",
+   "wafer": false,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.15,
+   "margin_true": 0.15
+  },
+  {
+   "path": "transit fork wafer=False own=RCK,WIO",
+   "wafer": false,
+   "tilt_max_deg": 79.46,
+   "offset_mm": {
+    "wafer": 100.13,
+    "fork-tines": 137.77
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.12
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 68.64,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.12,
+   "margin_true": 0.12
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 66.39,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.01,
+   "margin_true": 0.01
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 66.39,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.75
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.07,
+   "margin_true": 0.07
+  },
+  {
+   "path": "transit fork wafer=False own=RCK",
+   "wafer": false,
+   "tilt_max_deg": 87.45,
+   "offset_mm": {
+    "wafer": 100.13,
+    "fork-tines": 137.73
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=True own=CTS-SPN,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.74
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.01,
+   "margin_true": -4.37,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    25.63,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=CTS-SPN,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.72
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.59,
+   "margin_true": -1.98,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    28.02,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=CUR-HOT,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=True own=CUR-HOT,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.13,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "red",
+   "margin_level": 0.32,
+   "margin_true": -3.36,
+   "true_worst": [
+    "wafer",
+    "PRS-T3D",
+    "T3D-AIRCAP",
+    -0.36,
+    3.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=PRS,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=True own=PRS,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=True own=PRS,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=True own=PRS,RCK",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WET-BNC",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.74
+   },
+   "level": "ok",
+   "true": "red",
+   "margin_level": 0.6,
+   "margin_true": -3.73,
+   "true_worst": [
+    "wafer",
+    "ARM-RCK",
+    "RCK-C10 nozzle brush (COTS, simplified)",
+    -0.73,
+    3.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WIO",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.73
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.35,
+   "margin_true": -3.19,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    26.81,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WIO",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.08,
+   "margin_true": 0.08
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WIO",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WIO",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.07,
+   "margin_true": 0.07
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WIO",
+   "wafer": true,
+   "tilt_max_deg": 69.8,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.73
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.2,
+   "margin_true": 0.2
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WIO",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "amber",
+   "margin_level": 0.21,
+   "margin_true": -7.45,
+   "true_worst": [
+    "wafer",
+    "FRM-ENC|part:ffu_filter_H13",
+    "ffu_filter_H13",
+    22.55,
+    30.0
+   ]
+  },
+  {
+   "path": "transit fork wafer=True own=RCK,WIO",
+   "wafer": true,
+   "tilt_max_deg": 65.0,
+   "offset_mm": {
+    "wafer": 100.12,
+    "fork-tines": 137.7
+   },
+   "level": "ok",
+   "true": "ok",
+   "margin_level": 0.59,
+   "margin_true": 0.59
+  }
+ ],
+ "seconds": 282.8
+}

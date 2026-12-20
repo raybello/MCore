@@ -1,39 +1,40 @@
 # Phase 3 · GPU clearance evaluator, safety invariants and CMDP (MCORE-265)
 
 - **Plane:** [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (SW-ORC), epic [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/)
-- **Timestamp (UTC):** `2026-12-19T12:18:43Z` · **Git SHA:** `2bd3e0fc33a42106a53462505426c9da71289893` · **GPU:** NVIDIA GeForce RTX 5070 Ti · twin pack geometry `d2d25f07ba6c1e75`
+- **Timestamp (UTC):** `2026-12-20T02:24:55Z` · **Git SHA:** `7589243bf1528c0396c96ce1f1f4b116cf4c5c68` · **GPU:** NVIDIA GeForce RTX 5070 Ti · twin pack geometry `03a7f9e29e99968e`
 - **Exit criterion (0 false negatives vs `mcore_twin_native`):** **PASS** — 0 false negatives, 0 rule-selection mismatches, 0 twin pairs the evaluator does not check.
 
 > Training aid only. The authoritative shield is `mcore_orc.twin` / `mcore_twin_native` (ADR-0025); the evaluator is never in the path from a policy to the arm.
 
 ## 1. Parity on sampled cell states
 
-500 states, weighted toward the rule boundaries (`scripts/p3_parity_states.py`, native twin in WSL2: 38.8 states/s single-pose `check_path`). State kinds: boundary:ARM_OTHER_STATION 30, boundary:ARM_OWN_STATION 25, boundary:CRADLE_FIT 15, boundary:CRADLE_ZONE 15, boundary:DECK 2, boundary:JOINT_MARGIN 15, boundary:PAIR_RULE 20, boundary:SELF 8, boundary:SELF_NEAR 2, boundary:SHUTTER_BAND 15, boundary:SIGMA_MIN 15, boundary:STRUCT_ARM 25, boundary:STRUCT_DECK 10, boundary:STRUCT_ELC 10, boundary:STRUCT_ENC 20, boundary:TOOL_OTHER_STATION 25, boundary:TOOL_OWN_STATION 25, boundary:TOOL_RAISED_LID 20, boundary:WALLS 20, random 183.
+500 states, weighted toward the rule boundaries (`scripts/p3_parity_states.py`, native twin in WSL2: 38.4 states/s single-pose `check_path`). State kinds: boundary:ARM_OTHER_STATION 30, boundary:ARM_OWN_STATION 25, boundary:CRADLE_FIT 15, boundary:CRADLE_ZONE 15, boundary:DECK 2, boundary:JOINT_MARGIN 15, boundary:PAIR_RULE 20, boundary:SELF 14, boundary:SELF_NEAR 1, boundary:SHUTTER_BAND 15, boundary:SIGMA_MIN 15, boundary:STRUCT_ARM 25, boundary:STRUCT_DECK 12, boundary:STRUCT_ELC 10, boundary:STRUCT_ENC 20, boundary:TOOL_OTHER_STATION 25, boundary:TOOL_OWN_STATION 25, boundary:TOOL_RAISED_LID 20, boundary:WALLS 20, random 176.
 Evaluator models: link point spheres (the twin's icospheres, radius max(r, 1)/0.93), vendor link meshes (vertex + edge samples, spacing 0.5 mm) against the park cradle, tool meshes (face samples, covering radius <= 0.5 mm), the true wafer (0.55 mm, `wee_params.WAFER_T_MAX`; the twin uses a 0.6 mm prism). Distances are exact (to the covering radii) below rule + 5.0 mm, lower bounds above.
 
-**State level** (any twin violation): TP 378 · FP 4 · **FN 0** · TN 118.
+**State level** (any twin violation): TP 372 · FP 5 · **FN 0** · TN 123.
 
 | Rule class | TP | FP | FN | TN | worst disagreement where the twin is under its rule [mm] (n) | max evaluator above twin there [mm] |
 |---|---:|---:|---:|---:|---:|---:|
-| ARM_OTHER_STATION | 344 | 1 | **0** | 61683 | 0.740 (131) | +0.003 |
-| ARM_OWN_STATION | 63 | 1 | **0** | 9824 | 0.688 (31) | -0.009 |
-| TOOL_OTHER_STATION | 182 | 5 | **0** | 24441 | 0.502 (91) | -0.382 |
-| TOOL_OWN_STATION | 186 | 6 | **0** | 3347 | 0.504 (58) | -0.381 |
-| TOOL_RAISED_LID | 40 | 4 | **0** | 315 | 0.495 (37) | -0.429 |
-| PAIR_RULE | 26 | 5 | **0** | 1080 | 0.497 (21) | -0.423 |
-| STRUCT_ARM | 477 | 5 | **0** | 2082 | 0.717 (156) | -0.007 |
-| STRUCT_ENC | 1084 | 12 | **0** | 1166 | 5.456 (590) | +0.005 |
-| STRUCT_DECK | 51 | 0 | **0** | 53 | 0.502 (17) | -0.023 |
-| STRUCT_ELC | 42 | 0 | **0** | 80 | 0.644 (23) | -0.017 |
-| CRADLE_FIT | 1 | 2 | **0** | 327 | 0.245 (1) | -0.245 |
-| CRADLE_ZONE | 171 | 6 | **0** | 806 | 0.503 (64) | -0.235 |
-| WALLS | 632 | 0 | **0** | 3615 | 0.054 (135) | +0.054 |
-| DECK | 12 | 0 | **0** | 2488 | 0.004 (2) | +0.004 |
-| SELF | 101 | 1 | **0** | 13127 | 0.502 (14) | -0.234 |
-| SELF_NEAR | 3 | 1 | **0** | 2496 | – | – |
+| ARM_OTHER_STATION | 322 | 4 | **0** | 61768 | 0.744 (125) | -0.001 |
+| ARM_OWN_STATION | 58 | 1 | **0** | 9625 | 0.742 (26) | -0.002 |
+| TOOL_OTHER_STATION | 191 | 4 | **0** | 24424 | 0.503 (117) | -0.364 |
+| TOOL_OWN_STATION | 174 | 12 | **0** | 3203 | 0.503 (52) | -0.367 |
+| TOOL_RAISED_LID | 27 | 1 | **0** | 345 | 0.498 (25) | -0.426 |
+| PAIR_RULE | 28 | 3 | **0** | 1080 | 0.493 (19) | -0.384 |
+| STRUCT_ARM | 467 | 8 | **0** | 3542 | 18.062 (169) | -0.010 |
+| STRUCT_ENC | 1199 | 7 | **0** | 1134 | 0.735 (647) | +0.004 |
+| STRUCT_DECK | 73 | 3 | **0** | 48 | 0.502 (30) | -0.000 |
+| STRUCT_ELC | 47 | 2 | **0** | 103 | 0.644 (27) | -0.002 |
+| CRADLE_FIT | 0 | 0 | **0** | 345 | – | – |
+| CRADLE_ZONE | 151 | 4 | **0** | 861 | 0.501 (59) | -0.235 |
+| WALLS | 631 | 0 | **0** | 3612 | 0.036 (140) | +0.036 |
+| DECK | 8 | 0 | **0** | 2492 | 0.003 (4) | +0.003 |
+| SELF | 167 | 2 | **0** | 13032 | 0.502 (27) | -0.232 |
+| SELF_NEAR | 2 | 0 | **0** | 2498 | – | – |
 | JOINT_MARGIN | 110 | 0 | **0** | 390 | 0.000 (110) | +0.000 |
-| SHUTTER_BAND | 47 | 0 | **0** | 453 | – | – |
-| SIGMA_MIN | 42 | 0 | **0** | 458 | 0.000 (42) | +0.000 |
+| SHUTTER_BAND | 43 | 0 | **0** | 457 | – | – |
+| SIGMA_MIN | 46 | 0 | **0** | 454 | 0.000 (46) | +0.000 |
+| PADDLE_TILT | 52 | 0 | **0** | 448 | 0.000 (81) | +0.000 |
 
 Where the twin is under its rule it has used its fine model (point spheres; the exact link mesh at the cradle), so the two answers are comparable: the evaluator is never more than 0.06 mm above the twin there (walls: the true wafer is 0.05 mm thinner than the twin's prism). Where the twin is at or above its rule it reports its grown-hull pre-check, a looser model, so the evaluator can read several mm more; both call those pairs clear. False positives come from the covering radii (<= 0.5 mm), the sphere radius rounding, and the vendor-mesh check at the cradle (section 4). The largest gap where the twin is under its rule is on the enclosure: the wafer against the roof panel, which has the FFU opening (not closed, so the winding-number sign reads points under the opening as partly inside), evaluator up to 5.5 mm lower: stricter, never laxer.
 
@@ -45,12 +46,12 @@ Boundary quotas not met (too few candidate pairs near the rule in the seed pool;
 
 | What | envs | time per call | states or env-steps / s | peak memory |
 |---|---:|---:|---:|---|
-| evaluator alone, parity states (boundary-heavy) | 256 | 0.39805 s | 643.1 states/s | torch 435.9 MiB |
-| evaluator alone, parity states (boundary-heavy) | 1024 | 1.23647 s | 828.2 states/s | torch 905.5 MiB |
-| CMDP core step (kinematic), transit states | 256 | 0.1566 s | 1635.2 env-steps/s | torch 207.8 MiB |
-| CMDP core step (kinematic), transit states | 1024 | 0.3081 s | 3323.3 env-steps/s | torch 788.4 MiB |
-| Isaac Lab DirectRLEnv (PhysX arm + core) | 256 | 0.3673 s | 697.0 env-steps/s | GPU 0 3899 MiB (nvidia-smi) |
-| Isaac Lab DirectRLEnv (PhysX arm + core) | 1024 | 0.6781 s | 1510.2 env-steps/s | GPU 0 5007 MiB (nvidia-smi) |
+| evaluator alone, parity states (boundary-heavy) | 256 | 0.39651 s | 645.6 states/s | torch 449.0 MiB |
+| evaluator alone, parity states (boundary-heavy) | 1024 | 1.14774 s | 892.2 states/s | torch 975.9 MiB |
+| CMDP core step (kinematic), transit states | 256 | 0.1615 s | 1585.2 env-steps/s | torch 239.5 MiB |
+| CMDP core step (kinematic), transit states | 1024 | 0.3388 s | 3022.3 env-steps/s | torch 795.2 MiB |
+| Isaac Lab DirectRLEnv (PhysX arm + core) | 256 | 0.364 s | 703.3 env-steps/s | GPU 0 4282 MiB (nvidia-smi) |
+| Isaac Lab DirectRLEnv (PhysX arm + core) | 1024 | 0.6966 s | 1469.9 env-steps/s | GPU 0 5372 MiB (nvidia-smi) |
 
 All runs stay under the 10 GiB VRAM limit. The evaluator evaluates every twin rule every step; most of its time is the winding-number BVH queries of the pairs within the refine margin.
 
@@ -68,26 +69,27 @@ Every value is read at run time; none is retyped. `twin_rules.load_twin_rules` r
 | `rules.tool_own_station` | 3.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:10` |
 | `rules.tool_raised_lid` | 10.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:11` |
 | `rules.joint_margin_deg` | 10.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:12` |
-| `structure.rules.ARM` | 10.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:56` |
-| `structure.rules.ENC` | 30.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:57` |
-| `structure.rules.DECK` | 10.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:58` |
-| `structure.rules.ELC` | 20.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:59` |
-| `structure.cradle.fit_floor` | 1.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:68` |
-| `structure.cradle.zone_floor` | 5.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:69` |
-| `structure.cradle.zone_mm` | 60.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:70` |
-| `structure.cradle.parts` | ['ARM-INT-P0[789] park cradle*', 'ARM-INT-C1[2-5] park cradle*'] | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:64` |
-| `structure.cradle.seating` | {'ARM-INT-P08 park cradle head link3': ['link3'], 'ARM-INT-P09 park cradle head link6': ['link6']} | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:65` |
-| `shutter_band.x` | [696.0, 715.0] | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:96` |
-| `shutter_band.clearance` | 10.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:97` |
-| `walls.x` | [30.0, 970.0] | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:15` |
-| `walls.y` | [30.0, 820.0] | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:16` |
-| `walls.roof_z` | 980.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:17` |
-| `walls.deck_z` | 186.18 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:18` |
-| `pair_rules[tool-fork x PRS-DCK]` | 2.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:79` |
-| `pair_rules[fork-tines x PRS-DCK]` | 2.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:80` |
-| `pair_rules[wafer x PRS-DCK]` | 2.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:81` |
-| `pair_rules[fork-neck x PRS-DCK]` | 2.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:82` |
-| `pair_rules[tool-docking x PRS-DCK]` | -1000000000.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:83` |
+| `rules.wafer_paddle_tilt_deg` | 30.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:13` |
+| `structure.rules.ARM` | 10.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:57` |
+| `structure.rules.ENC` | 30.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:58` |
+| `structure.rules.DECK` | 10.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:59` |
+| `structure.rules.ELC` | 20.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:60` |
+| `structure.cradle.fit_floor` | 1.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:70` |
+| `structure.cradle.zone_floor` | 5.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:71` |
+| `structure.cradle.zone_mm` | 60.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:72` |
+| `structure.cradle.parts` | ['ARM-INT-P0[789] park cradle*', 'ARM-INT-P1[01] park cradle*', 'ARM-INT-C1[2-5] park cradle*'] | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:65` |
+| `structure.cradle.seating` | {'ARM-INT-P08 park cradle head link3': ['link3'], 'ARM-INT-P09 park cradle head link6': ['link6']} | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:67` |
+| `shutter_band.x` | [696.0, 715.0] | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:98` |
+| `shutter_band.clearance` | 10.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:99` |
+| `walls.x` | [30.0, 970.0] | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:16` |
+| `walls.y` | [30.0, 820.0] | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:17` |
+| `walls.roof_z` | 980.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:18` |
+| `walls.deck_z` | 186.18 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:19` |
+| `pair_rules[tool-fork x PRS-DCK]` | 2.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:81` |
+| `pair_rules[fork-tines x PRS-DCK]` | 2.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:82` |
+| `pair_rules[wafer x PRS-DCK]` | 2.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:83` |
+| `pair_rules[fork-neck x PRS-DCK]` | 2.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:84` |
+| `pair_rules[tool-docking x PRS-DCK]` | -1000000000.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:85` |
 | `self_rule_mm` | 5.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:32` |
 | `self_near_rule_mm` | 0.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:33` |
 | `sigma_min_m_rad` | 0.1 | `stations/arm-station/units/arm-integration/02-design/calcs/study.py:15` |
@@ -112,8 +114,8 @@ Every value is read at run time; none is retyped. `twin_rules.load_twin_rules` r
 | `iso10218` | ISO 10218-1 | `00-program/decisions/ADR-0019-arm-cat1-stop-guard-locking-development-mode.md:32` |
 | `wafer_slip_mm` | 0.5 | `00-program/interfaces/ICD-03-wafer-handoff.md:148` |
 | `never_slips` | never slips on the paddle | `stations/arm-station/units/arm-integration/01-requirements/requirements.md:25` |
-| `moving_mass_kg` | 4.3 | `stations/arm-station/units/arm-integration/02-design/calcs/arm_calcs.py:274` |
-| `kinetic_energy_cap_j` | None | `UNVERIFIED: no MCore, SAF-HAZ or ICD source; derived reference 0.134 J = 0.5 x 4.3 kg (stations/arm-station/units/arm-integration/02-design/calcs/arm_calcs.py:274) x (250 mm/s)^2, not a requirement` |
+| `moving_mass_kg` | 4.3 | `stations/arm-station/units/arm-integration/02-design/calcs/arm_calcs.py:275` |
+| `kinetic_energy_cap_j` | None | `UNVERIFIED: no MCore, SAF-HAZ or ICD source; derived reference 0.134 J = 0.5 x 4.3 kg (stations/arm-station/units/arm-integration/02-design/calcs/arm_calcs.py:275) x (250 mm/s)^2, not a requirement` |
 | `iso10218_clause` | None | `UNVERIFIED: ADR-0019 cites ISO 10218-1 reduced speed without a clause (SAF-HAZ fmea_build.py says 'clause UNVERIFIED')` |
 
 ### MCORE-265 rule list vs the sources (the source wins)
@@ -127,22 +129,23 @@ Every value is read at run time; none is retyped. `twin_rules.load_twin_rules` r
 | `tool_other_station` | 20.0 | 20.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:9`) | same |
 | `tool_own_station` | 3.0 | 3.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:10`) | same |
 | `tool_raised_lid` | 10.0 | 10.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:11`) | same |
-| `prs_dck_pair` | 2.0 | 2.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:79`) | same |
-| `shutter_band_x0` | 696.0 | 696.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:96`) | same |
-| `shutter_band_x1` | 715.0 | 715.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:96`) | same |
-| `shutter_band_clearance` | 10.0 | 10.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:97`) | same |
-| `cradle_fit_floor` | 1.0 | 1.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:68`) | same |
-| `cradle_zone_floor` | 5.0 | 5.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:69`) | same |
+| `prs_dck_pair` | 2.0 | 2.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:81`) | same |
+| `shutter_band_x0` | 696.0 | 696.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:98`) | same |
+| `shutter_band_x1` | 715.0 | 715.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:98`) | same |
+| `shutter_band_clearance` | 10.0 | 10.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:99`) | same |
+| `cradle_fit_floor` | 1.0 | 1.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:70`) | same |
+| `cradle_zone_floor` | 5.0 | 5.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:71`) | same |
 | `joint_margin_deg` | 10.0 | 10.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:12`) | same |
 | `sigma_min_m_rad` | 0.1 | 0.1 (`stations/arm-station/units/arm-integration/02-design/calcs/study.py:15`) | same |
-| `structure.rules.ARM` | – | 10.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:56`) | not in the Plane list (added) |
-| `structure.rules.ENC` | – | 30.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:57`) | not in the Plane list (added) |
-| `structure.rules.DECK` | – | 10.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:58`) | not in the Plane list (added) |
-| `structure.rules.ELC` | – | 20.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:59`) | not in the Plane list (added) |
-| `structure.cradle.zone_mm` | – | 60.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:70`) | not in the Plane list (added) |
+| `structure.rules.ARM` | – | 10.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:57`) | not in the Plane list (added) |
+| `structure.rules.ENC` | – | 30.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:58`) | not in the Plane list (added) |
+| `structure.rules.DECK` | – | 10.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:59`) | not in the Plane list (added) |
+| `structure.rules.ELC` | – | 20.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:60`) | not in the Plane list (added) |
+| `structure.cradle.zone_mm` | – | 60.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:72`) | not in the Plane list (added) |
 | `selfcol.SELF_RULE_MM` | – | 5.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:32`) | not in the Plane list (added) |
 | `selfcol.NEAR_RULE_MM` | – | 0.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:33`) | not in the Plane list (added) |
-| `pair_rules[tool-docking x PRS-DCK]` | – | -1000000000.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:83`) | not in the Plane list (added) |
+| `rules.wafer_paddle_tilt_deg` | – | 30.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:13`) | not in the Plane list (added) |
+| `pair_rules[tool-docking x PRS-DCK]` | – | -1000000000.0 (`platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:85`) | not in the Plane list (added) |
 | `sigma_min source` | – | 0.1 (`stations/arm-station/units/arm-integration/02-design/calcs/study.py:15`) | ARM-INT pose acceptance, not a twin.yaml rule |
 
 ## 4. Twin link model vs the vendor link meshes: found in MCORE-265, fixed in MCORE-271
@@ -151,7 +154,7 @@ The ARM-INT point model does not enclose the B601-DM vendor collision meshes, an
 
 | Exact vendor-mesh check of every link pair the native twin passes, 500 parity states | before | after |
 |---|---:|---:|
-| link pairs passed and checked | 4641 | 4271 |
+| link pairs passed and checked | 4641 | 5758 |
 | **passed with the vendor mesh under the rule** | 15 | **0** |
 | tightest margin [mm] | -13.671 (link2 → `ARM-INT|part:ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)`) | 0.019 (link4 → `ARM-INT|part:ARM-INT-P08 park cradle head link3`) |
 
@@ -166,11 +169,35 @@ Point-model coverage of the vendor meshes (vertices; `p3_twin_vendor_gap.json`):
 | link5 | 7954 | 8 (0.1 %) | 3.64 | 0.44 |
 | link6 | 7932 | 4 (0.05 %) | 0.53 | 0.39 |
 
-Over the whole vendor surface the gap is larger (link2 up to 28.8 mm between its joint-end spheres, `mcore_orc/twin/data/link_model.npz`), which is why a 'vendor mesh only within rule + gap' filter was rejected. GPU screen after the fix: 12 pairs where the evaluator's vendor lower bound is under the rule while the twin passes, 0 at or below 0 mm; the exact check above clears all of them (lower-bound slack).
+Over the whole vendor surface the gap is larger (link2 up to 28.8 mm between its joint-end spheres, `mcore_orc/twin/data/link_model.npz`), which is why a 'vendor mesh only within rule + gap' filter was rejected. GPU screen after the fix: 10 pairs where the evaluator's vendor lower bound is under the rule while the twin passes, 0 at or below 0 mm; the exact check above clears all of them (lower-bound slack).
+
+## 4b. MCORE-266 Step 0b: hull containment and the paddle frame
+
+Found by the rerun of this parity at the PR #109 cradle and fixed in [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) Step 0b, in `mcore_orc.twin` and `mcore_twin_native` alike (SW-ORC design 8.10):
+
+| Exact vendor-mesh check, 500 parity states | before Step 0b | after |
+|---|---:|---:|
+| link pairs passed and checked | 5526 | 5758 |
+| **passed with the vendor mesh under the rule** | 1 | **0** |
+| tightest margin [mm] | -7.44 | 0.019 |
+
+Before: state 313, `link3` → `ARM-INT|part:ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped)` passed at 11.91 mm while the vendor mesh was at 2.56 mm (rule 10.0): the whole spigot lay inside the link's convex check hull, and mesh distances are surface to surface. Now a static part with a vertex inside the hull makes the hull no bound, and the exact models decide.
+
+**Paddle frame.** The twin drew the wafer prism and the tine boxes level at the fork TCP with the heading of the flange axis; the evaluator copied it and the CMDP took its wafer tilt and friction cone from it. That is the ARM-WEE paddle frame only in the hand-off orientation; the stored wafer transits tilted the paddle up to 105.7 deg. The paddle frame is now rigid on the flange in the twin, the native twin and the evaluator (`export_twin_pack.py` writes `r_flange_paddle`; an older pack is refused). The owner then bounded the paddle tilt with a wafer (`rules.wafer_paddle_tilt_deg`, 30 deg; rule class `PADDLE_TILT` above, a CMDP cost and a barrier); the stored wafer transits were re-planned through a level wafer hub.
+
+| Check (`scripts/verify_p3_paddle_frame.py`, every sample of the stored wafer transits) | value |
+|---|---:|
+| samples | 153 |
+| paddle tilt max / mean [deg] | 28.88 / 12.79 |
+| evaluator paddle frame vs `wee_params.flange_in_fp`: rotation / origin [mm] max error | 3.3e-16 / 2.3e-13 |
+| CMDP tilt vs the reference tilt, max error [deg] | 3.9e-09 |
+| CMDP friction-cone use at rest vs g sin t / (mu_s (g cos t + F_vac / m)), max error | 1.8e-11 |
+| largest friction-cone use at rest (mu_s 0.25, vacuum on) | 0.1086 |
+| **pass** | **True** |
 
 ## 5. CMDP
 
-Asymmetric actor-critic: actor 34 / critic 63 observations, 6 actions (bounded delta-joint at the SW-ORC 60 deg/s cap, first-order velocity filter, TCP speed cap, Cat 1 stop override), control step 0.01667 s. Rewards, costs and terminations: `mcore_isaac_rl/cmdp_spec.py`.
+Asymmetric actor-critic: actor 34 / critic 64 observations, 6 actions (bounded delta-joint at the SW-ORC 60 deg/s cap, first-order velocity filter, TCP speed cap, Cat 1 stop override), control step 0.01667 s. Rewards, costs and terminations: `mcore_isaac_rl/cmdp_spec.py`.
 
 ![Sample episode](../img/p3_episode_barrier.gif)
 

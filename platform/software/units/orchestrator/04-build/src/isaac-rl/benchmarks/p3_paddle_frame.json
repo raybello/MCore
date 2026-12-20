@@ -1,0 +1,16 @@
+{
+ "plane_item": "MCORE-266",
+ "samples": 153,
+ "tilt_max_deg": 28.88,
+ "tilt_mean_deg": 12.79,
+ "paddle_rotation_max_err": 3.3306690738754696e-16,
+ "paddle_origin_max_err_mm": 2.2737367544323206e-13,
+ "cmdp_tilt_max_err_deg": 3.930890772350167e-09,
+ "cmdp_eta_max_err": 1.7909775389161516e-11,
+ "eta_max": 0.1086,
+ "mu_s": 0.25,
+ "vacuum_hold_force_n": 1.591798645156351,
+ "wafer_mass_kg": 0.0096,
+ "reference": "wee_params.flange_in_fp (ARM-WEE), composed with the evaluator's flange frame",
+ "pass": true
+}

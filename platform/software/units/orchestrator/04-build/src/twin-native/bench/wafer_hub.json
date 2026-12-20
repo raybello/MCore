@@ -1,0 +1,650 @@
+{
+ "plane_item": "MCORE-266",
+ "hub_deg": [
+  0.0,
+  -70.0,
+  -35.0,
+  60.0,
+  0.0,
+  0.0
+ ],
+ "hub_tilt_deg": 65.0,
+ "candidates": 54,
+ "pick": {
+  "q_deg": [
+   -23.921,
+   -101.055,
+   -36.735,
+   15.288,
+   -59.447,
+   -77.978
+  ],
+  "tcp_offset_mm": [
+   -50.0,
+   100.0,
+   50.0
+  ],
+  "heading_deg": 180,
+  "margin_mm": 14.82,
+  "joint_margin_deg": 30.51,
+  "sigma_min_m_rad": 0.1345,
+  "tilt_deg": 0.0,
+  "worst_pair": [
+   "link4",
+   "SELF:fork-neck",
+   19.82,
+   5.0,
+   "lower bound"
+  ]
+ },
+ "top": [
+  {
+   "q_deg": [
+    -23.921,
+    -101.055,
+    -36.735,
+    15.288,
+    -59.447,
+    -77.978
+   ],
+   "tcp_offset_mm": [
+    -50.0,
+    100.0,
+    50.0
+   ],
+   "heading_deg": 180,
+   "margin_mm": 14.82,
+   "joint_margin_deg": 30.51,
+   "sigma_min_m_rad": 0.1345,
+   "tilt_deg": 0.0,
+   "worst_pair": [
+    "link4",
+    "SELF:fork-neck",
+    19.82,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -23.921,
+    -91.366,
+    -41.676,
+    29.918,
+    -59.447,
+    -77.978
+   ],
+   "tcp_offset_mm": [
+    -50.0,
+    100.0,
+    100.0
+   ],
+   "heading_deg": 180,
+   "margin_mm": 14.82,
+   "joint_margin_deg": 30.51,
+   "sigma_min_m_rad": 0.1281,
+   "tilt_deg": 0.0,
+   "worst_pair": [
+    "link4",
+    "SELF:fork-neck",
+    19.82,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -23.921,
+    -84.889,
+    -48.845,
+    43.562,
+    -59.447,
+    -77.977
+   ],
+   "tcp_offset_mm": [
+    -50.0,
+    100.0,
+    150.0
+   ],
+   "heading_deg": 180,
+   "margin_mm": 14.82,
+   "joint_margin_deg": 30.51,
+   "sigma_min_m_rad": 0.1255,
+   "tilt_deg": 0.001,
+   "worst_pair": [
+    "link4",
+    "SELF:fork-neck",
+    19.82,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -39.306,
+    -77.362,
+    -42.686,
+    45.573,
+    -59.514,
+    -78.722
+   ],
+   "tcp_offset_mm": [
+    0.0,
+    100.0,
+    150.0
+   ],
+   "heading_deg": 165,
+   "margin_mm": 14.43,
+   "joint_margin_deg": 30.44,
+   "sigma_min_m_rad": 0.1025,
+   "tilt_deg": 0.0,
+   "worst_pair": [
+    "link4",
+    "WET-EXH",
+    34.43,
+    20.0,
+    "exact"
+   ]
+  },
+  {
+   "q_deg": [
+    -74.37,
+    -95.253,
+    -43.96,
+    61.967,
+    -57.028,
+    -117.13
+   ],
+   "tcp_offset_mm": [
+    100.0,
+    50.0,
+    100.0
+   ],
+   "heading_deg": 150,
+   "margin_mm": 12.43,
+   "joint_margin_deg": 27.99,
+   "sigma_min_m_rad": 0.1137,
+   "tilt_deg": 0.001,
+   "worst_pair": [
+    "link4",
+    "SELF:fork-neck",
+    17.43,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -37.407,
+    -89.502,
+    -35.777,
+    69.71,
+    -53.191,
+    -129.51
+   ],
+   "tcp_offset_mm": [
+    -50.0,
+    -50.0,
+    100.0
+   ],
+   "heading_deg": 195,
+   "margin_mm": 11.66,
+   "joint_margin_deg": 20.24,
+   "sigma_min_m_rad": 0.1105,
+   "tilt_deg": 0.001,
+   "worst_pair": [
+    "link5",
+    "SELF:tool-fork",
+    16.66,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -23.149,
+    -100.442,
+    -51.407,
+    54.758,
+    -59.013,
+    -105.979
+   ],
+   "tcp_offset_mm": [
+    -50.0,
+    50.0,
+    100.0
+   ],
+   "heading_deg": 195,
+   "margin_mm": 11.65,
+   "joint_margin_deg": 30.94,
+   "sigma_min_m_rad": 0.1338,
+   "tilt_deg": 0.001,
+   "worst_pair": [
+    "link5",
+    "SELF:tool-fork",
+    16.65,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -23.148,
+    -94.504,
+    -57.891,
+    67.179,
+    -59.013,
+    -105.978
+   ],
+   "tcp_offset_mm": [
+    -50.0,
+    50.0,
+    150.0
+   ],
+   "heading_deg": 195,
+   "margin_mm": 11.65,
+   "joint_margin_deg": 22.78,
+   "sigma_min_m_rad": 0.1342,
+   "tilt_deg": 0.0,
+   "worst_pair": [
+    "link5",
+    "SELF:tool-fork",
+    16.65,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -28.742,
+    -94.282,
+    -43.03,
+    61.112,
+    -57.271,
+    -116.063
+   ],
+   "tcp_offset_mm": [
+    -50.0,
+    0.0,
+    100.0
+   ],
+   "heading_deg": 195,
+   "margin_mm": 11.62,
+   "joint_margin_deg": 28.84,
+   "sigma_min_m_rad": 0.1109,
+   "tilt_deg": 0.001,
+   "worst_pair": [
+    "link5",
+    "SELF:tool-fork",
+    16.62,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -74.37,
+    -104.837,
+    -39.531,
+    47.955,
+    -57.028,
+    -117.13
+   ],
+   "tcp_offset_mm": [
+    100.0,
+    50.0,
+    50.0
+   ],
+   "heading_deg": 150,
+   "margin_mm": 11.31,
+   "joint_margin_deg": 32.93,
+   "sigma_min_m_rad": 0.1126,
+   "tilt_deg": 0.0,
+   "worst_pair": [
+    "link2",
+    "SELF:link6",
+    16.31,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -19.306,
+    -114.721,
+    -57.059,
+    39.749,
+    -59.721,
+    -98.565
+   ],
+   "tcp_offset_mm": [
+    -50.0,
+    100.0,
+    50.0
+   ],
+   "heading_deg": 195,
+   "margin_mm": 10.23,
+   "joint_margin_deg": 30.23,
+   "sigma_min_m_rad": 0.1671,
+   "tilt_deg": 0.0,
+   "worst_pair": [
+    "link4",
+    "SELF:tool-fork",
+    15.23,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -19.307,
+    -107.451,
+    -61.138,
+    51.099,
+    -59.721,
+    -98.566
+   ],
+   "tcp_offset_mm": [
+    -50.0,
+    100.0,
+    100.0
+   ],
+   "heading_deg": 195,
+   "margin_mm": 10.23,
+   "joint_margin_deg": 30.23,
+   "sigma_min_m_rad": 0.1637,
+   "tilt_deg": 0.0,
+   "worst_pair": [
+    "link4",
+    "SELF:tool-fork",
+    15.23,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -19.307,
+    -102.211,
+    -67.363,
+    62.563,
+    -59.721,
+    -98.566
+   ],
+   "tcp_offset_mm": [
+    -50.0,
+    100.0,
+    150.0
+   ],
+   "heading_deg": 195,
+   "margin_mm": 10.23,
+   "joint_margin_deg": 27.39,
+   "sigma_min_m_rad": 0.1627,
+   "tilt_deg": 0.001,
+   "worst_pair": [
+    "link4",
+    "SELF:tool-fork",
+    15.23,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -28.745,
+    -104.002,
+    -38.521,
+    46.89,
+    -57.27,
+    -116.07
+   ],
+   "tcp_offset_mm": [
+    -50.0,
+    0.0,
+    50.0
+   ],
+   "heading_deg": 195,
+   "margin_mm": 9.63,
+   "joint_margin_deg": 32.68,
+   "sigma_min_m_rad": 0.1097,
+   "tilt_deg": 0.001,
+   "worst_pair": [
+    "link2",
+    "SELF:link5",
+    14.63,
+    5.0,
+    "lower bound"
+   ]
+  },
+  {
+   "q_deg": [
+    -74.367,
+    -116.882,
+    -37.717,
+    34.091,
+    -57.028,
+    -117.124
+   ],
+   "tcp_offset_mm": [
+    100.0,
+    50.0,
+    0.0
+   ],
+   "heading_deg": 150,
+   "margin_mm": 8.92,
+   "joint_margin_deg": 32.93,
+   "sigma_min_m_rad": 0.1138,
+   "tilt_deg": 0.001,
+   "worst_pair": [
+    "fork-tines",
+    "PRS-T3D",
+    11.92,
+    3.0,
+    "exact"
+   ]
+  }
+ ],
+ "hub_wafer_deg_row": {
+  "q_deg": [
+   -23.921,
+   -91.366,
+   -41.676,
+   29.918,
+   -59.447,
+   -77.978
+  ],
+  "tcp_offset_mm": [
+   -50.0,
+   100.0,
+   100.0
+  ],
+  "heading_deg": 180,
+  "margin_mm": 14.82,
+  "joint_margin_deg": 30.51,
+  "sigma_min_m_rad": 0.1281,
+  "tilt_deg": 0.0,
+  "worst_pair": [
+   "link4",
+   "SELF:fork-neck",
+   19.82,
+   5.0,
+   "lower bound"
+  ]
+ },
+ "hold": {
+  "q_deg": [
+   -23.921,
+   -91.366,
+   -41.676,
+   29.918,
+   -59.447,
+   -77.978
+  ],
+  "tilt_deg": 0.0,
+  "CTS lid closed": {
+   "status": "ok",
+   "cradle": {
+    "pair": [
+     "link1",
+     "ARM-INT|part:ARM-INT-P10 park cradle cantilever link3"
+    ],
+    "distance_mm": 81.11,
+    "rule_mm": 10.0,
+    "bound": false,
+    "margin_mm": 71.11
+   },
+   "cts_spn": {
+    "pair": [
+     "link1",
+     "CTS-SPN"
+    ],
+    "distance_mm": 151.38,
+    "rule_mm": 20.0,
+    "bound": true,
+    "margin_mm": 131.38
+   },
+   "cts_lid": {
+    "pair": [
+     "link1",
+     "CTS-SPN|CTS-SPN.lid"
+    ],
+    "distance_mm": 171.81,
+    "rule_mm": 20.0,
+    "bound": true,
+    "margin_mm": 151.81
+   }
+  },
+  "CTS lid raised": {
+   "status": "ok",
+   "cradle": {
+    "pair": [
+     "link1",
+     "ARM-INT|part:ARM-INT-P10 park cradle cantilever link3"
+    ],
+    "distance_mm": 81.11,
+    "rule_mm": 10.0,
+    "bound": false,
+    "margin_mm": 71.11
+   },
+   "cts_spn": {
+    "pair": [
+     "link1",
+     "CTS-SPN|CTS-SPN.lid"
+    ],
+    "distance_mm": 130.22,
+    "rule_mm": 20.0,
+    "bound": true,
+    "margin_mm": 110.22
+   },
+   "cts_lid": {
+    "pair": [
+     "link1",
+     "CTS-SPN|CTS-SPN.lid"
+    ],
+    "distance_mm": 130.22,
+    "rule_mm": 20.0,
+    "bound": true,
+    "margin_mm": 110.22
+   }
+  },
+  "every lid and the shutter open": {
+   "status": "ok",
+   "cradle": {
+    "pair": [
+     "link1",
+     "ARM-INT|part:ARM-INT-P10 park cradle cantilever link3"
+    ],
+    "distance_mm": 81.11,
+    "rule_mm": 10.0,
+    "bound": false,
+    "margin_mm": 71.11
+   },
+   "cts_spn": {
+    "pair": [
+     "link1",
+     "CTS-SPN|CTS-SPN.lid"
+    ],
+    "distance_mm": 130.22,
+    "rule_mm": 20.0,
+    "bound": true,
+    "margin_mm": 110.22
+   },
+   "cts_lid": {
+    "pair": [
+     "link1",
+     "CTS-SPN|CTS-SPN.lid"
+    ],
+    "distance_mm": 130.22,
+    "rule_mm": 20.0,
+    "bound": true,
+    "margin_mm": 110.22
+   }
+  }
+ },
+ "exact_margin": {
+  "model": "strict twin (mcore_orc.twin), exact meshes",
+  "smallest": {
+   "pair": [
+    "link6",
+    "SELF:fork-neck"
+   ],
+   "distance_mm": 32.96,
+   "rule_mm": 5.0,
+   "margin_mm": 27.96,
+   "lower_bound": false
+  },
+  "exact": true,
+  "five_smallest": [
+   {
+    "pair": [
+     "link6",
+     "SELF:fork-neck"
+    ],
+    "distance_mm": 32.96,
+    "rule_mm": 5.0,
+    "margin_mm": 27.96,
+    "lower_bound": false
+   },
+   {
+    "pair": [
+     "link5",
+     "WET-EXH"
+    ],
+    "distance_mm": 49.79,
+    "rule_mm": 20.0,
+    "margin_mm": 29.79,
+    "lower_bound": true
+   },
+   {
+    "pair": [
+     "link3",
+     "SELF:link6"
+    ],
+    "distance_mm": 36.9,
+    "rule_mm": 5.0,
+    "margin_mm": 31.9,
+    "lower_bound": false
+   },
+   {
+    "pair": [
+     "wafer",
+     "PRS-CHK"
+    ],
+    "distance_mm": 54.03,
+    "rule_mm": 20.0,
+    "margin_mm": 34.03,
+    "lower_bound": true
+   },
+   {
+    "pair": [
+     "fork-neck",
+     "PRS-CHK"
+    ],
+    "distance_mm": 57.15,
+    "rule_mm": 20.0,
+    "margin_mm": 37.15,
+    "lower_bound": true
+   }
+  ]
+ }
+}

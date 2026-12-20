@@ -1,0 +1,898 @@
+{
+ "plane_item": "MCORE-266",
+ "geometry": "03a7f9e29e99968e",
+ "sample_step": "validator.sample_path: 4 mm TCP chord, 1 deg per joint",
+ "part_a": {
+  "components": 627,
+  "smallest_distinct": [
+   {
+    "body": "PRS-T2P",
+    "part": "T2P-NEEDLES",
+    "faces": 12,
+    "extents_mm": [
+     0.09,
+     0.09,
+     0.9
+    ],
+    "count": 32
+   },
+   {
+    "body": "PRS-T1S",
+    "part": "ball5",
+    "faces": 648,
+    "extents_mm": [
+     1.98,
+     1.99,
+     1.99
+    ],
+    "count": 1
+   },
+   {
+    "body": "PRS-T1S",
+    "part": "ball3",
+    "faces": 648,
+    "extents_mm": [
+     1.98,
+     1.99,
+     1.99
+    ],
+    "count": 1
+   },
+   {
+    "body": "PRS-T1S",
+    "part": "ball4",
+    "faces": 648,
+    "extents_mm": [
+     1.98,
+     1.99,
+     1.99
+    ],
+    "count": 1
+   },
+   {
+    "body": "PRS-T1S",
+    "part": "magnet",
+    "faces": 140,
+    "extents_mm": [
+     1.99,
+     1.99,
+     2.0
+    ],
+    "count": 1
+   },
+   {
+    "body": "PRS-T1S",
+    "part": "T1S-MOV",
+    "faces": 12,
+    "extents_mm": [
+     0.71,
+     1.2,
+     3.0
+    ],
+    "count": 3
+   },
+   {
+    "body": "ARM-RCK",
+    "part": "RCK-C01 PEEK balls s1 (COTS, simplified)",
+    "faces": 648,
+    "extents_mm": [
+     3.97,
+     3.97,
+     3.98
+    ],
+    "count": 3
+   },
+   {
+    "body": "ARM-RCK",
+    "part": "RCK-C01 PEEK balls s4 (COTS, simplified)",
+    "faces": 648,
+    "extents_mm": [
+     3.97,
+     3.97,
+     3.98
+    ],
+    "count": 3
+   },
+   {
+    "body": "ARM-RCK",
+    "part": "RCK-C01 PEEK balls s2 (COTS, simplified)",
+    "faces": 648,
+    "extents_mm": [
+     3.97,
+     3.97,
+     3.98
+    ],
+    "count": 3
+   },
+   {
+    "body": "ARM-RCK",
+    "part": "RCK-C01 PEEK balls s3 (COTS, simplified)",
+    "faces": 648,
+    "extents_mm": [
+     3.97,
+     3.97,
+     3.98
+    ],
+    "count": 3
+   },
+   {
+    "body": "ARM-RCK",
+    "part": "RCK-C01 PEEK balls s5 (COTS, simplified)",
+    "faces": 648,
+    "extents_mm": [
+     3.97,
+     3.97,
+     3.98
+    ],
+    "count": 3
+   },
+   {
+    "body": "ARM-WEE",
+    "part": "WEE-C03 M3x10 SHCS plate screw +x+y (COTS, simplified)",
+    "faces": 140,
+    "extents_mm": [
+     3.0,
+     5.48,
+     5.48
+    ],
+    "count": 1
+   },
+   {
+    "body": "ARM-WEE",
+    "part": "WEE-C03 M3x10 SHCS plate screw +x-y (COTS, simplified)",
+    "faces": 140,
+    "extents_mm": [
+     3.0,
+     5.48,
+     5.48
+    ],
+    "count": 1
+   },
+   {
+    "body": "ARM-WEE",
+    "part": "WEE-C03 M3x10 SHCS plate screw -x+y (COTS, simplified)",
+    "faces": 140,
+    "extents_mm": [
+     3.0,
+     5.48,
+     5.48
+    ],
+    "count": 1
+   },
+   {
+    "body": "WET-EXH",
+    "part": "cabinet_door",
+    "faces": 16,
+    "extents_mm": [
+     3.18,
+     5.67,
+     5.67
+    ],
+    "count": 2
+   }
+  ],
+  "thinnest_distinct": [
+   {
+    "body": "ARM-WEE",
+    "part": "WEE-C04 channel film, polyimide (COTS, simplified)",
+    "faces": 408,
+    "extents_mm": [
+     0.07,
+     98.8,
+     133.6
+    ],
+    "count": 1
+   },
+   {
+    "body": "PRS-T2P",
+    "part": "T2P-NEEDLES",
+    "faces": 12,
+    "extents_mm": [
+     0.09,
+     0.09,
+     0.9
+    ],
+    "count": 32
+   },
+   {
+    "body": "PRS-T3D",
+    "part": "T3D-NEEDLE",
+    "faces": 12,
+    "extents_mm": [
+     0.35,
+     0.35,
+     6.0
+    ],
+    "count": 2
+   },
+   {
+    "body": "ARM-RCK",
+    "part": "RCK-C11 scribe tip target Si (COTS, simplified)",
+    "faces": 12,
+    "extents_mm": [
+     0.5,
+     10.0,
+     10.0
+    ],
+    "count": 1
+   },
+   {
+    "body": "PRS-CHK",
+    "part": "WAFER",
+    "faces": 148,
+    "extents_mm": [
+     0.53,
+     97.14,
+     99.97
+    ],
+    "count": 1
+   },
+   {
+    "body": "PRS-T1S",
+    "part": "T1S-MOV",
+    "faces": 12,
+    "extents_mm": [
+     0.71,
+     1.2,
+     3.0
+    ],
+    "count": 3
+   },
+   {
+    "body": "PRS-T2P",
+    "part": "T2P-EPX",
+    "faces": 12,
+    "extents_mm": [
+     0.8,
+     3.2,
+     12.0
+    ],
+    "count": 1
+   },
+   {
+    "body": "WIO-PAL",
+    "part": "WIO-PAL-C05 TSL1401CL line sensor + IR-pass filter (COTS, simplified)",
+    "faces": 12,
+    "extents_mm": [
+     1.0,
+     4.0,
+     9.13
+    ],
+    "count": 1
+   },
+   {
+    "body": "PRS-T1S",
+    "part": "stylus_tip",
+    "faces": 440,
+    "extents_mm": [
+     1.0,
+     1.0,
+     10.0
+    ],
+    "count": 1
+   },
+   {
+    "body": "ARM-INT|part:ARM-INT-C14 park cradle shim-ring pads (COTS, simplified)",
+    "part": "ARM-INT-C14 park cradle shim-ring pads (COTS, simplified)",
+    "faces": 288,
+    "extents_mm": [
+     1.0,
+     11.95,
+     11.95
+    ],
+    "count": 3
+   },
+   {
+    "body": "ARM-RCK",
+    "part": "RCK-C08 shim-ring pads A (COTS, simplified)",
+    "faces": 288,
+    "extents_mm": [
+     1.0,
+     11.95,
+     11.95
+    ],
+    "count": 3
+   },
+   {
+    "body": "ARM-RCK",
+    "part": "RCK-C08 shim-ring pads B (COTS, simplified)",
+    "faces": 288,
+    "extents_mm": [
+     1.0,
+     11.95,
+     11.95
+    ],
+    "count": 3
+   },
+   {
+    "body": "ARM-RCK",
+    "part": "RCK-C08 shim-ring pads D (COTS, simplified)",
+    "faces": 288,
+    "extents_mm": [
+     1.0,
+     11.95,
+     11.95
+    ],
+    "count": 3
+   },
+   {
+    "body": "ARM-RCK",
+    "part": "RCK-C08 shim-ring pads C (COTS, simplified)",
+    "faces": 288,
+    "extents_mm": [
+     1.0,
+     11.95,
+     11.95
+    ],
+    "count": 3
+   },
+   {
+    "body": "FDR-TRY",
+    "part": "TRY-GELPAD-3",
+    "faces": 12,
+    "extents_mm": [
+     1.0,
+     47.0,
+     47.0
+    ],
+    "count": 1
+   }
+  ],
+  "closed_pieces": {
+   "wafer prism (twin, 0.6 thick)": {
+    "extents_mm": [
+     0.6,
+     94.6,
+     100.0
+    ],
+    "static_parts_that_fit": 35,
+    "examples": [
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ]
+    ]
+   },
+   "fork-tines box": {
+    "extents_mm": [
+     3.0,
+     10.0,
+     72.0
+    ],
+    "static_parts_that_fit": 85,
+    "examples": [
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ]
+    ]
+   },
+   "tool-none / tool-fork cylinder": {
+    "extents_mm": [
+     35.0,
+     60.0,
+     60.0
+    ],
+    "static_parts_that_fit": 383,
+    "examples": [
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ]
+    ]
+   },
+   "tool-docking nose cylinder": {
+    "extents_mm": [
+     40.0,
+     40.0,
+     90.0
+    ],
+    "static_parts_that_fit": 384,
+    "examples": [
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ],
+     [
+      "T2P-NEEDLES",
+      [
+       0.09,
+       0.09,
+       0.9
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ "part_b": {
+  "paths": 195,
+  "intervals": 16634,
+  "subsamples": 78526,
+  "unproven_intervals": 14541,
+  "max_L": 8.303,
+  "max_L_kind": {
+   "link": {
+    "L_mm": 8.303,
+    "body": "link4",
+    "path": "transit fork wafer=True own=CUR-HOT,RCK",
+    "qa": [
+     -128.783,
+     -126.744,
+     -71.433,
+     24.464,
+     -54.848,
+     -80.979
+    ],
+    "qb": [
+     -128.133,
+     -126.357,
+     -71.805,
+     24.187,
+     -54.003,
+     -80.246
+    ]
+   },
+   "tool": {
+    "L_mm": 7.079,
+    "body": "fork-tines",
+    "path": "transit fork wafer=True own=RCK,WET-BNC",
+    "qa": [
+     -30.413,
+     -61.131,
+     -50.213,
+     44.436,
+     2.656,
+     -7.394
+    ],
+    "qb": [
+     -30.535,
+     -60.702,
+     -50.354,
+     44.634,
+     3.591,
+     -6.469
+    ]
+   },
+   "wafer": {
+    "L_mm": 7.182,
+    "body": "wafer",
+    "path": "transit fork wafer=True own=RCK,WET-BNC",
+    "qa": [
+     -30.413,
+     -61.131,
+     -50.213,
+     44.436,
+     2.656,
+     -7.394
+    ],
+    "qb": [
+     -30.535,
+     -60.702,
+     -50.354,
+     44.634,
+     3.591,
+     -6.469
+    ]
+   }
+  },
+  "unproven_examples": [
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.0,
+    "rule_mm": 0.0,
+    "L_mm": 12.922
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.11,
+    "rule_mm": 0.0,
+    "L_mm": 12.915
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.22,
+    "rule_mm": 0.0,
+    "L_mm": 12.911
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.33,
+    "rule_mm": 0.0,
+    "L_mm": 12.916
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 0.98,
+    "rule_mm": 0.0,
+    "L_mm": 12.45
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.44,
+    "rule_mm": 0.0,
+    "L_mm": 12.896
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.07,
+    "rule_mm": 0.0,
+    "L_mm": 12.481
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.55,
+    "rule_mm": 0.0,
+    "L_mm": 12.889
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.66,
+    "rule_mm": 0.0,
+    "L_mm": 12.891
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.75,
+    "rule_mm": 0.0,
+    "L_mm": 12.87
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.82,
+    "rule_mm": 0.0,
+    "L_mm": 12.871
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.89,
+    "rule_mm": 0.0,
+    "L_mm": 12.845
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.95,
+    "rule_mm": 0.0,
+    "L_mm": 12.832
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 2.02,
+    "rule_mm": 0.0,
+    "L_mm": 12.818
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 0.93,
+    "rule_mm": 0.0,
+    "L_mm": 11.727
+   },
+   {
+    "path": "transit fork wafer=False own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.42,
+    "rule_mm": 0.0,
+    "L_mm": 12.215
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 0.97,
+    "rule_mm": 0.0,
+    "L_mm": 11.745
+   },
+   {
+    "path": "transit fork wafer=False own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.35,
+    "rule_mm": 0.0,
+    "L_mm": 12.121
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.01,
+    "rule_mm": 0.0,
+    "L_mm": 11.766
+   },
+   {
+    "path": "transit fork wafer=False own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.29,
+    "rule_mm": 0.0,
+    "L_mm": 12.03
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.05,
+    "rule_mm": 0.0,
+    "L_mm": 11.773
+   },
+   {
+    "path": "transit fork wafer=False own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.23,
+    "rule_mm": 0.0,
+    "L_mm": 11.951
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 2.09,
+    "rule_mm": 0.0,
+    "L_mm": 12.793
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.09,
+    "rule_mm": 0.0,
+    "L_mm": 11.785
+   },
+   {
+    "path": "transit fork wafer=True own=RCK,WIO",
+    "pair": [
+     "link4",
+     "SELF",
+     "link6"
+    ],
+    "d_mm": 1.12,
+    "rule_mm": 0.0,
+    "L_mm": 11.811
+   }
+  ],
+  "unresolved": [],
+  "misses": [],
+  "breaches": [],
+  "paths_failing_at_samples": []
+ },
+ "seconds": 1523.2
+}
