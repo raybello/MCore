@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "plane_item": "MCORE-263",
-  "timestamp_utc": "2026-12-20T02:28:52Z",
-  "mcore_git_sha": "7589243bf1528c0396c96ce1f1f4b116cf4c5c68",
-  "transits_geometry_sha256": "03a7f9e29e99968e66b39ed0155ccd32d8095c4c08f5d8dd77d0ad5c264539ed",
-  "transits_geometry_hash16": "03a7f9e29e99968e",
-  "build_wall_clock_s": 16.123,
+  "timestamp_utc": "2026-12-20T20:01:44Z",
+  "mcore_git_sha": "ac4af752f4f39136b10913b406f98cd3f71c847d",
+  "transits_geometry_sha256": "48385c03110cfe367944934a17010f1063e9e7ae95432930d9951e1d4efc89ce",
+  "transits_geometry_hash16": "48385c03110cfe36",
+  "build_wall_clock_s": 16.805,
   "stage": {
     "meters_per_unit": 1.0,
     "up_axis": "Z",

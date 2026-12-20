@@ -59,11 +59,20 @@ def main() -> None:
                                                        "gate": S.GATES[a.gen],
                                                        "gate_passed": S.gate_passed(a.gen, nat["summary"]),
                                                        "episodes": rows}, indent=0))
-    for name in ("heldout_summary.json", "tracking.json"):
+    for name in ("heldout_summary.json", "tracking.json", "gate_check.json"):
         if (a.eval / name).exists():
             (out / name).write_text((a.eval / name).read_text())
     sel = pick(eps["episodes"], nat, 8)
-    keep = [eps["episodes"][i] for i in sel]
+    keep = []
+    for i in sel:   # rollouts.json stays small: the executed path at <= 60 Hz, no per-substep command logs
+        e = dict(eps["episodes"][i])
+        st = max(1, round(0.0167 / float(e.get("dt", 0.05))))
+        if st > 1:
+            e["traj"] = e["traj"][::st] + ([e["traj"][-1]] if (len(e["traj"]) - 1) % st else [])
+            e["dt"] = float(e["dt"]) * st
+        for k in ("traj_cmd", "traj_s", "traj_off"):
+            e.pop(k, None)
+        keep.append(e)
     (out / "rollouts.json").write_text(json.dumps({"meta": eps["meta"], "episodes": keep}))
     ck = Path(nat["meta"]["ckpt"])
     sha = hashlib.sha256(ck.read_bytes()).hexdigest() if ck.exists() else None

@@ -87,6 +87,7 @@ def main() -> None:
     ev = GpuClearanceEvaluator(load_twin_pack(rules=rules), rules)
     bg = _background(ev.pack, "plan")
     T = max(len(eps[i]["traj"]) for i in sel)
+    a.stride = max(a.stride, math.ceil(T / 60))   # about 60 frames per GIF, whatever the episode length
     frames_by = {}
     for i in sel:
         e = eps[i]

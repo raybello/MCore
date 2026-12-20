@@ -45,6 +45,10 @@ N_CLASS_OBS = len(C.BARRIER_CLASSES)
 DIST_CLASSES = tuple(i for i, c in enumerate(C.BARRIER_CLASSES)
                      if c not in (RuleClass.JOINT_MARGIN, RuleClass.SIGMA_MIN, RuleClass.SHUTTER_BAND,
                                   RuleClass.SELF_NEAR, RuleClass.PADDLE_TILT))
+# the provable gate's margins: static pairs (arm / tool / wafer to the cell) and self pairs (both bodies move: the gate
+# halves their margin); SELF_NEAR carries the 5 mm self rules the native twin applies (link3 - link6 at 5 mm)
+GATE_STATIC_CLASSES = tuple(i for i in DIST_CLASSES if C.BARRIER_CLASSES[i] != RuleClass.SELF)
+GATE_SELF_CLASSES = tuple(i for i, c in enumerate(C.BARRIER_CLASSES) if c in (RuleClass.SELF, RuleClass.SELF_NEAR))
 
 
 N_REF_OBS = 6 + 6 + 6 + 1 + 1 + 1   # reference point, look-ahead points, progress, remaining arc, last speed
@@ -81,8 +85,12 @@ class TransitConfig:
                                     # inertial feedforward stays inside the URDF effort limits (Gen 0 tracking: an
                                     # unlimited start step clipped it and left the path by up to 1 mm)
     offset_rate_rad_s: float = 0.20  # largest rate of change of the policy's offsets (bounds their velocity jumps)
-    gate_scale_mm: float = 10.0     # margin-gated residual (coordinator decision C, after the failed Gen 1 gate): the
-                                    # bound scales with clamp(reference margin / this, 0, 1); 0 = no gate
+    gate_mode: str = "provable"     # "provable": offset <= (margin - DR - gap) / S, a bound (coordinator option A);
+                                    # "heuristic": b x clamp(margin / gate_scale_mm) (first Gen 1 re-gate); "off"
+    gate_scale_mm: float = 10.0     # heuristic mode only
+    gate_S_mm_per_rad: float = 0.0  # provable mode: S (p4_spec.gate_constants, benchmarks/p4_gate_bound.json)
+    gate_gap_mm: float = 0.0        # provable mode: GPU-over-native gap, static pairs (benchmarks/p4_margin_gap.json)
+    gate_gap_self_mm: float = 0.0   # provable mode: the same for the self pairs
     gate_points: int = 96           # reference samples for the margin profile (GPU lower bound, at reset)
     gate_dr_mm: float = 0.5         # subtracted from the profile: station-pose DR (<= 0.23 mm, 0.15 deg) not applied
     time_per_ref_s: float = 2.0     # episode time limit: this x the reference's time with the cell's timing law
@@ -133,10 +141,14 @@ class TransitCore(CmdpCore):
         self.sd = torch.zeros(E, **f64)                                  # filtered path speed [rad/s, Chebyshev]
         self.step_limit = torch.full((E,), cfg.episode_steps, dtype=torch.long, device=dev)   # per-episode limit
         self.gate_s = torch.zeros(E, tcfg.gate_points, **f64)           # reference margin profile: arc positions
-        self.gate_g = torch.ones(E, tcfg.gate_points, **f64)            # ... and clamp(margin / scale, 0, 1)
+        self.gate_m = torch.full((E, tcfg.gate_points), 1e3, **f64)     # ... and the static margin there [mm]
+        self.gate_mself = torch.full((E, tcfg.gate_points), 1e3, **f64)  # ... and the self-pair margin [mm]
         self.gate_cache: dict[str, tuple[Any, Any]] = {}                # store row id -> (arc [rad], margin [mm])
         self.corner_v = torch.zeros(E, K_REF, **f64)                     # speed limit at each waypoint [rad/s]
         self.off = torch.zeros(E, 6, **f64)                              # filtered offset from the reference [rad]
+        self.s_prev = torch.zeros(E, **f64)                              # the step's start (the drive's path ramp)
+        self.off_prev = torch.zeros(E, 6, **f64)
+        self.path_ramp = torch.zeros(E, dtype=torch.bool, device=dev)
         # episode statistics (filled until the env resets the env)
         self.ep = {k: torch.zeros(E, **f64) for k in ("cost", "steps", "min_clear", "max_slip", "max_tilt",
                                                       "violation", "red", "drop", "success", "slip_fail",
@@ -224,7 +236,7 @@ class TransitCore(CmdpCore):
             v[env_ids] = math.inf if k in ("min_clear", "best_qerr") else (-1.0 if k == "tilt_at_loss" else 0.0)
         self.ep["start_qerr"][env_ids] = torch.rad2deg((q0 - goal_q).abs()).amax(1)
         self._gate_profile(env_ids, gate_info)
-        self.ep["gate_min_g"][env_ids] = self.gate_g[env_ids].amin(1)
+        self.ep["gate_min_g"][env_ids] = self.gate_m[env_ids].amin(1)   # smallest reference margin [mm]
 
     def reset(self, env_ids: torch.Tensor, q0_rad: torch.Tensor, goal_m: torch.Tensor, tool: torch.Tensor,
               wafer: torch.Tensor, lids: torch.Tensor, own_mask: torch.Tensor, absent: torch.Tensor) -> None:
@@ -298,8 +310,8 @@ class TransitCore(CmdpCore):
     GATE_CACHE_STEP_RAD = math.radians(1.5)   # spacing of a cached full-reference margin profile
 
     def _margins(self, q_rad: torch.Tensor, ctx_env: torch.Tensor) -> torch.Tensor:
-        """GPU lower-bound margin [mm] (smallest over the distance rule classes) of poses ``q_rad`` [N,6], each in the
-        scene of env ``ctx_env`` [N] (tool, wafer, stations served, lids, absent units), in batches."""
+        """GPU lower-bound margins [mm] of poses ``q_rad`` [N,6], each in the scene of env ``ctx_env`` [N] (tool,
+        wafer, stations served, lids, absent units), in batches: [N, 2] = (static pairs, self pairs)."""
         full = self.scene()
         ms = []
         B = 4096   # poses per evaluator call (all 2048 envs x 96 points at once ran out of the 16 GB)
@@ -307,8 +319,10 @@ class TransitCore(CmdpCore):
             e = ctx_env[i:i + B]
             sc = Scene(torch.rad2deg(q_rad[i:i + B]), full.tool[e], full.wafer[e], full.own_mask[e],
                        full.art_val[e], full.absent_unit[e])
-            ms.append(self.ev.evaluate(sc).class_margin[:, list(DIST_CLASSES)].amin(1))
-        return torch.cat(ms) if ms else torch.zeros(0, dtype=torch.float64, device=self.dev)
+            cm = self.ev.evaluate(sc).class_margin
+            ms.append(torch.stack([cm[:, list(GATE_STATIC_CLASSES)].amin(1),
+                                   cm[:, list(GATE_SELF_CLASSES)].amin(1)], 1))
+        return torch.cat(ms) if ms else torch.zeros(0, 2, dtype=torch.float64, device=self.dev)
 
     @torch.no_grad()
     def _gate_profile(self, env_ids: torch.Tensor, gate_info: list | None = None) -> None:
@@ -320,8 +334,9 @@ class TransitCore(CmdpCore):
         import numpy as np
         P = self.tcfg.gate_points
         n = len(env_ids)
-        if self.tcfg.gate_scale_mm <= 0 or n == 0:
-            self.gate_g[env_ids] = 1.0
+        if self.tcfg.gate_mode == "off" or n == 0:
+            self.gate_m[env_ids] = 1e3
+            self.gate_mself[env_ids] = 1e3
             return
         sj = torch.linspace(0.0, 1.0, P, dtype=torch.float64, device=self.dev)[None] * self.ref_L[env_ids, None]
         self.gate_s[env_ids] = sj
@@ -333,7 +348,7 @@ class TransitCore(CmdpCore):
                 qs.append(self.ref_at(self.s)[env_ids])
             self.s = s_save
             q = torch.stack(qs, 1).reshape(n * P, 6)
-            m = self._margins(q, env_ids.repeat_interleave(P)).reshape(n, P)
+            m = self._margins(q, env_ids.repeat_interleave(P)).reshape(n, P, 2)
         else:
             miss: dict[str, tuple[int, Any]] = {}
             for i, gi in enumerate(gate_info):
@@ -357,7 +372,7 @@ class TransitCore(CmdpCore):
                     self.gate_cache[key] = (pts, mm[off:off + ln])
                     off += ln
             sj_np = sj.cpu().numpy()
-            m_np = np.empty((n, P))
+            m_np = np.empty((n, P, 2))
             for i, gi in enumerate(gate_info):
                 pts, mar = self.gate_cache[gi[0]]
                 L_full = pts[-1]
@@ -365,9 +380,10 @@ class TransitCore(CmdpCore):
                 sf = s0 + sj_np[i] if gi[2] > 0 else L_full - s0 - sj_np[i]
                 sf = np.clip(sf, 0.0, L_full)
                 k = np.clip(np.searchsorted(pts, sf, side="right"), 1, len(pts) - 1)
-                m_np[i] = np.minimum(mar[k - 1], mar[k])
+                m_np[i] = np.minimum(mar[k - 1], mar[k])       # [P, 2]
             m = torch.as_tensor(m_np, dtype=torch.float64, device=self.dev)
-        self.gate_g[env_ids] = torch.clamp((m - self.tcfg.gate_dr_mm) / self.tcfg.gate_scale_mm, 0.0, 1.0)
+        self.gate_m[env_ids] = m[..., 0]
+        self.gate_mself[env_ids] = m[..., 1]
 
     def ref_at(self, s: torch.Tensor) -> torch.Tensor:
         """Reference joint vector [rad] at arc position ``s`` [rad] (piecewise linear in joint space, as the cell
@@ -394,15 +410,31 @@ class TransitCore(CmdpCore):
         return self.ev.frames(sc)["_tcp"].double()
 
     def gate_rad(self, s: torch.Tensor | None = None) -> torch.Tensor:
-        """Margin gate with lookahead: min over the profile points ahead of b g_j + k (s_j - s), k = offset rate /
-        joint speed cap (the fastest the offset can shrink per radian of arc). The offset can then always decay to
-        b g_j by the time the reference point reaches s_j: horizon b / k (3 deg x 1.047 / 0.2 = 15.7 deg of arc)."""
+        """Margin gate with lookahead: min over the profile points ahead of B_j + k (s_j - s), k = offset rate /
+        joint speed cap (the fastest the offset can shrink per radian of arc), so the offset can always decay to B_j
+        by the time the reference point reaches s_j (horizon b / k = 15.7 deg of arc).
+
+        Provable mode (coordinator option A): B_j = max(0, min(m_j - gap - DR, (m_self_j - gap_self) / 2)) / S. A
+        Chebyshev offset d moves every point of the arm, tool, paddle and wafer by at most S |d| (chord inequality,
+        S = sum of the joints' largest radii, ``twin-native/bench/gate_bound.py``), so a static pair keeps
+        >= m_j - S |d| and a self pair (both bodies move) >= m_self_j - 2 S |d|, of the reference's margins (GPU lower
+        bounds minus the measured GPU-over-native gaps, and the station DR for the static pairs).
+        Heuristic mode: B_j = b clamp((m_j - DR) / gate_scale_mm, 0, 1) (not a bound)."""
         s = self.s if s is None else s
         b = math.radians(self.tcfg.residual_bound_deg)
+        if self.tcfg.gate_mode == "off":
+            return torch.full_like(s, b)
         k = self.tcfg.offset_rate_rad_s / self.act.joint_speed_cap_rad_s
         step = self.gate_s[:, 1:2] - self.gate_s[:, 0:1]
         d = self.gate_s - s[:, None]
-        val = b * self.gate_g + k * torch.clamp(d, min=0.0)
+        if self.tcfg.gate_mode == "provable":
+            m_eff = torch.minimum(self.gate_m - self.tcfg.gate_gap_mm - self.tcfg.gate_dr_mm,
+                                  0.5 * (self.gate_mself - self.tcfg.gate_gap_self_mm))
+            bj = torch.clamp(m_eff, min=0.0) / self.tcfg.gate_S_mm_per_rad
+        else:
+            m_h = torch.minimum(self.gate_m, self.gate_mself)
+            bj = b * torch.clamp((m_h - self.tcfg.gate_dr_mm) / self.tcfg.gate_scale_mm, 0.0, 1.0)
+        val = bj + k * torch.clamp(d, min=0.0)
         val = torch.where(d >= -step, val, torch.full_like(val, math.inf))   # behind: only the current segment
         return torch.minimum(val.amin(1), torch.full_like(s, b))
 
@@ -440,6 +472,7 @@ class TransitCore(CmdpCore):
         self.abuf[0] = a
         a = self.abuf.gather(0, self.lat[None, :, None].expand(1, -1, ACTION_DIM))[0]
         det = self._detected() & self.wafer
+        self.s_prev, self.off_prev = self.s.clone(), self.off.clone()   # the drive ramps from here along the path
         alpha = self.act.filter_alpha
         dt = self.dt
         cap_j = self.act.joint_speed_cap_rad_s
@@ -526,6 +559,9 @@ class TransitCore(CmdpCore):
         self.speed = speed
         self.cmd_tcp = torch.where(det[:, None], self._fk_tcp(tgt), tcp_try)
         self.q_cmd = tgt
+        # the drive follows the reference polyline inside the step (through every corner it crosses) where the target
+        # is reference(s) + offset; else (vacuum-loss mode, the cap fallback, a joint-limit clamp) the straight ramp
+        self.path_ramp = ~det & ((self.ref_at(self.s) + self.off - tgt).abs().amax(1) < 1e-7)
         return tgt
 
     def _lost(self) -> torch.Tensor:

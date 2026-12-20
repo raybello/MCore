@@ -327,6 +327,7 @@ class Twin:
                               any(fnmatch.fnmatch(p.name, x) for x in ex["parts"]))]
         self._extra_rules = extra_rules
         self.rules = self.cfg["rules"]
+        self.PLAN_MARGIN = float(self.rules["plan_margin_mm"])
         self.articulation_values: dict[str, float] = {k: 0.0 for k in self.cfg.get("articulations", {})}
         self.absent: set[str] = set()  # units not in the scene now (a parked tool that is on the flange)
         self.pair_rules = {(p["body"], p["unit"]): p["rule"] for p in self.cfg.get("pair_rules", []) + self._extra_rules}
@@ -737,7 +738,9 @@ class Twin:
         f = K.flange(K.rad(list(q)))[:3, 3] * 1000.0
         return "approach" if float(np.linalg.norm(f - self._exit_flange)) <= float(cr["zone_mm"]) else None
 
-    PLAN_MARGIN = 0.5  # mm added to every rule in the planner's test, so planned paths pass the full check
+    # mm added to every rule in the planner's test, so planned paths pass the full check: twin.yaml
+    # rules.plan_margin_mm (set in __init__; the native planner reads the same value, MCORE-273)
+    PLAN_MARGIN: float
 
     def pose_ok(self, q_deg, tool: str | None = None, wafer: bool = False, own_station=None) -> bool:
         """Fast yes/no for the planner: every pair rule + PLAN_MARGIN met (early exit on the first failure)."""

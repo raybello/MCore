@@ -1,0 +1,54 @@
+{
+ "plane_item": "MCORE-266",
+ "references": 278,
+ "step_deg": 1.5,
+ "static": {
+  "poses": 32097,
+  "max_gap_mm": 16.327,
+  "p99_gap_mm": 1.492,
+  "share_positive": 0.04957,
+  "worst": {
+   "gap_mm": 16.327,
+   "ref": "heldout-rnd-9266-00109",
+   "pose_index": 29,
+   "gpu_mm": 18.437,
+   "native_mm": 2.11
+  },
+  "subtract_mm": 16.327,
+  "gpu_classes": [
+   "ARM_OTHER_STATION",
+   "ARM_OWN_STATION",
+   "TOOL_OTHER_STATION",
+   "TOOL_OWN_STATION",
+   "TOOL_RAISED_LID",
+   "PAIR_RULE",
+   "STRUCT_ARM",
+   "STRUCT_ENC",
+   "STRUCT_DECK",
+   "STRUCT_ELC",
+   "CRADLE_FIT",
+   "CRADLE_ZONE",
+   "WALLS",
+   "DECK"
+  ]
+ },
+ "self": {
+  "poses": 32097,
+  "max_gap_mm": 4.761,
+  "p99_gap_mm": 2.716,
+  "share_positive": 0.062,
+  "worst": {
+   "gap_mm": 4.761,
+   "ref": "heldout-rnd-9266-00025",
+   "pose_index": 153,
+   "gpu_mm": 5.011,
+   "native_mm": 0.25
+  },
+  "subtract_mm": 4.761,
+  "gpu_classes": [
+   "SELF",
+   "SELF_NEAR"
+  ]
+ },
+ "note": "gap = GPU margin - native margin at the same pose, static pairs and self pairs apart; positive means the GPU over-states the margin; the gate subtracts each category's largest positive gap (rounded up to 0.1 mm)"
+}

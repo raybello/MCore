@@ -445,6 +445,38 @@ Decision:
     planned to the hub. Each is >= 5 deg from every held-out start and goal, checked per pair.
 
   Figure: `img/p4_gen1_gate_compare.png` (`scripts/p4_gate_compare.py`).
+* **The heuristic gate, then the provable gate (coordinator option A, 2026-12-20).**
+  * The 10 mm heuristic gate passed (99.64 %) with one amber: recipe leg park -> WIO, link6 at 1.37 mm from the park
+    cradle head against the 5 mm approach-zone floor.
+  * **The zones agree:** at that pose the GPU evaluator also applies the 5 mm approach floor and flags the pose
+    (CRADLE_ZONE -3.89 mm, native -3.63 mm). The cause was the heuristic: about 1.4 mm of reference margin still let
+    0.27 deg of offset through, and 0.1 deg at the shoulder moves link6 by more than a millimetre.
+* **The provable gate.** The offset bound is
+  max(0, min(m - gap - DR, (m_self - gap_self) / 2)) / S, with the lookahead of the decay rate.
+  * **S, a bound in every configuration (`twin-native/bench/gate_bound.py`, `benchmarks/p4_gate_bound.json`):**
+    joint j rotates everything distal to it about an axis through O_j. Any such point lies within
+    r_j = max over carried bodies of (the rigid link offsets |O_i+1 - O_i| from joint j to the body's link) + (the
+    body's largest vertex radius + surface deviation) of O_j. The bodies are links 1-6 and, on link 6, every tool body:
+    fork, neck, tines, wafer on the paddle, the docking tool, tool-none.
+  * **The chord inequality** then gives a point displacement <= sum_j r_j |d_j| <= S |d|_inf.
+  * **The values:** r = 994, 927, 663, 415, 323, 274 mm (J1-J6), S = 3596 mm/rad = 62.8 mm per degree. Measured on
+    2000 random poses and offsets up to 2 deg (all tool states), the worst displacement is 0.53 x S |d|_inf. The
+    test `twin-native/tests/test_gate_bound.py` checks it in CI.
+  * **Self pairs** get half their margin, because both bodies move.
+  * **The GPU-over-native gap (`scripts/p4_margin_gap.py`, `twin-native/bench/margin_gap.py`,
+    `benchmarks/p4_margin_gap.json`)** was measured at 32,097 poses along the 278 held-out references, at the gate's
+    spacing. The largest gap is subtracted: 16.4 mm for static pairs (5 % of poses positive, p99 1.5 mm) and 4.8 mm
+    for self pairs.
+  * **Finding:** the GPU's STRUCT_ARM margin over-states native by up to 16.3 mm. Worst case: link2 to the ARM-INT
+    park cradle head, GPU 18.4 mm against native 2.1 mm. So the GPU margin is not a lower bound there, although its
+    violation status matched native in Phase 3. This is reported to the coordinator.
+  * **Effect:** after the subtraction the residual is near zero almost everywhere. The policy keeps its speed output.
+* **In-step path following (from the provable-gate check).** The check of S |d| <= the native margin at every
+  interval-proof sub-sample (`twin-native/bench/gate_check.py`) found 35 violations in 22 episodes, with offsets
+  <= 0.0013 deg. The straight 20 Hz chords between two commands cut the reference's corners.
+  * The drive now follows the reference polyline inside each step, through every corner it crosses (position target
+    reference(s) + offset at every PhysX substep).
+  * Evaluation records the commanded and the executed paths at 240 Hz.
 * **Held out:** random pairs of another seed, every stored transit leg and every recipe transit leg (the top-level
   `plan_transit` calls of each recipe's dry run). Never trained on; references planned fresh at each gate.
 * **Lambda:** the first rule could only grow (cost limit 0, cost never negative). It is replaced by a leaky PI on the

@@ -46,10 +46,14 @@ DECISIONS: tuple[tuple[str, str, str], ...] = (
      "the Gen 0 stall (56 % vs 64 % for the straight line alone at 92 deg). Exact path following, not filtered joint "
      "velocities: the planner's references keep 0.15-2.2 mm to their rules, and a velocity filter rounding the corners "
      "put 41 of 49 flagged nominal Gen 1 executions under a rule natively; on the polyline: 0 of 512 (kinematic)"),
-    ("Margin gate", "bound x min over the reference ahead of (g_j + k d_j / b), g = clamp(GPU lower-bound margin / "
-     "10 mm, 0, 1), k = 0.19 rad offset per rad of arc, horizon 15.7 deg", "the first Gen 1 policy failed its gate "
-     "(88.1 %, 2.5 % red): offsets broke the 0.2-2 mm margins near the cradle, rack and stations; the nominal reached "
-     "100 % (coordinator decision C)"),
+    ("Margin gate (provable)", "offset <= min over the reference ahead of max(0, min(m - gap - DR, (m_self - "
+     "gap_self) / 2)) / S + k d; S = 3596 mm/rad (sum of the joints' largest radii over every configuration, all tool "
+     "bodies; chord inequality), gaps 16.4 / 4.8 mm (measured GPU-over-native), DR 0.5 mm, k = 0.19, horizon 15.7 deg",
+     "the first Gen 1 policy failed (88.1 %, 2.5 % red): offsets broke the 0.2-2 mm reference margins; a 10 mm "
+     "heuristic gate passed with one amber (the heuristic, not a zone mismatch); coordinator options C then A"),
+    ("Path inside a step", "the drive follows the reference polyline through every corner a step crosses; "
+     "evaluation records the paths at 240 Hz", "the provable-gate check found the 20 Hz chords cutting reference "
+     "corners (35 sub-samples in 22 episodes, offsets <= 0.0013 deg)"),
     ("Residual bound", "3 deg per joint about the reference point, tapering to 0 within 3 deg of arc of both ends "
      "(the start and the goal are exact)", "one control step of travel at the joint speed cap (60 deg/s x 50 ms): "
      "room to cut a corner or lead / lag the point by a step; small enough that the policy stays in the "
@@ -223,11 +227,14 @@ def gen1_gate_section(img_prefix: str) -> list[str]:
             "the 0.2-2 mm margins of the stored and recipe legs near the park cradle, the rack and the stations. "
             "Source: `runs/p4/gen1_v1_failed/`, `runs/p4/gen1_nominal/`, `scripts/p4_gate_compare.py`.*", "",
             "Decision (coordinator, 2026-12-20, option C):", "",
-            "* **Margin-gated residual with lookahead.** The offset bound is min over the reference points ahead of "
-            "b g_j + k (s_j - s): g_j = clamp(margin_j / 10 mm, 0, 1) from the GPU evaluator's lower-bound margin "
-            "(96 points per reference at reset, 0.5 mm taken off for the station DR), k = offset rate / joint speed "
-            "cap = 0.19. The offset can always decay to the bound by the time the arm reaches a tight point; the "
-            "horizon is b / k = 15.7 deg of arc. The scale is a parameter (`TransitConfig.gate_scale_mm`).",
+            "* **Margin-gated residual with lookahead.** First a 10 mm heuristic (bound = b clamp(margin / 10 mm)): "
+            "99.64 %, one amber at the park cradle exit; the GPU and the native twin agree on the cradle zone there, "
+            "the heuristic let 0.27 deg through 1.4 mm of margin. Then the provable gate (coordinator option A): "
+            "offset <= max(0, min(m - gap - DR, (m_self - gap_self) / 2)) / S over the reference ahead, minus the "
+            "decay the offset rate allows (horizon 15.7 deg); S = 3596 mm/rad bounds every point's displacement per "
+            "radian of offset in every configuration (`twin-native/bench/gate_bound.py`), the gaps are the measured "
+            "GPU-over-native margins on the 278 legs (16.4 mm static, 4.8 mm self, `benchmarks/p4_margin_gap.json`). "
+            "The drive follows the reference polyline inside each step (the 20 Hz chords cut corners).",
             "* **Near-station training starts.** Each station-side end of the stored and recipe legs is an anchor; "
             "6 starts per anchor 5-20 deg away in the leg's scene, planned to the hub. Disjoint from the held-out "
             "set: every start is >= 5 deg (largest joint) from every held-out start and goal, checked per pair "

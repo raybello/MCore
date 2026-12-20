@@ -26,7 +26,8 @@ PKG = Path(__file__).resolve().parents[1]
 RUNS = PKG / "runs" / "p4"
 VARIANTS = (("gen1_v1_failed", "policy, no gate (failed)", "#e53935"),
             ("gen1_nominal", "reference, zero offsets", "#9e9e9e"),
-            ("gen1", "policy, margin-gated", "#1e88e5"))
+            ("gen1_heuristic_gate", "policy, 10 mm heuristic gate", "#90caf9"),
+            ("gen1", "policy, provable gate (final)", "#1565c0"))
 SOURCES = (("rnd", "random"), ("stored", "stored legs"), ("recipe", "recipe legs"))
 
 

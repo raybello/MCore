@@ -91,7 +91,8 @@ class CoreJointAction(ActionTerm):
         self._raw = torch.zeros(env.num_envs, ACTION_DIM, device=env.device)
         self._target = torch.zeros(env.num_envs, 6, device=env.device)
         self._prev = torch.zeros(env.num_envs, 6, device=env.device)   # the previous step's commanded position
-        self._v_prev = torch.zeros(env.num_envs, 6, device=env.device)  # the previous step's commanded velocity
+        self._v_prev = torch.zeros(env.num_envs, 6, device=env.device)  # the previous substep's velocity target
+        self._t_prev = torch.zeros(env.num_envs, 6, device=env.device)  # the previous substep's position target
         self._k = 0                                                     # PhysX substep within the policy step
         self._lim = torch.as_tensor(EFFORT_LIMITS_NM, dtype=torch.float32, device=env.device)
         # integral action on the position error, in the loop that streams the targets and the feedforward (the
@@ -114,23 +115,36 @@ class CoreJointAction(ActionTerm):
 
     def process_actions(self, actions: torch.Tensor):
         self._raw[:] = actions
-        self._v_prev[:] = (self._target - self._prev) / float(self._env.step_dt)
         self._prev[:] = self._env.core.q_cmd.float()
         self._target[:] = self._env.core.command(actions).float()
         self._k = 0
 
     def apply_actions(self):
-        """The commanded segment, as a servo drive follows it (B601-DM MIT mode: position target, velocity target,
-        torque feedforward): the position target ramps linearly from the previous commanded position to this one over
-        the PhysX substeps, the velocity target is the segment's velocity, and an inverse-dynamics feedforward
-        (gravity, Coriolis and centrifugal, and at the step boundary the inertial torque M dv / dt of the velocity
-        change; PhysX's own model; clipped to the URDF effort limits) carries the arm, so the PD only corrects. Gen 1
-        tracking study (22 held-out references, nominal at full speed): a step target left the commanded path by up to
-        8 mm; the ramp + velocity target 5.8 mm; with the feedforward 0.03 mm (SW-ORC plan margin 0.5 mm)."""
+        """The commanded path, as a servo drive follows it (B601-DM MIT mode: position target, velocity target,
+        torque feedforward), at every PhysX substep:
+
+        * position target: along the reference polyline from the step's start to its end, reference(s) + offset with
+          s and the offset interpolated, so it passes exactly through every reference corner the step crosses (the
+          provable-gate check found straight 20 Hz chords cutting corners); the straight ramp where the target is not
+          on reference + offset (vacuum-loss mode, the cap fallback);
+        * velocity target: the substep's position change / dt;
+        * inverse-dynamics feedforward: gravity, Coriolis and centrifugal, and the inertial torque M dv / dt of each
+          substep's velocity change (PhysX's model; with model errors in Gen 3 / 4), clipped to the URDF effort limits.
+
+        Gen 1 tracking study (simulation): a 50 ms step target left the commanded path by up to 8 mm; ramp +
+        velocity target 5.8 mm; with the feedforward 0.03 mm (SW-ORC plan margin 0.5 mm)."""
         n = max(1, self._env.cfg.decimation)
         self._k = min(self._k + 1, n)
-        tgt = self._prev + (self._target - self._prev) * (self._k / n)
-        vel = (self._target - self._prev) / float(self._env.step_dt)
+        e = self._env
+        core = e.core
+        frac = self._k / n
+        chord = self._prev + (self._target - self._prev) * frac
+        s_k = core.s_prev + (core.s - core.s_prev) * frac
+        off_k = core.off_prev + (core.off - core.off_prev) * frac
+        on_path = (core.ref_at(s_k) + off_k).float()
+        tgt = torch.where(core.path_ramp[:, None], on_path, chord)
+        dt_p = float(e.physics_dt)
+        vel = (tgt - self._t_prev) / dt_p
         self._asset.set_joint_position_target(tgt, joint_ids=self._ids)
         self._asset.set_joint_velocity_target(vel, joint_ids=self._ids)
         view = self._asset.root_physx_view
@@ -139,10 +153,13 @@ class CoreJointAction(ActionTerm):
         # the feedforward model (Gen 3 / 4: with model errors, independent of the plant; ff_scale_* = 1 otherwise)
         tau = view.get_gravity_compensation_forces()[:, ids] * e.ff_scale_g + \
             view.get_coriolis_and_centrifugal_compensation_forces()[:, ids] * e.ff_scale_m
-        if self._k == 1:   # the commanded velocity changes at the step boundary: its inertial torque, M dv / dt_phys
+        acc = (vel - self._v_prev) / dt_p   # the substep's velocity change: its inertial torque M dv / dt
+        if bool((acc.abs() > 1e-6).any()):
             M = view.get_generalized_mass_matrices()[:, ids][:, :, ids]
-            acc = (vel - self._v_prev) / float(self._env.physics_dt)
             tau = tau + torch.einsum("eij,ej->ei", M, acc) * e.ff_scale_m
+        self._t_prev, self._v_prev = tgt, vel
+        if e.cfg.record:   # evaluation: the commanded and the executed path at the PhysX rate (240 Hz)
+            e.record_substep(tgt, s_k, off_k, self._k)
         if KI_PER_S > 0.0:
             err = tgt - self._asset.data.joint_pos[:, ids]
             self._int = torch.maximum(torch.minimum(self._int + err * float(e.physics_dt),
@@ -158,11 +175,13 @@ class CoreJointAction(ActionTerm):
         if env_ids is None:
             self._prev[:] = q
             self._target[:] = q
+            self._t_prev[:] = q
             self._v_prev[:] = 0.0
             self._int[:] = 0.0
         else:
             self._prev[env_ids] = q[env_ids]
             self._target[env_ids] = q[env_ids]
+            self._t_prev[env_ids] = q[env_ids]
             self._v_prev[env_ids] = 0.0
             self._int[env_ids] = 0.0
 
@@ -246,7 +265,8 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     split: str = "train"            # "heldout": evaluation on the held-out pairs, in order
     grade_native: bool = False      # evaluation: no termination on GPU twin violations (graded natively afterwards)
     corner_dv: float | None = None  # override TransitConfig.corner_dv_rad_s (tracking studies)
-    gate_scale: float | None = None  # override TransitConfig.gate_scale_mm (margin-gate studies)
+    gate_scale: float | None = None  # override TransitConfig.gate_scale_mm (heuristic gate studies)
+    gate_mode: str | None = None     # override TransitConfig.gate_mode ("provable", "heuristic", "off")
     ff_error: bool | None = None    # tracking studies: feedforward model errors on / off (None: the generation's DR)
     plant_dr: bool | None = None    # tracking studies: joint friction / damping DR on / off (None: the generation's DR)
     scene: TransitSceneCfg = TransitSceneCfg(num_envs=1024, env_spacing=1.2, replicate_physics=True)
@@ -280,6 +300,12 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             tcfg.corner_dv_rad_s = float(self.cfg.corner_dv)
         if self.cfg.gate_scale is not None:
             tcfg.gate_scale_mm = float(self.cfg.gate_scale)
+        if self.cfg.gate_mode is not None:
+            tcfg.gate_mode = self.cfg.gate_mode
+        if tcfg.gate_mode == "provable":
+            gc = S.gate_constants()
+            tcfg.gate_S_mm_per_rad, tcfg.gate_gap_mm = gc["S_mm_per_rad"], gc["gap_mm"]
+            tcfg.gate_gap_self_mm = gc["gap_self_mm"]
         self.core = TransitCore(self.ev, CoreConfig(num_envs=self.num_envs), tcfg)
         self.core.dt = self.step_dt
         self.core.act = type(self.core.act)(self.core.act.joint_speed_cap_rad_s, self.step_dt,
@@ -301,6 +327,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
         self.records: list[dict] = []
         self._traj: list[list] = [[] for _ in range(self.num_envs)]
         self._traj_cmd: list[list] = [[] for _ in range(self.num_envs)]   # commanded joint position per step
+        self._traj_s: list[list] = [[] for _ in range(self.num_envs)]
+        self._traj_off: list[list] = [[] for _ in range(self.num_envs)]
         self.p4_reset(torch.arange(self.num_envs, device=self.device))
         super().load_managers()
 
@@ -310,13 +338,25 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             q = self.robot.data.joint_pos[:, self._ids]
             self._p4_out = self.core.update(q)
             self._p4_step = self.common_step_counter
-            if self.cfg.record:
+            if self.cfg.record:   # the executed state after the step's last substep (the rest: record_substep)
                 qd = torch.rad2deg(q).cpu().numpy()
-                qc = torch.rad2deg(self.core.q_cmd).cpu().numpy()   # the target PhysX tracked during this step
                 for i in range(self.num_envs):
                     self._traj[i].append(qd[i].tolist())
-                    self._traj_cmd[i].append(qc[i].tolist())
         return self._p4_out
+
+    def record_substep(self, tgt: torch.Tensor, s_k: torch.Tensor, off_k: torch.Tensor, k: int) -> None:
+        """Evaluation: the commanded target, the reference position [rad of arc] and the offset [deg] at every
+        substep, and the executed state before it (after the previous substep) from the second substep on."""
+        qc = torch.rad2deg(tgt.double()).cpu().numpy()
+        ss = s_k.cpu().numpy()
+        of = torch.rad2deg(off_k).cpu().numpy()
+        qd = torch.rad2deg(self.robot.data.joint_pos[:, self._ids]).cpu().numpy() if k >= 2 else None
+        for i in range(self.num_envs):
+            self._traj_cmd[i].append(qc[i].tolist())
+            self._traj_s[i].append(float(ss[i]))
+            self._traj_off[i].append(of[i].tolist())
+            if qd is not None:
+                self._traj[i].append(qd[i].tolist())
 
     # ------------------------------------------------------------------ reset
     def p4_reset(self, env_ids: torch.Tensor) -> None:
@@ -405,6 +445,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             self.episodes[i] = episode_record(eps[j], float(mu[j]), bool(vac[j]), float(t_loss[j]))
             self._traj[i] = [list(eps[j].q0)]
             self._traj_cmd[i] = [list(eps[j].q0)]
+            self._traj_s[i] = [0.0]
+            self._traj_off[i] = [[0.0] * 6]
 
     def _close_records(self, env_ids: torch.Tensor) -> None:
         """Evaluation: store the ending episode with its joint trajectory and outcome."""
@@ -414,8 +456,9 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             if rec is None or ep["steps"][i] <= 0:
                 continue
             out = {k: float(v[i]) for k, v in ep.items()}
-            self.records.append(dict(rec, env=i, traj=self._traj[i], traj_cmd=self._traj_cmd[i], outcome=out,
-                                     dt=self.step_dt))
+            self.records.append(dict(rec, env=i, traj=self._traj[i], traj_cmd=self._traj_cmd[i],
+                                     traj_s=self._traj_s[i], traj_off=self._traj_off[i], outcome=out,
+                                     dt=self.step_dt / max(1, self.cfg.decimation)))   # samples at 240 Hz
 
 
 def make_cfg(gen: int, num_envs: int, seed: int = 266, record: bool = False,

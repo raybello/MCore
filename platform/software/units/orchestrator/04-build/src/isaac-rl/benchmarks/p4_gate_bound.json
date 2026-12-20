@@ -1,0 +1,36 @@
+{
+ "r_mm": {
+  "J1": 994.259,
+  "J2": 927.257,
+  "J3": 663.257,
+  "J4": 414.714,
+  "J5": 322.853,
+  "J6": 274.023
+ },
+ "S_mm_per_rad": 3596.363,
+ "S_mm_per_deg": 62.7684,
+ "link_offset_mm": {
+  "O1-O2": 67.002,
+  "O2-O3": 264.0,
+  "O3-O4": 248.543,
+  "O4-O5": 91.861,
+  "O5-O6": 48.831
+ },
+ "rho_mm": {
+  "link1": 97.75,
+  "link2": 303.21,
+  "link3": 286.173,
+  "link4": 154.419,
+  "link5": 87.787,
+  "link6": 274.023
+ },
+ "check": {
+  "samples": 2000,
+  "max_offset_deg": 2.0,
+  "worst_ratio_to_S_dinf": 0.5309,
+  "worst_ratio_to_sum_r_dj": 0.6967,
+  "holds": true
+ },
+ "plane_item": "MCORE-266",
+ "method": "r_j = max over bodies carried by link k >= j of (sum of the rigid link offsets |O_i+1 - O_i| from joint j to link k) + (largest vertex distance of the body from O_k + surface deviation); chord inequality: a point moves by <= sum_j r_j |d_j| <= S |d|_inf; bodies: links 1-6, fork, neck, tines, wafer, docking tool, tool-none (SW-ORC twin, all tool states)"
+}

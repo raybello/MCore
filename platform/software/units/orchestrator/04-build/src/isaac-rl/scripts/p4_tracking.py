@@ -92,7 +92,8 @@ def compute(episodes: Path, gen: int, out: Path) -> None:
         wafer = bool(e["wafer"]) and tool == "fork"
         qe = np.asarray(e["traj"], float)
         qc = np.asarray(e["traj_cmd"], float)
-        u = np.linspace(0.0, 1.0, DENSIFY, endpoint=False)
+        dens = DENSIFY if float(e.get("dt", 0.05)) > 0.02 else 1   # 240 Hz recordings are dense already
+        u = np.linspace(0.0, 1.0, dens, endpoint=False)
         dense = np.concatenate([qc[k] + u[:, None] * (qc[k + 1] - qc[k]) for k in range(len(qc) - 1)] + [qc[-1:]])
         Pe, Pc = poses(qe, tool, wafer), poses(dense, tool, wafer)
         cs = corners(e.get("ref") or [])
@@ -100,9 +101,10 @@ def compute(episodes: Path, gen: int, out: Path) -> None:
         for c in cs:
             near |= np.abs(qe - np.asarray(c)).max(1) <= CORNER_NEAR_DEG
         rec = {"pair": e.get("pair"), "env": e.get("env"), "tool": e["tool"], "wafer": wafer, "corners": len(cs),
-               "steps": len(qe), "max_mm": {}, "corner_max_mm": {}, "worst_t": {}}
+               "steps": len(qe), "dt": float(e.get("dt", 0.05)), "max_mm": {}, "corner_max_mm": {}, "worst_t": {}}
         for b in Pe:
-            dev_t = (Pe[b][:, None] - Pc[b][None]).norm(dim=-1).amax(-1).amin(-1).cpu().numpy()
+            dev_t = torch.cat([(Pe[b][i:i + 64, None] - Pc[b][None]).norm(dim=-1).amax(-1).amin(-1)
+                               for i in range(0, Pe[b].shape[0], 64)]).cpu().numpy()
             rec["max_mm"][b] = round(float(dev_t.max()), 3)
             rec["corner_max_mm"][b] = round(float(dev_t[near].max()), 3) if near.any() else None
             rec["worst_t"][b] = int(dev_t.argmax())
@@ -122,7 +124,7 @@ def compute(episodes: Path, gen: int, out: Path) -> None:
     res = {"plane_item": "MCORE-266", "gen": gen, "episodes": len(rows), "plan_margin_mm": PLAN_MARGIN_MM,
            "method": __doc__.split("\n\n")[2].strip() if __doc__ else "", "bodies": bodies, "summary": summ,
            "worst_episode": {k: worst[k] for k in ("pair", "tool", "wafer", "max_mm", "corner_max_mm", "tcp_series",
-                                                   "near_corner")} if worst else None,
+                                                   "near_corner", "dt")} if worst else None,
            "per_episode": [{k: r[k] for k in ("pair", "tool", "wafer", "corners", "max_mm", "corner_max_mm")}
                            for r in rows]}
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -161,7 +163,7 @@ def plot(src: Path, out: Path) -> None:
     ax[1].legend(fontsize=7)
     w = d["worst_episode"]
     if w:
-        t = [k * 0.05 for k in range(len(w["tcp_series"]))]
+        t = [k * w.get("dt", 0.05) for k in range(len(w["tcp_series"]))]
         ax[2].plot(t, w["tcp_series"], color="#43a047", label="TCP deviation")
         for k, nc in enumerate(w["near_corner"]):
             if nc:

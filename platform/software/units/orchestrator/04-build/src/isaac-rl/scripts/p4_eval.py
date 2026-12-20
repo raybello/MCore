@@ -44,7 +44,8 @@ def main() -> None:
     ap.add_argument("--store", type=Path, nargs="+", required=True, help="held-out reference store (p4_refs.py)")
     ap.add_argument("--corner-dv", type=float, default=None, help="corner joint-velocity jump limit [rad/s] (study)")
     ap.add_argument("--ff-error", choices=["on", "off"], default=None, help="feedforward model errors (study)")
-    ap.add_argument("--gate-scale", type=float, default=None, help="margin gate scale [mm] (study; default 10)")
+    ap.add_argument("--gate-scale", type=float, default=None, help="heuristic gate scale [mm] (study)")
+    ap.add_argument("--gate-mode", choices=["provable", "heuristic", "off"], default=None, help="margin gate (study)")
     ap.add_argument("--plant-dr", choices=["on", "off"], default=None, help="joint friction / damping DR (study)")
     ap.add_argument("--nominal", type=float, default=None,
                     help="no policy: zero offsets at this fixed speed fraction along the reference (0-1; tracking "
@@ -64,6 +65,7 @@ def main() -> None:
         cfg = make_cfg(args.gen, args.episodes, seed=args.seed, record=True, store=args.store, split="heldout")
         cfg.corner_dv = args.corner_dv
         cfg.gate_scale = args.gate_scale
+        cfg.gate_mode = args.gate_mode
         cfg.ff_error = None if args.ff_error is None else args.ff_error == "on"
         cfg.plant_dr = None if args.plant_dr is None else args.plant_dr == "on"
         env = MCoreArmTransitEnv(cfg)
@@ -99,7 +101,8 @@ def main() -> None:
                 f"nominal: zero offsets, speed {args.nominal:g} of the joint cap",
                 "corner_dv_rad_s": env.core.tcfg.corner_dv_rad_s,
                 "ff_error": cfg.ff_error, "plant_dr": cfg.plant_dr,
-                "gate_scale_mm": env.core.tcfg.gate_scale_mm,
+                "gate_mode": env.core.tcfg.gate_mode, "gate_scale_mm": env.core.tcfg.gate_scale_mm,
+                "gate_S_mm_per_rad": env.core.tcfg.gate_S_mm_per_rad, "gate_gap_mm": env.core.tcfg.gate_gap_mm,
                 "wall_s": round(time.time() - t0, 1)}
         (args.out / "episodes.json").write_text(json.dumps({"meta": meta, "episodes": recs}))
         ok = sum(r["outcome"]["success"] > 0 for r in recs)
