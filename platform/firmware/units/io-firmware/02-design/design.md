@@ -113,7 +113,7 @@ and **new here** (Q3): `E_HWMISMATCH`, `E_OVERSPEED_HW`, `E_SENSOR`, `E_NOTSEATE
 
 `gen_channels.py` reads `io_census.yaml` (signals, `hw_blocks`) and `io_census.csv` (board resource and pins that
 `iob_census.py` assigned), checks they agree (same live signals, order, type, board) and writes the C++ table, the
-markdown table (`channels.md`) and JSON for SW-ORC. **146 live signals** (the 140 channels + the 6 spare-heater
+markdown table (`channels.md`) and JSON for SW-ORC. **147 live signals** (the 141 channels + the 6 spare-heater
 channels the census lists), each with its type, board, 0-based index within (board, type), HB blocks, ICD path and
 connector pins. CI (`code-units`) runs `gen_channels --check`: a hand edit or a census change without regeneration
 fails (`tests/test_channels.py`). `fw/src/board_map.h` maps (board, type, index) to the 74HC165/595 chain bits and
@@ -247,7 +247,7 @@ their cause. A watchdog trip is latched; set/run answer `E_WATCHDOG` until `faul
 | FW-IO-R03 Spin | speed PI (Kc 1.0e-4 duty/rpm, Ti 0.25 s) + feedforward on the tach period; ramp tables; `E_NOVAC` without vacuum | calcs B; `spin_regulation_and_ramp` (300 ± 3, 6000 ± 60 rpm), `spin_refused_without_vacuum_and_stops_on_loss` |
 | FW-IO-R04 Watchdog | > 2.0 s silent → off in the same tick (2.000–2.001 s ≤ 2.1 s SF-10) | calcs A; `watchdog_trips_after_two_seconds_not_before`, `test_watchdog` |
 | FW-IO-R05 Feeders | Modbus RTU master, one transaction at a time, 20 ms timeout, 2 retries; advance/peel/status/count | calcs G (8.4 ms per transaction); `modbus_*`, `test_feeders` |
-| FW-IO-R06 Census | generated table, 146 signals, stale check in CI | §4; `test_channels.py` (7 tests) |
+| FW-IO-R06 Census | generated table, 147 signals (146 + `arm_park_seated`, 2026-12-21), stale check in CI | §4; `test_channels.py` (7 tests) |
 | FW-IO-R07 Power-up | `power_up()` clears every output; 595 OE held high until the chains are cleared; ARM OFF request dropped | `power_up_every_output_off` |
 | FW-IO-R08 HB blocks | §5 table: refuse, read back every tick, report within the tick (≤ 50 ms debounce where a block has a time constant), never defeat | `hb1_*`, `hb3_*`, `hb8_*`, `lid_lock_stuck_reports_e_lid`, `wet_*`, `test_hb_mismatch_reported` |
 | FW-IO-R09 Refusals | every refusal has a code and a text (§3) | refusal assertions throughout `test_scenarios.py` |

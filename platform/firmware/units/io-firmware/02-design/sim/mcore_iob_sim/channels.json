@@ -1975,6 +1975,19 @@
    "icd": "ICD-06 6.1 role iob",
    "hb": [],
    "sf": ""
+  },
+  {
+   "id": "arm_park_seated",
+   "type": "DI24",
+   "board": "X",
+   "dir": "in",
+   "index": 23,
+   "resource": "X.DI24.24",
+   "pins": "X-J6.11",
+   "unit": "ARM-INT",
+   "icd": "din/arm_park_seated",
+   "hb": [],
+   "sf": ""
   }
  ]
 }
