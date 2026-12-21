@@ -1,0 +1,20 @@
+{
+  "commit": "afe619185484",
+  "inputs": {
+    "placements_yaml": "8b9ecb3b6629553c",
+    "materials_yaml": "49e1588486c38e92",
+    "units_yaml": "80f1d3034986731c",
+    "recipes": {
+      "e2e-smoke.yaml": "853a104b0abe95bf",
+      "tv1.yaml": "b271a44e7697e4f4"
+    }
+  },
+  "files": [
+    "platform/process/units/recipes/02-design/img/recipe-paths/handoffs/cts_spn_handoff.gif",
+    "platform/process/units/recipes/02-design/img/recipe-paths/handoffs/prs_chk_handoff.gif",
+    "platform/process/units/recipes/02-design/img/recipe-paths/recipes/e2e-smoke_motion.gif",
+    "platform/process/units/recipes/02-design/img/recipe-paths/recipes/e2e-smoke_path.png",
+    "platform/process/units/recipes/02-design/img/recipe-paths/recipes/tv1_motion.gif",
+    "platform/process/units/recipes/02-design/img/recipe-paths/recipes/tv1_path.png"
+  ]
+}

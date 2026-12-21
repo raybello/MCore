@@ -646,6 +646,32 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
         recipe_nav_lines.append(f"    * [{rname} — {rtitle}]({rdoc})")
         recipe_table_rows.append(f"| [`{rname}`]({rname}.md) | {rtitle} | `{rver}` | `{rstatus}` | {len(flow)} |")
 
+    # PRC-RCP process windows (MCORE-58): table and flow image generated from the unit's own files, never copied
+    prc_dir = ROOT / "platform/process/units/recipes"
+    prc_stage = "02-design"
+    prc_win_path = prc_dir / prc_stage / "recipes" / "process-windows.yaml"
+    prc_block = ""
+    if prc_win_path.is_file():
+        prc_win = _read_yaml(prc_win_path)
+        win_rows = []
+        for step, params in (prc_win.get("steps") or {}).items():
+            for pname, pv in params.items():
+                lo, hi = (pv.get("window") or ["", ""])[:2]
+                win_rows.append(f"| {step} | `{pname}` | {pv.get('nominal')} | {lo} – {hi} | {pv.get('unit', '')} "
+                                f"| {pv.get('doe', '')} | `{pv.get('orc', '')}` | {pv.get('source', '')} |")
+        flow_png = _copy_asset(prc_dir / prc_stage / "img" / "process_flow.png")
+        flow_md = f"![PRC-RCP process flow]({_rel_link('recipes/index.md', flow_png)})\n\n" if flow_png else ""
+        prc_block = (
+            "\n\n## Process windows (PRC-RCP)\n\n"
+            f"Starting windows `{prc_win.get('version', '')}` from "
+            f"[`{prc_win_path.relative_to(ROOT).as_posix()}`]({REPO_URL}/blob/main/{prc_win_path.relative_to(ROOT).as_posix()}); "
+            "they become frozen values only after the PRC-RCP DOE and the owner's signature (PRC-RCP-R06). "
+            "`orc` shows how a value reaches SW-ORC: an action argument, `fixed` in `actions.py`, or `none` (set outside the recipe).\n\n"
+            + flow_md
+            + "| Step | Parameter | Nominal | Window | Unit | DOE | `orc` | Source |\n|---|---|---|---|---|---|---|---|\n"
+            + "\n".join(win_rows)
+        )
+
     write_doc(
         "recipes/index.md",
         "# Recipes & Test Vehicles\n\n"
@@ -655,7 +681,8 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
         + "\n".join(recipe_table_rows)
         + "\n\n## Process & Test-Vehicle Units\n\n"
         "- **[PRC-RCP — Process Recipes](../wiki/platform/process/PRC-RCP/index.md)**\n"
-        "- **[PRC-TVY — Test Vehicles & Yield](../wiki/platform/process/PRC-TVY/index.md)**\n",
+        "- **[PRC-TVY — Test Vehicles & Yield](../wiki/platform/process/PRC-TVY/index.md)**\n"
+        + prc_block + "\n",
     )
 
     # ------------------------------------------------------------------ 4. PROGRAM & SPECS

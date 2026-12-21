@@ -1,0 +1,32 @@
+## 1 SW-ORC loader: prc-tv1 0.2.0, 37 flow steps, sha256 0a701e830060
+  PASS  recipe.schema.json + action argument schemas
+  PASS  status draft and signed_by null until the owner signs (R06)
+  PASS  same steps, actions and segments as SW-ORC tv1.yaml (so its generated path visuals apply)
+
+## 2 windows vs recipe values and action limits
+  PASS  coat.spin_rpm -> coat.spin_rpm = 4640 (nominal 4640)
+  PASS  coat.spin_rpm window [4360, 4941] inside the action limits [300, 6000]
+  PASS  coat.spin_s -> coat.spin_s = 30 (nominal 30)
+  PASS  coat.spin_s window [20, 45] inside the action limits [1, 120]
+  PASS  soft_bake.wafer_c -> hotplate.temp_c = 115 (nominal 115)
+  PASS  soft_bake.wafer_c window [105, 125] inside the action limits [30, 195]
+  PASS  soft_bake.time_s -> soft_bake.time_s = 75 (nominal 75)
+  PASS  soft_bake.time_s window [60, 135] inside the action limits [10, 1800]
+  PASS  scribe.force_mn -> scribe.force_mn = 3.6 (nominal 3.6)
+  PASS  scribe.force_mn window [3.1, 4.6] inside the action limits [1, 200]
+  PASS  wet.au_etch_s -> wet_process.etch_s = 133 (nominal 133)
+  PASS  wet.au_etch_s window [80, 185] inside the action limits [1, 600]
+  PASS  cure.wafer_mean_c -> hotplate.temp_c = 151 (nominal 151)
+  PASS  cure.wafer_mean_c window [150, 155] inside the action limits [30, 195]
+  PASS  cure.time_s -> cure.time_s = 600 (nominal 600)
+  PASS  cure.time_s window [300, 1200] inside the action limits [10, 7200]
+  parameters: 8 reach SW-ORC as recipe args, 11 are fixed in actions.py, 8 are set outside the recipe (Q12)
+
+## 3 plate setpoints (R11)
+  PASS  plate_sb: plate setpoint 117.1 °C <= 195
+  PASS  plate_cure: plate setpoint 153.6 °C <= 195
+
+## 4 SW-ORC dry run on the simulated cell (one wafer)
+  PASS  39 steps planned, status ok, estimated 65.1 min
+
+0 failures

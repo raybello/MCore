@@ -1,0 +1,40 @@
+# PRC-RCP process windows (MCORE-58, 02-design). One entry per recipe parameter: starting nominal, window to explore
+# in the DOE, unit, source and how it reaches the cell today. `orc` = "<action>.<arg>" when the SW-ORC action takes
+# it (checked by calcs/validate_recipes.py against prc-tv1.yaml and the action schema); `orc: fixed` = hard-coded in
+# SW-ORC actions.py today (design Q12 proposes the arg); `orc: none` = set elsewhere (SW-CAM job, SOP, tool setup).
+# Values are starting windows until the DOE freezes them (PRC-RCP-R06).
+version: 0.2.0
+steps:
+  coat:
+    spin_rpm: {nominal: 4640, window: [4360, 4941], unit: rpm, source: "calcs A (S1813 table, UCR Nanofab; 1.30 um ±3 %)", doe: D1, orc: coat.spin_rpm}
+    spin_s: {nominal: 30, window: [20, 45], unit: s, source: "CTS-SPN design 4.2", doe: D1, orc: coat.spin_s}
+    dispense_ml: {nominal: 2.0, window: [1.0, 3.0], unit: ml, source: "CTS-SPN-R04 1-3 ml; CTS-SPN design 4.2", doe: D1, orc: fixed}
+    spread: {nominal: "500 rpm 5 s", window: ["300 rpm 3 s", "1000 rpm 10 s"], unit: "-", source: "CTS-SPN design 4.2", doe: D1, orc: fixed}
+    ebr_ml: {nominal: 0.5, window: [0.3, 1.0], unit: ml, source: "CTS-SPN design 4.2", doe: D1, orc: fixed}
+  soft_bake:
+    wafer_c: {nominal: 115, window: [105, 125], unit: degC, source: "S1800 data sheet 115 C / 60 s (ADR-0009); D2 levels", doe: D2, orc: hotplate.temp_c}
+    plate_offset_k: {nominal: 2.17, window: [1.5, 3.5], unit: K, source: "CUR-HOT calcs T2 (2.17 K); SW-ORC constant 2.1", doe: D8, orc: fixed}
+    time_s: {nominal: 75, window: [60, 135], unit: s, source: "60 s at temperature + 15 s heat-up (CUR-HOT T5); D2 levels 60/120 s", doe: D2, orc: soft_bake.time_s}
+  scribe:
+    force_mn: {nominal: 3.6, window: [3.1, 4.6], unit: mN, source: "calcs C, R 2 um tip (1.25 x clear at 0.4 GPa)", doe: D3, orc: scribe.force_mn}
+    force_mn_r5_tip: {nominal: 8.9, window: [7.8, 23.2], unit: mN, source: "calcs C, R 5 um tip", doe: D3, orc: none}
+    speed_mm_s: {nominal: 5.0, window: [0.5, 5.0], unit: mm/s, source: "PRS-T1S-R02", doe: D3, orc: none}
+    passes: {nominal: 7, window: [6, 8], unit: "-", source: "calcs C (20 um gap after etch)", doe: D3, orc: none}
+    pitch_um: {nominal: 2.54, window: [2.14, 2.94], unit: um, source: "calcs C", doe: D3, orc: none}
+  wet:
+    au_etch_s: {nominal: 133, window: [80, 185], unit: s, source: "calcs D (TFA 2.8 nm/s at 25 C, 70 % rate case, OE 30 %)", doe: D4, orc: wet_process.etch_s}
+    cr_etch_s: {nominal: 30, window: [15, 50], unit: s, source: "calcs D (Cr 1020 1.3 nm/s); WET-BNC 4.3", doe: D4, orc: fixed}
+    au_puddle_ml: {nominal: 4, window: [3, 5], unit: ml, source: "WET-BNC-R02, design 4.3", doe: D4, orc: fixed}
+    cr_puddle_ml: {nominal: 4, window: [3, 5], unit: ml, source: "WET-BNC-R02, design 4.3", doe: D4, orc: fixed}
+    acetone_s_per_puddle: {nominal: 60, window: [30, 120], unit: s, source: "WET-BNC 4.3", doe: D5, orc: fixed}
+    acetone_puddles: {nominal: 2, window: [1, 3], unit: "-", source: "WET-BNC 4.3", doe: D5, orc: fixed}
+    ipa_ml: {nominal: 4, window: [3, 5], unit: ml, source: "WET-BNC 4.3 IPA chase", doe: D5, orc: fixed}
+  dispense:
+    pressure_bar: {nominal: 2.5, window: [1.5, 3.5], unit: bar(g), source: "PRS-T3D design [A]", doe: D6, orc: none}
+    pulse_ms: {nominal: 122, window: [10, 840], unit: ms, source: "calcs F (Ø200 um at 2.5 bar; Ø100-300 over 1.5-3.5 bar)", doe: D6, orc: none}
+    dot_d_um: {nominal: 250, window: [100, 300], unit: um, source: "PRS-T3D-R02; 0402 joint calcs G", doe: D6, orc: none}
+    pot_life_h: {nominal: 4, window: [4, 48], unit: h, source: "PRS-T3D 4 h timer; H20E data sheet 2.5 days; D6 drift sets it (Q13)", doe: D6, orc: none}
+  cure:
+    wafer_mean_c: {nominal: 151, window: [150, 155], unit: degC, source: "calcs B (coldest point >= 150 C)", doe: D7, orc: hotplate.temp_c}
+    plate_offset_k: {nominal: 2.7, window: [2.0, 4.0], unit: K, source: "CUR-HOT calcs T2 (2.7 K); SW-ORC constant 2.6", doe: D8, orc: fixed}
+    time_s: {nominal: 600, window: [300, 1200], unit: s, source: "CUR-HOT-R02 default; H20E 150 C / 5 min min (x2.0 at the coldest point)", doe: D7, orc: cure.time_s}
