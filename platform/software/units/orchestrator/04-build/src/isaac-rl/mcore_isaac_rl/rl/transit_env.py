@@ -136,6 +136,10 @@ class CoreJointAction(ActionTerm):
         ki = KI_SETTLE_PER_S if self._settle else KI_PER_S
         self._ki = torch.as_tensor(DEFAULT_KP_NM_RAD, dtype=torch.float32, device=env.device) * ki
         self._int = torch.zeros(env.num_envs, 6, device=env.device)
+        self._gc = torch.zeros(env.num_envs, 6, device=env.device)      # learned gravity-feedforward scale error
+        self._sat = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)   # anti-windup reached (episode)
+        if env.cfg.int_mode == "always" or env.cfg.gcorr:
+            self._ki = torch.as_tensor(DEFAULT_KP_NM_RAD, dtype=torch.float32, device=env.device) * KI_SETTLE_PER_S
 
     @property
     def action_dim(self) -> int:
@@ -187,7 +191,8 @@ class CoreJointAction(ActionTerm):
         ids = self._ids
         e = self._env
         # the feedforward model (Gen 3 / 4: with model errors, independent of the plant; ff_scale_* = 1 otherwise)
-        tau = view.get_gravity_compensation_forces()[:, ids] * e.ff_scale_g + \
+        g_ff = view.get_gravity_compensation_forces()[:, ids] * e.ff_scale_g
+        tau = g_ff * (1.0 + self._gc) + \
             view.get_coriolis_and_centrifugal_compensation_forces()[:, ids] * e.ff_scale_m
         acc = (vel - self._v_prev) / dt_p   # the substep's velocity change: its inertial torque M dv / dt
         if bool((acc.abs() > 1e-6).any()):
@@ -196,15 +201,29 @@ class CoreJointAction(ActionTerm):
         self._t_prev, self._v_prev = tgt, vel
         if e.cfg.record:   # evaluation: the commanded and the executed path at the PhysX rate (240 Hz)
             e.record_substep(tgt, s_k, off_k, self._k)
-        if KI_PER_S > 0.0 or self._settle:
+        mode = e.cfg.int_mode or ("rest" if self._settle else ("always" if KI_PER_S > 0.0 else "off"))
+        if mode != "off":
             err = tgt - self._asset.data.joint_pos[:, ids]
+            dtp = float(e.physics_dt)
             # anti-windup: the integral term is clamped to a quarter of the effort limit
-            self._int = torch.maximum(torch.minimum(self._int + err * float(e.physics_dt),
-                                                    0.25 * self._lim / self._ki), -0.25 * self._lim / self._ki)
-            if self._settle:   # off (zero, reset) whenever the streamed target moves; integrates only at rest
-                thr = SETTLE_V_RAD_S if e.cfg.settle_v_rad_s is None else float(e.cfg.settle_v_rad_s)
-                rest = vel.abs().amax(1, keepdim=True) < thr
+            cap = 0.25 * self._lim / self._ki
+            raw = self._int + err * dtp
+            self._int = torch.maximum(torch.minimum(raw, cap), -cap)
+            self._sat |= (raw.abs() > cap).any(1)
+            e.core.sat_ref = self._sat
+            thr = SETTLE_V_RAD_S if e.cfg.settle_v_rad_s is None else float(e.cfg.settle_v_rad_s)
+            rest = vel.abs().amax(1, keepdim=True) < thr
+            if mode == "rest":   # off (zero, reset) whenever the streamed target moves; integrates only at rest
                 self._int = torch.where(rest, self._int, torch.zeros_like(self._int))
+            elif e.cfg.int_leak_per_s > 0.0:   # "always": a leak, so the integral cannot wind up through reversals
+                self._int = self._int * (1.0 - float(e.cfg.int_leak_per_s) * dtp)
+            if e.cfg.gcorr:
+                # the integral's torque at rest is the gravity feedforward's error: move it into a per-joint scale on
+                # the gravity feedforward (a slow second integrator), which then also acts while the arm moves
+                big = g_ff.abs() > 0.5
+                obs = torch.where(big & rest, self._ki * self._int / torch.where(big, g_ff, torch.ones_like(g_ff)),
+                                  torch.zeros_like(g_ff))
+                self._gc = torch.clamp(self._gc + obs * (dtp / float(e.cfg.gcorr_tau_s)), -0.5, 0.5)
             tau = tau + self._ki * self._int
         # the feedforward stays within the B601-DM joint torques (URDF effort limits); the corner speed limit keeps
         # the step-boundary impulse below them (TransitConfig.corner_dv_rad_s)
@@ -219,12 +238,16 @@ class CoreJointAction(ActionTerm):
             self._t_prev[:] = q
             self._v_prev[:] = 0.0
             self._int[:] = 0.0
+            self._gc[:] = 0.0
+            self._sat[:] = False
         else:
             self._prev[env_ids] = q[env_ids]
             self._target[env_ids] = q[env_ids]
             self._t_prev[env_ids] = q[env_ids]
             self._v_prev[env_ids] = 0.0
             self._int[env_ids] = 0.0
+            self._gc[env_ids] = 0.0     # a new DR draw: a new feedforward error, learned again
+            self._sat[env_ids] = False
 
 
 @configclass
@@ -319,6 +342,15 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     #                                  "gravity" = gravity-only hold (vacuum off) on every wafer leg (Gen 2 re-gate)
     mu_override: float | None = None  # evaluation: one friction coefficient for every episode (slip control)
     speed_floor: float | None = None  # override TransitConfig.speed_floor (0 = off; study)
+    int_mode: str | None = None          # sag control study (coordinator 2026-12-21): "rest" (default for speed-only
+    #                                      gens: the settle integral, reset whenever the target moves), "always" (on at
+    #                                      every speed, anti-windup clamp + int_leak_per_s), "off"
+    int_leak_per_s: float = 0.0          # "always": the integral leaks at this rate [1/s] (no wind-up through reversals)
+    gcorr: bool = False                  # online gravity-model correction: a per-joint scale on the gravity feedforward,
+    #                                      learned from the integral while the target is at rest or slow, applied always
+    gcorr_tau_s: float = 0.5             # its learning time constant [s]
+    dwell_s: float = 0.0                 # TransitConfig.dwell_s (rest before the leg; study)
+    post_goal_hold_s: float = 0.0        # TransitConfig.post_goal_hold_s (settle overshoot; study)
     settle_v_rad_s: float | None = None   # the settle integral stays on below this commanded joint speed (default
     #                                       SETTLE_V_RAD_S: at rest only); the slow-zone study (MCORE-266, SW-ORC Q18)
     strict_corners: bool | None = None  # override TransitConfig.strict_corners (baseline playback on Gen 0-2 legs)
@@ -376,6 +408,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             tcfg.vac_hold_s = float(self.cfg.vac_hold_s)
         if self.cfg.speed_floor is not None:
             tcfg.speed_floor = float(self.cfg.speed_floor)
+        tcfg.dwell_s = float(self.cfg.dwell_s)
+        tcfg.post_goal_hold_s = float(self.cfg.post_goal_hold_s)
         if self.cfg.strict_corners is not None:
             tcfg.strict_corners = bool(self.cfg.strict_corners)
         if self.cfg.gate_self is not None:

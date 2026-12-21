@@ -58,6 +58,12 @@ def main() -> None:
     ap.add_argument("--vac-hold-s", type=float, default=None, help="vacuum force decays over this time after a loss")
     ap.add_argument("--speed-floor", type=float, default=None, help="minimum path speed x the joint cap (0 = off)")
     ap.add_argument("--k0", type=int, default=0, help="first episode index (replay an episode's DR draws)")
+    ap.add_argument("--int-mode", choices=("rest", "always", "off"), default=None,
+                    help="sag control study: the drive integral at rest only (default), at every speed, or off")
+    ap.add_argument("--int-leak", type=float, default=0.0, help="--int-mode always: integral leak [1/s]")
+    ap.add_argument("--gcorr", action="store_true", help="online gravity-model correction (per-joint scale)")
+    ap.add_argument("--dwell-s", type=float, default=0.0, help="rest at the start before the leg [s]")
+    ap.add_argument("--post-hold-s", type=float, default=0.0, help="hold at the goal after arrival [s] (overshoot)")
     ap.add_argument("--settle-v", type=float, default=None,
                     help="the settle integral stays on below this commanded joint speed [rad/s] (slow-zone study)")
     ap.add_argument("--track-skip-s", type=float, default=0.0,
@@ -100,6 +106,11 @@ def main() -> None:
         cfg.k0 = args.k0
         cfg.speed_floor = args.speed_floor
         cfg.settle_v_rad_s = args.settle_v
+        cfg.int_mode = args.int_mode
+        cfg.int_leak_per_s = args.int_leak
+        cfg.gcorr = bool(args.gcorr)
+        cfg.dwell_s = args.dwell_s
+        cfg.post_goal_hold_s = args.post_hold_s
         cfg.eval_vac = args.vac_mode
         cfg.mu_override = args.mu
         if args.baseline is not None:
@@ -165,7 +176,8 @@ def main() -> None:
                 "gate_self_bound": env.core.tcfg.gate_self_bound,
                 "vac_mode": args.vac_mode, "mu_override": args.mu, "vac_hold_s": args.vac_hold_s,
                 "strict_corners": env.core.tcfg.strict_corners, "ff_scale_fixed": args.ff_scale,
-                "settle": args.settle, "speed_floor": env.core.tcfg.speed_floor, "settle_v_rad_s": args.settle_v,
+                "settle": args.settle, "speed_floor": env.core.tcfg.speed_floor, "settle_v_rad_s": args.settle_v, "int_mode": args.int_mode, "int_leak": args.int_leak,
+                "gcorr": bool(args.gcorr), "dwell_s": args.dwell_s, "post_hold_s": args.post_hold_s,
                 "track_skip_s": args.track_skip_s,
                 "gate_S_mm_per_rad": env.core.tcfg.gate_S_mm_per_rad, "gate_gap_mm": env.core.tcfg.gate_gap_mm,
                 "wall_s": round(time.time() - t0, 1)}

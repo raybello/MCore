@@ -115,6 +115,9 @@ class TransitConfig:
     strict_corners: bool = False    # True (Gen 3 / 4 and the baseline playback): a step that crosses a waypoint keeps
     #                                 its speed <= corner_dv / kink (the goal: <= corner_dv); without it the corner
     #                                 check at the step start lets a 50 ms step cross a corner up to ~3x faster
+    dwell_s: float = 0.0            # sag control study: the arm rests this long at the start before the leg (the
+    #                                 integral / the gravity correction learn there, as at rest before a transit)
+    post_goal_hold_s: float = 0.0   # sag control study: the episode ends this long after the arrival (settle overshoot)
     vac_hold_s: float = 0.0         # vacuum loss: the pull-down force decays linearly to 0 over this time after the
     #                                 loss (0: it vanishes at once, the unmitigated case; a supply with a check valve,
     #                                 a reservoir or a valve holding on de-energise gives a hold time, coordinator)
@@ -185,7 +188,8 @@ class TransitCore(CmdpCore):
                                                       "tilt_at_loss", "tilt_rate_at_loss", "gate_steps", "gate_min_g",
                                                       "slip_x", "slip_y", "wafer_x", "wafer_y", "wafer_z",
                                                       "wafer_off", "stopped_s", "safe_stop", "disp_max_mm",
-                                                      "disp_near_max_mm")}
+                                                      "disp_near_max_mm", "arrived", "t_arrive", "overshoot_mm",
+                                                      "int_sat")}
         self.ep["min_clear"].fill_(math.inf)
         self.ep["best_qerr"].fill_(math.inf)
         self.ep["tilt_at_loss"].fill_(-1.0)
@@ -238,7 +242,8 @@ class TransitCore(CmdpCore):
         self.s[env_ids] = 0.0
         self.speed[env_ids] = 0.0
         if ref_s is not None:   # the episode's time limit from its reference (cell timing law), in policy steps
-            t_lim = torch.clamp(self.tcfg.time_per_ref_s * ref_s.to(f64) + self.tcfg.time_extra_s, min=10.0)
+            t_lim = torch.clamp(self.tcfg.time_per_ref_s * ref_s.to(f64) + self.tcfg.time_extra_s, min=10.0) + \
+                self.tcfg.dwell_s + self.tcfg.post_goal_hold_s
             self.step_limit[env_ids] = torch.clamp((t_lim / self.dt).ceil().long(), max=self.cfg.episode_steps)
         else:
             self.step_limit[env_ids] = self.cfg.episode_steps
@@ -520,6 +525,7 @@ class TransitCore(CmdpCore):
     TRACK_K = 48
     track_skip_s = 0.0              # ignore the first seconds of each episode (the settle-in of an integral, study)
     track_hist: torch.Tensor | None = None
+    sat_ref: torch.Tensor | None = None   # the drive's anti-windup flag per env (transit_env CoreJointAction._sat)
 
     TRACK_DISP_BIN_MM = 0.01
     TRACK_DISP_NBINS = 4000         # 0 .. 40 mm
@@ -866,9 +872,13 @@ class TransitCore(CmdpCore):
         v_ok = torch.sqrt(self.corner_v ** 2 + 2.0 * self.tcfg.path_decel_rad_s2 * torch.clamp(d, min=0.0))
         v_ok = torch.where(d >= -1e-9, v_ok, torch.full_like(v_ok, math.inf)).amin(1)
         floor = self.tcfg.speed_floor * cap_j * (self.s < self.ref_L - 1e-9).double()   # until the end of the leg
+        if self.tcfg.dwell_s > 0.0:   # at rest for the dwell: no floor, no speed
+            dwell = self.t < self.tcfg.dwell_s
+            floor = torch.where(dwell, torch.zeros_like(floor), floor)
+            sd = torch.where(dwell, torch.zeros_like(sd), sd)
         sd = self.limit_speed(sd, self.sd, floor, a_dt, v_ok)
         if bool(self.sched_on.any()):   # the baseline's s(t): the step to s(t + dt), the caps below still apply
-            tq = (self.t + dt)[:, None].contiguous()
+            tq = torch.clamp(self.t + dt - self.tcfg.dwell_s, min=0.0)[:, None].contiguous()
             k = torch.searchsorted(self.sched_t, tq).clamp(1, self.SCHED_POINTS - 1)
             t0, t1 = self.sched_t.gather(1, k - 1)[:, 0], self.sched_t.gather(1, k)[:, 0]
             s0, s1 = self.sched_s.gather(1, k - 1)[:, 0], self.sched_s.gather(1, k)[:, 0]
@@ -1041,6 +1051,12 @@ class TransitCore(CmdpCore):
             term["collision"] = torch.zeros_like(term["collision"])
         elif self.tcfg.terminate_on_violation:
             term["violation"] = viol
+        if self.tcfg.post_goal_hold_s > 0.0:   # the study's settle hold: end only after holding at the goal
+            arrived = (self.ep["arrived"] > 0) | success
+            t_arr = torch.where((self.ep["arrived"] <= 0) & success, self.t, self.ep["t_arrive"])
+            success = arrived & (self.t - t_arr >= self.tcfg.post_goal_hold_s)
+            self.ep["t_arrive"] = t_arr
+            self.ep["arrived"] = arrived.double()
         term["success"] = success
         if not self.tcfg.residual:
             success_or_held = success | held
@@ -1069,6 +1085,11 @@ class TransitCore(CmdpCore):
             ep["stopped_s"] = torch.maximum(ep["stopped_s"], self.t_held)
             ep["safe_stop"] = torch.maximum(ep["safe_stop"], held.double())
         ep["min_clear"] = torch.minimum(ep["min_clear"], m["class_margin"][:, list(DIST_CLASSES)].amin(1))
+        if self.tcfg.post_goal_hold_s > 0.0:   # settle overshoot: the TCP distance from the goal after the arrival
+            ep["overshoot_mm"] = torch.maximum(ep["overshoot_mm"], torch.where(ep["arrived"] > 0, m["d_goal"] * 1e3,
+                                                                               torch.zeros_like(m["d_goal"])))
+        if self.sat_ref is not None:
+            ep["int_sat"] = torch.maximum(ep["int_sat"], self.sat_ref.double())
         ep["max_slip"] = torch.maximum(ep["max_slip"], slip_n * 1e3)
         ep["max_tilt"] = torch.maximum(ep["max_tilt"], torch.where(self.wafer | (self.tool == 0),
                                                                    torch.rad2deg(m["tilt"]), 0.0))
