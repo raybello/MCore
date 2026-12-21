@@ -24,6 +24,7 @@ import yaml
 
 ORCH = Path(__file__).resolve().parents[4]
 CFG = ORCH / "02-design" / "orc" / "mcore_orc" / "config" / "plan_clearance.yaml"
+PROPOSED = ORCH / "02-design" / "calcs" / "plan_clearance_margin.proposed.yaml"   # until the owner ships the table
 DATA = ORCH / "02-design" / "calcs" / "plan_clearance_margin.data.json"
 SLOW_RUN = "track4/nom_0.10_s1"   # the slow-zone runs: 100 mm/s class, first second of each episode skipped
 
