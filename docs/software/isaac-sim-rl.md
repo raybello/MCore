@@ -304,6 +304,17 @@ the interval-proof counts are on **[Isaac Sim RL training](isaac-sim-rl-training
     played back through the same drive in PhysX and graded natively.
   * **The rule:** if the policy is not faster, the runtime uses the baseline.
   * **Figure:** `isaac-rl/img/p4_timing_<tag>.png`.
+* **Gen 2 vacuum regime and the safe stop (coordinator 2026-12-21).** On every wafer leg (152), vacuum on passes
+  natively (0 red).
+  * **The Gen 2 policy's recovery after a vacuum loss failed:** 0/63 inside the envelope kept the slip within 0.25 mm,
+    and 8 ended in a native collision from off-path leveling.
+  * **The safe stop replaces it from Gen 3:** after a detected loss the arm decelerates along the reference and holds;
+    there is no off-path motion.
+  * **Exposure:** the paddle spends 54-85 % of wafer transit time above the friction angle, where a loss slides the
+    wafer whatever the arm does. Under the safe stop, 96 of 152 losses put the wafer off the fork.
+  * **Open:** SW-ORC design Q17 (a recovery path, hardware retention). The SAF-HAZ FMEA has no row for the wafer
+    leaving the paddle in transit.
+  * **Figures:** `isaac-rl/img/p4_gen2_vacuum_regime.png`, `p4_tilt_exposure.png`.
 * **The store and the grading run in WSL** (`twin-native/bench/p4_refs.py`, `policy_eval.py`); training and the
   rollouts on the RBPC GPU (`scripts/p4_train.py`, `p4_gate.py`).
 
