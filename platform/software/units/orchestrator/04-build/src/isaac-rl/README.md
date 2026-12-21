@@ -594,7 +594,7 @@ Decision:
     `runs/p4/gen2_regate/safestop_landing.json`):
     - the arm holds with the wafer on the fork on 54 legs, 15 of them within 0.25 mm of slip;
     - the wafer leaves the fork on 96 legs (slip past 60 mm; median slip 65 mm);
-    - 0 drops, 0 native-relevant red (GPU), 9 GPU ambers.
+    - 0 drops, 0 GPU red, 9 GPU ambers (not natively graded).
 
     Where the 96 land (`twin-native/bench/wafer_landing.py`: dropped vertically onto the highest box below):
 
