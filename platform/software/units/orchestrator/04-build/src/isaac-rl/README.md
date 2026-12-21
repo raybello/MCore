@@ -572,9 +572,27 @@ Decision:
   * Gen 0-2 keep the residual (`residual = True`), which reproducing their results needs.
   * **Why:** with the measured margins the gate was active on 100 % of steps in every variant, and the cycle did not
     move (MCORE-274 section above).
-* **Vacuum loss without a position output.** After a detected loss (50 ms, ARM-WEE-R03), `TransitCore._level_action`
-  drives the joints down the gradient of the paddle tilt: full speed above 5 deg, proportional below, so the paddle
-  levels and the arm stops. The caps and the GPU shield apply. The baseline uses the same response.
+* **Vacuum loss: a safe stop on the path (coordinator 2026-12-21; Gen 3, Gen 4 and the baseline).** After a detected
+  loss (50 ms, ARM-WEE-R03) the arm decelerates along the reference and holds 1 s. The deceleration is at most 2 rad/s^2
+  and limits the TCP to mu_min g = 1.18 m/s^2, since only friction holds the wafer. There is no off-path motion.
+  * **Success after a loss:** the arm stopped and held with no drop. The slip is reported against the envelope.
+  * **The episode** no longer ends at the 0.25 mm slip limit after the loss. It ends when the wafer is past 60 mm (off
+    the fork), with the slip and the wafer's world position recorded.
+  * **Replaced:** the Gen 2 policy's recovery (joint velocities to level the paddle) and a scripted leveling.
+* **Gen 2 vacuum regime (re-gate, 152 wafer legs, fixed references):**
+  * **Vacuum on:** passed (native 152/152, 0 red).
+  * **The Gen 2 policy's recovery after a vacuum loss failed, and the safe stop supersedes it.**
+    - 89 losses fall where even the best response after the 50 ms detection slips past 0.25 mm (the measured limit,
+      `benchmarks/p4_vacuum_envelope.json`).
+    - Of the 63 inside the envelope, 0 kept the slip within 0.25 mm.
+    - 8 ended in a native collision from the off-path leveling: the fork neck into the PRS-MFR column, the wafer into
+      PRS-T1S.
+  * **Exposure:** the paddle spends 54-85 % of wafer transit time above the friction angle (mu 0.35-0.12), median
+    tilt 18.8 deg; there a loss slides the wafer whatever the arm does. The no-slip tilt after the detection is 7, 10,
+    14 and 19 deg at mu 0.12, 0.175, 0.25 and 0.35 (`img/p4_tilt_exposure.png`, `scripts/p4_tilt_exposure.py`).
+  * **These decide whether the paddle needs hardware retention (SW-ORC design Q17).**
+  * **The SAF-HAZ FMEA has no row for the wafer leaving the paddle in transit.** The coordinator sends it to the hazard
+    analysis.
 * **Strict corners (Gen 3 / 4 and the baseline playback, `TransitConfig.strict_corners`).**
   * The 50 ms step holds its speed and checked the corner limit only at its start, so it could cross a corner up to
     about 3 x faster than corner_dv (0.10 rad/s) allows. Now every waypoint a step reaches keeps its corner speed;

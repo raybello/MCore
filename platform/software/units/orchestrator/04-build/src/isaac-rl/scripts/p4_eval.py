@@ -100,7 +100,13 @@ def main() -> None:
         env.lam = float(ck.get("infos", {}).get("lam", 0.0) if isinstance(ck.get("infos"), dict) else 0.0)
         venv = RslRlVecEnvWrapper(env)
         runner = OnPolicyRunner(venv, train_cfg(args.seed), log_dir=None, device=str(env.device))
-        runner.load(str(args.ckpt), load_optimizer=False)
+        ck_path = args.ckpt
+        from mcore_isaac_rl import p4_spec as S_
+        if not S_.generation(args.gen).residual:   # a residual checkpoint cut to its speed output (speed only)
+            from p4_train import speed_only_init
+            args.out.mkdir(parents=True, exist_ok=True)
+            ck_path = speed_only_init(args.ckpt, args.out)
+        runner.load(str(ck_path), load_optimizer=False)
         policy = runner.get_inference_policy(device=env.device)
         if args.nominal is not None:
             def policy(_obs, _n=env.num_envs, _v=2.0 * args.nominal - 1.0):

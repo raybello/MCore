@@ -113,8 +113,8 @@ class TransitConfig:
     #                                 its speed <= corner_dv / kink (the goal: <= corner_dv); without it the corner
     #                                 check at the step start lets a 50 ms step cross a corner up to ~3x faster
     residual: bool = True           # False (Gen 3 / 4, owner 2026-12-20): a 1-D action, the speed along the reference;
-    #                                 offsets are zero, the margin gate is off, a vacuum loss is answered by the
-    #                                 scripted leveling (``_level_action``)
+    #                                 offsets are zero, the margin gate is off, a vacuum loss is answered by a safe
+    #                                 stop on the path (no off-path motion; coordinator 2026-12-21)
     grade_native: bool = False     # evaluation: GPU twin violations / contact do not end the episode; the executed
                                    # path is graded by mcore_twin_native + the interval proof (decision C+A). The GPU
                                    # evaluator is a conservative lower bound: amber 0.05-1.8 mm under a rule on 2 %
@@ -167,13 +167,17 @@ class TransitCore(CmdpCore):
         self.s_prev = torch.zeros(E, **f64)                              # the step's start (the drive's path ramp)
         self.off_prev = torch.zeros(E, 6, **f64)
         self.path_ramp = torch.zeros(E, dtype=torch.bool, device=dev)
+        self.t_held = torch.zeros(E, **f64)       # speed-only safe stop: time held at rest after a detected loss [s]
+        self._tcp_per_rad = torch.ones(E, **f64)  # TCP metres per radian of path, measured on the last moving step
         # episode statistics (filled until the env resets the env)
         self.ep = {k: torch.zeros(E, **f64) for k in ("cost", "steps", "min_clear", "max_slip", "max_tilt",
                                                       "violation", "red", "drop", "success", "slip_fail",
                                                       "best_qerr", "final_qerr", "start_qerr", "final_tcp_mm",
                                                       "cause", "track_max_deg", "ref_progress", "c_violation",
                                                       "c_speed", "c_friction", "c_kinetic_energy", "c_slip",
-                                                      "tilt_at_loss", "tilt_rate_at_loss", "gate_steps", "gate_min_g")}
+                                                      "tilt_at_loss", "tilt_rate_at_loss", "gate_steps", "gate_min_g",
+                                                      "slip_x", "slip_y", "wafer_x", "wafer_y", "wafer_z",
+                                                      "wafer_off", "stopped_s")}
         self.ep["min_clear"].fill_(math.inf)
         self.ep["best_qerr"].fill_(math.inf)
         self.ep["tilt_at_loss"].fill_(-1.0)
@@ -272,6 +276,7 @@ class TransitCore(CmdpCore):
         self.step_i[env_ids] = 0
         self.slip[env_ids] = 0.0
         self.slip_v[env_ids] = 0.0
+        self.t_held[env_ids] = 0.0
         full = self.scene()
         sub = Scene(full.q_deg[env_ids], full.tool[env_ids], full.wafer[env_ids], full.own_mask[env_ids],
                     full.art_val[env_ids], full.absent_unit[env_ids],
@@ -369,6 +374,9 @@ class TransitCore(CmdpCore):
         return self._pf
 
     SCHED_POINTS = 4096
+    SAFE_STOP_TCP_DECEL = 0.12 * 9.80665   # m/s^2: mu_s at the bottom of the DR range x g (friction-only hold)
+    SAFE_STOP_HOLD_S = 1.0                 # the arm holds this long at rest after the safe stop (the wafer's outcome)
+    WAFER_OFF_M = 0.060                    # slip beyond this: the wafer has left the fork (wafer radius 50 mm + 10)
 
     def strict_speed(self, sd: torch.Tensor, dt: float) -> torch.Tensor:
         """The largest speed <= ``sd`` whose step (constant speed for ``dt``) keeps the corner speed of every waypoint
@@ -578,6 +586,13 @@ class TransitCore(CmdpCore):
             w = ((tq[:, 0] - t0) / torch.clamp(t1 - t0, min=1e-12)).clamp(0.0, 1.0)
             s_sched = torch.minimum(s0 + w * (s1 - s0), self.ref_L)
             sd = torch.where(self.sched_on, torch.clamp((s_sched - self.s) / dt, min=0.0), sd)
+        if not self.tcfg.residual and bool(det.any()):
+            # safe stop on the path (coordinator 2026-12-20): decelerate along the reference within the drive's path
+            # acceleration and a TCP deceleration of mu_min g (the wafer may be held by friction only), then hold
+            tcp_per_rad = torch.clamp(self._tcp_per_rad, min=0.05)   # TCP metres per radian of path (last step)
+            a_stop = torch.minimum(torch.full_like(sd, self.tcfg.path_decel_rad_s2),
+                                   self.SAFE_STOP_TCP_DECEL / tcp_per_rad)
+            sd = torch.where(det, torch.clamp(self.sd - a_stop * dt, min=0.0), sd)
         if self.tcfg.strict_corners:   # every waypoint this step reaches keeps its corner speed (goal: <= corner_dv)
             sd = self.strict_speed(sd, dt)
         s_try = torch.minimum(self.s + sd * dt, self.ref_L)
@@ -627,12 +642,11 @@ class TransitCore(CmdpCore):
         lo, hi = torch.deg2rad(self.ev.q_lo).double(), torch.deg2rad(self.ev.q_hi).double()
         q_path = torch.maximum(torch.minimum(q_try, hi), lo)
         # --- vacuum-loss mode (Phase 3 action from the commanded position)
-        if bool(det.any()):
+        if bool(det.any()) and self.tcfg.residual:   # Gen 0-2: the policy's recovery (Phase 3 action, off-path)
             q_meas = self.q
             self.q = self.q_cmd
             try:
-                a_vac = a[:, :6] if self.tcfg.residual else self._level_action()
-                q_vac = super().command(a_vac).double()
+                q_vac = super().command(a[:, :6]).double()
             finally:
                 self.q = q_meas
             v_vac = self.v
@@ -646,8 +660,16 @@ class TransitCore(CmdpCore):
         self._a_stop = torch.where(self.wafer, float(self.safety.cat1_decel_wafer_m_s2.value),
                                    float(self.safety.cat1_decel_m_s2.value))
         self._cap = float(self.safety.tcp_speed_cap_mm_s.value) * 1e-3
-        self.s = torch.where(det, self.s, s_try)
-        self.sd = torch.where(det, 0.0, sd * torch.where(scaled, k, torch.ones_like(k)))
+        if self.tcfg.residual:
+            self.s = torch.where(det, self.s, s_try)
+            self.sd = torch.where(det, 0.0, sd * torch.where(scaled, k, torch.ones_like(k)))
+        else:   # speed only: the safe stop stays on the path (the drive follows reference(s) throughout)
+            ds_ = s_try - self.s
+            per = (tcp_try - self.cmd_tcp).norm(dim=1) / torch.clamp(ds_, min=1e-6)
+            self._tcp_per_rad = torch.where(ds_ > 1e-6, per,
+                                            self._tcp_per_rad)
+            self.s = s_try
+            self.sd = sd * torch.where(scaled, k, torch.ones_like(k))
         self.off = torch.where(det[:, None], self.off, off)
         self.speed = speed
         self.cmd_tcp = torch.where(det[:, None], self._fk_tcp(tgt), tcp_try)
@@ -656,34 +678,6 @@ class TransitCore(CmdpCore):
         # is reference(s) + offset; else (vacuum-loss mode, the cap fallback, a joint-limit clamp) the straight ramp
         self.path_ramp = ~det & ((self.ref_at(self.s) + self.off - tgt).abs().amax(1) < 1e-7)
         return tgt
-
-    LEVEL_RAMP_DEG = 5.0   # scripted leveling: full joint speed above this tilt, proportional below
-
-    def _level_action(self) -> torch.Tensor:
-        """Speed-only generations: after a detected vacuum loss, joint velocities (Phase 3 action, normalised) down the
-        gradient of the paddle tilt (finite differences of the FK), full speed above LEVEL_RAMP_DEG, proportional
-        below, so the paddle levels and the arm stops; the caps and the GPU shield apply as to the policy."""
-        n = self.q_cmd.shape[0]
-        h = 1.0e-3
-        qs = torch.cat([self.q_cmd[None], self.q_cmd[None] + h * torch.eye(6, dtype=self.q_cmd.dtype,
-                                                                          device=self.dev)[:, None, :]], 0)
-        tilt = self._tilt_of(qs.reshape(-1, 6)).reshape(7, n)
-        g = ((tilt[1:] - tilt[:1]) / h).T                                     # [n, 6]
-        dirn = -g / torch.clamp(g.abs().amax(1, keepdim=True), min=1e-9)
-        scale = torch.clamp(torch.rad2deg(tilt[0]) / self.LEVEL_RAMP_DEG, 0.0, 1.0)[:, None]
-        return dirn * scale
-
-    def _tilt_of(self, q_rad: torch.Tensor) -> torch.Tensor:
-        """Paddle tilt from level [rad] of joint vectors (the fork's paddle frame)."""
-        n = q_rad.shape[0]
-        t_ = self.ev.tables_np
-        sc = Scene(torch.rad2deg(q_rad), torch.zeros(n, dtype=torch.long, device=self.dev),
-                   torch.ones(n, dtype=torch.bool, device=self.dev),
-                   torch.zeros(n, len(t_.station_names), dtype=torch.bool, device=self.dev),
-                   torch.zeros(n, max(1, len(t_.art_names)), dtype=torch.float64, device=self.dev),
-                   torch.zeros(n, len(t_.unit_names), dtype=torch.bool, device=self.dev))
-        pz = self.ev.frames(sc)["paddle"][:, 2, 2].double().clamp(-1.0, 1.0)
-        return torch.acos(pz)
 
     def _lost(self) -> torch.Tensor:
         return self.t >= self.t_loss
@@ -716,6 +710,11 @@ class TransitCore(CmdpCore):
                   (m["d_goal"] <= self.tcfg.goal_tol_mm * 1e-3)
         settled = (m["tilt"] < crit - math.radians(1.0)) & (m["v_tcp"] < 0.005) & \
                   (self.v.abs().amax(1) < math.radians(1.0))
+        if not self.tcfg.residual:   # speed only: the safe stop on the path, held SAFE_STOP_HOLD_S (no drop)
+            rest = det & (self.sd <= 1e-6) & (m["v_tcp"] < 0.005)
+            self.t_held = torch.where(rest, self.t_held + dt, torch.zeros_like(self.t_held))
+            settled = (self.t_held >= self.SAFE_STOP_HOLD_S) & ~m["drop"] & \
+                (self.slip.norm(dim=1) <= self.WAFER_OFF_M)
         success = torch.where(det, settled, at_goal & ~self._lost())
         jerk2 = C.jerk_sq(torch, self.q, self.hist[0], self.hist[1], self.hist[2], dt)
         acc = (self.q - 2 * self.hist[0] + self.hist[1]) / dt ** 2
@@ -740,6 +739,9 @@ class TransitCore(CmdpCore):
         cost["slip"] = (self.wafer & (slip_n > SLIP_LIMIT_P4_MM * 1e-3)).double()
         cost_sum = sum(cost.values())
         term = C.terminations(torch, m["res"].status, slip_n, self.slip_limit_m, m["drop"], breach)
+        wafer_off = self.wafer & (slip_n > self.WAFER_OFF_M)
+        if not self.tcfg.residual:   # from the loss on, the safe stop plays out: slip is measured, not ended on
+            term["slip"] = (term["slip"] & ~(self._lost() & self.wafer)) | wafer_off
         viol = m["res"].status > 0
         if self.tcfg.grade_native:
             term["any"] = term["slip"] | term["drop"] | term["interlock"]
@@ -757,6 +759,17 @@ class TransitCore(CmdpCore):
             if f"c_{k}" in ep:
                 ep[f"c_{k}"] = torch.maximum(ep[f"c_{k}"], (v > 0).double())
         ep["steps"] += 1
+        if bool(self.wafer.any()):   # the wafer on the paddle: slip (paddle frame, mm) and its world position (m)
+            pad = m["pad"]
+            wpos = pad[:, :3, 3] + torch.einsum("eij,ej->ei", pad[:, :3, :2], self.slip)
+            w = self.wafer
+            ep["slip_x"] = torch.where(w, self.slip[:, 0] * 1e3, ep["slip_x"])
+            ep["slip_y"] = torch.where(w, self.slip[:, 1] * 1e3, ep["slip_y"])
+            ep["wafer_x"] = torch.where(w, wpos[:, 0], ep["wafer_x"])
+            ep["wafer_y"] = torch.where(w, wpos[:, 1], ep["wafer_y"])
+            ep["wafer_z"] = torch.where(w, wpos[:, 2], ep["wafer_z"])
+            ep["wafer_off"] = torch.maximum(ep["wafer_off"], wafer_off.double())
+            ep["stopped_s"] = torch.maximum(ep["stopped_s"], self.t_held)
         ep["min_clear"] = torch.minimum(ep["min_clear"], m["class_margin"][:, list(DIST_CLASSES)].amin(1))
         ep["max_slip"] = torch.maximum(ep["max_slip"], slip_n * 1e3)
         ep["max_tilt"] = torch.maximum(ep["max_tilt"], torch.where(self.wafer | (self.tool == 0),

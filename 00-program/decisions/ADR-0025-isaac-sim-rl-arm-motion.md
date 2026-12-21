@@ -236,9 +236,14 @@ that crosses a waypoint (`TransitConfig.strict_corners`), so the two are compare
 If the policy does not beat the baseline, that is reported, the runtime uses the baseline, and Isaac Sim stays the
 test tool.
 
-**Vacuum loss without a position output.** After a detected loss (50 ms, ARM-WEE-R03), a scripted leveling response
-drives the joints down the gradient of the paddle tilt to level and stops, through the same caps and shield
-(`TransitCore._level_action`). The same response applies to the baseline.
+**Vacuum loss: a safe stop on the path (coordinator 2026-12-21).** After a detected loss (50 ms, ARM-WEE-R03) the arm
+decelerates along the reference and holds. The deceleration is at most 2 rad/s² and limits the TCP to μ_min·g; there is
+no off-path motion (`TransitConfig.residual = False`). The same response applies to the baseline.
+
+The Gen 2 policy's off-path recovery failed: 0/63 inside the vacuum envelope kept the slip within 0.25 mm, and 8 ended in
+a native collision. Recovery off the path is SW-ORC planner work (design Q17). The paddle spends 54-85 % of wafer
+transit time above the friction angle, which bears on hardware retention. The SAF-HAZ FMEA has no row for the wafer
+leaving the paddle in transit.
 
 ## Phase 6 carry-forward
 

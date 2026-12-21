@@ -53,6 +53,8 @@ def main() -> None:
             run("scripts/p4_gate_compare.py")
         if (RUNS / "studies" / "margin_study.json").exists():
             run("scripts/p4_margin_study.py", "--plot")
+        if (PKG / "benchmarks" / "p4_tilt_exposure.json").exists():
+            run("scripts/p4_tilt_exposure.py")
         if (PKG / "benchmarks" / "p4_ff_study.json").exists():
             run("scripts/p4_ff_study.py")
         if (RUNS / "gen2_regate" / "summary.json").exists():
