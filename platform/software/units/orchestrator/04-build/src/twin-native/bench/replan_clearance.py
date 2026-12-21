@@ -43,6 +43,8 @@ def _init() -> None:
     import p4_refs
     p4_refs._init()
     _CTX.update(p4_refs._CTX)
+    if _CTX["tw"].plan_clearance() is None:   # a worker without the table would plan to the old rules
+        raise SystemExit(f"no plan clearance table at {_CTX['tw'].PLAN_CLEARANCE}: refusing to check or re-plan")
 
 
 def _worst(r) -> dict | None:
