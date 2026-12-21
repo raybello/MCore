@@ -184,7 +184,8 @@ class TransitCore(CmdpCore):
                                                       "c_speed", "c_friction", "c_kinetic_energy", "c_slip",
                                                       "tilt_at_loss", "tilt_rate_at_loss", "gate_steps", "gate_min_g",
                                                       "slip_x", "slip_y", "wafer_x", "wafer_y", "wafer_z",
-                                                      "wafer_off", "stopped_s", "safe_stop")}
+                                                      "wafer_off", "stopped_s", "safe_stop", "disp_max_mm",
+                                                      "disp_near_max_mm")}
         self.ep["min_clear"].fill_(math.inf)
         self.ep["best_qerr"].fill_(math.inf)
         self.ep["tilt_at_loss"].fill_(-1.0)
@@ -508,6 +509,256 @@ class TransitCore(CmdpCore):
         self.gate_m[env_ids] = m[..., 0]
         self.gate_mself[env_ids] = m[..., 1]
 
+    # ---- tracking statistics (MCORE-266, coordinator 2026-12-21): the executed joint error against the nearest point
+    #      of the reference (cross-track, so lag along the path is not counted), per margin class while that class is
+    #      within TRACK_NEAR_MM of its rule, per joint. The SW-ORC plan clearance margin is derived from it
+    #      (orc bench/plan_clearance_margin.py).
+    TRACK_NEAR_MM = 25.0
+    TRACK_BIN_DEG = 0.0025
+    TRACK_NBINS = 4000              # 0 .. 10 deg; the last bin holds everything above
+    TRACK_WINDOW = (-0.30, 0.05)    # search window about the commanded arc position [rad]
+    TRACK_K = 48
+    track_hist: torch.Tensor | None = None
+
+    TRACK_DISP_BIN_MM = 0.01
+    TRACK_DISP_NBINS = 4000         # 0 .. 40 mm
+    track_disp_hist: torch.Tensor | None = None
+    # per-body displacement (coordinator 2026-12-21, A2): the largest executed-vs-reference displacement over the
+    # corners of each body's bounding box (an upper bound for every point of the body, its closest-to-obstacle point
+    # included: the displacement of a rigid body is convex in the point), per TCP speed class, on every moving step
+    # and on the steps with a margin class within TRACK_NEAR_MM
+    SPEED_EDGES_MM_S = (20.0, 100.0, 250.0, 500.0)
+    SPEED_NAMES = ("<=20", "20-100", "100-250", "250-500", ">500")
+    body_hist: torch.Tensor | None = None
+
+    def _body_corners(self) -> None:
+        """Bounding-box corners of every GPU model in its frame, grouped by twin body (the pair key ``report``)."""
+        import itertools as _it
+        import numpy as np
+        ms = self.ev.models
+        self.body_names = sorted({m.report for m in ms})
+        cs, fi, bi, mi = [], [], [], []
+        frames = sorted({m.frame for m in ms})
+        self._body_frames = frames
+        for k, m in enumerate(ms):
+            P = m.groups.points
+            r = m.groups.radius
+            lo, hi = (P - r[:, None]).min(0), (P + r[:, None]).max(0)
+            for c in _it.product(*zip(lo, hi)):
+                cs.append(c)
+                fi.append(frames.index(m.frame))
+                bi.append(self.body_names.index(m.report))
+                mi.append(k)
+        f64 = dict(dtype=torch.float64, device=self.dev)
+        self._bc = torch.as_tensor(np.asarray(cs, float), **f64)                       # [N,3] local mm
+        self._bc_frame = torch.as_tensor(fi, device=self.dev)
+        self._bc_body = torch.as_tensor(bi, device=self.dev)
+        self._bc_model = torch.as_tensor(mi, device=self.dev)
+        # self pairs: the displacement of one body's corners in the other body's frame (the relative motion, from
+        # the joints between them only); one frame per body (its first model's)
+        bframe = {}
+        for m in ms:
+            bframe.setdefault(m.report, frames.index(m.frame))
+        self._b_frame = torch.as_tensor([bframe[b] for b in self.body_names], device=self.dev)
+        moving = [i for i, b in enumerate(self.body_names) if b != "base_link"]
+        self.pair_names = [f"{self.body_names[i]}|{self.body_names[j]}" for i, j in _it.combinations(moving, 2)]
+        self._pa = torch.as_tensor([i for i, j in _it.combinations(moving, 2)], device=self.dev)
+        self._pb = torch.as_tensor([j for i, j in _it.combinations(moving, 2)], device=self.dev)
+
+    def enable_track_stats(self) -> None:
+        """Allocate the per-class, per-joint error histograms (row len(DIST_CLASSES) = every moving step) and the
+        per-class TCP displacement histogram (executed TCP against the TCP of the nearest reference pose)."""
+        self.track_hist = torch.zeros(len(DIST_CLASSES) + 1, 6, self.TRACK_NBINS, dtype=torch.long, device=self.dev)
+        self.track_disp_hist = torch.zeros(len(DIST_CLASSES) + 1, self.TRACK_DISP_NBINS, dtype=torch.long,
+                                           device=self.dev)
+        self._body_corners()
+        # [near 0/1, speed class, body, bins]
+        self.body_hist = torch.zeros(2, len(self.SPEED_NAMES), len(self.body_names), self.TRACK_DISP_NBINS,
+                                     dtype=torch.long, device=self.dev)
+        self.pair_hist = torch.zeros(len(self.SPEED_NAMES), len(self.pair_names), self.TRACK_DISP_NBINS,
+                                     dtype=torch.long, device=self.dev)
+
+    def ref_at_many(self, s: torch.Tensor) -> torch.Tensor:
+        """``ref_at`` for K arc positions per env: s (E, K) -> (E, K, 6) [rad]."""
+        s = torch.minimum(torch.clamp(s, min=0.0), self.ref_L[:, None])
+        i = torch.searchsorted(self.ref_arc, s.contiguous()).clamp(1, self.ref.shape[1] - 1)
+        s0, s1 = self.ref_arc.gather(1, i - 1), self.ref_arc.gather(1, i)
+        u = ((s - s0) / torch.clamp(s1 - s0, min=1e-12)).clamp(0.0, 1.0)
+        w0 = self.ref.gather(1, (i - 1)[:, :, None].expand(-1, -1, 6))
+        w1 = self.ref.gather(1, i[:, :, None].expand(-1, -1, 6))
+        return w0 + u[..., None] * (w1 - w0)
+
+    def cross_track_err_deg(self, with_ref: bool = False):
+        """|q - ref(s*)| per joint [deg], s* the reference point nearest to q (L2, joint space) in the window
+        (with_ref: also ref(s*) [rad])."""
+        lo, hi = self.TRACK_WINDOW
+        center = self.s
+        half = None
+        ar = torch.arange(self.s.shape[0], device=self.dev)
+        for _ in range(3):   # coarse window, then two refinements about the best sample (bias < 0.001 deg)
+            if half is None:
+                off = torch.linspace(lo, hi, self.TRACK_K, device=self.dev, dtype=self.s.dtype)
+                step = (hi - lo) / (self.TRACK_K - 1)
+            else:
+                off = torch.linspace(-half, half, self.TRACK_K, device=self.dev, dtype=self.s.dtype)
+                step = 2 * half / (self.TRACK_K - 1)
+            sk = center[:, None] + off[None]
+            dq = self.q[:, None, :] - self.ref_at_many(sk)
+            j = dq.norm(dim=2).argmin(1)
+            center, half = sk[ar, j], step
+        e = torch.rad2deg(dq[ar, j].abs())
+        return (e, self.q - dq[ar, j]) if with_ref else e
+
+    def _track_accumulate(self, m: dict) -> None:
+        e, rstar = self.cross_track_err_deg(with_ref=True)
+        disp = (self._fk_tcp(self.q) - self._fk_tcp(rstar)).norm(dim=1) * 1e3                 # mm
+        moving = self.v.abs().amax(1) > math.radians(0.5)
+        b = torch.clamp((e / self.TRACK_BIN_DEG).long(), max=self.TRACK_NBINS - 1)           # (E, 6)
+        near = m["class_margin"][:, list(DIST_CLASSES)] < self.TRACK_NEAR_MM                  # (E, C)
+        rows = torch.cat([near, torch.ones_like(near[:, :1])], 1) & moving[:, None]           # (E, C + 1)
+        nc, nb = rows.shape[1], self.TRACK_NBINS
+        ei, ci = rows.nonzero(as_tuple=True)
+        if ei.numel() == 0:
+            return
+        jj = torch.arange(6, device=self.dev)
+        flat = (ci[:, None] * 6 + jj[None]) * nb + b[ei]                                      # (n, 6)
+        self.track_hist.view(-1).index_add_(0, flat.reshape(-1), torch.ones_like(flat.reshape(-1)))
+        bd = torch.clamp((disp / self.TRACK_DISP_BIN_MM).long(), max=self.TRACK_DISP_NBINS - 1)
+        self.track_disp_hist.view(-1).index_add_(0, ci * self.TRACK_DISP_NBINS + bd[ei], torch.ones_like(ci))
+        self._body_accumulate(rstar, moving, near.any(1), m)
+
+    def _pair_accumulate(self, Fq: dict, Fr: dict, bpres: torch.Tensor, moving: torch.Tensor,
+                         sc: torch.Tensor) -> None:
+        """Relative displacement of every moving body pair (a's corners in b's frame and b's in a's, the larger)."""
+        Bq = torch.stack([Fq[f] for f in self._body_frames], 1)[:, self._b_frame]          # [E,B,4,4]
+        Br = torch.stack([Fr[f] for f in self._body_frames], 1)[:, self._b_frame]
+
+        def inv(T):
+            Ri = T[..., :3, :3].transpose(-1, -2)
+            out = torch.zeros_like(T)
+            out[..., :3, :3] = Ri
+            out[..., :3, 3] = -(Ri @ T[..., :3, 3:4])[..., 0]
+            out[..., 3, 3] = 1.0
+            return out
+        nb = len(self.body_names)
+        corners = [self._bc[self._bc_body == b] for b in range(nb)]
+        E = Bq.shape[0]
+        disp = torch.zeros(E, len(self.pair_names), dtype=Bq.dtype, device=self.dev)
+        for k in range(len(self.pair_names)):
+            a, b = int(self._pa[k]), int(self._pb[k])
+            best = None
+            for x, y in ((a, b), (b, a)):
+                rq = inv(Bq[:, y]) @ Bq[:, x]
+                rr = inv(Br[:, y]) @ Br[:, x]
+                c = corners[x]
+                d = ((rq[:, None, :3, :3] - rr[:, None, :3, :3]) @ c[None, :, :, None])[..., 0] + \
+                    (rq[:, None, :3, 3] - rr[:, None, :3, 3])
+                v = d.norm(dim=-1).amax(1)
+                best = v if best is None else torch.maximum(best, v)
+            disp[:, k] = best
+        ok = bpres[:, self._pa] & bpres[:, self._pb] & moving[:, None]
+        b_ = torch.clamp((disp / self.TRACK_DISP_BIN_MM).long(), max=self.TRACK_DISP_NBINS - 1)
+        ei, kj = ok.nonzero(as_tuple=True)
+        if ei.numel():
+            flat = (sc[ei] * len(self.pair_names) + kj) * self.TRACK_DISP_NBINS + b_[ei, kj]
+            self.pair_hist.view(-1).index_add_(0, flat, torch.ones_like(flat))
+
+    def _body_accumulate(self, rstar: torch.Tensor, moving: torch.Tensor, near: torch.Tensor, m: dict) -> None:
+        sq = self.scene()
+        Fq = self.ev.frames(sq)
+        sq.q_deg = torch.rad2deg(rstar)
+        Fr = self.ev.frames(sq)
+        Tq = torch.stack([Fq[f] for f in self._body_frames], 1)[:, self._bc_frame]       # [E,N,4,4]
+        Tr = torch.stack([Fr[f] for f in self._body_frames], 1)[:, self._bc_frame]
+        c = self._bc[None, :, :, None]
+        d = ((Tq[..., :3, :3] - Tr[..., :3, :3]) @ c)[..., 0] + (Tq[..., :3, 3] - Tr[..., :3, 3])
+        dn = d.norm(dim=-1)                                                             # [E,N] mm
+        present = self.ev.presence[self.tool, self.wafer.long()][:, self._bc_model]     # [E,N]
+        dn = torch.where(present, dn, torch.zeros_like(dn))
+        nb = len(self.body_names)
+        per_body = torch.zeros(dn.shape[0], nb, dtype=dn.dtype, device=self.dev)
+        per_body.scatter_reduce_(1, self._bc_body[None].expand_as(dn), dn, reduce="amax")
+        bpres = torch.zeros(dn.shape[0], nb, dtype=torch.long, device=self.dev)
+        bpres.scatter_reduce_(1, self._bc_body[None].expand_as(present), present.long(), reduce="amax")
+        bpres = bpres > 0
+        v = m["v_tcp"] * 1e3
+        sc = torch.bucketize(v, torch.as_tensor(self.SPEED_EDGES_MM_S, dtype=v.dtype, device=self.dev))
+        b = torch.clamp((per_body / self.TRACK_DISP_BIN_MM).long(), max=self.TRACK_DISP_NBINS - 1)
+        sel = bpres & moving[:, None]
+        nbins = self.TRACK_DISP_NBINS
+        for nf, mask in ((0, sel), (1, sel & near[:, None])):
+            ei, bj = mask.nonzero(as_tuple=True)
+            if ei.numel():
+                flat = ((nf * len(self.SPEED_NAMES) + sc[ei]) * nb + bj) * nbins + b[ei, bj]
+                self.body_hist.view(-1).index_add_(0, flat, torch.ones_like(flat))
+        self._pair_accumulate(Fq, Fr, bpres, moving, sc)
+        mx = torch.where(sel, per_body, torch.zeros_like(per_body)).amax(1)
+        self.ep["disp_max_mm"] = torch.maximum(self.ep["disp_max_mm"], mx)
+        self.ep["disp_near_max_mm"] = torch.maximum(self.ep["disp_near_max_mm"], torch.where(near, mx, 0.0))
+
+    def track_stats_summary(self) -> dict:
+        """Per class (BARRIER_CLASSES name) and "all": per joint count, p50 / p95 / p99 / max of the error [deg]."""
+        h = self.track_hist.cpu().numpy()
+        names = [C.BARRIER_CLASSES[i].name for i in DIST_CLASSES] + ["all"]
+        out = {}
+        for c, name in enumerate(names):
+            row = {}
+            for jn in range(6):
+                hc = h[c, jn]
+                n = int(hc.sum())
+                if n == 0:
+                    row[f"J{jn + 1}"] = {"n": 0}
+                    continue
+                cdf = hc.cumsum() / n
+                q = lambda p: float((int((cdf >= p).argmax()) + 1) * self.TRACK_BIN_DEG)   # upper bin edge
+                nz = hc.nonzero()[0]
+                row[f"J{jn + 1}"] = {"n": n, "p50": q(0.5), "p95": q(0.95), "p99": q(0.99),
+                                     "max": float((int(nz[-1]) + 1) * self.TRACK_BIN_DEG),
+                                     "overflow": int(hc[-1])}
+            out[name] = row
+        hd = self.track_disp_hist.cpu().numpy()
+        disp = {}
+        for c, name in enumerate(names):
+            hc = hd[c]
+            n = int(hc.sum())
+            if n == 0:
+                disp[name] = {"n": 0}
+                continue
+            cdf = hc.cumsum() / n
+            qd = lambda p: float((int((cdf >= p).argmax()) + 1) * self.TRACK_DISP_BIN_MM)
+            disp[name] = {"n": n, "p50": qd(0.5), "p95": qd(0.95), "p99": qd(0.99),
+                          "max": float((int(hc.nonzero()[0][-1]) + 1) * self.TRACK_DISP_BIN_MM),
+                          "overflow": int(hc[-1])}
+        hb = self.body_hist.cpu().numpy()
+        bodies = {}
+        for nf, lab in ((0, "moving"), (1, "near")):
+            for si, sn in enumerate(self.SPEED_NAMES):
+                for bj, bn in enumerate(self.body_names):
+                    hc = hb[nf, si, bj]
+                    n = int(hc.sum())
+                    if n == 0:
+                        continue
+                    cdf = hc.cumsum() / n
+                    qb = lambda p: float((int((cdf >= p).argmax()) + 1) * self.TRACK_DISP_BIN_MM)
+                    bodies.setdefault(lab, {}).setdefault(sn, {})[bn] = {
+                        "n": n, "p50": qb(0.5), "p99": qb(0.99), "p999": qb(0.999),
+                        "max": float((int(hc.nonzero()[0][-1]) + 1) * self.TRACK_DISP_BIN_MM), "overflow": int(hc[-1])}
+        hp = self.pair_hist.cpu().numpy()
+        pairs = {}
+        for si, sn in enumerate(self.SPEED_NAMES):
+            for kj, pn in enumerate(self.pair_names):
+                hc = hp[si, kj]
+                n = int(hc.sum())
+                if n == 0:
+                    continue
+                cdf = hc.cumsum() / n
+                pairs.setdefault(sn, {})[pn] = {
+                    "n": n, "p999": float((int((cdf >= 0.999).argmax()) + 1) * self.TRACK_DISP_BIN_MM),
+                    "max": float((int(hc.nonzero()[0][-1]) + 1) * self.TRACK_DISP_BIN_MM)}
+        return {"near_mm": self.TRACK_NEAR_MM, "bin_deg": self.TRACK_BIN_DEG, "window_rad": list(self.TRACK_WINDOW),
+                "classes": out, "tcp_disp_mm": disp, "speed_edges_mm_s": list(self.SPEED_EDGES_MM_S),
+                "body_disp_mm": bodies, "pair_disp_mm": pairs}
+
     def ref_at(self, s: torch.Tensor) -> torch.Tensor:
         """Reference joint vector [rad] at arc position ``s`` [rad] (piecewise linear in joint space, as the cell
         samples a joint path)."""
@@ -738,6 +989,8 @@ class TransitCore(CmdpCore):
         det = self._detected() & self.wafer
         crit = torch.atan(self.mu)
         r_pt = self.ref_at(self.s)
+        if self.track_hist is not None:
+            self._track_accumulate(m)
         track = (self.q - r_pt).norm(dim=1)
         d_task = self.tcfg.w_progress_q * (self.ref_L - self.s) + self.tcfg.w_track * track
         d_loss = torch.clamp(m["tilt"] - (crit - math.radians(2.0)), min=0.0) + 0.5 * m["v_tcp"]

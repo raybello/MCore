@@ -215,7 +215,15 @@ class Cell:
     def validate_plan(self, plan: P.PathPlan, lids: dict[str, float] | None = None, model: CellModel | None = None,
                       tool: str | None = "auto", locs: dict | None = None) -> CheckResult:
         """Validate a whole path plan on the twin (cached by plan, tools and lid state). `model` = the (shadow)
-        model whose tool locations apply, so a dry run checks each step in the state it will run in."""
+        model whose tool locations apply, so a dry run checks each step in the state it will run in. Runs in plan
+        mode: the planner's tilt and clearance margins apply to station motions as to transits (MCORE-266)."""
+        self.twin._tilt_plan += 1
+        try:
+            return Cell._validate_plan(self, plan, lids, model, tool, locs)   # unbound: tests pass a stand-in cell
+        finally:
+            self.twin._tilt_plan -= 1
+
+    def _validate_plan(self, plan, lids=None, model=None, tool="auto", locs=None) -> CheckResult:
         if not plan.ok:
             return CheckResult(False, "red", messages=[f"no path: {plan.error}"])
         m = model or self.model
@@ -243,8 +251,13 @@ class Cell:
             if seg_locs is not cur:  # the tool changed hands at the dock segment: the scene follows (MCORE-266 0b)
                 self.twin.sync_tools(seg_locs)
                 cur = seg_locs
-            r = self.twin.check_path(seg.q, tool=seg_tool, wafer=seg.wafer, own_station=own,
-                                     contact_ok="tool" if plan.tool == "none" else "seat", q_start=prev)
+            from .devices.arm import SPEED_MM_S
+            self.twin.plan_speed_mm_s = SPEED_MM_S.get(seg.speed)   # the segment's speed class (plan clearance)
+            try:
+                r = self.twin.check_path(seg.q, tool=seg_tool, wafer=seg.wafer, own_station=own,
+                                         contact_ok="tool" if plan.tool == "none" else "seat", q_start=prev)
+            finally:
+                self.twin.plan_speed_mm_s = None
             prev = seg.q[-1]
             worst.violations += r.violations
             worst.joint_margin_deg = min(worst.joint_margin_deg, r.joint_margin_deg)
@@ -547,13 +560,17 @@ class Cell:
     def load_transits(self) -> None:
         if TRANSITS.exists():
             d = json.loads(TRANSITS.read_text())
-            if d.get("geometry") == geometry_hash() and d.get("format") == 2:
+            from .twin.validator import plan_rules_hash
+            # valid only for the same geometry AND the same plan rules (tilt and clearance margins, MCORE-266)
+            if d.get("geometry") == geometry_hash() and d.get("format") == 2 and \
+                    d.get("plan_rules") == plan_rules_hash():
                 for ctx, legs in d["legs"].items():
                     self.transit_store.setdefault(ctx, []).extend(legs)
 
     def save_transits(self) -> None:
-        TRANSITS.write_text(json.dumps({"format": 2, "geometry": geometry_hash(), "legs": self.transit_store},
-                                       sort_keys=True))
+        from .twin.validator import plan_rules_hash
+        TRANSITS.write_text(json.dumps({"format": 2, "geometry": geometry_hash(), "plan_rules": plan_rules_hash(),
+                                        "legs": self.transit_store}, sort_keys=True))
         self.transit_store_dirty = False
 
     async def execute_plan(self, plan: P.PathPlan, on_segment=None, lids: dict | None = None) -> None:

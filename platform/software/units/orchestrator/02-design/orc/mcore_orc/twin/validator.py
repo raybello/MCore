@@ -59,6 +59,26 @@ def load_config() -> dict:
     return yaml.safe_load(CONFIG.read_text())
 
 
+# Bump when the plan-mode rules change in code (Twin._with_tilt / Twin._with_clearance): stored transits and the
+# recipe-path cache planned under other rules are invalid even when the geometry hash is the same (MCORE-266).
+PLAN_RULES_VERSION = "1"   # 1: tilt margin on dense samples + the DR tracking clearance margin
+
+
+def plan_rules_hash() -> str:
+    """Hash of everything plan mode adds to the check: the code version above, the tilt margin and dense step, the
+    twin rules that plan mode reads (plan margin, tilt bound) and the plan clearance table (LF bytes)."""
+    import hashlib
+    import json as _json
+    rules = load_config()["rules"]
+    h = hashlib.sha256(_json.dumps({"v": PLAN_RULES_VERSION, "tilt_margin": Twin.TILT_PLAN_MARGIN_DEG,
+                                    "tilt_dense": Twin.TILT_PLAN_DENSE_DEG,
+                                    "plan_margin_mm": rules.get("plan_margin_mm"),
+                                    "tilt_bound": rules.get("wafer_paddle_tilt_deg")}, sort_keys=True).encode())
+    p = Twin.PLAN_CLEARANCE
+    h.update(p.read_bytes().replace(b"\r\n", b"\n") if p.exists() else b"no-plan-clearance")
+    return h.hexdigest()[:16]
+
+
 def _bvh(v: np.ndarray, f: np.ndarray) -> fcl.BVHModel:
     m = fcl.BVHModel()
     m.beginModel(len(v), len(f))
@@ -743,7 +763,10 @@ class Twin:
     PLAN_MARGIN: float
 
     def pose_ok(self, q_deg, tool: str | None = None, wafer: bool = False, own_station=None) -> bool:
-        """Fast yes/no for the planner: every pair rule + PLAN_MARGIN met (early exit on the first failure)."""
+        """Fast yes/no for the planner: every pair rule + the planner margin met (early exit on the first failure).
+        The margin is PLAN_MARGIN, and in plan mode with the clearance table PLAN_MARGIN + the largest tracking
+        displacement of the motion's speed class (`rrt_margin_mm`)."""
+        pm = self.rrt_margin_mm()
         if K.joint_margin_deg(K.rad(q_deg)) < self.rules["joint_margin_deg"]:
             return False
         bound = self.tilt_bound_deg()
@@ -751,7 +774,7 @@ class Twin:
                 self.paddle_tilt_deg(q_deg) > bound - self.TILT_PLAN_MARGIN_DEG:
             return False
         fr, placed = self._placed_with_frames(q_deg, tool, wafer)
-        if not self.selfcheck.ok(q_deg, tool, wafer, margin=self.PLAN_MARGIN, precomputed=(fr, placed)):
+        if not self.selfcheck.ok(q_deg, tool, wafer, margin=pm, precomputed=(fr, placed)):
             return False
         self._q_now = q_deg
         self._handoff_now = None   # the planner never plans a hand-off segment
@@ -759,7 +782,7 @@ class Twin:
         req = fcl.DistanceRequest()
         wl = self.cfg["walls"]
         owns_set = set(_owns(own_station))
-        near_lim = self._struct_max_rule + self.PLAN_MARGIN + 1.0
+        near_lim = self._struct_max_rule + pm + 1.0
         static_lo, static_hi = self._static_lo, self._static_hi
         is_struct = self._is_structure
         is_cradle_arr = self._is_cradle_arr
@@ -773,10 +796,10 @@ class Twin:
             blo, bhi = w.min(0), w.max(0)
             vdev = self.vendor_dev(body)
             if min(blo[0] - wl["x"][0], wl["x"][1] - bhi[0], blo[1] - wl["y"][0], wl["y"][1] - bhi[1],
-                   wl["roof_z"] - bhi[2]) - vdev < r["arm_walls"] + self.PLAN_MARGIN:
+                   wl["roof_z"] - bhi[2]) - vdev < r["arm_walls"] + pm:
                 return False
             if body.kind == "link" and body.name != "link1" and \
-                    float(blo[2] - wl["deck_z"]) - vdev < r["arm_deck"] + self.PLAN_MARGIN:
+                    float(blo[2] - wl["deck_z"]) - vdev < r["arm_deck"] + pm:
                 return False
             obj = None
             hull_obj = None
@@ -803,7 +826,7 @@ class Twin:
                     if ar is None:
                         continue
                     rule = ar
-                rule += self.PLAN_MARGIN
+                rule += pm
                 if gap_d > rule + 1.0 + vdev:
                     continue
                 if tf is None:
@@ -1137,11 +1160,120 @@ class Twin:
         r.ok = False
         return r
 
+    # ------------------------------------------------------------------ plan clearance margin (MCORE-266, SW-ORC Q18)
+    # Owner decision 2026-12-21: the ICD-03 / ICD-10 / design 8.3 clearance rules apply to the EXECUTED arm. Inside
+    # plan mode (Cell.plan_transit, Cell.validate_plan) the commanded path therefore keeps, for every pair,
+    #     d_commanded - rule >= base_mm + D(body, speed class)       (self pairs: D_rel(a, b))
+    # D = the measured maximum executed-vs-reference displacement of the body (over its bounding-box corners, an
+    # upper bound for its closest-to-obstacle point) under the Isaac Lab DR, per TCP speed class; a self pair takes
+    # the measured relative displacement of its two bodies (one's corners in the other's frame)
+    # (config/plan_clearance.yaml, written by 02-design/calcs/plan_clearance_margin.py from p4_eval --track-stats).
+    # A motion at a speed class takes the largest D over the classes up to its own (a slow motion still has slow
+    # steps, and the sag-driven error does not fall with speed); transits (plan_speed_mm_s None) take every class.
+    # base_mm = rules.plan_margin_mm (0.5 mm).
+    PLAN_CLEARANCE = Path(__file__).resolve().parents[1] / "config" / "plan_clearance.yaml"
+    _plan_clear: dict | None = None
+    _plan_clear_loaded = False
+    plan_speed_mm_s: float | None = None   # the speed class of the motion being planned (None: transit, every class)
+
+    def plan_clearance(self) -> dict | None:
+        """The plan clearance margin table (config/plan_clearance.yaml), None when absent (margin off)."""
+        if not self._plan_clear_loaded:
+            self._plan_clear = (yaml.safe_load(self.PLAN_CLEARANCE.read_text())
+                                if self.PLAN_CLEARANCE.exists() else None)
+            self._plan_clear_loaded = True
+        return self._plan_clear
+
+    def rrt_margin_mm(self) -> float:
+        """The planner's uniform margin for RRT / shortcut poses (pose_ok, the native rrt_connect): PLAN_MARGIN, plus
+        in plan mode with the clearance table the largest D over the bodies for the motion's speed class, so RRT paths
+        meet the per-body rule of `_with_clearance` (which checks every planned path whole)."""
+        if self._tilt_plan <= 0 or self.plan_clearance() is None:
+            return self.PLAN_MARGIN
+        pc = self.plan_clearance()
+        bodies = {b for row in pc["body_mm"].values() for b in row}
+        return self.PLAN_MARGIN + max((self.tracking_margin_mm(b, self.plan_speed_mm_s) for b in bodies), default=0.0)
+
+    def tracking_margin_mm(self, body: str, speed_mm_s: float | None = None) -> float:
+        """D(body, speed class) [mm]: the largest measured displacement of the body over the speed classes up to the
+        motion's (all classes for None). A body without its own row takes the largest of all bodies."""
+        pc = self.plan_clearance()
+        names = pc["speed_names"]
+        edges = pc["speed_edges_mm_s"]
+        top = len(names) - 1 if speed_mm_s is None else next(
+            (i for i, e in enumerate(edges) if speed_mm_s <= e), len(names) - 1)
+        best = 0.0
+        for i in range(top + 1):
+            row = pc["body_mm"].get(names[i]) or {}
+            v = row.get(body)
+            if v is None and row:
+                v = max(row.values())
+            best = max(best, float(v or 0.0))
+        return best
+
+    def pair_margin_mm(self, a: str, b: str, speed_mm_s: float | None = None) -> float | None:
+        """The measured relative displacement of two moving bodies (self pair), the largest over the speed classes
+        up to the motion's; None when the table has no row for the pair."""
+        pc = self.plan_clearance()
+        rows = pc.get("pair_mm")
+        if not rows:
+            return None
+        key = "|".join(sorted((a, b)))
+        names, edges = pc["speed_names"], pc["speed_edges_mm_s"]
+        top = len(names) - 1 if speed_mm_s is None else next(
+            (i for i, e in enumerate(edges) if speed_mm_s <= e), len(names) - 1)
+        vals = [rows.get(names[i], {}).get(key) for i in range(top + 1)]
+        vals = [v for v in vals if v is not None]
+        return max(vals) if vals else None
+
+    def clearance_need_mm(self, p: PairResult, speed_mm_s: float | None = None) -> float:
+        """base + D(a) for a static pair; for a self pair the measured relative displacement of the two bodies (the
+        joints between them only), else D(a) + D(b) as an upper bound; base_link is fixed (D(a)) [mm]."""
+        pc = self.plan_clearance()
+        if p.b == "SELF":
+            if p.b_part == "base_link" or p.a == "base_link":
+                d = self.tracking_margin_mm(p.b_part if p.a == "base_link" else p.a, speed_mm_s)
+            else:
+                d = self.pair_margin_mm(p.a, p.b_part, speed_mm_s)
+                if d is None:
+                    d = self.tracking_margin_mm(p.a, speed_mm_s) + self.tracking_margin_mm(p.b_part, speed_mm_s)
+        else:
+            d = self.tracking_margin_mm(p.a, speed_mm_s)
+        return float(pc["base_mm"]) + d
+
+    def _with_clearance(self, r: CheckResult, samples=None, tool=None, wafer=False, own_station=None,
+                        contact_ok=False) -> CheckResult:
+        """Add the plan clearance margin to a result inside plan mode (no-op outside it or without the table). The
+        need is a constant per pair, so the path minimum of each pair decides (no extra distance queries)."""
+        if self._tilt_plan <= 0 or self.plan_clearance() is None:
+            return r
+        bad = []
+        for p in r.min_by_pair:
+            if p.status != "ok" or p.rule_mm <= -1e8 or p.a == "joints":
+                continue
+            need = self.clearance_need_mm(p, self.plan_speed_mm_s)
+            if p.distance_mm - p.rule_mm < need:
+                bad.append((p, need))
+        if not bad:
+            return r
+        r.violations = list(r.violations)
+        r.messages = list(r.messages)
+        for p, need in bad:
+            r.violations.append(PairResult(p.a, p.b, f"plan clearance margin ({p.b_part or p.b})",
+                                           p.distance_mm, round(p.rule_mm + need, 2), "amber"))
+            r.messages.append(f"plan clearance: {p.a}-{p.b} {p.distance_mm:.2f} mm < rule {p.rule_mm} + tracking "
+                              f"{need:.2f} mm (speed {self.plan_speed_mm_s or 'transit'})")
+        if r.status == "ok":
+            r.status = "amber"
+        r.ok = False
+        return r
+
     def check_path(self, path_deg: list[list[float]], tool: str | None = None, wafer: bool = False,
                    own_station: str | None = None, contact_ok: bool = False, step_mm: float = 4.0,
                    q_start: list[float] | None = None) -> CheckResult:
         """`_check_path` (Python) or the native checker, per `self.checker` (CHECKER_ENV). Both apply the paddle tilt
-        rule with a wafer (`tilt_bound_deg`) on their samples (`_with_tilt`)."""
+        rule with a wafer (`tilt_bound_deg`) on their samples (`_with_tilt`), and in plan mode the plan clearance
+        margin (`_with_clearance`)."""
         return self._check_path_any(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
 
     def _check_path_any(self, path_deg, tool=None, wafer=False, own_station=None, contact_ok=False, step_mm=4.0,
@@ -1211,7 +1343,8 @@ class Twin:
             out.status, out.ok = "red", False
         elif out.violations:
             out.status, out.ok = "amber", False
-        return self._with_tilt(out, samples, tool, wafer)
+        return self._with_clearance(self._with_tilt(out, samples, tool, wafer), samples, tool, wafer, own_station,
+                                    contact_ok)
 
 
 def dense_samples(samples, step_deg: float) -> list[list[float]]:

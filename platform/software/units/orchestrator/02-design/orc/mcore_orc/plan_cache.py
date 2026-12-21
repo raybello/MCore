@@ -64,6 +64,7 @@ _DATA_FILES = (
     "twin/data/b601dm_collision.npz",
     "twin/data/link_model.npz",
     "twin/data/transits.json",
+    "config/plan_clearance.yaml",
 )
 
 # File-level hash memo keyed by (path_str, mtime_ns, size) so repeated fingerprint checks
@@ -134,6 +135,8 @@ def environment_fingerprint(twin) -> str:
     h = hashlib.sha256()
     h.update(f"plan_cache_v{CACHE_VERSION}\0".encode())
     h.update(f"checker:{getattr(twin, 'checker', 'python')}\0".encode())
+    from .twin.validator import plan_rules_hash
+    h.update(f"plan_rules:{plan_rules_hash()}\0".encode())   # plan-mode rules (MCORE-266): margins and their code
 
     # On-disk layout, config, source, data, and CAD export files
     _hash_file(h, "placements", paths.placements())

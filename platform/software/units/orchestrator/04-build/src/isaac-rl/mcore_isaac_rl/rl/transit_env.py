@@ -202,7 +202,8 @@ class CoreJointAction(ActionTerm):
             self._int = torch.maximum(torch.minimum(self._int + err * float(e.physics_dt),
                                                     0.25 * self._lim / self._ki), -0.25 * self._lim / self._ki)
             if self._settle:   # off (zero, reset) whenever the streamed target moves; integrates only at rest
-                rest = vel.abs().amax(1, keepdim=True) < SETTLE_V_RAD_S
+                thr = SETTLE_V_RAD_S if e.cfg.settle_v_rad_s is None else float(e.cfg.settle_v_rad_s)
+                rest = vel.abs().amax(1, keepdim=True) < thr
                 self._int = torch.where(rest, self._int, torch.zeros_like(self._int))
             tau = tau + self._ki * self._int
         # the feedforward stays within the B601-DM joint torques (URDF effort limits); the corner speed limit keeps
@@ -318,6 +319,8 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     #                                  "gravity" = gravity-only hold (vacuum off) on every wafer leg (Gen 2 re-gate)
     mu_override: float | None = None  # evaluation: one friction coefficient for every episode (slip control)
     speed_floor: float | None = None  # override TransitConfig.speed_floor (0 = off; study)
+    settle_v_rad_s: float | None = None   # the settle integral stays on below this commanded joint speed (default
+    #                                       SETTLE_V_RAD_S: at rest only); the slow-zone study (MCORE-266, SW-ORC Q18)
     strict_corners: bool | None = None  # override TransitConfig.strict_corners (baseline playback on Gen 0-2 legs)
     baseline: dict | None = None     # episode source -> (t [s], s [rad]) fixed timing (TOPP-RA baseline playback)
     gate_self: str | None = None     # override TransitConfig.gate_self_bound ("global", "pair"; MCORE-274)

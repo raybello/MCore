@@ -42,3 +42,26 @@ def test_the_split_gate_uses_the_core_resolution_margin():
     assert G.gpu_pass(e) and G.final_ok(e, None)
     e["outcome"]["violation"] = 1.0                     # the old flag would have passed this (k3823)
     assert not G.gpu_ok(e)
+
+
+def test_cross_track_error_ignores_lag_along_the_path():
+    import types
+    import math
+    E = 2
+    core = types.SimpleNamespace()
+    core.dev = torch.device("cpu")
+    core.ref = torch.zeros(E, 3, 6, dtype=torch.float64)
+    core.ref[:, 1, 0] = 1.0
+    core.ref[:, 2, 0] = 2.0                           # a straight reference along J1, 0 .. 2 rad
+    core.ref_arc = torch.tensor([[0.0, 1.0, 2.0]] * E, dtype=torch.float64)
+    core.ref_L = torch.full((E,), 2.0, dtype=torch.float64)
+    core.s = torch.tensor([1.0, 1.0], dtype=torch.float64)   # commanded arc position
+    core.q = torch.zeros(E, 6, dtype=torch.float64)
+    core.q[0, 0] = 0.8                                # 0.2 rad behind on the path: lag, no cross-track error
+    core.q[1, 0] = 1.0
+    core.q[1, 2] = math.radians(0.3)                  # 0.3 deg off the path in J3
+    core.TRACK_WINDOW, core.TRACK_K = TransitCore.TRACK_WINDOW, TransitCore.TRACK_K
+    core.ref_at_many = lambda s: TransitCore.ref_at_many(core, s)
+    e = TransitCore.cross_track_err_deg(core)
+    assert float(e[0].max()) < 1e-3                   # 0.2 rad of lag is not counted (it would be 11.5 deg)
+    assert abs(float(e[1, 2]) - 0.3) < 1e-9 and float(e[1, 0]) < 1e-3   # the search resolution: < 0.001 deg

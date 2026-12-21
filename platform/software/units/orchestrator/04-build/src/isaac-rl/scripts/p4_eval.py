@@ -58,6 +58,10 @@ def main() -> None:
     ap.add_argument("--vac-hold-s", type=float, default=None, help="vacuum force decays over this time after a loss")
     ap.add_argument("--speed-floor", type=float, default=None, help="minimum path speed x the joint cap (0 = off)")
     ap.add_argument("--k0", type=int, default=0, help="first episode index (replay an episode's DR draws)")
+    ap.add_argument("--settle-v", type=float, default=None,
+                    help="the settle integral stays on below this commanded joint speed [rad/s] (slow-zone study)")
+    ap.add_argument("--track-stats", action="store_true",
+                    help="record the cross-track joint error per margin class (track_stats.json; SW-ORC plan margin)")
     ap.add_argument("--trace", type=int, default=0, help="record the policy's actions and observations, N steps")
     ap.add_argument("--vac-mode", choices=["loss", "gravity"], default=None,
                     help="vacuum loss at a random point of every wafer leg, or gravity-only hold (Gen 2 re-gate)")
@@ -93,6 +97,7 @@ def main() -> None:
         cfg.vac_hold_s = args.vac_hold_s
         cfg.k0 = args.k0
         cfg.speed_floor = args.speed_floor
+        cfg.settle_v_rad_s = args.settle_v
         cfg.eval_vac = args.vac_mode
         cfg.mu_override = args.mu
         if args.baseline is not None:
@@ -103,6 +108,8 @@ def main() -> None:
         cfg.ff_error = None if args.ff_error is None else args.ff_error == "on"
         cfg.plant_dr = None if args.plant_dr is None else args.plant_dr == "on"
         env = MCoreArmTransitEnv(cfg)
+        if args.track_stats:
+            env.core.enable_track_stats()
         ck = torch.load(str(args.ckpt), map_location=env.device, weights_only=False)
         env.lam = float(ck.get("infos", {}).get("lam", 0.0) if isinstance(ck.get("infos"), dict) else 0.0)
         venv = RslRlVecEnvWrapper(env)
@@ -155,10 +162,13 @@ def main() -> None:
                 "gate_self_bound": env.core.tcfg.gate_self_bound,
                 "vac_mode": args.vac_mode, "mu_override": args.mu, "vac_hold_s": args.vac_hold_s,
                 "strict_corners": env.core.tcfg.strict_corners, "ff_scale_fixed": args.ff_scale,
-                "settle": args.settle, "speed_floor": env.core.tcfg.speed_floor,
+                "settle": args.settle, "speed_floor": env.core.tcfg.speed_floor, "settle_v_rad_s": args.settle_v,
                 "gate_S_mm_per_rad": env.core.tcfg.gate_S_mm_per_rad, "gate_gap_mm": env.core.tcfg.gate_gap_mm,
                 "wall_s": round(time.time() - t0, 1)}
         (args.out / "episodes.json").write_text(json.dumps({"meta": meta, "episodes": recs}))
+        if args.track_stats:
+            (args.out / "track_stats.json").write_text(json.dumps(dict(env.core.track_stats_summary(), meta=meta),
+                                                                  indent=1))
         if trace:
             (args.out / "trace.json").write_text(json.dumps(trace))
         ok = sum(r["outcome"]["success"] > 0 for r in recs)

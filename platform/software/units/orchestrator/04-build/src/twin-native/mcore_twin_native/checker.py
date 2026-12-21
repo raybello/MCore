@@ -348,19 +348,36 @@ class NativeTwin:
         if worst_jm < limit:
             out.messages.append(f"joint margin {worst_jm:.1f}° < {limit}°")
         bound = self.twin.tilt_bound_deg() if hasattr(self.twin, "tilt_bound_deg") else None
-        if bound is None or tool != "fork" or not wafer:
-            return out
-        return self._tilt(out, _core.sample_path(self.model, qs, TOOL_INDEX.get(tool, 2), step_mm), tool, wafer)
+        samples = None
+
+        def get_samples():
+            nonlocal samples
+            if samples is None:
+                samples = _core.sample_path(self.model, qs, TOOL_INDEX.get(tool, 2), step_mm)
+            return samples
+        if bound is not None and tool == "fork" and wafer:
+            out = self._tilt(out, get_samples(), tool, wafer)
+        # the plan clearance margin in plan mode (Twin._with_clearance, MCORE-266): same function, same samples
+        f = getattr(self.twin, "_with_clearance", None)
+        return f(out, get_samples, tool, wafer, own_station, contact_ok) if f is not None else out
 
     # ------------------------------------------------------------------ planner
+    def _plan_margin(self) -> None:
+        """The model's planner margin follows the twin (Twin.rrt_margin_mm: + the tracking margin in plan mode)."""
+        f = getattr(self.twin, "rrt_margin_mm", None)
+        self.model.plan_margin = float(f() if f is not None else self.twin.PLAN_MARGIN)
+
     def pose_ok(self, q_deg, tool=None, wafer=False, own_station=None) -> bool:
+        self._plan_margin()
         return _core.pose_ok(self.model, self.context(tool, wafer, own_station), list(map(float, q_deg)))
 
     def edge_ok(self, a, b, tool=None, wafer=False, own=None) -> bool:
+        self._plan_margin()
         return _core.edge_ok(self.model, self.context(tool, wafer, own), list(map(float, a)), list(map(float, b)))
 
     def rrt_connect(self, q_start, q_goal, tool, wafer, own=None, iters: int = 1500, step: float = 12.0,
                     seed: int = 7):
         state = random.Random(seed).getstate()[1]
+        self._plan_margin()
         return _core.rrt_connect(self.model, self.context(tool, wafer, own), list(map(float, q_start)),
                                  list(map(float, q_goal)), list(state[:624]), state[624], iters, step)
