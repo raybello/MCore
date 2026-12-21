@@ -137,6 +137,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=9266)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--summary-only", action="store_true")
+    ap.add_argument("--gpu-only", action="store_true", help="the GPU rollouts only (native grading in a later call)")
     a = ap.parse_args()
     from p4_gate import BENCH, wsl, wsl_path
 
@@ -159,6 +160,9 @@ def main() -> None:
                 _run([sys.executable, str(HERE / "p4_eval.py"), "--gen", str(a.gen), "--ckpt", str(a.ckpt),
                       "--episodes", str(eps), "--seed", str(a.seed), "--out", str(d), "--store", str(held),
                       "--keep-traj", keep] + extra, log)
+        if a.gpu_only:
+            print("GPU rollouts done; native grading in a later call")
+            return
         b = wsl_path(BENCH)
         for name in ("policy", "control"):
             d = out / name
