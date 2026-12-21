@@ -65,6 +65,11 @@ DRAWER_W = {"OX": 66.0, "IOD": 66.0, "SOL": 79.0}  # inner widths along y (calc 
 DRAWER_L = 280.0                   # inner length along x
 DRAWER_WALL_H = 92.0               # inner wall height
 DRAWER_T = 2.5                     # moulded PP tray wall (ASSUMED, typical 2-3 mm)
+# Solvent waste container (owner decision 2026-12-21 on PR #114, MCORE-61): a round 8 oz (237 ml) natural HDPE wide-mouth
+# jar, 70-400 neck, Berlin Packaging PLD-06536 (https://www.berlinpackaging.com/8-oz-natural-hdpe-plastic-wide-mouth-jars-cap-not-included-pld-06536);
+# envelope from the same 8 oz 70-400 HDPE jar class: 2.89 in dia x 3.05 in high (Container and Packaging J102,
+# https://www.containerandpackaging.com/products/hdpe-single-wall-jar/J102); Berlin EU lists 237 ml 70/400 at 73 x 66.3 mm.
+SOL_WASTE_JAR = dict(ml=237, d=73.4, h=77.5)
 BOTTLE_H_MAX = 95.0                # low-form bottles so bottle + cap fitting (20) fits in 118 inner (calc G)
 CAB_BRANCH_D = 50.0                # mm, cabinet exhaust branch
 CAB_PORT = (CAB["x1"], 780.0, 100.0)
@@ -103,7 +108,7 @@ LEL_LIMIT = 25.0                   # % LEL (WET-EXH-R06, SAF-HAZ-R09)
 INV = {
     "OX":  {"supply": [250], "waste": [500]},          # CAN/HNO3 Cr etch
     "IOD": {"supply": [250], "waste": [500]},          # KI/I2 Au etch
-    "SOL": {"supply": [250, 250], "waste": [400]},     # acetone + IPA; waste solvent
+    "SOL": {"supply": [250, 250], "waste": [237]},     # acetone + IPA; waste solvent: 237 ml jar (owner decision 2026-12-21)
     "AQ":  {"supply": [1000], "waste": [1000]},        # DI water, aqueous rinse waste
 }
 CTS_LIQUID_ML = 80                 # S1813 syringe 30 + EBR 50 at CTS (SAF-HAZ calc 1)

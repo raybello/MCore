@@ -15,11 +15,12 @@ SDS links from `sds-library.md`.
 ---
 
 ## S1 · Chemical loading (supply bottles)
-Frequency: per ~14 wafers for solvents, per campaign for etchants (calc 1).
+Frequency: acetone every ~40 wafers, IPA every ~60 wafers (250 ml bottles, PRC-RCP recipe use), etchants per campaign
+(calc 1).
 
 0. **Solvent refill rule (SAF-HAZ-R05, PRC-RCP Q11, added 2026-12-21):** whenever you refill a solvent supply (acetone,
-   IPA or EBR), first empty **both** solvent wastes with S2: the WET solvent waste (400 ml) and the CTS spin-off waste
-   (60 ml). This keeps the solvent in the cell at ≤ 580 ml instead of 1010 ml with everything full (calc 1).
+   IPA or EBR), first empty **both** solvent wastes with S2: the WET solvent waste jar (237 ml) and the CTS spin-off waste
+   (60 ml). With everything full the cell holds 847 ml (≤ 1 L); the rule keeps it at ≤ 580 ml (calc 1).
 1. On SW-UI select **Service → Chemical loading**. The orchestrator finishes or pauses the current step, stops
    wet spin, closes all dispense valves and **vents the pressure pot** (SF-12). Wait for "Pot vented, 0.0 bar".
 2. Check the extraction indicator is green (SF-05). Do not continue if it is red.
@@ -34,8 +35,9 @@ Frequency: per ~14 wafers for solvents, per campaign for etchants (calc 1).
 9. Run **Prime line** for that line (dispenses into the bowl, drains to the right waste stream).
 
 ## S2 · Waste removal
-Trigger: SF-07 level alarm, SW-UI waste estimate ≥ 80 %, or a solvent refill (S1 step 0: empty the WET solvent waste
-and the CTS waste together).
+Trigger: **the end of every 10-wafer run** (empty the WET solvent waste jar and the CTS waste: a run fills about
+100 ml of the 237 ml jar and 25 ml of the 60 ml CTS bottle, calc 1), an SF-07 level alarm (the solvent jar float sits at
+200 ml), SW-UI waste estimate ≥ 80 %, or a solvent refill (S1 step 0).
 
 1. Steps 1–4 of S1.
 2. Cap the full waste bottle **before** lifting it from its compartment. Fit an empty bottle of the same stream

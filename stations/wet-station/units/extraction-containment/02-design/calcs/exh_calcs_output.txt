@@ -105,12 +105,12 @@ F2 30 s on-delay after airflow is proven again (hardware timer in the WET PERMIT
 ## G. Secondary containment (WET-EXH-R03, SYS-017 >= 110 %; SAF-HAZ-R08 segregation)
 G1 drawer OX  :   750 ml in 2 bottles (56 x 56, 62 x 100 mm, 95 high, length used 171 of 280); tray 280 x 66 x 92: free   846 ml vs >=   825 -> MET
 G1 drawer IOD :   750 ml in 2 bottles (56 x 56, 62 x 100 mm, 95 high, length used 171 of 280); tray 280 x 66 x 92: free   846 ml vs >=   825 -> MET
-G1 drawer SOL :   900 ml in 3 bottles (56 x 56, 56 x 56, 70 x 70 mm, 95 high, length used 202 of 280); tray 280 x 79 x 92: free  1010 ml vs >=   990 -> MET
+G1 drawer SOL :   737 ml in 3 bottles (56 x 56, 56 x 56, 73 x 73 mm, 95 high, length used 205 of 280); tray 280 x 79 x 92: free  1076 ml vs >=   811 -> MET
 G2 drawers side by side: 229 mm incl. 2.5 mm tray walls and 3 mm clearance vs cabinet inner 238.6 -> FITS; inner height 118.6 vs bottle 95 + drawer floor 2.5 + cap fitting 20 = 117.5 -> FITS
 G3 floor tray (sub-enclosure) 165 x 240 x 60, minus a 160 mm bowl stand: 976 ml >= 1.1 x 250 ml (one supply bottle pumped into the sub-enclosure by a burst line before WET PERMIT vents the pot) = 275 ml -> MET
-G4 total WET-EXH capacity 3677 ml vs 110 % of all liquid in the cell:
-    rejected option, aqueous stream inside the cell (4480 ml incl. CTS 80): >= 4928 ml -> FAIL, but no segregated AQ compartment fits (G5)
-    with the aqueous stream outside the cell (R17, PM decision Q2): 2480 ml -> >= 2728 ml -> MET (148 %)
+G4 total WET-EXH capacity 3743 ml vs 110 % of all liquid in the cell:
+    rejected option, aqueous stream inside the cell (4317 ml incl. CTS 80): >= 4749 ml -> FAIL, but no segregated AQ compartment fits (G5)
+    with the aqueous stream outside the cell (R17, PM decision Q2): 2317 ml -> >= 2549 ml -> MET (162 %)
 G5 an AQ drawer (DI 1 L + rinse waste 1 L) would need 48.7k mm2 = 174 mm of cabinet width more; the cabinet is full (229/239 mm) and the sub-enclosure floor holds the bowl -> PM decision Q2 / R17: DI supply and rinse waste outside the cell in a bench-side PP tray >= 2200 ml (110 % of 2000 ml; 2 x 2 L bottles -> >= 4400 ml)
 
 ## I. Strength and stiffness (HDPE creep modulus, Roark table 11.4 case 1a, simply supported, nu 0.3)
@@ -127,7 +127,7 @@ I1 cabinet top    t 3.18 300 x 245,  184.7 Pa (inlet blocked, fan shut-off): def
 I2 roof self weight + 1 kg placed on it: q 205 Pa -> sag 1.10 mm (creep modulus, 3.18 mm); stress 0.335 MPa
 I3 shutter: HDPE 190 x 130 x 6.35 = 149 g (1.46 N); cylinder Ø10 at 2.0 bar: open stroke 15.7 N, close stroke 13.2 N (rod Ø4) vs ISO/TS 15066 Annex A hand/finger quasi-static limit 140 N -> 9x margin; the edge is inside the interlocked cell
 I4 shutter vs suction: 24 Pa x opening 150 cm2 = 0.36 N pulls it onto its guides (friction <= 0.3 x that = 0.11 N) << 13 N
-I5 cabinet floor stands on the bench (FRM-BAS-R16): 2.9 kg of liquid (sg <= 1.2) on 300 x 245 mm -> 384 Pa, no bending (bench-supported)
+I5 cabinet floor stands on the bench (FRM-BAS-R16): 2.7 kg of liquid (sg <= 1.2) on 300 x 245 mm -> 358 Pa, no bending (bench-supported)
 I6 duct: the site duct is hung from the building; the cell spigot carries <= 20 N (pipe stub + orifice holder + switch, < 1 kg, ALLOCATION in the install guide); spigot clamp 2 x M5 through the collar into HDPE (pull-out of a M5 in 6.35 HDPE with a 316 backing washer >> 20 N)
 
 ## J. Mass in the cell vs the ADR-0017 cap 7 kg (fan is off the cell)

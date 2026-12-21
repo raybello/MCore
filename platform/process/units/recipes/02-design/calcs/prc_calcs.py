@@ -300,20 +300,18 @@ ACE_ML, IPA_ML = 2 * 3.0, 4.0   # ml per wafer, WET-BNC 4.3 (acetone 3 ml x 2, I
 RES_ML, EBR_ML = 2.0, 0.5      # ml per wafer, CTS-SPN design 4.2 recipe (2 ml static dispense, EBR 0.5 ml)
 row("solvent per wafer: acetone + IPA + resist (PGMEA carrier) + EBR", f"{ACE_ML + IPA_ML + RES_ML + EBR_ML:.1f}", "ml", "")
 # SAF-HAZ-R05: <= 1 L in the cell incl. waste. WET-BNC-R09 supply bottles 250 ml each (acetone, IPA); CTS 30 cc resist,
-# 50 ml EBR, 60 ml waste (CTS-SPN-R12); solvent waste bottle 400 ml (SAF-HAZ sds-library waste streams).
-# SAF-HAZ safety_calcs.py INVENTORY_ML counts acetone 250 + IPA 250 + EBR 50 + solvent waste 400 = 950 ml (PASS);
-# it does not count the CTS-SPN 60 ml waste bottle (EBR + resist spin-off) or the 30 ml resist barrel.
-inv_saf = {"acetone supply": 250, "IPA supply": 250, "EBR bottle": 50, "solvent waste bottle (WET)": 400}
-row("solvent inventory as SAF-HAZ calc 1 counts it", f"{sum(inv_saf.values())}", "ml", "SAF-HAZ-R05 1000 ml: PASS")
-row("... plus the CTS waste bottle full of EBR/PGMEA spin-off", f"{sum(inv_saf.values()) + 60}", "ml",
-    "exceeds 1000 ml if all are full at once: Q11 (SAF-HAZ gap)")
+# 50 ml EBR, 60 ml waste (CTS-SPN-R12); solvent waste: one 237 ml HDPE jar (WET-EXH EXH-BOT-SW, owner decision
+# 2026-12-21 on PR #114, MCORE-61, after Q11). SAF-HAZ calc 1 counts the CTS waste too since 2026-12-21.
+inv_saf = {"acetone supply": 250, "IPA supply": 250, "EBR bottle": 50, "solvent waste jar (WET)": 237, "CTS waste": 60}
+row("solvent inventory, everything full to the brim (SAF-HAZ calc 1)", f"{sum(inv_saf.values())}", "ml",
+    "SAF-HAZ-R05 1000 ml: PASS without the refill rule (Q11 closed)")
 # what really is in the cell: waste only fills from the supplies, so supply + waste <= the supply loaded plus the
 # waste left at the last refill. SOP rule proposed: empty both solvent wastes whenever a solvent supply is refilled.
 supply = 250 + 250 + 50 + 30
 row("worst case with the refill rule (supplies full, waste emptied)", f"{supply}", "ml", "acetone, IPA, EBR, resist "
     "barrel; waste <= what was dispensed since")
-wafers_per_waste = 400 / (ACE_ML + IPA_ML)
-row("wafers per 400 ml solvent waste bottle", f"{wafers_per_waste:.0f}", "", "a DOE day (<= 12 strips) fits")
+row("WET solvent waste per 10-wafer run vs the 237 ml jar (float at 200 ml)", f"{10 * (ACE_ML + IPA_ML):.0f}", "ml",
+    "emptied at the end of every run (SAF-HAZ SOP S2); a DOE day (<= 12 strips) = 120 ml also fits")
 row("DOE rule: no extra solvent bottle in the cell for the DOE", "0", "ml", "DOE uses the same 250 ml bottles (R10)")
 
 # ============================================================================================ F

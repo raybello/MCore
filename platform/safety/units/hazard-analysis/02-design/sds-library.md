@@ -23,7 +23,7 @@ classification taken from an older or third-party SDS.
 |---|---|---|---|---|
 | iodide | 500 ml HDPE, label "Iodide etch waste — KI/I₂, Au" | C1 + first rinse | oxidiser stream (iodide + nitric acid releases I₂), ammonia | hazardous waste contractor; ≤ 30 mg Au/wafer (calc 6) may be worth recovering |
 | oxidiser | 500 ml HDPE, label "Oxidiser — ceric ammonium nitrate / nitric acid, Cr" | C2 + first rinse | **any solvent, resist, epoxy, paper wipes** | hazardous waste (oxidiser, corrosive, Cr) |
-| solvent | 400 ml HDPE or safety can, label "Flammable — acetone/IPA/PGMEA" | C3, C4, C5 residue | oxidiser stream | flammable hazardous waste |
+| solvent | 237 ml HDPE jar (WET-EXH EXH-BOT-SW, emptied after every 10-wafer run), label "Flammable — acetone/IPA/PGMEA" | C3, C4, C5 residue | oxidiser stream | flammable hazardous waste |
 | aqueous rinse | 1000 ml PP | later rinses | — | local rules; test pH / metals before drain disposal (UNVERIFIED per jurisdiction) |
 | solid | lidded bin | wipes, gloves, epoxy syringes, wafer shards (sharps box) | oxidiser-wet wipes (rinse them first) | per SDS of C6; shards as sharps |
 

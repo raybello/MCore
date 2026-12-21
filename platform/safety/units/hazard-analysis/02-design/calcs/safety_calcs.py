@@ -59,14 +59,22 @@ INVENTORY_ML = [
     ("S1813 resist syringe", "resist", 30, False),
     ("waste: iodide", "iodide", 500, False),
     ("waste: Cr etch", "oxidiser", 500, False),
-    ("waste: solvent", "solvent", 400, True),
+    # Solvent waste: one 237 ml (8 oz) HDPE wide-mouth jar, Berlin Packaging PLD-06536 (WET-EXH bom EXH-BOT-SW; owner
+    # decision 2026-12-21 on PR #114, MCORE-61). Counted at its brim volume; the SF-07 float stops dispense at 200 ml.
+    ("waste: solvent (237 ml jar, counted brimful)", "solvent", 237, True),
     # PRC-RCP Q16/Q11 (MCORE-276, PGM-REQ catch-up 2026-12-21): the CTS-SPN 60 ml waste bottle (EBR + resist spin-off,
     # CTS-SPN-R12) is solvent too; it sits in its own PP cup on the coat station (CTS-SPN M11, 103 ml), not in WET.
     ("waste: CTS spin-off (EBR + resist, CTS-SPN-R12)", "cts-waste", 60, True),
     ("waste: aqueous rinse", "aqueous", 1000, False),
 ]
-# per-wafer use, ASSUMED from WET-BNC-R02 puddle 3-5 ml (upper value) x refreshes; PRC-RCP confirms.
-PER_WAFER_ML = {"acetone": 3 * 5, "IPA": 2 * 5, "EBR": 2, "Au etch": 2 * 5, "Cr etch": 2 * 5}
+# per-wafer use from the PRC-RCP recipe (prc_calcs.py: WET-BNC 4.3 acetone 2 x 3 ml + IPA chase 4 ml; CTS-SPN 4.2
+# resist 2 ml static dispense + EBR 0.5 ml). Etch volumes stay the WET-BNC-R02 upper value (not used in calc 1).
+# Until 2026-12-21 this was ASSUMED at acetone 15 + IPA 10 + EBR 2 = 27 ml (PRC-RCP has confirmed 10 + 2.5 ml).
+PER_WAFER_ML = {"acetone": 2 * 3.0, "IPA": 4.0, "resist": 2.0, "EBR": 0.5, "Au etch": 2 * 5, "Cr etch": 2 * 5}
+SOL_WASTE_JAR_ML = 237      # brim volume of the WET solvent waste jar
+SOL_WASTE_FLOAT_ML = 200    # SF-07 float level in the jar (WET-EXH design 6): dispense stops here
+CTS_WASTE_ML = 60           # CTS-SPN-R12 waste bottle
+RUN_WAFERS = 10             # one run = the SYS-012 10-wafer campaign; the jars are emptied after every run (SOP S2)
 
 # ---------------------------------------------------------------- response-time budget (ms)
 # SYS-016 / ELC-PWR-R04: <= 100 ms from door open / e-stop to power removed.
@@ -104,8 +112,10 @@ def main() -> None:
     for item, stream, v, c in INVENTORY_ML:
         if c:
             p(f"  {item:45s} {v:5d} ml")
-    p(f"  every solvent bottle and both solvent wastes full at once: {solvent} ml "
-      f"({'within' if solvent <= 1000 else 'over'} 1000 ml by {abs(1000 - solvent)} ml; a state the refill rule rules out)")
+    p(f"  every solvent bottle and both solvent wastes full to the brim at once: {solvent} ml -> "
+      f"{'PASS' if solvent <= 1000 else 'FAIL'} without any SOP rule (margin {1000 - solvent} ml)")
+    at_float = solvent - SOL_WASTE_JAR_ML + SOL_WASTE_FLOAT_ML
+    p(f"  same with the WET solvent waste at its SF-07 float level ({SOL_WASTE_FLOAT_ML} ml): {at_float} ml")
     # Refill rule (SOP S1 step 0, PRC-RCP Q11): both solvent wastes are emptied at every solvent supply refill. Waste
     # only fills from what was dispensed since, so supply + waste never exceeds the supplies as loaded plus the
     # resist barrel (S1813 is PGMEA-carried, counted whole).
@@ -114,9 +124,20 @@ def main() -> None:
     managed = supplies + resist
     p(f"  with the refill rule (supplies full, wastes emptied, + {resist} ml resist barrel): {managed} ml -> "
       f"{'PASS' if managed <= 1000 else 'FAIL'} (margin {1000 - managed} ml)")
-    per_wafer_solvent = PER_WAFER_ML["acetone"] + PER_WAFER_ML["IPA"] + PER_WAFER_ML["EBR"]
-    p(f"  solvent use per wafer (ASSUMED): {per_wafer_solvent} ml -> waste bottle full after "
-      f"{400 // per_wafer_solvent} wafers; acetone supply lasts {250 // PER_WAFER_ML['acetone']} wafers (SYS-012 needs 10)")
+    wet_per_wafer = PER_WAFER_ML["acetone"] + PER_WAFER_ML["IPA"]
+    cts_per_wafer = PER_WAFER_ML["resist"] + PER_WAFER_ML["EBR"]
+    wet_run, cts_run = wet_per_wafer * RUN_WAFERS, cts_per_wafer * RUN_WAFERS
+    p(f"  fill per {RUN_WAFERS}-wafer run (PRC-RCP recipe): WET solvent waste {wet_per_wafer:.0f} ml/wafer -> {wet_run:.0f} ml "
+      f"vs float {SOL_WASTE_FLOAT_ML} ml / brim {SOL_WASTE_JAR_ML} ml -> {'PASS' if wet_run <= SOL_WASTE_FLOAT_ML else 'FAIL'} "
+      f"(margin {SOL_WASTE_FLOAT_ML - wet_run:.0f} ml to the float = {(SOL_WASTE_FLOAT_ML - wet_run) / wet_per_wafer:.0f} wafers; "
+      f"{wet_run / SOL_WASTE_JAR_ML:.0%} of the jar)")
+    p(f"  fill per {RUN_WAFERS}-wafer run: CTS waste {cts_per_wafer:.1f} ml/wafer -> {cts_run:.0f} ml vs {CTS_WASTE_ML} ml -> "
+      f"{'PASS' if cts_run <= CTS_WASTE_ML else 'FAIL'}")
+    old_wet = 15 + 10
+    p(f"  check at the old ASSUMED {old_wet} ml/wafer: {old_wet * RUN_WAFERS} ml per run > {SOL_WASTE_FLOAT_ML} ml: the SF-07 float "
+      f"would stop dispense after {SOL_WASTE_FLOAT_ML // old_wet} wafers (hardware), never an overflow")
+    p(f"  rule: empty both solvent wastes at the end of every {RUN_WAFERS}-wafer run (SOP S2) and at every solvent refill "
+      f"(SOP S1 step 0); acetone supply lasts {250 / PER_WAFER_ML['acetone']:.0f} wafers, IPA {250 / PER_WAFER_ML['IPA']:.0f}")
 
     # 2. Secondary containment vs SYS-017 / WET-EXH-R03 and segregation (R08)
     p("\n## 2. Secondary containment (SYS-017 >= 110 % of all liquid; R08 one compartment per stream)")

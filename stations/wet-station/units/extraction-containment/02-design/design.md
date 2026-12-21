@@ -107,15 +107,20 @@ The one combination outside the 25 % line is the SAF-HAZ 0.099 m² pool **inside
 ## 6. Containment, segregation and waste (R03, R04, R11, R13) — calc G
 * **Cabinet drawers:** three one-piece moulded PP trays, inner 280 × 66 / 66 / 79 × 92 mm, side by side in the cabinet
   (229 of 239 mm). Each holds the stream's supply and waste bottles: oxidiser (250 + 500 ml), iodide (250 + 500 ml),
-  solvent (2 × 250 + 400 ml). Free volume 846 / 846 / 1010 ml vs ≥ 825 / 825 / 990 ml → **≥ 110 % per compartment**. The
+  solvent (2 × 250 + 237 ml waste jar). Free volume 846 / 846 / 1076 ml vs ≥ 825 / 825 / 811 ml → **≥ 110 % per compartment**. The
   drawers slide out through the cabinet door; bottles are never lifted over a tray wall inside the cabinet.
 * **Bottles:** low-form HDPE, ≤ 95 mm tall (bottle + 20 mm cap fitting plus the 2.5 mm drawer floor fits the 118.6 mm inner height), rectangular so
   they fit the drawer width (500 ml: 62 × 100 mm), caps colour-coded per stream (orange, brown, blue) with **keyed
-  fittings** per stream, GHS labels per SDS (SAF-HAZ-R11). Waste caps carry the drain inlet, a vent to the cabinet
+  fittings** per stream, GHS labels per SDS (SAF-HAZ-R11). **Solvent waste (owner decision 2026-12-21, PR #114):** a round
+  237 ml (8 oz) natural HDPE wide-mouth jar, 70-400 neck, Berlin Packaging PLD-06536 ($0.99), Ø 73.4 × 77.5 mm (fits the
+  79 mm solvent tray), with a Wheaton 239244 PP 70-400 cap with a PTFE-faced liner ($3.33 each in a pack of 48); HDPE and
+  PP are rated for acetone, IPA and PGMEA at room temperature (Thermo Nalgene chemical resistance guide). Its float (SF-07)
+  sits at the 200 ml level: one 10-wafer run puts 100 ml in it (SAF-HAZ calc 1), and the operator empties it at the end
+  of every run (SOP S2). Waste caps carry the drain inlet, a vent to the cabinet
   (extracted) and the level float.
 * **Floor tray** (sub-enclosure): one-piece PP 165 × 240 × 60 under the bowl; 976 ml free ≥ 275 ml (one 250 ml
   supply bottle pumped in by a burst line before the pot vents).
-* **Total:** 3677 ml of containment for the 2480 ml of liquid in the cell (148 %). The aqueous stream is outside the
+* **Total:** 3743 ml of containment for the 2317 ml of liquid in the cell (162 %). The aqueous stream is outside the
   cell (WET-EXH-R17, PM decision Q2): inside, no segregated 2.2 L compartment fits anywhere in the WET zone (calc G5).
 * **Aqueous station (R17):** on the bench next to the wet-side panel (outside the cell outline, site space), a one-piece
   PP tray ≥ 4.4 L (110 % of 2 × 2 L) holds a 2 L PP DI-water bottle and a 2 L PP rinse-waste bottle (a 2 L waste bottle
@@ -181,7 +186,7 @@ The fan is a site item (ADR-0022), listed by its own maker (the prototype Cloudl
 |---|---|---|
 | WET-EXH-R01 | sub-enclosure + shutter; 12.7 Pa min closed, 1.37 m/s min open (calc B2) | met by analysis; T at M3 |
 | WET-EXH-R02 | site interface ≥ 148 m³/h at ≥ 95 Pa at the outlet flange (calc N); prototype Cloudline PRO S4 at speed 0.91 → 145–151 m³/h (calc B2); orifice + 1910-00 switch in WET PERMIT | met by analysis (ADR-0022); T at M3 |
-| WET-EXH-R03 | 3 drawers + floor tray, 3677 ml for 2480 ml in the cell (148 %); 2 leak channels | met; I, T |
+| WET-EXH-R03 | 3 drawers + floor tray, 3743 ml for 2317 ml in the cell (162 %); 2 leak channels | met; I, T |
 | WET-EXH-R04 | 3 hazardous waste bottles in segregated drawers, float level switches, GHS labels, coloured keyed caps | met |
 | WET-EXH-R05 | grille 200 × 180 in the wet-side panel, carries 92 % of the sub flow; full flow at 31 Pa dirty | met by analysis (grille is FRM-ENC's part) |
 | WET-EXH-R06 | 15.2 % LEL operating, 22.4 % at trip (calc E) | met; T at M3 |
@@ -241,7 +246,7 @@ The earlier Q1 answer ("≥ 136 mm") was measured only on the WET hand-off, not 
 * Air (calc B2, C, D): unchanged. The network does not depend on the 5 % smaller volume: 145–151 m³/h, cell − sub
   ≥ 12.7 Pa, face velocity ≥ 1.37 m/s, switch trip 100 m³/h. LEL (calc E): worst 15.2 % operating, 22.4 % at trip
   (unchanged; the floor pool is smaller). Purge (calc F): ≥ 32 volume changes in 30 s.
-* Containment (calc G): drawers unchanged; floor tray 165 × 240 × 60 = 976 ml (≥ 275); total 3677 ml = 148 %.
+* Containment (calc G): drawers unchanged; floor tray 165 × 240 × 60 = 976 ml (≥ 275); total 3677 ml = 148 % (3743 ml = 162 % since the 237 ml solvent waste jar, 2026-12-21).
 * The Δp transmitter left the arm-side wall (it sat at x 300–318) and is now outside the cell next to the airflow switch.
 * Mass 6.13 kg (calc J).
 

@@ -133,6 +133,14 @@ for s in ("OX", "IOD", "SOL"):
         bl = a / bw
         yc = y + wo / 2
         kind = "supply" if i < len(P.INV[s]["supply"]) else "waste"
+        if s == "SOL" and kind == "waste":   # 237 ml round HDPE jar, owner decision 2026-12-21 (exh_params.SOL_WASTE_JAR)
+            j = P.SOL_WASTE_JAR
+            xc, zb = xb + j["d"] / 2, zf + P.DRAWER_T
+            parts[f"bottle_{s}_{kind}_{i}"] = cyl_z(xc, yc, zb, zb + j["h"] - 8, j["d"])
+            parts[f"cap_{s}_{kind}_{i}"] = cyl_z(xc, yc, zb + j["h"] - 8, zb + j["h"] + 4, 76.0)
+            parts[f"level_switch_{s}"] = cyl_z(xc + 8, yc, zb + j["h"] + 4, zb + j["h"] + 16, 8)
+            xb += j["d"] + 5
+            continue
         parts[f"bottle_{s}_{kind}_{i}"] = box(xb, xb + bl, yc - bw / 2, yc + bw / 2, zf + P.DRAWER_T,
                                               zf + P.DRAWER_T + P.BOTTLE_H_MAX - 12)
         parts[f"cap_{s}_{kind}_{i}"] = cyl_z(xb + bl / 2, yc, zf + P.DRAWER_T + P.BOTTLE_H_MAX - 12,

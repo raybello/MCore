@@ -365,7 +365,9 @@ materials: [{name, lot, opened, life_h}]           # R13, filled at run time
   CUR-HOT F2–F4 but not in `fmea.csv`), H20E cure fumes, or a wafer leaving WET under-rinsed and carrying etchant to
   the arm and PRS (the 1.2 MΩ·cm rinse end-point guards it). These go to SAF-HAZ as questions, not edits.
   **Folded 2026-12-21** (PGM-REQ catch-up, MCORE-276): SAF-HAZ calc 1 counts the CTS waste and SOP S1 step 0 sets the
-  refill rule (580 ml managed); FMEA rows T-05, C-13, C-14.
+  refill rule (580 ml managed); FMEA rows T-05, C-13, C-14. Owner decision 2026-12-21 (PR #114): the WET solvent waste
+  is a 237 ml HDPE jar, so everything full is 847 ml ≤ 1 L without the rule; a 10-wafer run fills 100 ml of it and it is
+  emptied after every run (SAF-HAZ SOP S2).
 
 ## 10. Carvera-milled parts (AGENTS.md 3b)
 
