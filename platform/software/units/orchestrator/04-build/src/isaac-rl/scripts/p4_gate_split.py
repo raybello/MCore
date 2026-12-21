@@ -14,6 +14,11 @@ Coordinator decision 2026-12-20 (the native grading budget):
    their 240 Hz paths are kept (``p4_eval.py --keep-traj``).
 3. **Agreement.** An episode the GPU passes and native fails is a stop-and-report.
 
+**Per-episode success (coordinator 2026-12-21).** A GPU pass is the corrected flag (at the goal, or the safe stop
+held, with no twin violation, red, drop or slip failure at any step) with a GPU margin of at least
+``GPU_RESOLVED_MM``. A natively graded episode takes its native result; an episode under the margin is always in
+the native subset. The stored episode files of the earlier runs predate the flag fix: ``gpu_ok`` recomputes it.
+
 **The gate:**
 - native red 0 on the subset;
 - the policy no worse than the control on the paired GPU comparison (at most as many policy-only failures as
@@ -40,7 +45,8 @@ PKG = HERE.parent
 sys.path.insert(0, str(PKG))
 sys.path.insert(0, str(HERE))
 BELOW_NORMAL = 0x00004000
-KEEP_MARGIN_MM = 1.0
+GPU_RESOLVED_MM = 1.0   # = TransitCore.GPU_RESOLVED_MM (tests/test_success_flag.py): below it the native grade decides
+KEEP_MARGIN_MM = GPU_RESOLVED_MM
 
 
 def cp_upper(f: int, n: int, conf: float = 0.95) -> float:
@@ -84,8 +90,26 @@ def lost(e: dict) -> bool:
     return e.get("t_loss") is not None and e["outcome"].get("tilt_at_loss", -1.0) >= 0.0
 
 
+def gpu_ok(e: dict) -> bool:
+    """The corrected GPU success flag (``TransitCore.clean_episode``), recomputed so that runs before the fix read
+    the same."""
+    o = e["outcome"]
+    return (o["success"] > 0 and o["violation"] <= 0 and o["red"] <= 0 and o["drop"] <= 0
+            and o["slip_fail"] <= 0)
+
+
+def gpu_pass(e: dict) -> bool:
+    """A GPU pass that needs no native grade: the corrected flag and a GPU margin of at least ``GPU_RESOLVED_MM``."""
+    return gpu_ok(e) and e["outcome"]["min_clear"] >= GPU_RESOLVED_MM
+
+
+def final_ok(e: dict, nrow: dict | None) -> bool:
+    """The episode's result: the native grade where it was graded, else the GPU pass."""
+    return bool(nrow["success"]) if nrow is not None else gpu_pass(e)
+
+
 def summarize(out: Path, gen: int, n_held: int) -> dict:
-    res = {"plane_item": "MCORE-266", "gen": gen, "heldout_legs": n_held}
+    res = {"plane_item": "MCORE-266", "gen": gen, "heldout_legs": n_held, "gpu_resolved_mm": GPU_RESOLVED_MM}
     runs = {}
     for name in ("policy", "control"):
         E = json.loads((out / name / "episodes.json").read_text())["episodes"]
@@ -94,18 +118,25 @@ def summarize(out: Path, gen: int, n_held: int) -> dict:
         nrows = {r["env"]: r for r in nat["episodes"]} if nat else {}
         runs[name] = {e["k"]: (e, nrows.get(e["env"])) for e in E}
         o = [e["outcome"] for e in E]
-        f = sum(x["success"] <= 0 for x in o)
+        f = sum(not gpu_ok(e) for e in E)
         red = sum(x["red"] > 0 for x in o)
         # the gated rate excludes the injected vacuum-loss episodes (coordinator 2026-12-21), reported apart
         G = [e for e in E if not lost(e)]
-        fg = sum(e["outcome"]["success"] <= 0 for e in G)
+        fg = sum(not gpu_ok(e) for e in G)
         V = [e for e in E if lost(e)]
         res[name + "_gated"] = {"episodes": len(G), "gpu_success": round(1.0 - fg / max(1, len(G)), 5),
-                                "gpu_failures": fg, "gpu_failure_upper95": round(cp_upper(fg, len(G)), 5)}
+                                "gpu_failures": fg, "gpu_failure_upper95": round(cp_upper(fg, len(G)), 5),
+                                "gpu_unresolved": sum(gpu_ok(e) and not gpu_pass(e) for e in G)}
+        if nat:
+            ff = sum(not final_ok(e, nrows.get(e["env"])) for e in G)
+            res[name + "_gated"].update(
+                final_success=round(1.0 - ff / max(1, len(G)), 5), final_failures=ff,
+                final_failure_upper95=round(cp_upper(ff, len(G)), 5),
+                ungraded_unresolved=sum(gpu_ok(e) and not gpu_pass(e) and e["env"] not in nrows for e in G))
         res[name + "_vacuum_loss"] = {
             "drawn": sum(e.get("t_loss") is not None for e in E),
             "episodes": len(V), "safe_stop_held": sum(e["outcome"].get("safe_stop", 0) > 0 for e in V),
-            "wafer_kept": sum(e["outcome"]["success"] > 0 for e in V),
+            "wafer_kept": sum(gpu_ok(e) for e in V),
             "wafer_off": sum(e["outcome"].get("wafer_off", 0) > 0 for e in V),
             "red": sum(e["outcome"]["red"] > 0 for e in V), "drop": sum(e["outcome"]["drop"] > 0 for e in V)}
         res[name + "_gpu_reds"] = [{"k": e["k"], "source": e["source"], "tool": e["tool"], "wafer": e["wafer"],
@@ -114,6 +145,7 @@ def summarize(out: Path, gen: int, n_held: int) -> dict:
                                     "graded": e.get("traj") is not None}
                                    for e in E if e["outcome"]["red"] > 0]
         res[name] = {"episodes": len(E), "gpu_success": round(1.0 - f / len(E), 5), "gpu_failures": f,
+                     "gpu_success_old_flag": round(sum(x["success"] > 0 for x in o) / len(E), 5),
                      "gpu_failure_upper95": round(cp_upper(f, len(E)), 5), "gpu_red": red,
                      "gpu_violation": sum(x["violation"] > 0 for x in o), "drop": sum(x["drop"] > 0 for x in o),
                      "slip_fail": sum(x["slip_fail"] > 0 for x in o),
@@ -121,19 +153,24 @@ def summarize(out: Path, gen: int, n_held: int) -> dict:
         if nat:
             rows = nat["episodes"]
             nf = sum(not r["success"] for r in rows)
-            gpu_pass_native_fail = [r["source"] for r in rows if r.get("gpu", {}).get("success", 0) > 0
-                                    and (r["violation"] or r["collision"])]
+            byenv = {e["env"]: e for e in E}
+            gpu_pass_native_fail = [r["source"] for r in rows if r["env"] in byenv and gpu_pass(byenv[r["env"]])
+                                    and not r["success"]]
+            clean_under_margin_native_fail = [r["source"] for r in rows if r["env"] in byenv
+                                              and gpu_ok(byenv[r["env"]]) and not gpu_pass(byenv[r["env"]])
+                                              and not r["success"]]
             res[name]["native"] = {"graded": len(rows), "red": sum(r["native_status"] == "red" for r in rows),
                                    "failures": nf, "failure_upper95": round(cp_upper(nf, len(rows)), 5),
                                    "intervals": sum(r["intervals"] for r in rows),
                                    "bisected": sum(r["bisected"] for r in rows),
-                                   "gpu_pass_native_fail": gpu_pass_native_fail}
+                                   "gpu_pass_native_fail": gpu_pass_native_fail,
+                                   "gpu_clean_under_margin_native_fail": clean_under_margin_native_fail}
     P, C = runs["policy"], runs["control"]
     ks = sorted(set(P) & set(C))
     both_ok = p_only_fail = c_only_fail = both_fail = 0
     split = {"drive": 0, "policy": 0}
     for k in ks:
-        po, co = P[k][0]["outcome"]["success"] > 0, C[k][0]["outcome"]["success"] > 0
+        po, co = final_ok(*P[k]), final_ok(*C[k])
         both_ok += po and co
         both_fail += (not po) and (not co)
         p_only_fail += (not po) and co
@@ -147,7 +184,7 @@ def summarize(out: Path, gen: int, n_held: int) -> dict:
     kv = [k for k in ks if lost(P[k][0]) or lost(C[k][0])]
     pv = {"episodes": len(kv)}
     for lab, fn in (("safe_stop_held", lambda e: e["outcome"].get("safe_stop", 0) > 0),
-                    ("wafer_kept", lambda e: e["outcome"]["success"] > 0),
+                    ("wafer_kept", gpu_ok),
                     ("red", lambda e: e["outcome"]["red"] > 0)):
         pv["policy_" + lab] = sum(fn(P[k][0]) for k in kv)
         pv["control_" + lab] = sum(fn(C[k][0]) for k in kv)

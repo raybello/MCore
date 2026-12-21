@@ -383,6 +383,24 @@ class TransitCore(CmdpCore):
 
     SCHED_POINTS = 4096
 
+    # The GPU twin samples once per control step on its own geometry; on the Gen 3 native subset its smallest margin
+    # was up to 1.46 mm above the native one (link6 at the park cradle head, the native checker on the exact vendor
+    # mesh), and the largest GPU margin of a native violation was 0.841 mm (191 native violations, none at >= 1 mm).
+    # A GPU episode below this margin is not decided on the GPU: the split gate grades it natively.
+    GPU_RESOLVED_MM = 1.0
+
+    @staticmethod
+    def clean_episode(violation_ep: torch.Tensor, red_ep: torch.Tensor, drop_ep: torch.Tensor | None = None,
+                      slip_fail_ep: torch.Tensor | None = None) -> torch.Tensor:
+        """True for episodes with no twin violation, no red, no drop and no slip over the 0.25 mm success limit at any
+        step so far: only these may count as a success (coordinator 2026-12-21, MCORE-266)."""
+        ok = (violation_ep <= 0) & (red_ep <= 0)
+        if drop_ep is not None:
+            ok = ok & (drop_ep <= 0)
+        if slip_fail_ep is not None:
+            ok = ok & (slip_fail_ep <= 0)
+        return ok
+
     @staticmethod
     def limit_speed(sd: torch.Tensor, sd_prev: torch.Tensor, floor: torch.Tensor | float, a_dt: float,
                     v_ok: torch.Tensor) -> torch.Tensor:
@@ -804,9 +822,13 @@ class TransitCore(CmdpCore):
         ep["red"] = torch.maximum(ep["red"], (m["res"].status >= 2).double())
         ep["drop"] = torch.maximum(ep["drop"], m["drop"].double())
         ep["slip_fail"] = torch.maximum(ep["slip_fail"], cost["slip"])
-        ep["success"] = torch.maximum(ep["success"], success.double())
+        # the reported success: at the goal (or the safe stop held) with no twin violation, red, drop or slip failure
+        # at any step of the episode (coordinator 2026-12-21, MCORE-266: the flag was at-goal only, so 251 of the 252 Gen 3 policy
+        # episodes with a violation counted as a success). The reward and termination keep term["success"].
+        clean = self.clean_episode(ep["violation"], ep["red"], ep["drop"], ep["slip_fail"])
+        ep["success"] = torch.maximum(ep["success"], (success & clean).double())
         # diagnostics: goal error and the termination cause (0 time-out / running, 1 success, 2 slip, 3 drop,
-        # 4 interlock, 10 + i: twin violation, i = the rule class (BARRIER_CLASSES order) with the lowest margin)
+        # 4 interlock, 5 at the goal after a twin violation or red earlier in the episode, 10 + i: twin violation, i = the rule class (BARRIER_CLASSES order) with the lowest margin)
         qerr = torch.rad2deg((self.q - self.goal_q).abs()).amax(1)
         ep["best_qerr"] = torch.minimum(ep["best_qerr"], qerr)
         ep["final_qerr"] = qerr
@@ -825,8 +847,8 @@ class TransitCore(CmdpCore):
                                                for c in C.BARRIER_CLASSES], device=self.dev)[None],
                               math.inf, m["class_margin"])   # only the classes that make a twin violation
         vcls = 10.0 + cm_norm.argmin(1).double()
-        cause = torch.where(success, 1.0, torch.where(viol, vcls, torch.where(term["slip"], 2.0, torch.where(
-            term["drop"], 3.0, torch.where(term["interlock"], 4.0, 0.0)))))
+        cause = torch.where(success & clean, 1.0, torch.where(success, 5.0, torch.where(viol, vcls, torch.where(term["slip"], 2.0, torch.where(
+            term["drop"], 3.0, torch.where(term["interlock"], 4.0, 0.0))))))
         ep["cause"] = cause
         m["d_task"], m["d_loss"] = d_task, d_loss
         self.prev = m
