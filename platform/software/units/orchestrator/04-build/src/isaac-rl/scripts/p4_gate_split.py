@@ -87,6 +87,22 @@ def summarize(out: Path, gen: int, n_held: int) -> dict:
         o = [e["outcome"] for e in E]
         f = sum(x["success"] <= 0 for x in o)
         red = sum(x["red"] > 0 for x in o)
+        # the gated rate excludes the injected vacuum-loss episodes (coordinator 2026-12-21), reported apart
+        G = [e for e in E if e.get("t_loss") is None]
+        fg = sum(e["outcome"]["success"] <= 0 for e in G)
+        V = [e for e in E if e.get("t_loss") is not None]
+        res[name + "_gated"] = {"episodes": len(G), "gpu_success": round(1.0 - fg / max(1, len(G)), 5),
+                                "gpu_failures": fg, "gpu_failure_upper95": round(cp_upper(fg, len(G)), 5)}
+        res[name + "_vacuum_loss"] = {
+            "episodes": len(V), "safe_stop_held": sum(e["outcome"].get("safe_stop", 0) > 0 for e in V),
+            "wafer_kept": sum(e["outcome"]["success"] > 0 for e in V),
+            "wafer_off": sum(e["outcome"].get("wafer_off", 0) > 0 for e in V),
+            "red": sum(e["outcome"]["red"] > 0 for e in V), "drop": sum(e["outcome"]["drop"] > 0 for e in V)}
+        res[name + "_gpu_reds"] = [{"k": e["k"], "source": e["source"], "tool": e["tool"], "wafer": e["wafer"],
+                                    "vacuum_loss": e.get("t_loss") is not None, "cause": e["outcome"]["cause"],
+                                    "min_clear_mm": round(e["outcome"]["min_clear"], 3),
+                                    "graded": e.get("traj") is not None}
+                                   for e in E if e["outcome"]["red"] > 0]
         res[name] = {"episodes": len(E), "gpu_success": round(1.0 - f / len(E), 5), "gpu_failures": f,
                      "gpu_failure_upper95": round(cp_upper(f, len(E)), 5), "gpu_red": red,
                      "gpu_violation": sum(x["violation"] > 0 for x in o), "drop": sum(x["drop"] > 0 for x in o),
@@ -117,7 +133,21 @@ def summarize(out: Path, gen: int, n_held: int) -> dict:
     res["paired"] = {"episodes": len(ks), "both_ok": both_ok, "both_fail": both_fail,
                      "policy_only_fail": p_only_fail, "control_only_fail": c_only_fail,
                      "policy_no_worse": p_only_fail <= c_only_fail, "policy_failure_cause": split}
-    gate = (res["paired"]["policy_no_worse"]
+    # the vacuum-loss episodes paired: the safe stop shown (held), no red, wafer outcome
+    kv = [k for k in ks if P[k][0].get("t_loss") is not None]
+    pv = {"episodes": len(kv)}
+    for lab, fn in (("safe_stop_held", lambda e: e["outcome"].get("safe_stop", 0) > 0),
+                    ("wafer_kept", lambda e: e["outcome"]["success"] > 0),
+                    ("red", lambda e: e["outcome"]["red"] > 0)):
+        pv["policy_" + lab] = sum(fn(P[k][0]) for k in kv)
+        pv["control_" + lab] = sum(fn(C[k][0]) for k in kv)
+    pv["policy_no_worse"] = (pv["policy_safe_stop_held"] >= pv["control_safe_stop_held"]
+                             and pv["policy_wafer_kept"] >= pv["control_wafer_kept"]
+                             and pv["policy_red"] <= pv["control_red"])
+    res["paired_vacuum_loss"] = pv
+    gate = (res["paired"]["policy_no_worse"] and res["paired_vacuum_loss"]["policy_no_worse"]
+            and res["policy_vacuum_loss"]["red"] == 0
+            and res["policy_vacuum_loss"]["safe_stop_held"] == res["policy_vacuum_loss"]["episodes"]
             and all(res[n].get("native", {}).get("red", 0) == 0 for n in ("policy",))
             and not res["policy"].get("native", {}).get("gpu_pass_native_fail"))
     if gen == 4:

@@ -56,6 +56,9 @@ def main() -> None:
     ap.add_argument("--keep-traj", type=str, default=None,
                     help="first_n,margin_mm: keep the paths only of the natively graded subset (split gate)")
     ap.add_argument("--vac-hold-s", type=float, default=None, help="vacuum force decays over this time after a loss")
+    ap.add_argument("--speed-floor", type=float, default=None, help="minimum path speed x the joint cap (0 = off)")
+    ap.add_argument("--k0", type=int, default=0, help="first episode index (replay an episode's DR draws)")
+    ap.add_argument("--trace", type=int, default=0, help="record the policy's actions and observations, N steps")
     ap.add_argument("--vac-mode", choices=["loss", "gravity"], default=None,
                     help="vacuum loss at a random point of every wafer leg, or gravity-only hold (Gen 2 re-gate)")
     ap.add_argument("--mu", type=float, default=None, help="one friction coefficient for every episode (control)")
@@ -88,6 +91,8 @@ def main() -> None:
         cfg.settle = None if args.settle is None else args.settle == "on"
         cfg.keep_traj = None if args.keep_traj is None else tuple(float(x) for x in args.keep_traj.split(","))
         cfg.vac_hold_s = args.vac_hold_s
+        cfg.k0 = args.k0
+        cfg.speed_floor = args.speed_floor
         cfg.eval_vac = args.vac_mode
         cfg.mu_override = args.mu
         if args.baseline is not None:
@@ -116,6 +121,7 @@ def main() -> None:
                 a[:, -1] = _v   # the speed (the last output; the only one of the speed-only generations)
                 return a
         env.records.clear()
+        trace: list[dict] = []
         first: dict[int, dict] = {}
         obs = venv.get_observations()
         t0 = time.time()
@@ -123,7 +129,14 @@ def main() -> None:
         with torch.inference_mode():
             while len(first) < env.num_envs and steps < 10 * env.max_episode_length:
                 n_before = len(env.records)
-                obs, _, _, _ = venv.step(policy(obs))
+                act = policy(obs)
+                if steps < args.trace:   # diagnostics: the policy's output and its observation per env
+                    o = obs if isinstance(obs, torch.Tensor) else obs["policy"]
+                    trace.append({"step": steps, "action": act.detach().cpu().numpy().round(4).tolist(),
+                                  "obs": o.detach().cpu().numpy().round(4).tolist(),
+                                  "s": env.core.s.cpu().numpy().round(5).tolist(),
+                                  "sd": env.core.sd.cpu().numpy().round(5).tolist()})
+                obs, _, _, _ = venv.step(act)
                 steps += 1
                 for rec in env.records[n_before:]:
                     first.setdefault(rec["env"], rec)
@@ -142,10 +155,12 @@ def main() -> None:
                 "gate_self_bound": env.core.tcfg.gate_self_bound,
                 "vac_mode": args.vac_mode, "mu_override": args.mu, "vac_hold_s": args.vac_hold_s,
                 "strict_corners": env.core.tcfg.strict_corners, "ff_scale_fixed": args.ff_scale,
-                "settle": args.settle,
+                "settle": args.settle, "speed_floor": env.core.tcfg.speed_floor,
                 "gate_S_mm_per_rad": env.core.tcfg.gate_S_mm_per_rad, "gate_gap_mm": env.core.tcfg.gate_gap_mm,
                 "wall_s": round(time.time() - t0, 1)}
         (args.out / "episodes.json").write_text(json.dumps({"meta": meta, "episodes": recs}))
+        if trace:
+            (args.out / "trace.json").write_text(json.dumps(trace))
         ok = sum(r["outcome"]["success"] > 0 for r in recs)
         print(json.dumps(dict(meta, gpu_success=ok / max(1, len(recs)))), flush=True)
     except Exception:  # noqa: BLE001 - print it: os._exit below would hide it

@@ -694,6 +694,26 @@ Decision:
       within about +-1.1 % with this PD loop, or a loop about 13 x stiffer at +-15 %.
     * The settle integral removes only the static error at a stop. During motion the sag is the drive's, and a
       speed-only policy cannot remove it.
+* **Minimum-speed floor (speed-only, default on; coordinator 2026-12-21).**
+  * **Why:** Gen 4 (`model_749`) stalled at rest on one held-out leg (heldout-rnd-9466-00014, tool none, 87 deg from
+    the goal) under 2 of its 7 DR draws.
+    - The speed output stayed at -1.3 to -3.0, that is 0 after the clamp.
+    - The policy's own previous speed command, an observation, sat at 0; the training mean is 0.85 (z = -3.9).
+    - Every other feature was within 2.3 sigma.
+    - It is a self-reinforcing dead zone at standstill. Across the 2048 standstill starts of the gate, no other leg
+      stalled.
+  * **The rule:** `TransitConfig.speed_floor` = 0.05 x the joint cap (3 deg/s) until the end of the leg, applied before
+    every limit (`TransitCore.limit_speed`). The path acceleration, the corner and goal deceleration, strict corners,
+    the joint and TCP caps and the safe stop all still bind after it, so the floor never changes a limit. Tests:
+    `tests/test_speed_floor.py`.
+  * **Effect:** with the floor the stalled draw finishes in 3.3 s (the policy wakes once the path position moves).
+  * **Episode end after a vacuum loss:** the episode now ends when the arm has held the safe stop 1 s, wafer kept or
+    not. The gate shows the safe stop on every vacuum-loss episode.
+* **Gen 3 / Gen 4 success rate (coordinator 2026-12-21):**
+  * The gated rate excludes the injected vacuum-loss episodes; they are reported apart.
+  * Each vacuum-loss episode must show the safe stop (decelerate, hold) with no red, and be paired no worse than the
+    control.
+  * The raw rate including vacuum loss is reported next to it.
 * **Gen 4 gate (added):** the mean cycle on the held-out legs is at least as fast as the baseline's playback, with 0
   red, 0 drop and slip within the limit under DR. Otherwise the runtime uses the baseline and Isaac Sim stays the test
   tool.

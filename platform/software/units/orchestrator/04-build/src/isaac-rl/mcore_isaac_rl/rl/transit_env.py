@@ -65,6 +65,9 @@ KI_SETTLE_PER_S = 5.0   # speed-only generations (Gen 3 / 4) and the baseline pl
                         # integrating the ramp's lag; off (zero, reset) whenever the target moves; clamped to a
                         # quarter of the effort limit (anti-windup)
 SETTLE_V_RAD_S = 1.0e-4
+SPEED_FLOOR = 0.05      # speed-only gens: minimum path speed x the joint cap (3 deg/s; TransitConfig.speed_floor)
+
+
 class PerEpisodeRNG:
     """Evaluation: one generator per episode, seeded by (seed, the episode's index in the held-out order), so two runs
     on the same held-out set draw the same DR values for each episode whatever order their envs reset in (the TOPP-RA
@@ -298,6 +301,7 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     seed: int = 266
     lam0: float = 0.5
     record: bool = False            # keep every episode's joint trajectory (evaluation)
+    k0: int = 0                     # evaluation: the first episode index (its DR draws, PerEpisodeRNG; replays)
     store: tuple = ()               # reference store files (JSON lines of twin-native/bench/p4_refs.py)
     split: str = "train"            # "heldout": evaluation on the held-out pairs, in order
     grade_native: bool = False      # evaluation: no termination on GPU twin violations (graded natively afterwards)
@@ -313,6 +317,7 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     eval_vac: str | None = None      # evaluation: "loss" = vacuum lost at a random point of every wafer leg,
     #                                  "gravity" = gravity-only hold (vacuum off) on every wafer leg (Gen 2 re-gate)
     mu_override: float | None = None  # evaluation: one friction coefficient for every episode (slip control)
+    speed_floor: float | None = None  # override TransitConfig.speed_floor (0 = off; study)
     strict_corners: bool | None = None  # override TransitConfig.strict_corners (baseline playback on Gen 0-2 legs)
     baseline: dict | None = None     # episode source -> (t [s], s [rad]) fixed timing (TOPP-RA baseline playback)
     gate_self: str | None = None     # override TransitConfig.gate_self_bound ("global", "pair"; MCORE-274)
@@ -347,7 +352,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
         steps = int(round(gen.episode_s * S.CONTROL_HZ))
         tcfg = TransitConfig(goal_tol_deg=gen.goal_tol_deg, goal_tol_mm=gen.goal_tol_mm, w_time=gen.w_time,
                              w_jerk=gen.w_jerk, episode_steps=steps, grade_native=self.cfg.grade_native,
-                             residual=gen.residual, strict_corners=not gen.residual)
+                             residual=gen.residual, strict_corners=not gen.residual,
+                             speed_floor=0.0 if gen.residual else SPEED_FLOOR)
         if not gen.residual:
             tcfg.gate_mode = "off"   # no position residual: nothing to gate (owner 2026-12-20)
         if self.cfg.corner_dv is not None:
@@ -365,6 +371,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             tcfg.gate_pair_S = gc["pair_S"]
         if self.cfg.vac_hold_s is not None:
             tcfg.vac_hold_s = float(self.cfg.vac_hold_s)
+        if self.cfg.speed_floor is not None:
+            tcfg.speed_floor = float(self.cfg.speed_floor)
         if self.cfg.strict_corners is not None:
             tcfg.strict_corners = bool(self.cfg.strict_corners)
         if self.cfg.gate_self is not None:
@@ -375,6 +383,7 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
                                             self.core.act.filter_alpha)
         self.sampler = TaskSampler(self.ev, gen, load_store(self.cfg.store), seed=self.cfg.seed,
                                    split=self.cfg.split)
+        self.sampler._next = int(self.cfg.k0)
         self.rng = np.random.default_rng(self.cfg.seed + 1)
         self.dr = S.dr_ranges()
         self.ff_scale_g = torch.ones(self.num_envs, 6, device=self.device)   # feedforward model error (Gen 3 / 4)

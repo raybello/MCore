@@ -236,6 +236,13 @@ that crosses a waypoint (`TransitConfig.strict_corners`), so the two are compare
 If the policy does not beat the baseline, that is reported, the runtime uses the baseline, and Isaac Sim stays the
 test tool.
 
+**Minimum speed (coordinator 2026-12-21).**
+- **What the policy may change:** only the speed along the reference, now with a floor of 0.05 x the joint cap
+  (3 deg/s) until the end of the leg. The floor is applied before every limit, so it never changes one.
+- **Why:** a Gen 4 policy stalled at rest on one leg (its previous-speed observation at 0 reinforced zero speed).
+- **Success rate:** the gated rate excludes injected vacuum-loss episodes. Each must show the safe stop with no red;
+  the raw rate is reported beside the gated one.
+
 **Vacuum loss: a safe stop on the path (coordinator 2026-12-21).** After a detected loss (50 ms, ARM-WEE-R03) the arm
 decelerates along the reference and holds. The deceleration is at most 2 rad/s² and limits the TCP to μ_min·g; there is
 no off-path motion (`TransitConfig.residual = False`). The same response applies to the baseline.

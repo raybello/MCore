@@ -109,6 +109,9 @@ class TransitConfig:
                                    # 10-20 deg short of a 0.5 deg goal tolerance without it)
     episode_steps: int = 200
     terminate_on_violation: bool = True
+    speed_floor: float = 0.0        # speed-only generations: the path speed is at least this x the joint cap until
+    #                                 the end of the leg, before every limit (coordinator 2026-12-21: a Gen 4 leg
+    #                                 stalled at rest under two DR draws); 0 = off
     strict_corners: bool = False    # True (Gen 3 / 4 and the baseline playback): a step that crosses a waypoint keeps
     #                                 its speed <= corner_dv / kink (the goal: <= corner_dv); without it the corner
     #                                 check at the step start lets a 50 ms step cross a corner up to ~3x faster
@@ -181,7 +184,7 @@ class TransitCore(CmdpCore):
                                                       "c_speed", "c_friction", "c_kinetic_energy", "c_slip",
                                                       "tilt_at_loss", "tilt_rate_at_loss", "gate_steps", "gate_min_g",
                                                       "slip_x", "slip_y", "wafer_x", "wafer_y", "wafer_z",
-                                                      "wafer_off", "stopped_s")}
+                                                      "wafer_off", "stopped_s", "safe_stop")}
         self.ep["min_clear"].fill_(math.inf)
         self.ep["best_qerr"].fill_(math.inf)
         self.ep["tilt_at_loss"].fill_(-1.0)
@@ -379,6 +382,17 @@ class TransitCore(CmdpCore):
         return self._pf
 
     SCHED_POINTS = 4096
+
+    @staticmethod
+    def limit_speed(sd: torch.Tensor, sd_prev: torch.Tensor, floor: torch.Tensor | float, a_dt: float,
+                    v_ok: torch.Tensor) -> torch.Tensor:
+        """The policy's path speed through the core's limits, in order: the minimum-speed floor (speed-only
+        generations: the leg always starts, coordinator 2026-12-21), the path acceleration per step, the corner and
+        goal deceleration ``v_ok``. The floor comes first, so every limit after it still binds; strict corners, the
+        joint and TCP caps and the safe stop apply after this (``command``)."""
+        sd = torch.maximum(sd, torch.as_tensor(floor, dtype=sd.dtype, device=sd.device))
+        sd = torch.minimum(torch.maximum(sd, sd_prev - a_dt), sd_prev + a_dt)
+        return torch.minimum(sd, v_ok)
     SAFE_STOP_TCP_DECEL = 0.12 * 9.80665   # m/s^2: mu_s at the bottom of the DR range x g (friction-only hold)
     SAFE_STOP_HOLD_S = 1.0                 # the arm holds this long at rest after the safe stop (the wafer's outcome)
     WAFER_OFF_M = 0.060                    # slip beyond this: the wafer has left the fork (wafer radius 50 mm + 10)
@@ -577,12 +591,12 @@ class TransitCore(CmdpCore):
         go = (lag <= self.tcfg.carrot_wait * math.radians(self.tcfg.residual_bound_deg)).double()
         sd = alpha * speed * cap_j * go + (1.0 - alpha) * self.sd
         a_dt = self.tcfg.path_decel_rad_s2 * dt
-        sd = torch.minimum(torch.maximum(sd, self.sd - a_dt), self.sd + a_dt)
         # slow down for the corners ahead: v <= sqrt(v_corner^2 + 2 a d) for every waypoint at arc distance d >= 0
         d = self.ref_arc - self.s[:, None]
         v_ok = torch.sqrt(self.corner_v ** 2 + 2.0 * self.tcfg.path_decel_rad_s2 * torch.clamp(d, min=0.0))
         v_ok = torch.where(d >= -1e-9, v_ok, torch.full_like(v_ok, math.inf)).amin(1)
-        sd = torch.minimum(sd, v_ok)
+        floor = self.tcfg.speed_floor * cap_j * (self.s < self.ref_L - 1e-9).double()   # until the end of the leg
+        sd = self.limit_speed(sd, self.sd, floor, a_dt, v_ok)
         if bool(self.sched_on.any()):   # the baseline's s(t): the step to s(t + dt), the caps below still apply
             tq = (self.t + dt)[:, None].contiguous()
             k = torch.searchsorted(self.sched_t, tq).clamp(1, self.SCHED_POINTS - 1)
@@ -745,8 +759,10 @@ class TransitCore(CmdpCore):
         cost_sum = sum(cost.values())
         term = C.terminations(torch, m["res"].status, slip_n, self.slip_limit_m, m["drop"], breach)
         wafer_off = self.wafer & (slip_n > self.WAFER_OFF_M)
-        if not self.tcfg.residual:   # from the loss on, the safe stop plays out: slip is measured, not ended on
-            term["slip"] = (term["slip"] & ~(self._lost() & self.wafer)) | wafer_off
+        held = det & (self.t_held >= self.SAFE_STOP_HOLD_S)
+        if not self.tcfg.residual:   # from the loss on, the safe stop plays out (decelerate, hold): slip and the wafer
+            # leaving are measured, not ended on; the episode ends once the arm has held SAFE_STOP_HOLD_S
+            term["slip"] = term["slip"] & ~(self._lost() & self.wafer)
         viol = m["res"].status > 0
         if self.tcfg.grade_native:
             term["any"] = term["slip"] | term["drop"] | term["interlock"]
@@ -754,7 +770,11 @@ class TransitCore(CmdpCore):
         elif self.tcfg.terminate_on_violation:
             term["violation"] = viol
         term["success"] = success
-        term["any"] = term["any"] | success | (viol if (self.tcfg.terminate_on_violation and
+        if not self.tcfg.residual:
+            success_or_held = success | held
+        else:
+            success_or_held = success
+        term["any"] = term["any"] | success_or_held | (viol if (self.tcfg.terminate_on_violation and
                                                         not self.tcfg.grade_native) else False)
         trunc = self.step_i >= self.step_limit
         # episode statistics
@@ -775,6 +795,7 @@ class TransitCore(CmdpCore):
             ep["wafer_z"] = torch.where(w, wpos[:, 2], ep["wafer_z"])
             ep["wafer_off"] = torch.maximum(ep["wafer_off"], wafer_off.double())
             ep["stopped_s"] = torch.maximum(ep["stopped_s"], self.t_held)
+            ep["safe_stop"] = torch.maximum(ep["safe_stop"], held.double())
         ep["min_clear"] = torch.minimum(ep["min_clear"], m["class_margin"][:, list(DIST_CLASSES)].amin(1))
         ep["max_slip"] = torch.maximum(ep["max_slip"], slip_n * 1e3)
         ep["max_tilt"] = torch.maximum(ep["max_tilt"], torch.where(self.wafer | (self.tool == 0),
