@@ -18,7 +18,7 @@ held-out set (``p4_refs.py plan --split heldout --for-gen 2``, re-planned on the
 Afterwards: ``p4_gen2_regate.py --compact <dir of the variants>`` and ``p4_tilt_exposure.py --compact
 <on>/episodes.json`` refresh the committed summaries and the plots.
 
-    C:\\venvs\\mcore-isaac\\Scripts\\python.exe scripts\\p4_vacuum_regime.py --variant loss --ckpt <gen2 model.pt> --out <dir>
+    C:\\venvs\\mcore-isaac\\Scripts\\python.exe scripts\\p4_vacuum_regime.py --variant loss --ckpt <model> --out <dir>
 """
 from __future__ import annotations
 
