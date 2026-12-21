@@ -306,6 +306,9 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     ff_scale_fixed: float | None = None  # study: every feedforward term scaled by this (all joints, gravity and
     #                                      inertia; the drive-accuracy study, coordinator 2026-12-20)
     settle: bool | None = None       # override the settle integral (default: on for the speed-only generations)
+    keep_traj: tuple | None = None   # evaluation: (first_n, margin_mm) keep the 240 Hz paths only of episodes with an
+    #                                  index < first_n, a GPU failure / violation, or a GPU margin < margin_mm (the
+    #                                  natively graded subset of the Gen 3 / 4 split gate); None: every episode
     eval_vac: str | None = None      # evaluation: "loss" = vacuum lost at a random point of every wafer leg,
     #                                  "gravity" = gravity-only hold (vacuum off) on every wafer leg (Gen 2 re-gate)
     mu_override: float | None = None  # evaluation: one friction coefficient for every episode (slip control)
@@ -448,6 +451,7 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             dp = np.ones(n)
         if self.cfg.mu_override is not None:
             mu = np.full(n, float(self.cfg.mu_override))
+        k0 = self.sampler._next
         eps = self.sampler.sample(n, mu)
         vac = np.array([ep.vac for ep in eps])
         t_loss = np.full(n, math.inf)
@@ -516,7 +520,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
         if self.cfg.baseline is not None:
             self.core.set_schedule(env_ids, [self.cfg.baseline.get(ep.source) for ep in eps])
         for j, i in enumerate(env_ids.tolist()):
-            self.episodes[i] = episode_record(eps[j], float(mu[j]), bool(vac[j]), float(t_loss[j]))
+            self.episodes[i] = dict(episode_record(eps[j], float(mu[j]), bool(vac[j]), float(t_loss[j])),
+                                    k=int(k0 + j))   # index in the held-out order (the DR draw, PerEpisodeRNG)
             self._traj[i] = [list(eps[j].q0)]
             self._traj_cmd[i] = [list(eps[j].q0)]
             self._traj_s[i] = [0.0]
@@ -530,8 +535,13 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             if rec is None or ep["steps"][i] <= 0:
                 continue
             out = {k: float(v[i]) for k, v in ep.items()}
-            self.records.append(dict(rec, env=i, traj=self._traj[i], traj_cmd=self._traj_cmd[i],
-                                     traj_s=self._traj_s[i], traj_off=self._traj_off[i], outcome=out,
+            kt = self.cfg.keep_traj
+            keep = kt is None or rec.get("k", 0) < kt[0] or out["success"] <= 0 or out["violation"] > 0 or \
+                out["red"] > 0 or out["min_clear"] < kt[1]
+            self.records.append(dict(rec, env=i, traj=self._traj[i] if keep else None,
+                                     traj_cmd=self._traj_cmd[i] if keep else None,
+                                     traj_s=self._traj_s[i] if keep else None,
+                                     traj_off=self._traj_off[i] if keep else None, outcome=out,
                                      dt=self.step_dt / max(1, self.cfg.decimation)))   # samples at 240 Hz
 
 

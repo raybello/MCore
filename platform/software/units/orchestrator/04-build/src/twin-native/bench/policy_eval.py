@@ -253,7 +253,7 @@ def main() -> None:
     ap.add_argument("--store", type=Path, nargs="*", default=[], help="held-out store: planning time per pair")
     a = ap.parse_args()
     d = json.loads(a.episodes.read_text())
-    eps = d["episodes"]
+    eps = [e for e in d["episodes"] if e.get("traj") is not None]   # split gate: only the kept (graded) subset
     plan_s = {}
     for sp in a.store:
         for line in sp.read_text().splitlines():

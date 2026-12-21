@@ -53,6 +53,8 @@ def main() -> None:
     ap.add_argument("--plant-dr", choices=["on", "off"], default=None, help="joint friction / damping DR (study)")
     ap.add_argument("--ff-scale", type=float, default=None, help="fixed feedforward scale (drive-accuracy study)")
     ap.add_argument("--settle", choices=["on", "off"], default=None, help="settle integral (default: speed-only gens)")
+    ap.add_argument("--keep-traj", type=str, default=None,
+                    help="first_n,margin_mm: keep the paths only of the natively graded subset (split gate)")
     ap.add_argument("--vac-mode", choices=["loss", "gravity"], default=None,
                     help="vacuum loss at a random point of every wafer leg, or gravity-only hold (Gen 2 re-gate)")
     ap.add_argument("--mu", type=float, default=None, help="one friction coefficient for every episode (control)")
@@ -83,6 +85,7 @@ def main() -> None:
         cfg.strict_corners = True if args.strict_corners else None
         cfg.ff_scale_fixed = args.ff_scale
         cfg.settle = None if args.settle is None else args.settle == "on"
+        cfg.keep_traj = None if args.keep_traj is None else tuple(float(x) for x in args.keep_traj.split(","))
         cfg.eval_vac = args.vac_mode
         cfg.mu_override = args.mu
         if args.baseline is not None:
@@ -102,7 +105,7 @@ def main() -> None:
         if args.nominal is not None:
             def policy(_obs, _n=env.num_envs, _v=2.0 * args.nominal - 1.0):
                 a = torch.zeros(_n, env.action_manager.total_action_dim, device=env.device)
-                a[:, 6] = _v
+                a[:, -1] = _v   # the speed (the last output; the only one of the speed-only generations)
                 return a
         env.records.clear()
         first: dict[int, dict] = {}

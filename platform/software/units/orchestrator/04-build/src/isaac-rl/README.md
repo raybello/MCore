@@ -614,8 +614,22 @@ Decision:
     evaluation episode's DR from (seed, its index in the held-out order), whatever order the envs reset in.
   * **Grading:** Gen 3 succeeds at least as often as the control and adds no native red beyond it. Every failure is
     split into drive-caused (it also happens on the baseline or at slow speed) and policy-caused.
-  * **The drive-accuracy study:** `p4_eval.py --ff-scale X --settle on` on the baseline playback, X = 0.85 to 1.15,
-    finds the feedforward accuracy that keeps the path within 0.5 mm.
+  * **The drive-accuracy study** (`scripts/p4_ff_study.py`, `benchmarks/p4_ff_study.json`, `img/p4_ff_study.png`;
+    simulation; for MCORE-273). The TOPP-RA playback on the 278 Gen 1 legs with every feedforward term scaled by X,
+    settle integral on:
+
+    | feedforward error | largest deviation | baseline episodes with a twin violation |
+    |---|---|---|
+    | 0 % | 0.033 mm | 0 % |
+    | +2 % | 0.89 mm | 1.1 % |
+    | +5 % | 2.2 mm | 6.1 % |
+    | +10 % | 4.5 mm | 10.8 % |
+    | +15 % / -15 % | 6.7 / 6.5 mm | 16.6 / 20.1 % |
+
+    * The deviation grows about 0.44 mm per percent of error. The 0.5 mm plan margin needs the feedforward model
+      within about +-1.1 % with this PD loop, or a loop about 13 x stiffer at +-15 %.
+    * The settle integral removes only the static error at a stop. During motion the sag is the drive's, and a
+      speed-only policy cannot remove it.
 * **Gen 4 gate (added):** the mean cycle on the held-out legs is at least as fast as the baseline's playback, with 0
   red, 0 drop and slip within the limit under DR. Otherwise the runtime uses the baseline and Isaac Sim stays the test
   tool.

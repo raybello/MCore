@@ -1,0 +1,68 @@
+{
+ "plane_item": "MCORE-266",
+ "related": "MCORE-273",
+ "plan_margin_mm": 0.5,
+ "settle_integral": true,
+ "rows": [
+  {
+   "scale": 0.85,
+   "max_mm": 6.522,
+   "worst_body": "tcp",
+   "p99_mm": 6.213,
+   "median_mm": 3.362,
+   "gpu_violation_share": 0.2014,
+   "gpu_success": 1.0,
+   "episodes": 278
+  },
+  {
+   "scale": 1.0,
+   "max_mm": 0.033,
+   "worst_body": "link4",
+   "p99_mm": 0.029,
+   "median_mm": 0.014,
+   "gpu_violation_share": 0.0,
+   "gpu_success": 1.0,
+   "episodes": 278
+  },
+  {
+   "scale": 1.02,
+   "max_mm": 0.89,
+   "worst_body": "tcp",
+   "p99_mm": 0.867,
+   "median_mm": 0.533,
+   "gpu_violation_share": 0.0108,
+   "gpu_success": 1.0,
+   "episodes": 278
+  },
+  {
+   "scale": 1.05,
+   "max_mm": 2.226,
+   "worst_body": "tcp",
+   "p99_mm": 2.165,
+   "median_mm": 1.175,
+   "gpu_violation_share": 0.0612,
+   "gpu_success": 1.0,
+   "episodes": 278
+  },
+  {
+   "scale": 1.1,
+   "max_mm": 4.46,
+   "worst_body": "tcp",
+   "p99_mm": 4.333,
+   "median_mm": 2.343,
+   "gpu_violation_share": 0.1079,
+   "gpu_success": 1.0,
+   "episodes": 278
+  },
+  {
+   "scale": 1.15,
+   "max_mm": 6.7,
+   "worst_body": "tcp",
+   "p99_mm": 6.507,
+   "median_mm": 3.514,
+   "gpu_violation_share": 0.1655,
+   "gpu_success": 0.9928,
+   "episodes": 278
+  }
+ ]
+}
