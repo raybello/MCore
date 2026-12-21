@@ -60,6 +60,8 @@ def main() -> None:
     ap.add_argument("--k0", type=int, default=0, help="first episode index (replay an episode's DR draws)")
     ap.add_argument("--settle-v", type=float, default=None,
                     help="the settle integral stays on below this commanded joint speed [rad/s] (slow-zone study)")
+    ap.add_argument("--track-skip-s", type=float, default=0.0,
+                    help="--track-stats: ignore the first seconds of each episode (settle-in of the integral)")
     ap.add_argument("--track-stats", action="store_true",
                     help="record the cross-track joint error per margin class (track_stats.json; SW-ORC plan margin)")
     ap.add_argument("--trace", type=int, default=0, help="record the policy's actions and observations, N steps")
@@ -110,6 +112,7 @@ def main() -> None:
         env = MCoreArmTransitEnv(cfg)
         if args.track_stats:
             env.core.enable_track_stats()
+            env.core.track_skip_s = float(args.track_skip_s)
         ck = torch.load(str(args.ckpt), map_location=env.device, weights_only=False)
         env.lam = float(ck.get("infos", {}).get("lam", 0.0) if isinstance(ck.get("infos"), dict) else 0.0)
         venv = RslRlVecEnvWrapper(env)
@@ -163,6 +166,7 @@ def main() -> None:
                 "vac_mode": args.vac_mode, "mu_override": args.mu, "vac_hold_s": args.vac_hold_s,
                 "strict_corners": env.core.tcfg.strict_corners, "ff_scale_fixed": args.ff_scale,
                 "settle": args.settle, "speed_floor": env.core.tcfg.speed_floor, "settle_v_rad_s": args.settle_v,
+                "track_skip_s": args.track_skip_s,
                 "gate_S_mm_per_rad": env.core.tcfg.gate_S_mm_per_rad, "gate_gap_mm": env.core.tcfg.gate_gap_mm,
                 "wall_s": round(time.time() - t0, 1)}
         (args.out / "episodes.json").write_text(json.dumps({"meta": meta, "episodes": recs}))

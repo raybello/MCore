@@ -57,6 +57,8 @@ def main() -> None:
             run("scripts/p4_tilt_exposure.py")
         if (PKG / "benchmarks" / "p4_ff_study.json").exists():
             run("scripts/p4_ff_study.py")
+        if (PKG.parents[2] / "02-design" / "calcs" / "plan_clearance_margin.data.json").exists():
+            run("scripts/p4_tracking_envelope.py")   # the SW-ORC plan clearance margin's DR envelope (Q18)
         if (RUNS / "gen2_regate" / "summary.json").exists():
             run("scripts/p4_gen2_regate.py")
         for f in sorted((PKG / "benchmarks").glob("p4_timing_*.json")):   # policy vs TOPP-RA baseline

@@ -356,6 +356,33 @@ fork/wafer ≥ 3 mm to the station it serves, ≥ 10 mm to a raised overhead lid
 tool in its cradle or dock). A distance below the rule is **amber**, a contact **red**; either refuses the move in
 every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1° per joint (ICD-03 path rule).
 
+**The rules apply to the executed arm (owner decision 2026-12-21, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), Q18).**
+* **The rule.**
+  - Every rule above holds for the arm as it actually moves, not only for the commanded path; ICD-03 and ICD-10 say the
+    same (wording PR #115).
+  - The planner therefore keeps the commanded path at **rule + 0.5 mm + D(body, speed class)** in plan mode:
+    `Cell.plan_transit`, and `Cell.validate_plan` with each segment's speed class. A self pair takes D_rel(a, b).
+  - D is the measured largest executed-vs-reference displacement of the body: over its bounding-box corners, so it
+    bounds the closest point.
+  - D_rel is the measured relative displacement of the two bodies (the joints between them only).
+* **Where D comes from.**
+  - The Isaac Lab DR runs (`p4_eval.py --track-stats`), per TCP speed class; a motion takes the classes up to its own.
+  - `02-design/calcs/plan_clearance_margin.py` writes `config/plan_clearance.yaml` and the table
+    `calcs/plan_clearance_margin.out.md`.
+  - `Twin._with_clearance` applies it for both checkers. `Twin.rrt_margin_mm` widens the RRT's uniform margin to the
+    largest D, so RRT paths meet it.
+* **The bound not used.** The joint-max bound sum_j e_j l_j (each joint's largest error times its lever) is kept in the
+  calc as an upper bound only: it is 2x the measured fork displacement and 3.4x the native clearance loss.
+* **Tracking assumption (Q13, [MCORE-273](https://plane.raybello.com/voltpak/browse/MCORE-273/)).**
+  - The PhysX drive model under the Phase 4 DR (feedforward error +-15 %).
+  - The error is gravity sag from that model error; it does not fall with speed.
+  - The measured B601-DM drive replaces it.
+* **Plan-rules hash.** A change to the plan rules (`validator.plan_rules_hash`: the tilt and clearance margins and
+  their code version) invalidates `transits.json` and the recipe-path cache even when the geometry hash is the same.
+  Tests: `tests/test_plan_clearance_margin.py`.
+* **Status.** The table is not shipped until the owner decides the re-plan table (Q18). Until then plan mode applies
+  the tilt margin only.
+
 **GPU copy for RL training only (Isaac Sim Phase 3, [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/), ADR-0025).**
 `04-build/src/isaac-rl/mcore_isaac_rl` evaluates these rules for thousands of simulated states at once on the RBPC GPU
 (torch + NVIDIA Warp). It reads every rule from `config/twin.yaml` (and `selfcol.py`) at run time, takes its geometry

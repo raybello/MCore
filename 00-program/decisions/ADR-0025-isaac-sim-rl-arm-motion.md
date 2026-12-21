@@ -253,6 +253,29 @@ recovery failed: 0/63 inside the vacuum envelope kept the slip within 0.25 mm, a
 transit time above the friction angle, under an unmitigated loss. The SAF-HAZ FMEA has no row for the wafer
 leaving the paddle in transit.
 
+**The GPU success flag (coordinator 2026-12-21).**
+- A GPU episode counts as a success only with no twin violation, red, drop or slip failure at any step.
+- It must also have a GPU margin of at least 1 mm; under that margin the native grade decides.
+- The earlier at-goal flag over-stated Gen 3 / 4: 98.5-99.0 % became 85.3-86.8 %, policy and control alike. Old and
+  new values: `isaac-rl/runs/p4/success_rereport.md`.
+
+**The clearance rules apply to the executed arm (owner decision 2026-12-21; SW-ORC design 8.3 and Q18).**
+- **The rule.**
+  - The ICD-03 / ICD-10 / design 8.3 clearances hold for the arm as it moves.
+  - The SW-ORC planner keeps the commanded path at rule + 0.5 mm + D(body, speed class), and the relative D for self
+    pairs.
+  - D is the measured largest executed-vs-reference displacement under the Phase 4 DR (not the sum of per-joint
+    maxima, which stays as a documented upper bound).
+- **Policy and baseline.** The speed-only policy and the TOPP-RA baseline follow these references, so both inherit
+  the margin; the policy contract is unchanged.
+- **Tracking assumption.**
+  - D is a simulation number: the PhysX drive model with the feedforward model error +-15 %, payload +-10 %.
+  - The error is gravity sag and does not fall with speed. With the settle integral kept on during slow motion it falls
+    to a fraction (SW-ORC Q18).
+  - The measured B601-DM drive (MCORE-273) must replace it before the margin is final.
+- **No training until the owner has decided the re-plan table** (unplannable legs, slow zones). Generator:
+  `twin-native/bench/replan_report.py`.
+
 ## Phase 6 carry-forward
 
 - **Worst-case friction:** training uses μ_d = μ_s (Phase 2), and PhysX's slip onset follows μ_d. The Phase 6

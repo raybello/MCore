@@ -518,6 +518,7 @@ class TransitCore(CmdpCore):
     TRACK_NBINS = 4000              # 0 .. 10 deg; the last bin holds everything above
     TRACK_WINDOW = (-0.30, 0.05)    # search window about the commanded arc position [rad]
     TRACK_K = 48
+    track_skip_s = 0.0              # ignore the first seconds of each episode (the settle-in of an integral, study)
     track_hist: torch.Tensor | None = None
 
     TRACK_DISP_BIN_MM = 0.01
@@ -612,7 +613,7 @@ class TransitCore(CmdpCore):
     def _track_accumulate(self, m: dict) -> None:
         e, rstar = self.cross_track_err_deg(with_ref=True)
         disp = (self._fk_tcp(self.q) - self._fk_tcp(rstar)).norm(dim=1) * 1e3                 # mm
-        moving = self.v.abs().amax(1) > math.radians(0.5)
+        moving = (self.v.abs().amax(1) > math.radians(0.5)) & (self.t >= self.track_skip_s)
         b = torch.clamp((e / self.TRACK_BIN_DEG).long(), max=self.TRACK_NBINS - 1)           # (E, 6)
         near = m["class_margin"][:, list(DIST_CLASSES)] < self.TRACK_NEAR_MM                  # (E, C)
         rows = torch.cat([near, torch.ones_like(near[:, :1])], 1) & moving[:, None]           # (E, C + 1)

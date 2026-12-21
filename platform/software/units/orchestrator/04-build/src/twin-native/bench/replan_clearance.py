@@ -59,6 +59,19 @@ def _worst(r) -> dict | None:
     return None
 
 
+def _all(r) -> list[dict]:
+    """Every violation of a result: the clearance ones with the pair, the distance and the need (rule + margin)."""
+    out = []
+    for v in r.violations:
+        if v.b_part.startswith("plan clearance margin"):
+            out.append({"kind": "clearance", "a": v.a, "b": v.b, "part": v.b_part.split("(", 1)[-1].rstrip(")"),
+                        "distance_mm": v.distance_mm, "need_mm": v.rule_mm})
+        else:
+            out.append({"kind": "base", "a": v.a, "b": v.b, "part": v.b_part, "distance_mm": v.distance_mm,
+                        "rule_mm": v.rule_mm, "status": v.status})
+    return out
+
+
 def job_check(row: dict) -> dict:
     """One reference, checked whole in plan mode."""
     from policy_eval import planner_tool, set_scene
@@ -73,7 +86,8 @@ def job_check(row: dict) -> dict:
     finally:
         tw._tilt_plan -= 1
     return {"id": row["id"], "kind": row.get("kind"), "tool": row["tool"], "wafer": wafer, "ok": bool(r.ok),
-            "status": r.status, "worst": None if r.ok else _worst(r), "check_s": round(time.time() - t0, 2)}
+            "status": r.status, "worst": None if r.ok else _worst(r), "violations": [] if r.ok else _all(r),
+            "check_s": round(time.time() - t0, 2)}
 
 
 def job_replan(row: dict) -> dict:
@@ -85,19 +99,36 @@ def job_replan(row: dict) -> dict:
     return out
 
 
-def _pool(fn, items: list, workers: int, label: str) -> list:
+def _pool(fn, items: list, workers: int, label: str, sink: Path | None = None) -> list:
+    """Map fn over items; with `sink`, every result is appended to a JSON-lines file as it arrives and items whose id
+    is already there are not run again (resume after a stop)."""
     t0 = time.time()
     out = []
+    if sink is not None and sink.exists():
+        done = {}
+        for x in sink.read_text().splitlines():
+            if x.strip():
+                r = json.loads(x)
+                done[r["id"]] = r
+        out = [done[i["id"]] for i in items if i["id"] in done]
+        items = [i for i in items if i["id"] not in done]
+        print(f"  {label}: {len(out)} from {sink}, {len(items)} to run", flush=True)
+
+    def keep(r):
+        out.append(r)
+        if sink is not None:
+            with sink.open("a") as f:
+                f.write(json.dumps(r) + "\n")
     if workers <= 1:
         _init()
         for i, x in enumerate(items):
-            out.append(fn(x))
+            keep(fn(x))
             if i % 20 == 0:
                 print(f"  {label} {i + 1}/{len(items)} {time.time() - t0:.0f} s", flush=True)
         return out
     with mp.get_context("spawn").Pool(workers, initializer=_init) as pool:
-        for i, r in enumerate(pool.imap(fn, items)):
-            out.append(r)
+        for i, r in enumerate(pool.imap_unordered(fn, items)):
+            keep(r)
             if i % 20 == 0:
                 print(f"  {label} {i + 1}/{len(items)} {time.time() - t0:.0f} s", flush=True)
     return out
@@ -114,7 +145,8 @@ def stores(paths: list[Path], workers: int, replan: bool) -> dict:
         entry = {"rows": len(rows), "references": len(ok_rows), "pass": len(ok_rows) - len(fails),
                  "fail": len(fails), "check_s": round(sum(c["check_s"] for c in chk), 1), "checks": chk}
         if replan and fails:
-            new = _pool(job_replan, [r for r in ok_rows if r["id"] in fails], workers, "replan")
+            new = _pool(job_replan, [r for r in ok_rows if r["id"] in fails], workers, "replan",
+                        sink=p.with_suffix(".replan.jsonl"))
             by_id = {r["id"]: r for r in new}
             entry["replanned_ok"] = sum(r["status"] == "ok" for r in new)
             entry["unplannable"] = [{"id": r["id"], "tool": r["tool"], "wafer": r["wafer"], "status": r["status"],

@@ -56,11 +56,13 @@ OUT_MD = HERE / "plan_clearance_margin.out.md"
 OUT_DATA = HERE / "plan_clearance_margin.data.json"
 WORK = REPO / ".work" / "p4"
 # measured-displacement runs (body_disp_mm) and the joint-error runs (classes); the fresh-seed run checks convergence
-BODY_RUNS = ["track4/g3_policy_s9266", "track4/g3_control_s9266", "track4/nom_0.03", "track4/nom_0.10",
-             "track4/g3_policy_s9366"]
+BODY_RUNS = ["track4/g3_policy_s9266", "track4/g3_policy_s9366", "track4/g3_control_s9266", "track4/g3_policy_ff0.85",
+             "track4/g3_policy_ff1.15", "track4/nom_0.03", "track4/nom_0.10"]
 FRESH = "track4/g3_policy_s9366"
 # the slow-zone study: the same slow motions with the settle integral kept on below a slow joint speed
-SLOW_INT_RUNS = {"track4/nom_0.03": "track4/nom_0.03_int", "track4/nom_0.10": "track4/nom_0.10_int"}
+# (without, with the integral), both with the first second of each episode skipped (the integral's settle-in from
+# the DR start; a slow zone starts from a settled arm)
+SLOW_INT_RUNS = {"track4/nom_0.10_s1": "track4/nom_0.10_int_s1", "track4/nom_0.03": "track4/nom_0.03_int_s1"}
 JOINT_RUNS = ["track/g3_policy", "track/g3_control", "track/g4_policy"]
 BASE_MM = 0.5            # = twin.yaml rules.plan_margin_mm
 NATIVE_LOSS_MAX_MM = 5.73   # Gen 3 native subset: commanded minus executed margin, max (p99 4.8 mm), 587 episodes
@@ -110,14 +112,21 @@ def slow_zone(pairs: dict[str, str]) -> dict:
         a, b = _load(base), _load(integ)
         if a is None or b is None:
             continue
-        ra, rb = {}, {}
-        for d, r in ((a, ra), (b, rb)):
+        ra, rb, pa, pb = {}, {}, {}, {}
+        for d, r, pr in ((a, ra, pa), (b, rb, pb)):
             for sp in ("<=20", "20-100"):
                 for body, s in d["body_disp_mm"]["moving"].get(sp, {}).items():
                     r[body] = max(r.get(body, 0.0), s["max"])
+                for k, s in d.get("pair_disp_mm", {}).get(sp, {}).items():
+                    pr[k] = max(pr.get(k, 0.0), s["max"])
+        m = b.get("meta") or {}
         res[base] = {"without_mm": {k: round(v, 2) for k, v in sorted(ra.items())},
                      "with_integral_mm": {k: round(v, 2) for k, v in sorted(rb.items())},
-                     "settle_v_rad_s": (b.get("meta") or {}).get("settle_v_rad_s")}
+                     "without_pair_mm": {k: round(v, 2) for k, v in sorted(pa.items())},
+                     "with_integral_pair_mm": {k: round(v, 2) for k, v in sorted(pb.items())},
+                     "tcp_without": a.get("tcp_disp_mm", {}).get("all"), "tcp_with": b.get("tcp_disp_mm", {}).get("all"),
+                     "settle_v_rad_s": m.get("settle_v_rad_s"), "track_skip_s": m.get("track_skip_s"),
+                     "integral_run": integ}
     return res
 
 
@@ -154,7 +163,7 @@ def main() -> None:
         sys.exit("no body displacement runs (p4_eval.py --track-stats, .work/p4/track2)")
     used = [r for r in BODY_RUNS if _load(r) is not None]
     jb = joint_bound(JOINT_RUNS)
-    conv = {r: convergence(r) for r in used if not r.startswith("track2/nom")}
+    conv = {r: convergence(r) for r in ("track4/g3_policy_s9266", FRESH) if r in used}
     fastest = max(mx[names[-1]].values()) if mx.get(names[-1]) else max(max(v.values()) for v in mx.values())
     cfg = {"generated_by": "platform/software/units/orchestrator/02-design/calcs/plan_clearance_margin.py",
            "plane_item": "MCORE-266", "design_q": "SW-ORC Q18", "version": 2,
