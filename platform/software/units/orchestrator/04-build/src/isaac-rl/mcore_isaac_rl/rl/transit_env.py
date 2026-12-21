@@ -126,7 +126,7 @@ class CoreJointAction(ActionTerm):
 
         * position target: along the reference polyline from the step's start to its end, reference(s) + offset with
           s and the offset interpolated, so it passes exactly through every reference corner the step crosses (the
-          provable-gate check found straight 20 Hz chords cutting corners); the straight ramp where the target is not
+          margin-gate check found straight 20 Hz chords cutting corners); the straight ramp where the target is not
           on reference + offset (vacuum-loss mode, the cap fallback);
         * velocity target: the substep's position change / dt;
         * inverse-dynamics feedforward: gravity, Coriolis and centrifugal, and the inertial torque M dv / dt of each

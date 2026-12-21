@@ -1,4 +1,4 @@
-"""Native half of the margin-gap check of the Phase 4 provable gate: GPU margin minus native margin (MCORE-266).
+"""Native half of the margin-gap check of the Phase 4 margin-bound gate: GPU margin minus native margin (MCORE-266).
 
 Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
 

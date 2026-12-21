@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""GPU half of the margin-gap check of the provable gate (MCORE-266): the gate's margin along held-out references.
+"""GPU half of the margin-gap check of the margin-bound gate (MCORE-266): the gate's margin along held-out references.
 
 Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
 
-The provable gate (``TransitCore.gate_rad``) feeds the GPU evaluator's margin (smallest over the distance rule
+The margin-bound gate (``TransitCore.gate_rad``) feeds the GPU evaluator's margin (smallest over the distance rule
 classes) along the reference into offset <= margin / S. That margin must be a lower bound on the native twin's
 (coordinator, 2026-12-20). For every reference of a held-out store, poses at the gate's 1.5 deg spacing along the
 arc, each with the GPU margin in the reference's scene, go to a JSON; ``twin-native/bench/margin_gap.py`` adds the

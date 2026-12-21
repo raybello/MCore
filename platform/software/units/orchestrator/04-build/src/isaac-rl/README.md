@@ -445,13 +445,25 @@ Decision:
     planned to the hub. Each is >= 5 deg from every held-out start and goal, checked per pair.
 
   Figure: `img/p4_gen1_gate_compare.png` (`scripts/p4_gate_compare.py`).
-* **The heuristic gate, then the provable gate (coordinator option A, 2026-12-20).**
+* **The heuristic gate, then the margin-bound gate (coordinator option A, 2026-12-20).**
   * The 10 mm heuristic gate passed (99.64 %) with one amber: recipe leg park -> WIO, link6 at 1.37 mm from the park
     cradle head against the 5 mm approach-zone floor.
   * **The zones agree:** at that pose the GPU evaluator also applies the 5 mm approach floor and flags the pose
     (CRADLE_ZONE -3.89 mm, native -3.63 mm). The cause was the heuristic: about 1.4 mm of reference margin still let
     0.27 deg of offset through, and 0.1 deg at the shoulder moves link6 by more than a millimetre.
-* **The provable gate.** The offset bound is
+* **Not provable between profile samples (MCORE-274, coordinator 2026-12-20).** The gate below bounds the offset
+  only at the sampled profile points: the reference is sampled every 1.5 deg, and the smaller neighbour is used in
+  between.
+  * **Counterexample** (Gen 1, refine 100 mm, per-pair self bound): on recipe-0018 the exact static margin drops from
+    3.4 to 2.2 mm within 0.2 deg of path, under an offset of 0.05 deg (S |d| = 3.1-3.4 mm). The check on model
+    distances fails on 7 episodes, 140 sub-samples, worst -0.91 mm.
+  * A Lipschitz correction between samples (S x 0.75 deg, about 47 mm) would close the gate. It is not built, because
+    the residual is gone from Gen 3.
+  * **The Gen 1 and Gen 2 safety results rest on the native grading with the interval proof of every executed path,
+    not on this gate.**
+  * The mode name `"provable"` in the code (`TransitConfig.gate_mode`, `--gate-mode`) is kept as an identifier, so
+    Gen 1 and Gen 2 can be reproduced.
+* **The margin-bound gate.** The offset bound is
   max(0, min(m - gap - DR, (m_self - gap_self) / 2)) / S, with the lookahead of the decay rate.
   * **S, a bound in every configuration (`twin-native/bench/gate_bound.py`, `benchmarks/p4_gate_bound.json`):**
     joint j rotates everything distal to it about an axis through O_j. Any such point lies within
@@ -536,7 +548,7 @@ Decision:
     * **Reported values alone fail 568 sub-samples,** for example at the park cradle head: reported 0.1 mm against a
       model margin of 5.8 mm.
     * **Runs:** the accepted run with the first gaps is kept in `runs/p4/gen1_gap16/`; `runs/p4/gen1/` is the re-gate.
-* **In-step path following (from the provable-gate check).** The check of S |d| <= the native margin at every
+* **In-step path following (from the margin-gate check).** The check of S |d| <= the native margin at every
   interval-proof sub-sample (`twin-native/bench/gate_check.py`) found 35 violations in 22 episodes, with offsets
   <= 0.0013 deg. The straight 20 Hz chords between two commands cut the reference's corners.
   * The drive now follows the reference polyline inside each step, through every corner it crosses (position target

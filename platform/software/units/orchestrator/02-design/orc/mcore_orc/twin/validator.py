@@ -1099,6 +1099,10 @@ class Twin:
 
     # ------------------------------------------------------------------ paddle tilt with a wafer (MCORE-266 Step 0b)
     TILT_PLAN_MARGIN_DEG = 1.0   # the planner keeps this much below the bound (samples are <= 1 deg per joint apart)
+    TILT_PLAN_DENSE_DEG = 0.05   # planner tilt check: dense samples (Chebyshev) between the path samples
+    _tilt_plan = 0               # > 0 inside Cell.plan_transit: every planned path (direct, candidate, RRT, whole)
+    #                              keeps the paddle tilt <= bound - TILT_PLAN_MARGIN_DEG on dense samples (MCORE-266
+    #                              Gen 2 re-gate: candidates were accepted at the 30 deg rule, up to 29.97 deg)
 
     def tilt_bound_deg(self) -> float | None:
         """`rules.wafer_paddle_tilt_deg` of twin.yaml (owner decision 2026-12-19): the largest paddle tilt from level
@@ -1118,12 +1122,16 @@ class Twin:
         bound = self.tilt_bound_deg()
         if bound is None or tool != "fork" or not wafer or not samples:
             return r
-        tilt = max(self.paddle_tilt_deg(q) for q in samples)
-        if tilt <= bound:
+        plan = self._tilt_plan > 0
+        lim = bound - self.TILT_PLAN_MARGIN_DEG if plan else bound
+        pts = dense_samples(samples, self.TILT_PLAN_DENSE_DEG) if plan else samples
+        tilt = max(self.paddle_tilt_deg(q) for q in pts)
+        if tilt <= lim:
             return r
         r.violations = list(r.violations) + [PairResult("wafer", "paddle-tilt", "paddle tilt from level [deg]",
-                                                        round(tilt, 2), bound, "amber")]
-        r.messages = list(r.messages) + [f"paddle tilt {tilt:.1f}° > {bound}° with a wafer"]
+                                                        round(tilt, 2), lim, "amber")]
+        r.messages = list(r.messages) + [f"paddle tilt {tilt:.2f}° > {lim}° with a wafer"
+                                         + (" (planner: bound - plan margin, dense samples)" if plan else "")]
         if r.status == "ok":
             r.status = "amber"
         r.ok = False
@@ -1204,6 +1212,16 @@ class Twin:
         elif out.violations:
             out.status, out.ok = "amber", False
         return self._with_tilt(out, samples, tool, wafer)
+
+
+def dense_samples(samples, step_deg: float) -> list[list[float]]:
+    """The samples with every straight joint segment between two of them split to <= step_deg (largest joint)."""
+    out = [list(map(float, samples[0]))]
+    for a, b in itertools.pairwise(samples):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        n = max(1, math.ceil(float(np.abs(b - a).max()) / step_deg))
+        out += [list(a + (b - a) * (k / n)) for k in range(1, n + 1)]
+    return out
 
 
 def _owns(own) -> tuple:

@@ -375,6 +375,14 @@ class Cell:
         """A free-space transit, validated on the twin (SW-ORC-R27): the direct joint move if it passes, else two
         planned legs through the park pose (the cell's home position between stations), each leg found by the
         lift / retract / swing candidates or by RRT-Connect, stored, and re-checked whole."""
+        self.twin._tilt_plan += 1   # planner tilt margin on every check of this plan (MCORE-266, SW-ORC Q15)
+        try:
+            return self._plan_transit(q_from, q_to, tool, wafer, locs, own, lids, from_station, to_station)
+        finally:
+            self.twin._tilt_plan -= 1
+
+    def _plan_transit(self, q_from, q_to, tool, wafer, locs=None, own=(), lids=None, from_station=None,
+                      to_station=None):
         locs = dict(locs) if locs is not None else {n: t.location for n, t in self.model.tools.items()}
         key = ("transit", tuple(round(v, 1) for v in q_from), tuple(round(v, 1) for v in q_to), tool, wafer,
                tuple(sorted(locs.items())), tuple(self.twin.exclusions), tuple(own), tuple(sorted((lids or {}).items())))

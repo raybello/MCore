@@ -1,4 +1,4 @@
-"""The provable margin gate of the Phase 4 policy: S, the arm's largest point displacement per radian of joint offset.
+"""The margin-bound gate of the Phase 4 policy: S, the arm's largest point displacement per radian of joint offset.
 
 Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
 

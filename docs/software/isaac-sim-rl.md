@@ -284,9 +284,12 @@ the interval-proof counts are on **[Isaac Sim RL training](isaac-sim-rl-training
   never trains on them, and their references are planned fresh at each gate.
 * **Gen 4 against the planner:** per leg, the executed time against the planner path's time with the cell's timing
   law (`ArmDriver.estimate_s`), planning time stated apart.
-* **Provable margin gate and its GPU-over-native gap
+* **Margin gate of the Gen 0-2 residual and its GPU-over-native gap
   ([MCORE-274](https://plane.raybello.com/voltpak/browse/MCORE-274/)).** The residual is bounded by the reference's
-  GPU margin ahead, divided by S = 62.8 mm per degree of offset. The GPU margin is a lower bound on the twin's model
+  GPU margin ahead, divided by S = 62.8 mm per degree of offset.
+  * That is a bound at the sampled profile points only (every 1.5 deg), not between them. On recipe-0018 the exact
+    static margin drops from 3.4 to 2.2 mm within 0.2 deg (refine 100 mm: worst -0.91 mm on 7 episodes).
+  * The Gen 1 and Gen 2 safety results rest on the native grading with the interval proof, not on the gate. The GPU margin is a lower bound on the twin's model
   distances: the largest gap is +0.028 mm static and never above 0 for self pairs, over 36,097 poses (278 references
   plus 4,000 random cell poses). The gate subtracts 0.1 / 0 mm.
   * The first bench's 16.3 mm compared against the hull lower bounds the twin reports where a pair clears its rule.

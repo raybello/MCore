@@ -1,8 +1,8 @@
-"""Check the provable gate's inequality at every interval-proof sub-sample of evaluated paths (MCORE-266).
+"""Check the margin-bound gate's inequality at every interval-proof sub-sample of evaluated paths (MCORE-266).
 
 Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
 
-The provable gate keeps S |offset| below the reference's margin at the gate's profile points (1.5 deg apart). The
+The margin-bound gate keeps S |offset| below the reference's margin at the gate's profile points (1.5 deg apart). The
 coordinator asked for the check at every interval-proof sub-sample, not only there. For every episode of an
 evaluation (``p4_eval.py`` records the commanded joint path, the reference position s and the reference):
 

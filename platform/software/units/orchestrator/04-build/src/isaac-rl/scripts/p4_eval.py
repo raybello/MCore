@@ -47,7 +47,7 @@ def main() -> None:
     ap.add_argument("--gate-scale", type=float, default=None, help="heuristic gate scale [mm] (study)")
     ap.add_argument("--gate-mode", choices=["provable", "heuristic", "off"], default=None, help="margin gate (study)")
     ap.add_argument("--gate-self", choices=["global", "pair"], default=None,
-                    help="self-pair bound of the provable gate (MCORE-274: per-pair S_pair; default global 2 S)")
+                    help="self-pair bound of the margin-bound gate (MCORE-274: per-pair S_pair; default global 2 S)")
     ap.add_argument("--gate-refine", type=float, default=None,
                     help="evaluator refine margin of the gate profile [mm] (MCORE-274 study; default 5)")
     ap.add_argument("--plant-dr", choices=["on", "off"], default=None, help="joint friction / damping DR (study)")

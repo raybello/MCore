@@ -240,7 +240,7 @@ class Lagrangian:
 
 
 def gate_constants(repo_root: Path | None = None) -> dict[str, Any]:
-    """The provable margin gate's constants from their committed sources: S (``twin-native/bench/gate_bound.py`` ->
+    """The margin-bound gate's constants from their committed sources: S (``twin-native/bench/gate_bound.py`` ->
     ``benchmarks/p4_gate_bound.json``) and the largest GPU-over-native margin gap on the held-out references
     (``scripts/p4_margin_gap.py`` + ``twin-native/bench/margin_gap.py`` -> ``benchmarks/p4_margin_gap.json``),
     rounded up to 0.1 mm. ``pair_S``: the per-pair self bounds S_pair [mm/rad] ("a|b", ``gate_bound.compute_pairs``;

@@ -195,8 +195,12 @@ tie-rod). ICD-01 records the envelope as a named exception (PGM-REQ). Details: A
 - Gen 0-2 keep their position residual. Their results are reproduced with `Generation.residual = True`; removing that
   code path would break reproducing them, so it stays.
 
-**Why.** The residual's margin gate made the position offset provably safe. With the gate's measured margins, though,
-it was active on 100 % of steps in every variant:
+**Why.** The residual's margin gate bounded the position offset by the reference's margin. That is a bound at the
+sampled profile points only (every 1.5 deg), not between them.
+- Counterexample: on recipe-0018 the exact static margin drops from 3.4 to 2.2 mm within 0.2 deg. At refine 100 mm the
+  check on model distances fails on 7 episodes, worst -0.91 mm.
+- The Gen 1 and Gen 2 safety results rest on the native grading with the interval proof, not on the gate.
+- With the gate's measured margins it was also active on 100 % of steps in every variant:
 - the first gaps, the exact gaps ([MCORE-274](https://plane.raybello.com/voltpak/browse/MCORE-274/)), refine 100 mm,
   and the per-pair self bound;
 - the largest offset was 0.38 deg.

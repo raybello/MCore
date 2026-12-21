@@ -45,7 +45,8 @@ N_CLASS_OBS = len(C.BARRIER_CLASSES)
 DIST_CLASSES = tuple(i for i, c in enumerate(C.BARRIER_CLASSES)
                      if c not in (RuleClass.JOINT_MARGIN, RuleClass.SIGMA_MIN, RuleClass.SHUTTER_BAND,
                                   RuleClass.SELF_NEAR, RuleClass.PADDLE_TILT))
-# the provable gate's margins: static pairs (arm / tool / wafer to the cell) and self pairs (both bodies move: the gate
+# the margin-bound gate's margins: static pairs (arm / tool / wafer to the cell) and self pairs (both bodies move:
+# the gate
 # halves their margin); SELF_NEAR carries the 5 mm self rules the native twin applies (link3 - link6 at 5 mm)
 GATE_STATIC_CLASSES = tuple(i for i in DIST_CLASSES if C.BARRIER_CLASSES[i] != RuleClass.SELF)
 GATE_SELF_CLASSES = tuple(i for i, c in enumerate(C.BARRIER_CLASSES) if c in (RuleClass.SELF, RuleClass.SELF_NEAR))
@@ -88,10 +89,11 @@ class TransitConfig:
     gate_mode: str = "provable"     # "provable": offset <= (margin - DR - gap) / S, a bound (coordinator option A);
                                     # "heuristic": b x clamp(margin / gate_scale_mm) (first Gen 1 re-gate); "off"
     gate_scale_mm: float = 10.0     # heuristic mode only
-    gate_S_mm_per_rad: float = 0.0  # provable mode: S (p4_spec.gate_constants, benchmarks/p4_gate_bound.json)
-    gate_gap_mm: float = 0.0        # provable mode: GPU-over-native gap, static pairs (benchmarks/p4_margin_gap.json)
-    gate_gap_self_mm: float = 0.0   # provable mode: the same for the self pairs
-    gate_self_bound: str = "global"  # provable mode, self pairs: "global" = 2 S; "pair" = S_pair of the joints between
+    gate_S_mm_per_rad: float = 0.0  # mode "provable": S (p4_spec.gate_constants, benchmarks/p4_gate_bound.json)
+    gate_gap_mm: float = 0.0        # mode "provable": GPU-over-native gap, static pairs (benchmarks/p4_margin_gap.json)
+    gate_gap_self_mm: float = 0.0   # mode "provable": the same for the self pairs
+    gate_self_bound: str = "global"  # mode "provable", self pairs: "global" = 2 S; "pair" = S_pair of the joints
+    #                                  between
     #                                  the two bodies (gate_bound.compute_pairs; 2 S where the table has no entry)
     gate_pair_S: dict | None = None  # "a|b" -> S_pair [mm/rad] (p4_spec.gate_constants)
     gate_points: int = 96           # reference samples for the margin profile (GPU lower bound, at reset)
@@ -490,7 +492,8 @@ class TransitCore(CmdpCore):
         joint speed cap (the fastest the offset can shrink per radian of arc), so the offset can always decay to B_j
         by the time the reference point reaches s_j (horizon b / k = 15.7 deg of arc).
 
-        Provable mode (coordinator option A): B_j = max(0, min(m_j - gap - DR, (m_self_j - gap_self) / 2)) / S. A
+        Mode "provable" (coordinator option A; the name is an identifier only: a bound at the sampled profile points,
+        not between them, MCORE-274): B_j = max(0, min(m_j - gap - DR, (m_self_j - gap_self) / 2)) / S. A
         Chebyshev offset d moves every point of the arm, tool, paddle and wafer by at most S |d| (chord inequality,
         S = sum of the joints' largest radii, ``twin-native/bench/gate_bound.py``), so a static pair keeps
         >= m_j - S |d| and a self pair (both bodies move) >= m_self_j - 2 S |d|, of the reference's margins (GPU lower

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gap plot of the provable gate's margin: GPU margin against the native twin's, per pose (MCORE-274).
+"""Gap plot of the margin-bound gate's margin: GPU margin against the native twin's, per pose (MCORE-274).
 
 Plane: [MCORE-274](https://plane.raybello.com/voltpak/browse/MCORE-274/) (SW-ORC),
 [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
@@ -151,7 +151,7 @@ def plane_comment() -> Path:
         if (PKG / "benchmarks" / "p4_margin_gap_refine100.json").exists() else None
     rep = s["reported"]
     L = [f"[MCORE-274]({PLANE.format('MCORE-274')}) (SW-ORC, from [MCORE-266]({PLANE.format('MCORE-266')})): the "
-         "GPU margin of the provable gate against the native twin.", "",
+         "GPU margin of the margin-bound gate against the native twin.", "",
          "## Root cause", "",
          "Not a GPU status false negative. Where a pair clears its rule on a conservative screen, the twin reports the "
          "screen's value: a link's check hull (`Twin._link_pair`), a tool's broadphase envelope, a self pair's hull or "
@@ -200,6 +200,12 @@ def plane_comment() -> Path:
               f"**{g['violations']} violations**, smallest slack {g['min_slack_mm']:+.3f} mm. On the reported "
               f"(lower-bound) margins {g.get('violations_on_reported_margins', 0)} sub-samples fail; all "
               "clear on the model distances."]
+    L += ["", "**The gate is a bound at the sampled profile points only (every 1.5 deg), not between them.** "
+          "Counterexample, refine 100 mm with the per-pair self bound: on recipe-0018 the exact static margin drops "
+          "from 3.4 to 2.2 mm within 0.2 deg of path under a 0.05 deg offset. The check on model distances fails on "
+          "7 episodes (140 sub-samples, worst -0.91 mm). The Gen 1 and Gen 2 safety results rest on the native "
+          "grading with the interval proof, not on the gate. No Lipschitz correction: the residual is gone from Gen "
+          "3 (owner decision, speed only)."]
     L += ["", "Refine 100 mm (GPU rollouts, same 278 legs, not natively graded): cycle 4.82 s, gate active 100 %, "
           "median largest offset 0.016 deg against 0.012 deg at 5 mm."]
     L += ["", "The gate is active (bound under half the 3 deg residual) on every step in all runs. Two limits, neither "

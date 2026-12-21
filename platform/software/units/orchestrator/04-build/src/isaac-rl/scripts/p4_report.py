@@ -46,14 +46,15 @@ DECISIONS: tuple[tuple[str, str, str], ...] = (
      "the Gen 0 stall (56 % vs 64 % for the straight line alone at 92 deg). Exact path following, not filtered joint "
      "velocities: the planner's references keep 0.15-2.2 mm to their rules, and a velocity filter rounding the corners "
      "put 41 of 49 flagged nominal Gen 1 executions under a rule natively; on the polyline: 0 of 512 (kinematic)"),
-    ("Margin gate (provable)", "offset <= min over the reference ahead of max(0, min(m - gap - DR, (m_self - "
+    ("Margin gate (a bound at the profile points only)", "offset <= min over the reference ahead of max(0, min(m - "
+     "gap - DR, (m_self - "
      "gap_self) / 2)) / S + k d; S = 3596 mm/rad (sum of the joints' largest radii over every configuration, all tool "
      "bodies; chord inequality), gaps 0.1 / 0 mm (GPU over the twin's exact model distances, MCORE-274; the first "
      "bench's 16.4 / 4.8 mm compared against the twin's hull lower bounds), DR 0.5 mm, k = 0.19, horizon 15.7 deg",
      "the first Gen 1 policy failed (88.1 %, 2.5 % red): offsets broke the 0.2-2 mm reference margins; a 10 mm "
      "heuristic gate passed with one amber (the heuristic, not a zone mismatch); coordinator options C then A"),
     ("Path inside a step", "the drive follows the reference polyline through every corner a step crosses; "
-     "evaluation records the paths at 240 Hz", "the provable-gate check found the 20 Hz chords cutting reference "
+     "evaluation records the paths at 240 Hz", "the margin-gate check found the 20 Hz chords cutting reference "
      "corners (35 sub-samples in 22 episodes, offsets <= 0.0013 deg)"),
     ("Residual bound", "3 deg per joint about the reference point, tapering to 0 within 3 deg of arc of both ends "
      "(the start and the goal are exact)", "one control step of travel at the joint speed cap (60 deg/s x 50 ms): "
@@ -230,14 +231,19 @@ def gen1_gate_section(img_prefix: str) -> list[str]:
             "Decision (coordinator, 2026-12-20, option C):", "",
             "* **Margin-gated residual with lookahead.** First a 10 mm heuristic (bound = b clamp(margin / 10 mm)): "
             "99.64 %, one amber at the park cradle exit; the GPU and the native twin agree on the cradle zone there, "
-            "the heuristic let 0.27 deg through 1.4 mm of margin. Then the provable gate (coordinator option A): "
+            "the heuristic let 0.27 deg through 1.4 mm of margin. Then the margin-bound gate (coordinator option A): "
             "offset <= max(0, min(m - gap - DR, (m_self - gap_self) / 2)) / S over the reference ahead, minus the "
             "decay the offset rate allows (horizon 15.7 deg); S = 3596 mm/rad bounds every point's displacement per "
             "radian of offset in every configuration (`twin-native/bench/gate_bound.py`), the gaps are the measured "
             "GPU-over-native margins (`benchmarks/p4_margin_gap.json`): first 16.4 mm static and 4.8 mm self, measured "
             "against the values the twin reports, which are hull lower bounds where a pair clears its rule; against "
             "the twin's exact model distances (MCORE-274, 278 legs + 4,000 random cell poses) 0.1 mm and 0 mm. "
-            "The drive follows the reference polyline inside each step (the 20 Hz chords cut corners).",
+            "The drive follows the reference polyline inside each step (the 20 Hz chords cut corners). The "
+            "gate is a bound "
+            "at the sampled profile points only (every 1.5 deg), not between them: on recipe-0018 the exact static "
+            "margin drops from 3.4 to 2.2 mm within 0.2 deg (refine 100 mm, worst -0.91 mm on 7 episodes). The Gen 1 "
+            "and Gen 2 safety results rest on the native grading with the interval proof, not on the gate "
+            "(MCORE-274).",
             "* **Near-station training starts.** Each station-side end of the stored and recipe legs is an anchor; "
             "6 starts per anchor 5-20 deg away in the leg's scene, planned to the hub. Disjoint from the held-out "
             "set: every start is >= 5 deg (largest joint) from every held-out start and goal, checked per pair "
