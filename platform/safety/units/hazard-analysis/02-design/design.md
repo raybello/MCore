@@ -56,11 +56,14 @@ Decisions in `03-review/review.md`.
 ## Requirement compliance
 
 ### SAF-HAZ-R01 · Hazard analysis
-`fmea.md`: 49 rows covering motion and pinch (M-01…M-10), heat (T-01…T-04), chemicals incl. iodide etch,
-ceric ammonium nitrate, acetone, IPA, resist and epoxy (C-01…C-12), fire (F-01…F-05), electrical (E-01…E-04),
+`fmea.md`: 54 rows covering motion and pinch (M-01…M-12), heat (T-01…T-05), chemicals incl. iodide etch,
+ceric ammonium nitrate, acetone, IPA, resist and epoxy (C-01…C-14), fire (F-01…F-05), electrical (E-01…E-04),
 pressure (P-01…P-03), sharps/handling (S-01…S-05), software and operation (SW-01…SW-04, U-01, U-02).
-39 rows are HIGH before mitigation, **0 after**; every HIGH row's mitigation is a design measure (SF-xx, a design
-rule, or a requirement on a hardware unit). Since the 03-review every one of those measures is a plan requirement
+43 rows are HIGH before mitigation, **0 after**; every HIGH row's mitigation is a design measure (SF-xx, a design
+rule, or a requirement on a hardware unit). Rows M-11, M-12, T-05, C-13 and C-14 were added by the PGM-REQ catch-up of
+2026-12-21 ([MCORE-243](https://plane.raybello.com/voltpak/browse/MCORE-243/),
+[MCORE-244](https://plane.raybello.com/voltpak/browse/MCORE-244/),
+[MCORE-276](https://plane.raybello.com/voltpak/browse/MCORE-276/) Q16, Isaac Sim P4 vacuum-loss data). Since the 03-review every one of those measures is a plan requirement
 (SF-11 and the Cat 1 arm stop: SYS-016/ADR-0019; SF-13: ELC-PWR-R03; fan: WET-EXH-R02; 215 °C: CUR-HOT-R01);
 `fmea.md` lists which rows return to HIGH if a unit does not build one.
 
@@ -84,9 +87,16 @@ exclusion does not cover a series product; US listing is the employer's duty und
 [MCORE-133](https://plane.raybello.com/voltpak/browse/MCORE-133/)); rating plate ≤ 1.5 kW (SYS-018); labelling list in §4.
 
 ### SAF-HAZ-R05 · Solvent safety
-* Quantity: acetone 250 ml + IPA 250 ml + EBR 50 ml (PGMEA-based, CTS-SPN-R04) + solvent waste 400 ml = **950 ml ≤ 1 L**
-  including waste (calc 1). Per-wafer use 27 ml (assumed, PRC-RCP to confirm) → waste bottle lasts 14 wafers,
-  enough for the 10-run SYS-012 campaign.
+* Quantity: acetone 250 ml + IPA 250 ml + EBR 50 ml (PGMEA-based, CTS-SPN-R04) + solvent waste jar 237 ml + CTS waste
+  60 ml (EBR + resist spin-off, CTS-SPN-R12) = **847 ml ≤ 1 L with every bottle and both wastes full to the brim**, with
+  no SOP rule needed (calc 1, 153 ml margin; 810 ml with the waste at its SF-07 float level of 200 ml). The solvent waste
+  is a 237 ml HDPE jar (WET-EXH bom EXH-BOT-SW; owner decision 2026-12-21 on PR #114). A 10-wafer run puts 100 ml in it
+  (PRC-RCP recipe: acetone 2 × 3 ml + IPA 4 ml per wafer) and 25 ml in the CTS waste; both are emptied at the end of
+  every run (SOP S2). **Refill rule (SOP S1 step 0, PRC-RCP Q11, PGM-REQ catch-up 2026-12-21,
+  [MCORE-276](https://plane.raybello.com/voltpak/browse/MCORE-276/)):** both solvent wastes are emptied at every solvent
+  refill, so the waste only holds what was dispensed since and the cell never holds more than the supplies as loaded
+  plus the 30 ml resist barrel: **580 ml** including waste (calc 1, 420 ml margin); it stays as a second line. The
+  per-wafer use (WET 10 ml, CTS 2.5 ml) comes from the PRC-RCP recipe; the earlier 27 ml was an assumption.
 * No ignition sources in the wet sub-enclosure: the heater (CUR-HOT, the one hotplate since ADR-0021) sits outside it per the plan.md 3.1
   layout; inside it only intrinsically low-energy items are allowed (valve coils on the 12 V wet rail de-energised
   by WET PERMIT, leak and level sensors, the ESC/BLDC of WET-BNC). The WET-BNC spin motor/ESC (WET-BNC-R08) and the
@@ -106,9 +116,10 @@ measure the real value.
 ### SAF-HAZ-R08 · Chemical segregation
 `sds-library.md` waste-stream table and calc 2: four liquid streams, each with its own bottle, drain outlet and
 containment compartment; keyed connectors so a line can only connect to its own stream. Compartment volumes ≥
-110 % of the liquid in them: iodide ≥ 826 ml, oxidiser ≥ 826 ml, solvent ≥ 1045 ml, aqueous ≥ 2200 ml, resist ≥ 33 ml;
-total ≥ 4928 ml (SYS-017). If all compartments share the 330 × 300 mm wet footprint, the walls must be ≥ 50 mm
-high before subdivision (calc 2); WET-EXH owns the tray geometry.
+110 % of the liquid in them: iodide ≥ 826 ml, oxidiser ≥ 826 ml, solvent ≥ 866 ml, aqueous ≥ 2200 ml, resist ≥ 33 ml,
+CTS waste ≥ 66 ml (the CTS-SPN M11 PP cup holds 103 ml); total ≥ 4815 ml (SYS-017). If all compartments shared the
+330 × 300 mm wet footprint, the walls would need ≥ 48.6 mm before subdivision (calc 2, conservative: the resist and
+CTS-waste compartments sit on CTS-SPN); WET-EXH owns the tray geometry.
 
 ### SAF-HAZ-R09 · Solvent vapour
 Calc 3 (EPA RMP pool-evaporation model, spill spread over the whole 0.099 m² wet tray, 0.4 m/s air speed,

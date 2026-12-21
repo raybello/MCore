@@ -147,3 +147,4 @@
 | 144 | `led_scope_dim` | PRS-OPT | AO | M.AO.01 | M-J15.3,M-J15.4 | out | 0-6 V DC (0-10 V capable), ref LDD -Vin | 1 | `led/scope/current_a` |  |
 | 145 | `rs485_feeders` | FDR-TAP | RS485 | M.RS485.01 | M-J14.1,M-J14.2,M-J14.3,M-J14.4 | io | RS-485 | 60 | `feeder/{addr}; ICD-06 6.6` |  |
 | 146 | `usb_host` | SW-ORC | USB | M.USB.01 | M-J17 | io | USB FS | 0 | `ICD-06 6.1 role iob` |  |
+| 147 | `arm_park_seated` | ARM-INT | DI24 | X.DI24.24 | X-J6.11 | in | 24 V PNP diffuse optical sensor (supply from X-J6 +24V_CONTACT, <= 25 mA) | 2.3 | `din/arm_park_seated` |  |

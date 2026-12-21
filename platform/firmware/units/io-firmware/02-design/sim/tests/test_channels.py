@@ -18,7 +18,7 @@ def test_every_live_census_signal_is_a_channel():
     y = yaml.safe_load((root / g.CENSUS_DIR / "io_census.yaml").read_text())
     ch = json.loads(g.OUT_JSON.read_text())["channels"]
     assert [c["id"] for c in ch] == [s["id"] for s in y["signals"]]
-    assert len(ch) == 146
+    assert len(ch) == 147  # 146 + arm_park_seated (MCORE-245, PGM-REQ catch-up 2026-12-21)
     h = g.OUT_H.read_text()
     for s in y["signals"]:
         assert f"  {s['id']},\n" in h

@@ -144,6 +144,7 @@ contact) → `M53` → `M100 S<F> L<limit> K<k>` → `G4 P85` → the `G1 X Y F<
 * Z comes from the SW-VIS autofocus surface map (`Machine.surface_z_mm`). **`M101` folds the force loop's Δz into the
   commanded pose** (FW-MOT definition, PM decision Q5, intake [MCORE-155](https://plane.raybello.com/voltpak/browse/MCORE-155/)), so the next absolute `G1 Z` lift moves away from the
   wafer. Fallback, only if FW-MOT cannot do this: read `M50` after `M101` and lift relative to the reported Z (+2 ms per path).
+  **Not needed:** the FW-MOT build folds Δz in `M101` (`fold_force_offset()`; ICD-06 §6.2, PGM-REQ catch-up 2026-12-21).
 
 ### 4.5 SW-CAM-R07 Field, tiling and stitching — meets with coarse read-back (A, T)
 * Tiles 4.8 mm; each path piece runs e = 4 w = 20 µm past a seam on each side; the coarse target is the middle of

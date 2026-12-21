@@ -6,8 +6,8 @@ script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name t
 
 | # | Calc | Requirement | Result |
 |---|---|---|---|
-| 1 | Solvent inventory incl. waste (EBR PGMEA-based) | SAF-HAZ-R05 | 950 ml ≤ 1000 ml, PASS (50 ml margin) |
-| 2 | Secondary containment per stream | SYS-017, SAF-HAZ-R08 | ≥ 4928 ml in total, 5 compartments |
+| 1 | Solvent inventory incl. waste (237 ml solvent waste jar, CTS waste counted) and fill per 10-wafer run | SAF-HAZ-R05 | 847 ml ≤ 1000 ml with everything full to the brim, PASS without any rule (153 ml margin); 580 ml with the refill rule; a run fills 100 ml of the 237 ml jar (float 200 ml) |
+| 2 | Secondary containment per stream | SYS-017, SAF-HAZ-R08 | ≥ 4815 ml in total, 6 compartments (resist and CTS waste on CTS-SPN) |
 | 3 | Spill vapour dilution (EPA pool-evaporation model) | SAF-HAZ-R09 | acetone 6.2 % LEL (18.6 % at 3× evaporation), PASS |
 | 4 | Heater cutoff vs auto-ignition | SAF-HAZ-R10 | CUR-HOT PASS at 215 °C (the one hotplate, ADR-0021) (100 °C; CUR-HOT-R01 v1.2, was 220 °C → FAIL) |
 | 5 | Stop response-time budget | SYS-016, SAF-HAZ-R07 | 96 ms allocated ≤ 100 ms (4 ms margin; measured at M3) |
@@ -23,24 +23,31 @@ script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name t
 * Calc 5 is an allocation, not a measurement. Component times come from the parts ELC-PWR and
   FRM-ENC choose; IT-01…IT-03 in `../interlocks.md` measure the real chain.
 
-## Output (2026-12-14, SAF-HAZ 03-review)
+## Output (2026-12-21, PGM-REQ catch-up MCORE-61: 237 ml solvent waste jar, PRC-RCP per-wafer use, fill per run)
 ```
 ## 1. Solvent inventory (SAF-HAZ-R05, limit 1000 ml incl. waste)
   acetone supply bottle (strip)                   250 ml
   IPA supply bottle (rinse)                       250 ml
   EBR solvent, coat station (PGMEA-based, CTS-SPN-R04 v1.2)    50 ml
-  waste: solvent                                  400 ml
-  TOTAL acetone/IPA/EBR incl. waste: 950 ml -> PASS (margin 50 ml)
-  solvent use per wafer (ASSUMED): 27 ml -> waste bottle full after 14 wafers; acetone supply lasts 16 wafers (SYS-012 needs 10)
+  waste: solvent (237 ml jar, counted brimful)    237 ml
+  waste: CTS spin-off (EBR + resist, CTS-SPN-R12)    60 ml
+  every solvent bottle and both solvent wastes full to the brim at once: 847 ml -> PASS without any SOP rule (margin 153 ml)
+  same with the WET solvent waste at its SF-07 float level (200 ml): 810 ml
+  with the refill rule (supplies full, wastes emptied, + 30 ml resist barrel): 580 ml -> PASS (margin 420 ml)
+  fill per 10-wafer run (PRC-RCP recipe): WET solvent waste 10 ml/wafer -> 100 ml vs float 200 ml / brim 237 ml -> PASS (margin 100 ml to the float = 10 wafers; 42% of the jar)
+  fill per 10-wafer run: CTS waste 2.5 ml/wafer -> 25 ml vs 60 ml -> PASS
+  check at the old ASSUMED 25 ml/wafer: 250 ml per run > 200 ml: the SF-07 float would stop dispense after 8 wafers (hardware), never an overflow
+  rule: empty both solvent wastes at the end of every 10-wafer run (SOP S2) and at every solvent refill (SOP S1 step 0); acetone supply lasts 42 wafers, IPA 62
 
 ## 2. Secondary containment (SYS-017 >= 110 % of all liquid; R08 one compartment per stream)
   compartment iodide   : liquid   750 ml -> needs >=   826 ml
   compartment oxidiser : liquid   750 ml -> needs >=   826 ml
-  compartment solvent  : liquid   950 ml -> needs >=  1045 ml
+  compartment solvent  : liquid   787 ml -> needs >=   866 ml
   compartment aqueous  : liquid  2000 ml -> needs >=  2200 ml
   compartment resist   : liquid    30 ml -> needs >=    33 ml
-  TOTAL liquid 4480 ml -> containment >= 4928 ml
-  if all trays share the WET footprint 330 x 300 mm (0.099 m2): min wall height 49.8 mm (before compartment walls)
+  compartment cts-waste: liquid    60 ml -> needs >=    66 ml
+  TOTAL liquid 4377 ml -> containment >= 4815 ml
+  if all trays share the WET footprint 330 x 300 mm (0.099 m2): min wall height 48.6 mm (before compartment walls)
 
 ## 3. Solvent vapour dilution (SAF-HAZ-R09, <= 25 % LEL in the exhaust)
   acetone x1 evap: 0.126 g/s -> 0.156 % vol =   6.2 % LEL -> PASS

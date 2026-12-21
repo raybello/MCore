@@ -20,7 +20,7 @@
 | WIO-PAL | [MCORE-37](https://plane.raybello.com/voltpak/browse/MCORE-37/) | build | designed, 8 unpriced lines | 192 | 0 | **192** | 0 | 101 | `stations/wafer-io-station/units/prealigner/02-design/bom.csv` |
 | CTS-SPN | [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/) | build | designed, 11 unpriced lines | 868 | 0 | **868** | 0 | 456 | `stations/coat-station/units/spin-coater/02-design/bom.csv` |
 | WET-BNC | [MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/) | build | designed, 16 unpriced lines | 2,227 | 0 | **2,227** | 0 | 1,170 | `stations/wet-station/units/wet-bench/02-design/bom.csv` |
-| WET-EXH | [MCORE-41](https://plane.raybello.com/voltpak/browse/MCORE-41/) | build | designed, 12 unpriced lines | 844 | 310 | **1,154** | 0 | 607 | `stations/wet-station/units/extraction-containment/02-design/bom.csv` |
+| WET-EXH | [MCORE-41](https://plane.raybello.com/voltpak/browse/MCORE-41/) | build | designed, 12 unpriced lines | 842 | 310 | **1,152** | 0 | 606 | `stations/wet-station/units/extraction-containment/02-design/bom.csv` |
 | CUR-HOT | [MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/) | build | designed, 8 unpriced lines | 496 | 0 | **496** | 0 | 261 | `stations/cure-station/units/cure-hotplate/02-design/bom.csv` |
 | FDR-TAP | [MCORE-43](https://plane.raybello.com/voltpak/browse/MCORE-43/) | build | designed, BOM priced | 127 | 0 | **127** | 0 | 67 | `stations/feeder-station/units/tape-feeders/02-design/bom.csv` |
 | FDR-TRY | [MCORE-44](https://plane.raybello.com/voltpak/browse/MCORE-44/) | build | designed, BOM priced | 14 | 0 | **14** | 0 | 8 | `stations/feeder-station/units/die-tray-holder/02-design/bom.csv` |
@@ -212,18 +212,18 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 
 | Block | USD |
 |---|---|
-| Designed units (30): priced lines + allocations for their unpriced lines | 20,248 |
+| Designed units (30): priced lines + allocations for their unpriced lines | 20,246 |
 | Not-designed units (0): allocations | 0 |
 | Cell-level allowances | 653 |
-| **Projected one shipped cell (SYS-022 basis)** | **20,901** |
+| **Projected one shipped cell (SYS-022 basis)** | **20,899** |
 | Target SYS-022 | 12,000 |
-| **Gap to recover** | **8,901** (74% over) |
+| **Gap to recover** | **8,899** (74% over) |
 | Committed (approved/ordered long-lead lines in unit BOMs) | 3,966 |
-| Not committed | 16,935 |
+| Not committed | 16,933 |
 | Pro-rata cut needed on the uncommitted cost | 53% |
 | Program equipment (not per cell) | 3,365 |
 
-Designed units alone: $20,248 = $8,248 over the target before any not-designed unit.
+Designed units alone: $20,246 = $8,246 over the target before any not-designed unit.
 
 ## Top 8 cost-down candidates for the MV study (design savings, not reclassification)
 
@@ -237,7 +237,7 @@ Designed units alone: $20,248 = $8,248 over the target before any not-designed u
 | 6 | WIO-PAL | 192 | 35 | owner decision Q11 on PR #66 (MCORE-206): +$52 accepted for rev 1, levers to this study: S6 into the ELC-IOB sensor budget (-$18), 6061 from offcuts (-$25); MCB-C to ELC-MCB moves $32 (not a cell saving); estimate $35 |
 | 7 | ELC-IOB | 300 | 120 | owner decision Q11 on PR #70 (MCORE-220): $300 accepted for rev 1; levers to this study: 5-set PCBA build (-$86), JLC basic parts (-$25 to -$30), one board at the MV respin (-$40), overlapping; estimate $120 |
 | 8 | PRS-OPT | 2,322 | 250 | illumination: OPT-LED Thorlabs M590L4 ($254) + SM1 tubes ($110) -> a 590 nm LED on a heat-sink board and bores in the milled body; estimate $250 (ASSUMPTION, must keep PRS-OPT-R04/R13) |
-| | **Total** | | **2,470** | leaves **$6,431** of the gap open |
+| | **Total** | | **2,470** | leaves **$6,429** of the gap open |
 
 ## Unit overruns carried into the MV study (accepted at design review)
 

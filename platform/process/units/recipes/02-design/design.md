@@ -302,7 +302,9 @@ A recipe may be frozen when all of these hold on the F wafers (2 wafers, ≥ 30 
   them; the merge commit is the signature record and gets a tag `prc-<name>-v<version>`. Agents never set
   `signed_by` (AGENTS.md 4). gate_check could reject a frozen recipe whose `signed_by` is not a human in
   `people.yaml`, and CODEOWNERS could require the owner on `mcore_orc/recipes/`: both are tooling changes for PGM-REQ
-  (**Q9**).
+  (**Q9**). **Done 2026-12-21** (PGM-REQ catch-up, [MCORE-276](https://plane.raybello.com/voltpak/browse/MCORE-276/)):
+  gate_check rule 8 (`tools/gate_check.py` `recipe_signing_errors`, plan.md 12.2) and CODEOWNERS on both recipe
+  folders; the SW-ORC Production-mode check stays with the SW-ORC PR after #112.
 * **Where frozen recipes live.** The released recipe file goes into SW-ORC's `mcore_orc/recipes/` (the folder the
   orchestrator loads) through an SW-ORC PR; PRC-RCP keeps the draft and the data. Production mode runs only frozen
   recipes (**Q9**).
@@ -362,6 +364,10 @@ materials: [{name, lot, opened, life_h}]           # R13, filled at run time
   worst case at 580 ml [E]. (b) No FMEA row covers PGMEA vapour during the soft bake on the hotplate (analysed in
   CUR-HOT F2–F4 but not in `fmea.csv`), H20E cure fumes, or a wafer leaving WET under-rinsed and carrying etchant to
   the arm and PRS (the 1.2 MΩ·cm rinse end-point guards it). These go to SAF-HAZ as questions, not edits.
+  **Folded 2026-12-21** (PGM-REQ catch-up, MCORE-276): SAF-HAZ calc 1 counts the CTS waste and SOP S1 step 0 sets the
+  refill rule (580 ml managed); FMEA rows T-05, C-13, C-14. Owner decision 2026-12-21 (PR #114): the WET solvent waste
+  is a 237 ml HDPE jar, so everything full is 847 ml ≤ 1 L without the rule; a 10-wafer run fills 100 ml of it and it is
+  emptied after every run (SAF-HAZ SOP S2).
 
 ## 10. Carvera-milled parts (AGENTS.md 3b)
 

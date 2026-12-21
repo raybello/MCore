@@ -160,6 +160,7 @@ enum class Ch : uint8_t {
   led_scope_dim,
   rs485_feeders,
   usb_host,
+  arm_park_seated,
   COUNT
 };
 
@@ -174,7 +175,7 @@ struct ChannelInfo {
   const char* pins;      // connector pins
 };
 
-constexpr int kChannelCount = 146;
+constexpr int kChannelCount = 147;
 
 constexpr ChannelInfo kChannels[kChannelCount] = {
   {"arm_stop", ChType::DI24, Board::M, Dir::In, 0, 0, "safety/inputs.arm_stop; ICD-09 9.5", "M-J2.3"},
@@ -323,6 +324,7 @@ constexpr ChannelInfo kChannels[kChannelCount] = {
   {"led_scope_dim", ChType::AO, Board::M, Dir::Out, 0, 0, "led/scope/current_a", "M-J15.3,M-J15.4"},
   {"rs485_feeders", ChType::RS485, Board::M, Dir::Io, 0, 0, "feeder/{addr}; ICD-06 6.6", "M-J14.1,M-J14.2,M-J14.3,M-J14.4"},
   {"usb_host", ChType::USB, Board::M, Dir::Io, 0, 0, "ICD-06 6.1 role iob", "M-J17"},
+  {"arm_park_seated", ChType::DI24, Board::X, Dir::In, 23, 0, "din/arm_park_seated", "X-J6.11"},
 };
 
 // Live channels per (board, type), for the HAL bounds checks.
@@ -340,7 +342,7 @@ constexpr int kCount_M_TACH = 6;
 constexpr int kCount_M_USB = 1;
 constexpr int kCount_X_AIID = 2;
 constexpr int kCount_X_AIP = 1;
-constexpr int kCount_X_DI24 = 23;
+constexpr int kCount_X_DI24 = 24;
 constexpr int kCount_X_DIOD = 7;
 constexpr int kCount_X_DOHS = 4;
 constexpr int kCount_X_DOLOG = 2;

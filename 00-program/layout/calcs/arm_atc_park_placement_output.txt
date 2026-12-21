@@ -1,0 +1,5 @@
+check: old park [0.0, -75.0, -10.0, 70.0, 0.0, 0.0] -> position [480.0, 366.22, 452.99], rotation [0.0, 40.0, 90.0]; placements.yaml had [480.0, 366.22, 452.99] / [0.0, 40.0, 90.0] -> REPRODUCED
+new park [-147.5, -80.0, -30.0, -8.0, -8.0, -90.0] (ARM-INT calcs/data/park.json)
+  ARM-ATC position [664.34, 146.2, 510.83] mm (bench), rotation [-48.74, -8.66, 42.24] deg (X, Y, Z fixed axes, tools/render.py)
+  envelope min [616.7, 118.7, 486.3] max [690.4, 188.7, 555.3] (ARM-ATC.step tessellated, bench frame)
+  master axis in the bench frame (T -> tool): [0.5788, -0.4898, -0.652]

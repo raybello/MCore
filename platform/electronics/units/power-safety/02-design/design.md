@@ -123,6 +123,16 @@ does not restart anything. RESET MAIN and RESET WET are on the panel outside the
 | K5A/K5B open | 403–448 ms | ≥ stop + 100 = 400 ms, ≤ 500 ms (ADR-0019) | D1, D2 — margin 52 ms |
 | rail rise from the 0.54 J stop energy (PS1 output + C1 4700 µF) | +3.4 V → 27.4 V | ≤ 28 V (ARM-INT-R13) | D3 |
 
+**Hold time vs the arm ramp, and a mains drop (PGM-REQ catch-up 2026-12-21,
+[MCORE-244](https://plane.raybello.com/voltpak/browse/MCORE-244/)):** `00-program/requirements/calcs/arm_cat1_holdtime.py`
+confirms D1 for a safety-relay trip: detection + ramp 175 / 300 ms vs K5 ≥ 403 ms (margin 228 / 103 ms), on the
+condition that the Cat 1 ramp is constant deceleration (a reused 100 ms jerk ramp gives 366 / 400 ms and fails the
++100 ms rule). The arm stop runs in the ARM-INT driver over USB-CAN; FW-MOT (stage boards) is not in this path. On a
+**mains drop** the controller (PS3, 12 ms hold-up at 115 VAC, UNVERIFIED) drops every output without the off-delay and
+PS1 + the bus capacitors keep the arm powered ≤ 40 ms: no controlled stop (ICD-09 §9.5, SAF-HAZ M-11). Lever: a ≈ 0.5 F
+24 V buffer on the arm rail and a mains-fail input that starts SO2's Cat 1 sequence; owner decision 2026-12-21: decided
+at M5 from the IT-11 sag and hold-up data (`00-program/gates/M5.md`), no buffer in the rev-1 BOM.
+
 Coil suppression is a varistor, not a diode: a diode would triple the 7–13 ms opening time (Siemens DC data, UNVERIFIED
 multiplier).
 

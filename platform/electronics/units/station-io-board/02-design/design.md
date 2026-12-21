@@ -39,12 +39,12 @@ This design starts from a census of every merged design and ICD (§2), then size
 
 ![I/O census](img/io_census.png)
 
-**Totals: 146 census signals (140 live channels + 6 built-in spare heater channels), 194 channels built, 54 spare
-(39 %); every channel type ≥ 20 % spare** (`calcs/iob_census_output.txt`, RESULT: PASS).
+**Totals: 147 census signals (141 live channels + 6 built-in spare heater channels), 194 channels built, 53 spare
+(37 %); every channel type ≥ 20 % spare** (`calcs/iob_census_output.txt`, RESULT: PASS).
 
 | Type | Description | Main IOB-M | Expansion IOB-X | Built | Used | Spare |
 |---|---|---|---|---|---|---|
-| DI24 | 24 V isolated input, 1.35–2.37 mA | 34 | 32 | 66 | 50 | 16 (32 %) |
+| DI24 | 24 V isolated input, 1.35–2.37 mA | 34 | 32 | 66 | 51 | 15 (29 %) |
 | DIOD | open-drain 5 V input (rack, changer Halls) | – | 10 | 10 | 7 | 3 |
 | DOLS | 24 V low-side coil/valve driver | 18 | 28 | 46 | 35 | 11 (31 %) |
 | DOSIG | 24 V signal out ≤ 20 mA (SSR × 3, ARM OFF, fan_run) | 6 | – | 6 | 3 | 3 |
@@ -63,8 +63,15 @@ This design starts from a census of every merged design and ICD (§2), then size
 | USB | host link | 1 | – | 1 | 1 | 0 (one host link by architecture) |
 
 **Channels per far-end unit:** WET-BNC 36, CTS-SPN 16, FRM-ENC 15, ELC-PWR 14, WET-EXH 12, CUR-HOT 9, ARM-ATC 7,
-ARM-RCK 5, PRS-DCK 4, ELC-MCB 3, PRS-T4N 3, PRS-CHK 2, PRS-T3D 2, ARM-WEE 2, WIO-PAL 2, WIO-CAS 2, FRM-BAS 2, ARM-INT 1,
+ARM-RCK 5, PRS-DCK 4, ELC-MCB 3, PRS-T4N 3, PRS-CHK 2, PRS-T3D 2, ARM-WEE 2, WIO-PAL 2, WIO-CAS 2, FRM-BAS 2, ARM-INT 2,
 PRS-OPT 1, FDR-TAP 1, SW-ORC 1, spare (R02 heater channels 0 and 2) 6.
+
+**2026-12-21, PGM-REQ catch-up ([MCORE-245](https://plane.raybello.com/voltpak/browse/MCORE-245/)):** signal 147
+`arm_park_seated` (ARM-INT park "seated" sensor, a diffuse optical sensor in the P09 head, ARM-INT design §6.2) takes
+the spare DI24 on X-J6.11 (resource X.DI24.24, net `spare_X_DI24_24` in the rev-1 schematic; the net is renamed at the
+next `cad/gen_kicad.py` run, the copper does not change). X-J6 contact supply after it: 9 inputs × 2.3 mA + the
+CTS waste capacitive sensor and the new optical sensor at ≤ 25 mA each (ZSE10-class allocation, UNVERIFIED) = 71 mA
+≤ the 0.2 A PTC per connector (`power_out` contact_24v). DI24 spare 15 of 66 (29 %) ≥ 20 % (R10).
 
 **Sources read** (not plan.md alone): ICD-06 §6.3, ICD-07 §7.1–7.5, ICD-09 §9.1–9.9; ELC-PWR design §2–§11 (PR #54,
 #57); CTS-SPN §4.1, §6; CUR-HOT §4.1, bom; WET-EXH §4, §6, §13 and bom; WET-BNC §4.2, §6 and bom (PR #67); ARM-WEE Q7/Q8;
@@ -534,4 +541,5 @@ Generated from `calcs/io_census.yaml` by `calcs/iob_census.py` (do not edit here
 | 144 | `led_scope_dim` | PRS-OPT | AO | M.AO.01 | M-J15.3,M-J15.4 | out | 0-6 V DC (0-10 V capable), ref LDD -Vin | 1 | `led/scope/current_a` |  |
 | 145 | `rs485_feeders` | FDR-TAP | RS485 | M.RS485.01 | M-J14.1,M-J14.2,M-J14.3,M-J14.4 | io | RS-485 | 60 | `feeder/{addr}; ICD-06 6.6` |  |
 | 146 | `usb_host` | SW-ORC | USB | M.USB.01 | M-J17 | io | USB FS | 0 | `ICD-06 6.1 role iob` |  |
+| 147 | `arm_park_seated` | ARM-INT | DI24 | X.DI24.24 | X-J6.11 | in | 24 V PNP diffuse optical sensor (supply from X-J6 +24V_CONTACT, <= 25 mA) | 2.3 | `din/arm_park_seated` |  |
 

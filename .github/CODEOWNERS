@@ -6,3 +6,7 @@
 **/03-review/GATE.md             @raybello
 **/06-release/                   @raybello
 **/04-build/orders/              @raybello
+# Recipes: a frozen recipe is the owner's signature (PRC-RCP-R06, design section 7, Q9; MCORE-276). gate_check also
+# rejects `status: frozen` without a human `signed_by` from 00-program/people.yaml.
+/platform/process/units/recipes/02-design/recipes/                              @raybello
+/platform/software/units/orchestrator/02-design/orc/mcore_orc/recipes/          @raybello

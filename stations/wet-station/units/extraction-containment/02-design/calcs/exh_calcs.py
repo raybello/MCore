@@ -392,6 +392,11 @@ for s in ("OX", "IOD", "SOL"):
     a_tray = P.DRAWER_L * P.DRAWER_W[s]
     fps = [bottle_fp(b, P.DRAWER_W[s] - 4) for b in bottles]
     a_bot = sum(w * l for w, l in fps)
+    if s == "SOL":   # the solvent waste is the round 237 ml jar (owner decision 2026-12-21): its real footprint
+        j = P.SOL_WASTE_JAR
+        assert j["d"] <= P.DRAWER_W[s] - 4 and j["h"] <= P.BOTTLE_H_MAX, "solvent waste jar does not fit the drawer"
+        a_bot += math.pi / 4 * j["d"] ** 2 - fps[-1][0] * fps[-1][1]
+        fps[-1] = (j["d"], j["d"])
     l_used = sum(l for _, l in fps) + 5 * (len(fps) + 1)
     cap = (a_tray - a_bot) * P.DRAWER_WALL_H / 1000
     tot_cap += cap

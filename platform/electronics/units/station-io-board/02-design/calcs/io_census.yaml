@@ -226,6 +226,10 @@ signals:
   - {id: rs485_feeders, unit: FDR-TAP, type: RS485, board: M, conn: M-J14, dir: io, v: "RS-485", ma: 60, icd: "feeder/{addr}; ICD-06 6.6", src: "R06; FDR-TAP-R03 (6 lanes, Modbus RTU 115200)", hw: "", note: ""}
   - {id: usb_host, unit: SW-ORC, type: USB, board: M, conn: M-J17, dir: io, v: "USB FS", ma: 0, icd: "ICD-06 6.1 role iob", src: "R06", hw: "", note: "isolated"}
 
+  # PGM-REQ catch-up 2026-12-21 (MCORE-61): ARM-INT park "seated" sensor, intake MCORE-245 (ARM-INT design 6.2). One spare
+  # DI24 on X-J6 (station inputs A) is assigned; the rev-1 schematic net spare_X_DI24_24 on X-J6.11 becomes this channel.
+  - {id: arm_park_seated, unit: ARM-INT, type: DI24, board: X, conn: X-J6, dir: in, v: "24 V PNP diffuse optical sensor (supply from X-J6 +24V_CONTACT, <= 25 mA)", ma: 2.3, icd: "din/arm_park_seated", src: "ARM-INT 6.2 (MCORE-245); SAF-HAZ SF-11", hw: "", note: "true = link6 seen in the P09 head through the 4 mm hole; SW-ORC parked = joints within 0.5 deg AND this input (door-lock release, SF-11)"}
+
 # Power branches supplied by the IOB (not channels; budget in iob_calcs.py)
 power_out:
   - {id: sensor_24v, to: "S1-S9", v: 24, ma_max: 225, protect: "PTC 0.5 A per 4-sensor group"}

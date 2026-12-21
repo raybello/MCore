@@ -135,6 +135,13 @@ with every site in the 50 × 50 mm field predicted to < 1 µm. **Registration bu
 * **Line width and gap:** edges from the gradient centroid on every row, so the result does not depend on the
   blur width. Synthetic 20 µm gap: bias 0.018 µm, repeat 0.003 µm (1σ), so the gauge share is 0.4 % against 25 %.
   The 10, 20 and 50 µm cases are in `test_gap_width_R05`.
+* **Gauge length (PRC-RCP Q10, [MCORE-276](https://plane.raybello.com/voltpak/browse/MCORE-276/), PGM-REQ catch-up
+  2026-12-21): ≥ 50 µm, confirmed.** `gap()` / `line_width()` average the width over every image row of the ROI they
+  are given (one edge pair per row), so the gauge length is the ROI length along the line, and
+  `WidthResult.n_rows` reports the rows actually used. 50 µm = 145 rows at 10× (0.345 µm/px, `calcs/vis_calcs.py`) or
+  290 rows at 20× (0.1725 µm/px, PRS-OPT). The 512-row tracking ROI gives 177 µm at 10×, the full 2048-row frame
+  707 µm. Interface rule for the caller (SW-ORC metrology step): pass an ROI of ≥ 50 µm along the line and reject a
+  result with `n_rows × µm/px < 50 µm`. This is the averaging length the SYS-005 gap budget assumes.
 * **Bias on real lines:** set by the edge profile. It is cross-checked with the 20× inspection objective; no
   certified line-width standard is bought (Q7, closed at review 2026-12-14).
 * **Vernier (ICD-05 §5.5):** bar centres with `edges_rows`; the coincidence index comes from a parabola through
