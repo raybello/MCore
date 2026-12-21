@@ -22,6 +22,7 @@
      The front-door guard locks are power-to-unlock (ICD-09 9.5): doors stay locked through the drop.
   buffer for a controlled stop at 150 W (moving) over 300 ms                     45 J     = 0.33 F from 24.5 V to 18 V
   buffer for a controlled stop at 240 W (peak) over 300 ms                       72 J     = 0.52 F from 24.5 V to 18 V
-  -> B2 lever (owner question, not decided here): a 24 V DC buffer on the arm rail of about 0.5 F class plus
-     a mains-fail signal into the safety controller that starts the Cat 1 stop; otherwise accept the residual
-     (M-11): exposure is development mode with a door open, at <= 250 mm/s, during a mains failure.
+  -> B2 lever: a 24 V DC buffer on the arm rail of about 0.5 F class plus a mains-fail signal into the safety
+     controller that starts the Cat 1 stop. Owner decision 2026-12-21: decided at M5 from the IT-11 sag and
+     hold-up data (00-program/gates/M5.md); no buffer in rev 1; M-11 stays open to M5. Exposure until then:
+     development mode with a door open, at <= 250 mm/s, during a mains failure.

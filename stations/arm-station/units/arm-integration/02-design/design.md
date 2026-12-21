@@ -407,7 +407,7 @@ Every other pair keeps 1.0 mm.
   with mains present the ramp ends at 175 ms (300 ms with a wafer) against K5 ≥ 403 ms, provided the Cat 1 stop is
   a constant-deceleration ramp and does not reuse the 100 ms jerk ramp of ordinary moves (366 / 400 ms with it). A
   **mains drop** is different: the safety controller and the arm rail lose power within ≈ 12–40 ms, so there is no
-  controlled stop and the arm sags from wherever it is; the owner decides on a ≈ 0.5 F rail buffer + mains-fail input.
+  controlled stop and the arm sags from wherever it is; owner decision 2026-12-21: a ≈ 0.5 F rail buffer + mains-fail input is decided at M5 from the IT-11 sag and hold-up data; no buffer in rev 1.
 
 **Proximity sensor (owner question).** It is worth it. A seated arm is a safety-relevant state: it releases the door
 lock (SF-11). Joint readback alone cannot tell "seated" from "held by friction 1° off the seat after a sag", and the

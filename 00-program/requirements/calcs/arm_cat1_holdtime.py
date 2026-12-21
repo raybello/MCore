@@ -101,9 +101,10 @@ def main() -> None:
         row(f"buffer for a controlled stop at {p:.0f} W ({k}) over {need * 1000:.0f} ms", f"{e:.0f}", "J",
             f"= {c:.2f} F from 24.5 V to 18 V")
     print("\n".join(rows)); rows.clear()
-    print("  -> B2 lever (owner question, not decided here): a 24 V DC buffer on the arm rail of about 0.5 F class plus")
-    print("     a mains-fail signal into the safety controller that starts the Cat 1 stop; otherwise accept the residual")
-    print("     (M-11): exposure is development mode with a door open, at <= 250 mm/s, during a mains failure.")
+    print("  -> B2 lever: a 24 V DC buffer on the arm rail of about 0.5 F class plus a mains-fail signal into the safety")
+    print("     controller that starts the Cat 1 stop. Owner decision 2026-12-21: decided at M5 from the IT-11 sag and")
+    print("     hold-up data (00-program/gates/M5.md); no buffer in rev 1; M-11 stays open to M5. Exposure until then:")
+    print("     development mode with a door open, at <= 250 mm/s, during a mains failure.")
 
 
 if __name__ == "__main__":

@@ -129,8 +129,9 @@ confirms D1 for a safety-relay trip: detection + ramp 175 / 300 ms vs K5 ≥ 403
 condition that the Cat 1 ramp is constant deceleration (a reused 100 ms jerk ramp gives 366 / 400 ms and fails the
 +100 ms rule). The arm stop runs in the ARM-INT driver over USB-CAN; FW-MOT (stage boards) is not in this path. On a
 **mains drop** the controller (PS3, 12 ms hold-up at 115 VAC, UNVERIFIED) drops every output without the off-delay and
-PS1 + the bus capacitors keep the arm powered ≤ 40 ms: no controlled stop (ICD-09 §9.5, SAF-HAZ M-11). Lever for the
-owner: a ≈ 0.5 F 24 V buffer on the arm rail and a mains-fail input that starts SO2's Cat 1 sequence.
+PS1 + the bus capacitors keep the arm powered ≤ 40 ms: no controlled stop (ICD-09 §9.5, SAF-HAZ M-11). Lever: a ≈ 0.5 F
+24 V buffer on the arm rail and a mains-fail input that starts SO2's Cat 1 sequence; owner decision 2026-12-21: decided
+at M5 from the IT-11 sag and hold-up data (`00-program/gates/M5.md`), no buffer in the rev-1 BOM.
 
 Coil suppression is a varistor, not a diode: a diode would triple the 7–13 ms opening time (Siemens DC data, UNVERIFIED
 multiplier).
