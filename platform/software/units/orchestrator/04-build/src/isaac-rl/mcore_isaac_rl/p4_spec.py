@@ -235,17 +235,19 @@ class Lagrangian:
         return self.lam
 
 
-def gate_constants(repo_root: Path | None = None) -> dict[str, float]:
+def gate_constants(repo_root: Path | None = None) -> dict[str, Any]:
     """The provable margin gate's constants from their committed sources: S (``twin-native/bench/gate_bound.py`` ->
     ``benchmarks/p4_gate_bound.json``) and the largest GPU-over-native margin gap on the held-out references
     (``scripts/p4_margin_gap.py`` + ``twin-native/bench/margin_gap.py`` -> ``benchmarks/p4_margin_gap.json``),
-    rounded up to 0.1 mm."""
+    rounded up to 0.1 mm. ``pair_S``: the per-pair self bounds S_pair [mm/rad] ("a|b", ``gate_bound.compute_pairs``;
+    empty if the file predates them)."""
     pkg = Path(__file__).resolve().parents[1]
     b = json.loads((pkg / "benchmarks" / "p4_gate_bound.json").read_text())
     g = json.loads((pkg / "benchmarks" / "p4_margin_gap.json").read_text())
     up = lambda x: math.ceil(float(x) * 10.0) / 10.0   # noqa: E731
     return {"S_mm_per_rad": float(b["S_mm_per_rad"]), "gap_mm": up(g["static"]["subtract_mm"]),
-            "gap_self_mm": up(g["self"]["subtract_mm"])}
+            "gap_self_mm": up(g["self"]["subtract_mm"]),
+            "pair_S": {k: float(v) for k, v in (b.get("pairs_S_mm_per_rad") or {}).items()}}
 
 
 # ------------------------------------------------------------------ start / goal sets

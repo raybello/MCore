@@ -91,6 +91,9 @@ class TransitConfig:
     gate_S_mm_per_rad: float = 0.0  # provable mode: S (p4_spec.gate_constants, benchmarks/p4_gate_bound.json)
     gate_gap_mm: float = 0.0        # provable mode: GPU-over-native gap, static pairs (benchmarks/p4_margin_gap.json)
     gate_gap_self_mm: float = 0.0   # provable mode: the same for the self pairs
+    gate_self_bound: str = "global"  # provable mode, self pairs: "global" = 2 S; "pair" = S_pair of the joints between
+    #                                  the two bodies (gate_bound.compute_pairs; 2 S where the table has no entry)
+    gate_pair_S: dict | None = None  # "a|b" -> S_pair [mm/rad] (p4_spec.gate_constants)
     gate_points: int = 96           # reference samples for the margin profile (GPU lower bound, at reset)
     gate_refine_mm: float = 5.0     # evaluator refine margin for the gate profile (MCORE-274): pairs are exact
     #                                 only up to rule + this; above it the margin is a lower bound near it, which caps
@@ -321,16 +324,37 @@ class TransitCore(CmdpCore):
         keep = self.ev.refine_margin
         self.ev.refine_margin = float(self.tcfg.gate_refine_mm)
         try:
+            pair = self.tcfg.gate_mode == "provable" and self.tcfg.gate_self_bound == "pair"
             for i in range(0, q_rad.shape[0], B):
                 e = ctx_env[i:i + B]
                 sc = Scene(torch.rad2deg(q_rad[i:i + B]), full.tool[e], full.wafer[e], full.own_mask[e],
                            full.art_val[e], full.absent_unit[e])
-                cm = self.ev.evaluate(sc).class_margin
-                ms.append(torch.stack([cm[:, list(GATE_STATIC_CLASSES)].amin(1),
-                                       cm[:, list(GATE_SELF_CLASSES)].amin(1)], 1))
+                res = self.ev.evaluate(sc)
+                cm = res.class_margin
+                if pair:   # per pair: (m_p - gap_self) S / S_pair, in static-equivalent mm (pairs at S_pair = 0 skip)
+                    f = self._pair_factor()
+                    mp = torch.where(res.self_present, res.self_d - res.self_rule[None], math.inf)
+                    mp = torch.where(torch.isfinite(f)[None], (mp - self.tcfg.gate_gap_self_mm) * f[None], math.inf)
+                    mself = mp.amin(1)
+                else:
+                    mself = cm[:, list(GATE_SELF_CLASSES)].amin(1)
+                ms.append(torch.stack([cm[:, list(GATE_STATIC_CLASSES)].amin(1), mself], 1))
         finally:
             self.ev.refine_margin = keep
         return torch.cat(ms) if ms else torch.zeros(0, 2, dtype=torch.float64, device=self.dev)
+
+    def _pair_factor(self) -> torch.Tensor:
+        """Per GPU self pair: S / S_pair (inf where S_pair = 0: the two bodies are rigid together; 0.5 = the global
+        2 S where the table has no entry)."""
+        if getattr(self, "_pf", None) is None:
+            tab = self.tcfg.gate_pair_S or {}
+            S = self.tcfg.gate_S_mm_per_rad
+            f = []
+            for a, b in self.ev.self_keys:
+                sp = tab.get(f"{a}|{b}", tab.get(f"{b}|{a}"))
+                f.append(0.5 if sp is None else (math.inf if sp <= 0.0 else S / sp))
+            self._pf = torch.as_tensor(f, dtype=torch.float64, device=self.dev)
+        return self._pf
 
     @torch.no_grad()
     def _gate_profile(self, env_ids: torch.Tensor, gate_info: list | None = None) -> None:
@@ -436,8 +460,9 @@ class TransitCore(CmdpCore):
         step = self.gate_s[:, 1:2] - self.gate_s[:, 0:1]
         d = self.gate_s - s[:, None]
         if self.tcfg.gate_mode == "provable":
-            m_eff = torch.minimum(self.gate_m - self.tcfg.gate_gap_mm - self.tcfg.gate_dr_mm,
-                                  0.5 * (self.gate_mself - self.tcfg.gate_gap_self_mm))
+            ms = self.gate_mself if self.tcfg.gate_self_bound == "pair" else \
+                0.5 * (self.gate_mself - self.tcfg.gate_gap_self_mm)   # pair mode: already scaled (_margins)
+            m_eff = torch.minimum(self.gate_m - self.tcfg.gate_gap_mm - self.tcfg.gate_dr_mm, ms)
             bj = torch.clamp(m_eff, min=0.0) / self.tcfg.gate_S_mm_per_rad
         else:
             m_h = torch.minimum(self.gate_m, self.gate_mself)

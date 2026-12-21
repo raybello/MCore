@@ -266,6 +266,7 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     grade_native: bool = False      # evaluation: no termination on GPU twin violations (graded natively afterwards)
     corner_dv: float | None = None  # override TransitConfig.corner_dv_rad_s (tracking studies)
     gate_scale: float | None = None  # override TransitConfig.gate_scale_mm (heuristic gate studies)
+    gate_self: str | None = None     # override TransitConfig.gate_self_bound ("global", "pair"; MCORE-274)
     gate_refine: float | None = None  # override TransitConfig.gate_refine_mm (MCORE-274 study)
     gate_mode: str | None = None     # override TransitConfig.gate_mode ("provable", "heuristic", "off")
     ff_error: bool | None = None    # tracking studies: feedforward model errors on / off (None: the generation's DR)
@@ -309,6 +310,9 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             gc = S.gate_constants()
             tcfg.gate_S_mm_per_rad, tcfg.gate_gap_mm = gc["S_mm_per_rad"], gc["gap_mm"]
             tcfg.gate_gap_self_mm = gc["gap_self_mm"]
+            tcfg.gate_pair_S = gc["pair_S"]
+        if self.cfg.gate_self is not None:
+            tcfg.gate_self_bound = self.cfg.gate_self
         self.core = TransitCore(self.ev, CoreConfig(num_envs=self.num_envs), tcfg)
         self.core.dt = self.step_dt
         self.core.act = type(self.core.act)(self.core.act.joint_speed_cap_rad_s, self.step_dt,

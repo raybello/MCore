@@ -501,7 +501,34 @@ Decision:
       construction. They are bounded with the global 2 S = 126 mm/deg, so the effective margin is 0.2-3.6 mm, an
       offset under about 0.03 deg. With refine 100 mm the rollouts barely change: median largest offset 0.016 deg
       against 0.012 deg, cycle 4.82 s, 100 % active.
-    * **The lever, not done:** a per-pair relative bound. Only the joints between two links move them apart.
+    * **The per-pair self bound (coordinator, 2026-12-20, before Gen 3).** Only the joints between two bodies move
+      one relative to the other. In the near body's frame, an offset moves the far body by at most
+      S_pair |d|_inf, where S_pair = sum over those joints of (the rigid link offsets from O_j to the far body's
+      link) + (the far body's own vertex radius + deviation, every tool state).
+      - Two bodies on the same link (link6 with the neck, tines or wafer) give 0; pairs not in the table fall back to
+        2 S.
+      - Examples: link4-link6 178 mm/rad, link4-tool-none 238, link2-link4 557, link1-wafer 2602 (2 S = 7193).
+      - Sources: `twin-native/bench/gate_bound.py` (`compute_pairs`, `check_pairs`),
+        `benchmarks/p4_gate_bound.json` (`pairs_S_mm_per_rad`).
+      - Random-pose check (far-body vertices in the near body's frame): 2,000 samples, 54 pairs, worst ratio 0.981
+        (link2-link4), rigid pairs 0 mm. `twin-native/tests/test_gate_bound.py` runs it in CI.
+      - GPU gate: `TransitConfig.gate_self_bound = "pair"` (`p4_eval.py` / `p4_gate.py --gate-self pair`; the
+        default stays `global`).
+      - `gate_check.py` checks every self pair with its own bound, SELF_NEAR included at its 0 mm rule.
+    * **Gen 1 re-gate with the per-pair bound (`model_148`, same 278 legs, GPU rollouts):**
+
+      | refine | self bound | gate active | per-episode max offset p50 / p90 / max | cycle |
+      |---|---|---|---|---|
+      | 5 mm | global 2 S | 100 % | 0.012 / 0.017 / 0.023 deg | 4.82 s |
+      | 100 mm | global 2 S | 100 % | 0.016 / 0.023 / 0.030 deg | 4.82 s |
+      | 5 mm | per pair | 100 % | 0.056 / 0.113 / 0.214 deg | 4.82 s |
+      | 100 mm | per pair | 100 % | 0.216 / 0.342 / 0.383 deg | 4.815 s |
+
+      The reference at zero offset takes 4.75 s. The offsets grow up to 13 x, but the gate stays active on every
+      step: an inactive gate (bound >= 1.5 deg) needs about 94 mm of margin, and the cell's static clearance along
+      the references has a median of about 36 mm. The cycle does not move either, because it comes from the speed
+      output along a fixed reference. The coordinator takes the question of keeping only the speed output to the
+      owner before Gen 3.
   * **The gate inequality on the re-gate (`twin-native/bench/gate_check.py`).** The check uses the gate's own
     inequality, S |d| <= min(m_static, m_self / 2), on the twin's model distances (MCORE-274). Reported margins are a
     fast first pass: they are lower bounds, so a sub-sample that clears them clears.

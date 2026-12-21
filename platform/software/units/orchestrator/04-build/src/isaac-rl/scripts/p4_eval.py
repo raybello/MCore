@@ -46,6 +46,8 @@ def main() -> None:
     ap.add_argument("--ff-error", choices=["on", "off"], default=None, help="feedforward model errors (study)")
     ap.add_argument("--gate-scale", type=float, default=None, help="heuristic gate scale [mm] (study)")
     ap.add_argument("--gate-mode", choices=["provable", "heuristic", "off"], default=None, help="margin gate (study)")
+    ap.add_argument("--gate-self", choices=["global", "pair"], default=None,
+                    help="self-pair bound of the provable gate (MCORE-274: per-pair S_pair; default global 2 S)")
     ap.add_argument("--gate-refine", type=float, default=None,
                     help="evaluator refine margin of the gate profile [mm] (MCORE-274 study; default 5)")
     ap.add_argument("--plant-dr", choices=["on", "off"], default=None, help="joint friction / damping DR (study)")
@@ -69,6 +71,7 @@ def main() -> None:
         cfg.gate_scale = args.gate_scale
         cfg.gate_mode = args.gate_mode
         cfg.gate_refine = args.gate_refine
+        cfg.gate_self = args.gate_self
         cfg.ff_error = None if args.ff_error is None else args.ff_error == "on"
         cfg.plant_dr = None if args.plant_dr is None else args.plant_dr == "on"
         env = MCoreArmTransitEnv(cfg)
@@ -106,6 +109,7 @@ def main() -> None:
                 "ff_error": cfg.ff_error, "plant_dr": cfg.plant_dr,
                 "gate_mode": env.core.tcfg.gate_mode, "gate_scale_mm": env.core.tcfg.gate_scale_mm,
                 "gate_refine_mm": env.core.tcfg.gate_refine_mm,
+                "gate_self_bound": env.core.tcfg.gate_self_bound,
                 "gate_S_mm_per_rad": env.core.tcfg.gate_S_mm_per_rad, "gate_gap_mm": env.core.tcfg.gate_gap_mm,
                 "wall_s": round(time.time() - t0, 1)}
         (args.out / "episodes.json").write_text(json.dumps({"meta": meta, "episodes": recs}))

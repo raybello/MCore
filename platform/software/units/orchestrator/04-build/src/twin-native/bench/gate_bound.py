@@ -21,6 +21,18 @@ every tool body of the twin: fork, neck, tines, wafer on the paddle, the docking
 ``check(n)`` measures it: random poses within the joint limits and random offsets up to 2 deg, every vertex of every
 moving body (all tool states); the largest displacement never exceeds S |d|_inf.
 
+**Per-pair bound for self pairs (coordinator, 2026-12-20, before Gen 3).** Both bodies of a self pair move, and the
+global bound gives them 2 S. Only the joints between the two bodies move one relative to the other: in the frame of
+the body nearer the base (chain index i_a; links 0-6, every tool body on link 6), an offset d moves the far body (index
+i_b > i_a) by at most
+
+    sum_{j = i_a + 1}^{i_b} r_j^B |d_j| <= S_pair |d|_inf,   r_j^B = (sum_{i=j}^{i_b - 1} |O_{i+1} - O_i|) + rho_B
+
+with rho_B the far body's own largest vertex distance from O_{i_b} plus its deviation (every tool state): the same
+chord inequality, applied to that body alone, over every configuration. Two bodies on the same link (link6 and the
+fork neck) keep their distance under any offset: S_pair = 0. A pair the table does not name falls back to 2 S.
+``check_pairs(n)`` measures it like ``check``: the far body's vertices in the near body's frame.
+
     python bench/gate_bound.py --json <isaac-rl>/benchmarks/p4_gate_bound.json
 """
 from __future__ import annotations
@@ -78,6 +90,107 @@ def compute(tw=None) -> dict:
             "rho_mm": {f"link{k}": round(v, 3) for k, v in rho.items()}}
 
 
+CHAIN = {"base_link": 0, "link1": 1, "link2": 2, "link3": 3, "link4": 4, "link5": 5, "link6": 6}
+
+
+def chain_index(name: str) -> int:
+    """Chain index of a moving body: links 0-6; every tool body is rigid on link 6."""
+    return CHAIN.get(name, 6)
+
+
+def body_rho(tw) -> dict[str, float]:
+    """Per moving body: largest vertex distance from its link's frame origin + deviation, over every tool state."""
+    q0 = [0.0] * 6
+    rho: dict[str, float] = {}
+    for tool, wafer in TOOL_STATES:
+        frames, placed = _bodies(tw, q0, tool, wafer)
+        for b, m in placed:
+            k = chain_index(b.name)
+            pts = b.local_verts @ m[:3, :3].T + m[:3, 3]
+            r = float(np.linalg.norm(pts - frames[k][:3, 3], axis=1).max()) + float(b.deviation or 0.0)
+            rho[b.name] = max(rho.get(b.name, 0.0), r)
+    return rho
+
+
+def _offsets(tw) -> dict[int, float]:
+    frames, _ = _bodies(tw, [0.0] * 6, None, False)
+    O = [f[:3, 3] for f in frames]
+    return {i: float(np.linalg.norm(O[i + 1] - O[i])) for i in range(1, 6)}
+
+
+def pair_S(a: str, b: str, rho: dict[str, float], c: dict[int, float]) -> float | None:
+    """S_pair [mm/rad] of a self pair; None if the far body has no radius (fallback 2 S)."""
+    ia, ib = chain_index(a), chain_index(b)
+    if ia == ib:
+        return 0.0
+    _near, far = (a, b) if ia < ib else (b, a)
+    lo, hi = min(ia, ib), max(ia, ib)
+    if far not in rho:
+        return None
+    return float(sum(sum(c[i] for i in range(j, hi)) + rho[far] for j in range(lo + 1, hi + 1)))
+
+
+def compute_pairs(tw=None) -> dict:
+    """S_pair for every self pair of the twin (``SelfCheck`` pairs over every tool state), keyed "a|b"."""
+    from mcore_orc.twin.validator import Twin
+    tw = tw or Twin(checker="python")
+    rho, c = body_rho(tw), _offsets(tw)
+    names = set()
+    for tool, wafer in TOOL_STATES:
+        objs = tw.selfcheck._objects([0.0] * 6, tool, wafer)
+        names |= set(tw.selfcheck.pairs(objs))
+    out = {}
+    for a, b in sorted(names):
+        sp = pair_S(a, b, rho, c)
+        if sp is not None:
+            out[f"{a}|{b}"] = round(sp, 3)
+    return out
+
+
+def check_pairs(n: int = 400, seed: int = 274, tw=None, max_offset_deg: float = 2.0) -> dict:
+    """Random poses and offsets: per self pair, the far body's largest vertex displacement in the near body's frame
+    against S_pair |d|_inf (pairs at S_pair = 0: the displacement itself, which must be ~0)."""
+    import mcore_orc.kinematics as K
+    from mcore_orc.twin.validator import Twin
+    tw = tw or Twin(checker="python")
+    table = compute_pairs(tw)
+    rng = np.random.default_rng(seed)
+    lo, hi = K.Q_LO / K.D2R, K.Q_HI / K.D2R
+    worst, worst_pair, rigid = 0.0, "", 0.0
+    for i in range(n):
+        tool, wafer = TOOL_STATES[i % len(TOOL_STATES)]
+        q = rng.uniform(lo, hi)
+        d = rng.uniform(-1.0, 1.0, 6) * np.radians(max_offset_deg) * rng.uniform(0.05, 1.0)
+        fa, pa = _bodies(tw, list(q), tool, wafer)
+        fb, pb = _bodies(tw, list(q + np.degrees(d)), tool, wafer)
+        A = {b.name: (b, m) for b, m in pa}
+        B = {b.name: (b, m) for b, m in pb}
+        A["base_link"], B["base_link"] = (None, fa[0]), (None, fb[0])
+        for key, sp in table.items():
+            a, b = key.split("|")
+            if a not in A or b not in A:
+                continue
+            near, far = (a, b) if chain_index(a) <= chain_index(b) else (b, a)
+            if A[far][0] is None:
+                continue
+            v = A[far][0].local_verts
+
+            def rel(P, near=near, far=far, v=v):
+                mn, mf = P[near][1], P[far][1]
+                return (v @ mf[:3, :3].T + mf[:3, 3] - mn[:3, 3]) @ mn[:3, :3]   # far vertices, near body frame
+
+            disp = float(np.linalg.norm(rel(B) - rel(A), axis=1).max())
+            if sp == 0.0:
+                rigid = max(rigid, disp)
+                continue
+            ratio = disp / (sp * np.abs(d).max())
+            if ratio > worst:
+                worst, worst_pair = ratio, key
+    return {"samples": n, "pairs": len(table), "max_offset_deg": max_offset_deg,
+            "worst_ratio_to_S_pair_dinf": round(worst, 4), "worst_pair": worst_pair,
+            "rigid_pairs_max_disp_mm": round(rigid, 6), "holds": bool(worst <= 1.0 and rigid < 1e-6)}
+
+
 def check(n: int = 400, seed: int = 266, tw=None, S: float | None = None, max_offset_deg: float = 2.0) -> dict:
     """Random poses and offsets: the largest vertex displacement against S |d|_inf (and sum_j r_j |d_j|)."""
     import mcore_orc.kinematics as K
@@ -111,11 +224,15 @@ def main() -> None:
     a = ap.parse_args()
     res = compute()
     res["check"] = check(a.n)
+    res["pairs_S_mm_per_rad"] = compute_pairs()
+    res["pairs_check"] = check_pairs(a.n)
     res["plane_item"] = "MCORE-266"
     res["method"] = ("r_j = max over bodies carried by link k >= j of (sum of the rigid link offsets |O_i+1 - O_i| "
                      "from joint j to link k) + (largest vertex distance of the body from O_k + surface deviation); "
                      "chord inequality: a point moves by <= sum_j r_j |d_j| <= S |d|_inf; bodies: links 1-6, fork, "
-                     "neck, tines, wafer, docking tool, tool-none (SW-ORC twin, all tool states)")
+                     "neck, tines, wafer, docking tool, tool-none (SW-ORC twin, all tool states). Self pairs: "
+                     "S_pair = sum over the joints between the two bodies of (rigid offsets from O_j to the far "
+                     "body's link) + (the far body's vertex radius + deviation); 0 on the same link; fallback 2 S")
     a.json.write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
 

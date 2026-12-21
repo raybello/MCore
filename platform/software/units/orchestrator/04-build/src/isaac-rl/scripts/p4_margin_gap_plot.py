@@ -128,7 +128,7 @@ def plot(out: Path) -> None:
 
 
 RUNS = PKG / "runs" / "p4"
-BRANCH_RAW = "https://raw.githubusercontent.com/raybello/MCore/MCORE-266-transit-rl-gen0-4/"
+BRANCH_RAW = "https://raw.githubusercontent.com/raybello/MCore/main/"   # the coordinator posts after the merge
 
 
 def _run(name: str) -> dict | None:
@@ -209,7 +209,21 @@ def plane_comment() -> Path:
           "removes that (`TransitConfig.gate_refine_mm`, default 5); (2) the self margin includes SELF_NEAR, the "
           "i / i+2 link pairs at a 0 mm rule that sit 0.6-7 mm apart by construction, bounded with the global "
           "2 S = 126 mm/deg: the effective margin is 0.2-3.6 mm, an offset under ~0.03 deg. A per-pair relative "
-          "bound (only the joints between the two links move them apart) is the lever; not done.", "",
+          "bound (only the joints between the two links move them apart) is the lever.", "",
+          "## Per-pair self bound (before Gen 3)", "",
+          "S_pair = sum over the joints between the two bodies of (rigid link offsets from O_j to the far body's link) "
+          "+ (the far body's vertex radius + deviation); 0 on the same link; 2 S where not tabled "
+          "(`twin-native/bench/gate_bound.py`). Random-pose check: 2,000 samples, 54 pairs, worst ratio 0.981, "
+          "rigid pairs 0 mm. Gen 1 re-gate, GPU rollouts on the same 278 legs:", "",
+          "| refine | self bound | gate active | max offset p50 / p90 / max | cycle |", "|---|---|---|---|---|",
+          "| 5 mm | global 2 S | 100 % | 0.012 / 0.017 / 0.023 deg | 4.82 s |",
+          "| 100 mm | global 2 S | 100 % | 0.016 / 0.023 / 0.030 deg | 4.82 s |",
+          "| 5 mm | per pair | 100 % | 0.056 / 0.113 / 0.214 deg | 4.82 s |",
+          "| 100 mm | per pair | 100 % | 0.216 / 0.342 / 0.383 deg | 4.815 s |", "",
+          "Still active on every step: an inactive gate (>= 1.5 deg) needs about 94 mm of margin, and the cell's "
+          "static clearance along the references has a median of about 36 mm; the cycle (4.82 s against 4.75 s at "
+          "zero offset) comes from the speed output. Question for the owner before Gen 3: keep only the speed "
+          "output.", "",
           f"Source: `{REL}/benchmarks/p4_margin_gap.json`, `p4_margin_gap_refine100.json`, `runs/p4/gen1*/`; "
           "image `scripts/p4_margin_gap_plot.py` (CI cell-render)."]
     up = ROOT / "docs" / "plane-updates" / "MCORE-274"
