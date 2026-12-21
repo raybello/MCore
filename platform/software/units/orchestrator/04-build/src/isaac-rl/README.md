@@ -591,22 +591,22 @@ Decision:
   * **Exposure:** the paddle spends 54-85 % of wafer transit time above the friction angle (mu 0.35-0.12), median
     tilt 18.8 deg; there a loss slides the wafer whatever the arm does. The no-slip tilt after the detection is 7, 10,
     14 and 19 deg at mu 0.12, 0.175, 0.25 and 0.35 (`img/p4_tilt_exposure.png`, `scripts/p4_tilt_exposure.py`).
-  * **The safe stop on the same 152 legs** (TOPP-RA timing, loss at 5-95 %, Gen 3 DR;
-    `runs/p4/gen2_regate/safestop_landing.json`):
-    - the arm holds with the wafer on the fork on 54 legs, 15 of them within 0.25 mm of slip;
-    - the wafer leaves the fork on 96 legs (slip past 60 mm; median slip 65 mm);
-    - 0 drops, 0 GPU red, 9 GPU ambers (not natively graded).
+  * **The safe stop on the same 152 legs** (TOPP-RA timing, loss at 5-95 %, Gen 3 DR; slip measured from the
+    wafer's initial placement; `runs/p4/gen2_regate/safestop_landing.json`):
+    - the arm holds with the wafer on the fork on 54 legs, 47 of them within 0.25 mm of slip;
+    - the wafer leaves the fork on 98 legs (slip past 60 mm; median slip 65 mm);
+    - 0 drops, 0 GPU red (not natively graded).
 
-    Where the 96 land (`twin-native/bench/wafer_landing.py`: dropped vertically onto the highest box below):
+    Where the 98 land (`twin-native/bench/wafer_landing.py`: dropped vertically onto the highest box below):
 
     | landing | count |
     |---|---|
-    | ARM-RCK (tool rack) | 46 |
-    | the fork's own tines box (probably still in contact with the fork) | 24 |
+    | ARM-RCK (tool rack) | 48 |
+    | the fork's own tines box (probably still in contact with the fork) | 23 |
     | PRS-MFR | 6 |
     | the deck | 6 |
+    | WET-EXH | 5 |
     | CUR-HOT (hot plate) | 5 |
-    | WET-EXH | 4 |
     | WIO-CAS | 3 |
     | PRS-FST | 1 |
     | PRS-DCK | 1 |
