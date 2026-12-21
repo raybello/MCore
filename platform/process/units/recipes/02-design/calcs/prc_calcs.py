@@ -163,26 +163,55 @@ def width_at_force(F_mN, R, H):
     return 2 * a_of(lo, R) * 1e3, False
 
 
-F_PLOUGH_EXCESS = {2.0e-3: 6.28, 5.0e-3: 39.27}  # mN above clearing where Au ploughing starts, PRS-T1S A
+# Au ploughing onset = clearing force (resist at 0.3 GPa) + the extra load that ploughs the Au to a contact radius = R
+# (same sliding model as PRS-T1S calcs A, line 102: F = H_Au * pi R^2 / 2). Au hardness range:
+#   0.3 GPa  bulk annealed gold (lower bound, review comment 2026-12-21);
+#   1.0 GPa  PRS-T1S calcs H_AU reference (t1s_calcs.py line 94, "thin-film Au ~1 GPa, literature 0.8-2 GPa");
+#   1.5 GPa  evaporated / sputtered thin-film Au by nanoindentation, ~1-1.5 GPa (PM review); Miller et al., J. Mater.
+#            Res. 2006, "Incipient yielding behavior during indentation for gold thin films before and after annealing"
+#            (https://www.cambridge.org/core/journals/journal-of-materials-research/article/abs/incipient-yielding-behavior-during-indentation-for-gold-thin-films-before-and-after-annealing/06B054387F2B05D21E3007E219105FE9)
+#            report 2.1 -> 1.7 GPa (as deposited -> annealed) on Au/Cr/Si; the evaporated-Au study in MRS Proc.
+#            (https://www.cambridge.org/core/product/EBF752090CC20E545A48E05365EFC443) shows the Si substrate raises the
+#            measured value of 50-200 nm films with depth, so the values above 1.5 GPa are partly substrate.
+H_AU = (0.3e3, 0.5e3, 1.0e3, 1.5e3)   # N/mm²
+H_AU_REF = 1.0e3                      # window upper bound uses the PRS-T1S reference
 curves = {}
+plough_tab = {}
 for R in TIPS:
     Fc = [f_of(T_RES, R, H) * 1e3 for H in H_RES]
     w_clear = 2 * a_of(T_RES, R) * 1e3
+    excess = {H: H * math.pi * R * R / 2 * 1e3 for H in H_AU}          # mN
+    onset = {H: Fc[1] + excess[H] for H in H_AU}
     f_nom = 1.25 * Fc[2]   # 25 % above the clearing force at the hardest assumed resist
     f_lo = 1.1 * Fc[2]
-    f_hi = Fc[0] + F_PLOUGH_EXCESS[R] * 0.5
-    row(f"R={R * 1e3:.0f} µm: clearing force at H 0.2 / 0.3 / 0.4 GPa", "/".join(f"{x:.2f}" for x in Fc), "mN",
+    f_hi = Fc[0] + excess[H_AU_REF] * 0.5
+    row(f"R={R * 1e3:.0f} µm: clearing force at resist H 0.2 / 0.3 / 0.4 GPa", "/".join(f"{x:.2f}" for x in Fc), "mN",
         f"width once cleared {w_clear:.1f} µm (geometric)")
-    row(f"R={R * 1e3:.0f} µm: starting window (1.1 x clear at 0.4 GPa .. half the Au-plough margin)",
+    row(f"R={R * 1e3:.0f} µm: Au plough onset at Au H " + " / ".join(f"{H / 1e3:.1f}" for H in H_AU) + " GPa",
+        "/".join(f"{onset[H]:.1f}" for H in H_AU), "mN", "clear (resist 0.3 GPa) + H_Au pi R^2 / 2")
+    row(f"R={R * 1e3:.0f} µm: starting window (1.1 x clear at 0.4 GPa .. half the Au-plough margin at 1.0 GPa)",
         f"{f_lo:.1f}-{f_hi:.1f}", "mN", f"nominal {f_nom:.1f} mN")
     Fs = np.linspace(0.3, 12.0 if R < 3e-3 else 20.0, 80)
-    curves[f"R{R * 1e3:.0f}"] = {H: [width_at_force(F, R, H)[0] for F in Fs] for H in H_RES}
-    curves[f"R{R * 1e3:.0f}"]["F"] = Fs.tolist()
-    curves[f"R{R * 1e3:.0f}"]["win"] = (f_lo, f_nom, f_hi)
-    curves[f"R{R * 1e3:.0f}"]["Fc"] = Fc
-    curves[f"R{R * 1e3:.0f}"]["plough"] = Fc[1] + F_PLOUGH_EXCESS[R]
-row("tv1.yaml scribe force_mn 20 vs Au ploughing onset (R=2 µm, 0.3 GPa)", f"20 vs {curves['R2']['plough']:.1f}", "mN",
-    "20 mN ploughs Au and rides on Cr/SiO2: Q7")
+    key = f"R{R * 1e3:.0f}"
+    curves[key] = {H: [width_at_force(F, R, H)[0] for F in Fs] for H in H_RES}
+    curves[key]["F"] = Fs.tolist()
+    curves[key]["win"] = (f_lo, f_nom, f_hi)
+    curves[key]["Fc"] = Fc
+    curves[key]["plough"] = [onset[H] for H in H_AU]
+    curves[key]["h_au"] = [H / 1e3 for H in H_AU]
+    plough_tab[key] = onset
+on2 = plough_tab["R2"]
+row("R=2 µm: nominal 3.6 mN vs the lowest plough onset (Au 0.3 GPa)", f"3.6 vs {on2[0.3e3]:.1f}", "mN",
+    f"below it for every Au hardness in 0.3-1.5 GPa; window top 4.6 mN exceeds the 0.3 GPa onset")
+row("R=2 µm: tv1.yaml 20 mN vs plough onset over Au 0.3-1.5 GPa", f"20 vs {on2[0.3e3]:.1f}-{on2[1.5e3]:.1f}", "mN",
+    "outside the modelled resist window; may plough the Au depending on film hardness; D3 confirms (Q7)")
+h_20 = (20.0e-3 - f_of(T_RES, 2.0e-3, 0.3e3)) / (math.pi * (2.0e-3) ** 2 / 2) / 1e3   # GPa
+row("Au hardness above which 20 mN would not plough (R=2 µm)", f"{h_20:.1f}", "GPa", "above the 0.3-1.5 GPa range "
+    "and the 1.7-2.1 GPa of Miller et al.; the model is a screening estimate")
+h_ladder = (6.0e-3 - f_of(T_RES, 2.0e-3, 0.3e3)) / (math.pi * (2.0e-3) ** 2 / 2) / 1e3   # GPa
+row("D3 ladder top 6 mN reaches the R=2 µm plough onset only for Au H <=", f"{h_ladder:.2f}", "GPa",
+    "ploughing shows before the etch as Cr colour in the groove (amber contrast); above that hardness D3 confirms "
+    "no ploughing over the whole ladder")
 RES["scribe_curves"] = {k: {str(kk): vv for kk, vv in v.items()} for k, v in curves.items()}
 
 # Gap geometry: N parallel passes at pitch p, line width w, Au undercut u per edge (section D):

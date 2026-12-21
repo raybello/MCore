@@ -125,16 +125,22 @@ save(fig, "spin_curve.png")
 
 # ------------------------------------------------------------------ scribe window + gap budget
 sc = RES["scribe_curves"]
-fig, (ax, bx) = plt.subplots(1, 2, figsize=(12, 4.4), gridspec_kw={"width_ratios": [1.6, 1]})
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(13, 5.0), gridspec_kw={"width_ratios": [1.6, 1]})
 for tip, col in (("R2", C1), ("R5", C2)):
     F = sc[tip]["F"]
     for H, ls in (("200.0", ":"), ("300.0", "-"), ("400.0", "--")):
         ax.plot(F, sc[tip][H], ls=ls, color=col, lw=1.4,
-                label=f"{tip[1]} µm tip, H {float(H) / 1000:.1f} GPa" if True else None)
+                label=f"{tip[1]} µm tip, resist H {float(H) / 1000:.1f} GPa")
     lo, nom, hi = sc[tip]["win"]
     ax.axvspan(lo, hi, color=col, alpha=0.08)
     ax.axvline(nom, color=col, lw=1.0)
-    ax.axvline(sc[tip]["plough"], color=col, lw=0.8, ls="-.")
+    pl = sc[tip]["plough"]
+    ax.axvspan(min(pl), max(pl), ymin=0.0, ymax=0.06, color=col, alpha=0.45)
+    for f_, h_ in zip(pl, sc[tip]["h_au"]):
+        if f_ < 24:
+            ax.axvline(f_, color=col, lw=0.8, ls="-.")
+            ax.text(f_ + 0.12, 2.6 if tip == "R2" else 2.0, f"Au {h_:g} GPa", color=col, fontsize=6.5, rotation=90,
+                    va="bottom")
 ax.axhspan(3, 8, color=C3, alpha=0.08)
 ax.text(0.4, 7.6, "PRS-T1S-R06 3-8 µm", fontsize=8, color=C3)
 ax.axvline(20, color=WARN, lw=1.2)
@@ -142,9 +148,9 @@ ax.text(19.6, 7.9, "tv1.yaml 20 mN (Q7)", color=WARN, fontsize=8, rotation=90, h
 ax.set_xlabel("scribe force (mN)")
 ax.set_ylabel("line width at the resist top (µm)")
 ax.set_xlim(0, 24)
-ax.set_title("R02: width vs force (model, PRS-T1S A); band = window, solid = nominal, dash-dot = Au plough",
+ax.set_title("R02: width vs force (model); band = window, solid = nominal, dash-dot = Au plough onset at Au H (GPa)",
              loc="left", fontsize=9)
-ax.legend(fontsize=7, ncol=2, loc="lower right", bbox_to_anchor=(0.8, 0.0))
+ax.legend(fontsize=7, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.14), frameon=False)
 gb = RES["gap_budget"]
 names = [k for k in gb if k != "rss"]
 vals = [gb[k] for k in names]
@@ -156,7 +162,7 @@ bx.set_yticks(range(len(names) + 1), [n.replace(", ", ",\n") for n in names] + [
               fontsize=8)
 bx.set_xlabel("gap 1σ (µm)")
 g = RES["gap"]
-bx.set_title(f"20 µm gap = ({g['N']}-1) × {g['p']:.2f} + {g['w']:.2f} + 2 × {g['u']:.2f} µm: 1σ budget",
+bx.set_title(f"gap 20 µm = ({g['N']}-1)×{g['p']:.2f} + {g['w']:.2f} + 2×{g['u']:.2f} µm, 1σ budget",
              loc="left", fontsize=9)
 save(fig, "scribe_window.png")
 

@@ -85,7 +85,17 @@ limits.
 * **Window.** With the PRS-T1S contact model (90° cone, tip radius R, resist hardness 0.2–0.4 GPa assumed) the R = 2 µm
   tip clears 1.3 µm of resist at 1.42–2.85 mN; once through, the width at the resist top is set by the tip geometry,
   **4.26 µm**, and no longer by the force, which is why the window sits above the clearing force: **3.1–4.6 mN,
-  nominal 3.6 mN** (1.25 × clearing at 0.4 GPa), well under the 8.4 mN where the tip starts ploughing the Au [C].
+  nominal 3.6 mN** (1.25 × clearing at 0.4 GPa) [C].
+* **Au ploughing onset.** Above the clearing force the tip starts to plough the Au once the extra load reaches
+  H_Au·πR²/2 (PRS-T1S calcs A). The Au hardness is the uncertain input: bulk annealed gold is about 0.3 GPa, PRS-T1S
+  uses 1.0 GPa, and evaporated or sputtered thin films measure about 1–1.5 GPa by nanoindentation (Miller et al.,
+  J. Mater. Res. 2006: 2.1 → 1.7 GPa as deposited → annealed on Au/Cr/Si; an MRS study of 50–200 nm evaporated Au
+  shows the Si substrate raises the measured value with depth). For the R = 2 µm tip the onset is **4.0 / 5.3 / 8.4 /
+  11.6 mN at Au 0.3 / 0.5 / 1.0 / 1.5 GPa** (R = 5 µm: 17.1–64.2 mN) [C]. The 3.6 mN nominal sits below the onset for
+  the whole range; the window top (4.6 mN, set at the 1.0 GPa reference) is above the onset only for Au softer than
+  about 0.5 GPa. The D3 ladder (1–6 mN) reaches the onset only if the Au is softer than 0.62 GPa; ploughing shows
+  before the etch as Cr colour in the groove under amber light, so D3 either finds the onset or confirms there is no
+  ploughing over the whole ladder [C].
   The R = 5 µm tip needs 7.8–23.2 mN (nominal 8.9) and gives 6.7 µm lines [C]. Speed: 5 mm/s nominal (PRS-T1S-R02
   0.5–5 mm/s; TV-1 then scribes 4.2 m in 14 min [C]).
 * **Gap.** The isolation gap is cut with N parallel passes: gap = (N−1)·p + w + 2u. For 20.0 µm after etch with
@@ -101,8 +111,10 @@ limits.
 * **Acceptance (freeze).** At the frozen force/speed/passes/pitch on 2 freeze wafers: ≥ 30 gaps with 3σ ≤ 2 µm about
   20 µm (SYS-005); ≥ 95 % of TV-0 isolation structures pass ≥ 10 MΩ at 10 V (SYS-004); 100 % cleared over the
   scribed path (PRS-T1S-R05).
-* **Finding.** `tv1.yaml` scribes at 20 mN: 2.4 × the Au ploughing onset; it would cut the Au and ride on Cr/SiO₂.
-  The draft recipe uses 3.6 mN (**Q7**).
+* **Finding.** `tv1.yaml` scribes at 20 mN. That is outside the modelled resist window and may plough the Au,
+  depending on film hardness: the modelled onset is 4.0–11.6 mN for Au 0.3–1.5 GPa, and 20 mN stays below it only
+  for Au harder than 2.8 GPa [C]. The model is a screening estimate; D3 confirms. The draft recipe uses 3.6 mN
+  (**Q7**).
 
 ### PRC-RCP-R03 Etch: Au/Cr rate, over-etch, undercut ≤ 1 µm
 ![Etch window](img/etch_window.png)
@@ -343,8 +355,8 @@ materials: [{name, lot, opened, life_h}]           # R13, filled at run time
   plate ≤ 60 °C) are manual.
 * **PPE.** The DOE handles no open chemical; bottle loading and waste follow SAF-HAZ SOP S1/S2 with the PPE in
   `ppe.md` (goggles + face shield and nitrile ≥ 0.2 mm for etchants; butyl for acetone; heat-resistant gloves at the
-  plate). This design assumes buyers supply their own PPE for sold cells, while `ppe.md`/SAF-HAZ `bom.csv` lists a
-  kit per cell: which one holds is **Q14** (SAF-HAZ).
+  plate). Buyers supply the PPE and the safety kit for sold cells (owner decision 2026-12-14); the owner's cell kit
+  is program equipment (**Q14**, closed).
 * **Gaps raised (Q11, Q16).** (a) The SAF-HAZ 1 L solvent count (950 ml) leaves out the 60 ml CTS waste bottle: 1010 ml
   if all bottles are full at once; a refill rule (empty both solvent wastes at every solvent refill) keeps the real
   worst case at 580 ml [E]. (b) No FMEA row covers PGMEA vapour during the soft bake on the hotplate (analysed in
@@ -379,7 +391,7 @@ Big-line price basis: master-bom listings (UNVERIFIED until ordered). Nothing is
 |---|---|---|
 | `img/process_flow.png` | the 10 process steps of `prc-tv1.yaml` with starting values and hazards | `calcs/prc_visuals.py` (reads the recipe and the windows) |
 | `img/spin_curve.png` | R01 spin curve, window, D1 levels | `calcs/prc_visuals.py` |
-| `img/scribe_window.png` | R02 width vs force for 2 tips and 3 hardnesses, windows, ploughing onset, tv1 20 mN; SYS-005 gap budget | same |
+| `img/scribe_window.png` | R02 width vs force for 2 tips and 3 resist hardnesses, windows, Au ploughing onset at Au 0.3–1.5 GPa, tv1 20 mN; SYS-005 gap budget | same |
 | `img/etch_window.png` | R03 undercut vs Au etch time, clear times, DOE window, WET-BNC default | same |
 | `img/dispense_window.png` | R05 dot diameter vs pulse at 3 pressures | same |
 | `img/cure_window.png` | R05/R07 minimum cure time vs wafer temperature, wafer spread at the setpoint | same |
@@ -405,22 +417,22 @@ generated tv1 path and motion are its path and motion; only process values diffe
 
 ## 14. Questions and decisions
 
-| # | Question | Recommendation | Who |
-|---|---|---|---|
-| Q1 | R01 needs an absolute film thickness; the cell has only amber light (CTS-SPN Q8) | Use the PRS amber reflectance as the gauge and calibrate it on 2 coupons measured outside the cell (university or service stylus profilometer); buy no reflectometer for rev 1 | owner (choice, any service cost) |
-| Q2 | D1/D2 need 2 re-coatable wafers; C13 counts coated ones | Run D1/D2 on bare Si from the later bare-wafer pack (W5, $32 each) and keep the coated wafers for D3–D7 | owner |
-| Q3 | R04 "50×": total magnification or a 50× objective? | Total magnification with ≤ 1.5 µm resolution: PRS-OPT 10×/0.28 meets it in the cell; no 50× objective | PM |
-| Q4 | R05 shear ≥ 5 N on an 0402: two Ø250 µm dots give 2.3 N at the data-sheet 23.4 MPa; 5 N needs 0.214 mm² (the full terminal) | Keep 5 N for now; D7 tests coverage up to the full terminal; if it fails, a PGM-REQ change to a die-shear-style criterion (e.g. by bonded area) with an ADR | PM → PGM-REQ |
-| Q5 | R05 joint resistance needs a Kelvin joint structure (split force/sense pads per terminal) and R03 needs 1 × 1 mm etch-rate windows on TV-0 | Ask PRC-TVY (MCORE-59) to add both to TV-0 (PRC-TVY-R01 is still at requirements) | PGM-REQ / PRC-TVY |
-| Q6 | No shear tool in the program | A digital push-pull gauge (≥ 10 N, 0.01 N) with a chisel tip on a Carvera-milled holder; owner picks and buys | owner |
-| Q7 | SW-ORC `tv1.yaml` scribes at 20 mN, above the 8.4 mN Au ploughing onset | SW-ORC sets 3.6 mN (R = 2 µm tip) in tv1 0.1.x, or adopts prc-tv1 | SW-ORC |
-| Q8 | WET-BNC 4.3 / SW-ORC use 60 s Au etch; 200 nm needs 71–102 s | Use 133 s until D4 (cycle 7.6 → 8.8 min, ≤ 12 min) | WET-BNC, SW-ORC |
-| Q9 | R06 enforcement: SW-ORC runs drafts in Production; nothing checks `signed_by`; SPC hold logic has no home | SW-ORC: Production runs only `status: frozen` with `signed_by` in people.yaml humans; gate_check/CODEOWNERS on recipes (PGM-REQ intake); SPC charts in the PRC-TVY yield report, hold in SW-ORC later | PM, SW-ORC, PGM-REQ |
-| Q10 | The SYS-005 budget assumes SW-VIS averages gap width over a 50 µm segment | SW-VIS confirms its gauge length in the metrology step (≥ 50 µm) | SW-VIS |
-| Q11 | SAF-HAZ 1 L count omits the 60 ml CTS waste (1010 ml worst case) | SAF-HAZ adds a refill rule to SOP S1/S2 (empty solvent wastes at every solvent refill, worst case 580 ml) and counts the CTS waste | SAF-HAZ |
-| Q12 | 19 of 27 process values are not in the recipe file (fixed in `actions.py` or outside it) | Add the action arguments and top-level fields of section 8 (backward compatible: defaults = today's values) | PM, SW-ORC |
-| Q13 | H20E pot life: SW-ORC timer 4 h vs data sheet 2.5 days | Keep 4 h until D6 measures the drift; then set the life where the diameter moves ≥ 5 % | PM |
-| Q14 | PPE: buyers supply it (task brief) vs a kit per cell in SAF-HAZ `bom.csv` | Buyers supply PPE for sold cells per `ppe.md` (the list stays); the program keeps one kit for the owner's cell as program equipment | SAF-HAZ, owner |
-| Q15 | Plate offsets: SW-ORC constants 2.1/2.6 K vs CUR-HOT calcs 2.17/2.7 K | Keep the constants until D8; then store the measured offsets in a calibration file read by `hotplate` (Q12 `offset_c`) | SW-ORC |
-| Q16 | FMEA gaps: soft-bake PGMEA vapour on the hotplate, H20E cure fumes, under-rinsed wafer leaving WET | SAF-HAZ adds 3 rows (controls already exist: lid + purge, cure lid + clean step, rinse end-point 1.2 MΩ·cm) | SAF-HAZ |
-| RQ1–RQ4 | requirements-stage questions | answered as Q3, Q4, Q9, Q1 | — |
+| # | Question | Recommendation | Who | Decision (PM review 2026-12-21) |
+|---|---|---|---|---|
+| Q1 | R01 needs an absolute film thickness; the cell has only amber light (CTS-SPN Q8) | Use the PRS amber reflectance as the gauge and calibrate it on 2 coupons measured outside the cell (university or service stylus profilometer); buy no reflectometer for rev 1 | owner (choice, any service cost) | Owner choice (spends money): stays on [MCORE-275](https://plane.raybello.com/voltpak/browse/MCORE-275/); does not block the design gate, blocks the DOE (05) |
+| Q2 | D1/D2 need 2 re-coatable wafers; C13 counts coated ones | Run D1/D2 on bare Si from the later bare-wafer pack (W5, $32 each) and keep the coated wafers for D3–D7 | owner | Owner choice: stays on MCORE-275; blocks the DOE (05), not the gate |
+| Q3 | R04 "50×": total magnification or a 50× objective? | Total magnification with ≤ 1.5 µm resolution: PRS-OPT 10×/0.28 meets it in the cell; no 50× objective | PM | **Accepted** (PM 2026-12-21): total magnification; PRS-OPT 10×/0.28 meets it |
+| Q4 | R05 shear ≥ 5 N on an 0402: two Ø250 µm dots give 2.3 N at the data-sheet 23.4 MPa; 5 N needs 0.214 mm² (the full terminal) | Keep 5 N for now; D7 tests coverage up to the full terminal; if it fails, a PGM-REQ change to a die-shear-style criterion (e.g. by bonded area) with an ADR | PM → PGM-REQ | **Accepted**: keep 5 N; D7 tests coverage up to the full terminal; a failure goes to a PGM-REQ change with an ADR |
+| Q5 | R05 joint resistance needs a Kelvin joint structure (split force/sense pads per terminal) and R03 needs 1 × 1 mm etch-rate windows on TV-0 | Ask PRC-TVY (MCORE-59) to add both to TV-0 (PRC-TVY-R01 is still at requirements) | PGM-REQ / PRC-TVY | **Accepted** as recommended; routed to PRC-TVY via intake [MCORE-276](https://plane.raybello.com/voltpak/browse/MCORE-276/) |
+| Q6 | No shear tool in the program | A digital push-pull gauge (≥ 10 N, 0.01 N) with a chisel tip on a Carvera-milled holder; owner picks and buys | owner | Owner choice: stays on MCORE-275; blocks the DOE (05), not the gate |
+| Q7 | SW-ORC `tv1.yaml` scribes at 20 mN: outside the modelled resist window; may plough the Au depending on film hardness (onset 4.0–11.6 mN for Au 0.3–1.5 GPa); D3 confirms | SW-ORC sets 3.6 mN (R = 2 µm tip) in tv1 0.1.x, or adopts prc-tv1 | SW-ORC | **Accepted**: SW-ORC change in a separate SW-ORC PR after PR #112 merges; listed in MCORE-276; no SW-ORC edit here |
+| Q8 | WET-BNC 4.3 / SW-ORC use 60 s Au etch; 200 nm needs 71–102 s | Use 133 s until D4 (cycle 7.6 → 8.8 min, ≤ 12 min) | WET-BNC, SW-ORC | **Accepted**: as Q7 (SW-ORC PR after #112); listed in MCORE-276 |
+| Q9 | R06 enforcement: SW-ORC runs drafts in Production; nothing checks `signed_by`; SPC hold logic has no home | SW-ORC: Production runs only `status: frozen` with `signed_by` in people.yaml humans; gate_check/CODEOWNERS on recipes (PGM-REQ intake); SPC charts in the PRC-TVY yield report, hold in SW-ORC later | PM, SW-ORC, PGM-REQ | **Accepted**: Production runs only `status: frozen` with `signed_by` a human in people.yaml; gate_check/CODEOWNERS on recipes via PGM-REQ intake (MCORE-276) |
+| Q10 | The SYS-005 budget assumes SW-VIS averages gap width over a 50 µm segment | SW-VIS confirms its gauge length in the metrology step (≥ 50 µm) | SW-VIS | **Accepted** as recommended; routed to SW-VIS via MCORE-276 |
+| Q11 | SAF-HAZ 1 L count omits the 60 ml CTS waste (1010 ml worst case) | SAF-HAZ adds a refill rule to SOP S1/S2 (empty solvent wastes at every solvent refill, worst case 580 ml) and counts the CTS waste | SAF-HAZ | **Accepted** as recommended; routed to SAF-HAZ via MCORE-276 |
+| Q12 | 19 of 27 process values are not in the recipe file (fixed in `actions.py` or outside it) | Add the action arguments and top-level fields of section 8 (backward compatible: defaults = today's values) | PM, SW-ORC | **Accepted**: as Q7 (SW-ORC PR after #112); listed in MCORE-276 |
+| Q13 | H20E pot life: SW-ORC timer 4 h vs data sheet 2.5 days | Keep 4 h until D6 measures the drift; then set the life where the diameter moves ≥ 5 % | PM | **Accepted**: keep 4 h until D6 |
+| Q14 | PPE: buyers supply it vs a kit per cell in SAF-HAZ `bom.csv` | Buyers supply PPE for sold cells per `ppe.md` (the list stays); the program keeps one kit for the owner's cell as program equipment | SAF-HAZ, owner | **Closed**: owner decision 2026-12-14: buyers supply PPE and the safety kit; the owner's cell kit is program equipment |
+| Q15 | Plate offsets: SW-ORC constants 2.1/2.6 K vs CUR-HOT calcs 2.17/2.7 K | Keep the constants until D8; then store the measured offsets in a calibration file read by `hotplate` (Q12 `offset_c`) | SW-ORC | **Accepted**: as Q7 (SW-ORC PR after #112); listed in MCORE-276 |
+| Q16 | FMEA gaps: soft-bake PGMEA vapour on the hotplate, H20E cure fumes, under-rinsed wafer leaving WET | SAF-HAZ adds 3 rows (controls already exist: lid + purge, cure lid + clean step, rinse end-point 1.2 MΩ·cm) | SAF-HAZ | **Accepted** as recommended; routed to SAF-HAZ via MCORE-276 |
+| RQ1–RQ4 | requirements-stage questions | answered as Q3, Q4, Q9, Q1 | — | — |

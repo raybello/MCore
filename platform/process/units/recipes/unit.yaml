@@ -3,7 +3,7 @@ name: Process recipes
 plane: MCORE-58
 kind: process
 gate: M4
-stage: review
+stage: build
 owner: null
 depends_on: []
 fab_routes: []
