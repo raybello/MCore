@@ -100,7 +100,8 @@ class TaskSampler:
         else:
             kinds = ("random", "near") if split == "train" else ("random", "stored", "recipe")
             rows = [r for r in store if r["kind"] in kinds and r["split"] == split]
-            if not gen.articulated:
+            if not gen.articulated and not (gen.gen == 2 and split != "train"):
+                # Gen 2 held out: every wafer leg, an open lid static for the leg (coordinator, Gen 2 re-gate)
                 rows = [r for r in rows if not any(v > 0 for v in (r.get("arts") or {}).values())]
             if gen.wafer == "none":
                 rows = [r for r in rows if not r["wafer"]]

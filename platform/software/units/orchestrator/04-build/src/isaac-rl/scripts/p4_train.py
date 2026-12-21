@@ -83,6 +83,25 @@ def summarize(st: dict | None) -> dict:
     return out
 
 
+def speed_only_init(src: Path, run: Path) -> Path:
+    """A residual policy's checkpoint (7 outputs: 6 offsets + speed) cut to the speed output (owner decision
+    2026-12-20, Gen 3 / 4): the actor's last layer row 6, its std entry 6; everything else unchanged."""
+    import torch
+    ck = torch.load(str(src), map_location="cpu", weights_only=False)
+    sd = ck["model_state_dict"]
+    last = max((k for k in sd if k.startswith("actor.") and k.endswith(".weight")), key=lambda k: int(k.split(".")[1]))
+    if sd[last].shape[0] == 1:
+        return src
+    b = last[:-len("weight")] + "bias"
+    sd[last], sd[b] = sd[last][6:7].clone(), sd[b][6:7].clone()
+    for k in ("std", "log_std"):
+        if k in sd and sd[k].shape[0] == 7:
+            sd[k] = sd[k][6:7].clone()
+    out = run / f"init_speed_only_{src.stem}.pt"
+    torch.save(ck, out)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--gen", type=int, required=True)
@@ -154,7 +173,10 @@ def main() -> None:
             runner.current_learning_iteration = int(ckpts[-1].stem.split("_")[1]) + 1
             print(f"resumed {ckpts[-1].name} (lambda {lag.lam:.3f})", flush=True)
         elif args.init is not None:
-            runner.load(str(args.init), load_optimizer=False)
+            init = args.init
+            if not S.generation(args.gen).residual:   # speed only: keep the speed row of a 7-output actor
+                init = speed_only_init(args.init, run)
+            runner.load(str(init), load_optimizer=False)
             print(f"initialised from {args.init}", flush=True)
         t0 = time.time()
         runner.learn(num_learning_iterations=args.iterations, init_at_random_ep_len=not ckpts and args.init is None)

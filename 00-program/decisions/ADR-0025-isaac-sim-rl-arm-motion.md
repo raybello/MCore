@@ -187,6 +187,55 @@ put the column block 2 mm under link2 on CUR-HOT. Result: 0 mm³ with every unit
 strokes 99.999 % in PhysX, 32/32 SW-ORC plans, transits re-planned, every support margin ≥ 2 (smallest × 2.4, the
 tie-rod). ICD-01 records the envelope as a named exception (PGM-REQ). Details: ARM-INT design §6.2 "Step 0".
 
+## Amendment 2026-12-20: Phase 4, speed-only policy and the classic timing baseline ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/))
+
+**Owner decision (2026-12-20, through the coordinator):** from Gen 3 on, the policy has **no position residual**.
+- The arm follows the planned, twin-checked reference path exactly (`Cell.plan_transit`, proven by the native interval
+  proof). The policy outputs only the timing along that path (its speed along the reference).
+- Gen 0-2 keep their position residual. Their results are reproduced with `Generation.residual = True`; removing that
+  code path would break reproducing them, so it stays.
+
+**Why.** The residual's margin gate made the position offset provably safe. With the gate's measured margins, though,
+it was active on 100 % of steps in every variant:
+- the first gaps, the exact gaps ([MCORE-274](https://plane.raybello.com/voltpak/browse/MCORE-274/)), refine 100 mm,
+  and the per-pair self bound;
+- the largest offset was 0.38 deg.
+
+An inactive gate needs about 94 mm of margin, and the cell's static clearance along the references has a median of
+about 36 mm. The cycle did not move: 4.82 s against 4.75 s at zero offset. The position residual adds risk and review
+cost for no cycle gain.
+
+**The classic baseline.** Gen 4 must be at least as fast as a classic time-optimal path parameterization of the same
+references under the same limits:
+- the method: TOPP-RA (Pham & Pham 2018) in `mcore_isaac_rl.topp`;
+- the solver: `scripts/p4_baseline.py`;
+- the playback: `p4_eval.py --baseline`, with the same drive and native grading.
+
+| Limit | Value | Source |
+|---|---|---|
+| joint speed | 60 deg/s (Chebyshev arc) | SW-ORC `devices/arm.py` `JOINT_SPEED_DEG_S` |
+| path / joint acceleration | 2 rad/s² | the drive (`TransitConfig.path_decel_rad_s2`) |
+| corner velocity jump | 0.10 rad/s | the drive (`TransitConfig.corner_dv_rad_s`) |
+| TCP speed | 0.95 × the twin's TCP cap | the drive's step scaling |
+| joint torque | B601-DM URDF limits / 1.15 | inverse dynamics with PhysX's M, Coriolis and gravity; 1.15 covers the Gen 3 / 4 model-error and payload DR |
+| wafer no-slip | friction cone at μ_s 0.12 with the vacuum force at the largest wafer mass | `p4_spec.dr_ranges`, `wafer_physics.VacuumSpec` |
+| paddle tilt | 30 deg | geometric; holds on the reference |
+
+The 50 ms policy step checked corner speeds only at the step's start, so a step could cross a corner up to about 3 ×
+faster than the 0.10 rad/s limit. For Gen 3 / 4 and the baseline playback, the corner speed now holds for every step
+that crosses a waypoint (`TransitConfig.strict_corners`), so the two are compared under identical semantics.
+
+**Gen 4 gate (added):**
+- the mean cycle on the held-out legs is at least as fast as the baseline's PhysX playback on the same legs;
+- 0 red, 0 drop, and slip within the limit under DR.
+
+If the policy does not beat the baseline, that is reported, the runtime uses the baseline, and Isaac Sim stays the
+test tool.
+
+**Vacuum loss without a position output.** After a detected loss (50 ms, ARM-WEE-R03), a scripted leveling response
+drives the joints down the gradient of the paddle tilt to level and stops, through the same caps and shield
+(`TransitCore._level_action`). The same response applies to the baseline.
+
 ## Phase 6 carry-forward
 
 - **Worst-case friction:** training uses μ_d = μ_s (Phase 2), and PhysX's slip onset follows μ_d. The Phase 6

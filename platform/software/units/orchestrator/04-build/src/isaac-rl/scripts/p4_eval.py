@@ -51,6 +51,12 @@ def main() -> None:
     ap.add_argument("--gate-refine", type=float, default=None,
                     help="evaluator refine margin of the gate profile [mm] (MCORE-274 study; default 5)")
     ap.add_argument("--plant-dr", choices=["on", "off"], default=None, help="joint friction / damping DR (study)")
+    ap.add_argument("--vac-mode", choices=["loss", "gravity"], default=None,
+                    help="vacuum loss at a random point of every wafer leg, or gravity-only hold (Gen 2 re-gate)")
+    ap.add_argument("--mu", type=float, default=None, help="one friction coefficient for every episode (control)")
+    ap.add_argument("--strict-corners", action="store_true", help="strict corner speeds (Gen 3 / 4 semantics)")
+    ap.add_argument("--baseline", type=Path, default=None,
+                    help="play back the TOPP-RA baseline timing (scripts/p4_baseline.py) with zero offsets")
     ap.add_argument("--nominal", type=float, default=None,
                     help="no policy: zero offsets at this fixed speed fraction along the reference (0-1; tracking "
                          "and speed studies)")
@@ -72,6 +78,14 @@ def main() -> None:
         cfg.gate_mode = args.gate_mode
         cfg.gate_refine = args.gate_refine
         cfg.gate_self = args.gate_self
+        cfg.strict_corners = True if args.strict_corners else None
+        cfg.eval_vac = args.vac_mode
+        cfg.mu_override = args.mu
+        if args.baseline is not None:
+            legs = json.loads(args.baseline.read_text())["legs"]
+            cfg.baseline = {k: (v["t"], v["s"]) for k, v in legs.items() if v["feasible"]}
+            if args.nominal is None:
+                args.nominal = 1.0
         cfg.ff_error = None if args.ff_error is None else args.ff_error == "on"
         cfg.plant_dr = None if args.plant_dr is None else args.plant_dr == "on"
         env = MCoreArmTransitEnv(cfg)
@@ -104,12 +118,15 @@ def main() -> None:
                 "store": [str(p) for p in args.store], "heldout_pairs": len(env.sampler.rows),
                 "episodes": len(recs), "control_hz": 1.0 / env.step_dt,
                 "policy": "deterministic (actor mean)" if args.nominal is None else
-                f"nominal: zero offsets, speed {args.nominal:g} of the joint cap",
+                (f"TOPP-RA baseline timing ({args.baseline.name}), zero offsets" if args.baseline is not None else
+                 f"nominal: zero offsets, speed {args.nominal:g} of the joint cap"),
                 "corner_dv_rad_s": env.core.tcfg.corner_dv_rad_s,
                 "ff_error": cfg.ff_error, "plant_dr": cfg.plant_dr,
                 "gate_mode": env.core.tcfg.gate_mode, "gate_scale_mm": env.core.tcfg.gate_scale_mm,
                 "gate_refine_mm": env.core.tcfg.gate_refine_mm,
                 "gate_self_bound": env.core.tcfg.gate_self_bound,
+                "vac_mode": args.vac_mode, "mu_override": args.mu,
+                "strict_corners": env.core.tcfg.strict_corners,
                 "gate_S_mm_per_rad": env.core.tcfg.gate_S_mm_per_rad, "gate_gap_mm": env.core.tcfg.gate_gap_mm,
                 "wall_s": round(time.time() - t0, 1)}
         (args.out / "episodes.json").write_text(json.dumps({"meta": meta, "episodes": recs}))

@@ -551,6 +551,47 @@ Decision:
   instead of L_a + L_b. Before, every interval was bisected about 15 times. The sub-sample checks are unchanged, so
   misses and breaches are the same; only the bisection count drops (`../twin-native/bench/sampling_gap.py`).
 
+### Speed only from Gen 3, and the classic timing baseline (owner decision 2026-12-20; ADR-0025 amendment)
+
+* **Speed only.** From Gen 3 the policy has no position residual: the arm follows the planned, twin-checked reference
+  exactly, and the policy outputs one number, its speed along the reference.
+  * The switch is `Generation.residual = False`: a 1-D action and no margin gate.
+  * `p4_train.py --init` keeps the speed row of the Gen 2 actor.
+  * Gen 0-2 keep the residual (`residual = True`), which reproducing their results needs.
+  * **Why:** with the measured margins the gate was active on 100 % of steps in every variant, and the cycle did not
+    move (MCORE-274 section above).
+* **Vacuum loss without a position output.** After a detected loss (50 ms, ARM-WEE-R03), `TransitCore._level_action`
+  drives the joints down the gradient of the paddle tilt: full speed above 5 deg, proportional below, so the paddle
+  levels and the arm stops. The caps and the GPU shield apply. The baseline uses the same response.
+* **Strict corners (Gen 3 / 4 and the baseline playback, `TransitConfig.strict_corners`).**
+  * The 50 ms step holds its speed and checked the corner limit only at its start, so it could cross a corner up to
+    about 3 x faster than corner_dv (0.10 rad/s) allows. Now every waypoint a step reaches keeps its corner speed;
+    the goal allows a stop jump of at most corner_dv.
+  * The residual Gen 1 policy, without this, was 3 % faster than the baseline, and that was the loophole: its speed
+    dips at corners are shallower (`img/p4_timing_gen1_residual.png`).
+* **The baseline: TOPP-RA** (Pham & Pham 2018). Solver `mcore_isaac_rl/topp.py` (pure NumPy, `tests/test_topp.py`);
+  per leg `scripts/p4_baseline.py`.
+  * **The limits, rows linear in s'' and s'^2:**
+    - joint speed 60 deg/s;
+    - path acceleration 2 rad/s^2;
+    - corner jump 0.10 rad/s;
+    - TCP 0.95 x the cap;
+    - joint torque through inverse dynamics, with PhysX's M, Coriolis and gravity at every grid point, against the
+      URDF limits / 1.15;
+    - with a wafer, the no-slip friction cone at mu_s 0.12 with the vacuum force at the largest wafer mass (inscribed
+      8-gon).
+  * **The solver:** the backward pass takes the exact x-range of each grid point's polygon (one half-line per pair of
+    rows bounding s'' from below and above, O(m^2)); the forward pass is greedy. 278 legs take 35 s.
+  * **Playback and grading:** `p4_eval.py --baseline <json>` plays the schedule back in PhysX through the same drive
+    and goal criterion, and the native twin grades it like the policy.
+  * **Gen 1 legs:** TOPP-RA 5.10 s (continuous), PhysX playback 4.99 s (to the goal tolerance), 278/278. With a torque
+    margin of 1.0 the time is the same, so the torque rows do not bind on these legs.
+  * **Figure:** `img/p4_timing_<tag>.png` (`scripts/p4_timing_plot.py`, CI cell-render; data
+    `benchmarks/p4_timing_<tag>.json`).
+* **Gen 4 gate (added):** the mean cycle on the held-out legs is at least as fast as the baseline's playback, with 0
+  red, 0 drop and slip within the limit under DR. Otherwise the runtime uses the baseline and Isaac Sim stays the test
+  tool.
+
 ### How to run (RBPC)
 
 ```powershell

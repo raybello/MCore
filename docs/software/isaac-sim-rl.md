@@ -293,6 +293,14 @@ the interval-proof counts are on **[Isaac Sim RL training](isaac-sim-rl-training
   * The gate is active on 100 % of steps, so the Gen 1 residual contributes nothing (cycle 4.82 s against 4.75 s at
     zero offset). The limits are the evaluator's 5 mm refine margin and the SELF_NEAR link pairs, not the gap.
   * Figure: `isaac-rl/img/p4_margin_gap.png`. Details: the isaac-rl README, Phase 4.
+* **Speed only from Gen 3, against a classic baseline (owner decision 2026-12-20; ADR-0025 amendment).** From Gen 3
+  the policy outputs only the timing along the planned, twin-checked reference; the arm follows the path exactly.
+  * **The comparison:** Gen 4 must be at least as fast as TOPP-RA (time-optimal path parameterization,
+    `mcore_isaac_rl/topp.py`, `scripts/p4_baseline.py`) on the same held-out legs. Both run under the same limits
+    (joint speed, path acceleration, corner jump, TCP cap, B601-DM torques, wafer no-slip, 30 deg tilt) and are
+    played back through the same drive in PhysX and graded natively.
+  * **The rule:** if the policy is not faster, the runtime uses the baseline.
+  * **Figure:** `isaac-rl/img/p4_timing_<tag>.png`.
 * **The store and the grading run in WSL** (`twin-native/bench/p4_refs.py`, `policy_eval.py`); training and the
   rollouts on the RBPC GPU (`scripts/p4_train.py`, `p4_gate.py`).
 

@@ -107,6 +107,12 @@ class TransitConfig:
                                    # 10-20 deg short of a 0.5 deg goal tolerance without it)
     episode_steps: int = 200
     terminate_on_violation: bool = True
+    strict_corners: bool = False    # True (Gen 3 / 4 and the baseline playback): a step that crosses a waypoint keeps
+    #                                 its speed <= corner_dv / kink (the goal: <= corner_dv); without it the corner
+    #                                 check at the step start lets a 50 ms step cross a corner up to ~3x faster
+    residual: bool = True           # False (Gen 3 / 4, owner 2026-12-20): a 1-D action, the speed along the reference;
+    #                                 offsets are zero, the margin gate is off, a vacuum loss is answered by the
+    #                                 scripted leveling (``_level_action``)
     grade_native: bool = False     # evaluation: GPU twin violations / contact do not end the episode; the executed
                                    # path is graded by mcore_twin_native + the interval proof (decision C+A). The GPU
                                    # evaluator is a conservative lower bound: amber 0.05-1.8 mm under a rule on 2 %
@@ -145,6 +151,10 @@ class TransitCore(CmdpCore):
         self.ref_tcp = torch.zeros(E, 3, **f64)                          # TCP of the reference point [m]
         self.cmd_tcp = torch.zeros(E, 3, **f64)                          # TCP of the commanded position [m]
         self.sd = torch.zeros(E, **f64)                                  # filtered path speed [rad/s, Chebyshev]
+        # fixed timing schedule (the TOPP-RA baseline, scripts/p4_baseline.py): s(t) per env replaces the speed
+        self.sched_on = torch.zeros(E, dtype=torch.bool, device=dev)
+        self.sched_t = torch.zeros(E, self.SCHED_POINTS, **f64)
+        self.sched_s = torch.zeros(E, self.SCHED_POINTS, **f64)
         self.step_limit = torch.full((E,), cfg.episode_steps, dtype=torch.long, device=dev)   # per-episode limit
         self.gate_s = torch.zeros(E, tcfg.gate_points, **f64)           # reference margin profile: arc positions
         self.gate_m = torch.full((E, tcfg.gate_points), 1e3, **f64)     # ... and the static margin there [mm]
@@ -356,6 +366,40 @@ class TransitCore(CmdpCore):
             self._pf = torch.as_tensor(f, dtype=torch.float64, device=self.dev)
         return self._pf
 
+    SCHED_POINTS = 4096
+
+    def strict_speed(self, sd: torch.Tensor, dt: float) -> torch.Tensor:
+        """The largest speed <= ``sd`` whose step (constant speed for ``dt``) keeps the corner speed of every waypoint
+        it reaches (landing on one counts; the goal allows a stop jump <= corner_dv). Option k crosses the waypoints
+        ahead up to k and stops short of k + 1: speed <= min(their corner speeds, distance to k + 1 / dt)."""
+        cvs = self.corner_v.clone()
+        cvs[:, -1] = self.tcfg.corner_dv_rad_s
+        d = self.ref_arc - self.s[:, None]
+        ahead = d >= -1e-12
+        cum = torch.cummin(torch.where(ahead, cvs, torch.full_like(cvs, math.inf)), dim=1).values
+        nxt = torch.cat([d[:, 1:], torch.full_like(d[:, :1], math.inf)], 1) / dt * (1.0 - 1e-6)
+        opt = torch.minimum(torch.minimum(cum, nxt), sd[:, None])
+        before = torch.minimum(sd, torch.clamp(d.masked_fill(~ahead, math.inf).amin(1) / dt * (1.0 - 1e-6),
+                                                min=0.0))   # cross nothing
+        return torch.maximum(opt.amax(1), before).clamp(min=0.0)
+
+    def set_schedule(self, env_ids: torch.Tensor, scheds: list) -> None:
+        """Fixed timing per env (``None``: the policy's speed): ``(t [s], s [rad of arc])`` arrays, s(t) monotone, from
+        rest at s = 0 to the end of the reference (the TOPP-RA baseline). Resampled to SCHED_POINTS in time."""
+        import numpy as np
+        for j, i in enumerate(env_ids.tolist()):
+            sc = scheds[j]
+            if sc is None:
+                self.sched_on[i] = False
+                continue
+            t, s = np.asarray(sc[0], float), np.asarray(sc[1], float)
+            tt = np.linspace(0.0, t[-1], self.SCHED_POINTS - 1)
+            tt = np.concatenate([tt, [t[-1] + 1e3]])
+            ss = np.interp(tt, t, s)
+            self.sched_t[i] = torch.as_tensor(tt, dtype=torch.float64, device=self.dev)
+            self.sched_s[i] = torch.as_tensor(ss, dtype=torch.float64, device=self.dev)
+            self.sched_on[i] = True
+
     @torch.no_grad()
     def _gate_profile(self, env_ids: torch.Tensor, gate_info: list | None = None) -> None:
         """Margin profile of each new reference at ``gate_points`` arc positions: the GPU evaluator's lower-bound
@@ -499,7 +543,9 @@ class TransitCore(CmdpCore):
         After a detected vacuum loss the reference no longer applies: ``action[:, :6]`` commands joint velocities
         (the Phase 3 action, filtered, TCP and Cat 1 caps) to level the paddle."""
         a = torch.clamp(action.double(), -1.0, 1.0)
-        if a.shape[1] < ACTION_DIM:
+        if a.shape[1] == 1:   # speed only (Gen 3 / 4): zero offsets
+            a = torch.cat([torch.zeros(a.shape[0], 6, dtype=a.dtype, device=a.device), a], 1)
+        elif a.shape[1] < ACTION_DIM:
             a = torch.cat([a, torch.ones(a.shape[0], ACTION_DIM - a.shape[1], dtype=a.dtype, device=a.device)], 1)
         self.abuf = torch.roll(self.abuf, 1, 0)
         self.abuf[0] = a
@@ -521,6 +567,16 @@ class TransitCore(CmdpCore):
         v_ok = torch.sqrt(self.corner_v ** 2 + 2.0 * self.tcfg.path_decel_rad_s2 * torch.clamp(d, min=0.0))
         v_ok = torch.where(d >= -1e-9, v_ok, torch.full_like(v_ok, math.inf)).amin(1)
         sd = torch.minimum(sd, v_ok)
+        if bool(self.sched_on.any()):   # the baseline's s(t): the step to s(t + dt), the caps below still apply
+            tq = (self.t + dt)[:, None].contiguous()
+            k = torch.searchsorted(self.sched_t, tq).clamp(1, self.SCHED_POINTS - 1)
+            t0, t1 = self.sched_t.gather(1, k - 1)[:, 0], self.sched_t.gather(1, k)[:, 0]
+            s0, s1 = self.sched_s.gather(1, k - 1)[:, 0], self.sched_s.gather(1, k)[:, 0]
+            w = ((tq[:, 0] - t0) / torch.clamp(t1 - t0, min=1e-12)).clamp(0.0, 1.0)
+            s_sched = torch.minimum(s0 + w * (s1 - s0), self.ref_L)
+            sd = torch.where(self.sched_on, torch.clamp((s_sched - self.s) / dt, min=0.0), sd)
+        if self.tcfg.strict_corners:   # every waypoint this step reaches keeps its corner speed (goal: <= corner_dv)
+            sd = self.strict_speed(sd, dt)
         s_try = torch.minimum(self.s + sd * dt, self.ref_L)
         bnd = self.bound_rad(s_try)[:, None]
         off = alpha * a[:, :6] * bnd + (1.0 - alpha) * self.off
@@ -572,7 +628,8 @@ class TransitCore(CmdpCore):
             q_meas = self.q
             self.q = self.q_cmd
             try:
-                q_vac = super().command(a[:, :6]).double()
+                a_vac = a[:, :6] if self.tcfg.residual else self._level_action()
+                q_vac = super().command(a_vac).double()
             finally:
                 self.q = q_meas
             v_vac = self.v
@@ -596,6 +653,34 @@ class TransitCore(CmdpCore):
         # is reference(s) + offset; else (vacuum-loss mode, the cap fallback, a joint-limit clamp) the straight ramp
         self.path_ramp = ~det & ((self.ref_at(self.s) + self.off - tgt).abs().amax(1) < 1e-7)
         return tgt
+
+    LEVEL_RAMP_DEG = 5.0   # scripted leveling: full joint speed above this tilt, proportional below
+
+    def _level_action(self) -> torch.Tensor:
+        """Speed-only generations: after a detected vacuum loss, joint velocities (Phase 3 action, normalised) down the
+        gradient of the paddle tilt (finite differences of the FK), full speed above LEVEL_RAMP_DEG, proportional
+        below, so the paddle levels and the arm stops; the caps and the GPU shield apply as to the policy."""
+        n = self.q_cmd.shape[0]
+        h = 1.0e-3
+        qs = torch.cat([self.q_cmd[None], self.q_cmd[None] + h * torch.eye(6, dtype=self.q_cmd.dtype,
+                                                                          device=self.dev)[:, None, :]], 0)
+        tilt = self._tilt_of(qs.reshape(-1, 6)).reshape(7, n)
+        g = ((tilt[1:] - tilt[:1]) / h).T                                     # [n, 6]
+        dirn = -g / torch.clamp(g.abs().amax(1, keepdim=True), min=1e-9)
+        scale = torch.clamp(torch.rad2deg(tilt[0]) / self.LEVEL_RAMP_DEG, 0.0, 1.0)[:, None]
+        return dirn * scale
+
+    def _tilt_of(self, q_rad: torch.Tensor) -> torch.Tensor:
+        """Paddle tilt from level [rad] of joint vectors (the fork's paddle frame)."""
+        n = q_rad.shape[0]
+        t_ = self.ev.tables_np
+        sc = Scene(torch.rad2deg(q_rad), torch.zeros(n, dtype=torch.long, device=self.dev),
+                   torch.ones(n, dtype=torch.bool, device=self.dev),
+                   torch.zeros(n, len(t_.station_names), dtype=torch.bool, device=self.dev),
+                   torch.zeros(n, max(1, len(t_.art_names)), dtype=torch.float64, device=self.dev),
+                   torch.zeros(n, len(t_.unit_names), dtype=torch.bool, device=self.dev))
+        pz = self.ev.frames(sc)["paddle"][:, 2, 2].double().clamp(-1.0, 1.0)
+        return torch.acos(pz)
 
     def _lost(self) -> torch.Tensor:
         return self.t >= self.t_loss

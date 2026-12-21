@@ -61,6 +61,7 @@ def main() -> None:
     ap.add_argument("--heldout-n", type=int, default=None, help="random held-out pairs (default 300 Gen 0, 200)")
     ap.add_argument("--seed", type=int, default=9266)
     ap.add_argument("--gate-refine", type=float, default=None, help="gate profile refine margin [mm] (MCORE-274)")
+    ap.add_argument("--vac-mode", choices=["loss", "gravity"], default=None, help="Gen 2 vacuum regime grading")
     ap.add_argument("--gate-self", choices=["global", "pair"], default=None, help="self-pair bound (MCORE-274)")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--heldout", type=Path, default=None,
@@ -94,7 +95,8 @@ def main() -> None:
             rc = subprocess.run([sys.executable, str(HERE / "p4_eval.py"), "--gen", str(a.gen), "--ckpt", str(a.ckpt),
                                  "--episodes", str(eps), "--seed", str(a.seed), "--out", str(out), "--store",
                                  str(held)] + ([] if a.gate_refine is None else ["--gate-refine", str(a.gate_refine)])
-                                + ([] if a.gate_self is None else ["--gate-self", a.gate_self]),
+                                + ([] if a.gate_self is None else ["--gate-self", a.gate_self])
+                                + ([] if a.vac_mode is None else ["--vac-mode", a.vac_mode]),
                                 cwd=PKG, env=env, stdout=f, stderr=subprocess.STDOUT,
                                 creationflags=BELOW_NORMAL).returncode
         if rc != 0 or not (out / "episodes.json").exists():

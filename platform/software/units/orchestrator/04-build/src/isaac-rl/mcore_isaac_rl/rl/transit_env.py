@@ -88,7 +88,8 @@ class CoreJointAction(ActionTerm):
     def __init__(self, cfg: ActionTermCfg, env: MCoreArmTransitEnv):
         super().__init__(cfg, env)
         self._ids, _ = self._asset.find_joints(JOINTS, preserve_order=True)
-        self._raw = torch.zeros(env.num_envs, ACTION_DIM, device=env.device)
+        self._raw = torch.zeros(env.num_envs, ACTION_DIM if S.generation(env.cfg.gen).residual else 1,
+                                device=env.device)
         self._target = torch.zeros(env.num_envs, 6, device=env.device)
         self._prev = torch.zeros(env.num_envs, 6, device=env.device)   # the previous step's commanded position
         self._v_prev = torch.zeros(env.num_envs, 6, device=env.device)  # the previous substep's velocity target
@@ -103,7 +104,7 @@ class CoreJointAction(ActionTerm):
 
     @property
     def action_dim(self) -> int:
-        return ACTION_DIM
+        return ACTION_DIM if S.generation(self._env.cfg.gen).residual else 1
 
     @property
     def raw_actions(self) -> torch.Tensor:
@@ -266,6 +267,11 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     grade_native: bool = False      # evaluation: no termination on GPU twin violations (graded natively afterwards)
     corner_dv: float | None = None  # override TransitConfig.corner_dv_rad_s (tracking studies)
     gate_scale: float | None = None  # override TransitConfig.gate_scale_mm (heuristic gate studies)
+    eval_vac: str | None = None      # evaluation: "loss" = vacuum lost at a random point of every wafer leg,
+    #                                  "gravity" = gravity-only hold (vacuum off) on every wafer leg (Gen 2 re-gate)
+    mu_override: float | None = None  # evaluation: one friction coefficient for every episode (slip control)
+    strict_corners: bool | None = None  # override TransitConfig.strict_corners (baseline playback on Gen 0-2 legs)
+    baseline: dict | None = None     # episode source -> (t [s], s [rad]) fixed timing (TOPP-RA baseline playback)
     gate_self: str | None = None     # override TransitConfig.gate_self_bound ("global", "pair"; MCORE-274)
     gate_refine: float | None = None  # override TransitConfig.gate_refine_mm (MCORE-274 study)
     gate_mode: str | None = None     # override TransitConfig.gate_mode ("provable", "heuristic", "off")
@@ -297,7 +303,10 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
         self.ev = GpuClearanceEvaluator(load_twin_pack(rules=rules), rules, device=str(self.device))
         steps = int(round(gen.episode_s * S.CONTROL_HZ))
         tcfg = TransitConfig(goal_tol_deg=gen.goal_tol_deg, goal_tol_mm=gen.goal_tol_mm, w_time=gen.w_time,
-                             w_jerk=gen.w_jerk, episode_steps=steps, grade_native=self.cfg.grade_native)
+                             w_jerk=gen.w_jerk, episode_steps=steps, grade_native=self.cfg.grade_native,
+                             residual=gen.residual, strict_corners=not gen.residual)
+        if not gen.residual:
+            tcfg.gate_mode = "off"   # no position residual: nothing to gate (owner 2026-12-20)
         if self.cfg.corner_dv is not None:
             tcfg.corner_dv_rad_s = float(self.cfg.corner_dv)
         if self.cfg.gate_scale is not None:
@@ -311,6 +320,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             tcfg.gate_S_mm_per_rad, tcfg.gate_gap_mm = gc["S_mm_per_rad"], gc["gap_mm"]
             tcfg.gate_gap_self_mm = gc["gap_self_mm"]
             tcfg.gate_pair_S = gc["pair_S"]
+        if self.cfg.strict_corners is not None:
+            tcfg.strict_corners = bool(self.cfg.strict_corners)
         if self.cfg.gate_self is not None:
             tcfg.gate_self_bound = self.cfg.gate_self
         self.core = TransitCore(self.ev, CoreConfig(num_envs=self.num_envs), tcfg)
@@ -394,9 +405,17 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             noise = np.zeros(n)
             fr = np.ones(n)
             dp = np.ones(n)
+        if self.cfg.mu_override is not None:
+            mu = np.full(n, float(self.cfg.mu_override))
         eps = self.sampler.sample(n, mu)
         vac = np.array([ep.vac for ep in eps])
         t_loss = np.full(n, math.inf)
+        is_w = np.array([bool(ep.wafer) and ep.tool == "fork" for ep in eps])
+        if self.cfg.eval_vac == "gravity":
+            vac = vac & ~is_w
+        elif self.cfg.eval_vac == "loss":   # anywhere from 5 % to 95 % of the leg's cell-timing duration
+            ref_s = np.array([max(0.5, float(ep.ref_s or 0.0)) for ep in eps])
+            t_loss = np.where(is_w, self.rng.uniform(0.05, 0.95, n) * ref_s, math.inf)
         if g.dr:
             fault = np.array([ep.wafer and ep.vac for ep in eps]) & (self.rng.random(n) < dr["vacuum_fault_prob"].hi)
             t_loss[fault] = self.rng.uniform(0.5, 3.0, int(fault.sum()))
@@ -448,6 +467,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
                                 torch.as_tensor(t_loss, **f64), torch.as_tensor(off, **f64),
                                 torch.as_tensor(noise, **f64), dr_vec, ref,
                                 torch.as_tensor([ep.ref_s for ep in eps], **f64), [ep.gate for ep in eps])
+        if self.cfg.baseline is not None:
+            self.core.set_schedule(env_ids, [self.cfg.baseline.get(ep.source) for ep in eps])
         for j, i in enumerate(env_ids.tolist()):
             self.episodes[i] = episode_record(eps[j], float(mu[j]), bool(vac[j]), float(t_loss[j]))
             self._traj[i] = [list(eps[j].q0)]

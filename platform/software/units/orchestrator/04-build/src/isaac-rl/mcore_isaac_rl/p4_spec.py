@@ -147,6 +147,8 @@ class Generation:
     goal_tol_mm: float = 2.0
     iterations: int = 1500
     notes: str = ""
+    residual: bool = True   # position residual about the reference (Gen 0-2); False: the policy outputs only the
+    #                         timing along the reference (owner decision 2026-12-20, Gen 3 and 4)
 
 
 GENERATIONS: tuple[Generation, ...] = (
@@ -163,11 +165,13 @@ GENERATIONS: tuple[Generation, ...] = (
                      "(gravity-only only on legs feasible at the sampled friction angle)"),
     Generation(3, "articulated cell, tool payloads, full DR", "full", "mixed", True,
                ("fork", "none", "docking"), True, 0.2, 40.0, 0.01, 2e-6, iterations=2000,
-               notes="lids and shutter states, all tools, every DR range, vacuum-loss faults (response after 50 ms)"),
+               notes="lids and shutter states, all tools, every DR range, vacuum-loss faults (response after 50 ms); "
+                     "speed only: the timing along the reference (owner 2026-12-20)", residual=False),
     Generation(4, "Pareto cycle time", "full", "mixed", True, ("fork", "none", "docking"), True, 0.2, 40.0,
                0.05, 4e-6, iterations=1500,
                notes="cost-constrained fine-tune from Gen 3: 5x time weight, 2x jerk weight; costs and limits "
-                     "unchanged"),
+                     "unchanged; speed only; gate: mean cycle at least as fast as the TOPP-RA baseline",
+               residual=False),
 )
 
 

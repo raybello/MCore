@@ -486,9 +486,11 @@ def main() -> None:
         if not a.no_recipe:
             _init()
             jobs += recipe_specs()
-    if a.for_gen in (1, 2):
+    if a.for_gen == 1:
         closed = [j for j in jobs if not any(v > 0 for v in (j.get("arts") or {}).values())]
-        jobs = [j for j in closed if (bool(j["wafer"]) and j["tool"] == "fork") == (a.for_gen == 2)]
+        jobs = [j for j in closed if not (bool(j["wafer"]) and j["tool"] == "fork")]
+    elif a.for_gen == 2:   # every wafer-on-fork leg, lids as the leg needs them (static during the leg; coordinator)
+        jobs = [j for j in jobs if bool(j["wafer"]) and j["tool"] == "fork"]
     run(jobs, job_plan, a.out, a.workers)
 
 
