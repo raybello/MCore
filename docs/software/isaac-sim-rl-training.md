@@ -12,7 +12,7 @@ Every evaluated path is checked by `mcore_twin_native` on the strict twin and by
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
 | 0 | kinematic reach | 95.0 % | **PASS** | 194 | 99.5 % | 0.0 % | 0.5 % | 0.0 % | 0.0 % | -1.20 | 2.19 | 23228 / 3704 | 0.60 |
 | 1 | full static cell | 97.0 % | **PASS** | 278 | 100.0 % | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.00 | 4.82 | 321708 / 0 | 0.79 |
-| 2 | wafer-on-fork physics | 98.0 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
+| 2 | wafer-on-fork physics | 98.0 % | **PASS** | 116 | 100.0 % | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.00 | 5.17 | 143796 / 0 | 1.09 |
 | 3 | articulated cell, tool payloads, full DR | 99.0 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
 | 4 | Pareto cycle time | 99.5 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
 
@@ -20,7 +20,7 @@ Every evaluated path is checked by `mcore_twin_native` on the strict twin and by
 
 ![Training curves](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_training_curves.png)
 
-*Reward, cost and lambda, success, collision and violation, drop and slip, the smallest clearance, wafer slip and cycle time per PPO iteration, every generation on one axis. Latest: Gen 1 iteration 198, success 99.3 % (stochastic policy), lambda 0.63, 0.79 GPU-h.*
+*Reward, cost and lambda, success, collision and violation, drop and slip, the smallest clearance, wafer slip and cycle time per PPO iteration, every generation on one axis. Latest: Gen 2 iteration 297, success 98.6 % (stochastic policy), lambda 0.75, 1.09 GPU-h.*
 
 ![Training diagnostics](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_training_diagnostics.png)
 
@@ -35,6 +35,10 @@ Every evaluated path is checked by `mcore_twin_native` on the strict twin and by
 ![Gen 1 rollouts](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_gen1_rollouts.gif)
 
 *Gen 1 (full static cell): deterministic policy on the evaluation batch, native-checked; success 100.0 %, collision 0.0 %, 278 episodes.*
+
+![Gen 2 rollouts](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_gen2_rollouts.gif)
+
+*Gen 2 (wafer-on-fork physics): deterministic policy on the evaluation batch, native-checked; success 100.0 %, collision 0.0 %, 116 episodes.*
 
 ## Gen 0 stall and the planner-guided residual (decision C+A)
 
@@ -115,6 +119,21 @@ Store size 2.8 MB (JSON lines, `.work`, not committed); total 2.68 CPU-h. Gen 0 
 | link5 | 0.011 | 0.028 | 0.031 | 0.031 |
 | link6 | 0.011 | 0.029 | 0.033 | 0.033 |
 
+![Gen 2 tracking](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_gen2_tracking.png)
+
+*Simulation (PhysX). Gen 2, 116 evaluation episodes: the executed path against the commanded polyline (cross-track), worst 0.038 mm (link or TCP), worst at a reference corner 0.038 mm; SW-ORC plan margin 0.5 mm.*
+
+| body | median episode [mm] | p99 [mm] | worst [mm] | worst at a corner [mm] |
+|---|---:|---:|---:|---:|
+| tcp | 0.014 | 0.027 | 0.034 | 0.034 |
+| base_link | 0.000 | 0.000 | 0.000 | 0.000 |
+| link1 | 0.001 | 0.003 | 0.003 | 0.003 |
+| link2 | 0.008 | 0.016 | 0.020 | 0.020 |
+| link3 | 0.010 | 0.023 | 0.031 | 0.031 |
+| link4 | 0.012 | 0.027 | 0.038 | 0.038 |
+| link5 | 0.011 | 0.024 | 0.034 | 0.034 |
+| link6 | 0.011 | 0.024 | 0.033 | 0.033 |
+
 ![Tracking study](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_tracking_study.png)
 
 *Simulation (PhysX). Left: the worst and p99 deviation per drive model (`runs/p4/studies/tracking_study.json`, `scripts/p4_tracking_study.py`). Right: the share of planned references that keep a margin M above every twin rule (0 mm 100 %, 0.5 mm 83 %, 1 mm 72 %, 2 mm 10 %, 3 mm 3 %, 4 mm 3 %, 6 mm 2 %, 8 mm 2 %). Under the feedforward model errors the deviation is static (5.9 mm at full and at 25 % speed): slower corners do not remove it, and a margin that covers it would re-plan almost every reference.*
@@ -127,6 +146,7 @@ Per successful held-out leg: the executed time against the planner reference's t
 |---|---:|---:|---:|---|---:|---:|
 | 0 | 193 | 2.19 | 1.563 | 0.716 (0.612-0.799) | 0 % | 0.0 |
 | 1 | 278 | 4.822 | 3.585 | 0.757 (0.665-0.815) | 0 % | 10.834 |
+| 2 | 116 | 5.165 | 3.426 | 0.681 (0.582-0.765) | 0 % | 48.917 |
 
 ## Domain randomisation (Gen 3 and Gen 4)
 
@@ -176,6 +196,7 @@ Not randomised: lighting, camera intrinsics (the transit policy sees no camera (
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 0 | 194 | 23228 | 3704 | 5406 | 0 | 0 | 0 |
 | 1 | 278 | 321708 | 0 | 0 | 0 | 0 | 0 |
+| 2 | 116 | 143796 | 0 | 0 | 0 | 0 | 0 |
 
 ## Design decisions
 
@@ -220,5 +241,14 @@ WSL: twin-native/bench/p4_refs.py plan --split train --n 1200 --seed 266 --out s
 P4_STORE=<store> P4_HELDOUT=<held-out> python .work/train_chunks.py 1 199 .work/p4/gen1 .work/p4/gen0/<final model>
 scripts/p4_gate.py --gen 1 --ckpt .work/p4/gen1/model_148.pt --out .work/p4/gen1/eval
 scripts/p4_publish_run.py --gen 1 --run .work/p4/gen1 --eval .work/p4/gen1/eval
+```
+
+Gen 2 (`runs/p4/gen2/manifest.json`, checkpoint `model_297.pt` sha256 `1a0a0ce5006ed5ba`):
+
+```
+WSL: twin-native/bench/p4_refs.py plan --split train --n 1200 --seed 266 --out store_train.jsonl --workers 2
+P4_STORE=<store> P4_HELDOUT=<held-out> python .work/train_chunks.py 2 298 .work/p4/gen2 .work/p4/gen1/<final model>
+scripts/p4_gate.py --gen 2 --ckpt .work/p4/gen2/model_297.pt --out .work/p4/gen2/eval
+scripts/p4_publish_run.py --gen 2 --run .work/p4/gen2 --eval .work/p4/gen2/eval
 ```
 
