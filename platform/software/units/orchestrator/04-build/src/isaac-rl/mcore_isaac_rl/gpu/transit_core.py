@@ -171,6 +171,7 @@ class TransitCore(CmdpCore):
         self.off_prev = torch.zeros(E, 6, **f64)
         self.path_ramp = torch.zeros(E, dtype=torch.bool, device=dev)
         self.t_held = torch.zeros(E, **f64)       # speed-only safe stop: time held at rest after a detected loss [s]
+        self.slip0 = torch.zeros(E, 2, **f64)     # the wafer's initial offset (DR); slip is measured from it
         self._tcp_per_rad = torch.ones(E, **f64)  # TCP metres per radian of path, measured on the last moving step
         # episode statistics (filled until the env resets the env)
         self.ep = {k: torch.zeros(E, **f64) for k in ("cost", "steps", "min_clear", "max_slip", "max_tilt",
@@ -257,6 +258,7 @@ class TransitCore(CmdpCore):
         self.abuf[:, env_ids] = 0.0
         self.reset(env_ids, q0, goal_tcp, tool, wafer, lids, own, absent)
         self.slip[env_ids] = offset_m
+        self.slip0[env_ids] = offset_m   # the DR placement offset is where the wafer sits, not slip (Gen 3 / 4 fix)
         for k, v in self.ep.items():
             v[env_ids] = math.inf if k in ("min_clear", "best_qerr") else (-1.0 if k == "tilt_at_loss" else 0.0)
         self.ep["start_qerr"][env_ids] = torch.rad2deg((q0 - goal_q).abs()).amax(1)
@@ -717,7 +719,7 @@ class TransitCore(CmdpCore):
             rest = det & (self.sd <= 1e-6) & (m["v_tcp"] < 0.005)
             self.t_held = torch.where(rest, self.t_held + dt, torch.zeros_like(self.t_held))
             settled = (self.t_held >= self.SAFE_STOP_HOLD_S) & ~m["drop"] & \
-                (self.slip.norm(dim=1) <= self.WAFER_OFF_M)
+                ((self.slip - self.slip0).norm(dim=1) <= self.WAFER_OFF_M)
         success = torch.where(det, settled, at_goal & ~self._lost())
         jerk2 = C.jerk_sq(torch, self.q, self.hist[0], self.hist[1], self.hist[2], dt)
         acc = (self.q - 2 * self.hist[0] + self.hist[1]) / dt ** 2
@@ -738,7 +740,7 @@ class TransitCore(CmdpCore):
         breach = C.interlock_breach(torch, self.door, self.dev_mode, m["v_tcp"], env_v, band_breach)
         cost = C.costs(torch, m["res"].status, band_breach, m["v_tcp"], torch.full_like(m["v_tcp"], cap), m["eta"],
                        m["ke"], self.cfg.cost)
-        slip_n = self.slip.norm(dim=1)
+        slip_n = (self.slip - self.slip0).norm(dim=1)   # slip from the initial placement (the DR offset excluded)
         cost["slip"] = (self.wafer & (slip_n > SLIP_LIMIT_P4_MM * 1e-3)).double()
         cost_sum = sum(cost.values())
         term = C.terminations(torch, m["res"].status, slip_n, self.slip_limit_m, m["drop"], breach)
@@ -766,8 +768,8 @@ class TransitCore(CmdpCore):
             pad = m["pad"]
             wpos = pad[:, :3, 3] + torch.einsum("eij,ej->ei", pad[:, :3, :2], self.slip)
             w = self.wafer
-            ep["slip_x"] = torch.where(w, self.slip[:, 0] * 1e3, ep["slip_x"])
-            ep["slip_y"] = torch.where(w, self.slip[:, 1] * 1e3, ep["slip_y"])
+            ep["slip_x"] = torch.where(w, (self.slip[:, 0] - self.slip0[:, 0]) * 1e3, ep["slip_x"])
+            ep["slip_y"] = torch.where(w, (self.slip[:, 1] - self.slip0[:, 1]) * 1e3, ep["slip_y"])
             ep["wafer_x"] = torch.where(w, wpos[:, 0], ep["wafer_x"])
             ep["wafer_y"] = torch.where(w, wpos[:, 1], ep["wafer_y"])
             ep["wafer_z"] = torch.where(w, wpos[:, 2], ep["wafer_z"])
