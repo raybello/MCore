@@ -59,6 +59,36 @@ from .tasks import K_REF, TOOLS, TaskSampler, episode_record, load_store, tool_i
 KI_PER_S = 0.0     # integral gain of the target-streaming loop, per Kp [1/s]. Off: tested at 5 / s (Gen 3 tracking
                    # study): the worst deviation under feedforward model errors fell from 5.9 to 3.5 mm, but with an
                    # exact model it rose from 0.03 to 0.86 mm (it integrates the ramp's own lag)
+KI_SETTLE_PER_S = 5.0   # speed-only generations (Gen 3 / 4) and the baseline playback: the same integral, but it
+                        # integrates only while the streamed target is at rest (|target velocity| < SETTLE_V_RAD_S),
+                        # so it removes the static sag under feedforward model error at a stop (the goal) without
+                        # integrating the ramp's lag; off (zero, reset) whenever the target moves; clamped to a
+                        # quarter of the effort limit (anti-windup)
+SETTLE_V_RAD_S = 1.0e-4
+class PerEpisodeRNG:
+    """Evaluation: one generator per episode, seeded by (seed, the episode's index in the held-out order), so two runs
+    on the same held-out set draw the same DR values for each episode whatever order their envs reset in (the TOPP-RA
+    baseline control under identical Gen 3 DR, coordinator 2026-12-20). The first axis of every draw is the episode."""
+
+    def __init__(self, seed: int, ks):
+        self.g = [np.random.default_rng([int(seed), int(k)]) for k in ks]
+
+    def _each(self, f, size):
+        n = len(self.g)
+        rest = () if isinstance(size, (int, np.integer)) else tuple(size[1:])
+        assert (size if isinstance(size, (int, np.integer)) else size[0]) == n
+        return np.stack([np.asarray(f(g, rest or None)) for g in self.g])
+
+    def uniform(self, lo, hi, size):
+        return self._each(lambda g, r: g.uniform(lo, hi, r), size)
+
+    def integers(self, lo, hi, size):
+        return self._each(lambda g, r: g.integers(lo, hi, r), size)
+
+    def random(self, size):
+        return self._each(lambda g, r: g.random(r), size)
+
+
 PHYSICS_DT = TRAINING_SOLVER_SPEC.physics_dt_s                       # 1/240 s (Phase 2 training solver)
 DECIMATION = int(round(1.0 / (S.CONTROL_HZ * PHYSICS_DT)))           # 12 substeps -> 20 Hz policy
 
@@ -99,7 +129,9 @@ class CoreJointAction(ActionTerm):
         # integral action on the position error, in the loop that streams the targets and the feedforward (the
         # feedforward model is wrong by up to +-15 % in Gen 3 / 4; a static gravity error against the PD alone sagged
         # the arm by up to 5.9 mm): Ki = KI_PER_S x Kp per joint, anti-windup at a quarter of the effort limit
-        self._ki = torch.as_tensor(DEFAULT_KP_NM_RAD, dtype=torch.float32, device=env.device) * KI_PER_S
+        self._settle = (not S.generation(env.cfg.gen).residual) if env.cfg.settle is None else bool(env.cfg.settle)
+        ki = KI_SETTLE_PER_S if self._settle else KI_PER_S
+        self._ki = torch.as_tensor(DEFAULT_KP_NM_RAD, dtype=torch.float32, device=env.device) * ki
         self._int = torch.zeros(env.num_envs, 6, device=env.device)
 
     @property
@@ -161,10 +193,14 @@ class CoreJointAction(ActionTerm):
         self._t_prev, self._v_prev = tgt, vel
         if e.cfg.record:   # evaluation: the commanded and the executed path at the PhysX rate (240 Hz)
             e.record_substep(tgt, s_k, off_k, self._k)
-        if KI_PER_S > 0.0:
+        if KI_PER_S > 0.0 or self._settle:
             err = tgt - self._asset.data.joint_pos[:, ids]
+            # anti-windup: the integral term is clamped to a quarter of the effort limit
             self._int = torch.maximum(torch.minimum(self._int + err * float(e.physics_dt),
                                                     0.25 * self._lim / self._ki), -0.25 * self._lim / self._ki)
+            if self._settle:   # off (zero, reset) whenever the streamed target moves; integrates only at rest
+                rest = vel.abs().amax(1, keepdim=True) < SETTLE_V_RAD_S
+                self._int = torch.where(rest, self._int, torch.zeros_like(self._int))
             tau = tau + self._ki * self._int
         # the feedforward stays within the B601-DM joint torques (URDF effort limits); the corner speed limit keeps
         # the step-boundary impulse below them (TransitConfig.corner_dv_rad_s)
@@ -267,6 +303,9 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     grade_native: bool = False      # evaluation: no termination on GPU twin violations (graded natively afterwards)
     corner_dv: float | None = None  # override TransitConfig.corner_dv_rad_s (tracking studies)
     gate_scale: float | None = None  # override TransitConfig.gate_scale_mm (heuristic gate studies)
+    ff_scale_fixed: float | None = None  # study: every feedforward term scaled by this (all joints, gravity and
+    #                                      inertia; the drive-accuracy study, coordinator 2026-12-20)
+    settle: bool | None = None       # override the settle integral (default: on for the speed-only generations)
     eval_vac: str | None = None      # evaluation: "loss" = vacuum lost at a random point of every wafer leg,
     #                                  "gravity" = gravity-only hold (vacuum off) on every wafer leg (Gen 2 re-gate)
     mu_override: float | None = None  # evaluation: one friction coefficient for every episode (slip control)
@@ -389,16 +428,18 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
         g, dev, t = self.gen, self.device, self.ev.tables_np
         f64 = dict(dtype=torch.float64, device=dev)
         dr = self.dr
+        rng = self.rng if self.cfg.split == "train" else \
+            PerEpisodeRNG(self.cfg.seed, self.sampler._next + np.arange(n))   # same draws per episode (control)
         if g.dr:
-            mu = self.rng.uniform(dr["mu_s"].lo, dr["mu_s"].hi, n)
-            mass = self.rng.uniform(dr["wafer_mass_g"].lo, dr["wafer_mass_g"].hi, n) * 1e-3
-            off = self.rng.uniform(dr["wafer_offset_mm"].lo, dr["wafer_offset_mm"].hi, (n, 2)) * 1e-3
-            lat = self.rng.integers(int(dr["latency_steps"].lo), int(dr["latency_steps"].hi) + 1, n)
+            mu = rng.uniform(dr["mu_s"].lo, dr["mu_s"].hi, n)
+            mass = rng.uniform(dr["wafer_mass_g"].lo, dr["wafer_mass_g"].hi, n) * 1e-3
+            off = rng.uniform(dr["wafer_offset_mm"].lo, dr["wafer_offset_mm"].hi, (n, 2)) * 1e-3
+            lat = rng.integers(int(dr["latency_steps"].lo), int(dr["latency_steps"].hi) + 1, n)
             noise = np.full(n, math.radians(dr["q_noise_deg"].hi))
-            fr = self.rng.uniform(dr["joint_friction_scale"].lo, dr["joint_friction_scale"].hi, n)
-            dp = self.rng.uniform(dr["joint_damping_scale"].lo, dr["joint_damping_scale"].hi, n)
+            fr = rng.uniform(dr["joint_friction_scale"].lo, dr["joint_friction_scale"].hi, n)
+            dp = rng.uniform(dr["joint_damping_scale"].lo, dr["joint_damping_scale"].hi, n)
         else:
-            mu = np.full(n, 0.25) if g.wafer == "none" else self.rng.uniform(dr["mu_s"].lo, dr["mu_s"].hi, n)
+            mu = np.full(n, 0.25) if g.wafer == "none" else rng.uniform(dr["mu_s"].lo, dr["mu_s"].hi, n)
             mass = np.full(n, 9.6e-3)
             off = np.zeros((n, 2))
             lat = np.zeros(n, int)
@@ -415,10 +456,11 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             vac = vac & ~is_w
         elif self.cfg.eval_vac == "loss":   # anywhere from 5 % to 95 % of the leg's cell-timing duration
             ref_s = np.array([max(0.5, float(ep.ref_s or 0.0)) for ep in eps])
-            t_loss = np.where(is_w, self.rng.uniform(0.05, 0.95, n) * ref_s, math.inf)
+            t_loss = np.where(is_w, rng.uniform(0.05, 0.95, n) * ref_s, math.inf)
         if g.dr:
-            fault = np.array([ep.wafer and ep.vac for ep in eps]) & (self.rng.random(n) < dr["vacuum_fault_prob"].hi)
-            t_loss[fault] = self.rng.uniform(0.5, 3.0, int(fault.sum()))
+            fault = np.array([ep.wafer and ep.vac for ep in eps]) & (rng.random(n) < dr["vacuum_fault_prob"].hi)
+            t_draw = rng.uniform(0.5, 3.0, n)   # one draw per episode (the per-episode generators stay aligned)
+            t_loss[fault] = t_draw[fault]
         q0 = torch.as_tensor(np.radians([ep.q0 for ep in eps]), **f64)
         q1 = torch.as_tensor(np.radians([ep.q1 for ep in eps]), **f64)
         ref = np.empty((n, K_REF, 6))
@@ -442,14 +484,18 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
                 self.core.static_xf = torch.eye(4, **f64).repeat(self.num_envs, len(t.static_keys), 1, 1)
             self.core.static_xf[env_ids] = self.sampler.static_offsets(
                 n, {"station_yaw": (dr["station_yaw_deg"].lo, dr["station_yaw_deg"].hi),
-                    "station_xy": (dr["station_xy_mm"].lo, dr["station_xy_mm"].hi)})
+                    "station_xy": (dr["station_xy_mm"].lo, dr["station_xy_mm"].hi)},
+                rng=None if self.cfg.split == "train" else rng)
         ff_err = g.dr if self.cfg.ff_error is None else self.cfg.ff_error
         if not (g.dr if self.cfg.plant_dr is None else self.cfg.plant_dr):
             fr, dp = np.ones(n), np.ones(n)
-        if ff_err:   # the drive's feedforward model errors (coordinator 2026-12-20), independent of the plant
+        if self.cfg.ff_scale_fixed is not None:   # study: one fixed feedforward scale
+            self.ff_scale_g[env_ids] = float(self.cfg.ff_scale_fixed)
+            self.ff_scale_m[env_ids] = float(self.cfg.ff_scale_fixed)
+        elif ff_err:   # the drive's feedforward model errors (coordinator 2026-12-20), independent of the plant
             fm, fp = dr["ff_model_scale"], dr["ff_payload_scale"]
-            sg = self.rng.uniform(fm.lo, fm.hi, (n, 6)) * self.rng.uniform(fp.lo, fp.hi, (n, 1))
-            sm = self.rng.uniform(fm.lo, fm.hi, (n, 6))
+            sg = rng.uniform(fm.lo, fm.hi, (n, 6)) * rng.uniform(fp.lo, fp.hi, (n, 1))
+            sm = rng.uniform(fm.lo, fm.hi, (n, 6))
             self.ff_scale_g[env_ids] = torch.as_tensor(sg, dtype=torch.float32, device=dev)
             self.ff_scale_m[env_ids] = torch.as_tensor(sm, dtype=torch.float32, device=dev)
         # PhysX: joint state, targets, damping / friction DR

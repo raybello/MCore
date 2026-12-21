@@ -179,7 +179,7 @@ class TaskSampler:
             out.append(ep)
         return out
 
-    def static_offsets(self, n: int, dr: dict[str, np.ndarray]) -> torch.Tensor:
+    def static_offsets(self, n: int, dr: dict[str, np.ndarray], rng=None) -> torch.Tensor:
         """[n, S, 4, 4] station pose offsets (ICD-01 tolerances): one rigid yaw + xy shift per station unit about the
         unit's box centre; structure stays put."""
         t, ev = self.t, self.ev
@@ -193,8 +193,9 @@ class TaskSampler:
             if not len(idx):
                 continue
             c = (lo[idx].min(0) + hi[idx].max(0)) / 2
-            yaw = np.radians(self.rng.uniform(dr["station_yaw"][0], dr["station_yaw"][1], n))
-            sh = self.rng.uniform(dr["station_xy"][0], dr["station_xy"][1], (n, 2))
+            g = self.rng if rng is None else rng   # evaluation: per-episode generators (PerEpisodeRNG)
+            yaw = np.radians(g.uniform(dr["station_yaw"][0], dr["station_yaw"][1], n))
+            sh = g.uniform(dr["station_xy"][0], dr["station_xy"][1], (n, 2))
             M = np.tile(np.eye(4), (n, 1, 1))
             cy, sy = np.cos(yaw), np.sin(yaw)
             M[:, 0, 0], M[:, 0, 1], M[:, 1, 0], M[:, 1, 1] = cy, -sy, sy, cy

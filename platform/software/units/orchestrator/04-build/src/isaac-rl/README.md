@@ -600,6 +600,22 @@ Decision:
     margin of 1.0 the time is the same, so the torque rows do not bind on these legs.
   * **Figure:** `img/p4_timing_<tag>.png` (`scripts/p4_timing_plot.py`, CI cell-render; data
     `benchmarks/p4_timing_<tag>.json`).
+* **The drive under feedforward model error (Gen 3, coordinator 2026-12-20).** A speed-only policy cannot offset a
+  static sag. The first Gen 3 iterations timed out on 21 % of episodes: the reference was reached, but the joints
+  settled 0.24 deg (p50) / 0.58 deg (p90) off the goal.
+  * **The settle integral** (`transit_env.KI_SETTLE_PER_S` = 5/s x Kp, speed-only generations and the baseline
+    playback):
+    - it integrates only while the streamed target is at rest;
+    - it is off (zero and reset) whenever the target moves, so it never integrates the ramp's lag;
+    - it is clamped to a quarter of the effort limit.
+  * **Not done:** the continuous integral (0.86 mm with an exact model, above the 0.5 mm plan margin) and a wider plan
+    margin (only from bench data, MCORE-273).
+  * **The control:** the TOPP-RA baseline played back under identical Gen 3 DR. `transit_env.PerEpisodeRNG` draws each
+    evaluation episode's DR from (seed, its index in the held-out order), whatever order the envs reset in.
+  * **Grading:** Gen 3 succeeds at least as often as the control and adds no native red beyond it. Every failure is
+    split into drive-caused (it also happens on the baseline or at slow speed) and policy-caused.
+  * **The drive-accuracy study:** `p4_eval.py --ff-scale X --settle on` on the baseline playback, X = 0.85 to 1.15,
+    finds the feedforward accuracy that keeps the path within 0.5 mm.
 * **Gen 4 gate (added):** the mean cycle on the held-out legs is at least as fast as the baseline's playback, with 0
   red, 0 drop and slip within the limit under DR. Otherwise the runtime uses the baseline and Isaac Sim stays the test
   tool.
