@@ -18,7 +18,8 @@
   "goal_tol_deg": 0.5,
   "goal_tol_mm": 2.0,
   "iterations": 1500,
-  "notes": "wafer legs through HUB_WAFER_DEG, 30 deg paddle tilt bound; vacuum and gravity-only episodes (gravity-only only on legs feasible at the sampled friction angle)"
+  "notes": "wafer legs through HUB_WAFER_DEG, 30 deg paddle tilt bound; vacuum and gravity-only episodes (gravity-only only on legs feasible at the sampled friction angle)",
+  "residual": true
  },
  "ppo": {
   "num_envs": 2048,
@@ -67,7 +68,7 @@
  "gpu_hours_other_attempts": {},
  "checkpoint": "model_297.pt",
  "checkpoint_sha256": "1a0a0ce5006ed5ba46689e4e3bce0077b4025f3930b3730357deebc5856880b4",
- "git_commit": "1f5ba8c42441f05fc48c5233b524e409e0707e12",
+ "git_commit": "9594df79164bdc0466b4d8696745880b94fd60c2",
  "commands": [
   "WSL: twin-native/bench/p4_refs.py plan --split train --n 1200 --seed 266 --out store_train.jsonl --workers 2",
   "P4_STORE=<store> P4_HELDOUT=<held-out> python .work/train_chunks.py 2 298 .work/p4/gen2 .work/p4/gen1/<final model>",

@@ -1,0 +1,62 @@
+{
+ "plane_item": "MCORE-266",
+ "files": {
+  "heldout.jsonl": 166884
+ },
+ "store_bytes": 166884,
+ "groups": {
+  "heldout:random": {
+   "pairs": 105,
+   "status": {
+    "ok": 105
+   },
+   "ok": 105,
+   "cpu_h": 1.716,
+   "plan_s_mean": 40.69,
+   "plan_s_p95": 110.57,
+   "intervals": 21277,
+   "bisected": 4473,
+   "min_margin_mm": 0.01,
+   "planner_failure_rate": 0.0,
+   "proof_failed": 0,
+   "ref_s_mean": 3.23,
+   "band": 0
+  },
+  "heldout:recipe": {
+   "pairs": 6,
+   "status": {
+    "ok": 6
+   },
+   "ok": 6,
+   "cpu_h": 0.291,
+   "plan_s_mean": 165.8,
+   "plan_s_p95": 311.4,
+   "intervals": 2610,
+   "bisected": 55,
+   "min_margin_mm": 0.1,
+   "planner_failure_rate": 0.0,
+   "proof_failed": 0,
+   "ref_s_mean": 6.896,
+   "band": 0
+  },
+  "heldout:stored": {
+   "pairs": 8,
+   "status": {
+    "ok": 5,
+    "plan_failed": 3
+   },
+   "ok": 5,
+   "cpu_h": 0.826,
+   "plan_s_mean": 369.03,
+   "plan_s_p95": 874.46,
+   "intervals": 1070,
+   "bisected": 21,
+   "min_margin_mm": 0.1,
+   "planner_failure_rate": 0.375,
+   "proof_failed": 0,
+   "ref_s_mean": 3.382,
+   "band": 0
+  }
+ },
+ "cpu_h_total": 2.833
+}

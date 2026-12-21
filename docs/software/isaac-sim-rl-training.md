@@ -12,7 +12,7 @@ Every evaluated path is checked by `mcore_twin_native` on the strict twin and by
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
 | 0 | kinematic reach | 95.0 % | **PASS** | 194 | 99.5 % | 0.0 % | 0.5 % | 0.0 % | 0.0 % | -1.20 | 2.19 | 23228 / 3704 | 0.60 |
 | 1 | full static cell | 97.0 % | **PASS** | 278 | 100.0 % | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.00 | 4.82 | 321708 / 0 | 0.79 |
-| 2 | wafer-on-fork physics | 98.0 % | **PASS** | 116 | 100.0 % | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.00 | 5.17 | 143796 / 0 | 1.09 |
+| 2 | wafer-on-fork physics | 98.0 % | **PASS** | 152 | 100.0 % | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.00 | 5.25 | 191364 / 0 | 1.09 |
 | 3 | articulated cell, tool payloads, full DR | 99.0 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
 | 4 | Pareto cycle time | 99.5 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
 
@@ -38,7 +38,7 @@ Every evaluated path is checked by `mcore_twin_native` on the strict twin and by
 
 ![Gen 2 rollouts](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_gen2_rollouts.gif)
 
-*Gen 2 (wafer-on-fork physics): deterministic policy on the evaluation batch, native-checked; success 100.0 %, collision 0.0 %, 116 episodes.*
+*Gen 2 (wafer-on-fork physics): deterministic policy on the evaluation batch, native-checked; success 100.0 %, collision 0.0 %, 152 episodes.*
 
 ## Gen 0 stall and the planner-guided residual (decision C+A)
 
@@ -121,18 +121,18 @@ Store size 2.8 MB (JSON lines, `.work`, not committed); total 2.68 CPU-h. Gen 0 
 
 ![Gen 2 tracking](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_gen2_tracking.png)
 
-*Simulation (PhysX). Gen 2, 116 evaluation episodes: the executed path against the commanded polyline (cross-track), worst 0.038 mm (link or TCP), worst at a reference corner 0.038 mm; SW-ORC plan margin 0.5 mm.*
+*Simulation (PhysX). Gen 2, 152 evaluation episodes: the executed path against the commanded polyline (cross-track), worst 0.038 mm (link or TCP), worst at a reference corner 0.038 mm; SW-ORC plan margin 0.5 mm.*
 
 | body | median episode [mm] | p99 [mm] | worst [mm] | worst at a corner [mm] |
 |---|---:|---:|---:|---:|
-| tcp | 0.014 | 0.027 | 0.034 | 0.034 |
+| tcp | 0.014 | 0.031 | 0.034 | 0.034 |
 | base_link | 0.000 | 0.000 | 0.000 | 0.000 |
 | link1 | 0.001 | 0.003 | 0.003 | 0.003 |
-| link2 | 0.008 | 0.016 | 0.020 | 0.020 |
+| link2 | 0.008 | 0.017 | 0.020 | 0.020 |
 | link3 | 0.010 | 0.023 | 0.031 | 0.031 |
-| link4 | 0.012 | 0.027 | 0.038 | 0.038 |
-| link5 | 0.011 | 0.024 | 0.034 | 0.034 |
-| link6 | 0.011 | 0.024 | 0.033 | 0.033 |
+| link4 | 0.012 | 0.030 | 0.038 | 0.038 |
+| link5 | 0.011 | 0.027 | 0.034 | 0.034 |
+| link6 | 0.011 | 0.028 | 0.033 | 0.033 |
 
 ![Tracking study](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_tracking_study.png)
 
@@ -146,7 +146,7 @@ Per successful held-out leg: the executed time against the planner reference's t
 |---|---:|---:|---:|---|---:|---:|
 | 0 | 193 | 2.19 | 1.563 | 0.716 (0.612-0.799) | 0 % | 0.0 |
 | 1 | 278 | 4.822 | 3.585 | 0.757 (0.665-0.815) | 0 % | 10.834 |
-| 2 | 116 | 5.165 | 3.426 | 0.681 (0.582-0.765) | 0 % | 48.917 |
+| 2 | 152 | 5.246 | 3.479 | 0.679 (0.582-0.765) | 0 % | 54.684 |
 
 ## Domain randomisation (Gen 3 and Gen 4)
 
@@ -196,7 +196,7 @@ Not randomised: lighting, camera intrinsics (the transit policy sees no camera (
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 0 | 194 | 23228 | 3704 | 5406 | 0 | 0 | 0 |
 | 1 | 278 | 321708 | 0 | 0 | 0 | 0 | 0 |
-| 2 | 116 | 143796 | 0 | 0 | 0 | 0 | 0 |
+| 2 | 152 | 191364 | 0 | 0 | 0 | 0 | 0 |
 
 ## Design decisions
 
