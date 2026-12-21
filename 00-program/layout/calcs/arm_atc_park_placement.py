@@ -16,6 +16,10 @@ entry [480.0, 366.22, 452.99] / [0, 40, 90] exactly, otherwise the script stops.
 The envelope is the ARM-ATC export (02-design/cad/export/ARM-ATC.step) tessellated and transformed into the bench
 frame (deck top z = 186.18, plan.md 3.1).
 
+Status 2026-12-21 (PR #114): the computed entry is NOT yet written to placements.yaml. Any edit to that file
+changes the SW-ORC transit geometry hash (mcore_orc/cell.py geometry_hash), so the entry lands with the SW-ORC
+follow-up PR after #112, together with a transit re-plan.
+
     /Users/raybello/.venvs/mcore-cad/bin/python 00-program/layout/calcs/arm_atc_park_placement.py \
         > 00-program/layout/calcs/arm_atc_park_placement_output.txt
 """
