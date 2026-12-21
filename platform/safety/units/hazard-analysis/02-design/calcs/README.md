@@ -6,8 +6,8 @@ script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name t
 
 | # | Calc | Requirement | Result |
 |---|---|---|---|
-| 1 | Solvent inventory incl. waste (EBR PGMEA-based) | SAF-HAZ-R05 | 950 ml ≤ 1000 ml, PASS (50 ml margin) |
-| 2 | Secondary containment per stream | SYS-017, SAF-HAZ-R08 | ≥ 4928 ml in total, 5 compartments |
+| 1 | Solvent inventory incl. waste (EBR PGMEA-based, CTS waste 60 ml counted since 2026-12-21) | SAF-HAZ-R05 | 580 ml ≤ 1000 ml with the refill rule (SOP S1), PASS (420 ml margin); 1010 ml if every bottle and both wastes were full at once, which the rule rules out |
+| 2 | Secondary containment per stream | SYS-017, SAF-HAZ-R08 | ≥ 4994 ml in total, 6 compartments (resist and CTS waste on CTS-SPN) |
 | 3 | Spill vapour dilution (EPA pool-evaporation model) | SAF-HAZ-R09 | acetone 6.2 % LEL (18.6 % at 3× evaporation), PASS |
 | 4 | Heater cutoff vs auto-ignition | SAF-HAZ-R10 | CUR-HOT PASS at 215 °C (the one hotplate, ADR-0021) (100 °C; CUR-HOT-R01 v1.2, was 220 °C → FAIL) |
 | 5 | Stop response-time budget | SYS-016, SAF-HAZ-R07 | 96 ms allocated ≤ 100 ms (4 ms margin; measured at M3) |
@@ -23,14 +23,16 @@ script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name t
 * Calc 5 is an allocation, not a measurement. Component times come from the parts ELC-PWR and
   FRM-ENC choose; IT-01…IT-03 in `../interlocks.md` measure the real chain.
 
-## Output (2026-12-14, SAF-HAZ 03-review)
+## Output (2026-12-21, PGM-REQ catch-up MCORE-61: CTS waste counted, refill rule; was 2026-12-14 SAF-HAZ 03-review)
 ```
 ## 1. Solvent inventory (SAF-HAZ-R05, limit 1000 ml incl. waste)
   acetone supply bottle (strip)                   250 ml
   IPA supply bottle (rinse)                       250 ml
   EBR solvent, coat station (PGMEA-based, CTS-SPN-R04 v1.2)    50 ml
   waste: solvent                                  400 ml
-  TOTAL acetone/IPA/EBR incl. waste: 950 ml -> PASS (margin 50 ml)
+  waste: CTS spin-off (EBR + resist, CTS-SPN-R12)    60 ml
+  every solvent bottle and both solvent wastes full at once: 1010 ml (over 1000 ml by 10 ml; a state the refill rule rules out)
+  with the refill rule (supplies full, wastes emptied, + 30 ml resist barrel): 580 ml -> PASS (margin 420 ml)
   solvent use per wafer (ASSUMED): 27 ml -> waste bottle full after 14 wafers; acetone supply lasts 16 wafers (SYS-012 needs 10)
 
 ## 2. Secondary containment (SYS-017 >= 110 % of all liquid; R08 one compartment per stream)
@@ -39,8 +41,9 @@ script header; ASSUMED inputs belong to the named unit, UNVERIFIED inputs name t
   compartment solvent  : liquid   950 ml -> needs >=  1045 ml
   compartment aqueous  : liquid  2000 ml -> needs >=  2200 ml
   compartment resist   : liquid    30 ml -> needs >=    33 ml
-  TOTAL liquid 4480 ml -> containment >= 4928 ml
-  if all trays share the WET footprint 330 x 300 mm (0.099 m2): min wall height 49.8 mm (before compartment walls)
+  compartment cts-waste: liquid    60 ml -> needs >=    66 ml
+  TOTAL liquid 4540 ml -> containment >= 4994 ml
+  if all trays share the WET footprint 330 x 300 mm (0.099 m2): min wall height 50.4 mm (before compartment walls)
 
 ## 3. Solvent vapour dilution (SAF-HAZ-R09, <= 25 % LEL in the exhaust)
   acetone x1 evap: 0.126 g/s -> 0.156 % vol =   6.2 % LEL -> PASS

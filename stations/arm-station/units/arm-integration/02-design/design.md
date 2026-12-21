@@ -403,12 +403,20 @@ Every other pair keeps 1.0 mm.
   analysis covers the final 15 mm only (item 31; SAF-HAZ intake
   [MCORE-243](https://plane.raybello.com/voltpak/browse/MCORE-243/), ramp confirmation
   [MCORE-244](https://plane.raybello.com/voltpak/browse/MCORE-244/)).
+  **PGM-REQ catch-up 2026-12-21** (`00-program/requirements/calcs/arm_cat1_holdtime.py`, ICD-09 §9.5, SAF-HAZ M-11):
+  with mains present the ramp ends at 175 ms (300 ms with a wafer) against K5 ≥ 403 ms, provided the Cat 1 stop is
+  a constant-deceleration ramp and does not reuse the 100 ms jerk ramp of ordinary moves (366 / 400 ms with it). A
+  **mains drop** is different: the safety controller and the arm rail lose power within ≈ 12–40 ms, so there is no
+  controlled stop and the arm sags from wherever it is; the owner decides on a ≈ 0.5 F rail buffer + mains-fail input.
 
 **Proximity sensor (owner question).** It is worth it. A seated arm is a safety-relevant state: it releases the door
 lock (SF-11). Joint readback alone cannot tell "seated" from "held by friction 1° off the seat after a sag", and the
 B601-DM encoders are UNVERIFIED after a power cycle. Recommendation: one diffuse optical sensor in the P09 head,
 looking up at link6 through a 4 mm hole, on a spare ELC-IOB digital input, about $25 (ASSUMPTION). That input is a
-cross-unit change (ELC-IOB channel map, PGM-REQ): intake [MCORE-245](https://plane.raybello.com/voltpak/browse/MCORE-245/); not in this BOM until a channel is confirmed.
+cross-unit change (ELC-IOB channel map, PGM-REQ): intake [MCORE-245](https://plane.raybello.com/voltpak/browse/MCORE-245/).
+**Channel confirmed 2026-12-21 (PGM-REQ catch-up):** `arm_park_seated` on ELC-IOB X-J6.11 (DI24, 24 V PNP, census
+#147; ICD-06 `din/arm_park_seated`; ICD-09 §9.5). ARM-INT adds the sensor and its bracket hole to this BOM and the
+P09 head in its next PR; `parked` then needs the joint readback **and** this input.
 
 **Carvera-milled parts** (AGENTS.md §3b):
 

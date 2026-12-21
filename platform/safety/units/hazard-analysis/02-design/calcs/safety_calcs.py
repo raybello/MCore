@@ -60,6 +60,9 @@ INVENTORY_ML = [
     ("waste: iodide", "iodide", 500, False),
     ("waste: Cr etch", "oxidiser", 500, False),
     ("waste: solvent", "solvent", 400, True),
+    # PRC-RCP Q16/Q11 (MCORE-276, PGM-REQ catch-up 2026-12-21): the CTS-SPN 60 ml waste bottle (EBR + resist spin-off,
+    # CTS-SPN-R12) is solvent too; it sits in its own PP cup on the coat station (CTS-SPN M11, 103 ml), not in WET.
+    ("waste: CTS spin-off (EBR + resist, CTS-SPN-R12)", "cts-waste", 60, True),
     ("waste: aqueous rinse", "aqueous", 1000, False),
 ]
 # per-wafer use, ASSUMED from WET-BNC-R02 puddle 3-5 ml (upper value) x refreshes; PRC-RCP confirms.
@@ -101,7 +104,16 @@ def main() -> None:
     for item, stream, v, c in INVENTORY_ML:
         if c:
             p(f"  {item:45s} {v:5d} ml")
-    p(f"  TOTAL acetone/IPA/EBR incl. waste: {solvent} ml -> {'PASS' if solvent <= 1000 else 'FAIL'} (margin {1000 - solvent} ml)")
+    p(f"  every solvent bottle and both solvent wastes full at once: {solvent} ml "
+      f"({'within' if solvent <= 1000 else 'over'} 1000 ml by {abs(1000 - solvent)} ml; a state the refill rule rules out)")
+    # Refill rule (SOP S1 step 0, PRC-RCP Q11): both solvent wastes are emptied at every solvent supply refill. Waste
+    # only fills from what was dispensed since, so supply + waste never exceeds the supplies as loaded plus the
+    # resist barrel (S1813 is PGMEA-carried, counted whole).
+    supplies = sum(v for i, st, v, c in INVENTORY_ML if c and not i.startswith("waste"))
+    resist = sum(v for _, st, v, _ in INVENTORY_ML if st == "resist")
+    managed = supplies + resist
+    p(f"  with the refill rule (supplies full, wastes emptied, + {resist} ml resist barrel): {managed} ml -> "
+      f"{'PASS' if managed <= 1000 else 'FAIL'} (margin {1000 - managed} ml)")
     per_wafer_solvent = PER_WAFER_ML["acetone"] + PER_WAFER_ML["IPA"] + PER_WAFER_ML["EBR"]
     p(f"  solvent use per wafer (ASSUMED): {per_wafer_solvent} ml -> waste bottle full after "
       f"{400 // per_wafer_solvent} wafers; acetone supply lasts {250 // PER_WAFER_ML['acetone']} wafers (SYS-012 needs 10)")

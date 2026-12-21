@@ -1,0 +1,27 @@
+=== A  Safety-relay trip, mains present (e-stop, door, enabling release, SF-13) ===
+  no wafer, constant decel (ARM-INT F1): detection + ramp from 250 mm/s         175 ms    K5 opens >= 403 ms: margin 228 ms; ADR-0019 rule (+100 ms) PASS
+  no wafer, jerk-limited 10 m/s^3 (if the move ramp is reused): detection + ramp from 250 mm/s        366 ms    K5 opens >= 403 ms: margin 37 ms; ADR-0019 rule (+100 ms) FAIL
+  wafer on paddle, constant decel (ARM-INT F1): detection + ramp from 250 mm/s        300 ms    K5 opens >= 403 ms: margin 103 ms; ADR-0019 rule (+100 ms) PASS
+  wafer on paddle, jerk-limited 10 m/s^3 (if the move ramp is reused): detection + ramp from 250 mm/s        400 ms    K5 opens >= 403 ms: margin 3 ms; ADR-0019 rule (+100 ms) FAIL
+  -> A1 ramp completes inside the hold time with the ARM-INT F1 profile: PASS (worst 300 ms vs K5 >= 403 ms, margin 103 ms)
+  -> A2 condition: the Cat 1 stop ramp must not reuse the 100 ms jerk ramp of ordinary moves; with it the stop
+     takes 366 ms (no wafer) / 400 ms (wafer) against K5 >= 403 ms: the ADR-0019 +100 ms rule fails in both.
+  -> A3 rail: stop energy 0.54 J lifts the arm rail to 27.36 V <= 28 V (ELC-PWR D3); the Seeed discharge
+     module (LL-23) is not credited here; IT-11 measures K5, ARM STOP and the rail with LL-23 fitted.
+
+=== B  Mains drop (all PSUs lose input at once) ===
+  PS1 hold-up at full load (HRP-600-24, UNVERIFIED)                              16 ms    
+  PS1 hold-up scaled to the 310 W plausible load (bulk energy fixed, ASSUMPTION)         33 ms    
+  bus capacitance 6700 uF from 24.5 V to the 18 V drive dropout                0.93 J     
+    ... carries the arm alone at 150 W (moving) for                             6.2 ms    
+    ... carries the arm alone at 240 W (peak) for                               3.9 ms    
+  arm keeps drive power after the mains drops (upper estimate)                   40 ms    
+  PS3 hold-up at 115 VAC (safety controller supply; then every SO output drops, K5 too)         12 ms    no 400 ms off-delay without controller power
+  -> B1 a controlled stop needs 300 ms of drive power; a mains drop leaves <= 40 ms and nobody asserts ARM STOP first: the stop is uncontrolled (Cat 0 in effect).
+     The brakeless B601-DM coasts and sags under gravity from wherever it is (ADR-0019, SAF-HAZ M-03/M-11).
+     The front-door guard locks are power-to-unlock (ICD-09 9.5): doors stay locked through the drop.
+  buffer for a controlled stop at 150 W (moving) over 300 ms                     45 J     = 0.33 F from 24.5 V to 18 V
+  buffer for a controlled stop at 240 W (peak) over 300 ms                       72 J     = 0.52 F from 24.5 V to 18 V
+  -> B2 lever (owner question, not decided here): a 24 V DC buffer on the arm rail of about 0.5 F class plus
+     a mains-fail signal into the safety controller that starts the Cat 1 stop; otherwise accept the residual
+     (M-11): exposure is development mode with a door open, at <= 250 mm/s, during a mains failure.

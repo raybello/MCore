@@ -70,7 +70,10 @@ EF 8DI expansion. The WET valve rail is **24 V** (was written 12 V here; every m
 | **ARM OFF request** (new) | ELC-IOB output → safety-controller input **I19**, 24 V = keep the arm on. For an SF-11 door request SW-ORC parks the arm, then the IOB drops the request and K5 opens; the doors unlock only after that (below) | ELC-PWR design §3, §8 |
 | Arm-power state | an auxiliary contact of K5 to an IOB input (`arm_power`); the front-door guard locks release only with K5 open (SF-11) | ADR-0019; SAF-HAZ SF-11 |
 | Guard locks | front-door coded guard-locking switches, **power-to-unlock**, OSSD pair = door closed **and** locked, chainable L + R, PL d class (FRM-ENC: Pilz PSENmlock mini; coil ≤ 4 W each). Lock supply: **PS3 → F43 2 A → K5A NC → K5B NC → IOB unlock relay → coils**. **Unlock rule (SF-11, Project Manager decision Q2 on the FRM-ENC design, PR #56, [MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/)):** the front doors unlock only with K5 (arm power) open **and** the MAIN motion and heater rails off, and the IOB requesting the unlock. With control power lost the doors stay locked (tool-operated auxiliary release on each switch). In development mode (§9.8) the doors may unlock with the arm powered under the key + enabling device | FRM-ENC-R02, R15; SAF-HAZ SF-11; ELC-PWR-R12 |
-| No brake | the B601-DM has no joint brakes (ADR-0019); after K5 opens the arm rests on its park rest (ARM-INT P04) | ADR-0019; ARM-INT design §6.2 |
+| No brake | the B601-DM has no joint brakes (ADR-0019); after K5 opens a parked arm rests seated on the park cradle P07–P11 (ARM-INT, [MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/)); away from the cradle it sags under gravity | ADR-0019; ARM-INT design §6.2 |
+| **Hold time vs ramp** ([MCORE-244](https://plane.raybello.com/voltpak/browse/MCORE-244/)) | safety-relay trip with mains present: detection ≤ 50 ms + ramp from 250 mm/s = **175 ms** (2 m/s²) / **300 ms** (1 m/s², wafer) vs K5 open ≥ 403 ms: margin 228 / 103 ms, ADR-0019 rule K5 ≥ stop + 100 ms met. **Condition:** the Cat 1 stop ramp is a constant-deceleration ramp; it must not reuse the 100 ms jerk ramp of ordinary moves (that gives 366 / 400 ms and fails the rule). Rail rise from the stop energy 27.36 V ≤ 28 V; the Seeed discharge module LL-23 is not credited and is fitted for IT-11 | `00-program/requirements/calcs/arm_cat1_holdtime.py` A; ARM-INT calcs F1, E; ELC-PWR calcs D1–D3 |
+| **Mains drop** ([MCORE-243](https://plane.raybello.com/voltpak/browse/MCORE-243/)) | no controlled stop: PS1 hold-up + bus capacitance give the arm ≤ 40 ms of drive power (HRP-600 16 ms at full load, UNVERIFIED) and the safety controller (PS3, 12 ms at 115 VAC) drops every output without the 400 ms off-delay; the arm coasts and sags from wherever it is. The guard locks are power-to-unlock, so the doors stay locked. Accepted as SAF-HAZ M-11 (medium after mitigation) pending the owner's choice: a ≈ 0.5 F 24 V buffer on the arm rail + a mains-fail input that starts the Cat 1 stop (45–72 J for 300 ms) | `arm_cat1_holdtime.py` B; SAF-HAZ FMEA M-11 |
+| **Park seated input** ([MCORE-245](https://plane.raybello.com/voltpak/browse/MCORE-245/)) | `arm_park_seated`: diffuse optical sensor in the ARM-INT P09 cradle head looking at link6, 24 V PNP, on ELC-IOB X-J6.11 (DI24, spare until now). SW-ORC reports `parked` only when the joints are within 0.5° of the park pose **and** this input is on; the SF-11 unlock rule below uses that `parked` | ARM-INT design §6.2; ELC-IOB census #147 |
 
 ## 9.6 Relay status to ELC-IOB (ELC-PWR-R05)
 **Connectors (ELC-PWR side):** Phoenix MC 1.5/10-ST-3.81 × 2. Besides the list below the IOB takes (ELC-PWR design §11,
@@ -113,7 +116,10 @@ WET PERMIT (relay #2) = MAIN ok AND extraction airflow proven AND no leak AND WE
 key not in DEV. It enables the WET valve rail and closes the normally-open pressure-pot vent; its loss also opens the
 heater rail (ignition removal). Response ≤ 1 s for airflow and leak (SAF-HAZ SF-05, SF-06).
 
-**As designed** (ELC-PWR R14, WET-EXH design §4; [MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/)):
+**As designed** (ELC-PWR R14, WET-EXH design §4; [MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/),
+checked against the ELC-IOB census 2026-12-21: `airflow`, `leak_1`, `leak_2` on M-J4.14–16; `shutter_open`,
+`shutter_closed`, `level_OX/IOD/SOL/AQ` on X-J7; shutter valve **V22** (WET-EXH's "V20", renumbered in ICD-07 §7.5) on
+M-J6.7, unswitched 24 V; `fan_run` to the site-fan outlet relay on M-J16.10; SDP810 Δp on X-J11):
 * `airflow` = WET-EXH **Dwyer 1910-00 NO contact** on the Ø80 orifice (closed = flow ≥ 100 m³/h), 24 V, ≥ 10 mA
   wetting, in series with the key NC (B14 on I11).
 * `leak_1` = 1 optical sensor in the sub-enclosure; `leak_2` = 3 optical sensors in series in the cabinet; sensors
@@ -129,6 +135,8 @@ heater rail (ignition removal). Response ≤ 1 s for airflow and leak (SAF-HAZ S
 | SAFETY-OK removal → STBY low | T: oscilloscope, enable input vs STBY, ≤ 100 µs (ELC-MCB 05) |
 | FAULT closed = healthy | T: unpower and hang each board, IOB reads fault (ELC-MCB, ELC-IOB 05) |
 | Cat 1 sequence, K5 ≤ 0.5 s | T: oscilloscope on ARM STOP and K5 with the arm at 250 mm/s (SAF-HAZ IT-01, IT-11) |
+| Ramp inside the hold time | T: same capture with a wafer on the paddle: arm at rest ≤ 303 ms (K5 − 100 ms) after the trigger; record the ramp shape (constant deceleration) and the rail with LL-23 fitted (SAF-HAZ IT-11) |
+| Park seated input | T: seat / lift the arm by 1° on J2 at the cradle, `arm_park_seated` follows; door unlock refused when off (SAF-HAZ IT-11) |
 | SF-13 | T: detector test button opens MAIN (SAF-HAZ IT-13) |
 | Development mode | T: SAF-HAZ IT-14 (key, enabling device, WET PERMIT forced off) |
 
@@ -137,7 +145,7 @@ heater rail (ignition removal). Response ≤ 1 s for airflow and leak (SAF-HAZ S
 |---|---|---|
 | 09-1 | Connector types and pin-outs: **closed on the ELC-PWR side** 2026-12-14 (§9.2, §9.3, §9.6); ELC-MCB and ELC-IOB confirm the mating halves | ELC-MCB, ELC-IOB |
 | 09-2 | Does the B601-DM controller have a hardware stop input? If yes, ARM STOP goes there directly (UNVERIFIED) | ARM-INT |
-| 09-3 | ELC-IOB isolated input count: 16 (R05) vs ≥ 25 needed by §9.4 + §9.6: allocated to the ELC-IOB expansion board (ELC-IOB-R08) | ELC-IOB |
+| 09-3 | ELC-IOB isolated input count: **closed** 2026-12-21: 66 DI24 built (IOB-M 34, IOB-X 32), 51 used, 15 spare (29 %), all 25 safety-chain inputs on M-J2…J4 (ELC-IOB design §2, census) | — |
 | 09-4 | Heat/smoke detector part and rating: **closed** (§9.7: B13 photoelectric + B18 heat, Form C / NC, 24 V) | — |
 | 09-5 | Safety-relay part: **closed** (Pilz PNOZmulti 2 m B0 772100 + EF 8DI; PL d per function, ELC-PWR calc I) | — |
 | 09-6 | SAFETY-OK source ≥ 32 mA: **met** (ELC-PWR calc E); FAULT input "on" current ≤ 2 mA stays with ELC-IOB-R05 | ELC-IOB |
@@ -145,6 +153,7 @@ heater rail (ignition removal). Response ≤ 1 s for airflow and leak (SAF-HAZ S
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-21 | PGM-REQ catch-up (M3/M4 intakes): §9.5 hold time vs Cat 1 ramp with the constant-deceleration condition ([MCORE-244](https://plane.raybello.com/voltpak/browse/MCORE-244/)), mains-drop behaviour ([MCORE-243](https://plane.raybello.com/voltpak/browse/MCORE-243/)), park seated input `arm_park_seated` ([MCORE-245](https://plane.raybello.com/voltpak/browse/MCORE-245/)), no-brake row points at the park cradle; §9.9 WET-EXH signals checked against the ELC-IOB census ([MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/)); §9.10 two tests; 09-3 closed | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-15 | PGM-REQ catch-up #3 (MCORE-61 PR #79): §9.4 heading and table: MCB-C added, 4 FAULT return lines named ([MCORE-231](https://plane.raybello.com/voltpak/browse/MCORE-231/)). §9.6/§9.7: `heat_smoke` split into `smoke_B13` and `heat_B18` ([MCORE-232](https://plane.raybello.com/voltpak/browse/MCORE-232/)). | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | PGM-REQ catch-up #2, ELC-PWR as designed (PR #54, #57): §9.1 rails and PSUs, WET valve rail **24 V**, FFU tap; §9.2 connector MSTB 2.5/2, 24.5 V set point; §9.3 SAFETY-OK from K1 + K2 aux, 4 × 50 mA PTC, MC 1.5/4 connector; §9.5 K5A/K5B 403–448 ms, F20 15 A, ARM STOP tap, new **ARM OFF request** (I19), guard-lock supply and **unlock rule: K5 open and MAIN motion + heater rails off** (FRM-ENC Q2); §9.6 IOB connectors and added inputs/outputs; §9.7 two diverse detectors B13 (150, 330) + B18 (275, 485), PL d; §9.8 **Cat 1 on enabling release**, wiring; §9.9 airflow/leak contacts, 30 s on-delay; 09-1/09-4/09-5 closed, 09-3 allocated ([MCORE-162](https://plane.raybello.com/voltpak/browse/MCORE-162/), [MCORE-163](https://plane.raybello.com/voltpak/browse/MCORE-163/), [MCORE-166](https://plane.raybello.com/voltpak/browse/MCORE-166/), [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/), [MCORE-148](https://plane.raybello.com/voltpak/browse/MCORE-148/), [MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/)) | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |
 | 2026-12-14 | One hotplate (owner decision 38, ADR-0021): §9.1 heater rail feeds the one CUR-HOT SSR | agent:claude-arm-int for PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)) |

@@ -206,6 +206,34 @@ def check_gates(rep: Report) -> None:
             rep.err(unit["id"], f"gate {g} is a design gate; a unit's release gate must be one of M0…M6")
 
 
+# Recipe folders whose files the orchestrator runs or PRC-RCP releases (PRC-RCP-R06, design section 7, Q9; MCORE-276).
+RECIPE_GLOBS = ("platform/process/units/recipes/02-design/recipes/*.yaml",
+                "platform/software/units/orchestrator/02-design/orc/mcore_orc/recipes/*.yaml")
+
+
+def recipe_signing_errors(root: Path, people: set[str]) -> list[tuple[str, str]]:
+    """(path, message) for every recipe with ``status: frozen`` whose ``signed_by`` is not a human in people.yaml.
+
+    Only a human (the owner) may sign a recipe frozen; agents never set ``signed_by`` (AGENTS.md 4). Drafts are free.
+    Paths are POSIX, relative to ``root``. Files without a ``status`` key (e.g. process-windows.yaml) are skipped.
+    """
+    out = []
+    for pattern in RECIPE_GLOBS:
+        for path in sorted(root.glob(pattern)):
+            rel = path.relative_to(root).as_posix()
+            try:
+                data = load_yaml(path) or {}
+            except Exception as exc:  # noqa: BLE001 - a broken recipe file is itself a violation
+                out.append((rel, f"cannot read recipe: {exc}"))
+                continue
+            if not isinstance(data, dict) or data.get("status") != "frozen":
+                continue
+            signer = str(data.get("signed_by") or "")
+            if signer not in people:
+                out.append((rel, f"status: frozen needs signed_by a human in 00-program/people.yaml, not {signer!r}"))
+    return out
+
+
 def orphan_unit_folders(root: Path, seen_paths: set[str]) -> list[str]:
     """Unit folders (``*/**/units/*/unit.yaml``) that are not in the registry, as POSIX paths relative to ``root``.
 
@@ -236,6 +264,9 @@ def main(argv: list[str]) -> int:
         check_unit(unit, rep, people)
     if not wanted:
         check_gates(rep)
+    if not wanted:
+        for rel, msg in recipe_signing_errors(ROOT, people):
+            rep.err(rel, msg)
     for rel in orphan_unit_folders(ROOT, seen_paths):
         rep.err(rel, "unit folder not registered in 00-program/units.yaml")
     for w in rep.warnings:

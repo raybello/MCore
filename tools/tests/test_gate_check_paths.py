@@ -69,3 +69,27 @@ def test_utf8_unit_files_read_on_any_locale(tmp_path: Path) -> None:
 def test_real_repo_has_no_orphans() -> None:
     seen = {u["path"] for u in gate_check.registry()["units"]}
     assert gate_check.orphan_unit_folders(ROOT, seen) == []
+
+
+def _recipe(root: Path, rel: str, text: str) -> None:
+    f = root.joinpath(*rel.split("/"))
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text, encoding="utf-8")
+
+
+def test_frozen_recipe_needs_a_human_signer(tmp_path: Path) -> None:
+    """PRC-RCP Q9 (MCORE-276): a frozen recipe signed by nobody or by an agent fails; a draft or a human signer passes."""
+    d = "platform/process/units/recipes/02-design/recipes"
+    o = "platform/software/units/orchestrator/02-design/orc/mcore_orc/recipes"
+    _recipe(tmp_path, f"{d}/draft.yaml", "name: a\nstatus: draft\nsigned_by: null\n")
+    _recipe(tmp_path, f"{d}/ok.yaml", "name: b\nstatus: frozen\nsigned_by: raybello\n")
+    _recipe(tmp_path, f"{d}/windows.yaml", "version: 0.2.0\n")
+    _recipe(tmp_path, f"{o}/unsigned.yaml", "name: c\nstatus: frozen\nsigned_by: null\n")
+    _recipe(tmp_path, f"{o}/agent.yaml", "name: d\nstatus: frozen\nsigned_by: agent:claude-prc-rcp\n")
+    errs = gate_check.recipe_signing_errors(tmp_path, {"raybello"})
+    assert sorted(p for p, _ in errs) == [f"{o}/agent.yaml", f"{o}/unsigned.yaml"]
+
+
+def test_repo_recipes_pass_signing_rule() -> None:
+    assert gate_check.recipe_signing_errors(ROOT, gate_check.humans()) == []
+

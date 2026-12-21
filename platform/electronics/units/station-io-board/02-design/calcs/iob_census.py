@@ -54,7 +54,7 @@ SPARES = {
     "M-J3": [("DI24", 2)], "M-J4": [("DI24", 1)], "M-J6": [("DOLS", 2)],
     "M-J14": [("RS485", 1)], "M-J15": [("AO", 1)], "M-J16": [("DOSIG", 1)],
     "X-J3": [("DOLS", 3)], "X-J4": [("DOLS", 1)], "X-J5": [("DOLS", 5)],
-    "X-J6": [("DI24", 6)], "X-J7": [("DI24", 3)], "X-J10": [("DIOD", 1)], "X-J11": [("I2C", 2)],
+    "X-J6": [("DI24", 5)], "X-J7": [("DI24", 3)], "X-J10": [("DIOD", 1)], "X-J11": [("I2C", 2)],
     "X-J12": [("AIP", 3)], "X-J9": [], "X-J8": [],
 }
 # Channels that exist on the board but sit on no field connector (logic-side spares).

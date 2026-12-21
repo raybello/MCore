@@ -102,7 +102,7 @@ Words in brackets are optional. Board: A, B or both. All replies end in `ok` or 
 | G0/G1 | B | `G1 X<mm> Y<mm> A<deg> F<mm/s> R<deg/s>`; `A` alone = θ (board A keeps upstream `A B C` rotation vector) | R02 |
 | G28 | B | `G28 [A] [B] [C]` = home X / Y / θ (upstream letters = joint index) | R10 |
 | M100 | A | `M100 S<mN> L<mN> K<N/m>` enable force control (J5 → I²C) | R04 |
-| M101 | A | disable force control, hold Z | R04 |
+| M101 | A | disable force control and fold the accumulated force-loop Δz into the commanded pose (then `M50` and the next absolute `G1 Z` refer to the actual tip); `busy` while motion is queued, `error: limit` if the folded pose has no IK (ICD-06 §6.2; [MCORE-155](https://plane.raybello.com/voltpak/browse/MCORE-155/), implemented in 04-build `fold_force_offset()`) | R04 |
 | M110 | both | `M110 R<Hz> [P] [F] [E]` start `#T` stream, 1–1000 Hz | R06 |
 | M111 | both | stop the stream | R06 |
 | M120 | B | `M120 J<0|1> B` begin · `M120 J P<raw mm> Q<true mm>` add point · `M120 J C [S] [N<scale serial>] [T<°C>] [D<unix s>]` commit (+save) · `M120 J` report metadata | R03, R14 |

@@ -145,6 +145,7 @@ wet_pt1000,WET-BNC,RTD,X,X.RTD.01,X-J13,"X-J13.1,X-J13.2,X-J13.3",in,PT1000 3-wi
 led_scope_dim,PRS-OPT,AO,M,M.AO.01,M-J15,"M-J15.3,M-J15.4",out,"0-6 V DC (0-10 V capable), ref LDD -Vin",1,led/scope/current_a,,R07; intake MCORE-123,no PWM (DR-11); 0.30 A operating point
 rs485_feeders,FDR-TAP,RS485,M,M.RS485.01,M-J14,"M-J14.1,M-J14.2,M-J14.3,M-J14.4",io,RS-485,60,feeder/{addr}; ICD-06 6.6,,"R06; FDR-TAP-R03 (6 lanes, Modbus RTU 115200)",
 usb_host,SW-ORC,USB,M,M.USB.01,M-J17,M-J17,io,USB FS,0,ICD-06 6.1 role iob,,R06,isolated
+arm_park_seated,ARM-INT,DI24,X,X.DI24.24,X-J6,X-J6.11,in,"24 V PNP diffuse optical sensor (supply from X-J6 +24V_CONTACT, <= 25 mA)",2.3,din/arm_park_seated,,ARM-INT 6.2 (MCORE-245); SAF-HAZ SF-11,"true = link6 seen in the P09 head through the 4 mm hole; SW-ORC parked = joints within 0.5 deg AND this input (door-lock release, SF-11)"
 spare_M_DI24_28,spare,DI24,M,M.DI24.28,M-J3,M-J3.9,,,,,,R10 spare,"spare channel, pins reserved"
 spare_M_DI24_29,spare,DI24,M,M.DI24.29,M-J3,M-J3.10,,,,,,R10 spare,"spare channel, pins reserved"
 spare_M_DI24_30,spare,DI24,M,M.DI24.30,M-J4,M-J4.18,,,,,,R10 spare,"spare channel, pins reserved"
@@ -162,7 +163,6 @@ spare_X_DOLS_25,spare,DOLS,X,X.DOLS.25,X-J5,X-J5.7,,,,,,R10 spare,"spare channel
 spare_X_DOLS_26,spare,DOLS,X,X.DOLS.26,X-J5,X-J5.8,,,,,,R10 spare,"spare channel, pins reserved"
 spare_X_DOLS_27,spare,DOLS,X,X.DOLS.27,X-J5,X-J5.9,,,,,,R10 spare,"spare channel, pins reserved"
 spare_X_DOLS_28,spare,DOLS,X,X.DOLS.28,X-J5,X-J5.10,,,,,,R10 spare,"spare channel, pins reserved"
-spare_X_DI24_24,spare,DI24,X,X.DI24.24,X-J6,X-J6.11,,,,,,R10 spare,"spare channel, pins reserved"
 spare_X_DI24_25,spare,DI24,X,X.DI24.25,X-J6,X-J6.12,,,,,,R10 spare,"spare channel, pins reserved"
 spare_X_DI24_26,spare,DI24,X,X.DI24.26,X-J6,X-J6.13,,,,,,R10 spare,"spare channel, pins reserved"
 spare_X_DI24_27,spare,DI24,X,X.DI24.27,X-J6,X-J6.14,,,,,,R10 spare,"spare channel, pins reserved"
