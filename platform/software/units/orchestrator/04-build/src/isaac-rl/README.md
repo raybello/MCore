@@ -609,6 +609,26 @@ Decision:
     | WIO-CAS | 3 |
     | PRS-FST | 1 |
     | PRS-DCK | 1 |
+  * **Re-running the vacuum regime after a fork / paddle change** (the owner chose passive edge stops, designed after
+    PR #112). Run on RBPC:
+    1. **Re-export the fork geometry** into the twin and the GPU pack: ARM-WEE CAD, `p4_twin_pack`, `twin_rules`.
+    2. **Re-validate the stored transits:** `twin-native/bench/revalidate_stored.py --json
+       bench/revalidate_stored.json` and `bench/replan_tilt.py --json bench/replan_tilt.json --write`.
+    3. **Re-plan the held-out wafer legs:** `p4_refs.py plan --split heldout --n 900 --for-gen 2 --seed 9266 --out
+       <dir>/heldout.jsonl` (WSL).
+    4. **One command per variant** (`scripts/p4_vacuum_regime.py`, the same `<dir>` and the Gen 2 policy):
+       ```powershell
+       python scripts\p4_vacuum_regime.py --variant on       --ckpt <gen2 model.pt> --out <dir>\gate2
+       python scripts\p4_vacuum_regime.py --variant loss     --ckpt <gen2 model.pt> --out <dir>\gate2_loss
+       python scripts\p4_vacuum_regime.py --variant gravity  --ckpt <gen2 model.pt> --out <dir>\gate2_grav
+       python scripts\p4_vacuum_regime.py --variant control  --ckpt <gen2 model.pt> --out <dir>\slip_control
+       python scripts\p4_vacuum_regime.py --variant safestop --ckpt <gen2 model.pt> --out <dir>\safestop
+       ```
+       Copy `<dir>/heldout.jsonl` into each output directory first.
+    5. **Refresh the summaries and plots:**
+       - `p4_gen2_regate.py --compact <dir>`;
+       - `p4_tilt_exposure.py --compact <dir>\gate2\episodes.json`;
+       - copy `<dir>\safestop\landing.json` to `runs/p4/gen2_regate/safestop_landing.json`.
   * **These decide whether the paddle needs hardware retention (SW-ORC design Q17).**
   * **The SAF-HAZ FMEA has no row for the wafer leaving the paddle in transit.** The coordinator sends it to the hazard
     analysis.
