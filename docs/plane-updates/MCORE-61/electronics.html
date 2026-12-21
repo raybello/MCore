@@ -1,0 +1,8 @@
+<p><em>Source: <a href="https://github.com/raybello/MCore/pull/114">PR #114</a> branch MCORE-61-m3-m4-intake-catchup @ fff6100, 2026-12-21 (open, owner acceptance pending)</em></p><h1>ELC-IOB channel #147 and the arm hold time (2026-12-21)</h1>
+<p>Work items: <a href="https://plane.raybello.com/voltpak/browse/MCORE-245/">MCORE-245</a> (ELC-IOB), <a href="https://plane.raybello.com/voltpak/browse/MCORE-244/">MCORE-244</a> (ELC-PWR), <a href="https://plane.raybello.com/voltpak/browse/MCORE-148/">MCORE-148</a> (ELC-PWR / ELC-IOB); <a href="https://github.com/raybello/MCore/pull/114">PR #114</a>.</p>
+<ul>
+<li>ELC-IOB census #147 <code>arm_park_seated</code>: DI24 on X-J6.11, the former spare net <code>spare_X_DI24_24</code>, so the copper does not change. DI24 is 51 of 66 used (29 % spare); census PASS.</li>
+<li>ELC-PWR: K5 at 403–448 ms covers the arm Cat 1 ramp (175 / 300 ms) if the ramp is constant deceleration. On a mains drop the arm keeps ≤ 40 ms of drive power and has no controlled stop. The owner decides on a ≈ 0.5 F arm-rail buffer plus a mains-fail input.</li>
+<li>The WET-EXH signals of MCORE-148 are checked present: M-J4.14–16, X-J7, V22 on M-J6.7, <code>fan_run</code> on M-J16.10, SDP810 on X-J11.</li>
+</ul>
+<img src="https://raw.githubusercontent.com/raybello/MCore/fff6100/platform/electronics/units/station-io-board/02-design/img/io_census.png" alt="ELC-IOB I/O census" width="100%" height="auto" alignment="center">

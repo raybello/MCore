@@ -1,0 +1,9 @@
+<p><em>Source: <a href="https://github.com/raybello/MCore/pull/114">PR #114</a> branch MCORE-61-m3-m4-intake-catchup @ fff6100, 2026-12-21 (open, owner acceptance pending)</em></p><h1>ARM-ATC at the seated park; seated sensor; Cat 1 hold time (2026-12-21)</h1>
+<p>Work items: <a href="https://plane.raybello.com/voltpak/browse/MCORE-246/">MCORE-246</a> (ARM-ATC), <a href="https://plane.raybello.com/voltpak/browse/MCORE-245/">MCORE-245</a> (ELC-IOB), <a href="https://plane.raybello.com/voltpak/browse/MCORE-244/">MCORE-244</a> (ELC-PWR), <a href="https://plane.raybello.com/voltpak/browse/MCORE-243/">MCORE-243</a> (SAF-HAZ); <a href="https://github.com/raybello/MCore/pull/114">PR #114</a>.</p>
+<ul>
+<li>The ARM-ATC cell placement moves to the seated park [−147.5, −80, −30, −8, −8, −90]°: interface T at bench (664.3, 146.2, 510.8) mm, rotation [−48.74, −8.66, 42.24]°. <code>00-program/layout/calcs/arm_atc_park_placement.py</code> reproduces the old entry first.</li>
+<li>The park seated sensor (diffuse optical, in the P09 head) is wired to ELC-IOB X-J6.11. ARM-INT adds the sensor to its BOM and CAD next.</li>
+<li>The Cat 1 stop finishes inside the K5 hold time with ≥ 103 ms margin, provided the ramp is constant deceleration. A mains drop gives no controlled stop (FMEA M-11).</li>
+</ul>
+<img src="https://raw.githubusercontent.com/raybello/MCore/fff6100/00-program/layout/img/arm_atc_park_before_after.png" alt="ARM-ATC placement before (red) and after (green)" width="100%" height="auto" alignment="center">
+<p><em>ARM-ATC master before (red, retired park) and after (green, seated park) on the ARM-INT export, same camera.</em></p>
