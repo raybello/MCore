@@ -240,9 +240,10 @@ test tool.
 decelerates along the reference and holds. The deceleration is at most 2 rad/s² and limits the TCP to μ_min·g; there is
 no off-path motion (`TransitConfig.residual = False`). The same response applies to the baseline.
 
-The Gen 2 policy's off-path recovery failed: 0/63 inside the vacuum envelope kept the slip within 0.25 mm, and 8 ended in
-a native collision. Recovery off the path is SW-ORC planner work (design Q17). The paddle spends 54-85 % of wafer
-transit time above the friction angle, which bears on hardware retention. The SAF-HAZ FMEA has no row for the wafer
+These are the unmitigated case: the vacuum force vanishes at the loss. The owner treats vacuum loss as a failure mode to
+prevent with a more robust vacuum supply (a separate change); the fork is not redesigned. The Gen 2 policy's off-path
+recovery failed: 0/63 inside the vacuum envelope kept the slip within 0.25 mm, and 8 ended in a native collision. Recovery off the path is SW-ORC planner work (design Q17). The paddle spends 54-85 % of wafer
+transit time above the friction angle, under an unmitigated loss. The SAF-HAZ FMEA has no row for the wafer
 leaving the paddle in transit.
 
 ## Phase 6 carry-forward

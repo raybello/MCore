@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""One command per vacuum-regime variant: re-run after a fork / paddle change (MCORE-266; edge stops to come).
+"""One command per vacuum-regime variant: re-run with a vacuum hold time or a changed geometry (MCORE-266).
 
 Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
 
-The owner chose passive edge stops on the fork paddle (2026-12-21). After that change, the twin geometry, the stored
-transits and this evaluation are re-run with the new paddle. Each variant is one call; ``<out>/heldout.jsonl`` is the
-held-out set (``p4_refs.py plan --split heldout --for-gen 2``, re-planned on the new geometry).
+The results so far are the unmitigated case: the vacuum force vanishes at the loss. The owner treats vacuum loss as a
+failure mode prevented by a more robust vacuum supply (a check valve near the tool, a local reservoir, the paddle valve
+holding on de-energise; a separate change after PR #112). That gives a hold time: ``--hold-s`` makes the force decay
+linearly to 0 over it (loss and safestop variants). Each variant is one call; ``<out>/heldout.jsonl`` is the
+held-out set
+(``p4_refs.py plan --split heldout --for-gen 2``).
 
 * ``on``: vacuum on, the gate (``p4_gate.py``: rollouts, tracking, native grading with the interval proof).
 * ``loss``: vacuum lost at a uniform 5-95 % of each leg (``--vac-mode loss``), natively graded.
@@ -52,6 +55,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True, help="directory with heldout.jsonl")
     ap.add_argument("--gen", type=int, default=2, help="2 for on / loss / gravity / control; safestop uses 3")
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--hold-s", type=float, default=None,
+                    help="loss / safestop: the vacuum force decays over this time after the loss (default: at once)")
     a = ap.parse_args()
     from p4_gate import BENCH, wsl, wsl_path
     out, held = a.out, a.out / "heldout.jsonl"
@@ -65,6 +70,8 @@ def main() -> None:
                "--workers", str(a.workers)]
         if a.variant != "on":
             cmd += ["--vac-mode", a.variant]
+        if a.variant == "loss" and a.hold_s is not None:
+            cmd += ["--vac-hold-s", str(a.hold_s)]
         _run(cmd, log)
     elif a.variant == "control":
         _run([py, str(HERE / "p4_eval.py"), "--gen", str(a.gen), "--ckpt", str(a.ckpt), "--episodes",
@@ -76,7 +83,7 @@ def main() -> None:
             _run([py, str(HERE / "p4_baseline.py"), "--gen", "3", "--store", str(held), "--out", str(topp)], log)
         _run([py, str(HERE / "p4_eval.py"), "--gen", "3", "--ckpt", str(a.ckpt), "--episodes", str(n), "--seed",
               "9266", "--out", str(out), "--store", str(held), "--strict-corners", "--baseline", str(topp),
-              "--vac-mode", "loss"], log)
+              "--vac-mode", "loss"] + ([] if a.hold_s is None else ["--vac-hold-s", str(a.hold_s)]), log)
         wsl(f"{wsl_path(BENCH)}/wafer_landing.py {wsl_path(out / 'episodes.json')} {wsl_path(out / 'landing.json')}",
             log)
     print(out)

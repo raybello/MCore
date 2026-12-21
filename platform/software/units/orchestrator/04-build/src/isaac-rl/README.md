@@ -579,7 +579,8 @@ Decision:
   * **The episode** no longer ends at the 0.25 mm slip limit after the loss. It ends when the wafer is past 60 mm (off
     the fork), with the slip and the wafer's world position recorded.
   * **Replaced:** the Gen 2 policy's recovery (joint velocities to level the paddle) and a scripted leveling.
-* **Gen 2 vacuum regime (re-gate, 152 wafer legs, fixed references):**
+* **Gen 2 vacuum regime (re-gate, 152 wafer legs, fixed references; vacuum loss unmitigated: the force vanishes at
+  once):**
   * **Vacuum on:** passed (native 152/152, 0 red).
   * **The Gen 2 policy's recovery after a vacuum loss failed, and the safe stop supersedes it.**
     - 89 losses fall where even the best response after the 50 ms detection slips past 0.25 mm (the measured limit,
@@ -609,8 +610,12 @@ Decision:
     | WIO-CAS | 3 |
     | PRS-FST | 1 |
     | PRS-DCK | 1 |
-  * **Re-running the vacuum regime after a fork / paddle change** (the owner chose passive edge stops, designed after
-    PR #112). Run on RBPC:
+  * **Re-running the vacuum regime with a vacuum hold time.** The results above are the unmitigated case: the vacuum
+    force vanishes at once. A more robust vacuum supply comes in a separate change after PR #112: a check valve near
+    the tool, a local reservoir, the paddle valve holding on de-energise. It gives a hold time, during which the force
+    decays. `--hold-s <s>` (loss and safestop variants; `TransitConfig.vac_hold_s`) makes it decay linearly to 0 over
+    that time, with detection still at 50 ms. Run on RBPC, steps 4-5 for a hold time; steps 1-3 only if the geometry
+    changes:
     1. **Re-export the fork geometry** into the twin and the GPU pack: ARM-WEE CAD, `p4_twin_pack`, `twin_rules`.
     2. **Re-validate the stored transits:** `twin-native/bench/revalidate_stored.py --json
        bench/revalidate_stored.json` and `bench/replan_tilt.py --json bench/replan_tilt.json --write`.
@@ -629,7 +634,9 @@ Decision:
        - `p4_gen2_regate.py --compact <dir>`;
        - `p4_tilt_exposure.py --compact <dir>\gate2\episodes.json`;
        - copy `<dir>\safestop\landing.json` to `runs/p4/gen2_regate/safestop_landing.json`.
-  * **These decide whether the paddle needs hardware retention (SW-ORC design Q17).**
+  * **These are the unmitigated case.** The owner treats vacuum loss as a failure mode to prevent with a more robust
+    vacuum supply (separate change after PR #112); the fork is not redesigned. SW-ORC design Q17 holds the recovery
+    question.
   * **The SAF-HAZ FMEA has no row for the wafer leaving the paddle in transit.** The coordinator sends it to the hazard
     analysis.
 * **Strict corners (Gen 3 / 4 and the baseline playback, `TransitConfig.strict_corners`).**

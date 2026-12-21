@@ -112,6 +112,9 @@ class TransitConfig:
     strict_corners: bool = False    # True (Gen 3 / 4 and the baseline playback): a step that crosses a waypoint keeps
     #                                 its speed <= corner_dv / kink (the goal: <= corner_dv); without it the corner
     #                                 check at the step start lets a 50 ms step cross a corner up to ~3x faster
+    vac_hold_s: float = 0.0         # vacuum loss: the pull-down force decays linearly to 0 over this time after the
+    #                                 loss (0: it vanishes at once, the unmitigated case; a supply with a check valve,
+    #                                 a reservoir or a valve holding on de-energise gives a hold time, coordinator)
     residual: bool = True           # False (Gen 3 / 4, owner 2026-12-20): a 1-D action, the speed along the reference;
     #                                 offsets are zero, the margin gate is off, a vacuum loss is answered by a safe
     #                                 stop on the path (no off-path motion; coordinator 2026-12-21)
@@ -830,7 +833,12 @@ class TransitCore(CmdpCore):
         a_perp = (a_eff * n_hat).sum(-1)
         a_par = a_eff - a_perp[:, None] * n_hat
         vac_on = self.vac & ~self._lost()
-        eff_n = a_perp + torch.where(vac_on, VACUUM_HOLD_FORCE_N / self.wmass, 0.0)
+        frac = vac_on.double()
+        if self.tcfg.vac_hold_s > 0.0:   # the force decays over the hold time after the loss
+            decay = torch.clamp(1.0 - (self.t - self.t_loss) / self.tcfg.vac_hold_s, 0.0, 1.0)
+            frac = torch.where(self.vac & self._lost(), decay, frac)
+            vac_on = frac > 0.0
+        eff_n = a_perp + frac * VACUUM_HOLD_FORCE_N / self.wmass
         mu = self.mu
         eta = torch.where(eff_n > 0, a_par.norm(dim=1) / (mu * torch.clamp(eff_n, min=1e-9)), math.inf)
         eta = torch.where(self.wafer, eta, 0.0)

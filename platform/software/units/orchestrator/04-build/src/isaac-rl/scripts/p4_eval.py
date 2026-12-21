@@ -55,6 +55,7 @@ def main() -> None:
     ap.add_argument("--settle", choices=["on", "off"], default=None, help="settle integral (default: speed-only gens)")
     ap.add_argument("--keep-traj", type=str, default=None,
                     help="first_n,margin_mm: keep the paths only of the natively graded subset (split gate)")
+    ap.add_argument("--vac-hold-s", type=float, default=None, help="vacuum force decays over this time after a loss")
     ap.add_argument("--vac-mode", choices=["loss", "gravity"], default=None,
                     help="vacuum loss at a random point of every wafer leg, or gravity-only hold (Gen 2 re-gate)")
     ap.add_argument("--mu", type=float, default=None, help="one friction coefficient for every episode (control)")
@@ -86,6 +87,7 @@ def main() -> None:
         cfg.ff_scale_fixed = args.ff_scale
         cfg.settle = None if args.settle is None else args.settle == "on"
         cfg.keep_traj = None if args.keep_traj is None else tuple(float(x) for x in args.keep_traj.split(","))
+        cfg.vac_hold_s = args.vac_hold_s
         cfg.eval_vac = args.vac_mode
         cfg.mu_override = args.mu
         if args.baseline is not None:
@@ -138,7 +140,7 @@ def main() -> None:
                 "gate_mode": env.core.tcfg.gate_mode, "gate_scale_mm": env.core.tcfg.gate_scale_mm,
                 "gate_refine_mm": env.core.tcfg.gate_refine_mm,
                 "gate_self_bound": env.core.tcfg.gate_self_bound,
-                "vac_mode": args.vac_mode, "mu_override": args.mu,
+                "vac_mode": args.vac_mode, "mu_override": args.mu, "vac_hold_s": args.vac_hold_s,
                 "strict_corners": env.core.tcfg.strict_corners, "ff_scale_fixed": args.ff_scale,
                 "settle": args.settle,
                 "gate_S_mm_per_rad": env.core.tcfg.gate_S_mm_per_rad, "gate_gap_mm": env.core.tcfg.gate_gap_mm,

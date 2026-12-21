@@ -4,7 +4,8 @@
 Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
 
 The coordinator asked for this after the Gen 2 vacuum-loss grading (2026-12-20), because it decides whether the paddle
-needs hardware retention.
+needed protection against vacuum loss (the
+unmitigated case; the owner prevents loss with a more robust vacuum supply, a separate change).
 - **Above the friction angle:** over every wafer-on-fork leg of the fixed Gen 2 held-out set (the executed paths at
   240 Hz, vacuum on, ``model_297``), the share of transit time with the paddle tilt above atan(mu_s), for mu_s over
   the Gen 2 spec range (``p4_spec.dr_ranges``: 0.12-0.35). There, a vacuum loss means the wafer slides at once,

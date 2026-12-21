@@ -312,7 +312,9 @@ the interval-proof counts are on **[Isaac Sim RL training](isaac-sim-rl-training
     there is no off-path motion.
   * **Exposure:** the paddle spends 54-85 % of wafer transit time above the friction angle, where a loss slides the
     wafer whatever the arm does. Under the safe stop, 96 of 152 losses put the wafer off the fork.
-  * **Open:** SW-ORC design Q17 (a recovery path, hardware retention). The SAF-HAZ FMEA has no row for the wafer
+  * **Unmitigated case:** the vacuum force vanishes at the loss. The owner prevents vacuum loss with a more robust
+    vacuum supply (a separate change); the fork is not redesigned.
+  * **Open:** SW-ORC design Q17 (a recovery path). The SAF-HAZ FMEA has no row for the wafer
     leaving the paddle in transit.
   * **Figures:** `isaac-rl/img/p4_gen2_vacuum_regime.png`, `p4_tilt_exposure.png`.
 * **The store and the grading run in WSL** (`twin-native/bench/p4_refs.py`, `policy_eval.py`); training and the

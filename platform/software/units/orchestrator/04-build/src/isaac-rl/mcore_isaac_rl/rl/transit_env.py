@@ -309,6 +309,7 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     keep_traj: tuple | None = None   # evaluation: (first_n, margin_mm) keep the 240 Hz paths only of episodes with an
     #                                  index < first_n, a GPU failure / violation, or a GPU margin < margin_mm (the
     #                                  natively graded subset of the Gen 3 / 4 split gate); None: every episode
+    vac_hold_s: float | None = None  # override TransitConfig.vac_hold_s (vacuum decay after a loss; re-run option)
     eval_vac: str | None = None      # evaluation: "loss" = vacuum lost at a random point of every wafer leg,
     #                                  "gravity" = gravity-only hold (vacuum off) on every wafer leg (Gen 2 re-gate)
     mu_override: float | None = None  # evaluation: one friction coefficient for every episode (slip control)
@@ -362,6 +363,8 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             tcfg.gate_S_mm_per_rad, tcfg.gate_gap_mm = gc["S_mm_per_rad"], gc["gap_mm"]
             tcfg.gate_gap_self_mm = gc["gap_self_mm"]
             tcfg.gate_pair_S = gc["pair_S"]
+        if self.cfg.vac_hold_s is not None:
+            tcfg.vac_hold_s = float(self.cfg.vac_hold_s)
         if self.cfg.strict_corners is not None:
             tcfg.strict_corners = bool(self.cfg.strict_corners)
         if self.cfg.gate_self is not None:
