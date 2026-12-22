@@ -104,6 +104,12 @@ for xp, yp in P.GUIDE_FP[:2]:
     gx = abs(xp) * (r + P.GUIDE_D / 2) / r
     gclr.append((P.TINE_X[0] - P.DR03) - (gx + P.GUIDE_D / 2))
 check("D5 ICD-03 3.3", min(gclr) > 0, f"edge guides outside the grown tine footprint ({min(gclr):.1f} mm)")
+wclr = []
+for xp, yp in P.GUIDE_FP[:2]:
+    r = math.hypot(xp, yp)
+    gx = abs(xp) * (r + P.GUIDE_D / 2) / r
+    wclr.append(P.GROOVE_X[0] - (gx + P.GUIDE_D / 2))
+check("D5d", min(wclr) > 1.0, f"edge guides >= 1 mm of plate from the channel wall ({min(wclr):.1f} mm; MCORE-266 14 mm channels)")
 # root footprint: y_p <= ROOT_Y grown by DR-03 (ICD-03 3.3); MCORE-38 correction (the cut was ROOT_Y - DR03)
 check("D5b ICD-03 3.3", P.ROOT_CUT_Y >= P.ROOT_Y + P.DR03, f"root cut to y_p {P.ROOT_CUT_Y:.1f} >= root {P.ROOT_Y:.0f} + DR-03")
 rclr = []

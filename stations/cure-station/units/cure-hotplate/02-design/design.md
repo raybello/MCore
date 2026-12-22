@@ -78,7 +78,7 @@ Fh turned 45° (paddle heading 135°): tine channels, root cut and heaters run d
 | Part | Description | Route |
 |---|---|---|
 | M01 base plate | 6061 180 × 180 × 6 + 3 pads; L1 Ø8 H7 at Fh (−77.5, −70.5), L2 slot at (72.5, −70.5) (grid holes, 150 apart), 3 × M6 clamps, 2 blower inlet grilles, 60 × 25 pass-through | Carvera |
-| M02 hotplate | 6061 150 × 150 × 12, top at z 159.9; tine channels \|x_p\| 41.5–54.5 and root/neck cut y_p < **−42.5** (corrected 2026-12-16, §4.2a; was −45.5), both 8.1 deep; 2 heater grooves from below (heated length y_p −41.0…60.6); 3 radial slots; flat ≤ 0.02 mm over Ø100, bead blast | Carvera, 2 setups on dowels |
+| M02 hotplate | 6061 150 × 150 × 12, top at z 159.9; tine channels \|x_p\| **41.0–55.0** (14.0 wide, was 41.5–54.5; MCORE-266, pending the owner) and root/neck cut y_p < **−42.5** (corrected 2026-12-16, §4.2a; was −45.5), both 8.1 deep; 2 heater grooves from below (heated length y_p −41.0…60.6); 3 radial slots; flat ≤ 0.02 mm over Ø100, bead blast | Carvera, 2 setups on dowels |
 | M03, C01, C11 | 2 clamp strips; 2 × 24 V 125 W cartridges, 6.2 W/cm² [T9]; boron nitride paste | Carvera / COTS |
 | M04, M05 | 3 PEEK standoffs Ø12 with Ø4 pins in the radial slots on 3 6061 posts from the base plate | Carvera |
 | C07, M06 | 3 ZrO₂ Ø3 pins lapped to 0.10 ± 0.01 mm proud at r 35; 3 PEEK edge guides | COTS / Carvera |
@@ -239,6 +239,31 @@ Safety margins in one place: cooling 1.8× [T4], heat-up 2.1× (3.9 vs 8 min) [T
 mass 1.5× [I3], wafer–plate gap 48 µm worst case [D6], arm path 29.0 / 20 mm [ARM], rack cradles 100 / 30 mm from hot
 surfaces [A3] (slot 5 fork, closest; MCORE-257 layout).
 
+## 9b. Tine channels widened to 14.0 mm (MCORE-266, pending the owner)
+
+Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
+
+* **Why.** The SW-ORC clearance rules apply to the executed arm (ADR-0025, SW-ORC design 8.3). The fork against M02
+  needs rule 0 + 0.5 mm + the slow-zone tracking D (0.70 mm) = **1.20 mm** per side. The 13.0 mm channel gives 1.50
+  mm nominal. The taught tolerance stack takes 0.73 mm worst-case:
+  - plate growth at 200 °C toward the tine, 0.18;
+  - arm repeatability, 0.20;
+  - ATC re-coupling, 0.13;
+  - teach residual, channel wall and tine edge, station swap.
+
+  That leaves 0.77 mm. At **14.0 mm** (|x_p| 41.0–55.0) 1.27 mm is left. Source:
+  `platform/software/units/orchestrator/02-design/calcs/cur_channel_stack.py`.
+* **What changes.** `cur_params.CH_SIDE` 1.5 → 2.0 (was DR-03); the channels and the root cut are 0.5 mm wider per side,
+  same 8.1 mm depth. M02 mass 550.9 → 545.0 g. Same Carvera tools and setups; M02 is not milled yet.
+* **Re-checks.**
+  - Thermal (`calcs/cur_thermal_output.txt`): 13/13 pass; T2a ±0.47 °C, T2b ±0.63, T6a 1.33 K.
+  - Guides: D5d gives 1.7 mm of plate between each lower edge guide and the channel wall (was 2.2).
+  - Pins and heater grooves: unchanged, about 9 / 12 mm away.
+* **Not in this change.** `cur_calcs` A3 (rack cradles ≥ 30 mm) fails, and it fails on `main` as well when re-run: the
+  committed output predates the layout moves (MCORE-257). It is reported separately.
+
+![M02 before / after: channels 13.0 -> 14.0 mm](img/m02_channel_14_diff.png)
+
 ## 10. Risks and open items for 04-build
 * OI-1 cartridge heater 24 V 125 W 1/4 × 4 in: confirm a listing (watt density 6.2 W/cm² is low); fallback 2 × 125 W
   Ø8 in a 12 mm plate is too thin: keep Ø6.35.
@@ -248,6 +273,11 @@ surfaces [A3] (slot 5 fork, closest; MCORE-257 layout).
   unit (same function).
 * OI-4 rotary actuator torque at 1.5 bar(g) (0.3 N m assumed, 0.13 needed).
 * Pins lapped to 0.10 ± 0.01 mm; plate flatness 0.02 mm over Ø100 (Carvera fly-cut) checked with a dial gauge.
+* **Tine channel walls and fork tine edges (MCORE-266, 05 check).** Measure on M02 the position of both walls of each
+  tine channel against the plate datums (assumed ±0.03 mm), and on the ARM-WEE paddle the tine edge positions
+  (assumed ±0.05 mm). These are the two assumed terms of the channel tolerance stack
+  (`platform/software/units/orchestrator/02-design/calcs/cur_channel_stack.py`). If either is larger, re-run the stack
+  before the first hot hand-off.
 
 ## 11. Questions (recommended answers; Project Manager unless noted)
 
