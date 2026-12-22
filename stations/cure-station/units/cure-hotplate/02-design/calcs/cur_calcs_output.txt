@@ -26,9 +26,10 @@
   CHECK D4 DR-04: PASS  pins inside Ø80: r 36.5 (+1.5 DR-03) <= 40
   CHECK D5 ICD-03 3.3: PASS  edge guides outside the grown tine footprint (2.2 mm)
   CHECK D5d: PASS  edge guides >= 1 mm of plate from the channel wall (1.7 mm; MCORE-266 14 mm channels)
-  CHECK D5b ICD-03 3.3: PASS  root cut to y_p -42.5 >= root -44 + DR-03
+  CHECK D5b ICD-03 3.3: PASS  root cut to y_p -42.0 >= root -44 + DR-03
   CHECK D5c ICD-03 3.3: PASS  edge guides outside the grown root footprint (2.1 mm)
-  CHECK D8: PASS  heater groove 0.5 mm past the root cut (wall >= 0.5, as reviewed); heated length y_p -41.0..60.6 inside the plate edge 80.1 on the heater line (19.5 mm to the edge)
+  CHECK D5e: PASS  edge guides >= 1 mm of plate from the root/neck cut (1.6 mm; MCORE-266 R1)
+  CHECK D8: PASS  heater groove 0.5 mm past the root cut (wall >= 0.5, as reviewed); heated length y_p -40.5..61.1 inside the plate edge 80.1 on the heater line (19.0 mm to the edge)
   guides: contact radius / lead-in (45 deg) / capture                    50.3 / 1.5 / >= 1.5 mm     DR-03 +-1.5 mm; flat guide on the flat chord (|x| <= 16.25)
   wafer self-weight sag on 3 pins (strip bounds)                                2.2 um     
   CHECK D6: PASS  worst gap 48 um > 20 um (0.10 - 0.01 pin tol - sag - 40 um bow): no plate contact
@@ -39,7 +40,7 @@
   tine temperature rise in a 10 s dwell over the 115 C plate                    3.1 K      PEEK pads, 6061 tines: harmless
 
 ## S Strength and mechanisms
-  S1 plate mass (CAD)                                                         0.545 kg     
+  S1 plate mass (CAD)                                                         0.544 kg     
   S2 PEEK standoff compressive stress                                         0.016 MPa    PEEK at 200 C > 30 MPa (Victrex, above Tg): SF > 1000
   S3 through-thickness gradient at full power / plate bow over 150 mm    0.80 K / 4.4 um     vs 100 um proximity gap
   CHECK S3: PASS  thermal bow of the plate < 10 um
@@ -83,9 +84,10 @@
   D4 DR-04           PASS  pins inside Ø80: r 36.5 (+1.5 DR-03) <= 40
   D5 ICD-03 3.3      PASS  edge guides outside the grown tine footprint (2.2 mm)
   D5d                PASS  edge guides >= 1 mm of plate from the channel wall (1.7 mm; MCORE-266 14 mm channels)
-  D5b ICD-03 3.3     PASS  root cut to y_p -42.5 >= root -44 + DR-03
+  D5b ICD-03 3.3     PASS  root cut to y_p -42.0 >= root -44 + DR-03
   D5c ICD-03 3.3     PASS  edge guides outside the grown root footprint (2.1 mm)
-  D8                 PASS  heater groove 0.5 mm past the root cut (wall >= 0.5, as reviewed); heated length y_p -41.0..60.6 inside the plate edge 80.1 on the heater line (19.5 mm to the edge)
+  D5e                PASS  edge guides >= 1 mm of plate from the root/neck cut (1.6 mm; MCORE-266 R1)
+  D8                 PASS  heater groove 0.5 mm past the root cut (wall >= 0.5, as reviewed); heated length y_p -40.5..61.1 inside the plate edge 80.1 on the heater line (19.0 mm to the edge)
   D6                 PASS  worst gap 48 um > 20 um (0.10 - 0.01 pin tol - sag - 40 um bow): no plate contact
   D7                 PASS  guide contact moves <= 0.3 mm at 200 C (inside the 1.5 mm lead-in)
   S3                 PASS  thermal bow of the plate < 10 um
@@ -97,4 +99,4 @@
   F1 P-02            PASS  N2 purge cannot deplete the cell air
   F2 F-04            PASS  cutoff 215 C, PGMEA AIT 315 C (lowest in the cell), acetone 465, IPA 399
   I3 ICD-01          PASS  unit mass 3.25 kg <= 5 kg (margin 1.5x)
-  25/25 checks pass
+  26/26 checks pass

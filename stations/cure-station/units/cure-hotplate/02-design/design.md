@@ -78,7 +78,7 @@ Fh turned 45° (paddle heading 135°): tine channels, root cut and heaters run d
 | Part | Description | Route |
 |---|---|---|
 | M01 base plate | 6061 180 × 180 × 6 + 3 pads; L1 Ø8 H7 at Fh (−77.5, −70.5), L2 slot at (72.5, −70.5) (grid holes, 150 apart), 3 × M6 clamps, 2 blower inlet grilles, 60 × 25 pass-through | Carvera |
-| M02 hotplate | 6061 150 × 150 × 12, top at z 159.9; tine channels \|x_p\| **41.0–55.0** (14.0 wide, was 41.5–54.5; owner decision 2026-12-22, MCORE-266) and root/neck cut y_p < **−42.5** (corrected 2026-12-16, §4.2a; was −45.5), both 8.1 deep; 2 heater grooves from below (heated length y_p −41.0…60.6); 3 radial slots; flat ≤ 0.02 mm over Ø100, bead blast | Carvera, 2 setups on dowels |
+| M02 hotplate | 6061 150 × 150 × 12, top at z 159.9; tine channels \|x_p\| **41.0–55.0** (14.0 wide, was 41.5–54.5; owner decision 2026-12-22, MCORE-266) and root/neck cut y_p < **−42.0** (R1, coordinator 2026-12-22, §9c; was −42.5, corrected 2026-12-16 from −45.5), both 8.1 deep; 2 heater grooves from below (heated length y_p **−40.5…61.1**); 3 radial slots; flat ≤ 0.02 mm over Ø100, bead blast | Carvera, 2 setups on dowels |
 | M03, C01, C11 | 2 clamp strips; 2 × 24 V 125 W cartridges, 6.2 W/cm² [T9]; boron nitride paste | Carvera / COTS |
 | M04, M05 | 3 PEEK standoffs Ø12 with Ø4 pins in the radial slots on 3 6061 posts from the base plate | Carvera |
 | C07, M06 | 3 ZrO₂ Ø3 pins lapped to 0.10 ± 0.01 mm proud at r 35; 3 PEEK edge guides | COTS / Carvera |
@@ -117,7 +117,7 @@ wafer 2.5 mm off the seat, beyond the 1.5 mm capture, so the plate was corrected
 |---|---|---|---|
 | Root / neck cut | y_p < −45.5 | **y_p < −42.5** (`ROOT_Y + DR03`) | D5b ICD-03 3.3 [calcs] |
 | Lower edge guides (contact points, Fp) | (±32.3, −38.5) | **(±35.07, −36.06)**, same contact r 50.3, mid-way between the grown tine and root footprints | D5 2.2 mm, D5c 2.1 mm [calcs] |
-| Heaters (same 101.6 mm CUR-C01 cartridges, grooves shifted) | y_p −44.0…57.6 | **−41.0…60.6** | D8: groove wall 0.5 mm to the cut (as reviewed), 19.5 mm to the plate edge [calcs]; PT100 (0, 0) and cutoff (−60, 10) unchanged, not on the heater lines |
+| Heaters (same 101.6 mm CUR-C01 cartridges, grooves shifted) | y_p −44.0…57.6 | **−40.5…61.1** (−41.0…60.6 before §9c) | D8: groove wall 0.5 mm to the cut (as reviewed), 19.0 mm to the plate edge [calcs]; PT100 (0, 0) and cutoff (−60, 10) unchanged, not on the heater lines |
 | Plate uniformity over Ø100 at 115 °C (R05 ±1 °C) | ±0.43 °C (high-loss ±0.59) | **±0.48 °C** (±0.65) | T2a, T2b PASS [T2] |
 | Wafer range over Ø100 / Ø94 | 1.27 / 1.23 K | 1.44 / 1.39 K | reported (Q5) |
 | Plate (M02) mass | 563 g | 558 g | [CAD] |
@@ -264,6 +264,26 @@ Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC
 * `cur_calcs`: 25/25 checks pass, A3 included (slot 5 at 100 mm from the hot plate and lid, after #117).
 
 ![M02 before / after: channels 13.0 -> 14.0 mm](img/m02_channel_14_diff.png)
+
+## 9c. Root/neck cut end y_p −42.5 → −42.0, heaters +0.5 mm (R1, coordinator 2026-12-22, MCORE-266)
+
+Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
+
+* **Why.** Along the paddle heading, the fork root (y_p −44) sat 1.5 mm from the end of the root/neck cut. That is the
+  DR-03 allowance, sized as the channels were before §9b. The executed-arm need is 1.20 mm (SW-ORC design 8.3). The
+  taught tolerance stack (about 0.73 mm worst-case, the same terms as the channel; plate growth at y_p −42.5 at
+  200 °C is 0.18 mm toward the fork) leaves 0.77 mm at 1.5 mm nominal, and 1.27 mm at **2.0 mm**. The SW-ORC twin
+  read 0.76 mm (1.50 − M02 0.637 − fork 0.1); at 2.0 mm it reads about 1.26 mm.
+* **What changes.**
+  - `cur_params.ROOT_CUT_Y = ROOT_Y + CH_SIDE` (−42.0).
+  - `HEATER_Y` −40.5…61.1: heaters and clamp strips (M03) +0.5 mm, which keeps the 0.5 mm groove wall to the cut.
+  - M02 mass 545.0 → 544.2 g. Same Carvera tools and setups. No ICD or cost effect.
+* **Re-checks.**
+  - `cur_calcs` 26/26: D8 groove wall 0.5 mm, heater 19.0 mm to the plate edge (was 19.5); D5c guides 2.1 mm outside
+    the grown root footprint; new D5e guides 1.6 mm of plate from the cut (≥ 1 mm).
+  - Thermal 13/13: T2a ±0.47 °C, T2b ±0.64 °C, T6a 1.33 K.
+
+![M02 before / after: root/neck cut end -42.5 -> -42.0](img/m02_root_cut_r1_diff.png)
 
 ## 10. Risks and open items for 04-build
 * OI-1 cartridge heater 24 V 125 W 1/4 × 4 in: confirm a listing (watt density 6.2 W/cm² is low); fallback 2 × 125 W

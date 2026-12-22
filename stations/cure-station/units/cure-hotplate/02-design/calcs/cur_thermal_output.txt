@@ -1,13 +1,13 @@
 
 ## T1 Plate geometry and thermal mass (CUR-HOT-R01)
-  plate volume after channels and root cut                                214.6 cm3    
-  plate mass                                                              0.579 kg     (ADR-0021 H1 solid plate: 0.729)
-  plate heat capacity                                                       519 J/K    
+  plate volume after channels and root cut                                214.2 cm3    
+  plate mass                                                              0.578 kg     (ADR-0021 H1 solid plate: 0.729)
+  plate heat capacity                                                       518 J/K    
     + 2 cartridge heaters (steel/MgO, ASSUMPTION 30 g each, cp 500)          30 J/K    
     + 2 heater clamp strips 6061 (CAD, 2 x 18 g)                             32 J/K    
     + pins, guides, PT100, cutoff, screws (ASSUMPTION 30 g, cp 600)          18 J/K    
   effective heat capacity C                                                 599 J/K    (ADR-0021 H1 assumed 784)
-  cut area (tine channels + root/neck cut) inside the plate                32.0 %      
+  cut area (tine channels + root/neck cut) inside the plate                32.2 %      
 
 ## T2 Steady-state uniformity at 115 C (R05), 2-D conduction model of plate + wafer
   closed lid rise as a fraction of the plate rise at 115 C (T7 network)       0.25        
@@ -16,36 +16,36 @@
   h top plate / top wafer / underside / edge: reference: lid raised, natur 14.3 / 16.0 / 3.6 / 10 W/m2K  
   design: lid closed, purge 1 l/min (R03)                                              
     heater power to hold 115 C at the PT100                                23.1 W      
-    plate top range over Ø100 (outside the tine channels)                  0.94 K      = +-0.47 C
-    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           1.46 / 1.41 K      
-    wafer mean below the plate setpoint (offset, calibrated out)           2.19 K      
+    plate top range over Ø100 (outside the tine channels)                  0.95 K      = +-0.47 C
+    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           1.56 / 1.52 K      
+    wafer mean below the plate setpoint (offset, calibrated out)           2.20 K      
   high loss: lid at room temperature, purge 3 l/min                                    
     heater power to hold 115 C at the PT100                                31.3 W      
-    plate top range over Ø100 (outside the tine channels)                  1.26 K      = +-0.63 C
-    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           2.13 / 2.06 K      
-    wafer mean below the plate setpoint (offset, calibrated out)           3.36 K      
+    plate top range over Ø100 (outside the tine channels)                  1.27 K      = +-0.64 C
+    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           2.29 / 2.22 K      
+    wafer mean below the plate setpoint (offset, calibrated out)           3.37 K      
   reference: lid raised, natural convection + radiation + FFU                          
     heater power to hold 115 C at the PT100                                42.0 W      
-    plate top range over Ø100 (outside the tine channels)                  1.69 K      = +-0.85 C
-    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           3.04 / 2.94 K      
-    wafer mean below the plate setpoint (offset, calibrated out)           4.94 K      
+    plate top range over Ø100 (outside the tine channels)                  1.71 K      = +-0.85 C
+    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           3.25 / 3.15 K      
+    wafer mean below the plate setpoint (offset, calibrated out)           4.96 K      
   CHECK T2a R05: PASS  plate top uniformity over Ø100 +-0.47 C <= +-1 C (soft bake, lid closed + purge)
-  CHECK T2b R05: PASS  plate top uniformity, high-loss case +-0.63 C <= +-1 C
+  CHECK T2b R05: PASS  plate top uniformity, high-loss case +-0.64 C <= +-1 C
   with the lid raised (reference) the plate spread is                    +-0.85 C      also inside +-1 C; the design bakes lid closed + purge (R03), which halves the spread
-  wafer over the tine channels (8.2 mm air gap) is the coldest region       1.46 K      wafer-level spread; R05 is a plate requirement, wafer spread reported for PRC-RCP (Q5)
+  wafer over the tine channels (8.2 mm air gap) is the coldest region       1.56 K      wafer-level spread; R05 is a plate requirement, wafer spread reported for PRC-RCP (Q5)
   heater position scan |x_p| (nominal losses): plate range over Ø100 / wafer range over Ø94
-    |x_p| =   16 mm: 1.28 K / 1.66 K
-    |x_p| =   21 mm: 1.06 K / 1.49 K
-    |x_p| =   26 mm: 0.94 K / 1.41 K   <- design
-    |x_p| =   31 mm: 1.01 K / 1.41 K
-    |x_p| =   36 mm: 1.12 K / 1.41 K
+    |x_p| =   16 mm: 1.31 K / 1.68 K
+    |x_p| =   21 mm: 1.09 K / 1.50 K
+    |x_p| =   26 mm: 0.95 K / 1.52 K   <- design
+    |x_p| =   31 mm: 1.01 K / 1.50 K
+    |x_p| =   36 mm: 1.13 K / 1.51 K
   heater span offset along y_p (|x_p| as designed): plate range over Ø100
-    span -46.0 ..  55.6 mm: 0.81 K
-    span -41.0 ..  60.6 mm: 0.94 K   <- design
-    span -36.0 ..  65.6 mm: 1.28 K
-    span -31.0 ..  70.6 mm: 1.65 K
-  wafer mean with a 0.06 mm gap (bow 40 um, SEMI M1, UNVERIFIED)         113.63 C      vs 112.81 at 0.10 mm: +0.82 K; a bowed wafer adds this across its face
-  cure 150 C, lid closed: wafer mean / range over Ø100               147.3 / 2.07 C / K  H20E needs >= 150 C 5 min [H20E]: setpoint offset +2.7 K
+    span -45.5 ..  56.1 mm: 0.83 K
+    span -40.5 ..  61.1 mm: 0.95 K   <- design
+    span -35.5 ..  66.1 mm: 1.31 K
+    span -30.5 ..  71.1 mm: 1.70 K
+  wafer mean with a 0.06 mm gap (bow 40 um, SEMI M1, UNVERIFIED)         113.62 C      vs 112.80 at 0.10 mm: +0.83 K; a bowed wafer adds this across its face
+  cure 150 C, lid closed: wafer mean / range over Ø100               147.3 / 2.22 C / K  H20E needs >= 150 C 5 min [H20E]: setpoint offset +2.7 K
 
 ## T3 Heat-up and setpoint changes at 250 W (R06, R07; ADR-0021 H4)
   heat 25 -> 115 C at 250 W, lid closed, with losses                        3.8 min    
@@ -131,7 +131,7 @@
 
 ## Summary
   T2a R05            PASS  plate top uniformity over Ø100 +-0.47 C <= +-1 C (soft bake, lid closed + purge)
-  T2b R05            PASS  plate top uniformity, high-loss case +-0.63 C <= +-1 C
+  T2b R05            PASS  plate top uniformity, high-loss case +-0.64 C <= +-1 C
   T3a R07            PASS  25 -> 115 C in 3.8 min <= 8 min
   T3b R05            PASS  holding 200 C needs 53 W <= 50 % of 250 W (control authority)
   T4a R04            PASS  150 -> 60 C in 5.3 min <= 10 min (margin 1.89x)
