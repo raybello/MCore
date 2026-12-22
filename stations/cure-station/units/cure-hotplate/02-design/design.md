@@ -261,8 +261,7 @@ Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC
   - Thermal (`calcs/cur_thermal_output.txt`): 13/13 pass; T2a ±0.47 °C, T2b ±0.63, T6a 1.33 K.
   - Guides: D5d gives 1.7 mm of plate between each lower edge guide and the channel wall (was 2.2).
   - Pins and heater grooves: unchanged, about 9 / 12 mm away.
-* **Not in this change.** `cur_calcs` A3 (rack cradles ≥ 30 mm) fails, and it fails on `main` as well when re-run: the
-  committed output predates the layout moves (MCORE-257). It is reported separately.
+* `cur_calcs`: 25/25 checks pass, A3 included (slot 5 at 100 mm from the hot plate and lid, after #117).
 
 ![M02 before / after: channels 13.0 -> 14.0 mm](img/m02_channel_14_diff.png)
 

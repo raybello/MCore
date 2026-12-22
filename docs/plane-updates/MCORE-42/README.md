@@ -5,4 +5,4 @@ Plane: [MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/) (CUR-HOT)
 For the PM to post after the merge:
 - prepend `cure-station.html` to the **MCore · Cure station** page (the CUR-HOT section);
 - add the source note to **MCore wiki · Start here**;
-- replace `SHA` in the image URL with the merge commit.
+- the image URL points at the branch commit that added the image (2bc940b); it stays valid after the merge.
