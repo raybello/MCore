@@ -762,6 +762,19 @@ class Twin:
             return dv, rv
         return ds, rs
 
+    def refine_extra(self) -> float:
+        """How far above its rule a static distance can still decide a check: 0 outside plan mode, else the clearance
+        table's largest need over the rule (base + the largest D). A1 re-measures a fork or tool distance per part
+        only below rule + this (the same in the native checker, ``Model.refine_extra``)."""
+        if self._tilt_plan <= 0:
+            return 0.0
+        pc = self.plan_clearance()
+        if not pc:
+            return 0.0
+        vals = [float(v) for row in (pc.get("body_mm") or {}).values() for v in row.values()]
+        vals += [float(v) for v in (pc.get("slow_zone_mm") or {}).values()]
+        return float(pc["base_mm"]) + max(vals + [0.0])
+
     def part_arrays(self, sb) -> list:
         """A1: per part of a static body (grouped by name): (vertices, faces, its own deviation), static frame. Empty
         when every part has the body's deviation (nothing to gain). The native checker gets the same list."""
@@ -1132,7 +1145,7 @@ class Twin:
                     seat = 0 <= b2 < len(sb.seat_faces) and bool(sb.seat_faces[b2])
                     fork_seat = seat and bool(fork_seat_faces(sb)[b2])
                     d_cons = d - sb.deviation - body.deviation
-                    if d > 0 and body.kind != "link":   # A1: each part with its own deviation
+                    if d > 0 and body.kind != "link" and d_cons < rule + self.refine_extra():   # A1: per part
                         if tf is None:
                             tf = _rot(m[:3, :3], m[:3, 3])
                         d_cons = self.static_part_refine(body.fine if body.fine is not None else body.geom, tf, sb,
@@ -1550,7 +1563,7 @@ class Twin:
         rank = {"ok": 0, "amber": 1, "red": 2}
         own = tuple(own_station) if isinstance(own_station, (list, tuple)) else own_station
         scene_key = (tool, bool(wafer), own, contact_ok, frozenset(self.absent),
-                     tuple(sorted(self.articulation_values.items())), self._scoped_off)
+                     tuple(sorted(self.articulation_values.items())), self._scoped_off, self.refine_extra())
         cache = self.__dict__.setdefault("_pose_cache", {})
         for qd in samples:
             pkey = (tuple(float(v) for v in qd), *scene_key)

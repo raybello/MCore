@@ -131,6 +131,7 @@ struct Model {
   // margin carries the tracking displacement, but the self pairs' need is per pair (the lever at the closest point)
   // and the whole-path check applies it; the RRT keeps the plain plan margin on self pairs
   double self_plan_margin = std::numeric_limits<double>::quiet_NaN();
+  double refine_extra = 0.0;  // A1: per-part refinement only below rule + this (Twin.refine_extra)
   Q q_lo, q_hi;                  // rad
   std::array<Vec3, 3> t_tcp;     // fork, none, docking
   std::vector<Moving> moving;    // link1..link6, tool-fork, tool-none, tool-docking, fork-neck, fork-tines, wafer
@@ -610,7 +611,7 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
       int face = dres.b2 >= 0 && dres.b2 < nf ? dres.b2 : -1;
       int seat = face >= 0 ? sb.seat[face] : 0;
       double dc = d - sb.dev - body.dev;
-      if (d > 0 && body.kind != LINK)  // A1: each part with its own deviation
+      if (d > 0 && body.kind != LINK && dc < rule + M.refine_extra)  // A1: each part with its own deviation
         dc = static_part_refine(body.fine ? body.fine.get() : body.geom.get(), tf, sb, stf, dc, body.dev);
       if (dc < rule && body.kind == LINK && is_cradle) {
         const SelfBody &vb = M.links[p.body + 1];
@@ -1088,7 +1089,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
         int face = b2 >= 0 && b2 < nf ? b2 : -1;
         int seat = face >= 0 ? sb.seat[face] : 0;
         double dc = d - sb.dev - mb.dev;
-        if (d > 0 && mb.kind != LINK)  // A1: each part with its own deviation
+        if (d > 0 && mb.kind != LINK && dc < rule + M.refine_extra)  // A1: each part with its own deviation
           dc = static_part_refine(mb.fine ? mb.fine.get() : mb.geom.get(), tf, sb, stf, dc, mb.dev);
         if (dc < rule && mb.kind == LINK && is_cradle) {
           const SelfBody &vb = M.links[body + 1];
@@ -1466,7 +1467,7 @@ PYBIND11_MODULE(_core, mod) {
   py::class_<Model>(mod, "Model")
       .def(py::init<>())
 #define F(n) .def_readwrite(#n, &Model::n)
-      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(plan_margin) F(self_plan_margin) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
+      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(plan_margin) F(self_plan_margin) F(refine_extra) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
       F(links);
 #undef F
 

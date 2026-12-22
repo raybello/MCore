@@ -317,6 +317,7 @@ class NativeTwin:
     def check_pose(self, q_deg, tool=None, wafer=False, own_station=None, contact_ok=False) -> CheckResult:
         handoff = own_station if contact_ok and isinstance(own_station, str) else None
         c = self.context(tool, wafer, own_station, contact_ok, handoff)
+        self._refine_extra()
         rows, jm, seated = _core.check_pose(self.model, c, list(map(float, q_deg)))
         pairs = [self._pair(x) for x in rows]
         violations, status = self._result(pairs, jm)
@@ -337,6 +338,7 @@ class NativeTwin:
                    q_start=None) -> CheckResult:
         handoff = own_station if contact_ok and isinstance(own_station, str) else None
         c = self.context(tool, wafer, own_station, contact_ok, handoff)
+        self._refine_extra()
         path = ([q_start] if q_start else []) + list(path_deg)
         qs = [list(map(float, q)) for q in path]
         if self.by_pose and self.prune:
@@ -367,6 +369,12 @@ class NativeTwin:
         return f(out, get_samples, tool, wafer, own_station, contact_ok) if f is not None else out
 
     # ------------------------------------------------------------------ planner
+    def _refine_extra(self) -> None:
+        """A1: the twin's refinement threshold above the rule (0 outside plan mode), the same as Python's."""
+        f = getattr(self.twin, "refine_extra", None)
+        if hasattr(self.model, "refine_extra"):
+            self.model.refine_extra = float(f() if f is not None else 0.0)
+
     def _plan_margin(self) -> None:
         """The model's planner margin follows the twin (Twin.rrt_margin_mm: + the tracking margin in plan mode)."""
         f = getattr(self.twin, "rrt_margin_mm", None)
