@@ -42,4 +42,4 @@ def test_transit_slow_zones_cover_the_park_cradle_and_the_tools_own_rack_slot():
     assert tw.slow_zone_at(list(K.PARK_DEG), "docking")            # the park cradle (fit)
     assert not tw.slow_zone_at(list(K.HUB_DEG), "docking")         # the transit hub: free
     assert tw.slow_zone_at(P.SEEDS["RCK:1"], "docking")            # the scribe at its own slot's approach
-    assert not tw.slow_zone_at(P.SEEDS["RCK:4"], "docking")        # another tool's slot: free
+    assert not tw.slow_zone_at(P.SEEDS["RCK:3"], "docking")        # a distant slot of another tool: free

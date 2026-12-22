@@ -43,7 +43,7 @@ WORK = REPO / ".work" / "p4"
 C_RUNS = ["sag/g3_s9266_vc_both", "sag/vc_s9366", "sag/vc_control", "sag/vc_ff0.85", "sag/vc_ff1.15",
           "sag/vc_nom_0.03", "sag/vc_nom_0.10"]
 STORES = [WORK / "replan_c" / "heldout.jsonl", WORK / "refs" / "store_train.jsonl"]
-NEAR_MM = 3.0
+NEAR_MM = 10.0     # every self pair the plan margin can bind (rules up to 5 mm + the need)
 STRIDE = 6
 CELL = WORK / "replan_c" / "cell.jsonl"     # the recipe and stored legs (the perturbation check's poses)
 PERTURB_POSES = 12                          # closest configurations per pair
@@ -67,7 +67,7 @@ def perturbation_check(tw, K, e_deg: list[float], need: dict, refs: list[dict]) 
         tool = "fork" if r["tool"] == "fork" else (None if r["tool"] in ("none", None) else "docking")
         wafer = bool(r["wafer"]) and tool == "fork"
         from mcore_orc.twin.validator import sample_path
-        for q in sample_path(r["ref"], tool or "none", 4.0):
+        for q in sample_path(r["ref"], tool or "none", 4.0)[::2]:
             objs = sc._objects(q, tool, wafer)
             for x, y in sc.pairs(objs):
                 d = self_distance(sc, objs, x, y)

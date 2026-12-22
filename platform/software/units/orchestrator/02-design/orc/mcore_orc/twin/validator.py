@@ -523,7 +523,7 @@ class Twin:
     # 2026-12-21): the arm runs them at <= 100 mm/s with the settle integral, after a lead-in rest at the zone entry
     # (Cell.move_transit), and plan mode checks those samples with the slow-zone D (check_path splits at the zone).
     HOME_SLOT = {"scribe": 1, "probe": 2, "dispense": 3, "nozzle": 4, "fork": 5}   # poses.RACK
-    RACK_ZONE_MM = 120.0      # changer interface within this of its own slot's top
+    RACK_ZONE_MM = 200.0      # changer interface within this of its own slot's top (the yoke is a long part)
     flange_tool_name: str | None = None
     zone_split = True         # plan mode: check slow-zone runs of a path with the slow-zone D
 
@@ -1308,12 +1308,20 @@ class Twin:
         """The path's samples in runs of the same slow-zone flag (neighbouring runs share their boundary sample)."""
         S = sample_path(([q_start] if q_start else []) + list(path_deg), tool, step_mm)
         flags = [self.slow_zone_at(q, tool) for q in S]
-        runs, start = [], 0
-        for i in range(1, len(S)):
-            if flags[i] != flags[i - 1]:
-                runs.append((S[start:i + 1], flags[start] and flags[i]))
-                start = i
-        runs.append((S[start:], flags[start]))
+        # a zone run takes the samples on both sides of its boundary (the arm stops into a zone entry for the lead-in
+        # and leaves it from the zone speed); a free run stops short of them
+        runs, i, n = [], 0, len(S)
+        while i < n:
+            j = i
+            while j + 1 < n and flags[j + 1] == flags[i]:
+                j += 1
+            if flags[i]:
+                runs.append((S[max(0, i - 1): min(n, j + 2)], True))
+            else:
+                a_, b_ = i + (1 if i > 0 else 0), j - (1 if j < n - 1 else 0)
+                if b_ >= a_:
+                    runs.append((S[a_: b_ + 1], False))
+            i = j + 1
         return runs, flags
 
     @staticmethod
