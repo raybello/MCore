@@ -26,7 +26,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     rows = [json.loads(x) for x in a.store.read_text().splitlines() if x.strip()]
-    ok = {c["id"] for c in list(json.loads(a.check.read_text())["stores"].values())[0]["checks"] if c["ok"]}
+    ok = {c["id"] for c in next(iter(json.loads(a.check.read_text())["stores"].values()))["checks"] if c["ok"]}
     rep = {}
     if a.replan.exists():
         for x in a.replan.read_text().splitlines():
@@ -34,7 +34,7 @@ def main() -> None:
                 r = json.loads(x)
                 if r.get("status") == "ok":
                     rep[r["id"]] = r
-    out = [rep[r["id"]] if r["id"] in rep else r for r in rows if r["id"] in ok or r["id"] in rep]
+    out = [rep.get(r["id"], r) for r in rows if r["id"] in ok or r["id"] in rep]
     a.out.write_text("".join(json.dumps(r) + "\n" for r in out))
     print(f"{len(out)} references with the margin: {len([r for r in out if r['id'] in ok])} as planned, "
           f"{len([r for r in out if r['id'] in rep])} re-planned")

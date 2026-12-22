@@ -58,7 +58,6 @@ def _seg(label_prefix):
 
 def _p08(tw, seg):
     """link2 to P08 over the segment: the base check's (hull) minimum and the exact minimum over the same samples."""
-    from mcore_orc.twin.validator import sample_path
     r = tw.check_path(seg.q, "fork", seg.wafer, "CUR-HOT", "seat")
     hull = min(p.distance_mm for p in r.min_by_pair if p.a == "link2" and "P08" in p.b)
     sb = next(s for s in tw.static if "P08" in s.key)
@@ -88,7 +87,7 @@ def test_a_pair_still_short_after_refinement_stays_a_miss(tw, plan_mode):
     _open(tw, 1.0)
     try:
         seg = _seg("corridor [836.7, 371.1, 190")
-        hull, exact = _p08(tw, seg)
+        _hull, exact = _p08(tw, seg)
         plan_mode(exact - 10.0 + 1.0, base=0.0)      # need 1 mm above the exact value
         r = tw.check_path(seg.q, "fork", seg.wafer, "CUR-HOT", "seat")
         miss = [v for v in r.violations if v.a == "link2" and "P08" in v.b and v.b_part.startswith("plan clearance")]

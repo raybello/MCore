@@ -24,22 +24,24 @@ ORCH = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ORCH / "02-design" / "orc"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from reteach import STATIONS, plans_of  # noqa: E402
+import itertools
+
+from reteach import STATIONS, plans_of
 
 LOC = {"fork": "FLANGE", "scribe": "DOCK", "probe": "RCK:2", "dispense": "RCK:3", "nozzle": "RCK:4"}
 
 
 def cheb(ref) -> float:
-    return sum(max(abs(math.radians(a - b)) for a, b in zip(p, q)) for p, q in zip(ref[:-1], ref[1:]))
+    return sum(max(abs(math.radians(a - b)) for a, b in zip(p, q)) for p, q in itertools.pairwise(ref))
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
+    import yaml
     from mcore_orc import poses as P
     from mcore_orc.cell import LIDS
-    import yaml
     arts = {k: 1.0 for k in LIDS.values()}
     arts["WET-EXH.shutter"] = 1.0   # lids and the WET shutter open, as at a hand-off (the GPU interlock reads them)
     cfg = yaml.safe_load((ORCH / "02-design" / "orc" / "mcore_orc" / "config" / "twin.yaml").read_text())

@@ -24,8 +24,10 @@ WORK = REPO / ".work" / "p4"
 
 # (label, episodes file under .work/p4, where the old number is reported)
 RUNS = [
-    ("Gen 0 gate (model_99, 194 legs, runs/p4/gen0)", "gen0/eval_v4", "isaac-rl README Gen 0; isaac-sim-rl-training.md"),
-    ("Gen 1 first policy, failed gate (model_348, runs/p4/gen1_v1_failed)", "gen1_v1_failed/eval", "README Gen 1; training page"),
+    ("Gen 0 gate (model_99, 194 legs, runs/p4/gen0)", "gen0/eval_v4",
+     "isaac-rl README Gen 0; isaac-sim-rl-training.md"),
+    ("Gen 1 first policy, failed gate (model_348, runs/p4/gen1_v1_failed)", "gen1_v1_failed/eval",
+     "README Gen 1; training page"),
     ("Gen 1 zero offsets (runs/p4/gen1_nominal)", "gen1_v1_failed/eval_nominal", "README Gen 1; training page"),
     ("Gen 1 gate, heuristic 10 mm gate (runs/p4/gen1_heuristic_gate)", "gen1/eval", "README Gen 1 (99.64 %)"),
     ("Gen 1 gate, gap 16 mm (runs/p4/gen1_gap16)", "gen1/eval_provable2", "README MCORE-274"),
@@ -91,7 +93,8 @@ def md(rows: list[dict]) -> str:
     for r in rows:
         nat = (f"{r['native_success']}/{r['native_graded']}" if "native_graded" in r else "n/a")
         out.append(f"| {r['label']} | {r['episodes']} | {r['gpu_success_old']} ({100 * r['gpu_rate_old']:.2f} %) | "
-                   f"{r['gpu_success_new']} ({100 * r['gpu_rate_new']:.2f} %) | {r['gpu_unresolved_new']} | {r['gpu_violation']} / {r['gpu_red']} | "
+                   f"{r['gpu_success_new']} ({100 * r['gpu_rate_new']:.2f} %) | {r['gpu_unresolved_new']} | "
+                   f"{r['gpu_violation']} / {r['gpu_red']} | "
                    f"{nat} |")
     return "\n".join(out) + "\n"
 

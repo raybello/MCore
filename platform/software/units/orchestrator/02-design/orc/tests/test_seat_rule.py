@@ -43,6 +43,7 @@ def fork_into_seat(t, st, depth_mm=0.5, step_mm=0.25, max_mm=4.0):
     fork body to the closest wafer-seat part of its own station until the check reports a fork contact deeper than
     0.1 mm. Returns (the seat part aimed at, the fork-to-station pair results at that pose, that pose [deg])."""
     import fcl
+
     from mcore_orc.twin.validator import _rot
     own = P.twin_station(st)
     plan = P.wafer_path(st, "place", 1 if st == "WIO-CAS" else None)

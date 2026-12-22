@@ -362,7 +362,7 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     #                                      gens: "always"); "rest" (the settle integral only, reset whenever the target
     #                                      moves: the earlier default), "always" (anti-windup clamp + the leak), "off"
     int_leak_per_s: float | None = None  # "always": leak [1/s]; None = DRIVE_C_LEAK_PER_S for the speed-only gens
-    gcorr: bool | None = None            # online gravity-model correction (a per-joint scale on the gravity feedforward,
+    gcorr: bool | None = None            # online gravity-model correction (a per-joint scale on the gravity ff,
     #                                      learned from the integral at rest or slow, applied always); None = on for the
     #                                      speed-only gens (drive mode (c))
     gcorr_tau_s: float | None = None     # its learning time constant [s]; None = DRIVE_C_GCORR_TAU_S

@@ -9,7 +9,7 @@ rows were reported raw, without the tessellation deviations the exact value subt
 plate: 38.22 reported, 37.84 exact). Over random poses, every reported row is compared with the exact value:
 
 - link to static: ``Twin.link_value`` (the vendor mesh at the park cradle, else the smaller of point model and vendor);
-- tool, fork or wafer to static: the body mesh distance less both deviations;
+- tool, fork or wafer to static: the body mesh distance less both deviations, per static part with its own bound (A1);
 - self pairs: the full-resolution vendor mesh when the vendor cache is present (L1b), else the decimated mesh less its
   rigorous bound; a tool body less its own deviation.
 """
@@ -46,9 +46,16 @@ def _exact_static(tw, body, m, sb):
     if body.kind == "link":
         return float(tw.link_value(body, m, sb, _rot(m[:3, :3], m[:3, 3]), 0.0, tw._is_cradle(sb))[0])
     g = body.fine if body.fine is not None else body.geom
-    d = fcl.distance(fcl.CollisionObject(g, _rot(m[:3, :3], m[:3, 3])), sb.obj, fcl.DistanceRequest(),
-                     fcl.DistanceResult())
-    return float(d) - sb.deviation - body.deviation
+    tf = _rot(m[:3, :3], m[:3, 3])
+    d = float(fcl.distance(fcl.CollisionObject(g, tf), sb.obj, fcl.DistanceRequest(), fcl.DistanceResult()))
+    d -= sb.deviation + body.deviation
+    parts = tw._part_bvhs(sb)          # A1: each part with its own tessellation bound (no distance threshold)
+    if parts and d > 0:
+        st = sb.obj.getTransform()
+        d = max(d, min(float(fcl.distance(fcl.CollisionObject(g, tf), fcl.CollisionObject(b, st),
+                                          fcl.DistanceRequest(), fcl.DistanceResult())) - dev - body.deviation
+                       for b, dev in parts))
+    return d
 
 
 def _exact_self(a, oa, da, b, ob, db):

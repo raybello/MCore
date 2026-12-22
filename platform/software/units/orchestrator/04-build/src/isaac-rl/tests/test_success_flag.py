@@ -45,8 +45,8 @@ def test_the_split_gate_uses_the_core_resolution_margin():
 
 
 def test_cross_track_error_ignores_lag_along_the_path():
-    import types
     import math
+    import types
     E = 2
     core = types.SimpleNamespace()
     core.dev = torch.device("cpu")

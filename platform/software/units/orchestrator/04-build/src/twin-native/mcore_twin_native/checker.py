@@ -162,7 +162,8 @@ class NativeTwin:
         m.statics = [_core.Static(_mesh(s.verts, s.faces),
                                   (s.seat_faces.astype(np.uint8) + fork_seat_faces(s).astype(np.uint8)).tolist(),
                                   s.deviation,
-                                  np.ascontiguousarray(s.reps if s.reps is not None else np.zeros((0, 3)), float))
+                                  np.ascontiguousarray(s.reps if s.reps is not None else np.zeros((0, 3)), float),
+                                  [(_mesh(v, f), dev) for v, f, dev in self.twin.part_arrays(s)])   # A1
                      for s in self.twin.static]   # reps: hull containment (MCORE-266 Step 0b)
         m.links = self._self_bodies()
         return m

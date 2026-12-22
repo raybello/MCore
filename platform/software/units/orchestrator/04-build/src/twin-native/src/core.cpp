@@ -82,6 +82,9 @@ struct Static {
   std::vector<std::uint8_t> seat;  // per face: 0 none, 1 wafer seat, 2 fork seat too (MCORE-266, fork_seat_faces)
   double dev;
   Verts reps;  // one vertex per connected component, bench mm at articulation 0
+  // A1 (MCORE-266, Twin.part_arrays): each part with its own tessellation bound (dev = their maximum); empty when
+  // every part has dev
+  std::vector<std::pair<std::shared_ptr<Mesh>, double>> parts;
 };
 struct SelfBody {
   std::shared_ptr<Mesh> geom, hull, coarse;
@@ -352,15 +355,29 @@ static double upper(const Best *best, int a, int kind, int b, double devs) {
   return it == best->end() ? INF : it->second + 0.005 + devs;  // 0.005: results are rounded to 0.01 mm
 }
 
-// The link's vendor distance to a static body (less both deviations), re-measured on the full mesh below REFINE_MM.
+// A1: a static distance less the body's largest part deviation, re-measured per part with each part's own bound
+// below REFINE_MM (Twin.static_part_refine). Never below `dc`.
+static double static_part_refine(const Mesh *g, const coal::Transform3s &tf, const Static &sb,
+                                 const coal::Transform3s &stf, double dc, double extra) {
+  if (!(dc > 0.0 && dc < REFINE_MM) || sb.parts.empty()) return dc;
+  double best = INF;
+  for (const auto &pp : sb.parts) {
+    coal::DistanceResult r;
+    best = std::min(best, mesh_distance(g, tf, pp.first.get(), stf, r, INF) - pp.second - extra);
+  }
+  return std::max(dc, best);
+}
+
+// The link's vendor distance to a static body (less both deviations), re-measured on the full mesh below REFINE_MM,
+// then per static part (Twin._vendor_distance).
 template <typename I>
 static double refine_vendor(const SelfBody &vb, const coal::Transform3s &tf, const Static &sb,
                             const coal::Transform3s &stf, double dv, I &b2) {
-  if (!vb.full || dv >= REFINE_MM) return dv;
+  if (!vb.full || dv >= REFINE_MM) return static_part_refine(vb.geom.get(), tf, sb, stf, dv, vb.dev);
   coal::DistanceResult r;
   double d = mesh_distance(vb.full.get(), tf, sb.geom.get(), stf, r, INF) - sb.dev;
   b2 = static_cast<I>(r.b2);
-  return d;
+  return static_part_refine(vb.full.get(), tf, sb, stf, d, 0.0);
 }
 
 // A self pair's exact distance on the full meshes where either body is a link with one (selfcol.refine_pair).
@@ -502,6 +519,7 @@ static double link_value(const Moving &body, const SelfBody &vb, const coal::Tra
                          const coal::Transform3s &stf, bool is_cradle, int &face) {
   coal::DistanceResult rs, rv;
   double ds = mesh_distance(body.fine.get(), tf, sb.geom.get(), stf, rs, INF) - sb.dev;
+  ds = static_part_refine(body.fine.get(), tf, sb, stf, ds, 0.0);  // A1
   double dv = mesh_distance(vb.geom.get(), tf, sb.geom.get(), stf, rv, INF) - vb.dev - sb.dev;
   dv = refine_vendor(vb, tf, sb, stf, dv, rv.b2);
   if (is_cradle || dv <= ds) {
@@ -592,6 +610,8 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
       int face = dres.b2 >= 0 && dres.b2 < nf ? dres.b2 : -1;
       int seat = face >= 0 ? sb.seat[face] : 0;
       double dc = d - sb.dev - body.dev;
+      if (d > 0 && body.kind != LINK)  // A1: each part with its own deviation
+        dc = static_part_refine(body.fine ? body.fine.get() : body.geom.get(), tf, sb, stf, dc, body.dev);
       if (dc < rule && body.kind == LINK && is_cradle) {
         const SelfBody &vb = M.links[p.body + 1];
         coal::DistanceResult vres;
@@ -1031,6 +1051,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
           if (dc < rule) {
             int fb = -1, vb2 = -1;
             double ds = ofi.query(qk, mb.fine.get(), tf, sb.geom.get(), stf, INF, fb, st, entries) - sb.dev;
+            ds = static_part_refine(mb.fine.get(), tf, sb, stf, ds, 0.0);  // A1
             double dv = ove.query(qk, vb.geom.get(), tf, sb.geom.get(), stf, INF, vb2, st, entries) - vb.dev - sb.dev;
             dv = refine_vendor(vb, tf, sb, stf, dv, vb2);
             if (is_cradle || dv <= ds) {
@@ -1067,6 +1088,8 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
         int face = b2 >= 0 && b2 < nf ? b2 : -1;
         int seat = face >= 0 ? sb.seat[face] : 0;
         double dc = d - sb.dev - mb.dev;
+        if (d > 0 && mb.kind != LINK)  // A1: each part with its own deviation
+          dc = static_part_refine(mb.fine ? mb.fine.get() : mb.geom.get(), tf, sb, stf, dc, mb.dev);
         if (dc < rule && mb.kind == LINK && is_cradle) {
           const SelfBody &vb = M.links[body + 1];
           int vb2 = -1;
@@ -1428,9 +1451,11 @@ PYBIND11_MODULE(_core, mod) {
       }), py::arg("kind"), py::arg("geom"), py::arg("fine").none(true), py::arg("local"), py::arg("dev"),
            py::arg("hull").none(true) = nullptr, py::arg("planes") = Planes(0, 4));
   py::class_<Static>(mod, "Static")
-      .def(py::init([](std::shared_ptr<Mesh> g, std::vector<std::uint8_t> seat, double dev, const Verts &reps) {
-        return Static{g, std::move(seat), dev, reps};
-      }), py::arg("geom"), py::arg("seat"), py::arg("dev"), py::arg("reps") = Verts(0, 3));
+      .def(py::init([](std::shared_ptr<Mesh> g, std::vector<std::uint8_t> seat, double dev, const Verts &reps,
+                       std::vector<std::pair<std::shared_ptr<Mesh>, double>> parts) {
+        return Static{g, std::move(seat), dev, reps, std::move(parts)};
+      }), py::arg("geom"), py::arg("seat"), py::arg("dev"), py::arg("reps") = Verts(0, 3),
+          py::arg("parts") = std::vector<std::pair<std::shared_ptr<Mesh>, double>>());
   py::class_<SelfBody>(mod, "SelfBody")
       .def(py::init([](std::shared_ptr<Mesh> g, std::shared_ptr<Mesh> hull, std::shared_ptr<Mesh> coarse,
                        const Verts &hullv, double dev, double cdev, const Planes &planes, std::shared_ptr<Mesh> full) {

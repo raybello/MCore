@@ -27,7 +27,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from reteach_render import ORCH, meshes  # noqa: E402
+from reteach_render import ORCH, meshes
 
 
 def worst(tw, plan, st, want):
@@ -81,17 +81,17 @@ def main() -> None:
     fshort, lshort = max(0.0, -fork[0]), max(0.0, -link[0])
     panels = (
         ("fork", fork, "iso", "CUR-HOT place: fork in the M02 tine channels (worst point)",
-         f"{fp.a} -> M02: {fp.distance_mm:.2f} mm (twin), need {fp.rule_mm + fork[4]:.2f}; raw gap {raw:.2f}, "
-         f"CUR-HOT bound {sb.deviation:.3f} + fork 0.1"),
+         (f"{fp.a} -> M02: {fp.distance_mm:.2f} mm (twin), need {fp.rule_mm + fork[4]:.2f}; raw gap {raw:.2f}, "
+         f"CUR-HOT bound {sb.deviation:.3f} + fork 0.1")),
         ("fork", fork, "top", "same, top view, wafer hidden (channels along 75 deg)",
-         f"A: CUR-HOT mesh tol <= 0.19 mm -> ~{raw - 0.19 - 0.1:.2f} mm, no hardware. "
-         f"B: M02 channels 13 -> {13 + 2 * (fshort + 0.02):.1f} mm"),
+         (f"A: CUR-HOT mesh tol <= 0.19 mm -> ~{raw - 0.19 - 0.1:.2f} mm, no hardware. "
+         f"B: M02 channels 13 -> {13 + 2 * (fshort + 0.02):.1f} mm")),
         ("link", link, "iso", "CUR-HOT place: link2 to the ARM-INT P08 park cradle head",
          f"link2 -> P08: {lp.distance_mm:.2f} mm, need {lp.rule_mm + link[4]:.2f} (short {lshort:.2f}) at the ICD teach"),
         ("link", link, "front", "same, front view (P08 amber)",
          f"Option: trim P08 >= {lshort:.2f} mm on the link2 side (ARM-INT, Carvera); re-check seating"))
     for tag, w, view, title, cap in panels:
-        slack, q, wafer, p, need, label = w
+        _slack, q, wafer, p, _need, _label = w
         M = meshes(R, tw, q, wafer and view != "top", p.b)
         if tag == "fork":
             c = np.mean([m_[:3, 3] for b_, m_ in tw.placed_moving(q, "fork", wafer) if b_.name == "fork-tines"], axis=0)
@@ -109,7 +109,7 @@ def main() -> None:
 
 
 def w_txt(w) -> str:
-    slack, q, wafer, p, need, label = w
+    slack, _q, _wafer, p, need, _label = w
     return (f"{p.a} -> {p.b.split('|')[-1].replace('part:', '')[:34]} {p.b_part[:20]}: {p.distance_mm:.2f} mm, "
             f"need {p.rule_mm + need:.2f} mm (short {max(0.0, -slack):.2f})")
 

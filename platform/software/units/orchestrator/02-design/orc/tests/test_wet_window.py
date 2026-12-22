@@ -3,6 +3,7 @@
 # the band before the FW-IO 20 s auto-close.
 import json
 import os
+from pathlib import Path
 
 import pytest
 
@@ -37,8 +38,8 @@ def test_wet_pick_window_and_band(twin):
             assert not [a for a in c.alarms if a.code == "ORC_SHUTTER_AUTOCLOSED"]
             assert c.model.wafer_at("PADDLE") is w
             if os.environ.get("MCORE_ORC_WET_TIMING_OUT"):   # the slow-zone timing comparison (MCORE-266)
-                with open(os.environ["MCORE_ORC_WET_TIMING_OUT"], "w") as f:
-                    json.dump({k: out.get(k) for k in ("shutter_window_s", "band_plan_s")}, f)
+                Path(os.environ["MCORE_ORC_WET_TIMING_OUT"]).write_text(
+                    json.dumps({k: out.get(k) for k in ("shutter_window_s", "band_plan_s")}))
         finally:
             await c.close()
     run(go())

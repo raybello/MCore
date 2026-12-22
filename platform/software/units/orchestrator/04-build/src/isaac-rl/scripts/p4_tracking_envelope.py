@@ -45,7 +45,8 @@ def main() -> None:
     w = 0.8 / max(1, len(speeds))
     for i, sp in enumerate(speeds):
         xs = [k + (i - (len(speeds) - 1) / 2) * w for k in range(len(bodies))]
-        ax[0, 0].bar(xs, [d["body_mm"][sp].get(b, 0.0) for b in bodies], w, color=C_SPEED.get(sp), label=f"max, {sp} mm/s")
+        ax[0, 0].bar(xs, [d["body_mm"][sp].get(b, 0.0) for b in bodies], w, color=C_SPEED.get(sp),
+                     label=f"max, {sp} mm/s")
         ax[0, 0].plot(xs, [d["p999_mm"][sp].get(b, 0.0) for b in bodies], "k_", ms=8)
     jb = d["joint_bound"]["example_margin_mm"]
     ax[0, 0].axhline(jb, color="#e45756", ls="--", lw=1.2, label=f"joint-max bound at a fork point ({jb:.1f} mm, A1)")

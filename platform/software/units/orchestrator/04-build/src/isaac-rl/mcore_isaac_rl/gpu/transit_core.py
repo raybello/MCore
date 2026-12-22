@@ -595,6 +595,7 @@ class TransitCore(CmdpCore):
     def _body_corners(self) -> None:
         """Bounding-box corners of every GPU model in its frame, grouped by twin body (the pair key ``report``)."""
         import itertools as _it
+
         import numpy as np
         ms = self.ev.models
         self.body_names = sorted({m.report for m in ms})
@@ -677,7 +678,7 @@ class TransitCore(CmdpCore):
         b = torch.clamp((e / self.TRACK_BIN_DEG).long(), max=self.TRACK_NBINS - 1)           # (E, 6)
         near = m["class_margin"][:, list(DIST_CLASSES)] < self.TRACK_NEAR_MM                  # (E, C)
         rows = torch.cat([near, torch.ones_like(near[:, :1])], 1) & moving[:, None]           # (E, C + 1)
-        nc, nb = rows.shape[1], self.TRACK_NBINS
+        _nc, nb = rows.shape[1], self.TRACK_NBINS
         ei, ci = rows.nonzero(as_tuple=True)
         if ei.numel() == 0:
             return
@@ -771,7 +772,8 @@ class TransitCore(CmdpCore):
                     row[f"J{jn + 1}"] = {"n": 0}
                     continue
                 cdf = hc.cumsum() / n
-                q = lambda p: float((int((cdf >= p).argmax()) + 1) * self.TRACK_BIN_DEG)   # upper bin edge
+                def q(p):
+                    return float((int((cdf >= p).argmax()) + 1) * self.TRACK_BIN_DEG)   # upper bin edge
                 nz = hc.nonzero()[0]
                 row[f"J{jn + 1}"] = {"n": n, "p50": q(0.5), "p95": q(0.95), "p99": q(0.99),
                                      "max": float((int(nz[-1]) + 1) * self.TRACK_BIN_DEG),
@@ -786,7 +788,8 @@ class TransitCore(CmdpCore):
                 disp[name] = {"n": 0}
                 continue
             cdf = hc.cumsum() / n
-            qd = lambda p: float((int((cdf >= p).argmax()) + 1) * self.TRACK_DISP_BIN_MM)
+            def qd(p):
+                return float((int((cdf >= p).argmax()) + 1) * self.TRACK_DISP_BIN_MM)
             disp[name] = {"n": n, "p50": qd(0.5), "p95": qd(0.95), "p99": qd(0.99),
                           "max": float((int(hc.nonzero()[0][-1]) + 1) * self.TRACK_DISP_BIN_MM),
                           "overflow": int(hc[-1])}
@@ -800,7 +803,8 @@ class TransitCore(CmdpCore):
                     if n == 0:
                         continue
                     cdf = hc.cumsum() / n
-                    qb = lambda p: float((int((cdf >= p).argmax()) + 1) * self.TRACK_DISP_BIN_MM)
+                    def qb(p):
+                        return float((int((cdf >= p).argmax()) + 1) * self.TRACK_DISP_BIN_MM)
                     bodies.setdefault(lab, {}).setdefault(sn, {})[bn] = {
                         "n": n, "p50": qb(0.5), "p99": qb(0.99), "p999": qb(0.999),
                         "max": float((int(hc.nonzero()[0][-1]) + 1) * self.TRACK_DISP_BIN_MM), "overflow": int(hc[-1])}
@@ -1157,12 +1161,14 @@ class TransitCore(CmdpCore):
         ep["drop"] = torch.maximum(ep["drop"], m["drop"].double())
         ep["slip_fail"] = torch.maximum(ep["slip_fail"], cost["slip"])
         # the reported success: at the goal (or the safe stop held) with no twin violation, red, drop or slip failure
-        # at any step of the episode (coordinator 2026-12-21, MCORE-266: the flag was at-goal only, so 251 of the 252 Gen 3 policy
+        # at any step of the episode (coordinator 2026-12-21, MCORE-266: the flag was at-goal only, so 251 of the 252
+        # Gen 3 policy
         # episodes with a violation counted as a success). The reward and termination keep term["success"].
         clean = self.clean_episode(ep["violation"], ep["red"], ep["drop"], ep["slip_fail"])
         ep["success"] = torch.maximum(ep["success"], (success & clean).double())
         # diagnostics: goal error and the termination cause (0 time-out / running, 1 success, 2 slip, 3 drop,
-        # 4 interlock, 5 at the goal after a twin violation or red earlier in the episode, 10 + i: twin violation, i = the rule class (BARRIER_CLASSES order) with the lowest margin)
+        # 4 interlock, 5 at the goal after a twin violation or red earlier in the episode, 10 + i: twin violation,
+        # i = the rule class (BARRIER_CLASSES order) with the lowest margin)
         qerr = torch.rad2deg((self.q - self.goal_q).abs()).amax(1)
         ep["best_qerr"] = torch.minimum(ep["best_qerr"], qerr)
         ep["final_qerr"] = qerr
@@ -1181,7 +1187,8 @@ class TransitCore(CmdpCore):
                                                for c in C.BARRIER_CLASSES], device=self.dev)[None],
                               math.inf, m["class_margin"])   # only the classes that make a twin violation
         vcls = 10.0 + cm_norm.argmin(1).double()
-        cause = torch.where(success & clean, 1.0, torch.where(success, 5.0, torch.where(viol, vcls, torch.where(term["slip"], 2.0, torch.where(
+        cause = torch.where(success & clean, 1.0, torch.where(success, 5.0, torch.where(viol, vcls, torch.where(
+            term["slip"], 2.0, torch.where(
             term["drop"], 3.0, torch.where(term["interlock"], 4.0, 0.0))))))
         ep["cause"] = cause
         m["d_task"], m["d_loss"] = d_task, d_loss

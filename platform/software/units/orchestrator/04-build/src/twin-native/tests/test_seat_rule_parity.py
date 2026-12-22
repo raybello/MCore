@@ -10,9 +10,9 @@ import pytest
 ORC_TESTS = Path(__file__).resolve().parents[4] / "02-design" / "orc" / "tests"
 sys.path.insert(0, str(ORC_TESTS))
 
-import test_seat_rule as S  # noqa: E402
-from mcore_orc import poses as P  # noqa: E402
-from test_parity import assert_same  # noqa: E402
+import test_seat_rule as S
+from mcore_orc import poses as P
+from test_parity import assert_same
 
 
 @pytest.mark.parametrize("st", S.STATIONS)
@@ -69,7 +69,7 @@ def test_plan_mode_link_refinement_parity(pair):
             args = (seg.q, "fork", seg.wafer, "CUR-HOT", "seat")
             ref, got = twin.check_path(*args), native.check_path(*args)
             assert_same(ref, got)
-            assert [p.distance_mm for p in ref.min_by_pair if p.a == "link2" and "P08" in p.b][0] == \
+            assert next(p.distance_mm for p in ref.min_by_pair if p.a == "link2" and "P08" in p.b) == \
                 pytest.approx(exact, abs=0.02)
         finally:
             twin._tilt_plan -= 1

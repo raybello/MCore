@@ -188,7 +188,7 @@ def transits(write: bool) -> dict:
                 if not r.ok:
                     cell.transit_store[ctx] = [x for x in cell.transit_store[ctx] if x[0] != qa or x[1] != qb]
                     t0 = time.time()
-                    new, r2 = cell._plan_leg(list(qa), list(qb), tool, wafer, dict(locs), tuple(own), dict(lids))
+                    _new, r2 = cell._plan_leg(list(qa), list(qb), tool, wafer, dict(locs), tuple(own), dict(lids))
                     row.update(replan_s=round(time.time() - t0, 1), replanned_ok=bool(r2.ok), replan_status=r2.status,
                                replan_worst=None if r2.ok else _worst(r2))
             finally:

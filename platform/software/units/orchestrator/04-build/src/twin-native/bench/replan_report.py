@@ -103,8 +103,8 @@ def main() -> None:
     for s in summ:
         L.append(f"| {s['store']} | {s['references']} | {s['pass_as_is']} | {s['replanned_ok']} | {s['unplannable']} | "
                  f"{s['slow_zone_fixes']} |")
-    L += ["", "| Leg | Tool | Wafer | Body | Obstacle | Rule [mm] | Commanded [mm] | Over rule [mm] | Need, transit [mm] "
-          "| Speed class | Need in slow zone [mm] | Slow zone fixes |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    L += ["", ("| Leg | Tool | Wafer | Body | Obstacle | Rule [mm] | Commanded [mm] | Over rule [mm] | Need, transit [mm] "
+          "| Speed class | Need in slow zone [mm] | Slow zone fixes |"), "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         L.append(f"| {r['leg']} | {r['tool']} | {r['wafer']} | {r['body']} | {r['obstacle']} | {r['rule_mm']} | "
                  f"{r['commanded_mm']} | {r['over_rule_mm']} | {r['need_transit_mm']} | {r['speed_class']} | "

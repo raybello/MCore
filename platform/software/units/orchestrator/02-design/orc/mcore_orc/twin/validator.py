@@ -19,6 +19,7 @@ import math
 import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import ClassVar
 
 import fcl
 import numpy as np
@@ -138,6 +139,7 @@ class StaticBody:
     articulation: str | None = None
     reps: np.ndarray | None = None   # one vertex per connected component, bench mm at value 0 (hull containment)
     pose: np.ndarray | None = None   # current articulation transform (None = as exported)
+    part_devs: dict | None = None    # A1: each part's own tessellation bound (``deviation`` is their maximum)
 
     def reps_world(self) -> np.ndarray:
         if self.reps is None:
@@ -491,6 +493,10 @@ class Twin:
                                           max(p.deviation for p in parts), obj, v.min(0), v.max(0),
                                           np.array(seat, bool), key.split("|")[1] if "|" in key else None,
                                           component_reps(v, f)))
+            pdev: dict = {}
+            for p in parts:
+                pdev[p.name] = max(pdev.get(p.name, 0.0), float(p.deviation))
+            self.static[-1].part_devs = pdev
         # Precompute vectorized AABB tables and per-body flags for fast pose/path checks.
         srules = st.get("rules", {})
         self._srules = srules
@@ -553,7 +559,7 @@ class Twin:
     # The park-cradle approach and the rack docking approach at the flange tool's own slot are slow zones (coordinator
     # 2026-12-21): the arm runs them at <= 100 mm/s with the settle integral, after a lead-in rest at the zone entry
     # (Cell.move_transit), and plan mode checks those samples with the slow-zone D (check_path splits at the zone).
-    HOME_SLOT = {"scribe": 1, "probe": 2, "dispense": 3, "nozzle": 4, "fork": 5}   # poses.RACK
+    HOME_SLOT: ClassVar[dict[str, int]] = {"scribe": 1, "probe": 2, "dispense": 3, "nozzle": 4, "fork": 5}
     RACK_ZONE_MM = 200.0      # changer interface within this of its own slot's top (the yoke is a long part)
     flange_tool_name: str | None = None
     zone_split = True         # plan mode: check slow-zone runs of a path with the slow-zone D
@@ -750,10 +756,58 @@ class Twin:
         req = fcl.DistanceRequest()
         rs = fcl.DistanceResult()
         ds = float(fcl.distance(fcl.CollisionObject(body.fine, tf), sb.obj, req, rs)) - sb.deviation
+        ds = self.static_part_refine(body.fine, tf, sb, ds, 0.0)   # A1
         dv, rv = self._vendor_distance(body.name, m, sb)
         if is_cradle or dv <= ds:
             return dv, rv
         return ds, rs
+
+    def part_arrays(self, sb) -> list:
+        """A1: per part of a static body (grouped by name): (vertices, faces, its own deviation), static frame. Empty
+        when every part has the body's deviation (nothing to gain). The native checker gets the same list."""
+        hit = getattr(sb, "_part_arrays", None)
+        if hit is not None:
+            return hit
+        out = []
+        devs = sb.part_devs or {}
+        if devs and min(devs.values()) < sb.deviation - 1e-9:
+            names = np.asarray(sb.part_of_face)
+            F = np.asarray(sb.faces)
+            for name in sorted(devs):
+                fm = F[names == name]
+                if not len(fm):
+                    continue
+                vi = np.unique(fm)
+                remap = np.full(len(sb.verts), -1, np.int64)
+                remap[vi] = np.arange(len(vi))
+                out.append((np.ascontiguousarray(np.asarray(sb.verts, float)[vi]), remap[fm], float(devs[name])))
+        sb._part_arrays = out
+        return out
+
+    def _part_bvhs(self, sb) -> list:
+        hit = getattr(sb, "_parts_cache", None)
+        if hit is None:
+            hit = sb._parts_cache = [(_bvh(v, f), dev) for v, f, dev in self.part_arrays(sb)]
+        return hit
+
+    def static_part_refine(self, geom, tf, sb, d_cons: float, extra: float) -> float:
+        """A1 (MCORE-266): a static distance less the body's largest part deviation (``d_cons``), re-measured per part
+        with each part's own deviation when it is below ``selfcol.REFINE_MM`` and positive; the minimum over the
+        parts. Never below ``d_cons``: a part's distance is at least the body's and its deviation at most the body's.
+        ``extra`` = the moving body's own deviation."""
+        from .selfcol import REFINE_MM
+        if not (0.0 < d_cons < REFINE_MM):
+            return d_cons
+        parts = self._part_bvhs(sb)
+        if not parts:
+            return d_cons
+        st = sb.obj.getTransform()
+        o = fcl.CollisionObject(geom, tf)
+        best = math.inf
+        for bvh, dev in parts:
+            d = float(fcl.distance(o, fcl.CollisionObject(bvh, st), fcl.DistanceRequest(), fcl.DistanceResult()))
+            best = min(best, d - dev - extra)
+        return max(d_cons, best)
 
     def _vendor_distance(self, link: str, m, sb) -> tuple[float, fcl.DistanceResult]:
         """Distance from the vendor B601-DM link mesh to a static body, less the part's deviation: the decimated mesh
@@ -768,6 +822,9 @@ class Twin:
         if full is not None and d < REFINE_MM:   # L1b: the full-resolution vendor mesh, deviation 0
             r = fcl.DistanceResult()
             d = float(fcl.distance(fcl.CollisionObject(full, tf), sb.obj, fcl.DistanceRequest(), r)) - sb.deviation
+            d = self.static_part_refine(full, tf, sb, d, 0.0)          # A1: each static part with its own bound
+        else:
+            d = self.static_part_refine(bvh, tf, sb, d, dev)
         return d, r
 
     CRADLE_NEAR_MM = 12.0    # a moving body's box this close to a cradle part's box: the cradle rules may apply
@@ -1075,6 +1132,11 @@ class Twin:
                     seat = 0 <= b2 < len(sb.seat_faces) and bool(sb.seat_faces[b2])
                     fork_seat = seat and bool(fork_seat_faces(sb)[b2])
                     d_cons = d - sb.deviation - body.deviation
+                    if d > 0 and body.kind != "link":   # A1: each part with its own deviation
+                        if tf is None:
+                            tf = _rot(m[:3, :3], m[:3, 3])
+                        d_cons = self.static_part_refine(body.fine if body.fine is not None else body.geom, tf, sb,
+                                                         d_cons, body.deviation)
                     if d_cons < rule and body.kind == "link" and is_cradle_arr[i]:
                         # the cradle floor is on exact geometry (SW-ORC-R37): the vendor link mesh, its decimation
                         # deviation subtracted, replaces the point model against the cradle parts

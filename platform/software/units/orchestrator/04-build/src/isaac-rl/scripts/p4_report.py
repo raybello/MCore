@@ -74,7 +74,8 @@ DECISIONS: tuple[tuple[str, str, str], ...] = (
      "result: the executed path leaves the commanded one by up to 5.9 mm, statically. The policy's tracking under it "
      "is reported but not counted toward the 0.5 mm plan margin until the bench measures the real drive (MCORE-273)"),
     ("Drive mode (c) (Gen 3, 4 and the baseline; default since 2026-12-21)", "the integral on at every speed with "
-     "a 0.5/s leak and an anti-windup clamp, plus an online per-joint scale on the gravity feedforward learned from the "
+     "a 0.5/s leak and an anti-windup clamp, plus an online per-joint scale on the gravity feedforward learned from "
+     "the "
      "integral at rest or slow (transit_env DRIVE_C_*)", "coordinator 2026-12-21 (MCORE-266; bench confirmation "
      "MCORE-273). Under the +-15 % DR: the largest executed-vs-reference displacement 10.8 -> 2.4 mm over 7 DR runs, "
      "no anti-windup saturation, lower settle overshoot"),

@@ -2,8 +2,8 @@
 rack docking approach at the tool's own slot run at <= 100 mm/s after a 1 s lead-in rest, as SW-ORC runs them."""
 import math
 import sys
-from pathlib import Path
 import types
+from pathlib import Path
 
 import pytest
 

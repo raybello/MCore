@@ -9,8 +9,8 @@ positions, seeded with the ARM-INT draft poses.
 from __future__ import annotations
 
 import itertools
-import os
 import math
+import os
 from dataclasses import dataclass, field
 from functools import lru_cache
 

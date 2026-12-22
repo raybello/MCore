@@ -13,6 +13,7 @@ where the reference is inside a zone, found on dense samples (TCP <= 4 mm, <= 1 
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import math
 import sys
@@ -27,7 +28,7 @@ def zones_of(tw, ref, tool) -> list[list[float]]:
     from mcore_orc.twin.validator import sample_path
     out, cur, s = [], None, 0.0
     prev = None
-    for a, b in zip(ref[:-1], ref[1:]):
+    for a, b in itertools.pairwise(ref):
         seg = sample_path([a, b], tool or "none", 4.0)
         for q in (seg if prev is None else seg[1:]):
             if prev is not None:

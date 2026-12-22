@@ -118,7 +118,7 @@ def main() -> None:
             return (f"worst {m['a']} -> {m['b'].split('|')[0]} {m['part'][:26]}: {m['distance_mm']:.2f} mm, need "
                     f"{m.get('need_mm', m.get('rule_mm')):.2f}; {len(ms)} misses")
         for tag, w, rows in (("before", before, v["before"]), ("after", after, v["after"])):
-            slack, q, wafer, p, need = w
+            _slack, q, wafer, p, _need = w
             M = meshes(R, tw, q, wafer, p.b)
             tines = [b_ for b_, m_ in tw.placed_moving(q, "fork", wafer) if b_.name == "fork-tines"]
             c = np.mean([m_[:3, 3] for b_, m_ in tw.placed_moving(q, "fork", wafer) if b_.name == "fork-tines"],
