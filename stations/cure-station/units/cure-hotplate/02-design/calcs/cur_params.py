@@ -45,8 +45,9 @@ CH_SIDE = 2.0                 # tine-to-channel-wall gap per side. Was DR03 (1.5
                               # worst-case (SW-ORC calcs/cur_channel_stack.py) needs >= 13.9 mm, so 14.0 mm
 GROOVE_X = (TINE_X[0] - CH_SIDE, TINE_X[1] + CH_SIDE)   # tine channels |x_p| 41.0-55.0 (14.0 wide; was 41.5-54.5)
 GROOVE_D = 8.1                # channel depth below the plate top: tine bottom Z_s - 6 + 2 mm margin (ICD-03 3.3)
-ROOT_CUT_Y = ROOT_Y + DR03    # y_p < -42.5 inside |x_p| <= 54.5 milled down GROOVE_D (root and neck footprint grown by
-                              # DR-03, ICD-03 3.3). Post-review correction (PM-approved 2026-12-16, MCORE-38): was
+ROOT_CUT_Y = ROOT_Y + CH_SIDE # y_p < -42.0 inside |x_p| <= 55.0 milled down GROOVE_D: the root and neck footprint
+                              # grown by CH_SIDE, as the channels (MCORE-266 R1, coordinator 2026-12-22; was ROOT_Y +
+                              # DR03 = -42.5). Post-review correction (PM-approved 2026-12-16, MCORE-38): it was
                               # ROOT_Y - DR03 = -45.5, a sign error that left 1.5 mm of plate under the paddle root bar
 PIN_D, PIN_R = 3.0, 35.0      # 3 ZrO2 proximity pins Ø3 on r 35 (inside Ø80, DR-04), at Fp angles below
 PIN_ANG = (90.0, 210.0, 330.0)
@@ -58,7 +59,8 @@ GUIDE_FP = ((-35.07, -36.06), (35.07, -36.06), (0.0, FLAT_DIST + 0.3))   # Fp co
 # corrected root footprint)
 GUIDE_H = 2.5                 # guide top above the plate top
 HEATER_X = 26.0               # cartridge heaters at |x_p| = 26 (inside the channels, cur_thermal.py U-scan)
-HEATER_Y = (-41.0, 60.6)      # 101.6 mm (4 in) heated length along y_p, 1.5 mm from the root cut; leads exit at the tip
+HEATER_Y = (-40.5, 61.1)      # 101.6 mm (4 in) heated length along y_p, 1.5 mm from the root cut; leads exit at the tip
+                              # (shifted +0.5 mm with the root cut, MCORE-266 R1; was -41.0 .. 60.6)
                               # (shifted +3 mm with the root cut correction, MCORE-38; was -44.0 .. 57.6)
                               # end (toward the wall, away from the arm). Span scan in cur_thermal.py T2
 HEATER_D = 6.35               # 1/4 in cartridge, 24 V 125 W each (R06; OI-1 part)

@@ -118,6 +118,12 @@ for xp, yp in P.GUIDE_FP[:2]:
     gy = yp * (r + P.GUIDE_D / 2) / r
     rclr.append((gy - P.GUIDE_D / 2) - (P.ROOT_Y + P.DR03))
 check("D5c ICD-03 3.3", min(rclr) > 0, f"edge guides outside the grown root footprint ({min(rclr):.1f} mm)")
+cclr = []
+for xp, yp in P.GUIDE_FP[:2]:
+    r = math.hypot(xp, yp)
+    gy = yp * (r + P.GUIDE_D / 2) / r
+    cclr.append((gy - P.GUIDE_D / 2) - P.ROOT_CUT_Y)
+check("D5e", min(cclr) >= 1.0, f"edge guides >= 1 mm of plate from the root/neck cut ({min(cclr):.1f} mm; MCORE-266 R1)")
 hs, he = P.HEATER_Y
 y_edge = P.PLATE / 2 * math.sqrt(2) - P.HEATER_X   # plate turned 45 deg in Fp: |x_p| + |y_p| <= 75 sqrt(2)
 wall = hs - 1.0 - P.ROOT_CUT_Y                       # groove starts 1 mm before the heated length (cur_cad.py)
