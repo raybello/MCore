@@ -9,6 +9,7 @@ positions, seeded with the ARM-INT draft poses.
 from __future__ import annotations
 
 import itertools
+import os
 import math
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -67,6 +68,12 @@ class PathPlan:
 
 class PoseError(Exception):
     pass
+
+
+# Hand-off slow zone (MCORE-266, SW-ORC Q18): a lead-in rest at the zone entry, the first point after the free approach;
+# every later segment of the plan runs at <= 100 mm/s in the slow-zone drive mode (devices/arm.SLOW_ZONE_CLASSES).
+SLOW_ZONE_LEAD_IN = os.environ.get("MCORE_ORC_SLOW_ZONE", "1") != "0"   # "0": no lead-in (the timing comparison)
+LEAD_IN_LABEL = "slow-zone lead-in: rest while the settle integral removes the sag"
 
 
 def _dir(heading_deg: float) -> np.ndarray:
@@ -186,6 +193,8 @@ def wafer_path(station: str, kind: str, slot: int | None = None, shift_mm: float
         q = K.deg(K.ik(pts[0][0] / 1000.0, R, fork, K.rad(seed))[0])
         first = _line(pts[0][0], pts[0][0], R, fork, q)
         plan.segments.append(Segment(first, "free", "approach", cartesian=False, wafer=(kind == "place")))
+        if SLOW_ZONE_LEAD_IN:
+            plan.segments.append(Segment([first[-1]], "lead-in", LEAD_IN_LABEL, wafer=(kind == "place")))
         q = first[-1]
         for (p0, _, _), (p1, sp, w) in itertools.pairwise(pts):
             seg = _line(p0, p1, R, fork, q)
@@ -222,6 +231,8 @@ def tool_path(where: str, kind: str) -> PathPlan:
             pass
         q = K.deg(K.ik(pts[0][0] / 1000.0, R, tool, K.rad(seed))[0])
         plan.segments.append(Segment([q], "free", "approach", cartesian=False))
+        if SLOW_ZONE_LEAD_IN:
+            plan.segments.append(Segment([q], "lead-in", LEAD_IN_LABEL))
         for (p0, _), (p1, sp) in itertools.pairwise(pts):
             seg = _line(p0, p1, R, tool, q)
             plan.segments.append(Segment(seg, sp, f"{sp} {np.round(p1, 1).tolist()}"))

@@ -177,6 +177,20 @@ def main() -> None:
            "body_mm": {sp: {b: round(v, 2) for b, v in sorted(rows.items())} for sp, rows in mx.items()},
            "p999_mm": {sp: {b: round(v, 2) for b, v in sorted(rows.items())} for sp, rows in extra["p999"].items()},
            "pair_mm": pair_table(used)}
+    # hand-off slow zones (devices/arm.SLOW_ZONE_CLASSES, after the lead-in): the measured D with the settle integral
+    # on below the slow joint speed, the larger of the two slow runs (3 and 6 deg/s joint, <= 100 mm/s TCP)
+    szs = slow_zone(SLOW_INT_RUNS)
+    if szs:
+        zb, zp = {}, {}
+        for v in szs.values():
+            for k, x in v["with_integral_mm"].items():
+                zb[k] = round(max(zb.get(k, 0.0), x), 2)
+            for k, x in v["with_integral_pair_mm"].items():
+                zp[k] = round(max(zp.get(k, 0.0), x), 2)
+        cfg["slow_zone"] = {"classes": ["lead-in", "opening", "corridor", "final", "dock"], "lead_in_s": 1.0,
+                            "settle_v_rad_s": 0.12, "runs": [v["integral_run"] for v in szs.values()]}
+        cfg["slow_zone_mm"] = zb
+        cfg["slow_zone_pair_mm"] = zp
     CFG.write_text("# generated: do not edit by hand (02-design/calcs/plan_clearance_margin.py)\n" +
                    yaml.safe_dump(cfg, sort_keys=False, width=120))
     OUT_DATA.write_text(json.dumps({"plane_item": "MCORE-266", "body_mm": cfg["body_mm"], "p999_mm": cfg["p999_mm"],

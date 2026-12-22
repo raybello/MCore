@@ -251,13 +251,17 @@ class Cell:
             if seg_locs is not cur:  # the tool changed hands at the dock segment: the scene follows (MCORE-266 0b)
                 self.twin.sync_tools(seg_locs)
                 cur = seg_locs
-            from .devices.arm import SPEED_MM_S
-            self.twin.plan_speed_mm_s = SPEED_MM_S.get(seg.speed)   # the segment's speed class (plan clearance)
+            from .devices.arm import SLOW_ZONE_CLASSES, SPEED_MM_S
+            self.twin.plan_speed_mm_s = SPEED_MM_S.get(seg.speed, 0.0)   # the segment's speed class (plan clearance)
+            # a segment after the plan's lead-in runs in the slow zone (integral on): the slow-zone D applies
+            self.twin.plan_slow_zone = seg.speed in SLOW_ZONE_CLASSES and any(
+                s_.speed == "lead-in" for s_ in plan.segments)
             try:
                 r = self.twin.check_path(seg.q, tool=seg_tool, wafer=seg.wafer, own_station=own,
                                          contact_ok="tool" if plan.tool == "none" else "seat", q_start=prev)
             finally:
                 self.twin.plan_speed_mm_s = None
+                self.twin.plan_slow_zone = False
             prev = seg.q[-1]
             worst.violations += r.violations
             worst.joint_margin_deg = min(worst.joint_margin_deg, r.joint_margin_deg)

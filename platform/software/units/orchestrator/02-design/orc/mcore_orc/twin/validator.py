@@ -1175,6 +1175,7 @@ class Twin:
     _plan_clear: dict | None = None
     _plan_clear_loaded = False
     plan_speed_mm_s: float | None = None   # the speed class of the motion being planned (None: transit, every class)
+    plan_slow_zone = False                 # the segment runs in a hand-off slow zone (integral on): slow_zone_mm
 
     def plan_clearance(self) -> dict | None:
         """The plan clearance margin table (config/plan_clearance.yaml), None when absent (margin off)."""
@@ -1198,6 +1199,9 @@ class Twin:
         """D(body, speed class) [mm]: the largest measured displacement of the body over the speed classes up to the
         motion's (all classes for None). A body without its own row takes the largest of all bodies."""
         pc = self.plan_clearance()
+        if self.plan_slow_zone and pc.get("slow_zone_mm"):
+            z = pc["slow_zone_mm"]
+            return float(z.get(body, max(z.values())))
         names = pc["speed_names"]
         edges = pc["speed_edges_mm_s"]
         top = len(names) - 1 if speed_mm_s is None else next(
@@ -1215,10 +1219,12 @@ class Twin:
         """The measured relative displacement of two moving bodies (self pair), the largest over the speed classes
         up to the motion's; None when the table has no row for the pair."""
         pc = self.plan_clearance()
+        key = "|".join(sorted((a, b)))
+        if self.plan_slow_zone and pc.get("slow_zone_pair_mm"):
+            return pc["slow_zone_pair_mm"].get(key)
         rows = pc.get("pair_mm")
         if not rows:
             return None
-        key = "|".join(sorted((a, b)))
         names, edges = pc["speed_names"], pc["speed_edges_mm_s"]
         top = len(names) - 1 if speed_mm_s is None else next(
             (i for i, e in enumerate(edges) if speed_mm_s <= e), len(names) - 1)

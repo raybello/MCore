@@ -92,7 +92,11 @@ def action(name: str, summary: str, props: dict, required: list[str] | None = No
 
 def path_time(plan: P.PathPlan) -> float:
     t = 0.0
+    from .devices.arm import LEAD_IN_S
     for seg in plan.segments:
+        if seg.speed == "lead-in":   # the slow-zone lead-in rest
+            t += LEAD_IN_S
+            continue
         tm = K.tool_model(plan.tool if plan.tool == "fork" else "none")
         for a, b in zip(seg.q[:-1], seg.q[1:]):
             la = float(((K.tcp(K.rad(b), tm)[0] - K.tcp(K.rad(a), tm)[0]) ** 2).sum() ** 0.5) * 1000
@@ -266,6 +270,9 @@ async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
     if k > 0:
         await arm.move_path(samples[1: k + 1], "free")
     info["staging_q"] = arm.state().q_deg
+    lead = [s_ for s_ in plan.segments if s_.speed == "lead-in"]
+    if lead:   # the slow-zone lead-in at the staging pose, before the shutter opens: the window does not grow
+        await arm.move_path([arm.state().q_deg], "lead-in")
     # the exit, planned before the shutter opens, so the time left in the band is known at every step
     end_q = plan.segments[-1].q[-1]
     w_end = plan.segments[-1].wafer
@@ -276,9 +283,9 @@ async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
     out_s, j = _split_at_band(cell, [end_q] + exit_via, tool, w_end, first_clear_after=True)
     moves: list[tuple[list[list[float]], str, object]] = []  # (path, speed, segment or None), in order
     rest = samples[k:]
-    if len(rest) > 1:
-        moves.append((rest[1:], "free", None))
-    moves += [(seg.q, seg.speed, seg) for seg in plan.segments[1:]]
+    if len(rest) > 1:   # staging -> entry inside the slow zone when it has one (the integral stays on)
+        moves.append((rest[1:], "opening" if lead else "free", None))
+    moves += [(seg.q, seg.speed, seg) for seg in plan.segments[1:] if seg.speed != "lead-in"]
     if j > 0:
         moves.append((out_s[1: j + 1], "free", None))
     starts = [samples[k]] + [m[0][-1] for m in moves[:-1]]

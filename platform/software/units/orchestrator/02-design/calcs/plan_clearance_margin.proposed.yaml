@@ -287,3 +287,87 @@ pair_mm:
     link6|tool-none: 0.01
     link6|wafer: 0.01
     tool-fork|wafer: 0.01
+slow_zone:
+  classes:
+  - lead-in
+  - opening
+  - corridor
+  - final
+  - dock
+  lead_in_s: 1.0
+  settle_v_rad_s: 0.12
+  runs:
+  - track4/nom_0.10_int_s1
+  - track4/nom_0.03_int_s1
+slow_zone_mm:
+  base_link: 0.01
+  fork-neck: 0.57
+  fork-tines: 0.52
+  link1: 0.04
+  link2: 0.22
+  link3: 0.33
+  link4: 0.47
+  link5: 0.42
+  link6: 0.46
+  tool-docking: 0.38
+  tool-fork: 0.43
+  tool-none: 0.49
+  wafer: 0.48
+slow_zone_pair_mm:
+  fork-neck|fork-tines: 0.01
+  fork-neck|link1: 0.57
+  fork-neck|link2: 0.44
+  fork-neck|link3: 0.24
+  fork-neck|link4: 0.19
+  fork-neck|link5: 0.08
+  fork-neck|link6: 0.01
+  fork-neck|tool-fork: 0.01
+  fork-neck|wafer: 0.01
+  fork-tines|link1: 0.53
+  fork-tines|link2: 0.42
+  fork-tines|link3: 0.24
+  fork-tines|link4: 0.17
+  fork-tines|link5: 0.08
+  fork-tines|link6: 0.01
+  fork-tines|tool-fork: 0.01
+  fork-tines|wafer: 0.01
+  link1|link2: 0.22
+  link1|link3: 0.33
+  link1|link4: 0.47
+  link1|link5: 0.42
+  link1|link6: 0.46
+  link1|tool-docking: 0.37
+  link1|tool-fork: 0.43
+  link1|tool-none: 0.48
+  link1|wafer: 0.46
+  link2|link3: 0.22
+  link2|link4: 0.32
+  link2|link5: 0.31
+  link2|link6: 0.35
+  link2|tool-docking: 0.33
+  link2|tool-fork: 0.31
+  link2|tool-none: 0.37
+  link2|wafer: 0.42
+  link3|link4: 0.19
+  link3|link5: 0.22
+  link3|link6: 0.26
+  link3|tool-docking: 0.26
+  link3|tool-fork: 0.24
+  link3|tool-none: 0.24
+  link3|wafer: 0.24
+  link4|link5: 0.07
+  link4|link6: 0.1
+  link4|tool-docking: 0.1
+  link4|tool-fork: 0.1
+  link4|tool-none: 0.08
+  link4|wafer: 0.18
+  link5|link6: 0.04
+  link5|tool-docking: 0.04
+  link5|tool-fork: 0.04
+  link5|tool-none: 0.04
+  link5|wafer: 0.08
+  link6|tool-docking: 0.01
+  link6|tool-fork: 0.01
+  link6|tool-none: 0.01
+  link6|wafer: 0.01
+  tool-fork|wafer: 0.01
