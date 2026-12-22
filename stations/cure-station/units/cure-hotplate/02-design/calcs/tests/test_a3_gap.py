@@ -4,7 +4,9 @@ The hot zone is the plate/lid at +-80 mm from the wafer centre.  With CUR at STA
 (MCORE-257) the hot rectangle is x [780, 940], y [378, 538].  Each rack cradle is 60 x 60 mm (±30).
 """
 import math
+
 import pytest
+
 from cur_a3 import rect_to_rect_gap
 
 # CUR-HOT at (860, 458), LID_HALF = 80 → hot zone

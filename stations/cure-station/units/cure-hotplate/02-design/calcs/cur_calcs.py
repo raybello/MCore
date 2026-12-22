@@ -13,12 +13,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import cur_params as P  # noqa: E402
-from cur_a3 import rect_to_rect_gap  # noqa: E402
+import cur_params as P
+from cur_a3 import rect_to_rect_gap
 
 _RCK_CALCS = HERE.parents[5] / "stations" / "arm-station" / "units" / "tool-rack" / "02-design" / "calcs"
 sys.path.insert(0, str(_RCK_CALCS))
-import rck_params as RCK  # noqa: E402
+import rck_params as RCK
+
 sys.path.pop(0)
 
 CAD = json.loads((HERE.parent / "cad" / "cad_report.json").read_text())
