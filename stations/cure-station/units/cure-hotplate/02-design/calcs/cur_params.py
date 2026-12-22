@@ -40,7 +40,7 @@ PLATE = 150.0                 # CUR-HOT-R01 150 x 150 x 12, 6061-T6
 PLATE_T = 12.0
 GAP_PIN = 0.10                # CUR-HOT-R01 proximity gap
 PLATE_TOP_Z = Z_S - GAP_PIN   # plate top under the wafer
-CH_SIDE = 2.0                 # tine-to-channel-wall gap per side. Was DR03 (1.5). MCORE-266 (pending the owner): the
+CH_SIDE = 2.0                 # tine-to-channel-wall gap per side. Was DR03 (1.5). MCORE-266 (owner decision 2026-12-22): the
                               # executed-arm need 1.20 mm (SW-ORC design 8.3) + the taught tolerance stack 0.73 mm
                               # worst-case (SW-ORC calcs/cur_channel_stack.py) needs >= 13.9 mm, so 14.0 mm
 GROOVE_X = (TINE_X[0] - CH_SIDE, TINE_X[1] + CH_SIDE)   # tine channels |x_p| 41.0-55.0 (14.0 wide; was 41.5-54.5)

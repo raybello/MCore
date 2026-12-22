@@ -1,0 +1,11 @@
+<p><em>Source: branch MCORE-42-m02-channel-14 (PR to follow), 2026-12-22; owner decision 2026-12-22</em></p><h1>CUR-HOT: M02 tine channels widened to 14.0 mm (2026-12-22)</h1>
+<p>Work items: <a href="https://plane.raybello.com/voltpak/browse/MCORE-42/">MCORE-42</a> (CUR-HOT), <a href="https://plane.raybello.com/voltpak/browse/MCORE-266/">MCORE-266</a> (SW-ORC).</p>
+<ul>
+<li>The SW-ORC clearance rules apply to the executed arm (ADR-0025). The fork against the M02 hotplate needs 1.20 mm per side: rule 0, plus 0.5 mm, plus the slow-zone tracking error 0.70 mm.</li>
+<li>The taught tolerance stack takes 0.73 mm worst-case. The main terms are plate growth at 200 °C (0.18), arm repeatability (0.20) and ATC re-coupling (0.13).</li>
+<li>The 13.0 mm channel leaves 0.77 mm, which is not enough. At 14.0 mm (|x_p| 41.0–55.0) 1.27 mm is left.</li>
+<li>Thermal re-run: 13/13 checks pass, plate uniformity ±0.47 °C. The edge guides keep 1.7 mm of plate to the channel wall.</li>
+<li>BOM and cost unchanged. M02 mass 550.9 → 545.0 g. M02 is not milled yet.</li>
+<li>New 05 check: measure the channel walls (assumed ±0.03 mm) and the ARM-WEE tine edges (assumed ±0.05 mm), then re-run the stack.</li>
+</ul>
+<img src="https://raw.githubusercontent.com/raybello/MCore/SHA/stations/cure-station/units/cure-hotplate/02-design/img/m02_channel_14_diff.png" alt="M02 before / after: tine channels 13.0 to 14.0 mm" width="100%" height="auto" alignment="center">
