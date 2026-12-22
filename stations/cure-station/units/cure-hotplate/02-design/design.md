@@ -294,11 +294,18 @@ Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC
   unit (same function).
 * OI-4 rotary actuator torque at 1.5 bar(g) (0.3 N m assumed, 0.13 needed).
 * Pins lapped to 0.10 ± 0.01 mm; plate flatness 0.02 mm over Ø100 (Carvera fly-cut) checked with a dial gauge.
-* **Tine channel walls and fork tine edges (MCORE-266, 05 check).** Measure on M02 the position of both walls of each
-  tine channel against the plate datums (assumed ±0.03 mm), and on the ARM-WEE paddle the tine edge positions
-  (assumed ±0.05 mm). These are the two assumed terms of the channel tolerance stack
-  (`platform/software/units/orchestrator/02-design/calcs/cur_channel_stack.py`). If either is larger, re-run the stack
-  before the first hot hand-off.
+* **Tine channel walls, root/neck cut end and fork edges (MCORE-266, 05 check).** On M02, measure against the plate
+  datums:
+  - the position of both walls of each tine channel (|x_p| 41.0 / 55.0, §9b);
+  - the position of the root/neck cut end (y_p −42.0, §9c);
+  - each assumed ±0.03 mm.
+
+  On the ARM-WEE paddle, measure the tine edges and the root bar edge (y −44), each assumed ±0.05 mm.
+
+  These are the assumed terms of the tolerance stack across the channels and along the heading
+  (`platform/software/units/orchestrator/02-design/calcs/cur_channel_stack.py`; the SW-ORC twin needs 1.20 mm with
+  1.25–1.35 mm at 2.0 mm nominal, `04-build/src/twin-native/bench/cur_whole_plan.md`). If any is larger, re-run the
+  stack before the first hot hand-off.
 
 ## 11. Questions (recommended answers; Project Manager unless noted)
 
