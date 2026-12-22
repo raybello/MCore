@@ -14,6 +14,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import cur_params as P  # noqa: E402
+from cur_a3 import rect_to_rect_gap  # noqa: E402
+
+_RCK_CALCS = HERE.parents[5] / "stations" / "arm-station" / "units" / "tool-rack" / "02-design" / "calcs"
+sys.path.insert(0, str(_RCK_CALCS))
+import rck_params as RCK  # noqa: E402
+sys.path.pop(0)
 
 CAD = json.loads((HERE.parent / "cad" / "cad_report.json").read_text())
 CHECKS = []
@@ -61,19 +67,14 @@ row("gap to the WET-EXH envelope y 552", f"{552 - fy1:.0f}", "mm", "housing oute
 keep_x, keep_y = 260, 338
 row("RCK keep-out released to CUR (Q1)", f"x < {keep_x}, y > {keep_y}", "",
     f"housing +-90 -> x {fx1:.0f}, y {fy0:.0f}; +30 mm DR-06 to the plate edge")
-hot_x1, hot_y0 = ox + P.LID_HALF, oy - P.LID_HALF            # hot surfaces (> 60 C): plate and lid, +-80 at most
-cradles_new = [(195, 305), (275, 305), (355, 305), (355, 225), (275, 225), (325, 395)]
-dmin = min(max(cx - 30 - hot_x1, hot_y0 - (cy + 30), 0) if (cx - 30 > hot_x1 or cy + 30 < hot_y0) else 0
-           for cx, cy in cradles_new)
-d_list = []
-for cx, cy in cradles_new:
-    dx_ = max(cx - 30 - hot_x1, 0)
-    dy_ = max(hot_y0 - (cy + 30), 0)
-    d_list.append(math.hypot(dx_, dy_))
-row("nearest printed rack cradle (60 x 60, proposed slots) to a > 60 C surface (plate/lid +-80)", f"{min(d_list):.0f}", "mm")
+hx0, hy0, hx1, hy1 = ox - P.LID_HALF, oy - P.LID_HALF, ox + P.LID_HALF, oy + P.LID_HALF  # hot zone +-80 at most
+# slot positions from the live ARM-RCK design (rck_params.SLOTS); each cradle is 60 x 60 (±30 mm)
+slots_xy = [(xy[0], xy[1]) for _, _, xy, _ in RCK.SLOTS.values()]
+d_list = [rect_to_rect_gap(cx, cy, 30, hx0, hy0, hx1, hy1) for cx, cy in slots_xy]
+row("nearest printed rack cradle (60 x 60, live slots) to a > 60 C surface (plate/lid +-80)", f"{min(d_list):.0f}", "mm")
 check("A3 DR-06", min(d_list) >= 30, f"rack cradles >= 30 mm from the hot plate and lid ({min(d_list):.0f} mm)")
-pitch = min(math.dist(a, b) for i, a in enumerate(cradles_new) for b in cradles_new[i + 1:])
-check("A4 ARM-RCK", pitch >= 80, f"proposed 6 cradles keep >= 80 mm pitch ({pitch:.0f} mm)")
+pitch = min(math.dist(a, b) for i, a in enumerate(slots_xy) for b in slots_xy[i + 1:])
+check("A4 ARM-RCK", pitch >= 80, f"proposed {len(slots_xy)} cradles keep >= 80 mm pitch ({pitch:.0f} mm)")
 z_closed = CAD["assembly"]["bbox_max"][2]
 z_open = CAD["assembly"]["lid_open_bbox_max"][2]
 row("height above the deck, lid closed / open (ICD-01 CUR cap 150)", f"{z_closed:.0f} / {z_open:.0f}", "mm",

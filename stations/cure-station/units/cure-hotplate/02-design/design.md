@@ -53,8 +53,8 @@ Fh turned 45° (paddle heading 135°): tine channels, root cut and heaters run d
   * **The CUR hand-off meets every ARM-INT rule along its whole path** (2 mm steps, continuous IK): worst point at
     the end of the retreat: **29.0 mm** to the rack box (rule ≥ 20), joint margin 15.9° (≥ 10), σ_min 0.172, 137 mm
     to the own station, 70.9 mm to the walls. Lower seats fail (Z_s 150: 19.0 mm), headings 170–200 have no IK.
-  * **Rack**: with slot 5 at (275, 225) and slot 4 at (355, 225) all 6 cradles keep 80 mm pitch and pass
-    ARM-INT's method (scores 0.51 / 0.49); (245, 225) and (195, 225) fail on the WIO cassette [ARM S].
+  * **Rack**: with the MCORE-257 slot layout (5 slots; slot 5 fork at (650, 450), slot 4 nozzle at (170, 385))
+    all 5 cradles keep 105 mm pitch and pass ARM-INT's method; A3 reads 100 mm (DR-06 ≥ 30) [A3, ARM S].
   * **CTS-SPN** with its own path in this scene: 20.5 mm to the WET wall at x ≤ 300 (unchanged by CUR), 60.9 mm at
     x ≤ 285 [ARM K]. The WET wall stays where it is; the CTS seat (535, 728) is untouched.
   * **WIO paths pass the CUR front edge.** ARM-INT's generic 130 mm horizontal retreat brings the tool changer to
@@ -236,8 +236,8 @@ assumptions (emissivities, FFU downflow, blower curve, heater contact conductanc
 
 Safety margins in one place: cooling 1.8× [T4], heat-up 2.1× (3.9 vs 8 min) [T3], control authority 4.7× at 200 °C
 [T3], housing 20 K under R08 [T7], cutoff 100 K under the lowest AIT [T8], SSR 2.4× [E1], lid actuator 2.3× [S4],
-mass 1.5× [I3], wafer–plate gap 48 µm worst case [D6], arm path 29.0 / 20 mm [ARM], rack cradles 43 / 30 mm from hot
-surfaces [A3].
+mass 1.5× [I3], wafer–plate gap 48 µm worst case [D6], arm path 29.0 / 20 mm [ARM], rack cradles 100 / 30 mm from hot
+surfaces [A3] (slot 5 fork, closest; MCORE-257 layout).
 
 ## 10. Risks and open items for 04-build
 * OI-1 cartridge heater 24 V 125 W 1/4 × 4 in: confirm a listing (watt density 6.2 W/cm² is low); fallback 2 × 125 W
@@ -253,7 +253,7 @@ surfaces [A3].
 
 | # | Question | Recommendation | Who |
 |---|---|---|---|
-| Q1 | No 150 mm plate fits the CUR zone as drawn [A1]. Release the RCK corner **x < 260, y > 338** to CUR and move rack slot 5 (245, 385) → **(275, 225)** and slot 4 (325, 225) → **(355, 225)**? | **Yes.** All 6 cradles keep 80 mm pitch and pass ARM-INT's method; the CUR hand-off keeps ≥ 29 mm along its path; cradles ≥ 43 mm from hot surfaces (DR-06). Alternatives: shrink the plate to ≤ 115 mm (breaks R05 over Ø100 and R01, needs an ADR) or put it in the WET zone (SAF-HAZ-R05 forbids). PGM-REQ updates ICD-01 1.3 and the ARM-RCK/ARM-WEE placements (intake). Until then `assemble_cell` warns ARM-RCK ↔ CUR-HOT (zone placeholder) and ARM-WEE ↔ CUR-HOT (fork parked in the old slot 5) | PM, PGM-REQ, ARM-RCK |
+| Q1 | No 150 mm plate fits the CUR zone as drawn [A1]. Release the RCK corner **x < 260, y > 338** to CUR and move rack slot 5 (245, 385) → **(275, 225)** and slot 4 (325, 225) → **(355, 225)**? | **Yes.** All 6 cradles keep 80 mm pitch and pass ARM-INT's method; the CUR hand-off keeps ≥ 29 mm along its path; cradles ≥ 43 mm from hot surfaces (DR-06). Alternatives: shrink the plate to ≤ 115 mm (breaks R05 over Ø100 and R01, needs an ADR) or put it in the WET zone (SAF-HAZ-R05 forbids). PGM-REQ updates ICD-01 1.3 and the ARM-RCK/ARM-WEE placements (intake). Until then `assemble_cell` warns ARM-RCK ↔ CUR-HOT (zone placeholder) and ARM-WEE ↔ CUR-HOT (fork parked in the old slot 5). After MCORE-257 CUR moved to (860, 458) and ARM-RCK slots were updated; A3 now reads 100 mm (slot 5 fork, closest) [A3]. | PM, PGM-REQ, ARM-RCK |
 | Q2 | ICD-01: the seat must be at z 160 for the arm (ARM-INT's own allocation), so the closed unit is 173 mm tall vs the CUR cap 150; the housing is 10 mm (actuator 5 mm) from the enclosure inner face vs ≥ 30 | **Raise the CUR cap to 180 and allow ≥ 4 mm at the left wall** (the open lid stays 4.5 mm inside the inner face; same as CTS-SPN Q3) | PM (PGM-REQ) |
 | Q3 | WIO paths: ARM-INT's generic 130 mm retreat at the cassette (slot 1) and the prealigner reaches 10.5 / 7.4 mm of the CUR lid | **Size the WIO retreats to the seat**: cassette pick 110 mm (23.1 mm clear), prealigner 90 mm (28.0 mm). Alternative: cassette seats 20 mm higher (28.2 mm). ARM-INT and WIO-CAS/WIO-PAL confirm in their designs (intake) | PM, ARM-INT, WIO |
 | Q4 | Sequencing on one plate: cure → soft bake takes 11.4 min (ADR-0021 H3 said 6.6: it missed the ≤ 60 °C pick) | **SW-ORC soft-bakes wafer N+1 before it cures wafer N** (changeover 2.9 min, off the critical path); keep R09 as written (purge after the cure, 2 min). Running the purge in the last 2 min of the cure would save 2 min but changes R09: not recommended for M2 | PM, SW-ORC |

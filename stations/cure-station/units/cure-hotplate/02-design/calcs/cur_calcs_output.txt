@@ -4,16 +4,16 @@
   a square of side s holds a disk of diameter s; the largest disk in the L is <= its wider arm        115 mm     
   CHECK A1: PASS  the 150 mm plate (R01) does not fit the zone as drawn: it needs part of the RCK corner (Q1)
   old envelope (ARM-INT allocation centred on (110, 470)): x from                35 mm     inside the 40 mm FRM-ENC band (cage), and 30 x 40 mm into the RCK zone
-  housing footprint (bench)                                              x 50-230, y 368-548 mm     
-  lid actuator outside the -Y wall                                       x 45-95, y 338-368 mm     inside the CUR zone (x < 155)
-  gap to the enclosure inner face x 40 (ICD-01 1.5 asks >= 30)               5 / 10 mm     actuator / housing: deviation, Q2 (no moving part at the wall, as CTS-SPN Q3)
-  open lid, lowest x                                                           44.5 mm     4.5 mm to the inner face
+  housing footprint (bench)                                              x 770-950, y 368-548 mm     
+  lid actuator outside the -Y wall                                       x 905-955, y 338-368 mm     inside the CUR zone (x < 155)
+  gap to the enclosure inner face x 40 (ICD-01 1.5 asks >= 30)            865 / 730 mm     actuator / housing: deviation, Q2 (no moving part at the wall, as CTS-SPN Q3)
+  open lid, lowest x                                                          770.0 mm     730.0 mm to the inner face
   CHECK A2: PASS  the open lid stays inside the enclosure inner face
   gap to the WET-EXH envelope y 552                                               4 mm     housing outer wall <= 30 C (cur_thermal T7)
-  RCK keep-out released to CUR (Q1)                                      x < 260, y > 338        housing +-90 -> x 230, y 368; +30 mm DR-06 to the plate edge
-  nearest printed rack cradle (60 x 60, proposed slots) to a > 60 C surface (plate/lid +-80)         43 mm     
-  CHECK A3 DR-06: PASS  rack cradles >= 30 mm from the hot plate and lid (43 mm)
-  CHECK A4 ARM-RCK: PASS  proposed 6 cradles keep >= 80 mm pitch (80 mm)
+  RCK keep-out released to CUR (Q1)                                      x < 260, y > 338        housing +-90 -> x 950, y 368; +30 mm DR-06 to the plate edge
+  nearest printed rack cradle (60 x 60, live slots) to a > 60 C surface (plate/lid +-80)        100 mm     
+  CHECK A3 DR-06: PASS  rack cradles >= 30 mm from the hot plate and lid (100 mm)
+  CHECK A4 ARM-RCK: PASS  proposed 5 cradles keep >= 80 mm pitch (105 mm)
   height above the deck, lid closed / open (ICD-01 CUR cap 150)           173 / 321 mm     seat 160 (ARM-INT allocation, cur_arm_check C) is already above the cap: Q2 asks for 180
   CHECK A5: PASS  closed height 173 <= 180 mm (proposed cap, Q2)
 
@@ -38,7 +38,7 @@
   tine temperature rise in a 10 s dwell over the 115 C plate                    3.1 K      PEEK pads, 6061 tines: harmless
 
 ## S Strength and mechanisms
-  S1 plate mass (CAD)                                                         0.563 kg     
+  S1 plate mass (CAD)                                                         0.551 kg     
   S2 PEEK standoff compressive stress                                         0.016 MPa    PEEK at 200 C > 30 MPa (Victrex, above Tg): SF > 1000
   S3 through-thickness gradient at full power / plate bow over 150 mm    0.80 K / 4.4 um     vs 100 um proximity gap
   CHECK S3: PASS  thermal bow of the plate < 10 um
@@ -46,7 +46,7 @@
   CHECK S4: PASS  actuator 0.3 N m >= 1.5 x lid torque (2.3x)
   S5 closing force at the lid's free edge / energy of a free fall from 85 deg 2.7 N / 0.13 J      
   CHECK S5 61010-1 7.3: PASS  closing force 2.7 N <= 75 N (limit used by CTS-SPN R09; meter-out flow control ~45 deg/s)
-  CHECK S6: PASS  lid opens to 85 deg (short of vertical, 4.5 mm inside the cage); on air loss it can fall closed: 0.13 J, no injury, SW-ORC stops on S2 low (design 4.1)
+  CHECK S6: PASS  lid opens to 85 deg (short of vertical, 730.0 mm inside the cage); on air loss it can fall closed: 0.13 J, no injury, SW-ORC stops on S2 low (design 4.1)
 
 ## E Electrical (DR-10, ICD-09, ELC-PWR-R02)
   E1 heater current at 24 V                                                    10.4 A      
@@ -64,17 +64,17 @@
   F4 WET-EXH sub-enclosure runs at -dP: acetone/IPA vapour flows into it, not out to the plate                   plate 4 mm outside its envelope; no heater inside the WET sub-enclosure (SAF-HAZ-R05)
 
 ## I Mass and cost (ICD-01 CUR <= 5 kg; plan 9)
-  I1 made parts (CAD, cad_report.json)                                         2.34 kg     
+  I1 made parts (CAD, cad_report.json)                                         2.33 kg     
   I2 bought parts (ASSUMPTION estimates)                                       0.93 kg     2 heaters, 2 blowers, rotary actuator, SSR + heat sink, connector + terminal block, thermostats, PT100, pins, diffuser, wiring, tubes, fasteners
-  CHECK I3 ICD-01: PASS  unit mass 3.27 kg <= 5 kg (margin 1.5x)
+  CHECK I3 ICD-01: PASS  unit mass 3.26 kg <= 5 kg (margin 1.5x)
   I4 bought + sheet parts (ALLOWANCE / ESTIMATE, no quotes)                     496 USD    19 priced lines; milled parts are owner shop time
   I5 ADR-0021 H6 allowance for one hotplate                                  60-130 USD    this design is higher: housing, fans, lid actuator were not in H6 (Q6)
 
 ## Summary
   A1                 PASS  the 150 mm plate (R01) does not fit the zone as drawn: it needs part of the RCK corner (Q1)
   A2                 PASS  the open lid stays inside the enclosure inner face
-  A3 DR-06           PASS  rack cradles >= 30 mm from the hot plate and lid (43 mm)
-  A4 ARM-RCK         PASS  proposed 6 cradles keep >= 80 mm pitch (80 mm)
+  A3 DR-06           PASS  rack cradles >= 30 mm from the hot plate and lid (100 mm)
+  A4 ARM-RCK         PASS  proposed 5 cradles keep >= 80 mm pitch (105 mm)
   A5                 PASS  closed height 173 <= 180 mm (proposed cap, Q2)
   D1 ICD-03 3.3      PASS  structure under the paddle footprint 8.2 mm below the seat >= 8 (2.2 mm under the tine at release)
   D2 ICD-03 3.3      PASS  housing rim 12 mm below the seat >= 8 (root and neck pass over it)
@@ -89,10 +89,10 @@
   S3                 PASS  thermal bow of the plate < 10 um
   S4                 PASS  actuator 0.3 N m >= 1.5 x lid torque (2.3x)
   S5 61010-1 7.3     PASS  closing force 2.7 N <= 75 N (limit used by CTS-SPN R09; meter-out flow control ~45 deg/s)
-  S6                 PASS  lid opens to 85 deg (short of vertical, 4.5 mm inside the cage); on air loss it can fall closed: 0.13 J, no injury, SW-ORC stops on S2 low (design 4.1)
+  S6                 PASS  lid opens to 85 deg (short of vertical, 730.0 mm inside the cage); on air loss it can fall closed: 0.13 J, no injury, SW-ORC stops on S2 low (design 4.1)
   E1 SSR             PASS  DC SSR 25 A / 10.4 A = 2.4x
   E2 DR-10           PASS  24 V DC only on the unit; heater rail 500 W keeps 250 W reserve (ICD-09, ELC-PWR-R02)
   F1 P-02            PASS  N2 purge cannot deplete the cell air
   F2 F-04            PASS  cutoff 215 C, PGMEA AIT 315 C (lowest in the cell), acetone 465, IPA 399
-  I3 ICD-01          PASS  unit mass 3.27 kg <= 5 kg (margin 1.5x)
+  I3 ICD-01          PASS  unit mass 3.26 kg <= 5 kg (margin 1.5x)
   24/24 checks pass
