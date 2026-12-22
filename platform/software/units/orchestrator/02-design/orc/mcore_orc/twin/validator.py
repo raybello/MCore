@@ -513,9 +513,32 @@ class Twin:
 
     def sync_tools(self, tool_locations: dict[str, str]) -> None:
         """Show each parked tool's CAD only where the cell model has it (fork on the flange -> no ARM-WEE in the
-        rack; dock EMPTY -> no PRS-T1S)."""
+        rack; dock EMPTY -> no PRS-T1S). Also records the tool on the flange (its own rack slot is a slow zone)."""
         self.absent = {tu["unit"] for name, tu in self.cfg.get("tool_units", {}).items()
                        if tool_locations.get(name) != tu["at"]}
+        self.flange_tool_name = next((n for n, at in tool_locations.items() if at == "FLANGE"), None)
+
+    # ------------------------------------------------------------------ slow zones on transits (MCORE-266, Q18)
+    # The park-cradle approach and the rack docking approach at the flange tool's own slot are slow zones (coordinator
+    # 2026-12-21): the arm runs them at <= 100 mm/s with the settle integral, after a lead-in rest at the zone entry
+    # (Cell.move_transit), and plan mode checks those samples with the slow-zone D (check_path splits at the zone).
+    HOME_SLOT = {"scribe": 1, "probe": 2, "dispense": 3, "nozzle": 4, "fork": 5}   # poses.RACK
+    RACK_ZONE_MM = 120.0      # changer interface within this of its own slot's top
+    flange_tool_name: str | None = None
+    zone_split = True         # plan mode: check slow-zone runs of a path with the slow-zone D
+
+    def slow_zone_at(self, q_deg, tool: str | None) -> bool:
+        """True in the park-cradle approach / fit zone, or with the changer interface within RACK_ZONE_MM of the
+        flange tool's own rack slot."""
+        if self.cradle_zone(q_deg) is not None:
+            return True
+        slot = self.HOME_SLOT.get(self.flange_tool_name or "")
+        if slot is None or tool is None:
+            return False
+        from .. import poses as P
+        (x, y), zt, _ = P.RACK[slot]
+        p = K.tcp(K.rad(list(q_deg)), K.tool_model("none"))[0] * 1000.0
+        return float(np.linalg.norm(p - np.array([x, y, zt], float))) <= self.RACK_ZONE_MM
 
     def set_articulation(self, key: str, value: float) -> None:
         """0 = closed (as exported), 1 = open. Lids follow the live lid read-back (SW-ORC-R30)."""
@@ -1281,9 +1304,56 @@ class Twin:
         r.ok = False
         return r
 
+    def _split_zones(self, path_deg, tool, step_mm, q_start):
+        """The path's samples in runs of the same slow-zone flag (neighbouring runs share their boundary sample)."""
+        S = sample_path(([q_start] if q_start else []) + list(path_deg), tool, step_mm)
+        flags = [self.slow_zone_at(q, tool) for q in S]
+        runs, start = [], 0
+        for i in range(1, len(S)):
+            if flags[i] != flags[i - 1]:
+                runs.append((S[start:i + 1], flags[start] and flags[i]))
+                start = i
+        runs.append((S[start:], flags[start]))
+        return runs, flags
+
+    @staticmethod
+    def _merge(results: list[CheckResult]) -> CheckResult:
+        rank = {"ok": 0, "amber": 1, "red": 2}
+        worst = max(results, key=lambda r: rank[r.status])
+        out = CheckResult(all(r.ok for r in results), worst.status,
+                          joint_margin_deg=min(r.joint_margin_deg for r in results))
+        best: dict[tuple, PairResult] = {}
+        for r in results:
+            for p in r.min_by_pair:
+                k = (p.a, p.b, p.b_part) if p.b == "SELF" else (p.a, p.b)
+                if k not in best or p.distance_mm < best[k].distance_mm:
+                    best[k] = p
+            out.violations += list(r.violations)
+            out.messages += list(r.messages)
+        out.min_by_pair = sorted(best.values(), key=lambda p: p.distance_mm)
+        return out
+
     def check_path(self, path_deg: list[list[float]], tool: str | None = None, wafer: bool = False,
                    own_station: str | None = None, contact_ok: bool = False, step_mm: float = 4.0,
                    q_start: list[float] | None = None) -> CheckResult:
+        pc = self.plan_clearance() if self._tilt_plan > 0 else None
+        if pc and pc.get("slow_zone_mm") and self.zone_split and not self.plan_slow_zone:
+            runs, flags = self._split_zones(path_deg, tool, step_mm, q_start)
+            if any(flags):   # the slow-zone runs with the slow-zone D, the rest as transit
+                res = []
+                for samples, zone in runs:
+                    self.plan_slow_zone = zone
+                    try:
+                        res.append(self._check_path_any(samples if len(samples) > 1 else samples * 2, tool, wafer,
+                                                        own_station, contact_ok, step_mm, None))
+                    finally:
+                        self.plan_slow_zone = False
+                return self._merge(res)
+        return self._check_path_unsplit(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
+
+    def _check_path_unsplit(self, path_deg: list[list[float]], tool: str | None = None, wafer: bool = False,
+                            own_station: str | None = None, contact_ok: bool = False, step_mm: float = 4.0,
+                            q_start: list[float] | None = None) -> CheckResult:
         """`_check_path` (Python) or the native checker, per `self.checker` (CHECKER_ENV). Both apply the paddle tilt
         rule with a wafer (`tilt_bound_deg`) on their samples (`_with_tilt`), and in plan mode the plan clearance
         margin (`_with_clearance`)."""

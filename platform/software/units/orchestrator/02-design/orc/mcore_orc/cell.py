@@ -273,6 +273,35 @@ class Cell:
         self._motion_cache[key] = worst
         return worst
 
+    async def move_transit(self, path: list[list[float]]) -> None:
+        """A transit, with its slow zones (MCORE-266, Q18): the park-cradle approach and the rack docking approach at
+        the flange tool's own slot run at the opening class (settle integral on), after a lead-in rest where the arm
+        enters one from free motion; the rest runs free."""
+        tool = self.flange_tool_name()
+        tw = self.twin
+        tw.sync_tools({n: t.location for n, t in self.model.tools.items()})
+        q0 = self.arm.state().q_deg
+        tclass = "fork" if tool == "fork" else (None if tool is None else "docking")
+        from .twin.validator import sample_path
+        pts = sample_path([q0] + [list(q) for q in path], tclass, 4.0)   # dense, as the plan-mode check splits
+        flags = [tw.slow_zone_at(q, tclass) for q in pts]
+        if not any(flags[1:]):
+            await self.arm.move_path(path, "free")
+            return
+        run, zone = [], flags[1]
+        prev_zone = flags[0]
+        for q, z in zip(pts[1:], flags[1:]):
+            if z != zone and run:
+                if zone and not prev_zone:
+                    await self.arm.move_path([self.arm.state().q_deg], "lead-in")
+                await self.arm.move_path(run, "opening" if zone else "free")
+                prev_zone, run, zone = zone, [], z
+            run.append(q)
+        if run:
+            if zone and not prev_zone:
+                await self.arm.move_path([self.arm.state().q_deg], "lead-in")
+            await self.arm.move_path(run, "opening" if zone else "free")
+
     def flange_tool_name(self) -> str | None:
         t = self.model.flange_tool()
         return t.name if t else None
@@ -594,7 +623,7 @@ class Cell:
                     from .actions import StepError
                     raise StepError("ORC_MOTION", f"transit to {plan.name}: twin check {chk.status}",
                                     motion=chk.as_dict())
-                await self.arm.move_path(via, "free")
+                await self.move_transit(via)
                 continue
             await self.arm.move_path(seg.q, seg.speed)
         self.last_station = P.twin_station(plan.station)

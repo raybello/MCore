@@ -45,6 +45,56 @@ C_RUNS = ["sag/g3_s9266_vc_both", "sag/vc_s9366", "sag/vc_control", "sag/vc_ff0.
 STORES = [WORK / "replan_c" / "heldout.jsonl", WORK / "refs" / "store_train.jsonl"]
 NEAR_MM = 3.0
 STRIDE = 6
+CELL = WORK / "replan_c" / "cell.jsonl"     # the recipe and stored legs (the perturbation check's poses)
+PERTURB_POSES = 12                          # closest configurations per pair
+PERTURB_RANDOM = 64                         # random samples in the e_j box besides its corners
+
+
+def self_distance(sc, objs, x, y) -> float:
+    import fcl
+    return float(fcl.distance(objs[x][0], objs[y][0], fcl.DistanceRequest(), fcl.DistanceResult()))
+
+
+def perturbation_check(tw, K, e_deg: list[float], need: dict, refs: list[dict]) -> dict:
+    """The first-order rule against the true distance: at the closest configurations of each self pair on the cell
+    legs, move the joints between the two bodies over the full +-e_j box (every corner and random samples inside)
+    and take the largest distance drop. It must not exceed the need."""
+    import itertools
+    sc = tw.selfcheck
+    rng = np.random.default_rng(266)
+    close: dict[str, list] = {}
+    for r in refs:
+        tool = "fork" if r["tool"] == "fork" else (None if r["tool"] in ("none", None) else "docking")
+        wafer = bool(r["wafer"]) and tool == "fork"
+        from mcore_orc.twin.validator import sample_path
+        for q in sample_path(r["ref"], tool or "none", 4.0):
+            objs = sc._objects(q, tool, wafer)
+            for x, y in sc.pairs(objs):
+                d = self_distance(sc, objs, x, y)
+                if d > NEAR_MM:
+                    continue
+                key = "|".join(sorted((x, y)))
+                close.setdefault(key, []).append((d, list(q), tool, wafer))
+    out = {}
+    for key, lst in close.items():
+        lst.sort(key=lambda t: t[0])
+        x, y = key.split("|")
+        lo, hi = sorted((body_index(x), body_index(y)))
+        joints = list(range(lo, hi))
+        worst = 0.0
+        for d0, q, tool, wafer in lst[:PERTURB_POSES]:
+            deltas = [np.array(c) for c in itertools.product(*[(-1.0, 1.0)] * len(joints))]
+            deltas += [rng.uniform(-1.0, 1.0, len(joints)) for _ in range(PERTURB_RANDOM)]
+            for dv in deltas:
+                qq = list(q)
+                for k, j in enumerate(joints):
+                    qq[j] += float(dv[k]) * e_deg[j]
+                objs = sc._objects(qq, tool, wafer)
+                worst = max(worst, d0 - self_distance(sc, objs, x, y))
+        n = need.get(key, {}).get("need_mm")
+        out[key] = {"max_drop_mm": round(worst, 4), "need_mm": n, "holds": n is not None and worst <= n + 1e-6,
+                    "poses": min(len(lst), PERTURB_POSES), "samples_per_pose": 2 ** len(joints) + PERTURB_RANDOM}
+    return out
 
 
 def axes_mm(K, fr) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -132,7 +182,14 @@ def main() -> None:
                 if cur is None or lev > cur["need_mm"]:
                     need[key] = {"need_mm": round(lev, 3), "full_lever_mm": round(full, 3), "at_q": [round(v, 2) for v in q],
                                  "distance_mm": round(d, 2), "joints": list(range(lo + 1, hi + 1)), "outer": outer}
-    OUT.write_text(json.dumps({"plane_item": "MCORE-266", "rule": "sum_j e_j |n . (z_j x (p - o_j))| over the joints "
+    cell = [json.loads(x) for x in CELL.read_text().splitlines() if x.strip()] if CELL.exists() else []
+    cell = [r for r in cell if r.get("status") == "ok" and r.get("ref")]
+    pert = perturbation_check(tw, K, e, need, cell)
+    for key, v in pert.items():   # where the true drop is larger, the need is the measured drop (never smaller)
+        if key in need and not v["holds"]:
+            need[key]["need_mm"] = v["max_drop_mm"]
+            need[key]["raised_by_perturbation"] = True
+    OUT.write_text(json.dumps({"plane_item": "MCORE-266", "perturbation_check": pert, "rule": "sum_j e_j |n . (z_j x (p - o_j))| over the joints "
                                "between the bodies at the closest point p (outer body), n the contact normal: the "
                                "first-order change of the distance; max over poses within NEAR_MM (full_lever_mm: "
                                "the same without the normal projection)",

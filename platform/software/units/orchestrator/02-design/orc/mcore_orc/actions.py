@@ -268,7 +268,7 @@ async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
         raise StepError("ORC_MOTION", "approach to the WET staging pose with the shutter closed: " + pre.status,
                         motion=pre.as_dict())
     if k > 0:
-        await arm.move_path(samples[1: k + 1], "free")
+        await cell.move_transit(samples[1: k + 1])
     info["staging_q"] = arm.state().q_deg
     lead = [s_ for s_ in plan.segments if s_.speed == "lead-in"]
     if lead:   # the slow-zone lead-in at the staging pose, before the shutter opens: the window does not grow
@@ -342,7 +342,7 @@ async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
     await _shutter_close(cell, info, t_cmd)
     rem = out_s[j + 1:]
     if rem:
-        await arm.move_path(rem, "free")
+        await cell.move_transit(rem)
     at_hold = max(abs(a - b) for a, b in zip(arm.state().q_deg, K.park_hold(w_end))) < 0.05
     cell.last_station = "RCK" if arm.state().parked or at_hold else "WET-BNC"
 

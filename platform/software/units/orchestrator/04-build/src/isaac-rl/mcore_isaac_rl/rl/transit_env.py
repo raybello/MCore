@@ -583,6 +583,7 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
                                 torch.as_tensor(t_loss, **f64), torch.as_tensor(off, **f64),
                                 torch.as_tensor(noise, **f64), dr_vec, ref,
                                 torch.as_tensor([ep.ref_s for ep in eps], **f64), [ep.gate for ep in eps])
+        self.core.set_zones(env_ids, [ep.zones or [] for ep in eps])   # slow zones (SW-ORC Q18)
         if self.cfg.baseline is not None:
             self.core.set_schedule(env_ids, [self.cfg.baseline.get(ep.source) for ep in eps])
         for j, i in enumerate(env_ids.tolist()):

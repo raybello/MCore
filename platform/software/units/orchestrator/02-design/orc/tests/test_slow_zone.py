@@ -31,3 +31,15 @@ def test_tool_plans_have_it_too_and_it_costs_the_lead_in_time():
         P.SLOW_ZONE_LEAD_IN = True
         P.wafer_path.cache_clear()
     assert abs(path_time(P.wafer_path("CUR-HOT", "place")) - without - LEAD_IN_S) < 1e-9
+
+
+def test_transit_slow_zones_cover_the_park_cradle_and_the_tools_own_rack_slot():
+    from mcore_orc import kinematics as K
+    from mcore_orc.cli import SIM_EXCLUSIONS
+    from mcore_orc.twin.validator import Twin
+    tw = Twin(exclusions=SIM_EXCLUSIONS, checker="python")
+    tw.sync_tools({"scribe": "FLANGE", "probe": "RCK:2", "dispense": "RCK:3", "nozzle": "RCK:4", "fork": "RCK:5"})
+    assert tw.slow_zone_at(list(K.PARK_DEG), "docking")            # the park cradle (fit)
+    assert not tw.slow_zone_at(list(K.HUB_DEG), "docking")         # the transit hub: free
+    assert tw.slow_zone_at(P.SEEDS["RCK:1"], "docking")            # the scribe at its own slot's approach
+    assert not tw.slow_zone_at(P.SEEDS["RCK:4"], "docking")        # another tool's slot: free

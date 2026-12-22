@@ -436,6 +436,60 @@ class TransitCore(CmdpCore):
                                                 min=0.0))   # cross nothing
         return torch.maximum(opt.amax(1), before).clamp(min=0.0)
 
+    # ---- slow zones (MCORE-266, SW-ORC Q18): the park-cradle approach and the rack docking approach at the tool's own
+    #      slot, as SW-ORC runs them (Cell.move_transit): at most ZONE_TCP_M_S of TCP speed inside, a stop and a
+    #      ZONE_LEAD_IN_S rest at a zone entered from motion; a zone the leg starts in (at rest) needs no lead-in
+    ZONE_MAX = 4
+    ZONE_TCP_M_S = 0.1
+    ZONE_JOINT_CAP_RAD_S = 0.12   # the slow-zone joint speed (the drive's settle threshold, devices/arm)
+    ZONE_LEAD_IN_S = 1.0
+    zone: torch.Tensor | None = None
+
+    def set_zones(self, env_ids: torch.Tensor, zones: list) -> None:
+        """Per env: up to ZONE_MAX arc intervals [s0, s1] of the reference (bench/ref_zones.py)."""
+        E = self.s.shape[0]
+        if self.zone is None:
+            f64 = dict(dtype=torch.float64, device=self.dev)
+            self.zone = torch.full((E, self.ZONE_MAX, 2), -1.0, **f64)
+            self.zone_done = torch.zeros(E, self.ZONE_MAX, dtype=torch.bool, device=self.dev)
+            self.zone_hold = torch.zeros(E, **f64)
+        for j, i in enumerate(env_ids.tolist()):
+            z = (zones[j] or [])[: self.ZONE_MAX]
+            self.zone[i] = -1.0
+            self.zone_done[i] = False
+            self.zone_hold[i] = 0.0
+            for k, (a, b) in enumerate(z):
+                self.zone[i, k, 0], self.zone[i, k, 1] = float(a), float(b)
+                self.zone_done[i, k] = a <= 1e-9          # the leg starts in it at rest: no lead-in
+
+    def zone_limit(self, dt: float, a_path: float) -> tuple[torch.Tensor, torch.Tensor]:
+        """(the path speed limit [rad/s] from the zones, the envs holding a lead-in now)."""
+        if self.zone is None:
+            inf = torch.full_like(self.s, math.inf)
+            return inf, torch.zeros_like(self.s, dtype=torch.bool)
+        valid = self.zone[:, :, 1] >= 0.0
+        z0, z1 = self.zone[:, :, 0], self.zone[:, :, 1]
+        s = self.s[:, None]
+        inside = valid & (s >= z0 - 1e-9) & (s <= z1)
+        v_zone = torch.clamp(self.ZONE_TCP_M_S / torch.clamp(self._tcp_per_rad, min=1e-3),
+                             max=self.ZONE_JOINT_CAP_RAD_S)
+        lim = torch.where(inside.any(1), v_zone, torch.full_like(self.s, math.inf))
+        # a zone ahead whose lead-in is due: stop at its entry (reach it exactly, then rest ZONE_LEAD_IN_S)
+        due = valid & ~self.zone_done
+        d = z0 - s
+        ahead = due & (d > 1e-9)
+        v_stop = torch.where(ahead, torch.minimum(torch.sqrt(2.0 * a_path * torch.clamp(d, min=0.0)), d / dt),
+                             torch.full_like(d, math.inf)).amin(1)
+        at = due & (d.abs() <= 1e-9)
+        holding = at.any(1)
+        self.zone_hold = torch.where(holding, self.zone_hold + dt, torch.zeros_like(self.zone_hold))
+        done_now = at & (self.zone_hold >= self.ZONE_LEAD_IN_S)[:, None]
+        self.zone_done = self.zone_done | done_now
+        holding = holding & ~done_now.any(1)
+        lim = torch.minimum(lim, v_stop)
+        lim = torch.where(holding, torch.zeros_like(lim), lim)
+        return lim, holding
+
     def set_schedule(self, env_ids: torch.Tensor, scheds: list) -> None:
         """Fixed timing per env (``None``: the policy's speed): ``(t [s], s [rad of arc])`` arrays, s(t) monotone, from
         rest at s = 0 to the end of the reference (the TOPP-RA baseline). Resampled to SCHED_POINTS in time."""
@@ -872,6 +926,9 @@ class TransitCore(CmdpCore):
         v_ok = torch.sqrt(self.corner_v ** 2 + 2.0 * self.tcfg.path_decel_rad_s2 * torch.clamp(d, min=0.0))
         v_ok = torch.where(d >= -1e-9, v_ok, torch.full_like(v_ok, math.inf)).amin(1)
         floor = self.tcfg.speed_floor * cap_j * (self.s < self.ref_L - 1e-9).double()   # until the end of the leg
+        v_zone, zone_hold = self.zone_limit(dt, self.tcfg.path_decel_rad_s2)
+        v_ok = torch.minimum(v_ok, v_zone)                   # slow zones: the cap inside, the stop at a due entry
+        floor = torch.where(zone_hold, torch.zeros_like(floor), floor)
         if self.tcfg.dwell_s > 0.0:   # at rest for the dwell: no floor, no speed
             dwell = self.t < self.tcfg.dwell_s
             floor = torch.where(dwell, torch.zeros_like(floor), floor)
@@ -885,6 +942,8 @@ class TransitCore(CmdpCore):
             w = ((tq[:, 0] - t0) / torch.clamp(t1 - t0, min=1e-12)).clamp(0.0, 1.0)
             s_sched = torch.minimum(s0 + w * (s1 - s0), self.ref_L)
             sd = torch.where(self.sched_on, torch.clamp((s_sched - self.s) / dt, min=0.0), sd)
+            # the slow zones hold for the schedule too (its TOPP solution has them, p4_baseline --zones)
+            sd = torch.where(self.sched_on, torch.minimum(sd, v_zone), sd)
         if not self.tcfg.residual and bool(det.any()):
             # safe stop on the path (coordinator 2026-12-20): decelerate along the reference within the drive's path
             # acceleration and a TCP deceleration of mu_min g (the wafer may be held by friction only), then hold

@@ -39,6 +39,11 @@ from pathlib import Path
 
 import numpy as np
 
+# slow zones (= TransitCore.ZONE_*, tests/test_slow_zones.py): TCP and joint speed caps inside, lead-in rest at entry
+ZONE_TCP = 0.1
+ZONE_JOINT_CAP = 0.12
+ZONE_LEAD_IN = 1.0
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
@@ -46,8 +51,10 @@ sys.path.insert(0, str(HERE))
 H_FD = 1.0e-3          # rad: finite-difference step of the FK derivatives along a segment
 
 
-def grid_of(ref_rad: np.ndarray, max_ds: float) -> tuple[list[tuple[float, np.ndarray, int, int]], np.ndarray]:
-    """Grid points (s, q, segment in, segment out) along a joint polyline, every waypoint included."""
+def grid_of(ref_rad: np.ndarray, max_ds: float, extra_s=()) -> tuple[list[tuple[float, np.ndarray, int, int]],
+                                                                        np.ndarray]:
+    """Grid points (s, q, segment in, segment out) along a joint polyline, every waypoint included, plus a point at
+    every arc position in ``extra_s`` (the slow-zone boundaries)."""
     seg = np.diff(ref_rad, axis=0)
     ln = np.abs(seg).max(1)
     keep = ln > 1e-9
@@ -63,6 +70,13 @@ def grid_of(ref_rad: np.ndarray, max_ds: float) -> tuple[list[tuple[float, np.nd
             out.append((s + a * ln[k], wps[k] + a * seg[k], k - 1 if j == 0 else k, k))
         s += ln[k]
     out.append((s, wps[-1], len(seg) - 1, -1))
+    starts = np.concatenate([[0.0], np.cumsum(ln)])
+    for z in extra_s:
+        if not 0.0 < z < s or any(abs(z - g[0]) < 1e-9 for g in out):
+            continue
+        k = int(min(np.searchsorted(starts, z, side="right") - 1, len(seg) - 1))
+        out.append((float(z), wps[k] + (z - starts[k]) * seg[k] / ln[k], k, k))
+    out.sort(key=lambda g: g[0])
     return out, seg / ln[:, None]
 
 
@@ -153,7 +167,8 @@ def main() -> None:
             if n_done % 25 == 0:
                 print(f"leg {n_done}/{len(rows)} {time.time() - t0:.0f} s", flush=True)
             ref = np.radians(np.asarray(r["ref"], float))
-            grid, U = grid_of(ref, math.radians(a.grid_deg))
+            zones = r.get("zones") or []   # slow zones (bench/ref_zones.py; SW-ORC Q18), as TransitCore runs them
+            grid, U = grid_of(ref, math.radians(a.grid_deg), [z for ab in zones for z in ab])
             wafer = bool(r["wafer"]) and r["tool"] == "fork"
             tool = r["tool"] if r["tool"] not in (None, "none") else "none"
             # probe at every grid point with each adjacent segment's direction as the unit path velocity
@@ -180,6 +195,15 @@ def main() -> None:
                 if wafer:
                     parts.append(topp.rows_friction(R0[j], p_d[j], p_dd[j], gvec, mu, f_vac_m))
                 rws[gi].append(topp.stack(*parts))
+            for gi, (sg_i, _q, _kin, _kout) in enumerate(grid):   # slow zones: the cap inside, a stop at a due entry
+                for z0, z1 in zones:
+                    if z0 - 1e-9 <= sg_i <= z1 + 1e-9:
+                        js = [j for j, (g_, _k) in enumerate(owner) if g_ == gi]
+                        td = max((tcp_d[j] for j in js), default=0.0)
+                        cap = ZONE_JOINT_CAP ** 2 if td <= 1e-9 else min(ZONE_JOINT_CAP ** 2, (ZONE_TCP / td) ** 2)
+                        rws[gi].append(topp.rows_speed_cap(cap))
+                    if z0 > 1e-9 and abs(sg_i - z0) < 1e-9:
+                        rws[gi].append(topp.rows_speed_cap(0.0))
             for gi, (_s, _q, kin, kout) in enumerate(grid):
                 if kin >= 0 and kout >= 0 and kin != kout:
                     kink = float(np.abs(U[kout] - U[kin]).max())
@@ -188,10 +212,21 @@ def main() -> None:
             rows_i = [topp.stack(*x) for x in rws]
             sg = np.array([x[0] for x in grid])
             res = topp.solve(sg, rows_i)
+            t_arr, s_arr = list(res.t), list(res.s)
+            sd_arr = list(np.sqrt(np.maximum(res.x, 0.0)))
+            for z0, _z1 in sorted(zones, reverse=True):   # the lead-in rest at each due entry, in the schedule
+                if z0 <= 1e-9:
+                    continue
+                i = int(np.argmin(np.abs(np.asarray(s_arr) - z0)))
+                t_arr = t_arr[: i + 1] + [t_arr[i] + ZONE_LEAD_IN] + [x + ZONE_LEAD_IN for x in t_arr[i + 1:]]
+                s_arr = s_arr[: i + 1] + [s_arr[i]] + s_arr[i + 1:]
+                sd_arr = sd_arr[: i + 1] + [0.0] + sd_arr[i + 1:]
+            res_t, res_s = np.asarray(t_arr), np.asarray(s_arr)
             # binding limit per grid point (which row is active at the solution), for the plots
-            out[f"{r['id']}:fwd"] = {"t": np.round(res.t, 5).tolist(), "s": np.round(res.s, 6).tolist(),
-                                     "sd": np.round(np.sqrt(np.maximum(res.x, 0.0)), 5).tolist(),
-                                     "duration_s": round(res.duration_s, 4), "feasible": res.feasible,
+            out[f"{r['id']}:fwd"] = {"t": np.round(res_t, 5).tolist(), "s": np.round(res_s, 6).tolist(),
+                                     "sd": np.round(np.asarray(sd_arr), 5).tolist(),
+                                     "duration_s": round(float(res_t[-1]), 4), "feasible": res.feasible,
+                                     "zones": zones,
                                      "wafer": wafer, "tool": tool, "arc_rad": round(float(sg[-1]), 5),
                                      "ref_s": r.get("ref_s")}
         meta = {"plane_item": "MCORE-266", "gen": a.gen, "legs": len(out), "grid_deg": a.grid_deg,

@@ -65,6 +65,21 @@ class Episode:
     ref_s: float = 0.0      # duration of the reference with the cell's timing law [s]
     max_tilt: float = 0.0   # largest paddle tilt along the reference [deg]
     gate: Any = None        # (store row id, full forward reference [deg], +1 / -1, start offset along travel [deg arc])
+    zones: Any = None       # slow-zone arc intervals [[s0, s1], ...] [rad], in this episode's reference (SW-ORC Q18)
+
+
+def episode_zones(row: dict, fwd: bool, s0: float, arc_len: float) -> list[list[float]]:
+    """The row's slow zones (bench/ref_zones.py, forward arc) in the episode's reference: mirrored for a reversed
+    leg, shifted for a part-way start (zones behind the start dropped, a zone around it kept from 0)."""
+    out = []
+    for a, b in row.get("zones") or []:
+        if not fwd:
+            a, b = arc_len - b, arc_len - a
+        a, b = a - s0, b - s0
+        if b <= 0.0:
+            continue
+        out.append([max(0.0, a), b])
+    return sorted(out)
 
 
 SUBPATH_P = 0.3       # share of episodes that start part-way along the reference (design choice, decision table)
@@ -145,7 +160,8 @@ class TaskSampler:
                 out.append(Episode(ref[0].copy(), ref[-1].copy(), r["tool"], bool(r["wafer"]), dict(r["loc"]),
                                    list(r["own"]), dict(r.get("arts") or {}), f"{r['id']}:fwd", True, ref,
                                    list(r.get("absent") or []), float(r.get("ref_s") or 0.0),
-                                   float(r.get("max_tilt_deg") or 0.0), (r["id"], r["ref"], 1, 0.0)))
+                                   float(r.get("max_tilt_deg") or 0.0), (r["id"], r["ref"], 1, 0.0),
+                                   episode_zones(r, True, 0.0, 0.0)))
             return out
         if g.gen == 0:
             near = idx_all[self.dist <= self.max_goal_dist_deg]
@@ -155,6 +171,7 @@ class TaskSampler:
             r = self.rows[k]
             ref = np.asarray(r["ref"], float)
             fwd = bool(self.rng.random() < 0.5)
+            full_len = float(cheb_arc(ref)[-1]) if len(ref) > 1 else 0.0
             if not fwd:
                 ref = ref[::-1].copy()
             tag = f"{r['id']}:{'fwd' if fwd else 'rev'}"
@@ -175,7 +192,8 @@ class TaskSampler:
             ep = Episode(ref[0].copy(), ref[-1].copy(), r["tool"], bool(r["wafer"]), dict(r["loc"]), list(r["own"]),
                          dict(r.get("arts") or {}), tag, vac, ref, list(r.get("absent") or []),
                          float(r.get("ref_s") or 0.0), float(r.get("max_tilt_deg") or 0.0),
-                         (r["id"], r["ref"], 1 if fwd else -1, float(s0)))
+                         (r["id"], r["ref"], 1 if fwd else -1, float(s0)),
+                         episode_zones(r, fwd, float(s0), full_len))
             out.append(ep)
         return out
 
