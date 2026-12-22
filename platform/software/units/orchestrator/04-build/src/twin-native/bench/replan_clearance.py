@@ -136,7 +136,7 @@ def _pool(fn, items: list, workers: int, label: str, sink: Path | None = None) -
     return out
 
 
-def stores(paths: list[Path], workers: int, replan: bool) -> dict:
+def stores(paths: list[Path], workers: int, replan: bool, only: set | None = None) -> dict:
     res = {}
     for p in paths:
         rows = [json.loads(x) for x in p.read_text().splitlines() if x.strip()]
@@ -146,8 +146,10 @@ def stores(paths: list[Path], workers: int, replan: bool) -> dict:
         fails = {c["id"] for c in chk if not c["ok"]}
         entry = {"rows": len(rows), "references": len(ok_rows), "pass": len(ok_rows) - len(fails),
                  "fail": len(fails), "check_s": round(sum(c["check_s"] for c in chk), 1), "checks": chk}
-        if replan and fails:
-            new = _pool(job_replan, [r for r in ok_rows if r["id"] in fails], workers, "replan",
+        todo = fails if only is None else fails & only   # --only-ids: e.g. the path-only legs (replan_endpoints)
+        entry["replan_subset"] = None if only is None else sorted(todo)
+        if replan and todo:
+            new = _pool(job_replan, [r for r in ok_rows if r["id"] in todo], workers, "replan",
                         sink=p.with_suffix(".replan.jsonl"))
             by_id = {r["id"]: r for r in new}
             entry["replanned_ok"] = sum(r["status"] == "ok" for r in new)
@@ -209,6 +211,8 @@ def main() -> None:
     ap.add_argument("--transits", action="store_true")
     ap.add_argument("--write", action="store_true", help="save the re-planned transits.json (with the plan-rules hash)")
     ap.add_argument("--recipes", action="store_true")
+    ap.add_argument("--only-ids", type=Path, default=None,
+                    help="re-plan only these ids (JSON list), e.g. the legs whose end poses pass (replan_endpoints.py)")
     a = ap.parse_args()
     from mcore_orc.twin.validator import Twin, plan_rules_hash
     res = {"plane_item": "MCORE-266", "plan_rules": plan_rules_hash(),
@@ -216,7 +220,8 @@ def main() -> None:
     prev = json.loads(a.json.read_text()) if a.json.exists() else {}
     res.update({k: v for k, v in prev.items() if k in ("stores", "transits", "recipes")})
     if a.store:
-        res["stores"] = dict(res.get("stores", {}), **stores(a.store, a.workers, a.replan))
+        only = set(json.loads(a.only_ids.read_text())) if a.only_ids else None
+        res["stores"] = dict(res.get("stores", {}), **stores(a.store, a.workers, a.replan, only))
         a.json.write_text(json.dumps(res, indent=1))
     if a.transits:
         res["transits"] = transits(a.write)

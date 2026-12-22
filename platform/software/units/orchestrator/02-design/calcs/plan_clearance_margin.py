@@ -220,6 +220,9 @@ def main() -> None:
                             "settle_v_rad_s": 0.12, "runs": SLOW_C[a.lead_in], "drive_mode": "c"}
         cfg["slow_zone_mm"] = zc["body"]
         cfg["slow_zone_pair_mm"] = zc["pair"]
+    spl = HERE / "self_pair_lever.json"   # self pairs: the lever at the closest point (calcs/self_pair_lever.py)
+    if spl.exists():
+        cfg["pair_closest_mm"] = {k: v["need_mm"] for k, v in json.loads(spl.read_text())["pairs"].items()}
     if szs:
         zb, zp = {}, {}
         for v in szs.values():

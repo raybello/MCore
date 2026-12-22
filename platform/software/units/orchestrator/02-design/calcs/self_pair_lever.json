@@ -1,0 +1,35 @@
+{
+ "plane_item": "MCORE-266",
+ "rule": "sum_j e_j |n . (z_j x (p - o_j))| over the joints between the bodies at the closest point p (outer body), n the contact normal: the first-order change of the distance; max over poses within NEAR_MM (full_lever_mm: the same without the normal projection)",
+ "e_max_deg_self_c": [
+  0.16,
+  0.175,
+  0.1425,
+  0.18,
+  0.1525,
+  0.165
+ ],
+ "near_mm": 3.0,
+ "poses": 12244,
+ "refs": 300,
+ "pairs": {
+  "link4|link6": {
+   "need_mm": 0.061,
+   "full_lever_mm": 0.2,
+   "at_q": [
+    60.48,
+    -64.69,
+    -73.13,
+    39.96,
+    -55.74,
+    -32.24
+   ],
+   "distance_mm": 2.91,
+   "joints": [
+    5,
+    6
+   ],
+   "outer": "link6"
+  }
+ }
+}

@@ -774,7 +774,9 @@ class Twin:
                 self.paddle_tilt_deg(q_deg) > bound - self.TILT_PLAN_MARGIN_DEG:
             return False
         fr, placed = self._placed_with_frames(q_deg, tool, wafer)
-        if not self.selfcheck.ok(q_deg, tool, wafer, margin=pm, precomputed=(fr, placed)):
+        # self pairs keep the plain plan margin here: their tracking need is per pair (the lever at the closest
+        # point) and the whole-path check (_with_clearance) applies it (the native pose_ok: Model.self_plan_margin)
+        if not self.selfcheck.ok(q_deg, tool, wafer, margin=self.PLAN_MARGIN, precomputed=(fr, placed)):
             return False
         self._q_now = q_deg
         self._handoff_now = None   # the planner never plans a hand-off segment
@@ -1220,17 +1222,22 @@ class Twin:
         up to the motion's; None when the table has no row for the pair."""
         pc = self.plan_clearance()
         key = "|".join(sorted((a, b)))
+        closest = (pc.get("pair_closest_mm") or {}).get(key)   # the lever at the closest point (calcs/self_pair_lever)
         if self.plan_slow_zone and pc.get("slow_zone_pair_mm"):
-            return pc["slow_zone_pair_mm"].get(key)
+            v = pc["slow_zone_pair_mm"].get(key)
+            return v if closest is None else (closest if v is None else min(v, closest))
         rows = pc.get("pair_mm")
         if not rows:
-            return None
+            return closest
         names, edges = pc["speed_names"], pc["speed_edges_mm_s"]
         top = len(names) - 1 if speed_mm_s is None else next(
             (i for i, e in enumerate(edges) if speed_mm_s <= e), len(names) - 1)
         vals = [rows.get(names[i], {}).get(key) for i in range(top + 1)]
         vals = [v for v in vals if v is not None]
-        return max(vals) if vals else None
+        corner = max(vals) if vals else None
+        if closest is None:
+            return corner
+        return closest if corner is None else min(corner, closest)   # both are upper bounds: the smaller holds
 
     def clearance_need_mm(self, p: PairResult, speed_mm_s: float | None = None) -> float:
         """base + D(a) for a static pair; for a self pair the measured relative displacement of the two bodies (the

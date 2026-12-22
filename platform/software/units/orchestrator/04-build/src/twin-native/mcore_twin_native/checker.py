@@ -366,6 +366,8 @@ class NativeTwin:
         """The model's planner margin follows the twin (Twin.rrt_margin_mm: + the tracking margin in plan mode)."""
         f = getattr(self.twin, "rrt_margin_mm", None)
         self.model.plan_margin = float(f() if f is not None else self.twin.PLAN_MARGIN)
+        if hasattr(self.model, "self_plan_margin"):   # self pairs: the plain plan margin (the path check adds theirs)
+            self.model.self_plan_margin = float(self.twin.PLAN_MARGIN)
 
     def pose_ok(self, q_deg, tool=None, wafer=False, own_station=None) -> bool:
         self._plan_margin()

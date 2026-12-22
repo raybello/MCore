@@ -373,3 +373,5 @@ slow_zone_pair_mm:
   link6|tool-none: 0.01
   link6|wafer: 0.01
   tool-fork|wafer: 0.01
+pair_closest_mm:
+  link4|link6: 0.061

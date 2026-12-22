@@ -30,7 +30,12 @@ def rrt_connect(twin, q_start, q_goal, tool, wafer, own=None, iters: int = 1500,
     """`_rrt_connect` (Python) or the native planner, per the twin's checker (validator.CHECKER_ENV). The planned
     path is always re-checked with the whole-path check before the arm moves."""
     mode = getattr(twin, "checker", "python")
-    if mode == "python":
+    # plan mode with the clearance table: the planner keeps the static pairs at rule + the tracking margin but the
+    # self pairs at the plain plan margin (their need is per pair, applied by the whole-path check). The native
+    # pose_ok has one margin for both until its Model.self_plan_margin is built (MCORE-266), so this RRT is Python.
+    split = (getattr(twin, "_tilt_plan", 0) > 0 and getattr(twin, "plan_clearance", lambda: None)() is not None
+             and not hasattr(twin.native().model, "self_plan_margin") if mode != "python" else False)
+    if mode == "python" or split:
         return _rrt_connect(twin, q_start, q_goal, tool, wafer, own, iters, step, seed)
     got = twin.native().rrt_connect(q_start, q_goal, tool, wafer, own, iters=iters, step=step, seed=seed)
     if mode == "native":

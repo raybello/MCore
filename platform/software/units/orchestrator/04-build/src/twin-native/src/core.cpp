@@ -119,6 +119,10 @@ struct Model {
   // planner margin [mm] on every rule (twin.yaml rules.plan_margin_mm, set from Twin.PLAN_MARGIN; MCORE-266 /
   // MCORE-273): NaN until the Python side sets it, so the planner never runs on a stale built-in value
   double plan_margin = std::numeric_limits<double>::quiet_NaN();
+  // the planner's margin on the arm self check (MCORE-266, SW-ORC Q18): NaN = plan_margin. In plan mode the static
+  // margin carries the tracking displacement, but the self pairs' need is per pair (the lever at the closest point)
+  // and the whole-path check applies it; the RRT keeps the plain plan margin on self pairs
+  double self_plan_margin = std::numeric_limits<double>::quiet_NaN();
   Q q_lo, q_hi;                  // rad
   std::array<Vec3, 3> t_tcp;     // fork, none, docking
   std::vector<Moving> moving;    // link1..link6, tool-fork, tool-none, tool-docking, fork-neck, fork-tines, wafer
@@ -1165,7 +1169,8 @@ static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
   bool at_park = false;
   int czone = cradle_zone_of(M, c, q, fr, at_park);
   std::vector<Placed> placed = placed_moving(M, fr, c.tool, c.wafer);
-  if (!self_check(M, c, q, fr, placed, PLAN_MARGIN, true, nullptr)) return false;
+  const double SELF_MARGIN = std::isnan(M.self_plan_margin) ? PLAN_MARGIN : M.self_plan_margin;
+  if (!self_check(M, c, q, fr, placed, SELF_MARGIN, true, nullptr)) return false;
   const int ns = static_cast<int>(M.statics.size());
   for (const Placed &p : placed) {
     const Moving &body = M.moving[p.body];
@@ -1397,7 +1402,7 @@ PYBIND11_MODULE(_core, mod) {
   py::class_<Model>(mod, "Model")
       .def(py::init<>())
 #define F(n) .def_readwrite(#n, &Model::n)
-      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(plan_margin) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
+      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(plan_margin) F(self_plan_margin) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
       F(links);
 #undef F
 

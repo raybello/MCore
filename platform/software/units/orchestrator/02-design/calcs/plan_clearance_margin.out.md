@@ -23,7 +23,6 @@ Runs: sag/g3_s9266_vc_both, sag/vc_s9366, sag/vc_control, sag/vc_ff0.85, sag/vc_
 **Convergence (running max of the per-episode largest displacement):**
 
 - sag/g3_s9266_vc_both: 16 ep 1.05 mm, 32 ep 1.05 mm, 64 ep 1.19 mm, 128 ep 1.19 mm, 256 ep 1.56 mm, 512 ep 1.56 mm, 1024 ep 1.67 mm, 1536 ep 1.67 mm, 2048 ep 1.67 mm
-- sag/vc_s9366: 16 ep 1.30 mm, 32 ep 1.30 mm, 64 ep 1.30 mm, 128 ep 1.30 mm, 256 ep 1.30 mm, 512 ep 1.51 mm, 1024 ep 1.57 mm, 1536 ep 1.64 mm, 2048 ep 1.77 mm
 
 **Slow-zone study** (largest displacement at <= 100 mm/s, constant slow nominal speed under DR; without / with the settle integral kept on below the slow joint speed):
 

@@ -1,0 +1,146 @@
+"""Self-pair tracking need at the closest point: the joints between the two bodies x their lever arms (MCORE-266, Q18).
+
+Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
+
+**Why.** The measured relative displacement of a self pair (``TransitCore._pair_accumulate``) is taken over the
+corners of one body's bounding box in the other body's frame.
+- Example: link4 and link6 come within 0.6 mm of each other around the J5 axis in every configuration (B601-DM
+  wrist).
+- There, the corners are far from the axis, so the corner bound (0.5 mm under drive mode (c)) is much larger than the
+  real relative motion at the closest point.
+- With it, the planner needs 1.0 mm at a pose that only has 0.6 mm: every transit through the hub fails.
+
+**The rule.** This is the coordinator's per-pair, per-configuration rule (2026-12-21) applied to self pairs:
+
+    need(a, b) = sum_{j between a and b} e_j * |n . (z_j x (p - o_j))|
+
+- p is the closest point on the outer body (the one further down the chain).
+- e_j is the largest cross-track error of joint j under drive mode (c) for the SELF class (``p4_eval --track-stats``,
+  7 DR runs).
+- The need is the maximum over every sampled pose where the pair is within ``NEAR_MM``. The poses are every
+  ``STRIDE``-th sample of the held-out and training references.
+- First-order bound (the error is under 1 deg). The validator takes the smaller of it and the corner bound, both
+  upper bounds.
+
+    PYTHONPATH=<native build>:<orc> python 02-design/calcs/self_pair_lever.py      # writes self_pair_lever.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+UNIT = HERE.parents[1]
+REPO = UNIT.parents[3]
+sys.path.insert(0, str(UNIT / "02-design" / "orc"))
+OUT = HERE / "self_pair_lever.json"
+WORK = REPO / ".work" / "p4"
+C_RUNS = ["sag/g3_s9266_vc_both", "sag/vc_s9366", "sag/vc_control", "sag/vc_ff0.85", "sag/vc_ff1.15",
+          "sag/vc_nom_0.03", "sag/vc_nom_0.10"]
+STORES = [WORK / "replan_c" / "heldout.jsonl", WORK / "refs" / "store_train.jsonl"]
+NEAR_MM = 3.0
+STRIDE = 6
+
+
+def axes_mm(K, fr) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Joint axes 1..6 (origin mm, bench frame; unit z) from the FK frames (frame j rotates about its own z)."""
+    dz = K.DECK_TOP_Z * 1000.0
+    out = []
+    for j in range(1, 7):
+        o = fr[j][:3, 3] * 1000.0
+        out.append((np.array([o[0], o[1], o[2] + dz]), fr[j][:3, 2].copy()))
+    return out
+
+
+def body_index(name: str) -> int:
+    """Joints that move a body: base_link 0 (fixed), link k -> k, everything on the flange -> 6."""
+    if name == "base_link":
+        return 0
+    return int(name[4:]) if name.startswith("link") and name[4:].isdigit() else 6
+
+
+def joint_errors() -> list[float]:
+    e = [0.0] * 6
+    for rel in C_RUNS:
+        f = WORK / rel / "track_stats.json"
+        if not f.exists():
+            continue
+        row = json.loads(f.read_text())["classes"]["SELF"]
+        for j in range(6):
+            e[j] = max(e[j], float(row[f"J{j + 1}"].get("max", 0.0)))
+    return e
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--max-refs", type=int, default=400)
+    a = ap.parse_args()
+    import fcl
+
+    from mcore_orc import kinematics as K
+    from mcore_orc.cli import SIM_EXCLUSIONS
+    from mcore_orc.twin.validator import Twin, sample_path
+    tw = Twin(exclusions=SIM_EXCLUSIONS, checker="python")
+    sc = tw.selfcheck
+    e = joint_errors()
+    erad = [math.radians(x) for x in e]
+    refs = []
+    for st in STORES:
+        if st.exists():
+            refs += [json.loads(x) for x in st.read_text().splitlines() if x.strip()]
+    refs = [r for r in refs if r.get("status") == "ok" and r.get("ref")][: a.max_refs]
+    need: dict[str, dict] = {}
+    poses = 0
+    for r in refs:
+        tool = "fork" if r["tool"] == "fork" else (None if r["tool"] in ("none", None) else "docking")
+        wafer = bool(r["wafer"]) and tool == "fork"
+        S = sample_path(r["ref"], tool or "none", 4.0)[::STRIDE] + [r["ref"][-1]]
+        for q in S:
+            poses += 1
+            objs = sc._objects(q, tool, wafer)
+            fr = K.fk_frames(K.rad(q))
+            axes = axes_mm(K, fr)
+            for x, y in sc.pairs(objs):
+                ox, oy = objs[x][0], objs[y][0]
+                res = fcl.DistanceResult()
+                d = fcl.distance(ox, oy, fcl.DistanceRequest(enable_nearest_points=True), res)
+                if d > NEAR_MM:
+                    continue
+                ix, iy = body_index(x), body_index(y)
+                outer, p = (x, res.nearest_points[0]) if ix >= iy else (y, res.nearest_points[1])
+                lo, hi = min(ix, iy), max(ix, iy)
+                p = np.asarray(p, float)
+                pa, pb = np.asarray(res.nearest_points[0], float), np.asarray(res.nearest_points[1], float)
+                gap = pb - pa if outer == x else pa - pb     # from the outer body's point toward the other body
+                nn = float(np.linalg.norm(gap))
+                full = sum(erad[j] * float(np.linalg.norm(np.cross(axes[j][1], p - axes[j][0])))
+                           for j in range(lo, hi))
+                if nn > 1e-6:
+                    n = gap / nn
+                    # the first-order change of the distance: the joint motion's component along the contact normal
+                    lev = sum(erad[j] * abs(float(np.dot(n, np.cross(axes[j][1], p - axes[j][0]))))
+                              for j in range(lo, hi))
+                else:   # in contact: no normal, the full lever
+                    lev = full
+                key = "|".join(sorted((x, y)))
+                cur = need.get(key)
+                if cur is None or lev > cur["need_mm"]:
+                    need[key] = {"need_mm": round(lev, 3), "full_lever_mm": round(full, 3), "at_q": [round(v, 2) for v in q],
+                                 "distance_mm": round(d, 2), "joints": list(range(lo + 1, hi + 1)), "outer": outer}
+    OUT.write_text(json.dumps({"plane_item": "MCORE-266", "rule": "sum_j e_j |n . (z_j x (p - o_j))| over the joints "
+                               "between the bodies at the closest point p (outer body), n the contact normal: the "
+                               "first-order change of the distance; max over poses within NEAR_MM (full_lever_mm: "
+                               "the same without the normal projection)",
+                               "e_max_deg_self_c": [round(x, 4) for x in e], "near_mm": NEAR_MM, "poses": poses,
+                               "refs": len(refs), "pairs": dict(sorted(need.items()))}, indent=1))
+    print(json.dumps({k: v["need_mm"] for k, v in sorted(need.items())}, indent=0)[:2000])
+    print("poses", poses, "refs", len(refs), "e_deg", [round(x, 3) for x in e])
+
+
+if __name__ == "__main__":
+    main()
