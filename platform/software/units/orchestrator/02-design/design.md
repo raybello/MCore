@@ -431,8 +431,9 @@ move in every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1°
 * **Self pairs** take the smaller of the measured corner bound and the normal-projected lever at the closest point
   (`calcs/self_pair_lever.py`). The planner's RRT keeps the plain plan margin on self pairs
   (`Model.self_plan_margin`); the whole-path check applies each pair's need.
-* **Status.** The table is not shipped until the owner decides the re-plan table (Q18). Until then plan mode applies
-  the tilt margin only.
+* **Status.** The table is shipped (2026-12-22, coordinator, after CUR was cleared): `config/plan_clearance.yaml` is the
+  calc's output (`calcs/plan_clearance_margin.proposed.yaml`, drive mode (c)). It is in the plan-rules hash, so
+  `transits.json` and the recipe-path cache are re-planned under it.
 
 **GPU copy for RL training only (Isaac Sim Phase 3, [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/), ADR-0025).**
 `04-build/src/isaac-rl/mcore_isaac_rl` evaluates these rules for thousands of simulated states at once on the RBPC GPU
