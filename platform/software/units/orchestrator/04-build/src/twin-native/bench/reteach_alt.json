@@ -40,17 +40,17 @@
     -52.0,
     -50.0
    ],
-   "shortfall_mm": 0.82,
+   "shortfall_mm": 11.03,
    "teach": {
     "first": [
+     -8.0,
      0.0,
-     0.0,
-     0.0
+     8.0
     ],
     "approach": [
-     -4.0,
      0.0,
-     0.0
+     0.0,
+     8.0
     ],
     "seat": [
      0.0,
@@ -70,10 +70,73 @@
      "plan": "place CUR-HOT",
      "misses": [
       {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.53,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.63,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
        "a": "link2",
        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
        "part": "(ARM-INT-P08 park cradle head link3",
-       "distance_mm": 10.41,
+       "distance_mm": 10.38,
+       "need_mm": 10.82
+      },
+      {
+       "a": "link2",
+       "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+       "part": "(ARM-INT-P08 park cradle head link3",
+       "distance_mm": 10.43,
        "need_mm": 10.82
       }
      ]
@@ -82,11 +145,67 @@
      "plan": "pick CUR-HOT",
      "misses": [
       {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.51,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.61,
+       "need_mm": 1.16
+      },
+      {
        "a": "link2",
        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
        "part": "(ARM-INT-P08 park cradle head link3",
-       "distance_mm": 10.41,
+       "distance_mm": 10.38,
        "need_mm": 10.82
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
       }
      ]
     }
@@ -101,17 +220,17 @@
     -52.0,
     -230.0
    ],
-   "shortfall_mm": 0.82,
+   "shortfall_mm": 11.03,
    "teach": {
     "first": [
+     -8.0,
      0.0,
-     0.0,
-     0.0
+     8.0
     ],
     "approach": [
-     -4.0,
      0.0,
-     0.0
+     0.0,
+     8.0
     ],
     "seat": [
      0.0,
@@ -131,10 +250,73 @@
      "plan": "place CUR-HOT",
      "misses": [
       {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.53,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.63,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
        "a": "link2",
        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
        "part": "(ARM-INT-P08 park cradle head link3",
-       "distance_mm": 10.41,
+       "distance_mm": 10.38,
+       "need_mm": 10.82
+      },
+      {
+       "a": "link2",
+       "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+       "part": "(ARM-INT-P08 park cradle head link3",
+       "distance_mm": 10.43,
        "need_mm": 10.82
       }
      ]
@@ -143,11 +325,67 @@
      "plan": "pick CUR-HOT",
      "misses": [
       {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.51,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.61,
+       "need_mm": 1.16
+      },
+      {
        "a": "link2",
        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
        "part": "(ARM-INT-P08 park cradle head link3",
-       "distance_mm": 10.41,
+       "distance_mm": 10.38,
        "need_mm": 10.82
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
       }
      ]
     }
@@ -162,17 +400,17 @@
     -52.0,
     -50.0
    ],
-   "shortfall_mm": 0.82,
+   "shortfall_mm": 11.03,
    "teach": {
     "first": [
+     -8.0,
      0.0,
-     0.0,
-     0.0
+     8.0
     ],
     "approach": [
-     -4.0,
      0.0,
-     0.0
+     0.0,
+     8.0
     ],
     "seat": [
      0.0,
@@ -192,10 +430,73 @@
      "plan": "place CUR-HOT",
      "misses": [
       {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.53,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.63,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
        "a": "link2",
        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
        "part": "(ARM-INT-P08 park cradle head link3",
-       "distance_mm": 10.41,
+       "distance_mm": 10.38,
+       "need_mm": 10.82
+      },
+      {
+       "a": "link2",
+       "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+       "part": "(ARM-INT-P08 park cradle head link3",
+       "distance_mm": 10.43,
        "need_mm": 10.82
       }
      ]
@@ -204,11 +505,67 @@
      "plan": "pick CUR-HOT",
      "misses": [
       {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.51,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.61,
+       "need_mm": 1.16
+      },
+      {
        "a": "link2",
        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
        "part": "(ARM-INT-P08 park cradle head link3",
-       "distance_mm": 10.41,
+       "distance_mm": 10.38,
        "need_mm": 10.82
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
+      },
+      {
+       "a": "fork-neck",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.52,
+       "need_mm": 1.2
+      },
+      {
+       "a": "fork-tines",
+       "b": "CUR-HOT",
+       "part": "(M02 hotplate",
+       "distance_mm": 0.62,
+       "need_mm": 1.16
       }
      ]
     }
@@ -218,17 +575,17 @@
  "CUR-HOT_heading": [
   {
    "heading_offset_deg": 0.5,
-   "shortfall_mm": 1.04,
+   "shortfall_mm": 808.97,
    "teach": {
     "first": [
-     0.0,
-     0.0,
+     8.0,
+     -2.0,
      0.0
     ],
     "approach": [
-     -6.0,
-     4.0,
-     0.0
+     0.0,
+     0.0,
+     8.0
     ],
     "seat": [
      0.0,
@@ -239,17 +596,17 @@
   },
   {
    "heading_offset_deg": -0.5,
-   "shortfall_mm": 0.87,
+   "shortfall_mm": 808.53,
    "teach": {
     "first": [
-     -2.0,
-     0.0,
+     -6.0,
+     -4.0,
      0.0
     ],
     "approach": [
      2.0,
      4.0,
-     4.0
+     8.0
     ],
     "seat": [
      0.0,
@@ -260,38 +617,38 @@
   },
   {
    "heading_offset_deg": 1.0,
-   "shortfall_mm": 400.0,
+   "shortfall_mm": 2001.13,
    "teach": {
     "first": [
-     0.0,
+     8.0,
      0.0,
      0.0
     ],
     "approach": [
-     0.0,
-     0.0,
+     -4.0,
+     8.0,
      0.0
     ],
     "seat": [
      0.0,
-     0.0
+     -1.0
     ],
     "heading": 1.0
    }
   },
   {
    "heading_offset_deg": -1.0,
-   "shortfall_mm": 0.98,
+   "shortfall_mm": 1601.0,
    "teach": {
     "first": [
-     0.0,
+     -4.0,
      0.0,
      0.0
     ],
     "approach": [
-     0.0,
-     -6.0,
-     0.0
+     4.0,
+     -4.0,
+     8.0
     ],
     "seat": [
      0.0,
@@ -302,16 +659,16 @@
   },
   {
    "heading_offset_deg": 2.0,
-   "shortfall_mm": 400.0,
+   "shortfall_mm": 2002.12,
    "teach": {
     "first": [
-     -4.0,
+     0.0,
      0.0,
      0.0
     ],
     "approach": [
+     -1.0,
      -4.0,
-     0.0,
      0.0
     ],
     "seat": [
@@ -323,12 +680,12 @@
   },
   {
    "heading_offset_deg": -2.0,
-   "shortfall_mm": 0.88,
+   "shortfall_mm": 1600.88,
    "teach": {
     "first": [
+     -2.0,
      0.0,
-     0.0,
-     0.0
+     -4.0
     ],
     "approach": [
      4.0,
@@ -344,7 +701,7 @@
   },
   {
    "heading_offset_deg": 3.0,
-   "shortfall_mm": 400.27,
+   "shortfall_mm": 2002.34,
    "teach": {
     "first": [
      0.0,
@@ -352,9 +709,9 @@
      0.0
     ],
     "approach": [
-     2.0,
-     2.0,
-     0.0
+     -4.0,
+     -2.0,
+     4.0
     ],
     "seat": [
      0.0,
@@ -365,7 +722,7 @@
   },
   {
    "heading_offset_deg": -3.0,
-   "shortfall_mm": 0.0,
+   "shortfall_mm": 2000.0,
    "teach": {
     "first": [
      -8.0,

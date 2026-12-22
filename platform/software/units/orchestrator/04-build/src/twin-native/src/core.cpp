@@ -79,7 +79,7 @@ struct Moving {
 };
 struct Static {
   std::shared_ptr<Mesh> geom;
-  std::vector<std::uint8_t> seat;
+  std::vector<std::uint8_t> seat;  // per face: 0 none, 1 wafer seat, 2 fork seat too (MCORE-266, fork_seat_faces)
   double dev;
   Verts reps;  // one vertex per connected component, bench mm at articulation 0
 };
@@ -448,19 +448,20 @@ struct Pose {
   bool seated = false;
 };
 
-static bool all_contacts_are_seat(const Mesh *a, const coal::Transform3s &ta, const Static &sb,
-                                  const coal::Transform3s &tb, int &face, bool every) {
+// Returns the lowest seat level over the contacts: 0 = a non-seat triangle, 1 = wafer seat, 2 = fork seat (Static.seat).
+static int all_contacts_are_seat(const Mesh *a, const coal::Transform3s &ta, const Static &sb,
+                                 const coal::Transform3s &tb, int &face, bool every) {
   // every = false: the seat answer is not used, one contact is enough to name the part
   coal::CollisionRequest req(coal::CONTACT, every ? sb.seat.size() : 1);
   coal::CollisionResult res;
   coal::collide(a, ta, sb.geom.get(), tb, req, res);
-  if (!res.numContacts()) return face >= 0 && sb.seat[face];
-  bool all = true;
+  if (!res.numContacts()) return face >= 0 ? sb.seat[face] : 0;
+  int all = 2;
   for (size_t i = 0; i < res.numContacts(); ++i) {
     int b2 = res.getContact(i).b2;
-    bool ok = b2 >= 0 && b2 < static_cast<int>(sb.seat.size()) && sb.seat[b2];
-    if (i == 0 || (all && !ok)) face = b2;  // report a non-seat triangle if there is one
-    all = all && ok;
+    int lv = b2 >= 0 && b2 < static_cast<int>(sb.seat.size()) ? sb.seat[b2] : 0;
+    if (i == 0 || (all && !lv)) face = b2;  // report a non-seat triangle if there is one
+    all = std::min(all, lv);
   }
   return all;
 }
@@ -559,7 +560,7 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
       if (d >= u) continue;
       int nf = static_cast<int>(sb.seat.size());
       int face = dres.b2 >= 0 && dres.b2 < nf ? dres.b2 : -1;
-      bool seat = face >= 0 && sb.seat[face];
+      int seat = face >= 0 ? sb.seat[face] : 0;
       double dc = d - sb.dev - body.dev;
       if (dc < rule && body.kind == LINK && is_cradle) {
         const SelfBody &vb = M.links[p.body + 1];
@@ -578,7 +579,9 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
         }
         seat = all_contacts_are_seat(body.fine ? body.fine.get() : body.geom.get(), tf, sb, stf, face, excusable);
       }
-      if (excusable && ((seat && seat_body) || (c.contact_ok == 2 && in_tool)))
+      if (excusable && seat && seat_body)
+        rule = (p.body == 11 || seat >= 2) ? -INF : 0.0;  // the wafer; the fork only on its fork-seat faces
+      else if (excusable && c.contact_ok == 2 && in_tool)
         rule = -INF;
       int status = dc <= 0 && rule > -1e8 ? RED : (dc < rule ? AMBER : OK);
       res.pairs.push_back({p.body, STATIC, i, face, pyround(dc, 2), rule, status, false});
@@ -1030,7 +1033,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
         if (mb.fine && d - sb.dev < rule) d = ofi.query(qk, mb.fine.get(), tf, sb.geom.get(), stf, u, b2, st, entries);
         if (d >= u) continue;
         int face = b2 >= 0 && b2 < nf ? b2 : -1;
-        bool seat = face >= 0 && sb.seat[face];
+        int seat = face >= 0 ? sb.seat[face] : 0;
         double dc = d - sb.dev - mb.dev;
         if (dc < rule && mb.kind == LINK && is_cradle) {
           const SelfBody &vb = M.links[body + 1];
@@ -1045,7 +1048,8 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
           if (!excusable && O.have && O.best <= pyround(dc, 2)) continue;  // already recorded this deep
           seat = all_contacts_are_seat(mb.fine ? mb.fine.get() : mb.geom.get(), tf, sb, stf, face, excusable);
         }
-        if (excusable && ((seat && seat_body) || (c.contact_ok == 2 && in_tool))) rule = -INF;
+        if (excusable && seat && seat_body) rule = (body == 11 || seat >= 2) ? -INF : 0.0;
+        else if (excusable && c.contact_ok == 2 && in_tool) rule = -INF;
         int status = dc <= 0 && rule > -1e8 ? RED : (dc < rule ? AMBER : OK);
         O.add({body, STATIC, i, face, pyround(dc, 2), rule, status, false}, s, status_at);
       }

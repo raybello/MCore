@@ -1,0 +1,53 @@
+# The closed seat-contact rule (MCORE-266, ADR-0025): the native checker agrees with Twin on the fork pushed into each
+# station's wafer-seat parts (red, rule 0), on the designed contacts (the wafer seated, the PRS-CHK paddle under its
+# wafer stand-in, the fork in its RCK slot-5 cradle) and on every hand-off path.
+# Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
+import sys
+from pathlib import Path
+
+import pytest
+
+ORC_TESTS = Path(__file__).resolve().parents[4] / "02-design" / "orc" / "tests"
+sys.path.insert(0, str(ORC_TESTS))
+
+import test_seat_rule as S  # noqa: E402
+from mcore_orc import poses as P  # noqa: E402
+from test_parity import assert_same  # noqa: E402
+
+
+@pytest.mark.parametrize("st", S.STATIONS)
+def test_fork_into_seat_parity(pair, st):
+    twin, native = pair
+    twin.sync_tools(S.FORK)
+    S.open_all(twin)
+    try:
+        part, hit, q = S.fork_into_seat(twin, st)
+        assert hit and q is not None, (st, part)
+        own = P.twin_station(st)
+        ref = twin.check_pose(q, "fork", False, own, "seat")
+        got = native.check_pose(q, "fork", False, own, "seat")
+        assert_same(ref, got)
+        assert ref.status == "red"
+    finally:
+        S.open_all(twin, 0.0)
+
+
+def test_handoffs_and_designed_contacts_parity(pair):
+    twin, native = pair
+    twin.sync_tools(S.FORK)
+    S.open_all(twin)
+    try:
+        for st in S.STATIONS:
+            for kind in ("place", "pick"):
+                p = P.wafer_path(st, kind, 1 if st == "WIO-CAS" else None)
+                for seg in p.segments:
+                    args = (seg.q, "fork", seg.wafer, P.twin_station(st), "seat")
+                    ref, got = twin.check_path(*args), native.check_path(*args)
+                    assert ref.ok, (st, kind, seg.label)
+                    assert_same(ref, got)
+    finally:
+        S.open_all(twin, 0.0)
+    for kind in ("couple", "release"):
+        for seg in P.tool_path("RCK:5", kind).segments:
+            args = (seg.q, "fork", False, "RCK", "tool")
+            assert_same(twin.check_path(*args), native.check_path(*args))

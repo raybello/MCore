@@ -88,7 +88,9 @@ TEACH: dict[str, dict[str, list[float]]] = {   # bench/reteach.py, coordinator 2
     "CTS-SPN": {"first": [0.0, 0.0, 0.0], "approach": [-6.0, -2.0, 0.0], "seat": [-1.0, 0.0]},   # shortfall 1.24 -> 0.0 mm
     # CUR: 2.54 -> 0.82 mm, OPEN (owner): no ICD-neutral teach clears link2 to cradle head P08; heading -3 deg clears it
     # (bench/reteach_alt.json), an ICD-03 change
-    "CUR-HOT": {"first": [0.0, 0.0, 0.0], "approach": [-4.0, 0.0, 0.0], "seat": [0.0, 0.0]},
+    # CUR: the approach -4 mm put the fork 0.97 mm into the M02 tine channel once the fork lost its seat excuse
+    # (closed rule, ADR-0025); back to the ICD teach until the CUR option is decided (owner)
+    "CUR-HOT": {"first": [0.0, 0.0, 0.0], "approach": [0.0, 0.0, 0.0], "seat": [0.0, 0.0]},
     "PRS-CHK": {"first": [0.0, 0.0, 0.0], "approach": [1.0, 0.0, 0.0], "seat": [0.0, 0.0]},   # 0.48 -> 0.0 mm, ICD A kept
     "WIO-PAL": {"first": [0.0, -4.0, 0.0], "approach": [4.0, 4.0, 0.0], "seat": [0.5, 1.0]},   # shortfall 1.34 -> 0.0 mm
     "WIO-CAS": {"first": [0.0, 0.0, -2.0], "approach": [2.0, -0.5, 0.0], "seat": [0.0, 0.0]},   # shortfall 2.66 -> 0.0 mm

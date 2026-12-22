@@ -288,6 +288,16 @@ leaving the paddle in transit.
 - **No training until the owner has decided the re-plan table** (unplannable legs, slow zones). Generator:
   `twin-native/bench/replan_report.py`.
 
+**The seat-contact excuse is the wafer's (coordinator 2026-12-22).** The twin excused a fork (neck, tines) contact on
+seat faces like the wafer's, so the fork could pass 0.97 mm into the CUR-HOT M02 tine channels.
+- Now only the wafer keeps that excuse at every station.
+- The fork is excused only on fork-seat faces: its own rack cradle (ARM-RCK slot 5) and a wafer modelled in a station's
+  CAD (PRS-CHK).
+- Against any other seat part the fork has rule 0, and so 0 + 0.5 + D_slow in plan mode.
+- This holds in the Python twin and the native checker, with parity tests. The GPU evaluator checks transits only and
+  has no seat excuse.
+- Details: SW-ORC design 8.3.
+
 ## Phase 6 carry-forward
 
 - **Worst-case friction:** training uses μ_d = μ_s (Phase 2), and PhysX's slip onset follows μ_d. The Phase 6

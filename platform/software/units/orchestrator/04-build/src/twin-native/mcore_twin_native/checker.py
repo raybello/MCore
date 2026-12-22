@@ -31,7 +31,7 @@ _load_coal()
 
 from mcore_orc import kinematics as K
 from mcore_orc.twin import selfcol
-from mcore_orc.twin.validator import CheckResult, PairResult, Twin, _owns
+from mcore_orc.twin.validator import CheckResult, PairResult, Twin, _owns, fork_seat_faces
 
 from . import _core
 
@@ -159,7 +159,9 @@ class NativeTwin:
                                        np.ascontiguousarray(av, float), b.deviation, hull,
                                        np.ascontiguousarray(planes, float)))
         m.moving = moving
-        m.statics = [_core.Static(_mesh(s.verts, s.faces), s.seat_faces.astype(np.uint8).tolist(), s.deviation,
+        m.statics = [_core.Static(_mesh(s.verts, s.faces),
+                                  (s.seat_faces.astype(np.uint8) + fork_seat_faces(s).astype(np.uint8)).tolist(),
+                                  s.deviation,
                                   np.ascontiguousarray(s.reps if s.reps is not None else np.zeros((0, 3)), float))
                      for s in self.twin.static]   # reps: hull containment (MCORE-266 Step 0b)
         m.links = self._self_bodies()

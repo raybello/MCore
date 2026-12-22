@@ -61,7 +61,7 @@ def load_config() -> dict:
 
 # Bump when the plan-mode rules change in code (Twin._with_tilt / Twin._with_clearance): stored transits and the
 # recipe-path cache planned under other rules are invalid even when the geometry hash is the same (MCORE-266).
-PLAN_RULES_VERSION = "1"   # 1: tilt margin on dense samples + the DR tracking clearance margin
+PLAN_RULES_VERSION = "2"   # 1: tilt margin on dense samples + the DR tracking clearance margin; 2: the fork seat rule (ADR-0025)
 
 
 def plan_rules_hash() -> str:
@@ -94,6 +94,31 @@ def hinge_x(a: dict, verts: np.ndarray) -> float:
     if a.get("hinge_side") == "max":
         return float(verts[:, 0].max()) + off
     return float(verts[:, 0].min()) - off
+
+
+SEAT_BODIES = ("wafer", "fork-tines", "fork-neck")
+# Seat faces the fork (neck, tines) may touch by design (MCORE-266, ADR-0025): every seat face of its own rack cradle
+# (ARM-RCK slot 5), and a wafer modelled in a station's CAD (PRS-CHK "WAFER": the paddle under the wafer it carries).
+# Every other seat part (hotplate, chucks, pins, guides, shelves, nests) is designed for the wafer, not the paddle:
+# the fork against it keeps rule 0.
+FORK_SEAT_STATIONS = ("RCK",)
+FORK_SEAT_PARTS = ("WAFER*", "*wafer*")
+
+
+def fork_seat_faces(sb) -> np.ndarray:
+    """Bool per face of a static: a seat face the fork may touch (FORK_SEAT_STATIONS / FORK_SEAT_PARTS)."""
+    ff = getattr(sb, "_fork_faces", None)
+    if ff is None:
+        seat = np.asarray(sb.seat_faces, bool)
+        if sb.station in FORK_SEAT_STATIONS:
+            ff = seat.copy()
+        else:
+            names = sorted(set(sb.part_of_face))
+            ok = {n for n in names if any(fnmatch.fnmatch(n, x) for x in FORK_SEAT_PARTS)}
+            ff = seat & np.array([n in ok for n in sb.part_of_face], bool) if len(sb.part_of_face) == len(seat) \
+                else np.zeros_like(seat)
+        sb._fork_faces = ff
+    return ff
 
 
 @dataclass
@@ -1032,6 +1057,7 @@ class Twin:
                                 dist_memo[fkey] = (d, b2)
                     part = sb.part_of_face[b2] if 0 <= b2 < len(sb.part_of_face) else ""
                     seat = 0 <= b2 < len(sb.seat_faces) and bool(sb.seat_faces[b2])
+                    fork_seat = seat and bool(fork_seat_faces(sb)[b2])
                     d_cons = d - sb.deviation - body.deviation
                     if d_cons < rule and body.kind == "link" and is_cradle_arr[i]:
                         # the cradle floor is on exact geometry (SW-ORC-R37): the vendor link mesh, its decimation
@@ -1060,11 +1086,16 @@ class Twin:
                             f = next((f for f, ok in zip(faces, is_seat) if not ok), faces[0])
                             part = sb.part_of_face[f] if 0 <= f < len(sb.part_of_face) else part
                             seat = all(is_seat)
+                            ffs = fork_seat_faces(sb)
+                            fork_seat = seat and all(bool(ffs[f]) for f in faces)
                         d_cons = min(d_cons, 0.0)
-                    if own and contact_ok and body.kind != "link" and (
-                            (seat and body.name in ("wafer", "fork-tines", "fork-neck")) or
-                            (contact_ok == "tool" and body.name.startswith("tool-") and body.name != "tool-fork")):
-                        rule = -math.inf  # designed fit: wafer/paddle on its seat parts, a tool in its cradle or dock
+                    if own and contact_ok and body.kind != "link" and seat and body.name in SEAT_BODIES:
+                        # designed fit: the wafer on its seat parts anywhere; the fork (neck, tines) only on its fork
+                        # seat faces (fork_seat_faces). The fork against any other seat part: rule 0 (MCORE-266, ADR-0025)
+                        rule = -math.inf if (body.name == "wafer" or fork_seat) else 0.0
+                    elif own and contact_ok == "tool" and body.kind != "link" and body.name.startswith("tool-") and \
+                            body.name != "tool-fork":
+                        rule = -math.inf  # designed fit: a tool in its cradle or dock
                     status = "red" if d_cons <= 0 and rule > -1e8 else (
                         "amber" if d_cons < rule else "ok")
                     pr = PairResult(body.name, sb.key, part, round(float(d_cons), 2), rule, status)

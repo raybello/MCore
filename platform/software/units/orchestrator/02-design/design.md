@@ -352,9 +352,28 @@ with the SEMI flat at 47.29 mm.
 Pair rules (ICD-03 §3.4 path rule, ARM-INT-R02, WET-BNC / CTS-SPN pair classes): arm and tool 20 mm to other
 stations, 10 mm to their own station, 30 mm to the enclosure inner faces, 10 mm to the deck, joint margin ≥ 10°,
 fork/wafer ≥ 3 mm to the station it serves, ≥ 10 mm to a raised overhead lid, 2 mm under the PRS dock bar (ICD-03
-3.2). Designed fits are excluded only where the unit designs exclude them (wafer and paddle on their seat parts; a
-tool in its cradle or dock). A distance below the rule is **amber**, a contact **red**; either refuses the move in
-every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1° per joint (ICD-03 path rule).
+3.2). Designed fits are excluded only where the unit designs exclude them (the wafer on its seat parts; a tool in
+its cradle or dock; the fork as below). A distance below the rule is **amber**, a contact **red**; either refuses the
+move in every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1° per joint (ICD-03 path rule).
+
+**The seat-contact excuse is the wafer's, not the paddle's (2026-12-22, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), ADR-0025).**
+* **The gap.** A fork (neck, tines) contact whose triangles were all seat faces was excused like the wafer's. So the
+  CUR 72° check put the fork 0.97 mm into the M02 hotplate tine channels, and the twin passed it.
+* **The rule now** (`validator.fork_seat_faces`, `Static.seat` level 2 in the native core):
+  - the wafer on its seat parts: excused, at every station;
+  - the fork on a fork-seat face: excused. These are every seat face of its own rack cradle (ARM-RCK slot 5, the
+    rck_lift_check fit), and a wafer modelled in a station's CAD (the PRS-CHK "WAFER" stand-in: the paddle under the
+    wafer it carries);
+  - the fork against any other seat part (hotplate, chucks, pins, guides, shelves, nests): **rule 0**. A contact is
+    red. In plan mode the need is 0 + 0.5 + D_slow (fork-tines 1.16 mm, fork-neck 1.20 mm).
+* **Tests.** `tests/test_seat_rule.py` pushes the fork 0.5 mm into each station's wafer-seat parts (red; all 7 cases
+  fail under the old rule). `twin-native/tests/test_seat_rule_parity.py` checks the same poses, every hand-off and the
+  slot-5 cradle against the native checker.
+* **Re-check** (`twin-native/bench/seat_rule_check.py`, `.md`):
+  - every station hand-off, main's teach and this branch's, passes the base rules;
+  - the fork clears its seat parts by ≥ 1.2 mm everywhere but CUR-HOT: 0.52 mm to the M02 channel walls (the twin's
+    bound), 0.68 mm short;
+  - the branch's earlier CUR approach −4 mm put the fork 0.97 mm into the channel and is withdrawn.
 
 **The rules apply to the executed arm (owner decision 2026-12-21, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), Q18).**
 * **The rule.**
