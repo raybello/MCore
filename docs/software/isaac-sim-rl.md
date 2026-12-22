@@ -317,6 +317,18 @@ the interval-proof counts are on **[Isaac Sim RL training](isaac-sim-rl-training
   * **Open:** SW-ORC design Q17 (a recovery path). The SAF-HAZ FMEA has no row for the wafer
     leaving the paddle in transit.
   * **Figures:** `isaac-rl/img/p4_gen2_vacuum_regime.png`, `p4_tilt_exposure.png`.
+* **The GPU success flag (coordinator 2026-12-21).** A GPU episode counts as a success only with no twin violation,
+  red, drop or slip failure, and a GPU margin of at least 1 mm (under it, the native grade decides). The earlier
+  at-goal flag over-stated Gen 3 / 4 (98.5-99.0 % -> 85.3-86.8 %); old and new numbers are in
+  `isaac-rl/runs/p4/success_rereport.md`.
+* **The clearance rules apply to the executed arm (owner decision 2026-12-21).** The SW-ORC planner keeps the
+  commanded path at rule + 0.5 mm + the measured tracking displacement per body and speed class (SW-ORC design 8.3,
+  Q18). Its source is the DR tracking envelope from `scripts/p4_eval.py --track-stats`.
+  * **Drive mode (c), the default** (the integral always on with a leak, plus an online gravity-feedforward scale): the
+    largest displacement fell from 10.8 to 2.4 mm.
+  * **Hand-offs run in slow zones** (<= 100 mm/s after a 1 s lead-in): <= 0.7 mm.
+  * **Figure:** `isaac-rl/img/p4_tracking_envelope.png`.
+  * **No training** until the owner has decided the re-plan table (Q18).
 * **The store and the grading run in WSL** (`twin-native/bench/p4_refs.py`, `policy_eval.py`); training and the
   rollouts on the RBPC GPU (`scripts/p4_train.py`, `p4_gate.py`).
 

@@ -132,3 +132,26 @@ def test_the_recipe_path_cache_key_follows_the_plan_rules(monkeypatch):
     monkeypatch.setattr(V, "plan_rules_hash", lambda: "other-rules")
     b = PC.environment_fingerprint(twin)
     assert a != b
+
+
+def test_a_self_pair_takes_the_smaller_of_the_corner_and_the_closest_point_bound(tw, table):
+    t = _table(slow=1.0, fast=6.0)
+    t["pair_mm"] = {n: {"link4|link6": 0.5} for n in NAMES}       # the corner bound
+    t["pair_closest_mm"] = {"link4|link6": 0.061}                  # the normal-projected lever at the closest point
+    table(t)
+    p = PairResult("link4", "SELF", "link6", 0.66, 0.0, "ok")
+    assert tw.clearance_need_mm(p, None) == pytest.approx(0.5 + 0.061)
+    t["pair_closest_mm"] = {"link4|link6": 0.9}                    # a larger closest-point bound: the corner wins
+    assert tw.clearance_need_mm(p, None) == pytest.approx(0.5 + 0.5)
+
+
+def test_the_planner_keeps_the_self_check_at_the_plain_plan_margin(tw, table):
+    table(_table(slow=5.0, fast=5.0))
+    tw._tilt_plan += 1
+    try:
+        assert tw.rrt_margin_mm() == pytest.approx(tw.PLAN_MARGIN + 5.0)   # static pairs: + the tracking margin
+        import inspect
+        src = inspect.getsource(Twin.pose_ok)
+        assert "selfcheck.ok(q_deg, tool, wafer, margin=self.PLAN_MARGIN" in src   # self pairs: the plain margin
+    finally:
+        tw._tilt_plan -= 1
