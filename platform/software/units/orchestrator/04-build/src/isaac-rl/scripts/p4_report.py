@@ -73,8 +73,15 @@ DECISIONS: tuple[tuple[str, str, str], ...] = (
      "masses / inertias +-15 %, payload +-10 % (per-joint torque-space proxy)", "coordinator 2026-12-20. Simulation "
      "result: the executed path leaves the commanded one by up to 5.9 mm, statically. The policy's tracking under it "
      "is reported but not counted toward the 0.5 mm plan margin until the bench measures the real drive (MCORE-273)"),
-    ("Planner margin", "twin.yaml rules.plan_margin_mm (0.5 mm), read by the Python and the native planner",
-     "coordinator 2026-12-20 / MCORE-273: the bench sets it from measured tracking without a code change"),
+    ("Drive mode (c) (Gen 3, 4 and the baseline; default since 2026-12-21)", "the integral on at every speed with "
+     "a 0.5/s leak and an anti-windup clamp, plus an online per-joint scale on the gravity feedforward learned from the "
+     "integral at rest or slow (transit_env DRIVE_C_*)", "coordinator 2026-12-21 (MCORE-266; bench confirmation "
+     "MCORE-273). Under the +-15 % DR: the largest executed-vs-reference displacement 10.8 -> 2.4 mm over 7 DR runs, "
+     "no anti-windup saturation, lower settle overshoot"),
+    ("Planner margin", "twin.yaml rules.plan_margin_mm (0.5 mm) plus, in plan mode, the measured tracking "
+     "displacement per body and speed class (SW-ORC config/plan_clearance.yaml; the rules apply to the executed arm, "
+     "owner decision 2026-12-21)", "SW-ORC design 8.3 and Q18; calcs/plan_clearance_margin.py re-derives it when "
+     "MCORE-273 measures the drive"),
     ("Command integration", "each command steps from the previous commanded position, not the measured one",
      "a position-controlled B601-DM holds its pose; stepping from the measured joints turned the PD's gravity sag "
      "(~5 deg at the shoulder, Kp 180 N m/rad) into a standing 15 deg offset (Gen 0 PhysX check)"),

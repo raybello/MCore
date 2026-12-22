@@ -65,6 +65,13 @@ KI_SETTLE_PER_S = 5.0   # speed-only generations (Gen 3 / 4) and the baseline pl
                         # integrating the ramp's lag; off (zero, reset) whenever the target moves; clamped to a
                         # quarter of the effort limit (anti-windup)
 SETTLE_V_RAD_S = 1.0e-4
+# Drive mode (c), the default for the speed-only generations and the baseline playback (coordinator decision
+# 2026-12-21, MCORE-266; bench confirmation in MCORE-273): the integral on at every speed with a leak (no wind-up
+# through fast reversals) plus an online per-joint scale on the gravity feedforward learned from the integral at rest
+# or slow. Under the Phase 4 DR (feedforward error +-15 %) it cut the largest executed-vs-reference displacement from
+# 10.8 to 2.4 mm (7 DR runs), with no anti-windup saturation and a lower settle overshoot.
+DRIVE_C_LEAK_PER_S = 0.5
+DRIVE_C_GCORR_TAU_S = 0.5
 SPEED_FLOOR = 0.05      # speed-only gens: minimum path speed x the joint cap (3 deg/s; TransitConfig.speed_floor)
 
 
@@ -138,7 +145,15 @@ class CoreJointAction(ActionTerm):
         self._int = torch.zeros(env.num_envs, 6, device=env.device)
         self._gc = torch.zeros(env.num_envs, 6, device=env.device)      # learned gravity-feedforward scale error
         self._sat = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)   # anti-windup reached (episode)
-        if env.cfg.int_mode == "always" or env.cfg.gcorr:
+        # the drive mode: (c) by default for the speed-only gens; "rest" (the settle integral only) or the residual
+        # gens' setting when asked for or when the gen has the residual
+        speed_only = not S.generation(env.cfg.gen).residual
+        self._mode = env.cfg.int_mode or ("always" if (speed_only and env.cfg.settle is None) else
+                                          ("rest" if self._settle else ("always" if KI_PER_S > 0.0 else "off")))
+        self._leak = (float(env.cfg.int_leak_per_s) if env.cfg.int_leak_per_s is not None else
+                      (DRIVE_C_LEAK_PER_S if self._mode == "always" and speed_only else 0.0))
+        self._gcorr = bool(env.cfg.gcorr) if env.cfg.gcorr is not None else (speed_only and env.cfg.settle is None)
+        if self._mode == "always" or self._gcorr:
             self._ki = torch.as_tensor(DEFAULT_KP_NM_RAD, dtype=torch.float32, device=env.device) * KI_SETTLE_PER_S
 
     @property
@@ -201,7 +216,7 @@ class CoreJointAction(ActionTerm):
         self._t_prev, self._v_prev = tgt, vel
         if e.cfg.record:   # evaluation: the commanded and the executed path at the PhysX rate (240 Hz)
             e.record_substep(tgt, s_k, off_k, self._k)
-        mode = e.cfg.int_mode or ("rest" if self._settle else ("always" if KI_PER_S > 0.0 else "off"))
+        mode = self._mode
         if mode != "off":
             err = tgt - self._asset.data.joint_pos[:, ids]
             dtp = float(e.physics_dt)
@@ -215,15 +230,16 @@ class CoreJointAction(ActionTerm):
             rest = vel.abs().amax(1, keepdim=True) < thr
             if mode == "rest":   # off (zero, reset) whenever the streamed target moves; integrates only at rest
                 self._int = torch.where(rest, self._int, torch.zeros_like(self._int))
-            elif e.cfg.int_leak_per_s > 0.0:   # "always": a leak, so the integral cannot wind up through reversals
-                self._int = self._int * (1.0 - float(e.cfg.int_leak_per_s) * dtp)
-            if e.cfg.gcorr:
+            elif self._leak > 0.0:   # "always": a leak, so the integral cannot wind up through reversals
+                self._int = self._int * (1.0 - self._leak * dtp)
+            if self._gcorr:
                 # the integral's torque at rest is the gravity feedforward's error: move it into a per-joint scale on
                 # the gravity feedforward (a slow second integrator), which then also acts while the arm moves
                 big = g_ff.abs() > 0.5
                 obs = torch.where(big & rest, self._ki * self._int / torch.where(big, g_ff, torch.ones_like(g_ff)),
                                   torch.zeros_like(g_ff))
-                self._gc = torch.clamp(self._gc + obs * (dtp / float(e.cfg.gcorr_tau_s)), -0.5, 0.5)
+                tau_g = float(e.cfg.gcorr_tau_s) if e.cfg.gcorr_tau_s is not None else DRIVE_C_GCORR_TAU_S
+                self._gc = torch.clamp(self._gc + obs * (dtp / tau_g), -0.5, 0.5)
             tau = tau + self._ki * self._int
         # the feedforward stays within the B601-DM joint torques (URDF effort limits); the corner speed limit keeps
         # the step-boundary impulse below them (TransitConfig.corner_dv_rad_s)
@@ -342,13 +358,14 @@ class MCoreArmTransitEnvCfg(ManagerBasedRLEnvCfg):
     #                                  "gravity" = gravity-only hold (vacuum off) on every wafer leg (Gen 2 re-gate)
     mu_override: float | None = None  # evaluation: one friction coefficient for every episode (slip control)
     speed_floor: float | None = None  # override TransitConfig.speed_floor (0 = off; study)
-    int_mode: str | None = None          # sag control study (coordinator 2026-12-21): "rest" (default for speed-only
-    #                                      gens: the settle integral, reset whenever the target moves), "always" (on at
-    #                                      every speed, anti-windup clamp + int_leak_per_s), "off"
-    int_leak_per_s: float = 0.0          # "always": the integral leaks at this rate [1/s] (no wind-up through reversals)
-    gcorr: bool = False                  # online gravity-model correction: a per-joint scale on the gravity feedforward,
-    #                                      learned from the integral while the target is at rest or slow, applied always
-    gcorr_tau_s: float = 0.5             # its learning time constant [s]
+    int_mode: str | None = None          # the drive's integral: None = the default (drive mode (c) for the speed-only
+    #                                      gens: "always"); "rest" (the settle integral only, reset whenever the target
+    #                                      moves: the earlier default), "always" (anti-windup clamp + the leak), "off"
+    int_leak_per_s: float | None = None  # "always": leak [1/s]; None = DRIVE_C_LEAK_PER_S for the speed-only gens
+    gcorr: bool | None = None            # online gravity-model correction (a per-joint scale on the gravity feedforward,
+    #                                      learned from the integral at rest or slow, applied always); None = on for the
+    #                                      speed-only gens (drive mode (c))
+    gcorr_tau_s: float | None = None     # its learning time constant [s]; None = DRIVE_C_GCORR_TAU_S
     dwell_s: float = 0.0                 # TransitConfig.dwell_s (rest before the leg; study)
     post_goal_hold_s: float = 0.0        # TransitConfig.post_goal_hold_s (settle overshoot; study)
     settle_v_rad_s: float | None = None   # the settle integral stays on below this commanded joint speed (default

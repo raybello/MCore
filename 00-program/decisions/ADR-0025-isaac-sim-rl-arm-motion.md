@@ -259,6 +259,18 @@ leaving the paddle in transit.
 - The earlier at-goal flag over-stated Gen 3 / 4: 98.5-99.0 % became 85.3-86.8 %, policy and control alike. Old and
   new values: `isaac-rl/runs/p4/success_rereport.md`.
 
+**Drive mode (c), the default (coordinator 2026-12-21; bench confirmation MCORE-273).**
+- **What:** the drive's integral is on at every speed, with a 0.5/s leak and the anti-windup clamp, plus an online
+  per-joint scale on the gravity feedforward learned from the integral at rest or slow.
+- **Where:** the default in the simulation (speed-only generations, the TOPP-RA baseline) and in the SW-ORC drive-mode
+  spec.
+- **Effect:**
+  - under the Phase 4 DR (feedforward +-15 %, stated with it), the largest executed-vs-reference displacement fell
+    from 10.8 to 2.4 mm over 7 DR runs;
+  - no anti-windup saturation, and a lower settle overshoot (p99 2.5 -> 1.7 mm);
+  - GPU success on Gen 3 rose from 85.6 to 94.1 %.
+- **Hand-off slow zones** (<= 100 mm/s after a lead-in rest at the zone entry) keep their own, smaller D (<= 0.7 mm).
+
 **The clearance rules apply to the executed arm (owner decision 2026-12-21; SW-ORC design 8.3 and Q18).**
 - **The rule.**
   - The ICD-03 / ICD-10 / design 8.3 clearances hold for the arm as it moves.

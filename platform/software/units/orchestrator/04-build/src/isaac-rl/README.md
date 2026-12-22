@@ -694,6 +694,30 @@ Decision:
       within about +-1.1 % with this PD loop, or a loop about 13 x stiffer at +-15 %.
     * The settle integral removes only the static error at a stop. During motion the sag is the drive's, and a
       speed-only policy cannot remove it.
+* **Drive mode (c), the default from 2026-12-21** (coordinator; bench confirmation in MCORE-273).
+  * **What it is** (`transit_env.DRIVE_C_*`, `CoreJointAction`):
+    - the integral on at every speed, with a 0.5/s leak and the anti-windup clamp at a quarter of the effort limit;
+    - plus an online per-joint scale on the gravity feedforward, learned from the integral while the target rests
+      or moves slowly (time constant 0.5 s), applied always.
+  * **Where:** the speed-only generations and the TOPP-RA baseline playback. `p4_eval --int-mode rest --gcorr off`
+    gives the earlier drive.
+  * **Why:** under the +-15 % feedforward DR the executed arm sagged up to 10.8 mm off the reference (fork neck), and
+    the clearance rules apply to the executed arm (owner decision 2026-12-21).
+  * **Variants tested** (Gen 3 policy, 2048 DR episodes, 1 s rest before the leg and 1 s hold after; `.work`
+    runs, summary in the SW-ORC design Q18):
+
+    | Drive | largest D | TCP p99 | GPU success | violations | settle overshoot p99 |
+    |---|---|---|---|---|---|
+    | settle integral at rest only (earlier) | 10.77 mm | 5.32 mm | 85.6 % | 258 | 2.46 mm |
+    | (a) integral always, leak 0.5/s | 2.37 mm | 0.75 mm | 93.7 % | 93 | 1.75 mm |
+    | (b) online gravity scale | 3.34 mm | 1.24 mm | 95.4 % | 58 | 1.89 mm |
+    | **(c) both** | **1.84 mm** | **0.68 mm** | 94.1 % | 84 | 1.73 mm |
+
+  * **Over all 7 DR runs** under (c): at most 2.37 mm (fork neck, feedforward at 0.85); 0.70 mm in slow motion.
+    No anti-windup saturation in any episode.
+  * **The DR range stays +-15 %** until MCORE-273 measures the drive. `calcs/plan_clearance_margin.py` then
+    re-derives the SW-ORC clearance margin.
+  * **Figure:** `img/p4_tracking_envelope.png`.
 * **Minimum-speed floor (speed-only, default on; coordinator 2026-12-21).**
   * **Why:** Gen 4 (`model_749`) stalled at rest on one held-out leg (heldout-rnd-9466-00014, tool none, 87 deg from
     the goal) under 2 of its 7 DR draws.

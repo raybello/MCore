@@ -88,8 +88,22 @@ def margins() -> list[dict]:
         if not plan.ok:
             out.append({"plan": plan.name, "ok": False, "error": plan.error})
             continue
-        locs = None
-        tool = "fork" if what == "wafer" else "none"
+        base = {n: t.location for n, t in cell.model.tools.items()}
+        if what == "wafer":
+            locs, tool = None, "fork"
+        else:
+            # the tool change's own scene (poses.tool_path, cell.tool_change_phases): couple = flange empty and the
+            # tool at the spot; release = the tool on the flange and the spot empty (the fork parked in RCK:5). Every
+            # non-fork tool has the twin's docking-tool geometry, so the nozzle stands in at the PRS dock.
+            at = "DOCK" if where == "PRS-DCK" else where
+            locs = dict(base, fork="RCK:5")
+            name = next((n for n, l in base.items() if l == at), None) or "nozzle"
+            if kind == "couple":
+                locs[name] = at
+                tool = None
+            else:
+                locs[name] = "FLANGE"
+                tool = name
         t0 = time.time()
         cell._motion_cache = {}
         r = cell.validate_plan(plan, lids, tool=tool, locs=locs)

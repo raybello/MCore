@@ -1,29 +1,29 @@
 # Plan clearance margin from the measured DR tracking displacement (generated)
 
-Runs: track4/g3_policy_s9266, track4/g3_policy_s9366, track4/g3_control_s9266, track4/g3_policy_ff0.85, track4/g3_policy_ff1.15, track4/nom_0.03, track4/nom_0.10. D [mm] = the largest displacement of the body (bounding-box corners, nearest reference pose) on every moving step, per TCP speed class; p99.9 in brackets. Margin = 0.5 mm + D (self pairs D(a) + D(b)); a motion takes the largest D over the classes up to its own.
+Runs: sag/g3_s9266_vc_both, sag/vc_s9366, sag/vc_control, sag/vc_ff0.85, sag/vc_ff1.15, sag/vc_nom_0.03, sag/vc_nom_0.10. D [mm] = the largest displacement of the body (bounding-box corners, nearest reference pose) on every moving step, per TCP speed class; p99.9 in brackets. Margin = 0.5 mm + D (self pairs D(a) + D(b)); a motion takes the largest D over the classes up to its own.
 
 | Body | <=20 mm/s | 20-100 mm/s | 100-250 mm/s |
 |---|---|---|---|
 | base_link | 0.01 (0.01) | 0.01 (0.01) | 0.01 (0.01) |
-| fork-neck | 9.72 (7.58) | 10.82 (7.94) | 10.77 (8.28) |
-| fork-tines | 9.57 (7.26) | 10.15 (7.52) | 10.13 (7.73) |
-| link1 | 0.41 (0.26) | 0.49 (0.28) | 0.53 (0.24) |
-| link2 | 3.26 (2.66) | 3.61 (2.60) | 3.62 (2.27) |
-| link3 | 6.82 (4.65) | 6.73 (4.15) | 6.34 (4.12) |
-| link4 | 8.43 (6.00) | 8.41 (5.80) | 8.02 (5.75) |
-| link5 | 7.57 (5.34) | 7.56 (5.39) | 7.17 (5.36) |
-| link6 | 7.90 (5.90) | 7.94 (5.89) | 7.87 (5.93) |
-| tool-docking | 9.34 (7.64) | 9.40 (7.58) | 9.09 (7.75) |
-| tool-fork | 6.55 (5.63) | 7.43 (5.97) | 7.39 (5.82) |
-| tool-none | 8.06 (6.13) | 8.36 (6.26) | 8.31 (6.63) |
-| wafer | 7.35 (6.75) | 8.61 (7.30) | 8.37 (7.17) |
+| fork-neck | 2.29 (2.22) | 2.37 (1.88) | 1.97 (1.18) |
+| fork-tines | 2.13 (2.07) | 2.20 (1.70) | 1.65 (1.06) |
+| link1 | 0.17 (0.17) | 0.19 (0.16) | 0.12 (0.09) |
+| link2 | 0.93 (0.83) | 0.92 (0.80) | 0.81 (0.53) |
+| link3 | 1.13 (1.07) | 1.53 (1.06) | 1.06 (0.73) |
+| link4 | 1.55 (1.45) | 1.82 (1.36) | 1.37 (0.81) |
+| link5 | 1.39 (1.32) | 1.66 (1.23) | 1.23 (0.73) |
+| link6 | 1.55 (1.44) | 1.72 (1.31) | 1.35 (0.80) |
+| tool-docking | 1.16 (1.08) | 1.69 (1.42) | 1.42 (1.00) |
+| tool-fork | 1.63 (1.59) | 1.72 (1.41) | 1.40 (0.77) |
+| tool-none | 1.56 (1.48) | 1.56 (1.32) | 1.37 (0.87) |
+| wafer | 1.37 (1.33) | 1.49 (1.40) | 1.47 (1.07) |
 
-**Joint-max upper bound (A1, documented, not used):** sum_j e_j l_j with e = [0.458, 0.672, 0.72, 0.468, 0.398, 0.485] deg and levers [600.0, 450.0, 450.0, 150.0, 150.0, 150.0] mm/rad gives 19.76 mm at a fork point, against a measured fork displacement of 10.15 mm (1.9x) and a native clearance loss of at most 5.73 mm (3.4x).
+**Joint-max upper bound (A1, documented, not used):** sum_j e_j l_j with e = [0.458, 0.672, 0.72, 0.468, 0.398, 0.485] deg and levers [600.0, 450.0, 450.0, 150.0, 150.0, 150.0] mm/rad gives 19.76 mm at a fork point, against a measured fork displacement of 2.20 mm (9.0x) and a native clearance loss of at most 5.73 mm (3.4x).
 
 **Convergence (running max of the per-episode largest displacement):**
 
-- track4/g3_policy_s9266: 16 ep 7.44 mm, 32 ep 7.44 mm, 64 ep 7.44 mm, 128 ep 7.80 mm, 256 ep 7.80 mm, 512 ep 7.80 mm, 1024 ep 7.80 mm, 1536 ep 7.92 mm, 2048 ep 8.65 mm
-- track4/g3_policy_s9366: 16 ep 4.62 mm, 32 ep 4.62 mm, 64 ep 4.98 mm, 128 ep 8.03 mm, 256 ep 8.03 mm, 512 ep 8.03 mm, 1024 ep 8.64 mm, 1536 ep 8.64 mm, 2048 ep 8.64 mm
+- sag/g3_s9266_vc_both: 16 ep 1.05 mm, 32 ep 1.05 mm, 64 ep 1.19 mm, 128 ep 1.19 mm, 256 ep 1.56 mm, 512 ep 1.56 mm, 1024 ep 1.67 mm, 1536 ep 1.67 mm, 2048 ep 1.67 mm
+- sag/vc_s9366: 16 ep 1.30 mm, 32 ep 1.30 mm, 64 ep 1.30 mm, 128 ep 1.30 mm, 256 ep 1.30 mm, 512 ep 1.51 mm, 1024 ep 1.57 mm, 1536 ep 1.64 mm, 2048 ep 1.77 mm
 
 **Slow-zone study** (largest displacement at <= 100 mm/s, constant slow nominal speed under DR; without / with the settle integral kept on below the slow joint speed):
 

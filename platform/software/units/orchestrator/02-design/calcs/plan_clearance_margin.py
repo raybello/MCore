@@ -64,6 +64,30 @@ FRESH = "track4/g3_policy_s9366"
 # the DR start; a slow zone starts from a settled arm)
 SLOW_INT_RUNS = {"track4/nom_0.10_s1": "track4/nom_0.10_int_s1", "track4/nom_0.03": "track4/nom_0.03_int_s1"}
 JOINT_RUNS = ["track/g3_policy", "track/g3_control", "track/g4_policy"]
+# drive mode (c) (coordinator 2026-12-21, sag control): the integral on at every speed with a leak, plus the online
+# gravity-feedforward scale; the same 7 DR conditions (1 s rest before the leg, 1 s hold after it)
+RUNS_C = ["sag/g3_s9266_vc_both", "sag/vc_s9366", "sag/vc_control", "sag/vc_ff0.85", "sag/vc_ff1.15",
+          "sag/vc_nom_0.03", "sag/vc_nom_0.10"]
+FRESH_C = "sag/vc_fresh_s9466"
+# drive mode (c) slow zones: the constant slow motions (3 and 6 deg/s joint, <= 100 mm/s TCP) after a rest of the
+# lead-in length at the start (the zone entry), the whole motion measured (no skip)
+SLOW_C = {1.0: ["sag/vc_nom_0.03", "sag/vc_nom_0.10"], 0.5: ["sag/vc_nom_0.03_lead0.5", "sag/vc_nom_0.10_lead0.5"],
+          0.3: ["sag/vc_nom_0.03_lead0.3", "sag/vc_nom_0.10_lead0.3"]}
+
+
+def slow_zone_c(lead: float) -> dict | None:
+    """Drive mode (c): the largest displacement per body and pair at <= 100 mm/s in the slow runs with this lead-in."""
+    zb, zp = {}, {}
+    for rel in SLOW_C[lead]:
+        d = _load(rel)
+        if d is None:
+            return None
+        for sp in ("<=20", "20-100"):
+            for b, v in d["body_disp_mm"]["moving"].get(sp, {}).items():
+                zb[b] = round(max(zb.get(b, 0.0), v["max"]), 2)
+            for k, v in d.get("pair_disp_mm", {}).get(sp, {}).items():
+                zp[k] = round(max(zp.get(k, 0.0), v["max"]), 2)
+    return {"body": zb, "pair": zp}
 BASE_MM = 0.5            # = twin.yaml rules.plan_margin_mm
 NATIVE_LOSS_MAX_MM = 5.73   # Gen 3 native subset: commanded minus executed margin, max (p99 4.8 mm), 587 episodes
 EXAMPLE_LEVER = [600.0, 450.0, 450.0, 150.0, 150.0, 150.0]   # mm/rad: a fork point in the cell (A1 example)
@@ -157,13 +181,21 @@ def joint_bound(runs: list[str]) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.parse_args()
+    ap.add_argument("--set", choices=("base", "c"), default="c",
+                    help="c (default since 2026-12-21): drive mode (c), integral always + gravity scale; base: the "
+                         "earlier drive (settle integral at rest only)")
+    ap.add_argument("--lead-in", type=float, default=1.0, choices=(0.3, 0.5, 1.0), help="drive mode (c) slow-zone lead-in")
+    a = ap.parse_args()
+    global BODY_RUNS, FRESH
+    if a.set == "c":
+        BODY_RUNS = RUNS_C
+        FRESH = FRESH_C if _load(FRESH_C) is not None else "sag/vc_s9366"
     mx, extra, names, edges = body_table(BODY_RUNS)
     if not mx:
         sys.exit("no body displacement runs (p4_eval.py --track-stats, .work/p4/track2)")
     used = [r for r in BODY_RUNS if _load(r) is not None]
     jb = joint_bound(JOINT_RUNS)
-    conv = {r: convergence(r) for r in ("track4/g3_policy_s9266", FRESH) if r in used}
+    conv = {r: convergence(r) for r in (BODY_RUNS[0], FRESH) if r in used}
     fastest = max(mx[names[-1]].values()) if mx.get(names[-1]) else max(max(v.values()) for v in mx.values())
     cfg = {"generated_by": "platform/software/units/orchestrator/02-design/calcs/plan_clearance_margin.py",
            "plane_item": "MCORE-266", "design_q": "SW-ORC Q18", "version": 2,
@@ -172,6 +204,8 @@ def main() -> None:
            "statistic": "max executed-vs-reference displacement over the body's bounding-box corners under DR",
            "tracking_assumption": "PhysX drive model, Phase 4 DR (feedforward +-15 %, payload +-10 %); to be "
                                   "matched to the measured B601-DM drive (MCORE-273)",
+           "drive_mode": "c: integral always (leak 0.5/s) + online gravity scale" if a.set == "c" else
+           "base: settle integral at rest only",
            "base_mm": BASE_MM, "speed_edges_mm_s": edges, "speed_names": names,
            "sources": [f".work/p4/{r}" for r in used],
            "body_mm": {sp: {b: round(v, 2) for b, v in sorted(rows.items())} for sp, rows in mx.items()},
@@ -179,7 +213,13 @@ def main() -> None:
            "pair_mm": pair_table(used)}
     # hand-off slow zones (devices/arm.SLOW_ZONE_CLASSES, after the lead-in): the measured D with the settle integral
     # on below the slow joint speed, the larger of the two slow runs (3 and 6 deg/s joint, <= 100 mm/s TCP)
-    szs = slow_zone(SLOW_INT_RUNS)
+    szs = None if a.set == "c" else slow_zone(SLOW_INT_RUNS)
+    zc = slow_zone_c(a.lead_in) if a.set == "c" else None
+    if zc:
+        cfg["slow_zone"] = {"classes": ["lead-in", "opening", "corridor", "final", "dock"], "lead_in_s": a.lead_in,
+                            "settle_v_rad_s": 0.12, "runs": SLOW_C[a.lead_in], "drive_mode": "c"}
+        cfg["slow_zone_mm"] = zc["body"]
+        cfg["slow_zone_pair_mm"] = zc["pair"]
     if szs:
         zb, zp = {}, {}
         for v in szs.values():
