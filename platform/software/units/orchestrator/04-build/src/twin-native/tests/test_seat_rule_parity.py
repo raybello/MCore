@@ -51,3 +51,28 @@ def test_handoffs_and_designed_contacts_parity(pair):
         for seg in P.tool_path("RCK:5", kind).segments:
             args = (seg.q, "fork", False, "RCK", "tool")
             assert_same(twin.check_path(*args), native.check_path(*args))
+
+
+def test_plan_mode_link_refinement_parity(pair):
+    # MCORE-266: plan mode refines a link-to-static pair with Twin.link_value before it counts as a miss; the native
+    # checker goes through the same Twin._with_clearance, so both report link2 to P08 at its exact value
+    from test_plan_link_refine import _p08, _table
+    twin, native = pair
+    twin.sync_tools(S.FORK)
+    S.open_all(twin)
+    try:
+        seg = next(s for s in P.wafer_path("CUR-HOT", "place").segments if s.label.startswith("corridor [836.7, 371.1, 190"))
+        hull, exact = _p08(twin, seg)
+        twin._plan_clear, twin._plan_clear_loaded = _table((hull + exact) / 2 - 10.0, 0.0), True
+        twin._tilt_plan += 1
+        try:
+            args = (seg.q, "fork", seg.wafer, "CUR-HOT", "seat")
+            ref, got = twin.check_path(*args), native.check_path(*args)
+            assert_same(ref, got)
+            assert [p.distance_mm for p in ref.min_by_pair if p.a == "link2" and "P08" in p.b][0] == \
+                pytest.approx(exact, abs=0.02)
+        finally:
+            twin._tilt_plan -= 1
+            twin._plan_clear, twin._plan_clear_loaded = None, False
+    finally:
+        S.open_all(twin, 0.0)

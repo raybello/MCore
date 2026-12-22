@@ -86,9 +86,14 @@ struct Static {
 struct SelfBody {
   std::shared_ptr<Mesh> geom, hull, coarse;
   Verts hullv;
-  double dev = 0, cdev = 0;
+  double dev = 0, cdev = 0;  // rigorous one-sided Hausdorff bounds (calcs/arm_link_hausdorff.py)
   Planes planes;  // of hull
+  std::shared_ptr<Mesh> full;  // L1b: the full-resolution vendor mesh (deviation 0), null without the vendor cache
 };
+
+// L1b (MCORE-266, selfcol.REFINE_MM): an exact link distance below this on the decimated mesh is re-measured on the
+// full-resolution vendor mesh. Same in Python (selfcol.refine_pair, Twin._vendor_distance).
+static const double REFINE_MM = 30.0;
 
 // MCORE-266 Step 0b (validator.inside_hull): Coal's mesh distance is surface to surface, so a body wholly inside a
 // convex hull reads a positive hull distance. True if any point (bench frame, after `pm` if given) lies inside the
@@ -347,12 +352,32 @@ static double upper(const Best *best, int a, int kind, int b, double devs) {
   return it == best->end() ? INF : it->second + 0.005 + devs;  // 0.005: results are rounded to 0.01 mm
 }
 
+// The link's vendor distance to a static body (less both deviations), re-measured on the full mesh below REFINE_MM.
+template <typename I>
+static double refine_vendor(const SelfBody &vb, const coal::Transform3s &tf, const Static &sb,
+                            const coal::Transform3s &stf, double dv, I &b2) {
+  if (!vb.full || dv >= REFINE_MM) return dv;
+  coal::DistanceResult r;
+  double d = mesh_distance(vb.full.get(), tf, sb.geom.get(), stf, r, INF) - sb.dev;
+  b2 = static_cast<I>(r.b2);
+  return d;
+}
+
+// A self pair's exact distance on the full meshes where either body is a link with one (selfcol.refine_pair).
+static double refine_self(const Mesh *fa, const Mesh *ga, double da, const coal::Transform3s &ta, const Mesh *fb,
+                          const Mesh *gb, double db, const coal::Transform3s &tb, double dc) {
+  if (dc >= REFINE_MM || (!fa && !fb)) return dc;
+  coal::DistanceResult r;
+  double d = mesh_distance(fa ? fa : ga, ta, fb ? fb : gb, tb, r, INF);
+  return d <= 0 ? std::min(d, 0.0) : d - (fa ? 0.0 : da) - (fb ? 0.0 : db);
+}
+
 // ---------------------------------------------------------------- arm self-collision (selfcol.SelfCheck._check)
 static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::array<Mat4, 7> &fr,
                        const std::vector<Placed> &placed, double margin, bool first_failure, std::vector<Pair> *out,
                        const Best *best = nullptr) {
   struct Obj {
-    const Mesh *geom = nullptr, *hull = nullptr, *coarse = nullptr;
+    const Mesh *geom = nullptr, *hull = nullptr, *coarse = nullptr, *full = nullptr;
     coal::Transform3s tf;
     Vec3 lo, hi;
     double dev = 0, cdev = 0;
@@ -369,14 +394,15 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     m.block<3, 1>(0, 3) *= 1000.0;
     const SelfBody &s = M.links[i];
     World w = world(s.hullv, m);
-    o[i] = {s.geom.get(), s.hull.get(), s.coarse.get(), tf_of(m), w.lo, w.hi, s.dev, s.cdev, &s.planes, m,
-            w.w.topRows(1)};
+    o[i] = {s.geom.get(), s.hull.get(), s.coarse.get(), s.full.get(), tf_of(m), w.lo, w.hi, s.dev, s.cdev, &s.planes,
+            m, w.w.topRows(1)};
   }
   for (const Placed &p : placed) {
     if (p.body < 6) continue;
     const Moving &b = M.moving[p.body];
     World w = world(b.local, p.m);
-    o[N_LINKS + p.body - 6] = {b.geom.get(), b.hull ? b.hull.get() : b.geom.get(), nullptr, tf_of(p.m), w.lo, w.hi, b.dev, 0,
+    o[N_LINKS + p.body - 6] = {b.geom.get(), b.hull ? b.hull.get() : b.geom.get(), nullptr, nullptr, tf_of(p.m), w.lo,
+                               w.hi, b.dev, 0,
                                b.hull ? &b.planes : nullptr, p.m, w.w.topRows(1)};
   }
   bool all_ok = true;
@@ -389,10 +415,11 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     auto emit = [&](double d, int status, bool bound) {
       if (out) out->push_back({a, SELF, b, -1, pyround(d, 2), base, status, bound});
     };
+    // bound rows are reported less both deviations: lower bounds of the exact value (MCORE-266)
     double gd = box_gap(A.lo, A.hi, B.lo, B.hi);
-    if (gd > rule + A.dev + B.dev + 1.0) return emit(gd, OK, true), true;
+    if (gd > rule + A.dev + B.dev + 1.0) return emit(gd - A.dev - B.dev, OK, true), true;
     bool allowed = std::find(c.allowed.begin(), c.allowed.end(), std::make_pair(a, b)) != c.allowed.end();
-    if (allowed) return emit(gd, OK, true), true;
+    if (allowed) return emit(gd - A.dev - B.dev, OK, true), true;
     // Each stage only has to run far enough to answer its own question: "clear of the rule?" and, on a path,
     // "below this pair's best so far?" (best == nullptr and out != nullptr: a full report, never cut short).
     double u = upper(best, a, SELF, b, 0.0);
@@ -403,7 +430,7 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     if (hd > 0 && ((A.planes && inside_hull(*A.planes, A.m, B.rep)) || (B.planes && inside_hull(*B.planes, B.m, A.rep))))
       hd = 0.0;  // one hull inside the other: no bound (MCORE-266 0b)
     if (limit < INF && hd >= limit) return true;  // clear of the rule, and no new minimum
-    if (hd > rule + A.dev + B.dev) return emit(hd, OK, true), true;
+    if (hd > rule + A.dev + B.dev) return emit(hd - A.dev - B.dev, OK, true), true;
     if (A.coarse || B.coarse) {
       double cda = A.coarse ? A.cdev : A.dev, cdb = B.coarse ? B.cdev : B.dev;
       limit = stage(cda + cdb);
@@ -416,6 +443,7 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     double d = mesh_distance(A.geom, A.tf, B.geom, B.tf, res, exact);
     if (d >= exact) return true;
     double dc = d <= 0 ? std::min(d, 0.0) : d - A.dev - B.dev;
+    dc = refine_self(A.full, A.geom, A.dev, A.tf, B.full, B.geom, B.dev, B.tf, dc);  // L1b
     int status = dc <= 0 ? RED : (dc < rule ? AMBER : OK);
     if (near && margin == 0.0 && dc > 0) status = OK;
     auto fl = c.floors.find({a, b});
@@ -475,6 +503,7 @@ static double link_value(const Moving &body, const SelfBody &vb, const coal::Tra
   coal::DistanceResult rs, rv;
   double ds = mesh_distance(body.fine.get(), tf, sb.geom.get(), stf, rs, INF) - sb.dev;
   double dv = mesh_distance(vb.geom.get(), tf, sb.geom.get(), stf, rv, INF) - vb.dev - sb.dev;
+  dv = refine_vendor(vb, tf, sb, stf, dv, rv.b2);
   if (is_cradle || dv <= ds) {
     face = rv.b2;
     return dv;
@@ -513,8 +542,9 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
         }
       }
       if (!c.scoped[p.body][i].empty() && excused(c, c.scoped[p.body][i], q)) continue;
-      if (gap > rule + 25.0) {
-        res.pairs.push_back({p.body, STATIC, i, -1, pyround(gap, 2), rule, OK, true});
+      if (gap > rule + 25.0) {  // the box gap less both deviations: a lower bound of the exact value (MCORE-266)
+        const double bdev = M.statics[i].dev + (body.kind == LINK ? M.links[p.body + 1].dev : body.dev);
+        res.pairs.push_back({p.body, STATIC, i, -1, pyround(gap - bdev, 2), rule, OK, true});
         continue;
       }
       const Static &sb = M.statics[i];
@@ -566,7 +596,7 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
         const SelfBody &vb = M.links[p.body + 1];
         coal::DistanceResult vres;
         double vd = mesh_distance(vb.geom.get(), tf, sb.geom.get(), stf, vres, INF);
-        dc = vd - vb.dev - sb.dev;
+        dc = refine_vendor(vb, tf, sb, stf, vd - vb.dev - sb.dev, vres.b2);
         d = dc + sb.dev;
         if (vres.b2 >= 0 && vres.b2 < nf) face = vres.b2;
       }
@@ -980,8 +1010,9 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
           }
         }
         if (!scoped.empty() && excused(c, scoped, x.q)) continue;
-        if (gap > rule + 25.0) {
-          O.add({body, STATIC, i, -1, pyround(gap, 2), rule, OK, true}, s, status_at);
+        if (gap > rule + 25.0) {  // the box gap less both deviations: a lower bound of the exact value (MCORE-266)
+          const double bdev = sb.dev + (mb.kind == LINK ? M.links[body + 1].dev : mb.dev);
+          O.add({body, STATIC, i, -1, pyround(gap - bdev, 2), rule, OK, true}, s, status_at);
           continue;
         }
         const Mat4 &m = x.placed[J.p].m;
@@ -1001,6 +1032,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
             int fb = -1, vb2 = -1;
             double ds = ofi.query(qk, mb.fine.get(), tf, sb.geom.get(), stf, INF, fb, st, entries) - sb.dev;
             double dv = ove.query(qk, vb.geom.get(), tf, sb.geom.get(), stf, INF, vb2, st, entries) - vb.dev - sb.dev;
+            dv = refine_vendor(vb, tf, sb, stf, dv, vb2);
             if (is_cradle || dv <= ds) {
               dc = dv;
               face = vb2 >= 0 && vb2 < nf ? vb2 : -1;
@@ -1039,7 +1071,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
           const SelfBody &vb = M.links[body + 1];
           int vb2 = -1;
           double vd = ove.query(qk, vb.geom.get(), tf, sb.geom.get(), stf, INF, vb2, st, entries);
-          dc = vd - vb.dev - sb.dev;
+          dc = refine_vendor(vb, tf, sb, stf, vd - vb.dev - sb.dev, vb2);
           d = dc + sb.dev;
           if (vb2 >= 0 && vb2 < nf) face = vb2;
         }
@@ -1064,15 +1096,17 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
       double dev, cdev;
       const Planes *planes;
       Verts rep;  // one hull vertex, body frame
+      const Mesh *full;
     };
     auto geo = [&](int k) -> Geo {
       if (k < N_LINKS) {
         const SelfBody &sb = M.links[k];
-        return {sb.geom.get(), sb.hull.get(), sb.coarse.get(), sb.dev, sb.cdev, &sb.planes, sb.hullv.topRows(1)};
+        return {sb.geom.get(), sb.hull.get(), sb.coarse.get(), sb.dev, sb.cdev, &sb.planes, sb.hullv.topRows(1),
+                sb.full.get()};
       }
       const Moving &mb = M.moving[k - N_LINKS + 6];
       return {mb.geom.get(), mb.hull ? mb.hull.get() : mb.geom.get(), nullptr, mb.dev, 0.0,
-              mb.hull ? &mb.planes : nullptr, mb.local.topRows(1)};
+              mb.hull ? &mb.planes : nullptr, mb.local.topRows(1), nullptr};
     };
     const Geo A = geo(a), B = geo(b);
     const bool allowed = std::find(c.allowed.begin(), c.allowed.end(), std::make_pair(a, b)) != c.allowed.end();
@@ -1088,7 +1122,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
       auto emit = [&](double d, int status, bool bound) { O.add({a, SELF, b, -1, pyround(d, 2), base, status, bound}, s, status_at); };
       double gd = box_gap(x.slo[a], x.shi[a], x.slo[b], x.shi[b]);
       if (gd > rule + A.dev + B.dev + 1.0 || allowed) {
-        emit(gd, OK, true);
+        emit(gd - A.dev - B.dev, OK, true);
         continue;
       }
       double u = O.have ? O.best + 0.005 : INF;
@@ -1106,7 +1140,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
       }
       if (limit < INF && hd >= limit) continue;
       if (hd > rule + A.dev + B.dev) {
-        emit(hd, OK, true);
+        emit(hd - A.dev - B.dev, OK, true);
         continue;
       }
       if (A.coarse || B.coarse) {
@@ -1125,6 +1159,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
       double d = oe.query(qk, A.geom, ta, B.geom, tb, exact, b2, st, entries);
       if (d >= exact) continue;
       double dc = d <= 0 ? std::min(d, 0.0) : d - A.dev - B.dev;
+      dc = refine_self(A.full, A.geom, A.dev, ta, B.full, B.geom, B.dev, tb, dc);  // L1b
       int status = dc <= 0 ? RED : (dc < rule ? AMBER : OK);
       if (near && dc > 0) status = OK;
       if (fl != c.floors.end() && status == AMBER && dc >= fl->second) status = OK;
@@ -1398,10 +1433,10 @@ PYBIND11_MODULE(_core, mod) {
       }), py::arg("geom"), py::arg("seat"), py::arg("dev"), py::arg("reps") = Verts(0, 3));
   py::class_<SelfBody>(mod, "SelfBody")
       .def(py::init([](std::shared_ptr<Mesh> g, std::shared_ptr<Mesh> hull, std::shared_ptr<Mesh> coarse,
-                       const Verts &hullv, double dev, double cdev, const Planes &planes) {
-        return SelfBody{g, hull, coarse, hullv, dev, cdev, planes};
+                       const Verts &hullv, double dev, double cdev, const Planes &planes, std::shared_ptr<Mesh> full) {
+        return SelfBody{g, hull, coarse, hullv, dev, cdev, planes, full};
       }), py::arg("geom"), py::arg("hull"), py::arg("coarse").none(true), py::arg("hullv"), py::arg("dev"),
-           py::arg("cdev"), py::arg("planes") = Planes(0, 4));
+           py::arg("cdev"), py::arg("planes") = Planes(0, 4), py::arg("full").none(true) = nullptr);
 
   py::class_<Model>(mod, "Model")
       .def(py::init<>())

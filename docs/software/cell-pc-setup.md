@@ -60,7 +60,16 @@ sudo -u mcore git clone https://github.com/raybello/MCore.git /opt/mcore/MCore
 sudo -u mcore python3.12 -m venv /opt/mcore/venv
 sudo -u mcore /opt/mcore/venv/bin/pip install -e /opt/mcore/MCore/platform/software/units/orchestrator/02-design/orc
 sudo -u mcore /opt/mcore/venv/bin/mcore-orc --help
+# the full-resolution B601-DM link meshes (pinned, SHA-256 verified, ~20 MB, not in git): required on the cell
+cd /opt/mcore/MCore/platform/software/units/orchestrator/02-design/calcs && sudo -u mcore /opt/mcore/venv/bin/python arm_selfcol_cache.py --fetch-only
 ```
+
+**The vendor link meshes are required on the cell** ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/),
+SW-ORC design 8.3).
+- The twin re-measures every close link distance on the full-resolution vendor mesh.
+- Without the meshes it falls back to the decimated mesh less its rigorous deviation bound (link2: 2.6 mm). That is
+  conservative, but it refuses moves that clear on the real arm: the CUR-HOT hand-off is one.
+- Re-run the fetch after every update; it only verifies when the files are already there.
 
 The dependencies are PyYAML, NumPy, trimesh, SciPy, python-fcl, jsonschema, FastAPI, pydantic, uvicorn, websockets
 and python-multipart ([`pyproject.toml`](../../platform/software/units/orchestrator/02-design/orc/pyproject.toml)).

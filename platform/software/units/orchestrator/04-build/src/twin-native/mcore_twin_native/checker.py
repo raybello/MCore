@@ -180,8 +180,10 @@ class NativeTwin:
             coarse, cdev = None, 0.0
             if f"{ln}::cv" in z.files:
                 coarse, cdev = _mesh(z[f"{ln}::cv"], z[f"{ln}::cf"]), float(z[f"{ln}::cdev"])
+            full = selfcol.full_mesh_arrays().get(ln)   # L1b: the full vendor mesh when the cache is present
             out.append(_core.SelfBody(_mesh(v, z[f"{ln}::f"]), _mesh(hv, h.faces), coarse, hv,
-                                      float(z[f"{ln}::dev"]), cdev, hull_planes(hv)))
+                                      float(z[f"{ln}::dev"]), cdev, hull_planes(hv),
+                                      _mesh(*full) if full is not None else None))
         return out
 
     # ------------------------------------------------------------------ per-call scene

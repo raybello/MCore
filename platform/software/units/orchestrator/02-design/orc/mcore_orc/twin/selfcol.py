@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -44,6 +45,51 @@ def _bvh(v, f) -> fcl.BVHModel:
 
 
 ABS_ERR = 0.0  # mm: exact fcl distances (python-fcl exposes no error bound)
+
+# L1b (MCORE-266, coordinator 2026-12-22): an exact link distance below REFINE_MM on the decimated mesh (less its
+# rigorous Hausdorff bound, calcs/arm_link_hausdorff.py) is re-measured on the full-resolution vendor mesh, the
+# nominal part, deviation 0. The full meshes come from the fetched vendor cache (calcs/arm_selfcol_cache.py, pinned
+# SHA, not committed) or MCORE_VENDOR_MESHES; without them the decimated mesh and its bound decide (conservative).
+REFINE_MM = 30.0
+FULL_DIR = Path(os.environ.get("MCORE_VENDOR_MESHES", str(
+    Path(__file__).resolve().parents[3] / "calcs" / ".rebot_cache" / "Rebot_Arm_description" / "DM" / "meshes" /
+    "collision")))
+
+
+@lru_cache(maxsize=1)
+def full_mesh_arrays() -> dict:
+    """Per link the full-resolution vendor collision mesh (vertices mm in the link frame, faces); {} when the cache
+    is absent or incomplete (then the decimated mesh and its rigorous bound decide everywhere)."""
+    import trimesh
+    out = {}
+    for ln in LINKS:
+        f = FULL_DIR / f"{ln}.STL"
+        if not f.exists():
+            return {}
+        m = trimesh.load(f, force="mesh")
+        m.apply_scale(1000.0)
+        out[ln] = (np.ascontiguousarray(m.vertices, float), np.ascontiguousarray(m.faces, np.int64))
+    return out
+
+
+@lru_cache(maxsize=1)
+def full_links() -> dict:
+    """Per link the full-resolution vendor mesh as a BVH (``full_mesh_arrays``); {} when the cache is absent."""
+    return {ln: _bvh(v, f) for ln, (v, f) in full_mesh_arrays().items()}
+
+
+def refine_pair(a: str, oa, da: float, b: str, ob, db: float, d_cons: float) -> float:
+    """The self pair's exact distance on the full meshes where either is a link with one (else ``d_cons``)."""
+    if d_cons >= REFINE_MM:
+        return d_cons
+    full = full_links()
+    fa, fb = full.get(a), full.get(b)
+    if fa is None and fb is None:
+        return d_cons
+    ca = fcl.CollisionObject(fa, oa.getTransform()) if fa is not None else oa
+    cb = fcl.CollisionObject(fb, ob.getTransform()) if fb is not None else ob
+    d = float(fcl.distance(ca, cb, fcl.DistanceRequest(), fcl.DistanceResult()))
+    return min(d, 0.0) if d <= 0 else d - (0.0 if fa is not None else da) - (0.0 if fb is not None else db)
 
 
 @lru_cache(maxsize=1)
@@ -185,17 +231,19 @@ class SelfCheck:
             gy = max(blo[1] - ahi[1], alo[1] - bhi[1], 0.0)
             gz = max(blo[2] - ahi[2], alo[2] - bhi[2], 0.0)
             gd = math.sqrt(gx * gx + gy * gy + gz * gz)
+            # every bound row is reported less both deviations, so it is a lower bound of the exact value
+            # (d - da - db - ABS_ERR); the raw box gap / hull distance were up to da + db above it (MCORE-266)
             if gd > rule + da + db + 1.0:
-                out.append(PairResult(a, "SELF", b, round(gd, 2), base_rule, "ok", True))
+                out.append(PairResult(a, "SELF", b, round(gd - da - db, 2), base_rule, "ok", True))
                 continue
             if frozenset((a, b)) in self.allowed and not report_allowed:  # provisional allowance: skipped
-                out.append(PairResult(a, "SELF", b, round(gd, 2), base_rule, "ok", True))
+                out.append(PairResult(a, "SELF", b, round(gd - da - db, 2), base_rule, "ok", True))
                 continue
             hd = float(fcl.distance(ha, hb, req, fcl.DistanceResult()))
             if hd > 0 and (inside_hull(pa[0], pa[1], pb[2]) or inside_hull(pb[0], pb[1], pa[2])):
                 hd = 0.0   # one convex hull inside the other: the hull distance is no bound (MCORE-266 0b)
             if hd - ABS_ERR > rule + da + db:
-                out.append(PairResult(a, "SELF", b, round(hd - ABS_ERR, 2), base_rule, "ok", True))
+                out.append(PairResult(a, "SELF", b, round(hd - ABS_ERR - da - db, 2), base_rule, "ok", True))
                 continue
             if ca or cb:  # coarse screening: clear on the coarse meshes minus their deviations -> clear
                 co_a, cd_a = ca if ca else (oa, da)
@@ -206,6 +254,7 @@ class SelfCheck:
                     continue
             d = float(fcl.distance(oa, ob, req, fcl.DistanceResult()))
             d_cons = min(d, 0.0) if d <= 0 else d - da - db - ABS_ERR
+            d_cons = refine_pair(a, oa, da, b, ob, db, d_cons)   # L1b: the full vendor mesh where it decides
             status = "red" if d_cons <= 0 else ("amber" if d_cons < rule else "ok")
             if near and margin == 0.0 and d_cons > 0:
                 status = "ok"

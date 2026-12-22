@@ -298,6 +298,16 @@ seat faces like the wafer's, so the fork could pass 0.97 mm into the CUR-HOT M02
   has no seat excuse.
 - Details: SW-ORC design 8.3.
 
+**Twin distances are lower bounds; the vendor mesh is the nominal part (coordinator 2026-12-22).**
+- Every distance the twin reports is a lower bound of the exact one.
+  - Far-field bound rows now subtract the tessellation deviations.
+  - Link deviations are rigorous one-sided Hausdorff bounds, not sampled maxima.
+  - Exact link distances below 30 mm are re-measured on the full-resolution vendor mesh.
+  - Plan mode refines a link pair's hull bound before it counts as a miss.
+- The vendor B601-DM collision mesh is taken as the nominal part. The arm's manufacturing tolerance belongs to the
+  tracking (D) and repeatability (ICD-03 ±0.2 mm) terms, not to the geometry.
+- Details: SW-ORC design 8.3.
+
 ## Phase 6 carry-forward
 
 - **Worst-case friction:** training uses μ_d = μ_s (Phase 2), and PhysX's slip onset follows μ_d. The Phase 6

@@ -10,6 +10,10 @@ mesh (mm). The checker subtracts the deviations of both bodies, so a reported di
 (within the sampling of 20 000 surface points per link). Run with the shared venv:
     /Users/raybello/.venvs/mcore-cad/bin/python calcs/arm_selfcol_cache.py
 Needs trimesh + fast_simplification; downloads ~20 MB into calcs/.rebot_cache/ (not committed).
+`--fetch-only` only fetches and verifies the seven meshes (SHA-256 pins): CI and the cell PC run it so the twin can
+re-measure close link distances on the full-resolution mesh (L1b, `twin/selfcol.full_links`).
+The `::dev` / `::cdev` values written here are sampled; `arm_link_hausdorff.py` replaces them with rigorous bounds
+(run it after this script).
 """
 from __future__ import annotations
 
@@ -30,6 +34,19 @@ TARGET = 16000  # triangles per link (deviation reported per link)
 COARSE = 1500   # screening level: a pair clear on the coarse meshes (minus their deviations) is clear
 
 
+# SHA-256 of the full-resolution collision meshes at SHA: the twin's exact link refinement (L1b, selfcol.full_links)
+# and the Hausdorff bounds (arm_link_hausdorff.py) use exactly these files
+PINS = {
+    "base_link": "14d98e291f5eb20ce50886fcbc99427606a46ea5cc60fe3e89326e7c45b3d73f",
+    "link1": "33fc9ebe2654cc27d47edd97fb90b13d2611ed2eba734332b9110d93c24cc25d",
+    "link2": "3dc33c484f02966f43c37b38d848669d31018140a56e3ac5c9366add36cc3fa0",
+    "link3": "783383016dbe0a258bd94e7fffb66c7056c9aa9dd42b61e5abb24cb228a99035",
+    "link4": "95364d6a7008b62fe173f447219c2ce2cd2e6f0882997374cb1d8f60652c5848",
+    "link5": "19ea62cabf41394d4de0ce4437298484227f37fe5e0f99c20cea2d260ede45e8",
+    "link6": "6315a8ae1c03a2806f9e3ade2ca7e8740f34dfe05898fc02b620b0a2e459546a",
+}
+
+
 def fetch(rel: str) -> Path:
     p = CACHE / rel
     if not p.exists():
@@ -37,6 +54,18 @@ def fetch(rel: str) -> Path:
         with urllib.request.urlopen(RAW + rel, timeout=60) as r:  # noqa: S310 - pinned public source
             p.write_bytes(r.read())
     return p
+
+
+def fetch_meshes() -> None:
+    """Fetch (or verify) the seven full-resolution collision meshes into calcs/.rebot_cache (not committed, ~20 MB)."""
+    import hashlib
+    for ln in LINKS:
+        f = fetch(f"Rebot_Arm_description/DM/meshes/collision/{ln}.STL")
+        h = hashlib.sha256(f.read_bytes()).hexdigest()
+        if h != PINS[ln]:
+            f.unlink()
+            raise SystemExit(f"{ln}.STL: sha256 {h} != pinned {PINS[ln]}")
+    print("vendor meshes ok:", CACHE)
 
 
 def point_mesh_max(mesh, pts) -> float:
@@ -73,4 +102,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    fetch_meshes() if "--fetch-only" in sys.argv else main()

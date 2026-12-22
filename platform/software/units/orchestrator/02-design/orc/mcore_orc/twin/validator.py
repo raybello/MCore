@@ -61,7 +61,8 @@ def load_config() -> dict:
 
 # Bump when the plan-mode rules change in code (Twin._with_tilt / Twin._with_clearance): stored transits and the
 # recipe-path cache planned under other rules are invalid even when the geometry hash is the same (MCORE-266).
-PLAN_RULES_VERSION = "2"   # 1: tilt margin on dense samples + the DR tracking clearance margin; 2: the fork seat rule (ADR-0025)
+PLAN_RULES_VERSION = "3"   # 1: tilt margin + DR tracking clearance margin; 2: the fork seat rule (ADR-0025); 3: twin
+# distances as lower bounds (bound rows, rigorous link deviations, full-mesh and plan-mode refinement; design 8.3)
 
 
 def plan_rules_hash() -> str:
@@ -340,6 +341,11 @@ class Twin:
         self.shadow_log: dict = {"check_path": 0, "rrt_connect": 0, "disagreements": []}
         self.cfg = config or load_config()
         self.geo = geo or load_cell()
+        from .selfcol import FULL_DIR, full_mesh_arrays
+        if not full_mesh_arrays():   # L1b: without them every close link distance keeps the decimation bound
+            self.geo.warnings.append(f"vendor link meshes absent ({FULL_DIR}): close link distances use the decimated "
+                                     "mesh less its Hausdorff bound (conservative); run calcs/arm_selfcol_cache.py "
+                                     "--fetch-only")
         self.exclusions = []
         self.self_exclusions: list[str] = []  # provisional self-collision allowances (kept out of transit contexts)
         self.scoped_contacts: list[dict] = []  # named provisional structure allowances (simulation only, logged)
@@ -750,12 +756,19 @@ class Twin:
         return ds, rs
 
     def _vendor_distance(self, link: str, m, sb) -> tuple[float, fcl.DistanceResult]:
-        """Distance from the vendor B601-DM link mesh (selfcol, decimated, minus its deviation and the part's) to a
-        structure body: conservative and close to exact, used for the cradle floors."""
+        """Distance from the vendor B601-DM link mesh to a static body, less the part's deviation: the decimated mesh
+        less its rigorous Hausdorff bound, re-measured on the full-resolution mesh below ``REFINE_MM`` when the vendor
+        cache is present (L1b). Used for the cradle floors and ``link_value``."""
+        from .selfcol import REFINE_MM, full_links
         bvh, dev = self.selfcheck.links[link][:2]
         r = fcl.DistanceResult()
-        d = fcl.distance(fcl.CollisionObject(bvh, _rot(m[:3, :3], m[:3, 3])), sb.obj, fcl.DistanceRequest(), r)
-        return float(d) - dev - sb.deviation, r
+        tf = _rot(m[:3, :3], m[:3, 3])
+        d = float(fcl.distance(fcl.CollisionObject(bvh, tf), sb.obj, fcl.DistanceRequest(), r)) - dev - sb.deviation
+        full = full_links().get(link)
+        if full is not None and d < REFINE_MM:   # L1b: the full-resolution vendor mesh, deviation 0
+            r = fcl.DistanceResult()
+            d = float(fcl.distance(fcl.CollisionObject(full, tf), sb.obj, fcl.DistanceRequest(), r)) - sb.deviation
+        return d, r
 
     CRADLE_NEAR_MM = 12.0    # a moving body's box this close to a cradle part's box: the cradle rules may apply
 
@@ -994,7 +1007,10 @@ class Twin:
                     rule = ar
                 key = (body.name, sb.key)
                 if gap_d > rule + 25.0:
-                    pr = PairResult(body.name, sb.key, "", round(gap_d, 2), rule, "ok", True)
+                    # the box gap less both deviations (the static's tessellation, the link's vendor mesh or the
+                    # tool's): a lower bound of the exact value, as every other row (MCORE-266; it was the raw gap)
+                    bdev = sb.deviation + (self.vendor_dev(body) if body.kind == "link" else body.deviation)
+                    pr = PairResult(body.name, sb.key, "", round(gap_d - bdev, 2), rule, "ok", True)
                 elif body.kind == "link":
                     bval = best.get(key) if best is not None and not is_cradle_arr[i] and not has_scoped else None
                     pr = self._link_pair(body, m, sb, i, rule, gap_d, bval, q_key if use_memo else None,
@@ -1321,6 +1337,8 @@ class Twin:
             need = self.clearance_need_mm(p, self.plan_speed_mm_s)
             if p.distance_mm - p.rule_mm < need:
                 bad.append((p, need))
+        if bad and samples is not None:   # the native checker passes its samples lazily (a function)
+            bad = self._refine_link_pairs(r, bad, samples() if callable(samples) else samples, tool, wafer)
         if not bad:
             return r
         r.violations = list(r.violations)
@@ -1334,6 +1352,45 @@ class Twin:
             r.status = "amber"
         r.ok = False
         return r
+
+    def _refine_link_pairs(self, r: CheckResult, bad, samples, tool, wafer):
+        """A link-to-static pair below rule + need on its check-hull distance is re-measured with the twin's exact link
+        value (``link_value``: the vendor mesh at the park cradle, else the smaller of the point model and the vendor
+        mesh), the minimum over the samples. The base check refines a link only when the hull fails the rule; plan
+        mode needs the same refinement at rule + need, or the hull bound counts as a miss (MCORE-266). The exact
+        value is the minimum over all the samples, not the value at the hull's worst pose (CUR lift, link2 to the
+        ARM-INT P08 cradle head: hull 10.14 mm; exact 18.40 mm at that pose but 10.23 mm over the samples). The pair's
+        distance in the result becomes the exact one; pairs still short stay in ``bad``."""
+        statics = {sb.key: sb for sb in self.static}
+        keep = []
+        for p, need in bad:
+            sb = statics.get(p.b)
+            if sb is None or not self._is_link_name(p.a):
+                keep.append((p, need))
+                continue
+            exact = self.exact_link_min(p.a, sb, samples, tool, wafer)
+            if not math.isfinite(exact):
+                keep.append((p, need))
+                continue
+            q = PairResult(p.a, p.b, p.b_part, round(exact, 2), p.rule_mm, p.status, p.bound)
+            r.min_by_pair = [q if x is p else x for x in r.min_by_pair]
+            if exact - p.rule_mm < need:
+                keep.append((q, need))
+        return keep
+
+    def exact_link_min(self, link: str, sb, samples, tool, wafer) -> float:
+        """The twin's exact distance (``link_value``) of a link to a static body, the minimum over the samples."""
+        exact = math.inf
+        cradle = self._is_cradle(sb)
+        for q in samples:
+            for b_, m in self.placed_moving(q, tool, wafer):
+                if b_.name == link:
+                    v, _res = self.link_value(b_, m, sb, _rot(m[:3, :3], m[:3, 3]), 0.0, cradle)
+                    exact = min(exact, float(v))
+        return exact
+
+    def _is_link_name(self, name: str) -> bool:
+        return name.startswith("link") or name == "base_link"
 
     def _split_zones(self, path_deg, tool, step_mm, q_start):
         """The path's samples in runs of the same slow-zone flag (neighbouring runs share their boundary sample)."""

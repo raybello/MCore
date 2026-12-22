@@ -375,6 +375,33 @@ move in every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1°
     bound), 0.68 mm short;
   - the branch's earlier CUR approach −4 mm put the fork 0.97 mm into the channel and is withdrawn.
 
+**Every reported distance is a lower bound of the exact one (2026-12-22, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/)).**
+* **Bound rows.** The far-field rows (the box gap beyond rule + 25 mm; for self pairs the box gap and the convex-hull row)
+  were reported raw, without the tessellation deviations the exact value subtracts (link6 to the ARM-INT P01 riser
+  plate: 38.22 reported, 37.84 exact). They are now reported less both deviations, in `validator._check_pose`,
+  `selfcol.SelfCheck._check` and the native pose and path checks.
+  - Verdicts could not change: these rows only exist far beyond the rule.
+  - The plan-clearance margin and the path pruning memo read the value.
+  - Main re-checked: 62 stored legs and every hand-off and tool plan, 195 items, no verdict changed.
+* **Link deviations (L1a).** A link's `dev` / `cdev` is the rigorous one-sided Hausdorff bound from the full-resolution
+  vendor mesh to the decimated / coarse mesh (`calcs/arm_link_hausdorff.py`; the per-triangle vertex maximum plus the
+  longest edge / √3, subdivided to 0.02 mm). The sampled maximum it replaces (20 000 points) was below the true value:
+  link2 2.492 vs 2.626, base_link 0.968 vs 1.360.
+* **Exact refinement (L1b).** An exact link distance below `selfcol.REFINE_MM` (30 mm) on the decimated mesh less that
+  bound is re-measured on the full-resolution vendor mesh, deviation 0, for link to static (`Twin._vendor_distance`,
+  `link_value`, the cradle floors) and self pairs. Python and native are identical.
+  - The full meshes come from the fetched vendor cache (`calcs/arm_selfcol_cache.py`, pinned SHA, not committed) or
+    `MCORE_VENDOR_MESHES`. Without them the decimated mesh and its bound decide, which is conservative.
+  - The vendor mesh is taken as the nominal part. The arm's manufacturing tolerance sits in the tracking and
+    repeatability terms (D, ICD-03 ±0.2 mm), not in the mesh.
+* **Plan-mode refinement.** A link-to-static pair below rule + need on its check-hull bound is re-measured with
+  `link_value`, its minimum over all the samples, before it counts as a miss (`Twin._refine_link_pairs`).
+* **Tests:**
+  - `tests/test_bounds_conservative.py`: 300 random poses, every link, tool and self row ≤ its exact value; it fails
+    on the old code.
+  - `tests/test_plan_link_refine.py`.
+  - `twin-native/tests/test_seat_rule_parity.py`.
+
 **The rules apply to the executed arm (owner decision 2026-12-21, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), Q18).**
 * **The rule.**
   - Every rule above holds for the arm as it actually moves, not only for the commanded path; ICD-03 and ICD-10 say the
