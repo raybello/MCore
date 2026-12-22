@@ -44,6 +44,7 @@ C_RUNS = ["sag/g3_s9266_vc_both", "sag/vc_s9366", "sag/vc_control", "sag/vc_ff0.
           "sag/vc_nom_0.03", "sag/vc_nom_0.10"]
 STORES = [WORK / "replan_c" / "heldout.jsonl", WORK / "refs" / "store_train.jsonl"]
 NEAR_MM = 10.0     # every self pair the plan margin can bind (rules up to 5 mm + the need)
+BIND_MM = 3.0      # the need comes from the poses within this of the pair's smallest distance
 STRIDE = 6
 CELL = WORK / "replan_c" / "cell.jsonl"     # the recipe and stored legs (the perturbation check's poses)
 PERTURB_POSES = 12                          # closest configurations per pair
@@ -145,6 +146,7 @@ def main() -> None:
             refs += [json.loads(x) for x in st.read_text().splitlines() if x.strip()]
     refs = [r for r in refs if r.get("status") == "ok" and r.get("ref")][: a.max_refs]
     need: dict[str, dict] = {}
+    cand: dict[str, list] = {}
     poses = 0
     for r in refs:
         tool = "fork" if r["tool"] == "fork" else (None if r["tool"] in ("none", None) else "docking")
@@ -178,10 +180,14 @@ def main() -> None:
                 else:   # in contact: no normal, the full lever
                     lev = full
                 key = "|".join(sorted((x, y)))
-                cur = need.get(key)
-                if cur is None or lev > cur["need_mm"]:
-                    need[key] = {"need_mm": round(lev, 3), "full_lever_mm": round(full, 3), "at_q": [round(v, 2) for v in q],
-                                 "distance_mm": round(d, 2), "joints": list(range(lo + 1, hi + 1)), "outer": outer}
+                cand.setdefault(key, []).append(
+                    {"need_mm": round(lev, 3), "full_lever_mm": round(full, 3), "at_q": [round(v, 2) for v in q],
+                     "distance_mm": round(d, 2), "joints": list(range(lo + 1, hi + 1)), "outer": outer})
+    # the need where the pair can bind: the largest over the poses within BIND_MM of the pair's smallest distance
+    for key, lst in cand.items():
+        dmin = min(c["distance_mm"] for c in lst)
+        near_ = [c for c in lst if c["distance_mm"] <= dmin + BIND_MM]
+        need[key] = dict(max(near_, key=lambda c: c["need_mm"]), min_distance_mm=dmin, bind_mm=BIND_MM)
     cell = [json.loads(x) for x in CELL.read_text().splitlines() if x.strip()] if CELL.exists() else []
     cell = [r for r in cell if r.get("status") == "ok" and r.get("ref")]
     pert = perturbation_check(tw, K, e, need, cell)

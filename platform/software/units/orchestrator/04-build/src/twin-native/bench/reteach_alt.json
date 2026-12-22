@@ -1,0 +1,388 @@
+{
+ "PRS-CHK": {
+  "teach": {
+   "first": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "approach": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "seat": [
+    0.0,
+    0.0
+   ]
+  },
+  "shortfall_mm": 0.0,
+  "after": [
+   {
+    "plan": "place PRS-CHK",
+    "misses": []
+   },
+   {
+    "plan": "pick PRS-CHK",
+    "misses": []
+   }
+  ],
+  "evals": 22,
+  "icd": "A kept (no z offset)"
+ },
+ "CUR-HOT_seeds": [
+  {
+   "seed": [
+    -119.0,
+    -120.0,
+    -45.0,
+    -15.0,
+    -52.0,
+    -50.0
+   ],
+   "shortfall_mm": 0.82,
+   "teach": {
+    "first": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "approach": [
+     -4.0,
+     0.0,
+     0.0
+    ],
+    "seat": [
+     0.0,
+     0.0
+    ],
+    "seed": [
+     -119.0,
+     -120.0,
+     -45.0,
+     -15.0,
+     -52.0,
+     -50.0
+    ]
+   },
+   "after": [
+    {
+     "plan": "place CUR-HOT",
+     "misses": [
+      {
+       "a": "link2",
+       "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+       "part": "(ARM-INT-P08 park cradle head link3",
+       "distance_mm": 10.41,
+       "need_mm": 10.82
+      }
+     ]
+    },
+    {
+     "plan": "pick CUR-HOT",
+     "misses": [
+      {
+       "a": "link2",
+       "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+       "part": "(ARM-INT-P08 park cradle head link3",
+       "distance_mm": 10.41,
+       "need_mm": 10.82
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": [
+    -119.0,
+    -120.0,
+    -45.0,
+    -15.0,
+    -52.0,
+    -230.0
+   ],
+   "shortfall_mm": 0.82,
+   "teach": {
+    "first": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "approach": [
+     -4.0,
+     0.0,
+     0.0
+    ],
+    "seat": [
+     0.0,
+     0.0
+    ],
+    "seed": [
+     -119.0,
+     -120.0,
+     -45.0,
+     -15.0,
+     -52.0,
+     -230.0
+    ]
+   },
+   "after": [
+    {
+     "plan": "place CUR-HOT",
+     "misses": [
+      {
+       "a": "link2",
+       "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+       "part": "(ARM-INT-P08 park cradle head link3",
+       "distance_mm": 10.41,
+       "need_mm": 10.82
+      }
+     ]
+    },
+    {
+     "plan": "pick CUR-HOT",
+     "misses": [
+      {
+       "a": "link2",
+       "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+       "part": "(ARM-INT-P08 park cradle head link3",
+       "distance_mm": 10.41,
+       "need_mm": 10.82
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seed": [
+    -119.0,
+    -120.0,
+    -45.0,
+    165.0,
+    -52.0,
+    -50.0
+   ],
+   "shortfall_mm": 0.82,
+   "teach": {
+    "first": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "approach": [
+     -4.0,
+     0.0,
+     0.0
+    ],
+    "seat": [
+     0.0,
+     0.0
+    ],
+    "seed": [
+     -119.0,
+     -120.0,
+     -45.0,
+     165.0,
+     -52.0,
+     -50.0
+    ]
+   },
+   "after": [
+    {
+     "plan": "place CUR-HOT",
+     "misses": [
+      {
+       "a": "link2",
+       "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+       "part": "(ARM-INT-P08 park cradle head link3",
+       "distance_mm": 10.41,
+       "need_mm": 10.82
+      }
+     ]
+    },
+    {
+     "plan": "pick CUR-HOT",
+     "misses": [
+      {
+       "a": "link2",
+       "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+       "part": "(ARM-INT-P08 park cradle head link3",
+       "distance_mm": 10.41,
+       "need_mm": 10.82
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "CUR-HOT_heading": [
+  {
+   "heading_offset_deg": 0.5,
+   "shortfall_mm": 1.04,
+   "teach": {
+    "first": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "approach": [
+     -6.0,
+     4.0,
+     0.0
+    ],
+    "seat": [
+     0.0,
+     0.0
+    ],
+    "heading": 0.5
+   }
+  },
+  {
+   "heading_offset_deg": -0.5,
+   "shortfall_mm": 0.87,
+   "teach": {
+    "first": [
+     -2.0,
+     0.0,
+     0.0
+    ],
+    "approach": [
+     2.0,
+     4.0,
+     4.0
+    ],
+    "seat": [
+     0.0,
+     0.0
+    ],
+    "heading": -0.5
+   }
+  },
+  {
+   "heading_offset_deg": 1.0,
+   "shortfall_mm": 400.0,
+   "teach": {
+    "first": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "approach": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "seat": [
+     0.0,
+     0.0
+    ],
+    "heading": 1.0
+   }
+  },
+  {
+   "heading_offset_deg": -1.0,
+   "shortfall_mm": 0.98,
+   "teach": {
+    "first": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "approach": [
+     0.0,
+     -6.0,
+     0.0
+    ],
+    "seat": [
+     0.0,
+     0.0
+    ],
+    "heading": -1.0
+   }
+  },
+  {
+   "heading_offset_deg": 2.0,
+   "shortfall_mm": 400.0,
+   "teach": {
+    "first": [
+     -4.0,
+     0.0,
+     0.0
+    ],
+    "approach": [
+     -4.0,
+     0.0,
+     0.0
+    ],
+    "seat": [
+     0.0,
+     0.0
+    ],
+    "heading": 2.0
+   }
+  },
+  {
+   "heading_offset_deg": -2.0,
+   "shortfall_mm": 0.88,
+   "teach": {
+    "first": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "approach": [
+     4.0,
+     -6.0,
+     0.0
+    ],
+    "seat": [
+     0.0,
+     0.0
+    ],
+    "heading": -2.0
+   }
+  },
+  {
+   "heading_offset_deg": 3.0,
+   "shortfall_mm": 400.27,
+   "teach": {
+    "first": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "approach": [
+     2.0,
+     2.0,
+     0.0
+    ],
+    "seat": [
+     0.0,
+     0.0
+    ],
+    "heading": 3.0
+   }
+  },
+  {
+   "heading_offset_deg": -3.0,
+   "shortfall_mm": 0.0,
+   "teach": {
+    "first": [
+     -8.0,
+     -4.0,
+     0.0
+    ],
+    "approach": [
+     -8.0,
+     4.0,
+     0.0
+    ],
+    "seat": [
+     0.0,
+     0.0
+    ],
+    "heading": -3.0
+   }
+  }
+ ]
+}

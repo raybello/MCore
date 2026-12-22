@@ -79,13 +79,17 @@ SLOW_ZONE_LEAD_IN = os.environ.get("MCORE_ORC_SLOW_ZONE", "1") != "0"   # "0": n
 #              the arm repeats to +-0.2 mm, so |seat| <= TEACH_SEAT_MAX_MM (a larger move goes to the coordinator);
 #   "approach" moves every point above or beside the seat (approach height, entry, retreat), xyz; the seat-level
 #              points (hover, release, under) stay;
-#   "first"    moves the plan's first point (the zone entry the free transit arrives at) on top of "approach", xyz.
+#   "first"    moves the plan's first point (the zone entry the free transit arrives at) on top of "approach", xyz;
+#   "seed"     the IK seed (joint degrees): another arm configuration through the same Cartesian path (ICD-neutral);
+#   "heading"  an insertion heading offset [deg]: an ICD-03 3.4 change, owner decision only.
 # Chosen by twin-native/bench/reteach.py (before / after clearance in bench/reteach.json).
 TEACH: dict[str, dict[str, list[float]]] = {   # bench/reteach.py, coordinator 2026-12-21 (SW-ORC Q18)
     "WET-BNC": {"first": [0.0, 0.0, 0.0], "approach": [-4.0, 0.0, 0.0], "seat": [-1.0, 0.0]},   # shortfall 4.15 -> 0.0 mm
     "CTS-SPN": {"first": [0.0, 0.0, 0.0], "approach": [-6.0, -2.0, 0.0], "seat": [-1.0, 0.0]},   # shortfall 1.24 -> 0.0 mm
-    "CUR-HOT": {"first": [0.0, 0.0, 0.0], "approach": [-4.0, 0.0, 0.0], "seat": [0.0, 0.0]},   # shortfall 2.54 -> 0.82 mm
-    "PRS-CHK": {"first": [0.0, 0.0, 0.0], "approach": [0.0, 0.0, -2.0], "seat": [0.0, 0.0]},   # shortfall 0.48 -> 0.0 mm
+    # CUR: 2.54 -> 0.82 mm, OPEN (owner): no ICD-neutral teach clears link2 to cradle head P08; heading -3 deg clears it
+    # (bench/reteach_alt.json), an ICD-03 change
+    "CUR-HOT": {"first": [0.0, 0.0, 0.0], "approach": [-4.0, 0.0, 0.0], "seat": [0.0, 0.0]},
+    "PRS-CHK": {"first": [0.0, 0.0, 0.0], "approach": [1.0, 0.0, 0.0], "seat": [0.0, 0.0]},   # 0.48 -> 0.0 mm, ICD A kept
     "WIO-PAL": {"first": [0.0, -4.0, 0.0], "approach": [4.0, 4.0, 0.0], "seat": [0.5, 1.0]},   # shortfall 1.34 -> 0.0 mm
     "WIO-CAS": {"first": [0.0, 0.0, -2.0], "approach": [2.0, -0.5, 0.0], "seat": [0.0, 0.0]},   # shortfall 2.66 -> 0.0 mm
 }
@@ -144,6 +148,7 @@ def _seat(station: str, slot: int | None = None) -> tuple[np.ndarray, float, dic
 def wafer_path(station: str, kind: str, slot: int | None = None, shift_mm: float = 0.0) -> PathPlan:
     """kind = 'pick' | 'place'. Returns the segments from the free-space start point to the lift-out point."""
     seat, heading, h = _seat(station, slot)
+    heading = heading + float((TEACH.get(station) or {}).get("heading", 0.0))   # an ICD-03 change if non-zero
     d = _dir(heading)
     seat = seat + d * shift_mm  # lot-diameter feed-forward (SW-ORC-R15) moves the pick point along the heading
     t_seat = _teach(station, "seat", 2)
@@ -154,7 +159,7 @@ def wafer_path(station: str, kind: str, slot: int | None = None, shift_mm: float
     fork = K.tool_model("fork")
     plan = PathPlan(f"{kind} {station}" + (f" slot {slot}" if slot else ""), station, "fork")
     try:
-        seed = SEEDS[station]
+        seed = (TEACH.get(station) or {}).get("seed") or SEEDS[station]   # the IK branch (arm configuration)
         W, N = True, False  # wafer on the paddle during the segment that ends at this point
         if station == "WIO-CAS":
             back = 90.0
