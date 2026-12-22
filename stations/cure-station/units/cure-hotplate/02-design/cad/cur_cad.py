@@ -116,7 +116,7 @@ for i, (x, y) in enumerate(POSTS):
 # ---------------------------------------------------------------- M02 hotplate (6061, R01)
 pl = box(-P.PLATE / 2, P.PLATE / 2, -P.PLATE / 2, P.PLATE / 2, Z_BOT, Z_TOP)
 gz = Z_TOP - P.GROOVE_D
-for s in (-1, 1):                                                    # tine channels |x_p| 41.5-54.5, full length
+for s in (-1, 1):                                                    # tine channels |x_p| 41.0-55.0 (cur_params.GROOVE_X), full length
     pl = pl.cut(fp_box(min(s * P.GROOVE_X[0], s * P.GROOVE_X[1]), max(s * P.GROOVE_X[0], s * P.GROOVE_X[1]), -150, 150, gz, Z_TOP + 1))
 pl = pl.cut(fp_box(-P.GROOVE_X[1], P.GROOVE_X[1], -150, P.ROOT_CUT_Y, gz, Z_TOP + 1))     # root / neck cut
 for s in (-1, 1):                                                    # heater grooves from below (Ø6.5, 6.5 deep)

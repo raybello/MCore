@@ -1,13 +1,13 @@
 
 ## T1 Plate geometry and thermal mass (CUR-HOT-R01)
-  plate volume after channels and root cut                                219.0 cm3    
-  plate mass                                                              0.591 kg     (ADR-0021 H1 solid plate: 0.729)
-  plate heat capacity                                                       530 J/K    
+  plate volume after channels and root cut                                214.6 cm3    
+  plate mass                                                              0.579 kg     (ADR-0021 H1 solid plate: 0.729)
+  plate heat capacity                                                       519 J/K    
     + 2 cartridge heaters (steel/MgO, ASSUMPTION 30 g each, cp 500)          30 J/K    
     + 2 heater clamp strips 6061 (CAD, 2 x 18 g)                             32 J/K    
     + pins, guides, PT100, cutoff, screws (ASSUMPTION 30 g, cp 600)          18 J/K    
-  effective heat capacity C                                                 610 J/K    (ADR-0021 H1 assumed 784)
-  cut area (tine channels + root/neck cut) inside the plate                29.5 %      
+  effective heat capacity C                                                 599 J/K    (ADR-0021 H1 assumed 784)
+  cut area (tine channels + root/neck cut) inside the plate                32.0 %      
 
 ## T2 Steady-state uniformity at 115 C (R05), 2-D conduction model of plate + wafer
   closed lid rise as a fraction of the plate rise at 115 C (T7 network)       0.25        
@@ -15,47 +15,47 @@
   h top plate / top wafer / underside / edge: high loss: lid at room tempe 9.5 / 10.7 / 3.6 / 8 W/m2K  
   h top plate / top wafer / underside / edge: reference: lid raised, natur 14.3 / 16.0 / 3.6 / 10 W/m2K  
   design: lid closed, purge 1 l/min (R03)                                              
-    heater power to hold 115 C at the PT100                                23.0 W      
-    plate top range over Ø100 (outside the tine channels)                  0.96 K      = +-0.48 C
-    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           1.44 / 1.39 K      
-    wafer mean below the plate setpoint (offset, calibrated out)           2.17 K      
+    heater power to hold 115 C at the PT100                                23.1 W      
+    plate top range over Ø100 (outside the tine channels)                  0.94 K      = +-0.47 C
+    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           1.46 / 1.41 K      
+    wafer mean below the plate setpoint (offset, calibrated out)           2.19 K      
   high loss: lid at room temperature, purge 3 l/min                                    
-    heater power to hold 115 C at the PT100                                31.1 W      
-    plate top range over Ø100 (outside the tine channels)                  1.30 K      = +-0.65 C
-    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           2.10 / 2.03 K      
-    wafer mean below the plate setpoint (offset, calibrated out)           3.32 K      
+    heater power to hold 115 C at the PT100                                31.3 W      
+    plate top range over Ø100 (outside the tine channels)                  1.26 K      = +-0.63 C
+    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           2.13 / 2.06 K      
+    wafer mean below the plate setpoint (offset, calibrated out)           3.36 K      
   reference: lid raised, natural convection + radiation + FFU                          
-    heater power to hold 115 C at the PT100                                41.7 W      
-    plate top range over Ø100 (outside the tine channels)                  1.74 K      = +-0.87 C
-    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           2.98 / 2.87 K      
-    wafer mean below the plate setpoint (offset, calibrated out)           4.89 K      
-  CHECK T2a R05: PASS  plate top uniformity over Ø100 +-0.48 C <= +-1 C (soft bake, lid closed + purge)
-  CHECK T2b R05: PASS  plate top uniformity, high-loss case +-0.65 C <= +-1 C
-  with the lid raised (reference) the plate spread is                    +-0.87 C      also inside +-1 C; the design bakes lid closed + purge (R03), which halves the spread
-  wafer over the tine channels (8.2 mm air gap) is the coldest region       1.44 K      wafer-level spread; R05 is a plate requirement, wafer spread reported for PRC-RCP (Q5)
+    heater power to hold 115 C at the PT100                                42.0 W      
+    plate top range over Ø100 (outside the tine channels)                  1.69 K      = +-0.85 C
+    wafer range over Ø100 / over Ø94 (3 mm edge exclusion)           3.04 / 2.94 K      
+    wafer mean below the plate setpoint (offset, calibrated out)           4.94 K      
+  CHECK T2a R05: PASS  plate top uniformity over Ø100 +-0.47 C <= +-1 C (soft bake, lid closed + purge)
+  CHECK T2b R05: PASS  plate top uniformity, high-loss case +-0.63 C <= +-1 C
+  with the lid raised (reference) the plate spread is                    +-0.85 C      also inside +-1 C; the design bakes lid closed + purge (R03), which halves the spread
+  wafer over the tine channels (8.2 mm air gap) is the coldest region       1.46 K      wafer-level spread; R05 is a plate requirement, wafer spread reported for PRC-RCP (Q5)
   heater position scan |x_p| (nominal losses): plate range over Ø100 / wafer range over Ø94
-    |x_p| =   16 mm: 1.21 K / 1.61 K
-    |x_p| =   21 mm: 1.04 K / 1.46 K
-    |x_p| =   26 mm: 0.96 K / 1.39 K   <- design
-    |x_p| =   31 mm: 1.05 K / 1.41 K
-    |x_p| =   36 mm: 1.14 K / 1.41 K
+    |x_p| =   16 mm: 1.28 K / 1.66 K
+    |x_p| =   21 mm: 1.06 K / 1.49 K
+    |x_p| =   26 mm: 0.94 K / 1.41 K   <- design
+    |x_p| =   31 mm: 1.01 K / 1.41 K
+    |x_p| =   36 mm: 1.12 K / 1.41 K
   heater span offset along y_p (|x_p| as designed): plate range over Ø100
-    span -46.0 ..  55.6 mm: 0.82 K
-    span -41.0 ..  60.6 mm: 0.96 K   <- design
-    span -36.0 ..  65.6 mm: 1.30 K
+    span -46.0 ..  55.6 mm: 0.81 K
+    span -41.0 ..  60.6 mm: 0.94 K   <- design
+    span -36.0 ..  65.6 mm: 1.28 K
     span -31.0 ..  70.6 mm: 1.65 K
-  wafer mean with a 0.06 mm gap (bow 40 um, SEMI M1, UNVERIFIED)         113.65 C      vs 112.83 at 0.10 mm: +0.82 K; a bowed wafer adds this across its face
-  cure 150 C, lid closed: wafer mean / range over Ø100               147.3 / 2.05 C / K  H20E needs >= 150 C 5 min [H20E]: setpoint offset +2.7 K
+  wafer mean with a 0.06 mm gap (bow 40 um, SEMI M1, UNVERIFIED)         113.63 C      vs 112.81 at 0.10 mm: +0.82 K; a bowed wafer adds this across its face
+  cure 150 C, lid closed: wafer mean / range over Ø100               147.3 / 2.07 C / K  H20E needs >= 150 C 5 min [H20E]: setpoint offset +2.7 K
 
 ## T3 Heat-up and setpoint changes at 250 W (R06, R07; ADR-0021 H4)
-  heat 25 -> 115 C at 250 W, lid closed, with losses                        3.9 min    
-  heat 25 -> 150 C at 250 W, lid closed, with losses                        5.5 min    
+  heat 25 -> 115 C at 250 W, lid closed, with losses                        3.8 min    
+  heat 25 -> 150 C at 250 W, lid closed, with losses                        5.4 min    
   heat 115 -> 150 C at 250 W, lid closed, with losses                       1.6 min    
-  heat 150 -> 200 C at 250 W, lid closed, with losses                       2.5 min    
+  heat 150 -> 200 C at 250 W, lid closed, with losses                       2.4 min    
   heat 60 -> 115 C at 250 W, lid closed, with losses                        2.4 min    
-  CHECK T3a R07: PASS  25 -> 115 C in 3.9 min <= 8 min
+  CHECK T3a R07: PASS  25 -> 115 C in 3.8 min <= 8 min
   CHECK T3b R05: PASS  holding 200 C needs 53 W <= 50 % of 250 W (control authority)
-  max ramp rate near 25 / 150 / 200 C at 250 W                       25 / 18 / 19 C/min  
+  max ramp rate near 25 / 150 / 200 C at 250 W                       25 / 19 / 20 C/min  
   heater current at 24 V (2 x 125 W)                                       10.4 A      ICD-09 heater rail 500 W: 250 W reserve
 
 ## T4 Fan-assisted cooling (R04): impinging jet array on the plate underside [MT]
@@ -65,32 +65,32 @@
   impingement h on the underside (Martin array)                             102 W/m2K  
   air capacity rate / NTU / effectiveness                            7.2 W/K / 0.32 / 0.27        
   effective fan conductance (referenced to the inlet air)                  1.97 W/K    
-  cool 150 -> 60 C, fans on, lid raised (wafer on the plate)                5.4 min    
-  cool 200 -> 60 C (worst case, 200 C profile)                              6.8 min    
+  cool 150 -> 60 C, fans on, lid raised (wafer on the plate)                5.3 min    
+  cool 200 -> 60 C (worst case, 200 C profile)                              6.7 min    
   cool 150 -> 115 C (changeover, fans on)                                   1.4 min    (ADR-0021 H3: 2.6)
-  for comparison: 150 -> 60 C without the fans                               28 min    
-  CHECK T4a R04: PASS  150 -> 60 C in 5.4 min <= 10 min (margin 1.86x)
-  wafer time constant on the pins / wafer above plate at 60 C during cooling 3.0 s / 0.41 K        pick on the PT100 <= 58 C (2 K margin)
-  cure end -> 115 C settled, if the wafer could leave hot (ADR-0021 H3 logic)        4.4 min    purge 2 + cool + settle 1
+  for comparison: 150 -> 60 C without the fans                               27 min    
+  CHECK T4a R04: PASS  150 -> 60 C in 5.3 min <= 10 min (margin 1.89x)
+  wafer time constant on the pins / wafer above plate at 60 C during cooling 3.0 s / 0.42 K        pick on the PT100 <= 58 C (2 K margin)
+  cure end -> 115 C settled, if the wafer could leave hot (ADR-0021 H3 logic)        4.3 min    purge 2 + cool + settle 1
   CHECK T4b R04: PASS  150 -> 115 C settled in 2.4 min <= 5 min
 
 ## T5 Wafer heating on the pins, drop of the plate when a cold wafer lands (R02, R05)
   wafer time constant at 115 C                                              2.6 s      
   wafer within 1 K of its steady temperature after                           12 s      -> soft bake 60 s counted from +15 s (recipe)
-  plate dip when a 25 C wafer lands (no control)                           1.00 K      recovered by PI at 250 W in 2.4 s
-  CHECK T5 R02: PASS  plate dip 1.00 K <= +-2 C tracking
+  plate dip when a 25 C wafer lands (no control)                           1.02 K      recovered by PI at 250 W in 2.4 s
+  CHECK T5 R02: PASS  plate dip 1.02 K <= +-2 C tracking
 
 ## T6 Profiles and changeovers on one plate (R02, R04, R09, ADR-0021 H3-H5)
   A  heat to 150                                                            2.9 min    
   A  cure 10 min                                                           10.0 min    
   A  clean step: lid up + purge 2 min (R09)                                 2.0 min    
-  A  fans: cool to 58                                                       5.6 min    
-  A  pick; heat to 115                                                      3.7 min    
+  A  fans: cool to 58                                                       5.5 min    
+  A  pick; heat to 115                                                      3.6 min    
   A  soft bake 75 s (lid closed + purge)                                    1.2 min    
-  A  cure end -> plate ready for the next soft bake (purge, cool to pick, heat, settle)       11.3 min    ADR-0021 H3 had 6.6 min: it left out the R04 pick at <= 60 C
+  A  cure end -> plate ready for the next soft bake (purge, cool to pick, heat, settle)       11.2 min    ADR-0021 H3 had 6.6 min: it left out the R04 pick at <= 60 C
   A  tracking during the cure soak (max |T - setpoint|)                    0.12 K      
-  B  soft bake -> cure changeover (heat 115 -> 150, settle)                 2.9 min    (ADR-0021 H4: 1.8)
-  CHECK T6a R02: PASS  10 C/min ramp 25 -> 150 then soak: max tracking error 1.36 K <= +-2 C (after 60 s)
+  B  soft bake -> cure changeover (heat 115 -> 150, settle)                 2.8 min    (ADR-0021 H4: 1.8)
+  CHECK T6a R02: PASS  10 C/min ramp 25 -> 150 then soak: max tracking error 1.33 K <= +-2 C (after 60 s)
 
 ## T7 Housing and lid temperatures at 200 C (R08, DR-06; IEC 61010-1 10.1)
   heat into the housing from the plate at 200 C                            16.1 W      
@@ -101,10 +101,10 @@
   IEC 61010-1 Table 19 limit, outer enclosure surface, metal (UNVERIFIED: standard not read)         65 C      housing 30 C: PASS; plate and lid are heated parts by function (10.1 exception + symbol IEC 60417-5041)
 
 ## T8 Over-temperature chain (R01, R06, DR-10, SF-08, SAF-HAZ-R10)
-  runaway rate at 200 C with the SSR shorted (250 W)                       19.4 C/min  
-  time 200 -> 210 C comparator trip at that rate                             31 s      comparator + latch <= 1 s (SF-08)
-  overshoot after cut-off from the heater cores' stored heat               1.23 K      
-  worst plate peak: bimetal at its upper tolerance + overshoot            216.2 C      
+  runaway rate at 200 C with the SSR shorted (250 W)                       19.7 C/min  
+  time 200 -> 210 C comparator trip at that rate                             30 s      comparator + latch <= 1 s (SF-08)
+  overshoot after cut-off from the heater cores' stored heat               1.25 K      
+  worst plate peak: bimetal at its upper tolerance + overshoot            216.3 C      
   CHECK T8a R01: PASS  comparator 210 C and bimetal 205-215 C <= 215 C cutoff
   CHECK T8b SAF-HAZ-R10: PASS  cutoff 215 C vs PGMEA AIT 315 C: 100 K >= 100 K (acetone 465, IPA 399: larger)
   margin from the maximum operating point (200 C + 2 C tracking) to the comparator          8 K      
@@ -118,26 +118,26 @@
 
 ## T10 Cycle time (SYS-010 <= 8 h, TV-1)
   soft bake on the plate per wafer (75 s incl. 15 s wafer heating, place + pick)        1.8 min    
-  cure on the plate per wafer (10 + purge 2 + cool + pick)                 17.9 min    
+  cure on the plate per wafer (10 + purge 2 + cool + pick)                 17.8 min    
     of which added by sharing the plate (R09 purge)                         2.0 min    two-plate design: 0
-  plate busy per TV-1 run                                                  19.7 min    = 4.1 % of 8 h
+  plate busy per TV-1 run                                                  19.6 min    = 4.1 % of 8 h
   single-wafer flow: added critical-path time vs two plates                 2.0 min    = 0.4 % of 8 h (the purge; 0 if it runs in the last 2 min of the cure, Q4)
-  pipelined worst case: wafer N+1 waits for cure N -> soft bake (sequence A)       11.3 min    = 2.4 % of 8 h (ADR-0021 H5 8.4 min)
-  pipelined with soft bake N+1 BEFORE cure N (sequence B, Q4)               2.9 min    heat-up runs while the arm brings wafer N from the PRS
+  pipelined worst case: wafer N+1 waits for cure N -> soft bake (sequence A)       11.2 min    = 2.3 % of 8 h (ADR-0021 H5 8.4 min)
+  pipelined with soft bake N+1 BEFORE cure N (sequence B, Q4)               2.8 min    heat-up runs while the arm brings wafer N from the PRS
   CHECK T10 SYS-010: PASS  plate time incl. the worst changeover < 10 % of 8 h
 
 ## Figures
   wrote img/thermal_uniformity.png, img/thermal_profile.png, img/thermal_ramps.png
 
 ## Summary
-  T2a R05            PASS  plate top uniformity over Ø100 +-0.48 C <= +-1 C (soft bake, lid closed + purge)
-  T2b R05            PASS  plate top uniformity, high-loss case +-0.65 C <= +-1 C
-  T3a R07            PASS  25 -> 115 C in 3.9 min <= 8 min
+  T2a R05            PASS  plate top uniformity over Ø100 +-0.47 C <= +-1 C (soft bake, lid closed + purge)
+  T2b R05            PASS  plate top uniformity, high-loss case +-0.63 C <= +-1 C
+  T3a R07            PASS  25 -> 115 C in 3.8 min <= 8 min
   T3b R05            PASS  holding 200 C needs 53 W <= 50 % of 250 W (control authority)
-  T4a R04            PASS  150 -> 60 C in 5.4 min <= 10 min (margin 1.86x)
+  T4a R04            PASS  150 -> 60 C in 5.3 min <= 10 min (margin 1.89x)
   T4b R04            PASS  150 -> 115 C settled in 2.4 min <= 5 min
-  T5 R02             PASS  plate dip 1.00 K <= +-2 C tracking
-  T6a R02            PASS  10 C/min ramp 25 -> 150 then soak: max tracking error 1.36 K <= +-2 C (after 60 s)
+  T5 R02             PASS  plate dip 1.02 K <= +-2 C tracking
+  T6a R02            PASS  10 C/min ramp 25 -> 150 then soak: max tracking error 1.33 K <= +-2 C (after 60 s)
   T7a R08            PASS  housing outer surface 30 C <= 50 C at 200 C
   T8a R01            PASS  comparator 210 C and bimetal 205-215 C <= 215 C cutoff
   T8b SAF-HAZ-R10    PASS  cutoff 215 C vs PGMEA AIT 315 C: 100 K >= 100 K (acetone 465, IPA 399: larger)

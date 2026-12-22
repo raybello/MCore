@@ -25,6 +25,7 @@
   CHECK D3: PASS  retreat 90 mm >= 80 (tine tips at +30 pass the wafer edge before the lift)
   CHECK D4 DR-04: PASS  pins inside Ø80: r 36.5 (+1.5 DR-03) <= 40
   CHECK D5 ICD-03 3.3: PASS  edge guides outside the grown tine footprint (2.2 mm)
+  CHECK D5d: PASS  edge guides >= 1 mm of plate from the channel wall (1.7 mm; MCORE-266 14 mm channels)
   CHECK D5b ICD-03 3.3: PASS  root cut to y_p -42.5 >= root -44 + DR-03
   CHECK D5c ICD-03 3.3: PASS  edge guides outside the grown root footprint (2.1 mm)
   CHECK D8: PASS  heater groove 0.5 mm past the root cut (wall >= 0.5, as reviewed); heated length y_p -41.0..60.6 inside the plate edge 80.1 on the heater line (19.5 mm to the edge)
@@ -38,7 +39,7 @@
   tine temperature rise in a 10 s dwell over the 115 C plate                    3.1 K      PEEK pads, 6061 tines: harmless
 
 ## S Strength and mechanisms
-  S1 plate mass (CAD)                                                         0.551 kg     
+  S1 plate mass (CAD)                                                         0.545 kg     
   S2 PEEK standoff compressive stress                                         0.016 MPa    PEEK at 200 C > 30 MPa (Victrex, above Tg): SF > 1000
   S3 through-thickness gradient at full power / plate bow over 150 mm    0.80 K / 4.4 um     vs 100 um proximity gap
   CHECK S3: PASS  thermal bow of the plate < 10 um
@@ -64,9 +65,9 @@
   F4 WET-EXH sub-enclosure runs at -dP: acetone/IPA vapour flows into it, not out to the plate                   plate 4 mm outside its envelope; no heater inside the WET sub-enclosure (SAF-HAZ-R05)
 
 ## I Mass and cost (ICD-01 CUR <= 5 kg; plan 9)
-  I1 made parts (CAD, cad_report.json)                                         2.33 kg     
+  I1 made parts (CAD, cad_report.json)                                         2.32 kg     
   I2 bought parts (ASSUMPTION estimates)                                       0.93 kg     2 heaters, 2 blowers, rotary actuator, SSR + heat sink, connector + terminal block, thermostats, PT100, pins, diffuser, wiring, tubes, fasteners
-  CHECK I3 ICD-01: PASS  unit mass 3.26 kg <= 5 kg (margin 1.5x)
+  CHECK I3 ICD-01: PASS  unit mass 3.25 kg <= 5 kg (margin 1.5x)
   I4 bought + sheet parts (ALLOWANCE / ESTIMATE, no quotes)                     496 USD    19 priced lines; milled parts are owner shop time
   I5 ADR-0021 H6 allowance for one hotplate                                  60-130 USD    this design is higher: housing, fans, lid actuator were not in H6 (Q6)
 
@@ -81,6 +82,7 @@
   D3                 PASS  retreat 90 mm >= 80 (tine tips at +30 pass the wafer edge before the lift)
   D4 DR-04           PASS  pins inside Ø80: r 36.5 (+1.5 DR-03) <= 40
   D5 ICD-03 3.3      PASS  edge guides outside the grown tine footprint (2.2 mm)
+  D5d                PASS  edge guides >= 1 mm of plate from the channel wall (1.7 mm; MCORE-266 14 mm channels)
   D5b ICD-03 3.3     PASS  root cut to y_p -42.5 >= root -44 + DR-03
   D5c ICD-03 3.3     PASS  edge guides outside the grown root footprint (2.1 mm)
   D8                 PASS  heater groove 0.5 mm past the root cut (wall >= 0.5, as reviewed); heated length y_p -41.0..60.6 inside the plate edge 80.1 on the heater line (19.5 mm to the edge)
@@ -94,5 +96,5 @@
   E2 DR-10           PASS  24 V DC only on the unit; heater rail 500 W keeps 250 W reserve (ICD-09, ELC-PWR-R02)
   F1 P-02            PASS  N2 purge cannot deplete the cell air
   F2 F-04            PASS  cutoff 215 C, PGMEA AIT 315 C (lowest in the cell), acetone 465, IPA 399
-  I3 ICD-01          PASS  unit mass 3.26 kg <= 5 kg (margin 1.5x)
-  24/24 checks pass
+  I3 ICD-01          PASS  unit mass 3.25 kg <= 5 kg (margin 1.5x)
+  25/25 checks pass

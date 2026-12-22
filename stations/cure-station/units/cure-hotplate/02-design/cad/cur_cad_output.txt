@@ -11,7 +11,7 @@ M05 support post 2                                             6061           12
 M04 PEEK standoff 2                                            PEEK            12.0/12.0/21.0  129.9- 150.9      2.7
 M05 support post 3                                             6061           12.0/12.0/122.9    7.0- 129.9     37.5
 M04 PEEK standoff 3                                            PEEK            12.0/12.0/21.0  129.9- 150.9      2.7
-M02 hotplate                                                   6061          150.0/150.0/12.0  147.9- 159.9    550.9
+M02 hotplate                                                   6061          150.0/150.0/12.0  147.9- 159.9    545.0
 M03 heater clamp strip 1                                       6061            41.1/106.6/3.0  144.9- 147.9     12.1
 C01 cartridge heater 24 V 125 W 1 (COTS, simplified)           COTS            34.5/107.5/6.3  148.0- 154.3 
 M03 heater clamp strip 2                                       6061            41.1/106.6/3.0  144.9- 147.9     12.1
@@ -42,5 +42,5 @@ assembly bbox Fh (lid open 85 deg): [-90.0, -120.0, 0.0] .. [96.1, 90.0, 321.1]
 bench footprint: x 770.0-955.0, y 338.0-548.0
 z levels above the deck: {'base_top': 7.0, 'plenum_floor': 111.9, 'jet_plate_top': 127.9, 'plate_bottom': 147.9, 'plate_top': 159.9, 'seat': 160.0, 'rim': 148.0, 'lid_top': 166.9}
 jets: 49 x Ø4.0 at 20.47 mm pitch
-made parts mass: 2327 g
+made parts mass: 2322 g
 wrote export/CUR-HOT.step (lid closed, ADR-0018 local frame), CUR-HOT_lid-open.step, part STEPs, cad_report.json
