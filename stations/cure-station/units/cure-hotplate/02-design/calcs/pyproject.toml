@@ -1,0 +1,36 @@
+[project]
+name = "mcore-cur-calcs"
+version = "0.1.0"
+description = "CUR-HOT design-calc helpers (gap formula, A3 DR-06)"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["cur_a3"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint.per-file-ignores]
+# Standalone calc scripts with shebangs: git does not preserve the executable bit,
+# so EXE001 fires in CI but is harmless. The unmodified scripts (cur_arm_check.py,
+# cur_thermal.py) also have pre-existing cosmetic issues (hand-ordered sys.path
+# imports, flake8-era noqa comments, minor style) that pre-date this ruff config
+# and are not changed by this PR.
+"cur_calcs.py"      = ["EXE001"]
+"cur_arm_check.py"  = ["EXE001", "I001", "RUF100", "C408", "RUF010", "RUF015"]
+"cur_thermal.py"    = ["EXE001", "RUF100", "RUF015", "RUF059", "C408"]
+"cur_params.py"     = ["EXE001"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["cur_a3"]
