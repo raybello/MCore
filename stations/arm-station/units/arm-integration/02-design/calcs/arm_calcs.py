@@ -303,7 +303,7 @@ row("Cat 1 stop distance (TCP)", f"{(v * t_det + v ** 2 / 2 / a_stop) * 1e3:.1f}
     f"time {t_det + v / a_stop:.3f} s; power removed after a 0.5 s safety-relay delay (ELC-PWR)")
 row("corridor speed 20 mm/s: stop distance", f"{(0.02 * t_det + 0.02 ** 2 / 2 / a_stop) * 1e3:.2f}", "mm", "")
 
-h("F2  Park pose (R06, R12, SF-11): folded over the riser, J1 = 0, fork attached")
+h("F2  Park pose (R06, R12, SF-11): first search folded over the riser (record), then the seated park in use")
 top = MOUNT.z + MOUNT.riser
 best = None
 for q2 in np.arange(-170, -55, 5):
@@ -340,6 +340,26 @@ row("park gravity torque J2 / J3 / J4 (fork on the arm)",
 (Path(__file__).resolve().parent / "data" / "park_f2.json").write_text(json.dumps(dict(
     q_deg=[round(float(v / D2R), 1) for v in QPARK], contact_r=round(r_c * 1e3, 1), contact_z=round(pl[2] * 1e3, 1),
     contact_az_deg=round(az_c, 1)), indent=1))
+QF2 = QPARK
+# The park in use: the seated park on the cradle (park_cradle.py, data/park.json; MCORE-240, MCORE-277). Same point
+# model and the same rows as the search above, so other units can quote it (ELC-PWR calc N park rule).
+QPARK = np.array(json.loads((Path(__file__).resolve().parent / "data" / "park.json").read_text())["q_deg"]) * D2R
+row("rows above: the first F2 search (record, retired 2026-12-16; self-collides on the vendor meshes)",
+    np.array2string(np.round(QF2 / D2R, 1), separator=" "), "deg", "data/park_f2.json")
+e_s = evaluate(QPARK, MOUNT, TOOLS["fork"], "ARM")
+P_s = np.concatenate([w for _, w, _ in world_points(QPARK, MOUNT, TOOLS["fork"])])
+row("seated park in use (data/park.json, park_cradle.py; fork attached)", np.array2string(np.round(QPARK / D2R, 1),
+    separator=" "), "deg", "MCORE-240")
+row("  horizontal radius of the parked arm + fork from the base axis",
+    f"{np.max(np.hypot(P_s[:, 0] - MOUNT.x, P_s[:, 1] - MOUNT.y)) * 1e3:.0f}", "mm", "")
+row("  top of the parked arm above the deck", f"{np.max(P_s[:, 2]) * 1e3:.0f}", "mm",
+    f"roof allocation {S.WALLS[4] * 1e3:.0f}")
+row("  min clearance to other stations / walls (point model; own cradle excluded); joint margin",
+    f"{min(e_s['oth'], e_s['wall']) * 1e3:.0f}", "mm", f"{e_s['jm'] / D2R:.0f} deg; nearest: {e_s['worst']}")
+tau_s = gravity_torques(QPARK, MOUNT, 0.18, np.array([0, 0, 0.10]))
+row("  park gravity torque J2 / J3 / J4 (fork on the arm)",
+    f"{abs(tau_s[1]):.2f} / {abs(tau_s[2]):.2f} / {abs(tau_s[3]):.2f}", "N·m",
+    "held by the two cradle seats when unpowered (section L, park_cradle.py)")
 
 # ================================================================= G
 h("G  Arm-induced motion at the PRS tip-to-wafer (R01)")

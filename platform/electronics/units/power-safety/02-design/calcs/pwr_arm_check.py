@@ -4,7 +4,7 @@ approach, release and retreat path in 2 mm steps, with ELC-PWR's bodies inside t
 
   * SF-13 detectors under the cell roof: B13 smoke (pwr_params.DET) and B18 heat (DET2, PM decision Q3);
     mounting allocated to FRM-ENC
-  * wet-side e-stop box in the left cage band (pwr_params.ES2; mounting allocated to FRM-ENC)
+  * wet-side e-stop box in the right cage band (pwr_params.ES2, MCORE-257; mounting allocated to FRM-ENC)
 
 Everything else of ELC-PWR is under the deck (power enclosure, operator panel) or outside the cell; the arm cannot
 reach below the deck top. Rule (ARM-INT study.py): arm links and tool >= 20 mm from other units' bodies; the park

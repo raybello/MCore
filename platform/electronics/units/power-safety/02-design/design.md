@@ -262,8 +262,8 @@ Calc E1–E4. **Met; T.**
 ### ELC-PWR-R16 · E-stops
 * **S1** is on the operator panel face at y 45. Its 40 mm head reaches y 8, inside the footprint, about 75 mm above
   the bench under the deck edge.
-* **S2** is in a yellow box in the left cage band (x 0–40, y 470–530, deck + 300…370 mm; moved from y 490–550 to clear the FRM-ENC wet-door jamb post, PM decision Q9 on PR #56). Its head points to −Y (front),
-  so nothing passes x = 0. Mounting is an FRM-ENC allocation.
+* **S2** is in a yellow box in the right cage band (x 960–1000, y 470–530, deck + 300…370 mm; moved from y 490–550 to clear the FRM-ENC wet-door jamb post, PM decision Q9 on PR #56; mirrored from the left band x 0–40 with the wet side by MCORE-257, `calcs/pwr_params.py` ES2). Its head points to −Y (front),
+  so nothing passes x = 1000. Mounting is an FRM-ENC allocation.
 * Both are 2 NC positive-opening + 1 NO aux, red on yellow (ISO 13850). Resets are separate buttons.
 
 **Met by design; I, T.**
@@ -323,7 +323,7 @@ Calc F. **Met by analysis, thin; T at M3.**
 
 ![cell](img/cell_context.png)
 *ELC-PWR in the assembled cell (`tools/assemble_cell.py`): enclosure and operator panel under the front-left deck,
-wet-side e-stop on the left cage band, the two SF-13 detectors under the roof. It adds no cell-report warning.*
+wet-side e-stop on the right cage band (MCORE-257), the two SF-13 detectors under the roof. It adds no cell-report warning.*
 
 | Zone (bench x × y) | Contents |
 |---|---|
@@ -366,6 +366,10 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 * In free jog (development mode) the flange can reach both detectors' height at their radii. The enclosure-wall keep-out
   does not cover them, because they hang 45–55 mm below the ceiling plane. **ARM-INT adds both detector boxes + 30 mm
   as a keep-out in `safety.py`** (intake). The e-stop is outside the right wall plane (x ≥ 960) and is already covered.
+  Status 2026-12-23: the driver keep-out (ARM-INT `safety.py`, ICD-09 §9 "Arm keep-out", [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/))
+  is not built yet and `ARM_E05` is never raised. Until then only the SW-ORC twin covers the detectors: every manual
+  jog is a `move_joints` step validated on the twin, which loads `ELC-PWR.glb` (parts `det_SF13_B13_smoke`,
+  `det_SF13_B18_heat`) as group ELC with a 20 mm rule (`config/twin.yaml`), not the 30 mm box.
 
 ![arm clearance](img/arm_clearance.png)
 

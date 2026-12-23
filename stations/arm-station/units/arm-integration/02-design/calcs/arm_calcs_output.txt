@@ -169,13 +169,19 @@
   Cat 1 stop distance (TCP)                                                  28.1 mm      time 0.175 s; power removed after a 0.5 s safety-relay delay (ELC-PWR)
   corridor speed 20 mm/s: stop distance                                      1.10 mm      
 
-=== F2  Park pose (R06, R12, SF-11): folded over the riser, J1 = 0, fork attached ===
+=== F2  Park pose (R06, R12, SF-11): first search folded over the riser (record), then the seated park in use ===
   park joints (fork attached)                                      [  0. -75. -10.  70.   0.   0.] deg     
   horizontal radius of the parked arm + fork from the base axis               140 mm      
   top of the parked arm above the deck                                        656 mm      roof allocation 794
   min clearance to stations / walls; joint margin                              79 mm      10 deg
   lowest forearm point (park-rest contact), deck frame             (487, 483, 262) mm      r 83 mm at heading 85 deg from the base, 55 mm above the riser top
   park gravity torque J2 / J3 / J4 (fork on the arm)               0.13 / 2.07 / 0.90 N·m     unpowered, J3 turns <= 10 deg to its 0 deg stop; the rest stops it within 2 mm (R12)
+  rows above: the first F2 search (record, retired 2026-12-16; self-collides on the vendor meshes) [  0. -75. -10.  70.   0.   0.] deg     data/park_f2.json
+  seated park in use (data/park.json, park_cradle.py; fork attached) [-147.5  -80.   -30.    -8.    -8.   -90. ] deg     MCORE-240
+    horizontal radius of the parked arm + fork from the base axis             338 mm      
+    top of the parked arm above the deck                                      673 mm      roof allocation 794
+    min clearance to other stations / walls (point model; own cradle excluded); joint margin             71 mm      13 deg; nearest: walls
+    park gravity torque J2 / J3 / J4 (fork on the arm)             3.78 / 5.07 / 1.29 N·m     held by the two cradle seats when unpowered (section L, park_cradle.py)
 
 === G  Arm-induced motion at the PRS tip-to-wafer (R01) ===
   moving mass links 2-6 + 0.6 kg                                             4.03 kg      
@@ -208,9 +214,9 @@
   same rods through the FRM-BAS pedestal (C10 pattern, Ø9 deck reliefs for the nuts)         4 x M4         no FRM-BAS change
 
 === J  Cable service loops (R14, DR-12) ===
-  J1 range used by the study                                          -137 .. 138 deg     span 275
-  J2 range used by the study                                          -137 .. -75 deg     span 62
-  J3 range used by the study                                           -89 .. -10 deg     span 79
+  J1 range used by the study                                          -148 .. 138 deg     span 286
+  J2 range used by the study                                          -137 .. -80 deg     span 57
+  J3 range used by the study                                           -89 .. -15 deg     span 73
   J4 range used by the study                                            -87 .. 74 deg     span 161
   J5 range used by the study                                            -47 .. 59 deg     span 107
   J6 range used by the study                                          -137 .. 157 deg     span 294
