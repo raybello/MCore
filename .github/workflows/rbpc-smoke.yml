@@ -1,0 +1,178 @@
+# rbpc-smoke.yml — RBPC GPU runner smoke test
+#
+# Purpose: verify the self-hosted Windows GPU runner (RBPC) is healthy:
+#   nvidia-smi present, driver responsive, GPU visible.
+#
+# Trigger: manual only (workflow_dispatch). Never push/pull_request —
+#   this runner is on a public repo and must not run on untrusted code.
+#
+# Runner labels: [self-hosted, windows, rbpc, gpu]
+#   RBPC = raybello's PC (Windows 11 Pro, RTX 5070 Ti).
+#
+# How to run:
+#   gh workflow run rbpc-smoke.yml -R raybello/MCore --ref main
+#
+# Concurrency group: rbpc-gpu — same group as the isaac-rl-visuals job
+#   (draft PR #112) so the two jobs never share the GPU.
+
+name: RBPC GPU smoke
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: rbpc-gpu
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.repository == 'raybello/MCore'
+    runs-on: [self-hosted, windows, rbpc, gpu]
+    timeout-minutes: 5
+
+    steps:
+      - name: GPU check — nvidia-smi
+        shell: powershell
+        run: |
+          # Fail fast if nvidia-smi is missing or exits non-zero.
+          $smi = "nvidia-smi"
+          & $smi | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "nvidia-smi exited with code $LASTEXITCODE — driver or GPU missing."
+            exit 1
+          }
+
+          # Collect structured fields for the summary.
+          $fields = "name,driver_version,memory.used,memory.total,utilization.gpu"
+          $csv = & $smi --query-gpu=$fields --format=csv,noheader,nounits 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "nvidia-smi --query-gpu failed: $csv"
+            exit 1
+          }
+
+          $cols = $csv -split ","
+          $gpuName    = $cols[0].Trim()
+          $driver     = $cols[1].Trim()
+          $memUsed    = $cols[2].Trim()
+          $memTotal   = $cols[3].Trim()
+          $utilGpu    = $cols[4].Trim()
+
+          # Running compute processes (may be empty when idle).
+          $procs = & $smi --query-compute-apps=pid,name,used_memory --format=csv,noheader,nounits 2>&1
+          if ($procs -and $procs.Trim() -ne "") {
+            $procLines = $procs
+          } else {
+            $procLines = "(none)"
+          }
+
+          # Print to log.
+          Write-Host "GPU      : $gpuName"
+          Write-Host "Driver   : $driver"
+          Write-Host "Memory   : $memUsed / $memTotal MiB"
+          Write-Host "GPU util : $utilGpu %"
+          Write-Host "Compute processes:"
+          Write-Host $procLines
+
+          # Write to step summary.
+          $summary = @"
+          ## RBPC GPU smoke
+
+          | Field | Value |
+          |---|---|
+          | GPU | $gpuName |
+          | Driver | $driver |
+          | Memory used / total | $memUsed / $memTotal MiB |
+          | GPU utilisation | $utilGpu % |
+
+          ### Running compute processes
+          ``````
+          $procLines
+          ``````
+          "@
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+      - name: Cleanup — remove job workspace and old runner logs
+        if: always()
+        shell: powershell
+        run: |
+          # --- Clear RUNNER_TEMP (the shared temp folder for this job) ---
+          # RUNNER_TEMP = <runner_root>\_work\_temp (set by the runner).
+          $runnerTemp = $env:RUNNER_TEMP
+          if ($runnerTemp -and (Test-Path $runnerTemp)) {
+            Get-ChildItem -Path $runnerTemp -Force -ErrorAction SilentlyContinue |
+              ForEach-Object {
+                Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
+                Write-Host "Removed from RUNNER_TEMP: $($_.Name)"
+              }
+          }
+
+          # --- Clear GITHUB_WORKSPACE (this job's checkout folder; no checkout here) ---
+          # Remove any stale files left by a prior run, but not the directory itself.
+          $gws = $env:GITHUB_WORKSPACE
+          if ($gws -and (Test-Path $gws)) {
+            Get-ChildItem -Path $gws -Force -ErrorAction SilentlyContinue |
+              ForEach-Object {
+                Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
+                Write-Host "Removed from GITHUB_WORKSPACE: $($_.Name)"
+              }
+          }
+
+          # --- runner _diag logs older than 14 days ---
+          # Resolve runner root from RUNNER_WORKSPACE.
+          # RUNNER_WORKSPACE = <runner_root>\_work\<repo_name>
+          # Two Split-Path calls: parent = <runner_root>\_work, parent of that = <runner_root>.
+          $runnerRoot = $null
+          if ($env:RUNNER_WORKSPACE) {
+            $candidate = Split-Path (Split-Path $env:RUNNER_WORKSPACE -Parent) -Parent
+            # Only accept if it looks like a runner root (has _work and either _diag or .runner).
+            $hasWork  = Test-Path (Join-Path $candidate "_work")
+            $hasDiag  = Test-Path (Join-Path $candidate "_diag")
+            $hasToken = Test-Path (Join-Path $candidate ".runner")
+            if ($hasWork -and ($hasDiag -or $hasToken)) {
+              $runnerRoot = $candidate
+              Write-Host "Runner root (resolved): $runnerRoot"
+            } else {
+              Write-Host "Resolved candidate '$candidate' does not look like a runner root (missing _work + (_diag|.runner))."
+            }
+          }
+
+          # Fallback to the documented default location.
+          if (-not $runnerRoot) {
+            $fallback = "C:\Users\raymo\actions-runner"
+            $hasWork  = Test-Path (Join-Path $fallback "_work")
+            $hasDiag  = Test-Path (Join-Path $fallback "_diag")
+            $hasToken = Test-Path (Join-Path $fallback ".runner")
+            if ($hasWork -and ($hasDiag -or $hasToken)) {
+              $runnerRoot = $fallback
+              Write-Host "Runner root (fallback): $runnerRoot"
+            } else {
+              Write-Host "Fallback '$fallback' also does not look like a runner root — skipping _diag cleanup."
+            }
+          }
+
+          if ($runnerRoot) {
+            $diagDir = Join-Path $runnerRoot "_diag"
+            if (Test-Path $diagDir) {
+              $cutoff = (Get-Date).AddDays(-14)
+              $old = Get-ChildItem -Path $diagDir -File | Where-Object { $_.LastWriteTime -lt $cutoff }
+              if ($old) {
+                $old | ForEach-Object {
+                  Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue
+                  Write-Host "Deleted diag log: $($_.Name)"
+                }
+              } else {
+                Write-Host "No diag logs older than 14 days."
+              }
+            } else {
+              Write-Host "_diag not found at $diagDir — skipping."
+            }
+
+            # Print runner folder size after cleanup.
+            $size = (Get-ChildItem -Recurse -Force $runnerRoot -ErrorAction SilentlyContinue |
+                     Measure-Object -Property Length -Sum).Sum
+            $sizeMB = [math]::Round($size / 1MB, 1)
+            Write-Host "Runner folder size after cleanup: $sizeMB MB"
+          }

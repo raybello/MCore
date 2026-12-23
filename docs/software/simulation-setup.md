@@ -214,3 +214,31 @@ simulator is a child process and exits with it.
 | Electron does not start on Linux CI | no SUID sandbox helper | pass `--no-sandbox` only there (as CI does) |
 | CI `twin-native (macos-latest)` cancelled after 15 min with 0 steps, annotation "The job was not acquired by Runner of type hosted even after multiple attempts" | GitHub's hosted macOS arm64 pool gave the job no runner; GitHub cancels it itself at 900 s and `timeout-minutes` does not count that wait ([MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/)) | nothing to fix in the code: `code-units.yml` retries the leg once (`twin-native (macos-latest, retry)`) and `twin-native (macos-latest) verdict` passes only if an attempt ran and passed; when it says "Did not run", re-run the failed jobs before merging a twin-checker or SW-ORC change |
 | port 8000 in use | another server | `--port 8001` and the same address in the app |
+
+## 11. RBPC self-hosted GPU runner
+
+RBPC is the self-hosted Windows GPU runner (Windows 11 Pro, RTX 5070 Ti) used by GPU-intensive CI
+tasks (Isaac Sim, reinforcement-learning training). It is registered with the labels
+`[self-hosted, windows, rbpc, gpu]`.
+
+**Smoke test.** A manual-only workflow verifies the runner is healthy — `nvidia-smi` present and
+responsive, driver version, GPU memory and utilisation, and running compute processes — and cleans up
+its own workspace and old runner `_diag` logs (files older than 14 days).
+`rbpc-smoke.yml` is the only RBPC workflow on `main` until PR #112 lands.
+
+```sh
+gh workflow run rbpc-smoke.yml -R raybello/MCore --ref main
+```
+
+The workflow writes a summary table to the GitHub Actions step summary. It never loads models or
+starts Isaac Sim; it is read-only except for the cleanup step.
+
+**Concurrency.** The workflow uses `concurrency: { group: rbpc-gpu, cancel-in-progress: false }` —
+the same group as the `isaac-rl-visuals` job in PR #112 — so GPU-using jobs never overlap.
+
+**Security.** The workflow is `workflow_dispatch` only. It does not run on push or pull requests,
+which could allow untrusted code to run on the self-hosted machine (public-repo rule).
+
+See [`.github/workflows/rbpc-smoke.yml`](../../.github/workflows/rbpc-smoke.yml) for the full source.
+The runbook for configuring and re-registering the runner will be in `docs/operations/rbpc-actions-runner.md`
+once PR #112 lands.
