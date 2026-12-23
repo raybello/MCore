@@ -60,10 +60,27 @@ def test_plan_mode_refuses_a_tilt_between_the_margin_and_the_bound():
     assert v and v[0].rule_mm == pytest.approx(bound - tw.TILT_PLAN_MARGIN_DEG)
 
 
+def _stored_wafer_leg():
+    """A stored RRT wafer leg (fork, wafer on, 3+ waypoints) from transits.json, with its scene: re-checked on use, not
+    re-planned (the orc CI job plans no leg online it can take from the store, coordinator 2026-12-22)."""
+    import json
+
+    from mcore_orc.cell import TRANSITS
+    for ctx, legs in sorted(json.loads(TRANSITS.read_text())["legs"].items()):
+        tool, wafer, locs, _excl, own, lids = json.loads(ctx)
+        for qa, qb, path in legs:
+            if tool == "fork" and wafer and len(path) >= 3 and "RCK" in own and len(own) == 2:
+                return {"q0": qa, "q1": qb, "loc": dict(locs), "own": tuple(own), "lids": dict(lids)}
+    pytest.skip("no stored wafer leg")
+
+
 def test_a_planned_wafer_leg_stays_under_the_plan_margin_on_dense_samples():
+    # LEG (above) starts at 29.97 deg, over bound - margin, so no plan of it can pass; this takes a stored wafer leg
+    # instead, so the dense-sample assertion is exercised on a real planned path (MCORE-266)
     from mcore_orc.cell import Cell
     cell = asyncio.run(Cell.simulated())
     tw = cell.twin
+    leg = _stored_wafer_leg()
     seen = []
     orig = tw._with_tilt
 
@@ -72,9 +89,18 @@ def test_a_planned_wafer_leg_stays_under_the_plan_margin_on_dense_samples():
         return orig(r, samples, tool, wafer)
 
     tw._with_tilt = spy
-    path, chk = cell.plan_transit(LEG["q0"], LEG["q1"], "fork", True, locs=LEG["loc"], own=LEG["own"])
+    st = next(s for s in leg["own"] if s != "RCK")
+    from_hub = np.allclose(leg["q0"], K.hub(True), atol=0.05)        # a stored leg runs station <-> the wafer hub
+    path, chk = cell.plan_transit(leg["q0"], leg["q1"], "fork", True, locs=leg["loc"], own=leg["own"],
+                                  lids=leg["lids"], from_station="RCK" if from_hub else st,
+                                  to_station=st if from_hub else "RCK")
     assert seen and all(s > 0 for s in seen)                              # every check of the plan in plan mode
     assert tw._tilt_plan == 0
-    if chk.ok:
-        assert max(_tilts([LEG["q0"]] + path)) <= tw.tilt_bound_deg() - tw.TILT_PLAN_MARGIN_DEG + 1e-9
-    assert np.isfinite(max(_tilts([LEG["q0"], LEG["q1"]])))
+    assert chk.ok, chk.messages
+    assert max(_tilts([leg["q0"]] + path)) <= tw.tilt_bound_deg() - tw.TILT_PLAN_MARGIN_DEG + 1e-9
+    # and LEG's own start is refused by the planner (bound - margin)
+    tw._tilt_plan = 1
+    try:
+        assert not tw.pose_ok(LEG["q0"], "fork", True, LEG["own"])
+    finally:
+        tw._tilt_plan = 0

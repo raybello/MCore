@@ -8,8 +8,8 @@ shipped rules and saves them into ``twin/data/transits.json``. The file's geomet
 them like every other stored leg; each leg is re-checked before use. ``tests/test_online_plan.py`` keeps one short
 leg planned online through the Python checker.
 
-The contexts:
-- ``tests/test_tilt_plan_margin.py``: the wafer leg ``LEG`` (fork, wafer on, own RCK);
+The contexts (``tests/test_tilt_plan_margin.py`` takes a stored wafer leg itself: its ``LEG`` starts above the
+planner's tilt bound and never plans):
 - ``tests/test_engine.py::test_dry_run_reports_pairs_and_mode``: the transfer WIO-CAS slot 1 -> CTS-SPN (manual mode);
 - ``tests/test_wet_window.py``: park -> the WET pick entry (fork, no wafer, WET-BNC lid open).
 
@@ -33,15 +33,11 @@ async def main() -> None:
     from mcore_orc.engine import dry_run
     from mcore_orc.packml import Mode
     from mcore_orc.paths import import_iob_sim
-    from test_tilt_plan_margin import LEG
     import_iob_sim()
     out = []
-    # 1. the tilt test's wafer leg
     c = await Cell.simulated(twin_exclusions=SIM_EXCLUSIONS)
     try:
-        _path, chk = c.plan_transit(LEG["q0"], LEG["q1"], "fork", True, locs=LEG["loc"], own=LEG["own"])
-        out.append(("tilt LEG", chk.status))
-        # 2. the engine test's direct transfer
+        # 1. the engine test's direct transfer (red by design: the WIO-PAL interlock it asserts)
         c.packml.set_mode(Mode.MANUAL)
         c.model.load_cassette([1])
         d = dry_run(c, [{"action": "transfer", "args": {"from": "WIO-CAS", "slot": 1, "to": "CTS-SPN"}}])
@@ -49,7 +45,7 @@ async def main() -> None:
         c.save_transits()
     finally:
         await c.close()
-    # 3. the WET window test's transit (a fresh cell, as the test builds one)
+    # 2. the WET window test's transit (a fresh cell, as the test builds one)
     c = await Cell.simulated(twin_exclusions=SIM_EXCLUSIONS)
     try:
         (w,) = c.model.load_cassette([1])
