@@ -71,6 +71,17 @@ def _twin_station(st: str) -> str:
     return twin_station(st)
 
 
+REPORT_VIOLATIONS = 100
+
+
+def _worst(violations) -> list[dict]:
+    """The dry-run report's violations: the worst REPORT_VIOLATIONS (red first, then the furthest under their rule),
+    so a deep self-collision is not crowded out by contacts listed before it; ``parts`` still names every one."""
+    def key(v):
+        return (-RANK.get(v.status, 0), v.distance_mm - (v.rule_mm if v.rule_mm > -1e8 else 0.0))
+    return [v.as_dict() for v in sorted(violations, key=key)[:REPORT_VIOLATIONS]]
+
+
 def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float = 100.0, model=None,
             use_cache: bool = True, force_recompute: bool = False, recipe_meta: dict | None = None) -> dict:
     """Plan every step without moving anything; returns per-step status, failing pairs, parts and refusals."""
@@ -136,7 +147,7 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
                                                   to_station=_twin_station(mo.plan.station))
                         res["motions"].append({"path": f"transit to {mo.plan.name}", "status": ct.status,
                                                "joint_margin_deg": round(ct.joint_margin_deg, 1),
-                                               "violations": [v.as_dict() for v in ct.violations][:20],
+                                               "violations": _worst(ct.violations),
                                                "parts": sorted({f"{v.b}/{v.b_part}" for v in ct.violations if v.b_part})})
                         if RANK[ct.status] > RANK[res["status"]]:
                             res["status"] = ct.status
@@ -152,7 +163,7 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
                                                       from_station="WET-BNC", to_station="RCK")
                             res["motions"].append({"path": "WET exit to park (shutter open)", "status": cp.status,
                                                    "joint_margin_deg": round(cp.joint_margin_deg, 1),
-                                                   "violations": [v.as_dict() for v in cp.violations][:20],
+                                                   "violations": _worst(cp.violations),
                                                    "parts": sorted({f"{v.b}/{v.b_part}" for v in cp.violations
                                                                     if v.b_part})})
                             if RANK[cp.status] > RANK[res["status"]]:
@@ -160,7 +171,7 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
                             q_cur, last = hold, "RCK"
                     res["motions"].append({"path": mo.plan.name, "status": c.status,
                                            "joint_margin_deg": round(c.joint_margin_deg, 1),
-                                           "violations": [v.as_dict() for v in c.violations][:20],
+                                           "violations": _worst(c.violations),
                                            "parts": sorted({f"{v.b}/{v.b_part}" for v in c.violations if v.b_part})})
                     if RANK[c.status] > RANK[res["status"]]:
                         res["status"] = c.status

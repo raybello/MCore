@@ -85,7 +85,13 @@ def test_the_shipped_table_is_complete_when_present(tw):
     if pc is None:
         pytest.skip("no plan clearance table in this checkout")
     assert pc["base_mm"] == tw.PLAN_MARGIN
-    assert len(pc["speed_names"]) == len(pc["speed_edges_mm_s"]) + 1
+    # the measured classes cover every speed class the arm runs (devices/arm.SPEED_MM_S: free 250 mm/s at most); the
+    # table keeps the edges above them unmeasured (the arm never moves faster), so no lookup reaches a missing class
+    from mcore_orc.devices.arm import SPEED_MM_S
+    names, edges = pc["speed_names"], pc["speed_edges_mm_s"]
+    for sp in SPEED_MM_S.values():
+        i = next((k for k, e in enumerate(edges) if sp <= e), len(names) - 1)
+        assert i < len(names), (sp, names, edges)
     for n in pc["speed_names"]:
         assert pc["body_mm"].get(n), f"speed class {n} has no measured bodies"
 
@@ -145,13 +151,19 @@ def test_a_self_pair_takes_the_smaller_of_the_corner_and_the_closest_point_bound
     assert tw.clearance_need_mm(p, None) == pytest.approx(0.5 + 0.5)
 
 
-def test_the_planner_keeps_the_self_check_at_the_plain_plan_margin(tw, table):
+def test_the_planner_uses_the_per_pair_self_margins(tw, table):
+    # coordinator 2026-12-22: the planner's self pairs use each pair's own need (Twin.self_margin_table, native
+    # Model.self_margins), not the plain plan margin; the near pairs (selfcol.NEAR_PAIRS) are contact only (0)
+    from mcore_orc.twin.selfcol import NEAR_PAIRS
     table(_table(slow=5.0, fast=5.0))
     tw._tilt_plan += 1
     try:
         assert tw.rrt_margin_mm() == pytest.approx(tw.PLAN_MARGIN + 5.0)   # static pairs: + the tracking margin
+        tbl = tw.self_margin_table()
+        assert all(tbl[p] == 0.0 for p in NEAR_PAIRS)
+        far = [v for p, v in tbl.items() if p not in NEAR_PAIRS]
+        assert far and min(far) >= tw.PLAN_MARGIN
         import inspect
-        src = inspect.getsource(Twin.pose_ok)
-        assert "selfcheck.ok(q_deg, tool, wafer, margin=self.PLAN_MARGIN" in src   # self pairs: the plain margin
+        assert "margin=self.self_margin_table()" in inspect.getsource(Twin.pose_ok)
     finally:
         tw._tilt_plan -= 1
