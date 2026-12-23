@@ -31,6 +31,12 @@ from .. import kinematics as K
 DATA = Path(__file__).resolve().parent / "data" / "b601dm_collision.npz"
 LINKS = ["base_link", "link1", "link2", "link3", "link4", "link5", "link6"]
 SELF_RULE_MM = 5.0
+# Near pairs: links i and i+2, joined through one joint. They are kept apart on the real arm by the joint limits, not by
+# clearance, and their closest approach is structural (link4-link6 0.06 mm exact at J5 ~ 0). Contact only: rule 0, no
+# plan margin and no tracking D in plan mode (coordinator 2026-12-22, N2; ADR-0025, SW-ORC design 8.3). Explicit, not
+# inferred; the native checker's index rule (b - a == 2 over LINKS) gives the same five pairs.
+NEAR_PAIRS = frozenset(frozenset(p) for p in (("base_link", "link2"), ("link1", "link3"), ("link2", "link4"),
+                                              ("link3", "link5"), ("link4", "link6")))
 NEAR_RULE_MM = 0.0  # links one link apart (i, i+2): their closest approach is structural (link4-link6 1.6 mm at J5 = 0)
 TOOL_BODIES = ("tool-fork", "tool-none", "tool-docking", "fork-neck", "fork-tines", "wafer")
 MOUNTED_ON = {"tool-fork": "link6", "tool-none": "link6", "tool-docking": "link6"}
@@ -205,7 +211,8 @@ class SelfCheck:
     def check(self, q_deg, tool=None, wafer=False, margin: float = 0.0, first_failure: bool = False,
               report_allowed: bool = False, precomputed=None):
         """Pair results (a, "SELF", b, distance, rule, status); with first_failure, stop at the first failing pair."""
-        key = (tuple(round(float(v), 3) for v in q_deg), tool, bool(wafer), margin, first_failure, report_allowed)
+        mkey = margin if isinstance(margin, (int, float)) else ("table", id(margin))
+        key = (tuple(round(float(v), 3) for v in q_deg), tool, bool(wafer), mkey, first_failure, report_allowed)
         hit = self._cache.get(key)
         if hit is not None:
             return hit
@@ -224,9 +231,12 @@ class SelfCheck:
         for a, b in self.pairs(objs):
             oa, da, alo, ahi, ha, ca, pa = objs[a]
             ob, db, blo, bhi, hb, cb, pb = objs[b]
-            near = a in LINKS and b in LINKS and LINKS.index(b) - LINKS.index(a) == 2
+            near = frozenset((a, b)) in NEAR_PAIRS
             base_rule = NEAR_RULE_MM if near else SELF_RULE_MM
-            rule = base_rule + margin
+            # margin: a number, or the planner's per-pair table (Twin.self_margin_table); near pairs never get one
+            m_ab = 0.0 if near else (float(margin) if isinstance(margin, (int, float))
+                                     else float(margin.get(frozenset((a, b)), 0.0)))
+            rule = base_rule + m_ab
             gx = max(blo[0] - ahi[0], alo[0] - bhi[0], 0.0)
             gy = max(blo[1] - ahi[1], alo[1] - bhi[1], 0.0)
             gz = max(blo[2] - ahi[2], alo[2] - bhi[2], 0.0)
@@ -256,10 +266,10 @@ class SelfCheck:
             d_cons = min(d, 0.0) if d <= 0 else d - da - db - ABS_ERR
             d_cons = refine_pair(a, oa, da, b, ob, db, d_cons)   # L1b: the full vendor mesh where it decides
             status = "red" if d_cons <= 0 else ("amber" if d_cons < rule else "ok")
-            if near and margin == 0.0 and d_cons > 0:
+            if near and d_cons > 0:   # contact only (NEAR_PAIRS)
                 status = "ok"
             floor = self.floors.get(frozenset((a, b)))
-            if floor is not None and status == "amber" and d_cons >= floor + margin:
+            if floor is not None and status == "amber" and d_cons >= floor + m_ab:
                 status = "ok"  # named provisional floor (simulation only, logged)
             if status != "ok" and frozenset((a, b)) in self.allowed:
                 status = "ok"  # named provisional allowance (simulation only, logged in the twin warnings)

@@ -402,6 +402,22 @@ move in every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1°
   - `tests/test_plan_link_refine.py`.
   - `twin-native/tests/test_seat_rule_parity.py`.
 
+**Self pairs in plan mode (coordinator 2026-12-22, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/)).**
+* **Near pairs are contact only.** The near pairs are links i and i+2, joined through one joint: base_link–link2,
+  link1–link3, link2–link4, link3–link5, link4–link6 (`selfcol.NEAR_PAIRS`, explicit; the native index rule gives the
+  same five).
+  - They keep rule 0, with no plan margin and no tracking D.
+  - On the real arm the joint limits keep them apart, not clearance. Their closest approach is structural:
+    link4–link6 is 0.06 mm exact at J5 ≈ 0.
+  - The first-order lever overstates their displacement near the joint axis.
+* **The joint-limit guard holds them.** Every pose, planned or checked, keeps ≥ 10° from the URDF (vendor) joint limits
+  (`rules.joint_margin_deg`, Python and native with parity). The largest measured tracking error under drive mode (c)
+  is 0.160 / 0.175 / 0.143 / 0.180 / 0.153 / 0.165° for J1–J6 (`calcs/self_pair_lever.json`).
+* **Every other self pair keeps rule + 0.5 + its D.** The planner now applies the same per-pair need
+  (`Twin.self_margin_table`; native `Model.self_margins`), instead of the plain 0.5 mm scalar. RRT paths therefore meet
+  the whole-path check by construction.
+* Plan rules version 4.
+
 **The rules apply to the executed arm (owner decision 2026-12-21, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), Q18).**
 * **The rule.**
   - Every rule above holds for the arm as it actually moves, not only for the commanded path; ICD-03 and ICD-10 say the

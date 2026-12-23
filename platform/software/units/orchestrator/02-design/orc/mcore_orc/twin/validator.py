@@ -62,8 +62,9 @@ def load_config() -> dict:
 
 # Bump when the plan-mode rules change in code (Twin._with_tilt / Twin._with_clearance): stored transits and the
 # recipe-path cache planned under other rules are invalid even when the geometry hash is the same (MCORE-266).
-PLAN_RULES_VERSION = "3"   # 1: tilt margin + DR tracking clearance margin; 2: the fork seat rule (ADR-0025); 3: twin
-# distances as lower bounds (bound rows, rigorous link deviations, full-mesh and plan-mode refinement; design 8.3)
+PLAN_RULES_VERSION = "4"   # 1: tilt margin + DR tracking clearance margin; 2: the fork seat rule (ADR-0025); 3: twin
+# distances as lower bounds (bound rows, rigorous link deviations, full-mesh and plan-mode refinement; design 8.3);
+# 4: near self pairs contact only, the planner's per-pair self margins (coordinator 2026-12-22)
 
 
 def plan_rules_hash() -> str:
@@ -762,6 +763,31 @@ class Twin:
             return dv, rv
         return ds, rs
 
+    def self_margin_table(self) -> dict:
+        """The planner's per-pair self margin over the self rule (coordinator 2026-12-22): in plan mode with the clearance
+        table each pair's need (base + its measured relative D over every speed class, as a transit), else the plain
+        plan margin; near pairs (selfcol.NEAR_PAIRS) 0, contact only. Cached per plan state."""
+        from .selfcol import LINKS, NEAR_PAIRS, TOOL_BODIES
+        pc = self.plan_clearance() if self._tilt_plan > 0 else None
+        key = (pc is not None, id(pc), self.PLAN_MARGIN)
+        hit = getattr(self, "_self_margin_cache", None)
+        if hit is not None and hit[0] == key:
+            return hit[1]
+        names = list(LINKS) + list(TOOL_BODIES)
+        tbl = {}
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                fs = frozenset((a, b))
+                if fs in NEAR_PAIRS:
+                    tbl[fs] = 0.0
+                elif pc is None:
+                    tbl[fs] = float(self.PLAN_MARGIN)
+                else:
+                    tbl[fs] = max(float(self.PLAN_MARGIN),
+                                  self.clearance_need_mm(PairResult(a, "SELF", b, 0.0, 0.0, "ok"), None))
+        self._self_margin_cache = (key, tbl)
+        return tbl
+
     def refine_extra(self) -> float:
         """How far above its rule a static distance can still decide a check: 0 outside plan mode, else the clearance
         table's largest need over the rule (base + the largest D). A1 re-measures a fork or tool distance per part
@@ -905,9 +931,9 @@ class Twin:
                 self.paddle_tilt_deg(q_deg) > bound - self.TILT_PLAN_MARGIN_DEG:
             return False
         fr, placed = self._placed_with_frames(q_deg, tool, wafer)
-        # self pairs keep the plain plan margin here: their tracking need is per pair (the lever at the closest
-        # point) and the whole-path check (_with_clearance) applies it (the native pose_ok: Model.self_plan_margin)
-        if not self.selfcheck.ok(q_deg, tool, wafer, margin=self.PLAN_MARGIN, precomputed=(fr, placed)):
+        # self pairs: each at its own need (Twin.self_margin_table: in plan mode with the table, base + its measured
+        # relative D; near pairs 0), so planned paths meet the whole-path check (native pose_ok: Model.self_margins)
+        if not self.selfcheck.ok(q_deg, tool, wafer, margin=self.self_margin_table(), precomputed=(fr, placed)):
             return False
         self._q_now = q_deg
         self._handoff_now = None   # the planner never plans a hand-off segment
@@ -1406,9 +1432,12 @@ class Twin:
         if self._tilt_plan <= 0 or self.plan_clearance() is None:
             return r
         bad = []
+        from .selfcol import NEAR_PAIRS
         for p in r.min_by_pair:
             if p.status != "ok" or p.rule_mm <= -1e8 or p.a == "joints":
                 continue
+            if p.b == "SELF" and frozenset((p.a, p.b_part)) in NEAR_PAIRS:
+                continue   # near pairs: contact only, no plan margin and no D (coordinator 2026-12-22)
             need = self.clearance_need_mm(p, self.plan_speed_mm_s)
             if p.distance_mm - p.rule_mm < need:
                 bad.append((p, need))

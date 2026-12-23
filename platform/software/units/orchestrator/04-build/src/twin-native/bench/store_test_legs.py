@@ -27,14 +27,13 @@ sys.path.insert(0, str(ORC / "tests"))
 
 
 async def main() -> None:
-    from test_tilt_plan_margin import LEG
-
     from mcore_orc import poses as P
     from mcore_orc.cell import Cell
     from mcore_orc.cli import SIM_EXCLUSIONS
     from mcore_orc.engine import dry_run
     from mcore_orc.packml import Mode
     from mcore_orc.paths import import_iob_sim
+    from test_tilt_plan_margin import LEG
     import_iob_sim()
     out = []
     # 1. the tilt test's wafer leg

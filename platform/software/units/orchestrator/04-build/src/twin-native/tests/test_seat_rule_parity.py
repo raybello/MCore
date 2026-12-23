@@ -76,3 +76,26 @@ def test_plan_mode_link_refinement_parity(pair):
             twin._plan_clear, twin._plan_clear_loaded = None, False
     finally:
         S.open_all(twin, 0.0)
+
+
+def test_plan_mode_pose_ok_per_pair_self_margins_parity(pair):
+    # coordinator 2026-12-22: the planner's self pairs use per-pair needs (Twin.self_margin_table / Model.self_margins)
+    # and near pairs are contact only; Python and native pose_ok agree on random poses in plan mode with the table
+    import numpy as np
+    from mcore_orc import kinematics as K
+    twin, native = pair
+    twin.sync_tools(S.FORK)
+    if twin.plan_clearance() is None:
+        pytest.skip("no clearance table")
+    twin._tilt_plan += 1
+    try:
+        rng = np.random.default_rng(42)
+        lo, hi = np.degrees(K.Q_LO), np.degrees(K.Q_HI)
+        agree = 0
+        for _ in range(150):
+            q = [float(v) for v in np.clip(np.array(K.PARK_DEG) + rng.normal(0, 30, 6), lo + 11, hi - 11)]
+            assert twin.pose_ok(q, "fork", False, ("RCK",)) == native.pose_ok(q, "fork", False, ("RCK",)), q
+            agree += 1
+        assert agree == 150
+    finally:
+        twin._tilt_plan -= 1

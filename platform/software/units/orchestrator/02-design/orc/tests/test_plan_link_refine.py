@@ -114,3 +114,17 @@ def test_the_hull_is_never_above_the_exact_value(tw):
             assert exact >= p.distance_mm - 0.02, (q, p.a, p.b, p.distance_mm, exact)
             checked += 1
     assert checked >= 20, checked
+
+
+def test_near_self_pairs_are_contact_only_in_plan_mode(tw, plan_mode):
+    # coordinator 2026-12-22 (N2): links i and i+2 keep rule 0 with no plan margin and no D; other self pairs keep theirs
+    from mcore_orc.twin.selfcol import NEAR_PAIRS
+    assert {tuple(sorted(p)) for p in NEAR_PAIRS} == {("base_link", "link2"), ("link1", "link3"), ("link2", "link4"),
+                                                       ("link3", "link5"), ("link4", "link6")}
+    plan_mode(1.0)
+    tbl = tw.self_margin_table()
+    assert all(tbl[p] == 0.0 for p in NEAR_PAIRS)
+    assert tbl[frozenset(("link2", "link5"))] > tw.PLAN_MARGIN
+    q = [-47.8, -72.0, -33.8, 39.1, -2.6, -29.2]   # J5 ~ 0: link4-link6 structurally ~0.06 mm apart
+    r = tw.check_path([q, q], "fork", False, ("RCK",))
+    assert not [v for v in r.violations if v.b == "SELF" and frozenset((v.a, v.b_part)) in NEAR_PAIRS]

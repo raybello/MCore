@@ -381,6 +381,15 @@ class NativeTwin:
         self.model.plan_margin = float(f() if f is not None else self.twin.PLAN_MARGIN)
         if hasattr(self.model, "self_plan_margin"):   # self pairs: the plain plan margin (the path check adds theirs)
             self.model.self_plan_margin = float(self.twin.PLAN_MARGIN)
+        f = getattr(self.twin, "self_margin_table", None)
+        if f is not None and hasattr(self.model, "self_margins"):   # the per-pair table (Twin.self_margin_table)
+            tbl, n = f(), len(SELF_NAMES)
+            m = [float(self.twin.PLAN_MARGIN)] * (n * n)
+            for i, a in enumerate(SELF_NAMES):
+                for j, b in enumerate(SELF_NAMES):
+                    if i != j:
+                        m[i * n + j] = float(tbl.get(frozenset((a, b)), self.twin.PLAN_MARGIN))
+            self.model.self_margins = m
 
     def pose_ok(self, q_deg, tool=None, wafer=False, own_station=None) -> bool:
         self._plan_margin()

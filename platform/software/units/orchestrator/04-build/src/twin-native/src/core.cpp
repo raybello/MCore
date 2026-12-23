@@ -132,6 +132,8 @@ struct Model {
   // and the whole-path check applies it; the RRT keeps the plain plan margin on self pairs
   double self_plan_margin = std::numeric_limits<double>::quiet_NaN();
   double refine_extra = 0.0;  // A1: per-part refinement only below rule + this (Twin.refine_extra)
+  // the planner's per-pair self margin (Twin.self_margin_table), N_SELF x N_SELF in SELF_NAMES order; empty = the scalar
+  std::vector<double> self_margins;
   Q q_lo, q_hi;                  // rad
   std::array<Vec3, 3> t_tcp;     // fork, none, docking
   std::vector<Moving> moving;    // link1..link6, tool-fork, tool-none, tool-docking, fork-neck, fork-tines, wafer
@@ -391,9 +393,11 @@ static double refine_self(const Mesh *fa, const Mesh *ga, double da, const coal:
 }
 
 // ---------------------------------------------------------------- arm self-collision (selfcol.SelfCheck._check)
+// `use_table`: the planner's per-pair margins (Model.self_margins) replace `margin` (pose_ok only). Near pairs
+// (links i and i+2: selfcol.NEAR_PAIRS) are contact only, with no margin (coordinator 2026-12-22, N2).
 static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::array<Mat4, 7> &fr,
                        const std::vector<Placed> &placed, double margin, bool first_failure, std::vector<Pair> *out,
-                       const Best *best = nullptr) {
+                       const Best *best = nullptr, bool use_table = false) {
   struct Obj {
     const Mesh *geom = nullptr, *hull = nullptr, *coarse = nullptr, *full = nullptr;
     coal::Transform3s tf;
@@ -429,7 +433,10 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     const Obj &A = o[a], &B = o[b];
     bool near = a < N_LINKS && b < N_LINKS && b - a == 2;
     double base = near ? 0.0 : 5.0;  // NEAR_RULE_MM, SELF_RULE_MM
-    double rule = base + margin;
+    const double m_ab = near ? 0.0
+                             : (use_table && M.self_margins.size() == N_SELF * N_SELF ? M.self_margins[a * N_SELF + b]
+                                                                                       : margin);
+    double rule = base + m_ab;
     auto emit = [&](double d, int status, bool bound) {
       if (out) out->push_back({a, SELF, b, -1, pyround(d, 2), base, status, bound});
     };
@@ -463,9 +470,9 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     double dc = d <= 0 ? std::min(d, 0.0) : d - A.dev - B.dev;
     dc = refine_self(A.full, A.geom, A.dev, A.tf, B.full, B.geom, B.dev, B.tf, dc);  // L1b
     int status = dc <= 0 ? RED : (dc < rule ? AMBER : OK);
-    if (near && margin == 0.0 && dc > 0) status = OK;
+    if (near && dc > 0) status = OK;  // contact only
     auto fl = c.floors.find({a, b});
-    if (fl != c.floors.end() && status == AMBER && dc >= fl->second + margin) status = OK;
+    if (fl != c.floors.end() && status == AMBER && dc >= fl->second + m_ab) status = OK;
     emit(dc, status, false);
     if (status != OK) {
       all_ok = false;
@@ -1233,7 +1240,7 @@ static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
   int czone = cradle_zone_of(M, c, q, fr, at_park);
   std::vector<Placed> placed = placed_moving(M, fr, c.tool, c.wafer);
   const double SELF_MARGIN = std::isnan(M.self_plan_margin) ? PLAN_MARGIN : M.self_plan_margin;
-  if (!self_check(M, c, q, fr, placed, SELF_MARGIN, true, nullptr)) return false;
+  if (!self_check(M, c, q, fr, placed, SELF_MARGIN, true, nullptr, nullptr, true)) return false;
   const int ns = static_cast<int>(M.statics.size());
   for (const Placed &p : placed) {
     const Moving &body = M.moving[p.body];
@@ -1467,7 +1474,7 @@ PYBIND11_MODULE(_core, mod) {
   py::class_<Model>(mod, "Model")
       .def(py::init<>())
 #define F(n) .def_readwrite(#n, &Model::n)
-      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(plan_margin) F(self_plan_margin) F(refine_extra) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
+      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(plan_margin) F(self_plan_margin) F(refine_extra) F(self_margins) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
       F(links);
 #undef F
 

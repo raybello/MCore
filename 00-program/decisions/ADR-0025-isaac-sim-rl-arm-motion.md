@@ -308,6 +308,14 @@ seat faces like the wafer's, so the fork could pass 0.97 mm into the CUR-HOT M02
   tracking (D) and repeatability (ICD-03 ±0.2 mm) terms, not to the geometry.
 - Details: SW-ORC design 8.3.
 
+**Near self pairs are contact only (coordinator 2026-12-22).**
+- Links i and i+2 are joined through one joint, and the joint limits keep them apart, not clearance. Their closest
+  approach is structural (link4–link6 0.06 mm at J5 ≈ 0).
+- So they keep rule 0 with no plan margin and no D. The ≥ 10° joint-limit guard holds them, against a measured
+  tracking error of ≤ 0.18° per joint.
+- Every other self pair keeps rule + 0.5 + D, and the planner now applies the same per-pair need.
+- Details: SW-ORC design 8.3.
+
 ## Phase 6 carry-forward
 
 - **Worst-case friction:** training uses μ_d = μ_s (Phase 2), and PhysX's slip onset follows μ_d. The Phase 6
