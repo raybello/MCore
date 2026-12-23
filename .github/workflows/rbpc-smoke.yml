@@ -51,7 +51,7 @@ jobs:
           }
 
           # Collect structured fields for the summary.
-          $fields = "name,driver_version,memory.used,memory.total,utilization.gpu"
+          $fields = "name,driver_version,memory.used,memory.total,utilization.gpu,temperature.gpu"
           $csv = & $smi --query-gpu=$fields --format=csv,noheader,nounits 2>&1
           if ($LASTEXITCODE -ne 0) {
             Write-Error "nvidia-smi --query-gpu failed: $csv"
@@ -64,22 +64,14 @@ jobs:
           $memUsed  = $cols[2].Trim()
           $memTotal = $cols[3].Trim()
           $utilGpu  = $cols[4].Trim()
-
-          # Running compute processes (may be empty when idle).
-          $procs = & $smi --query-compute-apps=pid,name,used_memory --format=csv,noheader,nounits 2>&1
-          if ($procs -and $procs.Trim() -ne "") {
-            $procLines = $procs
-          } else {
-            $procLines = "(none)"
-          }
+          $tempGpu  = $cols[5].Trim()
 
           # Print to log.
           Write-Host "GPU      : $gpuName"
           Write-Host "Driver   : $driver"
           Write-Host "Memory   : $memUsed / $memTotal MiB"
           Write-Host "GPU util : $utilGpu %"
-          Write-Host "Compute processes:"
-          Write-Host $procLines
+          Write-Host "GPU temp : $tempGpu C"
 
           # Write to step summary using plain string array (no here-string).
           # Here-strings + non-ASCII characters cause PS 5.1 parse errors when
@@ -93,11 +85,7 @@ jobs:
             "| Driver | $driver |",
             "| Memory used / total | $memUsed / $memTotal MiB |",
             "| GPU utilisation | $utilGpu % |",
-            "",
-            "### Running compute processes",
-            '```',
-            $procLines,
-            '```'
+            "| GPU temperature | $tempGpu C |"
           )
           ($lines -join "`n") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
 

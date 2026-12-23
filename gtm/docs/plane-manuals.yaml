@@ -58,5 +58,6 @@ pages:
     plane_title: MCore · Manual · RBPC Actions runner
     title: RBPC Actions runner (isaac-rl visuals)
     category: Operations & Runbooks
-    summary: how the self-hosted GitHub Actions runner on RBPC works, how to reconfigure, update, stop or remove it,
-      security, troubleshooting (MCORE-266)
+    summary: how the self-hosted GitHub Actions runner on RBPC works, how to reconfigure,
+      update, stop or remove it, security, troubleshooting (MCORE-266)
+    page_id: d2651ede-0810-43b8-807e-ab7c1bcd96ae

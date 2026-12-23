@@ -153,6 +153,11 @@ queue jobs that never start.
   (permission `contents: write`, to commit the images). Keep tokens and keys out of the runner folder and of the
   workflow.
 * **Only this repository.** The runner is registered to `raybello/MCore` alone.
+* **Log privacy.** This repository is public, so runner job logs are visible to anyone. Workflows must never print
+  the full `nvidia-smi` output (which lists every process using the GPU, including desktop apps), process name
+  tables, or other personal data. Use `nvidia-smi --query-gpu=name,driver_version,...` to print GPU numbers only.
+  The smoke job (`rbpc-smoke.yml`) and visuals job (`isaac-rl-visuals.yml`) follow this rule; a CI lint step
+  (`check_rbpc_smi`) fails any PR that introduces a bare `nvidia-smi` call without `--query-gpu` on an rbpc runner.
 
 ## 4. Troubleshooting
 
