@@ -218,6 +218,8 @@ def main() -> None:
         w = out["worst_distance_mm"].get(c, {}).get("twin_below_rule", {})
         print(f"  {c:20s} {v}  below-rule worst |d| {w.get('max_abs', float('nan')):.3f} "
               f"above twin {w.get('max_gpu_above_twin', float('nan')):.3f} (n {w.get('n', 0)})")
+    if not out["pass"]:   # exit criterion missed: the results are written, the caller (CI) stops here
+        sys.exit(1)
 
 
 if __name__ == "__main__":

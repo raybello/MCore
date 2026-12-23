@@ -117,14 +117,19 @@ jobs:
           (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
           $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
           & $env:PY scripts/capture_p2b_live.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Phase 3 · twin pack (WSL, SW-ORC), CMDP episode, evaluator visuals (img/p3_parity, heatmap, episode)
+      - name: Phase 3 · twin pack (WSL, SW-ORC), CMDP episode, parity, evaluator visuals (img/p3_parity, heatmap, episode)
         working-directory: ${{ env.RL }}
         run: |
           (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
           $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
           wsl nice -n 10 ~/venvs/mcore-twin/bin/python scripts/export_twin_pack.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # parity of the GPU evaluator against the native twin: outputs/p3/parity_states.json (WSL), then
+          # benchmarks/p3_clearance_parity.json and outputs/p3/parity_raw.json (GPU; exit 1 on a false negative)
+          wsl nice -n 10 ~/venvs/mcore-twin/bin/python scripts/p3_parity_states.py --n 500; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/verify_p3_clearance.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $env:PY scripts/p3_cmdp_episode.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $env:PY scripts/render_p3_visuals.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:ORC_PY scripts/write_p3_report.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Phase 3 Step 0 · park cradle vs CTS-SPN (img/p3_step0_*)
         working-directory: ${{ env.RL }}
         run: |
