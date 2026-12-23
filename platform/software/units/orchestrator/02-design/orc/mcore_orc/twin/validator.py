@@ -1501,15 +1501,44 @@ class Twin:
             if sb is None or not self._is_link_name(p.a):
                 keep.append((p, need))
                 continue
-            exact = self.exact_link_min(p.a, sb, samples, tool, wafer)
+            slack, exact = self._exact_link_slack(p.a, sb, samples, tool, wafer, p.rule_mm)
             if not math.isfinite(exact):
                 keep.append((p, need))
                 continue
             q = PairResult(p.a, p.b, p.b_part, round(exact, 2), p.rule_mm, p.status, p.bound)
             r.min_by_pair = [q if x is p else x for x in r.min_by_pair]
-            if exact - p.rule_mm < need:
+            if slack < need:
                 keep.append((q, need))
         return keep
+
+    def _exact_link_slack(self, link: str, sb, samples, tool, wafer, rule_mm: float) -> tuple[float, float]:
+        """The smallest exact distance less the pair's rule over the samples, and the exact distance there. A
+        structure part's rule depends on the pose (``_structure_rule``: the park cradle's fit and approach floors,
+        the seated link on its own head, named scoped contacts), so each sample takes its own rule, and samples
+        where the base check skips the pair do not count. The park exit shows why: link6 rests on its P09 cradle head
+        at park (-0.30 mm exact, a designed fit the base check skips) and that sample is not a miss of the approach
+        floor (MCORE-266)."""
+        i = next((k for k, s in enumerate(self.static) if s is sb), None)
+        struct = i is not None and bool(self._is_structure[i])
+        cradle = self._is_cradle(sb)
+        best, at = math.inf, math.inf
+        q_now = self._q_now
+        try:
+            for q in samples:
+                rule = rule_mm
+                if struct:
+                    self._q_now = q
+                    rule = self._structure_rule(link, sb)
+                    if rule is None:
+                        continue
+                for b_, m in self.placed_moving(q, tool, wafer):
+                    if b_.name == link:
+                        v, _res = self.link_value(b_, m, sb, _rot(m[:3, :3], m[:3, 3]), 0.0, cradle)
+                        if float(v) - rule < best:
+                            best, at = float(v) - rule, float(v)
+        finally:
+            self._q_now = q_now
+        return best, at
 
     def exact_link_min(self, link: str, sb, samples, tool, wafer) -> float:
         """The twin's exact distance (``link_value``) of a link to a static body, the minimum over the samples."""

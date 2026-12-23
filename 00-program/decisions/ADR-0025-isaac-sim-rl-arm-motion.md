@@ -316,6 +316,8 @@ seat faces like the wafer's, so the fork could pass 0.97 mm into the CUR-HOT M02
 - Every other self pair keeps rule + 0.5 + D, and the planner now applies the same per-pair need.
 - The whole-path check measures a short self pair at its need: its exact distance decides, not the hull bound that
   cleared the plain rule. This is a measurement fix, not a rule.
+- A link-to-structure pair is refined per sample at that sample's own rule, so the seated fit at park is not a miss
+  of the approach floor (measurement fix).
 - Details: SW-ORC design 8.3.
 
 ## Phase 6 carry-forward

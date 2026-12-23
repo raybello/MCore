@@ -155,3 +155,22 @@ def test_self_pair_bound_row_is_refined_at_its_need(tw):
             assert not [v for v in r.violations if v.a == "link3" and "link6" in v.b_part], r.messages
     finally:
         tw._tilt_plan -= 1
+
+
+def test_park_exit_seated_fit_is_not_a_plan_clearance_miss(tw):
+    # e2e-smoke run 2 (2026-12-23), the transit out of park under the shipped table: link6 rests on its P09 cradle
+    # head at park (-0.30 mm, a designed fit the base check skips). The plan-mode refinement took that sample as the
+    # pair's minimum against the approach floor (5 mm + 1.10 mm); each sample now takes its own rule and the skipped
+    # ones do not count.
+    path = [list(K.PARK_DEG), list(K.PARK_EXIT_DEG), [-137.8, -75.3, -38.7, -9.4, -7.3, -77.5]]
+    tw._tilt_plan += 1
+    try:
+        if tw.plan_clearance() is None:
+            pytest.skip("no shipped clearance table")
+        r = tw.check_path(path, "fork", False, ("RCK", "WIO"))
+        p09 = [v for v in r.violations if v.a == "link6" and "P09" in v.b]
+        assert not [v for v in p09 if v.distance_mm <= 0.0], (p09, r.messages)
+    finally:
+        tw._tilt_plan -= 1
+    sb = next(s for s in tw.static if "P09" in s.key)
+    assert tw.exact_link_min("link6", sb, [list(K.PARK_DEG)], "fork", False) <= 0.0   # the fit is still contact

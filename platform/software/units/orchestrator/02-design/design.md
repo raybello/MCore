@@ -423,6 +423,12 @@ move in every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1°
   miss. This changes the measurement, not a rule. First seen on e2e-smoke under the table: in the transit to pick
   WIO-CAS slot 1 the link3–link6 bound was 6.03 mm, the exact value was ≥ 6.74 mm, and the need was 1.74 mm.
   Test: `tests/test_plan_link_refine.py::test_self_pair_bound_row_is_refined_at_its_need`.
+* **A link-to-structure pair is refined per sample at that sample's own rule** (`Twin._exact_link_slack`). The park
+  cradle's rules depend on the pose: fit floor, approach floor, and the seated link on its own head, which is skipped.
+  Plan mode therefore takes the smallest (exact − rule) over the samples and leaves out the samples where the base
+  check skips the pair. First seen on e2e-smoke run 2: on the park exit, link6 rests on its P09 head at park
+  (−0.30 mm, the designed fit), and that pose had counted as a miss of the 5 mm approach floor + 1.10 mm.
+  Test: `test_park_exit_seated_fit_is_not_a_plan_clearance_miss`.
 * Plan rules version 4.
 
 **The rules apply to the executed arm (owner decision 2026-12-21, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), Q18).**
