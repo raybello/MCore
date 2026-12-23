@@ -12,7 +12,8 @@
 #   fail  the leg ran and failed: a real test failure
 #   fail  the leg never ran on either attempt: GitHub capacity, said so plainly with GitHub's own annotation
 #
-# Inputs (environment): FIRST and RETRY = needs.<job>.result (success | failure | cancelled | skipped);
+# Inputs (environment): FIRST and RETRY = needs.<job>.result (success | failure | cancelled | abandoned | skipped;
+# 'abandoned' is what a job GitHub gave no runner reports);
 # FIRST_RAN = "true" when the first attempt ran its first step; JOB_PREFIX = start of the job names to look up;
 # GH_TOKEN, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT (actions: read, checks: read).
 set -euo pipefail

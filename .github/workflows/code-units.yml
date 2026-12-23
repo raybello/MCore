@@ -128,8 +128,9 @@ jobs:
   twin-native-macos-retry:
     name: twin-native (macos-latest, retry)
     needs: twin-native-macos
-    # only when GitHub never started the first attempt (cancelled before its first step), never after a test failure
-    if: ${{ !cancelled() && needs.twin-native-macos.result == 'cancelled' && needs.twin-native-macos.outputs.ran != 'true' }}
+    # only when GitHub never started the first attempt (no "Runner acquired" step), never after a test failure. A job
+    # GitHub gave no runner reaches needs.*.result as 'abandoned' (seen on PR #121), a cancel before step 1 as 'cancelled'.
+    if: ${{ !cancelled() && !contains(fromJSON('["success", "failure"]'), needs.twin-native-macos.result) && needs.twin-native-macos.outputs.ran != 'true' }}
     runs-on: macos-latest
     timeout-minutes: 60
     env: *twin-native-env

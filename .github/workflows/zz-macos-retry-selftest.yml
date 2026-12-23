@@ -18,7 +18,7 @@ jobs:
   retry:
     name: selftest-leg (retry)
     needs: first
-    if: ${{ !cancelled() && needs.first.result == 'cancelled' && needs.first.outputs.ran != 'true' }}
+    if: ${{ !cancelled() && !contains(fromJSON('["success", "failure"]'), needs.first.result) && needs.first.outputs.ran != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - id: started
