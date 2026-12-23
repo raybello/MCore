@@ -742,6 +742,10 @@ Planning under the bound needed three changes in `cell.py`:
 * **Via pose and RRT effort.** A wafer leg to or from the hub that does not plan directly is retried through the
   nearest taught place entry within 45° (`Cell._plan_leg_via`; the WIO-CAS pick exit reaches the hub only through
   the WIO-CAS place entry); RRT-Connect runs 16,000 iterations per seed for wafer legs (8,000 otherwise, 5 seeds).
+  - A leg found through its via is also stored under the direct leg's context. The next plan then finds it before
+    RRT; it is re-checked whole on use.
+  - Under the plan clearance table the direct hub → WIO-CAS place entry RRT fails after its 5 seeds (1,005–1,061 s
+    native, MCORE-266, 2026-12-23). Without this, every recipe run and every cell start-up repeated that.
 
 Cost (`bench/wafer_legs_<bound>.json`: the 12 wafer legs the recipes need through the wafer hub, the cell's
 candidates then RRT 3 × 16,000; `bench/tilt_bound.json`: the stored legs; the recipes from
@@ -767,6 +771,18 @@ its RRT time):
 | e2e-smoke slot 1 | 1,003 s (16.7 min) | ok | 17 | 734 s / 707 s (10 legs) / 160.4 s | – | 1,145.9 s |
 | TV-1 slots 1,2 | 1,786 s (29.8 min) | ok | 61 | 1,305 s / 1,006 s (12) / 188.2 s | 1 leg | 6,958.9 s |
 | TV-1 slot 1 | 1,220 s (20.3 min) | ok | 53 | 849 s / 658 s (9) / 159.0 s | – | 4,156.7 s |
+
+**Under the plan clearance table** (plan rules version 4, rules hash `dede1cecd902ca7a`, geometry
+`a4c935d2cd3b07d5`, 2026-12-23, the same machine; e2e-smoke cold, then TV-1 on its store):
+
+| Recipe | wall time | plan | RRT legs | direct RRT not found → via | virtual cycle (vs above) |
+|---|---:|---|---:|---|---:|
+| e2e-smoke slot 1 | 4,654 s (77.6 min) | ok | 14 found, 1.5–451 s | 1 (1,005 s, then the via in 147 s) | 1,185.4 s (+3.4 %) |
+| TV-1 slot 1 | 2,926 s (48.8 min) | ok | 15 more | 1 (1,006 s, then the via) | 4,228.3 s (+1.7 %) |
+
+`transits.json` holds 60 legs, including the three contexts the slow tests use (`bench/store_test_legs.py`). Getting
+there took two measurement fixes in the plan clearance check, not rule changes (8.3): the self-pair bound row, and the
+cradle refinement per sample.
 
 No leg was declared unplannable. The WIO-CAS pick exit to the wafer hub planned directly (153 s, the cell's seeds at
 16,000 iterations); the via pose served one leg, the wafer hub to the WIO-CAS slot-2 place entry: the direct RRT path

@@ -519,13 +519,22 @@ class Cell:
             if r.ok:
                 log.info("leg %s -> %s via place entry %s: found", [round(x) for x in q_from], [round(x) for x in q_to],
                          [round(x) for x in v])
+                # stored as the direct leg too: the next plan finds it before RRT, which fails on this leg after
+                # 5 seeds (~17 min native, e2e-smoke / TV-1 hub -> WIO place entry, MCORE-266); re-checked on use
+                self.transit_store.setdefault(self._leg_ctx(tool, wafer, locs, own, lids), []).append(
+                    ([round(x, 3) for x in q_from], [round(x, 3) for x in q_to], path))
+                self.transit_store_dirty = True
                 return path, r
         return None
 
+    def _leg_ctx(self, tool, wafer, locs, own, lids) -> str:
+        """The transit store key of a leg: tool, wafer, tool locations, exclusions, own stations and lid states."""
+        return json.dumps([tool, wafer, sorted(locs.items()), sorted(self.twin.exclusions), sorted(own),
+                           sorted((lids or {}).items())])
+
     def _plan_leg(self, q_from, q_to, tool, wafer, locs, own, lids):
         rank = {"ok": 0, "amber": 1, "red": 2}
-        ctx = json.dumps([tool, wafer, sorted(locs.items()), sorted(self.twin.exclusions), sorted(own),
-                          sorted((lids or {}).items())])
+        ctx = self._leg_ctx(tool, wafer, locs, own, lids)
         best = None
         for qa, qb, path in self.transit_store.get(ctx, []):  # planned earlier or offline; re-checked here
             if max(abs(a - b) for a, b in zip(qa + qb, list(q_from) + list(q_to))) <= 0.5:

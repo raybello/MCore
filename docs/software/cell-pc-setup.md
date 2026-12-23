@@ -285,9 +285,18 @@ sudo systemctl start mcore-orc && curl -s http://localhost:8000/api/v1/health
 
 * The data directory (`/opt/mcore/data`: users, `runs.db`, uploaded recipes, run images) is outside the checkout and
   survives updates.
-* Stored free transits (`twin/data/transits.json`) are keyed by a hash of the placements, the twin rules and the STEP
-  cache; after a layout change they are re-planned and re-checked ([`cell.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/cell.py) `geometry_hash`,
+* Stored free transits (`twin/data/transits.json`) are keyed by two hashes. One covers the placements, the twin rules
+  and the STEP cache; after a layout change the transits are re-planned and re-checked
+  ([`cell.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/cell.py) `geometry_hash`,
   [design §8.5](../../platform/software/units/orchestrator/02-design/design.md)).
+* The other is the plan-rules hash: the plan-rules version, the plan margins and the shipped clearance table
+  `mcore_orc/config/plan_clearance.yaml` ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), design
+  8.3). A change to the table or the rules version also invalidates the stored legs.
+  - The cell then plans each leg at its first use. That is slow under the table: minutes per leg, up to about 18 min
+    for a wafer leg that needs its via.
+  - So re-plan offline (`mcore-orc plan-transits --recipe <r>`) and ship `transits.json` with the change.
+* The clearance table needs the vendor link meshes above. Without them, more pairs fall back to the conservative
+  bound and fewer legs plan.
 * If start-up fails with `TaughtPoseError`, the new geometry makes a taught pose collide: roll back.
 
 **Roll back:** the same steps with the previously recorded commit. Firmware: flash the previous `.uf2` (keep a copy;
