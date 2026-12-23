@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "plane_item": "MCORE-263",
-  "timestamp_utc": "2026-12-22T20:00:14Z",
-  "mcore_git_sha": "583a6d2eb78064de29bc1cd3db18c92d569273b1",
-  "transits_geometry_sha256": "a4c935d2cd3b07d51f3eb56c526d05f9ce1b680f49a5a6eaf2062fbab77d132e",
-  "transits_geometry_hash16": "a4c935d2cd3b07d5",
-  "wall_clock_s": 23.587,
+  "timestamp_utc": "2026-12-23T20:32:28Z",
+  "mcore_git_sha": "de83c6676a2ebbe3e4d063bb424ceecad09dbce9",
+  "transits_geometry_sha256": "fbef6b459b9172dba19d72069d87bca04afffb149b6e206d3ed96227830c65f6",
+  "transits_geometry_hash16": "fbef6b459b9172db",
+  "wall_clock_s": 14.13,
   "passed": true,
   "fk_parity": {
     "seed": 263,
