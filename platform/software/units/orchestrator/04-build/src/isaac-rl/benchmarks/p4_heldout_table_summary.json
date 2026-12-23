@@ -1,0 +1,64 @@
+{
+ "plane_item": "MCORE-266",
+ "files": {
+  "heldout.jsonl": 456273
+ },
+ "store_bytes": 456273,
+ "groups": {
+  "heldout:random": {
+   "pairs": 200,
+   "status": {
+    "ok": 185,
+    "plan_failed": 15
+   },
+   "ok": 185,
+   "cpu_h": 3.588,
+   "plan_s_mean": 124.0,
+   "plan_s_p95": 372.81,
+   "intervals": 36248,
+   "bisected": 1,
+   "min_margin_mm": 0.01,
+   "planner_failure_rate": 0.075,
+   "proof_failed": 0,
+   "ref_s_mean": 3.117,
+   "band": 0
+  },
+  "heldout:recipe": {
+   "pairs": 42,
+   "status": {
+    "ok": 42
+   },
+   "ok": 42,
+   "cpu_h": 3.655,
+   "plan_s_mean": 302.51,
+   "plan_s_p95": 1318.72,
+   "intervals": 18105,
+   "bisected": 5,
+   "min_margin_mm": 0.04,
+   "planner_failure_rate": 0.0,
+   "proof_failed": 0,
+   "ref_s_mean": 6.816,
+   "band": 0
+  },
+  "heldout:stored": {
+   "pairs": 60,
+   "status": {
+    "ok": 53,
+    "band": 1,
+    "plan_failed": 6
+   },
+   "ok": 53,
+   "cpu_h": 5.607,
+   "plan_s_mean": 331.88,
+   "plan_s_p95": 2011.32,
+   "intervals": 12045,
+   "bisected": 1,
+   "min_margin_mm": 0.01,
+   "planner_failure_rate": 0.1,
+   "proof_failed": 0,
+   "ref_s_mean": 3.586,
+   "band": 1
+  }
+ },
+ "cpu_h_total": 12.85
+}
