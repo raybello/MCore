@@ -5,7 +5,6 @@ compiler (FW-IO-R18, R19). Plane: MCORE-53 (FW-IO).
 """
 from __future__ import annotations
 
-import fcntl
 import os
 import shutil
 import subprocess
@@ -18,6 +17,37 @@ HERE = Path(__file__).resolve().parent
 
 # Serialises builds within this process; the file lock (below) handles cross-process races.
 _build_lock = threading.Lock()
+
+# Cross-process file locking.  fcntl is POSIX-only; on Windows we use msvcrt byte-range
+# locking (best-effort — threading.Lock() already handles the same-process case and
+# os.replace() is atomic-enough there via MoveFileEx).
+try:
+    import fcntl as _fcntl
+
+    def _lock_file(fh: object) -> None:
+        _fcntl.flock(fh, _fcntl.LOCK_EX)  # type: ignore[arg-type]
+
+    def _unlock_file(fh: object) -> None:
+        _fcntl.flock(fh, _fcntl.LOCK_UN)  # type: ignore[arg-type]
+
+except ImportError:
+    try:
+        import msvcrt as _msvcrt  # type: ignore[import-not-found]
+
+        def _lock_file(fh: object) -> None:
+            fh.seek(0)  # type: ignore[union-attr]
+            _msvcrt.locking(fh.fileno(), _msvcrt.LK_LOCK, 1)  # type: ignore[attr-defined]
+
+        def _unlock_file(fh: object) -> None:
+            fh.seek(0)  # type: ignore[union-attr]
+            _msvcrt.locking(fh.fileno(), _msvcrt.LK_UNLCK, 1)  # type: ignore[attr-defined]
+
+    except ImportError:
+        def _lock_file(fh: object) -> None:  # type: ignore[misc]
+            pass
+
+        def _unlock_file(fh: object) -> None:  # type: ignore[misc]
+            pass
 
 
 def fw_dir() -> Path:
@@ -67,7 +97,7 @@ def build_host(target: str = "iob_sim", force: bool = False) -> Path:
 
     with _build_lock:
         with open(lock_path, "w") as _lf:
-            fcntl.flock(_lf, fcntl.LOCK_EX)
+            _lock_file(_lf)
             try:
                 # Re-check after acquiring both locks (another process may have already rebuilt).
                 if not force and out.exists() and all(out.stat().st_mtime >= d.stat().st_mtime for d in deps):
@@ -77,6 +107,7 @@ def build_host(target: str = "iob_sim", force: bool = False) -> Path:
                 # os.replace() swaps the inode: any process running the old binary keeps its file
                 # descriptor open and is unaffected.  Writing directly to `out` would raise ETXTBSY
                 # on Linux when the binary is currently executing.
+                # mkstemp creates the file 0600; set executable bits before the atomic replace.
                 fd, tmp = tempfile.mkstemp(dir=out.parent, prefix=f"{target}.tmp.")
                 try:
                     os.close(fd)
@@ -84,6 +115,7 @@ def build_host(target: str = "iob_sim", force: bool = False) -> Path:
                            f"-I{fw / 'lib' / 'iobcore'}", f"-I{fw / 'host'}", f"-I{fw / 'test'}",
                            *map(str, srcs), "-o", tmp]
                     subprocess.run(cmd, check=True)
+                    os.chmod(tmp, 0o755)
                     os.replace(tmp, out)
                 except BaseException:
                     try:
@@ -92,7 +124,7 @@ def build_host(target: str = "iob_sim", force: bool = False) -> Path:
                         pass
                     raise
             finally:
-                fcntl.flock(_lf, fcntl.LOCK_UN)
+                _unlock_file(_lf)
 
     return out
 
