@@ -282,6 +282,9 @@ their cause. A watchdog trip is latched; set/run answer `E_WATCHDOG` until `faul
 * **CI.** `02-design/sim` is a pyproject package with `tests/`, so the repo's `code-units` workflow runs ruff,
   pytest and coverage on every PR (it compiles the C++ with the runner's g++). The RP2350B target build joins CI in
   the build stage (`ci/fw-io-ci.yml`, Q6).
+  `build_host()` compiles on first use (or when any source/header is newer than the binary) and is safe to call
+  concurrently: it compiles to a temp file in `build/` and `os.replace()`s it atomically, so a running binary is
+  never interrupted.  A `threading.Lock` + POSIX `flock` serialise calls within and across processes.
 * **05-verification (draft):** bring-up on ELC-IOB Rev A with every HB fault injection of ELC-IOB §15 repeated with
   the firmware running (it must report each one with its code), the watchdog kill test of ICD-06 §7 (scope on a
   valve and the SSR), speed regulation ±1 % at 300/3000/6000 rpm on the CTS drive, CUR-HOT tracking with a
