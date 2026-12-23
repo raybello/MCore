@@ -47,6 +47,7 @@ stations:                   # unit -> station (rule group). Units not listed are
   ELC-IOB: ELC
   ELC-MCB: ELC
   ELC-TMB: ELC
+  SW-ORC-KEEPOUT: KEEPOUT   # keep-out boxes (below), not a unit: static bodies built from `keepout:`
 part_stations:              # per-part override of `stations`
   FRM-BAS: {"arm_pedestal": ARM}
 ignore: [ARM-ATC]           # the changer is a moving body (the tool-* bodies on the flange); its park-pose export is not structure
@@ -59,6 +60,7 @@ structure:                  # owner direction 2026-12-15: every part of these gr
     ENC: 30.0               # design 8.3 / ICD-10: 30 mm to the enclosure inner faces (doors closed)
     DECK: 10.0              # design 8.3: 10 mm to the deck
     ELC: 20.0               # ICD-03 3.4: 20 mm to other stations
+    KEEPOUT: 0.0            # keep-out boxes: the margin is in the box (detector + 30 mm); touching a box is red
   mount_contact:            # designed mounting contact, excluded by name only
     - {bodies: [link1], parts: ["ARM-INT-P01 riser top plate"]}   # base_link (not a twin body) sits on P01; link1 turns on it
   cradle:                   # ARM-INT park cradle (SW-ORC-R37; ARM-INT design 6.2, review.md items 24-31, MCORE-240):
@@ -71,6 +73,11 @@ structure:                  # owner direction 2026-12-15: every part of these gr
     fit_floor: 1.0          # every other body, at park (within 0.5 deg) and on the fixed leg park <-> PARK_EXIT (15 mm)
     zone_floor: 5.0         # cradle approach zone: the flange within zone_mm of its pre-seat (PARK_EXIT) position
     zone_mm: 60.0           # (and J1 within 15 deg of park); everywhere else structure.rules.ARM (10 mm)
+keepout:                    # MCORE-168 (ARM-INT / SW-ORC): roof SF-13 detector keep-out, every move, every mode, free jog
+  margin_mm: 30.0           # ICD-09 9.7: detector + 30 mm (the enclosure-wall rule, ARM-INT-R02); twin rule KEEPOUT 0 mm
+  detectors:                # bench mm; cylinders hanging from the roof underside (ELC-PWR pwr_params.py DET, DET2, MCORE-257)
+    "SF-13 B13 smoke": {cx: 850.0, cy: 330.0, d: 110.0, h: 55.0, top_above_deck: 793.8, source: "ELC-PWR pwr_params.DET; CEIL_ABOVE_DECK 793.8"}
+    "SF-13 B18 heat": {cx: 725.0, cy: 485.0, d: 85.0, h: 45.0, top_above_deck: 793.8, source: "ELC-PWR pwr_params.DET2; CEIL_ABOVE_DECK 793.8"}
 seat_parts:                 # parts the wafer/paddle may touch at its own seat (designed fits, WET-BNC 3.1)
   WIO: ["*PEEK buttons*", "*PEEK stop pins*", "*M01 shelf*", "*M01 chuck*"]   # stops: a lifted wafer clears them by 1.0 (WIO-CAS 4.1)
   CTS-SPN: ["*M05 vacuum chuck*"]

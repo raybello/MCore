@@ -1,0 +1,18 @@
+# SW-ORC process calibration (actions.py): values a recipe argument is converted with, and the hotplate offsets.
+# Plane: MCORE-276 (PRC-RCP Q12, Q15), for SW-ORC MCORE-54. Status `model` = not yet measured on the cell: each value
+# below reproduces exactly what SW-ORC commanded before the recipe arguments existed, so a recipe without the new
+# arguments runs as before. The measured values replace them in 05 (gravimetric dispense, CTS-SPN-R04 T; plate offsets
+# PRC-RCP DOE D8, PRC-RCP-R07).
+status: model
+dispense_ml_per_s:   # time-pressure / pilot-valve dispense: pulse ms = 1000 * ml / rate
+  V9: 6.667          # CTS resist: 2.0 ml (CTS-SPN design 4.2, PRC-RCP coat.dispense_ml) in the 300 ms SW-ORC pulse
+  V10: 2.5           # CTS EBR: 0.5 ml (CTS-SPN design 4.2, PRC-RCP coat.ebr_ml) in the 200 ms SW-ORC pulse
+  IOD: 4.0           # WET Au etch puddle: 4 ml (WET-BNC-R02, design 4.3) in the 1000 ms SW-ORC pulse
+  OX: 4.0            # WET Cr etch puddle: 4 ml (WET-BNC-R02, design 4.3) in the 1000 ms SW-ORC pulse
+  ACE: 1.0           # WET acetone puddle: 3 ml (WET-BNC design 4.3) in the 3000 ms SW-ORC pulse
+  IPA: 1.143         # WET IPA chase: 4 ml (WET-BNC design 4.3) in the 3500 ms SW-ORC pulse
+solvent_pulse_max_ms: 3500   # FW-IO wet/0/dispense: solvent (ACE, IPA) <= 3500 ms (FW-IO design, WET-BNC-R14 vapour)
+hotplate_offset_k:   # plate setpoint = wafer temperature + offset (PRC-RCP-R07); PRC-RCP Q15: keep until D8
+  soft_bake: 2.1     # CUR-HOT calcs T2 model 2.17 K, SW-ORC constant 2.1 K (PRC-RCP process-windows plate_offset_k)
+  cure: 2.6          # CUR-HOT calcs T2 model 2.7 K, SW-ORC constant 2.6 K
+plate_setpoint_max_c: 195.0   # PRC-RCP-R11 / CUR-HOT: plate setpoint limit (FW-IO heater/1/setpoint_c range)

@@ -1,0 +1,11 @@
+# SW-ORC arm driver settings (devices/arm.py). Plane: MCORE-250 (SW-ORC / FW-MOT), SW-ORC design §7, holding torque at park.
+park_torque:
+  # Drop the joint holding torque once the arm is seated on the park cradle (the coupled arm-on-column mode is >= 23 Hz,
+  # near a likely position-loop bandwidth: ARM-INT calcs/arm_calcs.py section L, review.md item 32). The cradle carries
+  # every joint at park (ARM-INT LP residual 0.000 N m), and the arm unpowered on the seat moves <= 0.11 deg (ARM-INT
+  # design R06). OFF by default: what the B601-DM (Damiao DM4310 / DM4340P drives) does at servo disable, whether it
+  # coasts, brakes dynamically or faults, and whether re-enable steps to an old setpoint, is UNVERIFIED (no vendor
+  # statement in the repo; ADR-0019: no brakes). Turn on only after bench check B-250 (SW-ORC design §7, holding torque at park, MCORE-250).
+  off_when_seated: false
+  restore_hold_s: 1.0       # hold after re-enable before any move: LEAD_IN_S, the settle time of the slow-zone integral
+  restore_still_deg: 0.1    # largest joint motion allowed over that hold (2.5 x the +-0.04 deg repeatability, ARM-INT R06)

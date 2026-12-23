@@ -95,6 +95,7 @@ class SimSensors:
             present = self.cell.model.tools[name].location == f"RCK:{slot}"
             await siob.force(f"rck_present_{slot}", present)
         await siob.param("dock_state", 1 if self.cell.model.dock_tool() else 0)
+        await siob.force("arm_park_seated", bool(self.cell.arm.state().parked))   # plant: the cradle seat switch
         await self.cell.clock.sleep(0.05)  # one simulator tick: the IOB reads its inputs every 1 ms
 
 
@@ -166,6 +167,8 @@ class Cell:
             clock.add_stepper(sims[k].step)
         arm = ArmDriver(ArmSim(tool="fork"), clock)
         tw = twin or Twin(exclusions=twin_exclusions)
+        from .twin.keepout import KeepOut, boxes_from_config
+        arm._keepout = KeepOut(boxes_from_config(tw.cfg))   # the same keep-out boxes as the twin (MCORE-168)
         cell = cls(clock=clock, iob=iob,
                    mcb_a=GcodeClient(LoopbackLines(sims["mcb-a"]), clock, "mcb-a"),
                    mcb_b=GcodeClient(LoopbackLines(sims["mcb-b"]), clock, "mcb-b"),
@@ -173,6 +176,7 @@ class Cell:
                    tmb=TmbDriver(LoopbackJsonTransport(sims["tmb"], "tmb")), arm=arm, twin=tw, sims=sims,
                    cameras=cameras or {r: CameraSim(r) for r in ("cam-scope", "cam-up", "cam-spare")})
         cell.sensors = SimSensors(cell)
+        arm.seated_input = cell.arm_park_seated   # ELC-IOB din/arm_park_seated, the seat confirmation (MCORE-250)
         cell.model.tools["fork"].location = "FLANGE"
         cell.load_transits()
         failures = cell.validate_taught()
@@ -189,6 +193,14 @@ class Cell:
             await self.sims["iob"].close()
         if hasattr(self.clock, "close"):
             await self.clock.close()
+
+    async def arm_park_seated(self) -> bool | None:
+        """The ELC-IOB park-seated input (ICD-06 din/arm_park_seated, ICD-09 9.5); None when it cannot be read."""
+        try:
+            await self.sensors.sync_plant()
+            return bool(await self.iob.get("din/arm_park_seated"))
+        except Exception:   # noqa: BLE001 - unreadable = not confirmed: the driver keeps the torque
+            return None
 
     # ------------------------------------------------------------------ alarms and events
     def alarm(self, code: str, message: str, source: str = "") -> Alarm:

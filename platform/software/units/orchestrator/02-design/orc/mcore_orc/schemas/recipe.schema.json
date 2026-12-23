@@ -14,6 +14,10 @@
     "sources": {"type": "array", "items": {"type": "string", "maxLength": 300}},
     "signed_by": {"type": ["string", "null"], "description": "PRC-RCP-R06: owner signature when frozen"},
     "status": {"enum": ["draft", "frozen"]},
+    "signed_date": {"type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "PRC-RCP-R06: date of the owner signature (PRC-RCP Q12)"},
+    "data": {"type": "array", "items": {"type": "string", "maxLength": 300}, "description": "PRC-RCP-R06: repo paths of the DOE results the values come from (PRC-RCP Q12)"},
+    "spc": {"type": ["string", "null"], "maxLength": 300, "description": "PRC-RCP-R06: repo path of the SPC limits file (PRC-RCP Q12)"},
+    "materials": {"type": "array", "description": "PRC-RCP-R13: material lots, filled at run time (PRC-RCP Q12)", "items": {"type": "object", "additionalProperties": false, "required": ["name"], "properties": {"name": {"type": "string", "maxLength": 120}, "lot": {"type": ["string", "null"], "maxLength": 80}, "opened": {"type": ["string", "null"], "maxLength": 40}, "life_h": {"type": ["number", "null"], "minimum": 0}}}},
     "start": {"type": "array", "items": {"$ref": "#/$defs/step"}, "description": "once per run, before the first wafer"},
     "flow": {"type": "array", "minItems": 1, "maxItems": 500, "items": {"$ref": "#/$defs/step"}},
     "pipeline": {

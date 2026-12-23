@@ -1,11 +1,13 @@
-"""Carry the stored transits over to PLANNER_VERSION 3 (MCORE-266 Step 0b): keep every leg the new twin passes.
+"""Carry the stored transits over to a new geometry or plan-rules hash: keep every leg the current twin passes.
 
-Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
+Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC); used again for
+[MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/) (MCORE-246 ARM-ATC placement, MCORE-168 keep-out).
 
 Every leg of `twin/data/transits.json` is re-checked whole in its stored context (tool, wafer, tool locations, lids,
-stations served) with the Step 0b twin (true paddle frame, hull containment). Passing legs are written back under the
-new geometry hash; failing legs are dropped and listed, so the next planning run (`mcore-orc plan-transits`) re-plans
-them. Writes the list to `bench/carry_transits.json`.
+stations served) in plan mode, as `Cell._plan_leg` re-checks a stored leg before it uses it (plan clearance table,
+tilt margin, near-pair certificate). Passing legs are written back under the new geometry and plan-rules hashes;
+failing legs are dropped and listed, so the next planning run (`mcore-orc plan-transits`) re-plans them. Writes the
+list to `bench/carry_transits.json`.
 
     PYTHONPATH=<native build> MCORE_ORC_TWIN_CHECKER=native python bench/carry_transits.py
 """
@@ -21,7 +23,7 @@ sys.path.insert(0, str(ORCH / "02-design" / "orc"))
 
 import mcore_orc.kinematics as K
 from mcore_orc.cell import LIDS, TRANSITS, geometry_hash
-from mcore_orc.twin.validator import Twin, sample_path
+from mcore_orc.twin.validator import Twin, plan_rules_hash, sample_path
 
 
 def paddle_tilt_deg(q) -> float:
@@ -46,6 +48,7 @@ def main() -> None:
     a = ap.parse_args()
     d = json.loads(a.store.read_text())
     tw = Twin()
+    tw._tilt_plan += 1   # plan mode, as Cell.plan_transit / _plan_leg re-check a stored leg
     kept, dropped = {}, []
     for ctx, legs in d["legs"].items():
         tool, wafer, locs, _excl, own, lids = json.loads(ctx)
@@ -60,11 +63,12 @@ def main() -> None:
                 dropped.append({"ctx": ctx, "q_from": qa, "q_to": qb, "status": r.status,
                                 "worst": [v.a, v.b, v.b_part, v.distance_mm, v.rule_mm],
                                 "paddle_tilt_max_deg": None if tilt is None else round(tilt, 2)})
-    old = d["geometry"]
-    d = {"format": 2, "geometry": geometry_hash(), "legs": kept}
+    old, old_rules = d["geometry"], d.get("plan_rules")
+    d = {"format": 2, "geometry": geometry_hash(), "plan_rules": plan_rules_hash(), "legs": kept}
     if not a.dry_run:
         TRANSITS.write_text(json.dumps(d, sort_keys=True))
-    out = {"plane_item": "MCORE-266", "checker": tw.checker, "geometry_before": old, "geometry_after": d["geometry"],
+    out = {"plane_item": "MCORE-54", "checker": tw.checker, "geometry_before": old, "geometry_after": d["geometry"],
+           "plan_rules_before": old_rules, "plan_rules_after": d["plan_rules"],
            "legs_before": sum(len(v) for v in json.loads(json.dumps(kept)).values()) + len(dropped),
            "legs_kept": sum(len(v) for v in kept.values()), "dropped": dropped}
     out["store"] = str(a.store.name)
