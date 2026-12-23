@@ -310,10 +310,14 @@ seat faces like the wafer's, so the fork could pass 0.97 mm into the CUR-HOT M02
 
 **Near self pairs are contact only (coordinator 2026-12-22).**
 - Links i and i+2 are joined through one joint, and the joint limits keep them apart, not clearance. Their closest
-  approach is structural (link4–link6 0.06 mm at J5 ≈ 0).
+  approach is structural, set by the two joints between them.
 - So they keep rule 0 with no plan margin and no D. The ≥ 10° joint-limit guard holds them, against a measured
   tracking error of ≤ 0.18° per joint.
 - Every other self pair keeps rule + 0.5 + D, and the planner now applies the same per-pair need.
+- They are proven by a static certificate, not the interval proof (coordinator 2026-12-23). Over each pair's
+  guarded 2-D joint box, branch and bound on the full vendor meshes certifies a minimum > 0. Lowest is link4–link6:
+  ≥ 0.75 mm certified, 1.50 mm sampled. The proof refuses a leg on a near pair only if the certificate is stale or
+  not positive, or if the leg leaves the guarded box.
 - The whole-path check measures a short self pair at its need: its exact distance decides, not the hull bound that
   cleared the plain rule. This is a measurement fix, not a rule.
 - A link-to-structure pair is refined per sample at that sample's own rule, so the seated fit at park is not a miss

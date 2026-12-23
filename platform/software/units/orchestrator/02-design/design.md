@@ -407,12 +407,40 @@ move in every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1°
   link1–link3, link2–link4, link3–link5, link4–link6 (`selfcol.NEAR_PAIRS`, explicit; the native index rule gives the
   same five).
   - They keep rule 0, with no plan margin and no tracking D.
-  - On the real arm the joint limits keep them apart, not clearance. Their closest approach is structural:
-    link4–link6 is 0.06 mm exact at J5 ≈ 0.
+  - On the real arm the joint limits keep them apart, not clearance. Their closest approach is structural, set by
+    the two joints between the links (certificate below).
   - The first-order lever overstates their displacement near the joint axis.
 * **The joint-limit guard holds them.** Every pose, planned or checked, keeps ≥ 10° from the URDF (vendor) joint limits
   (`rules.joint_margin_deg`, Python and native with parity). The largest measured tracking error under drive mode (c)
   is 0.160 / 0.175 / 0.143 / 0.180 / 0.153 / 0.165° for J1–J6 (`calcs/self_pair_lever.json`).
+* **The near pairs are proven by a static certificate, not by the interval proof (coordinator 2026-12-23).**
+  - Why: the interval proof bisects a pair until its arc bound per interval is below its distance, and gives up at
+    0.05 mm of arc. The near pairs' rows are bound rows close to 0, so under N2 the proof left intervals unresolved.
+    That refused 94 of the first 137 held-out random references, every case link4–link6.
+  - What is certified: the pose of link i+2 in link i's frame depends only on joints i+1 and i+2. Over that 2-D box
+    (URDF limits less the 10° guard), branch and bound on the full vendor meshes gives a certified minimum. Each cell's
+    bound is its centre distance less R1·h1 + R2·h2, where R are the arc radii about the two axes and h the
+    half-widths in rad.
+  - Result (`calcs/near_pair_certificate.py` → `orc/mcore_orc/config/near_pair_certificate.yaml`, with the mesh
+    SHA-256s, the guard and the URDF hash):
+
+    | near pair | joints | certified min | sampled min (at) |
+    |---|---|---:|---:|
+    | base_link–link2 | J1, J2 | 12.62 mm | 24.17 mm (60.4°, −63.0°) |
+    | link1–link3 | J2, J3 | 11.66 mm | 21.74 mm (−169.4°, −10.5°) |
+    | link2–link4 | J3, J4 | 6.20 mm | 10.98 mm (−10.5°, 79.5°) |
+    | link3–link5 | J4, J5 | 2.04 mm | 4.07 mm (69.9°, −57.2°) |
+    | link4–link6 | J5, J6 | 0.75 mm | 1.50 mm (53.7°, −169.2°) |
+
+    The true minimum lies between the two columns. The split stops once the certified value is within
+    max(0.05 mm, 50 %) of the sampled one: a certificate needs a positive bound, not the exact minimum. No near pair
+    can touch inside the guarded range.
+  - The proof (`twin-native/bench/policy_eval.prove`, `sampling_gap.interval`) does not bisect near pairs. It refuses
+    a leg on them only if the certificate is missing, stale (mesh, guard or URDF changed) or not positive
+    (`selfcol.near_pair_certificate`), or if a sample leaves the guarded box. The box is convex, so the straight
+    segments between samples stay inside it.
+  - Tests: `tests/test_near_pair_certificate.py`. The calc matches the twin's exact full-mesh distance at the twin's
+    own link poses (≤ 4 × 10⁻¹³ mm over 200 poses), and no guarded pose falls below the certified minimum.
 * **Every other self pair keeps rule + 0.5 + its D.** The planner now applies the same per-pair need
   (`Twin.self_margin_table`; native `Model.self_margins`), instead of the plain 0.5 mm scalar. RRT paths therefore meet
   the whole-path check by construction.

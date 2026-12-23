@@ -237,6 +237,34 @@ def job_plan(spec: dict) -> dict:
     return {"rows": [row]}
 
 
+def reprove(files) -> None:
+    """Re-run ``prove`` and the band check on every planned reference of the stores (``ref`` or ``ref_raw``) and set
+    their status again; used when the proof changes and the plans do not (the near-pair certificate, 2026-12-23)."""
+    from collections import Counter
+
+    from policy_eval import _twin, planner_tool, prove, set_scene
+    tw = _twin()
+    base_absent = set(tw.absent)
+    for f in files:
+        rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+        before, after = Counter(r["status"] for r in rows), Counter()
+        for r in rows:
+            ref = r.get("ref") or r.get("ref_raw")
+            if r["status"] in ("ok", "proof_failed", "band") and ref:
+                tw.absent = set(base_absent)
+                set_scene(tw, r)
+                pt = planner_tool(r["tool"])
+                wafer = bool(r["wafer"]) and pt == "fork"
+                pr = prove(ref, pt, wafer, tuple(r["own"]), r["id"])
+                band = crosses_band(tw, ref, pt, wafer, r.get("arts"))
+                ok = not pr["violation"] and not band
+                r.update(status="ok" if ok else ("proof_failed" if pr["violation"] else "band"),
+                         ref=ref if ok else None, ref_raw=None if ok else ref, proof=pr)
+            after[r["status"]] += 1
+        f.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        print(f"{f.name}: before {dict(before)} after {dict(after)}", flush=True)
+
+
 # ---------------------------------------------------------------------------------------------- pair specs
 def plan_specs(split: str, n: int, seed: int) -> list[dict]:
     from mcore_orc import kinematics as K
@@ -420,7 +448,7 @@ def summary(files: list[Path]) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("mode", choices=["gen0", "plan", "near", "summary", "band"])
+    ap.add_argument("mode", choices=["gen0", "plan", "near", "summary", "band", "reprove"])
     ap.add_argument("--heldout", type=Path, default=None, help="near: the held-out store to stay away from")
     ap.add_argument("--per-anchor", type=int, default=6)
     ap.add_argument("files", nargs="*", type=Path)
@@ -462,6 +490,9 @@ def main() -> None:
                         n += 1
             f.write_text("".join(json.dumps(r) + "\n" for r in rows))
             print(f.name, "band:", n)
+        return
+    if a.mode == "reprove":   # the proof again on every planned reference (no re-planning), in place (MCORE-266)
+        reprove(a.files)
         return
     if a.mode == "gen0":
         per = math.ceil(a.n / len(TOOLS) / 100)

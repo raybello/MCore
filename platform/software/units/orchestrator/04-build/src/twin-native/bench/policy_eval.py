@@ -128,8 +128,20 @@ def prove(path: list[list[float]], tool, wafer: bool, own, label: str = "") -> d
                subsamples=st["subsamples"], misses=len(st["misses"]), breaches=len(st["breaches"]),
                unresolved=len(st["unresolved"]), max_arc_mm=round(st["max_L"], 3),
                min_margin_mm=None if not math.isfinite(min_margin) else round(min_margin, 3))
+    # near pairs (selfcol.NEAR_PAIRS) are not bisected: they are proven by the static certificate over the guarded
+    # joint box (calcs/near_pair_certificate.py, coordinator 2026-12-23), valid only while every sample is inside the
+    # box (joints >= the guard from their URDF limits; the box is convex, so the straight segments between stay in it)
+    from mcore_orc import kinematics as K
+    from mcore_orc.twin.selfcol import near_pair_certificate
+    guard = float(tw.rules["joint_margin_deg"])
+    cert = near_pair_certificate(guard)
+    jm = min(K.joint_margin_deg(K.rad(q)) for q in samples)
+    near_ok = cert["ok"] and jm >= guard - 1e-9
+    out["near_pairs"] = "certified" if near_ok else (cert["reason"] or f"leaves the guarded box (joint margin "
+                                                                      f"{jm:.2f} < {guard} deg)")
     out["collision"] = r.status == "red" or out["misses"] > 0
-    out["violation"] = r.status != "ok" or out["breaches"] > 0 or out["unresolved"] > 0 or out["misses"] > 0
+    out["violation"] = (r.status != "ok" or out["breaches"] > 0 or out["unresolved"] > 0 or out["misses"] > 0
+                        or not near_ok)
     return out
 
 

@@ -42,6 +42,7 @@ import mcore_orc.kinematics as K
 from mcore_orc import poses as P
 from mcore_orc.actions import LID_OPEN
 from mcore_orc.cell import TRANSITS, tool_change_phases
+from mcore_orc.twin.selfcol import NEAR_PAIRS
 from mcore_orc.twin.validator import Twin, sample_path
 
 PARKED = {"fork": "RCK:5", "scribe": "DOCK", "probe": "RCK:2", "dispense": "RCK:3", "nozzle": "RCK:4"}
@@ -184,6 +185,8 @@ def interval(nt, twin, qa, qb, tool, wafer, own, contact, pa, depth, stats, name
     for k, p in pa.items():
         if p.rule_mm < -1e8:
             continue   # designed contact (seat, a tool in its cradle or dock): touching is allowed
+        if p.b == "SELF" and frozenset((p.a, p.b_part)) in NEAR_PAIRS:
+            continue   # near pairs: the static certificate over the guarded joint box, not bisection (policy_eval.prove)
         lp = pair_L(p, L)
         if lp >= p.distance_mm and (worst is None or p.distance_mm - lp < worst[0]):
             worst = (p.distance_mm - lp, k, p, lp)

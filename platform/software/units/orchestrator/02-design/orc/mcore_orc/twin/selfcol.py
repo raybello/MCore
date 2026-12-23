@@ -32,14 +32,52 @@ DATA = Path(__file__).resolve().parent / "data" / "b601dm_collision.npz"
 LINKS = ["base_link", "link1", "link2", "link3", "link4", "link5", "link6"]
 SELF_RULE_MM = 5.0
 # Near pairs: links i and i+2, joined through one joint. They are kept apart on the real arm by the joint limits, not by
-# clearance, and their closest approach is structural (link4-link6 0.06 mm exact at J5 ~ 0). Contact only: rule 0, no
+# clearance, and their closest approach is structural (link4-link6: certified >= 0.75 mm over the guarded joint box,
+# 1.50 mm sampled; calcs/near_pair_certificate.py). Contact only: rule 0, no
 # plan margin and no tracking D in plan mode (coordinator 2026-12-22, N2; ADR-0025, SW-ORC design 8.3). Explicit, not
 # inferred; the native checker's index rule (b - a == 2 over LINKS) gives the same five pairs.
 NEAR_PAIRS = frozenset(frozenset(p) for p in (("base_link", "link2"), ("link1", "link3"), ("link2", "link4"),
                                               ("link3", "link5"), ("link4", "link6")))
-NEAR_RULE_MM = 0.0  # links one link apart (i, i+2): their closest approach is structural (link4-link6 1.6 mm at J5 = 0)
+NEAR_RULE_MM = 0.0  # links one link apart (i, i+2): contact only, proven by the static certificate (NEAR_CERT)
 TOOL_BODIES = ("tool-fork", "tool-none", "tool-docking", "fork-neck", "fork-tines", "wafer")
 MOUNTED_ON = {"tool-fork": "link6", "tool-none": "link6", "tool-docking": "link6"}
+# The near pairs' static certificate (coordinator 2026-12-23, interval proof decision (a)): each pair's certified
+# minimum distance over its guarded joint box, on the full vendor meshes (calcs/near_pair_certificate.py). The interval
+# proof does not bisect near pairs; it accepts them on this certificate while the path stays inside the guarded box.
+NEAR_CERT = Path(__file__).resolve().parents[1] / "config" / "near_pair_certificate.yaml"
+
+
+def near_pair_certificate(guard_deg: float) -> dict:
+    """The near-pair certificate checked against the current geometry: ``ok`` (bool), ``reason`` and per pair
+    (frozenset) the certified minimum [mm]. Not ok when the file is missing, made for another guard, URDF or mesh
+    (SHA-256 of the full vendor meshes; absent meshes cannot be verified), or when a pair is not certified > 0."""
+    import hashlib
+
+    import yaml
+    out = {"ok": False, "reason": "", "pairs": {}}
+    if not NEAR_CERT.exists():
+        out["reason"] = f"no certificate ({NEAR_CERT.name})"
+        return out
+    doc = yaml.safe_load(NEAR_CERT.read_text())
+    if float(doc.get("guard_deg", -1)) != float(guard_deg):
+        out["reason"] = f"certificate guard {doc.get('guard_deg')} deg != rules {guard_deg} deg"
+        return out
+    if doc.get("urdf_sha16") != hashlib.sha256(repr(K.URDF_JOINTS).encode()).hexdigest()[:16]:
+        out["reason"] = "certificate made for another URDF"
+        return out
+    for ln, sha in (doc.get("mesh_sha256") or {}).items():
+        f = FULL_DIR / f"{ln}.STL"
+        if not f.exists() or hashlib.sha256(f.read_bytes()).hexdigest() != sha:
+            out["reason"] = f"vendor mesh {ln}.STL missing or not the certified one"
+            return out
+    for key, row in (doc.get("pairs") or {}).items():
+        out["pairs"][frozenset(key.split("|"))] = float(row["certified_min_mm"])
+    missing = [sorted(p) for p in NEAR_PAIRS if out["pairs"].get(p, 0.0) <= 0.0]
+    if missing:
+        out["reason"] = f"near pairs not certified > 0: {missing}"
+        return out
+    out["ok"] = True
+    return out
 
 
 def _bvh(v, f) -> fcl.BVHModel:
