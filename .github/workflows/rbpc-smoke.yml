@@ -1,9 +1,9 @@
-# rbpc-smoke.yml — RBPC GPU runner smoke test
+# rbpc-smoke.yml - RBPC GPU runner smoke test
 #
 # Purpose: verify the self-hosted Windows GPU runner (RBPC) is healthy:
 #   nvidia-smi present, driver responsive, GPU visible.
 #
-# Trigger: manual only (workflow_dispatch). Never push/pull_request —
+# Trigger: manual only (workflow_dispatch). Never push/pull_request -
 #   this runner is on a public repo and must not run on untrusted code.
 #
 # Runner labels: [self-hosted, windows, rbpc, gpu]
@@ -12,8 +12,13 @@
 # How to run:
 #   gh workflow run rbpc-smoke.yml -R raybello/MCore --ref main
 #
-# Concurrency group: rbpc-gpu — same group as the isaac-rl-visuals job
+# Concurrency group: rbpc-gpu - same group as the isaac-rl-visuals job
 #   (draft PR #112) so the two jobs never share the GPU.
+#
+# NOTE: all shell:powershell run blocks must be pure ASCII. PowerShell 5.1
+# reads runner-generated .ps1 files without a BOM as ANSI; non-ASCII
+# characters (em dashes, curly quotes, etc.) break string parsing.
+# The check_ps_ascii.py lint step in gate-check.yml enforces this.
 
 name: RBPC GPU smoke
 
@@ -34,14 +39,14 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - name: GPU check — nvidia-smi
+      - name: GPU check - nvidia-smi
         shell: powershell
         run: |
           # Fail fast if nvidia-smi is missing or exits non-zero.
           $smi = "nvidia-smi"
           & $smi | Out-Null
           if ($LASTEXITCODE -ne 0) {
-            Write-Error "nvidia-smi exited with code $LASTEXITCODE — driver or GPU missing."
+            Write-Error "nvidia-smi exited with code $LASTEXITCODE - driver or GPU missing."
             exit 1
           }
 
@@ -54,11 +59,11 @@ jobs:
           }
 
           $cols = $csv -split ","
-          $gpuName    = $cols[0].Trim()
-          $driver     = $cols[1].Trim()
-          $memUsed    = $cols[2].Trim()
-          $memTotal   = $cols[3].Trim()
-          $utilGpu    = $cols[4].Trim()
+          $gpuName  = $cols[0].Trim()
+          $driver   = $cols[1].Trim()
+          $memUsed  = $cols[2].Trim()
+          $memTotal = $cols[3].Trim()
+          $utilGpu  = $cols[4].Trim()
 
           # Running compute processes (may be empty when idle).
           $procs = & $smi --query-compute-apps=pid,name,used_memory --format=csv,noheader,nounits 2>&1
@@ -76,33 +81,39 @@ jobs:
           Write-Host "Compute processes:"
           Write-Host $procLines
 
-          # Write to step summary.
-          $summary = @"
-          ## RBPC GPU smoke
+          # Write to step summary using plain string array (no here-string).
+          # Here-strings + non-ASCII characters cause PS 5.1 parse errors when
+          # the runner writes the script without a BOM.
+          $lines = @(
+            "## RBPC GPU smoke",
+            "",
+            "| Field | Value |",
+            "|---|---|",
+            "| GPU | $gpuName |",
+            "| Driver | $driver |",
+            "| Memory used / total | $memUsed / $memTotal MiB |",
+            "| GPU utilisation | $utilGpu % |",
+            "",
+            "### Running compute processes",
+            '```',
+            $procLines,
+            '```'
+          )
+          ($lines -join "`n") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
 
-          | Field | Value |
-          |---|---|
-          | GPU | $gpuName |
-          | Driver | $driver |
-          | Memory used / total | $memUsed / $memTotal MiB |
-          | GPU utilisation | $utilGpu % |
-
-          ### Running compute processes
-          ``````
-          $procLines
-          ``````
-          "@
-          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
-
-      - name: Cleanup — remove job workspace and old runner logs
+      - name: Cleanup - remove job workspace and old runner logs
         if: always()
         shell: powershell
         run: |
           # --- Clear RUNNER_TEMP (the shared temp folder for this job) ---
           # RUNNER_TEMP = <runner_root>\_work\_temp (set by the runner).
+          # Skip _runner_file_commands and _github_workflow: the runner
+          # still writes to them while the job is executing.
+          $skipNames = @("_runner_file_commands", "_github_workflow")
           $runnerTemp = $env:RUNNER_TEMP
           if ($runnerTemp -and (Test-Path $runnerTemp)) {
             Get-ChildItem -Path $runnerTemp -Force -ErrorAction SilentlyContinue |
+              Where-Object { $skipNames -notcontains $_.Name } |
               ForEach-Object {
                 Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
                 Write-Host "Removed from RUNNER_TEMP: $($_.Name)"
@@ -149,7 +160,7 @@ jobs:
               $runnerRoot = $fallback
               Write-Host "Runner root (fallback): $runnerRoot"
             } else {
-              Write-Host "Fallback '$fallback' also does not look like a runner root — skipping _diag cleanup."
+              Write-Host "Fallback '$fallback' does not look like a runner root - skipping _diag cleanup."
             }
           }
 
@@ -167,7 +178,7 @@ jobs:
                 Write-Host "No diag logs older than 14 days."
               }
             } else {
-              Write-Host "_diag not found at $diagDir — skipping."
+              Write-Host "_diag not found at $diagDir - skipping."
             }
 
             # Print runner folder size after cleanup.

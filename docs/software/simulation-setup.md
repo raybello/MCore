@@ -239,6 +239,12 @@ the same group as the `isaac-rl-visuals` job in PR #112 — so GPU-using jobs ne
 **Security.** The workflow is `workflow_dispatch` only. It does not run on push or pull requests,
 which could allow untrusted code to run on the self-hosted machine (public-repo rule).
 
+**ASCII rule for PowerShell scripts.** PowerShell 5.1 on Windows reads runner-generated `.ps1` files
+without a BOM as ANSI. Non-ASCII characters (em dashes, curly quotes, etc.) become garbled bytes that
+break string parsing with errors such as "An empty pipe element is not allowed". Every
+`shell: powershell` run block in `.github/workflows/` must be pure ASCII. The
+`.github/scripts/check_ps_ascii.py` lint step in `gate-check.yml` enforces this on every PR.
+
 See [`.github/workflows/rbpc-smoke.yml`](../../.github/workflows/rbpc-smoke.yml) for the full source.
 The runbook for configuring and re-registering the runner will be in `docs/operations/rbpc-actions-runner.md`
 once PR #112 lands.
