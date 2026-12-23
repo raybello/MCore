@@ -46,4 +46,5 @@ Python 3.12+, numpy only. Run from this folder:
 * A pose passes when it has ≥ 10° to every URDF limit, ≥ 20 mm to other stations, ≥ 10 mm to the station served,
   ≥ 30 mm to the enclosure walls and σ_min ≥ 0.10 m/rad, at the hand-off and at its approach, release and retreat.
 * Paths between poses are not planned here; the driver interpolates in joint space with the keep-out check
-  (design §5 R02), and `img/arm_paths.gif` shows the straight joint-space paths for illustration.
+  (design §5 R02), and `img/arm_paths.gif` shows the straight joint-space paths for illustration, ending with the
+  pre-seat pose and the seating leg onto the park cradle from `data/park.json`.
