@@ -816,7 +816,8 @@ The references are planned on the SW-ORC twin, so these fixes come before any ne
 * **Two measurement fixes in the plan clearance check** (not rule changes):
   - A short self pair is measured at its need, so the exact distance decides, not the hull bound.
   - A cradle pair is refined per sample at that sample's own rule, so the seated fit at park is not a miss.
-* **The reference stores** (held-out and training) are re-planned under the table in this PR.
+* **The held-out reference set** is re-planned under the table and re-proved with the near-pair certificate in this PR. The
+  training store and the near-station starts are RL training data and go with the RL follow-up PR.
 * **RL training comes last, in a separate PR (owner, 2026-12-23):** fine-tuning Gen 3/4 under drive mode (c) with the
   speed floor, both split gates on fresh seeds, and `isaac-rl-visuals`.
 
