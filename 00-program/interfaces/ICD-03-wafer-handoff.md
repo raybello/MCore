@@ -134,6 +134,13 @@ study found ARM-INT's own coater allocation (510, 775, 130 mm retreat) 8.4 mm *i
 end-point check does not see (`stations/coat-station/units/spin-coater/02-design/calcs/cts_arm_check.py`,
 `path_check()`). Retreats are sized to the seat, not a generic 130 mm.
 
+**The clearances apply to the executed arm (owner decision 2026-12-21, wording clarification;
+[MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/)).** Every clearance in this ICD (the path rule
+above, the 10 mm own-station, 20 mm other-station and 30 mm enclosure rules, the 3 mm fork/wafer rule, the 2 mm dock
+bar) holds for the arm as it actually moves, not only for the commanded path. The planner (SW-ORC) therefore keeps
+the commanded path at the rule plus the measured tracking displacement of each body at its speed class
+(SW-ORC design §8.3 and Q18, ADR-0025). The numbers are unchanged.
+
 ### 3.5 Cassette (open issue)
 A common 100 mm cassette pitch is 4.76 mm (3/16 in). This is **UNVERIFIED**: measure the cassette actually
 bought. That pitch leaves 4.23 mm between wafers, and only 1.23 mm in total around a 3.0 mm paddle (C5).
@@ -159,6 +166,7 @@ gives ≥ 6 mm of free height; and (b) thin the tine to ≤ 2.0 mm in the slot-e
 ## Change log
 | Date | Change | By |
 |---|---|---|
+| 2026-12-21 | Wording clarification (owner-approved): the clearance rules apply to the executed arm; the planner adds the measured tracking displacement on the commanded path (SW-ORC Q18, ADR-0025). No number changed | agent:claude-pgm-req ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)), for [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) |
 | 2026-12-17 | ADR-0024 ([MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)): WET-BNC (805, 690) heading 11° (3.8 mm shutter, 30.0° margin); CUR-HOT (860, 458) heading 75° (27.7° margin); PRS-CHK (210, 650) heading 180° retreat 180 mm (24.5° margin); WIO-CAS pick exit 115 mm (all 26 paths pass strict twin, 0 exclusions) | agent:gemini-mcore-257 ([MCORE-257](https://plane.raybello.com/voltpak/browse/MCORE-257/)) |
 | 2026-12-16 | Placement PR ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)), PM-approved re-teaches for the real ARM-WEE fork in the SW-ORC twin: §3.4 CTS row in effect (seat (528, 140), heading −22°); WET heading 166 → 169° (seat unchanged); WIO cassette pick exit from slot 1 rises 10 mm between 70 and 125 mm; CUR row notes the corrected root cut (CUR-HOT post-review correction of a §3.3 sign error); 03-4 closed | agent:claude-cts-layout ([MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)) |
 | 2026-12-16 | ADR-0023 accepted (owner item 25): §3.4 CTS coater row accepted (effective with the placement PR); F3 by option (a), the real ARM-WEE fork in the twin | agent:claude-pgm-layout ([MCORE-247](https://plane.raybello.com/voltpak/browse/MCORE-247/)) |
