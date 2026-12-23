@@ -72,12 +72,13 @@ def test_stored_legs_and_wafer_hub():
     wafer = [lg for lg in legs if S.is_wafer_leg(lg)]
     assert len(legs) > 40 and wafer
     hw = np.asarray(hub["HUB_WAFER_DEG"].value)
-    # every wafer transit runs through the level wafer hub, except the short via sub-legs between two taught WIO-CAS
-    # place entries (SW-ORC design 8.10: the via pose)
+    # every wafer transit runs through the level wafer hub, except the via sub-legs between two taught WIO-CAS place
+    # entries, at most Cell.VIA_MAX_DEG (45 deg) apart (SW-ORC design 8.10: the via pose; under the plan clearance
+    # table the via is the other slot's place entry, 43 deg away, MCORE-266)
     off_hub = [lg for lg in wafer if min(np.abs(np.asarray(lg["q0"]) - hw).max(),
                                          np.abs(np.asarray(lg["q1"]) - hw).max()) >= 0.01]
     assert len(off_hub) < len(wafer)
-    assert all("WIO" in lg["own"] and np.abs(np.asarray(lg["q0"]) - np.asarray(lg["q1"])).max() < 10.0
+    assert all("WIO" in lg["own"] and np.abs(np.asarray(lg["q0"]) - np.asarray(lg["q1"])).max() <= 45.0
                for lg in off_hub)
     q = S.random_q(np.random.default_rng(1), 100, np.full(6, -170.0), np.full(6, 170.0))
     assert q.min() >= -155.0 and q.max() <= 155.0
