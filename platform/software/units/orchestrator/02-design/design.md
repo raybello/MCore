@@ -416,6 +416,13 @@ move in every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1°
 * **Every other self pair keeps rule + 0.5 + its D.** The planner now applies the same per-pair need
   (`Twin.self_margin_table`; native `Model.self_margins`), instead of the plain 0.5 mm scalar. RRT paths therefore meet
   the whole-path check by construction.
+* **The whole-path check measures a short self pair at its need** (`Twin._refine_self_pairs`). Without a margin the
+  self check stops at the first bound that clears the plain 5 mm rule, and it reports that lower bound. The planner
+  checks the same pair at rule + need and so reaches the exact vendor-mesh distance. A self pair below rule + need on
+  its bound row is therefore re-checked over the same samples at that need, and only its exact minimum counts as a
+  miss. This changes the measurement, not a rule. First seen on e2e-smoke under the table: in the transit to pick
+  WIO-CAS slot 1 the link3–link6 bound was 6.03 mm, the exact value was ≥ 6.74 mm, and the need was 1.74 mm.
+  Test: `tests/test_plan_link_refine.py::test_self_pair_bound_row_is_refined_at_its_need`.
 * Plan rules version 4.
 
 **The rules apply to the executed arm (owner decision 2026-12-21, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), Q18).**

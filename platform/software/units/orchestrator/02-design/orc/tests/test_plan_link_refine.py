@@ -128,3 +128,30 @@ def test_near_self_pairs_are_contact_only_in_plan_mode(tw, plan_mode):
     q = [-47.8, -72.0, -33.8, 39.1, -2.6, -29.2]   # J5 ~ 0: link4-link6 structurally ~0.06 mm apart
     r = tw.check_path([q, q], "fork", False, ("RCK",))
     assert not [v for v in r.violations if v.b == "SELF" and frozenset((v.a, v.b_part)) in NEAR_PAIRS]
+
+
+def test_self_pair_bound_row_is_refined_at_its_need(tw):
+    # e2e-smoke under the shipped table (2026-12-22), the transit to pick WIO-CAS slot 1: without a margin the self
+    # check stops at link3-link6's hull bound (6.03 mm, clear of the plain 5 mm rule); the planner checks the same pair
+    # at rule + need (1.74 mm) and reaches the exact distance. The whole-path check must measure it the same way, so a
+    # self pair counts as a miss only on its exact value at its need.
+    from mcore_orc.twin.selfcol import full_links
+    q = [87.001, -118.357, -16.881, -62.036, -35.229, -24.17]
+    tw._tilt_plan += 1
+    try:
+        if tw.plan_clearance() is None:
+            pytest.skip("no shipped clearance table")
+        r = tw.check_path([q, q], "fork", False, ("RCK", "WIO"))
+        tbl = tw.self_margin_table()
+        for v in r.violations:
+            if v.b == "SELF" and v.b_part.startswith("plan clearance"):
+                pair = v.b_part[len("plan clearance margin ("):-1]
+                rows = [s for s in tw.selfcheck.check(q, "fork", False, margin={frozenset((v.a, pair)): 10.0})
+                        if {s.a, s.b_part} == {v.a, pair}]
+                assert rows and not rows[0].bound, (v, rows)
+        if full_links():
+            assert tw.pose_ok(q, "fork", False, ("RCK", "WIO"))
+            assert tbl[frozenset(("link3", "link6"))] > 1.0
+            assert not [v for v in r.violations if v.a == "link3" and "link6" in v.b_part], r.messages
+    finally:
+        tw._tilt_plan -= 1

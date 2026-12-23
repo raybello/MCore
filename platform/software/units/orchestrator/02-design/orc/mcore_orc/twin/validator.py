@@ -1442,7 +1442,10 @@ class Twin:
             if p.distance_mm - p.rule_mm < need:
                 bad.append((p, need))
         if bad and samples is not None:   # the native checker passes its samples lazily (a function)
-            bad = self._refine_link_pairs(r, bad, samples() if callable(samples) else samples, tool, wafer)
+            qs = samples() if callable(samples) else samples
+            bad = self._refine_self_pairs(bad, qs, tool, wafer)
+            if bad:
+                bad = self._refine_link_pairs(r, bad, qs, tool, wafer)
         if not bad:
             return r
         r.violations = list(r.violations)
@@ -1450,12 +1453,38 @@ class Twin:
         for p, need in bad:
             r.violations.append(PairResult(p.a, p.b, f"plan clearance margin ({p.b_part or p.b})",
                                            p.distance_mm, round(p.rule_mm + need, 2), "amber"))
-            r.messages.append(f"plan clearance: {p.a}-{p.b} {p.distance_mm:.2f} mm < rule {p.rule_mm} + tracking "
+            other = f"{p.b}:{p.b_part}" if p.b == "SELF" and p.b_part else p.b
+            r.messages.append(f"plan clearance: {p.a}-{other} {p.distance_mm:.2f} mm < rule {p.rule_mm} + tracking "
                               f"{need:.2f} mm (speed {self.plan_speed_mm_s or 'transit'})")
         if r.status == "ok":
             r.status = "amber"
         r.ok = False
         return r
+
+    def _refine_self_pairs(self, bad, samples, tool, wafer):
+        """A self pair below rule + need is re-measured at that need (MCORE-266). The whole-path check runs the self
+        check without a margin, so a pair whose hull or coarse bound clears the plain rule keeps that bound row (a
+        lower bound, never refined), while the planner (pose_ok, per-pair table) checks the same pair at rule + need
+        and reaches the exact vendor-mesh distance. Measured the same way here, the pair's exact minimum over the
+        samples decides, so a planned path does not fail the check on a bound (e2e-smoke, pick WIO-CAS slot 1:
+        link3-link6 bound 6.03 mm, exact >= 6.74 mm). Pairs still short stay in ``bad`` with that minimum."""
+        keep, todo = [], []
+        for p, need in bad:
+            (todo if p.b == "SELF" and p.b_part else keep).append((p, need))
+        if not todo:
+            return bad
+        tbl = {frozenset((p.a, p.b_part)): need for p, need in todo}
+        worst = {}
+        for q in samples:
+            for s in self.selfcheck.check(q, tool, wafer, margin=tbl):
+                k = frozenset((s.a, s.b_part))
+                if k in tbl and s.status != "ok" and s.distance_mm < worst.get(k, math.inf):
+                    worst[k] = s.distance_mm
+        for p, need in todo:
+            k = frozenset((p.a, p.b_part))
+            if k in worst:
+                keep.append((PairResult(p.a, p.b, p.b_part, worst[k], p.rule_mm, p.status, False), need))
+        return keep
 
     def _refine_link_pairs(self, r: CheckResult, bad, samples, tool, wafer):
         """A link-to-static pair below rule + need on its check-hull distance is re-measured with the twin's exact link

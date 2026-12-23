@@ -314,6 +314,8 @@ seat faces like the wafer's, so the fork could pass 0.97 mm into the CUR-HOT M02
 - So they keep rule 0 with no plan margin and no D. The ≥ 10° joint-limit guard holds them, against a measured
   tracking error of ≤ 0.18° per joint.
 - Every other self pair keeps rule + 0.5 + D, and the planner now applies the same per-pair need.
+- The whole-path check measures a short self pair at its need: its exact distance decides, not the hull bound that
+  cleared the plain rule. This is a measurement fix, not a rule.
 - Details: SW-ORC design 8.3.
 
 ## Phase 6 carry-forward
