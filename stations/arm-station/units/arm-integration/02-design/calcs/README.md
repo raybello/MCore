@@ -24,7 +24,7 @@ Python 3.12+, numpy only. Run from this folder:
 | `data/park.json` | park pose, pre-seat, seats and head profiles, summary; read by `../cad/arm_int_cad.py` and `../cad/park_cradle_brep.py` |
 | `data/park_sag.json`, `data/park_sag.jsonl` | power-off sag paths and results |
 | `data/link4_j4_housing_faces.npy` | link4 faces of the J4 housing (review.md item 27) |
-| `data/park_f2.json` | the old F2 park (record) |
+| `data/park_f2.json` | the old F2 park (record); §F2 also evaluates the seated park from `data/park.json` (MCORE-277) |
 | `f9_cts_study/` | F9 feasibility study (CTS-SPN hand-off), see its README |
 
 ## Sources

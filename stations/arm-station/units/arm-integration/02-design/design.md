@@ -267,6 +267,11 @@ The changer comes down vertically, as PRS-DCK designs it, at ≤ 2 mm/s latched 
   * Cell rules (ICD-03 3.4, no exclusions): +19.9 mm (fork tines → FRM-ENC walls).
   * Front door: 80 mm (the lowest parked y).
   * J1 at −147.5°: margin 12.9° to the URDF limit, 7.9° to the soft limit; repeatability ±0.04°.
+  * Point model (`calcs/arm_calcs.py` §F2, the model other units' clearance calcs use; re-run 2026-12-23,
+    [MCORE-277](https://plane.raybello.com/voltpak/browse/MCORE-277/)): seated park radius 338 mm, top 673 mm,
+    71 mm to the other stations and walls (nearest: walls; rule 30 mm, R02), joint margin 13°, gravity torque
+    J2 / J3 / J4 3.78 / 5.07 / 1.29 N·m on the cradle. The 79 mm of the first F2 search belongs to the retired park
+    and stays in §F2 as the record. `calcs/poses_draft.yaml` now carries the seated park.
 * Held by the cradle, not by torque: every joint is carried with no tool, the fork or the docking tool.
 * `state().parked` is true only when the arm is seated: joints within 0.5° of the park pose and the speed is zero.
   SW-ORC-R03 refuses PRS fine steps otherwise.

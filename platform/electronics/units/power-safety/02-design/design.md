@@ -262,8 +262,8 @@ Calc E1–E4. **Met; T.**
 ### ELC-PWR-R16 · E-stops
 * **S1** is on the operator panel face at y 45. Its 40 mm head reaches y 8, inside the footprint, about 75 mm above
   the bench under the deck edge.
-* **S2** is in a yellow box in the left cage band (x 0–40, y 470–530, deck + 300…370 mm; moved from y 490–550 to clear the FRM-ENC wet-door jamb post, PM decision Q9 on PR #56). Its head points to −Y (front),
-  so nothing passes x = 0. Mounting is an FRM-ENC allocation.
+* **S2** is in a yellow box in the right cage band (x 960–1000, y 470–530, deck + 300…370 mm; moved from y 490–550 to clear the FRM-ENC wet-door jamb post, PM decision Q9 on PR #56; mirrored from the left band x 0–40 with the wet side by MCORE-257, `calcs/pwr_params.py` ES2). Its head points to −Y (front),
+  so nothing passes x = 1000. Mounting is an FRM-ENC allocation.
 * Both are 2 NC positive-opening + 1 NO aux, red on yellow (ISO 13850). Resets are separate buttons.
 
 **Met by design; I, T.**
@@ -314,7 +314,7 @@ Calc F. **Met by analysis, thin; T at M3.**
 **Met under owner decision Q1.**
 
 ### ELC-PWR-R21 · Arm interface clearance
-§7: on every path the smoke detector is ≥ 127.6 mm, the heat detector ≥ 92.5 mm and the wet-side e-stop ≥ 89.9 mm (re-run 2026-12-14 at the FRM-ENC Q9/Q10 positions; was 165.7 / 92.3). Park 253/160/397 mm. Both detectors are reachable in free jog, so they need keep-out boxes (intake [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/) to ARM-INT). **Met; A.**
+§7: on every path the smoke detector is ≥ 140.2 mm, the heat detector ≥ 88.6 mm and the wet-side e-stop ≥ 121.4 mm (re-run 2026-12-23 at the MCORE-257 mirrored positions and the ARM-INT seated park, [MCORE-277](https://plane.raybello.com/voltpak/browse/MCORE-277/); was 127.6 / 92.5 / 89.9 at the left-side positions). Seated park [−147.5, −80, −30, −8, −8, −90]°: 273 / 182 / 378 mm (≥ 79 mm). Both detectors are reachable in free jog, so they need keep-out boxes (intake [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/) to ARM-INT). **Met; A.**
 
 ### ELC-PWR-R22 · Restart and reset
 §3: monitored manual resets and no restart after a mains return. **Met by design; T.**
@@ -323,7 +323,7 @@ Calc F. **Met by analysis, thin; T at M3.**
 
 ![cell](img/cell_context.png)
 *ELC-PWR in the assembled cell (`tools/assemble_cell.py`): enclosure and operator panel under the front-left deck,
-wet-side e-stop on the left cage band, the two SF-13 detectors under the roof. It adds no cell-report warning.*
+wet-side e-stop on the right cage band (MCORE-257), the two SF-13 detectors under the roof. It adds no cell-report warning.*
 
 | Zone (bench x × y) | Contents |
 |---|---|
@@ -355,19 +355,32 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 
 | Body | Minimum over all paths | Where | Rule |
 |---|---|---|---|
-| SF-13 B13 smoke detector (Ø110 × 55, under the roof at (150, 330), z 739–794 above the deck) | **127.6 mm** | RCK slot 1 approach | ≥ 20 mm: pass |
-| SF-13 B18 heat detector (Ø85 × 45, under the roof at (275, 485), z 749–794; moved from (125, 465) out of the FRM-ENC CUR canopy, PM decision Q10) | **92.5 mm** | RCK slot 5 approach | ≥ 20 mm: pass |
-| Wet-side e-stop box + head (x 0–40, y 436–530, z 300–370) | **89.9 mm** | WIO prealigner retreat | ≥ 20 mm: pass |
-| Park pose [0, −75, −10, 70, 0, 0] | 253 / 397 mm | – | ≥ 79 mm: pass |
+| SF-13 B13 smoke detector (Ø110 × 55, under the roof at (850, 330), z 739–794 above the deck; mirrored by MCORE-257) | **140.2 mm** | PRS dock approach | ≥ 20 mm: pass |
+| SF-13 B18 heat detector (Ø85 × 45, under the roof at (725, 485), z 749–794; out of the FRM-ENC CUR canopy, PM decision Q10, mirrored by MCORE-257) | **88.6 mm** | PRS dock approach | ≥ 20 mm: pass |
+| Wet-side e-stop box + head (x 960–1000, y 436–530, z 300–370; right cage band, MCORE-257) | **121.4 mm** | PRS chuck release | ≥ 20 mm: pass |
+| Seated park [−147.5, −80, −30, −8, −8, −90]° (ARM-INT `calcs/data/park.json`, MCORE-240), smoke / heat / e-stop | 273 / 182 / 378 mm | – | ≥ 79 mm: pass |
 
 * Highest arm point on any taught path: 685 mm above the deck, 54 mm below the lower detector.
 * Every minimum is larger than the 43.8 mm Cat 1 stop distance with a wafer, so an e-stop anywhere on a taught path
   stops before an ELC-PWR body.
 * In free jog (development mode) the flange can reach both detectors' height at their radii. The enclosure-wall keep-out
   does not cover them, because they hang 45–55 mm below the ceiling plane. **ARM-INT adds both detector boxes + 30 mm
-  as a keep-out in `safety.py`** (intake). The e-stop is outside the wall plane and is already covered.
+  as a keep-out in `safety.py`** (intake). The e-stop is outside the right wall plane (x ≥ 960) and is already covered.
+  Status 2026-12-23: the driver keep-out (ARM-INT `safety.py`, ICD-09 §9 "Arm keep-out", [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/))
+  is not built yet and `ARM_E05` is never raised. Until then only the SW-ORC twin covers the detectors: every manual
+  jog is a `move_joints` step validated on the twin, which loads `ELC-PWR.glb` (parts `det_SF13_B13_smoke`,
+  `det_SF13_B18_heat`) as group ELC with a 20 mm rule (`config/twin.yaml`), not the 30 mm box.
 
 ![arm clearance](img/arm_clearance.png)
+
+**Park pose re-check (2026-12-23, [MCORE-277](https://plane.raybello.com/voltpak/browse/MCORE-277/)).** The park
+moved to the seated pose on the ARM-INT park cradle (MCORE-240); `pwr_arm_check.py` reads it from ARM-INT
+`calcs/data/park.json`. `calcs/pwr_park_before_after.py` compares both poses on today's bodies: retired park
+291 / 194 / 437 mm, seated park 273 / 182 / 378 mm (smoke / heat / e-stop), need ≥ 79 mm. The 79 mm is the
+ARM-INT arm_calcs F2 park-to-stations figure, which is still stated for the retired park (ARM-INT item); the
+smallest seated-park distance, 182 mm, is 2.3 × that figure and 9.1 × the 20 mm path rule.
+
+![park before/after](../04-build/img/park_before_after.png)
 
 ## 8. ICD-09: the TBD-ELC-PWR items, now set (to PGM-REQ through the intake)
 
@@ -428,7 +441,7 @@ path in 2 mm steps (22 targets; CTS-HOT is deleted by ADR-0021).
 | PGM-REQ: ICD-09 | §8 table: connectors, SAFETY-OK source, K5 timing, ARM STOP tap, WET valve rail 24 V, ARM OFF request, enabling release Cat 1, SF-13 detector type, guard-lock supply |
 | PGM-REQ: ICD-07 / DR-10 | vacuum pump on a fused C13 outlet with its listed cord (Q5); FFU 24 V DC on PS1 (FRM-ENC Q11); PC on the 12 V rail (Q8) |
 | ARM-INT | keep-out boxes for both SF-13 detectors in `safety.py` (MCORE-168); §6.3 enabling release → Cat 1 (Q2); ARM OFF request sequencing for SF-11 |
-| FRM-ENC | SF-13 detector mounting under the roof: B13 at (150, 330), B18 at (275, 485) (FRM-ENC Q10); wet-side e-stop box in the left cage band (x 0–40, y 470–530, deck + 300…370; FRM-ENC Q9); FFU 24 V DC from the PS1 tap, F16 (FRM-ENC Q11); front doors: coded guard-locking switches, power-to-unlock, OSSD = closed AND locked, chainable |
+| FRM-ENC | SF-13 detector mounting under the roof: B13 at (850, 330), B18 at (725, 485) (FRM-ENC Q10, mirrored by MCORE-257); wet-side e-stop box in the right cage band (x 960–1000, y 470–530, deck + 300…370; FRM-ENC Q9, MCORE-257); FFU 24 V DC from the PS1 tap, F16 (FRM-ENC Q11); front doors: coded guard-locking switches, power-to-unlock, OSSD = closed AND locked, chainable |
 | CUR-HOT | none: the merged CUR-HOT design already has 2 bimetals 210 ± 5 °C and the DC SSR on the unit (Q9 settled; intake MCORE-165 superseded) |
 | ELC-IOB | inputs ARM STOP, `main_ok`, `wet_permit`, `arm_power`, `heat_ok`, enclosure thermostat; outputs ARM OFF request (I19), guard unlock relay, SSR1 PWM (24 V, ≤ 20 mA) |
 

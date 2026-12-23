@@ -1,0 +1,12 @@
+<p>Calc N re-run at the seated park (PR: see the PR link in the branch <code>MCORE-277-pwr-park-recheck</code>). Plane: <a href="https://plane.raybello.com/voltpak/browse/MCORE-277/">MCORE-277</a> (ELC-PWR), parent <a href="https://plane.raybello.com/voltpak/browse/MCORE-48/">MCORE-48</a>.</p>
+<p><code>pwr_arm_check.py</code> already read the park from ARM-INT <code>calcs/data/park.json</code>; only its committed output was stale. It also still had the left-side body positions from before the MCORE-257 mirror. Re-run on main geometry:</p>
+<table><tr><th>Check</th><th>Before (committed output)</th><th>After</th><th>Need</th></tr>
+<tr><td>Park, smoke B13</td><td>253 mm (retired park, left layout)</td><td>273 mm</td><td>≥ 79 mm</td></tr>
+<tr><td>Park, heat B18</td><td>160 mm</td><td>182 mm</td><td>≥ 79 mm</td></tr>
+<tr><td>Park, wet-side e-stop</td><td>397 mm</td><td>378 mm</td><td>≥ 79 mm</td></tr>
+<tr><td>Paths, smoke</td><td>127.6 mm</td><td>140.2 mm (PRS dock approach)</td><td>≥ 20 mm</td></tr>
+<tr><td>Paths, heat</td><td>92.5 mm</td><td>88.6 mm (PRS dock approach)</td><td>≥ 20 mm</td></tr>
+<tr><td>Paths, e-stop</td><td>89.9 mm</td><td>121.4 mm (PRS chuck release)</td><td>≥ 20 mm</td></tr></table>
+<p>Retired park on today's bodies: 291 / 194 / 437 mm, so the park move itself costs 12–59 mm and every margin stays ≥ 2.3 × the 79 mm need. The free-jog wall test now knows the right wall (x ≥ 960), so the e-stop reads as behind the wall keep-out again. No hardware change.</p>
+<img src="https://raw.githubusercontent.com/raybello/MCore/16067df/platform/electronics/units/power-safety/04-build/img/park_before_after.png" alt="ELC-PWR park before/after" width="100%" height="auto" alignment="center">
+<p>Open: the 79 mm need comes from ARM-INT <code>arm_calcs_output.txt</code> F2, which still states the retired park (ARM-INT item).</p>
