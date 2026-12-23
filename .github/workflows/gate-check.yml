@@ -47,7 +47,7 @@ jobs:
       - name: Plane docs sync, capture script & MkDocs nav regression tests
         run: |
           bash -n docs/software/tools/capture.sh
-          python3 -m pytest -q tools/tests/test_plane_docs_sync.py tools/tests/test_build_docs_nav.py tools/tests/test_gate_check_paths.py
+          python3 -m pytest -q tools/tests/test_plane_docs_sync.py tools/tests/test_build_docs_nav.py tools/tests/test_gate_check_paths.py tools/tests/test_check_ps_ascii.py
       - name: Check shell:powershell run blocks are pure ASCII
         run: python3 .github/scripts/check_ps_ascii.py
       - uses: actions/upload-artifact@v4
