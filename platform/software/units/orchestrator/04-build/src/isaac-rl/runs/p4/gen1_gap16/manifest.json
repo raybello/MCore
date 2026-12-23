@@ -1,0 +1,85 @@
+{
+ "plane_item": "MCORE-266",
+ "gen": 1,
+ "generation": {
+  "gen": 1,
+  "name": "full static cell",
+  "cell": "full",
+  "wafer": "none",
+  "articulated": false,
+  "tools": [
+   "fork",
+   "none",
+   "docking"
+  ],
+  "dr": false,
+  "random_start_share": 0.3,
+  "episode_s": 40.0,
+  "w_time": 0.01,
+  "w_jerk": 1e-06,
+  "goal_tol_deg": 0.5,
+  "goal_tol_mm": 2.0,
+  "iterations": 1500,
+  "notes": "every unit active, full twin rules; stored SW-ORC legs between all station poses and the hubs (70 %) and random collision-free starts to the hubs (30 %)"
+ },
+ "ppo": {
+  "num_envs": 2048,
+  "num_steps_per_env": 24,
+  "learning_rate": 0.0003,
+  "schedule": "adaptive",
+  "desired_kl": 0.01,
+  "gamma": 0.99,
+  "lam": 0.95,
+  "clip_param": 0.2,
+  "entropy_coef": 0.003,
+  "num_learning_epochs": 5,
+  "num_mini_batches": 4,
+  "value_loss_coef": 1.0,
+  "max_grad_norm": 1.0,
+  "init_noise_std": 0.25,
+  "actor_hidden": [
+   256,
+   256,
+   128
+  ],
+  "critic_hidden": [
+   512,
+   256,
+   128
+  ],
+  "activation": "elu",
+  "seed": 266
+ },
+ "lagrangian": {
+  "lam": 0.5,
+  "floor": 0.5,
+  "kp": 5.0,
+  "ki": 0.5,
+  "leak": 0.05,
+  "lam_max": 10.0,
+  "integral": 0.0,
+  "limit": 0.0,
+  "history": []
+ },
+ "control_hz": 20.0,
+ "train_seed": 266,
+ "eval_seed": 9266,
+ "iterations": 199,
+ "gpu_hours": 0.793,
+ "gpu_hours_other_attempts": {
+  "gen1_filter": 0.328,
+  "gen1_drive_v1": 0.575,
+  "gen1_drive_v2": 0.347,
+  "gen1_v1_failed": 1.69,
+  "gen1_gate_slow": 0.096
+ },
+ "checkpoint": "model_148.pt",
+ "checkpoint_sha256": "90a038bfe2d5e0c28a33a2df884fe76ab42ce6b62b6e59db66eba8857f17a91d",
+ "git_commit": "ac4af752f4f39136b10913b406f98cd3f71c847d",
+ "commands": [
+  "WSL: twin-native/bench/p4_refs.py plan --split train --n 1200 --seed 266 --out store_train.jsonl --workers 2",
+  "P4_STORE=<store> P4_HELDOUT=<held-out> python .work/train_chunks.py 1 199 .work/p4/gen1 .work/p4/gen0/<final model>",
+  "scripts/p4_gate.py --gen 1 --ckpt .work/p4/gen1/model_148.pt --out .work/p4/gen1/eval",
+  "scripts/p4_publish_run.py --gen 1 --run .work/p4/gen1 --eval .work/p4/gen1/eval"
+ ]
+}

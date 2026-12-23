@@ -1,0 +1,2230 @@
+{
+ "summary": {
+  "episodes": 152,
+  "held_on_fork": 54,
+  "on_fork": 54,
+  "left_fork": 98,
+  "drop": 0,
+  "slip_p50_mm": 65.165,
+  "slip_le_0_25": 47,
+  "lands_on": {
+   "moving fork-tines": 23,
+   "station ARM-RCK": 48,
+   "station PRS-MFR": 6,
+   "deck": 6,
+   "station WET-EXH": 5,
+   "station CUR-HOT": 5,
+   "station PRS-FST": 1,
+   "station PRS-DCK": 1,
+   "station WIO-CAS": 3
+  }
+ },
+ "episodes": [
+  {
+   "src": "heldout-rnd-9266-00004:fwd",
+   "loss": true,
+   "slip_mm": 70.0,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 21.39,
+   "mu": 0.222,
+   "exit_mm": [
+    494.5,
+    696.9,
+    612.3
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 5.1
+  },
+  {
+   "src": "heldout-rnd-9266-00007:fwd",
+   "loss": true,
+   "slip_mm": 65.95,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 22.41,
+   "mu": 0.264,
+   "exit_mm": [
+    304.5,
+    411.0,
+    523.2
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 5.7
+  },
+  {
+   "src": "heldout-rnd-9266-00010:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 9.78,
+   "mu": 0.307
+  },
+  {
+   "src": "heldout-rnd-9266-00025:fwd",
+   "loss": true,
+   "slip_mm": 15.88,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 17.11,
+   "mu": 0.319
+  },
+  {
+   "src": "heldout-rnd-9266-00041:fwd",
+   "loss": true,
+   "slip_mm": 88.83,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 27.36,
+   "mu": 0.125,
+   "exit_mm": [
+    280.2,
+    308.4,
+    509.1
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 128.9
+  },
+  {
+   "src": "heldout-rnd-9266-00045:fwd",
+   "loss": true,
+   "slip_mm": 66.46,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 19.38,
+   "mu": 0.283,
+   "exit_mm": [
+    505.0,
+    704.5,
+    597.7
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 2.2
+  },
+  {
+   "src": "heldout-rnd-9266-00046:fwd",
+   "loss": true,
+   "slip_mm": 70.35,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 20.58,
+   "mu": 0.329,
+   "exit_mm": [
+    442.8,
+    776.2,
+    585.4
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 2.4
+  },
+  {
+   "src": "heldout-rnd-9266-00059:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 6.34,
+   "mu": 0.231
+  },
+  {
+   "src": "heldout-rnd-9266-00078:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 13.79,
+   "mu": 0.314
+  },
+  {
+   "src": "heldout-rnd-9266-00086:fwd",
+   "loss": true,
+   "slip_mm": 77.01,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 17.26,
+   "mu": 0.123,
+   "exit_mm": [
+    406.8,
+    633.1,
+    526.6
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 146.4
+  },
+  {
+   "src": "heldout-rnd-9266-00099:fwd",
+   "loss": true,
+   "slip_mm": 61.67,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 24.49,
+   "mu": 0.339,
+   "exit_mm": [
+    200.9,
+    592.4,
+    882.5
+   ],
+   "lands_on": "station PRS-MFR",
+   "fall_mm": 153.4
+  },
+  {
+   "src": "heldout-rnd-9266-00104:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": -1.0,
+   "mu": 0.262
+  },
+  {
+   "src": "heldout-rnd-9266-00110:fwd",
+   "loss": true,
+   "slip_mm": 66.58,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 23.4,
+   "mu": 0.144,
+   "exit_mm": [
+    750.7,
+    409.1,
+    499.3
+   ],
+   "lands_on": "deck",
+   "fall_mm": 313.2
+  },
+  {
+   "src": "heldout-rnd-9266-00118:fwd",
+   "loss": true,
+   "slip_mm": 65.56,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 22.92,
+   "mu": 0.34,
+   "exit_mm": [
+    721.7,
+    711.4,
+    628.8
+   ],
+   "lands_on": "station WET-EXH",
+   "fall_mm": 42.6
+  },
+  {
+   "src": "heldout-rnd-9266-00132:fwd",
+   "loss": true,
+   "slip_mm": 77.2,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 28.2,
+   "mu": 0.202,
+   "exit_mm": [
+    834.3,
+    520.9,
+    702.1
+   ],
+   "lands_on": "station CUR-HOT",
+   "fall_mm": 342.9
+  },
+  {
+   "src": "heldout-rnd-9266-00141:fwd",
+   "loss": true,
+   "slip_mm": 82.53,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 18.95,
+   "mu": 0.162,
+   "exit_mm": [
+    72.5,
+    329.0,
+    734.8
+   ],
+   "lands_on": "deck",
+   "fall_mm": 548.6
+  },
+  {
+   "src": "heldout-rnd-9266-00143:fwd",
+   "loss": true,
+   "slip_mm": 67.7,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 26.28,
+   "mu": 0.304,
+   "exit_mm": [
+    280.7,
+    674.0,
+    804.9
+   ],
+   "lands_on": "station PRS-MFR",
+   "fall_mm": 75.7
+  },
+  {
+   "src": "heldout-rnd-9266-00145:fwd",
+   "loss": true,
+   "slip_mm": 0.58,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 16.41,
+   "mu": 0.337
+  },
+  {
+   "src": "heldout-rnd-9266-00167:fwd",
+   "loss": true,
+   "slip_mm": 60.14,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 20.8,
+   "mu": 0.333,
+   "exit_mm": [
+    690.3,
+    671.4,
+    637.7
+   ],
+   "lands_on": "station WET-EXH",
+   "fall_mm": 51.5
+  },
+  {
+   "src": "heldout-rnd-9266-00177:fwd",
+   "loss": true,
+   "slip_mm": 0.01,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 15.62,
+   "mu": 0.323
+  },
+  {
+   "src": "heldout-rnd-9266-00200:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 8.56,
+   "mu": 0.251
+  },
+  {
+   "src": "heldout-rnd-9266-00202:fwd",
+   "loss": true,
+   "slip_mm": 67.36,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 20.18,
+   "mu": 0.299,
+   "exit_mm": [
+    471.3,
+    648.7,
+    670.8
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 290.6
+  },
+  {
+   "src": "heldout-rnd-9266-00220:fwd",
+   "loss": true,
+   "slip_mm": 64.62,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 20.53,
+   "mu": 0.183,
+   "exit_mm": [
+    590.8,
+    716.3,
+    680.3
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 1.8
+  },
+  {
+   "src": "heldout-rnd-9266-00224:fwd",
+   "loss": true,
+   "slip_mm": 60.02,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 20.36,
+   "mu": 0.218,
+   "exit_mm": [
+    285.8,
+    365.7,
+    544.0
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 163.8
+  },
+  {
+   "src": "heldout-rnd-9266-00240:fwd",
+   "loss": true,
+   "slip_mm": 70.84,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 11.72,
+   "mu": 0.12,
+   "exit_mm": [
+    249.3,
+    715.7,
+    685.9
+   ],
+   "lands_on": "station PRS-FST",
+   "fall_mm": 165.9
+  },
+  {
+   "src": "heldout-rnd-9266-00248:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 7.45,
+   "mu": 0.175
+  },
+  {
+   "src": "heldout-rnd-9266-00256:fwd",
+   "loss": true,
+   "slip_mm": 72.13,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 15.6,
+   "mu": 0.155,
+   "exit_mm": [
+    414.6,
+    325.3,
+    450.7
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 70.5
+  },
+  {
+   "src": "heldout-rnd-9266-00259:fwd",
+   "loss": true,
+   "slip_mm": 83.42,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 21.16,
+   "mu": 0.253,
+   "exit_mm": [
+    680.6,
+    659.3,
+    627.2
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 7.6
+  },
+  {
+   "src": "heldout-rnd-9266-00263:fwd",
+   "loss": true,
+   "slip_mm": 85.19,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 27.83,
+   "mu": 0.129,
+   "exit_mm": [
+    310.3,
+    371.0,
+    522.3
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 15.0
+  },
+  {
+   "src": "heldout-rnd-9266-00266:fwd",
+   "loss": true,
+   "slip_mm": 66.75,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 25.92,
+   "mu": 0.187,
+   "exit_mm": [
+    177.8,
+    455.9,
+    839.7
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 459.5
+  },
+  {
+   "src": "heldout-rnd-9266-00272:fwd",
+   "loss": true,
+   "slip_mm": 62.86,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 25.23,
+   "mu": 0.145,
+   "exit_mm": [
+    273.4,
+    651.8,
+    814.8
+   ],
+   "lands_on": "station PRS-MFR",
+   "fall_mm": 85.6
+  },
+  {
+   "src": "heldout-rnd-9266-00274:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 2.35,
+   "mu": 0.274
+  },
+  {
+   "src": "heldout-rnd-9266-00278:fwd",
+   "loss": true,
+   "slip_mm": 60.98,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 26.65,
+   "mu": 0.305,
+   "exit_mm": [
+    389.5,
+    588.7,
+    459.7
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 6.4
+  },
+  {
+   "src": "heldout-rnd-9266-00283:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 11.44,
+   "mu": 0.333
+  },
+  {
+   "src": "heldout-rnd-9266-00296:fwd",
+   "loss": true,
+   "slip_mm": 0.21,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 9.74,
+   "mu": 0.237
+  },
+  {
+   "src": "heldout-rnd-9266-00301:fwd",
+   "loss": true,
+   "slip_mm": 69.44,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 27.04,
+   "mu": 0.334,
+   "exit_mm": [
+    270.2,
+    631.4,
+    804.3
+   ],
+   "lands_on": "station PRS-MFR",
+   "fall_mm": 75.2
+  },
+  {
+   "src": "heldout-rnd-9266-00304:fwd",
+   "loss": true,
+   "slip_mm": 75.6,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 20.09,
+   "mu": 0.251,
+   "exit_mm": [
+    234.6,
+    284.0,
+    539.3
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 159.1
+  },
+  {
+   "src": "heldout-rnd-9266-00305:fwd",
+   "loss": true,
+   "slip_mm": 85.7,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 25.0,
+   "mu": 0.257,
+   "exit_mm": [
+    732.3,
+    704.5,
+    659.9
+   ],
+   "lands_on": "station WET-EXH",
+   "fall_mm": 73.7
+  },
+  {
+   "src": "heldout-rnd-9266-00319:fwd",
+   "loss": true,
+   "slip_mm": 70.21,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 23.85,
+   "mu": 0.237,
+   "exit_mm": [
+    827.6,
+    377.2,
+    609.6
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 1.9
+  },
+  {
+   "src": "heldout-rnd-9266-00320:fwd",
+   "loss": true,
+   "slip_mm": 68.82,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 19.77,
+   "mu": 0.267,
+   "exit_mm": [
+    519.7,
+    728.9,
+    689.0
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 308.8
+  },
+  {
+   "src": "heldout-rnd-9266-00336:fwd",
+   "loss": true,
+   "slip_mm": 60.34,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 8.57,
+   "mu": 0.186,
+   "exit_mm": [
+    462.7,
+    723.7,
+    698.5
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 318.4
+  },
+  {
+   "src": "heldout-rnd-9266-00352:fwd",
+   "loss": true,
+   "slip_mm": 68.19,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 21.81,
+   "mu": 0.206,
+   "exit_mm": [
+    151.4,
+    365.8,
+    622.7
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 1.1
+  },
+  {
+   "src": "heldout-rnd-9266-00360:fwd",
+   "loss": true,
+   "slip_mm": 75.08,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 27.55,
+   "mu": 0.297,
+   "exit_mm": [
+    393.5,
+    530.4,
+    485.8
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 10.8
+  },
+  {
+   "src": "heldout-rnd-9266-00369:fwd",
+   "loss": true,
+   "slip_mm": 82.97,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 27.02,
+   "mu": 0.342,
+   "exit_mm": [
+    115.1,
+    250.0,
+    851.2
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 471.0
+  },
+  {
+   "src": "heldout-rnd-9266-00373:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 7.25,
+   "mu": 0.332
+  },
+  {
+   "src": "heldout-rnd-9266-00381:fwd",
+   "loss": true,
+   "slip_mm": 69.25,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 23.3,
+   "mu": 0.203,
+   "exit_mm": [
+    471.6,
+    746.7,
+    626.4
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 246.2
+  },
+  {
+   "src": "heldout-rnd-9266-00385:fwd",
+   "loss": true,
+   "slip_mm": 65.71,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 16.17,
+   "mu": 0.147,
+   "exit_mm": [
+    148.3,
+    409.6,
+    675.6
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 295.4
+  },
+  {
+   "src": "heldout-rnd-9266-00389:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 17.16,
+   "mu": 0.339
+  },
+  {
+   "src": "heldout-rnd-9266-00409:fwd",
+   "loss": true,
+   "slip_mm": 22.78,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 18.05,
+   "mu": 0.336
+  },
+  {
+   "src": "heldout-rnd-9266-00418:fwd",
+   "loss": true,
+   "slip_mm": 75.64,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 18.89,
+   "mu": 0.245,
+   "exit_mm": [
+    249.5,
+    632.0,
+    813.5
+   ],
+   "lands_on": "station PRS-MFR",
+   "fall_mm": 84.3
+  },
+  {
+   "src": "heldout-rnd-9266-00421:fwd",
+   "loss": true,
+   "slip_mm": 81.65,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 15.19,
+   "mu": 0.288,
+   "exit_mm": [
+    142.2,
+    300.5,
+    815.0
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 434.8
+  },
+  {
+   "src": "heldout-rnd-9266-00425:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 11.15,
+   "mu": 0.229
+  },
+  {
+   "src": "heldout-rnd-9266-00431:fwd",
+   "loss": true,
+   "slip_mm": 68.59,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 28.84,
+   "mu": 0.242,
+   "exit_mm": [
+    509.1,
+    669.9,
+    435.1
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 11.1
+  },
+  {
+   "src": "heldout-rnd-9266-00434:fwd",
+   "loss": true,
+   "slip_mm": 74.08,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 24.17,
+   "mu": 0.15,
+   "exit_mm": [
+    126.4,
+    477.8,
+    791.9
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 411.8
+  },
+  {
+   "src": "heldout-rnd-9266-00449:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 12.68,
+   "mu": 0.312
+  },
+  {
+   "src": "heldout-rnd-9266-00450:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 6.22,
+   "mu": 0.265
+  },
+  {
+   "src": "heldout-rnd-9266-00456:fwd",
+   "loss": true,
+   "slip_mm": 75.79,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 15.67,
+   "mu": 0.227,
+   "exit_mm": [
+    87.2,
+    285.6,
+    758.4
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 13.1
+  },
+  {
+   "src": "heldout-rnd-9266-00457:fwd",
+   "loss": true,
+   "slip_mm": 71.14,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 21.65,
+   "mu": 0.31,
+   "exit_mm": [
+    314.5,
+    269.3,
+    423.1
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 42.9
+  },
+  {
+   "src": "heldout-rnd-9266-00476:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 5.93,
+   "mu": 0.187
+  },
+  {
+   "src": "heldout-rnd-9266-00493:fwd",
+   "loss": true,
+   "slip_mm": 75.42,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 18.2,
+   "mu": 0.171,
+   "exit_mm": [
+    412.2,
+    64.9,
+    748.4
+   ],
+   "lands_on": "deck",
+   "fall_mm": 562.2
+  },
+  {
+   "src": "heldout-rnd-9266-00501:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 6.69,
+   "mu": 0.297
+  },
+  {
+   "src": "heldout-rnd-9266-00505:fwd",
+   "loss": true,
+   "slip_mm": 60.42,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 19.41,
+   "mu": 0.231,
+   "exit_mm": [
+    865.2,
+    461.8,
+    672.9
+   ],
+   "lands_on": "station CUR-HOT",
+   "fall_mm": 313.7
+  },
+  {
+   "src": "heldout-rnd-9266-00506:fwd",
+   "loss": true,
+   "slip_mm": 70.04,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 16.66,
+   "mu": 0.137,
+   "exit_mm": [
+    330.9,
+    356.6,
+    482.9
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 102.7
+  },
+  {
+   "src": "heldout-rnd-9266-00513:fwd",
+   "loss": true,
+   "slip_mm": 73.08,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 21.83,
+   "mu": 0.288,
+   "exit_mm": [
+    364.4,
+    299.2,
+    504.3
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 124.1
+  },
+  {
+   "src": "heldout-rnd-9266-00554:fwd",
+   "loss": true,
+   "slip_mm": 78.38,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 22.76,
+   "mu": 0.198,
+   "exit_mm": [
+    325.2,
+    360.0,
+    478.2
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 98.0
+  },
+  {
+   "src": "heldout-rnd-9266-00555:fwd",
+   "loss": true,
+   "slip_mm": 72.29,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 23.63,
+   "mu": 0.273,
+   "exit_mm": [
+    165.6,
+    419.1,
+    761.2
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 5.7
+  },
+  {
+   "src": "heldout-rnd-9266-00562:fwd",
+   "loss": true,
+   "slip_mm": 76.38,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 18.85,
+   "mu": 0.267,
+   "exit_mm": [
+    135.3,
+    414.2,
+    804.3
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 424.1
+  },
+  {
+   "src": "heldout-rnd-9266-00572:fwd",
+   "loss": true,
+   "slip_mm": 83.28,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 23.6,
+   "mu": 0.19,
+   "exit_mm": [
+    98.5,
+    474.2,
+    844.0
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 463.9
+  },
+  {
+   "src": "heldout-rnd-9266-00594:fwd",
+   "loss": true,
+   "slip_mm": 74.03,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 23.82,
+   "mu": 0.144,
+   "exit_mm": [
+    650.3,
+    708.5,
+    579.3
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 3.1
+  },
+  {
+   "src": "heldout-rnd-9266-00600:fwd",
+   "loss": true,
+   "slip_mm": 77.07,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 23.06,
+   "mu": 0.274,
+   "exit_mm": [
+    364.5,
+    447.3,
+    454.2
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 74.0
+  },
+  {
+   "src": "heldout-rnd-9266-00602:fwd",
+   "loss": true,
+   "slip_mm": 72.79,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 27.36,
+   "mu": 0.329,
+   "exit_mm": [
+    485.9,
+    681.2,
+    499.4
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 119.2
+  },
+  {
+   "src": "heldout-rnd-9266-00609:fwd",
+   "loss": true,
+   "slip_mm": 60.97,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 17.0,
+   "mu": 0.254,
+   "exit_mm": [
+    900.0,
+    184.5,
+    631.1
+   ],
+   "lands_on": "deck",
+   "fall_mm": 444.9
+  },
+  {
+   "src": "heldout-rnd-9266-00637:fwd",
+   "loss": true,
+   "slip_mm": 2.82,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 9.83,
+   "mu": 0.126
+  },
+  {
+   "src": "heldout-rnd-9266-00659:fwd",
+   "loss": true,
+   "slip_mm": 72.7,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 14.63,
+   "mu": 0.131,
+   "exit_mm": [
+    561.6,
+    672.9,
+    565.1
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 184.9
+  },
+  {
+   "src": "heldout-rnd-9266-00666:fwd",
+   "loss": true,
+   "slip_mm": 60.48,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 13.38,
+   "mu": 0.159,
+   "exit_mm": [
+    290.4,
+    694.9,
+    641.0
+   ],
+   "lands_on": "station PRS-DCK",
+   "fall_mm": 70.3
+  },
+  {
+   "src": "heldout-rnd-9266-00685:fwd",
+   "loss": true,
+   "slip_mm": 65.4,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 25.81,
+   "mu": 0.326,
+   "exit_mm": [
+    295.8,
+    449.3,
+    522.2
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 6.0
+  },
+  {
+   "src": "heldout-rnd-9266-00687:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 15.23,
+   "mu": 0.291
+  },
+  {
+   "src": "heldout-rnd-9266-00705:fwd",
+   "loss": true,
+   "slip_mm": 62.67,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 25.05,
+   "mu": 0.199,
+   "exit_mm": [
+    529.7,
+    679.5,
+    608.7
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 6.2
+  },
+  {
+   "src": "heldout-rnd-9266-00724:fwd",
+   "loss": true,
+   "slip_mm": 73.71,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 16.76,
+   "mu": 0.155,
+   "exit_mm": [
+    780.4,
+    732.3,
+    652.7
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 4.3
+  },
+  {
+   "src": "heldout-rnd-9266-00730:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 7.52,
+   "mu": 0.234
+  },
+  {
+   "src": "heldout-rnd-9266-00737:fwd",
+   "loss": true,
+   "slip_mm": 68.61,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 23.4,
+   "mu": 0.349,
+   "exit_mm": [
+    397.9,
+    328.4,
+    447.5
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 67.3
+  },
+  {
+   "src": "heldout-rnd-9266-00741:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 13.98,
+   "mu": 0.256
+  },
+  {
+   "src": "heldout-rnd-9266-00743:fwd",
+   "loss": true,
+   "slip_mm": 84.43,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 26.77,
+   "mu": 0.124,
+   "exit_mm": [
+    835.0,
+    474.8,
+    721.0
+   ],
+   "lands_on": "station CUR-HOT",
+   "fall_mm": 361.8
+  },
+  {
+   "src": "heldout-rnd-9266-00760:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 12.44,
+   "mu": 0.302
+  },
+  {
+   "src": "heldout-rnd-9266-00761:fwd",
+   "loss": true,
+   "slip_mm": 64.82,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 23.62,
+   "mu": 0.135,
+   "exit_mm": [
+    462.9,
+    682.7,
+    550.0
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 169.9
+  },
+  {
+   "src": "heldout-rnd-9266-00765:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": -1.0,
+   "mu": 0.274
+  },
+  {
+   "src": "heldout-rnd-9266-00770:fwd",
+   "loss": true,
+   "slip_mm": 83.72,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 28.85,
+   "mu": 0.153,
+   "exit_mm": [
+    386.2,
+    395.2,
+    462.5
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 11.5
+  },
+  {
+   "src": "heldout-rnd-9266-00772:fwd",
+   "loss": true,
+   "slip_mm": 71.01,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 28.11,
+   "mu": 0.212,
+   "exit_mm": [
+    825.1,
+    407.9,
+    472.3
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 9.1
+  },
+  {
+   "src": "heldout-rnd-9266-00797:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 8.78,
+   "mu": 0.308
+  },
+  {
+   "src": "heldout-rnd-9266-00825:fwd",
+   "loss": true,
+   "slip_mm": 63.62,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 26.37,
+   "mu": 0.307,
+   "exit_mm": [
+    521.1,
+    646.2,
+    620.6
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 240.4
+  },
+  {
+   "src": "heldout-rnd-9266-00823:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": -1.0,
+   "mu": 0.249
+  },
+  {
+   "src": "heldout-rnd-9266-00830:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": -1.0,
+   "mu": 0.347
+  },
+  {
+   "src": "heldout-rnd-9266-00817:fwd",
+   "loss": true,
+   "slip_mm": 81.97,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 21.61,
+   "mu": 0.165,
+   "exit_mm": [
+    787.3,
+    399.0,
+    504.2
+   ],
+   "lands_on": "station CUR-HOT",
+   "fall_mm": 145.0
+  },
+  {
+   "src": "heldout-rnd-9266-00859:fwd",
+   "loss": true,
+   "slip_mm": 68.48,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 26.81,
+   "mu": 0.316,
+   "exit_mm": [
+    422.4,
+    737.9,
+    806.9
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 426.7
+  },
+  {
+   "src": "heldout-rnd-9266-00876:fwd",
+   "loss": true,
+   "slip_mm": 74.89,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 22.3,
+   "mu": 0.247,
+   "exit_mm": [
+    797.9,
+    466.5,
+    689.5
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 4.8
+  },
+  {
+   "src": "heldout-rnd-9266-00871:fwd",
+   "loss": true,
+   "slip_mm": 80.54,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 16.7,
+   "mu": 0.191,
+   "exit_mm": [
+    689.3,
+    738.9,
+    631.5
+   ],
+   "lands_on": "station WET-EXH",
+   "fall_mm": 45.3
+  },
+  {
+   "src": "heldout-rnd-9266-00893:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 13.45,
+   "mu": 0.335
+  },
+  {
+   "src": "heldout-stored-0027:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 0.57,
+   "mu": 0.18
+  },
+  {
+   "src": "heldout-rnd-9266-00886:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 6.85,
+   "mu": 0.346
+  },
+  {
+   "src": "heldout-stored-0023:fwd",
+   "loss": true,
+   "slip_mm": 89.65,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 22.41,
+   "mu": 0.139,
+   "exit_mm": [
+    764.6,
+    486.4,
+    530.9
+   ],
+   "lands_on": "deck",
+   "fall_mm": 344.7
+  },
+  {
+   "src": "heldout-stored-0032:fwd",
+   "loss": true,
+   "slip_mm": 60.49,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 22.28,
+   "mu": 0.29,
+   "exit_mm": [
+    294.5,
+    372.8,
+    540.9
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 160.7
+  },
+  {
+   "src": "heldout-stored-0033:fwd",
+   "loss": true,
+   "slip_mm": 79.22,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 26.06,
+   "mu": 0.236,
+   "exit_mm": [
+    384.6,
+    437.9,
+    471.3
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 91.1
+  },
+  {
+   "src": "heldout-stored-0035:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 0.22,
+   "mu": 0.291
+  },
+  {
+   "src": "heldout-recipe-0004:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 3.34,
+   "mu": 0.236
+  },
+  {
+   "src": "heldout-recipe-0001:fwd",
+   "loss": true,
+   "slip_mm": 65.79,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 8.75,
+   "mu": 0.134,
+   "exit_mm": [
+    243.7,
+    302.2,
+    422.1
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 41.9
+  },
+  {
+   "src": "heldout-recipe-0005:fwd",
+   "loss": true,
+   "slip_mm": 61.51,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 7.21,
+   "mu": 0.149,
+   "exit_mm": [
+    302.8,
+    148.6,
+    546.8
+   ],
+   "lands_on": "station WIO-CAS",
+   "fall_mm": 107.1
+  },
+  {
+   "src": "heldout-recipe-0020:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 6.59,
+   "mu": 0.255
+  },
+  {
+   "src": "heldout-recipe-0040:fwd",
+   "loss": true,
+   "slip_mm": 72.26,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 27.58,
+   "mu": 0.192,
+   "exit_mm": [
+    404.4,
+    467.3,
+    454.2
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 74.0
+  },
+  {
+   "src": "heldout-recipe-0010:fwd",
+   "loss": true,
+   "slip_mm": 69.11,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 23.64,
+   "mu": 0.14,
+   "exit_mm": [
+    402.7,
+    464.2,
+    451.1
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 70.9
+  },
+  {
+   "src": "heldout-rnd-9266-00001:fwd",
+   "loss": true,
+   "slip_mm": 68.8,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 28.73,
+   "mu": 0.192,
+   "exit_mm": [
+    449.7,
+    585.2,
+    482.3
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 102.2
+  },
+  {
+   "src": "heldout-rnd-9266-00002:fwd",
+   "loss": true,
+   "slip_mm": 64.33,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 25.45,
+   "mu": 0.341,
+   "exit_mm": [
+    465.3,
+    725.3,
+    493.1
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 113.0
+  },
+  {
+   "src": "heldout-rnd-9266-00042:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 7.71,
+   "mu": 0.231
+  },
+  {
+   "src": "heldout-rnd-9266-00122:fwd",
+   "loss": true,
+   "slip_mm": 66.61,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 12.63,
+   "mu": 0.156,
+   "exit_mm": [
+    720.5,
+    745.7,
+    700.9
+   ],
+   "lands_on": "station WET-EXH",
+   "fall_mm": 114.7
+  },
+  {
+   "src": "heldout-rnd-9266-00268:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 7.22,
+   "mu": 0.237
+  },
+  {
+   "src": "heldout-rnd-9266-00271:fwd",
+   "loss": true,
+   "slip_mm": 69.98,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 18.16,
+   "mu": 0.128,
+   "exit_mm": [
+    645.3,
+    596.3,
+    627.1
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 247.0
+  },
+  {
+   "src": "heldout-rnd-9266-00302:fwd",
+   "loss": true,
+   "slip_mm": 73.75,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 26.21,
+   "mu": 0.224,
+   "exit_mm": [
+    685.3,
+    743.1,
+    686.8
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 7.0
+  },
+  {
+   "src": "heldout-rnd-9266-00314:fwd",
+   "loss": true,
+   "slip_mm": 73.92,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 22.84,
+   "mu": 0.231,
+   "exit_mm": [
+    278.1,
+    675.4,
+    792.0
+   ],
+   "lands_on": "station PRS-MFR",
+   "fall_mm": 62.8
+  },
+  {
+   "src": "heldout-rnd-9266-00396:fwd",
+   "loss": true,
+   "slip_mm": 78.72,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 24.68,
+   "mu": 0.202,
+   "exit_mm": [
+    496.1,
+    714.8,
+    793.7
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 413.5
+  },
+  {
+   "src": "heldout-rnd-9266-00432:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 2.94,
+   "mu": 0.187
+  },
+  {
+   "src": "heldout-rnd-9266-00490:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 17.01,
+   "mu": 0.344
+  },
+  {
+   "src": "heldout-rnd-9266-00544:fwd",
+   "loss": true,
+   "slip_mm": 14.32,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 14.94,
+   "mu": 0.217
+  },
+  {
+   "src": "heldout-rnd-9266-00549:fwd",
+   "loss": true,
+   "slip_mm": 82.57,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 21.15,
+   "mu": 0.23,
+   "exit_mm": [
+    616.0,
+    734.2,
+    591.7
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 211.5
+  },
+  {
+   "src": "heldout-rnd-9266-00559:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 7.82,
+   "mu": 0.191
+  },
+  {
+   "src": "heldout-rnd-9266-00575:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 16.3,
+   "mu": 0.322
+  },
+  {
+   "src": "heldout-rnd-9266-00630:fwd",
+   "loss": true,
+   "slip_mm": 73.16,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 17.05,
+   "mu": 0.287,
+   "exit_mm": [
+    186.7,
+    149.1,
+    731.2
+   ],
+   "lands_on": "station WIO-CAS",
+   "fall_mm": 291.5
+  },
+  {
+   "src": "heldout-rnd-9266-00648:fwd",
+   "loss": true,
+   "slip_mm": 64.93,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 25.03,
+   "mu": 0.254,
+   "exit_mm": [
+    238.0,
+    279.3,
+    618.7
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 238.5
+  },
+  {
+   "src": "heldout-rnd-9266-00657:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 9.51,
+   "mu": 0.273
+  },
+  {
+   "src": "heldout-rnd-9266-00667:fwd",
+   "loss": true,
+   "slip_mm": 19.27,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 12.39,
+   "mu": 0.153
+  },
+  {
+   "src": "heldout-rnd-9266-00670:fwd",
+   "loss": true,
+   "slip_mm": 69.57,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 25.02,
+   "mu": 0.282,
+   "exit_mm": [
+    741.9,
+    632.5,
+    692.4
+   ],
+   "lands_on": "moving fork-tines",
+   "fall_mm": 4.5
+  },
+  {
+   "src": "heldout-rnd-9266-00672:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 8.77,
+   "mu": 0.236
+  },
+  {
+   "src": "heldout-rnd-9266-00702:fwd",
+   "loss": true,
+   "slip_mm": 76.39,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 23.39,
+   "mu": 0.182,
+   "exit_mm": [
+    810.3,
+    340.8,
+    508.6
+   ],
+   "lands_on": "station CUR-HOT",
+   "fall_mm": 149.5
+  },
+  {
+   "src": "heldout-rnd-9266-00727:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 12.01,
+   "mu": 0.274
+  },
+  {
+   "src": "heldout-rnd-9266-00733:fwd",
+   "loss": true,
+   "slip_mm": 79.34,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 25.14,
+   "mu": 0.222,
+   "exit_mm": [
+    285.1,
+    322.2,
+    486.9
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 106.7
+  },
+  {
+   "src": "heldout-rnd-9266-00755:fwd",
+   "loss": true,
+   "slip_mm": 19.92,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 9.83,
+   "mu": 0.193
+  },
+  {
+   "src": "heldout-rnd-9266-00771:fwd",
+   "loss": true,
+   "slip_mm": 78.48,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 21.36,
+   "mu": 0.235,
+   "exit_mm": [
+    828.6,
+    317.7,
+    557.6
+   ],
+   "lands_on": "deck",
+   "fall_mm": 371.4
+  },
+  {
+   "src": "heldout-rnd-9266-00815:fwd",
+   "loss": true,
+   "slip_mm": 61.55,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 11.48,
+   "mu": 0.175,
+   "exit_mm": [
+    342.8,
+    394.3,
+    474.2
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 94.0
+  },
+  {
+   "src": "heldout-rnd-9266-00831:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 0.19,
+   "mu": 0.276
+  },
+  {
+   "src": "heldout-rnd-9266-00833:fwd",
+   "loss": true,
+   "slip_mm": 61.63,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 19.79,
+   "mu": 0.221,
+   "exit_mm": [
+    279.0,
+    384.1,
+    503.0
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 122.8
+  },
+  {
+   "src": "heldout-rnd-9266-00850:fwd",
+   "loss": true,
+   "slip_mm": 61.14,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 25.28,
+   "mu": 0.255,
+   "exit_mm": [
+    555.3,
+    695.4,
+    639.7
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 259.5
+  },
+  {
+   "src": "heldout-rnd-9266-00848:fwd",
+   "loss": true,
+   "slip_mm": 64.79,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 17.25,
+   "mu": 0.289,
+   "exit_mm": [
+    413.4,
+    273.6,
+    439.2
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 59.0
+  },
+  {
+   "src": "heldout-stored-0020:fwd",
+   "loss": true,
+   "slip_mm": 75.74,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 15.68,
+   "mu": 0.19,
+   "exit_mm": [
+    147.7,
+    170.3,
+    743.6
+   ],
+   "lands_on": "station WIO-CAS",
+   "fall_mm": 303.9
+  },
+  {
+   "src": "heldout-stored-0021:fwd",
+   "loss": true,
+   "slip_mm": 63.19,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 12.26,
+   "mu": 0.15,
+   "exit_mm": [
+    388.6,
+    272.0,
+    461.1
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 80.9
+  },
+  {
+   "src": "heldout-stored-0024:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 0.35,
+   "mu": 0.315
+  },
+  {
+   "src": "heldout-stored-0025:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 0.55,
+   "mu": 0.123
+  },
+  {
+   "src": "heldout-stored-0026:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 0.13,
+   "mu": 0.245
+  },
+  {
+   "src": "heldout-stored-0028:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 8.22,
+   "mu": 0.239
+  },
+  {
+   "src": "heldout-recipe-0002:fwd",
+   "loss": true,
+   "slip_mm": 81.84,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 22.14,
+   "mu": 0.213,
+   "exit_mm": [
+    405.6,
+    501.7,
+    453.4
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 73.3
+  },
+  {
+   "src": "heldout-recipe-0003:fwd",
+   "loss": true,
+   "slip_mm": 87.43,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 26.19,
+   "mu": 0.229,
+   "exit_mm": [
+    412.6,
+    502.9,
+    462.8
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 82.6
+  },
+  {
+   "src": "heldout-recipe-0006:fwd",
+   "loss": true,
+   "slip_mm": 75.83,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 25.45,
+   "mu": 0.133,
+   "exit_mm": [
+    610.5,
+    644.6,
+    516.7
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 136.6
+  },
+  {
+   "src": "heldout-recipe-0009:fwd",
+   "loss": true,
+   "slip_mm": 86.63,
+   "on_fork": false,
+   "held": false,
+   "drop": false,
+   "tilt_at_loss": 26.87,
+   "mu": 0.26,
+   "exit_mm": [
+    517.2,
+    660.9,
+    402.3
+   ],
+   "lands_on": "station ARM-RCK",
+   "fall_mm": 22.1
+  },
+  {
+   "src": "heldout-recipe-0011:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 0.52,
+   "mu": 0.185
+  },
+  {
+   "src": "heldout-recipe-0033:fwd",
+   "loss": true,
+   "slip_mm": 0.0,
+   "on_fork": true,
+   "held": true,
+   "drop": false,
+   "tilt_at_loss": 0.45,
+   "mu": 0.271
+  }
+ ]
+}

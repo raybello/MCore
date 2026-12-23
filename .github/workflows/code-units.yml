@@ -49,6 +49,18 @@ jobs:
           python-version: "3.12"
       - name: Install the package with its dev extra
         run: python -m pip install -q -e ".[dev]"
+      # SW-ORC: the full-resolution B601-DM meshes for the twin's exact link refinement (MCORE-266 L1b): fetched at
+      # the pinned SHA and verified (SHA-256), cached, never committed
+      - name: Vendor link meshes (cache)
+        if: matrix.package == 'platform/software/units/orchestrator/02-design/orc'
+        uses: actions/cache@v4
+        with:
+          path: platform/software/units/orchestrator/02-design/calcs/.rebot_cache
+          key: rebot-99255f66f2667e8dd6cf914a09253947290d26e3
+      - name: Vendor link meshes (fetch and verify)
+        if: matrix.package == 'platform/software/units/orchestrator/02-design/orc'
+        working-directory: platform/software/units/orchestrator/02-design/calcs
+        run: python arm_selfcol_cache.py --fetch-only
       - name: ruff
         run: python -m ruff check .
       - name: pytest with coverage
@@ -85,6 +97,14 @@ jobs:
         run: |
           python -m pip install -q -e "$ORC[dev]"
           python -m pip install -q -e "$NATIVE[dev]"
+      - name: Vendor link meshes (cache)
+        uses: actions/cache@v4
+        with:
+          path: platform/software/units/orchestrator/02-design/calcs/.rebot_cache
+          key: rebot-99255f66f2667e8dd6cf914a09253947290d26e3
+      - name: Vendor link meshes (fetch and verify; the exact link refinement, MCORE-266 L1b)
+        working-directory: platform/software/units/orchestrator/02-design/calcs
+        run: python arm_selfcol_cache.py --fetch-only
       - name: ruff
         working-directory: ${{ env.NATIVE }}
         run: python -m ruff check .
@@ -203,6 +223,16 @@ jobs:
       - name: SW-ORC simulator (the e2e backend)
         working-directory: platform/software/units/orchestrator/02-design/orc
         run: python -m pip install -q -e .
+      # the e2e backend's twin needs the full-resolution B601-DM meshes as on the cell (MCORE-266 L1b): without them
+      # the stored transits fail their plan-mode re-check on the conservative bound and are re-planned online
+      - name: Vendor link meshes (cache)
+        uses: actions/cache@v4
+        with:
+          path: platform/software/units/orchestrator/02-design/calcs/.rebot_cache
+          key: rebot-99255f66f2667e8dd6cf914a09253947290d26e3
+      - name: Vendor link meshes (fetch and verify)
+        working-directory: platform/software/units/orchestrator/02-design/calcs
+        run: python arm_selfcol_cache.py --fetch-only
       - name: Generated schema types match the SW-ORC schemas
         run: pnpm gen:types --check
       - name: Type check

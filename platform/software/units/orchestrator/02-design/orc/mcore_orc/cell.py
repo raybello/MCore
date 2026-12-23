@@ -215,7 +215,15 @@ class Cell:
     def validate_plan(self, plan: P.PathPlan, lids: dict[str, float] | None = None, model: CellModel | None = None,
                       tool: str | None = "auto", locs: dict | None = None) -> CheckResult:
         """Validate a whole path plan on the twin (cached by plan, tools and lid state). `model` = the (shadow)
-        model whose tool locations apply, so a dry run checks each step in the state it will run in."""
+        model whose tool locations apply, so a dry run checks each step in the state it will run in. Runs in plan
+        mode: the planner's tilt and clearance margins apply to station motions as to transits (MCORE-266)."""
+        self.twin._tilt_plan += 1
+        try:
+            return Cell._validate_plan(self, plan, lids, model, tool, locs)   # unbound: tests pass a stand-in cell
+        finally:
+            self.twin._tilt_plan -= 1
+
+    def _validate_plan(self, plan, lids=None, model=None, tool="auto", locs=None) -> CheckResult:
         if not plan.ok:
             return CheckResult(False, "red", messages=[f"no path: {plan.error}"])
         m = model or self.model
@@ -243,8 +251,17 @@ class Cell:
             if seg_locs is not cur:  # the tool changed hands at the dock segment: the scene follows (MCORE-266 0b)
                 self.twin.sync_tools(seg_locs)
                 cur = seg_locs
-            r = self.twin.check_path(seg.q, tool=seg_tool, wafer=seg.wafer, own_station=own,
-                                     contact_ok="tool" if plan.tool == "none" else "seat", q_start=prev)
+            from .devices.arm import SLOW_ZONE_CLASSES, SPEED_MM_S
+            self.twin.plan_speed_mm_s = SPEED_MM_S.get(seg.speed, 0.0)   # the segment's speed class (plan clearance)
+            # a segment after the plan's lead-in runs in the slow zone (integral on): the slow-zone D applies
+            self.twin.plan_slow_zone = seg.speed in SLOW_ZONE_CLASSES and any(
+                s_.speed == "lead-in" for s_ in plan.segments)
+            try:
+                r = self.twin.check_path(seg.q, tool=seg_tool, wafer=seg.wafer, own_station=own,
+                                         contact_ok="tool" if plan.tool == "none" else "seat", q_start=prev)
+            finally:
+                self.twin.plan_speed_mm_s = None
+                self.twin.plan_slow_zone = False
             prev = seg.q[-1]
             worst.violations += r.violations
             worst.joint_margin_deg = min(worst.joint_margin_deg, r.joint_margin_deg)
@@ -255,6 +272,35 @@ class Cell:
         worst.messages = [f"{plan.name}: {len(plan.segments)} segments"]
         self._motion_cache[key] = worst
         return worst
+
+    async def move_transit(self, path: list[list[float]]) -> None:
+        """A transit, with its slow zones (MCORE-266, Q18): the park-cradle approach and the rack docking approach at
+        the flange tool's own slot run at the opening class (settle integral on), after a lead-in rest where the arm
+        enters one from free motion; the rest runs free."""
+        tool = self.flange_tool_name()
+        tw = self.twin
+        tw.sync_tools({n: t.location for n, t in self.model.tools.items()})
+        q0 = self.arm.state().q_deg
+        tclass = "fork" if tool == "fork" else (None if tool is None else "docking")
+        from .twin.validator import sample_path
+        pts = sample_path([q0] + [list(q) for q in path], tclass, 4.0)   # dense, as the plan-mode check splits
+        flags = [tw.slow_zone_at(q, tclass) for q in pts]
+        if not any(flags[1:]):
+            await self.arm.move_path(path, "free")
+            return
+        run, zone = [], flags[1]
+        prev_zone = flags[0]
+        for q, z in zip(pts[1:], flags[1:]):
+            if z != zone and run:
+                if zone and not prev_zone:
+                    await self.arm.move_path([self.arm.state().q_deg], "lead-in")
+                await self.arm.move_path(run, "opening" if zone else "free")
+                prev_zone, run, zone = zone, [], z
+            run.append(q)
+        if run:
+            if zone and not prev_zone:
+                await self.arm.move_path([self.arm.state().q_deg], "lead-in")
+            await self.arm.move_path(run, "opening" if zone else "free")
 
     def flange_tool_name(self) -> str | None:
         t = self.model.flange_tool()
@@ -375,6 +421,14 @@ class Cell:
         """A free-space transit, validated on the twin (SW-ORC-R27): the direct joint move if it passes, else two
         planned legs through the park pose (the cell's home position between stations), each leg found by the
         lift / retract / swing candidates or by RRT-Connect, stored, and re-checked whole."""
+        self.twin._tilt_plan += 1   # planner tilt margin on every check of this plan (MCORE-266, SW-ORC Q15)
+        try:
+            return self._plan_transit(q_from, q_to, tool, wafer, locs, own, lids, from_station, to_station)
+        finally:
+            self.twin._tilt_plan -= 1
+
+    def _plan_transit(self, q_from, q_to, tool, wafer, locs=None, own=(), lids=None, from_station=None,
+                      to_station=None):
         locs = dict(locs) if locs is not None else {n: t.location for n, t in self.model.tools.items()}
         key = ("transit", tuple(round(v, 1) for v in q_from), tuple(round(v, 1) for v in q_to), tool, wafer,
                tuple(sorted(locs.items())), tuple(self.twin.exclusions), tuple(own), tuple(sorted((lids or {}).items())))
@@ -465,13 +519,22 @@ class Cell:
             if r.ok:
                 log.info("leg %s -> %s via place entry %s: found", [round(x) for x in q_from], [round(x) for x in q_to],
                          [round(x) for x in v])
+                # stored as the direct leg too: the next plan finds it before RRT, which fails on this leg after
+                # 5 seeds (~17 min native, e2e-smoke / TV-1 hub -> WIO place entry, MCORE-266); re-checked on use
+                self.transit_store.setdefault(self._leg_ctx(tool, wafer, locs, own, lids), []).append(
+                    ([round(x, 3) for x in q_from], [round(x, 3) for x in q_to], path))
+                self.transit_store_dirty = True
                 return path, r
         return None
 
+    def _leg_ctx(self, tool, wafer, locs, own, lids) -> str:
+        """The transit store key of a leg: tool, wafer, tool locations, exclusions, own stations and lid states."""
+        return json.dumps([tool, wafer, sorted(locs.items()), sorted(self.twin.exclusions), sorted(own),
+                           sorted((lids or {}).items())])
+
     def _plan_leg(self, q_from, q_to, tool, wafer, locs, own, lids):
         rank = {"ok": 0, "amber": 1, "red": 2}
-        ctx = json.dumps([tool, wafer, sorted(locs.items()), sorted(self.twin.exclusions), sorted(own),
-                          sorted((lids or {}).items())])
+        ctx = self._leg_ctx(tool, wafer, locs, own, lids)
         best = None
         for qa, qb, path in self.transit_store.get(ctx, []):  # planned earlier or offline; re-checked here
             if max(abs(a - b) for a, b in zip(qa + qb, list(q_from) + list(q_to))) <= 0.5:
@@ -539,13 +602,17 @@ class Cell:
     def load_transits(self) -> None:
         if TRANSITS.exists():
             d = json.loads(TRANSITS.read_text())
-            if d.get("geometry") == geometry_hash() and d.get("format") == 2:
+            from .twin.validator import plan_rules_hash
+            # valid only for the same geometry AND the same plan rules (tilt and clearance margins, MCORE-266)
+            if d.get("geometry") == geometry_hash() and d.get("format") == 2 and \
+                    d.get("plan_rules") == plan_rules_hash():
                 for ctx, legs in d["legs"].items():
                     self.transit_store.setdefault(ctx, []).extend(legs)
 
     def save_transits(self) -> None:
-        TRANSITS.write_text(json.dumps({"format": 2, "geometry": geometry_hash(), "legs": self.transit_store},
-                                       sort_keys=True))
+        from .twin.validator import plan_rules_hash
+        TRANSITS.write_text(json.dumps({"format": 2, "geometry": geometry_hash(), "plan_rules": plan_rules_hash(),
+                                        "legs": self.transit_store}, sort_keys=True))
         self.transit_store_dirty = False
 
     async def execute_plan(self, plan: P.PathPlan, on_segment=None, lids: dict | None = None) -> None:
@@ -565,7 +632,7 @@ class Cell:
                     from .actions import StepError
                     raise StepError("ORC_MOTION", f"transit to {plan.name}: twin check {chk.status}",
                                     motion=chk.as_dict())
-                await self.arm.move_path(via, "free")
+                await self.move_transit(via)
                 continue
             await self.arm.move_path(seg.q, seg.speed)
         self.last_station = P.twin_station(plan.station)

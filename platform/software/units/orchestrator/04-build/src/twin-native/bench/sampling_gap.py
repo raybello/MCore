@@ -16,7 +16,8 @@ that interval: a body cannot reach or swallow a part it is d_k away from while e
 than d_k (distance is 1-Lipschitz in rigid motion). So by induction from a verified start pose an interval is proven
 when, for every pair, L < d_k, where L = the largest arc length of any vertex of the body's convex hull over the
 interval (exact for a rigid body: the displacement of a point is affine in the point, so its maximum over the hull
-is at a vertex; arc length from 16 sub-steps, x 1.02). Self pairs use L_a + L_b. Intervals that are not proven are
+is at a vertex; arc length from 16 sub-steps, x 1.02). Self pairs use the arc of one body's hull vertices
+in the other's frame (the relative motion; MCORE-266 Phase 4), else L_a + L_b. Intervals that are not proven are
 bisected (each half re-checked by the twin) down to 0.05 mm of arc; a sub-sample under its rule is a real miss.
 
 Part A lists the smallest static parts (connected components of the twin's static meshes, oriented extents) and which
@@ -41,6 +42,7 @@ import mcore_orc.kinematics as K
 from mcore_orc import poses as P
 from mcore_orc.actions import LID_OPEN
 from mcore_orc.cell import TRANSITS, tool_change_phases
+from mcore_orc.twin.selfcol import NEAR_PAIRS
 from mcore_orc.twin.validator import Twin, sample_path
 
 PARKED = {"fork": "RCK:5", "scribe": "DOCK", "probe": "RCK:2", "dispense": "RCK:3", "nozzle": "RCK:4"}
@@ -101,33 +103,74 @@ def scenes():
 
 
 # ---------------------------------------------------------------------------------------------- motion bound
-def hull_points(twin: Twin, q, tool, wafer):
+def hull_points(twin: Twin, q, tool, wafer, frames: dict | None = None):
     out = {}
     for b, m in twin.placed_moving(q, tool, wafer):
         av = b.aabb_verts if b.aabb_verts is not None else b.local_verts
         out[b.name] = av @ m[:3, :3].T + m[:3, 3]
+        if frames is not None:
+            frames[b.name] = m
     return out
 
 
-def arcs(twin: Twin, qa, qb, tool, wafer) -> dict[str, float]:
+class Arcs(dict):
+    """World arc per moving body (the dict), plus ``rel(a, b)``: the arc of b's hull vertices in a's frame, computed
+    on demand from the cached sub-step poses. The surface distance of a self pair changes by at most that relative
+    displacement (MCORE-266 Phase 4: link4-link6 sit 0.6 mm apart at a 0 mm rule; L_a + L_b bisected every
+    interval)."""
+
+    def __init__(self, world: dict, pts: list, frames: list):
+        super().__init__(world)
+        self._pts, self._frames, self._rel = pts, frames, {}
+
+    def rel(self, a: str, b: str) -> float | None:
+        if a not in self._frames[0] or b not in self._pts[0]:
+            return None
+        if (a, b) not in self._rel:
+            total, prev = 0.0, None
+            for pts, fr in zip(self._pts, self._frames):
+                m = fr[a]
+                cur = (pts[b] - m[:3, 3]) @ m[:3, :3]
+                if prev is not None:
+                    total += float(np.max(np.linalg.norm(cur - prev, axis=1)))
+                prev = cur
+            self._rel[(a, b)] = total * ARC_FACTOR
+        return self._rel[(a, b)]
+
+
+def arcs(twin: Twin, qa, qb, tool, wafer) -> Arcs:
     qa, qb = np.asarray(qa, float), np.asarray(qb, float)
-    prev = hull_points(twin, qa, tool, wafer)
-    L = {k: 0.0 for k in prev}
+    fr: dict = {}
+    pts = [hull_points(twin, qa, tool, wafer, fr)]
+    frames = [fr]
+    L = {k: 0.0 for k in pts[0]}
     for i in range(1, SUB + 1):
-        cur = hull_points(twin, qa + (qb - qa) * i / SUB, tool, wafer)
+        fr = {}
+        cur = hull_points(twin, qa + (qb - qa) * i / SUB, tool, wafer, fr)
         for k in L:
-            L[k] += float(np.max(np.linalg.norm(cur[k] - prev[k], axis=1)))
-        prev = cur
-    return {k: v * ARC_FACTOR for k, v in L.items()}
+            L[k] += float(np.max(np.linalg.norm(cur[k] - pts[-1][k], axis=1)))
+        pts.append(cur)
+        frames.append(fr)
+    return Arcs({k: v * ARC_FACTOR for k, v in L.items()}, pts, frames)
 
 
 SELF_ALIAS = {"tool-fork": "tool-fork", "tool-none": "tool-none", "tool-docking": "tool-docking"}
 
 
-def pair_L(p, L: dict[str, float]) -> float:
+def _world(L: dict) -> list[float]:
+    return list(L.values())
+
+
+def pair_L(p, L: dict) -> float:
     if p.b == "SELF":
-        return L.get(p.a, 0.0) + L.get(p.b_part, max(L.values()))
-    return L.get(p.a, max(L.values()))
+        a, b = p.a, p.b_part
+        bound = L.get(a, 0.0) + L.get(b, max(_world(L)))
+        if bound >= p.distance_mm and isinstance(L, Arcs):   # only then the (sharper) relative arc
+            rel = [v for v in (L.rel(a, b), L.rel(b, a)) if v is not None]
+            if rel:
+                return min(bound, *rel)
+        return bound
+    return L.get(p.a, max(_world(L)))
 
 
 def pose_pairs(nt, q, tool, wafer, own, contact):
@@ -142,11 +185,13 @@ def interval(nt, twin, qa, qb, tool, wafer, own, contact, pa, depth, stats, name
     for k, p in pa.items():
         if p.rule_mm < -1e8:
             continue   # designed contact (seat, a tool in its cradle or dock): touching is allowed
+        if p.b == "SELF" and frozenset((p.a, p.b_part)) in NEAR_PAIRS:
+            continue   # near pairs: the static certificate over the guarded joint box, not bisection (policy_eval.prove)
         lp = pair_L(p, L)
         if lp >= p.distance_mm and (worst is None or p.distance_mm - lp < worst[0]):
             worst = (p.distance_mm - lp, k, p, lp)
     if depth == 0:
-        stats["max_L"] = max(stats["max_L"], max(L.values()))
+        stats["max_L"] = max(stats["max_L"], max(_world(L)))
         for k, v in L.items():
             kind = "link" if k.startswith("link") else ("wafer" if k == "wafer" else "tool")
             if v > stats["max_L_kind"].get(kind, (0.0,))[0]:
@@ -157,7 +202,7 @@ def interval(nt, twin, qa, qb, tool, wafer, own, contact, pa, depth, stats, name
         stats["unproven_intervals"] += 1
         stats["unproven_examples"].append({"path": name, "pair": list(worst[1]), "d_mm": worst[2].distance_mm,
                                            "rule_mm": worst[2].rule_mm, "L_mm": round(worst[3], 3)})
-    if max(L.values()) < MIN_ARC:
+    if max(_world(L)) < MIN_ARC:
         stats["unresolved"].append({"path": name, "q": [round(v, 4) for v in qb], "pair": list(worst[1])})
         return
     qm = list((np.asarray(qa, float) + np.asarray(qb, float)) / 2)

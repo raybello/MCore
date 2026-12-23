@@ -1,0 +1,25 @@
+<p><strong>Bench confirmation asked: drive mode (c) and the tracking envelope behind the SW-ORC clearance margin</strong> (from <a href="https://plane.raybello.com/voltpak/browse/MCORE-266/">MCORE-266</a>, coordinator decision 2026-12-21).</p>
+<p><strong>What changed.</strong></p>
+<ul>
+<li>The clearance rules of ICD-03 / ICD-10 now apply to the executed arm (owner decision 2026-12-21).</li>
+<li>The SW-ORC planner keeps the commanded path at rule + 0.5 mm + D, where D is the measured largest executed-vs-reference displacement of each body per speed class (SW-ORC design 8.3 and Q18).</li>
+<li>D comes from the Isaac Lab simulation, so it rests on the Phase 4 drive model and its domain randomisation: <strong>feedforward model error +-15 % on masses / inertias, +-10 % payload</strong>. That range is an assumption, not a measurement.</li>
+</ul>
+<p><strong>Drive mode (c), now the default in the simulation and the SW-ORC drive-mode spec:</strong></p>
+<ul>
+<li>the integral on at every speed, with a 0.5/s leak and an anti-windup clamp at a quarter of the effort limit;</li>
+<li>plus an online per-joint scale on the gravity feedforward, learned from the integral while the target rests or moves slowly (time constant 0.5 s).</li>
+</ul>
+<p><strong>Results under the DR:</strong></p>
+<ul>
+<li>largest displacement 10.8 mm before, 2.4 mm with (c), over 7 DR runs;</li>
+<li>hand-off slow zones: 0.7 mm or less;</li>
+<li>no anti-windup saturation, and settle overshoot p99 1.7 mm.</li>
+</ul>
+<p><strong>Asked of the bench:</strong></p>
+<ol>
+<li>Measure the B601-DM feedforward (gravity) model error per joint over the workspace, with the fork, a wafer and each tool.</li>
+<li>Run drive mode (c) on the arm: tracking against the commanded path at transit speed and at the <= 100 mm/s slow-zone speed, the settle overshoot, and wind-up through fast reversals.</li>
+<li>With the measured error, the DR range is re-set and <code>platform/software/units/orchestrator/02-design/calcs/plan_clearance_margin.py</code> re-derives D. The plan-rules hash then invalidates the stored transits and the recipe-path cache.</li>
+</ol>
+<img src="https://raw.githubusercontent.com/raybello/MCore/main/platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_tracking_envelope.png" alt="Simulated tracking envelope behind the SW-ORC clearance margin" width="100%" height="auto" alignment="center">

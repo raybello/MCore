@@ -31,7 +31,7 @@ _load_coal()
 
 from mcore_orc import kinematics as K
 from mcore_orc.twin import selfcol
-from mcore_orc.twin.validator import CheckResult, PairResult, Twin, _owns
+from mcore_orc.twin.validator import CheckResult, PairResult, Twin, _owns, fork_seat_faces
 
 from . import _core
 
@@ -144,6 +144,7 @@ class NativeTwin:
         bound = self.twin.tilt_bound_deg() if hasattr(self.twin, "tilt_bound_deg") else None
         # the planner's paddle tilt bound with a wafer (Twin.pose_ok); check_path gets the rule from Twin.check_path
         m.tilt_cos_plan = -2.0 if bound is None else math.cos(math.radians(bound - self.twin.TILT_PLAN_MARGIN_DEG))
+        m.plan_margin = float(self.twin.PLAN_MARGIN)   # twin.yaml rules.plan_margin_mm (MCORE-273)
         m.q_lo, m.q_hi = list(K.Q_LO), list(K.Q_HI)
         m.t_tcp = [K.tool_model(n).t_tcp for n in ("fork", "none", "docking")]
         pts = K.link_points()
@@ -158,8 +159,11 @@ class NativeTwin:
                                        np.ascontiguousarray(av, float), b.deviation, hull,
                                        np.ascontiguousarray(planes, float)))
         m.moving = moving
-        m.statics = [_core.Static(_mesh(s.verts, s.faces), s.seat_faces.astype(np.uint8).tolist(), s.deviation,
-                                  np.ascontiguousarray(s.reps if s.reps is not None else np.zeros((0, 3)), float))
+        m.statics = [_core.Static(_mesh(s.verts, s.faces),
+                                  (s.seat_faces.astype(np.uint8) + fork_seat_faces(s).astype(np.uint8)).tolist(),
+                                  s.deviation,
+                                  np.ascontiguousarray(s.reps if s.reps is not None else np.zeros((0, 3)), float),
+                                  [(_mesh(v, f), dev) for v, f, dev in self.twin.part_arrays(s)])   # A1
                      for s in self.twin.static]   # reps: hull containment (MCORE-266 Step 0b)
         m.links = self._self_bodies()
         return m
@@ -177,8 +181,10 @@ class NativeTwin:
             coarse, cdev = None, 0.0
             if f"{ln}::cv" in z.files:
                 coarse, cdev = _mesh(z[f"{ln}::cv"], z[f"{ln}::cf"]), float(z[f"{ln}::cdev"])
+            full = selfcol.full_mesh_arrays().get(ln)   # L1b: the full vendor mesh when the cache is present
             out.append(_core.SelfBody(_mesh(v, z[f"{ln}::f"]), _mesh(hv, h.faces), coarse, hv,
-                                      float(z[f"{ln}::dev"]), cdev, hull_planes(hv)))
+                                      float(z[f"{ln}::dev"]), cdev, hull_planes(hv),
+                                      _mesh(*full) if full is not None else None))
         return out
 
     # ------------------------------------------------------------------ per-call scene
@@ -311,6 +317,7 @@ class NativeTwin:
     def check_pose(self, q_deg, tool=None, wafer=False, own_station=None, contact_ok=False) -> CheckResult:
         handoff = own_station if contact_ok and isinstance(own_station, str) else None
         c = self.context(tool, wafer, own_station, contact_ok, handoff)
+        self._refine_extra()
         rows, jm, seated = _core.check_pose(self.model, c, list(map(float, q_deg)))
         pairs = [self._pair(x) for x in rows]
         violations, status = self._result(pairs, jm)
@@ -331,6 +338,7 @@ class NativeTwin:
                    q_start=None) -> CheckResult:
         handoff = own_station if contact_ok and isinstance(own_station, str) else None
         c = self.context(tool, wafer, own_station, contact_ok, handoff)
+        self._refine_extra()
         path = ([q_start] if q_start else []) + list(path_deg)
         qs = [list(map(float, q)) for q in path]
         if self.by_pose and self.prune:
@@ -347,19 +355,53 @@ class NativeTwin:
         if worst_jm < limit:
             out.messages.append(f"joint margin {worst_jm:.1f}° < {limit}°")
         bound = self.twin.tilt_bound_deg() if hasattr(self.twin, "tilt_bound_deg") else None
-        if bound is None or tool != "fork" or not wafer:
-            return out
-        return self._tilt(out, _core.sample_path(self.model, qs, TOOL_INDEX.get(tool, 2), step_mm), tool, wafer)
+        samples = None
+
+        def get_samples():
+            nonlocal samples
+            if samples is None:
+                samples = _core.sample_path(self.model, qs, TOOL_INDEX.get(tool, 2), step_mm)
+            return samples
+        if bound is not None and tool == "fork" and wafer:
+            out = self._tilt(out, get_samples(), tool, wafer)
+        # the plan clearance margin in plan mode (Twin._with_clearance, MCORE-266): same function, same samples
+        f = getattr(self.twin, "_with_clearance", None)
+        return f(out, get_samples, tool, wafer, own_station, contact_ok) if f is not None else out
 
     # ------------------------------------------------------------------ planner
+    def _refine_extra(self) -> None:
+        """A1: the twin's refinement threshold above the rule (0 outside plan mode), the same as Python's."""
+        f = getattr(self.twin, "refine_extra", None)
+        if hasattr(self.model, "refine_extra"):
+            self.model.refine_extra = float(f() if f is not None else 0.0)
+
+    def _plan_margin(self) -> None:
+        """The model's planner margin follows the twin (Twin.rrt_margin_mm: + the tracking margin in plan mode)."""
+        f = getattr(self.twin, "rrt_margin_mm", None)
+        self.model.plan_margin = float(f() if f is not None else self.twin.PLAN_MARGIN)
+        if hasattr(self.model, "self_plan_margin"):   # self pairs: the plain plan margin (the path check adds theirs)
+            self.model.self_plan_margin = float(self.twin.PLAN_MARGIN)
+        f = getattr(self.twin, "self_margin_table", None)
+        if f is not None and hasattr(self.model, "self_margins"):   # the per-pair table (Twin.self_margin_table)
+            tbl, n = f(), len(SELF_NAMES)
+            m = [float(self.twin.PLAN_MARGIN)] * (n * n)
+            for i, a in enumerate(SELF_NAMES):
+                for j, b in enumerate(SELF_NAMES):
+                    if i != j:
+                        m[i * n + j] = float(tbl.get(frozenset((a, b)), self.twin.PLAN_MARGIN))
+            self.model.self_margins = m
+
     def pose_ok(self, q_deg, tool=None, wafer=False, own_station=None) -> bool:
+        self._plan_margin()
         return _core.pose_ok(self.model, self.context(tool, wafer, own_station), list(map(float, q_deg)))
 
     def edge_ok(self, a, b, tool=None, wafer=False, own=None) -> bool:
+        self._plan_margin()
         return _core.edge_ok(self.model, self.context(tool, wafer, own), list(map(float, a)), list(map(float, b)))
 
     def rrt_connect(self, q_start, q_goal, tool, wafer, own=None, iters: int = 1500, step: float = 12.0,
                     seed: int = 7):
         state = random.Random(seed).getstate()[1]
+        self._plan_margin()
         return _core.rrt_connect(self.model, self.context(tool, wafer, own), list(map(float, q_start)),
                                  list(map(float, q_goal)), list(state[:624]), state[624], iters, step)

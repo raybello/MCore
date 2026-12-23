@@ -1,0 +1,380 @@
+{
+ "need_mm": {
+  "fork-tines": 1.1600000000000001,
+  "fork-neck": 1.2
+ },
+ "stations": {
+  "WET-BNC": {
+   "main": [
+    {
+     "plan": "place WET-BNC",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 3.784,
+     "body": "fork-neck",
+     "static": "WET-EXH|WET-EXH.shutter",
+     "part": "shutter",
+     "segment": "corridor [805.0, 690.0, 152.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick WET-BNC",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 3.777,
+     "body": "fork-neck",
+     "static": "WET-EXH|WET-EXH.shutter",
+     "part": "shutter",
+     "segment": "corridor [805.0, 690.0, 175.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    }
+   ],
+   "branch": [
+    {
+     "plan": "place WET-BNC",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 4.781,
+     "body": "fork-neck",
+     "static": "WET-EXH|WET-EXH.shutter",
+     "part": "shutter",
+     "segment": "final [804.0, 690.0, 150.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick WET-BNC",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 4.778,
+     "body": "fork-neck",
+     "static": "WET-EXH|WET-EXH.shutter",
+     "part": "shutter",
+     "segment": "corridor [800.0, 690.0, 175.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    }
+   ]
+  },
+  "CTS-SPN": {
+   "main": [
+    {
+     "plan": "place CTS-SPN",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 3.577,
+     "body": "fork-neck",
+     "static": "CTS-SPN",
+     "part": "C01 BLDC motor 42BLR83-24-01 (COTS, simplified)",
+     "segment": "corridor [470.9, 158.5, 122.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick CTS-SPN",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 3.581,
+     "body": "fork-neck",
+     "static": "CTS-SPN",
+     "part": "C01 BLDC motor 42BLR83-24-01 (COTS, simplified)",
+     "segment": "corridor [528.0, 140.0, 122.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    }
+   ],
+   "branch": [
+    {
+     "plan": "place CTS-SPN",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 4.451,
+     "body": "fork-neck",
+     "static": "CTS-SPN",
+     "part": "C01 BLDC motor 42BLR83-24-01 (COTS, simplified)",
+     "segment": "corridor [463.9, 156.5, 122.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick CTS-SPN",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 4.452,
+     "body": "fork-neck",
+     "static": "CTS-SPN",
+     "part": "C01 BLDC motor 42BLR83-24-01 (COTS, simplified)",
+     "segment": "corridor [527.0, 140.0, 122.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    }
+   ]
+  },
+  "CUR-HOT": {
+   "main": [
+    {
+     "plan": "place CUR-HOT",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 0.516,
+     "body": "fork-neck",
+     "static": "CUR-HOT",
+     "part": "M02 hotplate",
+     "segment": "corridor [836.7, 371.1, 157.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.684
+    },
+    {
+     "plan": "pick CUR-HOT",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 0.513,
+     "body": "fork-neck",
+     "static": "CUR-HOT",
+     "part": "M02 hotplate",
+     "segment": "corridor [860.0, 458.0, 157.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.687
+    }
+   ],
+   "branch": [
+    {
+     "plan": "place CUR-HOT",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 0.516,
+     "body": "fork-neck",
+     "static": "CUR-HOT",
+     "part": "M02 hotplate",
+     "segment": "corridor [836.7, 371.1, 157.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.684
+    },
+    {
+     "plan": "pick CUR-HOT",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 0.513,
+     "body": "fork-neck",
+     "static": "CUR-HOT",
+     "part": "M02 hotplate",
+     "segment": "corridor [860.0, 458.0, 157.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.687
+    }
+   ]
+  },
+  "PRS-CHK": {
+   "main": [
+    {
+     "plan": "place PRS-CHK",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 2.106,
+     "body": "fork-neck",
+     "static": "PRS-CHK",
+     "part": "CHK-BOD",
+     "segment": "corridor [390.0, 650.0, 339.5]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick PRS-CHK",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 2.102,
+     "body": "fork-neck",
+     "static": "PRS-CHK",
+     "part": "CHK-BOD",
+     "segment": "corridor [210.0, 650.0, 339.5]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    }
+   ],
+   "branch": [
+    {
+     "plan": "place PRS-CHK",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 2.108,
+     "body": "fork-neck",
+     "static": "PRS-CHK",
+     "part": "CHK-BOD",
+     "segment": "corridor [391.0, 650.0, 339.5]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick PRS-CHK",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 2.106,
+     "body": "fork-neck",
+     "static": "PRS-CHK",
+     "part": "CHK-BOD",
+     "segment": "corridor [210.0, 650.0, 339.5]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    }
+   ]
+  },
+  "WIO-PAL": {
+   "main": [
+    {
+     "plan": "place WIO-PAL",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 3.999,
+     "body": "fork-neck",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-P01 nest",
+     "segment": "corridor [231.1, 185.8, 157.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick WIO-PAL",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 3.996,
+     "body": "fork-neck",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-P01 nest",
+     "segment": "corridor [255.0, 120.0, 157.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    }
+   ],
+   "branch": [
+    {
+     "plan": "place WIO-PAL",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 4.253,
+     "body": "fork-neck",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-P01 nest",
+     "segment": "final [255.5, 121.0, 157.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick WIO-PAL",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 4.253,
+     "body": "fork-neck",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-P01 nest",
+     "segment": "final [255.5, 121.0, 160.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    }
+   ]
+  },
+  "WIO-CAS": {
+   "main": [
+    {
+     "plan": "place WIO-CAS slot 1",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 3.558,
+     "body": "fork-neck",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-M01 shelf 1",
+     "segment": "final [131.0, 122.8, 177.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "place WIO-CAS slot 5",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 3.556,
+     "body": "fork-neck",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-M01 shelf 5",
+     "segment": "final [131.0, 122.8, 222.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick WIO-CAS slot 1",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 3.555,
+     "body": "fork-neck",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-M01 shelf 1",
+     "segment": "corridor [153.9, 185.8, 182.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick WIO-CAS slot 5",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 3.559,
+     "body": "fork-neck",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-M01 shelf 5",
+     "segment": "corridor [169.3, 228.1, 222.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    }
+   ],
+   "branch": [
+    {
+     "plan": "place WIO-CAS slot 1",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 2.239,
+     "body": "fork-tines",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-M01 shelf 1",
+     "segment": "final [131.0, 122.8, 182.0]",
+     "need_mm": 1.16,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "place WIO-CAS slot 5",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 2.24,
+     "body": "fork-tines",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-M01 shelf 5",
+     "segment": "final [131.0, 122.8, 222.0]",
+     "need_mm": 1.16,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick WIO-CAS slot 1",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 1.739,
+     "body": "fork-tines",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-M01 shelf 1",
+     "segment": "corridor [155.9, 185.3, 182.0]",
+     "need_mm": 1.16,
+     "shortfall_mm": 0.0
+    },
+    {
+     "plan": "pick WIO-CAS slot 5",
+     "base_ok": true,
+     "violations": [],
+     "closest_mm": 2.502,
+     "body": "fork-neck",
+     "static": "WIO-CAS",
+     "part": "WIO-CAS-M01 shelf 5",
+     "segment": "corridor [171.3, 227.6, 222.0]",
+     "need_mm": 1.2,
+     "shortfall_mm": 0.0
+    }
+   ]
+  }
+ }
+}

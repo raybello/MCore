@@ -1,0 +1,207 @@
+{
+ "plane_item": "MCORE-274",
+ "references": 278,
+ "random_poses": 4000,
+ "step_deg": 1.5,
+ "static": {
+  "poses": 36097,
+  "max_gap_mm": 0.028,
+  "p99_gap_mm": 0.002,
+  "share_positive": 0.01745,
+  "worst": {
+   "gap_mm": 0.028,
+   "ref": "heldout-rnd-9266-00122~rnd0",
+   "pose_index": 0,
+   "gpu_mm": -102.702,
+   "native_mm": -102.73
+  },
+  "subtract_mm": 0.028,
+  "gpu_classes": [
+   "ARM_OTHER_STATION",
+   "ARM_OWN_STATION",
+   "TOOL_OTHER_STATION",
+   "TOOL_OWN_STATION",
+   "TOOL_RAISED_LID",
+   "PAIR_RULE",
+   "STRUCT_ARM",
+   "STRUCT_ENC",
+   "STRUCT_DECK",
+   "STRUCT_ELC",
+   "CRADLE_FIT",
+   "CRADLE_ZONE",
+   "WALLS",
+   "DECK"
+  ]
+ },
+ "self": {
+  "poses": 36097,
+  "max_gap_mm": -0.2412,
+  "p99_gap_mm": -8.2159,
+  "share_positive": 0.0,
+  "worst": {
+   "gap_mm": -0.2412,
+   "ref": "heldout-rnd-9266-00186~rnd10",
+   "pose_index": 0,
+   "gpu_mm": 1.888,
+   "native_mm": 2.1292
+  },
+  "subtract_mm": 0.0,
+  "gpu_classes": [
+   "SELF",
+   "SELF_NEAR"
+  ]
+ },
+ "exact_by_set": {
+  "references": {
+   "static": {
+    "poses": 32097,
+    "max_gap_mm": 0.025,
+    "p99_gap_mm": 0.002,
+    "share_positive": 0.01418,
+    "worst": {
+     "gap_mm": 0.025,
+     "ref": "heldout-rnd-9266-00002",
+     "pose_index": 93,
+     "gpu_mm": 4.725,
+     "native_mm": 4.7
+    },
+    "subtract_mm": 0.025,
+    "gpu_classes": [
+     "ARM_OTHER_STATION",
+     "ARM_OWN_STATION",
+     "TOOL_OTHER_STATION",
+     "TOOL_OWN_STATION",
+     "TOOL_RAISED_LID",
+     "PAIR_RULE",
+     "STRUCT_ARM",
+     "STRUCT_ENC",
+     "STRUCT_DECK",
+     "STRUCT_ELC",
+     "CRADLE_FIT",
+     "CRADLE_ZONE",
+     "WALLS",
+     "DECK"
+    ]
+   },
+   "self": {
+    "poses": 32097,
+    "max_gap_mm": -0.4472,
+    "p99_gap_mm": -16.6168,
+    "share_positive": 0.0,
+    "worst": {
+     "gap_mm": -0.4472,
+     "ref": "heldout-stored-0005",
+     "pose_index": 57,
+     "gpu_mm": 2.593,
+     "native_mm": 3.0402
+    },
+    "subtract_mm": 0.0,
+    "gpu_classes": [
+     "SELF",
+     "SELF_NEAR"
+    ]
+   }
+  },
+  "random": {
+   "static": {
+    "poses": 4000,
+    "max_gap_mm": 0.028,
+    "p99_gap_mm": 0.004,
+    "share_positive": 0.04375,
+    "worst": {
+     "gap_mm": 0.028,
+     "ref": "heldout-rnd-9266-00122~rnd0",
+     "pose_index": 0,
+     "gpu_mm": -102.702,
+     "native_mm": -102.73
+    },
+    "subtract_mm": 0.028,
+    "gpu_classes": [
+     "ARM_OTHER_STATION",
+     "ARM_OWN_STATION",
+     "TOOL_OTHER_STATION",
+     "TOOL_OWN_STATION",
+     "TOOL_RAISED_LID",
+     "PAIR_RULE",
+     "STRUCT_ARM",
+     "STRUCT_ENC",
+     "STRUCT_DECK",
+     "STRUCT_ELC",
+     "CRADLE_FIT",
+     "CRADLE_ZONE",
+     "WALLS",
+     "DECK"
+    ]
+   },
+   "self": {
+    "poses": 4000,
+    "max_gap_mm": -0.2412,
+    "p99_gap_mm": -0.476,
+    "share_positive": 0.0,
+    "worst": {
+     "gap_mm": -0.2412,
+     "ref": "heldout-rnd-9266-00186~rnd10",
+     "pose_index": 0,
+     "gpu_mm": 1.888,
+     "native_mm": 2.1292
+    },
+    "subtract_mm": 0.0,
+    "gpu_classes": [
+     "SELF",
+     "SELF_NEAR"
+    ]
+   }
+  }
+ },
+ "reported": {
+  "static": {
+   "poses": 36097,
+   "max_gap_mm": 16.327,
+   "p99_gap_mm": 1.492,
+   "share_positive": 0.05144,
+   "worst": {
+    "gap_mm": 16.327,
+    "ref": "heldout-rnd-9266-00109",
+    "pose_index": 29,
+    "gpu_mm": 18.437,
+    "native_mm": 2.11
+   },
+   "subtract_mm": 16.327,
+   "gpu_classes": [
+    "ARM_OTHER_STATION",
+    "ARM_OWN_STATION",
+    "TOOL_OTHER_STATION",
+    "TOOL_OWN_STATION",
+    "TOOL_RAISED_LID",
+    "PAIR_RULE",
+    "STRUCT_ARM",
+    "STRUCT_ENC",
+    "STRUCT_DECK",
+    "STRUCT_ELC",
+    "CRADLE_FIT",
+    "CRADLE_ZONE",
+    "WALLS",
+    "DECK"
+   ]
+  },
+  "self": {
+   "poses": 36097,
+   "max_gap_mm": 4.761,
+   "p99_gap_mm": 2.745,
+   "share_positive": 0.06338,
+   "worst": {
+    "gap_mm": 4.761,
+    "ref": "heldout-rnd-9266-00025",
+    "pose_index": 153,
+    "gpu_mm": 5.011,
+    "native_mm": 0.25
+   },
+   "subtract_mm": 4.761,
+   "gpu_classes": [
+    "SELF",
+    "SELF_NEAR"
+   ]
+  }
+ },
+ "note": "gap = GPU margin - native margin at the same pose, static pairs and self pairs apart; positive means the GPU over-states the margin. 'static'/'self' use the twin's model distances (exact, MCORE-274); 'reported' uses the values check_pose reports (screen lower bounds where a pair clears its rule). The gate subtracts each category's largest positive exact gap (rounded up to 0.1 mm)"
+}

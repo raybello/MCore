@@ -79,16 +79,24 @@ struct Moving {
 };
 struct Static {
   std::shared_ptr<Mesh> geom;
-  std::vector<std::uint8_t> seat;
+  std::vector<std::uint8_t> seat;  // per face: 0 none, 1 wafer seat, 2 fork seat too (MCORE-266, fork_seat_faces)
   double dev;
   Verts reps;  // one vertex per connected component, bench mm at articulation 0
+  // A1 (MCORE-266, Twin.part_arrays): each part with its own tessellation bound (dev = their maximum); empty when
+  // every part has dev
+  std::vector<std::pair<std::shared_ptr<Mesh>, double>> parts;
 };
 struct SelfBody {
   std::shared_ptr<Mesh> geom, hull, coarse;
   Verts hullv;
-  double dev = 0, cdev = 0;
+  double dev = 0, cdev = 0;  // rigorous one-sided Hausdorff bounds (calcs/arm_link_hausdorff.py)
   Planes planes;  // of hull
+  std::shared_ptr<Mesh> full;  // L1b: the full-resolution vendor mesh (deviation 0), null without the vendor cache
 };
+
+// L1b (MCORE-266, selfcol.REFINE_MM): an exact link distance below this on the decimated mesh is re-measured on the
+// full-resolution vendor mesh. Same in Python (selfcol.refine_pair, Twin._vendor_distance).
+static const double REFINE_MM = 30.0;
 
 // MCORE-266 Step 0b (validator.inside_hull): Coal's mesh distance is surface to surface, so a body wholly inside a
 // convex hull reads a positive hull distance. True if any point (bench frame, after `pm` if given) lies inside the
@@ -116,6 +124,16 @@ struct Model {
   double flange_z, deck_z_m, fork_crank;
   Eigen::Matrix3d r_fp = Eigen::Matrix3d::Identity();  // flange -> ARM-WEE paddle frame (kinematics.R_FLANGE_PADDLE)
   double tilt_cos_plan = -2.0;  // planner: cos(paddle tilt bound - plan margin) with a wafer; -2 = no bound
+  // planner margin [mm] on every rule (twin.yaml rules.plan_margin_mm, set from Twin.PLAN_MARGIN; MCORE-266 /
+  // MCORE-273): NaN until the Python side sets it, so the planner never runs on a stale built-in value
+  double plan_margin = std::numeric_limits<double>::quiet_NaN();
+  // the planner's margin on the arm self check (MCORE-266, SW-ORC Q18): NaN = plan_margin. In plan mode the static
+  // margin carries the tracking displacement, but the self pairs' need is per pair (the lever at the closest point)
+  // and the whole-path check applies it; the RRT keeps the plain plan margin on self pairs
+  double self_plan_margin = std::numeric_limits<double>::quiet_NaN();
+  double refine_extra = 0.0;  // A1: per-part refinement only below rule + this (Twin.refine_extra)
+  // the planner's per-pair self margin (Twin.self_margin_table), N_SELF x N_SELF in SELF_NAMES order; empty = the scalar
+  std::vector<double> self_margins;
   Q q_lo, q_hi;                  // rad
   std::array<Vec3, 3> t_tcp;     // fork, none, docking
   std::vector<Moving> moving;    // link1..link6, tool-fork, tool-none, tool-docking, fork-neck, fork-tines, wafer
@@ -340,12 +358,48 @@ static double upper(const Best *best, int a, int kind, int b, double devs) {
   return it == best->end() ? INF : it->second + 0.005 + devs;  // 0.005: results are rounded to 0.01 mm
 }
 
+// A1: a static distance less the body's largest part deviation, re-measured per part with each part's own bound
+// below REFINE_MM (Twin.static_part_refine). Never below `dc`.
+static double static_part_refine(const Mesh *g, const coal::Transform3s &tf, const Static &sb,
+                                 const coal::Transform3s &stf, double dc, double extra) {
+  if (!(dc > 0.0 && dc < REFINE_MM) || sb.parts.empty()) return dc;
+  double best = INF;
+  for (const auto &pp : sb.parts) {
+    coal::DistanceResult r;
+    best = std::min(best, mesh_distance(g, tf, pp.first.get(), stf, r, INF) - pp.second - extra);
+  }
+  return std::max(dc, best);
+}
+
+// The link's vendor distance to a static body (less both deviations), re-measured on the full mesh below REFINE_MM,
+// then per static part (Twin._vendor_distance).
+template <typename I>
+static double refine_vendor(const SelfBody &vb, const coal::Transform3s &tf, const Static &sb,
+                            const coal::Transform3s &stf, double dv, I &b2) {
+  if (!vb.full || dv >= REFINE_MM) return static_part_refine(vb.geom.get(), tf, sb, stf, dv, vb.dev);
+  coal::DistanceResult r;
+  double d = mesh_distance(vb.full.get(), tf, sb.geom.get(), stf, r, INF) - sb.dev;
+  b2 = static_cast<I>(r.b2);
+  return static_part_refine(vb.full.get(), tf, sb, stf, d, 0.0);
+}
+
+// A self pair's exact distance on the full meshes where either body is a link with one (selfcol.refine_pair).
+static double refine_self(const Mesh *fa, const Mesh *ga, double da, const coal::Transform3s &ta, const Mesh *fb,
+                          const Mesh *gb, double db, const coal::Transform3s &tb, double dc) {
+  if (dc >= REFINE_MM || (!fa && !fb)) return dc;
+  coal::DistanceResult r;
+  double d = mesh_distance(fa ? fa : ga, ta, fb ? fb : gb, tb, r, INF);
+  return d <= 0 ? std::min(d, 0.0) : d - (fa ? 0.0 : da) - (fb ? 0.0 : db);
+}
+
 // ---------------------------------------------------------------- arm self-collision (selfcol.SelfCheck._check)
+// `use_table`: the planner's per-pair margins (Model.self_margins) replace `margin` (pose_ok only). Near pairs
+// (links i and i+2: selfcol.NEAR_PAIRS) are contact only, with no margin (coordinator 2026-12-22, N2).
 static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::array<Mat4, 7> &fr,
                        const std::vector<Placed> &placed, double margin, bool first_failure, std::vector<Pair> *out,
-                       const Best *best = nullptr) {
+                       const Best *best = nullptr, bool use_table = false) {
   struct Obj {
-    const Mesh *geom = nullptr, *hull = nullptr, *coarse = nullptr;
+    const Mesh *geom = nullptr, *hull = nullptr, *coarse = nullptr, *full = nullptr;
     coal::Transform3s tf;
     Vec3 lo, hi;
     double dev = 0, cdev = 0;
@@ -362,14 +416,15 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     m.block<3, 1>(0, 3) *= 1000.0;
     const SelfBody &s = M.links[i];
     World w = world(s.hullv, m);
-    o[i] = {s.geom.get(), s.hull.get(), s.coarse.get(), tf_of(m), w.lo, w.hi, s.dev, s.cdev, &s.planes, m,
-            w.w.topRows(1)};
+    o[i] = {s.geom.get(), s.hull.get(), s.coarse.get(), s.full.get(), tf_of(m), w.lo, w.hi, s.dev, s.cdev, &s.planes,
+            m, w.w.topRows(1)};
   }
   for (const Placed &p : placed) {
     if (p.body < 6) continue;
     const Moving &b = M.moving[p.body];
     World w = world(b.local, p.m);
-    o[N_LINKS + p.body - 6] = {b.geom.get(), b.hull ? b.hull.get() : b.geom.get(), nullptr, tf_of(p.m), w.lo, w.hi, b.dev, 0,
+    o[N_LINKS + p.body - 6] = {b.geom.get(), b.hull ? b.hull.get() : b.geom.get(), nullptr, nullptr, tf_of(p.m), w.lo,
+                               w.hi, b.dev, 0,
                                b.hull ? &b.planes : nullptr, p.m, w.w.topRows(1)};
   }
   bool all_ok = true;
@@ -378,14 +433,18 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     const Obj &A = o[a], &B = o[b];
     bool near = a < N_LINKS && b < N_LINKS && b - a == 2;
     double base = near ? 0.0 : 5.0;  // NEAR_RULE_MM, SELF_RULE_MM
-    double rule = base + margin;
+    const double m_ab = near ? 0.0
+                             : (use_table && M.self_margins.size() == N_SELF * N_SELF ? M.self_margins[a * N_SELF + b]
+                                                                                       : margin);
+    double rule = base + m_ab;
     auto emit = [&](double d, int status, bool bound) {
       if (out) out->push_back({a, SELF, b, -1, pyround(d, 2), base, status, bound});
     };
+    // bound rows are reported less both deviations: lower bounds of the exact value (MCORE-266)
     double gd = box_gap(A.lo, A.hi, B.lo, B.hi);
-    if (gd > rule + A.dev + B.dev + 1.0) return emit(gd, OK, true), true;
+    if (gd > rule + A.dev + B.dev + 1.0) return emit(gd - A.dev - B.dev, OK, true), true;
     bool allowed = std::find(c.allowed.begin(), c.allowed.end(), std::make_pair(a, b)) != c.allowed.end();
-    if (allowed) return emit(gd, OK, true), true;
+    if (allowed) return emit(gd - A.dev - B.dev, OK, true), true;
     // Each stage only has to run far enough to answer its own question: "clear of the rule?" and, on a path,
     // "below this pair's best so far?" (best == nullptr and out != nullptr: a full report, never cut short).
     double u = upper(best, a, SELF, b, 0.0);
@@ -396,7 +455,7 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     if (hd > 0 && ((A.planes && inside_hull(*A.planes, A.m, B.rep)) || (B.planes && inside_hull(*B.planes, B.m, A.rep))))
       hd = 0.0;  // one hull inside the other: no bound (MCORE-266 0b)
     if (limit < INF && hd >= limit) return true;  // clear of the rule, and no new minimum
-    if (hd > rule + A.dev + B.dev) return emit(hd, OK, true), true;
+    if (hd > rule + A.dev + B.dev) return emit(hd - A.dev - B.dev, OK, true), true;
     if (A.coarse || B.coarse) {
       double cda = A.coarse ? A.cdev : A.dev, cdb = B.coarse ? B.cdev : B.dev;
       limit = stage(cda + cdb);
@@ -409,10 +468,11 @@ static bool self_check(const Model &M, const Ctx &c, const Q &q_deg, const std::
     double d = mesh_distance(A.geom, A.tf, B.geom, B.tf, res, exact);
     if (d >= exact) return true;
     double dc = d <= 0 ? std::min(d, 0.0) : d - A.dev - B.dev;
+    dc = refine_self(A.full, A.geom, A.dev, A.tf, B.full, B.geom, B.dev, B.tf, dc);  // L1b
     int status = dc <= 0 ? RED : (dc < rule ? AMBER : OK);
-    if (near && margin == 0.0 && dc > 0) status = OK;
+    if (near && dc > 0) status = OK;  // contact only
     auto fl = c.floors.find({a, b});
-    if (fl != c.floors.end() && status == AMBER && dc >= fl->second + margin) status = OK;
+    if (fl != c.floors.end() && status == AMBER && dc >= fl->second + m_ab) status = OK;
     emit(dc, status, false);
     if (status != OK) {
       all_ok = false;
@@ -441,19 +501,20 @@ struct Pose {
   bool seated = false;
 };
 
-static bool all_contacts_are_seat(const Mesh *a, const coal::Transform3s &ta, const Static &sb,
-                                  const coal::Transform3s &tb, int &face, bool every) {
+// Returns the lowest seat level over the contacts: 0 = a non-seat triangle, 1 = wafer seat, 2 = fork seat (Static.seat).
+static int all_contacts_are_seat(const Mesh *a, const coal::Transform3s &ta, const Static &sb,
+                                 const coal::Transform3s &tb, int &face, bool every) {
   // every = false: the seat answer is not used, one contact is enough to name the part
   coal::CollisionRequest req(coal::CONTACT, every ? sb.seat.size() : 1);
   coal::CollisionResult res;
   coal::collide(a, ta, sb.geom.get(), tb, req, res);
-  if (!res.numContacts()) return face >= 0 && sb.seat[face];
-  bool all = true;
+  if (!res.numContacts()) return face >= 0 ? sb.seat[face] : 0;
+  int all = 2;
   for (size_t i = 0; i < res.numContacts(); ++i) {
     int b2 = res.getContact(i).b2;
-    bool ok = b2 >= 0 && b2 < static_cast<int>(sb.seat.size()) && sb.seat[b2];
-    if (i == 0 || (all && !ok)) face = b2;  // report a non-seat triangle if there is one
-    all = all && ok;
+    int lv = b2 >= 0 && b2 < static_cast<int>(sb.seat.size()) ? sb.seat[b2] : 0;
+    if (i == 0 || (all && !lv)) face = b2;  // report a non-seat triangle if there is one
+    all = std::min(all, lv);
   }
   return all;
 }
@@ -466,7 +527,9 @@ static double link_value(const Moving &body, const SelfBody &vb, const coal::Tra
                          const coal::Transform3s &stf, bool is_cradle, int &face) {
   coal::DistanceResult rs, rv;
   double ds = mesh_distance(body.fine.get(), tf, sb.geom.get(), stf, rs, INF) - sb.dev;
+  ds = static_part_refine(body.fine.get(), tf, sb, stf, ds, 0.0);  // A1
   double dv = mesh_distance(vb.geom.get(), tf, sb.geom.get(), stf, rv, INF) - vb.dev - sb.dev;
+  dv = refine_vendor(vb, tf, sb, stf, dv, rv.b2);
   if (is_cradle || dv <= ds) {
     face = rv.b2;
     return dv;
@@ -505,8 +568,9 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
         }
       }
       if (!c.scoped[p.body][i].empty() && excused(c, c.scoped[p.body][i], q)) continue;
-      if (gap > rule + 25.0) {
-        res.pairs.push_back({p.body, STATIC, i, -1, pyround(gap, 2), rule, OK, true});
+      if (gap > rule + 25.0) {  // the box gap less both deviations: a lower bound of the exact value (MCORE-266)
+        const double bdev = M.statics[i].dev + (body.kind == LINK ? M.links[p.body + 1].dev : body.dev);
+        res.pairs.push_back({p.body, STATIC, i, -1, pyround(gap - bdev, 2), rule, OK, true});
         continue;
       }
       const Static &sb = M.statics[i];
@@ -552,13 +616,15 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
       if (d >= u) continue;
       int nf = static_cast<int>(sb.seat.size());
       int face = dres.b2 >= 0 && dres.b2 < nf ? dres.b2 : -1;
-      bool seat = face >= 0 && sb.seat[face];
+      int seat = face >= 0 ? sb.seat[face] : 0;
       double dc = d - sb.dev - body.dev;
+      if (d > 0 && body.kind != LINK && dc < rule + M.refine_extra)  // A1: each part with its own deviation
+        dc = static_part_refine(body.fine ? body.fine.get() : body.geom.get(), tf, sb, stf, dc, body.dev);
       if (dc < rule && body.kind == LINK && is_cradle) {
         const SelfBody &vb = M.links[p.body + 1];
         coal::DistanceResult vres;
         double vd = mesh_distance(vb.geom.get(), tf, sb.geom.get(), stf, vres, INF);
-        dc = vd - vb.dev - sb.dev;
+        dc = refine_vendor(vb, tf, sb, stf, vd - vb.dev - sb.dev, vres.b2);
         d = dc + sb.dev;
         if (vres.b2 >= 0 && vres.b2 < nf) face = vres.b2;
       }
@@ -571,7 +637,9 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
         }
         seat = all_contacts_are_seat(body.fine ? body.fine.get() : body.geom.get(), tf, sb, stf, face, excusable);
       }
-      if (excusable && ((seat && seat_body) || (c.contact_ok == 2 && in_tool)))
+      if (excusable && seat && seat_body)
+        rule = (p.body == 11 || seat >= 2) ? -INF : 0.0;  // the wafer; the fork only on its fork-seat faces
+      else if (excusable && c.contact_ok == 2 && in_tool)
         rule = -INF;
       int status = dc <= 0 && rule > -1e8 ? RED : (dc < rule ? AMBER : OK);
       res.pairs.push_back({p.body, STATIC, i, face, pyround(dc, 2), rule, status, false});
@@ -970,8 +1038,9 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
           }
         }
         if (!scoped.empty() && excused(c, scoped, x.q)) continue;
-        if (gap > rule + 25.0) {
-          O.add({body, STATIC, i, -1, pyround(gap, 2), rule, OK, true}, s, status_at);
+        if (gap > rule + 25.0) {  // the box gap less both deviations: a lower bound of the exact value (MCORE-266)
+          const double bdev = sb.dev + (mb.kind == LINK ? M.links[body + 1].dev : mb.dev);
+          O.add({body, STATIC, i, -1, pyround(gap - bdev, 2), rule, OK, true}, s, status_at);
           continue;
         }
         const Mat4 &m = x.placed[J.p].m;
@@ -990,7 +1059,9 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
           if (dc < rule) {
             int fb = -1, vb2 = -1;
             double ds = ofi.query(qk, mb.fine.get(), tf, sb.geom.get(), stf, INF, fb, st, entries) - sb.dev;
+            ds = static_part_refine(mb.fine.get(), tf, sb, stf, ds, 0.0);  // A1
             double dv = ove.query(qk, vb.geom.get(), tf, sb.geom.get(), stf, INF, vb2, st, entries) - vb.dev - sb.dev;
+            dv = refine_vendor(vb, tf, sb, stf, dv, vb2);
             if (is_cradle || dv <= ds) {
               dc = dv;
               face = vb2 >= 0 && vb2 < nf ? vb2 : -1;
@@ -1023,13 +1094,15 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
         if (mb.fine && d - sb.dev < rule) d = ofi.query(qk, mb.fine.get(), tf, sb.geom.get(), stf, u, b2, st, entries);
         if (d >= u) continue;
         int face = b2 >= 0 && b2 < nf ? b2 : -1;
-        bool seat = face >= 0 && sb.seat[face];
+        int seat = face >= 0 ? sb.seat[face] : 0;
         double dc = d - sb.dev - mb.dev;
+        if (d > 0 && mb.kind != LINK && dc < rule + M.refine_extra)  // A1: each part with its own deviation
+          dc = static_part_refine(mb.fine ? mb.fine.get() : mb.geom.get(), tf, sb, stf, dc, mb.dev);
         if (dc < rule && mb.kind == LINK && is_cradle) {
           const SelfBody &vb = M.links[body + 1];
           int vb2 = -1;
           double vd = ove.query(qk, vb.geom.get(), tf, sb.geom.get(), stf, INF, vb2, st, entries);
-          dc = vd - vb.dev - sb.dev;
+          dc = refine_vendor(vb, tf, sb, stf, vd - vb.dev - sb.dev, vb2);
           d = dc + sb.dev;
           if (vb2 >= 0 && vb2 < nf) face = vb2;
         }
@@ -1038,7 +1111,8 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
           if (!excusable && O.have && O.best <= pyround(dc, 2)) continue;  // already recorded this deep
           seat = all_contacts_are_seat(mb.fine ? mb.fine.get() : mb.geom.get(), tf, sb, stf, face, excusable);
         }
-        if (excusable && ((seat && seat_body) || (c.contact_ok == 2 && in_tool))) rule = -INF;
+        if (excusable && seat && seat_body) rule = (body == 11 || seat >= 2) ? -INF : 0.0;
+        else if (excusable && c.contact_ok == 2 && in_tool) rule = -INF;
         int status = dc <= 0 && rule > -1e8 ? RED : (dc < rule ? AMBER : OK);
         O.add({body, STATIC, i, face, pyround(dc, 2), rule, status, false}, s, status_at);
       }
@@ -1053,15 +1127,17 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
       double dev, cdev;
       const Planes *planes;
       Verts rep;  // one hull vertex, body frame
+      const Mesh *full;
     };
     auto geo = [&](int k) -> Geo {
       if (k < N_LINKS) {
         const SelfBody &sb = M.links[k];
-        return {sb.geom.get(), sb.hull.get(), sb.coarse.get(), sb.dev, sb.cdev, &sb.planes, sb.hullv.topRows(1)};
+        return {sb.geom.get(), sb.hull.get(), sb.coarse.get(), sb.dev, sb.cdev, &sb.planes, sb.hullv.topRows(1),
+                sb.full.get()};
       }
       const Moving &mb = M.moving[k - N_LINKS + 6];
       return {mb.geom.get(), mb.hull ? mb.hull.get() : mb.geom.get(), nullptr, mb.dev, 0.0,
-              mb.hull ? &mb.planes : nullptr, mb.local.topRows(1)};
+              mb.hull ? &mb.planes : nullptr, mb.local.topRows(1), nullptr};
     };
     const Geo A = geo(a), B = geo(b);
     const bool allowed = std::find(c.allowed.begin(), c.allowed.end(), std::make_pair(a, b)) != c.allowed.end();
@@ -1077,7 +1153,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
       auto emit = [&](double d, int status, bool bound) { O.add({a, SELF, b, -1, pyround(d, 2), base, status, bound}, s, status_at); };
       double gd = box_gap(x.slo[a], x.shi[a], x.slo[b], x.shi[b]);
       if (gd > rule + A.dev + B.dev + 1.0 || allowed) {
-        emit(gd, OK, true);
+        emit(gd - A.dev - B.dev, OK, true);
         continue;
       }
       double u = O.have ? O.best + 0.005 : INF;
@@ -1095,7 +1171,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
       }
       if (limit < INF && hd >= limit) continue;
       if (hd > rule + A.dev + B.dev) {
-        emit(hd, OK, true);
+        emit(hd - A.dev - B.dev, OK, true);
         continue;
       }
       if (A.coarse || B.coarse) {
@@ -1114,6 +1190,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
       double d = oe.query(qk, A.geom, ta, B.geom, tb, exact, b2, st, entries);
       if (d >= exact) continue;
       double dc = d <= 0 ? std::min(d, 0.0) : d - A.dev - B.dev;
+      dc = refine_self(A.full, A.geom, A.dev, ta, B.full, B.geom, B.dev, tb, dc);  // L1b
       int status = dc <= 0 ? RED : (dc < rule ? AMBER : OK);
       if (near && dc > 0) status = OK;
       if (fl != c.floors.end() && status == AMBER && dc >= fl->second) status = OK;
@@ -1149,10 +1226,11 @@ static bool closer_than(const Mesh *a, const coal::Transform3s &ta, const Mesh *
   return mesh_distance(a, ta, b, tb, res, prune ? limit : INF) < limit;
 }
 
-static const double PLAN_MARGIN = 0.5;
 
 // `c.rule` / `c.scoped` here are built without a hand-off segment (the planner never plans one).
 static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
+  if (std::isnan(M.plan_margin)) throw std::runtime_error("Model.plan_margin not set (twin.yaml rules.plan_margin_mm)");
+  const double PLAN_MARGIN = M.plan_margin;
   if (joint_margin(M, q) < c.joint_margin) return false;
   std::array<Mat4, 7> fr = fk(M, to_rad(q));
   if (c.wafer && c.tool == 0 && M.tilt_cos_plan > -1.5) {  // paddle tilt bound with a wafer (Twin.pose_ok, MCORE-266)
@@ -1161,7 +1239,8 @@ static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
   bool at_park = false;
   int czone = cradle_zone_of(M, c, q, fr, at_park);
   std::vector<Placed> placed = placed_moving(M, fr, c.tool, c.wafer);
-  if (!self_check(M, c, q, fr, placed, PLAN_MARGIN, true, nullptr)) return false;
+  const double SELF_MARGIN = std::isnan(M.self_plan_margin) ? PLAN_MARGIN : M.self_plan_margin;
+  if (!self_check(M, c, q, fr, placed, SELF_MARGIN, true, nullptr, nullptr, true)) return false;
   const int ns = static_cast<int>(M.statics.size());
   for (const Placed &p : placed) {
     const Moving &body = M.moving[p.body];
@@ -1380,20 +1459,22 @@ PYBIND11_MODULE(_core, mod) {
       }), py::arg("kind"), py::arg("geom"), py::arg("fine").none(true), py::arg("local"), py::arg("dev"),
            py::arg("hull").none(true) = nullptr, py::arg("planes") = Planes(0, 4));
   py::class_<Static>(mod, "Static")
-      .def(py::init([](std::shared_ptr<Mesh> g, std::vector<std::uint8_t> seat, double dev, const Verts &reps) {
-        return Static{g, std::move(seat), dev, reps};
-      }), py::arg("geom"), py::arg("seat"), py::arg("dev"), py::arg("reps") = Verts(0, 3));
+      .def(py::init([](std::shared_ptr<Mesh> g, std::vector<std::uint8_t> seat, double dev, const Verts &reps,
+                       std::vector<std::pair<std::shared_ptr<Mesh>, double>> parts) {
+        return Static{g, std::move(seat), dev, reps, std::move(parts)};
+      }), py::arg("geom"), py::arg("seat"), py::arg("dev"), py::arg("reps") = Verts(0, 3),
+          py::arg("parts") = std::vector<std::pair<std::shared_ptr<Mesh>, double>>());
   py::class_<SelfBody>(mod, "SelfBody")
       .def(py::init([](std::shared_ptr<Mesh> g, std::shared_ptr<Mesh> hull, std::shared_ptr<Mesh> coarse,
-                       const Verts &hullv, double dev, double cdev, const Planes &planes) {
-        return SelfBody{g, hull, coarse, hullv, dev, cdev, planes};
+                       const Verts &hullv, double dev, double cdev, const Planes &planes, std::shared_ptr<Mesh> full) {
+        return SelfBody{g, hull, coarse, hullv, dev, cdev, planes, full};
       }), py::arg("geom"), py::arg("hull"), py::arg("coarse").none(true), py::arg("hullv"), py::arg("dev"),
-           py::arg("cdev"), py::arg("planes") = Planes(0, 4));
+           py::arg("cdev"), py::arg("planes") = Planes(0, 4), py::arg("full").none(true) = nullptr);
 
   py::class_<Model>(mod, "Model")
       .def(py::init<>())
 #define F(n) .def_readwrite(#n, &Model::n)
-      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
+      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(plan_margin) F(self_plan_margin) F(refine_extra) F(self_margins) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
       F(links);
 #undef F
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import os
 from dataclasses import dataclass, field
 from functools import lru_cache
 
@@ -69,6 +70,40 @@ class PoseError(Exception):
     pass
 
 
+# Hand-off slow zone (MCORE-266, SW-ORC Q18): a lead-in rest at the zone entry, the first point after the free approach;
+# every later segment of the plan runs at <= 100 mm/s in the slow-zone drive mode (devices/arm.SLOW_ZONE_CLASSES).
+SLOW_ZONE_LEAD_IN = os.environ.get("MCORE_ORC_SLOW_ZONE", "1") != "0"   # "0": no lead-in (the timing comparison)
+
+# Re-teach offsets in the twin (MCORE-266, coordinator 2026-12-21, SW-ORC Q18), deck frame [mm], per station:
+#   "seat"     moves the hand-off point (and the whole plan with it), xy; ICD-03 3.4: the seat capture is +-1.5 mm and
+#              the arm repeats to +-0.2 mm, so |seat| <= TEACH_SEAT_MAX_MM (a larger move goes to the coordinator);
+#   "approach" moves every point above or beside the seat (approach height, entry, retreat), xyz; the seat-level
+#              points (hover, release, under) stay;
+#   "first"    moves the plan's first point (the zone entry the free transit arrives at) on top of "approach", xyz;
+#   "seed"     the IK seed (joint degrees): another arm configuration through the same Cartesian path (ICD-neutral);
+#   "heading"  an insertion heading offset [deg]: an ICD-03 3.4 change, owner decision only.
+# Chosen by twin-native/bench/reteach.py (before / after clearance in bench/reteach.json).
+TEACH: dict[str, dict[str, list[float]]] = {   # bench/reteach.py, coordinator 2026-12-21 (SW-ORC Q18)
+    "WET-BNC": {"first": [0.0, 0.0, 0.0], "approach": [-4.0, 0.0, 0.0], "seat": [-1.0, 0.0]},   # shortfall 4.15 -> 0.0 mm
+    "CTS-SPN": {"first": [0.0, 0.0, 0.0], "approach": [-6.0, -2.0, 0.0], "seat": [-1.0, 0.0]},   # shortfall 1.24 -> 0.0 mm
+    # CUR: 2.54 -> 0.82 mm, OPEN (owner): no ICD-neutral teach clears link2 to cradle head P08; heading -3 deg clears it
+    # (bench/reteach_alt.json), an ICD-03 change
+    # CUR: the approach -4 mm put the fork 0.97 mm into the M02 tine channel once the fork lost its seat excuse
+    # (closed rule, ADR-0025); back to the ICD teach until the CUR option is decided (owner)
+    "CUR-HOT": {"first": [0.0, 0.0, 0.0], "approach": [0.0, 0.0, 0.0], "seat": [0.0, 0.0]},
+    "PRS-CHK": {"first": [0.0, 0.0, 0.0], "approach": [1.0, 0.0, 0.0], "seat": [0.0, 0.0]},   # 0.48 -> 0.0 mm, ICD A kept
+    "WIO-PAL": {"first": [0.0, -4.0, 0.0], "approach": [4.0, 4.0, 0.0], "seat": [0.5, 1.0]},   # shortfall 1.34 -> 0.0 mm
+    "WIO-CAS": {"first": [0.0, 0.0, -2.0], "approach": [2.0, -0.5, 0.0], "seat": [0.0, 0.0]},   # shortfall 2.66 -> 0.0 mm
+}
+TEACH_SEAT_MAX_MM = 1.3
+
+
+def _teach(station: str, key: str, n: int = 3) -> np.ndarray:
+    v = (TEACH.get(station) or {}).get(key) or [0.0] * n
+    return np.array(list(v) + [0.0] * (3 - len(v)), float)[:3]
+LEAD_IN_LABEL = "slow-zone lead-in: rest while the settle integral removes the sag"
+
+
 def _dir(heading_deg: float) -> np.ndarray:
     h = math.radians(heading_deg)
     return np.array([math.cos(h), math.sin(h), 0.0])
@@ -115,13 +150,18 @@ def _seat(station: str, slot: int | None = None) -> tuple[np.ndarray, float, dic
 def wafer_path(station: str, kind: str, slot: int | None = None, shift_mm: float = 0.0) -> PathPlan:
     """kind = 'pick' | 'place'. Returns the segments from the free-space start point to the lift-out point."""
     seat, heading, h = _seat(station, slot)
+    heading = heading + float((TEACH.get(station) or {}).get("heading", 0.0))   # an ICD-03 change if non-zero
     d = _dir(heading)
     seat = seat + d * shift_mm  # lot-diameter feed-forward (SW-ORC-R15) moves the pick point along the heading
+    t_seat = _teach(station, "seat", 2)
+    if float(np.linalg.norm(t_seat[:2])) > TEACH_SEAT_MAX_MM + 1e-9:
+        raise ValueError(f"{station}: re-teach of the seat {t_seat[:2]} mm exceeds the ICD-03 tolerance")
+    seat = seat + t_seat
     R = K.R_flange_fork(heading)
     fork = K.tool_model("fork")
     plan = PathPlan(f"{kind} {station}" + (f" slot {slot}" if slot else ""), station, "fork")
     try:
-        seed = SEEDS[station]
+        seed = (TEACH.get(station) or {}).get("seed") or SEEDS[station]   # the IK branch (arm configuration)
         W, N = True, False  # wafer on the paddle during the segment that ends at this point
         if station == "WIO-CAS":
             back = 90.0
@@ -183,9 +223,20 @@ def wafer_path(station: str, kind: str, slot: int | None = None, shift_mm: float
                     pts.append((appr - d * CTS_ENTRY, "corridor", W))
                 else:  # out of the station horizontally before its lid closes (CUR) or the next transit
                     pts.append((appr + rd * retreat, "corridor", W))
+        t_app, t_first = _teach(station, "approach"), _teach(station, "first")
+        if t_app.any() or t_first.any():   # re-teach: every point off the seat level moves; the first point more
+            lvl = {round(float(z), 3) for z in (seat[2] - 3.0, seat[2], seat[2] + 2.0)}
+            moved = []
+            for k, (pt, sp, w) in enumerate(pts):
+                at_seat = (float(np.linalg.norm(pt[:2] - seat[:2])) < 1e-6 and round(float(pt[2]), 3) in lvl)
+                off = (np.zeros(3) if at_seat else t_app) + (t_first if k == 0 else np.zeros(3))
+                moved.append((pt + off, sp, w))
+            pts = moved
         q = K.deg(K.ik(pts[0][0] / 1000.0, R, fork, K.rad(seed))[0])
         first = _line(pts[0][0], pts[0][0], R, fork, q)
         plan.segments.append(Segment(first, "free", "approach", cartesian=False, wafer=(kind == "place")))
+        if SLOW_ZONE_LEAD_IN:
+            plan.segments.append(Segment([first[-1]], "lead-in", LEAD_IN_LABEL, wafer=(kind == "place")))
         q = first[-1]
         for (p0, _, _), (p1, sp, w) in itertools.pairwise(pts):
             seg = _line(p0, p1, R, fork, q)
@@ -222,6 +273,8 @@ def tool_path(where: str, kind: str) -> PathPlan:
             pass
         q = K.deg(K.ik(pts[0][0] / 1000.0, R, tool, K.rad(seed))[0])
         plan.segments.append(Segment([q], "free", "approach", cartesian=False))
+        if SLOW_ZONE_LEAD_IN:
+            plan.segments.append(Segment([q], "lead-in", LEAD_IN_LABEL))
         for (p0, _), (p1, sp) in itertools.pairwise(pts):
             seg = _line(p0, p1, R, tool, q)
             plan.segments.append(Segment(seg, sp, f"{sp} {np.round(p1, 1).tolist()}"))

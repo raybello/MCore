@@ -1,0 +1,208 @@
+{
+ "plane_item": "MCORE-266",
+ "legs": 152,
+ "transit_s": 798.0,
+ "tilt_p50_deg": 18.84,
+ "tilt_p90_deg": 26.68,
+ "tilt_max_deg": 29.0,
+ "friction": [
+  {
+   "mu": 0.12,
+   "friction_angle_deg": 6.84,
+   "time_share": 0.8471,
+   "legs_with_any": 147
+  },
+  {
+   "mu": 0.13,
+   "friction_angle_deg": 7.41,
+   "time_share": 0.8359,
+   "legs_with_any": 147
+  },
+  {
+   "mu": 0.14,
+   "friction_angle_deg": 7.97,
+   "time_share": 0.8228,
+   "legs_with_any": 147
+  },
+  {
+   "mu": 0.15,
+   "friction_angle_deg": 8.53,
+   "time_share": 0.8085,
+   "legs_with_any": 146
+  },
+  {
+   "mu": 0.16,
+   "friction_angle_deg": 9.09,
+   "time_share": 0.7948,
+   "legs_with_any": 145
+  },
+  {
+   "mu": 0.17,
+   "friction_angle_deg": 9.65,
+   "time_share": 0.781,
+   "legs_with_any": 145
+  },
+  {
+   "mu": 0.18,
+   "friction_angle_deg": 10.2,
+   "time_share": 0.7659,
+   "legs_with_any": 144
+  },
+  {
+   "mu": 0.19,
+   "friction_angle_deg": 10.76,
+   "time_share": 0.7526,
+   "legs_with_any": 143
+  },
+  {
+   "mu": 0.2,
+   "friction_angle_deg": 11.31,
+   "time_share": 0.7392,
+   "legs_with_any": 143
+  },
+  {
+   "mu": 0.21,
+   "friction_angle_deg": 11.86,
+   "time_share": 0.7261,
+   "legs_with_any": 143
+  },
+  {
+   "mu": 0.22,
+   "friction_angle_deg": 12.41,
+   "time_share": 0.711,
+   "legs_with_any": 141
+  },
+  {
+   "mu": 0.23,
+   "friction_angle_deg": 12.95,
+   "time_share": 0.6963,
+   "legs_with_any": 140
+  },
+  {
+   "mu": 0.24,
+   "friction_angle_deg": 13.5,
+   "time_share": 0.6815,
+   "legs_with_any": 139
+  },
+  {
+   "mu": 0.25,
+   "friction_angle_deg": 14.04,
+   "time_share": 0.6662,
+   "legs_with_any": 139
+  },
+  {
+   "mu": 0.26,
+   "friction_angle_deg": 14.57,
+   "time_share": 0.6506,
+   "legs_with_any": 137
+  },
+  {
+   "mu": 0.27,
+   "friction_angle_deg": 15.11,
+   "time_share": 0.6352,
+   "legs_with_any": 137
+  },
+  {
+   "mu": 0.28,
+   "friction_angle_deg": 15.64,
+   "time_share": 0.6189,
+   "legs_with_any": 136
+  },
+  {
+   "mu": 0.29,
+   "friction_angle_deg": 16.17,
+   "time_share": 0.6012,
+   "legs_with_any": 136
+  },
+  {
+   "mu": 0.3,
+   "friction_angle_deg": 16.7,
+   "time_share": 0.5827,
+   "legs_with_any": 136
+  },
+  {
+   "mu": 0.31,
+   "friction_angle_deg": 17.22,
+   "time_share": 0.5619,
+   "legs_with_any": 135
+  },
+  {
+   "mu": 0.32,
+   "friction_angle_deg": 17.74,
+   "time_share": 0.5423,
+   "legs_with_any": 133
+  },
+  {
+   "mu": 0.33,
+   "friction_angle_deg": 18.26,
+   "time_share": 0.523,
+   "legs_with_any": 132
+  },
+  {
+   "mu": 0.34,
+   "friction_angle_deg": 18.78,
+   "time_share": 0.5029,
+   "legs_with_any": 131
+  },
+  {
+   "mu": 0.35,
+   "friction_angle_deg": 19.29,
+   "time_share": 0.4816,
+   "legs_with_any": 131
+  }
+ ],
+ "envelope_no_slip": [
+  {
+   "mu": 0.12,
+   "no_slip_tilt_deg": 7.0,
+   "time_share_above": 0.8438
+  },
+  {
+   "mu": 0.175,
+   "no_slip_tilt_deg": 10.0,
+   "time_share_above": 0.7705
+  },
+  {
+   "mu": 0.25,
+   "no_slip_tilt_deg": 14.0,
+   "time_share_above": 0.6671
+  },
+  {
+   "mu": 0.35,
+   "no_slip_tilt_deg": 19.0,
+   "time_share_above": 0.4938
+  }
+ ],
+ "hist": [
+  1893,
+  852,
+  818,
+  937,
+  909,
+  980,
+  1106,
+  1055,
+  1205,
+  1254,
+  1145,
+  1147,
+  1342,
+  1332,
+  1399,
+  1483,
+  1770,
+  1786,
+  1871,
+  2075,
+  2128,
+  2412,
+  2552,
+  2683,
+  2888,
+  2556,
+  2498,
+  2477,
+  1436,
+  4
+ ]
+}

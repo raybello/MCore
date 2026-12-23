@@ -1,0 +1,622 @@
+{
+ "plane_item": "MCORE-266",
+ "simulation": "PhysX; the real B601-DM is not measured (ARM-INT Q10)",
+ "plan_margin_mm": 0.5,
+ "studies": [
+  {
+   "label": "50 ms step target",
+   "run": "trk_test",
+   "drive": "position step every policy step, gravity FF",
+   "model": "exact",
+   "episodes": "Gen 1 policy, 16 ep.",
+   "max_mm": 8.082,
+   "p99_mm": 6.483,
+   "corner_max_mm": 6.873,
+   "by_body": {
+    "tcp": {
+     "max": 6.754,
+     "p99": 5.792,
+     "median": 3.922,
+     "corner_max": 6.754
+    },
+    "base_link": {
+     "max": 0.0,
+     "p99": 0.0,
+     "median": 0.0,
+     "corner_max": 0.0
+    },
+    "link1": {
+     "max": 0.126,
+     "p99": 0.126,
+     "median": 0.073,
+     "corner_max": 0.109
+    },
+    "link2": {
+     "max": 7.889,
+     "p99": 5.71,
+     "median": 2.388,
+     "corner_max": 5.71
+    },
+    "link3": {
+     "max": 8.082,
+     "p99": 5.96,
+     "median": 3.048,
+     "corner_max": 5.96
+    },
+    "link4": {
+     "max": 6.926,
+     "p99": 6.483,
+     "median": 2.655,
+     "corner_max": 6.483
+    },
+    "link5": {
+     "max": 6.365,
+     "p99": 5.781,
+     "median": 2.805,
+     "corner_max": 6.365
+    },
+    "link6": {
+     "max": 6.873,
+     "p99": 5.942,
+     "median": 4.187,
+     "corner_max": 6.873
+    }
+   }
+  },
+  {
+   "label": "ramp + velocity target",
+   "run": "nom_1.0",
+   "drive": "position ramp over the substeps + velocity target, gravity FF",
+   "model": "exact",
+   "episodes": "nominal, full speed, 22 ep.",
+   "max_mm": 5.834,
+   "p99_mm": 5.834,
+   "corner_max_mm": 4.332,
+   "by_body": {
+    "tcp": {
+     "max": 5.834,
+     "p99": 5.834,
+     "median": 2.667,
+     "corner_max": 4.332
+    },
+    "base_link": {
+     "max": 0.0,
+     "p99": 0.0,
+     "median": 0.0,
+     "corner_max": 0.0
+    },
+    "link1": {
+     "max": 0.138,
+     "p99": 0.138,
+     "median": 0.061,
+     "corner_max": 0.079
+    },
+    "link2": {
+     "max": 1.718,
+     "p99": 1.718,
+     "median": 0.938,
+     "corner_max": 1.718
+    },
+    "link3": {
+     "max": 2.96,
+     "p99": 2.96,
+     "median": 1.662,
+     "corner_max": 2.563
+    },
+    "link4": {
+     "max": 4.856,
+     "p99": 4.856,
+     "median": 2.401,
+     "corner_max": 3.459
+    },
+    "link5": {
+     "max": 4.238,
+     "p99": 4.238,
+     "median": 2.134,
+     "corner_max": 3.243
+    },
+    "link6": {
+     "max": 4.681,
+     "p99": 4.681,
+     "median": 2.241,
+     "corner_max": 3.7
+    }
+   }
+  },
+  {
+   "label": "+ inverse-dynamics FF",
+   "run": "ffclip",
+   "drive": "+ inverse-dynamics feedforward, clipped to the effort limits",
+   "model": "exact",
+   "episodes": "nominal, full speed, 22 ep.",
+   "max_mm": 0.116,
+   "p99_mm": 0.116,
+   "corner_max_mm": 0.02,
+   "by_body": {
+    "tcp": {
+     "max": 0.116,
+     "p99": 0.116,
+     "median": 0.014,
+     "corner_max": 0.02
+    },
+    "base_link": {
+     "max": 0.0,
+     "p99": 0.0,
+     "median": 0.0,
+     "corner_max": 0.0
+    },
+    "link1": {
+     "max": 0.002,
+     "p99": 0.002,
+     "median": 0.001,
+     "corner_max": 0.001
+    },
+    "link2": {
+     "max": 0.071,
+     "p99": 0.071,
+     "median": 0.011,
+     "corner_max": 0.009
+    },
+    "link3": {
+     "max": 0.08,
+     "p99": 0.08,
+     "median": 0.012,
+     "corner_max": 0.013
+    },
+    "link4": {
+     "max": 0.085,
+     "p99": 0.085,
+     "median": 0.012,
+     "corner_max": 0.018
+    },
+    "link5": {
+     "max": 0.077,
+     "p99": 0.077,
+     "median": 0.01,
+     "corner_max": 0.017
+    },
+    "link6": {
+     "max": 0.087,
+     "p99": 0.087,
+     "median": 0.01,
+     "corner_max": 0.019
+    }
+   }
+  },
+  {
+   "label": "+ acceleration limits (final)",
+   "run": "acc2_g1",
+   "drive": "+ path 2 rad/s^2, corner 0.10 rad/s, offset rate limits",
+   "model": "exact",
+   "episodes": "nominal, full speed, 22 ep.",
+   "max_mm": 0.028,
+   "p99_mm": 0.027,
+   "corner_max_mm": 0.019,
+   "by_body": {
+    "tcp": {
+     "max": 0.028,
+     "p99": 0.027,
+     "median": 0.012,
+     "corner_max": 0.019
+    },
+    "base_link": {
+     "max": 0.0,
+     "p99": 0.0,
+     "median": 0.0,
+     "corner_max": 0.0
+    },
+    "link1": {
+     "max": 0.002,
+     "p99": 0.002,
+     "median": 0.001,
+     "corner_max": 0.002
+    },
+    "link2": {
+     "max": 0.013,
+     "p99": 0.012,
+     "median": 0.01,
+     "corner_max": 0.01
+    },
+    "link3": {
+     "max": 0.014,
+     "p99": 0.014,
+     "median": 0.011,
+     "corner_max": 0.013
+    },
+    "link4": {
+     "max": 0.019,
+     "p99": 0.019,
+     "median": 0.012,
+     "corner_max": 0.018
+    },
+    "link5": {
+     "max": 0.018,
+     "p99": 0.017,
+     "median": 0.01,
+     "corner_max": 0.017
+    },
+    "link6": {
+     "max": 0.02,
+     "p99": 0.019,
+     "median": 0.011,
+     "corner_max": 0.018
+    }
+   }
+  },
+  {
+   "label": "final, Gen 3 DR",
+   "run": "mis_g3",
+   "drive": "final",
+   "model": "FF +-15 % / payload +-10 %, plant friction / damping +-25 %",
+   "episodes": "nominal, full speed, 66 ep.",
+   "max_mm": 5.889,
+   "p99_mm": 5.546,
+   "corner_max_mm": 5.889,
+   "by_body": {
+    "tcp": {
+     "max": 5.889,
+     "p99": 5.546,
+     "median": 1.559,
+     "corner_max": 5.889
+    },
+    "base_link": {
+     "max": 0.0,
+     "p99": 0.0,
+     "median": 0.0,
+     "corner_max": 0.0
+    },
+    "link1": {
+     "max": 0.009,
+     "p99": 0.008,
+     "median": 0.001,
+     "corner_max": 0.009
+    },
+    "link2": {
+     "max": 1.373,
+     "p99": 1.346,
+     "median": 0.309,
+     "corner_max": 1.373
+    },
+    "link3": {
+     "max": 2.423,
+     "p99": 2.303,
+     "median": 0.996,
+     "corner_max": 2.423
+    },
+    "link4": {
+     "max": 3.834,
+     "p99": 3.636,
+     "median": 1.322,
+     "corner_max": 3.834
+    },
+    "link5": {
+     "max": 3.678,
+     "p99": 3.434,
+     "median": 1.232,
+     "corner_max": 3.678
+    },
+    "link6": {
+     "max": 4.166,
+     "p99": 4.09,
+     "median": 1.277,
+     "corner_max": 4.166
+    }
+   }
+  },
+  {
+   "label": "final, Gen 3 DR, 25 % speed",
+   "run": "mis_slow",
+   "drive": "final",
+   "model": "FF +-15 % / payload +-10 %, plant DR",
+   "episodes": "nominal, 25 % speed, 66 ep. (cycle 8.0 s)",
+   "max_mm": 5.895,
+   "p99_mm": 5.53,
+   "corner_max_mm": 5.895,
+   "by_body": {
+    "tcp": {
+     "max": 5.895,
+     "p99": 5.53,
+     "median": 1.54,
+     "corner_max": 5.895
+    },
+    "base_link": {
+     "max": 0.0,
+     "p99": 0.0,
+     "median": 0.0,
+     "corner_max": 0.0
+    },
+    "link1": {
+     "max": 0.007,
+     "p99": 0.005,
+     "median": 0.001,
+     "corner_max": 0.007
+    },
+    "link2": {
+     "max": 1.383,
+     "p99": 1.335,
+     "median": 0.203,
+     "corner_max": 1.383
+    },
+    "link3": {
+     "max": 2.434,
+     "p99": 2.33,
+     "median": 0.964,
+     "corner_max": 2.434
+    },
+    "link4": {
+     "max": 3.851,
+     "p99": 3.643,
+     "median": 1.329,
+     "corner_max": 3.851
+    },
+    "link5": {
+     "max": 3.689,
+     "p99": 3.464,
+     "median": 1.234,
+     "corner_max": 3.689
+    },
+    "link6": {
+     "max": 4.18,
+     "p99": 4.064,
+     "median": 1.283,
+     "corner_max": 4.18
+    }
+   }
+  },
+  {
+   "label": "final, plant DR only",
+   "run": "iso_ffoff_plon",
+   "drive": "final",
+   "model": "exact FF, plant friction / damping +-25 %",
+   "episodes": "nominal, full speed, 66 ep.",
+   "max_mm": 0.029,
+   "p99_mm": 0.027,
+   "corner_max_mm": 0.022,
+   "by_body": {
+    "tcp": {
+     "max": 0.029,
+     "p99": 0.027,
+     "median": 0.012,
+     "corner_max": 0.021
+    },
+    "base_link": {
+     "max": 0.0,
+     "p99": 0.0,
+     "median": 0.0,
+     "corner_max": 0.0
+    },
+    "link1": {
+     "max": 0.002,
+     "p99": 0.002,
+     "median": 0.001,
+     "corner_max": 0.002
+    },
+    "link2": {
+     "max": 0.013,
+     "p99": 0.013,
+     "median": 0.008,
+     "corner_max": 0.012
+    },
+    "link3": {
+     "max": 0.017,
+     "p99": 0.017,
+     "median": 0.009,
+     "corner_max": 0.017
+    },
+    "link4": {
+     "max": 0.022,
+     "p99": 0.022,
+     "median": 0.011,
+     "corner_max": 0.022
+    },
+    "link5": {
+     "max": 0.02,
+     "p99": 0.02,
+     "median": 0.01,
+     "corner_max": 0.02
+    },
+    "link6": {
+     "max": 0.021,
+     "p99": 0.021,
+     "median": 0.011,
+     "corner_max": 0.02
+    }
+   }
+  },
+  {
+   "label": "final, FF error only",
+   "run": "iso_ffon_ploff",
+   "drive": "final",
+   "model": "FF +-15 % / payload +-10 %",
+   "episodes": "nominal, full speed, 66 ep.",
+   "max_mm": 5.892,
+   "p99_mm": 5.52,
+   "corner_max_mm": 5.892,
+   "by_body": {
+    "tcp": {
+     "max": 5.892,
+     "p99": 5.52,
+     "median": 1.559,
+     "corner_max": 5.892
+    },
+    "base_link": {
+     "max": 0.0,
+     "p99": 0.0,
+     "median": 0.0,
+     "corner_max": 0.0
+    },
+    "link1": {
+     "max": 0.009,
+     "p99": 0.009,
+     "median": 0.002,
+     "corner_max": 0.009
+    },
+    "link2": {
+     "max": 1.373,
+     "p99": 1.343,
+     "median": 0.311,
+     "corner_max": 1.373
+    },
+    "link3": {
+     "max": 2.427,
+     "p99": 2.303,
+     "median": 0.992,
+     "corner_max": 2.427
+    },
+    "link4": {
+     "max": 3.84,
+     "p99": 3.615,
+     "median": 1.298,
+     "corner_max": 3.84
+    },
+    "link5": {
+     "max": 3.683,
+     "p99": 3.434,
+     "median": 1.201,
+     "corner_max": 3.683
+    },
+    "link6": {
+     "max": 4.172,
+     "p99": 4.07,
+     "median": 1.275,
+     "corner_max": 4.172
+    }
+   }
+  },
+  {
+   "label": "+ integral 5/s, FF error",
+   "run": "int_g3_ffon",
+   "drive": "final + integral action Ki = 5 Kp (rejected)",
+   "model": "FF +-15 % / payload +-10 %, plant DR",
+   "episodes": "nominal, full speed, 66 ep.",
+   "max_mm": 3.469,
+   "p99_mm": 2.973,
+   "corner_max_mm": 2.53,
+   "by_body": {
+    "tcp": {
+     "max": 3.469,
+     "p99": 2.973,
+     "median": 0.906,
+     "corner_max": 2.53
+    },
+    "base_link": {
+     "max": 0.0,
+     "p99": 0.0,
+     "median": 0.0,
+     "corner_max": 0.0
+    },
+    "link1": {
+     "max": 0.165,
+     "p99": 0.163,
+     "median": 0.083,
+     "corner_max": 0.119
+    },
+    "link2": {
+     "max": 0.932,
+     "p99": 0.932,
+     "median": 0.383,
+     "corner_max": 0.818
+    },
+    "link3": {
+     "max": 1.394,
+     "p99": 1.33,
+     "median": 0.698,
+     "corner_max": 1.223
+    },
+    "link4": {
+     "max": 2.3,
+     "p99": 2.158,
+     "median": 0.84,
+     "corner_max": 2.3
+    },
+    "link5": {
+     "max": 2.11,
+     "p99": 2.11,
+     "median": 0.77,
+     "corner_max": 2.11
+    },
+    "link6": {
+     "max": 2.6,
+     "p99": 2.287,
+     "median": 0.799,
+     "corner_max": 2.206
+    }
+   }
+  },
+  {
+   "label": "+ integral 5/s, exact",
+   "run": "int_g1_ffoff",
+   "drive": "final + integral action Ki = 5 Kp (rejected)",
+   "model": "exact",
+   "episodes": "nominal, full speed, 66 ep.",
+   "max_mm": 0.935,
+   "p99_mm": 0.935,
+   "corner_max_mm": 0.845,
+   "by_body": {
+    "tcp": {
+     "max": 0.857,
+     "p99": 0.857,
+     "median": 0.723,
+     "corner_max": 0.845
+    },
+    "base_link": {
+     "max": 0.0,
+     "p99": 0.0,
+     "median": 0.0,
+     "corner_max": 0.0
+    },
+    "link1": {
+     "max": 0.166,
+     "p99": 0.166,
+     "median": 0.085,
+     "corner_max": 0.118
+    },
+    "link2": {
+     "max": 0.935,
+     "p99": 0.935,
+     "median": 0.317,
+     "corner_max": 0.758
+    },
+    "link3": {
+     "max": 0.926,
+     "p99": 0.926,
+     "median": 0.429,
+     "corner_max": 0.781
+    },
+    "link4": {
+     "max": 0.908,
+     "p99": 0.908,
+     "median": 0.591,
+     "corner_max": 0.681
+    },
+    "link5": {
+     "max": 0.778,
+     "p99": 0.778,
+     "median": 0.477,
+     "corner_max": 0.671
+    },
+    "link6": {
+     "max": 0.836,
+     "p99": 0.836,
+     "median": 0.544,
+     "corner_max": 0.832
+    }
+   }
+  }
+ ],
+ "references": {
+  "store": "store_train.jsonl",
+  "count": 1182,
+  "share_keeping_margin_mm": {
+   "0": 1.0,
+   "0.5": 0.8291,
+   "1": 0.7174,
+   "2": 0.1041,
+   "3": 0.0347,
+   "4": 0.0296,
+   "6": 0.0237,
+   "8": 0.0203
+  },
+  "note": "share of the training references (native interval proof) whose smallest margin above every twin rule is at least M; the rest would need re-planning"
+ }
+}

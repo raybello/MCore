@@ -1,0 +1,108 @@
+"""CUR-HOT tine channel: tolerance stack on the fork-to-wall gap against the executed-arm need (MCORE-266).
+
+Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC)
+
+The twin's nominal gap from the tines to the M02 channel walls is 1.49 mm per side (CAD, planar walls). That figure is
+what remains once option A1 (finer CUR-HOT geometry in the twin) removes the mesh-deviation bound. The coordinator
+asked (2026-12-22) to subtract the real tolerances from it and compare the rest with the need. The need is
+rule 0 + plan margin 0.5 + slow-zone D 0.70 = 1.20 mm (fork-neck), as in SW-ORC design 8.3.
+
+The tight side is the inner wall (|x_p| 41.5) when the plate is hot: the 6061 plate grows about its thermal centre
+(the wafer centre, radial slots, CUR-HOT design 3) toward the tine, and the fork stays cold.
+
+Two cases:
+- **taught**: the hand-off is taught on the cell with this fork and this plate (ICD-03, ARM-INT-R04). Static offsets
+  (station placement, fork mount, channel position) are taught out. Only the per-hand-off variation and the
+  part-to-part mismatch the teach cannot centre stay.
+- **untaught**: nothing is taught out (the placement and mount offsets count in full).
+
+Each case is given worst-case (linear sum) and RSS of the random terms plus the systematic thermal term.
+
+    python 02-design/calcs/cur_channel_stack.py   # writes cur_channel_stack.out.md
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+NEED = 1.20            # SW-ORC design 8.3: 0 + 0.5 + D_slow fork-neck 0.70 (calcs/plan_clearance_margin.py)
+TINE = (43.0, 53.0)    # ICD-03 3.2 / ARM-WEE-R06: tines |x| 43-53 (10 mm wide)
+ALPHA_6061 = 23.6e-6   # 1/K, 6061-T6 mean 20-100 C (ASM / MatWeb); 24.3e-6 to 200 C is within 3 %
+T_HOT, T_TEACH = 200.0, 20.0   # CUR-HOT-R05 top of range; teach at room temperature
+R_TINE_MAX = 232.5     # mm, tine points from the flange axis (twin, bench/tine_lever: 174-233)
+L_PINS, R_CHAN = 150.0, 160.0  # ICD-01 1.4: L1-L2 >= 150 apart; channel points <= ~160 mm from L1 (CUR-HOT Fh)
+
+
+def terms(width: float):
+    wall = TINE[0] - (width - 10.0) / 2.0             # inner wall |x_p|
+    thermal = wall * ALPHA_6061 * (T_HOT - T_TEACH)    # inner wall moves toward the tine
+    # (name, value mm, kind, taught-out?, source)
+    return [
+        ("channel wall position, Carvera finishing pass", 0.03, "random", False,
+         "ASSUMED +-0.03 (1/8 in finishing pass, runout < 0.01 plan.md 5.1; ARM-ATC treats +12 um as marginal); "
+         "UNVERIFIED until measured in 05"),
+        ("tine edge position, Carvera profile (1/16 in cutter)", 0.05, "random", False,
+         "ASSUMED +-0.05 (ARM-WEE M02 paddle profiled with a 1/16 in cutter, design table); UNVERIFIED"),
+        ("tine flatness / thickness 0.05 / +-0.03", 0.0, "random", False,
+         "ARM-WEE design 6: vertical only, no lateral effect"),
+        ("plate thermal growth at 200 C, inner wall toward the tine", round(thermal, 3), "systematic", False,
+         f"6061 alpha {ALPHA_6061 * 1e6:.1f} um/m.K x |x_p| {wall:.1f} x {T_HOT - T_TEACH:.0f} K; thermal centre = wafer "
+         f"centre (CUR-HOT design 3, radial slots)"),
+        ("fork re-coupling on the ATC (translation + 0.50 mrad x 232 mm)", round(0.0133 + 0.50e-3 * R_TINE_MAX, 3),
+         "random", False, "ARM-ATC-R02 calcs F: 13.3 um, 0.50 mrad; tine lever from the twin"),
+        ("fork mount static offset (paddle dowels on the neck)", 0.05, "static", True,
+         "ASSUMED +-0.05 dowel position; taught out by the hand-off teach"),
+        ("arm repeatability", 0.20, "random", False, "ICD-03 3.4 / B601-DM +-0.2 mm (TEACH_SEAT_MAX_MM basis)"),
+        ("station swap repeatability (L1/L2 H7/g6 Ø8)", round(0.029 / 2 + 0.029 / L_PINS * R_CHAN, 3), "random", False,
+         "ICD-01 1.4: 5-29 um diametral; yaw over the 150 mm pin base at 160 mm"),
+        ("station placement on the deck grid (xy +-0.2, yaw from both pins)", round(0.2 + 0.4 / L_PINS * R_CHAN, 3),
+         "static", True, "ICD-01 1.2 positional tolerance +-0.2 mm to D0 (UNVERIFIED there); taught out"),
+        ("arm base placement on the deck grid", 0.20, "static", True, "ICD-01 1.2 +-0.2 mm; taught out"),
+        ("teach residual (tines centred in the channels by the teach)", 0.10, "random", False,
+         "ASSUMED +-0.1 (teach by feeler / camera at the hand-off); only in the taught case"),
+    ]
+
+
+def stack(width: float, taught: bool):
+    ts = terms(width)
+    use = [t for t in ts if not (taught and t[3]) and not (not taught and t[0].startswith("teach residual"))]
+    rnd = [t[1] for t in use if t[2] in ("random", "static")]
+    sysm = sum(t[1] for t in use if t[2] == "systematic")
+    wc = sum(rnd) + sysm
+    rss = math.sqrt(sum(v * v for v in rnd)) + sysm
+    nominal = (width - 10.0) / 2.0
+    return nominal, wc, rss, use
+
+
+def main() -> None:
+    L = ["# CUR-HOT tine channel: tolerance stack (MCORE-266)", "",
+         "Generated by `02-design/calcs/cur_channel_stack.py`. Per side, the inner (tight) wall, plate at 200 C, "
+         f"fork cold. Need = {NEED:.2f} mm (rule 0 + 0.5 + D_slow fork-neck 0.70; SW-ORC design 8.3).", "",
+         "## Terms (13.0 mm channel)", "", "| term | mm | kind | taught out | source |", "|---|---|---|---|---|"]
+    for n, v, k, t, s in terms(13.0):
+        L.append(f"| {n} | {v:.3f} | {k} | {'yes' if t else 'no'} | {s} |")
+    L += ["", "## Result", "",
+          "| channel width (mm) | case | nominal gap | stack worst-case | left (worst) | stack RSS + thermal | left (RSS) | "
+          "need | holds (worst / RSS) |", "|---|---|---|---|---|---|---|---|---|"]
+    for w in (13.0, 13.4, 14.0):
+        for taught in (True, False):
+            nom, wc, rss, _ = stack(w, taught)
+            L.append(f"| {w:.1f} | {'taught' if taught else 'untaught'} | {nom:.2f} | {wc:.2f} | {nom - wc:.2f} | "
+                     f"{rss:.2f} | {nom - rss:.2f} | {NEED:.2f} | {'yes' if nom - wc >= NEED else 'NO'} / "
+                     f"{'yes' if nom - rss >= NEED else 'NO'} |")
+    def smallest(taught):   # 0.1 mm steps, worst-case
+        w = 13.0
+        while stack(w, taught)[0] - stack(w, taught)[1] < NEED:
+            w = round(w + 0.1, 1)
+        return w
+    wt, wu = smallest(True), smallest(False)
+    L += ["", f"Smallest channel width that holds worst-case: **{wt:.1f} mm taught**, {wu:.1f} mm untaught (0.1 mm "
+          "steps). The hand-off is taught on the cell (ICD-03, ARM-INT-R04), so the taught case applies; 14.0 mm "
+          "leaves 0.07 mm over the need worst-case."]
+    (HERE / "cur_channel_stack.out.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()

@@ -12,6 +12,7 @@ rules:                      # mm (ICD-03 §3.4 path rule, ARM-INT-R02, WET-BNC /
   joint_margin_deg: 10.0
   wafer_paddle_tilt_deg: 30.0   # owner decision 2026-12-19 (MCORE-266 Step 0b): largest paddle tilt from level with a wafer on the fork; start value, final after the re-plan cost
   amber_band: 0.0           # results between the rule and rule + band are amber (0 = amber only below the rule)
+  plan_margin_mm: 0.5       # the planner's margin on every rule (Twin.pose_ok, native pose_ok), so planned paths pass the full check; a sampling margin, not a tracking budget: the bench sets it from measured tracking (MCORE-273)
 walls:                      # FRM-ENC inner faces (ICD-10, plan v1.2 row 43), bench frame
   x: [30.0, 970.0]
   y: [30.0, 820.0]

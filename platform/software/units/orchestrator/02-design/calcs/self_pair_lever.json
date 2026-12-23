@@ -1,0 +1,181 @@
+{
+ "plane_item": "MCORE-266",
+ "perturbation_check": {
+  "link4|link6": {
+   "max_drop_mm": 0.0006,
+   "need_mm": 0.077,
+   "holds": true,
+   "poses": 12,
+   "samples_per_pose": 68
+  },
+  "link3|link5": {
+   "max_drop_mm": 0.0101,
+   "need_mm": 0.057,
+   "holds": true,
+   "poses": 12,
+   "samples_per_pose": 68
+  },
+  "base_link|fork-neck": {
+   "max_drop_mm": 2.795,
+   "need_mm": 2.805,
+   "holds": true,
+   "poses": 3,
+   "samples_per_pose": 128
+  },
+  "base_link|fork-tines": {
+   "max_drop_mm": 2.8214,
+   "need_mm": 2.805,
+   "holds": false,
+   "poses": 4,
+   "samples_per_pose": 128
+  }
+ },
+ "rule": "sum_j e_j |n . (z_j x (p - o_j))| over the joints between the bodies at the closest point p (outer body), n the contact normal: the first-order change of the distance; max over poses within NEAR_MM (full_lever_mm: the same without the normal projection)",
+ "e_max_deg_self_c": [
+  0.16,
+  0.175,
+  0.1425,
+  0.18,
+  0.1525,
+  0.165
+ ],
+ "near_mm": 10.0,
+ "poses": 12244,
+ "refs": 300,
+ "pairs": {
+  "base_link|fork-neck": {
+   "need_mm": 2.805,
+   "full_lever_mm": 4.074,
+   "at_q": [
+    -59.78,
+    -64.16,
+    -45.26,
+    51.12,
+    5.02,
+    -83.3
+   ],
+   "distance_mm": 8.68,
+   "joints": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "outer": "fork-neck",
+   "min_distance_mm": 8.68,
+   "bind_mm": 3.0
+  },
+  "base_link|fork-tines": {
+   "need_mm": 2.8214,
+   "full_lever_mm": 4.074,
+   "at_q": [
+    -59.78,
+    -64.16,
+    -45.26,
+    51.12,
+    5.02,
+    -83.3
+   ],
+   "distance_mm": 8.68,
+   "joints": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "outer": "fork-tines",
+   "min_distance_mm": 8.68,
+   "bind_mm": 3.0,
+   "raised_by_perturbation": true
+  },
+  "base_link|link3": {
+   "need_mm": 0.942,
+   "full_lever_mm": 1.511,
+   "at_q": [
+    140.63,
+    -154.46,
+    -25.19,
+    -77.9,
+    -16.53,
+    -61.38
+   ],
+   "distance_mm": 9.37,
+   "joints": [
+    1,
+    2,
+    3
+   ],
+   "outer": "link3",
+   "min_distance_mm": 9.37,
+   "bind_mm": 3.0
+  },
+  "base_link|tool-fork": {
+   "need_mm": 1.882,
+   "full_lever_mm": 2.714,
+   "at_q": [
+    35.15,
+    -112.27,
+    -27.88,
+    22.78,
+    -30.5,
+    -25.3
+   ],
+   "distance_mm": 7.96,
+   "joints": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "outer": "tool-fork",
+   "min_distance_mm": 6.56,
+   "bind_mm": 3.0
+  },
+  "link3|link5": {
+   "need_mm": 0.057,
+   "full_lever_mm": 0.231,
+   "at_q": [
+    -93.41,
+    -52.31,
+    -51.79,
+    5.0,
+    38.81,
+    -47.49
+   ],
+   "distance_mm": 6.65,
+   "joints": [
+    4,
+    5
+   ],
+   "outer": "link5",
+   "min_distance_mm": 4.06,
+   "bind_mm": 3.0
+  },
+  "link4|link6": {
+   "need_mm": 0.077,
+   "full_lever_mm": 0.203,
+   "at_q": [
+    -10.73,
+    -84.52,
+    -79.24,
+    68.1,
+    46.92,
+    38.6
+   ],
+   "distance_mm": 4.21,
+   "joints": [
+    5,
+    6
+   ],
+   "outer": "link6",
+   "min_distance_mm": 1.49,
+   "bind_mm": 3.0
+  }
+ }
+}

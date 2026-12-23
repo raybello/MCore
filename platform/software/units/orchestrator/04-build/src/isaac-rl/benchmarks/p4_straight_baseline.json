@@ -1,0 +1,106 @@
+{
+ "plane_item": "MCORE-266",
+ "what": "straight joint line, Gen 0 minimal cell, GPU evaluator, kinematic core (no residual, full speed)",
+ "seed": 266,
+ "pairs_per_distance": 512,
+ "tools": "fork / none / docking, uniform",
+ "goal_within_deg": [
+  30.0,
+  60.0,
+  92.0,
+  120.0,
+  150.0,
+  180.0
+ ],
+ "by_distance": {
+  "30": {
+   "pairs": 512,
+   "success": 0.8594,
+   "violation": 0.1406,
+   "first_violation": {
+    "WALLS": 0.0977,
+    "STRUCT_ENC": 0.0234,
+    "STRUCT_ENC+WALLS": 0.0117,
+    "STRUCT_ARM": 0.0039,
+    "STRUCT_DECK": 0.002,
+    "SELF": 0.002
+   }
+  },
+  "60": {
+   "pairs": 512,
+   "success": 0.8516,
+   "violation": 0.1484,
+   "first_violation": {
+    "WALLS": 0.0625,
+    "STRUCT_ENC": 0.0469,
+    "STRUCT_ARM": 0.0156,
+    "SELF": 0.0098,
+    "STRUCT_ENC+WALLS": 0.0078,
+    "STRUCT_DECK": 0.0059
+   }
+  },
+  "92": {
+   "pairs": 512,
+   "success": 0.7383,
+   "violation": 0.2617,
+   "first_violation": {
+    "WALLS": 0.1211,
+    "STRUCT_ENC": 0.0898,
+    "STRUCT_ARM": 0.0176,
+    "SELF": 0.0137,
+    "STRUCT_ENC+WALLS": 0.0098,
+    "STRUCT_DECK": 0.0078,
+    "STRUCT_ELC": 0.002
+   }
+  },
+  "120": {
+   "pairs": 512,
+   "success": 0.6914,
+   "violation": 0.3086,
+   "first_violation": {
+    "WALLS": 0.1465,
+    "STRUCT_ENC": 0.0898,
+    "STRUCT_ARM": 0.0312,
+    "SELF": 0.0254,
+    "STRUCT_DECK": 0.0098,
+    "STRUCT_ENC+WALLS": 0.0039,
+    "STRUCT_ELC": 0.002
+   }
+  },
+  "150": {
+   "pairs": 512,
+   "success": 0.6172,
+   "violation": 0.3828,
+   "first_violation": {
+    "WALLS": 0.1914,
+    "STRUCT_ENC": 0.125,
+    "STRUCT_ARM": 0.0254,
+    "SELF": 0.0195,
+    "STRUCT_ENC+WALLS": 0.0098,
+    "STRUCT_DECK": 0.0098,
+    "STRUCT_ELC": 0.002
+   }
+  },
+  "180": {
+   "pairs": 512,
+   "success": 0.6094,
+   "violation": 0.3906,
+   "first_violation": {
+    "WALLS": 0.1797,
+    "STRUCT_ENC": 0.125,
+    "STRUCT_ARM": 0.0254,
+    "SELF": 0.0234,
+    "STRUCT_DECK": 0.0176,
+    "STRUCT_ENC+WALLS": 0.0176,
+    "STRUCT_ELC": 0.002
+   }
+  }
+ },
+ "at_stall": {
+  "policy_success": 0.56,
+  "iterations": "20-50",
+  "goal_dist_deg": 92,
+  "source": "runs/p4/gen0_stall/metrics.jsonl"
+ },
+ "wall_s": 327.2
+}

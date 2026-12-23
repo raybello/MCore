@@ -18,6 +18,13 @@ from .base import DeviceError
 
 # "opening": the straight WET entry/exit through the shutter opening (proposal 100 mm/s, design Q11, finding F7)
 SPEED_MM_S = {"free": 250.0, "opening": 100.0, "corridor": 20.0, "final": 5.0, "dock": 2.0}
+# Hand-off slow zones (MCORE-266, coordinator 2026-12-21; SW-ORC design 8.3, Q18): every segment at <= 100 mm/s runs
+# in the slow-zone drive mode, the settle integral on below SLOW_ZONE_V_RAD_S, after a LEAD_IN_S rest at the zone entry
+# (the "lead-in" segment) so the integral has removed the gravity sag before the close approach. Measured under the
+# Phase 4 DR: largest body displacement 0.3-0.6 mm in the zone against about 8 mm without the integral.
+SLOW_ZONE_CLASSES = ("lead-in", "opening", "corridor", "final", "dock")
+SLOW_ZONE_V_RAD_S = 0.12
+LEAD_IN_S = 1.0
 JOINT_SPEED_DEG_S = 60.0  # joint-space cap for the simulator (below the URDF 50 rad/s; UNVERIFIED for the real arm)
 FAULTS = {"ARM_E01": "CAN timeout", "ARM_E02": "joint over-current", "ARM_E03": "following error / collision",
           "ARM_E04": "soft limit", "ARM_E05": "keep-out violation refused", "ARM_E06": "vacuum lost on the paddle",
@@ -94,6 +101,7 @@ class ArmDriver:
         self.clock = clock
         self.mode = "auto"
         self.speed_class = "free"
+        self.slow_zone = False   # the slow-zone drive mode (settle integral on below SLOW_ZONE_V_RAD_S)
         self.held = False
         clock.add_stepper(self.b.step)
 
@@ -109,6 +117,8 @@ class ArmDriver:
         tm = K.tool_model(self.b.tool)
         pts = [K.rad(q_start if q_start is not None else self.state().q_deg)] + [K.rad(q) for q in path_deg]
         t = 0.0
+        if speed_class == "lead-in":
+            return LEAD_IN_S
         for a, b in itertools.pairwise(pts):
             la = float(np.linalg.norm(K.tcp(b, tm)[0] - K.tcp(a, tm)[0])) * 1000.0
             t += max(la / SPEED_MM_S[speed_class], float(np.max(np.abs(b - a))) / K.D2R / JOINT_SPEED_DEG_S, 1e-3)
@@ -120,6 +130,11 @@ class ArmDriver:
     async def move_path(self, path_deg: list[list[float]], speed_class: str = "free", timeout: float = 600.0) -> None:
         if self.b.fault:
             raise DeviceError(self.name, self.b.fault, FAULTS.get(self.b.fault, ""))
+        self.slow_zone = speed_class in SLOW_ZONE_CLASSES   # the drive mode: settle integral on below the slow speed
+        if speed_class == "lead-in":   # rest at the zone entry while the integral settles
+            self.speed_class = speed_class
+            await self.clock.sleep(LEAD_IN_S)
+            return
         speed = SPEED_MM_S[speed_class]
         if self.mode == "maintenance":
             speed = min(speed, 250.0)  # SYS-016 development mode cap (driver side; hold-to-run is hardware)

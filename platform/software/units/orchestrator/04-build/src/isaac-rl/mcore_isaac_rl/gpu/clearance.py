@@ -15,6 +15,7 @@ is wired to the arm; the deployed policy's actions always go through the twin fi
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass
 from typing import Any
 
@@ -52,6 +53,7 @@ class Scene:
     own_mask: torch.Tensor      # [E, n_station] bool
     art_val: torch.Tensor       # [E, n_art] float64, 0 closed .. 1 open
     absent_unit: torch.Tensor   # [E, n_unit] bool
+    static_xf: torch.Tensor | None = None   # [E, S, 4, 4] per-env static placement offsets (Phase 4 station DR)
 
     @property
     def n(self) -> int:
@@ -86,9 +88,11 @@ class GpuClearanceEvaluator:
     radii) below rule + this margin and reported as a lower bound above it (the twin reports exact distances up to
     rule + 25 mm; classification needs only rule + 0, the barrier potentials only rule + its width)."""
 
-    def __init__(self, pack: TwinPack, rules: TwinRules, device: str = "cuda:0",
+    def __init__(self, pack: TwinPack, rules: TwinRules, device: str | None = None,
                  refine_margin_mm: float = 5.0):
         wp.init()
+        if device is None:   # MCORE_ISAAC_DEVICE, else CUDA when there is one, else CPU (CI renders of the docs)
+            device = os.environ.get("MCORE_ISAAC_DEVICE") or ("cuda:0" if torch.cuda.is_available() else "cpu")
         self.device = torch.device(device)
         self.wdev = str(self.device) if self.device.type == "cuda" else "cpu"
         self.pack, self.rules = pack, rules
@@ -336,6 +340,10 @@ class GpuClearanceEvaluator:
                 T[:, :3, 3] = torch.as_tensor(tr, dtype=dt, device=dev)[None] * val[:, None]
             tgt[:, s] = T
             s_lo[:, s], s_hi[:, s] = _box_xf(T, self.static_lo[s], self.static_hi[s])
+        if scene.static_xf is not None:   # Phase 4 station pose DR (MCORE-266): offset applied after articulation
+            tgt[:, :S] = scene.static_xf @ tgt[:, :S]
+            for s in range(S):
+                s_lo[:, s], s_hi[:, s] = _box_xf(tgt[:, s], self.static_lo[s], self.static_hi[s])
         for j in range(len(self.vendor_links)):
             tgt[:, S + j] = F[f"fr{j}"]
         tgt_inv = _inv_rigid(tgt)

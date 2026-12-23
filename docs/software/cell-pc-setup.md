@@ -60,7 +60,16 @@ sudo -u mcore git clone https://github.com/raybello/MCore.git /opt/mcore/MCore
 sudo -u mcore python3.12 -m venv /opt/mcore/venv
 sudo -u mcore /opt/mcore/venv/bin/pip install -e /opt/mcore/MCore/platform/software/units/orchestrator/02-design/orc
 sudo -u mcore /opt/mcore/venv/bin/mcore-orc --help
+# the full-resolution B601-DM link meshes (pinned, SHA-256 verified, ~20 MB, not in git): required on the cell
+cd /opt/mcore/MCore/platform/software/units/orchestrator/02-design/calcs && sudo -u mcore /opt/mcore/venv/bin/python arm_selfcol_cache.py --fetch-only
 ```
+
+**The vendor link meshes are required on the cell** ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/),
+SW-ORC design 8.3).
+- The twin re-measures every close link distance on the full-resolution vendor mesh.
+- Without the meshes it falls back to the decimated mesh less its rigorous deviation bound (link2: 2.6 mm). That is
+  conservative, but it refuses moves that clear on the real arm: the CUR-HOT hand-off is one.
+- Re-run the fetch after every update; it only verifies when the files are already there.
 
 The dependencies are PyYAML, NumPy, trimesh, SciPy, python-fcl, jsonschema, FastAPI, pydantic, uvicorn, websockets
 and python-multipart ([`pyproject.toml`](../../platform/software/units/orchestrator/02-design/orc/pyproject.toml)).
@@ -276,9 +285,18 @@ sudo systemctl start mcore-orc && curl -s http://localhost:8000/api/v1/health
 
 * The data directory (`/opt/mcore/data`: users, `runs.db`, uploaded recipes, run images) is outside the checkout and
   survives updates.
-* Stored free transits (`twin/data/transits.json`) are keyed by a hash of the placements, the twin rules and the STEP
-  cache; after a layout change they are re-planned and re-checked ([`cell.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/cell.py) `geometry_hash`,
+* Stored free transits (`twin/data/transits.json`) are keyed by two hashes. One covers the placements, the twin rules
+  and the STEP cache; after a layout change the transits are re-planned and re-checked
+  ([`cell.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/cell.py) `geometry_hash`,
   [design §8.5](../../platform/software/units/orchestrator/02-design/design.md)).
+* The other is the plan-rules hash: the plan-rules version, the plan margins and the shipped clearance table
+  `mcore_orc/config/plan_clearance.yaml` ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), design
+  8.3). A change to the table or the rules version also invalidates the stored legs.
+  - The cell then plans each leg at its first use. That is slow under the table: minutes per leg, up to about 18 min
+    for a wafer leg that needs its via.
+  - So re-plan offline (`mcore-orc plan-transits --recipe <r>`) and ship `transits.json` with the change.
+* The clearance table needs the vendor link meshes above. Without them, more pairs fall back to the conservative
+  bound and fewer legs plan.
 * If start-up fails with `TaughtPoseError`, the new geometry makes a taught pose collide: roll back.
 
 **Roll back:** the same steps with the previously recorded commit. Firmware: flash the previous `.uf2` (keep a copy;

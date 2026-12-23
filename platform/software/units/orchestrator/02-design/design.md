@@ -352,9 +352,145 @@ with the SEMI flat at 47.29 mm.
 Pair rules (ICD-03 §3.4 path rule, ARM-INT-R02, WET-BNC / CTS-SPN pair classes): arm and tool 20 mm to other
 stations, 10 mm to their own station, 30 mm to the enclosure inner faces, 10 mm to the deck, joint margin ≥ 10°,
 fork/wafer ≥ 3 mm to the station it serves, ≥ 10 mm to a raised overhead lid, 2 mm under the PRS dock bar (ICD-03
-3.2). Designed fits are excluded only where the unit designs exclude them (wafer and paddle on their seat parts; a
-tool in its cradle or dock). A distance below the rule is **amber**, a contact **red**; either refuses the move in
-every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1° per joint (ICD-03 path rule).
+3.2). Designed fits are excluded only where the unit designs exclude them (the wafer on its seat parts; a tool in
+its cradle or dock; the fork as below). A distance below the rule is **amber**, a contact **red**; either refuses the
+move in every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1° per joint (ICD-03 path rule).
+
+**The seat-contact excuse is the wafer's, not the paddle's (2026-12-22, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), ADR-0025).**
+* **The gap.** A fork (neck, tines) contact whose triangles were all seat faces was excused like the wafer's. So the
+  CUR 72° check put the fork 0.97 mm into the M02 hotplate tine channels, and the twin passed it.
+* **The rule now** (`validator.fork_seat_faces`, `Static.seat` level 2 in the native core):
+  - the wafer on its seat parts: excused, at every station;
+  - the fork on a fork-seat face: excused. These are every seat face of its own rack cradle (ARM-RCK slot 5, the
+    rck_lift_check fit), and a wafer modelled in a station's CAD (the PRS-CHK "WAFER" stand-in: the paddle under the
+    wafer it carries);
+  - the fork against any other seat part (hotplate, chucks, pins, guides, shelves, nests): **rule 0**. A contact is
+    red. In plan mode the need is 0 + 0.5 + D_slow (fork-tines 1.16 mm, fork-neck 1.20 mm).
+* **Tests.** `tests/test_seat_rule.py` pushes the fork 0.5 mm into each station's wafer-seat parts (red; all 7 cases
+  fail under the old rule). `twin-native/tests/test_seat_rule_parity.py` checks the same poses, every hand-off and the
+  slot-5 cradle against the native checker.
+* **Re-check** (`twin-native/bench/seat_rule_check.py`, `.md`):
+  - every station hand-off, main's teach and this branch's, passes the base rules;
+  - the fork clears its seat parts by ≥ 1.2 mm everywhere but CUR-HOT: 0.52 mm to the M02 channel walls (the twin's
+    bound), 0.68 mm short;
+  - the branch's earlier CUR approach −4 mm put the fork 0.97 mm into the channel and is withdrawn.
+
+**Every reported distance is a lower bound of the exact one (2026-12-22, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/)).**
+* **Bound rows.** The far-field rows (the box gap beyond rule + 25 mm; for self pairs the box gap and the convex-hull row)
+  were reported raw, without the tessellation deviations the exact value subtracts (link6 to the ARM-INT P01 riser
+  plate: 38.22 reported, 37.84 exact). They are now reported less both deviations, in `validator._check_pose`,
+  `selfcol.SelfCheck._check` and the native pose and path checks.
+  - Verdicts could not change: these rows only exist far beyond the rule.
+  - The plan-clearance margin and the path pruning memo read the value.
+  - Main re-checked: 62 stored legs and every hand-off and tool plan, 195 items, no verdict changed.
+* **Link deviations (L1a).** A link's `dev` / `cdev` is the rigorous one-sided Hausdorff bound from the full-resolution
+  vendor mesh to the decimated / coarse mesh (`calcs/arm_link_hausdorff.py`; the per-triangle vertex maximum plus the
+  longest edge / √3, subdivided to 0.02 mm). The sampled maximum it replaces (20 000 points) was below the true value:
+  link2 2.492 vs 2.626, base_link 0.968 vs 1.360.
+* **Exact refinement (L1b).** An exact link distance below `selfcol.REFINE_MM` (30 mm) on the decimated mesh less that
+  bound is re-measured on the full-resolution vendor mesh, deviation 0, for link to static (`Twin._vendor_distance`,
+  `link_value`, the cradle floors) and self pairs. Python and native are identical.
+  - The full meshes come from the fetched vendor cache (`calcs/arm_selfcol_cache.py`, pinned SHA, not committed) or
+    `MCORE_VENDOR_MESHES`. Without them the decimated mesh and its bound decide, which is conservative.
+  - The vendor mesh is taken as the nominal part. The arm's manufacturing tolerance sits in the tracking and
+    repeatability terms (D, ICD-03 ±0.2 mm), not in the mesh.
+* **Plan-mode refinement.** A link-to-static pair below rule + need on its check-hull bound is re-measured with
+  `link_value`, its minimum over all the samples, before it counts as a miss (`Twin._refine_link_pairs`).
+* **Tests:**
+  - `tests/test_bounds_conservative.py`: 300 random poses, every link, tool and self row ≤ its exact value; it fails
+    on the old code.
+  - `tests/test_plan_link_refine.py`.
+  - `twin-native/tests/test_seat_rule_parity.py`.
+
+**Self pairs in plan mode (coordinator 2026-12-22, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/)).**
+* **Near pairs are contact only.** The near pairs are links i and i+2, joined through one joint: base_link–link2,
+  link1–link3, link2–link4, link3–link5, link4–link6 (`selfcol.NEAR_PAIRS`, explicit; the native index rule gives the
+  same five).
+  - They keep rule 0, with no plan margin and no tracking D.
+  - On the real arm the joint limits keep them apart, not clearance. Their closest approach is structural, set by
+    the two joints between the links (certificate below).
+  - The first-order lever overstates their displacement near the joint axis.
+* **The joint-limit guard holds them.** Every pose, planned or checked, keeps ≥ 10° from the URDF (vendor) joint limits
+  (`rules.joint_margin_deg`, Python and native with parity). The largest measured tracking error under drive mode (c)
+  is 0.160 / 0.175 / 0.143 / 0.180 / 0.153 / 0.165° for J1–J6 (`calcs/self_pair_lever.json`).
+* **The near pairs are proven by a static certificate, not by the interval proof (coordinator 2026-12-23).**
+  - Why: the interval proof bisects a pair until its arc bound per interval is below its distance, and gives up at
+    0.05 mm of arc. The near pairs' rows are bound rows close to 0, so under N2 the proof left intervals unresolved.
+    That refused 94 of the first 137 held-out random references, every case link4–link6.
+  - What is certified: the pose of link i+2 in link i's frame depends only on joints i+1 and i+2. Over that 2-D box
+    (URDF limits less the 10° guard), branch and bound on the full vendor meshes gives a certified minimum. Each cell's
+    bound is its centre distance less R1·h1 + R2·h2, where R are the arc radii about the two axes and h the
+    half-widths in rad.
+  - Result (`calcs/near_pair_certificate.py` → `orc/mcore_orc/config/near_pair_certificate.yaml`, with the mesh
+    SHA-256s, the guard and the URDF hash):
+
+    | near pair | joints | certified min | sampled min (at) |
+    |---|---|---:|---:|
+    | base_link–link2 | J1, J2 | 12.62 mm | 24.17 mm (60.4°, −63.0°) |
+    | link1–link3 | J2, J3 | 11.66 mm | 21.74 mm (−169.4°, −10.5°) |
+    | link2–link4 | J3, J4 | 6.20 mm | 10.98 mm (−10.5°, 79.5°) |
+    | link3–link5 | J4, J5 | 2.04 mm | 4.07 mm (69.9°, −57.2°) |
+    | link4–link6 | J5, J6 | 0.75 mm | 1.50 mm (53.7°, −169.2°) |
+
+    The true minimum lies between the two columns. The split stops once the certified value is within
+    max(0.05 mm, 50 %) of the sampled one: a certificate needs a positive bound, not the exact minimum. No near pair
+    can touch inside the guarded range.
+  - The proof (`twin-native/bench/policy_eval.prove`, `sampling_gap.interval`) does not bisect near pairs. It refuses
+    a leg on them only if the certificate is missing, stale (mesh, guard or URDF changed) or not positive
+    (`selfcol.near_pair_certificate`), or if a sample leaves the guarded box. The box is convex, so the straight
+    segments between samples stay inside it.
+  - Tests: `tests/test_near_pair_certificate.py`. The calc matches the twin's exact full-mesh distance at the twin's
+    own link poses (≤ 4 × 10⁻¹³ mm over 200 poses), and no guarded pose falls below the certified minimum.
+* **Every other self pair keeps rule + 0.5 + its D.** The planner now applies the same per-pair need
+  (`Twin.self_margin_table`; native `Model.self_margins`), instead of the plain 0.5 mm scalar. RRT paths therefore meet
+  the whole-path check by construction.
+* **The whole-path check measures a short self pair at its need** (`Twin._refine_self_pairs`). Without a margin the
+  self check stops at the first bound that clears the plain 5 mm rule, and it reports that lower bound. The planner
+  checks the same pair at rule + need and so reaches the exact vendor-mesh distance. A self pair below rule + need on
+  its bound row is therefore re-checked over the same samples at that need, and only its exact minimum counts as a
+  miss. This changes the measurement, not a rule. First seen on e2e-smoke under the table: in the transit to pick
+  WIO-CAS slot 1 the link3–link6 bound was 6.03 mm, the exact value was ≥ 6.74 mm, and the need was 1.74 mm.
+  Test: `tests/test_plan_link_refine.py::test_self_pair_bound_row_is_refined_at_its_need`.
+* **A link-to-structure pair is refined per sample at that sample's own rule** (`Twin._exact_link_slack`). The park
+  cradle's rules depend on the pose: fit floor, approach floor, and the seated link on its own head, which is skipped.
+  Plan mode therefore takes the smallest (exact − rule) over the samples and leaves out the samples where the base
+  check skips the pair. First seen on e2e-smoke run 2: on the park exit, link6 rests on its P09 head at park
+  (−0.30 mm, the designed fit), and that pose had counted as a miss of the 5 mm approach floor + 1.10 mm.
+  Test: `test_park_exit_seated_fit_is_not_a_plan_clearance_miss`.
+* Plan rules version 4.
+
+**The rules apply to the executed arm (owner decision 2026-12-21, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), Q18).**
+* **The rule.**
+  - Every rule above holds for the arm as it actually moves, not only for the commanded path; ICD-03 and ICD-10 say the
+    same (wording PR #115).
+  - The planner therefore keeps the commanded path at **rule + 0.5 mm + D(body, speed class)** in plan mode:
+    `Cell.plan_transit`, and `Cell.validate_plan` with each segment's speed class. A self pair takes D_rel(a, b).
+  - D is the measured largest executed-vs-reference displacement of the body: over its bounding-box corners, so it
+    bounds the closest point.
+  - D_rel is the measured relative displacement of the two bodies (the joints between them only).
+* **Where D comes from.**
+  - The Isaac Lab DR runs (`p4_eval.py --track-stats`), per TCP speed class; a motion takes the classes up to its own.
+  - `02-design/calcs/plan_clearance_margin.py` writes `config/plan_clearance.yaml` and the table
+    `calcs/plan_clearance_margin.out.md`.
+  - `Twin._with_clearance` applies it for both checkers. `Twin.rrt_margin_mm` widens the RRT's uniform margin to the
+    largest D, so RRT paths meet it.
+* **The bound not used.** The joint-max bound sum_j e_j l_j (each joint's largest error times its lever) is kept in the
+  calc as an upper bound only: it is 2x the measured fork displacement and 3.4x the native clearance loss.
+* **Tracking assumption (Q13, [MCORE-273](https://plane.raybello.com/voltpak/browse/MCORE-273/)).**
+  - The PhysX drive model under the Phase 4 DR (feedforward error +-15 %).
+  - The error is gravity sag from that model error; it does not fall with speed.
+  - The measured B601-DM drive replaces it.
+* **Plan-rules hash.** A change to the plan rules (`validator.plan_rules_hash`: the tilt and clearance margins and
+  their code version) invalidates `transits.json` and the recipe-path cache even when the geometry hash is the same.
+  Tests: `tests/test_plan_clearance_margin.py`.
+* **Drive mode (c)** (coordinator 2026-12-21, the default; bench confirmation MCORE-273): the drive's integral on at
+  every speed with a leak, plus an online per-joint gravity scale. Under the DR it cut D from 10.8 to 2.4 mm.
+* **Self pairs** take the smaller of the measured corner bound and the normal-projected lever at the closest point
+  (`calcs/self_pair_lever.py`). The planner's RRT keeps the plain plan margin on self pairs
+  (`Model.self_plan_margin`); the whole-path check applies each pair's need.
+* **Status.** The table is shipped (2026-12-22, coordinator, after CUR was cleared): `config/plan_clearance.yaml` is the
+  calc's output (`calcs/plan_clearance_margin.proposed.yaml`, drive mode (c)). It is in the plan-rules hash, so
+  `transits.json` and the recipe-path cache are re-planned under it.
 
 **GPU copy for RL training only (Isaac Sim Phase 3, [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/), ADR-0025).**
 `04-build/src/isaac-rl/mcore_isaac_rl` evaluates these rules for thousands of simulated states at once on the RBPC GPU
@@ -634,6 +770,10 @@ Planning under the bound needed three changes in `cell.py`:
 * **Via pose and RRT effort.** A wafer leg to or from the hub that does not plan directly is retried through the
   nearest taught place entry within 45° (`Cell._plan_leg_via`; the WIO-CAS pick exit reaches the hub only through
   the WIO-CAS place entry); RRT-Connect runs 16,000 iterations per seed for wafer legs (8,000 otherwise, 5 seeds).
+  - A leg found through its via is also stored under the direct leg's context. The next plan then finds it before
+    RRT; it is re-checked whole on use.
+  - Under the plan clearance table the direct hub → WIO-CAS place entry RRT fails after its 5 seeds (1,005–1,061 s
+    native, MCORE-266, 2026-12-23). Without this, every recipe run and every cell start-up repeated that.
 
 Cost (`bench/wafer_legs_<bound>.json`: the 12 wafer legs the recipes need through the wafer hub, the cell's
 candidates then RRT 3 × 16,000; `bench/tilt_bound.json`: the stored legs; the recipes from
@@ -659,6 +799,18 @@ its RRT time):
 | e2e-smoke slot 1 | 1,003 s (16.7 min) | ok | 17 | 734 s / 707 s (10 legs) / 160.4 s | – | 1,145.9 s |
 | TV-1 slots 1,2 | 1,786 s (29.8 min) | ok | 61 | 1,305 s / 1,006 s (12) / 188.2 s | 1 leg | 6,958.9 s |
 | TV-1 slot 1 | 1,220 s (20.3 min) | ok | 53 | 849 s / 658 s (9) / 159.0 s | – | 4,156.7 s |
+
+**Under the plan clearance table** (plan rules version 4, rules hash `dede1cecd902ca7a`, geometry
+`a4c935d2cd3b07d5`, 2026-12-23, the same machine; e2e-smoke cold, then TV-1 on its store):
+
+| Recipe | wall time | plan | RRT legs | direct RRT not found → via | virtual cycle (vs above) |
+|---|---:|---|---:|---|---:|
+| e2e-smoke slot 1 | 4,654 s (77.6 min) | ok | 14 found, 1.5–451 s | 1 (1,005 s, then the via in 147 s) | 1,185.4 s (+3.4 %) |
+| TV-1 slot 1 | 2,926 s (48.8 min) | ok | 15 more | 1 (1,006 s, then the via) | 4,228.3 s (+1.7 %) |
+
+`transits.json` holds 60 legs, including the three contexts the slow tests use (`bench/store_test_legs.py`). Getting
+there took two measurement fixes in the plan clearance check, not rule changes (8.3): the self-pair bound row, and the
+cradle refinement per sample.
 
 No leg was declared unplannable. The WIO-CAS pick exit to the wafer hub planned directly (153 s, the cell's seeds at
 16,000 iterations); the via pose served one leg, the wafer hub to the WIO-CAS slot-2 place entry: the direct RRT path
@@ -863,6 +1015,12 @@ Carvera-milled parts. The USB-C link option of Q2 may add a ≈ $20 adapter to t
 | Q10 | units.yaml gives SW-ORC gate M4; the dispatch said M3 (C10) | Keep M4; the M3 interlock matrix (SAF-HAZ-R03) can already run on the simulator | Accepted: keep M4 |
 | Q11 | WET hand-off ≤ 20 s vs the FW-IO 20 s shutter auto-close (F7). With the shutter opened before the transit to the 143 mm entry point (the wafer is in the shutter band there) and closed after the return to park, the simulated hand-off takes ≈ 33 s even at 100 mm/s through the opening | (a) ARM-INT teaches a **pre-entry pose outside the shutter band** (wafer edge x ≥ 307) reached by a non-straight approach: the straight extension of the WET-BNC line beyond ≈ 158 mm swings link4 within 20 mm of the PRS-MFR column (twin); the shutter then opens only for the straight in/out (≈ 10 s); (b) 100 mm/s through the opening (`opening` speed class, implemented; clearance 6.2 mm, ARM-INT stop distance ≈ 4.5 mm at 100 mm/s, confirm in 05); (c) FW-IO auto-close 30 s as a backstop. Until then the engine detects an auto-close during a hand-off and raises `ORC_SHUTTER_AUTOCLOSED` | Changed by the PM: FW-IO stays at 20 s; staging poses outside the band, 100 mm/s through the opening, window timed from the open command to the closed read-back, target ≤ 12 s, 15 s guard with retract (implemented, §7) |
 | Q12 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/)) | With the true paddle frame (§8.10) the stored wafer transits tilted the paddle up to 105.7° (65° at the hub; vacuum-assisted hold). Should SW-ORC transits with a wafer bound the paddle tilt? ARM-INT: the wafer never slips on the paddle | Bound at 30°: every recipe plans, cycle times 1–2 % shorter (§8.10 cost table); 6.84° (friction-only) is infeasible with this layout | **Owner decision 2026-12-19:** bound the paddle tilt on every transit with a wafer, `rules.wafer_paddle_tilt_deg`, start at 30°; the final number from the cost table (coordinator, before merge) |
+| Q13 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), open interface item, 2026-12-20; tracked in [MCORE-273](https://plane.raybello.com/voltpak/browse/MCORE-273/)) | **Path execution vs the 0.5 mm plan margin.** `ArmDriver.move_path` sends a waypoint path with a speed class; `ArmSim` executes it at constant segment speed with instantaneous corners (no dynamics). The twin proves that polyline, and `Twin.PLAN_MARGIN` (0.5 mm) is a sampling margin, not a tracking budget. In simulation (isaac-rl Phase 4, PhysX), a drive given 50 ms step targets left the polyline by up to 8 mm. With a 240 Hz target ramp, a velocity target and an inverse-dynamics feedforward it stayed within 0.03 mm (exact model). With the feedforward model wrong by ±15 % (masses / inertias) / ±10 % (payload) it was 5.9 mm. How the real B601-DM is commanded at that rate is not specified (ARM-INT design §10 Q10: the drives run MIT / position mode, the SDK holds a 2 ms loop; no setpoint streaming, velocity target or torque feedforward call in ICD-06 §6.5) | Raise with ARM-INT (Q10) and PGM-REQ (an ICD-06 §6.5 streaming call). Until the bench measures the real tracking error (04-build, `isaac-rl/scripts/p4_tracking.py` on the encoder log), treat every Phase 4 tracking number as simulation. If the real error exceeds 0.5 mm, either widen the planner margin to the measured tracking budget (`twin.yaml` `rules.plan_margin_mm`, read by the Python and the native planner; its share of usable references and planner failure rate at 1, 2 and 6 mm is in isaac-rl `runs/p4/studies/margin_study.json`) or execute paths with the streaming interface | Open: [MCORE-273](https://plane.raybello.com/voltpak/browse/MCORE-273/) (bench tracking, gravity model, drive interface spec, plan margin from measured data) |
+| Q14 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), 2026-12-20) | **Arm motion: what the learned policy may change.** The Phase 4 policy with a position residual about the planned reference was gated by offset <= margin / S, a bound at the sampled profile points only (every 1.5°; recipe-0018 counterexample: exact static margin 3.4 to 2.2 mm within 0.2°, worst −0.91 mm on 7 episodes at refine 100 mm). The Gen 1 / 2 safety results rest on the native grading with the interval proof. With the measured margins the gate was active on 100 % of steps and the cycle did not move (4.82 s against 4.75 s at zero offset) | A speed-only policy (timing along the planned, twin-checked path) against a classic time-optimal parameterization (TOPP-RA) of the same references under the same limits (joint speed, path acceleration, corner jump, TCP cap, B601-DM torques through inverse dynamics, wafer no-slip cone, 30° paddle tilt); isaac-rl `mcore_isaac_rl/topp.py`, `scripts/p4_baseline.py` | **Owner decision 2026-12-20:** speed only from Gen 3; Gen 4 must be at least as fast as the baseline on the same held-out legs with 0 red, 0 drop and slip within the limit under DR, else the runtime uses the baseline (ADR-0025 amendment). **Policy contract (2026-12-21):** the speed has a floor of 0.05 x the joint cap until the end of the leg (a Gen 4 policy stalled at rest on one leg), applied before every limit; after a vacuum loss a safe stop on the path |
+| Q15 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), 2026-12-20) | **Paddle tilt margin on direct and candidate legs.** `Twin.pose_ok` (RRT, shortcut) keeps the paddle tilt 1° under the 30° bound (`TILT_PLAN_MARGIN_DEG`), but `Cell.plan_transit` accepts direct and lift / retract / swing candidates with `check_path`, which applies the 30° rule at its samples. 7 of 116 Gen 2 held-out wafer references reach 29.2-29.97° (native, dense 0.05° sampling) | Apply the plan margin to candidates too, then re-validate the stored transits | **Closed 2026-12-20 (coordinator):** `Cell.plan_transit` runs every check of a plan in plan mode (`Twin._tilt_plan`): the paddle tilt must stay at or under bound − `TILT_PLAN_MARGIN_DEG` (29°) on dense 0.05° samples, for direct moves, probes, lift / retract / swing candidates, stored-leg re-checks and RRT results (the native checker reaches the same rule through `_with_tilt`; test `tests/test_tilt_plan_margin.py`). Stored transits: all 16 stored wafer legs were already at or under 29° (worst 28.98°), so `transits.json` is unchanged and the 22 plans and 62 legs re-validate on both checkers (`bench/revalidate_stored.json`). Recipes: both dry-run with 0 failed transits (e2e-smoke 19 calls in 29 s, tv1 63 calls in 20 s; `bench/replan_tilt.json`). The isaac-rl held-out and training references above 29° were re-planned. |
+| Q16 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), 2026-12-20) | **Planner gap on three stored WIO legs.** Stored transit legs 30, 31 and 34 of `twin/data/transits.json` (WIO → wafer hub with a wafer, fork, own RCK + WIO, lids closed) are valid: `check_path` passes, plan mode passes (29° tilt margin, dense samples) and `pose_ok` holds at every sample (0.5 mm plan margin). But `Cell.plan_transit` cannot find a path for them from an empty store (direct, lift / retract / swing candidates, then RRT-Connect, 5 seeds × 16,000 iterations). Recipes run today because `_plan_leg` uses the stored leg first: e2e-smoke and tv1 dry-run with 0 failed transits; legs 30 and 31 start at the WIO poses of e2e-smoke's slot-1 calls, and no slot-1 call reaches leg 34. A store regenerated from scratch would lose these legs | Options: a larger RRT budget or bias for wafer legs near WIO, seeding RRT from the stored path's waypoints, or keeping these legs as taught paths (like the park cradle leg) | Open |
+| Q17 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), 2026-12-21) | **Recovery after a vacuum loss in transit.** The Gen 2 policy levelled the paddle off the proven path after a detected loss: 0/63 legs inside the vacuum envelope kept the slip within 0.25 mm, and 8 ended in a native collision (fork neck into the PRS-MFR column, wafer into PRS-T1S). The response is now a safe stop on the path (decelerate along the reference at <= 2 rad/s² and a TCP deceleration of mu_min g, hold; no off-path motion). On the Gen 2 wafer legs the paddle spends 54-85 % of transit time above the friction angle (mu 0.12-0.35), where a loss slides the wafer whatever the arm does (isaac-rl `img/p4_tilt_exposure.png`); the no-slip tilt after the 50 ms detection is 7-19° (`benchmarks/p4_vacuum_envelope.json`). The SAF-HAZ FMEA has no row for the wafer leaving the paddle in transit | (a) a twin-checked recovery path planned by SW-ORC (level the paddle along a path the twin proves), (b) a lower transit tilt bound (Q12: 6.84° is infeasible with this layout) | **Owner decision 2026-12-21:** vacuum loss is a failure mode prevented by a more robust vacuum supply (a check valve near the tool, a local reservoir, the paddle valve holding on de-energise; a separate change after PR #112); the fork is not redesigned, and the results above are the unmitigated case. (a) stays open; the coordinator sends the FMEA gap to the hazard analysis |
+| Q18 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), 2026-12-21) | **The tracking margin on the commanded path.** The owner ruled (2026-12-21) that the clearance rules apply to the executed arm. <br><br>**Margin and drive.** The planner keeps rule + 0.5 mm + D (§8.3). Measured D under the Phase 4 DR (feedforward ±15 %): 10.8 mm with the earlier drive; 2.4 mm with drive mode (c), now the default (integral always with a leak, plus an online gravity scale). In hand-off slow zones (≤ 100 mm/s, 1 s lead-in) D is ≤ 0.7 mm; 0.5 s and 0.3 s lead-ins do not hold (2.1 / 2.2 mm). Self pairs take the normal-projected lever at the closest point (link4-link6 0.06 mm). <br><br>**Held-out set under (c)** (295 references; `twin-native/bench/replan_clearance_c_*`): 146 pass as planned, 57 re-plan, 73 cannot be re-planned, 19 miss at an end pose. Recipe and stored legs (96): 45 pass, 17 re-plan, 30 cannot, 4 miss at an end pose. <br><br>**Causes of the unplannable legs:** the park cradle approach (7), the rack yokes (7), the enclosure columns, roof and walls (13), the WIO-CAS bottom plate (3), base / link1 to the fork neck (3), the PRS-T3D syringe (1). Station hand-off plans: 10 of 12 miss inside the slow zone by 0.12-0.68 mm (WET shutter 3.78 against 4.20 mm; CTS C01 motor; CUR park cradle head; PRS dock bar; WIO-CAS nest). Cycle: +1 s per hand-off (TV-1 +34 s per wafer); the WET window is unchanged at 12.2 s. | For the owner: re-teach the listed approaches and hand-off poses, or make the park, rack and enclosure-near approaches slow zones too; re-derive D when MCORE-273 measures the drive | **Open (owner).** The table (`calcs/plan_clearance_margin.proposed.yaml`) is not shipped; plan mode applies the tilt margin only until the owner decides. No training until then. |
 
 ## 17. Build stage plan (04-build, after 03-review)
 1. Move `orc/` to `04-build/src/`; `Cell.real()` with udev roles, pyserial-asyncio transports, the ARM-INT driver.

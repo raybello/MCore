@@ -19,6 +19,7 @@ import math
 import os
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import ClassVar
 
 import fcl
 import numpy as np
@@ -59,6 +60,28 @@ def load_config() -> dict:
     return yaml.safe_load(CONFIG.read_text())
 
 
+# Bump when the plan-mode rules change in code (Twin._with_tilt / Twin._with_clearance): stored transits and the
+# recipe-path cache planned under other rules are invalid even when the geometry hash is the same (MCORE-266).
+PLAN_RULES_VERSION = "4"   # 1: tilt margin + DR tracking clearance margin; 2: the fork seat rule (ADR-0025); 3: twin
+# distances as lower bounds (bound rows, rigorous link deviations, full-mesh and plan-mode refinement; design 8.3);
+# 4: near self pairs contact only, the planner's per-pair self margins (coordinator 2026-12-22)
+
+
+def plan_rules_hash() -> str:
+    """Hash of everything plan mode adds to the check: the code version above, the tilt margin and dense step, the
+    twin rules that plan mode reads (plan margin, tilt bound) and the plan clearance table (LF bytes)."""
+    import hashlib
+    import json as _json
+    rules = load_config()["rules"]
+    h = hashlib.sha256(_json.dumps({"v": PLAN_RULES_VERSION, "tilt_margin": Twin.TILT_PLAN_MARGIN_DEG,
+                                    "tilt_dense": Twin.TILT_PLAN_DENSE_DEG,
+                                    "plan_margin_mm": rules.get("plan_margin_mm"),
+                                    "tilt_bound": rules.get("wafer_paddle_tilt_deg")}, sort_keys=True).encode())
+    p = Twin.PLAN_CLEARANCE
+    h.update(p.read_bytes().replace(b"\r\n", b"\n") if p.exists() else b"no-plan-clearance")
+    return h.hexdigest()[:16]
+
+
 def _bvh(v: np.ndarray, f: np.ndarray) -> fcl.BVHModel:
     m = fcl.BVHModel()
     m.beginModel(len(v), len(f))
@@ -74,6 +97,31 @@ def hinge_x(a: dict, verts: np.ndarray) -> float:
     if a.get("hinge_side") == "max":
         return float(verts[:, 0].max()) + off
     return float(verts[:, 0].min()) - off
+
+
+SEAT_BODIES = ("wafer", "fork-tines", "fork-neck")
+# Seat faces the fork (neck, tines) may touch by design (MCORE-266, ADR-0025): every seat face of its own rack cradle
+# (ARM-RCK slot 5), and a wafer modelled in a station's CAD (PRS-CHK "WAFER": the paddle under the wafer it carries).
+# Every other seat part (hotplate, chucks, pins, guides, shelves, nests) is designed for the wafer, not the paddle:
+# the fork against it keeps rule 0.
+FORK_SEAT_STATIONS = ("RCK",)
+FORK_SEAT_PARTS = ("WAFER*", "*wafer*")
+
+
+def fork_seat_faces(sb) -> np.ndarray:
+    """Bool per face of a static: a seat face the fork may touch (FORK_SEAT_STATIONS / FORK_SEAT_PARTS)."""
+    ff = getattr(sb, "_fork_faces", None)
+    if ff is None:
+        seat = np.asarray(sb.seat_faces, bool)
+        if sb.station in FORK_SEAT_STATIONS:
+            ff = seat.copy()
+        else:
+            names = sorted(set(sb.part_of_face))
+            ok = {n for n in names if any(fnmatch.fnmatch(n, x) for x in FORK_SEAT_PARTS)}
+            ff = seat & np.array([n in ok for n in sb.part_of_face], bool) if len(sb.part_of_face) == len(seat) \
+                else np.zeros_like(seat)
+        sb._fork_faces = ff
+    return ff
 
 
 @dataclass
@@ -92,6 +140,7 @@ class StaticBody:
     articulation: str | None = None
     reps: np.ndarray | None = None   # one vertex per connected component, bench mm at value 0 (hull containment)
     pose: np.ndarray | None = None   # current articulation transform (None = as exported)
+    part_devs: dict | None = None    # A1: each part's own tessellation bound (``deviation`` is their maximum)
 
     def reps_world(self) -> np.ndarray:
         if self.reps is None:
@@ -295,6 +344,11 @@ class Twin:
         self.shadow_log: dict = {"check_path": 0, "rrt_connect": 0, "disagreements": []}
         self.cfg = config or load_config()
         self.geo = geo or load_cell()
+        from .selfcol import FULL_DIR, full_mesh_arrays
+        if not full_mesh_arrays():   # L1b: without them every close link distance keeps the decimation bound
+            self.geo.warnings.append(f"vendor link meshes absent ({FULL_DIR}): close link distances use the decimated "
+                                     "mesh less its Hausdorff bound (conservative); run calcs/arm_selfcol_cache.py "
+                                     "--fetch-only")
         self.exclusions = []
         self.self_exclusions: list[str] = []  # provisional self-collision allowances (kept out of transit contexts)
         self.scoped_contacts: list[dict] = []  # named provisional structure allowances (simulation only, logged)
@@ -327,6 +381,7 @@ class Twin:
                               any(fnmatch.fnmatch(p.name, x) for x in ex["parts"]))]
         self._extra_rules = extra_rules
         self.rules = self.cfg["rules"]
+        self.PLAN_MARGIN = float(self.rules["plan_margin_mm"])
         self.articulation_values: dict[str, float] = {k: 0.0 for k in self.cfg.get("articulations", {})}
         self.absent: set[str] = set()  # units not in the scene now (a parked tool that is on the flange)
         self.pair_rules = {(p["body"], p["unit"]): p["rule"] for p in self.cfg.get("pair_rules", []) + self._extra_rules}
@@ -439,6 +494,10 @@ class Twin:
                                           max(p.deviation for p in parts), obj, v.min(0), v.max(0),
                                           np.array(seat, bool), key.split("|")[1] if "|" in key else None,
                                           component_reps(v, f)))
+            pdev: dict = {}
+            for p in parts:
+                pdev[p.name] = max(pdev.get(p.name, 0.0), float(p.deviation))
+            self.static[-1].part_devs = pdev
         # Precompute vectorized AABB tables and per-body flags for fast pose/path checks.
         srules = st.get("rules", {})
         self._srules = srules
@@ -492,9 +551,32 @@ class Twin:
 
     def sync_tools(self, tool_locations: dict[str, str]) -> None:
         """Show each parked tool's CAD only where the cell model has it (fork on the flange -> no ARM-WEE in the
-        rack; dock EMPTY -> no PRS-T1S)."""
+        rack; dock EMPTY -> no PRS-T1S). Also records the tool on the flange (its own rack slot is a slow zone)."""
         self.absent = {tu["unit"] for name, tu in self.cfg.get("tool_units", {}).items()
                        if tool_locations.get(name) != tu["at"]}
+        self.flange_tool_name = next((n for n, at in tool_locations.items() if at == "FLANGE"), None)
+
+    # ------------------------------------------------------------------ slow zones on transits (MCORE-266, Q18)
+    # The park-cradle approach and the rack docking approach at the flange tool's own slot are slow zones (coordinator
+    # 2026-12-21): the arm runs them at <= 100 mm/s with the settle integral, after a lead-in rest at the zone entry
+    # (Cell.move_transit), and plan mode checks those samples with the slow-zone D (check_path splits at the zone).
+    HOME_SLOT: ClassVar[dict[str, int]] = {"scribe": 1, "probe": 2, "dispense": 3, "nozzle": 4, "fork": 5}
+    RACK_ZONE_MM = 200.0      # changer interface within this of its own slot's top (the yoke is a long part)
+    flange_tool_name: str | None = None
+    zone_split = True         # plan mode: check slow-zone runs of a path with the slow-zone D
+
+    def slow_zone_at(self, q_deg, tool: str | None) -> bool:
+        """True in the park-cradle approach / fit zone, or with the changer interface within RACK_ZONE_MM of the
+        flange tool's own rack slot."""
+        if self.cradle_zone(q_deg) is not None:
+            return True
+        slot = self.HOME_SLOT.get(self.flange_tool_name or "")
+        if slot is None or tool is None:
+            return False
+        from .. import poses as P
+        (x, y), zt, _ = P.RACK[slot]
+        p = K.tcp(K.rad(list(q_deg)), K.tool_model("none"))[0] * 1000.0
+        return float(np.linalg.norm(p - np.array([x, y, zt], float))) <= self.RACK_ZONE_MM
 
     def set_articulation(self, key: str, value: float) -> None:
         """0 = closed (as exported), 1 = open. Lids follow the live lid read-back (SW-ORC-R30)."""
@@ -675,18 +757,114 @@ class Twin:
         req = fcl.DistanceRequest()
         rs = fcl.DistanceResult()
         ds = float(fcl.distance(fcl.CollisionObject(body.fine, tf), sb.obj, req, rs)) - sb.deviation
+        ds = self.static_part_refine(body.fine, tf, sb, ds, 0.0)   # A1
         dv, rv = self._vendor_distance(body.name, m, sb)
         if is_cradle or dv <= ds:
             return dv, rv
         return ds, rs
 
+    def self_margin_table(self) -> dict:
+        """The planner's per-pair self margin over the self rule (coordinator 2026-12-22): in plan mode with the clearance
+        table each pair's need (base + its measured relative D over every speed class, as a transit), else the plain
+        plan margin; near pairs (selfcol.NEAR_PAIRS) 0, contact only. Cached per plan state."""
+        from .selfcol import LINKS, NEAR_PAIRS, TOOL_BODIES
+        pc = self.plan_clearance() if self._tilt_plan > 0 else None
+        key = (pc is not None, id(pc), self.PLAN_MARGIN)
+        hit = getattr(self, "_self_margin_cache", None)
+        if hit is not None and hit[0] == key:
+            return hit[1]
+        names = list(LINKS) + list(TOOL_BODIES)
+        tbl = {}
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                fs = frozenset((a, b))
+                if fs in NEAR_PAIRS:
+                    tbl[fs] = 0.0
+                elif pc is None:
+                    tbl[fs] = float(self.PLAN_MARGIN)
+                else:
+                    tbl[fs] = max(float(self.PLAN_MARGIN),
+                                  self.clearance_need_mm(PairResult(a, "SELF", b, 0.0, 0.0, "ok"), None))
+        self._self_margin_cache = (key, tbl)
+        return tbl
+
+    def refine_extra(self) -> float:
+        """How far above its rule a static distance can still decide a check: 0 outside plan mode, else the clearance
+        table's largest need over the rule (base + the largest D). A1 re-measures a fork or tool distance per part
+        only below rule + this (the same in the native checker, ``Model.refine_extra``)."""
+        if self._tilt_plan <= 0:
+            return 0.0
+        pc = self.plan_clearance()
+        if not pc:
+            return 0.0
+        vals = [float(v) for row in (pc.get("body_mm") or {}).values() for v in row.values()]
+        vals += [float(v) for v in (pc.get("slow_zone_mm") or {}).values()]
+        return float(pc["base_mm"]) + max(vals + [0.0])
+
+    def part_arrays(self, sb) -> list:
+        """A1: per part of a static body (grouped by name): (vertices, faces, its own deviation), static frame. Empty
+        when every part has the body's deviation (nothing to gain). The native checker gets the same list."""
+        hit = getattr(sb, "_part_arrays", None)
+        if hit is not None:
+            return hit
+        out = []
+        devs = sb.part_devs or {}
+        if devs and min(devs.values()) < sb.deviation - 1e-9:
+            names = np.asarray(sb.part_of_face)
+            F = np.asarray(sb.faces)
+            for name in sorted(devs):
+                fm = F[names == name]
+                if not len(fm):
+                    continue
+                vi = np.unique(fm)
+                remap = np.full(len(sb.verts), -1, np.int64)
+                remap[vi] = np.arange(len(vi))
+                out.append((np.ascontiguousarray(np.asarray(sb.verts, float)[vi]), remap[fm], float(devs[name])))
+        sb._part_arrays = out
+        return out
+
+    def _part_bvhs(self, sb) -> list:
+        hit = getattr(sb, "_parts_cache", None)
+        if hit is None:
+            hit = sb._parts_cache = [(_bvh(v, f), dev) for v, f, dev in self.part_arrays(sb)]
+        return hit
+
+    def static_part_refine(self, geom, tf, sb, d_cons: float, extra: float) -> float:
+        """A1 (MCORE-266): a static distance less the body's largest part deviation (``d_cons``), re-measured per part
+        with each part's own deviation when it is below ``selfcol.REFINE_MM`` and positive; the minimum over the
+        parts. Never below ``d_cons``: a part's distance is at least the body's and its deviation at most the body's.
+        ``extra`` = the moving body's own deviation."""
+        from .selfcol import REFINE_MM
+        if not (0.0 < d_cons < REFINE_MM):
+            return d_cons
+        parts = self._part_bvhs(sb)
+        if not parts:
+            return d_cons
+        st = sb.obj.getTransform()
+        o = fcl.CollisionObject(geom, tf)
+        best = math.inf
+        for bvh, dev in parts:
+            d = float(fcl.distance(o, fcl.CollisionObject(bvh, st), fcl.DistanceRequest(), fcl.DistanceResult()))
+            best = min(best, d - dev - extra)
+        return max(d_cons, best)
+
     def _vendor_distance(self, link: str, m, sb) -> tuple[float, fcl.DistanceResult]:
-        """Distance from the vendor B601-DM link mesh (selfcol, decimated, minus its deviation and the part's) to a
-        structure body: conservative and close to exact, used for the cradle floors."""
+        """Distance from the vendor B601-DM link mesh to a static body, less the part's deviation: the decimated mesh
+        less its rigorous Hausdorff bound, re-measured on the full-resolution mesh below ``REFINE_MM`` when the vendor
+        cache is present (L1b). Used for the cradle floors and ``link_value``."""
+        from .selfcol import REFINE_MM, full_links
         bvh, dev = self.selfcheck.links[link][:2]
         r = fcl.DistanceResult()
-        d = fcl.distance(fcl.CollisionObject(bvh, _rot(m[:3, :3], m[:3, 3])), sb.obj, fcl.DistanceRequest(), r)
-        return float(d) - dev - sb.deviation, r
+        tf = _rot(m[:3, :3], m[:3, 3])
+        d = float(fcl.distance(fcl.CollisionObject(bvh, tf), sb.obj, fcl.DistanceRequest(), r)) - dev - sb.deviation
+        full = full_links().get(link)
+        if full is not None and d < REFINE_MM:   # L1b: the full-resolution vendor mesh, deviation 0
+            r = fcl.DistanceResult()
+            d = float(fcl.distance(fcl.CollisionObject(full, tf), sb.obj, fcl.DistanceRequest(), r)) - sb.deviation
+            d = self.static_part_refine(full, tf, sb, d, 0.0)          # A1: each static part with its own bound
+        else:
+            d = self.static_part_refine(bvh, tf, sb, d, dev)
+        return d, r
 
     CRADLE_NEAR_MM = 12.0    # a moving body's box this close to a cradle part's box: the cradle rules may apply
 
@@ -737,10 +915,15 @@ class Twin:
         f = K.flange(K.rad(list(q)))[:3, 3] * 1000.0
         return "approach" if float(np.linalg.norm(f - self._exit_flange)) <= float(cr["zone_mm"]) else None
 
-    PLAN_MARGIN = 0.5  # mm added to every rule in the planner's test, so planned paths pass the full check
+    # mm added to every rule in the planner's test, so planned paths pass the full check: twin.yaml
+    # rules.plan_margin_mm (set in __init__; the native planner reads the same value, MCORE-273)
+    PLAN_MARGIN: float
 
     def pose_ok(self, q_deg, tool: str | None = None, wafer: bool = False, own_station=None) -> bool:
-        """Fast yes/no for the planner: every pair rule + PLAN_MARGIN met (early exit on the first failure)."""
+        """Fast yes/no for the planner: every pair rule + the planner margin met (early exit on the first failure).
+        The margin is PLAN_MARGIN, and in plan mode with the clearance table PLAN_MARGIN + the largest tracking
+        displacement of the motion's speed class (`rrt_margin_mm`)."""
+        pm = self.rrt_margin_mm()
         if K.joint_margin_deg(K.rad(q_deg)) < self.rules["joint_margin_deg"]:
             return False
         bound = self.tilt_bound_deg()
@@ -748,7 +931,9 @@ class Twin:
                 self.paddle_tilt_deg(q_deg) > bound - self.TILT_PLAN_MARGIN_DEG:
             return False
         fr, placed = self._placed_with_frames(q_deg, tool, wafer)
-        if not self.selfcheck.ok(q_deg, tool, wafer, margin=self.PLAN_MARGIN, precomputed=(fr, placed)):
+        # self pairs: each at its own need (Twin.self_margin_table: in plan mode with the table, base + its measured
+        # relative D; near pairs 0), so planned paths meet the whole-path check (native pose_ok: Model.self_margins)
+        if not self.selfcheck.ok(q_deg, tool, wafer, margin=self.self_margin_table(), precomputed=(fr, placed)):
             return False
         self._q_now = q_deg
         self._handoff_now = None   # the planner never plans a hand-off segment
@@ -756,7 +941,7 @@ class Twin:
         req = fcl.DistanceRequest()
         wl = self.cfg["walls"]
         owns_set = set(_owns(own_station))
-        near_lim = self._struct_max_rule + self.PLAN_MARGIN + 1.0
+        near_lim = self._struct_max_rule + pm + 1.0
         static_lo, static_hi = self._static_lo, self._static_hi
         is_struct = self._is_structure
         is_cradle_arr = self._is_cradle_arr
@@ -770,10 +955,10 @@ class Twin:
             blo, bhi = w.min(0), w.max(0)
             vdev = self.vendor_dev(body)
             if min(blo[0] - wl["x"][0], wl["x"][1] - bhi[0], blo[1] - wl["y"][0], wl["y"][1] - bhi[1],
-                   wl["roof_z"] - bhi[2]) - vdev < r["arm_walls"] + self.PLAN_MARGIN:
+                   wl["roof_z"] - bhi[2]) - vdev < r["arm_walls"] + pm:
                 return False
             if body.kind == "link" and body.name != "link1" and \
-                    float(blo[2] - wl["deck_z"]) - vdev < r["arm_deck"] + self.PLAN_MARGIN:
+                    float(blo[2] - wl["deck_z"]) - vdev < r["arm_deck"] + pm:
                 return False
             obj = None
             hull_obj = None
@@ -800,7 +985,7 @@ class Twin:
                     if ar is None:
                         continue
                     rule = ar
-                rule += self.PLAN_MARGIN
+                rule += pm
                 if gap_d > rule + 1.0 + vdev:
                     continue
                 if tf is None:
@@ -918,7 +1103,10 @@ class Twin:
                     rule = ar
                 key = (body.name, sb.key)
                 if gap_d > rule + 25.0:
-                    pr = PairResult(body.name, sb.key, "", round(gap_d, 2), rule, "ok", True)
+                    # the box gap less both deviations (the static's tessellation, the link's vendor mesh or the
+                    # tool's): a lower bound of the exact value, as every other row (MCORE-266; it was the raw gap)
+                    bdev = sb.deviation + (self.vendor_dev(body) if body.kind == "link" else body.deviation)
+                    pr = PairResult(body.name, sb.key, "", round(gap_d - bdev, 2), rule, "ok", True)
                 elif body.kind == "link":
                     bval = best.get(key) if best is not None and not is_cradle_arr[i] and not has_scoped else None
                     pr = self._link_pair(body, m, sb, i, rule, gap_d, bval, q_key if use_memo else None,
@@ -981,7 +1169,13 @@ class Twin:
                                 dist_memo[fkey] = (d, b2)
                     part = sb.part_of_face[b2] if 0 <= b2 < len(sb.part_of_face) else ""
                     seat = 0 <= b2 < len(sb.seat_faces) and bool(sb.seat_faces[b2])
+                    fork_seat = seat and bool(fork_seat_faces(sb)[b2])
                     d_cons = d - sb.deviation - body.deviation
+                    if d > 0 and body.kind != "link" and d_cons < rule + self.refine_extra():   # A1: per part
+                        if tf is None:
+                            tf = _rot(m[:3, :3], m[:3, 3])
+                        d_cons = self.static_part_refine(body.fine if body.fine is not None else body.geom, tf, sb,
+                                                         d_cons, body.deviation)
                     if d_cons < rule and body.kind == "link" and is_cradle_arr[i]:
                         # the cradle floor is on exact geometry (SW-ORC-R37): the vendor link mesh, its decimation
                         # deviation subtracted, replaces the point model against the cradle parts
@@ -1009,11 +1203,16 @@ class Twin:
                             f = next((f for f, ok in zip(faces, is_seat) if not ok), faces[0])
                             part = sb.part_of_face[f] if 0 <= f < len(sb.part_of_face) else part
                             seat = all(is_seat)
+                            ffs = fork_seat_faces(sb)
+                            fork_seat = seat and all(bool(ffs[f]) for f in faces)
                         d_cons = min(d_cons, 0.0)
-                    if own and contact_ok and body.kind != "link" and (
-                            (seat and body.name in ("wafer", "fork-tines", "fork-neck")) or
-                            (contact_ok == "tool" and body.name.startswith("tool-") and body.name != "tool-fork")):
-                        rule = -math.inf  # designed fit: wafer/paddle on its seat parts, a tool in its cradle or dock
+                    if own and contact_ok and body.kind != "link" and seat and body.name in SEAT_BODIES:
+                        # designed fit: the wafer on its seat parts anywhere; the fork (neck, tines) only on its fork
+                        # seat faces (fork_seat_faces). The fork against any other seat part: rule 0 (MCORE-266, ADR-0025)
+                        rule = -math.inf if (body.name == "wafer" or fork_seat) else 0.0
+                    elif own and contact_ok == "tool" and body.kind != "link" and body.name.startswith("tool-") and \
+                            body.name != "tool-fork":
+                        rule = -math.inf  # designed fit: a tool in its cradle or dock
                     status = "red" if d_cons <= 0 and rule > -1e8 else (
                         "amber" if d_cons < rule else "ok")
                     pr = PairResult(body.name, sb.key, part, round(float(d_cons), 2), rule, status)
@@ -1096,6 +1295,10 @@ class Twin:
 
     # ------------------------------------------------------------------ paddle tilt with a wafer (MCORE-266 Step 0b)
     TILT_PLAN_MARGIN_DEG = 1.0   # the planner keeps this much below the bound (samples are <= 1 deg per joint apart)
+    TILT_PLAN_DENSE_DEG = 0.05   # planner tilt check: dense samples (Chebyshev) between the path samples
+    _tilt_plan = 0               # > 0 inside Cell.plan_transit: every planned path (direct, candidate, RRT, whole)
+    #                              keeps the paddle tilt <= bound - TILT_PLAN_MARGIN_DEG on dense samples (MCORE-266
+    #                              Gen 2 re-gate: candidates were accepted at the 30 deg rule, up to 29.97 deg)
 
     def tilt_bound_deg(self) -> float | None:
         """`rules.wafer_paddle_tilt_deg` of twin.yaml (owner decision 2026-12-19): the largest paddle tilt from level
@@ -1115,22 +1318,308 @@ class Twin:
         bound = self.tilt_bound_deg()
         if bound is None or tool != "fork" or not wafer or not samples:
             return r
-        tilt = max(self.paddle_tilt_deg(q) for q in samples)
-        if tilt <= bound:
+        plan = self._tilt_plan > 0
+        lim = bound - self.TILT_PLAN_MARGIN_DEG if plan else bound
+        pts = dense_samples(samples, self.TILT_PLAN_DENSE_DEG) if plan else samples
+        tilt = max(self.paddle_tilt_deg(q) for q in pts)
+        if tilt <= lim:
             return r
         r.violations = list(r.violations) + [PairResult("wafer", "paddle-tilt", "paddle tilt from level [deg]",
-                                                        round(tilt, 2), bound, "amber")]
-        r.messages = list(r.messages) + [f"paddle tilt {tilt:.1f}° > {bound}° with a wafer"]
+                                                        round(tilt, 2), lim, "amber")]
+        r.messages = list(r.messages) + [f"paddle tilt {tilt:.2f}° > {lim}° with a wafer"
+                                         + (" (planner: bound - plan margin, dense samples)" if plan else "")]
         if r.status == "ok":
             r.status = "amber"
         r.ok = False
         return r
 
+    # ------------------------------------------------------------------ plan clearance margin (MCORE-266, SW-ORC Q18)
+    # Owner decision 2026-12-21: the ICD-03 / ICD-10 / design 8.3 clearance rules apply to the EXECUTED arm. Inside
+    # plan mode (Cell.plan_transit, Cell.validate_plan) the commanded path therefore keeps, for every pair,
+    #     d_commanded - rule >= base_mm + D(body, speed class)       (self pairs: D_rel(a, b))
+    # D = the measured maximum executed-vs-reference displacement of the body (over its bounding-box corners, an
+    # upper bound for its closest-to-obstacle point) under the Isaac Lab DR, per TCP speed class; a self pair takes
+    # the measured relative displacement of its two bodies (one's corners in the other's frame)
+    # (config/plan_clearance.yaml, written by 02-design/calcs/plan_clearance_margin.py from p4_eval --track-stats).
+    # A motion at a speed class takes the largest D over the classes up to its own (a slow motion still has slow
+    # steps, and the sag-driven error does not fall with speed); transits (plan_speed_mm_s None) take every class.
+    # base_mm = rules.plan_margin_mm (0.5 mm).
+    PLAN_CLEARANCE = Path(__file__).resolve().parents[1] / "config" / "plan_clearance.yaml"
+    _plan_clear: dict | None = None
+    _plan_clear_loaded = False
+    plan_speed_mm_s: float | None = None   # the speed class of the motion being planned (None: transit, every class)
+    plan_slow_zone = False                 # the segment runs in a hand-off slow zone (integral on): slow_zone_mm
+
+    def plan_clearance(self) -> dict | None:
+        """The plan clearance margin table (config/plan_clearance.yaml), None when absent (margin off)."""
+        if not self._plan_clear_loaded:
+            self._plan_clear = (yaml.safe_load(self.PLAN_CLEARANCE.read_text())
+                                if self.PLAN_CLEARANCE.exists() else None)
+            self._plan_clear_loaded = True
+        return self._plan_clear
+
+    def rrt_margin_mm(self) -> float:
+        """The planner's uniform margin for RRT / shortcut poses (pose_ok, the native rrt_connect): PLAN_MARGIN, plus
+        in plan mode with the clearance table the largest D over the bodies for the motion's speed class, so RRT paths
+        meet the per-body rule of `_with_clearance` (which checks every planned path whole)."""
+        if self._tilt_plan <= 0 or self.plan_clearance() is None:
+            return self.PLAN_MARGIN
+        pc = self.plan_clearance()
+        bodies = {b for row in pc["body_mm"].values() for b in row}
+        return self.PLAN_MARGIN + max((self.tracking_margin_mm(b, self.plan_speed_mm_s) for b in bodies), default=0.0)
+
+    def tracking_margin_mm(self, body: str, speed_mm_s: float | None = None) -> float:
+        """D(body, speed class) [mm]: the largest measured displacement of the body over the speed classes up to the
+        motion's (all classes for None). A body without its own row takes the largest of all bodies."""
+        pc = self.plan_clearance()
+        if self.plan_slow_zone and pc.get("slow_zone_mm"):
+            z = pc["slow_zone_mm"]
+            return float(z.get(body, max(z.values())))
+        names = pc["speed_names"]
+        edges = pc["speed_edges_mm_s"]
+        top = len(names) - 1 if speed_mm_s is None else next(
+            (i for i, e in enumerate(edges) if speed_mm_s <= e), len(names) - 1)
+        best = 0.0
+        for i in range(top + 1):
+            row = pc["body_mm"].get(names[i]) or {}
+            v = row.get(body)
+            if v is None and row:
+                v = max(row.values())
+            best = max(best, float(v or 0.0))
+        return best
+
+    def pair_margin_mm(self, a: str, b: str, speed_mm_s: float | None = None) -> float | None:
+        """The measured relative displacement of two moving bodies (self pair), the largest over the speed classes
+        up to the motion's; None when the table has no row for the pair."""
+        pc = self.plan_clearance()
+        key = "|".join(sorted((a, b)))
+        closest = (pc.get("pair_closest_mm") or {}).get(key)   # the lever at the closest point (calcs/self_pair_lever)
+        if self.plan_slow_zone and pc.get("slow_zone_pair_mm"):
+            v = pc["slow_zone_pair_mm"].get(key)
+            return v if closest is None else (closest if v is None else min(v, closest))
+        rows = pc.get("pair_mm")
+        if not rows:
+            return closest
+        names, edges = pc["speed_names"], pc["speed_edges_mm_s"]
+        top = len(names) - 1 if speed_mm_s is None else next(
+            (i for i, e in enumerate(edges) if speed_mm_s <= e), len(names) - 1)
+        vals = [rows.get(names[i], {}).get(key) for i in range(top + 1)]
+        vals = [v for v in vals if v is not None]
+        corner = max(vals) if vals else None
+        if closest is None:
+            return corner
+        return closest if corner is None else min(corner, closest)   # both are upper bounds: the smaller holds
+
+    def clearance_need_mm(self, p: PairResult, speed_mm_s: float | None = None) -> float:
+        """base + D(a) for a static pair; for a self pair the measured relative displacement of the two bodies (the
+        joints between them only), else D(a) + D(b) as an upper bound; base_link is fixed (D(a)) [mm]."""
+        pc = self.plan_clearance()
+        if p.b == "SELF":
+            if p.b_part == "base_link" or p.a == "base_link":
+                d = self.tracking_margin_mm(p.b_part if p.a == "base_link" else p.a, speed_mm_s)
+            else:
+                d = self.pair_margin_mm(p.a, p.b_part, speed_mm_s)
+                if d is None:
+                    d = self.tracking_margin_mm(p.a, speed_mm_s) + self.tracking_margin_mm(p.b_part, speed_mm_s)
+        else:
+            d = self.tracking_margin_mm(p.a, speed_mm_s)
+        return float(pc["base_mm"]) + d
+
+    def _with_clearance(self, r: CheckResult, samples=None, tool=None, wafer=False, own_station=None,
+                        contact_ok=False) -> CheckResult:
+        """Add the plan clearance margin to a result inside plan mode (no-op outside it or without the table). The
+        need is a constant per pair, so the path minimum of each pair decides (no extra distance queries)."""
+        if self._tilt_plan <= 0 or self.plan_clearance() is None:
+            return r
+        bad = []
+        from .selfcol import NEAR_PAIRS
+        for p in r.min_by_pair:
+            if p.status != "ok" or p.rule_mm <= -1e8 or p.a == "joints":
+                continue
+            if p.b == "SELF" and frozenset((p.a, p.b_part)) in NEAR_PAIRS:
+                continue   # near pairs: contact only, no plan margin and no D (coordinator 2026-12-22)
+            need = self.clearance_need_mm(p, self.plan_speed_mm_s)
+            if p.distance_mm - p.rule_mm < need:
+                bad.append((p, need))
+        if bad and samples is not None:   # the native checker passes its samples lazily (a function)
+            qs = samples() if callable(samples) else samples
+            bad = self._refine_self_pairs(bad, qs, tool, wafer)
+            if bad:
+                bad = self._refine_link_pairs(r, bad, qs, tool, wafer)
+        if not bad:
+            return r
+        r.violations = list(r.violations)
+        r.messages = list(r.messages)
+        for p, need in bad:
+            r.violations.append(PairResult(p.a, p.b, f"plan clearance margin ({p.b_part or p.b})",
+                                           p.distance_mm, round(p.rule_mm + need, 2), "amber"))
+            other = f"{p.b}:{p.b_part}" if p.b == "SELF" and p.b_part else p.b
+            r.messages.append(f"plan clearance: {p.a}-{other} {p.distance_mm:.2f} mm < rule {p.rule_mm} + tracking "
+                              f"{need:.2f} mm (speed {self.plan_speed_mm_s or 'transit'})")
+        if r.status == "ok":
+            r.status = "amber"
+        r.ok = False
+        return r
+
+    def _refine_self_pairs(self, bad, samples, tool, wafer):
+        """A self pair below rule + need is re-measured at that need (MCORE-266). The whole-path check runs the self
+        check without a margin, so a pair whose hull or coarse bound clears the plain rule keeps that bound row (a
+        lower bound, never refined), while the planner (pose_ok, per-pair table) checks the same pair at rule + need
+        and reaches the exact vendor-mesh distance. Measured the same way here, the pair's exact minimum over the
+        samples decides, so a planned path does not fail the check on a bound (e2e-smoke, pick WIO-CAS slot 1:
+        link3-link6 bound 6.03 mm, exact >= 6.74 mm). Pairs still short stay in ``bad`` with that minimum."""
+        keep, todo = [], []
+        for p, need in bad:
+            (todo if p.b == "SELF" and p.b_part else keep).append((p, need))
+        if not todo:
+            return bad
+        tbl = {frozenset((p.a, p.b_part)): need for p, need in todo}
+        worst = {}
+        for q in samples:
+            # the base check's own rows at this sample (cached): a pair clear of rule + need here needs no exact query
+            rows0 = self.selfcheck.check(q, tool, wafer)
+            if not any(frozenset((s.a, s.b_part)) in tbl and s.distance_mm - s.rule_mm < tbl[frozenset((s.a, s.b_part))]
+                       for s in rows0):
+                continue
+            for s in self.selfcheck.check(q, tool, wafer, margin=tbl):
+                k = frozenset((s.a, s.b_part))
+                if k in tbl and s.status != "ok" and s.distance_mm < worst.get(k, math.inf):
+                    worst[k] = s.distance_mm
+        for p, need in todo:
+            k = frozenset((p.a, p.b_part))
+            if k in worst:
+                keep.append((PairResult(p.a, p.b, p.b_part, worst[k], p.rule_mm, p.status, False), need))
+        return keep
+
+    def _refine_link_pairs(self, r: CheckResult, bad, samples, tool, wafer):
+        """A link-to-static pair below rule + need on its check-hull distance is re-measured with the twin's exact link
+        value (``link_value``: the vendor mesh at the park cradle, else the smaller of the point model and the vendor
+        mesh), the minimum over the samples. The base check refines a link only when the hull fails the rule; plan
+        mode needs the same refinement at rule + need, or the hull bound counts as a miss (MCORE-266). The exact
+        value is the minimum over all the samples, not the value at the hull's worst pose (CUR lift, link2 to the
+        ARM-INT P08 cradle head: hull 10.14 mm; exact 18.40 mm at that pose but 10.23 mm over the samples). The pair's
+        distance in the result becomes the exact one; pairs still short stay in ``bad``."""
+        statics = {sb.key: sb for sb in self.static}
+        keep = []
+        for p, need in bad:
+            sb = statics.get(p.b)
+            if sb is None or not self._is_link_name(p.a):
+                keep.append((p, need))
+                continue
+            slack, exact = self._exact_link_slack(p.a, sb, samples, tool, wafer, p.rule_mm)
+            if not math.isfinite(exact):
+                keep.append((p, need))
+                continue
+            q = PairResult(p.a, p.b, p.b_part, round(exact, 2), p.rule_mm, p.status, p.bound)
+            r.min_by_pair = [q if x is p else x for x in r.min_by_pair]
+            if slack < need:
+                keep.append((q, need))
+        return keep
+
+    def _exact_link_slack(self, link: str, sb, samples, tool, wafer, rule_mm: float) -> tuple[float, float]:
+        """The smallest exact distance less the pair's rule over the samples, and the exact distance there. A
+        structure part's rule depends on the pose (``_structure_rule``: the park cradle's fit and approach floors,
+        the seated link on its own head, named scoped contacts), so each sample takes its own rule, and samples
+        where the base check skips the pair do not count. The park exit shows why: link6 rests on its P09 cradle head
+        at park (-0.30 mm exact, a designed fit the base check skips) and that sample is not a miss of the approach
+        floor (MCORE-266)."""
+        i = next((k for k, s in enumerate(self.static) if s is sb), None)
+        struct = i is not None and bool(self._is_structure[i])
+        cradle = self._is_cradle(sb)
+        best, at = math.inf, math.inf
+        q_now = self._q_now
+        try:
+            for q in samples:
+                rule = rule_mm
+                if struct:
+                    self._q_now = q
+                    rule = self._structure_rule(link, sb)
+                    if rule is None:
+                        continue
+                for b_, m in self.placed_moving(q, tool, wafer):
+                    if b_.name == link:
+                        v, _res = self.link_value(b_, m, sb, _rot(m[:3, :3], m[:3, 3]), 0.0, cradle)
+                        if float(v) - rule < best:
+                            best, at = float(v) - rule, float(v)
+        finally:
+            self._q_now = q_now
+        return best, at
+
+    def exact_link_min(self, link: str, sb, samples, tool, wafer) -> float:
+        """The twin's exact distance (``link_value``) of a link to a static body, the minimum over the samples."""
+        exact = math.inf
+        cradle = self._is_cradle(sb)
+        for q in samples:
+            for b_, m in self.placed_moving(q, tool, wafer):
+                if b_.name == link:
+                    v, _res = self.link_value(b_, m, sb, _rot(m[:3, :3], m[:3, 3]), 0.0, cradle)
+                    exact = min(exact, float(v))
+        return exact
+
+    def _is_link_name(self, name: str) -> bool:
+        return name.startswith("link") or name == "base_link"
+
+    def _split_zones(self, path_deg, tool, step_mm, q_start):
+        """The path's samples in runs of the same slow-zone flag (neighbouring runs share their boundary sample)."""
+        S = sample_path(([q_start] if q_start else []) + list(path_deg), tool, step_mm)
+        flags = [self.slow_zone_at(q, tool) for q in S]
+        # a zone run takes the samples on both sides of its boundary (the arm stops into a zone entry for the lead-in
+        # and leaves it from the zone speed); a free run stops short of them
+        runs, i, n = [], 0, len(S)
+        while i < n:
+            j = i
+            while j + 1 < n and flags[j + 1] == flags[i]:
+                j += 1
+            if flags[i]:
+                runs.append((S[max(0, i - 1): min(n, j + 2)], True))
+            else:
+                a_, b_ = i + (1 if i > 0 else 0), j - (1 if j < n - 1 else 0)
+                if b_ >= a_:
+                    runs.append((S[a_: b_ + 1], False))
+            i = j + 1
+        return runs, flags
+
+    @staticmethod
+    def _merge(results: list[CheckResult]) -> CheckResult:
+        rank = {"ok": 0, "amber": 1, "red": 2}
+        worst = max(results, key=lambda r: rank[r.status])
+        out = CheckResult(all(r.ok for r in results), worst.status,
+                          joint_margin_deg=min(r.joint_margin_deg for r in results))
+        best: dict[tuple, PairResult] = {}
+        for r in results:
+            for p in r.min_by_pair:
+                k = (p.a, p.b, p.b_part) if p.b == "SELF" else (p.a, p.b)
+                if k not in best or p.distance_mm < best[k].distance_mm:
+                    best[k] = p
+            out.violations += list(r.violations)
+            out.messages += list(r.messages)
+        out.min_by_pair = sorted(best.values(), key=lambda p: p.distance_mm)
+        return out
+
     def check_path(self, path_deg: list[list[float]], tool: str | None = None, wafer: bool = False,
                    own_station: str | None = None, contact_ok: bool = False, step_mm: float = 4.0,
                    q_start: list[float] | None = None) -> CheckResult:
+        pc = self.plan_clearance() if self._tilt_plan > 0 else None
+        if pc and pc.get("slow_zone_mm") and self.zone_split and not self.plan_slow_zone:
+            runs, flags = self._split_zones(path_deg, tool, step_mm, q_start)
+            if any(flags):   # the slow-zone runs with the slow-zone D, the rest as transit
+                res = []
+                for samples, zone in runs:
+                    self.plan_slow_zone = zone
+                    try:
+                        res.append(self._check_path_any(samples if len(samples) > 1 else samples * 2, tool, wafer,
+                                                        own_station, contact_ok, step_mm, None))
+                    finally:
+                        self.plan_slow_zone = False
+                return self._merge(res)
+        return self._check_path_unsplit(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
+
+    def _check_path_unsplit(self, path_deg: list[list[float]], tool: str | None = None, wafer: bool = False,
+                            own_station: str | None = None, contact_ok: bool = False, step_mm: float = 4.0,
+                            q_start: list[float] | None = None) -> CheckResult:
         """`_check_path` (Python) or the native checker, per `self.checker` (CHECKER_ENV). Both apply the paddle tilt
-        rule with a wafer (`tilt_bound_deg`) on their samples (`_with_tilt`)."""
+        rule with a wafer (`tilt_bound_deg`) on their samples (`_with_tilt`), and in plan mode the plan clearance
+        margin (`_with_clearance`)."""
         return self._check_path_any(path_deg, tool, wafer, own_station, contact_ok, step_mm, q_start)
 
     def _check_path_any(self, path_deg, tool=None, wafer=False, own_station=None, contact_ok=False, step_mm=4.0,
@@ -1166,7 +1655,7 @@ class Twin:
         rank = {"ok": 0, "amber": 1, "red": 2}
         own = tuple(own_station) if isinstance(own_station, (list, tuple)) else own_station
         scene_key = (tool, bool(wafer), own, contact_ok, frozenset(self.absent),
-                     tuple(sorted(self.articulation_values.items())), self._scoped_off)
+                     tuple(sorted(self.articulation_values.items())), self._scoped_off, self.refine_extra())
         cache = self.__dict__.setdefault("_pose_cache", {})
         for qd in samples:
             pkey = (tuple(float(v) for v in qd), *scene_key)
@@ -1200,7 +1689,18 @@ class Twin:
             out.status, out.ok = "red", False
         elif out.violations:
             out.status, out.ok = "amber", False
-        return self._with_tilt(out, samples, tool, wafer)
+        return self._with_clearance(self._with_tilt(out, samples, tool, wafer), samples, tool, wafer, own_station,
+                                    contact_ok)
+
+
+def dense_samples(samples, step_deg: float) -> list[list[float]]:
+    """The samples with every straight joint segment between two of them split to <= step_deg (largest joint)."""
+    out = [list(map(float, samples[0]))]
+    for a, b in itertools.pairwise(samples):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        n = max(1, math.ceil(float(np.abs(b - a).max()) / step_deg))
+        out += [list(a + (b - a) * (k / n)) for k in range(1, n + 1)]
+    return out
 
 
 def _owns(own) -> tuple:

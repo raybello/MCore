@@ -1,0 +1,129 @@
+{
+ "base_link": {
+  "triangles_full": 81594,
+  "dev": {
+   "bound_mm": 1.36,
+   "max_seen_mm": 1.321,
+   "vertex_max_mm": 1.242,
+   "splits": 704634
+  },
+  "sampled_dev_was": 0.968,
+  "cdev": {
+   "bound_mm": 15.928,
+   "max_seen_mm": 15.73,
+   "vertex_max_mm": 15.368,
+   "splits": 5598
+  },
+  "sampled_cdev_was": 15.322,
+  "s": 130.5
+ },
+ "link1": {
+  "triangles_full": 6742,
+  "dev": {
+   "bound_mm": 0.0,
+   "max_seen_mm": 0.0,
+   "vertex_max_mm": 0.0,
+   "splits": 0,
+   "identical": true
+  },
+  "sampled_dev_was": 0.476,
+  "cdev": {
+   "bound_mm": 1.098,
+   "max_seen_mm": 0.898,
+   "vertex_max_mm": 0.873,
+   "splits": 260756
+  },
+  "sampled_cdev_was": 0.851,
+  "s": 38.4
+ },
+ "link2": {
+  "triangles_full": 101836,
+  "dev": {
+   "bound_mm": 2.621,
+   "max_seen_mm": 2.582,
+   "vertex_max_mm": 2.363,
+   "splits": 243464
+  },
+  "sampled_dev_was": 2.492,
+  "cdev": {
+   "bound_mm": 14.724,
+   "max_seen_mm": 14.531,
+   "vertex_max_mm": 13.489,
+   "splits": 7493
+  },
+  "sampled_cdev_was": 13.073,
+  "s": 50.1
+ },
+ "link3": {
+  "triangles_full": 77100,
+  "dev": {
+   "bound_mm": 0.885,
+   "max_seen_mm": 0.845,
+   "vertex_max_mm": 0.845,
+   "splits": 1814414
+  },
+  "sampled_dev_was": 0.818,
+  "cdev": {
+   "bound_mm": 16.63,
+   "max_seen_mm": 16.431,
+   "vertex_max_mm": 16.231,
+   "splits": 13645
+  },
+  "sampled_cdev_was": 16.172,
+  "s": 348.1
+ },
+ "link4": {
+  "triangles_full": 57184,
+  "dev": {
+   "bound_mm": 0.421,
+   "max_seen_mm": 0.381,
+   "vertex_max_mm": 0.278,
+   "splits": 3732498
+  },
+  "sampled_dev_was": 0.517,
+  "cdev": {
+   "bound_mm": 27.64,
+   "max_seen_mm": 27.442,
+   "vertex_max_mm": 27.264,
+   "splits": 1029
+  },
+  "sampled_cdev_was": 27.309,
+  "s": 644.0
+ },
+ "link5": {
+  "triangles_full": 45182,
+  "dev": {
+   "bound_mm": 0.266,
+   "max_seen_mm": 0.226,
+   "vertex_max_mm": 0.226,
+   "splits": 3608170
+  },
+  "sampled_dev_was": 0.442,
+  "cdev": {
+   "bound_mm": 19.376,
+   "max_seen_mm": 19.179,
+   "vertex_max_mm": 19.179,
+   "splits": 867
+  },
+  "sampled_cdev_was": 19.104,
+  "s": 694.6
+ },
+ "link6": {
+  "triangles_full": 39888,
+  "dev": {
+   "bound_mm": 0.178,
+   "max_seen_mm": 0.138,
+   "vertex_max_mm": 0.138,
+   "splits": 7713326
+  },
+  "sampled_dev_was": 0.386,
+  "cdev": {
+   "bound_mm": 4.966,
+   "max_seen_mm": 4.766,
+   "vertex_max_mm": 4.766,
+   "splits": 10821
+  },
+  "sampled_cdev_was": 4.737,
+  "s": 1389.3
+ }
+}

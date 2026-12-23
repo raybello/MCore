@@ -187,6 +187,143 @@ put the column block 2 mm under link2 on CUR-HOT. Result: 0 mm³ with every unit
 strokes 99.999 % in PhysX, 32/32 SW-ORC plans, transits re-planned, every support margin ≥ 2 (smallest × 2.4, the
 tie-rod). ICD-01 records the envelope as a named exception (PGM-REQ). Details: ARM-INT design §6.2 "Step 0".
 
+## Amendment 2026-12-20: Phase 4, speed-only policy and the classic timing baseline ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/))
+
+**Owner decision (2026-12-20, through the coordinator):** from Gen 3 on, the policy has **no position residual**.
+- The arm follows the planned, twin-checked reference path exactly (`Cell.plan_transit`, proven by the native interval
+  proof). The policy outputs only the timing along that path (its speed along the reference).
+- Gen 0-2 keep their position residual. Their results are reproduced with `Generation.residual = True`; removing that
+  code path would break reproducing them, so it stays.
+
+**Why.** The residual's margin gate bounded the position offset by the reference's margin. That is a bound at the
+sampled profile points only (every 1.5 deg), not between them.
+- Counterexample: on recipe-0018 the exact static margin drops from 3.4 to 2.2 mm within 0.2 deg. At refine 100 mm the
+  check on model distances fails on 7 episodes, worst -0.91 mm.
+- The Gen 1 and Gen 2 safety results rest on the native grading with the interval proof, not on the gate.
+- With the gate's measured margins it was also active on 100 % of steps in every variant:
+- the first gaps, the exact gaps ([MCORE-274](https://plane.raybello.com/voltpak/browse/MCORE-274/)), refine 100 mm,
+  and the per-pair self bound;
+- the largest offset was 0.38 deg.
+
+An inactive gate needs about 94 mm of margin, and the cell's static clearance along the references has a median of
+about 36 mm. The cycle did not move: 4.82 s against 4.75 s at zero offset. The position residual adds risk and review
+cost for no cycle gain.
+
+**The classic baseline.** Gen 4 must be at least as fast as a classic time-optimal path parameterization of the same
+references under the same limits:
+- the method: TOPP-RA (Pham & Pham 2018) in `mcore_isaac_rl.topp`;
+- the solver: `scripts/p4_baseline.py`;
+- the playback: `p4_eval.py --baseline`, with the same drive and native grading.
+
+| Limit | Value | Source |
+|---|---|---|
+| joint speed | 60 deg/s (Chebyshev arc) | SW-ORC `devices/arm.py` `JOINT_SPEED_DEG_S` |
+| path / joint acceleration | 2 rad/s² | the drive (`TransitConfig.path_decel_rad_s2`) |
+| corner velocity jump | 0.10 rad/s | the drive (`TransitConfig.corner_dv_rad_s`) |
+| TCP speed | 0.95 × the twin's TCP cap | the drive's step scaling |
+| joint torque | B601-DM URDF limits / 1.15 | inverse dynamics with PhysX's M, Coriolis and gravity; 1.15 covers the Gen 3 / 4 model-error and payload DR |
+| wafer no-slip | friction cone at μ_s 0.12 with the vacuum force at the largest wafer mass | `p4_spec.dr_ranges`, `wafer_physics.VacuumSpec` |
+| paddle tilt | 30 deg | geometric; holds on the reference |
+
+The 50 ms policy step checked corner speeds only at the step's start, so a step could cross a corner up to about 3 ×
+faster than the 0.10 rad/s limit. For Gen 3 / 4 and the baseline playback, the corner speed now holds for every step
+that crosses a waypoint (`TransitConfig.strict_corners`), so the two are compared under identical semantics.
+
+**Gen 4 gate (added):**
+- the mean cycle on the held-out legs is at least as fast as the baseline's PhysX playback on the same legs;
+- 0 red, 0 drop, and slip within the limit under DR.
+
+If the policy does not beat the baseline, that is reported, the runtime uses the baseline, and Isaac Sim stays the
+test tool.
+
+**Minimum speed (coordinator 2026-12-21).**
+- **What the policy may change:** only the speed along the reference, now with a floor of 0.05 x the joint cap
+  (3 deg/s) until the end of the leg. The floor is applied before every limit, so it never changes one.
+- **Why:** a Gen 4 policy stalled at rest on one leg (its previous-speed observation at 0 reinforced zero speed).
+- **Success rate:** the gated rate excludes injected vacuum-loss episodes. Each must show the safe stop with no red;
+  the raw rate is reported beside the gated one.
+
+**Vacuum loss: a safe stop on the path (coordinator 2026-12-21).** After a detected loss (50 ms, ARM-WEE-R03) the arm
+decelerates along the reference and holds. The deceleration is at most 2 rad/s² and limits the TCP to μ_min·g; there is
+no off-path motion (`TransitConfig.residual = False`). The same response applies to the baseline.
+
+These are the unmitigated case: the vacuum force vanishes at the loss. The owner treats vacuum loss as a failure mode to
+prevent with a more robust vacuum supply (a separate change); the fork is not redesigned. The Gen 2 policy's off-path
+recovery failed: 0/63 inside the vacuum envelope kept the slip within 0.25 mm, and 8 ended in a native collision. Recovery off the path is SW-ORC planner work (design Q17). The paddle spends 54-85 % of wafer
+transit time above the friction angle, under an unmitigated loss. The SAF-HAZ FMEA has no row for the wafer
+leaving the paddle in transit.
+
+**The GPU success flag (coordinator 2026-12-21).**
+- A GPU episode counts as a success only with no twin violation, red, drop or slip failure at any step.
+- It must also have a GPU margin of at least 1 mm; under that margin the native grade decides.
+- The earlier at-goal flag over-stated Gen 3 / 4: 98.5-99.0 % became 85.3-86.8 %, policy and control alike. Old and
+  new values: `isaac-rl/runs/p4/success_rereport.md`.
+
+**Drive mode (c), the default (coordinator 2026-12-21; bench confirmation MCORE-273).**
+- **What:** the drive's integral is on at every speed, with a 0.5/s leak and the anti-windup clamp, plus an online
+  per-joint scale on the gravity feedforward learned from the integral at rest or slow.
+- **Where:** the default in the simulation (speed-only generations, the TOPP-RA baseline) and in the SW-ORC drive-mode
+  spec.
+- **Effect:**
+  - under the Phase 4 DR (feedforward +-15 %, stated with it), the largest executed-vs-reference displacement fell
+    from 10.8 to 2.4 mm over 7 DR runs;
+  - no anti-windup saturation, and a lower settle overshoot (p99 2.5 -> 1.7 mm);
+  - GPU success on Gen 3 rose from 85.6 to 94.1 %.
+- **Hand-off slow zones** (<= 100 mm/s after a lead-in rest at the zone entry) keep their own, smaller D (<= 0.7 mm).
+
+**The clearance rules apply to the executed arm (owner decision 2026-12-21; SW-ORC design 8.3 and Q18).**
+- **The rule.**
+  - The ICD-03 / ICD-10 / design 8.3 clearances hold for the arm as it moves.
+  - The SW-ORC planner keeps the commanded path at rule + 0.5 mm + D(body, speed class), and the relative D for self
+    pairs.
+  - D is the measured largest executed-vs-reference displacement under the Phase 4 DR (not the sum of per-joint
+    maxima, which stays as a documented upper bound).
+- **Policy and baseline.** The speed-only policy and the TOPP-RA baseline follow these references, so both inherit
+  the margin; the policy contract is unchanged.
+- **Tracking assumption.**
+  - D is a simulation number: the PhysX drive model with the feedforward model error +-15 %, payload +-10 %.
+  - The error is gravity sag and does not fall with speed. With the settle integral kept on during slow motion it falls
+    to a fraction (SW-ORC Q18).
+  - The measured B601-DM drive (MCORE-273) must replace it before the margin is final.
+- **No training until the owner has decided the re-plan table** (unplannable legs, slow zones). Generator:
+  `twin-native/bench/replan_report.py`.
+
+**The seat-contact excuse is the wafer's (coordinator 2026-12-22).** The twin excused a fork (neck, tines) contact on
+seat faces like the wafer's, so the fork could pass 0.97 mm into the CUR-HOT M02 tine channels.
+- Now only the wafer keeps that excuse at every station.
+- The fork is excused only on fork-seat faces: its own rack cradle (ARM-RCK slot 5) and a wafer modelled in a station's
+  CAD (PRS-CHK).
+- Against any other seat part the fork has rule 0, and so 0 + 0.5 + D_slow in plan mode.
+- This holds in the Python twin and the native checker, with parity tests. The GPU evaluator checks transits only and
+  has no seat excuse.
+- Details: SW-ORC design 8.3.
+
+**Twin distances are lower bounds; the vendor mesh is the nominal part (coordinator 2026-12-22).**
+- Every distance the twin reports is a lower bound of the exact one.
+  - Far-field bound rows now subtract the tessellation deviations.
+  - Link deviations are rigorous one-sided Hausdorff bounds, not sampled maxima.
+  - Exact link distances below 30 mm are re-measured on the full-resolution vendor mesh.
+  - Plan mode refines a link pair's hull bound before it counts as a miss.
+- The vendor B601-DM collision mesh is taken as the nominal part. The arm's manufacturing tolerance belongs to the
+  tracking (D) and repeatability (ICD-03 ±0.2 mm) terms, not to the geometry.
+- Details: SW-ORC design 8.3.
+
+**Near self pairs are contact only (coordinator 2026-12-22).**
+- Links i and i+2 are joined through one joint, and the joint limits keep them apart, not clearance. Their closest
+  approach is structural, set by the two joints between them.
+- So they keep rule 0 with no plan margin and no D. The ≥ 10° joint-limit guard holds them, against a measured
+  tracking error of ≤ 0.18° per joint.
+- Every other self pair keeps rule + 0.5 + D, and the planner now applies the same per-pair need.
+- They are proven by a static certificate, not the interval proof (coordinator 2026-12-23). Over each pair's
+  guarded 2-D joint box, branch and bound on the full vendor meshes certifies a minimum > 0. Lowest is link4–link6:
+  ≥ 0.75 mm certified, 1.50 mm sampled. The proof refuses a leg on a near pair only if the certificate is stale or
+  not positive, or if the leg leaves the guarded box.
+- The whole-path check measures a short self pair at its need: its exact distance decides, not the hull bound that
+  cleared the plain rule. This is a measurement fix, not a rule.
+- A link-to-structure pair is refined per sample at that sample's own rule, so the seated fit at park is not a miss
+  of the approach floor (measurement fix).
+- Details: SW-ORC design 8.3.
+
 ## Phase 6 carry-forward
 
 - **Worst-case friction:** training uses μ_d = μ_s (Phase 2), and PhysX's slip onset follows μ_d. The Phase 6

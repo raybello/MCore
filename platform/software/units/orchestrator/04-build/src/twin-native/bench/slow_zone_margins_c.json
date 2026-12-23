@@ -1,0 +1,423 @@
+{
+ "plane_item": "MCORE-266",
+ "margins": [
+  {
+   "plan": "place WET-BNC",
+   "ok": false,
+   "status": "amber",
+   "s": 1.1,
+   "clearance": [
+    {
+     "a": "fork-neck",
+     "b": "WET-EXH|WET-EXH.shutter",
+     "part": "plan clearance margin (shutter)",
+     "distance_mm": 3.79,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-neck",
+     "b": "WET-EXH|WET-EXH.shutter",
+     "part": "plan clearance margin (shutter)",
+     "distance_mm": 3.78,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-neck",
+     "b": "WET-EXH|WET-EXH.shutter",
+     "part": "plan clearance margin (shutter)",
+     "distance_mm": 3.79,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-neck",
+     "b": "WET-EXH|WET-EXH.shutter",
+     "part": "plan clearance margin (shutter)",
+     "distance_mm": 3.79,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-neck",
+     "b": "WET-EXH|WET-EXH.shutter",
+     "part": "plan clearance margin (shutter)",
+     "distance_mm": 3.79,
+     "need_mm": 4.2
+    }
+   ],
+   "other": [],
+   "worst": "fork-neck-WET-EXH|WET-EXH.shutter 3.78 < 4.2"
+  },
+  {
+   "plan": "pick WET-BNC",
+   "ok": false,
+   "status": "amber",
+   "s": 1.0,
+   "clearance": [
+    {
+     "a": "fork-neck",
+     "b": "WET-EXH|WET-EXH.shutter",
+     "part": "plan clearance margin (shutter)",
+     "distance_mm": 3.79,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-neck",
+     "b": "WET-EXH|WET-EXH.shutter",
+     "part": "plan clearance margin (shutter)",
+     "distance_mm": 3.78,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-neck",
+     "b": "WET-EXH|WET-EXH.shutter",
+     "part": "plan clearance margin (shutter)",
+     "distance_mm": 3.78,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-neck",
+     "b": "WET-EXH|WET-EXH.shutter",
+     "part": "plan clearance margin (shutter)",
+     "distance_mm": 3.78,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-neck",
+     "b": "WET-EXH|WET-EXH.shutter",
+     "part": "plan clearance margin (shutter)",
+     "distance_mm": 3.78,
+     "need_mm": 4.2
+    }
+   ],
+   "other": [],
+   "worst": "fork-neck-WET-EXH|WET-EXH.shutter 3.78 < 4.2"
+  },
+  {
+   "plan": "place CTS-SPN",
+   "ok": false,
+   "status": "amber",
+   "s": 1.2,
+   "clearance": [
+    {
+     "a": "fork-neck",
+     "b": "CTS-SPN",
+     "part": "plan clearance margin (C01 BLDC motor 42BLR83-24-01 (COTS, simplified))",
+     "distance_mm": 3.58,
+     "need_mm": 4.2
+    }
+   ],
+   "other": [],
+   "worst": "fork-neck-CTS-SPN 3.58 < 4.2"
+  },
+  {
+   "plan": "pick CTS-SPN",
+   "ok": false,
+   "status": "amber",
+   "s": 1.2,
+   "clearance": [
+    {
+     "a": "fork-neck",
+     "b": "CTS-SPN",
+     "part": "plan clearance margin (C01 BLDC motor 42BLR83-24-01 (COTS, simplified))",
+     "distance_mm": 3.58,
+     "need_mm": 4.2
+    }
+   ],
+   "other": [],
+   "worst": "fork-neck-CTS-SPN 3.58 < 4.2"
+  },
+  {
+   "plan": "place CUR-HOT",
+   "ok": false,
+   "status": "amber",
+   "s": 0.4,
+   "clearance": [
+    {
+     "a": "link2",
+     "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+     "part": "plan clearance margin (ARM-INT-P08 park cradle head link3)",
+     "distance_mm": 10.23,
+     "need_mm": 10.82
+    },
+    {
+     "a": "link2",
+     "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+     "part": "plan clearance margin (ARM-INT-P08 park cradle head link3)",
+     "distance_mm": 10.14,
+     "need_mm": 10.82
+    }
+   ],
+   "other": [],
+   "worst": "link2-ARM-INT|part:ARM-INT-P08 park cradle head link3 10.14 < 10.82"
+  },
+  {
+   "plan": "pick CUR-HOT",
+   "ok": false,
+   "status": "amber",
+   "s": 0.7,
+   "clearance": [
+    {
+     "a": "link2",
+     "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+     "part": "plan clearance margin (ARM-INT-P08 park cradle head link3)",
+     "distance_mm": 10.14,
+     "need_mm": 10.82
+    },
+    {
+     "a": "link2",
+     "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+     "part": "plan clearance margin (ARM-INT-P08 park cradle head link3)",
+     "distance_mm": 10.23,
+     "need_mm": 10.82
+    }
+   ],
+   "other": [],
+   "worst": "link2-ARM-INT|part:ARM-INT-P08 park cradle head link3 10.14 < 10.82"
+  },
+  {
+   "plan": "place PRS-CHK",
+   "ok": false,
+   "status": "amber",
+   "s": 1.2,
+   "clearance": [
+    {
+     "a": "fork-neck",
+     "b": "PRS-DCK",
+     "part": "plan clearance margin (DCK-BAR)",
+     "distance_mm": 3.08,
+     "need_mm": 3.2
+    },
+    {
+     "a": "fork-neck",
+     "b": "PRS-DCK",
+     "part": "plan clearance margin (DCK-BAR)",
+     "distance_mm": 3.08,
+     "need_mm": 3.2
+    }
+   ],
+   "other": [],
+   "worst": "fork-neck-PRS-DCK 3.08 < 3.2"
+  },
+  {
+   "plan": "pick PRS-CHK",
+   "ok": false,
+   "status": "amber",
+   "s": 1.2,
+   "clearance": [
+    {
+     "a": "fork-neck",
+     "b": "PRS-DCK",
+     "part": "plan clearance margin (DCK-BAR)",
+     "distance_mm": 3.08,
+     "need_mm": 3.2
+    },
+    {
+     "a": "fork-neck",
+     "b": "PRS-DCK",
+     "part": "plan clearance margin (DCK-BAR)",
+     "distance_mm": 3.08,
+     "need_mm": 3.2
+    }
+   ],
+   "other": [],
+   "worst": "fork-neck-PRS-DCK 3.08 < 3.2"
+  },
+  {
+   "plan": "place WIO-PAL",
+   "ok": false,
+   "status": "amber",
+   "s": 0.3,
+   "clearance": [
+    {
+     "a": "fork-neck",
+     "b": "WIO-CAS",
+     "part": "plan clearance margin (WIO-CAS-P01 nest)",
+     "distance_mm": 4.02,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-neck",
+     "b": "WIO-CAS",
+     "part": "plan clearance margin (WIO-CAS-P01 nest)",
+     "distance_mm": 4.0,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-tines",
+     "b": "WIO-CAS",
+     "part": "plan clearance margin (WIO-CAS-P01 nest)",
+     "distance_mm": 4.1,
+     "need_mm": 4.16
+    },
+    {
+     "a": "fork-neck",
+     "b": "WIO-CAS",
+     "part": "plan clearance margin (WIO-CAS-P01 nest)",
+     "distance_mm": 4.02,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-tines",
+     "b": "WIO-CAS",
+     "part": "plan clearance margin (WIO-CAS-P01 nest)",
+     "distance_mm": 4.12,
+     "need_mm": 4.16
+    }
+   ],
+   "other": [],
+   "worst": "fork-neck-WIO-CAS 4.0 < 4.2"
+  },
+  {
+   "plan": "pick WIO-PAL",
+   "ok": false,
+   "status": "amber",
+   "s": 0.5,
+   "clearance": [
+    {
+     "a": "fork-neck",
+     "b": "WIO-CAS",
+     "part": "plan clearance margin (WIO-CAS-P01 nest)",
+     "distance_mm": 4.01,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-tines",
+     "b": "WIO-CAS",
+     "part": "plan clearance margin (WIO-CAS-P01 nest)",
+     "distance_mm": 4.11,
+     "need_mm": 4.16
+    },
+    {
+     "a": "fork-neck",
+     "b": "WIO-CAS",
+     "part": "plan clearance margin (WIO-CAS-P01 nest)",
+     "distance_mm": 4.0,
+     "need_mm": 4.2
+    },
+    {
+     "a": "fork-tines",
+     "b": "WIO-CAS",
+     "part": "plan clearance margin (WIO-CAS-P01 nest)",
+     "distance_mm": 4.1,
+     "need_mm": 4.16
+    },
+    {
+     "a": "fork-neck",
+     "b": "WIO-CAS",
+     "part": "plan clearance margin (WIO-CAS-P01 nest)",
+     "distance_mm": 4.02,
+     "need_mm": 4.2
+    }
+   ],
+   "other": [],
+   "worst": "fork-neck-WIO-CAS 4.0 < 4.2"
+  },
+  {
+   "plan": "place WIO-CAS slot 1",
+   "ok": true,
+   "status": "ok",
+   "s": 0.5,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  },
+  {
+   "plan": "pick WIO-CAS slot 1",
+   "ok": true,
+   "status": "ok",
+   "s": 0.7,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  },
+  {
+   "plan": "couple RCK:1",
+   "ok": true,
+   "status": "ok",
+   "s": 0.1,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  },
+  {
+   "plan": "release RCK:1",
+   "ok": true,
+   "status": "ok",
+   "s": 0.1,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  },
+  {
+   "plan": "couple RCK:2",
+   "ok": true,
+   "status": "ok",
+   "s": 0.1,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  },
+  {
+   "plan": "release RCK:2",
+   "ok": true,
+   "status": "ok",
+   "s": 0.1,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  },
+  {
+   "plan": "couple RCK:3",
+   "ok": true,
+   "status": "ok",
+   "s": 0.1,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  },
+  {
+   "plan": "release RCK:3",
+   "ok": true,
+   "status": "ok",
+   "s": 0.1,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  },
+  {
+   "plan": "couple RCK:4",
+   "ok": true,
+   "status": "ok",
+   "s": 0.1,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  },
+  {
+   "plan": "release RCK:4",
+   "ok": true,
+   "status": "ok",
+   "s": 0.1,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  },
+  {
+   "plan": "couple PRS-DCK",
+   "ok": true,
+   "status": "ok",
+   "s": 0.1,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  },
+  {
+   "plan": "release PRS-DCK",
+   "ok": true,
+   "status": "ok",
+   "s": 0.0,
+   "clearance": [],
+   "other": [],
+   "worst": null
+  }
+ ]
+}

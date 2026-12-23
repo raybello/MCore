@@ -34,6 +34,10 @@ jobs:
         run: python3 tools/assemble_cell.py
       - name: Regenerate documentation visuals from live placements, CAD, and recipes
         run: python3 tools/generate_doc_visuals.py
+      - name: Isaac Sim RL Phase 4 visuals and pages from the committed run summaries (CPU; MCORE-266)
+        run: |
+          pip install -q numpy matplotlib pyyaml
+          python3 platform/software/units/orchestrator/04-build/src/isaac-rl/scripts/p4_render_all.py --cpu
       - name: Report
         if: always()
         run: test -f build/cell_report.md && cat build/cell_report.md >> "$GITHUB_STEP_SUMMARY" || true
@@ -49,7 +53,8 @@ jobs:
       - name: Commit the render to main when it changed
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          if git diff --quiet -- docs/img/mcore-cell.png docs/generated; then
+          RL=platform/software/units/orchestrator/04-build/src/isaac-rl
+          if git diff --quiet -- docs/img/mcore-cell.png docs/generated $RL/img $RL/benchmarks docs/software/isaac-sim-rl-training.md docs/plane-updates; then
             echo "renders unchanged; nothing to commit"
             exit 0
           fi
@@ -57,7 +62,7 @@ jobs:
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/img/mcore-cell.png docs/generated README.md
+          git add docs/img/mcore-cell.png docs/generated README.md $RL/img $RL/benchmarks docs/software/isaac-sim-rl-training.md docs/plane-updates
           git commit -m "[MCORE-61] Update cell and documentation renders [skip ci]"
           git pull --rebase -q origin main
           git push origin HEAD:main
