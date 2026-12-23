@@ -1,0 +1,3 @@
+before: retired park [0.0, -75.0, -10.0, 70.0, 0.0, 0.0]: SF-13 B13 smoke 291.2 mm, SF-13 B18 heat 194.2 mm, wet-side e-stop 437.4 mm -> PASS (>= 79 mm)
+after: seated park [-147.5, -80.0, -30.0, -8.0, -8.0, -90.0]: SF-13 B13 smoke 272.7 mm, SF-13 B18 heat 181.5 mm, wet-side e-stop 378.0 mm -> PASS (>= 79 mm)
+wrote platform/electronics/units/power-safety/04-build/img/park_before_after.png

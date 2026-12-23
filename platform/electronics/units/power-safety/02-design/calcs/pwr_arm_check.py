@@ -133,9 +133,9 @@ for k, (v, w) in glob.items():
 say(f"  highest arm/tool point on any taught path: {zmax * 1e3:.0f} mm above the deck; detector underside at "
     f"{DET_BOX.lo[2] / MM:.0f} mm")
 
-qp = np.array(json.loads((ARM / "data/park.json").read_text())["q_deg"]) * D2R
+qp = np.array(json.loads((ARM / "data/park.json").read_text())["q_deg"]) * D2R   # ARM-INT seated park (MCORE-240)
 dp = elc_dist(qp, TOOLS["fork"])
-say(f"  park pose {np.round(qp / D2R).astype(int).tolist()}: smoke {dp[DET_BOX.name] * 1e3:.0f} mm, heat "
+say(f"  park pose {np.round(qp / D2R, 1).tolist()} (ARM-INT calcs/data/park.json): smoke {dp[DET_BOX.name] * 1e3:.0f} mm, heat "
     f"{dp[DET2_BOX.name] * 1e3:.0f} mm, e-stop "
     f"{dp[ES2_BOX.name] * 1e3:.0f} mm -> {'PASS' if min(dp.values()) >= 0.079 else 'FAIL'} (>= 79 mm)")
 
@@ -156,9 +156,10 @@ for b in ELC:
     zr_all = float(np.max(z_flange))
     reach_xy = rc - half <= float(np.max(r_flange))
     reachable = reach_xy and zr + 0.06 >= b.lo[2]
-    x0w = S.WALLS[0]
-    behind_wall = b.hi[0] <= x0w
-    verdict = ("outside the enclosure wall plane (x <= 40): the wall keep-out (30 mm, ARM-INT-R02) already stops a jog"
+    x0w, x1w = S.WALLS[0], S.WALLS[1]        # left and right wall planes (MCORE-257 moved the e-stop to the right)
+    behind_wall = b.hi[0] <= x0w or b.lo[0] >= x1w
+    verdict = (f"outside the enclosure wall plane (x <= {x0w / MM:.0f} or x >= {x1w / MM:.0f}): the wall keep-out "
+               "(30 mm, ARM-INT-R02) already stops a jog"
                if behind_wall else "REACHABLE in free jog -> needs a driver keep-out box" if reachable else "not reachable")
     say(f"  {b.name:28s} radius {rc * 1e3:5.0f} mm from the base axis; flange z range at that radius up to "
         f"{zr * 1e3:5.0f} mm (max anywhere {zr_all * 1e3:.0f}); body z {b.lo[2] / MM:.0f}-{b.hi[2] / MM:.0f}: {verdict}")
