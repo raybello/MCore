@@ -7,7 +7,7 @@
 #   this runner is on a public repo and must not run on untrusted code.
 #
 # Runner labels: [self-hosted, windows, rbpc, gpu]
-#   RBPC = raybello's PC; labels match RUNNERS.yml in the repo root.
+#   RBPC = raybello's PC (Windows 11 Pro, RTX 5070 Ti).
 #
 # How to run:
 #   gh workflow run rbpc-smoke.yml -R raybello/MCore --ref main
@@ -20,8 +20,6 @@ name: RBPC GPU smoke
 on:
   workflow_dispatch:
 
-if: github.repository == 'raybello/MCore'
-
 concurrency:
   group: rbpc-gpu
   cancel-in-progress: false
@@ -31,6 +29,7 @@ permissions:
 
 jobs:
   smoke:
+    if: github.repository == 'raybello/MCore'
     runs-on: [self-hosted, windows, rbpc, gpu]
     timeout-minutes: 5
 
@@ -99,58 +98,81 @@ jobs:
         if: always()
         shell: powershell
         run: |
-          # --- workspace ---
-          $ws = $env:RUNNER_WORKSPACE
-          if ($ws -and (Test-Path $ws)) {
-            # Remove _temp for this runner workspace (safe; each job gets its own).
-            $temp = Join-Path $ws "_temp"
-            if (Test-Path $temp) {
-              Remove-Item -Recurse -Force $temp -ErrorAction SilentlyContinue
-              Write-Host "Removed: $temp"
-            }
-            # Remove the checkout directory left by this job (no checkout step here,
-            # but remove any stale directory matching the repo name just in case).
-            $repoDir = Join-Path $ws "MCore"
-            if (Test-Path $repoDir) {
-              Remove-Item -Recurse -Force $repoDir -ErrorAction SilentlyContinue
-              Write-Host "Removed stale checkout: $repoDir"
-            }
+          # --- Clear RUNNER_TEMP (the shared temp folder for this job) ---
+          # RUNNER_TEMP = <runner_root>\_work\_temp (set by the runner).
+          $runnerTemp = $env:RUNNER_TEMP
+          if ($runnerTemp -and (Test-Path $runnerTemp)) {
+            Get-ChildItem -Path $runnerTemp -Force -ErrorAction SilentlyContinue |
+              ForEach-Object {
+                Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
+                Write-Host "Removed from RUNNER_TEMP: $($_.Name)"
+              }
+          }
+
+          # --- Clear GITHUB_WORKSPACE (this job's checkout folder; no checkout here) ---
+          # Remove any stale files left by a prior run, but not the directory itself.
+          $gws = $env:GITHUB_WORKSPACE
+          if ($gws -and (Test-Path $gws)) {
+            Get-ChildItem -Path $gws -Force -ErrorAction SilentlyContinue |
+              ForEach-Object {
+                Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
+                Write-Host "Removed from GITHUB_WORKSPACE: $($_.Name)"
+              }
           }
 
           # --- runner _diag logs older than 14 days ---
-          # Resolve runner root: parent of the _work folder that contains RUNNER_WORKSPACE.
-          # RUNNER_WORKSPACE = <runner_root>/_work/<repo>
-          # So: _work = grandparent of RUNNER_WORKSPACE, runner_root = its parent.
+          # Resolve runner root from RUNNER_WORKSPACE.
+          # RUNNER_WORKSPACE = <runner_root>\_work\<repo_name>
+          # Two Split-Path calls: parent = <runner_root>\_work, parent of that = <runner_root>.
           $runnerRoot = $null
           if ($env:RUNNER_WORKSPACE) {
-            $work = Split-Path (Split-Path $env:RUNNER_WORKSPACE -Parent) -Parent
-            $runnerRoot = Split-Path $work -Parent
+            $candidate = Split-Path (Split-Path $env:RUNNER_WORKSPACE -Parent) -Parent
+            # Only accept if it looks like a runner root (has _work and either _diag or .runner).
+            $hasWork  = Test-Path (Join-Path $candidate "_work")
+            $hasDiag  = Test-Path (Join-Path $candidate "_diag")
+            $hasToken = Test-Path (Join-Path $candidate ".runner")
+            if ($hasWork -and ($hasDiag -or $hasToken)) {
+              $runnerRoot = $candidate
+              Write-Host "Runner root (resolved): $runnerRoot"
+            } else {
+              Write-Host "Resolved candidate '$candidate' does not look like a runner root (missing _work + (_diag|.runner))."
+            }
           }
-          # Fallback to the documented default location if resolution failed.
-          if (-not $runnerRoot -or -not (Test-Path $runnerRoot)) {
-            $runnerRoot = "C:\Users\raymo\actions-runner"
-            Write-Host "RUNNER_WORKSPACE resolution failed; using fallback: $runnerRoot"
-          }
-          Write-Host "Runner root: $runnerRoot"
 
-          $diagDir = Join-Path $runnerRoot "_diag"
-          if (Test-Path $diagDir) {
-            $cutoff = (Get-Date).AddDays(-14)
-            $old = Get-ChildItem -Path $diagDir -File | Where-Object { $_.LastWriteTime -lt $cutoff }
-            if ($old) {
-              $old | ForEach-Object {
-                Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue
-                Write-Host "Deleted diag log: $($_.Name)"
+          # Fallback to the documented default location.
+          if (-not $runnerRoot) {
+            $fallback = "C:\Users\raymo\actions-runner"
+            $hasWork  = Test-Path (Join-Path $fallback "_work")
+            $hasDiag  = Test-Path (Join-Path $fallback "_diag")
+            $hasToken = Test-Path (Join-Path $fallback ".runner")
+            if ($hasWork -and ($hasDiag -or $hasToken)) {
+              $runnerRoot = $fallback
+              Write-Host "Runner root (fallback): $runnerRoot"
+            } else {
+              Write-Host "Fallback '$fallback' also does not look like a runner root — skipping _diag cleanup."
+            }
+          }
+
+          if ($runnerRoot) {
+            $diagDir = Join-Path $runnerRoot "_diag"
+            if (Test-Path $diagDir) {
+              $cutoff = (Get-Date).AddDays(-14)
+              $old = Get-ChildItem -Path $diagDir -File | Where-Object { $_.LastWriteTime -lt $cutoff }
+              if ($old) {
+                $old | ForEach-Object {
+                  Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue
+                  Write-Host "Deleted diag log: $($_.Name)"
+                }
+              } else {
+                Write-Host "No diag logs older than 14 days."
               }
             } else {
-              Write-Host "No diag logs older than 14 days."
+              Write-Host "_diag not found at $diagDir — skipping."
             }
-          } else {
-            Write-Host "_diag directory not found at $diagDir — skipping."
-          }
 
-          # Print runner folder size after cleanup.
-          $size = (Get-ChildItem -Recurse -Force $runnerRoot -ErrorAction SilentlyContinue |
-                   Measure-Object -Property Length -Sum).Sum
-          $sizeMB = [math]::Round($size / 1MB, 1)
-          Write-Host "Runner folder size after cleanup: $sizeMB MB"
+            # Print runner folder size after cleanup.
+            $size = (Get-ChildItem -Recurse -Force $runnerRoot -ErrorAction SilentlyContinue |
+                     Measure-Object -Property Length -Sum).Sum
+            $sizeMB = [math]::Round($size / 1MB, 1)
+            Write-Host "Runner folder size after cleanup: $sizeMB MB"
+          }
