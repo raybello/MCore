@@ -50,6 +50,7 @@ def test_concurrent_builds_while_binary_runs(iob_exe):
             stdin=subprocess.DEVNULL,
             capture_output=True,
             timeout=5,
+            check=False,
         )
         assert result.returncode in (0, 1, 2)
     finally:
@@ -73,7 +74,6 @@ def test_installed_binary_is_executable(iob_exe):
 def test_import_without_fcntl(monkeypatch):
     """Module imports cleanly and builds work when fcntl is unavailable (Windows path)."""
     import importlib
-    import mcore_iob_sim.build as bmod
 
     # Hide fcntl to simulate a Windows environment
     monkeypatch.setitem(sys.modules, "fcntl", None)
@@ -82,7 +82,7 @@ def test_import_without_fcntl(monkeypatch):
         if "mcore_iob_sim" in key:
             monkeypatch.delitem(sys.modules, key, raising=False)
 
-    import mcore_iob_sim.build as fresh_build  # noqa: PLC0415
+    fresh_build = importlib.import_module("mcore_iob_sim.build")
 
     result = fresh_build.build_host("iob_sim")
     assert result.exists()
@@ -93,8 +93,6 @@ def test_import_without_fcntl(monkeypatch):
         if "mcore_iob_sim" in key:
             monkeypatch.delitem(sys.modules, key, raising=False)
     importlib.import_module("mcore_iob_sim.build")
-    # Suppress unused-import warning for the initial import used to anchor the module name
-    _ = bmod
 
 
 @pytest.mark.skipif(

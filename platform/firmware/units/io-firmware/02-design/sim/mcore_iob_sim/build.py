@@ -95,36 +95,35 @@ def build_host(target: str = "iob_sim", force: bool = False) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     lock_path = out.parent / f"{target}.lock"
 
-    with _build_lock:
-        with open(lock_path, "w") as _lf:
-            _lock_file(_lf)
-            try:
-                # Re-check after acquiring both locks (another process may have already rebuilt).
-                if not force and out.exists() and all(out.stat().st_mtime >= d.stat().st_mtime for d in deps):
-                    return out
+    with _build_lock, open(lock_path, "w") as _lf:
+        _lock_file(_lf)
+        try:
+            # Re-check after acquiring both locks (another process may have already rebuilt).
+            if not force and out.exists() and all(out.stat().st_mtime >= d.stat().st_mtime for d in deps):
+                return out
 
-                # Compile to a temp file in the same directory (same filesystem = rename is atomic).
-                # os.replace() swaps the inode: any process running the old binary keeps its file
-                # descriptor open and is unaffected.  Writing directly to `out` would raise ETXTBSY
-                # on Linux when the binary is currently executing.
-                # mkstemp creates the file 0600; set executable bits before the atomic replace.
-                fd, tmp = tempfile.mkstemp(dir=out.parent, prefix=f"{target}.tmp.")
+            # Compile to a temp file in the same directory (same filesystem = rename is atomic).
+            # os.replace() swaps the inode: any process running the old binary keeps its file
+            # descriptor open and is unaffected.  Writing directly to `out` would raise ETXTBSY
+            # on Linux when the binary is currently executing.
+            # mkstemp creates the file 0600; set executable bits before the atomic replace.
+            fd, tmp = tempfile.mkstemp(dir=out.parent, prefix=f"{target}.tmp.")
+            try:
+                os.close(fd)
+                cmd = [_compiler(), "-std=c++17", "-O1", "-Wall", "-Wextra",
+                       f"-I{fw / 'lib' / 'iobcore'}", f"-I{fw / 'host'}", f"-I{fw / 'test'}",
+                       *map(str, srcs), "-o", tmp]
+                subprocess.run(cmd, check=True)
+                os.chmod(tmp, 0o755)
+                os.replace(tmp, out)
+            except BaseException:
                 try:
-                    os.close(fd)
-                    cmd = [_compiler(), "-std=c++17", "-O1", "-Wall", "-Wextra",
-                           f"-I{fw / 'lib' / 'iobcore'}", f"-I{fw / 'host'}", f"-I{fw / 'test'}",
-                           *map(str, srcs), "-o", tmp]
-                    subprocess.run(cmd, check=True)
-                    os.chmod(tmp, 0o755)
-                    os.replace(tmp, out)
-                except BaseException:
-                    try:
-                        os.unlink(tmp)
-                    except FileNotFoundError:
-                        pass
-                    raise
-            finally:
-                _unlock_file(_lf)
+                    os.unlink(tmp)
+                except FileNotFoundError:
+                    pass
+                raise
+        finally:
+            _unlock_file(_lf)
 
     return out
 
