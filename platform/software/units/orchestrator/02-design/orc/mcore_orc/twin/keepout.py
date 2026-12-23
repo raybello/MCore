@@ -164,16 +164,69 @@ class KeepOut:
             out += [list(qa + (qb - qa) * (k / n)) for k in range(1, n + 1)]
         return out
 
+    def aabb_gap(self, q_deg, tool: str | None, wafer: bool = True) -> float:
+        """A lower bound (mm) of the distance from every body to every grown box: the gap between each body hull's
+        bounding box and the box grown by that body's deviation + sweep / 2 (0 where they overlap)."""
+        if not self.boxes:
+            return math.inf
+        B = _bodies()
+        g = math.inf
+        for body, m in B._placed_with_frames(q_deg, tool, wafer)[1]:
+            w = B.hulls[body.name][0] @ m[:3, :3].T + m[:3, 3]
+            blo, bhi = w.min(0), w.max(0)
+            grow = self._grow(body.name)
+            for lo, hi in self._fcl:
+                d = np.maximum(0.0, np.maximum(lo - grow - bhi, blo - hi - grow))
+                g = min(g, float(np.sqrt((d * d).sum())))
+        return g
+
     def check_path(self, path_deg: list[list[float]], tool: str | None, wafer: bool = True) -> Hit | None:
-        """First sample of the joint path (current joints first) at which a body would enter a keep-out box; None if
-        the whole path stays out. A point moves at most sweep_mm between samples, so it stays within sweep_mm / 2 of
-        one of them; the box grown by that much is never entered between two passing samples."""
+        """First pose of the joint path (current joints first) at which a body would enter a keep-out box; None if
+        the whole path stays out.
+
+        Adaptive and rigorous: a straight joint segment moves every body point by at most L = sum|dq| * r_max, and
+        every point of it lies within L / 2 of one end. So a segment whose two ends both keep more than L / 2 from
+        every grown box (bounding-box gap, a lower bound) is clear. Any other segment is halved until L <= sweep_mm,
+        and its ends are then checked exactly against the boxes grown by sweep / 2. Same guarantee as checking every
+        4 mm sample, far fewer checks away from the boxes (the arm driver runs this on the control loop)."""
         if not self.boxes:
             return None
-        for i, q in enumerate(self.samples(path_deg)):
-            hits = self.pose_hits(q, tool, wafer)
-            if hits:
-                return Hit(hits[0][0], hits[0][1], i, q)
+        r = _bodies().r_max_mm
+        n = [0]
+
+        def exact(q):
+            n[0] += 1
+            hits = self.pose_hits(list(q), tool, wafer)
+            return Hit(hits[0][0], hits[0][1], n[0], list(map(float, q))) if hits else None
+
+        def gap(q):
+            return self.aabb_gap(list(q), tool, wafer)
+
+        q0 = np.asarray(path_deg[0], float)
+        g0 = gap(q0)
+        if g0 <= 0.0:
+            h = exact(q0)
+            if h:
+                return h
+        for a, b in itertools.pairwise(path_deg):
+            qa, qb = np.asarray(a, float), np.asarray(b, float)
+            stack = [(qa, qb, gap(qa), gap(qb))]
+            while stack:
+                x, y, gx, gy = stack.pop()
+                half = float(np.abs(y - x).sum()) * K.D2R * r / 2.0
+                if gx > half and gy > half:
+                    continue
+                if 2.0 * half <= self.sweep_mm:
+                    for q, gq in ((x, gx), (y, gy)):
+                        if gq <= 0.0:
+                            h = exact(q)
+                            if h:
+                                return h
+                    continue
+                mid = (x + y) / 2.0
+                gm = gap(mid)
+                stack.append((mid, y, gm, gy))   # right half after the left one: the first hit in path order
+                stack.append((x, mid, gx, gm))
         return None
 
     def min_gap_mm(self, q_deg, tool: str | None, wafer: bool = True) -> dict[str, float]:

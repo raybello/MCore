@@ -375,6 +375,10 @@ to the hardware barriers; none of them is a barrier, and no API, mode or script 
     and the wafer (always counted with the fork). Any contact refuses the whole move with **ARM_E05**, and the arm
     does not start. A point stays within 2 mm of a passing sample, so between two passing samples no body enters the
     box. The 30 mm detector margin is therefore kept in full; the 2 mm and the deviation are added on top of it.
+    The walk is adaptive, with the same guarantee: a segment whose two ends both keep more than half its swept
+    length from every grown box is clear, since every point of it lies within that distance of one end. The gap
+    used is the bounding-box gap, a lower bound. Any other segment is halved down to the 4 mm step. Park → hub takes
+    28 ms instead of 0.42 s, so the gate does not stall the control loop (MCORE-248).
   - *Layer 2, the twin.* The boxes are static bodies of group `KEEPOUT` with rule 0 mm: touching one is red. Plans,
     dry runs and the engine's motion check refuse such a path. That includes `POST /manual/jog` (`move_joints`).
     The detectors themselves keep their 20 mm ELC rule.
