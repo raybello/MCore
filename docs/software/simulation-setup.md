@@ -222,8 +222,14 @@ tasks (Isaac Sim, reinforcement-learning training). It is registered with the la
 `[self-hosted, windows, rbpc, gpu]`.
 
 **Smoke test.** A manual-only workflow verifies the runner is healthy — `nvidia-smi` present and
-responsive, driver version, GPU memory and utilisation, and running compute processes — and cleans up
+responsive — and prints GPU numbers only: name, driver version, memory used/total, utilisation and
+temperature. It prints no process table, no process names, and no personal data. It cleans up
 its own workspace and old runner `_diag` logs (files older than 14 days).
+
+**Log privacy.** This repository is public. Runner logs on `raybello/MCore` must never list desktop
+programs, usernames in process names, or other personal data. The smoke job enforces this by using
+`nvidia-smi --query-gpu=...` (never bare `nvidia-smi`). The `check_rbpc_smi` test in `gate-check.yml`
+fails any PR that introduces a bare `nvidia-smi` call without `--query-gpu` on an rbpc runner.
 `rbpc-smoke.yml` is the only RBPC workflow on `main` until PR #112 lands.
 
 ```sh

@@ -107,7 +107,10 @@ jobs:
           $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
           & $env:PY scripts/render_p2b_lids.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $env:PY scripts/render_p2b_lids.py --gif --lid CUR-HOT.lid; if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & $env:PY scripts/verify_p2b_cameras.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/verify_p2b_cameras.py --phase scope; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/verify_p2b_cameras.py --phase up; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/verify_p2b_cameras.py --phase frames; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/verify_p2b_cameras.py --phase report; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Phase 2b · live camera clips (img/p2b_cam_*_live.gif; the SW-UI screenshots have no generator yet)
         working-directory: ${{ env.RL }}
         run: |
