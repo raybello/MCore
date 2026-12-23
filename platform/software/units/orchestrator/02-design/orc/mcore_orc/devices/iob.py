@@ -114,10 +114,16 @@ class SimIob:
         await self.driver.run_deferred("heater/1/lid", action="close", timeout=6.0)  # V21 opens at power-up
         return self.driver
 
+    # The simulator's virtual-time stepper waits this long in real time. Its 5 s request default could trip while a
+    # synchronous twin check holds the event loop (a test cell without the off-loop planner, Python checker under the
+    # plan clearance table: ~8 s); the DeviceTimeout then ended the SimClock runner and every sleeper hung (MCORE-266).
+    # The simulator still answers in milliseconds; this only bounds a dead subprocess.
+    STEP_TIMEOUT_S = 60.0
+
     async def advance(self, dt: float) -> None:
         tr = self.driver.t
-        await tr.request("ping")
-        await tr.request("sim", "advance", args={"s": dt})
+        await tr.request("ping", timeout=self.STEP_TIMEOUT_S)
+        await tr.request("sim", "advance", timeout=self.STEP_TIMEOUT_S, args={"s": dt})
 
     async def param(self, name: str, value: float | bool) -> None:
         await self.driver.t.request("sim", "param", args={"name": name, "value": value})

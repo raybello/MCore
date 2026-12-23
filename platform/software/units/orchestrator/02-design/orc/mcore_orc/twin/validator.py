@@ -1476,6 +1476,11 @@ class Twin:
         tbl = {frozenset((p.a, p.b_part)): need for p, need in todo}
         worst = {}
         for q in samples:
+            # the base check's own rows at this sample (cached): a pair clear of rule + need here needs no exact query
+            rows0 = self.selfcheck.check(q, tool, wafer)
+            if not any(frozenset((s.a, s.b_part)) in tbl and s.distance_mm - s.rule_mm < tbl[frozenset((s.a, s.b_part))]
+                       for s in rows0):
+                continue
             for s in self.selfcheck.check(q, tool, wafer, margin=tbl):
                 k = frozenset((s.a, s.b_part))
                 if k in tbl and s.status != "ok" and s.distance_mm < worst.get(k, math.inf):
