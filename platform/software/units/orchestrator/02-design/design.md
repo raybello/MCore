@@ -378,6 +378,11 @@ to the hardware barriers; none of them is a barrier, and no API, mode or script 
   - *Layer 2, the twin.* The boxes are static bodies of group `KEEPOUT` with rule 0 mm: touching one is red. Plans,
     dry runs and the engine's motion check refuse such a path. That includes `POST /manual/jog` (`move_joints`).
     The detectors themselves keep their 20 mm ELC rule.
+  - *Native checker fix found by the rule-0 boxes.* The native path check skipped a contact sample as "already
+    recorded this deep" when the pair's recorded row was a near miss that rounds to 0.00 mm but is not a contact
+    (status ok). The pruned and unpruned runs then disagreed (`twin-native/tests/test_safety.py`
+    `test_early_exit_never_changes_a_result`). Now it skips only when that row is already red; the pose-level skip
+    needs a value below 0. The Python checker never had this skip. The change can only report more contacts.
   - *What it found.* One stored wafer leg (CUR-HOT exit → wafer hub) took link4 into the B18 box: it passed within
     30 mm of the heat detector, although it kept the 20 mm ELC rule. It is re-planned (§8.5). Every taught hand-off
     and tool path, park and both hubs clear the boxes. Park keeps 232 mm to the B13 box and 136 mm to the B18 box.

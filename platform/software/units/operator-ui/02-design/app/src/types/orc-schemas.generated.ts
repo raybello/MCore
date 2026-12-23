@@ -56,6 +56,27 @@ sources?: string[]
 signed_by?: (string | null)
 status?: ("draft" | "frozen")
 /**
+ * PRC-RCP-R06: date of the owner signature (PRC-RCP Q12)
+ */
+signed_date?: (string | null)
+/**
+ * PRC-RCP-R06: repo paths of the DOE results the values come from (PRC-RCP Q12)
+ */
+data?: string[]
+/**
+ * PRC-RCP-R06: repo path of the SPC limits file (PRC-RCP Q12)
+ */
+spc?: (string | null)
+/**
+ * PRC-RCP-R13: material lots, filled at run time (PRC-RCP Q12)
+ */
+materials?: {
+name: string
+lot?: (string | null)
+opened?: (string | null)
+life_h?: (number | null)
+}[]
+/**
  * once per run, before the first wafer
  */
 start?: Step[]
