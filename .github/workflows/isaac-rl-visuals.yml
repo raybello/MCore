@@ -86,6 +86,17 @@ jobs:
       - name: Reset tracked files only
         run: |
           git reset --hard HEAD; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify the native twin and SW-ORC are built from this checkout (no installs in this workflow)
+        run: |
+          # after checkout: compares the preset environments with this commit's source (tools/rbpc_twin_check.py).
+          # A failure means: rebuild the native twin on RBPC (docs/operations/rbpc-actions-runner.md).
+          $ws = $env:GITHUB_WORKSPACE
+          $wslws = '/mnt/' + $ws.Substring(0, 1).ToLower() + ($ws.Substring(2) -replace '\\', '/')
+          wsl -e bash -lc "cd ~ && $env:WSL_TWIN_PY $wslws/tools/rbpc_twin_check.py native && $env:WSL_TWIN_PY $wslws/tools/rbpc_twin_check.py orc"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Push-Location $env:USERPROFILE
+          foreach ($p in @($env:PY, $env:ORC_PY)) { & $p "$ws\tools\rbpc_twin_check.py" orc; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
+          Pop-Location
       - name: Phase 1 · USD assets (outputs/, not committed) and RTX views (img/p1_*)
         working-directory: ${{ env.RL }}
         run: |
