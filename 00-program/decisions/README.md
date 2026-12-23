@@ -1,8 +1,8 @@
 # Architecture decision records
 
 Owner: PGM-RSK (MCORE-63). Template: `ADR-template.md`. Supporting numbers: `calcs/`.
-An ADR is changed only by a superseding ADR once accepted. Gate M0 requires ADR-0001…0006 accepted
-(plan 10.2); this review proposes that M0 also covers 0007…0015 (Proposed plan change P1).
+An ADR is changed only by a superseding ADR once accepted. Gate M0 requires ADR-0001…0015 accepted
+(plan.md section 10.2; 0007…0015 added by Proposed plan change P1). All 15 are accepted (`00-program/gates/M0.md` row 4, 2026-12-23).
 
 | ADR | Title | Status |
 |---|---|---|
