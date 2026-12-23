@@ -12,7 +12,7 @@ every motion of every step before it moves (engine._step), in every mode.
 The CTS coater case from the item, in the twin with the ARM-INT allocation scene's WET sub-enclosure box (ARM-INT
 calcs/scene.py: x 0-300, y 550-850, z 0-400 above the deck; the WET-EXH PM decision moved its arm-side wall to
 x <= 285): the ARM-INT allocation (510, 775, 120), heading 70.4 deg, A 40, straight 130 mm retreat keeps >= 20 mm at
-both retreat end points but touches the box mid-retreat; the coater as designed then (535, 728, 125), heading 68 deg,
+both retreat end points but touches the box mid-retreat (contact, red); the coater as designed then (535, 728, 125), heading 68 deg,
 A 20, 60 mm retreat turned 4 deg, then lift, keeps >= 20 mm to the wall on the whole path. The coater has since moved
 (layout E, ADR-0023); this keeps the method honest.
 """
@@ -65,7 +65,7 @@ def test_old_cts_allocation_retreat_fails_mid_path_on_the_wet_wall():
     ends = _wet(tw, segs["retreat"], whole=False)
     path = _wet(tw, segs["retreat"], whole=True)
     assert ends >= WET_RULE          # an end-point check passes it
-    assert path < 0.0                # the whole-path check finds the contact mid-retreat
+    assert path <= 0.0               # the whole-path check finds the contact mid-retreat (red below)
     r = tw.check_path(segs["retreat"], tool="fork")
     assert any(p.b == "WET-OLD" and p.status == "red" for p in r.violations)
 

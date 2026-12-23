@@ -92,7 +92,7 @@ def test_recipes_and_plan(client):
     h, _ = login(client, "op", "pw-op")
     rs = {r["name"] for r in client.get("/api/v1/recipes", headers=h).json()["recipes"]}
     assert "tv1" in rs
-    assert client.get("/api/v1/recipes/tv1", headers=h).json()["version"] == "0.1.0"
+    assert client.get("/api/v1/recipes/tv1", headers=h).json()["version"] == "0.2.0"
     assert client.get("/api/v1/recipes/nope", headers=h).status_code == 404
     text = b"name: mine\nversion: 1.0.0\nflow:\n  - {action: wait, args: {s: 1}}\n"
     r = client.post("/api/v1/recipes", files={"file": ("mine.yaml", io.BytesIO(text), "application/yaml")},

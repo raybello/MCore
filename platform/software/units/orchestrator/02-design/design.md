@@ -383,7 +383,7 @@ to the hardware barriers; none of them is a barrier, and no API, mode or script 
     and tool path, park and both hubs clear the boxes. Park keeps 232 mm to the B13 box and 136 mm to the B18 box.
   - *Tests* (`tests/test_keepout.py`). A free jog toward each detector, in development mode, is refused before the
     arm moves. Jogging in 1° steps toward each detector, every accepted step leaves the arm outside the box, and the
-    refusal comes within 40 mm of it. A pose inside a box is red in the twin.
+    refusal comes with the last accepted pose 2.6 mm (B13) and 2.3 mm (B18) outside the box. A pose inside a box is red in the twin.
 * **Holding torque at park ([MCORE-250](https://plane.raybello.com/voltpak/browse/MCORE-250/); ARM-INT calcs L,
   review.md item 32).**
   - *Why.* Seated on the cradle columns, the arm and the columns share a sideways mode of **≥ 23 Hz** (a lower bound).
@@ -473,8 +473,8 @@ The detector keep-out boxes (§7, MCORE-168) are static bodies of group `KEEPOUT
   - The CTS coater case from the item, in a twin scene that holds only the ARM-INT allocation's WET sub-enclosure box
     (x ≤ 300, y 550–850, z 0–400 above the deck). The ARM-INT allocation (510, 775, 120), heading 70.4°, A 40, straight
     130 mm retreat, clears the box by 31.3 and 20.3 mm at the two retreat end points, so an end-point check passes
-    it. The whole-path check finds **contact (−0.9 mm, red)** mid-retreat. ARM-INT's point model gave −8.4 mm; the
-    twin reports a lower bound on the vendor meshes.
+    it. The whole-path check finds **contact (red)** mid-retreat, around 70 mm into it, where link3 and link4 touch the box.
+    ARM-INT's point model gave 8.4 mm into it.
   - The coater as designed then (535, 728, 125), heading 68°, A 20, 60 mm retreat turned 4°, then lift, with the
     WET wall at x ≤ 285: **≥ 20.3 mm** to the wall on every segment (rule 20; CTS-SPN measured 20.5 mm).
   - Every hand-off and tool segment is sampled at ≤ 4 mm (to within 0.05 mm of IK tolerance) and ≤ 1°.
@@ -690,6 +690,30 @@ seeded RRT-Connect in joint space (up to five seeds) with the twin's rules + 0.5
 shortcut-smoothed and re-checked with the full whole-path check (the margin keeps a planned path from failing the full
 check on FCL's numerical tolerance). Planned legs are stored (`twin/data/transits.json`, keyed by the geometry hash) and
 re-checked on load, the software equivalent of taught via points; a changed placement or rule invalidates them.
+
+**Re-plan for the ARM-ATC placement and the detector keep-out (2026-12-23, [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/); MCORE-246, MCORE-168).**
+* **Why.** The ARM-ATC entry in `placements.yaml` and the `keepout:` block in `twin.yaml` change the geometry hash
+  from `a4c935d2cd3b07d5` to `fbef6b459b9172db`. The plan rules are unchanged (`dede1cecd902ca7a`: rules v4,
+  the shipped clearance table, the near-pair certificate).
+* **Carry-over.** `twin-native/bench/carry_transits.py` re-checks every stored leg in its context in plan mode,
+  as `Cell._plan_leg` does before it uses one (`bench/carry_transits.json`). **59 of 60 legs pass.** The one that
+  fails is a wafer leg, CUR-HOT exit → wafer hub: link4 enters the B18 keep-out box (red), with a paddle tilt of
+  24.3°. It had kept the 20 mm ELC rule to the detector itself.
+* **Re-plan.** Each recipe was then re-planned with `mcore-orc plan-transits` on this machine (Python checker,
+  `nice 10`, vendor meshes fetched), and `bench/store_test_legs.py` ran after it. Result: **43 contexts, 68 legs**.
+  A last plan-mode pass over the whole store keeps 68 of 68.
+
+  | run | plan | virtual cycle, this PR | main @ f5f57e1 | Δ | wall time |
+  |---|---|---:|---:|---:|---:|
+  | e2e-smoke slot 1 | ok, Complete | 1,185.0 s | 1,185.4 s | −0.4 s | 12.4 min |
+  | TV-1 slots 1, 2 | ok, Complete | 7,130.3 s | 7,118.5 s | +11.8 s | 60.9 min |
+  | TV-1 slot 1 | ok, Complete | 4,307.5 s | 4,228.3 s | +79.2 s | 5.5 min |
+
+* **Reading the deltas.** TV-1 0.2.0 etches Au for 133 s instead of 60 s (+73 s on one wafer, PRC-RCP Q8, §6.1);
+  the rest is the re-planned leg. With two wafers the longer etch overlaps the other wafer's steps, so the run
+  grows by only 11.8 s. The torque-at-park rule is off by default, so it adds nothing here.
+* **Downstream.** The Isaac Sim Phase 1 manifests (`isaac-rl/benchmarks/p1_usd_manifest.json`, `p1_fk_parity.json`,
+  `.md`) were regenerated on the RBPC at the new geometry (FK parity 100 / 100, max 0.000847 mm).
 
 ### 8.6 Findings from the twin (intakes filed)
 | # | Finding | Owner | Effect here |
@@ -1100,6 +1124,16 @@ re-plans them, ≈ 10–15 min once).
 * `img/wafer_sequence.png`: sequence of one wafer through the e2e-smoke flow.
 * `img/gantt_e2e_smoke.png`, `img/gantt_tv1_1wafer.png`, `img/gantt_tv1_2wafers.png`: timelines of the simulated
   runs, drawn from their run records (`calcs/diagrams.py --runs`).
+* `calcs/intake_visuals.py` (MCORE-54 intake PR, from the twin bodies, `config/twin.yaml` and the cell CAD) writes:
+  - `04-build/img/keepout_detectors.png`: the jog refusal at each detector box;
+  - `04-build/img/handoff_retreat_check.gif`: the CTS coater retreat walked sample by sample against the WET wall;
+  - `04-build/img/arm_atc_park_twin.png`: the ARM-ATC export on the twin arm at park, before and after MCORE-246.
+
+![Detector keep-out: free jog refused before the box](../04-build/img/keepout_detectors.png)
+
+![Hand-off retreat, whole-path check](../04-build/img/handoff_retreat_check.gif)
+
+![ARM-ATC at the seated park on the twin arm](../04-build/img/arm_atc_park_twin.png)
 
 ![One wafer, sequence](img/wafer_sequence.png)
 

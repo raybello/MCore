@@ -23,9 +23,8 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[4]
+ROOT = HERE.parents[5]
 sys.path.insert(0, str(HERE.parent / "orc"))
-sys.path.insert(0, str(HERE.parent / "orc" / "tests"))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import render as R  # noqa: E402
@@ -73,7 +72,7 @@ def box_mesh(lo, hi, colour, opacity, label=None):
 
 # ------------------------------------------------------------------------------------------- MCORE-168 keep-out
 def keepout() -> Path:
-    from test_keepout import TOWARD
+    from tests.test_keepout import TOWARD
 
     from mcore_orc.twin.keepout import KeepOut
     from mcore_orc.twin.validator import Twin
@@ -114,7 +113,7 @@ def keepout() -> Path:
 
 # ------------------------------------------------------------------------------------- MCORE-150 retreat check
 def retreat() -> Path:
-    from test_handoff_path_check import _segments, _wet_twin
+    from tests.test_handoff_path_check import _segments, _wet_twin
     frames = []
     for title, x_max, args in (("ARM-INT allocation (510, 775), heading 70.4 deg, straight 130 mm retreat", 300.0,
                                 ((510.0, 775.0, 120.0), 40.0, 130.0, 70.4, 0.0)),
@@ -133,7 +132,7 @@ def retreat() -> Path:
             col = RED if d < 0 else (AMBER if d < 20.0 else GREEN)
             scene = arm_meshes(seg[i], colour=col) + [wall]
             done = i * 4.0
-            frames.append(R.render(scene, R.Camera.named("iso", (lo, hi)), size=(900, 640), title=title,
+            frames.append(R.render(scene, R.Camera.named("top", (lo, hi)), size=(900, 640), title=title,
                                    caption=f"retreat {done:5.0f} mm: arm to WET wall {d:6.1f} mm (rule 20); "
                                            f"worst so far {worst:6.1f} mm"))
         frames += [frames[-1]] * 6
