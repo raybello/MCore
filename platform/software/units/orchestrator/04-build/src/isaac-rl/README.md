@@ -792,6 +792,34 @@ Decision:
   red, 0 drop and slip within the limit under DR. Otherwise the runtime uses the baseline and Isaac Sim stays the test
   tool.
 
+### Twin fixes before the Gen 3/4 re-plan (2026-12-22)
+
+The references are planned on the SW-ORC twin, so these fixes come before any new training (SW-ORC design 8.3, ADR-0025):
+
+* **The seat-contact excuse is the wafer's.** The fork is excused only in its own RCK slot-5 cradle and under a
+  station-CAD wafer; against any other seat part it keeps rule 0, so 0 + 0.5 + D_slow in plan mode. The hand-off D at
+  seat depth was re-measured on the GPU (`twin-native/bench/handoff_store.py`, nominal policy): fork-neck 0.62 mm max,
+  inside the 0.70 mm slow-zone D.
+* **Every twin distance is a lower bound.** Far-field rows subtract the tessellation deviations. Link deviations are
+  rigorous one-sided Hausdorff bounds. Close link distances are re-measured on the full vendor mesh, and static parts
+  each with their own bound (A1). Plan mode refines hull bounds before it counts a miss.
+* **CUR-HOT** (#116, #118): the M02 channels are 14.0 mm and the root-cut end is at y_p −42.0. The whole-plan check
+  at 75° has 0 of 305 rows short (`twin-native/bench/cur_whole_plan.md`). The ARM-INT P08 trim is not needed.
+* **Near self pairs are contact only; the other self pairs use their own margins** (plan rules version 4, ADR-0025).
+  - The near pairs are links i and i+2: base_link–link2, link1–link3, link2–link4, link3–link5, link4–link6. They
+    keep rule 0, with no plan margin and no D; the ≥ 10° joint-limit guard holds them.
+  - Every other self pair gets rule + 0.5 + its measured D, in the planner (Python and native) and in the whole-path
+    check.
+* **The clearance table is shipped** (`config/plan_clearance.yaml`). `transits.json` is re-planned under it:
+  - 60 legs; e2e-smoke and TV-1 plan ok;
+  - virtual cycle +3.4 % for e2e-smoke and +1.7 % for TV-1 against the plan without the table (SW-ORC design 8.5).
+* **Two measurement fixes in the plan clearance check** (not rule changes):
+  - A short self pair is measured at its need, so the exact distance decides, not the hull bound.
+  - A cradle pair is refined per sample at that sample's own rule, so the seated fit at park is not a miss.
+* **The reference stores** (held-out and training) are re-planned under the table in this PR.
+* **RL training comes last, in a separate PR (owner, 2026-12-23):** fine-tuning Gen 3/4 under drive mode (c) with the
+  speed floor, both split gates on fresh seeds, and `isaac-rl-visuals`.
+
 ### How to run (RBPC)
 
 ```powershell
