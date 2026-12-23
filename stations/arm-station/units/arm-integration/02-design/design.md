@@ -8,7 +8,7 @@
 | Arm model | Seeed-Projects/reBot-DevArm @ `99255f66f2667e8dd6cf914a09253947290d26e3`, `Rebot_Arm_description/DM/urdf/ReBot_Arm_DM.urdf` (joints, limits, masses) and `DM/meshes/collision/*.STL` (link shapes, downsampled into `calcs/data/b601dm_collision_points.csv`); CERN-OHL-W-2.0 |
 | Calcs | `calcs/arm_calcs.py` → `calcs/arm_calcs_output.txt` (sections A–K, quoted as §A … §K); model `calcs/arm_model.py`, scene `calcs/scene.py`, solver `calcs/study.py`, `calcs/reach.py`; draft poses `calcs/poses_draft.yaml` |
 | CAD | `cad/arm_int_cad.py` (CadQuery) → STEP files, `cad/arm_int_cad_output.txt`, ADR-0018 export `cad/export/ARM-INT.step` / `.glb` (placement updated in `00-program/layout/placements.yaml`) |
-| Visuals | `img/render.py` → `img/bench_top.png`, `img/bench_iso.png`, `img/arm_paths.gif`, `img/dock_offset.png`, `img/riser_and_parts.png`, `img/arm-int_export_views.png` (shared renderer) |
+| Visuals | `img/render.py` → `img/bench_top.png`, `img/bench_iso.png`, `img/arm_paths.gif`, `img/dock_offset.png`, `img/riser_and_parts.png` (the park pose, pre-seat pose and seat apexes from `calcs/data/park.json`; riser and park cradle from `cad/export/ARM-INT.step`), `img/arm-int_export_views.png` (shared renderer); park cradle renders `calcs/park_cradle_renders.py` → `img/park_cradle_*.png` / `.gif` |
 | BOM | `bom.csv` |
 
 ## 1. What this unit is
@@ -60,6 +60,11 @@ Each hand-off is solved together with its approach, release and retreat poses. A
      in Q3–Q5.
 
 ![Top view](img/bench_top.png)
+
+The station boxes and zones in this top view, the isometric and the path GIF are the design-stage study scene
+(`calcs/scene.py`). The riser, the park cradle (orange) and the seated park pose are current: `img/render.py` reads
+them from `cad/export/ARM-INT.step` and `calcs/data/park.json` (§6.2). The arm in the current cell is in
+`img/park_cradle_cell_context.png`.
 
 ## 2. Results against the requirements
 
@@ -116,6 +121,8 @@ Station bodies modelled (heights are the ICD-01 allocations unless a design exis
 ![Isometric](img/bench_iso.png)
 
 ![Arm paths](img/arm_paths.gif)
+
+The GIF ends with the park: pre-seat pose, then the 15 mm seating leg onto the cradle (`calcs/data/park.json`).
 
 ## 4. Interfaces
 
@@ -352,6 +359,8 @@ arm parks resting on a fixed padded cradle, so removing power moves nothing. Cal
 ![Park on the cradle](img/park_cradle_park.png)
 
 ![Before / after](img/park_cradle_before_after.png)
+
+![Riser, park cradle and the arm seated in it (img/render.py)](img/riser_and_parts.png)
 
 **What it is.**
 * **Two vees under the arm.** The P09 vee sits under link6, on its J5-side half; the flange-side half is taken by

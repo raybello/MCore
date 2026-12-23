@@ -60,17 +60,19 @@ jobs:
   # Coal module on Linux and macOS, run its parity, safety and shadow-mode tests, shadow-mode e2e-smoke and TV-1 runs (every
   # twin check done by both checkers, any disagreement refuses the motion), and on Linux the load test: a TV-1 dry run
   # through the API on 4 cores (the N100 class, taskset) with the station poll and FW-IO ping deadlines asserted.
+  # The Linux leg is this job; the macOS leg is twin-native-macos below with the same env and steps (YAML anchors).
   twin-native:
-    runs-on: ${{ matrix.os }}
+    name: twin-native (ubuntu-latest)
+    runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    env:
+    env: &twin-native-env
       ORC: platform/software/units/orchestrator/02-design/orc
       NATIVE: platform/software/units/orchestrator/04-build/src/twin-native
-    steps:
+    steps: &twin-native-steps
+      # first step: tells the macOS retry below that this attempt got a runner (see twin-native-macos)
+      - id: started
+        name: Runner acquired
+        run: echo "ran=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -108,6 +110,53 @@ jobs:
           taskset -c 0-$last python -m pytest -q -s tests/test_loop_load.py
           { echo '### Control loop during a TV-1 dry run (MCORE-248)'; echo '```json'; cat "$MCORE_LOAD_RESULTS"; echo '```'; } \
             >> "$GITHUB_STEP_SUMMARY"
+
+  # macOS leg of twin-native (MCORE-261). GitHub's hosted macOS arm64 pool often never hands this job to a runner:
+  # GitHub cancels it itself after 900 s with 0 steps and the annotation "The job was not acquired by Runner of type
+  # hosted even after multiple attempts" (15 times on PRs #114-#120; timeout-minutes does not count that wait and no
+  # workflow setting changes it). So: one retry when the first attempt never started, then a verdict job that passes
+  # only if a macOS attempt ran and passed, and otherwise fails saying whether the tests failed or GitHub gave no runner.
+  twin-native-macos:
+    name: twin-native (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    outputs:
+      ran: ${{ steps.started.outputs.ran }}
+    env: *twin-native-env
+    steps: *twin-native-steps
+
+  twin-native-macos-retry:
+    name: twin-native (macos-latest, retry)
+    needs: twin-native-macos
+    # only when GitHub never started the first attempt (cancelled before its first step), never after a test failure
+    if: ${{ !cancelled() && needs.twin-native-macos.result == 'cancelled' && needs.twin-native-macos.outputs.ran != 'true' }}
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env: *twin-native-env
+    steps: *twin-native-steps
+
+  twin-native-macos-verdict:
+    name: twin-native (macos-latest) verdict
+    needs: [twin-native-macos, twin-native-macos-retry]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read   # job list of this run
+      checks: read    # GitHub's annotations on the macOS jobs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Did a macOS attempt run, and did it pass?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_PREFIX: twin-native (macos-latest
+          FIRST: ${{ needs.twin-native-macos.result }}
+          FIRST_RAN: ${{ needs.twin-native-macos.outputs.ran }}
+          RETRY: ${{ needs.twin-native-macos-retry.result }}
+        run: .github/scripts/macos_leg_verdict.sh
 
   # SW-UI operator app (MCORE-57): TypeScript, pnpm, Next.js static export + Electron. Type check, lint, schema-type
   # drift check, unit tests with coverage (>= 80 %), then Playwright e2e on the web build and the Electron build against

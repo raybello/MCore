@@ -3,14 +3,19 @@
 
     .venv/bin/python render.py          # needs numpy, matplotlib, pillow, cadquery (same venv as ../cad)
 
-Inputs: ../calcs (B601-DM URDF model, bench scene, poses_draft.yaml, data/park.json) and ../cad/*.step.
+Inputs: ../calcs (B601-DM URDF model, bench scene, poses_draft.yaml, data/park.json) and ../cad/*.step, with the
+riser and the park cradle from the export ../cad/export/ARM-INT.step (ADR-0018 local frame, placed by
+00-program/layout/placements.yaml). The park pose, the pre-seat pose and the seat apexes come from data/park.json
+(calcs/park_cradle.py, MCORE-240): the arm is drawn seated in the cradle, never at the old P04 park rest.
 Outputs (this folder):
-  bench_top.png        top view: zones, station bodies, every hand-off pose of the arm, insertion arrows, results
-  bench_iso.png        isometric: PRS chuck hand-off and PRS dock poses over the bench
-  arm_paths.gif        approach -> hand-off -> retreat at each station + park; min clearance on every frame
+  bench_top.png        top view: zones, station bodies, park cradle, every hand-off pose of the arm, insertion arrows
+  bench_iso.png        isometric: PRS chuck hand-off and PRS dock poses over the bench (riser and cradle drawn)
+  arm_paths.gif        approach -> hand-off -> retreat at each station, then pre-seat -> seated park in the cradle
   dock_offset.png      PRS dock: ICD-04 plate over C (PRS-DCK as designed) vs 60 mm in front of C
-  riser_and_parts.png  riser + park rest (CAD) with the parked arm, and every ARM-INT made part (CAD)
+  riser_and_parts.png  riser + park cradle (CAD export) with the arm seated in the park pose, and every ARM-INT
+                       made part (CAD, P01-P11; P04 park rest was replaced by the cradle)
 """
+import importlib.util
 import json
 import math
 import sys
@@ -59,6 +64,51 @@ def load_poses():
 
 
 POSES = load_poses()
+PARK = json.loads((CALCS / "data" / "park.json").read_text())
+PS = PARK["summary"]
+# one source for the park pose: park.json (poses_draft.yaml keeps a copy for the study tables)
+if not np.allclose(POSES.get("PARK", {}).get("park", np.zeros(6)) / D2R, PARK["q_deg"], atol=1e-6):
+    print(f"note: poses_draft.yaml park differs from data/park.json; drawing park.json {PARK['q_deg']}")
+POSES["PARK"] = {"park": np.array(PARK["q_deg"]) * D2R}
+Q_PRESEAT = np.array(PARK["preseat_deg"]) * D2R
+
+
+def _cell_renderer():
+    """tools/render.py under another name (this script is also called render.py)."""
+    spec = importlib.util.spec_from_file_location("cell_render", HERE.parents[5] / "tools" / "render.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["cell_render"] = mod   # dataclasses look the module up while it loads
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def export_meshes():
+    """Riser and park cradle parts of cad/export/ARM-INT.step in this study's deck frame (mm, deck top z = 0).
+
+    The ARM-INT local origin is the arm axis at the FRM-BAS pedestal top (placements.yaml); the study frame puts
+    the same point at Mount (x, y, z) with z from the deck top, so the shift is checked against the placement.
+    """
+    import yaml
+    R = _cell_renderer()
+    pl = yaml.safe_load((HERE.parents[5] / "00-program/layout/placements.yaml").read_text())["units"]["ARM-INT"]
+    pos, rot = pl.get("position", [0, 0, 0]), pl.get("rotation", [0, 0, 0])
+    shift = np.array([MOUNT.x, MOUNT.y, MOUNT.z]) * 1e3
+    if np.abs(np.array(pos[:2]) - shift[:2]).max() > 0.01 or abs(pos[2] - S_DECK_TOP - shift[2]) > 0.01 or any(rot):
+        raise SystemExit(f"ARM-INT placement {pos} {rot} no longer matches the study mount {shift}: update render.py")
+    out = {"riser": [], "cradle": []}
+    for p in R.read_step(CAD / "export" / "ARM-INT.step"):
+        nm = p.name.split("/")[-1]
+        grp = "cradle" if "park cradle" in nm else "riser" if "riser" in nm else None
+        if grp:
+            v, f = R.tessellate(p.shape, 0.6)
+            out[grp].append((nm, (v + shift)[f]))
+    return out
+
+
+S_DECK_TOP = 186.18   # deck top in the bench frame (plan.md 3.1, placements.yaml)
+EXP = export_meshes()
+CRADLE_TRIS = np.vstack([t for _, t in EXP["cradle"]])
+APEX = np.array([s["apex_deck"] for s in PARK["seats"]])   # seat apexes, deck x, y and z above the deck top
 TGT = {t["name"]: t for t in S.TARGETS}
 TL = {"fork": TOOLS["fork"], "T": TOOLS["T"], "nozzle": TOOLS["nozzle"]}
 
@@ -81,9 +131,10 @@ def draw_bench3d(ax, alpha=0.18):
     for b in BOX:
         ax.add_collection3d(Poly3DCollection(box_faces(b), facecolor=COL.get(b.station, "#999"), edgecolor="#444",
                                              linewidths=0.3, alpha=alpha))
-    # riser
-    rb = type(BOX[0])("riser", (.435, .355, 0), (.525, .445, MOUNT.z + MOUNT.riser), "ARM")
-    ax.add_collection3d(Poly3DCollection(box_faces(rb), facecolor="#555", edgecolor="#222", linewidths=0.3, alpha=0.6))
+    # riser and park cradle (CAD export)
+    ax.add_collection3d(Poly3DCollection(np.vstack([t for _, t in EXP["riser"]]), facecolor="#555", edgecolor="none",
+                                         alpha=0.6))
+    ax.add_collection3d(Poly3DCollection(CRADLE_TRIS, facecolor="#e07b00", edgecolor="none", alpha=0.8))
     ax.set_xlim(0, 1000); ax.set_ylim(0, 850); ax.set_zlim(0, 800)
     ax.set_box_aspect((1000, 850, 800))
     ax.set_xlabel("x (mm)"); ax.set_ylabel("y (mm)"); ax.set_zlabel("z (mm)")
@@ -144,10 +195,19 @@ for name, poses in POSES.items():
 qp = POSES["PARK"]["park"]
 for n, w in arm_pts(qp, TOOLS["fork"]):
     ax.scatter(w[:, 0] * 1e3, w[:, 1] * 1e3, s=0.3, c="#555", alpha=0.3)
+from matplotlib.collections import PolyCollection  # noqa: E402
+ax.add_collection(PolyCollection(CRADLE_TRIS[:, :, :2], fc="#e07b00", ec="none", alpha=0.5, zorder=3))
+ax.plot(APEX[:, 0], APEX[:, 1], "kx", ms=6, zorder=4)
+ax.annotate("park cradle (P07-P11):\narm seated, grey", xy=(CRADLE_TRIS[:, :, 0].max(), CRADLE_TRIS[:, :, 1].min()),
+            xytext=(CRADLE_TRIS[:, :, 0].max() + 40, CRADLE_TRIS[:, :, 1].min() - 60), fontsize=8, color="#a35a00",
+            arrowprops=dict(arrowstyle="->", color="#a35a00", lw=0.8))
 n_ok = sum(1 for r in results.values() if r[0] >= 0)
 ax.set_title(f"ARM-INT pose study, top view: {n_ok}/{len(results)} hand-offs pass the full approach / release / retreat "
              f"sequence\n(blue = arm at hand-off, red = fails; green dot = hand-off point; arrow = paddle insertion; "
-             f"riser {S.RISER * 1e3:.0f} mm, PRS axis {S.PRS_AX[0] * 1e3:.0f}, {S.PRS_AX[1] * 1e3:.0f})", fontsize=10)
+             f"riser {S.RISER * 1e3:.0f} mm, PRS axis {S.PRS_AX[0] * 1e3:.0f}, {S.PRS_AX[1] * 1e3:.0f})\n"
+             f"orange = park cradle (CAD export), x = seat apex, grey = arm seated at park "
+             f"{[round(v, 1) for v in PARK['q_deg']]} deg (data/park.json)\n"
+             f"zones and station boxes are the design-stage study scene (calcs/scene.py)", fontsize=9)
 ax.set_xlim(-10, 1010); ax.set_ylim(-10, 860); ax.set_aspect("equal")
 ax.set_xlabel("deck x (mm)"); ax.set_ylabel("deck y (mm)")
 fig.tight_layout()
@@ -182,7 +242,9 @@ for name in seq_names:
             frames.append((name, k, q_prev + s * (ps[k] - q_prev), TL[TGT[name]["kind"]]))
         q_prev = ps[k]
 for s in np.linspace(0, 1, 4)[1:]:
-    frames.append(("PARK", "park", q_prev + s * (qp - q_prev), TOOLS["fork"]))
+    frames.append(("PARK", "pre-seat", q_prev + s * (Q_PRESEAT - q_prev), TOOLS["fork"]))
+for s in np.linspace(0, 1, 3)[1:]:   # the 15 mm seating leg (park.json approach_mm)
+    frames.append(("PARK", "seated", Q_PRESEAT + s * (qp - Q_PRESEAT), TOOLS["fork"]))
 fig = plt.figure(figsize=(6.4, 5.2))
 ax = fig.add_subplot(111, projection="3d")
 
@@ -195,7 +257,8 @@ def draw(i):
     c = clearances(q, MOUNT, tool, BOX, S.WALLS, st)
     cm = min(c.values())
     scatter_arm3d(ax, q, tool, "#1f77b4" if cm > 0.01 else "#d62728", s=1.0, alpha=0.6)
-    ax.view_init(elev=32, azim=-115 + 0.6 * i)
+    # park frames: side view square to the arm (base -> seats heads toward deck -57 deg), so the seating shows
+    ax.view_init(*((20, 30) if name == "PARK" else (32, -115 + 0.6 * i)))
     ax.set_title(f"{name}: {k}   (min clearance {cm * 1e3:.0f} mm to {min(c, key=c.get)}; joint path is a\n"
                  f"straight line in joint space between solved poses, for illustration)", fontsize=8)
 
@@ -242,24 +305,51 @@ def mesh(step, loc=(0, 0, 0)):
     return [v[list(t)] for t in tris]
 
 
-fig = plt.figure(figsize=(11, 7))
-ax = fig.add_subplot(121, projection="3d")
-asm = CAD / "ARM-INT_riser-assembly.step"
-ax.add_collection3d(Poly3DCollection(mesh(asm), facecolor="#9aa7b8", edgecolor="#333", linewidths=0.05, alpha=0.9))
-for n, w in arm_pts(qp, TOOLS["fork"]):
-    ax.scatter(w[:, 0] * 1e3, w[:, 1] * 1e3, w[:, 2] * 1e3, s=0.6, c="#1f77b4" if "body" not in n else "#d62728",
-               alpha=0.25, depthshade=False)
-ax.set_xlim(330, 630); ax.set_ylim(250, 550); ax.set_zlim(0, 700); ax.set_box_aspect((300, 300, 700))
-ax.view_init(elev=15, azim=-60)
-park = json.loads((CALCS / "data" / "park.json").read_text())
-ax.set_title(f"Riser 90x90x3 x {S.RISER * 1e3:.0f} mm on the FRM-BAS pedestal, 4 x M4 rods,\n"
-             f"park rest at r {park['contact_r']:.0f} mm, z {park['contact_z']:.0f} mm; arm parked "
-             f"{[round(v) for v in park['q_deg']]} deg", fontsize=8)
 rep = json.loads((CAD / "cad_report.json").read_text())
-names = [n for n in rep if n.startswith("ARM-INT-P")]
+names = sorted(n for n in rep if n.startswith("ARM-INT-P"))
+fig = plt.figure(figsize=(15, 9))
+gs = fig.add_gridspec(5, 4, width_ratios=[1.3, 1.6, 0.9, 0.9])
+LINK_COL = {"link2": "#7f7f7f", "link3": "#2ca02c", "link4": "#17becf", "link5": "#bcbd22", "link6": "#9467bd"}
+sc = PS["seat_clearance"]
+for k, (span, lim, view, s_pt, al) in enumerate([
+        (gs[:, 0], ((380, 730), (100, 450), (0, 700)), (14, -35), 0.6, 0.25),
+        (gs[:, 1], ((550, 700), (130, 300), (290, 470)), (18, -35), 3.0, 0.55)]):
+    ax = fig.add_subplot(span, projection="3d")
+    if k == 0:
+        ax.add_collection3d(Poly3DCollection(np.vstack([t for _, t in EXP["riser"]]), facecolor="#9aa7b8",
+                                             edgecolor="#333", linewidths=0.05, alpha=0.9))
+    tris = CRADLE_TRIS
+    if k == 1:   # 3D axes do not clip: keep the triangles inside the close-up box
+        lo_, hi_ = np.array([l for l, _ in lim]), np.array([h for _, h in lim])
+        tris = tris[((tris >= lo_) & (tris <= hi_)).all(axis=(1, 2))]
+    ax.add_collection3d(Poly3DCollection(tris, facecolor="#e07b00", edgecolor="#333", linewidths=0.05,
+                                         alpha=0.9 if k == 0 else 0.35))
+    for n, w in arm_pts(qp, TOOLS["fork"]):
+        w = w * 1e3
+        if k == 1:   # close-up: only the points inside the box, links coloured
+            (x0, x1), (y0, y1), (z0, z1) = lim
+            w = w[(w[:, 0] > x0) & (w[:, 0] < x1) & (w[:, 1] > y0) & (w[:, 1] < y1) & (w[:, 2] > z0) & (w[:, 2] < z1)]
+        c = "#d62728" if "body" in n else LINK_COL.get(n, "#1f77b4") if k == 1 else "#1f77b4"
+        ax.scatter(w[:, 0], w[:, 1], w[:, 2], s=s_pt, c=c, alpha=al, depthshade=False, label=n if k == 1 else None)
+    ax.scatter(APEX[:, 0], APEX[:, 1], APEX[:, 2], marker="x", s=60, c="k", depthshade=False)
+    for sd in PARK["seats"]:
+        ax.text(*sd["apex_deck"], f"  {sd['link']} seat", fontsize=7)
+    ax.set_xlim(*lim[0]); ax.set_ylim(*lim[1]); ax.set_zlim(*lim[2])
+    ax.set_box_aspect(tuple(h - l for l, h in lim))
+    ax.view_init(*view)
+    ax.set_title("riser + park cradle, arm seated" if k == 0 else
+                 "close-up of the two seats: link6 in P09 (low), link3 in P08 (high)", fontsize=9)
+    if k == 1:
+        ax.legend(fontsize=7, markerscale=3, loc="upper left")
+fig.suptitle(f"ARM-INT riser 90x90x3 x {S.RISER * 1e3:.0f} mm on the FRM-BAS pedestal and park cradle (orange, CAD "
+             f"export): column at deck (618, 346), P10/P11 cantilevers, P08/P09 vee heads.\nArm (URDF points) seated "
+             f"at park {[round(v, 1) for v in PARK['q_deg']]} deg from data/park.json; x = seat apex; seat clearance "
+             f"{sc[0]:.2f} mm ({sc[1]} to {sc[2]}); pre-seat {PARK['approach_mm']:.0f} mm above the seats",
+             fontsize=9)
 for i, n in enumerate(names):
-    a2 = fig.add_subplot(len(names), 2, 2 * i + 2, projection="3d")
-    m = mesh(CAD / f"{n}.step")
+    a2 = fig.add_subplot(gs[i % 5, 2 + i // 5], projection="3d")
+    step = min(CAD.glob(f"{n[:11]}_*.step"))
+    m = mesh(step)
     a2.add_collection3d(Poly3DCollection(m, facecolor="#c8a46f", edgecolor="#333", linewidths=0.05))
     allv = np.vstack(m)
     lo, hi = allv.min(0), allv.max(0)
@@ -268,10 +358,10 @@ for i, n in enumerate(names):
     a2.set_xlim(c[0] - r, c[0] + r); a2.set_ylim(c[1] - r, c[1] + r); a2.set_zlim(c[2] - r, c[2] + r)
     a2.set_axis_off()
     bb = rep[n]["bbox"]
-    a2.set_title(f"{n}: {bb[0]:.0f} x {bb[1]:.0f} x {bb[2]:.0f} mm, {rep[n]['mass']:.0f} g", fontsize=7)
-fig.tight_layout()
+    a2.set_title(f"{step.stem}\n{bb[0]:.0f} x {bb[1]:.0f} x {bb[2]:.0f} mm, {rep[n]['mass']:.0f} g", fontsize=7)
+fig.tight_layout(rect=(0, 0, 1, 0.95))
 fig.savefig(HERE / "riser_and_parts.png", dpi=110)
 plt.close(fig)
-print("written:", ", ".join(sorted(p.name for p in HERE.glob("*.png"))), "arm_paths.gif")
+print("written: bench_top.png, bench_iso.png, arm_paths.gif, dock_offset.png, riser_and_parts.png")
 for n, r in results.items():
     print(f"{n:22s} {'OK' if r[0] >= 0 else 'FAIL'}  worst {r[1]}  min clearance {r[2] * 1e3:.0f} mm")

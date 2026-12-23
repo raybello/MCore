@@ -1,0 +1,45 @@
+# TEMPORARY (MCORE-261 PR only, removed before merge): exercises the retry / verdict chain of code-units.yml on a
+# first attempt that is cancelled before its "Runner acquired" step (here by timeout-minutes; on macOS by GitHub).
+name: zz-macos-retry-selftest
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  first:
+    name: selftest-leg (first)
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    outputs:
+      ran: ${{ steps.started.outputs.ran }}
+    steps:
+      - run: sleep 120
+      - id: started
+        run: echo "ran=true" >> "$GITHUB_OUTPUT"
+  retry:
+    name: selftest-leg (retry)
+    needs: first
+    if: ${{ !cancelled() && needs.first.result == 'cancelled' && needs.first.outputs.ran != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: started
+        run: echo "ran=true" >> "$GITHUB_OUTPUT"
+  verdict:
+    name: selftest-leg verdict
+    needs: [first, retry]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_PREFIX: selftest-leg (
+          FIRST: ${{ needs.first.result }}
+          FIRST_RAN: ${{ needs.first.outputs.ran }}
+          RETRY: ${{ needs.retry.result }}
+        run: .github/scripts/macos_leg_verdict.sh

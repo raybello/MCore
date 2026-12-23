@@ -14,7 +14,7 @@ when the app or the orchestrator changes). How the pieces fit: [architecture](ar
 
 | Tool | Version | Why | Source |
 |---|---|---|---|
-| OS | SW-ORC: Linux (CI: Ubuntu) or macOS (this guide: macOS on Apple silicon); Windows is not tested for SW-ORC. The app: Windows, macOS, Linux (SW-UI-R04) | SW-ORC needs Python 3.12, python-fcl wheels and a C++ compiler | CI runs `ubuntu-latest` ([`code-units.yml`](../../.github/workflows/code-units.yml)) |
+| OS | SW-ORC: Linux (CI: Ubuntu; the native twin checker also on macOS arm64) or macOS (this guide: macOS on Apple silicon); Windows is not tested for SW-ORC. The app: Windows, macOS, Linux (SW-UI-R04) | SW-ORC needs Python 3.12, python-fcl wheels and a C++ compiler | CI runs `ubuntu-latest` ([`code-units.yml`](../../.github/workflows/code-units.yml)) |
 | Git | any recent | clone | |
 | Python | **3.12** (`requires-python >= 3.12`) | SW-ORC | [`pyproject.toml`](../../platform/software/units/orchestrator/02-design/orc/pyproject.toml); CI `python-version: "3.12"` |
 | C++17 compiler | g++ (Linux) or Apple clang (Xcode command line tools) | SW-ORC compiles the FW-IO host simulator on its first start | [`build.py`](../../platform/firmware/units/io-firmware/02-design/sim/mcore_iob_sim/build.py) (`-std=c++17`) |
@@ -212,4 +212,5 @@ simulator is a child process and exits with it.
 | a client Hold during a refused step leaves the unit in Holding | known bug [MCORE-235](https://plane.raybello.com/voltpak/browse/MCORE-235/) | Abort, Clear, Reset; or restart the simulator |
 | 3D view at a few fps | software GL (no GPU, VM, remote desktop) | use a machine with a GPU; see [system requirements](system-requirements.md) |
 | Electron does not start on Linux CI | no SUID sandbox helper | pass `--no-sandbox` only there (as CI does) |
+| CI `twin-native (macos-latest)` cancelled after 15 min with 0 steps, annotation "The job was not acquired by Runner of type hosted even after multiple attempts" | GitHub's hosted macOS arm64 pool gave the job no runner; GitHub cancels it itself at 900 s and `timeout-minutes` does not count that wait ([MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/)) | nothing to fix in the code: `code-units.yml` retries the leg once (`twin-native (macos-latest, retry)`) and `twin-native (macos-latest) verdict` passes only if an attempt ran and passed; when it says "Did not run", re-run the failed jobs before merging a twin-checker or SW-ORC change |
 | port 8000 in use | another server | `--port 8001` and the same address in the app |

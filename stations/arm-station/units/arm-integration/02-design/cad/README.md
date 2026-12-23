@@ -24,7 +24,8 @@ cap and the clamping-rod length.
 | `ARM-INT_riser-assembly.step` | plates, tube and park rest in the deck frame at (480, 400) | deck frame D (ICD-01) |
 
 The B601-DM itself is not modelled here. Its geometry comes from Seeed's published files (URDF and collision meshes;
-see `../calcs/README.md`) and is drawn by `../img/render.py`.
+see `../calcs/README.md`) and is drawn by `../img/render.py`, which takes the riser and the park cradle from
+`export/ARM-INT.step` and the seated park pose from `../calcs/data/park.json`.
 
 ## ADR-0018 export
 `export/ARM-INT.step` (+ `export/ARM-INT.glb` from `python3 tools/render.py glb ... --unit ARM-INT`) is written by
