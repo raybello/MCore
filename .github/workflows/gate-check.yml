@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - run: pip install -q PyYAML==6.0.4 pytest>=8 numpy==2.5.5 pillow==13.0.0   # numpy + pillow: test_visuals_dedupe image cases
+      - run: pip install -q PyYAML==6.0.4 'pytest>=8' numpy==2.5.5 pillow==13.0.0   # numpy + pillow: test_visuals_dedupe image cases
       - name: Build the Plane pages (dry run) and check links and images
         run: |
           python3 tools/plane_docs_sync.py --dry-run --out build/plane-docs
