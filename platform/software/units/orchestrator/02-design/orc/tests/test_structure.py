@@ -36,7 +36,8 @@ def test_structure_bodies_and_rules(strict_twin):
     assert {"deck_plate_1", "deck_plate_2"} <= parts_of(strict_twin, "DECK")
     assert parts_of(strict_twin, "ELC")                                                # e.g. the roof detectors
     assert all(n.startswith(("ELC-", "FRM-")) for n in strict_twin.out_of_reach)      # only parts under the deck
-    assert strict_twin.cfg["structure"]["rules"] == {"ARM": 10.0, "ENC": 30.0, "DECK": 10.0, "ELC": 20.0}
+    assert strict_twin.cfg["structure"]["rules"] == {"ARM": 10.0, "ENC": 30.0, "DECK": 10.0, "ELC": 20.0,
+                                                     "KEEPOUT": 0.0}   # MCORE-168 detector keep-out boxes
     assert "ARM-ATC" in strict_twin.cfg["ignore"] and "tool-none" in strict_twin.tools.get("none").name
 
 

@@ -17,7 +17,7 @@ def test_recipes_load_and_hash():
     names = {r["name"]: r for r in list_recipes()}
     assert {"tv1", "e2e-smoke"} <= set(names)
     r = load_recipe("tv1")
-    assert r.version == "0.1.0" and len(r.sha256) == 64
+    assert r.version == "0.2.0" and len(r.sha256) == 64
 
 
 def test_recipe_errors_have_paths():

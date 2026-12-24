@@ -295,6 +295,11 @@ sudo systemctl start mcore-orc && curl -s http://localhost:8000/api/v1/health
   - The cell then plans each leg at its first use. That is slow under the table: minutes per leg, up to about 18 min
     for a wafer leg that needs its via.
   - So re-plan offline (`mcore-orc plan-transits --recipe <r>`) and ship `transits.json` with the change.
+* The detector keep-out boxes (`keepout:` in `config/twin.yaml`, [MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/))
+  are part of the twin rules, so moving a roof detector changes the geometry hash and needs a re-plan too.
+* The park holding-torque rule (`config/arm.yaml` `park_torque.off_when_seated`,
+  [MCORE-250](https://plane.raybello.com/voltpak/browse/MCORE-250/)) ships `false`. Set it `true` on a cell only after
+  bench check B-250 (SW-ORC design §7) has passed on that arm.
 * The clearance table needs the vendor link meshes above. Without them, more pairs fall back to the conservative
   bound and fewer legs plan.
 * If start-up fails with `TaughtPoseError`, the new geometry makes a taught pose collide: roll back.

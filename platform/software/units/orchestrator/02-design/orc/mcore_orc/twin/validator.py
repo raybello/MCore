@@ -463,7 +463,13 @@ class Twin:
         arts = self.cfg.get("articulations", {})
         groups: dict[str, list] = {}
         self.out_of_reach: list[str] = []
-        for p in self.geo.parts:
+        from .geometry import Part, box
+        from .keepout import boxes_from_config
+        keepout = []   # MCORE-168: detector keep-out boxes, static bodies of group KEEPOUT (rule 0, the margin is in the box)
+        for kb in boxes_from_config(self.cfg):
+            v, f = box(kb.lo, kb.hi)
+            keepout.append(Part("SW-ORC-KEEPOUT", f"keep-out {kb.name}", v, f, 0.0, "config"))
+        for p in [*self.geo.parts, *keepout]:
             if p.unit in ignore or any(fnmatch.fnmatch(p.name, x) for x in ign_parts.get(p.unit, [])):
                 continue
             key = p.unit

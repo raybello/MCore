@@ -241,6 +241,38 @@ YAML, versioned (`name`, `version` semver, `status draft|frozen`, `signed_by` fo
 (`flow[3].args.station`). The SHA-256 of the YAML text goes into the run record. Shipped: `tv1.yaml` (plan 3.2 full
 flow, 37 steps per wafer) and `e2e-smoke.yaml` (WIO → PAL → CTS → CUR → PAL → PRS → WET → back).
 
+**PRC-RCP process values (PM review 2026-12-21, PRC-RCP `03-review/review.md`; [MCORE-276](https://plane.raybello.com/voltpak/browse/MCORE-276/)).**
+* **Q7 scribe force.** `tv1.yaml` 0.2.0 scribes at **3.6 mN** (was 20 mN), and so does the `scribe` default
+  (`actions.SCRIBE_FORCE_MN`). Source: PRC-RCP calcs C, R 2 µm tip, 1.25 × the clear force at 0.4 GPa resist
+  hardness; window 3.1–4.6 mN (`process-windows.yaml`). 20 mN lay outside the resist window and above the Au plough
+  onset of 4.0–11.6 mN (Au 0.3–1.5 GPa); the margin to the lowest onset is 4.0 / 3.6 = 1.11. DOE D3 confirms it.
+* **Q8 Au etch.** `tv1.yaml` etches Au for **133 s** (was 60 s), and so does the `wet_process` default. Source:
+  PRC-RCP calcs D: 200 nm Au clears in 71 s at 2.8 nm/s; 133 s covers the 70 % rate case with 30 % over-etch
+  (window 80–185 s) until DOE D4. Cr stays **30 s** (`cr_etch_s`, calcs D Cr 1020 at 1.3 nm/s, WET-BNC 4.3). Before,
+  Cr ran for `etch_s / 2`, which at 133 s would have been 66.5 s. TV-1's WET step is 73 s longer (456 → 529 s estimate).
+* **Q12 action arguments.** The arguments and top-level fields of PRC-RCP design §8 are added. Defaults are the values
+  SW-ORC commanded before: each default reproduces the old command exactly (`tests/test_recipe_process_args.py`).
+  The exceptions are Q7 and Q8, whose defaults are the PRC-RCP values.
+
+  | action | new arguments (default) | source of the default / limit |
+  |---|---|---|
+  | `coat` | `dispense_ml` (2.0), `spread_rpm` (500), `spread_s` (5), `ebr_ml` (0.5) | CTS-SPN design 4.2; CTS-SPN-R04 1–3 ml |
+  | `hotplate` | `offset_c` (calibration file) | PRC-RCP-R07; setpoint ≤ 195 °C refused at plan and run (R11) |
+  | `scribe` | `speed_mm_s` (1.0) | the feed SW-ORC used; PRS-T1S-R02 ≤ 5 mm/s |
+  | `wet_process` | `au_etch_s` (133, alias `etch_s`), `cr_etch_s` (30), `au_ml`, `cr_ml` (4), `strip_s` (60), `strip_puddles` (2), `ipa_ml` (4) | WET-BNC design 4.3; `ipa_ml` ≤ 4 ml = one 3500 ms FW-IO solvent pulse (WET-BNC-R14) |
+  | `dispense` | `pulse_ms` (500), `pressure_bar` (recorded only) | the dwell SW-ORC used; the IR1000 regulator is set by hand (PRS-T3D), so SW-ORC records the pressure but does not command it |
+
+  Volumes become valve pulses through `config/process_cal.yaml` (`status: model`). Its rates are the old pulses over the
+  unit design volumes (V9 2.0 ml / 300 ms, V10 0.5 ml / 200 ms, IOD and OX 4 ml / 1000 ms, ACE 3 ml / 3000 ms, IPA
+  4 ml / 3500 ms). Gravimetric calibration in 05 replaces them (CTS-SPN-R04 T). The recipe schema gains
+  `signed_date`, `data`, `spc` and `materials` (R06, R13).
+  *UNVERIFIED:* the dispense pulse is still the SW-ORC placeholder `M3 T1 S1` on MCB-A plus a dwell. PRS-T3D switches
+  V2 on the ELC-IOB (`M.DOLS.04`); the command mapping is 04-build work.
+* **Q15 plate offsets.** Kept at 2.1 / 2.6 K until DOE D8 (CUR-HOT calcs 2.17 / 2.7 K). They now live in
+  `config/process_cal.yaml` `hotplate_offset_k`, which `hotplate` reads (`offset_c` overrides it). D8 writes the
+  measured values there.
+* `e2e-smoke.yaml` keeps its explicit `etch_s: 60`. It is a flow smoke test, not a process recipe.
+
 ### 6.2 Scheduler and the one-hotplate rule (R10, R13)
 `schedule(recipe, slots)` expands the flow per wafer. With `pipeline.interleave`, wafer N+1's front segment (load,
 prealign, PRS fiducial scan, coat, soft bake, then park back in its own slot) runs after wafer N reaches the WET
@@ -324,6 +356,88 @@ to the hardware barriers; none of them is a barrier, and no API, mode or script 
   is asked only with `arm_power` false (the IOB refuses otherwise, K5 NC contacts are the barrier). Wired in 04-build
   with the ELC-PWR inputs (the simulator has them; Q9).
 
+**Gates in the arm driver, every move, every mode** (`devices/arm.py`; every motion passes `ArmDriver.move_path`).
+
+* **Roof detector keep-out, ARM_E05 ([MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/)).**
+  - *The problem.* The SF-13 B13 smoke detector (Ø110 × 55 at bench (850, 330)) and the B18 heat detector (Ø85 × 45
+    at (725, 485)) hang under the roof, z 739–794 above the deck (ELC-PWR `pwr_params.py` DET, DET2, after the MCORE-257
+    mirror). In free jog (development mode, 250 mm/s) the arm can reach both: ELC-PWR calc N found the flange can,
+    and the twin search below found the elbow (link4) gets there first. The roof keep-out (30 mm to the roof
+    underside) does not cover a body hanging 45–55 mm below it.
+  - *The boxes.* Each box is the detector cylinder's bounding box + **30 mm** on every side (ICD-09 §9.7): B13 x 765–935,
+    y 245–415, z 894.98–1009.98; B18 x 652.5–797.5, y 412.5–557.5, z 904.98–1009.98 (bench mm). They are defined once,
+    in `config/twin.yaml` `keepout:`, and `tests/test_keepout.py` checks them against `pwr_params.py` and the ELC-PWR
+    CAD (≥ 29 mm on every side).
+  - *Layer 1, the driver.* `twin/keepout.py` `KeepOut.check_path` walks the joint path from the measured joints. No
+    point of any arm body moves more than 4 mm between two samples: each step is bounded by Σ|Δq| × 1341 mm, where
+    1341 mm bounds every body point's lever. At every sample it tests every body against every box grown by
+    the body's mesh deviation + 2 mm: the link check hulls, the changer or docking tool, the ARM-WEE fork, the tines
+    and the wafer (always counted with the fork). Any contact refuses the whole move with **ARM_E05**, and the arm
+    does not start. A point stays within 2 mm of a passing sample, so between two passing samples no body enters the
+    box. The 30 mm detector margin is therefore kept in full; the 2 mm and the deviation are added on top of it.
+    The walk is adaptive, with the same guarantee: a segment whose two ends both keep more than half its swept
+    length from every grown box is clear, since every point of it lies within that distance of one end. The gap
+    used is the bounding-box gap, a lower bound. Any other segment is halved down to the 4 mm step. Park → hub takes
+    28 ms instead of 0.42 s, so the gate does not stall the control loop (MCORE-248).
+  - *Layer 2, the twin.* The boxes are static bodies of group `KEEPOUT` with rule 0 mm: touching one is red. Plans,
+    dry runs and the engine's motion check refuse such a path. That includes `POST /manual/jog` (`move_joints`).
+    The detectors themselves keep their 20 mm ELC rule.
+  - *Native checker fix found by the rule-0 boxes.* The native path check skipped a contact sample as "already
+    recorded this deep" when the pair's recorded row was a near miss that rounds to 0.00 mm but is not a contact
+    (status ok). The pruned and unpruned runs then disagreed (`twin-native/tests/test_safety.py`
+    `test_early_exit_never_changes_a_result`). Now it skips only when that row is already red; the pose-level skip
+    needs a value below 0. The Python checker never had this skip. The change can only report more contacts.
+  - *What it found.* One stored wafer leg (CUR-HOT exit → wafer hub) took link4 into the B18 box: it passed within
+    30 mm of the heat detector, although it kept the 20 mm ELC rule. It is re-planned (§8.5). Every taught hand-off
+    and tool path, park and both hubs clear the boxes. Park keeps 232 mm to the B13 box and 136 mm to the B18 box.
+  - *Tests* (`tests/test_keepout.py`). A free jog toward each detector, in development mode, is refused before the
+    arm moves. Jogging in 1° steps toward each detector, every accepted step leaves the arm outside the box, and the
+    refusal comes with the last accepted pose 2.6 mm (B13) and 2.3 mm (B18) outside the box. A pose inside a box is red in the twin.
+* **Holding torque at park ([MCORE-250](https://plane.raybello.com/voltpak/browse/MCORE-250/); ARM-INT calcs L,
+  review.md item 32).**
+  - *Why.* Seated on the cradle columns, the arm and the columns share a sideways mode of **≥ 23 Hz** (a lower bound).
+    That is close to a likely position-loop bandwidth (UNVERIFIED), so servo holding could excite it. The cradle
+    carries every joint at park: the ARM-INT LP residual is 0.000 N·m. Unpowered on the seat, the arm moves
+    ≤ 0.11° (ARM-INT R06).
+  - *When the torque drops.* `release_on_cradle()` runs at the end of every move. It disables the servos only if every
+    condition holds: the rule is on; the arm is parked (all joints within 0.5° of park, speed 0); it is not held for
+    a PRS fine step (ARM-INT-R06 asks for torque-held there); it has no fault and was not stopped; and the ELC-IOB
+    seat input `din/arm_park_seated` reads true (ICD-06, ICD-09 §9.5, MCORE-245). An unreadable input keeps the torque.
+  - *When it comes back.* Before any move, and before a PRS hold, `restore_torque()` re-enables the servos with the
+    command set to the measured joints, so there is no step to an old setpoint. It holds for **1.0 s** (`LEAD_IN_S`)
+    and then checks that the arm is still parked, moved ≤ **0.1°** during the hold (2.5 × the ±0.04° repeatability),
+    and has no fault. Anything else refuses with **ARM_E08**, and the arm stays on the cradle. This is the
+    SW-ORC-R37 power-restore rule: hold position first.
+  - *Safety.* Torque-off at park is not a safety function, and nothing in the safety chain depends on it. E-stop,
+    ARM STOP (Cat 1), K5 and the guard locks are hardware and behave exactly as before. The keep-out gate runs
+    first, and a refused move leaves the servos off. A Cat 1 stop with the servos off has nothing to decelerate,
+    so K5 opens on a seated arm, the same end state as before.
+  - *The drive (UNVERIFIED), and the safe default.* The B601-DM has no brakes (ADR-0019: Seeed BOM DM4310 × 4,
+    DM4340P × 3; Damiao catalogue and the DM-J4340P-2EC manual list no brake). Seeed documents a slow return to a
+    rest pose before disabling. The repo has no vendor statement on what the drives do at servo disable: coast,
+    brake dynamically or fault. It also has none on whether re-enable steps to the last setpoint. The shipped
+    config therefore **holds torque** (`config/arm.yaml` `park_torque.off_when_seated: false`). The simulator and
+    the tests run the rule switched on.
+  - *Bench check B-250 (requested on MCORE-250).* On the seated arm:
+    1. Log all six encoders for 10 s with the torque on.
+    2. Disable the servos through the rebot_driver and log 60 s: every joint ≤ 0.11°, no drive fault. Record what
+       the drive does (coast, damping current) and the phase currents.
+    3. Re-enable with the command set to the measured joints and log 1 s: ≤ 0.1° per joint, following error inside
+       the driver limit, no fault.
+    4. Press the e-stop with the servos off, then reset: the arm is still seated, and the restore succeeds after the
+       reset.
+    5. ARM-INT 05 tap test, torque on and off: the seated mode frequency (≥ 23 Hz predicted) and its damping.
+
+    Only then set `off_when_seated: true`.
+  - *Tests* (`tests/test_park_torque.py`).
+    - The default holds torque.
+    - The torque drops only when parked, seated and confirmed; it stays on when the input is false or unreadable, when
+      the arm is held for a PRS fine step, and when there is a fault.
+    - Unparking re-enables the servos and holds before moving. A drift beyond the tolerance, or a jump at re-enable,
+      refuses with ARM_E08.
+    - Stop and keep-out behave the same with the torque off.
+    - The simulated cell reads the seat input from the FW-IO simulator.
+
 ## 8. Digital twin and motion validation (R27, R28)
 
 ### 8.1 Geometry
@@ -355,6 +469,28 @@ fork/wafer ≥ 3 mm to the station it serves, ≥ 10 mm to a raised overhead lid
 3.2). Designed fits are excluded only where the unit designs exclude them (the wafer on its seat parts; a tool in
 its cradle or dock; the fork as below). A distance below the rule is **amber**, a contact **red**; either refuses the
 move in every mode. Paths are sampled in straight TCP steps ≤ 4 mm and ≤ 1° per joint (ICD-03 path rule).
+The detector keep-out boxes (§7, MCORE-168) are static bodies of group `KEEPOUT` at rule 0 mm.
+
+**Every hand-off approach, release and retreat is checked along its whole path ([MCORE-150](https://plane.raybello.com/voltpak/browse/MCORE-150/), found by CTS-SPN [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/)).**
+* **How the legs are built.** `poses.wafer_path` and `tool_path` build every Cartesian segment (approach, entry,
+  release, retreat, lift) as a straight TCP line, with continuous IK at every ≤ 4 mm.
+* **How they are checked.** `Cell.validate_plan` gives every segment, with all its points, to `Twin.check_path`. That
+  splits it again to ≤ 4 mm of TCP and ≤ 1° per joint, and checks every sample against every rule.
+* **When.** The engine runs this check for every motion of every step, in every mode, before it moves.
+* **So.** No hand-off leg is judged by its end points alone.
+* **Tests** (`tests/test_handoff_path_check.py`).
+  - The CTS coater case from the item, in a twin scene that holds only the ARM-INT allocation's WET sub-enclosure box
+    (x ≤ 300, y 550–850, z 0–400 above the deck). The ARM-INT allocation (510, 775, 120), heading 70.4°, A 40, straight
+    130 mm retreat, clears the box by 31.3 and 20.3 mm at the two retreat end points, so an end-point check passes
+    it. The whole-path check finds **contact (red)** mid-retreat, around 70 mm into it, where link3 and link4 touch the box.
+    ARM-INT's point model gave 8.4 mm into it.
+  - The coater as designed then (535, 728, 125), heading 68°, A 20, 60 mm retreat turned 4°, then lift, with the
+    WET wall at x ≤ 285: **≥ 20.3 mm** to the wall on every segment (rule 20; CTS-SPN measured 20.5 mm).
+  - Every hand-off and tool segment is sampled at ≤ 4 mm (to within 0.05 mm of IK tolerance) and ≤ 1°.
+  - `validate_plan` hands every segment of the CTS place plan to the whole-path check.
+* **Note.** On today's vendor meshes, both historical poses also self-collide (base_link to link5 / link6) on the
+  retreat; the point model had no such check. The coater has since moved (layout E, ADR-0023), so this is a record,
+  not a cell path.
 
 **The seat-contact excuse is the wafer's, not the paddle's (2026-12-22, [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), ADR-0025).**
 * **The gap.** A fork (neck, tines) contact whose triangles were all seat faces was excused like the wafer's. So the
@@ -563,6 +699,30 @@ seeded RRT-Connect in joint space (up to five seeds) with the twin's rules + 0.5
 shortcut-smoothed and re-checked with the full whole-path check (the margin keeps a planned path from failing the full
 check on FCL's numerical tolerance). Planned legs are stored (`twin/data/transits.json`, keyed by the geometry hash) and
 re-checked on load, the software equivalent of taught via points; a changed placement or rule invalidates them.
+
+**Re-plan for the ARM-ATC placement and the detector keep-out (2026-12-23, [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/); MCORE-246, MCORE-168).**
+* **Why.** The ARM-ATC entry in `placements.yaml` and the `keepout:` block in `twin.yaml` change the geometry hash
+  from `a4c935d2cd3b07d5` to `fbef6b459b9172db`. The plan rules are unchanged (`dede1cecd902ca7a`: rules v4,
+  the shipped clearance table, the near-pair certificate).
+* **Carry-over.** `twin-native/bench/carry_transits.py` re-checks every stored leg in its context in plan mode,
+  as `Cell._plan_leg` does before it uses one (`bench/carry_transits.json`). **59 of 60 legs pass.** The one that
+  fails is a wafer leg, CUR-HOT exit → wafer hub: link4 enters the B18 keep-out box (red), with a paddle tilt of
+  24.3°. It had kept the 20 mm ELC rule to the detector itself.
+* **Re-plan.** Each recipe was then re-planned with `mcore-orc plan-transits` on this machine (Python checker,
+  `nice 10`, vendor meshes fetched), and `bench/store_test_legs.py` ran after it. Result: **43 contexts, 68 legs**.
+  A last plan-mode pass over the whole store keeps 68 of 68.
+
+  | run | plan | virtual cycle, this PR | main @ f5f57e1 | Δ | wall time |
+  |---|---|---:|---:|---:|---:|
+  | e2e-smoke slot 1 | ok, Complete | 1,185.0 s | 1,185.4 s | −0.4 s | 12.4 min |
+  | TV-1 slots 1, 2 | ok, Complete | 7,130.3 s | 7,118.5 s | +11.8 s | 60.9 min |
+  | TV-1 slot 1 | ok, Complete | 4,307.5 s | 4,228.3 s | +79.2 s | 5.5 min |
+
+* **Reading the deltas.** TV-1 0.2.0 etches Au for 133 s instead of 60 s (+73 s on one wafer, PRC-RCP Q8, §6.1);
+  the rest is the re-planned leg. With two wafers the longer etch overlaps the other wafer's steps, so the run
+  grows by only 11.8 s. The torque-at-park rule is off by default, so it adds nothing here.
+* **Downstream.** The Isaac Sim Phase 1 manifests (`isaac-rl/benchmarks/p1_usd_manifest.json`, `p1_fk_parity.json`,
+  `.md`) were regenerated on the RBPC at the new geometry (FK parity 100 / 100, max 0.000847 mm).
 
 ### 8.6 Findings from the twin (intakes filed)
 | # | Finding | Owner | Effect here |
@@ -973,6 +1133,16 @@ re-plans them, ≈ 10–15 min once).
 * `img/wafer_sequence.png`: sequence of one wafer through the e2e-smoke flow.
 * `img/gantt_e2e_smoke.png`, `img/gantt_tv1_1wafer.png`, `img/gantt_tv1_2wafers.png`: timelines of the simulated
   runs, drawn from their run records (`calcs/diagrams.py --runs`).
+* `calcs/intake_visuals.py` (MCORE-54 intake PR, from the twin bodies, `config/twin.yaml` and the cell CAD) writes:
+  - `04-build/img/keepout_detectors.png`: the jog refusal at each detector box;
+  - `04-build/img/handoff_retreat_check.gif`: the CTS coater retreat walked sample by sample against the WET wall;
+  - `04-build/img/arm_atc_park_twin.png`: the ARM-ATC export on the twin arm at park, before and after MCORE-246.
+
+![Detector keep-out: free jog refused before the box](../04-build/img/keepout_detectors.png)
+
+![Hand-off retreat, whole-path check](../04-build/img/handoff_retreat_check.gif)
+
+![ARM-ATC at the seated park on the twin arm](../04-build/img/arm_atc_park_twin.png)
 
 ![One wafer, sequence](img/wafer_sequence.png)
 
@@ -985,6 +1155,9 @@ Code unit: **BOM $0 vs allocation $0** (`00-program/bom/cost-allocations.md`); n
 Carvera-milled parts. The USB-C link option of Q2 may add a ≈ $20 adapter to the cell PC (ELC-PWR / PGM-BOM).
 
 ## 15. Intakes and changes asked of other units
+* PGM-REQ (MCORE-168): ICD-09 §9.7 "Arm keep-out" now gives the taught-path distances of ELC-PWR calc N after the
+  MCORE-257 mirror, 140.2 / 88.6 mm (were 127.6 / 165.7 mm). This was a text-only refresh, approved by the owner
+  2026-12-23 and made in this PR. The keep-out boxes follow §9.7 (detector + 30 mm), unchanged.
 * PGM-REQ ([MCORE-61](https://plane.raybello.com/voltpak/browse/MCORE-61/)): ICD-06 §6.7 replaced by §10 of this
   design (C9: `wafer_d_mm`); ICD-03 §3.4 WET A 25 and WIO retreats (C1, C2); ICD-02 §2.9 rule 6 rock mandatory and
   side slide-in (C5, C6); ICD-01 §1.3 rack slots (C3); plan v1.2 row 48 code 6 (C4).
@@ -1021,6 +1194,8 @@ Carvera-milled parts. The USB-C link option of Q2 may add a ≈ $20 adapter to t
 | Q16 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), 2026-12-20) | **Planner gap on three stored WIO legs.** Stored transit legs 30, 31 and 34 of `twin/data/transits.json` (WIO → wafer hub with a wafer, fork, own RCK + WIO, lids closed) are valid: `check_path` passes, plan mode passes (29° tilt margin, dense samples) and `pose_ok` holds at every sample (0.5 mm plan margin). But `Cell.plan_transit` cannot find a path for them from an empty store (direct, lift / retract / swing candidates, then RRT-Connect, 5 seeds × 16,000 iterations). Recipes run today because `_plan_leg` uses the stored leg first: e2e-smoke and tv1 dry-run with 0 failed transits; legs 30 and 31 start at the WIO poses of e2e-smoke's slot-1 calls, and no slot-1 call reaches leg 34. A store regenerated from scratch would lose these legs | Options: a larger RRT budget or bias for wafer legs near WIO, seeding RRT from the stored path's waypoints, or keeping these legs as taught paths (like the park cradle leg) | Open |
 | Q17 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), 2026-12-21) | **Recovery after a vacuum loss in transit.** The Gen 2 policy levelled the paddle off the proven path after a detected loss: 0/63 legs inside the vacuum envelope kept the slip within 0.25 mm, and 8 ended in a native collision (fork neck into the PRS-MFR column, wafer into PRS-T1S). The response is now a safe stop on the path (decelerate along the reference at <= 2 rad/s² and a TCP deceleration of mu_min g, hold; no off-path motion). On the Gen 2 wafer legs the paddle spends 54-85 % of transit time above the friction angle (mu 0.12-0.35), where a loss slides the wafer whatever the arm does (isaac-rl `img/p4_tilt_exposure.png`); the no-slip tilt after the 50 ms detection is 7-19° (`benchmarks/p4_vacuum_envelope.json`). The SAF-HAZ FMEA has no row for the wafer leaving the paddle in transit | (a) a twin-checked recovery path planned by SW-ORC (level the paddle along a path the twin proves), (b) a lower transit tilt bound (Q12: 6.84° is infeasible with this layout) | **Owner decision 2026-12-21:** vacuum loss is a failure mode prevented by a more robust vacuum supply (a check valve near the tool, a local reservoir, the paddle valve holding on de-energise; a separate change after PR #112); the fork is not redesigned, and the results above are the unmitigated case. (a) stays open; the coordinator sends the FMEA gap to the hazard analysis |
 | Q18 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), 2026-12-21) | **The tracking margin on the commanded path.** The owner ruled (2026-12-21) that the clearance rules apply to the executed arm. <br><br>**Margin and drive.** The planner keeps rule + 0.5 mm + D (§8.3). Measured D under the Phase 4 DR (feedforward ±15 %): 10.8 mm with the earlier drive; 2.4 mm with drive mode (c), now the default (integral always with a leak, plus an online gravity scale). In hand-off slow zones (≤ 100 mm/s, 1 s lead-in) D is ≤ 0.7 mm; 0.5 s and 0.3 s lead-ins do not hold (2.1 / 2.2 mm). Self pairs take the normal-projected lever at the closest point (link4-link6 0.06 mm). <br><br>**Held-out set under (c)** (295 references; `twin-native/bench/replan_clearance_c_*`): 146 pass as planned, 57 re-plan, 73 cannot be re-planned, 19 miss at an end pose. Recipe and stored legs (96): 45 pass, 17 re-plan, 30 cannot, 4 miss at an end pose. <br><br>**Causes of the unplannable legs:** the park cradle approach (7), the rack yokes (7), the enclosure columns, roof and walls (13), the WIO-CAS bottom plate (3), base / link1 to the fork neck (3), the PRS-T3D syringe (1). Station hand-off plans: 10 of 12 miss inside the slow zone by 0.12-0.68 mm (WET shutter 3.78 against 4.20 mm; CTS C01 motor; CUR park cradle head; PRS dock bar; WIO-CAS nest). Cycle: +1 s per hand-off (TV-1 +34 s per wafer); the WET window is unchanged at 12.2 s. | For the owner: re-teach the listed approaches and hand-off poses, or make the park, rack and enclosure-near approaches slow zones too; re-derive D when MCORE-273 measures the drive | **Open (owner).** The table (`calcs/plan_clearance_margin.proposed.yaml`) is not shipped; plan mode applies the tilt margin only until the owner decides. No training until then. |
+
+| Q19 ([MCORE-250](https://plane.raybello.com/voltpak/browse/MCORE-250/), 2026-12-23) | **Torque-off at park vs ARM-INT-R06.** R06 asks for the arm "parked and torque-held (or brakes)" during PRS fine operations, so SW-ORC keeps the torque on while a PRS fine step holds the arm. Yet the seated mode near the loop bandwidth matters most during those steps. | Keep R06 as written for rev 1. After bench check B-250 and the tap test, the owner decides whether "seated on the cradle, torque off" may count as the R06 hold. That would be a requirement change for ARM-INT. | **Open (owner): decide after B-250** (owner, 2026-12-23). R06 stays as written, and the shipped default stays torque-held (`config/arm.yaml` `off_when_seated: false`). |
 
 ## 17. Build stage plan (04-build, after 03-review)
 1. Move `orc/` to `04-build/src/`; `Cell.real()` with udev roles, pyserial-asyncio transports, the ARM-INT driver.

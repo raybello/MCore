@@ -595,7 +595,8 @@ static Pose check_pose(const Model &M, const Ctx &c, const Q &q, const Best *bes
           dc = std::min(dc, 0.0);
           if (best) {
             auto it = best->find({p.body, STATIC, i});
-            if (it != best->end() && it->second <= pyround(dc, 2)) continue;
+            // only a recorded value below 0 is surely a contact; 0.00 may be a near miss rounded (MCORE-168)
+          if (it != best->end() && it->second < 0 && it->second <= pyround(dc, 2)) continue;
           }
           all_contacts_are_seat(body.fine.get(), tf, sb, stf, face, false);
         }
@@ -1073,7 +1074,9 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
           if (dc >= U) continue;
           if (dc <= 0) {
             dc = std::min(dc, 0.0);
-            if (O.have && O.best <= pyround(dc, 2)) continue;  // already recorded this deep
+            // already recorded this deep, as a contact: a row at the same rounded depth that is not red (dc a hair
+            // above 0, shown as 0.00) does not cover a contact (rule-0 keep-out boxes, MCORE-168; Python never skips)
+            if (O.have && O.row.status == RED && O.best <= pyround(dc, 2)) continue;
             all_contacts_are_seat(mb.fine.get(), tf, sb, stf, face, false);
           }
           int status = dc <= 0 && rule > -1e8 ? RED : (dc < rule ? AMBER : OK);
@@ -1108,7 +1111,7 @@ static PathOut check_path_pairs(const Model &M, const Ctx &c, const std::vector<
         }
         if (d <= 0) {
           dc = std::min(dc, 0.0);
-          if (!excusable && O.have && O.best <= pyround(dc, 2)) continue;  // already recorded this deep
+          if (!excusable && O.have && O.row.status == RED && O.best <= pyround(dc, 2)) continue;  // recorded red this deep
           seat = all_contacts_are_seat(mb.fine ? mb.fine.get() : mb.geom.get(), tf, sb, stf, face, excusable);
         }
         if (excusable && seat && seat_body) rule = (body == 11 || seat >= 2) ? -INF : 0.0;

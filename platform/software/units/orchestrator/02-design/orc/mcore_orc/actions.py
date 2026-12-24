@@ -16,7 +16,10 @@ import copy
 import math
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import Any
+from pathlib import Path
+from typing import Any, ClassVar
+
+import yaml
 
 from . import kinematics as K
 from . import poses as P
@@ -30,7 +33,23 @@ SEATS = ("WIO-CAS", "WIO-PAL", "CTS-SPN", "CUR-HOT", "WET-BNC", "PRS-CHK")
 SPEED = {"free": 250.0, "opening": 100.0, "corridor": 20.0, "final": 5.0, "dock": 2.0}
 WET_HANDOFF_MAX_S = 20.0     # SW-ORC-R11 (WET-EXH-R16)
 SEAT_SHIFT_PER_MM = -0.6105  # WIO-CAS cas_calcs F: +0.306 mm at 99.5, −0.305 mm at 100.5 (linear)
-SOFTBAKE_OFFSET_C, CURE_OFFSET_C = 2.1, 2.6  # PRC-RCP-R07 model values (CUR-HOT calcs), calibrated in 05
+# Process calibration (config/process_cal.yaml; PRC-RCP Q12, Q15, MCORE-276): dispense rates that turn a recipe volume
+# into a valve pulse, and the hotplate offsets (PRC-RCP-R07 model values until DOE D8 measures them).
+PROCESS_CAL = yaml.safe_load((Path(__file__).resolve().parent / "config" / "process_cal.yaml").read_text())
+SOFTBAKE_OFFSET_C = float(PROCESS_CAL["hotplate_offset_k"]["soft_bake"])
+CURE_OFFSET_C = float(PROCESS_CAL["hotplate_offset_k"]["cure"])
+PLATE_SETPOINT_MAX_C = float(PROCESS_CAL["plate_setpoint_max_c"])   # PRC-RCP-R11
+SCRIBE_FORCE_MN = 3.6   # PRC-RCP Q7: R 2 um tip, 1.25 x the clear force at 0.4 GPa (PRC-RCP calcs C); D3 confirms
+
+
+def pulse_ms(line: str, ml: float) -> int:
+    """Valve pulse for a dispense volume at the calibrated rate of that line (config/process_cal.yaml)."""
+    return round(1000.0 * float(ml) / float(PROCESS_CAL["dispense_ml_per_s"][line]))
+
+
+def solvent_ml_max(line: str) -> float:
+    """Largest solvent volume one FW-IO pulse may dispense (solvent pulse <= 3500 ms, FW-IO, WET-BNC-R14)."""
+    return float(PROCESS_CAL["solvent_pulse_max_ms"]) * float(PROCESS_CAL["dispense_ml_per_s"][line]) / 1000.0
 
 
 class StepError(Exception):
@@ -686,11 +705,17 @@ class Prealign:
 @action("coat", "CTS-SPN: lid closed and locked, spin recipe (dispense, spread, EBR, dry), stop, index ±15°, lid open "
         "(runs in the background; the next pick from CTS waits for it)", {
             "spin_rpm": {"type": "number", "minimum": 300, "maximum": 6000},
-            "spin_s": {"type": "number", "minimum": 1, "maximum": 120}})
+            "spin_s": {"type": "number", "minimum": 1, "maximum": 120},
+            # PRC-RCP Q12 (MCORE-276): defaults = the values SW-ORC used before (CTS-SPN design 4.2)
+            "dispense_ml": {"type": "number", "minimum": 1.0, "maximum": 3.0},      # CTS-SPN-R04 1-3 ml
+            "spread_rpm": {"type": "number", "minimum": 300, "maximum": 1000},
+            "spread_s": {"type": "number", "minimum": 3, "maximum": 10},
+            "ebr_ml": {"type": "number", "minimum": 0.3, "maximum": 1.0}})
 class Coat:
     @staticmethod
     def plan(ctx, a):
-        sp = StepPlan(checks=["safety_ok", "readback_ok", "not_maintenance"], est_s=a.get("spin_s", 30) + 25.0)
+        sp = StepPlan(checks=["safety_ok", "readback_ok", "not_maintenance"],
+                      est_s=a.get("spin_s", 30) + 25.0 + (a.get("spread_s", 5) - 5))
         w = _wafer_at(ctx, "CTS-SPN", sp)
         if w:
             w.coated = True
@@ -701,11 +726,13 @@ class Coat:
     @staticmethod
     async def run(cell, a):
         rpm, ts = a.get("spin_rpm", 4640), a.get("spin_s", 30)
+        sr, ss = a.get("spread_rpm", 500), a.get("spread_s", 5)
+        v9, v10 = pulse_ms("V9", a.get("dispense_ml", 2.0)), pulse_ms("V10", a.get("ebr_ml", 0.5))
         iob = cell.iob
         await iob.run_deferred("spin/0/lid", action="close")
-        # CTS-SPN 4.2 default: dispense 500 rpm, spread, EBR 1000 rpm, dry 2000 rpm, stop
-        await iob.set("spin/0/recipe", [[500, 1000, 5, "V9", 300], [rpm, 3000, ts, None, 0],
-                                        [1000, 3000, 2, "V10", 200], [2000, 3000, 10, None, 0], [0, 3000, 0, None, 0]])
+        # CTS-SPN 4.2 default: dispense at the spread speed, spin, EBR 1000 rpm, dry 2000 rpm, stop
+        await iob.set("spin/0/recipe", [[sr, 1000, ss, "V9", v9], [rpm, 3000, ts, None, 0],
+                                        [1000, 3000, 2, "V10", v10], [2000, 3000, 10, None, 0], [0, 3000, 0, None, 0]])
         await iob.run("spin/0/recipe")
         w = cell.model.wafer_at("CTS-SPN")
 
@@ -722,23 +749,37 @@ class Coat:
             w.coated, w.flat_aligned = True, False
             w.steps_done.append("coat")
         cell.start_process("CTS-SPN", proc(), "coat")
-        return {"recipe_rpm": rpm, "spin_s": ts, "background": True}
+        return {"recipe_rpm": rpm, "spin_s": ts, "spread_rpm": sr, "spread_s": ss, "v9_ms": v9, "v10_ms": v10,
+                "background": True}
 
 
 @action("hotplate", "CUR-HOT: set the plate to a process setpoint (recipe °C + PRC-RCP-R07 offset) and wait until it "
         "settles (±1 K)", {"process": {"type": "string", "enum": ["soft_bake", "cure"]},
                            "temp_c": {"type": "number", "minimum": 30, "maximum": 195},
+                           # PRC-RCP Q12/Q15: plate offset; default from config/process_cal.yaml (R07, until D8)
+                           "offset_c": {"type": "number", "minimum": 0.0, "maximum": 5.0},
                            "timeout_s": {"type": "number", "minimum": 10, "maximum": 3600}}, ["process"])
 class Hotplate:
     @staticmethod
+    def setpoint(a) -> float:
+        base = a.get("temp_c", 115.0 if a["process"] == "soft_bake" else 150.0)
+        off = a.get("offset_c", SOFTBAKE_OFFSET_C if a["process"] == "soft_bake" else CURE_OFFSET_C)
+        return float(base) + float(off)
+
+    @staticmethod
     def plan(ctx, a):
-        return StepPlan(checks=["safety_ok", "readback_ok"], est_s=240.0)
+        sp = StepPlan(checks=["safety_ok", "readback_ok"], est_s=240.0)
+        if Hotplate.setpoint(a) > PLATE_SETPOINT_MAX_C:   # PRC-RCP-R11: never above 195 °C at the plate
+            sp.errors.append(f"plate setpoint {Hotplate.setpoint(a):.1f} °C above {PLATE_SETPOINT_MAX_C:.0f} °C "
+                             "(PRC-RCP-R11)")
+        return sp
 
     @staticmethod
     async def run(cell, a):
         await cell.wait_station("CUR-HOT")
-        base = a.get("temp_c", 115.0 if a["process"] == "soft_bake" else 150.0)
-        sp = base + (SOFTBAKE_OFFSET_C if a["process"] == "soft_bake" else CURE_OFFSET_C)
+        sp = Hotplate.setpoint(a)
+        if sp > PLATE_SETPOINT_MAX_C:
+            raise StepError("ORC_PLAN", f"plate setpoint {sp:.1f} °C above {PLATE_SETPOINT_MAX_C:.0f} °C (PRC-RCP-R11)")
         await cell.iob.set("heater/1/fans", False)
         await cell.iob.set("heater/1/setpoint_c", round(sp, 2))
         t0 = cell.clock.now()
@@ -849,11 +890,49 @@ class DiCheck:
 
 
 @action("wet_process", "WET-BNC Au/Cr etch, rinse, strip, spin-dry (WET-BNC 4.3 default recipe, segregated drains; "
-        "runs in the background)", {"etch_s": {"type": "number", "minimum": 1, "maximum": 600}})
+        "runs in the background)", {
+            # PRC-RCP Q8/Q12 (MCORE-276): Au etch default 133 s (PRC-RCP calcs D: 200 nm clears in 71 s at
+            # 2.8 nm/s, 70 % rate case and 30 % over-etch; until DOE D4); `etch_s` = au_etch_s (kept as an alias).
+            # The other defaults are the values SW-ORC used before (WET-BNC design 4.3).
+            "etch_s": {"type": "number", "minimum": 1, "maximum": 600},
+            "au_etch_s": {"type": "number", "minimum": 1, "maximum": 600},
+            "cr_etch_s": {"type": "number", "minimum": 1, "maximum": 300},
+            "au_ml": {"type": "number", "minimum": 3, "maximum": 5},
+            "cr_ml": {"type": "number", "minimum": 3, "maximum": 5},
+            "strip_s": {"type": "number", "minimum": 30, "maximum": 120},
+            "strip_puddles": {"type": "integer", "minimum": 1, "maximum": 3},
+            "ipa_ml": {"type": "number", "minimum": 3, "maximum": 4}})   # 4 ml = the FW-IO 3500 ms solvent pulse
 class WetProcess:
+    DEFAULTS: ClassVar[dict] = {"au_etch_s": 133.0, "cr_etch_s": 30.0, "au_ml": 4.0, "cr_ml": 4.0, "strip_s": 60.0,
+                "strip_puddles": 2, "ipa_ml": 4.0}
+    BASE_EST_S = 456.0   # the WET sequence at 60 s Au, 30 s Cr, 2 x 60 s strip (the estimate SW-ORC used before)
+
+    @staticmethod
+    def values(a) -> dict:
+        if "etch_s" in a and "au_etch_s" in a and float(a["etch_s"]) != float(a["au_etch_s"]):
+            raise ValueError("etch_s and au_etch_s differ (etch_s is the alias of au_etch_s)")
+        v = dict(WetProcess.DEFAULTS)
+        v.update({k: a[k] for k in WetProcess.DEFAULTS if k in a})
+        if "etch_s" in a:
+            v["au_etch_s"] = a["etch_s"]
+        return v
+
+    @staticmethod
+    def est_s(v) -> float:
+        return (WetProcess.BASE_EST_S + (v["au_etch_s"] - 60.0) + (v["cr_etch_s"] - 30.0)
+                + v["strip_puddles"] * v["strip_s"] - 120.0)
+
     @staticmethod
     def plan(ctx, a):
-        sp = StepPlan(checks=["safety_ok", "readback_ok", "not_maintenance", "di_checked"], est_s=456.0)
+        try:
+            v = WetProcess.values(a)
+        except ValueError as e:
+            sp = StepPlan(checks=["safety_ok"], est_s=0.0)
+            sp.errors.append(str(e))
+            return sp
+        sp = StepPlan(checks=["safety_ok", "readback_ok", "not_maintenance", "di_checked"], est_s=WetProcess.est_s(v))
+        if v["ipa_ml"] > solvent_ml_max("IPA") + 1e-9:
+            sp.errors.append(f"ipa_ml {v['ipa_ml']} above one FW-IO solvent pulse ({solvent_ml_max('IPA'):.2f} ml)")
         if not ctx.model.__dict__.get("_di_ok") and ctx.cell is not None and not ctx.cell.run_flags.get("di_ok"):
             sp.errors.append("no DI inlet check before the wet steps (SW-ORC-R23)")
         w = _wafer_at(ctx, "WET-BNC", sp)
@@ -865,8 +944,10 @@ class WetProcess:
     @staticmethod
     async def run(cell, a):
         iob, w = cell.iob, cell.model.wafer_at("WET-BNC")
+        v = WetProcess.values(a)
         await iob.run_deferred("wet/0/lid", action="close")
-        et = a.get("etch_s", 60)
+        etch = {"IOD": (v["au_etch_s"], pulse_ms("IOD", v["au_ml"])), "OX": (v["cr_etch_s"], pulse_ms("OX", v["cr_ml"]))}
+        ace_ms, ipa_ms = pulse_ms("ACE", 3.0), pulse_ms("IPA", v["ipa_ml"])
 
         async def rinse(ms):
             await iob.set("wet/0/drain", "AQ")
@@ -877,13 +958,14 @@ class WetProcess:
         async def proc():
             # Au etch (KI/I2) puddle <= 60 rpm to the IOD drain; DI rinse to AQ; Cr etch (CAN) to OX; rinse;
             # acetone strip at <= 100 rpm to SOL (HB6 cap); DI flush (SLV reset); spin-dry; index (WET-BNC 4.3)
-            for line, drain, ms in (("IOD", "IOD", 1000), ("OX", "OX", 1000)):
+            for line, drain in (("IOD", "IOD"), ("OX", "OX")):
+                t_etch, ms = etch[line]
                 await iob.set("wet/0/drain", drain)
                 await cell.clock.sleep(0.2)
                 await iob.set("spin/1/rpm_set", 60)
                 await cell.clock.sleep(1.0)
                 await iob.run("wet/0/dispense", line=line, ms=ms)
-                await cell.clock.sleep(et if line == "IOD" else et / 2)
+                await cell.clock.sleep(t_etch)
                 await iob.set("spin/1/rpm_set", 0)
                 await cell.clock.sleep(2.0)
                 await rinse(30000)
@@ -891,10 +973,10 @@ class WetProcess:
             await cell.clock.sleep(0.2)
             await iob.set("spin/1/rpm_set", 100)
             await cell.clock.sleep(1.0)
-            for _ in range(2):
-                await iob.run("wet/0/dispense", line="ACE", ms=3000)
-                await cell.clock.sleep(60.0)
-            await iob.run("wet/0/dispense", line="IPA", ms=3500)
+            for _ in range(int(v["strip_puddles"])):
+                await iob.run("wet/0/dispense", line="ACE", ms=ace_ms)
+                await cell.clock.sleep(float(v["strip_s"]))
+            await iob.run("wet/0/dispense", line="IPA", ms=ipa_ms)
             await cell.clock.sleep(10.0)
             await iob.set("spin/1/rpm_set", 0)
             await cell.clock.sleep(3.0)
@@ -909,16 +991,20 @@ class WetProcess:
             w.flat_aligned = False
             w.steps_done.append("wet")
         cell.start_process("WET-BNC", proc(), "etch, strip, dry")
-        return {"wafer": w.id, "background": True}
+        return {"wafer": w.id, **v, "background": True}
 
 
 # ---------------------------------------------------------------------------------------------- PRS steps
 PRS_FINE = ["safety_ok", "readback_ok", "arm_parked", "coater_slow"]
 
 
-async def go_park(cell, lids: dict | None = None) -> None:
-    """Validated transit to the park pose (the cell's home position between stations)."""
+async def go_park(cell, lids: dict | None = None, hold: bool = False) -> None:
+    """Validated transit to the park pose (the cell's home position between stations). `hold`: keep the joints
+    torque-held at the end (PRS fine steps, ARM-INT-R06); otherwise the driver may drop the torque once the arm is
+    seated (MCORE-250, `config/arm.yaml`)."""
     if cell.arm.state().parked:
+        if hold:
+            await cell.arm.hold()
         return
     via, res = cell.plan_transit(cell.arm.state().q_deg, list(K.PARK_DEG), cell.flange_tool_name(),
                                  cell.model.wafer_at("PADDLE") is not None,
@@ -926,7 +1012,7 @@ async def go_park(cell, lids: dict | None = None) -> None:
                                  from_station=cell.last_station, to_station="RCK")
     if not res.ok:
         raise StepError("ORC_MOTION", "move to park fails the twin check", motion=res.as_dict())
-    await cell.arm.move_path(via, "corridor")
+    await cell.arm.move_path(via, "corridor", hold_at_end=hold)
     if not cell.arm.state().parked:
         raise StepError("ARM_E08", "park not confirmed")
     cell.last_station = "RCK"
@@ -935,7 +1021,7 @@ async def go_park(cell, lids: dict | None = None) -> None:
 async def _park_for_prs(cell, checks: list[str] | None = None) -> None:
     """Park and torque-hold the arm, then check the PRS fine-step interlocks (ARM-INT-R06, SW-ORC-R12, R13)."""
     from .engine import refuse_if
-    await go_park(cell)
+    await go_park(cell, hold=True)
     await cell.arm.hold()
     if checks:
         refuse_if(await run_checks(cell, checks, {}))
@@ -975,11 +1061,15 @@ class PrsScan:
 @action("scribe", "PRS scribe: per 4.8 mm tile, coarse move, read back the coarse encoder and offset the tile's fine "
         "moves (SW-ORC-R09), force-controlled scribe (M100/M101)", {
             "tiles": {"type": "integer", "minimum": 1, "maximum": 200},
-            "force_mn": {"type": "number", "minimum": 1, "maximum": 200}})
+            # PRC-RCP Q7 (MCORE-276): default 3.6 mN (R 2 um tip, PRC-RCP calcs C; Au plough onset 4.0-11.6 mN)
+            "force_mn": {"type": "number", "minimum": 1, "maximum": 200},
+            # PRC-RCP Q12: scribe speed (PRS-T1S-R02 <= 5 mm/s); default 1.0 = the feed SW-ORC used before
+            "speed_mm_s": {"type": "number", "minimum": 0.5, "maximum": 5.0}})
 class Scribe:
     @staticmethod
     def plan(ctx, a):
-        sp = StepPlan(est_s=12.0 * a.get("tiles", 16) + 20)
+        # 3 x 3 mm scribe moves per tile at the scribe speed; 12 s per tile at the 1 mm/s used before
+        sp = StepPlan(est_s=(3.0 + 9.0 / float(a.get("speed_mm_s", 1.0))) * a.get("tiles", 16) + 20)
         _prs_plan(ctx, sp, "scribe", tool="scribe")
         return sp
 
@@ -997,15 +1087,16 @@ class Scribe:
             ay = float((await cell.mcb_b.command("M122 J1 N8"))[0])
             ox, oy = tx - ax, ty - ay                              # (target − actual) added to board-A XY
             offs.append((ox * 1000, oy * 1000))
-            await cell.mcb_a.command(f"M100 S{a.get('force_mn', 20)} L60 K1500")
+            await cell.mcb_a.command(f"M100 S{a.get('force_mn', SCRIBE_FORCE_MN):g} L60 K1500")
             for (px, py) in ((-1.5, -1.5), (1.5, -1.5), (1.5, 1.5)):
-                await cell.mcb_a.move(X=px + ox, Y=py + oy, feed=1.0)
+                await cell.mcb_a.move(X=px + ox, Y=py + oy, feed=float(a.get("speed_mm_s", 1.0)))
             await cell.mcb_a.command("M101")
             await cell.mcb_a.move(X=0, Y=0, Z=0, feed=2.0)
         await cell.mcb_b.move(X=0, Y=0, feed=10.0)
         cell.model.wafer_at("PRS-CHK").steps_done.append("scribe")
         mx = max(math.hypot(*o) for o in offs)
-        return {"tiles": n, "max_tile_offset_um": round(mx, 3), "offsets_um": [[round(x, 3), round(y, 3)]
+        return {"tiles": n, "force_mn": a.get("force_mn", SCRIBE_FORCE_MN), "speed_mm_s": a.get("speed_mm_s", 1.0),
+                "max_tile_offset_um": round(mx, 3), "offsets_um": [[round(x, 3), round(y, 3)]
                                                                                 for x, y in offs]}
 
 
@@ -1037,11 +1128,15 @@ async def _reacquire(cell) -> dict:
 
 
 @action("dispense", "PRS dispense: epoxy dots from the job (local fiducial re-acquired after the last coarse move)",
-        {"dots": {"type": "integer", "minimum": 1, "maximum": 500}})
+        {"dots": {"type": "integer", "minimum": 1, "maximum": 500},
+         # PRC-RCP Q12 (MCORE-276): pulse per dot (default 500 ms = the dwell SW-ORC used before); the pressure is set
+         # on the IR1000 regulator (PRS-T3D, not commanded by SW-ORC) and recorded with the run
+         "pulse_ms": {"type": "number", "minimum": 10, "maximum": 840},
+         "pressure_bar": {"type": "number", "minimum": 1.5, "maximum": 3.5}})
 class Dispense:
     @staticmethod
     def plan(ctx, a):
-        sp = StepPlan(est_s=3.0 * a.get("dots", 20) + 10)
+        sp = StepPlan(est_s=(2.5 + float(a.get("pulse_ms", 500.0)) / 1000.0) * a.get("dots", 20) + 10)
         _prs_plan(ctx, sp, "dispense", tool="dispense")
         return sp
 
@@ -1053,10 +1148,11 @@ class Dispense:
         for i in range(a.get("dots", 20)):
             await cell.mcb_a.move(X=(i % 5) * 0.3 - 0.6, Y=(i // 5) * 0.3 - 0.6, feed=2.0)
             await cell.mcb_a.command("M3 T1 S1")
-            await cell.clock.sleep(0.5)
+            await cell.clock.sleep(float(a.get("pulse_ms", 500.0)) / 1000.0)
         await cell.mcb_a.move(X=0, Y=0, feed=2.0)
         cell.model.wafer_at("PRS-CHK").steps_done.append("dispense")
-        return {"dots": a.get("dots", 20), "reacquire_um": [round(fid["dx_um"], 3), round(fid["dy_um"], 3)]}
+        return {"dots": a.get("dots", 20), "pulse_ms": a.get("pulse_ms", 500.0), "pressure_bar": a.get("pressure_bar"),
+                "reacquire_um": [round(fid["dx_um"], 3), round(fid["dy_um"], 3)]}
 
 
 @action("place_parts", "PRS placement with the docked offset nozzle: per part, feeder advance, pick, up-camera pose, "

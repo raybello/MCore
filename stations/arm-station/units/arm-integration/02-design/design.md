@@ -223,6 +223,21 @@ The changer comes down vertically, as PRS-DCK designs it, at ≤ 2 mm/s latched 
 * Cartesian keep-outs: the boxes of `calcs/scene.py`, loaded by the driver as axis-aligned boxes. The driver checks
   every commanded pose and interpolated path point against them (link point clouds, 8 mm voxels), refusing any move
   that comes within 20 mm, or within 10 mm inside the corridor of the station served.
+* **Roof SF-13 detector keep-out** ([MCORE-168](https://plane.raybello.com/voltpak/browse/MCORE-168/)).
+  - The boxes are the B13 smoke and B18 heat detectors (ELC-PWR `pwr_params.py` DET, DET2) + 30 mm (ICD-09 §9.7).
+  - They are enforced today by SW-ORC for every move in every mode, free jog included. The SW-ORC arm driver gate
+    refuses with `ARM_E05` before the arm moves, and the SW-ORC twin carries them as rule-0 bodies (SW-ORC design §7,
+    `config/twin.yaml` `keepout:`).
+  - When `safety.py` is built (§7), it loads the same boxes from that file rather than a copy.
+* **Hand-off paths are checked along the whole path, not at their end points** ([MCORE-150](https://plane.raybello.com/voltpak/browse/MCORE-150/), ICD-03 §3.4 path rule).
+  - `calcs/study.py` (`best_pose`) scores only the end points of approach, release and retreat, so it is a pose
+    *finder*, not the clearance check.
+  - The clearance check of every approach, entry, release, retreat and lift is SW-ORC's whole-path check: TCP lines
+    with continuous IK every ≤ 4 mm, each sample checked at ≤ 4 mm and ≤ 1° per joint against every rule, before
+    every motion (SW-ORC design §8.3, `tests/test_handoff_path_check.py`).
+  - The CTS coater case from the item is in that test. This unit's old allocation (510, 775, heading 70.4°, 130 mm
+    retreat) clears the WET sub-enclosure by ≥ 20 mm at both retreat end points but touches it mid-retreat.
+  - Taught poses in 04-build are accepted only when that check passes.
 * Walls and roof at 40 mm inside the deck edge and 794 mm above the deck (FRM-ENC to confirm).
 
 ### ARM-INT-R03 · Speeds
@@ -409,6 +424,13 @@ Every other pair keeps 1.0 mm.
 * The fixed final leg runs from the pre-seat to the park at ≤ 20 mm/s at the TCP (15 mm).
 * Once seated, the driver drops the holding torque (the cradle carries every joint): the coupled arm-on-column
   lateral mode is ≥ 23 Hz (lower bound, `calcs/arm_calcs.py` L), near a position-loop bandwidth (UNVERIFIED).
+  - Implemented in SW-ORC (`devices/arm.py`, SW-ORC design §7, [MCORE-250](https://plane.raybello.com/voltpak/browse/MCORE-250/)).
+  - The torque drops only when the arm is parked, still, not held for a PRS fine step, has no fault, and
+    `arm_park_seated` reads true.
+  - Before any move, the servos come back at the measured joints, hold 1 s and are verified (seated, ≤ 0.1°),
+    else `ARM_E08`.
+  - It ships **off** until bench check B-250 measures the drive at servo disable (UNVERIFIED), and the 05 tap test
+    confirms the mode.
 * The approach into the pre-seat is planned by SW-ORC (after PR #77) with the cradle as a body: ≥ 5 mm inside the
   **cradle approach zone** (the volume within 60 mm of the pre-seat), 10 mm everywhere else (review.md item 29). A
   straight J2 lift above the pre-seat comes to 4.5 mm (link5 → P08), so it is a planned path, not a fixed lift.
