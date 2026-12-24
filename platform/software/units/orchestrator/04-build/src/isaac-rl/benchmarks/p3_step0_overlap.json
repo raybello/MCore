@@ -10,102 +10,16 @@
    330.0
   ]
  ],
- "overlaps_mm3": [
-  {
-   "cts_part": "M01 base plate",
-   "cradle_part": "ARM-INT-P07 park cradle base plate",
-   "volume_mm3": 45785.1
-  },
-  {
-   "cts_part": "C17 EBR bottle 50 ml (COTS, simplified)",
-   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
-   "volume_mm3": 1632.48
-  },
-  {
-   "cts_part": "S03 lock and switch bracket",
-   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
-   "volume_mm3": 863.68
-  },
-  {
-   "cts_part": "C03 solenoid lock 24 V fail-locked (COTS, simplified)",
-   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
-   "volume_mm3": 745.7
-  },
-  {
-   "cts_part": "C02 guided cylinder 2x\u00d810 x 55 (COTS, simplified)",
-   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
-   "volume_mm3": 731.68
-  },
-  {
-   "cts_part": "M10 chemistry tray",
-   "cradle_part": "ARM-INT-P07 park cradle base plate",
-   "volume_mm3": 727.77
-  },
-  {
-   "cts_part": "M10 chemistry tray",
-   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
-   "volume_mm3": 606.35
-  },
-  {
-   "cts_part": "M10 chemistry tray",
-   "cradle_part": "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
-   "volume_mm3": 546.6
-  },
-  {
-   "cts_part": "C02 guided cylinder 2x\u00d810 x 55 (COTS, simplified)",
-   "cradle_part": "ARM-INT-P07 park cradle base plate",
-   "volume_mm3": 441.01
-  },
-  {
-   "cts_part": "C13 exhaust stub PP \u00d832 (COTS, simplified)",
-   "cradle_part": "ARM-INT-P07 park cradle base plate",
-   "volume_mm3": 304.45
-  },
-  {
-   "cts_part": "S03 lock and switch bracket",
-   "cradle_part": "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
-   "volume_mm3": 168.79
-  },
-  {
-   "cts_part": "M01 base plate",
-   "cradle_part": "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
-   "volume_mm3": 168.79
-  },
-  {
-   "cts_part": "C03 solenoid lock 24 V fail-locked (COTS, simplified)",
-   "cradle_part": "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
-   "volume_mm3": 157.7
-  },
-  {
-   "cts_part": "S04 reservoir holder (HDPE sheet)",
-   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
-   "volume_mm3": 71.27
-  },
-  {
-   "cts_part": "S03 lock and switch bracket",
-   "cradle_part": "ARM-INT-P07 park cradle base plate",
-   "volume_mm3": 25.2
-  },
-  {
-   "cts_part": "M08 lid arm",
-   "cradle_part": "ARM-INT-C12 park cradle column link3 (COTS, saw-cut)",
-   "volume_mm3": 21.43
-  },
-  {
-   "cts_part": "S04 reservoir holder (HDPE sheet)",
-   "cradle_part": "ARM-INT-C13 park cradle tie-rod link3 (COTS, simplified)",
-   "volume_mm3": 19.84
-  }
- ],
+ "overlaps_mm3": [],
  "cradle_bounds_mm": [
   [
-   530.3,
-   158.8,
+   538.6,
+   159.2,
    186.2
   ],
   [
    646.9,
-   295.7,
+   394.0,
    613.2
   ]
  ]

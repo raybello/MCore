@@ -73,7 +73,7 @@
       "frames_per_fiducial": 25,
       "sw_vis_passed": true,
       "limit_um": 1.0,
-      "time_s": 130.6,
+      "time_s": 121.5,
       "passed": true
     },
     "autofocus": {
@@ -235,11 +235,11 @@
       "bias_um": -0.0972,
       "limit_3sigma_um": 1.0,
       "frames_per_run": 39,
-      "time_s": 1489.9,
+      "time_s": 1111.6,
       "passed": true
     },
-    "grab_ms_median": 707.6,
-    "vram_mib": 3365
+    "grab_ms_median": 575.1,
+    "vram_mib": 3595
   },
   "up": {
     "um_per_px": 4.928571428571429,
@@ -248,35 +248,35 @@
       "0402": {
         "part": "0402",
         "um_per_px": 4.928571428571429,
-        "dip": 0.63,
+        "dip": 0.6302,
         "resolved": true,
         "features": {
           "length_mm": {
             "nominal": 1.0,
-            "measured": 1.0008,
-            "error": 0.0008,
-            "error_px": 0.158,
+            "measured": 1.0007,
+            "error": 0.0007,
+            "error_px": 0.136,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo)"
           },
           "width_mm": {
             "nominal": 0.5,
-            "measured": 0.4984,
-            "error": -0.0016,
-            "error_px": -0.315,
+            "measured": 0.4985,
+            "error": -0.0015,
+            "error_px": -0.307,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo)"
           },
           "terminal_mm": {
             "nominal": 0.25,
-            "measured": 0.2589,
-            "error": 0.0089,
-            "error_px": 1.805,
+            "measured": 0.2588,
+            "error": 0.0088,
+            "error_px": 1.782,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo)"
           },
           "gap_mm": {
             "nominal": 0.5,
-            "measured": 0.483,
-            "error": -0.017,
-            "error_px": -3.451,
+            "measured": 0.4831,
+            "error": -0.0169,
+            "error_px": -3.429,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) (length - 2 terminals)"
           }
         },
@@ -337,12 +337,12 @@
       }
     },
     "passed": true,
-    "vram_mib": 6014
+    "vram_mib": 4197
   },
   "frames": {
     "cam-scope": {
       "file": "img/p2b_cam_scope_frame.png",
-      "bytes": 1041175,
+      "bytes": 1038264,
       "shape": [
         2048,
         2448
@@ -350,7 +350,7 @@
     },
     "cam-up": {
       "file": "img/p2b_cam_up_soic8.png",
-      "bytes": 585122,
+      "bytes": 585127,
       "shape": [
         1088,
         1456
@@ -358,7 +358,7 @@
     },
     "cam-spare": {
       "file": "img/p2b_cam_spare_frame.png",
-      "bytes": 1512607,
+      "bytes": 1518308,
       "shape": [
         720,
         1280,
@@ -368,8 +368,8 @@
   },
   "schema_version": "1.0",
   "plane_item": "MCORE-270",
-  "timestamp_utc": "2026-12-19T07:00:45Z",
-  "mcore_git_sha": "852c5bb48508dab8687b414452d45a5fe4fac57a",
+  "timestamp_utc": "2026-12-24T00:45:00Z",
+  "mcore_git_sha": "6ac393d38258821c879336dbf70b1a5b04220689",
   "sources": [
     {
       "role": "cam-scope",

@@ -1,15 +1,15 @@
 {
  "plane_item": "MCORE-265",
- "timestamp_utc": "2026-12-20T02:24:55Z",
- "mcore_git_sha": "7589243bf1528c0396c96ce1f1f4b116cf4c5c68",
+ "timestamp_utc": "2026-12-24T00:56:31Z",
+ "mcore_git_sha": "6ac393d38258821c879336dbf70b1a5b04220689",
  "pack": {
   "version": 1,
-  "twin_yaml_sha16": "32dd8f6ea79eb37c",
-  "geometry_hash16": "03a7f9e29e99968e",
-  "mcore_git_sha": "unknown",
-  "created_utc": "2026-12-20T02:12:50Z",
+  "twin_yaml_sha16": "af16ab21966d1cdc",
+  "geometry_hash16": "a4c935d2cd3b07d5",
+  "mcore_git_sha": "6ac393d38258821c879336dbf70b1a5b04220689",
+  "created_utc": "2026-12-24T00:46:10Z",
   "n_static": 117,
-  "build_s": 9.3
+  "build_s": 10.6
  },
  "gpu": "NVIDIA GeForce RTX 5070 Ti",
  "n_states": 500,
@@ -21,22 +21,21 @@
   "boundary:DECK": 2,
   "boundary:JOINT_MARGIN": 15,
   "boundary:PAIR_RULE": 20,
-  "boundary:SELF": 14,
-  "boundary:SELF_NEAR": 1,
+  "boundary:SELF": 5,
   "boundary:SHUTTER_BAND": 15,
   "boundary:SIGMA_MIN": 15,
   "boundary:STRUCT_ARM": 25,
-  "boundary:STRUCT_DECK": 12,
+  "boundary:STRUCT_DECK": 7,
   "boundary:STRUCT_ELC": 10,
   "boundary:STRUCT_ENC": 20,
   "boundary:TOOL_OTHER_STATION": 25,
   "boundary:TOOL_OWN_STATION": 25,
   "boundary:TOOL_RAISED_LID": 20,
   "boundary:WALLS": 20,
-  "random": 176
+  "random": 191
  },
  "native": {
-  "states_per_s": 38.4,
+  "states_per_s": 32.6,
   "threads": 1,
   "platform": "WSL2 Ubuntu (Ryzen 5 2600X), mcore_twin_native check_path, one pose per call"
  },
@@ -50,94 +49,94 @@
  "pass": true,
  "per_class": {
   "ARM_OTHER_STATION": {
-   "TP": 322,
-   "FP": 4,
+   "TP": 345,
+   "FP": 5,
    "FN": 0,
-   "TN": 61768
+   "TN": 61822
   },
   "ARM_OWN_STATION": {
-   "TP": 58,
-   "FP": 1,
+   "TP": 77,
+   "FP": 3,
    "FN": 0,
-   "TN": 9625
+   "TN": 9580
   },
   "TOOL_OTHER_STATION": {
-   "TP": 191,
-   "FP": 4,
+   "TP": 146,
+   "FP": 7,
    "FN": 0,
-   "TN": 24424
+   "TN": 22952
   },
   "TOOL_OWN_STATION": {
-   "TP": 174,
-   "FP": 12,
+   "TP": 203,
+   "FP": 3,
    "FN": 0,
-   "TN": 3203
+   "TN": 3101
   },
   "TOOL_RAISED_LID": {
-   "TP": 27,
-   "FP": 1,
+   "TP": 32,
+   "FP": 5,
    "FN": 0,
-   "TN": 345
+   "TN": 314
   },
   "PAIR_RULE": {
    "TP": 28,
-   "FP": 3,
+   "FP": 1,
    "FN": 0,
-   "TN": 1080
+   "TN": 994
   },
   "STRUCT_ARM": {
-   "TP": 467,
-   "FP": 8,
+   "TP": 436,
+   "FP": 9,
    "FN": 0,
-   "TN": 3542
+   "TN": 3310
   },
   "STRUCT_ENC": {
-   "TP": 1199,
-   "FP": 7,
+   "TP": 1120,
+   "FP": 12,
    "FN": 0,
    "TN": 1134
   },
   "STRUCT_DECK": {
-   "TP": 73,
+   "TP": 37,
    "FP": 3,
    "FN": 0,
-   "TN": 48
+   "TN": 63
   },
   "STRUCT_ELC": {
-   "TP": 47,
-   "FP": 2,
+   "TP": 44,
+   "FP": 0,
    "FN": 0,
-   "TN": 103
+   "TN": 104
   },
   "CRADLE_FIT": {
-   "TP": 0,
+   "TP": 1,
    "FP": 0,
    "FN": 0,
-   "TN": 345
+   "TN": 354
   },
   "CRADLE_ZONE": {
-   "TP": 151,
-   "FP": 4,
+   "TP": 169,
+   "FP": 6,
    "FN": 0,
-   "TN": 861
+   "TN": 856
   },
   "WALLS": {
-   "TP": 631,
+   "TP": 597,
    "FP": 0,
    "FN": 0,
-   "TN": 3612
+   "TN": 3575
   },
   "DECK": {
-   "TP": 8,
+   "TP": 7,
    "FP": 0,
    "FN": 0,
-   "TN": 2492
+   "TN": 2493
   },
   "SELF": {
-   "TP": 167,
-   "FP": 2,
+   "TP": 68,
+   "FP": 0,
    "FN": 0,
-   "TN": 13032
+   "TN": 12636
   },
   "SELF_NEAR": {
    "TP": 2,
@@ -146,35 +145,35 @@
    "TN": 2498
   },
   "JOINT_MARGIN": {
-   "TP": 110,
+   "TP": 101,
    "FP": 0,
    "FN": 0,
-   "TN": 390
+   "TN": 399
   },
   "SHUTTER_BAND": {
-   "TP": 43,
+   "TP": 38,
    "FP": 0,
    "FN": 0,
-   "TN": 457
+   "TN": 462
   },
   "SIGMA_MIN": {
-   "TP": 46,
+   "TP": 32,
    "FP": 0,
    "FN": 0,
-   "TN": 454
+   "TN": 468
   },
   "PADDLE_TILT": {
-   "TP": 52,
+   "TP": 47,
    "FP": 0,
    "FN": 0,
-   "TN": 448
+   "TN": 453
   }
  },
  "state_level": {
-  "TP": 372,
-  "FP": 5,
+  "TP": 366,
+  "FP": 8,
   "FN": 0,
-  "TN": 123
+  "TN": 126
  },
  "rule_mismatches": [],
  "n_rule_mismatches": 0,
@@ -184,430 +183,361 @@
  "worst_distance_mm": {
   "STRUCT_ARM": {
    "all": {
-    "n": 276,
-    "max_abs": 18.062314565326812,
-    "at": [
-     "link6",
-     "ARM-INT|part:ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped)"
-    ],
-    "state": 373,
-    "max_gpu_above_twin": 4.311458024019693,
-    "mean": -0.20986172899830366,
-    "p05": -0.4992859326427588,
-    "p95": 0.8090913916742362
-   },
-   "twin_below_rule": {
-    "n": 169,
-    "max_abs": 18.062314565326812,
-    "at": [
-     "link6",
-     "ARM-INT|part:ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped)"
-    ],
-    "state": 373,
-    "max_gpu_above_twin": -0.009963280398887164,
-    "mean": -0.401661208191656,
-    "p05": -0.49733006455848816,
-    "p95": -0.22963737541799448
-   },
-   "twin_at_or_above_rule": {
-    "n": 107,
-    "max_abs": 4.311458024019693,
+    "n": 230,
+    "max_abs": 3.7182600830531687,
     "at": [
      "link3",
-     "ARM-INT|part:ARM-INT-C15 park cradle spigot link3 (COTS, 3/4 in square bar, cut, drilled, tapped)"
+     "ARM-INT|part:ARM-INT-P09 park cradle head link6"
     ],
-    "state": 73,
-    "max_gpu_above_twin": 4.311458024019693,
-    "mean": 0.09307389701736506,
-    "p05": -0.5002721126340157,
-    "p95": 2.444912297093446
-   }
-  },
-  "SELF": {
-   "all": {
-    "n": 39,
-    "max_abs": 0.5028660535812381,
-    "at": [
-     "base_link",
-     "SELF:tool-none"
-    ],
-    "state": 421,
-    "max_gpu_above_twin": -0.2317808687686922,
-    "mean": -0.29617590033091035,
-    "p05": -0.501599523186684,
-    "p95": -0.23434320127964017
+    "state": 384,
+    "max_gpu_above_twin": 3.7182600830531687,
+    "mean": -0.17425078885304648,
+    "p05": -0.4957405708249068,
+    "p95": 0.8088983551200017
    },
    "twin_below_rule": {
-    "n": 27,
-    "max_abs": 0.5018912327289582,
+    "n": 147,
+    "max_abs": 0.6911979805057653,
     "at": [
-     "link1",
-     "SELF:tool-none"
+     "link4",
+     "ARM-INT|part:ARM-INT-C01 riser tube"
     ],
-    "state": 412,
-    "max_gpu_above_twin": -0.2317808687686922,
-    "mean": -0.2903650692657188,
-    "p05": -0.498971745491028,
-    "p95": -0.23303535115718851
+    "state": 0,
+    "max_gpu_above_twin": -0.007913624484580772,
+    "mean": -0.30171641775467006,
+    "p05": -0.4944717884807841,
+    "p95": -0.2379080274158817
    },
    "twin_at_or_above_rule": {
-    "n": 12,
-    "max_abs": 0.5028660535812381,
+    "n": 83,
+    "max_abs": 3.7182600830531687,
     "at": [
-     "base_link",
-     "SELF:tool-none"
+     "link3",
+     "ARM-INT|part:ARM-INT-P09 park cradle head link6"
     ],
-    "state": 421,
-    "max_gpu_above_twin": -0.23964349389076212,
-    "mean": -0.30925027022759116,
-    "p05": -0.4976347131729127,
-    "p95": -0.24284487819671627
+    "state": 384,
+    "max_gpu_above_twin": 3.7182600830531687,
+    "mean": 0.051501590045009774,
+    "p05": -0.49608303704823326,
+    "p95": 2.075095561738654
    }
   },
   "TOOL_OTHER_STATION": {
    "all": {
-    "n": 169,
-    "max_abs": 0.5028020152875694,
+    "n": 118,
+    "max_abs": 1.33818359362051,
     "at": [
      "tool-none",
-     "CTS-SPN|CTS-SPN.lid"
+     "CTS-SPN"
     ],
-    "state": 13,
-    "max_gpu_above_twin": -0.3639121229868312,
-    "mean": -0.4718040324487405,
-    "p05": -0.5008858365048059,
-    "p95": -0.41989495805263105
+    "state": 139,
+    "max_gpu_above_twin": -0.39232809543609615,
+    "mean": -0.5784463356753431,
+    "p05": -1.0174428071177757,
+    "p95": -0.4174233486984744
    },
    "twin_below_rule": {
-    "n": 117,
-    "max_abs": 0.5028020152875694,
+    "n": 85,
+    "max_abs": 1.33818359362051,
     "at": [
      "tool-none",
-     "CTS-SPN|CTS-SPN.lid"
+     "CTS-SPN"
     ],
-    "state": 13,
-    "max_gpu_above_twin": -0.3639121229868312,
-    "mean": -0.47102909977214563,
-    "p05": -0.5008524026549225,
-    "p95": -0.4263747176088112
+    "state": 139,
+    "max_gpu_above_twin": -0.39232809543609615,
+    "mean": -0.6131221375988974,
+    "p05": -1.1018779258728026,
+    "p95": -0.41420396461486836
    },
    "twin_at_or_above_rule": {
-    "n": 52,
-    "max_abs": 0.5027574161843305,
+    "n": 33,
+    "max_abs": 0.806109515951178,
     "at": [
-     "tool-docking",
-     "WIO-PAL"
+     "fork-neck",
+     "ARM-RCK"
     ],
-    "state": 208,
-    "max_gpu_above_twin": -0.4077647647687712,
-    "mean": -0.473547630971079,
-    "p05": -0.5011588686305017,
-    "p95": -0.4148750632657054
+    "state": 221,
+    "max_gpu_above_twin": -0.4013194274902361,
+    "mean": -0.489129876175278,
+    "p05": -0.6123406047308542,
+    "p95": -0.4185460910627157
+   }
+  },
+  "SELF": {
+   "all": {
+    "n": 13,
+    "max_abs": 0.5024623632431027,
+    "at": [
+     "base_link",
+     "SELF:tool-fork"
+    ],
+    "state": 408,
+    "max_gpu_above_twin": -0.23074495315551768,
+    "mean": -0.3239805290332207,
+    "p05": -0.5006744527816771,
+    "p95": -0.23778847479820267
+   },
+   "twin_below_rule": {
+    "n": 7,
+    "max_abs": 0.4987079381942747,
+    "at": [
+     "base_link",
+     "SELF:tool-fork"
+    ],
+    "state": 0,
+    "max_gpu_above_twin": -0.23074495315551768,
+    "mean": -0.3174637167794363,
+    "p05": -0.49773489427566514,
+    "p95": -0.23568156957626352
+   },
+   "twin_at_or_above_rule": {
+    "n": 6,
+    "max_abs": 0.5024623632431027,
+    "at": [
+     "base_link",
+     "SELF:tool-fork"
+    ],
+    "state": 408,
+    "max_gpu_above_twin": -0.24248415589332595,
+    "mean": -0.33158347666263593,
+    "p05": -0.501717400550842,
+    "p95": -0.2428202578425409
    }
   },
   "ARM_OTHER_STATION": {
    "all": {
-    "n": 185,
-    "max_abs": 2.974955902099609,
+    "n": 194,
+    "max_abs": 3.503289952102037,
     "at": [
-     "link3",
-     "PRS-MFR"
+     "link4",
+     "PRS-T3D"
     ],
-    "state": 149,
-    "max_gpu_above_twin": 2.974955902099609,
-    "mean": -0.07391039729693469,
-    "p05": -0.7047151107788089,
-    "p95": 0.8276355322382706
+    "state": 436,
+    "max_gpu_above_twin": 3.503289952102037,
+    "mean": -0.07126796630950333,
+    "p05": -0.739371065706026,
+    "p95": 1.564251179552342
    },
    "twin_below_rule": {
-    "n": 125,
-    "max_abs": 0.7442929220199588,
+    "n": 140,
+    "max_abs": 1.2519881056444362,
     "at": [
-     "link3",
-     "PRS-OPT"
+     "link6",
+     "CTS-SPN"
     ],
-    "state": 152,
-    "max_gpu_above_twin": -0.0011688236550320141,
-    "mean": -0.25248469386313194,
-    "p05": -0.705922640671876,
-    "p95": -0.025837640219388194
+    "state": 87,
+    "max_gpu_above_twin": 0.001129465103149374,
+    "mean": -0.31688553007381,
+    "p05": -0.742758746381348,
+    "p95": -0.027057501792907793
    },
    "twin_at_or_above_rule": {
-    "n": 60,
-    "max_abs": 2.974955902099609,
+    "n": 54,
+    "max_abs": 3.503289952102037,
     "at": [
-     "link3",
-     "PRS-MFR"
+     "link4",
+     "PRS-T3D"
     ],
-    "state": 149,
-    "max_gpu_above_twin": 2.974955902099609,
-    "mean": 0.29811938721597636,
-    "p05": -0.702389499664306,
-    "p95": 1.166959144592281
+    "state": 436,
+    "max_gpu_above_twin": 3.503289952102037,
+    "mean": 0.5655183101164768,
+    "p05": -0.7160761241912852,
+    "p95": 3.0200778840633014
    }
   },
   "DECK": {
    "all": {
-    "n": 2496,
-    "max_abs": 0.0049895765292262695,
+    "n": 2497,
+    "max_abs": 0.004999776012397206,
     "at": [
-     "link3",
+     "link4",
      "deck"
     ],
-    "state": 420,
-    "max_gpu_above_twin": 0.0049895765292262695,
-    "mean": -3.314904111373954e-05,
-    "p05": -0.004536553372993524,
-    "p95": 0.004500732466112822
+    "state": 290,
+    "max_gpu_above_twin": 0.004996369791172128,
+    "mean": -0.00012559809895246608,
+    "p05": -0.004551742892277844,
+    "p95": 0.004415156350739835
    },
    "twin_below_rule": {
     "n": 4,
-    "max_abs": 0.0031265359898755563,
+    "max_abs": 0.00491894030060358,
     "at": [
      "link5",
      "deck"
     ],
-    "state": 464,
-    "max_gpu_above_twin": 0.003006280508510595,
-    "mean": 0.0013205490018409483,
-    "p05": -0.002293072258754458,
-    "p95": 0.0030012228229035543
+    "state": 403,
+    "max_gpu_above_twin": -0.0008233521164182633,
+    "mean": -0.0030420929621275405,
+    "p05": -0.00491014882633527,
+    "p95": -0.0009347116428565452
    },
    "twin_at_or_above_rule": {
-    "n": 2492,
-    "max_abs": 0.0049895765292262695,
+    "n": 2493,
+    "max_abs": 0.004999776012397206,
     "at": [
-     "link3",
+     "link4",
      "deck"
     ],
-    "state": 420,
-    "max_gpu_above_twin": 0.0049895765292262695,
-    "mean": -3.532191116663631e-05,
-    "p05": -0.004537541001344891,
-    "p95": 0.004502213034629675
+    "state": 290,
+    "max_gpu_above_twin": 0.004996369791172128,
+    "mean": -0.00012091860458716311,
+    "p05": -0.004546443614344753,
+    "p95": 0.004415316918982626
    }
   },
   "WALLS": {
    "all": {
-    "n": 3752,
-    "max_abs": 0.05181337997572655,
+    "n": 3715,
+    "max_abs": 0.03035396217600983,
     "at": [
      "wafer",
      "walls"
     ],
-    "state": 340,
-    "max_gpu_above_twin": 0.05181337997572655,
-    "mean": 0.00012559882794784528,
-    "p05": -0.004459613584927524,
-    "p95": 0.004538564941560707
+    "state": 24,
+    "max_gpu_above_twin": 0.03035396217600983,
+    "mean": 2.4877733879890878e-05,
+    "p05": -0.0045131217373040045,
+    "p95": 0.00455116391630952
    },
    "twin_below_rule": {
     "n": 140,
-    "max_abs": 0.03590639320996125,
+    "max_abs": 0.03035396217600983,
     "at": [
      "wafer",
      "walls"
     ],
-    "state": 301,
-    "max_gpu_above_twin": 0.03590639320996125,
-    "mean": 1.6693905408626214e-05,
-    "p05": -0.004678430938894707,
-    "p95": 0.004363964011421471
+    "state": 24,
+    "max_gpu_above_twin": 0.03035396217600983,
+    "mean": -5.119700768295948e-05,
+    "p05": -0.0045217290916709455,
+    "p95": 0.00451015033880946
    },
    "twin_at_or_above_rule": {
-    "n": 3612,
-    "max_abs": 0.05181337997572655,
+    "n": 3575,
+    "max_abs": 0.019340249224342188,
     "at": [
      "wafer",
      "walls"
     ],
-    "state": 340,
-    "max_gpu_above_twin": 0.05181337997572655,
-    "mean": 0.0001298199489764972,
-    "p05": -0.004448392964405912,
-    "p95": 0.004540825851839614
+    "state": 18,
+    "max_gpu_above_twin": 0.019340249224342188,
+    "mean": 2.7856884598436066e-05,
+    "p05": -0.004510458689638596,
+    "p95": 0.004556927815826838
    }
   },
   "JOINT_MARGIN": {
    "all": {
     "n": 500,
-    "max_abs": 2.220446049250313e-14,
+    "max_abs": 2.4868995751603507e-14,
     "at": [
      "joints",
      "limits"
     ],
-    "state": 428,
-    "max_gpu_above_twin": 3.552713678800501e-15,
-    "mean": -5.085126764114989e-15,
-    "p05": -1.7763568394002505e-14,
+    "state": 394,
+    "max_gpu_above_twin": 7.105427357601002e-15,
+    "mean": -6.4355187845421825e-15,
+    "p05": -2.0661250488274163e-14,
     "p95": 0.0
    },
    "twin_below_rule": {
-    "n": 110,
-    "max_abs": 2.220446049250313e-14,
+    "n": 101,
+    "max_abs": 2.3092638912203256e-14,
     "at": [
      "joints",
      "limits"
     ],
-    "state": 428,
-    "max_gpu_above_twin": 3.552713678800501e-15,
-    "mean": -4.81773711833646e-15,
-    "p05": -1.91402449445377e-14,
+    "state": 166,
+    "max_gpu_above_twin": 2.6645352591003757e-15,
+    "mean": -6.0930358668289536e-15,
+    "p05": -1.9539925233402755e-14,
     "p95": 8.881784197001252e-16
    },
    "twin_at_or_above_rule": {
-    "n": 390,
-    "max_abs": 2.1316282072803006e-14,
+    "n": 399,
+    "max_abs": 2.4868995751603507e-14,
     "at": [
      "joints",
      "limits"
     ],
-    "state": 4,
-    "max_gpu_above_twin": 3.552713678800501e-15,
-    "mean": -5.160544356514061e-15,
-    "p05": -1.7763568394002505e-14,
+    "state": 394,
+    "max_gpu_above_twin": 7.105427357601002e-15,
+    "mean": -6.522212455442023e-15,
+    "p05": -2.1316282072803006e-14,
     "p95": 0.0
    }
   },
   "SIGMA_MIN": {
    "all": {
     "n": 500,
-    "max_abs": 4.718447854656915e-16,
+    "max_abs": 4.996003610813204e-16,
     "at": [
      "sigma",
      "min"
     ],
-    "state": 64,
-    "max_gpu_above_twin": 4.718447854656915e-16,
-    "mean": 6.7931771319251765e-18,
-    "p05": -2.220446049250313e-16,
-    "p95": 2.0886070650760694e-16
+    "state": 251,
+    "max_gpu_above_twin": 4.996003610813204e-16,
+    "mean": -2.9906632725840154e-18,
+    "p05": -2.0886070650760753e-16,
+    "p95": 1.942890293094024e-16
    },
    "twin_below_rule": {
-    "n": 46,
-    "max_abs": 1.3877787807814457e-16,
+    "n": 32,
+    "max_abs": 1.6653345369377348e-16,
     "at": [
      "sigma",
      "min"
     ],
-    "state": 180,
-    "max_gpu_above_twin": 9.71445146547012e-17,
-    "mean": -1.003122705673545e-17,
-    "p05": -1.1796119636642288e-16,
-    "p95": 7.979727989493313e-17
+    "state": 448,
+    "max_gpu_above_twin": 1.6653345369377348e-16,
+    "mean": -5.095750210681871e-18,
+    "p05": -1.2108369862318113e-16,
+    "p95": 1.0338951916821769e-16
    },
    "twin_at_or_above_rule": {
-    "n": 454,
-    "max_abs": 4.718447854656915e-16,
+    "n": 468,
+    "max_abs": 4.996003610813204e-16,
     "at": [
      "sigma",
      "min"
     ],
-    "state": 64,
-    "max_gpu_above_twin": 4.718447854656915e-16,
-    "mean": 8.497852446194755e-18,
+    "state": 251,
+    "max_gpu_above_twin": 4.996003610813204e-16,
+    "mean": -2.846725704167068e-18,
     "p05": -2.220446049250313e-16,
-    "p95": 2.220446049250313e-16
-   }
-  },
-  "SELF_NEAR": {
-   "all": {
-    "n": 148,
-    "max_abs": 0.2549413287639618,
-    "at": [
-     "link4",
-     "SELF:link6"
-    ],
-    "state": 15,
-    "max_gpu_above_twin": -0.23858857512474063,
-    "mean": -0.24990116036421542,
-    "p05": -0.25461432576179505,
-    "p95": -0.24515041947364805
-   },
-   "twin_at_or_above_rule": {
-    "n": 148,
-    "max_abs": 0.2549413287639618,
-    "at": [
-     "link4",
-     "SELF:link6"
-    ],
-    "state": 15,
-    "max_gpu_above_twin": -0.23858857512474063,
-    "mean": -0.24990116036421542,
-    "p05": -0.25461432576179505,
-    "p95": -0.24515041947364805
-   }
-  },
-  "STRUCT_ENC": {
-   "all": {
-    "n": 803,
-    "max_abs": 1.2634435558749502,
-    "at": [
-     "link3",
-     "FRM-ENC|part:ffu_plenum_5052"
-    ],
-    "state": 457,
-    "max_gpu_above_twin": 1.2634435558749502,
-    "mean": -0.2322694045680706,
-    "p05": -0.5015546530372464,
-    "p95": 0.38401002502441384
-   },
-   "twin_below_rule": {
-    "n": 647,
-    "max_abs": 0.7351737141232997,
-    "at": [
-     "link3",
-     "FRM-ENC|part:hood_canopy_5052"
-    ],
-    "state": 390,
-    "max_gpu_above_twin": 0.004234161376952983,
-    "mean": -0.2950214534551891,
-    "p05": -0.501617629704403,
-    "p95": -0.013665669441222956
-   },
-   "twin_at_or_above_rule": {
-    "n": 156,
-    "max_abs": 1.2634435558749502,
-    "at": [
-     "link3",
-     "FRM-ENC|part:ffu_plenum_5052"
-    ],
-    "state": 457,
-    "max_gpu_above_twin": 1.2634435558749502,
-    "mean": 0.02799069562401722,
-    "p05": -0.5008469946618632,
-    "p95": 0.7778408575513893
+    "p95": 1.942890293094024e-16
    }
   },
   "PADDLE_TILT": {
    "all": {
-    "n": 133,
+    "n": 144,
     "max_abs": 4.740407871672999e-09,
     "at": [
      "wafer",
      "paddle-tilt"
     ],
-    "state": 497,
-    "max_gpu_above_twin": 4.055897486274088e-09,
-    "mean": 1.5791267756326466e-11,
-    "p05": -6.922439860917997e-11,
-    "p95": 1.3784721046919362e-10
+    "state": 110,
+    "max_gpu_above_twin": 1.1034360884861968e-09,
+    "mean": -3.6353148211899475e-11,
+    "p05": -1.4436322599582074e-10,
+    "p95": 1.6331471754376416e-10
    },
    "twin_below_rule": {
-    "n": 81,
+    "n": 97,
     "max_abs": 4.740407871672999e-09,
     "at": [
      "wafer",
      "paddle-tilt"
     ],
-    "state": 497,
-    "max_gpu_above_twin": 4.055897486274088e-09,
-    "mean": 2.5927994534788196e-11,
-    "p05": -3.8608497258604824e-10,
-    "p95": 7.106922696826709e-10
+    "state": 110,
+    "max_gpu_above_twin": 1.1034360884861968e-09,
+    "mean": -5.396726722478448e-11,
+    "p05": -3.950201912100713e-10,
+    "p95": 2.3067594136921757e-10
    },
    "twin_at_or_above_rule": {
-    "n": 52,
+    "n": 47,
     "max_abs": 5.684341886080802e-14,
     "at": [
      "wafer",
@@ -615,347 +545,429 @@
     ],
     "state": 39,
     "max_gpu_above_twin": 5.684341886080802e-14,
-    "mean": 1.3664283380001927e-15,
+    "mean": -6.047172219234895e-16,
     "p05": -1.4210854715202004e-14,
-    "p95": 2.0605739337042845e-14
+    "p95": 2.4158453015843346e-14
+   }
+  },
+  "PAIR_RULE": {
+   "all": {
+    "n": 48,
+    "max_abs": 0.5015565824508667,
+    "at": [
+     "fork-neck",
+     "PRS-DCK"
+    ],
+    "state": 273,
+    "max_gpu_above_twin": -0.3604790019989015,
+    "mean": -0.449071706632773,
+    "p05": -0.49085581493377706,
+    "p95": -0.393029938697815
+   },
+   "twin_below_rule": {
+    "n": 19,
+    "max_abs": 0.5015565824508667,
+    "at": [
+     "fork-neck",
+     "PRS-DCK"
+    ],
+    "state": 273,
+    "max_gpu_above_twin": -0.3604790019989015,
+    "mean": -0.43910153514460515,
+    "p05": -0.4791516388654709,
+    "p95": -0.38010657715797436
+   },
+   "twin_at_or_above_rule": {
+    "n": 29,
+    "max_abs": 0.498827209472656,
+    "at": [
+     "fork-neck",
+     "PRS-DCK"
+    ],
+    "state": 278,
+    "max_gpu_above_twin": -0.38744668006896976,
+    "mean": -0.45560388795260726,
+    "p05": -0.4907563858032229,
+    "p95": -0.4239786167144778
+   }
+  },
+  "TOOL_OWN_STATION": {
+   "all": {
+    "n": 158,
+    "max_abs": 1.3189540957109642,
+    "at": [
+     "tool-fork",
+     "CTS-SPN"
+    ],
+    "state": 291,
+    "max_gpu_above_twin": -0.3719175788435143,
+    "mean": -0.5449400318861548,
+    "p05": -1.0276200278894618,
+    "p95": -0.40002201878353744
+   },
+   "twin_below_rule": {
+    "n": 54,
+    "max_abs": 1.3189540957109642,
+    "at": [
+     "tool-fork",
+     "CTS-SPN"
+    ],
+    "state": 291,
+    "max_gpu_above_twin": -0.38825692176818816,
+    "mean": -0.6869393373293659,
+    "p05": -1.118811219801159,
+    "p95": -0.4094053517603643
+   },
+   "twin_at_or_above_rule": {
+    "n": 104,
+    "max_abs": 1.0445678805010035,
+    "at": [
+     "fork-tines",
+     "CTS-SPN"
+    ],
+    "state": 335,
+    "max_gpu_above_twin": -0.3719175788435143,
+    "mean": -0.47120962329064137,
+    "p05": -0.49972098517319286,
+    "p95": -0.39526324469083357
+   }
+  },
+  "STRUCT_ENC": {
+   "all": {
+    "n": 748,
+    "max_abs": 2.685715414907232,
+    "at": [
+     "link6",
+     "FRM-ENC|part:cage_ffu_rail_F"
+    ],
+    "state": 392,
+    "max_gpu_above_twin": 2.685715414907232,
+    "mean": -0.2591258558820209,
+    "p05": -0.5006878823606771,
+    "p95": 0.15660708618164168
+   },
+   "twin_below_rule": {
+    "n": 598,
+    "max_abs": 0.7400854257534863,
+    "at": [
+     "link3",
+     "FRM-ENC|part:wet_door_handle"
+    ],
+    "state": 170,
+    "max_gpu_above_twin": 0.002102203369140465,
+    "mean": -0.2959280665836133,
+    "p05": -0.5005608391395945,
+    "p95": -0.023838068807084816
+   },
+   "twin_at_or_above_rule": {
+    "n": 150,
+    "max_abs": 2.685715414907232,
+    "at": [
+     "link6",
+     "FRM-ENC|part:cage_ffu_rail_F"
+    ],
+    "state": 392,
+    "max_gpu_above_twin": 2.685715414907232,
+    "mean": -0.11240770921833936,
+    "p05": -0.5008963394165047,
+    "p95": 0.7725012817382823
    }
   },
   "CRADLE_ZONE": {
    "all": {
-    "n": 136,
-    "max_abs": 3.4690039466360787,
+    "n": 141,
+    "max_abs": 3.5175603747191317,
     "at": [
      "link6",
-     "ARM-INT|part:ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped)"
+     "ARM-INT|part:ARM-INT-P11 park cradle cantilever link6"
     ],
-    "state": 19,
-    "max_gpu_above_twin": 3.4690039466360787,
-    "mean": -0.007380981840519627,
-    "p05": -0.49940146845002964,
-    "p95": 2.1033419275107272
+    "state": 375,
+    "max_gpu_above_twin": 3.5175603747191317,
+    "mean": -0.06160433957760804,
+    "p05": -0.49920931234562627,
+    "p95": 1.6949837162441952
    },
    "twin_below_rule": {
-    "n": 59,
+    "n": 66,
     "max_abs": 0.5006399776005184,
     "at": [
      "tool-none",
      "ARM-INT|part:ARM-INT-P09 park cradle head link6"
     ],
     "state": 7,
-    "max_gpu_above_twin": -0.2345572331449688,
-    "mean": -0.3072557948339528,
-    "p05": -0.49917974999606435,
-    "p95": -0.23891991236415672
+    "max_gpu_above_twin": -0.23199469938510986,
+    "mean": -0.32761710272566524,
+    "p05": -0.49890768503140825,
+    "p95": -0.24017551265362944
    },
    "twin_at_or_above_rule": {
-    "n": 77,
-    "max_abs": 3.4690039466360787,
+    "n": 75,
+    "max_abs": 3.5175603747191317,
     "at": [
      "link6",
-     "ARM-INT|part:ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped)"
+     "ARM-INT|part:ARM-INT-P11 park cradle cantilever link6"
     ],
-    "state": 19,
-    "max_gpu_above_twin": 3.4690039466360787,
-    "mean": 0.22239322551808502,
-    "p05": -0.5000380871472467,
-    "p95": 2.356715008718003
+    "state": 375,
+    "max_gpu_above_twin": 3.5175603747191317,
+    "mean": 0.1724868919926823,
+    "p05": -0.4997097381913093,
+    "p95": 2.3645863871397856
    }
   },
-  "TOOL_OWN_STATION": {
+  "SELF_NEAR": {
    "all": {
-    "n": 144,
-    "max_abs": 0.5025179176330566,
+    "n": 119,
+    "max_abs": 0.2548147690296174,
     "at": [
-     "fork-neck",
-     "CUR-HOT"
+     "link4",
+     "SELF:link6"
     ],
-    "state": 499,
-    "max_gpu_above_twin": -0.3670342016220094,
-    "mean": -0.46720841167853777,
-    "p05": -0.49915785860825784,
-    "p95": -0.4166167369585156
-   },
-   "twin_below_rule": {
-    "n": 52,
-    "max_abs": 0.5025179176330566,
-    "at": [
-     "fork-neck",
-     "CUR-HOT"
-    ],
-    "state": 499,
-    "max_gpu_above_twin": -0.3670342016220094,
-    "mean": -0.46578443807750364,
-    "p05": -0.49943943216800685,
-    "p95": -0.40434523510932935
+    "state": 280,
+    "max_gpu_above_twin": -0.23437218308448793,
+    "mean": -0.24909140764164323,
+    "p05": -0.2543667838573456,
+    "p95": -0.2419503014087677
    },
    "twin_at_or_above_rule": {
-    "n": 92,
-    "max_abs": 0.5023423199013726,
+    "n": 119,
+    "max_abs": 0.2548147690296174,
     "at": [
-     "wafer",
-     "WIO-PAL"
+     "link4",
+     "SELF:link6"
     ],
-    "state": 143,
-    "max_gpu_above_twin": -0.3945529411615758,
-    "mean": -0.4680132663226006,
-    "p05": -0.49876563060410495,
-    "p95": -0.42584777791418854
+    "state": 280,
+    "max_gpu_above_twin": -0.23437218308448793,
+    "mean": -0.24909140764164323,
+    "p05": -0.2543667838573456,
+    "p95": -0.2419503014087677
    }
   },
-  "TOOL_RAISED_LID": {
+  "ARM_OWN_STATION": {
    "all": {
-    "n": 82,
-    "max_abs": 0.503655191404512,
+    "n": 53,
+    "max_abs": 2.7469335174560534,
     "at": [
-     "fork-neck",
-     "CTS-SPN|CTS-SPN.lid"
+     "link3",
+     "PRS-MFR"
     ],
-    "state": 493,
-    "max_gpu_above_twin": -0.40026678655832093,
-    "mean": -0.4670567153315288,
-    "p05": -0.4950376968213827,
-    "p95": -0.42627210043161157
+    "state": 199,
+    "max_gpu_above_twin": 2.7469335174560534,
+    "mean": 0.007193963540664862,
+    "p05": -0.5222035708761172,
+    "p95": 0.6484744415283195
    },
    "twin_below_rule": {
-    "n": 25,
-    "max_abs": 0.4983718441635592,
+    "n": 31,
+    "max_abs": 0.6300001964399131,
     "at": [
-     "fork-neck",
-     "WET-BNC|WET-BNC.lid"
-    ],
-    "state": 267,
-    "max_gpu_above_twin": -0.4262434634992385,
-    "mean": -0.46594032726624773,
-    "p05": -0.494915353758028,
-    "p95": -0.42758827398507865
-   },
-   "twin_at_or_above_rule": {
-    "n": 57,
-    "max_abs": 0.503655191404512,
-    "at": [
-     "fork-neck",
+     "link6",
      "CTS-SPN|CTS-SPN.lid"
     ],
-    "state": 493,
-    "max_gpu_above_twin": -0.40026678655832093,
-    "mean": -0.46754635921981,
-    "p05": -0.4953288822004101,
-    "p95": -0.4100230740219569
+    "state": 55,
+    "max_gpu_above_twin": -0.0010156536102292613,
+    "mean": -0.2078256445246809,
+    "p05": -0.5224450520736692,
+    "p95": -0.012754077911376616
+   },
+   "twin_at_or_above_rule": {
+    "n": 22,
+    "max_abs": 2.7469335174560534,
+    "at": [
+     "link3",
+     "PRS-MFR"
+    ],
+    "state": 199,
+    "max_gpu_above_twin": 2.7469335174560534,
+    "mean": 0.3101761385418339,
+    "p05": -0.4917158283637072,
+    "p95": 1.6656866741180407
    }
   },
   "STRUCT_ELC": {
    "all": {
-    "n": 36,
-    "max_abs": 2.0521473659424245,
+    "n": 42,
+    "max_abs": 1.0046374332904797,
     "at": [
      "link5",
-     "ELC-PWR|part:det_SF13_B18_heat"
+     "ELC-PWR|part:det_SF13_B13_smoke"
     ],
-    "state": 355,
-    "max_gpu_above_twin": 2.0521473659424245,
-    "mean": -0.16558737253398764,
-    "p05": -0.516681929793252,
-    "p95": 0.519714548092205
+    "state": 344,
+    "max_gpu_above_twin": 1.0046374332904797,
+    "mean": -0.12372119623998086,
+    "p05": -0.502790763482626,
+    "p95": 0.4044835513977464
    },
    "twin_below_rule": {
-    "n": 27,
-    "max_abs": 0.6441709374042102,
+    "n": 28,
+    "max_abs": 0.6476891540141647,
     "at": [
      "link5",
      "ELC-PWR|part:det_SF13_B18_heat"
     ],
     "state": 30,
-    "max_gpu_above_twin": -0.0023401623227989887,
-    "mean": -0.25238760143355765,
-    "p05": -0.5010680828094479,
-    "p95": -0.014248121205355357
+    "max_gpu_above_twin": -0.0011501346679274604,
+    "mean": -0.2731696994385046,
+    "p05": -0.5024432118066271,
+    "p95": -0.014147890421115344
    },
    "twin_at_or_above_rule": {
-    "n": 9,
-    "max_abs": 2.0521473659424245,
+    "n": 14,
+    "max_abs": 1.0046374332904797,
     "at": [
      "link5",
-     "ELC-PWR|part:det_SF13_B18_heat"
+     "ELC-PWR|part:det_SF13_B13_smoke"
     ],
-    "state": 355,
-    "max_gpu_above_twin": 2.0521473659424245,
-    "mean": 0.09481331416472234,
-    "p05": -0.534355543845777,
-    "p95": 1.7029488809912348
+    "state": 344,
+    "max_gpu_above_twin": 1.0046374332904797,
+    "mean": 0.17517581015706668,
+    "p05": -0.4905157047362881,
+    "p95": 0.6419401042045934
    }
   },
   "STRUCT_DECK": {
    "all": {
-    "n": 43,
-    "max_abs": 0.5024881362915039,
-    "at": [
-     "tool-fork",
-     "FRM-BAS|part:deck_plate_2"
-    ],
-    "state": 75,
-    "max_gpu_above_twin": 0.3610260009765618,
-    "mean": -0.429891568560933,
-    "p05": -0.498331466674804,
-    "p95": -0.11957778167724621
-   },
-   "twin_below_rule": {
-    "n": 30,
-    "max_abs": 0.5024881362915039,
-    "at": [
-     "tool-fork",
-     "FRM-BAS|part:deck_plate_2"
-    ],
-    "state": 75,
-    "max_gpu_above_twin": -4.6367645263778456e-05,
-    "mean": -0.4379948120117188,
-    "p05": -0.4976392741203307,
-    "p95": -0.17316549682617227
-   },
-   "twin_at_or_above_rule": {
-    "n": 13,
-    "max_abs": 0.4983731460571281,
+    "n": 24,
+    "max_abs": 0.5014294433593758,
     "at": [
      "tool-fork",
      "FRM-BAS|part:deck_plate_1"
     ],
-    "state": 335,
-    "max_gpu_above_twin": 0.3610260009765618,
-    "mean": -0.4111917759821965,
-    "p05": -0.4981230697631833,
-    "p95": -0.11429233551025575
-   }
-  },
-  "PAIR_RULE": {
-   "all": {
-    "n": 47,
-    "max_abs": 0.4979165649414061,
-    "at": [
-     "fork-neck",
-     "PRS-DCK"
-    ],
-    "state": 280,
-    "max_gpu_above_twin": -0.3842501163482666,
-    "mean": -0.45488691943757065,
-    "p05": -0.4915761570930481,
-    "p95": -0.4130155996084213
+    "state": 411,
+    "max_gpu_above_twin": 0.364474449157715,
+    "mean": -0.36666813691457106,
+    "p05": -0.5001616630554206,
+    "p95": 0.2845550136566159
    },
    "twin_below_rule": {
-    "n": 19,
-    "max_abs": 0.49279411673545837,
+    "n": 13,
+    "max_abs": 0.5002250289917001,
     "at": [
-     "fork-neck",
-     "PRS-DCK"
+     "tool-docking",
+     "FRM-BAS|part:deck_plate_1"
     ],
-    "state": 277,
-    "max_gpu_above_twin": -0.3842501163482666,
-    "mean": -0.4508219178099382,
-    "p05": -0.4891402378082276,
-    "p95": -0.4073235597610475
+    "state": 149,
+    "max_gpu_above_twin": -0.033274993896484695,
+    "mean": -0.396084310091459,
+    "p05": -0.4999715652465824,
+    "p95": -0.14213723754882845
    },
    "twin_at_or_above_rule": {
-    "n": 28,
-    "max_abs": 0.4979165649414061,
+    "n": 11,
+    "max_abs": 0.5014294433593758,
     "at": [
-     "fork-neck",
-     "PRS-DCK"
+     "tool-fork",
+     "FRM-BAS|part:deck_plate_1"
     ],
-    "state": 280,
-    "max_gpu_above_twin": -0.43000658035278283,
-    "mean": -0.45764531339917863,
-    "p05": -0.4922356657981872,
-    "p95": -0.43133770370483393
+    "state": 411,
+    "max_gpu_above_twin": 0.364474449157715,
+    "mean": -0.33190356861461273,
+    "p05": -0.5004805564880375,
+    "p95": 0.35255855560302773
    }
   },
-  "ARM_OWN_STATION": {
+  "TOOL_RAISED_LID": {
    "all": {
-    "n": 52,
-    "max_abs": 3.5394906187057487,
+    "n": 80,
+    "max_abs": 0.5014040135055993,
     "at": [
-     "link4",
-     "PRS-MFR"
+     "wafer",
+     "WET-BNC|WET-BNC.lid"
     ],
-    "state": 180,
-    "max_gpu_above_twin": 3.5394906187057487,
-    "mean": 0.1894112515502765,
-    "p05": -0.736607246398926,
-    "p95": 1.8514597930908185
+    "state": 415,
+    "max_gpu_above_twin": -0.40105669592111326,
+    "mean": -0.4627696234732106,
+    "p05": -0.49549062006137295,
+    "p95": -0.4169484605619218
    },
    "twin_below_rule": {
-    "n": 26,
-    "max_abs": 0.741554412841797,
+    "n": 31,
+    "max_abs": 0.5014040135055993,
     "at": [
-     "link2",
-     "PRS-DCK"
+     "wafer",
+     "WET-BNC|WET-BNC.lid"
     ],
-    "state": 180,
-    "max_gpu_above_twin": -0.0024589347839354403,
-    "mean": -0.25031225037562127,
-    "p05": -0.729807232916355,
-    "p95": -0.011435346603393182
+    "state": 415,
+    "max_gpu_above_twin": -0.40105669592111326,
+    "mean": -0.459801595300205,
+    "p05": -0.49447842638388906,
+    "p95": -0.41613086317270076
    },
    "twin_at_or_above_rule": {
-    "n": 26,
-    "max_abs": 3.5394906187057487,
+    "n": 49,
+    "max_abs": 0.49839061247410577,
     "at": [
-     "link4",
-     "PRS-MFR"
+     "fork-neck",
+     "WET-BNC|WET-BNC.lid"
     ],
-    "state": 180,
-    "max_gpu_above_twin": 3.5394906187057487,
-    "mean": 0.6291347534761743,
-    "p05": -0.638969862420903,
-    "p95": 2.397696533203124
+    "state": 239,
+    "max_gpu_above_twin": -0.4054448269516442,
+    "mean": -0.4646473555826631,
+    "p05": -0.49537034033029315,
+    "p95": -0.42572497747628973
    }
   },
   "CRADLE_FIT": {
    "all": {
-    "n": 10,
-    "max_abs": 3.781618513772756,
+    "n": 13,
+    "max_abs": 3.1055243156889656,
+    "at": [
+     "link6",
+     "ARM-INT|part:ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped)"
+    ],
+    "state": 354,
+    "max_gpu_above_twin": 3.1055243156889656,
+    "mean": -0.027400662227407294,
+    "p05": -0.49383784897037303,
+    "p95": 1.0976052520349624
+   },
+   "twin_below_rule": {
+    "n": 1,
+    "max_abs": 0.25090878992292287,
     "at": [
      "link4",
      "ARM-INT|part:ARM-INT-P08 park cradle head link3"
     ],
-    "state": 364,
-    "max_gpu_above_twin": 3.781618513772756,
-    "mean": 0.12826372633090186,
-    "p05": -0.3889295674168397,
-    "p95": 1.9690961081483618
+    "state": 354,
+    "max_gpu_above_twin": -0.25090878992292287,
+    "mean": -0.25090878992292287,
+    "p05": -0.25090878992292287,
+    "p95": -0.25090878992292287
    },
    "twin_at_or_above_rule": {
-    "n": 10,
-    "max_abs": 3.781618513772756,
+    "n": 12,
+    "max_abs": 3.1055243156889656,
     "at": [
-     "link4",
-     "ARM-INT|part:ARM-INT-P08 park cradle head link3"
+     "link6",
+     "ARM-INT|part:ARM-INT-C15 park cradle spigot link6 (COTS, 3/4 in square bar, cut, drilled, tapped)"
     ],
-    "state": 364,
-    "max_gpu_above_twin": 3.781618513772756,
-    "mean": 0.12826372633090186,
-    "p05": -0.3889295674168397,
-    "p95": 1.9690961081483618
+    "state": 354,
+    "max_gpu_above_twin": 3.1055243156889656,
+    "mean": -0.008774984919447651,
+    "p05": -0.49447437949527606,
+    "p95": 1.2649318406727978
    }
   }
  },
  "fn_cases": [],
- "n_fp": 51,
+ "n_fp": 54,
  "throughput": [
   {
    "envs": 256,
-   "s_per_eval": 0.39651,
-   "states_per_s": 645.6,
-   "queries_per_eval": 10319,
-   "torch_peak_mib": 449.0
+   "s_per_eval": 0.36108,
+   "states_per_s": 709.0,
+   "queries_per_eval": 9599,
+   "torch_peak_mib": 382.0
   },
   {
    "envs": 1024,
-   "s_per_eval": 1.14774,
-   "states_per_s": 892.2,
-   "queries_per_eval": 41302,
-   "torch_peak_mib": 975.9
+   "s_per_eval": 1.09352,
+   "states_per_s": 936.4,
+   "queries_per_eval": 39371,
+   "torch_peak_mib": 958.6
   }
  ],
- "nvidia_smi_used_mib_after": 3289.0,
- "init_s": 40.8,
+ "nvidia_smi_used_mib_after": 3503.0,
+ "init_s": 42.2,
  "rules_source_table": [
   {
    "rule": "rules.arm_other_station",
@@ -1005,37 +1017,37 @@
   {
    "rule": "structure.rules.ARM",
    "value": 10.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:57"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:58"
   },
   {
    "rule": "structure.rules.ENC",
    "value": 30.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:58"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:59"
   },
   {
    "rule": "structure.rules.DECK",
    "value": 10.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:59"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:60"
   },
   {
    "rule": "structure.rules.ELC",
    "value": 20.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:60"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:61"
   },
   {
    "rule": "structure.cradle.fit_floor",
    "value": 1.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:70"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:71"
   },
   {
    "rule": "structure.cradle.zone_floor",
    "value": 5.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:71"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:72"
   },
   {
    "rule": "structure.cradle.zone_mm",
    "value": 60.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:72"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:73"
   },
   {
    "rule": "structure.cradle.parts",
@@ -1044,7 +1056,7 @@
     "ARM-INT-P1[01] park cradle*",
     "ARM-INT-C1[2-5] park cradle*"
    ],
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:65"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:66"
   },
   {
    "rule": "structure.cradle.seating",
@@ -1056,7 +1068,7 @@
      "link6"
     ]
    },
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:67"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:68"
   },
   {
    "rule": "shutter_band.x",
@@ -1064,12 +1076,12 @@
     696.0,
     715.0
    ],
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:98"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:99"
   },
   {
    "rule": "shutter_band.clearance",
    "value": 10.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:99"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:100"
   },
   {
    "rule": "walls.x",
@@ -1077,7 +1089,7 @@
     30.0,
     970.0
    ],
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:16"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:17"
   },
   {
    "rule": "walls.y",
@@ -1085,52 +1097,52 @@
     30.0,
     820.0
    ],
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:17"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:18"
   },
   {
    "rule": "walls.roof_z",
    "value": 980.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:18"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:19"
   },
   {
    "rule": "walls.deck_z",
    "value": 186.18,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:19"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:20"
   },
   {
    "rule": "pair_rules[tool-fork x PRS-DCK]",
    "value": 2.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:81"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:82"
   },
   {
    "rule": "pair_rules[fork-tines x PRS-DCK]",
    "value": 2.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:82"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:83"
   },
   {
    "rule": "pair_rules[wafer x PRS-DCK]",
    "value": 2.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:83"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:84"
   },
   {
    "rule": "pair_rules[fork-neck x PRS-DCK]",
    "value": 2.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:84"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:85"
   },
   {
    "rule": "pair_rules[tool-docking x PRS-DCK]",
    "value": -1000000000.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:85"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:86"
   },
   {
    "rule": "self_rule_mm",
    "value": 5.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:32"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:33"
   },
   {
    "rule": "self_near_rule_mm",
    "value": 0.0,
-   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:33"
+   "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:41"
   },
   {
    "rule": "sigma_min_m_rad",
@@ -1202,42 +1214,42 @@
    "rule": "prs_dck_pair",
    "plane": 2.0,
    "source": 2.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:81",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:82",
    "status": "same"
   },
   {
    "rule": "shutter_band_x0",
    "plane": 696.0,
    "source": 696.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:98",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:99",
    "status": "same"
   },
   {
    "rule": "shutter_band_x1",
    "plane": 715.0,
    "source": 715.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:98",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:99",
    "status": "same"
   },
   {
    "rule": "shutter_band_clearance",
    "plane": 10.0,
    "source": 10.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:99",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:100",
    "status": "same"
   },
   {
    "rule": "cradle_fit_floor",
    "plane": 1.0,
    "source": 1.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:70",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:71",
    "status": "same"
   },
   {
    "rule": "cradle_zone_floor",
    "plane": 5.0,
    "source": 5.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:71",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:72",
    "status": "same"
   },
   {
@@ -1258,49 +1270,49 @@
    "rule": "structure.rules.ARM",
    "plane": null,
    "source": 10.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:57",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:58",
    "status": "not in the Plane list (added)"
   },
   {
    "rule": "structure.rules.ENC",
    "plane": null,
    "source": 30.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:58",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:59",
    "status": "not in the Plane list (added)"
   },
   {
    "rule": "structure.rules.DECK",
    "plane": null,
    "source": 10.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:59",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:60",
    "status": "not in the Plane list (added)"
   },
   {
    "rule": "structure.rules.ELC",
    "plane": null,
    "source": 20.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:60",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:61",
    "status": "not in the Plane list (added)"
   },
   {
    "rule": "structure.cradle.zone_mm",
    "plane": null,
    "source": 60.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:72",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:73",
    "status": "not in the Plane list (added)"
   },
   {
    "rule": "selfcol.SELF_RULE_MM",
    "plane": null,
    "source": 5.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:32",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:33",
    "status": "not in the Plane list (added)"
   },
   {
    "rule": "selfcol.NEAR_RULE_MM",
    "plane": null,
    "source": 0.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:33",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/twin/selfcol.py:41",
    "status": "not in the Plane list (added)"
   },
   {
@@ -1314,7 +1326,7 @@
    "rule": "pair_rules[tool-docking x PRS-DCK]",
    "plane": null,
    "source": -1000000000.0,
-   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:85",
+   "ref": "platform/software/units/orchestrator/02-design/orc/mcore_orc/config/twin.yaml:86",
    "status": "not in the Plane list (added)"
   },
   {

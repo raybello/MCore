@@ -12,7 +12,7 @@
     0.0
    ],
    "paddle_tilt_deg": 65.0,
-   "gpu_min_margin_mm": 6.08,
+   "gpu_min_margin_mm": 5.95,
    "gpu_min_margin_class": "STRUCT_ARM",
    "gpu_model": "GPU evaluator (training aid): lower bound, pairs beyond rule + 5 mm not refined",
    "twin_exact_margin": null
@@ -27,7 +27,7 @@
     -77.978
    ],
    "paddle_tilt_deg": 0.0,
-   "gpu_min_margin_mm": 8.76,
+   "gpu_min_margin_mm": 8.86,
    "gpu_min_margin_class": "SELF",
    "gpu_model": "GPU evaluator (training aid): lower bound, pairs beyond rule + 5 mm not refined",
    "twin_exact_margin": {
@@ -46,9 +46,9 @@
    "RCK",
    "WIO"
   ],
-  "samples": 66,
-  "tilt_max_deg": 27.81,
-  "gpu_min_margin_mm": 0.58,
+  "samples": 70,
+  "tilt_max_deg": 28.72,
+  "gpu_min_margin_mm": 3.5,
   "gpu_model": "GPU evaluator (training aid): lower bound, pairs beyond rule + 5 mm not refined"
  }
 }
