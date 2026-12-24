@@ -86,6 +86,17 @@ jobs:
       - name: Reset tracked files only
         run: |
           git reset --hard HEAD; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify the native twin and SW-ORC are built from this checkout (no installs in this workflow)
+        run: |
+          # after checkout: compares the preset environments with this commit's source (tools/rbpc_twin_check.py).
+          # A failure means: rebuild the native twin on RBPC (docs/operations/rbpc-actions-runner.md).
+          $ws = $env:GITHUB_WORKSPACE
+          $wslws = '/mnt/' + $ws.Substring(0, 1).ToLower() + ($ws.Substring(2) -replace '\\', '/')
+          wsl -e bash -lc "cd ~ && $env:WSL_TWIN_PY $wslws/tools/rbpc_twin_check.py native && $env:WSL_TWIN_PY $wslws/tools/rbpc_twin_check.py orc"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Push-Location $env:USERPROFILE
+          foreach ($p in @($env:PY, $env:ORC_PY)) { & $p "$ws\tools\rbpc_twin_check.py" orc; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
+          Pop-Location
       - name: Phase 1 · USD assets (outputs/, not committed) and RTX views (img/p1_*)
         working-directory: ${{ env.RL }}
         run: |
@@ -117,14 +128,19 @@ jobs:
           (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
           $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
           & $env:PY scripts/capture_p2b_live.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Phase 3 · twin pack (WSL, SW-ORC), CMDP episode, evaluator visuals (img/p3_parity, heatmap, episode)
+      - name: Phase 3 · twin pack (WSL, SW-ORC), CMDP episode, parity, evaluator visuals (img/p3_parity, heatmap, episode)
         working-directory: ${{ env.RL }}
         run: |
           (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
           $env:TMPDIR = "${{ github.workspace }}\.work\tmp"; New-Item -ItemType Directory -Force $env:TMPDIR | Out-Null
           wsl nice -n 10 ~/venvs/mcore-twin/bin/python scripts/export_twin_pack.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # parity of the GPU evaluator against the native twin: outputs/p3/parity_states.json (WSL), then
+          # benchmarks/p3_clearance_parity.json and outputs/p3/parity_raw.json (GPU; exit 1 on a false negative)
+          wsl nice -n 10 ~/venvs/mcore-twin/bin/python scripts/p3_parity_states.py --n 500; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:PY scripts/verify_p3_clearance.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $env:PY scripts/p3_cmdp_episode.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & $env:PY scripts/render_p3_visuals.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $env:ORC_PY scripts/write_p3_report.py; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Phase 3 Step 0 · park cradle vs CTS-SPN (img/p3_step0_*)
         working-directory: ${{ env.RL }}
         run: |
