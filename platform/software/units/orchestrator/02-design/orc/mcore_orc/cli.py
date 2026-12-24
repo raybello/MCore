@@ -67,8 +67,8 @@ def _perf_cols(p: dict | None) -> str:
     if not p:
         return "-"
     m = p.get("min_clearance")
-    c = (f"min {m['distance_mm']:6.2f} mm (rule {m['rule_mm']:g}, slack {m['slack_mm']:+.2f}) {m['a']}~{m['b']}"
-         if m else "min -")
+    c = (f"tightest {m['distance_mm']:6.2f} mm (rule {m['rule_mm']:g}, slack {m['slack_mm']:+.2f}) {m['a']}~{m['b']}"
+         if m else "tightest -")
     t = f" | tilt {p['tilt_deg']:.1f}/{p['tilt_bound_deg']:g} deg" if p.get("tilt_deg") is not None else ""
     return c + t + (f" | amber {p['amber']}" if p.get("amber") else "") + (f" | red {p['red']}" if p.get("red") else "")
 

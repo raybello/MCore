@@ -2,7 +2,7 @@
 
 * `rb-05-playback.gif`: the frames the Playwright runbook capture took of the 3D view while it played the run SW-ORC
   recorded on the virtual clock (`GET /runs/{id}/trajectory`), at 100x.
-* `rb-06-clearance.png`: per step of each captured run, the smallest clearance to the cell against its rule
+* `rb-06-clearance.png`: per step of each captured run, the tightest clearance to the cell against its rule
   (`GET /runs/{id}/performance`: slack = distance - rule), the read-out the app shows.
 
     python docs/software/tools/runbook_charts.py --frames .work/runbook-frames --perf .work --out docs/software/img/runbook
@@ -51,7 +51,7 @@ def clearance_chart(perf_files: list[Path], out: Path) -> int:
         m = s.get("min_clearance") or {}
         unit = str(m.get("b", "")).split("|")[0]
         ax.set_title(f"{r['case']}: virtual cycle {r['cycle_s']:.1f} s, timing {r['timing']}, "
-                     f"smallest {m.get('distance_mm', 0):.2f} mm vs rule {m.get('rule_mm', 0):g} mm "
+                     f"tightest (least slack) {m.get('distance_mm', 0):.2f} mm vs rule {m.get('rule_mm', 0):g} mm "
                      f"({m.get('a', '')} to {unit}/{m.get('b_part', '')}), {s['amber_motions']} amber, {s['red_motions']} red",
                      fontsize=9, loc="left")
         ax.set_ylabel("slack mm\n(distance - rule)", fontsize=8)

@@ -1,7 +1,7 @@
 // MCORE-261: run a test-vehicle or e2e recipe from the app, end to end, and read how it performed. For each case, on
 // a fresh simulated cell (SW-ORC `serve --sim`): pick the recipe and its slots, timing classic (the only working
 // option), dry run (every move checked on the twin), Reset, run at the maximum simulation speed, read the
-// performance read-out (virtual cycle time, smallest clearance per step against its rule, tilt, slip, amber / red),
+// performance read-out (virtual cycle time, tightest clearance per step (least slack to its rule), tilt, slip, amber / red),
 // then play the recorded run in the 3D view.
 //
 // The cycle times are the #129 re-plan (SW-ORC design 8.5): the cell clock at the end of the run reads 1185.0 /

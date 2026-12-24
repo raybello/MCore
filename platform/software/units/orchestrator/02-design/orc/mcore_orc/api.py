@@ -485,7 +485,7 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
     @app.get(f"{API}/runs/{{rid}}/performance")
     def performance(rid: str, s: Session = Depends(session)):
         """The run's performance read-out (MCORE-261; schema `performance`): virtual cycle time, per step the
-        smallest clearance against its rule, tilt, slip (null: not modelled) and amber / red."""
+        tightest clearance (least slack to its rule), tilt, slip (null: not modelled) and amber / red."""
         out = run_performance(state["rec"], rid)
         if out is None:
             raise HTTPException(404, "unknown run")

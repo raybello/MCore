@@ -105,7 +105,7 @@ export interface PlanMotion {
   joint_margin_deg: number;
   violations: Violation[];
   parts: string[];
-  /** read-out (MCORE-261): smallest clearance to the cell and to the arm itself against the rule, paddle tilt */
+  /** read-out (MCORE-261): tightest clearance to the cell and to the arm itself against the rule, paddle tilt */
   min_clearance?: OrcClearance | null;
   min_self?: OrcClearance | null;
   tilt_deg?: number | null;

@@ -268,15 +268,15 @@ is shown disabled with "(unavailable)" until SW-ORC registers it. The timing goe
 (`POST /plan`, `POST /runs` `{timing}`); both request bodies are checked against the SW-ORC schemas `plan-request` /
 `run-request` before they are sent. The flow:
 1. recipe, slots, timing; **Dry run**: every move checked on the twin; Step information shows, for the selected step,
-   the smallest clearance to the cell against its rule (and the closest pair), the arm's self clearance, the paddle
+   the tightest clearance to the cell against its rule (and the closest pair), the arm's self clearance, the paddle
    tilt against its bound, and "Slip: not modelled" (SW-ORC reports null with its reason); the plan chip's tooltip
-   names the run's smallest clearance;
+   names the run's tightest clearance;
 2. **Reset**, simulation speed (1–50×, or **max**: SW-ORC runs the clock as fast as it computes), **Start**;
 3. when the run ends the app loads `GET /runs/{id}/performance` (schema-checked) and shows one line under the
-   commands: virtual cycle time, smallest clearance, tilt, with **Read-out**;
+   commands: virtual cycle time, tightest clearance, tilt, with **Read-out**;
 4. **Runs and reports → Performance**: virtual cycle time and the dry-run estimate, timing, state and twin result with
-   the amber / red motion counts, smallest clearance (pair, step), arm self clearance, largest tilt (step), slip, and
-   per step start, time, smallest clearance / rule, closest pair, tilt / bound and status;
+   the amber / red motion counts, tightest clearance (pair, step), arm self clearance, largest tilt (step), slip, and
+   per step start, time, tightest clearance / rule, closest pair, tilt / bound and status;
 5. **Play in 3D** loads `GET /runs/{id}/trajectory` (8,000 frames at most, every hand-off frame kept) into the player:
    the 3D view plays the recorded run on the cell clock at 0.25–100× (the player reads "Playback <run>", the time
    readout is elapsed / the run's own cycle time); **Live** returns to the stream. Nothing is sent to the cell.
@@ -450,7 +450,7 @@ run's `di_check` is refused. The e2e flow runs one recipe per simulated cell unt
 * **E2E, recipes ([MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/)):** `e2e/recipes.spec.ts`, the
   Playwright project `recipes` (headless Chromium, after `web` and `electron`), one fresh simulated cell per case:
   e2e-smoke slot 1, TV-1 slot 1, TV-1 slots 1-2. Each: timing classic (rl-policy disabled), dry run ok, a step's
-  smallest clearance shown, Reset, run at max speed to Complete, the read-out (cycle time equal to the #129 re-plan,
+  tightest clearance shown, Reset, run at max speed to Complete, the read-out (cycle time equal to the #129 re-plan,
   twin result ok, no amber or red step, tilt against 30°, the same numbers from the API, slip null), then playback:
   link2 moves in the 3D view, Live returns. With `RUNBOOK_VISUALS=1` the same test writes the runbook images
   (`docs/software/tools/runbook_visuals.sh`).

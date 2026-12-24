@@ -1019,10 +1019,14 @@ per step and summed per run. PM-approved interface additions (§10.2, §16 Q20).
   started by `mcore-orc run` reads 0.6 s at the first step (IOB settle, `IobSim.start`), so the clock at the end
   (`virtual_end_s`, what 8.5 quotes as "virtual cycle") is `cycle_s` + 0.6 s there. On a served cell the clock keeps
   running between runs; `cycle_s` is the number to compare.
-* **Smallest clearance** (`min_clearance`): over the closest approach of every pair of a moving body with the cell
-  (stations, fixed structure, walls, deck, detector keep-outs), the pair with the least slack = distance − rule;
-  per motion, then per step (with the motion it is on), then per run (with its step). Designed fits (no rule) are
-  left out; a far-field bound row is marked `bound` (the true distance is at least that).
+* **Tightest clearance (least slack to its rule)** (API field `min_clearance`, name kept for compatibility): over
+  the closest approach of every pair of a moving body with the cell (stations, fixed structure, walls, deck, detector
+  keep-outs), the pair with the least slack = distance − rule; per motion, then per step (with the motion it is on),
+  then per run (with its step). Designed fits (no rule) are left out; a far-field bound row is marked `bound` (the
+  true distance is at least that). It is **not the smallest distance**: on TV-1 the run's tightest pair is the wafer
+  at 11.24 mm from the raised CTS lid (rule 10, slack 1.24 mm), while step W01.to_pal2 has the fork 1.25 mm from the
+  CUR-HOT M02 plate (rule 0, slack 1.25 mm): closer, but with more slack. Label changed from "Smallest clearance"
+  after the PM review of PR #131 (2026-12-24).
 * **Arm self clearance** (`min_self`): the same over the SELF pairs, without the near pairs (links i, i+2: contact
   only, proven by the static certificate of 8.3). The self check stops at the first lower bound that clears its rule,
   so a SELF value is a lower bound. Without this split the near pairs (bound rows at 0.00 mm, rule 0) were always
@@ -1066,7 +1070,7 @@ per step and summed per run. PM-approved interface additions (§10.2, §16 Q20).
 **Verified on the three runs of the #129 re-plan** (this machine, Python checker, stored transits, `mcore-orc run
 --report`; `tests/test_e2e.py` and the SW-UI Playwright project `recipes` assert the same numbers):
 
-| run | state | clock at end (8.5) | `cycle_s` | plan est. | smallest clearance to the cell (rule) | arm self (rule) | max tilt / bound | amber / red | frames |
+| run | state | clock at end (8.5) | `cycle_s` | plan est. | tightest clearance to the cell, least slack to its rule (rule) | arm self (rule) | max tilt / bound | amber / red | frames |
 |---|---|---:|---:|---:|---|---|---:|---:|---:|
 | e2e-smoke slot 1 | Complete | 1,185.0 s | 1,184.4 s | 1,204.3 s | wafer to CTS-SPN lid (M07), 11.24 mm (10), step W01.to_cts, place CTS-SPN | base_link to fork-tines ≥ 5.04 mm (5) | 28.9° / 30° | 0 / 0 | 3,650 |
 | TV-1 slot 1 | Complete | 4,307.5 s | 4,306.9 s | 4,038.8 s | the same pair, 11.24 mm (10) | ≥ 5.04 mm (5) | 28.9° / 30° | 0 / 0 | 16,034 |
@@ -1134,7 +1138,7 @@ and a done step's `motion_json` now holds its twin read-out (`{"motions": [...],
 | GET | **`/twin/scene`**, `/twin/assets/{UNIT}.glb` | the app's 3D scene: per unit the 4×4 placement, GLB URL (same files as assemble_cell), envelope, articulations, tool units, rules | viewer |
 | POST | `/sim/speed?speed=` | simulated cells only: clock speed factor (≥ 1e6 = as fast as it computes) | operator + lock |
 | GET | **`/timings`** | the arm timings: `classic` (default, the only working one), `rl-policy` listed unavailable (schema `timings`; §8.11) | viewer |
-| GET | **`/runs/{id}/performance`** | the run's read-out: `cycle_s`, plan estimate, timing, per step the smallest clearance to the cell and to the arm itself against its rule, tilt / bound, slip (null), amber / red; `summary` (schema `performance`) | viewer |
+| GET | **`/runs/{id}/performance`** | the run's read-out: `cycle_s`, plan estimate, timing, per step the tightest clearance to the cell and to the arm itself against its rule, tilt / bound, slip (null), amber / red; `summary` (schema `performance`) | viewer |
 | GET | **`/runs/{id}/trajectory?max_frames=`** | the simulated run as `/ws/state` frames with `arm.bodies`, for 3D playback; every hand-off frame kept (schema `trajectory`) | viewer |
 
 `POST /plan` and `POST /runs` take an optional `"timing"` (default classic; an unknown or unavailable name: 400 with
@@ -1245,7 +1249,7 @@ e2e-smoke, TV-1 slot 1 and a new TV-1 slots 1-2 run (`CLOCK_END_S`: 1,185.0 / 4,
 
 ![Performance read-out of TV-1 slot 1 in SW-UI](../../../../../docs/software/img/runbook/rb-03-performance-readout.png)
 
-![Smallest clearance per step, slack to its rule](../../../../../docs/software/img/runbook/rb-06-clearance.png)
+![Tightest clearance per step (least slack to its rule)](../../../../../docs/software/img/runbook/rb-06-clearance.png)
 
 ![Detector keep-out: free jog refused before the box](../04-build/img/keepout_detectors.png)
 

@@ -102,7 +102,7 @@
   "$defs": {
     "clearance": {
       "title": "OrcClearance",
-      "description": "The checked pair with the least slack to its rule (distance - rule); bound = the twin reports a lower bound (the true distance is at least this).",
+      "description": "A checked pair against its rule; slack = distance - rule. bound = the twin reports a lower bound (the true distance is at least this).",
       "type": "object",
       "required": [
         "a",
@@ -186,7 +186,7 @@
               "type": "null"
             }
           ],
-          "description": "moving bodies against the cell: stations, fixed structure, walls, deck, keep-outs"
+          "description": "Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility."
         },
         "tilt_deg": {
           "type": [
@@ -276,7 +276,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility."
         },
         "tilt_deg": {
           "type": [
@@ -348,7 +349,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility."
         },
         "tilt_deg": {
           "type": [

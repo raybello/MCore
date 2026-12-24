@@ -17,7 +17,7 @@ export function StepPerfRows({ perf }: { perf: OrcStepPerf | null | undefined })
   return (
     <>
       <tr>
-        <th>Smallest clearance</th>
+        <th>Tightest clearance (least slack to its rule)</th>
         <td className={tone(perf.min_clearance?.status)} title={pairText(perf.min_clearance)} data-testid="step-min-clearance">
           {clearanceText(perf.min_clearance)}
         </td>
@@ -82,7 +82,7 @@ export function PerformanceReadout({ perf, onPlay }: { perf: OrcPerformance; onP
             </td>
           </tr>
           <tr>
-            <th>Smallest clearance</th>
+            <th>Tightest clearance (least slack to its rule)</th>
             <td className={tone(s.min_clearance?.status)} data-testid="perf-min-clearance">
               {clearanceText(s.min_clearance)} {s.min_clearance ? `· ${pairText(s.min_clearance)} · step ${s.min_clearance.step} ${s.min_clearance.step_id ?? ""}` : ""}
             </td>
@@ -114,7 +114,7 @@ export function PerformanceReadout({ perf, onPlay }: { perf: OrcPerformance; onP
             <th>Step</th>
             <th className="num">Start s</th>
             <th className="num">Time s</th>
-            <th>Smallest clearance / rule</th>
+            <th>Tightest clearance / rule</th>
             <th>Closest pair</th>
             <th>Tilt / bound</th>
             <th>Twin</th>
@@ -148,7 +148,7 @@ export function PerfSummaryLine() {
     <div className="row wrap" data-testid="perf-summary" style={{ fontSize: 12 }}>
       <Ruler size={14} aria-hidden />
       <span className={tone(perf.summary.status)}>
-        Run {perf.run_id}: {perf.cycle_s?.toFixed(1)} s virtual · min {clearanceText(perf.summary.min_clearance)} · tilt {tiltText(perf.summary)}
+        Run {perf.run_id}: {perf.cycle_s?.toFixed(1)} s virtual · tightest {clearanceText(perf.summary.min_clearance)} · tilt {tiltText(perf.summary)}
       </span>
       <button className="btn ghost" data-testid="perf-open" onClick={() => a.setWorkspace("runs")}>
         Read-out

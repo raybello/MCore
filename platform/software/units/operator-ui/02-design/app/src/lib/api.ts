@@ -199,7 +199,7 @@ export class OrcApi {
   timings() {
     return this.request<OrcTimings>("GET", "/timings");
   }
-  /** A run's performance read-out (MCORE-261): virtual cycle time, smallest clearance per step, tilt, amber / red. */
+  /** A run's performance read-out (MCORE-261): virtual cycle time, tightest clearance per step (least slack to its rule), tilt, amber / red. */
   performance(id: string) {
     return this.request<OrcPerformance>("GET", `/runs/${encodeURIComponent(id)}/performance`);
   }

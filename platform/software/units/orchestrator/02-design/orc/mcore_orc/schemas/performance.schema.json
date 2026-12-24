@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mcore.local/schemas/performance.schema.json",
   "title": "MCore run performance read-out (MCORE-261)",
-  "description": "GET /api/v1/runs/{id}/performance: the virtual cycle time and, per step, the smallest clearance against its rule, the paddle tilt against its bound, slip (null) and amber / red.",
+  "description": "GET /api/v1/runs/{id}/performance: the virtual cycle time and, per step, the tightest clearance (least slack to its rule), the paddle tilt against its bound, slip (null) and amber / red.",
   "type": "object",
   "required": [
     "run_id",
@@ -190,7 +190,7 @@
   "$defs": {
     "clearance": {
       "title": "OrcClearance",
-      "description": "The checked pair with the least slack to its rule (distance - rule); bound = the twin reports a lower bound (the true distance is at least this).",
+      "description": "A checked pair against its rule; slack = distance - rule. bound = the twin reports a lower bound (the true distance is at least this).",
       "type": "object",
       "required": [
         "a",
@@ -274,7 +274,7 @@
               "type": "null"
             }
           ],
-          "description": "moving bodies against the cell: stations, fixed structure, walls, deck, keep-outs"
+          "description": "Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility."
         },
         "tilt_deg": {
           "type": [
@@ -364,7 +364,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility."
         },
         "tilt_deg": {
           "type": [
@@ -436,7 +437,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility."
         },
         "tilt_deg": {
           "type": [

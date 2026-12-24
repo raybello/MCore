@@ -42,7 +42,7 @@ viewport?: {
 }
 
 /**
- * GET /api/v1/runs/{id}/performance: the virtual cycle time and, per step, the smallest clearance against its rule, the paddle tilt against its bound, slip (null) and amber / red.
+ * GET /api/v1/runs/{id}/performance: the virtual cycle time and, per step, the tightest clearance (least slack to its rule), the paddle tilt against its bound, slip (null) and amber / red.
  */
 export interface OrcPerformance {
 run_id: string
@@ -94,6 +94,9 @@ amber_steps: number
 red_steps: number
 amber_motions: number
 red_motions: number
+/**
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
+ */
 min_clearance: (OrcClearance | null)
 tilt_deg: (number | null)
 tilt_bound_deg: (number | null)
@@ -109,7 +112,7 @@ slip_reason: string
 min_self: (OrcClearance | null)
 }
 /**
- * The checked pair with the least slack to its rule (distance - rule); bound = the twin reports a lower bound (the true distance is at least this).
+ * A checked pair against its rule; slack = distance - rule. bound = the twin reports a lower bound (the true distance is at least this).
  */
 export interface OrcClearance {
 a: string
@@ -132,7 +135,7 @@ step_id?: (string | null)
  */
 export interface OrcStepPerf {
 /**
- * moving bodies against the cell: stations, fixed structure, walls, deck, keep-outs
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
  */
 min_clearance: (OrcClearance | null)
 tilt_deg: (number | null)
@@ -156,6 +159,9 @@ export interface OrcMotionPerf {
 path: string
 status: ("ok" | "amber" | "red")
 joint_margin_deg?: number
+/**
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
+ */
 min_clearance?: (OrcClearance | null)
 tilt_deg?: (number | null)
 tilt_bound_deg?: (number | null)
@@ -229,6 +235,9 @@ amber_steps: number
 red_steps: number
 amber_motions: number
 red_motions: number
+/**
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
+ */
 min_clearance: (OrcClearance | null)
 tilt_deg: (number | null)
 tilt_bound_deg: (number | null)
@@ -244,7 +253,7 @@ slip_reason: string
 min_self: (OrcClearance | null)
 }
 /**
- * The checked pair with the least slack to its rule (distance - rule); bound = the twin reports a lower bound (the true distance is at least this).
+ * A checked pair against its rule; slack = distance - rule. bound = the twin reports a lower bound (the true distance is at least this).
  */
 export interface OrcClearance {
 a: string
@@ -267,7 +276,7 @@ step_id?: (string | null)
  */
 export interface OrcStepPerf {
 /**
- * moving bodies against the cell: stations, fixed structure, walls, deck, keep-outs
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
  */
 min_clearance: (OrcClearance | null)
 tilt_deg: (number | null)
@@ -291,6 +300,9 @@ export interface OrcMotionPerf {
 path: string
 status: ("ok" | "amber" | "red")
 joint_margin_deg?: number
+/**
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
+ */
 min_clearance?: (OrcClearance | null)
 tilt_deg?: (number | null)
 tilt_bound_deg?: (number | null)

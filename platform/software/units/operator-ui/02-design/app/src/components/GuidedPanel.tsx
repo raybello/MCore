@@ -164,7 +164,7 @@ export function PlanChip() {
       data-testid="plan-status"
       data-status={plan.status}
       data-cache={plan.cache?.hit ? "hit" : "miss"}
-      title={m ? `smallest clearance ${clearanceText(m)} (${m.a} to ${m.b}${m.b_part ? `/${m.b_part}` : ""}, step ${m.step})` : undefined}
+      title={m ? `tightest clearance ${clearanceText(m)} (${m.a} to ${m.b}${m.b_part ? `/${m.b_part}` : ""}, step ${m.step})` : undefined}
     >
       Dry run {plan.status.toUpperCase()} · {s.ok} ok {s.amber ? `· ${s.amber} amber ` : ""}
       {s.red ? `· ${s.red} red ` : ""}· {s.minutes} min{plan.cache?.hit ? " · cached" : ""}

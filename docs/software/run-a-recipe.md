@@ -8,7 +8,7 @@ Run the test-vehicle recipe TV-1 (`tv1`) or the e2e recipe (`e2e-smoke`) on a si
 app or from the SW-ORC API and command line, and read how the run performed:
 
 * the **virtual cycle time**;
-* the **smallest clearance per step against its rule**, and the closest pair;
+* the **tightest clearance per step (least slack to its rule)**, and the closest pair;
 * the **paddle tilt** against its bound;
 * **slip**, which the twin does not model, so it reads "not modelled", never 0;
 * every **amber or red** motion.
@@ -56,13 +56,13 @@ the cassette slots (`1`, or `1,2`) and keep the wafer diameter at 100 mm. **Timi
 
 * The **activities tree** on the left shows a status per step.
 * The **step strip** at the bottom colours each step.
-* The **chip** next to Start reads `Dry run OK`, with the estimate. Hover over it to see the smallest clearance of
+* The **chip** next to Start reads `Dry run OK`, with the estimate. Hover over it to see the tightest clearance of
   the whole recipe.
-* **Select a step** in the tree. **Step information** then shows the step's smallest clearance against its rule
+* **Select a step** in the tree. **Step information** then shows the step's tightest clearance (least slack to its rule)
   (with the closest pair), the arm's self clearance, the paddle tilt against its 30° bound, and "Slip: not
   modelled".
 
-![TV-1 dry run: a step's smallest clearance, tilt and slip](img/runbook/rb-02-dry-run-step-clearance.png)
+![TV-1 dry run: a step's tightest clearance, tilt and slip](img/runbook/rb-02-dry-run-step-clearance.png)
 
 **3. Run.** Press **Reset**: the unit goes to Idle. Pick the simulation speed in the player bar:
 
@@ -74,17 +74,17 @@ Then press **Start**. Same speed or not, the result is the same, because one clo
 cell time.
 
 **4. Read the result.** When the run ends, a line under the PackML commands gives the virtual cycle time, the
-smallest clearance and the tilt. Press **Read-out** (or open **Runs and reports**, select the run and the
+tightest clearance and the tilt. Press **Read-out** (or open **Runs and reports**, select the run and the
 **Performance** tab). It shows:
 
 * the virtual cycle time and the dry-run estimate;
 * the timing;
 * the state and the twin result, with the amber and red motion counts;
-* the smallest clearance of the run, with its pair and step;
+* the tightest clearance of the run, with its pair and step;
 * the arm's self clearance;
 * the largest tilt, with its step;
 * slip, as not modelled;
-* per step: start, time, smallest clearance / rule, closest pair, tilt / bound and status.
+* per step: start, time, tightest clearance / rule, closest pair, tilt / bound and status.
 
 ![Performance read-out of TV-1 slot 1](img/runbook/rb-03-performance-readout.png)
 
@@ -139,7 +139,7 @@ python3 -m mcore_orc.cli plan --recipe tv1 --slots 1 --timing classic          #
 python3 -m mcore_orc.cli run  --recipe tv1 --slots 1,2 --timing classic --report tv1_perf.json
 ```
 
-`run` prints one line per step: start, time, smallest clearance (rule, slack) and pair, tilt / bound, amber and red.
+`run` prints one line per step: start, time, tightest clearance (rule, slack) and pair, tilt / bound, amber and red.
 Then it prints the run summary as JSON (`virtual_s`, `cycle_s`, `timing`, `summary`, `frames`). `--report` writes the
 full read-out, the same JSON as `GET /runs/{id}/performance`.
 
@@ -150,7 +150,7 @@ full read-out, the same JSON as `GET /runs/{id}/performance`.
 | `cycle_s`, "Virtual cycle time" | The run's own duration on the cell clock: first step start to the end of the run. |
 | `virtual_end_s` | The cell clock at the end of the run. In `mcore-orc run` the clock already reads 0.6 s at the first step (IOB settle at cell start), so this is `cycle_s` + 0.6 s there. Earlier records (SW-ORC design 8.5) quote this one. |
 | `plan_est_s` | The dry-run estimate: steps one after another at the speed-class caps. The run overlaps station processes, so it can be shorter or longer. |
-| `min_clearance` | Each moving body (links, tool, fork, wafer) against the cell (stations, fixed structure, walls, deck, keep-outs): the pair with the least slack = distance − rule. `≥` marks a lower bound (the twin reports a bound far from the rule). |
+| `min_clearance`, "Tightest clearance" | The least slack to its rule: each moving body (links, tool, fork, wafer) against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance − rule. It is **not the smallest distance**: on TV-1 the fork passes 1.25 mm from the CUR-HOT plate (rule 0, slack 1.25 mm), closer than the tightest pair (the wafer 11.24 mm from the CTS lid, rule 10, slack 1.24 mm) but with more slack. `≥` marks a lower bound (the twin reports a bound far from the rule). The field name is kept for compatibility. |
 | `min_self` | The same for the arm against itself. It leaves out the near pairs: those are proven by the static certificate of SW-ORC design 8.3. SELF values are lower bounds. |
 | `tilt_deg` / `tilt_bound_deg` | The largest paddle tilt from level while a wafer is on the fork, against the 30° bound (`config/twin.yaml`). |
 | `slip` | Always null, with `slip_reason`: the SW-ORC twin has no wafer slip model. The tilt bound is its retention rule. |
@@ -158,7 +158,7 @@ full read-out, the same JSON as `GET /runs/{id}/performance`.
 
 ## 5. Expected results (main after #129, classic timing)
 
-| Run | State | `cycle_s` | clock at end | Smallest clearance (rule) | Arm self (rule) | Max tilt / bound | Amber / red | Frames |
+| Run | State | `cycle_s` | clock at end | Tightest clearance (least slack to its rule) | Arm self (rule) | Max tilt / bound | Amber / red | Frames |
 |---|---|---:|---:|---|---|---:|---:|---:|
 | e2e-smoke slot 1 | Complete | 1,184.4 s | 1,185.0 s | wafer to the CTS-SPN lid (M07), 11.24 mm (10 mm) | ≥ 5.04 mm (5 mm) | 28.9° / 30° | 0 / 0 | 3,650 |
 | TV-1 slot 1 | Complete | 4,306.9 s | 4,307.5 s | the same pair, 11.24 mm (10 mm) | ≥ 5.04 mm (5 mm) | 28.9° / 30° | 0 / 0 | 16,034 |
@@ -167,10 +167,10 @@ full read-out, the same JSON as `GET /runs/{id}/performance`.
 * **Clock at end.** It is the re-plan of #129 (SW-ORC design 8.5): 1,185.0 / 4,307.5 / 7,130.3 s.
 * **Who checks these numbers.** `tests/test_e2e.py` (SW-ORC) and the Playwright project `recipes` (SW-UI) assert
   them on every pull request.
-* **Smallest clearance.** It is the place on the CTS-SPN coater under the raised lid: SW-ORC finding F3 gives the
+* **Tightest clearance.** It is the place on the CTS-SPN coater under the raised lid: SW-ORC finding F3 gives the
   fork 11.2 mm there.
 
-![Smallest clearance per step, slack to its rule](img/runbook/rb-06-clearance.png)
+![Tightest clearance per step (least slack to its rule)](img/runbook/rb-06-clearance.png)
 
 ## 6. Regenerating the visuals
 

@@ -90,7 +90,7 @@ function StepInfo() {
           <span className={`txt tone-${m.status === "ok" ? "ok" : m.status}`}>{m.status}</span>
           <span className="mono">{m.path}</span>
           <span className="muted">joint margin {m.joint_margin_deg} deg</span>
-          {m.min_clearance && <span className="muted">min {clearanceText(m.min_clearance)}</span>}
+          {m.min_clearance && <span className="muted">tightest {clearanceText(m.min_clearance)}</span>}
         </div>
       ))}
       <PairTable rows={failingPairs(plan, sel)} />

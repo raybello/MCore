@@ -1,13 +1,14 @@
 """Performance read-out of a dry run and of a run ([MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/)).
 
-What the operator sees after "run a recipe": the virtual cycle time, and per step the smallest clearance against its
-rule, the paddle tilt against its bound, slip, and every amber or red. Everything here is read from the twin checks
+What the operator sees after "run a recipe": the virtual cycle time, and per step the tightest clearance (least slack
+to its rule), the paddle tilt against its bound, slip, and every amber or red. Everything here is read from the twin checks
 the engine already runs on every move (design 8.3); nothing is measured twice and nothing is re-checked.
 
-* **Smallest clearance** of a motion (`min_clearance`): over the closest approach of every pair of a moving body
-  (links, tool, fork, wafer) with the cell (stations, fixed structure, walls, deck, detector keep-outs;
+* **Tightest clearance (least slack to its rule)** of a motion (`min_clearance`, name kept for compatibility): over
+  the closest approach of every pair of a moving body (links, tool, fork, wafer) with the cell (stations, fixed structure, walls, deck, detector keep-outs;
   `CheckResult.min_by_pair`), the pair with the least slack = distance - rule. Pairs that carry no rule (designed
-  fits) are left out. A step's value is the smallest over its motions. A bound row (the twin reports a lower bound
+  fits) are left out. It is not the smallest distance: a pair with a lower rule (e.g. the fork at 1.25 mm from a seat
+  part, rule 0) can be closer and still have more slack. A step's value is the least slack over its motions. A bound row (the twin reports a lower bound
   far from the rule) is marked `bound: true`: the true distance is at least that.
 * **Self clearance** (`min_self`): the same over the arm's own pairs (SELF rows), without the near pairs (links i and
   i+2): those are contact-only and proven by the static near-pair certificate (design 8.3), and the self check stops
@@ -55,7 +56,7 @@ def motion_perf(check, tilt_bound_deg: float | None) -> dict:
 
 
 def step_perf(motions: list[dict]) -> dict:
-    """A step's read-out over its motions: smallest clearance (with the motion it is on), largest tilt, slip (null),
+    """A step's read-out over its motions: tightest clearance (with the motion it is on), largest tilt, slip (null),
     and the count of amber and red motions."""
     def least(key):
         rows = [dict(m[key], path=m.get("path", "")) for m in motions if m.get(key)]
@@ -70,7 +71,7 @@ def step_perf(motions: list[dict]) -> dict:
 
 
 def summary(steps: list[dict]) -> dict:
-    """Totals over steps that carry a `perf` block: worst status, smallest clearance, largest tilt, counts."""
+    """Totals over steps that carry a `perf` block: worst status, tightest clearance, largest tilt, counts."""
     perfs = [(s, s["perf"]) for s in steps if s.get("perf")]
 
     def least(key):

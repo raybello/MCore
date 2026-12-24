@@ -87,7 +87,7 @@ def _worst(violations) -> list[dict]:
 
 def _motion(path: str, chk, tilt_bound: float | None) -> dict:
     """One checked motion of the dry-run report: status, worst violations, parts to colour, and the performance
-    read-out (smallest clearance against its rule, paddle tilt; MCORE-261)."""
+    read-out (tightest clearance (least slack to its rule), paddle tilt; MCORE-261)."""
     return {"path": path, "status": chk.status, "joint_margin_deg": round(chk.joint_margin_deg, 1),
             "violations": _worst(chk.violations),
             "parts": sorted({f"{v.b}/{v.b_part}" for v in chk.violations if v.b_part}),
