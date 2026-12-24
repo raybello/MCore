@@ -121,6 +121,61 @@ def test_image_noise_vs_change():
     assert vd.judge("img/a.png", _png(base), _png(base[:100])).changed          # size
 
 
+def test_image_local_change_is_committed():
+    """A changed caption (strong, local, far below 0.2 % of the frame) is a real change; faint scattered noise is not."""
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("PIL")
+    rng = np.random.default_rng(1)
+    base = np.full((600, 1000, 3), 200, np.uint8)
+    noisy = base.copy()
+    idx = rng.integers(0, base.shape[0] * base.shape[1], 300)          # 0.05 % of pixels, |d| <= 59 as measured
+    noisy.reshape(-1, 3)[idx] = 200 - 59
+    assert not vd.judge("img/a.png", _png(base), _png(noisy)).changed
+    caption = base.copy()
+    caption[580:590, 900:940] = 20                                      # 400 px = 0.07 %, all in two blocks
+    v = vd.judge("img/a.png", _png(base), _png(caption))
+    assert v.changed and "block" in v.why, v.why
+
+
+def test_time_mean_clips():
+    """Wall-clock clips: frames differ by timing, the time-averaged scene does not; a moved static part still counts."""
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("PIL")
+
+    def clip(phase, part_x=10):
+        fr = []
+        for i in range(12):
+            f = np.full((64, 96, 3), 90, np.uint8)
+            f[8:20, part_x:part_x + 12] = 250                           # static part
+            x = int(40 + 30 * np.sin(2 * np.pi * (i + phase) / 12))    # arm swinging through the same range
+            f[30:50, x:x + 6] = 10
+            fr.append(f)
+        return _gif(fr, [100] * 12)
+
+    old, late = clip(0.0), clip(0.6)                                    # same motion, sampled 0.6 frame later
+    assert vd.judge("img/a.gif", old, late).changed                     # per-frame: timing looks like a change
+    assert not vd.judge("img/p2b_cam_spare_live.gif", old, late).changed
+    assert vd.judge("img/p2b_cam_spare_live.gif", old, clip(0.6, part_x=50)).changed
+    assert vd.judge("img/p2b_cam_spare_live.gif", old, _gif([np.zeros((64, 96, 3), np.uint8)] * 11, [100] * 11)).changed
+
+
+def test_key_tol_only_for_its_file_and_keys():
+    old = {"scope": {"autofocus": {"runs": [{"z_best_um": -0.0523}], "three_sigma_um": 0.5429, "passed": True},
+                     "white_level": 3.348}}
+    new = json.loads(json.dumps(old))
+    new["scope"]["autofocus"]["runs"][0]["z_best_um"] = -0.18           # measured run-to-run spread
+    new["scope"]["autofocus"]["three_sigma_um"] = 0.5279
+    new["scope"]["white_level"] = 3.238
+    assert not vd.judge("benchmarks/p2b_cameras.json", _b(old), _b(new)).changed
+    assert vd.judge("benchmarks/other.json", _b(old), _b(new)).changed  # default tolerance elsewhere
+    far = json.loads(json.dumps(new))
+    far["scope"]["autofocus"]["three_sigma_um"] = 0.60
+    assert vd.judge("benchmarks/p2b_cameras.json", _b(old), _b(far)).changed
+    failed = json.loads(json.dumps(new))
+    failed["scope"]["autofocus"]["passed"] = False
+    assert vd.judge("benchmarks/p2b_cameras.json", _b(old), _b(failed)).changed
+
+
 def test_gif_frames_and_durations():
     np = pytest.importorskip("numpy")
     pytest.importorskip("PIL")

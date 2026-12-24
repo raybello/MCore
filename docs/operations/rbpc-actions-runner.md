@@ -46,10 +46,17 @@ rights**, from a normal PowerShell window of the user `raymo`.
     the reason).
   * **Benchmark JSON:** the volatile keys are ignored. Text, integers and true/false values must match exactly: input
     hashes such as `transits_geometry_hash16`, pass flags and counts. Decimal numbers must match within a small
-    tolerance.
+    tolerance. The cam-scope registration and autofocus results in `p2b_cameras.json` get a wider tolerance per key
+    (for example 0.03 um on the autofocus 3 sigma, whose limit is 1.0 um). They are Monte-Carlo results on RTX frames,
+    and the render is not bit-identical between runs.
   * **`.md` reports:** a report follows its JSON. A change of its wording or layout is still committed.
-  * **Images:** compared by pixels, frame count and frame timing.
-  * New or deleted files are always committed. The exact keys and tolerances are at the top of the tool.
+  * **Images:** size, frame count and frame timing must match. In every frame, faint scattered pixel noise is ignored,
+    but a strong local change is committed (a moved part, a changed caption).
+  * **Clips whose frames never repeat:** the live camera GIFs move the scene by wall-clock time, and the lid animation
+    quantises each frame to its own palette. These are compared by their time-averaged image.
+  * New or deleted files are always committed.
+  * **Where the tolerances come from:** three runs with the same inputs. Each tolerance is at least twice the largest
+    noise measured. The exact keys and tolerances, with the measured values, are at the top of the tool.
   * A run with unchanged inputs prints "visuals unchanged" and commits nothing.
   * A failing generator still stops the job before the commit step.
 * **How it cleans up after itself.** The last step always runs, even after a failure:
@@ -213,6 +220,6 @@ queue jobs that never start.
 | Phase 3 stops after `verify_p3_clearance.py` (exit 1) | The GPU evaluator missed a native-twin violation (false negatives > 0) or a rule or pair differs. `benchmarks/p3_clearance_parity.json` in the step's checkout lists `fn_cases`. First check the native twin is current (the step before); otherwise it is an evaluator bug for SW-ORC, never a reason to skip the gate. |
 | A generator step fails | Read the step log. A stale twin pack (`StalePackError`) is rebuilt by the Phase 3 step; Isaac Sim errors are in the step log and `%LOCALAPPDATA%\ov\pkg`. |
 | A real change was not committed (`skip` in the commit step log) | The change is within the noise tolerance of `tools/visuals_dedupe.py`. Check the logged reason. If a field is wrongly listed as volatile or a tolerance is too loose, fix it in the tool (with a test in `tools/tests/test_visuals_dedupe.py`) by PR. |
-| Every run still commits the same file | The file has noise the tool does not know about. The `COMMIT` line names the first differing field or the pixel statistics. Add the field to `VOLATILE_KEYS` only if it is a wall time, hardware reading or bookkeeping value, never a result. |
+| Every run still commits the same file | The file has noise the tool does not know about. The `COMMIT` line names the first differing field or the pixel statistics. Add the field to `VOLATILE_KEYS` only if it is a wall time, hardware reading or bookkeeping value, never a result. A Monte-Carlo result gets a `KEY_TOL` entry and an animation gets an `IMG_TIME_MEAN` entry, each set from measured run-to-run spread. |
 | C: disk low | The run summary shows C: free before and after. Check `_work` (pruned to one checkout) and `.work` folders outside the runner. |
 | Leftover `python.exe` / `kit.exe` after a run | The run summary counts them. The cleanup only stops processes started from the job's checkout: stop others by hand, never a training run. |
