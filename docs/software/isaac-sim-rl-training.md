@@ -48,12 +48,12 @@ Every evaluated path is checked by `mcore_twin_native` on the strict twin and by
 
 | goal within | straight line clean (GPU, kinematic) | first violated class (share of pairs) |
 |---:|---:|---|
-| 30 deg | 86 % | WALLS 10 %, STRUCT_ENC 2 %, STRUCT_ENC+WALLS 1 % |
-| 60 deg | 85 % | WALLS 6 %, STRUCT_ENC 5 %, STRUCT_ARM 2 % |
-| 92 deg | 74 % | WALLS 12 %, STRUCT_ENC 9 %, STRUCT_ARM 2 % |
-| 120 deg | 69 % | WALLS 15 %, STRUCT_ENC 9 %, STRUCT_ARM 3 % |
-| 150 deg | 62 % | WALLS 19 %, STRUCT_ENC 12 %, STRUCT_ARM 3 % |
-| 180 deg | 61 % | WALLS 18 %, STRUCT_ENC 12 %, STRUCT_ARM 3 % |
+| 30 deg | 86 % |  |
+| 60 deg | 85 % |  |
+| 92 deg | 71 % |  |
+| 120 deg | 71 % |  |
+| 150 deg | 62 % |  |
+| 180 deg | 60 % |  |
 
 At the stall (measured then with the same sampler and the then controller: a P-term toward the goal, the Phase 3 TCP limiter): 84 % at 30 deg, 64 % at 92 deg, 47 % at 180 deg. The table is the committed script's re-measurement with the tracking controller and its exact TCP limit.
 
