@@ -29,7 +29,14 @@ rights**, from a normal PowerShell window of the user `raymo`.
   * `ORC_PY` = `C:\venvs\mcore-orc\Scripts\python.exe`;
   * `WSL_TWIN_PY` = `~/venvs/mcore-twin/bin/python` (WSL2 Ubuntu: SW-ORC and `mcore_twin_native`).
 
-  Its first steps check that they exist and stop with a clear message if one is missing.
+  Its first steps check that they exist and stop with a clear message if one is missing. Right after the checkout,
+  "Verify the native twin and SW-ORC are built from this checkout" (`tools/rbpc_twin_check.py`) stops the job when the
+  native twin in `~/venvs/mcore-twin` was not built from this commit's `twin-native` source, or when a preset
+  environment holds a copy of `mcore_orc` / `mcore_isaac_rl` outside the checkout (the scripts import both from the
+  checkout). A change to the twin-native build inputs (`src/`, `mcore_twin_native/`, `setup.py`, `pyproject.toml`)
+  therefore fails the job until the native twin is rebuilt ([Rebuild the native twin](#rebuild-the-native-twin)).
+  Changes to `twin.yaml`, the transits or the CAD do not: the native twin reads them at run time and the Phase 3 step
+  rebuilds the twin pack on every run.
 * **What it outputs.** One commit with the images and benchmark JSON that changed, "[MCORE-266] Update isaac-rl
   visuals [skip ci]". It is pushed back to the branch that triggered the run (`main` for a push).
 * **How it cleans up after itself.** The last step always runs, even after a failure:
@@ -100,6 +107,28 @@ Expand-Archive -Path $HOME\Downloads\actions-runner-win-x64-<version>.zip -Desti
 Start-ScheduledTask -TaskName "MCore GitHub Actions runner"
 ```
 
+### Rebuild the native twin
+
+Needed when the job stops at "Verify the native twin and SW-ORC are built from this checkout" (the message says
+"not built from this checkout"), that is after a merge that changed `platform/software/units/orchestrator/04-build/src/twin-native`
+outside `bench/` and `tests/`. Wait until no job is running (Settings > Actions > Runners: `RBPC` idle). From a
+PowerShell window in a clean checkout of `main` on RBPC (its root folder):
+
+```powershell
+$src = wsl -e wslpath -a "$PWD\platform\software\units\orchestrator\04-build\src\twin-native"
+$root = wsl -e wslpath -a "$PWD"
+wsl -e bash -lc "cd ~ && ~/venvs/mcore-twin/bin/python -m pip freeze > ~/build/freeze_before.txt && rsync -a --delete --exclude build --exclude '*.egg-info' --exclude __pycache__ --exclude .pytest_cache $src/ ~/build/twin-native/ && cd ~/build/twin-native && nice -n 10 ~/venvs/mcore-twin/bin/python -m pip install -q --no-deps --no-build-isolation --force-reinstall . && ~/venvs/mcore-twin/bin/python -m pip freeze | diff ~/build/freeze_before.txt - && echo 'pip freeze unchanged: only mcore_twin_native was rebuilt'"
+wsl -e bash -lc "cd ~ && ~/venvs/mcore-twin/bin/python $root/tools/rbpc_twin_check.py native --stamp && ~/venvs/mcore-twin/bin/python $root/tools/rbpc_twin_check.py native"
+```
+
+* The first line copies the source to `~/build/twin-native` (the build folder the venv was installed from) and
+  rebuilds only `mcore_twin_native` (`--no-deps`, with the venv's own pybind11, Coal and Eigen: `--no-build-isolation`,
+  nothing downloaded). It takes about 45 s and prints "pip freeze unchanged". A `diff` output instead means another
+  package changed: stop and report it.
+* The second line records the source hash in the installed package (`SOURCE_SHA256`) and checks it. It refuses to
+  stamp an install whose Python files differ from the source. A reinstall without `--stamp` fails the job's check.
+* Then run the workflow again (Actions > isaac-rl-visuals > Run workflow).
+
 ### Stop, start or disable it
 
 ```powershell
@@ -167,6 +196,8 @@ queue jobs that never start.
 | Job "Queued", never starts | Runner offline, or `runs-on` labels do not match the runner's (Settings > Actions > Runners shows them), or another `rbpc-gpu` job is running. |
 | Fails at "Verify the preset environments" | A venv or WSL is missing or moved: the message names it. Restore it (isaac-rl README "Reproducing the RBPC Environment"; WSL `~/venvs/mcore-twin`) or change the path in the workflow `env:`; the workflow never installs it. |
 | Fails at "Wait until no training run holds the GPU" after 90 min | A training run was on. Run the workflow again when it is done (Actions > isaac-rl-visuals > Run workflow). |
+| Fails at "Verify the native twin and SW-ORC are built from this checkout" | "not built from this checkout": the twin-native source changed since the last rebuild. [Rebuild the native twin](#rebuild-the-native-twin), then run the workflow again. "SW-ORC copy in the preset environment": a venv holds `mcore_orc` or `mcore_isaac_rl` outside the checkout; uninstall it there (ask the owner first). |
+| Phase 3 stops after `verify_p3_clearance.py` (exit 1) | The GPU evaluator missed a native-twin violation (false negatives > 0) or a rule or pair differs. `benchmarks/p3_clearance_parity.json` in the step's checkout lists `fn_cases`. First check the native twin is current (the step before); otherwise it is an evaluator bug for SW-ORC, never a reason to skip the gate. |
 | A generator step fails | Read the step log. A stale twin pack (`StalePackError`) is rebuilt by the Phase 3 step; Isaac Sim errors are in the step log and `%LOCALAPPDATA%\ov\pkg`. |
 | C: disk low | The run summary shows C: free before and after. Check `_work` (pruned to one checkout) and `.work` folders outside the runner. |
 | Leftover `python.exe` / `kit.exe` after a run | The run summary counts them. The cleanup only stops processes started from the job's checkout: stop others by hand, never a training run. |
