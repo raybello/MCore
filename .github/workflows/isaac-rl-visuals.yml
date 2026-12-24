@@ -169,6 +169,9 @@ jobs:
           & $env:PY scripts/p4_render_all.py --gifs; if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Commit the images that changed (to the ref that triggered the run)
         run: |
+          # restore the files that differ from the committed ones only by run-to-run noise (timestamps, wall times,
+          # VRAM, float and pixel noise; tools/visuals_dedupe.py), so a run with unchanged inputs commits nothing
+          & $env:ORC_PY tools/visuals_dedupe.py --apply "$env:RL/img" "$env:RL/benchmarks"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           git add "$env:RL/img" "$env:RL/benchmarks"
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { Write-Output "visuals unchanged"; exit 0 }
