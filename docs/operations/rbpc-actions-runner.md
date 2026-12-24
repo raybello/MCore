@@ -54,6 +54,11 @@ rights**, from a normal PowerShell window of the user `raymo`.
     but a strong local change is committed (a moved part, a changed caption).
   * **Clips whose frames never repeat:** the live camera GIFs move the scene by wall-clock time, and the lid animation
     quantises each frame to its own palette. These are compared by their time-averaged image.
+  * **The camera stills are deterministic at the source, not by tolerance.** `verify_p2b_cameras.py --phase frames`
+    renders each still until the frame stops changing (`IsaacCamera.settle` in `camera_rig.py`), and takes the
+    cam-up exposure from that same frame. The step log prints `[frames] <camera>: settled after N renders`.
+    Before, the exposure came from an earlier frame: dispatch run 51521367236 committed the SOIC-8 still at 0.6x
+    brightness with unchanged inputs. A frame that does not settle within 240 renders stops the job.
   * New or deleted files are always committed.
   * **Where the tolerances come from:** three runs with the same inputs. Each tolerance is at least twice the largest
     noise measured. The exact keys and tolerances, with the measured values, are at the top of the tool.
@@ -220,6 +225,6 @@ queue jobs that never start.
 | Phase 3 stops after `verify_p3_clearance.py` (exit 1) | The GPU evaluator missed a native-twin violation (false negatives > 0) or a rule or pair differs. `benchmarks/p3_clearance_parity.json` in the step's checkout lists `fn_cases`. First check the native twin is current (the step before); otherwise it is an evaluator bug for SW-ORC, never a reason to skip the gate. |
 | A generator step fails | Read the step log. A stale twin pack (`StalePackError`) is rebuilt by the Phase 3 step; Isaac Sim errors are in the step log and `%LOCALAPPDATA%\ov\pkg`. |
 | A real change was not committed (`skip` in the commit step log) | The change is within the noise tolerance of `tools/visuals_dedupe.py`. Check the logged reason. If a field is wrongly listed as volatile or a tolerance is too loose, fix it in the tool (with a test in `tools/tests/test_visuals_dedupe.py`) by PR. |
-| Every run still commits the same file | The file has noise the tool does not know about. The `COMMIT` line names the first differing field or the pixel statistics. Add the field to `VOLATILE_KEYS` only if it is a wall time, hardware reading or bookkeeping value, never a result. A Monte-Carlo result gets a `KEY_TOL` entry and an animation gets an `IMG_TIME_MEAN` entry, each set from measured run-to-run spread. |
+| Every run still commits the same file | The file has noise the tool does not know about. The `COMMIT` line names the first differing field or the pixel statistics. Add the field to `VOLATILE_KEYS` only if it is a wall time, hardware reading or bookkeeping value, never a result. A Monte-Carlo result gets a `KEY_TOL` entry and an animation gets an `IMG_TIME_MEAN` entry, each set from measured run-to-run spread. Fix a render that is not deterministic at its source first: a still gets its exposure and its image from one settled frame (`IsaacCamera.settle`). |
 | C: disk low | The run summary shows C: free before and after. Check `_work` (pruned to one checkout) and `.work` folders outside the runner. |
 | Leftover `python.exe` / `kit.exe` after a run | The run summary counts them. The cleanup only stops processes started from the job's checkout: stop others by hand, never a training run. |

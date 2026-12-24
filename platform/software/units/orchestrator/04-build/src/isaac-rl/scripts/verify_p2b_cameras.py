@@ -320,22 +320,31 @@ def phase_frames(args) -> dict[str, Any]:
             model = SensorModel(spec, noise=True)
             focal = abs(poses[role].eye_deck_m[2] - poses[role].target_deck_m[2])
             cam = R.IsaacCamera(rc, model, sim.render, focal_distance_m=focal, seed=3)
+            # Deterministic stills (MCORE-266): every image is taken from a settled frame (IsaacCamera.settle), and
+            # the white level of the cam-up frame comes from that same frame. Taking it from an earlier frame let a
+            # render that had not settled set the exposure: CI run 51521367236 wrote the SOIC-8 frame at 0.62x gain.
             if role == "cam-scope":
                 stage.move_to(s0[0] + 1000.0, s0[1] + 1000.0, 0.0)
-                model.white_level = float(np.median(cam.render_lum()))
+                model.white_level = float(np.median(cam.settle()))       # bare Au at fill
+                n_white = cam.last_settle_frames
                 stage.move_to(s0[0] + 120.0, s0[1] - 80.0, 0.0)  # fiducial off-centre in the full field
+                lum = cam.settle()
             elif not rgb:
-                model.white_level = float(np.percentile(cam.render_lum(), 99.5))
+                lum = cam.settle()
+                n_white = cam.last_settle_frames
+                model.white_level = float(np.percentile(lum, 99.5))     # brightest 0.5 % at fill, this frame
             if rgb:
                 model.supersample = 2
-                for _ in range(30):  # let RTX auto exposure settle
-                    sim.render()
+                cam.settle()  # RTX auto exposure has converged when the tone-mapped frame stops changing
+                n_white = cam.last_settle_frames
                 u8 = apply_rgb(model, np.asarray(rc.rgb.get_data()), np.random.default_rng(3))
                 shape = list(u8.shape)
             else:
-                fr = cam.grab(1)[0]
+                fr = cam.frame_from_lum(lum)
                 u8 = to_display_u8(fr.data, spec.bits)
                 shape = list(fr.data.shape)
+            print(f"[frames] {role}: settled after {n_white} / {cam.last_settle_frames} renders, white level "
+                  f"{model.white_level:.4f}", flush=True)
             name = {"cam-scope": "p2b_cam_scope_frame.png", "cam-up": "p2b_cam_up_soic8.png",
                     "cam-spare": "p2b_cam_spare_frame.png"}[role]
             cap = {"cam-scope": f"cam-scope (PRS-OPT) RTX | {spec.width_px.value:g}x{spec.height_px.value:g} "

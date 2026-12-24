@@ -54,6 +54,12 @@ OPT_RESULTS_REL = "stations/precision-station/units/microscope/02-design/calcs/o
 # the pupil emitter 0.5 mm above it, both below the objective front face (no CAD part between them and the wafer).
 SCOPE_CAMERA_HEIGHT_M = 0.033
 SCOPE_LIGHT_HEIGHT_M = 0.0335
+# IsaacCamera.settle: a frame is settled when its 99.5th percentile and mean luminance change by <= 0.5 % for 4
+# renders in a row, after at least 16 renders (measured on RBPC: cam-up changes 0.1-0.3 % per render after the 3rd)
+SETTLE_MIN_FRAMES = 16
+SETTLE_MAX_FRAMES = 240
+SETTLE_REL_TOL = 0.005
+SETTLE_STABLE = 4
 
 
 def configure_rtx(settings) -> None:
@@ -307,6 +313,7 @@ class IsaacCamera:
     exposure_us: float = 207.0
     seed: int = 0
     last_defocus_um: float = 0.0
+    last_settle_frames: int = 0
     grab_ms: list[float] = field(default_factory=list)
     _n: int = 0
 
@@ -328,6 +335,44 @@ class IsaacCamera:
             self.render()
         rgba = np.asarray(self.rc.rgb.get_data())
         return luminance(rgba)
+
+    def settle(self, min_frames: int = SETTLE_MIN_FRAMES, max_frames: int = SETTLE_MAX_FRAMES,
+               rel_tol: float = SETTLE_REL_TOL, stable: int = SETTLE_STABLE) -> np.ndarray:
+        """Render until the frame stops changing and return its luminance (the CI sample stills, MCORE-266).
+
+        A fixed number of renders after a camera is attached or the scene changes does not always reach the same
+        frame: which frame the annotator returns depends on the renderer's timing, and RTX lighting and auto
+        exposure converge over frames. Render at least ``min_frames``, then until the 99.5th percentile and the mean
+        luminance have changed by at most ``rel_tol`` for ``stable`` renders in a row. Raises when that does not
+        happen within ``max_frames`` (a frame that never settles is not a representative image)."""
+        prev: tuple[float, float] | None = None
+        run = 0
+        for i in range(1, max_frames + 1):
+            self.render()
+            rgba = np.asarray(self.rc.rgb.get_data())
+            if rgba.size == 0:
+                prev, run = None, 0
+                continue
+            lum = luminance(rgba)
+            s = (float(np.percentile(lum, 99.5)), float(lum.mean()))
+            ok = prev is not None and all(abs(a - b) <= rel_tol * max(abs(b), 1e-12) for a, b in zip(s, prev))
+            run = run + 1 if ok else 0
+            prev = s
+            if i >= min_frames and run >= stable:
+                self.last_settle_frames = i
+                return lum
+        raise RuntimeError(f"{self.rc.role}: frame did not settle within {max_frames} renders "
+                           f"(last p99.5 / mean {prev})")
+
+    def frame_from_lum(self, lum: np.ndarray):
+        """One Mono frame from an already rendered luminance (e.g. from ``settle``): defocus + sensor model."""
+        from mcore_vision.types import Frame
+
+        self.last_defocus_um = self.defocus_um()
+        data = self.model.apply(lum, self.last_defocus_um, self._rng)
+        self._n += 1
+        t_ns = time.monotonic_ns()
+        return Frame(data, self._n, t_ns, t_ns, self.exposure_us, self.serial, self.rc.roi)
 
     def defocus_um(self) -> float:
         if self.rc.depth is None:
