@@ -1,10 +1,10 @@
 {
   "plane_item": "MCORE-264",
   "epic_plane_item": "MCORE-261",
-  "timestamp_utc": "2026-12-24T00:21:02+00:00",
-  "mcore_git_sha": "6ac393d38258821c879336dbf70b1a5b04220689",
-  "transits_geometry_hash16": "a4c935d2cd3b07d5",
-  "elapsed_s": 152.27,
+  "timestamp_utc": "2026-12-24T02:40:16+00:00",
+  "mcore_git_sha": "eee64fb1ec3dcb166af1fff6d659c17a57361114",
+  "transits_geometry_hash16": "fbef6b459b9172db",
+  "elapsed_s": 152.08,
   "passed": true,
   "solver": {
     "solver_type": "TGS",
@@ -36,7 +36,7 @@
     },
     {
       "quantity": "Joint velocity cap 60 deg/s (1.047 rad/s), all joints",
-      "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:28 (SW-ORC value, marked UNVERIFIED for the real arm there)"
+      "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:43 (SW-ORC value, marked UNVERIFIED for the real arm there)"
     },
     {
       "quantity": "Joint acceleration / jerk caps",
@@ -44,7 +44,7 @@
     },
     {
       "quantity": "TCP speed classes 250 / 20 / 5 mm/s",
-      "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:20; 00-program/interfaces/ICD-03-wafer-handoff.md:100-102 (5 mm/s is a proposal, TBD-ARM-INT); stations/arm-station/units/arm-integration/02-design/design.md:75"
+      "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:35; 00-program/interfaces/ICD-03-wafer-handoff.md:100-102 (5 mm/s is a proposal, TBD-ARM-INT); stations/arm-station/units/arm-integration/02-design/design.md:75"
     },
     {
       "quantity": "TCP accel <= 1.0 m/s\u00b2, jerk <= 10 m/s\u00b3 with a wafer",
@@ -108,7 +108,7 @@
     },
     {
       "quantity": "Hand-off seats (xy, z_s, heading, A)",
-      "source": "00-program/layout/placements.yaml:282-287; PRS-CHK z_s from stations/precision-station/units/vacuum-chuck/02-design/design.md:75"
+      "source": "00-program/layout/placements.yaml:284-289; PRS-CHK z_s from stations/precision-station/units/vacuum-chuck/02-design/design.md:75"
     }
   ],
   "wafer_calibration": {
@@ -2934,7 +2934,7 @@
         "slot": 1,
         "heading_deg": -110.0,
         "approach_mm": 2.0,
-        "seat_source": "00-program/layout/placements.yaml:282",
+        "seat_source": "00-program/layout/placements.yaml:284",
         "seat_xyz_deck_m": [
           0.13103,
           0.12282,
@@ -2964,7 +2964,7 @@
         "slot": 2,
         "heading_deg": -110.0,
         "approach_mm": 2.0,
-        "seat_source": "00-program/layout/placements.yaml:282",
+        "seat_source": "00-program/layout/placements.yaml:284",
         "seat_xyz_deck_m": [
           0.13103,
           0.12282,
@@ -2994,7 +2994,7 @@
         "slot": 3,
         "heading_deg": -110.0,
         "approach_mm": 2.0,
-        "seat_source": "00-program/layout/placements.yaml:282",
+        "seat_source": "00-program/layout/placements.yaml:284",
         "seat_xyz_deck_m": [
           0.13103,
           0.12282,
@@ -3024,7 +3024,7 @@
         "slot": 4,
         "heading_deg": -110.0,
         "approach_mm": 2.0,
-        "seat_source": "00-program/layout/placements.yaml:282",
+        "seat_source": "00-program/layout/placements.yaml:284",
         "seat_xyz_deck_m": [
           0.13103,
           0.12282,
@@ -3054,7 +3054,7 @@
         "slot": 5,
         "heading_deg": -110.0,
         "approach_mm": 2.0,
-        "seat_source": "00-program/layout/placements.yaml:282",
+        "seat_source": "00-program/layout/placements.yaml:284",
         "seat_xyz_deck_m": [
           0.13103,
           0.12282,
@@ -3084,7 +3084,7 @@
         "slot": null,
         "heading_deg": -70.0,
         "approach_mm": 30.0,
-        "seat_source": "00-program/layout/placements.yaml:283",
+        "seat_source": "00-program/layout/placements.yaml:285",
         "seat_xyz_deck_m": [
           0.255,
           0.12,
@@ -3114,7 +3114,7 @@
         "slot": null,
         "heading_deg": -22.0,
         "approach_mm": 20.0,
-        "seat_source": "00-program/layout/placements.yaml:284",
+        "seat_source": "00-program/layout/placements.yaml:286",
         "seat_xyz_deck_m": [
           0.528,
           0.14,
@@ -3144,7 +3144,7 @@
         "slot": null,
         "heading_deg": 11.0,
         "approach_mm": 25.0,
-        "seat_source": "00-program/layout/placements.yaml:285",
+        "seat_source": "00-program/layout/placements.yaml:287",
         "seat_xyz_deck_m": [
           0.805,
           0.69,
@@ -3174,7 +3174,7 @@
         "slot": null,
         "heading_deg": 75.0,
         "approach_mm": 30.0,
-        "seat_source": "00-program/layout/placements.yaml:286",
+        "seat_source": "00-program/layout/placements.yaml:288",
         "seat_xyz_deck_m": [
           0.86,
           0.458,
@@ -3204,7 +3204,7 @@
         "slot": null,
         "heading_deg": 180.0,
         "approach_mm": 15.0,
-        "seat_source": "00-program/layout/placements.yaml:287; z_s from 00-program/layout/placements.yaml frames.PRS z 289.18 + units.PRS-CHK z 227.4 + stations/precision-station/units/vacuum-chuck/02-design/design.md:75 Z_s 12.075 - deck_top_z 186.18",
+        "seat_source": "00-program/layout/placements.yaml:289; z_s from 00-program/layout/placements.yaml frames.PRS z 289.18 + units.PRS-CHK z 227.4 + stations/precision-station/units/vacuum-chuck/02-design/design.md:75 Z_s 12.075 - deck_top_z 186.18",
         "seat_xyz_deck_m": [
           0.21,
           0.65,

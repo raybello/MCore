@@ -1,17 +1,17 @@
 # Phase 2b · RTX cameras: SW-VIS on rendered frames, cam-up resolution, sources
 
 - **Plane:** [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (SW-ORC)
-- **Timestamp (UTC):** `2026-12-24T00:45:00Z` · **Git SHA:** `6ac393d38258821c879336dbf70b1a5b04220689`
+- **Timestamp (UTC):** `2026-12-24T03:04:25Z` · **Git SHA:** `eee64fb1ec3dcb166af1fff6d659c17a57361114`
 
 ## 1. cam-scope (PRS-OPT): SW-VIS registration and autofocus on RTX frames
 
 Orthographic RTX camera (1024 x 1024 px ROI of the 2448 x 2048 sensor, rendered 2x supersampled), wafer carriage moved by `IsaacStage` (PRS stage axes, PRS-CXY repeat 1.67 um 1 sigma, 50 nm encoder noise). Sensor model: Airy-core PSF + thin-lens defocus from the rendered depth, 70 % full well on Au, shot + 2.5 e- read noise, Mono12. SW-VIS code unmodified (`platform/software/units/vision/04-build/src`).
 
-- Wafer placed at **[37.0, -21.0] um, 0.201 deg** on the chuck (ground truth). Calibration (5 x 5 grid, +-50 um): `0.345027` / `0.345058` um/px (spec 0.3450), rms 0.07015 um.
-- **Fiducial registration error (measured on-axis stage position - truth), per fiducial:** `[0.0138, 0.2073, 0.0605, 0.0554]` um → **max `0.2073` um** vs limit ≤ 1.0 um → **PASS**.
-- Fit error vs truth: dtx `0.0083` um, dty `0.0667` um, dθ `-0.12` µrad (`0.0041` um at the fiducial radius), scale `0.921` ppm; SW-VIS residual rms `0.08342` um (25 frames per fiducial, 121.5 s).
-- **Autofocus (SW-VIS `autofocus`, 30 runs, starts within ±30 um):** mean `-0.0972` um, 3σ **`0.5279` um** vs ≤ 1.0 um → **PASS** (39 frames per run, 1111.6 s total on RBPC).
-- Grab (render + CPU readback + sensor model) median `575.1` ms; VRAM `3595` MiB.
+- Wafer placed at **[37.0, -21.0] um, 0.201 deg** on the chuck (ground truth). Calibration (5 x 5 grid, +-50 um): `0.345027` / `0.345058` um/px (spec 0.3450), rms 0.07011 um.
+- **Fiducial registration error (measured on-axis stage position - truth), per fiducial:** `[0.0125, 0.2074, 0.0675, 0.0592]` um → **max `0.2074` um** vs limit ≤ 1.0 um → **PASS**.
+- Fit error vs truth: dtx `0.0123` um, dty `0.0674` um, dθ `-0.066` µrad (`0.0022` um at the fiducial radius), scale `0.922` ppm; SW-VIS residual rms `0.08441` um (25 frames per fiducial, 117.5 s).
+- **Autofocus (SW-VIS `autofocus`, 30 runs, starts within ±30 um):** mean `-0.0909` um, 3σ **`0.5429` um** vs ≤ 1.0 um → **PASS** (39 frames per run, 1114.6 s total on RBPC).
+- Grab (render + CPU readback + sensor model) median `571.2` ms; VRAM `3692` MiB.
 
 Limit of the method: RTX renders geometric optics; diffraction and defocus are the sensor model's Gaussian (same physics as SW-VIS `synth`), driven by the rendered depth. Autofocus therefore tests SW-VIS's sweep and peak fit on RTX image content, not the optics' real through-focus PSF.
 
