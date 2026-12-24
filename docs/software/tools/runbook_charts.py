@@ -49,9 +49,10 @@ def clearance_chart(perf_files: list[Path], out: Path) -> int:
         ax.axhline(0, color="#444", lw=0.8)
         s = r["summary"]
         m = s.get("min_clearance") or {}
+        unit = str(m.get("b", "")).split("|")[0]
         ax.set_title(f"{r['case']}: virtual cycle {r['cycle_s']:.1f} s, timing {r['timing']}, "
                      f"smallest {m.get('distance_mm', 0):.2f} mm vs rule {m.get('rule_mm', 0):g} mm "
-                     f"({m.get('a', '')} to {m.get('b', '')}), {s['amber_motions']} amber, {s['red_motions']} red",
+                     f"({m.get('a', '')} to {unit}/{m.get('b_part', '')}), {s['amber_motions']} amber, {s['red_motions']} red",
                      fontsize=9, loc="left")
         ax.set_ylabel("slack mm\n(distance - rule)", fontsize=8)
         ax.set_xlabel("step", fontsize=8)

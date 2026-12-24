@@ -74,7 +74,13 @@ for (const c of CASES) {
       // 2. dry run: every step and every move checked on the twin, nothing moves
       await page.getByTestId("guided-dryrun").click();
       await expect(page.getByTestId("plan-status")).toHaveAttribute("data-status", "ok", { timeout: 1_800_000 });
-      await page.getByTestId("tree-step-3").click();
+      // the first step with an arm move (station-only steps have no clearance and read "-")
+      const moving = await page.evaluate(() => {
+        const st = (window.__mcore!.store as { getState(): { plan: { steps: Array<{ index: number; perf?: { min_clearance: unknown } }> } } }).getState();
+        return st.plan.steps.find((x) => x.perf?.min_clearance)?.index ?? -1;
+      });
+      expect(moving).toBeGreaterThanOrEqual(0);
+      await page.getByTestId(`tree-step-${moving}`).click();
       await expect(page.getByTestId("step-min-clearance")).toContainText("rule");
       if (c.recipe === "tv1" && c.slots === "1") await shot(page, "rb-02-dry-run-step-clearance");
 

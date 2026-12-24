@@ -424,3 +424,15 @@ describe("performance read-out and playback (MCORE-261)", () => {
     expect(s.getState().playbackRunId).toBeNull();
   });
 });
+
+describe("read-out text (MCORE-261)", () => {
+  it("names the unit and the part, not the twin's body key", async () => {
+    const { pairText, clearanceText, tiltText } = await import("@/lib/perf");
+    expect(pairText({ a: "wafer", b: "CTS-SPN|CTS-SPN.lid", b_part: "M07 lid", distance_mm: 11.24, rule_mm: 10, slack_mm: 1.24, status: "ok" })).toBe("wafer to CTS-SPN/M07 lid");
+    expect(pairText({ a: "link3", b: "SELF", b_part: "link6", distance_mm: 6, rule_mm: 5, slack_mm: 1, status: "ok" })).toBe("link3 to link6");
+    expect(clearanceText({ a: "x", b: "y", distance_mm: 5.04, rule_mm: 5, slack_mm: 0.04, status: "ok", bound: true })).toBe(">= 5.04 mm / rule 5 (+0.04)");
+    expect(clearanceText(null)).toBe("-");
+    expect(tiltText({ tilt_deg: 28.94, tilt_bound_deg: 30 })).toBe("28.9 / 30 deg");
+    expect(tiltText({ tilt_deg: null })).toBe("-");
+  });
+});

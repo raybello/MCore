@@ -4,7 +4,8 @@ import { useState } from "react";
 import { GUIDED_PATH, commandGate, modeGate, startGate } from "@/lib/packml";
 import { planSummary } from "@/lib/plan";
 import { useActions, useApp } from "./context";
-import { PerfSummaryLine, clearanceText } from "./PerformancePanel";
+import { clearanceText } from "@/lib/perf";
+import { PerfSummaryLine } from "./PerformancePanel";
 
 const COMMANDS = ["Reset", "Hold", "Unhold", "Stop", "Abort", "Clear"] as const;
 

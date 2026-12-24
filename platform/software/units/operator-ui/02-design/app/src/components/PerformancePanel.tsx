@@ -1,25 +1,11 @@
 "use client";
 import { Gauge, Play, Ruler } from "lucide-react";
-import type { OrcClearance, OrcPerformance, OrcStepPerf } from "@/types/api";
+import type { OrcPerformance, OrcStepPerf } from "@/types/api";
 import { clock } from "@/lib/format";
+import { clearanceText, pairText, tiltText } from "@/lib/perf";
+
+export { clearanceText, pairText, tiltText };
 import { useActions, useApp } from "./context";
-
-/** `12.40 mm / rule 10 (+2.40)`; the closest pair against its rule (MCORE-261). */
-export function clearanceText(c: OrcClearance | null | undefined): string {
-  if (!c) return "-";
-  const lb = c.bound ? ">= " : "";
-  return `${lb}${c.distance_mm.toFixed(2)} mm / rule ${c.rule_mm} (${c.slack_mm >= 0 ? "+" : ""}${c.slack_mm.toFixed(2)})`;
-}
-
-export function pairText(c: OrcClearance | null | undefined): string {
-  if (!c) return "";
-  return `${c.a} to ${c.b}${c.b_part ? `/${c.b_part}` : ""}`;
-}
-
-export function tiltText(p: { tilt_deg?: number | null; tilt_bound_deg?: number | null } | null | undefined): string {
-  if (!p || p.tilt_deg === null || p.tilt_deg === undefined) return "-";
-  return `${p.tilt_deg.toFixed(1)} / ${p.tilt_bound_deg ?? "-"} deg`;
-}
 
 function tone(status: string | undefined): string {
   return status === "red" ? "txt-red" : status === "amber" ? "txt-amber" : "txt-ok";
@@ -115,8 +101,8 @@ export function PerformanceReadout({ perf, onPlay }: { perf: OrcPerformance; onP
           </tr>
           <tr>
             <th>Slip</th>
-            <td className="muted" title={s.slip_reason} style={{ whiteSpace: "normal" }}>
-              not modelled ({s.slip_reason})
+            <td className="muted" style={{ whiteSpace: "normal" }}>
+              {s.slip_reason}
             </td>
           </tr>
         </tbody>

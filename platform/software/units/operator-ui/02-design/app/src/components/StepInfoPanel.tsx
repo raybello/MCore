@@ -4,7 +4,8 @@ import { useState } from "react";
 import { failingPairs } from "@/lib/plan";
 import { mm, seconds } from "@/lib/format";
 import { useApp } from "./context";
-import { StepPerfRows, clearanceText } from "./PerformancePanel";
+import { clearanceText } from "@/lib/perf";
+import { StepPerfRows } from "./PerformancePanel";
 import { useFrame } from "./Workbench";
 
 /** "Step information" (the OLP tools' tool path information) and "Machine position" (stages, lids, shutter). */
@@ -68,11 +69,11 @@ function StepInfo() {
               {seconds(ps?.start_s)} / {seconds(ps?.est_s)}
             </td>
           </tr>
+          <StepPerfRows perf={ps?.perf} />
           <tr>
             <th>Interlocks checked</th>
             <td style={{ whiteSpace: "normal" }}>{ps?.checks.join(", ") || "-"}</td>
           </tr>
-          <StepPerfRows perf={ps?.perf} />
         </tbody>
       </table>
       {ps?.errors.length ? (
