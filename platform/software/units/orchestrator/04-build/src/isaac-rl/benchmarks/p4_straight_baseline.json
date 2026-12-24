@@ -15,85 +15,39 @@
  "by_distance": {
   "30": {
    "pairs": 512,
-   "success": 0.8594,
-   "violation": 0.1406,
-   "first_violation": {
-    "WALLS": 0.0977,
-    "STRUCT_ENC": 0.0234,
-    "STRUCT_ENC+WALLS": 0.0117,
-    "STRUCT_ARM": 0.0039,
-    "STRUCT_DECK": 0.002,
-    "SELF": 0.002
-   }
+   "success": 0.8555,
+   "violation": 0.0,
+   "first_violation": {}
   },
   "60": {
    "pairs": 512,
    "success": 0.8516,
-   "violation": 0.1484,
-   "first_violation": {
-    "WALLS": 0.0625,
-    "STRUCT_ENC": 0.0469,
-    "STRUCT_ARM": 0.0156,
-    "SELF": 0.0098,
-    "STRUCT_ENC+WALLS": 0.0078,
-    "STRUCT_DECK": 0.0059
-   }
+   "violation": 0.0,
+   "first_violation": {}
   },
   "92": {
    "pairs": 512,
-   "success": 0.7383,
-   "violation": 0.2617,
-   "first_violation": {
-    "WALLS": 0.1211,
-    "STRUCT_ENC": 0.0898,
-    "STRUCT_ARM": 0.0176,
-    "SELF": 0.0137,
-    "STRUCT_ENC+WALLS": 0.0098,
-    "STRUCT_DECK": 0.0078,
-    "STRUCT_ELC": 0.002
-   }
+   "success": 0.7109,
+   "violation": 0.0,
+   "first_violation": {}
   },
   "120": {
    "pairs": 512,
-   "success": 0.6914,
-   "violation": 0.3086,
-   "first_violation": {
-    "WALLS": 0.1465,
-    "STRUCT_ENC": 0.0898,
-    "STRUCT_ARM": 0.0312,
-    "SELF": 0.0254,
-    "STRUCT_DECK": 0.0098,
-    "STRUCT_ENC+WALLS": 0.0039,
-    "STRUCT_ELC": 0.002
-   }
+   "success": 0.7129,
+   "violation": 0.0,
+   "first_violation": {}
   },
   "150": {
    "pairs": 512,
-   "success": 0.6172,
-   "violation": 0.3828,
-   "first_violation": {
-    "WALLS": 0.1914,
-    "STRUCT_ENC": 0.125,
-    "STRUCT_ARM": 0.0254,
-    "SELF": 0.0195,
-    "STRUCT_ENC+WALLS": 0.0098,
-    "STRUCT_DECK": 0.0098,
-    "STRUCT_ELC": 0.002
-   }
+   "success": 0.6191,
+   "violation": 0.0,
+   "first_violation": {}
   },
   "180": {
    "pairs": 512,
-   "success": 0.6094,
-   "violation": 0.3906,
-   "first_violation": {
-    "WALLS": 0.1797,
-    "STRUCT_ENC": 0.125,
-    "STRUCT_ARM": 0.0254,
-    "SELF": 0.0234,
-    "STRUCT_DECK": 0.0176,
-    "STRUCT_ENC+WALLS": 0.0176,
-    "STRUCT_ELC": 0.002
-   }
+   "success": 0.6035,
+   "violation": 0.0,
+   "first_violation": {}
   }
  },
  "at_stall": {
@@ -102,5 +56,5 @@
   "goal_dist_deg": 92,
   "source": "runs/p4/gen0_stall/metrics.jsonl"
  },
- "wall_s": 327.2
+ "wall_s": 418.4
 }
