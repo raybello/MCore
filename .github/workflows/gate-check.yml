@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - run: pip install -q PyYAML==6.0.4 pytest>=8
+      - run: pip install -q PyYAML==6.0.4 'pytest>=8' numpy==2.5.5 pillow==13.0.0   # numpy + pillow: test_visuals_dedupe image cases
       - name: Build the Plane pages (dry run) and check links and images
         run: |
           python3 tools/plane_docs_sync.py --dry-run --out build/plane-docs
@@ -47,7 +47,7 @@ jobs:
       - name: Plane docs sync, capture script & MkDocs nav regression tests
         run: |
           bash -n docs/software/tools/capture.sh
-          python3 -m pytest -q tools/tests/test_plane_docs_sync.py tools/tests/test_build_docs_nav.py tools/tests/test_gate_check_paths.py tools/tests/test_check_ps_ascii.py tools/tests/test_rbpc_nvidia_smi.py tools/tests/test_isaac_rl_workflow_args.py tools/tests/test_isaac_rl_workflow_outputs.py tools/tests/test_rbpc_twin_check.py
+          python3 -m pytest -q tools/tests/test_plane_docs_sync.py tools/tests/test_build_docs_nav.py tools/tests/test_gate_check_paths.py tools/tests/test_check_ps_ascii.py tools/tests/test_rbpc_nvidia_smi.py tools/tests/test_isaac_rl_workflow_args.py tools/tests/test_isaac_rl_workflow_outputs.py tools/tests/test_rbpc_twin_check.py tools/tests/test_visuals_dedupe.py
       - name: Check shell:powershell run blocks are pure ASCII
         run: python3 .github/scripts/check_ps_ascii.py
       - uses: actions/upload-artifact@v4
