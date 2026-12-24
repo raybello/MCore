@@ -37,3 +37,7 @@ pages:
       from the committed run summaries) - generation gates, training curves, rollouts,
       DR, vacuum-loss envelope, interval-proof counts
     page_id: 28937c19-5193-40f4-a12d-5d6fac503848
+  run-a-recipe.md:
+    title: Run a test vehicle or e2e recipe
+    summary: run TV-1 or e2e-smoke from the app or the API / CLI, dry run, run, the performance read-out (cycle
+      time, smallest clearance per step, tilt, amber / red) and 3D playback (MCORE-261)

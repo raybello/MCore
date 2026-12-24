@@ -4,6 +4,10 @@ Every run logs the recipe (name, version, SHA-256 of its YAML), every step with 
 twin check, every set-point written, every measurement, every image, every event and alarm, the PackML transitions
 and development-mode entries (who, when, duration). The model snapshot after each completed step makes a run
 resumable from its last completed step (SW-ORC-R04).
+
+MCORE-261 adds two tables, created on open so older `runs.db` files load unchanged: `run_meta` (per run: the arm
+timing, the dry-run summary, the trajectory size) and `frames` (the simulated run on the virtual clock, for 3D
+playback; `trajectory.py`). A run without them reads as timing "classic" and no frames.
 """
 from __future__ import annotations
 
@@ -25,6 +29,9 @@ CREATE TABLE IF NOT EXISTS measurements (run_id TEXT, t REAL, wafer TEXT, kind T
 CREATE TABLE IF NOT EXISTS images (run_id TEXT, t REAL, wafer TEXT, role TEXT, path TEXT);
 CREATE TABLE IF NOT EXISTS events (run_id TEXT, t REAL, kind TEXT, data_json TEXT);
 CREATE TABLE IF NOT EXISTS devmode (who TEXT, started REAL, ended REAL, note TEXT);
+CREATE TABLE IF NOT EXISTS run_meta (run_id TEXT, key TEXT, value_json TEXT, PRIMARY KEY (run_id, key));
+CREATE TABLE IF NOT EXISTS frames (run_id TEXT, t REAL, data_json TEXT);
+CREATE INDEX IF NOT EXISTS frames_run ON frames (run_id, t);
 """
 
 
@@ -87,6 +94,27 @@ class Recorder:
 
     def end_run(self, run_id: str, t: float, state: str) -> None:
         self._x("UPDATE runs SET ended=?, state=? WHERE id=?", t, state, run_id)
+
+    def set_meta(self, run_id: str, key: str, value) -> None:
+        self._x("INSERT OR REPLACE INTO run_meta VALUES (?,?,?)", run_id, key, json.dumps(value, default=str))
+
+    def meta(self, run_id: str) -> dict:
+        _, rows = self._q("SELECT key, value_json FROM run_meta WHERE run_id=?", run_id)
+        return {k: json.loads(v) for k, v in rows}
+
+    def put_frames(self, run_id: str, frames: list[dict]) -> None:
+        with self.lock:
+            self.db.executemany("INSERT INTO frames VALUES (?,?,?)",
+                                [(run_id, f["t"], json.dumps(f, separators=(",", ":"))) for f in frames])
+            self.db.commit()
+
+    def frames_count(self, run_id: str) -> int:
+        _, rows = self._q("SELECT COUNT(*) FROM frames WHERE run_id=?", run_id)
+        return int(rows[0][0])
+
+    def frames(self, run_id: str) -> list[dict]:
+        _, rows = self._q("SELECT data_json FROM frames WHERE run_id=? ORDER BY t, rowid", run_id)
+        return [json.loads(r[0]) for r in rows]
 
     def devmode(self, who: str, started: float, ended: float | None, note: str = "") -> None:
         self._x("INSERT INTO devmode VALUES (?,?,?,?)", who, started, ended, note)

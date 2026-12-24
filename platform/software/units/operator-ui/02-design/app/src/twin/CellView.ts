@@ -44,6 +44,9 @@ const HIDDEN_BY_DEFAULT = new Set(["FRM-ENC"]); // enclosure panels hide the cel
 const WAFER = "#D4AF37"; // materials.yaml wafer-au (Si wafer, Cr/Au film)
 const ROOF_Z = 900; // bench mm; the enclosure roof is at deck + 793.8 (ICD-10)
 
+/** Longest time between two draws when nothing changed (late meshes, anything not routed through invalidate). */
+export const IDLE_REDRAW_MS = 500;
+
 export class CellView {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -75,6 +78,11 @@ export class CellView {
   private grid: THREE.GridHelper | null = null;
   private resizeObs: ResizeObserver | null = null;
   private lastFrame: StateFrameData | null = null;
+  /** draw on demand: a changed frame, highlight, theme, view, size or camera drag; at least every IDLE_REDRAW_MS */
+  private dirty = true;
+  private lastDraw = 0;
+  private frameKey = "";
+  draws = 0;
 
   constructor(private readonly container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -100,9 +108,19 @@ export class CellView {
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(container);
     this.setTheme("light");
+    this.controls.addEventListener("change", () => this.invalidate());
     const loop = () => {
       this.raf = requestAnimationFrame(loop);
-      this.renderer.render(this.scene, this.camera);
+      // Draw only when something changed (or every IDLE_REDRAW_MS): an idle cell no longer redraws the 558k-triangle
+      // scene 60 times a second. On a software-GL renderer (CI) that load had delayed the page's own timers by
+      // seconds (the take-over e2e flake, main @ 6ac393d). `fps` stays the display loop rate (SW-UI-R26).
+      const t = performance.now();
+      if (this.dirty || t - this.lastDraw >= IDLE_REDRAW_MS) {
+        this.renderer.render(this.scene, this.camera);
+        this.dirty = false;
+        this.lastDraw = t;
+        this.draws += 1;
+      }
       this.frames += 1;
       const now = performance.now();
       if (now - this.fpsT0 >= 1000) {
@@ -122,7 +140,13 @@ export class CellView {
     this.renderer.domElement.remove();
   }
 
+  /** Ask for a draw on the next animation frame. */
+  invalidate(): void {
+    this.dirty = true;
+  }
+
   resize(): void {
+    this.dirty = true;
     const w = Math.max(1, this.container.clientWidth);
     const h = Math.max(1, this.container.clientHeight);
     this.renderer.setSize(w, h, false);
@@ -141,6 +165,7 @@ export class CellView {
   }
 
   setTheme(theme: ThemeName): void {
+    this.dirty = true;
     this.theme = theme;
     const c = COLORS[theme];
     this.scene.background = new THREE.Color(hexToInt(c.viewport));
@@ -283,6 +308,7 @@ export class CellView {
   }
 
   setEnclosure(show: boolean): void {
+    this.dirty = true;
     this.showEnclosure = show;
     const g = this.unitGroups.get("FRM-ENC");
     if (g) g.visible = show;
@@ -290,6 +316,7 @@ export class CellView {
   }
 
   setHighlights(h: Highlights): void {
+    this.dirty = true;
     this.highlights = h;
     this.recolor();
   }
@@ -302,6 +329,7 @@ export class CellView {
 
   /** Show the twin's simplified collision bodies (arm hulls, changer, tines) over the CAD models. */
   setCollisionBodies(show: boolean): void {
+    this.dirty = true;
     this.showBodies = show;
     this.recolor();
     if (this.lastFrame) this.applyFrame(this.lastFrame);
@@ -335,6 +363,13 @@ export class CellView {
     if (f.seq !== this.lastFrame?.seq && f.rx_ms !== undefined) {
       this.latencies.push(performance.now() - f.rx_ms);
       if (this.latencies.length > 600) this.latencies.shift();
+    }
+    if (f !== this.lastFrame) {
+      const key = `${f.arm.joints_deg.join(",")}|${f.arm.tool}|${JSON.stringify(f.tools)}|${JSON.stringify(f.wafers)}|${JSON.stringify(f.stations)}`;
+      if (key !== this.frameKey) {
+        this.frameKey = key;
+        this.dirty = true;
+      }
     }
     this.lastFrame = f;
     const bodies = f.arm.bodies ?? {};
@@ -401,6 +436,7 @@ export class CellView {
     this.camera.position.set(t.x + (dx / n) * dist, t.y + (dy / n) * dist, t.z + (dz / n) * dist);
     this.camera.lookAt(t);
     this.controls.update();
+    this.dirty = true;
   }
 
   fit(): void {

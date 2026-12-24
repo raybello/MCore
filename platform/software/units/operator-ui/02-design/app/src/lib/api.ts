@@ -8,6 +8,9 @@ import type {
   ControlState,
   FieldError,
   LoginResponse,
+  OrcPerformance,
+  OrcTimings,
+  OrcTrajectory,
   PackMLMode,
   PlanResult,
   RecipeDoc,
@@ -174,21 +177,35 @@ export class OrcApi {
     fd.append("file", new Blob([text], { type: "text/plain" }), name);
     return this.request<{ kind: string; steps: SequenceStep[] }>("POST", "/sequences/upload", fd);
   }
-  planSteps(steps: SequenceStep[], forceRecompute = false) {
-    return this.request<PlanResult>("POST", "/plan", forceRecompute ? { steps, force_recompute: true } : { steps });
+  planSteps(steps: SequenceStep[], forceRecompute = false, timing?: string) {
+    return this.request<PlanResult>("POST", "/plan", { steps, ...(forceRecompute ? { force_recompute: true } : {}), ...(timing ? { timing } : {}) });
   }
-  planRecipe(recipe: string, cassette_slots: number[], wafer_d_mm: number, forceRecompute = false) {
-    return this.request<PlanResult>(
-      "POST",
-      "/plan",
-      forceRecompute ? { recipe, cassette_slots, wafer_d_mm, force_recompute: true } : { recipe, cassette_slots, wafer_d_mm },
-    );
+  planRecipe(recipe: string, cassette_slots: number[], wafer_d_mm: number, forceRecompute = false, timing?: string) {
+    return this.request<PlanResult>("POST", "/plan", {
+      recipe,
+      cassette_slots,
+      wafer_d_mm,
+      ...(forceRecompute ? { force_recompute: true } : {}),
+      ...(timing ? { timing } : {}),
+    });
   }
-  startRecipe(recipe: string, version: string | undefined, cassette_slots: number[], wafer_d_mm: number) {
-    return this.request<{ run_id: string; steps: number }>("POST", "/runs", { recipe, version, cassette_slots, wafer_d_mm });
+  startRecipe(recipe: string, version: string | undefined, cassette_slots: number[], wafer_d_mm: number, timing?: string) {
+    return this.request<{ run_id: string; steps: number }>("POST", "/runs", { recipe, version, cassette_slots, wafer_d_mm, ...(timing ? { timing } : {}) });
   }
-  startSteps(steps: SequenceStep[]) {
-    return this.request<{ run_id: string; steps: number }>("POST", "/runs", { steps });
+  startSteps(steps: SequenceStep[], timing?: string) {
+    return this.request<{ run_id: string; steps: number }>("POST", "/runs", { steps, ...(timing ? { timing } : {}) });
+  }
+  /** The arm timings (MCORE-261): classic is the default and, until the trained policy lands, the only working one. */
+  timings() {
+    return this.request<OrcTimings>("GET", "/timings");
+  }
+  /** A run's performance read-out (MCORE-261): virtual cycle time, smallest clearance per step, tilt, amber / red. */
+  performance(id: string) {
+    return this.request<OrcPerformance>("GET", `/runs/${encodeURIComponent(id)}/performance`);
+  }
+  /** A simulated run recorded on the virtual clock, as state frames for the 3D player (MCORE-261). */
+  trajectory(id: string, maxFrames = 20000) {
+    return this.request<OrcTrajectory>("GET", `/runs/${encodeURIComponent(id)}/trajectory?max_frames=${maxFrames}`);
   }
   runs() {
     return this.request<{ runs: RunRow[] }>("GET", "/runs");

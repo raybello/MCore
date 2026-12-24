@@ -261,6 +261,31 @@ is always SW-ORC's.
 buffered frames (10 min at 30 Hz); play at 0.25–4×, frame step, Live returns to the stream; nothing is sent to the
 cell. Simulated cells: the simulation speed (1–50×, `POST /sim/speed`).
 
+**Run a recipe and see how it performed ([MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/), SW-ORC
+design 8.11).** The guided panel has a **Timing** field next to recipe, slots and wafer: the list is `GET /timings`
+(schema-checked); `classic` is the default and the only selectable option, and the trained-policy slot `rl-policy`
+is shown disabled with "(unavailable)" until SW-ORC registers it. The timing goes with the dry run and the start
+(`POST /plan`, `POST /runs` `{timing}`); both request bodies are checked against the SW-ORC schemas `plan-request` /
+`run-request` before they are sent. The flow:
+1. recipe, slots, timing; **Dry run**: every move checked on the twin; Step information shows, for the selected step,
+   the smallest clearance to the cell against its rule (and the closest pair), the arm's self clearance, the paddle
+   tilt against its bound, and "Slip: not modelled" (SW-ORC reports null with its reason); the plan chip's tooltip
+   names the run's smallest clearance;
+2. **Reset**, simulation speed (1–50×, or **max**: SW-ORC runs the clock as fast as it computes), **Start**;
+3. when the run ends the app loads `GET /runs/{id}/performance` (schema-checked) and shows one line under the
+   commands: virtual cycle time, smallest clearance, tilt, with **Read-out**;
+4. **Runs and reports → Performance**: virtual cycle time and the dry-run estimate, timing, state and twin result with
+   the amber / red motion counts, smallest clearance (pair, step), arm self clearance, largest tilt (step), slip, and
+   per step start, time, smallest clearance / rule, closest pair, tilt / bound and status;
+5. **Play in 3D** loads `GET /runs/{id}/trajectory` (8,000 frames at most, every hand-off frame kept) into the player:
+   the 3D view plays the recorded run on the cell clock at 0.25–100× (the player reads "Playback <run>", the time
+   readout is elapsed / the run's own cycle time); **Live** returns to the stream. Nothing is sent to the cell.
+
+The cycle times of the #129 re-plan are asserted end to end by the Playwright project `recipes` (§11): e2e-smoke
+1,184.4 s, TV-1 slot 1 4,306.9 s, TV-1 slots 1-2 7,129.7 s of run time, i.e. the cell clock at 1,185.0 / 4,307.5 /
+7,130.3 s at the end of a `mcore-orc run` (its first step starts at 0.6 s). Runbook with the screenshots and the playback:
+[Run a test vehicle or e2e recipe](../../../../../docs/software/run-a-recipe.md).
+
 **Runs and reports, R02, R31.** `GET /runs`, `/runs/{id}`, `/runs/{id}/report` (SW-ORC HTML in a sandboxed iframe,
 no scripts), Export HTML (file save) and Export PDF (Electron `printToPDF` of the report in a script-disabled hidden
 window; web: the browser's print). Images, metrology and probe results appear as SW-ORC adds them to the run record.
@@ -406,7 +431,7 @@ run's `di_check` is refused. The e2e flow runs one recipe per simulated cell unt
 
 ## 11. Test strategy and CI (R14, R28)
 
-* **Unit (Vitest):** `tests/unit/*.test.ts`, 91 tests: every validator (sequence / graph / recipe schemas from the
+* **Unit (Vitest):** `tests/unit/*.test.ts`, 117 tests (MCORE-261 added the timing selector, the read-out and the playback against the SW-ORC schemas): every validator (sequence / graph / recipe schemas from the
   repository, action arguments, upload checks, JSON parsing), gating, store against a fake SW-ORC (login, catalogue,
   sockets, frames, step events, breakpoints, step-through, single step, dry runs, refusals with plans, control lock,
   401 logout), sockets with fake timers, replay, plan highlights, activities, signals, tokens and contrast, pose math,
@@ -417,7 +442,18 @@ run's `di_check` is refused. The e2e flow runs one recipe per simulated cell unt
   (the Electron build, `app://`). Flows: login and twin loaded, take control; guided e2e-smoke dry run, step-through
   with confirmation, run to Complete with the twin moving; planted collision (step and parts red, Start refused);
   node graph build, dry run (red node) and export JSON / MSL; rejected uploads (schema path, file type, SW-ORC script
-  error); take-over refused then handed over (app read-only).
+  error); take-over refused then handed over (app read-only). Each attempt starts from a clean cell state
+  (`resetCell`: an engineer session forces the lock, aborts a run, sets Production and releases), and the take-over
+  dialog may take up to 30 s to show: the request only passes when the requester asks again after 10 s (SW-ORC-R31),
+  and on CI the software-GL renderer delayed the page's 1 Hz poll by 3–7 s (main @ 6ac393d) while SW-ORC answered in
+  5–25 ms.
+* **E2E, recipes ([MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/)):** `e2e/recipes.spec.ts`, the
+  Playwright project `recipes` (headless Chromium, after `web` and `electron`), one fresh simulated cell per case:
+  e2e-smoke slot 1, TV-1 slot 1, TV-1 slots 1-2. Each: timing classic (rl-policy disabled), dry run ok, a step's
+  smallest clearance shown, Reset, run at max speed to Complete, the read-out (cycle time equal to the #129 re-plan,
+  twin result ok, no amber or red step, tilt against 30°, the same numbers from the API, slip null), then playback:
+  link2 moves in the 3D view, Live returns. With `RUNBOOK_VISUALS=1` the same test writes the runbook images
+  (`docs/software/tools/runbook_visuals.sh`).
 * **CI:** `code-units.yml` job `operator-ui`: pnpm (frozen lockfile, store cached), Electron and Playwright downloads
   cached, `gen:types --check`, `tsc --noEmit`, ESLint, Vitest with coverage, build, `xvfb-run pnpm e2e`. Electron runs
   with `--no-sandbox` only on CI runners (no SUID sandbox helper there); locally the Chromium sandbox stays on.

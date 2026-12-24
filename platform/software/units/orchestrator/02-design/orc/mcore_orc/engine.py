@@ -18,11 +18,14 @@ from dataclasses import dataclass, field
 import jsonschema
 
 from . import kinematics as K
+from . import performance as perf
+from . import timing as T
 from .actions import ACTIONS, PlanCtx, StepError, shadow
 from .devices.base import DeviceError
 from .interlocks import Refusal, run_checks
 from .packml import Command, Mode, State, TransitionError
 from .record import Recorder
+from .trajectory import TrajectoryRecorder
 
 PARK = K.PARK_DEG  # ARM-INT-R06 park pose (seated on the cradle)
 
@@ -82,11 +85,25 @@ def _worst(violations) -> list[dict]:
     return [v.as_dict() for v in sorted(violations, key=key)[:REPORT_VIOLATIONS]]
 
 
+def _motion(path: str, chk, tilt_bound: float | None) -> dict:
+    """One checked motion of the dry-run report: status, worst violations, parts to colour, and the performance
+    read-out (smallest clearance against its rule, paddle tilt; MCORE-261)."""
+    return {"path": path, "status": chk.status, "joint_margin_deg": round(chk.joint_margin_deg, 1),
+            "violations": _worst(chk.violations),
+            "parts": sorted({f"{v.b}/{v.b_part}" for v in chk.violations if v.b_part}),
+            **perf.motion_perf(chk, tilt_bound)}
+
+
 def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float = 100.0, model=None,
-            use_cache: bool = True, force_recompute: bool = False, recipe_meta: dict | None = None) -> dict:
-    """Plan every step without moving anything; returns per-step status, failing pairs, parts and refusals."""
+            use_cache: bool = True, force_recompute: bool = False, recipe_meta: dict | None = None,
+            timing: str | None = None) -> dict:
+    """Plan every step without moving anything; returns per-step status, failing pairs, parts and refusals, and the
+    performance read-out per step (`perf`) and over the run (`summary`). `timing` names the arm timing the run will
+    use (MCORE-261; unknown or unavailable names raise `timing.TimingError`). The estimate `est_s` is the serial
+    plan estimate at the speed-class caps, i.e. classic timing (a slower timing only adds to it)."""
     from . import plan_cache as pc
 
+    timing_name = T.get(timing).name
     steps = validate_steps(steps)
     mode = mode or cell.packml.mode
     m = shadow(model or cell.model)
@@ -103,7 +120,7 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
             for ctx_k, legs in hit.get("transit_legs", {}).items():
                 have = cell.transit_store.setdefault(ctx_k, [])
                 have.extend(leg for leg in legs if leg not in have)
-            res_hit = dict(hit["result"])
+            res_hit = dict(hit["result"], timing=timing_name)
             res_hit["cache"] = {
                 "hit": True,
                 "key": cache_key[:16],
@@ -114,6 +131,7 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
 
     known_mc = set(cell._motion_cache) if caching_active else set()
     known_legs = {k: len(v) for k, v in cell.transit_store.items()} if caching_active else {}
+    tilt_bound = cell.twin.tilt_bound_deg()
     saved_arts = dict(cell.twin.articulation_values)
     saved_absent = set(cell.twin.absent)
     out, t = [], 0.0
@@ -145,10 +163,7 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
                                                   locs=locs, own=tuple(sorted({last, _twin_station(mo.plan.station)})),
                                                   lids=mo.lids, from_station=last,
                                                   to_station=_twin_station(mo.plan.station))
-                        res["motions"].append({"path": f"transit to {mo.plan.name}", "status": ct.status,
-                                               "joint_margin_deg": round(ct.joint_margin_deg, 1),
-                                               "violations": _worst(ct.violations),
-                                               "parts": sorted({f"{v.b}/{v.b_part}" for v in ct.violations if v.b_part})})
+                        res["motions"].append(_motion(f"transit to {mo.plan.name}", ct, tilt_bound))
                         if RANK[ct.status] > RANK[res["status"]]:
                             res["status"] = ct.status
                     if mo.plan.ok and mo.plan.segments:
@@ -161,24 +176,18 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
                             _, cp = cell.plan_transit(q_cur, hold, tool, mo.plan.segments[-1].wafer,
                                                       locs=locs, own=("RCK", "WET-BNC"), lids=mo.lids,
                                                       from_station="WET-BNC", to_station="RCK")
-                            res["motions"].append({"path": "WET exit to park (shutter open)", "status": cp.status,
-                                                   "joint_margin_deg": round(cp.joint_margin_deg, 1),
-                                                   "violations": _worst(cp.violations),
-                                                   "parts": sorted({f"{v.b}/{v.b_part}" for v in cp.violations
-                                                                    if v.b_part})})
+                            res["motions"].append(_motion("WET exit to park (shutter open)", cp, tilt_bound))
                             if RANK[cp.status] > RANK[res["status"]]:
                                 res["status"] = cp.status
                             q_cur, last = hold, "RCK"
-                    res["motions"].append({"path": mo.plan.name, "status": c.status,
-                                           "joint_margin_deg": round(c.joint_margin_deg, 1),
-                                           "violations": _worst(c.violations),
-                                           "parts": sorted({f"{v.b}/{v.b_part}" for v in c.violations if v.b_part})})
+                    res["motions"].append(_motion(mo.plan.name, c, tilt_bound))
                     if RANK[c.status] > RANK[res["status"]]:
                         res["status"] = c.status
                 t += sp.est_s
                 res["est_s"] = round(sp.est_s, 1)
             if res["errors"]:
                 res["status"] = "red"
+            res["perf"] = perf.step_perf(res["motions"])
             if RANK[res["status"]] > RANK[worst]:
                 worst = res["status"]
             out.append(res)
@@ -187,13 +196,14 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
             if cell.twin.articulation_values.get(ak) != av:
                 cell.twin.set_articulation(ak, av)
         cell.twin.absent = saved_absent
-    base_result = {"ok": worst == "ok", "status": worst, "steps": out, "est_total_s": round(t, 1)}
+    base_result = {"ok": worst == "ok", "status": worst, "steps": out, "est_total_s": round(t, 1),
+                   "summary": perf.summary(out)}
     if caching_active and cache_key is not None and env_fp is not None:
         delta_mc = {k: v for k, v in cell._motion_cache.items() if k not in known_mc}
         delta_legs = {k: v[known_legs.get(k, 0):] for k, v in cell.transit_store.items()
                       if len(v) > known_legs.get(k, 0)}
         cell.get_plan_cache().put(cache_key, env_fp, base_result, delta_mc, delta_legs)
-    result = dict(base_result)
+    result = dict(base_result, timing=timing_name)
     result["cache"] = {
         "hit": False,
         "key": cache_key[:16] if cache_key else "",
@@ -222,6 +232,8 @@ class Engine:
         self._hold = False
         self._abort = False
         self.task: asyncio.Task | None = None
+        # simulated cells record each run on the virtual clock for 3D playback (MCORE-261, trajectory.py)
+        self.trajectory = TrajectoryRecorder(cell) if cell.clock.simulated else None
         cell.packml.listeners.append(self._on_state)
         cell.alarm_listeners.append(self._on_alarm)
 
@@ -293,8 +305,13 @@ class Engine:
     # ---- run
     def start(self, steps: list[dict], recipe: str = "sequence", version: str = "0", source_text: str = "",
               operator: str = "system", lot_d_mm: float = 100.0, slots: list[int] | None = None,
-              run_id: str | None = None, start_index: int = 0) -> RunState:
+              run_id: str | None = None, start_index: int = 0, timing: str | None = None,
+              plan: dict | None = None) -> RunState:
+        """Start a run. `timing`: the arm timing (MCORE-261, default classic; unknown or unavailable names raise
+        `timing.TimingError` before anything starts). `plan`: the dry-run result, kept in the run record so the
+        performance read-out can show the estimate next to the virtual cycle time."""
         steps = validate_steps(steps)
+        timing_model = T.get(timing)
         pk = self.cell.packml
         if pk.state is State.STOPPED:
             self.reset()
@@ -306,8 +323,16 @@ class Engine:
             self.rec.start_run(run_id, recipe, version, hashlib.sha256(source_text.encode()).hexdigest(),
                                pk.mode.value, operator, self.cell.clock.simulated, lot_d_mm, slots or [], steps,
                                self.cell.clock.now())
+        self.cell.arm.set_timing(timing_model.name)
+        if start_index == 0 or "timing" not in self.rec.meta(run_id):
+            self.rec.set_meta(run_id, "timing", timing_model.name)
+        if plan is not None:
+            self.rec.set_meta(run_id, "plan", {"status": plan.get("status"), "est_total_s": plan.get("est_total_s"),
+                                               "summary": plan.get("summary")})
         self.current = RunState(run_id, steps, start_index)
         self._hold = self._abort = False
+        if self.trajectory is not None:
+            self.trajectory.start()
         pk.command(Command.START)
         pk.state_complete()  # Starting → Execute
         self.task = asyncio.get_running_loop().create_task(self._run())
@@ -356,6 +381,11 @@ class Engine:
             for p in c.process_log:
                 self.rec.event(rs.run_id, p.get("t1", c.clock.now()), "process", p)
             c.process_log.clear()
+            if self.trajectory is not None:
+                frames = self.trajectory.stop()
+                self.rec.put_frames(rs.run_id, frames)
+                self.rec.set_meta(rs.run_id, "trajectory", {"frames": self.rec.frames_count(rs.run_id),
+                                                            "fps": self.trajectory.fps})
             self.rec.end_run(rs.run_id, c.clock.now(), rs.state)
 
     async def _step(self, idx: int, s: dict) -> bool:
@@ -371,6 +401,7 @@ class Engine:
             sp = a.plan(PlanCtx(c, shadow(c.model), c.packml.mode, c.run_flags.get("lot_d_mm", 100.0)), s["args"])
             if sp.errors:
                 raise StepError("ORC_PLAN", "; ".join(sp.errors))
+            c.motion_log = []   # every twin check of this step (station plans and transits) for the read-out
             for mo in sp.motions:  # the authoritative motion check, with or without a UI connected (SW-ORC-R27)
                 chk = c.validate_plan(mo.plan, mo.lids, tool=mo.tool, locs=mo.locs)
                 if not chk.ok:
@@ -379,16 +410,20 @@ class Engine:
             result = await a.run(c, s["args"])
             refuse_if(await run_checks(c, s["post"], s["args"]))
             wafer = s.get("wafer")
-            self.rec.step(rs.run_id, idx, s, wafer, t0, c.clock.now(), "done", result)
+            motions = c.motion_log or []
+            self.rec.step(rs.run_id, idx, s, wafer, t0, c.clock.now(), "done", result,
+                          motion={"motions": motions, "perf": perf.step_perf(motions)})
             if result:
                 self.rec.measurement(rs.run_id, c.clock.now(), wafer, s["action"], result)
             if s["action"] in ("prs_scan", "inspect", "scribe", "probe_test"):
                 self.rec.image(rs.run_id, c.clock.now(), wafer, "cam-scope", c.cameras["cam-scope"].png())
+            c.motion_log = None
             c.event("step", {"index": idx, "id": s["id"], "action": s["action"], "state": "done",
                              "t0": t0, "t1": c.clock.now(), "wafer": wafer})
             rs.results.append(result)
             return True
         except (StepError, DeviceError) as e:
+            c.motion_log = None
             code = e.code
             msg = getattr(e, "message", None) or str(e)
             refs = [r.as_dict() for r in getattr(e, "refusals", [])]
@@ -412,7 +447,7 @@ class Engine:
         if pk.state is State.ABORTED:
             self.clear()
         return self.start(steps, r["recipe"], r["version"], lot_d_mm=r["lot_d_mm"], run_id=run_id,
-                          start_index=int(r["last_done"]) + 1)
+                          start_index=int(r["last_done"]) + 1, timing=self.rec.meta(run_id).get("timing"))
 
 
 def restore_model(model, snap: dict) -> None:

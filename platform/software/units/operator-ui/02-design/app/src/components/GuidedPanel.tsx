@@ -4,6 +4,7 @@ import { useState } from "react";
 import { GUIDED_PATH, commandGate, modeGate, startGate } from "@/lib/packml";
 import { planSummary } from "@/lib/plan";
 import { useActions, useApp } from "./context";
+import { PerfSummaryLine, clearanceText } from "./PerformancePanel";
 
 const COMMANDS = ["Reset", "Hold", "Unhold", "Stop", "Abort", "Clear"] as const;
 
@@ -20,6 +21,8 @@ export function GuidedPanel() {
   const program = useApp((s) => s.program);
   const stepThrough = useApp((s) => s.stepThrough);
   const runParams = useApp((s) => s.runParams);
+  const timing = useApp((s) => s.timing);
+  const timings = useApp((s) => s.timings);
   const [recipe, setRecipe] = useState("");
   const [slotsText, setSlotsText] = useState(runParams.slots.join(","));
   const [waferD, setWaferD] = useState(runParams.waferD);
@@ -74,6 +77,27 @@ export function GuidedPanel() {
           <input id="waferd" className="field mono" style={{ width: 80 }} type="number" min={99.5} max={100.5} step={0.01} value={waferD} onChange={(e) => setWaferD(Number(e.target.value))} title="lot wafer diameter mm (99.5-100.5, SW-ORC-R15)" />
         </div>
         {!slotsOk && <span className="txt-red" style={{ fontSize: 12 }}>$.cassette_slots: integers 1-5, comma separated</span>}
+        <div className="row">
+          <label className="lbl" htmlFor="timing" style={{ width: 70 }}>
+            Timing
+          </label>
+          <select
+            id="timing"
+            className="field"
+            data-testid="timing-select"
+            value={timing}
+            onChange={(e) => a.setTiming(e.target.value)}
+            title={timings.find((t) => t.name === timing)?.description ?? "arm timing (GET /timings)"}
+          >
+            {timings.map((t) => (
+              <option key={t.name} value={t.name} disabled={!t.available} title={t.description}>
+                {t.name}
+                {t.default ? " (default)" : ""}
+                {t.available ? "" : " (unavailable)"}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="row wrap">
           <button
             className="btn"
@@ -92,6 +116,7 @@ export function GuidedPanel() {
           </button>
           {plan && program?.kind === "recipe" && <PlanChip />}
         </div>
+        <PerfSummaryLine />
         <label className="row" style={{ fontSize: 12 }} title="Hold before every step; the operator confirms each one">
           <input type="checkbox" data-testid="step-through" checked={stepThrough} onChange={(e) => a.setStepThrough(e.target.checked)} /> Step-through: confirm each step
         </label>
@@ -131,12 +156,14 @@ export function PlanChip() {
   const plan = useApp((s) => s.plan);
   if (!plan) return null;
   const s = planSummary(plan);
+  const m = plan.summary?.min_clearance;
   return (
     <span
       className={`txt tone-${plan.status === "ok" ? "ok" : plan.status}`}
       data-testid="plan-status"
       data-status={plan.status}
       data-cache={plan.cache?.hit ? "hit" : "miss"}
+      title={m ? `smallest clearance ${clearanceText(m)} (${m.a} to ${m.b}${m.b_part ? `/${m.b_part}` : ""}, step ${m.step})` : undefined}
     >
       Dry run {plan.status.toUpperCase()} · {s.ok} ok {s.amber ? `· ${s.amber} amber ` : ""}
       {s.red ? `· ${s.red} red ` : ""}· {s.minutes} min{plan.cache?.hit ? " · cached" : ""}

@@ -6,7 +6,10 @@ import { commandGate, startGate } from "@/lib/packml";
 import { REPLAY_SPEEDS } from "@/lib/replay";
 import { useActions, useApp } from "./context";
 
-const SIM_SPEEDS = [1, 2, 5, 10, 20, 50];
+/** Simulation clock speeds; "max" (1e6, SW-ORC runs it as fast as it computes) is for a run whose result and
+ * recorded trajectory matter more than watching it live (MCORE-261: run, then play it back). */
+const SIM_SPEEDS = [1, 2, 5, 10, 20, 50, 1e6];
+const SIM_MAX = 1e6;
 
 /**
  * Bottom toolbar and player (SW-UI-R09, R22). Live: the transport buttons are PackML commands (Start / Unhold, Hold,
@@ -36,7 +39,7 @@ export function Player() {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
       const cur = a.cursor;
-      const sp = a.frames.span();
+      const sp = cur.buffer().span();
       if (e.key === " " && cur.mode === "replay") cur.playing = !cur.playing;
       else if (e.key === ".") cur.stepFrames(1);
       else if (e.key === ",") cur.stepFrames(-1);
@@ -49,7 +52,8 @@ export function Player() {
     return () => window.removeEventListener("keydown", onKey);
   }, [a]);
   const c = a.cursor;
-  const span = a.frames.span();
+  const span = c.buffer().span();
+  const pb = c.playback;
   const cur = c.frame();
   const live = c.mode === "live";
   const sv = { role, holdsLock: control?.you ?? false };
@@ -123,7 +127,7 @@ export function Player() {
           <ChevronLast />
         </button>
       </div>
-      <div className="scrub" title="Timeline: the last 10 min of received state frames">
+      <div className="scrub" title={pb ? `Timeline: recorded run ${pb.runId} on the cell clock` : "Timeline: the last 10 min of received state frames"}>
         <div className="steps-strip" aria-hidden>
           {Array.from({ length: Math.min(n, 400) }, (_, i) => {
             const r = runSteps[i];
@@ -144,11 +148,12 @@ export function Player() {
         />
       </div>
       <div className="group">
-        <span className={`txt ${live ? "tone-ok" : "tone-info"}`} data-testid="player-mode">
-          <Radio /> {live ? "Live" : "Replay"}
+        <span className={`txt ${live ? "tone-ok" : "tone-info"}`} data-testid="player-mode" data-playback={pb?.runId ?? ""}>
+          <Radio /> {live ? "Live" : pb ? `Playback ${pb.label}` : "Replay"}
         </span>
         {(() => {
-          const tp = timelinePair(cur?.t, runClock, plan?.est_total_s ?? null);
+          // a recorded run: elapsed since its first frame, against the run's own virtual cycle time
+          const tp = pb && span ? timelinePair(cur?.t, { startT: span[0], endT: span[1] }, span[1] - span[0]) : timelinePair(cur?.t, runClock, plan?.est_total_s ?? null);
           return (
             <span className="mono" data-testid="player-time" title="Run elapsed / dry-run estimate of the same program (cell clock)">
               {tp.elapsed} <span className="muted">/ {tp.total}</span>
@@ -158,7 +163,7 @@ export function Player() {
       </div>
       <div className="group">
         {!live && (
-          <select className="field" style={{ width: 72 }} aria-label="Replay speed" value={c.speed} onChange={(e) => (c.speed = Number(e.target.value))}>
+          <select className="field" style={{ width: 72 }} aria-label="Replay speed" data-testid="replay-speed" value={c.speed} onChange={(e) => (c.speed = Number(e.target.value))}>
             {REPLAY_SPEEDS.map((s) => (
               <option key={s} value={s}>
                 {s}x
@@ -175,7 +180,7 @@ export function Player() {
               </option>
               {SIM_SPEEDS.map((s) => (
                 <option key={s} value={s}>
-                  {s}x
+                  {s >= SIM_MAX ? "max" : `${s}x`}
                 </option>
               ))}
             </select>

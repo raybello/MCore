@@ -4,6 +4,7 @@ import { useState } from "react";
 import { failingPairs } from "@/lib/plan";
 import { mm, seconds } from "@/lib/format";
 import { useApp } from "./context";
+import { StepPerfRows, clearanceText } from "./PerformancePanel";
 import { useFrame } from "./Workbench";
 
 /** "Step information" (the OLP tools' tool path information) and "Machine position" (stages, lids, shutter). */
@@ -71,6 +72,7 @@ function StepInfo() {
             <th>Interlocks checked</th>
             <td style={{ whiteSpace: "normal" }}>{ps?.checks.join(", ") || "-"}</td>
           </tr>
+          <StepPerfRows perf={ps?.perf} />
         </tbody>
       </table>
       {ps?.errors.length ? (
@@ -87,6 +89,7 @@ function StepInfo() {
           <span className={`txt tone-${m.status === "ok" ? "ok" : m.status}`}>{m.status}</span>
           <span className="mono">{m.path}</span>
           <span className="muted">joint margin {m.joint_margin_deg} deg</span>
+          {m.min_clearance && <span className="muted">min {clearanceText(m.min_clearance)}</span>}
         </div>
       ))}
       <PairTable rows={failingPairs(plan, sel)} />

@@ -1,0 +1,431 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcore.local/schemas/plan-result.schema.json",
+  "title": "MCore dry-run result (SW-ORC-R29, MCORE-261)",
+  "description": "POST /api/v1/plan: per step the status, errors, checks, motions (with violations, parts and the read-out) and est_s; over the run the status, estimate, summary and timing. Nothing moves.",
+  "type": "object",
+  "required": [
+    "ok",
+    "status",
+    "steps",
+    "est_total_s",
+    "summary",
+    "timing"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "amber",
+        "red"
+      ]
+    },
+    "est_total_s": {
+      "type": "number"
+    },
+    "timing": {
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "cache": {
+      "type": "object"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "id",
+          "action",
+          "status",
+          "errors",
+          "motions"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "amber",
+              "red"
+            ]
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "start_s": {
+            "type": "number"
+          },
+          "est_s": {
+            "type": "number"
+          },
+          "perf": {
+            "$ref": "#/$defs/stepPerf"
+          },
+          "motions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/motion"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "clearance": {
+      "title": "OrcClearance",
+      "description": "The checked pair with the least slack to its rule (distance - rule); bound = the twin reports a lower bound (the true distance is at least this).",
+      "type": "object",
+      "required": [
+        "a",
+        "b",
+        "distance_mm",
+        "rule_mm",
+        "slack_mm",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "b_part": {
+          "type": "string"
+        },
+        "distance_mm": {
+          "type": "number"
+        },
+        "rule_mm": {
+          "type": "number"
+        },
+        "slack_mm": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "amber",
+            "red"
+          ]
+        },
+        "bound": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "string",
+          "description": "the motion it is on"
+        },
+        "step": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "step_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "stepPerf": {
+      "title": "OrcStepPerf",
+      "description": "A step's read-out over its motions (MCORE-261).",
+      "type": "object",
+      "required": [
+        "min_clearance",
+        "min_self",
+        "tilt_deg",
+        "tilt_bound_deg",
+        "slip",
+        "slip_reason",
+        "amber",
+        "red"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "min_clearance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "moving bodies against the cell: stations, fixed structure, walls, deck, keep-outs"
+        },
+        "tilt_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tilt_bound_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "slip": {
+          "type": "null",
+          "description": "always null: the SW-ORC twin does not model wafer slip (see slip_reason); never 0"
+        },
+        "slip_reason": {
+          "type": "string"
+        },
+        "amber": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "red": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_self": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound"
+        }
+      }
+    },
+    "summary": {
+      "title": "OrcPerfSummary",
+      "description": "Totals over the steps.",
+      "type": "object",
+      "required": [
+        "status",
+        "amber_steps",
+        "red_steps",
+        "amber_motions",
+        "red_motions",
+        "min_clearance",
+        "min_self",
+        "tilt_deg",
+        "tilt_bound_deg",
+        "tilt_step",
+        "slip",
+        "slip_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "amber",
+            "red"
+          ]
+        },
+        "amber_steps": {
+          "type": "integer"
+        },
+        "red_steps": {
+          "type": "integer"
+        },
+        "amber_motions": {
+          "type": "integer"
+        },
+        "red_motions": {
+          "type": "integer"
+        },
+        "min_clearance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tilt_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tilt_bound_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tilt_step": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "slip": {
+          "type": "null",
+          "description": "always null: the SW-ORC twin does not model wafer slip (see slip_reason); never 0"
+        },
+        "slip_reason": {
+          "type": "string"
+        },
+        "min_self": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound"
+        }
+      }
+    },
+    "motion": {
+      "title": "OrcMotionPerf",
+      "description": "One checked motion with its read-out.",
+      "type": "object",
+      "required": [
+        "path",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "amber",
+            "red"
+          ]
+        },
+        "joint_margin_deg": {
+          "type": "number"
+        },
+        "min_clearance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tilt_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tilt_bound_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min_self": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound"
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/violation"
+          }
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "violation": {
+      "title": "OrcViolation",
+      "type": "object",
+      "required": [
+        "a",
+        "b",
+        "distance_mm",
+        "rule_mm",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "b_part": {
+          "type": "string"
+        },
+        "distance_mm": {
+          "type": "number"
+        },
+        "rule_mm": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "amber",
+            "red"
+          ]
+        },
+        "bound": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

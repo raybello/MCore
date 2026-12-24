@@ -49,6 +49,14 @@ const RED_PLAN: PlanResult = {
   ],
 };
 
+const TIMINGS = {
+  default: "classic",
+  timings: [
+    { name: "classic", description: "every segment at its speed-class cap", available: true, default: true },
+    { name: "rl-policy", description: "trained speed controller; not available", available: false, default: false },
+  ],
+};
+
 function routes(extra: Record<string, Handler> = {}): Record<string, Handler> {
   return {
     "POST /auth/login": (b) => ((b as { password: string }).password === "pw" ? [200, { token: "T", role: "operator", expires: 1 }] : [401, { detail: "bad username or password" }]),
@@ -72,6 +80,7 @@ function routes(extra: Record<string, Handler> = {}): Record<string, Handler> {
     "POST /sim/speed": () => [200, { speed: 5 }],
     "GET /twin/scene": () => [200, { frame: "", units: [], articulations: {}, tool_units: {}, rules: {}, arm: { model: "", park_deg: [] }, warnings: [] }],
     "GET /twin/arm": () => [200, { joints: [], park_deg: [], bodies: {} }],
+    "GET /timings": () => [200, TIMINGS],
     ...extra,
   };
 }
@@ -241,7 +250,7 @@ describe("app store", () => {
     expect(st.plan?.ok).toBe(true);
     expect(st.tree?.children[0]?.label).toBe("Part operation W01");
     await s.actions.startProgram([1], 100);
-    expect(calls.find((c) => c.path === "/api/v1/runs")?.body).toEqual({ recipe: "e2e-smoke", version: "0.1.0", cassette_slots: [1], wafer_d_mm: 100 });
+    expect(calls.find((c) => c.path === "/api/v1/runs")?.body).toEqual({ recipe: "e2e-smoke", version: "0.1.0", cassette_slots: [1], wafer_d_mm: 100, timing: "classic" });
     expect(s.getState().runId).toBe("r1");
     s.actions.setRunParams([2, 3], 100.2);
     expect(s.getState().runParams).toEqual({ slots: [2, 3], waferD: 100.2 });
@@ -327,5 +336,91 @@ describe("app store", () => {
     await s.actions.refreshStatus();
     await vi.waitFor(() => expect(s.getState().token).toBeNull());
     expect(s.getState().messages.at(-1)?.text).toContain("401");
+  });
+});
+
+// MCORE-261: timing selector, performance read-out and playback of a recorded run, all schema-checked
+const CLEAR = { a: "fork-tines", b: "CTS-SPN", b_part: "lid", distance_mm: 12.5, rule_mm: 10, slack_mm: 2.5, status: "ok", bound: false };
+const STEP_PERF = { min_clearance: { ...CLEAR, path: "place CTS-SPN" }, min_self: null, tilt_deg: 4.2, tilt_bound_deg: 30, slip: null, slip_reason: "not modelled", amber: 0, red: 0 };
+const PERF = {
+  run_id: "r1", recipe: "e2e-smoke", version: "0.1.0", state: "Complete", slots: [1], simulated: true, timing: "classic",
+  cycle_s: 1184.4, virtual_start_s: 0.6, virtual_end_s: 1185, plan_est_s: 1204.3, plan_status: "ok",
+  summary: { status: "ok", amber_steps: 0, red_steps: 0, amber_motions: 0, red_motions: 0, min_clearance: { ...CLEAR, path: "place CTS-SPN", step: 3, step_id: "W01.to_cts" }, min_self: null, tilt_deg: 4.2, tilt_bound_deg: 30, tilt_step: 3, slip: null, slip_reason: "not modelled" },
+  steps: [{ index: 3, id: "W01.to_cts", action: "transfer", wafer: "W01", t0: 100.4, t1: 140.9, duration_s: 40.5, result: "done", status: "ok", perf: STEP_PERF, motions: [{ path: "place CTS-SPN", status: "ok", joint_margin_deg: 20, min_clearance: CLEAR, min_self: null, tilt_deg: 4.2, tilt_bound_deg: 30 }] }],
+  trajectory: { frames: 3, fps: 10 },
+};
+const bodies = { link2: Array.from({ length: 16 }, (_, i) => (i % 5 === 0 ? 1 : 0)) };
+const frameAt = (t: number, j1: number) => ({ t, seq: Math.round(t), packml: { state: "Execute", mode: "Production" }, arm: { joints_deg: [j1, 0, 0, 0, 0, 0], tcp_mm: [0, 0, 0], tool: "fork", parked: false, moving: true, speed_class: "free", fault: null, bodies }, stages: {}, stations: {}, wafers: {}, tools: {}, alarms: [] });
+const TRAJ = { run_id: "r1", fps: 10, frames_total: 3, t0: 0.6, t1: 1185, frames: [frameAt(0.6, 0), frameAt(500, 10), frameAt(1185, 20)] };
+
+describe("performance read-out and playback (MCORE-261)", () => {
+  async function loggedIn(extra: Record<string, Handler> = {}) {
+    vi.useFakeTimers();
+    const all = ["sequence", "graph", "timings", "performance", "trajectory", "plan-request", "run-request", "plan-result"];
+    const sch: Record<string, Handler> = { "GET /schemas": () => [200, { schemas: all }] };
+    for (const n of all) sch[`GET /schemas/${n}`] = () => [200, schema(n)];
+    const { f, calls } = fakeFetch(routes({ ...sch, ...extra }));
+    const s = createAppStore({ restBase: "", fetch: f, socket: socketFactory, now: () => Date.now() }, "http://cell:8000");
+    expect(await s.actions.login("op", "pw")).toBe(true);
+    return { s, calls };
+  }
+
+  it("loads the timings; classic is the default, an unavailable one is never selected", async () => {
+    const { s, calls } = await loggedIn();
+    expect(s.getState().timings.map((t) => t.name)).toEqual(["classic", "rl-policy"]);
+    expect(s.getState().timing).toBe("classic");
+    s.actions.setTiming("rl-policy");
+    expect(s.getState().timing).toBe("classic");
+    expect(s.getState().messages.at(-1)?.text).toContain("not available");
+    await s.actions.openRecipe("e2e-smoke", [1], 100);
+    expect(calls.find((c) => c.path === "/api/v1/plan")?.body).toMatchObject({ recipe: "e2e-smoke", timing: "classic" });
+  });
+
+  it("refuses a request body that fails its schema before sending it", async () => {
+    const { s, calls } = await loggedIn();
+    await s.actions.openRecipe("e2e-smoke", [9], 100);
+    expect(calls.some((c) => c.path === "/api/v1/plan")).toBe(false);
+    expect(s.getState().messages.at(-1)?.errors?.[0]?.path).toContain("cassette_slots");
+  });
+
+  it("reads the run's performance, refuses one that fails the schema", async () => {
+    const { s } = await loggedIn({ "GET /runs/r1/performance": () => [200, PERF], "GET /runs/bad/performance": () => [200, { ...PERF, summary: { ...PERF.summary, slip: 0 } }] });
+    const p = await s.actions.loadPerformance("r1");
+    expect(p?.cycle_s).toBe(1184.4);
+    expect(s.getState().perf?.summary.min_clearance?.slack_mm).toBe(2.5);
+    expect(await s.actions.loadPerformance("bad")).toBeNull(); // slip must be null, never 0
+    expect(s.getState().messages.at(-1)?.text).toContain("schema");
+  });
+
+  it("loads the read-out when the run ends", async () => {
+    let state = "Execute";
+    const { s } = await loggedIn({
+      "GET /runs/r1/performance": () => [200, PERF],
+      "GET /status": () => [200, { packml: { state, mode: "Production", allowed_commands: [] }, safety: { state: "ok", inputs: {} }, simulated: true, t: 1185, run: null, alarms: [], twin_warnings: [] }],
+    });
+    s.setState({ runId: "r1", runClock: { startT: 0.6, endT: null } });
+    state = "Complete";
+    await s.actions.refreshStatus();
+    await vi.waitFor(() => expect(s.getState().perf?.run_id).toBe("r1"));
+  });
+
+  it("plays a recorded run in the player without touching the live buffer, then returns to live", async () => {
+    const { s } = await loggedIn({ "GET /runs/r1/trajectory": () => [200, TRAJ], "GET /runs/none/trajectory": () => [200, { ...TRAJ, frames: [], frames_total: 0 }] });
+    expect(await s.actions.playRun("none")).toBe(false);
+    const ok = await s.actions.playRun("r1");
+    expect(ok, JSON.stringify(s.getState().messages.at(-1))).toBe(true);
+    const c = s.actions.cursor;
+    expect(c.mode).toBe("replay");
+    expect(c.playback?.runId).toBe("r1");
+    expect(c.buffer().span()).toEqual([0.6, 1185]);
+    expect(c.frame()?.arm.joints_deg[0]).toBe(0);
+    c.playing = true;
+    c.speed = 100;
+    c.tick(5);
+    expect(c.frame()?.arm.joints_deg[0]).toBe(10);
+    s.actions.stopPlayback();
+    expect(c.mode).toBe("live");
+    expect(c.buffer()).toBe(s.actions.frames);
+    expect(s.getState().playbackRunId).toBeNull();
   });
 });

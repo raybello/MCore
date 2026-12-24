@@ -235,11 +235,13 @@ class CheckResult:
     violations: list[PairResult] = field(default_factory=list)
     joint_margin_deg: float = 180.0
     messages: list[str] = field(default_factory=list)
+    tilt_max_deg: float | None = None   # largest paddle tilt from level on the samples, with a wafer (MCORE-261)
 
     def as_dict(self) -> dict:
         return {"ok": self.ok, "status": self.status, "joint_margin_deg": round(self.joint_margin_deg, 2),
                 "violations": [v.as_dict() for v in self.violations], "messages": self.messages,
-                "pairs": [p.as_dict() for p in self.min_by_pair]}
+                "pairs": [p.as_dict() for p in self.min_by_pair],
+                "tilt_max_deg": None if self.tilt_max_deg is None else round(self.tilt_max_deg, 2)}
 
 
 def _hull(points: np.ndarray):
@@ -1328,6 +1330,7 @@ class Twin:
         lim = bound - self.TILT_PLAN_MARGIN_DEG if plan else bound
         pts = dense_samples(samples, self.TILT_PLAN_DENSE_DEG) if plan else samples
         tilt = max(self.paddle_tilt_deg(q) for q in pts)
+        r.tilt_max_deg = tilt if r.tilt_max_deg is None else max(r.tilt_max_deg, tilt)   # the read-out (MCORE-261)
         if tilt <= lim:
             return r
         r.violations = list(r.violations) + [PairResult("wafer", "paddle-tilt", "paddle tilt from level [deg]",
@@ -1591,6 +1594,8 @@ class Twin:
         worst = max(results, key=lambda r: rank[r.status])
         out = CheckResult(all(r.ok for r in results), worst.status,
                           joint_margin_deg=min(r.joint_margin_deg for r in results))
+        tilts = [r.tilt_max_deg for r in results if r.tilt_max_deg is not None]
+        out.tilt_max_deg = max(tilts) if tilts else None
         best: dict[tuple, PairResult] = {}
         for r in results:
             for p in r.min_by_pair:
@@ -1644,7 +1649,8 @@ class Twin:
                                  f"path={[[round(v, 3) for v in q] for q in ([q_start] if q_start else []) + list(path_deg)]}: "
                                  + "; ".join(diff))
             out = CheckResult(False, "red", list(ref.min_by_pair), list(ref.violations), ref.joint_margin_deg,
-                              list(ref.messages) + ["twin shadow: native and Python checkers disagree (refused)"])
+                              list(ref.messages) + ["twin shadow: native and Python checkers disagree (refused)"],
+                              tilt_max_deg=ref.tilt_max_deg)
             return out
         return ref
 

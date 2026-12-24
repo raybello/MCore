@@ -47,7 +47,7 @@ export const test = base.extend<object, WorkerFixtures>({
         await use(page);
         await app.close();
       } else {
-        const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+        const browser = await chromium.launch({ args: glArgs() });
         const ctx = await browser.newContext({ viewport: { width: 1600, height: 960 }, acceptDownloads: true });
         const page = await ctx.newPage();
         await page.goto(`${cellUrl(cell)}/`);
@@ -60,6 +60,15 @@ export const test = base.extend<object, WorkerFixtures>({
 });
 
 export { expect };
+
+/**
+ * WebGL for the headless Chromium: software (SwiftShader) on CI runners, which have no GPU; on a Mac outside CI the
+ * Apple GPU through ANGLE Metal: SwiftShader drew the 558k-triangle cell on 6+ cores there and pushed the shared
+ * workstation's load past 15 (AGENTS.md 7a).
+ */
+export function glArgs(): string[] {
+  return process.platform === "darwin" && !process.env.CI ? ["--use-angle=metal"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
+}
 
 export async function login(page: Page, user = "op"): Promise<void> {
   const u = USERS[user]!;
@@ -94,6 +103,24 @@ export async function apiSession(base: string, user: string): Promise<{ token: s
       return (await x.json()) as unknown;
     },
   };
+}
+
+/**
+ * Put a served cell back to the state the flows start from (Production, no run, nobody holding the lock), through an
+ * engineer session. Runs before each attempt of the flows: a retry after a failure otherwise starts on the state the
+ * failed attempt left (mode Manual, the lock with another operator), and fails for that reason alone.
+ */
+export async function resetCell(base: string): Promise<void> {
+  const eng = await apiSession(base, "eng");
+  const get = async (path: string) =>
+    (await (await fetch(`${base}/api/v1${path}`, { headers: { authorization: `Bearer ${eng.token}` } })).json()) as { packml: { state: string; mode: string } };
+  await eng.post("/control/acquire", { force: true });
+  let st = (await get("/status")).packml;
+  if (["Execute", "Held", "Holding", "Unholding", "Starting", "Suspended"].includes(st.state)) await eng.post("/command", { command: "Abort" });
+  for (let i = 0; i < 60 && (st = (await get("/status")).packml).state === "Aborting"; i++) await new Promise((r) => setTimeout(r, 500));
+  if (st.state === "Aborted") await eng.post("/command", { command: "Clear" });
+  if (st.mode !== "Production") await eng.post("/mode", { mode: "Production" });
+  await eng.post("/control/release");
 }
 
 export async function viewStats(page: Page): Promise<{ red: string[]; amber: string[]; parts: number; bodies: number; triangles: number; fps: number }> {

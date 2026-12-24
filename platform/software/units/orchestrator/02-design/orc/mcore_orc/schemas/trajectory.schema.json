@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcore.local/schemas/trajectory.schema.json",
+  "title": "MCore run trajectory (GET /api/v1/runs/{id}/trajectory, MCORE-261)",
+  "description": "The simulated run on the virtual clock, as /ws/state frames with arm.bodies, for 3D playback.",
+  "type": "object",
+  "required": [
+    "run_id",
+    "frames_total",
+    "frames"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "fps": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "frames_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "t0": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "t1": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "title": "OrcTrajectoryFrame",
+        "type": "object",
+        "required": [
+          "t",
+          "seq",
+          "packml",
+          "arm",
+          "stations",
+          "wafers",
+          "tools",
+          "alarms"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "t": {
+            "type": "number"
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "packml": {
+            "type": "object",
+            "required": [
+              "state",
+              "mode"
+            ],
+            "properties": {
+              "state": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              }
+            }
+          },
+          "arm": {
+            "type": "object",
+            "required": [
+              "joints_deg",
+              "tcp_mm",
+              "tool",
+              "parked",
+              "moving",
+              "speed_class",
+              "fault",
+              "bodies"
+            ],
+            "properties": {
+              "joints_deg": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 6,
+                "maxItems": 6
+              },
+              "tcp_mm": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "tool": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "parked": {
+                "type": "boolean"
+              },
+              "moving": {
+                "type": "boolean"
+              },
+              "speed_class": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "fault": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bodies": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 16,
+                  "maxItems": 16
+                }
+              }
+            }
+          },
+          "stages": {
+            "type": "object"
+          },
+          "stations": {
+            "type": "object"
+          },
+          "wafers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "tools": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "alarms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
