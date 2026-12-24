@@ -39,6 +39,19 @@ rights**, from a normal PowerShell window of the user `raymo`.
   rebuilds the twin pack on every run.
 * **What it outputs.** One commit with the images and benchmark JSON that changed, "[MCORE-266] Update isaac-rl
   visuals [skip ci]". It is pushed back to the branch that triggered the run (`main` for a push).
+  * **Only real changes are committed.** Every run rewrites all its outputs, and they never come out bit-identical:
+    the benchmarks carry timestamps, commit SHAs, wall times and VRAM readings, and GPU renders and simulations vary
+    slightly between runs. Before `git add`, the commit step runs `tools/visuals_dedupe.py --apply`. It restores every
+    file that differs from the committed one only by that noise and prints one line per file (`COMMIT` or `skip`, with
+    the reason).
+  * **Benchmark JSON:** the volatile keys are ignored. Text, integers and true/false values must match exactly: input
+    hashes such as `transits_geometry_hash16`, pass flags and counts. Decimal numbers must match within a small
+    tolerance.
+  * **`.md` reports:** a report follows its JSON. A change of its wording or layout is still committed.
+  * **Images:** compared by pixels, frame count and frame timing.
+  * New or deleted files are always committed. The exact keys and tolerances are at the top of the tool.
+  * A run with unchanged inputs prints "visuals unchanged" and commits nothing.
+  * A failing generator still stops the job before the commit step.
 * **How it cleans up after itself.** The last step always runs, even after a failure:
   * It stops the Python and Kit processes the job started from its own checkout. Training runs from the training
     worktree and is never touched.
@@ -199,5 +212,7 @@ queue jobs that never start.
 | Fails at "Verify the native twin and SW-ORC are built from this checkout" | "not built from this checkout": the twin-native source changed since the last rebuild. [Rebuild the native twin](#rebuild-the-native-twin), then run the workflow again. "SW-ORC copy in the preset environment": a venv holds `mcore_orc` or `mcore_isaac_rl` outside the checkout; uninstall it there (ask the owner first). |
 | Phase 3 stops after `verify_p3_clearance.py` (exit 1) | The GPU evaluator missed a native-twin violation (false negatives > 0) or a rule or pair differs. `benchmarks/p3_clearance_parity.json` in the step's checkout lists `fn_cases`. First check the native twin is current (the step before); otherwise it is an evaluator bug for SW-ORC, never a reason to skip the gate. |
 | A generator step fails | Read the step log. A stale twin pack (`StalePackError`) is rebuilt by the Phase 3 step; Isaac Sim errors are in the step log and `%LOCALAPPDATA%\ov\pkg`. |
+| A real change was not committed (`skip` in the commit step log) | The change is within the noise tolerance of `tools/visuals_dedupe.py`. Check the logged reason. If a field is wrongly listed as volatile or a tolerance is too loose, fix it in the tool (with a test in `tools/tests/test_visuals_dedupe.py`) by PR. |
+| Every run still commits the same file | The file has noise the tool does not know about. The `COMMIT` line names the first differing field or the pixel statistics. Add the field to `VOLATILE_KEYS` only if it is a wall time, hardware reading or bookkeeping value, never a result. |
 | C: disk low | The run summary shows C: free before and after. Check `_work` (pruned to one checkout) and `.work` folders outside the runner. |
 | Leftover `python.exe` / `kit.exe` after a run | The run summary counts them. The cleanup only stops processes started from the job's checkout: stop others by hand, never a training run. |
