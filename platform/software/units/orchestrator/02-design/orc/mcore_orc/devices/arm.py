@@ -19,7 +19,6 @@ Two more gates live here, in every mode, because every move passes this driver:
 """
 from __future__ import annotations
 
-import itertools
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -28,6 +27,7 @@ import numpy as np
 import yaml
 
 from .. import kinematics as K
+from .. import timing as T
 from ..clock import Clock
 from .base import DeviceError
 
@@ -88,6 +88,7 @@ class ArmSim:
     off_drift_deg: np.ndarray | None = None   # test hook: joint drift while the servos are off (plant)
     enable_jump_deg: np.ndarray | None = None  # test hook: joint jump when the servos are re-enabled (plant)
     torque_log: list = field(default_factory=list)   # (t, "off" | "on") for the tests and the run record
+    timing: T.TimingModel = field(default_factory=lambda: T.get(T.DEFAULT))  # MCORE-261 timing selector
 
     def set_torque(self, on: bool, t: float = 0.0) -> None:
         """Servo enable / disable. Enable commands the measured joints (no step to an old setpoint)."""
@@ -104,12 +105,8 @@ class ArmSim:
         if not self.torque:
             raise RuntimeError("ArmSim: move commanded with the servos disabled")
         pts = [self.q] + [np.asarray(p, float) for p in path]
-        tm = K.tool_model(self.tool)
-        durs = []
-        for a, b in itertools.pairwise(pts):
-            la = np.linalg.norm(K.tcp(b, tm)[0] - K.tcp(a, tm)[0]) * 1000.0
-            ja = float(np.max(np.abs(b - a))) / K.D2R
-            durs.append(max(la / speed_mm_s, ja / JOINT_SPEED_DEG_S, 1e-3))
+        # the selected timing, every segment clamped to its speed-class cap (timing.segment_durations, design 7)
+        durs = T.segment_durations(self.timing, pts, speed_mm_s, K.tool_model(self.tool))
         self.traj = _Traj(pts, durs)
         self.stopped = False
 
@@ -203,16 +200,25 @@ class ArmDriver:
                                                     f"parked {self._at_park(q1)}, fault {self.b.fault})")
 
     def estimate_s(self, path_deg: list[list[float]], speed_class: str, q_start: list[float] | None = None) -> float:
-        """Duration of a joint path with the simulator's timing law (TCP length / speed, joint angle / joint speed)."""
+        """Duration of a joint path with the arm's timing (the selected one, clamped to the speed-class caps;
+        classic = TCP length / speed, joint angle / joint speed)."""
         tm = K.tool_model(self.b.tool)
         pts = [K.rad(q_start if q_start is not None else self.state().q_deg)] + [K.rad(q) for q in path_deg]
-        t = 0.0
         if speed_class == "lead-in":
             return LEAD_IN_S
-        for a, b in itertools.pairwise(pts):
-            la = float(np.linalg.norm(K.tcp(b, tm)[0] - K.tcp(a, tm)[0])) * 1000.0
-            t += max(la / SPEED_MM_S[speed_class], float(np.max(np.abs(b - a))) / K.D2R / JOINT_SPEED_DEG_S, 1e-3)
-        return t
+        model = getattr(self.b, "timing", None) or T.get(T.DEFAULT)
+        return float(sum(T.segment_durations(model, pts, SPEED_MM_S[speed_class], tm)))
+
+    def set_timing(self, name: str | None) -> str:
+        """Select the arm timing for the next moves (MCORE-261). Unknown or unavailable names raise TimingError."""
+        if self.b.moving():
+            raise DeviceError(self.name, "ARM_BUSY", "timing changes only while the arm is still")
+        self.b.timing = T.get(name)
+        return self.b.timing.name
+
+    @property
+    def timing(self) -> str:
+        return self.b.timing.name
 
     def set_tool(self, name: str | None) -> None:
         self.b.tool = name

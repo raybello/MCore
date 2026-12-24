@@ -6,7 +6,7 @@ import { ApiError, OrcApi, type FetchLike } from "@/lib/api";
 import { buildActivities, type ActivityNode, type StepLike } from "@/lib/activities";
 import { refuseCountdown } from "@/lib/control";
 import { planHighlights, stepsKey, type Highlights } from "@/lib/plan";
-import { FrameBuffer, ReplayCursor } from "@/lib/replay";
+import { FrameBuffer, ReplayCursor, bufferFrom } from "@/lib/replay";
 import { NO_RUN, runEnded, type RunClock } from "@/lib/timeline";
 import { breakpointHit, type WatchList } from "@/lib/signals";
 import { ReconnectingSocket, wsUrl, type LinkState, type SocketFactory } from "@/lib/socket";
@@ -18,12 +18,15 @@ import type {
   CellStatus,
   ControlState,
   FieldError,
+  OrcPerformance,
+  OrcTimingInfo,
   PackMLMode,
   PlanResult,
   RecipeInfo,
   Role,
   SequenceStep,
   StateFrame,
+  StateFrameData,
   TwinScene,
 } from "@/types/api";
 import type { ThemeName } from "@/lib/tokens";
@@ -88,7 +91,21 @@ export interface AppState {
   panels: { left: boolean; right: boolean };
   /** cell-clock start / end of the current program's run (player readout, PM review fix 1) */
   runClock: RunClock;
+  /** arm timing for dry runs and runs (MCORE-261): classic by default, the only working option for now */
+  timing: string;
+  timings: OrcTimingInfo[];
+  /** performance read-out of the last finished run (GET /runs/{id}/performance) */
+  perf: OrcPerformance | null;
+  perfBusy: boolean;
+  /** a recorded run loaded into the player (GET /runs/{id}/trajectory) */
+  playbackRunId: string | null;
 }
+
+/** Frames asked for a playback (SW-ORC keeps every hand-off frame and thins the motion in between): ~10 MB for TV-1. */
+export const PLAYBACK_FRAMES = 8000;
+
+/** Shown until GET /timings answers: the built-in default only. */
+export const DEFAULT_TIMINGS: OrcTimingInfo[] = [{ name: "classic", description: "every segment at its speed-class cap", available: true, default: true }];
 
 export interface Deps {
   restBase: string;
@@ -147,6 +164,11 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
     stepThrough: false,
     panels: { left: true, right: true },
     runClock: NO_RUN,
+    timing: "classic",
+    timings: DEFAULT_TIMINGS,
+    perf: null,
+    perfBusy: false,
+    playbackRunId: null,
   }));
 
   const api = new OrcApi({ base: deps.restBase, fetch: deps.fetch, onUnauthorized: () => void actions.logout("session expired or revoked (401)") });
@@ -162,6 +184,13 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
   function fail(e: unknown, what: string): void {
     if (e instanceof ApiError) say("error", `${what}: ${e.message}`, e.errors);
     else say("error", `${what}: ${e instanceof Error ? e.message : String(e)}`);
+  }
+
+  /** JSON Schema check of a request body before it is sent (SW-ORC schemas plan-request / run-request). */
+  function requestErrors(schema: string, body: unknown): boolean {
+    const errs = validator.hasDocument(schema) ? validator.validateDocument(schema, body) : [];
+    if (errs.length) say("error", `Request does not match the SW-ORC schema '${schema}'`, errs);
+    return errs.length > 0;
   }
 
   function rebuildTree(): void {
@@ -243,6 +272,7 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
       } catch (e) {
         fail(e, "Loading the cell catalogue");
       }
+      await actions.loadTimings();
       await actions.refreshStatus();
       await actions.refreshControl();
       const origin = get().cellOrigin;
@@ -280,8 +310,11 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
       try {
         const status = await api.status();
         const rc = get().runClock;
-        if (rc.startT !== null && rc.endT === null && runEnded(status.packml.state) && status.t >= rc.startT)
+        if (rc.startT !== null && rc.endT === null && runEnded(status.packml.state) && status.t >= rc.startT) {
           set({ runClock: { startT: rc.startT, endT: frames.last()?.t ?? status.t } });
+          const rid = get().runId;
+          if (rid) void actions.loadPerformance(rid); // the read-out of the run that just ended (MCORE-261)
+        }
         set({ status });
       } catch (e) {
         if (!(e instanceof ApiError && e.status === 401)) set({ status: get().status });
@@ -382,8 +415,9 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
           await actions.dryRunRecipe(slots, waferD, forceRecompute);
           return;
         }
+        if (requestErrors("plan-request", { recipe: name, cassette_slots: slots, wafer_d_mm: waferD, timing: get().timing })) return;
         set({ planBusy: true });
-        const [doc, plan] = await Promise.all([api.recipe(name), api.planRecipe(name, slots, waferD, forceRecompute)]);
+        const [doc, plan] = await Promise.all([api.recipe(name), api.planRecipe(name, slots, waferD, forceRecompute, get().timing)]);
         const steps: StepLike[] = plan.steps.map((s) => ({ id: s.id, action: s.action, args: {}, wafer: s.id.includes(".") ? s.id.split(".")[0] : null }));
         set({
           program: { kind: "recipe", name: doc.name, version: doc.version, steps },
@@ -408,9 +442,10 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
     async dryRunRecipe(slots: number[], waferD: number, forceRecompute = false): Promise<PlanResult | null> {
       const p = get().program;
       if (!p || p.kind !== "recipe") return null;
+      if (requestErrors("plan-request", { recipe: p.name, cassette_slots: slots, wafer_d_mm: waferD, timing: get().timing })) return null;
       set({ planBusy: true });
       try {
-        const plan = await api.planRecipe(p.name, slots, waferD, forceRecompute);
+        const plan = await api.planRecipe(p.name, slots, waferD, forceRecompute, get().timing);
         // the scheduled list (per wafer ids W01.load ...) replaces the recipe outline
         const steps: StepLike[] = plan.steps.map((s) => ({ id: s.id, action: s.action, args: {}, wafer: s.id.includes(".") ? s.id.split(".")[0] : null }));
         set({ program: { ...p, steps }, plan, planKey: stepsKey({ recipe: p.name, slots, waferD }), highlights: planHighlights(plan, null) });
@@ -435,7 +470,7 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
       actions.setProgram({ kind: "sequence", name, steps });
       set({ planBusy: true });
       try {
-        const plan = await api.planSteps(steps);
+        const plan = await api.planSteps(steps, false, get().timing);
         set({ plan, planKey: stepsKey(steps), highlights: planHighlights(plan, null) });
         rebuildTree();
         const bad = plan.steps.find((s) => s.status !== "ok");
@@ -460,11 +495,12 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
       const p = get().program;
       if (!p) return;
       try {
-        set({ runSteps: {}, currentStep: null });
-        const r =
-          p.kind === "recipe"
-            ? await api.startRecipe(p.name, p.version, slots, waferD)
-            : await api.startSteps(p.steps.map((s) => ({ id: s.id, action: s.action, args: s.args ?? {}, label: s.label })));
+        const timing = get().timing;
+        const seq = p.steps.map((s) => ({ id: s.id, action: s.action, args: s.args ?? {}, label: s.label }));
+        const body = p.kind === "recipe" ? { recipe: p.name, version: p.version, cassette_slots: slots, wafer_d_mm: waferD, timing } : { steps: seq, timing };
+        if (requestErrors("run-request", body)) return;
+        set({ runSteps: {}, currentStep: null, perf: null });
+        const r = p.kind === "recipe" ? await api.startRecipe(p.name, p.version, slots, waferD, timing) : await api.startSteps(seq, timing);
         set({ runId: r.run_id });
         say("ok", `Run ${r.run_id} started (${r.steps} steps)`);
         await actions.refreshStatus();
@@ -519,6 +555,79 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
       } catch (e) {
         fail(e, "Simulation speed");
       }
+    },
+
+    /** GET /timings, schema-checked; an unavailable timing is listed but never selectable (MCORE-261). */
+    async loadTimings(): Promise<void> {
+      try {
+        const t = await api.timings();
+        const errs = validator.hasDocument("timings") ? validator.validateDocument("timings", t) : [];
+        if (errs.length) {
+          say("warn", "Timings from the cell do not match the schema", errs);
+          return;
+        }
+        const cur = t.timings.find((x) => x.name === get().timing && x.available) ? get().timing : t.default;
+        set({ timings: t.timings, timing: cur });
+      } catch (e) {
+        fail(e, "Loading the arm timings");
+      }
+    },
+
+    setTiming(name: string): void {
+      const t = get().timings.find((x) => x.name === name);
+      if (!t || !t.available) {
+        say("error", `Timing '${name}' is not available`);
+        return;
+      }
+      set({ timing: name });
+    },
+
+    /** The run's performance read-out, schema-checked (MCORE-261). */
+    async loadPerformance(runId: string): Promise<OrcPerformance | null> {
+      set({ perfBusy: true });
+      try {
+        const p = await api.performance(runId);
+        const errs = validator.hasDocument("performance") ? validator.validateDocument("performance", p) : [];
+        if (errs.length) {
+          say("error", "Performance read-out does not match the SW-ORC schema", errs);
+          return null;
+        }
+        set({ perf: p });
+        return p;
+      } catch (e) {
+        fail(e, "Performance read-out");
+        return null;
+      } finally {
+        set({ perfBusy: false });
+      }
+    },
+
+    /** Load a recorded run into the 3D player (replay; nothing is sent to the cell). */
+    async playRun(runId: string): Promise<boolean> {
+      try {
+        const tr = await api.trajectory(runId, PLAYBACK_FRAMES);
+        const errs = validator.hasDocument("trajectory") ? validator.validateDocument("trajectory", tr) : [];
+        if (errs.length) {
+          say("error", "Trajectory does not match the SW-ORC schema", errs);
+          return false;
+        }
+        if (tr.frames.length < 2) {
+          say("warn", `Run ${runId} has no recorded trajectory (real runs and runs before MCORE-261 have none)`);
+          return false;
+        }
+        cursor.load(bufferFrom(tr.frames as unknown as StateFrameData[]), { runId, label: runId });
+        set({ playbackRunId: runId });
+        say("info", `Playback of run ${runId}: ${tr.frames.length} frames, ${Math.round((tr.t1 ?? 0) - (tr.t0 ?? 0))} s of cell time`);
+        return true;
+      } catch (e) {
+        fail(e, "Trajectory");
+        return false;
+      }
+    },
+
+    stopPlayback(): void {
+      cursor.goLive();
+      set({ playbackRunId: null });
     },
 
     setRunParams(slots: number[], waferD: number): void {

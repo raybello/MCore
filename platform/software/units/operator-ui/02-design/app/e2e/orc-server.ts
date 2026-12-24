@@ -40,18 +40,23 @@ export function writeUsers(dataDir: string): void {
 }
 
 export async function startCell(project: keyof typeof PORTS): Promise<ChildProcess> {
-  const data = join(APP_DIR, "e2e", ".orc-data", project);
+  return startCellAt(project, PORTS[project]);
+}
+
+/** A fresh simulated cell (own data folder, test users) on `port`; resolves once /health answers. */
+export async function startCellAt(name: string, port: number): Promise<ChildProcess> {
+  const data = join(APP_DIR, "e2e", ".orc-data", name);
   rmSync(data, { recursive: true, force: true });
   writeUsers(data);
   const p = spawn(
     PY,
-    ["-m", "mcore_orc.cli", "serve", "--sim", "--host", "127.0.0.1", "--port", String(PORTS[project]), "--speed", "1", "--data", data, "--ui-dir", join(APP_DIR, "out")],
+    ["-m", "mcore_orc.cli", "serve", "--sim", "--host", "127.0.0.1", "--port", String(port), "--speed", "1", "--data", data, "--ui-dir", join(APP_DIR, "out")],
     { env: env(), stdio: ["ignore", "pipe", "pipe"], cwd: ORC_DIR },
   );
   let log = "";
   p.stdout?.on("data", (d: Buffer) => (log += d.toString()));
   p.stderr?.on("data", (d: Buffer) => (log += d.toString()));
-  const url = cellUrl(project);
+  const url = `http://127.0.0.1:${port}`;
   const t0 = Date.now();
   while (Date.now() - t0 < 300_000) { // twin build + start-up validation; slow on a loaded workstation
     if (p.exitCode !== null) throw new Error(`SW-ORC exited (${p.exitCode}):\n${log}`);

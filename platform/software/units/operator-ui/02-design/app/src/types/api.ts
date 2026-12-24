@@ -1,7 +1,10 @@
 // Response shapes of the SW-ORC API (design §10, platform/software/units/orchestrator/02-design/design.md) and the
 // additive display endpoints of SW-UI design §9. The documents the app sends (sequence, recipe, graph) are the
 // generated types in orc-schemas.generated.ts (SW-UI-R18); these are the engine's answers.
-import type { OrcSequence } from "./orc-schemas.generated";
+import type { OrcClearance, OrcPerfSummary, OrcSequence, OrcStepPerf } from "./orc-schemas.generated";
+
+/** Performance read-out (MCORE-261): generated from the SW-ORC schemas performance / plan-result / timings / trajectory. */
+export type { OrcClearance, OrcPerfSummary, OrcPerformance, OrcStepPerf, OrcTimingInfo, OrcTimings, OrcTrajectory } from "./orc-schemas.generated";
 
 export type Role = "viewer" | "operator" | "engineer";
 export type PackMLMode = "Production" | "Manual" | "Maintenance";
@@ -102,6 +105,11 @@ export interface PlanMotion {
   joint_margin_deg: number;
   violations: Violation[];
   parts: string[];
+  /** read-out (MCORE-261): tightest clearance to the cell and to the arm itself against the rule, paddle tilt */
+  min_clearance?: OrcClearance | null;
+  min_self?: OrcClearance | null;
+  tilt_deg?: number | null;
+  tilt_bound_deg?: number | null;
 }
 
 export interface PlanStep {
@@ -114,6 +122,7 @@ export interface PlanStep {
   checks: string[];
   start_s: number;
   est_s?: number;
+  perf?: OrcStepPerf;
 }
 
 export interface PlanCacheInfo {
@@ -129,6 +138,9 @@ export interface PlanResult {
   steps: PlanStep[];
   est_total_s: number;
   cache?: PlanCacheInfo;
+  summary?: OrcPerfSummary;
+  /** the arm timing the run will use (GET /timings; classic by default) */
+  timing?: string;
 }
 
 export interface StateFrameData {

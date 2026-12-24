@@ -52,6 +52,8 @@ _SOURCE_FILES = (
     "interlocks.py",
     "recipes_lib.py",
     "plan_cache.py",
+    "performance.py",
+    "timing.py",
     "twin/validator.py",
     "twin/geometry.py",
     "twin/exclusions.py",
@@ -254,6 +256,7 @@ def _encode_check(c: CheckResult) -> dict:
         "violations": [_encode_pair(p) for p in c.violations],
         "joint_margin_deg": _enc_float(c.joint_margin_deg),
         "messages": list(c.messages),
+        "tilt_max_deg": None if c.tilt_max_deg is None else _enc_float(c.tilt_max_deg),
     }
 
 
@@ -265,6 +268,7 @@ def _decode_check(d: dict) -> CheckResult:
         violations=[_decode_pair(p) for p in d.get("violations", [])],
         joint_margin_deg=_dec_float(d.get("joint_margin_deg", 180.0)),
         messages=list(d.get("messages", [])),
+        tilt_max_deg=None if d.get("tilt_max_deg") is None else _dec_float(d["tilt_max_deg"]),
     )
 
 

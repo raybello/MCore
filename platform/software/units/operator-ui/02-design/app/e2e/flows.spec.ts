@@ -3,9 +3,14 @@
 // collision (step and parts red), node-graph build and export, rejected uploads, take-over.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { apiSession, bodyMatrix, expect, login, packml, takeControl, test, viewStats } from "./fixtures";
+import { apiSession, bodyMatrix, expect, login, packml, resetCell, takeControl, test, viewStats } from "./fixtures";
 
 test.describe.configure({ mode: "serial" });
+
+// every attempt starts from a clean cell state (a CI retry used to start in Manual with the lock elsewhere)
+test.beforeAll(async ({ cellUrl }) => {
+  await resetCell(cellUrl);
+});
 
 async function waitState(page: import("@playwright/test").Page, state: string, timeout = 60_000): Promise<void> {
   await expect(page.getByTestId("packml-state")).toHaveText(state, { timeout });
@@ -149,13 +154,16 @@ test("rejected uploads: schema error at the field path, file type, SW-ORC script
 test("take-over: the holder refuses once, then hands over; the app becomes read-only", async ({ app, cellUrl }) => {
   await app.getByTestId("tab-guided").click();
   const other = await apiSession(cellUrl, "op2");
+  // The request stays pending until the holder answers or the requester asks again after 10 s (SW-ORC-R31), so the
+  // dialog may take longer than 10 s to show without the lock moving: on CI the software-GL renderer starves the
+  // page's 1 Hz poll by seconds (main @ 6ac393d: polls 3-7 s apart while the server answered in 5-25 ms).
   await other.post("/control/acquire", { force: false });
-  await expect(app.getByTestId("takeover-dialog")).toBeVisible({ timeout: 10_000 });
+  await expect(app.getByTestId("takeover-dialog")).toBeVisible({ timeout: 30_000 });
   await app.getByTestId("takeover-refuse").click();
   await expect(app.getByTestId("takeover-dialog")).toBeHidden();
   await expect(app.getByTestId("lock-holder")).toContainText("Control: op");
   await other.post("/control/acquire", { force: false });
-  await expect(app.getByTestId("takeover-dialog")).toBeVisible({ timeout: 10_000 });
+  await expect(app.getByTestId("takeover-dialog")).toBeVisible({ timeout: 30_000 });
   await app.getByTestId("takeover-allow").click();
   await expect(app.getByTestId("lock-holder")).toContainText("Control: op2", { timeout: 10_000 });
   await expect(app.getByTestId("cmd-Reset")).toBeDisabled();

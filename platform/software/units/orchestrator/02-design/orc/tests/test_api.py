@@ -163,3 +163,45 @@ def test_stations_twin_cameras_alarms(client):
     client.post("/api/v1/sim/speed?speed=1e9", headers=h)
     client.post("/api/v1/auth/logout", headers=h)
     assert client.get("/api/v1/status", headers=h).status_code == 401
+
+
+def test_timings_performance_and_trajectory(client):
+    """MCORE-261: GET /timings; an unknown or unavailable timing is refused with the valid names (never replaced by
+    classic); a run's performance read-out and its recorded trajectory, both matching their schemas."""
+    import json as _json
+
+    import jsonschema
+
+    from mcore_orc.recipes_lib import SCHEMAS
+    h, _ = login(client, "op", "pw-op")
+    t = client.get("/api/v1/timings", headers=h).json()
+    jsonschema.validate(t, _json.loads((SCHEMAS / "timings.schema.json").read_text()))
+    assert t["default"] == "classic" and [x["name"] for x in t["timings"] if x["available"]] == ["classic"]
+    for bad in ("warp", "rl-policy"):
+        r = client.post("/api/v1/plan", json={"steps": [{"action": "wait", "args": {"s": 1}}], "timing": bad}, headers=h)
+        assert r.status_code == 400 and r.json()["detail"]["valid"] == ["classic"]
+        assert r.json()["detail"]["errors"][0]["path"] == "timing"
+    d = client.post("/api/v1/plan", json={"steps": [{"action": "wait", "args": {"s": 1}}], "timing": "classic"},
+                    headers=h).json()
+    assert d["timing"] == "classic" and d["summary"]["slip"] is None
+    assert client.post("/api/v1/control/acquire", json={"force": False}, headers=h).json()["granted"]
+    client.post("/api/v1/mode", json={"mode": "Manual"}, headers=h)
+    r = client.post("/api/v1/runs", json={"steps": [{"action": "wait", "args": {"s": 1}}], "timing": "warp"}, headers=h)
+    assert r.status_code == 400
+    r = client.post("/api/v1/runs", json={"steps": [{"action": "wait", "args": {"s": 1}}], "timing": "classic"},
+                    headers=h)
+    assert r.status_code == 200, r.text
+    rid = r.json()["run_id"]
+    for _ in range(200):
+        if client.get(f"/api/v1/runs/{rid}", headers=h).json()["run"]["state"] in ("Stopped", "Complete"):
+            break
+        time.sleep(0.05)
+    p = client.get(f"/api/v1/runs/{rid}/performance", headers=h).json()
+    jsonschema.validate(p, _json.loads((SCHEMAS / "performance.schema.json").read_text()))
+    assert p["timing"] == "classic" and p["cycle_s"] == pytest.approx(1.0, abs=0.1)
+    tr = client.get(f"/api/v1/runs/{rid}/trajectory?max_frames=2", headers=h).json()
+    jsonschema.validate(tr, _json.loads((SCHEMAS / "trajectory.schema.json").read_text()))
+    assert tr["frames_total"] >= 2 and len(tr["frames"]) == 2 and "link2" in tr["frames"][0]["arm"]["bodies"]
+    assert client.get("/api/v1/runs/nope/performance", headers=h).status_code == 404
+    assert client.get("/api/v1/runs/nope/trajectory", headers=h).status_code == 404
+    client.post("/api/v1/control/release", headers=h)

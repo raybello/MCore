@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcore.local/schemas/plan-request.schema.json",
+  "title": "MCore dry-run request (POST /api/v1/plan)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "recipe": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 60
+    },
+    "steps": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object"
+      }
+    },
+    "cassette_slots": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "maxItems": 5
+    },
+    "wafer_d_mm": {
+      "type": "number",
+      "minimum": 99.5,
+      "maximum": 100.5
+    },
+    "force_recompute": {
+      "type": "boolean"
+    },
+    "timing": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 40,
+      "description": "arm timing (GET /api/v1/timings); null or absent = classic. An unknown or unavailable name is refused (400)."
+    }
+  }
+}

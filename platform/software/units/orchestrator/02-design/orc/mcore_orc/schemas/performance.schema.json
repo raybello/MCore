@@ -1,0 +1,521 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcore.local/schemas/performance.schema.json",
+  "title": "MCore run performance read-out (MCORE-261)",
+  "description": "GET /api/v1/runs/{id}/performance: the virtual cycle time and, per step, the tightest clearance (least slack to its rule), the paddle tilt against its bound, slip (null) and amber / red.",
+  "type": "object",
+  "required": [
+    "run_id",
+    "recipe",
+    "version",
+    "state",
+    "slots",
+    "simulated",
+    "timing",
+    "cycle_s",
+    "virtual_start_s",
+    "virtual_end_s",
+    "plan_est_s",
+    "plan_status",
+    "summary",
+    "steps",
+    "trajectory"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "recipe": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "state": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "simulated": {
+      "type": "boolean"
+    },
+    "timing": {
+      "type": "string"
+    },
+    "cycle_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "virtual cycle time: first step start to the end of the run, cell clock seconds"
+    },
+    "plan_est_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "plan_status": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "id",
+          "action",
+          "t0",
+          "t1",
+          "duration_s",
+          "result",
+          "status",
+          "perf",
+          "motions"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "action": {
+            "type": "string"
+          },
+          "wafer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "t0": {
+            "type": "number"
+          },
+          "t1": {
+            "type": "number"
+          },
+          "duration_s": {
+            "type": "number"
+          },
+          "result": {
+            "type": "string",
+            "description": "done | refused"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "amber",
+              "red"
+            ]
+          },
+          "perf": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/stepPerf"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "motions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/motion"
+            }
+          }
+        }
+      }
+    },
+    "trajectory": {
+      "type": "object",
+      "required": [
+        "frames"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "frames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fps": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "virtual_start_s": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "virtual_end_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "the cell clock at the end of the run"
+    }
+  },
+  "$defs": {
+    "clearance": {
+      "title": "OrcClearance",
+      "description": "A checked pair against its rule; slack = distance - rule. bound = the twin reports a lower bound (the true distance is at least this).",
+      "type": "object",
+      "required": [
+        "a",
+        "b",
+        "distance_mm",
+        "rule_mm",
+        "slack_mm",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "b_part": {
+          "type": "string"
+        },
+        "distance_mm": {
+          "type": "number"
+        },
+        "rule_mm": {
+          "type": "number"
+        },
+        "slack_mm": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "amber",
+            "red"
+          ]
+        },
+        "bound": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "string",
+          "description": "the motion it is on"
+        },
+        "step": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "step_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "stepPerf": {
+      "title": "OrcStepPerf",
+      "description": "A step's read-out over its motions (MCORE-261).",
+      "type": "object",
+      "required": [
+        "min_clearance",
+        "min_self",
+        "tilt_deg",
+        "tilt_bound_deg",
+        "slip",
+        "slip_reason",
+        "amber",
+        "red"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "min_clearance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility."
+        },
+        "tilt_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tilt_bound_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "slip": {
+          "type": "null",
+          "description": "always null: the SW-ORC twin does not model wafer slip (see slip_reason); never 0"
+        },
+        "slip_reason": {
+          "type": "string"
+        },
+        "amber": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "red": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_self": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound"
+        }
+      }
+    },
+    "summary": {
+      "title": "OrcPerfSummary",
+      "description": "Totals over the steps.",
+      "type": "object",
+      "required": [
+        "status",
+        "amber_steps",
+        "red_steps",
+        "amber_motions",
+        "red_motions",
+        "min_clearance",
+        "min_self",
+        "tilt_deg",
+        "tilt_bound_deg",
+        "tilt_step",
+        "slip",
+        "slip_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "amber",
+            "red"
+          ]
+        },
+        "amber_steps": {
+          "type": "integer"
+        },
+        "red_steps": {
+          "type": "integer"
+        },
+        "amber_motions": {
+          "type": "integer"
+        },
+        "red_motions": {
+          "type": "integer"
+        },
+        "min_clearance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility."
+        },
+        "tilt_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tilt_bound_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tilt_step": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "slip": {
+          "type": "null",
+          "description": "always null: the SW-ORC twin does not model wafer slip (see slip_reason); never 0"
+        },
+        "slip_reason": {
+          "type": "string"
+        },
+        "min_self": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound"
+        }
+      }
+    },
+    "motion": {
+      "title": "OrcMotionPerf",
+      "description": "One checked motion with its read-out.",
+      "type": "object",
+      "required": [
+        "path",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "amber",
+            "red"
+          ]
+        },
+        "joint_margin_deg": {
+          "type": "number"
+        },
+        "min_clearance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility."
+        },
+        "tilt_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tilt_bound_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min_self": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clearance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound"
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/violation"
+          }
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "violation": {
+      "title": "OrcViolation",
+      "type": "object",
+      "required": [
+        "a",
+        "b",
+        "distance_mm",
+        "rule_mm",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "b_part": {
+          "type": "string"
+        },
+        "distance_mm": {
+          "type": "number"
+        },
+        "rule_mm": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "amber",
+            "red"
+          ]
+        },
+        "bound": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

@@ -68,16 +68,51 @@ export class FrameBuffer {
 
 export type PlayerMode = "live" | "replay";
 
-export const REPLAY_SPEEDS = [0.25, 0.5, 1, 2, 4] as const;
+/** Replay speeds; the fast ones are for playing a recorded run trajectory (hours of cell time, MCORE-261). */
+export const REPLAY_SPEEDS = [0.25, 0.5, 1, 2, 4, 10, 30, 100] as const;
 
-/** Replay cursor: advances by wall time x speed and stops at the newest frame. */
+/** A recorded run loaded into the player instead of the live buffer (GET /runs/{id}/trajectory, MCORE-261). */
+export interface Playback {
+  runId: string;
+  label: string;
+}
+
+/** Fill a buffer from a run trajectory (frames in time order). */
+export function bufferFrom(frames: StateFrameData[]): FrameBuffer {
+  const b = new FrameBuffer(Math.max(1, frames.length));
+  for (const f of frames) b.push(f);
+  return b;
+}
+
+/**
+ * Replay cursor: advances by wall time x speed and stops at the newest frame. Its source is the live buffer, or a
+ * recorded run (`load`): then the player plays that run and nothing from the live stream; `goLive` returns.
+ */
 export class ReplayCursor {
   mode: PlayerMode = "live";
   time = 0;
   playing = false;
   speed = 1;
+  playback: Playback | null = null;
+  private frames: FrameBuffer;
 
-  constructor(private readonly frames: FrameBuffer) {}
+  constructor(private readonly live: FrameBuffer) {
+    this.frames = live;
+  }
+
+  /** The buffer the player scrubs (the recorded run while one is loaded, else the live buffer). */
+  buffer(): FrameBuffer {
+    return this.frames;
+  }
+
+  /** Play a recorded run: replay mode at its first frame, paused. */
+  load(buf: FrameBuffer, playback: Playback): void {
+    this.frames = buf;
+    this.playback = playback;
+    this.mode = "replay";
+    this.playing = false;
+    this.time = buf.span()?.[0] ?? 0;
+  }
 
   enterReplay(time?: number): void {
     const span = this.frames.span();
@@ -89,6 +124,8 @@ export class ReplayCursor {
   goLive(): void {
     this.mode = "live";
     this.playing = false;
+    this.frames = this.live;
+    this.playback = null;
   }
 
   seek(time: number): void {
@@ -112,7 +149,7 @@ export class ReplayCursor {
   }
 
   frame(): StateFrameData | undefined {
-    if (this.mode === "live") return this.frames.last();
+    if (this.mode === "live") return this.live.last();
     return this.frames.at(this.frames.indexAt(this.time));
   }
 }

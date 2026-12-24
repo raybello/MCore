@@ -1,17 +1,24 @@
 "use client";
-import { FileDown, FileText, Printer, RefreshCw } from "lucide-react";
+import { FileDown, FileText, Gauge, Printer, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import type { RunRow } from "@/types/api";
+import type { OrcPerformance, RunRow } from "@/types/api";
 import { formatValue } from "@/lib/signals";
-import { desktop, useActions } from "./context";
+import { desktop, useActions, useApp } from "./context";
+import { PerformanceReadout } from "./PerformancePanel";
 
-/** Runs and reports (SW-UI-R02, R31): the SW-ORC run record and its report, exported as HTML or PDF. */
+/**
+ * Runs and reports (SW-UI-R02, R31): the SW-ORC run record, the run's performance read-out (MCORE-261) with playback
+ * of the recorded run in the 3D view, and the report, exported as HTML or PDF.
+ */
 export function RunsView() {
   const a = useActions();
+  const last = useApp((s) => s.perf);
   const [runs, setRuns] = useState<RunRow[]>([]);
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(last?.run_id ?? null);
   const [html, setHtml] = useState<string>("");
   const [steps, setSteps] = useState<Array<Record<string, unknown>>>([]);
+  const [tab, setTab] = useState<"perf" | "report">("perf");
+  const [perf, setPerf] = useState<OrcPerformance | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -30,7 +37,18 @@ export function RunsView() {
     if (!sel) return;
     void a.api.report(sel).then(setHtml, (e) => a.say("error", `Report: ${String(e)}`));
     void a.api.run(sel).then((r) => setSteps(r.steps), () => setSteps([]));
+    setPerf(null);
+    void a.loadPerformance(sel).then(setPerf);
   }, [sel, a]);
+
+  async function play() {
+    if (!sel) return;
+    if (await a.playRun(sel)) {
+      a.setWorkspace("guided");
+      a.cursor.speed = 30;
+      a.cursor.playing = true;
+    }
+  }
 
   async function exportHtml() {
     if (!sel) return;
@@ -85,7 +103,7 @@ export function RunsView() {
                 {runs.map((r) => {
                   const id = String(r.id ?? r.run_id ?? "");
                   return (
-                    <tr key={id} className={sel === id ? "sel" : ""} onClick={() => setSel(id)} style={{ cursor: "pointer" }}>
+                    <tr key={id} className={sel === id ? "sel" : ""} onClick={() => setSel(id)} style={{ cursor: "pointer" }} data-testid={`run-row-${id}`}>
                       <td className="mono">{id}</td>
                       <td>
                         {r.recipe} {r.version}
@@ -118,15 +136,31 @@ export function RunsView() {
         )}
       </div>
       <div className="col" style={{ minHeight: 0, padding: 8 }}>
-        <div className="row">
-          <button className="btn" disabled={!sel} onClick={() => void exportHtml()}>
-            <FileDown /> Export HTML
+        <div className="subtabs" role="tablist">
+          <button className="tab" role="tab" data-testid="tab-perf" aria-selected={tab === "perf"} onClick={() => setTab("perf")}>
+            <Gauge /> Performance
           </button>
-          <button className="btn" disabled={!sel} onClick={() => void exportPdf()}>
-            <Printer /> Export PDF
+          <button className="tab" role="tab" data-testid="tab-report" aria-selected={tab === "report"} onClick={() => setTab("report")}>
+            <FileText /> Report
           </button>
         </div>
-        {sel ? <iframe className="report-frame grow" title="Run report" sandbox="" srcDoc={html} /> : <p className="muted">Select a run.</p>}
+        {tab === "perf" ? (
+          <div className="grow" style={{ overflow: "auto", minHeight: 0 }}>
+            {!sel ? <p className="muted">Select a run.</p> : perf ? <PerformanceReadout perf={perf} onPlay={() => void play()} /> : <p className="muted">Loading the read-out...</p>}
+          </div>
+        ) : (
+          <>
+            <div className="row">
+              <button className="btn" disabled={!sel} onClick={() => void exportHtml()}>
+                <FileDown /> Export HTML
+              </button>
+              <button className="btn" disabled={!sel} onClick={() => void exportPdf()}>
+                <Printer /> Export PDF
+              </button>
+            </div>
+            {sel ? <iframe className="report-frame grow" title="Run report" sandbox="" srcDoc={html} /> : <p className="muted">Select a run.</p>}
+          </>
+        )}
       </div>
     </div>
   );

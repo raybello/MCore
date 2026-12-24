@@ -146,6 +146,7 @@ class Cell:
     events: list = field(default_factory=list)  # (t, kind, data) for the stream and the record
     planner: object = None  # planproc.PlanProcess: dry runs and step planning in their own process (MCORE-248)
     plan_cache: object = None  # plan_cache.PlanCache: safe dry-run cache (MCORE-256)
+    motion_log: list | None = None  # during a run step: every twin check of the step, for the read-out (MCORE-261)
 
     def get_plan_cache(self):
         if self.plan_cache is None:
@@ -231,9 +232,11 @@ class Cell:
         mode: the planner's tilt and clearance margins apply to station motions as to transits (MCORE-266)."""
         self.twin._tilt_plan += 1
         try:
-            return Cell._validate_plan(self, plan, lids, model, tool, locs)   # unbound: tests pass a stand-in cell
+            r = Cell._validate_plan(self, plan, lids, model, tool, locs)   # unbound: tests pass a stand-in cell
         finally:
             self.twin._tilt_plan -= 1
+        _log_motion(self, plan.name, r)
+        return r
 
     def _validate_plan(self, plan, lids=None, model=None, tool="auto", locs=None) -> CheckResult:
         if not plan.ok:
@@ -256,6 +259,7 @@ class Cell:
         self.twin.set_articulation("WET-EXH.shutter", (lids or {}).get("WET-EXH.shutter", 0.0))
         own = P.twin_station(plan.station)
         worst = CheckResult(True, "ok")
+        best: dict[tuple, object] = {}
         rank = {"ok": 0, "amber": 1, "red": 2}
         prev = None
         cur = None
@@ -277,11 +281,18 @@ class Cell:
             prev = seg.q[-1]
             worst.violations += r.violations
             worst.joint_margin_deg = min(worst.joint_margin_deg, r.joint_margin_deg)
+            for pr in r.min_by_pair:   # the closest approach of each pair over the plan (performance read-out)
+                k = (pr.a, pr.b, pr.b_part) if pr.b == "SELF" else (pr.a, pr.b)
+                if k not in best or pr.distance_mm < best[k].distance_mm:
+                    best[k] = pr
+            if r.tilt_max_deg is not None:
+                worst.tilt_max_deg = max(worst.tilt_max_deg or 0.0, r.tilt_max_deg)
             if rank[r.status] > rank[worst.status]:
                 worst.status, worst.ok = r.status, False
         if cur is not None and cur is not locs:
             self.twin.sync_tools(locs)  # leave the scene in the plan's starting state, as before
         worst.messages = [f"{plan.name}: {len(plan.segments)} segments"]
+        worst.min_by_pair = sorted(best.values(), key=lambda p: p.distance_mm)
         self._motion_cache[key] = worst
         return worst
 
@@ -435,7 +446,9 @@ class Cell:
         lift / retract / swing candidates or by RRT-Connect, stored, and re-checked whole."""
         self.twin._tilt_plan += 1   # planner tilt margin on every check of this plan (MCORE-266, SW-ORC Q15)
         try:
-            return self._plan_transit(q_from, q_to, tool, wafer, locs, own, lids, from_station, to_station)
+            out = self._plan_transit(q_from, q_to, tool, wafer, locs, own, lids, from_station, to_station)
+            _log_motion(self, f"transit {from_station or '?'} to {to_station or '?'}", out[1])
+            return out
         finally:
             self.twin._tilt_plan -= 1
 
@@ -707,6 +720,16 @@ class Cell:
                 self.event("process", rec)
                 return out
         self.station_tasks[station] = asyncio.get_running_loop().create_task(wrapped())
+
+
+def _log_motion(cell, path: str, chk) -> None:
+    """Keep the read-out of a twin check made during a run step (`Cell.motion_log`, MCORE-261); a no-op otherwise."""
+    log = getattr(cell, "motion_log", None)
+    if log is None:
+        return
+    from .performance import motion_perf
+    log.append({"path": path, "status": chk.status, "joint_margin_deg": round(chk.joint_margin_deg, 1),
+                **motion_perf(chk, cell.twin.tilt_bound_deg())})
 
 
 TOOL_CHANGE_KINDS = ("couple", "release")

@@ -437,6 +437,21 @@ to the hardware barriers; none of them is a barrier, and no API, mode or script 
       refuses with ARM_E08.
     - Stop and keep-out behave the same with the torque off.
     - The simulated cell reads the seat input from the FW-IO simulator.
+* **Speed-class clamp on every arm timing ([MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/),
+  PM-approved 2026-12-24).** The arm timing (§8.11: "classic" today, a trained speed controller later) decides only
+  how long each segment of a validated path takes. Whatever a timing returns, `timing.segment_durations` raises every
+  segment to at least its classic duration, i.e. TCP length / the segment's speed-class cap (ICD-03 §3.4: free 250,
+  opening 100, corridor 20, final 5, dock 2 mm/s) and largest joint angle / `JOINT_SPEED_DEG_S`.
+    - So no timing can move the TCP faster than its cap or a joint faster than the joint cap.
+    - A duration that is not finite or not positive, or the wrong number of durations, refuses the move
+      (`TimingError`).
+    - The clamp sits in the arm driver path (`ArmSim.plan`, `ArmDriver.estimate_s`), not in the timing, so it holds
+      in every mode and for every caller. The twin check of every move and the keep-outs run before it, unchanged:
+      a timing changes when the arm is on the validated path, never the path.
+    - The cap in development mode (250 mm/s, SYS-016) and every hardware stop (E-stop, ARM STOP, K5) are unchanged.
+    - Tests (`tests/test_timing_perf.py`): a policy stub that asks for 10× the classic speed runs at exactly the
+      classic durations, and every simulated segment keeps TCP speed ≤ its cap; a 2× slower stub takes twice as long;
+      NaN and wrong-length outputs are refused.
 
 ## 8. Digital twin and motion validation (R27, R28)
 
@@ -994,6 +1009,76 @@ moving piece: 35 (the 0.6 mm wafer prism), 85 (a 3 × 10 × 72 mm tine box), 383
 nose). A part inside a closed non-convex mesh is not detectable by distance; the sampling proof is what excludes it on
 the stored paths.
 
+### 8.11 Run performance read-out, arm timing selector and run trajectory ([MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/), 2026-12-24)
+Goal: run any test-vehicle (TV-1) or e2e recipe from SW-UI or the API / CLI, end to end on the simulated cell, and see
+how it performed. Nothing new is checked: the read-out is what the twin already measured on every move (8.3), kept
+per step and summed per run. PM-approved interface additions (§10.2, §16 Q20).
+
+**Read-out** (`performance.py`; `POST /plan` per motion, per step `perf` and a run `summary`; `GET /runs/{id}/performance`):
+* **Virtual cycle time** `cycle_s`: the run's first step start to its end, on the cell clock. A simulated cell
+  started by `mcore-orc run` reads 0.6 s at the first step (IOB settle, `IobSim.start`), so the clock at the end
+  (`virtual_end_s`, what 8.5 quotes as "virtual cycle") is `cycle_s` + 0.6 s there. On a served cell the clock keeps
+  running between runs; `cycle_s` is the number to compare.
+* **Tightest clearance (least slack to its rule)** (API field `min_clearance`, name kept for compatibility): over
+  the closest approach of every pair of a moving body with the cell (stations, fixed structure, walls, deck, detector
+  keep-outs), the pair with the least slack = distance − rule; per motion, then per step (with the motion it is on),
+  then per run (with its step). Designed fits (no rule) are left out; a far-field bound row is marked `bound` (the
+  true distance is at least that). It is **not the smallest distance**: on TV-1 the run's tightest pair is the wafer
+  at 11.24 mm from the raised CTS lid (rule 10, slack 1.24 mm), while step W01.to_pal2 has the fork 1.25 mm from the
+  CUR-HOT M02 plate (rule 0, slack 1.25 mm): closer, but with more slack. Label changed from "Smallest clearance"
+  after the PM review of PR #131 (2026-12-24).
+* **Arm self clearance** (`min_self`): the same over the SELF pairs, without the near pairs (links i, i+2: contact
+  only, proven by the static certificate of 8.3). The self check stops at the first lower bound that clears its rule,
+  so a SELF value is a lower bound. Without this split the near pairs (bound rows at 0.00 mm, rule 0) were always
+  the "smallest".
+* **Tilt**: the largest paddle tilt from level on the checked samples while a wafer is on the fork
+  (`CheckResult.tilt_max_deg`, Python and native through `Twin._with_tilt`), against `rules.wafer_paddle_tilt_deg`.
+* **Slip: null, never 0.** The SW-ORC twin has no wafer slip model (slip needs the friction cone with the path's
+  accelerations; only the Isaac Sim training package evaluates it). The tilt bound is the twin's retention rule.
+* **Amber and red**: counts of motions and steps. Every amber or red still refuses the move (8.3); in a completed run
+  both are 0 by construction, so a non-zero count can only come from a dry run or a refused step.
+* At run time the engine keeps every twin check of a step (`Cell.motion_log`: station plans in `validate_plan`, every
+  transit in `plan_transit`) and stores the read-out with the step (`steps.motion_json`); a refused step keeps the
+  failing check as before.
+
+**Arm timing selector** (`timing.py`; owner decision 2026-12-23):
+* **classic** is the default and the only working option: every segment at its speed-class cap or the joint-speed
+  cap, whichever is slower, i.e. the fastest timing the caps allow and exactly the simulator's earlier law
+  (`test_classic_is_the_old_timing_law`). The baseline the trained speed controller is measured against.
+* **Hook for the trained policy** (the RL training PR, done last; the Gen 2/3 checkpoints are not used, they predate
+  the geometry change of #129): any object with `name`, `description` and
+  `durations(points_rad, speed_mm_s, tool_model) -> list[float]`, registered with `timing.register()`. The slot
+  `rl-policy` is listed by `GET /timings` as unavailable until a policy registers under it.
+* `POST /plan`, `POST /runs` `{"timing": name}`, `mcore-orc run|plan --timing name`, `mcore-orc timings`. An unknown
+  or unavailable name is refused (400, with the valid names); it is never replaced by classic. The run record keeps
+  the timing (`run_meta`); a resumed run keeps its timing.
+* Safety: the speed-class clamp (§7) holds for every timing.
+* The dry-run estimate `est_s` stays the serial plan estimate at the caps (classic); a slower timing only adds to it.
+
+**Run trajectory for 3D playback** (`trajectory.py`; `GET /runs/{id}/trajectory?max_frames=`):
+* While a simulated run executes, `TrajectoryRecorder` (a clock stepper) samples `Cell.snapshot()` on the virtual
+  clock: at most 10 frames per virtual second, and only when something changed (a joint by > 0.01°, a tool, a wafer,
+  a lid or the shutter, the PackML state, an alarm). Lids and shutter are read back from the IOB every virtual second.
+  The engine stores the frames at the end of the run (`frames` table).
+* The endpoint adds `arm.bodies` (the bench 4×4 of every moving body, `twin.export.body_poses`, as `/ws/state`) and
+  thins to `max_frames` keeping every frame where a tool, wafer, lid or state changes. SW-UI asks for 8,000.
+* Size: e2e-smoke 3,650 frames (3.2 MB run record), TV-1 slot 1 16,034 frames (13.9 MB), **TV-1 slots 1-2
+  33,121 frames (28.8 MB run record)**, about 0.9 kB per stored frame; wall time of the 2-wafer run 6 min 19 s.
+* Real (wall-clock) runs record no trajectory; the live stream and its replay buffer show them. Run records written
+  before MCORE-261 load unchanged (no frames, timing classic, steps without a read-out).
+
+**Verified on the three runs of the #129 re-plan** (this machine, Python checker, stored transits, `mcore-orc run
+--report`; `tests/test_e2e.py` and the SW-UI Playwright project `recipes` assert the same numbers):
+
+| run | state | clock at end (8.5) | `cycle_s` | plan est. | tightest clearance to the cell, least slack to its rule (rule) | arm self (rule) | max tilt / bound | amber / red | frames |
+|---|---|---:|---:|---:|---|---|---:|---:|---:|
+| e2e-smoke slot 1 | Complete | 1,185.0 s | 1,184.4 s | 1,204.3 s | wafer to CTS-SPN lid (M07), 11.24 mm (10), step W01.to_cts, place CTS-SPN | base_link to fork-tines ≥ 5.04 mm (5) | 28.9° / 30° | 0 / 0 | 3,650 |
+| TV-1 slot 1 | Complete | 4,307.5 s | 4,306.9 s | 4,038.8 s | the same pair, 11.24 mm (10) | ≥ 5.04 mm (5) | 28.9° / 30° | 0 / 0 | 16,034 |
+| TV-1 slots 1-2 | Complete | 7,130.3 s | 7,129.7 s | 8,052.4 s | the same pair, 11.24 mm (10) | ≥ 5.04 mm (5) | 28.9° / 30° | 0 / 0 | 33,121 |
+
+The clock at the end matches 8.5 exactly for all three; `cycle_s` is 0.6 s less for the reason above. The timing
+change is a refactor of the same law, so no cycle time moved.
+
 ## 9. Recovery and the run record (R04, R05)
 
 ### 9.1 Recovery
@@ -1012,7 +1097,9 @@ SQLite `runs.db` (tables `runs`, `steps`, `setpoints`, `measurements`, `images`,
 under `data/runs/<run_id>/`. A run row carries the recipe name, version and SHA-256, mode, operator, simulated flag,
 lot diameter and slots; each step row its arguments, result, refusals and twin result; events include every PackML
 transition, alarm, station process (start/end) and safe-state action. `GET /runs/{id}/report` gives the HTML report
-(SW-UI renders its own, SW-UI-R02).
+(SW-UI renders its own, SW-UI-R02). MCORE-261 (§8.11) adds `run_meta` (per run: timing, dry-run summary, trajectory
+size) and `frames` (the simulated run on the virtual clock); both are created on open, so older `runs.db` files load,
+and a done step's `motion_json` now holds its twin read-out (`{"motions": [...], "perf": {...}}`).
 
 ## 10. Interface for SW-UI (ICD-06 §6.7 successor, R06, R29–R32)
 
@@ -1049,7 +1136,16 @@ transition, alarm, station process (start/end) and safe-state action. `GET /runs
 | GET | `/cameras/{role}/frame` | latest PNG | viewer |
 | GET | `/cameras/stats` | `{source: isaac\|synthetic, roles: {role: {frames, fps, bridge_to_orc_ms_p50}}}` while the Isaac Sim camera bridge runs ([MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/)) | viewer |
 | GET | **`/twin/scene`**, `/twin/assets/{UNIT}.glb` | the app's 3D scene: per unit the 4×4 placement, GLB URL (same files as assemble_cell), envelope, articulations, tool units, rules | viewer |
-| POST | `/sim/speed?speed=` | simulated cells only: clock speed factor | operator + lock |
+| POST | `/sim/speed?speed=` | simulated cells only: clock speed factor (≥ 1e6 = as fast as it computes) | operator + lock |
+| GET | **`/timings`** | the arm timings: `classic` (default, the only working one), `rl-policy` listed unavailable (schema `timings`; §8.11) | viewer |
+| GET | **`/runs/{id}/performance`** | the run's read-out: `cycle_s`, plan estimate, timing, per step the tightest clearance to the cell and to the arm itself against its rule, tilt / bound, slip (null), amber / red; `summary` (schema `performance`) | viewer |
+| GET | **`/runs/{id}/trajectory?max_frames=`** | the simulated run as `/ws/state` frames with `arm.bodies`, for 3D playback; every hand-off frame kept (schema `trajectory`) | viewer |
+
+`POST /plan` and `POST /runs` take an optional `"timing"` (default classic; an unknown or unavailable name: 400 with
+`valid`); the plan answers with `timing`, a `summary` and per step `perf`, per motion `min_clearance`, `min_self`,
+`tilt_deg`, `tilt_bound_deg` (schemas `plan-request`, `run-request`, `plan-result`). Added for
+[MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/), PM-approved 2026-12-24 (§16 Q20); all optional and
+backward compatible, no requirement or ICD-06 text changed.
 
 ### 10.3 WebSockets
 * **`/ws/state?hz=30..60`** (R30): one JSON frame per tick, `{"type":"state","hz":..,"data":{t, seq,
@@ -1071,7 +1167,8 @@ transition, alarm, station process (start/end) and safe-state action. `GET /runs
 Guided mode = `POST /runs {recipe}` in Production and the step/packml events; advanced mode = Manual + `/plan` +
 `/runs {steps}` or `/manual/action`; highlighting = `/plan` `status` per step and `parts[]` per motion (red contact,
 amber below rule); 3D twin = `/twin/scene` + `/ws/state`; signal monitoring = events + `/stations`; simulation =
-the same endpoints on a simulated cell (`mcore-orc serve --sim`), clock speed from `/sim/speed`.
+the same endpoints on a simulated cell (`mcore-orc serve --sim`), clock speed from `/sim/speed`; how a run performed =
+`/runs/{id}/performance`, and its playback in the 3D view = `/runs/{id}/trajectory` (§8.11).
 
 ## 11. Requirement trace
 
@@ -1128,6 +1225,14 @@ Result at this commit (local, Python 3.12): **49 passed, line coverage 92.0 %**,
 the e2e-smoke and the full TV-1 runs (free-transit legs loaded from `twin/data/transits.json`; without it the planner
 re-plans them, ≈ 10–15 min once).
 
+MCORE-261 (§8.11) adds `tests/test_timing_perf.py` (classic = the earlier timing law for every speed class, the
+catalogue and the 400-style refusals, the speed-class clamp against a policy stub that asks for 10×, a 2× slower stub,
+NaN and wrong-length outputs refused, the read-out helpers, the shared schema definitions, a manual run with its
+read-out and bounded trajectory checked against the schemas, an old run record without frames, the trajectory
+thinning), `test_api.py::test_timings_performance_and_trajectory`, and in `test_e2e.py` the cycle-time checks of
+e2e-smoke, TV-1 slot 1 and a new TV-1 slots 1-2 run (`CLOCK_END_S`: 1,185.0 / 4,307.5 / 7,130.3 s at the end, the
+#129 re-plan; ≈ 2, 5 and 6 min wall time here).
+
 ## 13. Visuals
 * `img/packml_state_model.png`, `img/cell_state_machines.png`: state machines (§2.1, §4).
 * `img/wafer_sequence.png`: sequence of one wafer through the e2e-smoke flow.
@@ -1137,6 +1242,14 @@ re-plans them, ≈ 10–15 min once).
   - `04-build/img/keepout_detectors.png`: the jog refusal at each detector box;
   - `04-build/img/handoff_retreat_check.gif`: the CTS coater retreat walked sample by sample against the WET wall;
   - `04-build/img/arm_atc_park_twin.png`: the ARM-ATC export on the twin arm at park, before and after MCORE-246.
+
+* MCORE-261: the runbook [Run a test vehicle or e2e recipe](../../../../../docs/software/run-a-recipe.md) shows the
+  flow and the read-out from the live app and the recorded runs (`docs/software/tools/runbook_visuals.sh`:
+  `docs/software/img/runbook/rb-01` … `rb-06`).
+
+![Performance read-out of TV-1 slot 1 in SW-UI](../../../../../docs/software/img/runbook/rb-03-performance-readout.png)
+
+![Tightest clearance per step (least slack to its rule)](../../../../../docs/software/img/runbook/rb-06-clearance.png)
 
 ![Detector keep-out: free jog refused before the box](../04-build/img/keepout_detectors.png)
 
@@ -1196,6 +1309,7 @@ Carvera-milled parts. The USB-C link option of Q2 may add a ≈ $20 adapter to t
 | Q18 ([MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/), 2026-12-21) | **The tracking margin on the commanded path.** The owner ruled (2026-12-21) that the clearance rules apply to the executed arm. <br><br>**Margin and drive.** The planner keeps rule + 0.5 mm + D (§8.3). Measured D under the Phase 4 DR (feedforward ±15 %): 10.8 mm with the earlier drive; 2.4 mm with drive mode (c), now the default (integral always with a leak, plus an online gravity scale). In hand-off slow zones (≤ 100 mm/s, 1 s lead-in) D is ≤ 0.7 mm; 0.5 s and 0.3 s lead-ins do not hold (2.1 / 2.2 mm). Self pairs take the normal-projected lever at the closest point (link4-link6 0.06 mm). <br><br>**Held-out set under (c)** (295 references; `twin-native/bench/replan_clearance_c_*`): 146 pass as planned, 57 re-plan, 73 cannot be re-planned, 19 miss at an end pose. Recipe and stored legs (96): 45 pass, 17 re-plan, 30 cannot, 4 miss at an end pose. <br><br>**Causes of the unplannable legs:** the park cradle approach (7), the rack yokes (7), the enclosure columns, roof and walls (13), the WIO-CAS bottom plate (3), base / link1 to the fork neck (3), the PRS-T3D syringe (1). Station hand-off plans: 10 of 12 miss inside the slow zone by 0.12-0.68 mm (WET shutter 3.78 against 4.20 mm; CTS C01 motor; CUR park cradle head; PRS dock bar; WIO-CAS nest). Cycle: +1 s per hand-off (TV-1 +34 s per wafer); the WET window is unchanged at 12.2 s. | For the owner: re-teach the listed approaches and hand-off poses, or make the park, rack and enclosure-near approaches slow zones too; re-derive D when MCORE-273 measures the drive | **Open (owner).** The table (`calcs/plan_clearance_margin.proposed.yaml`) is not shipped; plan mode applies the tilt margin only until the owner decides. No training until then. |
 
 | Q19 ([MCORE-250](https://plane.raybello.com/voltpak/browse/MCORE-250/), 2026-12-23) | **Torque-off at park vs ARM-INT-R06.** R06 asks for the arm "parked and torque-held (or brakes)" during PRS fine operations, so SW-ORC keeps the torque on while a PRS fine step holds the arm. Yet the seated mode near the loop bandwidth matters most during those steps. | Keep R06 as written for rev 1. After bench check B-250 and the tap test, the owner decides whether "seated on the cradle, torque off" may count as the R06 hold. That would be a requirement change for ARM-INT. | **Open (owner): decide after B-250** (owner, 2026-12-23). R06 stays as written, and the shipped default stays torque-held (`config/arm.yaml` `off_when_seated: false`). |
+| Q20 ([MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/), 2026-12-24) | **Interface additions for "run a recipe and see how it performed".** §10 is the normative API reference of ICD-06 §6.7, so the additions were asked first: `GET /timings`, an optional `timing` on `POST /plan` and `POST /runs` (CLI `--timing`), the per-motion / per-step read-out in `POST /plan`, `GET /runs/{id}/performance`, `GET /runs/{id}/trajectory`, and the run-record tables `run_meta`, `frames` | Add them, all optional and backward compatible; no requirement or ICD text changes | **PM-approved 2026-12-24 (change log entry for MCORE-261)** with five conditions, all met: (1) a JSON Schema for every new input and output (`plan-request`, `run-request`, `plan-result`, `performance`, `timings`, `trajectory`) and the SW-UI types regenerated; (2) an unknown or unavailable timing is refused with 400 and the valid names, never replaced by classic, and `GET /timings` marks the unavailable one; (3) slip is null with a documented reason, never 0; (4) the trajectory is decimated to a fixed rate on the virtual clock (10 Hz, on change), its TV-1 slots 1-2 size is stated (§8.11), old run records load; (5) the speed-class clamp is a safety rule in §7, tested with a policy stub that asks for more than the cap |
 
 ## 17. Build stage plan (04-build, after 03-review)
 1. Move `orc/` to `04-build/src/`; `Cell.real()` with udev roles, pyserial-asyncio transports, the ARM-INT driver.

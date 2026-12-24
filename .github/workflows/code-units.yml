@@ -34,7 +34,7 @@ jobs:
     needs: discover
     if: needs.discover.outputs.packages != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 60   # SW-ORC runs e2e-smoke + TV-1 on the real ARM-WEE fork mesh under pytest --cov (~35-40 min)
+    timeout-minutes: 80   # SW-ORC runs e2e-smoke, TV-1 slot 1 and TV-1 slots 1-2 (MCORE-261) under pytest --cov (~40-50 min)
     strategy:
       fail-fast: false
       matrix:
@@ -185,7 +185,7 @@ jobs:
   # Playwright browser downloads are cached.
   operator-ui:
     runs-on: ubuntu-latest
-    timeout-minutes: 50   # a dry run now checks the fixed structure on every transit (SW-ORC-R38): ~4-5 min per cell
+    timeout-minutes: 90   # flows on two cells (~15 min), then the recipes project: e2e-smoke, TV-1 slot 1, slots 1-2 (MCORE-261)
     defaults:
       run:
         working-directory: platform/software/units/operator-ui/02-design/app
@@ -243,7 +243,7 @@ jobs:
         run: pnpm test:coverage
       - name: Build (static export + Electron shell)
         run: pnpm build
-      - name: Playwright e2e (web + Electron) against the SW-ORC simulator
+      - name: Playwright e2e (web + Electron flows, then the recipes) against the SW-ORC simulator
         env:
           MCORE_ORC_PY: python
         run: xvfb-run -a pnpm e2e

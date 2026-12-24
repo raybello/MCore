@@ -21,14 +21,17 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import __version__, paths, planproc
+from . import timing as T
 from .actions import describe
 from .auth import Auth, Session
 from .devices.base import DeviceError
 from .engine import Engine, SequenceError, dry_run, validate_steps
 from .packml import Command, Mode, State, TransitionError
+from .performance import run_performance
 from .recipes_lib import RECIPES, SCHEMAS, list_recipes, load_recipe, parse_recipe, schedule
 from .record import Recorder
 from .sequences import check_upload, compile_any
+from .trajectory import thin, with_bodies
 from .twin import exclusions as twin_exclusions
 from .twin import export as twin_export
 
@@ -48,6 +51,7 @@ class RunBody(BaseModel):
     cassette_slots: list[int] = Field(default_factory=list, max_length=5)
     wafer_d_mm: float | None = Field(None, ge=99.5, le=100.5)
     steps: list[dict] | None = None
+    timing: str | None = Field(None, max_length=40, description="arm timing (GET /timings); default classic")
 
 
 class PlanBody(BaseModel):
@@ -56,6 +60,7 @@ class PlanBody(BaseModel):
     cassette_slots: list[int] = Field(default_factory=lambda: [1], max_length=5)
     wafer_d_mm: float = Field(100.0, ge=99.5, le=100.5)
     force_recompute: bool = False
+    timing: str | None = Field(None, max_length=40, description="arm timing (GET /timings); default classic")
 
 
 class CompileBody(BaseModel):
@@ -82,6 +87,18 @@ class AcquireBody(BaseModel):
 
 class RespondBody(BaseModel):
     allow: bool
+
+
+def timing_error(e: T.TimingError) -> HTTPException:
+    """An unknown or unavailable timing: 400 with the valid names; never replaced by classic (MCORE-261)."""
+    return HTTPException(400, {"errors": [{"path": "timing", "reason": str(e)}], "valid": e.valid})
+
+
+def check_timing(name: str | None) -> str:
+    try:
+        return T.get(name).name
+    except T.TimingError as e:
+        raise timing_error(e) from e
 
 
 def sequence_error(e: SequenceError) -> HTTPException:
@@ -367,19 +384,24 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
         checks every hand-off and transit (minutes for a full recipe). The twin has one user at a time: no dry run
         while a run executes, and no run or manual action while a dry run is in progress (409)."""
         c, eng = state["cell"], state["eng"]
+        timing = check_timing(b.timing)
         if eng.task is not None and not eng.task.done():
             raise HTTPException(409, "a run is executing; dry run after it ends")
         if twin_busy.locked():
             raise HTTPException(409, "a dry run is already in progress")
+        pkey = (b.recipe, tuple(b.cassette_slots), b.wafer_d_mm) if b.recipe else None
 
         if c.planner is not None:  # its own process: the control loop never waits for it (MCORE-248)
             r = _load(b.recipe, None) if b.recipe else None
             async with twin_busy:
                 try:
-                    return await c.planner.plan(c, recipe=r, slots=b.cassette_slots, steps=b.steps,
-                                                d_mm=b.wafer_d_mm, force_recompute=b.force_recompute)
+                    out = await c.planner.plan(c, recipe=r, slots=b.cassette_slots, steps=b.steps,
+                                               d_mm=b.wafer_d_mm, force_recompute=b.force_recompute)
                 except SequenceError as e:
                     raise sequence_error(e) from e
+            out["timing"] = timing
+            state["last_plan"] = (pkey, out)
+            return out
 
         def work():
             try:
@@ -390,13 +412,16 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                     rmeta = {"name": r.name, "version": r.version, "sha256": r.sha256,
                              "slots": list(b.cassette_slots)}
                     return dry_run(c, steps, lot_d_mm=b.wafer_d_mm, model=m,
-                                   force_recompute=b.force_recompute, recipe_meta=rmeta)
-                return dry_run(c, b.steps or [], lot_d_mm=b.wafer_d_mm, force_recompute=b.force_recompute)
+                                   force_recompute=b.force_recompute, recipe_meta=rmeta, timing=timing)
+                return dry_run(c, b.steps or [], lot_d_mm=b.wafer_d_mm, force_recompute=b.force_recompute,
+                               timing=timing)
             except SequenceError as e:
                 raise sequence_error(e) from e
 
         async with twin_busy:
-            return await asyncio.to_thread(work)
+            out = await asyncio.to_thread(work)
+        state["last_plan"] = (pkey, out)
+        return out
 
     def _shadow_with(c, slots):
         from .actions import shadow
@@ -409,6 +434,7 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
     @app.post(f"{API}/runs")
     async def start_run(b: RunBody, s: Session = Depends(controller)):
         c, eng = state["cell"], state["eng"]
+        timing = check_timing(b.timing)
         if twin_busy.locked():
             raise HTTPException(409, "a dry run is in progress")
         try:
@@ -424,7 +450,10 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                 if not c.model.wafers:
                     c.model.load_cassette(b.cassette_slots)
                 steps = schedule(r, b.cassette_slots, c, b.wafer_d_mm)
-                rs = eng.start(steps, r.name, r.version, r.text, s.user, b.wafer_d_mm, b.cassette_slots)
+                lp = state.get("last_plan")
+                plan = lp[1] if lp and lp[0] == (b.recipe, tuple(b.cassette_slots), b.wafer_d_mm) else None
+                rs = eng.start(steps, r.name, r.version, r.text, s.user, b.wafer_d_mm, b.cassette_slots,
+                               timing=timing, plan=plan)
             else:
                 if c.packml.mode is Mode.PRODUCTION:
                     raise HTTPException(409, "free sequences run in Manual or Maintenance mode (advanced)")
@@ -432,7 +461,8 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                 d = dry_run(c, steps)
                 if not d["ok"]:
                     raise HTTPException(409, {"reason": "dry run failed", "plan": d})
-                rs = eng.start(steps, "sequence", "0", json.dumps(steps), s.user, b.wafer_d_mm or 100.0)
+                rs = eng.start(steps, "sequence", "0", json.dumps(steps), s.user, b.wafer_d_mm or 100.0,
+                               timing=timing, plan=d)
         except SequenceError as e:
             raise sequence_error(e) from e
         except TransitionError as e:
@@ -451,6 +481,38 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
         r.pop("steps_json", None)
         r.pop("model_json", None)
         return {"run": r, "steps": state["rec"].steps(rid)}
+
+    @app.get(f"{API}/runs/{{rid}}/performance")
+    def performance(rid: str, s: Session = Depends(session)):
+        """The run's performance read-out (MCORE-261; schema `performance`): virtual cycle time, per step the
+        tightest clearance (least slack to its rule), tilt, slip (null: not modelled) and amber / red."""
+        out = run_performance(state["rec"], rid)
+        if out is None:
+            raise HTTPException(404, "unknown run")
+        return out
+
+    @app.get(f"{API}/runs/{{rid}}/trajectory")
+    def trajectory(rid: str, max_frames: int = Query(20000, ge=2, le=100000), s: Session = Depends(session)):
+        """The simulated run on the virtual clock as /ws/state frames with `arm.bodies` (MCORE-261; schema
+        `trajectory`), for playback in the 3D view. Thinned to `max_frames` (`trajectory.thin`: every frame where a
+        tool, wafer, lid or state changes is kept). A run without frames (a real run, or one recorded before
+        MCORE-261) returns an empty list."""
+        rec = state["rec"]
+        r = rec.run(rid)
+        if r is None:
+            raise HTTPException(404, "unknown run")
+        frames = rec.frames(rid)
+        n = len(frames)
+        frames = thin(frames, max_frames)
+        meta = rec.meta(rid).get("trajectory") or {}
+        return {"run_id": rid, "fps": meta.get("fps"), "frames_total": n, "t0": r.get("started"),
+                "t1": r.get("ended"), "frames": with_bodies(state["cell"].twin, frames)}
+
+    @app.get(f"{API}/timings")
+    def timings(s: Session = Depends(session)):
+        """The arm timings (MCORE-261; schema `timings`): classic is the default and the only working option until
+        the trained speed controller registers (timing.POLICY_SLOT)."""
+        return {"default": T.DEFAULT, "timings": T.catalogue()}
 
     @app.get(f"{API}/runs/{{rid}}/report", response_class=HTMLResponse)
     def report(rid: str, s: Session = Depends(session)):

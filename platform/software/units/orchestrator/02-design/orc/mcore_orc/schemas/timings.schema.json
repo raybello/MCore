@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcore.local/schemas/timings.schema.json",
+  "title": "MCore arm timings (GET /api/v1/timings, MCORE-261)",
+  "type": "object",
+  "required": [
+    "default",
+    "timings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "default": {
+      "type": "string"
+    },
+    "timings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "title": "OrcTimingInfo",
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "available",
+          "default"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "description": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "default": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

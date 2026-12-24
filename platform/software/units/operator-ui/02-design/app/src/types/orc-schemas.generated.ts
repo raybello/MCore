@@ -42,6 +42,288 @@ viewport?: {
 }
 
 /**
+ * GET /api/v1/runs/{id}/performance: the virtual cycle time and, per step, the tightest clearance (least slack to its rule), the paddle tilt against its bound, slip (null) and amber / red.
+ */
+export interface OrcPerformance {
+run_id: string
+recipe: (string | null)
+version: (string | null)
+state: (string | null)
+slots: number[]
+simulated: boolean
+timing: string
+/**
+ * virtual cycle time: first step start to the end of the run, cell clock seconds
+ */
+cycle_s: (number | null)
+plan_est_s: (number | null)
+plan_status: (string | null)
+summary: OrcPerfSummary
+steps: {
+index: number
+id: (string | null)
+action: string
+wafer?: (string | null)
+t0: number
+t1: number
+duration_s: number
+/**
+ * done | refused
+ */
+result: string
+status: ("ok" | "amber" | "red")
+perf: (OrcStepPerf | null)
+motions: OrcMotionPerf[]
+}[]
+trajectory: {
+frames: number
+fps?: (number | null)
+}
+virtual_start_s: (number | null)
+/**
+ * the cell clock at the end of the run
+ */
+virtual_end_s: (number | null)
+}
+/**
+ * Totals over the steps.
+ */
+export interface OrcPerfSummary {
+status: ("ok" | "amber" | "red")
+amber_steps: number
+red_steps: number
+amber_motions: number
+red_motions: number
+/**
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
+ */
+min_clearance: (OrcClearance | null)
+tilt_deg: (number | null)
+tilt_bound_deg: (number | null)
+tilt_step: (number | null)
+/**
+ * always null: the SW-ORC twin does not model wafer slip (see slip_reason); never 0
+ */
+slip: null
+slip_reason: string
+/**
+ * the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound
+ */
+min_self: (OrcClearance | null)
+}
+/**
+ * A checked pair against its rule; slack = distance - rule. bound = the twin reports a lower bound (the true distance is at least this).
+ */
+export interface OrcClearance {
+a: string
+b: string
+b_part?: string
+distance_mm: number
+rule_mm: number
+slack_mm: number
+status: ("ok" | "amber" | "red")
+bound?: boolean
+/**
+ * the motion it is on
+ */
+path?: string
+step?: (number | null)
+step_id?: (string | null)
+}
+/**
+ * A step's read-out over its motions (MCORE-261).
+ */
+export interface OrcStepPerf {
+/**
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
+ */
+min_clearance: (OrcClearance | null)
+tilt_deg: (number | null)
+tilt_bound_deg: (number | null)
+/**
+ * always null: the SW-ORC twin does not model wafer slip (see slip_reason); never 0
+ */
+slip: null
+slip_reason: string
+amber: number
+red: number
+/**
+ * the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound
+ */
+min_self: (OrcClearance | null)
+}
+/**
+ * One checked motion with its read-out.
+ */
+export interface OrcMotionPerf {
+path: string
+status: ("ok" | "amber" | "red")
+joint_margin_deg?: number
+/**
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
+ */
+min_clearance?: (OrcClearance | null)
+tilt_deg?: (number | null)
+tilt_bound_deg?: (number | null)
+/**
+ * the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound
+ */
+min_self?: (OrcClearance | null)
+violations?: OrcViolation[]
+parts?: string[]
+}
+export interface OrcViolation {
+a: string
+b: string
+b_part?: string
+distance_mm: number
+rule_mm: number
+status: ("ok" | "amber" | "red")
+bound?: boolean
+}
+
+export interface OrcPlanRequest {
+recipe?: (string | null)
+steps?: ({
+[k: string]: unknown | undefined
+}[] | null)
+/**
+ * @maxItems 5
+ */
+cassette_slots?: number[]
+wafer_d_mm?: number
+force_recompute?: boolean
+/**
+ * arm timing (GET /api/v1/timings); null or absent = classic. An unknown or unavailable name is refused (400).
+ */
+timing?: (string | null)
+}
+
+/**
+ * POST /api/v1/plan: per step the status, errors, checks, motions (with violations, parts and the read-out) and est_s; over the run the status, estimate, summary and timing. Nothing moves.
+ */
+export interface OrcPlanResult {
+ok: boolean
+status: ("ok" | "amber" | "red")
+est_total_s: number
+timing: string
+summary: OrcPerfSummary
+cache?: {
+[k: string]: unknown | undefined
+}
+steps: {
+index: number
+id: string
+action: string
+status: ("ok" | "amber" | "red")
+errors: string[]
+checks?: string[]
+start_s?: number
+est_s?: number
+perf?: OrcStepPerf
+motions: OrcMotionPerf[]
+[k: string]: unknown | undefined
+}[]
+[k: string]: unknown | undefined
+}
+/**
+ * Totals over the steps.
+ */
+export interface OrcPerfSummary {
+status: ("ok" | "amber" | "red")
+amber_steps: number
+red_steps: number
+amber_motions: number
+red_motions: number
+/**
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
+ */
+min_clearance: (OrcClearance | null)
+tilt_deg: (number | null)
+tilt_bound_deg: (number | null)
+tilt_step: (number | null)
+/**
+ * always null: the SW-ORC twin does not model wafer slip (see slip_reason); never 0
+ */
+slip: null
+slip_reason: string
+/**
+ * the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound
+ */
+min_self: (OrcClearance | null)
+}
+/**
+ * A checked pair against its rule; slack = distance - rule. bound = the twin reports a lower bound (the true distance is at least this).
+ */
+export interface OrcClearance {
+a: string
+b: string
+b_part?: string
+distance_mm: number
+rule_mm: number
+slack_mm: number
+status: ("ok" | "amber" | "red")
+bound?: boolean
+/**
+ * the motion it is on
+ */
+path?: string
+step?: (number | null)
+step_id?: (string | null)
+}
+/**
+ * A step's read-out over its motions (MCORE-261).
+ */
+export interface OrcStepPerf {
+/**
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
+ */
+min_clearance: (OrcClearance | null)
+tilt_deg: (number | null)
+tilt_bound_deg: (number | null)
+/**
+ * always null: the SW-ORC twin does not model wafer slip (see slip_reason); never 0
+ */
+slip: null
+slip_reason: string
+amber: number
+red: number
+/**
+ * the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound
+ */
+min_self: (OrcClearance | null)
+}
+/**
+ * One checked motion with its read-out.
+ */
+export interface OrcMotionPerf {
+path: string
+status: ("ok" | "amber" | "red")
+joint_margin_deg?: number
+/**
+ * Tightest clearance (least slack to its rule): of the moving bodies against the cell (stations, fixed structure, walls, deck, keep-outs), the pair with the least slack = distance - rule. It is not the smallest distance: a pair with a lower rule can be closer and still have more slack. Field name kept for backward compatibility.
+ */
+min_clearance?: (OrcClearance | null)
+tilt_deg?: (number | null)
+tilt_bound_deg?: (number | null)
+/**
+ * the arm's own pairs, near pairs left out (certified, design 8.3); a lower bound
+ */
+min_self?: (OrcClearance | null)
+violations?: OrcViolation[]
+parts?: string[]
+}
+export interface OrcViolation {
+a: string
+b: string
+b_part?: string
+distance_mm: number
+rule_mm: number
+status: ("ok" | "amber" | "red")
+bound?: boolean
+}
+
+/**
  * A versioned per-wafer flow. Steps run in order for each wafer; `segment` tags let the scheduler interleave wafers (one-hotplate rule, SW-ORC-R10). Argument values may be the placeholder strings "{slot}" or "@current".
  */
 export interface OrcRecipe {
@@ -105,6 +387,23 @@ pre?: string[]
 post?: string[]
 }
 
+export interface OrcRunRequest {
+recipe?: (string | null)
+version?: (string | null)
+/**
+ * @maxItems 5
+ */
+cassette_slots?: number[]
+wafer_d_mm?: (number | null)
+steps?: ({
+[k: string]: unknown | undefined
+}[] | null)
+/**
+ * arm timing (GET /api/v1/timings); null or absent = classic. An unknown or unavailable name is refused (400).
+ */
+timing?: (string | null)
+}
+
 /**
  * The one compiled form of every sequence (JSON, MSL script, node graph). Each step's args are validated against its action's schema (GET /api/v1/actions).
  */
@@ -126,4 +425,74 @@ wafer?: (string | null)
 pre?: string[]
 post?: string[]
 }[]
+}
+
+export interface OrcTimings {
+default: string
+/**
+ * @minItems 1
+ */
+timings: OrcTimingInfo[]
+}
+export interface OrcTimingInfo {
+name: string
+description: string
+available: boolean
+default: boolean
+}
+
+/**
+ * The simulated run on the virtual clock, as /ws/state frames with arm.bodies, for 3D playback.
+ */
+export interface OrcTrajectory {
+run_id: string
+fps?: (number | null)
+frames_total: number
+t0?: (number | null)
+t1?: (number | null)
+frames: OrcTrajectoryFrame[]
+}
+export interface OrcTrajectoryFrame {
+t: number
+seq: number
+packml: {
+state: string
+mode: string
+[k: string]: unknown | undefined
+}
+arm: {
+/**
+ * @minItems 6
+ * @maxItems 6
+ */
+joints_deg: number[]
+tcp_mm: number[]
+tool: (string | null)
+parked: boolean
+moving: boolean
+speed_class: (string | null)
+fault: (string | null)
+bodies: {
+/**
+ * @minItems 16
+ * @maxItems 16
+ */
+[k: string]: number[] | undefined
+}
+[k: string]: unknown | undefined
+}
+stages?: {
+[k: string]: unknown | undefined
+}
+stations: {
+[k: string]: unknown | undefined
+}
+wafers: {
+[k: string]: string | undefined
+}
+tools: {
+[k: string]: string | undefined
+}
+alarms: string[]
+[k: string]: unknown | undefined
 }

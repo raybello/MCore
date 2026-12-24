@@ -2,7 +2,9 @@
 
     mcore-orc serve --sim [--host 0.0.0.0 --port 8000 --speed 1]   the engine + API (simulated cell)
     mcore-orc run --recipe e2e-smoke --slots 1 [--gantt out.png]     one simulated run, report and timeline
-    mcore-orc plan --recipe tv1 --slots 1,2                          dry run, per-step status
+                  --timing classic  --report perf.json            optional: arm timing; performance read-out as JSON
+    mcore-orc plan --recipe tv1 --slots 1,2 --timing classic         dry run, per-step status and read-out
+    mcore-orc timings                                                the arm timings (classic = default)
     mcore-orc add-user NAME ROLE                                     write data/users.yaml (asks for the password)
     mcore-orc plan-transits --recipe tv1 --slots 1,2                 plan free transits once and store them
 """
@@ -26,31 +28,49 @@ async def _sim_cell(speed: float = math.inf, exclusions=SIM_EXCLUSIONS, cameras:
 
 
 async def simulate(recipe: str, slots: list[int], data: Path, d_mm: float = 100.0, speed: float = math.inf,
-                   exclusions=SIM_EXCLUSIONS, save_transits: bool = False) -> dict:
+                   exclusions=SIM_EXCLUSIONS, save_transits: bool = False, timing: str | None = None) -> dict:
+    """One simulated run: dry run, run on the virtual clock, and the performance read-out (MCORE-261)."""
     from .engine import Engine, dry_run
+    from .performance import run_performance
     from .recipes_lib import load_recipe, schedule
     from .record import Recorder
+    from .timing import get as get_timing
 
+    get_timing(timing)   # an unknown or unavailable timing is refused before the cell starts
     cell = await _sim_cell(speed, exclusions)
     try:
         r = load_recipe(recipe)
         cell.model.load_cassette(slots)
         steps = schedule(r, slots, cell, d_mm)
-        plan = dry_run(cell, steps, lot_d_mm=d_mm)
+        plan = dry_run(cell, steps, lot_d_mm=d_mm, timing=timing)
         rec = Recorder(data)
         eng = Engine(cell, rec, on_error="abort")
-        eng.start(steps, r.name, r.version, r.text, "cli", d_mm, slots)
+        eng.start(steps, r.name, r.version, r.text, "cli", d_mm, slots, timing=timing, plan=plan)
         rs = await eng.wait()
+        pr = run_performance(rec, rs.run_id)
         out = {"run_id": rs.run_id, "state": rs.state, "steps_done": rs.index, "steps": len(steps),
-               "virtual_s": round(cell.clock.now(), 1), "error": rs.error, "plan_status": plan["status"],
+               "virtual_s": round(cell.clock.now(), 1), "cycle_s": pr["cycle_s"], "timing": pr["timing"],
+               "error": rs.error, "plan_status": plan["status"],
                "plan_est_s": plan["est_total_s"], "alarms": [(a.code, a.message) for a in cell.alarms],
-               "warnings": cell.twin.geo.warnings}
+               "warnings": cell.twin.geo.warnings, "summary": pr["summary"],
+               "frames": pr["trajectory"]["frames"], "performance": pr}
         rec.close()
         if save_transits and cell.transit_store_dirty:
             cell.save_transits()
         return out
     finally:
         await cell.close()
+
+
+def _perf_cols(p: dict | None) -> str:
+    """`min clearance (slack) pair | tilt / bound` for the console read-out."""
+    if not p:
+        return "-"
+    m = p.get("min_clearance")
+    c = (f"tightest {m['distance_mm']:6.2f} mm (rule {m['rule_mm']:g}, slack {m['slack_mm']:+.2f}) {m['a']}~{m['b']}"
+         if m else "tightest -")
+    t = f" | tilt {p['tilt_deg']:.1f}/{p['tilt_bound_deg']:g} deg" if p.get("tilt_deg") is not None else ""
+    return c + t + (f" | amber {p['amber']}" if p.get("amber") else "") + (f" | red {p['red']}" if p.get("red") else "")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -66,8 +86,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--isaac-cameras", default="", metavar="HOST:PORT",
                    help="live cam-scope/cam-up/cam-spare frames from the Isaac Sim bridge (isaac-rl camera_bridge.py) "
                         "on this TCP endpoint instead of the synthetic CameraSim (MCORE-270)")
+    sub.add_parser("timings")
     for name in ("run", "plan", "plan-transits"):
         p = sub.add_parser(name)
+        p.add_argument("--timing", default=None, help="arm timing (default classic; `mcore-orc timings` lists them)")
+        p.add_argument("--report", default="", help="write the performance read-out (JSON) to this file")
         p.add_argument("--recipe", default="e2e-smoke")
         p.add_argument("--slots", default="1")
         p.add_argument("--wafer-d", type=float, default=100.0)
@@ -106,6 +129,19 @@ def main(argv: list[str] | None = None) -> int:
         pw = getpass.getpass("password: ")
         Auth.write_user(Path(a.data) / "users.yaml", a.name, pw, a.role)
         return 0
+    if a.cmd == "timings":
+        from .timing import catalogue
+        for t in catalogue():
+            print(f"{t['name']:12s} {'available' if t['available'] else 'unavailable':12s}"
+                  f"{'default  ' if t['default'] else '         '}{t['description']}")
+        return 0
+    from .timing import TimingError
+    from .timing import get as get_timing
+    try:
+        get_timing(a.timing)
+    except TimingError as e:
+        print(f"mcore-orc: {e}; valid: {', '.join(e.valid)}", file=sys.stderr)
+        return 2
     slots = [int(x) for x in a.slots.split(",")]
     if a.cmd == "plan":
         async def go():
@@ -119,18 +155,29 @@ def main(argv: list[str] | None = None) -> int:
                 cell.model.load_cassette(slots)
                 steps = schedule(r, slots, cell, a.wafer_d)
                 rmeta = {"name": r.name, "version": r.version, "sha256": r.sha256, "slots": list(slots)}
-                return dry_run(cell, steps, lot_d_mm=a.wafer_d, force_recompute=a.no_cache, recipe_meta=rmeta)
+                return dry_run(cell, steps, lot_d_mm=a.wafer_d, force_recompute=a.no_cache, recipe_meta=rmeta,
+                               timing=a.timing)
             finally:
                 await cell.close()
         d = asyncio.run(go())
         for st in d["steps"]:
-            print(f"{st['index']:3d} {st['id']:28s} {st['status']:5s} {st.get('est_s', 0):7.1f} s  {'; '.join(st['errors'])}")
+            print(f"{st['index']:3d} {st['id']:28s} {st['status']:5s} {st.get('est_s', 0):7.1f} s  "
+                  f"{_perf_cols(st.get('perf'))}  {'; '.join(st['errors'])}")
         cinfo = d.get("cache") or {}
         ctag = f" (cache {cinfo.get('source', 'miss')})" if cinfo else ""
-        print(f"status {d['status']}, estimated {d['est_total_s'] / 60:.1f} min{ctag}")
+        print(f"status {d['status']}, timing {d['timing']}, estimated {d['est_total_s'] / 60:.1f} min{ctag}")
+        if a.report:
+            Path(a.report).write_text(json.dumps(d, indent=1, default=str))
         return 0 if d["ok"] else 1
-    out = asyncio.run(simulate(a.recipe, slots, Path(a.data), a.wafer_d, save_transits=a.cmd == "plan-transits"))
+    out = asyncio.run(simulate(a.recipe, slots, Path(a.data), a.wafer_d, save_transits=a.cmd == "plan-transits",
+                               timing=a.timing))
+    perf_out = out.pop("performance")
+    for st in perf_out["steps"]:
+        print(f"{st['index']:3d} {st['id']:28s} {st['status']:5s} {st['t0']:8.1f} {st['duration_s']:7.1f} s  "
+              f"{_perf_cols(st['perf'])}")
     print(json.dumps({k: v for k, v in out.items() if k != "alarms"}, indent=1, default=str))
+    if a.report:
+        Path(a.report).write_text(json.dumps(perf_out, indent=1, default=str))
     if a.gantt:
         from .timeline import gantt
         gantt(Path(a.data), out["run_id"], Path(a.gantt))
