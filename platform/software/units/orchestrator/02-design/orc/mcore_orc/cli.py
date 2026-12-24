@@ -2,8 +2,8 @@
 
     mcore-orc serve --sim [--host 0.0.0.0 --port 8000 --speed 1]   the engine + API (simulated cell)
     mcore-orc run --recipe e2e-smoke --slots 1 [--gantt out.png]     one simulated run, report and timeline
-                  [--timing classic] [--report perf.json]            arm timing; performance read-out as JSON
-    mcore-orc plan --recipe tv1 --slots 1,2 [--timing classic]       dry run, per-step status and read-out
+                  --timing classic  --report perf.json            optional: arm timing; performance read-out as JSON
+    mcore-orc plan --recipe tv1 --slots 1,2 --timing classic         dry run, per-step status and read-out
     mcore-orc timings                                                the arm timings (classic = default)
     mcore-orc add-user NAME ROLE                                     write data/users.yaml (asks for the password)
     mcore-orc plan-transits --recipe tv1 --slots 1,2                 plan free transits once and store them
