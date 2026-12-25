@@ -100,6 +100,25 @@ def test_summary_md_structure_eight_tabs_single_home_and_four_space_nesting(tmp_
     assert "simulation/index.md" in paths
     assert "meta/contributing.md" in paths
 
+    assert [href for _, _, href in home_children] == [
+        "meta/start.md", "meta/architecture.md", "meta/contributing.md"
+    ]
+    assert not (out_dir / "reviews").exists()
+    for line in lines:
+        if not line.startswith(" "):
+            entry = BULLET_RE.match(line)
+            assert 'class="grid cards"' in (out_dir / entry["href"]).read_text(), entry["label"]
+
+    station_map = (out_dir / "wiki/map.md").read_text()
+    for unit in yaml.safe_load((ROOT / "00-program/units.yaml").read_text())["units"]:
+        if unit["path"].startswith("stations/"):
+            stage = yaml.safe_load((ROOT / unit["path"] / "unit.yaml").read_text())["stage"]
+            row = next(line for line in station_map.splitlines() if f"[{unit['id']}]" in line)
+            assert f"| {stage} |" in row
+    phases = (out_dir / "program/milestones.md").read_text()
+    for gate in ("M0", "M1", "M2", "MV", "M3", "M4", "M5", "M6"):
+        assert f"(gates/{gate}.md)" in phases
+
     # Key sub-pages must be nested (never leaked to top level)
     for expected_nested in [
         "Cell Layout & Placements",

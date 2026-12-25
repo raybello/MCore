@@ -5,7 +5,7 @@ const fs = require("node:fs")
 const path = require("node:path")
 
 async function capture(page, output) {
-  const site = path.resolve("build/site")
+  const site = path.resolve(process.env.DOCS_SITE || "build/site")
   await page.route("https://local.test/**", route => {
     const url = new URL(route.request().url())
     const file = path.resolve(site, decodeURIComponent(url.pathname.slice(1)),
@@ -43,6 +43,21 @@ async function capture(page, output) {
     await page.getByRole("button", { name: "Zoom in" }).click()
   }
   await shot("diagram")
+  if (!fs.existsSync(path.join(site, "wiki/map/index.html"))) return
+
+  for (const [route, name] of [
+    ["meta/architecture/", "deployment"],
+    ["meta/orchestrator/", "orchestrator"],
+    ["meta/safety/", "safety"],
+    ["meta/wafer/", "wafer"],
+    ["wiki/map/", "station-map"],
+    ["program/milestones/", "milestones"],
+    ["meta/publishing/", "publishing"],
+  ]) {
+    await visit(route)
+    await page.waitForSelector("article div.mermaid[data-view]")
+    await page.screenshot({ path: path.join(output, name + ".png"), fullPage: true })
+  }
 }
 
 async function main() {

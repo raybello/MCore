@@ -33,6 +33,8 @@ class Page(HTMLParser):
 
 
 def main():
+    if any(path.is_dir() for path in ROOT.rglob("reviews")):
+        raise SystemExit("Review screenshots must stay outside the published site")
     pages = {p: Page(p) for p in ROOT.rglob("*.html")}
     if ROOT / "index.html" not in pages:
         raise SystemExit("Build the site first")

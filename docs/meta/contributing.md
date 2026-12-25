@@ -71,18 +71,4 @@ python3 tools/check_docs.py
 
 See [documentation recommendations](recommendations.md) for upcoming work.
 
-## How changes reach readers
-
-Pull requests build a preview. A push to main publishes Pages and syncs the registered manuals.
-
-```mermaid
-flowchart TD
-    Inputs[CAD, placements and recipes] --> Render[cell-render]
-    Render --> Assets[Generated visuals]
-    Assets --> Build[Assemble Markdown and API docs]
-    Sources[Unit docs and guides] --> Build
-    Build --> Check[Strict build and link checks]
-    Check --> Preview[PR preview]
-    Check -->|main| Pages[GitHub Pages]
-    Sources -->|main| Sync[Plane sync]
-```
+Follow the [publishing pipeline](publishing.md) to diagnose stale assets or a missed sync.

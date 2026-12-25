@@ -348,6 +348,64 @@ def validate_summary(summary_lines: list[str]) -> None:
         raise ValueError(f"SUMMARY.md must reference 'index.md' exactly once, found {index_md_refs}")
 
 
+def cards(*items: tuple[str, str, str]) -> str:
+    links = [f"- **[{title}]({url})**\n\n    {body}" for title, url, body in items]
+    return '<div class="grid cards" markdown>\n\n' + "\n\n".join(links) + "\n\n</div>\n\n"
+
+
+def station_map(units, unit_meta):
+    """Keep the map and linked stage lists on the same registry snapshot."""
+    diagram = ["```mermaid", "flowchart LR"]
+    sections = []
+    for index, (slug, title, folder) in enumerate(STATION_ORDER):
+        members = [u for u in units if u["path"].startswith(folder + "/units/")]
+        rows = []
+        stages = {}
+        for unit in members:
+            uid = unit["id"]
+            stage = unit_meta[uid]["stage"]
+            stages[stage] = stages.get(stage, 0) + 1
+            rows.append(f"| [{uid}](stations/{slug}/{uid}/index.md) | {unit['name']} | {stage} | {unit['gate']} |")
+        label = "<br/>".join(f"{count} in {stage}" for stage, count in sorted(stages.items()))
+        diagram.append(f'    S{index}["{title}"] --> U{index}["{label}"]')
+        sections.append(f"## [{title}](stations/{slug}/index.md)\n\n"
+                        "| Unit | Function | Stage | Gate |\n|---|---|---|---|\n" + "\n".join(rows))
+    diagram.append("```")
+    return ("# Station and unit map\n\n"
+            "Find the assembly that owns a function, then open the unit to inspect its stage evidence. "
+            "Station membership comes from `00-program/units.yaml`. Stage comes from each unit’s `unit.yaml`. "
+            "The gate column gives the target milestone. For shared systems, see [platform groups](index.md).\n\n"
+            + "\n".join(diagram) + "\n\n" + "\n\n".join(sections) + "\n")
+
+
+def milestone_page():
+    """Join the binding plan criteria with live gate records in calendar order."""
+    plan = (ROOT / "plan.md").read_text()
+    calendar, gates = plan.split("### 10.2 Gates", 1)
+    sprints = dict(re.findall(r"^\| (S\d+) .*?\*\*(M[0-9V])\*\* \|$", calendar, re.M))
+    milestones = re.findall(r"^\*\*(M[0-9V]) — (.*?) \(.*?\n(.*?)(?=\n\n)", gates, re.M | re.S)
+    if [key for key, _, _ in milestones] != list(sprints.values()) or not milestones:
+        raise ValueError("Check plan.md sections 10.1 and 10.2 for inconsistent milestones")
+    diagram = ["```mermaid", "flowchart TD"]
+    sections = []
+    for sprint, (key, title, block) in zip(sprints, milestones):
+        record = (ROOT / "00-program/gates" / f"{key}.md").read_text()
+        info = yaml.safe_load(record.split("---", 2)[1])
+        criteria = next(line for line in block.splitlines() if line.startswith(("Deliverables:", "Exit criteria:")))
+        diagram.append(f'    {key}["{key} · {title}"]')
+        sections.append(f"## {key} · {title}\n\n"
+                        f"{sprint} · Due {info['date']} · [Gate record · {info['status']}](gates/{key}.md)\n\n"
+                        + criteria.split(": ", 1)[1].replace("Evidence:", "\n\n**Evidence** —"))
+    diagram.extend(["    M0 --> M1 --> M2 --> M3 --> M4 --> M5 --> M6",
+                    "    M2 -. Parallel design review .-> MV", "```"])
+    return ("# Program phases and gates\n\n"
+            "The baseline leads to precision and coupon tests, then integration, demonstration and release. "
+            "MV checks the assembled design in parallel. It releases no unit. "
+            "Dates and status come from the owner’s gate records. Criteria follow the "
+            "[program plan, sections 10.1–10.3](https://github.com/raybello/MCore/blob/main/plan.md).\n\n"
+            + "\n".join(diagram) + "\n\n" + "\n\n".join(sections) + "\n")
+
+
 def build_site(skip_typedoc: bool = False) -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -539,6 +597,8 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
                 + f"\n{st_readme}\n",
             )
             wiki_nav_lines.append(f"        * [{title}]({st_index})")
+            if slug == "coat-station" and (OUT / "overview/cts-spn-study.md").is_file():
+                wiki_nav_lines.append("            * [CTS-SPN Layout E Study](overview/cts-spn-study.md)")
 
             for u in group_units:
                 uid = u["id"]
@@ -596,16 +656,14 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
     for slug, title, _ in PLATFORM_ORDER:
         plat_index_rows.append(f"- **[{title}](platform/{slug}/index.md)**")
 
-    station_map = ["```mermaid", "flowchart LR"]
-    for idx, (slug, title, folder) in enumerate(STATION_ORDER):
-        members = [u["id"] for u in units if u["path"].startswith(folder + "/")]
-        station_map.append(f'    S{idx}["{title}"] --> U{idx}["{"<br/>".join(members)}"]')
-    station_map.append("```")
+    write_doc("wiki/map.md", station_map(units, unit_meta))
     write_doc(
         "wiki/index.md",
         "# Stations and units\n\n"
         "Every station, platform subsystem, and unit is assembled directly from `00-program/units.yaml` and the authoritative stage folders (`01-requirements` through `05-verification`).\n\n"
-        + "\n".join(station_map) + "\n\n## Stations\n\n" + "\n".join(wiki_index_rows) + "\n\n"
+        + cards(("Station map", "map.md", "Find each unit, its stage and target gate."),
+                ("Deck layout", "../overview/cell-layout.md", "Compare placements and handoffs."))
+        + "## Stations\n\n" + "\n".join(wiki_index_rows) + "\n\n"
         "## Platform Subsystems\n\n" + "\n".join(plat_index_rows) + "\n",
     )
 
@@ -695,7 +753,9 @@ flowchart TD
         "recipes/index.md",
         "# Recipes & Test Vehicles\n\n"
         "Predefined wafer recipes executed by **SW-ORC** (`mcore_orc/recipes/*.yaml`), with live auto-generated wafer/tool path overlays and animated motion GIFs built from `00-program/layout/placements.yaml` and SW-ORC kinematics.\n\n"
-        "## Predefined Recipes\n\n"
+        + cards(("Follow a wafer", "../meta/wafer.md", "Trace TV-1 from cassette to probe."),
+                ("Try a smoke run", "e2e-smoke.md", "Inspect the route and motion preview."))
+        + "## Predefined Recipes\n\n"
         "| Recipe | Description | Version | Status | Steps |\n|---|---|---|---|---:|\n"
         + "\n".join(recipe_table_rows)
         + "\n\n## Process & Test-Vehicle Units\n\n"
@@ -705,7 +765,8 @@ flowchart TD
     )
 
     # ------------------------------------------------------------------ 4. PROGRAM & SPECS
-    prog_nav_lines: list[str] = []
+    write_doc("program/milestones.md", milestone_page())
+    prog_nav_lines = ["    * [Phases and gates](program/milestones.md)"]
     if (ROOT / "00-program/requirements/system-requirements.md").is_file():
         copy_and_rewrite(ROOT / "00-program/requirements/system-requirements.md", "program/system-requirements.md", repo_to_doc)
         prog_nav_lines.append("    * [System Requirements](program/system-requirements.md)")
@@ -752,7 +813,12 @@ flowchart TD
         "program/index.md",
         """# Program and gates
 
-Use the [program plan](https://github.com/raybello/MCore/blob/main/plan.md) for milestones and the sidebar for individual gate records. Each unit progresses through the following stages.
+Use the [program plan](https://github.com/raybello/MCore/blob/main/plan.md) for milestones and the sidebar for individual gate records. Compare project milestones with the stages of an individual unit.
+
+"""
+        + cards(("Phases and gates", "milestones.md", "Check dates, evidence and owner decisions."),
+                ("System requirements", "system-requirements.md", "Find targets and verification methods."))
+        + """## Unit lifecycle
 
 ```mermaid
 flowchart TD
@@ -762,7 +828,7 @@ flowchart TD
 ```
 
 """
-        "- [System Requirements](system-requirements.md)\n"
+
         "- [Cell Layout & Placements](../overview/cell-layout.md)\n"
         "- [Cost Roll-up](bom/cost-rollup.md) · [Cost Allocations](bom/cost-allocations.md) · [Carvera Rev-1](bom/carvera-rev1.md)\n"
         "- [Risks](risks.md)\n",
@@ -834,9 +900,10 @@ flowchart TD
     write_doc(
         "reference/index.md",
         "# Code Reference\n\n"
-        "Source code documentation is generated automatically on every build directly from repository docstrings and JSDoc comments:\n\n"
-        f"- **[SW-ORC (Python)](sw-orc/index.md)** — `{len(orc_mods)}` modules from `mcore_orc/` via `mkdocstrings[python]`\n"
-        f"- **[SW-UI (TypeScript)](sw-ui/index.md)** — `{len(ui_modules_list)}` modules from `operator-ui/02-design/app/src/` via `typedoc` + `typedoc-plugin-markdown`\n",
+        "Look up a backend call or follow its consumer in the operator interface. "
+        "The build reads the Python docstrings and TypeScript JSDoc directly.\n\n"
+        + cards(("SW-ORC · Python", "sw-orc/index.md", f"Explore {len(orc_mods)} orchestrator modules."),
+                ("SW-UI · TypeScript", "sw-ui/index.md", f"Browse {len(ui_modules_list)} operator modules.")),
     )
 
     # ------------------------------------------------------------------ 6. MANUALS (DEDICATED, PLANE-SYNCED)
@@ -887,9 +954,13 @@ flowchart TD
 
     write_doc(
         "manuals/index.md",
-        "# MCore Manuals\n\n"
-        "This dedicated **Manuals** section is separate from the complete engineering wiki and contains operator, installer, builder, and safety guides synced automatically with **Plane** project pages.\n\n"
-        "## Manual Index & Plane Sync Status\n\n"
+        "# Operations and manuals\n\n"
+        "Prepare the lab, check safeguards and trace an operator run. The table links each guide to its Plane copy.\n\n"
+        + cards(("Prepare the site", "site-requirements.md", "Review space and utilities."),
+                ("Safety architecture", "../meta/safety.md", "Trace interlocks and stop timing."),
+                ("Run a recipe", "software/run-a-recipe.md", "Compare the activity tree and results."),
+                ("RBPC runner", "rbpc-actions-runner.md", "Investigate a stalled visual refresh."))
+        + "## Manual index and Plane sync\n\n"
         "| Manual | Category | Authoritative Source | Plane Page |\n|---|---|---|---|\n"
         + "\n".join(manuals_table_rows)
         + "\n\n## How Plane Sync Works\n\n"
@@ -926,29 +997,31 @@ flowchart TD
         "* [Home](index.md)",
         "    * [Getting started](meta/start.md)",
         "    * [System architecture](meta/architecture.md)",
-        "    * [Cell Layout & Placements](overview/cell-layout.md)",
-    ]
-    if (OUT / "overview/cts-spn-study.md").is_file():
-        summary.append("    * [CTS-SPN Layout E Study](overview/cts-spn-study.md)")
-    summary.extend([
         "    * [Contributing to the docs](meta/contributing.md)",
-        "    * [Recommendations](meta/recommendations.md)",
         "* [Stations & Units](wiki/index.md)",
+        "    * [Station map](wiki/map.md)",
+        "    * [Cell Layout & Placements](overview/cell-layout.md)",
         *wiki_nav_lines,
         "* [Recipes](recipes/index.md)",
+        "    * [Wafer flow](meta/wafer.md)",
         *recipe_nav_lines,
         "* [Software](meta/software.md)",
+        "    * [Inside SW-ORC](meta/orchestrator.md)",
         *software,
         "* [Simulation and RL](simulation/index.md)",
         *simulation_lines,
         "* [Operations](manuals/index.md)",
+        "    * [Safety architecture](meta/safety.md)",
         *operations,
         "* [Program](program/index.md)",
         *prog_nav_lines,
         "* [Reference](reference/index.md)",
+        "    * Documentation",
+        "        * [Publishing pipeline](meta/publishing.md)",
+        "        * [Recommendations](meta/recommendations.md)",
         *orc_nav_lines,
         *ui_nav_lines,
-    ])
+    ]
     validate_summary(summary)
     write_doc("SUMMARY.md", "\n".join(summary) + "\n")
     try:

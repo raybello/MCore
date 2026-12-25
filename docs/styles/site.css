@@ -18,6 +18,7 @@
   display: block; margin: 1rem auto 0; cursor: zoom-in; border-radius: .35rem;
   max-height: 65vh; object-fit: contain; overflow: auto; text-align: center;
 }
+.md-typeset div.mermaid {max-height: 64rem}
 .media-caption {display: block; text-align: center; font-size: .7rem; color: var(--md-default-fg-color--light); margin: .35rem auto 1rem}
 .media-viewer {
   background: var(--md-default-bg-color); color: var(--md-default-fg-color);

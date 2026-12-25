@@ -2,6 +2,18 @@
 
 Trace a command from the console through the recipe engine, then compare the planned motion with the run record.
 
+<div class="grid cards" markdown>
+
+- **[Inside SW-ORC](orchestrator.md)**
+
+    Follow one command through the engine.
+
+- **[Deployment](architecture.md)**
+
+    Locate the console, cell PC and simulation hosts.
+
+</div>
+
 ```mermaid
 flowchart TD
     UI[SW-UI] -->|Request run| API[SW-ORC API]
