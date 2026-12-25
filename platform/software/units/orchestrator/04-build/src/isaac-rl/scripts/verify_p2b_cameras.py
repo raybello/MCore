@@ -252,14 +252,22 @@ def phase_up(args) -> dict[str, Any]:
                             seed=5)
         # The parts are switched by visibility, which does not reset the renderer's temporal history as a stage move
         # does: the first part (0402) carried the non-reproducible first renders after attaching (dip 0.6302 / 0.629
-        # in two runs). 64 renders let that start-up difference die out (it was gone after 25-40 renders on RBPC).
+        # in two runs). 64 renders shrink that start-up difference; the unmeasured pass below removes the rest.
         cam.warm_up(UP_WARMUP_RENDERS)
         out: dict[str, Any] = {"um_per_px": spec.um_per_px, "supersample": args.supersample, "parts": {}}
+        # One unmeasured pass over all parts first (MCORE-266): the SOIC-8 and the die, measured after another part,
+        # rendered bit-identically in every run, but the first part after the warm-up (0402) still came out as one of
+        # two or three frames depending on renderer timing.
         for key in parts:
             R.show_up_part(st, paths, key)
-            lum = cam.render_lum()
+            cam.settle()
+        for key in parts:
+            R.show_up_part(st, paths, key)
+            # one settled frame per part, white level and measurement from that same frame (MCORE-266): two renders
+            # after the part switch gave the first part (0402) one of three frames, depending on renderer timing
+            lum = cam.settle()
             model.white_level = float(np.percentile(lum, 99.5))  # brightest 0.5 % at fill
-            fr = cam.grab(1)[0]
+            fr = cam.frame_from_lum(lum)
             res = measure_part(fr.data.astype(float), key, spec.um_per_px, parts[key])
             res["defocus_um"] = round(cam.last_defocus_um, 2)
             out["parts"][key] = res

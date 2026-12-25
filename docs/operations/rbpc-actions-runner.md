@@ -46,7 +46,8 @@ rights**, from a normal PowerShell window of the user `raymo`.
     the reason).
   * **Benchmark JSON:** the volatile keys are ignored. Text, integers and true/false values must match exactly: input
     hashes such as `transits_geometry_hash16`, pass flags and counts. Decimal numbers must match within a small
-    tolerance. The cam-scope registration and autofocus results in `p2b_cameras.json` get a wider tolerance per key
+    tolerance (plus 1e-12, `FLOAT_EPS`): one step in the last written decimal can land exactly on the tolerance in
+    floating point (-0.0174 vs -0.0175 is 1.0000000000000113e-4 against 1e-4). The cam-scope registration and autofocus results in `p2b_cameras.json` get a wider tolerance per key
     (for example 0.03 um on the autofocus 3 sigma, whose limit is 1.0 um). That tolerance is now only a margin: the
     Monte Carlo itself is deterministic (next point).
   * **The cam-scope and cam-up Monte Carlo is deterministic at the source.** The sensor noise, the stage noise and the
@@ -56,8 +57,10 @@ rights**, from a normal PowerShell window of the user `raymo`.
     autofocus 3 sigma as 0.5429 -> 0.5803 um with unchanged inputs. `verify_p2b_cameras.py --phase scope` and
     `--phase up` now render frames right after attaching the camera (`IsaacCamera.warm_up` in `camera_rig.py`),
     before they measure anything: 16 for scope, where every stage move resets the renderer's history, and 64 for up,
-    where the parts are switched by visibility, which does not reset it. The 0402 contrast dip also varied by run
-    (0.6302 / 0.629).
+    where the parts are switched by visibility, which does not reset it. That was not enough for the first cam-up
+    part (0402): its frame still came out one of two or three ways (run 51768475888). `--phase up` now makes one
+    unmeasured pass over all parts first, and measures each part from one settled frame (`IsaacCamera.settle`),
+    taking the white level from that same frame.
   * **`.md` reports:** a report follows its JSON. A change of its wording or layout is still committed.
   * **Images:** size, frame count and frame timing must match. In every frame, faint scattered pixel noise is ignored,
     but a strong local change is committed (a moved part, a changed caption).

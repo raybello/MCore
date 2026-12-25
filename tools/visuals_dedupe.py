@@ -59,6 +59,9 @@ VOLATILE_KEYS = frozenset({
     "bytes",                                                               # encoded image size (p2b_cameras frames)
 })
 FLOAT_TOL = (1e-3, 1e-4)          # (rel_tol, abs_tol) for floats
+# Added to every abs_tol: the benchmarks write rounded decimals, and one step in the last written decimal lands
+# exactly on the tolerance (-0.0174 vs -0.0175 is 1.0000000000000113e-4 in floating point, run 51768475888).
+FLOAT_EPS = 1e-12
 # Per-file, per-key float tolerances (rel_tol, abs_tol) for results that are Monte-Carlo draws on RTX frames. The
 # p2b_cameras generator is seeded, but the RTX render is not bit-identical between runs (the auto-exposure white level
 # moved 3.3 %), so the cam-scope registration and autofocus numbers move with it. Set at >= 2x the largest change
@@ -130,13 +133,14 @@ def json_diff(old, new, rel_tol: float = FLOAT_TOL[0], abs_tol: float = FLOAT_TO
     if isinstance(old, float) and isinstance(new, float) and not isinstance(old, bool):
         if math.isnan(old) and math.isnan(new):
             return None
-        if math.isclose(old, new, rel_tol=rel_tol, abs_tol=abs_tol):
+        if math.isclose(old, new, rel_tol=rel_tol, abs_tol=abs_tol + FLOAT_EPS):
             return None
         return f"{path}: {old!r} -> {new!r}"
     if isinstance(old, (int, float)) and isinstance(new, (int, float)) and not isinstance(old, bool) \
             and not isinstance(new, bool) and type(old) is not type(new):
         # 61 vs 60.999: an integer-valued float written as int on one side
-        return None if math.isclose(old, new, rel_tol=rel_tol, abs_tol=abs_tol) else f"{path}: {old!r} -> {new!r}"
+        return None if math.isclose(old, new, rel_tol=rel_tol, abs_tol=abs_tol + FLOAT_EPS) else \
+            f"{path}: {old!r} -> {new!r}"
     if type(old) is not type(new) or old != new:
         return f"{path}: {str(old)[:40]!r} -> {str(new)[:40]!r}"
     return None

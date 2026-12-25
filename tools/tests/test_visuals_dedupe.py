@@ -75,6 +75,15 @@ def test_json_int_float_and_tiny_floats():
     assert vd.json_diff({"l": [1, 2]}, {"l": [1, 2, 3]}) is not None
 
 
+def test_json_one_step_in_last_written_decimal_is_on_the_boundary_not_over_it():
+    """-0.0174 -> -0.0175 differs by 1.0000000000000113e-4 in floating point, exactly the 1e-4 tolerance (run
+    51768475888 committed it); three steps is a real change."""
+    assert abs(-0.0174 - -0.0175) > 1e-4                               # the floating-point boundary case
+    assert vd.json_diff({"error": -0.0174}, {"error": -0.0175}) is None
+    assert vd.json_diff({"error": -0.0174}, {"error": -0.0177}) is not None
+    assert vd.json_diff({"error": 0.0}, {"error": 0.0002}) is not None  # nothing else is widened
+
+
 # ------------------------------------------------------------------------------------------------ Markdown
 MD = "- **Timestamp (UTC):** `2026-12-19T03:51:12+00:00` · **Git SHA:** `{sha}`\n| a | `{x}` | **PASS** |\n"
 
