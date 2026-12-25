@@ -12,6 +12,7 @@ on:
       - "docs/software/**"
       - "gtm/docs/**"
       - "platform/frame-enclosure/units/cell-stand/02-design/build-guide.md"
+      - "platform/frame-enclosure/units/enclosure/04-build/**"
       - "platform/safety/units/hazard-analysis/02-design/**"
       - "platform/software/**"
       - "platform/firmware/**"

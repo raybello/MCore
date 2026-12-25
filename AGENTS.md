@@ -170,3 +170,7 @@ These replace any prior reference to Antigravity or Gemini models in runbooks or
 * **Branches and PRs.** Delete a branch only after `gh pr view <n> --json state` says `MERGED`; deleting the branch of an unmerged PR closes it.
 * **Work directory.** All work in this worktree's `.work/` directory; set `TMPDIR=$(pwd)/.work/tmp` before every tool run. Nothing in `/tmp`, `/private/tmp` or `/var`.
 * **Resource limits.** Run heavy jobs (renders, STEP exports, assembles, simulations) as `nice -n 10 <cmd>`; never taskpolicy -b: background QoS runs only on the 2 efficiency cores of this M1 Pro. Use at most 3 processes at once; run one heavy job at a time; stop idle servers before starting a new heavy job.
+
+## Frame build guide
+
+Use the [2020 frame and enclosure guide](platform/frame-enclosure/units/enclosure/04-build/frame-guide.md) for the machined bench top, base and cage. Run the base calculation in `platform/frame-enclosure/units/base-frame/04-build/calcs/frame2020.py`, regenerate stand CAD, then run `python3 tools/frame_guide.py --build` after any legacy base export. Omit `--build` to refresh pictures and tables from current exports.

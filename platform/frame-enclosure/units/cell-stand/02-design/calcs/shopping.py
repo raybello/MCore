@@ -55,10 +55,9 @@ LINES = [
      71.99, 1, "LISTING",
      "https://www.vevor.ca/leveling-caster-c_10475/leveling-casters-gd-80f-4pcs-low-noise-1000kg-2200lbs-footmaster-caster-p_010955679946",
      "4 levelling casters", "online; free shipping assumed, check at checkout"),
-    ("S18", "Freud 1-1/8 in Forstner bit (foot pockets for the Ø25 Ganter GN 343.2 feet)", "Home Depot (online)",
-     "1000102653", 21.98, 1, "LISTING", HD.format("1000102653"), "4 foot pockets",
-     "online in stock, not in Ottawa stores 2026-12-15; if the cell keeps Ø40 Elesa feet buy the 1-3/4 in bit "
-     "(Diablo 1001633690, 29.98) instead"),
+    ("S18", "Machined 6061-T6 1400 × 840 × 2 metal top, 13 M6 bolt sets, PE lug and bonding film", "Ottawa sheet shop",
+     "metal-top.dxf", 395.00, 1, "ESTIMATE", "https://www.metalsupermarkets.com/location/ottawa/",
+     "sheet allowance CAD 200 + machining 130 + hardware and film 65, no quote", "cut to order"),
     ("S23", "Ganter GN 343.2-60-M16-80-OS levelling foot, steel, no cap (Ø60 base, M16 x 80 stud, 7 kN static, "
             "one hex nut included)", "Elesa Canada B2B store (add to the kit-1 feet order MCORE-194)",
      "GN 343.2-60-M16-80-OS", 35.00, 4, "ESTIMATE", "https://elesa.com/en/elesab2bstoreca",
@@ -140,7 +139,7 @@ GROUPS = {"plywood": ("S01",), "lumber": ("S02", "S03"),
           "steel levelling feet + nuts + epoxy": ("S23", "S24", "S25"), "casters": ("S17",),
           "bolts, lags, screws, angles": ("S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S12", "S13", "S14"),
           "finish (glue, polyurethane, filler, sandpaper)": ("S15", "S16", "S21", "S22"),
-          "drill bits": ("S18", "S19", "S20"), "ballast + wrap": ("S26", "S27"),
+          "metal top": ("S18",), "drill bits": ("S19", "S20"), "ballast + wrap": ("S26", "S27"),
           "exhaust duct (stand part)": tuple(f"S{i}" for i in range(28, 38))}
 
 
@@ -174,7 +173,7 @@ def main():
            "* Duct sealant: only the UL 181 listed tape S33 (Uline Canada, online, 1-2 days to Ottawa) or a UL 181 "
            "listed duct mastic; no unlisted foil tape, because the duct carries solvent vapour.",
            "* One trip to Home Depot South Keys covers S01-S16 and S19-S22; S17 is ordered online from vevor.ca "
-           "(order first: it is the longest lead, typically 3-7 days); S18 online or at Lee Valley.",
+           "(order first: it is the longest lead, typically 3-7 days); S18 by local sheet shop, quote pending.",
            "* **Exhaust duct (owner Q8):** S28-S37 are the stand part (4 in over the wing, 5 in from under the top to the "
            "right panel C; calc S13). The site run from the panel to the window is the **owner part** below.",
            "* In-store cutting: ask for the panel-saw cuts marked S on the sheet diagrams (`img/cut_sheet_1..4.png`) so "
@@ -201,10 +200,10 @@ def main():
     (D / "shopping_list.md").write_text("\n".join(md))
     cols = ["part_id", "name", "qty", "fab_route", "material", "size_x_mm", "size_y_mm", "size_z_mm", "supplier",
             "part_number", "unit_cost_usd", "lead_time_days", "notes"]
-    sizes = {"S01": (2438, 1219, 18.5), "S02": (2438, 140, 38), "S03": (2438, 89, 38)}
-    mats = {"S01": "spruce plywood (CSA O151)", "S02": "SPF No.2&Btr KD", "S03": "SPF No.2&Btr KD"}
+    sizes = {"S18": (1400,840,2), "S01": (2438, 1219, 18.5), "S02": (2438, 140, 38), "S03": (2438, 89, 38)}
+    mats = {"S18": "6061-T6", "S01": "spruce plywood (CSA O151)", "S02": "SPF No.2&Btr KD", "S03": "SPF No.2&Btr KD"}
     with open(D / "bom.csv", "w", newline="") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(cols)
         for ref, item, store, sku, u, q, basis, link, use, stock in LINES:
             sx, sy, sz = sizes.get(ref, ("", "", ""))

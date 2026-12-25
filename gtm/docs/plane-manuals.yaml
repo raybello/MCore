@@ -30,6 +30,12 @@ pages:
     summary: step-by-step owner build guide for the 1400 × 840 mm mobile wood cell
       stand (FRM-STD, MCORE-236)
     page_id: 9232f044-e361-4fbd-bddd-e72b755d52d9
+  frame-build-guide:
+    source: platform/frame-enclosure/units/enclosure/04-build/frame-guide.md
+    plane_title: MCore · Build guide · Frame and enclosure
+    title: Build guide · Frame and enclosure
+    category: Build Guides
+    summary: Cut and assemble the 2020 base and enclosure, level the deck and verify protective bonding
   safety-sops:
     source: platform/safety/units/hazard-analysis/02-design/sops.md
     plane_title: MCore · Manual · Safety SOPs

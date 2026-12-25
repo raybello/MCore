@@ -356,8 +356,7 @@ def steps():
                             "1  #8 x 1-1/4\" screws on the drawing B grid, countersunk 1 mm deep, as clamps; weight "
                             "the middle. Next day: fill the screw holes, sand flush (120 then 180 grit), ease "
                             "all edges 2 mm.",
-                            "The 4 small round holes in the picture only show where the foot pockets will go: drill "
-                            "them in step 12, from the real cell frame. The big one is the duct cutout (step 13)."],
+                            "Check the blind hex reliefs against S18. Fit the machined metal surface in step 12."],
                     markers=[(1, "B_top_upper", (-500, -400, 0), (-40, -80))]))
     return out
 
@@ -392,20 +391,17 @@ def overviews(cell_step: Path | None):
     feet = [R.Mesh(name=f"foot_{i}", vertices=v, faces=f, look=R.Look(colour=(0.9, 0.3, 0.1)))
             for i, (v, f) in enumerate([R.box_mesh((x - 22, y - 22, P.H_TOP), (x + 22, y + 22, P.H_TOP + 3))
                                          for x, y in P.FEET])]
-    picture("step12_place_cell.png", "12 · Set the cell frame into the foot pockets", [], wood_and_hw, {}, ISO,
-            ["Two people lift the bare FRM-BAS frame (32 kg) onto the stand, never the loaded cell (≈160 kg).",
-             "1  The four feet drop into the 1-1/8\" x 3 mm pockets (orange; Ø25 feet). Then raise each foot 3 mm "
-             "(3 turns of the M6 stem) to keep the enclosure skirt clear of the top, and level the deck (FRM-BAS).",
-             "Front doors: their lowest edge is 201 mm above the stand top at every angle up to 105° (calc S9b)."],
+    picture("step12_place_cell.png", "12 · Fit the bolted 2020 frame", [], wood_and_hw, {}, ISO,
+            ["Match all twelve feet to S18. Shim, torque, bond and check the deck."],
             labels=False, extra=cm_up + feet, ghost_ctx=False,
-            arrows3d=[((x, y, P.H_TOP + 250), (x, y, P.H_TOP + 8)) for x, y in P.FEET])
+            arrows3d=[((x,y,P.H_TOP+250),(x,y,P.H_TOP+8)) for x,y in P.FEET])
     if cell_step is None or not cell_step.exists():
         print("no cell.step: overview with the cell skipped")
         return
     cm = cell_meshes(cell_step)
     picture("stand_with_cell.png", "The cell on its stand", [], wood_and_hw, {}, ISO,
             [f"Cell deck {P.H_TOP + 186.2:.0f} mm above the floor; enclosure top ≤ {P.H_TOP + 1100:.0f} mm. "
-             "The cell's 4 feet stand in 3 mm pockets right over the front and back beams.",
+             "Twelve shimmed feet bolt to the aluminium top.",
              f"Back flush with the wall line, front overhang {P.FRONT_OVERHANG:.1f} mm; left {P.LEFT_ALLOW:.1f} mm "
              f"(WET drawers, aqueous tray), right {P.RIGHT_ALLOW:.0f} mm (mains, air, data)."], labels=False, extra=cm, ghost_ctx=False)
 

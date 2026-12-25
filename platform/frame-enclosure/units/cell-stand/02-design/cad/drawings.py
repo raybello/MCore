@@ -441,21 +441,20 @@ def drawings():
                           "9 screws each starting 80 mm from the left edge at 151 mm spacing; the side rows are 37.5 mm "
                           "in from each side at 250, 470, 690 mm from the front"},
                  {"bottom": "front edge", "left": "left edge", "top": "back edge"}, dim_keys={"l", "t"})
-    # --- B top upper with pockets
+    # --- B upper backing
     pts = []
     for x in (70 + 205 * i for i in range(7)):
-        for y in (70, 270, 470, 670, 870):
+        for y in (70, 270, 470, 670, 770):
             if all((x - fx) ** 2 + (y - fy) ** 2 > 90 ** 2 for fx, fy in P.FEET) and \
                     (x - P.DUCT_X_V) ** 2 + (y - P.DUCT_Y_V) ** 2 > 100 ** 2:
                 pts.append((x, y, 4.0, "s"))
-    pockets = [(fx, fy, P.POCKET_D, "p") for fx, fy in P.FEET]
-    part_drawing("B", "top, upper layer · top face (foot pockets, duct cutout)", P.W, P.D, P.TP,
+    pockets = [(fx, fy, 12.25, "p") for fx, fy in [*P.FEET, P.PE_POINT]]
+    part_drawing("B", "upper backing · bolt head reliefs and duct", P.W, P.D, P.TP-P.METAL_T,
                  pockets + pts + duct_hole,
                  {"t": t_note,
-                  "p": f"foot pocket Ø1-1/8\" ({P.POCKET_D:.2f}) x {P.POCKET_DEPTH:.0f} mm deep, flat bottom (Ø25 feet; 1-3/4\" for Ø40) "
-                       "(Forstner), BLIND. Mark from the real cell frame (step 12); nominal centres shown",
+                  "p": "M6 hex head relief, 10.6 across flats × 5 deep, blind. Match metal plate. Include PE stud.",
                   "s": "#8 x 1-1/4\" flat-head screw, countersunk 1 mm below the surface, filled; glue the whole face "
-                       "to A (screws are clamps). Keep screws 90 mm from the pockets"},
+                       "to A (screws are clamps). Keep screws 90 mm from the bolts"},
                  {"bottom": "front edge", "left": "left edge", "top": "back edge"}, dim_keys={"p", "t"})
     (HERE / "holes.json").write_text(json.dumps(HOLES, indent=1))
 

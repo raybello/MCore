@@ -480,14 +480,196 @@
    743.5
   ]
  },
+ "hw_anchor_1": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   308.2,
+   9.0,
+   756.0,
+   319.8,
+   19.0,
+   780.0
+  ]
+ },
+ "hw_anchor_2": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   1268.2,
+   9.0,
+   756.0,
+   1279.8,
+   19.0,
+   780.0
+  ]
+ },
+ "hw_anchor_3": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   1268.2,
+   819.0,
+   756.0,
+   1279.8,
+   829.0,
+   780.0
+  ]
+ },
+ "hw_anchor_4": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   508.2,
+   819.0,
+   756.0,
+   519.8,
+   829.0,
+   780.0
+  ]
+ },
+ "hw_anchor_5": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   308.2,
+   549.0,
+   756.0,
+   319.8,
+   559.0,
+   780.0
+  ]
+ },
+ "hw_anchor_6": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   423.2,
+   549.0,
+   756.0,
+   434.8,
+   559.0,
+   780.0
+  ]
+ },
+ "hw_anchor_7": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   538.2,
+   549.0,
+   756.0,
+   549.8,
+   559.0,
+   780.0
+  ]
+ },
+ "hw_anchor_8": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   788.2,
+   549.0,
+   756.0,
+   799.8,
+   559.0,
+   780.0
+  ]
+ },
+ "hw_anchor_9": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   1038.2,
+   369.0,
+   756.0,
+   1049.8,
+   379.0,
+   780.0
+  ]
+ },
+ "hw_anchor_10": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   1268.2,
+   369.0,
+   756.0,
+   1279.8,
+   379.0,
+   780.0
+  ]
+ },
+ "hw_anchor_11": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   840.2,
+   9.0,
+   756.0,
+   851.8,
+   19.0,
+   780.0
+  ]
+ },
+ "hw_anchor_12": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   1038.2,
+   819.0,
+   756.0,
+   1049.8,
+   829.0,
+   780.0
+  ]
+ },
+ "hw_anchor_13": {
+  "letter": "steel",
+  "group": "hardware",
+  "volume_cm3": 0.9,
+  "bbox": [
+   244.2,
+   115.0,
+   756.0,
+   255.8,
+   125.0,
+   780.0
+  ]
+ },
  "B_top_upper": {
   "letter": "B",
   "group": "top",
-  "volume_cm3": 21558.5,
+  "volume_cm3": 19228.4,
   "bbox": [
    0.0,
-   -0.0,
+   0.0,
    743.5,
+   1400.0,
+   840.0,
+   760.0
+  ]
+ },
+ "metal_plate": {
+  "letter": "steel",
+  "group": "top",
+  "volume_cm3": 2330.6,
+  "bbox": [
+   0.0,
+   0.0,
+   760.0,
    1400.0,
    840.0,
    762.0

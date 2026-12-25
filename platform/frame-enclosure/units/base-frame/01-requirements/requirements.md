@@ -14,10 +14,10 @@ added at the 03-review, 2026-12-14, from SYS gap G-10 and ICD-07 §7.5).
 
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
-| FRM-BAS-R01 | Footprint | 850 × 1000 mm outer (Y × X), 4040 extrusion perimeter + cross members every ≤ 250 mm (centre-to-centre of deck-supporting members, measured along X) | I |
+| FRM-BAS-R01 | Footprint | 850 × 1000 mm outer (Y × X), 2020 slot-6 extrusion perimeter + cross members every ≤ 250 mm (centre-to-centre of deck-supporting members, measured along X) | I |
 | FRM-BAS-R02 | Deck | 2 × 6.35 mm 6061 plates 500 × 850 mm (SendCutSend; within sheet limits), M6 tapped (or clearance + captive nut) on a 25 mm grid, datum corner at (0, 0) = front-left of plate 1 | I |
 | FRM-BAS-R03 | Flatness | deck top flat to ≤ 0.3 mm (peak-to-valley over the whole 1000 × 850 deck) after levelling (feet + shims) | T |
-| FRM-BAS-R04 | Feet (parent SYS-024) | 4 levelling feet with rubber pads, rated for the SYS-024 cell mass (complete cell incl. enclosure and empty bottles ≤ 170 kg, ADR-0017) with factor ≥ 2; the frame carries that 170 kg load case within R10. FRM-BAS own mass allocation ≤ 34 kg, see R12 | I |
+| FRM-BAS-R04 | Feet (parent SYS-024) | 12 shimmed metal feet through-bolted to the metal top, rated for the SYS-024 cell mass (complete cell incl. enclosure and empty bottles ≤ 170 kg, ADR-0017) with factor ≥ 2; the frame carries that 170 kg load case within R10. FRM-BAS own mass allocation ≤ 34 kg, see R12 | I |
 | FRM-BAS-R05 | Under-deck | ≥ 120 mm clear service height between bench top and the underside of the deck-support grid, for DIN rail, PC, vacuum pump, air inlet and filter (compressor off the cell, ADR-0017), PSUs, waste bottles in containment | I |
 | FRM-BAS-R06 | Arm pedestal | arm base pedestal tied into the extrusion frame directly below the arm (bolted through the deck into frame members, no load path through deck bending alone) | I |
 | FRM-BAS-R07 | Deck height (parent SYS-001) | deck top ≤ 200 mm above bench, so that ≥ 900 mm of the 1100 mm height budget remains for FRM-ENC | I |

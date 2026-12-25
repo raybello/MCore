@@ -67,10 +67,10 @@ def note(text):
 
 # ================================================================================================ content
 h(1, "Build guide · MCore cell stand (FRM-STD)")
-p(f"Plane: {plane(236, 'FRM-STD')}. The stand is the mobile workbench the MCore cell stands on: a two-layer 3/4 in "
+p(f"Plane: {plane(236, 'FRM-STD')}. The stand is the mobile workbench the MCore cell stands on: a machined 2 mm aluminium face over a bonded 35 mm "
   f"plywood top on a 2x6 / 2x4 spruce frame, three glued plywood shear walls, four steel levelling feet (parked) and four casters (rolling). Top "
   f"{P.W:.0f} x {P.D:.0f} mm (the owner's floor space, wall at the back), **{P.H_TOP:.0f} mm (30 in) high**; the cell deck ends up about "
-  f"{P.H_TOP + 186.2:.0f} mm above the floor. About {SUM['m_stand']:.0f} kg + 60 kg ballast. Bought parts "
+  f"{P.H_TOP + 186.2:.0f} mm above the floor. About 109 kg + 60 kg ballast. Bought parts "
   f"**{TOTAL:.2f} CAD + HST = {TOTAL * 1.13:.2f} CAD**; what drives it: plywood, hardware, the steel feet, the finish "
   f"and the casters (shopping list). The WET exhaust duct runs through the stand: down through the left wing, across "
   f"under the top and out of the right side toward the window (owner decision Q8, step 13). Build time: two weekends "
@@ -100,7 +100,7 @@ ul(["**Never lift the loaded cell** (about 160 kg). Put the bare cell frame (FRM
 
 h(2, "1 · Shopping list")
 p(f"Prices in CAD before HST, read on 2026-12-15 (Home Depot South Keys, 2056 Bank St, Ottawa, stock shown). "
-  f"Full list with links: `{REL}/shopping_list.md`. **Order the casters (vevor.ca) and the steel feet (Elesa Canada, with the kit-1 feet order MCORE-194) first**: online, the longest lead.")
+  f"Full list with links: `{REL}/shopping_list.md`. **Confirm the metal top, casters and steel stand feet before purchase**: online, the longest lead.")
 rows = []
 for ref, item, store, sku, u, q, basis, link, use, stock in SH.LINES:
     rows.append([ref, f"[{item}]({link})", store, sku, f"{u:.2f}", str(q), f"{u * q:.2f}", use])
@@ -125,7 +125,7 @@ ul(["Circular saw with a fine plywood blade and a straight-edge guide (or track 
     "Duct work: aviation (tin) snips, a 1/4\" hex nut driver for the #8 screws, a marker; gloves (sheet-metal edges)",
     "Drill/driver and impact driver; bits: 1/8\" (pilots), 3/16\" (caster pilots), 1/4\" (lag pilots), "
     "3/8\" x 6\" long (bolt holes through 127 mm), 1\" spade or Forstner (counterbores), "
-    "1-1/8\" Forstner (foot pockets, for the Ø25 feet), countersink; T25 star bit (GRK), #2 square bit, 5/16\" hex driver (SD screws)",
+    "router sled, hex broach or sharp chisel, low-range torque driver, countersink; T25 star bit (GRK), #2 square bit, 5/16\" hex driver (SD screws)",
     "Socket wrench with 9/16\" (3/8 bolts and lags) and 1/2\" (5/16 lags) sockets; two 24 mm open-end wrenches "
     "(steel feet and jam nuts); 11/16\" and 1-1/8\" bits (foot blocks); hammer or mallet",
     "Clamps: 6 bar or pipe clamps ≥ 600 mm (24\") and 2 ≥ 1500 mm (60\") for squaring the frame",
@@ -174,7 +174,7 @@ steps_text = {
     8: "The shelf carries the 60 kg ballast at the front-left; it is not a step. The space behind the bags is where "
        "the exhaust duct runs (step 13): keep it free.",
     9: "Let the glue set overnight before step 10. Do not cut the duct hole yet (step 13).",
-    10: "Do not drill the foot pockets yet.",
+    10: "Finish the backing to 35 mm including its bond film. Keep all screw heads below the final face.",
 }
 TITLES = {1: "Glue up the two sills (M)", 2: "Casters, foot blocks (N) and steel feet",
           3: "Glue up the four legs (K + K)", 4: "Glue up the front and back beams (G + H)",
@@ -212,22 +212,16 @@ ol(["Sand the top 120 then 180 grit, fill the screw holes in B, ease all edges. 
     "Write the date on the underside of the top. Re-check level after the cell frame is on (step 12) and after 1 week."])
 img("clearances.png", "What must stay clear around the stand")
 
-h(3, "Step 12 · Place the cell frame and drill the foot pockets")
-img("step12_place_cell.png", "The cell frame drops into the four foot pockets")
-ol(["Two people put the **bare FRM-BAS frame** (32 kg, no deck stations, no enclosure panels) on the top: its left "
-    f"edge {P.OX:.0f} mm from the stand's left edge, its back edge {P.D - P.OY - 850:.0f} mm in front of the stand's back "
-    f"edge (so the finished enclosure ends flush with the back, and its front {P.FRONT_OVERHANG:.1f} mm past the front "
-    f"edge). The front feet then sit {P.FEET[0][1]:.0f} mm from the front edge over the front beam, the back feet "
-    f"{P.D - P.FEET[2][1]:.0f} mm from the back edge over the back beam.",
-    "Trace around each foot with a sharp pencil. Lift the frame off.",
-    f"Measure a foot pad. At each traced circle drill a **Forstner pocket 3-5 mm larger than the pad, "
-    f"{P.POCKET_DEPTH:.0f} mm deep** (flat bottom), centred on the circle: 1-1/8\" for the Ø25 Ganter GN 343.2 feet "
-    "on order, 1-3/4\" if the frame has Ø40 Elesa feet (nominal centres: drawing B). Seal the pockets with one coat "
-    "of polyurethane.",
-    "Put the frame back: each foot drops into its pocket and the frame cannot slide. Raise each foot 3 mm (about 3 "
-    "turns of the M6 stem on the 1 mm pitch) so the enclosure skirt keeps its 3 mm gap above the top; then level the "
-    "deck to FRM-BAS-R03 with the feet (FRM-BAS build plan).",
-    "Build the cell up on the stand (FRM-BAS / FRM-ENC build plans)."])
+h(3, "Step 12 · Fit the machined metal top")
+img("metal-top.png", "S18 plate, 12 cell anchors and the independent PE connection")
+p("Order the [plate drawing](cad/metal-top.dxf) at 1:1 in mm. Use cut-to-size 6061-T6, 1400 × 840 × 2. The sheet exceeds the Carvera travel. Check both diagonals and the duct opening against the dry fit. Use the aluminium as the upper surface. Keep the finished A + B backing including film at 35 mm, so the top remains 762 mm on wheels.")
+h(4, "If your bench is already built")
+p("Unload and isolate the bench. Remove the duct stub. Plug any obsolete recesses flush and locate all screw heads. Remove or lower them before using a router sled to skim the backing. Check thickness across the top. Keep the original structure and outline. Re-seal all exposed wood.")
+img("../../enclosure/04-build/img/plate.png", "Thirteen upward M6 bolts in the plate before the frame goes on")
+p("Match the bolt heads to the blind hex reliefs in drawing B. Seat thirteen M6 × 20 A2 hex bolts from below the plate with the heads captured against rotation. Dry-fit first. Bond over the sealed backing with a compatible structural film, clamp flat per the film data sheet and seal the perimeter. Keep the outlet open. Verify flatness within 0.30 mm peak-to-valley, full backing contact and no exposed fluid traps. Leave the PE terminal free.")
+img("../../enclosure/04-build/img/level.png", "Shimmed frame on the completed metal bench")
+p("Follow the [frame guide](../../enclosure/04-build/frame-guide.md) for shimming, the 1.2 N·m M6 tightening sequence and the dedicated PE test. Recheck the deck before loading.")
+
 note("**WARNING · while the frame and enclosure go on.** Until the stations are installed, keep the steel feet down "
      "and locked and the ballast in, and do not push, pull or lean on the enclosure top. With only the frame and "
      f"enclosure on, the top-heavy cell is easier to tip (calc S9, factor {SUM['tip_build']:.2f} instead of "
@@ -351,7 +345,8 @@ def to_md():
         elif k == "ol":
             out += [f"{i + 1}. {x}" for i, x in enumerate(b[1])] + [""]
         elif k == "img":
-            out += [f"![{b[2]}](img/{b[1]})", ""]
+            path = b[1] if b[1].startswith("../") else "img/" + b[1]
+            out += [f"![{b[2]}]({path})", ""]
         elif k == "table":
             out += ["| " + " | ".join(b[1]) + " |", "|" + "---|" * len(b[1])]
             out += ["| " + " | ".join(r) + " |" for r in b[2]] + [""]
@@ -375,7 +370,7 @@ def to_html(sha):
         elif k == "ol":
             out.append("<ol>" + "".join(f"<li><p>{inline_html(x)}</p></li>" for x in b[1]) + "</ol>")
         elif k == "img":
-            out.append(f'<p><img src="{base}{b[1]}" alt="{html.escape(b[2])}"></p><p><em>{html.escape(b[2])}</em></p>')
+            out.append(f'<p><img src="{base}{b[1]}" alt="{html.escape(b[2])}" width="100%" height="auto" alignment="center"></p><p><em>{html.escape(b[2])}</em></p>')
         elif k == "table":
             rows = "".join("<tr>" + "".join(f"<td><p>{inline_html(c)}</p></td>" for c in r) + "</tr>" for r in b[2])
             head = "<tr>" + "".join(f"<th><p>{inline_html(c)}</p></th>" for c in b[1]) + "</tr>"

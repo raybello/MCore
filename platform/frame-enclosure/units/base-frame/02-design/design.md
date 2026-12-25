@@ -1,5 +1,19 @@
 # FRM-BAS · Base and frame — Design
 
+## Review revision · 25 December 2026
+
+**Use the [frame build guide](../../enclosure/04-build/frame-guide.md) for this revision.** Reason recorded as “owner decision, 2026-12-25: no 4040, 2020 only”. Hold fabrication pending review.
+
+R01 and ICD-10 §10.2 now specify 2020 throughout. R04 uses twelve shimmed through-bolted feet. R10 is unchanged. See the [load cases and release conditions](../04-build/calcs/retrofit.md). BOM $1,012 vs allocation $1,012 (cost-allocations.md), including replacement value for ten bars on hand.
+
+### Carvera-milled parts for this revision
+
+Mill twelve P04 shoes from 21 × 21 × 30.5 mm aluminium blanks in four setups, ±0.05 mm against nominal machine capability ±0.005 mm. Allow 13.51 h for the batch. Inspect after re-registration. Order the oversize deck from the revised drawings.
+
+## Earlier design record
+
+The original frame sections, deck files, support hardware, pocket drawings and prices below are historical. Do not cut from them.
+
 Stage 02 design for MCORE-46. Every dimension lives in one parametric file, [`cad/layout.py`](cad/layout.py).
 [`cad/build.py`](cad/build.py) generates the cut DXFs, the STEP models and the preview from it, and
 [`calcs/calcs.py`](calcs/calcs.py) generates [`calcs/results.md`](calcs/results.md) (sections C1–C10). To change

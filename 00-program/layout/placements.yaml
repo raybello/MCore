@@ -238,7 +238,7 @@ units:
   FRM-BAS:
     position: [0, 0, 0]               # export is in the bench frame (layout.py); default path cad/export/FRM-BAS.step
     group: container
-    status: "CAD export (FRM-BAS 03-review: foot brackets inside the footprint, MCORE-127; Elesa feet)"
+    status: "2020 build candidate, 12 GN 343.2 pads, same deck datum and envelope"
     envelope: {min: [0, 0, 0], max: [1000, 850, 192.53]}
   FRM-ENC:
     position: [0, 0, 0]               # unit frame = bench frame (enc_cad.py); default path cad/export/FRM-ENC.step

@@ -230,11 +230,14 @@ parts:
   "FRM-STD/hw_duct_*": galv-duct
   "FRM-STD/hw_*": zinc-steel
   "FRM-STD/[ABCDER]_*": plywood-spruce
+  "FRM-STD/metal_plate": al-mill
   "FRM-STD/*": spf-lumber
   # FRM-BAS
   "FRM-BAS/foot_bracket*": galvanised
   "FRM-BAS/foot_stem*": steel
-  "FRM-BAS/foot_*": rubber
+  "FRM-BAS/foot_*": al-mill
+  "FRM-BAS/shim_*": steel
+  "FRM-BAS/infill_*": pc-clear
   "FRM-BAS/deck_plate*": al-mill
   "FRM-BAS/arm_pedestal*": al-black
   "FRM-BAS/*": extrusion

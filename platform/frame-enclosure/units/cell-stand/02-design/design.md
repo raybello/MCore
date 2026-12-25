@@ -1,5 +1,15 @@
 # FRM-STD · Cell stand (owner-built mobile wood bench on levelling casters) — Design
 
+## Review revision · 25 December 2026
+
+**Use the [frame build guide](../../enclosure/04-build/frame-guide.md) for this revision.** Reason recorded as “owner decision, 2026-12-25: no 4040, 2020 only”. Hold fabrication pending review.
+
+R03 replaces pockets with a shimmed M6 grid through S18, a 2 mm aluminium skin on 35 mm finished backing. Order the 1400 × 840 plate drilled off site because it exceeds the Carvera bed. See the [bench guide](build-guide.md) for retrofit instructions. Buyer equipment remains outside the cell BOM at $0 vs $0 allocated. Allow CA$1,500.89 before HST including a provisional CA$395 for S18.
+
+## Earlier design record
+
+The original frame sections, deck files, support hardware, pocket drawings and prices below are historical. Do not cut from them.
+
 Plane: [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) (FRM-STD). Requirements:
 `01-requirements/requirements.md` (R01–R14). Calcs: `calcs/stand_calcs.py` → `calcs/stand_calcs_output.md`.
 CAD: `cad/stand_cad.py` (all numbers in `cad/stand_params.py`) → `cad/export/FRM-STD.step`, `.glb`. Build guide:

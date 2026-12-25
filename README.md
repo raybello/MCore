@@ -41,3 +41,7 @@ git config core.hooksPath .githooks
 python3 tools/gate_check.py
 python3 tools/assemble_cell.py      # build/cell.step, build/cell.glb, docs/img/mcore-cell.png
 ```
+
+## Frame build guide
+
+Use the [2020 frame and enclosure guide](platform/frame-enclosure/units/enclosure/04-build/frame-guide.md) for the machined bench top, base and cage. Run the base calculation in `platform/frame-enclosure/units/base-frame/04-build/calcs/frame2020.py`, regenerate stand CAD, then run `python3 tools/frame_guide.py --build` after any legacy base export. Omit `--build` to refresh pictures and tables from current exports.

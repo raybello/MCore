@@ -1,5 +1,15 @@
 # FRM-ENC · Enclosure, doors, interlocks, fan filter — Design
 
+## Review revision · 25 December 2026
+
+**Use the [frame build guide](../../enclosure/04-build/frame-guide.md) for this revision.** Reason recorded as “owner decision, 2026-12-25: no 4040, 2020 only”. Hold fabrication pending review.
+
+Retain the cage geometry, interlocks and 38 anchors. Match the lower fasteners to slot 6. Order 21 metre bars including one spare separately from the base. BOM $2,159 vs allocation $2,159 (cost-allocations.md), excluding the program spare. The revised allocation is $201 above the previous design. **Owner question** Can combined panel and amber film quotes recover the increase before purchase? No savings assumed.
+
+## Earlier design record
+
+The original frame sections, deck files, support hardware, pocket drawings and prices below are historical. Do not cut from them.
+
 Plane: [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/) (FRM-ENC). Requirements: `../01-requirements/requirements.md`.
 Parameters: `calcs/enc_params.py` (every dimension, one file). Calcs: `calcs/enc_calcs.py` → `calcs/enc_calcs_output.txt`
 ("calc X" below). Arm check: `calcs/enc_arm_check.py` → `calcs/enc_arm_check_output.txt` (calc R). CAD:

@@ -699,10 +699,10 @@ Folder `platform/frame-enclosure/`. Plane epic MCORE-8.
 #### 7.1.1 FRM-BAS · Base and frame — MCORE-46
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
-| FRM-BAS-R01 | Footprint | 850 × 1000 mm outer, 4040 extrusion perimeter + cross members every ≤ 250 mm | I |
+| FRM-BAS-R01 | Footprint | 850 × 1000 mm outer, 2020 slot-6 extrusion perimeter + cross members every ≤ 250 mm | I |
 | FRM-BAS-R02 | Deck | 2 × 6.35 mm 6061 plates 500 × 850 mm (SendCutSend; within sheet limits), M6 tapped (or clearance + captive nut) on a 25 mm grid, datum corner | I |
 | FRM-BAS-R03 | Flatness | deck flat to ≤ 0.3 mm after levelling (shims) | T |
-| FRM-BAS-R04 | Feet | 4 levelling feet with rubber pads, rated for the SYS-024 cell mass (≤ 170 kg) with factor ≥ 2 | I |
+| FRM-BAS-R04 | Feet | 12 shimmed metal feet through-bolted to the metal top, rated for the SYS-024 cell mass (≤ 170 kg) with factor ≥ 2 | I |
 | FRM-BAS-R05 | Under-deck | 120 mm service space: DIN rail, PC, vacuum pump, air inlet and filter (compressor off the cell, ADR-0017), PSUs, waste bottles in containment | I |
 | FRM-BAS-R06 | Arm pedestal | tied into the extrusion frame directly below the arm | I |
 <!-- /unit:FRM-BAS -->
@@ -738,9 +738,9 @@ Site equipment: the bench the cell stands on (owner requirements 2026-12-15). No
 
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
-| FRM-STD-R01 | Top and footprint | the whole stand fits the owner's floor space **1400 (X) × 840 (Y) mm** in plan (owner direction 2026-12-15): top, feet, foot blocks, casters at any swivel angle, ballast and shelf contents; 3/4 in plywood top (two glued layers) 1400 × 840; the 840 mm back is a hard wall: the cell's back face is flush with the stand back and the cell front overhangs the stand front by 5.5 mm (owner decision 2026-12-15); the 404.5 mm of spare width is split between the WET side (cabinet drawers and door, exhaust, aqueous tray; WET-EXH-R17, FRM-ENC-R16, ICD-10 §10.4) and the right-side entries (ICD-07); owner-built from Ottawa-store SPF lumber and spruce plywood | I |
+| FRM-STD-R01 | Top and footprint | the whole stand fits the owner's floor space **1400 (X) × 840 (Y) mm** in plan (owner direction 2026-12-15): top, feet, foot blocks, casters at any swivel angle, ballast and shelf contents; 2 mm aluminium over 35 mm bonded plywood 1400 × 840; the 840 mm back is a hard wall: the cell's back face is flush with the stand back and the cell front overhangs the stand front by 5.5 mm (owner decision 2026-12-15); the 404.5 mm of spare width is split between the WET side (cabinet drawers and door, exhaust, aqueous tray; WET-EXH-R17, FRM-ENC-R16, ICD-10 §10.4) and the right-side entries (ICD-07); owner-built from Ottawa-store SPF lumber and spruce plywood | I |
 | FRM-STD-R02 | Height | top surface 762 ± 15 mm above the floor (about 30 in; cell deck ≈ 948 mm, enclosure top ≤ 1862 mm) | I |
-| FRM-STD-R03 | Load path and location | a beam or post directly under each of the 4 cell feet (FRM-BAS legs at X 250 / 750, Y 20 / 830); a locating stop at each foot so the cell cannot walk or be pushed off | I |
+| FRM-STD-R03 | Load path and location | Twelve M6 through bolts on one orthogonal grid through the machined metal plate per grid2020.py. Level by shims and verify top and beam compliance together with R10. Retain all four parked stand feet. | I, A |
 | FRM-STD-R04 | Strength | design load = cell 170 kg (SYS-024) + 50 kg on the top outside the cell + a 100 kg person on any corner; every member and joint ≥ 2 × the design-load effect (CSA O86 specified strengths / NDS yield-limit values) | A |
 | FRM-STD-R05 | Deflection | beams under the cell feet ≤ 1 mm under the cell; top and beams ≤ L/360 under the design load | A, T |
 | FRM-STD-R06 | Dynamics | lowest natural frequency of the stand with the cell as a rigid 170 kg mass ≥ 18 Hz (1.5 × the 12 Hz top of the PRS isolator band; arm motion content ≤ 10 Hz, ARM-INT R03 ≥ 100 ms ramps), shown with factor ≥ 1.25 (≥ 22.5 Hz) on stiffnesses with a published source (PM, design review round 1) | A, T |

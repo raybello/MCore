@@ -29,20 +29,18 @@ ORDERS = {
     "K1-SCS": ("SendCutSend", "online (Reno NV / Paso Robles CA), ships to Ottawa",
                "Priority International 'as low as' US$19, 2-4 d transit after 2-6 d production; duties and taxes "
                "collected at checkout (https://sendcutsend.com/canada/, https://sendcutsend.com/shipping/)",
-               "only route for the laser-cut deck (R02) and the bent P07 brackets; the PC door panels and HDPE seal "
+               "only route for the laser-cut deck (R02) and pedestal; the PC door panels and HDPE seal "
                "frame ride in the same box"),
-    "K1-EXT": ("3D Printing Canada (4040) + Spool3D (2020)", "online, Ontario; ships in Canada",
+    "K1-EXT": ("Spool3D (2020)", "online, Ontario; ships in Canada",
                "3DPC: shipping at checkout (ESTIMATE CA$30, 2-4 d); Spool3D: free over CA$140 before tax",
                "Canadian stock, no customs; owner cuts the 1 m bars to the cut list (one stop block per length)"),
     "K1-AMZ": ("Amazon.ca + Bearings Canada", "online, ships in Canada (Prime 1-3 d for most lines)",
                "free over CA$35 (Amazon); Bearings Canada at checkout (ESTIMATE CA$15)",
-               "metric A2 fasteners, slot-8 / slot-6 T-nuts and 2020 hardware in 50-100 packs; the Ottawa big-box "
+               "metric A2 fasteners, slot-6 T-nuts and 2020 hardware in 50-100 packs; the Ottawa big-box "
                "stores sell metric stainless only in 2-4 piece packs"),
     "K1-OTT": ("Ottawa local run: Home Depot, Canadian Tire, Metal Supermarkets Ottawa, Laird Plastics Ottawa",
                "Ottawa (pickup)", "same day / next day (Laird cut-to-size: quote, typically a few days)",
                "bulky sheet and tube that ships badly (Home Depot reviews: 4 x 8 multiwall freight arrived bent)"),
-    "K1-FEET": ("Elesa Canada (Ganter GN 343.2) or JW Winco", "online, Mississauga ON / US",
-                "ESTIMATE CA$20 shipping, 3-10 d", "the only DR-09 (M6) foot with a published static load found"),
     "K2-PILZ": ("Pilz (eshop) or Wolf Automation", "online", "ESTIMATE 5-10 d", "safety parts: exact part numbers, "
                 "no substitution"),
     "K2-DK": ("DigiKey.ca", "online, ships in Canada duty-paid", "free over CA$100 (ESTIMATE), 1-3 d",
@@ -58,12 +56,10 @@ L = [
      USD(300), "ESTIMATE", "cost-allocations.md: US$300 each ASSUMPTION until the ORD-017 quote",
      "none (no Ottawa laser shop quoted; Metal Supermarkets sells plate but does not hole-cut 1 000 positions)",
      "SendCutSend (recommended)", "none: R02 names SendCutSend; tapped variant only if it adds < ~US$250 (D1)"),
-    ("1", "K1-SCS", "FRM-BAS-P03/P04", "Arm pedestal (6061 0.25 in) + 4 foot brackets (5052 0.190 in, bent, tapped)",
-     1, USD(45), "ESTIMATE", "cost-allocations.md: P03-P05 US$50 (P05 moved to the Carvera)", "-", "SendCutSend",
-     "none"),
-    ("1", "K1-SCS", "FRM-BAS-P07", "Corner / hold-down bracket, 5052 0.125 in, bent", 76, USD(4.0), "ESTIMATE",
-     "cost-allocations.md: US$4 each ASSUMPTION", "cast 4040 corner brackets (Amazon.ca, ~50 g)", "SendCutSend",
-     "cast brackets would add ~2.0 kg and break FRM-BAS-R12 (32.2 + 2.0 > 34 kg, BAS-2): keep P07"),
+    ("1", "K1-SCS", "FRM-BAS-P03", "Arm pedestal", 1, USD(35), "ESTIMATE", "BOM estimate", "-", "SendCutSend", "-"),
+    ("1", "K1-AMZ", "FRM-BAS-P07", "Structural 2020 angles with M5 hardware", 56, .85, "ESTIMATE", "As ENC-C03 subject to proof", "-", "Amazon.ca", "-"),
+    ("1", "K1-AMZ", "FRM-BAS-P04", "6061 slotted foot blanks", 12, USD(2), "ESTIMATE", "Stock allowance", "Metal Supermarkets Ottawa", "-", "Carvera"),
+    ("1", "K1-AMZ", "FRM-BAS-PE / FRM-ENC-PE", "Bond kits", 2, USD(50), "ESTIMATE", "BOM allowance", "Ottawa electrical distributor", "-", "-"),
     ("1", "K1-SCS", "FRM-ENC-P01..P05", "Solid PC 0.177 in: 2 front doors 767 x 472, wet door, wet lower, back lower",
      1, USD(142), "ESTIMATE", "FRM-ENC bom.csv P01-P05 US$142 (SendCutSend estimate)",
      "Laird Plastics Ottawa cut-to-size 3/16 in (4.76 mm) PC, quote (https://lairdplastics.com/ottawa/)",
@@ -74,44 +70,29 @@ L = [
     ("1", "K1-SCS", "ship", "SendCutSend Priority International to Ottawa", 1, USD(19), "LISTING",
      "https://sendcutsend.com/canada/ ('as low as $19', read via search " + DATE + ")", "-", "-", "-"),
     # ---- extrusion
-    ("1", "K1-EXT", "FRM-BAS-C01..C04", "4040 T-slot, slot 8, 1.0 m bar (cut: 2 x 1000, 6 x 770, 2 x 210, 4 x 110)",
-     8, 44.07, "LISTING", "3D Printing Canada 4040 T-slot 1 m, 8 mm slot, 15 mm web: CA$41.83-44.07 sale, CA$59.95 "
-     "regular (https://3dprintingcanada.com/products/4040-tslot-extrusion-1m, RobotShop CA mirror, " + DATE + ")",
-     "none in Ottawa big-box stores (not stocked; Metal Supermarkets: raw shapes only, call to confirm)",
-     "Misumi USA HFS8-4040 cut ±0.2 mm via its Canadian Customer Care program (FedEx prepaid, "
-     "https://us.misumi-ec.com/service/promotion/canada/), price not read: ESTIMATE US$40/m = CA$56/m",
-     "any 4040 slot-8 profile with Ix >= 6.9 cm4 and a centre bore >= Ø6.2 (M6 foot stud): R10 with the as-built PRS "
-     "pucks needs 6.9 cm4 (04-build calcs/prs_recheck.md worst 0.231 mm at 9.0 cm4 scaled to 0.30); confirm on the "
-     "seller's drawing"),
-    ("1", "K1-EXT", "FRM-ENC-C01", "2020 slot-6 profile, 1.0 m bar (cut list 16.4 m: 4 x 980, 6 x 790, 8 x 750.8, "
+    ("1", "K1-EXT", "FRM-BAS-C01..C04", "2020 slot 6, ten 1 m lengths on hand, no purchase", 10, 0, "OWNER", "Replacement CA$16 per bar, Spool3D", "-", "-", "2 x 1000, 6 x 790, 2 x 230, 12 x 130 mm"),
+    ("1", "K1-EXT", "FRM-ENC-C01", "2020 slot-6 profile, 1.0 m bar (20 bars plus 1 spare: 4 x 980, 6 x 790, 8 x 750.82, "
      "2 x 305, 2 x 256, 1 x 600)", 21, 16.00, "LISTING",
      "Spool3D 2020 'Misumi clone' CA$15.00-16.00 per bar, 1000 mm option (https://spool3d.ca/2020-aluminum-extrusion-misumi-clone/, " + DATE + ")",
      "3D Printing Canada 2020 V-slot 1 m CA$20.95 (pickup/ship)",
      "Misumi HFS5-2020 cut to length, FRM-ENC bom ESTIMATE US$5/m incl. cutting (no listing read)",
-     "any slot-6 2020 (B-type, Misumi clone or V-slot): the M5 cage bolt head (dk 9.5) and M5 hammer nuts fit all of "
-     "them; 0.5 kg/m (FRM-ENC A9)"),
+     "verify channel fit with a coupon before ordering "
+     "stock. 0.5 kg/m (FRM-ENC A9)"),
     ("1", "K1-EXT", "ship", "3D Printing Canada shipping (Spool3D free over CA$140)", 1, 30.00, "ESTIMATE",
      "shipping 'calculated at checkout', not read", "-", "-", "-"),
     # ---- Amazon.ca / Bearings Canada
-    ("1", "K1-AMZ", "FRM-BAS-C06", "M6 T-nut for slot 8 (drop-in/hammer), zinc: 80 joint + 36 hold-down + 4 pedestal + "
-     "8 foot bracket = 128", 2, 22.00, "ESTIMATE", "100-pack; per-piece LISTING basis US$1.07-1.34 (80/20 13119, "
-     "Steiner/Global Industrial) is the branded upper bound", "-", "Amazon.ca 100-pack",
-     "slot 8 only (not 10 mm '40 series' nuts: 3D Printing Canada's M6 pack is for 10 mm slots)"),
-    ("1", "K1-AMZ", "FRM-ENC-C04", "M5 T-nut for slot 8 (perimeter band, 38) ", 1, 15.00, "ESTIMATE", "50-pack",
+    ("1", "K1-AMZ", "FRM-BAS-C06", "M6 slide nuts slot 6", 42, USD(.3), "ESTIMATE", "Budget only", "-", "Canadian extrusion distributor", "Verify fit"),
+    ("1", "K1-AMZ", "FRM-ENC-C04", "M5 T-nut for slot 6 (perimeter band, 38) ", 1, 15.00, "ESTIMATE", "50-pack",
      "-", "Amazon.ca", "M5 instead of M6 (deviation BD-03, build-log): DR-09 allows M2-M6"),
     ("1", "K1-AMZ", "FRM-ENC-C03", "2020 inside corner bracket sets (bracket + 2 M5 hammer nuts + 2 M5 screws)", 60,
      0.85, "ESTIMATE", "20-pack ~CA$17", "-", "Amazon.ca", "any slot-6 2020 bracket"),
-    ("1", "K1-AMZ", "FRM-BAS-C07", "M6 x 12 SHCS A2-70 ISO 4762 (124)", 2, 14.00, "ESTIMATE",
-     "100-pack; US LISTING basis Mutual Screw 18-8 M6x12 US$3.96/100, Zoro US$30.49/100", "Home Depot/Home Hardware "
-     "Paulin metric stainless 2-4 packs (~CA$1 each, ESTIMATE)", "Amazon.ca 100-pack or Würth Canada "
-     "(https://shop.wurth.ca, A2 M6x12 listed, pack price not read)",
-     "metric A2 only (DR-09); never imperial 1/4-20 for these joints"),
+    ("1", "K1-AMZ", "FRM-BAS-C07", "Hold-down bridges", 36, USD(2), "ESTIMATE", "Budget only", "-", "Canadian extrusion distributor", "Verify offset"),
     ("1", "K1-AMZ", "FRM-BAS-C08", "M6 x 8 SHCS A2 (36 hold-downs, from below; M6 x 10 would protrude 0.5 mm, C6)",
      1, 10.00, "ESTIMATE", "50-pack", "-", "Amazon.ca", "length is critical: 8 mm"),
-    ("1", "K1-AMZ", "FRM-BAS-C10/C11/C16", "M6 x 20 SHCS A2 (4), M6 washers A2 (10), M6 jam nuts A2 (4)", 1, 12.00,
+    ("1", "K1-AMZ", "FRM-BAS-C10/C11/C16", "M6 x 20 SHCS A2 (4), M6 washers A2 (10), M6 foot washers (12)", 1, 12.00,
      "ESTIMATE", "small packs", "Home Depot Paulin packs", "Amazon.ca", "-"),
     ("1", "K1-AMZ", "FRM-ENC-C04", "M5 x 30 ISO 7380 button head A2 (38 band bolts)", 1, 14.00, "ESTIMATE",
-     "50-pack", "-", "Amazon.ca", "BD-03: M5 head dk 9.5 fits every slot-6 channel (M6 dk 10.5 was UNVERIFIED, P8)"),
+     "50-pack", "-", "Amazon.ca", "BD-03: M5 head dk 9.5 requires channel fit check (M6 dk 10.5 was UNVERIFIED, P8)"),
     ("1", "K1-AMZ", "FRM-ENC-C02", "M4 rivnuts (steel, for 0.065 in wall) + M4 x 10 button A2, door frames, hinges, "
      "gussets (~40)", 1, 18.00, "ESTIMATE", "rivnut kit", "-", "Amazon.ca", "-"),
     ("1", "K1-AMZ", "FRM-ENC-C09", "2020 profile hinge, zinc alloy, M5 (4 front + 2 wet door)", 6, 9.50, "LISTING",
@@ -150,16 +131,7 @@ L = [
      "(solid PC roof or FR-core ACM)"),
     ("1", "K1-OTT", "FRM-ENC-C06", "Flute sealing: PC U-profile 6 mm + vent tape (twin-wall edges)", 1, 40.00,
      "ESTIMATE", "-", "Laird Plastics / Home Depot (Lexan/Suntuf U-channel)", "-", "-"),
-    ("1", "K1-FEET", "FRM-BAS-C13", "Levelling foot Ganter GN 343.2-25-M6-63-KR (steel, M6 stud 63, Ø25 base, "
-     "rubber pad)", 4, 25.00, "ESTIMATE",
-     "Ganter GN 343.2 datasheet row 25-M6: static load 7.5 kN (https://reiman.pt/pub/media/technical_data/GANTER/datasheets/GN%20343.2.pdf); "
-     "US analogue GN 343.6-25-M6-40-KRE on Zoro; Elesa Canada B2B store (https://elesa.com/en/elesab2bstoreca)",
-     "none rated (Bearings Canada M6 furniture levelers: no load rating; Grizzly G7158 M6: 50 kg)",
-     "Elesa Canada (Elesa+Ganter) or JW Winco",
-     "replaces Elesa LS.A-40-8.5-AS: Elesa makes the 40/8.5 series only in M8/M10/M12 (LS.A datasheet), which DR-09 "
-     "(M2-M6) excludes. 7.5 kN = 765 kg >= 150 kg (R04), factor 14.4 on the worst foot 53.2 kg (C9); Ø25 pad: "
-     "1.06 MPa on the bench; nominal pad-to-bracket 25 mm kept by setting the stud"),
-    ("1", "K1-FEET", "ship", "Feet shipping", 1, 20.00, "ESTIMATE", "-", "-", "-", "-"),
+    ("1", "K1-AMZ", "FRM-BAS-C13", "M5 x 14 A2 button head for foot", 12, USD(.30), "ESTIMATE", "BOM allowance", "Fastenal Ottawa", "-", "M6 bolts with metal top S18"),
     # ---------------------------------------------------------------- kit 2 (FFU, safety, sensors, film)
     ("2", "K2-PILZ", "FRM-ENC-C07", "Pilz PSENmlock mini PSEN mlm 1 ba 2.2 unit B (6K000017), guard locking", 2,
      788.20, "LISTING", "Wolf Automation US$563.00 (https://www.wolfautomation.com/safety-switches/6k000017/, "

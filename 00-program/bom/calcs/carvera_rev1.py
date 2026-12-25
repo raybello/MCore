@@ -54,6 +54,7 @@ FILL_UPSTREAM = 0.35                     # ASSUMPTION: upstream fine-stage parts
 UNITS = {u["id"]: u for u in yaml.safe_load((ROOT / "00-program/units.yaml").read_text())["units"]}
 RIG = ROOT / "00-program/bom/test-rig/cad/step"
 STEP = {  # part_id -> STEP path relative to the unit's 02-design (BOM part_number where it is a cad/ path)
+    "FRM-BAS-P04": "../04-build/mill/foot2020.step",
     "T1S-CLF": "cad/T1S-CLP.step", "T1S-CLM": "cad/T1S-CLP.step",
     # PRS-DCK rev B (build stage, side slide-in dock 2026-12-14, PR #65): 04-build/jlcpcb STEP
     "DCK-BAR": "../04-build/jlcpcb/DCK-BAR.step",
@@ -112,7 +113,7 @@ SETUPS = {  # from the BOM notes (DR-08 two-sided parts) or the part shape; defa
     "OPT-BODY": 3, "OPT-BP": 2, "DCK-BAR": 3, "DCK-CUP": 2, "T1S-BPL": 2, "T1S-FRM": 2, "T1S-MOV": 2,
     "ATC-M01": 2, "ATC-M02": 2, "ATC-M03": 2, "ATC-M04": 1, "ATC-M05": 1, "ATC-M06": 1, "ATC-TP": 1,
     "T1S-CRT": 2, "CHK-BOD": 2, "CHK-LOC": 2, "ARM-INT-P05": 2, "ARM-INT-P07": 1, "ARM-INT-P10": 2, "ARM-INT-P11": 2, "RIG-COL": 2, "RIG-BAS": 1, "EXH-BLK": 2,
-    "FRM-BAS-P05": 1, "WEE-M01": 3, "WEE-M02": 2, "WEE-P01": 1, "WEE-FIX": 1, "BAS-J01": 2, "BAS-J02": 1, "ENC-G01": 1,
+    "FRM-BAS-P04": 4, "FRM-BAS-P05": 1, "WEE-M01": 3, "WEE-M02": 2, "WEE-P01": 1, "WEE-FIX": 1, "BAS-J01": 2, "BAS-J02": 1, "ENC-G01": 1,
     "RCK-M01": 2, "RCK-M02": 2, "RCK-M05": 2, "RCK-M04": 2,
     "CAS-M01": 1, "CAS-M02": 1, "CAS-M03": 2, "CAS-M04": 2, "CAS-M06": 2, "CAS-B01": 1, "CAS-B02": 1,
     "PAL-M01": 2, "PAL-M02": 2, "PAL-M03": 2, "PAL-M04": 1, "PAL-M05": 1, "PAL-M06": 1, "PAL-M07": 1,
@@ -163,7 +164,7 @@ PRIO = {
                       "PAL-M02", "PAL-M03", "PAL-M04", "PAL-M05", "PAL-M06", "PAL-M07")},
     "ARM-INT-P05": 5, "ARM-INT-P07": 5, "ARM-INT-P10": 5, "ARM-INT-P11": 5, "MFR-202": 5, "MFR-203": 5, "MFR-204": 5, "MFR-205": 5,
     "FST-BAS-M": 6, "FST-EEA-M": 6, "UP-BB-M": 6, "UP-EE-M": 6, "UP-MH-M": 6, "UP-MM-M": 6,
-    "EXH-BLK": 7, "FRM-BAS-P05": 7, "IOB-M01": 7,
+    "EXH-BLK": 7, "FRM-BAS-P04": 0, "FRM-BAS-P05": 7, "IOB-M01": 7,
     "BAS-J01": 0, "BAS-J02": 0, "ENC-G01": 0,
     **{k: 8 for k in ("WET-W02", "WET-R03", "WET-R04", "WET-R08", "WET-R09", "WET-W05", "WET-W06", "WET-W06F", "WET-W06C", "WET-W06B",
                       "WET-W07", "WET-W08", "WET-W09", "WET-W10", "WET-W11", "WET-W20", "WET-W22")},
@@ -201,8 +202,8 @@ REVIEW = {
     "FRM-BAS-P05": ("A", "100 x 60 x 3.18 HDPE fits; its holes wait for WET-EXH and ORD-017 says 'drop it from this order "
                          "if that is not done by the place-by date'. Milling it in house from an HDPE offcut removes "
                          "that coupling: the deck order goes without it and the cover is cut when the holes are known."),
-    "FRM-BAS-P04": ("C", "Bent 90 deg sheet bracket (SendCutSend bending)."),
-    "FRM-BAS-P07": ("C", "76 bent sheet brackets: bending, quantity."),
+
+    "FRM-BAS-P07": ("C", "Bought 2020 angle kits with slot hardware."),
     "FRM-BAS-P01": ("C", "500 x 850 deck: larger than the envelope (FRM-BAS-R02)."),
     "FRM-BAS-P02": ("C", "As P01."),
     "ELC-PWR-P01": ("C", "685 x 560 bent tray: envelope, bending."),
