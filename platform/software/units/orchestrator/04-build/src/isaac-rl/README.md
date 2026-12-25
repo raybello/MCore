@@ -878,7 +878,8 @@ generators run in `cell-render` (ubuntu, every PR). The GPU and Isaac Sim genera
     An exposure from an earlier frame once wrote the SOIC-8 still at 0.6x brightness.
   * The cam-scope registration and autofocus results and the cam-up part measurements are deterministic. All their
     noise is seeded, and `--phase scope` and `--phase up` warm the renderer up (16 and 64 renders,
-    `IsaacCamera.warm_up`) before the first measurement. Before, the first renders after attaching the camera set the scope white level to
+    `IsaacCamera.warm_up`) before the first measurement. `--phase up` also makes one unmeasured pass over the parts,
+    then measures each part from one settled frame (`IsaacCamera.settle`). Before, the first renders after attaching the camera set the scope white level to
     one of two values, which moved the autofocus 3 sigma by up to 7 %.
   * A pass flag, a count or an input hash that changes is always committed.
   * A run with unchanged inputs commits nothing.

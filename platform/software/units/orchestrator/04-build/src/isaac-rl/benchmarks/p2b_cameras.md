@@ -1,7 +1,7 @@
 # Phase 2b · RTX cameras: SW-VIS on rendered frames, cam-up resolution, sources
 
 - **Plane:** [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (SW-ORC)
-- **Timestamp (UTC):** `2026-12-25T10:41:01Z` · **Git SHA:** `a1e7af52c60e5dfdafd765836feea7119dd09ed9`
+- **Timestamp (UTC):** `2026-12-25T12:44:43Z` · **Git SHA:** `72c2f3fa44fdd9546943eb8d99ac7bc1cb7403fb`
 
 ## 1. cam-scope (PRS-OPT): SW-VIS registration and autofocus on RTX frames
 
@@ -21,18 +21,18 @@ Pinhole at the lens front principal plane, full sensor 1456 x 1088 rendered 2x s
 
 | Part | Feature | Nominal [mm] | Measured [mm] | Error [px] | Source |
 |---|---|---:|---:|---:|---|
-| 0402 | length_mm | `1.0` | `1.0004` | `0.082` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
-| 0402 | width_mm | `0.5` | `0.4981` | `-0.377` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
-| 0402 | terminal_mm | `0.25` | `0.2589` | `1.815` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
-| 0402 | gap_mm | `0.5` | `0.4825` | `-3.548` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) (length - 2 terminals) |
+| 0402 | length_mm | `1.0` | `1.0006` | `0.118` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
+| 0402 | width_mm | `0.5` | `0.4999` | `-0.017` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
+| 0402 | terminal_mm | `0.25` | `0.2589` | `1.808` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
+| 0402 | gap_mm | `0.5` | `0.4828` | `-3.499` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) (length - 2 terminals) |
 | 0402 | **resolved** (Rayleigh dip `0.6301` ≥ 0.265) | | | | **PASS** |
-| soic8 | lead_span_mm | `6.0` | `5.9959` | `-0.834` | stations/feeder-station/units/up-camera/02-design/design.md:30 (FDR-UPC sized for it) |
-| soic8 | pitch_mm | `1.27` | `1.2673` | `-0.547` | JEDEC MS-012 AA SOIC-8 (external standard, not in the repo) |
-| soic8 | lead_width_mm | `0.41` | `0.4122` | `0.45` | JEDEC MS-012 AA SOIC-8 (external standard, not in the repo) (0.31-0.51, nominal) |
+| soic8 | lead_span_mm | `6.0` | `5.9976` | `-0.494` | stations/feeder-station/units/up-camera/02-design/design.md:30 (FDR-UPC sized for it) |
+| soic8 | pitch_mm | `1.27` | `1.2676` | `-0.487` | JEDEC MS-012 AA SOIC-8 (external standard, not in the repo) |
+| soic8 | lead_width_mm | `0.41` | `0.4129` | `0.582` | JEDEC MS-012 AA SOIC-8 (external standard, not in the repo) (0.31-0.51, nominal) |
 | soic8 | leads | `8.0` | `8.0` | `None` | JEDEC MS-012 AA SOIC-8 (external standard, not in the repo) |
-| soic8 | **resolved** (Rayleigh dip `0.962` ≥ 0.265) | | | | **PASS** |
-| die4 | edge_mm | `4.0` | `3.9988` | `-0.243` | stations/feeder-station/units/up-camera/02-design/design.md:30 |
-| die4 | **resolved** (Rayleigh dip `0.9189` ≥ 0.265) | | | | **PASS** |
+| soic8 | **resolved** (Rayleigh dip `0.9624` ≥ 0.265) | | | | **PASS** |
+| die4 | edge_mm | `4.0` | `3.9997` | `-0.069` | stations/feeder-station/units/up-camera/02-design/design.md:30 |
+| die4 | **resolved** (Rayleigh dip `0.9186` ≥ 0.265) | | | | **PASS** |
 
 ## 3. Sources (every optical number, read from the file at run time)
 

@@ -253,30 +253,30 @@
         "features": {
           "length_mm": {
             "nominal": 1.0,
-            "measured": 1.0004,
-            "error": 0.0004,
-            "error_px": 0.082,
+            "measured": 1.0006,
+            "error": 0.0006,
+            "error_px": 0.118,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo)"
           },
           "width_mm": {
             "nominal": 0.5,
-            "measured": 0.4981,
-            "error": -0.0019,
-            "error_px": -0.377,
+            "measured": 0.4999,
+            "error": -0.0001,
+            "error_px": -0.017,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo)"
           },
           "terminal_mm": {
             "nominal": 0.25,
             "measured": 0.2589,
             "error": 0.0089,
-            "error_px": 1.815,
+            "error_px": 1.808,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo)"
           },
           "gap_mm": {
             "nominal": 0.5,
-            "measured": 0.4825,
-            "error": -0.0175,
-            "error_px": -3.548,
+            "measured": 0.4828,
+            "error": -0.0172,
+            "error_px": -3.499,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) (length - 2 terminals)"
           }
         },
@@ -285,28 +285,28 @@
       "soic8": {
         "part": "soic8",
         "um_per_px": 4.928571428571429,
-        "dip": 0.962,
+        "dip": 0.9624,
         "resolved": true,
         "features": {
           "lead_span_mm": {
             "nominal": 6.0,
-            "measured": 5.9959,
-            "error": -0.0041,
-            "error_px": -0.834,
+            "measured": 5.9976,
+            "error": -0.0024,
+            "error_px": -0.494,
             "source": "stations/feeder-station/units/up-camera/02-design/design.md:30 (FDR-UPC sized for it)"
           },
           "pitch_mm": {
             "nominal": 1.27,
-            "measured": 1.2673,
-            "error": -0.0027,
-            "error_px": -0.547,
+            "measured": 1.2676,
+            "error": -0.0024,
+            "error_px": -0.487,
             "source": "JEDEC MS-012 AA SOIC-8 (external standard, not in the repo)"
           },
           "lead_width_mm": {
             "nominal": 0.41,
-            "measured": 0.4122,
-            "error": 0.0022,
-            "error_px": 0.45,
+            "measured": 0.4129,
+            "error": 0.0029,
+            "error_px": 0.582,
             "source": "JEDEC MS-012 AA SOIC-8 (external standard, not in the repo) (0.31-0.51, nominal)"
           },
           "leads": {
@@ -322,14 +322,14 @@
       "die4": {
         "part": "die4",
         "um_per_px": 4.928571428571429,
-        "dip": 0.9189,
+        "dip": 0.9186,
         "resolved": true,
         "features": {
           "edge_mm": {
             "nominal": 4.0,
-            "measured": 3.9988,
-            "error": -0.0012,
-            "error_px": -0.243,
+            "measured": 3.9997,
+            "error": -0.0003,
+            "error_px": -0.069,
             "source": "stations/feeder-station/units/up-camera/02-design/design.md:30"
           }
         },
@@ -368,8 +368,8 @@
   },
   "schema_version": "1.0",
   "plane_item": "MCORE-270",
-  "timestamp_utc": "2026-12-25T10:41:01Z",
-  "mcore_git_sha": "a1e7af52c60e5dfdafd765836feea7119dd09ed9",
+  "timestamp_utc": "2026-12-25T12:44:43Z",
+  "mcore_git_sha": "72c2f3fa44fdd9546943eb8d99ac7bc1cb7403fb",
   "sources": [
     {
       "role": "cam-scope",
