@@ -38,6 +38,8 @@ jobs:
         run: |
           pip install -q numpy matplotlib pyyaml
           python3 platform/software/units/orchestrator/04-build/src/isaac-rl/scripts/p4_render_all.py --cpu
+      - name: Export vector diagrams from unit plotting scripts
+        run: python3 tools/docs_diagrams.py
       - name: Report
         if: always()
         run: test -f build/cell_report.md && cat build/cell_report.md >> "$GITHUB_STEP_SUMMARY" || true

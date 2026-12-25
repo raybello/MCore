@@ -1,0 +1,33 @@
+:root {
+  --md-primary-fg-color: #133449;
+  --md-accent-fg-color: #007268;
+  --md-typeset-a-color: #00685e;
+}
+[data-md-color-scheme=slate] {
+  --md-primary-fg-color: #102637;
+  --md-accent-fg-color: #80ebd6;
+  --md-typeset-a-color: #71dac8;
+}
+.md-grid {max-width: 76rem}
+.md-typeset {line-height: 1.7}
+.md-typeset h1, .md-typeset h2 {font-weight: 650; letter-spacing: -.025em; color: var(--md-default-fg-color)}
+.md-typeset h1 {margin-bottom: .6em}
+.md-typeset pre > code {border-radius: .4rem; line-height: 1.6}
+.md-typeset .grid.cards > ul > li {border-radius: .5rem; padding: .9rem}
+.md-typeset img[data-view], .md-typeset div.mermaid {
+  display: block; margin: 1rem auto 0; cursor: zoom-in; border-radius: .35rem;
+  max-height: 65vh; object-fit: contain; overflow: auto; text-align: center;
+}
+.md-typeset div.mermaid {max-height: 64rem}
+.media-caption {display: block; text-align: center; font-size: .7rem; color: var(--md-default-fg-color--light); margin: .35rem auto 1rem}
+.media-viewer {
+  background: var(--md-default-bg-color); color: var(--md-default-fg-color);
+  border: 0; margin: 0; padding: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
+}
+.media-viewer[open] {display: grid; grid-template-rows: auto minmax(0,1fr) auto}
+.media-viewer header, .media-viewer footer {display: flex; gap: .5rem; padding: .6rem; justify-content: center; font-size: .85rem}
+.media-viewer button {border: 1px solid currentColor; min-width: 44px; min-height: 44px; padding: .25rem .65rem; border-radius: .35rem; cursor: pointer}
+.media-viewer > div {overflow: auto; overscroll-behavior: contain; min-width: 0}
+.media-viewer img {display: block; max-width: none; margin: auto}
+.media-viewer .mermaid {width: 100vw; text-align: center}
+body:has(.media-viewer[open]) {overflow: hidden}

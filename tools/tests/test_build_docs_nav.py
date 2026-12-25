@@ -16,9 +16,11 @@ EXPECTED_TOP_NAV = [
     "Home",
     "Stations & Units",
     "Recipes",
+    "Software",
+    "Simulation and RL",
+    "Operations",
     "Program",
-    "Code",
-    "Manuals",
+    "Reference",
 ]
 
 BULLET_RE = re.compile(r"^(?P<indent> *)\* (?:\[(?P<label>[^\]]+)\]\((?P<href>[^)]+)\)|(?P<heading>.+))$")
@@ -50,7 +52,7 @@ def test_mkdocs_yml_navigation_features():
     assert literate and literate[0]["nav_file"] == "SUMMARY.md"
 
 
-def test_summary_md_structure_six_tabs_single_home_and_four_space_nesting(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_summary_md_structure_eight_tabs_single_home_and_four_space_nesting(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     bd = _load_build_docs()
     out_dir = tmp_path / "mkdocs"
     monkeypatch.setattr(bd, "OUT", out_dir)
@@ -88,16 +90,34 @@ def test_summary_md_structure_six_tabs_single_home_and_four_space_nesting(tmp_pa
         if indent > 0:
             nested_by_label[label] = indent
 
-    assert top_level == EXPECTED_TOP_NAV, f"expected 6 top-level tabs {EXPECTED_TOP_NAV}, got {top_level}"
+    assert top_level == EXPECTED_TOP_NAV, f"expected 8 top-level tabs {EXPECTED_TOP_NAV}, got {top_level}"
     assert home_count == 1, f"expected single Home entry, got {home_count}"
     assert index_md_count == 1, f"expected single index.md reference, got {index_md_count}"
 
-    # Home sidebar must include Overview pages and links to every other top-level section
-    home_child_labels = [label for _, label, _ in home_children]
-    assert "Overview" in home_child_labels
-    assert "Cell Layout & Placements" in home_child_labels
-    for section in EXPECTED_TOP_NAV[1:]:
-        assert section in home_child_labels, f"Home sidebar missing section link: {section}"
+    paths = [m.group("href") for line in lines if (m := BULLET_RE.match(line)) and m.group("href")]
+    assert len(paths) == len(set(paths))
+    assert set(paths) == {p.relative_to(out_dir).as_posix() for p in out_dir.rglob("*.md") if p.name != "SUMMARY.md"}
+    assert "simulation/index.md" in paths
+    assert "meta/contributing.md" in paths
+
+    assert [href for _, _, href in home_children] == [
+        "meta/start.md", "meta/architecture.md", "meta/contributing.md"
+    ]
+    assert not (out_dir / "reviews").exists()
+    for line in lines:
+        if not line.startswith(" "):
+            entry = BULLET_RE.match(line)
+            assert 'class="grid cards"' in (out_dir / entry["href"]).read_text(), entry["label"]
+
+    station_map = (out_dir / "wiki/map.md").read_text()
+    for unit in yaml.safe_load((ROOT / "00-program/units.yaml").read_text())["units"]:
+        if unit["path"].startswith("stations/"):
+            stage = yaml.safe_load((ROOT / unit["path"] / "unit.yaml").read_text())["stage"]
+            row = next(line for line in station_map.splitlines() if f"[{unit['id']}]" in line)
+            assert f"| {stage} |" in row
+    phases = (out_dir / "program/milestones.md").read_text()
+    for gate in ("M0", "M1", "M2", "MV", "M3", "M4", "M5", "M6"):
+        assert f"(gates/{gate}.md)" in phases
 
     # Key sub-pages must be nested (never leaked to top level)
     for expected_nested in [
@@ -108,7 +128,7 @@ def test_summary_md_structure_six_tabs_single_home_and_four_space_nesting(tmp_pa
         "Decisions (ADRs)",
         "SW-ORC (Python)",
         "SW-UI (TypeScript)",
-        "Software Guides",
+        "Getting started",
     ]:
         assert expected_nested in nested_by_label and nested_by_label[expected_nested] >= 4
 
@@ -124,9 +144,5 @@ def test_validate_summary_rejects_two_space_indent_and_duplicate_home():
         bd.validate_summary([
             "* [Home](index.md)",
             "    * [Home](overview/other.md)",
-            "* [Stations & Units](wiki/index.md)",
-            "* [Recipes](recipes/index.md)",
-            "* [Program](program/index.md)",
-            "* [Code](reference/index.md)",
-            "* [Manuals](manuals/index.md)",
+            *(f"* [{title}](other.md)" for title in EXPECTED_TOP_NAV[1:]),
         ])

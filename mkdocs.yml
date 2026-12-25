@@ -10,6 +10,8 @@ edit_uri: blob/main/
 
 docs_dir: build/mkdocs
 site_dir: build/site
+exclude_docs: |
+  SUMMARY.md
 
 theme:
   name: material
@@ -17,22 +19,23 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: amber
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-7
+        icon: octicons/sun-16
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: amber
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-4
+        icon: octicons/moon-16
         name: Switch to light mode
   font:
     text: Inter
     code: JetBrains Mono
   features:
+    - navigation.footer
     - navigation.instant
     - navigation.tracking
     - navigation.tabs
@@ -98,13 +101,18 @@ markdown_extensions:
   - pymdownx.tasklist:
       custom_checkbox: true
 
+extra_css:
+  - styles/site.css
+extra_javascript:
+  - scripts/viewer.js
+
 extra:
-  social:
-    - icon: fontawesome/brands/github
-      link: https://github.com/raybello/MCore
-      name: MCore on GitHub
-    - icon: fontawesome/solid/diagram-project
-      link: https://plane.raybello.com/voltpak/projects/0d9b3b81-2fe0-437f-85ee-b8d6bede4d3c/issues/
-      name: MCore Plane Project
+  # Simulation and RL. Add the nested RL training framework mapping here.
+  simulation_nav:
+    Simulation setup: manuals/software/simulation-setup.md
+    Isaac Sim and Isaac Lab: manuals/software/isaac-sim-rl.md
+    Isaac training report: manuals/software/isaac-sim-rl-training.md
+    # RL training framework:
+    #   Overview: simulation/framework/index.md
 
 copyright: "MCore — Open Hardware & Software (ADR-0007)"

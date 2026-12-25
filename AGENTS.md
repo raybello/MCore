@@ -142,6 +142,12 @@ The PR template has a **Docs** checkbox; leave it unchecked only with `n/a (no p
 * **Never hard-code doc renders or motion GIFs.** All site renders (`docs/generated/cell_deck_overview.png`, `stations/*.png`, `units/*.png`, `recipes/*_path.png`, `recipes/*_motion.gif`, `handoffs/*.gif`) are generated deterministically from live `00-program/layout/placements.yaml`, unit CAD `.step` exports, and `SW-ORC` recipes/kinematics by `tools/generate_doc_visuals.py` (and refreshed in CI by `.github/workflows/cell-render.yml`). When you change `placements.yaml`, a unit STEP export, or a recipe YAML, re-run `tools/generate_doc_visuals.py` (or the relevant `--only` subset) using `/Users/raybello/.venvs/mcore-cad/bin/python`.
 * **Manuals stay synced with Plane.** The dedicated **Manuals** tab reflects `docs/software/plane-pages.yaml` and `gtm/docs/plane-manuals.yaml`. Edit the authoritative Markdown source in the repo (never the Plane page directly); CI validates links/images on PRs (`gate-check.yml`) and publishes to Plane on push to `main` (`plane-docs-sync.yml`).
 
+### Adding pages and visuals
+
+Follow [Contributing to the docs](docs/meta/contributing.md) for the page template and checks. Use optional YAML `title` and `description`, one H1, a task introduction, prerequisites, a checkable result and a relative next link. Indent Material admonitions by four spaces. Register each page once in the generated SUMMARY in `tools/build_docs.py`. For Simulation and RL, put new framework pages under `docs/simulation/framework/` and list them in the separate `extra.simulation_nav` block in `mkdocs.yml` under RL training framework.
+
+Use fenced Mermaid with short labels or reproducibly generated SVG. Keep Plane diagram markers in synced sources. Use `![Meaningful caption](relative/path.gif)` for generated media. The shared viewer adds captions and zoom to images and diagrams automatically. Test light, dark, phone, keyboard opening and Escape. Run the strict build and `python3 tools/check_docs.py` before pushing.
+
 ## 7. Tooling
 * Python 3.12+, `pip install -r tools/requirements.txt`.
 * Enable hooks once per clone: `git config core.hooksPath .githooks`.

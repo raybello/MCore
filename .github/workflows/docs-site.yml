@@ -44,7 +44,9 @@ jobs:
       - name: Assemble MkDocs source tree (wiki, recipes, SW-ORC, SW-UI TypeDoc, manuals)
         run: python3 tools/build_docs.py
       - name: Build MkDocs Material site (strict)
-        run: mkdocs build --strict
+        run: |
+          mkdocs build --strict
+          python3 tools/check_docs.py
       - name: Upload GitHub Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
