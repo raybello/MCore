@@ -14,6 +14,7 @@ tested circuit: micron-scale scribing, spin etching, epoxy dispense, pick-and-pl
 probe-card testing, with a reBot arm moving wafers and tools between stations inside an
 850 × 1000 mm enclosure.
 
+* Browse the [documentation site](https://raybello.github.io/MCore/) or [contribute a page](docs/meta/contributing.md).
 * **Start here:** [`plan.md`](plan.md) — scope, requirements, every station's spec, schedule, gates and workflow.
 * **Agents:** [`AGENTS.md`](AGENTS.md).
 * **Tracking:** Plane project MCORE.

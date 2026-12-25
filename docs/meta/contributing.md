@@ -51,7 +51,7 @@ flowchart TD
 
 ## Show a result
 
-Use a generated SVG for a static diagram with a committed generator. For CAD, motion and recipe paths, update the live source and run `tools/generate_doc_visuals.py` per AGENTS.md. Never add a screenshot of a diagram or third-party UI.
+Use a generated SVG for a static diagram with a committed generator. The cell-render workflow runs `python3 tools/docs_diagrams.py` to export the electronics, process and orchestrator figures from their unit plotting scripts. For CAD, motion and recipe paths, update the live source and run `tools/generate_doc_visuals.py` per AGENTS.md. Never add a screenshot of a diagram or third-party UI.
 
 ```markdown
 ![Gripper position at the wafer handoff](img/handoff.gif)
@@ -70,3 +70,19 @@ python3 tools/check_docs.py
 ```
 
 See [documentation recommendations](recommendations.md) for upcoming work.
+
+## How changes reach readers
+
+Pull requests build a preview. A push to main publishes Pages and syncs the registered manuals.
+
+```mermaid
+flowchart TD
+    Inputs[CAD, placements and recipes] --> Render[cell-render]
+    Render --> Assets[Generated visuals]
+    Assets --> Build[Assemble Markdown and API docs]
+    Sources[Unit docs and guides] --> Build
+    Build --> Check[Strict build and link checks]
+    Check --> Preview[PR preview]
+    Check -->|main| Pages[GitHub Pages]
+    Sources -->|main| Sync[Plane sync]
+```
