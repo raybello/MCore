@@ -208,7 +208,7 @@ def _draw_face(ax, pid, L, Wd, holes, notches, extra, x0, x1, faces, show_faces=
     ax.axis("off")
 
 
-def part_drawing(pid, title, L, Wd, T, holes, notes, faces, fname=None, extra=None, notches=None, window=None,
+def draw_face(pid, title, L, Wd, T, holes, notes, faces, fname=None, extra=None, notches=None, window=None,
                  dim_keys=None):
     """Dimensioned face view, origin at the bottom-left corner named in `faces`.
 
@@ -272,7 +272,11 @@ def part_drawing(pid, title, L, Wd, T, holes, notes, faces, fname=None, extra=No
     save(fig, fname or f"part_{pid}.png")
 
 
-def drawings():
+def drawings(only=None):
+    def part_drawing(pid, *args, **kwargs):
+        if only is None or pid == only:
+            draw_face(pid, *args, **kwargs)
+
     IN = P.IN
     # --- G apron outer ply (front and back)
     u_b = [P.X_LEG_L[0] + P.BOLT_FROM_OUTER - P.X_IN0, P.X_LEG_R[1] - P.BOLT_FROM_OUTER - P.X_IN0]
@@ -456,7 +460,8 @@ def drawings():
                   "s": "#8 x 1-1/4\" flat-head screw, countersunk 1 mm below the surface, filled; glue the whole face "
                        "to A (screws are clamps). Keep screws 90 mm from the bolts"},
                  {"bottom": "front edge", "left": "left edge", "top": "back edge"}, dim_keys={"p", "t"})
-    (HERE / "holes.json").write_text(json.dumps(HOLES, indent=1))
+    if only is None:
+        (HERE / "holes.json").write_text(json.dumps(HOLES, indent=1))
 
 
 def duct_cutouts():

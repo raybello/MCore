@@ -2,9 +2,9 @@
 
 ## Review revision · 25 December 2026
 
-**Use the [frame build guide](../../enclosure/04-build/frame-guide.md) for this revision.** Reason recorded as “owner decision, 2026-12-25: no 4040, 2020 only”. Hold fabrication pending review.
+**Use the [frame build guide](../../enclosure/04-build/frame-guide.md) for this revision.** Reason recorded as “owner decision, 2026-12-25: no 4040, 2020 only”. Hold fabrication because the [joint and racking screens](../../base-frame/04-build/calcs/qualification.md) failed.
 
-R01 and ICD-10 §10.2 now specify 2020 throughout. R04 uses twelve shimmed through-bolted feet. R10 is unchanged. See the [load cases and release conditions](../04-build/calcs/retrofit.md). BOM $1,012 vs allocation $1,012 (cost-allocations.md), including replacement value for ten bars on hand.
+R01 and ICD-10 §10.2 now specify 2020 throughout. R04 uses twelve shimmed through-bolted feet. R10 is unchanged. See the [load cases and release conditions](../04-build/calcs/retrofit.md). BOM CA$1,416.80 vs allocation CA$1,416.80 (cost-allocations.md), including replacement value for ten bars on hand.
 
 ### Carvera-milled parts for this revision
 

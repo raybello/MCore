@@ -4,6 +4,7 @@ Use mm and N. No deck stiffness. Bench assumptions from FRM-STD S3/S6.
 
 from grid2020 import CANDIDATES as feet, SELECTED, UNITS, pad
 import sys, itertools
+from qualification import stiffness, cage, profile
 
 sys.path.insert(0, str(UNITS / "base-frame/02-design/calcs"))
 import calcs as c
@@ -16,7 +17,15 @@ l.EXT_KG_PER_M = 0.50
 kg = c.loaded_prs_kg()[0]
 
 c.STATION_LOADS["PRS"] = (kg, 210, 650, "live")
-c.ENCLOSURE_KG = 25.9
+c.ENCLOSURE_KG = cage
+legacy_mass = c.frame_mass
+
+def corrected_mass():
+    parts = legacy_mass()
+    parts["4040 extrusion"] = profile
+    return parts
+
+c.frame_mass = corrected_mass
 
 
 class Grid(c.Grillage):
@@ -80,7 +89,7 @@ def model(pin):
     H = K[np.ix_(ids, free)] @ A
     W = [i for k, i in g.dof.items() if k[1] == "w"]
 
-    def run(sel, k=10000, detail=False, fixed=None):
+    def run(sel, k=stiffness(), detail=False, fixed=None):
         I = list(sel)
         if fixed is None:
             fixed = not pin
@@ -186,7 +195,8 @@ def report():
     ]
     for f in models:
         print(f(SELECTED, detail=True))
-        print("5 kN/mm sensitivity", f(SELECTED, 5000))
+        for spread in (.5, 0):
+            print("spread", spread, f(SELECTED, stiffness(spread=spread)))
 
     def results(ids):
         return np.array([f(ids)[:2] for f in models])

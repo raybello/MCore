@@ -274,7 +274,7 @@ Match the bolt heads to the blind hex reliefs in drawing B. Seat thirteen M6 × 
 
 Follow the [frame guide](../../enclosure/04-build/frame-guide.md) for shimming, the 1.2 N·m M6 tightening sequence and the dedicated PE test. Recheck the deck before loading.
 
-> **WARNING · while the frame and enclosure go on.** Until the stations are installed, keep the steel feet down and locked and the ballast in, and do not push, pull or lean on the enclosure top. With only the frame and enclosure on, the top-heavy cell is easier to tip (calc S9, factor 2.06 instead of 3.17 with the stations). Project Manager rule, design review round 1.
+> **WARNING · while the frame and enclosure go on.** Until the stations are installed, keep the steel feet down and locked and the ballast in, and do not push, pull or lean on the enclosure top. With only the frame and enclosure on, the top-heavy cell is easier to tip (calc S9, factor 1.90 instead of 3.01 with the stations). Project Manager rule, design review round 1.
 
 **Front doors:** they swing out to 105° about vertical hinges, so their lowest edge stays **201 mm above the stand top** at every angle (measured in the FRM-ENC CAD, calc S9b). The stand has no front ledge: the cell front sticks out 5.5 mm past the stand front edge (owner accepted). The wet-side door's lowest edge is 341 mm above the left wing: keep the aqueous tray and its bottles lower than 330 mm where it swings (y 542-818 of the cell).
 
@@ -326,8 +326,8 @@ Owner decision Q8 (2026-12-15): the WET exhaust goes **down, then out to the rig
 | Bolted joints, factor on yield | 5.4 | ≥ 2 |
 | Worst foot load (design) x 2 | 419 kg | ≤ 714 kg steel foot rating (7 kN) |
 | Smallest foot load, person + 50 kg on any corner | 34.9 kg | ≥ 20 kg (no rocking) |
-| Lowest natural frequency | 23.3 Hz | ≥ 22.5 Hz (1.25 x 18) |
-| Tipping, 200 N at the enclosure top | factor 3.17, tip angle 26° | ≥ 1.5, ≥ 10° |
+| Lowest natural frequency | 23.2 Hz | ≥ 22.5 Hz (1.25 x 18) |
+| Tipping, 200 N at the enclosure top | factor 3.01, tip angle 26° | ≥ 1.5, ≥ 10° |
 | Door clearance above the top | 201 mm at every angle | > 0 |
 | Exhaust duct: suction above the WET-EXH need at 148 m³/h (worst case) | 25.8 Pa | ≥ 15 Pa |
 | Wet door over the exhaust duct | 15 mm at every angle (full swing) | > 0 |

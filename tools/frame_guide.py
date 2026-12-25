@@ -272,7 +272,23 @@ def tables():
     path.write_text(text)
 
 
+def companion_views():
+    """Regenerate remaining PR images from the historical STEP and current bench."""
+    import subprocess
+
+    before = "b9651fd04c1320a95cea3d24de1fb8b18adb29ed"
+    rel = export(B).relative_to(ROOT)
+    subprocess.run(["git", "cat-file", "-e", f"{before}:{rel}"], check=True)
+    R.main(["diff", str(rel), "--before", before, "--unit", "FRM-BAS",
+            "-o", str(B / "04-build/img/base-2020-diff.png")])
+    cad = UNITS / "cell-stand/02-design/cad"
+    subprocess.run([sys.executable, str(cad / "guide_renders.py"), "--only", "10"], check=True)
+
+
 def main():
+    if "--companions" in sys.argv:
+        companion_views()
+        return
     tables()
     IMG.mkdir(parents=True, exist_ok=True)
     if "--build" in sys.argv:

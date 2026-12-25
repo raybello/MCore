@@ -2,9 +2,9 @@
 
 ## Review revision · 25 December 2026
 
-**Use the [frame build guide](../../enclosure/04-build/frame-guide.md) for this revision.** Reason recorded as “owner decision, 2026-12-25: no 4040, 2020 only”. Hold fabrication pending review.
+**Use the [frame build guide](../../enclosure/04-build/frame-guide.md) for this revision.** Reason recorded as “owner decision, 2026-12-25: no 4040, 2020 only”. Hold fabrication because the [joint and racking screens](../../base-frame/04-build/calcs/qualification.md) failed.
 
-Retain the cage geometry, interlocks and 38 anchors. Match the lower fasteners to slot 6. Order 21 metre bars including one spare separately from the base. BOM $2,159 vs allocation $2,159 (cost-allocations.md), excluding the program spare. The revised allocation is $201 above the previous design. **Owner question** Can combined panel and amber film quotes recover the increase before purchase? No savings assumed.
+Retain the cage geometry, interlocks and 38 anchors. Match the lower fasteners to slot 6. Order 21 metre bars including one spare separately from the base. BOM CA$3,022.60 vs allocation CA$3,022.60 (cost-allocations.md), excluding the program spare. The revised allocation is CA$281.40 above the previous design. **Owner question** Can combined panel and amber film quotes recover the increase before purchase? No savings assumed.
 
 ## Earlier design record
 

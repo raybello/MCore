@@ -612,6 +612,9 @@ def main(argv=None) -> int:
     ap.add_argument("--cell", type=Path)
     ap.add_argument("--only", type=int, nargs="*")
     a = ap.parse_args(argv)
+    if a.only == [10]:
+        import drawings
+        drawings.drawings(only="B")
     for sd in steps():
         if a.only and sd["n"] not in a.only:
             continue

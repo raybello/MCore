@@ -6,7 +6,7 @@ Build the support grid on the finished [cell stand](../../cell-stand/02-design/b
 
 ![The 2020 frame with the two front doors closed and the filter above the precision station](img/frame.png)
 
-**Review draft. Hold cutting until the profile, bracket and bolted-foot checks in the [engineering record](../../base-frame/04-build/calcs/retrofit.md) are signed off.** No powered operation until the safety tests pass. Allow two people for handling, about a day for the base and two days for the cage and checks, plus milling, sealing and electrical commissioning. These are planning allowances for a first build.
+**Failed joint and drift screens. See the [qualification record](../../base-frame/04-build/calcs/qualification.md). Do not torque or load this revision. Hold cutting until the profile, bracket and bolted-foot checks in the [engineering record](../../base-frame/04-build/calcs/retrofit.md) are signed off.** No powered operation until the safety tests pass. Allow two people for handling, about a day for the base and two days for the cage and checks, plus milling, sealing and electrical commissioning. These are planning allowances for a first build.
 
 ## 0 · Safety and tools
 
@@ -196,7 +196,7 @@ Clamp temporary diagonals while the cage is open. Install the four corner posts,
 
 Fit the solid fragment barriers and wet sealing frame on the right per the panel drawings. Seal the twin-wall flutes, fit EPDM and panel clips, and close unused deck holes and seam from below with C17. Keep grommets around live cable paths. Fit amber film, skirt and edge guards. Clip the four 20-high infills from the C05 offcuts between the skirt and the shallower rails, two 992 long front and rear and two 830 long on the sides. Inspect for gaps all the way around. Do not leave a finger path into the service space.
 
-**Check** panels cannot dislodge, chemical containment stays separate, no exposed burrs, and the inlet, isolator, exhaust and relief paths remain accessible. Check diagonal readings again before removing braces.
+**Check** panels cannot dislodge, chemical containment stays separate, no exposed burrs, and the inlet, isolator, exhaust and relief paths remain accessible. Keep the temporary braces in place until the permanent lateral restraint has passed the push test. Temporary braces do not authorize operation.
 
 ### Step 8 · Hang and interlock the doors
 
@@ -221,7 +221,7 @@ Seat the H13 filter on its gasket, fit plenum, fans, intake guard and G4 pad. Ad
 ## 6 · Final inspection and test record
 
 1. Isolate and prove dead. Fit a dedicated green/yellow 2.5 mm² copper lead from the plate PE stud to the power enclosure PE star and an independent strap from that stud to the frame. Prepare bare metal under the ring terminals and use a serrated washer and locking nut. Never rely on the twelve foot bolts. From the ELC-PWR PE stud bond each deck half, every extrusion including short ties, legs, filter rails, every metal panel, door tube, hinge, lid, guard, hood and exposed bracket. Use dedicated lugs, serrated washers at prepared conductive seats and flexible straps on removable or moving parts. Anodising and hinges cannot serve as the return path.
-2. Have the qualified tester zero the leads and perform ET-01 from the inlet PE pin to each part with a calibrated bond tester under the applicable IEC/UL 61010-1 §6.5.2 procedure. Record instrument, test current, duration, locations and resistance. Repeat with doors open and closed. **Reject any reading above 0.10 Ω** per ELC-PWR-R17. A continuity buzzer alone cannot qualify the bond.
+2. Have the qualified tester zero the leads and perform ET-01 from the inlet PE pin to each part with a calibrated bond tester under the applicable IEC/UL 61010-1 §6.5.2 procedure. For the plug-connected cell apply the greater of 25 A or twice rated input current for 60 s per §6.5.2.4 after confirming the applicable supply configuration and edition. Record instrument, test current, duration, locations and resistance. Repeat with doors open and closed. **Reject any reading above 0.10 Ω** per ELC-PWR-R17. A continuity buzzer alone cannot qualify the bond.
 3. Keep operation inhibited until ET-02/03 and the [safety test matrix](../../../../safety/units/hazard-analysis/02-design/interlocks.md) pass. Verify the front locks retain until hardware confirms arm power off and guarded hazards are safe. Verify the wet switch signals within 30 ms and the required stop within 100 ms. Test restart inhibition, emergency stops, exhaust and containment. Log each result.
 4. Require the R14 guard tests (30 N with Ø12 probe and 5 J impact) without hazardous access, the interlock holding-force check and full arm clearance. Confirm +2 to +5 Pa in the specified closed condition. Recheck deck flatness and torque marks. Stop on damage, loose contact or failed tests.
 

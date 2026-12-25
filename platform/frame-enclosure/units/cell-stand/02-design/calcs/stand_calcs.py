@@ -84,6 +84,10 @@ rollup = (ROOT / "00-program/requirements/calcs/mass_rollup.md").read_text()
 place = yaml.safe_load((ROOT / "00-program/layout/placements.yaml").read_text())["units"]
 m_tot = re.search(r"\*\*Cell total vs SYS-024\*\* \| \*\*([\d.]+)\*\* \| \*\*([\d.]+)\*\*", rollup)
 CELL_LOW, CELL_HIGH = float(m_tot.group(1)), float(m_tot.group(2))
+# Bound tipping with just deck net + cut profile. Keep the full program cap for strength.
+BASE_LOW = 13.8 + 8.76 * .50
+CELL_LOW = round(CELL_LOW - 32.2 + BASE_LOW, 2)
+CELL_HIGH = round(CELL_HIGH - 32.2 + 24.81 + .18, 2)
 CELL_CAP = 170.0      # SYS-024
 # Line items of the roll-up (high column) -> placement envelope centre height (bench z). Items without an envelope
 # get the stated z. The z of every envelope is its box centre: conservative (high) for the granite and the stations,
@@ -107,7 +111,7 @@ ZMAP = {"FRM-BAS": zc("FRM-BAS"), "PRS-MFR": zc("PRS-MFR"), "PRS-CXY": zc("PRS-C
 mz, msum, table = 0.0, 0.0, []
 for unit, item, lo, hi, cls in rows:
     unit = unit.strip()
-    hi = float(hi)
+    hi = BASE_LOW if unit == "FRM-BAS" else float(hi)
     if hi == 0:
         continue
     z = ZMAP.get(unit)
@@ -123,7 +127,7 @@ CELL_XY_S = (P.OX + CELL_XY[0], P.OY + CELL_XY[1])
 
 out("## S1 · Cell mass and centre of mass")
 out()
-out(f"Roll-up (MASS): {CELL_LOW} … {CELL_HIGH} kg; SYS-024 cap {CELL_CAP} kg is the design mass. Horizontal centre "
+out(f"2020 sensitivity (qualification.py, deck and bars alone for tipping, upper kit estimate for gravity): {CELL_LOW} … {CELL_HIGH} kg; SYS-024 cap {CELL_CAP} kg is the design mass. Horizontal centre "
     f"of mass: FRM-BAS C9 SYS-024 cap case ({CELL_XY[0]:.0f}, {CELL_XY[1]:.0f}) in the cell frame = "
     f"({CELL_XY_S[0]:.1f}, {CELL_XY_S[1]:.1f}) on the stand.")
 out()
@@ -138,10 +142,10 @@ for u, it, hi, z in table:
 out()
 out(f"* Cell centre of mass **{CELL_ZC:.0f} mm above the bench** ({msum:.1f} kg); tipping checks use "
     f"+15 %: **{CELL_ZC_DESIGN:.0f} mm**, i.e. {P.H_TOP + CELL_ZC_DESIGN:.0f} mm above the floor.")
-BUILD_M = 32.2 + 26.0
-BUILD_Z = (32.2 * zc("FRM-BAS") + 26.0 * zc("FRM-ENC")) / BUILD_M
+BUILD_M = BASE_LOW + 25.84
+BUILD_Z = (BASE_LOW * zc("FRM-BAS") + 25.84 * zc("FRM-ENC")) / BUILD_M
 out(f"* Build-up case (frame + enclosure only, no stations): {BUILD_M:.1f} kg at {BUILD_Z:.0f} mm "
-    f"(FRM-BAS 32.2 kg, FRM-ENC 26.0 kg from MASS).")
+    f"(FRM-BAS {BASE_LOW:.2f} kg lower estimate, FRM-ENC 25.84 kg from M3).")
 out()
 
 # --------------------------------------------------------------------------------------------- stand self mass
@@ -558,13 +562,13 @@ out(f"* Arm excitation (ARM): ramp amplification envelope 1 + 1/(π f T) = {daf:
     f"8.1 N moves the cell {8.1 / kx * 1000:.2f} µm (common mode).")
 out("* Check after the build (05-verification): tap test with the cell frame on; pass ≥ 18 Hz, expected ≈ "
     f"{f_low:.0f} Hz.")
-out("* Outside this unit: the cell stands on 4 rubber-padded feet (FRM-BAS) in series with the stand; intake MCORE-239.")
+out("* FRM-BAS uses twelve bolted seats. Check actual joint compliance during the assembled tap test.")
 out()
 
 # --------------------------------------------------------------------------------------------- S9 tipping
 H_PUSH = P.H_TOP + 1100.0     # SYS-001: enclosure top ≤ 1100 above the bench
 cases = {
-    "cell low mass (154.1 kg), parked": (CELL_LOW, CELL_ZC_DESIGN),
+    f"cell low mass ({CELL_LOW:.2f} kg), parked": (CELL_LOW, CELL_ZC_DESIGN),
     "build-up: frame + enclosure only (58.2 kg), parked": (BUILD_M, BUILD_Z * 1.15),
 }
 out("## S9 · Tipping")
