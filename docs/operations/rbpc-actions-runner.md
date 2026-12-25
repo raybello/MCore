@@ -47,8 +47,17 @@ rights**, from a normal PowerShell window of the user `raymo`.
   * **Benchmark JSON:** the volatile keys are ignored. Text, integers and true/false values must match exactly: input
     hashes such as `transits_geometry_hash16`, pass flags and counts. Decimal numbers must match within a small
     tolerance. The cam-scope registration and autofocus results in `p2b_cameras.json` get a wider tolerance per key
-    (for example 0.03 um on the autofocus 3 sigma, whose limit is 1.0 um). They are Monte-Carlo results on RTX frames,
-    and the render is not bit-identical between runs.
+    (for example 0.03 um on the autofocus 3 sigma, whose limit is 1.0 um). That tolerance is now only a margin: the
+    Monte Carlo itself is deterministic (next point).
+  * **The cam-scope and cam-up Monte Carlo is deterministic at the source.** The sensor noise, the stage noise and the
+    autofocus start positions are seeded. Each frame after a stage move renders the same in every run, but the first
+    renders after a camera is attached do not. The scope white level used to come from the 2nd render and took one
+    of two values, and every registration and autofocus number moved with it: run 51723581349 committed the
+    autofocus 3 sigma as 0.5429 -> 0.5803 um with unchanged inputs. `verify_p2b_cameras.py --phase scope` and
+    `--phase up` now render frames right after attaching the camera (`IsaacCamera.warm_up` in `camera_rig.py`),
+    before they measure anything: 16 for scope, where every stage move resets the renderer's history, and 64 for up,
+    where the parts are switched by visibility, which does not reset it. The 0402 contrast dip also varied by run
+    (0.6302 / 0.629).
   * **`.md` reports:** a report follows its JSON. A change of its wording or layout is still committed.
   * **Images:** size, frame count and frame timing must match. In every frame, faint scattered pixel noise is ignored,
     but a strong local change is committed (a moved part, a changed caption).

@@ -55,6 +55,7 @@ WAFER_XY_UM = (37.0, -21.0)  # prealignment error the registration must find (IC
 WAFER_THETA_RAD = 0.0035  # 0.20 deg
 REG_LIMIT_UM = 1.0  # MCORE-270 exit criterion / SW-VIS-R03 (each fiducial <= 1 um)
 AF_LIMIT_UM = 1.0  # SW-VIS-R04: <= 1 um repeat (3 sigma, 30 runs, starts within +-30 um)
+UP_WARMUP_RENDERS = 64  # cam-up: renders after attaching, before the first part (see phase_up)
 
 
 def _vram_mib() -> int:
@@ -153,6 +154,11 @@ def phase_scope(args) -> dict[str, Any]:
         model = SensorModel(spec, supersample=args.supersample)
         cam = R.IsaacCamera(rc, model, sim.render, focal_distance_m=pose.eye_deck_m[2] - pose.target_deck_m[2],
                             exposure_us=float(spec.extra["exposure_us"].value), seed=11)
+        # Deterministic Monte Carlo (MCORE-266): the sensor noise, stage and autofocus starts are seeded, and every
+        # frame after a stage move renders the same in every run, but the first renders after the camera is attached
+        # do not. The white level used to come from the 2nd render and took one of two values (3.238 / 3.348); every
+        # registration and autofocus number moved with it. Warm the renderer up before the first measurement.
+        cam.warm_up()
         truth = registration_truth(WAFER_XY_UM, WAFER_THETA_RAD)
         # exposure: bare Au in view (1 mm off fiducial 0) at fill x full well (PRS-OPT 207 us -> 70 %)
         s0 = truth.apply(nominal[:1])[0]
@@ -244,6 +250,10 @@ def phase_up(args) -> dict[str, Any]:
         model = SensorModel(spec, supersample=args.supersample)
         cam = R.IsaacCamera(rc, model, sim.render, focal_distance_m=pose.target_deck_m[2] - pose.eye_deck_m[2],
                             seed=5)
+        # The parts are switched by visibility, which does not reset the renderer's temporal history as a stage move
+        # does: the first part (0402) carried the non-reproducible first renders after attaching (dip 0.6302 / 0.629
+        # in two runs). 64 renders let that start-up difference die out (it was gone after 25-40 renders on RBPC).
+        cam.warm_up(UP_WARMUP_RENDERS)
         out: dict[str, Any] = {"um_per_px": spec.um_per_px, "supersample": args.supersample, "parts": {}}
         for key in parts:
             R.show_up_part(st, paths, key)
