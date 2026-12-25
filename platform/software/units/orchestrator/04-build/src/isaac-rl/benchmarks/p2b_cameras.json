@@ -7,20 +7,20 @@
       1024
     ],
     "supersample": 2,
-    "white_level": 3.2376302083333335,
+    "white_level": 3.3463541666666665,
     "blur_sigma_um_in_focus": 0.4425,
     "calibration": {
-      "um_per_px_u": 0.34502653,
-      "um_per_px_v": 0.34505822,
-      "theta_rad": -1.57073553,
+      "um_per_px_u": 0.34508774,
+      "um_per_px_v": 0.34497576,
+      "theta_rad": -1.57084879,
       "flip_v": 1.0,
-      "shear_rad": 0.0001584,
-      "rms_um": 0.07009,
+      "shear_rad": 0.00056916,
+      "rms_um": 0.06928,
       "um_per_px_spec": 0.34500000000000003
     },
     "single_frame_locate_px": [
-      1218.5158,
-      1021.7626
+      1218.6058,
+      1021.7395
     ],
     "truth": {
       "wafer_xy_um": [
@@ -35,211 +35,211 @@
     "registration": {
       "per_fiducial_err_um": [
         [
-          -0.0114,
-          0.0092
+          -0.006,
+          0.0114
         ],
         [
-          -0.0515,
-          0.1993
+          -0.0495,
+          0.201
         ],
         [
-          0.0565,
-          0.0188
+          0.0665,
+          0.0244
         ],
         [
-          0.047,
-          0.031
+          0.0423,
+          0.0404
         ]
       ],
       "per_fiducial_err_norm_um": [
-        0.0147,
-        0.2059,
-        0.0596,
-        0.0563
+        0.0129,
+        0.207,
+        0.0709,
+        0.0585
       ],
-      "max_fiducial_err_um": 0.2059,
-      "fit_dtx_um": 0.0101,
-      "fit_dty_um": 0.0646,
-      "fit_dtheta_urad": -0.064,
-      "fit_dtheta_at_field_edge_um": 0.0022,
-      "fit_dscale_ppm": 0.985,
-      "fit_residual_rms_um": 0.08325,
+      "max_fiducial_err_um": 0.207,
+      "fit_dtx_um": 0.0134,
+      "fit_dty_um": 0.0693,
+      "fit_dtheta_urad": -0.051,
+      "fit_dtheta_at_field_edge_um": 0.0017,
+      "fit_dscale_ppm": 0.869,
+      "fit_residual_rms_um": 0.08371,
       "fit_residuals_um": [
-        0.09054,
-        0.11652,
-        0.07527,
-        0.01689
+        0.08791,
+        0.11782,
+        0.07929,
+        0.01157
       ],
       "frames_per_fiducial": 25,
       "sw_vis_passed": true,
       "limit_um": 1.0,
-      "time_s": 126.0,
+      "time_s": 115.3,
       "passed": true
     },
     "autofocus": {
       "runs": [
         {
           "start_um": 16.437,
-          "z_best_um": -0.0487,
+          "z_best_um": 0.3807,
           "frames": 39
         },
         {
           "start_um": -3.667,
-          "z_best_um": -0.1604,
+          "z_best_um": 0.0909,
           "frames": 39
         },
         {
           "start_um": 21.516,
-          "z_best_um": -0.1918,
+          "z_best_um": 0.0846,
           "frames": 39
         },
         {
           "start_um": 11.842,
-          "z_best_um": -0.064,
+          "z_best_um": 0.0775,
           "frames": 39
         },
         {
           "start_um": -24.349,
-          "z_best_um": -0.0135,
+          "z_best_um": -0.0912,
           "frames": 39
         },
         {
           "start_um": 28.537,
-          "z_best_um": 0.1471,
+          "z_best_um": -0.0085,
           "frames": 39
         },
         {
           "start_um": 15.668,
-          "z_best_um": -0.1169,
+          "z_best_um": -0.022,
           "frames": 39
         },
         {
           "start_um": 17.164,
-          "z_best_um": 0.0294,
+          "z_best_um": 0.0221,
           "frames": 39
         },
         {
           "start_um": -22.313,
-          "z_best_um": -0.1731,
+          "z_best_um": 0.2266,
           "frames": 39
         },
         {
           "start_um": -2.977,
-          "z_best_um": 0.0779,
+          "z_best_um": -0.1307,
           "frames": 39
         },
         {
           "start_um": -7.752,
-          "z_best_um": -0.2448,
+          "z_best_um": 0.0293,
           "frames": 39
         },
         {
           "start_um": 25.606,
-          "z_best_um": -0.0614,
+          "z_best_um": 0.0405,
           "frames": 39
         },
         {
           "start_um": 8.632,
-          "z_best_um": -0.1371,
+          "z_best_um": -0.2085,
           "frames": 39
         },
         {
           "start_um": 19.366,
-          "z_best_um": 0.1108,
+          "z_best_um": 0.0873,
           "frames": 39
         },
         {
           "start_um": -3.395,
-          "z_best_um": -0.0995,
+          "z_best_um": -0.0222,
           "frames": 39
         },
         {
           "start_um": -16.366,
-          "z_best_um": 0.1784,
+          "z_best_um": 0.0325,
           "frames": 39
         },
         {
           "start_um": 3.275,
-          "z_best_um": -0.1654,
+          "z_best_um": 0.0776,
           "frames": 39
         },
         {
           "start_um": -26.171,
-          "z_best_um": 0.1226,
+          "z_best_um": 0.1688,
           "frames": 39
         },
         {
           "start_um": 19.658,
-          "z_best_um": -0.0824,
+          "z_best_um": -0.1168,
           "frames": 39
         },
         {
           "start_um": 7.9,
-          "z_best_um": -0.8888,
+          "z_best_um": -0.2639,
           "frames": 39
         },
         {
           "start_um": 15.485,
-          "z_best_um": -0.081,
+          "z_best_um": 0.0385,
           "frames": 39
         },
         {
           "start_um": -8.728,
-          "z_best_um": 0.0273,
+          "z_best_um": -0.465,
           "frames": 39
         },
         {
           "start_um": 28.242,
-          "z_best_um": 0.0277,
+          "z_best_um": -0.0511,
           "frames": 39
         },
         {
           "start_um": 23.587,
-          "z_best_um": 0.0089,
+          "z_best_um": -0.1058,
           "frames": 39
         },
         {
           "start_um": 16.703,
-          "z_best_um": -0.2467,
+          "z_best_um": -0.4475,
           "frames": 39
         },
         {
           "start_um": -18.322,
-          "z_best_um": -0.1556,
+          "z_best_um": -0.0065,
           "frames": 39
         },
         {
           "start_um": -1.997,
-          "z_best_um": -0.2713,
+          "z_best_um": -0.1969,
           "frames": 39
         },
         {
           "start_um": -27.372,
-          "z_best_um": -0.0178,
+          "z_best_um": -0.3261,
           "frames": 39
         },
         {
           "start_um": -20.743,
-          "z_best_um": -0.2412,
+          "z_best_um": -0.1179,
           "frames": 39
         },
         {
           "start_um": 10.983,
-          "z_best_um": -0.0917,
+          "z_best_um": -0.2004,
           "frames": 39
         }
       ],
-      "mean_um": -0.0941,
-      "sd_um": 0.1934,
-      "three_sigma_um": 0.5803,
-      "bias_um": -0.0941,
+      "mean_um": -0.0475,
+      "sd_um": 0.1839,
+      "three_sigma_um": 0.5516,
+      "bias_um": -0.0475,
       "limit_3sigma_um": 1.0,
       "frames_per_run": 39,
-      "time_s": 1147.4,
+      "time_s": 1119.9,
       "passed": true
     },
-    "grab_ms_median": 584.3,
-    "vram_mib": 3368
+    "grab_ms_median": 571.6,
+    "vram_mib": 3340
   },
   "up": {
     "um_per_px": 4.928571428571429,
@@ -253,30 +253,30 @@
         "features": {
           "length_mm": {
             "nominal": 1.0,
-            "measured": 1.0007,
-            "error": 0.0007,
-            "error_px": 0.136,
+            "measured": 1.0003,
+            "error": 0.0003,
+            "error_px": 0.061,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo)"
           },
           "width_mm": {
             "nominal": 0.5,
-            "measured": 0.4985,
-            "error": -0.0015,
-            "error_px": -0.307,
+            "measured": 0.4981,
+            "error": -0.0019,
+            "error_px": -0.38,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo)"
           },
           "terminal_mm": {
             "nominal": 0.25,
-            "measured": 0.2588,
-            "error": 0.0088,
-            "error_px": 1.782,
+            "measured": 0.2589,
+            "error": 0.0089,
+            "error_px": 1.798,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo)"
           },
           "gap_mm": {
             "nominal": 0.5,
-            "measured": 0.4831,
-            "error": -0.0169,
-            "error_px": -3.429,
+            "measured": 0.4826,
+            "error": -0.0174,
+            "error_px": -3.535,
             "source": "EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) (length - 2 terminals)"
           }
         },
@@ -337,7 +337,7 @@
       }
     },
     "passed": true,
-    "vram_mib": 3809
+    "vram_mib": 3844
   },
   "frames": {
     "cam-scope": {
@@ -368,8 +368,8 @@
   },
   "schema_version": "1.0",
   "plane_item": "MCORE-270",
-  "timestamp_utc": "2026-12-25T04:50:24Z",
-  "mcore_git_sha": "4677b23ad7586e9833b9f88efffc6526860c540c",
+  "timestamp_utc": "2026-12-25T08:04:15Z",
+  "mcore_git_sha": "77a07511240c517ee059f56c3153c3e08d358f36",
   "sources": [
     {
       "role": "cam-scope",

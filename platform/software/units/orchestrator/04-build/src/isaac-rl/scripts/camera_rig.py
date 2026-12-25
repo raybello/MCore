@@ -60,6 +60,10 @@ SETTLE_MIN_FRAMES = 16
 SETTLE_MAX_FRAMES = 240
 SETTLE_REL_TOL = 0.005
 SETTLE_STABLE = 4
+# IsaacCamera.warm_up: renders right after a camera is attached, before anything is measured. The first renders after
+# attaching are not reproducible between processes (cam-scope median at the 2nd render: 3.238 or 3.348, measured on
+# RBPC); after 16 renders every later frame was bit-identical in 3 of 3 processes.
+WARMUP_RENDERS = 16
 
 
 def configure_rtx(settings) -> None:
@@ -335,6 +339,12 @@ class IsaacCamera:
             self.render()
         rgba = np.asarray(self.rc.rgb.get_data())
         return luminance(rgba)
+
+    def warm_up(self, n: int = WARMUP_RENDERS) -> None:
+        """Render ``n`` frames right after the camera is attached, so that every frame measured afterwards is the same
+        in every run (MCORE-266: the white level read in the first renders made the autofocus Monte Carlo differ)."""
+        for _ in range(n):
+            self.render()
 
     def settle(self, min_frames: int = SETTLE_MIN_FRAMES, max_frames: int = SETTLE_MAX_FRAMES,
                rel_tol: float = SETTLE_REL_TOL, stable: int = SETTLE_STABLE) -> np.ndarray:
