@@ -1,7 +1,7 @@
 # Phase 2b · RTX cameras: SW-VIS on rendered frames, cam-up resolution, sources
 
 - **Plane:** [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (SW-ORC)
-- **Timestamp (UTC):** `2026-12-25T08:04:15Z` · **Git SHA:** `77a07511240c517ee059f56c3153c3e08d358f36`
+- **Timestamp (UTC):** `2026-12-25T10:41:01Z` · **Git SHA:** `a1e7af52c60e5dfdafd765836feea7119dd09ed9`
 
 ## 1. cam-scope (PRS-OPT): SW-VIS registration and autofocus on RTX frames
 
@@ -9,9 +9,9 @@ Orthographic RTX camera (1024 x 1024 px ROI of the 2448 x 2048 sensor, rendered 
 
 - Wafer placed at **[37.0, -21.0] um, 0.201 deg** on the chuck (ground truth). Calibration (5 x 5 grid, +-50 um): `0.345088` / `0.344976` um/px (spec 0.3450), rms 0.06928 um.
 - **Fiducial registration error (measured on-axis stage position - truth), per fiducial:** `[0.0129, 0.207, 0.0709, 0.0585]` um → **max `0.207` um** vs limit ≤ 1.0 um → **PASS**.
-- Fit error vs truth: dtx `0.0134` um, dty `0.0693` um, dθ `-0.051` µrad (`0.0017` um at the fiducial radius), scale `0.869` ppm; SW-VIS residual rms `0.08371` um (25 frames per fiducial, 115.3 s).
-- **Autofocus (SW-VIS `autofocus`, 30 runs, starts within ±30 um):** mean `-0.0475` um, 3σ **`0.5516` um** vs ≤ 1.0 um → **PASS** (39 frames per run, 1119.9 s total on RBPC).
-- Grab (render + CPU readback + sensor model) median `571.6` ms; VRAM `3340` MiB.
+- Fit error vs truth: dtx `0.0134` um, dty `0.0693` um, dθ `-0.051` µrad (`0.0017` um at the fiducial radius), scale `0.869` ppm; SW-VIS residual rms `0.08371` um (25 frames per fiducial, 124.9 s).
+- **Autofocus (SW-VIS `autofocus`, 30 runs, starts within ±30 um):** mean `-0.0475` um, 3σ **`0.5516` um** vs ≤ 1.0 um → **PASS** (39 frames per run, 1135.3 s total on RBPC).
+- Grab (render + CPU readback + sensor model) median `583.6` ms; VRAM `3199` MiB.
 
 Limit of the method: RTX renders geometric optics; diffraction and defocus are the sensor model's Gaussian (same physics as SW-VIS `synth`), driven by the rendered depth. Autofocus therefore tests SW-VIS's sweep and peak fit on RTX image content, not the optics' real through-focus PSF.
 
@@ -21,11 +21,11 @@ Pinhole at the lens front principal plane, full sensor 1456 x 1088 rendered 2x s
 
 | Part | Feature | Nominal [mm] | Measured [mm] | Error [px] | Source |
 |---|---|---:|---:|---:|---|
-| 0402 | length_mm | `1.0` | `1.0003` | `0.061` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
-| 0402 | width_mm | `0.5` | `0.4981` | `-0.38` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
-| 0402 | terminal_mm | `0.25` | `0.2589` | `1.798` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
-| 0402 | gap_mm | `0.5` | `0.4826` | `-3.535` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) (length - 2 terminals) |
-| 0402 | **resolved** (Rayleigh dip `0.6302` ≥ 0.265) | | | | **PASS** |
+| 0402 | length_mm | `1.0` | `1.0004` | `0.082` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
+| 0402 | width_mm | `0.5` | `0.4981` | `-0.377` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
+| 0402 | terminal_mm | `0.25` | `0.2589` | `1.815` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) |
+| 0402 | gap_mm | `0.5` | `0.4825` | `-3.548` | EIA-0402 / IEC 60115-8 1005 metric chip (external standard, not in the repo) (length - 2 terminals) |
+| 0402 | **resolved** (Rayleigh dip `0.6301` ≥ 0.265) | | | | **PASS** |
 | soic8 | lead_span_mm | `6.0` | `5.9959` | `-0.834` | stations/feeder-station/units/up-camera/02-design/design.md:30 (FDR-UPC sized for it) |
 | soic8 | pitch_mm | `1.27` | `1.2673` | `-0.547` | JEDEC MS-012 AA SOIC-8 (external standard, not in the repo) |
 | soic8 | lead_width_mm | `0.41` | `0.4122` | `0.45` | JEDEC MS-012 AA SOIC-8 (external standard, not in the repo) (0.31-0.51, nominal) |
