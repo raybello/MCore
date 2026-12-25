@@ -31,6 +31,7 @@ pages:
       stand (FRM-STD, MCORE-236)
     page_id: 9232f044-e361-4fbd-bddd-e72b755d52d9
   frame-build-guide:
+    page_id: 88227bb7-75c4-4623-9dfd-1bc1e4627b12
     source: platform/frame-enclosure/units/enclosure/04-build/frame-guide.md
     plane_title: MCore · Build guide · Frame and enclosure
     title: Build guide · Frame and enclosure
