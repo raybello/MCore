@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" font-family="sans-serif" font-size="19">
+<g transform="translate(0 0)"><rect width="960" height="94" rx="10" fill="#12314a"/>
+<text x="22" y="36" fill="white">MCB-A (fine stage)</text>
+<text x="22" y="70" fill="#91e4df">USB-CDC · G-code text lines, §6.2</text>
+<text x="590" y="36" fill="white">ELC-MCB → FW-MOT</text>
+<text x="590" y="70" fill="#91e4df">Motion firmware</text>
+</g>
+<g transform="translate(0 100)"><rect width="960" height="94" rx="10" fill="#12314a"/>
+<text x="22" y="36" fill="white">MCB-B (coarse X, Y, θ)</text>
+<text x="22" y="70" fill="#91e4df">USB-CDC · G-code text lines, §6.2 (+ Cartesian)</text>
+<text x="590" y="36" fill="white">ELC-MCB → FW-MOT</text>
+<text x="590" y="70" fill="#91e4df">Motion firmware</text>
+</g>
+<g transform="translate(0 200)"><rect width="960" height="94" rx="10" fill="#12314a"/>
+<text x="22" y="36" fill="white">IOB</text>
+<text x="22" y="70" fill="#91e4df">USB-CDC · JSON-lines, §6.3</text>
+<text x="590" y="36" fill="white">ELC-IOB → FW-IO</text>
+<text x="590" y="70" fill="#91e4df">Station I/O firmware</text>
+</g>
+</svg>

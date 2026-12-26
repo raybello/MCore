@@ -72,3 +72,15 @@ python3 tools/check_docs.py
 See [documentation recommendations](recommendations.md) for upcoming work.
 
 Follow the [publishing pipeline](publishing.md) to diagnose stale assets or a missed sync.
+
+## Check generated pages
+
+Run `bash tools/doc_overviews.sh` in the shared CAD environment after a stand STEP, unit registry or ICD-06 link change. Commit the stand PNG and controller SVG under `docs/generated/`. The cell-render workflow repeats this step.
+
+Keep each numbered segment in [the wafer walkthrough](wafer.md) in the form **Front.** followed by a code span containing the station IDs separated by ` → `. The site assembler compares the complete route and segment order with TV-1. Preserve the historical MV table when updating evidence. Its current counts come from unit stages.
+
+After a strict build with TypeDoc, serve `build/site` on loopback port 8765 and run `node tools/docs_browser.cjs` with the operator app’s Playwright Chromium installed. Stop the server afterwards. The docs-site job checks module names in search and opens every Mermaid diagram by keyboard at phone width.
+
+The [manual index](../manuals/index.md) checks Plane on trusted main builds. A stale row means the last source commit is absent from the stamped commit’s history. Check plane-docs-sync and rerun the site after sync. Offline builds show unchecked copies.
+
+The weekly docs-links workflow checks public HTTPS Markdown destinations twice, at most one request every two seconds, without following redirects. It skips query strings, private hosts, contact links and repository services. Check the reported paths in each unit’s GitHub issue and close it after correcting or confirming the links.

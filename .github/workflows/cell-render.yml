@@ -40,6 +40,7 @@ jobs:
         run: python3 tools/assemble_cell.py
       - name: Regenerate documentation visuals from live placements, CAD, and recipes
         run: python3 tools/generate_doc_visuals.py
+      - run: bash tools/doc_overviews.sh
       - name: Isaac Sim RL Phase 4 visuals and pages from the committed run summaries (CPU; MCORE-266)
         run: |
           pip install -q numpy matplotlib pyyaml
