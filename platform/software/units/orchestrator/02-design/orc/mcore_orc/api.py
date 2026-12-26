@@ -17,6 +17,7 @@ from typing import Any
 
 import yaml
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import Path as PathParam
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
@@ -38,6 +39,15 @@ from .twin import export as twin_export
 API = "/api/v1"
 STREAM_HZ = (30, 60)
 
+# Recipe name and version as the recipe schema defines them (schemas/recipe.schema.json). Every request that names a
+# recipe is checked against them before the name reaches a file path (data_dir/recipes/{name}@{version}.yaml);
+# plan-request and run-request publish the same rules (tests/test_recipe_versions.py keeps them in step).
+_RECIPE_SCHEMA = json.loads((Path(__file__).resolve().parent / "schemas" / "recipe.schema.json").read_text())
+RECIPE_NAME_PATTERN: str = _RECIPE_SCHEMA["properties"]["name"]["pattern"]
+RECIPE_VERSION_PATTERN: str = _RECIPE_SCHEMA["properties"]["version"]["pattern"]
+RECIPE_NAME_MAX = 60
+RECIPE_VERSION_MAX = 20
+
 
 class LoginBody(BaseModel):
     username: str = Field(min_length=1, max_length=64)
@@ -46,8 +56,8 @@ class LoginBody(BaseModel):
 
 
 class RunBody(BaseModel):
-    recipe: str | None = Field(None, max_length=60)
-    version: str | None = Field(None, max_length=20)
+    recipe: str | None = Field(None, max_length=RECIPE_NAME_MAX, pattern=RECIPE_NAME_PATTERN)
+    version: str | None = Field(None, max_length=RECIPE_VERSION_MAX, pattern=RECIPE_VERSION_PATTERN)
     cassette_slots: list[int] = Field(default_factory=list, max_length=5)
     wafer_d_mm: float | None = Field(None, ge=99.5, le=100.5)
     steps: list[dict] | None = None
@@ -56,8 +66,8 @@ class RunBody(BaseModel):
 
 class PlanBody(BaseModel):
     steps: list[dict] | None = None
-    recipe: str | None = None
-    version: str | None = Field(None, max_length=20, description="recipe version (an upload, POST /recipes, or the "
+    recipe: str | None = Field(None, max_length=RECIPE_NAME_MAX, pattern=RECIPE_NAME_PATTERN)
+    version: str | None = Field(None, max_length=RECIPE_VERSION_MAX, pattern=RECIPE_VERSION_PATTERN, description="recipe version (an upload, POST /recipes, or the "
                                 "built-in's own); absent = the built-in recipe, as before MCORE-261")
     cassette_slots: list[int] = Field(default_factory=lambda: [1], max_length=5)
     wafer_d_mm: float = Field(100.0, ge=99.5, le=100.5)
@@ -353,7 +363,9 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                 "source": "upload" if up.exists() and up.read_text() == r.text else "built-in"}
 
     @app.get(f"{API}/recipes/{{name}}")
-    def recipe(name: str, version: str | None = None, s: Session = Depends(session)):
+    def recipe(name: str = PathParam(..., max_length=RECIPE_NAME_MAX, pattern=RECIPE_NAME_PATTERN),
+               version: str | None = Query(None, max_length=RECIPE_VERSION_MAX, pattern=RECIPE_VERSION_PATTERN),
+               s: Session = Depends(session)):
         r = _load(name, version)
         return {"name": r.name, "version": r.version, "sha256": r.sha256, "recipe": r.data}
 

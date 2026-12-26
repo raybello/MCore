@@ -1146,7 +1146,11 @@ and a done step's `motion_json` now holds its twin read-out (`{"motions": [...],
 404 naming the versions the cell has. Without `version` it plans the built-in, as before. Every recipe plan answers
 `recipe: {name, version, sha256, source: built-in | upload}` (schema `plan-result`), and `POST /runs` answers the same
 `recipe`, so nothing is planned or run silently; the run record keeps name, version and SHA-256 as before. The plan a
-run reuses is keyed by the resolved recipe content (name, version, SHA-256, slots, diameter), not by the name. This is
+run reuses is keyed by the resolved recipe content (name, version, SHA-256, slots, diameter), not by the name. Recipe
+names and versions are checked against the recipe schema patterns (name `^[a-z0-9][a-z0-9_-]{1,40}$`, at most 60
+characters; version `^\d+\.\d+\.\d+$`, at most 20) on `/plan`, `/runs` and `GET /recipes/{name}?version=` before
+they reach a file path: anything else answers 422. plan-request and run-request publish the same rules, and a test
+keeps the pydantic models and the schemas in step. This is
 what the SW-UI recipe builder uses to dry run and run a recipe it saved (`docs/software/recipe-builder.md`); tests
 `tests/test_recipe_versions.py`. No requirement or ICD-06 text changed.
 

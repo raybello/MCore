@@ -147,3 +147,48 @@ def test_tv1_saved_under_a_new_version_schedules_exactly_like_the_builtin():
     assert {k: v for k, v in up.data.items() if k != "version"} == {k: v for k, v in b.data.items() if k != "version"}
     for slots in ([1], [1, 2]):
         assert schedule(up, slots, _Cell()) == schedule(b, slots, _Cell())
+
+
+BAD_NAMES = ["../x", "..%2Fx", "a/b", "tv1/../../etc", "x" * 61, "TV1", ".hidden"]
+BAD_VERSIONS = ["../x", "1.0", "1.0.0/../../x", "1.0.0;rm", "v1.0.0", "1" * 21]
+
+
+@pytest.mark.parametrize("name", BAD_NAMES)
+def test_path_like_recipe_names_are_refused_before_any_file_lookup(client, name):
+    assert client.post("/api/v1/control/acquire", json={}).json()["granted"]   # /runs: the lock, then the body
+    assert plan(client, recipe=name).status_code == 422
+    assert client.post("/api/v1/runs", json={"recipe": name, "cassette_slots": [1], "wafer_d_mm": 100.0}).status_code == 422
+    r = client.get(f"/api/v1/recipes/{name}")
+    assert r.status_code in (404, 422)   # a "/" (or "%2F") in the URL never matches the route; anything else is 422
+    if "/" not in name and "%2F" not in name:
+        assert r.status_code == 422
+
+
+@pytest.mark.parametrize("version", BAD_VERSIONS)
+def test_path_like_versions_are_refused_before_any_file_lookup(client, version):
+    assert client.post("/api/v1/control/acquire", json={}).json()["granted"]
+    assert plan(client, recipe="cheap", version=version).status_code == 422
+    assert client.post("/api/v1/runs", json={"recipe": "cheap", "version": version, "cassette_slots": [1],
+                                             "wafer_d_mm": 100.0}).status_code == 422
+    assert client.get("/api/v1/recipes/cheap", params={"version": version}).status_code == 422
+
+
+def test_request_models_and_published_schemas_agree_on_recipe_name_and_version():
+    """PlanBody / RunBody enforce what plan-request / run-request publish, and both follow the recipe schema."""
+    from mcore_orc.api import PlanBody, RunBody
+
+    rec = schema("recipe")["properties"]
+
+    def string_rule(model_schema: dict, field: str) -> dict:
+        prop = model_schema["properties"][field]
+        s = next(x for x in prop.get("anyOf", [prop]) if x.get("type") == "string")
+        return {"pattern": s.get("pattern"), "maxLength": s.get("maxLength")}
+
+    for model, doc in ((PlanBody, "plan-request"), (RunBody, "run-request")):
+        published = schema(doc)["properties"]
+        ms = model.model_json_schema()
+        for field in ("recipe", "version"):
+            assert string_rule(ms, field) == {"pattern": published[field]["pattern"],
+                                              "maxLength": published[field]["maxLength"]}, (doc, field)
+        assert published["recipe"]["pattern"] == rec["name"]["pattern"]
+        assert published["version"]["pattern"] == rec["version"]["pattern"]
