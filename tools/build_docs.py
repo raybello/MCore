@@ -441,7 +441,10 @@ def build_site(skip_typedoc: bool = False) -> None:
     sw_plane_cfg = _read_yaml(ROOT / "docs" / "software" / "plane-pages.yaml")
     manuals_cfg = _read_yaml(ROOT / "gtm" / "docs" / "plane-manuals.yaml")
 
-    from manual_status import status as sync_status
+    if __name__ == "__main__" and not __package__:
+        from manual_status import status as sync_status
+    else:
+        from tools.manual_status import status as sync_status
     check_walkthrough()
     units = units_reg.get("units") or []
     unit_meta: dict[str, dict] = {}
