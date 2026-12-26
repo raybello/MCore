@@ -83,6 +83,8 @@ def main() -> None:
                     help="no policy: zero offsets at this fixed speed fraction along the reference (0-1; tracking "
                          "and speed studies)")
     args = ap.parse_args()
+    from mcore_isaac_rl.framework.hashes import check_jsonl_hashes
+    check_jsonl_hashes(args.store)
     from isaaclab.app import AppLauncher
 
     app = AppLauncher({"headless": True}).app

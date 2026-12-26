@@ -148,6 +148,11 @@ Follow [Contributing to the docs](docs/meta/contributing.md) for the page templa
 
 Use fenced Mermaid with short labels or reproducibly generated SVG. Keep Plane diagram markers in synced sources. Use `![Meaningful caption](relative/path.gif)` for generated media. The shared viewer adds captions and zoom to images and diagrams automatically. Test light, dark, phone, keyboard opening and Escape. Run the strict build and `python3 tools/check_docs.py` before pushing.
 
+### 6e. RL training framework (`mcore-rl`, MCORE-266)
+* **Use `mcore-rl`, never ad-hoc `.work/` scripts.** All reference planning, chunked training, gating, publishing, rendering, and SW-ORC timing export run through `python -m mcore_isaac_rl.cli` (console script `mcore-rl`) driven by schema-validated YAMLs under `platform/software/units/orchestrator/04-build/src/isaac-rl/experiments/`.
+* **Start with `mcore-rl doctor`** on RBPC before any GPU or WSL run. Never set `PYTHONPATH` to `~/build/p4/site` in WSL; `mcore-rl` verifies the single stamped `~/venvs/mcore-twin` build and refuses any store, model, run, or export whose `(geometry, plan_rules)` hashes do not match the checkout.
+* **Framework documentation:** `docs/simulation/framework/` ([index.md](docs/simulation/framework/index.md), [quick-start.md](docs/simulation/framework/quick-start.md), [machine-setup.md](docs/simulation/framework/machine-setup.md), [config-reference.md](docs/simulation/framework/config-reference.md), [cli-reference.md](docs/simulation/framework/cli-reference.md)). Regenerate `config-reference.md`, `cli-reference.md`, and SVG diagrams with `python -m mcore_isaac_rl.cli docs generate` whenever the schema or CLI changes.
+
 ## 7. Tooling
 * Python 3.12+, `pip install -r tools/requirements.txt`.
 * Enable hooks once per clone: `git config core.hooksPath .githooks`.

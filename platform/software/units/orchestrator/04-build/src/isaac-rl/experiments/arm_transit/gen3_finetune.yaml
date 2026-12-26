@@ -1,0 +1,60 @@
+schema_version: 1
+name: gen3_finetune
+description: >-
+  Gen 3 speed-only fine-tune under drive mode (c) with speed floor, articulated cell,
+  full DR, and paired split gate on fresh held-out seeds (PR 2).
+task: arm_transit
+generation: 3
+parent_model: arm_transit/gen2/v1
+allow_prior_parent_hash: true
+
+data:
+  train_stores:
+    - train_s266
+    - near_s1266
+  heldout_store: fresh
+  heldout_plan:
+    mode: plan
+    n: 200
+    seed: 9266
+    workers: 3
+    for_gen: 3
+
+training:
+  iterations: 500
+  chunk_size: 50
+  num_envs: 2048
+  seed: 266
+  max_gpu_hours: 12.0
+  snapshot_every_chunk: true
+
+env:
+  drive:
+    int_mode: always
+    int_leak: 0.5
+    gcorr: true
+    speed_floor: 0.05
+    strict_corners: true
+
+gate:
+  mode: split
+  episodes: 2048
+  seed: 9266
+  workers: 2
+  keep_traj_margin_mm: 1.0
+  exclude_test_only:
+    - heldout-stored-0012
+
+publish:
+  enabled: true
+  run_slot: gen3
+  register_model:
+    version: v1
+    notes: Gen 3 speed-only fine-tune under drive mode (c) at current twin hashes.
+
+render:
+  cpu: true
+  gifs: true
+
+export:
+  enabled: false

@@ -23,7 +23,7 @@ import argparse
 import json
 from pathlib import Path
 
-PKG = Path(__file__).resolve().parents[1]
+PKG = Path(__file__).resolve().parents[2]
 OUT = PKG / "runs" / "p4" / "studies" / "tracking_study.json"
 # (label, run directory under .work/p4, drive, model, what ran)
 STUDIES = (

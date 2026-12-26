@@ -22,7 +22,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-PKG = Path(__file__).resolve().parents[1]
+PKG = Path(__file__).resolve().parents[2]
 RUNS = PKG / "runs" / "p4"
 VARIANTS = (("gen1_v1_failed", "policy, no gate (failed)", "#e53935"),
             ("gen1_nominal", "reference, zero offsets", "#9e9e9e"),

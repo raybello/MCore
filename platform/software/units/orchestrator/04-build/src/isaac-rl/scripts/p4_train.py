@@ -29,9 +29,11 @@ PKG = HERE.parent
 sys.path.insert(0, str(PKG))
 
 
-def train_cfg(seed: int) -> dict:
+def train_cfg(seed: int, ppo_overrides: dict | None = None) -> dict:
     from mcore_isaac_rl import p4_spec as S
-    P = S.PPO
+    P = dict(S.PPO)
+    if ppo_overrides:
+        P.update(ppo_overrides)
     return {
         "num_steps_per_env": P["num_steps_per_env"], "save_interval": 50, "seed": seed,
         "obs_groups": {"policy": ["policy"], "critic": ["critic"]},
@@ -106,12 +108,16 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--gen", type=int, required=True)
     ap.add_argument("--iterations", type=int, required=True, help="iterations in this chunk")
-    ap.add_argument("--run", type=Path, required=True, help="run directory (checkpoints, metrics)")
+    ap.add_argument("--run", type=Path, required=True, help="run directory (metrics, state.json)")
+    ap.add_argument("--ckpt-dir", type=Path, default=None, help="checkpoint directory (default: --run)")
+    ap.add_argument("--ppo-json", type=Path, default=None, help="optional JSON with ppo / lagrangian overrides")
     ap.add_argument("--init", type=Path, default=None, help="policy checkpoint to start from (previous generation)")
     ap.add_argument("--num_envs", type=int, default=None)
     ap.add_argument("--seed", type=int, default=266)
     ap.add_argument("--store", type=Path, nargs="+", required=True, help="reference store files (p4_refs.py)")
     args = ap.parse_args()
+    from mcore_isaac_rl.framework.hashes import check_jsonl_hashes
+    check_jsonl_hashes(args.store)
     from isaaclab.app import AppLauncher
 
     app = AppLauncher({"headless": True}).app
@@ -126,12 +132,23 @@ def main() -> None:
         torch.manual_seed(args.seed)
         run = args.run.resolve()
         run.mkdir(parents=True, exist_ok=True)
-        ckpts = sorted(run.glob("model_*.pt"), key=lambda p: int(p.stem.split("_")[1]))
+        ckpt_dir = args.ckpt_dir.resolve() if args.ckpt_dir is not None else run
+        ckpt_dir.mkdir(parents=True, exist_ok=True)
+        overrides = json.loads(args.ppo_json.read_text(encoding="utf-8")) if args.ppo_json else {}
+        ppo_ov = overrides.get("ppo") or {}
+        lag_ov = overrides.get("lagrangian") or {}
+        ckpts = sorted(ckpt_dir.glob("model_*.pt"), key=lambda p: int(p.stem.split("_")[1]))
         state_p = run / "state.json"
-        state = json.loads(state_p.read_text()) if state_p.exists() else {"gpu_s": 0.0, "lam": 0.5, "iteration": 0}
-        lag = S.Lagrangian(lam=min(float(state["lam"]), S.Lagrangian().lam_max),
-                           integral=float(state.get("lam_integral", 0.0)))
-        n_env = args.num_envs or S.PPO["num_envs"]
+        default_lam = float(lag_ov.get("lam", S.Lagrangian().lam))
+        state = (
+            json.loads(state_p.read_text())
+            if state_p.exists()
+            else {"gpu_s": 0.0, "lam": default_lam, "iteration": 0}
+        )
+        lag_kw = {k: v for k, v in lag_ov.items() if k in ("floor", "kp", "ki", "leak", "lam_max", "limit")}
+        lag = S.Lagrangian(lam=min(float(state["lam"]), float(lag_kw.get("lam_max", S.Lagrangian().lam_max))),
+                           integral=float(state.get("lam_integral", 0.0)), **lag_kw)
+        n_env = args.num_envs or int(ppo_ov.get("num_envs", S.PPO["num_envs"]))
         env = MCoreArmTransitEnv(make_cfg(args.gen, n_env, seed=args.seed + state["iteration"], store=args.store))
         env.lam = lag.lam
         env.sampler.max_goal_dist_deg = float(state.get("goal_dist_deg", env.sampler.max_goal_dist_deg))
@@ -167,7 +184,7 @@ def main() -> None:
             def save(self, path, infos=None):
                 super().save(path, dict(infos or {}, lam=lag.lam, gen=args.gen))
 
-        runner = P4Runner(venv, train_cfg(args.seed), log_dir=str(run), device=str(env.device))
+        runner = P4Runner(venv, train_cfg(args.seed, ppo_ov), log_dir=str(ckpt_dir), device=str(env.device))
         if ckpts:
             runner.load(str(ckpts[-1]))
             runner.current_learning_iteration = int(ckpts[-1].stem.split("_")[1]) + 1
@@ -175,7 +192,7 @@ def main() -> None:
         elif args.init is not None:
             init = args.init
             if not S.generation(args.gen).residual:   # speed only: keep the speed row of a 7-output actor
-                init = speed_only_init(args.init, run)
+                init = speed_only_init(args.init, ckpt_dir)
             runner.load(str(init), load_optimizer=False)
             print(f"initialised from {args.init}", flush=True)
         t0 = time.time()

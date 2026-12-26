@@ -26,7 +26,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-PKG = Path(__file__).resolve().parents[1]
+PKG = Path(__file__).resolve().parents[2]
 DATA = PKG.parents[2] / "02-design" / "calcs" / "plan_clearance_margin.data.json"
 OUT = PKG / "img" / "p4_tracking_envelope.png"
 C_SPEED = {"<=20": "#4c78a8", "20-100": "#72b7b2", "100-250": "#f58518", "250-500": "#e45756", ">500": "#b279a2"}

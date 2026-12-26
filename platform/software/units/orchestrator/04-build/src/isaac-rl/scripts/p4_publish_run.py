@@ -47,6 +47,8 @@ def main() -> None:
     from p4_rollout_gif import pick
 
     from mcore_isaac_rl import p4_spec as S
+    from mcore_isaac_rl.framework.hashes import current_twin_hashes
+    hashes = current_twin_hashes()
 
     out = a.out or PKG / "runs" / "p4" / f"gen{a.gen}"
     out.mkdir(parents=True, exist_ok=True)
@@ -54,7 +56,10 @@ def main() -> None:
     eps = json.loads((a.eval / "episodes.json").read_text())
     nat = json.loads((a.eval / "native.json").read_text())
     rows = [{k: r.get(k) for k in ROW_KEYS} for r in nat["episodes"]]
-    (out / "eval_summary.json").write_text(json.dumps({"plane_item": "MCORE-266", "gen": a.gen, "meta": nat["meta"],
+    (out / "eval_summary.json").write_text(json.dumps({"plane_item": "MCORE-266", "gen": a.gen,
+                                                       "geometry": nat.get("geometry", hashes["geometry"]),
+                                                       "plan_rules": nat.get("plan_rules", hashes["plan_rules"]),
+                                                       "meta": nat["meta"],
                                                        "checker": nat["checker"], "summary": nat["summary"],
                                                        "gate": S.GATES[a.gen],
                                                        "gate_passed": S.gate_passed(a.gen, nat["summary"]),
@@ -78,7 +83,8 @@ def main() -> None:
     sha = hashlib.sha256(ck.read_bytes()).hexdigest() if ck.exists() else None
     state = json.loads((a.run / "state.json").read_text())
     git = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=PKG).stdout.strip()
-    man = {"plane_item": "MCORE-266", "gen": a.gen, "generation": dataclasses.asdict(S.generation(a.gen)),
+    man = {"plane_item": "MCORE-266", "gen": a.gen, "geometry": hashes["geometry"], "plan_rules": hashes["plan_rules"],
+           "generation": dataclasses.asdict(S.generation(a.gen)),
            "ppo": S.PPO, "lagrangian": dataclasses.asdict(S.Lagrangian()), "control_hz": S.CONTROL_HZ,
            "train_seed": S.PPO["seed"], "eval_seed": nat["meta"]["seed"], "iterations": state["iteration"],
            "gpu_hours": round(state["gpu_s"] / 3600.0, 3),

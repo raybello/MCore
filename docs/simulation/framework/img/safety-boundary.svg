@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" role="img" aria-label="ADR-0025 RL safety boundary and SW-ORC timing clamp">
+  <style>
+    text { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .title { font-size: 15px; font-weight: 700; fill: #1e293b; }
+    .sub { font-size: 11px; fill: #475569; }
+    .lbl { font-size: 12px; font-weight: 600; fill: #0f172a; }
+    .small { font-size: 10.5px; fill: #334155; }
+    .mono { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; fill: #1e3a8a; }
+    .box { fill: #f8fafc; stroke: #334155; stroke-width: 1.5; rx: 8; }
+    .box-accent { fill: #eef2ff; stroke: #4f46e5; stroke-width: 1.8; rx: 8; }
+    .box-safe { fill: #ecfdf5; stroke: #059669; stroke-width: 1.8; rx: 8; }
+    .box-warn { fill: #fffbeb; stroke: #d97706; stroke-width: 1.8; rx: 8; }
+    .arrow { stroke: #475569; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+  </style>
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#475569" />
+    </marker>
+  </defs>
+  <rect width="880" height="260" fill="#ffffff" rx="10" />
+
+  <text x="24" y="30" class="title">ADR-0025 Safety Boundary: RL Policy as Timing Aid Only</text>
+  <text x="24" y="48" class="sub">SW-ORC twin and ELC-PWR / SAF-HAZ hardware interlocks stay sole safety authorities.</text>
+  <rect x="24" y="74" width="180" height="96" class="box-accent" />
+  <text x="114.0" y="98" text-anchor="middle" class="lbl">Exported RL Policy</text>
+  <text x="114.0" y="118" text-anchor="middle" class="mono">mcore-rl export</text>
+  <text x="114.0" y="138" text-anchor="middle" class="small">slot: rl-policy (NumPy)</text>
+  <text x="114.0" y="156" text-anchor="middle" class="small">opt-in; classic = default</text>
+  <line x1="206" y1="122.0" x2="232" y2="122.0" class="arrow" />
+  <rect x="234" y="74" width="190" height="96" class="box-safe" />
+  <text x="329.0" y="98" text-anchor="middle" class="lbl">Speed-Class Clamp</text>
+  <text x="329.0" y="118" text-anchor="middle" class="mono">mcore_orc.timing</text>
+  <text x="329.0" y="138" text-anchor="middle" class="small">d = max(d_rl, d_classic)</text>
+  <text x="329.0" y="156" text-anchor="middle" class="small">never faster than caps</text>
+  <line x1="426" y1="122.0" x2="452" y2="122.0" class="arrow" />
+  <rect x="454" y="74" width="190" height="96" class="box-safe" />
+  <text x="549.0" y="98" text-anchor="middle" class="lbl">Authoritative Twin</text>
+  <text x="549.0" y="118" text-anchor="middle" class="mono">mcore_twin_native</text>
+  <text x="549.0" y="138" text-anchor="middle" class="small">SIM_EXCLUSIONS = ()</text>
+  <text x="549.0" y="156" text-anchor="middle" class="small">whole-path check + fallback</text>
+  <line x1="646" y1="122.0" x2="672" y2="122.0" class="arrow" />
+  <rect x="674" y="74" width="182" height="96" class="box-warn" />
+  <text x="765.0" y="98" text-anchor="middle" class="lbl">Hardware Chain</text>
+  <text x="765.0" y="118" text-anchor="middle" class="mono">ELC-PWR / SAF-HAZ</text>
+  <text x="765.0" y="138" text-anchor="middle" class="small">Cat 1 stop · door lock</text>
+  <text x="765.0" y="156" text-anchor="middle" class="small">independent of SW-ORC</text>
+  <rect x="24" y="194" width="832" height="44" class="box" />
+  <text x="440" y="213" text-anchor="middle" class="lbl">Invariant: policy adjusts segment timing only — never alters path or bypasses twin/interlocks</text>
+  <text x="440" y="230" text-anchor="middle" class="small">Stale (geometry, plan_rules) hash on policy_export.json is refused at registration time.</text>
+</svg>

@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/raybello/MCore/schemas/mcore-rl-experiment.v1.json",
+  "title": "MCore RL Experiment Config",
+  "description": "Single declarative experiment specification for `mcore-rl` (MCORE-266). All CLI flags from legacy p4_* scripts map to typed keys here; overrides via `--set key=value` are validated against this schema and recorded in `config.resolved.yaml`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "task", "generation"],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Experiment schema format version (must be 1)."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "description": "Short experiment identifier used in run directory paths (`runs/<task>/<name>/<run-id>/`)."
+    },
+    "description": {
+      "type": "string",
+      "default": "",
+      "description": "Human-readable summary of what this experiment trains or evaluates."
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Registered task name in `mcore_isaac_rl.framework.registries` (e.g. `arm_transit`)."
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4,
+      "description": "Curriculum generation index (0..4); generation physics, DR, and exit bar are read from `p4_spec`."
+    },
+    "parent_model": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Parent model registry ID (`<task>/gen<N>/<version>`) to warm-start or re-gate from, or null for fresh weights."
+    },
+    "allow_prior_parent_hash": {
+      "type": "boolean",
+      "default": false,
+      "description": "Explicit opt-in when warm-starting or re-gating a parent model trained at an earlier geometry/rules hash. Never silent: recorded in manifest.json."
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "description": "Training and held-out reference store references (by registry ID) and optional automatic planning specs.",
+      "properties": {
+        "train_stores": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": [],
+          "description": "List of registered data store IDs for training (e.g. `[\"train_s266\", \"near_s1266\"]`)."
+        },
+        "heldout_store": {
+          "type": ["string", "null"],
+          "default": "fresh",
+          "description": "Registered held-out store ID, or `\"fresh\"` to plan held-out pairs at gate time."
+        },
+        "train_plan": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "default": null,
+          "description": "Optional auto-planning spec executed by the `data` stage when a referenced training store is absent.",
+          "properties": {
+            "store_id": { "type": "string", "minLength": 1, "description": "Registry ID to assign to the planned training store." },
+            "mode": { "type": "string", "enum": ["gen0", "plan", "near"], "default": "plan", "description": "`p4_refs.py` planning mode." },
+            "n": { "type": "integer", "minimum": 1, "default": 1200, "description": "Number of random pairs to sample/plan." },
+            "seed": { "type": "integer", "default": 266, "description": "Deterministic planning RNG seed." },
+            "workers": { "type": "integer", "minimum": 1, "maximum": 3, "default": 2, "description": "Parallel WSL native-twin workers (max 3 per RBPC rules)." },
+            "for_gen": { "type": ["integer", "null"], "minimum": 0, "maximum": 4, "default": null, "description": "Optional generation filter for planning." },
+            "per_anchor": { "type": "integer", "minimum": 1, "default": 6, "description": "Near-station starts per anchor (when `mode` is `near`)." },
+            "apply_band": { "type": "boolean", "default": false, "description": "Run shutter-band filtering (`p4_refs.py band`) after planning." }
+          }
+        },
+        "heldout_plan": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "default": null,
+          "description": "Parameters for fresh held-out planning in the `data` or `gate` stage.",
+          "properties": {
+            "store_id": { "type": ["string", "null"], "default": null, "description": "Optional registry ID to register the freshly planned held-out store under." },
+            "mode": { "type": "string", "enum": ["gen0", "plan"], "default": "plan", "description": "`p4_refs.py` mode (`gen0` for Gen 0 straight pairs, `plan` for Gen 1-4)." },
+            "n": { "type": "integer", "minimum": 1, "default": 200, "description": "Number of random held-out pairs to draw before generation filtering." },
+            "seed": { "type": "integer", "default": 9266, "description": "Held-out planning seed (must differ from training seed)." },
+            "workers": { "type": "integer", "minimum": 1, "maximum": 3, "default": 3, "description": "Parallel WSL native-twin workers (max 3)." },
+            "for_gen": { "type": ["integer", "null"], "minimum": 0, "maximum": 4, "default": null, "description": "Generation filter (`None` uses the experiment's `generation`)." },
+            "no_stored": { "type": "boolean", "default": false, "description": "Skip SW-ORC stored transit legs in held-out planning (smoke only)." },
+            "no_recipe": { "type": "boolean", "default": false, "description": "Skip recipe transit legs in held-out planning (smoke only)." }
+          }
+        }
+      }
+    },
+    "training": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "description": "Resumable chunked PPO + Lagrangian training settings and budget.",
+      "properties": {
+        "iterations": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "Total target PPO iterations (`0` skips training, e.g. for reproduction/re-gating experiments)."
+        },
+        "chunk_size": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "description": "Iterations per resumable Isaac Lab process invocation."
+        },
+        "num_envs": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "default": null,
+          "description": "Parallel Isaac Lab environments (defaults to `p4_spec.PPO['num_envs']` = 2048)."
+        },
+        "seed": {
+          "type": "integer",
+          "default": 266,
+          "description": "Base RNG seed for training."
+        },
+        "max_gpu_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 24.0,
+          "description": "Hard GPU-hour budget cap; pipeline stops cleanly between chunks if exceeded."
+        },
+        "snapshot_every_chunk": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run a 16-episode visual snapshot and curve refresh after each training chunk."
+        },
+        "ppo": {
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "description": "Optional overrides on top of `p4_spec.PPO`.",
+          "properties": {
+            "num_steps_per_env": { "type": "integer", "minimum": 1 },
+            "learning_rate": { "type": "number", "exclusiveMinimum": 0 },
+            "schedule": { "type": "string", "enum": ["adaptive", "fixed"] },
+            "desired_kl": { "type": "number", "exclusiveMinimum": 0 },
+            "gamma": { "type": "number", "minimum": 0, "maximum": 1 },
+            "lam": { "type": "number", "minimum": 0, "maximum": 1 },
+            "clip_param": { "type": "number", "exclusiveMinimum": 0 },
+            "entropy_coef": { "type": "number", "minimum": 0 },
+            "num_learning_epochs": { "type": "integer", "minimum": 1 },
+            "num_mini_batches": { "type": "integer", "minimum": 1 },
+            "value_loss_coef": { "type": "number", "minimum": 0 },
+            "max_grad_norm": { "type": "number", "exclusiveMinimum": 0 },
+            "init_noise_std": { "type": "number", "exclusiveMinimum": 0 },
+            "actor_hidden": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 1 },
+            "critic_hidden": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 1 },
+            "activation": { "type": "string", "enum": ["elu", "relu", "tanh", "silu"] }
+          }
+        },
+        "lagrangian": {
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "description": "Optional overrides on top of `p4_spec.Lagrangian`.",
+          "properties": {
+            "lam": { "type": "number", "minimum": 0 },
+            "floor": { "type": "number", "minimum": 0 },
+            "kp": { "type": "number", "minimum": 0 },
+            "ki": { "type": "number", "minimum": 0 },
+            "leak": { "type": "number", "minimum": 0, "maximum": 1 },
+            "lam_max": { "type": "number", "exclusiveMinimum": 0 },
+            "limit": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "description": "Environment, drive-controller, margin-gate, DR, and vacuum overrides (replaces all legacy `p4_eval.py` CLI flags).",
+      "properties": {
+        "dr": {
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "description": "Domain randomisation toggles and overrides.",
+          "properties": {
+            "ff_error": { "type": ["boolean", "null"], "default": null, "description": "Enable feedforward model errors (+-15% inertia/mass, +-10% payload)." },
+            "plant_dr": { "type": ["boolean", "null"], "default": null, "description": "Enable joint friction/damping DR." },
+            "ff_scale_fixed": { "type": ["number", "null"], "default": null, "description": "Fixed feedforward scale (study override)." },
+            "mu_override": { "type": ["number", "null"], "exclusiveMinimum": 0, "default": null, "description": "Single friction coefficient across all episodes (control study)." }
+          }
+        },
+        "drive": {
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "description": "Drive model settings (including drive mode (c) and speed floor).",
+          "properties": {
+            "corner_dv": { "type": ["number", "null"], "exclusiveMinimum": 0, "default": null, "description": "Corner joint-velocity jump limit [rad/s]." },
+            "settle": { "type": ["boolean", "null"], "default": null, "description": "Enable settle integral." },
+            "settle_v": { "type": ["number", "null"], "minimum": 0, "default": null, "description": "Commanded joint speed below which settle integral stays on [rad/s]." },
+            "int_mode": { "type": ["string", "null"], "enum": ["rest", "always", "off", null], "default": null, "description": "Drive integral mode (`always` for drive mode (c))." },
+            "int_leak": { "type": ["number", "null"], "minimum": 0, "default": null, "description": "Drive integral leak rate [1/s] (0.5/s in drive mode (c))." },
+            "gcorr": { "type": ["boolean", "null"], "default": null, "description": "Online per-joint gravity feedforward correction (true in drive mode (c))." },
+            "speed_floor": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "default": null, "description": "Minimum path speed fraction of the joint cap (0.05 = 3 deg/s)." },
+            "strict_corners": { "type": "boolean", "default": false, "description": "Enforce strict Gen 3/4 corner speed bounds." },
+            "dwell_s": { "type": "number", "minimum": 0, "default": 0.0, "description": "Rest dwell at the start before motion [s]." },
+            "post_hold_s": { "type": "number", "minimum": 0, "default": 0.0, "description": "Hold at the goal after arrival [s]." }
+          }
+        },
+        "gate_profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "description": "Margin-bound gate profile settings.",
+          "properties": {
+            "mode": { "type": ["string", "null"], "enum": ["provable", "heuristic", "off", null], "default": null, "description": "Margin gate mode." },
+            "scale_mm": { "type": ["number", "null"], "exclusiveMinimum": 0, "default": null, "description": "Heuristic gate scale [mm]." },
+            "refine_mm": { "type": ["number", "null"], "exclusiveMinimum": 0, "default": null, "description": "Evaluator refine margin of the gate profile [mm]." },
+            "self_bound": { "type": ["string", "null"], "enum": ["global", "pair", null], "default": null, "description": "Self-pair bound mode (`global` 2*S or per-pair `pair`)." }
+          }
+        },
+        "vacuum": {
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "description": "Vacuum retention regime overrides.",
+          "properties": {
+            "mode": { "type": ["string", "null"], "enum": ["loss", "gravity", null], "default": null, "description": "Evaluation vacuum regime override (`loss` or `gravity`)." },
+            "hold_s": { "type": ["number", "null"], "minimum": 0, "default": null, "description": "Vacuum force decay time after a loss [s]." }
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "description": "Evaluation gate settings. Exit thresholds are read directly from `p4_spec.GATES[generation]`.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["gpu", "native", "split"],
+          "default": "native",
+          "description": "Gate type: `gpu` (GPU rollout only), `native` (GPU rollout + tracking + full native interval proof), or `split` (paired policy vs TOPP-RA GPU + native subset)."
+        },
+        "episodes": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "default": null,
+          "description": "Number of evaluation episodes (null uses `p4_spec.EVAL_EPISODES[gen]` for DR gens or held-out pair count for non-DR gens)."
+        },
+        "seed": {
+          "type": "integer",
+          "default": 9266,
+          "description": "Evaluation RNG seed."
+        },
+        "workers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "default": 2,
+          "description": "Parallel WSL native-twin grading workers (max 3)."
+        },
+        "keep_traj_margin_mm": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1.0,
+          "description": "Split gate: GPU clearance threshold [mm] below which an episode is graded natively."
+        },
+        "exclude_test_only": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": [],
+          "description": "Explicitly documented test-only context IDs (e.g. `heldout-stored-0012`) excluded from policy-failure counts and reported apart."
+        },
+        "allow_smoke_bar": {
+          "type": "boolean",
+          "default": false,
+          "description": "Only for smoke experiments: pass the gate when plumbing succeeds with 0 crashes/NaNs and 0 native misses/unresolved intervals, without requiring full-training success rate."
+        }
+      }
+    },
+    "publish": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "description": "Publishing run summaries to `runs/p4/<run_slot>` and registering model cards in `models/`.",
+      "properties": {
+        "enabled": { "type": "boolean", "default": false, "description": "Run the publish stage." },
+        "run_slot": { "type": ["string", "null"], "default": null, "description": "Target subfolder under `isaac-rl/runs/p4/` (e.g. `gen3`)." },
+        "register_model": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "default": null,
+          "description": "Optional model registry registration entry.",
+          "properties": {
+            "version": { "type": "string", "pattern": "^v[0-9]+([a-z0-9._-]*)?$", "description": "Model version tag (e.g. `v1`, `v2`)." },
+            "notes": { "type": "string", "default": "", "description": "Model card notes." }
+          }
+        }
+      }
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "description": "Visual and report rendering stage.",
+      "properties": {
+        "cpu": { "type": "boolean", "default": false, "description": "Run `p4_render_all --cpu` (plots, diagrams, MkDocs results page)." },
+        "gifs": { "type": "boolean", "default": false, "description": "Run `p4_render_all --gifs` (rollout GIFs)." }
+      }
+    },
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "description": "Exporting the trained policy into SW-ORC's `mcore_orc.timing` selector.",
+      "properties": {
+        "enabled": { "type": "boolean", "default": false, "description": "Run the SW-ORC export stage." },
+        "slot": { "type": "string", "default": "rl-policy", "description": "Timing slot name (must not be `classic`)." },
+        "verify_whole_path": { "type": "boolean", "default": true, "description": "Verify speed-class clamp and twin whole-path check on exported policy." }
+      }
+    },
+    "stages": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "string",
+        "enum": ["doctor", "data", "train", "gate", "publish", "render", "export"]
+      },
+      "default": null,
+      "description": "Explicit ordered list of pipeline stages (null runs the full default graph, skipping disabled stages)."
+    }
+  }
+}

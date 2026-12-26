@@ -1,0 +1,31 @@
+{
+  "model_id": "arm_transit/gen2/v1",
+  "task": "arm_transit",
+  "generation": 2,
+  "version": "v1",
+  "geometry": "a4c935d2cd3b07d5",
+  "plan_rules": "dede1cecd902ca7a",
+  "checkpoint_name": "model_297.pt",
+  "checkpoint_sha256": "1a0a0ce5006ed5ba46689e4e3bce0077b4025f3930b3730357deebc5856880b4",
+  "weights_uri": ".work/prior_p4/gen2/model_297.pt",
+  "parent_model": null,
+  "trained_at_hashes": {
+    "geometry": "a4c935d2cd3b07d5",
+    "plan_rules": "dede1cecd902ca7a"
+  },
+  "gate_results": {
+    "episodes": 152,
+    "success": 1.0,
+    "collision": 0.0,
+    "violation": 0.0,
+    "drop": 0.0,
+    "slip_fail": 0.0,
+    "cycle_s_mean": 5.246,
+    "passed": true
+  },
+  "training_gpu_hours": 1.09,
+  "iterations": 298,
+  "git_commit": "9594df79164bdc0466b4d8696745880b94fd60c2",
+  "created_at": "2026-12-20T00:00:00+00:00",
+  "notes": "Committed Gen 2 wafer-on-fork baseline (runs/p4/gen2). Trained on pre-#129 geometry a4c935d2cd3b07d5; re-gated via experiments/arm_transit/gen2_repro.yaml at current geometry."
+}

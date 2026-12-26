@@ -18,7 +18,7 @@ import json
 import sys
 from pathlib import Path
 
-PKG = Path(__file__).resolve().parents[1]
+PKG = Path(__file__).resolve().parents[2]
 REPO = PKG.parents[6]
 WORK = REPO / ".work" / "p4"
 
@@ -55,7 +55,7 @@ RUNS = [
 ]
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from p4_gate_split import gpu_ok, gpu_pass, lost  # noqa: E402  (the one definition of the corrected flag)
 
 

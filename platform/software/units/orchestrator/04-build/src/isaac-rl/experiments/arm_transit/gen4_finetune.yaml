@@ -1,0 +1,61 @@
+schema_version: 1
+name: gen4_finetune
+description: >-
+  Gen 4 Pareto cycle-time speed-only fine-tune from Gen 3 under drive mode (c) with
+  speed floor, paired split gate (>= 99.5%, 0 coll/drop, >= TOPP-RA speed), and SW-ORC export (PR 2).
+task: arm_transit
+generation: 4
+parent_model: arm_transit/gen3/v1
+
+data:
+  train_stores:
+    - train_s266
+    - near_s1266
+  heldout_store: fresh
+  heldout_plan:
+    mode: plan
+    n: 200
+    seed: 19266
+    workers: 3
+    for_gen: 4
+
+training:
+  iterations: 500
+  chunk_size: 50
+  num_envs: 2048
+  seed: 266
+  max_gpu_hours: 12.0
+  snapshot_every_chunk: true
+
+env:
+  drive:
+    int_mode: always
+    int_leak: 0.5
+    gcorr: true
+    speed_floor: 0.05
+    strict_corners: true
+
+gate:
+  mode: split
+  episodes: 2048
+  seed: 19266
+  workers: 2
+  keep_traj_margin_mm: 1.0
+  exclude_test_only:
+    - heldout-stored-0012
+
+publish:
+  enabled: true
+  run_slot: gen4
+  register_model:
+    version: v1
+    notes: Gen 4 Pareto speed-only controller gated at current twin hashes.
+
+render:
+  cpu: true
+  gifs: true
+
+export:
+  enabled: true
+  slot: rl-policy
+  verify_whole_path: true

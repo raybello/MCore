@@ -24,7 +24,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-PKG = Path(__file__).resolve().parents[1]
+PKG = Path(__file__).resolve().parents[2]
 COLORS = {"success": "#2a78b5", "viol:WALLS": "#f28e2b", "viol:STRUCT_ENC": "#e15759", "interlock": "#9c6fbd",
           "time_out": "#59a14f", "viol:STRUCT_ARM": "#8c564b", "viol:SELF": "#e377c2"}
 

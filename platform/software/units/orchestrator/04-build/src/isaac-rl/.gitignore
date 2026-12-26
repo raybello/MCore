@@ -23,6 +23,8 @@ ov_cache/
 # Training logs, experiment runs & scratch directories
 logs/
 outputs/
+data/**/*.jsonl
+data/*/smoke_*/
 runs/*
 # Phase 4 run summaries are committed (metrics, eval verdicts, manifests; no checkpoints), MCORE-266
 !runs/p4/

@@ -1,0 +1,217 @@
+{
+  "plane_item": "MCORE-266",
+  "geometry": "fbef6b459b9172db",
+  "plan_rules": "dede1cecd902ca7a",
+  "min_margin_definition": "policy_eval.py reports min_margin_mm = min(distance_mm - rule_mm) over all active twin rule pairs (excluding contact-only SELF_NEAR pairs where rule_mm == 0). It measures clearance beyond the applicable twin rule, not physical surface-to-surface gap: 0.0 mm means at the rule boundary (not touching); < 0.0 mm is an amber rule violation; distance_mm <= 0 is a red collision.",
+  "smoke_runs": {
+    "smoke_quickstart_fresh_clone": {
+      "run_id": "smoke_quickstart",
+      "experiment": "smoke",
+      "generation": 0,
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "git_sha": "b081aba811a4bc9c6661daa55e621a4beda5f307",
+      "train_seed": 266,
+      "gate_seed": 9266,
+      "stage_wall_s": {
+        "doctor": 2.55,
+        "data": 127.86,
+        "train": 140.66,
+        "gate": 316.08
+      },
+      "pipeline_wall_s": 587.15,
+      "train_gpu_hours": 0.0188,
+      "gate_passed": true,
+      "native_summary": {
+        "episodes": 16,
+        "success": 1.0,
+        "gpu_success": 1.0,
+        "collision": 0.0,
+        "violation": 0.0,
+        "drop": 0.0,
+        "slip_fail": 0.0,
+        "native_red": 0,
+        "native_amber": 0,
+        "intervals": 11784,
+        "bisected_intervals": 1,
+        "misses": 0,
+        "breaches": 0,
+        "unresolved": 0,
+        "min_margin_mm": 0.44,
+        "cycle_s_mean": 3.069
+      },
+      "note": "Gen 0 smoke-test plumbing run (5 iterations, 64 envs, stations absent; min_margin_mm=0.44 mm is a smoke-test result, not a deployed policy). Fresh-clone docs-only quickstart run (post p4_refs.py gen0 batch-size fix). Setup steps before pipeline: Step 1 env 0.0 s, Step 2 vendor meshes 17.3 s, Step 3a USD export 21.2 s, Step 3b WSL twin pack 14.2 s, Step 4 doctor 3.7 s, Step 5 pipeline 588.3 s (total 645.7 s)."
+    },
+    "smoke_pr1_initial": {
+      "run_id": "smoke_pr1",
+      "experiment": "smoke",
+      "generation": 0,
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "git_sha": "147c7fd44a1ea6a8b06ac775f04c9b865dd4be5b",
+      "train_seed": 266,
+      "gate_seed": 9266,
+      "stage_wall_s": {
+        "doctor": 2.25,
+        "data": 441.59,
+        "train": 152.95,
+        "gate": 655.27
+      },
+      "pipeline_wall_s": 1252.06,
+      "train_gpu_hours": 0.0222,
+      "gate_passed": true,
+      "native_summary": {
+        "episodes": 16,
+        "success": 1.0,
+        "gpu_success": 1.0,
+        "collision": 0.0,
+        "violation": 0.0,
+        "drop": 0.0,
+        "slip_fail": 0.0,
+        "native_red": 0,
+        "native_amber": 0,
+        "intervals": 10836,
+        "bisected_intervals": 0,
+        "misses": 0,
+        "breaches": 0,
+        "unresolved": 0,
+        "min_margin_mm": 1.0,
+        "cycle_s_mean": 2.822
+      },
+      "note": "Initial RBPC Gen 0 smoke-test plumbing run (5 iterations, 64 envs, stations absent; min_margin_mm=1.0 mm is a smoke-test result) before p4_refs.py gen0 batch-size fix."
+    }
+  },
+  "gen2_reproduction": {
+    "committed_pre_pr129": {
+      "source": "runs/p4/gen2/eval_summary.json",
+      "geometry": "a4c935d2cd3b07d5",
+      "plan_rules": "dede1cecd902ca7a",
+      "checkpoint": "model_297.pt",
+      "checkpoint_sha256": "1a0a0ce5006ed5ba46689e4e3bce0077b4025f3930b3730357deebc5856880b4",
+      "git_commit": "9594df79164bdc0466b4d8696745880b94fd60c2",
+      "seed": 9266,
+      "episodes": 152,
+      "by_source": {
+        "rnd": 129,
+        "stored": 11,
+        "recipe": 12
+      },
+      "success": 1.0,
+      "gpu_success": 1.0,
+      "gpu_only_flags": {
+        "count": 0,
+        "rate": 0.0,
+        "episodes": []
+      },
+      "collision": 0.0,
+      "violation": 0.0,
+      "drop": 0.0,
+      "slip_fail": 0.0,
+      "native_red": 0,
+      "native_amber": 0,
+      "intervals": 191364,
+      "bisected_intervals": 0,
+      "misses": 0,
+      "breaches": 0,
+      "unresolved": 0,
+      "min_margin_mm": 0.0,
+      "min_margin_meaning": "clearance beyond the active twin rule (distance_mm - rule_mm), not physical gap; 0.0 mm means at the rule boundary, not touching",
+      "cycle_s_mean": 5.246,
+      "planner_path_s_mean": 3.479,
+      "speedup_median": 0.679,
+      "tracking_tcp_max_mm": 0.034,
+      "tracking_episodes_over_plan_margin": 0,
+      "gate_passed": true
+    },
+    "framework_repro_current": {
+      "run_id": "gen2_repro_pr1",
+      "experiment": "gen2_repro",
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "parent_model": "arm_transit/gen2/v1",
+      "checkpoint_sha256": "1a0a0ce5006ed5ba46689e4e3bce0077b4025f3930b3730357deebc5856880b4",
+      "git_sha": "147c7fd44a1ea6a8b06ac775f04c9b865dd4be5b",
+      "seed": 9266,
+      "gate_wall_s": 2491.23,
+      "episodes": 135,
+      "by_source": {
+        "rnd": 112,
+        "stored": 11,
+        "recipe": 12
+      },
+      "success": 1.0,
+      "gpu_success": 0.97037,
+      "gpu_only_flags": {
+        "count": 4,
+        "rate": 0.02963,
+        "episodes": [
+          {
+            "env": 120,
+            "pair": "heldout-stored-0036",
+            "source": "heldout-stored-0036:fwd",
+            "gpu_cause": 5,
+            "gpu_min_clear_mm": -0.941,
+            "native_min_margin_mm": 0.01,
+            "native_final_qerr_deg": 0.485,
+            "native_final_tcp_mm": 1.141
+          },
+          {
+            "env": 123,
+            "pair": "heldout-recipe-0001",
+            "source": "heldout-recipe-0001:fwd",
+            "gpu_cause": 5,
+            "gpu_min_clear_mm": -0.909,
+            "native_min_margin_mm": 0.01,
+            "native_final_qerr_deg": 0.0858,
+            "native_final_tcp_mm": 0.2175
+          },
+          {
+            "env": 128,
+            "pair": "heldout-recipe-0005",
+            "source": "heldout-recipe-0005:fwd",
+            "gpu_cause": 5,
+            "gpu_min_clear_mm": -0.988,
+            "native_min_margin_mm": 0.0,
+            "native_final_qerr_deg": 0.0721,
+            "native_final_tcp_mm": 0.1842
+          },
+          {
+            "env": 130,
+            "pair": "heldout-recipe-0021",
+            "source": "heldout-recipe-0021:fwd",
+            "gpu_cause": 5,
+            "gpu_min_clear_mm": -0.941,
+            "native_min_margin_mm": 0.01,
+            "native_final_qerr_deg": 0.485,
+            "native_final_tcp_mm": 1.141
+          }
+        ],
+        "note": "GPU cause=5 episodes (conservative GPU-only twin flag) that natively reached the goal within 0.5 deg and 2.0 mm, held the wafer, and passed mcore_twin_native + 0.05 mm interval proof; reported separately for GPU-vs-native parity"
+      },
+      "collision": 0.0,
+      "violation": 0.0,
+      "drop": 0.0,
+      "slip_fail": 0.0,
+      "native_red": 0,
+      "native_amber": 0,
+      "intervals": 168132,
+      "bisected_intervals": 0,
+      "misses": 0,
+      "breaches": 0,
+      "unresolved": 0,
+      "min_margin_mm": 0.0,
+      "min_margin_meaning": "clearance beyond the active twin rule (distance_mm - rule_mm), not physical gap; 0.0 mm means at the rule boundary, not touching",
+      "cycle_s_mean": 5.189,
+      "planner_path_s_mean": 3.512,
+      "speedup_median": 0.694,
+      "tracking_tcp_max_mm": 0.032,
+      "tracking_episodes_over_plan_margin": 0,
+      "gate_passed": true
+    },
+    "notes": [
+      "Committed Gen 2 was gated on pre-#129 geometry a4c935d2cd3b07d5 (152 fresh held-out pairs).",
+      "Framework reproduction re-planned fresh held-out pairs at post-#129 geometry fbef6b459b9172db (135 pairs planned cleanly after B13/B18 keep-out + seated ARM-ATC changes).",
+      "4 tight wafer legs (heldout-stored-0036, heldout-recipe-0001/0005/0021) triggered conservative GPU-only twin flags (cause=5, gpu_success=0.97037) and are reported explicitly in gpu_only_flags; each natively reached q1 within 0.5 deg and 2.0 mm TCP with wafer held (not a safe stop) and passed mcore_twin_native + 0.05 mm interval proof (0 collisions, 0 violations, 0 misses, 0 unresolved)."
+    ]
+  }
+}

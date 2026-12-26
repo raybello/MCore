@@ -11,10 +11,16 @@ Input: ``episodes.json`` of ``isaac-rl/scripts/p4_eval.py`` (one record per epis
    moving-body point travels less than the clearance measured at its start; intervals not proven are bisected and
    re-checked down to 0.05 mm of arc. A sub-sample in contact is a miss, one under its rule a breach.
 
-Verdicts: **success** = the GPU episode reached its goal (or, after a vacuum loss, brought the paddle under the
-friction angle and stopped) and the native check passed and the proof found no miss and no breach and nothing was left
-unresolved and no drop and slip < 0.25 mm. **collision** = native red or a miss. **violation** = any native amber or
-red, a breach, or an unresolved interval.
+Verdicts: **success** = the episode natively reached its goal pose (final joint pose ``traj[-1]`` within
+``GOAL_TOL_DEG`` = 0.5 deg per joint and ``GOAL_TOL_MM`` = 2.0 mm TCP of ``q1`` under ``mcore_orc.kinematics``; or,
+for a clean GPU vacuum-loss safe stop, brought the paddle under the friction angle and held) with no native twin
+violation, no interval miss/breach/unresolved interval, no drop, and slip < 0.25 mm. A GPU ``cause == 5`` episode
+(``TransitCore`` ``success & ~clean``) can be either a goal arrival after a conservative GPU-only twin flag or a
+vacuum-loss safe stop short of the goal; safe stops are never counted as goal-delivery successes, and every
+goal-delivered ``cause == 5`` episode that passes the native proof is surfaced explicitly under ``gpu_only_flags``.
+**collision** = native red or a miss. **violation** = any native amber or red, a breach, or an unresolved interval.
+**min_margin_mm** = minimum ``distance_mm - rule_mm`` over active twin rules (clearance beyond the rule, not physical
+gap: ``0.0 mm`` means at the rule boundary, not touching).
 
 With ``--store`` (the held-out store the evaluation used) the summary also compares, per successful leg, the
 executed time with the planner reference's time under the cell's timing law, planning time stated separately.
@@ -38,6 +44,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 LIDS = {"CTS-SPN.lid", "WET-BNC.lid", "CUR-HOT.lid", "WET-EXH.shutter"}
 ENVELOPE = Path(__file__).resolve().parents[2] / "isaac-rl" / "benchmarks" / "p4_vacuum_envelope.json"
+GOAL_TOL_DEG = 0.5   # p4_spec.Generation.goal_tol_deg (Gen 0-4)
+GOAL_TOL_MM = 2.0    # p4_spec.Generation.goal_tol_mm (Gen 0-4)
 _TW = None
 _ENV = None
 
@@ -145,6 +153,99 @@ def prove(path: list[list[float]], tool, wafer: bool, own, label: str = "") -> d
     return out
 
 
+def native_goal_reached(
+    path: list[list[float]],
+    q1: list[float] | None,
+    tool: str | None,
+    *,
+    goal_tol_deg: float = GOAL_TOL_DEG,
+    goal_tol_mm: float = GOAL_TOL_MM,
+) -> dict:
+    """Compute goal delivery directly from the executed trajectory ``path[-1]`` and ``q1`` via ``mcore_orc.kinematics``.
+
+    Returns ``goal_reached`` (True iff every joint is within ``goal_tol_deg`` and the TCP is within ``goal_tol_mm``)
+    along with the measured ``native_final_qerr_deg`` and ``native_final_tcp_mm``.
+    """
+    if not path or q1 is None or len(path[-1]) != 6 or len(q1) != 6:
+        return {"goal_reached": False, "native_final_qerr_deg": None, "native_final_tcp_mm": None}
+    import numpy as np
+    from mcore_orc import kinematics as K
+
+    qf = [float(x) for x in path[-1]]
+    qg = [float(x) for x in q1]
+    qerr_deg = max(abs(a - b) for a, b in zip(qf, qg))
+    tm = K.tool_model(planner_tool(tool))
+    pf, _ = K.tcp(K.rad(qf), tm)
+    pg, _ = K.tcp(K.rad(qg), tm)
+    tcp_mm = float(np.linalg.norm(pf - pg) * 1000.0)
+    reached = (qerr_deg <= goal_tol_deg) and (tcp_mm <= goal_tol_mm)
+    return {
+        "goal_reached": bool(reached),
+        "native_final_qerr_deg": round(qerr_deg, 4),
+        "native_final_tcp_mm": round(tcp_mm, 4),
+    }
+
+
+def grade_episode_verdict(
+    rec: dict,
+    proof: dict,
+    *,
+    goal_tol_deg: float = GOAL_TOL_DEG,
+    goal_tol_mm: float = GOAL_TOL_MM,
+    goal_check_fn=native_goal_reached,
+) -> dict:
+    """Combine GPU outcome, native kinematics goal check, and native proof into the authoritative episode verdict.
+
+    In ``TransitCore``, ``cause == 5`` means ``success & ~clean``, which fires on either (a) a normal transit that
+    reached the goal after a conservative GPU-only twin flag, or (b) a vacuum-loss safe stop held short of the goal.
+    A safe stop is never counted as a goal-delivery success: ``cause == 5`` succeeds only when it is not a safe stop /
+    vacuum-loss episode, ``traj[-1]`` natively satisfies ``goal_tol_deg`` and ``goal_tol_mm`` against ``q1``, the
+    wafer is held (no drop, no slip failure, not off-fork), and the native proof reports zero violations. Every such
+    episode is flagged ``gpu_only_flag = True`` so GPU-vs-native parity stays visible in ``summary()``.
+    """
+    g = rec["outcome"]
+    tool = planner_tool(rec["tool"])
+    wafer = bool(rec["wafer"]) and tool == "fork"
+    path = [list(map(float, q)) for q in rec["traj"]]
+
+    drop = bool(g["drop"] > 0)
+    slip_fail = bool(g["slip_fail"] > 0)
+    wafer_off = bool(wafer and float(g.get("wafer_off", 0.0)) > 0.0)
+    wafer_held = (not drop) and (not slip_fail) and (not wafer_off)
+    vac_loss_occurred = bool(rec.get("t_loss") is not None and float(g.get("tilt_at_loss", -1.0)) >= 0.0)
+    safe_stop = bool(float(g.get("safe_stop", 0.0)) > 0.0)
+    gpu_cause = int(g.get("cause", 0))
+    gpu_clean_success = bool(g["success"] > 0)
+
+    goal_info = goal_check_fn(path, rec.get("q1"), tool, goal_tol_deg=goal_tol_deg, goal_tol_mm=goal_tol_mm)
+    native_goal_ok = bool(goal_info["goal_reached"])
+
+    if gpu_clean_success:
+        if vac_loss_occurred or safe_stop:
+            reached = True
+        else:
+            reached = native_goal_ok if rec.get("q1") is not None else True
+    elif gpu_cause == 5:
+        reached = (not vac_loss_occurred) and (not safe_stop) and native_goal_ok
+    else:
+        reached = False
+
+    success = bool(reached and not proof["violation"] and wafer_held)
+    gpu_only_flag = bool(success and not gpu_clean_success)
+    return {
+        "drop": drop,
+        "slip_fail": slip_fail,
+        "wafer_held": wafer_held,
+        "safe_stop": safe_stop,
+        "goal_reached": native_goal_ok,
+        "native_final_qerr_deg": goal_info["native_final_qerr_deg"],
+        "native_final_tcp_mm": goal_info["native_final_tcp_mm"],
+        "gpu_cause": gpu_cause,
+        "gpu_only_flag": gpu_only_flag,
+        "success": success,
+    }
+
+
 def check_episode(rec: dict) -> dict:
     tw = _twin()
     set_scene(tw, rec)
@@ -170,9 +271,7 @@ def check_episode(rec: dict) -> dict:
                             vacuum_limit(rec["mu_s"], g["tilt_at_loss"], g.get("tilt_rate_at_loss", 0.0)))
     out["tilt_at_loss"] = g.get("tilt_at_loss")
     out["tilt_rate_at_loss"] = g.get("tilt_rate_at_loss")
-    out["drop"] = g["drop"] > 0
-    out["slip_fail"] = g["slip_fail"] > 0
-    out["success"] = (g["success"] > 0) and not out["violation"] and not out["drop"] and not out["slip_fail"]
+    out.update(grade_episode_verdict(rec, out))
     return out
 
 
@@ -185,15 +284,38 @@ def summary(rows: list[dict]) -> dict:
         s = [r for r in rows if sel is None or sel(r)]
         return round(sum(bool(r[k]) for r in s) / max(1, len(s)), 5)
     succ = [r for r in rows if r["success"] and not r["vac_loss"]]
+    gpu_flags = [r for r in rows if r.get("gpu_only_flag")]
     return {"episodes": n, "success": rate("success"), "collision": rate("collision"), "violation": rate("violation"),
             "drop": rate("drop"), "slip_fail": rate("slip_fail"),
             "gpu_success": round(sum(r["gpu"]["success"] > 0 for r in rows) / max(1, n), 5),
+            "gpu_only_flags": {
+                "count": len(gpu_flags),
+                "rate": round(len(gpu_flags) / max(1, n), 5),
+                "episodes": [
+                    {
+                        "env": r.get("env"),
+                        "pair": r.get("pair"),
+                        "source": r["source"],
+                        "gpu_cause": int(r["gpu"].get("cause", 0)),
+                        "gpu_min_clear_mm": round(float(r["gpu"].get("min_clear", 0.0)), 3),
+                        "native_min_margin_mm": r.get("min_margin_mm"),
+                        "native_final_qerr_deg": r.get("native_final_qerr_deg"),
+                        "native_final_tcp_mm": r.get("native_final_tcp_mm"),
+                    }
+                    for r in gpu_flags
+                ],
+                "note": "GPU cause=5 episodes (conservative GPU-only twin flag) that natively reached the goal "
+                        f"within {GOAL_TOL_DEG} deg and {GOAL_TOL_MM} mm, held the wafer, and passed "
+                        "mcore_twin_native + 0.05 mm interval proof; reported separately for GPU-vs-native parity",
+            },
             "native_red": sum(r["native_status"] == "red" for r in rows),
             "native_amber": sum(r["native_status"] == "amber" for r in rows),
             "intervals": sum(r["intervals"] for r in rows), "bisected_intervals": sum(r["bisected"] for r in rows),
             "subsamples": sum(r["subsamples"] for r in rows), "misses": sum(r["misses"] for r in rows),
             "breaches": sum(r["breaches"] for r in rows), "unresolved": sum(r["unresolved"] for r in rows),
             "min_margin_mm": min((r["min_margin_mm"] for r in rows if r["min_margin_mm"] is not None), default=None),
+            "min_margin_note": "minimum clearance beyond the active twin rule (distance_mm - rule_mm), not physical "
+                               "gap; 0.0 mm means at the rule boundary, not touching",
             "cycle_s_mean": round(sum(r["duration_s"] for r in succ) / len(succ), 3) if succ else None,
             "by_wafer": {"wafer": rate("success", lambda r: r["wafer"]), "no_wafer": rate("success",
                                                                                          lambda r: not r["wafer"])},
@@ -264,6 +386,10 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--store", type=Path, nargs="*", default=[], help="held-out store: planning time per pair")
     a = ap.parse_args()
+    from twin_hashes import check_files, current
+    hashes = current()
+    if a.store:
+        check_files(a.store, hashes)
     d = json.loads(a.episodes.read_text())
     eps = [e for e in d["episodes"] if e.get("traj") is not None]   # split gate: only the kept (graded) subset
     plan_s = {}
@@ -280,7 +406,8 @@ def main() -> None:
         rows = [check_episode(e) for e in eps]
     for r in rows:
         r["plan_s"] = plan_s.get(r.get("pair"))
-    out = {"plane_item": "MCORE-266", "meta": d["meta"], "checker": "mcore_twin_native, strict twin, interval proof "
+    out = {"plane_item": "MCORE-266", "geometry": hashes["geometry"], "plan_rules": hashes["plan_rules"],
+           "meta": d["meta"], "checker": "mcore_twin_native, strict twin, interval proof "
            "to 0.05 mm of arc", "summary": summary(rows), "seconds": round(time.time() - t0, 1), "episodes": rows}
     a.json.write_text(json.dumps(out, indent=1))
     print(json.dumps(out["summary"], indent=1))

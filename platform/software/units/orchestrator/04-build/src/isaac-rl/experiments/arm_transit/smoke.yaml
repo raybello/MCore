@@ -1,0 +1,49 @@
+schema_version: 1
+name: smoke
+description: >-
+  End-to-end framework smoke experiment (64 envs, 5 Gen 0 iterations, native gate with
+  interval proof). First run for any new RBPC setup (~5 min).
+task: arm_transit
+generation: 0
+parent_model: null
+
+data:
+  train_stores:
+    - smoke_gen0_train_s266
+  heldout_store: fresh
+  train_plan:
+    store_id: smoke_gen0_train_s266
+    mode: gen0
+    n: 64
+    seed: 266
+    workers: 2
+  heldout_plan:
+    mode: gen0
+    n: 32
+    seed: 9266
+    workers: 2
+
+training:
+  iterations: 5
+  chunk_size: 5
+  num_envs: 64
+  seed: 266
+  max_gpu_hours: 0.5
+  snapshot_every_chunk: false
+
+gate:
+  mode: native
+  episodes: 16
+  seed: 9266
+  workers: 2
+  allow_smoke_bar: true
+
+publish:
+  enabled: false
+
+render:
+  cpu: false
+  gifs: false
+
+export:
+  enabled: false
