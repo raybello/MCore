@@ -180,6 +180,7 @@ parts:
   # FRM-ENC
   "FRM-ENC/cage_*": extrusion
   "FRM-ENC/door_*_frame_*": extrusion
+  "FRM-ENC/*_solid5": {material: "clear 5 mm PC + amber film", colour: "#BDEBFA", finish: clear, opacity: 0.065, roughness: 0.05}
   "FRM-ENC/*_twin": {material: "polycarbonate two-wall 6 mm + amber film", colour: "#E8D9B0", finish: "translucent, fluted", opacity: 0.22, roughness: 0.4}
   "FRM-ENC/*_solid": {material: "polycarbonate 4.5 mm + amber film", colour: "#F2C46B", finish: clear, opacity: 0.16, roughness: 0.05}
   "FRM-ENC/door_*_pc": {material: "polycarbonate 4.5 mm + amber film", colour: "#F2C46B", finish: clear, opacity: 0.16, roughness: 0.05}
@@ -230,11 +231,16 @@ parts:
   "FRM-STD/hw_duct_*": galv-duct
   "FRM-STD/hw_*": zinc-steel
   "FRM-STD/[ABCDER]_*": plywood-spruce
+  "FRM-STD/metal_plate": al-mill
+  "FRM-STD/seat_insert*": al-mill
+  "FRM-BAS/locating_bush*": steel
   "FRM-STD/*": spf-lumber
   # FRM-BAS
   "FRM-BAS/foot_bracket*": galvanised
   "FRM-BAS/foot_stem*": steel
-  "FRM-BAS/foot_*": rubber
+  "FRM-BAS/foot_*": al-mill
+  "FRM-BAS/shim_*": steel
+  "FRM-BAS/infill_*": pc-clear
   "FRM-BAS/deck_plate*": al-mill
   "FRM-BAS/arm_pedestal*": al-black
   "FRM-BAS/*": extrusion

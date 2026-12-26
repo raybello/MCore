@@ -1,5 +1,15 @@
 # FRM-ENC · Build plan
 
+## Review revision · 25 December 2026
+
+**Use the [frame build guide](../../enclosure/04-build/frame-guide.md) for this revision.** Reason recorded as “owner decision, 2026-12-25: no 4040, 2020 only”. Use the [qualification record](../../base-frame/04-build/calcs/qualification.md) for section acceptance, key fits, loading and the build-stage tests.
+
+Fit removable clear solid 5 mm walls and roof on 1 mm perimeter spacers, preserving the envelope, 38 anchor centres and interlocks. Use 70 mm maximum key spacing. Keep the 4.5 mm fragment panels, 6 mm skirt and transparent amber filter. R11 rises to 39.4 kg under the owner decision of 25 December 2026. R20 remains 0.80 mm. Buy 21 metre bars including one spare. BOM CA$3,960.82 vs rounded allocation CA$3,960.60 (cost-allocations.md), excluding the spare. The owner accepted the CA$321.40 clear-wall premium. The CA$0.22 rounding difference can be covered by combining strip cutting with C21. Confirm quotes before ordering.
+
+## Earlier design record
+
+The original frame sections, deck files, support hardware, pocket drawings and prices below are historical. Do not cut from them.
+
 Plane: [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/) (FRM-ENC). The enclosure is built together with
 the frame as **assembly kit 1**; the single plan (freeze list, frozen interfaces, buy list, assembly order with
 renders, Carvera jobs, hours) is `../../base-frame/04-build/build-plan.md`

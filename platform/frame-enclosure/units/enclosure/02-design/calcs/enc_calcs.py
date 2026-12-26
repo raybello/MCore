@@ -221,7 +221,7 @@ for nm, rpm in (("CTS-SPN", 6000), ("WET-BNC", 3000)):          # CTS-SPN-R01, W
         f"-> factor {e_plug / ke:.1f} (>= 2)", e_plug / ke >= 2)
 row("D2", "line of sight: the CTS (535, 728) and WET (195, 690) chucks see the front doors (4.5 mm PC), the wet door "
     "and lower wet panel (4.5 mm PC) and the back wall: its lower part x 4-640 up to deck + 310 is 4.5 mm PC (R12); the "
-    "right wall is shielded by the PRS station and is two-wall (no operator side)")
+    "right wall is shielded by the PRS station and is solid PC (no operator side)")
 row("D3", f"IEC 61010-1 8.2.2 impact 5 J on the 4.5 mm doors: below the {e_plug:.1f} J plug estimate; PC does not "
     "shatter (to verify by the 05 impact test)", e_plug >= 5.0)
 
@@ -237,11 +237,7 @@ w_pt = 0.1267 * F_static * b_d ** 2 / (E_PC * (E.T_SOLID / 1e3) ** 3) * 1e3   # 
 sig = 3 * F_static / (2 * math.pi * (E.T_SOLID / 1e3) ** 2) * ((1 + NU) * math.log(2 * b_d / (math.pi * 0.006)) + 1) / 1e6
 row("E2", f"8.2.1 static 30 N at the door centre: {w_pt:.1f} mm deflection, local stress {sig:.1f} MPa vs PC yield "
     f"62 MPa (factor {62 / sig:.1f}); the door frame keeps the gap closed", sig < 31)
-EI_tw = E_PC * 2 * (0.0005 * 0.0025 ** 2)                       # per m width, skins only
-w_tw = 0.013 * 30.0 * 0.79 ** 2 / EI_tw * 1e3                    # strip with a 30 N load spread 100 mm, conservative
-row("E3", f"two-wall side panel, 30 N push mid-span (790 mm): ~{w_tw:.0f} mm local (skins only, ASSUMPTION) -> the "
-    "8.2.1 test passes only as 'no hazard exposed': walls are not guards against the arm (the arm stays >= 30 mm "
-    "inside, calc R); finding P3")
+row("E3", "5 mm solid wall loads and deflection in FRM-BAS 04-build/calcs/reserves.md")
 I2020, E_AL = 7.0e3, 69e3             # mm4 (2020 B-type ~0.7 cm4, Misumi HFS5-2020 Ix 0.69 cm4), MPa
 L_r, P_ffu = 790.0, 9.81 * sum(E.FFU_KG.values()) / 2
 sag = P_ffu * L_r ** 3 / (48 * E_AL * I2020)
@@ -256,8 +252,8 @@ m_door = 1.95 + 4.65 / 2 * E.TUBE_KG_M + 0.35 + 0.15
 row("E6", f"door mass {m_door:.2f} kg on 2 hinges 507 mm apart, 236 mm CoG offset: hinge pull-out "
     f"{m_door * 9.81 * 0.236 / 0.507:.0f} N per hinge (M5 in a rivnut: >= 1 kN)")
 row("E7", f"band bolts: enclosure {sum(json.loads((HERE.parent / 'cad/enc_parts.json').read_text())[k]['kg'] for k in json.loads((HERE.parent / 'cad/enc_parts.json').read_text())):.1f} kg "
-    f"on {E.N_BAND_BOLTS} M6 (FRM-BAS C4b books it on the perimeter); tip-over of the cage on a 100 N push at the top is "
-    "resisted by the panels as shear walls and the 38 bolts (each M6 A2 preload ~5 kN)")
+    f"on {E.N_BAND_BOLTS} M5 captive sets, 144–240 N preload. FRM-BAS qualification.py checks the "
+    "200 N push and the 18 mm effective end bars.")
 
 # =====================================================================================================================
 print("\n## F. Safety-function timing (R15)")
@@ -303,9 +299,8 @@ for k, v in groups.items():
     row("M1", f"{k:44s} {v:6.2f} kg (roll-up {ALLOC_M[k]:.2f})")
 mt = sum(groups.values())
 row("M2", f"FFU {groups['FFU']:.2f} kg <= 3.5 (ADR-0017 cap)", groups["FFU"] <= 3.5)
-row("M3", f"enclosure total {mt:.2f} kg vs R11 {E.MASS_CAP} kg (PM Q1; was 23.8, +{mt - 23.8:.2f} kg): the cell roll-up high "
-    f"164.5 -> {164.5 + mt - 23.8:.1f} kg (mass_rollup.md on main after ELC-PWR, PR #54), still <= SYS-024 "
-    f"170 kg, margin {170 - 164.5 - mt + 23.8:.1f} kg; into the MV study", mt <= E.MASS_CAP)
+row("M3", f"enclosure total {mt:.2f} kg vs R11 {E.MASS_CAP} kg including edge packers and track kits, "
+    f"reserve {E.MASS_CAP-mt:.3f} kg. See FRM-BAS qualification for gross material bound.", mt <= E.MASS_CAP)
 
 # =====================================================================================================================
 print("\n## K. Cost (R19)")
@@ -313,33 +308,22 @@ with open(HERE.parent / "bom.csv") as fh:
     rows_ = list(csv.DictReader(fh))
 tot_c = sum(float(r["qty"]) * float(r["unit_cost_usd"] or 0) for r in rows_)
 locks = sum(float(r["qty"]) * float(r["unit_cost_usd"]) for r in rows_ if r["part_id"] in ("FRM-ENC-C07", "FRM-ENC-C08"))
-row("K1", f"FRM-ENC BOM {tot_c:,.0f} USD ({len(rows_)} lines; safety switches {locks:,.0f} = {locks / tot_c * 100:.0f} %)")
-ALLOC_55 = 2066.0   # PGM-BOM per-unit allocation for FRM-ENC (PR #55, MCORE-62, open; 00-program/bom/calcs/allocations.py)
-row("K2", f"vs the FRM-ENC unit allocation {ALLOC_55:,.0f} USD (PR #55, merged): {tot_c - ALLOC_55:+,.0f} USD",
-    tot_c <= ALLOC_55)
-BAS = 1563.0        # FRM-BAS as priced by PR #55: 4040 7.48 m x $58.74 + decks 2 x $300 + 76 brackets x $4 + sheet $50 +
-#                     hardware $90 + feet/shims/mounts $80 (listing prices and assumptions; no FRM-BAS quote yet)
-lo = tot_c + BAS
-row("K3", f"frame + enclosure {lo:,.0f} USD (FRM-BAS {BAS:,.0f} as priced in PR #55) vs plan.md 9 allocation "
-    f"{E.COST_ALLOC[0]:.0f}-{E.COST_ALLOC[1]:.0f}: overrun {lo - E.COST_ALLOC[1]:,.0f}-{lo - E.COST_ALLOC[0]:,.0f} USD -> "
-    "plan line exceeded; covered by the owner cost decision of 2026-12-14 (per-unit allocations, PR #55; PM Q3); FRM-BAS is "
-    f"{BAS / lo * 100:.0f} % of it")
-alt = tot_c - 2 * 340.0 + 2 * 768.0
-row("K4", f"with Schmersal AZM40 (PL e, $768) instead of PSENmlock mini: FRM-ENC {alt:,.0f} USD "
-    f"({alt - ALLOC_55:+,.0f} vs the allocation)")
-row("K5", "the PR #55 allocation assumed a bought 2x2 ft FFU ($630); the own-build 305 x 305 FFU (C10, C11, P07, C15, "
-    "C20) is $280 and 2.4 kg (ADR-0017 cap 3.5)")
+# Canada list exchange basis. C01 spare is program stock.
+rate = 1.40
+cell_cost = rate * (tot_c - next(float(r["unit_cost_usd"]) for r in rows_ if r["part_id"] == "FRM-ENC-C01"))
+with (HERE.parents[2] / "base-frame/02-design/bom.csv").open() as fp:
+    base_cost = rate * sum(float(r["qty"]) * float(r["unit_cost_usd"]) for r in csv.DictReader(fp))
+row("K1", f"FRM-ENC per cell CA${cell_cost:,.2f}, safety switches CA${locks * rate:,.2f}")
+row("K2", f"Over previous FRM-ENC allocation CA${cell_cost - 2159 * rate:,.2f}. Clear-wall premium accepted.")
+row("K3", f"FRM-BAS CA${base_cost:,.2f}, combined CA${cell_cost+base_cost:,.2f}, "
+    f"over previous combined allowance by CA${cell_cost+base_cost-3171*rate:,.2f}.")
 
 # =====================================================================================================================
 print("\n## L. Light (R01 DR-11, R05)")
 film = 0.0
 for k, v in parts.items():
     if ("twin" in k or "solid" in k or k.endswith("_pc")) and "skirt" not in k:
-        b = v["basis"]
-        if "m2" in b and "two-wall" in b:
-            film += float(b.split("6 mm ")[1].split(" m2")[0])
-        else:
-            film += v["kg"] / (E.PC_DENSITY * E.T_SOLID / 1e3)
+        film += v["kg"] / (E.PC_DENSITY * (5 if k.endswith("_solid5") else E.T_SOLID) / 1e3)
 row("L1", f"amber film on every panel that passes room light: {film:.2f} m2 (bom C12: 5 m2 incl. 20 % waste)", film * 1.2 <= 5.0)
 row("L2", f"amber LEDs 2 x {(E.X_IN1 - E.X_IN0) / 1e3:.2f} m x {E.LED_W_PER_M} W/m = "
     f"{2 * (E.X_IN1 - E.X_IN0) / 1e3 * E.LED_W_PER_M:.1f} W at 24 V, PWM-dimmed by ELC-IOB")

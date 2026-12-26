@@ -30,6 +30,12 @@ jobs:
       - name: System libraries for OpenCascade
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libglu1-mesa > /dev/null
       - run: pip install -r tools/requirements.txt
+      - name: Render the frame build guide
+        run: |
+          pip install matplotlib
+          git fetch --depth=1 origin b9651fd04c1320a95cea3d24de1fb8b18adb29ed
+          python3 tools/frame_guide.py
+          python3 tools/frame_guide.py --companions
       - name: Assemble and render the cell
         run: python3 tools/assemble_cell.py
       - name: Regenerate documentation visuals from live placements, CAD, and recipes
@@ -56,7 +62,8 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           RL=platform/software/units/orchestrator/04-build/src/isaac-rl
-          if git diff --quiet -- docs/img/mcore-cell.png docs/generated $RL/img $RL/benchmarks docs/software/isaac-sim-rl-training.md docs/plane-updates; then
+          FRAME="platform/frame-enclosure/units/base-frame/04-build/img/base-2020-diff.png platform/frame-enclosure/units/cell-stand/02-design/img/part_B.png platform/frame-enclosure/units/cell-stand/02-design/img/step10_*.png platform/frame-enclosure/units/enclosure/04-build/img platform/frame-enclosure/units/enclosure/04-build/frame-guide.md platform/frame-enclosure/units/cell-stand/02-design/img/metal-top.png"
+          if git diff --quiet -- docs/img/mcore-cell.png docs/generated $RL/img $RL/benchmarks docs/software/isaac-sim-rl-training.md docs/plane-updates $FRAME; then
             echo "renders unchanged; nothing to commit"
             exit 0
           fi
@@ -64,7 +71,7 @@ jobs:
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/img/mcore-cell.png docs/generated README.md $RL/img $RL/benchmarks docs/software/isaac-sim-rl-training.md docs/plane-updates
+          git add docs/img/mcore-cell.png docs/generated README.md $RL/img $RL/benchmarks docs/software/isaac-sim-rl-training.md docs/plane-updates $FRAME
           git commit -m "[MCORE-61] Update cell and documentation renders [skip ci]"
           git pull --rebase -q origin main
           git push origin HEAD:main

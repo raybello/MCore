@@ -1,103 +1,103 @@
 {
  "cage_bot_front": {
-  "basis": "2020 980 mm x 0.5 kg/m",
-  "kg": 0.49
+  "basis": "2020 980 mm x 0.44 kg/m",
+  "kg": 0.4312
  },
  "cage_bot_back": {
-  "basis": "2020 980 mm x 0.5 kg/m",
-  "kg": 0.49
+  "basis": "2020 980 mm x 0.44 kg/m",
+  "kg": 0.4312
  },
  "cage_bot_left": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_bot_right": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_top_front": {
-  "basis": "2020 980 mm x 0.5 kg/m",
-  "kg": 0.49
+  "basis": "2020 980 mm x 0.44 kg/m",
+  "kg": 0.4312
  },
  "cage_top_back": {
-  "basis": "2020 980 mm x 0.5 kg/m",
-  "kg": 0.49
+  "basis": "2020 980 mm x 0.44 kg/m",
+  "kg": 0.4312
  },
  "cage_top_left": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_top_right": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_post_FL": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_FR": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_BL": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_BR": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_F_mid": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_B_mid": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_R_wet_f": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_R_wet_b": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_ffu_rail_L": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_ffu_rail_R": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_ffu_rail_F": {
-  "basis": "2020 305 mm x 0.5 kg/m",
-  "kg": 0.1525
+  "basis": "2020 305 mm x 0.44 kg/m",
+  "kg": 0.1342
  },
  "cage_ffu_rail_B": {
-  "basis": "2020 305 mm x 0.5 kg/m",
-  "kg": 0.1525
+  "basis": "2020 305 mm x 0.44 kg/m",
+  "kg": 0.1342
  },
  "cage_wet_rail_low": {
-  "basis": "2020 256 mm x 0.5 kg/m",
-  "kg": 0.128
+  "basis": "2020 256 mm x 0.44 kg/m",
+  "kg": 0.1126
  },
  "cage_wet_rail_top": {
-  "basis": "2020 256 mm x 0.5 kg/m",
-  "kg": 0.128
+  "basis": "2020 256 mm x 0.44 kg/m",
+  "kg": 0.1126
  },
  "cage_back_rail_mid": {
-  "basis": "2020 600 mm x 0.5 kg/m",
-  "kg": 0.3
+  "basis": "2020 600 mm x 0.44 kg/m",
+  "kg": 0.264
  },
- "panel_left_twin": {
-  "basis": "two-wall PC 6 mm 0.668 m2 x 1.3 kg/m2",
-  "kg": 0.8689
+ "panel_left_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 4.0104
  },
- "panel_right_front_twin": {
-  "basis": "two-wall PC 6 mm 0.422 m2 x 1.3 kg/m2",
-  "kg": 0.549
+ "panel_right_front_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 2.534
  },
  "panel_wet_lower_solid": {
   "basis": "solid PC 4.5 mm, CAD volume x 1200 kg/m3",
@@ -111,13 +111,13 @@
   "basis": "perforated 5052 0.8 mm + ISO coarse pad (allowance)",
   "kg": 0.2
  },
- "panel_right_wet_upper_twin": {
-  "basis": "two-wall PC 6 mm 0.117 m2 x 1.3 kg/m2",
-  "kg": 0.1517
+ "panel_right_wet_upper_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 0.7001
  },
- "panel_right_back_strip_twin": {
-  "basis": "two-wall PC 6 mm 0.011 m2 x 1.3 kg/m2",
-  "kg": 0.0149
+ "panel_right_back_strip_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 0.0689
  },
  "seal_frame_wet_hdpe": {
   "basis": "HDPE 9.53 mm, CAD volume x 950",
@@ -127,17 +127,17 @@
   "basis": "solid PC 4.5 mm, CAD volume x 1200 kg/m3",
   "kg": 1.0647
  },
- "panel_back_upper_right_twin": {
-  "basis": "two-wall PC 6 mm 0.308 m2 x 1.3 kg/m2",
-  "kg": 0.4
+ "panel_back_upper_right_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 1.8463
  },
- "panel_back_left_twin": {
-  "basis": "two-wall PC 6 mm 0.283 m2 x 1.3 kg/m2",
-  "kg": 0.3674
+ "panel_back_left_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 1.6956
  },
- "panel_roof_twin": {
-  "basis": "two-wall PC 6 mm 0.734 m2 x 1.3 kg/m2",
-  "kg": 0.9547
+ "panel_roof_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 4.4063
  },
  "door_L_frame_bottom": {
   "basis": "square tube 20x20x1.5 456 mm x 0.3 kg/m",
@@ -300,7 +300,15 @@
   "kg": 0.1113
  },
  "hardware_not_drawn": {
-  "basis": "38 M6 band bolts + T-nuts (0.01 kg each), 60 cast 2020 corner brackets (0.012 kg), panel clips (40 x 0.005), EPDM/foam gaskets 25 m x 0.02 kg/m, amber film 5 m2 x 0.10 kg/m2, PE straps (ASSUMPTIONS)",
+  "basis": "38 M5 band sets + T-nuts (0.01 kg each), 60 cast 2020 corner brackets (0.012 kg), panel clips (40 x 0.005), EPDM/foam gaskets 25 m x 0.02 kg/m, amber film 5 m2 x 0.10 kg/m2, PE straps (ASSUMPTIONS)",
   "kg": 2.3499999999999996
+ },
+ "edge_packers": {
+  "basis": "clear PC perimeter strips including rear make-up",
+  "kg": 0.36
+ },
+ "panel_keys_and_tracks": {
+  "basis": "17.5 m carrier, 250 keys, stops and 23 jumpers",
+  "kg": 1.5779999999999998
  }
 }

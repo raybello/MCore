@@ -23,15 +23,17 @@ Bench frame of plan.md 3.1 (ADR-0018): origin front-left on the bench top, X rig
 | PRS height | camera top + cable ≈ 720 mm above the deck (ICD-01 §1.3), 906 bench, under the FFU | ICD-01 §1.3; ICD-08 8.9-5 |
 
 ## 10.2 Cage attachment: the perimeter band (FRM-BAS-R13)
+
+Revision for owner decision 2026-12-25: 2020-only base. No change to hole coordinates, deck datum, sealing plane or cage.
 | Item | Value | Source |
 |---|---|---|
 | Band | **40 mm** wide along all four deck edges, reserved for the cage; no station hardware in it | FRM-BAS-R13; placements.yaml `band` |
-| Holes | **38 × Ø6.6** through the band at **20 mm inset**, about every 100 mm (≤ 200 mm), over the top slot of the perimeter 4040 rails; none at the plate seam line x = 500 | FRM-BAS design R13 |
-| Fastening | M6 A2 (DR-09) cage bolts through the cage bottom rail, the band hole and into a T-nut in the 4040 top slot, so cage, deck and frame clamp together. Until the cage exists, FRM-BAS fits M6 button screws there | FRM-BAS design R13 |
-| Cage bottom rail | 2020 or 4040 (FRM-ENC-R01), ≤ 40 mm wide so it stays in the band | FRM-ENC-R01 |
+| Holes | **38 × Ø6.6** through the band at **20 mm inset**, about every 100 mm (≤ 200 mm), over the top slot of the perimeter 2020 rails; none at the plate seam line x = 500 | FRM-BAS design R13 |
+| Fastening | M5 A2 (BD-03, DR-09) cage bolts through the cage bottom rail, the band hole and into a T-nut in the 2020 slot 6, so cage, deck and frame clamp together. Until the cage exists, FRM-BAS fits M6 button screws there | FRM-BAS design R13 |
+| Cage bottom rail | 2020 (FRM-ENC-R01), ≤ 40 mm wide so it stays in the band | FRM-ENC-R01 |
 | Loads | enclosure **25.84 kg** (design; allocation **26.0 kg**, FRM-ENC-R11, Project Manager Q1; was 23.8 kg), carried by the perimeter rails; FRM-BAS C4b already books the non-station mass on the perimeter | `00-program/requirements/calcs/mass_rollup.md`; FRM-ENC calc M3; FRM-BAS C4b |
 | Seal | closed-cell EPDM foam strip under the cage bottom rail on the band (3 mm compressed); cage rails x/y 10–30 from each deck edge, bottom rails z 189.2–209.2 | FRM-ENC design §2, §3.1 |
-| Bolts | the 38 band bolts become the cage bolts: ISO 7380 M6 × 30 A2 button heads in the 2020 top-slot cavity (head fit in the slot UNVERIFIED until the profile is chosen; fallback cast foot plates, +0.4 kg) | FRM-ENC design §3.1 |
+| Bolts | the 38 band bolts become the cage bolts: M5 captive band sets with 36 mm load bars in both slots (BD-03 revision, trim to measured engagement). Coupon-test fit and extraction before assembly. Retain M6-capable deck points for temporary attachment | FRM-ENC design §3.1 |
 
 ## 10.3 Sealing for +2–5 Pa (FRM-ENC-R03) — answer to MCORE-76 Q1
 The FFU keeps the cell **+2–5 Pa** above the room; the wet sub-enclosure is excluded from that balance (FRM-ENC-R03,

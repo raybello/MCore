@@ -1,8 +1,7 @@
 """FRM-STD cell stand: every dimension in one place (mm). Used by stand_cad.py, the calcs, the drawings and the guide.
 
 Stand frame (ADR-0018 style, local): origin on the floor below the front-left corner of the top, X right, Y back, Z up.
-The cell's bench frame (plan.md 3.1) sits at (OX, OY, H_TOP) in this frame: its feet land on the front and back
-beams (FRM-BAS legs at X 250 / 750, Y 20 / 830, FRM-BAS 02-design/cad/layout.py LEG_XY).
+The cell's bench frame (plan.md 3.1) sits at (OX, OY, H_TOP) in this frame: feet bolt through the aluminium face plate.
 
 Lumber is Canadian SPF, actual sizes (NLGA / CSA O141 dressed sizes): 2x4 = 38 x 89, 2x6 = 38 x 140.
 Plywood is 3/4 in Canadian spruce plywood, actual 18.5 mm (CSA O151 CSP, the Home Depot 1000401027 sheet).
@@ -23,13 +22,14 @@ TRIM = 10.0                # squaring cut at each board end (factory ends are of
 
 # ---------------------------------------------------------------- cell interface (FRM-BAS, FRM-ENC)
 CELL = (1000.0, 850.0)                  # SYS-001 footprint, FRM-BAS-R01
-CELL_FEET = [(250.0, 20.0), (750.0, 20.0), (250.0, 830.0), (750.0, 830.0)]   # FRM-BAS layout.py LEG_XY
-FOOT_D = 25.0                           # Ganter GN 343.2-25-M6 base Ø25, the foot being bought (FRM-BAS-C13 in
-                                        # 00-program/bom/frame-enclosure-canada.md, owner action MCORE-194); the
-                                        # FRM-BAS design text still names Elesa LS.A-40 (Ø40, M8+ only, outside DR-09)
-POCKET_D = 1.125 * IN                   # 1-1/8 in Forstner: 28.6 mm, 1.8 mm radial clearance on the Ø25 foot
-                                        # (with Ø40 Elesa feet use 1-3/4 in = 44.45 mm: same rule, foot + 3-5 mm)
-POCKET_DEPTH = 3.0                      # the cell feet are raised 3 mm at levelling to keep the FRM-ENC skirt gap
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "base-frame/04-build/calcs"))
+from grid2020 import SUPPORTS
+CELL_FEET = [seat for seat, foot in SUPPORTS]
+METAL_T = 2.0
+BOLT_DIA = 6.6
+PE_POINT = (250, 120)
 
 # ---------------------------------------------------------------- overall
 # Owner direction 2026-12-15 (FRM-STD-R01): the stand fits the owner's floor space 1400 (X) x 840 (Y); the 840 mm
@@ -41,7 +41,7 @@ CASTER_H = 102.0            # Footmaster GD-80F overall height on the wheel (Ten
 SILL_T = 2 * T              # two 2x6 laid flat, glued
 Z_SILL0 = CASTER_H
 Z_SILL1 = Z_SILL0 + SILL_T  # 178
-TOP_T = 2 * TP              # two layers of plywood
+TOP_T = 2 * TP              # 35 backing + 2 aluminium
 H_TOP = 762.0               # top surface on the wheels (owner: about 30 in); +3..+15 mm when standing on the pads
 Z_TOP0 = H_TOP - TOP_T      # 725: underside of the top = top of the aprons and legs
 Z_APRON0 = Z_TOP0 - W6      # 585
@@ -56,7 +56,7 @@ FRONT_OVERHANG = -(OY + CELL_ENV[2])     # 5.5 mm: the cell front sticks out pas
 OX = 294.0                  # left allowance 294.5 (WET side), right allowance 110 (mains / air / data): see design.md
 LEFT_ALLOW = OX + CELL_ENV[0]
 RIGHT_ALLOW = W - (OX + CELL_ENV[1])
-FEET = [(OX + x, OY + y) for x, y in CELL_FEET]   # (544, 14) (1044, 14) (544, 824) (1044, 824)
+FEET = [(OX + x, OY + y) for x, y in CELL_FEET]
 
 # ---------------------------------------------------------------- Y layout (front to back)
 # The frame fills the 840 mm: front beam flush with the front edge, back panel D flush with the back edge. The cell's
@@ -137,7 +137,7 @@ CASTER_LAG = (5 / 16 * IN, 2.5 * IN)     # 5/16 x 2-1/2 in lag screws into the 7
 PARTS = [
     # id  name                                    stock   qty  L        W        T
     ("A", "Top, lower layer",                     "ply",  1,   W,       D,       TP),
-    ("B", "Top, upper layer (foot pockets)",       "ply",  1,   W,       D,       TP),
+    ("B", "Top, upper blank (surface to 16.5)",       "ply",  1,   W,       D,       TP),
     ("C", "Side shear panel",                     "ply",  2,   Y1 - Y0, Z_PANEL1 - Z_PANEL0, TP),
     ("D", "Back shear panel",                     "ply",  1,   W,       Z_PANEL1 - Z_PANEL0, TP),
     ("E", "Bottom shelf (4 corner notches)",       "ply",  1,   X_IN1 - X_IN0, Y1 - Y0, TP),

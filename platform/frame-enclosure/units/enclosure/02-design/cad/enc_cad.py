@@ -97,12 +97,12 @@ rail("cage_back_rail_mid", 370.0, XR0, YB0, YB1, E.BACK_RAIL_Z, E.BACK_RAIL_Z + 
 # ---------------------------------------------------------------- panels (outer planes, MCORE-257 wet on RIGHT wall)
 po = E.PANEL_OUT
 zp0, zp1 = Z0, zt1                         # side/back panels from the deck top to the roof-rail top
-# left wall: full-height twin-wall PC (PRS side)
-twin("panel_left_twin", box(po, po + 6, po, 850 - po, zp0, zp1), (850 - 2 * po) * (zp1 - zp0) / 1e6)
-# right wall: front part (y 4-542) twin-wall full height with ES2 notch; wet column: lower solid, door, upper twin
+# left wall: full-height solid PC (PRS side)
+solid("panel_left_solid5", box(po, po + 5, po, 850 - po, zp0, zp1), 5)
+# right wall: front part (y 4-542) solid full height with ES2 notch; wet column: lower solid, door, upper solid
 es = E.ES2
-rf = box(1000 - po - 6, 1000 - po, po, 542.0, zp0, zp1).cut(box(980, 1000, es["y0"] - 2, es["y1"] + 2, Z0 + es["z0"] - 2, Z0 + es["z1"] + 2))
-twin("panel_right_front_twin", rf, ((542 - po) * (zp1 - zp0) - (es["y1"] - es["y0"] + 4) * (es["z1"] - es["z0"] + 4)) / 1e6)
+rf = box(1000 - po - 5, 1000 - po, po, 542.0, zp0, zp1).cut(box(980, 1000, es["y0"] - 2, es["y1"] + 2, Z0 + es["z0"] - 2, Z0 + es["z1"] + 2))
+solid("panel_right_front_solid5", rf, 5)
 lower = box(1000 - po - E.T_SOLID, 1000 - po, 542.0, 818.0, Z0, Z0 + 155.0)
 lower = lower.cut(cyl("x", (E.SPIGOT["y"], Z0 + E.SPIGOT["z"]), 980, 1000, E.SPIGOT["d"]))
 for b in E.BULKHEADS:
@@ -116,25 +116,23 @@ solid("wet_door_pc", door)
 add("wet_door_grille_pad_holder", box(1000 - po - E.T_SOLID - 8, 1000 - po - E.T_SOLID, gr["y0"] - 8, gr["y1"] + 8,
                                       Z0 + gr["z0"] - 8, Z0 + gr["z1"] + 8),
     "perforated 5052 0.8 mm + ISO coarse pad (allowance)", 0.20)
-twin("panel_right_wet_upper_twin", box(1000 - po - 6, 1000 - po, 542.0, 846.0, Z0 + 410.0, zp1), (846 - 542) * (zp1 - Z0 - 410) / 1e6)
-twin("panel_right_back_strip_twin", box(1000 - po - 6, 1000 - po, 818.0, 846.0, Z0, Z0 + 410.0), (846 - 818) * 410 / 1e6)
+solid("panel_right_wet_upper_solid5", box(1000 - po - 5, 1000 - po, 542.0, 846.0, Z0 + 410.0, zp1), 5)
+solid("panel_right_back_strip_solid5", box(1000 - po - 5, 1000 - po, 818.0, 846.0, Z0, Z0 + 410.0), 5)
 # wet sealing frame (HDPE 3/8 in) at x 960.0-969.53 with the collar aperture (WET-EXH Q4, MCORE-257)
 ap = E.COLLAR_AP
 seal = box(E.SEAL_FACE_X, E.SEAL_FACE_X + E.SEAL_T, 532.0, 828.0, Z0, Z0 + 420.0)
 seal = seal.cut(box(950, 980, ap["y0"], ap["y1"], Z0 + ap["z0"], Z0 + ap["z1"]))
 add("seal_frame_wet_hdpe", seal, "HDPE 9.53 mm, CAD volume x 950", seal.val().Volume() * 1e-9 * E.HDPE_DENSITY)
-# back wall: solid lower-right behind WET (R12, MCORE-257), twin elsewhere
+# back wall: solid lower-right behind WET (R12, MCORE-257), 5 mm elsewhere
 solid("panel_back_lower_solid", box(E.BACK_SOLID_X0, 1000 - po, 850 - po - E.T_SOLID, 850 - po, Z0, Z0 + 310.0))
-twin("panel_back_upper_right_twin", box(E.BACK_SOLID_X0, 1000 - po, 850 - po - 6, 850 - po, Z0 + 310.0, zp1),
-     (1000 - po - E.BACK_SOLID_X0) * (zp1 - Z0 - 310) / 1e6)
-twin("panel_back_left_twin", box(po, E.BACK_SOLID_X0, 850 - po - 6, 850 - po, zp0, zp1),
-     (E.BACK_SOLID_X0 - po) * (zp1 - zp0) / 1e6)
+solid("panel_back_upper_right_solid5", box(E.BACK_SOLID_X0, 1000 - po, 850 - po - 5, 850 - po, Z0 + 310.0, zp1), 5)
+solid("panel_back_left_solid5", box(po, E.BACK_SOLID_X0, 850 - po - 5, 850 - po, zp0, zp1), 5)
 # roof with the FFU opening and the relief vent
-roof = box(po, 1000 - po, po, 850 - po, zt1, zt1 + E.ROOF_T)
+roof = box(po, 1000 - po, po, 850 - po, zt1 + 1, zt1 + E.ROOF_T)
 roof = roof.cut(box(fx - hw, fx + hw, fy - hw, fy + hw, zt1 - 1, zt1 + 10))
 roof = roof.cut(cyl("z", E.VENT_C, zt1 - 1, zt1 + 10, E.VENT_D))
 roof_area = ((1000 - 2 * po) * (850 - 2 * po) - E.FILTER["w"] ** 2 - math.pi * E.VENT_D ** 2 / 4) / 1e6
-twin("panel_roof_twin", roof, roof_area)
+solid("panel_roof_solid5", roof, 5)
 
 # ---------------------------------------------------------------- front doors (2020 frame + 4.5 mm PC outside)
 fo = E.FRONT_OUT
@@ -211,11 +209,16 @@ co = E.CAB_OPEN
 sk_r = box(1000 - po - 6, 1000 - po, po + 6, 850 - po - 6, sz0, sz1).cut(box(980, 1005, co["y0"], co["y1"], co["z0"], co["z1"] + 1))
 twin("skirt_right_twin", sk_r, ((850 - 2 * po - 12) * (sz1 - sz0) - (co["y1"] - co["y0"]) * (co["z1"] - sz0)) / 1e6)
 
-# small hardware not drawn: T-nuts, M6 band bolts, brackets, gaskets, film, bonding straps
-add_hw = dict(basis="38 M6 band bolts + T-nuts (0.01 kg each), 60 cast 2020 corner brackets (0.012 kg), panel clips (40 x "
+# small hardware not drawn: T-nuts, M5 band sets, brackets, gaskets, film, bonding straps
+add_hw = dict(basis="38 M5 band sets + T-nuts (0.01 kg each), 60 cast 2020 corner brackets (0.012 kg), panel clips (40 x "
               "0.005), EPDM/foam gaskets 25 m x 0.02 kg/m, amber film 5 m2 x 0.10 kg/m2, PE straps (ASSUMPTIONS)",
               kg=38 * 0.01 + 60 * 0.012 + 40 * 0.005 + 25 * 0.02 + 5 * 0.10 + 0.05)
 mass["hardware_not_drawn"] = add_hw
+
+# Full 1 mm packing under 17.5 m × 15 mm perimeter plus rear make-up.
+mass["edge_packers"] = dict(basis="clear PC perimeter strips including rear make-up", kg=.36)
+mass["panel_keys_and_tracks"] = dict(basis="17.5 m carrier, 250 keys, stops and 23 jumpers",
+                                     kg=17.5 * 20 * .00270 + 250 * .0015 + .12 + 23 * .006)
 
 # ---------------------------------------------------------------- export
 COL = {"cage": (0.82, 0.84, 0.85), "door_": (0.82, 0.84, 0.85), "twin": (0.90, 0.93, 0.95), "solid": (0.85, 0.90, 0.95),

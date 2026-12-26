@@ -76,7 +76,7 @@ SEAT_KEEPOUT_R = 35.0                # covers a 50 x 30 seat in any orientation 
 CUR_BASE_OPENING = (130.0, 513.0, 190.0, 538.0)
 
 
-def deck_layout_b(d_grid: float | None = None) -> LY.DeckLayout:
+def deck_layout_b(d_grid: float | None = None, *, extra_rail: float = 865.0) -> LY.DeckLayout:
     """Same rules as layout._deck_layout (min web, pedestal, band, seam), with B1/B2 applied."""
     dg = LY.D_GRID if d_grid is None else d_grid
     L = LY.DeckLayout()
@@ -93,7 +93,7 @@ def deck_layout_b(d_grid: float | None = None) -> LY.DeckLayout:
         fixed.append(LY.Hole(cx, cy, LY.D_CLR_M6, "perim"))
     fixed += [LY.Hole(x, y, LY.D_MARK, "mark") for x, y, _ in LY.DATUM_MARKS]
     cand: list[LY.Hole] = []
-    for xm in (250.0, 500.0, 750.0, 865.0):
+    for xm in (250.0, 500.0, 750.0, extra_rail):
         for y in HOLD_Y_B:
             for s in (-1, 1):
                 cand.append(LY.Hole(xm + s * LY.HOLD_OFFSET, y, dg, "hold"))

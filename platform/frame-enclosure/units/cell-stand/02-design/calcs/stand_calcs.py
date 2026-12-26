@@ -60,7 +60,7 @@ SOURCES = {
     "PAD": "levelling-pad rubber: ASSUMPTION Ø60 x 4 mm NBR 70 Shore A (pad size not published; to be measured on "
            "receipt). E from Shore A by Gent: E = 0.0981(56 + 7.66 s)/(0.137505(254 - 2.54 s)) MPa = 5.5 MPa, "
            "G = E/3, compression modulus Ec = E(1 + 2 k S^2), k = 0.6 (Gent, Engineering with Rubber, 3rd ed., ch. 8)",
-    "MASS": "00-program/requirements/calcs/mass_rollup.md (cell 154.1-162.0 kg, SYS-024 170 kg); FRM-BAS 02-design "
+    "MASS": "00-program/requirements/calcs/mass_rollup.md (cell SYS-024 170 kg); FRM-BAS 02-design "
             "calcs C9 (SYS-024 cap case centroid (524, 483), most loaded foot 53.2 kg)",
     "ARM": "ARM-INT 02-design design.md R03 and §G: arm acceleration ≤ 2.0 m/s² with ramps ≥ 100 ms (jerk-limited), "
            "base reaction 8.1 N, PRS isolators 10-12 Hz, tip-to-wafer 38.2 nm ≤ 50 nm with a rigid cell",
@@ -84,6 +84,10 @@ rollup = (ROOT / "00-program/requirements/calcs/mass_rollup.md").read_text()
 place = yaml.safe_load((ROOT / "00-program/layout/placements.yaml").read_text())["units"]
 m_tot = re.search(r"\*\*Cell total vs SYS-024\*\* \| \*\*([\d.]+)\*\* \| \*\*([\d.]+)\*\*", rollup)
 CELL_LOW, CELL_HIGH = float(m_tot.group(1)), float(m_tot.group(2))
+# Bound tipping with just deck net + cut profile. Keep the full program cap for strength.
+BASE_LOW = 13.8 + 8.76 * .50
+CELL_LOW = round(CELL_LOW - 25.55 + BASE_LOW - 38.75 + 38.0, 2)
+CELL_HIGH = round(CELL_HIGH + .18, 2)
 CELL_CAP = 170.0      # SYS-024
 # Line items of the roll-up (high column) -> placement envelope centre height (bench z). Items without an envelope
 # get the stated z. The z of every envelope is its box centre: conservative (high) for the granite and the stations,
@@ -107,7 +111,7 @@ ZMAP = {"FRM-BAS": zc("FRM-BAS"), "PRS-MFR": zc("PRS-MFR"), "PRS-CXY": zc("PRS-C
 mz, msum, table = 0.0, 0.0, []
 for unit, item, lo, hi, cls in rows:
     unit = unit.strip()
-    hi = float(hi)
+    hi = BASE_LOW if unit == "FRM-BAS" else float(hi)
     if hi == 0:
         continue
     z = ZMAP.get(unit)
@@ -123,7 +127,7 @@ CELL_XY_S = (P.OX + CELL_XY[0], P.OY + CELL_XY[1])
 
 out("## S1 · Cell mass and centre of mass")
 out()
-out(f"Roll-up (MASS): {CELL_LOW} … {CELL_HIGH} kg; SYS-024 cap {CELL_CAP} kg is the design mass. Horizontal centre "
+out(f"2020 sensitivity (qualification.py, deck and bars alone for tipping, upper kit estimate for gravity): {CELL_LOW} … {CELL_HIGH} kg; SYS-024 cap {CELL_CAP} kg is the design mass. Horizontal centre "
     f"of mass: FRM-BAS C9 SYS-024 cap case ({CELL_XY[0]:.0f}, {CELL_XY[1]:.0f}) in the cell frame = "
     f"({CELL_XY_S[0]:.1f}, {CELL_XY_S[1]:.1f}) on the stand.")
 out()
@@ -138,10 +142,10 @@ for u, it, hi, z in table:
 out()
 out(f"* Cell centre of mass **{CELL_ZC:.0f} mm above the bench** ({msum:.1f} kg); tipping checks use "
     f"+15 %: **{CELL_ZC_DESIGN:.0f} mm**, i.e. {P.H_TOP + CELL_ZC_DESIGN:.0f} mm above the floor.")
-BUILD_M = 32.2 + 26.0
-BUILD_Z = (32.2 * zc("FRM-BAS") + 26.0 * zc("FRM-ENC")) / BUILD_M
+BUILD_M = BASE_LOW + 38.0
+BUILD_Z = (BASE_LOW * zc("FRM-BAS") + 38.0 * zc("FRM-ENC")) / BUILD_M
 out(f"* Build-up case (frame + enclosure only, no stations): {BUILD_M:.1f} kg at {BUILD_Z:.0f} mm "
-    f"(FRM-BAS 32.2 kg, FRM-ENC 26.0 kg from MASS).")
+    f"(FRM-BAS {BASE_LOW:.2f} kg lower estimate, FRM-ENC 38.0 kg minimum installed, M3 nominal 38.75 kg).")
 out()
 
 # --------------------------------------------------------------------------------------------- stand self mass
@@ -151,6 +155,7 @@ for pid, name, stock, qty, L, Wd, Tk in P.PARTS:
     if pid == "E":
         v -= 4 * P.SHELF_NOTCH[0] * P.SHELF_NOTCH[1] * Tk
     vol[stock] += v
+vol["ply"] -= P.W * P.D * P.METAL_T
 M_WOOD = (vol["ply"] * P.RHO_PLY + (vol["2x4"] + vol["2x6"]) * P.RHO_SPF) / 1e9
 M_HW = 5.0 + 4 * 1.25 + 4 * 0.9   # bolts, lags, screws, angles (5 kg) + 4 casters (VEVOR 5 kg/set) + 4 steel feet
 # exhaust duct inside the stand (owner Q8, S13): centreline lengths from the route in stand_params.py
@@ -163,9 +168,12 @@ DUCT_L5 = ((P.DUCT_Z_INC - P.INC_L) - (P.DUCT_Z_RUN0 + R5) + math.pi / 2 * R5
 T_GA26 = 0.551                                            # 26 ga galvanized sheet, mm (ASTM A653 gauge table)
 M_DUCT = 7850e-9 * T_GA26 * math.pi * (P.DUCT_D4 * (DUCT_L4 + P.INC_L / 2) + P.DUCT_D5 * (DUCT_L5 + P.INC_L / 2)) \
     + 0.3 + 0.2                                           # + PP-HT stub and 2 hangers, tape, screws
-M_HW += M_DUCT
+# 6061 density from FRM-BAS layout.py. Budget 0.55 kg for captive bolts, seals and bonding film.
+M_FACE = P.W * P.D * P.METAL_T * 2.70e-6 + .55 + 12 * math.pi * 10**2 * 30 * 2.70e-6
+M_HW += M_DUCT + M_FACE
 M_STAND = M_WOOD + M_HW
 STAND_ZC = 0.5 * (P.Z_SILL0 + P.H_TOP) * 0.95   # frame and panels spread over the height; top slightly heavier: ~ 410
+STAND_ZC += M_FACE * (P.H_TOP - STAND_ZC) / M_STAND
 BAL = P.BALLAST
 M_SB = M_STAND + BAL["kg"]                       # stand + ballast (always installed)
 X_SB = (M_STAND * P.W / 2 + BAL["kg"] * BAL["x"]) / M_SB
@@ -264,15 +272,10 @@ b, h = 2 * P.T, P.W6
 I_AP, S_AP, A_AP = b * h ** 3 / 12, b * h ** 2 / 6, b * h
 x_sup = (P.X_LEG_L[0] + P.BOLT_FROM_OUTER, P.X_LEG_R[1] - P.BOLT_FROM_OUTER)
 L_AP = x_sup[1] - x_sup[0]
-# feet loads: cell 170 kg on 4 feet, rigid-frame planar distribution on the FRM-BAS leg rectangle
-fx = [f[0] for f in P.FEET]
-fy = [f[1] for f in P.FEET]
-fxc, fyc = (min(fx) + max(fx)) / 2, (min(fy) + max(fy)) / 2
-fa, fb_ = (max(fx) - min(fx)) / 2, (max(fy) - min(fy)) / 2
-FEETLOAD = []
-for x, y in P.FEET:
-    FEETLOAD.append(CELL_CAP * G * (0.25 + (CELL_XY_S[0] - fxc) * (x - fxc) / (4 * fa ** 2)
-                                    + (CELL_XY_S[1] - fyc) * (y - fyc) / (4 * fb_ ** 2)))
+# Use the simultaneous envelope of the twelve reactions for strength.
+import json
+data = json.loads((HERE.parents[2]/"base-frame/04-build/calcs/reactions.json").read_text())
+FEETLOAD = [data[str(p)] for p in P.CELL_FEET]
 
 
 def beam(points, L, udl=0.0, n=2001):
@@ -302,13 +305,16 @@ out("## S3 · Front and back beams (aprons G + H, glued 2 x 2x6 = 76 x 140) unde
 out()
 out(f"Span between the leg bolt lines: x {x_sup[0]:.1f} … {x_sup[1]:.1f}, L = **{L_AP:.0f} mm**. Section 76 x 140: "
     f"I = {I_AP / 1e6:.2f}e6 mm⁴, S = {S_AP / 1e3:.1f}e3 mm³ (top plywood not counted). Cell feet "
-    f"(SYS-024 170 kg, planar split on the FRM-BAS leg rectangle): "
+    f"(peak reactions from frame2020.py, each maximum applied simultaneously): "
     + ", ".join(f"({x:.0f}, {y:.1f}) {f / G:.1f} kg" for (x, y), f in zip(P.FEET, FEETLOAD)) + ".")
 out()
 res = {}
-self_udl = (P.TOP_T * P.D / 2 * P.RHO_PLY * 1e-9 * G) + b * h * P.RHO_SPF * 1e-9 * G   # half the top + beam, N/mm
-for side, idx in (("front", (0, 1)), ("back", (2, 3))):
-    pts_cell = [(FEETLOAD[i], P.FEET[i][0] - x_sup[0]) for i in idx]
+self_udl = (((P.TOP_T-P.METAL_T)*P.D*P.RHO_PLY*1e-9+M_FACE/P.W)/2 + b*h*P.RHO_SPF*1e-9)*G
+for side in ("front","back"):
+    pts_cell=[]
+    for (x,y), load in zip(P.FEET,FEETLOAD):
+        back=max(0,min(1,(y-P.Y_HF[1])/(P.Y_HB[0]-P.Y_HF[1])))
+        pts_cell.append((load*(back if side=="back" else 1-back),x-x_sup[0]))
     Mc, Vc, wc, _, _ = beam(pts_cell, L_AP, self_udl)
     # design: + 100 kg person + 50 kg at mid-span (envelope of every position along the beam: mid-span governs M)
     pts_d = pts_cell + [(150 * G, L_AP / 2)]
@@ -410,7 +416,7 @@ out()
 
 # --------------------------------------------------------------------------------------------- S6 top
 E_PLY, FB_PLY = 6000.0, 10.0
-t_top = P.TOP_T
+t_top = P.TOP_T-P.METAL_T
 a_pl = P.Y_HB[0] - P.Y_HF[1]
 b_pl = P.X_LEG_R[0] - P.X_J_L[1]
 D_pl = E_PLY * t_top ** 3 / (12 * (1 - 0.3 ** 2))
@@ -426,15 +432,14 @@ w_top = alpha * 150 * G * a_pl ** 2 / D_pl
 M_strip = 150 * G * a_pl / 4
 S_strip = 300 * t_top ** 2 / 6
 sb_top = M_strip / S_strip
-out("## S6 · Top (2 x 18.5 mm plywood glued = 37 mm)")
+out("## S6 · Backing (35 mm, no facing credit for the person load)")
 out()
 out(f"Free panel between the beams and the side aprons: {a_pl:.0f} x {b_pl:.0f} mm, simply supported, 150 kg "
     f"(person + 50 kg) at the centre. Timoshenko & Woinowsky-Krieger table 23 α = {alpha:.4f} (b/a = {ratio:.2f}), "
     f"D = E t³/12(1-ν²) with PLY E {E_PLY:.0f} MPa: deflection **{w_top:.2f} mm** vs L/360 = {a_pl / 360:.1f} mm "
     f"{verdict(w_top <= a_pl / 360)}. Stress on a 300 mm strip as a beam (conservative): {sb_top:.1f} MPa vs PLY "
-    f"{FB_PLY:.0f} MPa: factor {FB_PLY / sb_top:.1f} {verdict(FB_PLY / sb_top >= 2)}. The cell feet stand on the "
-    f"beams, so the cell does not load the free panel; a foot pad bears {max(FEETLOAD) / (math.pi * (P.FOOT_D / 2) ** 2):.2f} MPa "
-    f"on the top (fcp of plywood ≈ CSA spruce 5.3 MPa: factor {5.3 / (max(FEETLOAD) / (math.pi * (P.FOOT_D / 2) ** 2)):.0f}).")
+    f"{FB_PLY:.0f} MPa: factor {FB_PLY / sb_top:.1f} {verdict(FB_PLY / sb_top >= 2)}. See pad_compliance.py and FRM-BAS 04-build/calcs/support-screen.md for the interior supports. "
+    f"On a net shoe area of 18² minus a Ø12.25 relief, peak bearing is {max(FEETLOAD)/(18**2-math.pi*12.25**2/4):.2f} MPa vs 5.3 MPa (S5).")
 out()
 
 # --------------------------------------------------------------------------------------------- S7 racking
@@ -557,14 +562,14 @@ out(f"* Arm excitation (ARM): ramp amplification envelope 1 + 1/(π f T) = {daf:
     f"8.1 N moves the cell {8.1 / kx * 1000:.2f} µm (common mode).")
 out("* Check after the build (05-verification): tap test with the cell frame on; pass ≥ 18 Hz, expected ≈ "
     f"{f_low:.0f} Hz.")
-out("* Outside this unit: the cell stands on 4 rubber-padded feet (FRM-BAS) in series with the stand; intake MCORE-239.")
+out("* FRM-BAS uses twelve bolted seats. Check actual joint compliance during the assembled tap test.")
 out()
 
 # --------------------------------------------------------------------------------------------- S9 tipping
 H_PUSH = P.H_TOP + 1100.0     # SYS-001: enclosure top ≤ 1100 above the bench
 cases = {
-    "cell low mass (154.1 kg), parked": (CELL_LOW, CELL_ZC_DESIGN),
-    "build-up: frame + enclosure only (58.2 kg), parked": (BUILD_M, BUILD_Z * 1.15),
+    f"cell low mass ({CELL_LOW:.2f} kg), parked": (CELL_LOW, CELL_ZC_DESIGN),
+    f"build-up: frame + enclosure only ({BUILD_M:.1f} kg), parked": (BUILD_M, BUILD_Z * 1.15),
 }
 out("## S9 · Tipping")
 out()

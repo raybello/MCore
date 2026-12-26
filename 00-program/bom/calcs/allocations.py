@@ -84,7 +84,7 @@ PROGRAM_EQUIP = {
                             "SAF-09", "SAF-10", "SAF-13", "SAF-14")},
 }
 # Priced lines bought with spares: per-cell qty (the rest = program spares). Source: the line's own note.
-PER_CELL_QTY = {"ENC-PCB": 2, "B-PCB": 2, "CXY-C02": 52, "CTS-C06": 1, "CTS-C09": 1, "CTS-C16": 1, "MFR-303": 2,
+PER_CELL_QTY = {"FRM-ENC-C01": 20, "ENC-PCB": 2, "B-PCB": 2, "CXY-C02": 52, "CTS-C06": 1, "CTS-C09": 1, "CTS-C16": 1, "MFR-303": 2,
                 "WET-C06": 2, "WET-C09": 1, "WET-C40": 1}
 # Master-BOM lines for program equipment that no unit BOM lists (ordered qty)
 PROGRAM_LL = [("LL-22", 5, "EA rev A enable adapter for the Rev A boards (M1 prototype)", NOT_BUYER),
@@ -152,22 +152,7 @@ ALLOC = {
          "sheet estimates, ASSUMPTION"),
         (["EXH-BLK"], 10.0, "16 corner blocks from offcut stock"),
     ],
-    "FRM-BAS": [
-        (["FRM-BAS-C01", "FRM-BAS-C02", "FRM-BAS-C03", "FRM-BAS-C04"], 7.48 * 58.74,
-         "LL-14 4040: 2x1.0 + 6x0.77 + 2x0.21 + 4x0.11 = 7.48 m at $58.74/m (DigiKey Rose+Krieger 4815000.1000, "
-         "LISTING 2026-12-14)"),
-        (["FRM-BAS-P01", "FRM-BAS-P02"], 2 * 300.0,
-         "LL-15 deck plates: 0.425 m2 each; 6061 1/4 in plate $793.99 per 36x60 in (Zoro LISTING) = $56.9/ft2 -> "
-         "$260 stock + cutting, ASSUMPTION $300 each until the ORD-017 quote"),
-        (["FRM-BAS-P07"], 76 * 4.0, "76 bent 0.125 5052 brackets, ASSUMPTION $4 each (SendCutSend, no quote)"),
-        (["FRM-BAS-P03", "FRM-BAS-P04", "FRM-BAS-P05"], 50.0,
-         "pedestal + 4 foot brackets + cover plate, by ELC-PWR-P01..P03 sheet estimates"),
-        (["FRM-BAS-C06", "FRM-BAS-C07", "FRM-BAS-C08", "FRM-BAS-C09", "FRM-BAS-C10", "FRM-BAS-C11", "FRM-BAS-C16",
-          "FRM-BAS-C12"], 90.0,
-         "166 T-nuts + 206 screws + washers: ~372 pcs at ~$0.15-0.30 (ELC-MCB SCR-M6 $0.15), ESTIMATE"),
-        (["FRM-BAS-C13", "FRM-BAS-C14", "FRM-BAS-C15"], 80.0,
-         "4 Elesa levelling feet ASSUMPTION $15, shim kit as CXY-C11 $6, 4 isolation mounts"),
-    ],
+
 }
 
 # --------------------------------------------------------------------------- not-designed units (lean allocations)
@@ -268,9 +253,7 @@ CANDIDATES = [
      "design $1,958 already has the own-build 305 x 305 H13 FFU ($280 vs $630) and 2 x PSENmlock mini ($340); "
      "left: quotes for the 2020 cut list, two-wall PC and amber film instead of listing estimates; estimate $150 "
      "(FRM-ENC design.md calc K, MCORE-47)"),
-    ("FRM-BAS", 400.0,
-     "76 bent brackets ($304 ASSUMPTION) -> standard 4040 corner brackets or printed; extrusion and deck plates on "
-     "real quotes (ORD-013, ORD-017) instead of the single-piece DigiKey and retail-plate prices used here"),
+    ("FRM-BAS", 100.0, "Quote both deck plates together, target CA$70 off each. No credit until quoted."),
     ("WET-BNC", 475.0,
      "owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 per cell accepted for rev 1 (design $2,102 after the "
      "LEL fix: bowl-flow switch, base plate); levers to this study: time-pressure dispense on the per-stream pot valves "
