@@ -49,6 +49,29 @@ flowchart TD
 * **Test-only contexts:** Synthetic contexts such as `heldout-stored-0012` (which intentionally trigger a band interlock stop) are declared explicitly in `gate.exclude_test_only` so they are reported separately and never silently hidden or miscounted as policy failures.
 * **Vacuum-loss physics envelope:** Injected vacuum-loss episodes where no post-detection response can prevent wafer slip under Coulomb physics (`p4_vacuum_envelope.json`) are reported apart under `vac_loss.measured_limit`.
 
+## GPU cause codes and native gate treatment
+
+Every episode recorded by `p4_eval.py` carries a GPU termination `outcome.cause` from `TransitCore` (`mcore_isaac_rl/gpu/transit_core.py`). The native gate (`twin-native/bench/policy_eval.py`) combines the GPU cause with an independent native kinematics goal check (`mcore_orc.kinematics`, `<= 0.5 deg` per joint and `<= 2.0 mm` TCP from `q1`) and the authoritative `mcore_twin_native` + 0.05 mm interval proof:
+
+| GPU `cause` | Meaning in `TransitCore` | Native gate treatment (`policy_eval.py`) |
+|---|---|---|
+| `0` | Timeout or still running (did not reach goal or safe stop within step limit) | **Fail** (`success = false`). |
+| `1` | Clean GPU success (`success & clean`): reached `q1` within tolerance (normal leg) or held safe stop cleanly (vacuum-loss leg), with 0 GPU twin violations, 0 red, 0 drop, and slip < 0.25 mm | **Pass** iff native proof is clean (0 amber/red, 0 misses/breaches/unresolved, near-pair certified), wafer held, and (for non-vacuum-loss legs) `traj[-1]` natively reaches `q1` within 0.5 deg and 2.0 mm TCP. |
+| `2` | Terminated on wafer slip (`> 0.5 mm` ICD-03 hard limit) | **Fail** (`success = false`, `slip_fail = true`). |
+| `3` | Terminated on wafer drop | **Fail** (`success = false`, `drop = true`). |
+| `4` | Terminated on safety interlock breach (door Cat 1 stop envelope or shutter-closed keep-out band) | **Fail** (`success = false`). |
+| `5` | `success & ~clean`: **either** (a) normal leg reached `q1` after an earlier conservative GPU-only twin flag, **or** (b) vacuum-loss leg held a safe stop short of `q1` while `~clean` | **Safe stops never count as successes.** Succeeds **only** if not a safe stop / vacuum loss, `traj[-1]` natively satisfies `<= 0.5 deg` and `<= 2.0 mm` TCP from `q1`, wafer is held (`drop = 0`, `slip_fail = 0`, `wafer_off = 0`), and `mcore_twin_native` + 0.05 mm interval proof report 0 violations. Every such episode is reported explicitly in `summary.gpu_only_flags` (count, rate, episode list) so GPU-vs-native parity stays visible. |
+| `10 + i` | Terminated on a GPU twin violation; `i` is the index of the lowest-margin rule class in `cmdp_spec.BARRIER_CLASSES` (`twin_rules.RuleClass`: `0` arm-other, `1` arm-own, `2` tool-other, `3` tool-own, `4` tool-lid, `5` pair-rule, `6` struct-arm, `7` struct-enc, `8` struct-deck, `9` struct-elc, `10` cradle-fit, `11` cradle-zone, `12` walls, `13` deck, `14` self, `15` self-near, `16` joint-margin, `19` paddle-tilt; `17` shutter-band and `18` sigma-min are excluded from violation causes) | **Fail** (`success = false`); native proof still grades the trajectory for collision/amber diagnostics. |
+
+## Reading `min_margin_mm`
+
+`min_margin_mm` in `native.json`, `eval_summary.json`, and `benchmarks/p4_framework_acceptance.json` is computed as `min(distance_mm - rule_mm)` over every active twin rule pair (`rule_mm > -1e8`, excluding contact-only `SELF_NEAR` pairs where `rule_mm == 0`).
+
+* It measures **clearance beyond the applicable twin rule**, **not** physical surface-to-surface gap.
+* **`0.0 mm`** means the closest active pair reached its required clearance rule boundary (for example, 5.0 mm physical gap against a 5.0 mm rule, or 10.0 mm against a 10.0 mm rule) — **not touching**. Both the committed Gen 2 baseline (`runs/p4/gen2/eval_summary.json`) and the framework Gen 2 reproduction (`gen2_repro_pr1`) report `min_margin_mm = 0.0 mm` with `0` violations and `0` collisions.
+* **`< 0.0 mm`** is a twin rule breach (`amber` violation); **`distance_mm <= 0.0 mm`** is physical contact (`red` collision).
+* In the Gen 0 `smoke` acceptance run (`smoke_quickstart`, 5 iterations, 64 envs, stations absent), `min_margin_mm = 0.44 mm` is a **smoke-test plumbing measurement only**, not a deployed cell policy.
+
 ![Physics-derived vacuum-loss slip envelope across friction coefficients, paddle tilt, and tilt rate](../../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_vacuum_envelope.png)
 
 ## Commands

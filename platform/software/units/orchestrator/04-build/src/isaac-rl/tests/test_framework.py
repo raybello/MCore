@@ -547,21 +547,142 @@ def test_committed_framework_docs_match_live_generators():
     assert got_block == render_isaac_phase_status_markdown(REPO).strip()
 
 
-def test_policy_eval_cause5_uses_native_proof_verdict():
-    pe_src = (
-        REPO
-        / "platform"
-        / "software"
-        / "units"
-        / "orchestrator"
-        / "04-build"
-        / "src"
-        / "twin-native"
-        / "bench"
-        / "policy_eval.py"
-    ).read_text(encoding="utf-8")
-    assert 'reached = (g["success"] > 0) or (int(g.get("cause", 0)) == 5)' in pe_src
-    assert 'out["success"] = reached and not out["violation"] and not out["drop"] and not out["slip_fail"]' in pe_src
+def _load_policy_eval_module():
+    bench_dir = (
+        REPO / "platform" / "software" / "units" / "orchestrator" / "04-build" / "src" / "twin-native" / "bench"
+    )
+    orc_dir = REPO / "platform" / "software" / "units" / "orchestrator" / "02-design" / "orc"
+    for p in (str(bench_dir), str(orc_dir)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    import policy_eval  # noqa: PLC0415
+
+    return policy_eval
+
+
+def test_policy_eval_cause5_behavioural_verdicts():
+    pe = _load_policy_eval_module()
+
+    q_goal = [0.0, -25.0, 65.0, 0.0, 50.0, 0.0]
+    q_at_goal = [0.05, -24.95, 65.02, 0.0, 50.0, 0.0]       # within 0.5 deg & 2.0 mm TCP
+    q_short_stop = [15.0, -40.0, 50.0, 0.0, 40.0, 0.0]      # safe stop well short of q_goal
+
+    def make_rec(
+        q_final,
+        *,
+        cause=5,
+        gpu_success=0.0,
+        safe_stop=0.0,
+        t_loss=None,
+        tilt_at_loss=-1.0,
+        drop=0.0,
+        slip_fail=0.0,
+        wafer_off=0.0,
+        min_clear=-0.94,
+    ):
+        return {
+            "env": 0,
+            "source": "heldout-stored-0036:fwd",
+            "pair": "heldout-stored-0036",
+            "tool": "fork",
+            "wafer": True,
+            "vacuum": True,
+            "t_loss": t_loss,
+            "mu_s": 0.25,
+            "q1": q_goal,
+            "traj": [q_short_stop, q_final],
+            "dt": 0.05,
+            "outcome": {
+                "success": gpu_success,
+                "cause": float(cause),
+                "violation": 1.0 if cause == 5 else 0.0,
+                "red": 0.0,
+                "drop": drop,
+                "slip_fail": slip_fail,
+                "wafer_off": wafer_off,
+                "safe_stop": safe_stop,
+                "min_clear": min_clear,
+                "tilt_at_loss": tilt_at_loss,
+                "steps": 20.0,
+            },
+        }
+
+    clean_proof = {
+        "native_status": "ok",
+        "violation": False,
+        "collision": False,
+        "intervals": 20,
+        "bisected": 0,
+        "subsamples": 0,
+        "misses": 0,
+        "breaches": 0,
+        "unresolved": 0,
+        "min_margin_mm": 0.01,
+    }
+    viol_proof = dict(clean_proof, native_status="amber", violation=True, min_margin_mm=-0.3)
+
+    # (a) cause 5 that natively reaches the goal with wafer held and native clean -> success + gpu_only_flag
+    rec_a = make_rec(q_at_goal, cause=5, gpu_success=0.0)
+    verdict_a = pe.grade_episode_verdict(rec_a, clean_proof)
+    assert verdict_a["goal_reached"] is True
+    assert verdict_a["native_final_qerr_deg"] <= 0.5
+    assert verdict_a["native_final_tcp_mm"] <= 2.0
+    assert verdict_a["success"] is True
+    assert verdict_a["gpu_only_flag"] is True
+
+    # Verify summary reports GPU-only flags explicitly rather than folding them away
+    row_a = {
+        "env": 0,
+        "source": rec_a["source"],
+        "pair": rec_a["pair"],
+        "tool": "fork",
+        "wafer": True,
+        "vacuum": True,
+        "vac_loss": False,
+        "steps": 1,
+        "duration_s": 1.0,
+        "gpu": rec_a["outcome"],
+        **clean_proof,
+        **verdict_a,
+    }
+    summ = pe.summary([row_a])
+    assert summ["success"] == 1.0
+    assert summ["gpu_success"] == 0.0
+    assert summ["gpu_only_flags"]["count"] == 1
+    assert summ["gpu_only_flags"]["episodes"][0]["pair"] == "heldout-stored-0036"
+
+    # (b) cause 5 that safe-stops short of the goal (or sets safe_stop / vac_loss) -> NOT a success
+    rec_b_short = make_rec(q_short_stop, cause=5, gpu_success=0.0, safe_stop=1.0, t_loss=0.4, tilt_at_loss=5.0)
+    verdict_b_short = pe.grade_episode_verdict(rec_b_short, clean_proof)
+    assert verdict_b_short["goal_reached"] is False
+    assert verdict_b_short["success"] is False
+    assert verdict_b_short["gpu_only_flag"] is False
+
+    rec_b_short_noflag = make_rec(q_short_stop, cause=5, gpu_success=0.0, safe_stop=0.0)
+    verdict_b_short_noflag = pe.grade_episode_verdict(rec_b_short_noflag, clean_proof)
+    assert verdict_b_short_noflag["goal_reached"] is False
+    assert verdict_b_short_noflag["success"] is False
+
+    rec_b_stop_near = make_rec(q_at_goal, cause=5, gpu_success=0.0, safe_stop=1.0)
+    assert pe.grade_episode_verdict(rec_b_stop_near, clean_proof)["success"] is False
+
+    # (c) cause 5 with a native violation (or wafer drop / slip fail) -> NOT a success
+    verdict_c_viol = pe.grade_episode_verdict(rec_a, viol_proof)
+    assert verdict_c_viol["goal_reached"] is True
+    assert verdict_c_viol["success"] is False
+    assert verdict_c_viol["gpu_only_flag"] is False
+
+    rec_c_drop = make_rec(q_at_goal, cause=5, gpu_success=0.0, drop=1.0)
+    assert pe.grade_episode_verdict(rec_c_drop, clean_proof)["success"] is False
+
+    rec_c_slip = make_rec(q_at_goal, cause=5, gpu_success=0.0, slip_fail=1.0)
+    assert pe.grade_episode_verdict(rec_c_slip, clean_proof)["success"] is False
+
+    # Baseline clean cause=1 episode reaching the goal -> success without gpu_only_flag
+    rec_clean = make_rec(q_at_goal, cause=1, gpu_success=1.0, min_clear=2.5)
+    verdict_clean = pe.grade_episode_verdict(rec_clean, clean_proof)
+    assert verdict_clean["success"] is True
+    assert verdict_clean["gpu_only_flag"] is False
 
 
 def test_acceptance_report_matches_current_hashes():
@@ -572,7 +693,15 @@ def test_acceptance_report_matches_current_hashes():
     assert acc["geometry"] == h["geometry"]
     assert acc["plan_rules"] == h["plan_rules"]
     assert acc["smoke_runs"]["smoke_quickstart_fresh_clone"]["gate_passed"] is True
-    assert acc["gen2_reproduction"]["framework_repro_current"]["gate_passed"] is True
-    assert acc["gen2_reproduction"]["framework_repro_current"]["success"] == 1.0
-    assert acc["gen2_reproduction"]["framework_repro_current"]["collision"] == 0.0
-    assert acc["gen2_reproduction"]["framework_repro_current"]["drop"] == 0.0
+    repro = acc["gen2_reproduction"]["framework_repro_current"]
+    assert repro["gate_passed"] is True
+    assert repro["success"] == 1.0
+    assert repro["collision"] == 0.0
+    assert repro["drop"] == 0.0
+    assert repro["gpu_only_flags"]["count"] == 4
+    assert {e["pair"] for e in repro["gpu_only_flags"]["episodes"]} == {
+        "heldout-stored-0036",
+        "heldout-recipe-0001",
+        "heldout-recipe-0005",
+        "heldout-recipe-0021",
+    }

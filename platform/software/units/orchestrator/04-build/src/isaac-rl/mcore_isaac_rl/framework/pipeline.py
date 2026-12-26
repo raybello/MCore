@@ -266,6 +266,8 @@ def evaluate_gate_verdict(
         "metrics": {
             "episodes": eps,
             "success": float(summary_payload.get("success", 0.0)),
+            "gpu_success": float(summary_payload.get("gpu_success", 0.0)),
+            "gpu_only_flags": int((summary_payload.get("gpu_only_flags") or {}).get("count", 0)),
             "collision": float(summary_payload.get("collision", 1.0)),
             "drop": float(summary_payload.get("drop", 1.0)),
             "misses": misses,

@@ -2,6 +2,7 @@
   "plane_item": "MCORE-266",
   "geometry": "fbef6b459b9172db",
   "plan_rules": "dede1cecd902ca7a",
+  "min_margin_definition": "policy_eval.py reports min_margin_mm = min(distance_mm - rule_mm) over all active twin rule pairs (excluding contact-only SELF_NEAR pairs where rule_mm == 0). It measures clearance beyond the applicable twin rule, not physical surface-to-surface gap: 0.0 mm means at the rule boundary (not touching); < 0.0 mm is an amber rule violation; distance_mm <= 0 is a red collision.",
   "smoke_runs": {
     "smoke_quickstart_fresh_clone": {
       "run_id": "smoke_quickstart",
@@ -39,7 +40,7 @@
         "min_margin_mm": 0.44,
         "cycle_s_mean": 3.069
       },
-      "note": "Fresh-clone docs-only quickstart run (post p4_refs.py gen0 batch-size fix). Fresh-clone setup steps before pipeline: Step 1 env 0.0 s, Step 2 vendor meshes 17.3 s, Step 3a USD export 21.2 s, Step 3b WSL twin pack 14.2 s, Step 4 doctor 3.7 s, Step 5 pipeline 588.3 s (total 645.7 s)."
+      "note": "Gen 0 smoke-test plumbing run (5 iterations, 64 envs, stations absent; min_margin_mm=0.44 mm is a smoke-test result, not a deployed policy). Fresh-clone docs-only quickstart run (post p4_refs.py gen0 batch-size fix). Setup steps before pipeline: Step 1 env 0.0 s, Step 2 vendor meshes 17.3 s, Step 3a USD export 21.2 s, Step 3b WSL twin pack 14.2 s, Step 4 doctor 3.7 s, Step 5 pipeline 588.3 s (total 645.7 s)."
     },
     "smoke_pr1_initial": {
       "run_id": "smoke_pr1",
@@ -77,7 +78,7 @@
         "min_margin_mm": 1.0,
         "cycle_s_mean": 2.822
       },
-      "note": "Initial RBPC end-to-end smoke run before p4_refs.py gen0 batch-size fix."
+      "note": "Initial RBPC Gen 0 smoke-test plumbing run (5 iterations, 64 envs, stations absent; min_margin_mm=1.0 mm is a smoke-test result) before p4_refs.py gen0 batch-size fix."
     }
   },
   "gen2_reproduction": {
@@ -97,6 +98,11 @@
       },
       "success": 1.0,
       "gpu_success": 1.0,
+      "gpu_only_flags": {
+        "count": 0,
+        "rate": 0.0,
+        "episodes": []
+      },
       "collision": 0.0,
       "violation": 0.0,
       "drop": 0.0,
@@ -109,6 +115,7 @@
       "breaches": 0,
       "unresolved": 0,
       "min_margin_mm": 0.0,
+      "min_margin_meaning": "clearance beyond the active twin rule (distance_mm - rule_mm), not physical gap; 0.0 mm means at the rule boundary, not touching",
       "cycle_s_mean": 5.246,
       "planner_path_s_mean": 3.479,
       "speedup_median": 0.679,
@@ -134,6 +141,53 @@
       },
       "success": 1.0,
       "gpu_success": 0.97037,
+      "gpu_only_flags": {
+        "count": 4,
+        "rate": 0.02963,
+        "episodes": [
+          {
+            "env": 120,
+            "pair": "heldout-stored-0036",
+            "source": "heldout-stored-0036:fwd",
+            "gpu_cause": 5,
+            "gpu_min_clear_mm": -0.941,
+            "native_min_margin_mm": 0.01,
+            "native_final_qerr_deg": 0.485,
+            "native_final_tcp_mm": 1.141
+          },
+          {
+            "env": 123,
+            "pair": "heldout-recipe-0001",
+            "source": "heldout-recipe-0001:fwd",
+            "gpu_cause": 5,
+            "gpu_min_clear_mm": -0.909,
+            "native_min_margin_mm": 0.01,
+            "native_final_qerr_deg": 0.0858,
+            "native_final_tcp_mm": 0.2175
+          },
+          {
+            "env": 128,
+            "pair": "heldout-recipe-0005",
+            "source": "heldout-recipe-0005:fwd",
+            "gpu_cause": 5,
+            "gpu_min_clear_mm": -0.988,
+            "native_min_margin_mm": 0.0,
+            "native_final_qerr_deg": 0.0721,
+            "native_final_tcp_mm": 0.1842
+          },
+          {
+            "env": 130,
+            "pair": "heldout-recipe-0021",
+            "source": "heldout-recipe-0021:fwd",
+            "gpu_cause": 5,
+            "gpu_min_clear_mm": -0.941,
+            "native_min_margin_mm": 0.01,
+            "native_final_qerr_deg": 0.485,
+            "native_final_tcp_mm": 1.141
+          }
+        ],
+        "note": "GPU cause=5 episodes (conservative GPU-only twin flag) that natively reached the goal within 0.5 deg and 2.0 mm, held the wafer, and passed mcore_twin_native + 0.05 mm interval proof; reported separately for GPU-vs-native parity"
+      },
       "collision": 0.0,
       "violation": 0.0,
       "drop": 0.0,
@@ -146,6 +200,7 @@
       "breaches": 0,
       "unresolved": 0,
       "min_margin_mm": 0.0,
+      "min_margin_meaning": "clearance beyond the active twin rule (distance_mm - rule_mm), not physical gap; 0.0 mm means at the rule boundary, not touching",
       "cycle_s_mean": 5.189,
       "planner_path_s_mean": 3.512,
       "speedup_median": 0.694,
@@ -156,7 +211,7 @@
     "notes": [
       "Committed Gen 2 was gated on pre-#129 geometry a4c935d2cd3b07d5 (152 fresh held-out pairs).",
       "Framework reproduction re-planned fresh held-out pairs at post-#129 geometry fbef6b459b9172db (135 pairs planned cleanly after B13/B18 keep-out + seated ARM-ATC changes).",
-      "4 tight wafer legs (heldout-stored-0036, heldout-recipe-0001/0005/0021) triggered conservative GPU-only flags (gpu_success=0.97037, cause=5) while mcore_twin_native + 0.05 mm interval proof graded all 135/135 native-clean (0 collisions, 0 violations, 0 misses, 0 unresolved)."
+      "4 tight wafer legs (heldout-stored-0036, heldout-recipe-0001/0005/0021) triggered conservative GPU-only twin flags (cause=5, gpu_success=0.97037) and are reported explicitly in gpu_only_flags; each natively reached q1 within 0.5 deg and 2.0 mm TCP with wafer held (not a safe stop) and passed mcore_twin_native + 0.05 mm interval proof (0 collisions, 0 violations, 0 misses, 0 unresolved)."
     ]
   }
 }

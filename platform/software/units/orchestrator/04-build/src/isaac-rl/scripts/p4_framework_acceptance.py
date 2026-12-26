@@ -84,6 +84,7 @@ def _summarize_gen2_committed(gen2_dir: Path) -> dict[str, Any]:
         "by_source": {k: v["episodes"] for k, v in s.get("by_source", {}).items()},
         "success": s["success"],
         "gpu_success": s["gpu_success"],
+        "gpu_only_flags": s.get("gpu_only_flags") or {"count": 0, "rate": 0.0, "episodes": []},
         "collision": s["collision"],
         "violation": s["violation"],
         "drop": s["drop"],
@@ -96,6 +97,10 @@ def _summarize_gen2_committed(gen2_dir: Path) -> dict[str, Any]:
         "breaches": s["breaches"],
         "unresolved": s["unresolved"],
         "min_margin_mm": s["min_margin_mm"],
+        "min_margin_meaning": (
+            "clearance beyond the active twin rule (distance_mm - rule_mm), not physical gap; "
+            "0.0 mm means at the rule boundary, not touching"
+        ),
         "cycle_s_mean": s["cycle_s_mean"],
         "planner_path_s_mean": vsp.get("planner_path_s_mean"),
         "speedup_median": vsp.get("speedup_median"),
@@ -126,6 +131,7 @@ def _summarize_gen2_repro(run_dir: Path) -> dict[str, Any]:
         "by_source": {k: v["episodes"] for k, v in s.get("by_source", {}).items()},
         "success": s["success"],
         "gpu_success": s["gpu_success"],
+        "gpu_only_flags": s.get("gpu_only_flags") or {"count": 0, "rate": 0.0, "episodes": []},
         "collision": s["collision"],
         "violation": s["violation"],
         "drop": s["drop"],
@@ -138,6 +144,10 @@ def _summarize_gen2_repro(run_dir: Path) -> dict[str, Any]:
         "breaches": s["breaches"],
         "unresolved": s["unresolved"],
         "min_margin_mm": s["min_margin_mm"],
+        "min_margin_meaning": (
+            "clearance beyond the active twin rule (distance_mm - rule_mm), not physical gap; "
+            "0.0 mm means at the rule boundary, not touching"
+        ),
         "cycle_s_mean": s["cycle_s_mean"],
         "planner_path_s_mean": vsp.get("planner_path_s_mean"),
         "speedup_median": vsp.get("speedup_median"),
@@ -150,23 +160,33 @@ def _summarize_gen2_repro(run_dir: Path) -> dict[str, Any]:
 def build_acceptance_report(
     *,
     smoke_pr1_dir: Path,
-    smoke_quickstart_dir: Path,
+    smoke_quickstart_dir: Path | None,
     gen2_repro_dir: Path,
     committed_gen2_dir: Path,
+    existing_out: Path | None = None,
 ) -> dict[str, Any]:
     """Assemble the PR 1 acceptance summary JSON dict from completed run folders."""
-    smoke_q = _summarize_smoke(
-        smoke_quickstart_dir,
-        note=(
-            "Fresh-clone docs-only quickstart run (post p4_refs.py gen0 batch-size fix). "
-            "Fresh-clone setup steps before pipeline: Step 1 env 0.0 s, Step 2 vendor meshes 17.3 s, "
-            "Step 3a USD export 21.2 s, Step 3b WSL twin pack 14.2 s, Step 4 doctor 3.7 s, "
-            "Step 5 pipeline 588.3 s (total 645.7 s)."
-        ),
+    quickstart_note = (
+        "Gen 0 smoke-test plumbing run (5 iterations, 64 envs, stations absent; min_margin_mm=0.44 mm is a "
+        "smoke-test result, not a deployed policy). Fresh-clone docs-only quickstart run (post p4_refs.py "
+        "gen0 batch-size fix). Setup steps before pipeline: Step 1 env 0.0 s, Step 2 vendor meshes 17.3 s, "
+        "Step 3a USD export 21.2 s, Step 3b WSL twin pack 14.2 s, Step 4 doctor 3.7 s, "
+        "Step 5 pipeline 588.3 s (total 645.7 s)."
     )
+    if smoke_quickstart_dir is not None and (smoke_quickstart_dir / "manifest.json").is_file():
+        smoke_q = _summarize_smoke(smoke_quickstart_dir, note=quickstart_note)
+    elif existing_out is not None and existing_out.is_file():
+        prev = _load_json(existing_out)
+        smoke_q = dict(prev["smoke_runs"]["smoke_quickstart_fresh_clone"])
+        smoke_q["note"] = quickstart_note
+    else:
+        raise FileNotFoundError("smoke_quickstart run dir not provided and no existing acceptance JSON found")
     smoke_b = _summarize_smoke(
         smoke_pr1_dir,
-        note="Initial RBPC end-to-end smoke run before p4_refs.py gen0 batch-size fix.",
+        note=(
+            "Initial RBPC Gen 0 smoke-test plumbing run (5 iterations, 64 envs, stations absent; "
+            "min_margin_mm=1.0 mm is a smoke-test result) before p4_refs.py gen0 batch-size fix."
+        ),
     )
     committed_g2 = _summarize_gen2_committed(committed_gen2_dir)
     repro_g2 = _summarize_gen2_repro(gen2_repro_dir)
@@ -174,6 +194,12 @@ def build_acceptance_report(
         "plane_item": "MCORE-266",
         "geometry": repro_g2["geometry"],
         "plan_rules": repro_g2["plan_rules"],
+        "min_margin_definition": (
+            "policy_eval.py reports min_margin_mm = min(distance_mm - rule_mm) over all active twin rule pairs "
+            "(excluding contact-only SELF_NEAR pairs where rule_mm == 0). It measures clearance beyond the "
+            "applicable twin rule, not physical surface-to-surface gap: 0.0 mm means at the rule boundary "
+            "(not touching); < 0.0 mm is an amber rule violation; distance_mm <= 0 is a red collision."
+        ),
         "smoke_runs": {
             "smoke_quickstart_fresh_clone": smoke_q,
             "smoke_pr1_initial": smoke_b,
@@ -186,8 +212,10 @@ def build_acceptance_report(
                 "Framework reproduction re-planned fresh held-out pairs at post-#129 geometry fbef6b459b9172db "
                 "(135 pairs planned cleanly after B13/B18 keep-out + seated ARM-ATC changes).",
                 "4 tight wafer legs (heldout-stored-0036, heldout-recipe-0001/0005/0021) triggered conservative "
-                "GPU-only flags (gpu_success=0.97037, cause=5) while mcore_twin_native + 0.05 mm interval proof "
-                "graded all 135/135 native-clean (0 collisions, 0 violations, 0 misses, 0 unresolved).",
+                "GPU-only twin flags (cause=5, gpu_success=0.97037) and are reported explicitly in gpu_only_flags; "
+                "each natively reached q1 within 0.5 deg and 2.0 mm TCP with wafer held (not a safe stop) and "
+                "passed mcore_twin_native + 0.05 mm interval proof (0 collisions, 0 violations, 0 misses, "
+                "0 unresolved).",
             ],
         },
     }
@@ -196,7 +224,7 @@ def build_acceptance_report(
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Build committed PR 1 framework acceptance JSON.")
     ap.add_argument("--smoke-pr1", type=Path, required=True)
-    ap.add_argument("--smoke-quickstart", type=Path, required=True)
+    ap.add_argument("--smoke-quickstart", type=Path, default=None)
     ap.add_argument("--gen2-repro", type=Path, required=True)
     ap.add_argument("--committed-gen2", type=Path, default=PKG / "runs" / "p4" / "gen2")
     ap.add_argument("--out", type=Path, default=PKG / "benchmarks" / "p4_framework_acceptance.json")
@@ -207,6 +235,7 @@ def main(argv: list[str] | None = None) -> int:
         smoke_quickstart_dir=args.smoke_quickstart,
         gen2_repro_dir=args.gen2_repro,
         committed_gen2_dir=args.committed_gen2,
+        existing_out=args.out,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
