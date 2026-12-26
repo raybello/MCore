@@ -1124,9 +1124,9 @@ and a done step's `motion_json` now holds its twin read-out (`{"motions": [...],
 | GET | `/stations`, `/stations/{id}` | station state, wafer and tool locations | viewer |
 | GET | `/schemas`, `/schemas/{name}` | published JSON Schemas (recipe, sequence, graph) | viewer |
 | GET | `/actions` | action catalogue with each action's JSON Schema and allowed modes | viewer |
-| GET, POST | `/recipes`, `/recipes/{name}?version=`, `POST /recipes` (upload) | versioned recipes | viewer / operator |
-| POST | `/sequences/compile {kind: json\|script\|graph, source}`, `/sequences/upload` | compile to a step list, errors with field paths | viewer |
-| POST | **`/plan`** `{steps}` or `{recipe, cassette_slots, wafer_d_mm}` | **dry run**: per step `status` ok/amber/red, `errors`, `checks`, `motions[]` with `violations[]` (pair, part, distance, rule, status) and `parts[]` to colour, `est_s`; nothing moves (R29) | viewer |
+| GET, POST | `/recipes`, `/recipes/{name}?version=`, `POST /recipes` (upload) | versioned recipes; an upload with a built-in's name and version but other content is refused (409: upload it under a new version) | viewer / operator |
+| POST | `/sequences/compile {kind: json\|script\|graph, source}`, `/sequences/upload` | compile to a step list, errors with field paths; `.yaml` / `.yml` uploads are parsed as YAML (a recipe there is refused with "upload it with POST /recipes") | viewer |
+| POST | **`/plan`** `{steps}` or `{recipe, version?, cassette_slots, wafer_d_mm}` | **dry run**: per step `status` ok/amber/red, `errors`, `checks`, `motions[]` with `violations[]` (pair, part, distance, rule, status) and `parts[]` to colour, `est_s`; nothing moves (R29) | viewer |
 | POST | `/runs` `{recipe, version, cassette_slots, wafer_d_mm}` (Production) or `{steps}` (Manual/Maintenance) | start; a free sequence must pass the dry run first | operator + lock |
 | GET | `/runs`, `/runs/{id}`, `/runs/{id}/report` | record, steps, HTML report | viewer |
 | POST | `/runs/{id}/pause`, `/resume`, `/abort`, `/command {Hold\|Unhold\|Abort\|Clear\|Reset\|Stop}` | PackML commands; resume = Unhold or resume from the record | operator + lock |
@@ -1140,6 +1140,15 @@ and a done step's `motion_json` now holds its twin read-out (`{"motions": [...],
 | GET | **`/timings`** | the arm timings: `classic` (default, the only working one), `rl-policy` listed unavailable (schema `timings`; §8.11) | viewer |
 | GET | **`/runs/{id}/performance`** | the run's read-out: `cycle_s`, plan estimate, timing, per step the tightest clearance to the cell and to the arm itself against its rule, tilt / bound, slip (null), amber / red; `summary` (schema `performance`) | viewer |
 | GET | **`/runs/{id}/trajectory?max_frames=`** | the simulated run as `/ws/state` frames with `arm.bodies`, for 3D playback; every hand-off frame kept (schema `trajectory`) | viewer |
+
+**Recipe versions on `/plan` (MCORE-261, PM-approved 2026-12-25).** `POST /plan` takes an optional `"version"`
+(schema `plan-request`): an upload of that version (`POST /recipes`), else the built-in if it has that version, else
+404 naming the versions the cell has. Without `version` it plans the built-in, as before. Every recipe plan answers
+`recipe: {name, version, sha256, source: built-in | upload}` (schema `plan-result`), and `POST /runs` answers the same
+`recipe`, so nothing is planned or run silently; the run record keeps name, version and SHA-256 as before. The plan a
+run reuses is keyed by the resolved recipe content (name, version, SHA-256, slots, diameter), not by the name. This is
+what the SW-UI recipe builder uses to dry run and run a recipe it saved (`docs/software/recipe-builder.md`); tests
+`tests/test_recipe_versions.py`. No requirement or ICD-06 text changed.
 
 `POST /plan` and `POST /runs` take an optional `"timing"` (default classic; an unknown or unavailable name: 400 with
 `valid`); the plan answers with `timing`, a `summary` and per step `perf`, per motion `min_clearance`, `min_self`,

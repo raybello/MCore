@@ -12,6 +12,15 @@
       ],
       "maxLength": 60
     },
+    "version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "maxLength": 20,
+      "description": "recipe version: an upload (POST /api/v1/recipes) or the built-in's own. Null or absent = the built-in recipe. A version the cell does not have is refused (404). The answer names the recipe it resolved (plan-result recipe)."
+    },
     "steps": {
       "type": [
         "array",

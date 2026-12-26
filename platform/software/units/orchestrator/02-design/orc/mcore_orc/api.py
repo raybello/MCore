@@ -57,6 +57,8 @@ class RunBody(BaseModel):
 class PlanBody(BaseModel):
     steps: list[dict] | None = None
     recipe: str | None = None
+    version: str | None = Field(None, max_length=20, description="recipe version (an upload, POST /recipes, or the "
+                                "built-in's own); absent = the built-in recipe, as before MCORE-261")
     cassette_slots: list[int] = Field(default_factory=lambda: [1], max_length=5)
     wafer_d_mm: float = Field(100.0, ge=99.5, le=100.5)
     force_recompute: bool = False
@@ -322,16 +324,33 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
         return [{"name": p.stem.split("@")[0], "version": p.stem.split("@")[1], "user": True}
                 for p in sorted(d.glob("*@*.yaml"))] if d.exists() else []
 
+    def _versions(name: str) -> list[str]:
+        out = [r["version"] for r in _user_recipes() if r["name"] == name]
+        if (RECIPES / f"{name}.yaml").exists():
+            out.append(load_recipe(name).version)
+        return sorted(set(out))
+
     def _load(name: str, version: str | None):
+        """The recipe a plan or run uses: `version` absent = the built-in (as before MCORE-261); given = the upload
+        of that version, else the built-in if it has that version, else 404 naming the versions the cell has."""
         p = data_dir / "recipes" / f"{name}@{version}.yaml"
         if version and p.exists():
             return parse_recipe(p.read_text())
         if not (RECIPES / f"{name}.yaml").exists():
-            raise HTTPException(404, f"unknown recipe {name}")
+            have = _versions(name)
+            raise HTTPException(404, f"unknown recipe {name}" + (f" (versions on this cell: {', '.join(have)}; "
+                                                                 "give one as version)" if have else ""))
         r = load_recipe(name)
         if version and r.version != version:
-            raise HTTPException(404, f"recipe {name} has version {r.version}, not {version}")
+            raise HTTPException(404, f"recipe {name} has no version {version} (versions on this cell: "
+                                     f"{', '.join(_versions(name))})")
         return r
+
+    def _source(r) -> dict:
+        """Which recipe was resolved, stated on every plan and run answer (nothing planned silently, MCORE-261)."""
+        up = data_dir / "recipes" / f"{r.name}@{r.version}.yaml"
+        return {"name": r.name, "version": r.version, "sha256": r.sha256,
+                "source": "upload" if up.exists() and up.read_text() == r.text else "built-in"}
 
     @app.get(f"{API}/recipes/{{name}}")
     def recipe(name: str, version: str | None = None, s: Session = Depends(session)):
@@ -347,6 +366,11 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             r = parse_recipe(text)
         except SequenceError as e:
             raise sequence_error(e) from e
+        if (RECIPES / f"{r.name}.yaml").exists():
+            b = load_recipe(r.name)
+            if b.version == r.version and b.text != text:   # would shadow the built-in's content under its version
+                raise HTTPException(409, f"recipe {r.name} {r.version} is built in with other content; upload it "
+                                         "under a new version")
         d = data_dir / "recipes"
         d.mkdir(parents=True, exist_ok=True)
         (d / f"{r.name}@{r.version}.yaml").write_text(text)
@@ -365,8 +389,20 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
     async def upload_seq(file: UploadFile = File(...), s: Session = Depends(session)):
         try:
             text = check_upload(file.filename or "", await file.read(1 << 20 + 1))
-            kind = "script" if file.filename.endswith(".msl") else "json"
-            data = text if kind == "script" else json.loads(text)
+            fn = (file.filename or "").lower()
+            kind = "script" if fn.endswith(".msl") else "json"
+            if fn.endswith((".yaml", ".yml")):     # a sequence or graph in YAML (MCORE-261; was parsed as JSON)
+                try:
+                    data = yaml.safe_load(text)
+                except yaml.YAMLError as e:
+                    mark = getattr(e, "problem_mark", None)
+                    raise HTTPException(422, {"errors": [{"path": f"line {mark.line + 1}" if mark else "file",
+                                                          "reason": f"YAML: {getattr(e, 'problem', None) or e}"}]}) from e
+                if isinstance(data, dict) and "flow" in data:
+                    raise HTTPException(422, {"errors": [{"path": "$.flow", "reason": "this is a recipe, not a "
+                                                          "sequence: upload it with POST /recipes"}]})
+            else:
+                data = text if kind == "script" else json.loads(text)
             if kind == "json" and isinstance(data, dict) and "nodes" in data:
                 kind = "graph"
             return {"kind": kind, "steps": compile_any(kind, data)}
@@ -389,10 +425,11 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             raise HTTPException(409, "a run is executing; dry run after it ends")
         if twin_busy.locked():
             raise HTTPException(409, "a dry run is already in progress")
-        pkey = (b.recipe, tuple(b.cassette_slots), b.wafer_d_mm) if b.recipe else None
+        r = _load(b.recipe, b.version) if b.recipe else None
+        # the plan a run may reuse is keyed by the resolved recipe content, not the name alone (MCORE-261)
+        pkey = (r.name, r.version, r.sha256, tuple(b.cassette_slots), b.wafer_d_mm) if r else None
 
         if c.planner is not None:  # its own process: the control loop never waits for it (MCORE-248)
-            r = _load(b.recipe, None) if b.recipe else None
             async with twin_busy:
                 try:
                     out = await c.planner.plan(c, recipe=r, slots=b.cassette_slots, steps=b.steps,
@@ -400,13 +437,14 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                 except SequenceError as e:
                     raise sequence_error(e) from e
             out["timing"] = timing
+            if r:
+                out["recipe"] = _source(r)
             state["last_plan"] = (pkey, out)
             return out
 
         def work():
             try:
-                if b.recipe:
-                    r = _load(b.recipe, None)
+                if r:
                     m = _shadow_with(c, b.cassette_slots)
                     steps = schedule(r, b.cassette_slots, c, b.wafer_d_mm)
                     rmeta = {"name": r.name, "version": r.version, "sha256": r.sha256,
@@ -420,6 +458,8 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
 
         async with twin_busy:
             out = await asyncio.to_thread(work)
+        if r:
+            out = dict(out, recipe=_source(r))
         state["last_plan"] = (pkey, out)
         return out
 
@@ -451,10 +491,13 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                     c.model.load_cassette(b.cassette_slots)
                 steps = schedule(r, b.cassette_slots, c, b.wafer_d_mm)
                 lp = state.get("last_plan")
-                plan = lp[1] if lp and lp[0] == (b.recipe, tuple(b.cassette_slots), b.wafer_d_mm) else None
+                pkey = (r.name, r.version, r.sha256, tuple(b.cassette_slots), b.wafer_d_mm)
+                plan = lp[1] if lp and lp[0] == pkey else None
                 rs = eng.start(steps, r.name, r.version, r.text, s.user, b.wafer_d_mm, b.cassette_slots,
                                timing=timing, plan=plan)
+                resolved = _source(r)
             else:
+                resolved = None
                 if c.packml.mode is Mode.PRODUCTION:
                     raise HTTPException(409, "free sequences run in Manual or Maintenance mode (advanced)")
                 steps = validate_steps(b.steps or [])
@@ -467,7 +510,7 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             raise sequence_error(e) from e
         except TransitionError as e:
             raise HTTPException(409, str(e)) from e
-        return {"run_id": rs.run_id, "steps": len(rs.steps)}
+        return {"run_id": rs.run_id, "steps": len(rs.steps), "recipe": resolved}
 
     @app.get(f"{API}/runs")
     def runs(s: Session = Depends(session)):

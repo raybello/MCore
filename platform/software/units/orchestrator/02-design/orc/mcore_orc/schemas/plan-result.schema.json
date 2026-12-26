@@ -31,6 +31,38 @@
     "timing": {
       "type": "string"
     },
+    "recipe": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "the recipe the dry run resolved (MCORE-261): absent for a step list",
+      "required": [
+        "name",
+        "version",
+        "sha256",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source": {
+          "enum": [
+            "built-in",
+            "upload"
+          ]
+        }
+      }
+    },
     "summary": {
       "$ref": "#/$defs/summary"
     },
