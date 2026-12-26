@@ -62,9 +62,18 @@ _CTX: dict = {}
 def _init() -> None:
     from mcore_orc.cell import Cell
     from policy_eval import _twin
+    from twin_hashes import current
     tw = _twin()
     cell = asyncio.run(Cell.simulated(twin=tw))
-    _CTX.update(tw=tw, cell=cell)
+    _CTX.update(tw=tw, cell=cell, hashes=current())
+
+
+def _stamp(rows: list[dict]) -> list[dict]:
+    """Every row carries the twin hashes it was planned and proven at (``twin_hashes``, MCORE-266): a store at other
+    hashes is refused, never reused."""
+    for r in rows:
+        r.update(_CTX["hashes"])
+    return rows
 
 
 def _station_units(tw) -> list[str]:
@@ -243,10 +252,12 @@ def reprove(files) -> None:
     from collections import Counter
 
     from policy_eval import _twin, planner_tool, prove, set_scene
+    from twin_hashes import check_rows
     tw = _twin()
     base_absent = set(tw.absent)
     for f in files:
         rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+        check_rows(rows, str(f))   # a re-proof keeps the plans: they must be at this geometry and these rules
         before, after = Counter(r["status"] for r in rows), Counter()
         for r in rows:
             ref = r.get("ref") or r.get("ref_raw")
@@ -290,7 +301,9 @@ def near_specs(seed: int, per_anchor: int, heldout: Path) -> list[dict]:
     pair, recorded as ``heldout_min_deg``), and the pairs end at the hub, so no pair equals a held-out leg."""
     from mcore_orc import kinematics as K
     hubs = [np.asarray(K.hub(False), float), np.asarray(K.hub(True), float)]
+    from twin_hashes import check_rows
     rows = [json.loads(x) for x in heldout.read_text().splitlines() if x.strip()]
+    check_rows(rows, str(heldout))   # the held-out set the starts stay away from: planned at these hashes too
     avoid = []
     for r in rows:
         for q in (r.get("q0"), r.get("q1")):
@@ -320,7 +333,12 @@ def near_specs(seed: int, per_anchor: int, heldout: Path) -> list[dict]:
 
 def stored_specs() -> list[dict]:
     from mcore_orc.cell import TRANSITS
+    from twin_hashes import current
     d = json.loads(TRANSITS.read_text(encoding="utf-8"))
+    want = current()
+    if (d.get("geometry"), d.get("plan_rules")) != (want["geometry"], want["plan_rules"]):
+        sys.exit(f"{TRANSITS.name}: stored legs at geometry {d.get('geometry')} / rules {d.get('plan_rules')}, the "
+                 f"checkout is at {want['geometry']} / {want['plan_rules']}: re-plan transits.json first")
     out = []
     for key, legs in d["legs"].items():
         tool, wafer, locs, _excl, own, lids = json.loads(key)
@@ -380,7 +398,19 @@ def _done_ids(path: Path) -> set[str]:
     return {json.loads(line)["id"] for line in path.read_text().splitlines() if line.strip()}
 
 
+def _stamped(job: dict, fn=None) -> dict:
+    res = fn(job)
+    _stamp(res["rows"])
+    return res
+
+
 def run(jobs: list[dict], fn, out: Path, workers: int) -> None:
+    from functools import partial
+
+    from twin_hashes import check_rows, read_rows
+    if out.exists():   # resuming: the rows already there must be at this checkout's hashes
+        check_rows(read_rows(out), str(out))
+    fn = partial(_stamped, fn=fn)
     done = _done_ids(out)
     todo = [j for j in jobs if j.get("id") not in done]
     print(f"{len(jobs)} jobs, {len(jobs) - len(todo)} already in {out.name}, {len(todo)} to run", flush=True)
@@ -389,7 +419,7 @@ def run(jobs: list[dict], fn, out: Path, workers: int) -> None:
         if workers > 1:
             with Pool(workers, initializer=_init) as pool:
                 for k, res in enumerate(pool.imap_unordered(fn, todo)):
-                    for row in res["rows"]:
+                    for row in res["rows"]:   # stamped in the worker (_stamp)
                         f.write(json.dumps(row) + "\n")
                     f.flush()
                     if k % 10 == 0:
@@ -405,8 +435,13 @@ def run(jobs: list[dict], fn, out: Path, workers: int) -> None:
 
 
 def summary(files: list[Path]) -> dict:
+    from twin_hashes import KEYS
     rows = [json.loads(line) for p in files for line in p.read_text().splitlines() if line.strip()]
-    out: dict = {"plane_item": "MCORE-266", "files": {p.name: p.stat().st_size for p in files},
+    hashes = sorted({tuple(r.get(k) for k in KEYS) for r in rows}, key=str)
+    if len(hashes) != 1 or None in hashes[0]:
+        sys.exit(f"summary: the store rows carry {len(hashes)} different twin hash pairs {hashes}; one store, one hash")
+    out: dict = {"plane_item": "MCORE-266", **dict(zip(KEYS, hashes[0])),
+                 "files": {p.name: p.stat().st_size for p in files},
                  "store_bytes": sum(p.stat().st_size for p in files), "groups": {}}
     groups: dict = {}
     for r in rows:
@@ -418,6 +453,7 @@ def summary(files: list[Path]) -> dict:
         proofs = [r["proof"] for r in rs if r.get("proof")]
         s = {"pairs": len(rs), "status": st, "ok": st.get("ok", 0),
              "cpu_h": round(sum(r.get("cpu_s", 0) + r.get("pool_cpu_s", 0) for r in rs) / 3600, 3),
+             "job_wall_h": round(sum(r.get("wall_s", 0) for r in rs) / 3600, 3),
              "plan_s_mean": round(float(np.mean([r["plan_s"] for r in rs])), 2) if rs else None,
              "plan_s_p95": round(float(np.percentile([r["plan_s"] for r in rs], 95)), 2) if rs else None,
              "intervals": sum(p["intervals"] for p in proofs), "bisected": sum(p["bisected"] for p in proofs),
@@ -477,9 +513,11 @@ def main() -> None:
         return
     if a.mode == "band":   # apply the band check to stores built before it existed (in place)
         from policy_eval import _twin, planner_tool, set_scene
+        from twin_hashes import check_rows
         tw = _twin()
         for f in a.files:
             rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+            check_rows(rows, str(f))
             n = 0
             for r in rows:
                 if r["status"] == "ok":
@@ -495,9 +533,11 @@ def main() -> None:
         reprove(a.files)
         return
     if a.mode == "gen0":
-        per = math.ceil(a.n / len(TOOLS) / 100)
+        batch = min(100, max(1, math.ceil(a.n / len(TOOLS))))
+        per = math.ceil(a.n / len(TOOLS) / batch)
+        pool = max(24, int(math.ceil(batch * 1.2)))
         jobs = [{"id": f"gen0-{tool}-{k}", "split": a.split, "tool": tool, "seed": a.seed * 1000 + 10 * k + i,
-                 "n": 100, "pool": 120} for i, tool in enumerate(TOOLS) for k in range(per)]
+                 "n": batch, "pool": pool} for i, tool in enumerate(TOOLS) for k in range(per)]
         done = {r.rsplit("-", 1)[0] for r in _done_ids(a.out)} if a.out.exists() else set()
         jobs = [j for j in jobs if f"{a.split}-g0-{j['tool']}-{j['seed']}" not in done]
         for j in jobs:

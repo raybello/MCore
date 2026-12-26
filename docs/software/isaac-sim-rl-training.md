@@ -16,6 +16,16 @@ Every evaluated path is checked by `mcore_twin_native` on the strict twin and by
 | 3 | articulated cell, tool payloads, full DR | 99.0 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
 | 4 | Pareto cycle time | 99.5 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
 
+### Run provenance
+
+| Gen | run ID | scenario | source commit | twin hashes (geom / rules) | checkpoint |
+|---|---|---|---|---|---|
+| 0 | `gen0` | Gen 0 · kinematic reach (residual, nominal) | `2902b8e2f58f` | pre-stamp | `model_99.pt` |
+| 1 | `gen1` | Gen 1 · full static cell (residual, nominal) | `012695cf0da3` | pre-stamp | `model_148.pt` |
+| 2 | `gen2` | Gen 2 · wafer-on-fork physics (residual, nominal) | `9594df79164b` | pre-stamp | `model_297.pt` |
+
+Superseded exploratory and failed Isaac runs (`gen0_stall`, `gen1_v1_failed`, `gen1_heuristic_gate`, `gen1_nominal`, `gen1_gap16`, `gen2_first116`, `gen2_regate`) are catalogued in [Design decisions](../simulation/framework/decisions.md#superseded-isaac-experiments).
+
 ## Training curves
 
 ![Training curves](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_training_curves.png)

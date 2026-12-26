@@ -172,7 +172,10 @@ def check_episode(rec: dict) -> dict:
     out["tilt_rate_at_loss"] = g.get("tilt_rate_at_loss")
     out["drop"] = g["drop"] > 0
     out["slip_fail"] = g["slip_fail"] > 0
-    out["success"] = (g["success"] > 0) and not out["violation"] and not out["drop"] and not out["slip_fail"]
+    # TransitCore sets g["success"]=0 and g["cause"]=5 when the episode reached the goal (or safe stop)
+    # after a conservative GPU-only twin flag. The native twin + interval proof decides violation here.
+    reached = (g["success"] > 0) or (int(g.get("cause", 0)) == 5)
+    out["success"] = reached and not out["violation"] and not out["drop"] and not out["slip_fail"]
     return out
 
 
@@ -264,6 +267,10 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--store", type=Path, nargs="*", default=[], help="held-out store: planning time per pair")
     a = ap.parse_args()
+    from twin_hashes import check_files, current
+    hashes = current()
+    if a.store:
+        check_files(a.store, hashes)
     d = json.loads(a.episodes.read_text())
     eps = [e for e in d["episodes"] if e.get("traj") is not None]   # split gate: only the kept (graded) subset
     plan_s = {}
@@ -280,7 +287,8 @@ def main() -> None:
         rows = [check_episode(e) for e in eps]
     for r in rows:
         r["plan_s"] = plan_s.get(r.get("pair"))
-    out = {"plane_item": "MCORE-266", "meta": d["meta"], "checker": "mcore_twin_native, strict twin, interval proof "
+    out = {"plane_item": "MCORE-266", "geometry": hashes["geometry"], "plan_rules": hashes["plan_rules"],
+           "meta": d["meta"], "checker": "mcore_twin_native, strict twin, interval proof "
            "to 0.05 mm of arc", "summary": summary(rows), "seconds": round(time.time() - t0, 1), "episodes": rows}
     a.json.write_text(json.dumps(out, indent=1))
     print(json.dumps(out["summary"], indent=1))

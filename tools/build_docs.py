@@ -470,6 +470,12 @@ def build_site(skip_typedoc: bool = False) -> None:
         if src.is_file():
             repo_to_doc[src] = f"manuals/{key}.md"
 
+    # Simulation and RL framework mapping (docs/simulation/framework/*.md -> simulation/framework/*.md)
+    sim_fw_dir = ROOT / "docs" / "simulation" / "framework"
+    if sim_fw_dir.is_dir():
+        for p in sorted(sim_fw_dir.glob("*.md")):
+            repo_to_doc[p.resolve()] = f"simulation/framework/{p.name}"
+
     # Copy all auto-generated visuals into build/mkdocs/assets/generated/
     gen_dst = OUT / "assets" / "generated"
     if GEN_VIS.is_dir():
@@ -973,6 +979,20 @@ flowchart TD
     # Python-Markdown requires 4-space indentation for nested lists; 2 spaces flattens sub-items into top-level tabs.
     for folder in ("meta", "simulation", "styles", "scripts"):
         shutil.copytree(ROOT / "docs" / folder, OUT / folder, dirs_exist_ok=True)
+    # Rewrite repo-relative links & copy referenced visuals in docs/simulation/framework/*.md while keeping front matter
+    if sim_fw_dir.is_dir():
+        for p in sorted(sim_fw_dir.glob("*.md")):
+            raw = p.read_text(encoding="utf-8", errors="replace")
+            fm = ""
+            body = raw
+            if raw.startswith("---\n"):
+                end = raw.find("\n---\n", 4)
+                if end != -1:
+                    fm = raw[: end + 5]
+                    body = raw[end + 5 :]
+            dst_doc = f"simulation/framework/{p.name}"
+            rewritten = rewrite_markdown(body, p, dst_doc, repo_to_doc)
+            write_doc(dst_doc, fm + rewritten)
 
     # BaseLoader reads the navigation without evaluating MkDocs' Python extension tags.
     config = yaml.load((ROOT / "mkdocs.yml").read_text(), Loader=yaml.BaseLoader)

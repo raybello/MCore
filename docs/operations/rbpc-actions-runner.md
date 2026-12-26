@@ -20,9 +20,10 @@ rights**, from a normal PowerShell window of the user `raymo`.
   * By hand (`workflow_dispatch`).
   * Never on pull requests.
 * **One job at a time.** The concurrency group is `rbpc-gpu`. The job waits up to 90 min while a training or
-  evaluation run holds the GPU (`p4_train`, `train_chunks`, `p4_eval`, `p4_gate`, `p4_tracking`, `camera_bridge`), then
-  fails with a message. Every step runs at BelowNormal priority (WSL calls at `nice 10`), as the RBPC resource rules
-  ask.
+  evaluation run holds the GPU (`p4_train`, `train_chunks`, `p4_eval`, `p4_gate`, `p4_tracking`, `camera_bridge`,
+  `mcore_isaac_rl.cli`, `mcore-rl`), then fails with a message. Local `mcore-rl` runs also verify the runner is idle
+  (`mcore-rl doctor`) and hold `.work/rbpc_gpu.lock`. Every step runs at BelowNormal priority (WSL calls at `nice 10`),
+  as the RBPC resource rules ask.
 * **Preset tooling only.** The job installs nothing: no setup-python, pip, conda, Isaac Sim or Isaac Lab installs, no
   WSL provisioning. It uses the environments RBPC already has. They are set once as job variables in the workflow:
   * `PY` = `C:\venvs\mcore-isaac\Scripts\python.exe` (Isaac Sim 5.1 + Isaac Lab 2.3.2, the training environment);

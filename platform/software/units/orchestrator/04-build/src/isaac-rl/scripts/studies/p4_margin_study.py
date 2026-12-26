@@ -27,7 +27,7 @@ import json
 import statistics as st
 from pathlib import Path
 
-PKG = Path(__file__).resolve().parents[1]
+PKG = Path(__file__).resolve().parents[2]
 OUT = PKG / "runs" / "p4" / "studies" / "margin_study.json"
 MARGINS = (0.5, 1.0, 2.0, 6.0)
 

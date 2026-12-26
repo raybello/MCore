@@ -38,7 +38,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-PKG = Path(__file__).resolve().parents[1]
+PKG = Path(__file__).resolve().parents[2]
 OUT = PKG / "runs" / "p4" / "gen2_regate" / "summary.json"
 VARIANTS = (("gate2", "vacuum on"), ("gate2_loss", "vacuum loss at 5-95 %"), ("gate2_grav", "gravity-only hold"),
             ("slip_control", "control: gravity-only, mu 0.05"))

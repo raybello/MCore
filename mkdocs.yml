@@ -112,7 +112,19 @@ extra:
     Simulation setup: manuals/software/simulation-setup.md
     Isaac Sim and Isaac Lab: manuals/software/isaac-sim-rl.md
     Isaac training report: manuals/software/isaac-sim-rl-training.md
-    # RL training framework:
-    #   Overview: simulation/framework/index.md
+    RL training framework:
+      Overview: simulation/framework/index.md
+      Quick start: simulation/framework/quick-start.md
+      Machine setup and doctor: simulation/framework/machine-setup.md
+      Experiment config reference: simulation/framework/config-reference.md
+      CLI reference: simulation/framework/cli-reference.md
+      Data stores: simulation/framework/data-stores.md
+      Training: simulation/framework/training.md
+      Gates and exit bars: simulation/framework/gates.md
+      Models and publishing: simulation/framework/models-and-publishing.md
+      Using a policy in SW-ORC: simulation/framework/sw-orc-export.md
+      Adding a new task: simulation/framework/adding-a-task.md
+      Troubleshooting: simulation/framework/troubleshooting.md
+      Design decisions: simulation/framework/decisions.md
 
 copyright: "MCore — Open Hardware & Software (ADR-0007)"

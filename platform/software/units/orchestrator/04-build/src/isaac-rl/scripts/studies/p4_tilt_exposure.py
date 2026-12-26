@@ -32,7 +32,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-PKG = Path(__file__).resolve().parents[1]
+PKG = Path(__file__).resolve().parents[2]
 DATA = PKG / "benchmarks" / "p4_tilt_exposure.json"
 ENV = PKG / "benchmarks" / "p4_vacuum_envelope.json"
 MU = np.round(np.linspace(0.12, 0.35, 24), 3)

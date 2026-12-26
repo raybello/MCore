@@ -1,0 +1,4 @@
+base_experiment: smoke.yaml
+matrix:
+  training.seed: [266, 267]
+  training.ppo.learning_rate: [0.0001, 0.0003]

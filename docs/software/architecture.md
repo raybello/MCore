@@ -77,7 +77,7 @@ Sources: SW-ORC architecture [design §3](../../platform/software/units/orchestr
 | MCB-C prealigner (WIO-PAL) | [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/) (board) | G-code board with `M130`/`M131` prealign calls | ELC-MCB | simulated in SW-ORC only (`mcb_c_sim`, [`devices/gcode.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/gcode.py)) | firmware planned (04-build), [MCORE-230](https://plane.raybello.com/voltpak/browse/MCORE-230/) |
 | ELC-TMB test board | [MCORE-51](https://plane.raybello.com/voltpak/browse/MCORE-51/) | SMU + 16-needle relay matrix, JSON-lines | ELC-TMB | simulated in SW-ORC only (`TmbSim`, [`devices/tmb.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/tmb.py)) | unit in requirements; firmware planned |
 | reBot B601-DM arm | [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) (ARM-INT) | vendor SDK over USB-CAN, wrapped by the ARM-INT `rebot_driver` (ICD-06 §6.5) | Damiao drives in the arm | SW-ORC `ArmDriver` + `ArmSim` ([`devices/arm.py`](../../platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py)) | `rebot_driver` planned (04-build), [ARM-INT design §7](../../stations/arm-station/units/arm-integration/02-design/design.md) |
-| **isaac-rl** (SW-ORC Physics Sim) | [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) epic | NVIDIA Isaac Sim 5.1.0 + Isaac Lab v2.3.2 pipeline: CAD-to-USD, PhysX 5 wafer-on-fork physics, RTX cameras, CMDP RL arm motion; pure-Python config package (`mcore_isaac_rl`) in core CI; GPU simulation on RBPC | RBPC (Windows 11 Pro, RTX 5070 Ti); `mcore_isaac_rl` on any Python 3.11+ machine | [`04-build/src/isaac-rl/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/) | Phases 0–2 merged (PRs #99–#101, [ADR-0025](../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md)); Phases 3–7 planned; see [Isaac Sim & RL arm motion](isaac-sim-rl.md) |
+| **isaac-rl** (SW-ORC Physics Sim) | [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) epic | NVIDIA Isaac Sim 5.1.0 + Isaac Lab v2.3.2 pipeline and `mcore-rl` training framework: CAD-to-USD, PhysX 5 wafer-on-fork physics, RTX cameras, GPU twin clearance, CMDP RL arm motion; pure-Python config/framework package (`mcore_isaac_rl`) in core CI; GPU simulation on RBPC | RBPC (Windows 11 Pro, RTX 5070 Ti); `mcore_isaac_rl` on any Python 3.11+ machine | [`04-build/src/isaac-rl/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/) | Live phase status generated in [§1.2 below](#12-isaac-sim-rl-phase-status) ([ADR-0025](../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md)); see [Isaac Sim & RL arm motion](isaac-sim-rl.md) and [Isaac Sim RL training](isaac-sim-rl-training.md) |
 
 ### 1.1 SW-ORC modules
 
@@ -95,6 +95,24 @@ Sources: SW-ORC architecture [design §3](../../platform/software/units/orchestr
 One code path serves the real and the simulated cell: the engine and every station process wait only on
 `clock.sleep()`, and the simulated clock advances virtual time when every actor is asleep
 ([design §3.2](../../platform/software/units/orchestrator/02-design/design.md)).
+
+<!-- BEGIN ISAAC_PHASE_STATUS -->
+### 1.2 Isaac Sim & RL phase status
+
+Generated from `mcore_isaac_rl.manifest.PHASE_ROADMAP` and live committed evidence by `mcore-rl docs generate` (never hand-edited).
+
+| Phase | Plane | Scope | Status | Latest evidence |
+|---|---|---|---|---|
+| **P0** | [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) | Provisioning & ADR-0025 (RBPC native Windows 11, 1024-env smoke baseline) | verified | [`p0_rbpc_baseline.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p0_rbpc_baseline.md) |
+| **P1** | [MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) | CAD-to-USD pipeline & articulated 30-unit cell | verified | [`p1_fk_parity.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p1_fk_parity.md) |
+| **P2** | [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) | PhysX 5 wafer-on-fork slip/tilt, vacuum & B601-DM dynamics | verified | [`p2_physics_validation.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2_physics_validation.md) |
+| **P2b** | [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) | Realtime RTX camera simulation (PRS-OPT, FDR-UPC, cam-spare) & SW-ORC/SW-VIS bridge | verified | [`p2b_cameras.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2b_cameras.md) |
+| **P3** | [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) | Hard safety constraints, GPU clearance engine & CMDP | verified | [`p3_clearance_parity.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p3_clearance_parity.md) |
+| **P4** | [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) | Isaac Lab training harness, Gen 0-4 curriculum & full DR | in progress (Gen 0, Gen 1, Gen 2 passed; `mcore-rl` framework ready) | [`p4_gates.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p4_gates.md) |
+| **P5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | Model registry, generation versioning & reproducibility manifests | registry active (`mcore-rl` model cards) | [`model_card.json (registry)`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/models/arm_transit/gen2/v1/model_card.json) |
+| **P6** | [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) | Independent validation harness, 10k MC stress & C++ twin parity | planned (04-build) | – |
+| **P7** | [MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/) | Runtime safety shield, SW-ORC/SW-UI ONNX integration & sim-to-real calibration | planned (04-build) | – |
+<!-- END ISAAC_PHASE_STATUS -->
 
 ## 2. Process and deployment view
 

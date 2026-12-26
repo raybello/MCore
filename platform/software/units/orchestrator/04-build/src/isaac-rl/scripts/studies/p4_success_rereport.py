@@ -18,7 +18,7 @@ import json
 import sys
 from pathlib import Path
 
-PKG = Path(__file__).resolve().parents[1]
+PKG = Path(__file__).resolve().parents[2]
 REPO = PKG.parents[6]
 WORK = REPO / ".work" / "p4"
 

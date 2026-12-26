@@ -44,29 +44,30 @@ def main() -> None:
     gens = sorted((p for p in RUNS.glob("gen*") if p.name[3:].isdigit() and (p / "metrics.jsonl").exists()),
                   key=lambda p: int(p.name[3:]))
     if a.cpu:
+        run("-m", "mcore_isaac_rl.cli", "docs", "generate")
         run("scripts/p4_vacuum_envelope.py")
         if (RUNS / "gen0_stall" / "metrics.jsonl").exists():
-            run("scripts/p4_stall.py")
+            run("scripts/studies/p4_stall.py")
         if gens:
             run("scripts/p4_plots.py", "--runs", *[str(p) for p in gens], "--out", "img/p4_training_curves.png")
         if (RUNS / "gen1_v1_failed" / "eval_summary.json").exists():
-            run("scripts/p4_gate_compare.py")
+            run("scripts/studies/p4_gate_compare.py")
         if (RUNS / "studies" / "margin_study.json").exists():
-            run("scripts/p4_margin_study.py", "--plot")
+            run("scripts/studies/p4_margin_study.py", "--plot")
         if (PKG / "benchmarks" / "p4_tilt_exposure.json").exists():
-            run("scripts/p4_tilt_exposure.py")
+            run("scripts/studies/p4_tilt_exposure.py")
         if (PKG / "benchmarks" / "p4_ff_study.json").exists():
-            run("scripts/p4_ff_study.py")
+            run("scripts/studies/p4_ff_study.py")
         if (PKG.parents[2] / "02-design" / "calcs" / "plan_clearance_margin.data.json").exists():
-            run("scripts/p4_tracking_envelope.py")   # the SW-ORC plan clearance margin's DR envelope (Q18)
+            run("scripts/studies/p4_tracking_envelope.py")   # the SW-ORC plan clearance margin's DR envelope (Q18)
         if (RUNS / "gen2_regate" / "summary.json").exists():
-            run("scripts/p4_gen2_regate.py")
+            run("scripts/studies/p4_gen2_regate.py")
         for f in sorted((PKG / "benchmarks").glob("p4_timing_*.json")):   # policy vs TOPP-RA baseline
-            run("scripts/p4_timing_plot.py", "--tag", f.stem[len("p4_timing_"):])
+            run("scripts/studies/p4_timing_plot.py", "--tag", f.stem[len("p4_timing_"):])
         if (PKG / "benchmarks" / "p4_margin_gap_points.json").exists():
-            run("scripts/p4_margin_gap_plot.py")
+            run("scripts/studies/p4_margin_gap_plot.py")
         if (RUNS / "studies" / "tracking_study.json").exists():
-            run("scripts/p4_tracking_study.py", "--plot")
+            run("scripts/studies/p4_tracking_study.py", "--plot")
         for p in gens:
             if (p / "tracking.json").exists():
                 run("scripts/p4_tracking.py", "--plot", str(p / "tracking.json"))

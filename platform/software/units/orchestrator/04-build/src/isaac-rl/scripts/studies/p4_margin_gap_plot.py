@@ -31,7 +31,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-PKG = Path(__file__).resolve().parents[1]
+PKG = Path(__file__).resolve().parents[2]
 POINTS = PKG / "benchmarks" / "p4_margin_gap_points.json"
 SUMMARY = PKG / "benchmarks" / "p4_margin_gap.json"
 KEEP_BELOW_MM = 5.0

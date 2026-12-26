@@ -32,24 +32,24 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PKG = HERE.parent
 BENCH = PKG.parent / "twin-native" / "bench"
-WSL_SITE = "$HOME/build/p4/site"
-WSL_PY = "$HOME/venvs/mcore-twin/bin/python"
 BELOW_NORMAL = 0x00004000
+if str(PKG) not in sys.path:
+    sys.path.insert(0, str(PKG))
 
-
-def wsl_path(p: Path) -> str:
-    p = p.resolve()
-    return "/mnt/" + p.drive[0].lower() + p.as_posix()[2:]
+from mcore_isaac_rl.framework.runtime import run_wsl_python, wsl_path  # noqa: E402
 
 
 def wsl(cmd: str, log: Path) -> None:
-    root = wsl_path(PKG.parents[6])
-    full = (f"cd {root} && export TMPDIR=$PWD/.work/tmp PYTHONPATH={WSL_SITE} MCORE_ORC_TWIN_THREADS=1 && "
-            f"nice -n 10 {WSL_PY} {cmd}")
-    with log.open("a") as f:
-        rc = subprocess.run(["wsl", "-e", "bash", "-lc", full], stdout=f, stderr=subprocess.STDOUT).returncode
-    if rc != 0:
-        sys.exit(f"WSL step failed ({rc}): {cmd}; see {log}")
+    """Run a WSL native-twin Python command through the single verified ``~/venvs/mcore-twin`` build.
+
+    Never sets ``PYTHONPATH`` to ``~/build/p4/site`` (fixes MCORE-266 stale-twin bug).
+    """
+    import shlex
+
+    try:
+        run_wsl_python(shlex.split(cmd), log_path=log)
+    except RuntimeError as exc:
+        sys.exit(str(exc))
 
 
 def main() -> None:

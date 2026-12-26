@@ -1,0 +1,41 @@
+schema_version: 1
+name: gen2_repro
+description: >-
+  Re-gate the committed Gen 2 model (arm_transit/gen2/v1, model_297.pt) at the current
+  twin geometry and plan-rules hashes to prove the framework reproduces the Gen 2 result.
+task: arm_transit
+generation: 2
+parent_model: arm_transit/gen2/v1
+allow_prior_parent_hash: true
+
+data:
+  train_stores: []
+  heldout_store: fresh
+  heldout_plan:
+    mode: plan
+    n: 900
+    seed: 9266
+    workers: 3
+    for_gen: 2
+
+training:
+  iterations: 0
+  num_envs: 256
+  seed: 266
+
+gate:
+  mode: native
+  episodes: null
+  seed: 9266
+  workers: 3
+  allow_smoke_bar: false
+
+publish:
+  enabled: false
+
+render:
+  cpu: false
+  gifs: false
+
+export:
+  enabled: false

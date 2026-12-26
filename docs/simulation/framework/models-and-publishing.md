@@ -1,0 +1,66 @@
+---
+title: Models and publishing
+description: Register committed model cards, publish compact run summaries, and regenerate CI visuals cleanly.
+---
+
+# Models and publishing
+
+Publish compact, reproducible run summaries into `isaac-rl/runs/p4/`, commit small JSON model cards under `isaac-rl/models/`, and keep CI visual regeneration deterministic and noise-free.
+
+## Before you start
+
+Finish a gated run so `gate/native.json` (or `gate/split_gate.json`) and `gate/gate.json` exist with matching checkout `(geometry, plan_rules)` hashes. Never commit `.pt`, `.onnx`, or raw `.jsonl` binaries to plain git.
+
+!!! note "Single source of truth for results"
+    The MkDocs results page (`docs/software/isaac-sim-rl-training.md`), training plots, and rollout GIFs are generated strictly from committed run summaries in `isaac-rl/runs/p4/` — never edited by hand and never retrained in CI.
+
+## Model registry and provenance
+
+Follow how weights stay outside git while small JSON manifests and cards capture full hash provenance in git.
+
+```mermaid
+flowchart TD
+    Run[Completed gated run] --> Pub[mcore-rl publish]
+    Pub --> Sum[runs/p4/genN/ · metrics, eval_summary, rollouts, manifest]
+    Pub --> Card[models/<task>/genN/<ver>/model_card.json]
+    Sum --> CPU[CI cell-render · p4_render_all --cpu]
+    Sum --> GPU[CI isaac-rl-visuals · p4_render_all --gifs]
+    GPU --> Dedupe[tools/visuals_dedupe.py --apply]
+```
+
+![Registries and content-addressed hash provenance across tasks, data stores, and model cards](img/registries-provenance.svg)
+
+## Model cards
+
+Each model card under `isaac-rl/models/<task>/gen<N>/<version>/model_card.json` records:
+
+* `model_id` (e.g. `arm_transit/gen2/v1`), `parent_model`, `generation`, `version`
+* `geometry` and `plan_rules` hashes (plus `trained_at_hashes` when re-gated at a newer geometry)
+* `checkpoint_name`, `checkpoint_sha256`, `weights_uri` (local `.work` or GitHub release asset)
+* `gate_results`, `training_gpu_hours`, `iterations`, `git_commit`, `created_at`
+
+Inspect registered models:
+
+```powershell
+C:\venvs\mcore-orc\Scripts\python.exe -m mcore_isaac_rl.cli models
+```
+
+## Publishing and rendering
+
+```powershell
+# Publish run summary and register model card
+C:\venvs\mcore-orc\Scripts\python.exe -m mcore_isaac_rl.cli publish `
+  experiments\arm_transit\gen3_finetune.yaml --run-id g3_run1
+
+# Regenerate CPU plots, SVG framework diagrams, and MkDocs results page
+C:\venvs\mcore-orc\Scripts\python.exe -m mcore_isaac_rl.cli render --cpu
+
+# Regenerate rollout GIFs on RBPC GPU
+C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli render --gifs
+```
+
+On pushes to `main`, `.github/workflows/isaac-rl-visuals.yml` runs `tools/visuals_dedupe.py --apply` before committing so unchanged inputs produce zero diff commits.
+
+![Gen 2 wafer-on-fork policy rollout animation rendered from committed rollout trajectories and native verdicts](../../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_gen2_rollouts.gif)
+
+Continue to [Using a policy in SW-ORC](sw-orc-export.md).
