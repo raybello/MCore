@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -31,6 +32,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+SCRIPTS_DIR = Path(__file__).resolve().parents[1]
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
 PKG = Path(__file__).resolve().parents[2]
 POINTS = PKG / "benchmarks" / "p4_margin_gap_points.json"
 SUMMARY = PKG / "benchmarks" / "p4_margin_gap.json"

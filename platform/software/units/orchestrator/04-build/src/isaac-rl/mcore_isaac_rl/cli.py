@@ -36,6 +36,13 @@ from .sources import find_repo_root
 PKG_ROOT = Path(__file__).resolve().parents[1]
 
 
+class _FixedHelpFormatter(argparse.HelpFormatter):
+    """Deterministic help formatter independent of terminal width and OS."""
+
+    def __init__(self, prog: str) -> None:
+        super().__init__(prog, width=110)
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Construct the ``mcore-rl`` CLI parser (also used to auto-generate CLI Reference docs)."""
     ap = argparse.ArgumentParser(
@@ -44,13 +51,16 @@ def build_parser() -> argparse.ArgumentParser:
             "MCore RL training framework: doctor, data stores, resumable training, "
             "gates, publishing, rendering, SW-ORC export, and pipelines."
         ),
+        formatter_class=_FixedHelpFormatter,
     )
     sub = ap.add_subparsers(dest="command", required=True)
+    _fc = {"formatter_class": _FixedHelpFormatter}
 
     # doctor
     p_doc = sub.add_parser(
         "doctor",
         help="Check venvs, lock hash, GPU, WSL native twin stamp, runner idle, disk, hashes, and vendor meshes.",
+        **_fc,
     )
     p_doc.add_argument("--json", action="store_true", help="Print structured JSON instead of a human report.")
     p_doc.add_argument("--cpu-only", action="store_true", help="Run CPU/checkout checks only (skip GPU and WSL).")
@@ -59,10 +69,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_data = sub.add_parser(
         "data",
         help="Plan, filter, reprove, summarize, or inspect content-addressed stores (calls WSL safely).",
+        **_fc,
     )
     dsub = p_data.add_subparsers(dest="data_cmd", required=True)
 
-    p_plan = dsub.add_parser("plan", help="Plan a training or held-out store in WSL using the verified native twin.")
+    p_plan = dsub.add_parser(
+        "plan",
+        help="Plan a training or held-out store in WSL using the verified native twin.",
+        **_fc,
+    )
     p_plan.add_argument("--task", default="arm_transit", help="Registered task name (default: arm_transit).")
     p_plan.add_argument("--store-id", required=True, help="Registry ID under data/<task>/<store-id>/.")
     p_plan.add_argument("--split", choices=["train", "heldout"], default="train", help="Dataset split.")
@@ -75,7 +90,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_plan.add_argument("--no-recipe", action="store_true", help="Held-out only: skip recipe transit legs.")
     p_plan.add_argument("--band", action="store_true", help="Run shutter-band filtering after planning.")
 
-    p_near = dsub.add_parser("near", help="Plan near-station training starts staying clear of a held-out store.")
+    p_near = dsub.add_parser("near", help="Plan near-station training starts staying clear of a held-out store.", **_fc)
     p_near.add_argument("--task", default="arm_transit")
     p_near.add_argument("--store-id", required=True)
     p_near.add_argument("--heldout", type=Path, required=True, help="Held-out JSONL file to keep clear of.")
@@ -84,31 +99,35 @@ def build_parser() -> argparse.ArgumentParser:
     p_near.add_argument("--workers", type=int, default=2)
     p_near.add_argument("--no-band", action="store_true", help="Skip shutter-band filter after planning.")
 
-    p_band = dsub.add_parser("band", help="Apply shutter-band filtering in place on store JSONL files.")
+    p_band = dsub.add_parser("band", help="Apply shutter-band filtering in place on store JSONL files.", **_fc)
     p_band.add_argument("files", nargs="+", type=Path)
 
-    p_rep = dsub.add_parser("reprove", help="Re-run the native interval proof in place on planned store files.")
+    p_rep = dsub.add_parser("reprove", help="Re-run the native interval proof in place on planned store files.", **_fc)
     p_rep.add_argument("files", nargs="+", type=Path)
 
-    p_sum = dsub.add_parser("summary", help="Summarize store files (groups, CPU-hours, margins, hashes).")
+    p_sum = dsub.add_parser("summary", help="Summarize store files (groups, CPU-hours, margins, hashes).", **_fc)
     p_sum.add_argument("files", nargs="+", type=Path)
     p_sum.add_argument("--json", type=Path, default=None, help="Optional output JSON path.")
 
-    p_dlist = dsub.add_parser("list", help="List registered data stores and their twin hashes.")
+    p_dlist = dsub.add_parser("list", help="List registered data stores and their twin hashes.", **_fc)
     p_dlist.add_argument("--task", default=None)
 
-    p_dver = dsub.add_parser("verify", help="Verify a registered store's manifest, file SHA-256, and row twin hashes.")
+    p_dver = dsub.add_parser(
+        "verify",
+        help="Verify a registered store's manifest, file SHA-256, and row twin hashes.",
+        **_fc,
+    )
     p_dver.add_argument("--task", default="arm_transit")
     p_dver.add_argument("--store-id", required=True)
 
     # train
-    p_tr = sub.add_parser("train", help="Run resumable chunked training for an experiment YAML.")
+    p_tr = sub.add_parser("train", help="Run resumable chunked training for an experiment YAML.", **_fc)
     p_tr.add_argument("experiment", type=Path, help="Path to experiment YAML.")
     p_tr.add_argument("--run-id", default=None, help="Existing or new run ID.")
     p_tr.add_argument("--set", dest="overrides", action="append", default=[], help="Override key=value (repeatable).")
 
     # gate
-    p_gate = sub.add_parser("gate", help="Run a GPU, native, or paired split gate.")
+    p_gate = sub.add_parser("gate", help="Run a GPU, native, or paired split gate.", **_fc)
     p_gate.add_argument("mode", choices=["gpu", "native", "split"], help="Gate mode.")
     p_gate.add_argument("experiment", type=Path, help="Path to experiment YAML.")
     p_gate.add_argument("--run-id", default=None)
@@ -117,18 +136,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate.add_argument("--set", dest="overrides", action="append", default=[])
 
     # publish
-    p_pub = sub.add_parser("publish", help="Publish a run summary into runs/p4/ and optionally register a model card.")
+    p_pub = sub.add_parser(
+        "publish",
+        help="Publish a run summary into runs/p4/ and optionally register a model card.",
+        **_fc,
+    )
     p_pub.add_argument("experiment", type=Path)
     p_pub.add_argument("--run-id", required=True)
     p_pub.add_argument("--set", dest="overrides", action="append", default=[])
 
     # render
-    p_ren = sub.add_parser("render", help="Regenerate Phase 4 plots, SVG diagrams, reports, and rollout GIFs.")
+    p_ren = sub.add_parser("render", help="Regenerate Phase 4 plots, SVG diagrams, reports, and rollout GIFs.", **_fc)
     p_ren.add_argument("--cpu", action="store_true", help="Run CPU plots, SVG diagrams, and reports.")
     p_ren.add_argument("--gifs", action="store_true", help="Run rollout GIF renders.")
 
     # export
-    p_exp = sub.add_parser("export", help="Export a trained policy into SW-ORC's mcore_orc.timing rl-policy slot.")
+    p_exp = sub.add_parser(
+        "export",
+        help="Export a trained policy into SW-ORC's mcore_orc.timing rl-policy slot.",
+        **_fc,
+    )
     src_g = p_exp.add_mutually_exclusive_group(required=True)
     src_g.add_argument("--model", dest="model_id", default=None, help="Registered model ID (<task>/gen<N>/<version>).")
     src_g.add_argument("--ckpt", type=Path, default=None, help="Direct checkpoint path.")
@@ -137,7 +164,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_exp.add_argument("--verify", action="store_true", help="Register in mcore_orc.timing and verify clamp.")
 
     # status
-    p_st = sub.add_parser("status", help="Show stage status, iteration, ETA, and last metrics for a run or all runs.")
+    p_st = sub.add_parser(
+        "status",
+        help="Show stage status, iteration, ETA, and last metrics for a run or all runs.",
+        **_fc,
+    )
     p_st.add_argument("run_dir", nargs="?", type=Path, default=None, help="Run directory path.")
     p_st.add_argument("--task", default=None)
     p_st.add_argument("--experiment", default=None)
@@ -146,9 +177,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_st.add_argument("--json", action="store_true")
 
     # pipeline
-    p_pipe = sub.add_parser("pipeline", help="Run or inspect the full stage-graph pipeline.")
+    p_pipe = sub.add_parser("pipeline", help="Run or inspect the full stage-graph pipeline.", **_fc)
     psub = p_pipe.add_subparsers(dest="pipe_cmd", required=True)
-    p_prun = psub.add_parser("run", help="Run an experiment end-to-end, resuming from the last finished stage.")
+    p_prun = psub.add_parser("run", help="Run an experiment end-to-end, resuming from the last finished stage.", **_fc)
     p_prun.add_argument("experiment", type=Path, help="Path to experiment YAML.")
     p_prun.add_argument("--run-id", default=None, help="Run ID (re-use to resume an interrupted run).")
     p_prun.add_argument("--from", dest="from_stage", default=None, help="Start at this stage.")
@@ -156,20 +187,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_prun.add_argument("--set", dest="overrides", action="append", default=[], help="Override key=value (repeatable).")
 
     # study
-    p_study = sub.add_parser("study", help="Run a declarative parameter sweep YAML.")
+    p_study = sub.add_parser("study", help="Run a declarative parameter sweep YAML.", **_fc)
     p_study.add_argument("sweep", type=Path, help="Path to sweep YAML.")
     p_study.add_argument("--dry-run", action="store_true", help="Validate and list variants without running.")
 
     # models
-    p_mod = sub.add_parser("models", help="Inspect registered model cards.")
+    p_mod = sub.add_parser("models", help="Inspect registered model cards.", **_fc)
     p_mod.add_argument("--task", default=None)
     p_mod.add_argument("--json", action="store_true")
 
     # docs
-    p_docs = sub.add_parser("docs", help="Generate live Config Reference, CLI Reference, and SVG diagrams.")
+    p_docs = sub.add_parser("docs", help="Generate live Config Reference, CLI Reference, and SVG diagrams.", **_fc)
     d2sub = p_docs.add_subparsers(dest="docs_cmd", required=True)
-    p_dgen = d2sub.add_parser("generate", help="Regenerate config-reference.md, cli-reference.md, and SVG diagrams.")
-    p_dgen.add_argument("--out-dir", type=Path, default=None, help="Target docs/rl-framework directory.")
+    p_dgen = d2sub.add_parser(
+        "generate",
+        help="Regenerate config-reference.md, cli-reference.md, and SVG diagrams.",
+        **_fc,
+    )
+    p_dgen.add_argument("--out-dir", type=Path, default=None, help="Target docs/simulation/framework directory.")
 
     return ap
 

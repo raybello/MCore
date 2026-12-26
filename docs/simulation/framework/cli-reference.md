@@ -20,33 +20,27 @@ C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli <command>
 ## Top-level help
 
 ```text
-usage: mcore-rl [-h]
-                {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,docs} ...
+usage: mcore-rl [-h] {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,docs} ...
 
-MCore RL training framework: doctor, data stores, resumable training, gates,
-publishing, rendering, SW-ORC export, and pipelines.
+MCore RL training framework: doctor, data stores, resumable training, gates, publishing, rendering, SW-ORC
+export, and pipelines.
 
 positional arguments:
   {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,docs}
-    doctor              Check venvs, lock hash, GPU, WSL native twin stamp,
-                        runner idle, disk, hashes, and vendor meshes.
-    data                Plan, filter, reprove, summarize, or inspect content-
-                        addressed stores (calls WSL safely).
+    doctor              Check venvs, lock hash, GPU, WSL native twin stamp, runner idle, disk, hashes, and
+                        vendor meshes.
+    data                Plan, filter, reprove, summarize, or inspect content-addressed stores (calls WSL
+                        safely).
     train               Run resumable chunked training for an experiment YAML.
     gate                Run a GPU, native, or paired split gate.
-    publish             Publish a run summary into runs/p4/ and optionally
-                        register a model card.
-    render              Regenerate Phase 4 plots, SVG diagrams, reports, and
-                        rollout GIFs.
-    export              Export a trained policy into SW-ORC's mcore_orc.timing
-                        rl-policy slot.
-    status              Show stage status, iteration, ETA, and last metrics
-                        for a run or all runs.
+    publish             Publish a run summary into runs/p4/ and optionally register a model card.
+    render              Regenerate Phase 4 plots, SVG diagrams, reports, and rollout GIFs.
+    export              Export a trained policy into SW-ORC's mcore_orc.timing rl-policy slot.
+    status              Show stage status, iteration, ETA, and last metrics for a run or all runs.
     pipeline            Run or inspect the full stage-graph pipeline.
     study               Run a declarative parameter sweep YAML.
     models              Inspect registered model cards.
-    docs                Generate live Config Reference, CLI Reference, and SVG
-                        diagrams.
+    docs                Generate live Config Reference, CLI Reference, and SVG diagrams.
 
 options:
   -h, --help            show this help message and exit
@@ -70,19 +64,13 @@ usage: mcore-rl data [-h] {plan,near,band,reprove,summary,list,verify} ...
 
 positional arguments:
   {plan,near,band,reprove,summary,list,verify}
-    plan                Plan a training or held-out store in WSL using the
-                        verified native twin.
-    near                Plan near-station training starts staying clear of a
-                        held-out store.
-    band                Apply shutter-band filtering in place on store JSONL
-                        files.
-    reprove             Re-run the native interval proof in place on planned
-                        store files.
-    summary             Summarize store files (groups, CPU-hours, margins,
-                        hashes).
+    plan                Plan a training or held-out store in WSL using the verified native twin.
+    near                Plan near-station training starts staying clear of a held-out store.
+    band                Apply shutter-band filtering in place on store JSONL files.
+    reprove             Re-run the native interval proof in place on planned store files.
+    summary             Summarize store files (groups, CPU-hours, margins, hashes).
     list                List registered data stores and their twin hashes.
-    verify              Verify a registered store's manifest, file SHA-256,
-                        and row twin hashes.
+    verify              Verify a registered store's manifest, file SHA-256, and row twin hashes.
 
 options:
   -h, --help            show this help message and exit
@@ -91,11 +79,9 @@ options:
 ### `mcore-rl data plan`
 
 ```text
-usage: mcore-rl data plan [-h] [--task TASK] --store-id STORE_ID
-                          [--split {train,heldout}] [--mode {plan,gen0}]
-                          [--n N] [--seed SEED] [--workers WORKERS]
-                          [--for-gen FOR_GEN] [--no-stored] [--no-recipe]
-                          [--band]
+usage: mcore-rl data plan [-h] [--task TASK] --store-id STORE_ID [--split {train,heldout}]
+                          [--mode {plan,gen0}] [--n N] [--seed SEED] [--workers WORKERS] [--for-gen FOR_GEN]
+                          [--no-stored] [--no-recipe] [--band]
 
 options:
   -h, --help            show this help message and exit
@@ -116,10 +102,8 @@ options:
 ### `mcore-rl data near`
 
 ```text
-usage: mcore-rl data near [-h] [--task TASK] --store-id STORE_ID
-                          --heldout HELDOUT [--seed SEED]
-                          [--per-anchor PER_ANCHOR] [--workers WORKERS]
-                          [--no-band]
+usage: mcore-rl data near [-h] [--task TASK] --store-id STORE_ID --heldout HELDOUT [--seed SEED]
+                          [--per-anchor PER_ANCHOR] [--workers WORKERS] [--no-band]
 
 options:
   -h, --help            show this help message and exit
@@ -207,8 +191,7 @@ options:
 ## `mcore-rl gate`
 
 ```text
-usage: mcore-rl gate [-h] [--run-id RUN_ID] [--ckpt CKPT] [--model MODEL_ID]
-                     [--set OVERRIDES]
+usage: mcore-rl gate [-h] [--run-id RUN_ID] [--ckpt CKPT] [--model MODEL_ID] [--set OVERRIDES]
                      {gpu,native,split} experiment
 
 positional arguments:
@@ -251,8 +234,7 @@ options:
 ## `mcore-rl export`
 
 ```text
-usage: mcore-rl export [-h] (--model MODEL_ID | --ckpt CKPT) --out OUT
-                       [--slot SLOT] [--verify]
+usage: mcore-rl export [-h] (--model MODEL_ID | --ckpt CKPT) --out OUT [--slot SLOT] [--verify]
 
 options:
   -h, --help        show this help message and exit
@@ -266,8 +248,7 @@ options:
 ## `mcore-rl status`
 
 ```text
-usage: mcore-rl status [-h] [--task TASK] [--experiment EXPERIMENT]
-                       [--run-id RUN_ID] [--all] [--json]
+usage: mcore-rl status [-h] [--task TASK] [--experiment EXPERIMENT] [--run-id RUN_ID] [--all] [--json]
                        [run_dir]
 
 positional arguments:
@@ -289,8 +270,7 @@ usage: mcore-rl pipeline [-h] {run} ...
 
 positional arguments:
   {run}
-    run       Run an experiment end-to-end, resuming from the last finished
-              stage.
+    run       Run an experiment end-to-end, resuming from the last finished stage.
 
 options:
   -h, --help  show this help message and exit
@@ -299,8 +279,7 @@ options:
 ### `mcore-rl pipeline run`
 
 ```text
-usage: mcore-rl pipeline run [-h] [--run-id RUN_ID] [--from FROM_STAGE]
-                             [--to TO_STAGE] [--set OVERRIDES]
+usage: mcore-rl pipeline run [-h] [--run-id RUN_ID] [--from FROM_STAGE] [--to TO_STAGE] [--set OVERRIDES]
                              experiment
 
 positional arguments:
@@ -345,8 +324,7 @@ usage: mcore-rl docs [-h] {generate} ...
 
 positional arguments:
   {generate}
-    generate  Regenerate config-reference.md, cli-reference.md, and SVG
-              diagrams.
+    generate  Regenerate config-reference.md, cli-reference.md, and SVG diagrams.
 
 options:
   -h, --help  show this help message and exit
@@ -359,7 +337,7 @@ usage: mcore-rl docs generate [-h] [--out-dir OUT_DIR]
 
 options:
   -h, --help         show this help message and exit
-  --out-dir OUT_DIR  Target docs/rl-framework directory.
+  --out-dir OUT_DIR  Target docs/simulation/framework directory.
 ```
 
 Continue to [Data stores](data-stores.md).
