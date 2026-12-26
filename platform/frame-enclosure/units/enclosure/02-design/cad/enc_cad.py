@@ -211,11 +211,27 @@ co = E.CAB_OPEN
 sk_r = box(1000 - po - 6, 1000 - po, po + 6, 850 - po - 6, sz0, sz1).cut(box(980, 1005, co["y0"], co["y1"], co["z0"], co["z1"] + 1))
 twin("skirt_right_twin", sk_r, ((850 - 2 * po - 12) * (sz1 - sz0) - (co["y1"] - co["y0"]) * (co["z1"] - sz0)) / 1e6)
 
-# small hardware not drawn: T-nuts, M6 band bolts, brackets, gaskets, film, bonding straps
-add_hw = dict(basis="38 M6 band bolts + T-nuts (0.01 kg each), 60 cast 2020 corner brackets (0.012 kg), panel clips (40 x "
+# small hardware not drawn: T-nuts, M5 band sets, brackets, gaskets, film, bonding straps
+add_hw = dict(basis="38 M5 band sets + T-nuts (0.01 kg each), 60 cast 2020 corner brackets (0.012 kg), panel clips (40 x "
               "0.005), EPDM/foam gaskets 25 m x 0.02 kg/m, amber film 5 m2 x 0.10 kg/m2, PE straps (ASSUMPTIONS)",
               kg=38 * 0.01 + 60 * 0.012 + 40 * 0.005 + 25 * 0.02 + 5 * 0.10 + 0.05)
 mass["hardware_not_drawn"] = add_hw
+
+# External shear facings. Preserve service openings, fragment shields and door travel.
+# The solid rear lower sheet sits 1.5 mm off its support and needs a rigid edge packer.
+for name, side in [("left_twin", "<X"), ("right_front_twin", ">X"),
+                   ("back_left_twin", ">Y"), ("back_upper_right_twin", ">Y"),
+                   ("back_lower_solid", ">Y"), ("roof_twin", ">Z")]:
+    face = parts["panel_" + name].faces(side).val()
+    direction = face.normalAt()
+    lam = cq.Solid.extrudeLinear(face.outerWire(), face.innerWires(), direction * .16)
+    lam = cq.Workplane(obj=lam.translate(direction * .075))
+    if name == "roof_twin":
+        lam = lam.cut(box(fx + pw + 9, fx + pw + 41, fy - 16, fy + 16, zt1, zt1 + 15))
+    add("panel_facing_" + name, lam, "0.16 mm 5052 and film, maximum 75 g/m²",
+        face.Area() * 1e-6 * (.16 * 2.68 + .075))
+mass["panel_keys_and_tracks"] = dict(basis="17.5 m carrier, 250 keys, stops and 23 jumpers",
+                                     kg=17.5 * 20 * .00270 + 250 * .0015 + .12 + 23 * .006)
 
 # ---------------------------------------------------------------- export
 COL = {"cage": (0.82, 0.84, 0.85), "door_": (0.82, 0.84, 0.85), "twin": (0.90, 0.93, 0.95), "solid": (0.85, 0.90, 0.95),

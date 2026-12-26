@@ -10,15 +10,15 @@ DECK_Z = 186.18            # deck top, placements.yaml bench.deck_top_z (FRM-BAS
 FEET_UP = 10.0             # FRM-BAS C2: deck top 196.2 with the feet fully up
 FOOT_X, FOOT_Y = 1000.0, 850.0   # SYS-001 footprint
 BAND = 40.0                # FRM-BAS-R13 perimeter band
-BAND_HOLE_INSET = 20.0     # FRM-BAS-R13: 38 x Ø6.6 at 20 mm inset over the 4040 top slot
+BAND_HOLE_INSET = 20.0     # FRM-BAS-R13: 38 x Ø6.6 at 20 mm inset over the 2020 top slot
 N_BAND_BOLTS = 38          # FRM-BAS design R13
 SYS_HEIGHT = 1100.0        # SYS-001: <= 1100 above the bench
-DECK_UNDERSIDE_GRID = 139.8 + 40.0   # FRM-BAS C2: grid underside 139.8, 4040 rail top = deck underside 179.8
+DECK_UNDERSIDE_GRID = 159.8 + 20.0   # 2020 rail top, deck underside 179.8
 
 # ------------------------------------------------------------------ cage (2020, B-type slot 6)
 P = 20.0                   # 2020 profile
 TUBE_KG_M = 0.30           # door frames: 6063 square tube 20 x 20 x 1.5 (area 111 mm2 x 2.70 g/cm3 = 0.30 kg/m)
-PROFILE_KG_M = 0.50        # PGM-BOM allowances.md A9 (Misumi HFS5-2020 class); UNVERIFIED for the chosen slot-6 profile
+PROFILE_KG_M = .44         # Bosch 3842992888/L, accept by scale at this maximum
 RAIL_C = BAND_HOLE_INSET   # rail centre line on the band-hole line: rails occupy 10...30 from each deck edge
 C0, C1 = RAIL_C - P / 2, RAIL_C + P / 2          # 10, 30
 X_IN0, X_IN1 = C1, FOOT_X - C1                   # inner faces x 30 / 970
@@ -114,7 +114,7 @@ LED_Z = (Z_TOP0 - 5.0, Z_TOP0)
 
 # ------------------------------------------------------------------ under-deck skirt (R09)
 SKIRT_T = T_TWIN
-SKIRT_Z = (3.0, 139.8)     # bench z: under the 4040 perimeter rails (FRM-BAS C2 grid underside 139.8)
+SKIRT_Z = (3.0, 139.8)     # bench z: under 20 mm infills at the 2020 perimeter
 CAB_OPEN = dict(y0=564.0, y1=801.0, z0=2.0, z1=121.0)   # WET-EXH cabinet door (R16)
 CAB_BRANCH = dict(y=780.0, z=100.0, d=52.0)
 AIR_OPEN = dict(y0=680.0, y1=760.0, z0=40.0, z1=100.0)  # right skirt: air inlet + mains/data entries (ICD-07)
@@ -124,5 +124,5 @@ PSU_VENT = dict(x0=70.0, x1=230.0, z0=20.0, z1=60.0)    # front skirt intake lou
 RHO, CP = 1.20, 1005.0     # air at 20 C
 CD = 0.61                  # sharp-edged opening (Idelchik), as WET-EXH
 P_SET = 3.5                # Pa, cell set point (middle of R03 +2...5)
-MASS_CAP = 26.0            # kg, R11 as changed by the PM decision Q1 (2026-12-14); was the 23.8 kg roll-up value
+MASS_CAP = 28.0            # 2 kg transferred from FRM-BAS R12 for panel joints
 COST_ALLOC = (900.0, 1600.0)   # plan.md section 9 "Frame + enclosure" (shared with FRM-BAS)

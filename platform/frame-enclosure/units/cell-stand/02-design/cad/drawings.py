@@ -452,11 +452,12 @@ def drawings(only=None):
             if all((x - fx) ** 2 + (y - fy) ** 2 > 90 ** 2 for fx, fy in P.FEET) and \
                     (x - P.DUCT_X_V) ** 2 + (y - P.DUCT_Y_V) ** 2 > 100 ** 2:
                 pts.append((x, y, 4.0, "s"))
-    pockets = [(fx, fy, 12.25, "p") for fx, fy in [*P.FEET, P.PE_POINT]]
-    part_drawing("B", "upper backing · bolt head reliefs and duct", P.W, P.D, P.TP-P.METAL_T,
+    pockets = [(fx, fy, 20, "p") for fx, fy in P.FEET] + [(*P.PE_POINT, 12.25, "e")]
+    part_drawing("B", "assembled backing · seat bores and duct", P.W, P.D, P.TP-P.METAL_T,
                  pockets + pts + duct_hole,
                  {"t": t_note,
-                  "p": "M6 hex head relief, 10.6 across flats × 5 deep, blind. Match metal plate. Include PE stud.",
+                  "p": "Ø20 × 30 blind from B through into A after gluing. Bond flush Al inserts with captive heads.",
+                  "e": "PE only, hex relief 10.6 across flats × 5 deep.",
                   "s": "#8 x 1-1/4\" flat-head screw, countersunk 1 mm below the surface, filled; glue the whole face "
                        "to A (screws are clamps). Keep screws 90 mm from the bolts"},
                  {"bottom": "front edge", "left": "left edge", "top": "back edge"}, dim_keys={"p", "t"})

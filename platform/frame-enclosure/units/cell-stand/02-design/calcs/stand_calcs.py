@@ -60,7 +60,7 @@ SOURCES = {
     "PAD": "levelling-pad rubber: ASSUMPTION Ø60 x 4 mm NBR 70 Shore A (pad size not published; to be measured on "
            "receipt). E from Shore A by Gent: E = 0.0981(56 + 7.66 s)/(0.137505(254 - 2.54 s)) MPa = 5.5 MPa, "
            "G = E/3, compression modulus Ec = E(1 + 2 k S^2), k = 0.6 (Gent, Engineering with Rubber, 3rd ed., ch. 8)",
-    "MASS": "00-program/requirements/calcs/mass_rollup.md (cell 154.1-162.0 kg, SYS-024 170 kg); FRM-BAS 02-design "
+    "MASS": "00-program/requirements/calcs/mass_rollup.md (cell SYS-024 170 kg); FRM-BAS 02-design "
             "calcs C9 (SYS-024 cap case centroid (524, 483), most loaded foot 53.2 kg)",
     "ARM": "ARM-INT 02-design design.md R03 and §G: arm acceleration ≤ 2.0 m/s² with ramps ≥ 100 ms (jerk-limited), "
            "base reaction 8.1 N, PRS isolators 10-12 Hz, tip-to-wafer 38.2 nm ≤ 50 nm with a rigid cell",
@@ -86,8 +86,8 @@ m_tot = re.search(r"\*\*Cell total vs SYS-024\*\* \| \*\*([\d.]+)\*\* \| \*\*([\
 CELL_LOW, CELL_HIGH = float(m_tot.group(1)), float(m_tot.group(2))
 # Bound tipping with just deck net + cut profile. Keep the full program cap for strength.
 BASE_LOW = 13.8 + 8.76 * .50
-CELL_LOW = round(CELL_LOW - 32.2 + BASE_LOW, 2)
-CELL_HIGH = round(CELL_HIGH - 32.2 + 24.81 + .18, 2)
+CELL_LOW = round(CELL_LOW - 25.55 + BASE_LOW - 27.75 + 25.84, 2)
+CELL_HIGH = round(CELL_HIGH + .18, 2)
 CELL_CAP = 170.0      # SYS-024
 # Line items of the roll-up (high column) -> placement envelope centre height (bench z). Items without an envelope
 # get the stated z. The z of every envelope is its box centre: conservative (high) for the granite and the stations,
@@ -169,7 +169,7 @@ T_GA26 = 0.551                                            # 26 ga galvanized she
 M_DUCT = 7850e-9 * T_GA26 * math.pi * (P.DUCT_D4 * (DUCT_L4 + P.INC_L / 2) + P.DUCT_D5 * (DUCT_L5 + P.INC_L / 2)) \
     + 0.3 + 0.2                                           # + PP-HT stub and 2 hangers, tape, screws
 # 6061 density from FRM-BAS layout.py. Budget 0.55 kg for captive bolts, seals and bonding film.
-M_FACE = P.W * P.D * P.METAL_T * 2.70e-6 + .55
+M_FACE = P.W * P.D * P.METAL_T * 2.70e-6 + .55 + 12 * math.pi * 10**2 * 30 * 2.70e-6
 M_HW += M_DUCT + M_FACE
 M_STAND = M_WOOD + M_HW
 STAND_ZC = 0.5 * (P.Z_SILL0 + P.H_TOP) * 0.95   # frame and panels spread over the height; top slightly heavier: ~ 410

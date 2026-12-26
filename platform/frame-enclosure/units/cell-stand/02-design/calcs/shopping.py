@@ -55,9 +55,9 @@ LINES = [
      71.99, 1, "LISTING",
      "https://www.vevor.ca/leveling-caster-c_10475/leveling-casters-gd-80f-4pcs-low-noise-1000kg-2200lbs-footmaster-caster-p_010955679946",
      "4 levelling casters", "online; free shipping assumed, check at checkout"),
-    ("S18", "Machined 6061-T6 1400 × 840 × 2 metal top, 13 M6 bolt sets, PE lug and bonding film", "Ottawa sheet shop",
-     "metal-top.dxf", 395.00, 1, "ESTIMATE", "https://www.metalsupermarkets.com/location/ottawa/",
-     "sheet allowance CAD 200 + machining 130 + hardware and film 65, no quote", "cut to order"),
+    ("S18", "Machined 6061-T6 1400 × 840 × 2 metal top, 12 aluminium inserts, 13 M6 bolt sets, PE lug and bonding film", "Ottawa sheet shop",
+     "metal-top.dxf", 443.00, 1, "ESTIMATE", "https://www.metalsupermarkets.com/location/ottawa/",
+     "sheet allowance CAD 200 + machining 130 + hardware and film 65 + inserts 12 × 4, no quote", "cut to order"),
     ("S23", "Ganter GN 343.2-60-M16-80-OS levelling foot, steel, no cap (Ø60 base, M16 x 80 stud, 7 kN static, "
             "one hex nut included)", "Elesa Canada B2B store (add to the kit-1 feet order MCORE-194)",
      "GN 343.2-60-M16-80-OS", 35.00, 4, "ESTIMATE", "https://elesa.com/en/elesab2bstoreca",

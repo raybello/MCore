@@ -14,7 +14,7 @@ decision of 2026-12-14 (ADR-0017: scenario (c), hybrid enclosure panels, compres
 caps) is applied to give LINES, which this roll-up reports.
 
 Checks: cell total vs SYS-024 (≤ 170 kg, plan.md v1.2 section 4, ADR-0017; was 130 kg); PRS-MFR vs PRS-MFR-R07 (≤ 30 kg);
-FRM-BAS vs FRM-BAS-R12 (≤ 34 kg); loaded PRS station vs ICD-01 §1.3 (≤ 35 kg) and the 35.1 kg FRM-BAS R10 limit (C4b).
+FRM-BAS vs FRM-BAS-R12 (≤ 32 kg); loaded PRS station vs ICD-01 §1.3 (≤ 35 kg) and the 35.1 kg FRM-BAS R10 limit (C4b).
 
 Run:  python3 00-program/requirements/calcs/mass_rollup.py   -> writes mass_rollup.md next to this file
 Stdlib only. Do not edit mass_rollup.md by hand.
@@ -31,7 +31,7 @@ ROOT = HERE.parents[2]
 
 SYS_024_KG = 170.0     # SYS-024, plan.md v1.2 section 4 (owner decision 34, 2026-12-14, ADR-0017; was 130 kg)
 PRS_MFR_R07_KG = 30.0  # PRS-MFR-R07, plan.md 6.1 (owner decision 23)
-FRM_BAS_R12_KG = 34.0  # FRM-BAS-R12, FRM-BAS 01-requirements
+FRM_BAS_R12_KG = 32.0  # FRM-BAS-R12, FRM-BAS 01-requirements
 FRM_BAS_PRS_LIMIT_KG = 35.1  # FRM-BAS 02-design/calcs/results.md C4b: PRS mass at the R10 0.30 mm limit
 ICD01_PRS_KG = 35.0          # ICD-01 §1.3 loaded PRS station (PRS-MFR design rev. B, under C4b)
 
@@ -66,9 +66,10 @@ def line(unit: str, item: str, low: float, high: float, kind: str, source: str, 
 # ===========================================================================================
 # DESIGN lines (units with a passed 02-design gate)
 # ===========================================================================================
-bas = grab(BAS, r"\*\*FRM-BAS total\*\* \| \*\*([\d.]+)\*\*")
-line("FRM-BAS", "frame, deck plates, arm pedestal, feet, brackets, fasteners", bas, bas, "DESIGN",
-     f"`{rel(BAS)}` C3 (CAD-derived)")
+sys.path.insert(0, str(ROOT / "platform/frame-enclosure/units/base-frame/04-build/calcs"))
+from qualification import base as bas
+line("FRM-BAS", "2020 grid, deck, pedestal, feet, hardware and bonds", bas, bas, "DESIGN",
+     "platform/frame-enclosure/units/base-frame/04-build/calcs/qualification.py gross stock bound")
 
 # PRS-MFR, v1.1 baseline as recorded by the study (PR #7 design 24.30 kg + D7 taller columns 2.37 kg; low drops the
 # 1.70 kg stage base plate). Frozen here so the study stays as made; the rev. B design value replaces it below
@@ -222,14 +223,14 @@ enc_lines = [l for l in LINES if l["unit"] == "FRM-ENC"]
 if len(enc_lines) != 4:
     sys.exit(f"mass_rollup: expected 4 FRM-ENC lines, found {len(enc_lines)}; update the key")
 enc_prev = sum(l["high"] for l in enc_lines)
-enc_lines[0].update(low=enc_kg, high=26.0, kind="DESIGN",
+enc_lines[0].update(low=enc_kg, high=28.0, kind="DESIGN",
                     item="cage, panels and doors, H13 FFU, guard locks, CUR canopy, skirt, sensors, lights, film",
-                    source=f"`{rel(ENC)}` M3 (design {enc_kg:.2f} kg); high = FRM-ENC-R11 allocation 26.0 kg (Project "
-                           "Manager decision Q1, 2026-12-14)")
+                    source=f"`{rel(ENC)}` M3 (design {enc_kg:.2f} kg); high = FRM-ENC-R11 allocation 28.0 kg (owner "
+                           "transfer from base, 2026-12-25)")
 for l in enc_lines[1:]:
     LINES.remove(l)
-NOTES.append(f"FRM-ENC: design {enc_kg:.2f} kg; allocation {enc_prev:.1f} -> 26.0 kg (FRM-ENC-R11, Project Manager decision "
-             "Q1 on the FRM-ENC design review, [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/); folded by "
+NOTES.append(f"FRM-ENC: design {enc_kg:.2f} kg; allocation {enc_prev:.1f} -> 28.0 kg (FRM-ENC-R11, owner transfer "
+             "of 2 kg from FRM-BAS R12, [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/); folded by "
              "[MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/)). The high column books the allocation.")
 # Station designs that passed their design review (2026-12-14): CTS-SPN (PR #51), CUR-HOT (PR #53), WET-EXH (PR #50).
 # Each replaces its zone allocation in both columns (as ELC-PWR and PRS-MFR above); the zone caps stay in ICD-01 §1.3.

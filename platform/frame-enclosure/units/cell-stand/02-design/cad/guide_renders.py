@@ -356,7 +356,7 @@ def steps():
                             "1  #8 x 1-1/4\" screws on the drawing B grid, countersunk 1 mm deep, as clamps; weight "
                             "the middle. Next day: fill the screw holes, sand flush (120 then 180 grit), ease "
                             "all edges 2 mm.",
-                            "Check the blind hex reliefs against S18. Fit the machined metal surface in step 12."],
+                            "Bore twelve blind insert seats after cure. Fit the machined metal surface in step 12."],
                     markers=[(1, "B_top_upper", (-500, -400, 0), (-40, -80))]))
     return out
 

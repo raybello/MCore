@@ -175,7 +175,7 @@ Hours = machine + setup, model M1–M6.
 
 | # | Priority / unblocks | Parts (in order) | Hours |
 |---|---|---|---|
-| 0 | **P0 frame and enclosure kit 1** (owner goal 2026-12-14: build cell structure now; `FRM-BAS` `04-build/build-plan.md`, [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)) | `FRM-BAS-P04` × 12 (13.51 h), `BAS-J01` drill guide, `BAS-J02` tap guide, `ENC-G01` door gussets × 8 | **20.8** |
+| 0 | **P0 frame and enclosure kit 1** (owner goal 2026-12-14: build cell structure now; `FRM-BAS` `04-build/build-plan.md`, [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/)) | `FRM-BAS-P04` × 12 (13.20 h), `BAS-J01` drill guide, `BAS-J02` tap guide, `ENC-G01` door gussets × 8 | **20.5** |
 | 1 | **P1 PRS bench rig**: fine-stage loop under microscope, vision, chuck, dock, scribe force loop | `RIG-BAS`, `RIG-COL` × 2, `MFR-102` × 4, `FST-TOP`, `CHK-BOD`, `CHK-LOC` × 6, `OPT-BP`, `OPT-BODY`, `DCK-CUP`, `T1S-ADB/BPL/FRM/MOV/SBK`, `T1S-CLF/CLM` × 2 each, `T1S-CRT` × 5 (`MFR-108` and `DCK-BAR` rev B on JLCPCB, `ORD-018`) | **57.4** |
 | 2 | **P2 coarse XY** firmware bring-up (gated by LL-02 / PBC call; `CXY-M01` after stage receipt) | `CXY-M01`…`M08` (`M09`/`M10` optional MGN add-on, +3.4 h) | **24.0** |
 | 3 | **P3 hotplate**: heater PID, independent over-temp cutoff (DR-10), cooling jets, lid (`CUR-HOT`, incl. PR #85 M02 root-cut fix) | `CUR-M01`…`M07` (`M05` ends by hand per section 5) | **22.6** |

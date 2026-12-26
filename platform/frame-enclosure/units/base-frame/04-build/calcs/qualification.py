@@ -11,34 +11,34 @@ base = (profile + deck + 170**2 * 6.35 * 2.70e-6
         + (12 * 18**2 * 29 + 36 * 40 * 20 * 15) * 2.70e-6
         + 56 * .023 + (112 + 36 * 2 + 12 + 4) * .010
         + 2 * (.992 + .830) * .020 * 1.3 + .5)
-# M3 already includes 50 g straps. Additional per-member PE kit allowance.
-cage = 25.84 + sum(map(len, CAGE)) * .006
+# M3 already includes film, clips, angles, 38 sets and 50 g moving straps.
+# No credit for removing film. Purchased cage section capped by mass.
+skin_area = 2.75  # m2 bound (see qualification.md)
+tracks = 17.5  # metres, 10 x 2 aluminium
+keys = 250
+cage = (25.84 + sum(map(len, CAGE)) * .006
+        - sum(map(sum, CAGE)) / 1000 * (.50 - .44)
+        + skin_area * (.16 * 2.68 + .075)
+        + tracks * 20 * .00270 + keys * .0015 + .12)
+base += .75  # fitted hardware, load bars, pedestal backing pads
 cell = 162 - 32.2 - 26 + base + cage + (34.74 - 34.56)
 
-def stiffness(transverse=500, spread=1):
-    """Series shortening. spread is horizontal growth on each side per mm depth."""
-    a = sqrt(A)
-    # Through-going bolt clamps the metal sandwich, no compression via the nut.
-    # Approximate the backing by a widening square prism, clipping at front edge
-    # (nearest hole centre y=14). Integrate dz / EA at mid-depth of each slice.
-    bed = 0
-    for j in range(350):
-        r = a / 2 + spread * (j + .5) / 10
-        bed += .1 / (transverse * 2 * r * (r + min(14, r)))
+def stiffness(transverse=500, spread=0):
+    """No spread through 5 mm residual wood by default. Units N/mm."""
+    # Compression area is limited to the sole / Ø20 insert intersection.
+    area = pi * (9**2 - (12.25 / 2)**2)
+    a = sqrt(area)
+    bed = 5 / (transverse * a * (a + 10 * spread))
     terms = {
-        "leg": 130 / (E * (.50 / 2700 * 1e6)),
-        "two slot lips": 4**3 / (3 * E * (20 * 2**3 / 12) * 2),
-        "window webs": 15 / (E * 72),
+        "leg": 130 / (E * 160),
+        "rail bearing lands": 20 / (E * 2 * 4 * 18),
+        "window webs": 12 / (E * 72),
         "cap": 14**3 / (48 * E * (12.5 * 8**3 / 12)),
-        "sole": 14**3 / (48 * E * (9.5 * 6**3 / 12)),
-        "shim and plate": (0.83 + 2) / (E * A),
+        "sole": 14**3 / (48 * E * (9.5 * 9**3 / 12)),
+        "shim, plate and insert": (0.83 + 2 + 30) / (E * area),
         "backing": bed,
     }
     return 1 / sum(terms.values())
-
-if __name__ == "__main__":
-    print("base, cage, cell kg", base, cage, cell)
-    print("seat N/mm, half spread, none", *(stiffness(spread=s) for s in [1,.5,0]))
 
 
 def checks():
@@ -47,61 +47,107 @@ def checks():
     from pathlib import Path
     peak = max(json.loads(Path(__file__).with_name("reactions.json").read_text()).values())
 
+    failures = []
+
     def row(name, capacity, demand):
+        if demand > capacity:
+            failures.append(name)
         print(f"| {name} | {capacity:.3f} | {demand:.3f} | {capacity/demand-1:+.1%} |")
 
     print("| Limit or capacity | Available | Required | Reserve C/D − 1 |")
     print("|---|---:|---:|---:|")
-    row("Base R12 kg", 34, base)
-    row("Cage R11 kg", 26, cage)
+    row("Base R12 kg", 32, base)
+    row("Cage R11 kg", 28, cage)
     row("Loaded station kg", 35, 34.74)
     row("Cell SYS-024 kg", 170, cell)
-    push = 200
-    move = .2 * 9.81 * 170
-    # Four load paths, horizontal force, no help from guard sheets or deck.
-    for name, h, w, f in [
-        ("Base push", 130, 810, push),
-        ("Base move", 130, 810, move),
-        ("Cage push", 750.82, 810, push),
-        ("Cage move", 750.82, 810, cage * .2 * 9.81),
-    ]:
-        k = 4 * 3 * E * 7000 / h**3
-        d = f / k
-        diag = hypot(w, h)
-        row(name + " stress MPa", 100, f * h * 10 / (4 * 7000))
-        row(name + " drift mm", 1, d)
-        row(name + " diagonal change mm", 1, hypot(w + d, h) - diag)
-        row(name + " joint moment N mm", 1000 * 10, f * h / 4)
-        row(name + " lateral stiffness N/mm", k, f / 1)
-    # Conservative independent modes and full external tension added to clamp.
+    row("No-spread seat stiffness N/mm", stiffness(), 10000)
+    push, move = 200, .2 * 9.81 * 170
+    for name, f in [("push", push), ("move", move)]:
+        leg = f / 4
+        drift = leg * 130**3 / (3 * E * 7000) + .15
+        row("Base " + name + " stress MPa", 100, leg * 130 * 10 / 7000)
+        row("Base " + name + " drift mm", 1, drift)
+        row("Base " + name + " diagonal change mm", 1, hypot(810 + drift, 130) - hypot(810, 130))
+        row("Base " + name + " lateral stiffness N/mm", f / drift, f)
+    # Open-front box. No door, hinge, latch or guard switch reaction.
+    # Each side takes up to |Fy| + 810/960 |Fx| for an edge load.
+    # Bound for any azimuth with Cauchy-Schwarz. Effective widths exclude holes.
+    h, w, d = 770.82, 960, 810
+    g, t, pitch, boss = 25000, .16, 70, 8
+    for name, f in [("push", push), ("move", cage * .2 * 9.81)]:
+        lateral = f * hypot(1, d / w)
+        def wall(force, span, height, lines=2):
+            shear = force * height / (g * t * span)
+            chord = 2 * force * height**3 / (3 * E * 160 * span**2)
+            # Two edges per wall including key clearance, bearing and track movement.
+            return shear + chord + lines * .025
+        left = wall(lateral, 770, h)
+        right = wall(lateral, 430, h)
+        rear = wall(f, 880, h, 4)
+        roof = wall(f, 500, d)
+        # Torsion of three-sided box increases front displacement.
+        dx = rear + roof + (left + right) * d / w
+        dy = max(left, right)
+        row("Cage " + name + " X drift mm", .8, dx)
+        row("Cage " + name + " Y drift mm", .8, dy)
+        row("Cage " + name + " diagonal mm", .8, hypot(w + dx, h) - hypot(w, h))
+        row("Cage " + name + " lateral stiffness N/mm", f / max(dx, dy), f / .8)
+        q = lateral / 430
+        load = 2 * q * pitch
+        row(name + " key bearing MPa", 100, load / (boss * t))
+        row(name + " key tear MPa", 55, load / (2 * (10 - boss/2) * t))
+        row(name + " dog bearing MPa", 100, load / (3 * 1.5))
+        row(name + " key shear MPa", 55, load / (pi * 5**2 / 4))
+        # Elastic edge allowance includes pin shear, track strain and foil bearing.
+        slip = (.010 + load * 6 / (25000 * pi * 5**2 / 4)
+                + load * pitch / (69000 * 20) + load / (69000 * t))
+        row(name + " single edge slip mm", .025, slip)
+        # Long simply supported plate bound. Minimum PC cover/core spacing,
+        # no credit for facing contribution to panel flexural rigidity.
+        rigidity = 2 * 2000 * .32 * 2.7**2
+        row(name + " continuous bay buckling N/mm", 5.34 * pi**2 * rigidity / 810**2, q)
+        row(name + " skin shear MPa", 55, q / t)
+        row(name + " bonded skin average MPa", .5, load / (25 * 25))
+        row(name + " track end bearing MPa", 100, lateral * h / 430 / 20)
+        row(name + " post shortening mm", .1, lateral * h**2 / (430 * E * 160))
+    # Transport fixture is positively located. Do not credit friction.
     low6, high6 = (1200 / (k * 6) for k in (.25, .15))
     low5, high5 = (800 / (k * 5) for k in (.25, .15))
-    lift = push * 1082 / 810
-    for name, load, h in [("push", push, 1082), ("move", move, 1100)]:
-        uplift = load * h / 810
-        row(name + " sole slip N", .2 * (low6 - uplift), load / 4)
-        row(name + " leg slip N", .2 * (low5 - uplift), load / 4)
-        row(name + " sole full contact N mm", (low6 - uplift) * 18 / 6, load * 130 / 4)
-    row("M6 nut strip N", pi * 4.77 * 5 * .5 * 100 / sqrt(3), high6 + lift)
-    row("M5 leg thread strip N", pi * 4.13 * 6 * .5 * 100 / sqrt(3), high5 + lift)
-    row("P04 cap bending MPa", 100, (2 * peak + high5) * 14 * 1.5 / (12.5 * 8**2))
-    row("P04 sole bending MPa", 100, (2 * peak + high6) * 14 * 1.5 / (9.5 * 6**2))
-    row("P07 angle bending MPa", 100, 6 * 2 * peak * 10 / (14.5 * 4**2))
-    row("Plywood bearing MPa", 5.3, 2 * peak / A)
-    # Two cantilever lips, root distance to centroid 2 mm.
-    pull = 2 * 100 * 12 * 2**2 / (6 * 2)
-    row("Arm slot N", pull, 1800 / (.15 * 6) + 578)
-    row("Anchor slot N", pull, high5 + lift)
-    row("Leg angle slot N", pull, high5 + move * 130 / (4 * 10))
-    for force, label in [(200, "push"), (cage * .2 * 9.81, "move")]:
-        length = hypot(810, 750.82)
-        # Diagnostic one-active-brace example only. Opposite direction needs a pair.
-        area = 10 * 1.0
-        row(label + " trial diagonal axial N", 100 * area, force * length / 810)
-        row(label + " trial diagonal stiffness N/mm", E * area * 810**2 / length**3, force)
-    row("Two crossed pairs mass kg", 26 - cage, 4 * length * area * 2.70e-6)
+    lift = move * 1100 / 810
+    leg = move / 4
+    pry = leg * 130 / 7
+    # ISO 3506-2 full-load nut, versus 6063 tapped leg. Exclude thread leads.
+    for name, diameter, length, preload, proof in [
+        ("M6 nut", 4.77, 4, high6, 250),
+        ("M5 core", 4.13, 10, high5, 150),
+    ]:
+        row(name + " strip N", pi * diameter * length * .5 * proof / sqrt(3), preload + lift + pry)
+    row("Sole M6 proof N", 450*20.1, high6 + lift + pry)
+    row("Cap M5 proof N", 450*14.2, high5 + lift + pry)
+    row("M6 plate bearing MPa", 180, leg / (6 * 2))
+    row("Fitted bush net shear MPa", 100, leg / (2 * .6 * 8.9))
+    row("M5 shoulder shear MPa", 100, leg / (pi * 5**2 / 4))
+    row("P04 cap bending MPa", 200, (2 * peak + high5 + pry) * 14 * 1.5 / (12.5 * 8**2))
+    row("P04 sole bending MPa", 200, (2 * peak + high6 + pry) * 14 * 1.5 / (9.5 * 9**2))
+    row("P07 angle bending MPa", 200, 6 * 2 * peak * 10 / (14.5 * 6**2))
+    row("Plywood bearing MPa", 5.3, 2 * peak / (pi * 10**2))
+    # T-bar on two cantilever lips. 1.5 mm root, 3 mm lever. Controlled clamp.
+    pull = 2 * 150 * 32 * 1.5**2 / (6 * 3)
+    row("Cage anchor slot N", pull, 240 + push * 1082 / 810)
+    # Hole 10 from the upper bar end. Only the symmetric 18 mm is effective.
+    row("Cage corner slot N", pull * 18/32, 240 + push * 1082 / 810)
+    row("Anchor bar strip N", pi * 4.13 * 2.5 * .5 * 150 / sqrt(3), 240 + push * 1082 / 810)
+    row("Cage anchor shear MPa", 100, push / (pi * 4.13**2 / 4))
+    row("Cage corner backing bearing MPa", 100, (240 + push * 1082/810)/(18*4))
+    row("Leg retainer slot N", pull, 350 + lift)
+    row("P07 dog shear MPa", 100, leg/(pi*3**2/4))
+    row("M6 fitted shank shear MPa", 100, leg/(pi*6**2/4))
+    row("Arm bridge bearing MPa", 100, 2578/(2*3*22))
+    row("Pedestal through bolt N", 450 * 20.1, 1800 / (.15 * 6) + 578)
+    row("P03 backing bridge MPa", 200, (2000+578) * 12 * 1.5 / (15 * 6**2))
     row("PE resistance ohm (wire only)", .1, .0175 * (2 / 2.5 + 1 / 6))
-    row("Cage bond kit kg", 26 - 25.84, cage - 25.84)
+    if failures:
+        raise SystemExit(f"Failed limits: {failures}")
 
 
 if __name__ == "__main__":

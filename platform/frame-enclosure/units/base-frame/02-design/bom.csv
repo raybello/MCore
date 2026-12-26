@@ -5,21 +5,22 @@ FRM-BAS-P03,Arm pedestal (B601-DM base to frame),1,sendcutsend,6061,170,150,6.35
 FRM-BAS-P04,Slotted metal foot with side access,12,mill-carvera,6061,18,18,29,Metal Supermarkets Ottawa,../04-build/mill/foot2020.step,2,1,"Stock allowance. Mill window from both sides, then drill end bores."
 FRM-BAS-P05,WET pass-through cover plate,1,sendcutsend,HDPE,100,60,3.18,SendCutSend,,5,6,DR-05 wetted-safe; tube holes to be added by WET-EXH; 2x M6 clearance to deck | Estimate from prior allocation group and Canada pack prices.
 FRM-BAS-P06,Pass-through grommet (dry zones),7,print-ad5m,TPU,96,56,10,owner AD5M,,1,1,flange 96x56x2 + spigot 79x39x8 with a cross slit membrane; seals deck for FFU over-pressure (FRM-ENC-R03) | Estimate from prior allocation group and Canada pack prices.
-FRM-BAS-P07,2020 structural angle kit with two M5 screws and slot nuts,56,cots,aluminium,20,20,20,Amazon.ca,slot 6,0.61,7,32 rail angles plus 24 leg angles. CA$0.85 per Canada list. Require documented capacity.
+FRM-BAS-P07,Keyed 6 mm angle with paired long slot nuts,56,cots,6061-T6,20,20,20,Canadian extrusion distributor,P07 reinforced,2.5,7,CAD 3.50 estimated including M5 hardware and 36 mm spreading nuts.
 FRM-BAS-C01,2020 slot 6 front and rear,2,cots,6063,1000,20,20,Owner stock,2020,57.14,7,10 bars valued once on C01 at CA$16/bar divided by 1.40 per Canada list. Verify section before cutting.
 FRM-BAS-C02,2020 slot 6 six Y rails incl. x135,6,cots,6063,790,20,20,Owner stock,2020,0,7,10 bars valued once on C01 at CA$16/bar divided by 1.40 per Canada list. Verify section before cutting.
 FRM-BAS-C03,2020 slot 6 arm ties,2,cots,6063,230,20,20,Owner stock,2020,0,7,10 bars valued once on C01 at CA$16/bar divided by 1.40 per Canada list. Verify section before cutting.
 FRM-BAS-C04,2020 slot 6 legs,12,cots,6063,130,20,20,Owner stock,2020,0,7,10 bars valued once on C01 at CA$16/bar divided by 1.40 per Canada list. Verify section before cutting.
-FRM-BAS-C06,M6 slot-6 slide nut,42,cots,steel,12,10,5,Canadian extrusion distributor,slot 6,0.3,7,38 temporary anchors and 4 pedestal. Check profile fit.
+FRM-BAS-C06,Temporary M6 slide nut,38,cots,steel,36,10,3.5,Canadian extrusion distributor,slot 6,0.5357,7,CAD 0.75 estimated. Remove before fitting the band.
 FRM-BAS-C07,Deck hold-down bridge with M5 slot hardware,36,cots,aluminium,40,20,15,Canadian extrusion distributor,slot 6,2,7,35 deck hold-downs and one spare. Verify bridge reach.
 FRM-BAS-C08,M6x8 socket head cap screw A2-70 ISO 4762,36,cots,A2,6,6,14,generic,,0.15,,35 deck hold-downs and one spare.
 FRM-BAS-C09,M6x12 button head screw A2-70 ISO 7380,38,cots,A2,6,6,15,generic,,0.2,,perimeter band hold-down until FRM-ENC cage replaces them | Estimate from prior allocation group and Canada pack prices.
-FRM-BAS-C10,M6x20 socket head cap screw A2-70 ISO 4762,4,cots,A2,6,6,30,generic,,0.25,,pedestal through deck into T-nuts; torque 1.8 N m (calcs C6) | Estimate from prior allocation group and Canada pack prices.
+FRM-BAS-C10,"M6 × 45 through bolt, pad and nut",4,cots,A2-70,6,6,45,Fastenal Ottawa,ISO 4762,3.0,7,"CAD 4.20 set estimate, includes 22 × 16 × 6 backing pad."
 FRM-BAS-C11,M6 washer A2 ISO 7089,42,cots,A2,12,12,1.6,generic,,0.1,,perimeter + pedestal | Estimate from prior allocation group and Canada pack prices.
 FRM-BAS-C12,M4 socket head cap screw A2-70 (arm base to pedestal),4,cots,A2,4,4,16,generic,,0.2,,thread and length UNVERIFIED: confirm against the delivered B601-DM (Seeed STEP shows Ø4.5 clearance + Ø7.5 counterbore) | Estimate from prior allocation group and Canada pack prices.
-FRM-BAS-C13,"M5 × 14 button head, foot to leg",12,cots,A2,9.5,9.5,14,Fastenal Ottawa,ISO 7380,0.3,3,Allowance. M6 through bolts included in FRM-STD-S18.
+FRM-BAS-C13,M5 × 20 low button with 8 mm fitted grip,12,cots,A2-70,5,5,20,Fastenal Ottawa,P04 shoulder,1.5,7,"CAD 2.10 estimate, Ø5 shoulder and head height ≤2.75."
 FRM-BAS-C14,Slotted shims incl 0.03/0.05/0.10/0.25/0.50 mm,1,cots,304SS,150,300,0.25,generic,,18,,"18 square with Ø8.5 clearance, shim to measured height"
 FRM-BAS-C15,"Vacuum pump isolation mount, M6 stud, elastomer",4,cots,NBR/steel,25,25,20,generic,,4,,R15: loaded natural frequency <= 0.4 x pump running frequency (static deflection >= 1.8 mm for a 29 Hz pump); part chosen with the pump (UNVERIFIED until then) | Estimate from prior allocation group and Canada pack prices.
 FRM-BAS-C16,M6 washer for foot or spare,12,cots,A2,12,12,1.6,Fastenal Ottawa,ISO 7089,0.15,3,Allowance.
 FRM-BAS-PE,"Bonding leads, lugs, serrated washers and hardware",1,cots,copper,250,200,50,Electrical distributor Ottawa,2.5 mm2,50,7,Allowance US$50 per kit. Verify harness lengths.
 FRM-BAS-P08,Skirt infill set from ENC C05 offcuts,1,cots,polycarbonate,992,20,6,C05 offcuts,,0,0,"Two 992 and two 830. Profile from skirt edge, keep openings clear."
+FRM-BAS-C17,"Offset locating bush, individual bore",12,cots,steel,8.5,8.5,8.9,Ottawa machine shop,P04 matched,4.2857,7,CAD 6 estimated each. Fit after measuring float.

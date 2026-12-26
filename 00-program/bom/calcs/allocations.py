@@ -253,7 +253,7 @@ CANDIDATES = [
      "design $1,958 already has the own-build 305 x 305 H13 FFU ($280 vs $630) and 2 x PSENmlock mini ($340); "
      "left: quotes for the 2020 cut list, two-wall PC and amber film instead of listing estimates; estimate $150 "
      "(FRM-ENC design.md calc K, MCORE-47)"),
-    ("FRM-BAS", 100.0, "Quote both deck plates together, target US$50 off each. No credit until quoted."),
+    ("FRM-BAS", 100.0, "Quote both deck plates together, target CA$70 off each. No credit until quoted."),
     ("WET-BNC", 475.0,
      "owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 per cell accepted for rev 1 (design $2,102 after the "
      "LEL fix: bowl-flow switch, base plate); levers to this study: time-pressure dispense on the per-stream pot valves "

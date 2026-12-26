@@ -195,7 +195,7 @@ def report():
     ]
     for f in models:
         print(f(SELECTED, detail=True))
-        for spread in (.5, 0):
+        for spread in (.5, 1):
             print("spread", spread, f(SELECTED, stiffness(spread=spread)))
 
     def results(ids):

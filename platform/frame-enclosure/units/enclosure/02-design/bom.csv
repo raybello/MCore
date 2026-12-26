@@ -1,8 +1,8 @@
 part_id,name,qty,fab_route,material,size_x_mm,size_y_mm,size_z_mm,supplier,part_number,unit_cost_usd,lead_time_days,notes
-FRM-ENC-C01,2020 slot 6 bars incl. one spare,21,cots,6063-T5,1000,20,20,Spool3D,2020,11.43,7,20 cut plus 1 spare. CA$16 / 1.40 per Canada list.
+FRM-ENC-C01,Bosch slot 6 2020 including one spare,21,cots,Al,1000,20,20,Bosch Rexroth Canada,3842992888/L,17.1429,7,"CAD 24 estimate per metre. Require ≤0.44 kg/m. Order 21, cut 20."
 FRM-ENC-C02,"Square tube 20 x 20 x 1.5 mm 6063, cut (2 door frames, 4.65 m)",1,cots,6063-T5,767,20,20,local metal supplier,,28.00,7,lot: 4.65 m x $6/m ESTIMATE; mitred corners + 4 corner gussets per door (rivnuts M4 for hinges and actuator)
 FRM-ENC-C03,Cast 2020 corner brackets + M5 T-nuts + screws,60,cots,zinc / A2,20,20,20,Misumi or generic,HBLFSN5 class,0.60,7,ESTIMATE $0.60 per set (generic 2020 bracket kits)
-FRM-ENC-C04,M5 x 30 A2 ISO 7380 and slot-6 nut,38,cots,A2,9.5,9.5,30,Amazon.ca,BD-03,0.55,7,CA$29 per 38 sets per Canada list. Verify channel clearance.
+FRM-ENC-C04,M5 captive band set with spreading bars,38,cots,A2 and 7075,36,10,3.5,Fastenal Ottawa,BD-03 revised,2.0,7,"CAD 2.80 estimated including trimmed stud, two load bars and lock."
 FRM-ENC-P01,Front door panel 4.5 mm polycarbonate (left),1,sendcutsend,polycarbonate,767,472,4.5,SendCutSend,cad/export/FRM-ENC.step:door_L_pc,48.00,6,"0.177 in clear PC, nearest stock >= 4 mm (R01 note); 4 x Ø4.5 hinge holes, 2 handle holes; ESTIMATE $60-80/m2 x 0.36 m2 + cutting; amber film after delivery (C12)"
 FRM-ENC-P02,Front door panel 4.5 mm polycarbonate (right),1,sendcutsend,polycarbonate,767,472,4.5,SendCutSend,cad/export/FRM-ENC.step:door_R_pc,48.00,6,as P01 (mirror)
 FRM-ENC-P03,Wet-side door 4.5 mm PC with the 200 x 180 grille cut-out (WET-EXH-R05),1,sendcutsend,polycarbonate,276,255,4.5,SendCutSend,cad/export/FRM-ENC.step:wet_door_pc,14.00,6,ESTIMATE; fragment barrier (R12); window = PC outside the grille
@@ -30,3 +30,5 @@ FRM-ENC-C18,"PE bonding straps (braided, 6 mm2) for doors and panels + star wash
 FRM-ENC-C19,"Cable glands / grommets, harness to ELC-IOB (sensors, fans, LEDs, switches)",1,cots,PA / copper,100,100,20,generic,,25.00,5,ESTIMATE
 FRM-ENC-C20,G4 pre-filter pad + wire fan guards (2),1,cots,polyester / steel,325,325,3,generic,,10.00,5,ESTIMATE
 FRM-ENC-PE,"Extrusion bonding leads, lugs, serrated washers and hardware",1,cots,copper,250,200,50,Electrical distributor Ottawa,2.5 mm2,50,7,Allowance US$50 per kit. Verify harness lengths.
+FRM-ENC-C21,5052-H32 shear facing and structural film,1,cots,5052,1000,3000,0.16,Metal Supermarkets Ottawa,panel laminate,96.4286,7,"CAD 90 sheet plus 45 adhesive allowance, quote required."
+FRM-ENC-C22,"Panel carrier, keyed studs, end stops and clips",1,cots,6061,1000,10,2,Canadian extrusion distributor,17.5 m kit,175.0,7,CAD 105 track + 125 for 250 keys + 15 retainers estimated.

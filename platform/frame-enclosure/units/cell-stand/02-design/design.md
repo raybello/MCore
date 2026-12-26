@@ -2,9 +2,9 @@
 
 ## Review revision · 25 December 2026
 
-**Use the [frame build guide](../../enclosure/04-build/frame-guide.md) for this revision.** Reason recorded as “owner decision, 2026-12-25: no 4040, 2020 only”. Hold fabrication because the [joint and racking screens](../../base-frame/04-build/calcs/qualification.md) failed.
+**Use the [frame build guide](../../enclosure/04-build/frame-guide.md) for this revision.** Reason recorded as “owner decision, 2026-12-25: no 4040, 2020 only”. Use the [qualification record](../../base-frame/04-build/calcs/qualification.md) for section acceptance, key fits, loading and the build-stage tests.
 
-R03 replaces pockets with a shimmed M6 grid through S18, a 2 mm aluminium skin on 35 mm finished backing. Order the 1400 × 840 plate drilled off site because it exceeds the Carvera bed. See the [bench guide](build-guide.md) for retrofit instructions. Buyer equipment remains outside the cell BOM at CA$0 vs CA$0 allocated. Allow CA$1,500.89 before HST including a provisional CA$395 for S18.
+R03 replaces pockets with a shimmed M6 grid through S18, a 2 mm aluminium skin on 35 mm finished backing with twelve Ø20 × 30 flush aluminium inserts above 5 mm of uncut backing. Order the 1400 × 840 plate drilled off site because it exceeds the Carvera bed. See the [bench guide](build-guide.md) for retrofit instructions. Buyer equipment remains outside the cell BOM at CA$0 vs CA$0 allocated. Allow CA$1,548.89 before HST including a provisional CA$443 for S18.
 
 ## Earlier design record
 

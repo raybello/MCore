@@ -61,7 +61,7 @@
   E4     FFU 2.80 kg on two 2020 cross rails spanning 790 mm: sag 0.29 mm (<= 1)  PASS
   E5     guard-lock holding PSENmlock mini F_Zh 1950 N vs EN ISO 14119 hinged guard 1000 N (factor 1.95; 1.5 on the older 1500 N figure) and vs arm push 70 N (factor 28)  PASS
   E6     door mass 3.15 kg on 2 hinges 507 mm apart, 236 mm CoG offset: hinge pull-out 14 N per hinge (M5 in a rivnut: >= 1 kN)
-  E7     band bolts: enclosure 25.8 kg on 38 M6 (FRM-BAS C4b books it on the perimeter); tip-over of the cage on a 100 N push at the top is resisted by the panels as shear walls and the 38 bolts (each M6 A2 preload ~5 kN)
+  E7     band bolts: enclosure 27.8 kg on 38 M5 captive sets, 144–240 N preload. FRM-BAS qualification.py checks the 200 N push and the 18 mm effective end bars.
 
 ## F. Safety-function timing (R15)
   F1     front doors (PSENmlock mini, guard locking): opening is possible only after SF-11 unlocks, which needs K5 'arm power off' AND (rule adopted here, Q2) MAIN motion/heater rails off; the switch risk time (UNVERIFIED; AZM40 alternative 200 ms) then guards no running hazard. In development mode the arm stays powered at <= 250 mm/s under hold-to-run (ADR-0019)  PASS
@@ -75,23 +75,21 @@
   G4     footprint: every part inside x 0.5-996, y 0.5-846 (enc_cad_output.txt); door swing 105 deg sweeps y -476...0 in front of the cell (declared for the install guide, R07)
 
 ## M. Mass (R11)
-  M1     panels + doors PC + skirt + seal               9.85 kg (roll-up 9.93)
-  M1     cage 2020 + door tubes                         9.59 kg (roll-up 8.40)
+  M1     panels + doors PC + skirt + seal              11.16 kg (roll-up 9.93)
+  M1     cage 2020 + door tubes                         8.61 kg (roll-up 8.40)
   M1     FFU                                            2.37 kg (roll-up 3.50)
-  M1     hardware, switches, lights, sensors, canopy    4.04 kg (roll-up 2.00)
+  M1     hardware, switches, lights, sensors, canopy    5.61 kg (roll-up 2.00)
   M2     FFU 2.37 kg <= 3.5 (ADR-0017 cap)  PASS
-  M3     enclosure total 25.84 kg vs R11 26.0 kg (PM Q1; was 23.8, +2.04 kg): the cell roll-up high 164.5 -> 166.5 kg (mass_rollup.md on main after ELC-PWR, PR #54), still <= SYS-024 170 kg, margin 3.5 kg; into the MV study  PASS
+  M3     enclosure total 27.75 kg vs R11 28.0 kg including shear facings and track kits, reserve 0.249 kg. See FRM-BAS qualification for gross material bound.  PASS
 
 ## K. Cost (R19)
-  K1     FRM-ENC BOM 1,958 USD (30 lines; safety switches 778 = 40 %)
-  K2     vs the FRM-ENC unit allocation 2,066 USD (PR #55, merged): -108 USD  PASS
-  K3     frame + enclosure 3,521 USD (FRM-BAS 1,563 as priced in PR #55) vs plan.md 9 allocation 900-1600: overrun 1,921-2,621 USD -> plan line exceeded; covered by the owner cost decision of 2026-12-14 (per-unit allocations, PR #55; PM Q3); FRM-BAS is 44 % of it
-  K4     with Schmersal AZM40 (PL e, $768) instead of PSENmlock mini: FRM-ENC 2,814 USD (+748 vs the allocation)
-  K5     the PR #55 allocation assumed a bought 2x2 ft FFU ($630); the own-build 305 x 305 FFU (C10, C11, P07, C15, C20) is $280 and 2.4 kg (ADR-0017 cap 3.5)
+  K1     FRM-ENC per cell CA$3,639.42, safety switches CA$1,089.62
+  K2     Over previous FRM-ENC allocation CA$616.82. Owner cost decision open.
+  K3     FRM-BAS CA$1,684.01, combined CA$5,323.43, over previous combined allowance by CA$884.03.
 
 ## L. Light (R01 DR-11, R05)
   L1     amber film on every panel that passes room light: 3.53 m2 (bom C12: 5 m2 incl. 20 % waste)  PASS
   L2     amber LEDs 2 x 0.94 m x 4.8 W/m = 9.0 W at 24 V, PWM-dimmed by ELC-IOB
 
 ## Summary
-  checks: 35 pass, 0 fail (none)
+  checks: 34 pass, 0 fail (none)

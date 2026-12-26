@@ -33,7 +33,7 @@ Revision for owner decision 2026-12-25: 2020-only base. No change to hole coordi
 | Cage bottom rail | 2020 (FRM-ENC-R01), ≤ 40 mm wide so it stays in the band | FRM-ENC-R01 |
 | Loads | enclosure **25.84 kg** (design; allocation **26.0 kg**, FRM-ENC-R11, Project Manager Q1; was 23.8 kg), carried by the perimeter rails; FRM-BAS C4b already books the non-station mass on the perimeter | `00-program/requirements/calcs/mass_rollup.md`; FRM-ENC calc M3; FRM-BAS C4b |
 | Seal | closed-cell EPDM foam strip under the cage bottom rail on the band (3 mm compressed); cage rails x/y 10–30 from each deck edge, bottom rails z 189.2–209.2 | FRM-ENC design §2, §3.1 |
-| Bolts | the 38 band bolts become the cage bolts: ISO 7380 M5 × 30 A2 into M5 slot-6 nuts per BD-03. Coupon-test fit and extraction before assembly. Retain M6-capable deck points for temporary attachment | FRM-ENC design §3.1 |
+| Bolts | the 38 band bolts become the cage bolts: M5 captive band sets with 36 mm load bars in both slots (BD-03 revision, trim to measured engagement). Coupon-test fit and extraction before assembly. Retain M6-capable deck points for temporary attachment | FRM-ENC design §3.1 |
 
 ## 10.3 Sealing for +2–5 Pa (FRM-ENC-R03) — answer to MCORE-76 Q1
 The FFU keeps the cell **+2–5 Pa** above the room; the wet sub-enclosure is excluded from that balance (FRM-ENC-R03,

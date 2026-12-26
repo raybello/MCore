@@ -174,18 +174,24 @@ def build(include_hw: bool = True) -> list[dict]:
     # ---- bonded plywood backing and machined aluminium plate
     a = hole_z(box(0, P.W, 0, P.D, P.Z_TOP0, P.Z_TOP0 + P.TP), P.DUCT_X_V, P.DUCT_Y_V, P.Z_TOP0 - 1, P.H_TOP + 1,
                P.HOLE_TOP)
-    add("A_top_lower", "A", a, "top")
     z = P.H_TOP - P.METAL_T
     b = hole_z(box(0, P.W, 0, P.D, P.Z_TOP0 + P.TP, z), P.DUCT_X_V, P.DUCT_Y_V, P.Z_TOP0, P.H_TOP + 1, P.HOLE_TOP)
     face = hole_z(box(0, P.W, 0, P.D, z, P.H_TOP), P.DUCT_X_V, P.DUCT_Y_V, z-1, P.H_TOP+1, P.HOLE_TOP)
     for i,(fx, fy) in enumerate([*P.FEET, P.PE_POINT]):
         face = hole_z(face, fx, fy, z-1, P.H_TOP+1, P.BOLT_DIA)
-        # Clearance for the hex head captured beneath the plate.
-        b = b.cut(cq.Workplane("XY").polygon(6,12.25).extrude(6).translate((fx,fy,z-5)))
+        recess = cq.Workplane("XY").polygon(6,12.25).extrude(6).translate((fx,fy,z-5))
+        if i < len(P.FEET):
+            core = cyl_z(z - 30, z, fx, fy, 20)
+            a = a.cut(core)
+            b = b.cut(core)
+            add(f"seat_insert_{i+1}", "steel", core.cut(recess), "top")
+        else:
+            b = b.cut(recess)
         if include_hw:
             bolt = cq.Workplane("XY").polygon(6,11.547).extrude(4).translate((fx,fy,z-4))
             bolt = bolt.union(cyl_z(z,z+20,fx,fy,6))
             add(f"hw_anchor_{i+1}", "steel", bolt, "hardware")
+    add("A_top_lower", "A", a, "top")
     add("B_top_upper", "B", b, "top")
     add("metal_plate", "steel", face, "top")
 

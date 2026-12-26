@@ -33,7 +33,12 @@ def build():
     a = cq.Assembly(name="FRM-BAS")
 
     def box(name, x, y, z, w, d, h):
-        a.add(cq.Workplane("XY").box(w, d, h).translate((x, y, z + h / 2)), name=name)
+        part = cq.Workplane("XY").box(w, d, h).translate((x, y, z + h / 2))
+        if name.startswith(("arm_", "ymem_500")):
+            for bx, by in L.PED_FRAME_BOLTS:
+                if abs(bx-x) < w/2 and abs(by-y) < d/2:
+                    part = part.cut(cq.Workplane("XY").circle(3.3).extrude(h).translate((bx,by,z)))
+        a.add(part, name=name)
 
     for name, axis, p, lo, hi in L.TOP_MEMBERS:
         if axis == "y":
@@ -42,18 +47,26 @@ def build():
             box(name, (lo + hi) / 2, p, 159.83, 230, 20, 20)
         else:
             box(name, 500, p, 159.83, 1000, 20, 20)
+    for index, (x, y) in enumerate(L.PED_FRAME_BOLTS):
+        pad = cq.Workplane("XY").rect(22,16).circle(3.3).extrude(6)
+        if x == 500:
+            pad = pad.rotate((0,0,0),(0,0,1),90)
+        a.add(pad.translate((x,y,153.83)), name=f"backer_{index}")
     # 18 square clevis foot. Bottom window accepts the M6 nut and washer.
     shoe = cq.Workplane("XY").box(18, 18, 29, centered=(True, True, False))
     window = (
-        cq.Workplane("XY").box(14, 24, 15).edges("|Y").fillet(1).translate((0, 0, 13.5))
+        cq.Workplane("XY").box(14, 24, 12).edges("|Y").fillet(1).translate((0, 0, 15))
     )
-    shoe = shoe.cut(window).cut(cq.Workplane("XY").circle(4.25).extrude(6))
-    shoe = shoe.cut(cq.Workplane("XY").circle(2.75).extrude(8).translate((0, 0, 21)))
+    shoe = shoe.cut(window).cut(cq.Workplane("XY").circle(4.25).extrude(9))
+    shoe = shoe.cut(cq.Workplane("XY").circle(2.55).extrude(8).translate((0, 0, 21)))
     shim = cq.Workplane("XY").rect(18, 18).circle(4.25).extrude(0.83)
     cq.exporters.export(shoe, str(B / "04-build/mill/foot2020.step"))
     for i, ((x, y), (u, v)) in enumerate(SUPPORTS, 1):
         assert (x, y) == (u, v)
         box(f"leg_{i}", x, y, 29.83, 20, 20, 130)
+        # Offset-bored fitted bush locks the shank after float alignment.
+        bush = cq.Workplane("XY").circle(4.25).circle(3.025).extrude(8.9)
+        a.add(bush, name=f"locating_bush_{i}", loc=cq.Location(cq.Vector(x, y, 0.83)))
         a.add(shoe, name=f"foot_{i}", loc=cq.Location(cq.Vector(x, y, 0.83)))
         a.add(shim, name=f"shim_{i}", loc=cq.Location(cq.Vector(x, y, 0)))
     # Preserve ADR-0024 services when reusing the earlier pitch/hold-down algorithm.
@@ -311,9 +324,9 @@ def main():
     top = [
         m
         for m in st
-        if any(k in m.name for k in ("metal_plate", "hw_anchor", "B_top_upper"))
+        if any(k in m.name for k in ("metal_plate", "hw_anchor", "B_top_upper", "seat_insert"))
     ]
-    assert len(top) == 15
+    assert len(top) == 27
     for key, group, caption in [
         (
             "plate",
@@ -325,9 +338,9 @@ def main():
             [
                 m
                 for m in b + st
-                if m.name.split("/")[-1] in ("foot_1", "shim_1", "hw_anchor_1")
+                if m.name.split("/")[-1] in ("foot_1", "shim_1", "hw_anchor_1", "seat_insert_1", "locating_bush_1")
             ],
-            "M6 × 20 from below   /   Ø8.5 float   /   Shim and tighten to 1.2 N m",
+            "M6 × 20 from below   /   Ø8.5 fitted bush   /   Shim and tighten to 1.2 N m",
         ),
         (
             "level",

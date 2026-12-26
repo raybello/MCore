@@ -1,95 +1,95 @@
 {
  "cage_bot_front": {
-  "basis": "2020 980 mm x 0.5 kg/m",
-  "kg": 0.49
+  "basis": "2020 980 mm x 0.44 kg/m",
+  "kg": 0.4312
  },
  "cage_bot_back": {
-  "basis": "2020 980 mm x 0.5 kg/m",
-  "kg": 0.49
+  "basis": "2020 980 mm x 0.44 kg/m",
+  "kg": 0.4312
  },
  "cage_bot_left": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_bot_right": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_top_front": {
-  "basis": "2020 980 mm x 0.5 kg/m",
-  "kg": 0.49
+  "basis": "2020 980 mm x 0.44 kg/m",
+  "kg": 0.4312
  },
  "cage_top_back": {
-  "basis": "2020 980 mm x 0.5 kg/m",
-  "kg": 0.49
+  "basis": "2020 980 mm x 0.44 kg/m",
+  "kg": 0.4312
  },
  "cage_top_left": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_top_right": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_post_FL": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_FR": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_BL": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_BR": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_F_mid": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_B_mid": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_R_wet_f": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_post_R_wet_b": {
-  "basis": "2020 751 mm x 0.5 kg/m",
-  "kg": 0.3754
+  "basis": "2020 751 mm x 0.44 kg/m",
+  "kg": 0.3304
  },
  "cage_ffu_rail_L": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_ffu_rail_R": {
-  "basis": "2020 790 mm x 0.5 kg/m",
-  "kg": 0.395
+  "basis": "2020 790 mm x 0.44 kg/m",
+  "kg": 0.3476
  },
  "cage_ffu_rail_F": {
-  "basis": "2020 305 mm x 0.5 kg/m",
-  "kg": 0.1525
+  "basis": "2020 305 mm x 0.44 kg/m",
+  "kg": 0.1342
  },
  "cage_ffu_rail_B": {
-  "basis": "2020 305 mm x 0.5 kg/m",
-  "kg": 0.1525
+  "basis": "2020 305 mm x 0.44 kg/m",
+  "kg": 0.1342
  },
  "cage_wet_rail_low": {
-  "basis": "2020 256 mm x 0.5 kg/m",
-  "kg": 0.128
+  "basis": "2020 256 mm x 0.44 kg/m",
+  "kg": 0.1126
  },
  "cage_wet_rail_top": {
-  "basis": "2020 256 mm x 0.5 kg/m",
-  "kg": 0.128
+  "basis": "2020 256 mm x 0.44 kg/m",
+  "kg": 0.1126
  },
  "cage_back_rail_mid": {
-  "basis": "2020 600 mm x 0.5 kg/m",
-  "kg": 0.3
+  "basis": "2020 600 mm x 0.44 kg/m",
+  "kg": 0.264
  },
  "panel_left_twin": {
   "basis": "two-wall PC 6 mm 0.668 m2 x 1.3 kg/m2",
@@ -300,7 +300,35 @@
   "kg": 0.1113
  },
  "hardware_not_drawn": {
-  "basis": "38 M6 band bolts + T-nuts (0.01 kg each), 60 cast 2020 corner brackets (0.012 kg), panel clips (40 x 0.005), EPDM/foam gaskets 25 m x 0.02 kg/m, amber film 5 m2 x 0.10 kg/m2, PE straps (ASSUMPTIONS)",
+  "basis": "38 M5 band sets + T-nuts (0.01 kg each), 60 cast 2020 corner brackets (0.012 kg), panel clips (40 x 0.005), EPDM/foam gaskets 25 m x 0.02 kg/m, amber film 5 m2 x 0.10 kg/m2, PE straps (ASSUMPTIONS)",
   "kg": 2.3499999999999996
+ },
+ "panel_facing_left_twin": {
+  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
+  "kg": 0.3367
+ },
+ "panel_facing_right_front_twin": {
+  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
+  "kg": 0.2128
+ },
+ "panel_facing_back_left_twin": {
+  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
+  "kg": 0.1424
+ },
+ "panel_facing_back_upper_right_twin": {
+  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
+  "kg": 0.155
+ },
+ "panel_facing_back_lower_solid": {
+  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
+  "kg": 0.0993
+ },
+ "panel_facing_roof_twin": {
+  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
+  "kg": 0.37
+ },
+ "panel_keys_and_tracks": {
+  "basis": "17.5 m carrier, 250 keys, stops and 23 jumpers",
+  "kg": 1.5779999999999998
  }
 }
