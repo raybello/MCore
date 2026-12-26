@@ -684,6 +684,89 @@ def test_policy_eval_cause5_behavioural_verdicts():
     assert verdict_clean["success"] is True
     assert verdict_clean["gpu_only_flag"] is False
 
+    # Goal tolerances come directly from p4_spec (no duplicated literals)
+    for g in range(5):
+        spec_g = S.generation(g)
+        assert pe.goal_tolerances(g) == (spec_g.goal_tol_deg, spec_g.goal_tol_mm)
+
+    # Summary reports goal deliveries and vacuum-loss safe stops separately beside total success
+    row_vac = {
+        "env": 1,
+        "source": "heldout-rnd-0001:fwd",
+        "pair": "heldout-rnd-0001",
+        "tool": "fork",
+        "wafer": True,
+        "vacuum": True,
+        "vac_loss": True,
+        "tilt_at_loss": 4.0,
+        "steps": 1,
+        "duration_s": 1.0,
+        "gpu": {"success": 1.0, "cause": 1.0, "min_clear": 2.5, "tilt_at_loss": 4.0},
+        **clean_proof,
+        "goal_reached": False,
+        "gpu_only_flag": False,
+        "drop": False,
+        "slip_fail": False,
+        "success": True,
+    }
+    summ_both = pe.summary([row_a, row_vac])
+    assert summ_both["success"] == 1.0
+    assert summ_both["goal_deliveries"] == 1
+    assert summ_both["goal_delivery_episodes"] == 1
+    assert summ_both["vac_loss_safe_stops"] == 1
+    assert summ_both["vac_loss_episodes"] == 1
+
+
+def test_split_gate_excludes_test_only_and_separates_deliveries_and_safe_stops(tmp_path: Path):
+    scripts_dir = str(PKG / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import p4_gate_split  # noqa: PLC0415
+
+    def ep(k, pair, *, succ=1.0, t_loss=None, tilt=-1.0, safe_stop=0.0, cause=1.0):
+        return {
+            "k": k,
+            "env": k,
+            "pair": pair,
+            "source": f"{pair}:fwd",
+            "tool": "fork",
+            "wafer": True,
+            "t_loss": t_loss,
+            "outcome": {
+                "success": succ,
+                "cause": cause,
+                "violation": 0.0,
+                "red": 0.0,
+                "drop": 0.0,
+                "slip_fail": 0.0,
+                "min_clear": 2.5,
+                "steps": 60.0,
+                "tilt_at_loss": tilt,
+                "safe_stop": safe_stop,
+                "wafer_off": 0.0,
+            },
+        }
+
+    for arm in ("policy", "control"):
+        d = tmp_path / arm
+        d.mkdir()
+        eps = [
+            ep(0, "heldout-rnd-0001", succ=1.0),
+            ep(1, "heldout-rnd-0002", succ=1.0, t_loss=0.3, tilt=5.0, safe_stop=1.0),
+            ep(2, "heldout-stored-0012", succ=0.0, cause=4.0),  # test-only band interlock
+        ]
+        (d / "episodes.json").write_text(json.dumps({"meta": {"gen": 4}, "episodes": eps}), encoding="utf-8")
+
+    res = p4_gate_split.summarize(tmp_path, 4, 3, exclude_test_only=["heldout-stored-0012"])
+    assert res["excluded_test_only"]["policy_episodes"] == 1
+    assert res["policy"]["episodes"] == 2
+    assert res["policy"]["goal_deliveries"] == 1
+    assert res["policy"]["goal_delivery_episodes"] == 1
+    assert res["policy"]["vac_loss_safe_stops"] == 1
+    assert res["policy"]["vac_loss_episodes"] == 1
+    assert res["policy_gated"]["gpu_success"] == 1.0
+    assert res["paired"]["policy_only_fail"] == 0
+
 
 def test_acceptance_report_matches_current_hashes():
     acc_path = PKG / "benchmarks" / "p4_framework_acceptance.json"

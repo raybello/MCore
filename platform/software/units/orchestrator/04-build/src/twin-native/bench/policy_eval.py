@@ -39,15 +39,28 @@ from multiprocessing import Pool
 from pathlib import Path
 
 ORCH = Path(__file__).resolve().parents[4]
+ISAAC_PKG = Path(__file__).resolve().parents[2] / "isaac-rl"
 sys.path.insert(0, str(ORCH / "02-design" / "orc"))
+sys.path.insert(0, str(ISAAC_PKG))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 LIDS = {"CTS-SPN.lid", "WET-BNC.lid", "CUR-HOT.lid", "WET-EXH.shutter"}
-ENVELOPE = Path(__file__).resolve().parents[2] / "isaac-rl" / "benchmarks" / "p4_vacuum_envelope.json"
-GOAL_TOL_DEG = 0.5   # p4_spec.Generation.goal_tol_deg (Gen 0-4)
-GOAL_TOL_MM = 2.0    # p4_spec.Generation.goal_tol_mm (Gen 0-4)
+ENVELOPE = ISAAC_PKG / "benchmarks" / "p4_vacuum_envelope.json"
 _TW = None
 _ENV = None
+
+
+def goal_tolerances(gen: int | None = None) -> tuple[float, float]:
+    """Read ``(goal_tol_deg, goal_tol_mm)`` directly from ``mcore_isaac_rl.p4_spec`` (no duplicated constants)."""
+    from mcore_isaac_rl import p4_spec as S
+
+    if gen is not None:
+        g = S.generation(int(gen))
+        return float(g.goal_tol_deg), float(g.goal_tol_mm)
+    return float(S.Generation.goal_tol_deg), float(S.Generation.goal_tol_mm)
+
+
+GOAL_TOL_DEG, GOAL_TOL_MM = goal_tolerances()
 
 
 def vacuum_limit(mu_s: float, tilt_deg: float, rate_deg_s: float) -> bool:
@@ -271,8 +284,18 @@ def check_episode(rec: dict) -> dict:
                             vacuum_limit(rec["mu_s"], g["tilt_at_loss"], g.get("tilt_rate_at_loss", 0.0)))
     out["tilt_at_loss"] = g.get("tilt_at_loss")
     out["tilt_rate_at_loss"] = g.get("tilt_rate_at_loss")
-    out.update(grade_episode_verdict(rec, out))
+    tol_deg, tol_mm = goal_tolerances(rec.get("_gen"))
+    out.update(grade_episode_verdict(rec, out, goal_tol_deg=tol_deg, goal_tol_mm=tol_mm))
     return out
+
+
+def _vac_loss_active(r: dict) -> bool:
+    if not r.get("vac_loss"):
+        return False
+    tilt = r.get("tilt_at_loss")
+    if tilt is None:
+        tilt = (r.get("gpu") or {}).get("tilt_at_loss", -1.0)
+    return float(tilt) >= 0.0
 
 
 def summary(rows: list[dict]) -> dict:
@@ -283,9 +306,16 @@ def summary(rows: list[dict]) -> dict:
     def rate(k, sel=None):
         s = [r for r in rows if sel is None or sel(r)]
         return round(sum(bool(r[k]) for r in s) / max(1, len(s)), 5)
-    succ = [r for r in rows if r["success"] and not r["vac_loss"]]
+    succ = [r for r in rows if r["success"] and not _vac_loss_active(r)]
+    goal_eps = [r for r in rows if not _vac_loss_active(r)]
+    vac_eps = [r for r in rows if _vac_loss_active(r)]
+    goal_deliveries = sum(bool(r["success"]) and bool(r.get("goal_reached", True)) for r in goal_eps)
+    vac_loss_safe_stops = sum(bool(r["success"]) for r in vac_eps)
     gpu_flags = [r for r in rows if r.get("gpu_only_flag")]
-    return {"episodes": n, "success": rate("success"), "collision": rate("collision"), "violation": rate("violation"),
+    return {"episodes": n, "success": rate("success"),
+            "goal_deliveries": goal_deliveries, "goal_delivery_episodes": len(goal_eps),
+            "vac_loss_safe_stops": vac_loss_safe_stops, "vac_loss_episodes": len(vac_eps),
+            "collision": rate("collision"), "violation": rate("violation"),
             "drop": rate("drop"), "slip_fail": rate("slip_fail"),
             "gpu_success": round(sum(r["gpu"]["success"] > 0 for r in rows) / max(1, n), 5),
             "gpu_only_flags": {
@@ -391,7 +421,8 @@ def main() -> None:
     if a.store:
         check_files(a.store, hashes)
     d = json.loads(a.episodes.read_text())
-    eps = [e for e in d["episodes"] if e.get("traj") is not None]   # split gate: only the kept (graded) subset
+    gen = (d.get("meta") or {}).get("gen")
+    eps = [dict(e, _gen=gen) for e in d["episodes"] if e.get("traj") is not None]   # split gate: graded subset
     plan_s = {}
     for sp in a.store:
         for line in sp.read_text().splitlines():
