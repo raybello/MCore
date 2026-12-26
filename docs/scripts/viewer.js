@@ -14,7 +14,10 @@ function zoom(factor) {
   scale = factor ? Math.min(32, Math.max(0.5, scale * factor)) : 1
   const image = viewport.firstElementChild
   if (image.matches(".mermaid")) {
-    image.style.zoom = scale
+    image.style.zoom = 1
+    const ratio = Math.min(1, viewport.clientHeight / image.scrollHeight,
+      viewport.clientWidth / image.scrollWidth)
+    image.style.zoom = ratio * scale
     return
   }
   const ratio = image.naturalWidth / image.naturalHeight
@@ -98,4 +101,32 @@ document$.subscribe(() => {
   if (!article) return
   enhance(article)
   changes.observe(article, {subtree: true, childList: true})
+})
+
+document$.subscribe(() => {
+  const host = document.querySelector("#registry-filter")
+  if (!host || host.children.length) return
+  const registry = [...host.parentElement.querySelectorAll("table")].find(t =>
+    t.tHead?.rows[0].cells[3]?.textContent.trim() === "Stage")
+  if (!registry) return
+  const rows = [...registry.tBodies[0].rows]
+  const stage = row => row.cells[3].textContent.trim()
+  const filter = document.createElement("select")
+  filter.setAttribute("aria-label", "Filter units by stage")
+  filter.add(new Option("All stages", ""))
+  for (const value of [...new Set(rows.map(stage))].sort()) filter.add(new Option(value, value))
+  const url = new URL(location.href)
+  filter.value = url.searchParams.get("stage") || ""
+  const link = document.createElement("a")
+  function apply() {
+    for (const row of rows) row.hidden = !!filter.value && stage(row) !== filter.value
+    if (filter.value) url.searchParams.set("stage", filter.value)
+    else url.searchParams.delete("stage")
+    url.hash = host.id
+    link.href = url.href
+    link.textContent = 'Link to ' + rows.filter(row => !row.hidden).length + ' units'
+  }
+  host.append(filter, " · ", link)
+  filter.onchange = apply
+  apply()
 })

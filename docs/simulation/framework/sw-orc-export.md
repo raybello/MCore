@@ -23,7 +23,7 @@ flowchart TD
     Ckpt[Gated model_N.pt] --> Ext[mcore-rl export · extract actor MLP + obs norm]
     Ext --> Bundle[policy_export.json + weights.npz · hashes stamped]
     Bundle --> Reg[register_exported_policy -> timing.register]
-    Reg --> Clamp[segment_durations: max(d_rl, d_classic)]
+    Reg --> Clamp["segment_durations: max(d_rl, d_classic)"]
     Clamp --> Twin[mcore_twin_native whole-path check]
 ```
 

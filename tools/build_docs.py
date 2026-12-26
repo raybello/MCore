@@ -188,11 +188,16 @@ def rewrite_markdown(
             if not in_fence:
                 in_fence = True
                 fence_char = ch
+                mermaid = st[3:].strip() == "mermaid"
             elif st.startswith(fence_char):
                 in_fence = False
             out.append(line)
             continue
         if in_fence:
+            if mermaid:
+                # A second colon breaks Mermaid's one-line state note syntax.
+                line = re.sub(r"^( +)(note (?:left|right) of \w+) *: *(.+:.+)$",
+                              r"\1\2\n\1    \3\n\1end note", line)
             out.append(line)
             continue
         out.append(INLINE_OR_LINK_RE.sub(repl, line))
@@ -406,6 +411,26 @@ def milestone_page():
             + "\n".join(diagram) + "\n\n" + "\n\n".join(sections) + "\n")
 
 
+def check_walkthrough():
+    expected = []
+    for step in _read_yaml(RECIPES_DIR / "tv1.yaml")["flow"]:
+        if step["action"] != "transfer":
+            continue
+        start, end = (step["args"][k] for k in ("from", "to"))
+        if start == "@current":
+            start = expected[-1][1][-1]
+        if expected and start != expected[-1][1][-1]:
+            raise ValueError(f"Discontinuous transfer at {step['id']}")
+        if not expected or expected[-1][0] != step["segment"]:
+            expected.append((step["segment"], [start]))
+        expected[-1][1].append(end)
+    text = (ROOT / "docs/meta/wafer.md").read_text()
+    actual = [(name.lower().replace(" ", ""), route.split(" → "))
+              for name, route in re.findall(r"^\d+\. \*\*(.+?)\.\*\* `([^`]+)`", text, re.M)]
+    if actual != expected:
+        raise ValueError(f"Update docs/meta/wafer.md routes: expected {expected}, got {actual}")
+
+
 def build_site(skip_typedoc: bool = False) -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -416,6 +441,11 @@ def build_site(skip_typedoc: bool = False) -> None:
     sw_plane_cfg = _read_yaml(ROOT / "docs" / "software" / "plane-pages.yaml")
     manuals_cfg = _read_yaml(ROOT / "gtm" / "docs" / "plane-manuals.yaml")
 
+    if __name__ == "__main__" and not __package__:
+        from manual_status import status as sync_status
+    else:
+        from tools.manual_status import status as sync_status
+    check_walkthrough()
     units = units_reg.get("units") or []
     unit_meta: dict[str, dict] = {}
     for u in units:
@@ -528,6 +558,8 @@ MCore is an open desktop cell for patterning metal traces, assembling components
 
 ## Live Unit Registry ({len(units)} Units)
 
+<div id="registry-filter"></div>
+
 | Unit | Name | Kind | Stage | Gate | Plane |
 |---|---|---|---|---|---|
 {chr(10).join(status_rows)}
@@ -618,6 +650,13 @@ All CAD renders, station overviews, recipe paths, and motion GIFs on this site a
                     else ""
                 )
 
+                if uid == "FRM-STD":
+                    u_img_block += f"\n[Stand cutting plan and assembly guide]({_rel_link(u_index, 'manuals/cell-stand-build-guide.md')})\n"
+                if uid in {"FW-MOT", "FW-IO"}:
+                    u_img_block = (
+                        f"\n![Controller links and firmware owners]({_rel_link(u_index, 'assets/generated/controllers.svg')})\n\n"
+                        f"[ICD-06 device protocols]({_rel_link(u_index, 'program/interfaces/ICD-06-device-protocols.md')})\n"
+                    )
                 stage_links = []
                 stage_nav = []
                 for rel_src, dst_name, slabel in STAGE_DOCS:
@@ -796,6 +835,10 @@ flowchart TD
     for p in sorted((ROOT / "00-program/gates").glob("M*.md")):
         dst = f"program/gates/{p.name}"
         copy_and_rewrite(p, dst, repo_to_doc)
+        if p.stem == "MV":
+            stages = [u["stage"] for u in unit_meta.values() if u["kind"] in {"electronics", "hardware"}]
+            with (OUT / dst).open("a") as gate:
+                gate.write(f"\n\n## Current registry\n\n{stages.count('requirements')} of {len(stages)} hardware and electronics units are in requirements. See the [unit registry](../../index.md). The dated assessment above remains historical evidence.\n")
         prog_nav_lines.append(f"        * [{p.stem}]({dst})")
 
     # BOM & Cost
@@ -884,6 +927,11 @@ flowchart TD
 
         # Add top-level module READMEs to nav
         for md in sorted(ui_dst.rglob("*.md")):
+            module = md.relative_to(ui_dst).parent
+            if module.name in {"functions", "interfaces", "classes", "type-aliases", "variables", "enumerations"}:
+                module = module.parent
+            prefix = module.as_posix() if module.parts else "SW-UI"
+            md.write_text(re.sub(r"^# (.+)$", lambda m: f"# {prefix} · {m[1]}", md.read_text(), count=1, flags=re.M))
             rel = md.relative_to(OUT).as_posix()
             if rel in ("reference/sw-ui/index.md", "reference/sw-ui/modules.md", "reference/sw-ui/README.md"):
                 continue
@@ -895,7 +943,7 @@ flowchart TD
                 ui_modules_list.append(label)
                 for member in sorted(md.parent.glob("*/*.md")):
                     if member.name != "README.md":
-                        ui_nav_lines.append(f"            * [{member.stem}]({member.relative_to(OUT).as_posix()})")
+                        ui_nav_lines.append(f"            * [{label} · {member.stem}]({member.relative_to(OUT).as_posix()})")
     else:
         write_doc(
             "reference/sw-ui/index.md",
@@ -931,7 +979,7 @@ flowchart TD
         )
         manuals_nav_lines.append(f"        * [{entry['title']}]({dst})")
         manuals_table_rows.append(
-            f"| **[{entry['title']}](software/{fname})** | Software Guides | `docs/software/{fname}` | {plane_badge} |"
+            f"| **[{entry['title']}](software/{fname})** | Software Guides | `docs/software/{fname}` | {plane_badge} | {sync_status(src, pid, sw_plane_cfg)} |"
         )
 
     # 6b. Install, Build & Safety Manuals (synced via gtm/docs/plane-manuals.yaml)
@@ -950,7 +998,7 @@ flowchart TD
         cat = entry.get("category", "General")
         by_cat.setdefault(cat, []).append((entry["title"], dst))
         manuals_table_rows.append(
-            f"| **[{entry['title']}]({key}.md)** | {cat} | `{entry['source']}` | {plane_badge} |"
+            f"| **[{entry['title']}]({key}.md)** | {cat} | `{entry['source']}` | {plane_badge} | {sync_status(src, pid, sw_plane_cfg)} |"
         )
 
     for cat, items in by_cat.items():
@@ -966,8 +1014,12 @@ flowchart TD
                 ("Safety architecture", "../meta/safety.md", "Trace interlocks and stop timing."),
                 ("Run a recipe", "software/run-a-recipe.md", "Compare the activity tree and results."),
                 ("RBPC runner", "rbpc-actions-runner.md", "Investigate a stalled visual refresh."))
+        + "## Trace a simulated refusal\n\n"
+        "1. In the [run guide](software/run-a-recipe.md), find the second simulated run refused at `di_check`. Read the run log and record the run ID, step and WET lid state. Leave controls unchanged.\n"
+        "2. Compare the open lid with **SF-04** in [Hardware interlocks](safety-interlocks.md). The record describes spin and dispense inhibition. A simulated refusal alone cannot verify the hardware circuit.\n"
+        "3. If the state disagrees or the refusal recurs on a fresh simulator, send the log to SW-UI and SAF-HAZ for review. For a physical cell, stop here and contact the responsible safety lead. Never bypass the lock.\n\n"
         + "## Manual index and Plane sync\n\n"
-        "| Manual | Category | Authoritative Source | Plane Page |\n|---|---|---|---|\n"
+        "| Manual | Category | Authoritative Source | Plane Page | Sync status |\n|---|---|---|---|---|\n"
         + "\n".join(manuals_table_rows)
         + "\n\n## How Plane Sync Works\n\n"
         "1. **Single source of truth:** Edit the Markdown file in the repository (`docs/software/*.md`, `gtm/docs/*.md`, `build-guide.md`, or `SAF-HAZ` manuals) — never edit the Plane page by hand.\n"

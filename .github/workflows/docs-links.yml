@@ -1,0 +1,21 @@
+name: External documentation links
+on:
+  schedule:
+    - cron: "23 6 * * 2"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: docs-external-links
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install PyYAML
+      - run: python3 tools/audit_links.py
+        env:
+          GH_TOKEN: ${{ github.token }}
