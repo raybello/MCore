@@ -30,11 +30,12 @@ flowchart TD
 
 ## Step 1: Clone and set working directory
 
-Open Windows PowerShell 5.1, clone the repository (or enter your worktree), and route temporary files into `.work\tmp` inside the checkout:
+Open Windows PowerShell 5.1, clone the repository (or enter your worktree), set the shell to BelowNormal priority (RBPC workstation rule), and route temporary files into `.work\tmp` inside the checkout:
 
 ```powershell
 git clone https://github.com/raybello/MCore.git
 Set-Location MCore
+(Get-Process -Id $PID).PriorityClass = 'BelowNormal'
 New-Item -ItemType Directory -Force .work\tmp | Out-Null
 $env:TMPDIR = "$PWD\.work\tmp"
 $env:CUDA_VISIBLE_DEVICES = "0"
@@ -62,11 +63,13 @@ Generated USD files (`outputs/usd/`) and the GPU clearance pack (`outputs/twin_p
 ```powershell
 Set-Location platform\software\units\orchestrator\04-build\src\isaac-rl
 
-# 1. Export layered OpenUSD cell & arm assets (~20 s, BelowNormal priority)
+# 1. Export layered OpenUSD cell & arm assets (~20 s, inherits BelowNormal priority)
 C:\venvs\mcore-isaac\Scripts\python.exe scripts\export_isaac_usd.py
+# Restore the tracked manifest timestamp if you did not modify CAD
+git checkout -- benchmarks/p1_usd_manifest.json
 
 # 2. Export GPU twin pack in WSL using the verified native twin (~15 s)
-wsl -e bash -lc "unset PYTHONPATH && nice -n 10 ~/venvs/mcore-twin/bin/python scripts/export_twin_pack.py"
+wsl -e bash -lc 'unset PYTHONPATH && export TMPDIR="$(git rev-parse --show-toplevel)/.work/tmp" && nice -n 10 ~/venvs/mcore-twin/bin/python scripts/export_twin_pack.py'
 ```
 
 ## Step 4: Verify the host with `mcore-rl doctor`
@@ -125,9 +128,15 @@ Expected output:
 Run: arm_transit/smoke/smoke_quickstart (Gen 0)
 Hashes: geometry=fbef6b459b9172db plan_rules=dede1cecd902ca7a
 Stages: doctor:done data:done train:done gate:done publish:skipped render:skipped export:skipped
-Training: iter 5/5 · GPU 0.00xx h
+Training: iter 5/5 · GPU 0.0188 h
 Last metric: it=4, ...
 Last event: [...] pipeline.done
+```
+
+Confirm the repository working tree is clean (`.work/`, `outputs/`, `data/`, and `runs/arm_transit/` are git-ignored):
+
+```powershell
+git status --short
 ```
 
 ![Phase 1 RTX view of the MCore cell generated from the same USD assets](../../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p1_cell_iso_closed.png)

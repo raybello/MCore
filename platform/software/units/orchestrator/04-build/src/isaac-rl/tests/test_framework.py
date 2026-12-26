@@ -545,3 +545,34 @@ def test_committed_framework_docs_match_live_generators():
     assert PHASE_STATUS_BEGIN in arch_text and PHASE_STATUS_END in arch_text
     got_block = arch_text.split(PHASE_STATUS_BEGIN, 1)[1].split(PHASE_STATUS_END, 1)[0].strip()
     assert got_block == render_isaac_phase_status_markdown(REPO).strip()
+
+
+def test_policy_eval_cause5_uses_native_proof_verdict():
+    pe_src = (
+        REPO
+        / "platform"
+        / "software"
+        / "units"
+        / "orchestrator"
+        / "04-build"
+        / "src"
+        / "twin-native"
+        / "bench"
+        / "policy_eval.py"
+    ).read_text(encoding="utf-8")
+    assert 'reached = (g["success"] > 0) or (int(g.get("cause", 0)) == 5)' in pe_src
+    assert 'out["success"] = reached and not out["violation"] and not out["drop"] and not out["slip_fail"]' in pe_src
+
+
+def test_acceptance_report_matches_current_hashes():
+    acc_path = PKG / "benchmarks" / "p4_framework_acceptance.json"
+    assert acc_path.is_file()
+    acc = json.loads(acc_path.read_text(encoding="utf-8"))
+    h = current_twin_hashes(REPO)
+    assert acc["geometry"] == h["geometry"]
+    assert acc["plan_rules"] == h["plan_rules"]
+    assert acc["smoke_runs"]["smoke_quickstart_fresh_clone"]["gate_passed"] is True
+    assert acc["gen2_reproduction"]["framework_repro_current"]["gate_passed"] is True
+    assert acc["gen2_reproduction"]["framework_repro_current"]["success"] == 1.0
+    assert acc["gen2_reproduction"]["framework_repro_current"]["collision"] == 0.0
+    assert acc["gen2_reproduction"]["framework_repro_current"]["drop"] == 0.0

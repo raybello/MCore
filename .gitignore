@@ -11,8 +11,9 @@ __pycache__/
 fp-info-cache
 build/
 
-# Agent worktrees created inside the repo
+# Agent worktrees and local scratch directories inside the repo
 .backplane/
+.work/
 stations/arm-station/units/tool-rack/02-design/calcs/rck_layout_cache.pkl
 stations/arm-station/units/tool-rack/02-design/calcs/rck_layout_arm.pkl
 stations/arm-station/units/tool-rack/02-design/calcs/rck_sweep.npz

@@ -535,7 +535,7 @@ def main() -> None:
     if a.mode == "gen0":
         batch = min(100, max(1, math.ceil(a.n / len(TOOLS))))
         per = math.ceil(a.n / len(TOOLS) / batch)
-        pool = max(24, int(math.ceil(batch * 1.2)))
+        pool = max(24, math.ceil(batch * 1.2))
         jobs = [{"id": f"gen0-{tool}-{k}", "split": a.split, "tool": tool, "seed": a.seed * 1000 + 10 * k + i,
                  "n": batch, "pool": pool} for i, tool in enumerate(TOOLS) for k in range(per)]
         done = {r.rsplit("-", 1)[0] for r in _done_ids(a.out)} if a.out.exists() else set()
