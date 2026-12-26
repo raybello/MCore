@@ -7,17 +7,8 @@ async function check() {
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage({viewport: {width: 375, height: 740}})
-    // Material keeps the SVG in a closed shadow tree. Retain a test-only
-    // reference without changing the shadow mode or the deployed viewer.
-    await page.addInitScript(() => {
-      const attach = Element.prototype.attachShadow
-      window.diagramRoots = new WeakMap()
-      Element.prototype.attachShadow = function(options) {
-        const root = attach.call(this, options)
-        window.diagramRoots.set(this, root)
-        return root
-      }
-    })
+    // Inspect Material's closed shadow DOM through Chromium DevTools.
+    const cdp = await page.context().newCDPSession(page)
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
     page.on('console', m => {
@@ -35,7 +26,6 @@ async function check() {
       for (let i = 0; i < count; i++) {
         const diagram = diagrams.nth(i)
         await diagram.scrollIntoViewIfNeeded()
-        assert(await diagram.evaluate(el => !!(window.diagramRoots.get(el) || el).querySelector('svg')), file)
         await page.evaluate(() => document.fonts.ready)
         for (const key of ['Enter', 'Space']) {
           await diagram.press(key)
@@ -43,8 +33,16 @@ async function check() {
           await viewer.waitFor()
           await viewer.getByLabel('Zoom in').click()
           await viewer.getByLabel('Fit to screen').click()
-          const result = await viewer.locator('.mermaid').evaluate(el => {
-            const node = (window.diagramRoots.get(el) || el).querySelector('svg')
+          const {root} = await cdp.send('DOM.getDocument', {depth: 0})
+          const {nodeId} = await cdp.send('DOM.querySelector', {
+            nodeId: root.nodeId, selector: 'dialog[open] .mermaid'
+          })
+          const {node: host} = await cdp.send('DOM.describeNode', {nodeId})
+          const {object} = await cdp.send('DOM.resolveNode', {
+            backendNodeId: (host.shadowRoots?.[0] || host).backendNodeId
+          })
+          const inspect = function() {
+            const node = this.querySelector('svg')
             const box = node.getBoundingClientRect()
             const frame = document.querySelector('.media-viewer > div').getBoundingClientRect()
             const v = node.viewBox.baseVal
@@ -53,17 +51,23 @@ async function check() {
               box.right <= frame.right + 2 && box.top >= frame.top - 2 && box.bottom <= frame.bottom + 2 &&
               b.x >= v.x - 2 && b.y >= v.y - 2 && b.x+b.width <= v.x+v.width+2 &&
               b.y+b.height <= v.y+v.height+2 && !/syntax error in text/i.test(node.textContent)
+          }
+          const {result} = await cdp.send('Runtime.callFunctionOn', {
+            objectId: object.objectId, functionDeclaration: inspect.toString(), returnByValue: true
           })
-          assert(result, file + ' cropped diagram ' + i)
+          await cdp.send('Runtime.releaseObject', {objectId: object.objectId})
+          assert(result.value, file + ' missing or cropped diagram ' + i)
           await page.keyboard.press('Escape')
           await viewer.waitFor({state:'hidden'})
           await diagram.waitFor()
         }
+        console.log(`PASS ${file} diagram ${i + 1}/${count} · 375px Enter Space Fit Escape`)
         total++
       }
       assert.deepEqual(errors, [])
     }
     assert(total > 0)
+    console.log(`Verified ${total} diagrams`)
     const docs = JSON.parse(fs.readFileSync(root + 'search/search_index.json')).docs
     for (const query of ['api','format']) {
       assert(docs.some(d => d.location.includes('reference/sw-ui/') &&

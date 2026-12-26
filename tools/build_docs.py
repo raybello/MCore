@@ -188,11 +188,16 @@ def rewrite_markdown(
             if not in_fence:
                 in_fence = True
                 fence_char = ch
+                mermaid = st[3:].strip() == "mermaid"
             elif st.startswith(fence_char):
                 in_fence = False
             out.append(line)
             continue
         if in_fence:
+            if mermaid:
+                # A second colon breaks Mermaid's one-line state note syntax.
+                line = re.sub(r"^( +)(note (?:left|right) of \w+) *: *(.+:.+)$",
+                              r"\1\2\n\1    \3\n\1end note", line)
             out.append(line)
             continue
         out.append(INLINE_OR_LINK_RE.sub(repl, line))

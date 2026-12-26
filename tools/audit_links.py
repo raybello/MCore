@@ -75,6 +75,7 @@ def main():
             time.sleep(2)
             if not failed(url):
                 pending.remove(url)
+        print(f"Pass {attempt + 1}: {len(pending)} failures across {len(links)} destinations", flush=True)
     for url in pending:
         for owner, path, line in links[url]:
             reports[owner].add(f'- `{path}:{line}`')
@@ -84,6 +85,7 @@ def main():
                                '--json', 'title,number'))
         issue = next((i['number'] for i in issues if i['title'] == title), None)
         action = ['edit', str(issue)] if issue else ['create', '--title', title]
+        print(owner, len(lines), action[0], flush=True)
         gh('issue', *action, '--body', 'Failed on two passes. Check the destinations at these source lines.\n\n'
            + '\n'.join(sorted(lines)))
 
