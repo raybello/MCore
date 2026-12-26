@@ -124,5 +124,5 @@ PSU_VENT = dict(x0=70.0, x1=230.0, z0=20.0, z1=60.0)    # front skirt intake lou
 RHO, CP = 1.20, 1005.0     # air at 20 C
 CD = 0.61                  # sharp-edged opening (Idelchik), as WET-EXH
 P_SET = 3.5                # Pa, cell set point (middle of R03 +2...5)
-MASS_CAP = 28.0            # 2 kg transferred from FRM-BAS R12 for panel joints
+MASS_CAP = 39.4  # owner decision 2026-12-25: clear walls, heavier accepted
 COST_ALLOC = (900.0, 1600.0)   # plan.md section 9 "Frame + enclosure" (shared with FRM-BAS)

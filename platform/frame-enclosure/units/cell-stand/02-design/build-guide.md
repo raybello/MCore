@@ -274,7 +274,7 @@ Use drawing B after bonding the backing. With a guided flat-bottom cutter bore t
 
 Follow the [frame guide](../../enclosure/04-build/frame-guide.md) for shimming, the 1.2 N·m M6 tightening sequence and the dedicated PE test. Recheck the deck before loading.
 
-> **WARNING · while the frame and enclosure go on.** Until the stations are installed, keep the steel feet down and locked and the ballast in, and do not push, pull or lean on the enclosure top. With only the frame and enclosure on, the top-heavy cell is easier to tip (calc S9, factor 1.90 instead of 3.02 with the stations). Project Manager rule, design review round 1.
+> **WARNING · while the frame and enclosure go on.** Until the stations are installed, keep the steel feet down and locked and the ballast in, and do not push, pull or lean on the enclosure top. With only the frame and enclosure on, the top-heavy cell is easier to tip (calc S9, factor 2.04 instead of 3.16 with the stations). Project Manager rule, design review round 1.
 
 **Front doors:** they swing out to 105° about vertical hinges, so their lowest edge stays **201 mm above the stand top** at every angle (measured in the FRM-ENC CAD, calc S9b). The stand has no front ledge: the cell front sticks out 5.5 mm past the stand front edge (owner accepted). The wet-side door's lowest edge is 341 mm above the left wing: keep the aqueous tray and its bottles lower than 330 mm where it swings (y 542-818 of the cell).
 
@@ -302,6 +302,8 @@ Owner decision Q8 (2026-12-15): the WET exhaust goes **down, then out to the rig
 8. **Bond to earth (ICD-07):** green 10 AWG wire with ring terminals from a #8 screw on the run (near the exit) to the cell's PE stud. Metal duct parts are bonded to PE; no PVC or ABS anywhere in the exhaust path.
 9. **Check:** the wet door opens fully over the stub (15 mm clear); the cabinet drawers pull out past the drop; the aqueous tray sits on the wing in front of the drop (x 24-274, y 60-410 from the left / front edges); the ballast is in.
 
+> **Weigh the stand.** Use calibrated load pads under all four feet. Subtract the separately weighed ballast and cell. Include the duct and all installed wiring. Total plus instrument uncertainty must be ≤110 kg. Above the 109.615 kg estimate allow at most 75 g fasteners, 150 g sealant and finish, 80 g wiring, 20 g labels and 60 g weighing allowance.
+
 > **Owner part (the site run).** From the stand's right panel to the window: **5 in rigid galvanized** (or semi-rigid aluminium), every joint with 3 screws plus UL 181 listed tape or mastic, **at most 2 elbows and 3 m**, a **backdraft damper** ([Vortex 5 in, online](https://www.homedepot.ca/product/1001690360), flap hinge on top) and a **window terminal** (wall hood through a window insert panel), rising toward the window so condensate runs back to the stand's drain point; the WET-EXH fan sits in this run (4 in, with a 5 -> 4 in reducer each side). Worst case (dirty filter, fan at full speed, 2 elbows, 3 m, damper, terminal) the fan leaves **25.8 Pa more suction than WET-EXH needs** at 148 m³/h (calc S13). The WET-EXH airflow switch and the WET permit refuse chemistry if the flow is low, so a poor site run fails safe, but the run must still meet this spec. Parts and prices: shopping list, owner part.
 
 ## 6 · Checks when finished
@@ -321,13 +323,13 @@ Owner decision Q8 (2026-12-15): the WET exhaust goes **down, then out to the rig
 
 | Item | Value | Requirement |
 |---|---|---|
-| Beam deflection under the cell feet | 0.17 mm | ≤ 1 mm |
-| Beam bending, factor on CSA strength | 6.6 | ≥ 2 |
-| Bolted joints, factor on yield | 5.4 | ≥ 2 |
+| Beam deflection under the cell feet | 0.16 mm | ≤ 1 mm |
+| Beam bending, factor on CSA strength | 6.7 | ≥ 2 |
+| Bolted joints, factor on yield | 5.5 | ≥ 2 |
 | Worst foot load (design) x 2 | 420 kg | ≤ 714 kg steel foot rating (7 kN) |
 | Smallest foot load, person + 50 kg on any corner | 35.0 kg | ≥ 20 kg (no rocking) |
 | Lowest natural frequency | 23.2 Hz | ≥ 22.5 Hz (1.25 x 18) |
-| Tipping, 200 N at the enclosure top | factor 3.02, tip angle 25° | ≥ 1.5, ≥ 10° |
+| Tipping, 200 N at the enclosure top | factor 3.16, tip angle 25° | ≥ 1.5, ≥ 10° |
 | Door clearance above the top | 201 mm at every angle | > 0 |
 | Exhaust duct: suction above the WET-EXH need at 148 m³/h (worst case) | 25.8 Pa | ≥ 15 Pa |
 | Wet door over the exhaust duct | 15 mm at every angle (full swing) | > 0 |

@@ -2,36 +2,36 @@
 
 | Unit | Plane | Stage | Status | Priced lines | Allocation (unpriced lines or not designed) | Unit total | Committed | MV recovery share | Basis |
 |---|---|---|---|---|---|---|---|---|---|
-| PRS-MFR | [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/) | build | designed, BOM priced | 1,020 | 0 | **1,020** | 400 | 331 | `stations/precision-station/units/metrology-frame/02-design/bom.csv` |
-| PRS-CXY | [MCORE-23](https://plane.raybello.com/voltpak/browse/MCORE-23/) | build | designed, BOM priced | 869 | 0 | **869** | 717 | 81 | `stations/precision-station/units/coarse-xy-stage/02-design/bom.csv` |
-| PRS-FST | [MCORE-24](https://plane.raybello.com/voltpak/browse/MCORE-24/) | build | designed, 28 unpriced lines | 120 | 421 | **541** | 0 | 289 | `stations/precision-station/units/fine-stage/02-design/bom.csv` |
+| PRS-MFR | [MCORE-22](https://plane.raybello.com/voltpak/browse/MCORE-22/) | build | designed, BOM priced | 1,020 | 0 | **1,020** | 400 | 334 | `stations/precision-station/units/metrology-frame/02-design/bom.csv` |
+| PRS-CXY | [MCORE-23](https://plane.raybello.com/voltpak/browse/MCORE-23/) | build | designed, BOM priced | 869 | 0 | **869** | 717 | 82 | `stations/precision-station/units/coarse-xy-stage/02-design/bom.csv` |
+| PRS-FST | [MCORE-24](https://plane.raybello.com/voltpak/browse/MCORE-24/) | build | designed, 28 unpriced lines | 120 | 421 | **541** | 0 | 292 | `stations/precision-station/units/fine-stage/02-design/bom.csv` |
 | PRS-CHK | [MCORE-25](https://plane.raybello.com/voltpak/browse/MCORE-25/) | build | designed, 8 unpriced lines | 0 | 62 | **62** | 0 | 33 | `stations/precision-station/units/vacuum-chuck/02-design/bom.csv` |
-| PRS-OPT | [MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/) | build | designed, BOM priced | 2,322 | 0 | **2,322** | 1,791 | 283 | `stations/precision-station/units/microscope/02-design/bom.csv` |
-| PRS-DCK | [MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/) | build | designed, 15 unpriced lines | 120 | 103 | **223** | 0 | 119 | `stations/precision-station/units/tool-dock/02-design/bom.csv` |
+| PRS-OPT | [MCORE-26](https://plane.raybello.com/voltpak/browse/MCORE-26/) | build | designed, BOM priced | 2,322 | 0 | **2,322** | 1,791 | 286 | `stations/precision-station/units/microscope/02-design/bom.csv` |
+| PRS-DCK | [MCORE-27](https://plane.raybello.com/voltpak/browse/MCORE-27/) | build | designed, 15 unpriced lines | 120 | 103 | **223** | 0 | 120 | `stations/precision-station/units/tool-dock/02-design/bom.csv` |
 | PRS-T1S | [MCORE-28](https://plane.raybello.com/voltpak/browse/MCORE-28/) | build | designed, 21 unpriced lines | 0 | 80 | **80** | 0 | 43 | `stations/precision-station/units/tool-scribe/02-design/bom.csv` |
-| PRS-T2P | [MCORE-29](https://plane.raybello.com/voltpak/browse/MCORE-29/) | build | designed, BOM priced | 250 | 0 | **250** | 0 | 133 | `stations/precision-station/units/tool-probe/02-design/bom.csv` |
+| PRS-T2P | [MCORE-29](https://plane.raybello.com/voltpak/browse/MCORE-29/) | build | designed, BOM priced | 250 | 0 | **250** | 0 | 135 | `stations/precision-station/units/tool-probe/02-design/bom.csv` |
 | PRS-T3D | [MCORE-30](https://plane.raybello.com/voltpak/browse/MCORE-30/) | build | designed, BOM priced | 90 | 0 | **90** | 0 | 48 | `stations/precision-station/units/tool-dispense/02-design/bom.csv` |
-| PRS-T4N | [MCORE-31](https://plane.raybello.com/voltpak/browse/MCORE-31/) | build | designed, BOM priced | 175 | 0 | **175** | 0 | 93 | `stations/precision-station/units/tool-nozzle/02-design/bom.csv` |
-| ARM-INT | [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) | build | designed, 20 unpriced lines | 1,058 | 244 | **1,302** | 1,058 | 130 | `stations/arm-station/units/arm-integration/02-design/bom.csv` |
+| PRS-T4N | [MCORE-31](https://plane.raybello.com/voltpak/browse/MCORE-31/) | build | designed, BOM priced | 175 | 0 | **175** | 0 | 94 | `stations/precision-station/units/tool-nozzle/02-design/bom.csv` |
+| ARM-INT | [MCORE-32](https://plane.raybello.com/voltpak/browse/MCORE-32/) | build | designed, 20 unpriced lines | 1,058 | 244 | **1,302** | 1,058 | 132 | `stations/arm-station/units/arm-integration/02-design/bom.csv` |
 | ARM-ATC | [MCORE-33](https://plane.raybello.com/voltpak/browse/MCORE-33/) | build | designed, 7 unpriced lines | 114 | 0 | **114** | 0 | 61 | `stations/arm-station/units/tool-changer/02-design/bom.csv` |
-| ARM-WEE | [MCORE-34](https://plane.raybello.com/voltpak/browse/MCORE-34/) | build | designed, 3 unpriced lines | 186 | 0 | **186** | 0 | 99 | `stations/arm-station/units/wafer-end-effector/02-design/bom.csv` |
-| ARM-RCK | [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/) | build | designed, 3 unpriced lines | 408 | 0 | **408** | 0 | 217 | `stations/arm-station/units/tool-rack/02-design/bom.csv` |
-| WIO-CAS | [MCORE-36](https://plane.raybello.com/voltpak/browse/MCORE-36/) | build | designed, 11 unpriced lines | 94 | 0 | **94** | 0 | 50 | `stations/wafer-io-station/units/cassette-load-port/02-design/bom.csv` |
-| WIO-PAL | [MCORE-37](https://plane.raybello.com/voltpak/browse/MCORE-37/) | build | designed, 8 unpriced lines | 192 | 0 | **192** | 0 | 102 | `stations/wafer-io-station/units/prealigner/02-design/bom.csv` |
-| CTS-SPN | [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/) | build | designed, 11 unpriced lines | 868 | 0 | **868** | 0 | 463 | `stations/coat-station/units/spin-coater/02-design/bom.csv` |
-| WET-BNC | [MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/) | build | designed, 16 unpriced lines | 2,227 | 0 | **2,227** | 0 | 1,187 | `stations/wet-station/units/wet-bench/02-design/bom.csv` |
-| WET-EXH | [MCORE-41](https://plane.raybello.com/voltpak/browse/MCORE-41/) | build | designed, 12 unpriced lines | 842 | 310 | **1,152** | 0 | 615 | `stations/wet-station/units/extraction-containment/02-design/bom.csv` |
-| CUR-HOT | [MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/) | build | designed, 8 unpriced lines | 496 | 0 | **496** | 0 | 265 | `stations/cure-station/units/cure-hotplate/02-design/bom.csv` |
-| FDR-TAP | [MCORE-43](https://plane.raybello.com/voltpak/browse/MCORE-43/) | build | designed, BOM priced | 127 | 0 | **127** | 0 | 68 | `stations/feeder-station/units/tape-feeders/02-design/bom.csv` |
+| ARM-WEE | [MCORE-34](https://plane.raybello.com/voltpak/browse/MCORE-34/) | build | designed, 3 unpriced lines | 186 | 0 | **186** | 0 | 100 | `stations/arm-station/units/wafer-end-effector/02-design/bom.csv` |
+| ARM-RCK | [MCORE-35](https://plane.raybello.com/voltpak/browse/MCORE-35/) | build | designed, 3 unpriced lines | 408 | 0 | **408** | 0 | 220 | `stations/arm-station/units/tool-rack/02-design/bom.csv` |
+| WIO-CAS | [MCORE-36](https://plane.raybello.com/voltpak/browse/MCORE-36/) | build | designed, 11 unpriced lines | 94 | 0 | **94** | 0 | 51 | `stations/wafer-io-station/units/cassette-load-port/02-design/bom.csv` |
+| WIO-PAL | [MCORE-37](https://plane.raybello.com/voltpak/browse/MCORE-37/) | build | designed, 8 unpriced lines | 192 | 0 | **192** | 0 | 103 | `stations/wafer-io-station/units/prealigner/02-design/bom.csv` |
+| CTS-SPN | [MCORE-38](https://plane.raybello.com/voltpak/browse/MCORE-38/) | build | designed, 11 unpriced lines | 868 | 0 | **868** | 0 | 468 | `stations/coat-station/units/spin-coater/02-design/bom.csv` |
+| WET-BNC | [MCORE-40](https://plane.raybello.com/voltpak/browse/MCORE-40/) | build | designed, 16 unpriced lines | 2,227 | 0 | **2,227** | 0 | 1,201 | `stations/wet-station/units/wet-bench/02-design/bom.csv` |
+| WET-EXH | [MCORE-41](https://plane.raybello.com/voltpak/browse/MCORE-41/) | build | designed, 12 unpriced lines | 842 | 310 | **1,152** | 0 | 622 | `stations/wet-station/units/extraction-containment/02-design/bom.csv` |
+| CUR-HOT | [MCORE-42](https://plane.raybello.com/voltpak/browse/MCORE-42/) | build | designed, 8 unpriced lines | 496 | 0 | **496** | 0 | 268 | `stations/cure-station/units/cure-hotplate/02-design/bom.csv` |
+| FDR-TAP | [MCORE-43](https://plane.raybello.com/voltpak/browse/MCORE-43/) | build | designed, BOM priced | 127 | 0 | **127** | 0 | 69 | `stations/feeder-station/units/tape-feeders/02-design/bom.csv` |
 | FDR-TRY | [MCORE-44](https://plane.raybello.com/voltpak/browse/MCORE-44/) | build | designed, BOM priced | 14 | 0 | **14** | 0 | 8 | `stations/feeder-station/units/die-tray-holder/02-design/bom.csv` |
-| FDR-UPC | [MCORE-45](https://plane.raybello.com/voltpak/browse/MCORE-45/) | build | designed, BOM priced | 285 | 0 | **285** | 0 | 152 | `stations/feeder-station/units/up-camera/02-design/bom.csv` |
-| FRM-BAS | [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) | build | designed, BOM priced | 1,203 | 0 | **1,203** | 0 | 641 | `platform/frame-enclosure/units/base-frame/02-design/bom.csv` |
-| FRM-ENC | [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/) | build | designed, BOM priced | 2,600 | 0 | **2,600** | 0 | 1,386 | `platform/frame-enclosure/units/enclosure/02-design/bom.csv` |
+| FDR-UPC | [MCORE-45](https://plane.raybello.com/voltpak/browse/MCORE-45/) | build | designed, BOM priced | 285 | 0 | **285** | 0 | 154 | `stations/feeder-station/units/up-camera/02-design/bom.csv` |
+| FRM-BAS | [MCORE-46](https://plane.raybello.com/voltpak/browse/MCORE-46/) | build | designed, BOM priced | 1,203 | 0 | **1,203** | 0 | 649 | `platform/frame-enclosure/units/base-frame/02-design/bom.csv` |
+| FRM-ENC | [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/) | build | designed, BOM priced | 2,829 | 0 | **2,829** | 0 | 1,526 | `platform/frame-enclosure/units/enclosure/02-design/bom.csv` |
 | FRM-STD | [MCORE-236](https://plane.raybello.com/voltpak/browse/MCORE-236/) | build | designed, BOM priced | 0 | 0 | **0** | 0 | 0 | `platform/frame-enclosure/units/cell-stand/02-design/bom.csv` |
-| ELC-PWR | [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/) | build | designed, BOM priced | 2,927 | 0 | **2,927** | 0 | 1,561 | `platform/electronics/units/power-safety/02-design/bom.csv` |
-| ELC-MCB | [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/) | build | designed, BOM priced | 113 | 0 | **113** | 0 | 60 | `platform/electronics/units/motion-controllers/02-design/bom.csv` |
-| ELC-IOB | [MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/) | build | designed, BOM priced | 300 | 0 | **300** | 0 | 160 | `platform/electronics/units/station-io-board/02-design/bom.csv` |
-| ELC-TMB | [MCORE-51](https://plane.raybello.com/voltpak/browse/MCORE-51/) | build | designed, BOM priced | 234 | 0 | **234** | 0 | 125 | `platform/electronics/units/test-measurement-board/02-design/bom.csv` |
+| ELC-PWR | [MCORE-48](https://plane.raybello.com/voltpak/browse/MCORE-48/) | build | designed, BOM priced | 2,927 | 0 | **2,927** | 0 | 1,579 | `platform/electronics/units/power-safety/02-design/bom.csv` |
+| ELC-MCB | [MCORE-49](https://plane.raybello.com/voltpak/browse/MCORE-49/) | build | designed, BOM priced | 113 | 0 | **113** | 0 | 61 | `platform/electronics/units/motion-controllers/02-design/bom.csv` |
+| ELC-IOB | [MCORE-50](https://plane.raybello.com/voltpak/browse/MCORE-50/) | build | designed, BOM priced | 300 | 0 | **300** | 0 | 162 | `platform/electronics/units/station-io-board/02-design/bom.csv` |
+| ELC-TMB | [MCORE-51](https://plane.raybello.com/voltpak/browse/MCORE-51/) | build | designed, BOM priced | 234 | 0 | **234** | 0 | 126 | `platform/electronics/units/test-measurement-board/02-design/bom.csv` |
 | FW-MOT | [MCORE-52](https://plane.raybello.com/voltpak/browse/MCORE-52/) | build | no hardware | 0 | 0 | **0** | 0 | 0 |  |
 | FW-IO | [MCORE-53](https://plane.raybello.com/voltpak/browse/MCORE-53/) | build | designed, no hardware (empty BOM) | 0 | 0 | **0** | 0 | 0 |  |
 | SW-ORC | [MCORE-54](https://plane.raybello.com/voltpak/browse/MCORE-54/) | build | no hardware | 0 | 0 | **0** | 0 | 0 |  |
@@ -40,11 +40,11 @@
 | SW-UI | [MCORE-57](https://plane.raybello.com/voltpak/browse/MCORE-57/) | build | designed, no hardware (empty BOM) | 0 | 0 | **0** | 0 | 0 |  |
 | PRC-RCP | [MCORE-58](https://plane.raybello.com/voltpak/browse/MCORE-58/) | build | designed, no hardware (empty BOM) | 0 | 0 | **0** | 0 | 0 |  |
 | PRC-TVY | [MCORE-59](https://plane.raybello.com/voltpak/browse/MCORE-59/) | requirements | no hardware | 0 | 0 | **0** | 0 | 0 |  |
-| SAF-HAZ | [MCORE-60](https://plane.raybello.com/voltpak/browse/MCORE-60/) | build | designed, BOM priced | 55 | 0 | **55** | 0 | 29 | `platform/safety/units/hazard-analysis/02-design/bom.csv` |
-| cell-level | | | allowance | 0 | 363 | **363** | 0 | 193 | Utilities (vacuum pump, lockout valve, filter, S2, IR1000, tube, fittings): allowances.md A11 low end (rollup.py) |
-| cell-level | | | allowance | 0 | 150 | **150** | 0 | 80 | Cell PC, N100-class mini PC: rollup.py ALLOWANCE low end, UNVERIFIED |
-| cell-level | | | allowance | 0 | 40 | **40** | 0 | 21 | Powered USB3 hubs: rollup.py ALLOWANCE low end, UNVERIFIED |
-| cell-level | | | allowance | 0 | 100 | **100** | 0 | 53 | Cell cabling, connectors, ducts outside the power enclosure: rollup.py ALLOWANCE low end |
+| SAF-HAZ | [MCORE-60](https://plane.raybello.com/voltpak/browse/MCORE-60/) | build | designed, BOM priced | 55 | 0 | **55** | 0 | 30 | `platform/safety/units/hazard-analysis/02-design/bom.csv` |
+| cell-level | | | allowance | 0 | 363 | **363** | 0 | 196 | Utilities (vacuum pump, lockout valve, filter, S2, IR1000, tube, fittings): allowances.md A11 low end (rollup.py) |
+| cell-level | | | allowance | 0 | 150 | **150** | 0 | 81 | Cell PC, N100-class mini PC: rollup.py ALLOWANCE low end, UNVERIFIED |
+| cell-level | | | allowance | 0 | 40 | **40** | 0 | 22 | Powered USB3 hubs: rollup.py ALLOWANCE low end, UNVERIFIED |
+| cell-level | | | allowance | 0 | 100 | **100** | 0 | 54 | Cell cabling, connectors, ducts outside the power enclosure: rollup.py ALLOWANCE low end |
 
 ## Program equipment (costed, in the program total, not in the per-cell number)
 
@@ -207,32 +207,32 @@ Printed parts (print-ad5m) without a price count $0; CTS-SPN and CUR-HOT milled 
 
 | Block | USD |
 |---|---|
-| Designed units (30): priced lines + allocations for their unpriced lines | 20,527 |
+| Designed units (30): priced lines + allocations for their unpriced lines | 20,756 |
 | Not-designed units (0): allocations | 0 |
 | Cell-level allowances | 653 |
-| **Projected one shipped cell (SYS-022 basis)** | **21,180** |
+| **Projected one shipped cell (SYS-022 basis)** | **21,409** |
 | Target SYS-022 | 12,000 |
-| **Gap to recover** | **9,180** (76% over) |
+| **Gap to recover** | **9,409** (78% over) |
 | Committed (approved/ordered long-lead lines in unit BOMs) | 3,966 |
-| Not committed | 17,214 |
-| Pro-rata cut needed on the uncommitted cost | 53% |
+| Not committed | 17,443 |
+| Pro-rata cut needed on the uncommitted cost | 54% |
 | Program equipment (not per cell) | 3,675 |
 
-Designed units alone: $20,527 = $8,527 over the target before any not-designed unit.
+Designed units alone: $20,756 = $8,756 over the target before any not-designed unit.
 
 ## Top 8 cost-down candidates for the MV study (design savings, not reclassification)
 
 | # | Unit | Current or allocation $ | Estimated saving $ | Lever |
 |---|---|---|---|---|
 | 1 | ELC-PWR | 2,927 | 1,000 | owner decision 39, first item: safety logic (PNOZmulti base + expansion ~$1,060) vs a smaller controller or relay modules; 6 contactors x $75; PSU consolidation (MV.md study scope). Estimate: one third of $2,927 |
-| 2 | FRM-ENC | 2,600 | 150 | design $1,958 already has the own-build 305 x 305 H13 FFU ($280 vs $630) and 2 x PSENmlock mini ($340); left: quotes for the 2020 cut list, two-wall PC and amber film instead of listing estimates; estimate $150 (FRM-ENC design.md calc K, MCORE-47) |
+| 2 | FRM-ENC | 2,829 | 150 | design $1,958 already has the own-build 305 x 305 H13 FFU ($280 vs $630) and 2 x PSENmlock mini ($340); left: quotes for the 2020 cut list, two-wall PC and amber film instead of listing estimates; estimate $150 (FRM-ENC design.md calc K, MCORE-47) |
 | 3 | FRM-BAS | 1,203 | 100 | Quote both deck plates together, target CA$70 off each. No credit until quoted. |
 | 4 | WET-BNC | 2,227 | 475 | owner decision Q1 on PR #67 (2026-12-15, MCORE-210): about $2,000 per cell accepted for rev 1 (design $2,102 after the LEL fix: bowl-flow switch, base plate); levers to this study: time-pressure dispense on the per-stream pot valves without the 5 liquid valves (-$295, accuracy demo first), share the CTS pot regulator (-$70), reed lid switch for the coded switch (-$50), offcut stock (-$60); estimate $475 |
 | 5 | WIO-CAS | 94 | 40 | owner decision Q11 on PR #66 (MCORE-206): +$34 accepted for rev 1, levers to this study: carrier/base 6061 from offcuts (-$25 to -$40), ESD PEEK from the WEE-PK offcut (-$12); estimate $40 |
 | 6 | WIO-PAL | 192 | 35 | owner decision Q11 on PR #66 (MCORE-206): +$52 accepted for rev 1, levers to this study: S6 into the ELC-IOB sensor budget (-$18), 6061 from offcuts (-$25); MCB-C to ELC-MCB moves $32 (not a cell saving); estimate $35 |
 | 7 | ELC-IOB | 300 | 120 | owner decision Q11 on PR #70 (MCORE-220): $300 accepted for rev 1; levers to this study: 5-set PCBA build (-$86), JLC basic parts (-$25 to -$30), one board at the MV respin (-$40), overlapping; estimate $120 |
 | 8 | PRS-OPT | 2,322 | 250 | illumination: OPT-LED Thorlabs M590L4 ($254) + SM1 tubes ($110) -> a 590 nm LED on a heat-sink board and bores in the milled body; estimate $250 (ASSUMPTION, must keep PRS-OPT-R04/R13) |
-| | **Total** | | **2,170** | leaves **$7,010** of the gap open |
+| | **Total** | | **2,170** | leaves **$7,239** of the gap open |
 
 ## Unit overruns carried into the MV study (accepted at design review)
 

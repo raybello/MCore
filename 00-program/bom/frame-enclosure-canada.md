@@ -28,10 +28,10 @@ Prices in **CAD**, before 13 % HST. USD lines at **1.40 CAD/USD** (Finder 2026-1
 | FRM-BAS-C01..C04 | 2020 slot 6, ten 1 m lengths on hand, no purchase | 10 | 0.00 | 0.00 | OWNER | Replacement CA$16 per bar, Spool3D | - | - | 2 x 1000, 6 x 790, 2 x 230, 12 x 130 mm |
 | FRM-ENC-C01 | 2020 slot-6 profile, 1.0 m bar (20 bars plus 1 spare: 4 x 980, 6 x 790, 8 x 750.82, 2 x 305, 2 x 256, 1 x 600) | 21 | 24.00 | 504.00 | ESTIMATE | Bosch Rexroth 3842992888/L via Canadian distributor, quote needed | Ottawa industrial supply | Bosch Rexroth Canada | mass ≤0.44 kg/m, slot 6, no V-slot |
 | FRM-BAS-C17 | Offset bushes | 12 | 6.00 | 72.00 | ESTIMATE | Machining allowance | Ottawa machine shop | - | Match P04 |
-| FRM-ENC-C21 | Shear facing and structural film | 1 | 135.00 | 135.00 | ESTIMATE | Sheet 90 and film 45 | Metal Supermarkets Ottawa | - | 0.16 mm 5052 |
+| FRM-ENC-C21 | 5 mm clear hard-coated solid PC and edge packs | 1 | 630.00 | 630.00 | ESTIMATE | P01 scaled to 5 mm, 3 m² and strips | Laird Plastics Ottawa | - | Confirm HB and clarity at 5 mm |
 | FRM-ENC-C22 | Keyed tracks and snap retainers | 1 | 245.00 | 245.00 | ESTIMATE | Track 105, studs 125, clips 15 | Ottawa industrial supply | Canadian extrusion distributor | See panel schedule |
 | ship | Hardware shipping allowance | 1 | 30.00 | 30.00 | ESTIMATE | shipping 'calculated at checkout', not read | - | - | - |
-| | **Subtotal K1-EXT** | | | **986.00** | | | | | |
+| | **Subtotal K1-EXT** | | | **1,481.00** | | | | | |
 
 ### K1-AMZ · Amazon.ca + Bearings Canada
 *online, ships in Canada (Prime 1-3 d for most lines). Shipping/lead: free over CA$35 (Amazon); Bearings Canada at checkout (ESTIMATE CA$15). Why: metric A2 fasteners, slot-6 T-nuts and 2020 hardware in 50-100 packs; the Ottawa big-box stores sell metric stainless only in 2-4 piece packs.*
@@ -63,11 +63,11 @@ Prices in **CAD**, before 13 % HST. USD lines at **1.40 CAD/USD** (Finder 2026-1
 | FRM-ENC-C17 | Aluminium foil tape Nashua 322, 1.89 in x 50.3 yd (deck underside rows + seam) | 1 | 15.98 | 15.98 | LISTING | Home Depot Canada 1000179073 (https://homedepot.ca/product/nashua-tape-1-89-in-x-50-3-yd-322-multi-purpose-hvac-foil-tape/1000179073, 2026-12-14) | Home Depot (recommended) | 3M 425 2 in x 60 yd CA$113.39 (Cobalt Industrial) | Nashua 322 for 3M 425: same function (closes Ø5 holes, pierced by station bolts); 46 m covers the ~30 m needed |
 | FRM-ENC-C06 | EPDM foam tape Frost King 1/8 in x 17 ft (band gasket, door and panel seals) | 5 | 15.99 | 79.95 | LISTING | Canadian Tire 0640975P (https://canadiantire.ca/en/pdp/frost-king-epdm-rubber-weatherstripping-k-shape-foam-seal-tape-1-8-in-x-17-ft-white-0640975p.html, 2026-12-14) | Canadian Tire (recommended) | Würth EPDM cellular tape 30 x 3 mm (price not read) | 3.2 mm for the 3 mm compressed band strip: same leakage budget (calc A3); reviews say weak adhesive: clean with IPA |
 | FRM-ENC-C02 | Aluminium square tube 3/4 x 0.065 in 6063, 2 x 8 ft (door frames, 4.65 m) | 2 | 40.00 | 80.00 | ESTIMATE | Metal Supermarkets lists 0.750 x 0.065 6063 (price on request); MetalsRUs CA$10.58/ft T6 LISTING is the upper bound (https://metalsrus.ca/products/aluminum-square-tube-3-4-x-065-6063-t6) | Metal Supermarkets Ottawa (recommended, cut to length on request) | MetalsRUs (business accounts) | 19.05 x 1.65 mm for 20 x 1.5: bending stiffness -8 %, mass +3 % (+0.03 kg); rivnuts M4 as designed |
-| FRM-ENC-C05 | Two-wall PC 6 mm, clear, UV, 4 x 8 ft (walls, roof, skirt 3.0 m2), with a UL 94 document at 6 mm (Q7) | 2 | 130.00 | 260.00 | ESTIMATE | Laird quote not read; basis: Home Depot US Lexan Thermoclear 6 mm 4 x 8 CA$134.37 LISTING (https://www.homedepot.com/p/205202473) = CA$134; Plant A Greenhouses CA$70 + CA$250-450 freight (https://plantagreenhouses.ca/products/twin-wall-clear-6mm-polycarbonate-sheets) | Laird Plastics Ottawa (recommended: SABIC/Palram dealer, cut to size, can supply the UL 94 card) or Home Depot Ottawa Lexan Thermoclear 6 mm (homedepot.ca 1001706829, price not read) | Plant A Greenhouses (freight) | SAFETY-RELATED (R13, F-03): buy only with a UL 94 rating at 6 mm in writing (SABIC brochure claims UL 94 without a class; Palram Sunlite lists ASTM D-635 CC-1 only for Sunlite FR). No document: PM fallback Q7 (solid PC roof or FR-core ACM) |
+| FRM-ENC-C05 | Two-wall PC 6 mm, clear, UV, cut skirt kit only, with a UL 94 document at 6 mm (Q7) | 1 | 43.40 | 43.40 | ESTIMATE | Laird quote not read; basis: Home Depot US Lexan Thermoclear 6 mm 4 x 8 CA$134.37 LISTING (https://www.homedepot.com/p/205202473) = CA$134; Plant A Greenhouses CA$70 + CA$250-450 freight (https://plantagreenhouses.ca/products/twin-wall-clear-6mm-polycarbonate-sheets) | Laird Plastics Ottawa (recommended: SABIC/Palram dealer, cut to size, can supply the UL 94 card) or Home Depot Ottawa Lexan Thermoclear 6 mm (homedepot.ca 1001706829, price not read) | Plant A Greenhouses (freight) | SAFETY-RELATED (R13, F-03): buy only with a UL 94 rating at 6 mm in writing (SABIC brochure claims UL 94 without a class; Palram Sunlite lists ASTM D-635 CC-1 only for Sunlite FR). No document: PM fallback Q7 (solid PC roof or FR-core ACM) |
 | FRM-ENC-C06 | Flute sealing: PC U-profile 6 mm + vent tape (twin-wall edges) | 1 | 40.00 | 40.00 | ESTIMATE | - | Laird Plastics / Home Depot (Lexan/Suntuf U-channel) | - | - |
-| | **Subtotal K1-OTT** | | | **475.93** | | | | | |
+| | **Subtotal K1-OTT** | | | **259.33** | | | | | |
 
-**Kit 1 total: CA$3,513.83 before HST** (CA$3,970.63 with 13 % HST); CA$179.53 of it is LISTING, the rest ESTIMATE.
+**Kit 1 total: CA$3,792.23 before HST** (CA$4,285.22 with 13 % HST); CA$179.53 of it is LISTING, the rest ESTIMATE.
 
 ## Kit 2 · FFU, guard locks, door sensor, environment sensors, lights, film (after ELC-PWR wiring)
 
@@ -121,7 +121,7 @@ Prices in **CAD**, before 13 % HST. USD lines at **1.40 CAD/USD** (Finder 2026-1
 
 ## Against the cost allocations (AGENTS.md 4a)
 
-* Kit 1 + kit 2 = **CA$6,225.71** excluding tools. The rounded current FRM-BAS and FRM-ENC allocations in `cost-allocations.md` convert to CA$1,684.20 + CA$3,640.00 = CA$5,324.20. The sourcing basket is CA$901.51 higher. Confirm panel and carrier quotes before purchase.
+* Kit 1 + kit 2 = **CA$6,504.11** excluding tools. The rounded current FRM-BAS and FRM-ENC allocations in `cost-allocations.md` convert to CA$1,684.20 + CA$3,640.00 = CA$5,324.20. The sourcing basket is CA$1,179.91 higher. Confirm panel and carrier quotes before purchase.
 * The difference to the design BOM prices comes from Canadian retail lines (extrusion bought as 1 m bars, hinges, foam tape) and the guard-lock reseller price (CA$788.20 vs the CA$476 equivalent per design BOM Pilz UK listing used in the design). The guard locks alone are CA$1,576.40 of kit 2; a Pilz Canada quote is the lever.
 
 ## Sources (read 2026-12-14)

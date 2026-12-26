@@ -22,7 +22,7 @@ under the noise limit.
 
 | ID | Requirement | Target | Ver. |
 |---|---|---|---|
-| FRM-ENC-R01 | Envelope | 2020 cage to ≤ 1100 mm above bench; panels: 4 mm solid polycarbonate on the 2 front doors and the wet-side door window (SendCutSend), 6 mm two-wall polycarbonate on the other walls and the top, bought cut to size, flutes sealed (ADR-0017); amber-tinted film on viewing areas and on every panel that passes room light (DR-11) | I |
+| FRM-ENC-R01 | Envelope | 2020 cage to ≤ 1100 mm above bench; panels: 4 mm solid polycarbonate on the 2 front doors and the wet-side door window (SendCutSend), 5 mm clear solid PC on fixed fields and roof with 1 mm packing, existing 4.5 mm fragment shields retained, 6 mm two-wall skirt only; amber-tinted film on viewing areas and on every panel that passes room light (DR-11) | I |
 | FRM-ENC-R02 | Doors | 2 front doors + 1 wet-side chemical access door, coded non-contact safety switches (PL d class); front doors with guard locking (locked until the arm is parked, ADR-0019) | T |
 | FRM-ENC-R03 | Air | top HEPA H13 fan filter unit (~300 × 300 mm), 0.1–0.3 m/s downflow, +2–5 Pa vs room; the wet sub-enclosure takes its make-up air from the room (WET-EXH-R05) and is excluded from the FFU balance | T |
 | FRM-ENC-R04 | Environment | 3 temperature + 1 humidity sensors logged; alarm if precision zone > ±0.5 °C | T |
@@ -32,7 +32,7 @@ under the noise limit.
 | FRM-ENC-R08 | Thermal partition | partition between the PRS zone and the CUR hotplate, the PSUs and the PC, sized by a heat-load analysis so the precision zone meets SYS-013 (side-to-side change at the fine stage ≤ 0.89 K / 10 min, PRS-FST calcs §F; ICD-10 §10.7) | A, T |
 | FRM-ENC-R09 | Noise | SYS-023 ≤ 60 dBA at 1 m during processing: dBA allocated to the FFU, the extraction fan and the vacuum pump (under-deck zone x 345–485, y 600–800, FRM-BAS-R15/R16); under-deck skirt or lining if needed (ICD-10 §10.6); sound-level test at M3 | A, T |
 | FRM-ENC-R10 | Arm clearance | with the real enclosure parts (cage, panels, roof, FFU, hood, door hardware, sensors, lights) in the ARM-INT pose study: arm links and tool ≥ 30 mm from the enclosure inner faces and roof and ≥ 20 mm from every other enclosure part, along every hand-off path (approach, hand-off, release, retreat; 2–4 mm steps, continuous IK), for every target in ARM-INT `scene.py` with the station designs on main. Roof inner face ≥ 686 mm above the deck over the arm working volume (ICD-10 §10.1) and ≥ the ARM-INT allocation of 794 mm wherever the arm reaches (ARM-INT-R02 note) | A |
-| FRM-ENC-R11 | Mass | Complete enclosure ≤ **28 kg**, including keys, panel facings, doors, PE and FFU. FFU ≤ 3.5 kg. Owner decision 2026-12-25 transfers 2 kg from FRM-BAS R12 (34 to 32 kg) for the shear-panel joints. Combined allowance remains 60 kg and SYS-024 remains 170 kg. | A, I |
+| FRM-ENC-R11 | Mass | Complete cage ≤39.4 kg including keys, packers, doors, wiring, PE and FFU (≤3.5 kg). M3 38.75 plus 0.65 kg assembly allowance. Reason recorded as “owner decision 2026-12-25: clear walls, heavier accepted”. Base R12 remains 32 kg and SYS-024 remains 170 kg. | A, I |
 | FRM-ENC-R12 | Fragment barrier (SAF-HAZ M-06) | every panel in a direct line from a spinning chuck (CTS-SPN, WET-BNC) to the operator side (front, wet side) is ≥ 4 mm solid polycarbonate and stops a wafer fragment thrown at the maximum spin speed with a factor ≥ 2 on energy (second barrier behind the bowl and locked lid, SF-04) | A |
 | FRM-ENC-R13 | Flammability (SAF-HAZ F-03) | panels and partition parts have a UL 94 rating at their actual wall thickness (two-wall included) of HB or better; no heater surface within 30 mm of a panel (DR-06); metal (non-combustible) parts over the hotplate; IEC/UL 61010-1 clause 9 mapping in design.md | I, A |
 | FRM-ENC-R14 | Strength (IEC/UL 61010-1 cl. 8) | panels, doors and their fixings withstand the clause 8.2.1 static test (30 N, Ø12 mm rod) and the clause 8.2.2 impact (5 J) without opening a gap ≥ the test finger or losing guard function; guard-locking holding force ≥ 1000 N (EN ISO 14119 hinged guard) and ≥ 2 × the arm's push force; roof members carry the FFU with ≤ 1 mm sag | A, T |
@@ -46,7 +46,7 @@ under the noise limit.
 ### Notes and clarifications (do not change the targets above)
 * **R01**: "4 mm" solid PC: SendCutSend stocks polycarbonate at 0.177 in (4.5 mm) as its nearest thickness ≥ 4 mm
   (design.md §8); 4.5 mm meets "4 mm" as a minimum. The amber film is needed on the clear solid panels and on the
-  translucent two-wall panels, which pass diffuse room light.
+  clear panels, which pass diffuse room light.
 * **R02**: the plan asks for guard locking on the front doors only. The wet-side door uses a coded non-contact switch;
   R15 sets its timing.
 * **R03**: "+2–5 Pa" is read at the FFU set point with the doors closed and the WET shutter closed (ICD-10 §10.8);
@@ -57,7 +57,7 @@ under the noise limit.
   deck over y 197–498) and what is used instead.
 * **R10**: the 30 mm (walls) / 20 mm (other bodies) / 10 mm (own station) rules are ARM-INT `study.py` (CLR_WALL,
   CLR_OTHER, CLR_OWN) and the Project Manager rule of the CTS-SPN review (whole path, not only end points).
-* **R11**: the current 28 kg allocation includes the panel fasteners and electrical jumpers. Check the complete assembly on a scale.
+* **R11**: the current 39.4 kg allocation includes the panel fasteners and electrical jumpers. Check the complete assembly on a scale.
 * **R12**: the wafer fragment is half a 100 mm wafer (4.8 g) at the tip speed of the fastest chuck.
 
 ## Dependencies

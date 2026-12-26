@@ -1,9 +1,9 @@
-FRM-ENC CAD: 81 parts; bounding box x 3.8-999.5, y 0.5-846.2, z 3.0-1082.0 (bench)
+FRM-ENC CAD: 75 parts; bounding box x 4.0-999.5, y 0.5-846.0, z 3.0-1082.0 (bench)
   footprint inside 0-1000 x 0-850: True
   top 1082.0; with the feet fully up 1092.0 <= 1100 (margin 8.0 mm)
   height stack: deck 186.18 | bottom rail 189.18-209.18 | top rail 960-980 | roof panel 980-986 | filter 960-1029 | plenum to 1079 | guard to 1082
   inner faces x 30 / 970, y 30 / 820; roof inner 980 (793.8 above the deck)
-  mass from the part table: 27.75 kg (calcs M)
+  mass from the part table: 38.75 kg (calcs M)
   cage_bot_front                   x    10.0-  990.0 y    10.0-   30.0 z   189.2-  209.2  0.431 kg
   cage_bot_back                    x    10.0-  990.0 y   820.0-  840.0 z   189.2-  209.2  0.431 kg
   cage_bot_left                    x    10.0-   30.0 y    30.0-  820.0 z   189.2-  209.2  0.348 kg
@@ -27,18 +27,18 @@ FRM-ENC CAD: 81 parts; bounding box x 3.8-999.5, y 0.5-846.2, z 3.0-1082.0 (benc
   cage_wet_rail_low                x   970.0-  990.0 y   552.0-  808.0 z   331.2-  351.2  0.113 kg
   cage_wet_rail_top                x   970.0-  990.0 y   552.0-  808.0 z   586.2-  606.2  0.113 kg
   cage_back_rail_mid               x   370.0-  970.0 y   820.0-  840.0 z   486.2-  506.2  0.264 kg
-  panel_left_twin                  x     4.0-   10.0 y     4.0-  846.0 z   186.2-  980.0  0.869 kg
-  panel_right_front_twin           x   990.0-  996.0 y     4.0-  542.0 z   186.2-  980.0  0.549 kg
+  panel_left_solid5                x     4.0-    9.0 y     4.0-  846.0 z   186.2-  980.0  4.010 kg
+  panel_right_front_solid5         x   991.0-  996.0 y     4.0-  542.0 z   186.2-  980.0  2.534 kg
   panel_wet_lower_solid            x   991.5-  996.0 y   542.0-  818.0 z   186.2-  341.2  0.174 kg
   wet_door_pc                      x   991.5-  996.0 y   542.0-  818.0 z   341.2-  596.2  0.186 kg
   wet_door_grille_pad_holder       x   983.5-  991.5 y   572.0-  788.0 z   378.2-  574.2  0.200 kg
-  panel_right_wet_upper_twin       x   990.0-  996.0 y   542.0-  846.0 z   596.2-  980.0  0.152 kg
-  panel_right_back_strip_twin      x   990.0-  996.0 y   818.0-  846.0 z   186.2-  596.2  0.015 kg
+  panel_right_wet_upper_solid5     x   991.0-  996.0 y   542.0-  846.0 z   596.2-  980.0  0.700 kg
+  panel_right_back_strip_solid5    x   991.0-  996.0 y   818.0-  846.0 z   186.2-  596.2  0.069 kg
   seal_frame_wet_hdpe              x   960.0-  969.5 y   532.0-  828.0 z   186.2-  606.2  0.421 kg
   panel_back_lower_solid           x   360.0-  996.0 y   841.5-  846.0 z   186.2-  496.2  1.065 kg
-  panel_back_upper_right_twin      x   360.0-  996.0 y   840.0-  846.0 z   496.2-  980.0  0.400 kg
-  panel_back_left_twin             x     4.0-  360.0 y   840.0-  846.0 z   186.2-  980.0  0.367 kg
-  panel_roof_twin                  x     4.0-  996.0 y     4.0-  846.0 z   980.0-  986.0  0.955 kg
+  panel_back_upper_right_solid5    x   360.0-  996.0 y   841.0-  846.0 z   496.2-  980.0  1.846 kg
+  panel_back_left_solid5           x     4.0-  360.0 y   841.0-  846.0 z   186.2-  980.0  1.696 kg
+  panel_roof_solid5                x     4.0-  996.0 y     4.0-  846.0 z   981.0-  986.0  4.406 kg
   door_L_frame_bottom              x    32.0-  488.0 y    10.0-   30.0 z   211.2-  231.2  0.137 kg
   door_L_frame_top                 x    32.0-  488.0 y    10.0-   30.0 z   938.0-  958.0  0.137 kg
   door_L_frame_hinge               x    32.0-   52.0 y    10.0-   30.0 z   231.2-  938.0  0.212 kg
@@ -79,9 +79,3 @@ FRM-ENC CAD: 81 parts; bounding box x 3.8-999.5, y 0.5-846.2, z 3.0-1082.0 (benc
   skirt_back_twin                  x     4.0-  996.0 y   840.0-  846.0 z     3.0-  139.8  0.166 kg
   skirt_left_twin                  x     4.0-   10.0 y    10.0-  840.0 z     3.0-  139.8  0.141 kg
   skirt_right_twin                 x   990.0-  996.0 y    10.0-  840.0 z     3.0-  139.8  0.111 kg
-  panel_facing_left_twin           x     3.8-    3.9 y     4.0-  846.0 z   186.2-  980.0  0.337 kg
-  panel_facing_right_front_twin    x   996.1-  996.2 y     4.0-  542.0 z   186.2-  980.0  0.213 kg
-  panel_facing_back_left_twin      x     4.0-  360.0 y   846.1-  846.2 z   186.2-  980.0  0.142 kg
-  panel_facing_back_upper_right_twin x   360.0-  996.0 y   846.1-  846.2 z   496.2-  980.0  0.155 kg
-  panel_facing_back_lower_solid    x   360.0-  996.0 y   846.1-  846.2 z   186.2-  496.2  0.099 kg
-  panel_facing_roof_twin           x     4.0-  996.0 y     4.0-  846.0 z   986.1-  986.2  0.370 kg

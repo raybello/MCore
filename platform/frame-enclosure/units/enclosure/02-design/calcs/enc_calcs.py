@@ -221,7 +221,7 @@ for nm, rpm in (("CTS-SPN", 6000), ("WET-BNC", 3000)):          # CTS-SPN-R01, W
         f"-> factor {e_plug / ke:.1f} (>= 2)", e_plug / ke >= 2)
 row("D2", "line of sight: the CTS (535, 728) and WET (195, 690) chucks see the front doors (4.5 mm PC), the wet door "
     "and lower wet panel (4.5 mm PC) and the back wall: its lower part x 4-640 up to deck + 310 is 4.5 mm PC (R12); the "
-    "right wall is shielded by the PRS station and is two-wall (no operator side)")
+    "right wall is shielded by the PRS station and is solid PC (no operator side)")
 row("D3", f"IEC 61010-1 8.2.2 impact 5 J on the 4.5 mm doors: below the {e_plug:.1f} J plug estimate; PC does not "
     "shatter (to verify by the 05 impact test)", e_plug >= 5.0)
 
@@ -237,11 +237,7 @@ w_pt = 0.1267 * F_static * b_d ** 2 / (E_PC * (E.T_SOLID / 1e3) ** 3) * 1e3   # 
 sig = 3 * F_static / (2 * math.pi * (E.T_SOLID / 1e3) ** 2) * ((1 + NU) * math.log(2 * b_d / (math.pi * 0.006)) + 1) / 1e6
 row("E2", f"8.2.1 static 30 N at the door centre: {w_pt:.1f} mm deflection, local stress {sig:.1f} MPa vs PC yield "
     f"62 MPa (factor {62 / sig:.1f}); the door frame keeps the gap closed", sig < 31)
-EI_tw = E_PC * 2 * (0.0005 * 0.0025 ** 2)                       # per m width, skins only
-w_tw = 0.013 * 30.0 * 0.79 ** 2 / EI_tw * 1e3                    # strip with a 30 N load spread 100 mm, conservative
-row("E3", f"two-wall side panel, 30 N push mid-span (790 mm): ~{w_tw:.0f} mm local (skins only, ASSUMPTION) -> the "
-    "8.2.1 test passes only as 'no hazard exposed': walls are not guards against the arm (the arm stays >= 30 mm "
-    "inside, calc R); finding P3")
+row("E3", "5 mm solid wall loads and deflection in FRM-BAS 04-build/calcs/reserves.md")
 I2020, E_AL = 7.0e3, 69e3             # mm4 (2020 B-type ~0.7 cm4, Misumi HFS5-2020 Ix 0.69 cm4), MPa
 L_r, P_ffu = 790.0, 9.81 * sum(E.FFU_KG.values()) / 2
 sag = P_ffu * L_r ** 3 / (48 * E_AL * I2020)
@@ -303,7 +299,7 @@ for k, v in groups.items():
     row("M1", f"{k:44s} {v:6.2f} kg (roll-up {ALLOC_M[k]:.2f})")
 mt = sum(groups.values())
 row("M2", f"FFU {groups['FFU']:.2f} kg <= 3.5 (ADR-0017 cap)", groups["FFU"] <= 3.5)
-row("M3", f"enclosure total {mt:.2f} kg vs R11 {E.MASS_CAP} kg including shear facings and track kits, "
+row("M3", f"enclosure total {mt:.2f} kg vs R11 {E.MASS_CAP} kg including edge packers and track kits, "
     f"reserve {E.MASS_CAP-mt:.3f} kg. See FRM-BAS qualification for gross material bound.", mt <= E.MASS_CAP)
 
 # =====================================================================================================================
@@ -318,7 +314,7 @@ cell_cost = rate * (tot_c - next(float(r["unit_cost_usd"]) for r in rows_ if r["
 with (HERE.parents[2] / "base-frame/02-design/bom.csv").open() as fp:
     base_cost = rate * sum(float(r["qty"]) * float(r["unit_cost_usd"]) for r in csv.DictReader(fp))
 row("K1", f"FRM-ENC per cell CA${cell_cost:,.2f}, safety switches CA${locks * rate:,.2f}")
-row("K2", f"Over previous FRM-ENC allocation CA${cell_cost - 2159 * rate:,.2f}. Owner cost decision open.")
+row("K2", f"Over previous FRM-ENC allocation CA${cell_cost - 2159 * rate:,.2f}. Clear-wall premium accepted.")
 row("K3", f"FRM-BAS CA${base_cost:,.2f}, combined CA${cell_cost+base_cost:,.2f}, "
     f"over previous combined allowance by CA${cell_cost+base_cost-3171*rate:,.2f}.")
 
@@ -327,13 +323,7 @@ print("\n## L. Light (R01 DR-11, R05)")
 film = 0.0
 for k, v in parts.items():
     if ("twin" in k or "solid" in k or k.endswith("_pc")) and "skirt" not in k:
-        b = v["basis"]
-        if k.startswith("panel_facing_"):
-            continue
-        if "m2" in b and "two-wall" in b:
-            film += float(b.split("6 mm ")[1].split(" m2")[0])
-        else:
-            film += v["kg"] / (E.PC_DENSITY * E.T_SOLID / 1e3)
+        film += v["kg"] / (E.PC_DENSITY * (5 if k.endswith("_solid5") else E.T_SOLID) / 1e3)
 row("L1", f"amber film on every panel that passes room light: {film:.2f} m2 (bom C12: 5 m2 incl. 20 % waste)", film * 1.2 <= 5.0)
 row("L2", f"amber LEDs 2 x {(E.X_IN1 - E.X_IN0) / 1e3:.2f} m x {E.LED_W_PER_M} W/m = "
     f"{2 * (E.X_IN1 - E.X_IN0) / 1e3 * E.LED_W_PER_M:.1f} W at 24 V, PWM-dimmed by ELC-IOB")

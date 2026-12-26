@@ -86,7 +86,7 @@ m_tot = re.search(r"\*\*Cell total vs SYS-024\*\* \| \*\*([\d.]+)\*\* \| \*\*([\
 CELL_LOW, CELL_HIGH = float(m_tot.group(1)), float(m_tot.group(2))
 # Bound tipping with just deck net + cut profile. Keep the full program cap for strength.
 BASE_LOW = 13.8 + 8.76 * .50
-CELL_LOW = round(CELL_LOW - 25.55 + BASE_LOW - 27.75 + 25.84, 2)
+CELL_LOW = round(CELL_LOW - 25.55 + BASE_LOW - 38.75 + 38.0, 2)
 CELL_HIGH = round(CELL_HIGH + .18, 2)
 CELL_CAP = 170.0      # SYS-024
 # Line items of the roll-up (high column) -> placement envelope centre height (bench z). Items without an envelope
@@ -142,10 +142,10 @@ for u, it, hi, z in table:
 out()
 out(f"* Cell centre of mass **{CELL_ZC:.0f} mm above the bench** ({msum:.1f} kg); tipping checks use "
     f"+15 %: **{CELL_ZC_DESIGN:.0f} mm**, i.e. {P.H_TOP + CELL_ZC_DESIGN:.0f} mm above the floor.")
-BUILD_M = BASE_LOW + 25.84
-BUILD_Z = (BASE_LOW * zc("FRM-BAS") + 25.84 * zc("FRM-ENC")) / BUILD_M
+BUILD_M = BASE_LOW + 38.0
+BUILD_Z = (BASE_LOW * zc("FRM-BAS") + 38.0 * zc("FRM-ENC")) / BUILD_M
 out(f"* Build-up case (frame + enclosure only, no stations): {BUILD_M:.1f} kg at {BUILD_Z:.0f} mm "
-    f"(FRM-BAS {BASE_LOW:.2f} kg lower estimate, FRM-ENC 25.84 kg from M3).")
+    f"(FRM-BAS {BASE_LOW:.2f} kg lower estimate, FRM-ENC 38.0 kg minimum installed, M3 nominal 38.75 kg).")
 out()
 
 # --------------------------------------------------------------------------------------------- stand self mass
@@ -569,7 +569,7 @@ out()
 H_PUSH = P.H_TOP + 1100.0     # SYS-001: enclosure top ≤ 1100 above the bench
 cases = {
     f"cell low mass ({CELL_LOW:.2f} kg), parked": (CELL_LOW, CELL_ZC_DESIGN),
-    "build-up: frame + enclosure only (58.2 kg), parked": (BUILD_M, BUILD_Z * 1.15),
+    f"build-up: frame + enclosure only ({BUILD_M:.1f} kg), parked": (BUILD_M, BUILD_Z * 1.15),
 }
 out("## S9 · Tipping")
 out()

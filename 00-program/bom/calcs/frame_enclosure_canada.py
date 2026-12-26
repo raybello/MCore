@@ -76,7 +76,7 @@ L = [
      "Bosch Rexroth 3842992888/L via Canadian distributor, quote needed", "Ottawa industrial supply", "Bosch Rexroth Canada",
      "mass ≤0.44 kg/m, slot 6, no V-slot"),
     ("1", "K1-EXT", "FRM-BAS-C17", "Offset bushes", 12, 6, "ESTIMATE", "Machining allowance", "Ottawa machine shop", "-", "Match P04"),
-    ("1", "K1-EXT", "FRM-ENC-C21", "Shear facing and structural film", 1, 135, "ESTIMATE", "Sheet 90 and film 45", "Metal Supermarkets Ottawa", "-", "0.16 mm 5052"),
+    ("1", "K1-EXT", "FRM-ENC-C21", "5 mm clear hard-coated solid PC and edge packs", 1, 630, "ESTIMATE", "P01 scaled to 5 mm, 3 m² and strips", "Laird Plastics Ottawa", "-", "Confirm HB and clarity at 5 mm"),
     ("1", "K1-EXT", "FRM-ENC-C22", "Keyed tracks and snap retainers", 1, 245, "ESTIMATE", "Track 105, studs 125, clips 15", "Ottawa industrial supply", "Canadian extrusion distributor", "See panel schedule"),
     ("1", "K1-EXT", "ship", "Hardware shipping allowance", 1, 30.00, "ESTIMATE",
      "shipping 'calculated at checkout', not read", "-", "-", "-"),
@@ -118,8 +118,8 @@ L = [
      "LISTING is the upper bound (https://metalsrus.ca/products/aluminum-square-tube-3-4-x-065-6063-t6)",
      "Metal Supermarkets Ottawa (recommended, cut to length on request)", "MetalsRUs (business accounts)",
      "19.05 x 1.65 mm for 20 x 1.5: bending stiffness -8 %, mass +3 % (+0.03 kg); rivnuts M4 as designed"),
-    ("1", "K1-OTT", "FRM-ENC-C05", "Two-wall PC 6 mm, clear, UV, 4 x 8 ft (walls, roof, skirt 3.0 m2), with a UL 94 "
-     "document at 6 mm (Q7)", 2, 130.00, "ESTIMATE", "Laird quote not read; basis: Home Depot US Lexan Thermoclear "
+    ("1", "K1-OTT", "FRM-ENC-C05", "Two-wall PC 6 mm, clear, UV, cut skirt kit only, with a UL 94 "
+     "document at 6 mm (Q7)", 1, 43.40, "ESTIMATE", "Laird quote not read; basis: Home Depot US Lexan Thermoclear "
      "6 mm 4 x 8 CA$134.37 LISTING (https://www.homedepot.com/p/205202473) = CA$134; Plant A Greenhouses CA$70 + "
      "CA$250-450 freight (https://plantagreenhouses.ca/products/twin-wall-clear-6mm-polycarbonate-sheets)",
      "Laird Plastics Ottawa (recommended: SABIC/Palram dealer, cut to size, can supply the UL 94 card) or Home Depot "

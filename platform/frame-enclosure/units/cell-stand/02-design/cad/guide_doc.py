@@ -274,6 +274,7 @@ ol([f"**Top cutout:** mark the centre {P.DUCT_X_V:.0f} mm from the left edge and
     f"**Check:** the wet door opens fully over the stub ({SUM['duct_door']:.0f} mm clear); the cabinet drawers pull out "
     f"past the drop; the aqueous tray sits on the wing in front of the drop (x 24-274, y 60-410 from the left / front "
     "edges); the ballast is in."])
+note("**Weigh the stand.** Use calibrated load pads under all four feet. Subtract the separately weighed ballast and cell. Include the duct and all installed wiring. Total plus instrument uncertainty must be ≤110 kg. Above the 109.615 kg estimate allow at most 75 g fasteners, 150 g sealant and finish, 80 g wiring, 20 g labels and 60 g weighing allowance.")
 note(f"**Owner part (the site run).** From the stand's right panel to the window: **5 in rigid galvanized** (or "
      "semi-rigid aluminium), every joint with 3 screws plus UL 181 listed tape or mastic, **at most 2 elbows and 3 m**, "
      "a **backdraft damper** ([Vortex 5 in, online](https://www.homedepot.ca/product/1001690360), flap hinge on top) "

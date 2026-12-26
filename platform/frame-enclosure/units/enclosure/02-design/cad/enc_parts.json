@@ -91,13 +91,13 @@
   "basis": "2020 600 mm x 0.44 kg/m",
   "kg": 0.264
  },
- "panel_left_twin": {
-  "basis": "two-wall PC 6 mm 0.668 m2 x 1.3 kg/m2",
-  "kg": 0.8689
+ "panel_left_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 4.0104
  },
- "panel_right_front_twin": {
-  "basis": "two-wall PC 6 mm 0.422 m2 x 1.3 kg/m2",
-  "kg": 0.549
+ "panel_right_front_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 2.534
  },
  "panel_wet_lower_solid": {
   "basis": "solid PC 4.5 mm, CAD volume x 1200 kg/m3",
@@ -111,13 +111,13 @@
   "basis": "perforated 5052 0.8 mm + ISO coarse pad (allowance)",
   "kg": 0.2
  },
- "panel_right_wet_upper_twin": {
-  "basis": "two-wall PC 6 mm 0.117 m2 x 1.3 kg/m2",
-  "kg": 0.1517
+ "panel_right_wet_upper_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 0.7001
  },
- "panel_right_back_strip_twin": {
-  "basis": "two-wall PC 6 mm 0.011 m2 x 1.3 kg/m2",
-  "kg": 0.0149
+ "panel_right_back_strip_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 0.0689
  },
  "seal_frame_wet_hdpe": {
   "basis": "HDPE 9.53 mm, CAD volume x 950",
@@ -127,17 +127,17 @@
   "basis": "solid PC 4.5 mm, CAD volume x 1200 kg/m3",
   "kg": 1.0647
  },
- "panel_back_upper_right_twin": {
-  "basis": "two-wall PC 6 mm 0.308 m2 x 1.3 kg/m2",
-  "kg": 0.4
+ "panel_back_upper_right_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 1.8463
  },
- "panel_back_left_twin": {
-  "basis": "two-wall PC 6 mm 0.283 m2 x 1.3 kg/m2",
-  "kg": 0.3674
+ "panel_back_left_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 1.6956
  },
- "panel_roof_twin": {
-  "basis": "two-wall PC 6 mm 0.734 m2 x 1.3 kg/m2",
-  "kg": 0.9547
+ "panel_roof_solid5": {
+  "basis": "solid PC 5 mm, CAD volume x 1200 kg/m3",
+  "kg": 4.4063
  },
  "door_L_frame_bottom": {
   "basis": "square tube 20x20x1.5 456 mm x 0.3 kg/m",
@@ -303,29 +303,9 @@
   "basis": "38 M5 band sets + T-nuts (0.01 kg each), 60 cast 2020 corner brackets (0.012 kg), panel clips (40 x 0.005), EPDM/foam gaskets 25 m x 0.02 kg/m, amber film 5 m2 x 0.10 kg/m2, PE straps (ASSUMPTIONS)",
   "kg": 2.3499999999999996
  },
- "panel_facing_left_twin": {
-  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
-  "kg": 0.3367
- },
- "panel_facing_right_front_twin": {
-  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
-  "kg": 0.2128
- },
- "panel_facing_back_left_twin": {
-  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
-  "kg": 0.1424
- },
- "panel_facing_back_upper_right_twin": {
-  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
-  "kg": 0.155
- },
- "panel_facing_back_lower_solid": {
-  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
-  "kg": 0.0993
- },
- "panel_facing_roof_twin": {
-  "basis": "0.16 mm 5052 and film, maximum 75 g/m\u00b2",
-  "kg": 0.37
+ "edge_packers": {
+  "basis": "clear PC perimeter strips including rear make-up",
+  "kg": 0.36
  },
  "panel_keys_and_tracks": {
   "basis": "17.5 m carrier, 250 keys, stops and 23 jumpers",

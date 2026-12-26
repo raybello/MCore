@@ -180,7 +180,7 @@ parts:
   # FRM-ENC
   "FRM-ENC/cage_*": extrusion
   "FRM-ENC/door_*_frame_*": extrusion
-  "FRM-ENC/panel_facing_*": al-mill
+  "FRM-ENC/*_solid5": {material: "clear 5 mm PC + amber film", colour: "#F2C46B", finish: clear, opacity: 0.16, roughness: 0.05}
   "FRM-ENC/*_twin": {material: "polycarbonate two-wall 6 mm + amber film", colour: "#E8D9B0", finish: "translucent, fluted", opacity: 0.22, roughness: 0.4}
   "FRM-ENC/*_solid": {material: "polycarbonate 4.5 mm + amber film", colour: "#F2C46B", finish: clear, opacity: 0.16, roughness: 0.05}
   "FRM-ENC/door_*_pc": {material: "polycarbonate 4.5 mm + amber film", colour: "#F2C46B", finish: clear, opacity: 0.16, roughness: 0.05}

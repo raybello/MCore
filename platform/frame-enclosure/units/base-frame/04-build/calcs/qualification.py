@@ -1,6 +1,7 @@
 """SI-derived N, mm, MPa. See qualification.md for input provenance and limits."""
-from math import pi, hypot, sqrt
-from grid2020 import BASE, CAGE
+from math import pi, hypot, sqrt, log, ceil
+from runpy import run_path
+from grid2020 import BASE, CAGE, UNITS
 
 E = 69000
 A = 18**2 - pi * 12.25**2 / 4
@@ -13,15 +14,21 @@ base = (profile + deck + 170**2 * 6.35 * 2.70e-6
         + 2 * (.992 + .830) * .020 * 1.3 + .5)
 # M3 already includes film, clips, angles, 38 sets and 50 g moving straps.
 # No credit for removing film. Purchased cage section capped by mass.
-skin_area = 2.75  # m2 bound (see qualification.md)
+# Upper material area rounded up from enc_parts.json, 1.3 kg/m² replaced by 6.
+fields = 2.544
 tracks = 17.5  # metres, 10 x 2 aluminium
 keys = 250
-cage = (25.84 + sum(map(len, CAGE)) * .006
+gross = (25.84 + sum(map(len, CAGE)) * .006
         - sum(map(sum, CAGE)) / 1000 * (.50 - .44)
-        + skin_area * (.16 * 2.68 + .075)
+        + fields * (6 - 1.3) + .36
         + tracks * 20 * .00270 + keys * .0015 + .12)
 base += .75  # fitted hardware, load bars, pedestal backing pads
-cell = 162 - 32.2 - 26 + base + cage + (34.74 - 34.56)
+cage = 39.4  # load at full R11, including reserve
+# Recompute after running the programme mass roll-up. Book a separate 1 kg.
+programme = run_path(str(UNITS.parents[2] / "00-program/requirements/calcs/mass_rollup.py"))
+high = sum(item["high"] for item in programme["LINES"])
+cell = ceil(high * 1000) / 1000 + (34.74 - 34.56) + 1
+
 
 def stiffness(transverse=500, spread=0):
     """No spread through 5 mm residual wood by default. Units N/mm."""
@@ -57,7 +64,7 @@ def checks():
     print("| Limit or capacity | Available | Required | Reserve C/D − 1 |")
     print("|---|---:|---:|---:|")
     row("Base R12 kg", 32, base)
-    row("Cage R11 kg", 28, cage)
+    row("Cage R11 kg", cage, gross)
     row("Loaded station kg", 35, 34.74)
     row("Cell SYS-024 kg", 170, cell)
     row("No-spread seat stiffness N/mm", stiffness(), 10000)
@@ -73,7 +80,7 @@ def checks():
     # Each side takes up to |Fy| + 810/960 |Fx| for an edge load.
     # Bound for any azimuth with Cauchy-Schwarz. Effective widths exclude holes.
     h, w, d = 770.82, 960, 810
-    g, t, pitch, boss = 25000, .16, 70, 8
+    g, t, pitch, boss = 700, 4.5, 70, 8
     for name, f in [("push", push), ("move", cage * .2 * 9.81)]:
         lateral = f * hypot(1, d / w)
         def wall(force, span, height, lines=2):
@@ -94,22 +101,43 @@ def checks():
         row("Cage " + name + " lateral stiffness N/mm", f / max(dx, dy), f / .8)
         q = lateral / 430
         load = 2 * q * pitch
-        row(name + " key bearing MPa", 100, load / (boss * t))
-        row(name + " key tear MPa", 55, load / (2 * (10 - boss/2) * t))
+        row(name + " key bearing MPa", 30, load / (boss * t))
+        row(name + " key tear MPa", 18, load / (2 * (10 - boss/2) * t))
         row(name + " dog bearing MPa", 100, load / (3 * 1.5))
         row(name + " key shear MPa", 55, load / (pi * 5**2 / 4))
-        # Elastic edge allowance includes pin shear, track strain and foil bearing.
-        slip = (.010 + load * 6 / (25000 * pi * 5**2 / 4)
-                + load * pitch / (69000 * 20) + load / (69000 * t))
+        # Elastic edge allowance includes pin shear, track strain and sheet bearing.
+        slip = (.004 + load * 6 / (25000 * pi * 5**2 / 4)
+                + load * pitch / (69000 * 20) + load / (2000 * t))
         row(name + " single edge slip mm", .025, slip)
-        # Long simply supported plate bound. Minimum PC cover/core spacing,
-        # no credit for facing contribution to panel flexural rigidity.
-        rigidity = 2 * 2000 * .32 * 2.7**2
+        rigidity = 2000 * t**3 / 12  # omit Poisson benefit
         row(name + " continuous bay buckling N/mm", 5.34 * pi**2 * rigidity / 810**2, q)
-        row(name + " skin shear MPa", 55, q / t)
-        row(name + " bonded skin average MPa", .5, load / (25 * 25))
+        row(name + " PC shear MPa", 18, q / t)
         row(name + " track end bearing MPa", 100, lateral * h / 430 / 20)
         row(name + " post shortening mm", .1, lateral * h**2 / (430 * E * 160))
+    # Two orthogonal stretched strips, total effective breadth 500 mm.
+    # Solve vertical equilibrium with 0.100 mm slip at both ends.
+    for name, force in [("probe", 30), ("lean", push)]:
+        span, breadth, thick = 992, 500, 4.9
+        lo, hi = 0., 100.
+        for _ in range(50):
+            z = (lo + hi) / 2
+            length = hypot(span, 2*z)
+            strain = max(0, length / (span + .20) - 1)
+            tension = 2000 * thick * breadth * strain
+            if 4 * tension * z / length < force:
+                lo = z
+            else:
+                hi = z
+        row(name + " panel intrusion mm", 30, z)
+        # Local stress from ENC E2, superpose membrane tension.
+        stress = 3*force/(2*pi*thick**2)*(1.38*log(2*span/(pi*6))+1)
+        row(name + " local + membrane MPa", 60, stress + 2000*strain)
+        edge = tension * pitch / breadth
+        row(name + " radial displacement mm", .1, .004 + edge*(6/(25000*pi*5**2/4) + pitch/(69000*20) + 1/(2000*thick)))
+        row(name + " radial dog bearing MPa", 100, edge/(3*1.5))
+        row(name + " radial PC bearing MPa", 30, edge/(boss*thick))
+    for gauge in [4.5, 4.9]:
+        row(f"R14 {gauge} mm plug energy J", 36*.021*gauge**2/2, 5)
     # Transport fixture is positively located. Do not credit friction.
     low6, high6 = (1200 / (k * 6) for k in (.25, .15))
     low5, high5 = (800 / (k * 5) for k in (.25, .15))

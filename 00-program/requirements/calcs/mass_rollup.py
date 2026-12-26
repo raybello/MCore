@@ -223,14 +223,14 @@ enc_lines = [l for l in LINES if l["unit"] == "FRM-ENC"]
 if len(enc_lines) != 4:
     sys.exit(f"mass_rollup: expected 4 FRM-ENC lines, found {len(enc_lines)}; update the key")
 enc_prev = sum(l["high"] for l in enc_lines)
-enc_lines[0].update(low=enc_kg, high=28.0, kind="DESIGN",
+enc_lines[0].update(low=enc_kg, high=39.4, kind="DESIGN",
                     item="cage, panels and doors, H13 FFU, guard locks, CUR canopy, skirt, sensors, lights, film",
-                    source=f"`{rel(ENC)}` M3 (design {enc_kg:.2f} kg); high = FRM-ENC-R11 allocation 28.0 kg (owner "
-                           "transfer from base, 2026-12-25)")
+                    source=f"`{rel(ENC)}` M3 (design {enc_kg:.2f} kg); high = FRM-ENC-R11 allocation 39.4 kg (owner "
+                           "clear wall decision, 2026-12-25)")
 for l in enc_lines[1:]:
     LINES.remove(l)
-NOTES.append(f"FRM-ENC: design {enc_kg:.2f} kg; allocation {enc_prev:.1f} -> 28.0 kg (FRM-ENC-R11, owner transfer "
-             "of 2 kg from FRM-BAS R12, [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/); folded by "
+NOTES.append(f"FRM-ENC: design {enc_kg:.2f} kg; allocation {enc_prev:.1f} -> 39.4 kg (FRM-ENC-R11, owner decision "
+             "2026-12-25: clear walls, heavier accepted, [MCORE-47](https://plane.raybello.com/voltpak/browse/MCORE-47/); folded by "
              "[MCORE-173](https://plane.raybello.com/voltpak/browse/MCORE-173/)). The high column books the allocation.")
 # Station designs that passed their design review (2026-12-14): CTS-SPN (PR #51), CUR-HOT (PR #53), WET-EXH (PR #50).
 # Each replaces its zone allocation in both columns (as ELC-PWR and PRS-MFR above); the zone caps stay in ICD-01 §1.3.

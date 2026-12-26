@@ -6,7 +6,7 @@ See the [joint and safety screen](qualification.md) and [all reserves](reserves.
 
 ## Inputs and reproduction
 
-Run `python3 platform/frame-enclosure/units/base-frame/04-build/calcs/frame2020.py` from the root. See [support definitions](grid2020.py), [C4](../../02-design/calcs/calcs.py) and [bench compliance](../../../cell-stand/02-design/calcs/pad_compliance.py). The 25 mm nominal mesh includes all candidate seats. Condense beam and torsion DOFs onto the supports. Release joint rotations for the pinned case. Use the same station footprints and C4 gravity cases, replacing PRS by the 34.74 kg loaded MFR budget at (210,650), cage by 27.820 kg gross allowance including the additional PE kits. Distribute the remainder to 170 kg over the deck and separately around the perimeter. Compare like cases with PRS removed. C4 allocations for the other stations are estimates. The four-point station model does not establish local puck settlement.
+Run `python3 platform/frame-enclosure/units/base-frame/04-build/calcs/frame2020.py` from the root. See [support definitions](grid2020.py), [C4](../../02-design/calcs/calcs.py) and [bench compliance](../../../cell-stand/02-design/calcs/pad_compliance.py). The 25 mm nominal mesh includes all candidate seats. Condense beam and torsion DOFs onto the supports. Release joint rotations for the pinned case. Use the same station footprints and C4 gravity cases, replacing PRS by the 34.74 kg loaded MFR budget at (210,650), cage by 39.4 kg gross allowance including the additional PE kits. Distribute the remainder to 170 kg over the deck and separately around the perimeter. Compare like cases with PRS removed. C4 allocations for the other stations are estimates. The four-point station model does not establish local puck settlement.
 
 Use I ≥7000 mm⁴ per principal axis, E 69 GPa and J ≥1000 mm⁴. The no-spread seat model gives 10,430 N/mm, including 5 mm of backing below the aluminium insert. Confirm installed stiffness by the manual coupon check.
 
@@ -14,17 +14,17 @@ The model superposes Navier plate flexibility (50 modes per axis over 1211 × 66
 
 | Model | Static mm | R10 margin | PRS change mm | R10 margin | Max reaction N |
 |---|---:|---:|---:|---:|---:|
-| Bolted, rigid | 0.6240 | 37.6% | 0.1717 | 42.8% | 268 |
-| Pinned | 0.7271 | 27.3% | 0.1772 | 40.9% | 254 |
+| Bolted, rigid | 0.5860 | 41.4% | 0.1717 | 42.8% | 254 |
+| Pinned | 0.6712 | 32.9% | 0.1772 | 40.9% | 241 |
 
-Only 0.0229 mm remains to the static design target. [Every removal](support-screen.md) exceeds 0.75 mm, so none qualifies under the 5% rule. Use `--search` to exhaust the subsets with 3–11 legs from the 17 candidate sites, including layouts without corner feet. All failed. This is a discrete minimum. Run the stand calculations after frame2020.py, which supplies the 12 individual reaction envelopes.
+At fixed total mass the heavier perimeter reduces the distributed remainder. The earlier 27.82 kg cage case gave 0.7271 mm pinned. With the clear kit, 0.0788 mm remains to the static design target. [Every removal](support-screen.md) exceeds 0.75 mm, so none qualifies under the 5% rule. Use `--search` to exhaust the subsets with 3–11 legs from the 17 candidate sites, including layouts without corner feet. All failed. This is a discrete minimum. Run the stand calculations after frame2020.py, which supplies the 12 individual reaction envelopes.
 
 ## Loads the vertical model does not qualify by itself
 
 * **Member bending.** Beam actions rounded up to 10.57 N m and 185 N. Extreme stress M × 10/I = 15.1 MPa against a 100 MPa screen, factor 6.62. At 268 N a 160 mm² leg sees 1.68 MPa. Fixed-free Euler load π²EI/(2 × 130)² is 70.5 kN. Use a support tray under all seats for lifting a stripped grid, twice peak service load 536 N at the worst seat.
 * **Joints.** P04 and P07, the fitted shank, keyed stops, threads and bridge pads are checked in [qualification.py](qualification.py). The 38 bolts retain their centres and use spreading bars in slot 6.
 * **Arm and anchors.** Through bolts and lower bridge pads take the C6 pedestal load. Keep both the adverse torque factor and external tension in the calculation.
-* **Racking and transport.** The bare cage would move 14.6 mm under 200 N. The removable fixed wall system limits calculated drift to 0.590 mm. Keep braces in place during disassembly. Transport with panels installed and acceleration ≤0.2 g.
+* **Racking and transport.** The bare cage would move 14.6 mm under 200 N. The removable fixed wall system limits calculated drift to 0.665 mm. Keep braces in place during disassembly. Transport with panels installed and acceleration ≤0.2 g.
 * **Deck.** C5's simply supported 100 mm strip with updated 230 clear span, t 6.35 and 34.74 × 9.81/3 N yields PL³/(48EI) = 0.196 mm. That is local sag before levelling. Measure the actual seats and shim under full load to ≤0.30 peak-to-valley. Verify every station swap ≤0.30 and PRS ≤0.22. The grillage calculation alone cannot certify flatness.
 * **Cage.** See [E1–E6 and M3](../../../enclosure/02-design/calcs/enc_calcs_output.txt). Weigh the fitted cage against R11 including every key and bonding lead.
 
