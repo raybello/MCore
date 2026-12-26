@@ -1,7 +1,7 @@
 // Response shapes of the SW-ORC API (design §10, platform/software/units/orchestrator/02-design/design.md) and the
 // additive display endpoints of SW-UI design §9. The documents the app sends (sequence, recipe, graph) are the
 // generated types in orc-schemas.generated.ts (SW-UI-R18); these are the engine's answers.
-import type { OrcClearance, OrcPerfSummary, OrcSequence, OrcStepPerf } from "./orc-schemas.generated";
+import type { OrcClearance, OrcPerfSummary, OrcPlanResult, OrcSequence, OrcStepPerf } from "./orc-schemas.generated";
 
 /** Performance read-out (MCORE-261): generated from the SW-ORC schemas performance / plan-result / timings / trajectory. */
 export type { OrcClearance, OrcPerfSummary, OrcPerformance, OrcStepPerf, OrcTimingInfo, OrcTimings, OrcTrajectory } from "./orc-schemas.generated";
@@ -141,6 +141,8 @@ export interface PlanResult {
   summary?: OrcPerfSummary;
   /** the arm timing the run will use (GET /timings; classic by default) */
   timing?: string;
+  /** the recipe SW-ORC resolved for a recipe dry run: name, version, sha256, built-in or upload (MCORE-261) */
+  recipe?: OrcPlanResult["recipe"];
 }
 
 export interface StateFrameData {

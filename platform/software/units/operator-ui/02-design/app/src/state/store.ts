@@ -297,6 +297,15 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
       }, 1000);
     },
 
+    /** Re-read the recipe list (after a recipe is saved to the cell from the builder). */
+    async refreshRecipes(): Promise<void> {
+      try {
+        set({ recipes: (await api.recipes()).recipes });
+      } catch (e) {
+        fail(e, "Loading the recipes");
+      }
+    },
+
     async loadTwin(): Promise<void> {
       try {
         const [twin, arm] = await Promise.all([api.scene(), api.arm()]);
@@ -408,16 +417,21 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
       rebuildTree();
     },
 
-    async openRecipe(name: string, slots: number[], waferD: number, forceRecompute = false): Promise<void> {
+    /**
+     * Open a recipe and dry run it. `version` picks an upload (a recipe saved from the builder) or the built-in's own
+     * version; without it SW-ORC plans the built-in. The plan names the recipe it resolved (MCORE-261).
+     */
+    async openRecipe(name: string, slots: number[], waferD: number, forceRecompute = false, version?: string): Promise<PlanResult | null> {
       try {
         const cur = get().program;
-        if (cur?.kind === "recipe" && cur.name === name) {
-          await actions.dryRunRecipe(slots, waferD, forceRecompute);
-          return;
+        // the open program is re-planned only if it is the same recipe version (a built-in and its uploads share a name)
+        const want = version ?? get().recipes.find((r) => r.name === name && !r.user)?.version;
+        if (cur?.kind === "recipe" && cur.name === name && (want === undefined || cur.version === want)) {
+          return await actions.dryRunRecipe(slots, waferD, forceRecompute);
         }
-        if (requestErrors("plan-request", { recipe: name, cassette_slots: slots, wafer_d_mm: waferD, timing: get().timing })) return;
+        if (requestErrors("plan-request", { recipe: name, ...(version ? { version } : {}), cassette_slots: slots, wafer_d_mm: waferD, timing: get().timing })) return null;
         set({ planBusy: true });
-        const [doc, plan] = await Promise.all([api.recipe(name), api.planRecipe(name, slots, waferD, forceRecompute, get().timing)]);
+        const [doc, plan] = await Promise.all([api.recipe(name, version), api.planRecipe(name, slots, waferD, forceRecompute, get().timing, version)]);
         const steps: StepLike[] = plan.steps.map((s) => ({ id: s.id, action: s.action, args: {}, wafer: s.id.includes(".") ? s.id.split(".")[0] : null }));
         set({
           program: { kind: "recipe", name: doc.name, version: doc.version, steps },
@@ -431,9 +445,11 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
         });
         rebuildTree();
         const tag = plan.cache?.hit ? " (cached)" : "";
-        say(plan.ok ? "ok" : "warn", `Dry run ${plan.status.toUpperCase()}${tag}: ${plan.steps.length} steps, ${Math.round(plan.est_total_s / 60)} min`);
+        say(plan.ok ? "ok" : "warn", `Dry run ${plan.status.toUpperCase()}${tag}: ${recipeTag(plan)}${plan.steps.length} steps, ${Math.round(plan.est_total_s / 60)} min`);
+        return plan;
       } catch (e) {
-        fail(e, `Open recipe ${name}`);
+        fail(e, `Open recipe ${name}${version ? ` ${version}` : ""}`);
+        return null;
       } finally {
         set({ planBusy: false });
       }
@@ -442,16 +458,16 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
     async dryRunRecipe(slots: number[], waferD: number, forceRecompute = false): Promise<PlanResult | null> {
       const p = get().program;
       if (!p || p.kind !== "recipe") return null;
-      if (requestErrors("plan-request", { recipe: p.name, cassette_slots: slots, wafer_d_mm: waferD, timing: get().timing })) return null;
+      if (requestErrors("plan-request", { recipe: p.name, ...(p.version ? { version: p.version } : {}), cassette_slots: slots, wafer_d_mm: waferD, timing: get().timing })) return null;
       set({ planBusy: true });
       try {
-        const plan = await api.planRecipe(p.name, slots, waferD, forceRecompute, get().timing);
+        const plan = await api.planRecipe(p.name, slots, waferD, forceRecompute, get().timing, p.version);
         // the scheduled list (per wafer ids W01.load ...) replaces the recipe outline
         const steps: StepLike[] = plan.steps.map((s) => ({ id: s.id, action: s.action, args: {}, wafer: s.id.includes(".") ? s.id.split(".")[0] : null }));
         set({ program: { ...p, steps }, plan, planKey: stepsKey({ recipe: p.name, slots, waferD }), highlights: planHighlights(plan, null) });
         rebuildTree();
         const tag = plan.cache?.hit ? " (cached)" : "";
-        say(plan.ok ? "ok" : "warn", `Dry run ${plan.status.toUpperCase()}${tag}: ${plan.steps.length} steps, ${Math.round(plan.est_total_s / 60)} min`);
+        say(plan.ok ? "ok" : "warn", `Dry run ${plan.status.toUpperCase()}${tag}: ${recipeTag(plan)}${plan.steps.length} steps, ${Math.round(plan.est_total_s / 60)} min`);
         return plan;
       } catch (e) {
         fail(e, "Dry run");
@@ -667,6 +683,11 @@ export function createAppStore(deps: Deps, cellOrigin: string) {
   };
 
   return Object.assign(store, { actions });
+}
+
+/** "tv1 0.2.1 (upload): " for a recipe plan: which recipe SW-ORC planned is always said (MCORE-261). */
+function recipeTag(plan: PlanResult): string {
+  return plan.recipe ? `${plan.recipe.name} ${plan.recipe.version} (${plan.recipe.source}): ` : "";
 }
 
 export function programTitle(p: Program): string {

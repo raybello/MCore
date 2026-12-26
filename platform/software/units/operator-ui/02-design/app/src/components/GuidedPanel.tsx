@@ -36,7 +36,10 @@ export function GuidedPanel() {
     .map((x) => Number(x.trim()))
     .filter((x) => Number.isInteger(x) && x >= 1 && x <= 5);
   const slotsOk = slots.length > 0 && slots.length === slotsText.split(",").filter((x) => x.trim()).length;
-  const sel = recipe || program?.name || recipes[0]?.name || "";
+  // a built-in is chosen by name (planned as the built-in); an upload saved from the builder by name@version (MCORE-261)
+  const programKey = program?.kind === "recipe" ? (recipes.find((r) => r.user && r.name === program.name && r.version === program.version) ? `${program.name}@${program.version}` : program.name) : "";
+  const sel = recipe || programKey || recipes[0]?.name || "";
+  const [selName, selVersion] = sel.includes("@") ? (sel.split("@") as [string, string]) : [sel, undefined];
   const start = startGate("recipe", status, sv, online);
   const canStart = start.enabled && program?.kind === "recipe" && plan !== null && state === "Idle";
   const pathIdx = GUIDED_PATH.indexOf(state as (typeof GUIDED_PATH)[number]);
@@ -61,8 +64,8 @@ export function GuidedPanel() {
           </label>
           <select id="recipe" className="field" data-testid="recipe-select" value={sel} onChange={(e) => setRecipe(e.target.value)}>
             {recipes.map((r) => (
-              <option key={`${r.name}@${r.version}`} value={r.name}>
-                {r.name} {r.version} {r.title ? `· ${r.title}` : ""}
+              <option key={`${r.name}@${r.version}${r.user ? "u" : ""}`} value={r.user ? `${r.name}@${r.version}` : r.name}>
+                {r.name} {r.version} {r.user ? "(saved on the cell) " : ""}{r.title ? `· ${r.title}` : ""}
               </option>
             ))}
           </select>
@@ -106,7 +109,7 @@ export function GuidedPanel() {
             disabled={!sel || !slotsOk || planBusy}
             onClick={(e) => {
               a.setRunParams(slots, waferD);
-              void a.openRecipe(sel, slots, waferD, e.shiftKey);
+              void a.openRecipe(selName, slots, waferD, e.shiftKey, selVersion);
             }}
             title="POST /plan: every step checked on the twin and the interlocks, nothing moves (Shift+click to force recompute)"
           >
@@ -126,16 +129,7 @@ export function GuidedPanel() {
             <ShieldCheck /> Confirm and continue
           </button>
         )}
-        <div className="cmdgrid" role="group" aria-label="PackML commands">
-          {COMMANDS.map((c) => {
-            const g = commandGate(c, status, sv, online);
-            return (
-              <button key={c} className={`btn ${c === "Abort" ? "danger" : ""}`} data-testid={`cmd-${c}`} disabled={!g.enabled} title={g.hint || `PackML ${c}`} onClick={() => void a.command(c)}>
-                {c}
-              </button>
-            );
-          })}
-        </div>
+        <PackMLCommands />
         <div className="ladder" data-testid="packml-ladder" aria-label="PackML states in order">
           {GUIDED_PATH.map((s, i) => (
             <div key={s} className={`st ${s === state ? "now" : pathIdx >= 0 && i < pathIdx ? "past" : ""}`} data-state={s}>
@@ -169,5 +163,28 @@ export function PlanChip() {
       Dry run {plan.status.toUpperCase()} · {s.ok} ok {s.amber ? `· ${s.amber} amber ` : ""}
       {s.red ? `· ${s.red} red ` : ""}· {s.minutes} min{plan.cache?.hit ? " · cached" : ""}
     </span>
+  );
+}
+
+/** The PackML commands SW-ORC allows now (Reset, Hold, ...), for the lock holder; in Production and in Manual. */
+export function PackMLCommands() {
+  const a = useActions();
+  const status = useApp((s) => s.status);
+  const role = useApp((s) => s.role);
+  const control = useApp((s) => s.control);
+  const link = useApp((s) => s.link);
+  const sv = { role, holdsLock: control?.you ?? false };
+  const online = link === "live" || link === "stale";
+  return (
+    <div className="cmdgrid" role="group" aria-label="PackML commands">
+      {COMMANDS.map((c) => {
+        const g = commandGate(c, status, sv, online);
+        return (
+          <button key={c} className={`btn ${c === "Abort" ? "danger" : ""}`} data-testid={`cmd-${c}`} disabled={!g.enabled} title={g.hint || `PackML ${c}`} onClick={() => void a.command(c)}>
+            {c}
+          </button>
+        );
+      })}
+    </div>
   );
 }
