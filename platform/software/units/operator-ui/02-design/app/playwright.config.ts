@@ -13,9 +13,12 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: { trace: "retain-on-failure", screenshot: "only-on-failure", viewport: { width: 1600, height: 960 } },
   projects: [
-    { name: "web", metadata: { cell: "web" }, testIgnore: /recipes\.spec\.ts/ },
-    { name: "electron", metadata: { cell: "electron" }, testIgnore: /recipes\.spec\.ts/ },
+    { name: "web", metadata: { cell: "web" }, testIgnore: /(recipes|builder)\.spec\.ts/ },
+    { name: "electron", metadata: { cell: "electron" }, testIgnore: /(recipes|builder)\.spec\.ts/ },
     // MCORE-261: e2e-smoke and TV-1 (slot 1, slots 1-2) end to end, each on its own fresh cell, after the flows
     { name: "recipes", metadata: { cell: "web" }, testMatch: /recipes\.spec\.ts/, dependencies: ["web", "electron"] },
+    // MCORE-261: the recipe and sequence builder (from scratch, edits, undo, connections, uploads, e2e-smoke rebuilt
+    // and run, TV-1 round trip), on its own fresh cell, after the flows
+    { name: "builder", metadata: { cell: "web" }, testMatch: /builder\.spec\.ts/, dependencies: ["web", "electron"] },
   ],
 });

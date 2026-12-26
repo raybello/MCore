@@ -184,6 +184,10 @@ bound?: boolean
 
 export interface OrcPlanRequest {
 recipe?: (string | null)
+/**
+ * recipe version: an upload (POST /api/v1/recipes) or the built-in's own. Null or absent = the built-in recipe. A version the cell does not have is refused (404). The answer names the recipe it resolved (plan-result recipe).
+ */
+version?: (string | null)
 steps?: ({
 [k: string]: unknown | undefined
 }[] | null)
@@ -207,6 +211,15 @@ ok: boolean
 status: ("ok" | "amber" | "red")
 est_total_s: number
 timing: string
+/**
+ * the recipe the dry run resolved (MCORE-261): absent for a step list
+ */
+recipe?: ({
+name: string
+version: string
+sha256: string
+source: ("built-in" | "upload")
+} | null)
 summary: OrcPerfSummary
 cache?: {
 [k: string]: unknown | undefined

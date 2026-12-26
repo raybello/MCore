@@ -42,3 +42,8 @@ pages:
     summary: run TV-1 or e2e-smoke from the app or the API / CLI, dry run, run, the performance read-out (cycle
       time, tightest clearance per step (least slack to its rule), tilt, amber / red) and 3D playback (MCORE-261)
     page_id: d0703f2b-d926-4d11-883c-13a0efae49c4
+  recipe-builder.md:
+    title: Build a recipe or sequence
+    summary: the node builder in the operator app - recipes and sequences from nodes, open TV-1 or e2e-smoke unchanged,
+      edit with schema checks, undo / redo, connections, save to the cell under a version, dry run and run in
+      simulation (MCORE-261)

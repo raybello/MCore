@@ -5,7 +5,7 @@ import { actionAllowed, commandGate, modeGate, startGate } from "@/lib/packml";
 import { parseJson } from "@/lib/validate";
 import type { FieldError, PackMLMode } from "@/types/api";
 import { useActions, useApp } from "./context";
-import { PlanChip } from "./GuidedPanel";
+import { PackMLCommands, PlanChip } from "./GuidedPanel";
 import { useFrame } from "./Workbench";
 
 /**
@@ -105,6 +105,7 @@ export function AdvancedPanel() {
             <>
               <span className="mono">{program.name} · {program.steps.length} steps</span>
               {plan && <PlanChip />}
+              <PackMLCommands />
               <button className="btn primary" data-testid="sequence-start" disabled={!startSeq.enabled || !a.canStartSequence()} title={a.canStartSequence() ? startSeq.hint || "Start" : "only a sequence whose dry run passed can start"} onClick={() => void a.startProgram([], 100)}>
                 <Play /> Start sequence
               </button>

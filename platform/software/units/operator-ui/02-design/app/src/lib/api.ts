@@ -166,8 +166,14 @@ export class OrcApi {
   recipes() {
     return this.request<{ recipes: RecipeInfo[] }>("GET", "/recipes");
   }
-  recipe(name: string) {
-    return this.request<RecipeDoc>("GET", `/recipes/${encodeURIComponent(name)}`);
+  recipe(name: string, version?: string) {
+    return this.request<RecipeDoc>("GET", `/recipes/${encodeURIComponent(name)}${version ? `?version=${encodeURIComponent(version)}` : ""}`);
+  }
+  /** Save a recipe to the cell (POST /recipes, operator): SW-ORC checks it against the recipe schema and every step's action schema. */
+  uploadRecipe(text: string, name = "recipe.yaml") {
+    const fd = new FormData();
+    fd.append("file", new Blob([text], { type: "application/yaml" }), name);
+    return this.request<{ name: string; version: string; sha256: string }>("POST", "/recipes", fd);
   }
   compile(kind: "json" | "script" | "graph", source: unknown) {
     return this.request<{ steps: SequenceStep[] }>("POST", "/sequences/compile", { kind, source });
@@ -180,9 +186,11 @@ export class OrcApi {
   planSteps(steps: SequenceStep[], forceRecompute = false, timing?: string) {
     return this.request<PlanResult>("POST", "/plan", { steps, ...(forceRecompute ? { force_recompute: true } : {}), ...(timing ? { timing } : {}) });
   }
-  planRecipe(recipe: string, cassette_slots: number[], wafer_d_mm: number, forceRecompute = false, timing?: string) {
+  /** Dry run of a recipe; `version` picks an upload (or the built-in's own version), absent = the built-in. */
+  planRecipe(recipe: string, cassette_slots: number[], wafer_d_mm: number, forceRecompute = false, timing?: string, version?: string) {
     return this.request<PlanResult>("POST", "/plan", {
       recipe,
+      ...(version ? { version } : {}),
       cassette_slots,
       wafer_d_mm,
       ...(forceRecompute ? { force_recompute: true } : {}),
@@ -190,7 +198,7 @@ export class OrcApi {
     });
   }
   startRecipe(recipe: string, version: string | undefined, cassette_slots: number[], wafer_d_mm: number, timing?: string) {
-    return this.request<{ run_id: string; steps: number }>("POST", "/runs", { recipe, version, cassette_slots, wafer_d_mm, ...(timing ? { timing } : {}) });
+    return this.request<{ run_id: string; steps: number; recipe?: PlanResult["recipe"] }>("POST", "/runs", { recipe, version, cassette_slots, wafer_d_mm, ...(timing ? { timing } : {}) });
   }
   startSteps(steps: SequenceStep[], timing?: string) {
     return this.request<{ run_id: string; steps: number }>("POST", "/runs", { steps, ...(timing ? { timing } : {}) });

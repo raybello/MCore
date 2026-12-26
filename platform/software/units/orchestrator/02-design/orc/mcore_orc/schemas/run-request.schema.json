@@ -10,14 +10,16 @@
         "string",
         "null"
       ],
-      "maxLength": 60
+      "maxLength": 60,
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,40}$"
     },
     "version": {
       "type": [
         "string",
         "null"
       ],
-      "maxLength": 20
+      "maxLength": 20,
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
     },
     "cassette_slots": {
       "type": "array",

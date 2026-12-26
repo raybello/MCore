@@ -224,6 +224,20 @@ action catalogue by category, node inspector with argument JSON checked against 
 parsed as data and validated in the app; MSL and YAML go to `POST /sequences/upload`, so SW-ORC compiles them; nothing
 imported runs in the app.
 
+**Recipe builder (MCORE-261, PM-approved 2026-12-25).** The same canvas edits **recipes**: Start, the `start` steps,
+a **Per wafer** marker, then the `flow` steps. A recipe opens from the cell (`GET /recipes/{name}?version=`) or a
+`.yaml` / `.json` file (YAML 1.1, as SW-ORC's PyYAML reads it) and exports unchanged (canonical-equal; `{slot}` /
+`@current`, `segment`, `pre`, `post`, `args`, `pipeline` kept; comments and aliases reported, read-only header fields
+listed). **Save to cell** = `POST /recipes` (SW-ORC validates); **Dry run** = save if changed, then `POST /plan
+{recipe, version}`; **Run in Production** opens the guided workspace with that version (Start = `POST /runs {recipe,
+version}`). Operator expectations from RobotStudio / DELMIA program editors: insert after the selection, move up /
+down, delete with the chain re-linked, undo / redo (Ctrl+Z, Ctrl+Shift+Z / Ctrl+Y), connections refused as they are
+drawn (branch, merge, cycle, into Start) with the reason, the action's parameters as a table, arguments checked as
+you type with Apply disabled while invalid, an editable step id, and the document kept across workspace switches.
+Manual (advanced) shows the PackML commands under the sequence, so a sequence can be Reset and started there.
+Logic: `src/lib/builder.ts` (unit tests `tests/unit/builder.test.ts`); e2e: `e2e/builder.spec.ts`; guide:
+`docs/software/recipe-builder.md`.
+
 ![Node editor with a red node from the dry run](img/ui_node_editor.png)
 
 **Signals monitoring, R21.** All safety inputs from `/status` (with healthy polarity: `door_L false` is an alarm,
@@ -404,7 +418,7 @@ run's `di_check` is refused. The e2e flow runs one recipe per simulated cell unt
 | SW-UI-R08 | §6 validation display | e2e: tree step red, legend, `fork-tines` and a cell part red, pair table |
 | SW-UI-R09 | §3 layout | screenshots |
 | SW-UI-R10 | §4; tests for gradients, emoji, icon library | `visual-rules.test.ts` |
-| SW-UI-R11 | §6 editor; ajv; field paths | unit `validate.test.ts`, e2e "editor", "uploads" |
+| SW-UI-R11 | §6 editor and recipe builder; ajv; field paths | unit `validate.test.ts`, `builder.test.ts`; e2e "editor", "uploads", project `builder` |
 | SW-UI-R12 | simulation through the same screens and stream; speed 1–50× | e2e at 50× |
 | SW-UI-R13 | control lock: take, request, release, force, take-over prompt, read-only otherwise | e2e "take-over" |
 | SW-UI-R14 | Playwright e2e on Electron (and web): login, guided run, advanced with a refused step, take-over, editor, uploads; unit tests for every validator | `e2e/flows.spec.ts`, `tests/unit/` |
