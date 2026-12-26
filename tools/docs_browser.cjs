@@ -7,6 +7,17 @@ async function check() {
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage({viewport: {width: 375, height: 740}})
+    // Material keeps the SVG in a closed shadow tree. Retain a test-only
+    // reference without changing the shadow mode or the deployed viewer.
+    await page.addInitScript(() => {
+      const attach = Element.prototype.attachShadow
+      window.diagramRoots = new WeakMap()
+      Element.prototype.attachShadow = function(options) {
+        const root = attach.call(this, options)
+        window.diagramRoots.set(this, root)
+        return root
+      }
+    })
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
     page.on('console', m => {
@@ -24,7 +35,7 @@ async function check() {
       for (let i = 0; i < count; i++) {
         const diagram = diagrams.nth(i)
         await diagram.scrollIntoViewIfNeeded()
-        await diagram.locator('svg').first().waitFor()
+        assert(await diagram.evaluate(el => !!(window.diagramRoots.get(el) || el).querySelector('svg')), file)
         await page.evaluate(() => document.fonts.ready)
         for (const key of ['Enter', 'Space']) {
           await diagram.press(key)
@@ -32,8 +43,8 @@ async function check() {
           await viewer.waitFor()
           await viewer.getByLabel('Zoom in').click()
           await viewer.getByLabel('Fit to screen').click()
-          const svg = viewer.locator('.mermaid svg').first()
-          const result = await svg.evaluate(node => {
+          const result = await viewer.locator('.mermaid').evaluate(el => {
+            const node = (window.diagramRoots.get(el) || el).querySelector('svg')
             const box = node.getBoundingClientRect()
             const frame = document.querySelector('.media-viewer > div').getBoundingClientRect()
             const v = node.viewBox.baseVal
