@@ -195,7 +195,7 @@ Clamp temporary diagonals while the cage is open. Install the four corner posts,
 
 ### Step 7 · Close the fixed panels
 
-![The fixed roof, wall panels and lower skirt around the deck](img/walls.png)
+![Clear 5 mm walls and roof with blue edges marking the cuts and openings. The lower skirt remains fluted.](img/walls.png)
 
 Dry-fit the C21 clear solid walls and roof. Check 5 mm nominal, ≥4.9 measured. Pack behind each rail with 15 × 1 clear PC strips so the outside faces stay on the drawing. Keep the filter, pressure port, relief vent and E-stop cutouts clear. Leave the hard coat outside. Retain the transparent amber filter. Require the [material checks](../../base-frame/04-build/calcs/qualification.md) including UL 94 HB or better at the supplied gauge. Keep the wet shield and extraction in place. Keep solvents off PC, especially holes and edges. Use mild soap and water. Reject crazing, haze or cracking. Before chemical service expose a stressed offcut with the actual film and edge detail to the intended vapour and cleaner cycle. Reject any damage or loss of visibility.
 

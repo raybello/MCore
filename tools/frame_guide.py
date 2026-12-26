@@ -1,6 +1,8 @@
 """Build the 2020 retrofit and render the frame manual from the two unit STEP files."""
 
+from dataclasses import replace
 import sys
+import numpy as np
 from pathlib import Path
 import yaml
 import render as R
@@ -138,6 +140,21 @@ def meshes(folder):
         R.Materials(),
         R.transform(t["position"], t.get("rotation", [0] * 3)),
     )
+
+
+def clear_panel_edges(meshes):
+    """Tint the actual cut faces, including the vent and filter openings."""
+    for mesh in meshes:
+        if not mesh.name.endswith("_solid5"):
+            yield mesh
+            continue
+        # Planar sheets have constant thickness. Only the rim triangles
+        # connect both broad faces, even at the curved vent wall.
+        axis = np.ptp(mesh.vertices, axis=0).argmin()
+        rim = np.ptp(mesh.vertices[mesh.faces, axis], axis=1) > 1e-5
+        yield replace(mesh, faces=mesh.faces[~rim])
+        edge = replace(mesh.look, colour=R.hex_rgb("#5596B1"), opacity=0.65)
+        yield replace(mesh, name=mesh.name + "_rim", faces=mesh.faces[rim], look=edge)
 
 
 def cuts(rows, key):
@@ -310,7 +327,7 @@ def main():
     cuts(CAGE, "cage")
     metal_top()
     b = meshes(B)
-    e = meshes(E)
+    e = list(clear_panel_edges(meshes(E)))
     print([m.name for m in b][:8], [m.name for m in e][:6], flush=True)
     if "--build" in sys.argv:
         R.write_glb(b, export(B).with_suffix(".glb"))
