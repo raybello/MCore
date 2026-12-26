@@ -148,6 +148,7 @@ test("builder: a sequence from scratch; edit, schema errors, delete, undo / redo
   await expect(page.getByTestId("field-errors")).toContainText("$.nodes[");
   await expect(page.getByTestId("field-errors")).toContainText(".data.args.s");
   await expect(page.getByTestId("node-apply")).toBeDisabled();
+  await shot("builder-02-parameters-invalid");
   await page.getByTestId("node-args").fill('{"s": oops}');
   await expect(page.getByTestId("field-errors")).toContainText("JSON");
   await expect(page.getByTestId("node-apply")).toBeDisabled();
@@ -155,7 +156,6 @@ test("builder: a sequence from scratch; edit, schema errors, delete, undo / redo
   await expect(page.getByTestId("field-errors")).toContainText("nope");
   await page.getByTestId("node-revert").click();
   await expect(page.getByTestId("node-args")).toHaveValue(/"s": 2/);
-  await shot("builder-02-parameters-invalid");
 
   // move up / down
   await select("w3");

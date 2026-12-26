@@ -124,11 +124,26 @@ curl -s -H "$H" $CELL/runs/<run_id>/performance                          # after
 curl -s -H "$H" "$CELL/runs/<run_id>/trajectory?max_frames=8000"         # the recorded run, for playback
 ```
 
+A recipe saved from the recipe builder ([Build a recipe or sequence](recipe-builder.md)) or uploaded with
+`POST /recipes` is planned and run by its version:
+
+```bash
+curl -s -X POST -H "$H" -F file=@tv1-0.2.1.yaml $CELL/recipes                      # SW-ORC validates and stores it
+curl -s -X POST -H "$H" -H 'content-type: application/json' $CELL/plan \
+     -d '{"recipe":"tv1","version":"0.2.1","cassette_slots":[1],"wafer_d_mm":100}'
+```
+
+* Without `version`, `/plan` plans the built-in recipe, as before.
+* Every recipe plan and every run answer names the recipe it resolved, in `"recipe": {"name", "version", "sha256",
+  "source": "built-in" | "upload"}`.
+
 What SW-ORC refuses:
 
 * An unknown or unavailable `timing`, such as `"rl-policy"` today, answers **400** with the valid names. It is
   never replaced by classic.
 * A recipe runs only in Production mode, and only for the session that holds the control lock.
+* A `version` the cell does not have answers **404** with the versions it has.
+* An upload with a built-in's name and version but other content answers **409**: upload it under a new version.
 
 One command does a dry run, the run and the read-out on a fresh simulated cell, with no server and no app:
 
@@ -158,6 +173,14 @@ full read-out, the same JSON as `GET /runs/{id}/performance`.
 
 ## 5. Expected results (main after #129, classic timing)
 
+Re-checked on 2026-12-26 on main after #138 (MCORE-261 builder validation): `mcore-orc run`, the API and the app give
+the same numbers, to 0.1 s. No SW-ORC or SW-UI source changed between #131 and #138: #133 to #138 touch the docs,
+the renders and the RL package only (`git diff 44290681 7f622dad -- .../mcore_orc .../app/src` is empty).
+
+* TV-1 saved from the builder as `0.2.1` and run with that version gives the same plan and the same cycle times
+  (`docs/software/tools/builder_version_check.py`).
+* e2e-smoke rebuilt node by node in the builder gives the same plan and cycle time (Playwright project `builder`).
+
 | Run | State | `cycle_s` | clock at end | Tightest clearance (least slack to its rule) | Arm self (rule) | Max tilt / bound | Amber / red | Frames |
 |---|---|---:|---:|---|---|---:|---:|---:|
 | e2e-smoke slot 1 | Complete | 1,184.4 s | 1,185.0 s | wafer to the CTS-SPN lid (M07), 11.24 mm (10 mm) | ≥ 5.04 mm (5 mm) | 28.9° / 30° | 0 / 0 | 3,650 |
@@ -165,8 +188,8 @@ full read-out, the same JSON as `GET /runs/{id}/performance`.
 | TV-1 slots 1-2 | Complete | 7,129.7 s | 7,130.3 s | the same pair, 11.24 mm (10 mm) | ≥ 5.04 mm (5 mm) | 28.9° / 30° | 0 / 0 | 33,121 |
 
 * **Clock at end.** It is the re-plan of #129 (SW-ORC design 8.5): 1,185.0 / 4,307.5 / 7,130.3 s.
-* **Who checks these numbers.** `tests/test_e2e.py` (SW-ORC) and the Playwright project `recipes` (SW-UI) assert
-  them on every pull request.
+* **Who checks these numbers.** `tests/test_e2e.py` (SW-ORC) and the Playwright projects `recipes` and `builder`
+  (SW-UI) assert them on every pull request.
 * **Tightest clearance.** It is the place on the CTS-SPN coater under the raised lid: SW-ORC finding F3 gives the
   fork 11.2 mm there.
 
