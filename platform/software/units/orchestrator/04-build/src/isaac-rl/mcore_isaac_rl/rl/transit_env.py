@@ -431,11 +431,17 @@ class MCoreArmTransitEnv(ManagerBasedRLEnv):
             tcfg.strict_corners = bool(self.cfg.strict_corners)
         if self.cfg.gate_self is not None:
             tcfg.gate_self_bound = self.cfg.gate_self
+        store_rows = load_store(self.cfg.store)
+        # Raise the ManagerBasedRLEnv global episode_length_s cap ONLY as far as the slow zones in the loaded store
+        # require (Condition b: each leg's step_limit still enforces its own base + slow_zone_extra_s budget).
+        max_zone_extra_s = max((TransitCore.slow_zone_extra_s(r.get("zones")) for r in store_rows), default=0.0)
+        if max_zone_extra_s > 0.0:
+            self.cfg.episode_length_s = float(gen.episode_s) + float(math.ceil(max_zone_extra_s))
         self.core = TransitCore(self.ev, CoreConfig(num_envs=self.num_envs), tcfg)
         self.core.dt = self.step_dt
         self.core.act = type(self.core.act)(self.core.act.joint_speed_cap_rad_s, self.step_dt,
                                             self.core.act.filter_alpha)
-        self.sampler = TaskSampler(self.ev, gen, load_store(self.cfg.store), seed=self.cfg.seed,
+        self.sampler = TaskSampler(self.ev, gen, store_rows, seed=self.cfg.seed,
                                    split=self.cfg.split)
         self.sampler._next = int(self.cfg.k0)
         self.rng = np.random.default_rng(self.cfg.seed + 1)

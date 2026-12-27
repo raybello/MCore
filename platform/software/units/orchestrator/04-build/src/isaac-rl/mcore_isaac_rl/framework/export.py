@@ -338,12 +338,18 @@ def verify_exported_policy(
                 raise AssertionError(f"path {idx}: duration length mismatch")
             if any(c < b - 1e-12 for c, b in zip(clamped_d, classic_d)):
                 raise AssertionError(f"path {idx}: speed-class clamp violated")
+            # Also verify slow_zone clamp (0.12 rad/s joint cap, MCORE-261) holds for the exported timing
+            classic_sz = timing.classic_durations(pts_rad, 100.0, tool, slow_zone=True)
+            clamped_sz = timing.segment_durations(model, pts_rad, 100.0, tool, slow_zone=True)
+            if any(c < b - 1e-12 for c, b in zip(clamped_sz, classic_sz)):
+                raise AssertionError(f"path {idx}: slow_zone 0.12 rad/s clamp violated")
             checks.append({
                 "path_index": idx,
                 "segments": len(clamped_d),
                 "classic_total_s": round(sum(classic_d), 4),
                 "policy_total_s": round(sum(clamped_d), 4),
                 "clamp_holds": True,
+                "slow_zone_clamp_holds": True,
             })
 
         whole_path_summary: dict[str, Any] | None = None

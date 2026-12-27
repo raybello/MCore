@@ -23,7 +23,8 @@ flowchart TD
     Cmd[mcore-rl data plan / near] --> WSL[WSL ~/venvs/mcore-twin]
     WSL --> Plan[Cell.plan_transit · empty store]
     Plan --> Proof[Interval proof 0.05 mm + near-pair cert]
-    Proof --> Stamp[Stamp geometry & plan_rules per row]
+    Proof --> Zones[Annotate slow zones · ref_zones.py]
+    Zones --> Stamp[Stamp geometry & plan_rules per row]
     Stamp --> Man[Write data/<task>/<store-id>/manifest.json]
 ```
 
@@ -75,6 +76,7 @@ python -m mcore_isaac_rl.cli data verify --task arm_transit --store-id train_s26
 
 * **Interval proof (`sampling_gap.py`):** Every planned segment between consecutive 4 mm / 1° samples is proven contact-free when the maximum moving-body travel is strictly less than the start-pose clearance; unproven intervals are bisected down to 0.05 mm of arc.
 * **Near-pair certificate (`mcore_orc.twin.selfcol.near_pair_certificate`):** Static proof over the guarded joint box (joints >= `joint_margin_deg` from URDF limits) using the pinned full-resolution B601-DM STL meshes in `.rebot_cache`.
+* **Slow-zone annotations (`twin-native/bench/ref_zones.py`):** Automatically run by `mcore-rl data plan` (when `mode == "plan"`) and `mcore-rl data near` before manifest registration. Records `zones: [[z0, z1], ...]` in cumulative Chebyshev joint arc `[rad]` wherever `Twin.slow_zone_at` holds (park cradle `ARM-INT-P09` and the flange tool's own rack slot). Both the RL policy and the TOPP-RA control run on the same zoned store so they obey identical `0.12 rad/s` slow-zone caps and `1.0 s` settle rests (`mcore_orc.cell.Cell.move_transit`, MCORE-261).
 * **Plan clearance table (`plan_clearance.yaml`):** Captured in `plan_rules_hash()` so any change to clearance margins invalidates older stores automatically.
 
 Continue to [Training](training.md).

@@ -56,6 +56,15 @@ C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli train `
 C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli status runs\arm_transit\gen3_finetune\g3_run1
 ```
 
+## Slow-zone settle rule and episode step limit
+
+Every reference annotated by `ref_zones.py` carries arc intervals `zones = [[z0, z1], ...]` for the park-cradle and rack-slot slow zones (matching `mcore_orc.cell.Cell.move_transit` and `SLOW_ZONE_V_RAD_S = 0.12 rad/s` from [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/)):
+
+* **Conditional 1.0 s settle at `s = 0` (`TransitCore.set_zones` & `p4_baseline.insert_zone_lead_in`):** Every slow zone — including legs starting at rest at `s = 0` inside a slow zone (park or rack departure) — holds `ZONE_LEAD_IN_S = 1.0 s` before moving so drive mode (c) learns gravity feedforward error before lifting off the cradle. Non-slow-zone legs add `0 s`. The policy, the TOPP-RA control, and the SW-ORC export all share the same rule.
+* **Derived slow-zone step limit (`TransitCore.slow_zone_extra_s`):** Because `ref_s` reflects unzoned cell timing, each slow zone `[z0, z1]` adds its exact lead-in plus arc traversal budget:
+  $$t_{\text{zone}} = \sum_{k} \left( t_{\text{lead}} + \frac{\max(0, z_{1,k} - z_{0,k})}{v_{\text{zone}}} \right), \quad t_{\text{lead}} = 1.0\text{ s},\ v_{\text{zone}} = 0.12\text{ rad/s}$$
+  The per-episode limit becomes `step_limit = min(ceil((base_t_lim + t_zone) / dt), episode_steps + ceil(t_zone / dt))`, and `MCoreArmTransitEnv` raises its global `episode_length_s` cap only by `ceil(max(t_zone))` over the loaded store. Non-zoned legs keep their exact base `step_limit`, and timeouts still count as failures.
+
 ## Reading the training curves
 
 The Lagrangian multiplier uses a leaky PI controller on the per-iteration episode cost rate `c` (`lambda = clip(floor + kp * c + ki * I, 0, lam_max)`): it rises quickly when twin or slip violations occur and relaxes smoothly back toward `floor = 0.5` once the cost rate reaches zero.

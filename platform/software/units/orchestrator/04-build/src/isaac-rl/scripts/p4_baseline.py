@@ -80,6 +80,27 @@ def grid_of(ref_rad: np.ndarray, max_ds: float, extra_s=()) -> tuple[list[tuple[
     return out, seg / ln[:, None]
 
 
+def insert_zone_lead_in(
+    t_arr: list[float],
+    s_arr: list[float],
+    sd_arr: list[float],
+    zones: list[list[float]],
+    lead_in_s: float = ZONE_LEAD_IN,
+) -> tuple[list[float], list[float], list[float]]:
+    """Insert ``lead_in_s`` rest at every slow-zone entry, including ``z0 <= 1e-9`` (departure from rest at ``s = 0``).
+
+    Matches ``TransitCore.set_zones`` and ``mcore_orc.cell.Cell.move_transit`` so the TOPP-RA control includes the
+    exact same conditional 1.0 s settle dwell on slow-zone departures (and 0 s on non-zoned legs).
+    """
+    t_out, s_out, sd_out = list(t_arr), list(s_arr), list(sd_arr)
+    for z0, _z1 in sorted(zones, reverse=True):
+        i = int(np.argmin(np.abs(np.asarray(s_out) - float(z0))))
+        t_out = t_out[: i + 1] + [t_out[i] + lead_in_s] + [x + lead_in_s for x in t_out[i + 1:]]
+        s_out = s_out[: i + 1] + [s_out[i]] + s_out[i + 1:]
+        sd_out = sd_out[: i + 1] + [0.0] + sd_out[i + 1:]
+    return t_out, s_out, sd_out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--gen", type=int, required=True)
@@ -212,15 +233,9 @@ def main() -> None:
             rows_i = [topp.stack(*x) for x in rws]
             sg = np.array([x[0] for x in grid])
             res = topp.solve(sg, rows_i)
-            t_arr, s_arr = list(res.t), list(res.s)
-            sd_arr = list(np.sqrt(np.maximum(res.x, 0.0)))
-            for z0, _z1 in sorted(zones, reverse=True):   # the lead-in rest at each due entry, in the schedule
-                if z0 <= 1e-9:
-                    continue
-                i = int(np.argmin(np.abs(np.asarray(s_arr) - z0)))
-                t_arr = t_arr[: i + 1] + [t_arr[i] + ZONE_LEAD_IN] + [x + ZONE_LEAD_IN for x in t_arr[i + 1:]]
-                s_arr = s_arr[: i + 1] + [s_arr[i]] + s_arr[i + 1:]
-                sd_arr = sd_arr[: i + 1] + [0.0] + sd_arr[i + 1:]
+            t_arr, s_arr, sd_arr = insert_zone_lead_in(
+                list(res.t), list(res.s), list(np.sqrt(np.maximum(res.x, 0.0))), zones, ZONE_LEAD_IN,
+            )
             res_t, res_s = np.asarray(t_arr), np.asarray(s_arr)
             # binding limit per grid point (which row is active at the solution), for the plots
             out[f"{r['id']}:fwd"] = {"t": np.round(res_t, 5).tolist(), "s": np.round(res_s, 6).tolist(),
