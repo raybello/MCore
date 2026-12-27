@@ -4,10 +4,10 @@
 // performance read-out (virtual cycle time, tightest clearance per step (least slack to its rule), tilt, slip, amber / red),
 // then play the recorded run in the 3D view.
 //
-// The cycle times are the #129 re-plan (SW-ORC design 8.5): the cell clock at the end of the run reads 1185.0 /
-// 4307.5 / 7130.3 s; the run itself starts 0.6 s after the cell clock (IOB settle at cell start), so its own
-// duration (`cycle_s`) is 0.6 s less. On a served cell the clock keeps running between runs, so the test reads the
-// run's own duration.
+// The cycle times reflect the MCORE-261 slow-zone joint-speed cap (0.12 rad/s) and departure lead-in (SW-ORC design
+// 8.5): the cell clock at the end of the run reads 1257.2 / 4567.7 / 7582.6 s; the run itself starts 0.6 s after the
+// cell clock (IOB settle at cell start), so its own duration (`cycle_s`) is 0.6 s less. On a served cell the clock
+// keeps running between runs, so the test reads the run's own duration.
 //
 // Its own Playwright project "recipes" (headless Chromium), after the web and Electron flows so it never loads the
 // runner while they run; one fresh cell per case: a completed run leaves the WET lid open (MCORE-235).
@@ -34,9 +34,9 @@ interface Case {
 }
 
 const CASES: Case[] = [
-  { name: "e2e-smoke slot 1", recipe: "e2e-smoke", slots: "1", clockEnd: 1185.0 },
-  { name: "TV-1 slot 1", recipe: "tv1", slots: "1", clockEnd: 4307.5 },
-  { name: "TV-1 slots 1-2", recipe: "tv1", slots: "1,2", clockEnd: 7130.3 },
+  { name: "e2e-smoke slot 1", recipe: "e2e-smoke", slots: "1", clockEnd: 1257.2 },
+  { name: "TV-1 slot 1", recipe: "tv1", slots: "1", clockEnd: 4567.7 },
+  { name: "TV-1 slots 1-2", recipe: "tv1", slots: "1,2", clockEnd: 7582.6 },
 ];
 const IOB_SETTLE_S = 0.6; // IobSim.start advance(0.6): the cell clock at the first step of a `mcore-orc run`
 

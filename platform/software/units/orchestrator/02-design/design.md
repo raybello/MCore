@@ -438,20 +438,32 @@ to the hardware barriers; none of them is a barrier, and no API, mode or script 
     - Stop and keep-out behave the same with the torque off.
     - The simulated cell reads the seat input from the FW-IO simulator.
 * **Speed-class clamp on every arm timing ([MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/),
-  PM-approved 2026-12-24).** The arm timing (§8.11: "classic" today, a trained speed controller later) decides only
-  how long each segment of a validated path takes. Whatever a timing returns, `timing.segment_durations` raises every
-  segment to at least its classic duration, i.e. TCP length / the segment's speed-class cap (ICD-03 §3.4: free 250,
-  opening 100, corridor 20, final 5, dock 2 mm/s) and largest joint angle / `JOINT_SPEED_DEG_S`.
-    - So no timing can move the TCP faster than its cap or a joint faster than the joint cap.
+  PM-approved 2026-12-24; slow-zone joint cap enforced 2026-12-27).** The arm timing (§8.11: "classic" today, a trained
+  speed controller later) decides only how long each segment of a validated path takes. Whatever a timing returns,
+  `timing.segment_durations` raises every segment to at least its classic duration, i.e. TCP length / the segment's
+  speed-class cap (ICD-03 §3.4: `free` 250, `opening` 100, `slow_zone` 100, `corridor` 20, `final` 5, `dock` 2 mm/s)
+  and largest joint angle / its joint-speed cap (`SLOW_ZONE_V_RAD_S` = **0.12 rad/s** = 6.88°/s on `SLOW_ZONE_CLASSES`
+  = `lead-in`, `slow_zone`, `corridor`, `final`, `dock`; `JOINT_SPEED_DEG_S` = 60°/s on `free` and `opening`).
+    - So no timing can move the TCP faster than its cap or a joint faster than its joint-speed cap.
     - A duration that is not finite or not positive, or the wrong number of durations, refuses the move
       (`TimingError`).
-    - The clamp sits in the arm driver path (`ArmSim.plan`, `ArmDriver.estimate_s`), not in the timing, so it holds
-      in every mode and for every caller. The twin check of every move and the keep-outs run before it, unchanged:
-      a timing changes when the arm is on the validated path, never the path.
+    - The clamp sits in the arm driver path (`timing.segment_durations`, `ArmSim.plan`, `ArmDriver.move_path`,
+      `ArmDriver.estimate_s`), not in the timing, so it holds on both simulated and real backends in every mode. The
+      twin check of every move and the keep-outs run before it, unchanged: a timing changes when the arm is on the
+      validated path, never the path.
+    - **Class split (`slow_zone` vs WET `opening`, MCORE-261 2026-12-27):** transit slow zones (`Cell.move_transit`:
+      park cradle `ARM-INT-P09` and the flange tool's own rack slot) use their own speed class `slow_zone` (100 mm/s
+      TCP, 0.12 rad/s joint cap) after a 1.0 s `lead-in` rest both on zone entry (`free -> slow_zone`) and on
+      departure from rest inside a slow zone (`s = 0`). WET shutter `opening` stays at 100 mm/s / 60°/s and is
+      checked in `Cell.validate_plan` against the full `20-100 mm/s` DR variation table (passing by **+1.06 to
+      +1.40 mm**, 0 violations), keeping the WET shutter window at **10.74 s** (pick, `band_plan_s` 9.63 s) and
+      **10.80 s** (place, `band_plan_s` 9.70 s) inside the 12 s target, 15 s guard and 20 s FW-IO auto-close (capping
+      `opening` at 0.12 rad/s pushed `band_plan_s` to 19.7 s / 19.6 s and triggered `ORC_WET_WINDOW`).
     - The cap in development mode (250 mm/s, SYS-016) and every hardware stop (E-stop, ARM STOP, K5) are unchanged.
-    - Tests (`tests/test_timing_perf.py`): a policy stub that asks for 10× the classic speed runs at exactly the
-      classic durations, and every simulated segment keeps TCP speed ≤ its cap; a 2× slower stub takes twice as long;
-      NaN and wrong-length outputs are refused.
+    - Tests (`tests/test_timing_perf.py`, `tests/test_slow_zone.py`): a policy stub asking for 10× speed runs at
+      classic durations with TCP ≤ speed cap and joint speed ≤ 0.12 rad/s in `SLOW_ZONE_CLASSES`; `ArmDriver.move_path`
+      enforces 0.12 rad/s even against a legacy 2-arg backend; `Cell.move_transit` emits the 1.0 s `lead-in` on both
+      park departure (`s = 0`) and entry; WET `opening` is asserted to hold positive margin under the 20–100 mm/s table.
 
 ## 8. Digital twin and motion validation (R27, R28)
 
@@ -642,6 +654,37 @@ The detector keep-out boxes (§7, MCORE-168) are static bodies of group `KEEPOUT
 * **Status.** The table is shipped (2026-12-22, coordinator, after CUR was cleared): `config/plan_clearance.yaml` is the
   calc's output (`calcs/plan_clearance_margin.proposed.yaml`, drive mode (c)). It is in the plan-rules hash, so
   `transits.json` and the recipe-path cache are re-planned under it.
+* **Slow-zone class split and enforcement ([MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/), 2026-12-27;
+  `04-build/src/twin-native/bench/slow_zone_verify.json`).**
+  - `slow_zone_mm` (measured under drive mode (c) at `settle_v_rad_s` = 0.12 rad/s after `lead_in_s` = 1.0 s) applies
+    only to `SLOW_ZONE_CLASSES` = `("lead-in", "slow_zone", "corridor", "final", "dock")`, where `0.12 rad/s` is now
+    enforced in `timing.classic_durations`, `timing.segment_durations`, `ArmSim.plan`, `ArmDriver.move_path` and
+    `ArmDriver.estimate_s`, and `Cell.move_transit` emits the 1.0 s `lead-in` both on zone entry and on departure from
+    rest inside a slow zone (`s = 0`).
+  - WET shutter `opening` (100 mm/s, 60°/s joint cap) is excluded from `SLOW_ZONE_CLASSES` and checked in
+    `Cell.validate_plan` against the full `20-100 mm/s` variation table, where both WET place and pick `opening`
+    segments pass with **+1.06 to +1.40 mm** margin (0 violations; asserted by
+    `tests/test_slow_zone.py::test_wet_opening_passes_full_20_100_variation_table_with_positive_margin`).
+  - **PhysX + `mcore_twin_native` verification (10 draws/leg on park legs `0000`, `0008`, `0009`, drive mode (c)):**
+    before this fix, classic park departures ran at 0.355 rad/s with no `s = 0` lead-in, causing 7/10 amber on `0000`
+    (min −3.91 mm) and 8/10 amber on `0009` (min −3.90 mm) against `ARM-INT-P09` (and still 1/10 / 2/10 amber down to
+    −4.26 mm even with a 1.0 s dwell at 0.355 rad/s). With `0.12 rad/s` + `1.0 s` settle: **30/30 completed, 0 amber,
+    0 red, 0 interval misses/breaches** both at ±15 % FF DR (`link6` vs `ARM-INT-P09` min/median `+0.130/+0.150 mm` on
+    `0000`, `+0.050/+0.060 mm` on `0008`, `+0.150/+0.195 mm` on `0009`) and with no FF/plant variation
+    (`+0.150/+0.150 mm`, `+0.060/+0.060 mm`, `+0.200/+0.200 mm`).
+  - **Cradle-departure speed sweep (`s ∈ [0, 0.112 rad]`, ±15 % FF DR):** slowing the departure start to 0.06 rad/s
+    (`+1.00 s`/leg) gave `P09` min/median `+0.100/+0.125 mm` (`0000`) and `+0.150/+0.175 mm` (`0009`); 0.03 rad/s
+    (`+2.85..+2.90 s`/leg) dropped to `+0.010/+0.040 mm` and `+0.020/+0.035 mm` (integral leak 0.5/s during the slower
+    crawl). `0.12 rad/s` is kept (best margin, within 0.02–0.05 mm of the zero-DR baseline).
+  - **Thin near-pair self margin noted for later path work:** on these legs `link4` vs `link6` (`SELF`, near-pair
+    contact-only rule `0.0 mm`, statically certified ≥ 0.75 mm on full vendor meshes) reports a conservative decimated
+    bound of `+0.010 mm` (`0000`, `0009`) and `+0.000 mm` (`0008`) on the nominal and executed paths alike, never going
+    below the `0.0 mm` rule across all 100 graded draws.
+  - **Why the nominal twin check passed pre-fix departures (proposal only):** `Twin.check_path` checks only the nominal
+    commanded path and assumed `slow_zone_mm` (`0.12 rad/s` + `1.0 s` settle) without checking that the executor
+    honoured that timing or simulating dynamic tracking lag. Proposal for future work: optionally evaluate a small
+    pose-perturbation envelope (`±0.25°` joint lag along gravity-loaded joints J2–J4) on cradle exit/entry legs in
+    `Twin.check_path` or couple plan-mode `slow_zone_mm` checks to the executor's actual segment joint speed.
 
 **GPU copy for RL training only (Isaac Sim Phase 3, [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/), ADR-0025).**
 `04-build/src/isaac-rl/mcore_isaac_rl` evaluates these rules for thousands of simulated states at once on the RBPC GPU
@@ -738,6 +781,18 @@ re-checked on load, the software equivalent of taught via points; a changed plac
   grows by only 11.8 s. The torque-at-park rule is off by default, so it adds nothing here.
 * **Downstream.** The Isaac Sim Phase 1 manifests (`isaac-rl/benchmarks/p1_usd_manifest.json`, `p1_fk_parity.json`,
   `.md`) were regenerated on the RBPC at the new geometry (FK parity 100 / 100, max 0.000847 mm).
+* **Classic cycle times after MCORE-261 slow-zone joint cap and departure settle (2026-12-27, same `transits.json`
+  paths, `geometry fbef6b459b9172db`, `plan_rules dede1cecd902ca7a`):**
+
+  | run | state | `cycle_s` (old → new) | clock at end (old → new) | Δ | amber / red |
+  |---|---|---:|---:|---:|---:|
+  | e2e-smoke slot 1 | ok, Complete | 1,184.4 → **1,256.6 s** | 1,185.0 → **1,257.2 s** | +72.2 s (+6.1 %) | 0 / 0 |
+  | TV-1 slot 1 | ok, Complete | 4,306.9 → **4,567.1 s** | 4,307.5 → **4,567.7 s** | +260.2 s (+6.0 %) | 0 / 0 |
+  | TV-1 slots 1, 2 | ok, Complete | 7,129.7 → **7,582.0 s** | 7,130.3 → **7,582.6 s** | +452.3 s (+6.3 %) | 0 / 0 |
+
+  WET-BNC shutter window (with WET `opening` kept at 100 mm/s / 60°/s and `corridor`/`final` capped at 0.12 rad/s):
+  pick **9.63 s** planned / **10.74 s** window (was 9.51 / 10.62 s, +0.12 s), place **9.70 s** planned / **10.80 s**
+  window (was 9.58 / 10.68 s, +0.12 s) — both inside the 12 s target, 15 s guard and 20 s FW-IO auto-close.
 
 ### 8.6 Findings from the twin (intakes filed)
 | # | Finding | Owner | Effect here |

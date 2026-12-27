@@ -1,0 +1,479 @@
+{
+  "plane_item": "MCORE-261",
+  "geometry": "fbef6b459b9172db",
+  "plan_rules": "dede1cecd902ca7a",
+  "spec": {
+    "slow_zone_classes": [
+      "lead-in",
+      "slow_zone",
+      "corridor",
+      "final",
+      "dock"
+    ],
+    "slow_zone_v_rad_s": 0.12,
+    "lead_in_s": 1.0,
+    "opening_speed_mm_s": 100.0,
+    "opening_joint_deg_s": 60.0,
+    "opening_20_100_margin_mm": {
+      "min": 1.06,
+      "max": 1.4
+    }
+  },
+  "pre_fix_park_dr": {
+    "classic_as_is": {
+      "heldout-recipe-0000": {
+        "n": 10,
+        "ok": 3,
+        "amber": 7,
+        "red": 0,
+        "reached": 10,
+        "success": 3,
+        "min_margin_mm": -3.91,
+        "median_margin_mm": -1.39,
+        "max_margin_mm": 0.14,
+        "worst_status": "amber",
+        "worst_pair": [
+          "link6",
+          "ARM-INT|part:ARM-INT-P09 park cradle head link6",
+          "ARM-INT-P09 park cradle head link6",
+          1.09,
+          5.0
+        ],
+        "mean_dur_s": 19.2,
+        "causes": {
+          "5": 7,
+          "1": 3
+        }
+      },
+      "heldout-recipe-0008": {
+        "n": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "reached": 10,
+        "success": 10,
+        "min_margin_mm": 0.06,
+        "median_margin_mm": 0.07,
+        "max_margin_mm": 0.08,
+        "worst_status": "ok",
+        "worst_pair": null,
+        "mean_dur_s": 9.75,
+        "causes": {
+          "1": 10
+        }
+      },
+      "heldout-recipe-0009": {
+        "n": 10,
+        "ok": 2,
+        "amber": 8,
+        "red": 0,
+        "reached": 10,
+        "success": 2,
+        "min_margin_mm": -3.9,
+        "median_margin_mm": -3.11,
+        "max_margin_mm": 0.12,
+        "worst_status": "amber",
+        "worst_pair": [
+          "link6",
+          "ARM-INT|part:ARM-INT-P09 park cradle head link6",
+          "ARM-INT-P09 park cradle head link6",
+          1.1,
+          5.0
+        ],
+        "mean_dur_s": 10.75,
+        "causes": {
+          "1": 2,
+          "5": 8
+        }
+      }
+    },
+    "classic_with_1s_dwell_no_012_cap": {
+      "heldout-recipe-0000": {
+        "n": 10,
+        "ok": 9,
+        "amber": 1,
+        "red": 0,
+        "reached": 10,
+        "success": 9,
+        "min_margin_mm": -3.5,
+        "median_margin_mm": 0.02,
+        "max_margin_mm": 0.09,
+        "worst_status": "amber",
+        "worst_pair": [
+          "link6",
+          "ARM-INT|part:ARM-INT-P09 park cradle head link6",
+          "ARM-INT-P09 park cradle head link6",
+          1.5,
+          5.0
+        ],
+        "mean_dur_s": 20.2,
+        "causes": {
+          "1": 9,
+          "5": 1
+        }
+      },
+      "heldout-recipe-0008": {
+        "n": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "reached": 10,
+        "success": 10,
+        "min_margin_mm": 0.07,
+        "median_margin_mm": 0.07,
+        "max_margin_mm": 0.08,
+        "worst_status": "ok",
+        "worst_pair": null,
+        "mean_dur_s": 10.75,
+        "causes": {
+          "1": 10
+        }
+      },
+      "heldout-recipe-0009": {
+        "n": 10,
+        "ok": 8,
+        "amber": 2,
+        "red": 0,
+        "reached": 10,
+        "success": 8,
+        "min_margin_mm": -4.26,
+        "median_margin_mm": 0.07,
+        "max_margin_mm": 0.16,
+        "worst_status": "amber",
+        "worst_pair": [
+          "link6",
+          "ARM-INT|part:ARM-INT-P09 park cradle head link6",
+          "ARM-INT-P09 park cradle head link6",
+          0.74,
+          5.0
+        ],
+        "mean_dur_s": 11.75,
+        "causes": {
+          "1": 8,
+          "5": 2
+        }
+      }
+    }
+  },
+  "post_fix_park_012": {
+    "ff_dr_pm15": {
+      "heldout-recipe-0000": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 33.85,
+        "overall_min_margin_mm": 0.0,
+        "overall_median_margin_mm": 0.015,
+        "p09_min_margin_mm": 0.13,
+        "p09_median_margin_mm": 0.15,
+        "p09_min_dist_mm": 5.13,
+        "link4_link6_self_min_mm": 0.01,
+        "link4_link6_self_median_mm": 0.01
+      },
+      "heldout-recipe-0008": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 17.6,
+        "overall_min_margin_mm": 0.01,
+        "overall_median_margin_mm": 0.01,
+        "p09_min_margin_mm": 0.05,
+        "p09_median_margin_mm": 0.06,
+        "p09_min_dist_mm": 5.05,
+        "link4_link6_self_min_mm": 0.0,
+        "link4_link6_self_median_mm": 0.0
+      },
+      "heldout-recipe-0009": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 12.75,
+        "overall_min_margin_mm": 0.0,
+        "overall_median_margin_mm": 0.02,
+        "p09_min_margin_mm": 0.15,
+        "p09_median_margin_mm": 0.195,
+        "p09_min_dist_mm": 5.15,
+        "link4_link6_self_min_mm": 0.01,
+        "link4_link6_self_median_mm": 0.01
+      }
+    },
+    "no_ff_plant_dr": {
+      "heldout-recipe-0000": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 33.85,
+        "overall_min_margin_mm": 0.04,
+        "overall_median_margin_mm": 0.04,
+        "p09_min_margin_mm": 0.15,
+        "p09_median_margin_mm": 0.15,
+        "p09_min_dist_mm": 5.15,
+        "link4_link6_self_min_mm": 0.01,
+        "link4_link6_self_median_mm": 0.01
+      },
+      "heldout-recipe-0008": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 17.6,
+        "overall_min_margin_mm": 0.01,
+        "overall_median_margin_mm": 0.01,
+        "p09_min_margin_mm": 0.06,
+        "p09_median_margin_mm": 0.06,
+        "p09_min_dist_mm": 5.06,
+        "link4_link6_self_min_mm": 0.0,
+        "link4_link6_self_median_mm": 0.0
+      },
+      "heldout-recipe-0009": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 12.75,
+        "overall_min_margin_mm": 0.02,
+        "overall_median_margin_mm": 0.02,
+        "p09_min_margin_mm": 0.2,
+        "p09_median_margin_mm": 0.2,
+        "p09_min_dist_mm": 5.2,
+        "link4_link6_self_min_mm": 0.01,
+        "link4_link6_self_median_mm": 0.01
+      }
+    }
+  },
+  "cradle_departure_speed_sweep_dr": {
+    "range_arc_rad": [
+      0.0,
+      0.112
+    ],
+    "v_012_rad_s": {
+      "heldout-recipe-0000": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 33.85,
+        "overall_min_margin_mm": 0.0,
+        "overall_median_margin_mm": 0.015,
+        "p09_min_margin_mm": 0.13,
+        "p09_median_margin_mm": 0.15,
+        "p09_min_dist_mm": 5.13,
+        "link4_link6_self_min_mm": 0.01,
+        "link4_link6_self_median_mm": 0.01
+      },
+      "heldout-recipe-0009": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 12.75,
+        "overall_min_margin_mm": 0.0,
+        "overall_median_margin_mm": 0.02,
+        "p09_min_margin_mm": 0.15,
+        "p09_median_margin_mm": 0.195,
+        "p09_min_dist_mm": 5.15,
+        "link4_link6_self_min_mm": 0.01,
+        "link4_link6_self_median_mm": 0.01
+      }
+    },
+    "v_006_rad_s": {
+      "heldout-recipe-0000": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 34.85,
+        "overall_min_margin_mm": 0.0,
+        "overall_median_margin_mm": 0.015,
+        "p09_min_margin_mm": 0.1,
+        "p09_median_margin_mm": 0.125,
+        "p09_min_dist_mm": 5.1,
+        "link4_link6_self_min_mm": 0.01,
+        "link4_link6_self_median_mm": 0.01
+      },
+      "heldout-recipe-0009": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 13.75,
+        "overall_min_margin_mm": 0.0,
+        "overall_median_margin_mm": 0.01,
+        "p09_min_margin_mm": 0.15,
+        "p09_median_margin_mm": 0.175,
+        "p09_min_dist_mm": 5.15,
+        "link4_link6_self_min_mm": 0.01,
+        "link4_link6_self_median_mm": 0.01
+      }
+    },
+    "v_003_rad_s": {
+      "heldout-recipe-0000": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 36.7,
+        "overall_min_margin_mm": 0.0,
+        "overall_median_margin_mm": 0.01,
+        "p09_min_margin_mm": 0.01,
+        "p09_median_margin_mm": 0.04,
+        "p09_min_dist_mm": 5.01,
+        "link4_link6_self_min_mm": 0.0,
+        "link4_link6_self_median_mm": 0.0
+      },
+      "heldout-recipe-0009": {
+        "n": 10,
+        "completed": 10,
+        "success": 10,
+        "ok": 10,
+        "amber": 0,
+        "red": 0,
+        "misses": 0,
+        "breaches": 0,
+        "mean_duration_s": 15.65,
+        "overall_min_margin_mm": 0.0,
+        "overall_median_margin_mm": 0.01,
+        "p09_min_margin_mm": 0.02,
+        "p09_median_margin_mm": 0.035,
+        "p09_min_dist_mm": 5.02,
+        "link4_link6_self_min_mm": 0.01,
+        "link4_link6_self_median_mm": 0.01
+      }
+    },
+    "decision": "keep 0.12 rad/s (0.06 and 0.03 rad/s gave lower P09 margins and added +1.00 s and +2.85..+2.90 s per leg)"
+  },
+  "wet_shutter_window_s": {
+    "before": {
+      "pick": {
+        "band_plan_s": 9.51,
+        "shutter_window_s": 10.62
+      },
+      "place": {
+        "band_plan_s": 9.58,
+        "shutter_window_s": 10.68
+      }
+    },
+    "after_option_1": {
+      "pick": {
+        "band_plan_s": 9.63,
+        "shutter_window_s": 10.74,
+        "autoclosed": false,
+        "alarms": []
+      },
+      "place": {
+        "band_plan_s": 9.7,
+        "shutter_window_s": 10.8,
+        "autoclosed": false,
+        "alarms": []
+      }
+    },
+    "if_opening_capped_at_012_rejected": {
+      "pick": {
+        "band_plan_s": 19.7,
+        "result": "ORC_WET_WINDOW abort (>15 s guard, >20 s auto-close)"
+      },
+      "place": {
+        "band_plan_s": 19.6,
+        "result": "ORC_WET_WINDOW abort (>15 s guard, >20 s auto-close)"
+      }
+    },
+    "limits_s": {
+      "target": 12.0,
+      "guard": 15.0,
+      "fw_io_autoclose": 20.0
+    }
+  },
+  "classic_recipe_cycles_s": {
+    "before": {
+      "e2e-smoke slot 1": {
+        "cycle_s": 1184.4,
+        "virtual_s": 1185.0,
+        "frames": 3650
+      },
+      "TV-1 slot 1": {
+        "cycle_s": 4306.9,
+        "virtual_s": 4307.5,
+        "frames": 16034
+      },
+      "TV-1 slots 1-2": {
+        "cycle_s": 7129.7,
+        "virtual_s": 7130.3,
+        "frames": 33121
+      }
+    },
+    "after": {
+      "e2e-smoke slot 1": {
+        "state": "Complete",
+        "cycle_s": 1256.6,
+        "virtual_s": 1257.2,
+        "frames": 4345,
+        "amber": 0,
+        "red": 0
+      },
+      "TV-1 slot 1": {
+        "state": "Complete",
+        "cycle_s": 4567.1,
+        "virtual_s": 4567.7,
+        "frames": 18483,
+        "amber": 0,
+        "red": 0
+      },
+      "TV-1 slots 1-2": {
+        "state": "Complete",
+        "cycle_s": 7582.0,
+        "virtual_s": 7582.6,
+        "frames": 37896,
+        "amber": 0,
+        "red": 0
+      }
+    }
+  }
+}

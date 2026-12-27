@@ -12,7 +12,14 @@ import pytest
 from mcore_orc import kinematics as K
 from mcore_orc import timing as T
 from mcore_orc.clock import SimClock
-from mcore_orc.devices.arm import JOINT_SPEED_DEG_S, SPEED_MM_S, ArmDriver, ArmSim
+from mcore_orc.devices.arm import (
+    JOINT_SPEED_DEG_S,
+    SLOW_ZONE_CLASSES,
+    SLOW_ZONE_V_RAD_S,
+    SPEED_MM_S,
+    ArmDriver,
+    ArmSim,
+)
 from mcore_orc.performance import SLIP_REASON, min_clearance, run_performance, step_perf
 from mcore_orc.record import Recorder
 from mcore_orc.trajectory import FPS
@@ -27,15 +34,16 @@ def schema(name):
     return json.loads((SCHEMAS / f"{name}.schema.json").read_text())
 
 
-def pre_261_law(path_deg, speed_mm_s, tool):
-    """The arm simulator's timing law before MCORE-261, copied verbatim: classic must reproduce it exactly."""
+def pre_261_law(path_deg, speed_mm_s, tool, slow_zone: bool = False):
+    """The classic timing law: TCP cap or joint-speed cap (SLOW_ZONE_V_RAD_S in slow zones, else 60 deg/s)."""
     tm = K.tool_model(tool)
     pts = [K.rad(q) for q in path_deg]
+    jcap = math.degrees(SLOW_ZONE_V_RAD_S) if slow_zone else JOINT_SPEED_DEG_S
     out = []
     for a, b in itertools.pairwise(pts):
         la = np.linalg.norm(K.tcp(b, tm)[0] - K.tcp(a, tm)[0]) * 1000.0
         ja = float(np.max(np.abs(b - a))) / K.D2R
-        out.append(max(la / speed_mm_s, ja / JOINT_SPEED_DEG_S, 1e-3))
+        out.append(max(la / speed_mm_s, ja / jcap, 1e-3))
     return out
 
 
@@ -66,8 +74,10 @@ def stub():
 @pytest.mark.parametrize("speed", sorted(SPEED_MM_S))
 def test_classic_is_the_old_timing_law(speed):
     pts = [K.PARK_DEG] + PATH
-    got = T.segment_durations(T.get(None), [K.rad(q) for q in pts], SPEED_MM_S[speed], K.tool_model("fork"))
-    assert got == pre_261_law(pts, SPEED_MM_S[speed], "fork")
+    sz = speed in SLOW_ZONE_CLASSES
+    got = T.segment_durations(T.get(None), [K.rad(q) for q in pts], SPEED_MM_S[speed], K.tool_model("fork"),
+                              slow_zone=sz)
+    assert got == pre_261_law(pts, SPEED_MM_S[speed], "fork", slow_zone=sz)
 
 
 def test_catalogue_default_and_refusals():
@@ -100,17 +110,19 @@ def test_speed_class_clamp_holds_against_a_policy_that_asks_for_more(stub):
         t0 = clock.now()
         await arm.move_path(PATH, "corridor")
         took = clock.now() - t0
-        classic = sum(pre_261_law([K.PARK_DEG] + PATH, SPEED_MM_S["corridor"], "fork"))
+        classic = sum(pre_261_law([K.PARK_DEG] + PATH, SPEED_MM_S["corridor"], "fork", slow_zone=True))
         assert est == pytest.approx(classic)
         assert took >= classic - 0.05                           # the move took at least the capped time
-        # the simulator's own segment durations are the capped ones, so the TCP never beats the corridor cap
-        arm.b.plan([K.rad(q) for q in PATH], SPEED_MM_S["corridor"])
+        # the simulator's own segment durations are the capped ones, so the TCP and joints never beat the slow-zone cap
+        arm.b.plan([K.rad(q) for q in PATH], SPEED_MM_S["corridor"], slow_zone=True)
         pts = [K.PARK_DEG] + PATH
-        assert arm.b.traj.durations == pre_261_law(pts, SPEED_MM_S["corridor"], "fork")
+        assert arm.b.traj.durations == pre_261_law(pts, SPEED_MM_S["corridor"], "fork", slow_zone=True)
         tm = K.tool_model("fork")
         for a, b, d in zip(pts, pts[1:], arm.b.traj.durations):
             mm = float(np.linalg.norm(K.tcp(K.rad(b), tm)[0] - K.tcp(K.rad(a), tm)[0])) * 1000.0
             assert mm / d <= SPEED_MM_S["corridor"] + 1e-9
+            jrad = float(np.max(np.abs(K.rad(b) - K.rad(a))))
+            assert jrad / d <= SLOW_ZONE_V_RAD_S + 1e-9
     run(go())
 
 

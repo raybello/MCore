@@ -269,7 +269,9 @@ class Cell:
                 cur = seg_locs
             from .devices.arm import SLOW_ZONE_CLASSES, SPEED_MM_S
             self.twin.plan_speed_mm_s = SPEED_MM_S.get(seg.speed, 0.0)   # the segment's speed class (plan clearance)
-            # a segment after the plan's lead-in runs in the slow zone (integral on): the slow-zone D applies
+            # a segment in SLOW_ZONE_CLASSES (slow_zone, corridor, final, dock) after the plan's lead-in runs at
+            # <= 0.12 rad/s with the settle integral on: slow_zone_mm applies. WET "opening" (100 mm/s, 60 deg/s) is
+            # not in SLOW_ZONE_CLASSES and is checked against the full 20-100 mm/s variation table (MCORE-261).
             self.twin.plan_slow_zone = seg.speed in SLOW_ZONE_CLASSES and any(
                 s_.speed == "lead-in" for s_ in plan.segments)
             try:
@@ -297,9 +299,10 @@ class Cell:
         return worst
 
     async def move_transit(self, path: list[list[float]]) -> None:
-        """A transit, with its slow zones (MCORE-266, Q18): the park-cradle approach and the rack docking approach at
-        the flange tool's own slot run at the opening class (settle integral on), after a lead-in rest where the arm
-        enters one from free motion; the rest runs free."""
+        """A transit, with its slow zones (MCORE-266 Q18, MCORE-261): the park-cradle approach and the rack docking
+        approach at the flange tool's own slot run at the ``slow_zone`` class (100 mm/s TCP, 0.12 rad/s joint cap,
+        settle integral on), after a 1.0 s ``lead-in`` rest both when entering a zone from free motion and when
+        departing from rest inside a slow zone (s = 0); the rest runs free."""
         tool = self.flange_tool_name()
         tw = self.twin
         tw.sync_tools({n: t.location for n, t in self.model.tools.items()})
@@ -308,22 +311,29 @@ class Cell:
         from .twin.validator import sample_path
         pts = sample_path([q0] + [list(q) for q in path], tclass, 4.0)   # dense, as the plan-mode check splits
         flags = [tw.slow_zone_at(q, tclass) for q in pts]
-        if not any(flags[1:]):
+        if not any(flags):
             await self.arm.move_path(path, "free")
             return
+        if not any(flags[1:]):
+            # starts inside a slow zone (flags[0] True) and exits on the first sample: settle before moving
+            await self.arm.move_path([self.arm.state().q_deg], "lead-in")
+            await self.arm.move_path(pts[1:2], "slow_zone")
+            if len(pts) > 2:
+                await self.arm.move_path(pts[2:], "free")
+            return
         run, zone = [], flags[1]
-        prev_zone = flags[0]
+        prev_zone = False   # False at s = 0 so departing from rest inside a slow zone also gets the 1.0 s lead-in
         for q, z in zip(pts[1:], flags[1:]):
             if z != zone and run:
                 if zone and not prev_zone:
                     await self.arm.move_path([self.arm.state().q_deg], "lead-in")
-                await self.arm.move_path(run, "opening" if zone else "free")
+                await self.arm.move_path(run, "slow_zone" if zone else "free")
                 prev_zone, run, zone = zone, [], z
             run.append(q)
         if run:
             if zone and not prev_zone:
                 await self.arm.move_path([self.arm.state().q_deg], "lead-in")
-            await self.arm.move_path(run, "opening" if zone else "free")
+            await self.arm.move_path(run, "slow_zone" if zone else "free")
 
     def flange_tool_name(self) -> str | None:
         t = self.model.flange_tool()
