@@ -211,12 +211,15 @@ def main() -> None:
            "body_mm": {sp: {b: round(v, 2) for b, v in sorted(rows.items())} for sp, rows in mx.items()},
            "p999_mm": {sp: {b: round(v, 2) for b, v in sorted(rows.items())} for sp, rows in extra["p999"].items()},
            "pair_mm": pair_table(used)}
-    # hand-off slow zones (devices/arm.SLOW_ZONE_CLASSES, after the lead-in): the measured D with the settle integral
-    # on below the slow joint speed, the larger of the two slow runs (3 and 6 deg/s joint, <= 100 mm/s TCP)
+    # hand-off and transit slow zones (devices/arm.SLOW_ZONE_CLASSES = lead-in, slow_zone, corridor, final, dock,
+    # after the 1.0 s lead-in): the measured D with the settle integral on and joint speed <= 0.12 rad/s, the larger of
+    # the two slow runs (3 and 6 deg/s joint, <= 100 mm/s TCP). WET shutter "opening" (100 mm/s, 60 deg/s) is NOT in
+    # SLOW_ZONE_CLASSES and is checked against the full 20-100 mm/s variation table above (passes by +1.06 to +1.40 mm,
+    # keeping the WET shutter window at 10.74-10.80 s inside the 12 s target / 15 s guard; MCORE-261 2026-12-27).
     szs = None if a.set == "c" else slow_zone(SLOW_INT_RUNS)
     zc = slow_zone_c(a.lead_in) if a.set == "c" else None
     if zc:
-        cfg["slow_zone"] = {"classes": ["lead-in", "opening", "corridor", "final", "dock"], "lead_in_s": a.lead_in,
+        cfg["slow_zone"] = {"classes": ["lead-in", "slow_zone", "corridor", "final", "dock"], "lead_in_s": a.lead_in,
                             "settle_v_rad_s": 0.12, "runs": SLOW_C[a.lead_in], "drive_mode": "c"}
         cfg["slow_zone_mm"] = zc["body"]
         cfg["slow_zone_pair_mm"] = zc["pair"]
@@ -230,7 +233,7 @@ def main() -> None:
                 zb[k] = round(max(zb.get(k, 0.0), x), 2)
             for k, x in v["with_integral_pair_mm"].items():
                 zp[k] = round(max(zp.get(k, 0.0), x), 2)
-        cfg["slow_zone"] = {"classes": ["lead-in", "opening", "corridor", "final", "dock"], "lead_in_s": 1.0,
+        cfg["slow_zone"] = {"classes": ["lead-in", "slow_zone", "corridor", "final", "dock"], "lead_in_s": 1.0,
                             "settle_v_rad_s": 0.12, "runs": [v["integral_run"] for v in szs.values()]}
         cfg["slow_zone_mm"] = zb
         cfg["slow_zone_pair_mm"] = zp

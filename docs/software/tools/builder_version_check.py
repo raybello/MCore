@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[3]
 ORC = ROOT / "platform/software/units/orchestrator/02-design/orc"
 sys.path.insert(0, str(ORC))
 
-CLOCK_END_S = {(1,): 4307.5, (1, 2): 7130.3}   # #129 re-plan, mcore-orc run (SW-ORC design 8.5)
+CLOCK_END_S = {(1,): 4567.7, (1, 2): 7582.6}   # MCORE-261 slow-zone cap & departure settle, mcore-orc run (design 8.5)
 IOB_SETTLE_S = 0.6
 
 

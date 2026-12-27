@@ -14,9 +14,11 @@ until a policy registers under that name.
 
 **Safety (SW-ORC design 7, speed-class clamp).** Whatever a timing returns, ``segment_durations`` raises every
 segment to at least its classic duration, so no timing can move the TCP faster than its speed-class cap (ICD-03 3.4:
-free 250, corridor 20, final 5 mm/s) or a joint faster than ``JOINT_SPEED_DEG_S``. The clamp sits in the arm driver
-path, not in the policy, so it holds in every mode. A non-finite or non-positive duration is refused (``TimingError``).
-The twin check of every move is unchanged: a timing changes *when* the arm is on the validated path, never the path.
+free 250, opening 100, slow_zone 100, corridor 20, final 5, dock 2 mm/s) or a joint faster than its joint-speed cap
+(``SLOW_ZONE_V_RAD_S`` = 0.12 rad/s in ``SLOW_ZONE_CLASSES``, else ``JOINT_SPEED_DEG_S`` = 60 deg/s). The clamp sits
+in the arm driver path, not in the policy, so it holds in every mode. A non-finite or non-positive duration is refused
+(``TimingError``). The twin check of every move is unchanged: a timing changes *when* the arm is on the validated path,
+never the path.
 """
 from __future__ import annotations
 
@@ -53,22 +55,26 @@ class TimingModel(Protocol):
         ...
 
 
-def classic_durations(points_rad: Sequence[np.ndarray], speed_mm_s: float, tool_model) -> list[float]:
-    """The classic law: each segment at its speed-class cap or the joint-speed cap, whichever is slower."""
-    from .devices.arm import JOINT_SPEED_DEG_S
+def classic_durations(points_rad: Sequence[np.ndarray], speed_mm_s: float, tool_model,
+                      slow_zone: bool = False) -> list[float]:
+    """The classic law: each segment at its speed-class TCP cap or its joint-speed cap (``SLOW_ZONE_V_RAD_S`` =
+    0.12 rad/s on ``SLOW_ZONE_CLASSES``, else ``JOINT_SPEED_DEG_S`` = 60 deg/s), whichever is slower."""
+    from .devices.arm import JOINT_SPEED_DEG_S, SLOW_ZONE_V_RAD_S
+    jcap_deg = math.degrees(SLOW_ZONE_V_RAD_S) if slow_zone else JOINT_SPEED_DEG_S
     out = []
     for a, b in itertools.pairwise(points_rad):
         la = float(np.linalg.norm(K.tcp(b, tool_model)[0] - K.tcp(a, tool_model)[0])) * 1000.0
         ja = float(np.max(np.abs(np.asarray(b) - np.asarray(a)))) / K.D2R
-        out.append(max(la / speed_mm_s, ja / JOINT_SPEED_DEG_S, MIN_SEGMENT_S))
+        out.append(max(la / speed_mm_s, ja / jcap_deg, MIN_SEGMENT_S))
     return out
 
 
 @dataclass(frozen=True)
 class Classic:
     name: str = DEFAULT
-    description: str = ("every segment at its speed-class cap (free 250, opening 100, corridor 20, final 5, "
-                        "dock 2 mm/s) or the joint-speed cap; the fastest timing the caps allow")
+    description: str = ("every segment at its speed-class cap (free 250, opening 100, slow_zone 100, corridor 20, "
+                        "final 5, dock 2 mm/s) or the joint-speed cap (0.12 rad/s in slow zones, 60 deg/s otherwise); "
+                        "the fastest timing the caps allow")
 
     def durations(self, points_rad, speed_mm_s, tool_model) -> list[float]:
         return classic_durations(points_rad, speed_mm_s, tool_model)
@@ -117,9 +123,10 @@ def get(name: str | None) -> TimingModel:
 
 
 def segment_durations(model: TimingModel, points_rad: Sequence[np.ndarray], speed_mm_s: float,
-                      tool_model) -> list[float]:
-    """The durations the arm runs: the model's, each raised to at least the classic one (speed-class clamp)."""
-    floor = classic_durations(points_rad, speed_mm_s, tool_model)
+                      tool_model, slow_zone: bool = False) -> list[float]:
+    """The durations the arm runs: the model's, each raised to at least the classic one (speed-class clamp,
+    including ``SLOW_ZONE_V_RAD_S`` = 0.12 rad/s on slow-zone segments)."""
+    floor = classic_durations(points_rad, speed_mm_s, tool_model, slow_zone=slow_zone)
     if model.name == DEFAULT:
         return floor
     got = [float(x) for x in model.durations(points_rad, speed_mm_s, tool_model)]

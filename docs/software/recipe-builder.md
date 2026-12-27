@@ -224,11 +224,11 @@ runs the upload for slot 1 and for slots 1-2:
 python docs/software/tools/builder_version_check.py .work/builder-tv1-0.2.1.yaml --out .work/builder-version.json
 ```
 
-Result on 2026-12-26 (main after #138, classic timing):
+Result on 2026-12-27 (classic timing, with the MCORE-261 slow-zone 0.12 rad/s cap and departure settle):
 
 * the plan of `tv1 0.2.1` equals the built-in's step by step;
-* the cycle times equal the built-in's: 4,306.9 s for slot 1 and 7,129.7 s for slots 1-2, which is 4,307.5 s and
-  7,130.3 s on the cell clock;
+* the cycle times equal the built-in's: 4,567.1 s for slot 1 and 7,582.0 s for slots 1-2, which is 4,567.7 s and
+  7,582.6 s on the cell clock (up from 4,307.5 s and 7,130.3 s before the slow-zone cap);
 * 0 amber, 0 red.
 
 Continue to [Run a test vehicle or e2e recipe](run-a-recipe.md).

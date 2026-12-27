@@ -295,9 +295,10 @@ is shown disabled with "(unavailable)" until SW-ORC registers it. The timing goe
    the 3D view plays the recorded run on the cell clock at 0.25–100× (the player reads "Playback <run>", the time
    readout is elapsed / the run's own cycle time); **Live** returns to the stream. Nothing is sent to the cell.
 
-The cycle times of the #129 re-plan are asserted end to end by the Playwright project `recipes` (§11): e2e-smoke
-1,184.4 s, TV-1 slot 1 4,306.9 s, TV-1 slots 1-2 7,129.7 s of run time, i.e. the cell clock at 1,185.0 / 4,307.5 /
-7,130.3 s at the end of a `mcore-orc run` (its first step starts at 0.6 s). Runbook with the screenshots and the playback:
+The cycle times (with the MCORE-261 slow-zone 0.12 rad/s joint cap and departure settle) are asserted end to end by the
+Playwright project `recipes` (§11): e2e-smoke 1,256.6 s, TV-1 slot 1 4,567.1 s, TV-1 slots 1-2 7,582.0 s of run time,
+i.e. the cell clock at 1,257.2 / 4,567.7 / 7,582.6 s at the end of a `mcore-orc run` (its first step starts at 0.6 s).
+Runbook with the screenshots and the playback:
 [Run a test vehicle or e2e recipe](../../../../../docs/software/run-a-recipe.md).
 
 **Runs and reports, R02, R31.** `GET /runs`, `/runs/{id}`, `/runs/{id}/report` (SW-ORC HTML in a sandboxed iframe,

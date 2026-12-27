@@ -8,10 +8,11 @@ from mcore_orc.timeline import bars, gantt
 
 from .conftest import run
 
-# The cell clock at the end of each simulated run, as re-planned in #129 (design 8.5, geometry fbef6b459b9172db, plan
-# rules dede1cecd902ca7a). The run's own duration (`cycle_s`, the performance read-out, MCORE-261) is 0.6 s less: the
-# clock reads 0.6 s at the first step (IOB settle at cell start). A re-plan that changes these updates design 8.5 too.
-CLOCK_END_S = {("e2e-smoke", (1,)): 1185.0, ("tv1", (1,)): 4307.5, ("tv1", (1, 2)): 7130.3}
+# The cell clock at the end of each simulated run (design 8.5, geometry fbef6b459b9172db, plan rules
+# dede1cecd902ca7a, with the MCORE-261 slow-zone 0.12 rad/s joint cap and s=0 departure lead-in enforced).
+# The run's own duration (`cycle_s`, the performance read-out, MCORE-261) is 0.6 s less: the clock reads 0.6 s at the
+# first step (IOB settle at cell start). A timing or re-plan change that shifts these updates design 8.5 too.
+CLOCK_END_S = {("e2e-smoke", (1,)): 1257.2, ("tv1", (1,)): 4567.7, ("tv1", (1, 2)): 7582.6}
 IOB_SETTLE_S = 0.6
 
 

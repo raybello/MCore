@@ -5,7 +5,7 @@
 //    connections (branch, merge, cycle) with a clear error, dry run, then the run in Manual mode.
 // 2. e2e-smoke rebuilt node by node from scratch (driven from the shipped e2e-smoke.yaml), saved to the cell as
 //    0.1.1, dry run there: the same plan as the built-in (step by step), then run in Production at the maximum
-//    simulation speed with the 3D playback: the same cycle time as the built-in (#129 re-plan, 1185.0 s at the end).
+//    simulation speed with the 3D playback: the same cycle time as the built-in (MCORE-261 slow-zone fix, 1257.2 s at the end).
 // 3. TV-1 opened from the cell: unchanged (YAML and JSON export canonical-equal to the stored recipe), saved as a new
 //    version (SW-ORC parses it back equal), upload validation (YAML syntax, schema path, recipe vs sequence, comments
 //    notice, version clash), and a viewer who cannot save.
@@ -309,7 +309,7 @@ test("builder: e2e-smoke rebuilt node by node, saved as 0.1.1: the same plan and
   await expect(ro).toBeVisible({ timeout: 60_000 });
   const cycle = Number(await ro.getAttribute("data-cycle"));
   const runId = (await ro.getAttribute("data-run")) ?? "";
-  expect(cycle).toBeCloseTo(1185.0 - IOB_SETTLE_S, 1);
+  expect(cycle).toBeCloseTo(1257.2 - IOB_SETTLE_S, 1);
   await expect(page.getByTestId("perf-status")).toHaveAttribute("data-status", "ok");
   const rec = await api<{ run: { recipe: string; version: string } }>("GET", `/runs/${runId}`);
   expect(rec.json.run.version).toBe("0.1.1");

@@ -35,7 +35,9 @@ Set up the simulated cell first: [Simulation setup](simulation-setup.md). How th
 * **What refuses a move.** A distance below its rule is amber, a contact is red. Either one refuses the move, in
   every mode. No software setting turns this off, and the hardware safety chain is never overridable from software.
 * **Timing.** The arm timing is **classic** (the default, and today the only working option). Every segment runs
-  at its speed-class cap: free 250, opening 100, corridor 20, final 5, dock 2 mm/s.
+  at its speed-class cap: free 250, opening 100 (WET shutter, 60°/s joint cap), slow_zone 100 (park cradle and rack
+  slot, 0.12 rad/s joint cap after 1.0 s settle on entry and departure), corridor 20, final 5, dock 2 mm/s (all
+  slow-zone classes capped at 0.12 rad/s).
 * **The trained timing comes later.** The trained speed controller arrives with the RL training work. Until then
   `rl-policy` is listed but cannot be chosen.
 * **No timing can beat the caps.** Whatever a timing asks for, SW-ORC clamps every segment to its speed-class cap
@@ -70,8 +72,7 @@ the cassette slots (`1`, or `1,2`) and keep the wafer diameter at 100 mm. **Timi
 * **max** to let SW-ORC run the clock as fast as it computes.
 
 Then press **Start**. Same speed or not, the result is the same, because one clock drives the whole cell
-(SW-ORC-R34). At max, TV-1 with two wafers takes about 6 min of wall time on the development Mac, for 1 h 59 min of
-cell time.
+(SW-ORC-R34). At max, TV-1 with two wafers takes about 6–10 min of wall time, for 2 h 06 min of cell time.
 
 **4. Read the result.** When the run ends, a line under the PackML commands gives the virtual cycle time, the
 tightest clearance and the tilt. Press **Read-out** (or open **Runs and reports**, select the run and the
@@ -171,11 +172,12 @@ full read-out, the same JSON as `GET /runs/{id}/performance`.
 | `slip` | Always null, with `slip_reason`: the SW-ORC twin has no wafer slip model. The tilt bound is its retention rule. |
 | amber / red | Counts of motions below their rule or in contact. Both refuse the move, so a completed run has 0 of each; a dry run can show them. |
 
-## 5. Expected results (main after #129, classic timing)
+## 5. Expected results (classic timing, MCORE-261 slow-zone cap & departure settle)
 
-Re-checked on 2026-12-26 on main after #138 (MCORE-261 builder validation): `mcore-orc run`, the API and the app give
-the same numbers, to 0.1 s. No SW-ORC or SW-UI source changed between #131 and #138: #133 to #138 touch the docs,
-the renders and the RL package only (`git diff 44290681 7f622dad -- .../mcore_orc .../app/src` is empty).
+Updated on 2026-12-27 after enforcing the `SLOW_ZONE_V_RAD_S` = 0.12 rad/s joint-speed cap on `slow_zone`, `corridor`,
+`final` and `dock` and adding the 1.0 s `lead-in` settle on departure from rest inside a slow zone (park cradle and
+rack slot; WET `opening` stays at 100 mm/s / 60°/s so the WET shutter window remains 10.74–10.80 s inside the 12 s
+target and 15 s guard). `mcore-orc run`, the API and the app give the same numbers, to 0.1 s.
 
 * TV-1 saved from the builder as `0.2.1` and run with that version gives the same plan and the same cycle times
   (`docs/software/tools/builder_version_check.py`).
@@ -183,11 +185,12 @@ the renders and the RL package only (`git diff 44290681 7f622dad -- .../mcore_or
 
 | Run | State | `cycle_s` | clock at end | Tightest clearance (least slack to its rule) | Arm self (rule) | Max tilt / bound | Amber / red | Frames |
 |---|---|---:|---:|---|---|---:|---:|---:|
-| e2e-smoke slot 1 | Complete | 1,184.4 s | 1,185.0 s | wafer to the CTS-SPN lid (M07), 11.24 mm (10 mm) | ≥ 5.04 mm (5 mm) | 28.9° / 30° | 0 / 0 | 3,650 |
-| TV-1 slot 1 | Complete | 4,306.9 s | 4,307.5 s | the same pair, 11.24 mm (10 mm) | ≥ 5.04 mm (5 mm) | 28.9° / 30° | 0 / 0 | 16,034 |
-| TV-1 slots 1-2 | Complete | 7,129.7 s | 7,130.3 s | the same pair, 11.24 mm (10 mm) | ≥ 5.04 mm (5 mm) | 28.9° / 30° | 0 / 0 | 33,121 |
+| e2e-smoke slot 1 | Complete | 1,256.6 s | 1,257.2 s | wafer to the CTS-SPN lid (M07), 11.24 mm (10 mm) | ≥ 5.04 mm (5 mm) | 28.9° / 30° | 0 / 0 | 4,345 |
+| TV-1 slot 1 | Complete | 4,567.1 s | 4,567.7 s | the same pair, 11.24 mm (10 mm) | ≥ 5.04 mm (5 mm) | 28.9° / 30° | 0 / 0 | 18,483 |
+| TV-1 slots 1-2 | Complete | 7,582.0 s | 7,582.6 s | the same pair, 11.24 mm (10 mm) | ≥ 5.04 mm (5 mm) | 28.9° / 30° | 0 / 0 | 37,896 |
 
-* **Clock at end.** It is the re-plan of #129 (SW-ORC design 8.5): 1,185.0 / 4,307.5 / 7,130.3 s.
+* **Clock at end.** With the MCORE-261 slow-zone joint cap and departure settle (SW-ORC design 8.5): 1,257.2 / 4,567.7 /
+  7,582.6 s (up +72.2 / +260.2 / +452.3 s from the pre-fix #129 runs at 1,185.0 / 4,307.5 / 7,130.3 s).
 * **Who checks these numbers.** `tests/test_e2e.py` (SW-ORC) and the Playwright projects `recipes` and `builder`
   (SW-UI) assert them on every pull request.
 * **Tightest clearance.** It is the place on the CTS-SPN coater under the raised lid: SW-ORC finding F3 gives the

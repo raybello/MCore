@@ -19,6 +19,8 @@ Two more gates live here, in every mode, because every move passes this driver:
 """
 from __future__ import annotations
 
+import inspect
+import math
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -31,16 +33,21 @@ from .. import timing as T
 from ..clock import Clock
 from .base import DeviceError
 
-# "opening": the straight WET entry/exit through the shutter opening (proposal 100 mm/s, design Q11, finding F7)
-SPEED_MM_S = {"free": 250.0, "opening": 100.0, "corridor": 20.0, "final": 5.0, "dock": 2.0}
-# Hand-off slow zones (MCORE-266, coordinator 2026-12-21; SW-ORC design 8.3, Q18): every segment at <= 100 mm/s runs
-# in the slow-zone drive mode, the settle integral on below SLOW_ZONE_V_RAD_S, after a LEAD_IN_S rest at the zone entry
-# (the "lead-in" segment) so the integral has removed the gravity sag before the close approach. Measured under the
-# Phase 4 DR: largest body displacement 0.3-0.6 mm in the zone against about 8 mm without the integral.
-SLOW_ZONE_CLASSES = ("lead-in", "opening", "corridor", "final", "dock")
+# "opening": the straight WET entry/exit through the shutter opening (100 mm/s, 60 deg/s joint cap; design Q11, F7;
+#            passes the full 20-100 mm/s DR variation table by +1.06 to +1.40 mm and stays at 100 mm/s to keep the
+#            WET shutter window under the 12 s target / 15 s guard / 20 s FW-IO auto-close).
+# "slow_zone": transit slow zones (park cradle ARM-INT-P09 and the flange tool's own rack slot; 100 mm/s TCP and
+#              SLOW_ZONE_V_RAD_S = 0.12 rad/s joint cap, after LEAD_IN_S = 1.0 s settle).
+SPEED_MM_S = {"free": 250.0, "opening": 100.0, "slow_zone": 100.0, "corridor": 20.0, "final": 5.0, "dock": 2.0}
+# Hand-off and transit slow zones (MCORE-266 Q18, MCORE-261): every segment in SLOW_ZONE_CLASSES runs in the
+# slow-zone drive mode with the joint speed capped to SLOW_ZONE_V_RAD_S (0.12 rad/s) after a LEAD_IN_S (1.0 s) settle
+# rest at the zone entry or departure from rest inside a slow zone (s = 0). Measured under the Phase 4 DR: largest body
+# displacement 0.3-0.7 mm in the zone against about 8 mm without the integral.
+SLOW_ZONE_CLASSES = ("lead-in", "slow_zone", "corridor", "final", "dock")
 SLOW_ZONE_V_RAD_S = 0.12
+SLOW_ZONE_JOINT_DEG_S = math.degrees(SLOW_ZONE_V_RAD_S)
 LEAD_IN_S = 1.0
-JOINT_SPEED_DEG_S = 60.0  # joint-space cap for the simulator (below the URDF 50 rad/s; UNVERIFIED for the real arm)
+JOINT_SPEED_DEG_S = 60.0  # joint-space cap for free / opening moves (below URDF 50 rad/s; UNVERIFIED for real arm)
 FAULTS = {"ARM_E01": "CAN timeout", "ARM_E02": "joint over-current", "ARM_E03": "following error / collision",
           "ARM_E04": "soft limit", "ARM_E05": "keep-out violation refused", "ARM_E06": "vacuum lost on the paddle",
           "ARM_E07": "tool ID mismatch", "ARM_E08": "park not confirmed", "ARM_E09": "mode refused (key not in MAINT)",
@@ -101,12 +108,13 @@ class ArmSim:
         self.torque = on
         self.torque_log.append((t, "on" if on else "off"))
 
-    def plan(self, path: list[np.ndarray], speed_mm_s: float) -> None:
+    def plan(self, path: list[np.ndarray], speed_mm_s: float, slow_zone: bool = False) -> None:
         if not self.torque:
             raise RuntimeError("ArmSim: move commanded with the servos disabled")
         pts = [self.q] + [np.asarray(p, float) for p in path]
-        # the selected timing, every segment clamped to its speed-class cap (timing.segment_durations, design 7)
-        durs = T.segment_durations(self.timing, pts, speed_mm_s, K.tool_model(self.tool))
+        # the selected timing, every segment clamped to its speed-class cap (timing.segment_durations, design 7;
+        # includes SLOW_ZONE_V_RAD_S = 0.12 rad/s when slow_zone is True)
+        durs = T.segment_durations(self.timing, pts, speed_mm_s, K.tool_model(self.tool), slow_zone=slow_zone)
         self.traj = _Traj(pts, durs)
         self.stopped = False
 
@@ -141,7 +149,8 @@ class ArmDriver:
         self.clock = clock
         self.mode = "auto"
         self.speed_class = "free"
-        self.slow_zone = False   # the slow-zone drive mode (settle integral on below SLOW_ZONE_V_RAD_S)
+        self.slow_zone = False   # the slow-zone drive mode (settle integral on, joint speed capped to SLOW_ZONE_V_RAD_S)
+        self.joint_speed_cap_rad_s = math.radians(JOINT_SPEED_DEG_S)
         self.held = False
         self._keepout = keepout  # twin/keepout.KeepOut; loaded from config/twin.yaml on the first move if None
         cfg = load_arm_config() if config is None else config
@@ -200,14 +209,16 @@ class ArmDriver:
                                                     f"parked {self._at_park(q1)}, fault {self.b.fault})")
 
     def estimate_s(self, path_deg: list[list[float]], speed_class: str, q_start: list[float] | None = None) -> float:
-        """Duration of a joint path with the arm's timing (the selected one, clamped to the speed-class caps;
-        classic = TCP length / speed, joint angle / joint speed)."""
+        """Duration of a joint path with the arm's timing (the selected one, clamped to the speed-class caps,
+        including SLOW_ZONE_V_RAD_S = 0.12 rad/s on SLOW_ZONE_CLASSES; classic = TCP length / speed, joint angle /
+        joint speed)."""
         tm = K.tool_model(self.b.tool)
         pts = [K.rad(q_start if q_start is not None else self.state().q_deg)] + [K.rad(q) for q in path_deg]
         if speed_class == "lead-in":
             return LEAD_IN_S
         model = getattr(self.b, "timing", None) or T.get(T.DEFAULT)
-        return float(sum(T.segment_durations(model, pts, SPEED_MM_S[speed_class], tm)))
+        return float(sum(T.segment_durations(model, pts, SPEED_MM_S[speed_class], tm,
+                                             slow_zone=speed_class in SLOW_ZONE_CLASSES)))
 
     def set_timing(self, name: str | None) -> str:
         """Select the arm timing for the next moves (MCORE-261). Unknown or unavailable names raise TimingError."""
@@ -227,8 +238,9 @@ class ArmDriver:
                         hold_at_end: bool = False) -> None:
         if self.b.fault:
             raise DeviceError(self.name, self.b.fault, FAULTS.get(self.b.fault, ""))
-        self.slow_zone = speed_class in SLOW_ZONE_CLASSES   # the drive mode: settle integral on below the slow speed
-        if speed_class == "lead-in":   # rest at the zone entry while the integral settles
+        self.slow_zone = speed_class in SLOW_ZONE_CLASSES   # the drive mode: settle integral on, 0.12 rad/s joint cap
+        self.joint_speed_cap_rad_s = SLOW_ZONE_V_RAD_S if self.slow_zone else math.radians(JOINT_SPEED_DEG_S)
+        if speed_class == "lead-in":   # rest at the zone entry or departure while the integral settles
             self.speed_class = speed_class
             await self.clock.sleep(LEAD_IN_S)
             return
@@ -242,7 +254,20 @@ class ArmDriver:
             speed = min(speed, 250.0)  # SYS-016 development mode cap (driver side; hold-to-run is hardware)
         self.speed_class = speed_class
         self.held = False
-        self.b.plan([K.rad(q) for q in path_deg], speed)
+        q_rad_path = [K.rad(q) for q in path_deg]
+        # Enforce the slow-zone joint-speed cap in the driver path (holds on both ArmSim and real backends).
+        plan_fn = self.b.plan
+        if "slow_zone" in inspect.signature(plan_fn).parameters:
+            plan_fn(q_rad_path, speed, slow_zone=self.slow_zone)
+        else:
+            plan_fn(q_rad_path, speed)
+        traj = getattr(self.b, "traj", None)
+        if self.slow_zone and traj is not None and getattr(traj, "durations", None) is not None:
+            pts = traj.path
+            traj.durations = [
+                max(float(d), float(np.max(np.abs(np.asarray(b) - np.asarray(a)))) / SLOW_ZONE_V_RAD_S)
+                for a, b, d in zip(pts[:-1], pts[1:], traj.durations)
+            ]
         t0 = self.clock.now()
         while self.b.moving():
             if self.clock.now() - t0 > timeout:

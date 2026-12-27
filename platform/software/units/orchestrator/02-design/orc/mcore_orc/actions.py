@@ -30,7 +30,7 @@ from .packml import Mode
 
 ALL_MODES = {Mode.PRODUCTION, Mode.MANUAL, Mode.MAINTENANCE}
 SEATS = ("WIO-CAS", "WIO-PAL", "CTS-SPN", "CUR-HOT", "WET-BNC", "PRS-CHK")
-SPEED = {"free": 250.0, "opening": 100.0, "corridor": 20.0, "final": 5.0, "dock": 2.0}
+SPEED = {"free": 250.0, "opening": 100.0, "slow_zone": 100.0, "corridor": 20.0, "final": 5.0, "dock": 2.0}
 WET_HANDOFF_MAX_S = 20.0     # SW-ORC-R11 (WET-EXH-R16)
 SEAT_SHIFT_PER_MM = -0.6105  # WIO-CAS cas_calcs F: +0.306 mm at 99.5, −0.305 mm at 100.5 (linear)
 # Process calibration (config/process_cal.yaml; PRC-RCP Q12, Q15, MCORE-276): dispense rates that turn a recipe volume
@@ -111,15 +111,16 @@ def action(name: str, summary: str, props: dict, required: list[str] | None = No
 
 def path_time(plan: P.PathPlan) -> float:
     t = 0.0
-    from .devices.arm import LEAD_IN_S
+    from . import timing as T
+    from .devices.arm import LEAD_IN_S, SLOW_ZONE_CLASSES
     for seg in plan.segments:
         if seg.speed == "lead-in":   # the slow-zone lead-in rest
             t += LEAD_IN_S
             continue
         tm = K.tool_model(plan.tool if plan.tool == "fork" else "none")
-        for a, b in zip(seg.q[:-1], seg.q[1:]):
-            la = float(((K.tcp(K.rad(b), tm)[0] - K.tcp(K.rad(a), tm)[0]) ** 2).sum() ** 0.5) * 1000
-            t += la / SPEED[seg.speed]
+        if len(seg.q) >= 2:
+            pts = [K.rad(q) for q in seg.q]
+            t += sum(T.classic_durations(pts, SPEED[seg.speed], tm, slow_zone=seg.speed in SLOW_ZONE_CLASSES))
         if not seg.cartesian:
             t += 2.0  # PTP move from the previous point (joint-speed bound, ARM-INT §7 simulator)
     return t
