@@ -26,6 +26,24 @@ def _p4_refs_wsl(repo_root: Path) -> str:
     return wsl_path(repo_root / BENCH_REL / "p4_refs.py")
 
 
+def _ref_zones_wsl(repo_root: Path) -> str:
+    return wsl_path(repo_root / BENCH_REL / "ref_zones.py")
+
+
+def zones_store(
+    files: list[Path],
+    *,
+    log_path: Path | None = None,
+    repo_root: Path | None = None,
+) -> None:
+    """Populate slow-zone arc intervals (``bench/ref_zones.py``) in place on store files."""
+    root = (repo_root or find_repo_root()).resolve()
+    paths = [Path(f).resolve() for f in files]
+    check_jsonl_hashes(paths, current_twin_hashes(root))
+    args = [_ref_zones_wsl(root), *[wsl_path(p) for p in paths]]
+    run_wsl_python(args, repo_root=root, log_path=log_path)
+
+
 def plan_store(
     *,
     task: str,
@@ -80,6 +98,8 @@ def plan_store(
     run_wsl_python(args, repo_root=root, log_path=log_path)
     if apply_band:
         band_store([target], log_path=log_path, repo_root=root)
+    if mode == "plan":
+        zones_store([target], log_path=log_path, repo_root=root)
 
     manifest = None
     if register:
@@ -87,7 +107,7 @@ def plan_store(
             task,
             store_id,
             [target],
-            planner=f"p4_refs.py {mode} (split={split}, for_gen={for_gen})",
+            planner=f"p4_refs.py {mode} (split={split}, for_gen={for_gen}, zones={mode == 'plan'})",
             seeds={"seed": seed, "n": n, "split": split, "mode": mode, "for_gen": for_gen},
             pkg_root=pkg_root,
             repo_root=root,
@@ -137,6 +157,7 @@ def near_store(
     run_wsl_python(args, repo_root=root, log_path=log_path)
     if apply_band:
         band_store([target], log_path=log_path, repo_root=root)
+    zones_store([target], log_path=log_path, repo_root=root)
 
     manifest = None
     if register:
@@ -144,7 +165,7 @@ def near_store(
             task,
             store_id,
             [target],
-            planner=f"p4_refs.py near (per_anchor={per_anchor}, band={apply_band})",
+            planner=f"p4_refs.py near (per_anchor={per_anchor}, band={apply_band}, zones=True)",
             seeds={"seed": seed, "per_anchor": per_anchor, "heldout": str(held)},
             pkg_root=pkg_root,
             repo_root=root,
