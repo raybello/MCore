@@ -42,7 +42,7 @@ gate:
   workers: 2
   keep_traj_margin_mm: 1.0
   exclude_test_only:
-    - heldout-stored-0012
+    - heldout-stored-0014
 
 publish:
   enabled: true
