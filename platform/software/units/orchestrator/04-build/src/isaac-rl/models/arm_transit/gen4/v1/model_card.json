@@ -1,0 +1,47 @@
+{
+  "model_id": "arm_transit/gen4/v1",
+  "task": "arm_transit",
+  "generation": 4,
+  "version": "v1",
+  "geometry": "fbef6b459b9172db",
+  "plan_rules": "dede1cecd902ca7a",
+  "checkpoint_name": "model_848.pt",
+  "checkpoint_sha256": "86227a5818fff4be12edad4d13b68b3344ca9d44ba8ab865fd8dd350acb8c726",
+  "weights_uri": "C:\\Users\\raymo\\orca\\workspaces\\MCore\\shrimpfish\\platform\\software\\units\\orchestrator\\04-build\\src\\isaac-rl\\runs\\arm_transit\\gen4_finetune\\gen4_pr2_it849\\checkpoints\\model_848.pt",
+  "parent_model": "arm_transit/gen3/v1",
+  "trained_at_hashes": {
+    "geometry": "fbef6b459b9172db",
+    "plan_rules": "dede1cecd902ca7a"
+  },
+  "gate_results": {
+    "passed": true,
+    "mode": "split",
+    "exit_bar": {
+      "success": 0.995,
+      "collision": 0.0,
+      "drop": 0.0
+    },
+    "allow_smoke_bar": false,
+    "excluded_test_only": [
+      "heldout-stored-0014"
+    ],
+    "metrics": {
+      "gated_success": 1.0,
+      "total_success": 0.99072,
+      "goal_deliveries": 2024,
+      "goal_delivery_episodes": 2024,
+      "vac_loss_safe_stops": 5,
+      "vac_loss_episodes": 24,
+      "gpu_only_flags": 41,
+      "native_red": 0,
+      "drop": 0,
+      "policy_only_fail": 0,
+      "cycle_faster_than_control": true
+    }
+  },
+  "training_gpu_hours": 1.3891,
+  "iterations": 849,
+  "git_commit": "e5aa72c4255e593b71a5a36bf9b497175f221006",
+  "created_at": "2026-12-28T21:35:54+00:00",
+  "notes": "Gen 4 Pareto speed-only controller gated at current twin hashes."
+}

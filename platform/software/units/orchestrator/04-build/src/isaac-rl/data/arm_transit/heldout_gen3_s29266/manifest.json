@@ -1,0 +1,35 @@
+{
+  "store_id": "heldout_gen3_s29266",
+  "task": "arm_transit",
+  "geometry": "fbef6b459b9172db",
+  "plan_rules": "dede1cecd902ca7a",
+  "planner": "p4_refs.py plan (split=heldout, for_gen=3, zones=True)",
+  "certificate": "mcore_twin_native interval proof (0.05 mm) + near-pair certificate",
+  "seeds": {
+    "seed": 29266,
+    "n": 200,
+    "split": "heldout",
+    "mode": "plan",
+    "for_gen": 3
+  },
+  "counts": {
+    "total_rows": 310,
+    "ok_rows": 285,
+    "by_status": {
+      "ok": 285,
+      "plan_failed": 24,
+      "band": 1
+    }
+  },
+  "files": {
+    "heldout.jsonl": {
+      "path": "heldout.jsonl",
+      "sha256": "048cb884a3e1224d4ed21ba5b17b63cd6b9ddc72c9433f315e87393668bd288b",
+      "bytes": 480420,
+      "rows": 310
+    }
+  },
+  "content_hash": "00fadcfe73ff51f7",
+  "created_at": "2026-12-28T02:42:43+00:00",
+  "notes": ""
+}

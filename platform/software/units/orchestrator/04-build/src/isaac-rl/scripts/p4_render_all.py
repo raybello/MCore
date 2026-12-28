@@ -44,7 +44,6 @@ def main() -> None:
     gens = sorted((p for p in RUNS.glob("gen*") if p.name[3:].isdigit() and (p / "metrics.jsonl").exists()),
                   key=lambda p: int(p.name[3:]))
     if a.cpu:
-        run("-m", "mcore_isaac_rl.cli", "docs", "generate")
         run("scripts/p4_vacuum_envelope.py")
         if (RUNS / "gen0_stall" / "metrics.jsonl").exists():
             run("scripts/studies/p4_stall.py")
@@ -72,6 +71,7 @@ def main() -> None:
             if (p / "tracking.json").exists():
                 run("scripts/p4_tracking.py", "--plot", str(p / "tracking.json"))
         run("scripts/p4_report.py")
+        run("-m", "mcore_isaac_rl.cli", "docs", "generate")
     if a.gifs:
         for p in gens:
             if (p / "rollouts.json").exists():

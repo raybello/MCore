@@ -34,7 +34,7 @@ flowchart TD
 
 Each model card under `isaac-rl/models/<task>/gen<N>/<version>/model_card.json` records:
 
-* `model_id` (e.g. `arm_transit/gen2/v1`), `parent_model`, `generation`, `version`
+* `model_id` (e.g. `arm_transit/gen2/v1`, `arm_transit/gen3/v1`, `arm_transit/gen4/v1`), `parent_model`, `generation`, `version`
 * `geometry` and `plan_rules` hashes (plus `trained_at_hashes` when re-gated at a newer geometry)
 * `checkpoint_name`, `checkpoint_sha256`, `weights_uri` (local `.work` or GitHub release asset)
 * `gate_results`, `training_gpu_hours`, `iterations`, `git_commit`, `created_at`

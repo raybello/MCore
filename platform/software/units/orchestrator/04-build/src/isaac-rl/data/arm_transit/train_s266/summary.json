@@ -1,0 +1,32 @@
+{
+ "plane_item": "MCORE-266",
+ "geometry": "fbef6b459b9172db",
+ "plan_rules": "dede1cecd902ca7a",
+ "files": {
+  "train.jsonl": 1759846
+ },
+ "store_bytes": 1759846,
+ "groups": {
+  "train:random": {
+   "pairs": 1200,
+   "status": {
+    "ok": 1106,
+    "plan_failed": 93,
+    "proof_failed": 1
+   },
+   "ok": 1106,
+   "cpu_h": 27.375,
+   "job_wall_h": 27.441,
+   "plan_s_mean": 74.05,
+   "plan_s_p95": 325.79,
+   "intervals": 220761,
+   "bisected": 36,
+   "min_margin_mm": 0.0,
+   "planner_failure_rate": 0.0775,
+   "proof_failed": 1,
+   "ref_s_mean": 3.176,
+   "band": 0
+  }
+ },
+ "cpu_h_total": 27.375
+}

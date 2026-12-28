@@ -11,7 +11,7 @@ data:
   train_stores:
     - train_s266
     - near_s1266
-  heldout_store: fresh
+  heldout_store: heldout_gen4_s19266
   heldout_plan:
     mode: plan
     n: 200
@@ -20,7 +20,7 @@ data:
     for_gen: 4
 
 training:
-  iterations: 500
+  iterations: 849
   chunk_size: 50
   num_envs: 2048
   seed: 266

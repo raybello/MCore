@@ -1,0 +1,33 @@
+{
+  "store_id": "near_s1266",
+  "task": "arm_transit",
+  "geometry": "fbef6b459b9172db",
+  "plan_rules": "dede1cecd902ca7a",
+  "planner": "p4_refs.py near + band + ref_zones",
+  "certificate": "mcore_twin_native interval proof (0.05 mm) + near-pair certificate",
+  "seeds": {
+    "seed": 1266,
+    "per_anchor": 6,
+    "heldout": "C:\\Users\\raymo\\orca\\workspaces\\MCore\\shrimpfish\\platform\\software\\units\\orchestrator\\04-build\\src\\isaac-rl\\data\\arm_transit\\heldout_gen3_s9266\\heldout.jsonl"
+  },
+  "counts": {
+    "total_rows": 252,
+    "ok_rows": 208,
+    "by_status": {
+      "ok": 208,
+      "plan_failed": 40,
+      "proof_failed": 4
+    }
+  },
+  "files": {
+    "near.jsonl": {
+      "path": "near.jsonl",
+      "sha256": "f7ba922d59fe09ba680418d829870def299d1d6e56bd1fb1329cb5d7161dcfdb",
+      "bytes": 371497,
+      "rows": 252
+    }
+  },
+  "content_hash": "9e1bbabd82a6aa4c",
+  "created_at": "2026-12-27T09:07:38+00:00",
+  "notes": ""
+}

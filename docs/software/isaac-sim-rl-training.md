@@ -8,13 +8,13 @@ Plane: [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (SW-ORC
 
 Every evaluated path is checked by `mcore_twin_native` on the strict twin and by the interval proof (intervals not proven contact-free are bisected to 0.05 mm of arc). Success needs the goal (or, after a vacuum loss, the paddle under the friction angle and stopped), a clean native check and proof, no drop and slip under 0.25 mm.
 
-| Gen | | gate | status | episodes | success | collision | violation | drop | slip > 0.25 mm | smallest margin [mm] | cycle [s] | intervals / bisected | GPU-h |
-|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| 0 | kinematic reach | 95.0 % | **PASS** | 194 | 99.5 % | 0.0 % | 0.5 % | 0.0 % | 0.0 % | -1.20 | 2.19 | 23228 / 3704 | 0.60 |
-| 1 | full static cell | 97.0 % | **PASS** | 278 | 100.0 % | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.00 | 4.82 | 321708 / 0 | 0.79 |
-| 2 | wafer-on-fork physics | 98.0 % | **PASS** | 152 | 100.0 % | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.00 | 5.25 | 191364 / 0 | 1.09 |
-| 3 | articulated cell, tool payloads, full DR | 99.0 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
-| 4 | Pareto cycle time | 99.5 % | **pending** | – | – | – | – | – | – | – | – | – / – | – |
+| Gen | | gate | status | episodes | success | goal deliveries | vac-loss safe stops | collision | violation | drop | slip > 0.25 mm | smallest margin [mm] | cycle [s] | intervals / bisected | GPU-h |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| 0 | kinematic reach | 95.0 % | **PASS** | 194 | 99.5 % | 193 / 194 | 0 / 0 | 0.0 % | 0.5 % | 0.0 % | 0.0 % | -1.20 | 2.19 | 23228 / 3704 | 0.60 |
+| 1 | full static cell | 97.0 % | **PASS** | 278 | 100.0 % | 278 / 278 | 0 / 0 | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.00 | 4.82 | 321708 / 0 | 0.79 |
+| 2 | wafer-on-fork physics | 98.0 % | **PASS** | 152 | 100.0 % | 152 / 152 | 0 / 0 | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.00 | 5.25 | 191364 / 0 | 1.09 |
+| 3 | articulated cell, tool payloads, full DR | 99.0 % | **PASS** | 2048 | 100.0 % | 2017 / 2017 | 10 / 31 | 0.0 % | 0.0 % | 0.0 % | 10.2 % | 0.00 | 6.05 | 119820 / 0 | 3.93 |
+| 4 | Pareto cycle time | 99.5 % | **PASS** | 2048 | 100.0 % | 2024 / 2024 | 5 / 24 | 0.0 % | 0.0 % | 0.0 % | 6.9 % | 0.00 | 6.10 | 153648 / 0 | 1.39 |
 
 ### Run provenance
 
@@ -23,6 +23,8 @@ Every evaluated path is checked by `mcore_twin_native` on the strict twin and by
 | 0 | `gen0` | Gen 0 · kinematic reach (residual, nominal) | `2902b8e2f58f` | pre-stamp | `model_99.pt` |
 | 1 | `gen1` | Gen 1 · full static cell (residual, nominal) | `012695cf0da3` | pre-stamp | `model_148.pt` |
 | 2 | `gen2` | Gen 2 · wafer-on-fork physics (residual, nominal) | `9594df79164b` | pre-stamp | `model_297.pt` |
+| 3 | `gen3_pr2` | Gen 3 · articulated cell, tool payloads, full DR (speed-only, DR) | `e5aa72c4255e` | `fbef6b459b9172db` / `dede1cecd902ca7a` | `model_699.pt` |
+| 4 | `gen4_pr2_it849` | Gen 4 · Pareto cycle time (speed-only, DR) | `e5aa72c4255e` | `fbef6b459b9172db` / `dede1cecd902ca7a` | `model_848.pt` |
 
 Superseded exploratory and failed Isaac runs (`gen0_stall`, `gen1_v1_failed`, `gen1_heuristic_gate`, `gen1_nominal`, `gen1_gap16`, `gen2_first116`, `gen2_regate`) are catalogued in [Design decisions](../simulation/framework/decisions.md#superseded-isaac-experiments).
 
@@ -30,7 +32,7 @@ Superseded exploratory and failed Isaac runs (`gen0_stall`, `gen1_v1_failed`, `g
 
 ![Training curves](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_training_curves.png)
 
-*Reward, cost and lambda, success, collision and violation, drop and slip, the smallest clearance, wafer slip and cycle time per PPO iteration, every generation on one axis. Latest: Gen 2 iteration 297, success 98.6 % (stochastic policy), lambda 0.75, 1.09 GPU-h.*
+*Reward, cost and lambda, success, collision and violation, drop and slip, the smallest clearance, wafer slip and cycle time per PPO iteration, every generation on one axis. Latest: Gen 4 iteration 848, success 98.3 % (stochastic policy), lambda 0.75, 1.39 GPU-h.*
 
 ![Training diagnostics](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_training_diagnostics.png)
 
@@ -49,6 +51,14 @@ Superseded exploratory and failed Isaac runs (`gen0_stall`, `gen1_v1_failed`, `g
 ![Gen 2 rollouts](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_gen2_rollouts.gif)
 
 *Gen 2 (wafer-on-fork physics): deterministic policy on the evaluation batch, native-checked; success 100.0 %, collision 0.0 %, 152 episodes.*
+
+![Gen 3 rollouts](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_gen3_rollouts.gif)
+
+*Gen 3 (articulated cell, tool payloads, full DR): deterministic policy on the evaluation batch, native-checked; success 100.0 %, collision 0.0 %, 2048 episodes.*
+
+![Gen 4 rollouts](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p4_gen4_rollouts.gif)
+
+*Gen 4 (Pareto cycle time): deterministic policy on the evaluation batch, native-checked; success 100.0 %, collision 0.0 %, 2048 episodes.*
 
 ## Gen 0 stall and the planner-guided residual (decision C+A)
 
@@ -157,6 +167,8 @@ Per successful held-out leg: the executed time against the planner reference's t
 | 0 | 193 | 2.19 | 1.563 | 0.716 (0.612-0.799) | 0 % | 0.0 |
 | 1 | 278 | 4.822 | 3.585 | 0.757 (0.665-0.815) | 0 % | 10.834 |
 | 2 | 152 | 5.246 | 3.479 | 0.679 (0.582-0.765) | 0 % | 54.684 |
+| 3 | 53 | 9.134 | 5.455 | 0.63 (0.552-0.785) | 0 % | 424.365 |
+| 4 | 67 | 9.337 | 5.174 | 0.626 (0.192-0.716) | 0 % | 364.964 |
 
 ## Domain randomisation (Gen 3 and Gen 4)
 
@@ -207,6 +219,8 @@ Not randomised: lighting, camera intrinsics (the transit policy sees no camera (
 | 0 | 194 | 23228 | 3704 | 5406 | 0 | 0 | 0 |
 | 1 | 278 | 321708 | 0 | 0 | 0 | 0 | 0 |
 | 2 | 152 | 191364 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 59 | 119820 | 0 | 0 | 0 | 0 | 0 |
+| 4 | 72 | 153648 | 0 | 0 | 0 | 0 | 0 |
 
 ## Design decisions
 
@@ -261,5 +275,17 @@ WSL: twin-native/bench/p4_refs.py plan --split train --n 1200 --seed 266 --out s
 P4_STORE=<store> P4_HELDOUT=<held-out> python .work/train_chunks.py 2 298 .work/p4/gen2 .work/p4/gen1/<final model>
 scripts/p4_gate.py --gen 2 --ckpt .work/p4/gen2/model_297.pt --out .work/p4/gen2/eval
 scripts/p4_publish_run.py --gen 2 --run .work/p4/gen2 --eval .work/p4/gen2/eval
+```
+
+Gen 3 (`runs/p4/gen3/manifest.json`, checkpoint `model_699.pt` sha256 `7af21ebe82b775f8`):
+
+```
+python -m mcore_isaac_rl.cli pipeline run experiments/arm_transit/gen3_finetune.yaml --run-id gen3_pr2
+```
+
+Gen 4 (`runs/p4/gen4/manifest.json`, checkpoint `model_848.pt` sha256 `86227a5818fff4be`):
+
+```
+python -m mcore_isaac_rl.cli pipeline run experiments/arm_transit/gen4_finetune.yaml --run-id gen4_pr2_it849
 ```
 
