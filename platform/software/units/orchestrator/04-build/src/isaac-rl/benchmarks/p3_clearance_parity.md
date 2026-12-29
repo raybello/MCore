@@ -1,40 +1,40 @@
 # Phase 3 · GPU clearance evaluator, safety invariants and CMDP (MCORE-265)
 
 - **Plane:** [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (SW-ORC), epic [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/)
-- **Timestamp (UTC):** `2026-12-24T03:16:35Z` · **Git SHA:** `eee64fb1ec3dcb166af1fff6d659c17a57361114` · **GPU:** NVIDIA GeForce RTX 5070 Ti · twin pack geometry `fbef6b459b9172db`
+- **Timestamp (UTC):** `2026-12-29T01:12:44Z` · **Git SHA:** `e6d50b4932677a94d81f61627c166db55ea5b951` · **GPU:** NVIDIA GeForce RTX 5070 Ti · twin pack geometry `fbef6b459b9172db`
 - **Exit criterion (0 false negatives vs `mcore_twin_native`):** **PASS** — 0 false negatives, 0 rule-selection mismatches, 0 twin pairs the evaluator does not check.
 
 > Training aid only. The authoritative shield is `mcore_orc.twin` / `mcore_twin_native` (ADR-0025); the evaluator is never in the path from a policy to the arm.
 
 ## 1. Parity on sampled cell states
 
-500 states, weighted toward the rule boundaries (`scripts/p3_parity_states.py`, native twin in WSL2: 30.1 states/s single-pose `check_path`). State kinds: boundary:ARM_OTHER_STATION 30, boundary:ARM_OWN_STATION 25, boundary:CRADLE_FIT 15, boundary:CRADLE_ZONE 15, boundary:DECK 2, boundary:JOINT_MARGIN 15, boundary:PAIR_RULE 20, boundary:SELF 8, boundary:SELF_NEAR 1, boundary:SHUTTER_BAND 15, boundary:SIGMA_MIN 15, boundary:STRUCT_ARM 25, boundary:STRUCT_DECK 9, boundary:STRUCT_ELC 10, boundary:STRUCT_ENC 20, boundary:TOOL_OTHER_STATION 25, boundary:TOOL_OWN_STATION 25, boundary:TOOL_RAISED_LID 20, boundary:WALLS 20, random 185.
+500 states, weighted toward the rule boundaries (`scripts/p3_parity_states.py`, native twin in WSL2: 28.8 states/s single-pose `check_path`). State kinds: boundary:ARM_OTHER_STATION 30, boundary:ARM_OWN_STATION 25, boundary:CRADLE_FIT 15, boundary:CRADLE_ZONE 15, boundary:DECK 2, boundary:JOINT_MARGIN 15, boundary:PAIR_RULE 20, boundary:SELF 10, boundary:SELF_NEAR 1, boundary:SHUTTER_BAND 15, boundary:SIGMA_MIN 15, boundary:STRUCT_ARM 25, boundary:STRUCT_DECK 10, boundary:STRUCT_ELC 10, boundary:STRUCT_ENC 20, boundary:TOOL_OTHER_STATION 25, boundary:TOOL_OWN_STATION 25, boundary:TOOL_RAISED_LID 20, boundary:WALLS 20, random 182.
 Evaluator models: link point spheres (the twin's icospheres, radius max(r, 1)/0.93), vendor link meshes (vertex + edge samples, spacing 0.5 mm) against the park cradle, tool meshes (face samples, covering radius <= 0.5 mm), the true wafer (0.55 mm, `wee_params.WAFER_T_MAX`; the twin uses a 0.6 mm prism). Distances are exact (to the covering radii) below rule + 5.0 mm, lower bounds above.
 
-**State level** (any twin violation): TP 374 · FP 8 · **FN 0** · TN 118.
+**State level** (any twin violation): TP 375 · FP 8 · **FN 0** · TN 117.
 
 | Rule class | TP | FP | FN | TN | worst disagreement where the twin is under its rule [mm] (n) | max evaluator above twin there [mm] |
 |---|---:|---:|---:|---:|---:|---:|
-| ARM_OTHER_STATION | 316 | 7 | **0** | 61921 | 1.115 (112) | -0.003 |
-| ARM_OWN_STATION | 73 | 1 | **0** | 9502 | 1.252 (28) | -0.002 |
-| TOOL_OTHER_STATION | 165 | 6 | **0** | 23715 | 1.338 (97) | -0.395 |
-| TOOL_OWN_STATION | 185 | 8 | **0** | 3140 | 1.292 (68) | -0.413 |
-| TOOL_RAISED_LID | 33 | 4 | **0** | 301 | 0.495 (28) | -0.390 |
-| PAIR_RULE | 27 | 9 | **0** | 1024 | 0.500 (21) | -0.380 |
-| STRUCT_ARM | 590 | 12 | **0** | 3791 | 0.691 (179) | +0.001 |
-| STRUCT_ENC | 1070 | 5 | **0** | 1105 | 0.731 (641) | +0.003 |
-| STRUCT_DECK | 43 | 0 | **0** | 55 | 0.502 (12) | -0.030 |
-| STRUCT_ELC | 53 | 0 | **0** | 107 | 0.733 (22) | -0.017 |
-| CRADLE_FIT | 0 | 0 | **0** | 356 | – | – |
-| CRADLE_ZONE | 159 | 2 | **0** | 761 | 0.498 (66) | -0.233 |
-| WALLS | 579 | 0 | **0** | 3628 | 0.030 (155) | +0.030 |
-| DECK | 8 | 0 | **0** | 2492 | 0.004 (4) | +0.004 |
-| SELF | 132 | 1 | **0** | 12816 | 0.502 (18) | -0.240 |
-| SELF_NEAR | 0 | 0 | **0** | 2500 | – | – |
-| JOINT_MARGIN | 110 | 0 | **0** | 390 | 0.000 (110) | +0.000 |
-| SHUTTER_BAND | 37 | 0 | **0** | 463 | – | – |
-| SIGMA_MIN | 46 | 0 | **0** | 454 | 0.000 (46) | +0.000 |
-| PADDLE_TILT | 47 | 0 | **0** | 453 | 0.000 (86) | +0.000 |
+| ARM_OTHER_STATION | 335 | 7 | **0** | 61938 | 1.115 (121) | -0.003 |
+| ARM_OWN_STATION | 74 | 1 | **0** | 9363 | 1.252 (29) | -0.002 |
+| TOOL_OTHER_STATION | 180 | 6 | **0** | 23374 | 1.338 (103) | -0.389 |
+| TOOL_OWN_STATION | 159 | 7 | **0** | 3014 | 1.292 (63) | -0.413 |
+| TOOL_RAISED_LID | 37 | 4 | **0** | 307 | 0.501 (32) | -0.390 |
+| PAIR_RULE | 27 | 9 | **0** | 1002 | 0.500 (21) | -0.380 |
+| STRUCT_ARM | 574 | 11 | **0** | 3911 | 0.691 (166) | -0.008 |
+| STRUCT_ENC | 996 | 6 | **0** | 1018 | 0.730 (577) | +0.002 |
+| STRUCT_DECK | 36 | 0 | **0** | 57 | 0.502 (13) | -0.008 |
+| STRUCT_ELC | 52 | 0 | **0** | 124 | 0.648 (27) | -0.089 |
+| CRADLE_FIT | 0 | 0 | **0** | 351 | – | – |
+| CRADLE_ZONE | 166 | 5 | **0** | 779 | 0.498 (74) | -0.233 |
+| WALLS | 583 | 0 | **0** | 3605 | 0.036 (150) | +0.036 |
+| DECK | 3 | 0 | **0** | 2497 | 0.003 (1) | -0.003 |
+| SELF | 143 | 4 | **0** | 12669 | 0.502 (20) | -0.237 |
+| SELF_NEAR | 0 | 1 | **0** | 2499 | – | – |
+| JOINT_MARGIN | 108 | 0 | **0** | 392 | 0.000 (108) | +0.000 |
+| SHUTTER_BAND | 32 | 0 | **0** | 468 | – | – |
+| SIGMA_MIN | 43 | 0 | **0** | 457 | 0.000 (43) | +0.000 |
+| PADDLE_TILT | 44 | 0 | **0** | 456 | 0.000 (88) | +0.000 |
 
 Where the twin is under its rule it has used its fine model (point spheres; the exact link mesh at the cradle), so the two answers are comparable: the evaluator is never more than 0.06 mm above the twin there (walls: the true wafer is 0.05 mm thinner than the twin's prism). Where the twin is at or above its rule it reports its grown-hull pre-check, a looser model, so the evaluator can read several mm more; both call those pairs clear. False positives come from the covering radii (<= 0.5 mm), the sphere radius rounding, and the vendor-mesh check at the cradle (section 4). The largest gap where the twin is under its rule is on the enclosure: the wafer against the roof panel, which has the FFU opening (not closed, so the winding-number sign reads points under the opening as partly inside), evaluator up to 5.5 mm lower: stricter, never laxer.
 
@@ -46,10 +46,10 @@ Boundary quotas not met (too few candidate pairs near the rule in the seed pool;
 
 | What | envs | time per call | states or env-steps / s | peak memory |
 |---|---:|---:|---:|---|
-| evaluator alone, parity states (boundary-heavy) | 256 | 0.37112 s | 689.8 states/s | torch 398.6 MiB |
-| evaluator alone, parity states (boundary-heavy) | 1024 | 1.2069 s | 848.5 states/s | torch 983.7 MiB |
-| CMDP core step (kinematic), transit states | 256 | 0.1601 s | 1599.0 env-steps/s | torch 220.3 MiB |
-| CMDP core step (kinematic), transit states | 1024 | 0.3301 s | 3102.1 env-steps/s | torch 802.4 MiB |
+| evaluator alone, parity states (boundary-heavy) | 256 | 0.34715 s | 737.4 states/s | torch 410.1 MiB |
+| evaluator alone, parity states (boundary-heavy) | 1024 | 1.18819 s | 861.8 states/s | torch 1002.1 MiB |
+| CMDP core step (kinematic), transit states | 256 | 0.1691 s | 1514.0 env-steps/s | torch 221.0 MiB |
+| CMDP core step (kinematic), transit states | 1024 | 0.331 s | 3094.1 env-steps/s | torch 802.4 MiB |
 | Isaac Lab DirectRLEnv (PhysX arm + core) | 256 | 0.364 s | 703.3 env-steps/s | GPU 0 4282 MiB (nvidia-smi) |
 | Isaac Lab DirectRLEnv (PhysX arm + core) | 1024 | 0.6966 s | 1469.9 env-steps/s | GPU 0 5372 MiB (nvidia-smi) |
 
@@ -99,9 +99,9 @@ Every value is read at run time; none is retyped. `twin_rules.load_twin_rules` r
 
 | Safety invariant | Value | Source |
 |---|---|---|
-| `tcp_speed_cap_mm_s` | 250.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:35` |
+| `tcp_speed_cap_mm_s` | 250.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:41` |
 | `tcp_speed_cap_adr_mm_s` | 250.0 | `00-program/decisions/ADR-0019-arm-cat1-stop-guard-locking-development-mode.md:32` |
-| `tcp_corridor_mm_s` | 20.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:35` |
+| `tcp_corridor_mm_s` | 20.0 | `platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:41` |
 | `cat1_decel_m_s2` | 2.0 | `00-program/interfaces/ICD-09-power-safety-signals.md:68` |
 | `cat1_decel_wafer_m_s2` | 1.0 | `00-program/interfaces/ICD-09-power-safety-signals.md:68` |
 | `k5_open_s` | 0.5 | `00-program/interfaces/ICD-09-power-safety-signals.md:68` |

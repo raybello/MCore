@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "plane_item": "MCORE-263",
-  "timestamp_utc": "2026-12-24T02:36:30Z",
-  "mcore_git_sha": "eee64fb1ec3dcb166af1fff6d659c17a57361114",
+  "timestamp_utc": "2026-12-29T00:31:22Z",
+  "mcore_git_sha": "e6d50b4932677a94d81f61627c166db55ea5b951",
   "transits_geometry_sha256": "fbef6b459b9172dba19d72069d87bca04afffb149b6e206d3ed96227830c65f6",
   "transits_geometry_hash16": "fbef6b459b9172db",
-  "build_wall_clock_s": 17.406,
+  "build_wall_clock_s": 17.989,
   "stage": {
     "meters_per_unit": 1.0,
     "up_axis": "Z",
@@ -701,8 +701,8 @@
       "source_kind": "glb",
       "placement_mode": "static_station",
       "prim_path": "/World/Units/FRM_BAS",
-      "parts": 29,
-      "triangles": 166936,
+      "parts": 69,
+      "triangles": 171640,
       "deck_pos_m": [
         0.0,
         0.0,
@@ -725,8 +725,8 @@
       "source_kind": "glb",
       "placement_mode": "static_station",
       "prim_path": "/World/Units/FRM_STD",
-      "parts": 124,
-      "triangles": 42326,
+      "parts": 150,
+      "triangles": 51470,
       "deck_pos_m": [
         -0.294,
         0.006,

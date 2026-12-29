@@ -1,10 +1,10 @@
 {
   "plane_item": "MCORE-264",
   "epic_plane_item": "MCORE-261",
-  "timestamp_utc": "2026-12-24T02:40:16+00:00",
-  "mcore_git_sha": "eee64fb1ec3dcb166af1fff6d659c17a57361114",
+  "timestamp_utc": "2026-12-29T00:35:25+00:00",
+  "mcore_git_sha": "e6d50b4932677a94d81f61627c166db55ea5b951",
   "transits_geometry_hash16": "fbef6b459b9172db",
-  "elapsed_s": 152.08,
+  "elapsed_s": 155.93,
   "passed": true,
   "solver": {
     "solver_type": "TGS",
@@ -36,7 +36,7 @@
     },
     {
       "quantity": "Joint velocity cap 60 deg/s (1.047 rad/s), all joints",
-      "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:43 (SW-ORC value, marked UNVERIFIED for the real arm there)"
+      "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:50 (SW-ORC value, marked UNVERIFIED for the real arm there)"
     },
     {
       "quantity": "Joint acceleration / jerk caps",
@@ -44,7 +44,7 @@
     },
     {
       "quantity": "TCP speed classes 250 / 20 / 5 mm/s",
-      "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:35; 00-program/interfaces/ICD-03-wafer-handoff.md:100-102 (5 mm/s is a proposal, TBD-ARM-INT); stations/arm-station/units/arm-integration/02-design/design.md:75"
+      "source": "platform/software/units/orchestrator/02-design/orc/mcore_orc/devices/arm.py:41; 00-program/interfaces/ICD-03-wafer-handoff.md:100-102 (5 mm/s is a proposal, TBD-ARM-INT); stations/arm-station/units/arm-integration/02-design/design.md:75"
     },
     {
       "quantity": "TCP accel <= 1.0 m/s\u00b2, jerk <= 10 m/s\u00b3 with a wafer",

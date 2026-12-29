@@ -15,37 +15,37 @@
  "by_distance": {
   "30": {
    "pairs": 512,
-   "success": 0.8555,
+   "success": 0.8633,
    "violation": 0.0,
    "first_violation": {}
   },
   "60": {
    "pairs": 512,
-   "success": 0.8516,
+   "success": 0.8691,
    "violation": 0.0,
    "first_violation": {}
   },
   "92": {
    "pairs": 512,
-   "success": 0.7109,
+   "success": 0.7324,
    "violation": 0.0,
    "first_violation": {}
   },
   "120": {
    "pairs": 512,
-   "success": 0.7129,
+   "success": 0.6738,
    "violation": 0.0,
    "first_violation": {}
   },
   "150": {
    "pairs": 512,
-   "success": 0.6191,
+   "success": 0.6133,
    "violation": 0.0,
    "first_violation": {}
   },
   "180": {
    "pairs": 512,
-   "success": 0.6035,
+   "success": 0.6172,
    "violation": 0.0,
    "first_violation": {}
   }
@@ -56,5 +56,5 @@
   "goal_dist_deg": 92,
   "source": "runs/p4/gen0_stall/metrics.jsonl"
  },
- "wall_s": 420.3
+ "wall_s": 420.8
 }
