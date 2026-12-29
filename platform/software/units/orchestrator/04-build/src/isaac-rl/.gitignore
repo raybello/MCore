@@ -9,6 +9,8 @@
 *.onnx.data
 *.safetensors
 *.npz
+# Pure-NumPy exported SW-ORC timing policy weights (< 5 MB) are committed alongside policy_export.json
+!models/**/export/weights.npz
 
 # USD / Omniverse / PhysX caches & generated scenes
 *.usd

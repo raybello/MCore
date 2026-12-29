@@ -47,8 +47,8 @@ C:\venvs\mcore-orc\Scripts\python.exe -m pytest --cov
 
 * `mcore_isaac_rl/framework/` — `mcore-rl` framework (`hashes`, `schema`, `registries`, `runtime`, `doctor`, `data_ops`, `pipeline`, `export`, `study`, `doc_diagrams`) and `mcore_isaac_rl/cli.py`.
 * `experiments/<task>/*.yaml` — declarative experiment and sweep configs validated against `experiment.schema.json`.
-* `data/<task>/<store-id>/` — content-addressed reference store manifests (raw `.jsonl` git-ignored).
-* `models/<task>/gen<N>/<version>/` — committed JSON model cards (weights outside plain git).
+* `data/<task>/<store-id>/` — content-addressed reference store manifests (raw `.jsonl` git-ignored; durable copies archived outside worktrees at `C:\Users\raymo\mcore-artifacts\isaac-rl\data\`, override via `MCORE_RL_ARTIFACTS_DIR`).
+* `models/<task>/gen<N>/<version>/` — committed JSON model cards and `< 5 MB` pure-NumPy exported SW-ORC inference bundles (`export/policy_export.json` + `export/weights.npz`); full `.pt` checkpoints live in the durable RBPC archive (`C:\Users\raymo\mcore-artifacts\isaac-rl\models\`) and are retained for every registered model version and its parent chain. Never delete a training worktree before archiving and SHA-256 verifying its checkpoints, run logs, and stores.
 * `runs/p4/` — committed compact run summaries rendered by CI (`cell-render.yml`, `isaac-rl-visuals.yml`).
 * `scripts/` — Phase 1–3 generators, CI visual entry points (`p4_render_all.py`), thin legacy shims (`p4_train.py`, `p4_gate.py`, `p4_gate_split.py`, `p4_publish_run.py`), and `scripts/studies/` for standalone studies.
 

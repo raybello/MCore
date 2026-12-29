@@ -25,7 +25,8 @@
       "path": "train.jsonl",
       "sha256": "8695515e96ac58f401f236d21a635f58d5f93fb90117c718071a61b3b52316a3",
       "bytes": 1759846,
-      "rows": 1200
+      "rows": 1200,
+      "archive_path": "C:\\Users\\raymo\\mcore-artifacts\\isaac-rl\\data\\arm_transit\\train_s266\\train.jsonl"
     }
   },
   "content_hash": "c4139d40bbb30fd9",

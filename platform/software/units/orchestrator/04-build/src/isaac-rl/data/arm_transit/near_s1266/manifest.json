@@ -8,7 +8,7 @@
   "seeds": {
     "seed": 1266,
     "per_anchor": 6,
-    "heldout": "C:\\Users\\raymo\\orca\\workspaces\\MCore\\shrimpfish\\platform\\software\\units\\orchestrator\\04-build\\src\\isaac-rl\\data\\arm_transit\\heldout_gen3_s9266\\heldout.jsonl"
+    "heldout": "C:\\Users\\raymo\\mcore-artifacts\\isaac-rl\\data\\arm_transit\\heldout_gen3_s9266\\heldout.jsonl"
   },
   "counts": {
     "total_rows": 252,
@@ -24,7 +24,8 @@
       "path": "near.jsonl",
       "sha256": "f7ba922d59fe09ba680418d829870def299d1d6e56bd1fb1329cb5d7161dcfdb",
       "bytes": 371497,
-      "rows": 252
+      "rows": 252,
+      "archive_path": "C:\\Users\\raymo\\mcore-artifacts\\isaac-rl\\data\\arm_transit\\near_s1266\\near.jsonl"
     }
   },
   "content_hash": "9e1bbabd82a6aa4c",

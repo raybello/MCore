@@ -7,7 +7,7 @@
   "plan_rules": "dede1cecd902ca7a",
   "checkpoint_name": "model_699.pt",
   "checkpoint_sha256": "7af21ebe82b775f84319ce1323fad824dafc7817bedae655a3332ed6bb36c3d6",
-  "weights_uri": "C:\\Users\\raymo\\orca\\workspaces\\MCore\\shrimpfish\\platform\\software\\units\\orchestrator\\04-build\\src\\isaac-rl\\runs\\arm_transit\\gen3_finetune\\gen3_pr2\\checkpoints\\model_699.pt",
+  "weights_uri": "C:\\Users\\raymo\\mcore-artifacts\\isaac-rl\\models\\arm_transit\\gen3\\v1\\model_699.pt",
   "parent_model": "arm_transit/gen2/v1",
   "trained_at_hashes": {
     "geometry": "fbef6b459b9172db",

@@ -26,7 +26,8 @@
       "path": "heldout.jsonl",
       "sha256": "b440a5cd8d1d1e18af7a8db1ba082b4d9910257cf9db5cf9ad587ea162562f45",
       "bytes": 490022,
-      "rows": 310
+      "rows": 310,
+      "archive_path": "C:\\Users\\raymo\\mcore-artifacts\\isaac-rl\\data\\arm_transit\\heldout_gen4_s19266\\heldout.jsonl"
     }
   },
   "content_hash": "3067f17a3fc73c17",
