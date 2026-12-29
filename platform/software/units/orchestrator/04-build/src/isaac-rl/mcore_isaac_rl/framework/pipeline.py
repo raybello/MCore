@@ -40,6 +40,12 @@ from .hashes import (
     git_info,
     lock_sha256,
     sha256_file,
+    sha256_lf_file,
+)
+from .lifecycle import (
+    capture_hardware_info,
+    parse_lockfile_versions,
+    usd_manifest_sha256,
 )
 from .registries import (
     get_task,
@@ -174,6 +180,9 @@ def init_or_resume_run(
         "git_sha": gi["sha"],
         "git_dirty": gi["dirty"],
         "lock_sha256": lock_sha256(pkg),
+        "isaac_versions": parse_lockfile_versions(pkg),
+        "hardware": capture_hardware_info(),
+        "usd_manifest_sha256": usd_manifest_sha256(pkg),
         "train_seed": resolved["training"]["seed"],
         "gate_seed": resolved["gate"]["seed"],
         "parent_model": resolved.get("parent_model"),
@@ -900,6 +909,37 @@ def _stage_publish(
         )
         st = json.loads((rdir / "state.json").read_text(encoding="utf-8")) if (rdir / "state.json").exists() else {}
         trained_at = manifest.get("parent_model_hashes") if int(resolved["training"]["iterations"]) == 0 else None
+        resolved_cfg_p = rdir / "config.resolved.yaml"
+        exp_rel = str((resolved.get("_resolved") or {}).get("experiment_path") or "").replace("\\", "/") or None
+        cfg_sha = sha256_lf_file(resolved_cfg_p) if resolved_cfg_p.is_file() else None
+        raw_stores = manifest.get("input_stores") or {}
+        norm_stores: dict[str, Any] | None = {}
+        for skey, smeta in raw_stores.items():
+            role = "heldout" if skey.startswith("heldout:") else "train"
+            sid = skey.removeprefix("heldout:")
+            norm_stores[sid] = {
+                "content_hash": smeta["content_hash"],
+                "role": role,
+                "geometry": smeta["geometry"],
+                "plan_rules": smeta["plan_rules"],
+                "ok_rows": smeta.get("ok_rows"),
+            }
+        if not norm_stores:
+            norm_stores = None
+        scorecard_p = out_dir / "gate.json"
+        if not scorecard_p.is_file():
+            scorecard_p = gdir / "gate.json"
+        scorecard_uri: str | None = None
+        scorecard_sha: str | None = None
+        if scorecard_p.is_file():
+            try:
+                scorecard_uri = scorecard_p.resolve().relative_to(pkg.resolve()).as_posix()
+            except ValueError:
+                scorecard_uri = scorecard_p.as_posix()
+            scorecard_sha = sha256_lf_file(scorecard_p)
+        run_man_p = out_dir / "manifest.json"
+        run_man_uri = f"runs/p4/{slot}/manifest.json" if run_man_p.is_file() else None
+        parent_sha = (manifest.get("parent_model_hashes") or {}).get("checkpoint_sha256")
         register_model(
             card_id,
             ckpt,
@@ -907,8 +947,24 @@ def _stage_publish(
             training_gpu_hours=float(st.get("gpu_s", 0.0)) / 3600.0,
             iterations=int(st.get("iteration", 0)),
             parent_model=resolved.get("parent_model"),
+            parent_checkpoint_sha256=parent_sha,
             trained_at_hashes=trained_at,
             git_commit=manifest.get("git_sha"),
+            run_id=manifest.get("run_id"),
+            run_manifest_uri=run_man_uri,
+            experiment_config=exp_rel,
+            config_sha256=cfg_sha,
+            lock_sha256_val=manifest.get("lock_sha256") or lock_sha256(pkg),
+            isaac_versions=manifest.get("isaac_versions") or parse_lockfile_versions(pkg),
+            seeds={
+                "train": int(manifest.get("train_seed", resolved["training"]["seed"])),
+                "gate": int(manifest.get("gate_seed", resolved["gate"]["seed"])),
+            },
+            hardware=manifest.get("hardware") or capture_hardware_info(),
+            usd_manifest_sha256=manifest.get("usd_manifest_sha256") or usd_manifest_sha256(pkg),
+            input_stores=norm_stores,
+            scorecard_uri=scorecard_uri,
+            scorecard_sha256=scorecard_sha,
             notes=str(reg.get("notes", "")),
             pkg_root=pkg,
             repo_root=root,

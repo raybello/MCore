@@ -14,19 +14,41 @@ Provides:
 from __future__ import annotations
 
 from .hashes import StaleHashError, check_hashes, current_twin_hashes
+from .lifecycle import (
+    ArchiveConflictError,
+    PromotionError,
+    ReproduceError,
+    archive_model,
+    promote_model,
+    reproduce_model,
+    rollback_model,
+    validate_model_card,
+    validate_registry,
+)
 from .registries import ModelCard, StoreManifest, TaskSpec, get_task, list_tasks, register_task
-from .schema import SchemaValidationError, load_experiment
+from .schema import SchemaValidationError, load_experiment, load_model_schema, validate_model_manifest
 
 __all__ = [
+    "ArchiveConflictError",
     "ModelCard",
+    "PromotionError",
+    "ReproduceError",
     "SchemaValidationError",
     "StaleHashError",
     "StoreManifest",
     "TaskSpec",
+    "archive_model",
     "check_hashes",
     "current_twin_hashes",
     "get_task",
     "list_tasks",
     "load_experiment",
+    "load_model_schema",
+    "promote_model",
     "register_task",
+    "reproduce_model",
+    "rollback_model",
+    "validate_model_card",
+    "validate_model_manifest",
+    "validate_registry",
 ]

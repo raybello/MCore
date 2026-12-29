@@ -5,7 +5,8 @@ Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) (Phase 
 [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) (Phase 2),
 [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (Phase 2b),
 [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (Phase 3),
-[MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (Phase 4) ·
+[MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (Phase 4),
+[MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) (Phase 5) ·
 Epic: [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) ·
 Decision: [ADR-0025](../../../../../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md)
 
@@ -23,9 +24,10 @@ All guides, generated references, and historical design decisions live in MkDocs
 * **[Quick start](../../../../../../docs/simulation/framework/quick-start.md)** — fresh RBPC login & clone to a gated smoke run
 * **[Machine setup and `mcore-rl doctor`](../../../../../../docs/simulation/framework/machine-setup.md)** — preset venvs, WSL native twin stamp, vendor meshes, assets
 * **[Experiment config reference](../../../../../../docs/simulation/framework/config-reference.md)** — auto-generated from `experiment.schema.json`
+* **[Model manifest reference](../../../../../../docs/simulation/framework/model-manifest-reference.md)** — auto-generated from `model_manifest.schema.json`
 * **[CLI reference (`mcore-rl`)](../../../../../../docs/simulation/framework/cli-reference.md)** — auto-generated from the live parser
 * **[Data stores](../../../../../../docs/simulation/framework/data-stores.md)** · **[Training](../../../../../../docs/simulation/framework/training.md)** · **[Gates and exit bars](../../../../../../docs/simulation/framework/gates.md)** · **[Models & publishing](../../../../../../docs/simulation/framework/models-and-publishing.md)** · **[SW-ORC export](../../../../../../docs/simulation/framework/sw-orc-export.md)** · **[Adding a task](../../../../../../docs/simulation/framework/adding-a-task.md)** · **[Troubleshooting](../../../../../../docs/simulation/framework/troubleshooting.md)**
-* **[Design decisions (Phases 0–4 history)](../../../../../../docs/simulation/framework/decisions.md)** — rationale moved out of this README
+* **[Design decisions (Phases 0–5 history)](../../../../../../docs/simulation/framework/decisions.md)** — rationale moved out of this README
 * **[Live Phase 4 results page](../../../../../../docs/software/isaac-sim-rl-training.md)** — generated from `runs/p4/` (never hand-edited)
 
 ## Quick command summary (RBPC)
@@ -39,16 +41,20 @@ C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli doctor
 # 2. Run the end-to-end smoke pipeline (data -> train -> native gate)
 C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli pipeline run experiments\arm_transit\smoke.yaml
 
-# 3. Run CPU unit tests (no GPU / Isaac required)
+# 3. Validate committed model cards, registry_state.json, and reproduce hashes (CPU-only, CI-safe)
+C:\venvs\mcore-orc\Scripts\python.exe -m mcore_isaac_rl.cli models validate --json
+C:\venvs\mcore-orc\Scripts\python.exe -m mcore_isaac_rl.cli reproduce arm_transit/gen4/v1 --verify-only
+
+# 4. Run CPU unit tests (no GPU / Isaac required)
 C:\venvs\mcore-orc\Scripts\python.exe -m pytest --cov
 ```
 
 ## Package layout
 
-* `mcore_isaac_rl/framework/` — `mcore-rl` framework (`hashes`, `schema`, `registries`, `runtime`, `doctor`, `data_ops`, `pipeline`, `export`, `study`, `doc_diagrams`) and `mcore_isaac_rl/cli.py`.
+* `mcore_isaac_rl/framework/` — `mcore-rl` framework (`hashes`, `schema`, `model_manifest.schema.json`, `registries`, `lifecycle`, `runtime`, `doctor`, `data_ops`, `pipeline`, `export`, `study`, `doc_diagrams`) and `mcore_isaac_rl/cli.py`.
 * `experiments/<task>/*.yaml` — declarative experiment and sweep configs validated against `experiment.schema.json`.
 * `data/<task>/<store-id>/` — content-addressed reference store manifests (raw `.jsonl` git-ignored; durable copies archived outside worktrees at `C:\Users\raymo\mcore-artifacts\isaac-rl\data\`, override via `MCORE_RL_ARTIFACTS_DIR`).
-* `models/<task>/gen<N>/<version>/` — committed JSON model cards and `< 5 MB` pure-NumPy exported SW-ORC inference bundles (`export/policy_export.json` + `export/weights.npz`); full `.pt` checkpoints live in the durable RBPC archive (`C:\Users\raymo\mcore-artifacts\isaac-rl\models\`) and are retained for every registered model version and its parent chain. Never delete a training worktree before archiving and SHA-256 verifying its checkpoints, run logs, and stores.
+* `models/<task>/gen<N>/<version>/` — committed Draft 2020-12 schema-validated JSON model cards (`model_card.json`), append-only lifecycle audit log (`models/<task>/registry_state.json`), and `< 5 MB` pure-NumPy exported SW-ORC inference bundles (`export/policy_export.json` + `export/weights.npz`); full `.pt` checkpoints live in the durable RBPC archive (`C:\Users\raymo\mcore-artifacts\isaac-rl\models\`) and are retained for every registered model version and its parent chain. Never delete a training worktree before archiving (`mcore-rl models archive`) and SHA-256 verifying its checkpoints, run logs, and stores.
 * `runs/p4/` — committed compact run summaries rendered by CI (`cell-render.yml`, `isaac-rl-visuals.yml`).
 * `scripts/` — Phase 1–3 generators, CI visual entry points (`p4_render_all.py`), thin legacy shims (`p4_train.py`, `p4_gate.py`, `p4_gate_split.py`, `p4_publish_run.py`), and `scripts/studies/` for standalone studies.
 
@@ -59,3 +65,4 @@ C:\venvs\mcore-orc\Scripts\python.exe -m pytest --cov
 * **Phase 2 / 2b (`MCORE-264`, `MCORE-270`):** 3-pad PhysX 5 wafer contact, vacuum retention, B601-DM dynamics, and deterministic RTX cameras (`cam-scope`, `cam-up`, `cam-spare`).
 * **Phase 3 (`MCORE-265`):** GPU clearance engine with 0 false negatives against `mcore_twin_native` and CMDP core.
 * **Phase 4 (`MCORE-266`):** Gen 0–4 curriculum under drive mode (c) with speed floor, slow zones (`ref_zones.py` + `0.12 rad/s` + conditional `1.0 s` `s = 0` settle), the `mcore-rl` config-driven framework, registered Gen 3 (`arm_transit/gen3/v1`) and Gen 4 (`arm_transit/gen4/v1`) controllers passing all fresh paired split gates at `100.0 %` goal deliveries (`0` red, `0` drop, faster than TOPP-RA), and pure-NumPy SW-ORC export behind `mcore_orc.timing.POLICY_SLOT` (`"rl-policy"`).
+* **Phase 5 (`MCORE-267`):** Immutable Draft 2020-12 `model_manifest.schema.json` validated in CI, real-source provenance backfilled on `gen2/v1` (`retired`), `gen3/v1` (`staging`), and `gen4/v1` (`candidate`), append-only promotion/rollback CLI (`models validate | promote | rollback | archive` backed by `models/<task>/registry_state.json`, never altering `mcore_orc.timing.DEFAULT == "classic"`), and `mcore-rl reproduce` (`--verify-only` in CI, `--execute` manual RBPC).

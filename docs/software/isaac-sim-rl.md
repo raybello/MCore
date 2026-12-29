@@ -4,7 +4,9 @@ Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) (Phase 
 [MCORE-263](https://plane.raybello.com/voltpak/browse/MCORE-263/) (Phase 1),
 [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) (Phase 2),
 [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (Phase 2b),
-[MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (Phase 3) ·
+[MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (Phase 3),
+[MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (Phase 4),
+[MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) (Phase 5) ·
 Epic: [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) ·
 Decision: [ADR-0025](../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md)
 
@@ -43,8 +45,8 @@ ADR-0014, ADR-0019) are strictly independent of both SW-ORC and any RL policy.
 | **Phase 2** | [MCORE-264](https://plane.raybello.com/voltpak/browse/MCORE-264/) | PR #101 | PhysX 5 TGS wafer-on-fork slip/tilt, dual-regime vacuum retention, B601-DM dynamics |
 | **Phase 2b** | [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) | PR #105 | Step 0 lid/dock/gate_check fixes; realtime RTX cameras (`PRS-OPT`, `FDR-UPC`, `cam-spare`), SW-VIS on rendered frames, live SW-ORC/SW-UI bridge |
 | **Phase 3** | [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) | PR #106 | GPU twin-rule evaluator (0 false negatives vs `mcore_twin_native`), SAF-HAZ / ICD-09 invariants, CMDP core and Isaac Lab env; Step 0 (CTS lid vs park cradle) resolved by ARM-INT option A′ ([MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/)) |
-| **Phase 4** | [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) | — | `MCoreArmTransit-v0` (Isaac Lab, RSL-RL PPO + Lagrangian), Gen 0–4 curriculum & full DR; planner-guided residual after the Gen 0 stall (decision C+A); results on [Isaac Sim RL training](isaac-sim-rl-training.md) |
-| **Phase 5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | — | Model registry, generation versioning & reproducibility manifests |
+| **Phase 4** | [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) | PRs #138, #147, #148 | `MCoreArmTransit-v0` (Isaac Lab, RSL-RL PPO + Lagrangian), `mcore-rl` framework, Gen 0–4 curriculum & full DR passing fresh split gates, pure-NumPy SW-ORC `rl-policy` export; results on [Isaac Sim RL training](isaac-sim-rl-training.md) |
+| **Phase 5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | Active PR | Immutable Draft 2020-12 `model_manifest.schema.json` validated in CI, append-only promotion/rollback CLI (`models validate / promote / rollback / archive`), `mcore-rl reproduce --verify-only` / `--execute`, durable SHA-256 archive (`C:\Users\raymo\mcore-artifacts\isaac-rl\`) |
 | **Phase 6** | [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) | — | Independent validation harness, 10k MC stress & C++ twin parity |
 | **Phase 7** | [MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/) | — | Runtime safety shield, SW-ORC/SW-UI ONNX integration & sim-to-real calibration |
 
@@ -331,6 +333,42 @@ the interval-proof counts are on **[Isaac Sim RL training](isaac-sim-rl-training
   * **No training** until the owner has decided the re-plan table (Q18).
 * **The store and the grading run in WSL** (`twin-native/bench/p4_refs.py`, `policy_eval.py`); training and the
   rollouts on the RBPC GPU (`scripts/p4_train.py`, `p4_gate.py`).
+
+---
+
+## Phase 5 · Model registry, promotion CLI and reproducibility ([MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/))
+
+Phase 5 turns the committed `models/<task>/gen<N>/<version>/model_card.json` registry into a CI-validated,
+cryptographically verifiable lifecycle and reproducibility pipeline without introducing MLflow, DVC, Git-LFS,
+ONNX, or TorchScript dependencies (rationale recorded in [Design decisions](../simulation/framework/decisions.md)):
+
+* **Immutable JSON Schema (`model_manifest.schema.json`):** Draft 2020-12 schema validated in `code-units.yml`
+  via `mcore-rl models validate`. New `schema_version: 1` cards must record complete provenance (lineage, git commit,
+  resolved config SHA-256, `requirements-lock.txt` SHA-256, Isaac/PyTorch/RSL-RL versions, train/gate seeds,
+  training host hardware/driver telemetry, USD manifest SHA-256, content-addressed `input_stores`, gate scorecard
+  SHA-256, and pure-NumPy export bundle + cross-platform deterministic probe SHA-256). Historical pre-Phase-5 cards
+  (`legacy_pre_schema_v1: true`) record `null` with an explicit `not_recorded:` reason for fields not captured at
+  training time rather than reconstructing them.
+* **Committed registry stages:** `arm_transit/gen4/v1` is at `candidate` (passed both fresh split gates and pure-NumPy
+  export verification at current twin hashes), `arm_transit/gen3/v1` is at `staging`, and `arm_transit/gen2/v1` is
+  `retired` (superseded pre-#129 geometry `a4c935d2cd3b07d5`, retained for `gen3/v1` parent lineage). Nothing enters
+  `production` until a verified Phase 6 scorecard ([MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/)) exists.
+* **Registry state vs SW-ORC runtime default:** Promoting a model to `candidate` or `production` updates only
+  `model_card.json` and the strictly append-only `models/<task>/registry_state.json` audit log (rollbacks append a new
+  record and never rewrite prior history). It never alters `mcore_orc.timing.DEFAULT` (`"classic"`) or switches what
+  `SW-ORC` runs.
+* **Non-destructive archive (`mcore-rl models archive`):** Copies and SHA-256 verifies checkpoints and run logs into
+  `C:\Users\raymo\mcore-artifacts\isaac-rl\` (`MCORE_RL_ARTIFACTS_DIR`), never deletes files, and stops with an error
+  if a destination file already exists with a different SHA-256.
+* **Reproducibility (`mcore-rl reproduce`):** `--verify-only` runs in CI to verify schema, hashes, lineage, stores,
+  and deterministic export probes; `--execute` is refused in CI and runs manually on RBPC (typical cost: 1.1–3.9 GPU-h
+  training, ~0.8 GPU-h + ~2.0 WSL CPU-h per split gate, up to ~60.1 CPU-h if re-planning stores; `< 5 s` with
+  `--export-only`).
+
+![Model registry lifecycle, append-only promotion and rollback, and reproducibility flow](../simulation/framework/img/model-lifecycle.svg)
+
+See [Models and publishing](../simulation/framework/models-and-publishing.md) and the auto-generated
+[Model manifest reference](../simulation/framework/model-manifest-reference.md).
 
 ---
 

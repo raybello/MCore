@@ -1,17 +1,64 @@
 {
+  "schema_version": 1,
   "model_id": "arm_transit/gen3/v1",
   "task": "arm_transit",
   "generation": 3,
   "version": "v1",
+  "stage": "staging",
+  "legacy_pre_schema_v1": true,
   "geometry": "fbef6b459b9172db",
   "plan_rules": "dede1cecd902ca7a",
+  "trained_at_hashes": {
+    "geometry": "fbef6b459b9172db",
+    "plan_rules": "dede1cecd902ca7a"
+  },
   "checkpoint_name": "model_699.pt",
   "checkpoint_sha256": "7af21ebe82b775f84319ce1323fad824dafc7817bedae655a3332ed6bb36c3d6",
   "weights_uri": "C:\\Users\\raymo\\mcore-artifacts\\isaac-rl\\models\\arm_transit\\gen3\\v1\\model_699.pt",
   "parent_model": "arm_transit/gen2/v1",
-  "trained_at_hashes": {
-    "geometry": "fbef6b459b9172db",
-    "plan_rules": "dede1cecd902ca7a"
+  "parent_checkpoint_sha256": "1a0a0ce5006ed5ba46689e4e3bce0077b4025f3930b3730357deebc5856880b4",
+  "git_commit": "f93167d2aaf1fee2c3a5cf505e778b2a22718d91",
+  "run_id": "gen3_pr2",
+  "run_manifest_uri": "runs/p4/gen3/manifest.json",
+  "experiment_config": "experiments/arm_transit/gen3_finetune.yaml",
+  "config_sha256": "badcd925d33af94ba3e58a774cb3f1331e309f7b7317acc60970009be179c5e9",
+  "lock_sha256": "d25dabbd61f68ec1f73b756244b957f4939060e1c020aee1737c557558092ad3",
+  "isaac_versions": {
+    "isaac_sim": "5.1.0.0",
+    "isaac_lab": "v2.3.2 (37ddf626871758333d6ed89cf64ad702aef127d0)",
+    "rsl_rl": "3.1.2",
+    "torch": "2.7.0+cu128",
+    "warp": "1.20.1",
+    "source": "requirements-lock.txt (sha256 d25dabbd61f68ec1)"
+  },
+  "seeds": {
+    "train": 266,
+    "gate": 29266
+  },
+  "hardware": null,
+  "usd_manifest_sha256": null,
+  "input_stores": {
+    "train_s266": {
+      "content_hash": "c4139d40bbb30fd9",
+      "role": "train",
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "ok_rows": 1106
+    },
+    "near_s1266": {
+      "content_hash": "9e1bbabd82a6aa4c",
+      "role": "train",
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "ok_rows": 208
+    },
+    "heldout_gen3_s29266": {
+      "content_hash": "00fadcfe73ff51f7",
+      "role": "heldout",
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "ok_rows": 285
+    }
   },
   "gate_results": {
     "passed": true,
@@ -39,9 +86,17 @@
       "cycle_faster_than_control": null
     }
   },
+  "scorecard_uri": "runs/p4/gen3/gate.json",
+  "scorecard_sha256": "bc3c799a904f28c96921c56f77f4dd5324379e49425b2f4011eb95012080d747",
   "training_gpu_hours": 3.9293,
   "iterations": 700,
-  "git_commit": "f93167d2aaf1fee2c3a5cf505e778b2a22718d91",
   "created_at": "2026-12-28T05:13:59+00:00",
-  "notes": "Gen 3 speed-only fine-tune under drive mode (c) at current twin hashes."
+  "notes": "Gen 3 speed-only fine-tune under drive mode (c) at current twin hashes.",
+  "export_uri": null,
+  "export": null,
+  "phase6_validation": null,
+  "not_recorded": {
+    "hardware": "not_recorded: nvidia-smi/host telemetry was not captured in pre-schema-v1 run gen3_pr2",
+    "usd_manifest_sha256": "not_recorded: pre-schema-v1 run gen3_pr2 did not stamp benchmarks/p1_usd_manifest.json sha256"
+  }
 }

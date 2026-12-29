@@ -48,14 +48,15 @@ flowchart TD
 | [Quick start](quick-start.md) | Go from a fresh RBPC login and clean clone to a finished, natively gated smoke run. |
 | [Machine setup and doctor](machine-setup.md) | Verify RBPC preset venvs, GPU, WSL native twin stamp, vendor meshes, and assets. |
 | [Experiment config reference](config-reference.md) | Look up every schema-validated YAML key and `--set` override (auto-generated). |
+| [Model manifest reference](model-manifest-reference.md) | Look up every Draft 2020-12 `model_card.json` key, legacy backfill rule, and Phase 6 hook (auto-generated). |
 | [CLI reference](cli-reference.md) | Inspect every `mcore-rl` subcommand and flag (auto-generated). |
 | [Data stores](data-stores.md) | Plan, near-sample, band-filter, reprove, and hash-verify reference stores in WSL. |
 | [Training](training.md) | Run chunked resumable PPO + Lagrangian training with GPU-hour budgets and curves. |
 | [Gates and exit bars](gates.md) | Run GPU, native, and paired split gates, and interpret test-only contexts and failures. |
-| [Models and publishing](models-and-publishing.md) | Register model cards, publish run summaries, and keep CI visuals deduplicated. |
+| [Models and publishing](models-and-publishing.md) | Register model cards, validate schemas, promote/roll back, archive safely, and run `mcore-rl reproduce`. |
 | [Using a policy in SW-ORC](sw-orc-export.md) | Export to pure NumPy, register `rl-policy`, and verify the speed-class clamp. |
 | [Adding a new task](adding-a-task.md) | Register a new RL task (worked paddle-vacuum robustness example). |
 | [Troubleshooting](troubleshooting.md) | Diagnose and resolve stale hashes, twin mismatches, missing meshes, and runner locks. |
-| [Design decisions](decisions.md) | Review the Phase 0–4 Isaac Sim / Isaac Lab engineering rationale moved from the package README. |
+| [Design decisions](decisions.md) | Review the Phase 0–5 Isaac Sim / Isaac Lab engineering rationale moved from the package README. |
 
 Continue to [Quick start](quick-start.md) or view the live results in [Isaac Sim RL training](../../software/isaac-sim-rl-training.md).

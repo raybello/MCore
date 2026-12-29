@@ -220,6 +220,64 @@ def render_registries_svg() -> str:
     return "\n".join(out)
 
 
+def render_model_lifecycle_svg() -> str:
+    """SVG diagram of Phase 5 model lifecycle, append-only promotion/rollback, and reproducibility."""
+    w, h = 920, 275
+    out = [SVG_HEAD.format(w=w, h=h, title="Model registry lifecycle, promotion guardrails, rollback, and reproduce")]
+    out.append(
+        '  <text x="24" y="30" class="title">'
+        "Model Lifecycle, Append-Only Registry &amp; Reproducibility (MCORE-267)</text>"
+    )
+    out.append(
+        '  <text x="24" y="48" class="sub">'
+        "Validated against model_manifest.schema.json in CI; production is a registry state only "
+        "(mcore_orc.timing.DEFAULT stays 'classic').</text>"
+    )
+
+    stages = [
+        (24, 72, 190, 96, "box-accent", "1. staging", "mcore-rl publish",
+         "schema + SHA-256 card", "archive copies .pt safely"),
+        (254, 72, 200, 96, "box-safe", "2. candidate", "models promote --to candidate",
+         "fresh twin hashes + P4 gate", "NumPy export + probe SHA"),
+        (494, 72, 200, 96, "box-safe", "3. production", "models promote --to production",
+         "requires Phase 6 scorecard", "registry state only (no switch)"),
+        (734, 72, 162, 96, "box-warn", "retired", "models promote --to retired",
+         "stale geometry / superseded", "kept for parent lineage"),
+    ]
+    for idx, (x, y, bw, bh, cls, t1, t2, t3, t4) in enumerate(stages):
+        out.append(f'  <rect x="{x}" y="{y}" width="{bw}" height="{bh}" class="{cls}" />')
+        cx = x + bw / 2
+        out.append(f'  <text x="{cx:.1f}" y="{y + 24}" text-anchor="middle" class="lbl">{_esc(t1)}</text>')
+        out.append(f'  <text x="{cx:.1f}" y="{y + 44}" text-anchor="middle" class="mono">{_esc(t2)}</text>')
+        out.append(f'  <text x="{cx:.1f}" y="{y + 64}" text-anchor="middle" class="small">{_esc(t3)}</text>')
+        out.append(f'  <text x="{cx:.1f}" y="{y + 82}" text-anchor="middle" class="small">{_esc(t4)}</text>')
+        if idx < 2:
+            nx = stages[idx + 1][0]
+            ay = y + bh / 2
+            out.append(f'  <line x1="{x + bw + 2}" y1="{ay:.1f}" x2="{nx - 2}" y2="{ay:.1f}" class="arrow" />')
+
+    # Rollback arrow underneath candidate <-> production
+    out.append('  <path d="M 594 170 L 594 188 L 354 188 L 354 172" class="arrow" />')
+    out.append(
+        '  <text x="474" y="184" text-anchor="middle" class="mono">'
+        "models rollback (appends to registry_state.json; never rewrites history)</text>"
+    )
+
+    out.append('  <rect x="24" y="204" width="872" height="52" class="box" />')
+    out.append(
+        '  <text x="460" y="224" text-anchor="middle" class="lbl">'
+        "Verification &amp; Reproducibility: mcore-rl models validate  |  mcore-rl reproduce --verify-only (CI)  "
+        "|  --execute (manual RBPC)</text>"
+    )
+    out.append(
+        '  <text x="460" y="243" text-anchor="middle" class="small">'
+        "Durable archive (MCORE_RL_ARTIFACTS_DIR) stores .pt/runs/stores; pure-NumPy weights.npz (&lt; 5 MB) "
+        "committed for zero-PyTorch SW-ORC inference.</text>"
+    )
+    out.append("</svg>\n")
+    return "\n".join(out)
+
+
 def write_all_diagrams(out_dir: Path) -> list[Path]:
     """Write all framework SVG diagrams into ``out_dir`` and return their paths."""
     dest = Path(out_dir)
@@ -229,6 +287,7 @@ def write_all_diagrams(out_dir: Path) -> list[Path]:
         "safety-boundary.svg": render_safety_boundary_svg(),
         "curriculum-gates.svg": render_gates_curriculum_svg(),
         "registries-provenance.svg": render_registries_svg(),
+        "model-lifecycle.svg": render_model_lifecycle_svg(),
     }
     written: list[Path] = []
     for name, content in items.items():
@@ -263,7 +322,7 @@ def render_isaac_phase_status_markdown(repo_root: Path) -> str:
         "P2b": ("benchmarks/p2b_cameras.md", "p2b_cameras.md"),
         "P3": ("benchmarks/p3_clearance_parity.md", "p3_clearance_parity.md"),
         "P4": ("benchmarks/p4_gates.md", "p4_gates.md"),
-        "P5": ("models/arm_transit/gen2/v1/model_card.json", "model_card.json (registry)"),
+        "P5": ("mcore_isaac_rl/framework/model_manifest.schema.json", "model_manifest.schema.json"),
     }
 
     lines = [
@@ -293,7 +352,7 @@ def render_isaac_phase_status_markdown(repo_root: Path) -> str:
                     else "in progress (`mcore-rl` framework)"
                 )
             elif spec.phase == "P5":
-                status = "registry active (`mcore-rl` model cards)"
+                status = "verified (schema, promotion/rollback CLI, archive & reproduce)"
             else:
                 status = "verified"
         else:

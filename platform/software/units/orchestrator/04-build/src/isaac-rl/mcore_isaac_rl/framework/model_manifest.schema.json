@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcore.local/schemas/model_manifest.schema.json",
+  "title": "MCore RL Model Manifest (model_card.json)",
+  "description": "Immutable Draft 2020-12 schema for registered RL model cards under models/<task>/gen<N>/<version>/model_card.json (MCORE-267).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model_id",
+    "task",
+    "generation",
+    "version",
+    "stage",
+    "geometry",
+    "plan_rules",
+    "trained_at_hashes",
+    "checkpoint_name",
+    "checkpoint_sha256",
+    "weights_uri",
+    "parent_model",
+    "parent_checkpoint_sha256",
+    "git_commit",
+    "run_id",
+    "run_manifest_uri",
+    "experiment_config",
+    "config_sha256",
+    "lock_sha256",
+    "isaac_versions",
+    "seeds",
+    "hardware",
+    "usd_manifest_sha256",
+    "input_stores",
+    "gate_results",
+    "scorecard_uri",
+    "scorecard_sha256",
+    "training_gpu_hours",
+    "iterations",
+    "created_at",
+    "notes",
+    "export_uri",
+    "export",
+    "phase6_validation",
+    "not_recorded"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Model manifest schema version (must be 1)."
+    },
+    "model_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*/gen[0-9]+/v[0-9]+[a-z0-9._-]*$",
+      "description": "Canonical registry identifier (<task>/gen<N>/<version>)."
+    },
+    "task": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Registered task name (e.g. arm_transit)."
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4,
+      "description": "Curriculum generation index (0..4)."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v[0-9]+[a-z0-9._-]*$",
+      "description": "Monotonic version label within a generation (e.g. v1, v2)."
+    },
+    "stage": {
+      "type": "string",
+      "enum": ["staging", "candidate", "production", "retired"],
+      "description": "Registry lifecycle state. Production is a registry state only and never alters mcore_orc.timing.DEFAULT ('classic')."
+    },
+    "legacy_pre_schema_v1": {
+      "type": "boolean",
+      "default": false,
+      "description": "True only for pre-Phase-5 cards backfilled from historical runs where some provenance fields were not recorded at training time."
+    },
+    "geometry": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "16-hex SW-ORC cell geometry hash (mcore_orc.cell.geometry_hash) at which the model was gated."
+    },
+    "plan_rules": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "16-hex SW-ORC twin plan_rules hash (mcore_orc.twin.validator.plan_rules_hash) at which the model was gated."
+    },
+    "trained_at_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["geometry", "plan_rules"],
+      "description": "Twin hashes at which the checkpoint weights were trained (may differ from gated hashes only when explicitly re-gated).",
+      "properties": {
+        "geometry": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "plan_rules": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        }
+      }
+    },
+    "checkpoint_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Training checkpoint filename (e.g. model_848.pt)."
+    },
+    "checkpoint_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Full SHA-256 hex digest of the raw training checkpoint bytes."
+    },
+    "weights_uri": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Durable host archive path or artifact URI for the training checkpoint (never a temporary worktree path)."
+    },
+    "parent_model": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z][a-z0-9_]*/gen[0-9]+/v[0-9]+[a-z0-9._-]*$",
+      "description": "Optional parent model registry ID used to initialize this generation's weights."
+    },
+    "parent_checkpoint_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Full SHA-256 hex digest of the parent model checkpoint (required when parent_model is set)."
+    },
+    "git_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "40-hex MCore git commit SHA recorded when the model run was created or published."
+    },
+    "run_id": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Framework run ID under runs/<task>/<experiment>/<run-id>/."
+    },
+    "run_manifest_uri": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Package-relative path to the committed run summary manifest (e.g. runs/p4/gen4/manifest.json)."
+    },
+    "experiment_config": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Package-relative path to the declarative experiment YAML (e.g. experiments/arm_transit/gen4_finetune.yaml)."
+    },
+    "config_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "LF-normalized SHA-256 hex digest of the run's config.resolved.yaml (or experiment YAML when no resolved copy exists)."
+    },
+    "lock_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "LF-normalized SHA-256 hex digest of isaac-rl/requirements-lock.txt at training time."
+    },
+    "isaac_versions": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["isaac_sim", "isaac_lab", "rsl_rl", "torch"],
+      "description": "Pinned Isaac Sim, Isaac Lab, RSL-RL, PyTorch, and optional Warp versions from requirements-lock.txt / runtime.",
+      "properties": {
+        "isaac_sim": { "type": "string", "minLength": 1 },
+        "isaac_lab": { "type": "string", "minLength": 1 },
+        "rsl_rl": { "type": "string", "minLength": 1 },
+        "torch": { "type": "string", "minLength": 1 },
+        "warp": { "type": ["string", "null"] },
+        "source": { "type": ["string", "null"] }
+      }
+    },
+    "seeds": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["train", "gate"],
+      "description": "Deterministic training and gate evaluation RNG seeds.",
+      "properties": {
+        "train": { "type": "integer", "minimum": 0 },
+        "gate": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "hardware": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["gpu_name", "driver_version", "os", "python"],
+      "description": "Training host hardware and driver telemetry captured at run time (null with not_recorded reason only on legacy pre-schema-v1 cards).",
+      "properties": {
+        "gpu_name": { "type": "string", "minLength": 1 },
+        "driver_version": { "type": "string", "minLength": 1 },
+        "memory_total_mib": { "type": ["number", "null"], "minimum": 0 },
+        "os": { "type": "string", "minLength": 1 },
+        "python": { "type": "string", "minLength": 1 }
+      }
+    },
+    "usd_manifest_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "LF-normalized SHA-256 hex digest of benchmarks/p1_usd_manifest.json at training time."
+    },
+    "input_stores": {
+      "type": ["object", "null"],
+      "description": "Map of store ID to content-addressed store metadata used for training and held-out gating.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["content_hash", "role", "geometry", "plan_rules"],
+        "properties": {
+          "content_hash": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+          "role": { "type": "string", "enum": ["train", "heldout"] },
+          "geometry": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+          "plan_rules": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+          "ok_rows": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "gate_results": {
+      "type": "object",
+      "required": ["passed"],
+      "description": "Authoritative generation gate verdict (must pass native interval proof with 0 collisions and 0 drops for candidate promotion).",
+      "properties": {
+        "passed": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["gpu", "native", "split"] },
+        "allow_smoke_bar": { "type": "boolean" }
+      }
+    },
+    "scorecard_uri": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Package-relative path to the committed gate scorecard JSON (e.g. runs/p4/gen4/gate.json)."
+    },
+    "scorecard_sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "LF-normalized SHA-256 hex digest of scorecard_uri."
+    },
+    "training_gpu_hours": {
+      "type": "number",
+      "minimum": 0.0,
+      "description": "Cumulative GPU-hours spent training this checkpoint."
+    },
+    "iterations": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total PPO training iterations completed for this checkpoint."
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "ISO-8601 UTC timestamp when the model card was created."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Human-readable provenance and release notes."
+    },
+    "export_uri": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Package-relative path to the exported policy manifest (e.g. models/arm_transit/gen4/v1/export/policy_export.json)."
+    },
+    "export": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["format", "slot", "uri", "manifest_sha256", "weights_uri", "weights_sha256", "weights_bytes", "deterministic_probe_sha256"],
+      "description": "Exported SW-ORC inference bundle metadata. Uses pure-NumPy format by default; format is extensible for future architectures.",
+      "properties": {
+        "format": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "description": "Export bundle format identifier (e.g. mcore-rl-numpy-mlp-v1; extensible)."
+        },
+        "slot": {
+          "type": "string",
+          "pattern": "^(?!classic$)[a-z0-9][a-z0-9._-]*$",
+          "description": "Target mcore_orc.timing slot (never 'classic')."
+        },
+        "uri": { "type": "string", "minLength": 1 },
+        "manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "weights_uri": { "type": "string", "minLength": 1 },
+        "weights_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "weights_bytes": { "type": "integer", "minimum": 1, "maximum": 5242880 },
+        "deterministic_probe_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "phase6_validation": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["passed", "scorecard_uri", "scorecard_sha256", "validated_at", "geometry", "plan_rules"],
+      "description": "Phase 6 (MCORE-268) independent validation scorecard record; required (passed: true at fresh hashes) before promotion to production.",
+      "properties": {
+        "passed": { "type": "boolean" },
+        "scorecard_uri": { "type": "string", "minLength": 1 },
+        "scorecard_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "validated_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "geometry": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+        "plan_rules": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+      }
+    },
+    "not_recorded": {
+      "type": "object",
+      "description": "Map of field name -> 'not_recorded: <reason>' for fields unavailable on legacy_pre_schema_v1 cards. Must be empty on schema_version 1 cards.",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^not_recorded\\b"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "legacy_pre_schema_v1": { "const": true }
+    },
+    "required": ["legacy_pre_schema_v1"]
+  },
+  "then": {},
+  "else": {
+    "properties": {
+      "run_id": { "type": "string", "minLength": 1 },
+      "experiment_config": { "type": "string", "minLength": 1 },
+      "config_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "lock_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "isaac_versions": { "type": "object" },
+      "seeds": { "type": "object" },
+      "hardware": { "type": "object" },
+      "usd_manifest_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "input_stores": { "type": "object" },
+      "scorecard_uri": { "type": "string", "minLength": 1 },
+      "scorecard_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "not_recorded": { "maxProperties": 0 }
+    }
+  }
+}

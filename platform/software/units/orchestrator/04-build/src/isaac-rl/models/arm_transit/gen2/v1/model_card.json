@@ -1,18 +1,36 @@
 {
+  "schema_version": 1,
   "model_id": "arm_transit/gen2/v1",
   "task": "arm_transit",
   "generation": 2,
   "version": "v1",
+  "stage": "retired",
+  "legacy_pre_schema_v1": true,
   "geometry": "a4c935d2cd3b07d5",
   "plan_rules": "dede1cecd902ca7a",
-  "checkpoint_name": "model_297.pt",
-  "checkpoint_sha256": "1a0a0ce5006ed5ba46689e4e3bce0077b4025f3930b3730357deebc5856880b4",
-  "weights_uri": "C:\\Users\\raymo\\mcore-artifacts\\isaac-rl\\models\\arm_transit\\gen2\\v1\\model_297.pt",
-  "parent_model": null,
   "trained_at_hashes": {
     "geometry": "a4c935d2cd3b07d5",
     "plan_rules": "dede1cecd902ca7a"
   },
+  "checkpoint_name": "model_297.pt",
+  "checkpoint_sha256": "1a0a0ce5006ed5ba46689e4e3bce0077b4025f3930b3730357deebc5856880b4",
+  "weights_uri": "C:\\Users\\raymo\\mcore-artifacts\\isaac-rl\\models\\arm_transit\\gen2\\v1\\model_297.pt",
+  "parent_model": null,
+  "parent_checkpoint_sha256": null,
+  "git_commit": "9594df79164bdc0466b4d8696745880b94fd60c2",
+  "run_id": null,
+  "run_manifest_uri": "runs/p4/gen2/manifest.json",
+  "experiment_config": null,
+  "config_sha256": null,
+  "lock_sha256": null,
+  "isaac_versions": null,
+  "seeds": {
+    "train": 266,
+    "gate": 9266
+  },
+  "hardware": null,
+  "usd_manifest_sha256": null,
+  "input_stores": null,
   "gate_results": {
     "episodes": 152,
     "success": 1.0,
@@ -23,9 +41,23 @@
     "cycle_s_mean": 5.246,
     "passed": true
   },
+  "scorecard_uri": "runs/p4/gen2/eval_summary.json",
+  "scorecard_sha256": "80499ee23179ac42a9f148a3a4e4180decb42c0cf498fef3eb0726d3b5d541ca",
   "training_gpu_hours": 1.09,
   "iterations": 298,
-  "git_commit": "9594df79164bdc0466b4d8696745880b94fd60c2",
   "created_at": "2026-12-20T00:00:00+00:00",
-  "notes": "Committed Gen 2 wafer-on-fork baseline (runs/p4/gen2). Trained on pre-#129 geometry a4c935d2cd3b07d5; re-gated via experiments/arm_transit/gen2_repro.yaml at current geometry."
+  "notes": "Committed Gen 2 wafer-on-fork baseline (runs/p4/gen2). Trained on pre-#129 geometry a4c935d2cd3b07d5; retired after geometry update to fbef6b459b9172db and retained for arm_transit/gen3/v1 parent lineage.",
+  "export_uri": null,
+  "export": null,
+  "phase6_validation": null,
+  "not_recorded": {
+    "run_id": "not_recorded: pre-framework .work/p4/gen2 run had no mcore-rl run_id",
+    "experiment_config": "not_recorded: trained via legacy .work/train_chunks.py before mcore-rl experiment YAMLs",
+    "config_sha256": "not_recorded: no config.resolved.yaml existed for pre-framework Gen 2 run",
+    "lock_sha256": "not_recorded: runs/p4/gen2/manifest.json did not record requirements-lock.txt sha256",
+    "isaac_versions": "not_recorded: runs/p4/gen2/manifest.json did not record package versions or lock_sha256",
+    "hardware": "not_recorded: nvidia-smi/host telemetry was not captured in pre-schema-v1 Gen 2 run",
+    "usd_manifest_sha256": "not_recorded: trained on pre-#129 geometry a4c935d2cd3b07d5 without a stamped USD manifest hash",
+    "input_stores": "not_recorded: pre-registry store_train.jsonl was not content-addressed"
+  }
 }

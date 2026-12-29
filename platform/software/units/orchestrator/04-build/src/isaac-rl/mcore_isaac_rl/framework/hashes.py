@@ -170,6 +170,11 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def sha256_lf_file(path: Path) -> str:
+    """Return full LF-normalized SHA-256 hex digest of a text file (CRLF-invariant across OSes)."""
+    return hashlib.sha256(_lf_bytes(path)).hexdigest()
+
+
 def lock_sha256(pkg_root: Path | None = None) -> str | None:
     """Return LF-normalized SHA-256 hex digest of ``isaac-rl/requirements-lock.txt``."""
     root = pkg_root or Path(__file__).resolve().parents[2]

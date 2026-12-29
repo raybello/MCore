@@ -15,6 +15,14 @@ from .framework.doc_diagrams import sync_architecture_phase_status, write_all_di
 from .framework.doctor import doctor_passed, format_doctor_report, run_doctor
 from .framework.export import export_checkpoint, verify_exported_policy
 from .framework.hashes import current_twin_hashes
+from .framework.lifecycle import (
+    archive_model,
+    promote_model,
+    reproduce_model,
+    rollback_model,
+    validate_model_card,
+    validate_registry,
+)
 from .framework.pipeline import (
     _stage_gate,
     _stage_publish,
@@ -29,7 +37,7 @@ from .framework.pipeline import (
 )
 from .framework.registries import list_models, list_stores, resolve_model, resolve_store
 from .framework.runtime import EventLogger
-from .framework.schema import load_experiment, render_schema_markdown
+from .framework.schema import load_experiment, render_model_schema_markdown, render_schema_markdown
 from .framework.study import expand_sweep
 from .sources import find_repo_root
 
@@ -192,16 +200,135 @@ def build_parser() -> argparse.ArgumentParser:
     p_study.add_argument("--dry-run", action="store_true", help="Validate and list variants without running.")
 
     # models
-    p_mod = sub.add_parser("models", help="Inspect registered model cards.", **_fc)
-    p_mod.add_argument("--task", default=None)
-    p_mod.add_argument("--json", action="store_true")
+    p_mod = sub.add_parser(
+        "models",
+        help="Inspect, validate, promote, roll back, or archive registered model cards.",
+        **_fc,
+    )
+    p_mod.add_argument("--task", default=None, help="Filter by task when listing models.")
+    p_mod.add_argument("--json", action="store_true", help="Print structured JSON.")
+    msub = p_mod.add_subparsers(dest="models_cmd", required=False)
+
+    p_mlist = msub.add_parser("list", help="List committed model cards and their lifecycle stages.", **_fc)
+    p_mlist.add_argument("--task", default=None)
+    p_mlist.add_argument("--json", action="store_true")
+
+    p_mval = msub.add_parser(
+        "validate",
+        help="Validate model cards against model_manifest.schema.json, lineage, exports, and registry_state.json.",
+        **_fc,
+    )
+    p_mval.add_argument("--task", default=None, help="Optional task filter.")
+    p_mval.add_argument("--model", dest="model_id", default=None, help="Validate one model ID (<task>/gen<N>/<ver>).")
+    p_mval.add_argument(
+        "--verify-weights",
+        action="store_true",
+        help="Also verify raw .pt checkpoint SHA-256 on disk or in MCORE_RL_ARTIFACTS_DIR.",
+    )
+    p_mval.add_argument("--json", action="store_true", help="Print structured JSON.")
+
+    p_mprom = msub.add_parser(
+        "promote",
+        help=(
+            "Promote (staging -> candidate -> production) or retire a model card. "
+            "Registry state only: never changes mcore_orc.timing.DEFAULT ('classic') or what SW-ORC runs."
+        ),
+        **_fc,
+    )
+    p_mprom.add_argument("model_id", help="Registered model ID (<task>/gen<N>/<version>).")
+    p_mprom.add_argument(
+        "--to",
+        dest="target_stage",
+        required=True,
+        choices=["candidate", "production", "retired"],
+        help="Target lifecycle stage (production requires verified Phase 6 scorecard).",
+    )
+    p_mprom.add_argument("--reason", default="", help="Audit reason appended to registry_state.json.")
+    p_mprom.add_argument("--actor", default="operator", help="Actor name recorded in registry_state.json.")
+    p_mprom.add_argument("--verify-weights", action="store_true", help="Also verify raw .pt checkpoint SHA-256.")
+
+    p_mroll = msub.add_parser(
+        "rollback",
+        help=(
+            "Roll back candidate or production to the previous model. Appends an entry to "
+            "registry_state.json without rewriting history; never changes mcore_orc.timing.DEFAULT ('classic')."
+        ),
+        **_fc,
+    )
+    p_mroll.add_argument("--task", default="arm_transit", help="Registered task name (default: arm_transit).")
+    p_mroll.add_argument(
+        "--stage",
+        required=True,
+        choices=["candidate", "production"],
+        help="Lifecycle stage pointer to roll back.",
+    )
+    p_mroll.add_argument("--to", dest="to_model_id", default=None, help="Explicit model ID to restore.")
+    p_mroll.add_argument("--reason", default="", help="Audit reason appended to registry_state.json.")
+    p_mroll.add_argument("--actor", default="operator", help="Actor name recorded in registry_state.json.")
+    p_mroll.add_argument("--verify-weights", action="store_true", help="Also verify raw .pt checkpoint SHA-256.")
+
+    p_march = msub.add_parser(
+        "archive",
+        help=(
+            "Copy and SHA-256 verify a model checkpoint and optional run logs into MCORE_RL_ARTIFACTS_DIR. "
+            "Never deletes files and stops with an error if a destination exists with a different SHA-256."
+        ),
+        **_fc,
+    )
+    p_march.add_argument("model_id", help="Registered model ID (<task>/gen<N>/<version>).")
+    p_march.add_argument("--ckpt", type=Path, default=None, help="Explicit local checkpoint path to archive.")
+    p_march.add_argument("--run-dir", type=Path, default=None, help="Optional run directory logs/configs to archive.")
+    p_march.add_argument("--archive-root", type=Path, default=None, help="Override durable archive root.")
+    p_march.add_argument(
+        "--no-update-card",
+        action="store_true",
+        help="Do not update weights_uri in model_card.json after archiving.",
+    )
+
+    # reproduce
+    p_repro = sub.add_parser(
+        "reproduce",
+        help=(
+            "Verify (--verify-only, CI-safe) or rebuild (--execute, manual RBPC only; typical cost "
+            "1.1-3.9 GPU-h train, ~0.8 GPU-h + ~2.0 WSL CPU-h split gate, up to ~60 CPU-h if re-planning stores) "
+            "a registered model card from its manifest and check hashes."
+        ),
+        **_fc,
+    )
+    p_repro.add_argument("model_id", help="Registered model ID (<task>/gen<N>/<version>).")
+    mode_g = p_repro.add_mutually_exclusive_group()
+    mode_g.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="CPU-only CI verification of schema, hashes, lineage, stores, and deterministic export probe (default).",
+    )
+    mode_g.add_argument(
+        "--execute",
+        action="store_true",
+        help="Manual RBPC command (refused in CI): re-run pipeline or export from manifest and check hashes.",
+    )
+    p_repro.add_argument(
+        "--export-only",
+        action="store_true",
+        help="With --execute on RBPC: rebuild pure-NumPy export from archived .pt checkpoint and verify hashes.",
+    )
+    p_repro.add_argument(
+        "--require-checkpoint",
+        action="store_true",
+        help="Fail --verify-only if the raw .pt checkpoint is not present on this host.",
+    )
+    p_repro.add_argument("--run-id", default=None, help="Optional run ID when executing full reproduction.")
 
     # docs
-    p_docs = sub.add_parser("docs", help="Generate live Config Reference, CLI Reference, and SVG diagrams.", **_fc)
+    p_docs = sub.add_parser(
+        "docs",
+        help="Generate live Config Reference, Model Manifest Reference, CLI Reference, and SVG diagrams.",
+        **_fc,
+    )
     d2sub = p_docs.add_subparsers(dest="docs_cmd", required=True)
     p_dgen = d2sub.add_parser(
         "generate",
-        help="Regenerate config-reference.md, cli-reference.md, and SVG diagrams.",
+        help="Regenerate config-reference.md, model-manifest-reference.md, cli-reference.md, and SVG diagrams.",
         **_fc,
     )
     p_dgen.add_argument("--out-dir", type=Path, default=None, help="Target docs/simulation/framework directory.")
@@ -439,21 +566,91 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "models":
-        cards = [c.to_dict() for c in list_models(args.task)]
-        if args.json:
-            print(json.dumps(cards, indent=2))
-        else:
-            for c in cards:
-                print(
-                    f"{c['model_id']:28s} gen={c['generation']} "
-                    f"geom={c['geometry']} rules={c['plan_rules']} ckpt={c['checkpoint_name']}"
+        mcmd = getattr(args, "models_cmd", None)
+        if mcmd in (None, "list"):
+            cards = [c.to_dict() for c in list_models(args.task)]
+            if args.json:
+                print(json.dumps(cards, indent=2))
+            else:
+                for c in cards:
+                    print(
+                        f"{c['model_id']:24s} stage={c['stage']:10s} gen={c['generation']} "
+                        f"geom={c['geometry']} rules={c['plan_rules']} ckpt={c['checkpoint_name']}"
+                    )
+            return 0
+        if mcmd == "validate":
+            if args.model_id:
+                res = validate_model_card(
+                    args.model_id,
+                    verify_weights=args.verify_weights,
+                    pkg_root=PKG_ROOT,
+                    repo_root=root,
                 )
-        return 0
+            else:
+                res = validate_registry(
+                    args.task,
+                    verify_weights=args.verify_weights,
+                    pkg_root=PKG_ROOT,
+                    repo_root=root,
+                )
+            print(json.dumps(res, indent=2))
+            return 0 if res["ok"] else 1
+        if mcmd == "promote":
+            res = promote_model(
+                args.model_id,
+                args.target_stage,
+                reason=args.reason,
+                actor=args.actor,
+                verify_weights=args.verify_weights,
+                pkg_root=PKG_ROOT,
+                repo_root=root,
+            )
+            print(json.dumps(res, indent=2))
+            return 0
+        if mcmd == "rollback":
+            res = rollback_model(
+                args.task,
+                args.stage,
+                to_model_id=args.to_model_id,
+                reason=args.reason,
+                actor=args.actor,
+                verify_weights=args.verify_weights,
+                pkg_root=PKG_ROOT,
+                repo_root=root,
+            )
+            print(json.dumps(res, indent=2))
+            return 0
+        if mcmd == "archive":
+            res = archive_model(
+                args.model_id,
+                checkpoint_path=args.ckpt,
+                run_dir=args.run_dir,
+                archive_root=args.archive_root,
+                update_card_uri=not args.no_update_card,
+                pkg_root=PKG_ROOT,
+                repo_root=root,
+            )
+            print(json.dumps(res, indent=2))
+            return 0
+
+    if args.command == "reproduce":
+        res = reproduce_model(
+            args.model_id,
+            execute=bool(args.execute),
+            export_only=bool(args.export_only),
+            require_checkpoint=bool(args.require_checkpoint),
+            run_id=args.run_id,
+            pkg_root=PKG_ROOT,
+            repo_root=root,
+        )
+        print(json.dumps(res, indent=2))
+        return 0 if res["ok"] else 1
 
     if args.command == "docs" and args.docs_cmd == "generate":
         target_dir = args.out_dir or (root / "docs" / "simulation" / "framework")
         target_dir.mkdir(parents=True, exist_ok=True)
         (target_dir / "config-reference.md").write_text(render_schema_markdown(), encoding="utf-8")
+        (target_dir / "model-manifest-reference.md").write_text(render_model_schema_markdown(), encoding="utf-8")
         (target_dir / "cli-reference.md").write_text(render_cli_markdown(ap), encoding="utf-8")
         svgs = write_all_diagrams(target_dir / "img")
         arch_updated = None
@@ -461,6 +658,7 @@ def main(argv: list[str] | None = None) -> int:
             arch_updated = str(sync_architecture_phase_status(root))
         print(json.dumps({
             "config_reference": str(target_dir / "config-reference.md"),
+            "model_manifest_reference": str(target_dir / "model-manifest-reference.md"),
             "cli_reference": str(target_dir / "cli-reference.md"),
             "diagrams": [str(p) for p in svgs],
             "architecture_phase_status": arch_updated,

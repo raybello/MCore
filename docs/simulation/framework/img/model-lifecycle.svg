@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 275" role="img" aria-label="Model registry lifecycle, promotion guardrails, rollback, and reproduce">
+  <style>
+    text { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .title { font-size: 15px; font-weight: 700; fill: #1e293b; }
+    .sub { font-size: 11px; fill: #475569; }
+    .lbl { font-size: 12px; font-weight: 600; fill: #0f172a; }
+    .small { font-size: 10.5px; fill: #334155; }
+    .mono { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 10px; fill: #1e3a8a; }
+    .box { fill: #f8fafc; stroke: #334155; stroke-width: 1.5; rx: 8; }
+    .box-accent { fill: #eef2ff; stroke: #4f46e5; stroke-width: 1.8; rx: 8; }
+    .box-safe { fill: #ecfdf5; stroke: #059669; stroke-width: 1.8; rx: 8; }
+    .box-warn { fill: #fffbeb; stroke: #d97706; stroke-width: 1.8; rx: 8; }
+    .arrow { stroke: #475569; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+  </style>
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#475569" />
+    </marker>
+  </defs>
+  <rect width="920" height="275" fill="#ffffff" rx="10" />
+
+  <text x="24" y="30" class="title">Model Lifecycle, Append-Only Registry &amp; Reproducibility (MCORE-267)</text>
+  <text x="24" y="48" class="sub">Validated against model_manifest.schema.json in CI; production is a registry state only (mcore_orc.timing.DEFAULT stays 'classic').</text>
+  <rect x="24" y="72" width="190" height="96" class="box-accent" />
+  <text x="119.0" y="96" text-anchor="middle" class="lbl">1. staging</text>
+  <text x="119.0" y="116" text-anchor="middle" class="mono">mcore-rl publish</text>
+  <text x="119.0" y="136" text-anchor="middle" class="small">schema + SHA-256 card</text>
+  <text x="119.0" y="154" text-anchor="middle" class="small">archive copies .pt safely</text>
+  <line x1="216" y1="120.0" x2="252" y2="120.0" class="arrow" />
+  <rect x="254" y="72" width="200" height="96" class="box-safe" />
+  <text x="354.0" y="96" text-anchor="middle" class="lbl">2. candidate</text>
+  <text x="354.0" y="116" text-anchor="middle" class="mono">models promote --to candidate</text>
+  <text x="354.0" y="136" text-anchor="middle" class="small">fresh twin hashes + P4 gate</text>
+  <text x="354.0" y="154" text-anchor="middle" class="small">NumPy export + probe SHA</text>
+  <line x1="456" y1="120.0" x2="492" y2="120.0" class="arrow" />
+  <rect x="494" y="72" width="200" height="96" class="box-safe" />
+  <text x="594.0" y="96" text-anchor="middle" class="lbl">3. production</text>
+  <text x="594.0" y="116" text-anchor="middle" class="mono">models promote --to production</text>
+  <text x="594.0" y="136" text-anchor="middle" class="small">requires Phase 6 scorecard</text>
+  <text x="594.0" y="154" text-anchor="middle" class="small">registry state only (no switch)</text>
+  <rect x="734" y="72" width="162" height="96" class="box-warn" />
+  <text x="815.0" y="96" text-anchor="middle" class="lbl">retired</text>
+  <text x="815.0" y="116" text-anchor="middle" class="mono">models promote --to retired</text>
+  <text x="815.0" y="136" text-anchor="middle" class="small">stale geometry / superseded</text>
+  <text x="815.0" y="154" text-anchor="middle" class="small">kept for parent lineage</text>
+  <path d="M 594 170 L 594 188 L 354 188 L 354 172" class="arrow" />
+  <text x="474" y="184" text-anchor="middle" class="mono">models rollback (appends to registry_state.json; never rewrites history)</text>
+  <rect x="24" y="204" width="872" height="52" class="box" />
+  <text x="460" y="224" text-anchor="middle" class="lbl">Verification &amp; Reproducibility: mcore-rl models validate  |  mcore-rl reproduce --verify-only (CI)  |  --execute (manual RBPC)</text>
+  <text x="460" y="243" text-anchor="middle" class="small">Durable archive (MCORE_RL_ARTIFACTS_DIR) stores .pt/runs/stores; pure-NumPy weights.npz (&lt; 5 MB) committed for zero-PyTorch SW-ORC inference.</text>
+</svg>

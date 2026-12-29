@@ -1,11 +1,11 @@
 ---
 title: Design decisions
-description: Engineering rationale and historical design record for Phases 0-4 of isaac-rl.
+description: Engineering rationale and historical design record for Phases 0-5 of isaac-rl.
 ---
 
 # Design decisions
 
-Reference the key engineering decisions from Phases 0–4 of MCore's Isaac Sim / Isaac Lab RL pipeline, consolidated here from the legacy `isaac-rl/README.md` so the package README stays concise.
+Reference the key engineering decisions from Phases 0–5 of MCore's Isaac Sim / Isaac Lab RL pipeline, consolidated here from the legacy `isaac-rl/README.md` so the package README stays concise.
 
 ## Before you start
 
@@ -44,6 +44,17 @@ Read [ADR-0025](../../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.m
 * **Drive mode (c) & speed floor (coordinator decision 2026-12-21):** Leaking drive integral (`0.5 / s`) on at every speed plus online per-joint gravity feedforward correction reduces executed-vs-reference tracking displacement under ±15 % feedforward DR from 10.8 mm to 2.4 mm; speed floor `0.05` (3 deg/s) prevents creeping stalls.
 * **Leaky PI Lagrangian multiplier:** Updates on per-iteration episode cost rate `c` rather than unbounded cumulative cost so `lambda` relaxes smoothly to `0.5` as violations vanish.
 * **Framework (`mcore-rl`, owner decision 2026-12-25):** Replaces untracked `.work/` shell drivers and flat `p4_*.py` flags with schema-validated experiment YAMLs, task/store/model registries, single-twin WSL verification, and strict `(geometry, plan_rules)` hash refusal.
+
+### Phase 5 · Model registry, manifest schema & reproducibility ([MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/))
+
+* **Committed JSON manifests + SHA-256 durable archive over MLflow, DVC, and Git-LFS (coordinator decision 2026-12-28):**
+  * **MLflow skipped:** MCore's single-workstation (RBPC) training loop already records declarative experiment YAMLs (`experiments/`), compact committed JSON summaries (`runs/p4/`), `metrics.jsonl`, and CI-rendered MkDocs/SVG reports. Adding an MLflow server/SQLite tracking database and extra dependencies into RBPC's preset venvs adds maintenance overhead with no new capability.
+  * **DVC skipped:** Content-addressed `model_card.json` + `data/<task>/<store-id>/manifest.json` + `C:\Users\raymo\mcore-artifacts\isaac-rl\archive_manifest.json` with strict SHA-256 checks already keep heavy `.pt` / `.jsonl` / `.usd` files out of git with zero external dependencies or remote-storage plumbing.
+  * **Git-LFS skipped:** Avoids GitHub LFS storage/bandwidth quotas and silent pointer-checkout failures in CI. Committed pure-NumPy inference weights (`models/**/export/weights.npz`, 438 KB < 5 MB) keep CI and `SW-ORC` self-contained without LFS.
+* **Pure-NumPy export over ONNX and TorchScript (coordinator decision 2026-12-28):** `SW-ORC` already loads the committed 438 KB pure-NumPy MLP bundle behind `mcore_orc.timing.POLICY_SLOT` (`"rl-policy"`) with zero PyTorch or ONNX-runtime dependencies on the N100 cell PC and full CPU CI verification. ONNX and TorchScript exports are skipped for MLP speed controllers to avoid redundant runtime dependencies; `model_manifest.schema.json` keeps `export.format` extensible if a future vision/CNN policy requires ONNX.
+* **Honest legacy provenance backfilling:** Pre-Phase-5 model cards (`arm_transit/gen2/v1`, `gen3/v1`, `gen4/v1`) set `legacy_pre_schema_v1: true` and record `null` with an explicit `"not_recorded: ..."` reason for telemetry not captured at training time (such as `nvidia-smi` hardware output), never reconstructing or guessing values. New `schema_version: 1` cards forbid `null` provenance fields.
+* **Registry promotion decoupled from SW-ORC runtime default:** Promoting a model to `candidate` or `production` updates only `model_card.json` and the append-only `models/<task>/registry_state.json` audit log; `mcore_orc.timing.DEFAULT` always remains `"classic"`, and switching the cell to `rl-policy` stays a separate owner/coordinator decision.
+* **CI-safe vs manual RBPC reproduction:** `mcore-rl reproduce --verify-only` validates schema, lineage, store hashes, and cross-platform deterministic export probes in CI; `--execute` is strictly refused in CI and runs manually on RBPC.
 
 ## Superseded Isaac experiments
 
