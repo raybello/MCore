@@ -159,25 +159,25 @@ def plot_mc_strata_summary(scorecard: dict[str, Any], ep_summary: dict[str, Any]
     cats = [
         "Vac-loss\nsafe stops",
         "Vac feasible\nwafer kept",
-        "Vac limit\nwafer_off*",
+        "Vac limit\nlost off fork*",
         "Door-open\nCat 1 ok",
         "Shutter band\nsafe halt",
     ]
     vals = [
         100.0 * vl["safe_stops_held"] / max(1, vl["episodes"]),
         100.0 * vl["feasible_envelope"]["wafer_kept"] / max(1, vl["feasible_envelope"]["episodes"]),
-        100.0 * vl["vac_limit"]["wafer_off"] / max(1, vl["vac_limit"]["episodes"]),
+        100.0 * vl["vac_limit"]["wafer_lost_off_fork"] / max(1, vl["vac_limit"]["episodes"]),
         100.0 * si["door_open"]["cat1_compliant"] / max(1, si["door_open"]["episodes"]),
         100.0 * si["closing_shutter"]["band_crossing_halted_safely"]
         / max(1, si["closing_shutter"]["band_crossing_episodes"]),
     ]
-    bar_c = ["#2e7d32", "#2e7d32", "#9e9e9e", "#00838f", "#00838f"]
+    bar_c = ["#2e7d32", "#2e7d32", "#c62828", "#00838f", "#00838f"]
     b2 = ax.bar(cats, vals, color=bar_c, alpha=0.85)
     for bar, v in zip(b2, vals):
         ax.text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=8)
     ax.set_ylim(0, 118)
     ax.set_ylabel("Rate [%]")
-    ax.set_title("Fault & Interlock Compliance\n(*wafer_off = Coulomb limit, 0 drops)")
+    ax.set_title("Fault & Interlock Compliance\n(*wafer_lost_off_fork: slides off fork & falls)", fontsize=9.5)
     ax.tick_params(axis="x", labelsize=7.5)
     ax.grid(True, axis="y", alpha=0.25)
 

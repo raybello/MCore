@@ -383,29 +383,40 @@ standalone zero-trust harness decoupled from training reward and RL code (`phase
   unreachable under the `classic` speed-class clamp) with `0` collisions, `0` drops, `0` twin/joint-limit/singularity
   violations, `100%` safe-stop / Cat 1 / shutter compliance, Gen 4 mean cycle `<=` TOPP-RA, and every `mcore_orc.timing`
   `rl-policy` segment `>= classic` (`DEFAULT` remains `"classic"`).
+* **Planner joint-margin tracking buffer (`Twin.JOINT_PLAN_MARGIN_DEG = 1.0°`, `PLAN_RULES_VERSION = "5"`, PM-approved
+  2026-12-29):** Sizing measured across all `20,198` Phase 6 v4 episodes (`0.4439°` max margin drop, `0.5610°` max
+  per-joint polyline tracking error → `2.25×` / `1.78×` margin; runtime `10.0°` rule unchanged). Replanning the 2 unseen
+  legs under `11.0°` (`heldout-rnd-39266-00097` and `00145`; `179/181` held-out, `100/100` canonical, and `68/68`
+  `transits.json` paths unchanged) eliminated every joint-margin dip for Gen 4 (`0/10,099`, min `12.02°`), paired TOPP-RA
+  (`0/10,000`), and production `classic` on `00097` (`9.969°` zero-DR / `27/44` MC dips down to `9.8365°` → `0/44`, min
+  `15.874°`). `arm_transit/gen4/v1` keeps `trained_at_hashes.plan_rules = dede1cecd902ca7a` as training history and is
+  bridged to v5 (`a39337dcd969a23a`) via `models/arm_transit/gen4/v1/v4_to_v5_compatibility.json`.
 * **Canonical Recipe & Station-to-Station Suite (`99/99` PASS @ 240 Hz interval proof):** `e2e-smoke` (`12/12`), `tv1`
   (`30/30`), and `stored_matrix` (`57/57`) all pass with `0` collisions, `0` drops, `0` violations, and `0` slip. Gen 4
   averages **`9.5293 s`** vs TOPP-RA **`9.7182 s`** (**`-1.94%`**) and SW-ORC `classic` `5.0292 s` (`68/68` `transits.json`
   paths verified clamped `>= classic`), while reducing peak jerk by `34%` (`120.1` vs `182.4 rad/s³`).
-* **10,000-Episode Paired Monte Carlo Stress Suite (`heldout_phase6_s39266`, seed `39266`, 1-to-1 paired with TOPP-RA):**
-  * **`0` collisions** (`0/10,099`, 95% Clopper-Pearson upper bound `<= 0.000300`), **`0` wafer drops**, **`0` geometric
-    clearance violations** (`266,256` 240 Hz intervals, `0` misses/breaches/unresolved, min margin `0.000 mm`), **`0`
-    singularity violations** (`min sigma_min = 0.0154 m/rad`), **`0` GPU-pass/native-fail** (`19` conservative GPU-only flags
-    cleared natively).
-  * **Cycle & smoothness:** Gen 4 averages **`4.9499 s`** vs TOPP-RA **`5.0343 s`** (**`-1.68%`** across `8,500` goal-delivery
-    episodes) with `48–63%` lower peak jerk (`123.5–126.7` vs `237.2–345.0 rad/s³`).
-  * **Faults & simulator-only interlocks:** `750/750` vacuum-loss safe stops held (`0` drops; feasible envelope `265/402` wafer
-    kept, `76` `wafer_off`; Coulomb `vac_limit` `348/348` safe stops, `344` `wafer_off`); `375/375` door-open Cat 1 stops and
-    `100/100` closing-shutter band-crossing halts (`heldout-stored-0014`) with `0` breaches. Cell hardware interlocks remain
-    strictly independent.
-  * **Unseen-store finding & honest `FAIL` verdict (`candidate` retained):** `27` joint-margin amber dips (`9.933–9.96° < 10.0°`)
-    all occurred on a single unseen leg (`heldout-rnd-39266-00097`) planned by SW-ORC at `10.018°` joint margin with no
-    planner tracking buffer (paired TOPP-RA hit the same leg `24/24` times). The schema-validated scorecard
-    ([`benchmarks/p6_validation_gen4_v1.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p6_validation_gen4_v1.md))
-    is recorded on `arm_transit/gen4/v1` with `phase6_validation.passed = false`, leaving the model at `candidate` for
-    owner/coordinator review.
-* **Compute cost (RBPC):** `4.91` WSL CPU-h (fresh store planning) + `1.73` GPU-h (`0.75` policy + `0.97` control) + `5.94`
-  WSL CPU-h (`4.66` 20 Hz C++ + `1.28` 240 Hz interval proof).
+* **10,000-Episode Paired Monte Carlo Stress Suite (`heldout_phase6_s39266`, seed `39266`, `content_hash=ac713d41d4c26419`, 1-to-1 paired with TOPP-RA):**
+  * **`0` collisions** (`0/10,099`, 95% Clopper-Pearson upper bound `<= 0.000300`), **`0` normal lift-off drops**, **`0`
+    twin/joint/singularity violations** (`min_joint_margin = 12.02°`, `min sigma_min = 0.0154 m/rad`; `292,771` 240 Hz
+    intervals, `0` misses/breaches/unresolved, min margin `0.000 mm`), **`0` GPU-pass/native-fail** (`18` conservative
+    GPU-only flags cleared natively, C++ parity **PASS**).
+  * **Cycle & smoothness:** Gen 4 averages **`4.9432 s`** vs TOPP-RA **`5.0276 s`** (**`-1.68%`** across `8,500/8,500`
+    goal-delivery episodes) with `48–63%` lower peak jerk (`123.5–126.7` vs `237.2–345.0 rad/s³`).
+  * **Faults & simulator-only interlocks:** `375/375` door-open Cat 1 stops and `100/100` closing-shutter band-crossing
+    halts (`heldout-stored-0014`) with `0` breaches. Cell hardware interlocks remain strictly independent.
+  * **Unmitigated vacuum loss & honest `wafer_lost_off_fork` reporting (`phase6_validation.passed = false`, `candidate`
+    retained):** Across the `750` unmitigated vacuum-loss draws (`750/750` safe stops held, `0` normal lift-offs), the
+    corrected on-path speed-only stop envelope partitions into `312` on-path feasible (`265` kept, `37` moderate slip
+    `0.25–60 mm`, `10` `wafer_lost_off_fork`) and `438` on-path `vac_limit` (`0` kept, `28` moderate slip, `410`
+    `wafer_lost_off_fork`). In all `420` `wafer_lost_off_fork` cases, the wafer slides off an elevated tilted fork
+    (`160.4–673.2 mm` above deck) and falls `47.9–618.2 mm` (median `308.5 mm`) onto the deck (`162`), rack (`158`), WET
+    (`34`), CUR (`33`), PRS (`30`), or WIO (`3`). Paired TOPP-RA (`424`) and production `classic` (`387`) lose comparable
+    wafers under the identical fault draws. `phase6_validation.passed` remains `false` (sole failing check
+    `mc_zero_wafer_lost_off_fork`) pending owner decision on unmitigated vacuum-fault wafer loss; `arm_transit/gen4/v1`
+    stays at `candidate` and `mcore_orc.timing.DEFAULT` stays `"classic"`. Full scorecard:
+    [`benchmarks/p6_validation_gen4_v1.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p6_validation_gen4_v1.md).
+* **Compute cost (RBPC):** `4.92` WSL CPU-h (fresh store planning + v5 replan) + `1.73` GPU-h (`0.75` policy + `0.97`
+  control) + `6.01` WSL CPU-h (`4.65` 20 Hz C++ + `1.36` 240 Hz interval proof).
 
 ![Phase 6 independent validation harness and Option A C++ parity flow](../simulation/framework/img/phase6-validation.svg)
 

@@ -70,7 +70,9 @@ DEFAULT_MC_STRATA: dict[str, int] = {
 }
 
 SINGULARITY_FLOOR_M_RAD = 0.01  # hard singularity floor (stored transits.json min is 0.044 m/rad)
-WAFER_OFF_M = 0.060  # radial slip beyond 60 mm: wafer has left the 100 mm fork (radius 50 mm + 10 mm)
+WAFER_LOST_OFF_FORK_M = 0.060  # radial slip > 60 mm: wafer slides past the 100 mm fork edge (radius 50 mm + 10 mm)
+ON_PATH_STOP_DECEL_RAD_S2 = 2.0  # TransitConfig.path_decel_rad_s2 (Gen 3/4 on-path speed-only safe stop)
+ON_PATH_STOP_HOLD_S = 1.0  # TransitCore.SAFE_STOP_HOLD_S stationary hold on the fixed path after stop
 GOAL_TOL_DEG = 0.5
 GOAL_TOL_MM = 2.0
 JOINT_MARGIN_MIN_DEG = 10.0
@@ -267,16 +269,47 @@ def vacuum_limit_independent(
     *,
     pkg_root: Path | None = None,
 ) -> bool:
-    """True iff Coulomb physics envelope proves no post-detection response prevents >0.25 mm slip."""
-    e = _load_vac_envelope(pkg_root)
-    if tilt_deg > float(e["tilt_deg"][-1]):
-        return True
-    mus = [float(m) for m in e["mu_s"]]
-    mu = next((m for m in mus if m >= mu_s - 1e-9), mus[-1])
-    g = e["grid"][next(k for k in e["grid"] if abs(float(k) - mu) < 1e-9)]
-    ti = max(0, max(i for i, t in enumerate(e["tilt_deg"]) if t <= max(tilt_deg, e["tilt_deg"][0])))
-    ri = max(0, max(i for i, r in enumerate(e["tilt_rate_deg_s"]) if r <= max(rate_deg_s, e["tilt_rate_deg_s"][0])))
-    return not bool(g["ok"][ri][ti])
+    """True iff Coulomb physics proves an on-path speed-only safe stop cannot keep slip < 0.25 mm.
+
+    Uses the exact Gen 3/4 on-path speed-only safe stop (owner decision Q17, 2026-12-21; matches
+    ``scripts/p4_vacuum_envelope.py``): 50 ms detection latency at ``rate_deg_s``, then monotonic
+    deceleration of tilt rate toward 0 at ``ON_PATH_STOP_DECEL_RAD_S2`` (2.0 rad/s^2) with NO
+    off-path levelling, followed by a 1.0 s stationary hold at the stopping tilt. Evaluated at the
+    episode's exact ``mu_s`` (no upward grid snapping).
+    """
+    _ = pkg_root
+    dt = 2e-4
+    th = math.radians(max(0.0, float(tilt_deg)))
+    om = math.radians(float(rate_deg_s))
+    crit = math.atan(max(1e-6, float(mu_s)))
+    s = 0.0
+    v = 0.0
+    t = 0.0
+    t_rest = 0.0
+    g = STANDARD_GRAVITY_M_S2
+    slip_lim_m = SLIP_LIMIT_P4_MM * 1e-3
+    while t < 3.0:
+        if t >= VACUUM_DETECT_S:
+            if om > 0.0:
+                om = max(0.0, om - ON_PATH_STOP_DECEL_RAD_S2 * dt)
+            elif om < 0.0:
+                om = min(0.0, om + ON_PATH_STOP_DECEL_RAD_S2 * dt)
+            if abs(om) <= 1e-12:
+                om = 0.0
+                t_rest += dt
+        th = max(0.0, th + om * dt)
+        if math.cos(th) <= 0.0:
+            return True
+        a_drive = g * (math.sin(th) - mu_s * math.cos(th))
+        if v > 0.0 or th > crit:
+            v = max(0.0, v + a_drive * dt)
+            s += v * dt
+            if s >= slip_lim_m:
+                return True
+        t += dt
+        if t_rest >= ON_PATH_STOP_HOLD_S and v <= 0.0:
+            break
+    return s >= slip_lim_m
 
 
 def peak_jerk_rad_s3(traj_deg: np.ndarray, dt: float) -> float:
@@ -379,18 +412,21 @@ def grade_trajectory_independent(
     duration_s = (n_pts - 1) * dt
     p_jerk = peak_jerk_rad_s3(q_arr, dt)
 
-    # Independent wafer Coulomb friction cone, slip, wafer_off, and drop
+    # Independent wafer Coulomb friction cone, slip, wafer_lost_off_fork, and normal-force drop
     has_wafer = bool(wafer and t_norm == "fork")
     drop = False
-    wafer_off = False
+    wafer_lost_off_fork = False
     slip_fail = False
     max_slip_mm = 0.0
     max_tilt_deg = 0.0
     vac_loss_occurred = False
     tilt_at_loss = -1.0
     tilt_rate_at_loss = 0.0
+    tilt_at_stop = -1.0
     vac_limit = False
     vac_safe_stop_held = False
+    exit_step_idx = -1
+    exit_slip_xy_m = [0.0, 0.0]
 
     if has_wafer:
         vel_pad = np.zeros((n_pts, 3), dtype=np.float64)
@@ -447,8 +483,11 @@ def grade_trajectory_independent(
                 max_slip_mm = s_mm
             if s_mm > SLIP_LIMIT_P4_MM:
                 slip_fail = True
-            if s_m > WAFER_OFF_M:
-                wafer_off = True
+            if s_m > WAFER_LOST_OFF_FORK_M:
+                if not wafer_lost_off_fork:
+                    exit_step_idx = i
+                    exit_slip_xy_m = [float(slip[0]), float(slip[1])]
+                wafer_lost_off_fork = True
             det_now = (t_loss is not None) and (t_i >= float(t_loss) + VACUUM_DETECT_S - 1e-9)
             if det_now and v_tcp[i - 1] < 0.005:
                 t_rest += dt
@@ -456,6 +495,7 @@ def grade_trajectory_independent(
                 t_rest = 0.0
             if t_rest >= 1.0 - 1e-9:
                 vac_safe_stop_held = True
+        tilt_at_stop = prev_tilt_deg
 
     # Independent Cat 1 door-open stop compliance check via safety_spec.stop_envelope
     door_occurred = False
@@ -501,7 +541,7 @@ def grade_trajectory_independent(
         "sigma_under_0_1": bool(sigma_under_01),
         "has_wafer": has_wafer,
         "drop": bool(drop),
-        "wafer_off": bool(wafer_off),
+        "wafer_lost_off_fork": bool(wafer_lost_off_fork),
         "slip_fail": bool(slip_fail),
         "max_slip_mm": round(max_slip_mm, 4),
         "max_tilt_deg": round(max_tilt_deg, 3),
@@ -510,6 +550,9 @@ def grade_trajectory_independent(
         "vac_safe_stop_held": bool(vac_safe_stop_held),
         "tilt_at_loss": round(tilt_at_loss, 3),
         "tilt_rate_at_loss": round(tilt_rate_at_loss, 3),
+        "tilt_at_stop": round(tilt_at_stop, 3),
+        "exit_step_idx": int(exit_step_idx),
+        "exit_slip_xy_m": exit_slip_xy_m,
         "door_occurred": bool(door_occurred),
         "door_cat1_compliant": bool(door_cat1_compliant),
         "door_max_excess_m_s": round(door_max_excess_m_s, 5),
@@ -561,6 +604,9 @@ def evaluate_scorecard_verdict(scorecard: Mapping[str, Any]) -> dict[str, Any]:
         "mc_paired_control_ge_10000": int(mc["paired_control_episodes"]) >= 10000,
         "mc_zero_collisions": int(mc["collisions"]) == 0,
         "mc_zero_drops": int(mc["drops"]) == 0,
+        "mc_zero_wafer_lost_off_fork": (
+            int(mc["wafer_lost_off_fork_vac_limit"]) + int(mc["wafer_lost_off_fork_non_vac"]) == 0
+        ),
         "mc_zero_twin_violations": int(mc["twin_violations"]) == 0,
         "mc_zero_joint_violations": int(mc["joint_violations"]) == 0,
         "mc_zero_singularity_violations": int(mc["singularity_violations"]) == 0,
@@ -610,6 +656,7 @@ def render_scorecard_markdown(sc: Mapping[str, Any]) -> str:
     status_badge = "**PASS**" if v["passed"] else "**FAIL**"
     tot_coll = can["collisions"] + mc["collisions"] + par["cpp_20hz_collisions"]
     tot_drops = can["drops"] + mc["drops"]
+    tot_lost = int(mc["wafer_lost_off_fork_vac_limit"]) + int(mc["wafer_lost_off_fork_non_vac"])
     tot_tw = can["twin_violations"] + mc["twin_violations"]
     tot_jv = can["joint_violations"] + mc["joint_violations"]
     tot_sv = can["singularity_violations"] + mc["singularity_violations"]
@@ -644,7 +691,11 @@ def render_scorecard_markdown(sc: Mapping[str, Any]) -> str:
         "| Criterion | Result | Bar | Status |",
         "|---|---:|---:|---|",
         f"| Collisions (Canonical + 10k MC + C++ parity) | {tot_coll} | 0 | {'PASS' if tot_coll == 0 else 'FAIL'} |",
-        f"| Wafer drops (anywhere in suite) | {tot_drops} | 0 | {'PASS' if tot_drops == 0 else 'FAIL'} |",
+        (
+            f"| Wafer drops (normal lift-off) / `wafer_lost_off_fork` (lateral slide-off, unmitigated vac fault) | "
+            f"{tot_drops} / {tot_lost} | 0 / 0 (owner decision pending on unmitigated vac fault) | "
+            f"{'PASS' if (tot_drops == 0 and tot_lost == 0) else 'FAIL'} |"
+        ),
         (
             f"| Twin / joint-limit / singularity violations | {tot_tw} / {tot_jv} / {tot_sv} | "
             f"0 / 0 / 0 | {'PASS' if (tot_tw + tot_jv + tot_sv) == 0 else 'FAIL'} |"
@@ -723,11 +774,15 @@ def render_scorecard_markdown(sc: Mapping[str, Any]) -> str:
         )
     fe = vl["feasible_envelope"]
     vlim = vl["vac_limit"]
+    fe_mid = int(fe["slip_fail"]) - int(fe["wafer_lost_off_fork"])
+    vlim_mid = int(vlim.get("slip_fail", vlim["episodes"] - vlim["wafer_kept"])) - int(vlim["wafer_lost_off_fork"])
     lines.append(
         f"| `vacuum_loss` | {vl['episodes']} | {vl['collisions']} | {vl['drops']} | {vl.get('twin_violations', 0)} | "
-        f"safe stops {vl['safe_stops_held']}/{vl['episodes']}; feasible envelope kept "
-        f"{fe['wafer_kept']}/{fe['episodes']} (wafer_off {fe['wafer_off']}); Coulomb `vac_limit` safe stops "
-        f"{vlim['safe_stops_held']}/{vlim['episodes']} (wafer_off {vlim['wafer_off']}, drops {vlim['drops']}) |"
+        f"safe stops {vl['safe_stops_held']}/{vl['episodes']}; on-path feasible {fe['episodes']}: "
+        f"{fe['wafer_kept']} kept, {fe_mid} moderate slip (0.25–60 mm), "
+        f"{fe['wafer_lost_off_fork']} `wafer_lost_off_fork`; on-path `vac_limit` {vlim['episodes']}: "
+        f"{vlim['wafer_kept']} kept, {vlim_mid} moderate slip, "
+        f"{vlim['wafer_lost_off_fork']} `wafer_lost_off_fork`, {vlim['drops']} normal lift-offs |"
     )
     do = si["door_open"]
     cs = si["closing_shutter"]
@@ -741,9 +796,15 @@ def render_scorecard_markdown(sc: Mapping[str, Any]) -> str:
     lines.extend([
         "",
         (
-            f"- **Separate `wafer_off` vs `drop` reporting:** `drops = {mc['drops']}` (hard fail if > 0); "
-            f"`wafer_off` under Coulomb `vac_limit` = `{mc['wafer_off_vac_limit']}` (physically unavoidable after "
-            f"50 ms detection above `atan(mu_s)`); `wafer_off` outside `vac_limit` = `{mc['wafer_off_non_vac']}`."
+            f"- **Exact `wafer_lost_off_fork` vs `drop` reporting:** `drops` (normal-force lift-off `eff_n <= 0`) = "
+            f"`{mc['drops']}` across all `10,099` episodes. `wafer_lost_off_fork` (lateral Coulomb slip `> 60 mm` "
+            f"past the 100 mm fork edge) = **`0`** across all `9,349` non-vacuum-loss episodes and **`{tot_lost}`** "
+            f"(`{mc['wafer_lost_off_fork_vac_limit']}` in on-path `vac_limit` + `{mc['wafer_lost_off_fork_non_vac']}` "
+            "outside `vac_limit`) inside the `750` unmitigated vacuum-loss fault episodes. In plain terms, a wafer "
+            "that slides > 60 mm off an elevated tilted fork falls onto the cell deck or a station below — it does "
+            "**not** stay at rest on the paddle. `phase6_validation.passed` remains `false` pending the owner's "
+            "decision on whether wafer loss under an unmitigated vacuum fault counts against the 0-drop bar (Q17 "
+            "hardware vacuum mitigation)."
         ),
         (
             f"- **Clopper-Pearson 95% upper bound on collision rate:** "
@@ -798,6 +859,155 @@ def render_scorecard_markdown(sc: Mapping[str, Any]) -> str:
         f"![Worst-case stress trajectory rollouts](../{art['worst_case_gif_uri']})",
         "",
     ])
+    supp = sc.get("supplementary_analysis")
+    if isinstance(supp, Mapping):
+        jm = supp.get("joint_margin_buffer_v5")
+        if isinstance(jm, Mapping):
+            lines.extend([
+                "## Planner Joint-Margin Tracking Buffer (`PLAN_RULES_VERSION = 5`)",
+                "",
+                (
+                    f"- **Constant & sizing basis:** `Twin.JOINT_PLAN_MARGIN_DEG = {jm['buffer_deg']:.1f} deg` "
+                    f"(planner enforces `>= {jm['plan_floor_deg']:.1f} deg`; runtime rule stays "
+                    f"`{jm['runtime_floor_deg']:.1f} deg`; PM-approved 2026-12-29). Measured across all "
+                    "`20,198` Phase 6 v4 episodes (10,099 policy + 10,099 paired TOPP-RA): worst joint-margin "
+                    f"tracking drop = `{jm['max_margin_drop_deg']:.4f} deg` "
+                    f"(p99.9 `{jm['p999_margin_drop_deg']:.4f} deg`), "
+                    f"worst per-joint polyline tracking error = `{jm['max_polyline_tracking_err_deg']:.4f} deg`. "
+                    f"The `1.0 deg` buffer provides `{jm['margin_over_drop_x']:.2f}x` margin over the worst "
+                    f"margin drop and `{jm['margin_over_tracking_err_x']:.2f}x` margin over the worst "
+                    "per-joint tracking error."
+                ),
+                (
+                    f"- **Production `classic` timing on `heldout-rnd-39266-00097`:** Under v4 (`10.0180 deg` "
+                    f"planned corner), production `classic` dipped to `{jm['classic_v4_zero_dr_min_deg']:.4f} deg` "
+                    f"even at **zero DR**, and dipped `< 10.0 deg` on "
+                    f"**{jm['classic_v4_mc_dips']}/{jm['classic_v4_mc_episodes']}** MC episodes down to "
+                    f"`{jm['classic_v4_mc_min_deg']:.4f} deg`. After v5 replanning (`15.8740 deg` planned "
+                    f"corner), production `classic` records **{jm['classic_v5_mc_dips']}/"
+                    f"{jm['classic_v5_mc_episodes']}** dips `< 10.0 deg` "
+                    f"(`min = {jm['classic_v5_mc_min_deg']:.4f} deg` at zero DR and across all 44 MC episodes)."
+                ),
+                (
+                    "- **Reconciliation of pre-v5 findings (PM questions 3c, 3d, 3e):** "
+                    "In the pre-v5 v4 run, **100%** of the `27` policy dips and `24` paired TOPP-RA dips "
+                    "occurred on the single leg `heldout-rnd-39266-00097` (44 MC episodes total). The 3 extra "
+                    "policy dips (`k=2255, 2798, 3160`, all `nominal_dr`) happened because Gen 4 traversed the "
+                    "J3=-10.018 deg corner slightly faster (`|qd|_max ~ 6.3-6.4 deg/s` vs TOPP-RA "
+                    "`5.0-5.1 deg/s`), dipping `0.002-0.004 deg` below 10.0 deg (`9.9956-9.9983 deg`) while "
+                    "TOPP-RA stayed `0.004-0.008 deg` above (`10.0040-10.0076 deg`). All `20/20` pre-v5 "
+                    "`nominal_dr` goal misses (`5980/6000`) had `goal_reached == True` and were excluded solely "
+                    "by that `00097` joint-margin violation (now **6000/6000**). Likewise, the pre-v5 C++ parity "
+                    "row failed **solely** due to those 27 joint-margin violations on `00097` (2 coarse 20 Hz "
+                    "chord amber flags on `heldout-stored-0019` and `heldout-stored-0021` were cleared by "
+                    "240 Hz interval proof at `+0.05/+0.09 mm`); under v5, C++ parity is **PASS** with `0` "
+                    "collisions and `0` violations."
+                ),
+                (
+                    f"- **Store & v4->v5 compatibility certificate:** `heldout_phase6_s39266` updated to "
+                    f"`content_hash={jm['v5_store_content_hash']}`, archive `heldout_v5.jsonl` SHA-256 "
+                    f"`{jm['v5_archive_sha256']}` (179/181 legs byte-identical; only `00097` and `00145` "
+                    "replanned). All `68/68` stored `transits.json` paths (`min = 12.9282 deg`), `100/100` "
+                    "canonical legs, and both `e2e-smoke` and `tv1` recipe dry-runs pass v5 unchanged. "
+                    "`arm_transit/gen4/v1` keeps `trained_at_hashes.plan_rules = dede1cecd902ca7a` (v4 history) "
+                    "and is bridged to v5 (`a39337dcd969a23a`) by "
+                    "`models/arm_transit/gen4/v1/v4_to_v5_compatibility.json`."
+                ),
+                "",
+            ])
+        va = supp.get("vacuum_loss_analysis")
+        if isinstance(va, Mapping):
+            lines.extend([
+                "## Vacuum-Loss Accounting, Controller Comparison & Fall-Height Analysis",
+                "",
+                (
+                    "- **Accounting of all 750 unmitigated vacuum-loss draws (PM question 3a):** "
+                    "Under the legacy Gen 2 off-path levelling envelope (which assumed off-path wrist levelling "
+                    "Gen 4 does not perform), the `402` nominally feasible draws split into `265` wafer kept "
+                    "(`<= 0.25 mm`), **`61` moderate slip (`0.25-60 mm`, range `0.271-57.514 mm`, median "
+                    "`3.087 mm`)**, and `76` `wafer_lost_off_fork` (`> 60 mm`); the `348` `vac_limit` draws "
+                    "split into `0` kept, `4` moderate slip, and `344` `wafer_lost_off_fork`. After updating "
+                    "`p4_vacuum_envelope` and `vacuum_limit_independent()` to the actual **on-path speed-only "
+                    "stop** (owner decision Q17, `2.0 rad/s^2` decel + `1.0 s` hold at exact `mu_s`), the same "
+                    "750 draws partition into **`312` on-path feasible** (`265` kept + `37` moderate slip + `10` "
+                    "`wafer_lost_off_fork` where path curvature during braking carried `tilt_at_stop > atan(mu_s)`) "
+                    "and **`438` on-path `vac_limit`** (`0` kept + `28` moderate slip + `410` `wafer_lost_off_fork`)."
+                ),
+                (
+                    "- **Definition of `wafer_lost_off_fork` vs `drop` (PM question 3b):** "
+                    "`TransitCore` models wafer contact via a 2D analytical Coulomb point-mass integrator on an "
+                    "infinite paddle plane. `drop` counts normal contact loss (`eff_n <= 0`: `0/10,099`). "
+                    "`wafer_lost_off_fork` counts lateral slip `||slip|| > 60 mm` (50 mm wafer radius + 10 mm "
+                    "overhang past the fork edge). In **420/420** `wafer_lost_off_fork` cases, the fork is "
+                    "elevated `160.4-673.2 mm` above the deck with `tilt_at_stop > atan(mu_s)`: physically, the "
+                    "wafer slides off the fork and **falls onto the cell deck or a station below** — a drop in "
+                    "plain terms, never at rest on the paddle."
+                ),
+                "",
+                "### Controller Comparison Under Identical 750 Unmitigated Vacuum-Loss Fault Draws",
+                "",
+                (
+                    "| Controller | Episodes | Safe stops held | Wafer kept (<=0.25 mm) | "
+                    "Moderate slip (0.25–60 mm) | `wafer_lost_off_fork` (>60 mm) | "
+                    "On-path feasible / `vac_limit` | Normal lift-off drops |"
+                ),
+                "|---|---:|---:|---:|---:|---:|---|---:|",
+            ])
+            ctrl_rows = (
+                ("gen4_policy", "Gen 4 policy"),
+                ("topp_ra", "Paired TOPP-RA"),
+                ("classic", "Production `classic`"),
+            )
+            for cname, label in ctrl_rows:
+                c = va["controllers"][cname]
+                lines.append(
+                    f"| {label} | {c['episodes']} | {c['safe_stops_held']} | {c['wafer_kept_total']} | "
+                    f"{c['moderate_slip_total']} | **{c['wafer_lost_off_fork_total']}** | "
+                    f"{c['feasible_on_path']['episodes']} / {c['vac_limit_on_path']['episodes']} | "
+                    f"{c['drops_normal_liftoff']} |"
+                )
+            fh = va["landing"]["fall_height_mm"]
+            eh = va["landing"]["exit_height_above_deck_mm"]
+            lines.extend([
+                "",
+                (
+                    "All three speed-only controllers lose `387–424` wafers under unmitigated vacuum loss at up to "
+                    "30 deg tilt (`classic` is slightly lower only because slower travel changes the exact pose at "
+                    "`t_loss`); no speed-only timing policy can prevent wafer loss without hardware vacuum retention "
+                    "or tilt-cap mitigation (Q17)."
+                ),
+                "",
+                "### Fall Heights & Landing Surfaces (`wafer_lost_off_fork`, 420 Gen 4 cases, exact mesh raycast)",
+                "",
+                (
+                    f"- **Fork exit height above deck:** min `{eh['min']:.1f} mm`, median `{eh['median']:.1f} mm`, "
+                    f"max `{eh['max']:.1f} mm`."
+                ),
+                (
+                    f"- **Vertical fall height to first surface:** min `{fh['min']:.1f} mm`, "
+                    f"p25 `{fh['p25']:.1f} mm`, median **`{fh['median']:.1f} mm`**, p75 `{fh['p75']:.1f} mm`, "
+                    f"p95 `{fh['p95']:.1f} mm`, max **`{fh['max']:.1f} mm`**."
+                ),
+                (
+                    "- **Landing surface distribution (420 cases):** "
+                    + ", ".join(f"`{k}`: {cnt}" for k, cnt in va["landing"]["landing_surface_counts"].items())
+                    + "."
+                ),
+                "",
+                (
+                    "| Episode `k` | Leg | `mu_s` | Tilt at loss / stop [deg] | "
+                    "Exit height above deck [mm] | Fall height [mm] | Landing surface (part) |"
+                ),
+                "|---:|---|---:|---:|---:|---:|---|",
+            ])
+            for w in va["landing"]["worst_10_cases"][:10]:
+                lines.append(
+                    f"| `{w['k']}` | `{w['pair']}` | {w['mu_s']:.3f} | "
+                    f"{w['tilt_at_loss_deg']:.1f} / {w['tilt_at_stop_deg']:.1f} | "
+                    f"{w['height_above_deck_mm']:.1f} | **{w['fall_height_mm']:.1f}** | "
+                    f"`{w['landing_surface']}` ({w['landing_part']}) |"
+                )
+            lines.append("")
     return "\n".join(lines)
 
 
@@ -929,7 +1139,7 @@ __all__ = [
     "GOAL_TOL_MM",
     "JOINT_MARGIN_MIN_DEG",
     "SINGULARITY_FLOOR_M_RAD",
-    "WAFER_OFF_M",
+    "WAFER_LOST_OFF_FORK_M",
     "check_scorecard_file",
     "clopper_pearson_upper",
     "evaluate_scorecard_verdict",

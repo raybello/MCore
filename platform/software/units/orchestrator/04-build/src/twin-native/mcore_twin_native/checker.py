@@ -144,6 +144,8 @@ class NativeTwin:
         bound = self.twin.tilt_bound_deg() if hasattr(self.twin, "tilt_bound_deg") else None
         # the planner's paddle tilt bound with a wafer (Twin.pose_ok); check_path gets the rule from Twin.check_path
         m.tilt_cos_plan = -2.0 if bound is None else math.cos(math.radians(bound - self.twin.TILT_PLAN_MARGIN_DEG))
+        if hasattr(m, "joint_plan_margin"):
+            m.joint_plan_margin = float(getattr(self.twin, "JOINT_PLAN_MARGIN_DEG", 0.0))
         m.plan_margin = float(self.twin.PLAN_MARGIN)   # twin.yaml rules.plan_margin_mm (MCORE-273)
         m.q_lo, m.q_hi = list(K.Q_LO), list(K.Q_HI)
         m.t_tcp = [K.tool_model(n).t_tcp for n in ("fork", "none", "docking")]
@@ -326,7 +328,12 @@ class NativeTwin:
             res.messages.append("seated (designed fit)")
         if jm < self.twin.rules["joint_margin_deg"]:
             res.messages.append(f"joint margin {jm:.1f}° < {self.twin.rules['joint_margin_deg']}°")
-        return self._tilt(res, [list(map(float, q_deg))], tool, wafer)
+        return self._joint_margin(self._tilt(res, [list(map(float, q_deg))], tool, wafer))
+
+    def _joint_margin(self, res: CheckResult) -> CheckResult:
+        """Planner joint-margin tracking buffer in plan mode (Twin._with_joint_margin, MCORE-268)."""
+        f = getattr(self.twin, "_with_joint_margin", None)
+        return f(res) if f is not None else res
 
     def _tilt(self, res: CheckResult, samples, tool, wafer) -> CheckResult:
         """The twin's paddle tilt rule with a wafer (Twin._with_tilt, MCORE-266 Step 0b): a function of the joint
@@ -364,6 +371,7 @@ class NativeTwin:
             return samples
         if bound is not None and tool == "fork" and wafer:
             out = self._tilt(out, get_samples(), tool, wafer)
+        out = self._joint_margin(out)
         # the plan clearance margin in plan mode (Twin._with_clearance, MCORE-266): same function, same samples
         f = getattr(self.twin, "_with_clearance", None)
         return f(out, get_samples, tool, wafer, own_station, contact_ok) if f is not None else out

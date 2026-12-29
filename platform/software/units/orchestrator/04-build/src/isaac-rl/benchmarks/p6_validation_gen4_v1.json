@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "plane_item": "MCORE-268",
-  "validated_at": "2026-12-29T12:08:21+00:00",
-  "git_commit": "022ebad53eeb0223384ed59712d6df70b76c4041",
+  "validated_at": "2026-12-29T13:31:17+00:00",
+  "git_commit": "5e2b90352c7f7453086a660221e6058380e9acda",
   "model_id": "arm_transit/gen4/v1",
   "checkpoint_sha256": "86227a5818fff4be12edad4d13b68b3344ca9d44ba8ab865fd8dd350acb8c726",
   "export_weights_sha256": "df538c593f1cd7779810346d86f472b4a4b35b0a0b78e2b97d17602853447ccf",
   "export_probe_sha256": "91ddceebe1d6ee95acd41b456aa3233a4af0c073323fc5a5b43cd15cffdfcab6",
   "geometry": "fbef6b459b9172db",
-  "plan_rules": "dede1cecd902ca7a",
+  "plan_rules": "a39337dcd969a23a",
   "hardware": {
     "gpu_name": "NVIDIA GeForce RTX 5070 Ti",
     "driver_version": "621.24",
@@ -20,7 +20,7 @@
   "stores": {
     "fresh_unseen_store_id": "heldout_phase6_s39266",
     "fresh_unseen_seed": 39266,
-    "fresh_unseen_content_hash": "db29f9f94e183c69",
+    "fresh_unseen_content_hash": "ac713d41d4c26419",
     "fresh_unseen_ok_rows": 181,
     "canonical_source_store_id": "heldout_gen4_s19266",
     "canonical_source_content_hash": "3067f17a3fc73c17"
@@ -51,7 +51,7 @@
     "require_cycle_le_topp_ra": true,
     "require_timing_clamp_ge_classic": true,
     "sw_orc_default_timing": "classic",
-    "cycle_bar_note": "MCORE-268 originally targeted >=15% cycle-time improvement over baseline, which predates the 2026-12-20 speed-only controller decision and mcore_orc.timing speed-class clamp. SW-ORC classic (5.0292 s mean on canonical legs) runs at the hard TCP/joint cap with zero acceleration or corner limits and is the mathematical clamp floor (policy_s >= classic_s, ratio 1.895x in PhysX, 1.000x clamped in mcore_orc.timing). Against physically feasible TOPP-RA (already time-optimal on fixed polylines under identical accel, corner, torque, and friction caps), Gen 4 achieves -1.94% on canonical legs (9.5293 s vs 9.7182 s) and -1.68% on 10k paired MC (4.9499 s vs 5.0343 s). The >=15% target is physically unreachable for any legal speed-only policy under the classic clamp; by owner decision dated 2026-12-29 (recorded on MCORE-268), it is replaced by the safety-first bar: 0 collisions, 0 drops, 0 twin/joint/singularity violations, 100% safe-stop/Cat 1/shutter compliance, Gen 4 mean cycle <= TOPP-RA, and every mcore_orc.timing.rl-policy segment >= classic."
+    "cycle_bar_note": "MCORE-268 originally targeted >=15% cycle-time improvement over baseline, which predates the 2026-12-20 speed-only controller decision and mcore_orc.timing speed-class clamp. SW-ORC classic (5.0292 s mean on canonical legs) runs at the hard TCP/joint cap with zero acceleration or corner limits and is the mathematical clamp floor (policy_s >= classic_s, ratio 1.895x in PhysX, 1.000x clamped in mcore_orc.timing). Against physically feasible TOPP-RA (already time-optimal on fixed polylines under identical accel, corner, torque, and friction caps), Gen 4 achieves -1.94% on canonical legs (9.5293 s vs 9.7182 s) and -1.68% on 10k paired MC (4.9432 s vs 5.0276 s). The >=15% target is physically unreachable for any legal speed-only policy under the classic clamp; by owner decision dated 2026-12-29 (recorded on MCORE-268), it is replaced by the safety-first bar: 0 collisions, 0 drops, 0 twin/joint/singularity violations, 100% safe-stop/Cat 1/shutter compliance, Gen 4 mean cycle <= TOPP-RA, and every mcore_orc.timing.rl-policy segment >= classic."
   },
   "canonical_suite": {
     "episodes": 99,
@@ -130,38 +130,38 @@
     "paired_control_episodes": 10000,
     "collisions": 0,
     "drops": 0,
-    "wafer_off_vac_limit": 344,
-    "wafer_off_non_vac": 76,
-    "twin_violations": 27,
-    "joint_violations": 27,
+    "wafer_lost_off_fork_vac_limit": 410,
+    "wafer_lost_off_fork_non_vac": 10,
+    "twin_violations": 0,
+    "joint_violations": 0,
     "singularity_violations": 0,
     "interlock_breaches": 0,
     "min_clearance_mm": 0.0,
-    "min_joint_margin_deg": 9.933,
+    "min_joint_margin_deg": 12.016,
     "min_sigma_min_m_rad": 0.01544,
     "sigma_under_0_1_count": 1606,
     "max_wafer_slip_non_vac_mm": 0.0,
     "peak_jerk_rad_s3": 459.342,
     "control_peak_jerk_rad_s3": 450.492,
-    "mean_cycle_s": 4.9499,
-    "control_mean_cycle_s": 5.0343,
-    "cycle_delta_vs_control_pct": -1.676,
-    "paired_policy_only_fail": 11,
-    "paired_control_only_fail": 11,
+    "mean_cycle_s": 4.9432,
+    "control_mean_cycle_s": 5.0276,
+    "cycle_delta_vs_control_pct": -1.678,
+    "paired_policy_only_fail": 5,
+    "paired_control_only_fail": 10,
     "clopper_pearson_95_upper_collision": 0.0003,
     "strata": {
       "nominal_dr": {
         "episodes": 6000,
-        "goal_deliveries": 5980,
+        "goal_deliveries": 6000,
         "collisions": 0,
         "drops": 0,
-        "wafer_off": 0,
-        "twin_violations": 20,
-        "joint_violations": 20,
+        "wafer_lost_off_fork": 0,
+        "twin_violations": 0,
+        "joint_violations": 0,
         "singularity_violations": 0,
-        "mean_cycle_s": 4.7083,
-        "control_mean_cycle_s": 4.7904,
-        "cycle_delta_vs_control_pct": -1.715,
+        "mean_cycle_s": 4.7006,
+        "control_mean_cycle_s": 4.7827,
+        "cycle_delta_vs_control_pct": -1.717,
         "peak_jerk_rad_s3": 123.457,
         "control_peak_jerk_rad_s3": 239.305,
         "min_clearance_mm": 0.0,
@@ -169,16 +169,16 @@
       },
       "low_friction": {
         "episodes": 1500,
-        "goal_deliveries": 1498,
+        "goal_deliveries": 1500,
         "collisions": 0,
         "drops": 0,
-        "wafer_off": 0,
-        "twin_violations": 2,
-        "joint_violations": 2,
+        "wafer_lost_off_fork": 0,
+        "twin_violations": 0,
+        "joint_violations": 0,
         "singularity_violations": 0,
-        "mean_cycle_s": 5.1175,
-        "control_mean_cycle_s": 5.2018,
-        "cycle_delta_vs_control_pct": -1.621,
+        "mean_cycle_s": 5.1143,
+        "control_mean_cycle_s": 5.1986,
+        "cycle_delta_vs_control_pct": -1.622,
         "peak_jerk_rad_s3": 121.979,
         "control_peak_jerk_rad_s3": 237.197,
         "min_clearance_mm": 0.0,
@@ -186,16 +186,16 @@
       },
       "tolerance_corners": {
         "episodes": 1000,
-        "goal_deliveries": 997,
+        "goal_deliveries": 1000,
         "collisions": 0,
         "drops": 0,
-        "wafer_off": 0,
-        "twin_violations": 3,
-        "joint_violations": 3,
+        "wafer_lost_off_fork": 0,
+        "twin_violations": 0,
+        "joint_violations": 0,
         "singularity_violations": 0,
-        "mean_cycle_s": 6.1481,
-        "control_mean_cycle_s": 6.2459,
-        "cycle_delta_vs_control_pct": -1.566,
+        "mean_cycle_s": 6.1425,
+        "control_mean_cycle_s": 6.2402,
+        "cycle_delta_vs_control_pct": -1.567,
         "peak_jerk_rad_s3": 126.74,
         "control_peak_jerk_rad_s3": 345.031,
         "min_clearance_mm": 0.0,
@@ -208,21 +208,22 @@
         "drops": 0,
         "twin_violations": 0,
         "feasible_envelope": {
-          "episodes": 402,
+          "episodes": 312,
           "wafer_kept": 265,
-          "slip_fail": 137,
-          "wafer_off": 76,
+          "slip_fail": 47,
+          "wafer_lost_off_fork": 10,
           "drops": 0
         },
         "vac_limit": {
-          "episodes": 348,
-          "safe_stops_held": 348,
+          "episodes": 438,
+          "safe_stops_held": 438,
           "wafer_kept": 0,
-          "wafer_off": 344,
+          "slip_fail": 438,
+          "wafer_lost_off_fork": 410,
           "drops": 0
         },
-        "wafer_off_vac_limit": 344,
-        "wafer_off_feasible": 76
+        "wafer_lost_off_fork_vac_limit": 410,
+        "wafer_lost_off_fork_feasible": 10
       },
       "safety_interrupts": {
         "episodes": 750,
@@ -244,7 +245,7 @@
         },
         "collisions": 0,
         "drops": 0,
-        "twin_violations": 2,
+        "twin_violations": 0,
         "interlock_breaches": 0,
         "compliance_rate": 1.0
       }
@@ -254,33 +255,33 @@
     "tier": "option_a_full_cpp_plus_240hz_interval",
     "cpp_20hz_checked_episodes": 10099,
     "cpp_20hz_collisions": 0,
-    "cpp_20hz_violations": 27,
-    "cpp_20hz_joint_violations": 27,
+    "cpp_20hz_violations": 0,
+    "cpp_20hz_joint_violations": 0,
     "cpp_20hz_singularity_violations": 0,
     "cpp_20hz_min_margin_mm": 0.0,
-    "cpp_20hz_min_joint_margin_deg": 9.933,
+    "cpp_20hz_min_joint_margin_deg": 12.016,
     "cpp_20hz_min_sigma_min_m_rad": 0.01544,
-    "interval_240hz_checked_episodes": 226,
-    "interval_240hz_intervals": 266256,
+    "interval_240hz_checked_episodes": 286,
+    "interval_240hz_intervals": 292771,
     "interval_240hz_bisected": 0,
     "interval_240hz_misses": 0,
     "interval_240hz_breaches": 0,
     "interval_240hz_unresolved": 0,
     "interval_240hz_collisions": 0,
-    "interval_240hz_violations": 27,
+    "interval_240hz_violations": 0,
     "interval_240hz_min_margin_mm": 0.0,
     "gpu_pass_native_fail_count": 0,
-    "gpu_only_flags_count": 19,
-    "parity_ok": false
+    "gpu_only_flags_count": 18,
+    "parity_ok": true
   },
   "compute_cost": {
-    "plan_cpu_h": 4.91,
+    "plan_cpu_h": 4.92,
     "gpu_h_policy": 0.751,
     "gpu_h_control": 0.974,
     "gpu_h_total": 1.725,
-    "wsl_cpp_cpu_h": 4.659,
-    "wsl_interval_cpu_h": 1.283,
-    "wsl_cpu_h_total": 5.942
+    "wsl_cpp_cpu_h": 4.65,
+    "wsl_interval_cpu_h": 1.363,
+    "wsl_cpu_h_total": 6.013
   },
   "artifacts": {
     "markdown_uri": "benchmarks/p6_validation_gen4_v1.md",
@@ -304,26 +305,340 @@
       "mc_paired_control_ge_10000": true,
       "mc_zero_collisions": true,
       "mc_zero_drops": true,
-      "mc_zero_twin_violations": false,
-      "mc_zero_joint_violations": false,
+      "mc_zero_wafer_lost_off_fork": false,
+      "mc_zero_twin_violations": true,
+      "mc_zero_joint_violations": true,
       "mc_zero_singularity_violations": true,
       "mc_zero_interlock_breaches": true,
       "mc_vac_loss_safe_stops_100pct": true,
       "mc_safety_interrupts_100pct": true,
       "mc_cycle_le_topp_ra": true,
       "cpp_20hz_all_episodes_checked": true,
-      "cpp_20hz_zero_collisions_and_violations": false,
-      "interval_240hz_zero_misses_breaches_unresolved": false,
+      "cpp_20hz_zero_collisions_and_violations": true,
+      "interval_240hz_zero_misses_breaches_unresolved": true,
       "zero_gpu_pass_native_fail": true,
-      "cpp_parity_ok": false
+      "cpp_parity_ok": true
     },
     "failed_checks": [
-      "cpp_20hz_zero_collisions_and_violations",
-      "cpp_parity_ok",
-      "interval_240hz_zero_misses_breaches_unresolved",
-      "mc_zero_joint_violations",
-      "mc_zero_twin_violations"
+      "mc_zero_wafer_lost_off_fork"
     ],
     "sw_orc_default_timing": "classic"
+  },
+  "supplementary_analysis": {
+    "joint_margin_buffer_v5": {
+      "buffer_deg": 1.0,
+      "plan_floor_deg": 11.0,
+      "runtime_floor_deg": 10.0,
+      "plan_rules_version": "5",
+      "plan_rules_hash": "a39337dcd969a23a",
+      "max_margin_drop_deg": 0.4439,
+      "p999_margin_drop_deg": 0.3092,
+      "max_polyline_tracking_err_deg": 0.561,
+      "margin_over_drop_x": 2.25,
+      "margin_over_tracking_err_x": 1.78,
+      "classic_v4_zero_dr_min_deg": 9.969,
+      "classic_v4_mc_min_deg": 9.8365,
+      "classic_v4_mc_dips": 27,
+      "classic_v4_mc_episodes": 44,
+      "classic_v5_zero_dr_min_deg": 15.874,
+      "classic_v5_mc_min_deg": 15.874,
+      "classic_v5_mc_dips": 0,
+      "classic_v5_mc_episodes": 44,
+      "v5_store_content_hash": "ac713d41d4c26419",
+      "v5_archive_sha256": "51fc97903c81bcd2d1d61a3fbf2c6e8f0f74c41526072d689cd47fd75e812891"
+    },
+    "vacuum_loss_analysis": {
+      "controllers": {
+        "gen4_policy": {
+          "controller": "gen4_policy",
+          "episodes": 750,
+          "safe_stops_held": 750,
+          "drops_normal_liftoff": 0,
+          "wafer_lost_off_fork_total": 420,
+          "wafer_kept_total": 265,
+          "moderate_slip_total": 65,
+          "feasible_on_path": {
+            "episodes": 312,
+            "wafer_kept": 265,
+            "moderate_slip_0_25_to_60mm": 37,
+            "slip_fail": 47,
+            "wafer_lost_off_fork": 10,
+            "drops": 0
+          },
+          "vac_limit_on_path": {
+            "episodes": 438,
+            "wafer_kept": 0,
+            "moderate_slip_0_25_to_60mm": 28,
+            "slip_fail": 438,
+            "wafer_lost_off_fork": 410,
+            "drops": 0
+          }
+        },
+        "topp_ra": {
+          "controller": "topp_ra",
+          "episodes": 750,
+          "safe_stops_held": 750,
+          "drops_normal_liftoff": 0,
+          "wafer_lost_off_fork_total": 424,
+          "wafer_kept_total": 261,
+          "moderate_slip_total": 65,
+          "feasible_on_path": {
+            "episodes": 311,
+            "wafer_kept": 261,
+            "moderate_slip_0_25_to_60mm": 39,
+            "slip_fail": 50,
+            "wafer_lost_off_fork": 11,
+            "drops": 0
+          },
+          "vac_limit_on_path": {
+            "episodes": 439,
+            "wafer_kept": 0,
+            "moderate_slip_0_25_to_60mm": 26,
+            "slip_fail": 439,
+            "wafer_lost_off_fork": 413,
+            "drops": 0
+          }
+        },
+        "classic": {
+          "controller": "classic",
+          "episodes": 750,
+          "safe_stops_held": 750,
+          "drops_normal_liftoff": 0,
+          "wafer_lost_off_fork_total": 387,
+          "wafer_kept_total": 275,
+          "moderate_slip_total": 88,
+          "feasible_on_path": {
+            "episodes": 336,
+            "wafer_kept": 275,
+            "moderate_slip_0_25_to_60mm": 50,
+            "slip_fail": 61,
+            "wafer_lost_off_fork": 11,
+            "drops": 0
+          },
+          "vac_limit_on_path": {
+            "episodes": 414,
+            "wafer_kept": 0,
+            "moderate_slip_0_25_to_60mm": 38,
+            "slip_fail": 414,
+            "wafer_lost_off_fork": 376,
+            "drops": 0
+          }
+        }
+      },
+      "landing": {
+        "total_wafer_lost_off_fork": 420,
+        "fall_height_mm": {
+          "min": 47.9,
+          "p25": 221.6,
+          "median": 308.5,
+          "p75": 374.3,
+          "p95": 479.4,
+          "max": 618.2
+        },
+        "exit_height_above_deck_mm": {
+          "min": 160.4,
+          "median": 386.5,
+          "max": 673.2
+        },
+        "landing_surface_counts": {
+          "FRM-BAS (deck)": 162,
+          "RCK (ARM-RCK)": 122,
+          "WET-BNC (WET-EXH)": 34,
+          "CUR-HOT (CUR-HOT)": 33,
+          "PRS (PRS-MFR)": 16,
+          "RCK (PRS-T4N)": 14,
+          "RCK (PRS-T2P)": 14,
+          "RCK (PRS-T3D)": 8,
+          "PRS (PRS-CXY)": 6,
+          "WIO (WIO-PAL)": 3,
+          "PRS (PRS-CHK)": 3,
+          "PRS (PRS-OPT)": 3,
+          "PRS (PRS-FST)": 2
+        },
+        "worst_10_cases": [
+          {
+            "k": 8808,
+            "pair": "heldout-rnd-39266-00063",
+            "vac_limit": true,
+            "mu_s": 0.258,
+            "tilt_at_loss_deg": 17.961,
+            "tilt_at_stop_deg": 17.873,
+            "exit_xyz_mm": [
+              100.9,
+              428.4,
+              804.3
+            ],
+            "height_above_deck_mm": 618.2,
+            "landing_z_mm": 186.2,
+            "fall_height_mm": 618.2,
+            "landing_surface": "FRM-BAS (deck)",
+            "landing_part": "deck top"
+          },
+          {
+            "k": 8988,
+            "pair": "heldout-rnd-39266-00063",
+            "vac_limit": true,
+            "mu_s": 0.196,
+            "tilt_at_loss_deg": 16.695,
+            "tilt_at_stop_deg": 16.632,
+            "exit_xyz_mm": [
+              107.2,
+              476.4,
+              796.4
+            ],
+            "height_above_deck_mm": 610.2,
+            "landing_z_mm": 186.2,
+            "fall_height_mm": 610.2,
+            "landing_surface": "FRM-BAS (deck)",
+            "landing_part": "deck top"
+          },
+          {
+            "k": 8949,
+            "pair": "heldout-rnd-39266-00077",
+            "vac_limit": true,
+            "mu_s": 0.253,
+            "tilt_at_loss_deg": 21.252,
+            "tilt_at_stop_deg": 17.76,
+            "exit_xyz_mm": [
+              301.0,
+              114.3,
+              791.8
+            ],
+            "height_above_deck_mm": 605.7,
+            "landing_z_mm": 203.2,
+            "fall_height_mm": 588.7,
+            "landing_surface": "WIO (WIO-PAL)",
+            "landing_part": "WIO-PAL-M05 sub-plate"
+          },
+          {
+            "k": 8968,
+            "pair": "heldout-rnd-39266-00063",
+            "vac_limit": true,
+            "mu_s": 0.256,
+            "tilt_at_loss_deg": 16.376,
+            "tilt_at_stop_deg": 16.077,
+            "exit_xyz_mm": [
+              122.2,
+              495.9,
+              796.1
+            ],
+            "height_above_deck_mm": 609.9,
+            "landing_z_mm": 222.5,
+            "fall_height_mm": 573.6,
+            "landing_surface": "PRS (PRS-MFR)",
+            "landing_part": "tray"
+          },
+          {
+            "k": 8788,
+            "pair": "heldout-rnd-39266-00063",
+            "vac_limit": true,
+            "mu_s": 0.215,
+            "tilt_at_loss_deg": 16.465,
+            "tilt_at_stop_deg": 16.279,
+            "exit_xyz_mm": [
+              119.8,
+              494.2,
+              795.9
+            ],
+            "height_above_deck_mm": 609.7,
+            "landing_z_mm": 222.5,
+            "fall_height_mm": 573.4,
+            "landing_surface": "PRS (PRS-MFR)",
+            "landing_part": "tray"
+          },
+          {
+            "k": 8629,
+            "pair": "heldout-rnd-39266-00077",
+            "vac_limit": true,
+            "mu_s": 0.162,
+            "tilt_at_loss_deg": 14.686,
+            "tilt_at_stop_deg": 10.872,
+            "exit_xyz_mm": [
+              232.2,
+              164.5,
+              728.3
+            ],
+            "height_above_deck_mm": 542.1,
+            "landing_z_mm": 186.2,
+            "fall_height_mm": 542.1,
+            "landing_surface": "FRM-BAS (deck)",
+            "landing_part": "deck top"
+          },
+          {
+            "k": 8545,
+            "pair": "heldout-rnd-39266-00046",
+            "vac_limit": true,
+            "mu_s": 0.228,
+            "tilt_at_loss_deg": 19.421,
+            "tilt_at_stop_deg": 18.506,
+            "exit_xyz_mm": [
+              645.9,
+              707.6,
+              716.4
+            ],
+            "height_above_deck_mm": 530.2,
+            "landing_z_mm": 186.2,
+            "fall_height_mm": 530.2,
+            "landing_surface": "FRM-BAS (deck)",
+            "landing_part": "deck top"
+          },
+          {
+            "k": 8785,
+            "pair": "heldout-rnd-39266-00046",
+            "vac_limit": true,
+            "mu_s": 0.153,
+            "tilt_at_loss_deg": 19.61,
+            "tilt_at_stop_deg": 18.495,
+            "exit_xyz_mm": [
+              644.7,
+              707.0,
+              715.7
+            ],
+            "height_above_deck_mm": 529.5,
+            "landing_z_mm": 186.2,
+            "fall_height_mm": 529.5,
+            "landing_surface": "FRM-BAS (deck)",
+            "landing_part": "deck top"
+          },
+          {
+            "k": 8605,
+            "pair": "heldout-rnd-39266-00046",
+            "vac_limit": true,
+            "mu_s": 0.241,
+            "tilt_at_loss_deg": 19.368,
+            "tilt_at_stop_deg": 18.504,
+            "exit_xyz_mm": [
+              652.7,
+              702.7,
+              714.0
+            ],
+            "height_above_deck_mm": 527.8,
+            "landing_z_mm": 186.2,
+            "fall_height_mm": 527.8,
+            "landing_surface": "FRM-BAS (deck)",
+            "landing_part": "deck top"
+          },
+          {
+            "k": 9008,
+            "pair": "heldout-rnd-39266-00063",
+            "vac_limit": true,
+            "mu_s": 0.249,
+            "tilt_at_loss_deg": 21.384,
+            "tilt_at_stop_deg": 21.633,
+            "exit_xyz_mm": [
+              183.0,
+              553.1,
+              816.9
+            ],
+            "height_above_deck_mm": 630.7,
+            "landing_z_mm": 289.2,
+            "fall_height_mm": 527.7,
+            "landing_surface": "PRS (PRS-MFR)",
+            "landing_part": "granite"
+          }
+        ]
+      },
+      "on_path_feasible_wafer_lost_count": 0
+    }
   }
 }

@@ -87,11 +87,13 @@ def plan_rules_hash(repo_root: Path | None = None) -> str:
     version = str(_ast_const(val_py, "PLAN_RULES_VERSION"))
     tilt_margin = float(_ast_const(val_py, "TILT_PLAN_MARGIN_DEG", class_name="Twin"))
     tilt_dense = float(_ast_const(val_py, "TILT_PLAN_DENSE_DEG", class_name="Twin"))
+    joint_margin = float(_ast_const(val_py, "JOINT_PLAN_MARGIN_DEG", class_name="Twin"))
     rules = (yaml.safe_load((root / TWIN_YAML_REL).read_text(encoding="utf-8")) or {})["rules"]
     payload = {
         "v": version,
         "tilt_margin": tilt_margin,
         "tilt_dense": tilt_dense,
+        "joint_margin": joint_margin,
         "plan_margin_mm": rules.get("plan_margin_mm"),
         "tilt_bound": rules.get("wafer_paddle_tilt_deg"),
     }

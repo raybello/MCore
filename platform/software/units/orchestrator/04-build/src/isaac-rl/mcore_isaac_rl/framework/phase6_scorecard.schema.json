@@ -250,8 +250,8 @@
         "paired_control_episodes",
         "collisions",
         "drops",
-        "wafer_off_vac_limit",
-        "wafer_off_non_vac",
+        "wafer_lost_off_fork_vac_limit",
+        "wafer_lost_off_fork_non_vac",
         "twin_violations",
         "joint_violations",
         "singularity_violations",
@@ -276,8 +276,8 @@
         "paired_control_episodes": { "type": "integer", "minimum": 10000 },
         "collisions": { "type": "integer", "minimum": 0 },
         "drops": { "type": "integer", "minimum": 0 },
-        "wafer_off_vac_limit": { "type": "integer", "minimum": 0 },
-        "wafer_off_non_vac": { "type": "integer", "minimum": 0 },
+        "wafer_lost_off_fork_vac_limit": { "type": "integer", "minimum": 0 },
+        "wafer_lost_off_fork_non_vac": { "type": "integer", "minimum": 0 },
         "twin_violations": { "type": "integer", "minimum": 0 },
         "joint_violations": { "type": "integer", "minimum": 0 },
         "singularity_violations": { "type": "integer", "minimum": 0 },
@@ -318,8 +318,8 @@
                 "drops",
                 "feasible_envelope",
                 "vac_limit",
-                "wafer_off_vac_limit",
-                "wafer_off_feasible"
+                "wafer_lost_off_fork_vac_limit",
+                "wafer_lost_off_fork_feasible"
               ],
               "properties": {
                 "episodes": { "type": "integer", "minimum": 1 },
@@ -328,28 +328,29 @@
                 "drops": { "type": "integer", "minimum": 0 },
                 "feasible_envelope": {
                   "type": "object",
-                  "required": ["episodes", "wafer_kept", "slip_fail", "wafer_off", "drops"],
+                  "required": ["episodes", "wafer_kept", "slip_fail", "wafer_lost_off_fork", "drops"],
                   "properties": {
                     "episodes": { "type": "integer", "minimum": 0 },
                     "wafer_kept": { "type": "integer", "minimum": 0 },
                     "slip_fail": { "type": "integer", "minimum": 0 },
-                    "wafer_off": { "type": "integer", "minimum": 0 },
+                    "wafer_lost_off_fork": { "type": "integer", "minimum": 0 },
                     "drops": { "type": "integer", "minimum": 0 }
                   }
                 },
                 "vac_limit": {
                   "type": "object",
-                  "required": ["episodes", "safe_stops_held", "wafer_kept", "wafer_off", "drops"],
+                  "required": ["episodes", "safe_stops_held", "wafer_kept", "wafer_lost_off_fork", "drops"],
                   "properties": {
                     "episodes": { "type": "integer", "minimum": 0 },
                     "safe_stops_held": { "type": "integer", "minimum": 0 },
                     "wafer_kept": { "type": "integer", "minimum": 0 },
-                    "wafer_off": { "type": "integer", "minimum": 0 },
+                    "slip_fail": { "type": "integer", "minimum": 0 },
+                    "wafer_lost_off_fork": { "type": "integer", "minimum": 0 },
                     "drops": { "type": "integer", "minimum": 0 }
                   }
                 },
-                "wafer_off_vac_limit": { "type": "integer", "minimum": 0 },
-                "wafer_off_feasible": { "type": "integer", "minimum": 0 }
+                "wafer_lost_off_fork_vac_limit": { "type": "integer", "minimum": 0 },
+                "wafer_lost_off_fork_feasible": { "type": "integer", "minimum": 0 }
               }
             },
             "safety_interrupts": {
@@ -506,6 +507,10 @@
         },
         "sw_orc_default_timing": { "const": "classic" }
       }
+    },
+    "supplementary_analysis": {
+      "type": "object",
+      "description": "Structured PM-review evidence: joint-margin tracking buffer justification, production classic check on leg 00097 before/after v5, vacuum-loss controller comparison (Gen 4 vs TOPP-RA vs classic), and wafer_lost_off_fork drop heights & landing surfaces."
     }
   }
 }

@@ -105,7 +105,7 @@ def test_independent_trajectory_grader_goal_jerk_and_cat1_stop():
     )
     assert res["goal_reached"] is True
     assert res["drop"] is False
-    assert res["wafer_off"] is False
+    assert res["wafer_lost_off_fork"] is False
     assert res["joint_violation"] is False
     assert res["singularity_violation"] is False
     assert peak_jerk_rad_s3(traj, 0.05) == pytest.approx(0.0, abs=1e-9)
@@ -222,8 +222,8 @@ def _sample_scorecard(hashes: dict[str, str], card: dict) -> dict:
             "paired_control_episodes": 10000,
             "collisions": 0,
             "drops": 0,
-            "wafer_off_vac_limit": 210,
-            "wafer_off_non_vac": 0,
+            "wafer_lost_off_fork_vac_limit": 0,
+            "wafer_lost_off_fork_non_vac": 0,
             "twin_violations": 0,
             "joint_violations": 0,
             "singularity_violations": 0,
@@ -285,13 +285,14 @@ def _sample_scorecard(hashes: dict[str, str], card: dict) -> dict:
                     "drops": 0,
                     "twin_violations": 0,
                     "feasible_envelope": {
-                        "episodes": 250, "wafer_kept": 250, "slip_fail": 0, "wafer_off": 0, "drops": 0,
+                        "episodes": 250, "wafer_kept": 250, "slip_fail": 0, "wafer_lost_off_fork": 0, "drops": 0,
                     },
                     "vac_limit": {
-                        "episodes": 500, "safe_stops_held": 500, "wafer_kept": 100, "wafer_off": 210, "drops": 0,
+                        "episodes": 500, "safe_stops_held": 500, "wafer_kept": 500, "slip_fail": 0,
+                        "wafer_lost_off_fork": 0, "drops": 0,
                     },
-                    "wafer_off_vac_limit": 210,
-                    "wafer_off_feasible": 0,
+                    "wafer_lost_off_fork_vac_limit": 0,
+                    "wafer_lost_off_fork_feasible": 0,
                 },
                 "safety_interrupts": {
                     "episodes": 750,
@@ -373,7 +374,7 @@ def test_scorecard_schema_verdict_drop_fails_and_record_preserves_candidate_and_
     sc = _sample_scorecard(hashes, card)
     validate_phase6_scorecard(sc)
     assert sc["verdict"]["passed"] is True
-    assert "wafer_off" in render_scorecard_markdown(sc)
+    assert "wafer_lost_off_fork" in render_scorecard_markdown(sc)
 
     # A single drop anywhere fails the gate
     sc_drop = json.loads(json.dumps(sc))
@@ -381,6 +382,13 @@ def test_scorecard_schema_verdict_drop_fails_and_record_preserves_candidate_and_
     sc_drop["verdict"] = evaluate_scorecard_verdict(sc_drop)
     assert sc_drop["verdict"]["passed"] is False
     assert "mc_zero_drops" in sc_drop["verdict"]["failed_checks"]
+
+    # Any wafer_lost_off_fork also keeps verdict.passed false pending owner decision
+    sc_lost = json.loads(json.dumps(sc))
+    sc_lost["monte_carlo_suite"]["wafer_lost_off_fork_vac_limit"] = 1
+    sc_lost["verdict"] = evaluate_scorecard_verdict(sc_lost)
+    assert sc_lost["verdict"]["passed"] is False
+    assert "mc_zero_wafer_lost_off_fork" in sc_lost["verdict"]["failed_checks"]
 
     # Missing required field fails schema
     sc_bad = json.loads(json.dumps(sc))
@@ -409,3 +417,80 @@ def test_scorecard_schema_verdict_drop_fails_and_record_preserves_candidate_and_
     from mcore_orc import timing
 
     assert timing.DEFAULT == "classic"
+
+
+def test_v4_trained_model_requires_compatibility_certificate_under_v5(tmp_path: Path):
+    """A v4-trained model validated under v5 rules passes validate_model_card ONLY with a valid certificate."""
+    hashes = current_twin_hashes(REPO)
+    src_models = PKG / "models" / "arm_transit"
+    dst_models = tmp_path / "models" / "arm_transit"
+    shutil.copytree(src_models, dst_models)
+    (tmp_path / "runs" / "p4" / "gen4").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(PKG / "runs" / "p4" / "gen4" / "gate.json", tmp_path / "runs" / "p4" / "gen4" / "gate.json")
+    (tmp_path / "benchmarks").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(
+        PKG / "benchmarks" / "p6_validation_gen4_v1.json",
+        tmp_path / "benchmarks" / "p6_validation_gen4_v1.json",
+    )
+
+    cpath = dst_models / "gen4" / "v1" / "model_card.json"
+    card = json.loads(cpath.read_text(encoding="utf-8"))
+    # Strip compatibility certificate while trained_at_hashes.plan_rules != plan_rules -> must FAIL
+    card["plan_rules"] = hashes["plan_rules"]
+    card["trained_at_hashes"]["plan_rules"] = "dede1cecd902ca7a"
+    card.pop("plan_rules_compatibility", None)
+    cpath.write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
+
+    res_missing = validate_model_card(
+        "arm_transit/gen4/v1",
+        check_hashes_fresh=True,
+        verify_export=False,
+        pkg_root=tmp_path,
+        repo_root=REPO,
+    )
+    assert res_missing["ok"] is False
+    assert any("plan_rules_compatibility" in e for e in res_missing["errors"])
+
+    # Add a valid certificate -> must PASS
+    cert_rel = "models/arm_transit/gen4/v1/v4_to_v5_compatibility.json"
+    cert_path = tmp_path / cert_rel
+    cert_doc = {
+        "model_id": "arm_transit/gen4/v1",
+        "geometry": hashes["geometry"],
+        "from_plan_rules": "dede1cecd902ca7a",
+        "to_plan_rules": hashes["plan_rules"],
+        "strict_subset": True,
+        "certified": True,
+    }
+    cert_path.write_text(json.dumps(cert_doc, indent=2) + "\n", encoding="utf-8")
+    card["plan_rules_compatibility"] = {
+        "certificate_uri": cert_rel,
+        "certificate_sha256": sha256_lf_file(cert_path),
+        "from_plan_rules": "dede1cecd902ca7a",
+        "to_plan_rules": hashes["plan_rules"],
+        "geometry": hashes["geometry"],
+        "strict_subset": True,
+        "certified_at": "2026-12-29T13:00:00+00:00",
+    }
+    cpath.write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
+    res_ok = validate_model_card(
+        "arm_transit/gen4/v1",
+        check_hashes_fresh=True,
+        verify_export=False,
+        pkg_root=tmp_path,
+        repo_root=REPO,
+    )
+    assert res_ok["ok"] is True, res_ok["errors"]
+
+    # Tamper certificate -> SHA-256 mismatch -> must FAIL
+    cert_doc["certified"] = False
+    cert_path.write_text(json.dumps(cert_doc, indent=2) + "\n", encoding="utf-8")
+    res_tampered = validate_model_card(
+        "arm_transit/gen4/v1",
+        check_hashes_fresh=True,
+        verify_export=False,
+        pkg_root=tmp_path,
+        repo_root=REPO,
+    )
+    assert res_tampered["ok"] is False
+    assert any("certificate_sha256 mismatch" in e for e in res_tampered["errors"])

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "plane_item": "MCORE-268",
+  "model_id": "arm_transit/gen4/v1",
+  "geometry": "fbef6b459b9172db",
+  "from_plan_rules": "dede1cecd902ca7a",
+  "from_plan_rules_version": "4",
+  "to_plan_rules": "a39337dcd969a23a",
+  "to_plan_rules_version": "5",
+  "strict_subset": true,
+  "certified": true,
+  "certified_at": "2026-12-29T13:22:00+00:00",
+  "rule_change_summary": "Added Twin.JOINT_PLAN_MARGIN_DEG = 1.0 deg planning-only tracking buffer (11.0 deg minimum joint-limit margin during planning; runtime 10.0 deg rule unchanged). Geometry, kinematics, dynamics, observation space (82-D), action space (1-D speed), and reward/safety semantics are identical. Every v5-planned path is strictly inside the v4 feasible path space.",
+  "audit": {
+    "stored_transits_json": {
+      "total_paths": 68,
+      "unchanged_v5_compliant": 68,
+      "replanned": 0,
+      "min_joint_margin_deg": 12.9282
+    },
+    "canonical_suite": {
+      "total_legs": 100,
+      "unchanged_v5_compliant": 100,
+      "replanned": 0,
+      "min_joint_margin_deg": 12.9282
+    },
+    "heldout_phase6_s39266": {
+      "total_ok_legs": 181,
+      "unchanged_v5_compliant": 179,
+      "replanned": 2,
+      "replanned_legs": [
+        "heldout-rnd-39266-00097",
+        "heldout-rnd-39266-00145"
+      ],
+      "v5_content_hash": "ac713d41d4c26419",
+      "v5_archive_sha256": "51fc97903c81bcd2d1d61a3fbf2c6e8f0f74c41526072d689cd47fd75e812891"
+    },
+    "historical_v4_training_and_gate_stores": {
+      "heldout_gen4_s19266": {
+        "ok_legs": 286,
+        "meet_v5_11deg": 284,
+        "below_11deg": 2
+      },
+      "train_s266": {
+        "ok_legs": 1106,
+        "meet_v5_11deg": 1103,
+        "below_11deg": 3
+      },
+      "near_s1266": {
+        "ok_legs": 208,
+        "meet_v5_11deg": 203,
+        "below_11deg": 5
+      }
+    }
+  }
+}

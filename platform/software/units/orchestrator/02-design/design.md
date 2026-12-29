@@ -491,7 +491,11 @@ with the SEMI flat at 47.29 mm.
 
 ### 8.3 Rules and results
 Pair rules (ICD-03 §3.4 path rule, ARM-INT-R02, WET-BNC / CTS-SPN pair classes): arm and tool 20 mm to other
-stations, 10 mm to their own station, 30 mm to the enclosure inner faces, 10 mm to the deck, joint margin ≥ 10°,
+stations, 10 mm to their own station, 30 mm to the enclosure inner faces, 10 mm to the deck, joint margin ≥ 10°
+(planning enforces an additional `Twin.JOINT_PLAN_MARGIN_DEG = 1.0°` tracking buffer → ≥ 11.0° during planning,
+`PLAN_RULES_VERSION = "5"`, PM-approved 2026-12-29 on [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/),
+sized at 2.25× the 0.4439° worst joint-margin drop and 1.78× the 0.5610° worst per-joint tracking error measured across
+20,198 Phase 6 PhysX episodes while keeping the runtime 10.0° rule unchanged),
 fork/wafer ≥ 3 mm to the station it serves, ≥ 10 mm to a raised overhead lid, 2 mm under the PRS dock bar (ICD-03
 3.2). Designed fits are excluded only where the unit designs exclude them (the wafer on its seat parts; a tool in
 its cradle or dock; the fork as below). A distance below the rule is **amber**, a contact **red**; either refuses the

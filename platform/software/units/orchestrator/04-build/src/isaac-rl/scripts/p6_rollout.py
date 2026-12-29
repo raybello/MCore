@@ -794,7 +794,7 @@ def main() -> None:
                         "red": gpu_red,
                         "drop": gpu_drop,
                         "slip_fail": float(ep_out["slip_fail"][i]) > 0.0,
-                        "wafer_off": float(ep_out["wafer_off"][i]) > 0.0,
+                        "wafer_lost_off_fork": float(ep_out["wafer_off"][i]) > 0.0,
                         "max_slip_mm": round(float(ep_out["max_slip"][i]), 4),
                         "max_tilt_deg": round(float(ep_out["max_tilt"][i]), 3),
                         "safe_stop": float(ep_out["safe_stop"][i]) > 0.0,

@@ -237,13 +237,18 @@ def _check_one_episode(rec: dict[str, Any]) -> dict[str, Any]:
         "singularity_violation": ind["singularity_violation"],
         "sigma_under_0_1": ind["sigma_under_0_1"],
         "drop": ind["drop"],
-        "wafer_off": ind["wafer_off"],
+        "wafer_lost_off_fork": ind["wafer_lost_off_fork"],
         "slip_fail": ind["slip_fail"],
         "max_slip_mm": ind["max_slip_mm"],
         "max_tilt_deg": ind["max_tilt_deg"],
         "vac_loss_occurred": ind["vac_loss_occurred"],
         "vac_limit": ind["vac_limit"],
         "vac_safe_stop_held": ind["vac_safe_stop_held"] or bool(gpu_o.get("safe_stop", False)),
+        "tilt_at_loss": ind["tilt_at_loss"],
+        "tilt_rate_at_loss": ind["tilt_rate_at_loss"],
+        "tilt_at_stop": ind["tilt_at_stop"],
+        "exit_step_idx": ind["exit_step_idx"],
+        "exit_slip_xy_m": ind["exit_slip_xy_m"],
         "door_occurred": ind["door_occurred"],
         "door_cat1_compliant": ind["door_cat1_compliant"],
         "shutter_band_breach": shutter_band_breach,
@@ -368,7 +373,7 @@ def _summarize_stratum(pol: list[dict[str, Any]], ctrl: list[dict[str, Any]]) ->
         ),
         "collisions": sum(1 for r in pol if r["cpp_collision"]),
         "drops": sum(1 for r in pol if r["drop"]),
-        "wafer_off": sum(1 for r in pol if r["wafer_off"]),
+        "wafer_lost_off_fork": sum(1 for r in pol if r["wafer_lost_off_fork"]),
         "twin_violations": sum(1 for r in pol if r["cpp_violation"]),
         "joint_violations": sum(1 for r in pol if r["joint_violation"]),
         "singularity_violations": sum(1 for r in pol if r["singularity_violation"]),
@@ -401,6 +406,7 @@ def main() -> None:
     ap.add_argument("--out-scorecard", type=Path, required=True)
     ap.add_argument("--out-md", type=Path, required=True)
     ap.add_argument("--out-episodes-summary", type=Path, required=True)
+    ap.add_argument("--supplementary-json", type=Path, default=None)
     args = ap.parse_args()
 
     root = find_repo_root()
@@ -510,20 +516,25 @@ def main() -> None:
         "twin_violations": sum(1 for r in vl_p if r["cpp_violation"]),
         "feasible_envelope": {
             "episodes": len(vl_fe),
-            "wafer_kept": sum(1 for r in vl_fe if not r["slip_fail"] and not r["drop"] and not r["wafer_off"]),
+            "wafer_kept": sum(
+                1 for r in vl_fe if not r["slip_fail"] and not r["drop"] and not r["wafer_lost_off_fork"]
+            ),
             "slip_fail": sum(1 for r in vl_fe if r["slip_fail"]),
-            "wafer_off": sum(1 for r in vl_fe if r["wafer_off"]),
+            "wafer_lost_off_fork": sum(1 for r in vl_fe if r["wafer_lost_off_fork"]),
             "drops": sum(1 for r in vl_fe if r["drop"]),
         },
         "vac_limit": {
             "episodes": len(vl_lim),
             "safe_stops_held": sum(1 for r in vl_lim if r["vac_safe_stop_held"]),
-            "wafer_kept": sum(1 for r in vl_lim if not r["slip_fail"] and not r["drop"] and not r["wafer_off"]),
-            "wafer_off": sum(1 for r in vl_lim if r["wafer_off"]),
+            "wafer_kept": sum(
+                1 for r in vl_lim if not r["slip_fail"] and not r["drop"] and not r["wafer_lost_off_fork"]
+            ),
+            "slip_fail": sum(1 for r in vl_lim if r["slip_fail"]),
+            "wafer_lost_off_fork": sum(1 for r in vl_lim if r["wafer_lost_off_fork"]),
             "drops": sum(1 for r in vl_lim if r["drop"]),
         },
-        "wafer_off_vac_limit": sum(1 for r in vl_lim if r["wafer_off"]),
-        "wafer_off_feasible": sum(1 for r in vl_fe if r["wafer_off"]),
+        "wafer_lost_off_fork_vac_limit": sum(1 for r in vl_lim if r["wafer_lost_off_fork"]),
+        "wafer_lost_off_fork_feasible": sum(1 for r in vl_fe if r["wafer_lost_off_fork"]),
     }
 
     si_p = by_s_pol["safety_interrupts"]
@@ -593,8 +604,11 @@ def main() -> None:
         "paired_control_episodes": len(mc_ctrl),
         "collisions": mc_collisions,
         "drops": sum(1 for r in mc_pol if r["drop"]),
-        "wafer_off_vac_limit": vacuum_loss_summary["wafer_off_vac_limit"],
-        "wafer_off_non_vac": sum(1 for r in non_vac_pol if r["wafer_off"]) + vacuum_loss_summary["wafer_off_feasible"],
+        "wafer_lost_off_fork_vac_limit": vacuum_loss_summary["wafer_lost_off_fork_vac_limit"],
+        "wafer_lost_off_fork_non_vac": (
+            sum(1 for r in non_vac_pol if r["wafer_lost_off_fork"])
+            + vacuum_loss_summary["wafer_lost_off_fork_feasible"]
+        ),
         "twin_violations": sum(1 for r in mc_pol if r["cpp_violation"]),
         "joint_violations": sum(1 for r in mc_pol if r["joint_violation"]),
         "singularity_violations": sum(1 for r in mc_pol if r["singularity_violation"]),
@@ -773,6 +787,8 @@ def main() -> None:
         },
         "verdict": {},
     }
+    if args.supplementary_json is not None and args.supplementary_json.is_file():
+        scorecard["supplementary_analysis"] = json.loads(args.supplementary_json.read_text(encoding="utf-8"))
     scorecard["verdict"] = evaluate_scorecard_verdict(scorecard)
     validate_phase6_scorecard(scorecard)
 
@@ -797,7 +813,7 @@ def main() -> None:
             "min_margin_mm": row["min_margin_mm"],
             "max_slip_mm": row["max_slip_mm"],
             "drop": row["drop"],
-            "wafer_off": row["wafer_off"],
+            "wafer_lost_off_fork": row["wafer_lost_off_fork"],
             "vac_limit": row["vac_limit"],
             "native_ok": row["native_ok"],
         }

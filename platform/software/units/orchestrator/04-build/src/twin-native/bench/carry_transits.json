@@ -1,42 +1,13 @@
 {
  "plane_item": "MCORE-54",
- "checker": "python",
- "geometry_before": "a4c935d2cd3b07d5",
+ "checker": "native",
+ "geometry_before": "fbef6b459b9172db",
  "geometry_after": "fbef6b459b9172db",
  "plan_rules_before": "dede1cecd902ca7a",
- "plan_rules_after": "dede1cecd902ca7a",
- "legs_before": 60,
- "legs_kept": 59,
- "dropped": [
-  {
-   "ctx": "[\"fork\", true, [[\"dispense\", \"RCK:3\"], [\"fork\", \"FLANGE\"], [\"nozzle\", \"RCK:4\"], [\"probe\", \"RCK:2\"], [\"scribe\", \"RCK:1\"]], [], [\"CUR-HOT\", \"RCK\"], []]",
-   "q_from": [
-    -132.686,
-    -129.069,
-    -69.198,
-    26.128,
-    -59.919,
-    -85.379
-   ],
-   "q_to": [
-    -23.921,
-    -91.366,
-    -41.676,
-    29.918,
-    -59.447,
-    -77.978
-   ],
-   "status": "red",
-   "worst": [
-    "link4",
-    "SW-ORC-KEEPOUT|part:keep-out SF-13 B18 heat",
-    "keep-out SF-13 B18 heat",
-    0.0,
-    0.0
-   ],
-   "paddle_tilt_max_deg": 24.27
-  }
- ],
+ "plan_rules_after": "a39337dcd969a23a",
+ "legs_before": 68,
+ "legs_kept": 68,
+ "dropped": [],
  "store": "transits.json",
  "dry_run": false
 }
