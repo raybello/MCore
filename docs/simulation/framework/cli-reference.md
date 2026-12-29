@@ -20,13 +20,14 @@ C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli <command>
 ## Top-level help
 
 ```text
-usage: mcore-rl [-h] {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,docs} ...
+usage: mcore-rl [-h]
+                {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,docs} ...
 
 MCore RL training framework: doctor, data stores, resumable training, gates, publishing, rendering, SW-ORC
 export, and pipelines.
 
 positional arguments:
-  {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,docs}
+  {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,docs}
     doctor              Check venvs, lock hash, GPU, WSL native twin stamp, runner idle, disk, hashes, and
                         vendor meshes.
     data                Plan, filter, reprove, summarize, or inspect content-addressed stores (calls WSL
@@ -39,8 +40,12 @@ positional arguments:
     status              Show stage status, iteration, ETA, and last metrics for a run or all runs.
     pipeline            Run or inspect the full stage-graph pipeline.
     study               Run a declarative parameter sweep YAML.
-    models              Inspect registered model cards.
-    docs                Generate live Config Reference, CLI Reference, and SVG diagrams.
+    models              Inspect, validate, promote, roll back, or archive registered model cards.
+    reproduce           Verify (--verify-only, CI-safe) or rebuild (--execute, manual RBPC only; typical cost
+                        1.1-3.9 GPU-h train, ~0.8 GPU-h + ~2.0 WSL CPU-h split gate, up to ~60 CPU-h if re-
+                        planning stores) a registered model card from its manifest and check hashes.
+    docs                Generate live Config Reference, Model Manifest Reference, CLI Reference, and SVG
+                        diagrams.
 
 options:
   -h, --help            show this help message and exit
@@ -309,12 +314,127 @@ options:
 ## `mcore-rl models`
 
 ```text
-usage: mcore-rl models [-h] [--task TASK] [--json]
+usage: mcore-rl models [-h] [--task TASK] [--json] {list,validate,promote,rollback,archive} ...
+
+positional arguments:
+  {list,validate,promote,rollback,archive}
+    list                List committed model cards and their lifecycle stages.
+    validate            Validate model cards against model_manifest.schema.json, lineage, exports, and
+                        registry_state.json.
+    promote             Promote (staging -> candidate -> production) or retire a model card. Registry state
+                        only: never changes mcore_orc.timing.DEFAULT ('classic') or what SW-ORC runs.
+    rollback            Roll back candidate or production to the previous model. Appends an entry to
+                        registry_state.json without rewriting history; never changes mcore_orc.timing.DEFAULT
+                        ('classic').
+    archive             Copy and SHA-256 verify a model checkpoint and optional run logs into
+                        MCORE_RL_ARTIFACTS_DIR. Never deletes files and stops with an error if a destination
+                        exists with a different SHA-256.
+
+options:
+  -h, --help            show this help message and exit
+  --task TASK           Filter by task when listing models.
+  --json                Print structured JSON.
+```
+
+### `mcore-rl models list`
+
+```text
+usage: mcore-rl models list [-h] [--task TASK] [--json]
 
 options:
   -h, --help   show this help message and exit
   --task TASK
   --json
+```
+
+### `mcore-rl models validate`
+
+```text
+usage: mcore-rl models validate [-h] [--task TASK] [--model MODEL_ID] [--verify-weights] [--json]
+
+options:
+  -h, --help        show this help message and exit
+  --task TASK       Optional task filter.
+  --model MODEL_ID  Validate one model ID (<task>/gen<N>/<ver>).
+  --verify-weights  Also verify raw .pt checkpoint SHA-256 on disk or in MCORE_RL_ARTIFACTS_DIR.
+  --json            Print structured JSON.
+```
+
+### `mcore-rl models promote`
+
+```text
+usage: mcore-rl models promote [-h] --to {candidate,production,retired} [--reason REASON] [--actor ACTOR]
+                               [--verify-weights]
+                               model_id
+
+positional arguments:
+  model_id              Registered model ID (<task>/gen<N>/<version>).
+
+options:
+  -h, --help            show this help message and exit
+  --to {candidate,production,retired}
+                        Target lifecycle stage (production requires verified Phase 6 scorecard).
+  --reason REASON       Audit reason appended to registry_state.json.
+  --actor ACTOR         Actor name recorded in registry_state.json.
+  --verify-weights      Also verify raw .pt checkpoint SHA-256.
+```
+
+### `mcore-rl models rollback`
+
+```text
+usage: mcore-rl models rollback [-h] [--task TASK] --stage {candidate,production} [--to TO_MODEL_ID]
+                                [--reason REASON] [--actor ACTOR] [--verify-weights]
+
+options:
+  -h, --help            show this help message and exit
+  --task TASK           Registered task name (default: arm_transit).
+  --stage {candidate,production}
+                        Lifecycle stage pointer to roll back.
+  --to TO_MODEL_ID      Explicit model ID to restore.
+  --reason REASON       Audit reason appended to registry_state.json.
+  --actor ACTOR         Actor name recorded in registry_state.json.
+  --verify-weights      Also verify raw .pt checkpoint SHA-256.
+```
+
+### `mcore-rl models archive`
+
+```text
+usage: mcore-rl models archive [-h] [--ckpt CKPT] [--run-dir RUN_DIR] [--archive-root ARCHIVE_ROOT]
+                               [--no-update-card]
+                               model_id
+
+positional arguments:
+  model_id              Registered model ID (<task>/gen<N>/<version>).
+
+options:
+  -h, --help            show this help message and exit
+  --ckpt CKPT           Explicit local checkpoint path to archive.
+  --run-dir RUN_DIR     Optional run directory logs/configs to archive.
+  --archive-root ARCHIVE_ROOT
+                        Override durable archive root.
+  --no-update-card      Do not update weights_uri in model_card.json after archiving.
+```
+
+## `mcore-rl reproduce`
+
+```text
+usage: mcore-rl reproduce [-h] [--verify-only | --execute] [--export-only] [--require-checkpoint]
+                          [--run-id RUN_ID]
+                          model_id
+
+positional arguments:
+  model_id              Registered model ID (<task>/gen<N>/<version>).
+
+options:
+  -h, --help            show this help message and exit
+  --verify-only         CPU-only CI verification of schema, hashes, lineage, stores, and deterministic export
+                        probe (default).
+  --execute             Manual RBPC command (refused in CI): re-run pipeline or export from manifest and check
+                        hashes.
+  --export-only         With --execute on RBPC: rebuild pure-NumPy export from archived .pt checkpoint and
+                        verify hashes.
+  --require-checkpoint  Fail --verify-only if the raw .pt checkpoint is not present on this host.
+  --run-id RUN_ID       Optional run ID when executing full reproduction.
 ```
 
 ## `mcore-rl docs`
@@ -324,7 +444,7 @@ usage: mcore-rl docs [-h] {generate} ...
 
 positional arguments:
   {generate}
-    generate  Regenerate config-reference.md, cli-reference.md, and SVG diagrams.
+    generate  Regenerate config-reference.md, model-manifest-reference.md, cli-reference.md, and SVG diagrams.
 
 options:
   -h, --help  show this help message and exit

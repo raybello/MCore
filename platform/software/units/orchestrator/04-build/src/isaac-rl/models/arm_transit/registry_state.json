@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "task": "arm_transit",
+  "active": {
+    "candidate": "arm_transit/gen4/v1",
+    "production": null
+  },
+  "sw_orc_default_timing_note": "Registry promotion is a registry state only and never changes mcore_orc.timing.DEFAULT ('classic') or what SW-ORC runs. Switching the cell to rl-policy requires an explicit owner/coordinator decision.",
+  "history": [
+    {
+      "seq": 1,
+      "timestamp": "2026-12-29T01:52:04+00:00",
+      "action": "retire",
+      "model_id": "arm_transit/gen2/v1",
+      "from_stage": "staging",
+      "to_stage": "retired",
+      "previous_active": null,
+      "geometry": "a4c935d2cd3b07d5",
+      "plan_rules": "dede1cecd902ca7a",
+      "checkpoint_sha256": "1a0a0ce5006ed5ba46689e4e3bce0077b4025f3930b3730357deebc5856880b4",
+      "actor": "coordinator",
+      "reason": "Superseded pre-#129 geometry a4c935d2cd3b07d5; retained for arm_transit/gen3/v1 parent lineage."
+    },
+    {
+      "seq": 2,
+      "timestamp": "2026-12-29T01:52:05+00:00",
+      "action": "promote",
+      "model_id": "arm_transit/gen4/v1",
+      "from_stage": "staging",
+      "to_stage": "candidate",
+      "previous_active": null,
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "checkpoint_sha256": "86227a5818fff4be12edad4d13b68b3344ca9d44ba8ab865fd8dd350acb8c726",
+      "actor": "coordinator",
+      "reason": "Passed both fresh held-out split gates (100% goal deliveries, 0 red, 0 drop, faster than TOPP-RA) and pure-NumPy export verification at current hashes."
+    }
+  ]
+}

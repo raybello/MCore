@@ -117,6 +117,7 @@ extra:
       Quick start: simulation/framework/quick-start.md
       Machine setup and doctor: simulation/framework/machine-setup.md
       Experiment config reference: simulation/framework/config-reference.md
+      Model manifest reference: simulation/framework/model-manifest-reference.md
       CLI reference: simulation/framework/cli-reference.md
       Data stores: simulation/framework/data-stores.md
       Training: simulation/framework/training.md

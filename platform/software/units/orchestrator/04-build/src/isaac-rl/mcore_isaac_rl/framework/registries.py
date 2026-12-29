@@ -318,6 +318,9 @@ def list_stores(task: str | None = None, pkg_root: Path | None = None) -> list[S
 
 
 # ------------------------------------------------------------------ Model registry
+MODEL_STAGES: tuple[str, ...] = ("staging", "candidate", "production", "retired")
+
+
 @dataclass(frozen=True)
 class ModelCard:
     """Committed model card in ``models/<task>/gen<N>/<version>/model_card.json``."""
@@ -331,40 +334,116 @@ class ModelCard:
     checkpoint_name: str
     checkpoint_sha256: str
     weights_uri: str
+    schema_version: int = 1
+    stage: str = "staging"
+    legacy_pre_schema_v1: bool = False
     parent_model: str | None = None
+    parent_checkpoint_sha256: str | None = None
     trained_at_hashes: dict[str, str] = field(default_factory=dict)
     gate_results: dict[str, Any] = field(default_factory=dict)
     training_gpu_hours: float = 0.0
     iterations: int = 0
     git_commit: str | None = None
+    run_id: str | None = None
+    run_manifest_uri: str | None = None
+    experiment_config: str | None = None
+    config_sha256: str | None = None
+    lock_sha256: str | None = None
+    isaac_versions: dict[str, Any] | None = None
+    seeds: dict[str, int] | None = None
+    hardware: dict[str, Any] | None = None
+    usd_manifest_sha256: str | None = None
+    input_stores: dict[str, Any] | None = None
+    scorecard_uri: str | None = None
+    scorecard_sha256: str | None = None
     created_at: str = ""
     notes: str = ""
     export_uri: str | None = None
+    export: dict[str, Any] | None = None
+    phase6_validation: dict[str, Any] | None = None
+    not_recorded: dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        return dataclasses.asdict(self)
+        return {
+            "schema_version": self.schema_version,
+            "model_id": self.model_id,
+            "task": self.task,
+            "generation": self.generation,
+            "version": self.version,
+            "stage": self.stage,
+            "legacy_pre_schema_v1": self.legacy_pre_schema_v1,
+            "geometry": self.geometry,
+            "plan_rules": self.plan_rules,
+            "trained_at_hashes": dict(self.trained_at_hashes),
+            "checkpoint_name": self.checkpoint_name,
+            "checkpoint_sha256": self.checkpoint_sha256,
+            "weights_uri": self.weights_uri,
+            "parent_model": self.parent_model,
+            "parent_checkpoint_sha256": self.parent_checkpoint_sha256,
+            "git_commit": self.git_commit,
+            "run_id": self.run_id,
+            "run_manifest_uri": self.run_manifest_uri,
+            "experiment_config": self.experiment_config,
+            "config_sha256": self.config_sha256,
+            "lock_sha256": self.lock_sha256,
+            "isaac_versions": dict(self.isaac_versions) if self.isaac_versions is not None else None,
+            "seeds": dict(self.seeds) if self.seeds is not None else None,
+            "hardware": dict(self.hardware) if self.hardware is not None else None,
+            "usd_manifest_sha256": self.usd_manifest_sha256,
+            "input_stores": dict(self.input_stores) if self.input_stores is not None else None,
+            "gate_results": dict(self.gate_results),
+            "scorecard_uri": self.scorecard_uri,
+            "scorecard_sha256": self.scorecard_sha256,
+            "training_gpu_hours": self.training_gpu_hours,
+            "iterations": self.iterations,
+            "created_at": self.created_at,
+            "notes": self.notes,
+            "export_uri": self.export_uri,
+            "export": dict(self.export) if self.export is not None else None,
+            "phase6_validation": dict(self.phase6_validation) if self.phase6_validation is not None else None,
+            "not_recorded": dict(self.not_recorded),
+        }
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> ModelCard:
         return cls(
+            schema_version=int(data.get("schema_version", 1)),
             model_id=str(data["model_id"]),
             task=str(data["task"]),
             generation=int(data["generation"]),
             version=str(data["version"]),
+            stage=str(data.get("stage", "staging")),
+            legacy_pre_schema_v1=bool(data.get("legacy_pre_schema_v1", False)),
             geometry=str(data["geometry"]),
             plan_rules=str(data["plan_rules"]),
             checkpoint_name=str(data["checkpoint_name"]),
             checkpoint_sha256=str(data["checkpoint_sha256"]),
             weights_uri=str(data.get("weights_uri", "")),
             parent_model=data.get("parent_model"),
+            parent_checkpoint_sha256=data.get("parent_checkpoint_sha256"),
             trained_at_hashes=dict(data.get("trained_at_hashes") or {}),
             gate_results=dict(data.get("gate_results") or {}),
             training_gpu_hours=float(data.get("training_gpu_hours", 0.0)),
             iterations=int(data.get("iterations", 0)),
             git_commit=data.get("git_commit"),
+            run_id=data.get("run_id"),
+            run_manifest_uri=data.get("run_manifest_uri"),
+            experiment_config=data.get("experiment_config"),
+            config_sha256=data.get("config_sha256"),
+            lock_sha256=data.get("lock_sha256"),
+            isaac_versions=dict(data["isaac_versions"]) if data.get("isaac_versions") is not None else None,
+            seeds=dict(data["seeds"]) if data.get("seeds") is not None else None,
+            hardware=dict(data["hardware"]) if data.get("hardware") is not None else None,
+            usd_manifest_sha256=data.get("usd_manifest_sha256"),
+            input_stores=dict(data["input_stores"]) if data.get("input_stores") is not None else None,
+            scorecard_uri=data.get("scorecard_uri"),
+            scorecard_sha256=data.get("scorecard_sha256"),
             created_at=str(data.get("created_at", "")),
             notes=str(data.get("notes", "")),
             export_uri=data.get("export_uri"),
+            export=dict(data["export"]) if data.get("export") is not None else None,
+            phase6_validation=dict(data["phase6_validation"]) if data.get("phase6_validation") is not None else None,
+            not_recorded=dict(data.get("not_recorded") or {}),
         )
 
 
@@ -385,6 +464,15 @@ def model_dir(model_id: str, pkg_root: Path | None = None) -> Path:
     return models_root(pkg_root) / task / f"gen{gen}" / version
 
 
+def save_model_card(card: ModelCard, pkg_root: Path | None = None) -> Path:
+    """Persist a ``ModelCard`` to ``models/<task>/gen<N>/<version>/model_card.json``."""
+    mdir = model_dir(card.model_id, pkg_root)
+    mdir.mkdir(parents=True, exist_ok=True)
+    cpath = mdir / "model_card.json"
+    cpath.write_text(json.dumps(card.to_dict(), indent=2) + "\n", encoding="utf-8")
+    return cpath
+
+
 def register_model(
     model_id: str,
     checkpoint_path: Path,
@@ -393,43 +481,98 @@ def register_model(
     training_gpu_hours: float,
     iterations: int,
     parent_model: str | None = None,
+    parent_checkpoint_sha256: str | None = None,
     weights_uri: str | None = None,
     trained_at_hashes: Mapping[str, str] | None = None,
     git_commit: str | None = None,
+    stage: str = "staging",
+    legacy_pre_schema_v1: bool = False,
+    run_id: str | None = None,
+    run_manifest_uri: str | None = None,
+    experiment_config: str | None = None,
+    config_sha256: str | None = None,
+    lock_sha256_val: str | None = None,
+    isaac_versions: Mapping[str, Any] | None = None,
+    seeds: Mapping[str, int] | None = None,
+    hardware: Mapping[str, Any] | None = None,
+    usd_manifest_sha256: str | None = None,
+    input_stores: Mapping[str, Any] | None = None,
+    scorecard_uri: str | None = None,
+    scorecard_sha256: str | None = None,
+    export_uri: str | None = None,
+    export: Mapping[str, Any] | None = None,
+    phase6_validation: Mapping[str, Any] | None = None,
+    not_recorded: Mapping[str, str] | None = None,
     notes: str = "",
     want_hashes: Mapping[str, str] | None = None,
+    validate: bool = False,
     pkg_root: Path | None = None,
     repo_root: Path | None = None,
 ) -> ModelCard:
     """Write a model card into ``models/<task>/gen<N>/<version>/model_card.json``."""
+    if stage not in MODEL_STAGES:
+        raise ValueError(f"Invalid stage {stage!r}: expected one of {MODEL_STAGES}")
     task, gen, version = parse_model_id(model_id)
     ckpt = Path(checkpoint_path).resolve()
     if not ckpt.is_file():
         raise FileNotFoundError(f"Checkpoint not found: {ckpt}")
     target = dict(want_hashes) if want_hashes is not None else current_twin_hashes(repo_root)
     sha = sha256_file(ckpt)
-    mdir = model_dir(model_id, pkg_root)
-    mdir.mkdir(parents=True, exist_ok=True)
+
+    resolved_parent_sha = parent_checkpoint_sha256
+    if parent_model and not resolved_parent_sha:
+        try:
+            pcard, _ = resolve_model(
+                parent_model, allow_prior_hash=True, verify_weights=False, pkg_root=pkg_root, repo_root=repo_root
+            )
+            resolved_parent_sha = pcard.checkpoint_sha256
+        except FileNotFoundError:
+            resolved_parent_sha = None
+
     card = ModelCard(
+        schema_version=1,
         model_id=model_id,
         task=task,
         generation=gen,
         version=version,
+        stage=stage,
+        legacy_pre_schema_v1=bool(legacy_pre_schema_v1),
         geometry=target["geometry"],
         plan_rules=target["plan_rules"],
         checkpoint_name=ckpt.name,
         checkpoint_sha256=sha,
         weights_uri=weights_uri or str(ckpt),
         parent_model=parent_model,
+        parent_checkpoint_sha256=resolved_parent_sha,
         trained_at_hashes=dict(trained_at_hashes) if trained_at_hashes else dict(target),
         gate_results=dict(gate_results),
         training_gpu_hours=round(float(training_gpu_hours), 4),
         iterations=int(iterations),
         git_commit=git_commit,
+        run_id=run_id,
+        run_manifest_uri=run_manifest_uri,
+        experiment_config=experiment_config,
+        config_sha256=config_sha256,
+        lock_sha256=lock_sha256_val,
+        isaac_versions=dict(isaac_versions) if isaac_versions is not None else None,
+        seeds=dict(seeds) if seeds is not None else None,
+        hardware=dict(hardware) if hardware is not None else None,
+        usd_manifest_sha256=usd_manifest_sha256,
+        input_stores=dict(input_stores) if input_stores is not None else None,
+        scorecard_uri=scorecard_uri,
+        scorecard_sha256=scorecard_sha256,
         created_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         notes=notes,
+        export_uri=export_uri or (str(export["uri"]) if export and export.get("uri") else None),
+        export=dict(export) if export is not None else None,
+        phase6_validation=dict(phase6_validation) if phase6_validation is not None else None,
+        not_recorded=dict(not_recorded or {}),
     )
-    (mdir / "model_card.json").write_text(json.dumps(card.to_dict(), indent=2) + "\n", encoding="utf-8")
+    if validate:
+        from .schema import validate_model_manifest
+
+        validate_model_manifest(card.to_dict())
+    save_model_card(card, pkg_root=pkg_root)
     return card
 
 

@@ -406,20 +406,27 @@ def test_doctor_cpu_only_and_cli_help():
     help_txt = ap.format_help()
     cmds = (
         "doctor", "data", "train", "gate", "publish",
-        "render", "export", "status", "pipeline", "study", "docs",
+        "render", "export", "status", "pipeline", "study", "models", "reproduce", "docs",
     )
     for cmd in cmds:
         assert cmd in help_txt
 
     cli_md = cli.render_cli_markdown(ap)
     schema_md = render_schema_markdown()
+    from mcore_isaac_rl.framework.schema import render_model_schema_markdown
+
+    model_schema_md = render_model_schema_markdown()
     assert "## `mcore-rl pipeline`" in cli_md
+    assert "## `mcore-rl reproduce`" in cli_md
+    assert "### `mcore-rl models promote`" in cli_md
+    assert "mcore_orc.timing.DEFAULT" in cli_md
     assert "`schema_version`" in schema_md
+    assert "`phase6_validation`" in model_schema_md
 
 
 def test_generated_diagrams_are_valid_svg(tmp_path: Path):
     svgs = write_all_diagrams(tmp_path)
-    assert len(svgs) == 4
+    assert len(svgs) == 5
     for p in svgs:
         txt = p.read_text(encoding="utf-8")
         assert txt.startswith("<svg ") and txt.rstrip().endswith("</svg>")
@@ -452,8 +459,18 @@ def test_cli_main_subcommands_on_cpu(tmp_path: Path, capsys: pytest.CaptureFixtu
     assert cli.main(["docs", "generate", "--out-dir", str(tmp_path)]) == 0
     gen_out = json.loads(capsys.readouterr().out)
     assert Path(gen_out["config_reference"]).is_file()
+    assert Path(gen_out["model_manifest_reference"]).is_file()
     assert Path(gen_out["cli_reference"]).is_file()
-    assert len(gen_out["diagrams"]) == 4
+    assert len(gen_out["diagrams"]) == 5
+
+    # models validate & reproduce --verify-only via CLI
+    assert cli.main(["models", "validate", "--json"]) == 0
+    val_out = json.loads(capsys.readouterr().out)
+    assert val_out["ok"] is True and val_out["models_checked"] >= 3
+
+    assert cli.main(["reproduce", "arm_transit/gen4/v1", "--verify-only"]) == 0
+    rep_out = json.loads(capsys.readouterr().out)
+    assert rep_out["ok"] is True and rep_out["mode"] == "verify-only"
 
 
 def test_runtime_gpu_lock_and_env_cli_flags(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
@@ -516,11 +533,15 @@ def test_data_ops_plan_and_summary_mocked(tmp_path: Path, monkeypatch: pytest.Mo
 
 
 def test_committed_framework_docs_match_live_generators():
+    from mcore_isaac_rl.framework.schema import render_model_schema_markdown
+
     fw_docs = REPO / "docs" / "simulation" / "framework"
     assert (fw_docs / "config-reference.md").read_text(encoding="utf-8") == render_schema_markdown()
+    assert (fw_docs / "model-manifest-reference.md").read_text(encoding="utf-8") == render_model_schema_markdown()
     assert (fw_docs / "cli-reference.md").read_text(encoding="utf-8") == cli.render_cli_markdown(cli.build_parser())
     from mcore_isaac_rl.framework.doc_diagrams import (
         render_gates_curriculum_svg,
+        render_model_lifecycle_svg,
         render_pipeline_svg,
         render_registries_svg,
         render_safety_boundary_svg,
@@ -531,6 +552,7 @@ def test_committed_framework_docs_match_live_generators():
         "safety-boundary.svg": render_safety_boundary_svg(),
         "curriculum-gates.svg": render_gates_curriculum_svg(),
         "registries-provenance.svg": render_registries_svg(),
+        "model-lifecycle.svg": render_model_lifecycle_svg(),
     }
     for fname, content in expected.items():
         assert (fw_docs / "img" / fname).read_text(encoding="utf-8") == content
@@ -882,3 +904,375 @@ def test_resolve_model_and_store_from_durable_archive(tmp_path: Path, monkeypatc
 
     _, files = resolve_store("arm_transit", "train_s266", want_hashes=h, pkg_root=fake_pkg, repo_root=REPO)
     assert files == [archived_jsonl]
+
+
+# ------------------------------------------------------------------ Phase 5: Manifest, Lifecycle, Archive, Reproduce
+def test_model_manifest_schema_valid_jsonschema_and_committed_registry():
+    from mcore_isaac_rl.framework.lifecycle import load_registry_state, reproduce_model, validate_registry
+    from mcore_isaac_rl.framework.schema import load_model_schema, validate_model_manifest
+
+    schema = load_model_schema()
+    for mid in ("arm_transit/gen2/v1", "arm_transit/gen3/v1", "arm_transit/gen4/v1"):
+        task, gen, ver = parse_model_id(mid)
+        cpath = PKG / "models" / task / f"gen{gen}" / ver / "model_card.json"
+        doc = json.loads(cpath.read_text(encoding="utf-8"))
+        validate_model_manifest(doc, schema)
+
+    try:
+        import jsonschema  # noqa: PLC0415
+
+        jsonschema.Draft202012Validator.check_schema(schema)
+        v = jsonschema.Draft202012Validator(schema)
+        for mid in ("arm_transit/gen2/v1", "arm_transit/gen3/v1", "arm_transit/gen4/v1"):
+            task, gen, ver = parse_model_id(mid)
+            cpath = PKG / "models" / task / f"gen{gen}" / ver / "model_card.json"
+            doc = json.loads(cpath.read_text(encoding="utf-8"))
+            v.validate(doc)
+    except ImportError:
+        pass
+
+    reg = validate_registry(pkg_root=PKG, repo_root=REPO)
+    assert reg["ok"] is True, reg["errors"]
+    assert reg["models_checked"] == 3
+    by_id = {c["model_id"]: c for c in reg["cards"]}
+    assert by_id["arm_transit/gen2/v1"]["stage"] == "retired"
+    assert by_id["arm_transit/gen3/v1"]["stage"] == "staging"
+    assert by_id["arm_transit/gen4/v1"]["stage"] == "candidate"
+
+    state = load_registry_state("arm_transit", pkg_root=PKG)
+    assert state["active"] == {"candidate": "arm_transit/gen4/v1", "production": None}
+    assert len(state["history"]) >= 2
+
+    # reproduce --verify-only passes in CI for every committed model card
+    for mid in ("arm_transit/gen2/v1", "arm_transit/gen3/v1", "arm_transit/gen4/v1"):
+        rep = reproduce_model(mid, execute=False, pkg_root=PKG, repo_root=REPO)
+        assert rep["ok"] is True, f"{mid}: {rep['errors']}"
+
+
+def test_reproduce_execute_refused_in_ci(monkeypatch: pytest.MonkeyPatch):
+    from mcore_isaac_rl.framework.lifecycle import ReproduceError, reproduce_model
+
+    monkeypatch.setenv("CI", "true")
+    with pytest.raises(ReproduceError, match="refused in CI"):
+        reproduce_model("arm_transit/gen4/v1", execute=True, pkg_root=PKG, repo_root=REPO)
+
+
+def _make_full_v1_card(
+    fake_pkg: Path,
+    model_id: str,
+    ckpt_bytes: bytes,
+    *,
+    hashes: dict[str, str],
+    parent_model: str | None = None,
+    parent_sha: str | None = None,
+    weight_bias: float = 1.5,
+    phase6: dict | None = None,
+) -> tuple[Path, Path]:
+    """Create a complete schema_version 1 model card + export bundle + scorecard in fake_pkg."""
+    from mcore_isaac_rl.framework.hashes import sha256_lf_file
+    from mcore_isaac_rl.framework.lifecycle import build_export_metadata, parse_lockfile_versions
+
+    task, gen, ver = parse_model_id(model_id)
+    mdir = fake_pkg / "models" / task / f"gen{gen}" / ver
+    mdir.mkdir(parents=True, exist_ok=True)
+
+    # Copy real lockfile, experiment YAML, and USD manifest into fake_pkg so reproduce verifies everything
+    for rel in (
+        "requirements-lock.txt",
+        "benchmarks/p1_usd_manifest.json",
+        "experiments/arm_transit/gen4_finetune.yaml",
+    ):
+        dst = fake_pkg / rel
+        if not dst.is_file():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes((PKG / rel).read_bytes())
+
+    # Registered store manifest
+    sdir = fake_pkg / "data" / task / "train_s266"
+    sdir.mkdir(parents=True, exist_ok=True)
+    sfile = sdir / "train.jsonl"
+    if not sfile.is_file():
+        sfile.write_text(json.dumps({"id": "r0", "status": "ok", **hashes}) + "\n", encoding="utf-8")
+    sm = register_store(task, "train_s266", [sfile], want_hashes=hashes, pkg_root=fake_pkg, repo_root=REPO)
+
+    # Scorecard
+    sc_rel = f"runs/p4/gen{gen}_{ver}_gate.json"
+    sc_path = fake_pkg / sc_rel
+    sc_path.parent.mkdir(parents=True, exist_ok=True)
+    sc_path.write_text(json.dumps({"passed": True, **hashes}, indent=2) + "\n", encoding="utf-8")
+
+    # Checkpoint in fake durable archive (resolved via MCORE_RL_ARTIFACTS_DIR)
+    arch_ckpt = fake_pkg / "durable_archive" / "models" / task / f"gen{gen}" / ver / f"model_{ver}.pt"
+    arch_ckpt.parent.mkdir(parents=True, exist_ok=True)
+    arch_ckpt.write_bytes(ckpt_bytes)
+    durable_uri = f"C:/mcore-artifacts/isaac-rl/models/{task}/gen{gen}/{ver}/model_{ver}.pt"
+
+    # Export bundle
+    exp_dir = mdir / "export"
+    arrays = {
+        "w0": np.zeros((8, 16), dtype=np.float32),
+        "b0": np.zeros((8,), dtype=np.float32),
+        "w1": np.zeros((1, 8), dtype=np.float32),
+        "b1": np.array([weight_bias], dtype=np.float32),
+    }
+    export_arrays(
+        exp_dir,
+        arrays,
+        num_layers=2,
+        input_dim=16,
+        output_dim=1,
+        model_id=model_id,
+        checkpoint_sha256=json.loads(json.dumps(None)),
+        want_hashes=hashes,
+        repo_root=REPO,
+    )
+    exp_meta = build_export_metadata(exp_dir, pkg_root=fake_pkg, want_hashes=hashes, repo_root=REPO)
+
+    register_model(
+        model_id,
+        arch_ckpt,
+        gate_results={"passed": True, "mode": "split", "allow_smoke_bar": False},
+        training_gpu_hours=1.25,
+        iterations=100,
+        parent_model=parent_model,
+        parent_checkpoint_sha256=parent_sha,
+        weights_uri=durable_uri,
+        git_commit="5c08dc64a95252e7ec5a4eb9c521d3456c02e093",
+        run_id=f"run_{ver}",
+        run_manifest_uri=sc_rel,
+        experiment_config="experiments/arm_transit/gen4_finetune.yaml",
+        config_sha256=sha256_lf_file(fake_pkg / "experiments/arm_transit/gen4_finetune.yaml"),
+        lock_sha256_val=lock_sha256(fake_pkg),
+        isaac_versions=parse_lockfile_versions(fake_pkg),
+        seeds={"train": 266, "gate": 19266},
+        hardware={
+            "gpu_name": "NVIDIA GeForce RTX 5070 Ti",
+            "driver_version": "621.24",
+            "memory_total_mib": 16303.0,
+            "os": "Windows-11",
+            "python": "3.11.9",
+        },
+        usd_manifest_sha256=sha256_lf_file(fake_pkg / "benchmarks/p1_usd_manifest.json"),
+        input_stores={
+            "train_s266": {
+                "content_hash": sm.content_hash,
+                "role": "train",
+                "geometry": hashes["geometry"],
+                "plan_rules": hashes["plan_rules"],
+                "ok_rows": 1,
+            }
+        },
+        scorecard_uri=sc_rel,
+        scorecard_sha256=sha256_lf_file(sc_path),
+        export=exp_meta,
+        phase6_validation=phase6,
+        want_hashes=hashes,
+        validate=True,
+        pkg_root=fake_pkg,
+        repo_root=REPO,
+    )
+    return arch_ckpt, mdir / "model_card.json"
+
+
+def test_legacy_vs_schema_v1_provenance_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    from mcore_isaac_rl.framework.lifecycle import validate_model_card
+    from mcore_isaac_rl.framework.schema import validate_model_manifest
+
+    monkeypatch.setenv("MCORE_RL_ARTIFACTS_DIR", str(tmp_path / "durable_archive"))
+    h = current_twin_hashes(REPO)
+    _, cpath = _make_full_v1_card(tmp_path, "arm_transit/gen4/v1", b"ckpt-v1", hashes=h)
+    doc = json.loads(cpath.read_text(encoding="utf-8"))
+
+    # Schema v1 non-legacy card MUST reject null hardware or non-empty not_recorded
+    bad_null = dict(doc, hardware=None)
+    with pytest.raises(SchemaValidationError):
+        validate_model_manifest(bad_null)
+
+    bad_nr = dict(doc, not_recorded={"hardware": "not_recorded: test"})
+    with pytest.raises(SchemaValidationError):
+        validate_model_manifest(bad_nr)
+
+    # Legacy card with null hardware MUST provide a not_recorded reason
+    legacy_missing_reason = dict(doc, legacy_pre_schema_v1=True, hardware=None, not_recorded={})
+    cpath.write_text(json.dumps(legacy_missing_reason, indent=2) + "\n", encoding="utf-8")
+    res_bad = validate_model_card("arm_transit/gen4/v1", pkg_root=tmp_path, repo_root=REPO)
+    assert res_bad["ok"] is False
+    assert any("not_recorded" in e for e in res_bad["errors"])
+
+    legacy_ok = dict(
+        doc,
+        legacy_pre_schema_v1=True,
+        hardware=None,
+        not_recorded={"hardware": "not_recorded: pre-schema-v1 run"},
+    )
+    cpath.write_text(json.dumps(legacy_ok, indent=2) + "\n", encoding="utf-8")
+    res_ok = validate_model_card("arm_transit/gen4/v1", pkg_root=tmp_path, repo_root=REPO)
+    assert res_ok["ok"] is True, res_ok["errors"]
+
+
+def test_end_to_end_promote_rollback_append_only_and_sw_orc_default_invariant(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    from mcore_isaac_rl.framework.hashes import sha256_lf_file
+    from mcore_isaac_rl.framework.lifecycle import (
+        PromotionError,
+        load_registry_state,
+        promote_model,
+        reproduce_model,
+        rollback_model,
+        validate_registry,
+    )
+
+    monkeypatch.setenv("MCORE_RL_ARTIFACTS_DIR", str(tmp_path / "durable_archive"))
+    h = current_twin_hashes(REPO)
+    p6_path = tmp_path / "benchmarks" / "p6_scorecard.json"
+    p6_path.parent.mkdir(parents=True, exist_ok=True)
+    p6_path.write_text(json.dumps({"passed": True, "episodes": 10000, **h}) + "\n", encoding="utf-8")
+    p6_meta = {
+        "passed": True,
+        "scorecard_uri": "benchmarks/p6_scorecard.json",
+        "scorecard_sha256": sha256_lf_file(p6_path),
+        "validated_at": "2026-12-29T00:00:00+00:00",
+        "geometry": h["geometry"],
+        "plan_rules": h["plan_rules"],
+    }
+
+    ckpt1, cpath1 = _make_full_v1_card(tmp_path, "arm_transit/gen4/v1", b"ckpt-v1", hashes=h, weight_bias=1.0)
+    card1_sha = json.loads(cpath1.read_text(encoding="utf-8"))["checkpoint_sha256"]
+    _make_full_v1_card(
+        tmp_path,
+        "arm_transit/gen4/v2",
+        b"ckpt-v2",
+        hashes=h,
+        parent_model="arm_transit/gen4/v1",
+        parent_sha=card1_sha,
+        weight_bias=2.0,
+        phase6=p6_meta,
+    )
+
+    # Cannot skip staging -> production directly
+    with pytest.raises(PromotionError, match="requires stage 'candidate'"):
+        promote_model("arm_transit/gen4/v1", "production", pkg_root=tmp_path, repo_root=REPO)
+
+    # Promote v1 staging -> candidate
+    promote_model(
+        "arm_transit/gen4/v1", "candidate", actor="tester", verify_weights=True, pkg_root=tmp_path, repo_root=REPO
+    )
+    # Cannot promote v1 -> production without Phase 6 scorecard
+    with pytest.raises(PromotionError, match="Phase 6 validation scorecard"):
+        promote_model("arm_transit/gen4/v1", "production", pkg_root=tmp_path, repo_root=REPO)
+
+    # Attach verified Phase 6 scorecard to v1, then promote v1 -> production
+    d1 = json.loads(cpath1.read_text(encoding="utf-8"))
+    d1["phase6_validation"] = p6_meta
+    cpath1.write_text(json.dumps(d1, indent=2) + "\n", encoding="utf-8")
+    promote_model(
+        "arm_transit/gen4/v1", "production", actor="tester", verify_weights=True, pkg_root=tmp_path, repo_root=REPO
+    )
+
+    # Condition 2: promotion NEVER alters mcore_orc.timing.DEFAULT
+    orc_dir = str(REPO / "platform/software/units/orchestrator/02-design/orc")
+    if orc_dir not in sys.path:
+        sys.path.insert(0, orc_dir)
+    from mcore_orc import timing  # noqa: PLC0415
+
+    assert timing.DEFAULT == "classic"
+    assert timing.get(None).name == "classic"
+
+    # Promote v2 staging -> candidate -> production (superseding v1)
+    promote_model(
+        "arm_transit/gen4/v2", "candidate", actor="tester", verify_weights=True, pkg_root=tmp_path, repo_root=REPO
+    )
+    promote_model(
+        "arm_transit/gen4/v2", "production", actor="tester", verify_weights=True, pkg_root=tmp_path, repo_root=REPO
+    )
+    assert timing.DEFAULT == "classic"
+
+    # Condition 4: rollback appends to registry_state.json and NEVER rewrites history
+    before_state = load_registry_state("arm_transit", pkg_root=tmp_path)
+    before_history = json.loads(json.dumps(before_state["history"]))
+    assert before_state["active"]["production"] == "arm_transit/gen4/v2"
+
+    rb = rollback_model(
+        "arm_transit",
+        "production",
+        actor="tester",
+        reason="clean rollback test",
+        pkg_root=tmp_path,
+        repo_root=REPO,
+    )
+    assert rb["ok"] is True
+    assert rb["rolled_back_from"] == "arm_transit/gen4/v2"
+    assert rb["active_model"] == "arm_transit/gen4/v1"
+    assert timing.DEFAULT == "classic"
+
+    after_state = load_registry_state("arm_transit", pkg_root=tmp_path)
+    assert after_state["active"]["production"] == "arm_transit/gen4/v1"
+    assert len(after_state["history"]) == len(before_history) + 1
+    assert after_state["history"][:-1] == before_history  # prior audit log strictly preserved
+    assert after_state["history"][-1]["action"] == "rollback"
+    assert after_state["history"][-1]["seq"] == len(before_history) + 1
+
+    # Full registry validation & reproduce --verify-only pass after rollback
+    assert validate_registry("arm_transit", verify_weights=True, pkg_root=tmp_path, repo_root=REPO)["ok"] is True
+    rep = reproduce_model(
+        "arm_transit/gen4/v1", execute=False, require_checkpoint=True, pkg_root=tmp_path, repo_root=REPO
+    )
+    assert rep["ok"] is True
+
+    # Tampered export weights are caught by reproduce --verify-only
+    wpath = tmp_path / "models" / "arm_transit" / "gen4" / "v1" / "export" / "weights.npz"
+    wpath.write_bytes(b"corrupted-weights")
+    rep_bad = reproduce_model("arm_transit/gen4/v1", execute=False, pkg_root=tmp_path, repo_root=REPO)
+    assert rep_bad["ok"] is False
+    assert any("weights_sha256" in e or "weights_bytes" in e for e in rep_bad["errors"])
+    _ = ckpt1
+
+
+def test_archive_model_copies_verifies_and_refuses_overwrite_on_conflict(tmp_path: Path):
+    from mcore_isaac_rl.framework.lifecycle import ArchiveConflictError, archive_model
+
+    h = current_twin_hashes(REPO)
+    src_ckpt, _ = _make_full_v1_card(tmp_path, "arm_transit/gen4/v1", b"real-checkpoint-payload", hashes=h)
+    run_dir = tmp_path / "runs" / "arm_transit" / "gen4_finetune" / "run_v1"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "manifest.json").write_text(json.dumps({"run_id": "run_v1"}) + "\n", encoding="utf-8")
+    (run_dir / "state.json").write_text(json.dumps({"iteration": 100}) + "\n", encoding="utf-8")
+
+    archive_root = tmp_path / "mcore_archive"
+    res1 = archive_model(
+        "arm_transit/gen4/v1",
+        checkpoint_path=src_ckpt,
+        run_dir=run_dir,
+        archive_root=archive_root,
+        pkg_root=tmp_path,
+        repo_root=REPO,
+    )
+    assert res1["ok"] is True
+    assert any(e["status"] == "copied" for e in res1["entries"])
+    dst_ckpt = archive_root / "models" / "arm_transit" / "gen4" / "v1" / "model_v1.pt"
+    assert dst_ckpt.is_file() and dst_ckpt.read_bytes() == b"real-checkpoint-payload"
+    assert src_ckpt.is_file()  # never deletes source
+
+    # Idempotent re-archive when identical SHA-256 already exists
+    res2 = archive_model(
+        "arm_transit/gen4/v1",
+        checkpoint_path=src_ckpt,
+        run_dir=run_dir,
+        archive_root=archive_root,
+        pkg_root=tmp_path,
+        repo_root=REPO,
+    )
+    assert all(e["status"] == "already_archived" for e in res2["entries"])
+
+    # Condition 5: differing SHA-256 at destination stops with error and NEVER overwrites or deletes
+    dst_ckpt.write_bytes(b"different-existing-bytes")
+    with pytest.raises(ArchiveConflictError, match="Refusing to overwrite"):
+        archive_model(
+            "arm_transit/gen4/v1",
+            checkpoint_path=src_ckpt,
+            archive_root=archive_root,
+            pkg_root=tmp_path,
+            repo_root=REPO,
+        )
+    assert dst_ckpt.read_bytes() == b"different-existing-bytes"

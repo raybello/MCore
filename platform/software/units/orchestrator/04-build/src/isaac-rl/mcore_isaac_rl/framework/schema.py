@@ -18,20 +18,26 @@ from typing import Any
 import yaml
 
 SCHEMA_PATH = Path(__file__).resolve().parent / "experiment.schema.json"
+MODEL_SCHEMA_PATH = Path(__file__).resolve().parent / "model_manifest.schema.json"
 DEFAULT_STAGES: tuple[str, ...] = ("doctor", "data", "train", "gate", "publish", "render", "export")
 
 
 class SchemaValidationError(ValueError):
-    """Raised when an experiment config violates ``experiment.schema.json``."""
+    """Raised when an experiment config or model manifest violates its JSON Schema."""
 
-    def __init__(self, errors: list[str]):
+    def __init__(self, errors: list[str], *, title: str = "Experiment config validation failed"):
         self.errors = errors
-        super().__init__("Experiment config validation failed:\n  - " + "\n  - ".join(errors))
+        super().__init__(f"{title}:\n  - " + "\n  - ".join(errors))
 
 
 def load_schema() -> dict[str, Any]:
     """Load the committed Draft 2020-12 experiment JSON Schema."""
     return json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+
+
+def load_model_schema() -> dict[str, Any]:
+    """Load the committed Draft 2020-12 model manifest JSON Schema (MCORE-267)."""
+    return json.loads(MODEL_SCHEMA_PATH.read_text(encoding="utf-8"))
 
 
 def _matches_type(value: Any, expected: str) -> bool:
@@ -89,18 +95,32 @@ def _validate_node(value: Any, schema: dict[str, Any], path: str, errors: list[s
                 _validate_node(item, schema["items"], f"{path}[{idx}]", errors)
 
     if isinstance(value, dict):
+        if "maxProperties" in schema and len(value) > schema["maxProperties"]:
+            errors.append(f"{path}: object has {len(value)} keys > maxProperties {schema['maxProperties']}")
+        if "minProperties" in schema and len(value) < schema["minProperties"]:
+            errors.append(f"{path}: object has {len(value)} keys < minProperties {schema['minProperties']}")
         props = schema.get("properties", {})
         for req in schema.get("required", ()):
             if req not in value:
                 errors.append(f"{path}: missing required key {req!r}")
-        if schema.get("additionalProperties") is False:
+        add_props = schema.get("additionalProperties", True)
+        if add_props is False:
             unknown = sorted(set(value) - set(props))
             for k in unknown:
                 errors.append(f"{path}: unknown key {k!r}")
         for k, v in value.items():
+            sub = f"{path}.{k}" if path != "$" else k
             if k in props:
-                sub = f"{path}.{k}" if path != "$" else k
                 _validate_node(v, props[k], sub, errors)
+            elif isinstance(add_props, dict):
+                _validate_node(v, add_props, sub, errors)
+
+    if "if" in schema:
+        cond_errors: list[str] = []
+        _validate_node(value, schema["if"], path, cond_errors)
+        branch = schema.get("then") if not cond_errors else schema.get("else")
+        if isinstance(branch, dict):
+            _validate_node(value, branch, path, errors)
 
 
 def validate_schema(doc: Any, schema: dict[str, Any] | None = None) -> None:
@@ -110,6 +130,15 @@ def validate_schema(doc: Any, schema: dict[str, Any] | None = None) -> None:
     _validate_node(doc, sch, "$", errors)
     if errors:
         raise SchemaValidationError(errors)
+
+
+def validate_model_manifest(doc: Any, schema: dict[str, Any] | None = None) -> None:
+    """Validate ``doc`` against ``model_manifest.schema.json``; raise ``SchemaValidationError`` on error."""
+    sch = load_model_schema() if schema is None else schema
+    errors: list[str] = []
+    _validate_node(doc, sch, "$", errors)
+    if errors:
+        raise SchemaValidationError(errors, title="Model manifest validation failed")
 
 
 def _apply_defaults(node: Any, schema: dict[str, Any]) -> Any:
@@ -303,6 +332,50 @@ def render_schema_markdown(schema: dict[str, Any] | None = None) -> str:
         "```",
         "",
         "Continue to [CLI reference](cli-reference.md).",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def render_model_schema_markdown(schema: dict[str, Any] | None = None) -> str:
+    """Render the Model Manifest Reference Markdown directly from ``model_manifest.schema.json``."""
+    sch = load_model_schema() if schema is None else schema
+    rows = _walk_schema_rows(sch.get("properties", {}), set(sch.get("required") or ()))
+    lines = [
+        "---",
+        "title: Model manifest reference",
+        "description: Immutable Draft 2020-12 JSON Schema for registered model cards (model_manifest.schema.json).",
+        "---",
+        "",
+        "# Model manifest reference",
+        "",
+        "<!-- Generated from mcore_isaac_rl/framework/model_manifest.schema.json via `mcore-rl docs generate`. -->",
+        "",
+        "Every registered model card under `isaac-rl/models/<task>/gen<N>/<version>/model_card.json` is validated in",
+        "CI against `mcore_isaac_rl/framework/model_manifest.schema.json` (JSON Schema Draft 2020-12).",
+        "",
+        "## Before you start",
+        "",
+        "New cards (`schema_version: 1`, `legacy_pre_schema_v1: false`) must record complete provenance with zero",
+        "`null` provenance fields and an empty `not_recorded` map. Pre-Phase-5 historical cards set",
+        "`legacy_pre_schema_v1: true` and must document every unrecorded provenance field in `not_recorded` with a",
+        "`not_recorded:` reason rather than reconstructing or guessing values.",
+        "",
+        "!!! warning \"Registry stage does not change SW-ORC default timing\"",
+        "    Promoting a model to `candidate` or `production` updates only registry metadata (`model_card.json` and",
+        "    the append-only `registry_state.json`). It never modifies `mcore_orc.timing.DEFAULT` (`\"classic\"`) or",
+        "    switches what the cell runs.",
+        "",
+        "## Schema keys",
+        "",
+        "| Key | Type | Default / Req | Description |",
+        "|---|---|---|---|",
+    ]
+    for k, t, req, desc in rows:
+        lines.append(f"| {k} | {t} | {req} | {desc} |")
+    lines.extend([
+        "",
+        "Continue to [Models and publishing](models-and-publishing.md).",
         "",
     ])
     return "\n".join(lines)

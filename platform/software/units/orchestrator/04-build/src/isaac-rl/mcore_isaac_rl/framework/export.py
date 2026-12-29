@@ -14,6 +14,7 @@ Design invariants (ADR-0025, SW-ORC design 7):
 """
 from __future__ import annotations
 
+import hashlib
 import itertools
 import json
 import math
@@ -314,6 +315,41 @@ def register_exported_policy(
     model = RlPolicyTiming(resolved_dir, want_hashes=want_hashes, repo_root=repo_root)
     timing.register(model)
     return model
+
+
+def deterministic_probe_sha256(
+    export_dir: Path,
+    *,
+    want_hashes: Mapping[str, str] | None = None,
+    repo_root: Path | None = None,
+) -> str:
+    """Compute a cross-platform deterministic SHA-256 over canonical MLP probe outputs.
+
+    Evaluates the exported actor MLP (and obs normalizer when present) in ``float64`` on
+    8 fixed trigonometric probe inputs and quantizes outputs to ``1e-4`` before hashing so
+    BLAS / NumPy rounding differences between Windows, Linux, and macOS do not cause false
+    mismatches while any weight, bias, normalizer, or architecture change alters the digest.
+    """
+    model = RlPolicyTiming(export_dir, want_hashes=want_hashes, repo_root=repo_root)
+    dim = model._input_dim
+    idx = np.arange(dim, dtype=np.float64)
+    h = hashlib.sha256()
+    h.update(f"mcore-probe-v2:dim={dim}:layers={model._num_layers}:act={model._activation}\n".encode())
+    for k in range(8):
+        x = (0.5 * np.sin(0.37 * idx + 0.71 * (k + 1)) + 0.25 * np.cos(0.19 * idx * (k + 1))).astype(np.float64)
+        if model.manifest.get("has_obs_norm") and "obs_mean" in model._weights:
+            mean = model._weights["obs_mean"].astype(np.float64)
+            var = model._weights["obs_var"].astype(np.float64)
+            x = (x - mean) / np.sqrt(np.maximum(var, 1e-8))
+        for layer_i in range(model._num_layers):
+            w = model._weights[f"w{layer_i}"].astype(np.float64)
+            b = model._weights[f"b{layer_i}"].astype(np.float64)
+            x = w @ x + b
+            if layer_i < model._num_layers - 1:
+                x = _activation(x, model._activation)
+        quant = np.rint(np.asarray(x, dtype=np.float64) * 1e4).astype("<i8")
+        h.update(quant.tobytes())
+    return h.hexdigest()
 
 
 def verify_exported_policy(
