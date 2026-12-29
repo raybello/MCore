@@ -21,13 +21,13 @@ C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli <command>
 
 ```text
 usage: mcore-rl [-h]
-                {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,docs} ...
+                {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,validate,docs} ...
 
 MCore RL training framework: doctor, data stores, resumable training, gates, publishing, rendering, SW-ORC
 export, and pipelines.
 
 positional arguments:
-  {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,docs}
+  {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,validate,docs}
     doctor              Check venvs, lock hash, GPU, WSL native twin stamp, runner idle, disk, hashes, and
                         vendor meshes.
     data                Plan, filter, reprove, summarize, or inspect content-addressed stores (calls WSL
@@ -44,6 +44,9 @@ positional arguments:
     reproduce           Verify (--verify-only, CI-safe) or rebuild (--execute, manual RBPC only; typical cost
                         1.1-3.9 GPU-h train, ~0.8 GPU-h + ~2.0 WSL CPU-h split gate, up to ~60 CPU-h if re-
                         planning stores) a registered model card from its manifest and check hashes.
+    validate            Phase 6 independent validation (MCORE-268): check or record schema-validated
+                        scorecards into model_card.json phase6_validation (never modifies stage or
+                        mcore_orc.timing.DEFAULT).
     docs                Generate live Config Reference, Model Manifest Reference, CLI Reference, and SVG
                         diagrams.
 
@@ -435,6 +438,48 @@ options:
                         verify hashes.
   --require-checkpoint  Fail --verify-only if the raw .pt checkpoint is not present on this host.
   --run-id RUN_ID       Optional run ID when executing full reproduction.
+```
+
+## `mcore-rl validate`
+
+```text
+usage: mcore-rl validate [-h] {check,record} ...
+
+positional arguments:
+  {check,record}
+    check         CPU-only CI validation of a Phase 6 scorecard JSON against phase6_scorecard.schema.json.
+    record        Validate a Phase 6 scorecard and record phase6_validation on model_card.json. Leaves model
+                  stage unchanged and never modifies mcore_orc.timing.DEFAULT ('classic').
+
+options:
+  -h, --help      show this help message and exit
+```
+
+### `mcore-rl validate check`
+
+```text
+usage: mcore-rl validate check [-h] [--json] scorecard
+
+positional arguments:
+  scorecard   Path to Phase 6 scorecard JSON.
+
+options:
+  -h, --help  show this help message and exit
+  --json      Print structured JSON.
+```
+
+### `mcore-rl validate record`
+
+```text
+usage: mcore-rl validate record [-h] [--json] model_id scorecard
+
+positional arguments:
+  model_id    Registered model ID (<task>/gen<N>/<version>).
+  scorecard   Path to Phase 6 scorecard JSON.
+
+options:
+  -h, --help  show this help message and exit
+  --json      Print structured JSON.
 ```
 
 ## `mcore-rl docs`

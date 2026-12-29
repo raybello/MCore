@@ -53,6 +53,7 @@ flowchart TD
 | [Data stores](data-stores.md) | Plan, near-sample, band-filter, reprove, and hash-verify reference stores in WSL. |
 | [Training](training.md) | Run chunked resumable PPO + Lagrangian training with GPU-hour budgets and curves. |
 | [Gates and exit bars](gates.md) | Run GPU, native, and paired split gates, and interpret test-only contexts and failures. |
+| [Phase 6 validation](validation.md) | Run the zero-trust independent validation harness, 10k paired Monte Carlo stress suite, and Option A C++ twin parity check. |
 | [Models and publishing](models-and-publishing.md) | Register model cards, validate schemas, promote/roll back, archive safely, and run `mcore-rl reproduce`. |
 | [Using a policy in SW-ORC](sw-orc-export.md) | Export to pure NumPy, register `rl-policy`, and verify the speed-class clamp. |
 | [Adding a new task](adding-a-task.md) | Register a new RL task (worked paddle-vacuum robustness example). |

@@ -122,6 +122,7 @@ extra:
       Data stores: simulation/framework/data-stores.md
       Training: simulation/framework/training.md
       Gates and exit bars: simulation/framework/gates.md
+      Phase 6 validation: simulation/framework/validation.md
       Models and publishing: simulation/framework/models-and-publishing.md
       Using a policy in SW-ORC: simulation/framework/sw-orc-export.md
       Adding a new task: simulation/framework/adding-a-task.md

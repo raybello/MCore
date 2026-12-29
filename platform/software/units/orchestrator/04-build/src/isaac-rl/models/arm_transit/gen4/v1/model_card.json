@@ -103,7 +103,14 @@
     "weights_bytes": 448320,
     "deterministic_probe_sha256": "91ddceebe1d6ee95acd41b456aa3233a4af0c073323fc5a5b43cd15cffdfcab6"
   },
-  "phase6_validation": null,
+  "phase6_validation": {
+    "passed": false,
+    "scorecard_uri": "benchmarks/p6_validation_gen4_v1.json",
+    "scorecard_sha256": "dd0954ad7345487eecbf9c60270b6f6165decf4897707adc407376670ea4ba9a",
+    "validated_at": "2026-12-29T12:08:21+00:00",
+    "geometry": "fbef6b459b9172db",
+    "plan_rules": "dede1cecd902ca7a"
+  },
   "not_recorded": {
     "hardware": "not_recorded: nvidia-smi/host telemetry was not captured in pre-schema-v1 run gen4_pr2_it849",
     "usd_manifest_sha256": "not_recorded: pre-schema-v1 run gen4_pr2_it849 did not stamp benchmarks/p1_usd_manifest.json sha256"

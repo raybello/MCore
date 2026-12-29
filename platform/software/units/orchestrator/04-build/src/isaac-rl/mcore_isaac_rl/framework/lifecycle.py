@@ -53,7 +53,7 @@ from .registries import (
     store_dir,
 )
 from .runtime import query_gpu
-from .schema import SchemaValidationError, load_experiment, validate_model_manifest
+from .schema import SchemaValidationError, load_experiment, validate_model_manifest, validate_phase6_scorecard
 
 LEGACY_NULLABLE_PROVENANCE_FIELDS: tuple[str, ...] = (
     "run_id",
@@ -361,6 +361,19 @@ def validate_model_card(
             errors.append(f"{model_id!r}: phase6_validation scorecard not found at {p6_p}")
         elif sha256_lf_file(p6_p) != p6["scorecard_sha256"]:
             errors.append(f"{model_id!r}: phase6_validation scorecard_sha256 mismatch for {p6['scorecard_uri']}")
+        else:
+            try:
+                p6_doc = json.loads(p6_p.read_text(encoding="utf-8"))
+                if isinstance(p6_doc, dict) and (
+                    p6_doc.get("plane_item") == "MCORE-268" or p6_doc.get("schema_version") == 1
+                ):
+                    validate_phase6_scorecard(p6_doc)
+                    if bool(p6_doc.get("verdict", {}).get("passed")) != bool(p6["passed"]):
+                        errors.append(
+                            f"{model_id!r}: phase6_validation.passed disagrees with scorecard verdict"
+                        )
+            except (json.JSONDecodeError, SchemaValidationError) as exc:
+                errors.append(f"{model_id!r}: phase6_validation scorecard schema check failed: {exc}")
 
     # Export bundle verification
     export_check: dict[str, Any] | None = None

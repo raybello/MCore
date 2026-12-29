@@ -306,6 +306,20 @@ class GpuClearanceEvaluator:
         out["_fr"], out["_flange"], out["_tcp"] = fr, f, tcp
         return out
 
+    @torch.no_grad()
+    def check_in_band(self, scene: Scene) -> torch.Tensor:
+        """Fast check of whether any present reported body intersects the WET-EXH shutter band."""
+        E, dev = scene.q_deg.shape[0], self.device
+        F = self.frames(scene)
+        present = self.presence[scene.tool, scene.wafer.long()]
+        in_band = torch.zeros(E, dtype=torch.bool, device=dev)
+        for j, mi in enumerate(self.report_models):
+            pr = present[:, mi]
+            bw = _apply(F[self.models[mi].frame], self.band[j])
+            inside = ((bw >= self.band_lo) & (bw <= self.band_hi)).all(-1).any(-1)
+            in_band |= inside & pr
+        return in_band
+
     def sigma_min(self, fr: torch.Tensor, tcp: torch.Tensor) -> torch.Tensor:
         """Smallest singular value of the TCP position Jacobian [m/rad] (ARM-INT study.py ``sigma_min``)."""
         cols = []

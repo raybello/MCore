@@ -6,7 +6,8 @@ Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) (Phase 
 [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (Phase 2b),
 [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (Phase 3),
 [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (Phase 4),
-[MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) (Phase 5) ·
+[MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) (Phase 5),
+[MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) (Phase 6) ·
 Epic: [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) ·
 Decision: [ADR-0025](../../../../../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md)
 
@@ -26,8 +27,8 @@ All guides, generated references, and historical design decisions live in MkDocs
 * **[Experiment config reference](../../../../../../docs/simulation/framework/config-reference.md)** — auto-generated from `experiment.schema.json`
 * **[Model manifest reference](../../../../../../docs/simulation/framework/model-manifest-reference.md)** — auto-generated from `model_manifest.schema.json`
 * **[CLI reference (`mcore-rl`)](../../../../../../docs/simulation/framework/cli-reference.md)** — auto-generated from the live parser
-* **[Data stores](../../../../../../docs/simulation/framework/data-stores.md)** · **[Training](../../../../../../docs/simulation/framework/training.md)** · **[Gates and exit bars](../../../../../../docs/simulation/framework/gates.md)** · **[Models & publishing](../../../../../../docs/simulation/framework/models-and-publishing.md)** · **[SW-ORC export](../../../../../../docs/simulation/framework/sw-orc-export.md)** · **[Adding a task](../../../../../../docs/simulation/framework/adding-a-task.md)** · **[Troubleshooting](../../../../../../docs/simulation/framework/troubleshooting.md)**
-* **[Design decisions (Phases 0–5 history)](../../../../../../docs/simulation/framework/decisions.md)** — rationale moved out of this README
+* **[Data stores](../../../../../../docs/simulation/framework/data-stores.md)** · **[Training](../../../../../../docs/simulation/framework/training.md)** · **[Gates and exit bars](../../../../../../docs/simulation/framework/gates.md)** · **[Phase 6 validation](../../../../../../docs/simulation/framework/validation.md)** · **[Models & publishing](../../../../../../docs/simulation/framework/models-and-publishing.md)** · **[SW-ORC export](../../../../../../docs/simulation/framework/sw-orc-export.md)** · **[Adding a task](../../../../../../docs/simulation/framework/adding-a-task.md)** · **[Troubleshooting](../../../../../../docs/simulation/framework/troubleshooting.md)**
+* **[Design decisions (Phases 0–6 history)](../../../../../../docs/simulation/framework/decisions.md)** — rationale moved out of this README
 * **[Live Phase 4 results page](../../../../../../docs/software/isaac-sim-rl-training.md)** — generated from `runs/p4/` (never hand-edited)
 
 ## Quick command summary (RBPC)
@@ -51,7 +52,7 @@ C:\venvs\mcore-orc\Scripts\python.exe -m pytest --cov
 
 ## Package layout
 
-* `mcore_isaac_rl/framework/` — `mcore-rl` framework (`hashes`, `schema`, `model_manifest.schema.json`, `registries`, `lifecycle`, `runtime`, `doctor`, `data_ops`, `pipeline`, `export`, `study`, `doc_diagrams`) and `mcore_isaac_rl/cli.py`.
+* `mcore_isaac_rl/framework/` — `mcore-rl` framework (`hashes`, `schema`, `model_manifest.schema.json`, `phase6_scorecard.schema.json`, `phase6_validator`, `registries`, `lifecycle`, `runtime`, `doctor`, `data_ops`, `pipeline`, `export`, `study`, `doc_diagrams`) and `mcore_isaac_rl/cli.py`.
 * `experiments/<task>/*.yaml` — declarative experiment and sweep configs validated against `experiment.schema.json`.
 * `data/<task>/<store-id>/` — content-addressed reference store manifests (raw `.jsonl` git-ignored; durable copies archived outside worktrees at `C:\Users\raymo\mcore-artifacts\isaac-rl\data\`, override via `MCORE_RL_ARTIFACTS_DIR`).
 * `models/<task>/gen<N>/<version>/` — committed Draft 2020-12 schema-validated JSON model cards (`model_card.json`), append-only lifecycle audit log (`models/<task>/registry_state.json`), and `< 5 MB` pure-NumPy exported SW-ORC inference bundles (`export/policy_export.json` + `export/weights.npz`); full `.pt` checkpoints live in the durable RBPC archive (`C:\Users\raymo\mcore-artifacts\isaac-rl\models\`) and are retained for every registered model version and its parent chain. Never delete a training worktree before archiving (`mcore-rl models archive`) and SHA-256 verifying its checkpoints, run logs, and stores.
@@ -66,3 +67,4 @@ C:\venvs\mcore-orc\Scripts\python.exe -m pytest --cov
 * **Phase 3 (`MCORE-265`):** GPU clearance engine with 0 false negatives against `mcore_twin_native` and CMDP core.
 * **Phase 4 (`MCORE-266`):** Gen 0–4 curriculum under drive mode (c) with speed floor, slow zones (`ref_zones.py` + `0.12 rad/s` + conditional `1.0 s` `s = 0` settle), the `mcore-rl` config-driven framework, registered Gen 3 (`arm_transit/gen3/v1`) and Gen 4 (`arm_transit/gen4/v1`) controllers passing all fresh paired split gates at `100.0 %` goal deliveries (`0` red, `0` drop, faster than TOPP-RA), and pure-NumPy SW-ORC export behind `mcore_orc.timing.POLICY_SLOT` (`"rl-policy"`).
 * **Phase 5 (`MCORE-267`):** Immutable Draft 2020-12 `model_manifest.schema.json` validated in CI, real-source provenance backfilled on `gen2/v1` (`retired`), `gen3/v1` (`staging`), and `gen4/v1` (`candidate`), append-only promotion/rollback CLI (`models validate | promote | rollback | archive` backed by `models/<task>/registry_state.json`, never altering `mcore_orc.timing.DEFAULT == "classic"`), and `mcore-rl reproduce` (`--verify-only` in CI, `--execute` manual RBPC).
+* **Phase 6 (`MCORE-268`):** Standalone zero-trust validation harness decoupled from training reward code (`phase6_validator.py`, `scripts/p6_rollout.py`, `twin-native/bench/p6_native_check.py`, AST-verified in CI), Canonical Recipe Suite (`99/99` pass @ 240 Hz interval proof, `-1.94%` vs TOPP-RA), 10,000-episode paired Monte Carlo stress suite on fresh unseen store `heldout_phase6_s39266` (`0` collisions, `0` drops, `0` geometric clearance violations, `0` singularity violations, `0` interlock breaches, `0` GPU-pass/native-fail, `-1.68%` vs TOPP-RA; `27` joint-margin amber dips on single leg `heldout-rnd-39266-00097` also seen on paired TOPP-RA), and Draft 2020-12 `phase6_scorecard.schema.json` recorded in `benchmarks/p6_validation_gen4_v1.json` and `arm_transit/gen4/v1` `model_card.json` (stage left `candidate`, `mcore_orc.timing.DEFAULT == "classic"` unchanged).
