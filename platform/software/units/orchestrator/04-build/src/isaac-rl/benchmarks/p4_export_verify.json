@@ -1,0 +1,822 @@
+{
+  "ok": true,
+  "slot": "rl-policy",
+  "default_timing": "classic",
+  "geometry": "fbef6b459b9172db",
+  "plan_rules": "dede1cecd902ca7a",
+  "paths_checked": 68,
+  "checks": [
+    {
+      "path_index": 0,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 1,
+      "segments": 64,
+      "classic_total_s": 3.3734,
+      "policy_total_s": 3.3734,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 2,
+      "segments": 9,
+      "classic_total_s": 4.844,
+      "policy_total_s": 4.844,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 3,
+      "segments": 10,
+      "classic_total_s": 4.7502,
+      "policy_total_s": 4.7502,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 4,
+      "segments": 6,
+      "classic_total_s": 4.0245,
+      "policy_total_s": 4.0245,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 5,
+      "segments": 5,
+      "classic_total_s": 3.9632,
+      "policy_total_s": 3.9632,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 6,
+      "segments": 6,
+      "classic_total_s": 3.6585,
+      "policy_total_s": 3.6585,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 7,
+      "segments": 2,
+      "classic_total_s": 1.8309,
+      "policy_total_s": 1.8309,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 8,
+      "segments": 6,
+      "classic_total_s": 3.0725,
+      "policy_total_s": 3.0725,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 9,
+      "segments": 6,
+      "classic_total_s": 2.689,
+      "policy_total_s": 2.689,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 10,
+      "segments": 3,
+      "classic_total_s": 2.7119,
+      "policy_total_s": 2.7119,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 11,
+      "segments": 3,
+      "classic_total_s": 2.7336,
+      "policy_total_s": 2.7336,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 12,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 13,
+      "segments": 2,
+      "classic_total_s": 1.0541,
+      "policy_total_s": 1.0541,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 14,
+      "segments": 2,
+      "classic_total_s": 2.1287,
+      "policy_total_s": 2.1287,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 15,
+      "segments": 23,
+      "classic_total_s": 8.2221,
+      "policy_total_s": 8.2221,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 16,
+      "segments": 12,
+      "classic_total_s": 5.4969,
+      "policy_total_s": 5.4969,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 17,
+      "segments": 27,
+      "classic_total_s": 8.5892,
+      "policy_total_s": 8.5892,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 18,
+      "segments": 70,
+      "classic_total_s": 13.2566,
+      "policy_total_s": 13.2566,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 19,
+      "segments": 5,
+      "classic_total_s": 4.6972,
+      "policy_total_s": 4.6972,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 20,
+      "segments": 2,
+      "classic_total_s": 1.5218,
+      "policy_total_s": 1.5218,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 21,
+      "segments": 8,
+      "classic_total_s": 5.3294,
+      "policy_total_s": 5.3294,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 22,
+      "segments": 5,
+      "classic_total_s": 4.003,
+      "policy_total_s": 4.003,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 23,
+      "segments": 4,
+      "classic_total_s": 3.0337,
+      "policy_total_s": 3.0337,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 24,
+      "segments": 4,
+      "classic_total_s": 3.8967,
+      "policy_total_s": 3.8967,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 25,
+      "segments": 7,
+      "classic_total_s": 2.8106,
+      "policy_total_s": 2.8106,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 26,
+      "segments": 13,
+      "classic_total_s": 4.2018,
+      "policy_total_s": 4.2018,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 27,
+      "segments": 5,
+      "classic_total_s": 2.9517,
+      "policy_total_s": 2.9517,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 28,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 29,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 30,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 31,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 32,
+      "segments": 8,
+      "classic_total_s": 3.9579,
+      "policy_total_s": 3.9579,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 33,
+      "segments": 5,
+      "classic_total_s": 2.8674,
+      "policy_total_s": 2.8674,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 34,
+      "segments": 17,
+      "classic_total_s": 4.6944,
+      "policy_total_s": 4.6944,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 35,
+      "segments": 5,
+      "classic_total_s": 3.9174,
+      "policy_total_s": 3.9174,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 36,
+      "segments": 6,
+      "classic_total_s": 3.7023,
+      "policy_total_s": 3.7023,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 37,
+      "segments": 18,
+      "classic_total_s": 5.79,
+      "policy_total_s": 5.79,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 38,
+      "segments": 3,
+      "classic_total_s": 1.3723,
+      "policy_total_s": 1.3723,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 39,
+      "segments": 10,
+      "classic_total_s": 5.4182,
+      "policy_total_s": 5.4182,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 40,
+      "segments": 15,
+      "classic_total_s": 6.7648,
+      "policy_total_s": 6.7648,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 41,
+      "segments": 16,
+      "classic_total_s": 4.7235,
+      "policy_total_s": 4.7235,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 42,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 43,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 44,
+      "segments": 14,
+      "classic_total_s": 6.3836,
+      "policy_total_s": 6.3836,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 45,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 46,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 47,
+      "segments": 14,
+      "classic_total_s": 6.6577,
+      "policy_total_s": 6.6577,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 48,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 49,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 50,
+      "segments": 6,
+      "classic_total_s": 5.7961,
+      "policy_total_s": 5.7961,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 51,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 52,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 53,
+      "segments": 40,
+      "classic_total_s": 3.4224,
+      "policy_total_s": 3.4224,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 54,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 55,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 56,
+      "segments": 40,
+      "classic_total_s": 3.4224,
+      "policy_total_s": 3.4224,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 57,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 58,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 59,
+      "segments": 40,
+      "classic_total_s": 3.4224,
+      "policy_total_s": 3.4224,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 60,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 61,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 62,
+      "segments": 40,
+      "classic_total_s": 3.4224,
+      "policy_total_s": 3.4224,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 63,
+      "segments": 40,
+      "classic_total_s": 3.4193,
+      "policy_total_s": 3.4193,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 64,
+      "segments": 8,
+      "classic_total_s": 3.8199,
+      "policy_total_s": 3.8199,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 65,
+      "segments": 0,
+      "classic_total_s": 0,
+      "policy_total_s": 0,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 66,
+      "segments": 3,
+      "classic_total_s": 3.0613,
+      "policy_total_s": 3.0613,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    },
+    {
+      "path_index": 67,
+      "segments": 5,
+      "classic_total_s": 3.1003,
+      "policy_total_s": 3.1003,
+      "clamp_holds": true,
+      "slow_zone_clamp_holds": true
+    }
+  ],
+  "whole_path_twin": {
+    "checker": "mcore_orc.twin.Twin",
+    "paths_checked": 68,
+    "paths_ok": 68,
+    "paths_failed": 0,
+    "failures": []
+  },
+  "trained_path_margins": {
+    "native_backend": true,
+    "episodes_checked": 187,
+    "samples_checked": 28538,
+    "known_self_clearance_mm": 5.04,
+    "self_rule_mm": 5.0,
+    "min_self_distance_mm": 5.0,
+    "min_self_margin_mm": 0.0,
+    "closer_than_known_5_04_mm": true,
+    "worst_self_pair": {
+      "a": "link2",
+      "b": "SELF",
+      "distance_mm": 5.0,
+      "rule_mm": 5.0,
+      "margin_mm": 0.0,
+      "example_pair": "heldout-recipe-0021",
+      "gate_dir": "gate"
+    },
+    "margins_under_1mm": [
+      {
+        "kind": "SELF",
+        "a": "base_link",
+        "b": "SELF",
+        "b_part": "link6",
+        "min_margin_mm": 0.0,
+        "min_dist_mm": 5.0,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-19266-00084",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "SELF",
+        "a": "link4",
+        "b": "SELF",
+        "b_part": "link6",
+        "min_margin_mm": 0.0,
+        "min_dist_mm": 0.0,
+        "rule_mm": 0.0,
+        "status": "ok",
+        "example_pair": "heldout-recipe-0005",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "SELF",
+        "a": "base_link",
+        "b": "SELF",
+        "b_part": "fork-tines",
+        "min_margin_mm": 0.0,
+        "min_dist_mm": 5.0,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-recipe-0001",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "SELF",
+        "a": "link2",
+        "b": "SELF",
+        "b_part": "link6",
+        "min_margin_mm": 0.0,
+        "min_dist_mm": 5.0,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-recipe-0021",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link4",
+        "b": "PRS-DCK",
+        "b_part": "DCK-BAR",
+        "min_margin_mm": 0.0,
+        "min_dist_mm": 20.0,
+        "rule_mm": 20.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0024",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link3",
+        "b": "ARM-INT|part:ARM-INT-P09 park cradle head link6",
+        "b_part": "ARM-INT-P09 park cradle head link6",
+        "min_margin_mm": 0.02,
+        "min_dist_mm": 10.02,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-19266-00136",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link6",
+        "b": "ARM-INT|part:ARM-INT-P09 park cradle head link6",
+        "b_part": "ARM-INT-P09 park cradle head link6",
+        "min_margin_mm": 0.02,
+        "min_dist_mm": 5.02,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0019",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "SELF",
+        "a": "base_link",
+        "b": "SELF",
+        "b_part": "wafer",
+        "min_margin_mm": 0.03,
+        "min_dist_mm": 5.03,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0024",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link2",
+        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+        "b_part": "ARM-INT-P08 park cradle head link3",
+        "min_margin_mm": 0.04,
+        "min_dist_mm": 10.04,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00195",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "SELF",
+        "a": "base_link",
+        "b": "SELF",
+        "b_part": "fork-neck",
+        "min_margin_mm": 0.04,
+        "min_dist_mm": 5.04,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0024",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "ENV",
+        "a": "link3",
+        "b": "ARM-INT|part:ARM-INT-P10 park cradle cantilever link3",
+        "b_part": "ARM-INT-P10 park cradle cantilever link3",
+        "min_margin_mm": 0.1,
+        "min_dist_mm": 10.1,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00154",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "ENV",
+        "a": "link2",
+        "b": "ARM-INT|part:ARM-INT-P10 park cradle cantilever link3",
+        "b_part": "ARM-INT-P10 park cradle cantilever link3",
+        "min_margin_mm": 0.23,
+        "min_dist_mm": 10.23,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00056",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "ENV",
+        "a": "link2",
+        "b": "ARM-INT|part:ARM-INT-C13 park cradle tie-rod (COTS, simplified)",
+        "b_part": "ARM-INT-C13 park cradle tie-rod (COTS, simplified)",
+        "min_margin_mm": 0.31,
+        "min_dist_mm": 10.31,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00056",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "SELF",
+        "a": "base_link",
+        "b": "SELF",
+        "b_part": "link5",
+        "min_margin_mm": 0.38,
+        "min_dist_mm": 5.38,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-19266-00084",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link4",
+        "b": "ARM-INT|part:ARM-INT-P10 park cradle cantilever link3",
+        "b_part": "ARM-INT-P10 park cradle cantilever link3",
+        "min_margin_mm": 0.45,
+        "min_dist_mm": 10.45,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00154",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "ENV",
+        "a": "link4",
+        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+        "b_part": "ARM-INT-P08 park cradle head link3",
+        "min_margin_mm": 0.47,
+        "min_dist_mm": 1.47,
+        "rule_mm": 1.0,
+        "status": "ok",
+        "example_pair": "heldout-recipe-0000",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link5",
+        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+        "b_part": "ARM-INT-P08 park cradle head link3",
+        "min_margin_mm": 0.52,
+        "min_dist_mm": 10.52,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0019",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link3",
+        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+        "b_part": "ARM-INT-P08 park cradle head link3",
+        "min_margin_mm": 0.72,
+        "min_dist_mm": 5.72,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0019",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "SELF",
+        "a": "link1",
+        "b": "SELF",
+        "b_part": "link6",
+        "min_margin_mm": 0.81,
+        "min_dist_mm": 5.81,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0036",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "ENV",
+        "a": "fork-tines",
+        "b": "ARM-RCK",
+        "b_part": "RCK-C04 column tube s5 (COTS, saw-cut)",
+        "min_margin_mm": 0.81,
+        "min_dist_mm": 3.81,
+        "rule_mm": 3.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00130",
+        "gate_dir": "gate_s9266"
+      }
+    ]
+  }
+}

@@ -108,14 +108,49 @@ def final_ok(e: dict, nrow: dict | None) -> bool:
     return bool(nrow["success"]) if nrow is not None else gpu_pass(e)
 
 
-def summarize(out: Path, gen: int, n_held: int) -> dict:
-    res = {"plane_item": "MCORE-266", "gen": gen, "heldout_legs": n_held, "gpu_resolved_mm": GPU_RESOLVED_MM}
+def _is_excluded(e: dict, excl: set[str]) -> bool:
+    if not excl:
+        return False
+    pair = e.get("pair") or str(e.get("source", "")).split(":")[0]
+    return pair in excl or e.get("source") in excl
+
+
+def summarize(out: Path, gen: int, n_held: int, *, exclude_test_only: list[str] | tuple[str, ...] = ()) -> dict:
+    excl_set = set(exclude_test_only or ())
+    res: dict = {
+        "plane_item": "MCORE-266",
+        "gen": gen,
+        "heldout_legs": n_held,
+        "gpu_resolved_mm": GPU_RESOLVED_MM,
+        "excluded_test_only": {
+            "declared": sorted(excl_set),
+            "policy_episodes": 0,
+            "control_episodes": 0,
+            "reason": (
+                "Test-only synthetic contexts (e.g. heldout-stored-0012 shutter-closed band leg) are excluded "
+                "from policy failure scoring and reported separately."
+            ),
+            "samples": [],
+        },
+    }
     runs = {}
     for name in ("policy", "control"):
-        E = json.loads((out / name / "episodes.json").read_text())["episodes"]
+        raw_e = json.loads((out / name / "episodes.json").read_text())["episodes"]
+        excluded_e = [e for e in raw_e if _is_excluded(e, excl_set)]
+        E = [e for e in raw_e if not _is_excluded(e, excl_set)]
+        res["excluded_test_only"][f"{name}_episodes"] = len(excluded_e)
+        if name == "policy" and excluded_e:
+            by_pair: dict[str, dict] = {}
+            for e in excluded_e:
+                p = e.get("pair") or str(e.get("source", "")).split(":")[0]
+                st = by_pair.setdefault(p, {"pair": p, "episodes": 0, "causes": {}})
+                st["episodes"] += 1
+                c = str(int(e["outcome"].get("cause", 0)))
+                st["causes"][c] = st["causes"].get(c, 0) + 1
+            res["excluded_test_only"]["samples"] = list(by_pair.values())
         nat_f = out / name / "native.json"
         nat = json.loads(nat_f.read_text()) if nat_f.exists() else None
-        nrows = {r["env"]: r for r in nat["episodes"]} if nat else {}
+        nrows = {r["env"]: r for r in nat["episodes"] if not _is_excluded(r, excl_set)} if nat else {}
         runs[name] = {e["k"]: (e, nrows.get(e["env"])) for e in E}
         o = [e["outcome"] for e in E]
         f = sum(not gpu_ok(e) for e in E)
@@ -124,9 +159,13 @@ def summarize(out: Path, gen: int, n_held: int) -> dict:
         G = [e for e in E if not lost(e)]
         fg = sum(not gpu_ok(e) for e in G)
         V = [e for e in E if lost(e)]
+        goal_deliv = sum(final_ok(e, nrows.get(e["env"])) for e in G)
+        vac_safe_stops = sum(final_ok(e, nrows.get(e["env"])) for e in V)
+        tot_succ = goal_deliv + vac_safe_stops
         res[name + "_gated"] = {"episodes": len(G), "gpu_success": round(1.0 - fg / max(1, len(G)), 5),
                                 "gpu_failures": fg, "gpu_failure_upper95": round(cp_upper(fg, len(G)), 5),
-                                "gpu_unresolved": sum(gpu_ok(e) and not gpu_pass(e) for e in G)}
+                                "gpu_unresolved": sum(gpu_ok(e) and not gpu_pass(e) for e in G),
+                                "goal_deliveries": goal_deliv, "goal_delivery_episodes": len(G)}
         if nat:
             ff = sum(not final_ok(e, nrows.get(e["env"])) for e in G)
             res[name + "_gated"].update(
@@ -136,6 +175,7 @@ def summarize(out: Path, gen: int, n_held: int) -> dict:
         res[name + "_vacuum_loss"] = {
             "drawn": sum(e.get("t_loss") is not None for e in E),
             "episodes": len(V), "safe_stop_held": sum(e["outcome"].get("safe_stop", 0) > 0 for e in V),
+            "vac_loss_safe_stops": vac_safe_stops,
             "wafer_kept": sum(gpu_ok(e) for e in V),
             "wafer_off": sum(e["outcome"].get("wafer_off", 0) > 0 for e in V),
             "red": sum(e["outcome"]["red"] > 0 for e in V), "drop": sum(e["outcome"]["drop"] > 0 for e in V)}
@@ -144,14 +184,17 @@ def summarize(out: Path, gen: int, n_held: int) -> dict:
                                     "min_clear_mm": round(e["outcome"]["min_clear"], 3),
                                     "graded": e.get("traj") is not None}
                                    for e in E if e["outcome"]["red"] > 0]
-        res[name] = {"episodes": len(E), "gpu_success": round(1.0 - f / len(E), 5), "gpu_failures": f,
-                     "gpu_success_old_flag": round(sum(x["success"] > 0 for x in o) / len(E), 5),
+        res[name] = {"episodes": len(E), "gpu_success": round(1.0 - f / max(1, len(E)), 5), "gpu_failures": f,
+                     "total_success": round(tot_succ / max(1, len(E)), 5),
+                     "goal_deliveries": goal_deliv, "goal_delivery_episodes": len(G),
+                     "vac_loss_safe_stops": vac_safe_stops, "vac_loss_episodes": len(V),
+                     "gpu_success_old_flag": round(sum(x["success"] > 0 for x in o) / max(1, len(E)), 5),
                      "gpu_failure_upper95": round(cp_upper(f, len(E)), 5), "gpu_red": red,
                      "gpu_violation": sum(x["violation"] > 0 for x in o), "drop": sum(x["drop"] > 0 for x in o),
                      "slip_fail": sum(x["slip_fail"] > 0 for x in o),
-                     "cycle_s_mean": round(sum(x["steps"] for x in o) / len(o) * 0.05, 4)}
+                     "cycle_s_mean": round(sum(x["steps"] for x in o) / max(1, len(o)) * 0.05, 4)}
         if nat:
-            rows = nat["episodes"]
+            rows = [r for r in nat["episodes"] if not _is_excluded(r, excl_set)]
             nf = sum(not r["success"] for r in rows)
             byenv = {e["env"]: e for e in E}
             gpu_pass_native_fail = [r["source"] for r in rows if r["env"] in byenv and gpu_pass(byenv[r["env"]])
@@ -159,10 +202,18 @@ def summarize(out: Path, gen: int, n_held: int) -> dict:
             clean_under_margin_native_fail = [r["source"] for r in rows if r["env"] in byenv
                                               and gpu_ok(byenv[r["env"]]) and not gpu_pass(byenv[r["env"]])
                                               and not r["success"]]
+            gflags = [r for r in rows if r.get("gpu_only_flag")]
             res[name]["native"] = {"graded": len(rows), "red": sum(r["native_status"] == "red" for r in rows),
+                                   "amber": sum(r["native_status"] == "amber" for r in rows),
                                    "failures": nf, "failure_upper95": round(cp_upper(nf, len(rows)), 5),
                                    "intervals": sum(r["intervals"] for r in rows),
                                    "bisected": sum(r["bisected"] for r in rows),
+                                   "min_margin_mm": min(
+                                       (r["min_margin_mm"] for r in rows if r.get("min_margin_mm") is not None),
+                                       default=None,
+                                   ),
+                                   "gpu_only_flags": len(gflags),
+                                   "gpu_only_flag_pairs": sorted({r.get("pair") or r["source"] for r in gflags}),
                                    "gpu_pass_native_fail": gpu_pass_native_fail,
                                    "gpu_clean_under_margin_native_fail": clean_under_margin_native_fail}
     P, C = runs["policy"], runs["control"]

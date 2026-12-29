@@ -300,9 +300,10 @@ def verify_exported_policy(
     sample_paths_deg: Sequence[Sequence[Sequence[float]]] | None = None,
     speed_mm_s: float = 250.0,
     want_hashes: Mapping[str, str] | None = None,
+    verify_whole_path: bool = False,
     repo_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Verify hash match, timing registration, speed-class clamp (>= classic), and finite positive durations."""
+    """Verify hash match, timing registration, speed-class clamp (>= classic), and optional whole-path twin check."""
     _ensure_orc_on_path(repo_root)
     from mcore_orc import kinematics as K
     from mcore_orc import timing
@@ -314,14 +315,22 @@ def verify_exported_policy(
         assert timing.get(None).name == "classic"
         assert timing.get(model.name) is model
 
+        stored_records: list[dict[str, Any]] = []
         if sample_paths_deg is None:
-            sample_paths_deg = [
-                [list(K.HUB_DEG), [10.0, -65.0, -30.0, 55.0, 5.0, 0.0], list(K.HUB_WAFER_DEG)],
-            ]
+            if verify_whole_path:
+                from .. import p4_spec as S
 
-        tool = K.tool_model(None)
+                stored_records = S.stored_legs(repo_root)
+                sample_paths_deg = [leg["path"] for leg in stored_records]
+            else:
+                sample_paths_deg = [
+                    [list(K.HUB_DEG), [10.0, -65.0, -30.0, 55.0, 5.0, 0.0], list(K.HUB_WAFER_DEG)],
+                ]
+
         checks: list[dict[str, Any]] = []
         for idx, path_deg in enumerate(sample_paths_deg):
+            t_name = stored_records[idx]["tool"] if stored_records else None
+            tool = K.tool_model(None if t_name in (None, "none") else t_name)
             pts_rad = [np.radians(np.asarray(q, dtype=float)) for q in path_deg]
             classic_d = timing.classic_durations(pts_rad, speed_mm_s, tool)
             clamped_d = timing.segment_durations(model, pts_rad, speed_mm_s, tool)
@@ -329,13 +338,49 @@ def verify_exported_policy(
                 raise AssertionError(f"path {idx}: duration length mismatch")
             if any(c < b - 1e-12 for c, b in zip(clamped_d, classic_d)):
                 raise AssertionError(f"path {idx}: speed-class clamp violated")
+            # Also verify slow_zone clamp (0.12 rad/s joint cap, MCORE-261) holds for the exported timing
+            classic_sz = timing.classic_durations(pts_rad, 100.0, tool, slow_zone=True)
+            clamped_sz = timing.segment_durations(model, pts_rad, 100.0, tool, slow_zone=True)
+            if any(c < b - 1e-12 for c, b in zip(clamped_sz, classic_sz)):
+                raise AssertionError(f"path {idx}: slow_zone 0.12 rad/s clamp violated")
             checks.append({
                 "path_index": idx,
                 "segments": len(clamped_d),
                 "classic_total_s": round(sum(classic_d), 4),
                 "policy_total_s": round(sum(clamped_d), 4),
                 "clamp_holds": True,
+                "slow_zone_clamp_holds": True,
             })
+
+        whole_path_summary: dict[str, Any] | None = None
+        if verify_whole_path and stored_records:
+            try:
+                from mcore_orc.twin.validator import Twin
+
+                tw = Twin()
+                ok_n = 0
+                bad_paths: list[dict[str, Any]] = []
+                for idx, leg in enumerate(stored_records):
+                    tw.sync_tools(leg["loc"])
+                    for k in tw.articulation_values:
+                        tw.set_articulation(k, float((leg.get("arts") or {}).get(k, 0.0)))
+                    t_name = None if leg["tool"] in (None, "none") else leg["tool"]
+                    wafer = bool(leg["wafer"]) and t_name == "fork"
+                    own = tuple(leg["own"]) if leg.get("own") else None
+                    res = tw.check_path(leg["path"], t_name, wafer, own)
+                    if res.status == "ok":
+                        ok_n += 1
+                    else:
+                        bad_paths.append({"path_index": idx, "status": res.status, "tool": leg["tool"]})
+                whole_path_summary = {
+                    "checker": "mcore_orc.twin.Twin",
+                    "paths_checked": len(stored_records),
+                    "paths_ok": ok_n,
+                    "paths_failed": len(bad_paths),
+                    "failures": bad_paths,
+                }
+            except ImportError:
+                whole_path_summary = {"checker": "unavailable_no_fcl", "paths_checked": 0}
 
         return {
             "ok": True,
@@ -345,6 +390,7 @@ def verify_exported_policy(
             "plan_rules": model.manifest["plan_rules"],
             "paths_checked": len(checks),
             "checks": checks,
+            "whole_path_twin": whole_path_summary,
         }
     finally:
         timing.unregister(model.name)

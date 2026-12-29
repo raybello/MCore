@@ -129,15 +129,47 @@ def _j(p: Path):
     return json.loads(p.read_text()) if p.exists() else None
 
 
+def _delivery_counts(e: dict | None, sp: dict | None) -> tuple[int | None, int | None, int | None, int | None]:
+    if sp:
+        pb = sp.get("policy") or {}
+        return (
+            pb.get("goal_deliveries"),
+            pb.get("goal_delivery_episodes"),
+            pb.get("vac_loss_safe_stops"),
+            pb.get("vac_loss_episodes"),
+        )
+    if not e:
+        return (None, None, None, None)
+    s = e.get("summary") or {}
+    if s.get("goal_deliveries") is not None:
+        return (
+            s.get("goal_deliveries"),
+            s.get("goal_delivery_episodes"),
+            s.get("vac_loss_safe_stops"),
+            s.get("vac_loss_episodes"),
+        )
+    eps = [r for r in (e.get("episodes") or []) if not r.get("vac_limit")]
+    if not eps:
+        return (None, None, None, None)
+    goal_eps = [r for r in eps if not r.get("vac_loss")]
+    vac_eps = [r for r in eps if r.get("vac_loss")]
+    return (
+        sum(bool(r.get("success")) for r in goal_eps),
+        len(goal_eps),
+        sum(bool(r.get("success")) for r in vac_eps),
+        len(vac_eps),
+    )
+
+
 def gens() -> list[dict]:
     out = []
     for g in S.GENERATIONS:
         d = RUNS / f"gen{g.gen}"
-        ev, man = _j(d / "eval_summary.json"), _j(d / "manifest.json")
+        ev, man, sp = _j(d / "eval_summary.json"), _j(d / "manifest.json"), _j(d / "split_gate.json")
         mp = d / "metrics.jsonl"
         rows = [json.loads(x) for x in mp.read_text().splitlines()] if mp.exists() else []
-        out.append({"gen": g.gen, "name": g.name, "spec": g, "eval": ev, "manifest": man, "metrics": rows,
-                    "gif": f"img/p4_gen{g.gen}_rollouts.gif"})
+        out.append({"gen": g.gen, "name": g.name, "spec": g, "eval": ev, "manifest": man, "split": sp,
+                    "metrics": rows, "gif": f"img/p4_gen{g.gen}_rollouts.gif"})
     return out
 
 
@@ -151,12 +183,26 @@ def gate_rows(G: list[dict]) -> list[dict]:
     rows = []
     for g in G:
         e = g["eval"]
+        sp = g.get("split")
         s = e["summary"] if e else {}
         m = g["manifest"] or {}
         g_spec = m.get("generation") or {}
         ctrl = "speed-only" if not g["spec"].residual else "residual"
         regime = "DR" if g["spec"].dr else "nominal"
         scenario = f"Gen {g['gen']} · {g['name']} ({ctrl}, {regime})"
+        gd, gde, vs, vse = _delivery_counts(e, sp)
+        if sp:
+            pb = sp.get("policy") or {}
+            pg = sp.get("policy_gated") or {}
+            episodes = pb.get("episodes")
+            success_rate = pg.get("final_success", pg.get("gpu_success"))
+            total_success = pb.get("total_success")
+            cycle_s = pb.get("cycle_s_mean")
+        else:
+            episodes = s.get("episodes")
+            success_rate = s.get("success")
+            total_success = s.get("success")
+            cycle_s = s.get("cycle_s_mean")
         rows.append({"gen": g["gen"], "name": g["name"], "status": ("PASS" if e and e["gate_passed"] else
                                                                    ("FAIL" if e else "pending")),
                      "run_id": m.get("run_id") or (f"gen{g['gen']}" if m else None),
@@ -165,10 +211,13 @@ def gate_rows(G: list[dict]) -> list[dict]:
                      "geometry": m.get("geometry") or (e or {}).get("geometry"),
                      "plan_rules": m.get("plan_rules") or (e or {}).get("plan_rules"),
                      "checkpoint": m.get("checkpoint"),
-                     "gate": S.GATES[g["gen"]], "episodes": s.get("episodes"), "success": s.get("success"),
+                     "gate": S.GATES[g["gen"]], "episodes": episodes, "success": success_rate,
+                     "total_success": total_success,
+                     "goal_deliveries": gd, "goal_delivery_episodes": gde,
+                     "vac_loss_safe_stops": vs, "vac_loss_episodes": vse,
                      "collision": s.get("collision"), "violation": s.get("violation"), "drop": s.get("drop"),
                      "slip_fail": s.get("slip_fail"), "min_margin_mm": s.get("min_margin_mm"),
-                     "cycle_s": s.get("cycle_s_mean"), "intervals": s.get("intervals"),
+                     "cycle_s": cycle_s, "intervals": s.get("intervals"),
                      "bisected": s.get("bisected_intervals"), "misses": s.get("misses"), "breaches": s.get("breaches"),
                      "unresolved": s.get("unresolved"),
                      "gpu_hours": m.get("gpu_hours"),
@@ -191,16 +240,24 @@ def md_provenance_table(rows: list[dict]) -> list[str]:
     return L
 
 
+def _count_pair(num: int | None, den: int | None) -> str:
+    if num is None or den is None:
+        return "–"
+    return f"{num} / {den}"
+
+
 def md_gate_table(rows: list[dict]) -> list[str]:
-    L = ["| Gen | | gate | status | episodes | success | collision | violation | drop | slip > 0.25 mm | smallest "
-         "margin [mm] | cycle [s] | intervals / bisected | GPU-h |",
-         "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|"]
+    L = ["| Gen | | gate | status | episodes | success | goal deliveries | vac-loss safe stops | collision | "
+         "violation | drop | slip > 0.25 mm | smallest margin [mm] | cycle [s] | intervals / bisected | GPU-h |",
+         "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|"]
     for r in rows:
         L.append(f"| {r['gen']} | {r['name']} | {100 * r['gate']['success']:.1f} % | **{r['status']}** | "
-                 f"{fmt(r['episodes'])} | {fmt(r['success'], 3, True)} | {fmt(r['collision'], 3, True)} | "
-                 f"{fmt(r['violation'], 3, True)} | {fmt(r['drop'], 3, True)} | {fmt(r['slip_fail'], 3, True)} | "
-                 f"{fmt(r['min_margin_mm'], 2)} | {fmt(r['cycle_s'], 2)} | {fmt(r['intervals'])} / "
-                 f"{fmt(r['bisected'])} | {fmt(r['gpu_hours'], 2)} |")
+                 f"{fmt(r['episodes'])} | {fmt(r['success'], 3, True)} | "
+                 f"{_count_pair(r.get('goal_deliveries'), r.get('goal_delivery_episodes'))} | "
+                 f"{_count_pair(r.get('vac_loss_safe_stops'), r.get('vac_loss_episodes'))} | "
+                 f"{fmt(r['collision'], 3, True)} | {fmt(r['violation'], 3, True)} | {fmt(r['drop'], 3, True)} | "
+                 f"{fmt(r['slip_fail'], 3, True)} | {fmt(r['min_margin_mm'], 2)} | {fmt(r['cycle_s'], 2)} | "
+                 f"{fmt(r['intervals'])} / {fmt(r['bisected'])} | {fmt(r['gpu_hours'], 2)} |")
     return L
 
 

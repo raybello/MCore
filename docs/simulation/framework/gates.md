@@ -44,9 +44,11 @@ flowchart TD
 
 ## Split gate: policy vs drive failures and test-only contexts
 
-* **Paired DR comparison:** Both the policy and the TOPP-RA baseline run on identical per-episode DR draws (`PerEpisodeRNG`). An episode where both fail is classified as a **drive failure**; an episode where the control passes and the policy fails is a **policy-only failure**.
+* **Paired DR comparison:** Both the policy and the TOPP-RA baseline run on identical per-episode DR draws (`PerEpisodeRNG`) and the exact same zoned store (`ref_zones.py`, including the conditional 1.0 s `s = 0` settle dwell on slow-zone departures). An episode where both fail is classified as a **drive failure**; an episode where the control passes and the policy fails is a **policy-only failure**.
+* **Separate delivery vs safe-stop counts:** Every gate summary reports **goal deliveries** (normal legs reaching `q1` within `p4_spec` tolerances: `0.5 deg` per joint and `2.0 mm` TCP) and **correct vacuum-loss safe stops** separately beside the combined success rate.
+* **Fresh unseen held-out seed:** Whenever a held-out store seed (for example, `9266`) is inspected for failure diagnosis during training, the final Gen 3 and Gen 4 gates must also be evaluated on a **fresh held-out seed never used for debugging** (planned with `mcore-rl data plan`), and both the debugging-seed and fresh-seed results are reported side by side.
 * **GPU-pass / native-fail check:** Any episode that passes on GPU with clearance >= 1.0 mm (`GPU_RESOLVED_MM`) but fails under `mcore_twin_native` is an immediate stop-and-report defect.
-* **Test-only contexts:** Synthetic contexts such as `heldout-stored-0012` (which intentionally trigger a band interlock stop) are declared explicitly in `gate.exclude_test_only` so they are reported separately and never silently hidden or miscounted as policy failures.
+* **Test-only contexts:** Synthetic shutter-closed contexts such as `heldout-stored-0014` (re-indexed from `0012` after #129; already marked `band` by `--band`) are declared explicitly in `gate.exclude_test_only` so they are reported separately and never silently hidden or miscounted as policy failures.
 * **Vacuum-loss physics envelope:** Injected vacuum-loss episodes where no post-detection response can prevent wafer slip under Coulomb physics (`p4_vacuum_envelope.json`) are reported apart under `vac_loss.measured_limit`.
 
 ## GPU cause codes and native gate treatment

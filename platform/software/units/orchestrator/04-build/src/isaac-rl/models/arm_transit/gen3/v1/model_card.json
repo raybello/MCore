@@ -1,0 +1,47 @@
+{
+  "model_id": "arm_transit/gen3/v1",
+  "task": "arm_transit",
+  "generation": 3,
+  "version": "v1",
+  "geometry": "fbef6b459b9172db",
+  "plan_rules": "dede1cecd902ca7a",
+  "checkpoint_name": "model_699.pt",
+  "checkpoint_sha256": "7af21ebe82b775f84319ce1323fad824dafc7817bedae655a3332ed6bb36c3d6",
+  "weights_uri": "C:\\Users\\raymo\\orca\\workspaces\\MCore\\shrimpfish\\platform\\software\\units\\orchestrator\\04-build\\src\\isaac-rl\\runs\\arm_transit\\gen3_finetune\\gen3_pr2\\checkpoints\\model_699.pt",
+  "parent_model": "arm_transit/gen2/v1",
+  "trained_at_hashes": {
+    "geometry": "fbef6b459b9172db",
+    "plan_rules": "dede1cecd902ca7a"
+  },
+  "gate_results": {
+    "passed": true,
+    "mode": "split",
+    "exit_bar": {
+      "success": 0.99,
+      "collision": 0.0,
+      "drop": 0.0
+    },
+    "allow_smoke_bar": false,
+    "excluded_test_only": [
+      "heldout-stored-0014"
+    ],
+    "metrics": {
+      "gated_success": 1.0,
+      "total_success": 0.98975,
+      "goal_deliveries": 2017,
+      "goal_delivery_episodes": 2017,
+      "vac_loss_safe_stops": 10,
+      "vac_loss_episodes": 31,
+      "gpu_only_flags": 35,
+      "native_red": 0,
+      "drop": 0,
+      "policy_only_fail": 0,
+      "cycle_faster_than_control": null
+    }
+  },
+  "training_gpu_hours": 3.9293,
+  "iterations": 700,
+  "git_commit": "f93167d2aaf1fee2c3a5cf505e778b2a22718d91",
+  "created_at": "2026-12-28T05:13:59+00:00",
+  "notes": "Gen 3 speed-only fine-tune under drive mode (c) at current twin hashes."
+}

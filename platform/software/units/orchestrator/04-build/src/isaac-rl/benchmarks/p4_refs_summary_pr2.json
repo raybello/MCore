@@ -1,0 +1,111 @@
+{
+ "plane_item": "MCORE-266",
+ "geometry": "fbef6b459b9172db",
+ "plan_rules": "dede1cecd902ca7a",
+ "files": {
+  "train.jsonl": 1744228,
+  "near.jsonl": 368092,
+  "heldout.jsonl": 489198
+ },
+ "store_bytes": 2601518,
+ "groups": {
+  "heldout:random": {
+   "pairs": 200,
+   "status": {
+    "ok": 187,
+    "plan_failed": 13
+   },
+   "ok": 187,
+   "cpu_h": 3.585,
+   "job_wall_h": 3.596,
+   "plan_s_mean": 56.9,
+   "plan_s_p95": 206.43,
+   "intervals": 37151,
+   "bisected": 1,
+   "min_margin_mm": 0.01,
+   "planner_failure_rate": 0.065,
+   "proof_failed": 0,
+   "ref_s_mean": 3.162,
+   "band": 0
+  },
+  "heldout:recipe": {
+   "pairs": 42,
+   "status": {
+    "ok": 42
+   },
+   "ok": 42,
+   "cpu_h": 3.131,
+   "job_wall_h": 3.133,
+   "plan_s_mean": 262.71,
+   "plan_s_p95": 1118.89,
+   "intervals": 17937,
+   "bisected": 10,
+   "min_margin_mm": 0.04,
+   "planner_failure_rate": 0.0,
+   "proof_failed": 0,
+   "ref_s_mean": 6.751,
+   "band": 0
+  },
+  "heldout:stored": {
+   "pairs": 68,
+   "status": {
+    "ok": 57,
+    "band": 1,
+    "plan_failed": 10
+   },
+   "ok": 57,
+   "cpu_h": 6.396,
+   "job_wall_h": 6.4,
+   "plan_s_mean": 335.78,
+   "plan_s_p95": 2043.58,
+   "intervals": 13589,
+   "bisected": 1,
+   "min_margin_mm": 0.01,
+   "planner_failure_rate": 0.1471,
+   "proof_failed": 0,
+   "ref_s_mean": 3.76,
+   "band": 1
+  },
+  "train:near": {
+   "pairs": 252,
+   "status": {
+    "ok": 208,
+    "plan_failed": 40,
+    "proof_failed": 4
+   },
+   "ok": 208,
+   "cpu_h": 19.617,
+   "job_wall_h": 19.629,
+   "plan_s_mean": 277.1,
+   "plan_s_p95": 1627.93,
+   "intervals": 52960,
+   "bisected": 1,
+   "min_margin_mm": 0.0,
+   "planner_failure_rate": 0.1587,
+   "proof_failed": 4,
+   "ref_s_mean": 3.966,
+   "band": 0
+  },
+  "train:random": {
+   "pairs": 1200,
+   "status": {
+    "ok": 1106,
+    "plan_failed": 93,
+    "proof_failed": 1
+   },
+   "ok": 1106,
+   "cpu_h": 27.375,
+   "job_wall_h": 27.441,
+   "plan_s_mean": 74.05,
+   "plan_s_p95": 325.79,
+   "intervals": 220761,
+   "bisected": 36,
+   "min_margin_mm": 0.0,
+   "planner_failure_rate": 0.0775,
+   "proof_failed": 1,
+   "ref_s_mean": 3.176,
+   "band": 0
+  }
+ },
+ "cpu_h_total": 60.104
+}

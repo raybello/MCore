@@ -58,4 +58,4 @@ C:\venvs\mcore-orc\Scripts\python.exe -m pytest --cov
 * **Phase 1 (`MCORE-263`):** Deterministic 5-layer OpenUSD cell export (`outputs/usd/`) and 100-pose FK + 4-mechanism parity.
 * **Phase 2 / 2b (`MCORE-264`, `MCORE-270`):** 3-pad PhysX 5 wafer contact, vacuum retention, B601-DM dynamics, and deterministic RTX cameras (`cam-scope`, `cam-up`, `cam-spare`).
 * **Phase 3 (`MCORE-265`):** GPU clearance engine with 0 false negatives against `mcore_twin_native` and CMDP core.
-* **Phase 4 (`MCORE-266`):** Gen 0–2 curriculum, speed-only timing with drive mode (c), and the `mcore-rl` config-driven framework.
+* **Phase 4 (`MCORE-266`):** Gen 0–4 curriculum under drive mode (c) with speed floor, slow zones (`ref_zones.py` + `0.12 rad/s` + conditional `1.0 s` `s = 0` settle), the `mcore-rl` config-driven framework, registered Gen 3 (`arm_transit/gen3/v1`) and Gen 4 (`arm_transit/gen4/v1`) controllers passing all fresh paired split gates at `100.0 %` goal deliveries (`0` red, `0` drop, faster than TOPP-RA), and pure-NumPy SW-ORC export behind `mcore_orc.timing.POLICY_SLOT` (`"rl-policy"`).

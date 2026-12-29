@@ -53,24 +53,48 @@ def main() -> None:
     out = a.out or PKG / "runs" / "p4" / f"gen{a.gen}"
     out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.jsonl").write_text((a.run / "metrics.jsonl").read_text())
-    eps = json.loads((a.eval / "episodes.json").read_text())
-    nat = json.loads((a.eval / "native.json").read_text())
+    split_p = a.eval / "split_gate.json"
+    is_split = split_p.exists() and (a.eval / "policy" / "native.json").exists()
+    eval_src = (a.eval / "policy") if is_split else a.eval
+    eps = json.loads((eval_src / "episodes.json").read_text())
+    nat = json.loads((eval_src / "native.json").read_text())
+    split_doc = json.loads(split_p.read_text()) if is_split else None
     rows = [{k: r.get(k) for k in ROW_KEYS} for r in nat["episodes"]]
+    gate_doc = json.loads((a.eval / "gate.json").read_text()) if (a.eval / "gate.json").exists() else {}
+    if split_doc is not None:
+        gate_passed = bool(gate_doc.get("passed", split_doc.get("gate_passed", False)))
+        pg = split_doc.get("policy_gated") or {}
+        pb = split_doc.get("policy") or {}
+        summary_out = dict(nat["summary"])
+        summary_out["split_episodes"] = pb.get("episodes")
+        summary_out["split_gated_success"] = pg.get("final_success", pg.get("gpu_success"))
+        summary_out["split_total_success"] = pb.get("total_success")
+        summary_out["goal_deliveries"] = pb.get("goal_deliveries", summary_out.get("goal_deliveries"))
+        summary_out["goal_delivery_episodes"] = pb.get(
+            "goal_delivery_episodes", summary_out.get("goal_delivery_episodes")
+        )
+        summary_out["vac_loss_safe_stops"] = pb.get("vac_loss_safe_stops", summary_out.get("vac_loss_safe_stops"))
+        summary_out["vac_loss_episodes"] = pb.get("vac_loss_episodes", summary_out.get("vac_loss_episodes"))
+    else:
+        gate_passed = bool(gate_doc.get("passed", S.gate_passed(a.gen, nat["summary"])))
+        summary_out = nat["summary"]
     (out / "eval_summary.json").write_text(json.dumps({"plane_item": "MCORE-266", "gen": a.gen,
                                                        "geometry": nat.get("geometry", hashes["geometry"]),
                                                        "plan_rules": nat.get("plan_rules", hashes["plan_rules"]),
+                                                       "gate_mode": "split" if is_split else "native",
                                                        "meta": nat["meta"],
-                                                       "checker": nat["checker"], "summary": nat["summary"],
+                                                       "checker": nat["checker"], "summary": summary_out,
                                                        "gate": S.GATES[a.gen],
-                                                       "gate_passed": S.gate_passed(a.gen, nat["summary"]),
+                                                       "gate_passed": gate_passed,
                                                        "episodes": rows}, indent=0))
-    for name in ("heldout_summary.json", "tracking.json", "gate_check.json"):
+    for name in ("heldout_summary.json", "tracking.json", "gate_check.json", "split_gate.json", "gate.json"):
         if (a.eval / name).exists():
             (out / name).write_text((a.eval / name).read_text())
-    sel = pick(eps["episodes"], nat, 8)
+    eps_with_traj = [e for e in eps["episodes"] if e.get("traj")]
+    sel = pick(eps_with_traj, nat, 8)
     keep = []
     for i in sel:   # rollouts.json stays small: the executed path at <= 60 Hz, no per-substep command logs
-        e = dict(eps["episodes"][i])
+        e = dict(eps_with_traj[i])
         st = max(1, round(0.0167 / float(e.get("dt", 0.05))))
         if st > 1:
             e["traj"] = e["traj"][::st] + ([e["traj"][-1]] if (len(e["traj"]) - 1) % st else [])
@@ -83,27 +107,25 @@ def main() -> None:
     sha = hashlib.sha256(ck.read_bytes()).hexdigest() if ck.exists() else None
     state = json.loads((a.run / "state.json").read_text())
     git = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=PKG).stdout.strip()
-    man = {"plane_item": "MCORE-266", "gen": a.gen, "geometry": hashes["geometry"], "plan_rules": hashes["plan_rules"],
+    run_man = json.loads((a.run / "manifest.json").read_text()) if (a.run / "manifest.json").exists() else {}
+    exp_name = run_man.get("experiment") or f"gen{a.gen}_finetune"
+    man = {"plane_item": "MCORE-266", "gen": a.gen, "run_id": run_man.get("run_id") or a.run.name,
+           "geometry": hashes["geometry"], "plan_rules": hashes["plan_rules"],
            "generation": dataclasses.asdict(S.generation(a.gen)),
            "ppo": S.PPO, "lagrangian": dataclasses.asdict(S.Lagrangian()), "control_hz": S.CONTROL_HZ,
-           "train_seed": S.PPO["seed"], "eval_seed": nat["meta"]["seed"], "iterations": state["iteration"],
+           "train_seed": run_man.get("train_seed", S.PPO["seed"]), "eval_seed": nat["meta"]["seed"],
+           "iterations": state["iteration"],
            "gpu_hours": round(state["gpu_s"] / 3600.0, 3),
            "gpu_hours_other_attempts": {p.name: round(json.loads((p / "state.json").read_text())["gpu_s"] / 3600, 3)
                                         for p in a.other_runs if (p / "state.json").exists()},
            "checkpoint": ck.name, "checkpoint_sha256": sha,
            "git_commit": git,
            "commands": [
-               "WSL: twin-native/bench/p4_refs.py " + ("gen0 --n 1800 --seed 266 --out store_gen0.jsonl --workers 3"
-                                                        if a.gen == 0 else
-                                                        "plan --split train --n 1200 --seed 266 --out store_train.jsonl"
-                                                        " --workers 2"),
-               f"P4_STORE=<store> P4_HELDOUT=<held-out> python .work/train_chunks.py {a.gen} {state['iteration']} "
-               f".work/p4/gen{a.gen}" + (f" .work/p4/gen{a.gen - 1}/<final model>" if a.gen else ""),
-               f"scripts/p4_gate.py --gen {a.gen} --ckpt .work/p4/gen{a.gen}/{ck.name} --out .work/p4/gen{a.gen}/eval"
-               + (" --heldout heldout_gen0.jsonl" if a.gen == 0 else ""),
-               f"scripts/p4_publish_run.py --gen {a.gen} --run .work/p4/gen{a.gen} --eval .work/p4/gen{a.gen}/eval"]}
+               f"python -m mcore_isaac_rl.cli pipeline run experiments/arm_transit/{exp_name}.yaml "
+               f"--run-id {run_man.get('run_id') or a.run.name}",
+           ]}
     (out / "manifest.json").write_text(json.dumps(man, indent=1))
-    print(out, json.dumps(nat["summary"]))
+    print(out, json.dumps(summary_out))
 
 
 if __name__ == "__main__":

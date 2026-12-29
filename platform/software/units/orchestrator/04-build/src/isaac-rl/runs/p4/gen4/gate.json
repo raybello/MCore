@@ -1,0 +1,227 @@
+{
+  "plane_item": "MCORE-266",
+  "mode": "split",
+  "gen": 4,
+  "ckpt": "C:\\Users\\raymo\\orca\\workspaces\\MCore\\shrimpfish\\platform\\software\\units\\orchestrator\\04-build\\src\\isaac-rl\\runs\\arm_transit\\gen4_finetune\\gen4_pr2_it849\\checkpoints\\model_848.pt",
+  "ckpt_sha256": "86227a5818fff4be12edad4d13b68b3344ca9d44ba8ab865fd8dd350acb8c726",
+  "geometry": "fbef6b459b9172db",
+  "plan_rules": "dede1cecd902ca7a",
+  "split": {
+    "plane_item": "MCORE-266",
+    "gen": 4,
+    "heldout_legs": 286,
+    "gpu_resolved_mm": 1.0,
+    "excluded_test_only": {
+      "declared": [
+        "heldout-stored-0014"
+      ],
+      "policy_episodes": 0,
+      "control_episodes": 0,
+      "reason": "Test-only synthetic contexts (e.g. heldout-stored-0012 shutter-closed band leg) are excluded from policy failure scoring and reported separately.",
+      "samples": []
+    },
+    "policy_gated": {
+      "episodes": 2024,
+      "gpu_success": 0.97974,
+      "gpu_failures": 41,
+      "gpu_failure_upper95": 0.0262,
+      "gpu_unresolved": 26,
+      "goal_deliveries": 2024,
+      "goal_delivery_episodes": 2024,
+      "final_success": 1.0,
+      "final_failures": 0,
+      "final_failure_upper95": 0.00148,
+      "ungraded_unresolved": 0
+    },
+    "policy_vacuum_loss": {
+      "drawn": 29,
+      "episodes": 24,
+      "safe_stop_held": 24,
+      "vac_loss_safe_stops": 5,
+      "wafer_kept": 5,
+      "wafer_off": 16,
+      "red": 0,
+      "drop": 0
+    },
+    "policy_gpu_reds": [],
+    "policy": {
+      "episodes": 2048,
+      "gpu_success": 0.9707,
+      "gpu_failures": 60,
+      "total_success": 0.99072,
+      "goal_deliveries": 2024,
+      "goal_delivery_episodes": 2024,
+      "vac_loss_safe_stops": 5,
+      "vac_loss_episodes": 24,
+      "gpu_success_old_flag": 0.9707,
+      "gpu_failure_upper95": 0.03619,
+      "gpu_red": 0,
+      "gpu_violation": 41,
+      "drop": 0,
+      "slip_fail": 19,
+      "cycle_s_mean": 6.1021,
+      "native": {
+        "graded": 86,
+        "red": 0,
+        "amber": 0,
+        "failures": 19,
+        "failure_upper95": 0.3071,
+        "intervals": 164292,
+        "bisected": 0,
+        "min_margin_mm": 0.0,
+        "gpu_only_flags": 41,
+        "gpu_only_flag_pairs": [
+          "heldout-recipe-0001",
+          "heldout-recipe-0005",
+          "heldout-recipe-0021",
+          "heldout-rnd-19266-00084",
+          "heldout-rnd-19266-00136",
+          "heldout-stored-0036"
+        ],
+        "gpu_pass_native_fail": [],
+        "gpu_clean_under_margin_native_fail": []
+      }
+    },
+    "control_gated": {
+      "episodes": 2024,
+      "gpu_success": 0.97925,
+      "gpu_failures": 42,
+      "gpu_failure_upper95": 0.02676,
+      "gpu_unresolved": 26,
+      "goal_deliveries": 2024,
+      "goal_delivery_episodes": 2024,
+      "final_success": 1.0,
+      "final_failures": 0,
+      "final_failure_upper95": 0.00148,
+      "ungraded_unresolved": 0
+    },
+    "control_vacuum_loss": {
+      "drawn": 29,
+      "episodes": 24,
+      "safe_stop_held": 24,
+      "vac_loss_safe_stops": 5,
+      "wafer_kept": 5,
+      "wafer_off": 16,
+      "red": 0,
+      "drop": 0
+    },
+    "control_gpu_reds": [],
+    "control": {
+      "episodes": 2048,
+      "gpu_success": 0.97021,
+      "gpu_failures": 61,
+      "total_success": 0.99072,
+      "goal_deliveries": 2024,
+      "goal_delivery_episodes": 2024,
+      "vac_loss_safe_stops": 5,
+      "vac_loss_episodes": 24,
+      "gpu_success_old_flag": 0.97021,
+      "gpu_failure_upper95": 0.03673,
+      "gpu_red": 0,
+      "gpu_violation": 42,
+      "drop": 0,
+      "slip_fail": 19,
+      "cycle_s_mean": 6.2162,
+      "native": {
+        "graded": 87,
+        "red": 0,
+        "amber": 0,
+        "failures": 19,
+        "failure_upper95": 0.30377,
+        "intervals": 168384,
+        "bisected": 0,
+        "min_margin_mm": 0.0,
+        "gpu_only_flags": 42,
+        "gpu_only_flag_pairs": [
+          "heldout-recipe-0001",
+          "heldout-recipe-0005",
+          "heldout-recipe-0021",
+          "heldout-rnd-19266-00084",
+          "heldout-rnd-19266-00136",
+          "heldout-stored-0036"
+        ],
+        "gpu_pass_native_fail": [],
+        "gpu_clean_under_margin_native_fail": []
+      }
+    },
+    "paired": {
+      "episodes": 2048,
+      "both_ok": 2029,
+      "both_fail": 19,
+      "policy_only_fail": 0,
+      "control_only_fail": 0,
+      "policy_no_worse": true,
+      "policy_failure_cause": {
+        "drive": 19,
+        "policy": 0
+      }
+    },
+    "paired_vacuum_loss": {
+      "episodes": 24,
+      "policy_safe_stop_held": 24,
+      "control_safe_stop_held": 24,
+      "policy_wafer_kept": 5,
+      "control_wafer_kept": 5,
+      "policy_red": 0,
+      "control_red": 0,
+      "policy_no_worse": true
+    },
+    "cycle_faster_than_control": true,
+    "gate_passed": true,
+    "geometry": "fbef6b459b9172db",
+    "plan_rules": "dede1cecd902ca7a",
+    "verdict": {
+      "passed": true,
+      "mode": "split",
+      "exit_bar": {
+        "success": 0.995,
+        "collision": 0.0,
+        "drop": 0.0
+      },
+      "allow_smoke_bar": false,
+      "excluded_test_only": [
+        "heldout-stored-0014"
+      ],
+      "metrics": {
+        "gated_success": 1.0,
+        "total_success": 0.99072,
+        "goal_deliveries": 2024,
+        "goal_delivery_episodes": 2024,
+        "vac_loss_safe_stops": 5,
+        "vac_loss_episodes": 24,
+        "gpu_only_flags": 41,
+        "native_red": 0,
+        "drop": 0,
+        "policy_only_fail": 0,
+        "cycle_faster_than_control": true
+      }
+    }
+  },
+  "passed": true,
+  "verdict": {
+    "passed": true,
+    "mode": "split",
+    "exit_bar": {
+      "success": 0.995,
+      "collision": 0.0,
+      "drop": 0.0
+    },
+    "allow_smoke_bar": false,
+    "excluded_test_only": [
+      "heldout-stored-0014"
+    ],
+    "metrics": {
+      "gated_success": 1.0,
+      "total_success": 0.99072,
+      "goal_deliveries": 2024,
+      "goal_delivery_episodes": 2024,
+      "vac_loss_safe_stops": 5,
+      "vac_loss_episodes": 24,
+      "gpu_only_flags": 41,
+      "native_red": 0,
+      "drop": 0,
+      "policy_only_fail": 0,
+      "cycle_faster_than_control": true
+    }
+  }
+}

@@ -1,0 +1,1128 @@
+{
+  "plane_item": "MCORE-266",
+  "geometry": "fbef6b459b9172db",
+  "plan_rules": "dede1cecd902ca7a",
+  "stores": {
+    "train_s266": {
+      "store_id": "train_s266",
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "planner": "p4_refs.py plan + band + ref_zones",
+      "seeds": {
+        "seed": 266,
+        "n": 1200,
+        "split": "train",
+        "mode": "plan"
+      },
+      "counts": {
+        "total_rows": 1200,
+        "ok_rows": 1106,
+        "by_status": {
+          "ok": 1106,
+          "plan_failed": 93,
+          "proof_failed": 1
+        }
+      },
+      "content_hash": "c4139d40bbb30fd9",
+      "cpu_h_total": 27.375,
+      "min_margin_mm": 0.0,
+      "groups": {
+        "train:random": {
+          "pairs": 1200,
+          "ok": 1106,
+          "plan_failed": 93,
+          "proof_failed": 1,
+          "band": 0,
+          "cpu_h": 27.375,
+          "min_margin_mm": 0.0
+        }
+      }
+    },
+    "near_s1266": {
+      "store_id": "near_s1266",
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "planner": "p4_refs.py near + band + ref_zones",
+      "seeds": {
+        "seed": 1266,
+        "per_anchor": 6,
+        "heldout": "C:\\Users\\raymo\\orca\\workspaces\\MCore\\shrimpfish\\platform\\software\\units\\orchestrator\\04-build\\src\\isaac-rl\\data\\arm_transit\\heldout_gen3_s9266\\heldout.jsonl"
+      },
+      "counts": {
+        "total_rows": 252,
+        "ok_rows": 208,
+        "by_status": {
+          "ok": 208,
+          "plan_failed": 40,
+          "proof_failed": 4
+        }
+      },
+      "content_hash": "9e1bbabd82a6aa4c",
+      "cpu_h_total": 19.617,
+      "min_margin_mm": 0.0,
+      "groups": {
+        "train:near": {
+          "pairs": 252,
+          "ok": 208,
+          "plan_failed": 40,
+          "proof_failed": 4,
+          "band": 0,
+          "cpu_h": 19.617,
+          "min_margin_mm": 0.0
+        }
+      }
+    },
+    "heldout_gen3_s9266": {
+      "store_id": "heldout_gen3_s9266",
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "planner": "p4_refs.py plan + band + ref_zones",
+      "seeds": {
+        "seed": 9266,
+        "n": 200,
+        "split": "heldout",
+        "mode": "plan",
+        "for_gen": 3
+      },
+      "counts": {
+        "total_rows": 310,
+        "ok_rows": 286,
+        "by_status": {
+          "ok": 286,
+          "plan_failed": 23,
+          "band": 1
+        }
+      },
+      "content_hash": "728482eab764021c",
+      "cpu_h_total": 13.112,
+      "min_margin_mm": 0.01,
+      "groups": {
+        "heldout:random": {
+          "pairs": 200,
+          "ok": 187,
+          "plan_failed": 13,
+          "proof_failed": 0,
+          "band": 0,
+          "cpu_h": 3.585,
+          "min_margin_mm": 0.01
+        },
+        "heldout:recipe": {
+          "pairs": 42,
+          "ok": 42,
+          "plan_failed": 0,
+          "proof_failed": 0,
+          "band": 0,
+          "cpu_h": 3.131,
+          "min_margin_mm": 0.04
+        },
+        "heldout:stored": {
+          "pairs": 68,
+          "ok": 57,
+          "plan_failed": 10,
+          "proof_failed": 0,
+          "band": 1,
+          "cpu_h": 6.396,
+          "min_margin_mm": 0.01
+        }
+      }
+    },
+    "heldout_gen3_s29266": {
+      "store_id": "heldout_gen3_s29266",
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "planner": "p4_refs.py plan (split=heldout, for_gen=3, zones=True)",
+      "seeds": {
+        "seed": 29266,
+        "n": 200,
+        "split": "heldout",
+        "mode": "plan",
+        "for_gen": 3
+      },
+      "counts": {
+        "total_rows": 310,
+        "ok_rows": 285,
+        "by_status": {
+          "ok": 285,
+          "plan_failed": 24,
+          "band": 1
+        }
+      },
+      "content_hash": "00fadcfe73ff51f7",
+      "cpu_h_total": 13.077,
+      "min_margin_mm": 0.01,
+      "groups": {
+        "heldout:random": {
+          "pairs": 200,
+          "ok": 186,
+          "plan_failed": 14,
+          "proof_failed": 0,
+          "band": 0,
+          "cpu_h": 3.563,
+          "min_margin_mm": 0.01
+        },
+        "heldout:recipe": {
+          "pairs": 42,
+          "ok": 42,
+          "plan_failed": 0,
+          "proof_failed": 0,
+          "band": 0,
+          "cpu_h": 3.161,
+          "min_margin_mm": 0.04
+        },
+        "heldout:stored": {
+          "pairs": 68,
+          "ok": 57,
+          "plan_failed": 10,
+          "proof_failed": 0,
+          "band": 1,
+          "cpu_h": 6.353,
+          "min_margin_mm": 0.01
+        }
+      }
+    },
+    "heldout_gen4_s19266": {
+      "store_id": "heldout_gen4_s19266",
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "planner": "p4_refs.py plan (split=heldout, for_gen=4, zones=True)",
+      "seeds": {
+        "seed": 19266,
+        "n": 200,
+        "split": "heldout",
+        "mode": "plan",
+        "for_gen": 4
+      },
+      "counts": {
+        "total_rows": 310,
+        "ok_rows": 286,
+        "by_status": {
+          "ok": 286,
+          "plan_failed": 23,
+          "band": 1
+        }
+      },
+      "content_hash": "3067f17a3fc73c17",
+      "cpu_h_total": 12.973,
+      "min_margin_mm": 0.01,
+      "groups": {
+        "heldout:random": {
+          "pairs": 200,
+          "ok": 187,
+          "plan_failed": 13,
+          "proof_failed": 0,
+          "band": 0,
+          "cpu_h": 3.734,
+          "min_margin_mm": 0.01
+        },
+        "heldout:recipe": {
+          "pairs": 42,
+          "ok": 42,
+          "plan_failed": 0,
+          "proof_failed": 0,
+          "band": 0,
+          "cpu_h": 3.033,
+          "min_margin_mm": 0.04
+        },
+        "heldout:stored": {
+          "pairs": 68,
+          "ok": 57,
+          "plan_failed": 10,
+          "proof_failed": 0,
+          "band": 1,
+          "cpu_h": 6.206,
+          "min_margin_mm": 0.01
+        }
+      }
+    }
+  },
+  "training": {
+    "gen3": {
+      "run_id": "gen3_pr2",
+      "model_id": "arm_transit/gen3/v1",
+      "checkpoint": "model_699.pt",
+      "checkpoint_sha256": "7af21ebe82b775f84319ce1323fad824dafc7817bedae655a3332ed6bb36c3d6",
+      "parent_model": "arm_transit/gen2/v1",
+      "iterations": 700,
+      "gpu_hours": 3.9293,
+      "wall_s": 14707.0
+    },
+    "gen4": {
+      "run_id": "gen4_pr2_it849",
+      "model_id": "arm_transit/gen4/v1",
+      "checkpoint": "model_848.pt",
+      "checkpoint_sha256": "86227a5818fff4be12edad4d13b68b3344ca9d44ba8ab865fd8dd350acb8c726",
+      "parent_model": "arm_transit/gen3/v1",
+      "iterations": 849,
+      "gpu_hours": 1.3891,
+      "wall_s": 5109.0,
+      "stopping_note": "Stopped at iteration 849 (+150 Gen 4 Pareto fine-tune iterations, 3 chunks of 50). A prior 300-iteration trial (gen4_pr2 -> iter 1000) drifted after iter 948 as PPO entropy_coef drove action noise_std from 0.198 to 0.351, causing 381 timeouts."
+    }
+  },
+  "split_gates": {
+    "gen3_s9266": {
+      "label": "Gen 3 (s9266)",
+      "gen": 3,
+      "heldout_store": "heldout_gen3_s9266",
+      "seed": 9266,
+      "heldout_legs": 286,
+      "episodes": 2048,
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "excluded_test_only": {
+        "declared": [
+          "heldout-stored-0014"
+        ],
+        "policy_episodes": 0,
+        "control_episodes": 0,
+        "reason": "Test-only synthetic contexts (e.g. heldout-stored-0012 shutter-closed band leg) are excluded from policy failure scoring and reported separately.",
+        "samples": []
+      },
+      "gate_passed": true,
+      "policy": {
+        "gated_success": 1.0,
+        "total_success": 0.99072,
+        "goal_deliveries": 2022,
+        "goal_delivery_episodes": 2022,
+        "vac_loss_safe_stops": 7,
+        "vac_loss_episodes": 26,
+        "vac_safe_stop_held": 26,
+        "native_graded": 100,
+        "native_intervals": 176124,
+        "native_bisected": 0,
+        "native_red": 0,
+        "native_amber": 0,
+        "drop": 0,
+        "gpu_only_flags": 35,
+        "min_margin_mm": 0.0,
+        "cycle_s_mean": 6.4066
+      },
+      "control_topp_ra": {
+        "gated_success": 1.0,
+        "total_success": 0.98975,
+        "goal_deliveries": 2022,
+        "goal_delivery_episodes": 2022,
+        "vac_loss_safe_stops": 5,
+        "vac_loss_episodes": 26,
+        "vac_safe_stop_held": 26,
+        "native_graded": 102,
+        "native_red": 0,
+        "native_amber": 0,
+        "drop": 0,
+        "gpu_only_flags": 35,
+        "min_margin_mm": 0.0,
+        "cycle_s_mean": 6.5078
+      },
+      "paired": {
+        "both_ok": 2027,
+        "both_fail": 19,
+        "policy_only_fail": 0,
+        "control_only_fail": 2,
+        "cycle_delta_ms": -101.2,
+        "cycle_delta_pct": -1.56,
+        "cycle_faster_than_control": true
+      }
+    },
+    "gen3_s29266_fresh": {
+      "label": "Gen 3 (fresh s29266)",
+      "gen": 3,
+      "heldout_store": "heldout_gen3_s29266",
+      "seed": 29266,
+      "heldout_legs": 285,
+      "episodes": 2048,
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "excluded_test_only": {
+        "declared": [
+          "heldout-stored-0014"
+        ],
+        "policy_episodes": 0,
+        "control_episodes": 0,
+        "reason": "Test-only synthetic contexts (e.g. heldout-stored-0012 shutter-closed band leg) are excluded from policy failure scoring and reported separately.",
+        "samples": []
+      },
+      "gate_passed": true,
+      "policy": {
+        "gated_success": 1.0,
+        "total_success": 0.98975,
+        "goal_deliveries": 2017,
+        "goal_delivery_episodes": 2017,
+        "vac_loss_safe_stops": 10,
+        "vac_loss_episodes": 31,
+        "vac_safe_stop_held": 31,
+        "native_graded": 74,
+        "native_intervals": 131748,
+        "native_bisected": 0,
+        "native_red": 0,
+        "native_amber": 0,
+        "drop": 0,
+        "gpu_only_flags": 35,
+        "min_margin_mm": 0.0,
+        "cycle_s_mean": 6.0483
+      },
+      "control_topp_ra": {
+        "gated_success": 1.0,
+        "total_success": 0.98926,
+        "goal_deliveries": 2017,
+        "goal_delivery_episodes": 2017,
+        "vac_loss_safe_stops": 9,
+        "vac_loss_episodes": 31,
+        "vac_safe_stop_held": 31,
+        "native_graded": 75,
+        "native_red": 0,
+        "native_amber": 0,
+        "drop": 0,
+        "gpu_only_flags": 35,
+        "min_margin_mm": 0.0,
+        "cycle_s_mean": 6.1421
+      },
+      "paired": {
+        "both_ok": 2026,
+        "both_fail": 21,
+        "policy_only_fail": 0,
+        "control_only_fail": 1,
+        "cycle_delta_ms": -93.8,
+        "cycle_delta_pct": -1.53,
+        "cycle_faster_than_control": true
+      }
+    },
+    "gen4_s9266": {
+      "label": "Gen 4 (s9266)",
+      "gen": 4,
+      "heldout_store": "heldout_gen3_s9266",
+      "seed": 9266,
+      "heldout_legs": 286,
+      "episodes": 2048,
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "excluded_test_only": {
+        "declared": [
+          "heldout-stored-0014"
+        ],
+        "policy_episodes": 0,
+        "control_episodes": 0,
+        "reason": "Test-only synthetic contexts (e.g. heldout-stored-0012 shutter-closed band leg) are excluded from policy failure scoring and reported separately.",
+        "samples": []
+      },
+      "gate_passed": true,
+      "policy": {
+        "gated_success": 1.0,
+        "total_success": 0.99023,
+        "goal_deliveries": 2022,
+        "goal_delivery_episodes": 2022,
+        "vac_loss_safe_stops": 6,
+        "vac_loss_episodes": 26,
+        "vac_safe_stop_held": 26,
+        "native_graded": 101,
+        "native_intervals": 175920,
+        "native_bisected": 0,
+        "native_red": 0,
+        "native_amber": 0,
+        "drop": 0,
+        "gpu_only_flags": 35,
+        "min_margin_mm": 0.0,
+        "cycle_s_mean": 6.3943
+      },
+      "control_topp_ra": {
+        "gated_success": 1.0,
+        "total_success": 0.98975,
+        "goal_deliveries": 2022,
+        "goal_delivery_episodes": 2022,
+        "vac_loss_safe_stops": 5,
+        "vac_loss_episodes": 26,
+        "vac_safe_stop_held": 26,
+        "native_graded": 102,
+        "native_red": 0,
+        "native_amber": 0,
+        "drop": 0,
+        "gpu_only_flags": 35,
+        "min_margin_mm": 0.0,
+        "cycle_s_mean": 6.5078
+      },
+      "paired": {
+        "both_ok": 2027,
+        "both_fail": 20,
+        "policy_only_fail": 0,
+        "control_only_fail": 1,
+        "cycle_delta_ms": -113.5,
+        "cycle_delta_pct": -1.74,
+        "cycle_faster_than_control": true
+      }
+    },
+    "gen4_s19266_fresh": {
+      "label": "Gen 4 (fresh s19266)",
+      "gen": 4,
+      "heldout_store": "heldout_gen4_s19266",
+      "seed": 19266,
+      "heldout_legs": 286,
+      "episodes": 2048,
+      "geometry": "fbef6b459b9172db",
+      "plan_rules": "dede1cecd902ca7a",
+      "excluded_test_only": {
+        "declared": [
+          "heldout-stored-0014"
+        ],
+        "policy_episodes": 0,
+        "control_episodes": 0,
+        "reason": "Test-only synthetic contexts (e.g. heldout-stored-0012 shutter-closed band leg) are excluded from policy failure scoring and reported separately.",
+        "samples": []
+      },
+      "gate_passed": true,
+      "policy": {
+        "gated_success": 1.0,
+        "total_success": 0.99072,
+        "goal_deliveries": 2024,
+        "goal_delivery_episodes": 2024,
+        "vac_loss_safe_stops": 5,
+        "vac_loss_episodes": 24,
+        "vac_safe_stop_held": 24,
+        "native_graded": 86,
+        "native_intervals": 164292,
+        "native_bisected": 0,
+        "native_red": 0,
+        "native_amber": 0,
+        "drop": 0,
+        "gpu_only_flags": 41,
+        "min_margin_mm": 0.0,
+        "cycle_s_mean": 6.1021
+      },
+      "control_topp_ra": {
+        "gated_success": 1.0,
+        "total_success": 0.99072,
+        "goal_deliveries": 2024,
+        "goal_delivery_episodes": 2024,
+        "vac_loss_safe_stops": 5,
+        "vac_loss_episodes": 24,
+        "vac_safe_stop_held": 24,
+        "native_graded": 87,
+        "native_red": 0,
+        "native_amber": 0,
+        "drop": 0,
+        "gpu_only_flags": 42,
+        "min_margin_mm": 0.0,
+        "cycle_s_mean": 6.2162
+      },
+      "paired": {
+        "both_ok": 2029,
+        "both_fail": 19,
+        "policy_only_fail": 0,
+        "control_only_fail": 0,
+        "cycle_delta_ms": -114.1,
+        "cycle_delta_pct": -1.84,
+        "cycle_faster_than_control": true
+      }
+    }
+  },
+  "park_leg_margins": {
+    "classic_sw_orc_pm15_ff": {
+      "heldout-recipe-0000": {
+        "n": 10,
+        "overall_min_margin_mm": 0.0,
+        "overall_median_margin_mm": 0.015,
+        "p09_min_margin_mm": 0.13,
+        "red": 0,
+        "amber": 0
+      },
+      "heldout-recipe-0008": {
+        "n": 10,
+        "overall_min_margin_mm": 0.01,
+        "overall_median_margin_mm": 0.01,
+        "p09_min_margin_mm": 0.05,
+        "red": 0,
+        "amber": 0
+      },
+      "heldout-recipe-0009": {
+        "n": 10,
+        "overall_min_margin_mm": 0.0,
+        "overall_median_margin_mm": 0.02,
+        "p09_min_margin_mm": 0.15,
+        "red": 0,
+        "amber": 0
+      }
+    },
+    "gen3_policy_s29266": {
+      "heldout-recipe-0000": {
+        "n_native_graded": 2,
+        "min_margin_mm": 0.01,
+        "median_margin_mm": 0.02,
+        "red": 0,
+        "amber": 0
+      },
+      "heldout-recipe-0008": {
+        "n_native_graded": 0
+      },
+      "heldout-recipe-0009": {
+        "n_native_graded": 3,
+        "min_margin_mm": 0.0,
+        "median_margin_mm": 0.01,
+        "red": 0,
+        "amber": 0
+      }
+    },
+    "gen4_policy_s9266": {
+      "heldout-recipe-0000": {
+        "n_native_graded": 2,
+        "min_margin_mm": 0.01,
+        "median_margin_mm": 0.01,
+        "red": 0,
+        "amber": 0
+      },
+      "heldout-recipe-0008": {
+        "n_native_graded": 0
+      },
+      "heldout-recipe-0009": {
+        "n_native_graded": 1,
+        "min_margin_mm": 0.01,
+        "median_margin_mm": 0.01,
+        "red": 0,
+        "amber": 0
+      }
+    },
+    "gen4_policy_s19266": {
+      "heldout-recipe-0000": {
+        "n_native_graded": 2,
+        "min_margin_mm": 0.02,
+        "median_margin_mm": 0.03,
+        "red": 0,
+        "amber": 0
+      },
+      "heldout-recipe-0008": {
+        "n_native_graded": 0
+      },
+      "heldout-recipe-0009": {
+        "n_native_graded": 2,
+        "min_margin_mm": 0.04,
+        "median_margin_mm": 0.06,
+        "red": 0,
+        "amber": 0
+      }
+    },
+    "topp_ra_control_s19266": {
+      "heldout-recipe-0000": {
+        "n_native_graded": 2,
+        "min_margin_mm": 0.01,
+        "median_margin_mm": 0.01,
+        "red": 0,
+        "amber": 0
+      },
+      "heldout-recipe-0008": {
+        "n_native_graded": 0
+      },
+      "heldout-recipe-0009": {
+        "n_native_graded": 2,
+        "min_margin_mm": 0.01,
+        "median_margin_mm": 0.09,
+        "red": 0,
+        "amber": 0
+      }
+    }
+  },
+  "native_graded_margins_under_1mm": [
+    {
+      "pair": "heldout-recipe-0001",
+      "source": "heldout-recipe-0001:fwd",
+      "min_margin_mm": 0.0,
+      "gpu_only_flag": true,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    },
+    {
+      "pair": "heldout-recipe-0005",
+      "source": "heldout-recipe-0005:fwd",
+      "min_margin_mm": 0.0,
+      "gpu_only_flag": true,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    },
+    {
+      "pair": "heldout-recipe-0009",
+      "source": "heldout-recipe-0009:fwd",
+      "min_margin_mm": 0.0,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s29266"
+    },
+    {
+      "pair": "heldout-recipe-0021",
+      "source": "heldout-recipe-0021:fwd",
+      "min_margin_mm": 0.0,
+      "gpu_only_flag": true,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    },
+    {
+      "pair": "heldout-rnd-19266-00084",
+      "source": "heldout-rnd-19266-00084:fwd",
+      "min_margin_mm": 0.0,
+      "gpu_only_flag": true,
+      "native_status": "ok",
+      "gate": "gen4_s19266"
+    },
+    {
+      "pair": "heldout-rnd-9266-00056",
+      "source": "heldout-rnd-9266-00056:fwd",
+      "min_margin_mm": 0.0,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    },
+    {
+      "pair": "heldout-rnd-9266-00195",
+      "source": "heldout-rnd-9266-00195:fwd",
+      "min_margin_mm": 0.0,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen4_s9266"
+    },
+    {
+      "pair": "heldout-stored-0024",
+      "source": "heldout-stored-0024:fwd",
+      "min_margin_mm": 0.0,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    },
+    {
+      "pair": "heldout-stored-0036",
+      "source": "heldout-stored-0036:fwd",
+      "min_margin_mm": 0.0,
+      "gpu_only_flag": true,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    },
+    {
+      "pair": "heldout-stored-0039",
+      "source": "heldout-stored-0039:fwd",
+      "min_margin_mm": 0.0,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen4_s19266"
+    },
+    {
+      "pair": "heldout-recipe-0000",
+      "source": "heldout-recipe-0000:fwd",
+      "min_margin_mm": 0.01,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    },
+    {
+      "pair": "heldout-recipe-0011",
+      "source": "heldout-recipe-0011:fwd",
+      "min_margin_mm": 0.01,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s29266"
+    },
+    {
+      "pair": "heldout-rnd-19266-00136",
+      "source": "heldout-rnd-19266-00136:fwd",
+      "min_margin_mm": 0.01,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen4_s19266"
+    },
+    {
+      "pair": "heldout-rnd-19266-00181",
+      "source": "heldout-rnd-19266-00181:fwd",
+      "min_margin_mm": 0.01,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen4_s19266"
+    },
+    {
+      "pair": "heldout-rnd-9266-00169",
+      "source": "heldout-rnd-9266-00169:fwd",
+      "min_margin_mm": 0.01,
+      "gpu_only_flag": true,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    },
+    {
+      "pair": "heldout-stored-0041",
+      "source": "heldout-stored-0041:fwd",
+      "min_margin_mm": 0.01,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    },
+    {
+      "pair": "heldout-rnd-9266-00175",
+      "source": "heldout-rnd-9266-00175:fwd",
+      "min_margin_mm": 0.02,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen4_s9266"
+    },
+    {
+      "pair": "heldout-stored-0019",
+      "source": "heldout-stored-0019:fwd",
+      "min_margin_mm": 0.02,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen4_s19266"
+    },
+    {
+      "pair": "heldout-rnd-19266-00095",
+      "source": "heldout-rnd-19266-00095:fwd",
+      "min_margin_mm": 0.04,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen4_s19266"
+    },
+    {
+      "pair": "heldout-rnd-29266-00183",
+      "source": "heldout-rnd-29266-00183:fwd",
+      "min_margin_mm": 0.04,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s29266"
+    },
+    {
+      "pair": "heldout-rnd-9266-00154",
+      "source": "heldout-rnd-9266-00154:fwd",
+      "min_margin_mm": 0.04,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    },
+    {
+      "pair": "heldout-rnd-29266-00080",
+      "source": "heldout-rnd-29266-00080:fwd",
+      "min_margin_mm": 0.05,
+      "gpu_only_flag": true,
+      "native_status": "ok",
+      "gate": "gen3_s29266"
+    },
+    {
+      "pair": "heldout-rnd-29266-00099",
+      "source": "heldout-rnd-29266-00099:fwd",
+      "min_margin_mm": 0.06,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s29266"
+    },
+    {
+      "pair": "heldout-rnd-19266-00192",
+      "source": "heldout-rnd-19266-00192:fwd",
+      "min_margin_mm": 0.08,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen4_s19266"
+    },
+    {
+      "pair": "heldout-rnd-9266-00163",
+      "source": "heldout-rnd-9266-00163:fwd",
+      "min_margin_mm": 0.08,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    },
+    {
+      "pair": "heldout-rnd-29266-00108",
+      "source": "heldout-rnd-29266-00108:fwd",
+      "min_margin_mm": 0.19,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s29266"
+    },
+    {
+      "pair": "heldout-rnd-29266-00150",
+      "source": "heldout-rnd-29266-00150:fwd",
+      "min_margin_mm": 0.28,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s29266"
+    },
+    {
+      "pair": "heldout-rnd-9266-00130",
+      "source": "heldout-rnd-9266-00130:fwd",
+      "min_margin_mm": 0.81,
+      "gpu_only_flag": false,
+      "native_status": "ok",
+      "gate": "gen3_s9266"
+    }
+  ],
+  "trained_path_margins": {
+    "native_backend": true,
+    "episodes_checked": 187,
+    "samples_checked": 28538,
+    "known_self_clearance_mm": 5.04,
+    "self_rule_mm": 5.0,
+    "min_self_distance_mm": 5.0,
+    "min_self_margin_mm": 0.0,
+    "closer_than_known_5_04_mm": true,
+    "worst_self_pair": {
+      "a": "link2",
+      "b": "SELF",
+      "distance_mm": 5.0,
+      "rule_mm": 5.0,
+      "margin_mm": 0.0,
+      "example_pair": "heldout-recipe-0021",
+      "gate_dir": "gate"
+    },
+    "margins_under_1mm": [
+      {
+        "kind": "SELF",
+        "a": "base_link",
+        "b": "SELF",
+        "b_part": "link6",
+        "min_margin_mm": 0.0,
+        "min_dist_mm": 5.0,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-19266-00084",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "SELF",
+        "a": "link4",
+        "b": "SELF",
+        "b_part": "link6",
+        "min_margin_mm": 0.0,
+        "min_dist_mm": 0.0,
+        "rule_mm": 0.0,
+        "status": "ok",
+        "example_pair": "heldout-recipe-0005",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "SELF",
+        "a": "base_link",
+        "b": "SELF",
+        "b_part": "fork-tines",
+        "min_margin_mm": 0.0,
+        "min_dist_mm": 5.0,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-recipe-0001",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "SELF",
+        "a": "link2",
+        "b": "SELF",
+        "b_part": "link6",
+        "min_margin_mm": 0.0,
+        "min_dist_mm": 5.0,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-recipe-0021",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link4",
+        "b": "PRS-DCK",
+        "b_part": "DCK-BAR",
+        "min_margin_mm": 0.0,
+        "min_dist_mm": 20.0,
+        "rule_mm": 20.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0024",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link3",
+        "b": "ARM-INT|part:ARM-INT-P09 park cradle head link6",
+        "b_part": "ARM-INT-P09 park cradle head link6",
+        "min_margin_mm": 0.02,
+        "min_dist_mm": 10.02,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-19266-00136",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link6",
+        "b": "ARM-INT|part:ARM-INT-P09 park cradle head link6",
+        "b_part": "ARM-INT-P09 park cradle head link6",
+        "min_margin_mm": 0.02,
+        "min_dist_mm": 5.02,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0019",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "SELF",
+        "a": "base_link",
+        "b": "SELF",
+        "b_part": "wafer",
+        "min_margin_mm": 0.03,
+        "min_dist_mm": 5.03,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0024",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link2",
+        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+        "b_part": "ARM-INT-P08 park cradle head link3",
+        "min_margin_mm": 0.04,
+        "min_dist_mm": 10.04,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00195",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "SELF",
+        "a": "base_link",
+        "b": "SELF",
+        "b_part": "fork-neck",
+        "min_margin_mm": 0.04,
+        "min_dist_mm": 5.04,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0024",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "ENV",
+        "a": "link3",
+        "b": "ARM-INT|part:ARM-INT-P10 park cradle cantilever link3",
+        "b_part": "ARM-INT-P10 park cradle cantilever link3",
+        "min_margin_mm": 0.1,
+        "min_dist_mm": 10.1,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00154",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "ENV",
+        "a": "link2",
+        "b": "ARM-INT|part:ARM-INT-P10 park cradle cantilever link3",
+        "b_part": "ARM-INT-P10 park cradle cantilever link3",
+        "min_margin_mm": 0.23,
+        "min_dist_mm": 10.23,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00056",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "ENV",
+        "a": "link2",
+        "b": "ARM-INT|part:ARM-INT-C13 park cradle tie-rod (COTS, simplified)",
+        "b_part": "ARM-INT-C13 park cradle tie-rod (COTS, simplified)",
+        "min_margin_mm": 0.31,
+        "min_dist_mm": 10.31,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00056",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "SELF",
+        "a": "base_link",
+        "b": "SELF",
+        "b_part": "link5",
+        "min_margin_mm": 0.38,
+        "min_dist_mm": 5.38,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-19266-00084",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link4",
+        "b": "ARM-INT|part:ARM-INT-P10 park cradle cantilever link3",
+        "b_part": "ARM-INT-P10 park cradle cantilever link3",
+        "min_margin_mm": 0.45,
+        "min_dist_mm": 10.45,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00154",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "ENV",
+        "a": "link4",
+        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+        "b_part": "ARM-INT-P08 park cradle head link3",
+        "min_margin_mm": 0.47,
+        "min_dist_mm": 1.47,
+        "rule_mm": 1.0,
+        "status": "ok",
+        "example_pair": "heldout-recipe-0000",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link5",
+        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+        "b_part": "ARM-INT-P08 park cradle head link3",
+        "min_margin_mm": 0.52,
+        "min_dist_mm": 10.52,
+        "rule_mm": 10.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0019",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "ENV",
+        "a": "link3",
+        "b": "ARM-INT|part:ARM-INT-P08 park cradle head link3",
+        "b_part": "ARM-INT-P08 park cradle head link3",
+        "min_margin_mm": 0.72,
+        "min_dist_mm": 5.72,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0019",
+        "gate_dir": "gate"
+      },
+      {
+        "kind": "SELF",
+        "a": "link1",
+        "b": "SELF",
+        "b_part": "link6",
+        "min_margin_mm": 0.81,
+        "min_dist_mm": 5.81,
+        "rule_mm": 5.0,
+        "status": "ok",
+        "example_pair": "heldout-stored-0036",
+        "gate_dir": "gate_s9266"
+      },
+      {
+        "kind": "ENV",
+        "a": "fork-tines",
+        "b": "ARM-RCK",
+        "b_part": "RCK-C04 column tube s5 (COTS, saw-cut)",
+        "min_margin_mm": 0.81,
+        "min_dist_mm": 3.81,
+        "rule_mm": 3.0,
+        "status": "ok",
+        "example_pair": "heldout-rnd-9266-00130",
+        "gate_dir": "gate_s9266"
+      }
+    ]
+  },
+  "parity": {
+    "geometry": null,
+    "plan_rules": null,
+    "false_negatives": 0,
+    "n_rule_mismatches": 0,
+    "n_missing_pairs": 0,
+    "pass": true
+  },
+  "sw_orc_export": {
+    "ok": true,
+    "slot": "rl-policy",
+    "default_timing": "classic",
+    "paths_checked": 68,
+    "all_speed_clamps_hold": true,
+    "whole_path_twin": {
+      "checker": "mcore_orc.twin.Twin",
+      "paths_checked": 68,
+      "paths_ok": 68,
+      "paths_failed": 0,
+      "failures": []
+    }
+  }
+}

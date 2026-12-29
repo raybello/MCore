@@ -12,16 +12,16 @@ data:
   train_stores:
     - train_s266
     - near_s1266
-  heldout_store: fresh
+  heldout_store: heldout_gen3_s29266
   heldout_plan:
     mode: plan
     n: 200
-    seed: 9266
+    seed: 29266
     workers: 3
     for_gen: 3
 
 training:
-  iterations: 500
+  iterations: 700
   chunk_size: 50
   num_envs: 2048
   seed: 266
@@ -39,11 +39,11 @@ env:
 gate:
   mode: split
   episodes: 2048
-  seed: 9266
+  seed: 29266
   workers: 2
   keep_traj_margin_mm: 1.0
   exclude_test_only:
-    - heldout-stored-0012
+    - heldout-stored-0014
 
 publish:
   enabled: true

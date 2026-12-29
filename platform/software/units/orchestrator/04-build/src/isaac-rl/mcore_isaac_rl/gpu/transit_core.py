@@ -166,6 +166,7 @@ class TransitCore(CmdpCore):
         self.sched_on = torch.zeros(E, dtype=torch.bool, device=dev)
         self.sched_t = torch.zeros(E, self.SCHED_POINTS, **f64)
         self.sched_s = torch.zeros(E, self.SCHED_POINTS, **f64)
+        self._base_t_lim = torch.full((E,), float(cfg.episode_steps) * self.dt, **f64)
         self.step_limit = torch.full((E,), cfg.episode_steps, dtype=torch.long, device=dev)   # per-episode limit
         self.gate_s = torch.zeros(E, tcfg.gate_points, **f64)           # reference margin profile: arc positions
         self.gate_m = torch.full((E, tcfg.gate_points), 1e3, **f64)     # ... and the static margin there [mm]
@@ -244,8 +245,10 @@ class TransitCore(CmdpCore):
         if ref_s is not None:   # the episode's time limit from its reference (cell timing law), in policy steps
             t_lim = torch.clamp(self.tcfg.time_per_ref_s * ref_s.to(f64) + self.tcfg.time_extra_s, min=10.0) + \
                 self.tcfg.dwell_s + self.tcfg.post_goal_hold_s
+            self._base_t_lim[env_ids] = t_lim
             self.step_limit[env_ids] = torch.clamp((t_lim / self.dt).ceil().long(), max=self.cfg.episode_steps)
         else:
+            self._base_t_lim[env_ids] = float(self.cfg.episode_steps) * self.dt
             self.step_limit[env_ids] = self.cfg.episode_steps
         self.sd[env_ids] = 0.0
         self.off[env_ids] = 0.0
@@ -436,23 +439,46 @@ class TransitCore(CmdpCore):
                                                 min=0.0))   # cross nothing
         return torch.maximum(opt.amax(1), before).clamp(min=0.0)
 
-    # ---- slow zones (MCORE-266, SW-ORC Q18): the park-cradle approach and the rack docking approach at the tool's own
-    #      slot, as SW-ORC runs them (Cell.move_transit): at most ZONE_TCP_M_S of TCP speed inside, a stop and a
-    #      ZONE_LEAD_IN_S rest at a zone entered from motion; a zone the leg starts in (at rest) needs no lead-in
+    # ---- slow zones (MCORE-266, SW-ORC Q18, MCORE-261): the park-cradle approach and the rack docking approach at the
+    #      tool's own slot, as SW-ORC runs them (Cell.move_transit): at most ZONE_TCP_M_S of TCP speed and
+    #      ZONE_JOINT_CAP_RAD_S (0.12 rad/s) of joint speed inside, after a ZONE_LEAD_IN_S (1.0 s) settle rest at every
+    #      slow-zone entry — including legs starting at rest at s = 0 inside a slow zone (park / rack departure) so
+    #      drive mode (c) learns gravity error before moving. Non-slow-zone legs add 0 s.
     ZONE_MAX = 4
     ZONE_TCP_M_S = 0.1
     ZONE_JOINT_CAP_RAD_S = 0.12   # the slow-zone joint speed (the drive's settle threshold, devices/arm)
     ZONE_LEAD_IN_S = 1.0
     zone: torch.Tensor | None = None
 
+    @classmethod
+    def slow_zone_extra_s(cls, zones: list | None) -> float:
+        """Additional time budget [s] required by a reference's slow zones.
+
+        Each slow zone ``[z0, z1]`` adds ``ZONE_LEAD_IN_S`` (1.0 s settle rest, including at ``s = 0``) plus its arc
+        traversal time ``max(0.0, z1 - z0) / ZONE_JOINT_CAP_RAD_S``. Legs with no slow zones add ``0.0 s``.
+        """
+        if not zones:
+            return 0.0
+        extra = 0.0
+        for z0, z1 in list(zones)[: cls.ZONE_MAX]:
+            extra += cls.ZONE_LEAD_IN_S + max(0.0, float(z1) - float(z0)) / cls.ZONE_JOINT_CAP_RAD_S
+        return extra
+
     def set_zones(self, env_ids: torch.Tensor, zones: list) -> None:
-        """Per env: up to ZONE_MAX arc intervals [s0, s1] of the reference (bench/ref_zones.py)."""
+        """Per env: up to ZONE_MAX arc intervals [s0, s1] of the reference (bench/ref_zones.py).
+
+        Every slow zone (including ``z0 <= 1e-9`` when starting at rest at ``s = 0`` inside a slow zone) requires a
+        ``ZONE_LEAD_IN_S`` (1.0 s) settle rest before moving, matching ``mcore_orc.cell.Cell.move_transit``.
+        Also adds ``slow_zone_extra_s(z)`` to ``step_limit[i]``, raising the per-env step cap only as far as the
+        leg's own slow zones require so timeouts still fail.
+        """
         E = self.s.shape[0]
         if self.zone is None:
             f64 = dict(dtype=torch.float64, device=self.dev)
             self.zone = torch.full((E, self.ZONE_MAX, 2), -1.0, **f64)
             self.zone_done = torch.zeros(E, self.ZONE_MAX, dtype=torch.bool, device=self.dev)
             self.zone_hold = torch.zeros(E, **f64)
+        has_budget = hasattr(self, "_base_t_lim") and hasattr(self, "step_limit") and hasattr(self, "dt")
         for j, i in enumerate(env_ids.tolist()):
             z = (zones[j] or [])[: self.ZONE_MAX]
             self.zone[i] = -1.0
@@ -460,7 +486,19 @@ class TransitCore(CmdpCore):
             self.zone_hold[i] = 0.0
             for k, (a, b) in enumerate(z):
                 self.zone[i, k, 0], self.zone[i, k, 1] = float(a), float(b)
-                self.zone_done[i, k] = a <= 1e-9          # the leg starts in it at rest: no lead-in
+                # Explicit rule (MCORE-261/266): every slow zone — including a <= 1e-9 at s = 0 — holds ZONE_LEAD_IN_S
+                # so drive mode (c) settles gravity sag before departing park or rack. Non-zoned legs add 0 s.
+                self.zone_done[i, k] = False
+            if has_budget:
+                extra_s = self.slow_zone_extra_s(z)
+                base_cap = int(self.cfg.episode_steps)
+                if extra_s > 0.0:
+                    extra_steps = int(math.ceil(extra_s / float(self.dt)))
+                    t_lim = float(self._base_t_lim[i]) + extra_s
+                    self.step_limit[i] = min(int(math.ceil(t_lim / float(self.dt))), base_cap + extra_steps)
+                else:
+                    t_lim = float(self._base_t_lim[i])
+                    self.step_limit[i] = min(int(math.ceil(t_lim / float(self.dt))), base_cap)
 
     def zone_limit(self, dt: float, a_path: float) -> tuple[torch.Tensor, torch.Tensor]:
         """(the path speed limit [rad/s] from the zones, the envs holding a lead-in now)."""

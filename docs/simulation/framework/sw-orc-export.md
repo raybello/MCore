@@ -45,7 +45,8 @@ C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli export `
 1. `policy_export.json` matches the checkout's `geometry` and `plan_rules` hashes (stale exports are refused with `StaleHashError`).
 2. `weights.npz` matches its recorded SHA-256.
 3. `mcore_orc.timing.DEFAULT` remains `"classic"`.
-4. `mcore_orc.timing.segment_durations` returns finite, positive durations >= `classic_durations` for every segment.
+4. `mcore_orc.timing.segment_durations` returns finite, positive durations >= `classic_durations` for every segment in both free transit (`250 mm/s`) and `slow_zone=True` (`100 mm/s`, `0.12 rad/s` joint cap).
+5. Running `scripts/p4_export_verify.py` in WSL with `MCORE_ORC_TWIN_CHECKER=native` checks every stored transit path whole-path through `mcore_orc.twin.validator.Twin.check_path` (committed evidence for `arm_transit/gen4/v1`: `benchmarks/p4_export_verify.json`, 68/68 paths ok, all speed clamps hold).
 
 ## Registering in Python (`SW-ORC`)
 

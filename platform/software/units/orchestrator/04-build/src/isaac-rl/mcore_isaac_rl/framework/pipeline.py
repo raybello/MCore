@@ -225,6 +225,12 @@ def evaluate_gate_verdict(
             "excluded_test_only": excluded,
             "metrics": {
                 "gated_success": succ,
+                "total_success": policy_block.get("total_success"),
+                "goal_deliveries": policy_block.get("goal_deliveries"),
+                "goal_delivery_episodes": policy_block.get("goal_delivery_episodes"),
+                "vac_loss_safe_stops": policy_block.get("vac_loss_safe_stops"),
+                "vac_loss_episodes": policy_block.get("vac_loss_episodes"),
+                "gpu_only_flags": int((policy_block.get("native") or {}).get("gpu_only_flags", 0)),
                 "native_red": nat_red,
                 "drop": drops,
                 "policy_only_fail": p_only,
@@ -266,6 +272,10 @@ def evaluate_gate_verdict(
         "metrics": {
             "episodes": eps,
             "success": float(summary_payload.get("success", 0.0)),
+            "goal_deliveries": summary_payload.get("goal_deliveries"),
+            "goal_delivery_episodes": summary_payload.get("goal_delivery_episodes"),
+            "vac_loss_safe_stops": summary_payload.get("vac_loss_safe_stops"),
+            "vac_loss_episodes": summary_payload.get("vac_loss_episodes"),
             "gpu_success": float(summary_payload.get("gpu_success", 0.0)),
             "gpu_only_flags": int((summary_payload.get("gpu_only_flags") or {}).get("count", 0)),
             "collision": float(summary_payload.get("collision", 1.0)),
@@ -686,7 +696,8 @@ def _stage_gate(
         sys.path.insert(0, str(pkg / "scripts"))
         import p4_gate_split  # noqa: E402
 
-        split_res = p4_gate_split.summarize(gdir, gen, n_held_ok)
+        excl_list = list(gate_cfg.get("exclude_test_only") or [])
+        split_res = p4_gate_split.summarize(gdir, gen, n_held_ok, exclude_test_only=excl_list)
         split_res["geometry"] = hashes["geometry"]
         split_res["plan_rules"] = hashes["plan_rules"]
         verdict = evaluate_gate_verdict(
@@ -694,7 +705,7 @@ def _stage_gate(
             "split",
             split_res,
             allow_smoke_bar=bool(gate_cfg.get("allow_smoke_bar", False)),
-            exclude_test_only=list(gate_cfg.get("exclude_test_only") or []),
+            exclude_test_only=excl_list,
         )
         split_res["verdict"] = verdict
         (gdir / "split_gate.json").write_text(json.dumps(split_res, indent=2) + "\n", encoding="utf-8")
@@ -857,7 +868,10 @@ def _stage_publish(
     slot = pub.get("run_slot") or f"gen{gen}"
     out_dir = pkg / "runs" / "p4" / slot
     gdir = rdir / "gate"
-    if (gdir / "native.json").exists() and (rdir / "metrics.jsonl").exists():
+    has_eval = (gdir / "native.json").exists() or (
+        (gdir / "split_gate.json").exists() and (gdir / "policy" / "native.json").exists()
+    )
+    if has_eval and (rdir / "metrics.jsonl").exists():
         run_win_python(
             _orc_python(),
             [
@@ -943,7 +957,7 @@ def _stage_export(
     )
     verification = None
     if ecfg.get("verify_whole_path", True):
-        verification = verify_exported_policy(export_dir, repo_root=root)
+        verification = verify_exported_policy(export_dir, verify_whole_path=True, repo_root=root)
     return {"export_dir": str(export_dir), "verification": verification}
 
 
