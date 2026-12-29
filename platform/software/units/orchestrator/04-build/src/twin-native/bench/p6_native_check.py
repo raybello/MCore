@@ -23,7 +23,7 @@ import platform
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from multiprocessing import Pool
 from pathlib import Path
 from typing import Any
@@ -36,8 +36,8 @@ sys.path.insert(0, str(ORCH / "02-design" / "orc"))
 sys.path.insert(0, str(ISAAC_PKG))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from mcore_isaac_rl.framework.hashes import current_twin_hashes  # noqa: E402
-from mcore_isaac_rl.framework.phase6_validator import (  # noqa: E402
+from mcore_isaac_rl.framework.hashes import current_twin_hashes
+from mcore_isaac_rl.framework.phase6_validator import (
     SINGULARITY_FLOOR_M_RAD,
     clopper_pearson_upper,
     evaluate_scorecard_verdict,
@@ -46,9 +46,9 @@ from mcore_isaac_rl.framework.phase6_validator import (  # noqa: E402
     verify_export_bundle_for_phase6,
     verify_module_independence,
 )
-from mcore_isaac_rl.framework.registries import model_dir  # noqa: E402
-from mcore_isaac_rl.framework.schema import validate_phase6_scorecard  # noqa: E402
-from mcore_isaac_rl.sources import find_repo_root  # noqa: E402
+from mcore_isaac_rl.framework.registries import model_dir
+from mcore_isaac_rl.framework.schema import validate_phase6_scorecard
+from mcore_isaac_rl.sources import find_repo_root
 
 _NEAR_CERT: dict[float, dict[str, Any]] = {}
 
@@ -329,9 +329,11 @@ def _git_sha(root: Path, override: str | None = None) -> str:
         return override.strip()
     for cmd in (["git", "rev-parse", "HEAD"], ["git.exe", "rev-parse", "HEAD"]):
         try:
-            return subprocess.check_output(cmd, cwd=root, text=True, stderr=subprocess.DEVNULL).strip()
-        except Exception:  # noqa: BLE001
-            continue
+            proc = subprocess.run(cmd, cwd=root, text=True, capture_output=True, check=False)
+        except OSError:
+            proc = None
+        if proc is not None and proc.returncode == 0 and proc.stdout.strip():
+            return proc.stdout.strip()
     # Fallback: parse Windows gitdir worktree pointer when running under WSL
     git_ptr = root / ".git"
     if git_ptr.is_file():
@@ -709,7 +711,7 @@ def main() -> None:
     scorecard: dict[str, Any] = {
         "schema_version": 1,
         "plane_item": "MCORE-268",
-        "validated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "validated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_commit": _git_sha(root, args.git_commit),
         "model_id": args.model,
         "checkpoint_sha256": card["checkpoint_sha256"],
