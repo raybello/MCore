@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Phase 6 authoritative WSL C++ native twin parity checker & independent scorecard builder (MCORE-268).
 
 Plane: [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) (SW-ORC)
