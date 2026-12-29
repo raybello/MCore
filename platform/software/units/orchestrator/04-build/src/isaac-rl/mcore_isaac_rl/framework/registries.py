@@ -19,6 +19,7 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import json
+import os
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -35,6 +36,16 @@ from .hashes import (
 )
 
 PKG_ROOT = Path(__file__).resolve().parents[2]
+ARCHIVE_ENV = "MCORE_RL_ARTIFACTS_DIR"
+DEFAULT_ARCHIVE_SUBDIR = Path("mcore-artifacts") / "isaac-rl"
+
+
+def artifacts_archive_root() -> Path:
+    """Durable host archive root outside any git worktree (override with ``MCORE_RL_ARTIFACTS_DIR``)."""
+    env = os.environ.get(ARCHIVE_ENV, "").strip()
+    if env:
+        return Path(env).expanduser()
+    return Path.home() / DEFAULT_ARCHIVE_SUBDIR
 
 
 # ------------------------------------------------------------------ Task registry
@@ -267,13 +278,20 @@ def resolve_store(
         repo_root=repo_root,
     )
     resolved_files: list[Path] = []
+    archive_root = artifacts_archive_root()
     for fname, meta in manifest.files.items():
         raw_p = Path(meta["path"])
-        p = raw_p if raw_p.is_absolute() else (sdir / raw_p)
+        candidates: list[Path] = [raw_p if raw_p.is_absolute() else (sdir / raw_p)]
+        if meta.get("archive_path"):
+            candidates.append(Path(meta["archive_path"]))
+        candidates.append(archive_root / "data" / task / store_id / fname)
+        p = next((c for c in candidates if c.is_file()), candidates[0])
         if not p.is_file():
+            tried = ", ".join(str(c) for c in candidates)
             raise FileNotFoundError(
-                f"Data store '{task}/{store_id}' manifest references missing file {p}. "
-                f"Re-plan with `mcore-rl data plan --task {task} --store-id {store_id} ...`."
+                f"Data store '{task}/{store_id}' manifest references missing file {fname} (checked: {tried}). "
+                f"Restore from {archive_root} or re-plan with "
+                f"`mcore-rl data plan --task {task} --store-id {store_id} ...`."
             )
         got_sha = sha256_file(p)
         if got_sha != meta["sha256"]:
@@ -321,6 +339,7 @@ class ModelCard:
     git_commit: str | None = None
     created_at: str = ""
     notes: str = ""
+    export_uri: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return dataclasses.asdict(self)
@@ -345,6 +364,7 @@ class ModelCard:
             git_commit=data.get("git_commit"),
             created_at=str(data.get("created_at", "")),
             notes=str(data.get("notes", "")),
+            export_uri=data.get("export_uri"),
         )
 
 
@@ -442,18 +462,22 @@ def resolve_model(
         if not cand.is_absolute():
             root = (repo_root or PKG_ROOT.parents[6]).resolve()
             cand = (root / cand).resolve()
-        if cand.is_file():
+        task, gen, version = parse_model_id(model_id)
+        archive_cand = artifacts_archive_root() / "models" / task / f"gen{gen}" / version / card.checkpoint_name
+        chosen = cand if cand.is_file() else (archive_cand if archive_cand.is_file() else cand)
+        if chosen.is_file():
             if verify_weights:
-                got_sha = sha256_file(cand)
+                got_sha = sha256_file(chosen)
                 if got_sha != card.checkpoint_sha256:
                     raise StaleHashError(
-                        f"Model '{model_id}' weights SHA-256 mismatch at {cand}: "
+                        f"Model '{model_id}' weights SHA-256 mismatch at {chosen}: "
                         f"got {got_sha[:16]}, expected {card.checkpoint_sha256[:16]}"
                     )
-            weights_path = cand
+            weights_path = chosen
         elif verify_weights:
             raise FileNotFoundError(
-                f"Model '{model_id}' weights not found locally at {cand} (card weights_uri={card.weights_uri!r})."
+                f"Model '{model_id}' weights not found locally at {cand} or {archive_cand} "
+                f"(card weights_uri={card.weights_uri!r})."
             )
     return card, weights_path
 

@@ -788,3 +788,97 @@ def test_acceptance_report_matches_current_hashes():
         "heldout-recipe-0005",
         "heldout-recipe-0021",
     }
+
+
+def test_committed_gen4_export_loads_in_sw_orc():
+    from mcore_isaac_rl.framework.export import (
+        default_exported_policy_dir,
+        register_exported_policy,
+        verify_exported_policy,
+    )
+    from mcore_isaac_rl.framework.hashes import sha256_file
+
+    exp_dir = default_exported_policy_dir("arm_transit/gen4/v1", pkg_root=PKG)
+    mpath = exp_dir / "policy_export.json"
+    wpath = exp_dir / "weights.npz"
+    assert mpath.is_file(), f"Missing committed manifest: {mpath}"
+    assert wpath.is_file(), f"Missing committed weights.npz: {wpath}"
+    assert wpath.stat().st_size < 5 * 1024 * 1024
+
+    man = json.loads(mpath.read_text(encoding="utf-8"))
+    assert sha256_file(wpath) == man["weights_sha256"]
+
+    ver = verify_exported_policy(exp_dir, repo_root=REPO)
+    assert ver["ok"] is True
+    assert ver["default_timing"] == "classic"
+    assert ver["slot"] == "rl-policy"
+    assert all(c["clamp_holds"] and c["slow_zone_clamp_holds"] for c in ver["checks"])
+
+    # Default registration loads the committed gen4/v1 bundle with no external path argument
+    from mcore_orc import timing
+
+    model = register_exported_policy(pkg_root=PKG, repo_root=REPO)
+    try:
+        assert timing.DEFAULT == "classic"
+        assert timing.get("rl-policy") is model
+    finally:
+        timing.unregister(model.name)
+
+
+def test_model_cards_and_stores_use_durable_archive_paths():
+    for mid in ("arm_transit/gen2/v1", "arm_transit/gen3/v1", "arm_transit/gen4/v1"):
+        card, _ = resolve_model(mid, allow_prior_hash=True, verify_weights=False, pkg_root=PKG, repo_root=REPO)
+        norm = card.weights_uri.replace("\\", "/")
+        assert "orca/workspaces/" not in norm, f"{mid} still points into a worktree: {card.weights_uri}"
+        assert not norm.startswith(".work/"), f"{mid} still points into .work/: {card.weights_uri}"
+        assert "mcore-artifacts/isaac-rl/" in norm
+
+    for sid in ("train_s266", "near_s1266", "heldout_gen3_s9266", "heldout_gen3_s29266", "heldout_gen4_s19266"):
+        mpath = PKG / "data" / "arm_transit" / sid / "manifest.json"
+        data = json.loads(mpath.read_text(encoding="utf-8"))
+        for fname, meta in data["files"].items():
+            ap = str(meta.get("archive_path", "")).replace("\\", "/")
+            assert "mcore-artifacts/isaac-rl/data/arm_transit/" in ap, f"{sid}/{fname} missing archive_path"
+            assert "orca/workspaces/" not in ap
+
+
+def test_resolve_model_and_store_from_durable_archive(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    h = current_twin_hashes(REPO)
+    fake_pkg = tmp_path / "pkg"
+    archive = tmp_path / "durable_archive"
+    monkeypatch.setenv("MCORE_RL_ARTIFACTS_DIR", str(archive))
+
+    # 1. Durable model resolution when weights_uri points to a missing host path (fallback to MCORE_RL_ARTIFACTS_DIR)
+    archived_ckpt = archive / "models" / "arm_transit" / "gen4" / "v1" / "model_848.pt"
+    archived_ckpt.parent.mkdir(parents=True, exist_ok=True)
+    archived_ckpt.write_bytes(b"durable-gen4-weights")
+    register_model(
+        "arm_transit/gen4/v1",
+        archived_ckpt,
+        gate_results={"passed": True},
+        training_gpu_hours=1.0,
+        iterations=849,
+        weights_uri=str(tmp_path / "nonexistent_host_path" / "model_848.pt"),
+        want_hashes=h,
+        pkg_root=fake_pkg,
+        repo_root=REPO,
+    )
+    card, wpath = resolve_model("arm_transit/gen4/v1", want_hashes=h, pkg_root=fake_pkg, repo_root=REPO)
+    assert wpath == archived_ckpt
+    assert card.model_id == "arm_transit/gen4/v1"
+
+    # 2. Durable store resolution when local data/*.jsonl is absent (fallback to archive_path & MCORE_RL_ARTIFACTS_DIR)
+    local_dir = fake_pkg / "data" / "arm_transit" / "train_s266"
+    local_dir.mkdir(parents=True, exist_ok=True)
+    local_jsonl = local_dir / "train.jsonl"
+    row = {"status": "ok", "geometry": h["geometry"], "plan_rules": h["plan_rules"]}
+    local_jsonl.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    register_store("arm_transit", "train_s266", [local_jsonl], want_hashes=h, pkg_root=fake_pkg, repo_root=REPO)
+
+    archived_jsonl = archive / "data" / "arm_transit" / "train_s266" / "train.jsonl"
+    archived_jsonl.parent.mkdir(parents=True, exist_ok=True)
+    archived_jsonl.write_bytes(local_jsonl.read_bytes())
+    local_jsonl.unlink()  # simulate fresh clone without worktree .jsonl
+
+    _, files = resolve_store("arm_transit", "train_s266", want_hashes=h, pkg_root=fake_pkg, repo_root=REPO)
+    assert files == [archived_jsonl]

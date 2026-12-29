@@ -279,17 +279,39 @@ class RlPolicyTiming:
         return out
 
 
-def register_exported_policy(
-    export_dir: Path,
+def default_exported_policy_dir(
+    model_id: str = "arm_transit/gen4/v1",
     *,
+    pkg_root: Path | None = None,
+) -> Path:
+    """Return the committed pure-NumPy export directory for a registered model ID."""
+    from .registries import model_dir
+
+    return model_dir(model_id, pkg_root=pkg_root) / "export"
+
+
+def register_exported_policy(
+    export_dir: Path | None = None,
+    *,
+    model_id: str = "arm_transit/gen4/v1",
     want_hashes: Mapping[str, str] | None = None,
+    pkg_root: Path | None = None,
     repo_root: Path | None = None,
 ) -> RlPolicyTiming:
-    """Register an exported policy under ``mcore_orc.timing`` (default remains ``classic``)."""
+    """Register an exported policy under ``mcore_orc.timing`` (default remains ``classic``).
+
+    When ``export_dir`` is omitted, loads the committed pure-NumPy bundle for ``model_id``
+    (default ``arm_transit/gen4/v1``) directly from the repository.
+    """
     _ensure_orc_on_path(repo_root)
     from mcore_orc import timing
 
-    model = RlPolicyTiming(export_dir, want_hashes=want_hashes, repo_root=repo_root)
+    resolved_dir = (
+        Path(export_dir)
+        if export_dir is not None
+        else default_exported_policy_dir(model_id, pkg_root=pkg_root)
+    )
+    model = RlPolicyTiming(resolved_dir, want_hashes=want_hashes, repo_root=repo_root)
     timing.register(model)
     return model
 

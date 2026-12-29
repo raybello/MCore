@@ -50,13 +50,14 @@ C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli export `
 
 ## Registering in Python (`SW-ORC`)
 
+The pure-NumPy export for `arm_transit/gen4/v1` (`models/arm_transit/gen4/v1/export/weights.npz`, 438 KB) is committed directly in the repository, so `register_exported_policy()` loads it without any external path or PyTorch dependency:
+
 ```python
-from pathlib import Path
 from mcore_isaac_rl.framework.export import register_exported_policy
 from mcore_orc import timing
 
-# Registers under timing.POLICY_SLOT ("rl-policy"); refuses stale hashes
-model = register_exported_policy(Path(".work/exports/gen4_v1"))
+# Registers the committed arm_transit/gen4/v1 bundle under timing.POLICY_SLOT ("rl-policy"); refuses stale hashes
+model = register_exported_policy()
 
 # Operators opt in explicitly via POST /plan {"timing": "rl-policy"} or mcore-orc run --timing rl-policy
 assert timing.DEFAULT == "classic"

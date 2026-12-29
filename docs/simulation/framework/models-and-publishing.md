@@ -36,8 +36,23 @@ Each model card under `isaac-rl/models/<task>/gen<N>/<version>/model_card.json` 
 
 * `model_id` (e.g. `arm_transit/gen2/v1`, `arm_transit/gen3/v1`, `arm_transit/gen4/v1`), `parent_model`, `generation`, `version`
 * `geometry` and `plan_rules` hashes (plus `trained_at_hashes` when re-gated at a newer geometry)
-* `checkpoint_name`, `checkpoint_sha256`, `weights_uri` (local `.work` or GitHub release asset)
+* `checkpoint_name`, `checkpoint_sha256`, `weights_uri` (durable host archive or release asset)
+* `export_uri` (when exported: committed pure-NumPy `models/<task>/gen<N>/<version>/export/policy_export.json` + `weights.npz`)
 * `gate_results`, `training_gpu_hours`, `iterations`, `git_commit`, `created_at`
+
+## Durable artifact archive and retention rule
+
+Raw training checkpoints (`.pt`, ~4 MB each), run manifests/metrics, and reference stores (`.jsonl`) must never live only inside a temporary worktree.
+
+* **Durable RBPC archive root:** `C:\Users\raymo\mcore-artifacts\isaac-rl\` (override on any host via `MCORE_RL_ARTIFACTS_DIR`; default `~/mcore-artifacts/isaac-rl`).
+* **Archive layout:**
+  * `models/<task>/gen<N>/<version>/model_<k>.pt` — full training checkpoints (`weights_uri` in `model_card.json`).
+  * `runs/<task>/<experiment>/<run-id>/` — `manifest.json`, `metrics.jsonl`, `state.json`, `config.resolved.yaml`, `events.log`.
+  * `data/<task>/<store-id>/` — zoned reference `.jsonl` stores plus `manifest.json` and `summary.json` (`archive_path` in each committed store manifest).
+  * `archive_manifest.json` — SHA-256 inventory verified after every copy.
+* **Committed exported weights (`< 5 MB`):** pure-NumPy SW-ORC inference bundles (`models/<task>/gen<N>/<version>/export/weights.npz` + `policy_export.json`) under 5 MB are committed directly to git (`!models/**/export/weights.npz` in `isaac-rl/.gitignore`), so `SW-ORC` loads `rl-policy` straight from the checkout with zero worktree or PyTorch dependency.
+* **Resolution order:** `resolve_model` and `resolve_store` check the local worktree first, then `weights_uri` / `archive_path`, then `MCORE_RL_ARTIFACTS_DIR` (or `~/mcore-artifacts/isaac-rl`), verifying exact SHA-256 and `(geometry, plan_rules)` hashes before returning.
+* **Retention rule:** never remove a worktree that produced a gated checkpoint or data store until its `.pt` weights, run manifest/metrics, and `.jsonl` stores are copied to `C:\Users\raymo\mcore-artifacts\isaac-rl\` with SHA-256 verified, and the committed model card and store manifests point to the durable paths. Keep archived artifacts for every registered model version and its parent chain until superseded and explicitly retired by the owner.
 
 Inspect registered models:
 

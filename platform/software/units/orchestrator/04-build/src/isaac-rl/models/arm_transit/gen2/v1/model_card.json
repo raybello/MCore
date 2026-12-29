@@ -7,7 +7,7 @@
   "plan_rules": "dede1cecd902ca7a",
   "checkpoint_name": "model_297.pt",
   "checkpoint_sha256": "1a0a0ce5006ed5ba46689e4e3bce0077b4025f3930b3730357deebc5856880b4",
-  "weights_uri": ".work/prior_p4/gen2/model_297.pt",
+  "weights_uri": "C:\\Users\\raymo\\mcore-artifacts\\isaac-rl\\models\\arm_transit\\gen2\\v1\\model_297.pt",
   "parent_model": null,
   "trained_at_hashes": {
     "geometry": "a4c935d2cd3b07d5",
