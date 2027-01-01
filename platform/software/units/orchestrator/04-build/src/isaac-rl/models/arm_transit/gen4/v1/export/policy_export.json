@@ -4,7 +4,7 @@
   "slot": "rl-policy",
   "model_id": "arm_transit/gen4/v1",
   "geometry": "fbef6b459b9172db",
-  "plan_rules": "dede1cecd902ca7a",
+  "plan_rules": "a39337dcd969a23a",
   "checkpoint_sha256": "86227a5818fff4be12edad4d13b68b3344ca9d44ba8ab865fd8dd350acb8c726",
   "weights_file": "weights.npz",
   "weights_sha256": "df538c593f1cd7779810346d86f472b4a4b35b0a0b78e2b97d17602853447ccf",

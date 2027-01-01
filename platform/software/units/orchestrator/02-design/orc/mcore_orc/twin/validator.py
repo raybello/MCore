@@ -60,21 +60,24 @@ def load_config() -> dict:
     return yaml.safe_load(CONFIG.read_text())
 
 
-# Bump when the plan-mode rules change in code (Twin._with_tilt / Twin._with_clearance): stored transits and the
-# recipe-path cache planned under other rules are invalid even when the geometry hash is the same (MCORE-266).
-PLAN_RULES_VERSION = "4"   # 1: tilt margin + DR tracking clearance margin; 2: the fork seat rule (ADR-0025); 3: twin
+# Bump when the plan-mode rules change in code (Twin._with_tilt / Twin._with_clearance / Twin._with_joint_margin):
+# stored transits and the recipe-path cache planned under other rules are invalid even when the geometry hash is the
+# same (MCORE-266, MCORE-268).
+PLAN_RULES_VERSION = "5"   # 1: tilt margin + DR tracking clearance margin; 2: the fork seat rule (ADR-0025); 3: twin
 # distances as lower bounds (bound rows, rigorous link deviations, full-mesh and plan-mode refinement; design 8.3);
-# 4: near self pairs contact only, the planner's per-pair self margins (coordinator 2026-12-22)
+# 4: near self pairs contact only, the planner's per-pair self margins (coordinator 2026-12-22);
+# 5: planner joint-margin tracking buffer JOINT_PLAN_MARGIN_DEG = 1.0 deg (PM-approved 2026-12-29, MCORE-268)
 
 
 def plan_rules_hash() -> str:
-    """Hash of everything plan mode adds to the check: the code version above, the tilt margin and dense step, the
+    """Hash of everything plan mode adds to the check: the code version above, the tilt and joint-margin buffers, the
     twin rules that plan mode reads (plan margin, tilt bound) and the plan clearance table (LF bytes)."""
     import hashlib
     import json as _json
     rules = load_config()["rules"]
     h = hashlib.sha256(_json.dumps({"v": PLAN_RULES_VERSION, "tilt_margin": Twin.TILT_PLAN_MARGIN_DEG,
                                     "tilt_dense": Twin.TILT_PLAN_DENSE_DEG,
+                                    "joint_margin": Twin.JOINT_PLAN_MARGIN_DEG,
                                     "plan_margin_mm": rules.get("plan_margin_mm"),
                                     "tilt_bound": rules.get("wafer_paddle_tilt_deg")}, sort_keys=True).encode())
     p = Twin.PLAN_CLEARANCE
@@ -930,9 +933,10 @@ class Twin:
     def pose_ok(self, q_deg, tool: str | None = None, wafer: bool = False, own_station=None) -> bool:
         """Fast yes/no for the planner: every pair rule + the planner margin met (early exit on the first failure).
         The margin is PLAN_MARGIN, and in plan mode with the clearance table PLAN_MARGIN + the largest tracking
-        displacement of the motion's speed class (`rrt_margin_mm`)."""
+        displacement of the motion's speed class (`rrt_margin_mm`). Joint margin keeps JOINT_PLAN_MARGIN_DEG above
+        `rules.joint_margin_deg` (MCORE-268)."""
         pm = self.rrt_margin_mm()
-        if K.joint_margin_deg(K.rad(q_deg)) < self.rules["joint_margin_deg"]:
+        if K.joint_margin_deg(K.rad(q_deg)) < self.rules["joint_margin_deg"] + self.JOINT_PLAN_MARGIN_DEG:
             return False
         bound = self.tilt_bound_deg()
         if bound is not None and wafer and tool == "fork" and \
@@ -1047,9 +1051,11 @@ class Twin:
             if len(cache) >= self.POSE_CACHE_MAX:
                 cache.clear()
             cache[key] = hit
-        return self._with_tilt(CheckResult(ok=hit.ok, status=hit.status, min_by_pair=list(hit.min_by_pair),
-                                           violations=list(hit.violations), joint_margin_deg=hit.joint_margin_deg,
-                                           messages=list(hit.messages)), [q_deg], tool, wafer)
+        return self._with_joint_margin(
+            self._with_tilt(CheckResult(ok=hit.ok, status=hit.status, min_by_pair=list(hit.min_by_pair),
+                                        violations=list(hit.violations), joint_margin_deg=hit.joint_margin_deg,
+                                        messages=list(hit.messages)), [q_deg], tool, wafer)
+        )
 
     def _check_pose(self, q_deg, tool: str | None = None, wafer: bool = False, own_station: str | None = None,
                     contact_ok: bool = False, best: dict[tuple[str, str], float] | None = None) -> CheckResult:
@@ -1301,12 +1307,39 @@ class Twin:
         status = "red" if dc <= 0 and rule > -1e8 else ("amber" if dc < rule else "ok")
         return PairResult(body.name, sb.key, part, round(float(dc), 2), rule, status)
 
-    # ------------------------------------------------------------------ paddle tilt with a wafer (MCORE-266 Step 0b)
+    # ------------------------------------------------------------------ paddle tilt & joint margin in plan mode
     TILT_PLAN_MARGIN_DEG = 1.0   # the planner keeps this much below the bound (samples are <= 1 deg per joint apart)
     TILT_PLAN_DENSE_DEG = 0.05   # planner tilt check: dense samples (Chebyshev) between the path samples
+    # Planner tracking buffer [deg] added to `rules.joint_margin_deg` (10.0 deg) in plan mode and planner pose/RRT
+    # checks (PM-approved 2026-12-29, MCORE-268). Sized from measured tracking error across 10,099 policy + 10,099
+    # TOPP-RA Phase 6 episodes (max joint-margin drop 0.4439 deg, max per-joint polyline tracking error 0.5610 deg;
+    # production classic timing dipped 0.1815 deg to 9.8365 deg on heldout-rnd-39266-00097). 1.0 deg provides 2.25x
+    # margin over max margin drop and 1.78x over max per-joint tracking error; the runtime 10.0 deg rule is unchanged.
+    JOINT_PLAN_MARGIN_DEG = 1.0
     _tilt_plan = 0               # > 0 inside Cell.plan_transit: every planned path (direct, candidate, RRT, whole)
-    #                              keeps the paddle tilt <= bound - TILT_PLAN_MARGIN_DEG on dense samples (MCORE-266
-    #                              Gen 2 re-gate: candidates were accepted at the 30 deg rule, up to 29.97 deg)
+    #                              keeps paddle tilt <= bound - TILT_PLAN_MARGIN_DEG on dense samples (MCORE-266 Q15)
+    #                              and joint margin >= rules.joint_margin_deg + JOINT_PLAN_MARGIN_DEG (MCORE-268)
+
+    def _with_joint_margin(self, r: CheckResult) -> CheckResult:
+        """Add the planner joint-margin tracking buffer inside plan mode (MCORE-268, PM-approved 2026-12-29):
+        the runtime rule stays ``rules.joint_margin_deg`` (10.0 deg); in plan mode (``_tilt_plan > 0``) every
+        planned path keeps ``joint_margin_deg >= rule + JOINT_PLAN_MARGIN_DEG`` (11.0 deg)."""
+        if self._tilt_plan <= 0 or self.JOINT_PLAN_MARGIN_DEG <= 0.0:
+            return r
+        base = float(self.rules["joint_margin_deg"])
+        lim = base + float(self.JOINT_PLAN_MARGIN_DEG)
+        if r.joint_margin_deg >= lim or r.joint_margin_deg < base:
+            return r
+        r.violations = list(r.violations) + [
+            PairResult("joints", "limits", "plan joint margin [deg]", round(r.joint_margin_deg, 2), lim, "amber")
+        ]
+        r.messages = list(r.messages) + [
+            f"joint margin {r.joint_margin_deg:.2f}° < {lim}° (planner: rule + tracking buffer)"
+        ]
+        if r.status == "ok":
+            r.status = "amber"
+        r.ok = False
+        return r
 
     def tilt_bound_deg(self) -> float | None:
         """`rules.wafer_paddle_tilt_deg` of twin.yaml (owner decision 2026-12-19): the largest paddle tilt from level
@@ -1701,8 +1734,10 @@ class Twin:
             out.status, out.ok = "red", False
         elif out.violations:
             out.status, out.ok = "amber", False
-        return self._with_clearance(self._with_tilt(out, samples, tool, wafer), samples, tool, wafer, own_station,
-                                    contact_ok)
+        return self._with_clearance(
+            self._with_joint_margin(self._with_tilt(out, samples, tool, wafer)),
+            samples, tool, wafer, own_station, contact_ok,
+        )
 
 
 def dense_samples(samples, step_deg: float) -> list[list[float]]:

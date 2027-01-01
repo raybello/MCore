@@ -278,6 +278,55 @@ def render_model_lifecycle_svg() -> str:
     return "\n".join(out)
 
 
+def render_phase6_validation_svg() -> str:
+    """SVG diagram of the zero-trust Phase 6 independent validation harness and C++ parity flow (MCORE-268)."""
+    w, h = 920, 270
+    out = [SVG_HEAD.format(w=w, h=h, title="Phase 6 independent validation harness and C++ twin parity")]
+    out.append(
+        '  <text x="24" y="30" class="title">'
+        "Phase 6 Independent Validation Harness (Zero-Trust · Decoupled from Training Reward)</text>"
+    )
+    out.append(
+        '  <text x="24" y="48" class="sub">'
+        "Loads pure-NumPy weights.npz only (no rsl_rl / p4_train / cmdp_spec); AST-verified in CI.</text>"
+    )
+
+    cols = [
+        (24, 74, 195, 102, "box-accent", "1. Pure-NumPy Export", "weights.npz + json",
+         "arm_transit/gen4/v1", "0 training reward imports"),
+        (247, 74, 205, 102, "box-accent", "2. Reward-Free PhysX", "p6_rollout.py (GPU)",
+         "Canonical + 10k MC", "1-to-1 paired TOPP-RA"),
+        (480, 74, 205, 102, "box-safe", "3. Option A C++ Parity", "mcore_twin_native (WSL)",
+         "100% 20Hz + 240Hz proof", "0 coll, 0 drop, 0 breach"),
+        (713, 74, 183, 102, "box-safe", "4. Schema Scorecard", "phase6_scorecard.schema",
+         "validate record -> card", "DEFAULT stays 'classic'"),
+    ]
+    for idx, (x, y, bw, bh, cls, t1, t2, t3, t4) in enumerate(cols):
+        out.append(f'  <rect x="{x}" y="{y}" width="{bw}" height="{bh}" class="{cls}" />')
+        cx = x + bw / 2
+        out.append(f'  <text x="{cx:.1f}" y="{y + 24}" text-anchor="middle" class="lbl">{_esc(t1)}</text>')
+        out.append(f'  <text x="{cx:.1f}" y="{y + 44}" text-anchor="middle" class="mono">{_esc(t2)}</text>')
+        out.append(f'  <text x="{cx:.1f}" y="{y + 66}" text-anchor="middle" class="small">{_esc(t3)}</text>')
+        out.append(f'  <text x="{cx:.1f}" y="{y + 84}" text-anchor="middle" class="small">{_esc(t4)}</text>')
+        if idx < len(cols) - 1:
+            nx = cols[idx + 1][0]
+            ay = y + bh / 2
+            out.append(f'  <line x1="{x + bw + 2}" y1="{ay:.1f}" x2="{nx - 2}" y2="{ay:.1f}" class="arrow" />')
+
+    out.append('  <rect x="24" y="196" width="872" height="54" class="box" />')
+    out.append(
+        '  <text x="460" y="217" text-anchor="middle" class="lbl">'
+        "10,000-Episode Stress Stratification (Fresh Unseen Seed + Canonical Suite)</text>"
+    )
+    out.append(
+        '  <text x="460" y="237" text-anchor="middle" class="small">'
+        "6,000 full-DR · 1,500 mu_s=0.12 · 1,000 combined extreme corners · "
+        "750 mid-transit vac-loss (feasible vs vac_limit) · 750 door Cat 1 + closing shutter</text>"
+    )
+    out.append("</svg>\n")
+    return "\n".join(out)
+
+
 def write_all_diagrams(out_dir: Path) -> list[Path]:
     """Write all framework SVG diagrams into ``out_dir`` and return their paths."""
     dest = Path(out_dir)
@@ -288,6 +337,7 @@ def write_all_diagrams(out_dir: Path) -> list[Path]:
         "curriculum-gates.svg": render_gates_curriculum_svg(),
         "registries-provenance.svg": render_registries_svg(),
         "model-lifecycle.svg": render_model_lifecycle_svg(),
+        "phase6-validation.svg": render_phase6_validation_svg(),
     }
     written: list[Path] = []
     for name, content in items.items():
@@ -323,6 +373,7 @@ def render_isaac_phase_status_markdown(repo_root: Path) -> str:
         "P3": ("benchmarks/p3_clearance_parity.md", "p3_clearance_parity.md"),
         "P4": ("benchmarks/p4_gates.md", "p4_gates.md"),
         "P5": ("mcore_isaac_rl/framework/model_manifest.schema.json", "model_manifest.schema.json"),
+        "P6": ("benchmarks/p6_validation_gen4_v1.md", "p6_validation_gen4_v1.md"),
     }
 
     lines = [
@@ -353,6 +404,8 @@ def render_isaac_phase_status_markdown(repo_root: Path) -> str:
                 )
             elif spec.phase == "P5":
                 status = "verified (schema, promotion/rollback CLI, archive & reproduce)"
+            elif spec.phase == "P6":
+                status = "verified (independent 10k MC stress suite, Option A C++ parity & scorecard)"
             else:
                 status = "verified"
         else:

@@ -6,7 +6,8 @@ Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) (Phase 
 [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) (Phase 2b),
 [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (Phase 3),
 [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (Phase 4),
-[MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) (Phase 5) ·
+[MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) (Phase 5),
+[MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) (Phase 6) ·
 Epic: [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) ·
 Decision: [ADR-0025](../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md)
 
@@ -46,8 +47,8 @@ ADR-0014, ADR-0019) are strictly independent of both SW-ORC and any RL policy.
 | **Phase 2b** | [MCORE-270](https://plane.raybello.com/voltpak/browse/MCORE-270/) | PR #105 | Step 0 lid/dock/gate_check fixes; realtime RTX cameras (`PRS-OPT`, `FDR-UPC`, `cam-spare`), SW-VIS on rendered frames, live SW-ORC/SW-UI bridge |
 | **Phase 3** | [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) | PR #106 | GPU twin-rule evaluator (0 false negatives vs `mcore_twin_native`), SAF-HAZ / ICD-09 invariants, CMDP core and Isaac Lab env; Step 0 (CTS lid vs park cradle) resolved by ARM-INT option A′ ([MCORE-240](https://plane.raybello.com/voltpak/browse/MCORE-240/)) |
 | **Phase 4** | [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) | PRs #138, #147, #148 | `MCoreArmTransit-v0` (Isaac Lab, RSL-RL PPO + Lagrangian), `mcore-rl` framework, Gen 0–4 curriculum & full DR passing fresh split gates, pure-NumPy SW-ORC `rl-policy` export; results on [Isaac Sim RL training](isaac-sim-rl-training.md) |
-| **Phase 5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | Active PR | Immutable Draft 2020-12 `model_manifest.schema.json` validated in CI, append-only promotion/rollback CLI (`models validate / promote / rollback / archive`), `mcore-rl reproduce --verify-only` / `--execute`, durable SHA-256 archive (`C:\Users\raymo\mcore-artifacts\isaac-rl\`) |
-| **Phase 6** | [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) | — | Independent validation harness, 10k MC stress & C++ twin parity |
+| **Phase 5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | PR #149 | Immutable Draft 2020-12 `model_manifest.schema.json` validated in CI, append-only promotion/rollback CLI (`models validate / promote / rollback / archive`), `mcore-rl reproduce --verify-only` / `--execute`, durable SHA-256 archive (`C:\Users\raymo\mcore-artifacts\isaac-rl\`) |
+| **Phase 6** | [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) | PR #150 | Zero-trust independent validation harness (AST-checked in CI), SW-ORC planner v5 joint-margin tracking buffer (`Twin.JOINT_PLAN_MARGIN_DEG = 1.0°`, `PLAN_RULES_VERSION = "5"`, v4→v5 compatibility certificate), Canonical Recipe Suite (`99/99` pass @ 240 Hz), 10,000-episode paired MC stress suite on fresh unseen store `heldout_phase6_s39266`, Option A `mcore_twin_native` C++ parity (**PASS `25/25`**: `0` collisions, `0` normal lift-off drops, `0/9,349` non-vacuum-fault `wafer_lost_off_fork`, `0` twin/joint/singularity violations with `min_joint_margin = 12.02°`, `0` GPU-pass/native-fail; unmitigated vacuum-loss wafer loss reported in full as non-gating per owner decision `2027-01-01`; `gen4/v1` remains `candidate`, `DEFAULT="classic"`) |
 | **Phase 7** | [MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/) | — | Runtime safety shield, SW-ORC/SW-UI ONNX integration & sim-to-real calibration |
 
 ---
@@ -369,6 +370,68 @@ ONNX, or TorchScript dependencies (rationale recorded in [Design decisions](../s
 
 See [Models and publishing](../simulation/framework/models-and-publishing.md) and the auto-generated
 [Model manifest reference](../simulation/framework/model-manifest-reference.md).
+
+---
+
+## Phase 6 · Independent validation, 10k Monte Carlo stress & C++ twin parity ([MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/))
+
+Phase 6 evaluates the committed pure-NumPy export bundle (`models/arm_transit/gen4/v1/export/weights.npz`) in a
+standalone zero-trust harness decoupled from training reward and RL code (`phase6_validator.py`, `scripts/p6_rollout.py`,
+`twin-native/bench/p6_native_check.py`, `scripts/p6_plots.py`; AST-verified in CI via `tests/test_phase6_validation.py`):
+
+* **Owner-approved safety-first exit bar (2026-12-29):** Replaces MCORE-268's pre-speed-only `>=15%` cycle target (physically
+  unreachable under the `classic` speed-class clamp) with `0` collisions, `0` drops, `0` twin/joint-limit/singularity
+  violations, `100%` safe-stop / Cat 1 / shutter compliance, Gen 4 mean cycle `<=` TOPP-RA, and every `mcore_orc.timing`
+  `rl-policy` segment `>= classic` (`DEFAULT` remains `"classic"`).
+* **Planner joint-margin tracking buffer (`Twin.JOINT_PLAN_MARGIN_DEG = 1.0°`, `PLAN_RULES_VERSION = "5"`, PM-approved
+  2026-12-29):** Sizing measured across all `20,198` Phase 6 v4 episodes (`0.4439°` max margin drop, `0.5610°` max
+  per-joint polyline tracking error → `2.25×` / `1.78×` margin; runtime `10.0°` rule unchanged). Replanning the 2 unseen
+  legs under `11.0°` (`heldout-rnd-39266-00097` and `00145`; `179/181` held-out, `100/100` canonical, and `68/68`
+  `transits.json` paths unchanged) eliminated every joint-margin dip for Gen 4 (`0/10,099`, min `12.02°`), paired TOPP-RA
+  (`0/10,000`), and production `classic` on `00097` (`9.969°` zero-DR / `27/44` MC dips down to `9.8365°` → `0/44`, min
+  `15.874°`). `arm_transit/gen4/v1` keeps `trained_at_hashes.plan_rules = dede1cecd902ca7a` as training history and is
+  bridged to v5 (`a39337dcd969a23a`) via `models/arm_transit/gen4/v1/v4_to_v5_compatibility.json`.
+* **Canonical Recipe & Station-to-Station Suite (`99/99` PASS @ 240 Hz interval proof):** `e2e-smoke` (`12/12`), `tv1`
+  (`30/30`), and `stored_matrix` (`57/57`) all pass with `0` collisions, `0` drops, `0` violations, and `0` slip. Gen 4
+  averages **`9.5293 s`** vs TOPP-RA **`9.7182 s`** (**`-1.94%`**) and SW-ORC `classic` `5.0292 s` (`68/68` `transits.json`
+  paths verified clamped `>= classic`), while reducing peak jerk by `34%` (`120.1` vs `182.4 rad/s³`).
+* **10,000-Episode Paired Monte Carlo Stress Suite (`heldout_phase6_s39266`, seed `39266`, `content_hash=ac713d41d4c26419`, 1-to-1 paired with TOPP-RA):**
+  * **`0` collisions** (`0/10,099`, 95% Clopper-Pearson upper bound `<= 0.000300`), **`0` normal lift-off drops**, **`0`
+    twin/joint/singularity violations** (`min_joint_margin = 12.02°`, `min sigma_min = 0.0154 m/rad`; `292,771` 240 Hz
+    intervals, `0` misses/breaches/unresolved, min margin `0.000 mm`), **`0` GPU-pass/native-fail** (`18` conservative
+    GPU-only flags cleared natively, C++ parity **PASS**).
+  * **Cycle & smoothness:** Gen 4 averages **`4.9432 s`** vs TOPP-RA **`5.0276 s`** (**`-1.68%`** across `8,500/8,500`
+    goal-delivery episodes) with `48–63%` lower peak jerk (`123.5–126.7` vs `237.2–345.0 rad/s³`).
+  * **Faults & simulator-only interlocks:** `375/375` door-open Cat 1 stops and `100/100` closing-shutter band-crossing
+    halts (`heldout-stored-0014`) with `0` breaches. Cell hardware interlocks remain strictly independent.
+  * **Unmitigated vacuum loss & honest `wafer_lost_off_fork` reporting (owner decision 2027-01-01; `phase6_validation.passed = true`, `candidate` retained):**
+    Across all `9,349` non-vacuum-fault episodes (`99` Canonical + `9,250` MC non-vacuum-fault strata), drops and
+    `wafer_lost_off_fork` are both **`0 / 9,349`**. Across the `750` unmitigated vacuum-loss draws (`750/750` safe stops
+    held, `0` normal lift-offs), the on-path speed-only stop envelope (Q17) partitions into `312` on-path feasible (`265`
+    kept, `37` moderate slip `0.25–60 mm`, `10` `wafer_lost_off_fork`) and `438` on-path `vac_limit` (`0` kept, `28`
+    moderate slip, `410` `wafer_lost_off_fork`). In all `420` `wafer_lost_off_fork` cases, the wafer slides off an
+    elevated tilted fork (`160.4–673.2 mm` above deck) and falls `47.9–618.2 mm` (median `308.5 mm`) onto the deck
+    (`162`), rack (`158`), WET (`34`), CUR (`33`), PRS (`30`), or WIO (`3`). Paired TOPP-RA loses `424` and production
+    `classic` loses `387`: **plainly, the trained Gen 4 controller (`420`) loses about 8% (`+8.5%`, `+33` wafers) more
+    wafers than `classic` (`387`) under unmitigated vacuum failure**, which feeds into the later default-controller
+    decision. By **owner decision dated 2027-01-01**, wafers lost off the fork after an unmitigated vacuum failure do not
+    count against the Phase 6 0-drop bar (reported in full as a non-gating metric and fixed via the paddle vacuum
+    robustness work at the end, with no end-effector redesign). With all `25/25` gating checks passing,
+    `phase6_validation.passed` is **`true`**, while `arm_transit/gen4/v1` stays at `candidate` and
+    `mcore_orc.timing.DEFAULT` stays `"classic"`. Full scorecard:
+    [`benchmarks/p6_validation_gen4_v1.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p6_validation_gen4_v1.md).
+* **Compute cost (RBPC):** `4.92` WSL CPU-h (fresh store planning + v5 replan) + `1.73` GPU-h (`0.75` policy + `0.97`
+  control) + `6.01` WSL CPU-h (`4.65` 20 Hz C++ + `1.36` 240 Hz interval proof).
+
+![Phase 6 independent validation harness and Option A C++ parity flow](../simulation/framework/img/phase6-validation.svg)
+
+![Phase 6 Pareto frontier: cycle time vs C++ clearance vs wafer slip](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p6_pareto_frontier.png)
+
+![Phase 6 10k Monte Carlo stress strata breakdown](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p6_mc_strata_summary.png)
+
+![Phase 6 worst-case stress trajectory rollouts](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p6_worst_case_rollouts.gif)
+
+See [Phase 6 independent validation](../simulation/framework/validation.md) for full strata definitions and CLI commands.
 
 ---
 

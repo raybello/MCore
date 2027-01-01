@@ -1,7 +1,8 @@
 {
   "plane_item": "MCORE-266",
   "geometry": "fbef6b459b9172db",
-  "plan_rules": "dede1cecd902ca7a",
+  "plan_rules": "a39337dcd969a23a",
+  "plan_rules_compatibility_note": "Top-level plan_rules updated to PLAN_RULES_VERSION=5 (JOINT_PLAN_MARGIN_DEG=1.0 deg tracking buffer, MCORE-268). Individual historical smoke/repro entries retain their recorded v4 hash dede1cecd902ca7a; v5 feasible paths are a strict subset of v4 (verified in models/arm_transit/gen4/v1/v4_to_v5_compatibility.json: 68/68 transits.json and 100/100 canonical legs unchanged).",
   "min_margin_definition": "policy_eval.py reports min_margin_mm = min(distance_mm - rule_mm) over all active twin rule pairs (excluding contact-only SELF_NEAR pairs where rule_mm == 0). It measures clearance beyond the applicable twin rule, not physical surface-to-surface gap: 0.0 mm means at the rule boundary (not touching); < 0.0 mm is an amber rule violation; distance_mm <= 0 is a red collision.",
   "smoke_runs": {
     "smoke_quickstart_fresh_clone": {

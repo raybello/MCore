@@ -68,8 +68,11 @@ def _rrt_connect(twin, q_start, q_goal, tool, wafer, own=None, iters: int = 1500
             return len(T) - 1, dist <= step
         return None, False
 
-    box_lo = np.maximum(np.minimum(a0, b0) - 60.0, LO)
-    box_hi = np.minimum(np.maximum(a0, b0) + 60.0, HI)
+    margin = float(twin.rules["joint_margin_deg"]) + float(getattr(twin, "JOINT_PLAN_MARGIN_DEG", 0.0))
+    lo_lim = K.Q_LO / K.D2R + margin
+    hi_lim = K.Q_HI / K.D2R - margin
+    box_lo = np.maximum(np.minimum(a0, b0) - 60.0, lo_lim)
+    box_hi = np.minimum(np.maximum(a0, b0) + 60.0, hi_lim)
     for k in range(iters):
         u = rng.random()
         if u < 0.1:
@@ -77,7 +80,7 @@ def _rrt_connect(twin, q_start, q_goal, tool, wafer, own=None, iters: int = 1500
         elif u < 0.7:  # most samples in the joint box around start and goal (+-60 deg)
             q = np.array([rng.uniform(lo, hi) for lo, hi in zip(box_lo, box_hi)])
         else:
-            q = np.array([rng.uniform(lo, hi) for lo, hi in zip(LO, HI)])
+            q = np.array([rng.uniform(lo, hi) for lo, hi in zip(lo_lim, hi_lim)])
         ia, _ = extend(A, pa, q)
         if ia is None:
             A, B, pa, pb = B, A, pb, pa

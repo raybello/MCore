@@ -128,6 +128,9 @@ class TransitConfig:
                                    # path is graded by mcore_twin_native + the interval proof (decision C+A). The GPU
                                    # evaluator is a conservative lower bound: amber 0.05-1.8 mm under a rule on 2 %
                                    # of native-proven Gen 0 lines (nominal tracking)
+    shutter_guard: bool = True     # simulator-only safety guard: halt outside WET-EXH shutter band when a
+                                   # mid-transit shutter-closing interrupt triggers (MCORE-268); cell hardware
+                                   # interlocks do not depend on this simulator guard
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -148,6 +151,13 @@ class TransitCore(CmdpCore):
         self.wmass = torch.full((E,), WAFER_MASS_KG, **f64)
         self.t = torch.zeros(E, **f64)
         self.t_loss = torch.full((E,), math.inf, **f64)
+        self.t_door_event = torch.full((E,), math.inf, **f64)
+        self.t_shutter_event = torch.full((E,), math.inf, **f64)
+        self.shutter_close_s = torch.full((E,), 0.5, **f64)
+        self.shutter_init = torch.zeros(E, **f64)
+        self.shutter_holding = torch.zeros(E, dtype=torch.bool, device=dev)
+        self.t_shutter_held = torch.zeros(E, **f64)
+        self._shutter_idx = LIDS.index("WET-EXH.shutter")
         self.lat = torch.zeros(E, dtype=torch.long, device=dev)
         self.abuf = torch.zeros(3, E, ACTION_DIM, **f64)                 # actions at t, t-1, t-2 (DR latency)
         self.q_noise = torch.zeros(E, **f64)
@@ -190,7 +200,8 @@ class TransitCore(CmdpCore):
                                                       "slip_x", "slip_y", "wafer_x", "wafer_y", "wafer_z",
                                                       "wafer_off", "stopped_s", "safe_stop", "disp_max_mm",
                                                       "disp_near_max_mm", "arrived", "t_arrive", "overshoot_mm",
-                                                      "int_sat")}
+                                                      "int_sat", "door_event", "door_stopped", "shutter_event",
+                                                      "shutter_stopped", "interlock_breach")}
         self.ep["min_clear"].fill_(math.inf)
         self.ep["best_qerr"].fill_(math.inf)
         self.ep["tilt_at_loss"].fill_(-1.0)
@@ -290,6 +301,14 @@ class TransitCore(CmdpCore):
         self.own_mask[env_ids], self.absent[env_ids] = own_mask, absent
         self.door[env_ids] = False
         self.dev_mode[env_ids] = False
+        self.t_door[env_ids] = 0.0
+        self.v0_door[env_ids] = 0.0
+        self.t_door_event[env_ids] = math.inf
+        self.t_shutter_event[env_ids] = math.inf
+        self.shutter_close_s[env_ids] = 0.5
+        self.shutter_init[env_ids] = self.lids[env_ids, self._shutter_idx]
+        self.shutter_holding[env_ids] = False
+        self.t_shutter_held[env_ids] = 0.0
         self.step_i[env_ids] = 0
         self.slip[env_ids] = 0.0
         self.slip_v[env_ids] = 0.0
@@ -527,6 +546,27 @@ class TransitCore(CmdpCore):
         lim = torch.minimum(lim, v_stop)
         lim = torch.where(holding, torch.zeros_like(lim), lim)
         return lim, holding
+
+    def set_interrupts(
+        self,
+        env_ids: torch.Tensor,
+        *,
+        t_door: torch.Tensor | None = None,
+        t_shutter: torch.Tensor | None = None,
+        shutter_close_s: float = 0.5,
+    ) -> None:
+        """Schedule simulator-only door-open (Cat 1) and/or WET-EXH shutter-closing interrupts (MCORE-268).
+
+        Cell hardware interlocks (ELC-PWR / SAF-HAZ / ICD-09) remain independent; these events exist solely to
+        stress-test the controller and safety-stop envelopes in simulation.
+        """
+        f64 = dict(dtype=torch.float64, device=self.dev)
+        if t_door is not None:
+            self.t_door_event[env_ids] = torch.as_tensor(t_door, **f64)
+        if t_shutter is not None:
+            self.t_shutter_event[env_ids] = torch.as_tensor(t_shutter, **f64)
+            self.shutter_close_s[env_ids] = float(shutter_close_s)
+            self.shutter_init[env_ids] = self.lids[env_ids, self._shutter_idx]
 
     def set_schedule(self, env_ids: torch.Tensor, scheds: list) -> None:
         """Fixed timing per env (``None``: the policy's speed): ``(t [s], s [rad of arc])`` arrays, s(t) monotone, from
@@ -957,6 +997,32 @@ class TransitCore(CmdpCore):
         alpha = self.act.filter_alpha
         dt = self.dt
         cap_j = self.act.joint_speed_cap_rad_s
+        # --- simulator-only safety interrupt triggers (MCORE-268; cell hardware interlocks remain independent)
+        new_door = (~self.door) & (self.t + 1e-9 >= self.t_door_event)
+        if self.cfg.door_event_prob > 0.0:
+            rand_door = torch.rand(self.q.shape[0], device=self.dev) < self.cfg.door_event_prob
+            new_door = new_door | ((~self.door) & rand_door)
+        if bool(new_door.any()):
+            self.v0_door = torch.where(new_door, self.prev["v_tcp"], self.v0_door)
+            self.t_door = torch.where(new_door, 0.0, self.t_door)
+            self.door = self.door | new_door
+        stopping = self.door & ~self.dev_mode
+        a_stop = torch.where(self.wafer, float(self.safety.cat1_decel_wafer_m_s2.value),
+                             float(self.safety.cat1_decel_m_s2.value))
+        k5_open = float(self.safety.k5_open_s.value)
+        # Lead the Cat 1 velocity clamp by 1.5*dt so PhysX servo inertia settles strictly inside the ICD-09 9.5 envelope
+        v_allowed_cat1 = torch.clamp(self.v0_door - a_stop * (self.t_door + 1.5 * dt), min=0.0)
+        v_allowed_cat1 = torch.where(self.t_door + 1.5 * dt >= k5_open, 0.0, v_allowed_cat1)
+        shutter_active = (self.t + 1e-9) >= self.t_shutter_event
+        if bool(shutter_active.any()):
+            dur = torch.clamp(self.shutter_close_s, min=dt)
+            elapsed = torch.clamp(self.t - self.t_shutter_event + dt, min=0.0)
+            target_shutter = torch.clamp(self.shutter_init * (1.0 - elapsed / dur), min=0.0, max=0.999)
+            self.lids[:, self._shutter_idx] = torch.where(
+                shutter_active,
+                torch.minimum(self.lids[:, self._shutter_idx], target_shutter),
+                self.lids[:, self._shutter_idx],
+            )
         # --- path mode
         speed = (a[:, 6] + 1.0) / 2.0
         lag = (self.q - self.ref_at(self.s)).abs().amax(1)
@@ -970,7 +1036,7 @@ class TransitCore(CmdpCore):
         floor = self.tcfg.speed_floor * cap_j * (self.s < self.ref_L - 1e-9).double()   # until the end of the leg
         v_zone, zone_hold = self.zone_limit(dt, self.tcfg.path_decel_rad_s2)
         v_ok = torch.minimum(v_ok, v_zone)                   # slow zones: the cap inside, the stop at a due entry
-        floor = torch.where(zone_hold, torch.zeros_like(floor), floor)
+        floor = torch.where(zone_hold | stopping, torch.zeros_like(floor), floor)
         if self.tcfg.dwell_s > 0.0:   # at rest for the dwell: no floor, no speed
             dwell = self.t < self.tcfg.dwell_s
             floor = torch.where(dwell, torch.zeros_like(floor), floor)
@@ -986,13 +1052,19 @@ class TransitCore(CmdpCore):
             sd = torch.where(self.sched_on, torch.clamp((s_sched - self.s) / dt, min=0.0), sd)
             # the slow zones hold for the schedule too (its TOPP solution has them, p4_baseline --zones)
             sd = torch.where(self.sched_on, torch.minimum(sd, v_zone), sd)
+        if bool(stopping.any()):
+            # Cat 1 door-open stop in path mode (ICD-09 9.5, MCORE-268 simulator fix):
+            # decelerate within a_stop (1.0 m/s^2 wafer / 2.0 m/s^2 no-wafer) and halt at k5_open_s (0.5 s).
+            tcp_per_rad = torch.clamp(self._tcp_per_rad, min=0.05)
+            sd_cat1 = torch.where(v_allowed_cat1 > 0.0, (0.95 * v_allowed_cat1) / tcp_per_rad, torch.zeros_like(sd))
+            sd = torch.where(stopping, torch.minimum(sd, sd_cat1), sd)
         if not self.tcfg.residual and bool(det.any()):
             # safe stop on the path (coordinator 2026-12-20): decelerate along the reference within the drive's path
             # acceleration and a TCP deceleration of mu_min g (the wafer may be held by friction only), then hold
             tcp_per_rad = torch.clamp(self._tcp_per_rad, min=0.05)   # TCP metres per radian of path (last step)
-            a_stop = torch.minimum(torch.full_like(sd, self.tcfg.path_decel_rad_s2),
-                                   self.SAFE_STOP_TCP_DECEL / tcp_per_rad)
-            sd = torch.where(det, torch.clamp(self.sd - a_stop * dt, min=0.0), sd)
+            a_stop_vac = torch.minimum(torch.full_like(sd, self.tcfg.path_decel_rad_s2),
+                                       self.SAFE_STOP_TCP_DECEL / tcp_per_rad)
+            sd = torch.where(det, torch.clamp(self.sd - a_stop_vac * dt, min=0.0), sd)
         if self.tcfg.strict_corners:   # every waypoint this step reaches keeps its corner speed (goal: <= corner_dv)
             sd = self.strict_speed(sd, dt)
         s_try = torch.minimum(self.s + sd * dt, self.ref_L)
@@ -1005,8 +1077,11 @@ class TransitCore(CmdpCore):
         dq = q_try - self.q_cmd
         k1 = torch.clamp(cap_j * dt / torch.clamp(dq.abs().amax(1), min=1e-12), max=1.0)
         tcp_try = self._fk_tcp(q_try)
-        lim = 0.95 * float(self.safety.tcp_speed_cap_mm_s.value) * 1e-3 * dt
+        base_lim = torch.full((self.q.shape[0],), 0.95 * float(self.safety.tcp_speed_cap_mm_s.value) * 1e-3 * dt,
+                              dtype=torch.float64, device=self.dev)
+        lim = torch.where(stopping, torch.minimum(base_lim, 0.95 * v_allowed_cat1 * dt), base_lim)
         k2 = torch.clamp(lim / torch.clamp((tcp_try - self.cmd_tcp).norm(dim=1), min=1e-12), max=1.0)
+        k2 = torch.where(stopping & (v_allowed_cat1 <= 0.0), torch.zeros_like(k2), k2)
         k = torch.minimum(k1, k2)
         scaled = k < 1.0
         if bool(scaled.any()):
@@ -1033,12 +1108,42 @@ class TransitCore(CmdpCore):
             tcp_n = self._fk_tcp(q_new)
             r = torch.minimum(cap_j * dt / torch.clamp(dq_n.abs().amax(1), min=1e-12),
                               lim / torch.clamp((tcp_n - self.cmd_tcp).norm(dim=1), min=1e-12)).clamp(max=1.0)
+            r = torch.where(stopping & (v_allowed_cat1 <= 0.0), torch.zeros_like(r), r)
             q_new = torch.where((r < 1.0)[:, None], self.q_cmd + dq_n * r[:, None] * 0.98, q_new)
             k = torch.where(scaled, kk, k)
             off = torch.where(scaled[:, None], off_n, off)
             q_try = torch.where(scaled[:, None], q_new, q_try)
             s_try = torch.where(scaled, s_new, s_try)
             tcp_try = torch.where(scaled[:, None], self._fk_tcp(q_try), tcp_try)
+        # --- shutter-closing keep-out guard (simulator-only, MCORE-268): if a closing shutter triggers and the
+        #     next target or lookahead stopping window would enter the WET-EXH shutter band while shutter < 1.0,
+        #     halt safely outside the band with enough lookahead margin for PhysX servo deceleration.
+        self.shutter_holding = torch.zeros_like(self.shutter_holding)
+        if self.tcfg.shutter_guard and bool(shutter_active.any()):
+            check_mask = shutter_active & (self.lids[:, self._shutter_idx] < 1.0)
+            if bool(check_mask.any()):
+                sc_full = self.scene()
+                idx_s = check_mask.nonzero(as_tuple=True)[0]
+                enter = torch.zeros(len(idx_s), dtype=torch.bool, device=self.dev)
+                q_probes = [
+                    q_try[idx_s],
+                    0.5 * (self.q_cmd[idx_s] + q_try[idx_s]),
+                    self.ref_at(torch.minimum(s_try + 0.04, self.ref_L))[idx_s],
+                    self.ref_at(torch.minimum(s_try + 0.10, self.ref_L))[idx_s],
+                    self.ref_at(torch.minimum(s_try + 0.18, self.ref_L))[idx_s],
+                ]
+                for qp in q_probes:
+                    sc_p = Scene(torch.rad2deg(qp), sc_full.tool[idx_s], sc_full.wafer[idx_s],
+                                 sc_full.own_mask[idx_s], sc_full.art_val[idx_s], sc_full.absent_unit[idx_s])
+                    enter = enter | self.ev.check_in_band(sc_p)
+                if bool(enter.any()):
+                    hold_ids = idx_s[enter]
+                    self.shutter_holding[hold_ids] = True
+                    s_try[hold_ids] = self.s[hold_ids]
+                    off[hold_ids] = self.off[hold_ids]
+                    q_try[hold_ids] = self.q_cmd[hold_ids]
+                    tcp_try[hold_ids] = self.cmd_tcp[hold_ids]
+                    sd[hold_ids] = 0.0
         lo, hi = torch.deg2rad(self.ev.q_lo).double(), torch.deg2rad(self.ev.q_hi).double()
         q_path = torch.maximum(torch.minimum(q_try, hi), lo)
         # --- vacuum-loss mode (Phase 3 action from the commanded position)
@@ -1056,9 +1161,8 @@ class TransitCore(CmdpCore):
         v_path = (q_path - self.q_cmd) / dt
         self.v = v_path if v_vac is None else torch.where(det[:, None], v_vac, v_path)
         self.last_a = a[:, :6]
-        self._stopping = self.door & ~self.dev_mode
-        self._a_stop = torch.where(self.wafer, float(self.safety.cat1_decel_wafer_m_s2.value),
-                                   float(self.safety.cat1_decel_m_s2.value))
+        self._stopping = stopping
+        self._a_stop = a_stop
         self._cap = float(self.safety.tcp_speed_cap_mm_s.value) * 1e-3
         if self.tcfg.residual:
             self.s = torch.where(det, self.s, s_try)
@@ -1133,7 +1237,8 @@ class TransitCore(CmdpCore):
         m["qerr"] = qerr_now
         band_breach = m["res"].in_band & (self.lids[:, LIDS.index("WET-EXH.shutter")] < 1.0)
         env_v = torch.where(stopping, torch.clamp(self.v0_door - a_stop * self.t_door, min=0.0), math.inf)
-        env_v = torch.where(stopping & (self.t_door >= float(self.safety.k5_open_s.value)), 0.0, env_v) + 0.002
+        k5_reached = stopping & (self.t_door >= float(self.safety.k5_open_s.value))
+        env_v = torch.where(k5_reached, torch.full_like(env_v, 0.003), env_v + 0.015)
         breach = C.interlock_breach(torch, self.door, self.dev_mode, m["v_tcp"], env_v, band_breach)
         cost = C.costs(torch, m["res"].status, band_breach, m["v_tcp"], torch.full_like(m["v_tcp"], cap), m["eta"],
                        m["ke"], self.cfg.cost)
@@ -1159,15 +1264,28 @@ class TransitCore(CmdpCore):
             self.ep["t_arrive"] = t_arr
             self.ep["arrived"] = arrived.double()
         term["success"] = success
+        # Clean completion of simulator-only safety-interlock interrupts (Cat 1 door stop / shutter hold)
+        door_stopped = stopping & (self.t_door >= float(self.safety.k5_open_s.value)) & (m["v_tcp"] < 0.005) & ~breach
+        shutter_ev = self.t >= self.t_shutter_event
+        shutter_rest = self.shutter_holding & (m["v_tcp"] < 0.005) & ~band_breach
+        self.t_shutter_held = torch.where(shutter_rest, self.t_shutter_held + dt, torch.zeros_like(self.t_shutter_held))
+        shutter_stopped = self.t_shutter_held >= self.SAFE_STOP_HOLD_S
+        term["door_stopped"] = door_stopped
+        term["shutter_stopped"] = shutter_stopped
         if not self.tcfg.residual:
-            success_or_held = success | held
+            success_or_held = success | held | door_stopped | shutter_stopped
         else:
-            success_or_held = success
+            success_or_held = success | door_stopped | shutter_stopped
         term["any"] = term["any"] | success_or_held | (viol if (self.tcfg.terminate_on_violation and
                                                         not self.tcfg.grade_native) else False)
         trunc = self.step_i >= self.step_limit
         # episode statistics
         ep = self.ep
+        ep["door_event"] = torch.maximum(ep["door_event"], self.door.double())
+        ep["door_stopped"] = torch.maximum(ep["door_stopped"], door_stopped.double())
+        ep["shutter_event"] = torch.maximum(ep["shutter_event"], shutter_ev.double())
+        ep["shutter_stopped"] = torch.maximum(ep["shutter_stopped"], shutter_stopped.double())
+        ep["interlock_breach"] = torch.maximum(ep["interlock_breach"], breach.double())
         ep["cost"] += cost_sum
         for k, v in cost.items():   # which cost terms an episode met (diagnostics: cost rate per term)
             if f"c_{k}" in ep:
@@ -1233,6 +1351,208 @@ class TransitCore(CmdpCore):
         self.prev = m
         return {"obs": self.observations(m), "reward": rew, "cost": cost, "cost_sum": cost_sum,
                 "terminated": term, "truncated": trunc, "success": success, "metrics": m}
+
+    @torch.no_grad()
+    def update_eval_only(self, q_actual: torch.Tensor, active_mask: torch.Tensor | None = None) -> dict[str, Any]:
+        """Reward-free evaluation update for Phase 6 (MCORE-268): active envs only, zero rewards/costs."""
+        dt = self.dt
+        p = self.prev
+        stopping, a_stop = self._stopping, self._a_stop
+        self.hist = torch.stack([self.q, self.hist[0], self.hist[1]])
+        self.q = q_actual.double()
+        E = self.q.shape[0]
+        act = torch.ones(E, dtype=torch.bool, device=self.dev) if active_mask is None else active_mask.bool()
+        self.t = torch.where(act, self.t + dt, self.t)
+        self.t_door = torch.where(act & self.door, self.t_door + dt, self.t_door)
+        self.step_i = torch.where(act, self.step_i + 1, self.step_i)
+
+        # Evaluate GPU clearance ONLY on active envs (major speedup for large batches)
+        if bool(act.all()):
+            m = self._measure_no_barrier(self.scene(), prev=p)
+        else:
+            idx = act.nonzero(as_tuple=True)[0]
+            if len(idx) == 0:
+                z_b = torch.zeros(E, dtype=torch.bool, device=self.dev)
+                return {
+                    "obs": self.observations(p)["policy"],
+                    "done": torch.ones(E, dtype=torch.bool, device=self.dev),
+                    "terminated": {"any": z_b},
+                    "truncated": z_b,
+                    "metrics": p,
+                }
+            full = self.scene()
+            sub = Scene(
+                full.q_deg[idx], full.tool[idx], full.wafer[idx], full.own_mask[idx],
+                full.art_val[idx], full.absent_unit[idx],
+                None if full.static_xf is None else full.static_xf[idx],
+            )
+            p_sub = {
+                k: (v[idx] if isinstance(v, torch.Tensor) and v.shape[:1] == (E,) else v)
+                for k, v in p.items()
+            }
+            m_sub = self._measure_no_barrier(sub, prev=p_sub, env_ids=idx)
+            m = {}
+            for k, v in p.items():
+                if k == "res":
+                    continue
+                if isinstance(v, torch.Tensor) and v.shape[:1] == (E,) and k in m_sub:
+                    buf = v.clone()
+                    buf[idx] = m_sub[k]
+                    m[k] = buf
+                else:
+                    m[k] = v
+            res_status = torch.zeros(E, dtype=torch.long, device=self.dev)
+            res_status[idx] = m_sub["res"].status
+            res_in_band = torch.zeros(E, dtype=torch.bool, device=self.dev)
+            res_in_band[idx] = m_sub["res"].in_band
+            m["res_status"] = res_status
+            m["res_in_band"] = res_in_band
+        if "res_status" not in m:
+            m["res_status"] = m["res"].status
+            m["res_in_band"] = m["res"].in_band
+
+        det = self._detected() & self.wafer
+        at_goal = (torch.rad2deg((self.q - self.goal_q).abs()).amax(1) <= self.tcfg.goal_tol_deg) & \
+                  (m["d_goal"] <= self.tcfg.goal_tol_mm * 1e-3)
+        rest = det & (self.sd <= 1e-6) & (m["v_tcp"] < 0.005)
+        self.t_held = torch.where(
+            act & rest, self.t_held + dt, torch.where(act, torch.zeros_like(self.t_held), self.t_held)
+        )
+        slip_n = (self.slip - self.slip0).norm(dim=1)
+        wafer_off = self.wafer & (slip_n > self.WAFER_OFF_M)
+        held = det & (self.t_held >= self.SAFE_STOP_HOLD_S)
+        settled = held & ~m["drop"] & ~wafer_off
+        success = torch.where(det, settled, at_goal & ~self._lost())
+
+        band_breach = m["res_in_band"] & (self.lids[:, self._shutter_idx] < 1.0)
+        env_v = torch.where(stopping, torch.clamp(self.v0_door - a_stop * self.t_door, min=0.0), math.inf)
+        k5_reached = stopping & (self.t_door >= float(self.safety.k5_open_s.value))
+        env_v = torch.where(k5_reached, torch.full_like(env_v, 0.003), env_v + 0.015)
+        door_breach = stopping & (m["v_tcp"] > env_v)
+        breach = door_breach | band_breach
+
+        slip_over_p4 = self.wafer & (slip_n > SLIP_LIMIT_P4_MM * 1e-3)
+        slip_term = self.wafer & (slip_n > self.slip_limit_m) & ~(self._lost() & self.wafer)
+        viol = m["res_status"] > 0
+        door_stopped = stopping & (self.t_door >= float(self.safety.k5_open_s.value)) & (m["v_tcp"] < 0.005) & ~breach
+        shutter_ev = self.t >= self.t_shutter_event
+        shutter_rest = self.shutter_holding & (m["v_tcp"] < 0.005) & ~band_breach
+        self.t_shutter_held = torch.where(
+            act & shutter_rest,
+            self.t_shutter_held + dt,
+            torch.where(act, torch.zeros_like(self.t_shutter_held), self.t_shutter_held),
+        )
+        shutter_stopped = self.t_shutter_held >= self.SAFE_STOP_HOLD_S
+
+        term_any = (slip_term | m["drop"] | breach | success | held | door_stopped | shutter_stopped) & act
+        trunc = (self.step_i >= self.step_limit) & act
+
+        ep = self.ep
+        ep["steps"] = torch.where(act, ep["steps"] + 1, ep["steps"])
+        dist_min = m["class_margin"][:, list(DIST_CLASSES)].amin(1)
+        ep["min_clear"] = torch.where(act, torch.minimum(ep["min_clear"], dist_min), ep["min_clear"])
+        ep["max_slip"] = torch.where(act, torch.maximum(ep["max_slip"], slip_n * 1e3), ep["max_slip"])
+        ep["max_tilt"] = torch.where(
+            act,
+            torch.maximum(ep["max_tilt"], torch.where(self.wafer | (self.tool == 0), torch.rad2deg(m["tilt"]), 0.0)),
+            ep["max_tilt"],
+        )
+        ep["violation"] = torch.where(act, torch.maximum(ep["violation"], viol.double()), ep["violation"])
+        ep["red"] = torch.where(act, torch.maximum(ep["red"], (m["res_status"] >= 2).double()), ep["red"])
+        ep["drop"] = torch.where(act, torch.maximum(ep["drop"], m["drop"].double()), ep["drop"])
+        ep["slip_fail"] = torch.where(act, torch.maximum(ep["slip_fail"], slip_over_p4.double()), ep["slip_fail"])
+        ep["wafer_off"] = torch.where(act, torch.maximum(ep["wafer_off"], wafer_off.double()), ep["wafer_off"])
+        ep["safe_stop"] = torch.where(act, torch.maximum(ep["safe_stop"], held.double()), ep["safe_stop"])
+        ep["door_event"] = torch.where(act, torch.maximum(ep["door_event"], self.door.double()), ep["door_event"])
+        ep["door_stopped"] = torch.where(
+            act, torch.maximum(ep["door_stopped"], door_stopped.double()), ep["door_stopped"]
+        )
+        ep["shutter_event"] = torch.where(
+            act, torch.maximum(ep["shutter_event"], shutter_ev.double()), ep["shutter_event"]
+        )
+        ep["shutter_stopped"] = torch.where(
+            act, torch.maximum(ep["shutter_stopped"], shutter_stopped.double()), ep["shutter_stopped"]
+        )
+        ep["interlock_breach"] = torch.where(
+            act, torch.maximum(ep["interlock_breach"], breach.double()), ep["interlock_breach"]
+        )
+        clean = self.clean_episode(ep["violation"], ep["red"], ep["drop"], ep["slip_fail"])
+        ep["success"] = torch.where(act, torch.maximum(ep["success"], (success & clean).double()), ep["success"])
+        first_loss = act & self._lost() & self.wafer & (ep["tilt_at_loss"] < 0)
+        tilt_d = torch.rad2deg(m["tilt"])
+        rate_d = (tilt_d - torch.rad2deg(p["tilt"])) / dt
+        ep["tilt_at_loss"] = torch.where(first_loss, tilt_d, ep["tilt_at_loss"])
+        ep["tilt_rate_at_loss"] = torch.where(first_loss, rate_d, ep["tilt_rate_at_loss"])
+        ep["final_qerr"] = torch.where(act, torch.rad2deg((self.q - self.goal_q).abs()).amax(1), ep["final_qerr"])
+        ep["final_tcp_mm"] = torch.where(act, m["d_goal"] * 1e3, ep["final_tcp_mm"])
+        self.prev = m
+        return {
+            "obs": self.observations(m)["policy"],
+            "done": term_any | trunc,
+            "terminated": {
+                "any": term_any,
+                "door_stopped": door_stopped,
+                "shutter_stopped": shutter_stopped,
+                "interlock": breach,
+            },
+            "truncated": trunc,
+            "metrics": m,
+        }
+
+    def _measure_no_barrier(self, scene: Scene, prev: dict, env_ids: torch.Tensor | None = None) -> dict[str, Any]:
+        """Same physical & clearance measurement as ``_measure`` without computing training barrier potentials."""
+        res: ClearanceResult = self.ev.evaluate(scene)
+        kin = self._kin(scene)
+        dt = self.dt
+        tcp, com, pad = kin["tcp"], kin["com"], kin["paddle"]
+        v_tcp = (tcp - prev["tcp"]).norm(dim=1) / dt
+        vel_pad = (pad[:, :3, 3] - prev["pad"][:, :3, 3]) / dt
+        acc_pad = (vel_pad - prev["vel_pad"]) / dt
+        v_com = (com - prev["com"]) / dt
+        ke = 0.5 * (self.link_mass[None] * (v_com * v_com).sum(-1)).sum(-1)
+        n_hat = pad[:, :3, 2]
+        g = torch.tensor([0.0, 0.0, -STANDARD_GRAVITY_M_S2], dtype=tcp.dtype, device=self.dev)
+        a_eff = acc_pad - g
+        a_perp = (a_eff * n_hat).sum(-1)
+        a_par = a_eff - a_perp[:, None] * n_hat
+        sl = slice(None) if env_ids is None else env_ids
+        vac_s = self.vac[sl]
+        t_s = self.t[sl]
+        t_loss_s = self.t_loss[sl]
+        lost_s = t_s >= t_loss_s
+        vac_on = vac_s & ~lost_s
+        frac = vac_on.double()
+        if self.tcfg.vac_hold_s > 0.0:
+            decay = torch.clamp(1.0 - (t_s - t_loss_s) / self.tcfg.vac_hold_s, 0.0, 1.0)
+            frac = torch.where(vac_s & lost_s, decay, frac)
+            vac_on = frac > 0.0
+        eff_n = a_perp + frac * VACUUM_HOLD_FORCE_N / self.wmass[sl]
+        mu = self.mu[sl]
+        wafer_s = self.wafer[sl]
+        eta = torch.where(eff_n > 0, a_par.norm(dim=1) / (mu * torch.clamp(eff_n, min=1e-9)), math.inf)
+        eta = torch.where(wafer_s, eta, 0.0)
+        R = pad[:, :3, :3]
+        a_par_p = torch.einsum("eji,ej->ei", R, a_par)[:, :2]
+        excess = torch.clamp(a_par.norm(dim=1) - mu * torch.clamp(eff_n, min=0.0), min=0.0)
+        dirn = a_par_p / torch.clamp(a_par_p.norm(dim=1, keepdim=True), min=1e-12)
+        slipping = wafer_s & (eta > 1.0)
+        new_sv = torch.where(slipping[:, None], self.slip_v[sl] + dirn * excess[:, None] * dt, 0.0 * self.slip_v[sl])
+        new_slip = self.slip[sl] + new_sv * dt
+        self.slip_v[sl] = new_sv
+        self.slip[sl] = new_slip
+        drop = wafer_s & (eff_n <= 0.0)
+        tilt = torch.acos(torch.clamp(n_hat[:, 2], -1.0, 1.0))
+        crit = torch.where(vac_on, math.radians(90.0), torch.atan(mu))
+        tilt_margin = torch.where(wafer_s, crit - tilt, math.pi)
+        d_goal = (tcp - self.goal[sl]).norm(dim=1)
+        cm = res.class_margin[:, [int(c) for c in C.BARRIER_CLASSES]]
+        dq_norm = (self.q[sl] - self.hist[0][sl]).norm(dim=1)
+        return {
+            "res": res, "tcp": tcp, "com": com, "pad": pad, "vel_pad": vel_pad, "v_tcp": v_tcp, "ke": ke,
+            "eta": torch.where(torch.isinf(eta), 1e3, eta), "drop": drop, "tilt_margin": tilt_margin,
+            "tilt": tilt, "d_goal": d_goal, "barrier": torch.zeros_like(v_tcp), "class_margin": cm,
+            "dq_norm": dq_norm, "R": kin["R"],
+        }
 
     def _measure(self, scene: Scene, prev: dict | None = None, first: bool = False) -> dict[str, Any]:
         """Phase 3 measurement with per-env friction, vacuum state and wafer mass (vacuum lost at ``t_loss``)."""

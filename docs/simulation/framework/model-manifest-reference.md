@@ -94,6 +94,14 @@ New cards (`schema_version: 1`, `legacy_pre_schema_v1: false`) must record compl
 | `phase6_validation.validated_at` | string | **required** | (regex `^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z\|[+-][0-9]{2}:[0-9]{2})$`) |
 | `phase6_validation.geometry` | string | **required** | (regex `^[0-9a-f]{16}$`) |
 | `phase6_validation.plan_rules` | string | **required** | (regex `^[0-9a-f]{16}$`) |
+| `plan_rules_compatibility` | object | null | optional | Signed compatibility certificate required whenever plan_rules differs from trained_at_hashes.plan_rules (e.g. a v4-trained speed-only policy validated under stricter v5 planner rules). |
+| `plan_rules_compatibility.certificate_uri` | string | **required** |  |
+| `plan_rules_compatibility.certificate_sha256` | string | **required** | (regex `^[0-9a-f]{64}$`) |
+| `plan_rules_compatibility.from_plan_rules` | string | **required** | (regex `^[0-9a-f]{16}$`) |
+| `plan_rules_compatibility.to_plan_rules` | string | **required** | (regex `^[0-9a-f]{16}$`) |
+| `plan_rules_compatibility.geometry` | string | **required** | (regex `^[0-9a-f]{16}$`) |
+| `plan_rules_compatibility.strict_subset` | boolean | **required** |  |
+| `plan_rules_compatibility.certified_at` | string | **required** | (regex `^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z\|[+-][0-9]{2}:[0-9]{2})$`) |
 | `not_recorded` | object | **required** | Map of field name -> 'not_recorded: <reason>' for fields unavailable on legacy_pre_schema_v1 cards. Must be empty on schema_version 1 cards. |
 
 Continue to [Models and publishing](models-and-publishing.md).

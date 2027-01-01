@@ -1,0 +1,517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcore.local/schemas/phase6_scorecard.schema.json",
+  "title": "MCore Phase 6 Independent Validation Scorecard",
+  "description": "Draft 2020-12 JSON Schema for Phase 6 (MCORE-268) independent validation scorecards feeding model_card.json phase6_validation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plane_item",
+    "validated_at",
+    "git_commit",
+    "model_id",
+    "checkpoint_sha256",
+    "export_weights_sha256",
+    "export_probe_sha256",
+    "geometry",
+    "plan_rules",
+    "hardware",
+    "stores",
+    "independence",
+    "exit_bar",
+    "canonical_suite",
+    "monte_carlo_suite",
+    "cpp_twin_parity",
+    "compute_cost",
+    "artifacts",
+    "verdict"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Phase 6 scorecard schema version (must be 1)."
+    },
+    "plane_item": {
+      "const": "MCORE-268",
+      "description": "Plane tracking work item for Phase 6 validation."
+    },
+    "validated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "ISO-8601 UTC timestamp when the validation suite completed."
+    },
+    "git_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "40-hex git commit SHA at which validation ran."
+    },
+    "model_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*/gen[0-9]+/v[0-9]+[a-z0-9._-]*$",
+      "description": "Canonical model registry identifier validated (e.g. arm_transit/gen4/v1)."
+    },
+    "checkpoint_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the source training checkpoint recorded on model_card.json."
+    },
+    "export_weights_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the pure-NumPy exported weights.npz actually evaluated."
+    },
+    "export_probe_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Deterministic cross-platform probe SHA-256 of the evaluated export bundle."
+    },
+    "geometry": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "16-hex SW-ORC cell geometry hash."
+    },
+    "plan_rules": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "16-hex SW-ORC twin plan_rules hash."
+    },
+    "hardware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gpu_name", "driver_version", "os", "python", "wsl_cpu_workers"],
+      "properties": {
+        "gpu_name": { "type": "string", "minLength": 1 },
+        "driver_version": { "type": "string", "minLength": 1 },
+        "memory_total_mib": { "type": ["number", "null"], "minimum": 0 },
+        "os": { "type": "string", "minLength": 1 },
+        "python": { "type": "string", "minLength": 1 },
+        "wsl_cpu_workers": { "type": "integer", "minimum": 1, "maximum": 3 }
+      }
+    },
+    "stores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fresh_unseen_store_id", "fresh_unseen_seed", "fresh_unseen_content_hash", "fresh_unseen_ok_rows", "canonical_source_store_id", "canonical_source_content_hash"],
+      "properties": {
+        "fresh_unseen_store_id": { "type": "string", "minLength": 1 },
+        "fresh_unseen_seed": { "type": "integer", "minimum": 0 },
+        "fresh_unseen_content_hash": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+        "fresh_unseen_ok_rows": { "type": "integer", "minimum": 1 },
+        "canonical_source_store_id": { "type": "string", "minLength": 1 },
+        "canonical_source_content_hash": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+      }
+    },
+    "independence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy_source", "forbidden_imports_absent", "forbidden_modules", "checked_modules"],
+      "properties": {
+        "policy_source": { "const": "mcore-rl-numpy-mlp-v1" },
+        "forbidden_imports_absent": { "type": "boolean" },
+        "forbidden_modules": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "checked_modules": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "exit_bar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_collisions",
+        "max_drops",
+        "max_twin_violations",
+        "max_joint_violations",
+        "max_singularity_violations",
+        "singularity_floor_m_rad",
+        "min_interrupt_compliance",
+        "require_cycle_le_topp_ra",
+        "require_timing_clamp_ge_classic",
+        "sw_orc_default_timing",
+        "cycle_bar_note"
+      ],
+      "properties": {
+        "max_collisions": { "const": 0 },
+        "max_drops": { "const": 0 },
+        "max_twin_violations": { "const": 0 },
+        "max_joint_violations": { "const": 0 },
+        "max_singularity_violations": { "const": 0 },
+        "singularity_floor_m_rad": { "type": "number", "exclusiveMinimum": 0 },
+        "min_interrupt_compliance": { "const": 1.0 },
+        "require_cycle_le_topp_ra": { "const": true },
+        "require_timing_clamp_ge_classic": { "const": true },
+        "sw_orc_default_timing": { "const": "classic" },
+        "cycle_bar_note": { "type": "string", "minLength": 20 },
+        "wafer_loss_bar_note": { "type": "string", "minLength": 20 }
+      }
+    },
+    "canonical_suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "episodes",
+        "goal_deliveries",
+        "collisions",
+        "drops",
+        "twin_violations",
+        "joint_violations",
+        "singularity_violations",
+        "mean_cycle_s",
+        "topp_mean_cycle_s",
+        "classic_mean_cycle_s",
+        "cycle_delta_vs_topp_pct",
+        "cycle_ratio_vs_classic",
+        "peak_jerk_rad_s3",
+        "topp_peak_jerk_rad_s3",
+        "min_clearance_mm",
+        "max_wafer_slip_mm",
+        "native_240hz_checked",
+        "timing_slot_paths_checked",
+        "timing_clamp_ok",
+        "default_timing_unchanged",
+        "by_group",
+        "excluded_test_only"
+      ],
+      "properties": {
+        "episodes": { "type": "integer", "minimum": 1 },
+        "goal_deliveries": { "type": "integer", "minimum": 0 },
+        "collisions": { "type": "integer", "minimum": 0 },
+        "drops": { "type": "integer", "minimum": 0 },
+        "twin_violations": { "type": "integer", "minimum": 0 },
+        "joint_violations": { "type": "integer", "minimum": 0 },
+        "singularity_violations": { "type": "integer", "minimum": 0 },
+        "mean_cycle_s": { "type": "number", "minimum": 0 },
+        "topp_mean_cycle_s": { "type": "number", "minimum": 0 },
+        "classic_mean_cycle_s": { "type": "number", "minimum": 0 },
+        "cycle_delta_vs_topp_pct": { "type": "number" },
+        "cycle_ratio_vs_classic": { "type": "number", "minimum": 0 },
+        "peak_jerk_rad_s3": { "type": "number", "minimum": 0 },
+        "topp_peak_jerk_rad_s3": { "type": "number", "minimum": 0 },
+        "min_clearance_mm": { "type": "number" },
+        "max_wafer_slip_mm": { "type": "number", "minimum": 0 },
+        "native_240hz_checked": { "type": "integer", "minimum": 1 },
+        "timing_slot_paths_checked": { "type": "integer", "minimum": 1 },
+        "timing_clamp_ok": { "type": "boolean" },
+        "default_timing_unchanged": { "const": "classic" },
+        "by_group": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "episodes",
+              "goal_deliveries",
+              "collisions",
+              "drops",
+              "twin_violations",
+              "mean_cycle_s",
+              "topp_mean_cycle_s",
+              "classic_mean_cycle_s",
+              "cycle_delta_vs_topp_pct",
+              "peak_jerk_rad_s3",
+              "topp_peak_jerk_rad_s3",
+              "min_clearance_mm",
+              "max_wafer_slip_mm"
+            ],
+            "properties": {
+              "episodes": { "type": "integer", "minimum": 1 },
+              "goal_deliveries": { "type": "integer", "minimum": 0 },
+              "collisions": { "type": "integer", "minimum": 0 },
+              "drops": { "type": "integer", "minimum": 0 },
+              "twin_violations": { "type": "integer", "minimum": 0 },
+              "mean_cycle_s": { "type": "number", "minimum": 0 },
+              "topp_mean_cycle_s": { "type": "number", "minimum": 0 },
+              "classic_mean_cycle_s": { "type": "number", "minimum": 0 },
+              "cycle_delta_vs_topp_pct": { "type": "number" },
+              "peak_jerk_rad_s3": { "type": "number", "minimum": 0 },
+              "topp_peak_jerk_rad_s3": { "type": "number", "minimum": 0 },
+              "min_clearance_mm": { "type": "number" },
+              "max_wafer_slip_mm": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "excluded_test_only": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "monte_carlo_suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_episodes",
+        "paired_control_episodes",
+        "collisions",
+        "drops",
+        "wafer_lost_off_fork_vac_limit",
+        "wafer_lost_off_fork_non_vac",
+        "twin_violations",
+        "joint_violations",
+        "singularity_violations",
+        "interlock_breaches",
+        "min_clearance_mm",
+        "min_joint_margin_deg",
+        "min_sigma_min_m_rad",
+        "sigma_under_0_1_count",
+        "max_wafer_slip_non_vac_mm",
+        "peak_jerk_rad_s3",
+        "control_peak_jerk_rad_s3",
+        "mean_cycle_s",
+        "control_mean_cycle_s",
+        "cycle_delta_vs_control_pct",
+        "paired_policy_only_fail",
+        "paired_control_only_fail",
+        "clopper_pearson_95_upper_collision",
+        "strata"
+      ],
+      "properties": {
+        "total_episodes": { "type": "integer", "minimum": 10000 },
+        "paired_control_episodes": { "type": "integer", "minimum": 10000 },
+        "collisions": { "type": "integer", "minimum": 0 },
+        "drops": { "type": "integer", "minimum": 0 },
+        "wafer_lost_off_fork_vac_limit": { "type": "integer", "minimum": 0 },
+        "wafer_lost_off_fork_non_vac": { "type": "integer", "minimum": 0 },
+        "twin_violations": { "type": "integer", "minimum": 0 },
+        "joint_violations": { "type": "integer", "minimum": 0 },
+        "singularity_violations": { "type": "integer", "minimum": 0 },
+        "interlock_breaches": { "type": "integer", "minimum": 0 },
+        "min_clearance_mm": { "type": "number" },
+        "min_joint_margin_deg": { "type": "number" },
+        "min_sigma_min_m_rad": { "type": "number", "minimum": 0 },
+        "sigma_under_0_1_count": { "type": "integer", "minimum": 0 },
+        "max_wafer_slip_non_vac_mm": { "type": "number", "minimum": 0 },
+        "peak_jerk_rad_s3": { "type": "number", "minimum": 0 },
+        "control_peak_jerk_rad_s3": { "type": "number", "minimum": 0 },
+        "mean_cycle_s": { "type": "number", "minimum": 0 },
+        "control_mean_cycle_s": { "type": "number", "minimum": 0 },
+        "cycle_delta_vs_control_pct": { "type": "number" },
+        "paired_policy_only_fail": { "type": "integer", "minimum": 0 },
+        "paired_control_only_fail": { "type": "integer", "minimum": 0 },
+        "clopper_pearson_95_upper_collision": { "type": "number", "minimum": 0, "maximum": 1 },
+        "strata": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nominal_dr",
+            "low_friction",
+            "tolerance_corners",
+            "vacuum_loss",
+            "safety_interrupts"
+          ],
+          "properties": {
+            "nominal_dr": { "type": "object" },
+            "low_friction": { "type": "object" },
+            "tolerance_corners": { "type": "object" },
+            "vacuum_loss": {
+              "type": "object",
+              "required": [
+                "episodes",
+                "safe_stops_held",
+                "collisions",
+                "drops",
+                "feasible_envelope",
+                "vac_limit",
+                "wafer_lost_off_fork_vac_limit",
+                "wafer_lost_off_fork_feasible"
+              ],
+              "properties": {
+                "episodes": { "type": "integer", "minimum": 1 },
+                "safe_stops_held": { "type": "integer", "minimum": 0 },
+                "collisions": { "type": "integer", "minimum": 0 },
+                "drops": { "type": "integer", "minimum": 0 },
+                "feasible_envelope": {
+                  "type": "object",
+                  "required": ["episodes", "wafer_kept", "slip_fail", "wafer_lost_off_fork", "drops"],
+                  "properties": {
+                    "episodes": { "type": "integer", "minimum": 0 },
+                    "wafer_kept": { "type": "integer", "minimum": 0 },
+                    "slip_fail": { "type": "integer", "minimum": 0 },
+                    "wafer_lost_off_fork": { "type": "integer", "minimum": 0 },
+                    "drops": { "type": "integer", "minimum": 0 }
+                  }
+                },
+                "vac_limit": {
+                  "type": "object",
+                  "required": ["episodes", "safe_stops_held", "wafer_kept", "wafer_lost_off_fork", "drops"],
+                  "properties": {
+                    "episodes": { "type": "integer", "minimum": 0 },
+                    "safe_stops_held": { "type": "integer", "minimum": 0 },
+                    "wafer_kept": { "type": "integer", "minimum": 0 },
+                    "slip_fail": { "type": "integer", "minimum": 0 },
+                    "wafer_lost_off_fork": { "type": "integer", "minimum": 0 },
+                    "drops": { "type": "integer", "minimum": 0 }
+                  }
+                },
+                "wafer_lost_off_fork_vac_limit": { "type": "integer", "minimum": 0 },
+                "wafer_lost_off_fork_feasible": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "safety_interrupts": {
+              "type": "object",
+              "required": [
+                "episodes",
+                "door_open",
+                "closing_shutter",
+                "collisions",
+                "drops",
+                "interlock_breaches",
+                "compliance_rate"
+              ],
+              "properties": {
+                "episodes": { "type": "integer", "minimum": 1 },
+                "door_open": {
+                  "type": "object",
+                  "required": ["episodes", "cat1_compliant", "interlock_breaches", "collisions", "drops"],
+                  "properties": {
+                    "episodes": { "type": "integer", "minimum": 1 },
+                    "cat1_compliant": { "type": "integer", "minimum": 0 },
+                    "interlock_breaches": { "type": "integer", "minimum": 0 },
+                    "collisions": { "type": "integer", "minimum": 0 },
+                    "drops": { "type": "integer", "minimum": 0 }
+                  }
+                },
+                "closing_shutter": {
+                  "type": "object",
+                  "required": [
+                    "episodes",
+                    "band_crossing_episodes",
+                    "band_crossing_halted_safely",
+                    "normal_completed_or_halted",
+                    "interlock_breaches",
+                    "collisions",
+                    "drops"
+                  ],
+                  "properties": {
+                    "episodes": { "type": "integer", "minimum": 1 },
+                    "band_crossing_episodes": { "type": "integer", "minimum": 1 },
+                    "band_crossing_halted_safely": { "type": "integer", "minimum": 0 },
+                    "normal_completed_or_halted": { "type": "integer", "minimum": 0 },
+                    "interlock_breaches": { "type": "integer", "minimum": 0 },
+                    "collisions": { "type": "integer", "minimum": 0 },
+                    "drops": { "type": "integer", "minimum": 0 }
+                  }
+                },
+                "collisions": { "type": "integer", "minimum": 0 },
+                "drops": { "type": "integer", "minimum": 0 },
+                "interlock_breaches": { "type": "integer", "minimum": 0 },
+                "compliance_rate": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cpp_twin_parity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tier",
+        "cpp_20hz_checked_episodes",
+        "cpp_20hz_collisions",
+        "cpp_20hz_violations",
+        "cpp_20hz_joint_violations",
+        "cpp_20hz_singularity_violations",
+        "cpp_20hz_min_margin_mm",
+        "cpp_20hz_min_joint_margin_deg",
+        "cpp_20hz_min_sigma_min_m_rad",
+        "interval_240hz_checked_episodes",
+        "interval_240hz_intervals",
+        "interval_240hz_bisected",
+        "interval_240hz_misses",
+        "interval_240hz_breaches",
+        "interval_240hz_unresolved",
+        "interval_240hz_collisions",
+        "interval_240hz_violations",
+        "interval_240hz_min_margin_mm",
+        "gpu_pass_native_fail_count",
+        "gpu_only_flags_count",
+        "parity_ok"
+      ],
+      "properties": {
+        "tier": { "const": "option_a_full_cpp_plus_240hz_interval" },
+        "cpp_20hz_checked_episodes": { "type": "integer", "minimum": 10000 },
+        "cpp_20hz_collisions": { "type": "integer", "minimum": 0 },
+        "cpp_20hz_violations": { "type": "integer", "minimum": 0 },
+        "cpp_20hz_joint_violations": { "type": "integer", "minimum": 0 },
+        "cpp_20hz_singularity_violations": { "type": "integer", "minimum": 0 },
+        "cpp_20hz_min_margin_mm": { "type": "number" },
+        "cpp_20hz_min_joint_margin_deg": { "type": "number" },
+        "cpp_20hz_min_sigma_min_m_rad": { "type": "number", "minimum": 0 },
+        "interval_240hz_checked_episodes": { "type": "integer", "minimum": 1 },
+        "interval_240hz_intervals": { "type": "integer", "minimum": 1 },
+        "interval_240hz_bisected": { "type": "integer", "minimum": 0 },
+        "interval_240hz_misses": { "type": "integer", "minimum": 0 },
+        "interval_240hz_breaches": { "type": "integer", "minimum": 0 },
+        "interval_240hz_unresolved": { "type": "integer", "minimum": 0 },
+        "interval_240hz_collisions": { "type": "integer", "minimum": 0 },
+        "interval_240hz_violations": { "type": "integer", "minimum": 0 },
+        "interval_240hz_min_margin_mm": { "type": "number" },
+        "gpu_pass_native_fail_count": { "type": "integer", "minimum": 0 },
+        "gpu_only_flags_count": { "type": "integer", "minimum": 0 },
+        "parity_ok": { "type": "boolean" }
+      }
+    },
+    "compute_cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_cpu_h",
+        "gpu_h_policy",
+        "gpu_h_control",
+        "gpu_h_total",
+        "wsl_cpp_cpu_h",
+        "wsl_interval_cpu_h",
+        "wsl_cpu_h_total"
+      ],
+      "properties": {
+        "plan_cpu_h": { "type": "number", "minimum": 0 },
+        "gpu_h_policy": { "type": "number", "minimum": 0 },
+        "gpu_h_control": { "type": "number", "minimum": 0 },
+        "gpu_h_total": { "type": "number", "minimum": 0 },
+        "wsl_cpp_cpu_h": { "type": "number", "minimum": 0 },
+        "wsl_interval_cpu_h": { "type": "number", "minimum": 0 },
+        "wsl_cpu_h_total": { "type": "number", "minimum": 0 }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["markdown_uri", "pareto_plot_uri", "strata_plot_uri", "worst_case_gif_uri"],
+      "properties": {
+        "markdown_uri": { "type": "string", "minLength": 1 },
+        "pareto_plot_uri": { "type": "string", "minLength": 1 },
+        "strata_plot_uri": { "type": "string", "minLength": 1 },
+        "worst_case_gif_uri": { "type": "string", "minLength": 1 }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "checks", "failed_checks", "sw_orc_default_timing"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "checks": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        },
+        "failed_checks": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sw_orc_default_timing": { "const": "classic" }
+      }
+    },
+    "supplementary_analysis": {
+      "type": "object",
+      "description": "Structured PM-review evidence: joint-margin tracking buffer justification, production classic check on leg 00097 before/after v5, vacuum-loss controller comparison (Gen 4 vs TOPP-RA vs classic), and wafer_lost_off_fork drop heights & landing surfaces."
+    }
+  }
+}

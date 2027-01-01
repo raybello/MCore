@@ -7,7 +7,7 @@
   "stage": "candidate",
   "legacy_pre_schema_v1": true,
   "geometry": "fbef6b459b9172db",
-  "plan_rules": "dede1cecd902ca7a",
+  "plan_rules": "a39337dcd969a23a",
   "trained_at_hashes": {
     "geometry": "fbef6b459b9172db",
     "plan_rules": "dede1cecd902ca7a"
@@ -97,15 +97,31 @@
     "format": "mcore-rl-numpy-mlp-v1",
     "slot": "rl-policy",
     "uri": "models/arm_transit/gen4/v1/export/policy_export.json",
-    "manifest_sha256": "b2475af5c8f918229df4c23149b0ee2f174c671d9146a609f008abe0cbe7f135",
+    "manifest_sha256": "44ef644da60136ee1607f66922763b5bcdf008a2e43b3f07d4b3fad15aa5b485",
     "weights_uri": "models/arm_transit/gen4/v1/export/weights.npz",
     "weights_sha256": "df538c593f1cd7779810346d86f472b4a4b35b0a0b78e2b97d17602853447ccf",
     "weights_bytes": 448320,
     "deterministic_probe_sha256": "91ddceebe1d6ee95acd41b456aa3233a4af0c073323fc5a5b43cd15cffdfcab6"
   },
-  "phase6_validation": null,
+  "phase6_validation": {
+    "passed": true,
+    "scorecard_uri": "benchmarks/p6_validation_gen4_v1.json",
+    "scorecard_sha256": "940c485e8fb91f7bd08651d6d90e0b0ef4cb45a7911c2f4f5ac9df7c4f05e1f1",
+    "validated_at": "2027-01-01T19:14:47+00:00",
+    "geometry": "fbef6b459b9172db",
+    "plan_rules": "a39337dcd969a23a"
+  },
   "not_recorded": {
     "hardware": "not_recorded: nvidia-smi/host telemetry was not captured in pre-schema-v1 run gen4_pr2_it849",
     "usd_manifest_sha256": "not_recorded: pre-schema-v1 run gen4_pr2_it849 did not stamp benchmarks/p1_usd_manifest.json sha256"
+  },
+  "plan_rules_compatibility": {
+    "from_plan_rules": "dede1cecd902ca7a",
+    "to_plan_rules": "a39337dcd969a23a",
+    "geometry": "fbef6b459b9172db",
+    "certificate_uri": "models/arm_transit/gen4/v1/v4_to_v5_compatibility.json",
+    "certificate_sha256": "5d0828827ce0172c790bc3ac744939d815be1c94a8fd819a211082716ad852f8",
+    "strict_subset": true,
+    "certified_at": "2026-12-29T13:22:00+00:00"
   }
 }

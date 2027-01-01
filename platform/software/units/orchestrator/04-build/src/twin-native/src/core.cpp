@@ -124,6 +124,8 @@ struct Model {
   double flange_z, deck_z_m, fork_crank;
   Eigen::Matrix3d r_fp = Eigen::Matrix3d::Identity();  // flange -> ARM-WEE paddle frame (kinematics.R_FLANGE_PADDLE)
   double tilt_cos_plan = -2.0;  // planner: cos(paddle tilt bound - plan margin) with a wafer; -2 = no bound
+  // planner tracking buffer [deg] added to rules.joint_margin_deg (Twin.JOINT_PLAN_MARGIN_DEG; MCORE-268)
+  double joint_plan_margin = 0.0;
   // planner margin [mm] on every rule (twin.yaml rules.plan_margin_mm, set from Twin.PLAN_MARGIN; MCORE-266 /
   // MCORE-273): NaN until the Python side sets it, so the planner never runs on a stale built-in value
   double plan_margin = std::numeric_limits<double>::quiet_NaN();
@@ -1234,7 +1236,7 @@ static bool closer_than(const Mesh *a, const coal::Transform3s &ta, const Mesh *
 static bool pose_ok(const Model &M, const Ctx &c, const Q &q) {
   if (std::isnan(M.plan_margin)) throw std::runtime_error("Model.plan_margin not set (twin.yaml rules.plan_margin_mm)");
   const double PLAN_MARGIN = M.plan_margin;
-  if (joint_margin(M, q) < c.joint_margin) return false;
+  if (joint_margin(M, q) < c.joint_margin + M.joint_plan_margin) return false;
   std::array<Mat4, 7> fr = fk(M, to_rad(q));
   if (c.wafer && c.tool == 0 && M.tilt_cos_plan > -1.5) {  // paddle tilt bound with a wafer (Twin.pose_ok, MCORE-266)
     if ((flange_of(M, fr).block<3, 3>(0, 0) * M.r_fp)(2, 2) < M.tilt_cos_plan) return false;
@@ -1385,8 +1387,8 @@ static std::optional<std::vector<Q>> rrt_connect(const Model &M, const Ctx &c, c
   };
   Q lo, hi, blo, bhi;
   for (int j = 0; j < 6; ++j) {
-    lo[j] = M.q_lo[j] / D2R + 10.0;  // MARGIN, the ICD-03 joint-margin rule
-    hi[j] = M.q_hi[j] / D2R - 10.0;
+    lo[j] = M.q_lo[j] / D2R + c.joint_margin + M.joint_plan_margin;  // ICD-03 joint-margin rule + planner buffer
+    hi[j] = M.q_hi[j] / D2R - c.joint_margin - M.joint_plan_margin;
     blo[j] = std::max(std::min(start[j], goal[j]) - 60.0, lo[j]);
     bhi[j] = std::min(std::max(start[j], goal[j]) + 60.0, hi[j]);
   }
@@ -1477,7 +1479,7 @@ PYBIND11_MODULE(_core, mod) {
   py::class_<Model>(mod, "Model")
       .def(py::init<>())
 #define F(n) .def_readwrite(#n, &Model::n)
-      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(plan_margin) F(self_plan_margin) F(refine_extra) F(self_margins) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
+      F(mount) F(fixed) F(axes) F(flange_z) F(deck_z_m) F(fork_crank) F(r_fp) F(tilt_cos_plan) F(joint_plan_margin) F(plan_margin) F(self_plan_margin) F(refine_extra) F(self_margins) F(q_lo) F(q_hi) F(t_tcp) F(moving) F(statics)
       F(links);
 #undef F
 

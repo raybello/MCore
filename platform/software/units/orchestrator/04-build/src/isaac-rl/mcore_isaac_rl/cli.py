@@ -23,6 +23,7 @@ from .framework.lifecycle import (
     validate_model_card,
     validate_registry,
 )
+from .framework.phase6_validator import check_scorecard_file, record_phase6_validation
 from .framework.pipeline import (
     _stage_gate,
     _stage_publish,
@@ -48,7 +49,7 @@ class _FixedHelpFormatter(argparse.HelpFormatter):
     """Deterministic help formatter independent of terminal width and OS."""
 
     def __init__(self, prog: str) -> None:
-        super().__init__(prog, width=110)
+        super().__init__(prog, width=128)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -318,6 +319,37 @@ def build_parser() -> argparse.ArgumentParser:
         help="Fail --verify-only if the raw .pt checkpoint is not present on this host.",
     )
     p_repro.add_argument("--run-id", default=None, help="Optional run ID when executing full reproduction.")
+
+    # validate (Phase 6 independent validation, MCORE-268)
+    p_val = sub.add_parser(
+        "validate",
+        help=(
+            "Phase 6 independent validation (MCORE-268): check or record schema-validated scorecards "
+            "into model_card.json phase6_validation (never modifies stage or mcore_orc.timing.DEFAULT)."
+        ),
+        **_fc,
+    )
+    vsub = p_val.add_subparsers(dest="validate_cmd", required=True)
+
+    p_vchk = vsub.add_parser(
+        "check",
+        help="CPU-only CI validation of a Phase 6 scorecard JSON against phase6_scorecard.schema.json.",
+        **_fc,
+    )
+    p_vchk.add_argument("scorecard", type=Path, help="Path to Phase 6 scorecard JSON.")
+    p_vchk.add_argument("--json", action="store_true", help="Print structured JSON.")
+
+    p_vrec = vsub.add_parser(
+        "record",
+        help=(
+            "Validate a Phase 6 scorecard and record phase6_validation on model_card.json. "
+            "Leaves model stage unchanged and never modifies mcore_orc.timing.DEFAULT ('classic')."
+        ),
+        **_fc,
+    )
+    p_vrec.add_argument("model_id", help="Registered model ID (<task>/gen<N>/<version>).")
+    p_vrec.add_argument("scorecard", type=Path, help="Path to Phase 6 scorecard JSON.")
+    p_vrec.add_argument("--json", action="store_true", help="Print structured JSON.")
 
     # docs
     p_docs = sub.add_parser(
@@ -645,6 +677,21 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(json.dumps(res, indent=2))
         return 0 if res["ok"] else 1
+
+    if args.command == "validate":
+        if args.validate_cmd == "check":
+            res = check_scorecard_file(args.scorecard)
+            print(json.dumps(res, indent=2))
+            return 0 if res["ok"] and res["passed"] else 1
+        if args.validate_cmd == "record":
+            res = record_phase6_validation(
+                args.model_id,
+                args.scorecard,
+                pkg_root=PKG_ROOT,
+                repo_root=root,
+            )
+            print(json.dumps(res, indent=2))
+            return 0 if res["ok"] else 1
 
     if args.command == "docs" and args.docs_cmd == "generate":
         target_dir = args.out_dir or (root / "docs" / "simulation" / "framework")

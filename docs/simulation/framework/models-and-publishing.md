@@ -60,7 +60,7 @@ Lifecycle transitions are audited in `isaac-rl/models/<task>/registry_state.json
 | Transition | Enforced guardrails |
 |---|---|
 | `staging -> candidate` | Valid `model_manifest.schema.json`, fresh checkout `(geometry, plan_rules)` hashes, intact parent lineage, Phase 4 `gate_results.passed == true` (non-smoke), verified pure-NumPy export + `deterministic_probe_sha256` |
-| `candidate -> production` | All `candidate` checks plus committed SW-ORC export bundle and verified Phase 6 scorecard (`phase6_validation.passed == true`, matching `scorecard_sha256` and fresh twin hashes) |
+| `candidate -> production` | All `candidate` checks plus committed SW-ORC export bundle and verified Phase 6 scorecard (`phase6_validation.passed == true`, validated against `phase6_scorecard.schema.json` with matching `scorecard_sha256` and fresh twin hashes; recorded via `mcore-rl validate record`) |
 | `rollback` (`candidate` or `production`) | Restores previous active model after re-verifying its manifest, fresh hashes, and export; appends a `rollback` entry without rewriting history |
 | `retire` | Marks superseded or stale-geometry models `retired` (kept for parent lineage; active `production` models must be rolled back first) |
 

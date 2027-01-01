@@ -19,6 +19,7 @@ import yaml
 
 SCHEMA_PATH = Path(__file__).resolve().parent / "experiment.schema.json"
 MODEL_SCHEMA_PATH = Path(__file__).resolve().parent / "model_manifest.schema.json"
+PHASE6_SCHEMA_PATH = Path(__file__).resolve().parent / "phase6_scorecard.schema.json"
 DEFAULT_STAGES: tuple[str, ...] = ("doctor", "data", "train", "gate", "publish", "render", "export")
 
 
@@ -38,6 +39,11 @@ def load_schema() -> dict[str, Any]:
 def load_model_schema() -> dict[str, Any]:
     """Load the committed Draft 2020-12 model manifest JSON Schema (MCORE-267)."""
     return json.loads(MODEL_SCHEMA_PATH.read_text(encoding="utf-8"))
+
+
+def load_phase6_schema() -> dict[str, Any]:
+    """Load the committed Draft 2020-12 Phase 6 validation scorecard JSON Schema (MCORE-268)."""
+    return json.loads(PHASE6_SCHEMA_PATH.read_text(encoding="utf-8"))
 
 
 def _matches_type(value: Any, expected: str) -> bool:
@@ -139,6 +145,15 @@ def validate_model_manifest(doc: Any, schema: dict[str, Any] | None = None) -> N
     _validate_node(doc, sch, "$", errors)
     if errors:
         raise SchemaValidationError(errors, title="Model manifest validation failed")
+
+
+def validate_phase6_scorecard(doc: Any, schema: dict[str, Any] | None = None) -> None:
+    """Validate ``doc`` against ``phase6_scorecard.schema.json``; raise ``SchemaValidationError`` on error."""
+    sch = load_phase6_schema() if schema is None else schema
+    errors: list[str] = []
+    _validate_node(doc, sch, "$", errors)
+    if errors:
+        raise SchemaValidationError(errors, title="Phase 6 scorecard validation failed")
 
 
 def _apply_defaults(node: Any, schema: dict[str, Any]) -> Any:

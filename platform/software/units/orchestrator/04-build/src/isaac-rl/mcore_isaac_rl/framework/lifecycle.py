@@ -53,7 +53,7 @@ from .registries import (
     store_dir,
 )
 from .runtime import query_gpu
-from .schema import SchemaValidationError, load_experiment, validate_model_manifest
+from .schema import SchemaValidationError, load_experiment, validate_model_manifest, validate_phase6_scorecard
 
 LEGACY_NULLABLE_PROVENANCE_FIELDS: tuple[str, ...] = (
     "run_id",
@@ -336,14 +336,63 @@ def validate_model_card(
     if "orca/workspaces/" in norm_uri or norm_uri.startswith(".work/"):
         errors.append(f"{model_id!r}: weights_uri points inside a temporary worktree ({card.weights_uri!r})")
 
-    # Twin hash freshness
+    # Twin hash freshness & plan-rules compatibility certificate (MCORE-268)
     target = dict(want_hashes) if want_hashes is not None else current_twin_hashes(root)
+    trained_geom = (card.trained_at_hashes or {}).get("geometry")
+    trained_rules = (card.trained_at_hashes or {}).get("plan_rules")
     hashes_fresh = card.geometry == target["geometry"] and card.plan_rules == target["plan_rules"]
     if check_hashes_fresh and not hashes_fresh:
         errors.append(
             f"{model_id!r}: stale twin hashes geometry={card.geometry!r}/plan_rules={card.plan_rules!r} "
             f"vs checkout geometry={target['geometry']!r}/plan_rules={target['plan_rules']!r}"
         )
+    if trained_rules and card.plan_rules != trained_rules:
+        compat = card.plan_rules_compatibility
+        if not isinstance(compat, dict):
+            errors.append(
+                f"{model_id!r}: plan_rules={card.plan_rules!r} differs from trained_at_hashes.plan_rules="
+                f"{trained_rules!r} without a verified plan_rules_compatibility certificate"
+            )
+        else:
+            cert_p = _resolve_pkg_path(str(compat.get("certificate_uri", "")), pkg)
+            if not cert_p.is_file():
+                errors.append(
+                    f"{model_id!r}: plan_rules_compatibility certificate not found at {cert_p}"
+                )
+            elif sha256_lf_file(cert_p) != compat.get("certificate_sha256"):
+                errors.append(
+                    f"{model_id!r}: plan_rules_compatibility certificate_sha256 mismatch for "
+                    f"{compat.get('certificate_uri')}"
+                )
+            elif (
+                compat.get("geometry") != card.geometry
+                or (trained_geom and compat.get("geometry") != trained_geom)
+                or compat.get("from_plan_rules") != trained_rules
+                or compat.get("to_plan_rules") != card.plan_rules
+                or compat.get("strict_subset") is not True
+            ):
+                errors.append(
+                    f"{model_id!r}: plan_rules_compatibility metadata does not bridge "
+                    f"{trained_rules!r} -> {card.plan_rules!r} on geometry {card.geometry!r}"
+                )
+            else:
+                try:
+                    cert_doc = json.loads(cert_p.read_text(encoding="utf-8"))
+                    if (
+                        cert_doc.get("model_id") != model_id
+                        or cert_doc.get("geometry") != card.geometry
+                        or cert_doc.get("from_plan_rules") != trained_rules
+                        or cert_doc.get("to_plan_rules") != card.plan_rules
+                        or cert_doc.get("strict_subset") is not True
+                        or cert_doc.get("certified") is not True
+                    ):
+                        errors.append(
+                            f"{model_id!r}: plan_rules_compatibility certificate content invalid or not certified"
+                        )
+                except (json.JSONDecodeError, TypeError) as exc:
+                    errors.append(
+                        f"{model_id!r}: plan_rules_compatibility certificate JSON error: {exc}"
+                    )
 
     # Scorecard file hash check
     if card.scorecard_uri:
@@ -361,6 +410,19 @@ def validate_model_card(
             errors.append(f"{model_id!r}: phase6_validation scorecard not found at {p6_p}")
         elif sha256_lf_file(p6_p) != p6["scorecard_sha256"]:
             errors.append(f"{model_id!r}: phase6_validation scorecard_sha256 mismatch for {p6['scorecard_uri']}")
+        else:
+            try:
+                p6_doc = json.loads(p6_p.read_text(encoding="utf-8"))
+                if isinstance(p6_doc, dict) and (
+                    p6_doc.get("plane_item") == "MCORE-268" or p6_doc.get("schema_version") == 1
+                ):
+                    validate_phase6_scorecard(p6_doc)
+                    if bool(p6_doc.get("verdict", {}).get("passed")) != bool(p6["passed"]):
+                        errors.append(
+                            f"{model_id!r}: phase6_validation.passed disagrees with scorecard verdict"
+                        )
+            except (json.JSONDecodeError, SchemaValidationError) as exc:
+                errors.append(f"{model_id!r}: phase6_validation scorecard schema check failed: {exc}")
 
     # Export bundle verification
     export_check: dict[str, Any] | None = None
@@ -925,7 +987,7 @@ def reproduce_model(
     # 1. Schema, lineage, scorecard, and export validation
     val = validate_model_card(
         model_id,
-        check_hashes_fresh=(card.stage != "retired"),
+        check_hashes_fresh=(card.stage in ("candidate", "production") or execute),
         verify_weights=require_checkpoint,
         verify_export=True,
         pkg_root=pkg,

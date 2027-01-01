@@ -361,10 +361,11 @@ class ModelCard:
     export_uri: str | None = None
     export: dict[str, Any] | None = None
     phase6_validation: dict[str, Any] | None = None
+    plan_rules_compatibility: dict[str, Any] | None = None
     not_recorded: dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out = {
             "schema_version": self.schema_version,
             "model_id": self.model_id,
             "task": self.task,
@@ -403,6 +404,9 @@ class ModelCard:
             "phase6_validation": dict(self.phase6_validation) if self.phase6_validation is not None else None,
             "not_recorded": dict(self.not_recorded),
         }
+        if self.plan_rules_compatibility is not None:
+            out["plan_rules_compatibility"] = dict(self.plan_rules_compatibility)
+        return out
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> ModelCard:
@@ -443,6 +447,9 @@ class ModelCard:
             export_uri=data.get("export_uri"),
             export=dict(data["export"]) if data.get("export") is not None else None,
             phase6_validation=dict(data["phase6_validation"]) if data.get("phase6_validation") is not None else None,
+            plan_rules_compatibility=(
+                dict(data["plan_rules_compatibility"]) if data.get("plan_rules_compatibility") is not None else None
+            ),
             not_recorded=dict(data.get("not_recorded") or {}),
         )
 

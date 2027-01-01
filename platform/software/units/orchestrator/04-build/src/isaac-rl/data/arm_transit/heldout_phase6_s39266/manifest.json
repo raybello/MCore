@@ -1,0 +1,35 @@
+{
+  "store_id": "heldout_phase6_s39266",
+  "task": "arm_transit",
+  "geometry": "fbef6b459b9172db",
+  "plan_rules": "a39337dcd969a23a",
+  "planner": "p4_refs.py plan (split=heldout, for_gen=4, zones=True, PLAN_RULES_VERSION=5, JOINT_PLAN_MARGIN_DEG=1.0)",
+  "certificate": "mcore_twin_native interval proof (0.05 mm) + near-pair certificate",
+  "seeds": {
+    "seed": 39266,
+    "n": 200,
+    "split": "heldout",
+    "mode": "plan",
+    "for_gen": 4
+  },
+  "counts": {
+    "total_rows": 200,
+    "ok_rows": 181,
+    "by_status": {
+      "ok": 181,
+      "plan_failed": 19
+    }
+  },
+  "files": {
+    "heldout_v5.jsonl": {
+      "path": "heldout_v5.jsonl",
+      "sha256": "51fc97903c81bcd2d1d61a3fbf2c6e8f0f74c41526072d689cd47fd75e812891",
+      "bytes": 295722,
+      "rows": 200,
+      "archive_path": "C:\\Users\\raymo\\mcore-artifacts\\isaac-rl\\data\\arm_transit\\heldout_phase6_s39266\\heldout_v5.jsonl"
+    }
+  },
+  "content_hash": "ac713d41d4c26419",
+  "created_at": "2026-12-29T13:22:00+00:00",
+  "notes": "Fresh unseen held-out store (seed=39266) updated under PLAN_RULES_VERSION=5 (JOINT_PLAN_MARGIN_DEG=1.0 deg). 179/181 ok legs byte-identical to v4 archive heldout.jsonl (sha256 05f2d5e3f3ca5a212f96c565808696a41389671bd1e63ff4c7a6f09df2a346e1, content_hash db29f9f94e183c69); only heldout-rnd-39266-00097 and heldout-rnd-39266-00145 replanned under v5."
+}
