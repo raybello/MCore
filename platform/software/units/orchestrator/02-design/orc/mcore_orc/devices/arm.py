@@ -108,13 +108,18 @@ class ArmSim:
         self.torque = on
         self.torque_log.append((t, "on" if on else "off"))
 
-    def plan(self, path: list[np.ndarray], speed_mm_s: float, slow_zone: bool = False) -> None:
+    def plan(self, path: list[np.ndarray], speed_mm_s: float, slow_zone: bool = False,
+             durations_override: list[float] | None = None) -> None:
         if not self.torque:
             raise RuntimeError("ArmSim: move commanded with the servos disabled")
         pts = [self.q] + [np.asarray(p, float) for p in path]
         # the selected timing, every segment clamped to its speed-class cap (timing.segment_durations, design 7;
         # includes SLOW_ZONE_V_RAD_S = 0.12 rad/s when slow_zone is True)
-        durs = T.segment_durations(self.timing, pts, speed_mm_s, K.tool_model(self.tool), slow_zone=slow_zone)
+        floor = T.classic_durations(pts, speed_mm_s, K.tool_model(self.tool), slow_zone=slow_zone)
+        if durations_override is not None and len(durations_override) == len(floor):
+            durs = [max(float(d), f) for d, f in zip(durations_override, floor)]
+        else:
+            durs = T.segment_durations(self.timing, pts, speed_mm_s, K.tool_model(self.tool), slow_zone=slow_zone)
         self.traj = _Traj(pts, durs)
         self.stopped = False
 
@@ -235,7 +240,7 @@ class ArmDriver:
         self.b.tool = name
 
     async def move_path(self, path_deg: list[list[float]], speed_class: str = "free", timeout: float = 600.0,
-                        hold_at_end: bool = False) -> None:
+                        hold_at_end: bool = False, durations_override: list[float] | None = None) -> None:
         if self.b.fault:
             raise DeviceError(self.name, self.b.fault, FAULTS.get(self.b.fault, ""))
         self.slow_zone = speed_class in SLOW_ZONE_CLASSES   # the drive mode: settle integral on, 0.12 rad/s joint cap
@@ -257,7 +262,10 @@ class ArmDriver:
         q_rad_path = [K.rad(q) for q in path_deg]
         # Enforce the slow-zone joint-speed cap in the driver path (holds on both ArmSim and real backends).
         plan_fn = self.b.plan
-        if "slow_zone" in inspect.signature(plan_fn).parameters:
+        sig_params = inspect.signature(plan_fn).parameters
+        if "durations_override" in sig_params and "slow_zone" in sig_params:
+            plan_fn(q_rad_path, speed, slow_zone=self.slow_zone, durations_override=durations_override)
+        elif "slow_zone" in sig_params:
             plan_fn(q_rad_path, speed, slow_zone=self.slow_zone)
         else:
             plan_fn(q_rad_path, speed)

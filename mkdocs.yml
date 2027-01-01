@@ -123,8 +123,10 @@ extra:
       Training: simulation/framework/training.md
       Gates and exit bars: simulation/framework/gates.md
       Phase 6 validation: simulation/framework/validation.md
+      Runtime safety shield: simulation/framework/safety-shield.md
       Models and publishing: simulation/framework/models-and-publishing.md
       Using a policy in SW-ORC: simulation/framework/sw-orc-export.md
+      Sim-to-real commissioning: manuals/software/sim-to-real-commissioning.md
       Adding a new task: simulation/framework/adding-a-task.md
       Troubleshooting: simulation/framework/troubleshooting.md
       Design decisions: simulation/framework/decisions.md

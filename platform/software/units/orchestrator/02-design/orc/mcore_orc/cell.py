@@ -147,6 +147,14 @@ class Cell:
     planner: object = None  # planproc.PlanProcess: dry runs and step planning in their own process (MCORE-248)
     plan_cache: object = None  # plan_cache.PlanCache: safe dry-run cache (MCORE-256)
     motion_log: list | None = None  # during a run step: every twin check of the step, for the read-out (MCORE-261)
+    shield: object = None  # shield.RuntimeShield: deterministic runtime safety shield (MCORE-269)
+
+    def get_shield(self):
+        if self.shield is None:
+            from .shield import RuntimeShield
+            sim = bool(getattr(self.clock, "simulated", True)) if self.clock is not None else True
+            self.shield = RuntimeShield(self.twin, simulated=sim)
+        return self.shield
 
     def get_plan_cache(self):
         if self.plan_cache is None:
@@ -298,12 +306,55 @@ class Cell:
         self._motion_cache[key] = worst
         return worst
 
-    async def move_transit(self, path: list[list[float]]) -> None:
+    async def _shielded_move(self, path_deg: list[list[float]], speed_class: str, *, wafer: bool = False,
+                             own: tuple | None = None, contact_ok: object = False, existing_check=None,
+                             path_name: str = "") -> None:
+        """Verify every arm move through the deterministic runtime shield before commanding ARM-INT (MCORE-269)."""
+        if speed_class == "lead-in" or not path_deg:
+            await self.arm.move_path(path_deg, speed_class)
+            return
+        from .actions import StepError
+        from .shield import ShieldHoldError
+
+        sh = self.get_shield()
+        q0 = self.arm.state().q_deg
+        full_path = [list(q0)] + [list(q) for q in path_deg]
+        tool = self.flange_tool_name()
+        vac_on = bool(getattr(self.sensors, "paddle_valve", True)) if wafer else True
+        try:
+            dec = sh.verify_and_select(
+                full_path,
+                speed_class=speed_class,
+                tool=tool,
+                wafer=wafer,
+                vacuum_on=vac_on,
+                own_station=own,
+                contact_ok=contact_ok,
+                timing_model=self.arm.b.timing,
+                dry_run=False,
+                path_name=path_name,
+                timestamp_s=self.clock.now() if self.clock is not None else 0.0,
+                existing_check=existing_check,
+                check_disk_weights=False,
+                raise_on_hold=True,
+            )
+        except ShieldHoldError as exc:
+            self.arm.stop()
+            self.event("shield", exc.decision.as_dict())
+            self.alarm("SHIELD_HOLD", str(exc), path_name or "shield")
+            raise StepError("SHIELD_HOLD", str(exc)) from exc
+        if dec.status != "pass":
+            self.event("shield", dec.as_dict())
+        await self.arm.move_path(path_deg, speed_class, durations_override=dec.durations_s)
+
+    async def move_transit(self, path: list[list[float]], *, check=None, wafer: bool | None = None,
+                           own: tuple | None = None, path_name: str = "transit") -> None:
         """A transit, with its slow zones (MCORE-266 Q18, MCORE-261): the park-cradle approach and the rack docking
         approach at the flange tool's own slot run at the ``slow_zone`` class (100 mm/s TCP, 0.12 rad/s joint cap,
         settle integral on), after a 1.0 s ``lead-in`` rest both when entering a zone from free motion and when
         departing from rest inside a slow zone (s = 0); the rest runs free."""
         tool = self.flange_tool_name()
+        has_wafer = (self.model.wafer_at("PADDLE") is not None) if wafer is None else bool(wafer)
         tw = self.twin
         tw.sync_tools({n: t.location for n, t in self.model.tools.items()})
         q0 = self.arm.state().q_deg
@@ -312,14 +363,17 @@ class Cell:
         pts = sample_path([q0] + [list(q) for q in path], tclass, 4.0)   # dense, as the plan-mode check splits
         flags = [tw.slow_zone_at(q, tclass) for q in pts]
         if not any(flags):
-            await self.arm.move_path(path, "free")
+            await self._shielded_move(path, "free", wafer=has_wafer, own=own, existing_check=check,
+                                      path_name=path_name)
             return
         if not any(flags[1:]):
             # starts inside a slow zone (flags[0] True) and exits on the first sample: settle before moving
             await self.arm.move_path([self.arm.state().q_deg], "lead-in")
-            await self.arm.move_path(pts[1:2], "slow_zone")
+            await self._shielded_move(pts[1:2], "slow_zone", wafer=has_wafer, own=own, existing_check=check,
+                                      path_name=f"{path_name} (slow_zone)")
             if len(pts) > 2:
-                await self.arm.move_path(pts[2:], "free")
+                await self._shielded_move(pts[2:], "free", wafer=has_wafer, own=own, existing_check=check,
+                                          path_name=f"{path_name} (free)")
             return
         run, zone = [], flags[1]
         prev_zone = False   # False at s = 0 so departing from rest inside a slow zone also gets the 1.0 s lead-in
@@ -327,13 +381,15 @@ class Cell:
             if z != zone and run:
                 if zone and not prev_zone:
                     await self.arm.move_path([self.arm.state().q_deg], "lead-in")
-                await self.arm.move_path(run, "slow_zone" if zone else "free")
+                await self._shielded_move(run, "slow_zone" if zone else "free", wafer=has_wafer, own=own,
+                                          existing_check=check, path_name=path_name)
                 prev_zone, run, zone = zone, [], z
             run.append(q)
         if run:
             if zone and not prev_zone:
                 await self.arm.move_path([self.arm.state().q_deg], "lead-in")
-            await self.arm.move_path(run, "slow_zone" if zone else "free")
+            await self._shielded_move(run, "slow_zone" if zone else "free", wafer=has_wafer, own=own,
+                                      existing_check=check, path_name=path_name)
 
     def flange_tool_name(self) -> str | None:
         t = self.model.flange_tool()
@@ -667,9 +723,13 @@ class Cell:
                     from .actions import StepError
                     raise StepError("ORC_MOTION", f"transit to {plan.name}: twin check {chk.status}",
                                     motion=chk.as_dict())
-                await self.move_transit(via)
+                await self.move_transit(via, check=chk, wafer=self.model.wafer_at("PADDLE") is not None,
+                                        own=own, path_name=f"transit to {plan.name}")
                 continue
-            await self.arm.move_path(seg.q, seg.speed)
+            await self._shielded_move(seg.q, seg.speed, wafer=seg.wafer, own=(P.twin_station(plan.station),),
+                                      contact_ok="tool" if plan.tool == "none" else "seat",
+                                      existing_check=self.validate_plan(plan, lids=lids),
+                                      path_name=f"{plan.name}:{seg.label}")
         self.last_station = P.twin_station(plan.station)
 
     # ------------------------------------------------------------------ state snapshot (live stream)
@@ -687,6 +747,7 @@ class Cell:
             "wafers": {w.id: w.location for w in self.model.wafers.values()},
             "tools": {n: t.location for n, t in self.model.tools.items()},
             "alarms": [x.code for x in self.alarms if x.active],
+            "shield": self.get_shield().telemetry(active_timing=self.arm.timing),
         }
 
     async def refresh_station_state(self) -> None:

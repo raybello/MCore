@@ -27,6 +27,10 @@ test("login, live stream, 3D twin loaded, take control", async ({ app }) => {
   expect(s.amber).toEqual([]);
   await takeControl(app);
   await expect(app.getByTestId("packml-mode")).toContainText("Production");
+  // MCORE-269: runtime shield & policy telemetry panel visible on login (default classic)
+  await expect(app.getByTestId("shield-panel")).toBeVisible();
+  await expect(app.getByTestId("topbar-shield")).toBeVisible();
+  await expect(app.getByTestId("shield-policy")).toContainText("classic");
   // no named simulation exclusion is left (F10: ARM-INT park cradle, MCORE-240; F9, F11: layout E and F3: the ARM-WEE
   // fork in the twin, MCORE-38): the simulated cell runs the real-cell twin, so the status bar shows no exclusion item
   await expect(app.getByTestId("status-exclusions")).toHaveCount(0);
@@ -48,6 +52,12 @@ test("guided: dry run e2e-smoke, step-through with operator confirmation, then r
   await app.getByTestId("recipe-select").selectOption("e2e-smoke");
   await app.getByTestId("guided-dryrun").click();
   await expect(app.getByTestId("plan-status")).toHaveAttribute("data-status", "ok", { timeout: 900_000 });
+  // MCORE-269: dry-run preview shows shield status, active timing/policy, clearance and slip margins
+  await expect(app.getByTestId("dryrun-shield-preview")).toBeVisible();
+  await expect(app.getByTestId("dryrun-shield-status")).toHaveAttribute("data-status", "pass");
+  await expect(app.getByTestId("dryrun-shield-policy")).toContainText("classic");
+  await expect(app.getByTestId("dryrun-shield-margins")).toContainText("Clearance");
+  await expect(app.getByTestId("dryrun-shield-margins")).toContainText("Slip margin");
   await expect(app.getByTestId("tree-step-14")).toBeVisible();
   // the whole recipe, the held wafer included, clears the arm riser, pedestal, enclosure and deck: nothing highlighted
   const clean = await viewStats(app);

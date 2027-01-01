@@ -10,6 +10,9 @@ import {
   LogOut,
   Moon,
   Route,
+  ShieldAlert,
+  ShieldCheck,
+  ShieldOff,
   Sun,
   Unplug,
   Wifi,
@@ -28,7 +31,9 @@ import { Viewport } from "./Viewport";
 import { Player } from "./Player";
 import { StepInfoPanel } from "./StepInfoPanel";
 import { RobotPanel } from "./RobotPanel";
+import { ShieldTelemetryPanel } from "./ShieldPanel";
 import { SignalsPanel } from "./SignalsPanel";
+import { shieldLabel, shieldTone } from "@/lib/shield";
 import { GuidedPanel } from "./GuidedPanel";
 import { AdvancedPanel } from "./AdvancedPanel";
 import { SequenceEditor } from "./SequenceEditor";
@@ -97,6 +102,7 @@ export function Workbench() {
           <div className="side right" hidden={!panels.right}>
             {ws === "guided" ? <GuidedPanel /> : <AdvancedPanel />}
             <RobotPanel />
+            <ShieldTelemetryPanel />
             <SignalsPanel />
           </div>
         </div>
@@ -132,6 +138,9 @@ function TopBar() {
   const state = status?.packml.state ?? "unknown";
   const mode = status?.packml.mode;
   const dev = status?.safety.inputs?.key_dev_mode === true;
+  const sh = status?.shield;
+  const shStatus = sh?.status ?? "idle";
+  const shTone = shieldTone(shStatus);
   return (
     <header className="topbar">
       <div className="brand" style={{ paddingRight: 6 }}>
@@ -148,6 +157,16 @@ function TopBar() {
         <span className="k">Unit mode</span>
         <span className="v" data-testid="packml-mode">
           {mode ? MODE_LABEL[mode] : "-"}
+        </span>
+      </span>
+      <span
+        className="field-group"
+        title={sh?.safety_disclaimer ?? "Runtime motion shield (software verifier only, not IEC/UL 61010-1)"}
+      >
+        <span className="k">Shield</span>
+        <span className={`v tone-${shTone}`} data-testid="topbar-shield" data-status={shStatus}>
+          {shStatus === "hold" ? <ShieldOff aria-hidden /> : shStatus === "fallback" ? <ShieldAlert aria-hidden /> : <ShieldCheck aria-hidden />}
+          {shieldLabel(shStatus)}
         </span>
       </span>
       {dev && (

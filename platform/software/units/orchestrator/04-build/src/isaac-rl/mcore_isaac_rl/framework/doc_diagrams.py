@@ -327,6 +327,82 @@ def render_phase6_validation_svg() -> str:
     return "\n".join(out)
 
 
+def render_runtime_shield_svg() -> str:
+    """SVG diagram of the Phase 7 deterministic runtime safety shield decision flow (MCORE-269)."""
+    w, h = 940, 320
+    out = [SVG_HEAD.format(w=w, h=h, title="Phase 7 deterministic runtime safety shield decision flow")]
+    out.append(
+        '  <text x="24" y="30" class="title">'
+        "Deterministic Runtime Safety Shield Decision Flow (MCORE-269 · Pure-NumPy)</text>"
+    )
+    out.append(
+        '  <text x="24" y="48" class="sub">'
+        "Software verifier only (NOT an IEC/UL 61010-1 safety function); "
+        "ELC-PWR / SAF-HAZ / ICD-09 stay independent.</text>"
+    )
+
+    # Row 1: Loader -> Policy Query -> Shield Verifier -> PASS
+    boxes = [
+        (24, 72, 190, 94, "box-accent", "1. Opt-In Registry", "policy_loader.py",
+         "model_card + registry_state", "SHA-256 · v5/cert · stage"),
+        (244, 72, 195, 94, "box-accent", "2. Pure-NumPy Query", "mcore-rl-numpy-mlp-v1",
+         "p99 &lt; 1 ms CPU · timeout", "finite · d_pol &gt;= d_classic"),
+        (469, 72, 225, 94, "box-safe", "3. Runtime Shield", "mcore_orc.shield",
+         "twin/native · v5 11 deg · sigma", "vel/acc/jerk · tilt · fric cone"),
+        (724, 72, 192, 94, "box-safe", "PASS -> ARM-INT", "timing = rl-policy",
+         "verified segment durations", "logged + SW-UI telemetry"),
+    ]
+    for idx, (x, y, bw, bh, cls, t1, t2, t3, t4) in enumerate(boxes):
+        out.append(f'  <rect x="{x}" y="{y}" width="{bw}" height="{bh}" class="{cls}" />')
+        cx = x + bw / 2
+        out.append(f'  <text x="{cx:.1f}" y="{y + 23}" text-anchor="middle" class="lbl">{_esc(t1)}</text>')
+        out.append(f'  <text x="{cx:.1f}" y="{y + 42}" text-anchor="middle" class="mono">{_esc(t2)}</text>')
+        out.append(f'  <text x="{cx:.1f}" y="{y + 62}" text-anchor="middle" class="small">{t3}</text>')
+        out.append(f'  <text x="{cx:.1f}" y="{y + 80}" text-anchor="middle" class="small">{t4}</text>')
+        if idx < len(boxes) - 1:
+            nx = boxes[idx + 1][0]
+            ay = y + bh / 2
+            out.append(f'  <line x1="{x + bw + 2}" y1="{ay:.1f}" x2="{nx - 2}" y2="{ay:.1f}" class="arrow" />')
+
+    # Reject branch down to Classic Verifier -> Fallback or Cat 1 Safe Hold
+    out.append('  <path d="M 581 166 L 581 200" class="arrow" />')
+    out.append('  <text x="592" y="187" class="mono">any rejection / hash / timeout</text>')
+
+    # Classic Verifier box
+    out.append('  <rect x="24" y="202" width="290" height="76" class="box-warn" />')
+    out.append('  <text x="169" y="224" text-anchor="middle" class="lbl">4. Hardware Safety Chain (Independent)</text>')
+    out.append('  <text x="169" y="243" text-anchor="middle" class="mono">ELC-PWR · SAF-HAZ · Pilz PNOZmulti 2</text>')
+    out.append(
+        '  <text x="169" y="262" text-anchor="middle" class="small">'
+        "K1/K2 MAIN · K5 Cat 1 · K3/K4 WET · non-overridable</text>"
+    )
+
+    out.append('  <rect x="344" y="202" width="275" height="76" class="box-warn" />')
+    out.append('  <text x="481.5" y="224" text-anchor="middle" class="lbl">Fallback: Verify Classic Plan</text>')
+    out.append('  <text x="481.5" y="243" text-anchor="middle" class="mono">timing = classic (DEFAULT)</text>')
+    out.append(
+        '  <text x="481.5" y="262" text-anchor="middle" class="small">'
+        "If classic OK -&gt; FALLBACK (logged reason)</text>"
+    )
+
+    out.append('  <line x1="621" y1="240" x2="652" y2="240" class="arrow" />')
+    out.append('  <rect x="654" y="202" width="262" height="76" class="box-warn" />')
+    out.append('  <text x="785" y="224" text-anchor="middle" class="lbl">Classic Fails -&gt; Cat 1 Safe Hold</text>')
+    out.append('  <text x="785" y="243" text-anchor="middle" class="mono">SHIELD_HOLD + PackML Held</text>')
+    out.append(
+        '  <text x="785" y="262" text-anchor="middle" class="small">'
+        "arm.stop() · alarm raised · zero motion</text>"
+    )
+
+    out.append(
+        '  <text x="470" y="302" text-anchor="middle" class="small">'
+        "Candidate models (gen4/v1) run in sim/dry-run only behind explicit opt-in; "
+        "real hardware requires stage=production.</text>"
+    )
+    out.append("</svg>\n")
+    return "\n".join(out)
+
+
 def write_all_diagrams(out_dir: Path) -> list[Path]:
     """Write all framework SVG diagrams into ``out_dir`` and return their paths."""
     dest = Path(out_dir)
@@ -338,6 +414,7 @@ def write_all_diagrams(out_dir: Path) -> list[Path]:
         "registries-provenance.svg": render_registries_svg(),
         "model-lifecycle.svg": render_model_lifecycle_svg(),
         "phase6-validation.svg": render_phase6_validation_svg(),
+        "runtime-safety-shield.svg": render_runtime_shield_svg(),
     }
     written: list[Path] = []
     for name, content in items.items():
@@ -374,6 +451,7 @@ def render_isaac_phase_status_markdown(repo_root: Path) -> str:
         "P4": ("benchmarks/p4_gates.md", "p4_gates.md"),
         "P5": ("mcore_isaac_rl/framework/model_manifest.schema.json", "model_manifest.schema.json"),
         "P6": ("benchmarks/p6_validation_gen4_v1.md", "p6_validation_gen4_v1.md"),
+        "P7": ("benchmarks/p7_shield_validation.md", "p7_shield_validation.md"),
     }
 
     lines = [
@@ -406,6 +484,8 @@ def render_isaac_phase_status_markdown(repo_root: Path) -> str:
                 status = "verified (schema, promotion/rollback CLI, archive & reproduce)"
             elif spec.phase == "P6":
                 status = "verified (independent 10k MC stress suite, Option A C++ parity & scorecard)"
+            elif spec.phase == "P7":
+                status = "verified (deterministic runtime shield, pure-NumPy SW-ORC/SW-UI & commissioning)"
             else:
                 status = "verified"
         else:

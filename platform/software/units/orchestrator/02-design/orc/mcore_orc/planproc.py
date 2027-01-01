@@ -56,7 +56,8 @@ class _Arm:
         return SimpleNamespace(q_deg=list(self.q))
 
 
-def _init(exclusions: tuple[str, ...], nice: int, cache_dir: str | None = None) -> None:
+def _init(exclusions: tuple[str, ...], nice: int, cache_dir: str | None = None,
+          policy_opt_in: dict | None = None) -> None:
     global _CELL
     if nice:
         try:
@@ -69,6 +70,15 @@ def _init(exclusions: tuple[str, ...], nice: int, cache_dir: str | None = None) 
     from .plan_cache import PlanCache, default_cache_dir
     from .twin.validator import Twin
 
+    if policy_opt_in and policy_opt_in.get("enable"):
+        from .policy_loader import load_registered_policy
+        load_registered_policy(
+            model_id=policy_opt_in.get("model_id"),
+            simulated=bool(policy_opt_in.get("simulated", True)),
+            dry_run=True,
+            allow_candidate_in_sim=bool(policy_opt_in.get("allow_candidate", False)),
+            register=True,
+        )
     cdir = Path(cache_dir) if cache_dir else default_cache_dir()
     _CELL = Cell(clock=None, iob=None, mcb_a=None, mcb_b=None, mcb_c=None, tmb=None, arm=_Arm(),
                  twin=Twin(exclusions=exclusions), plan_cache=PlanCache(cdir))
@@ -119,7 +129,7 @@ def _job(kind: str, snap: Snapshot, payload: dict):
                                "slots": list(payload["slots"])}
             out["result"] = dry_run(cell, steps, mode=snap.mode, lot_d_mm=payload["d_mm"], model=model,
                                     force_recompute=bool(payload.get("force_recompute", False)),
-                                    recipe_meta=recipe_meta)
+                                    recipe_meta=recipe_meta, timing=payload.get("timing"))
         elif kind == "prefetch":
             dry_run(cell, [payload["step"]], mode=snap.mode, lot_d_mm=payload["d_mm"])
     except SequenceError as e:  # its constructor takes the error list: send the list, not the exception
@@ -134,10 +144,12 @@ def _job(kind: str, snap: Snapshot, payload: dict):
 class PlanProcess:
     """One planning child per cell. Jobs run one at a time (the twin has one user)."""
 
-    def __init__(self, exclusions: tuple[str, ...], nice: int = NICE, cache_dir: Any = None):
+    def __init__(self, exclusions: tuple[str, ...], nice: int = NICE, cache_dir: Any = None,
+                 policy_opt_in: dict | None = None):
         self.exclusions = tuple(exclusions)
         self.nice = nice
         self.cache_dir = str(cache_dir) if cache_dir is not None else None
+        self.policy_opt_in = dict(policy_opt_in) if policy_opt_in else None
         self.pool: ProcessPoolExecutor | None = None
         self.lock = asyncio.Lock()
         self.info: dict = {}
@@ -146,7 +158,7 @@ class PlanProcess:
     def _pool(self) -> ProcessPoolExecutor:
         if self.pool is None:
             self.pool = ProcessPoolExecutor(1, mp_context=mp.get_context("spawn"), initializer=_init,
-                                            initargs=(self.exclusions, self.nice, self.cache_dir))
+                                            initargs=(self.exclusions, self.nice, self.cache_dir, self.policy_opt_in))
         return self.pool
 
     async def start(self) -> dict:
@@ -180,10 +192,10 @@ class PlanProcess:
         return out
 
     async def plan(self, cell, recipe=None, slots=None, steps=None, d_mm: float = 100.0,
-                   force_recompute: bool = False) -> dict:
+                   force_recompute: bool = False, timing: str | None = None) -> dict:
         """`dry_run` of a recipe (scheduled on a shadow model with the cassette loaded) or of a step list."""
         out = await self._run(cell, "plan", {"recipe": recipe, "slots": slots or [], "steps": steps, "d_mm": d_mm,
-                                             "force_recompute": force_recompute})
+                                             "force_recompute": force_recompute, "timing": timing})
         return out["result"]
 
     async def prefetch(self, cell, step: dict) -> None:

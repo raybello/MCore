@@ -426,7 +426,7 @@ def test_doctor_cpu_only_and_cli_help():
 
 def test_generated_diagrams_are_valid_svg(tmp_path: Path):
     svgs = write_all_diagrams(tmp_path)
-    assert len(svgs) == 6
+    assert len(svgs) == 7
     for p in svgs:
         txt = p.read_text(encoding="utf-8")
         assert txt.startswith("<svg ") and txt.rstrip().endswith("</svg>")
@@ -461,7 +461,7 @@ def test_cli_main_subcommands_on_cpu(tmp_path: Path, capsys: pytest.CaptureFixtu
     assert Path(gen_out["config_reference"]).is_file()
     assert Path(gen_out["model_manifest_reference"]).is_file()
     assert Path(gen_out["cli_reference"]).is_file()
-    assert len(gen_out["diagrams"]) == 6
+    assert len(gen_out["diagrams"]) == 7
 
     # models validate & reproduce --verify-only via CLI
     assert cli.main(["models", "validate", "--json"]) == 0
@@ -544,6 +544,7 @@ def test_committed_framework_docs_match_live_generators():
         render_model_lifecycle_svg,
         render_pipeline_svg,
         render_registries_svg,
+        render_runtime_shield_svg,
         render_safety_boundary_svg,
     )
 
@@ -553,6 +554,7 @@ def test_committed_framework_docs_match_live_generators():
         "curriculum-gates.svg": render_gates_curriculum_svg(),
         "registries-provenance.svg": render_registries_svg(),
         "model-lifecycle.svg": render_model_lifecycle_svg(),
+        "runtime-safety-shield.svg": render_runtime_shield_svg(),
     }
     for fname, content in expected.items():
         assert (fw_docs / "img" / fname).read_text(encoding="utf-8") == content

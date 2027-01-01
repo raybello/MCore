@@ -20,13 +20,14 @@ C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli <command>
 ## Top-level help
 
 ```text
-usage: mcore-rl [-h] {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,validate,docs} ...
+usage: mcore-rl [-h]
+                {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,validate,commission,docs} ...
 
 MCore RL training framework: doctor, data stores, resumable training, gates, publishing, rendering, SW-ORC export, and
 pipelines.
 
 positional arguments:
-  {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,validate,docs}
+  {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,validate,commission,docs}
     doctor              Check venvs, lock hash, GPU, WSL native twin stamp, runner idle, disk, hashes, and vendor meshes.
     data                Plan, filter, reprove, summarize, or inspect content-addressed stores (calls WSL safely).
     train               Run resumable chunked training for an experiment YAML.
@@ -43,6 +44,9 @@ positional arguments:
                         card from its manifest and check hashes.
     validate            Phase 6 independent validation (MCORE-268): check or record schema-validated scorecards into
                         model_card.json phase6_validation (never modifies stage or mcore_orc.timing.DEFAULT).
+    commission          Sim-to-real commissioning protocol for B601-DM + ARM-WEE (MCORE-269): generate measurement templates,
+                        analyze bench measurements (FLANGE_Z6, friction, backlash, latency, 10/25/50/100% wafer speed ramps,
+                        vacuum leak-down), and emit calibrated mcore-rl DR overrides.
     docs                Generate live Config Reference, Model Manifest Reference, CLI Reference, and SVG diagrams.
 
 options:
@@ -460,6 +464,46 @@ positional arguments:
 options:
   -h, --help  show this help message and exit
   --json      Print structured JSON.
+```
+
+## `mcore-rl commission`
+
+```text
+usage: mcore-rl commission [-h] {template,analyze} ...
+
+positional arguments:
+  {template,analyze}
+    template          Write a blank bench measurement JSON template.
+    analyze           Validate bench measurements and generate DR override YAML + report.
+
+options:
+  -h, --help          show this help message and exit
+```
+
+### `mcore-rl commission template`
+
+```text
+usage: mcore-rl commission template [-h] --out OUT
+
+options:
+  -h, --help  show this help message and exit
+  --out OUT   Output JSON template path.
+```
+
+### `mcore-rl commission analyze`
+
+```text
+usage: mcore-rl commission analyze [-h] [--out-dr OUT_DR] [--out-report OUT_REPORT] [--json] measurements
+
+positional arguments:
+  measurements          Input bench measurements JSON or YAML.
+
+options:
+  -h, --help            show this help message and exit
+  --out-dr OUT_DR       Output calibrated DR override YAML path.
+  --out-report OUT_REPORT
+                        Output Markdown commissioning report path.
+  --json                Print structured JSON result.
 ```
 
 ## `mcore-rl docs`

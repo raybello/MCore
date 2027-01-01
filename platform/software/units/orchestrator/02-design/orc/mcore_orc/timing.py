@@ -105,8 +105,16 @@ def available_names() -> list[str]:
 
 def catalogue() -> list[dict]:
     """`GET /timings`: every selectable timing and every known slot, with availability."""
-    rows = [{"name": n, "description": m.description, "available": True, "default": n == DEFAULT}
-            for n, m in sorted(_REGISTRY.items())]
+    rows = []
+    for n, m in sorted(_REGISTRY.items()):
+        row: dict = {"name": n, "description": m.description, "available": True, "default": n == DEFAULT}
+        prov = getattr(m, "provenance", None)
+        if prov is not None:
+            row["model_id"] = prov.model_id
+            row["stage"] = prov.stage
+            row["version"] = prov.version
+            row["format"] = prov.export_format
+        rows.append(row)
     rows += [{"name": n, "description": d, "available": False, "default": False}
              for n, d in sorted(_SLOTS.items()) if n not in _REGISTRY]
     return rows

@@ -6,6 +6,7 @@ import { planSummary } from "@/lib/plan";
 import { useActions, useApp } from "./context";
 import { clearanceText } from "@/lib/perf";
 import { PerfSummaryLine } from "./PerformancePanel";
+import { DryRunShieldPreview } from "./ShieldPanel";
 
 const COMMANDS = ["Reset", "Hold", "Unhold", "Stop", "Abort", "Clear"] as const;
 
@@ -96,6 +97,7 @@ export function GuidedPanel() {
             {timings.map((t) => (
               <option key={t.name} value={t.name} disabled={!t.available} title={t.description}>
                 {t.name}
+                {t.model_id ? ` · ${t.model_id}${t.stage ? ` [${t.stage}]` : ""}` : ""}
                 {t.default ? " (default)" : ""}
                 {t.available ? "" : " (unavailable)"}
               </option>
@@ -120,6 +122,7 @@ export function GuidedPanel() {
           </button>
           {plan && program?.kind === "recipe" && <PlanChip />}
         </div>
+        {plan && program?.kind === "recipe" && <DryRunShieldPreview shield={plan.shield} />}
         <PerfSummaryLine />
         <label className="row" style={{ fontSize: 12 }} title="Hold before every step; the operator confirms each one">
           <input type="checkbox" data-testid="step-through" checked={stepThrough} onChange={(e) => a.setStepThrough(e.target.checked)} /> Step-through: confirm each step
