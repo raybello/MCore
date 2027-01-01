@@ -8,7 +8,7 @@ Design invariants:
   ``rl/transit_env.py``. Policy inference loads weights strictly from the committed pure-NumPy
   export bundle (``models/<task>/gen<N>/<ver>/export/weights.npz`` + ``policy_export.json``).
 * **Independent post-hoc physics & safety grading:** Goal delivery, peak jerk, Coulomb wafer
-  slip / ``wafer_off`` / ``drop``, Cat 1 door-open stop compliance, closing-shutter band
+  slip / ``wafer_lost_off_fork`` / ``drop``, Cat 1 door-open stop compliance, closing-shutter band
   compliance, joint margin, and ``sigma_min`` are computed directly from raw joint trajectories
   via ``mcore_orc.kinematics``, ``mcore_isaac_rl.wafer_physics``, and ``mcore_isaac_rl.safety_spec``.
 * **Combined extreme tolerance corners:** Corner vertices simultaneously pin station XY/yaw,
