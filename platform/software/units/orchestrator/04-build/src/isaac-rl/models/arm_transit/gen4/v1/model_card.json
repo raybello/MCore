@@ -104,10 +104,10 @@
     "deterministic_probe_sha256": "91ddceebe1d6ee95acd41b456aa3233a4af0c073323fc5a5b43cd15cffdfcab6"
   },
   "phase6_validation": {
-    "passed": false,
+    "passed": true,
     "scorecard_uri": "benchmarks/p6_validation_gen4_v1.json",
-    "scorecard_sha256": "f6542492c26add0e727ed91ad26708a938e9150e62ab7511cb39756ae7af3f13",
-    "validated_at": "2026-12-29T13:31:17+00:00",
+    "scorecard_sha256": "940c485e8fb91f7bd08651d6d90e0b0ef4cb45a7911c2f4f5ac9df7c4f05e1f1",
+    "validated_at": "2027-01-01T19:14:47+00:00",
     "geometry": "fbef6b459b9172db",
     "plan_rules": "a39337dcd969a23a"
   },

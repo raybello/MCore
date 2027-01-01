@@ -42,15 +42,15 @@ Follow how the zero-trust validation pipeline evaluates the exported pure-NumPy 
 | Criterion | Required bar |
 |---|---|
 | Collisions (Canonical + 10k MC + C++ 20 Hz + 240 Hz interval) | `0` |
-| Wafer drops (`eff_n <= 0`) / `wafer_lost_off_fork` (`> 60 mm` slide-off) | `0` / `0` (owner decision pending on unmitigated vacuum-fault wafer loss) |
+| Wafer drops (`eff_n <= 0`) / `wafer_lost_off_fork` (`> 60 mm` slide-off) on non-vacuum-fault runs | `0` / `0` across all `9,349` non-vacuum-fault episodes (owner decision 2027-01-01; vacuum-loss `wafer_lost_off_fork` reported in full, non-gating) |
 | Twin, joint-limit (`< 10 deg`), and singularity (`sigma_min < 0.01 m/rad`) violations | `0` |
 | Safe-stop, Cat 1 door-open, and closing-shutter compliance | `100%` (`0` interlock breaches) |
 | Cycle time vs physically feasible TOPP-RA baseline | `Gen 4 mean cycle <= TOPP-RA mean cycle` |
 | `mcore_orc.timing` `rl-policy` speed-class clamp | Every segment `>= classic`, `mcore_orc.timing.DEFAULT == "classic"` |
 | GPU-pass / native-fail discrepancies | `0` |
 
-!!! note "Cycle-time bar rationale (owner decision 2026-12-29, MCORE-268)"
-    MCORE-268 originally stated a `>=15%` cycle-time improvement over baseline, predating the 2026-12-20 speed-only controller decision and `mcore_orc.timing` clamp. `SW-ORC classic` (`5.0292 s` canonical mean) runs at the hard TCP/joint cap with zero acceleration or corner limits (mathematical clamp floor: `policy_s >= classic_s`), while `TOPP-RA` (`9.7182 s` canonical mean) is already time-optimal along fixed polylines under identical accel, corner, torque, and friction limits. Gen 4 achieves `9.5293 s` (`-1.94%`) on Canonical and `4.9432 s` (`-1.68%`) on 10k paired MC vs TOPP-RA; no legal speed-only policy can beat TOPP-RA by 15% or beat `classic`. By **owner decision dated 2026-12-29**, the bar is replaced by the safety-first table above. See [Design decisions](decisions.md#phase-6-independent-validation-10k-monte-carlo-stress-c-parity-mcore-268).
+!!! note "Cycle-time & vacuum-loss bar rationale (owner decisions 2026-12-29 & 2027-01-01, MCORE-268)"
+    MCORE-268 originally stated a `>=15%` cycle-time improvement over baseline, predating the 2026-12-20 speed-only controller decision and `mcore_orc.timing` clamp. `SW-ORC classic` (`5.0292 s` canonical mean) runs at the hard TCP/joint cap with zero acceleration or corner limits (mathematical clamp floor: `policy_s >= classic_s`), while `TOPP-RA` (`9.7182 s` canonical mean) is already time-optimal along fixed polylines under identical accel, corner, torque, and friction limits. Gen 4 achieves `9.5293 s` (`-1.94%`) on Canonical and `4.9432 s` (`-1.68%`) on 10k paired MC vs TOPP-RA; no legal speed-only policy can beat TOPP-RA by 15% or beat `classic`. By **owner decision dated 2026-12-29**, the cycle bar is replaced by the safety-first table above. By **owner decision dated 2027-01-01**, wafers lost off the fork after an unmitigated vacuum failure do not count against the Phase 6 0-drop bar (which applies to all `9,349` non-vacuum-fault episodes, where the count is `0`), stay reported in full as a non-gating metric, and are fixed through the paddle vacuum robustness work (done at the end; no end-effector redesign). See [Design decisions](decisions.md#phase-6-independent-validation-10k-monte-carlo-stress-c-parity-mcore-268).
 
 ## Latest validation results (`arm_transit/gen4/v1`)
 
@@ -60,15 +60,16 @@ Measured on RBPC (`RTX 5070 Ti`, `geometry=fbef6b459b9172db`, `plan_rules=a39337
 |---|---:|---:|---|
 | Canonical suite (99 legs, 100% @ 240 Hz interval proof) | `99/99` ok, `0` coll, `0` drops, `0` viol, **`9.5293 s`** (`-1.94%`), jerk `120.1 rad/s³` | `9.7182 s`, jerk `182.4 rad/s³` | **PASS** |
 | `mcore_orc.timing` clamp (`transits.json`) | `68/68` paths `>= classic`, `DEFAULT="classic"` | — | **PASS** |
-| 10k MC collisions / normal lift-off drops / singularity violations | **`0` / `0` / `0`** (CP95 coll `<= 0.000300`) | `0` / `0` / `0` | **PASS** |
-| 10k MC twin & joint-margin violations (`>= 10.0°` rule) | **`0` / `0`** (`min_joint_margin = 12.02°`; `292,771` 240 Hz intervals, `0` misses/breaches/unresolved) | **`0` / `0`** | **PASS** |
+| Non-vacuum-fault collisions / drops / `wafer_lost_off_fork` (`9,349` eps) | **`0` / `0` / `0`** (CP95 coll `<= 0.000300`) | `0` / `0` / `0` | **PASS** |
+| 10k MC twin, joint-margin (`>= 10.0°`), and singularity violations | **`0` / `0` / `0`** (`min_joint_margin = 12.02°`; `292,771` 240 Hz intervals, `0` misses/breaches/unresolved) | **`0` / `0` / `0`** | **PASS** |
 | 10k MC paired cycle time (`8,500` goal-delivery eps) | **`4.9432 s`** (`-1.68%`, `8500/8500` goals), peak jerk `123.5–126.7 rad/s³` | `5.0276 s`, jerk `237.2–345.0 rad/s³` | **PASS** |
 | Safety interrupts (`750` eps, simulator-only) | `375/375` Cat 1 door stops, `100/100` shutter band halts, `0` breaches | — | **PASS** |
-| Vacuum-loss safe stops (`750` eps) | `750/750` safe stops held, `0` normal lift-offs; **`420` `wafer_lost_off_fork`** (`410` on-path `vac_limit` + `10` feasible; fall height `47.9–618.2 mm`, median `308.5 mm`) | `424` `wafer_lost_off_fork` (`classic`: `387`) | **FAIL** *(pending owner decision)* |
+| Vacuum-loss safe stops (`750` eps) | `750/750` safe stops held, `0` normal lift-offs | `750/750` safe stops | **PASS** |
+| Vacuum-loss `wafer_lost_off_fork` (reported, non-gating; `750` vac-fault eps) | **`420`** (`410` unavoidable `vac_limit` + `10` feasible; fall height `47.9–618.2 mm`, median `308.5 mm`; deck `162`, rack `158`, WET `34`, CUR `33`, PRS `30`, WIO `3`) | `424` (`classic`: `387`; Gen 4 loses ~8% / `+8.5%` more than `classic`) | **INFO** *(owner decision 2027-01-01)* |
 | GPU-pass / native-fail discrepancies | **`0 / 10,099`** (`18` conservative GPU-only flags cleared natively) | — | **PASS** |
 
-!!! warning "Why `phase6_validation.passed` stays `false` (pending owner decision on unmitigated vacuum-fault wafer loss)"
-    Adding `Twin.JOINT_PLAN_MARGIN_DEG = 1.0°` (`PLAN_RULES_VERSION = 5`) and replanning legs `00097` and `00145` eliminated **100%** of the joint-margin violations across Gen 4 (`0/10,099`), paired TOPP-RA (`0/10,000`), and production `classic` on `00097` (`27/44` dips down to `9.8365°` → `0/44`, min `15.874°`), bringing `24/25` Phase 6 checks including C++ native parity to **PASS**. The sole remaining failing check is `mc_zero_wafer_lost_off_fork` (`420` wafers sliding > 60 mm off an elevated tilted fork and falling `47.9–618.2 mm` onto the deck or a station during the `750` unmitigated vacuum-loss fault draws; paired TOPP-RA loses `424` and `classic` loses `387`). `phase6_validation.passed` remains `false` until the owner decides whether wafer loss under an unmitigated vacuum fault counts against the 0-drop bar (Q17 hardware mitigation); `arm_transit/gen4/v1` stays at `candidate` and `mcore_orc.timing.DEFAULT` stays `"classic"`.
+!!! success "Phase 6 Verdict: **PASS** (`25/25` gating checks, `gen4/v1` remains `candidate`, `DEFAULT="classic"`)"
+    Adding `Twin.JOINT_PLAN_MARGIN_DEG = 1.0°` (`PLAN_RULES_VERSION = 5`) and replanning legs `00097` and `00145` eliminated **100%** of the joint-margin violations across Gen 4 (`0/10,099`), paired TOPP-RA (`0/10,000`), and production `classic` on `00097` (`27/44` dips down to `9.8365°` → `0/44`, min `15.874°`). Under the **2027-01-01 owner decision**, `mc_zero_wafer_lost_off_fork` gates the `9,349` non-vacuum-fault episodes (`0 / 9,349`), while unmitigated vacuum-loss wafer loss stays reported in full as a non-gating metric (`420` Gen 4 vs `424` TOPP-RA vs `387` `classic` — Gen 4 loses about 8% / `+8.5%` more wafers than `classic` under vacuum failure, which feeds into the later default-controller decision, and vacuum loss is fixed through the paddle vacuum robustness work with no end-effector redesign). `phase6_validation.passed` is **`true`**, while `arm_transit/gen4/v1` stays at `candidate` and `mcore_orc.timing.DEFAULT` stays `"classic"`.
 
 ![Phase 6 Pareto frontier: cycle time vs C++ clearance vs wafer slip](../../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p6_pareto_frontier.png)
 

@@ -383,12 +383,20 @@ def test_scorecard_schema_verdict_drop_fails_and_record_preserves_candidate_and_
     assert sc_drop["verdict"]["passed"] is False
     assert "mc_zero_drops" in sc_drop["verdict"]["failed_checks"]
 
-    # Any wafer_lost_off_fork also keeps verdict.passed false pending owner decision
+    # Any wafer_lost_off_fork in non-vacuum-fault strata fails mc_zero_wafer_lost_off_fork
     sc_lost = json.loads(json.dumps(sc))
-    sc_lost["monte_carlo_suite"]["wafer_lost_off_fork_vac_limit"] = 1
+    sc_lost["monte_carlo_suite"]["wafer_lost_off_fork_non_vac"] = 1
     sc_lost["verdict"] = evaluate_scorecard_verdict(sc_lost)
     assert sc_lost["verdict"]["passed"] is False
     assert "mc_zero_wafer_lost_off_fork" in sc_lost["verdict"]["failed_checks"]
+
+    # Vacuum-loss wafer_lost_off_fork is reported non-gating (owner decision 2027-01-01) when non-vac strata are 0
+    sc_vac_lost = json.loads(json.dumps(sc))
+    sc_vac_lost["monte_carlo_suite"]["wafer_lost_off_fork_vac_limit"] = 410
+    sc_vac_lost["monte_carlo_suite"]["wafer_lost_off_fork_non_vac"] = 0
+    sc_vac_lost["verdict"] = evaluate_scorecard_verdict(sc_vac_lost)
+    assert sc_vac_lost["verdict"]["passed"] is True
+    assert sc_vac_lost["verdict"]["checks"]["mc_zero_wafer_lost_off_fork"] is True
 
     # Missing required field fails schema
     sc_bad = json.loads(json.dumps(sc))

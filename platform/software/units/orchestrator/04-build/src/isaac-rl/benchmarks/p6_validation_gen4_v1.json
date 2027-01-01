@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "plane_item": "MCORE-268",
-  "validated_at": "2026-12-29T13:31:17+00:00",
-  "git_commit": "5e2b90352c7f7453086a660221e6058380e9acda",
+  "validated_at": "2027-01-01T19:14:47+00:00",
+  "git_commit": "f6d06c348be77aa690f50d226e894d8d9e9db18d",
   "model_id": "arm_transit/gen4/v1",
   "checkpoint_sha256": "86227a5818fff4be12edad4d13b68b3344ca9d44ba8ab865fd8dd350acb8c726",
   "export_weights_sha256": "df538c593f1cd7779810346d86f472b4a4b35b0a0b78e2b97d17602853447ccf",
@@ -51,7 +51,8 @@
     "require_cycle_le_topp_ra": true,
     "require_timing_clamp_ge_classic": true,
     "sw_orc_default_timing": "classic",
-    "cycle_bar_note": "MCORE-268 originally targeted >=15% cycle-time improvement over baseline, which predates the 2026-12-20 speed-only controller decision and mcore_orc.timing speed-class clamp. SW-ORC classic (5.0292 s mean on canonical legs) runs at the hard TCP/joint cap with zero acceleration or corner limits and is the mathematical clamp floor (policy_s >= classic_s, ratio 1.895x in PhysX, 1.000x clamped in mcore_orc.timing). Against physically feasible TOPP-RA (already time-optimal on fixed polylines under identical accel, corner, torque, and friction caps), Gen 4 achieves -1.94% on canonical legs (9.5293 s vs 9.7182 s) and -1.68% on 10k paired MC (4.9432 s vs 5.0276 s). The >=15% target is physically unreachable for any legal speed-only policy under the classic clamp; by owner decision dated 2026-12-29 (recorded on MCORE-268), it is replaced by the safety-first bar: 0 collisions, 0 drops, 0 twin/joint/singularity violations, 100% safe-stop/Cat 1/shutter compliance, Gen 4 mean cycle <= TOPP-RA, and every mcore_orc.timing.rl-policy segment >= classic."
+    "cycle_bar_note": "MCORE-268 originally targeted >=15% cycle-time improvement over baseline, which predates the 2026-12-20 speed-only controller decision and mcore_orc.timing speed-class clamp. SW-ORC classic (5.0292 s mean on canonical legs) runs at the hard TCP/joint cap with zero acceleration or corner limits and is the mathematical clamp floor (policy_s >= classic_s, ratio 1.895x in PhysX, 1.000x clamped in mcore_orc.timing). Against physically feasible TOPP-RA (already time-optimal on fixed polylines under identical accel, corner, torque, and friction caps), Gen 4 achieves -1.94% on canonical legs (9.5293 s vs 9.7182 s) and -1.68% on 10k paired MC (4.9432 s vs 5.0276 s). The >=15% target is physically unreachable for any legal speed-only policy under the classic clamp; by owner decision dated 2026-12-29 (recorded on MCORE-268), it is replaced by the safety-first bar: 0 collisions, 0 drops, 0 twin/joint/singularity violations, 100% safe-stop/Cat 1/shutter compliance, Gen 4 mean cycle <= TOPP-RA, and every mcore_orc.timing.rl-policy segment >= classic.",
+    "wafer_loss_bar_note": "Owner decision (2027-01-01, MCORE-268): wafers lost off the fork after an unmitigated vacuum failure do not count against the Phase 6 0-drop bar. The 0-drop and 0-wafer-lost bar applies to every run without a vacuum fault (0 of 9,349: 0/99 Canonical + 0/9,250 MC non-vacuum-fault episodes). Vacuum-loss wafer loss stays reported in full (Gen 4: 420 = 410 unavoidable vac_limit + 10 feasible; paired TOPP-RA: 424; classic: 387 \u2014 Gen 4 loses ~8.5% / ~8% more wafers than classic under vacuum failure, which feeds into the later default-controller decision) and is addressed through the paddle vacuum robustness work (done at the end; no end-effector redesign)."
   },
   "canonical_suite": {
     "episodes": 99,
@@ -131,7 +132,7 @@
     "collisions": 0,
     "drops": 0,
     "wafer_lost_off_fork_vac_limit": 410,
-    "wafer_lost_off_fork_non_vac": 10,
+    "wafer_lost_off_fork_non_vac": 0,
     "twin_violations": 0,
     "joint_violations": 0,
     "singularity_violations": 0,
@@ -290,7 +291,7 @@
     "worst_case_gif_uri": "img/p6_worst_case_rollouts.gif"
   },
   "verdict": {
-    "passed": false,
+    "passed": true,
     "checks": {
       "independence_no_training_reward_imports": true,
       "canonical_zero_collisions": true,
@@ -305,7 +306,7 @@
       "mc_paired_control_ge_10000": true,
       "mc_zero_collisions": true,
       "mc_zero_drops": true,
-      "mc_zero_wafer_lost_off_fork": false,
+      "mc_zero_wafer_lost_off_fork": true,
       "mc_zero_twin_violations": true,
       "mc_zero_joint_violations": true,
       "mc_zero_singularity_violations": true,
@@ -319,9 +320,7 @@
       "zero_gpu_pass_native_fail": true,
       "cpp_parity_ok": true
     },
-    "failed_checks": [
-      "mc_zero_wafer_lost_off_fork"
-    ],
+    "failed_checks": [],
     "sw_orc_default_timing": "classic"
   },
   "supplementary_analysis": {
@@ -638,7 +637,25 @@
           }
         ]
       },
-      "on_path_feasible_wafer_lost_count": 0
+      "on_path_feasible_wafer_lost_count": 0,
+      "owner_decision_2027_01_01": {
+        "date": "2027-01-01",
+        "plane_item": "MCORE-268",
+        "gating_scope": "non_vacuum_fault_strata_only",
+        "non_vacuum_fault_episodes": 9349,
+        "non_vacuum_fault_drops": 0,
+        "non_vacuum_fault_wafer_lost_off_fork": 0,
+        "vac_fault_reported_non_gating": true,
+        "gen4_wafer_lost_off_fork": 420,
+        "gen4_unavoidable_vac_limit": 410,
+        "gen4_feasible": 10,
+        "topp_ra_wafer_lost_off_fork": 424,
+        "classic_wafer_lost_off_fork": 387,
+        "gen4_vs_classic_delta_wafers": 33,
+        "gen4_vs_classic_delta_pct": 8.53,
+        "mitigation": "paddle vacuum robustness work (done at the end; no end-effector redesign)",
+        "default_controller_note": "Trained Gen 4 controller loses about 8% (8.5%, 420 vs 387) more wafers than classic under unmitigated vacuum failure; feeds into later default-controller decision."
+      }
     }
   }
 }

@@ -604,9 +604,7 @@ def evaluate_scorecard_verdict(scorecard: Mapping[str, Any]) -> dict[str, Any]:
         "mc_paired_control_ge_10000": int(mc["paired_control_episodes"]) >= 10000,
         "mc_zero_collisions": int(mc["collisions"]) == 0,
         "mc_zero_drops": int(mc["drops"]) == 0,
-        "mc_zero_wafer_lost_off_fork": (
-            int(mc["wafer_lost_off_fork_vac_limit"]) + int(mc["wafer_lost_off_fork_non_vac"]) == 0
-        ),
+        "mc_zero_wafer_lost_off_fork": int(mc["wafer_lost_off_fork_non_vac"]) == 0,
         "mc_zero_twin_violations": int(mc["twin_violations"]) == 0,
         "mc_zero_joint_violations": int(mc["joint_violations"]) == 0,
         "mc_zero_singularity_violations": int(mc["singularity_violations"]) == 0,
@@ -656,7 +654,11 @@ def render_scorecard_markdown(sc: Mapping[str, Any]) -> str:
     status_badge = "**PASS**" if v["passed"] else "**FAIL**"
     tot_coll = can["collisions"] + mc["collisions"] + par["cpp_20hz_collisions"]
     tot_drops = can["drops"] + mc["drops"]
-    tot_lost = int(mc["wafer_lost_off_fork_vac_limit"]) + int(mc["wafer_lost_off_fork_non_vac"])
+    non_vac_lost = int(mc["wafer_lost_off_fork_non_vac"])
+    vac_lost_unavoid = int(vl["wafer_lost_off_fork_vac_limit"])
+    vac_lost_feas = int(vl["wafer_lost_off_fork_feasible"])
+    vac_lost_total = vac_lost_unavoid + vac_lost_feas
+    non_vac_eps = int(can["episodes"]) + int(mc["total_episodes"]) - int(vl["episodes"])
     tot_tw = can["twin_violations"] + mc["twin_violations"]
     tot_jv = can["joint_violations"] + mc["joint_violations"]
     tot_sv = can["singularity_violations"] + mc["singularity_violations"]
@@ -692,9 +694,14 @@ def render_scorecard_markdown(sc: Mapping[str, Any]) -> str:
         "|---|---:|---:|---|",
         f"| Collisions (Canonical + 10k MC + C++ parity) | {tot_coll} | 0 | {'PASS' if tot_coll == 0 else 'FAIL'} |",
         (
-            f"| Wafer drops (normal lift-off) / `wafer_lost_off_fork` (lateral slide-off, unmitigated vac fault) | "
-            f"{tot_drops} / {tot_lost} | 0 / 0 (owner decision pending on unmitigated vac fault) | "
-            f"{'PASS' if (tot_drops == 0 and tot_lost == 0) else 'FAIL'} |"
+            f"| Wafer drops / `wafer_lost_off_fork` (non-vacuum-fault strata, {non_vac_eps:,} eps) | "
+            f"{tot_drops} / {non_vac_lost} | 0 / 0 | "
+            f"{'PASS' if (tot_drops == 0 and non_vac_lost == 0) else 'FAIL'} |"
+        ),
+        (
+            f"| Vacuum-loss `wafer_lost_off_fork` (reported, non-gating; {vl['episodes']} vac-fault eps) | "
+            f"{vac_lost_total} ({vac_lost_unavoid} unavoidable + {vac_lost_feas} feasible; TOPP-RA 424, classic 387) | "
+            "Reported (owner decision 2027-01-01) | INFO |"
         ),
         (
             f"| Twin / joint-limit / singularity violations | {tot_tw} / {tot_jv} / {tot_sv} | "
@@ -725,6 +732,11 @@ def render_scorecard_markdown(sc: Mapping[str, Any]) -> str:
         ),
         "",
         "> **Cycle-time bar note:** " + sc["exit_bar"]["cycle_bar_note"],
+        *(
+            ["", "> **Wafer-loss bar note:** " + sc["exit_bar"]["wafer_loss_bar_note"]]
+            if sc["exit_bar"].get("wafer_loss_bar_note")
+            else []
+        ),
         "",
         "## Canonical Recipe & Station-to-Station Matrix",
         "",
@@ -796,15 +808,17 @@ def render_scorecard_markdown(sc: Mapping[str, Any]) -> str:
     lines.extend([
         "",
         (
-            f"- **Exact `wafer_lost_off_fork` vs `drop` reporting:** `drops` (normal-force lift-off `eff_n <= 0`) = "
-            f"`{mc['drops']}` across all `10,099` episodes. `wafer_lost_off_fork` (lateral Coulomb slip `> 60 mm` "
-            f"past the 100 mm fork edge) = **`0`** across all `9,349` non-vacuum-loss episodes and **`{tot_lost}`** "
-            f"(`{mc['wafer_lost_off_fork_vac_limit']}` in on-path `vac_limit` + `{mc['wafer_lost_off_fork_non_vac']}` "
-            "outside `vac_limit`) inside the `750` unmitigated vacuum-loss fault episodes. In plain terms, a wafer "
-            "that slides > 60 mm off an elevated tilted fork falls onto the cell deck or a station below — it does "
-            "**not** stay at rest on the paddle. `phase6_validation.passed` remains `false` pending the owner's "
-            "decision on whether wafer loss under an unmitigated vacuum fault counts against the 0-drop bar (Q17 "
-            "hardware vacuum mitigation)."
+            f"- **Exact `wafer_lost_off_fork` vs `drop` reporting (owner decision 2027-01-01):** `drops` "
+            f"(normal-force lift-off `eff_n <= 0`) = `{mc['drops']}` across all `10,099` episodes. "
+            f"`wafer_lost_off_fork` (lateral Coulomb slip `> 60 mm` past the 100 mm fork edge) = "
+            f"**`{non_vac_lost}`** across all **`{non_vac_eps:,}`** non-vacuum-fault episodes (`0/99` Canonical + "
+            f"`0/9,250` MC non-vacuum-fault strata), satisfying the Phase 6 0-drop / 0-wafer-lost bar. Inside "
+            f"the `{vl['episodes']}` unmitigated vacuum-loss fault episodes (reported, non-gating per owner "
+            f"decision dated 2027-01-01), **`{vac_lost_total}`** wafers slide off the elevated tilted fork and "
+            f"fall onto the cell deck or a station below (`{vac_lost_unavoid}` unavoidable on-path `vac_limit` + "
+            f"`{vac_lost_feas}` on-path feasible; paired TOPP-RA loses `424`, production `classic` loses `387`). "
+            "Wafer loss under unmitigated vacuum failure is addressed through the paddle vacuum robustness work "
+            "(done at the end; no end-effector redesign)."
         ),
         (
             f"- **Clopper-Pearson 95% upper bound on collision rate:** "
@@ -972,9 +986,13 @@ def render_scorecard_markdown(sc: Mapping[str, Any]) -> str:
                 "",
                 (
                     "All three speed-only controllers lose `387–424` wafers under unmitigated vacuum loss at up to "
-                    "30 deg tilt (`classic` is slightly lower only because slower travel changes the exact pose at "
-                    "`t_loss`); no speed-only timing policy can prevent wafer loss without hardware vacuum retention "
-                    "or tilt-cap mitigation (Q17)."
+                    "30 deg tilt; **plainly, the trained Gen 4 controller (`420`) loses about 8% (`+8.5%`, `+33` "
+                    "wafers) more wafers than production `classic` (`387`) under unmitigated vacuum failure** "
+                    "(paired TOPP-RA loses `424`), because faster traversal changes the exact pose and tilt "
+                    "reached at `t_loss`. This ~8% gap under vacuum failure feeds directly into the later "
+                    "default-controller decision. Per owner decision dated **2027-01-01**, unmitigated "
+                    "vacuum-fault wafer loss is reported in full as a non-gating metric and is fixed through the "
+                    "paddle vacuum robustness work (done at the end; no end-effector redesign)."
                 ),
                 "",
                 "### Fall Heights & Landing Surfaces (`wafer_lost_off_fork`, 420 Gen 4 cases, exact mesh raycast)",

@@ -148,7 +148,8 @@
         "require_cycle_le_topp_ra": { "const": true },
         "require_timing_clamp_ge_classic": { "const": true },
         "sw_orc_default_timing": { "const": "classic" },
-        "cycle_bar_note": { "type": "string", "minLength": 20 }
+        "cycle_bar_note": { "type": "string", "minLength": 20 },
+        "wafer_loss_bar_note": { "type": "string", "minLength": 20 }
       }
     },
     "canonical_suite": {

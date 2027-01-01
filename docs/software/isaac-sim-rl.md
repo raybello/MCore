@@ -404,16 +404,21 @@ standalone zero-trust harness decoupled from training reward and RL code (`phase
     goal-delivery episodes) with `48–63%` lower peak jerk (`123.5–126.7` vs `237.2–345.0 rad/s³`).
   * **Faults & simulator-only interlocks:** `375/375` door-open Cat 1 stops and `100/100` closing-shutter band-crossing
     halts (`heldout-stored-0014`) with `0` breaches. Cell hardware interlocks remain strictly independent.
-  * **Unmitigated vacuum loss & honest `wafer_lost_off_fork` reporting (`phase6_validation.passed = false`, `candidate`
-    retained):** Across the `750` unmitigated vacuum-loss draws (`750/750` safe stops held, `0` normal lift-offs), the
-    corrected on-path speed-only stop envelope partitions into `312` on-path feasible (`265` kept, `37` moderate slip
-    `0.25–60 mm`, `10` `wafer_lost_off_fork`) and `438` on-path `vac_limit` (`0` kept, `28` moderate slip, `410`
-    `wafer_lost_off_fork`). In all `420` `wafer_lost_off_fork` cases, the wafer slides off an elevated tilted fork
-    (`160.4–673.2 mm` above deck) and falls `47.9–618.2 mm` (median `308.5 mm`) onto the deck (`162`), rack (`158`), WET
-    (`34`), CUR (`33`), PRS (`30`), or WIO (`3`). Paired TOPP-RA (`424`) and production `classic` (`387`) lose comparable
-    wafers under the identical fault draws. `phase6_validation.passed` remains `false` (sole failing check
-    `mc_zero_wafer_lost_off_fork`) pending owner decision on unmitigated vacuum-fault wafer loss; `arm_transit/gen4/v1`
-    stays at `candidate` and `mcore_orc.timing.DEFAULT` stays `"classic"`. Full scorecard:
+  * **Unmitigated vacuum loss & honest `wafer_lost_off_fork` reporting (owner decision 2027-01-01; `phase6_validation.passed = true`, `candidate` retained):**
+    Across all `9,349` non-vacuum-fault episodes (`99` Canonical + `9,250` MC non-vacuum-fault strata), drops and
+    `wafer_lost_off_fork` are both **`0 / 9,349`**. Across the `750` unmitigated vacuum-loss draws (`750/750` safe stops
+    held, `0` normal lift-offs), the on-path speed-only stop envelope (Q17) partitions into `312` on-path feasible (`265`
+    kept, `37` moderate slip `0.25–60 mm`, `10` `wafer_lost_off_fork`) and `438` on-path `vac_limit` (`0` kept, `28`
+    moderate slip, `410` `wafer_lost_off_fork`). In all `420` `wafer_lost_off_fork` cases, the wafer slides off an
+    elevated tilted fork (`160.4–673.2 mm` above deck) and falls `47.9–618.2 mm` (median `308.5 mm`) onto the deck
+    (`162`), rack (`158`), WET (`34`), CUR (`33`), PRS (`30`), or WIO (`3`). Paired TOPP-RA loses `424` and production
+    `classic` loses `387`: **plainly, the trained Gen 4 controller (`420`) loses about 8% (`+8.5%`, `+33` wafers) more
+    wafers than `classic` (`387`) under unmitigated vacuum failure**, which feeds into the later default-controller
+    decision. By **owner decision dated 2027-01-01**, wafers lost off the fork after an unmitigated vacuum failure do not
+    count against the Phase 6 0-drop bar (reported in full as a non-gating metric and fixed via the paddle vacuum
+    robustness work at the end, with no end-effector redesign). With all `25/25` gating checks passing,
+    `phase6_validation.passed` is **`true`**, while `arm_transit/gen4/v1` stays at `candidate` and
+    `mcore_orc.timing.DEFAULT` stays `"classic"`. Full scorecard:
     [`benchmarks/p6_validation_gen4_v1.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p6_validation_gen4_v1.md).
 * **Compute cost (RBPC):** `4.92` WSL CPU-h (fresh store planning + v5 replan) + `1.73` GPU-h (`0.75` policy + `0.97`
   control) + `6.01` WSL CPU-h (`4.65` 20 Hz C++ + `1.36` 240 Hz interval proof).

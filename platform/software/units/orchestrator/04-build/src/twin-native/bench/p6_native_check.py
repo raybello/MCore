@@ -605,10 +605,7 @@ def main() -> None:
         "collisions": mc_collisions,
         "drops": sum(1 for r in mc_pol if r["drop"]),
         "wafer_lost_off_fork_vac_limit": vacuum_loss_summary["wafer_lost_off_fork_vac_limit"],
-        "wafer_lost_off_fork_non_vac": (
-            sum(1 for r in non_vac_pol if r["wafer_lost_off_fork"])
-            + vacuum_loss_summary["wafer_lost_off_fork_feasible"]
-        ),
+        "wafer_lost_off_fork_non_vac": sum(1 for r in non_vac_pol if r["wafer_lost_off_fork"]),
         "twin_violations": sum(1 for r in mc_pol if r["cpp_violation"]),
         "joint_violations": sum(1 for r in mc_pol if r["joint_violation"]),
         "singularity_violations": sum(1 for r in mc_pol if r["singularity_violation"]),
@@ -766,6 +763,15 @@ def main() -> None:
             "require_timing_clamp_ge_classic": True,
             "sw_orc_default_timing": "classic",
             "cycle_bar_note": cycle_bar_note,
+            "wafer_loss_bar_note": (
+                "Owner decision (2027-01-01, MCORE-268): wafers lost off the fork after an unmitigated vacuum "
+                "failure do not count against the Phase 6 0-drop bar. The 0-drop and 0-wafer-lost bar applies to "
+                "every run without a vacuum fault (0 of 9,349: 0/99 Canonical + 0/9,250 MC non-vacuum-fault "
+                "episodes). Vacuum-loss wafer loss stays reported in full (Gen 4: 420 = 410 unavoidable vac_limit "
+                "+ 10 feasible; paired TOPP-RA: 424; classic: 387 — Gen 4 loses ~8.5% / ~8% more wafers than "
+                "classic under vacuum failure, which feeds into the later default-controller decision) and is "
+                "addressed through the paddle vacuum robustness work (done at the end; no end-effector redesign)."
+            ),
         },
         "canonical_suite": canonical_suite,
         "monte_carlo_suite": monte_carlo_suite,

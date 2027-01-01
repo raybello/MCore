@@ -1,8 +1,8 @@
 # Phase 6 Independent Validation Scorecard — `arm_transit/gen4/v1`
 
 - **Plane:** [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) (SW-ORC)
-- **Verdict:** **FAIL** · **Validated at (UTC):** `2026-12-29T13:31:17+00:00`
-- **Git SHA:** `5e2b90352c7f7453086a660221e6058380e9acda` · **Twin hashes:** `geometry=fbef6b459b9172db`, `plan_rules=a39337dcd969a23a`
+- **Verdict:** **PASS** · **Validated at (UTC):** `2027-01-01T19:14:47+00:00`
+- **Git SHA:** `f6d06c348be77aa690f50d226e894d8d9e9db18d` · **Twin hashes:** `geometry=fbef6b459b9172db`, `plan_rules=a39337dcd969a23a`
 - **Evaluated bundle:** pure-NumPy `mcore-rl-numpy-mlp-v1` (`weights.npz` sha256 `df538c593f1cd777`, probe `91ddceebe1d6ee95`)
 - **Zero-trust independence:** `forbidden_imports_absent=True` (zero `rsl_rl`, `p4_train`, `cmdp_spec`, `transit_env` imports)
 - **SW-ORC default timing:** `classic` (unchanged; registry `phase6_validation` never modifies `mcore_orc.timing.DEFAULT`)
@@ -12,7 +12,8 @@
 | Criterion | Result | Bar | Status |
 |---|---:|---:|---|
 | Collisions (Canonical + 10k MC + C++ parity) | 0 | 0 | PASS |
-| Wafer drops (normal lift-off) / `wafer_lost_off_fork` (lateral slide-off, unmitigated vac fault) | 0 / 420 | 0 / 0 (owner decision pending on unmitigated vac fault) | FAIL |
+| Wafer drops / `wafer_lost_off_fork` (non-vacuum-fault strata, 9,349 eps) | 0 / 0 | 0 / 0 | PASS |
+| Vacuum-loss `wafer_lost_off_fork` (reported, non-gating; 750 vac-fault eps) | 420 (410 unavoidable + 10 feasible; TOPP-RA 424, classic 387) | Reported (owner decision 2027-01-01) | INFO |
 | Twin / joint-limit / singularity violations | 0 / 0 / 0 | 0 / 0 / 0 | PASS |
 | Safe-stop / Cat 1 / shutter compliance | 750/750 vac, 100.00% interrupts (0 breaches) | 100%, 0 breaches | PASS |
 | Canonical mean cycle (Gen 4 vs TOPP-RA / Classic) | 9.5293 s vs 9.7182 s (-1.94%) / 5.0292 s | <= TOPP-RA, clamp >= classic | PASS |
@@ -20,6 +21,8 @@
 | C++ native parity (Option A: 100% 20 Hz + 240 Hz interval proof) | 10099 C++ / 286 interval (0 GPU-pass/native-fail) | 100% C++, 0 mismatches | PASS |
 
 > **Cycle-time bar note:** MCORE-268 originally targeted >=15% cycle-time improvement over baseline, which predates the 2026-12-20 speed-only controller decision and mcore_orc.timing speed-class clamp. SW-ORC classic (5.0292 s mean on canonical legs) runs at the hard TCP/joint cap with zero acceleration or corner limits and is the mathematical clamp floor (policy_s >= classic_s, ratio 1.895x in PhysX, 1.000x clamped in mcore_orc.timing). Against physically feasible TOPP-RA (already time-optimal on fixed polylines under identical accel, corner, torque, and friction caps), Gen 4 achieves -1.94% on canonical legs (9.5293 s vs 9.7182 s) and -1.68% on 10k paired MC (4.9432 s vs 5.0276 s). The >=15% target is physically unreachable for any legal speed-only policy under the classic clamp; by owner decision dated 2026-12-29 (recorded on MCORE-268), it is replaced by the safety-first bar: 0 collisions, 0 drops, 0 twin/joint/singularity violations, 100% safe-stop/Cat 1/shutter compliance, Gen 4 mean cycle <= TOPP-RA, and every mcore_orc.timing.rl-policy segment >= classic.
+
+> **Wafer-loss bar note:** Owner decision (2027-01-01, MCORE-268): wafers lost off the fork after an unmitigated vacuum failure do not count against the Phase 6 0-drop bar. The 0-drop and 0-wafer-lost bar applies to every run without a vacuum fault (0 of 9,349: 0/99 Canonical + 0/9,250 MC non-vacuum-fault episodes). Vacuum-loss wafer loss stays reported in full (Gen 4: 420 = 410 unavoidable vac_limit + 10 feasible; paired TOPP-RA: 424; classic: 387 — Gen 4 loses ~8.5% / ~8% more wafers than classic under vacuum failure, which feeds into the later default-controller decision) and is addressed through the paddle vacuum robustness work (done at the end; no end-effector redesign).
 
 ## Canonical Recipe & Station-to-Station Matrix
 
@@ -44,7 +47,7 @@ Fresh unseen held-out store: `heldout_phase6_s39266` (seed `39266`, hash `ac713d
 | `vacuum_loss` | 750 | 0 | 0 | 0 | safe stops 750/750; on-path feasible 312: 265 kept, 37 moderate slip (0.25–60 mm), 10 `wafer_lost_off_fork`; on-path `vac_limit` 438: 0 kept, 28 moderate slip, 410 `wafer_lost_off_fork`, 0 normal lift-offs |
 | `safety_interrupts` | 750 | 0 | 0 | 0 | door-open Cat 1 375/375; closing-shutter band-crossing safe halts 100/100, nominal 275/275, breaches 0 |
 
-- **Exact `wafer_lost_off_fork` vs `drop` reporting:** `drops` (normal-force lift-off `eff_n <= 0`) = `0` across all `10,099` episodes. `wafer_lost_off_fork` (lateral Coulomb slip `> 60 mm` past the 100 mm fork edge) = **`0`** across all `9,349` non-vacuum-loss episodes and **`420`** (`410` in on-path `vac_limit` + `10` outside `vac_limit`) inside the `750` unmitigated vacuum-loss fault episodes. In plain terms, a wafer that slides > 60 mm off an elevated tilted fork falls onto the cell deck or a station below — it does **not** stay at rest on the paddle. `phase6_validation.passed` remains `false` pending the owner's decision on whether wafer loss under an unmitigated vacuum fault counts against the 0-drop bar (Q17 hardware vacuum mitigation).
+- **Exact `wafer_lost_off_fork` vs `drop` reporting (owner decision 2027-01-01):** `drops` (normal-force lift-off `eff_n <= 0`) = `0` across all `10,099` episodes. `wafer_lost_off_fork` (lateral Coulomb slip `> 60 mm` past the 100 mm fork edge) = **`0`** across all **`9,349`** non-vacuum-fault episodes (`0/99` Canonical + `0/9,250` MC non-vacuum-fault strata), satisfying the Phase 6 0-drop / 0-wafer-lost bar. Inside the `750` unmitigated vacuum-loss fault episodes (reported, non-gating per owner decision dated 2027-01-01), **`420`** wafers slide off the elevated tilted fork and fall onto the cell deck or a station below (`410` unavoidable on-path `vac_limit` + `10` on-path feasible; paired TOPP-RA loses `424`, production `classic` loses `387`). Wafer loss under unmitigated vacuum failure is addressed through the paddle vacuum robustness work (done at the end; no end-effector redesign).
 - **Clopper-Pearson 95% upper bound on collision rate:** `0.000300` (`0/10000`).
 - **Singularity & joint margin:** `min_joint_margin = 12.02 deg` (>= 10.0 deg rule), `min_sigma_min = 0.0154 m/rad` (hard floor 0.01 m/rad; 1606 samples under ARM-INT 0.10 reference, matching stored `transits.json` min 0.0440 m/rad).
 
@@ -88,7 +91,7 @@ Fresh unseen held-out store: `heldout_phase6_s39266` (seed `39266`, hash `ac713d
 | Paired TOPP-RA | 750 | 750 | 261 | 65 | **424** | 311 / 439 | 0 |
 | Production `classic` | 750 | 750 | 275 | 88 | **387** | 336 / 414 | 0 |
 
-All three speed-only controllers lose `387–424` wafers under unmitigated vacuum loss at up to 30 deg tilt (`classic` is slightly lower only because slower travel changes the exact pose at `t_loss`); no speed-only timing policy can prevent wafer loss without hardware vacuum retention or tilt-cap mitigation (Q17).
+All three speed-only controllers lose `387–424` wafers under unmitigated vacuum loss at up to 30 deg tilt; **plainly, the trained Gen 4 controller (`420`) loses about 8% (`+8.5%`, `+33` wafers) more wafers than production `classic` (`387`) under unmitigated vacuum failure** (paired TOPP-RA loses `424`), because faster traversal changes the exact pose and tilt reached at `t_loss`. This ~8% gap under vacuum failure feeds directly into the later default-controller decision. Per owner decision dated **2027-01-01**, unmitigated vacuum-fault wafer loss is reported in full as a non-gating metric and is fixed through the paddle vacuum robustness work (done at the end; no end-effector redesign).
 
 ### Fall Heights & Landing Surfaces (`wafer_lost_off_fork`, 420 Gen 4 cases, exact mesh raycast)
 

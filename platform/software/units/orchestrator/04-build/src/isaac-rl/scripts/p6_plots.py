@@ -177,7 +177,7 @@ def plot_mc_strata_summary(scorecard: dict[str, Any], ep_summary: dict[str, Any]
         ax.text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=8)
     ax.set_ylim(0, 118)
     ax.set_ylabel("Rate [%]")
-    ax.set_title("Fault & Interlock Compliance\n(*wafer_lost_off_fork: slides off fork & falls)", fontsize=9.5)
+    ax.set_title("Fault & Interlock Compliance\n(*vac-loss slide-off: non-gating, reported)", fontsize=9.5)
     ax.tick_params(axis="x", labelsize=7.5)
     ax.grid(True, axis="y", alpha=0.25)
 
