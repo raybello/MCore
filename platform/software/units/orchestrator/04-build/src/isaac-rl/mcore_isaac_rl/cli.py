@@ -50,7 +50,7 @@ class _FixedHelpFormatter(argparse.HelpFormatter):
     """Deterministic help formatter independent of terminal width and OS."""
 
     def __init__(self, prog: str) -> None:
-        super().__init__(prog, width=128)
+        super().__init__(prog, width=144)
 
 
 def build_parser() -> argparse.ArgumentParser:
