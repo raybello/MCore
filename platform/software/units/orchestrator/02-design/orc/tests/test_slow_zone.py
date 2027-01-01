@@ -163,7 +163,9 @@ def test_move_transit_emits_lead_in_on_departure_from_slow_zone_and_on_entry(twi
 
             # 1. Departure from park (starts inside park slow zone -> free hub)
             recorded.clear()
-            await cell.move_transit([list(K.PARK_EXIT_DEG), list(K.HUB_DEG)])
+            via_out, chk_out = cell.plan_transit(list(K.PARK_DEG), list(K.HUB_DEG), cell.flange_tool_name(), False)
+            assert chk_out.ok
+            await cell.move_transit(via_out, check=chk_out)
             classes = [c for c, _ in recorded]
             assert classes[0] == "lead-in", f"expected departure lead-in at s=0, got {classes}"
             assert classes[1] == "slow_zone", f"expected slow_zone after departure lead-in, got {classes}"
@@ -178,7 +180,9 @@ def test_move_transit_emits_lead_in_on_departure_from_slow_zone_and_on_entry(twi
 
             # 3. Entry into park from free motion (free -> park slow zone): entry lead-in preserved
             recorded.clear()
-            await cell.move_transit([list(K.PARK_EXIT_DEG), list(K.PARK_DEG)])
+            via_in, chk_in = cell.plan_transit(q_free, list(K.PARK_DEG), cell.flange_tool_name(), False)
+            assert chk_in.ok
+            await cell.move_transit(via_in, check=chk_in)
             classes = [c for c, _ in recorded]
             assert classes[0] == "free", f"expected free approach before park zone, got {classes}"
             assert classes[1] == "lead-in", f"expected entry lead-in before park zone, got {classes}"
