@@ -541,3 +541,164 @@ def test_api_shield_telemetry_and_hardware_stage_refusal(twin, tmp_path, clean_p
         assert "shield" in frame
         assert frame["shield"]["status"] == "pass"
         assert frame["shield"]["clearance_margin_mm"] is not None
+
+
+# ------------------------------------------------------------------ 6. Fail-safe defaults (PM review on PR #151)
+def test_fail_safe_unknown_clock_treated_as_real_hardware(twin, clean_policy_slot):
+    """Cell.get_shield() treats None or attribute-less clocks as real hardware (simulated=False)."""
+    from types import SimpleNamespace
+
+    from mcore_orc.cell import Cell
+
+    policy = _load_gen4_candidate(register=True)
+    ok_check = CheckResult(ok=True, status="ok", joint_margin_deg=25.0)
+
+    # RuntimeShield itself defaults to real hardware when simulated is omitted
+    assert RuntimeShield(twin).simulated is False
+
+    # Case 1: clock is None -> simulated=False -> candidate refused on live hardware
+    c_none = Cell(clock=None, iob=None, mcb_a=None, mcb_b=None, mcb_c=None, tmb=None, arm=None, twin=twin)
+    sh_none = c_none.get_shield()
+    assert sh_none.simulated is False
+    dec_none = sh_none.verify_and_select(SAFE_PATH_DEG, timing_model=policy, dry_run=False, existing_check=ok_check)
+    assert dec_none.status == "fallback"
+    assert dec_none.reason_code == ShieldReason.STAGE_NOT_PRODUCTION
+    assert dec_none.timing_executed == "classic"
+
+    # Case 2: clock lacks `.simulated` attribute -> simulated=False -> candidate refused
+    c_unknown = Cell(
+        clock=SimpleNamespace(now=lambda: 0.0),
+        iob=None,
+        mcb_a=None,
+        mcb_b=None,
+        mcb_c=None,
+        tmb=None,
+        arm=None,
+        twin=twin,
+    )
+    sh_unk = c_unknown.get_shield()
+    assert sh_unk.simulated is False
+    dec_unk = sh_unk.verify_and_select(SAFE_PATH_DEG, timing_model=policy, dry_run=False, existing_check=ok_check)
+    assert dec_unk.status == "fallback"
+    assert dec_unk.reason_code == ShieldReason.STAGE_NOT_PRODUCTION
+    assert dec_unk.timing_executed == "classic"
+
+
+def test_fail_safe_missing_vacuum_sensor_treated_as_no_vacuum(twin, clean_policy_slot):
+    """Cell._shielded_move() reads measured paddle_kpa() (never paddle_valve) and defaults to vacuum_on=False."""
+    from types import SimpleNamespace
+
+    from mcore_orc.actions import StepError
+
+    policy = _load_gen4_candidate(register=True)
+    ok_check = CheckResult(ok=True, status="ok", joint_margin_deg=25.0)
+    # Tilted wafer pose (~18 deg): under 30 deg tilt bound, outside gravity-only friction cone arctan(0.12)=6.84 deg
+    q_tilted = list(K.HUB_WAFER_DEG)
+    q_tilted[4] += 18.0
+    q_next = [q_tilted[0] + 1.0, *q_tilted[1:]]
+
+    async def go():
+        cell = await sim_cell(twin)
+        try:
+            cell.arm.b.q = K.rad(q_tilted)
+            cell.arm.b.timing = policy
+
+            # 1. sensors is None -> friction-only (False)
+            cell.sensors = None
+            assert await cell._measured_paddle_vacuum_ok() is False
+
+            # 2. paddle_valve=True WITHOUT paddle_kpa sensor -> must NOT trust valve command -> False
+            cell.sensors = SimpleNamespace(paddle_valve=True)
+            assert await cell._measured_paddle_vacuum_ok() is False
+
+            # 3. Sensor raises or reads above -50 kPa -> False
+            async def _bad_read():
+                raise RuntimeError("S5 sensor timeout")
+
+            cell.sensors = SimpleNamespace(paddle_valve=True, paddle_kpa=_bad_read)
+            assert await cell._measured_paddle_vacuum_ok() is False
+
+            async def _low_vac():
+                return -5.0
+
+            cell.sensors = SimpleNamespace(paddle_valve=True, paddle_kpa=_low_vac)
+            assert await cell._measured_paddle_vacuum_ok() is False
+
+            # 4. Missing sensor on a tilted wafer move intercepts SHIELD_FRICTION_CONE instead of assuming vacuum
+            cell.sensors = SimpleNamespace(paddle_valve=True)
+            with pytest.raises(StepError) as exc_info:
+                await cell._shielded_move(
+                    [q_next], "free", wafer=True, existing_check=ok_check, path_name="tilted-no-sensor"
+                )
+            assert exc_info.value.code == "SHIELD_HOLD"
+            assert ShieldReason.FRICTION_CONE in str(exc_info.value)
+
+            # 5. Confirmed measured vacuum (<= -50 kPa) allows the exact same tilted wafer move to pass
+            async def _ok_vac():
+                return -70.0
+
+            cell.sensors = SimpleNamespace(paddle_valve=False, paddle_kpa=_ok_vac)
+            assert await cell._measured_paddle_vacuum_ok() is True
+            cell.arm.b.stopped = False
+            await cell._shielded_move(
+                [q_next], "free", wafer=True, existing_check=ok_check, path_name="tilted-vac-ok"
+            )
+            assert cell.get_shield().last is not None
+            assert cell.get_shield().last.status == "pass"
+        finally:
+            await cell.close()
+
+    run(go())
+
+
+def test_fail_safe_lead_in_with_active_policy_forces_classic_and_logs_decision(twin, clean_policy_slot):
+    """speed_class='lead-in' never skips the shield: forces classic LEAD_IN_S and logs LEAD_IN_CLASSIC."""
+    from mcore_orc.devices.arm import LEAD_IN_S
+
+    calls: list[tuple[list[list[float]], str, list[float] | None]] = []
+
+    class _MustNotBeCalledPolicy:
+        name = T.POLICY_SLOT
+        description = "spy policy that must never time lead-in"
+        model_id = "arm_transit/gen4/v1"
+        stage = "candidate"
+        version = "v1"
+
+        def durations(self, pts, speed_mm_s, tool_model):
+            raise AssertionError("RL policy must never be invoked for lead-in")
+
+    async def go():
+        cell = await sim_cell(twin)
+        try:
+            cell.arm.b.timing = _MustNotBeCalledPolicy()
+            orig_move = cell.arm.move_path
+
+            async def spy_move(path_deg, speed_class="free", timeout=600.0, hold_at_end=False, durations_override=None):
+                calls.append((path_deg, speed_class, durations_override))
+                await orig_move(
+                    path_deg,
+                    speed_class,
+                    timeout=timeout,
+                    hold_at_end=hold_at_end,
+                    durations_override=durations_override,
+                )
+
+            cell.arm.move_path = spy_move
+            before_n = cell.get_shield().decisions_count
+            await cell._shielded_move([list(K.PARK_DEG)], "lead-in", wafer=False, path_name="park-settle")
+
+            assert len(calls) == 1
+            assert calls[0][1] == "lead-in"
+            assert calls[0][2] == [LEAD_IN_S]
+            sh = cell.get_shield()
+            assert sh.decisions_count == before_n + 1
+            assert sh.last is not None
+            assert sh.last.status == "pass"
+            assert sh.last.reason_code == ShieldReason.LEAD_IN_CLASSIC
+            assert sh.last.timing_requested == T.POLICY_SLOT
+            assert sh.last.timing_executed == T.DEFAULT
+            assert sh.last.durations_s == [LEAD_IN_S]
+        finally:
+            await cell.close()
+
+    run(go())

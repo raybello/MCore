@@ -50,6 +50,14 @@ Before any policy-proposed trajectory reaches `ARM-INT`, `RuntimeShield.verify_a
 * **Fallback (`status = "fallback"`):** Any rejection falls back deterministically to the verified `classic` timing for that segment and logs the reason code.
 * **Cat 1 safe hold (`status = "hold"`):** If the `classic` fallback also fails verification, `RuntimeShield` raises `ShieldHoldError` (`SHIELD_CLASSIC_UNVERIFIED`), stops the arm (`arm.stop()`), emits alarm `SHIELD_HOLD`, and transitions PackML to `Held`.
 
+## Fail-safe defaults
+
+`Cell.get_shield()` and `Cell._shielded_move()` enforce three fail-safe defaults so missing metadata or sensor signals can never weaken runtime checks:
+
+* **Unknown clock treated as real hardware (`simulated=False`):** When `cell.clock` is `None` or lacks a `.simulated` attribute (and as the default of `RuntimeShield(..., simulated=False)`), the shield treats the cell as real hardware and enforces the `stage == "production"` requirement (`SHIELD_STAGE_NOT_PRODUCTION`).
+* **Measured paddle vacuum only (friction-only fallback when missing):** For wafer-carrying moves, `_shielded_move()` reads the measured `S5` paddle vacuum pressure (`sensors.paddle_kpa() <= -50.0 kPa`, `ICD-03 §3.2`) rather than trusting the `V6` valve command (`paddle_valve`). If the sensor is missing, unreadable, or above `-50.0 kPa`, the shield evaluates `vacuum_on=False` (gravity + Coulomb friction only, `mu_s = 0.12`), keeping the friction-cone check conservative and falling back to `classic` (or holding if `classic` also breaches the cone).
+* **No unverified `lead-in` bypass (`LEAD_IN_CLASSIC`):** `speed_class == "lead-in"` never skips the shield. Whenever any timing (including an active RL policy) is selected, `RuntimeShield.verify_and_select()` forces classic `LEAD_IN_S` (`1.0 s`) duration without invoking the policy and logs a `LEAD_IN_CLASSIC` pass-through decision before `ARM-INT` executes the settle rest.
+
 ## Verification evidence
 
 Live benchmark results and fault-injection audit are committed in [`benchmarks/p7_shield_validation.md`](../../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p7_shield_validation.md):

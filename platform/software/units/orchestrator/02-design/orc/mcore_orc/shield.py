@@ -43,7 +43,7 @@ import numpy as np
 
 from . import kinematics as K
 from . import timing as T
-from .devices.arm import JOINT_SPEED_DEG_S, SLOW_ZONE_CLASSES, SLOW_ZONE_V_RAD_S, SPEED_MM_S
+from .devices.arm import JOINT_SPEED_DEG_S, LEAD_IN_S, SLOW_ZONE_CLASSES, SLOW_ZONE_V_RAD_S, SPEED_MM_S
 from .policy_loader import NumpyMlpPolicy, live_twin_hashes
 from .twin.validator import CheckResult, Twin
 
@@ -83,6 +83,7 @@ class ShieldReason:
 
     OK = "OK"
     CLASSIC_PASS = "CLASSIC_PASS"
+    LEAD_IN_CLASSIC = "LEAD_IN_CLASSIC"
     COLLISION = "SHIELD_COLLISION"
     CLEARANCE_BREACH = "SHIELD_CLEARANCE_BREACH"
     JOINT_LIMIT = "SHIELD_JOINT_LIMIT"
@@ -408,7 +409,7 @@ class RuntimeShield:
         twin: Twin,
         *,
         config: ShieldConfig | None = None,
-        simulated: bool = True,
+        simulated: bool = False,
         history_size: int = 500,
     ) -> None:
         self.twin = twin
@@ -475,7 +476,7 @@ class RuntimeShield:
         speed_class: str = "free",
         tool: str | None = "fork",
         wafer: bool = False,
-        vacuum_on: bool = True,
+        vacuum_on: bool = False,
         own_station: Any = None,
         contact_ok: Any = False,
         timing_model: T.TimingModel | None = None,
@@ -502,6 +503,29 @@ class RuntimeShield:
         pol_id = prov.model_id if prov is not None else (getattr(model, "model_id", None) if is_policy else None)
         pol_stage = prov.stage if prov is not None else (getattr(model, "stage", None) if is_policy else None)
         pol_ver = prov.version if prov is not None else (getattr(model, "version", None) if is_policy else None)
+
+        if speed_class == "lead-in":
+            # Lead-in is a stationary 1.0 s settle rest: never timed by any RL policy.
+            # Force classic duration [LEAD_IN_S] and log a shield decision so nothing reaches ARM-INT unverified.
+            lead_durs = [float(LEAD_IN_S)] * max(1, len(pts_deg) - 1)
+            clr_lead = _extract_clearance_margin_mm(existing_check) if existing_check is not None else None
+            return self._record(
+                ShieldDecision(
+                    status="pass",
+                    reason_code=ShieldReason.LEAD_IN_CLASSIC,
+                    detail="lead-in settle forced to classic timing (1.0 s); policy never invoked",
+                    timing_requested=req_name,
+                    timing_executed=T.DEFAULT,
+                    durations_s=lead_durs,
+                    policy_id=pol_id,
+                    policy_stage=pol_stage,
+                    policy_version=pol_ver,
+                    clearance_margin_mm=clr_lead,
+                    path_name=path_name,
+                    timestamp_s=timestamp_s,
+                    check_result=existing_check,
+                )
+            )
 
         classic_durs = T.classic_durations(pts_rad, speed_mm_s, tm, slow_zone=slow_zone)
         tilt_bound = self.twin.tilt_bound_deg()

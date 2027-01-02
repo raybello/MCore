@@ -298,7 +298,14 @@ async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
     info["staging_q"] = arm.state().q_deg
     lead = [s_ for s_ in plan.segments if s_.speed == "lead-in"]
     if lead:   # the slow-zone lead-in at the staging pose, before the shutter opens: the window does not grow
-        await arm.move_path([arm.state().q_deg], "lead-in")
+        await cell._shielded_move(
+            [arm.state().q_deg],
+            "lead-in",
+            wafer=wafer_on,
+            own=("WET-BNC", "RCK"),
+            existing_check=pre,
+            path_name=f"WET {plan.name} (lead-in)",
+        )
     # the exit, planned before the shutter opens, so the time left in the band is known at every step
     end_q = plan.segments[-1].q[-1]
     w_end = plan.segments[-1].wafer

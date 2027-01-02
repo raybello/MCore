@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import inspect
 import json
 import logging
 import math
@@ -152,7 +153,9 @@ class Cell:
     def get_shield(self):
         if self.shield is None:
             from .shield import RuntimeShield
-            sim = bool(getattr(self.clock, "simulated", True)) if self.clock is not None else True
+            # Fail-safe: an unknown or missing clock counts as real hardware (simulated=False),
+            # so the production-stage requirement can never be skipped by a missing attribute.
+            sim = bool(getattr(self.clock, "simulated", False)) if self.clock is not None else False
             self.shield = RuntimeShield(self.twin, simulated=sim)
         return self.shield
 
@@ -306,12 +309,28 @@ class Cell:
         self._motion_cache[key] = worst
         return worst
 
+    async def _measured_paddle_vacuum_ok(self) -> bool:
+        """Read the measured S5 paddle vacuum pressure against PADDLE_VAC_KPA (-50 kPa); fail-safe False on missing."""
+        from .interlocks import PADDLE_VAC_KPA
+
+        sensor = getattr(self, "sensors", None)
+        read_kpa = getattr(sensor, "paddle_kpa", None)
+        if not callable(read_kpa):
+            return False
+        try:
+            val = read_kpa()
+            if inspect.isawaitable(val):
+                val = await val
+            kpa = float(val)
+        except Exception:  # noqa: BLE001 - unreadable/missing vacuum sensor fails safe to friction-only
+            return False
+        return math.isfinite(kpa) and kpa <= PADDLE_VAC_KPA
+
     async def _shielded_move(self, path_deg: list[list[float]], speed_class: str, *, wafer: bool = False,
                              own: tuple | None = None, contact_ok: object = False, existing_check=None,
                              path_name: str = "") -> None:
         """Verify every arm move through the deterministic runtime shield before commanding ARM-INT (MCORE-269)."""
-        if speed_class == "lead-in" or not path_deg:
-            await self.arm.move_path(path_deg, speed_class)
+        if not path_deg:
             return
         from .actions import StepError
         from .shield import ShieldHoldError
@@ -320,7 +339,7 @@ class Cell:
         q0 = self.arm.state().q_deg
         full_path = [list(q0)] + [list(q) for q in path_deg]
         tool = self.flange_tool_name()
-        vac_on = bool(getattr(self.sensors, "paddle_valve", True)) if wafer else True
+        vac_on = await self._measured_paddle_vacuum_ok() if wafer else False
         try:
             dec = sh.verify_and_select(
                 full_path,
@@ -368,7 +387,8 @@ class Cell:
             return
         if not any(flags[1:]):
             # starts inside a slow zone (flags[0] True) and exits on the first sample: settle before moving
-            await self.arm.move_path([self.arm.state().q_deg], "lead-in")
+            await self._shielded_move([self.arm.state().q_deg], "lead-in", wafer=has_wafer, own=own,
+                                      existing_check=check, path_name=f"{path_name} (lead-in)")
             await self._shielded_move(pts[1:2], "slow_zone", wafer=has_wafer, own=own, existing_check=check,
                                       path_name=f"{path_name} (slow_zone)")
             if len(pts) > 2:
@@ -380,14 +400,16 @@ class Cell:
         for q, z in zip(pts[1:], flags[1:]):
             if z != zone and run:
                 if zone and not prev_zone:
-                    await self.arm.move_path([self.arm.state().q_deg], "lead-in")
+                    await self._shielded_move([self.arm.state().q_deg], "lead-in", wafer=has_wafer, own=own,
+                                              existing_check=check, path_name=f"{path_name} (lead-in)")
                 await self._shielded_move(run, "slow_zone" if zone else "free", wafer=has_wafer, own=own,
                                           existing_check=check, path_name=path_name)
                 prev_zone, run, zone = zone, [], z
             run.append(q)
         if run:
             if zone and not prev_zone:
-                await self.arm.move_path([self.arm.state().q_deg], "lead-in")
+                await self._shielded_move([self.arm.state().q_deg], "lead-in", wafer=has_wafer, own=own,
+                                          existing_check=check, path_name=f"{path_name} (lead-in)")
             await self._shielded_move(run, "slow_zone" if zone else "free", wafer=has_wafer, own=own,
                                       existing_check=check, path_name=path_name)
 

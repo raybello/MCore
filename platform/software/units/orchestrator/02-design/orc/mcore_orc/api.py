@@ -189,7 +189,7 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                     "enable": True,
                     "model_id": prov.model_id if prov is not None else None,
                     "allow_candidate": prov is not None and prov.stage == "candidate",
-                    "simulated": bool(cell.clock.simulated),
+                    "simulated": bool(getattr(cell.clock, "simulated", False)),
                 }
             cell.planner = planproc.PlanProcess(tuple(cell.twin.exclusions) + tuple(cell.twin.self_exclusions),
                                                 cache_dir=plan_cache_dir, policy_opt_in=pol_opt)
@@ -452,7 +452,7 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
         while a run executes, and no run or manual action while a dry run is in progress (409)."""
         c, eng = state["cell"], state["eng"]
         timing = check_timing(b.timing)
-        if timing != T.DEFAULT and not c.clock.simulated:
+        if timing != T.DEFAULT and not bool(getattr(c.clock, "simulated", False)):
             tm = T.get(timing)
             prov = getattr(tm, "provenance", None)
             if prov is None or prov.stage != "production":
@@ -515,7 +515,7 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
     async def start_run(b: RunBody, s: Session = Depends(controller)):
         c, eng = state["cell"], state["eng"]
         timing = check_timing(b.timing)
-        if timing != T.DEFAULT and not c.clock.simulated:
+        if timing != T.DEFAULT and not bool(getattr(c.clock, "simulated", False)):
             tm = T.get(timing)
             prov = getattr(tm, "provenance", None)
             if prov is None or prov.stage != "production":

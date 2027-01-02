@@ -175,7 +175,7 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
                         if shield_obj is not None and via_t:
                             sd_t = shield_obj.verify_and_select(
                                 [q_cur] + via_t, speed_class="free", tool=tool_mo,
-                                wafer=mo.plan.segments[0].wafer, timing_model=timing_model,
+                                wafer=mo.plan.segments[0].wafer, vacuum_on=True, timing_model=timing_model,
                                 dry_run=True, path_name=f"transit to {mo.plan.name}",
                                 existing_check=ct, check_disk_weights=False, raise_on_hold=False,
                             )
@@ -196,7 +196,7 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
                             if shield_obj is not None and via_p:
                                 sd_p = shield_obj.verify_and_select(
                                     [q_cur] + via_p, speed_class="free", tool=tool_w,
-                                    wafer=mo.plan.segments[-1].wafer, timing_model=timing_model,
+                                    wafer=mo.plan.segments[-1].wafer, vacuum_on=True, timing_model=timing_model,
                                     dry_run=True, path_name="WET exit to park (shutter open)",
                                     existing_check=cp, check_disk_weights=False, raise_on_hold=False,
                                 )
@@ -212,7 +212,7 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
                             seg0 = mo.plan.segments[0]
                             sd_m = shield_obj.verify_and_select(
                                 pts_m, speed_class=seg0.speed if seg0.speed != "lead-in" else "corridor",
-                                tool=tool_mo, wafer=any(sg.wafer for sg in mo.plan.segments),
+                                tool=tool_mo, wafer=any(sg.wafer for sg in mo.plan.segments), vacuum_on=True,
                                 timing_model=timing_model, dry_run=True, path_name=mo.plan.name,
                                 existing_check=c, check_disk_weights=False, raise_on_hold=False,
                             )
