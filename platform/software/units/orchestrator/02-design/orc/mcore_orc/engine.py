@@ -85,13 +85,16 @@ def _worst(violations) -> list[dict]:
     return [v.as_dict() for v in sorted(violations, key=key)[:REPORT_VIOLATIONS]]
 
 
-def _motion(path: str, chk, tilt_bound: float | None) -> dict:
-    """One checked motion of the dry-run report: status, worst violations, parts to colour, and the performance
-    read-out (tightest clearance (least slack to its rule), paddle tilt; MCORE-261)."""
-    return {"path": path, "status": chk.status, "joint_margin_deg": round(chk.joint_margin_deg, 1),
-            "violations": _worst(chk.violations),
-            "parts": sorted({f"{v.b}/{v.b_part}" for v in chk.violations if v.b_part}),
-            **perf.motion_perf(chk, tilt_bound)}
+def _motion(path: str, chk, tilt_bound: float | None, shield_dec=None) -> dict:
+    """One checked motion of the dry-run report: status, worst violations, parts to colour, the performance
+    read-out (tightest clearance (least slack to its rule), paddle tilt; MCORE-261), and shield verdict."""
+    out = {"path": path, "status": chk.status, "joint_margin_deg": round(chk.joint_margin_deg, 1),
+           "violations": _worst(chk.violations),
+           "parts": sorted({f"{v.b}/{v.b_part}" for v in chk.violations if v.b_part}),
+           **perf.motion_perf(chk, tilt_bound)}
+    if shield_dec is not None:
+        out["shield"] = shield_dec.as_dict()
+    return out
 
 
 def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float = 100.0, model=None,
@@ -102,8 +105,10 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
     use (MCORE-261; unknown or unavailable names raise `timing.TimingError`). The estimate `est_s` is the serial
     plan estimate at the speed-class caps, i.e. classic timing (a slower timing only adds to it)."""
     from . import plan_cache as pc
+    from .shield import summarize_shield_decisions
 
-    timing_name = T.get(timing).name
+    timing_model = T.get(timing)
+    timing_name = timing_model.name
     steps = validate_steps(steps)
     mode = mode or cell.packml.mode
     m = shadow(model or cell.model)
@@ -115,7 +120,8 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
         cache_key, env_fp = pc.plan_cache_key(cell, steps, mode, lot_d_mm, m, recipe_meta)
     if caching_active and not force_recompute and cache_key is not None and env_fp is not None:
         hit, source = cell.get_plan_cache().get(cache_key, env_fp)
-        if hit is not None:
+        cached_shield_timing = (hit.get("result", {}).get("shield") or {}).get("timing") if hit is not None else None
+        if hit is not None and cached_shield_timing == timing_name:
             cell._motion_cache.update(hit.get("motion_cache", {}))
             for ctx_k, legs in hit.get("transit_legs", {}).items():
                 have = cell.transit_store.setdefault(ctx_k, [])
@@ -134,6 +140,8 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
     tilt_bound = cell.twin.tilt_bound_deg()
     saved_arts = dict(cell.twin.articulation_values)
     saved_absent = set(cell.twin.absent)
+    shield_obj = cell.get_shield() if hasattr(cell, "get_shield") else None
+    shield_decisions = []
     out, t = [], 0.0
     worst = "ok"
     q_cur = cell.arm.state().q_deg
@@ -156,31 +164,60 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
                 res["checks"] = sorted(set(sp.checks + s["pre"]))
                 for mo in sp.motions:
                     c = cell.validate_plan(mo.plan, mo.lids, model=m, tool=mo.tool, locs=mo.locs)
+                    locs_mo = mo.locs or {n: tt.location for n, tt in m.tools.items()}
+                    tool_mo = next((n for n, at in locs_mo.items() if at == "FLANGE"), None) if mo.tool == "auto" else mo.tool
                     if mo.plan.ok and mo.plan.segments and not mo.plan.segments[0].cartesian:
-                        locs = mo.locs or {n: tt.location for n, tt in m.tools.items()}
-                        tool = next((n for n, at in locs.items() if at == "FLANGE"), None) if mo.tool == "auto" else mo.tool
-                        _, ct = cell.plan_transit(q_cur, mo.plan.segments[0].q[0], tool, mo.plan.segments[0].wafer,
-                                                  locs=locs, own=tuple(sorted({last, _twin_station(mo.plan.station)})),
-                                                  lids=mo.lids, from_station=last,
-                                                  to_station=_twin_station(mo.plan.station))
-                        res["motions"].append(_motion(f"transit to {mo.plan.name}", ct, tilt_bound))
+                        via_t, ct = cell.plan_transit(q_cur, mo.plan.segments[0].q[0], tool_mo, mo.plan.segments[0].wafer,
+                                                      locs=locs_mo, own=tuple(sorted({last, _twin_station(mo.plan.station)})),
+                                                      lids=mo.lids, from_station=last,
+                                                      to_station=_twin_station(mo.plan.station))
+                        sd_t = None
+                        if shield_obj is not None and via_t:
+                            sd_t = shield_obj.verify_and_select(
+                                [q_cur] + via_t, speed_class="free", tool=tool_mo,
+                                wafer=mo.plan.segments[0].wafer, vacuum_on=True, timing_model=timing_model,
+                                dry_run=True, path_name=f"transit to {mo.plan.name}",
+                                existing_check=ct, check_disk_weights=False, raise_on_hold=False,
+                            )
+                            shield_decisions.append(sd_t)
+                        res["motions"].append(_motion(f"transit to {mo.plan.name}", ct, tilt_bound, sd_t))
                         if RANK[ct.status] > RANK[res["status"]]:
                             res["status"] = ct.status
                     if mo.plan.ok and mo.plan.segments:
                         q_cur = mo.plan.segments[-1].q[-1]
                         last = _twin_station(mo.plan.station)
                         if mo.plan.station == "WET-BNC":  # the run parks with the shutter open, then closes it (F5)
-                            locs = mo.locs or {n: tt.location for n, tt in m.tools.items()}
-                            tool = next((n for n, at in locs.items() if at == "FLANGE"), None)
+                            tool_w = next((n for n, at in locs_mo.items() if at == "FLANGE"), None)
                             hold = K.park_hold(mo.plan.segments[-1].wafer)
-                            _, cp = cell.plan_transit(q_cur, hold, tool, mo.plan.segments[-1].wafer,
-                                                      locs=locs, own=("RCK", "WET-BNC"), lids=mo.lids,
-                                                      from_station="WET-BNC", to_station="RCK")
-                            res["motions"].append(_motion("WET exit to park (shutter open)", cp, tilt_bound))
+                            via_p, cp = cell.plan_transit(q_cur, hold, tool_w, mo.plan.segments[-1].wafer,
+                                                          locs=locs_mo, own=("RCK", "WET-BNC"), lids=mo.lids,
+                                                          from_station="WET-BNC", to_station="RCK")
+                            sd_p = None
+                            if shield_obj is not None and via_p:
+                                sd_p = shield_obj.verify_and_select(
+                                    [q_cur] + via_p, speed_class="free", tool=tool_w,
+                                    wafer=mo.plan.segments[-1].wafer, vacuum_on=True, timing_model=timing_model,
+                                    dry_run=True, path_name="WET exit to park (shutter open)",
+                                    existing_check=cp, check_disk_weights=False, raise_on_hold=False,
+                                )
+                                shield_decisions.append(sd_p)
+                            res["motions"].append(_motion("WET exit to park (shutter open)", cp, tilt_bound, sd_p))
                             if RANK[cp.status] > RANK[res["status"]]:
                                 res["status"] = cp.status
                             q_cur, last = hold, "RCK"
-                    res["motions"].append(_motion(mo.plan.name, c, tilt_bound))
+                    sd_m = None
+                    if shield_obj is not None and mo.plan.ok and mo.plan.segments:
+                        pts_m = mo.plan.all_q()
+                        if len(pts_m) >= 2:
+                            seg0 = mo.plan.segments[0]
+                            sd_m = shield_obj.verify_and_select(
+                                pts_m, speed_class=seg0.speed if seg0.speed != "lead-in" else "corridor",
+                                tool=tool_mo, wafer=any(sg.wafer for sg in mo.plan.segments), vacuum_on=True,
+                                timing_model=timing_model, dry_run=True, path_name=mo.plan.name,
+                                existing_check=c, check_disk_weights=False, raise_on_hold=False,
+                            )
+                            shield_decisions.append(sd_m)
+                    res["motions"].append(_motion(mo.plan.name, c, tilt_bound, sd_m))
                     if RANK[c.status] > RANK[res["status"]]:
                         res["status"] = c.status
                 t += sp.est_s
@@ -196,9 +233,10 @@ def dry_run(cell, steps: list[dict], mode: Mode | None = None, lot_d_mm: float =
             if cell.twin.articulation_values.get(ak) != av:
                 cell.twin.set_articulation(ak, av)
         cell.twin.absent = saved_absent
+    shield_summary = summarize_shield_decisions(shield_decisions, timing_name=timing_name)
     base_result = {"ok": worst == "ok", "status": worst, "steps": out, "est_total_s": round(t, 1),
-                   "summary": perf.summary(out)}
-    if caching_active and cache_key is not None and env_fp is not None:
+                   "summary": perf.summary(out), "shield": shield_summary}
+    if caching_active and cache_key is not None and env_fp is not None and timing_name == T.DEFAULT:
         delta_mc = {k: v for k, v in cell._motion_cache.items() if k not in known_mc}
         delta_legs = {k: v[known_legs.get(k, 0):] for k, v in cell.transit_store.items()
                       if len(v) > known_legs.get(k, 0)}

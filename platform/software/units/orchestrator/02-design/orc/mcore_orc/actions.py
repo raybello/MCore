@@ -288,11 +288,24 @@ async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
         raise StepError("ORC_MOTION", "approach to the WET staging pose with the shutter closed: " + pre.status,
                         motion=pre.as_dict())
     if k > 0:
-        await cell.move_transit(samples[1: k + 1])
+        await cell.move_transit(
+            samples[1: k + 1],
+            check=pre,
+            wafer=wafer_on,
+            own=tuple(sorted({cell.last_station, "WET-BNC", "RCK"})),
+            path_name="WET staging approach",
+        )
     info["staging_q"] = arm.state().q_deg
     lead = [s_ for s_ in plan.segments if s_.speed == "lead-in"]
     if lead:   # the slow-zone lead-in at the staging pose, before the shutter opens: the window does not grow
-        await arm.move_path([arm.state().q_deg], "lead-in")
+        await cell._shielded_move(
+            [arm.state().q_deg],
+            "lead-in",
+            wafer=wafer_on,
+            own=("WET-BNC", "RCK"),
+            existing_check=pre,
+            path_name=f"WET {plan.name} (lead-in)",
+        )
     # the exit, planned before the shutter opens, so the time left in the band is known at every step
     end_q = plan.segments[-1].q[-1]
     w_end = plan.segments[-1].wafer
@@ -335,6 +348,7 @@ async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
             raise BandTimeout(f"{el:.1f} s elapsed + {fwd:.1f} s to finish > {WET_WINDOW_GUARD_S:.0f} s "
                               f"(retract {retract_s():.1f} s)")
 
+    plan_chk = cell.validate_plan(plan, lids=mot.lids)
     try:
         await on_seg(0, plan.segments[0])
         for n, (path, speed, seg) in enumerate(moves):
@@ -347,7 +361,17 @@ async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
             else:
                 await guard(n)
             q0 = arm.state().q_deg
-            await arm.move_path(path, speed)
+            seg_w = seg.wafer if seg is not None else (wafer_on if n == 0 else w_end)
+            seg_chk = plan_chk if seg is not None else (chk if n == 0 else ce)
+            await cell._shielded_move(
+                path,
+                speed,
+                wafer=seg_w,
+                own=("WET-BNC", "RCK"),
+                contact_ok="seat",
+                existing_check=seg_chk,
+                path_name=f"WET {plan.name}",
+            )
             done.append(([q0] + list(path), speed))
     except BandTimeout as e:
         for path, speed in reversed(done):  # retract along the executed path, back to the staging pose
@@ -362,7 +386,13 @@ async def _wet_handoff(cell, mot, on_seg, info: dict) -> None:
     await _shutter_close(cell, info, t_cmd)
     rem = out_s[j + 1:]
     if rem:
-        await cell.move_transit(rem)
+        await cell.move_transit(
+            rem,
+            check=ce,
+            wafer=w_end,
+            own=("RCK", "WET-BNC"),
+            path_name="WET exit transit",
+        )
     at_hold = max(abs(a - b) for a, b in zip(arm.state().q_deg, K.park_hold(w_end))) < 0.05
     cell.last_station = "RCK" if arm.state().parked or at_hold else "WET-BNC"
 

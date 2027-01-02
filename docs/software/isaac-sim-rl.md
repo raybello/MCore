@@ -7,7 +7,8 @@ Plane: [MCORE-262](https://plane.raybello.com/voltpak/browse/MCORE-262/) (Phase 
 [MCORE-265](https://plane.raybello.com/voltpak/browse/MCORE-265/) (Phase 3),
 [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) (Phase 4),
 [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) (Phase 5),
-[MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) (Phase 6) ·
+[MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) (Phase 6),
+[MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/) (Phase 7) ·
 Epic: [MCORE-261](https://plane.raybello.com/voltpak/browse/MCORE-261/) ·
 Decision: [ADR-0025](../../00-program/decisions/ADR-0025-isaac-sim-rl-arm-motion.md)
 
@@ -49,7 +50,7 @@ ADR-0014, ADR-0019) are strictly independent of both SW-ORC and any RL policy.
 | **Phase 4** | [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) | PRs #138, #147, #148 | `MCoreArmTransit-v0` (Isaac Lab, RSL-RL PPO + Lagrangian), `mcore-rl` framework, Gen 0–4 curriculum & full DR passing fresh split gates, pure-NumPy SW-ORC `rl-policy` export; results on [Isaac Sim RL training](isaac-sim-rl-training.md) |
 | **Phase 5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | PR #149 | Immutable Draft 2020-12 `model_manifest.schema.json` validated in CI, append-only promotion/rollback CLI (`models validate / promote / rollback / archive`), `mcore-rl reproduce --verify-only` / `--execute`, durable SHA-256 archive (`C:\Users\raymo\mcore-artifacts\isaac-rl\`) |
 | **Phase 6** | [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) | PR #150 | Zero-trust independent validation harness (AST-checked in CI), SW-ORC planner v5 joint-margin tracking buffer (`Twin.JOINT_PLAN_MARGIN_DEG = 1.0°`, `PLAN_RULES_VERSION = "5"`, v4→v5 compatibility certificate), Canonical Recipe Suite (`99/99` pass @ 240 Hz), 10,000-episode paired MC stress suite on fresh unseen store `heldout_phase6_s39266`, Option A `mcore_twin_native` C++ parity (**PASS `25/25`**: `0` collisions, `0` normal lift-off drops, `0/9,349` non-vacuum-fault `wafer_lost_off_fork`, `0` twin/joint/singularity violations with `min_joint_margin = 12.02°`, `0` GPU-pass/native-fail; unmitigated vacuum-loss wafer loss reported in full as non-gating per owner decision `2027-01-01`; `gen4/v1` remains `candidate`, `DEFAULT="classic"`) |
-| **Phase 7** | [MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/) | — | Runtime safety shield, SW-ORC/SW-UI ONNX integration & sim-to-real calibration |
+| **Phase 7** | [MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/) | this PR | Deterministic `SW-ORC` runtime safety shield (`mcore_orc.shield`, `policy_loader`), pure-NumPy `mcore-rl-numpy-mlp-v1` inference (`p50=0.0637 ms`, `p99=0.0984 ms < 1 ms`, zero ONNX Runtime), `15/15` (`100%`) fault interception with deterministic `classic` fallback / Cat 1 safe hold, `0/216` (`0.00%`) shielded dry-run rejections (`68` canonical legs + `e2e-smoke` + `tv1`), `SW-UI` live shield telemetry & dry-run preview (`ShieldPanel.tsx`), and `mcore-rl commission` sim-to-real commissioning protocol (`DEFAULT="classic"`, `gen4/v1` stays `candidate`) |
 
 ---
 
@@ -64,6 +65,8 @@ ADR-0014, ADR-0019) are strictly independent of both SW-ORC and any RL policy.
 | [`benchmarks/p2b_mechanism_stroke.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2b_mechanism_stroke.md) | Phase 2b Step 0: lids and shutter stroked with colliders and gravity on |
 | [`benchmarks/p2b_cameras.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p2b_cameras.md) | Phase 2b cameras: SW-VIS on rendered frames, cam-up parts, live stream, sources |
 | [`benchmarks/p3_clearance_parity.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p3_clearance_parity.md) | Phase 3: evaluator parity per rule class, throughput, rule and safety source tables, twin point-model finding |
+| [`benchmarks/p6_validation_gen4_v1.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p6_validation_gen4_v1.md) | Phase 6: independent zero-trust validation scorecard (`25/25` PASS, 10k MC + C++ parity) |
+| [`benchmarks/p7_shield_validation.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p7_shield_validation.md) | Phase 7: deterministic runtime safety shield latency (`p99=0.0984 ms`), `15/15` fault audit, and `0/216` shielded dry-run report |
 | [`mcore_isaac_rl/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/mcore_isaac_rl/) | Pure-Python package (GPU-free parts tested in core CI; `gpu/` runs on RBPC only) |
 | [`scripts/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/scripts/) | Reproducible RBPC scripts: USD export, FK verify, physics validate, renders |
 | [`tests/`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/tests/) | GPU-free CI tests run in `code-units.yml` |
@@ -432,6 +435,37 @@ standalone zero-trust harness decoupled from training reward and RL code (`phase
 ![Phase 6 worst-case stress trajectory rollouts](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p6_worst_case_rollouts.gif)
 
 See [Phase 6 independent validation](../simulation/framework/validation.md) for full strata definitions and CLI commands.
+
+---
+
+## Phase 7 · Deterministic runtime safety shield, SW-ORC/SW-UI integration & sim-to-real commissioning ([MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/))
+
+> **Hardware safety boundary (IEC/UL 61010-1):** `SW-ORC`'s runtime safety shield is a software motion verifier only — it is **NOT** a safety function under IEC/UL 61010-1. `ELC-PWR`, `SAF-HAZ` (Pilz PNOZmulti 2, K1/K2 MAIN, K5A+K5B Cat 1 arm power), and `ICD-09` hardware interlocks remain strictly independent and non-overridable.
+
+Phase 7 integrates the committed pure-NumPy `arm_transit/gen4/v1` policy (`mcore-rl-numpy-mlp-v1`) into `SW-ORC` and `SW-UI` behind a deterministic runtime verification shield and delivers the hardware sim-to-real commissioning protocol:
+
+* **Pure-NumPy CPU runtime (zero ONNX Runtime):** `mcore_orc/policy_loader.py` executes `models/arm_transit/gen4/v1/export/weights.npz` directly in NumPy (deviation from MCORE-269 ONNX wording recorded in [Design decisions](../simulation/framework/decisions.md)). Measured CPU inference latency over `1,000` queries: **p50 = `0.0637 ms`**, **p99 = `0.0984 ms`**, max = `0.1243 ms` (`10.2×` under the `< 1.0 ms` target).
+* **Opt-in loading & cryptographic/stage gating:** `mcore_orc.timing.DEFAULT` stays `"classic"`. Opt-in loading (`--enable-rl-policy` / `MCORE_ORC_ENABLE_RL_POLICY=1`) verifies `registry_state.json`, `model_card.json`, `weights.npz` SHA-256, `deterministic_probe_sha256`, and live `geometry` + `plan_rules` hashes (accepting v4 models only with a verified `v4_to_v5_compatibility.json` certificate). Any mismatch refuses to load and stays on `classic`. `candidate` models (`gen4/v1`) run only in dry-run/simulation with `--allow-candidate-policy`; real hardware strictly requires `stage == "production"` (enforced in both `RuntimeShield` and `POST /api/v1/runs`, HTTP 403).
+* **Deterministic runtime safety shield (`mcore_orc/shield.py`):** Every policy-proposed trajectory is checked before any command reaches `ARM-INT` against `mcore_twin_native` collision/clearance, v5 joint-limit buffer (`11.0°`), singularity floor (`sigma_min >= 0.01 m/rad`), velocity/accel/jerk caps, `30°` wafer tilt & Coulomb friction cone (`mu_s = 0.12`, `F_vac = 1.59 N`), and pre-clamp `d_policy >= d_classic`. Any violation falls back deterministically to verified `classic`; if `classic` also fails verification, the shield triggers a Cat 1 safe hold (`SHIELD_HOLD`, `arm.stop()`, PackML `Held`). Every decision is logged with its reason code.
+* **Measured verification (`benchmarks/p7_shield_validation.md`):**
+  * **Injected unsafe-action audit:** **`15/15` (`100.0%`)** intercepted across collision, clearance breach, joint-limit/v5 buffer, singularity, over-speed, over-accel, over-jerk, tilt > 30°, friction cone breach, segment shorter than classic, tampered weights SHA-256, mismatched geometry/plan_rules hash, NaN/Inf output, inference timeout, and candidate-on-hardware attempt.
+  * **Shielded dry-runs (valid `arm_transit/gen4/v1`):** **`0 / 216` (`0.00%`)** rejection rate — `68/68` canonical `transits.json` legs (`+0.04 mm` min clearance slack, `53.2%` min slip margin, `12.93°` min joint margin, `0.0456 m/rad` min `sigma_min`), `30/30` `e2e-smoke` motions (`+0.04 mm` slack, `53.5%` slip margin), and `118/118` `tv1` motions (`+0.04 mm` slack, `55.9%` slip margin).
+* **SW-UI integration (`ShieldPanel.tsx`):** Shows active timing/policy ID & stage, live shield verdict (`PASS` / `FALLBACK` / `HOLD` + reason code), clearance slack, and wafer slip margin in both the right-hand telemetry sidebar + top status bar and the guided dry-run preview (verified in Playwright `e2e/shield.spec.ts`).
+* **Sim-to-real commissioning (`mcore-rl commission`, [`sim-to-real-commissioning.md`](sim-to-real-commissioning.md)):** Actionable bench checklist and DR analyzer script (`p7_commissioning.py`) for physical `reBot B601-DM` + `ARM-WEE` arrival: `FLANGE_Z6`, joint friction/damping/backlash/latency, `10/25/50/100%` dummy-wafer optical slip ramps, and `S5`/`V6` vacuum seal hold-time & exponential leak-down curve feeding the upcoming paddle-vacuum robustness work.
+
+![Phase 7 runtime safety shield decision flow](../simulation/framework/img/runtime-safety-shield.svg)
+
+![Phase 7 pure-NumPy CPU inference latency and 15-fault shield interception audit](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p7_shield_latency_and_faults.png)
+
+![Phase 7 shielded dry-run clearance slack, wafer slip margin, and joint margin across 68 canonical legs](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p7_shield_margins.png)
+
+![Phase 7 live shielded dry-run wafer transit animation](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p7_shielded_dryrun.gif)
+
+![SW-UI dry-run preview showing arm_transit/gen4/v1 candidate policy and shield PASS margins](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p7_sw_ui_shield_dryrun.png)
+
+![SW-UI live runtime shield telemetry panel with clearance and slip margins](../../platform/software/units/orchestrator/04-build/src/isaac-rl/img/p7_sw_ui_shield_telemetry.png)
+
+See [Runtime safety shield](../simulation/framework/safety-shield.md) and the [Sim-to-real commissioning protocol](sim-to-real-commissioning.md).
 
 ---
 

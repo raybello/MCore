@@ -474,6 +474,205 @@
           "items": {
             "type": "string"
           }
+        },
+        "shield": {
+          "$ref": "#/$defs/shieldDecision"
+        }
+      }
+    },
+    "shieldSummary": {
+      "title": "OrcShieldSummary",
+      "description": "Runtime safety shield summary over a dry-run preview (MCORE-269; software verifier only, not an IEC/UL 61010-1 safety function).",
+      "type": "object",
+      "required": [
+        "status",
+        "reason_code",
+        "detail",
+        "timing",
+        "decisions",
+        "fallbacks",
+        "holds"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fallback",
+            "hold",
+            "idle"
+          ]
+        },
+        "reason_code": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "timing": {
+          "type": "string"
+        },
+        "policy_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy_stage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clearance_margin_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "slip_margin": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "eta_fric_max": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "decisions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fallbacks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "holds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejection_rate": {
+          "type": "number"
+        },
+        "safety_disclaimer": {
+          "type": "string"
+        }
+      }
+    },
+    "shieldDecision": {
+      "title": "OrcShieldDecision",
+      "description": "Per-motion runtime safety shield decision (MCORE-269).",
+      "type": "object",
+      "required": [
+        "status",
+        "reason_code",
+        "detail",
+        "timing_requested",
+        "timing_executed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fallback",
+            "hold"
+          ]
+        },
+        "reason_code": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "timing_requested": {
+          "type": "string"
+        },
+        "timing_executed": {
+          "type": "string"
+        },
+        "policy_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy_stage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clearance_margin_mm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "slip_margin": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "eta_fric_max": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tilt_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "joint_margin_deg": {
+          "type": "number"
+        },
+        "sigma_min_m_rad": {
+          "type": "number"
+        },
+        "max_joint_vel_rad_s": {
+          "type": "number"
+        },
+        "max_joint_accel_rad_s2": {
+          "type": "number"
+        },
+        "max_joint_jerk_rad_s3": {
+          "type": "number"
+        },
+        "inference_ms": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "path_name": {
+          "type": "string"
+        },
+        "timestamp_s": {
+          "type": "number"
+        },
+        "safety_disclaimer": {
+          "type": "string"
         }
       }
     },

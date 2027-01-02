@@ -50,18 +50,23 @@ C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli export `
 
 ## Registering in Python (`SW-ORC`)
 
-The pure-NumPy export for `arm_transit/gen4/v1` (`models/arm_transit/gen4/v1/export/weights.npz`, 438 KB) is committed directly in the repository, so `register_exported_policy()` loads it without any external path or PyTorch dependency:
+The pure-NumPy export for `arm_transit/gen4/v1` (`models/arm_transit/gen4/v1/export/weights.npz`, 438 KB, format `mcore-rl-numpy-mlp-v1`) is committed directly in the repository with zero PyTorch or ONNX Runtime dependencies. In production `SW-ORC`, load strictly through `mcore_orc.policy_loader.load_registered_policy` so registry state, SHA-256 weights/manifest/probe digests, twin hashes (or verified v4->v5 compatibility certificate), and stage rules (`candidate` allowed in sim/dry-run only with explicit flag; hardware requires `production`) are enforced before `RuntimeShield` runs:
 
 ```python
-from mcore_isaac_rl.framework.export import register_exported_policy
 from mcore_orc import timing
+from mcore_orc.policy_loader import load_registered_policy
 
-# Registers the committed arm_transit/gen4/v1 bundle under timing.POLICY_SLOT ("rl-policy"); refuses stale hashes
-model = register_exported_policy()
-
-# Operators opt in explicitly via POST /plan {"timing": "rl-policy"} or mcore-orc run --timing rl-policy
+# Opt-in load for simulation / dry-run only (classic stays default; hardware requires stage='production')
+res = load_registered_policy(
+    model_id="arm_transit/gen4/v1",
+    simulated=True,
+    dry_run=True,
+    allow_candidate_in_sim=True,
+    register=True,
+)
+assert res.loaded
 assert timing.DEFAULT == "classic"
 assert "rl-policy" in timing.available_names()
 ```
 
-Continue to [Adding a new task](adding-a-task.md).
+Continue to [Runtime safety shield](safety-shield.md) or [Adding a new task](adding-a-task.md).

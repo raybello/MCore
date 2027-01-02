@@ -15,11 +15,41 @@ import asyncio
 import getpass
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
 SIM_EXCLUSIONS: tuple[str, ...] = ()  # none: the simulated cell runs the strict (real-cell) twin. F10 closed by the
 # ARM-INT park cradle (MCORE-240); F9, F11 by layout E (ADR-0023, MCORE-38); F3 by the ARM-WEE fork in the twin
+
+
+def _opt_in_policy(
+    *,
+    enable: bool = False,
+    allow_candidate: bool = False,
+    model_id: str | None = None,
+    simulated: bool = True,
+    dry_run: bool = False,
+) -> None:
+    """Opt-in registration of the verified pure-NumPy RL policy (MCORE-269; classic stays default)."""
+    env_enable = os.environ.get("MCORE_ORC_ENABLE_RL_POLICY", "").strip().lower() in ("1", "true", "yes")
+    env_cand = os.environ.get("MCORE_ORC_ALLOW_CANDIDATE_POLICY", "").strip().lower() in ("1", "true", "yes")
+    env_model = os.environ.get("MCORE_ORC_POLICY_MODEL", "").strip() or None
+    if not (enable or env_enable):
+        return
+    from .policy_loader import load_registered_policy
+
+    res = load_registered_policy(
+        model_id=model_id or env_model,
+        simulated=simulated,
+        dry_run=dry_run,
+        allow_candidate_in_sim=bool(allow_candidate or env_cand),
+        register=True,
+    )
+    if not res.loaded:
+        print(f"mcore-orc: RL policy refused ({res.reason_code}): {res.detail}", file=sys.stderr, flush=True)
+    else:
+        print(f"mcore-orc: RL policy opted in: {res.model_id} (stage={res.stage}; default stays classic)", flush=True)
 
 
 async def _sim_cell(speed: float = math.inf, exclusions=SIM_EXCLUSIONS, cameras: dict | None = None):
@@ -86,10 +116,24 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--isaac-cameras", default="", metavar="HOST:PORT",
                    help="live cam-scope/cam-up/cam-spare frames from the Isaac Sim bridge (isaac-rl camera_bridge.py) "
                         "on this TCP endpoint instead of the synthetic CameraSim (MCORE-270)")
-    sub.add_parser("timings")
+    for sub_p in (s,):
+        sub_p.add_argument("--enable-rl-policy", action="store_true",
+                           help="opt in to loading the registry-verified pure-NumPy rl-policy timing (classic stays default)")
+        sub_p.add_argument("--allow-candidate-policy", action="store_true",
+                           help="explicitly permit a stage=candidate model in simulation / dry-run (forbidden on hardware)")
+        sub_p.add_argument("--policy-model", default="", help="registered model ID (default: active production or candidate)")
+    tp = sub.add_parser("timings")
+    tp.add_argument("--enable-rl-policy", action="store_true")
+    tp.add_argument("--allow-candidate-policy", action="store_true")
+    tp.add_argument("--policy-model", default="")
     for name in ("run", "plan", "plan-transits"):
         p = sub.add_parser(name)
         p.add_argument("--timing", default=None, help="arm timing (default classic; `mcore-orc timings` lists them)")
+        p.add_argument("--enable-rl-policy", action="store_true",
+                       help="opt in to loading the registry-verified pure-NumPy rl-policy timing")
+        p.add_argument("--allow-candidate-policy", action="store_true",
+                       help="explicitly permit a stage=candidate model in simulation / dry-run")
+        p.add_argument("--policy-model", default="")
         p.add_argument("--report", default="", help="write the performance read-out (JSON) to this file")
         p.add_argument("--recipe", default="e2e-smoke")
         p.add_argument("--slots", default="1")
@@ -106,6 +150,12 @@ def main(argv: list[str] | None = None) -> int:
         import uvicorn
 
         from .api import create_app
+        _opt_in_policy(
+            enable=a.enable_rl_policy,
+            allow_candidate=a.allow_candidate_policy,
+            model_id=a.policy_model or None,
+            simulated=bool(a.sim),
+        )
         hub = None
         if a.isaac_cameras:
             from .devices.isaac_camera import FrameHub, isaac_cameras, parse_endpoint
@@ -130,11 +180,25 @@ def main(argv: list[str] | None = None) -> int:
         Auth.write_user(Path(a.data) / "users.yaml", a.name, pw, a.role)
         return 0
     if a.cmd == "timings":
+        _opt_in_policy(
+            enable=a.enable_rl_policy,
+            allow_candidate=a.allow_candidate_policy,
+            model_id=a.policy_model or None,
+            simulated=True,
+            dry_run=True,
+        )
         from .timing import catalogue
         for t in catalogue():
             print(f"{t['name']:12s} {'available' if t['available'] else 'unavailable':12s}"
                   f"{'default  ' if t['default'] else '         '}{t['description']}")
         return 0
+    _opt_in_policy(
+        enable=getattr(a, "enable_rl_policy", False),
+        allow_candidate=getattr(a, "allow_candidate_policy", False),
+        model_id=getattr(a, "policy_model", "") or None,
+        simulated=True,
+        dry_run=a.cmd == "plan",
+    )
     from .timing import TimingError
     from .timing import get as get_timing
     try:

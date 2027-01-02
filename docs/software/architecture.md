@@ -111,7 +111,7 @@ Generated from `mcore_isaac_rl.manifest.PHASE_ROADMAP` and live committed eviden
 | **P4** | [MCORE-266](https://plane.raybello.com/voltpak/browse/MCORE-266/) | Isaac Lab training harness, Gen 0-4 curriculum & full DR | in progress (Gen 0, Gen 1, Gen 2, Gen 3, Gen 4 passed; `mcore-rl` framework ready) | [`p4_gates.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p4_gates.md) |
 | **P5** | [MCORE-267](https://plane.raybello.com/voltpak/browse/MCORE-267/) | Model registry, generation versioning & reproducibility manifests | verified (schema, promotion/rollback CLI, archive & reproduce) | [`model_manifest.schema.json`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/mcore_isaac_rl/framework/model_manifest.schema.json) |
 | **P6** | [MCORE-268](https://plane.raybello.com/voltpak/browse/MCORE-268/) | Independent validation harness, 10k MC stress & C++ twin parity | verified (independent 10k MC stress suite, Option A C++ parity & scorecard) | [`p6_validation_gen4_v1.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p6_validation_gen4_v1.md) |
-| **P7** | [MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/) | Runtime safety shield, SW-ORC/SW-UI ONNX integration & sim-to-real calibration | planned (04-build) | – |
+| **P7** | [MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/) | Runtime safety shield, SW-ORC/SW-UI pure-NumPy integration & sim-to-real commissioning | verified (deterministic runtime shield, pure-NumPy SW-ORC/SW-UI & commissioning) | [`p7_shield_validation.md`](../../platform/software/units/orchestrator/04-build/src/isaac-rl/benchmarks/p7_shield_validation.md) |
 <!-- END ISAAC_PHASE_STATUS -->
 
 ## 2. Process and deployment view
@@ -392,6 +392,12 @@ flowchart TB
   (SW-ORC-R26). `GET /status` reports the read-back failure instead of hiding it.
 * Abort goes to a safe state by commands the IOB may refuse; nothing is forced
   ([design §9.1](../../platform/software/units/orchestrator/02-design/design.md)).
+* **Runtime safety shield (`mcore_orc.shield.RuntimeShield`, [MCORE-269](https://plane.raybello.com/voltpak/browse/MCORE-269/)):**
+  verifies every policy-proposed trajectory against `mcore_twin_native` / `Twin`, v5 joint limits (`11.0°`),
+  singularity (`sigma_min >= 0.01 m/rad`), velocity/accel/jerk caps, wafer tilt & friction cone, and classic duration
+  bounds before any command reaches `ARM-INT`, falling back deterministically to `classic` or triggering a Cat 1 safe
+  hold (`SHIELD_HOLD`). It is **software only and is NOT a safety function under IEC/UL 61010-1**; the hardware chain
+  above (`ELC-PWR`, `SAF-HAZ`, Pilz PNOZmulti 2, K1–K5, ICD-09) stays strictly independent and non-overridable.
 
 ## 7. Security
 

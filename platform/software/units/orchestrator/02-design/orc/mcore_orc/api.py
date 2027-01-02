@@ -181,8 +181,18 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                      health=loop_health)
         n_events = [len(cell.events)]
         if plan_process if plan_process is not None else planproc.enabled():
+            pol_opt = None
+            if T.POLICY_SLOT in T.available_names():
+                m_pol = T.get(T.POLICY_SLOT)
+                prov = getattr(m_pol, "provenance", None)
+                pol_opt = {
+                    "enable": True,
+                    "model_id": prov.model_id if prov is not None else None,
+                    "allow_candidate": prov is not None and prov.stage == "candidate",
+                    "simulated": bool(getattr(cell.clock, "simulated", False)),
+                }
             cell.planner = planproc.PlanProcess(tuple(cell.twin.exclusions) + tuple(cell.twin.self_exclusions),
-                                                cache_dir=plan_cache_dir)
+                                                cache_dir=plan_cache_dir, policy_opt_in=pol_opt)
             state["planner_start"] = asyncio.get_running_loop().create_task(cell.planner.start())
 
         async def pump():  # cell events -> WS clients; station state poll for the live stream (observer, wall clock)
@@ -291,7 +301,16 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
                 "alarms": [a.code for a in c.alarms if a.active], "twin_warnings": c.twin.geo.warnings,
                 "twin_exclusions": twin_exclusions.describe(c.twin), "loop": state["health"].summary(),
                 "planner": "process" if c.planner is not None else "thread",
-                "twin_checker": getattr(c.twin, "checker", "python")}
+                "twin_checker": getattr(c.twin, "checker", "python"),
+                "shield": c.get_shield().telemetry(active_timing=c.arm.timing)}
+
+    @app.get(f"{API}/shield")
+    def shield_status(s: Session = Depends(session)):
+        """Live runtime safety shield telemetry and recent decision log (MCORE-269)."""
+        c = state["cell"]
+        sh = c.get_shield()
+        return {"current": sh.telemetry(active_timing=c.arm.timing),
+                "history": [d.as_dict() for d in list(sh.history)[-50:]]}
 
     @app.get(f"{API}/stations")
     async def stations(s: Session = Depends(session)):
@@ -433,6 +452,15 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
         while a run executes, and no run or manual action while a dry run is in progress (409)."""
         c, eng = state["cell"], state["eng"]
         timing = check_timing(b.timing)
+        if timing != T.DEFAULT and not bool(getattr(c.clock, "simulated", False)):
+            tm = T.get(timing)
+            prov = getattr(tm, "provenance", None)
+            if prov is None or prov.stage != "production":
+                raise HTTPException(
+                    403,
+                    "commanding real hardware with a policy timing requires stage 'production' "
+                    "(candidate models are permitted in simulation and dry-run only)",
+                )
         if eng.task is not None and not eng.task.done():
             raise HTTPException(409, "a run is executing; dry run after it ends")
         if twin_busy.locked():
@@ -445,7 +473,7 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
             async with twin_busy:
                 try:
                     out = await c.planner.plan(c, recipe=r, slots=b.cassette_slots, steps=b.steps,
-                                               d_mm=b.wafer_d_mm, force_recompute=b.force_recompute)
+                                               d_mm=b.wafer_d_mm, force_recompute=b.force_recompute, timing=timing)
                 except SequenceError as e:
                     raise sequence_error(e) from e
             out["timing"] = timing
@@ -487,6 +515,15 @@ def create_app(cell_factory, data_dir: Path, users_file: Path | None = None, aut
     async def start_run(b: RunBody, s: Session = Depends(controller)):
         c, eng = state["cell"], state["eng"]
         timing = check_timing(b.timing)
+        if timing != T.DEFAULT and not bool(getattr(c.clock, "simulated", False)):
+            tm = T.get(timing)
+            prov = getattr(tm, "provenance", None)
+            if prov is None or prov.stage != "production":
+                raise HTTPException(
+                    403,
+                    "commanding real hardware with a policy timing requires stage 'production' "
+                    "(candidate models are permitted in simulation and dry-run only)",
+                )
         if twin_busy.locked():
             raise HTTPException(409, "a dry run is in progress")
         try:

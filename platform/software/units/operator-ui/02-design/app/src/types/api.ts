@@ -1,10 +1,52 @@
 // Response shapes of the SW-ORC API (design §10, platform/software/units/orchestrator/02-design/design.md) and the
 // additive display endpoints of SW-UI design §9. The documents the app sends (sequence, recipe, graph) are the
 // generated types in orc-schemas.generated.ts (SW-UI-R18); these are the engine's answers.
-import type { OrcClearance, OrcPerfSummary, OrcPlanResult, OrcSequence, OrcStepPerf } from "./orc-schemas.generated";
+import type {
+  OrcClearance,
+  OrcPerfSummary,
+  OrcPlanResult,
+  OrcSequence,
+  OrcShieldDecision,
+  OrcShieldSummary,
+  OrcStepPerf,
+} from "./orc-schemas.generated";
 
-/** Performance read-out (MCORE-261): generated from the SW-ORC schemas performance / plan-result / timings / trajectory. */
-export type { OrcClearance, OrcPerfSummary, OrcPerformance, OrcStepPerf, OrcTimingInfo, OrcTimings, OrcTrajectory } from "./orc-schemas.generated";
+/** Performance & runtime shield read-out (MCORE-261, MCORE-269): generated from SW-ORC schemas. */
+export type {
+  OrcClearance,
+  OrcPerfSummary,
+  OrcPerformance,
+  OrcShieldDecision,
+  OrcShieldSummary,
+  OrcStepPerf,
+  OrcTimingInfo,
+  OrcTimings,
+  OrcTrajectory,
+} from "./orc-schemas.generated";
+
+export type ShieldStatus = "pass" | "fallback" | "hold" | "idle";
+
+/** Live runtime safety shield telemetry from `/api/v1/status`, `/api/v1/shield`, and `/api/v1/ws/state` (MCORE-269). */
+export interface ShieldTelemetry {
+  status: ShieldStatus;
+  reason_code: string;
+  detail: string;
+  timing: string;
+  policy_id: string | null;
+  policy_stage: string | null;
+  policy_version: string | null;
+  clearance_margin_mm: number | null;
+  slip_margin: number | null;
+  eta_fric_max: number | null;
+  tilt_deg: number | null;
+  joint_margin_deg: number | null;
+  sigma_min_m_rad: number | null;
+  inference_ms: number | null;
+  decisions: number;
+  fallbacks: number;
+  holds: number;
+  safety_disclaimer?: string;
+}
 
 export type Role = "viewer" | "operator" | "engineer";
 export type PackMLMode = "Production" | "Manual" | "Maintenance";
@@ -34,6 +76,8 @@ export interface CellStatus {
   twin_warnings: string[];
   /** named simulation exclusions in force (SW-ORC twin/exclusions.py) */
   twin_exclusions?: TwinExclusion[];
+  /** live runtime safety shield and policy telemetry (MCORE-269) */
+  shield?: ShieldTelemetry;
 }
 
 export interface TwinExclusion {
@@ -110,6 +154,8 @@ export interface PlanMotion {
   min_self?: OrcClearance | null;
   tilt_deg?: number | null;
   tilt_bound_deg?: number | null;
+  /** per-motion runtime shield decision (MCORE-269) */
+  shield?: OrcShieldDecision;
 }
 
 export interface PlanStep {
@@ -143,6 +189,8 @@ export interface PlanResult {
   timing?: string;
   /** the recipe SW-ORC resolved for a recipe dry run: name, version, sha256, built-in or upload (MCORE-261) */
   recipe?: OrcPlanResult["recipe"];
+  /** runtime safety shield summary over the dry-run preview (MCORE-269) */
+  shield?: OrcShieldSummary;
 }
 
 export interface StateFrameData {
@@ -164,6 +212,8 @@ export interface StateFrameData {
   wafers: Record<string, string>;
   tools: Record<string, string>;
   alarms: string[];
+  /** live runtime safety shield and policy telemetry (MCORE-269) */
+  shield?: ShieldTelemetry;
   /** client side: performance.now() when the frame arrived (display-latency measurement, SW-UI-R05) */
   rx_ms?: number;
 }

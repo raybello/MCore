@@ -5,6 +5,7 @@ import { failingPairs } from "@/lib/plan";
 import { mm, seconds } from "@/lib/format";
 import { useApp } from "./context";
 import { clearanceText } from "@/lib/perf";
+import { shieldLabel, shieldTone, slipMarginText } from "@/lib/shield";
 import { StepPerfRows } from "./PerformancePanel";
 import { useFrame } from "./Workbench";
 
@@ -86,11 +87,19 @@ function StepInfo() {
         </ul>
       ) : null}
       {ps?.motions.map((m) => (
-        <div key={m.path} className="row" style={{ fontSize: 12 }}>
+        <div key={m.path} className="row wrap" style={{ fontSize: 12 }}>
           <span className={`txt tone-${m.status === "ok" ? "ok" : m.status}`}>{m.status}</span>
           <span className="mono">{m.path}</span>
           <span className="muted">joint margin {m.joint_margin_deg} deg</span>
           {m.min_clearance && <span className="muted">tightest {clearanceText(m.min_clearance)}</span>}
+          {m.shield && (
+            <span className={`txt tone-${shieldTone(m.shield.status)}`} title={m.shield.detail}>
+              shield {shieldLabel(m.shield.status)} ({m.shield.reason_code})
+              {m.shield.slip_margin !== null && m.shield.slip_margin !== undefined
+                ? ` · slip ${slipMarginText(m.shield.slip_margin, m.shield.eta_fric_max)}`
+                : ""}
+            </span>
+          )}
         </div>
       ))}
       <PairTable rows={failingPairs(plan, sel)} />

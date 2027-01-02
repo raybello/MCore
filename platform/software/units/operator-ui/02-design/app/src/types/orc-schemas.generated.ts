@@ -171,6 +171,7 @@ tilt_bound_deg?: (number | null)
 min_self?: (OrcClearance | null)
 violations?: OrcViolation[]
 parts?: string[]
+shield?: OrcShieldDecision
 }
 export interface OrcViolation {
 a: string
@@ -180,6 +181,32 @@ distance_mm: number
 rule_mm: number
 status: ("ok" | "amber" | "red")
 bound?: boolean
+}
+/**
+ * Per-motion runtime safety shield decision (MCORE-269).
+ */
+export interface OrcShieldDecision {
+status: ("pass" | "fallback" | "hold")
+reason_code: string
+detail: string
+timing_requested: string
+timing_executed: string
+policy_id?: (string | null)
+policy_stage?: (string | null)
+policy_version?: (string | null)
+clearance_margin_mm?: (number | null)
+slip_margin?: (number | null)
+eta_fric_max?: (number | null)
+tilt_deg?: (number | null)
+joint_margin_deg?: number
+sigma_min_m_rad?: number
+max_joint_vel_rad_s?: number
+max_joint_accel_rad_s2?: number
+max_joint_jerk_rad_s3?: number
+inference_ms?: (number | null)
+path_name?: string
+timestamp_s?: number
+safety_disclaimer?: string
 }
 
 export interface OrcPlanRequest {
@@ -221,6 +248,7 @@ sha256: string
 source: ("built-in" | "upload")
 } | null)
 summary: OrcPerfSummary
+shield?: OrcShieldSummary
 cache?: {
 [k: string]: unknown | undefined
 }
@@ -285,6 +313,26 @@ step?: (number | null)
 step_id?: (string | null)
 }
 /**
+ * Runtime safety shield summary over a dry-run preview (MCORE-269; software verifier only, not an IEC/UL 61010-1 safety function).
+ */
+export interface OrcShieldSummary {
+status: ("pass" | "fallback" | "hold" | "idle")
+reason_code: string
+detail: string
+timing: string
+policy_id?: (string | null)
+policy_stage?: (string | null)
+policy_version?: (string | null)
+clearance_margin_mm?: (number | null)
+slip_margin?: (number | null)
+eta_fric_max?: (number | null)
+decisions: number
+fallbacks: number
+holds: number
+rejection_rate?: number
+safety_disclaimer?: string
+}
+/**
  * A step's read-out over its motions (MCORE-261).
  */
 export interface OrcStepPerf {
@@ -325,6 +373,7 @@ tilt_bound_deg?: (number | null)
 min_self?: (OrcClearance | null)
 violations?: OrcViolation[]
 parts?: string[]
+shield?: OrcShieldDecision
 }
 export interface OrcViolation {
 a: string
@@ -334,6 +383,32 @@ distance_mm: number
 rule_mm: number
 status: ("ok" | "amber" | "red")
 bound?: boolean
+}
+/**
+ * Per-motion runtime safety shield decision (MCORE-269).
+ */
+export interface OrcShieldDecision {
+status: ("pass" | "fallback" | "hold")
+reason_code: string
+detail: string
+timing_requested: string
+timing_executed: string
+policy_id?: (string | null)
+policy_stage?: (string | null)
+policy_version?: (string | null)
+clearance_margin_mm?: (number | null)
+slip_margin?: (number | null)
+eta_fric_max?: (number | null)
+tilt_deg?: (number | null)
+joint_margin_deg?: number
+sigma_min_m_rad?: number
+max_joint_vel_rad_s?: number
+max_joint_accel_rad_s2?: number
+max_joint_jerk_rad_s3?: number
+inference_ms?: (number | null)
+path_name?: string
+timestamp_s?: number
+safety_disclaimer?: string
 }
 
 /**
@@ -452,6 +527,10 @@ name: string
 description: string
 available: boolean
 default: boolean
+model_id?: (string | null)
+stage?: (string | null)
+version?: (string | null)
+format?: (string | null)
 }
 
 /**

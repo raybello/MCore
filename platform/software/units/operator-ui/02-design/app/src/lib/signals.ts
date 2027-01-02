@@ -85,6 +85,21 @@ export function signalRows(frame: StateFrameData | undefined, status: CellStatus
     for (const [w, loc] of Object.entries(frame.wafers)) rows.push(row("Wafers (Product)", w, loc));
     for (const [t, loc] of Object.entries(frame.tools)) rows.push(row("Tools (Equipment/Tools)", t, loc));
   }
+  const sh = frame?.shield ?? status?.shield;
+  if (sh) {
+    const shStatus: SignalStatus = sh.status === "hold" ? "alarm" : "normal";
+    rows.push(
+      row("Runtime Shield", "status", sh.status, shStatus),
+      row("Runtime Shield", "reason_code", sh.reason_code, shStatus),
+      row("Runtime Shield", "timing", sh.timing),
+      row("Runtime Shield", "policy_id", sh.policy_id),
+      row("Runtime Shield", "policy_stage", sh.policy_stage),
+      row("Runtime Shield", "clearance_margin_mm", sh.clearance_margin_mm),
+      row("Runtime Shield", "slip_margin", sh.slip_margin),
+      row("Runtime Shield", "fallbacks", sh.fallbacks),
+      row("Runtime Shield", "holds", sh.holds, sh.holds > 0 ? "alarm" : "normal"),
+    );
+  }
   return rows;
 }
 

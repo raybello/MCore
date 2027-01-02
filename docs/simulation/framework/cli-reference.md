@@ -20,13 +20,12 @@ C:\venvs\mcore-isaac\Scripts\python.exe -m mcore_isaac_rl.cli <command>
 ## Top-level help
 
 ```text
-usage: mcore-rl [-h] {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,validate,docs} ...
+usage: mcore-rl [-h] {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,validate,commission,docs} ...
 
-MCore RL training framework: doctor, data stores, resumable training, gates, publishing, rendering, SW-ORC export, and
-pipelines.
+MCore RL training framework: doctor, data stores, resumable training, gates, publishing, rendering, SW-ORC export, and pipelines.
 
 positional arguments:
-  {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,validate,docs}
+  {doctor,data,train,gate,publish,render,export,status,pipeline,study,models,reproduce,validate,commission,docs}
     doctor              Check venvs, lock hash, GPU, WSL native twin stamp, runner idle, disk, hashes, and vendor meshes.
     data                Plan, filter, reprove, summarize, or inspect content-addressed stores (calls WSL safely).
     train               Run resumable chunked training for an experiment YAML.
@@ -38,11 +37,14 @@ positional arguments:
     pipeline            Run or inspect the full stage-graph pipeline.
     study               Run a declarative parameter sweep YAML.
     models              Inspect, validate, promote, roll back, or archive registered model cards.
-    reproduce           Verify (--verify-only, CI-safe) or rebuild (--execute, manual RBPC only; typical cost 1.1-3.9 GPU-h
-                        train, ~0.8 GPU-h + ~2.0 WSL CPU-h split gate, up to ~60 CPU-h if re-planning stores) a registered model
-                        card from its manifest and check hashes.
-    validate            Phase 6 independent validation (MCORE-268): check or record schema-validated scorecards into
-                        model_card.json phase6_validation (never modifies stage or mcore_orc.timing.DEFAULT).
+    reproduce           Verify (--verify-only, CI-safe) or rebuild (--execute, manual RBPC only; typical cost 1.1-3.9 GPU-h train, ~0.8 GPU-h +
+                        ~2.0 WSL CPU-h split gate, up to ~60 CPU-h if re-planning stores) a registered model card from its manifest and check
+                        hashes.
+    validate            Phase 6 independent validation (MCORE-268): check or record schema-validated scorecards into model_card.json
+                        phase6_validation (never modifies stage or mcore_orc.timing.DEFAULT).
+    commission          Sim-to-real commissioning protocol for B601-DM + ARM-WEE (MCORE-269): generate measurement templates, analyze bench
+                        measurements (FLANGE_Z6, friction, backlash, latency, 10/25/50/100% wafer speed ramps, vacuum leak-down), and emit
+                        calibrated mcore-rl DR overrides.
     docs                Generate live Config Reference, Model Manifest Reference, CLI Reference, and SVG diagrams.
 
 options:
@@ -82,8 +84,8 @@ options:
 ### `mcore-rl data plan`
 
 ```text
-usage: mcore-rl data plan [-h] [--task TASK] --store-id STORE_ID [--split {train,heldout}] [--mode {plan,gen0}] [--n N]
-                          [--seed SEED] [--workers WORKERS] [--for-gen FOR_GEN] [--no-stored] [--no-recipe] [--band]
+usage: mcore-rl data plan [-h] [--task TASK] --store-id STORE_ID [--split {train,heldout}] [--mode {plan,gen0}] [--n N] [--seed SEED]
+                          [--workers WORKERS] [--for-gen FOR_GEN] [--no-stored] [--no-recipe] [--band]
 
 options:
   -h, --help            show this help message and exit
@@ -104,8 +106,8 @@ options:
 ### `mcore-rl data near`
 
 ```text
-usage: mcore-rl data near [-h] [--task TASK] --store-id STORE_ID --heldout HELDOUT [--seed SEED] [--per-anchor PER_ANCHOR]
-                          [--workers WORKERS] [--no-band]
+usage: mcore-rl data near [-h] [--task TASK] --store-id STORE_ID --heldout HELDOUT [--seed SEED] [--per-anchor PER_ANCHOR] [--workers WORKERS]
+                          [--no-band]
 
 options:
   -h, --help            show this help message and exit
@@ -316,10 +318,10 @@ positional arguments:
     validate            Validate model cards against model_manifest.schema.json, lineage, exports, and registry_state.json.
     promote             Promote (staging -> candidate -> production) or retire a model card. Registry state only: never changes
                         mcore_orc.timing.DEFAULT ('classic') or what SW-ORC runs.
-    rollback            Roll back candidate or production to the previous model. Appends an entry to registry_state.json without
-                        rewriting history; never changes mcore_orc.timing.DEFAULT ('classic').
-    archive             Copy and SHA-256 verify a model checkpoint and optional run logs into MCORE_RL_ARTIFACTS_DIR. Never
-                        deletes files and stops with an error if a destination exists with a different SHA-256.
+    rollback            Roll back candidate or production to the previous model. Appends an entry to registry_state.json without rewriting
+                        history; never changes mcore_orc.timing.DEFAULT ('classic').
+    archive             Copy and SHA-256 verify a model checkpoint and optional run logs into MCORE_RL_ARTIFACTS_DIR. Never deletes files and
+                        stops with an error if a destination exists with a different SHA-256.
 
 options:
   -h, --help            show this help message and exit
@@ -354,8 +356,7 @@ options:
 ### `mcore-rl models promote`
 
 ```text
-usage: mcore-rl models promote [-h] --to {candidate,production,retired} [--reason REASON] [--actor ACTOR] [--verify-weights]
-                               model_id
+usage: mcore-rl models promote [-h] --to {candidate,production,retired} [--reason REASON] [--actor ACTOR] [--verify-weights] model_id
 
 positional arguments:
   model_id              Registered model ID (<task>/gen<N>/<version>).
@@ -372,8 +373,8 @@ options:
 ### `mcore-rl models rollback`
 
 ```text
-usage: mcore-rl models rollback [-h] [--task TASK] --stage {candidate,production} [--to TO_MODEL_ID] [--reason REASON]
-                                [--actor ACTOR] [--verify-weights]
+usage: mcore-rl models rollback [-h] [--task TASK] --stage {candidate,production} [--to TO_MODEL_ID] [--reason REASON] [--actor ACTOR]
+                                [--verify-weights]
 
 options:
   -h, --help            show this help message and exit
@@ -428,8 +429,8 @@ usage: mcore-rl validate [-h] {check,record} ...
 positional arguments:
   {check,record}
     check         CPU-only CI validation of a Phase 6 scorecard JSON against phase6_scorecard.schema.json.
-    record        Validate a Phase 6 scorecard and record phase6_validation on model_card.json. Leaves model stage unchanged and
-                  never modifies mcore_orc.timing.DEFAULT ('classic').
+    record        Validate a Phase 6 scorecard and record phase6_validation on model_card.json. Leaves model stage unchanged and never modifies
+                  mcore_orc.timing.DEFAULT ('classic').
 
 options:
   -h, --help      show this help message and exit
@@ -460,6 +461,46 @@ positional arguments:
 options:
   -h, --help  show this help message and exit
   --json      Print structured JSON.
+```
+
+## `mcore-rl commission`
+
+```text
+usage: mcore-rl commission [-h] {template,analyze} ...
+
+positional arguments:
+  {template,analyze}
+    template          Write a blank bench measurement JSON template.
+    analyze           Validate bench measurements and generate DR override YAML + report.
+
+options:
+  -h, --help          show this help message and exit
+```
+
+### `mcore-rl commission template`
+
+```text
+usage: mcore-rl commission template [-h] --out OUT
+
+options:
+  -h, --help  show this help message and exit
+  --out OUT   Output JSON template path.
+```
+
+### `mcore-rl commission analyze`
+
+```text
+usage: mcore-rl commission analyze [-h] [--out-dr OUT_DR] [--out-report OUT_REPORT] [--json] measurements
+
+positional arguments:
+  measurements          Input bench measurements JSON or YAML.
+
+options:
+  -h, --help            show this help message and exit
+  --out-dr OUT_DR       Output calibrated DR override YAML path.
+  --out-report OUT_REPORT
+                        Output Markdown commissioning report path.
+  --json                Print structured JSON result.
 ```
 
 ## `mcore-rl docs`

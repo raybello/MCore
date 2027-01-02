@@ -52,7 +52,11 @@ PHASE_ROADMAP: tuple[PhaseSpec, ...] = (
     PhaseSpec("P4", "MCORE-266", "Isaac Lab training harness, Gen 0-4 curriculum & full DR", "Gen 0-4"),
     PhaseSpec("P5", "MCORE-267", "Model registry, generation versioning & reproducibility manifests"),
     PhaseSpec("P6", "MCORE-268", "Independent validation harness, 10k MC stress & C++ twin parity"),
-    PhaseSpec("P7", "MCORE-269", "Runtime safety shield, SW-ORC/SW-UI ONNX integration & sim-to-real calibration"),
+    PhaseSpec(
+        "P7",
+        "MCORE-269",
+        "Runtime safety shield, SW-ORC/SW-UI pure-NumPy integration & sim-to-real commissioning",
+    ),
 )
 
 

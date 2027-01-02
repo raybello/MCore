@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .framework.commissioning import blank_template, write_commissioning_outputs
 from .framework.data_ops import band_store, near_store, plan_store, reprove_store, summarize_store
 from .framework.doc_diagrams import sync_architecture_phase_status, write_all_diagrams
 from .framework.doctor import doctor_passed, format_doctor_report, run_doctor
@@ -49,7 +50,7 @@ class _FixedHelpFormatter(argparse.HelpFormatter):
     """Deterministic help formatter independent of terminal width and OS."""
 
     def __init__(self, prog: str) -> None:
-        super().__init__(prog, width=128)
+        super().__init__(prog, width=144)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -350,6 +351,29 @@ def build_parser() -> argparse.ArgumentParser:
     p_vrec.add_argument("model_id", help="Registered model ID (<task>/gen<N>/<version>).")
     p_vrec.add_argument("scorecard", type=Path, help="Path to Phase 6 scorecard JSON.")
     p_vrec.add_argument("--json", action="store_true", help="Print structured JSON.")
+
+    # commission (Phase 7 sim-to-real commissioning protocol, MCORE-269)
+    p_comm = sub.add_parser(
+        "commission",
+        help=(
+            "Sim-to-real commissioning protocol for B601-DM + ARM-WEE (MCORE-269): generate measurement "
+            "templates, analyze bench measurements (FLANGE_Z6, friction, backlash, latency, 10/25/50/100%% "
+            "wafer speed ramps, vacuum leak-down), and emit calibrated mcore-rl DR overrides."
+        ),
+        **_fc,
+    )
+    csub = p_comm.add_subparsers(dest="commission_cmd", required=True)
+    p_ctpl = csub.add_parser("template", help="Write a blank bench measurement JSON template.", **_fc)
+    p_ctpl.add_argument("--out", type=Path, required=True, help="Output JSON template path.")
+    p_cana = csub.add_parser(
+        "analyze",
+        help="Validate bench measurements and generate DR override YAML + report.",
+        **_fc,
+    )
+    p_cana.add_argument("measurements", type=Path, help="Input bench measurements JSON or YAML.")
+    p_cana.add_argument("--out-dr", type=Path, default=None, help="Output calibrated DR override YAML path.")
+    p_cana.add_argument("--out-report", type=Path, default=None, help="Output Markdown commissioning report path.")
+    p_cana.add_argument("--json", action="store_true", help="Print structured JSON result.")
 
     # docs
     p_docs = sub.add_parser(
@@ -692,6 +716,23 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(json.dumps(res, indent=2))
             return 0 if res["ok"] else 1
+
+    if args.command == "commission":
+        if args.commission_cmd == "template":
+            tpl = blank_template()
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(tpl, indent=2) + "\n", encoding="utf-8")
+            print(json.dumps({"template": str(args.out)}, indent=2))
+            return 0
+        if args.commission_cmd == "analyze":
+            res = write_commissioning_outputs(
+                args.measurements,
+                out_dr=args.out_dr,
+                out_report=args.out_report,
+                repo_root=root,
+            )
+            print(json.dumps(res, indent=2))
+            return 0 if res["passed"] else 1
 
     if args.command == "docs" and args.docs_cmd == "generate":
         target_dir = args.out_dir or (root / "docs" / "simulation" / "framework")

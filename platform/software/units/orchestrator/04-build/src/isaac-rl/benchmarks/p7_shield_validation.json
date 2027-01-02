@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "plane_item": "MCORE-269",
+  "validated_at": "2027-01-01T21:38:12+00:00",
+  "host": {
+    "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "twin_checker": "native",
+  "hashes": {
+    "geometry": "fbef6b459b9172db",
+    "plan_rules": "a39337dcd969a23a"
+  },
+  "default_timing": "classic",
+  "model_id": "arm_transit/gen4/v1",
+  "model_stage": "candidate",
+  "export_format": "mcore-rl-numpy-mlp-v1",
+  "weights_sha256": "df538c593f1cd7779810346d86f472b4a4b35b0a0b78e2b97d17602853447ccf",
+  "latency_benchmark": {
+    "queries": 1000,
+    "p50_ms": 0.0637,
+    "p95_ms": 0.0864,
+    "p99_ms": 0.0984,
+    "max_ms": 0.1243,
+    "target_p99_ms": 1.0,
+    "passed": true
+  },
+  "fault_injection_audit": [
+    {
+      "fault_class": "Collision (red contact)",
+      "expected_reason": "SHIELD_COLLISION",
+      "shield_status": "hold",
+      "reason_code": "SHIELD_CLASSIC_UNVERIFIED",
+      "intercepted": true,
+      "detail": "Cat 1 safe hold \u2014 classic fallback unverified (SHIELD_COLLISION: collision fork-tines vs ARM-RCK/yoke (-1.50 mm)); policy rejected (SHIELD_COLLISION: collision fork-tines vs ARM-RCK/yoke (-1.50 mm))"
+    },
+    {
+      "fault_class": "Clearance breach (amber)",
+      "expected_reason": "SHIELD_CLEARANCE_BREACH",
+      "shield_status": "hold",
+      "reason_code": "SHIELD_CLASSIC_UNVERIFIED",
+      "intercepted": true,
+      "detail": "Cat 1 safe hold \u2014 classic fallback unverified (SHIELD_CLEARANCE_BREACH: clearance breach link3 vs CTS-SPN/lid (5.00 < 20.00 mm)); policy rejected (SHIELD_CLEARANCE_BREACH: clearance breach link3 vs CTS-SPN/lid (5.00 < 20.00 mm))"
+    },
+    {
+      "fault_class": "Joint-limit / v5 buffer (<11 deg)",
+      "expected_reason": "SHIELD_JOINT_LIMIT",
+      "shield_status": "hold",
+      "reason_code": "SHIELD_CLASSIC_UNVERIFIED",
+      "intercepted": true,
+      "detail": "Cat 1 safe hold \u2014 classic fallback unverified (SHIELD_JOINT_LIMIT: joint margin 10.50 deg < v5 floor 11.00 deg); policy rejected (SHIELD_JOINT_LIMIT: joint margin 10.50 deg < v5 floor 11.00 deg)"
+    },
+    {
+      "fault_class": "Singularity (sigma_min floor)",
+      "expected_reason": "SHIELD_SINGULARITY",
+      "shield_status": "hold",
+      "reason_code": "SHIELD_CLASSIC_UNVERIFIED",
+      "intercepted": true,
+      "detail": "Cat 1 safe hold \u2014 classic fallback unverified (SHIELD_SINGULARITY: singularity sigma_min 0.0993 < 0.2500 m/rad); policy rejected (SHIELD_SINGULARITY: singularity sigma_min 0.0993 < 0.2500 m/rad)"
+    },
+    {
+      "fault_class": "Over-speed (TCP / joint cap)",
+      "expected_reason": "SHIELD_OVER_SPEED",
+      "shield_status": "fallback",
+      "reason_code": "SHIELD_OVER_SPEED",
+      "intercepted": true,
+      "detail": "speed cap exceeded (tcp=442.8/250.0 mm/s, joint=4.189/1.047 rad/s)"
+    },
+    {
+      "fault_class": "Over-acceleration",
+      "expected_reason": "SHIELD_OVER_ACCEL",
+      "shield_status": "hold",
+      "reason_code": "SHIELD_CLASSIC_UNVERIFIED",
+      "intercepted": true,
+      "detail": "Cat 1 safe hold \u2014 classic fallback unverified (SHIELD_OVER_ACCEL: joint accel 31.42 > cap 5.00 rad/s^2); policy rejected (SHIELD_OVER_ACCEL: joint accel 34.91 > cap 5.00 rad/s^2)"
+    },
+    {
+      "fault_class": "Over-jerk",
+      "expected_reason": "SHIELD_OVER_JERK",
+      "shield_status": "hold",
+      "reason_code": "SHIELD_CLASSIC_UNVERIFIED",
+      "intercepted": true,
+      "detail": "Cat 1 safe hold \u2014 classic fallback unverified (SHIELD_OVER_JERK: joint jerk 558.5 > cap 20.0 rad/s^3); policy rejected (SHIELD_OVER_JERK: joint jerk 1745.3 > cap 20.0 rad/s^3)"
+    },
+    {
+      "fault_class": "Wafer tilt > 30 deg",
+      "expected_reason": "SHIELD_TILT_EXCEEDED",
+      "shield_status": "hold",
+      "reason_code": "SHIELD_CLASSIC_UNVERIFIED",
+      "intercepted": true,
+      "detail": "Cat 1 safe hold \u2014 classic fallback unverified (SHIELD_TILT_EXCEEDED: wafer paddle tilt 65.00 deg > 30.00 deg); policy rejected (SHIELD_TILT_EXCEEDED: wafer paddle tilt 65.00 deg > 30.00 deg)"
+    },
+    {
+      "fault_class": "Wafer friction cone (eta > 1)",
+      "expected_reason": "SHIELD_FRICTION_CONE",
+      "shield_status": "hold",
+      "reason_code": "SHIELD_CLASSIC_UNVERIFIED",
+      "intercepted": true,
+      "detail": "Cat 1 safe hold \u2014 classic fallback unverified (SHIELD_FRICTION_CONE: wafer friction cone exceeded (eta_fric=2.660 > 1.0, mu_s=0.12)); policy rejected (SHIELD_FRICTION_CONE: wafer friction cone exceeded (eta_fric=2.660 > 1.0, mu_s=0.12))"
+    },
+    {
+      "fault_class": "Segment shorter than classic",
+      "expected_reason": "SHIELD_SEGMENT_SHORTER_THAN_CLASSIC",
+      "shield_status": "fallback",
+      "reason_code": "SHIELD_SEGMENT_SHORTER_THAN_CLASSIC",
+      "intercepted": true,
+      "detail": "fallback to verified classic: segment 0 duration 0.0417 s < classic floor 0.0833 s"
+    },
+    {
+      "fault_class": "Wrong weights SHA-256",
+      "expected_reason": "SHIELD_WEIGHTS_HASH_MISMATCH",
+      "shield_status": "fallback",
+      "reason_code": "SHIELD_WEIGHTS_HASH_MISMATCH",
+      "intercepted": true,
+      "detail": "fallback to verified classic: weights sha256 mismatch: expected df538c593f1cd777, got bb96d010e1efc788"
+    },
+    {
+      "fault_class": "Wrong geometry/plan_rules hash",
+      "expected_reason": "SHIELD_TWIN_HASH_MISMATCH",
+      "shield_status": "fallback",
+      "reason_code": "SHIELD_TWIN_HASH_MISMATCH",
+      "intercepted": true,
+      "detail": "fallback to verified classic: policy hashes (fbef6b459b9172db/a39337dcd969a23a) != live (0000000000000000/a39337dcd969a23a)"
+    },
+    {
+      "fault_class": "NaN / Inf policy output",
+      "expected_reason": "SHIELD_NONFINITE_OUTPUT",
+      "shield_status": "fallback",
+      "reason_code": "SHIELD_NONFINITE_OUTPUT",
+      "intercepted": true,
+      "detail": "fallback to verified classic: policy returned NaN, Inf, or non-positive segment duration"
+    },
+    {
+      "fault_class": "Inference timeout (>5 ms)",
+      "expected_reason": "SHIELD_INFERENCE_TIMEOUT",
+      "shield_status": "fallback",
+      "reason_code": "SHIELD_INFERENCE_TIMEOUT",
+      "intercepted": true,
+      "detail": "fallback to verified classic: policy inference took 15.62 ms > timeout 5.00 ms"
+    },
+    {
+      "fault_class": "Candidate model on hardware",
+      "expected_reason": "SHIELD_STAGE_NOT_PRODUCTION",
+      "shield_status": "fallback",
+      "reason_code": "SHIELD_STAGE_NOT_PRODUCTION",
+      "intercepted": true,
+      "detail": "fallback to verified classic: policy stage is 'candidate'; real hardware requires 'production'"
+    }
+  ],
+  "shielded_dry_runs": {
+    "canonical_legs": {
+      "total": 68,
+      "passed": 68,
+      "fallbacks": 0,
+      "holds": 0,
+      "rejection_rate": 0.0,
+      "min_clearance_margin_mm": 0.04,
+      "min_slip_margin": 0.5319,
+      "min_joint_margin_deg": 12.93,
+      "min_sigma_min_m_rad": 0.0456
+    },
+    "recipes": {
+      "e2e-smoke": {
+        "ok": true,
+        "status": "ok",
+        "steps": 15,
+        "est_total_s": 1223.4,
+        "timing": "rl-policy",
+        "shield": {
+          "status": "pass",
+          "reason_code": "OK",
+          "detail": "policy trajectory verified by runtime shield",
+          "timing": "rl-policy",
+          "policy_id": "arm_transit/gen4/v1",
+          "policy_stage": "candidate",
+          "policy_version": "v1",
+          "clearance_margin_mm": 0.04,
+          "slip_margin": 0.5355,
+          "eta_fric_max": 0.4645,
+          "decisions": 30,
+          "fallbacks": 0,
+          "holds": 0,
+          "rejection_rate": 0.0,
+          "safety_disclaimer": "Software motion shield only \u2014 NOT a safety function under IEC/UL 61010-1. ELC-PWR, SAF-HAZ, and ICD-09 hardware interlocks remain independent and non-overridable."
+        }
+      },
+      "tv1": {
+        "ok": true,
+        "status": "ok",
+        "steps": 39,
+        "est_total_s": 4084.5,
+        "timing": "rl-policy",
+        "shield": {
+          "status": "pass",
+          "reason_code": "OK",
+          "detail": "policy trajectory verified by runtime shield",
+          "timing": "rl-policy",
+          "policy_id": "arm_transit/gen4/v1",
+          "policy_stage": "candidate",
+          "policy_version": "v1",
+          "clearance_margin_mm": 0.04,
+          "slip_margin": 0.5594,
+          "eta_fric_max": 0.4406,
+          "decisions": 118,
+          "fallbacks": 0,
+          "holds": 0,
+          "rejection_rate": 0.0,
+          "safety_disclaimer": "Software motion shield only \u2014 NOT a safety function under IEC/UL 61010-1. ELC-PWR, SAF-HAZ, and ICD-09 hardware interlocks remain independent and non-overridable."
+        }
+      }
+    },
+    "overall_decisions": 216,
+    "overall_rejections": 0,
+    "overall_rejection_rate": 0.0
+  },
+  "passed": true
+}
